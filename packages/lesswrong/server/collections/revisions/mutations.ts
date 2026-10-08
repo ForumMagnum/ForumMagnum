@@ -157,11 +157,14 @@ export async function updateOriginalContentsForRevision(
       { _id: revision._id },
       { $set: { originalContents } },
     );
-    await context.RevisionOriginalContents.rawUpdateOne(
+    const updatedCount = await context.RevisionOriginalContents.rawUpdateOne(
       { _id: revision.originalContentsId },
       { $set: { originalContents } },
     );
-    return revision.originalContentsId;
+    if (updatedCount > 0) {
+      return revision.originalContentsId;
+    }
+    // The row it points to doesn't exist, so give it a new one
   }
 
   const originalContentsId = await createOriginalContentsRow(originalContents, context);
