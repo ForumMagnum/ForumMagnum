@@ -204,6 +204,7 @@ export const createNewRevision = async ({
 }): Promise<PlaywrightRevision> => {
   const n = uniqueId.get();
   const _id = `id-post-${n}`;
+  const originalContentsId = `id-contents-${n}`;
   const originalContents = {
     data: html,
     type: "ckEditorMarkup",
@@ -216,6 +217,10 @@ export const createNewRevision = async ({
   const commitMessage = "";
 
   await db.get().none(`
+    INSERT INTO "RevisionOriginalContents" ("_id", "originalContents")
+    VALUES ($1, $2)
+  `, [originalContentsId, originalContents]);
+  await db.get().none(`
     INSERT INTO "Revisions" (
       "_id",
       "userId",
@@ -223,6 +228,7 @@ export const createNewRevision = async ({
       "documentId",
       "fieldName",
       "originalContents",
+      "originalContentsId",
       "html",
       "wordCount",
       "changeMetrics",
@@ -230,7 +236,7 @@ export const createNewRevision = async ({
       "updateType",
       "version",
       "draft"
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, FALSE)
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, FALSE)
   `, [
     _id,
     userId,
@@ -238,6 +244,7 @@ export const createNewRevision = async ({
     documentId,
     fieldName,
     originalContents,
+    originalContentsId,
     html,
     wordCount,
     changeMetrics,

@@ -161,6 +161,8 @@ export async function updateOriginalContentsForRevision(
       { _id: revision.originalContentsId },
       { $set: { originalContents } },
     );
+    context.loaders.Revisions.clear(revision._id);
+    context.loaders.RevisionOriginalContents.clear(revision.originalContentsId);
     if (updatedCount > 0) {
       return revision.originalContentsId;
     }
@@ -172,6 +174,7 @@ export async function updateOriginalContentsForRevision(
     { _id: revision._id },
     { $set: { originalContentsId, originalContents } },
   );
+  context.loaders.Revisions.clear(revision._id);
   return originalContentsId;
 }
 
