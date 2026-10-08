@@ -14,6 +14,8 @@ import { backgroundTask } from "@/server/utils/backgroundTask";
 import { randomId } from "@/lib/random";
 import type { RevisionOriginalContentsData } from "@/lib/collections/revisions/revisionSchemaTypes";
 import { htmlToChangeMetrics } from "@/server/editor/utils";
+import { filterNonnull } from "@/lib/utils/typeGuardUtils";
+import { normalizeOriginalContents } from "@/lib/collections/revisions/helpers";
 
 function editCheck(user: DbUser | null) {
   return userIsAdminOrMod(user);
@@ -24,7 +26,6 @@ function editCheck(user: DbUser | null) {
 // for which collection/_id/field the revision goes with (which are not in the graphql fields
 // list because they are typically implied from context).
 export type CreateRevisionOptions = Omit<CreateRevisionDataInput, "originalContents" | "updateType"> & {
-  html: string,
   originalContents: RevisionOriginalContentsData
   updateType?: DbRevision["updateType"]
   collectionName: CollectionNameString
@@ -37,89 +38,52 @@ export type CreateRevisionOptions = Omit<CreateRevisionDataInput, "originalConte
   user?: DbUser,
   isAdmin?: boolean,
   createdAt?: Date,
+  editedAt?: Date,
   previousHtmlForChangeMetrics?: string,
   dataWithDiscardedSuggestions?: string,
 }
-type BuildAndCreateRevisionOptions = Omit<CreateRevisionDataInput, "originalContents" | "updateType"> & {
-  originalContents: RevisionOriginalContentsData
-  updateType?: DbRevision["updateType"]
-  collectionName: CollectionNameString
-  documentId: string
-  fieldName: string
-  version?: string
-  draft?: boolean
-  skipAttributions?: boolean
-  legacyData?: any,
+type BuildAndCreateRevisionOptions = CreateRevisionOptions & {
   user: DbUser,
-  isAdmin?: boolean,
-  createdAt?: Date,
-  previousHtmlForChangeMetrics?: string,
-  dataWithDiscardedSuggestions?: string,
 }
 
+/**
+ * Like `createRevision`, but requires an explicit user rather than falling back
+ * to the context's current user.
+ */
 export async function buildAndCreateRevision(data: BuildAndCreateRevisionOptions, context: ResolverContext): Promise<DbRevision> {
-  const { originalContents, user, isAdmin, dataWithDiscardedSuggestions } = data;
-  const revisionData = await buildRevision({originalContents, user, isAdmin, dataWithDiscardedSuggestions, context});
-  return createRevision({ data: {
-    ...revisionData, ...data
-  }}, context);
+  return await createRevision({ data }, context);
 }
 
-async function buildRevision({ originalContents, user, isAdmin, dataWithDiscardedSuggestions, context }: {
-  originalContents: RevisionOriginalContentsData | null,
-  user: DbUser,
-  isAdmin?: boolean,
-  dataWithDiscardedSuggestions?: string,
-  context: ResolverContext,
-}): Promise<{
-  html: string,
-  wordCount: number,
-  originalContents: RevisionOriginalContentsData & { yjsState: string | null },
-  editedAt: Date,
-  userId: string,
-}> {
-  if (isAdmin === undefined) {
-    isAdmin = user.isAdmin;
-  }
-  if (!originalContents) throw new Error ("Can't build revision without originalContents")
-
-  const normalizedOriginalContents = {
-    ...originalContents,
-    yjsState: originalContents.yjsState ?? null,
-  };
-  const { data, type } = normalizedOriginalContents;
-  const readerVisibleData = dataWithDiscardedSuggestions ?? data
-  const html = await dataToHTML(readerVisibleData, type, context, { sanitize: !isAdmin || normalizedOriginalContents.type !== "html" })
-  const wordCount = await dataToWordCount(readerVisibleData, type, context)
-
-  return {
-    html, wordCount, originalContents: normalizedOriginalContents,
-    editedAt: new Date(),
-    userId: user._id,
-  };
-}
 // createRevision is not exposed through the graphql API, but is called from other server-side code
 // and sort of mimics a graphql create mutator (which it at one point used to be). Users create
 // revisions by editing objects with revision-controlled editable fields.
 export async function createRevision({ data }: { data: CreateRevisionOptions }, context: ResolverContext): Promise<DbRevision> {
-  const user = data.user ?? context.currentUser;
+  // Separate out the options which aren't revision fields, so that they aren't
+  // carried along with the revision data (which gets logged in full if the
+  // insert fails, and `user` is a whole DbUser)
+  const {
+    user: userOption,
+    isAdmin: isAdminOption,
+    previousHtmlForChangeMetrics,
+    dataWithDiscardedSuggestions,
+    ...revisionFields
+  } = data;
+  const user = userOption ?? context.currentUser;
   if (!user) throw new Error("Must have a specified user or be logged in to create a revision");
-  const isAdmin = data.isAdmin ?? user.isAdmin;
+  const isAdmin = isAdminOption ?? user.isAdmin;
 
-  const normalizedOriginalContents = {
-    ...data.originalContents,
-    yjsState: data.originalContents.yjsState ?? null,
-  };
-  const readerVisibleData = data.dataWithDiscardedSuggestions ?? normalizedOriginalContents.data
+  const normalizedOriginalContents = normalizeOriginalContents(revisionFields.originalContents);
+  const readerVisibleData = dataWithDiscardedSuggestions ?? normalizedOriginalContents.data
   const html = await dataToHTML(readerVisibleData, normalizedOriginalContents.type, context, { sanitize: !isAdmin || normalizedOriginalContents.type !== "html" })
   const wordCount = await dataToWordCount(readerVisibleData, normalizedOriginalContents.type, context)
 
   let revisionData = {
-    ...data,
+    ...revisionFields,
     html, wordCount,
-    changeMetrics: htmlToChangeMetrics(data.previousHtmlForChangeMetrics ?? "", html),
+    changeMetrics: htmlToChangeMetrics(previousHtmlForChangeMetrics ?? "", html),
     originalContents: normalizedOriginalContents,
-    createdAt: data.createdAt ?? new Date(),
+    createdAt: revisionFields.createdAt ?? new Date(),
+    editedAt: revisionFields.editedAt ?? new Date(),
     userId: user._id
   };
 
@@ -186,6 +150,13 @@ export async function updateOriginalContentsForRevision(
   context: ResolverContext,
 ): Promise<string | null> {
   if (revision.originalContentsId) {
+    // Keep the legacy inline column in sync (see the Revisions schema). Reads
+    // prefer it while it exists (see `getStoredOriginalContentsForRevision`),
+    // so write it first, in case the second write fails.
+    await context.Revisions.rawUpdateOne(
+      { _id: revision._id },
+      { $set: { originalContents } },
+    );
     await context.RevisionOriginalContents.rawUpdateOne(
       { _id: revision.originalContentsId },
       { $set: { originalContents } },
@@ -196,9 +167,29 @@ export async function updateOriginalContentsForRevision(
   const originalContentsId = await createOriginalContentsRow(originalContents, context);
   await context.Revisions.rawUpdateOne(
     { _id: revision._id },
-    { $set: { originalContentsId } },
+    { $set: { originalContentsId, originalContents } },
   );
   return originalContentsId;
+}
+
+/**
+ * Permanently delete revisions, along with their RevisionOriginalContents rows.
+ */
+export async function hardDeleteRevisions(revisionIds: string[], context: ResolverContext): Promise<void> {
+  const { Revisions, RevisionOriginalContents } = context;
+  if (!revisionIds.length) return;
+
+  const revisions = await Revisions.find(
+    { _id: { $in: revisionIds } },
+    {},
+    { originalContentsId: 1 },
+  ).fetch();
+  const originalContentsIds = filterNonnull(revisions.map((revision) => revision.originalContentsId));
+
+  await Revisions.rawRemove({ _id: { $in: revisionIds } });
+  if (originalContentsIds.length) {
+    await RevisionOriginalContents.rawRemove({ _id: { $in: originalContentsIds } });
+  }
 }
 
 export async function updateRevision({ selector, data }: UpdateRevisionInput, context: ResolverContext) {

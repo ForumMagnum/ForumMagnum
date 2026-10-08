@@ -1,6 +1,5 @@
 import { dataToMarkdown, dataToHTML, dataToCkEditor } from '../editor/conversionUtils'
 import { getTagMinimumKarmaPermissions, tagUserHasSufficientKarma } from '../../lib/collections/tags/helpers';
-import isEqual from 'lodash/isEqual';
 import { userOwns, userIsAdmin } from '../../lib/vulcan-users/permissions';
 import { getLatestRev, getNextVersion } from '../editor/utils';
 import gql from 'graphql-tag';
@@ -8,7 +7,7 @@ import { buildAndCreateRevision } from '../collections/revisions/mutations';
 import { updateTag } from '../collections/tags/mutations';
 import { resetHocuspocusDocument } from '../hocuspocus/hocuspocusCallbacks';
 import { htmlToYjsStateFromHtml } from '../editor/htmlToYjsState';
-import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
+import { getStoredOriginalContentsForRevision, originalContentsAreEqual } from '@/lib/collections/revisions/helpers';
 
 export const revisionResolversGraphQLTypeDefs = gql`
   enum ConvertibleCollectionName {
@@ -41,13 +40,25 @@ export const revisionResolversGraphQLMutations = {
     ]);
 
     if (!tag)               throw new Error('Invalid tagId');
-    if (!revertToRevision)  throw new Error('Invalid revisionId');
-    const revertToOriginalContents = await getStoredOriginalContentsForRevision(revertToRevision, context);
-    const anyDiff = !isEqual(tag.description?.originalContents, revertToOriginalContents);
-    if (!revertToOriginalContents)
-      throw new Error('Revision missing originalContents');
+    // The revision must be one of this tag's description revisions; otherwise
+    // this would copy another document's (possibly private) contents into the tag
+    if (
+      !revertToRevision
+      || revertToRevision.collectionName !== 'Tags'
+      || revertToRevision.documentId !== tag._id
+      || revertToRevision.fieldName !== 'description'
+    ) {
+      throw new Error('Invalid revisionId');
+    }
     // I don't think this should be possible if we find a revision to revert to, but...
     if (!latestRevision)    throw new Error('Tag is missing latest revision');
+    const [revertToOriginalContents, latestOriginalContents] = await Promise.all([
+      getStoredOriginalContentsForRevision(revertToRevision, context),
+      getStoredOriginalContentsForRevision(latestRevision, context),
+    ]);
+    const anyDiff = !originalContentsAreEqual(latestOriginalContents, revertToOriginalContents);
+    if (!revertToOriginalContents)
+      throw new Error('Revision missing originalContents');
     if (!anyDiff)           throw new Error(`Can't find difference between revisions`);
 
     await updateTag({
