@@ -90,7 +90,11 @@ export async function getStoredOriginalContentsForRevision(
   revision: RevisionWithOriginalContents,
   context: ResolverContext,
 ): Promise<RevisionOriginalContentsData | null> {
-  if ("originalContents" in revision) {
+  if (revision.originalContents) {
+    return revision.originalContents;
+  }
+  if ("originalContentsId" in revision) {
+    // A whole revision row, with no inline contents
     return await getOriginalContentsFromRevisionRow(revision, context);
   }
   const storedRevisionId = "denormalizedFromRevisionId" in revision
@@ -98,11 +102,11 @@ export async function getStoredOriginalContentsForRevision(
     : revision._id;
   if (storedRevisionId) {
     // The revision we were given is a partial projection (or a denormalized
-    // editable field) without the inline column, so check the stored row
+    // editable field) without the contents, so check the stored row
     const storedRevision = await context.loaders.Revisions.load(storedRevisionId);
     return storedRevision ? await getOriginalContentsFromRevisionRow(storedRevision, context) : null;
   }
-  return await getOriginalContentsFromRevisionRow(revision, context);
+  return null;
 }
 
 async function getOriginalContentsFromRevisionRow(
