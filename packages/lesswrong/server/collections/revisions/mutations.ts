@@ -97,8 +97,9 @@ export async function createRevision({ data }: { data: CreateRevisionOptions }, 
 
   revisionData = await runFieldOnCreateCallbacks(schema, revisionData, callbackProps);
 
-  const originalContentsId = await createOriginalContentsRow(revisionData.originalContents, context);
-  const dataWithOriginalContentsId = { ...revisionData, originalContentsId };
+  const { originalContents, ...revisionDataWithoutContents } = revisionData;
+  const originalContentsId = await createOriginalContentsRow(originalContents, context);
+  const dataWithOriginalContentsId = { ...revisionDataWithoutContents, originalContentsId };
 
   let documentWithId = await insertAndReturnDocument(dataWithOriginalContentsId, 'Revisions', context);
 
@@ -150,13 +151,6 @@ export async function updateOriginalContentsForRevision(
   context: ResolverContext,
 ): Promise<string | null> {
   if (revision.originalContentsId) {
-    // Keep the legacy inline column in sync (see the Revisions schema). Reads
-    // prefer it while it exists (see `getStoredOriginalContentsForRevision`),
-    // so write it first, in case the second write fails.
-    await context.Revisions.rawUpdateOne(
-      { _id: revision._id },
-      { $set: { originalContents } },
-    );
     const updatedCount = await context.RevisionOriginalContents.rawUpdateOne(
       { _id: revision.originalContentsId },
       { $set: { originalContents } },
@@ -172,7 +166,7 @@ export async function updateOriginalContentsForRevision(
   const originalContentsId = await createOriginalContentsRow(originalContents, context);
   await context.Revisions.rawUpdateOne(
     { _id: revision._id },
-    { $set: { originalContentsId, originalContents } },
+    { $set: { originalContentsId } },
   );
   context.loaders.Revisions.clear(revision._id);
   return originalContentsId;

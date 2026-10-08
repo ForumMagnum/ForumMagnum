@@ -16,7 +16,8 @@ export interface StoredContents {
   yjsState?: string | null;
 }
 
-export interface StoredRevision extends Omit<DbRevision, "originalContents"> {
+// A revision row joined with its `RevisionOriginalContents` row.
+export interface StoredRevision extends DbRevision {
   originalContents: StoredContents | null;
 }
 
