@@ -489,6 +489,26 @@ If you for some reason need to use a color that does not come from the palette, 
 
 `theme.spacing.unit` is deprecated and has the value 8.
 
+### Tailwind
+
+Tailwind is being introduced alongside JSS, on a few components so far. Don't convert other components unless asked. Unlike `useStyles`, it needs no hook, so it works in server components and in emails as well as in client components.
+
+- Every class has a `tw:` prefix, including before variants: `tw:flex tw:hover:bg-grey-100 tw:md:p-4`. Class names have to appear in full in the source; Tailwind can't see one assembled at runtime (`tw:p-${n}`).
+- The theme is in `@/themes/tailwindTheme.ts`, and replaces Tailwind's defaults rather than adding to them. A class that isn't in the theme generates nothing, without an error, so `tw:rounded-lg` and `tw:bg-red-500` do nothing (a unit test checks for this). After changing the theme, run `npm run generate`.
+- Sizes are in px rather than rem: `--spacing` is 4px, so `tw:p-4` is 16px. Breakpoints are the same as `theme.breakpoints`. Use arbitrary values for sizes that aren't on a scale: `tw:text-[14px]`. Font sizes matching `theme.typography` are `tw:text-body1`, `tw:text-body2`, `tw:text-small` and `tw:text-tiny`.
+- Colors mirror the palette, and only a subset of it is exposed so far. If you need another color from the palette, add it to `getPaletteTokens` in `tailwindTheme.ts`:
+  - `theme.palette.text.dim` is `tw:text-dim`
+  - `theme.palette.background.paper` is `tw:bg-paper`
+  - `theme.palette.panelBackground.default` is `tw:bg-panel-default`
+  - `theme.palette.primary.main` is `primary-main`, as in `tw:text-primary-main` or `tw:border-primary-main`. Note that `tw:text-primary` is `theme.palette.text.primary`, which isn't the same thing.
+  - `theme.palette.grey[600]` is `grey-600`
+  - `theme.palette.greyAlpha(0.1)` is `grey-alpha/10`, as in `tw:bg-grey-alpha/10`
+- Like in JSS, a color that's not from the palette has to work in dark mode, so write it with `light-dark`: `tw:text-[light-dark(#123,#edf)]`. Use `tw:dark:` for anything other than colors, in place of `theme.dark ? ... : ...`. It follows the user's theme setting, not just their OS.
+- When a JSS class and a Tailwind class with the same specificity set the same property, **JSS wins**, because its styles come later in the page. A parent component's JSS `className` can still override a child that's been converted. In the other direction, a Tailwind class passed to a JSS component may be ignored; prefer setting a variable the component already uses (like `tw:[--icon-size:16px]` on `ForumIcon`), or use the important modifier (`tw:p-4!`). JSS selectors reaching into a component by class name (`& .ToggleSwitch-handle`) stop working when it's converted, so check for those first.
+- There's no Preflight (Tailwind's CSS reset), since it would restyle every JSS component. Don't assume the defaults it would've set, like `display: block` on images.
+- In emails, classes are compiled when the email is rendered, into static CSS that gets inlined. A class that can't be expressed that way (eg `calc` mixing units) throws when rendering, as does a class that doesn't exist. Email clients still only support a limited subset of CSS, like with JSS.
+- `sanitize` strips `tw:` classes from user content, because they could otherwise be combined to restyle the page.
+
 ---
 
 ## Paths and Navigation

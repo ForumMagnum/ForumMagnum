@@ -2,29 +2,13 @@ import React from 'react';
 import { postGetAbsolutePageUrl } from '../../lib/collections/posts/helpers';
 import { makeCloudinaryImageUrl } from '@/components/common/cloudinaryHelpers';
 import { sequenceGetAbsolutePageUrl } from '../../lib/collections/sequences/helpers';
-import { defineStyles } from "@/components/hooks/defineStyles";
-import { EmailContextType, emailUseStyles } from "./emailContext";
-
-const styles = defineStyles("SequenceNewPostsEmail", (theme: ThemeType) => ({
-  root: {
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 16,
-    lineHeight: "22px",
-    marginBottom: 40
-  },
-  img: {
-    display: 'block',
-    maxHeight: 250,
-    margin: '0 auto 25px',
-  },
-}));
+import { EmailContextType } from "./emailContext";
 
 export const SequenceNewPostsEmail = ({sequence, posts, emailContext}: {
   sequence: DbSequence,
   posts: DbPost[],
   emailContext: EmailContextType,
 }) => {
-  const classes = emailUseStyles(styles, emailContext);
   const img = sequence.gridImageId || sequence.bannerImageId;
     const imgUrl = img ? makeCloudinaryImageUrl(img, {
       c: "fill",
@@ -34,8 +18,8 @@ export const SequenceNewPostsEmail = ({sequence, posts, emailContext}: {
       g: "auto:faces",
     }) : undefined;
   
-  return <div className={classes.root}>
-    {imgUrl && <img src={imgUrl} className={classes.img} />}
+  return <div className="tw:mb-10 tw:font-sans tw:text-[16px] tw:leading-[22px]">
+    {imgUrl && <img src={imgUrl} className="tw:mx-auto tw:mt-0 tw:mb-[25px] tw:block tw:max-h-[250px]" />}
     <p>
       The following posts have been added to <a href={sequenceGetAbsolutePageUrl(sequence, emailContext.resolverContext.forumType)}>{sequence.title}</a>:
     </p>

@@ -1,4 +1,5 @@
 import sanitizeHtml from 'sanitize-html';
+import { isTailwindClassName } from '@/themes/tailwindTheme';
 
 /**
  * Sanitizing html
@@ -206,6 +207,21 @@ const mathJaxAllowedClasses = Object.fromEntries(mathJaxTags.map((tag) => [tag, 
 const mathJaxAllowedStyles = Object.fromEntries(mathJaxTags.map((tag) => [tag, mathJaxStyles]));
 const mathJaxTransformTags = Object.fromEntries(mathJaxTags.map((tag) => [tag, sanitizeMathJaxTag]));
 
+/**
+ * Tailwind utilities are small enough to compose into arbitrary styling, so
+ * if they were usable in user content, a link could make itself cover the whole
+ * page. This can't use `allowedClasses`, because that doesn't apply to tags with
+ * no entry in it, and a wildcard entry would merge into all of the other entries.
+ */
+function stripTailwindClasses(tagName: string, attribs: Record<string, string>) {
+  const classNames = attribs.class?.split(/\s+/) ?? [];
+  if (!classNames.some(isTailwindClassName)) {
+    return { tagName, attribs };
+  }
+  const remainingClassNames = classNames.filter(className => !isTailwindClassName(className));
+  return { tagName, attribs: { ...attribs, class: remainingClassNames.join(" ") } };
+}
+
 function sanitizeIframeTag(tagName: string, attribs: Record<string, string>) {
   const srcdoc = attribs.srcdoc;
   if (srcdoc !== undefined) {
@@ -317,6 +333,7 @@ export const sanitize = function(s: string): string {
       image: ['data'],
     },
     transformTags: {
+      '*': stripTailwindClasses,
       iframe: sanitizeIframeTag,
       ...svgTransformTags,
       ...mathJaxTransformTags,

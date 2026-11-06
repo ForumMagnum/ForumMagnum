@@ -1,5 +1,6 @@
 import type { JssStyles } from "@/lib/jssStyles";
 import { miscStyles } from "./miscStyles";
+import { getTailwindPaletteVariables } from "../tailwindTheme";
 
 export const maxSmallish = "@media screen and (max-width: 715px)";
 export const maxTiny = "@media screen and (max-width: 400px)";
@@ -378,6 +379,7 @@ const audioPlayerStyles = (theme: ThemeType) => ({
 })
 
 export const globalStyles = (theme: ThemeType) => ({
+  ":root": getTailwindPaletteVariables(theme),
   ...clearStyle(theme),
   ...globalStyle(theme),
   ...commentsStyle(theme),

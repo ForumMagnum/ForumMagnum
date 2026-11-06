@@ -20,13 +20,19 @@ const DEFAULT_MARKDOWN_URL = "/api/SKILL.md";
 const toDebugUrl = (targetUrl: string): string =>
   `/debug/markdownApi?url=${encodeURIComponent(targetUrl)}`;
 
+const MD_HEADING_CLASSES = "tw:font-bold tw:text-[light-dark(#0f172a,#f8fafc)]";
+const MD_FENCE_CLASSES = "tw:font-semibold tw:text-[light-dark(#7c3aed,#c4b5fd)]";
+const MD_LIST_MARKER_CLASSES = "tw:font-semibold tw:text-[light-dark(#2563eb,#93c5fd)]";
+const MD_BLOCKQUOTE_CLASSES = "tw:italic tw:text-[light-dark(#6b7280,#9ca3af)]";
+const MD_INLINE_CODE_CLASSES = "tw:rounded-sm tw:bg-[light-dark(rgba(251,191,36,0.15),rgba(251,191,36,0.22))] tw:px-0.5 tw:text-[light-dark(#b45309,#fbbf24)]";
+
 const applyBasicMarkdownSyntaxHighlight = (html: string): string => {
   return html
-    .replaceAll(/^(#{1,6}\s.*)$/gm, '<span class="mdHeading">$1</span>')
-    .replaceAll(/^(```.*)$/gm, '<span class="mdFence">$1</span>')
-    .replaceAll(/^(\s{0,3}(?:[-*+]|\d+\.)\s+)/gm, '<span class="mdListMarker">$1</span>')
-    .replaceAll(/^(&gt;.*)$/gm, '<span class="mdBlockquote">$1</span>')
-    .replaceAll(/(`[^`\n]+`)/g, '<span class="mdInlineCode">$1</span>');
+    .replaceAll(/^(#{1,6}\s.*)$/gm, `<span class="${MD_HEADING_CLASSES}">$1</span>`)
+    .replaceAll(/^(```.*)$/gm, `<span class="${MD_FENCE_CLASSES}">$1</span>`)
+    .replaceAll(/^(\s{0,3}(?:[-*+]|\d+\.)\s+)/gm, `<span class="${MD_LIST_MARKER_CLASSES}">$1</span>`)
+    .replaceAll(/^(&gt;.*)$/gm, `<span class="${MD_BLOCKQUOTE_CLASSES}">$1</span>`)
+    .replaceAll(/(`[^`\n]+`)/g, `<span class="${MD_INLINE_CODE_CLASSES}">$1</span>`);
 };
 
 const renderMarkdownWithDebugLinks = (markdown: string): string => {
@@ -106,52 +112,13 @@ export default async function DebugMarkdownApiPage({
         {errorMessage ? <p>Error: {errorMessage}</p> : null}
       </SingleColumnSection>
       <SingleColumnSection>
-        <pre className="markdownDebugPre">
+        <pre className="tw:max-w-[82ch] tw:leading-[1.45] tw:wrap-anywhere tw:whitespace-pre-wrap">
           <code
-            className="language-markdown markdownDebugCode"
+            className="language-markdown tw:block tw:text-[light-dark(#1f2937,#e5e7eb)] tw:[white-space:inherit] tw:[&_a]:text-[light-dark(#1d4ed8,#93c5fd)] tw:[&_a]:underline"
             dangerouslySetInnerHTML={{ __html: displayedMarkdown }}
           />
         </pre>
       </SingleColumnSection>
-      <style>{`
-        .markdownDebugPre {
-          max-width: 82ch;
-          white-space: pre-wrap;
-          overflow-wrap: anywhere;
-          line-height: 1.45;
-        }
-        .markdownDebugCode {
-          display: block;
-          white-space: inherit;
-          color: light-dark(#1f2937, #e5e7eb);
-        }
-        .markdownDebugCode a {
-          color: light-dark(#1d4ed8, #93c5fd);
-          text-decoration: underline;
-        }
-        .markdownDebugCode .mdHeading {
-          color: light-dark(#0f172a, #f8fafc);
-          font-weight: 700;
-        }
-        .markdownDebugCode .mdFence {
-          color: light-dark(#7c3aed, #c4b5fd);
-          font-weight: 600;
-        }
-        .markdownDebugCode .mdListMarker {
-          color: light-dark(#2563eb, #93c5fd);
-          font-weight: 600;
-        }
-        .markdownDebugCode .mdBlockquote {
-          color: light-dark(#6b7280, #9ca3af);
-          font-style: italic;
-        }
-        .markdownDebugCode .mdInlineCode {
-          color: light-dark(#b45309, #fbbf24);
-          background: light-dark(rgba(251, 191, 36, 0.15), rgba(251, 191, 36, 0.22));
-          border-radius: 3px;
-          padding: 0 2px;
-        }
-      `}</style>
     </RouteRoot>
   );
 }

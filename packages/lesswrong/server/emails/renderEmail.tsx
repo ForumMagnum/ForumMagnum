@@ -23,6 +23,7 @@ import type { StyleDefinition } from '../styleGeneration';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { EmailContextType } from '../emailComponents/emailContext';
 import { generateEmailStylesheet } from '@/lib/styleHelpers';
+import { compileEmailTailwind } from './emailTailwind';
 
 export interface RenderedEmail {
   user: DbUser | null,
@@ -170,15 +171,17 @@ export async function generateEmail({user, to, from, subject, bodyComponent, boi
   const theme = getForumTheme(themeOptions, emailContext.resolverContext.forumType);
   
   // Render the REACT tree to an HTML string
-  const body = await renderToString(bodyComponent);
-  
+  const renderedBody = await renderToString(bodyComponent);
+  const { body, css: tailwindCss } = await compileEmailTailwind(renderedBody, theme);
+
   // Get JSS styles, which were added to emailContext as a byproduct of
-  // renderToString.
-  const css = generateEmailStylesheet({
+  // renderToString. These go after Tailwind's styles to match the site, where
+  // JSS wins over Tailwind between selectors of equal specificity.
+  const jssCss = generateEmailStylesheet({
     stylesUsed: emailContext.stylesUsed,
     theme,
   });
-  const html = boilerplateGenerator({ css, body, title:subject, forumType: emailContext.resolverContext.forumType })
+  const html = boilerplateGenerator({ css: tailwindCss + jssCss, body, title:subject, forumType: emailContext.resolverContext.forumType })
   
   // Find any relative links, and convert them to absolute
   const htmlWithAbsoluteUrls = makeAllUrlsAbsolute(html, getSiteUrl(theme.forumType));

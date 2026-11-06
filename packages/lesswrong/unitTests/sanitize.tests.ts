@@ -229,3 +229,17 @@ describe('sanitize MathJax output', () => {
     expect(sanitize(input)).toBe('<mjx-container class="MathJax"><mjx-math><a><mjx-mstyle style="color:red;top:0" class="mjx-n"></mjx-mstyle></a></mjx-math></mjx-container>');
   });
 });
+
+describe('sanitize Tailwind classes', () => {
+  it('removes them from tags that have no class allowlist, keeping other classes', () => {
+    const result = sanitize('<a class="tw:fixed tw:inset-0 custom-link" href="https://example.com">x</a><figure class="table tw:fixed"></figure><section class="tw:fixed"></section>');
+    expect(result).not.toContain('tw:');
+    expect(result).toContain('custom-link');
+    expect(result).toContain('class="table"');
+  });
+
+  it('removes them from tags that have a class allowlist', () => {
+    const result = sanitize('<div class="tw:fixed spoilers">x</div>');
+    expect(result).toBe('<div class="spoilers">x</div>');
+  });
+});

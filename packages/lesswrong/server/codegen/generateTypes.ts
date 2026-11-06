@@ -13,6 +13,8 @@ import graphqlCodegenConfig from '@/../../codegen.ts';
 import { generateRouteManifest } from '../scripts/generateRouteManifest';
 import { writeIfChanged } from './typeGenerationUtils';
 import { doJsonCSE } from './commonSubexpressionEliminateJson';
+import { getTailwindThemeCss } from '@/themes/tailwindTheme';
+import { getForumTheme } from '@/themes/forumTheme';
 
 export async function generateTypes(repoRoot?: string) {
   const generatedFilesDir = (repoRoot ?? ".") + "/packages/lesswrong/lib/generated";
@@ -35,6 +37,7 @@ export async function generateTypes(repoRoot?: string) {
     writeIfChanged(generateDbTypes(), `${generatedFilesDir}/databaseTypes.d.ts`);
     writeIfChanged(generateViewTypes(), `${generatedFilesDir}/viewTypes.ts`);
     writeIfChanged(generateRouteManifest(), `${generatedFilesDir}/routeManifest.ts`);
+    writeIfChanged(`/* Generated file - run 'npm run generate' to update. */\n${getTailwindThemeCss(getForumTheme({ name: "default" }, "LessWrong"))}`, `${generatedFilesDir}/tailwindTheme.css`);
     await generateGraphQLCodegenTypes();
   } catch(e) {
     // eslint-disable-next-line no-console
