@@ -403,6 +403,53 @@ If your widget has contrasting body styling (colored background, rounded
 card, etc.) and you want it edge-to-edge, reset \`html, body { margin: 0 }\`
 in the widget's CSS.
 
+Linked widgets. Widgets in the same post can share state, so that (for
+example) a slider in one widget drives charts in several others. The page
+holds a set of named JSON values for each post. A widget changes values by
+posting them to its parent, and is told when another widget changes them:
+    const state = { growthRate: 2.4 };
+    window.addEventListener('message', (event) => {
+      if (event.data?.type !== 'iframe-widget-state') return;
+      Object.assign(state, event.data.values);
+      render();
+    });
+    slider.addEventListener('input', () => {
+      state.growthRate = Number(slider.value);
+      render();
+      parent.postMessage({
+        type: 'iframe-widget-state-set',
+        values: { growthRate: state.growthRate },
+      }, '*');
+    });
+ * An iframe-widget-state message holds only the keys that changed. The
+   first one a widget receives holds every value set so far (possibly none)
+   and means the page is now listening.
+ * A widget isn't normally sent its own changes, so apply them locally
+   before posting, as above. When another widget has just changed the same
+   key, the page does send the value back, to settle which change won, so
+   always apply what you receive.
+ * A key has no shared value until some widget sets it, so give every
+   widget that uses a key the same default for it.
+ * If widgets publish values computed from other shared values, have one
+   widget own each computed key. Two widgets that each republish a
+   different value for the same key will loop forever.
+ * Attach the message listener in a script that runs while the widget
+   loads, not after awaiting a fetch or a dynamic import; the first message
+   can arrive as soon as the widget has loaded.
+ * Anything posted before that first message may be dropped. That rarely
+   matters for changes the reader makes, but a widget that publishes values
+   on startup (the output of a computation, say) should post them in
+   response to the first message instead.
+ * Every widget must still work alone. Excerpts, feeds and other sites may
+   show only some of a post's widgets, or have no page listening.
+ * Values must be plain JSON, and all of a post's values together are
+   limited to about 250KB. Keys starting with "lw." are reserved. A write
+   that breaks these rules is ignored, with a warning in the console.
+ * The state lasts for one page view: it isn't saved, and isn't shared
+   between readers or tabs. While a draft stays open in the editor it also
+   outlives changes to a widget's code, so when you change what a key
+   means, give the key a new name.
+
 To replace the HTML/JS contents of a widget, make a POST request to:
     POST /api/agent/replaceWidget
     with JSON body: {

@@ -19,6 +19,7 @@ import { randomId } from '@/lib/random';
 
 import {$createIframeWidgetNode, IframeWidgetNode} from './IframeWidgetNode';
 import {injectResizeScript, clampIframeHeight, IFRAME_DEFAULT_HEIGHT} from './iframeResizeScript';
+import {IframeWidgetLinkedStateContext, createIframeWidgetLinkedStateGroup, useIframeWidgetLinkedState} from './iframeWidgetLinkedState';
 import {defineStyles, useStyles} from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import { CodeIcon } from '../../icons/CodeIcon';
@@ -280,6 +281,8 @@ const IframeWidgetOverlay = React.memo(function IframeWidgetOverlay({
     return () => window.removeEventListener('message', handler);
   }, [nodeKey, onIframeResize]);
 
+  const sendLinkedState = useIframeWidgetLinkedState(iframeRef);
+
   const handleToggleClick = useCallback(() => onToggle(nodeKey), [onToggle, nodeKey]);
 
   const srcdoc = useMemo(
@@ -310,6 +313,7 @@ const IframeWidgetOverlay = React.memo(function IframeWidgetOverlay({
           sandbox="allow-scripts"
           title="Embedded widget preview"
           style={{ height: state.previewHeight }}
+          onLoad={sendLinkedState}
         />
       ) : (
         <div className={classes.emptyPreview}>No HTML content</div>
@@ -389,6 +393,7 @@ export default function IframeWidgetPlugin({
   const [editor] = useLexicalComposerContext();
   const {flash} = useMessages();
   const [widgets, setWidgets] = useState<Map<string, WidgetState>>(new Map);
+  const [linkedStateGroup] = useState(createIframeWidgetLinkedStateGroup);
   const widgetsRef = useRef(widgets);
   widgetsRef.current = widgets;
 
@@ -511,7 +516,7 @@ export default function IframeWidgetPlugin({
   if (!anchorElem) return null;
 
   return createPortal(
-    <>
+    <IframeWidgetLinkedStateContext.Provider value={linkedStateGroup}>
       {widgetKeys.map((key) => {
         const state = widgets.get(key)!;
         if (state.viewMode === 'code') {
@@ -536,7 +541,7 @@ export default function IframeWidgetPlugin({
           />
         );
       })}
-    </>,
+    </IframeWidgetLinkedStateContext.Provider>,
     anchorElem,
   );
 }

@@ -4,6 +4,7 @@ import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { injectResizeScript, clampIframeHeight, IFRAME_DEFAULT_HEIGHT } from '@/components/lexical/embeds/IframeWidgetEmbed/iframeResizeScript';
+import { useIframeWidgetLinkedState } from '@/components/lexical/embeds/IframeWidgetEmbed/iframeWidgetLinkedState';
 
 const iframeWidgetSrcdocQuery = gql(`
   query IframeWidgetSrcdocQuery($widgetId: String!) {
@@ -56,6 +57,12 @@ function InlineIframeWidget({ srcdoc, title }: {
     return () => window.removeEventListener('message', handleMessage);
   }, [handleMessage, requestResize]);
 
+  const sendLinkedState = useIframeWidgetLinkedState(iframeRef);
+  const handleLoad = useCallback(() => {
+    requestResize();
+    sendLinkedState();
+  }, [requestResize, sendLinkedState]);
+
   return (
     <iframe
       srcDoc={injectResizeScript(srcdoc)}
@@ -64,7 +71,7 @@ function InlineIframeWidget({ srcdoc, title }: {
       data-lexical-iframe-widget="true"
       className={classes.iframe}
       style={{height}}
-      onLoad={requestResize}
+      onLoad={handleLoad}
       ref={iframeRef}
     />
   );
