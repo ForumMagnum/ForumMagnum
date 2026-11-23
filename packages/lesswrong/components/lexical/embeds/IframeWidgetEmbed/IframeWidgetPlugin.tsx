@@ -18,8 +18,9 @@ import {useMessages} from '@/components/common/withMessages';
 import { randomId } from '@/lib/random';
 
 import {$createIframeWidgetNode, IframeWidgetNode} from './IframeWidgetNode';
-import {injectResizeScript, clampIframeHeight, IFRAME_DEFAULT_HEIGHT} from './iframeResizeScript';
-import {IframeWidgetLinkedStateContext, createIframeWidgetLinkedStateGroup, useIframeWidgetLinkedState} from './iframeWidgetLinkedState';
+import {IFRAME_DEFAULT_HEIGHT} from './iframeResizeScript';
+import {IframeWidgetFrame} from './IframeWidgetFrame';
+import {IframeWidgetLinkedStateContext, createIframeWidgetLinkedStateGroup} from './iframeWidgetLinkedState';
 import {defineStyles, useStyles} from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import { CodeIcon } from '../../icons/CodeIcon';
@@ -269,25 +270,14 @@ const IframeWidgetOverlay = React.memo(function IframeWidgetOverlay({
   onIframeResize: (nodeKey: string, height: number) => void;
 }) {
   const classes = useStyles(styles);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  useEffect(() => {
-    function handler(event: MessageEvent) {
-      if (event.source !== iframeRef.current?.contentWindow) return;
-      if (event.data?.type !== 'iframe-widget-resize') return;
-      onIframeResize(nodeKey, clampIframeHeight(event.data.height));
-    }
-    window.addEventListener('message', handler);
-    return () => window.removeEventListener('message', handler);
-  }, [nodeKey, onIframeResize]);
-
-  const sendLinkedState = useIframeWidgetLinkedState(iframeRef);
+  const handleResize = useCallback((height: number) => onIframeResize(nodeKey, height), [onIframeResize, nodeKey]);
 
   const handleToggleClick = useCallback(() => onToggle(nodeKey), [onToggle, nodeKey]);
 
   const srcdoc = useMemo(
     () => state.htmlContent.trim()
-      ? injectResizeScript(stripDeletedMarkupFromSrcdoc(state.htmlContent))
+      ? stripDeletedMarkupFromSrcdoc(state.htmlContent)
       : '',
     [state.htmlContent],
   );
@@ -306,14 +296,12 @@ const IframeWidgetOverlay = React.memo(function IframeWidgetOverlay({
         style={{ top: 4, right: 4 }}
       />
       {srcdoc ? (
-        <iframe
-          ref={iframeRef}
-          className={classes.iframe}
-          srcDoc={srcdoc}
-          sandbox="allow-scripts"
+        <IframeWidgetFrame
+          srcdoc={srcdoc}
           title="Embedded widget preview"
-          style={{ height: state.previewHeight }}
-          onLoad={sendLinkedState}
+          height={state.previewHeight}
+          onResize={handleResize}
+          className={classes.iframe}
         />
       ) : (
         <div className={classes.emptyPreview}>No HTML content</div>

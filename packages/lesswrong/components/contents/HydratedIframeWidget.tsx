@@ -1,10 +1,10 @@
 'use client';
-import React, { Suspense, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { injectResizeScript, clampIframeHeight, IFRAME_DEFAULT_HEIGHT } from '@/components/lexical/embeds/IframeWidgetEmbed/iframeResizeScript';
-import { useIframeWidgetLinkedState } from '@/components/lexical/embeds/IframeWidgetEmbed/iframeWidgetLinkedState';
+import { IFRAME_DEFAULT_HEIGHT } from '@/components/lexical/embeds/IframeWidgetEmbed/iframeResizeScript';
+import { IframeWidgetFrame } from '@/components/lexical/embeds/IframeWidgetEmbed/IframeWidgetFrame';
 
 const iframeWidgetSrcdocQuery = gql(`
   query IframeWidgetSrcdocQuery($widgetId: String!) {
@@ -34,45 +34,15 @@ function InlineIframeWidget({ srcdoc, title }: {
   title?: string,
 }) {
   const classes = useStyles(styles);
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [height, setHeight] = useState<number>(IFRAME_DEFAULT_HEIGHT);
 
-  const handleMessage = useCallback((event: MessageEvent) => {
-    if (event.source !== iframeRef.current?.contentWindow) {
-      return;
-    }
-    if (event.data?.type !== 'iframe-widget-resize') {
-      return;
-    }
-    setHeight(clampIframeHeight(event.data.height));
-  }, []);
-
-  const requestResize = useCallback(() => {
-    iframeRef.current?.contentWindow?.postMessage({ type: 'iframe-widget-request-resize' }, '*');
-  }, []);
-
-  useLayoutEffect(() => {
-    window.addEventListener('message', handleMessage);
-    requestResize();
-    return () => window.removeEventListener('message', handleMessage);
-  }, [handleMessage, requestResize]);
-
-  const sendLinkedState = useIframeWidgetLinkedState(iframeRef);
-  const handleLoad = useCallback(() => {
-    requestResize();
-    sendLinkedState();
-  }, [requestResize, sendLinkedState]);
-
   return (
-    <iframe
-      srcDoc={injectResizeScript(srcdoc)}
-      sandbox="allow-scripts"
+    <IframeWidgetFrame
+      srcdoc={srcdoc}
       title={title ?? 'Embedded widget'}
-      data-lexical-iframe-widget="true"
+      height={height}
+      onResize={setHeight}
       className={classes.iframe}
-      style={{height}}
-      onLoad={handleLoad}
-      ref={iframeRef}
     />
   );
 }

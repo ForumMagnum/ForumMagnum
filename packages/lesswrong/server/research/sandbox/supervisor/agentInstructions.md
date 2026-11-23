@@ -293,6 +293,38 @@ slider.addEventListener('input', () => {
   changes to a widget's code, so when you change what a key means, give the
   key a new name.
 
+**Theater mode.** A widget can ask to be expanded to fill most of the
+browser tab, for content that needs more room than the document column.
+(This is not the browser's fullscreen mode, which widgets can't use.) The
+page dims everything else and adds its own close button; the user can also
+leave with the Escape key or by clicking outside the widget.
+```
+window.addEventListener('message', (event) => {
+  if (event.data?.type !== 'iframe-widget-theater') return;
+  expandButton.hidden = false;
+  document.body.classList.toggle('theater', event.data.active);
+});
+expandButton.addEventListener('click', () => {
+  parent.postMessage({ type: 'iframe-widget-theater-set', active: true }, '*');
+});
+```
+- The page sends `iframe-widget-theater` when the widget loads and whenever
+  the mode changes, including when the user closes it. Keep the expand
+  button hidden until the first one arrives: where nothing sends it,
+  theater mode isn't available.
+- A request to enter is only honored when it is posted from a click or key
+  press inside the widget; otherwise it is ignored, with a warning in the
+  console. Posting `{ active: false }` leaves, and needs no gesture.
+- It is the same document in both modes, so nothing is reloaded and the
+  widget keeps its state.
+- In theater mode the frame is sized by the page, not by the widget's
+  content. Lay the widget out against its viewport (`100vh`, or
+  `window.innerHeight` and the `resize` event) and scroll inside it if the
+  content is taller.
+- If the widget uses the Escape key itself (to close a menu, say), call
+  `event.preventDefault()` in its keydown handler and the page won't treat
+  that key press as a request to leave.
+
 ```
 research-tool edit-doc <documentId> replace-widget \
     --widget-id <id> \

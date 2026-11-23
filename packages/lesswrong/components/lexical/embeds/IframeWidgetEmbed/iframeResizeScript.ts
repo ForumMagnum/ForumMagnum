@@ -1,11 +1,12 @@
 /**
- * Auto-resize script injected into iframe widget srcdoc at render time.
- * Uses ResizeObserver + postMessage to communicate content height to the parent.
- * This script is NOT stored in user content — it's injected by the editor component
- * and the reader-side HydratedIframeWidget component.
+ * Script injected into iframe widget srcdoc at render time.
+ * Uses ResizeObserver + postMessage to communicate content height to the parent,
+ * and asks the parent to leave theater mode when Escape is pressed, since the
+ * parent can't see key presses while the widget has focus.
+ * This script is NOT stored in user content — it's injected by IframeWidgetFrame.
  */
 
-const RESIZE_SCRIPT = `<script>
+const IFRAME_WIDGET_SCRIPT = `<script>
 (function() {
   function postHeight() {
     var body = document.body;
@@ -34,6 +35,11 @@ const RESIZE_SCRIPT = `<script>
     }
   });
   window.addEventListener('resize', postHeight);
+  window.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && !event.defaultPrevented) {
+      parent.postMessage({ type: 'iframe-widget-theater-set', active: false }, '*');
+    }
+  });
 })();
 </script>`;
 
@@ -45,11 +51,11 @@ export function clampIframeHeight(h: number): number {
   return Math.max(IFRAME_MIN_HEIGHT, Math.min(IFRAME_MAX_HEIGHT, Math.round(h)));
 }
 
-export function injectResizeScript(htmlCode: string): string {
+export function injectIframeWidgetScript(htmlCode: string): string {
   // Always append rather than trying to inject before </body> or </html>.
   // String replacement is unsafe: if "</body>" appears inside a <script> block
   // or string literal, the injected </script> tag would prematurely close the
   // user's script, breaking their code. Appending after the end is safe because
   // browsers implicitly re-open <body> for any trailing content.
-  return htmlCode + RESIZE_SCRIPT;
+  return htmlCode + IFRAME_WIDGET_SCRIPT;
 }
