@@ -46,18 +46,19 @@ export async function GET(req: NextRequest, {
   return await markdownResponse(
     <div>
       <div className={markdownClasses.title}>Comment on {rawPost.title}</div>
-      <div>
+      {!webLinks && <div>
         Full comments page:{" "}
         <a href={`/api/post/${rawPost.slug}/comments`}>{`/api/post/${rawPost.slug}/comments`}</a>
-      </div>
+      </div>}
       <MarkdownCommentsList
         comments={[comment]}
         includeReactionUsers={true}
+        forCopying={webLinks}
         markdownRouteBase={`/api/post/${rawPost.slug}/comments`}
         htmlRouteBase={`/posts/${rawPost._id}/${rawPost.slug}/comment`}
       />
     </div>,
     resolverContext.forumType,
-    { absoluteLinks: webLinks },
+    { forCopying: webLinks },
   );
 }

@@ -134,12 +134,14 @@ export const MarkdownCommentsList = ({
   comments,
   includeBodies = true,
   includeReactionUsers = false,
+  forCopying = false,
   markdownRouteBase,
   htmlRouteBase,
 }: {
   comments: CommentsMarkdownFragment[]
   includeBodies?: boolean
   includeReactionUsers?: boolean
+  forCopying?: boolean
   markdownRouteBase: string
   htmlRouteBase: string
 }) => {
@@ -160,6 +162,7 @@ export const MarkdownCommentsList = ({
           return a[0].localeCompare(b[0]);
         });
         const approvalVoteCount = comment.extendedScore?.approvalVoteCount;
+        const htmlPermalink = `${htmlRouteBase}/${comment._id}`;
         return (
           <div key={comment._id}>
             <h3 id={`comment-${comment._id}`}>
@@ -168,24 +171,28 @@ export const MarkdownCommentsList = ({
             <ul>
               <li><MarkdownDate date={comment.postedAt} /></li>
               <li>Karma: {comment.baseScore ?? 0}</li>
-              {comment.votingSystem ? <li>Voting system: {comment.votingSystem}</li> : null}
-              {approvalVoteCount !== undefined ? <li>Approval votes: {approvalVoteCount}</li> : null}
-              {comment.voteCount !== undefined && comment.voteCount !== null ? <li>Total votes: {comment.voteCount}</li> : null}
-              {depth > 0 ? <li>Reply depth: {depth}</li> : null}
-              {comment.parentCommentId ? (
-                <li>
-                  Parent comment (Markdown):{" "}
-                  <a href={`${markdownRouteBase}/${comment.parentCommentId}`}>{`${markdownRouteBase}/${comment.parentCommentId}`}</a>
-                </li>
-              ) : null}
-              <li>
-                HTML permalink:{" "}
-                <a href={`${htmlRouteBase}/${comment._id}`}>{`${htmlRouteBase}/${comment._id}`}</a>
-              </li>
-              <li>
-                Markdown permalink:{" "}
-                <a href={`${markdownRouteBase}/${comment._id}`}>{`${markdownRouteBase}/${comment._id}`}</a>
-              </li>
+              {forCopying
+                ? <li><a href={htmlPermalink}>Permalink</a></li>
+                : <>
+                  {comment.votingSystem ? <li>Voting system: {comment.votingSystem}</li> : null}
+                  {approvalVoteCount !== undefined ? <li>Approval votes: {approvalVoteCount}</li> : null}
+                  {comment.voteCount !== undefined && comment.voteCount !== null ? <li>Total votes: {comment.voteCount}</li> : null}
+                  {depth > 0 ? <li>Reply depth: {depth}</li> : null}
+                  {comment.parentCommentId ? (
+                    <li>
+                      Parent comment (Markdown):{" "}
+                      <a href={`${markdownRouteBase}/${comment.parentCommentId}`}>{`${markdownRouteBase}/${comment.parentCommentId}`}</a>
+                    </li>
+                  ) : null}
+                  <li>
+                    HTML permalink:{" "}
+                    <a href={htmlPermalink}>{htmlPermalink}</a>
+                  </li>
+                  <li>
+                    Markdown permalink:{" "}
+                    <a href={`${markdownRouteBase}/${comment._id}`}>{`${markdownRouteBase}/${comment._id}`}</a>
+                  </li>
+                </>}
             </ul>
             {Object.keys(wholeCommentReactions).length > 0 ? (
               <div>

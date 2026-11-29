@@ -64,6 +64,7 @@ export function MarkdownPostDetail({
   htmlPathOverride,
   markdownPathOverride,
   commentsMarkdownPathOverride,
+  forCopying = false,
 }: {
   post: MarkdownPostDetailData
   topComments?: CommentsMarkdownFragment[]
@@ -75,6 +76,7 @@ export function MarkdownPostDetail({
   htmlPathOverride?: string
   markdownPathOverride?: string
   commentsMarkdownPathOverride?: string
+  forCopying?: boolean
 }) {
   const isCurated = !!post.curatedDate;
   const frontpageLabel = post.frontpageDate ? "Frontpage" : "Personal Blog";
@@ -126,44 +128,48 @@ export function MarkdownPostDetail({
           : null}
         <li>{frontpageLabel}</li>
         <li>Comments: {post.commentCount ?? 0}</li>
-        <li>
-          Post URL (HTML):{" "}
-          <a href={htmlPath}>{htmlPath}</a>
-        </li>
-        <li>
-          Post URL (Markdown):{" "}
-          <a href={markdownPath}>{markdownPath}</a>
-        </li>
-        <li>
-          Comments URL (Markdown):{" "}
-          <a href={commentsMarkdownPath}>{commentsMarkdownPath}</a>
-        </li>
-        <li>
-          Post URL (Markdown, compact):{" "}
-          <a href={compactPath}>{compactPath}</a>
-        </li>
+        {forCopying
+          ? <li><a href={htmlPath}>Permalink</a></li>
+          : <>
+            <li>
+              Post URL (HTML):{" "}
+              <a href={htmlPath}>{htmlPath}</a>
+            </li>
+            <li>
+              Post URL (Markdown):{" "}
+              <a href={markdownPath}>{markdownPath}</a>
+            </li>
+            <li>
+              Comments URL (Markdown):{" "}
+              <a href={commentsMarkdownPath}>{commentsMarkdownPath}</a>
+            </li>
+            <li>
+              Post URL (Markdown, compact):{" "}
+              <a href={compactPath}>{compactPath}</a>
+            </li>
+          </>}
         {sequence ? (
           <li>
-            Sequence: <a href={`/s/${sequence._id}`}>{sequence.title ?? sequence._id}</a>{" "}
-            (<a href={`/api/sequence/${sequence._id}`}>Markdown</a>)
+            Sequence: <a href={`/s/${sequence._id}`}>{sequence.title ?? sequence._id}</a>
+            {!forCopying && <>{" "}(<a href={`/api/sequence/${sequence._id}`}>Markdown</a>)</>}
           </li>
         ) : null}
         {prevPost && prevHtmlPath && prevMarkdownPath ? (
           <li>
-            Previous in sequence: <a href={prevHtmlPath}>{prevPost.title}</a>{" "}
-            (<a href={prevMarkdownPath}>Markdown</a>)
+            Previous in sequence: <a href={prevHtmlPath}>{prevPost.title}</a>
+            {!forCopying && <>{" "}(<a href={prevMarkdownPath}>Markdown</a>)</>}
           </li>
         ) : null}
         {nextPost && nextHtmlPath && nextMarkdownPath ? (
           <li>
-            Next in sequence: <a href={nextHtmlPath}>{nextPost.title}</a>{" "}
-            (<a href={nextMarkdownPath}>Markdown</a>)
+            Next in sequence: <a href={nextHtmlPath}>{nextPost.title}</a>
+            {!forCopying && <>{" "}(<a href={nextMarkdownPath}>Markdown</a>)</>}
           </li>
         ) : null}
         {compactMode ? <li>Mode: compact</li> : null}
       </ul>
       <MarkdownNode markdown={bodyMarkdown ?? post.contents?.agentMarkdown ?? ""} />
-      {topComments.length > 0 ? (
+      {!forCopying && topComments.length > 0 ? (
         <>
           <h2>Top Comments Index</h2>
           <MarkdownCommentsList

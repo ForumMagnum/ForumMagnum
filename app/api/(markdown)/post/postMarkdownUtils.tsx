@@ -127,8 +127,9 @@ export async function renderPostMarkdownByIdOrSlug(
       htmlPathOverride={options?.htmlPathOverride}
       markdownPathOverride={options?.markdownPathOverride}
       commentsMarkdownPathOverride={options?.commentsMarkdownPathOverride}
+      forCopying={webLinks}
     />,
     resolverContext.forumType,
-    { absoluteLinks: webLinks },
+    { forCopying: webLinks },
   );
 }

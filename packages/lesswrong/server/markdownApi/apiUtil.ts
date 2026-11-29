@@ -11,7 +11,8 @@ export function parseBooleanParam(value: string | null): boolean {
  * Whether markdown was requested with `?webLinks=1`, meaning it's for a user
  * (eg the "Copy Markdown" menu item) rather than an AI agent: onsite links
  * should point at the regular HTML pages rather than the markdown API, and
- * should be absolute.
+ * should be absolute, and agent-oriented content (markdown API links and
+ * navigation, voting system details) should be omitted.
  */
 export function isWebLinksRequest(req: NextRequest): boolean {
   return parseBooleanParam(req.nextUrl.searchParams.get("webLinks"));
