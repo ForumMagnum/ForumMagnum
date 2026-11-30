@@ -244,6 +244,36 @@ strips of the iframe background above and below your content. If your
 widget has contrasting body styling (colored background, card, etc.) and
 you want it edge-to-edge, reset `html, body { margin: 0 }` in the widget CSS.
 
+**Light and dark themes.** The user may be using the site's light theme or
+its dark one. The page sets `color-scheme` on the widget's root element to
+`light` or `dark` to match, when the widget loads and whenever the theme
+changes. A widget that sets no colors of its own then just works: the
+iframe is transparent, so the page's background shows through, and the
+browser's default text color, form controls and scrollbars follow the
+theme.
+- For colors of your own, use `light-dark()`, which follows the root's
+  color scheme: `color: light-dark(#333, #ddd)`.
+- Don't use `@media (prefers-color-scheme: dark)` for this. In most
+  browsers it reports the operating system's setting, which can differ
+  from the theme the user chose on the site.
+- If you hard-code colors instead, set the background and the text color
+  together. Setting only one leaves the other to follow the theme, which
+  ends in dark text on the dark page, or white text on a white card.
+
+For colors picked in script (a canvas, a charting library), the page also
+posts the color scheme to the widget:
+```
+window.addEventListener('message', (event) => {
+  if (event.data?.type !== 'iframe-widget-color-scheme') return;
+  draw(event.data.colorScheme); // 'light' or 'dark'
+});
+```
+- Use the value from the message. Colors read back from CSS inside this
+  listener may still be the old scheme's, because the root element is
+  updated just after it runs.
+- Until the first message arrives the widget is in the light scheme, and
+  where no page is listening it stays there, so draw for light by default.
+
 **Linked widgets.** Widgets in the same document can share state, so that
 (for example) a slider in one widget drives charts in several others. The
 page holds a set of named JSON values for each document. A widget changes

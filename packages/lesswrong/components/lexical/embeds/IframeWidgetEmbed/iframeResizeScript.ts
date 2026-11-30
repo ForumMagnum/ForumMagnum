@@ -3,6 +3,8 @@
  * Uses ResizeObserver + postMessage to communicate content height to the parent,
  * and asks the parent to leave theater mode when Escape is pressed, since the
  * parent can't see key presses while the widget has focus.
+ * It also sets the color scheme that the parent sends as the `color-scheme` of
+ * the widget's root element.
  * This script is NOT stored in user content — it's injected by IframeWidgetFrame.
  */
 
@@ -32,6 +34,9 @@ const IFRAME_WIDGET_SCRIPT = `<script>
   window.addEventListener('message', function(event) {
     if (event.data?.type === 'iframe-widget-request-resize') {
       postHeight();
+    }
+    if (event.data?.type === 'iframe-widget-color-scheme') {
+      document.documentElement.style.colorScheme = event.data.colorScheme;
     }
   });
   window.addEventListener('resize', postHeight);

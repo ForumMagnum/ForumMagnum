@@ -4,11 +4,13 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useDisableBodyScroll } from '@/components/hooks/useDisableBodyScroll';
 import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
 import ForumIcon from '@/components/common/ForumIcon';
+import { useTheme } from '@/components/themes/useTheme';
 import { injectIframeWidgetScript, clampIframeHeight } from './iframeResizeScript';
 import { useIframeWidgetLinkedState } from './iframeWidgetLinkedState';
 
 const THEATER_MESSAGE_TYPE = 'iframe-widget-theater';
 const SET_THEATER_MESSAGE_TYPE = 'iframe-widget-theater-set';
+const COLOR_SCHEME_MESSAGE_TYPE = 'iframe-widget-color-scheme';
 
 const styles = defineStyles('IframeWidgetFrame', (theme: ThemeType) => ({
   theater: {
@@ -130,6 +132,28 @@ function useIframeWidgetTheater(iframeRef: RefObject<HTMLIFrameElement|null>, th
   return { theaterActive, exitTheater, sendTheaterState };
 }
 
+/**
+ * A widget is a separate document, so it doesn't inherit the page's color
+ * scheme, and in most browsers can't detect it either: its
+ * prefers-color-scheme media queries follow the OS setting, not the site
+ * theme. This sends the site theme's color scheme to the script injected into
+ * the widget, which sets it as the `color-scheme` of the widget's root element.
+ *
+ * Like the linked state, it is sent both on mount and on load (see
+ * useIframeWidgetLinkedState).
+ */
+function useIframeWidgetColorScheme(iframeRef: RefObject<HTMLIFrameElement|null>): () => void {
+  const colorScheme = useTheme().dark ? 'dark' : 'light';
+
+  const sendColorScheme = useCallback(() => {
+    iframeRef.current?.contentWindow?.postMessage({ type: COLOR_SCHEME_MESSAGE_TYPE, colorScheme }, '*');
+  }, [iframeRef, colorScheme]);
+
+  useEffect(sendColorScheme, [sendColorScheme]);
+
+  return sendColorScheme;
+}
+
 function TheaterControls({ onExit }: { onExit: () => void }) {
   const classes = useStyles(styles);
   useDisableBodyScroll();
@@ -159,6 +183,7 @@ export function IframeWidgetFrame({ srcdoc, title, height, onResize, className }
   const theaterRef = useRef<HTMLDivElement|null>(null);
   const { theaterActive, exitTheater, sendTheaterState } = useIframeWidgetTheater(iframeRef, theaterRef);
   const sendLinkedState = useIframeWidgetLinkedState(iframeRef);
+  const sendColorScheme = useIframeWidgetColorScheme(iframeRef);
   const srcdocWithScript = useMemo(() => injectIframeWidgetScript(srcdoc), [srcdoc]);
 
   const requestResize = useCallback(() => {
@@ -187,7 +212,8 @@ export function IframeWidgetFrame({ srcdoc, title, height, onResize, className }
     requestResize();
     sendLinkedState();
     sendTheaterState();
-  }, [requestResize, sendLinkedState, sendTheaterState]);
+    sendColorScheme();
+  }, [requestResize, sendLinkedState, sendTheaterState, sendColorScheme]);
 
   const handleBackdropClick = useCallback((event: React.MouseEvent) => {
     if (event.target === event.currentTarget) {
