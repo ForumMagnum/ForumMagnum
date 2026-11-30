@@ -157,6 +157,7 @@ export const UsersCurrent = gql(`
     draftsListShowArchived
     draftsListShowShared
     lastNotificationsCheck
+    hideCommentNotificationFilterSuggestion
     bannedUserIds
     bannedPersonalUserIds
     moderationStyle
@@ -485,6 +486,8 @@ export const UsersEdit = gql(`
     showCommunityInRecentDiscussion
     beta
     theme
+    narrationVoiceId
+    narrationNamePronunciation
 
     # Emails
     email
@@ -541,6 +544,7 @@ export const UsersEdit = gql(`
     notificationShortformContent
     notificationCommentsOnSubscribedPost
     notificationRepliesToMyComments
+    commentNotificationFilter
     notificationRepliesToSubscribedComments
     notificationSubscribedUserPost
     notificationSubscribedUserComment
