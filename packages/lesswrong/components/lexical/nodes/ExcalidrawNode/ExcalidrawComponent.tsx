@@ -108,10 +108,6 @@ const styles = defineStyles('LexicalExcalidrawComponent', (theme: ThemeType) => 
       backgroundColor: theme.palette.lexicalEditor.editButtonHover,
     },
   },
-  activeOverlayButton: {
-    borderColor: theme.palette.lexicalEditor.focusRing,
-    color: theme.palette.lexicalEditor.focusRing,
-  },
 }));
 
 export default function ExcalidrawComponent({
@@ -264,10 +260,7 @@ export default function ExcalidrawComponent({
       {isSelected && isEditable && (
         <div className={classes.overlayButtons}>
           <div
-            className={classNames(
-              classes.overlayButton,
-              hasCaption && classes.activeOverlayButton,
-            )}
+            className={classes.overlayButton}
             role="button"
             aria-label={captionButtonLabel}
             aria-pressed={hasCaption}
