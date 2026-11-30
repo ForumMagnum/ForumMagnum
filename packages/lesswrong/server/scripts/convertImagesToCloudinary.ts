@@ -49,6 +49,21 @@ const getCloudinaryCredentials = () => {
   return credentials;
 };
 
+/**
+ * The URL that a mirrored image is served from, with automatic quality and format transformations to save on bandwidth.
+ * `urlAnalytics` is off because the SDK would otherwise append a `?_a=` token (encoding its own version and Node's) to
+ * every URL, and these URLs are stored in the Images table and in post HTML.
+ */
+export function getCloudinaryImageUrl(cloudinary: typeof import('cloudinary'), publicId: string, credentials: CloudinaryCredentials): string {
+  return cloudinary.v2.url(publicId, {
+    ...credentials,
+    quality: "auto",
+    fetch_format: "auto",
+    secure: true,
+    urlAnalytics: false,
+  });
+}
+
 /** If an image has already been re-hosted, return its CDN URL. Otherwise null. */
 export async function findAlreadyMovedImage(identifier: string): Promise<string|null> {
   const image = await Images.findOne({identifier});
@@ -212,16 +227,10 @@ export async function getOrCreateCloudinaryImage({
   const uploadResponse = await upload(credentials, cloudinary);
   logger(`Result of uploading image: ${uploadResponse.secure_url}`);
 
-  // Serve all images with automatic quality and format transformations to save on bandwidth.
   // Videos are served as the uploaded file, because <source type="video/mp4; codecs=hvc1"> promises
   // a specific encoding, which a format transformation wouldn't preserve.
   const cdnHostedUrl = uploadResponse.resource_type === "image"
-    ? cloudinary.v2.url(uploadResponse.public_id, {
-      ...credentials,
-      quality: "auto",
-      fetch_format: "auto",
-      secure: true,
-    })
+    ? getCloudinaryImageUrl(cloudinary, uploadResponse.public_id, credentials)
     : uploadResponse.secure_url;
 
   await Images.rawInsert({
