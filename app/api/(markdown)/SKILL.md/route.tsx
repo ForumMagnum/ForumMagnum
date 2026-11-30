@@ -1,5 +1,21 @@
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import { NextRequest } from "next/server";
+import { CENTRAL_COLUMN_WIDTH } from "@/components/posts/PostsPage/constants";
+import {
+  IFRAME_WIDGET_FLOAT_WIDTHS,
+  IFRAME_WIDGET_WIDTHS,
+  getFloatedWidgetWidthInWideColumn,
+  getMinColumnWidthToFloat,
+} from "@/lib/lexical/iframeWidgetLayout";
+
+const widgetWidths = IFRAME_WIDGET_WIDTHS.join("|");
+const floatWidths = IFRAME_WIDGET_FLOAT_WIDTHS.join(", ").replace(/, (\d+)$/, " or $1");
+const floatThresholds = IFRAME_WIDGET_FLOAT_WIDTHS
+  .map((width) => `width ${width}: a column of ${getMinColumnWidthToFloat(width)}px or more`)
+  .join("; ");
+const floatDesktopWidths = IFRAME_WIDGET_FLOAT_WIDTHS
+  .map((width) => `width ${width}: ${getFloatedWidgetWidthInWideColumn(width)}px`)
+  .join("; ");
 
 export const markdownApiDocumentationMarkdown = (urlPrefix: string) => `---
 name: lesswrong
@@ -362,25 +378,73 @@ Deleting a widget:
 To insert a new custom widget (sandboxed HTML/JS) into the draft, make a POST
 request to:
     POST /api/agent/insertWidget
-    with JSON body: { postId, key, agentName?, content, location }
+    with JSON body: {
+      postId, key, agentName?, content, location,
+      layout?: { width?: ${widgetWidths}, side?: "left"|"right" }
+    }
 The content is raw HTML/JS — do not wrap it in markdown fences. The location
-works the same as insertBlock. A unique widgetId is generated automatically
-and returned in the response as { widgetId }, so you can later modify the
-widget with replaceWidget.
+works the same as insertBlock. The layout says how wide the widget is and,
+if it is narrower than the text, which side of the text it is on (see
+"Widget layout" below); a widget is full width unless you say otherwise. A
+unique widgetId is generated automatically and returned in the response as
+{ widgetId }, so you can later modify the widget with replaceWidget or
+setWidgetLayout.
 
 Custom widgets are represented in markdown with fenced code blocks using:
     \`\`\`widget[widgetId]
     ... html/js content ...
     \`\`\`
-Newly inserted widgets will have a unique widgetId in the bracket.
+Newly inserted widgets will have a unique widgetId in the bracket. A widget
+that isn't full width has its layout after the bracket, and a widget made
+before the current version of the widget API has its API version there:
+    \`\`\`widget[widgetId] width=38 side=right apiVersion=1
+A widget fence in markdown given to insertBlock can have the same settings.
 
-Widget layout. Widget iframes always render at 100% of the post-content
-column, whose width varies from ~340px on mobile up to ~700px on desktop.
-Strongly prefer responsive layouts (width: 100%, height: auto, flexbox or
-grid that adapts) over hard-coded pixel widths — a fixed pixel layout that
-fits one viewport almost certainly breaks the other.
+To change the layout of an existing widget, make a POST request to:
+    POST /api/agent/setWidgetLayout
+    with JSON body: {
+      postId, key, agentName?, widgetId,
+      layout: { width?: ${widgetWidths}, side?: "left"|"right" }
+    }
+The change is applied immediately; layout changes can't be suggestions.
 
-The iframe's height is auto-derived from \`document.body.offsetHeight\`
+Widget layout. A widget is either as wide as the post's text column (width
+100) or a fraction of it: ${floatWidths} percent. A widget with a
+fractional width is floated to the left or right side of the column, with
+its top level with the top of the block that follows it, and the text
+after it wraps around it. So to put a widget beside a paragraph, insert it
+before that paragraph.
+ * The text column is ${CENTRAL_COLUMN_WIDTH}px wide on desktop and about 340px on phones. A
+   widget is only floated where the column is wide enough for the widget
+   and readable text to sit side by side:
+       ${floatThresholds}
+   In a narrower column it is centered on a row of its own, at most as
+   wide as it is on desktop. So a fractional widget is shown at about its
+   desktop width nearly everywhere. Design it for that width:
+       ${floatDesktopWidths}
+ * Section headings (H1 and H2), dividers, embeds, footnotes and other
+   widgets always start below a floated widget; two widgets are never side
+   by side. Paragraphs, smaller headings, lists and quotes go beside it.
+   Code blocks and tables go beside it only if they fit there without
+   being squeezed, and otherwise start below it.
+ * A widget inside another block, such as a collapsible section, is always
+   as wide as that block.
+ * Use full width for a widget that is the subject of the text around it,
+   and a narrower one for a figure that supports a paragraph or two.
+ * Whatever its width, strongly prefer responsive layouts (width: 100%,
+   height: auto, flexbox or grid that adapts) over hard-coded pixel widths.
+   A widget's viewport is its own frame, so its media queries and viewport
+   units follow the widget's width, not the window's.
+
+Content wider than the widget's frame is scaled down to fit it, rather
+than the frame scrolling sideways. That keeps a fixed-width layout whole,
+but its text shrinks with it: a 600px layout in a quarter-width widget is
+shown at under a third of its size. The editor warns the author when text
+in a widget is shown very small. (A widget that sets \`overflow\` on its
+\`html\` or \`body\` element is left to handle its own overflow, and isn't
+scaled.)
+
+The iframe's height is auto-derived from the height of \`document.body\`
 plus body's vertical margins and re-measured on every layout change via a
 ResizeObserver the editor injects (you do not need to add one yourself).
 Reported height is clamped to 50–5000px and starts at 400px until the
@@ -396,12 +460,43 @@ In practice every layout-driven height we've seen is expressible with body
 CSS, so this is a backstop rather than a default tool — reach for it only
 when the auto-measurement is genuinely wrong for your widget.
 
-Note that the auto-measurement adds body's vertical margins to
-\`offsetHeight\`, so the browser's default ~8px body margin appears as
-narrow strips of the iframe's background above and below your content.
-If your widget has contrasting body styling (colored background, rounded
-card, etc.) and you want it edge-to-edge, reset \`html, body { margin: 0 }\`
-in the widget's CSS.
+Widget defaults. The page gives every widget these CSS variables:
+    --lw-font-serif        the font of the post's text
+    --lw-font-sans         the font of the site's interface and comments
+    --lw-primary-color     the site's highlight color (LessWrong's green)
+    --lw-secondary-color   a muted red that goes with it
+It also gives the widget's document these defaults:
+    :root { font-family: var(--lw-font-serif); accent-color: var(--lw-primary-color); }
+    body { margin: 0; }
+ * The defaults are in a cascade layer, so any rule of your own for the
+   same property overrides them, wherever in the widget it is.
+ * A widget whose fence says apiVersion=1 was made before these defaults
+   existed and isn't given them: it has the browser's own (a Times-like
+   font and an 8px body margin). It does have the variables. A widget's
+   API version is set when it's created and can't be changed; to move one
+   to the current version, delete it and insert it again.
+ * The color variables may hold \`light-dark()\` values. That works wherever
+   CSS takes a color. To get a color for a canvas, give an element
+   \`color: var(--lw-primary-color)\` and read its computed \`color\`.
+
+Widget style. A widget should read as part of the post, not as a card
+placed on top of it.
+ * Leave the background transparent, and don't draw a border or shadow
+   around the whole widget.
+ * Use the default serif font for text that reads as part of the post,
+   and \`var(--lw-font-sans)\` for labels, axes and controls.
+ * Use \`var(--lw-primary-color)\` as the first highlight color and
+   \`var(--lw-secondary-color)\` as the second. Keep everything else to the
+   text color and greys.
+ * Keep the text in a widget short: labels, numbers, a caption.
+   Explanation belongs in the post, where it can be read, quoted and
+   commented on.
+ * A widget shouldn't have scrollbars. Let it grow to the height of its
+   content, and only make a region scroll when scrolling is the point of
+   it (a long log, say).
+ * For the look to aim for, see the charts and interactive figures of
+   AI 2027 (https://ai-2027.com) if you're able to: few colors, thin
+   lines, plain shapes, and type that matches the page around it.
 
 Light and dark themes. The reader may be using the site's light theme or
 its dark one. The page sets \`color-scheme\` on the widget's root element to

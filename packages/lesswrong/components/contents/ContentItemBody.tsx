@@ -436,7 +436,7 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
       if (classNames.includes("iframe-widget")) {
         const widgetId = attribs['data-iframe-widget-id'];
         if (widgetId) {
-          result = <HydratedIframeWidget widgetId={widgetId} attribs={attribs} />;
+          return <HydratedIframeWidget widgetId={widgetId} attribs={attribs} isTopLevel={root} />;
         }
       }
       if (classNames.includes("ck-cta-button")) {

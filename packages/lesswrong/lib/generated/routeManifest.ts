@@ -308,6 +308,9 @@ export const routeTrie = {
             },
             "resolveCommentThread": {
               "hasRoute": true
+            },
+            "setWidgetLayout": {
+              "hasRoute": true
             }
           },
           "lowerCase": {
@@ -322,7 +325,8 @@ export const routeTrie = {
             "replacetext": "replaceText",
             "replacewidget": "replaceWidget",
             "replytocomment": "replyToComment",
-            "resolvecommentthread": "resolveCommentThread"
+            "resolvecommentthread": "resolveCommentThread",
+            "setwidgetlayout": "setWidgetLayout"
           }
         },
         "autocomplete": {

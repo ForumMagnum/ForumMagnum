@@ -214,35 +214,87 @@ content of any existing widget from `fetch-doc` output:
 ````
 That `` ```widget[<id>] `` delimiter line is also what `--before`,
 `--after`, and `delete-block --prefix` match against if you want to
-position relative to a widget or delete one.
+position relative to a widget or delete one. The line can have settings
+after the bracket, as in `` ```widget[abc123XYZ] width=38 side=right ``:
+the layout of a widget that isn't full width, and `apiVersion=1` on a
+widget made before the current version of the widget API (see "Widget
+defaults" below).
 
-**Widget layout.** The widget iframe renders at 100% of the document
-content column. That column is *variable width* — the research workspace
-splits the document pane against the chat pane and the user can resize the
-divider, so the same widget may render anywhere from a few hundred px wide
-up to ~900px. Strongly prefer responsive layouts (`width: 100%`,
-`height: auto`, flexbox/grid that adapts) over hard-coded pixel widths — a
-fixed-width layout that fits one pane size almost certainly breaks another.
+**Widget layout.** A widget you insert is as wide as the document's content
+column. That column is *variable width* — the research workspace splits the
+document pane against the chat pane and the user can resize the divider, so
+the same widget may render anywhere from a few hundred px wide up to ~900px.
+The user can also make a widget narrower in the editor (50, 38, 33 or 25
+percent of the column), which floats it to one side with the text after it
+wrapping around it; where the column is too narrow for that, the widget is
+centered on a row of its own instead. Strongly prefer responsive layouts
+(`width: 100%`, `height: auto`, flexbox/grid that adapts) over hard-coded
+pixel widths — a fixed-width layout that fits one size almost certainly
+breaks another. A widget's viewport is its own frame, so its media queries
+and viewport units follow the widget's width, not the window's.
 
-**Widget height.** The iframe's height is auto-derived from
-`document.body.offsetHeight` plus the body's vertical margins, and
-re-measured on every layout change via a `ResizeObserver` the editor
-injects (you do not need to add one). Reported height is clamped to
-50–5000px and starts at 400px until the first measurement arrives, so a
-responsive widget that reflows taller simply grows to match — no
-per-viewport height management needed. For a fixed-height widget with
-internal scroll, set `body { height: Xpx; overflow-y: auto }`; the
-auto-measurement reports Xpx as expected. As a backstop only (when the
-auto-measurement is genuinely wrong), the widget can override the height
-imperatively from inside the iframe:
+Content wider than the widget's frame is scaled down to fit it, rather than
+the frame scrolling sideways. That keeps a fixed-width layout whole, but its
+text shrinks with it, and the editor warns the user when text in a widget is
+shown very small. (A widget that sets `overflow` on its `html` or `body`
+element is left to handle its own overflow, and isn't scaled.)
+
+**Widget height.** The iframe's height is auto-derived from the height of
+`document.body` plus the body's vertical margins, and re-measured on every
+layout change via a `ResizeObserver` the editor injects (you do not need to
+add one). Reported height is clamped to 50–5000px and starts at 400px until
+the first measurement arrives, so a responsive widget that reflows taller
+simply grows to match — no per-viewport height management needed. For a
+fixed-height widget with internal scroll, set `body { height: Xpx;
+overflow-y: auto }`; the auto-measurement reports Xpx as expected. As a
+backstop only (when the auto-measurement is genuinely wrong), the widget can
+override the height imperatively from inside the iframe:
 ```
 parent.postMessage({ type: 'iframe-widget-resize', height: <px> }, '*');
 ```
-Because the auto-measurement adds the body's vertical margins to
-`offsetHeight`, the browser's default ~8px body margin shows up as narrow
-strips of the iframe background above and below your content. If your
-widget has contrasting body styling (colored background, card, etc.) and
-you want it edge-to-edge, reset `html, body { margin: 0 }` in the widget CSS.
+
+**Widget defaults.** The page gives every widget these CSS variables:
+
+| Variable | Value |
+|---|---|
+| `--lw-font-serif` | The font of document text |
+| `--lw-font-sans` | The font of the site's interface and comments |
+| `--lw-primary-color` | The site's highlight color (LessWrong's green) |
+| `--lw-secondary-color` | A muted red that goes with it |
+
+It also gives the widget's document these defaults:
+```
+:root { font-family: var(--lw-font-serif); accent-color: var(--lw-primary-color); }
+body { margin: 0; }
+```
+- The defaults are in a cascade layer, so any rule of your own for the same
+  property overrides them, wherever in the widget it is.
+- A widget whose fence says `apiVersion=1` was made before these defaults
+  existed and isn't given them: it has the browser's own (a Times-like font
+  and an 8px body margin). It does have the variables. A widget's API
+  version is set when it's created and can't be changed; to move one to the
+  current version, delete it and insert it again.
+- The color variables may hold `light-dark()` values. That works wherever
+  CSS takes a color. To get a color for a canvas, give an element
+  `color: var(--lw-primary-color)` and read its computed `color`.
+
+**Widget style.** A widget should read as part of the document, not as a
+card placed on top of it.
+- Leave the background transparent, and don't draw a border or shadow
+  around the whole widget.
+- Use the default serif font for text that reads as part of the document,
+  and `var(--lw-font-sans)` for labels, axes and controls.
+- Use `var(--lw-primary-color)` as the first highlight color and
+  `var(--lw-secondary-color)` as the second. Keep everything else to the
+  text color and greys.
+- Keep the text in a widget short: labels, numbers, a caption. Explanation
+  belongs in the document, where it can be read, quoted and commented on.
+- A widget shouldn't have scrollbars. Let it grow to the height of its
+  content, and only make a region scroll when scrolling is the point of it
+  (a long log, say).
+- For the look to aim for, see the charts and interactive figures of
+  AI 2027 (https://ai-2027.com) if you're able to: few colors, thin lines,
+  plain shapes, and type that matches the page around it.
 
 **Light and dark themes.** The user may be using the site's light theme or
 its dark one. The page sets `color-scheme` on the widget's root element to

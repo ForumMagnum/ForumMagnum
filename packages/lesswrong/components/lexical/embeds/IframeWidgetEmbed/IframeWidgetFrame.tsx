@@ -4,9 +4,9 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useDisableBodyScroll } from '@/components/hooks/useDisableBodyScroll';
 import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
 import ForumIcon from '@/components/common/ForumIcon';
-import { useTheme } from '@/components/themes/useTheme';
-import { injectIframeWidgetScript, clampIframeHeight } from './iframeResizeScript';
-import { useIframeWidgetLinkedState } from './iframeWidgetLinkedState';
+import { useTheme, useThemeColor } from '@/components/themes/useTheme';
+import { injectIframeWidgetScript, clampIframeHeight, IFRAME_WIDGET_FIT_MESSAGE_TYPE, type IframeWidgetFit } from './iframeResizeScript';
+import { isRecord, useIframeWidgetLinkedState } from './iframeWidgetLinkedState';
 
 const THEATER_MESSAGE_TYPE = 'iframe-widget-theater';
 const SET_THEATER_MESSAGE_TYPE = 'iframe-widget-theater-set';
@@ -171,20 +171,78 @@ function TheaterControls({ onExit }: { onExit: () => void }) {
   );
 }
 
-export function IframeWidgetFrame({ srcdoc, title, height, onResize, className }: {
+const getPrimaryColor = (theme: ThemeType) => theme.palette.primary.main;
+const getSecondaryColor = (theme: ThemeType) => theme.palette.text.error;
+
+/** The site's fonts and colors, which widgets are given as CSS variables. */
+function useIframeWidgetCssVariables(): Record<string, string> {
+  const { serifStack, sansSerifStack } = useTheme().palette.fonts;
+  const primaryColor = useThemeColor(getPrimaryColor);
+  const secondaryColor = useThemeColor(getSecondaryColor);
+  return useMemo(() => ({
+    '--lw-font-serif': serifStack,
+    '--lw-font-sans': sansSerifStack,
+    '--lw-primary-color': primaryColor,
+    '--lw-secondary-color': secondaryColor,
+  }), [serifStack, sansSerifStack, primaryColor, secondaryColor]);
+}
+
+function parseFitMessage(data: unknown): IframeWidgetFit|null {
+  if (!isRecord(data)) {
+    return null;
+  }
+  const { frameWidth, scale, minTextSize } = data;
+  if (typeof frameWidth !== 'number' || typeof scale !== 'number' || (minTextSize !== null && typeof minTextSize !== 'number')) {
+    return null;
+  }
+  return { frameWidth, scale, minTextSize };
+}
+
+/**
+ * Listens for the reports of how the widget's content fits its frame that the
+ * injected script posts when `injectIframeWidgetScript` is given `reportFit`.
+ */
+function useIframeWidgetFitReports(iframeRef: RefObject<HTMLIFrameElement|null>, onFit: ((fit: IframeWidgetFit) => void)|undefined) {
+  useEffect(() => {
+    if (!onFit) {
+      return;
+    }
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow || event.data?.type !== IFRAME_WIDGET_FIT_MESSAGE_TYPE) {
+        return;
+      }
+      const fit = parseFitMessage(event.data);
+      if (fit) {
+        onFit(fit);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [iframeRef, onFit]);
+}
+
+export function IframeWidgetFrame({ srcdoc, apiVersion, title, height, onResize, onFit, className }: {
   srcdoc: string,
+  apiVersion: number,
   title: string,
   height: number,
   onResize: (height: number) => void,
+  onFit?: (fit: IframeWidgetFit) => void,
   className?: string,
 }) {
   const classes = useStyles(styles);
+  const cssVariables = useIframeWidgetCssVariables();
   const iframeRef = useRef<HTMLIFrameElement|null>(null);
   const theaterRef = useRef<HTMLDivElement|null>(null);
   const { theaterActive, exitTheater, sendTheaterState } = useIframeWidgetTheater(iframeRef, theaterRef);
   const sendLinkedState = useIframeWidgetLinkedState(iframeRef);
   const sendColorScheme = useIframeWidgetColorScheme(iframeRef);
-  const srcdocWithScript = useMemo(() => injectIframeWidgetScript(srcdoc), [srcdoc]);
+  useIframeWidgetFitReports(iframeRef, onFit);
+  const reportFit = !!onFit;
+  const srcdocWithScript = useMemo(
+    () => injectIframeWidgetScript(srcdoc, { apiVersion, cssVariables, reportFit }),
+    [srcdoc, apiVersion, cssVariables, reportFit],
+  );
 
   const requestResize = useCallback(() => {
     iframeRef.current?.contentWindow?.postMessage({ type: 'iframe-widget-request-resize' }, '*');
