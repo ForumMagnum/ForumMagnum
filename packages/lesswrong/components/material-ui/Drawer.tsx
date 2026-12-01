@@ -64,6 +64,9 @@ const styles = defineStyles("Drawer", theme => ({
   },
   closed: {
   },
+  animating: {
+    pointerEvents: "none",
+  },
   paperAnchorDockedLeft: {
     borderRight: `1px solid ${theme.palette.greyAlpha(0.12)}`,
   },
@@ -91,6 +94,21 @@ export function Drawer({className, paperClassName, onClose, anchor="left", open,
   const paperRef = useRef<HTMLDivElement|null>(null);
   const clickAwayListenerActive = useRef(0);
   const unmountTimer = useRef<ReturnType<typeof setTimeout>|null>(null);
+  const [prevSlidIn, setPrevSlidIn] = useState(slidIn);
+  const [animating, setAnimating] = useState(false);
+
+  if (slidIn !== prevSlidIn) {
+    setPrevSlidIn(slidIn);
+    setAnimating(true);
+  }
+
+  useEffect(() => {
+    if (!animating) {
+      return;
+    }
+    const animationEndTimer = setTimeout(() => setAnimating(false), closeAnimDurationMs);
+    return () => clearTimeout(animationEndTimer);
+  }, [animating, slidIn]);
   
   useEffect(() => {
     if (open) {
@@ -142,6 +160,7 @@ export function Drawer({className, paperClassName, onClose, anchor="left", open,
           [classes.anchorRight]: anchor==="right",
           [classes.open]: slidIn,
           [classes.closed]: !slidIn,
+          [classes.animating]: animating,
         }
       )}
       style={slidIn ? {
