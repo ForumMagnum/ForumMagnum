@@ -1,0 +1,47 @@
+[
+  {
+    "id": "pournelle",
+    "title": "A Step Farther Out",
+    "author": "Jerry Pournelle",
+    "url": "https://www.baen.com/a-step-farther-out.html",
+    "influenceUrl": "https://www.lesswrong.com/posts/uNWRXtdwL33ELgWjD/raised-in-technophilia",
+    "note": "Yudkowsky was nine when he read Pournelle’s reply to forecasts of resource exhaustion. Looking back, he describes how the book shaped his childhood confidence in what engineers could build.",
+    "sourceTitle": "Raised in Technophilia"
+  },
+  {
+    "id": "hayakawa",
+    "title": "Language in Thought and Action",
+    "author": "S. I. Hayakawa",
+    "url": "https://books.google.com/books/about/Language_in_Thought_and_Action.html?id=GYNqAAAAMAAJ",
+    "influenceUrl": "https://www.lesswrong.com/posts/dhj9dhiwhq3DX6W8z/hero-licensing",
+    "note": "Around age eleven, Yudkowsky encountered the distinction between a map and the territory it represents here. He remembers Hayakawa as the author who first got him to examine his own picture of the world that way.",
+    "sourceTitle": "Hero Licensing"
+  },
+  {
+    "id": "vinge",
+    "title": "True Names and Other Dangers",
+    "author": "Vernor Vinge",
+    "url": "https://openlibrary.org/books/OL7661152M/True_Names...and_Other_Dangers",
+    "influenceUrl": "https://web.archive.org/web/20010205221413/http://sysopmind.com/eliezer.html",
+    "note": "Yudkowsky traces his interest in the technological singularity to a particular page of Vinge’s collection. He recalls page 47 as the turning point.",
+    "sourceTitle": "Yudkowsky’s autobiographical account"
+  },
+  {
+    "id": "kahneman-slovic-tversky",
+    "title": "Judgment Under Uncertainty: Heuristics and Biases",
+    "author": "Daniel Kahneman, Paul Slovic and Amos Tversky (editors)",
+    "url": "https://www.cambridge.org/core/books/judgment-under-uncertainty/6F9E814794E08EC43D426E480A4B412C",
+    "influenceUrl": "https://www.lesswrong.com/posts/Ti3Z7eZtud32LhGZT/my-bayesian-enlightenment",
+    "note": "Emil Gilliam bought this collection for Yudkowsky after hearing him mention it online. Its experiments introduced him to a research program that measured how human judgments depart from Bayesian reasoning.",
+    "sourceTitle": "My Bayesian Enlightenment"
+  },
+  {
+    "id": "jaynes",
+    "title": "Probability Theory: The Logic of Science",
+    "author": "E. T. Jaynes",
+    "url": "https://www.cambridge.org/core/books/probability-theory/9CA08E224FF30123304E6D8935CF1A99",
+    "influenceUrl": "https://www.lesswrong.com/posts/kXSETKZ3X9oidMozA/the-level-above-mine",
+    "note": "Yudkowsky remembers Jaynes dismantling apparent paradoxes one calculation at a time. The book gave him a standard for mathematical mastery that he wanted to reach in his own work.",
+    "sourceTitle": "The Level Above Mine"
+  }
+]

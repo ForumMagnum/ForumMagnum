@@ -1,0 +1,18 @@
+{
+  "name": "lesswrong-explore",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:embedded": "node build.mjs --embedded",
+    "dev": "node dev.mjs"
+  },
+  "dependencies": {
+    "parse5": "7.3.0",
+    "three": "0.181.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}

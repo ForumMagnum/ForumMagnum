@@ -1,3 +1,4 @@
+import { DEFAULT_QUALITATIVE_VOTE } from '@/lib/collections/posts/helpers';
 import { CollectionViewSet } from '../../../lib/views/collectionViewSet';
 
 declare global {
@@ -5,7 +6,8 @@ declare global {
     view: ReviewVotesViewName
     postId?: string
     userId?: string
-    year?: string,
+    year?: string
+    positiveOnly?: boolean
   }
 }
 
@@ -14,7 +16,8 @@ function reviewVotesFromUser(terms: ReviewVotesViewTerms) {
     selector: {
       userId: terms.userId,
       year: terms.year,
-      dummy: false
+      dummy: false,
+      ...(terms.positiveOnly && { $or: [{ qualitativeScore: { $gt: DEFAULT_QUALITATIVE_VOTE } }, { quadraticScore: { $gt: 0 } }] }),
     }
   };
 }
