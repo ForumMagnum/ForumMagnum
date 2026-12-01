@@ -29,6 +29,7 @@ import {
   userPassesCrosspostingKarmaThreshold,
   defaultVotingSystem,
   type RSVPType,
+  userCanCancelRsvp,
   postGetAbsolutePageUrl,
 } from "./helpers";
 import { postStatuses, READ_WORDS_PER_MINUTE, sideCommentAlwaysExcludeKarma, sideCommentFilterMinKarma } from "./constants";
@@ -111,8 +112,8 @@ function sanitizeRsvpForPublic(rsvp: RSVPType) {
   return publicRsvp;
 }
 
-function userCanViewRsvpEmails(user: DbUser | null, post: DbPost) {
-  return userIsAdmin(user) || userOwns(user, post);
+function userCanViewRsvpEmail(user: DbUser | null, post: DbPost, rsvp: RSVPType) {
+  return userIsAdmin(user) || userCanCancelRsvp(user, post, rsvp);
 }
 
 export async function getLastReadStatus(post: DbPost, context: ResolverContext) {
@@ -1709,8 +1710,7 @@ const schema = {
       canRead: ["guests"],
       resolver: (post, args, context) => {
         if (!post.rsvps) return post.rsvps;
-        if (userCanViewRsvpEmails(context.currentUser, post)) return post.rsvps;
-        return post.rsvps.map(sanitizeRsvpForPublic);
+        return post.rsvps.map((rsvp) => userCanViewRsvpEmail(context.currentUser, post, rsvp) ? rsvp : sanitizeRsvpForPublic(rsvp));
       },
       validation: {
         simpleSchema: [rsvpType],

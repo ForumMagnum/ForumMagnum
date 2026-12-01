@@ -4098,6 +4098,7 @@ type Mutation = {
   RSVPToEvent?: Maybe<Post>;
   RefreshDbSettings?: Maybe<Scalars['Boolean']['output']>;
   RemoveGivingSeasonHeart: Array<GivingSeasonHeart>;
+  RestoreRSVPToEvent?: Maybe<Post>;
   SoftDeleteUser: Scalars['Boolean']['output'];
   UpdateSearchSynonyms: Array<Scalars['String']['output']>;
   UserExpandFrontpageSection?: Maybe<Scalars['Boolean']['output']>;
@@ -4341,6 +4342,12 @@ type MutationRSVPToEventArgs = {
 
 type MutationRemoveGivingSeasonHeartArgs = {
   electionName: Scalars['String']['input'];
+};
+
+
+type MutationRestoreRSVPToEventArgs = {
+  postId: Scalars['String']['input'];
+  rsvp: RSVPInput;
 };
 
 
@@ -9309,6 +9316,15 @@ type RSSFeedSelector = {
 };
 
 type RSSFeedsUsersFeedInput = {
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type RSVPInput = {
+  createdAt: Scalars['Date']['input'];
+  email?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  nonPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  response: Scalars['String']['input'];
   userId?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -18698,6 +18714,22 @@ type CancelRSVPToEventMutationVariables = Exact<{
 
 
 type CancelRSVPToEventMutation = CancelRSVPToEventMutation_Mutation;
+
+type RestoreRSVPToEventMutation_RestoreRSVPToEvent_Post = (
+  { __typename?: 'Post' }
+  & PostsDetails
+);
+
+type RestoreRSVPToEventMutation_Mutation = { __typename?: 'Mutation', RestoreRSVPToEvent: RestoreRSVPToEventMutation_RestoreRSVPToEvent_Post | null };
+
+
+type RestoreRSVPToEventMutationVariables = Exact<{
+  postId: Scalars['String']['input'];
+  rsvp: RSVPInput;
+}>;
+
+
+type RestoreRSVPToEventMutation = RestoreRSVPToEventMutation_Mutation;
 
 type LWPostsPreviewTooltip1Query_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
