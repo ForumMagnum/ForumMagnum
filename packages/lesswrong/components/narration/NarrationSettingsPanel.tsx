@@ -9,7 +9,7 @@ import { useCurrentUser } from "@/components/common/withUser";
 import { Link } from "@/lib/reactRouterWrapper";
 import { AUTHOR_NARRATION_VOICE, type NarrationListenerSettings } from "@/lib/narration/narrationTypes";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
-import { narrationPlayerHasRoom } from "./narrationPlayerLayout";
+import { NARRATION_PLAYER_FLOATING_BREAKPOINT, narrationPlayerHasRoom } from "./narrationPlayerLayout";
 import { narrationPlayerThemes, parseNarrationPlayerTheme, type NarrationPlayerThemeChoice } from "./narrationPlayerThemes";
 
 // The colors are custom properties that the player sets (see narrationPlayerStyles.ts)
@@ -25,6 +25,14 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     // On a phone, the panel can be taller than what's left of the screen
     maxHeight: "calc(100vh - 200px)",
     overflowY: "auto",
+    // The docked player is at the bottom of the screen, and the settings open
+    // above its controls. The floating player hangs from the top of the
+    // screen, and they open below.
+    [theme.breakpoints.up(NARRATION_PLAYER_FLOATING_BREAKPOINT)]: {
+      order: 1,
+      borderBottom: "none",
+      borderTop: "1px solid var(--narration-divider)",
+    },
     // Each setting's label goes above its control, or beside it if there's room
     [narrationPlayerHasRoom(theme)]: {
       gridTemplateColumns: "max-content 1fr max-content",

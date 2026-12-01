@@ -9,6 +9,7 @@ import AudioToggle from "./AudioToggle";
 import PostActionsButton from "../../dropdowns/posts/PostActionsButton";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import type { NarrationPlayerPeekButtonHandlers } from '@/components/narration/useNarrationPlayerPeek';
 
 const styles = defineStyles('LWPostsPageHeaderTopRight', (theme: ThemeType) => ({
   root: {
@@ -61,10 +62,11 @@ const styles = defineStyles('LWPostsPageHeaderTopRight', (theme: ThemeType) => (
   }
 }));
 
-export const LWPostsPageHeaderTopRight = ({post, toggleEmbeddedPlayer, showEmbeddedPlayer, higherContrast, annualReviewMarketInfo}: {
+export const LWPostsPageHeaderTopRight = ({post, toggleEmbeddedPlayer, showEmbeddedPlayer, audioTogglePeekHandlers, higherContrast, annualReviewMarketInfo}: {
   post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
   toggleEmbeddedPlayer?: () => void,
   showEmbeddedPlayer?: boolean,
+  audioTogglePeekHandlers?: NarrationPlayerPeekButtonHandlers|null,
   higherContrast?: boolean,
   annualReviewMarketInfo?: AnnualReviewMarketInfo
 }) => {
@@ -78,7 +80,7 @@ export const LWPostsPageHeaderTopRight = ({post, toggleEmbeddedPlayer, showEmbed
         </div>
       </AnalyticsContext>}
       {toggleEmbeddedPlayer && <div className={classNames(classes.audioToggle, higherContrast && classes.darkerOpacity)}>
-        <AudioToggle toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} />
+        <AudioToggle toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} peekHandlers={audioTogglePeekHandlers} />
       </div>}
       {!post.shortform && <div className={classes.vote}>
         <LWPostsPageTopHeaderVote post={post} votingSystem={votingSystem} /> 

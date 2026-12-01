@@ -16,12 +16,13 @@ import {
 import { findNarrationComment } from "./narrationComments";
 import { narrationHighlightStyles } from "./narrationHighlighting";
 import {
-  clearNarrationPlayerFootprint,
+  clearNarrationDock,
   NARRATION_PLAYER_FLOATING_BREAKPOINT,
-  publishNarrationPlayerFootprint,
+  publishNarrationDockHeight,
 } from "./narrationPlayerLayout";
-import { NARRATION_PLAYER_FLOATING_MARGIN, narrationPlayerStyles } from "./narrationPlayerStyles";
+import { narrationPlayerStyles } from "./narrationPlayerStyles";
 import { useNarrationPlayerTheme } from "./narrationPlayerThemes";
+import type { NarrationPlayerPeekPlayerHandlers } from "./useNarrationPlayerPeek";
 import { useNarrationPlayback, type NarrationItem } from "./useNarrationPlayback";
 import { formatNarrationPlaybackRate, narrationPlaybackRates, useNarrationPlaybackRate } from "./useNarrationPlaybackRate";
 import NarrationSettingsPanel, { type NarrationOptions } from "./NarrationSettingsPanel";
@@ -125,11 +126,15 @@ function resolveSettings(storedSettings: NarrationListenerSettings|null, options
   };
 }
 
-const NarrationPlayer = ({ postId, postHasBody, onClose }: {
+const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHandlers }: {
   postId: string
   /** Whether the post has any text of its own. A shortform container usually doesn't, and then narration is of its comments only. */
   postHasBody: boolean
+  /** Whether the player stays open. If not, it's only showing while the pointer is on it or on its button (see useNarrationPlayerPeek). */
+  isPinned: boolean
+  onPin: () => void
   onClose: () => void
+  peekHandlers: NarrationPlayerPeekPlayerHandlers
 }) => {
   const classes = useStyles(narrationPlayerStyles);
   useStyles(narrationHighlightStyles);
@@ -148,19 +153,16 @@ const NarrationPlayer = ({ postId, postHasBody, onClose }: {
   const isFloating = useIsAboveBreakpoint(NARRATION_PLAYER_FLOATING_BREAKPOINT);
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) {
+    if (!root || isFloating) {
       return;
     }
-    const publishFootprint = () => publishNarrationPlayerFootprint({
-      isFloating,
-      topEdge: root.offsetHeight + (isFloating ? NARRATION_PLAYER_FLOATING_MARGIN : 0),
-    });
-    publishFootprint();
-    const resizeObserver = new ResizeObserver(publishFootprint);
+    const publishDockHeight = () => publishNarrationDockHeight(root.offsetHeight);
+    publishDockHeight();
+    const resizeObserver = new ResizeObserver(publishDockHeight);
     resizeObserver.observe(root);
     return () => {
       resizeObserver.disconnect();
-      clearNarrationPlayerFootprint();
+      clearNarrationDock();
     };
   }, [isFloating]);
 
@@ -174,6 +176,14 @@ const NarrationPlayer = ({ postId, postHasBody, onClose }: {
   const { phase, positionMs, durationMs } = playback;
   const nowReadingLabel = getNowReadingLabel(playback.currentItem);
   const isPlayingOrLoading = phase === "playing" || phase === "loading";
+
+  // However playback was started (the play button, the scrubber, a
+  // double-click on the page), the player then stays until it's closed
+  useEffect(() => {
+    if (isPlayingOrLoading && !isPinned) {
+      onPin();
+    }
+  }, [isPlayingOrLoading, isPinned, onPin]);
 
   const commitScrub = () => {
     if (scrubPositionMs !== null) {
@@ -191,7 +201,13 @@ const NarrationPlayer = ({ postId, postHasBody, onClose }: {
   const statusMessage = errorMessage ? null : waitingFor;
   const playButtonLabel = isPlayingOrLoading ? "Pause" : "Play";
 
-  return <div ref={rootRef} className={classNames(classes.root, classes[themeChoice.theme])} role="region" aria-label="Post narration">
+  return <div
+    ref={rootRef}
+    className={classNames(classes.root, classes[themeChoice.theme])}
+    role="region"
+    aria-label="Post narration"
+    {...peekHandlers}
+  >
     <audio ref={playback.audioRef} preload="auto" {...playback.audioEventHandlers} />
 
     {showSettings && settings && options && <NarrationSettingsPanel

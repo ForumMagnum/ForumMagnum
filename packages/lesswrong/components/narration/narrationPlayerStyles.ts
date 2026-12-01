@@ -1,5 +1,4 @@
 import { defineStyles } from "@/components/hooks/useStyles";
-import { LLM_CHAT_SIDEBAR_WIDTH } from "@/components/languageModels/llmChatSidebarWidth";
 import { POSTS_BOTTOM_BAR_SHOWN_PROPERTY } from "@/components/posts/PostsBottomBar";
 import { RIGHT_COLUMN_WIDTH_WITH_SIDENOTES } from "@/components/posts/PostsPage/constants";
 import {
@@ -109,21 +108,26 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       "--narration-thumb-color": theme.palette.primary.main,
       "--narration-thumb-rest-opacity": 1,
 
-      position: "fixed",
-      zIndex: theme.zIndexes.narrationPlayer,
       fontFamily: theme.palette.fonts.sansSerifStack,
       fontSize: 13,
       color: "var(--narration-text)",
 
+      // LWPostsPageHeader puts the player in a strip down the right-hand edge
+      // of the page, which starts under the buttons at the top of the post.
+      // The player scrolls with the page from there until it's this far from
+      // the top of the screen, which leaves room for the site's header to
+      // come back above it, and stays there for the rest of the page.
       [floating]: {
-        right: NARRATION_PLAYER_FLOATING_MARGIN,
-        bottom: NARRATION_PLAYER_FLOATING_MARGIN,
+        position: "sticky",
+        top: `calc(var(--header-height) + ${NARRATION_PLAYER_FLOATING_MARGIN}px)`,
         width: FLOATING_WIDTH,
-        // The LLM chat sidebar takes the right-hand side of the screen for
-        // itself, so the corner that's free is the one next to it
-        "body:has(.SidebarLanguageModelChat-root) &": {
-          right: LLM_CHAT_SIDEBAR_WIDTH + NARRATION_PLAYER_FLOATING_MARGIN,
-        },
+        // The strip lets clicks through to what's under it
+        pointerEvents: "auto",
+        // So that the settings can go below the controls (see
+        // NarrationSettingsPanel), which then stay where they are when the
+        // settings open
+        display: "flex",
+        flexDirection: "column",
       },
 
       // Docked across the bottom of the screen, looking like the bottom bar
@@ -131,6 +135,8 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       // top of that bar, as part of the same panel: when the bar slides away,
       // the player moves down into its place.
       [theme.breakpoints.down("md")]: {
+        position: "fixed",
+        zIndex: theme.zIndexes.narrationPlayer,
         left: 0,
         right: 0,
         bottom: 0,

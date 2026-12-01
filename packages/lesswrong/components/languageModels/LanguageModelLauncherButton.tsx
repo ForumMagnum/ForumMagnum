@@ -6,12 +6,12 @@ import ForumIcon from "../common/ForumIcon";
 import { isE2E } from '@/lib/executionEnvironment';
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
-import { bottomClearOfNarrationPlayer, NARRATION_PLAYER_DOCKED_CLASS } from '../narration/narrationPlayerLayout';
+import { NARRATION_PLAYER_DOCKED_CLASS } from '../narration/narrationPlayerLayout';
 
 const styles = defineStyles("LanguageModelLauncherButton", (theme: ThemeType) => ({
   root: {
     position: "fixed",
-    bottom: bottomClearOfNarrationPlayer(20),
+    bottom: 20,
     right: 80,
     zIndex: theme.zIndexes.languageModelChatButton,
     display: "flex",
