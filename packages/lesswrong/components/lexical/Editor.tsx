@@ -1031,7 +1031,7 @@ export default function Editor({
             {children}
             {floatingAnchorElem && (
               <>
-                <TableCellResizer anchorElem={floatingAnchorElem} />
+                {!isSuggestionMode && <TableCellResizer anchorElem={floatingAnchorElem} />}
                 <FloatingLinkEditorPlugin
                   anchorElem={floatingAnchorElem}
                   isLinkEditMode={isLinkEditMode}

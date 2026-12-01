@@ -66,14 +66,20 @@ const MIN_ROW_HEIGHT = 33;
 const MIN_COLUMN_WIDTH = 92;
 const ACTIVE_RESIZER_COLOR = '#76b6ff';
 
-function $ensureColWidths(tableNode: TableNode): readonly number[] {
-  const existingColWidths = tableNode.getColWidths();
-  if (existingColWidths) {
-    return existingColWidths;
-  }
-  const defaultColWidths = Array(tableNode.getColumnCount()).fill(MIN_COLUMN_WIDTH);
-  tableNode.setColWidths(defaultColWidths);
-  return defaultColWidths;
+function getRenderedColumnWidths(
+  tableMap: TableMapType,
+  editor: LexicalEditor,
+): number[] {
+  return tableMap[0].map((_, columnIndex) => {
+    const columnCells = tableMap.map((row) => row[columnIndex].cell);
+    const measuredCell =
+      columnCells.find((cell) => cell.getColSpan() === 1) ?? columnCells[0];
+    const cellElement = editor.getElementByKey(measuredCell.getKey());
+    if (!cellElement) {
+      throw new Error('TableCellResizer: Table cell element not found.');
+    }
+    return cellElement.offsetWidth / measuredCell.getColSpan();
+  });
 }
 
 function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorElem: HTMLElement}): JSX.Element {
@@ -123,7 +129,14 @@ function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorEl
           for (const key of dirtyElements.keys()) {
             const tableNode = $getNodeByKey(key);
             if ($isTableNode(tableNode)) {
-              $ensureColWidths(tableNode);
+              if (tableNode.getColWidths()) {
+                continue;
+              }
+
+              const numColumns = tableNode.getColumnCount();
+              const columnWidth = MIN_COLUMN_WIDTH;
+
+              tableNode.setColWidths(Array(numColumns).fill(columnWidth));
             }
           }
         });
@@ -324,14 +337,13 @@ function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorEl
             throw new Error('TableCellResizer: Table column not found.');
           }
 
-          const colWidths = $ensureColWidths(tableNode);
-          const width = colWidths[columnIndex];
-          if (width === undefined) {
-            throw new Error('TableCellResizer: Column width not found.');
-          }
-          const newColWidths = [...colWidths];
-          const newWidth = Math.max(width + widthChange, MIN_COLUMN_WIDTH);
-          newColWidths[columnIndex] = newWidth;
+          const renderedColWidths = getRenderedColumnWidths(tableMap, editor);
+          const width = renderedColWidths[columnIndex];
+          const minWidth = Math.min(width, MIN_COLUMN_WIDTH);
+          const newColWidths = renderedColWidths.with(
+            columnIndex,
+            Math.max(width + widthChange, minWidth),
+          );
           tableNode.setColWidths(newColWidths);
         },
         {tag: SKIP_SCROLL_INTO_VIEW_TAG},
