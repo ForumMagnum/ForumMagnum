@@ -81,7 +81,6 @@ type Documents = {
     "\n  query multiBookmarkBookmarksListQuery($selector: BookmarkSelector, $limit: Int, $enableTotal: Boolean) {\n    bookmarks(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...BookmarksWithDocumentFragment\n      }\n      totalCount\n    }\n  }\n": typeof types.multiBookmarkBookmarksListQueryDocument,
     "\n      query getReadHistory($limit: Int, $filter: PostReviewFilter, $sort: PostReviewSort) {\n        UserReadHistory(limit: $limit, filter: $filter, sort: $sort) {\n          posts {\n            ...PostsListWithVotes\n            lastVisitedAt\n          }\n        }\n      }\n    ": typeof types.getReadHistoryDocument,
     "\n  query multiVoteVoteHistoryTabQuery($selector: VoteSelector, $limit: Int, $enableTotal: Boolean) {\n    votes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...UserVotesWithDocument\n      }\n      totalCount\n    }\n  }\n": typeof types.multiVoteVoteHistoryTabQueryDocument,
-    "\n  mutation updateUserBook2020FrontpageWidget($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersCurrent\n      }\n    }\n  }\n": typeof types.updateUserBook2020FrontpageWidgetDocument,
     "\n  mutation updateUserBookFrontpageWidget($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersCurrent\n      }\n    }\n  }\n": typeof types.updateUserBookFrontpageWidgetDocument,
     "\n  query CommentEmbeddingsSearchQuery($query: String!, $scoreBias: Float) {\n    CommentEmbeddingSearch(query: $query, scoreBias: $scoreBias) {\n      ...CommentsListWithParentMetadata\n    }\n  }\n": typeof types.CommentEmbeddingsSearchQueryDocument,
     "\n  query CommentEmbeddingsSimilaritySearchQuery($commentId: String!, $scoreBias: Float) {\n    CommentEmbeddingSimilaritySearch(commentId: $commentId, scoreBias: $scoreBias) {\n      ...CommentsListWithParentMetadata\n    }\n  }\n": typeof types.CommentEmbeddingsSimilaritySearchQueryDocument,
@@ -487,8 +486,6 @@ type Documents = {
     "\n  query multiCommentRepliesToCommentListQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsList\n      }\n      totalCount\n    }\n  }\n": typeof types.multiCommentRepliesToCommentListQueryDocument,
     "\n  query multiCommentShortformThreadListQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentWithRepliesFragment\n      }\n      totalCount\n    }\n  }\n": typeof types.multiCommentShortformThreadListQueryDocument,
     "\n  query multiCommentShortformTimeBlockQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...ShortformComments\n      }\n      totalCount\n    }\n  }\n": typeof types.multiCommentShortformTimeBlockQueryDocument,
-    "\n  query DisplaySpotlightQuery {\n    currentSpotlight {\n      ...SpotlightDisplay\n    }\n  }\n": typeof types.DisplaySpotlightQueryDocument,
-    "\n  query DisplaySpotlightByIdQuery($spotlightId: String) {\n    spotlight(selector: { _id: $spotlightId }) {\n      result {\n        ...SpotlightDisplay\n      }\n    }\n  }\n": typeof types.DisplaySpotlightByIdQueryDocument,
     "\n  mutation updateSpotlightSpotlightForm($selector: SelectorInput!, $data: UpdateSpotlightDataInput!) {\n    updateSpotlight(selector: $selector, data: $data) {\n      data {\n        ...SpotlightEditQueryFragment\n      }\n    }\n  }\n": typeof types.updateSpotlightSpotlightFormDocument,
     "\n  mutation createSpotlightSpotlightForm($data: CreateSpotlightDataInput!) {\n    createSpotlight(data: $data) {\n      data {\n        ...SpotlightEditQueryFragment\n      }\n    }\n  }\n": typeof types.createSpotlightSpotlightFormDocument,
     "\n  query multiSpotlightSpotlightHistoryQuery($selector: SpotlightSelector, $limit: Int, $enableTotal: Boolean) {\n    spotlights(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...SpotlightDisplay\n      }\n      totalCount\n    }\n  }\n": typeof types.multiSpotlightSpotlightHistoryQueryDocument,
@@ -956,6 +953,7 @@ type Documents = {
     "\n      query GetReviewWinners {\n        GetAllReviewWinners {\n          ...PostsTopItemInfo\n        }\n      }\n    ": typeof types.GetReviewWinnersDocument,
     "\n  query postWithMarkdownForCoverImage($input: SinglePostInput) {\n    post(input: $input) {\n      result {\n        _id\n        title\n        contents {\n          markdown\n        }\n      }\n    }\n  }\n": typeof types.postWithMarkdownForCoverImageDocument,
     "\n  query postsWithMarkdownForCoverImage($input: MultiPostInput) {\n    posts(input: $input) {\n      results {\n        _id\n        title\n        contents {\n          markdown\n        }\n      }\n    }\n  }\n": typeof types.postsWithMarkdownForCoverImageDocument,
+    "\n  query DisplaySpotlightQuery {\n    currentSpotlight {\n      ...SpotlightDisplay\n    }\n  }\n": typeof types.DisplaySpotlightQueryDocument,
     "\n  query CommentsForEmbeddings($selector: CommentSelector) {\n    comments(selector: $selector) {\n      results {\n        _id\n        postedAt\n        contents {\n          _id\n          html\n        }\n        user {\n          _id\n          displayName\n          username\n          fullName\n        }\n        post {\n          _id\n          title\n        }\n      }\n    }\n  }\n": typeof types.CommentsForEmbeddingsDocument,
 };
 const documents: Documents = {
@@ -1025,7 +1023,6 @@ const documents: Documents = {
     "\n  query multiBookmarkBookmarksListQuery($selector: BookmarkSelector, $limit: Int, $enableTotal: Boolean) {\n    bookmarks(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...BookmarksWithDocumentFragment\n      }\n      totalCount\n    }\n  }\n": types.multiBookmarkBookmarksListQueryDocument,
     "\n      query getReadHistory($limit: Int, $filter: PostReviewFilter, $sort: PostReviewSort) {\n        UserReadHistory(limit: $limit, filter: $filter, sort: $sort) {\n          posts {\n            ...PostsListWithVotes\n            lastVisitedAt\n          }\n        }\n      }\n    ": types.getReadHistoryDocument,
     "\n  query multiVoteVoteHistoryTabQuery($selector: VoteSelector, $limit: Int, $enableTotal: Boolean) {\n    votes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...UserVotesWithDocument\n      }\n      totalCount\n    }\n  }\n": types.multiVoteVoteHistoryTabQueryDocument,
-    "\n  mutation updateUserBook2020FrontpageWidget($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersCurrent\n      }\n    }\n  }\n": types.updateUserBook2020FrontpageWidgetDocument,
     "\n  mutation updateUserBookFrontpageWidget($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersCurrent\n      }\n    }\n  }\n": types.updateUserBookFrontpageWidgetDocument,
     "\n  query CommentEmbeddingsSearchQuery($query: String!, $scoreBias: Float) {\n    CommentEmbeddingSearch(query: $query, scoreBias: $scoreBias) {\n      ...CommentsListWithParentMetadata\n    }\n  }\n": types.CommentEmbeddingsSearchQueryDocument,
     "\n  query CommentEmbeddingsSimilaritySearchQuery($commentId: String!, $scoreBias: Float) {\n    CommentEmbeddingSimilaritySearch(commentId: $commentId, scoreBias: $scoreBias) {\n      ...CommentsListWithParentMetadata\n    }\n  }\n": types.CommentEmbeddingsSimilaritySearchQueryDocument,
@@ -1431,8 +1428,6 @@ const documents: Documents = {
     "\n  query multiCommentRepliesToCommentListQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsList\n      }\n      totalCount\n    }\n  }\n": types.multiCommentRepliesToCommentListQueryDocument,
     "\n  query multiCommentShortformThreadListQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentWithRepliesFragment\n      }\n      totalCount\n    }\n  }\n": types.multiCommentShortformThreadListQueryDocument,
     "\n  query multiCommentShortformTimeBlockQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...ShortformComments\n      }\n      totalCount\n    }\n  }\n": types.multiCommentShortformTimeBlockQueryDocument,
-    "\n  query DisplaySpotlightQuery {\n    currentSpotlight {\n      ...SpotlightDisplay\n    }\n  }\n": types.DisplaySpotlightQueryDocument,
-    "\n  query DisplaySpotlightByIdQuery($spotlightId: String) {\n    spotlight(selector: { _id: $spotlightId }) {\n      result {\n        ...SpotlightDisplay\n      }\n    }\n  }\n": types.DisplaySpotlightByIdQueryDocument,
     "\n  mutation updateSpotlightSpotlightForm($selector: SelectorInput!, $data: UpdateSpotlightDataInput!) {\n    updateSpotlight(selector: $selector, data: $data) {\n      data {\n        ...SpotlightEditQueryFragment\n      }\n    }\n  }\n": types.updateSpotlightSpotlightFormDocument,
     "\n  mutation createSpotlightSpotlightForm($data: CreateSpotlightDataInput!) {\n    createSpotlight(data: $data) {\n      data {\n        ...SpotlightEditQueryFragment\n      }\n    }\n  }\n": types.createSpotlightSpotlightFormDocument,
     "\n  query multiSpotlightSpotlightHistoryQuery($selector: SpotlightSelector, $limit: Int, $enableTotal: Boolean) {\n    spotlights(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...SpotlightDisplay\n      }\n      totalCount\n    }\n  }\n": types.multiSpotlightSpotlightHistoryQueryDocument,
@@ -1900,6 +1895,7 @@ const documents: Documents = {
     "\n      query GetReviewWinners {\n        GetAllReviewWinners {\n          ...PostsTopItemInfo\n        }\n      }\n    ": types.GetReviewWinnersDocument,
     "\n  query postWithMarkdownForCoverImage($input: SinglePostInput) {\n    post(input: $input) {\n      result {\n        _id\n        title\n        contents {\n          markdown\n        }\n      }\n    }\n  }\n": types.postWithMarkdownForCoverImageDocument,
     "\n  query postsWithMarkdownForCoverImage($input: MultiPostInput) {\n    posts(input: $input) {\n      results {\n        _id\n        title\n        contents {\n          markdown\n        }\n      }\n    }\n  }\n": types.postsWithMarkdownForCoverImageDocument,
+    "\n  query DisplaySpotlightQuery {\n    currentSpotlight {\n      ...SpotlightDisplay\n    }\n  }\n": types.DisplaySpotlightQueryDocument,
     "\n  query CommentsForEmbeddings($selector: CommentSelector) {\n    comments(selector: $selector) {\n      results {\n        _id\n        postedAt\n        contents {\n          _id\n          html\n        }\n        user {\n          _id\n          displayName\n          username\n          fullName\n        }\n        post {\n          _id\n          title\n        }\n      }\n    }\n  }\n": types.CommentsForEmbeddingsDocument,
 };
 
@@ -2184,10 +2180,6 @@ export function gql(source: "\n      query getReadHistory($limit: Int, $filter: 
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  query multiVoteVoteHistoryTabQuery($selector: VoteSelector, $limit: Int, $enableTotal: Boolean) {\n    votes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...UserVotesWithDocument\n      }\n      totalCount\n    }\n  }\n"): (typeof documents)["\n  query multiVoteVoteHistoryTabQuery($selector: VoteSelector, $limit: Int, $enableTotal: Boolean) {\n    votes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...UserVotesWithDocument\n      }\n      totalCount\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n  mutation updateUserBook2020FrontpageWidget($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersCurrent\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation updateUserBook2020FrontpageWidget($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersCurrent\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -3808,14 +3800,6 @@ export function gql(source: "\n  query multiCommentShortformThreadListQuery($sel
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  query multiCommentShortformTimeBlockQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...ShortformComments\n      }\n      totalCount\n    }\n  }\n"): (typeof documents)["\n  query multiCommentShortformTimeBlockQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...ShortformComments\n      }\n      totalCount\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n  query DisplaySpotlightQuery {\n    currentSpotlight {\n      ...SpotlightDisplay\n    }\n  }\n"): (typeof documents)["\n  query DisplaySpotlightQuery {\n    currentSpotlight {\n      ...SpotlightDisplay\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n  query DisplaySpotlightByIdQuery($spotlightId: String) {\n    spotlight(selector: { _id: $spotlightId }) {\n      result {\n        ...SpotlightDisplay\n      }\n    }\n  }\n"): (typeof documents)["\n  query DisplaySpotlightByIdQuery($spotlightId: String) {\n    spotlight(selector: { _id: $spotlightId }) {\n      result {\n        ...SpotlightDisplay\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -5684,6 +5668,10 @@ export function gql(source: "\n  query postWithMarkdownForCoverImage($input: Sin
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  query postsWithMarkdownForCoverImage($input: MultiPostInput) {\n    posts(input: $input) {\n      results {\n        _id\n        title\n        contents {\n          markdown\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query postsWithMarkdownForCoverImage($input: MultiPostInput) {\n    posts(input: $input) {\n      results {\n        _id\n        title\n        contents {\n          markdown\n        }\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query DisplaySpotlightQuery {\n    currentSpotlight {\n      ...SpotlightDisplay\n    }\n  }\n"): (typeof documents)["\n  query DisplaySpotlightQuery {\n    currentSpotlight {\n      ...SpotlightDisplay\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

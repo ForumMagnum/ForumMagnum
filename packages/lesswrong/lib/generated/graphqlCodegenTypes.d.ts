@@ -14163,24 +14163,6 @@ type multiVoteVoteHistoryTabQueryQueryVariables = Exact<{
 
 type multiVoteVoteHistoryTabQueryQuery = multiVoteVoteHistoryTabQueryQuery_Query;
 
-type updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput_data_User = (
-  { __typename?: 'User' }
-  & UsersCurrent
-);
-
-type updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput = { __typename?: 'UserOutput', data: updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput_data_User | null };
-
-type updateUserBook2020FrontpageWidgetMutation_Mutation = { __typename?: 'Mutation', updateUser: updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput | null };
-
-
-type updateUserBook2020FrontpageWidgetMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateUserDataInput;
-}>;
-
-
-type updateUserBook2020FrontpageWidgetMutation = updateUserBook2020FrontpageWidgetMutation_Mutation;
-
 type updateUserBookFrontpageWidgetMutation_updateUser_UserOutput_data_User = (
   { __typename?: 'User' }
   & UsersCurrent
@@ -21057,36 +21039,6 @@ type multiCommentShortformTimeBlockQueryQueryVariables = Exact<{
 
 type multiCommentShortformTimeBlockQueryQuery = multiCommentShortformTimeBlockQueryQuery_Query;
 
-type DisplaySpotlightQueryQuery_currentSpotlight_Spotlight = (
-  { __typename?: 'Spotlight' }
-  & SpotlightDisplay
-);
-
-type DisplaySpotlightQueryQuery_Query = { __typename?: 'Query', currentSpotlight: DisplaySpotlightQueryQuery_currentSpotlight_Spotlight | null };
-
-
-type DisplaySpotlightQueryQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-type DisplaySpotlightQueryQuery = DisplaySpotlightQueryQuery_Query;
-
-type DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput_result_Spotlight = (
-  { __typename?: 'Spotlight' }
-  & SpotlightDisplay
-);
-
-type DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput = { __typename?: 'SingleSpotlightOutput', result: DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput_result_Spotlight | null };
-
-type DisplaySpotlightByIdQueryQuery_Query = { __typename?: 'Query', spotlight: DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput | null };
-
-
-type DisplaySpotlightByIdQueryQueryVariables = Exact<{
-  spotlightId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type DisplaySpotlightByIdQueryQuery = DisplaySpotlightByIdQueryQuery_Query;
-
 type updateSpotlightSpotlightFormMutation_updateSpotlight_SpotlightOutput_data_Spotlight = (
   { __typename?: 'Spotlight' }
   & SpotlightEditQueryFragment
@@ -27493,6 +27445,19 @@ type postsWithMarkdownForCoverImageQueryVariables = Exact<{
 
 
 type postsWithMarkdownForCoverImageQuery = postsWithMarkdownForCoverImageQuery_Query;
+
+type DisplaySpotlightQueryQuery_currentSpotlight_Spotlight = (
+  { __typename?: 'Spotlight' }
+  & SpotlightDisplay
+);
+
+type DisplaySpotlightQueryQuery_Query = { __typename?: 'Query', currentSpotlight: DisplaySpotlightQueryQuery_currentSpotlight_Spotlight | null };
+
+
+type DisplaySpotlightQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type DisplaySpotlightQueryQuery = DisplaySpotlightQueryQuery_Query;
 
 type CommentsForEmbeddingsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
 

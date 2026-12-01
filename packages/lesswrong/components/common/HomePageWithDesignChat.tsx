@@ -36,7 +36,7 @@ const styles = defineStyles('HomePageWithDesignChat', (theme: ThemeType) => ({
   },
 }));
 
-const HomePageWithDesignChatInner = () => {
+const HomePageWithDesignChatInner = ({ spotlight }: { spotlight: React.ReactNode }) => {
   const classes = useStyles(styles);
   const designChat = useHomeDesignChat();
   const { query } = useSubscribedLocation();
@@ -56,7 +56,7 @@ const HomePageWithDesignChatInner = () => {
 
   return (
     <>
-      {shouldShowSandboxedHome ? <SandboxedHomePage showPanel={false} /> : <LWHome />}
+      {shouldShowSandboxedHome ? <SandboxedHomePage showPanel={false} /> : <LWHome spotlight={spotlight} />}
       {designChat.isOpen && (
         <div className={classNames(classes.floatingPanel, {
           [classes.floatingPanelBelowHeader]: !shouldShowSandboxedHome,
@@ -68,10 +68,13 @@ const HomePageWithDesignChatInner = () => {
   );
 };
 
-const HomePageWithDesignChat = ({ initialIsOpen = false }: { initialIsOpen?: boolean }) => {
+const HomePageWithDesignChat = ({ initialIsOpen = false, spotlight }: {
+  initialIsOpen?: boolean,
+  spotlight: React.ReactNode,
+}) => {
   return (
     <HomeDesignChatProvider initialIsOpen={initialIsOpen}>
-      <HomePageWithDesignChatInner />
+      <HomePageWithDesignChatInner spotlight={spotlight} />
     </HomeDesignChatProvider>
   );
 };

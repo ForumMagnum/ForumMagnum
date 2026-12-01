@@ -15,6 +15,7 @@ import { useSSRResolverContext } from "./ssrResolverContext";
 import { addTypenameToDocument } from "@apollo/client/utilities";
 import { escapeInlineScriptJson, useInjectHTML } from "@/components/hooks/useInjectHTML";
 import { extractToObjectStoreAndSubstitute, substituteFromObjectStore, type JsonObject, type JsonValue } from "@/lib/apollo/graphqlDeduplicatedObjectStore";
+import { normalizeQueryResult } from "@/lib/utils/jsonUtils";
 
 export const EnableSuspenseContext = createContext(false);
 
@@ -179,19 +180,6 @@ function useGetInjectedQueryKey(query: unknown, variables: unknown): string {
     () => injectedQueryKeyFromStrings(query, queryString, variablesString),
     [query, queryString, variablesString],
   );
-}
-
-/**
- * When queries run with `runQuery` (which reduces to the `graphql` library),
- * the results are returned as objects without prototypes (presumably to
- * reduce risk of prototypal inheritance). However this isn't the case for
- * query results that passed through apollo-client, so we have downstream
- * code that does things that expect the prototypes to be there, eg calling
- * object.hasOwnProperty(), which doesn't work for no-prototype objects.
- * Put all the prototypes back, by JSON stringifying and then parsing.
- */
-function normalizeQueryResult(result: any): any {
-  return JSON.parse(JSON.stringify(result));
 }
 
 /**
