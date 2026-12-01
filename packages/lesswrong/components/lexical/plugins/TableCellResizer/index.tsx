@@ -66,6 +66,16 @@ const MIN_ROW_HEIGHT = 33;
 const MIN_COLUMN_WIDTH = 92;
 const ACTIVE_RESIZER_COLOR = '#76b6ff';
 
+function $ensureColWidths(tableNode: TableNode): readonly number[] {
+  const existingColWidths = tableNode.getColWidths();
+  if (existingColWidths) {
+    return existingColWidths;
+  }
+  const defaultColWidths = Array(tableNode.getColumnCount()).fill(MIN_COLUMN_WIDTH);
+  tableNode.setColWidths(defaultColWidths);
+  return defaultColWidths;
+}
+
 function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorElem: HTMLElement}): JSX.Element {
   const classes = useStyles(styles);
   const targetRef = useRef<HTMLElement | null>(null);
@@ -113,14 +123,7 @@ function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorEl
           for (const key of dirtyElements.keys()) {
             const tableNode = $getNodeByKey(key);
             if ($isTableNode(tableNode)) {
-              if (tableNode.getColWidths()) {
-                continue;
-              }
-
-              const numColumns = tableNode.getColumnCount();
-              const columnWidth = MIN_COLUMN_WIDTH;
-
-              tableNode.setColWidths(Array(numColumns).fill(columnWidth));
+              $ensureColWidths(tableNode);
             }
           }
         });
@@ -321,13 +324,10 @@ function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorEl
             throw new Error('TableCellResizer: Table column not found.');
           }
 
-          const colWidths = tableNode.getColWidths();
-          if (!colWidths) {
-            return;
-          }
+          const colWidths = $ensureColWidths(tableNode);
           const width = colWidths[columnIndex];
           if (width === undefined) {
-            return;
+            throw new Error('TableCellResizer: Column width not found.');
           }
           const newColWidths = [...colWidths];
           const newWidth = Math.max(width + widthChange, MIN_COLUMN_WIDTH);
