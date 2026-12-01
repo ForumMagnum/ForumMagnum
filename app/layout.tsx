@@ -44,7 +44,9 @@ export default async function RootLayout({
             on forum type (or anything else about the request) unless an
             inline script works it out again in the browser. If something
             outside the boundary reads request data, the shell silently
-            becomes empty; scripts/vercel_build.sh checks for that. */}
+            becomes empty, and the only sign is that `next build` lists
+            routes as ƒ (Dynamic) that it used to list as ◐ (Partial
+            Prerender). */}
         <Suspense>
           <ClientAppGeneratorWithRequestId>
             {children}
