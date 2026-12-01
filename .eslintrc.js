@@ -118,7 +118,9 @@ module.exports = {
       // that aren't.
       allowAsProps: true,
     }],
-    "react/no-unknown-property": ["error", {ignore: ["test-id"]}],
+    // `precedence` is React 19's prop for stylesheets that it manages, which
+    // this version of the plugin doesn't know about
+    "react/no-unknown-property": ["error", {ignore: ["test-id", "precedence"]}],
 
     // Differs from no-mixed-operators default only in that "??" is added to the first group
     "no-mixed-operators": ["warn", {
