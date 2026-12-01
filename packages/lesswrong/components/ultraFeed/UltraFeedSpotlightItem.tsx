@@ -10,9 +10,8 @@ import { useUltraFeedObserver } from './UltraFeedObserver';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import FeedContentBody from "./FeedContentBody";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
-import UltraFeedItemFooter from './UltraFeedItemFooter';
-import ForumIcon from '../common/ForumIcon';
-import LWTooltip from '../common/LWTooltip';
+import UltraFeedItemFooter, { useUltraFeedHoverScopeClass } from './UltraFeedItemFooter';
+import UltraFeedMetaInfoPill from './UltraFeedMetaInfoPill';
 import { SHOW_ALL_BREAKPOINT_VALUE } from './ultraFeedSettingsTypes';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { FeedPostMetaInfo, FeedSpotlightMetaInfo } from './ultraFeedTypes';
@@ -57,10 +56,10 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
         marginBottom: 0,
         boxShadow: 'none',
         borderRadius: 0,
-        paddingTop: 12,
+        paddingTop: 14,
         paddingBottom: 16,
-        paddingLeft: 16,
-        paddingRight: 16,
+        paddingLeft: 20,
+        paddingRight: 20,
         overflow: "visible",
         '&:hover': {
           boxShadow: 'none',
@@ -101,9 +100,9 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       width: "100%",
       position: "relative",
       zIndex: 1,
-      paddingTop: 12,
-      paddingLeft: 16,
-      paddingRight: 16,
+      paddingTop: 14,
+      paddingLeft: 20,
+      paddingRight: 20,
       minHeight: 100,
       [theme.breakpoints.down('sm')]: {
         padding: 0,
@@ -139,20 +138,28 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       alignItems: 'baseline',
     },
     title: {
-      fontFamily: theme.palette.fonts.sansSerifStack,
-      fontWeight: 600,
-      opacity: 0.8,
-      lineHeight: 1.15,
+      fontFamily: theme.palette.fonts.serifStack,
+      fontWeight: 400,
+      lineHeight: 1.2,
       textWrap: 'balance',
       cursor: 'pointer',
+      color: theme.palette.text.bannerAdOverlay,
       '&:hover': {
-        opacity: 0.9,
+        opacity: 0.7,
         textDecoration: 'none',
       },
-      fontSize: '1.3rem',
+      fontSize: '1.6rem',
       whiteSpace: 'normal',
-      [theme.breakpoints.down('sm')]: {
-      },
+    },
+    kickerRow: {
+      display: 'flex',
+      alignItems: 'baseline',
+      flexWrap: 'wrap',
+      columnGap: 8,
+      marginBottom: 4,
+      color: theme.palette.text.dim,
+      fontFamily: theme.palette.fonts.sansSerifStack,
+      fontSize: theme.typography.body2.fontSize,
     },
     metaRow: {
       display: "flex",
@@ -160,7 +167,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       fontFamily: theme.palette.fonts.sansSerifStack,
       fontSize: theme.typography.body2.fontSize,
       alignItems: 'baseline',
-      columnGap: '16px',
+      columnGap: '6px',
       rowGap: '4px',
       marginBottom: '12px',
       position: 'relative',
@@ -177,26 +184,12 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
         marginBottom: 0,
       },
     },
-    subtitleGroup: {
-      display: 'flex',
-      alignItems: 'baseline',
-      gap: '8px',
-      flexWrap: 'nowrap',
-    },
     subtitle: {
       ...theme.typography.postStyle,
       ...theme.typography.italic,
       color: 'inherit',
       fontSize: 'inherit',
       fontFamily: 'inherit',
-    },
-    curatedIcon: {
-      "--icon-size": "16px",
-      fontSize: "16px",
-      color: theme.palette.ultraFeed.dim,
-      opacity: 0.8,
-      position: "relative",
-      top: 2,
     },
     imageContainer: {
       position: "absolute",
@@ -215,7 +208,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
         height: 'auto',
         top: 'auto',
         right: 'auto',
-        margin: "-12px -16px -20px -16px",
+        margin: "-12px -20px -20px -20px",
         order: 2,
       },
     },
@@ -344,10 +337,10 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       [theme.breakpoints.down('sm')]: {
         marginTop: 12,
         marginBottom: 0,
-        marginLeft: -16,
-        marginRight: -16,
-        paddingLeft: 16,
-        paddingRight: 16,
+        marginLeft: -20,
+        marginRight: -20,
+        paddingLeft: 20,
+        paddingRight: 20,
         paddingBottom: 12,
         order: 5,
         '& .UltraFeedItemFooter-bookmarkButton': {
@@ -379,15 +372,21 @@ const SpotlightContentWrapper = ({ isPost, url, children }: {
   );
 };
 
-const SpotlightTitle = ({ spotlight, url, className }: {
+const SpotlightTitle = ({ spotlight, url, showSubtitle, className }: {
   spotlight: SpotlightDisplay;
   url: string;
+  showSubtitle: boolean;
   className?: string;
 }) => {
   const classes = useStyles(useUltraFeedSpotlightItemStyles);
+  const subtitleComponent = spotlight.subtitleUrl ? <Link to={spotlight.subtitleUrl}>{spotlight.customSubtitle}</Link> : spotlight.customSubtitle;
   
   return (
     <div className={className}>
+      <div className={classes.kickerRow}>
+        <UltraFeedMetaInfoPill type="featured" />
+        {spotlight.customSubtitle && showSubtitle && <span className={classes.subtitle}>{subtitleComponent}</span>}
+      </div>
       <div className={classes.titleContainer}>
         <Link to={url} className={classes.title}>
           {getSpotlightDisplayTitle(spotlight)}
@@ -397,40 +396,27 @@ const SpotlightTitle = ({ spotlight, url, className }: {
   );
 };
 
-const SpotlightMetaRow = ({ spotlight, spotlightDocument, post, showSubtitle, className }: {
+const SpotlightMetaRow = ({ spotlight, spotlightDocument, post, className }: {
   spotlight: SpotlightDisplay;
   spotlightDocument: { user?: UsersMinimumInfo | null } | null;
   post?: PostsListWithVotes;
-  showSubtitle: boolean;
   className?: string;
 }) => {
-  const classes = useStyles(useUltraFeedSpotlightItemStyles);
-  
-  const subtitleComponent = spotlight.subtitleUrl ? <Link to={spotlight.subtitleUrl}>{spotlight.customSubtitle}</Link> : spotlight.customSubtitle;
-    
-  if (!spotlight.showAuthor && !spotlight.customSubtitle && !post?.contents?.wordCount) {
+  const showAuthor = spotlight.showAuthor && !!spotlightDocument?.user;
+  const readTimeMinutes = post?.readTimeMinutes;
+
+  if (!showAuthor && !readTimeMinutes) {
     return null;
   }
   
   return (
     <div className={className}>
-      {spotlight.showAuthor && spotlightDocument?.user && (
+      {showAuthor && spotlightDocument?.user && (
         <UsersNameWithModal user={spotlightDocument.user} />
       )}
-      
-      {post?.contents?.wordCount && (
-        <span>{post.contents.wordCount} words</span>
-      )}
-      
-      {spotlight.customSubtitle && showSubtitle && (
-        <span className={classes.subtitleGroup}>
-          <span className={classes.subtitle}>
-            {subtitleComponent}
-          </span>
-          <LWTooltip title="This is a featured item">
-            <ForumIcon icon="Star" className={classes.curatedIcon} />
-          </LWTooltip>
-        </span>
+      {showAuthor && !!readTimeMinutes && <span>·</span>}
+      {!!readTimeMinutes && (
+        <span>{readTimeMinutes} min read</span>
       )}
     </div>
   );
@@ -495,6 +481,7 @@ const UltraFeedSpotlightItem = ({
   spotlightMetaInfo?: FeedSpotlightMetaInfo | null,
 }) => {
   const classes = useStyles(useUltraFeedSpotlightItemStyles);
+  const hoverScopeClass = useUltraFeedHoverScopeClass();
   const { observe } = useUltraFeedObserver();
   const elementRef = useRef<HTMLDivElement | null>(null);
   const [isReplying, setIsReplying] = useState(false);
@@ -548,7 +535,7 @@ const UltraFeedSpotlightItem = ({
         ref={elementRef}
         id={spotlight._id}
         style={style}
-        className={classNames(classes.root, className, { [classes.rootWithFooter]: isPost, })}
+        className={classNames(classes.root, hoverScopeClass, className, { [classes.rootWithFooter]: isPost, })}
       >
         <div className={classNames(classes.spotlightItem, {
           [classes.spotlightFadeBackground]: !!spotlight.imageFadeColor,
@@ -560,6 +547,7 @@ const UltraFeedSpotlightItem = ({
               <SpotlightTitle
                 spotlight={spotlight}
                 url={url}
+                showSubtitle={showSubtitle}
                 className={classes.header}
               />
               
@@ -573,7 +561,6 @@ const UltraFeedSpotlightItem = ({
                 spotlight={spotlight}
                 spotlightDocument={spotlightDocument}
                 post={post}
-                showSubtitle={showSubtitle}
                 className={classes.metaRow}
               />
               

@@ -9,16 +9,30 @@ const styles = defineStyles('FeedMarker', (theme: ThemeType) => ({
     width: '100%',
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingBottom: 12,
+    columnGap: 14,
+    paddingTop: 4,
+    paddingBottom: 18,
+    '&::before, &::after': {
+      content: '""',
+      flex: 1,
+      height: 1,
+      backgroundColor: theme.palette.greyAlpha(0.15),
+    },
+    [theme.breakpoints.down('sm')]: {
+      paddingTop: 14,
+      paddingBottom: 14,
+      paddingLeft: 20,
+      paddingRight: 20,
+    },
   },
   label: {
     fontFamily: theme.typography.fontFamily,
-    fontSize: 14,
-    fontWeight: 500,
+    fontSize: 11,
+    fontWeight: 600,
+    letterSpacing: '0.09em',
+    textTransform: 'uppercase',
     color: theme.palette.grey[600],
-    textTransform: 'none',
-    letterSpacing: 0,
+    whiteSpace: 'nowrap',
   },
 }));
 
@@ -32,7 +46,7 @@ const FeedMarker = ({ timestamp, markerType }: FeedMarkerProps) => {
   const formattedLabel = useMemo(() => {
     const m = moment(timestamp);
     if (markerType === 'day') {
-      return m.format('dddd, MMMM D, h:mm A');
+      return m.format('dddd, MMMM D');
     }
     return m.format('h:mm A');
   }, [timestamp, markerType]);

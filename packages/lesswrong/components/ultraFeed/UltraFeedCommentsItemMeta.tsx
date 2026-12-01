@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
 import { useCurrentUser } from "../common/withUser";
@@ -12,30 +12,22 @@ import UsersNameWithModal from "./UsersNameWithModal";
 import UltraFeedCommentActions from "./UltraFeedCommentActions";
 import SubdirectoryArrowLeft from "@/lib/vendor/@material-ui/icons/src/SubdirectoryArrowLeft";
 import LWTooltip from "../common/LWTooltip";
-import ForumIcon from "../common/ForumIcon";
-import DebateIcon from "@/lib/vendor/@material-ui/icons/src/Forum";
 import { FeedCommentMetaInfo } from "./ultraFeedTypes";
 import UltraFeedMetaInfoPill from "./UltraFeedMetaInfoPill";
 import { useUltraFeedContext } from "./UltraFeedContextProvider";
 import { Link } from "@/lib/reactRouterWrapper";
 import { metaNoticeStyles } from "../comments/CommentsItem/metaNoticeStyles";
 import { getReviewLink } from "@/lib/reviewUtils";
-import { useCurrentTime } from "@/lib/utils/timeUtil";
 
 const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => ({
   root: {
     position: "relative",
     display: "flex",
-    flexWrap: "wrap",
     flexDirection: 'column',
-    
-    alignItems: "baseline",
-    justifyContent: 'space-between',
+    rowGap: 6,
     color: `${theme.palette.ultraFeed.dim} !important`,
     fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: theme.typography.body2.fontSize,
-    "& > *": {
-    },
     "& a:hover, & a:active": {
       textDecoration: "none",
       color: `${theme.palette.linkHover.dim} !important`,
@@ -47,70 +39,27 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
     alignItems: 'baseline',
     position: 'relative',
     width: '100%',
-    paddingRight: 16,
-    [theme.breakpoints.down('sm')]: {
-      paddingRight: 20,
-    }
+    paddingRight: 20,
   },
   tripleDotMenu: {
-    opacity: 0.7,
+    opacity: 0.5,
     position: 'absolute',
-    right: -20,
-    top: -2,
+    right: -16,
+    top: -4,
     zIndex: 10,
-    padding: '4px 10px 4px 4px',
-    [theme.breakpoints.down('sm')]: {
-      marginRight: 0,
-      right: -8,
-      padding: '4px'
+    padding: 4,
+    '&:hover': {
+      opacity: 1,
     },
-  },
-  commentShortformIconContainer: {
-    position: 'relative',
-    bottom: 0,
-    cursor: 'pointer',
-    "&:hover": {
-      opacity: 0.7,
-    },
-  },
-  commentShortformIcon: {
-    [theme.breakpoints.down('sm')]: {
-      bottom: 10
-    },
-    cursor: "pointer",
-    color: theme.palette.grey[600],
-    width: 13,
-    height: 13,
-    marginLeft: -2,
-    marginRight: 8,
-    position: "relative",
-    top: 2
-  },
-  debateIconContainer: {
-    position: 'relative',
-    bottom: 0,
-    display: 'flex',
-    alignItems: 'center',
-    cursor: 'pointer',
-    "&:hover": {
-      opacity: 0.7,
-    },
-  },
-  debateIcon: {
-    cursor: "pointer",
-    color: theme.palette.grey[500],
-    width: 16,
-    height: 16,
-    marginLeft: -2,
-    marginRight: 6,
-    position: "relative",
-    top: 2,
   },
   username: {
     marginRight: 8,
     textWrap: "nowrap",
     fontWeight: 600,
     color: `${theme.palette.text.primary} !important`,
+  },
+  quickTakeUsername: {
+    fontSize: '1.15rem',
   },
   moderatorHat: {
     marginRight: 12,
@@ -124,8 +73,6 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
     fontSize: "inherit",
     whiteSpace: 'nowrap',
   },
-  newContentDateStyling: {
-  },
   date: {
     marginRight: 12,
     fontSize: theme.typography.body2.fontSize,
@@ -133,66 +80,30 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
       ...theme.typography.ultraFeedMobileStyle,
     },
   },
-  sameRowPostTitle: {
-    maxWidth: '70%',
+  kickerRow: {
+    display: 'flex',
+    alignItems: 'baseline',
+    columnGap: 8,
+    paddingRight: 20,
+    minWidth: 0,
+  },
+  kicker: {
     position: 'relative',
-    marginLeft: 'auto',
-    marginRight: 8,
-    cursor: 'pointer',
-    overflow: "hidden",
-    wordBreak: 'break-all',
-    display: "-webkit-box",
-    "-webkit-box-orient": "vertical",
-    "-webkit-line-clamp": 1,
-    backgroundColor: 'transparent',
-    transition: 'background-color 1.5s ease-out',
-    padding: '2px 8px',
-    borderRadius: 4,
-    [theme.breakpoints.down('sm')]: {
-      marginRight: 20,
-    }
+    top: -1,
+    flexShrink: 0,
   },
-  sameRowPostTitleHighlighted: {
-    backgroundColor: `${theme.palette.primary.main}3b`,
-    transition: 'none',
-  },
-  abovePostTitle: {
-    marginBottom: 8,
-    marginRight: 16,
-    color: theme.palette.link.dim,
-    fontSize: '1.3rem',
-    lineHeight: theme.typography.body2.lineHeight,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontStyle: 'italic',
-    cursor: 'pointer',
+  contextTitle: {
+    minWidth: 0,
     overflow: "hidden",
     display: "-webkit-box",
     "-webkit-box-orient": "vertical",
     "-webkit-line-clamp": 2,
-    backgroundColor: 'transparent',
-    transition: 'background-color 1.5s ease-out',
-    padding: '4px 0px',
-    borderRadius: 4,
-  },
-  abovePostTitleHighlighted: {
-    backgroundColor: `${theme.palette.primary.main}3b`,
-    transition: 'none',
-  },
-  postTitleReplyTo: {
-    marginRight: 4,
-  },
-  postTitleLinkOrButtonSpan: {
-    color: theme.palette.primary.main,
-  },
-  hideOnDesktop: {
-    display: 'none',
-    [theme.breakpoints.down('sm')]: {
-      display: 'unset',
-    },
-  },
-  hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
-      display: 'none',
+    fontFamily: theme.palette.fonts.serifStack,
+    fontSize: '1.2rem',
+    lineHeight: 1.25,
+    "& a": {
+      color: theme.palette.text.normal,
+      cursor: 'pointer',
     },
   },
   replyingToIcon: {
@@ -200,6 +111,7 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
     transform: "rotate(90deg)",
     marginRight: 4,
     marginLeft: -2,
+    alignSelf: 'center',
   },
   replyingToIconClickable: {
     cursor: "pointer",
@@ -209,138 +121,75 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
   },
 }));
 
-// Component for displaying the appropriate icon based on comment context
-const CommentContextIcon = ({
-  comment,
-  post,
-  isTopLevelComment,
-  postInitiallyExpanded,
-  parentAuthorName,
-  onReplyIconClick,
-  onPostTitleHighlight,
-}: {
-  comment: UltraFeedComment,
-  post: PostsListWithVotes | null,
-  isTopLevelComment: boolean,
-  postInitiallyExpanded: boolean,
+const ReplyingToIcon = ({ parentAuthorName, onReplyIconClick }: {
   parentAuthorName?: string | null,
   onReplyIconClick?: () => void,
-  onPostTitleHighlight?: (iconType: 'shortform' | 'debate') => void,
 }) => {
   const classes = useStyles(styles);
   const { captureEvent } = useTracking();
-  
+
   const handleReplyIconClick = (event: React.MouseEvent) => {
     event.stopPropagation();
     captureEvent("ultraFeedReplyArrowClicked");
-    if (onReplyIconClick) {
-      onReplyIconClick();
-    }
+    onReplyIconClick?.();
   };
 
-  const handlePostTitleHighlight = (event: React.MouseEvent, iconType: 'shortform' | 'debate') => {
-    event.stopPropagation();
-    captureEvent(iconType === 'shortform' ? "ultraFeedShortformIconClicked" : "ultraFeedDebateIconClicked");
-    
-    if (onPostTitleHighlight) {
-      onPostTitleHighlight(iconType);
-    }
-  };
-
-  if (!post) {
-    return null;
-  }
-
-  // Show reply arrow for non-top-level comments or when post is initially expanded
-  if (!isTopLevelComment || postInitiallyExpanded) {
-    const isReplyingToPost = isTopLevelComment;
-    const tooltip = isReplyingToPost
-      ? `Replying to ${post.title}`
-      : `Replying to ${parentAuthorName ?? 'parent comment'}`;
-    
-    return (
-      <LWTooltip title={tooltip} placement="top">
-        <SubdirectoryArrowLeft 
-          className={classNames(classes.replyingToIcon, {
-            [classes.replyingToIconClickable]: !!onReplyIconClick
-          })}
-          onClick={handleReplyIconClick}
-        />
-      </LWTooltip>
-    );
-  } else if (isTopLevelComment) {
-    if (comment.shortform) {
-      return (
-        <LWTooltip title={post.title} placement="top">
-          <div 
-            className={classes.commentShortformIconContainer} 
-            onClick={(event) => handlePostTitleHighlight(event, 'shortform')}
-          >
-            <ForumIcon icon="Shortform" className={classes.commentShortformIcon} />
-          </div>
-        </LWTooltip>
-      );
-    } else {
-      return (
-        <LWTooltip title={`Replying to ${post.title}`} placement="top">
-          <div 
-            className={classes.debateIconContainer} 
-            onClick={(event) => handlePostTitleHighlight(event, 'debate')}
-          >
-            <DebateIcon className={classes.debateIcon} />
-          </div>
-        </LWTooltip>
-      );
-    }
-  }
+  return (
+    <LWTooltip title={`Replying to ${parentAuthorName ?? 'parent comment'}`} placement="top">
+      <SubdirectoryArrowLeft
+        className={classNames(classes.replyingToIcon, {
+          [classes.replyingToIconClickable]: !!onReplyIconClick
+        })}
+        onClick={handleReplyIconClick}
+      />
+    </LWTooltip>
+  );
 };
 
-const ReplyingToTitle = ({comment, position, enabled, onPostTitleClick, highlighted}: {
+const CommentContextKicker = ({ comment, post, showPostTitle, onPostTitleClick }: {
   comment: UltraFeedComment,
-  position: 'metarow' | 'above',
-  enabled?: boolean,
+  post: PostsListWithVotes,
+  showPostTitle?: boolean,
   onPostTitleClick?: () => void,
-  highlighted?: boolean,
 }) => {
   const classes = useStyles(styles);
-  const { post } = comment;
 
   const handleTitleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
-      if (onPostTitleClick) {
-        event.preventDefault();
-        onPostTitleClick();
-      }
+    const isPlainLeftClick = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
+    if (isPlainLeftClick && onPostTitleClick) {
+      event.preventDefault();
+      onPostTitleClick();
     }
   };
 
-  if (!enabled || !post || post.shortform) {
+  if (post.shortform) {
+    if (comment.parentCommentId) {
+      return null;
+    }
+    return (
+      <div className={classes.kickerRow}>
+        <UltraFeedMetaInfoPill type="quickTake" className={classes.kicker} />
+      </div>
+    );
+  }
+
+  if (!showPostTitle) {
     return null;
   }
+
   return (
-    <div 
-      className={classNames({
-        [classes.sameRowPostTitle]: position === 'metarow',
-        [classes.sameRowPostTitleHighlighted]: position === 'metarow' && highlighted,
-        [classes.hideOnMobile]: position === 'metarow' || post.shortform,
-        [classes.abovePostTitle]: position === 'above',
-        [classes.abovePostTitleHighlighted]: position === 'above' && highlighted,
-        [classes.hideOnDesktop]: position === 'above',
-      })}
-    >
-      <PostsTooltip postId={post._id} placement="top" As="span">
-        {position === 'above' && <span className={classes.postTitleReplyTo}>Replying to</span>}
-          <a
-            href={postGetPageUrl(post)}
-            onClick={handleTitleClick}
-            className={classes.postTitleLinkOrButtonSpan}
-          >
+    <div className={classes.kickerRow}>
+      <UltraFeedMetaInfoPill type="comment" className={classes.kicker} />
+      <span className={classes.contextTitle}>
+        <PostsTooltip postId={post._id} placement="top" As="span">
+          <a href={postGetPageUrl(post)} onClick={handleTitleClick}>
             {post.title}
           </a>
-      </PostsTooltip>
+        </PostsTooltip>
+      </span>
     </div>
-  )
-}
+  );
+};
 
 const UltraFeedCommentsItemMeta = ({
   comment,
@@ -349,7 +198,6 @@ const UltraFeedCommentsItemMeta = ({
   hideDate,
   hideActionsMenu,
   showPostTitle,
-  postInitiallyExpanded = false,
   onPostTitleClick,
   parentAuthorName,
   onReplyIconClick,
@@ -362,7 +210,6 @@ const UltraFeedCommentsItemMeta = ({
   hideDate?: boolean,
   hideActionsMenu?: boolean,
   showPostTitle?: boolean,
-  postInitiallyExpanded?: boolean,
   onPostTitleClick?: () => void,
   parentAuthorName?: string | null,
   onReplyIconClick?: () => void,
@@ -371,8 +218,6 @@ const UltraFeedCommentsItemMeta = ({
 }) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
-  const now = useCurrentTime();
-  const [postTitleHighlighted, setPostTitleHighlighted] = useState(false);
   const { post } = comment;
   const { feedType } = useUltraFeedContext();
 
@@ -383,20 +228,11 @@ const UltraFeedCommentsItemMeta = ({
   const moderatorCommentAnnotation = comment.hideModeratorHat ? "Moderator Comment (Invisible)" : "Moderator Comment";
   const showModeratorCommentAnnotation = comment.moderatorHat && (!comment.hideModeratorHat || userIsAdmin(currentUser));
 
-  const isNewContent = comment.postedAt && (new Date(comment.postedAt) > new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000)));
   const isTopLevelComment = !comment.parentCommentId;
-  const isRead = !!metaInfo.lastViewed || !!metaInfo.lastInteracted;
+  const isQuickTake = !!post.shortform && isTopLevelComment;
   
   const isSubscribedFeed = feedType === 'following';
   const isFromSubscribedAuthor = !!metaInfo.fromSubscribedUser;
-  
-  const handlePostTitleHighlight = (iconType: 'shortform' | 'debate') => {
-    setPostTitleHighlighted(true);
-    // Remove highlight after a short delay
-    setTimeout(() => {
-      setPostTitleHighlighted(false);
-    }, 100);
-  };
 
   return (
     <div className={classes.root}>
@@ -415,26 +251,16 @@ const UltraFeedCommentsItemMeta = ({
           </AnalyticsContext>
         }
       </div>
-      <ReplyingToTitle enabled={showPostTitle} position="above" comment={comment} onPostTitleClick={onPostTitleClick} highlighted={postTitleHighlighted} />
+      <CommentContextKicker comment={comment} post={post} showPostTitle={showPostTitle} onPostTitleClick={onPostTitleClick} />
       <div className={classes.metaRow}>
-        <CommentContextIcon
-          comment={comment}
-          post={post}
-          isTopLevelComment={isTopLevelComment}
-          postInitiallyExpanded={postInitiallyExpanded}
-          parentAuthorName={parentAuthorName}
-          onReplyIconClick={onReplyIconClick}
-          onPostTitleHighlight={handlePostTitleHighlight}
-        />
+        {!isTopLevelComment && <ReplyingToIcon parentAuthorName={parentAuthorName} onReplyIconClick={onReplyIconClick} />}
         <UsersNameWithModal
           user={comment.user ?? undefined}
-          className={classes.username}
+          className={classNames(classes.username, { [classes.quickTakeUsername]: isQuickTake })}
           tooltipPlacement="bottom-start"
           showSubscribedIcon={isSubscribedFeed && isFromSubscribedAuthor}
         />
-        {!hideDate && post && <span className={classNames({[classes.newContentDateStyling]: isNewContent})}>
-          <CommentsItemDate comment={comment} post={post} className={classes.date}/>
-        </span>}
+        {!hideDate && post && <CommentsItemDate comment={comment} post={post} className={classes.date}/>}
         {comment.reviewingForReview &&
           <Link
             to={getReviewLink(comment.reviewingForReview)}
@@ -443,19 +269,14 @@ const UltraFeedCommentsItemMeta = ({
             {`Review for ${comment.reviewingForReview} Review`}
           </Link>
         }
-        {post.shortform && isTopLevelComment && <UltraFeedMetaInfoPill type="quickTake" readStyles={isRead} />}
         {showModeratorCommentAnnotation &&
           <span className={classes.moderatorHat}>
             {moderatorCommentAnnotation}
           </span>
         }
-        <ReplyingToTitle enabled={showPostTitle} position="metarow" comment={comment} onPostTitleClick={onPostTitleClick} highlighted={postTitleHighlighted} />
       </div>
     </div>
   );
 };
 
 export default UltraFeedCommentsItemMeta;
-
-
- 

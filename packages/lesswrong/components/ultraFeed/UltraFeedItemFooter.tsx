@@ -28,169 +28,155 @@ import { userIsAdmin } from "@/lib/vulcan-users/permissions";
 
 const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
   root: {
-    marginLeft: -6, // cause actual edge of CommentIcon to align with edge of text
     position: "relative",
     display: "flex",
-    flexWrap: "wrap",
     alignItems: "center",
-    minHeight: 28, // Ensures consistent height whether reactions are present or not
+    justifyContent: "space-between",
+    minHeight: 28,
     opacity: `1 !important`,
     fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: theme.typography.body2.fontSize,
     lineHeight: 1,
-    // every child except last has margin right applied
-    "& > *:not(:last-child)": {
-      marginRight: 16,
-    },
-    "& > *:nth-last-child(2)": {
-      marginRight: 0,
-    },
     "& a:hover, & a:active": {
       textDecoration: "none",
       color: `${theme.palette.linkHover.dim} !important`,
     },
     [theme.breakpoints.down('sm')]: {
-      justifyContent: "space-between",
       ...theme.typography.ultraFeedMobileStyle,
-      "& > *:not(:last-child)": {
-        marginRight: 'unset',
-      },
     },
   },
-  commentCount: {
-    position: 'relative',
-    bottom: 1,
-    color: `${theme.palette.ultraFeed.dim} !important`,
-    display: "inline-flex",
+  hoverScope: {},
+  primaryActions: {
+    display: "flex",
     alignItems: "center",
-    verticalAlign: 'middle',
-    height: 24, // Match the height of vote buttons
-    "& svg": {
-      position: "relative",
-      height: 18,
-      top: 2,
-      [theme.breakpoints.down('sm')]: {
-        top: 1,
-        height: 20,
-        width: 20,
-      },
-    },
+    marginLeft: -5,
+    columnGap: 14,
     [theme.breakpoints.down('sm')]: {
-      top: 0,
-      opacity: 0.95,
-    }
-  },
-  showAllCommentsWrapper: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    "& svg": {
-      [theme.breakpoints.down('sm')]: {
-        height: 20,
-        width: 20,
-      },
+      columnGap: 18,
     },
   },
-  showAllComments: {
-    position: 'relative',
-    bottom: 0,
-    padding: 2,
+  secondaryActions: {
+    display: "flex",
+    alignItems: "center",
+    marginLeft: "auto",
+    columnGap: 6,
+  },
+  revealOnHover: {
+    "@media (hover: hover)": {
+      opacity: 0,
+      transition: "opacity 0.15s ease",
+      "$hoverScope:hover &, $hoverScope:focus-within &": {
+        opacity: 1,
+      },
+    },
+    "@media (hover: none)": {
+      display: "none",
+    },
+  },
+  replyButton: {
     color: `${theme.palette.ultraFeed.dim} !important`,
     display: "inline-flex",
     alignItems: "center",
-    borderRadius: 4,
-    cursor: "pointer",
-    transition: 'background-color 0.2s ease',
     height: 24,
+    cursor: "pointer",
     "& svg": {
+      height: 17,
+      width: 17,
       position: "relative",
-      height: 15,
-      top: 0,
+      top: 1,
       [theme.breakpoints.down('sm')]: {
-        height: 18,
-        width: 18,
+        height: 20,
+        width: 20,
       },
     },
     "&:hover": {
-      color: theme.palette.grey[1000],
+      color: `${theme.palette.grey[1000]} !important`,
     },
   },
-  showAllCommentsCount: {
-    marginLeft: 2,
-    [theme.breakpoints.down('sm')]: {
-      fontSize: 17,
-      marginLeft: 6,
-    },
-  },
-  commentCountClickable: {
-    cursor: "pointer",
-    "&:hover": {
-      color: theme.palette.grey[1000],
-    },
-  },
-  commentCountDisabled: {
+  replyButtonDisabled: {
     cursor: "not-allowed",
     opacity: 0.4,
     "&:hover": {
       color: `${theme.palette.ultraFeed.dim} !important`,
     },
   },
-  commentCountActive: {
-    opacity: 1,
+  replyButtonInner: {
+    display: "inline-flex",
+    alignItems: "center",
+    columnGap: 5,
+    borderRadius: 4,
+    padding: "3px 5px",
+    transition: "background-color 0.2s ease",
+  },
+  replyButtonInnerActive: {
+    backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
+    color: theme.palette.grey[1000],
+  },
+  replyCount: {
+    [theme.breakpoints.down('sm')]: {
+      fontSize: 17,
+    },
+  },
+  threadLink: {
+    color: `${theme.palette.ultraFeed.dim} !important`,
+    display: "inline-flex",
+    alignItems: "center",
+    height: 24,
+    padding: 2,
+    opacity: 0.7,
     "& svg": {
+      height: 15,
+    },
+    "&:hover": {
       opacity: 1,
     },
   },
-  commentCountInner: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    borderRadius: 4,
-    padding: "2px 4px",
-    transition: 'background-color 0.2s ease',
-    "&:hover": {
-      backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
-    },
-  },
-  commentCountInnerActive: {
-    backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
-  },
-  commentCountText: {
-    marginLeft: 4,
-    display: 'none',
-  },
   condensedFooterReactions: {
-    marginLeft: 'auto',
-    [theme.breakpoints.down('sm')]: {
-      marginLeft: 'unset',
-      
+    "& .CondensedFooterReactions-root": {
+      flexDirection: "row-reverse",
+    },
+    "& .CondensedFooterReactions-reactsAndCount": {
+      paddingRight: 0,
+    },
+    "& .CondensedFooterReactions-addReactionButton": {
+      marginLeft: 0,
+    },
+    "& .CondensedFooterReactions-disabledButton": {
+      display: "none",
+    },
+    "@media (hover: hover)": {
+      "& .CondensedFooterReactions-addReactionButton": {
+        opacity: 0,
+        transition: "opacity 0.15s ease",
+      },
+      "$hoverScope:hover & .CondensedFooterReactions-addReactionButton, $hoverScope:focus-within & .CondensedFooterReactions-addReactionButton": {
+        opacity: 0.5,
+      },
+      "$hoverScope:hover & .CondensedFooterReactions-addReactionButton:hover, & .CondensedFooterReactions-addReactionButton.CondensedFooterReactions-addReactionButtonActive": {
+        opacity: 1,
+      },
+    },
+    "@media (hover: none)": {
+      "& .CondensedFooterReactions-addReactionButton": {
+        opacity: 0.5,
+      },
     },
   },
   hidden: {
     visibility: 'hidden',
   },
-  bookmarksAndScore: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    [theme.breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  bookmarkButtonContainer: {
-  },
-  scoreBreakdownContainer: {
-  },
   bookmarkButton: {
-    position: "relative", 
+    position: "relative",
     top: 1,
     opacity: 0.7,
     display: "inline-flex",
     alignItems: "center",
     "& svg": {
       color: `${theme.palette.ultraFeed.dim} !important`,
-      height: 20,
-      [theme.breakpoints.down('sm')]: {
-        height: 22,
-      },
+      height: 19,
+    },
+    "&:hover": {
+      opacity: 1,
     },
   },
   bookmarkButtonHighlighted: {
@@ -199,36 +185,23 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
       color: `${theme.palette.primary.main} !important`,
     },
   },
-
   overallVoteButtons: {
-    position: 'relative',
-    bottom: 1,
     color: `${theme.palette.ultraFeed.dim} !important`,
     display: 'inline-flex',
     alignItems: 'center',
     verticalAlign: 'middle',
     height: 24,
-    "& .VoteArrowIconSolid-root": {
-    },
-    [theme.breakpoints.down('sm')]: {
-      bottom: 0,
-    }
   },
   agreementButtons: {
-    position: 'relative',
-    bottom: 1,
     color: `${theme.palette.ultraFeed.dim} !important`,
     display: 'inline-flex',
     alignItems: 'center',
     verticalAlign: 'middle',
     height: 24,
     marginLeft: -8,
-    [theme.breakpoints.down('sm')]: {
-      bottom: 0,
-    }
   },
   footerVoteScoreOverride: {
-    fontSize: `${theme.typography.body2.fontSize}px !important`, 
+    fontSize: `${theme.typography.body2.fontSize}px !important`,
     margin: '0 7px !important',
     lineHeight: '24px !important',
     verticalAlign: 'middle !important',
@@ -254,8 +227,9 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
       lineHeight: '24px !important',
     }
   },
-
 }));
+
+export const useUltraFeedHoverScopeClass = () => useStyles(styles).hoverScope;
 
 interface BookmarkProps {
   documentId: string;
@@ -365,111 +339,84 @@ const UltraFeedItemFooterCore = ({
     commentIconTooltip = "Comment";
   }
 
-  const commentCountIcon = (
+  const replyButton = (
     <div
       onClick={handleCommentsClick}
-      className={classNames(
-        classes.commentCount,
-        { 
-          [classes.commentCountClickable]: !cannotReplyReason,
-          [classes.commentCountDisabled]: cannotReplyReason,
-          [classes.commentCountActive]: isReplying
-        }
-      )}
+      className={classNames(classes.replyButton, { [classes.replyButtonDisabled]: cannotReplyReason })}
     >
       <LWTooltip title={commentIconTooltip} disabledOnMobile>
-        <span className={classNames(
-          classes.commentCountInner,
-          { [classes.commentCountInnerActive]: isReplying }
-        )}>
+        <span className={classNames(classes.replyButtonInner, { [classes.replyButtonInnerActive]: isReplying })}>
           <CommentIcon />
-          {(commentCount ?? 0 > 0) 
-            ? <span className={classes.commentCountText}>{commentCount}</span>
-            : null
-          }
+          {(commentCount ?? 0) > 0 && <span className={classes.replyCount}>{commentCount}</span>}
         </span>
       </LWTooltip>
     </div>
   );
 
-  const showAllCommentsTooltip = (collectionName==='Posts')
-    ? `Show all comments`
-    : "Show thread"
-
-  const showAllCommentsButton = commentsUrl ? (
-    <div className={classes.showAllCommentsWrapper}>
-      <LWTooltip title={showAllCommentsTooltip} disabledOnMobile>
-        <Link to={commentsUrl} className={classes.showAllComments}>
-          <DebateIconOutline />
-          {(commentCount ?? 0) > 0 && <span className={classes.showAllCommentsCount}>{commentCount}</span>}
-        </Link>
-      </LWTooltip>
-    </div>
-  ) : null
+  const threadLinkTooltip = (collectionName === 'Posts') ? "Show all comments" : "Show thread";
+  const threadLink = commentsUrl && (
+    <LWTooltip title={threadLinkTooltip}>
+      <Link to={commentsUrl} className={classes.threadLink}>
+        <DebateIconOutline />
+      </Link>
+    </LWTooltip>
+  );
 
   const votingSystem = voteProps.document.votingSystem || defaultVotingSystem;
 
   return (
     <AnalyticsContext pageElementContext="ultraFeedFooter" documentId={document._id} collectionName={collectionName}>
       <div className={classNames(classes.root, className)}>
-        {commentCountIcon}
-        {showAllCommentsButton}
+        <div className={classes.primaryActions}>
+          {showVoteButtons && voteProps.document && (
+            <>
+              <div className={classes.overallVoteButtons}>
+                <OverallVoteAxis
+                  document={voteProps.document}
+                  hideKarma={hideKarma}
+                  voteProps={voteProps}
+                  verticalArrows
+                  largeArrows
+                  voteScoreClassName={classes.footerVoteScoreOverride}
+                  secondaryScoreClassName={classes.hideSecondaryScoreOnMobile}
+                  hideAfScore={true}
+                />
+              </div>
+              {collectionName === "Comments" && <div className={classes.agreementButtons}>
+                <AgreementVoteAxis
+                  document={voteProps.document}
+                  hideKarma={hideKarma}
+                  voteProps={voteProps}
+                  agreementScoreClassName={classes.footerAgreementScoreOverride}
+                />
+              </div>}
+            </>
+          )}
+          {replyButton}
+        </div>
 
-        {showVoteButtons && voteProps.document && (
-          <>
-            <div className={classes.overallVoteButtons}>
-              <OverallVoteAxis
-                document={voteProps.document}
-                hideKarma={hideKarma}
-                voteProps={voteProps}
-                verticalArrows
-                largeArrows
-                voteScoreClassName={classes.footerVoteScoreOverride}
-                secondaryScoreClassName={classes.hideSecondaryScoreOnMobile}
-                hideAfScore={true}
-              />
-            </div>
-            {collectionName === "Comments" && <div className={classes.agreementButtons}>
-              <AgreementVoteAxis
-                document={voteProps.document}
-                hideKarma={hideKarma}
-                voteProps={voteProps}
-                agreementScoreClassName={classes.footerAgreementScoreOverride}
-              />
-            </div>}
-          </>
-        )}
-
-        {voteProps.document && votingSystem === "namesAttachedReactions" && (
-          <div className={classNames(classes.condensedFooterReactions, {[classes.hidden]: hideReacts})}>
-            <CondensedFooterReactions
-              voteProps={voteProps}
-              allowReactions={collectionName === "Comments"}
-            />
-          </div>
-        )}
-
-        <div className={classes.bookmarksAndScore}>
+        <div className={classes.secondaryActions}>
+          {threadLink && <div className={classes.revealOnHover}>{threadLink}</div>}
           {shouldShowScoringBreakdown && (
-            <div className={classes.scoreBreakdownContainer}>
+            <div className={classes.revealOnHover}>
               {collectionName === "Comments" ? (
-                <UltraFeedScoreBreakdown 
-                  metadata={rankingMetadata} 
+                <UltraFeedScoreBreakdown
+                  metadata={rankingMetadata}
                   sources={metaInfo.sources}
                   commentMetaInfo={metaInfo}
                 />
               ) : (
-                <UltraFeedScoreBreakdown 
-                  metadata={rankingMetadata} 
+                <UltraFeedScoreBreakdown
+                  metadata={rankingMetadata}
                   sources={metaInfo.sources}
                   postMetaInfo={metaInfo}
                 />
               )}
             </div>
           )}
-          { bookmarkProps && bookmarkableCollectionNames.has(collectionName) && (
-            <div 
-              className={classes.bookmarkButtonContainer}
+          {bookmarkProps && bookmarkableCollectionNames.has(collectionName) && (
+            <div
+              className={classNames({ [classes.revealOnHover]: !document.isBookmarked })}
               onClick={() => {
                 captureEvent('ultraFeedBookmarkInFooterClicked', { documentId: bookmarkProps.documentId, collectionName: collectionName });
                 handleInteractionLog('bookmarkClicked');
@@ -480,6 +427,14 @@ const UltraFeedItemFooterCore = ({
                 collectionName={collectionName}
                 initial={document.isBookmarked}
                 className={classNames(classes.bookmarkButton, { [classes.bookmarkButtonHighlighted]: bookmarkProps.highlighted })}
+              />
+            </div>
+          )}
+          {voteProps.document && votingSystem === "namesAttachedReactions" && (
+            <div className={classNames(classes.condensedFooterReactions, {[classes.hidden]: hideReacts})}>
+              <CondensedFooterReactions
+                voteProps={voteProps}
+                allowReactions={collectionName === "Comments"}
               />
             </div>
           )}

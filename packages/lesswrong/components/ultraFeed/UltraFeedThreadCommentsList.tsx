@@ -8,19 +8,12 @@ import classNames from "classnames";
 const styles = defineStyles("UltraFeedThreadCommentsList", (theme: ThemeType) => ({
   commentItem: {
     position: 'relative',
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-    '&:last-child': {
-      borderBottom: 'none',
-    },
   },
   readItem: {
     [theme.breakpoints.down('sm')]: {
       borderLeft: theme.palette.border.readUltraFeedBorder,
       borderRight: theme.palette.border.readUltraFeedBorder,
     },
-  },
-  readWithReadNext: {
-    borderBottom: theme.palette.border.itemSeparatorBottom,
   },
   firstItemRead: {
     [theme.breakpoints.down('sm')]: {
@@ -49,7 +42,7 @@ interface UltraFeedThreadCommentsListProps {
   visibleComments: UltraFeedComment[];
   newReplies: Record<string, UltraFeedComment>;
   replyingToCommentId: string | null;
-  postInitiallyExpanded: boolean;
+  postExpanded: boolean;
   settings: UltraFeedSettingsType;
   threadIndex: number;
   focusedCommentId?: string;
@@ -74,7 +67,7 @@ const UltraFeedThreadCommentsList = ({
   visibleComments,
   newReplies,
   replyingToCommentId,
-  postInitiallyExpanded,
+  postExpanded,
   settings,
   threadIndex,
   focusedCommentId,
@@ -95,19 +88,6 @@ const UltraFeedThreadCommentsList = ({
     return !!metaInfo?.lastViewed || !!metaInfo?.lastInteracted;
   };
 
-  const isNextItemRead = (commentIndex: number) => {
-    if (commentIndex >= compressedItems.length - 1) return false;
-    
-    const nextItem = compressedItems[commentIndex + 1];
-    if ("placeholder" in nextItem) {
-      // For placeholder items, check if ALL hidden comments are read
-      return nextItem.hiddenComments.every(h => isCommentRead(h._id));
-    } else {
-      // For regular comments
-      return isCommentRead(nextItem._id);
-    }
-  };
-
   return (
     <>
       {compressedItems.map((item, commentIndex) => {
@@ -115,14 +95,11 @@ const UltraFeedThreadCommentsList = ({
           const hiddenCount = item.hiddenComments.length;
           const anyHighlighted = item.hiddenComments.some(h => highlightStatuses[h._id]);
           const allRead = item.hiddenComments.every(h => isCommentRead(h._id));
-          const nextItemIsRead = isNextItemRead(commentIndex);
-          const isReadAndNextItemIsRead = allRead && nextItemIsRead;
           
           return (
             <div 
               className={classNames(classes.commentItem, {
                 [classes.readItem]: allRead,
-                [classes.readWithReadNext]: isReadAndNextItemIsRead,
                 [classes.firstItemRead]: commentIndex === 0 && allRead
               })} 
               key={`placeholder-${commentIndex}`}
@@ -151,19 +128,15 @@ const UltraFeedThreadCommentsList = ({
           const navigationProps = getNavigationProps(cId, visibleComments);
           const isNewReply = Object.values(newReplies).some(reply => reply._id === cId);
           const isRead = isCommentRead(cId);
-          const nextItemIsRead = isNextItemRead(commentIndex);
-          const isReadAndNextItemIsRead = isRead && nextItemIsRead;
           
-          const shouldShowPostTitle = focusedCommentId 
-            ? cId === focusedCommentId 
-            : (isFirstItem && !postInitiallyExpanded);
+          const isContextComment = focusedCommentId ? cId === focusedCommentId : isFirstItem;
+          const shouldShowPostTitle = isContextComment && !postExpanded;
           
           return (
             <div 
               key={cId} 
               className={classNames(classes.commentItem, { 
                 [classes.readItem]: isRead,
-                [classes.readWithReadNext]: isReadAndNextItemIsRead,
                 [classes.firstItemRead]: commentIndex === 0 && isRead
               })}
             >
@@ -183,7 +156,7 @@ const UltraFeedThreadCommentsList = ({
                 onPostTitleClick={onPostExpansion}
                 onChangeDisplayStatus={(newStatus) => onSetDisplayStatus(cId, newStatus)}
                 showPostTitle={shouldShowPostTitle}
-                postInitiallyExpanded={postInitiallyExpanded}
+                nested={postExpanded || !isFirstItem}
                 highlight={highlightStatuses[cId] || false}
                 isFirstComment={isFirstItem}
                 isLastComment={isLastItem}

@@ -3,7 +3,7 @@ import FeedItemWrapper from '../FeedItemWrapper';
 import UltraFeedThreadItem from '../UltraFeedThreadItem';
 import UltraFeedPostItem from '../UltraFeedPostItem';
 import UltraFeedSpotlightItem from '../UltraFeedSpotlightItem';
-import SuggestedFeedSubscriptions from '../../subscriptions/SuggestedFeedSubscriptions';
+import UltraFeedSuggestedUsersItem from '../UltraFeedSuggestedUsersItem';
 import { FeedItemSourceType } from '../ultraFeedTypes';
 import type { UltraFeedSettingsType } from '../ultraFeedSettingsTypes';
 import FeedMarker from '../FeedMarker';
@@ -76,13 +76,7 @@ export function createUltraFeedRenderers({ settings, debugMode = false }: { sett
     feedSubscriptionSuggestions: {
       render: (item: FeedSubscriptionSuggestionsFragment, index: number) => {
         if (!item || !item.suggestedUsers) return null;
-        return (
-          <FeedItemWrapper>
-            <SuggestedFeedSubscriptions
-              suggestedUsers={item.suggestedUsers}
-            />
-          </FeedItemWrapper>
-        );
+        return <UltraFeedSuggestedUsersItem suggestedUsers={item.suggestedUsers} />;
       },
     },
     feedMarker: {

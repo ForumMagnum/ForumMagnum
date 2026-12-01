@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '../../components/hooks/useStyles';
 
 const styles = defineStyles('FeedItemWrapper', (theme: ThemeType) => ({
@@ -13,13 +14,14 @@ const styles = defineStyles('FeedItemWrapper', (theme: ThemeType) => ({
   },
 }));
 
-const FeedItemWrapper = ({children}: {
-  children: React.ReactNode
+const FeedItemWrapper = ({children, className}: {
+  children: React.ReactNode,
+  className?: string,
 }) => {
   const classes = useStyles(styles);
   
   return (
-    <div className={classes.wrapper}>
+    <div className={classNames(classes.wrapper, className)}>
       {children}
     </div>
   );

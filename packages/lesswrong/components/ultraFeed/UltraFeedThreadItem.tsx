@@ -35,7 +35,6 @@ const itemSeparator = (theme: ThemeType) => ({
 const styles = defineStyles("UltraFeedThreadItem", (theme: ThemeType) => ({
   postContainer: {
     position: 'relative',
-    borderBottom: theme.palette.border.itemSeparatorBottom,
   },
   commentsRoot: {
     borderRadius: 4,
@@ -417,7 +416,7 @@ const UltraFeedThreadItem = ({thread, index, settings = DEFAULT_SETTINGS, startR
             visibleComments={visibleComments}
             newReplies={newReplies}
             replyingToCommentId={replyingToCommentId}
-            postInitiallyExpanded={postInitiallyExpanded}
+            postExpanded={postExpanded && !!post}
             settings={settings}
             threadIndex={index}
             onSetDisplayStatus={setDisplayStatus}

@@ -1,70 +1,61 @@
 import React from "react";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import classNames from "classnames";
+import ForumIcon, { ForumIconName } from "../common/ForumIcon";
 
 const styles = defineStyles("UltraFeedMetaInfoPill", (theme: ThemeType) => ({
-  // Base styles that should always apply
-  base: {
-    alignSelf: 'center',
-    height: 22,
-    lineHeight: 1.4,
-    padding: '2px 6px',
-    fontSize: 12,
-    fontWeight: 500,
-    borderRadius: 4,
-    display: 'inline-block',
-    marginLeft: 'auto',
-    [theme.breakpoints.down('sm')]: {
-      lineHeight: 1.2,
-    },
-  },
-  defaultColors: {
+  root: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    columnGap: 5,
+    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontSize: 11,
+    fontWeight: 600,
+    letterSpacing: '0.09em',
+    textTransform: 'uppercase',
+    lineHeight: '16px',
+    whiteSpace: 'nowrap',
     color: theme.palette.grey[600],
-    border: `1px solid ${theme.palette.grey[400]}`,
   },
-  readItemColors: {
-    color: theme.palette.grey[800],
-    border: `1px solid ${theme.palette.grey[600]}`,
+  accent: {
+    color: theme.palette.primary.main,
   },
-  hideOnDesktop: {
-    display: 'none',
-    [theme.breakpoints.down('sm')]: {
-      display: 'inline-block',
-    },
+  icon: {
+    "--icon-size": "12px",
+    width: 12,
+    height: 12,
+    opacity: 0.8,
   },
 }));
 
-type PillType = 'read' | 'quickTake';
+type PillType = 'quickTake' | 'comment' | 'featured' | 'suggestedUsers';
 
 const pillLabels: Record<PillType, string> = {
-  read: 'Read',
-  quickTake: 'Quick Take',
+  quickTake: 'Quick take',
+  comment: 'Comment on',
+  featured: 'Featured',
+  suggestedUsers: 'Suggested users',
+};
+
+const pillIcons: Record<PillType, ForumIconName> = {
+  quickTake: 'Shortform',
+  comment: 'Comment',
+  featured: 'Star',
+  suggestedUsers: 'UsersOutline',
 };
 
 const UltraFeedMetaInfoPill = ({
   type,
-  readStyles,
   className,
 }: {
   type: PillType;
-  readStyles?: boolean;
   className?: string;
 }) => {
   const classes = useStyles(styles);
 
-  const useReadStyles = readStyles || type === 'read';
-
   return (
-    <span 
-      className={classNames(
-        classes.base,
-        { 
-          [classes.defaultColors]: !useReadStyles,
-          [classes.readItemColors]: useReadStyles,
-        },
-        className
-      )}
-    >
+    <span className={classNames(classes.root, className, { [classes.accent]: type === 'quickTake' })}>
+      <ForumIcon icon={pillIcons[type]} className={classes.icon} />
       {pillLabels[type]}
     </span>
   );
