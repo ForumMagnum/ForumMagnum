@@ -55,6 +55,7 @@ const onboardingLabels: Record<string, string> = {
   claudeOnboardingStarted: `opened the "Connect Claude to LW Docs" onboarding modal (step 1)`,
   claudeOnboardingSettingsClicked: `opened the external Claude settings page (step 2)`,
   claudeOnboardingConfirmClicked: `clicked "Confirm in Claude" (step 3)`,
+  claudeOnboardingAgentMessageCopied: `copied the setup message for Claude Code or another agent (step 3)`,
   claudeOnboardingConfirmed: `Claude confirmed network access (step 4)`,
 };
 
@@ -167,7 +168,7 @@ export async function postAiEditorUsageToSlack() {
   const events: RawAnalyticsRow[] = await connection.any(`
     SELECT event_type, event
     FROM raw
-    WHERE event_type IN ('shareWithClaudeClicked', 'agentApiCall', 'claudeOnboardingStarted', 'claudeOnboardingSettingsClicked', 'claudeOnboardingConfirmClicked', 'claudeOnboardingConfirmed')
+    WHERE event_type IN ('shareWithClaudeClicked', 'agentApiCall', 'claudeOnboardingStarted', 'claudeOnboardingSettingsClicked', 'claudeOnboardingConfirmClicked', 'claudeOnboardingAgentMessageCopied', 'claudeOnboardingConfirmed')
       AND timestamp > NOW() - INTERVAL '5 minutes'
       AND environment = ANY($(environments))
     ORDER BY timestamp
