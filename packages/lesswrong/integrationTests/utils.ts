@@ -477,12 +477,15 @@ export const withNoLogs = async (fn: () => Promise<void>) => {
   const {log, warn, error, info} = console;
   //eslint-disable-next-line no-console
   console.log = console.warn = console.error = console.info = () => {}
-  await fn();
-  await waitUntilPgQueriesFinished();
-  console.log = log; //eslint-disable-line no-console
-  console.warn = warn; //eslint-disable-line no-console
-  console.error = error; //eslint-disable-line no-console
-  console.info = info; //eslint-disable-line no-console
+  try {
+    await fn();
+    await waitUntilPgQueriesFinished();
+  } finally {
+    console.log = log; //eslint-disable-line no-console
+    console.warn = warn; //eslint-disable-line no-console
+    console.error = error; //eslint-disable-line no-console
+    console.info = info; //eslint-disable-line no-console
+  }
 }
 
 const STUCK_QUERIES_REPORT_AFTER_MS = 20_000;

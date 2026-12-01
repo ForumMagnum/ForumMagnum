@@ -7,6 +7,7 @@ import pgp, { IConnected, IDatabase } from "pg-promise";
 import type { IClient } from "pg-promise/typescript/pg-subset";
 
 export const integrationTestTemplateDatabase = "unittest_jest_template";
+const INITIAL_DATABASE = "unittest_jest_initial";
 
 const MINIPG_VERSION = "0.3";
 const MINIPG_RELEASE_URL = `https://github.com/progrium/minipg/releases/download/v${MINIPG_VERSION}`;
@@ -16,8 +17,8 @@ const PGVECTOR_APK_POSTGRES_DIR = "postgresql18";
 
 // minipg 0.3 runs Postgres in a machine with a fixed 2 GB of memory, which holds about 39 connections. One more
 // crashes a backend, and the whole server restarts into recovery. With a lower max_connections, Postgres refuses
-// the connection instead. Upstream has since made the machine's memory scale with max_connections, so this and
-// maxWorkers in jest.integration.config.ts can go once a release includes that.
+// the connection instead. Upstream has since made the machine's memory scale with max_connections, so this can go
+// once a release includes that.
 const POSTGRES_MAX_CONNECTIONS = 32;
 
 interface PlatformDownloads {
@@ -158,7 +159,15 @@ export async function startIntegrationTestDatabase(): Promise<void> {
     "exec", pgdbPath, "-d", integrationTestTemplateDatabase, "--",
     "psql", "-v", "ON_ERROR_STOP=1", "-q", "-f", "schema/accepted_schema.sql",
   ]);
-  const pgUrl = runMinipg(runDir, ["url", pgdbPath, "-d", "postgres"]).trim();
+  // Each test file connects here first, to create a database of its own from the template. The server looks up
+  // pgvector's type OID on the first connection it makes and uses it on every later one, so this has to be a
+  // copy of the template, where the OID is the same, rather than the `postgres` database, which has no such type.
+  runMinipg(runDir, [
+    "exec", pgdbPath, "-d", "postgres", "--",
+    "psql", "-v", "ON_ERROR_STOP=1", "-q", "-c",
+    `CREATE DATABASE ${INITIAL_DATABASE} TEMPLATE ${integrationTestTemplateDatabase}`,
+  ]);
+  const pgUrl = runMinipg(runDir, ["url", pgdbPath, "-d", INITIAL_DATABASE]).trim();
 
   // The server shuts itself down a minute after its last client disconnects. Holding a connection for the whole
   // run keeps it up through gaps between test files, and lets it exit by itself if jest is killed.

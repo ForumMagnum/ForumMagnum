@@ -1,4 +1,4 @@
-import { getSqlClient, replaceDbNameInPgConnectionString, setSqlClient } from "@/server/sql/sqlClient";
+import { closeSqlClient, getSqlClient, replaceDbNameInPgConnectionString, setSqlClient } from "@/server/sql/sqlClient";
 import { createSqlConnection } from "./sqlConnection";
 import { sleep } from "@/lib/utils/asyncUtils";
 
@@ -53,6 +53,9 @@ export const createTestingSqlClientFromTemplate = async (template: string): Prom
       }
     }
   } while (retry);
+
+  // Left open, this would keep a jest worker from exiting until its connections reached their idle timeout.
+  await closeSqlClient(sql);
 
   const testUrl = replaceDbNameInPgConnectionString(PG_URL, dbName);
   sql = await createSqlConnection(testUrl, true);

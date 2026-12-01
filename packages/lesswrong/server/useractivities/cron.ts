@@ -314,7 +314,7 @@ export async function updateUserActivities(props?: {
   randomWait?: boolean,
   silent?: boolean,
 }) {
-  const log = props?.silent || isAnyTest ? console.log : () => {};
+  const log = props?.silent || isAnyTest ? () => {} : console.log;
 
   const dataDb = getSqlClientOrThrow();
 

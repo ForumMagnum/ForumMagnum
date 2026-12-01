@@ -12,7 +12,8 @@ export default async () => ({
   setupFiles: [
     `<rootDir>/${base}/testPreSetup.ts`,
   ],
-  // Each worker holds up to about nine database connections; see POSTGRES_MAX_CONNECTIONS in minipgDatabase.ts.
+  // minipg 0.3 resets connections when more than six are being opened at the same moment (seen on macOS). A worker
+  // opens at most PG_MAX_CONNECTIONS at once, which the integration scripts in package.json set to 2.
   maxWorkers: 3,
   coverageDirectory: "<rootDir>/integration-coverage/",
   coveragePathIgnorePatterns: [
