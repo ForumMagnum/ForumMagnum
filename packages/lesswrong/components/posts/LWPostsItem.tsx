@@ -129,10 +129,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   },
   withGrayHover: {
     '&:hover': {
-      backgroundColor: theme.palette.panelBackground.postsItemHover,
-      ...(theme.dark && {
-        backgroundColor: theme.palette.panelBackground.bannerAdTranslucentHeavy,
-      }),
+      backgroundColor: `light-dark(${theme.palette.panelBackground.postsItemHover},${theme.palette.panelBackground.bannerAdTranslucentHeavy})`,
     },
   },
   hasSmallSubtitle: {

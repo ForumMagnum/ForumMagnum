@@ -57,7 +57,7 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
       backgroundColor: theme.palette.tab.inactive.bannerAdBackground,
       backdropFilter: theme.palette.filters.bannerAdBlurMedium,
     }),
-    border: theme.dark ? theme.palette.greyBorder("1px", 0.07) : theme.palette.tag.border,
+    border: `1px solid light-dark(${theme.palette.grey[200]},${theme.palette.greyAlpha(0.07)})`,
     borderRadius: 3,
     ...theme.typography.commentStyle,
     display: "inline-block",
