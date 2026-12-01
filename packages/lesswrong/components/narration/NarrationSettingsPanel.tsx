@@ -1,13 +1,16 @@
 "use client";
 import React, { useRef, useState } from "react";
 import classNames from "classnames";
+import capitalize from "lodash/capitalize";
 import isEqual from "lodash/isEqual";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import ForumIcon from "@/components/common/ForumIcon";
 import { useCurrentUser } from "@/components/common/withUser";
 import { Link } from "@/lib/reactRouterWrapper";
 import { AUTHOR_NARRATION_VOICE, type NarrationListenerSettings } from "@/lib/narration/narrationTypes";
+import { userIsAdmin } from "@/lib/vulcan-users/permissions";
 import { narrationPlayerHasRoom } from "./narrationPlayerLayout";
+import { narrationPlayerThemes, parseNarrationPlayerTheme, type NarrationPlayerThemeChoice } from "./narrationPlayerThemes";
 
 // The colors are custom properties that the player sets (see narrationPlayerStyles.ts)
 const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
@@ -214,7 +217,7 @@ const NarrationVoiceRow = ({ id, label, voiceId, setVoiceId, options, playVoiceP
   </>;
 };
 
-const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScroll, setAutoScroll }: {
+const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScroll, setAutoScroll, themeChoice }: {
   options: NarrationOptions
   settings: NarrationListenerSettings
   onApply: (settings: NarrationListenerSettings) => void
@@ -222,6 +225,8 @@ const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScrol
   onClose: () => void
   autoScroll: boolean
   setAutoScroll: (autoScroll: boolean) => void
+  /** Which look the floating player has. Null while the player is docked, which looks the same whichever it is. */
+  themeChoice: NarrationPlayerThemeChoice|null
 }) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
@@ -234,6 +239,14 @@ const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScrol
     const previewAudio = new Audio(previewUrl);
     previewAudioRef.current = previewAudio;
     void previewAudio.play();
+  };
+
+  const chooseTheme = (value: string) => {
+    const chosenTheme = parseNarrationPlayerTheme(value);
+    if (!themeChoice || !chosenTheme) {
+      throw new Error(`Can't change the player's theme to ${value}`);
+    }
+    themeChoice.setTheme(chosenTheme);
   };
 
   return <div className={classes.root}>
@@ -274,6 +287,19 @@ const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScrol
         onChange={event => setDraft({ ...draft, modelId: event.target.value })}
       >
         {models.map(model => <option key={model.modelId} value={model.modelId}>{model.name}</option>)}
+      </select>
+      <span />
+    </>}
+
+    {themeChoice && userIsAdmin(currentUser) && <>
+      <label className={classes.label} htmlFor="narration-theme">Style (Admin)</label>
+      <select
+        id="narration-theme"
+        className={classes.select}
+        value={themeChoice.theme}
+        onChange={event => chooseTheme(event.target.value)}
+      >
+        {narrationPlayerThemes.map(theme => <option key={theme} value={theme}>{capitalize(theme)}</option>)}
       </select>
       <span />
     </>}

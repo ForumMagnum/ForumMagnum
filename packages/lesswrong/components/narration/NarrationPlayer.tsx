@@ -133,7 +133,7 @@ const NarrationPlayer = ({ postId, postHasBody, onClose }: {
 }) => {
   const classes = useStyles(narrationPlayerStyles);
   useStyles(narrationHighlightStyles);
-  const theme = useNarrationPlayerTheme();
+  const themeChoice = useNarrationPlayerTheme();
 
   const { data: optionsData, error: optionsError } = useQuery(NarrationOptionsQuery, { ssr: false });
   const options = optionsData?.narrationOptions;
@@ -191,7 +191,7 @@ const NarrationPlayer = ({ postId, postHasBody, onClose }: {
   const statusMessage = errorMessage ? null : waitingFor;
   const playButtonLabel = isPlayingOrLoading ? "Pause" : "Play";
 
-  return <div ref={rootRef} className={classNames(classes.root, classes[theme])} role="region" aria-label="Post narration">
+  return <div ref={rootRef} className={classNames(classes.root, classes[themeChoice.theme])} role="region" aria-label="Post narration">
     <audio ref={playback.audioRef} preload="auto" {...playback.audioEventHandlers} />
 
     {showSettings && settings && options && <NarrationSettingsPanel
@@ -201,6 +201,7 @@ const NarrationPlayer = ({ postId, postHasBody, onClose }: {
       onClose={() => setShowSettings(false)}
       autoScroll={autoScroll}
       setAutoScroll={setAutoScroll}
+      themeChoice={isFloating ? themeChoice : null}
     />}
 
     {nowReadingLabel && <div className={classes.nowReading}>{nowReadingLabel}</div>}
