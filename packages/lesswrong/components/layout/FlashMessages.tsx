@@ -28,6 +28,10 @@ const styles = defineStyles("FlashMessages", (theme) => ({
     padding: '8px 0',
     color: theme.palette.text.maxIntensity
   },
+  messageRow: {
+    display: 'flex',
+    alignItems: 'center',
+  },
   action: {
     display: 'flex',
     alignItems: 'center',
@@ -38,6 +42,7 @@ const styles = defineStyles("FlashMessages", (theme) => ({
 }));
 
 const messageExpirationTime = 6000
+const actionMessageExpirationTime = 30000
 const closeAnimationDelay = 500;
 
 export type WithMessagesMessage = string|{
@@ -49,6 +54,7 @@ export type WithMessagesMessage = string|{
 
 export interface WithMessagesFunctions {
   flash: (message: WithMessagesMessage) => void,
+  dismiss: (message: WithMessagesMessage) => void,
   clear: () => void,
   tick: () => void,
 }
@@ -59,16 +65,24 @@ type MessagesState = {
   animationState: "opening"|"open"|"closing"|"closed"
 };
 
+const closedMessagesState: MessagesState = {
+  messages: [],
+  expiryTimer: null,
+  animationState: "closed",
+};
+
+const hasAction = (message: WithMessagesMessage) => typeof message !== 'string' && !!message.action;
+
+const getExpirationTime = (messages: WithMessagesMessage[]) => messages.some(hasAction)
+  ? actionMessageExpirationTime
+  : messageExpirationTime;
+
 const MessagesStateContext = React.createContext<MessagesState|null>(null);
 
 export const MessageContextProvider = ({children}: {
   children: ReactNode
 }) => {
-  const [messages,setMessages] = useState<MessagesState>(() => ({
-    messages: [],
-    expiryTimer: null,
-    animationState: "closed",
-  }));
+  const [messages,setMessages] = useState<MessagesState>(closedMessagesState);
   
   const clear = useCallback(() => {
     setMessages(messages => {
@@ -76,11 +90,7 @@ export const MessageContextProvider = ({children}: {
         clearTimeout(messages.expiryTimer);
       }
       if (messages.animationState === "closing") {
-        return {
-          messages: [],
-          expiryTimer: null,
-          animationState: "closed",
-        };
+        return closedMessagesState;
       } else {
         return {
           messages: messages.messages,
@@ -96,16 +106,27 @@ export const MessageContextProvider = ({children}: {
       if (messages.expiryTimer) {
         clearTimeout(messages.expiryTimer);
       }
+      const newMessages = [...messages.messages, message];
       return {
-        messages: [
-          ...messages.messages,
-          message
-        ],
-        expiryTimer: setTimeout(clear, messageExpirationTime),
+        messages: newMessages,
+        expiryTimer: setTimeout(clear, getExpirationTime(newMessages)),
         animationState: messages.animationState === "closed" ? "opening" : "open",
       };
     });
   }, [clear]);
+
+  const dismiss = useCallback((message: WithMessagesMessage) => {
+    setMessages(messages => {
+      const remainingMessages = messages.messages.filter(m => m !== message);
+      if (remainingMessages.length > 0) {
+        return { ...messages, messages: remainingMessages };
+      }
+      if (messages.expiryTimer) {
+        clearTimeout(messages.expiryTimer);
+      }
+      return closedMessagesState;
+    });
+  }, []);
 
   const tick = useCallback(() => {
     setMessages(messages => {
@@ -121,8 +142,8 @@ export const MessageContextProvider = ({children}: {
   }, []);
 
   const messagesContext = useMemo(
-    () => ({ flash, clear, tick }),
-    [flash, clear, tick]
+    () => ({ flash, dismiss, clear, tick }),
+    [flash, dismiss, clear, tick]
   );
 
   return <MessageFunctionsContext.Provider value={messagesContext}>
@@ -135,7 +156,7 @@ export const MessageContextProvider = ({children}: {
 const FlashMessages = () => {
   const messagesState = useContext(MessagesStateContext);
   const messagesFunctions = useContext(MessageFunctionsContext);
-  const clear = messagesFunctions?.clear;
+  const dismiss = messagesFunctions?.dismiss;
   const tick = messagesFunctions?.tick;
   const classes = useStyles(styles);
   useEffect(() => {
@@ -161,10 +182,13 @@ const FlashMessages = () => {
               if(typeof message === 'string') {
                 return message;
               } else {
-                return <div key={i}>
-                  {message.messageString}
+                return <div key={i} className={classes.messageRow}>
+                  <div>{message.messageString}</div>
                   {message.action && <div className={classes.action}>
-                    <Button onClick={message.action}>
+                    <Button onClick={() => {
+                      message.action?.();
+                      dismiss?.(message);
+                    }}>
                       {message.actionName ?? "UNDO"}
                     </Button>
                   </div>}
