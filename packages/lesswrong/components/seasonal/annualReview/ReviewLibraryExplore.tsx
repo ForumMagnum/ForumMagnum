@@ -46,10 +46,14 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
     if (leaving.current) return;
     leaving.current = true;
     const node = dialog.current;
-    if (node && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      node.animate([{opacity: 1}, {opacity: 0}], {duration: 200, fill: 'forwards'}).finished.then(onReturn, onReturn);
-    } else {
+    function finish() {
+      node?.close();
       onReturn();
+    }
+    if (node && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      node.animate([{opacity: 1}, {opacity: 0}], {duration: 200, fill: 'forwards'}).finished.then(finish, finish);
+    } else {
+      finish();
     }
   }, [onReturn]);
 
