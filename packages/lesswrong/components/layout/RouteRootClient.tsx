@@ -1,4 +1,5 @@
 "use client";
+import AnnualReviewSidebarBanner, { getReviewLibraryPhase } from '../seasonal/annualReview/AnnualReviewSidebarBanner';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { use } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -65,11 +66,12 @@ export const RouteRootClient = ({fullscreen, children}: {
   fullscreen: boolean
   children: React.ReactNode
 }) => {
-  const { isLW } = useForumType();
+  const { isLW, forumType } = useForumType();
   const classes = useStyles(styles);
   const pathname = usePrerenderablePathname();
   const standaloneNavigation = isRouteWithLeftNavigationColumn(pathname);
   const shouldUseGridLayout = standaloneNavigation;
+  const reviewLibraryPhase = getReviewLibraryPhase(pathname, forumType);
 
   // an optional mode for displaying the side navigation, for when we want the right banner
   // to be displayed on medium screens
@@ -110,6 +112,7 @@ export const RouteRootClient = ({fullscreen, children}: {
         </div>
       }
     >
+      {reviewLibraryPhase && <AnnualReviewSidebarBanner phase={reviewLibraryPhase} />}
       <div className={classNames(classes.centralColumn, {
         [classes.fullscreen]: fullscreen,
       })}>

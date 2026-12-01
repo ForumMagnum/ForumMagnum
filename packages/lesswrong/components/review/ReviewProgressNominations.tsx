@@ -1,10 +1,10 @@
 import React from 'react';
 import { REVIEW_YEAR, ReviewYear } from '@/lib/reviewUtils';
-import { useCurrentUser } from '../common/withUser';
+import { useCurrentUser } from '@/components/common/withUser';
+import { useQuery } from '@/lib/crud/useQuery';
+import { gql } from '@/lib/generated/gql-codegen';
 import range from 'lodash/range';
 import LWTooltip from "../common/LWTooltip";
-import { useQuery } from "@/lib/crud/useQuery";
-import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -18,6 +18,20 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
     }
   }
 `);
+
+export function useWrittenReviewCount(reviewYear: ReviewYear, minimumKarma?: number) {
+  const currentUser = useCurrentUser();
+  const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
+    variables: {
+      selector: { reviews: { userId: currentUser?._id, reviewYear, minimumKarma } },
+      limit: 1,
+      enableTotal: true,
+    },
+    skip: !currentUser,
+    notifyOnNetworkStatusChange: true,
+  });
+  return currentUser ? data?.comments?.totalCount : 0;
+}
 
 const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => ({
   root: {
@@ -46,45 +60,19 @@ const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => (
 
 const TARGET_REVIEWS_NUM = 2
 
-export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
-    reviewYear: ReviewYear
-  }) => {
+export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {reviewYear: ReviewYear}) => {
   const classes = useStyles(styles);
-    const currentUser = useCurrentUser()
-  const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
-    variables: {
-      selector: { reviews: { userId: currentUser?._id, reviewYear } },
-      limit: TARGET_REVIEWS_NUM,
-      enableTotal: true,
-    },
-    skip: !currentUser,
-    notifyOnNetworkStatusChange: true,
-  });
+  const totalReviews = useWrittenReviewCount(reviewYear) ?? 0;
+  const reviewsTooltip = <div>
+    {totalReviews < TARGET_REVIEWS_NUM && <div>It'll help if you write {TARGET_REVIEWS_NUM} short reviews about why a post was valuable to you.</div>}
+    <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews !== 1 ? "s" : ""}${totalReviews >= TARGET_REVIEWS_NUM ? "!" : "."}` : "You haven't written any reviews yet."}</em></p>
+  </div>;
 
-  const reviewsResults = data?.comments?.results;
-  const reviewsTotalCount = data?.comments?.totalCount;
-
-    const totalReviews = reviewsTotalCount ?? 0
-
-    const uncheckedReviews = TARGET_REVIEWS_NUM - Math.min(totalReviews, TARGET_REVIEWS_NUM)
-
-    const reviewsTooltip = <div>
-      {totalReviews < TARGET_REVIEWS_NUM && <>
-        <div>It'll help if you write {TARGET_REVIEWS_NUM} short reviews about why a post was valuable to you.</div>
-      </>}
-      <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews !== 1 ? "s" : ""}${totalReviews >= TARGET_REVIEWS_NUM ? "!" : "."}` : "You haven't written any reviews yet."}</em></p>
+  return <LWTooltip title={reviewsTooltip} placement="top">
+    <div className={classes.root}>
+      {range(TARGET_REVIEWS_NUM).map(i => <div key={i} className={i < totalReviews ? classes.reviewIcon : classes.emptyReviewIcon} />)}
     </div>
-
-    return <LWTooltip title={reviewsTooltip} placement="top">
-        <div className={classes.root}>
-          {reviewsResults?.map(review => {
-          return <div className={classes.reviewIcon} key={review._id}/>
-        })}
-        {range(0, uncheckedReviews).map(a => <div className={classes.emptyReviewIcon} key={a}/>) }
-        </div>
-      </LWTooltip>
-}
+  </LWTooltip>;
+};
 
 export default ReviewProgressNominations;
-
-

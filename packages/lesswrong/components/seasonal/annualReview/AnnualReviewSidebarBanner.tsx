@@ -1,309 +1,157 @@
 import React from 'react';
-import { AnalyticsContext } from "@/lib/analyticsEvents";
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import CloudinaryImage2 from "@/components/common/CloudinaryImage2";
+import { AnalyticsContext } from '@/lib/analyticsEvents';
+import { isHomeRoute, isRouteWithLeftNavigationColumn } from '@/lib/routeChecks';
+import { getNominationPhaseEndDisplay, getReviewPhase, getReviewPhaseEndDisplay, getVotingPhaseEndDisplay, REVIEW_YEAR } from '@/lib/reviewUtils';
+import type { ForumTypeString } from '@/lib/instanceSettings';
+import { useLocation } from '@/lib/routeUtil';
+import { allPostsParams } from '@/lib/collections/posts/helpers';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
-import { 
-  REVIEW_YEAR, 
-  getReviewTitle, 
-  getReviewPhase, 
-  getReviewStart,
-  getNominationPhaseEnd, 
-  getReviewPhaseEnd, 
-  getNominationPhaseEndDisplay,
-  getReviewPhaseEndDisplay,
-  getVotingPhaseEndDisplay,
-  getResultsPhaseEnd,
-  reviewPostPath,
-  type ReviewPhase,
-} from '@/lib/reviewUtils';
-import { allPostsParams } from '@/lib/collections/posts/helpers';
+import { useWrittenReviewCount } from '@/components/review/ReviewProgressNominations';
+import ReviewProgressVoting from '@/components/review/ReviewProgressVoting';
+import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
+import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import classNames from 'classnames';
 import qs from 'qs';
-import moment from 'moment';
-import { useCurrentTime } from '@/lib/utils/timeUtil';
+import { libraryFloors } from './reviewLibraryArt';
+import { ReviewLibraryFloor } from './ReviewLibraryFloor';
 
-function isWithin24Hours(now: Date, date: moment.Moment) {
-  const diff = date.diff(now);
-  return diff > 0 && diff < (24 * 60 * 60 * 1000);
+type LibraryPhase = 'NOMINATIONS' | 'REVIEWS' | 'VOTING';
+
+export function getReviewLibraryPhase(pathname: string, forumType: ForumTypeString): LibraryPhase | null {
+  if (forumType !== 'LessWrong' || !isHomeRoute(pathname, forumType) || !isRouteWithLeftNavigationColumn(pathname)) return null;
+  const phase = getReviewPhase();
+  return phase === 'NOMINATIONS' || phase === 'REVIEWS' || phase === 'VOTING' ? phase : null;
 }
 
-const styles = defineStyles("AnnualReviewSidebarBanner", (theme: ThemeType) => ({
-  root: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    width: '50vw',
-    height: '100vh',
-    zIndex: theme.zIndexes.frontpageSplashImage,
-    pointerEvents: 'none',
-    [theme.breakpoints.down(1200)]: {
-      display: 'none',
-    },
-  },
-  imageColumn: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    height: "100vh",
-    width: '640px',
-    pointerEvents: 'auto',
-    ['@media(max-width: 1720px)']: {
-      right: -100,
-    },
-    ['@media(max-width: 1550px)']: {
-      right: -200,
-    },
-    ['@media(max-width: 1450px)']: {
-      right: -250,
-    },
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-    objectPosition: 'left',
-    transform: 'scaleX(-1)',
-  },
-  gradientOverlayDown: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    background: `linear-gradient(to bottom, 
-                transparent 50%,
-                ${theme.palette.background.default} 70%)`,
-    pointerEvents: 'none',
-  },
-  gradientOverlayLeft: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    background: `linear-gradient(to left, 
-                transparent 50%,
-                ${theme.palette.background.default} 95%)`,
-    pointerEvents: 'none',
-  },
-  textContainer: {
-    ...theme.typography.postStyle,
-    position: 'absolute',
-    right: 16,
-    bottom: 80,
-    color: theme.palette.greyAlpha(0.87),
-    textAlign: 'right',
-    width: 500,
-    [theme.breakpoints.down(1600)]: {
-      width: 300,
-    },
-    [theme.breakpoints.down(1380)]: {
-      width: 200
-    },
-    pointerEvents: 'auto',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-end',
-    gap: 8,
-  },
-  title: {
-    fontSize: 'clamp(2.5rem, 3vw, 4rem)',
-    lineHeight: '1.2',
-    margin: 0,
-    color: 'inherit',
-    textDecoration: 'none',
-    '& a': {
-      color: 'inherit',
-      textDecoration: 'none',
-    }
-  },
-  subtitle: {
-    ...theme.typography.postStyle,
-    fontSize: 'clamp(1.5rem, 1.5vw, 2rem)',
-    lineHeight: '1.2',
-    margin: 0,
-    marginBottom: 0,
-    textAlign: 'right',
-    textShadow: 'none',
-    color: 'inherit',
-    whiteSpace: 'nowrap',
-  },
-  description: {
-    ...theme.typography.commentStyle,
-    fontSize: '16px !important',
-    fontStyle: 'normal',
-    maxWidth: 300,
-    textBalance: 'auto',
-    marginLeft: 'auto',
-    textAlign: 'right',
-    color: 'inherit',
-    marginBottom: 8,
-    '& p': {
-      marginTop: 0,
-      marginBottom: 8,
-    }
-  },
-  timeRemaining: {
-    ...theme.typography.commentStyle,
-    fontSize: 14,
-    color: theme.palette.grey[500],
-    marginLeft: 12
-  },
-  actionButton: {
-    ...theme.typography.commentStyle,
-    backgroundColor: theme.palette.primary.main,
-    opacity: 0.8,
-    border: 'none',
-    color: theme.palette.text.alwaysWhite,
-    borderRadius: '3px',
-    textAlign: 'center',
-    padding: '8px 14px',
-    cursor: 'pointer',
-    display: 'inline-block',
-    textShadow: 'none',
-    '&:hover': {
-      textDecoration: 'none',
-      opacity: 1,
-    },
-    fontWeight: '500',
-    fontSize: '22px',
-  }
-}));
-
-function formatPhaseDateRange(startDate: moment.Moment, endDate: moment.Moment) {
-  if (startDate.month() === endDate.month()) {
-    return `${startDate.format('MMMM D')}-${endDate.format('D')}`;
-  }
-  return `${startDate.format('MMM D')} - ${endDate.format('MMM D')}`;
-}
-
-const commonIntro = "Each December, the LessWrong community reviews the best blogposts of yesteryear.";
-
-interface PhaseConfig {
-  phaseName: string;
-  phaseDescription: string;
-  buttonLabel: string;
-  getDateRange: () => { start: moment.Moment; end: moment.Moment };
-  getButtonLink: () => string;
-}
-
-const nominatePostsLink = `/nominatePosts/${REVIEW_YEAR}?${qs.stringify(allPostsParams(REVIEW_YEAR))}`;
-const reviewPostsLink = `/reviewVoting/${REVIEW_YEAR}`;
-
-const phaseConfigs: Partial<Record<ReviewPhase, PhaseConfig>> = {
+const phases = {
   NOMINATIONS: {
-    phaseName: "Nomination",
-    phaseDescription: "In the nomination phase, we identify posts worthy of consideration in the review.",
-    buttonLabel: "Nominate Now",
-    getDateRange: () => ({
-      start: getReviewStart(REVIEW_YEAR),
-      end: getNominationPhaseEndDisplay(REVIEW_YEAR),
-    }),
-    getButtonLink: () => nominatePostsLink,
+    label: 'Nominations', end: getNominationPhaseEndDisplay, action: 'Nominate a post',
+    href: `/nominatePosts/${REVIEW_YEAR}?${qs.stringify(allPostsParams(REVIEW_YEAR))}`,
+    prompt: 'Which posts from 2025 still change how you think or act? Nominate them, and tell us what stayed with you.',
   },
   REVIEWS: {
-    phaseName: "Discussion",
-    phaseDescription: "In the discussion phase, we review and debate posts. Posts that receive one written review move to the final voting phase.",
-    buttonLabel: "Review Now",
-    getDateRange: () => ({
-      start: getNominationPhaseEnd(REVIEW_YEAR),
-      end: getReviewPhaseEndDisplay(REVIEW_YEAR),
-    }),
-    getButtonLink: () => reviewPostsLink,
+    label: 'Discussion', end: getReviewPhaseEndDisplay, action: 'Write a review',
+    href: `/quickReview/${REVIEW_YEAR}`,
+    prompt: 'What held up when you tried it? What turned out to be wrong? Help the next reader see a nominated post with a year of hindsight.',
   },
   VOTING: {
-    phaseName: "Voting",
-    phaseDescription: "In the final voting phase, we do a full voting pass. The outcome determines Best of LessWrong results.",
-    buttonLabel: "Vote Now",
-    getDateRange: () => ({
-      start: getReviewPhaseEnd(REVIEW_YEAR),
-      end: getVotingPhaseEndDisplay(REVIEW_YEAR),
-    }),
-    getButtonLink: () => reviewPostsLink,
-  },
-  RESULTS: {
-    phaseName: "Results",
-    phaseDescription: "Voting is complete! See which posts made it into the Best of LessWrong.",
-    buttonLabel: "View Results",
-    getDateRange: () => ({
-      start: getVotingPhaseEndDisplay(REVIEW_YEAR),
-      end: getResultsPhaseEnd(REVIEW_YEAR),
-    }),
-    getButtonLink: () => reviewPostsLink,
+    label: 'Final voting', end: getVotingPhaseEndDisplay, action: 'Cast your votes',
+    href: `/reviewVoting/${REVIEW_YEAR}`,
+    prompt: 'Read the reviews and vote for the work that has earned a place on the shelves of the Best of LessWrong.',
   },
 };
 
-export const AnnualReviewSidebarBanner = () => {
+const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => ({
+  rail: {
+    gridArea: 'imageGap', minWidth: 0, alignSelf: 'start', containerType: 'inline-size',
+    [theme.breakpoints.down(1200)]: { display: 'none' },
+  },
+  library: {
+    position: 'relative', maxWidth: 960, marginLeft: 'auto', color: '#302c26', colorScheme: 'light',
+    fontFamily: theme.typography.fontFamily, isolation: 'isolate',
+    '@container (max-width: 274px)': { display: 'none' },
+  },
+  opening: {
+    position: 'relative', height: 'clamp(555px, calc(100svh - var(--header-height) - 48px), 980px)',
+    minHeight: '79cqw', overflow: 'hidden',
+    '&::after': { content: '""', position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(90deg, var(--page-background), transparent 8%)' },
+  },
+  painting: {
+    position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', objectPosition: '53% center', display: 'block',
+  },
+  futureYear: {
+    position: 'absolute', right: '5%', top: '4%', zIndex: 1, color: '#655a4d',
+    font: 'italic clamp(18px, 4cqw, 32px)/1 Georgia, serif',
+    background: 'radial-gradient(ellipse, #fffaf0 35%, transparent 73%)', padding: '3px 10px',
+  },
+  middleYear: { top: '18%' },
+  intro: {
+    position: 'absolute', zIndex: 1, left: '6%', top: '15%', width: '76%', maxWidth: 350,
+    padding: '8px 0 12px', background: 'radial-gradient(ellipse at 42% 50%, #fffaf2 32%, rgba(255,250,242,.92) 56%, transparent 75%)',
+  },
+  phase: {
+    fontSize: 'clamp(10px, 2.2cqw, 12px)', lineHeight: 1.35, fontWeight: 650, color: '#67523d',
+    textTransform: 'uppercase', letterSpacing: '.105em',
+  },
+  title: {
+    font: 'normal clamp(29px, 6.9cqw, 54px)/1.03 Georgia, serif', letterSpacing: '-.045em',
+    margin: '8px 0', color: '#292b27',
+  },
+  prompt: { font: 'normal clamp(14px, 2.9cqw, 19px)/1.35 Georgia, serif', margin: 0, textWrap: 'pretty' },
+  progress: {
+    display: 'flex', alignItems: 'center', gap: 9, margin: '10px 0', minHeight: 16,
+    fontSize: 'clamp(11px, 2.3cqw, 13px)', color: '#4b473d', fontWeight: 500,
+  },
+  slots: { display: 'inline-flex', gap: 5, alignItems: 'center' },
+  slot: { width: 9, height: 12, border: '1px solid #836e48', borderRadius: '1px 3px 2px 1px', boxShadow: 'inset 2px 0 #e0d5bc' },
+  filled: { background: '#bf883b', borderColor: '#654b2c', boxShadow: 'inset 2px 0 #e3bb68' },
+  actions: { display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' },
+  action: {
+    padding: '7px 13px', background: '#304c48', color: 'white', borderRadius: 3, fontSize: 14, fontWeight: 600, lineHeight: 1.35,
+    '&:hover, &:focus-visible': { background: '#203c37', opacity: 1, color: 'white' },
+  },
+  about: { font: 'italic 13px/1.3 Georgia, serif', color: '#514b42', textDecoration: 'underline', textUnderlineOffset: 3 },
+  currentYear: {
+    position: 'absolute', zIndex: 1, left: '6%', bottom: '10%', padding: '2px 14px 7px 2px',
+    font: 'normal clamp(34px, 8cqw, 65px)/1 Georgia, serif', letterSpacing: '-.045em', color: '#fff7dc',
+    textShadow: '0 1px 6px #261f18, 0 1px 14px #15252a, 0 0 3px #342912',
+  },
+}), { allowNonThemeColors: true });
+
+function WritingProgress({phase}: {phase: 'NOMINATIONS' | 'REVIEWS'}) {
   const classes = useStyles(styles);
-  const now = useCurrentTime();
-  const currentUser = useCurrentUser();
-  const { openDialog } = useDialog();
-  
-  const activePhase = getReviewPhase(REVIEW_YEAR);
-  
-  if (activePhase === "UNSTARTED" || activePhase === "COMPLETE") {
-    return null;
-  }
-
-  const config = phaseConfigs[activePhase];
-  if (!config) return null;
-
-  const { start, end } = config.getDateRange();
-  const subtitle = `${config.phaseName} | ${formatPhaseDateRange(start, end)}`;
-
-  function handleButtonClick(e: React.MouseEvent) {
-    if (!currentUser) {
-      openDialog({
-        name: "LoginPopup",
-        contents: ({onClose}) => <LoginPopup onClose={onClose} />
-      });
-      e.preventDefault();
-    }
-  }
-
-  return (
-    <AnalyticsContext pageSectionContext="AnnualReviewSidebarBanner">
-      <div className={classes.root}>
-        <div className={classes.imageColumn}>
-          <CloudinaryImage2
-            loading="lazy"
-            className={classes.image}
-            publicId="ruby_37_annual_review_banner_2025_cropped"
-            darkPublicId="annual_review_2025_darkmode_cropped_2_upscaled_3_wrzrxh"
-          />
-          <div className={classes.gradientOverlayDown} />
-          <div className={classes.gradientOverlayLeft} />
-        </div>
-        
-        <div className={classes.textContainer}>
-          <h1 className={classes.title}>
-            <a href={reviewPostPath}>
-              {getReviewTitle(REVIEW_YEAR)}
-            </a>
-          </h1>
-          <div className={classes.subtitle}>
-            {subtitle}
-          </div>
-          
-          <div className={classes.description}>
-            <p>{commonIntro}</p>
-            <p>{config.phaseDescription}</p>
-          </div>
-          
-          <a href={config.getButtonLink()} onClick={handleButtonClick} className={classes.actionButton}>
-            {config.buttonLabel}
-          </a>
-
-          {isWithin24Hours(now, end) && (
-            <span className={classes.timeRemaining}>{end.fromNow()} remaining</span>
-          )}
-        </div>
-      </div>
-    </AnalyticsContext>
-  );
+  const discussion = phase === 'REVIEWS';
+  const goal = discussion ? 3 : 2;
+  const count = useWrittenReviewCount(REVIEW_YEAR, discussion ? 10 : undefined);
+  const label = discussion ? 'reviews with 10+ karma' : 'short reviews';
+  return <div className={classes.progress} aria-label={`${count ?? 0} of ${goal} ${label}`}>
+    <span className={classes.slots} aria-hidden="true">
+      {Array.from({length: goal}, (_, i) => <span key={i} className={classNames(classes.slot, i < (count ?? 0) && classes.filled)} />)}
+    </span>
+    <span>{goal} {label}</span>
+  </div>;
 }
 
-export default AnnualReviewSidebarBanner;
-
+export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}) {
+  const classes = useStyles(styles);
+  const currentUser = useCurrentUser();
+  const { openDialog } = useDialog();
+  const { query } = useLocation();
+  const view = query.reviewArt === 'elevation' ? 'elevation' : 'overhead';
+  const config = phases[phase];
+  function participate(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (currentUser) return;
+    event.preventDefault();
+    openDialog({ name: 'LoginPopup', contents: ({onClose}) => <LoginPopup onClose={onClose} /> });
+  }
+  return <AnalyticsContext pageSectionContext="AnnualReviewSidebarBanner">
+    <aside className={classes.rail} aria-label="The LessWrong Review library">
+      <div className={classes.library}>
+        <div className={classes.opening}>
+          <picture>
+            <source media="(min-width: 1200px)" srcSet={`/annual-review/2025/${view}.webp`} />
+            <img className={classes.painting} src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="An unfinished library descends into a maze of lamplit stacks, where readers have gathered over old books." />
+          </picture>
+          <span className={classes.futureYear}>2027</span>
+          <span className={classNames(classes.futureYear, classes.middleYear)}>2026</span>
+          <div className={classes.intro}>
+            <div className={classes.phase}>{config.label} · Through {config.end(REVIEW_YEAR).format('MMM D')}</div>
+            <h2 className={classes.title}>The {REVIEW_YEAR} Review</h2>
+            <p className={classes.prompt}>{config.prompt}</p>
+            <SuspenseWrapper name="ReviewLibraryProgress">
+              {phase === 'VOTING' ? <div className={classes.progress}><ReviewProgressVoting reviewYear={REVIEW_YEAR} /></div> : <WritingProgress phase={phase} />}
+            </SuspenseWrapper>
+            <div className={classes.actions}>
+              <a className={classes.action} href={config.href} onClick={participate}>{config.action}</a>
+              <a className={classes.about} href="/w/lesswrong-annual-review">About the Review</a>
+            </div>
+          </div>
+          <span className={classes.currentYear}>2025</span>
+        </div>
+        {libraryFloors.map(floor => <ReviewLibraryFloor key={floor.year} floor={floor} view={view} />)}
+      </div>
+    </aside>
+  </AnalyticsContext>;
+}
