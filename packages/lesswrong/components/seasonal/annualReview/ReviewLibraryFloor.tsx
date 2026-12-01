@@ -15,9 +15,9 @@ const styles = defineStyles('ReviewLibraryFloor', () => ({
     background: 'linear-gradient(90deg, var(--page-background), transparent 7%)',
   },
   heading: {
-    position: 'absolute', left: '2%', top: '1%', zIndex: 1, padding: '0 10px 2px 3px',
-    font: 'italic clamp(17px, 4.2cqw, 31px)/1.15 Georgia, serif', color: '#473e31',
-    background: 'linear-gradient(90deg, #fffaf0 55%, transparent)', margin: 0,
+    position: 'absolute', left: '5%', top: '2%', zIndex: 1, padding: '1px 13px 3px 0',
+    font: 'italic clamp(21px, 4.4cqw, 33px)/1.15 Georgia, serif', color: '#473e31',
+    background: 'radial-gradient(ellipse at 36% 52%, #fffaf0 35%, rgba(255,250,240,.9) 59%, transparent 77%)', margin: 0,
     '& a': { color: 'inherit' },
   },
   object: {
@@ -35,8 +35,8 @@ const styles = defineStyles('ReviewLibraryFloor', () => ({
     '@media (prefers-reduced-motion: reduce)': { '&::before, & $caption': { transition: 'none' } },
   },
   light: {
-    position: 'absolute', bottom: '4%', width: 7, height: 7, borderRadius: '50%',
-    border: '1px solid #674621', background: '#ffe4a1', boxShadow: '0 0 0 2px rgba(255,249,221,.83), 0 0 8px 3px #d79b4c',
+    position: 'absolute', bottom: '4%', width: 6, height: 6, borderRadius: '50%',
+    border: '1px solid #8c693c', background: '#ffebbd', boxShadow: '0 0 0 1px rgba(255,249,221,.75), 0 0 7px 2px #d79b4c',
   },
   caption: {
     position: 'absolute', bottom: '95%', left: '50%', transform: 'translateX(-50%)',

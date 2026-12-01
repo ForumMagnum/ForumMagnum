@@ -95,6 +95,7 @@ export const RouteRootClient = ({fullscreen, children}: {
           <DeferRender ssr={true} clientTiming='mobile-aware'>
             <SuspenseWrapper name="NavigationStandalone">
               <NavigationStandalone
+                wideIllustration={!!reviewLibraryPhase}
                 sidebarHidden={hideNavigationSidebar}
                 iconOnlyNavigationEnabled={iconOnlyNavigationEnabled}
               />
