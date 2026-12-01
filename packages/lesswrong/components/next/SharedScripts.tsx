@@ -19,12 +19,7 @@ const SharedScriptsInner = () => {
     AlignmentForum: getInstanceSettings('AlignmentForum').public,
   };
   return (<>
-      {/* Giving these a precedence makes React send preload headers for
-        * them along with the response headers, which reach the browser well
-        * before the first HTML does. They're render-blocking and on another
-        * origin, so otherwise the first paint waits for a connection that
-        * could have been opened earlier. */}
-      {globalExternalStylesheets.map(stylesheet => <link key={stylesheet} rel="stylesheet" type="text/css" href={stylesheet} precedence="fonts"/>)}
+      {globalExternalStylesheets.map(stylesheet => <link key={stylesheet} rel="stylesheet" type="text/css" href={stylesheet}/>)}
       <script dangerouslySetInnerHTML={{__html: `window.publicInstanceSettings = ${toEmbeddableJson(publicInstanceSettings)}`}}/>
       <script dangerouslySetInnerHTML={{__html: getEmbeddedStyleLoaderScript()}}/>
       <script dangerouslySetInnerHTML={{__html: getSsrInjectedGraphqlLoaderScript()}}/>
