@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { galleryLimits, galleryPiers, makeGalleries } from './galleries.js';
 import { exhibits } from './exhibits.js';
+import { addSpiralStair } from './spiralStair.js';
 
 const H = 12, REAR = -9.4, R = 3.25, TAU = Math.PI*2;
 const box = new T.BoxGeometry(1,1,1);
@@ -183,22 +184,7 @@ function floorStructure(year,stone,glow,section=false) {
     sign(g,inscription(yearLabel,'#fff0c1','#384b46',90,420,144),2.0,1.65,-3.838,1.58,.65);
     if(here&&section){character(b,l,3.9,0,3.8,'#466462',-.5);character(b,l,-4.15,0,-4.0,'#875234',.5);}
   }
-  for(let i=0;i<52 && year<2027;i++){
-    const a=TAU*i/52, h=H*i/52, x=Math.sin(a)*R,z=REAR+Math.cos(a)*R;
-    b.add(box,x,h-.09,z,.432,.18,1.82,'#b69e7f',0,a);
-    const outerR=R+.88, next=TAU*(i+1)/52;
-    if(i%2===0&&i>2&&i<50){
-      b.add(cylinder,Math.sin(a)*outerR,h+.46,REAR+Math.cos(a)*outerR,.072,.92,.072,'#706d56');
-      const end=TAU*(i+2)/52;
-      b.beam(v(Math.sin(a)*outerR,h+.93,REAR+Math.cos(a)*outerR),v(Math.sin(end)*outerR,h+H*2/52+.93,REAR+Math.cos(end)*outerR),.085,'#8a7449');
-    }
-    if(i%13===0)b.beam(v(0,h-.32,REAR),v(Math.sin(a)*R,h-.25,REAR+Math.cos(a)*R),.17,'#746a54');
-  }
-  b.add(cylinder,0,H/2,REAR,.63,H,.63,top?wood:'#7d735d');
-  for(const at of [.18,1.04,4.22,8.2,11.78]){
-    b.add(cylinder,0,at,REAR,.9,.17,.9,'#9e875b');
-    b.add(cylinder,0,at+.12,REAR,.74,.065,.74,'#d4ae71');
-  }
+  addSpiralStair(g,b,REAR,!top);
   b.add(box,0,-.09,-5.03,2.05,.18,2.15,floor);
   sign(g,inscription(year===basementYear?'Foundations':String(year),here?'#f9d893':quiet?'#e9e6d7':'#f3e1bd',quiet?'#777d72':'#4b554f',94,400,134),shortened?-7.0:-6.75,-.20,shortened?(top?.76:8.01):15.4,2.2,.75);
   b.finish();l.finish();return g;
