@@ -1,73 +1,151 @@
 import React from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { publishedReviewYears } from '@/lib/reviewUtils';
 import { reviewWinnerSectionsInfo } from '@/lib/reviewWinnerSections';
-import type { ReviewLibraryStorey } from './reviewLibraryArt';
+import { libraryFloors, muralWidth, muralHeights, type LibraryExhibit, type LibraryView, type ReviewLibraryStorey } from './reviewLibraryArt';
+import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 
 const styles = defineStyles('ReviewLibraryFloor', () => ({
   floor: {
-    position: 'relative', aspectRatio: '2', isolation: 'isolate',
+    position: 'absolute', left: 0, right: 0,
     '&:hover, &:focus-within': { zIndex: 2 },
   },
-  scene: { position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' },
-  paperEdge: {
-    position: 'absolute', inset: 0, pointerEvents: 'none',
-    background: 'linear-gradient(90deg, var(--page-background), transparent 7%)',
+  hotspot: {
+    position: 'absolute', zIndex: 1, transform: 'translate(-50%, -50%)',
+    display: 'block', borderRadius: '35%', textDecoration: 'none',
+    '&:hover, &:focus-visible': { zIndex: 3, opacity: 1, outline: 'none' },
+    '&:focus-visible': { outline: '2px solid #fff4bb', boxShadow: '0 0 0 3px #5b4733' },
   },
-  heading: {
-    position: 'absolute', left: '5%', top: '2%', zIndex: 1, padding: '1px 13px 3px 0',
-    font: 'italic clamp(21px, 4.4cqw, 33px)/1.15 Georgia, serif', color: '#473e31',
-    background: 'radial-gradient(ellipse at 36% 52%, #fffaf0 35%, rgba(255,250,240,.9) 59%, transparent 77%)', margin: 0,
-    '& a': { color: 'inherit' },
+  year: {
+    zIndex: 2,
+    '&:hover': { background: 'rgba(255,225,158,.15)', boxShadow: '0 0 12px 3px rgba(255,226,152,.35)' },
   },
   object: {
-    position: 'absolute', width: '15%', height: '37%', transform: 'translate(-50%, -50%)',
-    display: 'grid', placeItems: 'center', textDecoration: 'none',
     '&::before': {
-      content: '""', position: 'absolute', inset: '-9% -18%', pointerEvents: 'none',
-      background: 'radial-gradient(ellipse, rgba(255,223,133,.42), rgba(255,206,95,.28) 37%, transparent 72%)',
-      mixBlendMode: 'screen', opacity: 0, transition: 'opacity 160ms',
+      content: '""', position: 'absolute', inset: '-14%', pointerEvents: 'none',
+      background: 'radial-gradient(ellipse, rgba(253,222,141,.5), rgba(255,227,143,.23) 45%, transparent 74%)',
+      opacity: 0, transition: 'opacity 160ms',
     },
-    '&:hover, &:focus-visible': { opacity: 1, zIndex: 3, outline: 'none' },
     '&:hover::before, &:focus-visible::before': { opacity: 1 },
-    '&:hover $light, &:focus-visible $light': { background: '#fff9d3', boxShadow: '0 0 5px 2px #ffe193, 0 0 19px 4px #ffba4b' },
     '&:hover $caption, &:focus-visible $caption': { opacity: 1, visibility: 'visible' },
     '@media (prefers-reduced-motion: reduce)': { '&::before, & $caption': { transition: 'none' } },
   },
-  light: {
-    position: 'absolute', bottom: '4%', width: 6, height: 6, borderRadius: '50%',
-    border: '1px solid #8c693c', background: '#ffebbd', boxShadow: '0 0 0 1px rgba(255,249,221,.75), 0 0 7px 2px #d79b4c',
-  },
   caption: {
-    position: 'absolute', bottom: '95%', left: '50%', transform: 'translateX(-50%)',
-    width: 'max-content', maxWidth: 'min(240px, 64cqw)', padding: '9px 12px',
-    color: '#fff8df', background: '#263633', boxShadow: '0 3px 12px #251e2040',
+    position: 'absolute', bottom: '100%', left: '50%', transform: 'translateX(-50%)',
+    width: 'max-content', maxWidth: 'min(230px, 65cqw)', padding: '9px 12px',
+    color: '#fff8ea', background: '#263633', boxShadow: '0 3px 12px #251e2040',
     borderRadius: 3, font: 'normal 15px/1.25 Georgia, serif', pointerEvents: 'none',
     opacity: 0, visibility: 'hidden', transition: 'opacity 140ms',
   },
   alignLeft: { left: 0, transform: 'none' },
   alignRight: { left: 'auto', right: 0, transform: 'none' },
-  category: { display: 'block', color: '#e4c788', font: '600 10px/1.5 system-ui, sans-serif', marginBottom: 2, letterSpacing: '.06em', textTransform: 'uppercase' },
+  byline: { display: 'block', marginTop: 4, font: 'normal 12px/1.35 system-ui, sans-serif', opacity: .86 },
+  category: { display: 'block', marginTop: 5, color: '#f1d69c', opacity: .72, font: '500 10px/1.35 system-ui, sans-serif', letterSpacing: '.06em', textTransform: 'uppercase' },
 }), { allowNonThemeColors: true });
 
-export function ReviewLibraryFloor({floor, view}: {floor: ReviewLibraryStorey, view: 'overhead' | 'elevation'}) {
+function yearDestination(year: number) {
+  if (publishedReviewYears.has(year)) {
+    return { href: `/bestoflesswrong?year=${year}&category=all#year-category-section`, label: `Best of LessWrong ${year}` };
+  }
+  const params = new URLSearchParams({
+    after: `${year}-01-01`, before: `${year + 1}-01-01`, timeframe: 'allTime', filter: 'all', sortedBy: 'topAdjusted', limit: '50',
+  });
+  return { href: '/allPosts?' + params.toString(), label: `Top 50 posts of ${year} by adjusted karma` };
+}
+
+function categoryLabel(category: LibraryExhibit['category']) {
+  switch (category) {
+    case 'companion': return 'Companion essay';
+    case 'archive': return 'Before the Annual Review';
+    case 'foundation': return 'Early influence';
+    default: return reviewWinnerSectionsInfo[category].title;
+  }
+}
+
+interface PaintedTarget {
+  point: [number, number]
+  width: number
+  height: number
+}
+
+interface FloorRegion {
+  floor: ReviewLibraryStorey
+  top: number
+  bottom: number
+  yearTarget: PaintedTarget | null
+  objects: PaintedTarget[]
+  targets: PaintedTarget[]
+}
+
+function exhibitTarget(exhibit: LibraryExhibit, view: LibraryView): PaintedTarget {
+  const sparse = exhibit.category === 'archive' || exhibit.category === 'foundation';
+  return { point: exhibit.position[view], width: sparse ? 142 : 86, height: sparse ? 94 : 62 };
+}
+
+function floorRegions(view: LibraryView): FloorRegion[] {
+  const groups = libraryFloors.map(floor => {
+    const objects = floor.exhibits.map(exhibit => exhibitTarget(exhibit, view));
+    const yearTarget = floor.inscription && { point: floor.inscription[view], width: floor.year === 2025 ? 158 : 96, height: 39 };
+    const targets = yearTarget ? [yearTarget, ...objects] : objects;
+    return {floor, objects, yearTarget, targets};
+  });
+  const ends = groups.map(({targets}, i) => {
+    const next = groups[i + 1];
+    if (!next) return muralHeights[view];
+    return (Math.max(...targets.map(t => t.point[1])) + Math.min(...next.targets.map(t => t.point[1]))) / 2;
+  });
+  return groups.map((group, i) => ({ ...group, top: ends[i - 1] ?? 0, bottom: ends[i] }));
+}
+
+const regions = {
+  birdseye: floorRegions('birdseye'),
+  isometric: floorRegions('isometric'),
+  elevation: floorRegions('elevation'),
+};
+
+function targetStyle(target: PaintedTarget, region: FloorRegion): React.CSSProperties {
+  const [x, y] = target.point;
+  const scale = Math.min(1, ...region.targets.filter(other => other !== target).map(other => Math.max(
+    2 * Math.abs(other.point[0] - x) / (target.width + other.width),
+    2 * Math.abs(other.point[1] - y) / (target.height + other.height),
+  )));
+  const height = Math.min(target.height * scale, 2 * (y - region.top), 2 * (region.bottom - y));
+  const regionHeight = region.bottom - region.top;
+  return {
+    left: `${100 * x / muralWidth}%`, top: `${100 * (y - region.top) / regionHeight}%`,
+    width: `${100 * target.width * scale / muralWidth}%`, height: `${100 * height / regionHeight}%`,
+  };
+}
+
+function ReviewLibraryFloor({region, view}: {region: FloorRegion, view: LibraryView}) {
   const classes = useStyles(styles);
-  return <section className={classes.floor} aria-label={`Best of LessWrong ${floor.year}`}>
-    <img className={classes.scene} src={`/annual-review/2025/${floor.year}-${view}.webp`} loading="lazy" decoding="async" alt="" />
-    <div className={classes.paperEdge} />
-    <h3 className={classes.heading}><a href={`/bestoflesswrong?year=${floor.year}&category=all#year-category-section`} aria-label={`Best of LessWrong ${floor.year}`}>{floor.year}</a></h3>
-    {floor.exhibits.map(exhibit => {
-      const [x, y] = exhibit[view];
-      const category = exhibit.category === 'companion' ? 'Companion essay' : reviewWinnerSectionsInfo[exhibit.category].title;
-      return <a key={exhibit.postId} className={classes.object} style={{left: `${x}%`, top: `${y}%`}}
-        href={`/posts/${exhibit.postId}`} target="_blank" rel="noopener noreferrer"
-        aria-label={`${exhibit.object} — ${exhibit.title} (${category}, opens in a new tab)`}>
-        <span className={classes.light} />
-        <span aria-hidden="true" className={classNames(classes.caption, x < 35 && classes.alignLeft, x > 65 && classes.alignRight)}>
-          <span className={classes.category}>{category}</span>
+  const {floor, top, bottom} = region;
+  const height = muralHeights[view];
+  const yearLink = typeof floor.year === 'number' ? yearDestination(floor.year) : null;
+  return <section className={classes.floor} aria-label={yearLink?.label ?? "Eliezer Yudkowsky’s early influences"}
+    style={{top: `${100 * top / height}%`, height: `${100 * (bottom - top) / height}%`}}>
+    {yearLink && region.yearTarget && <a className={classNames(classes.hotspot, classes.year)}
+      style={targetStyle(region.yearTarget, region)}
+      href={yearLink.href} aria-label={yearLink.label} title={yearLink.label} />}
+    {floor.exhibits.map((exhibit, index) => {
+      const target = region.objects[index];
+      const category = categoryLabel(exhibit.category);
+      return <a key={exhibit.href} className={classNames(classes.hotspot, classes.object)}
+        style={targetStyle(target, region)}
+        href={exhibit.href} target="_blank" rel="noopener noreferrer"
+        aria-label={`${exhibit.title}, by ${exhibit.byline}. ${category}. ${exhibit.object}. Opens in a new tab.`}>
+        <span aria-hidden="true" className={classNames(classes.caption, target.point[0] < .34 * muralWidth && classes.alignLeft, target.point[0] > .64 * muralWidth && classes.alignRight)}>
           {exhibit.title}
+          <span className={classes.byline}>by {exhibit.byline}</span>
+          <span className={classes.category}>{category}</span>
         </span>
       </a>;
     })}
+    <ReviewLibraryExplore year={floor.year} />
   </section>;
+}
+
+export function ReviewLibraryFloors({view}: {view: LibraryView}) {
+  return <>{regions[view].map(region => <ReviewLibraryFloor key={region.floor.year} region={region} view={view} />)}</>;
 }

@@ -14,8 +14,8 @@ import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import qs from 'qs';
-import { libraryFloors } from './reviewLibraryArt';
-import { ReviewLibraryFloor } from './ReviewLibraryFloor';
+import { muralWidth, muralHeights, type LibraryView } from './reviewLibraryArt';
+import { ReviewLibraryFloors } from './ReviewLibraryFloor';
 
 type LibraryPhase = 'NOMINATIONS' | 'REVIEWS' | 'VOTING';
 
@@ -54,30 +54,27 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
   library: {
     position: 'relative', maxWidth: 960, marginLeft: 'auto', color: '#302c26', colorScheme: 'light',
     fontFamily: theme.typography.fontFamily, isolation: 'isolate',
-    '@container (max-width: 274px)': {
-      '& $intro': { left: '5%', width: '90%', background: 'linear-gradient(90deg, #fffaf2 70%, rgba(255,250,242,.85))', padding: '9px 5px' },
-      '& $title': { fontSize: 25 },
-      '& $prompt': { fontSize: 13 },
+    '&::after': {
+      content: '""', position: 'absolute', bottom: 0, width: '100%', height: '8cqw', pointerEvents: 'none',
+      background: 'linear-gradient(to bottom, transparent, var(--page-background))',
+    },
+    '@container (max-width: 420px)': {
+      '& $intro': { top: '2cqw', left: '3%', width: '60%', padding: 0 },
+      '& $title': { fontSize: 'clamp(20px, 6cqw, 25px)', margin: '4px 0' },
+      '& $prompt': { fontSize: 'clamp(12px, 3.6cqw, 14px)', lineHeight: 1.24 },
+      '& $progress': { margin: '5px 0' },
+      '& $actions': { alignItems: 'flex-start', flexDirection: 'column', gap: 3 },
+      '& $about': { fontSize: 12 },
     },
   },
-  opening: {
-    position: 'relative', height: 'clamp(555px, calc(100svh - var(--header-height) - 48px), 980px)',
-    minHeight: '79cqw', overflow: 'hidden',
-    '&::after': { content: '""', position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(90deg, var(--page-background), transparent 8%)' },
-  },
   painting: {
-    position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', objectPosition: '53% center', display: 'block',
+    position: 'absolute', inset: 0, display: 'block', width: '100%', height: '100%', pointerEvents: 'none',
+    maskImage: 'linear-gradient(to right, transparent, rgba(0,0,0,.08) 5%, rgba(0,0,0,.32) 13%, rgba(0,0,0,.72) 23%, #000 36%)',
   },
-  futureYear: {
-    position: 'absolute', left: '5%', top: '3%', zIndex: 1, color: '#54483a',
-    font: 'italic clamp(21px, 4.4cqw, 33px)/1 Georgia, serif',
-    background: 'radial-gradient(ellipse at 38% 55%, #fffaf0 27%, rgba(255,250,240,.86) 54%, transparent 76%)', padding: '1px 11px 3px 0',
-  },
-  middleYear: { top: '14%' },
   intro: {
-    position: 'absolute', zIndex: 1, left: '5%', top: 'calc(14% + 32px)', width: '76%', maxWidth: 340,
-    padding: '3px 0 12px',
-    '&::before': { content: '""', position: 'absolute', zIndex: -1, inset: '-6% -13% -8% -12%', background: 'radial-gradient(ellipse at 44% 53%, #fffaf2 42%, rgba(255,250,242,.92) 62%, transparent 78%)' },
+    position: 'absolute', zIndex: 4, left: '3.5%', top: '4cqw', width: '54%', maxWidth: 340,
+    padding: '3px 0 8px', pointerEvents: 'none',
+    '& a, & button': { pointerEvents: 'auto' },
   },
   phase: {
     fontSize: 'clamp(10px, 2.2cqw, 12px)', lineHeight: 1.35, fontWeight: 650, color: '#67523d',
@@ -101,11 +98,6 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     '&:hover, &:focus-visible': { background: '#203c37', opacity: 1, color: 'white' },
   },
   about: { font: 'italic 13px/1.3 Georgia, serif', color: '#514b42', textDecoration: 'underline', textUnderlineOffset: 3 },
-  currentYear: {
-    position: 'absolute', zIndex: 1, left: '5%', bottom: '10%', padding: '2px 14px 7px 2px',
-    font: 'normal clamp(34px, 8cqw, 65px)/1 Georgia, serif', letterSpacing: '-.045em', color: '#ffecb7',
-    textShadow: '0 1px 6px #261f18, 0 1px 14px #15252a, 0 0 3px #342912',
-  },
 }), { allowNonThemeColors: true });
 
 function WritingProgress({phase}: {phase: 'NOMINATIONS' | 'REVIEWS'}) {
@@ -127,7 +119,7 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
   const { query } = useLocation();
-  const view = query.reviewArt === 'elevation' ? 'elevation' : 'overhead';
+  const view: LibraryView = query.reviewArt === 'elevation' || query.reviewArt === 'isometric' ? query.reviewArt : 'birdseye';
   const config = phases[phase];
   function participate(event: React.MouseEvent<HTMLAnchorElement>) {
     if (currentUser) return;
@@ -136,29 +128,26 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
   }
   return <AnalyticsContext pageSectionContext="AnnualReviewSidebarBanner">
     <aside className={classes.rail} aria-label="The LessWrong Review library">
-      <div className={classes.library}>
-        <div className={classes.opening}>
-          <picture>
-            <source media="(min-width: 1200px)" srcSet={`/annual-review/2025/${view}.webp`} />
-            <img className={classes.painting} src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="An unfinished library descends into a maze of lamplit stacks, where readers have gathered over old books." />
-          </picture>
-          <span className={classes.futureYear}>2027</span>
-          <span className={classNames(classes.futureYear, classes.middleYear)}>2026</span>
-          <div className={classes.intro}>
-            <div className={classes.phase}>{config.label} · Through {config.end(REVIEW_YEAR).format('MMM D')}</div>
-            <h2 className={classes.title}>{config.title}</h2>
-            <p className={classes.prompt}>{config.prompt}</p>
-            <SuspenseWrapper name="ReviewLibraryProgress">
-              {phase === 'VOTING' ? <div className={classes.progress}><ReviewProgressVoting reviewYear={REVIEW_YEAR} /></div> : <WritingProgress phase={phase} />}
-            </SuspenseWrapper>
-            <div className={classes.actions}>
-              <a className={classes.action} href={config.href} onClick={participate}>{config.action}</a>
-              <a className={classes.about} href="/w/lesswrong-annual-review">About the Review</a>
-            </div>
+      <div className={classes.library} style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
+        <picture>
+          <source media="(min-width: 1200px)" srcSet={`/annual-review/2025/${view}.webp`} />
+          <img className={classes.painting} src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+            width={muralWidth} height={muralHeights[view]}
+            alt="A library carved into descending terraces. The Annual Review galleries lead to a quieter archive of essays from 2017 through 2006, then to a reading room for Eliezer Yudkowsky’s early influences." />
+        </picture>
+        <div className={classes.intro}>
+          <div className={classes.phase}>{config.label} · Through {config.end(REVIEW_YEAR).format('MMM D')}</div>
+          <h2 className={classes.title}>{config.title}</h2>
+          <p className={classes.prompt}>{config.prompt}</p>
+          <SuspenseWrapper name="ReviewLibraryProgress">
+            {phase === 'VOTING' ? <div className={classes.progress}><ReviewProgressVoting reviewYear={REVIEW_YEAR} /></div> : <WritingProgress phase={phase} />}
+          </SuspenseWrapper>
+          <div className={classes.actions}>
+            <a className={classes.action} href={config.href} onClick={participate}>{config.action}</a>
+            <a className={classes.about} href="/w/lesswrong-annual-review">About the Review</a>
           </div>
-          <span className={classes.currentYear}>2025</span>
         </div>
-        {libraryFloors.map(floor => <ReviewLibraryFloor key={floor.year} floor={floor} view={view} />)}
+        <ReviewLibraryFloors view={view} />
       </div>
     </aside>
   </AnalyticsContext>;
