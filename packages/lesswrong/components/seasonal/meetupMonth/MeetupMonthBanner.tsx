@@ -156,7 +156,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
       height: 120,
     },
     '& a': {
-      color: theme.dark ? theme.palette.primary.light : theme.palette.primary.main,
+      color: `light-dark(${theme.palette.primary.main},${theme.palette.primary.light})`,
     },
     fontWeight: 500,
     marginTop: 12,
@@ -312,7 +312,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     height: 30,
     opacity: .3,
     '& svg': {
-      fill: theme.dark ? theme.palette.grey[0] : theme.palette.grey[400],
+      fill: `light-dark(${theme.palette.grey[400]},${theme.palette.grey[0]})`,
     },
     '&:hover': {
       opacity: 1,
@@ -345,7 +345,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
   },
   createEventButton: {
     ...theme.typography.commentStyle,
-    color: theme.dark ? theme.palette.primary.light : theme.palette.primary.main,
+    color: `light-dark(${theme.palette.primary.main},${theme.palette.primary.light})`,
     paddingTop: 10,
     fontSize: 15,
     display: 'inline-block',

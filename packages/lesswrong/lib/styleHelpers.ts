@@ -61,9 +61,10 @@ function replaceLightDarkWithLightModeColor(stylesheet: string): string {
       return css + stylesheet.slice(matchIndex);
     }
 
-    css += stylesheet
+    const lightModeColor = stylesheet
       .slice(matchIndex + lightDarkStart.length, firstArgumentEnd)
       .trim();
+    css += replaceLightDarkWithLightModeColor(lightModeColor);
     startIndex = endIndex + 1;
   }
 }

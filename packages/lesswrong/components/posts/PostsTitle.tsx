@@ -8,7 +8,6 @@ import { Link } from '../../lib/reactRouterWrapper';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import { getCommunityPath } from '@/lib/pathConstants';
 import { InteractionWrapper } from '../common/useClickableCell';
-import { smallTagTextStyle, tagStyle } from '../tagging/FooterTag';
 import { PostsItemIcons, CuratedIcon } from "./PostsItemIcons";
 import ForumIcon from "../common/ForumIcon";
 import { amaTagIdSetting, openThreadTagIdSetting, startHerePostIdSetting } from '@/lib/instanceSettings';
@@ -41,9 +40,7 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
     marginRight: 8,
   },
   onGrayBackground: {
-    ...(theme.dark && {
-      color: theme.palette.greyAlpha(1),
-    }),
+    color: `light-dark(${theme.palette.text.normal},${theme.palette.greyAlpha(1)})`,
   },
   wrap: {
     whiteSpace: "normal",
@@ -91,31 +88,6 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
   strikethroughTitle: {
     textDecoration: "line-through"
   },
-  eventTagLink: {
-    '&:hover': {
-      opacity: 0.8
-    }
-  },
-  eventTag: {
-    ...tagStyle(theme),
-    ...smallTagTextStyle(theme),
-    display: "flex",
-    alignItems: "center",
-    marginLeft: 10,
-    padding: "0 6px",
-    height: 20,
-    border: "none",
-    backgroundColor: theme.dark
-      ? "var(--post-title-tag-foreground)"
-      : "var(--post-title-tag-background)",
-    color: theme.dark
-      ? "var(--post-title-tag-background)"
-      : "var(--post-title-tag-foreground)",
-  },
-  eventTagBordered: {
-    border: theme.palette.border.normal,
-    borderRadius: 2,
-  },
   highlightedTagTooltip: {
     marginTop: -2,
   },
@@ -154,7 +126,7 @@ const postIcon = (post: PostsBase|PostsListBase, forumType: ForumTypeString) => 
 
 const DefaultWrapper: FC<PropsWithChildren<{}>> = ({children}) => <>{children}</>;
 
-const PostsTitle = ({post, postLink, sticky, read, showDraftTag=true, wrap=false, showIcons=true, isLink=true, curatedIconLeft=true, strikethroughTitle=false, Wrapper=DefaultWrapper, showEventTag, linkEventProps, className}: {
+const PostsTitle = ({post, postLink, sticky, read, showDraftTag=true, wrap=false, showIcons=true, isLink=true, curatedIconLeft=true, strikethroughTitle=false, Wrapper=DefaultWrapper, linkEventProps, className}: {
   post: PostsBase|PostsListBase,
   postLink?: string,
   sticky?: boolean,
@@ -166,7 +138,6 @@ const PostsTitle = ({post, postLink, sticky, read, showDraftTag=true, wrap=false
   curatedIconLeft?: boolean
   strikethroughTitle?: boolean
   Wrapper?: FC<PropsWithChildren<{}>>,
-  showEventTag?: boolean,
   linkEventProps?: Record<string, string>,
   className?: string,
 }) => {
