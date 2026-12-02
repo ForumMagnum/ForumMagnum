@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
-const explorePath = '/annual-review/2025/explore/index.html';
+import { fetchLibraryIdentity, reviewLibraryGameOrigin } from './reviewLibraryIdentity';
 const styles = defineStyles('ReviewLibraryExplore', theme => ({
   entrance: {
     position: 'absolute', inset: 0, display: 'block', pointerEvents: 'auto',
@@ -24,6 +24,7 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
   ready: { opacity: 1 },
   toolbar: { height: 40, padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   back: { padding: '6px 8px', font: '15px Georgia, serif', cursor: 'pointer', color: 'inherit' },
+  login: { display: 'flex', gap: 10, alignItems: 'center', font: '14px Georgia, serif', '& button': {cursor: 'pointer'} },
   state: { position: 'absolute', top: '50%', width: '100%', textAlign: 'center', font: '18px Georgia, serif' },
   '@media (prefers-reduced-motion: reduce)': { frame: { transition: 'none' } },
 }));
@@ -32,7 +33,7 @@ interface Arrival { href: string }
 
 function getDestination(year: number | 'basement', x = .5, depth = .84) {
   const params = new URLSearchParams({year: String(year), x: x.toFixed(3), depth: depth.toFixed(3), arrive: '1'});
-  return explorePath + '?' + params.toString();
+  return reviewLibraryGameOrigin + '/?' + params.toString();
 }
 
 function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void}) {
@@ -41,6 +42,30 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
   const frame = useRef<HTMLIFrameElement>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const leaving = useRef(false);
+  const loginPopup = useRef<Window | null>(null);
+  const loginButton = useRef<HTMLButtonElement>(null);
+  const [needsLogin, setNeedsLogin] = useState(false);
+  const [popupBlocked, setPopupBlocked] = useState(false);
+
+  function openLogin() {
+    const popup = window.open('/reviewLibraryLogin?embedded=1', 'library-forum-login', 'popup,width=560,height=680');
+    loginPopup.current = popup;
+    setPopupBlocked(!popup);
+    popup?.focus();
+  }
+
+  function cancelLogin() {
+    loginPopup.current?.close();
+    loginPopup.current = null;
+    setNeedsLogin(false);
+    setPopupBlocked(false);
+    frame.current?.contentWindow?.postMessage({type: 'review-library:identity-error', message: 'Sign-in cancelled.'}, reviewLibraryGameOrigin);
+    frame.current?.focus({preventScroll: true});
+  }
+
+  useEffect(() => {
+    if (needsLogin) loginButton.current?.focus({preventScroll: true});
+  }, [needsLogin]);
 
   const close = useCallback(() => {
     if (leaving.current) return;
@@ -65,19 +90,57 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
       node.animate([{opacity: 0}, {opacity: 1}], {duration: 300});
     }
     const timeout = window.setTimeout(() => setStatus('failed'), 20000);
+    const controller = new AbortController();
+    let requesting = false;
+    async function sendIdentity() {
+      const game = frame.current?.contentWindow;
+      if (!game || requesting || leaving.current) return;
+      requesting = true;
+      try {
+        const ticket = await fetchLibraryIdentity(controller.signal);
+        if (controller.signal.aborted || leaving.current || frame.current?.contentWindow !== game) return;
+        if (!ticket) {
+          setNeedsLogin(true);
+          return;
+        }
+        setNeedsLogin(false);
+        game.postMessage({type: 'review-library:identity', ticket}, reviewLibraryGameOrigin);
+        frame.current?.focus({preventScroll: true});
+      } catch (error) {
+        if (controller.signal.aborted || leaving.current || frame.current?.contentWindow !== game) return;
+        game.postMessage({
+          type: 'review-library:identity-error',
+          message: error instanceof Error ? error.message : 'Sign-in failed. Please try again.',
+        }, reviewLibraryGameOrigin);
+      } finally {
+        requesting = false;
+      }
+    }
     function receive(event: MessageEvent) {
-      if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
+      if (leaving.current) return;
+      if (loginPopup.current && event.source === loginPopup.current && event.origin === window.location.origin && event.data === 'review-library:signed-in') {
+        loginPopup.current = null;
+        void sendIdentity();
+        return;
+      }
+      if (event.origin !== reviewLibraryGameOrigin || !frame.current?.contentWindow || event.source !== frame.current.contentWindow) return;
       if (event.data === 'review-library:ready') {
         window.clearTimeout(timeout);
         setStatus('ready');
-        frame.current?.focus({preventScroll: true});
+        frame.current.focus({preventScroll: true});
+      } else if (event.data === 'review-library:return') {
+        close();
+      } else if (event.data?.type === 'review-library:join') {
+        void sendIdentity();
       }
-      if (event.data === 'review-library:return') close();
     }
     window.addEventListener('message', receive);
     const scrollLock = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     return () => {
+      controller.abort();
+      loginPopup.current?.close();
+      loginPopup.current = null;
       window.removeEventListener('message', receive);
       window.clearTimeout(timeout);
       document.documentElement.style.overflow = scrollLock;
@@ -86,11 +149,19 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
   }, [close]);
 
   return createPortal(<dialog ref={dialog} className={classes.dialog} aria-label="Explore the Review Library"
-    onCancel={event => { event.preventDefault(); close(); }}>
-    <div className={classes.toolbar}><button type="button" className={classes.back} onClick={close}>← Back to LessWrong</button></div>
+    onCancel={event => { event.preventDefault(); if (needsLogin) cancelLogin(); else close(); }}>
+    <div className={classes.toolbar}>
+      <button type="button" className={classes.back} onClick={close}>← Back to LessWrong</button>
+      {needsLogin && <div className={classes.login}>
+        {popupBlocked && <span role="status">Allow the sign-in window and try again.</span>}
+        <button ref={loginButton} type="button" onClick={openLogin}>Sign in to join visitors</button>
+        <button type="button" onClick={cancelLogin}>Cancel</button>
+      </div>}
+    </div>
     {status !== 'ready' && <div className={classes.state} role="status">{status === 'failed'
       ? 'The library could not be opened.' : 'Entering the library…'}</div>}
-    <iframe ref={frame} title="Walk through the LessWrong Review Library" src={arrival.href + '&embed=1'}
+    <iframe ref={frame} title="Walk through the LessWrong Review Library" src={arrival.href + '&embed=1&parentOrigin=' + encodeURIComponent(window.location.origin)}
+      allow={'microphone ' + reviewLibraryGameOrigin + '; autoplay ' + reviewLibraryGameOrigin}
       className={classNames(classes.frame, status === 'ready' && classes.ready)}
       onError={() => setStatus('failed')} />
   </dialog>, document.body);
