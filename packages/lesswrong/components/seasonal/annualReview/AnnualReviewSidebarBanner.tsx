@@ -94,8 +94,11 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     },
   },
   offsetTower: {
+    '--offset-library-edge': leftEdgeFade,
     '& $paintedStrip:first-child': { maskImage: leftEdgeFade, maskComposite: 'add' },
-    '&& $library': { aspectRatio: '1 / 3' },
+    '& $library::after': {
+      background: `linear-gradient(to bottom, transparent, ${paperWash(.9)} 100vh)`,
+    },
     '& $library::before': {
       content: '""', position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
       background: `radial-gradient(ellipse 44cqw 130px at 48% calc(1in + 75px), ${paperWash(.93)} 0%, ${paperWash(.88)} 50%, ${paperWash(.5)} 78%, transparent)`,
@@ -281,16 +284,7 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
             alt="A cutaway of the library, from the 2027 scaffold down through ten floors to the 2018 entrance." />
         </a>}
         {view === 'offsetTower' && <div className={classes.library}><ReviewLibraryWanderer className={classes.wanderer}>
-          <div className={classes.painting}>
-            <picture className={classes.paintedStrip}>
-              <source media="(min-width: 1200px)" type="image/avif" srcSet="/annual-review/2025/offset-tower.avif" />
-              <source media="(min-width: 1200px)" srcSet="/annual-review/2025/offset-tower.webp" />
-              <img width={724} height={2172} decoding="async"
-                src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
-                alt="A watercolor library tower. Follow the winding stair from the scaffolding of 2027 down through the galleries to 2018." />
-            </picture>
-          </div>
-          <OffsetReviewLibrary />
+          <OffsetReviewLibrary paintingClassName={classes.painting} stripClassName={classes.paintedStrip} />
         </ReviewLibraryWanderer></div>}
         {view === 'galleries' && <div className={classes.library}><ReviewLibraryGalleries /></div>}
         {view !== 'blockout' && view !== 'galleries' && view !== 'offsetTower' &&
