@@ -77,7 +77,7 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     // adjacent page scrollbar (outside <body>) keeps the painting undimmed.
     '@media (hover: hover)': {
       '&::after': { opacity: 0 },
-      'body:hover &:not(:hover):not(:has(:focus-visible))::after': { opacity: 1 },
+      'body:hover $rail:not(:hover):not(:has(:focus-visible)) &::after': { opacity: 1 },
     },
     '&:has(:focus-visible)::after': { opacity: 0 },
   },
