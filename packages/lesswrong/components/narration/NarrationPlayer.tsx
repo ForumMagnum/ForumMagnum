@@ -20,8 +20,7 @@ import {
   NARRATION_PLAYER_FLOATING_BREAKPOINT,
   publishNarrationDockHeight,
 } from "./narrationPlayerLayout";
-import { narrationPlayerStyles } from "./narrationPlayerStyles";
-import { useNarrationPlayerTheme } from "./narrationPlayerThemes";
+import { NARRATION_SCRUBBER_THUMB_SIZE, narrationPlayerStyles } from "./narrationPlayerStyles";
 import type { NarrationPlayerPeekPlayerHandlers } from "./useNarrationPlayerPeek";
 import { useNarrationPlayback, type NarrationItem } from "./useNarrationPlayback";
 import { formatNarrationPlaybackRate, narrationPlaybackRates, useNarrationPlaybackRate } from "./useNarrationPlaybackRate";
@@ -74,7 +73,7 @@ function getScrubberFillWidth(positionMs: number, durationMs: number|null): stri
     return "0%";
   }
   const fraction = Math.min(positionMs / durationMs, 1);
-  return `calc(var(--narration-thumb-width) / 2 + ${fraction} * (100% - var(--narration-thumb-width)))`;
+  return `calc(${NARRATION_SCRUBBER_THUMB_SIZE / 2}px + ${fraction} * (100% - ${NARRATION_SCRUBBER_THUMB_SIZE}px))`;
 }
 
 function parseStoredSettings(storedSettings: string|undefined): NarrationListenerSettings|null {
@@ -138,7 +137,6 @@ const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHa
 }) => {
   const classes = useStyles(narrationPlayerStyles);
   useStyles(narrationHighlightStyles);
-  const themeChoice = useNarrationPlayerTheme();
 
   const { data: optionsData, error: optionsError } = useQuery(NarrationOptionsQuery, { ssr: false });
   const options = optionsData?.narrationOptions;
@@ -203,7 +201,7 @@ const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHa
 
   return <div
     ref={rootRef}
-    className={classNames(classes.root, classes[themeChoice.theme])}
+    className={classes.root}
     role="region"
     aria-label="Post narration"
     {...peekHandlers}
@@ -217,7 +215,6 @@ const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHa
       onClose={() => setShowSettings(false)}
       autoScroll={autoScroll}
       setAutoScroll={setAutoScroll}
-      themeChoice={isFloating ? themeChoice : null}
     />}
 
     {nowReadingLabel && <div className={classes.nowReading}>{nowReadingLabel}</div>}
@@ -225,7 +222,7 @@ const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHa
       <div className={classes.transport}>
         <button
           type="button"
-          className={classNames(classes.iconButton, classes.skipButton, classes.skipBack)}
+          className={classNames(classes.iconButton, classes.skipButton)}
           onClick={() => playback.skip(-SKIP_BACK_MS)}
           disabled={durationMs === null}
           aria-label="Back 15 seconds"
@@ -249,7 +246,7 @@ const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHa
         </button>
         <button
           type="button"
-          className={classNames(classes.iconButton, classes.skipButton, classes.skipForward)}
+          className={classNames(classes.iconButton, classes.skipButton)}
           onClick={() => playback.skip(SKIP_FORWARD_MS)}
           disabled={durationMs === null}
           aria-label="Forward 30 seconds"

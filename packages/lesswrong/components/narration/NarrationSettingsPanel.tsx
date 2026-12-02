@@ -1,18 +1,14 @@
 "use client";
 import React, { useRef, useState } from "react";
 import classNames from "classnames";
-import capitalize from "lodash/capitalize";
 import isEqual from "lodash/isEqual";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import ForumIcon from "@/components/common/ForumIcon";
 import { useCurrentUser } from "@/components/common/withUser";
 import { Link } from "@/lib/reactRouterWrapper";
 import { AUTHOR_NARRATION_VOICE, type NarrationListenerSettings } from "@/lib/narration/narrationTypes";
-import { userIsAdmin } from "@/lib/vulcan-users/permissions";
 import { NARRATION_PLAYER_FLOATING_BREAKPOINT, narrationPlayerHasRoom } from "./narrationPlayerLayout";
-import { narrationPlayerThemes, parseNarrationPlayerTheme, type NarrationPlayerThemeChoice } from "./narrationPlayerThemes";
 
-// The colors are custom properties that the player sets (see narrationPlayerStyles.ts)
 const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
   root: {
     display: "grid",
@@ -21,7 +17,7 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     columnGap: 8,
     rowGap: 6,
     padding: "10px 14px 14px",
-    borderBottom: "1px solid var(--narration-divider)",
+    borderBottom: theme.palette.greyBorder("1px", 0.1),
     // On a phone, the panel can be taller than what's left of the screen
     maxHeight: "calc(100vh - 200px)",
     overflowY: "auto",
@@ -31,7 +27,7 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     [theme.breakpoints.up(NARRATION_PLAYER_FLOATING_BREAKPOINT)]: {
       order: 1,
       borderBottom: "none",
-      borderTop: "1px solid var(--narration-divider)",
+      borderTop: theme.palette.greyBorder("1px", 0.1),
     },
     // Each setting's label goes above its control, or beside it if there's room
     [narrationPlayerHasRoom(theme)]: {
@@ -58,14 +54,14 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     width: 28,
     height: 28,
     padding: 0,
-    color: "var(--narration-icon)",
+    color: theme.palette.icon.dim,
     background: "transparent",
     border: "none",
     borderRadius: "50%",
     cursor: "pointer",
     "&:hover": {
-      color: "var(--narration-text)",
-      background: "var(--narration-hover)",
+      color: theme.palette.text.normal,
+      background: theme.palette.greyAlpha(0.07),
     },
     "& svg": {
       width: 18,
@@ -76,7 +72,7 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     gridColumn: "1 / -1",
     marginTop: 4,
     fontSize: 12,
-    color: "var(--narration-dim)",
+    color: theme.palette.text.dim,
     [narrationPlayerHasRoom(theme)]: {
       gridColumn: "auto",
       marginTop: 0,
@@ -91,8 +87,8 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     appearance: "none",
     fontFamily: "inherit",
     fontSize: "inherit",
-    color: "var(--narration-text)",
-    backgroundColor: "var(--narration-control-bg)",
+    color: theme.palette.text.normal,
+    backgroundColor: theme.palette.greyAlpha(0.06),
     backgroundImage: "linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%)",
     backgroundPosition: "calc(100% - 15px) 54%, calc(100% - 10px) 54%",
     backgroundSize: "5px 5px",
@@ -103,7 +99,7 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     cursor: "pointer",
     transition: "background-color 120ms ease-out",
     "&:hover": {
-      backgroundColor: "var(--narration-control-hover-bg)",
+      backgroundColor: theme.palette.greyAlpha(0.11),
     },
   },
   textButton: {
@@ -111,14 +107,14 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     fontFamily: "inherit",
     fontSize: 12,
     fontWeight: 600,
-    color: "var(--narration-text)",
-    background: "var(--narration-control-bg)",
+    color: theme.palette.text.normal,
+    background: theme.palette.greyAlpha(0.06),
     border: "none",
     borderRadius: 999,
     cursor: "pointer",
     transition: "background 120ms ease-out",
     "&:hover:not(:disabled)": {
-      background: "var(--narration-control-hover-bg)",
+      background: theme.palette.greyAlpha(0.11),
     },
     "&:disabled": {
       opacity: 0.45,
@@ -140,27 +136,26 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     cursor: "pointer",
     "& input": {
       margin: 0,
-      accentColor: "var(--narration-accent)",
+      accentColor: theme.palette.primary.main,
     },
   },
   // At the right, whether it fits beside the checkbox or wraps onto a line of its own
   applyButton: {
     marginLeft: "auto",
     padding: "7px 16px",
-    color: "var(--narration-on-accent)",
-    background: "var(--narration-accent)",
+    color: theme.palette.text.alwaysWhite,
+    background: theme.palette.primary.main,
     "&:hover:not(:disabled)": {
-      background: "var(--narration-accent)",
-      filter: "brightness(0.92)",
+      background: theme.palette.primary.dark,
     },
   },
   hint: {
     gridColumn: "1 / -1",
-    color: "var(--narration-dim)",
+    color: theme.palette.text.dim,
     fontSize: 12,
     lineHeight: "16px",
     "& a": {
-      color: "var(--narration-text)",
+      color: theme.palette.text.normal,
       textDecoration: "underline",
       textUnderlineOffset: 2,
     },
@@ -225,7 +220,7 @@ const NarrationVoiceRow = ({ id, label, voiceId, setVoiceId, options, playVoiceP
   </>;
 };
 
-const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScroll, setAutoScroll, themeChoice }: {
+const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScroll, setAutoScroll }: {
   options: NarrationOptions
   settings: NarrationListenerSettings
   onApply: (settings: NarrationListenerSettings) => void
@@ -233,8 +228,6 @@ const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScrol
   onClose: () => void
   autoScroll: boolean
   setAutoScroll: (autoScroll: boolean) => void
-  /** Which look the floating player has. Null while the player is docked, which looks the same whichever it is. */
-  themeChoice: NarrationPlayerThemeChoice|null
 }) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
@@ -247,14 +240,6 @@ const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScrol
     const previewAudio = new Audio(previewUrl);
     previewAudioRef.current = previewAudio;
     void previewAudio.play();
-  };
-
-  const chooseTheme = (value: string) => {
-    const chosenTheme = parseNarrationPlayerTheme(value);
-    if (!themeChoice || !chosenTheme) {
-      throw new Error(`Can't change the player's theme to ${value}`);
-    }
-    themeChoice.setTheme(chosenTheme);
   };
 
   return <div className={classes.root}>
@@ -295,19 +280,6 @@ const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScrol
         onChange={event => setDraft({ ...draft, modelId: event.target.value })}
       >
         {models.map(model => <option key={model.modelId} value={model.modelId}>{model.name}</option>)}
-      </select>
-      <span />
-    </>}
-
-    {themeChoice && userIsAdmin(currentUser) && <>
-      <label className={classes.label} htmlFor="narration-theme">Style (Admin)</label>
-      <select
-        id="narration-theme"
-        className={classes.select}
-        value={themeChoice.theme}
-        onChange={event => chooseTheme(event.target.value)}
-      >
-        {narrationPlayerThemes.map(theme => <option key={theme} value={theme}>{capitalize(theme)}</option>)}
       </select>
       <span />
     </>}

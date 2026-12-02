@@ -15,33 +15,12 @@ const FLOATING_WIDTH = RIGHT_COLUMN_WIDTH_WITH_SIDENOTES - (2 * NARRATION_PLAYER
 
 /** The height of the part of the scrubber that takes clicks, which is taller than the rail drawn inside it */
 const SCRUBBER_HEIGHT = 20;
+/** The diameter of the scrubber's thumb */
+export const NARRATION_SCRUBBER_THUMB_SIZE = 12;
 
 function shadowColor(lightModeAlpha: number, darkModeAlpha: number): string {
   return `light-dark(rgba(0,0,0,${lightModeAlpha}),rgba(0,0,0,${darkModeAlpha}))`;
 }
-
-/** The same translucent white whether or not the site is in dark mode, for things drawn on a surface that's always dark */
-function alwaysWhiteAlpha(alpha: number): string {
-  return `light-dark(rgba(255,255,255,${alpha}),rgba(255,255,255,${alpha}))`;
-}
-
-/**
- * The scrubber is a range input with the browser's own drawing of it turned
- * off, on top of a rail that's drawn separately. Only its thumb is visible.
- * Chrome and Firefox name the parts differently, and a rule that names both
- * is ignored by each, so each part is styled twice.
- */
-const scrubberThumb = {
-  appearance: "none",
-  boxSizing: "border-box",
-  width: "var(--narration-thumb-width)",
-  height: "var(--narration-thumb-height)",
-  border: "none",
-  borderRadius: "var(--narration-thumb-radius)",
-  background: "var(--narration-thumb-color)",
-  opacity: "var(--narration-thumb-rest-opacity)",
-  transition: "opacity 120ms ease-out",
-};
 
 const scrubberTrack = {
   height: SCRUBBER_HEIGHT,
@@ -51,31 +30,19 @@ const scrubberTrack = {
 
 export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: ThemeType) => {
   const floating = theme.breakpoints.up(NARRATION_PLAYER_FLOATING_BREAKPOINT);
-  const ink = theme.palette.grey[900];
-  const primaryTint = (percent: number) => `color-mix(in srgb, ${theme.palette.primary.main} ${percent}%, transparent)`;
 
-  // The times go under the two ends of the scrubber, rather than beside it
-  const timesBelowScrubber = {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gridTemplateAreas: `"scrubber scrubber" "elapsed duration"`,
-    gap: 0,
-    "& $scrubber": {
-      gridArea: "scrubber",
-    },
-    "& $time": {
-      minWidth: 0,
-      fontSize: 11,
-      lineHeight: "14px",
-    },
-    "& $elapsed": {
-      gridArea: "elapsed",
-      justifySelf: "start",
-    },
-    "& $duration": {
-      gridArea: "duration",
-      justifySelf: "end",
-    },
+  // The scrubber is a range input with the browser's own drawing of it turned
+  // off, on top of a rail that's drawn separately. Only its thumb is visible.
+  // Chrome and Firefox name the parts differently, and a rule that names both
+  // is ignored by each, so each part is styled twice.
+  const scrubberThumb = {
+    appearance: "none",
+    boxSizing: "border-box",
+    width: NARRATION_SCRUBBER_THUMB_SIZE,
+    height: NARRATION_SCRUBBER_THUMB_SIZE,
+    border: "none",
+    borderRadius: "50%",
+    background: theme.palette.primary.main,
   };
 
   return {
@@ -85,33 +52,10 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         paddingBottom: narrationDockHeight,
       },
     },
-    // The colors and sizes that differ between themes are custom properties,
-    // which the settings panel uses too. These are the ones that the docked
-    // player has: the themes are of the floating player only.
     root: {
-      "--narration-text": theme.palette.text.normal,
-      "--narration-dim": theme.palette.text.dim,
-      "--narration-icon": theme.palette.icon.dim,
-      "--narration-accent": theme.palette.primary.main,
-      "--narration-on-accent": theme.palette.text.alwaysWhite,
-      "--narration-rail": theme.palette.greyAlpha(0.14),
-      "--narration-hover": theme.palette.greyAlpha(0.07),
-      "--narration-play-bg": theme.palette.primary.main,
-      "--narration-play-hover-bg": theme.palette.primary.dark,
-      "--narration-play-fg": theme.palette.text.alwaysWhite,
-      "--narration-control-bg": theme.palette.greyAlpha(0.06),
-      "--narration-control-hover-bg": theme.palette.greyAlpha(0.11),
-      "--narration-divider": theme.palette.greyAlpha(0.1),
-      "--narration-rail-height": "4px",
-      "--narration-thumb-width": "12px",
-      "--narration-thumb-height": "12px",
-      "--narration-thumb-radius": "50%",
-      "--narration-thumb-color": theme.palette.primary.main,
-      "--narration-thumb-rest-opacity": 1,
-
       fontFamily: theme.palette.fonts.sansSerifStack,
       fontSize: 13,
-      color: "var(--narration-text)",
+      color: theme.palette.text.normal,
 
       // LWPostsPageHeader puts the player in a strip down the right-hand edge
       // of the page, which starts under the buttons at the top of the post.
@@ -131,6 +75,10 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         // settings open
         display: "flex",
         flexDirection: "column",
+        background: theme.palette.panelBackground.default,
+        border: theme.palette.greyBorder("1px", 0.09),
+        borderRadius: 14,
+        boxShadow: `0 1px 2px ${shadowColor(0.06, 0.4)}, 0 12px 32px ${shadowColor(0.12, 0.5)}`,
       },
 
       // Docked across the bottom of the screen, looking like the bottom bar
@@ -149,8 +97,10 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         transition: "transform 200ms ease-in-out",
       },
     },
-    // The timeline has a row to itself, above the buttons, unless there's room
-    // for it between them.
+    // Docked, the timeline has a row to itself, above the buttons, unless
+    // there's room for it between them. Floating, it's above them too, and the
+    // play button is in the middle of the row below, with the speed at one
+    // side of it and the settings and close buttons at the other.
     controls: {
       display: "flex",
       flexWrap: "wrap",
@@ -158,17 +108,37 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       columnGap: 6,
       rowGap: 2,
       padding: "8px 12px",
+      [floating]: {
+        display: "grid",
+        gridTemplateColumns: "1fr auto 1fr",
+        gridTemplateAreas: `"timeline timeline timeline" "speed transport tools"`,
+        rowGap: 4,
+        padding: "12px 12px 10px",
+      },
     },
     transport: {
       display: "flex",
       alignItems: "center",
       gap: 6,
+      [floating]: {
+        gridArea: "transport",
+        gap: 8,
+      },
     },
     tools: {
       display: "flex",
       alignItems: "center",
       gap: 2,
+      [floating]: {
+        gridArea: "tools",
+        justifySelf: "end",
+        "& $iconButton": {
+          width: 30,
+          height: 30,
+        },
+      },
     },
+    // Floating, the times go under the two ends of the scrubber, rather than beside it
     timeline: {
       display: "flex",
       alignItems: "center",
@@ -180,6 +150,13 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         order: 0,
         flex: "1 1 0",
       },
+      [floating]: {
+        gridArea: "timeline",
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        gridTemplateAreas: `"scrubber scrubber" "elapsed duration"`,
+        gap: 0,
+      },
     },
     iconButton: {
       display: "flex",
@@ -190,15 +167,15 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       height: 32,
       padding: 0,
       fontFamily: "inherit",
-      color: "var(--narration-icon)",
+      color: theme.palette.icon.dim,
       background: "transparent",
       border: "none",
       borderRadius: "50%",
       cursor: "pointer",
       transition: "background 120ms ease-out, color 120ms ease-out",
       "&:hover:not(:disabled)": {
-        color: "var(--narration-text)",
-        background: "var(--narration-hover)",
+        color: theme.palette.text.normal,
+        background: theme.palette.greyAlpha(0.07),
       },
       "&:disabled": {
         opacity: 0.4,
@@ -215,17 +192,27 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         height: 24,
       },
     },
-    skipBack: {},
-    skipForward: {},
     playButton: {
-      color: "var(--narration-play-fg)",
-      background: "var(--narration-play-bg)",
+      color: theme.palette.text.alwaysWhite,
+      background: theme.palette.primary.main,
       "&:hover:not(:disabled)": {
-        color: "var(--narration-play-fg)",
-        background: "var(--narration-play-hover-bg)",
+        color: theme.palette.text.alwaysWhite,
+        background: theme.palette.primary.dark,
       },
+      // The loading indicator's own white turns dark in dark mode, which the
+      // button doesn't
       "& $playButtonSpinner div": {
-        backgroundColor: "var(--narration-play-fg)",
+        backgroundColor: theme.palette.text.alwaysWhite,
+      },
+      [floating]: {
+        "&$iconButton": {
+          width: 38,
+          height: 38,
+        },
+        "&$iconButton svg": {
+          width: 22,
+          height: 22,
+        },
       },
     },
     // The circle that the three tips of the play icon's triangle lie on is
@@ -241,32 +228,50 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       fontSize: 12,
       textAlign: "center",
       fontVariantNumeric: "tabular-nums",
-      color: "var(--narration-dim)",
+      color: theme.palette.text.dim,
+      [floating]: {
+        minWidth: 0,
+        fontSize: 11,
+        lineHeight: "14px",
+      },
     },
-    elapsed: {},
-    duration: {},
+    elapsed: {
+      [floating]: {
+        gridArea: "elapsed",
+        justifySelf: "start",
+      },
+    },
+    duration: {
+      [floating]: {
+        gridArea: "duration",
+        justifySelf: "end",
+      },
+    },
     scrubber: {
       position: "relative",
       flexGrow: 1,
       minWidth: 60,
       height: SCRUBBER_HEIGHT,
+      [floating]: {
+        gridArea: "scrubber",
+      },
     },
     scrubberRail: {
       position: "absolute",
       left: 0,
       right: 0,
       top: "50%",
-      height: "var(--narration-rail-height)",
+      height: 4,
       transform: "translateY(-50%)",
       borderRadius: 999,
-      background: "var(--narration-rail)",
+      background: theme.palette.greyAlpha(0.14),
       overflow: "hidden",
       pointerEvents: "none",
     },
     scrubberFill: {
       height: "100%",
       borderRadius: "inherit",
-      background: "var(--narration-accent)",
+      background: theme.palette.primary.main,
     },
     scrubberInput: {
       position: "absolute",
@@ -282,7 +287,7 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         cursor: "default",
       },
       "&:focus-visible": {
-        outline: "2px solid var(--narration-accent)",
+        outline: `2px solid ${theme.palette.primary.main}`,
         outlineOffset: 2,
         borderRadius: 4,
       },
@@ -290,15 +295,9 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       "&::-moz-range-track": scrubberTrack,
       "&::-webkit-slider-thumb": {
         ...scrubberThumb,
-        marginTop: `calc((${SCRUBBER_HEIGHT}px - var(--narration-thumb-height)) / 2)`,
+        marginTop: (SCRUBBER_HEIGHT - NARRATION_SCRUBBER_THUMB_SIZE) / 2,
       },
       "&::-moz-range-thumb": scrubberThumb,
-      "&:hover::-webkit-slider-thumb, &:focus-visible::-webkit-slider-thumb": {
-        opacity: 1,
-      },
-      "&:hover::-moz-range-thumb, &:focus-visible::-moz-range-thumb": {
-        opacity: 1,
-      },
       "&:disabled::-webkit-slider-thumb": {
         opacity: 0,
       },
@@ -323,26 +322,34 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       fontVariantNumeric: "tabular-nums",
       textAlign: "center",
       textAlignLast: "center",
-      color: "var(--narration-text)",
-      background: "var(--narration-control-bg)",
+      color: theme.palette.text.normal,
+      background: theme.palette.greyAlpha(0.06),
       border: "none",
       borderRadius: 999,
       cursor: "pointer",
       transition: "background 120ms ease-out",
       "&:hover": {
-        background: "var(--narration-control-hover-bg)",
+        background: theme.palette.greyAlpha(0.11),
       },
       [narrationPlayerHasRoom(theme)]: {
+        marginLeft: 0,
+      },
+      [floating]: {
+        gridArea: "speed",
+        justifySelf: "start",
         marginLeft: 0,
       },
     },
     nowReading: {
       padding: "8px 16px 0",
       fontSize: 12,
-      color: "var(--narration-dim)",
+      color: theme.palette.text.dim,
       overflow: "hidden",
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
+      [floating]: {
+        padding: "10px 12px 0",
+      },
     },
     // Takes the place of the play button's icon while there's something to
     // wait for. The site's loading indicator is wider than the button, so it's
@@ -364,391 +371,6 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       padding: "0 16px 8px",
       color: theme.palette.text.error2,
       overflowWrap: "anywhere",
-    },
-
-    // The themes: see narrationPlayerThemes.ts. Each is a class on the root.
-
-    // A plain card. The play button is in the middle, under the scrubber.
-    paper: {
-      [floating]: {
-        background: theme.palette.panelBackground.default,
-        border: `1px solid ${theme.palette.greyAlpha(0.09)}`,
-        borderRadius: 14,
-        boxShadow: `0 1px 2px ${shadowColor(0.06, 0.4)}, 0 12px 32px ${shadowColor(0.12, 0.5)}`,
-        "& $controls": {
-          display: "grid",
-          gridTemplateColumns: "1fr auto 1fr",
-          gridTemplateAreas: `"timeline timeline timeline" "speed transport tools"`,
-          rowGap: 4,
-          padding: "12px 12px 10px",
-        },
-        "& $timeline": {
-          gridArea: "timeline",
-          ...timesBelowScrubber,
-        },
-        "& $transport": {
-          gridArea: "transport",
-          gap: 8,
-        },
-        "& $rateSelect": {
-          gridArea: "speed",
-          justifySelf: "start",
-          marginLeft: 0,
-        },
-        "& $tools": {
-          gridArea: "tools",
-          justifySelf: "end",
-        },
-        "& $tools $iconButton": {
-          width: 30,
-          height: 30,
-        },
-        "& $nowReading": {
-          padding: "10px 12px 0",
-        },
-        "& $iconButton$playButton": {
-          width: 38,
-          height: 38,
-          "& svg": {
-            width: 22,
-            height: 22,
-          },
-        },
-      },
-    },
-
-    // Frosted glass, with a big play button at the left and no color
-    glass: {
-      [floating]: {
-        "--narration-accent": ink,
-        "--narration-on-accent": theme.palette.grey[0],
-        "--narration-thumb-color": ink,
-        "--narration-play-bg": ink,
-        "--narration-play-hover-bg": theme.palette.grey[1000],
-        "--narration-play-fg": theme.palette.grey[0],
-        "--narration-rail": theme.palette.greyAlpha(0.13),
-        "--narration-rail-height": "6px",
-        "--narration-thumb-width": "14px",
-        "--narration-thumb-height": "14px",
-        "--narration-thumb-rest-opacity": 0,
-        "--narration-control-bg": theme.palette.greyAlpha(0.07),
-        "--narration-control-hover-bg": theme.palette.greyAlpha(0.13),
-        background: "light-dark(rgba(255,255,255,.64),rgba(44,44,44,.6))",
-        backdropFilter: "blur(22px) saturate(180%)",
-        WebkitBackdropFilter: "blur(22px) saturate(180%)",
-        border: "1px solid light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14))",
-        borderRadius: 22,
-        boxShadow: `0 0 0 0.5px ${shadowColor(0.16, 0.7)}, 0 18px 44px ${shadowColor(0.18, 0.55)}`,
-        "& $controls": {
-          display: "grid",
-          gridTemplateColumns: "auto auto auto 1fr auto auto",
-          gridTemplateAreas: `"play timeline timeline timeline timeline timeline" "play back forward . speed tools"`,
-          columnGap: 2,
-          rowGap: 2,
-          padding: "12px 12px 8px",
-        },
-        "& $transport": {
-          display: "contents",
-        },
-        "& $iconButton": {
-          width: 28,
-          height: 28,
-          "& svg": {
-            width: 18,
-            height: 18,
-          },
-        },
-        "& $iconButton$skipButton svg": {
-          width: 22,
-          height: 22,
-        },
-        "& $skipBack": {
-          gridArea: "back",
-        },
-        "& $skipForward": {
-          gridArea: "forward",
-        },
-        "& $iconButton$playButton": {
-          gridArea: "play",
-          width: 50,
-          height: 50,
-          marginRight: 10,
-          "& svg": {
-            width: 26,
-            height: 26,
-          },
-        },
-        "& $timeline": {
-          gridArea: "timeline",
-          ...timesBelowScrubber,
-        },
-        "& $rateSelect": {
-          gridArea: "speed",
-          marginLeft: 0,
-        },
-        "& $tools": {
-          gridArea: "tools",
-        },
-      },
-    },
-
-    // Dark whatever the page is, in a single row. The scrubber is the bottom
-    // edge of the card, and gets thicker under the pointer instead of having
-    // a thumb.
-    ink: {
-      [floating]: {
-        "--narration-text": alwaysWhiteAlpha(0.94),
-        "--narration-dim": alwaysWhiteAlpha(0.58),
-        "--narration-icon": alwaysWhiteAlpha(0.76),
-        "--narration-accent": theme.palette.primary.light,
-        "--narration-on-accent": "light-dark(#161716,#161716)",
-        "--narration-rail": alwaysWhiteAlpha(0.16),
-        "--narration-hover": alwaysWhiteAlpha(0.12),
-        "--narration-play-bg": alwaysWhiteAlpha(1),
-        "--narration-play-hover-bg": alwaysWhiteAlpha(0.84),
-        "--narration-play-fg": "light-dark(#161716,#161716)",
-        "--narration-control-bg": alwaysWhiteAlpha(0.1),
-        "--narration-control-hover-bg": alwaysWhiteAlpha(0.2),
-        "--narration-divider": alwaysWhiteAlpha(0.12),
-        "--narration-rail-height": "3px",
-        "--narration-thumb-width": "2px",
-        background: "light-dark(#1b1d1c,#373a38)",
-        border: "1px solid light-dark(rgba(255,255,255,0),rgba(255,255,255,.1))",
-        borderRadius: 16,
-        boxShadow: `0 10px 30px ${shadowColor(0.28, 0.6)}`,
-        overflow: "hidden",
-        "& $controls": {
-          display: "grid",
-          gridTemplateColumns: "auto auto 1fr auto auto",
-          gridTemplateAreas: `"transport elapsed . speed tools" "transport duration . speed tools" "scrubber scrubber scrubber scrubber scrubber"`,
-          columnGap: 6,
-          rowGap: 0,
-          padding: "10px 10px 0",
-        },
-        "& $transport": {
-          gridArea: "transport",
-          gap: 2,
-        },
-        "& $iconButton": {
-          width: 26,
-          height: 26,
-          "& svg": {
-            width: 18,
-            height: 18,
-          },
-        },
-        "& $iconButton$skipButton svg": {
-          width: 22,
-          height: 22,
-        },
-        "& $iconButton$playButton": {
-          width: 32,
-          height: 32,
-        },
-        "& $timeline": {
-          display: "contents",
-        },
-        "& $time": {
-          minWidth: 0,
-          fontSize: 11,
-          lineHeight: "13px",
-          textAlign: "left",
-        },
-        "& $elapsed": {
-          gridArea: "elapsed",
-          alignSelf: "end",
-          color: "var(--narration-text)",
-        },
-        "& $duration": {
-          gridArea: "duration",
-          alignSelf: "start",
-        },
-        "& $scrubber": {
-          gridArea: "scrubber",
-          height: 12,
-          margin: "0 -10px",
-        },
-        "& $scrubberRail": {
-          top: "auto",
-          bottom: 0,
-          transform: "none",
-          borderRadius: 0,
-          transition: "height 120ms ease-out",
-        },
-        "& $scrubber:hover $scrubberRail, & $scrubber:focus-within $scrubberRail": {
-          height: 7,
-        },
-        "& $scrubberFill": {
-          borderRadius: 0,
-        },
-        "& $scrubberInput": {
-          opacity: 0,
-        },
-        "& $rateSelect": {
-          gridArea: "speed",
-          marginLeft: 0,
-          padding: "5px 6px",
-        },
-        "& $tools": {
-          gridArea: "tools",
-          gap: 0,
-        },
-      },
-    },
-
-    // Flat, and set like the page it's beside: serif numerals, a hairline
-    // for the scrubber, and bare glyphs for buttons
-    margin: {
-      [floating]: {
-        "--narration-accent": ink,
-        "--narration-on-accent": theme.palette.grey[0],
-        "--narration-thumb-color": ink,
-        "--narration-rail": theme.palette.greyAlpha(0.16),
-        "--narration-rail-height": "2px",
-        "--narration-thumb-width": "9px",
-        "--narration-thumb-height": "9px",
-        "--narration-hover": "transparent",
-        "--narration-play-bg": "transparent",
-        "--narration-play-hover-bg": "transparent",
-        "--narration-play-fg": ink,
-        "--narration-control-bg": theme.palette.greyAlpha(0.05),
-        "--narration-control-hover-bg": theme.palette.greyAlpha(0.1),
-        background: theme.palette.background.pageActiveAreaBackground,
-        border: `1px solid ${theme.palette.greyAlpha(0.16)}`,
-        borderRadius: 2,
-        "& $controls": {
-          display: "grid",
-          gridTemplateColumns: "auto 1fr auto auto",
-          gridTemplateAreas: `"timeline timeline timeline timeline" "transport . speed tools"`,
-          columnGap: 2,
-          rowGap: 0,
-          padding: "10px 14px 4px",
-        },
-        "& $timeline": {
-          gridArea: "timeline",
-          gap: 10,
-        },
-        "& $time": {
-          minWidth: 0,
-          fontFamily: theme.palette.fonts.serifStack,
-          fontSize: 14,
-          color: "var(--narration-text)",
-        },
-        "& $transport": {
-          gridArea: "transport",
-          gap: 0,
-          marginLeft: -7,
-        },
-        "& $iconButton$playButton svg": {
-          width: 22,
-          height: 22,
-        },
-        "& $rateSelect": {
-          gridArea: "speed",
-          marginLeft: 0,
-          padding: "5px 6px",
-          fontFamily: theme.palette.fonts.serifStack,
-          fontSize: 14,
-          fontWeight: 400,
-          background: "transparent",
-          borderRadius: 2,
-          "&:hover": {
-            background: "var(--narration-control-hover-bg)",
-          },
-        },
-        "& $tools": {
-          gridArea: "tools",
-          gap: 0,
-          marginRight: -7,
-        },
-        "& $nowReading": {
-          padding: "10px 14px 0",
-          fontFamily: theme.palette.fonts.serifStack,
-          fontSize: 14,
-          fontStyle: "italic",
-        },
-      },
-    },
-
-    // Tinted with the site's green, with chunky rounded buttons and a thick
-    // scrubber that has a bar for a thumb
-    tonal: {
-      [floating]: {
-        "--narration-icon": `light-dark(${theme.palette.primary.dark},${theme.palette.primary.light})`,
-        "--narration-rail": primaryTint(22),
-        "--narration-rail-height": "8px",
-        "--narration-thumb-width": "4px",
-        "--narration-thumb-height": "20px",
-        "--narration-thumb-radius": "2px",
-        "--narration-thumb-color": `light-dark(${theme.palette.primary.dark},${theme.palette.primary.light})`,
-        "--narration-hover": primaryTint(16),
-        "--narration-control-bg": primaryTint(14),
-        "--narration-control-hover-bg": primaryTint(24),
-        "--narration-divider": primaryTint(22),
-        background: `color-mix(in srgb, ${theme.palette.primary.main} 11%, ${theme.palette.panelBackground.default})`,
-        borderRadius: 24,
-        boxShadow: `0 8px 24px ${shadowColor(0.13, 0.5)}`,
-        "& $controls": {
-          display: "grid",
-          gridTemplateColumns: "1fr auto 1fr",
-          gridTemplateAreas: `"transport transport tools" "scrubber scrubber scrubber" "elapsed speed duration"`,
-          columnGap: 6,
-          rowGap: 4,
-          padding: "14px 14px 10px",
-        },
-        "& $transport": {
-          gridArea: "transport",
-          gap: 6,
-        },
-        "& $iconButton$skipButton": {
-          width: 38,
-          height: 38,
-          borderRadius: 14,
-          background: "var(--narration-control-bg)",
-          "&:hover:not(:disabled)": {
-            background: "var(--narration-control-hover-bg)",
-          },
-        },
-        "& $iconButton$playButton": {
-          width: 58,
-          height: 38,
-          borderRadius: 19,
-          "& svg": {
-            width: 22,
-            height: 22,
-          },
-        },
-        "& $tools": {
-          gridArea: "tools",
-          justifySelf: "end",
-        },
-        "& $timeline": {
-          display: "contents",
-        },
-        "& $scrubber": {
-          gridArea: "scrubber",
-          marginTop: 4,
-        },
-        "& $time": {
-          minWidth: 0,
-          fontSize: 11,
-        },
-        "& $elapsed": {
-          gridArea: "elapsed",
-          justifySelf: "start",
-        },
-        "& $duration": {
-          gridArea: "duration",
-          justifySelf: "end",
-        },
-        "& $rateSelect": {
-          gridArea: "speed",
-          marginLeft: 0,
-        },
-        "& $nowReading": {
-          padding: "12px 14px 0",
-        },
-      },
     },
   };
 });
