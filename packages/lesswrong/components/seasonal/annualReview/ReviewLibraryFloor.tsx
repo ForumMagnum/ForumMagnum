@@ -106,7 +106,7 @@ function cardTier(category: LibraryExhibit['category']): CardTier {
 }
 
 export function exhibitShowsKarma(category: LibraryExhibit['category']) {
-  return category === 'archive' || category === 'sequences';
+  return category === 'archive';
 }
 
 function categoryLabel(category: LibraryExhibit['category']) {
