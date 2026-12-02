@@ -576,9 +576,6 @@ export const routeTrie = {
             "conversations": "conversations"
           }
         },
-        "reviewLibraryTicket": {
-          "hasRoute": true
-        },
         "search": {
           "staticChildren": {
             "userFacets": {
@@ -673,7 +670,6 @@ export const routeTrie = {
         "notificationevents": "notificationEvents",
         "registerclientid": "registerClientId",
         "research": "research",
-        "reviewlibraryticket": "reviewLibraryTicket",
         "search": "search",
         "sendllmchat": "sendLlmChat",
         "streamgraphql": "streamGraphql",
@@ -1279,9 +1275,6 @@ export const routeTrie = {
         }
       }
     },
-    "reviewLibraryLogin": {
-      "hasPage": true
-    },
     "reviewVoting": {
       "dynamicChild": {
         "paramName": "year",
@@ -1562,7 +1555,6 @@ export const routeTrie = {
     "resendverificationemail": "resendVerificationEmail",
     "resetpassword": "resetPassword",
     "reviewadmin": "reviewAdmin",
-    "reviewlibrarylogin": "reviewLibraryLogin",
     "reviewvoting": "reviewVoting",
     "reviews": "reviews",
     "revisions": "revisions",

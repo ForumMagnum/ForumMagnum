@@ -23,7 +23,6 @@ export const isSunshineSidebarRoute = (pathname: string) => pathnameMatchesRoute
 
 export const isStandaloneRoute = (pathname: string) => pathnameMatchesAnyOf(pathname, [
   '/crosspostLogin',
-  '/reviewLibraryLogin',
   '/groups-map'
 ]);
 

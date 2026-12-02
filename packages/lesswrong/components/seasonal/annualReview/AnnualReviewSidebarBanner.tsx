@@ -3,7 +3,6 @@ import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { isHomeRoute, isRouteWithLeftNavigationColumn } from '@/lib/routeChecks';
 import { getReviewPhase, REVIEW_YEAR } from '@/lib/reviewUtils';
 import type { ForumTypeString } from '@/lib/instanceSettings';
-import { useLocation } from '@/lib/routeUtil';
 import { allPostsParams } from '@/lib/collections/posts/helpers';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
@@ -18,14 +17,9 @@ import classNames from 'classnames';
 import LWTooltip from '@/components/common/LWTooltip';
 import qs from 'qs';
 import { breakpoints } from '@/lib/breakpoints';
-import { muralWidth, muralHeights, perspectiveStripHeights, type LibraryView } from './reviewLibraryArt';
-import { ReviewLibraryFloors } from './ReviewLibraryFloor';
-import ReviewLibraryGalleries from './ReviewLibraryGalleries';
 import OffsetReviewLibrary from './OffsetReviewLibrary';
 import { ReviewLibraryWanderer } from './ReviewLibraryWanderer';
 
-const paintingStripHeight = 2048;
-const crownEdgeFade = 'linear-gradient(to right, transparent 2%, rgba(0,0,0,.04) 6%, rgba(0,0,0,.25) 13%, rgba(0,0,0,.65) 23%, #000 37%)';
 const leftEdgeFade = 'linear-gradient(to right, transparent, rgba(0,0,0,.08) 5%, rgba(0,0,0,.32) 13%, rgba(0,0,0,.72) 23%, #000 36%)';
 
 type LibraryPhase = 'NOMINATIONS' | 'REVIEWS' | 'VOTING';
@@ -67,54 +61,28 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     gridArea: 'imageGap', minWidth: 0, alignSelf: 'start', containerType: 'inline-size',
     [breakpoints.down(1200)]: { display: 'none' },
   },
-  composition: { maxWidth: 960, marginLeft: 'auto' },
-  blockoutLink: { display: 'block', overflow: 'hidden' },
-  blockoutImage: {
-    display: 'block', position: 'relative', left: '50%', transform: 'translateX(-50%)',
-    width: 'min(107cqw, 50.8svh)', maxWidth: 'none', height: 'auto',
-  },
-  crown: {
-    position: 'relative', containerType: 'inline-size',
-    maxWidth: 'none',
-    '& $library': {
-      maxWidth: 'min(960px, calc((100svh - var(--header-height)) * .55))', marginLeft: 'auto',
-      containerType: 'inline-size',
-    },
+  composition: {
+    position: 'relative', containerType: 'inline-size', width: '100%', marginLeft: 'auto',
     backgroundColor: 'var(--page-background)',
-    '& $paintedStrip': { maskImage: crownEdgeFade },
-    '& $paintedStrip:first-child': {
-      maskImage: `${crownEdgeFade}, radial-gradient(ellipse 50% 24% at 52% 2%, #000 70%, transparent)`,
-      maskComposite: 'add',
-    },
-    '&& $intro': {
+    '--offset-library-edge': leftEdgeFade,
+    '& $intro': {
       backgroundColor: 'transparent !important',
       position: 'absolute', inset: '1in 0 auto', zIndex: 3, textAlign: 'center',
       padding: 'clamp(14px, 3.6cqw, 30px) 5%', colorScheme: 'light', color: ink,
       pointerEvents: 'none', '& a, & $guidance': { pointerEvents: 'auto' },
     },
   },
-  offsetTower: {
-    '--offset-library-edge': leftEdgeFade,
-    '& $paintedStrip:first-child': { maskImage: leftEdgeFade, maskComposite: 'add' },
-    '& $library::after': {
-      background: `linear-gradient(to bottom, transparent, ${paperWash(.9)} 100vh)`,
-    },
-    '& $library::before': {
+  wanderer: { maskImage: leftEdgeFade },
+  library: {
+    position: 'relative', isolation: 'isolate', colorScheme: 'light', containerType: 'inline-size',
+    '&::before': {
       content: '""', position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
       background: `radial-gradient(ellipse 44cqw 130px at 48% calc(1in + 75px), ${paperWash(.93)} 0%, ${paperWash(.88)} 50%, ${paperWash(.5)} 78%, transparent)`,
     },
-  },
-  wanderer: { maskImage: leftEdgeFade },
-  galleries: {
-    width: '100%',
-    '&& $library': { width: '100%', maxWidth: 'none', margin: 0 },
-  },
-  library: {
-    position: 'relative', isolation: 'isolate', colorScheme: 'light',
     '&::after': {
       content: '""', position: 'absolute', top: 'min(100vh, calc(100% - 8cqw))', bottom: 0, width: '100%',
       zIndex: 1, pointerEvents: 'none',
-      background: 'linear-gradient(to bottom, transparent, var(--page-background))',
+      background: `linear-gradient(to bottom, transparent, ${paperWash(.9)} 100vh)`,
       transition: 'opacity 260ms ease-out',
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
@@ -126,13 +94,7 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     '& picture, & img': { display: 'block', width: '100%' },
     '& img': { height: 'auto' },
   },
-  paintedStrip: {
-    maskImage: leftEdgeFade,
-    '&:first-child': {
-      maskImage: `${leftEdgeFade}, linear-gradient(to bottom, transparent, #000 clamp(36px, 12cqw, 84px))`,
-      maskComposite: 'intersect',
-    },
-  },
+  paintedStrip: { maskImage: leftEdgeFade },
   intro: {
     position: 'relative', padding: 'clamp(18px, 4.2cqw, 38px) 5% clamp(16px, 3.8cqw, 32px)',
     display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
@@ -174,26 +136,6 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     '&:hover, &:focus-visible': { opacity: 1 },
   },
 }), { allowNonThemeColors: true });
-
-function LibraryPainting({view}: {view: LibraryView}) {
-  const classes = useStyles(styles);
-  const height = muralHeights[view];
-  const stripHeight = view === 'elevation' ? height : paintingStripHeight;
-  const stripHeights = view === 'perspective' ? perspectiveStripHeights :
-    Array.from({length: Math.ceil(height / stripHeight)}, (_, i) => Math.min(stripHeight, height - (i * stripHeight)));
-  return <div className={classes.painting} role="img"
-    aria-label="A multistorey library. Descend through the Annual Review galleries and the book-lined archives of 2017 through 2006 to the works that inspired Eliezer Yudkowsky.">
-    {stripHeights.map((imageHeight, index) => {
-      const file = view === 'elevation' ? view : `${view}/${index}`;
-      return <picture key={file} className={classes.paintedStrip}>
-        <source media="(min-width: 1200px)" srcSet={`/annual-review/2025/${file}.webp`} />
-        <img loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt=""
-          src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
-          width={muralWidth} height={imageHeight} />
-      </picture>;
-    })}
-  </div>;
-}
 
 const reviewVoteProgressQuery = gql(`
   query ReviewLibraryVoteProgress($selector: ReviewVoteSelector!, $limit: Int) {
@@ -239,18 +181,6 @@ function PhaseProgress({phase}: {phase: LibraryPhase}) {
   return <DiscussionProgress />;
 }
 
-function reviewLibraryView(reviewArt: string | undefined): LibraryView | 'galleries' | 'blockout' | 'offsetTower' {
-  switch (reviewArt) {
-    case 'blockout': return 'blockout';
-    case 'legacy-birdseye': return 'birdseye';
-    case 'galleries': return 'galleries';
-    case 'elevation': return 'elevation';
-    case 'isometric': return 'isometric';
-    case 'graphite': return 'perspective';
-    default: return 'offsetTower';
-  }
-}
-
 function usePointerWithin(node: React.RefObject<HTMLDivElement | null>) {
   const [within, setWithin] = useState(false);
   useEffect(() => {
@@ -272,11 +202,11 @@ function usePointerWithin(node: React.RefObject<HTMLDivElement | null>) {
   return within;
 }
 
-function LibraryFrame({style, children}: {style?: React.CSSProperties, children: React.ReactNode}) {
+function LibraryFrame({children}: {children: React.ReactNode}) {
   const classes = useStyles(styles);
   const node = useRef<HTMLDivElement>(null);
   const pointerWithin = usePointerWithin(node);
-  return <div ref={node} className={classNames(classes.library, pointerWithin && classes.pointerWithin)} style={style}>
+  return <div ref={node} className={classNames(classes.library, pointerWithin && classes.pointerWithin)}>
     {children}
   </div>;
 }
@@ -285,9 +215,6 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
-  const { query } = useLocation();
-  const { reviewArt } = query;
-  const view = reviewLibraryView(reviewArt);
   const config = phases[phase];
   function participate(event: React.MouseEvent<HTMLAnchorElement>) {
     if (currentUser) return;
@@ -296,11 +223,7 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
   }
   return <AnalyticsContext pageSectionContext="AnnualReviewSidebarBanner">
     <aside className={classes.rail} aria-label="The LessWrong Review library">
-      <div className={classNames(classes.composition, {
-        [classes.crown]: view === 'perspective' || view === 'galleries' || view === 'offsetTower',
-        [classes.galleries]: view === 'galleries' || view === 'offsetTower',
-        [classes.offsetTower]: view === 'offsetTower',
-      })}>
+      <div className={classes.composition}>
         <header className={classes.intro}>
           <h2 className={classes.title}><a className={classes.titleLink} href={reviewAnnouncementHref}>The LessWrong Review</a></h2>
           <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
@@ -308,20 +231,9 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
             <a className={classes.invitation} href={config.href} onClick={participate}>{config.invitation}</a>
           </LWTooltip>
         </header>
-        {view === 'blockout' && <a className={classes.blockoutLink} href="/annual-review/2025/study/index.html"
-          aria-label="Inspect the ten-floor Review library in 3D">
-          <img className={classes.blockoutImage} src="/annual-review/2025/study/tower.webp" width={1024} height={6921}
-            alt="A cutaway of the library, from the 2027 scaffold down through ten floors to the 2018 entrance." />
-        </a>}
-        {view === 'offsetTower' && <LibraryFrame><ReviewLibraryWanderer className={classes.wanderer}>
+        <LibraryFrame><ReviewLibraryWanderer className={classes.wanderer}>
           <OffsetReviewLibrary paintingClassName={classes.painting} stripClassName={classes.paintedStrip} />
-        </ReviewLibraryWanderer></LibraryFrame>}
-        {view === 'galleries' && <LibraryFrame><ReviewLibraryGalleries /></LibraryFrame>}
-        {view !== 'blockout' && view !== 'galleries' && view !== 'offsetTower' &&
-          <LibraryFrame style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
-            <LibraryPainting view={view} />
-            <ReviewLibraryFloors view={view} />
-          </LibraryFrame>}
+        </ReviewLibraryWanderer></LibraryFrame>
       </div>
     </aside>
   </AnalyticsContext>;
