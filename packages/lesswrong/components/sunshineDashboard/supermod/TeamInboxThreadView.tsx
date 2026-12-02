@@ -38,23 +38,49 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     ...theme.typography.commentStyle,
     display: 'flex',
     flexDirection: 'column',
-    height: '100%',
+    height: 'calc(100vh - 64px)',
     overflow: 'hidden',
-  },
-  actionsSection: {
-    padding: 16,
-    borderBottom: theme.palette.border.normal,
     backgroundColor: theme.palette.background.paper,
+    [theme.breakpoints.down('sm')]: {
+      order: -1,
+      height: '75vh',
+      borderBottom: theme.palette.border.normal,
+    },
+  },
+  header: {
+    padding: '12px 16px',
+    borderBottom: theme.palette.border.normal,
     flexShrink: 0,
-    overflow: 'auto',
-    maxHeight: '50%',
   },
   title: {
-    margin: '0 0 12px',
+    margin: 0,
     fontSize: 16,
     fontWeight: 500,
     lineHeight: 1.4,
     overflowWrap: 'anywhere',
+  },
+  selector: {
+    ...theme.typography.commentStyle,
+    display: 'block',
+    width: '100%',
+    padding: 6,
+    fontSize: 14,
+    color: theme.palette.text.normal,
+    backgroundColor: theme.palette.background.paper,
+    border: theme.palette.border.normal,
+  },
+  thread: {
+    flex: 1,
+    minHeight: 0,
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  actionsSection: {
+    padding: 16,
+    marginBottom: 16,
+    border: theme.palette.border.normal,
+    borderRadius: 4,
+    backgroundColor: theme.palette.grey[50],
   },
   appealedContent: {
     display: 'flex',
@@ -70,6 +96,7 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
   buttonRow: {
     display: 'flex',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 8,
   },
   resolveNote: {
@@ -80,13 +107,6 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     fontSize: 13,
     padding: '6px 12px',
     minWidth: 'auto',
-  },
-  conversation: {
-    flex: 1,
-    minHeight: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: theme.palette.background.paper,
   },
   error: {
     color: theme.palette.error.main,
@@ -107,12 +127,6 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
   },
   keepOpenCheckbox: {
     padding: 0,
-  },
-  empty: {
-    padding: 40,
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-    fontSize: 14,
   },
 }));
 
@@ -173,8 +187,13 @@ const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo })
   </>;
 };
 
-const TeamInboxThreadView = ({ thread, currentUser, dispatch }: {
-  thread: TeamInboxThread | null;
+function getThreadLabel(thread: TeamInboxThread): string {
+  const title = thread.conversation.title ?? 'Untitled conversation';
+  return isTeamInboxThreadOpen(thread) ? title : `${title} (done)`;
+}
+
+const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
+  thread: TeamInboxThread;
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
@@ -184,12 +203,6 @@ const TeamInboxThreadView = ({ thread, currentUser, dispatch }: {
   const [updateAppeal, { loading: resolving }] = useMutation(UpdateRejectionAppealMutation);
   const [updateConversation, { loading: updatingConversation }] = useMutation(UpdateTeamInboxConversationMutation);
   const pending = resolving || updatingConversation;
-
-  if (!thread) {
-    return <div className={classes.root}>
-      <div className={classes.empty}>Select a conversation</div>
-    </div>;
-  }
 
   const { conversation, appeal } = thread;
 
@@ -248,55 +261,86 @@ const TeamInboxThreadView = ({ thread, currentUser, dispatch }: {
   };
 
   return (
-    <div className={classes.root}>
-      <div className={classes.actionsSection}>
-        {conversation.title && <h2 className={classes.title}>{conversation.title}</h2>}
-        {appeal && <AppealedContent appeal={appeal} />}
-        <div className={classes.buttonRow}>
-          {appeal && appeal.status === 'open'
-            ? <>
-              <Button
-                className={classes.button}
-                disabled={pending}
-                onClick={() => void resolveAppeal('approved')}
-              >
-                Approve and publish
-              </Button>
-              <Button
-                className={classes.button}
-                disabled={pending}
-                onClick={() => void resolveAppeal('denied')}
-              >
-                Dismiss
-              </Button>
-              <span className={classes.resolveNote}>Approving sends the user an automated message. Dismissing sends nothing.</span>
-            </>
-            : isOpen
-              ? <Button className={classes.button} disabled={pending} onClick={() => void setAwaitingModeratorReply(false, true)}>Mark done</Button>
-              : <>
-                <Button className={classes.button} disabled={pending} onClick={() => void setAwaitingModeratorReply(true, false)}>Reopen</Button>
-                <span className={classes.statusNote}>Done</span>
-              </>}
-        </div>
-        {error && <div className={classes.error} role="alert">{error}</div>}
-      </div>
-      <div className={classes.conversation} key={conversation._id}>
-        <ConversationContents
-          conversation={conversation}
-          currentUserId={currentUser._id}
-          onMessageSent={handleMessageSent}
-          editorAccessory={<label className={classes.keepOpenLabel}>
-            <Checkbox
-              className={classes.keepOpenCheckbox}
-              checked={keepOpenAfterReply}
-              onChange={() => setKeepOpenAfterReply(!keepOpenAfterReply)}
-              disableRipple
-            />
-            Keep open after replying
-          </label>}
-        />
-      </div>
+    <div className={classes.thread}>
+      <ConversationContents
+        conversation={conversation}
+        currentUserId={currentUser._id}
+        onMessageSent={handleMessageSent}
+        afterMessages={<div className={classes.actionsSection}>
+          {appeal && <AppealedContent appeal={appeal} />}
+          <div className={classes.buttonRow}>
+            {appeal && appeal.status === 'open'
+              ? <>
+                <Button
+                  className={classes.button}
+                  disabled={pending}
+                  onClick={() => void resolveAppeal('approved')}
+                >
+                  Approve and publish
+                </Button>
+                <Button
+                  className={classes.button}
+                  disabled={pending}
+                  onClick={() => void resolveAppeal('denied')}
+                >
+                  Dismiss
+                </Button>
+                <span className={classes.resolveNote}>Approving sends the user an automated message. Dismissing sends nothing.</span>
+              </>
+              : isOpen
+                ? <Button className={classes.button} disabled={pending} onClick={() => void setAwaitingModeratorReply(false, true)}>Mark done</Button>
+                : <>
+                  <Button className={classes.button} disabled={pending} onClick={() => void setAwaitingModeratorReply(true, false)}>Reopen</Button>
+                  <span className={classes.statusNote}>Done</span>
+                </>}
+          </div>
+          {error && <div className={classes.error} role="alert">{error}</div>}
+        </div>}
+        editorAccessory={<label className={classes.keepOpenLabel}>
+          <Checkbox
+            className={classes.keepOpenCheckbox}
+            checked={keepOpenAfterReply}
+            onChange={() => setKeepOpenAfterReply(!keepOpenAfterReply)}
+            disableRipple
+          />
+          Keep open after replying
+        </label>}
+      />
     </div>
+  );
+};
+
+/** A user's team inbox threads, one at a time */
+const TeamInboxThreadView = ({ threads, currentUser, dispatch }: {
+  threads: TeamInboxThread[];
+  currentUser: UsersCurrent;
+  dispatch: React.Dispatch<InboxAction>;
+}) => {
+  const classes = useStyles(styles);
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+  const selectedThread = threads.find(thread => thread.conversation._id === selectedConversationId) ?? threads[0];
+
+  return (
+    <section className={classes.root} aria-label="Conversation">
+      <div className={classes.header}>
+        {threads.length > 1
+          ? <select
+            className={classes.selector}
+            aria-label="Select conversation"
+            value={selectedThread.conversation._id}
+            onChange={event => setSelectedConversationId(event.target.value)}
+          >
+            {threads.map(thread => <option key={thread.conversation._id} value={thread.conversation._id}>{getThreadLabel(thread)}</option>)}
+          </select>
+          : <h2 className={classes.title}>{getThreadLabel(selectedThread)}</h2>}
+      </div>
+      <TeamInboxThreadContents
+        key={selectedThread.conversation._id}
+        thread={selectedThread}
+        currentUser={currentUser}
+        dispatch={dispatch}
+      />
+    </section>
   );
 };
 

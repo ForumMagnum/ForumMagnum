@@ -106,11 +106,13 @@ function keepScrollAnchoredAboveEditor(scrollEl: HTMLElement, editorEl: HTMLElem
   return () => observer.disconnect();
 }
 
-const ConversationContents = ({conversation, currentUserId, sendEmail = true, onMessageSent, editorAccessory}: {
+const ConversationContents = ({conversation, currentUserId, sendEmail = true, onMessageSent, afterMessages, editorAccessory}: {
   conversation: ConversationsList;
   currentUserId: string;
   sendEmail?: boolean;
   onMessageSent?: (message: messageListFragment) => void;
+  /** Shown at the end of the message history */
+  afterMessages?: React.ReactNode;
   /** Shown above the reply box */
   editorAccessory?: React.ReactNode;
 }) => {
@@ -219,6 +221,7 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
         </Link>
         <ConversationDetails conversation={conversation} hideOptions />
         {renderMessages()}
+        {afterMessages}
       </div>
       <div className={classes.editor} ref={editorRef}>
         {editorAccessory}

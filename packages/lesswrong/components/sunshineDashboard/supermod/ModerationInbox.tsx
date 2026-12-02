@@ -17,6 +17,7 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import ArrowBackIcon from '@/lib/vendor/@material-ui/icons/src/ArrowBack';
 import ModerationInboxList from './ModerationInboxList';
 import ModerationUserDetailView from './ModerationUserDetailView';
+import ModerationQueueUserDetailView from './ModerationQueueUserDetailView';
 import { useModeratedUserContents } from '@/components/hooks/useModeratedUserContents';
 import ModerationUserKeyboardHandler from './ModerationUserKeyboardHandler';
 import ModerationPostKeyboardHandler from './ModerationPostKeyboardHandler';
@@ -24,7 +25,7 @@ import Loading from '@/components/vulcan-core/Loading';
 import groupBy from 'lodash/groupBy';
 import sumBy from 'lodash/sumBy';
 import { getUserReviewGroup, type TabId } from './groupings';
-import { createInitialInboxState, getOrderedGroups, getVisibleTabsInOrder, inboxStateReducer, isUserTab } from './inboxReducer';
+import { createInitialInboxState, getOrderedGroups, getVisibleTabsInOrder, inboxStateReducer, isDetailViewOpen, isUserTab } from './inboxReducer';
 import { getModerationQueueSnapshot, type ModerationQueueSnapshot } from './moderationQueue';
 import ModerationTabs, { type TabInfo } from './ModerationTabs';
 import { UNDO_QUEUE_DURATION } from './constants';
@@ -36,12 +37,12 @@ import CurationPostView from './CurationView';
 import CurationKeyboardHandler from './CurationKeyboardHandler';
 import ModerationUndoHistory from './ModerationUndoHistory';
 import TeamInboxThreadView from './TeamInboxThreadView';
-import TeamInboxContentPane from './TeamInboxContentPane';
+import TeamInboxKeyboardHandler from './TeamInboxKeyboardHandler';
 import ModerationReportView from './ModerationReportView';
 import ModerationReportKeyboardHandler from './ModerationReportKeyboardHandler';
 import ModerationTagView from './ModerationTagView';
 import ModerationTagKeyboardHandler from './ModerationTagKeyboardHandler';
-import { getTeamInboxThreads, type TeamInboxThread } from './teamInboxThreads';
+import { getTeamInboxThreads, getTeamInboxUsers, groupTeamInboxThreadsByUser, type TeamInboxThread } from './teamInboxThreads';
 import { hideScrollBars } from '@/themes/styleUtils';
 import { ConcurrentModeratorChangesContext, useConcurrentModeratorChanges } from './useConcurrentModeratorChanges';
 
@@ -173,30 +174,6 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
       flexDirection: 'column',
       overflowY: 'auto',
     },
-  },
-  teamInboxLayout: {
-    overflowX: 'auto',
-    '& > $leftPanel': {
-      flex: '0 0 360px',
-      [theme.breakpoints.down('sm')]: {
-        flex: '0 0 100%',
-      },
-    },
-    [theme.breakpoints.down('sm')]: {
-      overflowX: 'hidden',
-    },
-  },
-  teamInboxThreadPanel: {
-    flex: 1,
-    minWidth: 360,
-    overflow: 'hidden',
-    borderRight: theme.palette.border.normal,
-  },
-  teamInboxContentPanel: {
-    flex: 1,
-    minWidth: 400,
-    display: 'flex',
-    overflow: 'hidden',
   },
   leftPanel: {
     flex: 1,
@@ -405,9 +382,14 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const curationNoticeCount = useMemo(() => sumBy(state.curationPosts, p => p.curationNotices?.length ?? 0), [state.curationPosts]);
 
+  const { openUsers: teamInboxUsers, doneUsers: doneTeamInboxUsers } = useMemo(
+    () => getTeamInboxUsers(state.teamInboxThreads, state.doneTeamInboxThreads),
+    [state.teamInboxThreads, state.doneTeamInboxThreads]
+  );
+
   const visibleTabs = useMemo(
-    (): TabInfo[] => getVisibleTabsInOrder(groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, state.teamInboxThreads.length, state.reports.length, state.tags.length, state.unloadedCounts),
-    [groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, state.teamInboxThreads.length, state.reports.length, state.tags.length, state.unloadedCounts]
+    (): TabInfo[] => getVisibleTabsInOrder(groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, teamInboxUsers.length, state.reports.length, state.tags.length, state.unloadedCounts),
+    [groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, teamInboxUsers.length, state.reports.length, state.tags.length, state.unloadedCounts]
   );
 
   const openedUser = useMemo(() => {
@@ -434,10 +416,12 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     return state.curationPosts.find(p => p._id === state.focusedPostId) ?? null;
   }, [state.focusedPostId, state.activeTab, state.curationPosts]);
 
-  const focusedThread = useMemo(() => {
-    return [...state.teamInboxThreads, ...state.doneTeamInboxThreads]
-      .find(thread => thread.conversation._id === state.focusedThreadId) ?? null;
-  }, [state.focusedThreadId, state.teamInboxThreads, state.doneTeamInboxThreads]);
+  // Includes threads that are done, so a conversation stays open after a moderator replies
+  const openedInboxUser = useMemo(() => {
+    if (!state.openedInboxUserId) return null;
+    return groupTeamInboxThreadsByUser([...state.teamInboxThreads, ...state.doneTeamInboxThreads])
+      .find(({ user }) => user._id === state.openedInboxUserId) ?? null;
+  }, [state.openedInboxUserId, state.teamInboxThreads, state.doneTeamInboxThreads]);
 
   const focusedReport = useMemo(() => {
     return state.reports.find(report => report._id === state.focusedReportId) ?? null;
@@ -484,14 +468,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const handlePrevPost = useCallback(() => dispatch({ type: 'PREV_POST' }), []);
 
-  const handleFocusThread = useCallback((conversationId: string) => {
-    dispatch({ type: 'FOCUS_THREAD', conversationId });
-    setMobileDetailOpen(true);
-  }, []);
-
-  const handleNextThread = useCallback(() => dispatch({ type: 'NEXT_THREAD' }), []);
-
-  const handlePrevThread = useCallback(() => dispatch({ type: 'PREV_THREAD' }), []);
+  const handleOpenInboxUser = useCallback((userId: string) => dispatch({ type: 'OPEN_INBOX_USER', userId }), []);
 
   const handleFocusReport = useCallback((reportId: string) => {
     dispatch({ type: 'FOCUS_REPORT', reportId });
@@ -519,10 +496,12 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const handleMobileBack = useCallback(() => {
     if (state.openedUserId) {
       dispatch({ type: 'CLOSE_DETAIL' });
+    } else if (state.openedInboxUserId) {
+      dispatch({ type: 'CLOSE_INBOX_USER' });
     } else {
       setMobileDetailOpen(false);
     }
-  }, [state.openedUserId]);
+  }, [state.openedUserId, state.openedInboxUserId]);
 
   const handleNextTab = useCallback(() => dispatch({ type: 'NEXT_TAB' }), []);
 
@@ -569,25 +548,29 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     posts: !!focusedPost,
     classifiedPosts: !!focusedPost,
     curation: !!focusedCurationPost,
-    inbox: !!focusedThread,
     reports: !!focusedReport,
     tags: !!focusedTag,
   };
   const hasFocusedDetailItem = !!tabHasFocusedDetailItem[state.activeTab];
-  const showMobileDetail = !!state.openedUserId || (mobileDetailOpen && hasFocusedDetailItem && !isUserTab(state.activeTab));
+  const detailViewOpen = isDetailViewOpen(state);
+  const showMobileDetail = detailViewOpen || (mobileDetailOpen && hasFocusedDetailItem && !isUserTab(state.activeTab));
 
-  const { posts: userPosts, comments: userComments } = useModeratedUserContents(openedUser?._id ?? '');
+  const detailUser = openedUser ?? openedInboxUser?.user ?? null;
+  const { posts: userPosts, comments: userComments } = useModeratedUserContents(detailUser?._id ?? '');
 
   return (
     <ConcurrentModeratorChangesContext.Provider value={concurrentModeratorChanges}>
     <CoreTagsKeyboardProvider>
     <div className={classes.root}>
       {isInboxTab ? (
-        <CurationKeyboardHandler
-          onNextPost={handleNextThread}
-          onPrevPost={handlePrevThread}
+        <TeamInboxKeyboardHandler
+          focusedUserId={state.focusedInboxUserId}
+          openedUser={openedInboxUser?.user ?? null}
+          posts={userPosts}
+          comments={userComments}
           onNextTab={handleNextTab}
           onPrevTab={handlePrevTab}
+          dispatch={dispatch}
         />
       ) : isReportsTab ? (
         <ModerationReportKeyboardHandler
@@ -656,7 +639,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           Back to queue
         </div>
       )}
-      {!state.openedUserId && (
+      {!detailViewOpen && (
         <ModerationTabs
           tabs={visibleTabs}
           activeTab={state.activeTab}
@@ -665,9 +648,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         />
       )}
       <div className={classNames(classes.mainContent, {
-        [classes.teamInboxLayout]: isInboxTab && !state.openedUserId,
         [classes.mobileListMode]: !showMobileDetail,
-        [classes.mobileDetailMode]: showMobileDetail && !state.openedUserId,
+        [classes.mobileDetailMode]: showMobileDetail && !detailViewOpen,
       })}>
         <div className={classes.leftPanel}>
           {needsDirectUser ? (
@@ -684,7 +666,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               </>}
             </div>
           ) : openedUser ? (
-            <ModerationUserDetailView 
+            <ModerationQueueUserDetailView
               currentUser={currentUser}
               user={openedUser}
               posts={userPosts}
@@ -692,9 +674,26 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               focusedContentIndex={state.focusedContentIndex}
               runningLlmCheckId={state.runningLlmCheckId}
               sidebarTab={state.sidebarTab}
+              undoQueue={state.undoQueue}
               addToUndoQueue={addToUndoQueue}
               dispatch={dispatch}
-              state={state}
+            />
+          ) : openedInboxUser ? (
+            <ModerationUserDetailView
+              currentUser={currentUser}
+              user={openedInboxUser.user}
+              posts={userPosts}
+              comments={userComments}
+              focusedContentIndex={state.focusedContentIndex}
+              runningLlmCheckId={state.runningLlmCheckId}
+              undoQueue={state.undoQueue}
+              dispatch={dispatch}
+              sidebar={<TeamInboxThreadView
+                key={openedInboxUser.user._id}
+                threads={openedInboxUser.threads}
+                currentUser={currentUser}
+                dispatch={dispatch}
+              />}
             />
           ) : (
             <>
@@ -711,8 +710,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
                   userGroups={filteredGroups}
                   posts={state.activeTab === 'classifiedPosts' ? state.classifiedPosts : state.posts}
                   curationPosts={state.curationPosts}
-                  teamInboxThreads={state.teamInboxThreads}
-                  doneTeamInboxThreads={state.showDoneTeamInboxThreads ? state.doneTeamInboxThreads : null}
+                  teamInboxUsers={teamInboxUsers}
+                  doneTeamInboxUsers={state.showDoneTeamInboxThreads ? doneTeamInboxUsers : null}
                   doneTeamInboxThreadsLoading={doneThreadsLoading}
                   doneTeamInboxThreadsError={doneThreadsError?.message}
                   hasMoreDoneTeamInboxThreads={hasMoreDoneThreads}
@@ -722,13 +721,13 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
                   tags={state.tags}
                   focusedUserId={state.focusedUserId}
                   focusedPostId={state.focusedPostId}
-                  focusedThreadId={state.focusedThreadId}
+                  focusedInboxUserId={state.focusedInboxUserId}
                   focusedReportId={state.focusedReportId}
                   focusedTagId={state.focusedTagId}
                   onFocusUser={handleOpenUser}
                   onOpenUser={handleOpenUser}
                   onFocusPost={handleFocusPost}
-                  onFocusThread={handleFocusThread}
+                  onOpenInboxUser={handleOpenInboxUser}
                   onFocusReport={handleFocusReport}
                   onFocusTag={handleFocusTag}
                   activeTab={state.activeTab}
@@ -748,21 +747,6 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               dispatch={dispatch}
             />
           </div>
-        )}
-        {isInboxTab && !state.openedUserId && (
-          <>
-            <div className={classNames(classes.teamInboxThreadPanel, classes.detailPanel)}>
-              <TeamInboxThreadView
-                key={focusedThread?.conversation._id}
-                thread={focusedThread}
-                currentUser={currentUser}
-                dispatch={dispatch}
-              />
-            </div>
-            <div className={classNames(classes.teamInboxContentPanel, classes.detailPanel)}>
-              <TeamInboxContentPane key={focusedThread?.conversation._id} thread={focusedThread} />
-            </div>
-          </>
         )}
         {isReportsTab && !openedUser && (
           <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>

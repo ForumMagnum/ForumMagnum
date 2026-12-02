@@ -49,12 +49,15 @@ const ModerationContentList = ({
   title,
   focusedItemId,
   runningLlmCheckId,
+  onRejectItem,
   dispatch,
 }: {
   items: ModerationContentItem[];
   title: string;
   focusedItemId: string | null;
   runningLlmCheckId: string | null;
+  /** Without it, rejecting an item opens a dialog */
+  onRejectItem?: (index: number) => void;
   dispatch: React.ActionDispatch<[action: InboxAction]>;
 }) => {
   const classes = useStyles(styles);
@@ -87,7 +90,7 @@ const ModerationContentList = ({
                 isFocused={item._id === focusedItemId}
                 isRunningLlmCheck={item._id === runningLlmCheckId}
                 onOpen={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx })}
-                onReject={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx, sidebarTab: 'reject' })}
+                onReject={onRejectItem && (() => onRejectItem(idx))}
                 dispatch={dispatch}
               />
           ))}

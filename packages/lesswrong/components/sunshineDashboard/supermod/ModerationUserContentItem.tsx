@@ -209,8 +209,8 @@ const ModerationUserContentItem = ({
   isFocused: boolean;
   isRunningLlmCheck: boolean;
   onOpen: () => void;
-  /** Selects this item and opens the sidebar's reject composer for it. */
-  onReject: () => void;
+  /** Selects this item and opens the sidebar's reject composer for it. Without it, rejecting opens a dialog. */
+  onReject?: () => void;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
   const classes = useStyles(styles);
@@ -349,7 +349,7 @@ const ModerationUserContentItem = ({
       {isAwaitingReview(item, itemIsPost ? 'Posts' : 'Comments') && (
         <div className={classes.rejectButtonContainer} onClick={(e) => e.stopPropagation()}>
           <RejectContentButton contentWrapper={contentWrapper} onReject={onReject} />
-          <KeystrokeDisplay keystroke="R" />
+          {onReject && <KeystrokeDisplay keystroke="R" />}
         </div>
       )}
     </div>

@@ -1,19 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import classNames from 'classnames';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import FormatDate from '@/components/common/FormatDate';
 import UsersName from '@/components/users/UsersName';
 import ModerationContentList from './ModerationContentList';
 import ModerationContentDetail from './ModerationContentDetail';
-import type { InboxAction, InboxState } from './inboxReducer';
-import ModerationSidebar from './ModerationSidebar';
+import type { InboxAction, UndoHistoryItem } from './inboxReducer';
 import ModerationUndoHistory from './ModerationUndoHistory';
 import ModerationUserInfoColumn from './ModerationUserInfoColumn';
 import { prettyScrollbars } from '@/themes/styleUtils';
-import type { SelectedSidebarTab } from './sidebarTabs';
-import { getModerationContentItems, getNextUnapprovedContentIndex, isMapPin, type ContentItem } from './helpers';
-import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
-import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
+import { getModerationContentItems } from './helpers';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
 import { getDisplayedReasonForGroupAssignment } from './groupings';
 
@@ -78,56 +73,6 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
       borderBottom: theme.palette.border.normal,
     },
   },
-  sidebarColumn: {
-    height: 'calc(100vh - 64px)',
-    display: 'flex',
-    flexDirection: 'column',
-    [theme.breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  mobileSidebarOpen: {
-    [theme.breakpoints.down('sm')]: {
-      display: 'flex',
-      position: 'fixed',
-      top: 'var(--header-height)',
-      bottom: 0,
-      left: 0,
-      right: 0,
-      height: 'auto',
-      zIndex: 3,
-      backgroundColor: theme.palette.background.paper,
-    },
-  },
-  mobileSidebarHeader: {
-    display: 'none',
-    [theme.breakpoints.down('sm')]: {
-      ...theme.typography.commentStyle,
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      flexShrink: 0,
-      padding: '10px 12px',
-      fontSize: 14,
-      fontWeight: 600,
-      borderBottom: theme.palette.border.normal,
-    },
-  },
-  mobileSidebarClose: {
-    color: theme.palette.primary.main,
-    cursor: 'pointer',
-  },
-  mobileActionBar: {
-    display: 'none',
-    [theme.breakpoints.down('sm')]: {
-      display: 'contents',
-    },
-  },
-  // Takes the column height left below the concurrent-change banner
-  sidebarBody: {
-    flex: 1,
-    minHeight: 0,
-  },
   // Sits flush against the bottom of the column, taking only the height its
   // contents need, so the rest goes to the user info above it.
   undoQueueColumn: {
@@ -139,32 +84,35 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   }
 }));
 
-const ModerationUserDetailView = ({ 
+const ModerationUserDetailView = ({
   user,
   posts,
   comments,
   focusedContentIndex,
   runningLlmCheckId,
-  sidebarTab,
-  addToUndoQueue,
-  dispatch,
-  state,
+  undoQueue,
   currentUser,
+  dispatch,
+  onRejectContent,
+  sidebar,
+  footer,
 }: {
   user: SunshineUsersList;
   posts: SunshinePostsList[];
   comments: SunshineCommentsList[];
   focusedContentIndex: number;
   runningLlmCheckId: string | null;
-  sidebarTab: SelectedSidebarTab;
-  addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void;
-  dispatch: React.ActionDispatch<[action: InboxAction]>;
-  state: InboxState;
+  undoQueue: UndoHistoryItem[];
   currentUser: UsersCurrent;
+  dispatch: React.ActionDispatch<[action: InboxAction]>;
+  /** Starts rejecting an item in the sidebar. Without it, rejecting opens a dialog. */
+  onRejectContent?: (contentIndex: number) => void;
+  /** The right-hand column */
+  sidebar: React.ReactNode;
+  /** Shown below the columns */
+  footer?: React.ReactNode;
 }) => {
   const classes = useStyles(styles);
-  const [mobileSidebarUserId, setMobileSidebarUserId] = useState<string | null>(null);
-  const mobileSidebarOpen = mobileSidebarUserId === user._id;
   const likelyReviewTrigger = getDisplayedReasonForGroupAssignment(user);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -172,28 +120,10 @@ const ModerationUserDetailView = ({
     rootRef.current?.scrollTo({ top: 0 });
   }, [user._id]);
 
-  const setSidebarTab = useCallback(
-    (tab: SelectedSidebarTab) => dispatch({ type: 'SET_SIDEBAR_TAB', tab }),
-    [dispatch]
-  );
-
   const allContent = useMemo(
     () => getModerationContentItems(user, posts, comments),
     [user, posts, comments],
   );
-
-  const focusedItem = useMemo(() =>
-    allContent[focusedContentIndex] || null,
-    [allContent, focusedContentIndex]
-  );
-  const focusedContent = focusedItem && !isMapPin(focusedItem) ? focusedItem : null;
-
-  const handleContentRejectStart = useCallback((content: ContentItem) => {
-    const nextContentIndex = getNextUnapprovedContentIndex(allContent, content._id);
-    if (nextContentIndex !== null) {
-      dispatch({ type: 'OPEN_CONTENT', contentIndex: nextContentIndex });
-    }
-  }, [allContent, dispatch]);
 
   return (
     <div className={classes.root} ref={rootRef}>
@@ -214,7 +144,7 @@ const ModerationUserDetailView = ({
           />
           <div className={classes.undoQueueColumn}>
             <ModerationUndoHistory
-              undoQueue={state.undoQueue}
+              undoQueue={undoQueue}
               dispatch={dispatch}
             />
           </div>
@@ -225,44 +155,16 @@ const ModerationUserDetailView = ({
             title="Content"
             focusedItemId={allContent[focusedContentIndex]?._id ?? null}
             runningLlmCheckId={runningLlmCheckId}
+            onRejectItem={onRejectContent}
             dispatch={dispatch}
           />
         </div>
         <div className={classes.contentListColumn}>
-          <ModerationContentDetail item={focusedItem} />
+          <ModerationContentDetail item={allContent[focusedContentIndex] ?? null} />
         </div>
-        <div className={classNames(classes.sidebarColumn, { [classes.mobileSidebarOpen]: mobileSidebarOpen })}>
-          <div className={classes.mobileSidebarHeader}>
-            <span>All actions</span>
-            <span className={classes.mobileSidebarClose} onClick={() => setMobileSidebarUserId(null)}>Close</span>
-          </div>
-          <ConcurrentModeratorChangeIndicator documentId={user._id} variant="banner" />
-          <div className={classes.sidebarBody}>
-            <ModerationSidebar
-              user={user}
-              currentUser={currentUser}
-              posts={posts}
-              comments={comments}
-              focusedContent={focusedContent}
-              sidebarTab={sidebarTab}
-              setSidebarTab={setSidebarTab}
-              addToUndoQueue={addToUndoQueue}
-              dispatch={dispatch}
-              onContentRejectStart={handleContentRejectStart}
-            />
-          </div>
-        </div>
+        {sidebar}
       </div>
-      <div className={classes.mobileActionBar}>
-        <ModerationMobileUserActionBar
-          user={user}
-          currentUser={currentUser}
-          undoQueue={state.undoQueue}
-          addToUndoQueue={addToUndoQueue}
-          dispatch={dispatch}
-          onOpenMore={() => setMobileSidebarUserId(user._id)}
-        />
-      </div>
+      {footer}
     </div>
   );
 };
