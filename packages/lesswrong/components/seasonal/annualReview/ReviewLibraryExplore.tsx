@@ -29,15 +29,38 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     position: 'fixed', inset: 0, width: '100%', maxWidth: 'none', height: '100dvh', maxHeight: 'none',
     margin: 0, padding: 0, border: 0, overflow: 'hidden', background: theme.palette.background.paper,
     color: theme.palette.text.primary, '&::backdrop': { background: 'transparent' },
+    // Opening is answered at once: the page fades to paper with a loading
+    // mark, and the hall fades in over it when it is ready.
+    '&[open]': { animation: '$appear 240ms ease-out' },
+    '@media (prefers-reduced-motion: reduce)': { '&[open]': { animation: 'none' } },
   },
-  loading: { opacity: 0 },
-  frame: { display: 'block', width: '100%', height: '100%', border: 0 },
+  frame: {
+    display: 'block', width: '100%', height: '100%', border: 0,
+    transition: 'opacity 500ms ease-out',
+  },
+  hidden: { opacity: 0 },
   back: {
     position: 'absolute', top: 12, left: 16, zIndex: 1,
     padding: '6px 10px', font: '15px Georgia, serif', cursor: 'pointer', color: 'inherit',
     background: theme.palette.background.paper, border: 0, borderRadius: 3, boxShadow: theme.palette.boxShadow.moreFocused,
   },
-  state: { position: 'absolute', top: '50%', width: '100%', textAlign: 'center', font: '18px Georgia, serif' },
+  state: {
+    position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18,
+    font: 'italic 18px Georgia, serif', pointerEvents: 'none',
+  },
+  marks: { display: 'flex', gap: 14 },
+  mark: {
+    width: 11, height: 11, border: '1px solid currentColor', transform: 'rotate(45deg)', opacity: .25,
+    animation: '$pulse 1.2s ease-in-out infinite',
+    '&:nth-child(2)': { animationDelay: '.2s' },
+    '&:nth-child(3)': { animationDelay: '.4s' },
+    '@media (prefers-reduced-motion: reduce)': { animation: 'none', opacity: .6 },
+  },
+  '@keyframes appear': { from: { opacity: 0 }, to: { opacity: 1 } },
+  '@keyframes pulse': {
+    '0%, 100%': { opacity: .25, transform: 'rotate(45deg) scale(.8)' },
+    '50%': { opacity: 1, transform: 'rotate(45deg) scale(1)', background: 'currentColor' },
+  },
 }));
 
 export type Floor = number | 'basement';
@@ -128,14 +151,18 @@ function GameDialog({game, onReturn}: {game: Game, onReturn: () => void}) {
     if (open && status === 'ready') frame.current?.focus({preventScroll: true});
   }, [open, status]);
 
-  return createPortal(<dialog ref={dialog} className={classNames(classes.dialog, status !== 'ready' && classes.loading)} aria-label="Explore the LessWrong Library"
+  return createPortal(<dialog ref={dialog} className={classes.dialog} aria-label="Explore the LessWrong Library"
     onCancel={event => { event.preventDefault(); close(); }}>
     <button type="button" className={classes.back} onClick={close}>← Back to LessWrong</button>
-    {open && status !== 'ready' && <div className={classes.state} role="status">{status === 'failed'
-      ? 'The library could not be opened.' : 'Entering the library…'}</div>}
+    {open && status !== 'ready' && <div className={classes.state} role="status">
+      {status === 'failed' ? 'The library could not be opened.' : <>
+        <div className={classes.marks} aria-hidden="true"><span className={classes.mark} /><span className={classes.mark} /><span className={classes.mark} /></div>
+        Entering the library…
+      </>}
+    </div>}
     <iframe ref={frame} title="Walk through the LessWrong Library" src={game.src}
       allow={'microphone ' + reviewLibraryGameOrigin + '; autoplay ' + reviewLibraryGameOrigin}
-      className={classes.frame}
+      className={classNames(classes.frame, status !== 'ready' && classes.hidden)}
       onError={() => setStatus('failed')} />
   </dialog>, document.body);
 }
