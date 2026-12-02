@@ -120,10 +120,12 @@ function resolveSettings(storedSettings: NarrationListenerSettings|null, options
   };
 }
 
-const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHandlers }: {
+const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onClose, peekHandlers }: {
   postId: string
   /** Whether the post has any text of its own. A shortform container usually doesn't, and then narration is of its comments only. */
   postHasBody: boolean
+  /** The recording of someone reading the post aloud, if there is one. It's what the post is heard from unless the listener chooses generated speech. */
+  recording: NarrationRecordingFragment|null
   /** Whether the player stays open. If not, it's only showing while the pointer is on it or on its button (see useNarrationPlayerPeek). */
   isPinned: boolean
   onPin: () => void
@@ -162,11 +164,19 @@ const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHa
 
   const [showSettings, setShowSettings] = useState(false);
   const [autoScroll, setAutoScroll] = useState(true);
+  const [hearsRecording, setHearsRecording] = useState(true);
   const [scrubPositionMs, setScrubPositionMs] = useState<number|null>(null);
 
   const { playbackRate, setPlaybackRate } = useNarrationPlaybackRate();
 
-  const playback = useNarrationPlayback({ postId, postHasBody, settings, autoScroll, playbackRate });
+  const playback = useNarrationPlayback({
+    postId,
+    postHasBody,
+    settings,
+    recording: hearsRecording ? recording : null,
+    autoScroll,
+    playbackRate,
+  });
   const { phase, positionMs, durationMs } = playback;
   const nowReadingLabel = getNowReadingLabel(playback.currentItem);
   const isPlayingOrLoading = phase === "playing" || phase === "loading";
@@ -214,7 +224,7 @@ const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHa
     />}
 
     {nowReadingLabel && <div className={classes.nowReading}>{nowReadingLabel}</div>}
-    <div className={classes.controls}>
+    <div className={classNames(classes.controls, { [classes.controlsWithSource]: !!recording })}>
       <div className={classes.transport}>
         <button
           type="button"
@@ -276,6 +286,26 @@ const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHa
         <span className={classNames(classes.time, classes.duration)}>{durationLabel}</span>
       </div>
 
+      {recording && <div className={classes.sourceToggle} role="group" aria-label="What to hear the post in">
+        <button
+          type="button"
+          className={classNames(classes.sourceOption, { [classes.sourceOptionChosen]: hearsRecording })}
+          onClick={() => setHearsRecording(true)}
+          aria-pressed={hearsRecording}
+          title="A recording of a person reading this post"
+        >
+          Human
+        </button>
+        <button
+          type="button"
+          className={classNames(classes.sourceOption, { [classes.sourceOptionChosen]: !hearsRecording })}
+          onClick={() => setHearsRecording(false)}
+          aria-pressed={!hearsRecording}
+          title="Generated speech"
+        >
+          AI
+        </button>
+      </div>}
       <select
         className={classes.rateSelect}
         value={playbackRate}

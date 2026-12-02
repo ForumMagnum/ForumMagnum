@@ -3,7 +3,7 @@ import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { AnalyticsContext } from "../../../lib/analyticsEvents";
 import { extractVersionsFromSemver } from '../../../lib/editor/utils';
 import classNames from 'classnames';
-import { postGetLink, postGetLinkTarget, detectLinkpost, parseUnsafeUrl, userCanListenToNarration } from '@/lib/collections/posts/helpers';
+import { postGetLink, postGetLinkTarget, detectLinkpost, parseUnsafeUrl, postGetNarrationRecording, userCanListenToNarration } from '@/lib/collections/posts/helpers';
 import type { AnnualReviewMarketInfo } from '@/lib/collections/posts/annualReviewMarkets';
 import ReviewPillContainer from './BestOfLessWrong/ReviewPillContainer';
 import PostsTopSequencesNav, { titleStyles } from './PostsTopSequencesNav';
@@ -274,7 +274,7 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
   }
 
   const hasMajorRevision = ('version' in post) && extractVersionsFromSemver(post.version).major > 1
-  const hasNarrationPlayer = userCanListenToNarration(currentUser, post, forumType);
+  const hasNarrationPlayer = userCanListenToNarration(currentUser, post, !!postGetNarrationRecording(post), forumType);
 
   const crosspostNode = post.fmCrosspost?.isCrosspost && !post.fmCrosspost.hostedHere &&
     <CrosspostHeaderIcon post={post} />

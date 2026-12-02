@@ -258,6 +258,7 @@ interface Mutation {
   prepareNarration: NarrationScript;
   prepareCommentNarration: NarrationScript;
   generateNarrationSegmentAudio: NarrationSegmentAudio;
+  alignNarrationRecording: NarrationRecordingAlignment;
   previewNarrationNamePronunciation: string;
   PetrovDayLaunchMissile: PetrovDayLaunchMissileData | null;
   submitReviewVote: Post | null;
@@ -3109,6 +3110,22 @@ interface NarrationImageDescription {
   createdAt: Date;
 }
 
+interface NarrationRecordingAlignment {
+  _id: string;
+  createdAt: Date;
+  narrationRecordingId: string;
+  narrationScriptId: string;
+  timingsUrl: string | null;
+}
+
+interface NarrationRecording {
+  _id: string;
+  createdAt: Date;
+  postId: string;
+  audioUrl: string;
+  durationMs: number;
+}
+
 interface NarrationScript {
   _id: string;
   createdAt: Date;
@@ -4210,6 +4227,7 @@ interface Post {
   myEditorAccess: string;
   podcastEpisodeId: string | null;
   podcastEpisode: PodcastEpisode | null;
+  narrationRecording: NarrationRecording | null;
   forceAllowType3Audio: boolean;
   legacy: boolean;
   legacyId: string | null;
@@ -9992,6 +10010,8 @@ interface GraphQLTypeMap {
   AdminHomePageDesign: AdminHomePageDesign;
   LlmRunTranscriptEntry: LlmRunTranscriptEntry;
   NarrationImageDescription: NarrationImageDescription;
+  NarrationRecordingAlignment: NarrationRecordingAlignment;
+  NarrationRecording: NarrationRecording;
   NarrationScript: NarrationScript;
   NarrationSegmentAudio: NarrationSegmentAudio;
   NarrationSegment: NarrationSegment;
@@ -10672,6 +10692,8 @@ interface CreateInputsByCollectionName {
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
   NarrationImageDescriptions: never;
+  NarrationRecordingAlignments: never;
+  NarrationRecordings: never;
   NarrationScripts: never;
   NarrationSegmentAudios: never;
   NarrationSegments: never;
@@ -10780,6 +10802,8 @@ interface UpdateInputsByCollectionName {
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
   NarrationImageDescriptions: never;
+  NarrationRecordingAlignments: never;
+  NarrationRecordings: never;
   NarrationScripts: never;
   NarrationSegmentAudios: never;
   NarrationSegments: never;

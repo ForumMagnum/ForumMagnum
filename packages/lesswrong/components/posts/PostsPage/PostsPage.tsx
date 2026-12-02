@@ -1,7 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
-import { getResponseCounts, isDialogueParticipant, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
+import { getResponseCounts, isDialogueParticipant, postGetNarrationRecording, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
 import { commentGetDefaultView, commentIncludedInCounts } from '../../../lib/collections/comments/helpers'
 import { useCurrentUser } from '../../common/withUser';
 import withErrorBoundary from '../../common/withErrorBoundary'
@@ -327,10 +327,15 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   // Any other post with audio has Type III Audio's player there, except for
   // users who have narration: for them it's narrated, by a player that's
   // fixed to the screen rather than part of the page. Narration is also the
-  // only audio that a shortform container has.
-  const hasNarration = userCanListenToNarration(currentUser, post, forumType);
+  // only audio that a shortform container has, and for a post that has a
+  // recording of someone reading it, it takes the place of a podcast
+  // episode's player too.
+  const narrationRecording = postGetNarrationRecording(post);
+  const hasNarration = userCanListenToNarration(currentUser, post, !!narrationRecording, forumType);
   const hasAudioPlayer = hasNarration || !!postHasAudioPlayer(post, forumType);
-  const showNarrationPlayer = (showEmbeddedPlayer || narrationPlayerPeek.isPeeking) && !preview && hasNarration;
+  // Whether the post has a recording, which is what the player would play,
+  // isn't known until the whole post has loaded.
+  const showNarrationPlayer = (showEmbeddedPlayer || narrationPlayerPeek.isPeeking) && !preview && hasNarration && !!fullPost;
 
   const getSequenceId = () => {
     return sequenceIdFromUrl || fullPost?.canonicalSequenceId || null;
@@ -601,6 +606,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
               key={post._id}
               postId={post._id}
               postHasBody={!!htmlWithAnchors}
+              recording={narrationRecording}
               isPinned={showEmbeddedPlayer}
               onPin={pinNarrationPlayer}
               onClose={closeNarrationPlayer}

@@ -121,6 +121,13 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         padding: "12px 12px 10px",
       },
     },
+    // A post that someone has been recorded reading has a switch between that
+    // recording and generated speech. Floating, it has a row to itself.
+    controlsWithSource: {
+      [floating]: {
+        gridTemplateAreas: `"timeline timeline timeline" "speed transport tools" "source source source"`,
+      },
+    },
     transport: {
       display: "flex",
       alignItems: "center",
@@ -129,6 +136,38 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         gridArea: "transport",
         gap: 8,
       },
+    },
+    sourceToggle: {
+      display: "flex",
+      flexShrink: 0,
+      padding: 2,
+      background: theme.palette.greyAlpha(0.06),
+      borderRadius: 999,
+      [floating]: {
+        gridArea: "source",
+        justifySelf: "center",
+        marginTop: 2,
+      },
+    },
+    sourceOption: {
+      padding: "3px 10px",
+      fontFamily: "inherit",
+      fontSize: 12,
+      fontWeight: 600,
+      color: theme.palette.text.dim,
+      background: "transparent",
+      border: "none",
+      borderRadius: 999,
+      cursor: "pointer",
+      transition: "background 120ms ease-out, color 120ms ease-out",
+      "&:hover": {
+        color: theme.palette.text.normal,
+      },
+    },
+    sourceOptionChosen: {
+      color: theme.palette.text.normal,
+      background: theme.palette.panelBackground.default,
+      boxShadow: `0 1px 2px ${shadowColor(0.15, 0.5)}`,
     },
     tools: {
       display: "flex",
