@@ -6,7 +6,7 @@ import { makeCloudinaryImageUrl } from '@/components/common/cloudinaryHelpers';
 import { libraryFloors } from './reviewLibraryExhibits';
 import { exhibitShowsKarma, PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryExhibitLink';
 import { ReviewLibraryExplore, ReviewLibraryGameProvider } from './ReviewLibraryExplore';
-import { offsetTower, offsetTowerFoundations, type OffsetFloor, type PaintedBounds } from './offsetTowerPaintings';
+import { leftEdgeFade, offsetTower, offsetTowerFoundations, type OffsetFloor, type PaintedBounds } from './offsetTowerPaintings';
 
 interface PaintedPanel {
   cloudinaryId: string
@@ -44,8 +44,6 @@ function postIdFromHref(href: string): string {
 const archivePostIds = libraryFloors.flatMap(floor => floor.exhibits)
   .filter(exhibit => exhibitShowsKarma(exhibit.category))
   .map(exhibit => postIdFromHref(exhibit.href));
-
-const leftEdgeFade = 'linear-gradient(to right, transparent, rgba(0,0,0,.08) 5%, rgba(0,0,0,.32) 13%, rgba(0,0,0,.72) 23%, #000 36%)';
 
 const styles = defineStyles('OffsetReviewLibrary', () => ({
   painting: {

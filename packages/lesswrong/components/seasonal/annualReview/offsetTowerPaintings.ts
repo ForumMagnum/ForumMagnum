@@ -112,3 +112,6 @@ export const offsetTowerFoundations = {
     },
   ],
 } satisfies { width: number, height: number, floors: OffsetFloor[] };
+
+/** The paintings dissolve into the page on their left; anything drawn over them fades the same way. */
+export const leftEdgeFade = 'linear-gradient(to right, transparent, rgba(0,0,0,.08) 5%, rgba(0,0,0,.32) 13%, rgba(0,0,0,.72) 23%, #000 36%)';

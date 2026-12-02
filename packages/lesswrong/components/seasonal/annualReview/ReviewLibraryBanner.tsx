@@ -47,7 +47,8 @@ const sepia = '#8a7759';
 function paperWash(opacity: number) {
   return `color-mix(in srgb, var(--page-background) ${opacity * 100}%, transparent)`;
 }
-const pageGlow = '0 0 4px var(--page-background), 0 0 10px var(--page-background), 0 0 50px var(--page-background)';
+const pageGlow = '0 0 3px var(--page-background), 0 0 9px var(--page-background), 0 0 22px var(--page-background), 0 0 56px var(--page-background)';
+const introTop = '2.5in';
 
 const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
   rail: {
@@ -59,7 +60,7 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
     position: 'relative', isolation: 'isolate', colorScheme: 'light',
     '&::before': {
       content: '""', position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
-      background: `radial-gradient(ellipse 44cqw 130px at 48% calc(1in + 75px), ${paperWash(.93)} 0%, ${paperWash(.88)} 50%, ${paperWash(.5)} 78%, transparent)`,
+      background: `radial-gradient(ellipse 47cqw 150px at 48% calc(${introTop} + 72px), ${paperWash(.95)} 0%, ${paperWash(.9)} 46%, ${paperWash(.62)} 70%, ${paperWash(.22)} 88%, transparent)`,
     },
     '&::after': {
       content: '""', position: 'absolute', top: 'min(100vh, calc(100% - 8cqw))', bottom: 0, width: '100%',
@@ -77,7 +78,7 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
     '&:has(:focus-visible)::after': { opacity: 0 },
   },
   intro: {
-    position: 'absolute', inset: '1in 0 auto', zIndex: 3, padding: 'clamp(14px, 3.6cqw, 30px) 5%',
+    position: 'absolute', inset: `${introTop} 0 auto`, zIndex: 3, padding: 'clamp(14px, 3.6cqw, 30px) 5%',
     display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
     color: `light-dark(${ink}, ${theme.palette.text.primary})`, textShadow: pageGlow,
     pointerEvents: 'none', '& a, & $guidance': { pointerEvents: 'auto' },

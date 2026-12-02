@@ -54,8 +54,10 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
   alignLeft: { left: 0, transform: 'none' },
   alignRight: { left: 'auto', right: 0, transform: 'none' },
   kicker: {
-    font: `600 9.5px/1.2 ${gillSans}`, letterSpacing: '.14em', textTransform: 'uppercase', color: '#8a7759',
+    display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12,
+    font: `600 8.5px/1.2 ${gillSans}`, letterSpacing: '.13em', textTransform: 'uppercase', color: '#8a7759',
   },
+  kickerCategory: { fontWeight: 500, opacity: .78, textAlign: 'right' },
   title: { textWrap: 'balance' },
   byline: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 14,
@@ -66,14 +68,14 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
     background: 'linear-gradient(#fffdf8, #fbf5e6)', border: '1px solid #c8a96a',
     boxShadow: 'inset 0 0 0 3px #fffdf8, inset 0 0 0 4px rgba(176,140,70,.4), 0 1px 2px rgba(60,40,10,.12), 0 12px 28px rgba(60,40,10,.22)',
     '& $title': { fontSize: 17, lineHeight: 1.22 },
-    '& $kicker': { color: '#8a6a2c', '&::before': { content: '"◆"', marginRight: 6, fontSize: 7, verticalAlign: '.18em' } },
+    '& $kicker': { color: '#8a6a2c', '& > :first-child::before': { content: '"◆"', marginRight: 6, fontSize: 6.5, verticalAlign: '.2em' } },
   },
   sequences: {
     padding: '13px 17px 13px', maxWidth: 'min(260px, 70cqw)', gap: 6,
     background: 'linear-gradient(#fcfdfe, #f1f4f8)', border: '1px solid #93a6bb',
     boxShadow: 'inset 0 0 0 3px #fcfdfe, inset 0 0 0 4px rgba(70,95,125,.35), 0 1px 2px rgba(20,35,55,.12), 0 12px 28px rgba(20,35,55,.2)',
     '& $title': { fontSize: 17, lineHeight: 1.22 },
-    '& $kicker': { color: '#3e5671', '&::before': { content: '"◆"', marginRight: 6, fontSize: 7, verticalAlign: '.18em' } },
+    '& $kicker': { color: '#3e5671', '& > :first-child::before': { content: '"◆"', marginRight: 6, fontSize: 6.5, verticalAlign: '.2em' } },
   },
   modest: {
     padding: '6px 10px 7px', maxWidth: 'min(210px, 60cqw)', gap: 2,
@@ -143,7 +145,11 @@ export function ReviewLibraryExhibitLink({exhibit, floor, style, horizontalPosit
       <span className={classes.revealedPainting} style={revealedPainting} />
     </span>
     <span aria-hidden="true" className={classNames(classes.caption, tier !== 'plain' && classes[tier], horizontalPosition < .34 && classes.alignLeft, horizontalPosition > .64 && classes.alignRight)}>
-      {tier !== 'modest' && category && <span className={classes.kicker}>{category}</span>}
+      {tier === 'laureate' && category && <span className={classes.kicker}>
+        <span>Best of LW</span>
+        <span className={classes.kickerCategory}>{category}</span>
+      </span>}
+      {tier === 'sequences' && category && <span className={classes.kicker}><span>{category}</span></span>}
       <span className={classes.title}>{exhibit.title}</span>
       <span className={classes.byline}>
         <span>by {exhibit.byline}</span>

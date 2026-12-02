@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { leftEdgeFade } from './offsetTowerPaintings';
 
 interface ReviewLibraryWandererControls {
   land: () => void
@@ -21,7 +22,8 @@ const halo = '#faf3dc';
 
 const styles = defineStyles('ReviewLibraryWanderer', () => ({
   layer: {
-    position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden',
+    position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none', overflow: 'hidden',
+    maskImage: leftEdgeFade,
     opacity: 0, transition: 'opacity 220ms ease-out',
   },
   visible: { opacity: 1 },
