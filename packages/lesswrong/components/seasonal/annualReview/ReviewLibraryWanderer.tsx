@@ -15,6 +15,7 @@ export function useReviewLibraryWanderer() {
 }
 
 const entranceSelector = '[data-review-library-entrance]';
+const exhibitSelector = '[data-review-library-exhibit]';
 const outline = '#372c27';
 const halo = '#faf3dc';
 
@@ -37,7 +38,10 @@ const styles = defineStyles('ReviewLibraryWanderer', () => ({
   },
 }), { allowNonThemeColors: true });
 
-type Mode = 'idle' | 'following' | 'landing' | 'landed';
+/** idle: hidden. following: trailing the cursor over a floor's entrance.
+ * exhibit: walking along the foot of a sculpture, watching the cursor.
+ * landing/landed: hopping down and crouching while the game opens. */
+type Mode = 'idle' | 'following' | 'exhibit' | 'landing' | 'landed';
 
 interface Point { x: number, y: number }
 
@@ -47,6 +51,12 @@ interface Body {
   legSwing: number, legV: number
   arm: number, armV: number
   crouch: number, crouchV: number
+  stride: number
+}
+
+interface Gait {
+  walking: number
+  look: Point | null
 }
 
 interface Figure {
@@ -86,27 +96,38 @@ function pointsAttribute(points: Point[]) {
   return points.map(({x, y}) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
 }
 
-function drawFigure(figure: Figure, body: Body, grounded: number, armRaise: number) {
+function drawFigure(figure: Figure, body: Body, grounded: number, armRaise: number, {walking, look}: Gait) {
   const crouch = body.crouch;
   const hipY = -12 + (5 * crouch);
   const neckY = hipY - 10 + (1.5 * crouch);
   figure.root.setAttribute('transform', `translate(${body.x.toFixed(1)} ${body.y.toFixed(1)}) scale(${manScale})`);
   figure.upper.setAttribute('transform', `rotate(${(body.lean * 57.3).toFixed(1)} 0 ${hipY.toFixed(2)})`);
   figure.torso.setAttribute('d', `M-3 ${hipY + .6}L3 ${hipY + .6}L2.2 ${neckY}L-2.2 ${neckY}Z`);
-  figure.head.setAttribute('cy', (neckY - 3.4).toFixed(2));
-  figure.hat.setAttribute('transform', `translate(0 ${(neckY - 3.4).toFixed(2)})`);
+  const headY = neckY - 3.4;
+  const gaze = look ? {x: look.x - body.x, y: look.y - (body.y + (headY * manScale))} : {x: 0, y: 0};
+  const gazeLength = Math.hypot(gaze.x, gaze.y) || 1;
+  const turn = {x: 1.2 * gaze.x / gazeLength, y: .9 * gaze.y / gazeLength};
+  figure.head.setAttribute('cx', turn.x.toFixed(2));
+  figure.head.setAttribute('cy', (headY + turn.y).toFixed(2));
+  figure.hat.setAttribute('transform', `translate(${turn.x.toFixed(2)} ${(headY + turn.y).toFixed(2)}) rotate(${(turn.x * 15).toFixed(1)})`);
   const sides = [-1, 1];
   const legs = sides.map(side => {
     const hip = {x: side * 1.6, y: hipY};
     const swing = body.legSwing + (side * clamp(Math.abs(body.vx) * .0012, 0, .45));
     const dangling = {x: hip.x + (Math.sin(swing) * 2 * legSegment), y: hip.y + (Math.cos(swing) * 2 * legSegment)};
-    const planted = {x: side * (2.6 + (2.4 * crouch)), y: 0};
+    const step = body.stride + (side > 0 ? Math.PI : 0);
+    const standing = side * (2.6 + (2.4 * crouch));
+    const planted = {
+      x: standing + (((side * 1.4) + (Math.sin(step) * 2.6) - standing) * walking),
+      y: -Math.max(0, Math.cos(step)) * 1.6 * walking,
+    };
     const foot = {x: dangling.x + ((planted.x - dangling.x) * grounded), y: dangling.y + ((planted.y - dangling.y) * grounded)};
     return [hip, kneeBetween(hip, foot, side, crouch), foot];
   });
   const arms = sides.map(side => {
     const shoulder = {x: side * 2.4, y: neckY + 1};
-    const angle = body.arm + (side * (.22 + (.75 * armRaise)));
+    const swing = Math.sin(body.stride + (side > 0 ? 0 : Math.PI)) * .55 * walking;
+    const angle = body.arm + (side * (.22 + (.75 * armRaise))) + swing;
     const elbow = {x: shoulder.x + (Math.sin(angle * .8) * armSegment), y: shoulder.y + (Math.cos(angle * .8) * armSegment)};
     const hand = {x: elbow.x + (Math.sin(angle) * armSegment), y: elbow.y + (Math.cos(angle) * armSegment)};
     return [shoulder, elbow, hand];
@@ -134,6 +155,10 @@ function stepBody(body: Body, mode: Mode, target: Point, dt: number) {
     body.y = target.y;
     body.vx = 0;
     body.vy = 0;
+  } else if (mode === 'exhibit') {
+    [body.x, body.vx] = springStep(body.x, body.vx, target.x, 36, 10, dt);
+    [body.y, body.vy] = springStep(body.y, body.vy, target.y, 120, 18, dt);
+    body.stride += body.vx * dt * .28;
   } else {
     [body.x, body.vx] = springStep(body.x, body.vx, target.x, 90, 14, dt);
     [body.y, body.vy] = springStep(body.y, body.vy, target.y, 90, 14, dt);
@@ -141,7 +166,8 @@ function stepBody(body: Body, mode: Mode, target: Point, dt: number) {
   const crouchTarget = mode === 'landed' ? .55 : 0;
   [body.crouch, body.crouchV] = springStep(body.crouch, body.crouchV, crouchTarget, 140, 13, dt);
   body.crouch = clamp(body.crouch, 0, 1);
-  [body.lean, body.leanV] = springStep(body.lean, body.leanV, clamp(body.vx * .0022, -.8, .8), 70, 9, dt);
+  const leanPerSpeed = mode === 'exhibit' ? .0008 : .0022;
+  [body.lean, body.leanV] = springStep(body.lean, body.leanV, clamp(body.vx * leanPerSpeed, -.8, .8), 70, 9, dt);
   [body.legSwing, body.legV] = springStep(body.legSwing, body.legV, clamp(-body.vx * .004, -1.2, 1.2), 40, 5, dt);
   [body.arm, body.armV] = springStep(body.arm, body.armV, clamp(-body.vx * .005, -1.3, 1.3), 30, 4, dt);
   return mode;
@@ -173,8 +199,10 @@ export function ReviewLibraryWanderer({children}: {children: React.ReactNode}) {
       limbs: limbLines.current.map((line, index) => ({line, halo: limbHalos.current[index]})),
     };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const body: Body = {x: 0, y: 0, vx: 0, vy: 0, lean: 0, leanV: 0, legSwing: 0, legV: 0, arm: 0, armV: 0, crouch: 0, crouchV: 0};
+    const rest = {vx: 0, vy: 0, lean: 0, leanV: 0, legSwing: 0, legV: 0, arm: 0, armV: 0, crouch: 0, crouchV: 0, stride: 0};
+    const body: Body = {x: 0, y: 0, ...rest};
     const target: Point = {x: 0, y: 0};
+    const pointer: Point = {x: 0, y: 0};
     let mode: Mode = 'idle';
     let frame = 0;
     let previous = 0;
@@ -196,10 +224,12 @@ export function ReviewLibraryWanderer({children}: {children: React.ReactNode}) {
         mode = stepBody(body, mode, target, dt);
       }
       const speed = Math.hypot(body.vx, body.vy);
-      const grounded = mode === 'landed' ? 1 : mode === 'landing' ? 0 : clamp(1 - (speed / 220), 0, 1);
-      const armRaise = clamp((-body.vy * .003) + (body.crouch * .9) + (mode === 'landing' ? .8 : 0), 0, 1.4);
-      drawFigure(figure, body, grounded, armRaise);
+      const atExhibit = mode === 'exhibit';
+      const grounded = mode === 'landed' || atExhibit ? 1 : mode === 'landing' ? 0 : clamp(1 - (speed / 220), 0, 1);
+      const armRaise = atExhibit ? body.crouch * .9 : clamp((-body.vy * .003) + (body.crouch * .9) + (mode === 'landing' ? .8 : 0), 0, 1.4);
+      drawFigure(figure, body, grounded, armRaise, {walking: atExhibit ? clamp(Math.abs(body.vx) / 40, 0, 1) : 0, look: atExhibit ? pointer : null});
       lightNode?.style.setProperty('translate', `${target.x.toFixed(1)}px ${target.y.toFixed(1)}px`);
+      lightNode?.style.setProperty('opacity', atExhibit ? '0' : '');
       if (mode === 'idle' && now - hiddenAt > 300) {
         frame = 0;
         return;
@@ -221,25 +251,35 @@ export function ReviewLibraryWanderer({children}: {children: React.ReactNode}) {
 
     function move(event: PointerEvent) {
       if (mode === 'landing' || mode === 'landed') return;
-      const entrance = event.target instanceof Element ? event.target.closest(entranceSelector) : null;
-      if (event.pointerType !== 'mouse' || !entrance || !layerNode?.parentElement?.contains(entrance)) {
-        if (mode === 'following') hide();
+      const element = event.target instanceof Element && layerNode?.parentElement?.contains(event.target) ? event.target : null;
+      const exhibit = element?.closest(exhibitSelector);
+      const entrance = exhibit ? null : element?.closest(entranceSelector);
+      if (event.pointerType !== 'mouse' || !layerNode || (!exhibit && !entrance)) {
+        if (mode !== 'idle') hide();
         return;
       }
       const rect = layerNode.getBoundingClientRect();
-      target.x = event.clientX - rect.left;
-      target.y = event.clientY - rect.top;
+      pointer.x = event.clientX - rect.left;
+      pointer.y = event.clientY - rect.top;
+      if (exhibit) {
+        const base = exhibit.getBoundingClientRect();
+        target.x = clamp(pointer.x, base.left - rect.left, base.right - rect.left);
+        target.y = base.bottom - rect.top;
+      } else {
+        target.x = pointer.x;
+        target.y = pointer.y;
+      }
       if (mode === 'idle') {
-        Object.assign(body, {x: target.x, y: target.y, vx: 0, vy: 0, lean: 0, leanV: 0, legSwing: 0, legV: 0, arm: 0, armV: 0, crouch: 0, crouchV: 0});
-        mode = 'following';
+        Object.assign(body, {x: target.x, y: target.y, ...rest});
         setVisible(true);
       }
+      mode = exhibit ? 'exhibit' : 'following';
       run();
     }
 
     actions.current = {
       land() {
-        if (mode !== 'following') return;
+        if (mode !== 'following' && mode !== 'exhibit') return;
         mode = 'landing';
         body.vy = -240;
         run();

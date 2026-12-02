@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -34,8 +34,11 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
 
 export type Floor = number | 'basement';
 
-function getDestination(floor: Floor, x = .5, depth = .84) {
+/** Where the game opens: a floor, a spot on it, and optionally the sculpture
+ * (post id, or a foundation's title) to arrive in front of. */
+export function getLibraryDestination(floor: Floor, {x = .5, depth = .84, exhibit}: {x?: number, depth?: number, exhibit?: string} = {}) {
   const params = new URLSearchParams({year: String(floor), x: x.toFixed(3), depth: depth.toFixed(3), arrive: '1'});
+  if (exhibit) params.set('exhibit', exhibit);
   return reviewLibraryGameOrigin + '/?' + params.toString();
 }
 
@@ -114,64 +117,82 @@ const pendingEntryKey = 'review-library:pending-entry';
 /** A visitor who clicks into the library signed out is asked to sign in
  * first; signing in reloads the page, so where they clicked is kept here and
  * the library opens there once they are back. */
-function takePendingEntry(floor: Floor): string | null {
+function takePendingEntry(): string | null {
   try {
     const raw = window.sessionStorage.getItem(pendingEntryKey);
     if (!raw) return null;
-    const pending = JSON.parse(raw);
-    if (pending?.floor !== floor) return null;
     window.sessionStorage.removeItem(pendingEntryKey);
-    if (typeof pending.href !== 'string' || !pending.href.startsWith(reviewLibraryGameOrigin + '/') || Date.now() - pending.at > 10 * 60 * 1000) return null;
+    const pending = JSON.parse(raw);
+    if (typeof pending?.href !== 'string' || !pending.href.startsWith(reviewLibraryGameOrigin + '/') || Date.now() - pending.at > 10 * 60 * 1000) return null;
     return pending.href;
   } catch {
     return null;
   }
 }
 
-function keepPendingEntry(floor: Floor, href: string) {
+function keepPendingEntry(href: string) {
   try {
-    window.sessionStorage.setItem(pendingEntryKey, JSON.stringify({floor, href, at: Date.now()}));
+    window.sessionStorage.setItem(pendingEntryKey, JSON.stringify({href, at: Date.now()}));
   } catch {
     // Without storage the visitor clicks in again after signing in.
   }
 }
 
-export function ReviewLibraryExplore({floor}: {floor: Floor}) {
-  const classes = useStyles(styles);
+const LibraryGameContext = createContext<(href: string) => void>(() => {});
+
+/** Opens the library game, from a floor's entrance or from one of its sculptures. */
+export function useEnterLibraryGame() {
+  return useContext(LibraryGameContext);
+}
+
+export function isPlainClick(event: React.MouseEvent) {
+  return !(event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0);
+}
+
+export function ReviewLibraryGameProvider({children}: {children: React.ReactNode}) {
   const currentUser = useCurrentUser();
   const {openDialog} = useDialog();
   const wanderer = useReviewLibraryWanderer();
   const [arrival, setArrival] = useState<string | null>(null);
-  const link = useRef<HTMLAnchorElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const signedIn = !!currentUser;
   useEffect(() => {
     if (!signedIn) return;
-    const href = takePendingEntry(floor);
+    const href = takePendingEntry();
     if (href) setArrival(href);
-  }, [signedIn, floor]);
-  function enter(event: React.MouseEvent<HTMLAnchorElement>) {
-    if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-    event.preventDefault();
-    const {left, top, width, height} = event.currentTarget.getBoundingClientRect();
-    const href = event.detail === 0 ? getDestination(floor) : getDestination(floor, (event.clientX-left)/width, (event.clientY-top)/height);
+  }, [signedIn]);
+  const enter = useCallback((href: string) => {
     if (!signedIn) {
-      keepPendingEntry(floor, href);
+      keepPendingEntry(href);
       openDialog({name: 'LoginPopup', contents: ({onClose}) => <LoginPopup onClose={onClose} />});
       return;
     }
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setArrival(href);
     wanderer.land();
-  }
+  }, [signedIn, openDialog, wanderer]);
   const returnToPainting = useCallback(() => {
     setArrival(null);
     wanderer.stand();
-    link.current?.focus({preventScroll: true});
+    returnFocus.current?.focus({preventScroll: true});
   }, [wanderer]);
-  return <>
-    <a ref={link} href={getDestination(floor)} className={classes.entrance}
-      onClick={enter} data-review-library-entrance="">
-      <span>{signedIn ? (floor === 'basement' ? 'Explore the foundations' : `Explore the ${floor} floor`) : 'Sign in to explore the library'}</span>
-    </a>
+  return <LibraryGameContext.Provider value={enter}>
+    {children}
     {arrival && currentUser && <GameDialog href={arrival} username={currentUser.displayName} onReturn={returnToPainting} />}
-  </>;
+  </LibraryGameContext.Provider>;
+}
+
+export function ReviewLibraryExplore({floor}: {floor: Floor}) {
+  const classes = useStyles(styles);
+  const signedIn = !!useCurrentUser();
+  const enter = useEnterLibraryGame();
+  function onClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    const {left, top, width, height} = event.currentTarget.getBoundingClientRect();
+    enter(event.detail === 0 ? getLibraryDestination(floor) : getLibraryDestination(floor, {x: (event.clientX - left) / width, depth: (event.clientY - top) / height}));
+  }
+  return <a href={getLibraryDestination(floor)} className={classes.entrance} onClick={onClick} data-review-library-entrance="">
+    <span>{signedIn ? (floor === 'basement' ? 'Explore the foundations' : `Explore the ${floor} floor`) : 'Sign in to explore the library'}</span>
+  </a>;
 }

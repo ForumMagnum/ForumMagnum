@@ -5,7 +5,8 @@ import { publishedReviewYears } from '@/lib/reviewUtils';
 import { reviewWinnerSectionsInfo } from '@/lib/reviewWinnerSections';
 import LWTooltip from '@/components/common/LWTooltip';
 import { Link } from '@/lib/reactRouterWrapper';
-import type { LibraryExhibit } from './reviewLibraryExhibits';
+import { exhibitKey, type LibraryExhibit } from './reviewLibraryExhibits';
+import { getLibraryDestination, isPlainClick, useEnterLibraryGame, type Floor } from './ReviewLibraryExplore';
 
 const ink = '#2b2520';
 const serif = 'ETBookRoman, warnock-pro, Palatino, "Palatino Linotype", Georgia, serif';
@@ -118,8 +119,9 @@ function categoryLabel(category: LibraryExhibit['category']): string | undefined
   }
 }
 
-export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, revealedPainting, karma}: {
+export function ReviewLibraryExhibitLink({exhibit, floor, style, horizontalPosition, revealedPainting, karma}: {
   exhibit: LibraryExhibit
+  floor: Floor
   style: React.CSSProperties
   horizontalPosition: number
   revealedPainting: React.CSSProperties
@@ -128,9 +130,15 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, re
   const classes = useStyles(styles);
   const category = categoryLabel(exhibit.category);
   const tier = cardTier(exhibit.category);
+  const enter = useEnterLibraryGame();
+  function onClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    enter(getLibraryDestination(floor, {x: horizontalPosition, exhibit: exhibitKey(exhibit)}));
+  }
   return <a className={classNames(classes.hotspot, classes.object)} style={style}
-    href={exhibit.href} target="_blank" rel="noopener noreferrer"
-    aria-label={[`${exhibit.title}, by ${exhibit.byline}.`, category && `${category}.`, `${exhibit.object}. Opens in a new tab.`].filter(Boolean).join(' ')}>
+    href={exhibit.href} target="_blank" rel="noopener noreferrer" onClick={onClick} data-review-library-exhibit=""
+    aria-label={[`${exhibit.title}, by ${exhibit.byline}.`, category && `${category}.`, `${exhibit.object}. Opens its sculpture in the library.`].filter(Boolean).join(' ')}>
     <span aria-hidden="true" className={classes.reveal}>
       <span className={classes.revealedPainting} style={revealedPainting} />
     </span>

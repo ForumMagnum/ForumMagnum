@@ -5,7 +5,7 @@ import { gql } from '@/lib/generated/gql-codegen';
 import { makeCloudinaryImageUrl } from '@/components/common/cloudinaryHelpers';
 import { libraryFloors } from './reviewLibraryExhibits';
 import { exhibitShowsKarma, PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryExhibitLink';
-import { ReviewLibraryExplore } from './ReviewLibraryExplore';
+import { ReviewLibraryExplore, ReviewLibraryGameProvider } from './ReviewLibraryExplore';
 import { offsetTower, offsetTowerFoundations, type OffsetFloor, type PaintedBounds } from './offsetTowerPaintings';
 
 interface PaintedPanel {
@@ -123,7 +123,7 @@ export default function OffsetReviewLibrary({paintingClassName, stripClassName}:
   const classes = useStyles(styles);
   const { data } = useQuery(archiveKarmaQuery, { variables: { postIds: archivePostIds }, ssr: false });
   const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
-  return <>{registeredPanels.map((panel, index) => <div key={panel.cloudinaryId} className={classes.panel} style={panel.style}>
+  return <ReviewLibraryGameProvider>{registeredPanels.map((panel, index) => <div key={panel.cloudinaryId} className={classes.panel} style={panel.style}>
     <div className={paintingClassName}>
       <picture className={stripClassName} style={{maskImage: panel.maskImage}}>
         <source media="(min-width: 1200px)" type="image/avif" srcSet={panel.avif} />
@@ -138,11 +138,11 @@ export default function OffsetReviewLibrary({paintingClassName, stripClassName}:
           <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />}
         {floor.exhibits.map((exhibit, index) => {
           const bounds = painting.exhibits[index];
-          return <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit}
+          return <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit} floor={painting.year}
             style={boundsStyle(bounds, panel)} horizontalPosition={bounds[0] / panel.width} revealedPainting={revealedPaintingStyle(bounds, panel)}
             karma={exhibitShowsKarma(exhibit.category) ? archiveKarma.get(postIdFromHref(exhibit.href)) : undefined} />;
         })}
         <div className={classes.entrance} style={entrance}><ReviewLibraryExplore floor={painting.year} /></div>
       </section>)}
-  </div>)}</>;
+  </div>)}</ReviewLibraryGameProvider>;
 }

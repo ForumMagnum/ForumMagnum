@@ -8,6 +8,11 @@ export interface LibraryExhibit {
   href: string
 }
 
+/** How the library game names an exhibit: its post id, or a book's title. */
+export function exhibitKey(exhibit: LibraryExhibit): string {
+  return /^\/posts\/([^/?#]+)/.exec(exhibit.href)?.[1] ?? exhibit.title;
+}
+
 export interface ReviewLibraryStorey {
   year: number | 'basement'
   exhibits: LibraryExhibit[]
