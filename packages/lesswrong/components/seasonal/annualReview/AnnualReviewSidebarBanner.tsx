@@ -96,8 +96,8 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     '& $paintedStrip:first-child': { maskImage: leftEdgeFade, maskComposite: 'add' },
     '&& $library': { aspectRatio: '1 / 3' },
     '& $library::before': {
-      content: '""', position: 'absolute', inset: '0 0 auto', height: '34%', zIndex: 1, pointerEvents: 'none',
-      background: `linear-gradient(to bottom, ${paperWash(.92)} 0%, ${paperWash(.88)} 40%, ${paperWash(.55)} 70%, transparent)`,
+      content: '""', position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
+      background: `radial-gradient(ellipse 44cqw 130px at 48% calc(1in + 75px), ${paperWash(.93)} 0%, ${paperWash(.88)} 50%, ${paperWash(.5)} 78%, transparent)`,
     },
   },
   galleries: {
