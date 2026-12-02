@@ -21,6 +21,13 @@ const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
       width: ICON_ONLY_NAVIGATION_WIDTH,
     },
   },
+  wideIllustration: {
+    '@media (max-width: 1680px)': {
+      width: ICON_ONLY_NAVIGATION_WIDTH,
+      '& $fullNavigation': { display: 'none' },
+      '& $iconOnlyNavigation': { display: 'block' },
+    },
+  },
   navSidebarTransparent: {
     zIndex: 10,
   },
@@ -40,9 +47,10 @@ const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
   },
 }))
 
-const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigationEnabled }: {
+const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigationEnabled, wideIllustration }: {
   sidebarHidden: boolean,
   iconOnlyNavigationEnabled?: boolean,
+  wideIllustration?: boolean,
 }) => {
   const classes = useStyles(styles);
   const { location } = useLocation();
@@ -54,6 +62,7 @@ const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigationEnabled }: {
       <div className={classNames(classes.sidebar, {
         [classes.background]: background,
         [classes.iconOnlySidebar]: iconOnlyNavigationEnabled,
+        [classes.wideIllustration]: wideIllustration,
       })}>
         <div className={classes.fullNavigation}>
           <TabNavigationMenu
