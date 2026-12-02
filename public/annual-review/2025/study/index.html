@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Annual Review Library · Architectural study</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #363636;
+        color: #f6f5f1;
+        font: 15px/1.45 system-ui, sans-serif;
+      }
+      main {
+        height: 100svh;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      header, footer {
+        background: #262626;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 24px;
+      }
+      h1 {
+        margin: 0;
+        font: normal clamp(20px, 2.2vw, 32px) Georgia, serif;
+      }
+      nav, .controls {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      label {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      select, button {
+        font: inherit;
+        color: inherit;
+        background: #383838;
+        border: 1px solid #777;
+        border-radius: 3px;
+        padding: 5px 8px;
+      }
+      .stage {
+        min-height: 0;
+        display: flex;
+      }
+      .overview {
+        flex: none;
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        background: #414141;
+        border-right: 1px solid #646464;
+      }
+      .overview button {
+        border: 0;
+        padding: 0;
+        cursor: crosshair;
+        border-radius: 0;
+        background: none;
+      }
+      .overview img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-height: calc(100svh - 150px);
+        max-width: 17vw;
+      }
+      #view {
+        flex: 1;
+        min-width: 0;
+        display: block;
+        width: 100%;
+        touch-action: none;
+        cursor: grab;
+      }
+      #view:active {
+        cursor: grabbing;
+      }
+      #status {
+        position: absolute;
+        align-self: center;
+        left: 30%;
+        background: #242424;
+        padding: 10px;
+      }
+      #status:empty {
+        display: none;
+      }
+      footer {
+        font-size: 13px;
+      }
+      button, select, input {
+        accent-color: #ccc;
+      }
+      button:focus-visible, select:focus-visible, a:focus-visible, canvas:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 3px;
+      }
+      @media (max-width: 680px) {
+        header, footer {
+          padding: 10px 12px;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        nav, .controls {
+          gap: 10px;
+        }
+        .overview {
+          display: none;
+        }
+        footer > span {
+          font-size: 12px;
+        }
+        .controls {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Annual Review Library</h1>
+        <nav aria-label="Study files">
+          <a href="tower.webp" target="_blank" rel="noopener">Full-height image</a><a
+            href="tower.glb"
+            download
+          >Download 3D model</a>
+        </nav>
+      </header>
+      <div class="stage">
+        <aside class="overview">
+          <button id="pick" aria-label="Select a floor from the full-height image">
+            <img src="tower.webp" alt="Library section with 2027 at the top and 2018 at the base">
+          </button>
+        </aside><canvas
+          id="view"
+          tabindex="0"
+          aria-label="Orbit the model with the arrow keys. Use plus or minus to zoom."
+        ></canvas><div id="status" role="status">Loading the model…</div>
+      </div>
+      <footer>
+        <div class="controls">
+          <label>View <select id="floors"><option value="-1">Whole tower</option></select></label><label
+          ><input type="checkbox" id="isolate" checked> Isolate floor</label><button type="button" id="reset">
+            Reset view
+          </button>
+        </div><span>Drag to orbit · Scroll to zoom</span>
+      </footer>
+    </main>
+    <script type="module">
+      const canvas = document.querySelector("#view"),
+        picker = document.querySelector("#floors"),
+        cut = document.querySelector("#isolate"),
+        status = document.querySelector("#status");
+      const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+      const subtract = (a, b) => a.map((x, i) => x - b[i]),
+        dot = (a, b) => a.reduce((v, x, i) => v + x * b[i], 0);
+      const unit = (a) => {
+        const length = Math.hypot(...a);
+        return a.map((x) => x / length);
+      };
+      const cross = (
+        a,
+        b,
+      ) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      let meshes = [],
+        floors = [],
+        portraitCamera,
+        packedCamera,
+        program,
+        position,
+        normal,
+        offset,
+        camera,
+        focal;
+      let yaw = .34, pitch = .22, distance = 25, focus = [0, 0, 1.8], verticalFov = .55, selected = 7;
+      function shader(kind, source) {
+        const s = gl.createShader(kind);
+        gl.shaderSource(s, source);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+        return s;
+      }
+      function setup() {
+        const v = shader(
+          gl.VERTEX_SHADER,
+          `attribute vec3 position,normal;uniform mat4 camera;uniform vec2 focal;uniform float level;varying vec3 surface;
+    void main(){surface=normal;vec4 p=camera*vec4(position+vec3(0.,level,0.),1.);gl_Position=vec4(p.x*focal.x,p.y*focal.y,-1.0004*p.z-.20004,-p.z);}`,
+        );
+        const f = shader(
+          gl.FRAGMENT_SHADER,
+          `precision mediump float;varying vec3 surface;
+    void main(){vec3 n=normalize(surface);float sun=max(0.,dot(n,normalize(vec3(-.78,.92,1.55))));float fill=max(0.,dot(n,normalize(vec3(.90,.4,.95))));float g=.92*pow(.13+.09*(1.+n.y)+.54*sun+.14*fill,.57);gl_FragColor=vec4(vec3(g),1.);}`,
+        );
+        program = gl.createProgram();
+        gl.attachShader(program, v);
+        gl.attachShader(program, f);
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          throw Error(gl.getProgramInfoLog(program));
+        }
+        gl.useProgram(program);
+        position = gl.getAttribLocation(program, "position");
+        normal = gl.getAttribLocation(program, "normal");
+        offset = gl.getUniformLocation(program, "level");
+        camera = gl.getUniformLocation(program, "camera");
+        focal = gl.getUniformLocation(program, "focal");
+        gl.enableVertexAttribArray(position);
+        gl.enableVertexAttribArray(normal);
+        gl.enable(gl.DEPTH_TEST);
+        gl.clearColor(.24, .24, .24, 1);
+      }
+      function parse(bytes) {
+        const header = new DataView(bytes);
+        if (header.getUint32(0, true) !== 0x46546c67) throw Error("Invalid GLB");
+        const n = header.getUint32(12, true),
+          gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, n))),
+          bin = 28 + n;
+        function upload(id, target) {
+          const a = gltf.accessors[id],
+            view = gltf.bufferViews[a.bufferView],
+            buf = gl.createBuffer();
+          gl.bindBuffer(target, buf);
+          gl.bufferData(
+            target,
+            new Uint8Array(bytes, bin + (view.byteOffset || 0), view.byteLength),
+            gl.STATIC_DRAW,
+          );
+          return buf;
+        }
+        floors = gltf.nodes.filter((n) => n.extras?.year);
+        const cam = gltf.nodes.find((n) => n.camera === 0);
+        packedCamera = cam.matrix;
+        portraitCamera = gltf.cameras[0].perspective;
+        for (const [index, floor] of floors.entries()) {
+          const option = new Option(floor.name, index);
+          picker.add(option, 1);
+          for (const id of floor.children) {
+            const mesh = gltf.meshes[gltf.nodes[id].mesh],
+              p = mesh.primitives[0],
+              ix = gltf.accessors[p.indices];
+            if (ix.componentType === 5125 && !gl.getExtension("OES_element_index_uint")) {
+              throw Error("32-bit mesh indices are unavailable");
+            }
+            meshes.push({
+              floor: index,
+              y: floor.translation[1],
+              position: upload(p.attributes.POSITION, gl.ARRAY_BUFFER),
+              normal: upload(p.attributes.NORMAL, gl.ARRAY_BUFFER),
+              indices: upload(p.indices, gl.ELEMENT_ARRAY_BUFFER),
+              count: ix.count,
+              type: ix.componentType,
+            });
+          }
+        }
+      }
+      function draw() {
+        if (!meshes.length) return;
+        const ratio = Math.min(devicePixelRatio || 1, 2),
+          w = Math.max(1, Math.round(canvas.clientWidth * ratio)),
+          h = Math.max(1, Math.round(canvas.clientHeight * ratio));
+        if (w !== canvas.width || h !== canvas.height) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        gl.viewport(0, 0, w, h);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        const z = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)],
+          x = unit(cross([0, 1, 0], z)),
+          y = cross(z, x),
+          eye = focus.map((a, k) => a + distance * z[k]);
+        const view = new Float32Array([
+          x[0],
+          y[0],
+          z[0],
+          0,
+          x[1],
+          y[1],
+          z[1],
+          0,
+          x[2],
+          y[2],
+          z[2],
+          0,
+          -dot(x, eye),
+          -dot(y, eye),
+          -dot(z, eye),
+          1,
+        ]);
+        const scale = 1 / Math.tan(verticalFov / 2);
+        gl.uniformMatrix4fv(camera, false, view);
+        gl.uniform2f(focal, scale * h / w, scale);
+        for (const m of meshes) {
+          if (selected >= 0 && cut.checked && m.floor !== selected) continue;
+          gl.uniform1f(offset, m.y);
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.position);
+          gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.normal);
+          gl.vertexAttribPointer(normal, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.indices);
+          gl.drawElements(gl.TRIANGLES, m.count, m.type, 0);
+        }
+      }
+      function choose(i) {
+        selected = i;
+        picker.value = String(i);
+        cut.disabled = i < 0;
+        if (i < 0) {
+          const z = packedCamera.slice(8, 11), eye = packedCamera.slice(12, 15);
+          distance = dot(subtract(eye, [0, (floors.at(-1).translation[1] + 12) / 2, 1]), z);
+          yaw = Math.atan2(z[0], z[2]);
+          pitch = Math.asin(z[1]);
+          focus = eye.map((v, k) => v - distance * z[k]);
+          verticalFov = portraitCamera.yfov;
+        } else {
+          const base = floors[i].translation[1],
+            height = i + 1 < floors.length ? floors[i + 1].translation[1] - base : 12;
+          focus = [0, base + height * .48, 1.55];
+          yaw = .36;
+          pitch = .25;
+          verticalFov = .63;
+          distance = Math.max(
+            1.26 * height / (2 * Math.tan(verticalFov / 2)),
+            23 / (2 * Math.tan(verticalFov / 2) * canvas.clientWidth / canvas.clientHeight),
+          );
+        }
+        draw();
+      }
+      function controls() {
+        let pointer = null, startX = 0, startY = 0;
+        canvas.onpointerdown = (e) => {
+          if (pointer !== null) return;
+          pointer = e.pointerId;
+          canvas.setPointerCapture(pointer);
+          startX = e.clientX;
+          startY = e.clientY;
+        };
+        canvas.onpointermove = (e) => {
+          if (e.pointerId !== pointer) return;
+          yaw -= (e.clientX - startX) * .007;
+          pitch = Math.max(-1.35, Math.min(1.35, pitch + (e.clientY - startY) * .006));
+          startX = e.clientX;
+          startY = e.clientY;
+          draw();
+        };
+        canvas.onlostpointercapture = () => {
+          pointer = null;
+        };
+        canvas.onwheel = (e) => {
+          e.preventDefault();
+          distance = Math.max(
+            5,
+            Math.min(640, distance * Math.exp(Math.max(-1, Math.min(1, e.deltaY * .001)))),
+          );
+          draw();
+        };
+        canvas.onkeydown = (e) => {
+          if (
+            !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-", "Home"].includes(
+              e.key,
+            )
+          ) return;
+          e.preventDefault();
+          if (e.key === "Home") return choose(selected);
+          if (e.key === "ArrowLeft") yaw -= .1;
+          if (e.key === "ArrowRight") yaw += .1;
+          if (e.key === "ArrowUp") pitch = Math.min(1.35, pitch + .08);
+          if (e.key === "ArrowDown") pitch = Math.max(-1.35, pitch - .08);
+          if (e.key === "+" || e.key === "=") distance = Math.max(5, distance / 1.12);
+          if (e.key === "-") distance = Math.min(350, distance * 1.12);
+          draw();
+        };
+        picker.onchange = () => choose(Number(picker.value));
+        cut.onchange = draw;
+        document.querySelector("#reset").onclick = () => choose(selected);
+        document.querySelector("#pick").onclick = (e) => {
+          if (!e.detail) return choose(-1);
+          const bounds = e.currentTarget.getBoundingClientRect(),
+            v = (e.clientY - bounds.top) / bounds.height;
+          const z = packedCamera.slice(8, 11),
+            u = packedCamera.slice(4, 7),
+            eye = packedCamera.slice(12, 15);
+          const projected = (f) => {
+            const p = subtract([0, f.translation[1] + 6.3, 1], eye);
+            return .5 - dot(p, u) / (-dot(p, z) * 2 * Math.tan(portraitCamera.yfov / 2));
+          };
+          const ids = floors.map((f, i) => [Math.abs(projected(f) - v), i]).sort((a, b) =>
+            a[0] - b[0]
+          );
+          choose(ids[0][1]);
+        };
+        new ResizeObserver(draw).observe(canvas);
+      }
+      try {
+        if (!gl) throw Error("WebGL is unavailable in this browser.");
+        setup();
+        const res = await fetch("tower.glb");
+        if (!res.ok) throw Error("The model could not be loaded.");
+        parse(await res.arrayBuffer());
+        controls();
+        choose(7);
+        status.textContent = "";
+      } catch (error) {
+        status.textContent = error.message + " Open the full-height image above.";
+      }
+    </script>
+  </body>
+</html>

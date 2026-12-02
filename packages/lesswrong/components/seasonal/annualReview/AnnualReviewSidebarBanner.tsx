@@ -56,6 +56,11 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     [theme.breakpoints.down(1200)]: { display: 'none' },
   },
   composition: { maxWidth: 960, marginLeft: 'auto' },
+  blockoutLink: { display: 'block', overflow: 'hidden' },
+  blockoutImage: {
+    display: 'block', position: 'relative', left: '50%', transform: 'translateX(-50%)',
+    width: 'min(107cqw, 50.8svh)', maxWidth: 'none', height: 'auto',
+  },
   crown: {
     position: 'relative', containerType: 'inline-size',
     maxWidth: 'none',
@@ -248,8 +253,9 @@ function usePaintingScrollFade() {
   return painting;
 }
 
-function reviewLibraryView(reviewArt: string | undefined): LibraryView | 'galleries' {
+function reviewLibraryView(reviewArt: string | undefined): LibraryView | 'galleries' | 'blockout' {
   switch (reviewArt) {
+    case 'blockout': return 'blockout';
     case 'original': return 'birdseye';
     case 'elevation': return 'elevation';
     case 'isometric': return 'isometric';
@@ -287,9 +293,14 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
             <SuspenseWrapper name="ReviewLibraryProgress"><PhaseProgress phase={phase} /></SuspenseWrapper>
           </div>
         </header>
-        {view === 'galleries'
-          ? <div ref={painting} className={classes.library}><ReviewLibraryGalleries /></div>
-          : <div ref={painting} className={classes.library} style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
+        {view === 'blockout' && <a className={classes.blockoutLink} href="/annual-review/2025/study/index.html"
+          aria-label="Inspect the ten-floor Review library in 3D">
+          <img className={classes.blockoutImage} src="/annual-review/2025/study/tower.webp" width={1024} height={6921}
+            alt="A cutaway of the library, from the 2027 scaffold down through ten floors to the 2018 entrance." />
+        </a>}
+        {view === 'galleries' && <div ref={painting} className={classes.library}><ReviewLibraryGalleries /></div>}
+        {view !== 'blockout' && view !== 'galleries' &&
+          <div ref={painting} className={classes.library} style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
             <LibraryPainting view={view} />
             <ReviewLibraryFloors view={view} />
           </div>}
