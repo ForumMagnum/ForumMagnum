@@ -18,8 +18,6 @@ import { breakpoints } from '@/lib/breakpoints';
 import OffsetReviewLibrary from './OffsetReviewLibrary';
 import { ReviewLibraryWanderer } from './ReviewLibraryWanderer';
 
-const leftEdgeFade = 'linear-gradient(to right, transparent, rgba(0,0,0,.08) 5%, rgba(0,0,0,.32) 13%, rgba(0,0,0,.72) 23%, #000 36%)';
-
 const DISCUSSION_REVIEWS_NUM = 3;
 const DISCUSSION_REVIEW_MIN_KARMA = 10;
 
@@ -51,14 +49,11 @@ function paperWash(opacity: number) {
 }
 const pageGlow = '0 0 4px var(--page-background), 0 0 10px var(--page-background), 0 0 50px var(--page-background)';
 
-const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => ({
+const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
   rail: {
     gridArea: 'imageGap', minWidth: 0, alignSelf: 'start', containerType: 'inline-size',
-    [breakpoints.down(1200)]: { display: 'none' },
-  },
-  composition: {
     position: 'relative', backgroundColor: 'var(--page-background)',
-    '--offset-library-edge': leftEdgeFade,
+    [breakpoints.down(1200)]: { display: 'none' },
   },
   library: {
     position: 'relative', isolation: 'isolate', colorScheme: 'light',
@@ -81,12 +76,6 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     },
     '&:has(:focus-visible)::after': { opacity: 0 },
   },
-  painting: {
-    position: 'absolute', inset: 0, pointerEvents: 'none',
-    '& picture, & img': { display: 'block', width: '100%' },
-    '& img': { height: 'auto' },
-  },
-  paintedStrip: { maskImage: leftEdgeFade },
   intro: {
     position: 'absolute', inset: '1in 0 auto', zIndex: 3, padding: 'clamp(14px, 3.6cqw, 30px) 5%',
     display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
@@ -150,7 +139,7 @@ function VotingProgress() {
   return <ProgressDiamonds count={useReviewVoteCount(REVIEW_YEAR)} goal={TARGET_REVIEW_VOTING_NUM} />;
 }
 
-export default function AnnualReviewSidebarBanner({phase}: {phase: ReviewLibraryPhase}) {
+export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
@@ -161,19 +150,17 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: ReviewLibrary
     event.preventDefault();
     openDialog({ name: 'LoginPopup', contents: ({onClose}) => <LoginPopup onClose={onClose} /> });
   }
-  return <AnalyticsContext pageSectionContext="AnnualReviewSidebarBanner">
+  return <AnalyticsContext pageSectionContext="ReviewLibraryBanner">
     <aside className={classes.rail} aria-label="The LessWrong Review library">
-      <div className={classes.composition}>
-        <header className={classes.intro}>
-          <h2 className={classes.title}><Link className={classes.titleLink} to={reviewPostPath}>The LessWrong Review</Link></h2>
-          <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
-            <SuspenseWrapper name="ReviewLibraryProgress"><Progress /></SuspenseWrapper>
-            <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
-          </LWTooltip>
-        </header>
-        <div className={classes.library}><ReviewLibraryWanderer>
-          <OffsetReviewLibrary paintingClassName={classes.painting} stripClassName={classes.paintedStrip} />
-        </ReviewLibraryWanderer></div>
+      <header className={classes.intro}>
+        <h2 className={classes.title}><Link className={classes.titleLink} to={reviewPostPath}>The LessWrong Review</Link></h2>
+        <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
+          <SuspenseWrapper name="ReviewLibraryProgress"><Progress /></SuspenseWrapper>
+          <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
+        </LWTooltip>
+      </header>
+      <div className={classes.library}>
+        <ReviewLibraryWanderer><OffsetReviewLibrary /></ReviewLibraryWanderer>
       </div>
     </aside>
   </AnalyticsContext>;

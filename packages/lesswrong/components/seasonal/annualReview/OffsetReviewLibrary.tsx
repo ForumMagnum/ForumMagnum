@@ -45,13 +45,21 @@ const archivePostIds = libraryFloors.flatMap(floor => floor.exhibits)
   .filter(exhibit => exhibitShowsKarma(exhibit.category))
   .map(exhibit => postIdFromHref(exhibit.href));
 
+const leftEdgeFade = 'linear-gradient(to right, transparent, rgba(0,0,0,.08) 5%, rgba(0,0,0,.32) 13%, rgba(0,0,0,.72) 23%, #000 36%)';
+
 const styles = defineStyles('OffsetReviewLibrary', () => ({
+  painting: {
+    position: 'absolute', inset: 0, pointerEvents: 'none',
+    '& picture, & img': { display: 'block', width: '100%' },
+    '& img': { height: 'auto' },
+  },
+  strip: { maskImage: leftEdgeFade },
   panel: {
     position: 'relative',
     '& a:hover, & a:focus-visible': { '--offset-exhibit-image': 'var(--offset-panel-image)' },
   },
   entrance: { position: 'absolute', left: 0, right: 0 },
-}));
+}), { allowNonThemeColors: true });
 
 function boundsStyle([x, y, w, h]: PaintedBounds, {width, height}: PaintedPanel): React.CSSProperties {
   return { left: `${100 * x / width}%`, top: `${100 * y / height}%`,
@@ -93,7 +101,7 @@ function silverPierMask({width, height, floors}: PaintedPanel): string | undefin
   const centerY = 50 * (top + bottom) / height;
   const radiusY = 70 * (bottom - top) / height;
   const pier = `radial-gradient(ellipse ${centerX}% ${radiusY}% at ${centerX}% ${centerY}%, rgba(0,0,0,.52) 58%, rgba(0,0,0,.42) 76%, transparent)`;
-  return pier + ', var(--offset-library-edge)';
+  return `${pier}, ${leftEdgeFade}`;
 }
 
 const registeredPanels = panels.map(panel => {
@@ -119,13 +127,13 @@ const registeredPanels = panels.map(panel => {
   };
 });
 
-export default function OffsetReviewLibrary({paintingClassName, stripClassName}: {paintingClassName: string, stripClassName: string}) {
+export default function OffsetReviewLibrary() {
   const classes = useStyles(styles);
   const { data } = useQuery(archiveKarmaQuery, { variables: { postIds: archivePostIds }, ssr: false });
   const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
   return <ReviewLibraryGameProvider>{registeredPanels.map((panel, index) => <div key={panel.cloudinaryId} className={classes.panel} style={panel.style}>
-    <div className={paintingClassName}>
-      <picture className={stripClassName} style={{maskImage: panel.maskImage}}>
+    <div className={classes.painting}>
+      <picture className={classes.strip} style={{maskImage: panel.maskImage}}>
         <source media="(min-width: 1200px)" type="image/avif" srcSet={panel.avif} />
         <source media="(min-width: 1200px)" srcSet={panel.jpeg} />
         <img width={panel.width} height={panel.height} decoding="async" loading={index === 0 ? 'eager' : 'lazy'}

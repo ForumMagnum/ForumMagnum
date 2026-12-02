@@ -1,5 +1,5 @@
 "use client";
-import AnnualReviewSidebarBanner from '../seasonal/annualReview/AnnualReviewSidebarBanner';
+import ReviewLibraryBanner from '../seasonal/annualReview/ReviewLibraryBanner';
 import { getReviewLibraryPhase } from '@/lib/reviewUtils';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { use } from 'react';
@@ -115,7 +115,7 @@ export const RouteRootClient = ({fullscreen, children}: {
         </div>
       }
     >
-      {reviewLibraryPhase && <AnnualReviewSidebarBanner phase={reviewLibraryPhase} />}
+      {reviewLibraryPhase && <ReviewLibraryBanner phase={reviewLibraryPhase} />}
       <div className={classNames(classes.centralColumn, {
         [classes.fullscreen]: fullscreen,
       })}>
