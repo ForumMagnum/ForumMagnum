@@ -26,9 +26,12 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     color: theme.palette.text.primary, '&::backdrop': { background: 'transparent' },
   },
   loading: { opacity: 0 },
-  frame: { display: 'block', width: '100%', height: 'calc(100% - 40px)', border: 0 },
-  toolbar: { height: 40, padding: '0 16px', display: 'flex', alignItems: 'center' },
-  back: { padding: '6px 8px', font: '15px Georgia, serif', cursor: 'pointer', color: 'inherit' },
+  frame: { display: 'block', width: '100%', height: '100%', border: 0 },
+  back: {
+    position: 'absolute', top: 12, left: 16, zIndex: 1,
+    padding: '6px 10px', font: '15px Georgia, serif', cursor: 'pointer', color: 'inherit',
+    background: theme.palette.background.paper, border: 0, borderRadius: 3, boxShadow: theme.palette.boxShadow.moreFocused,
+  },
   state: { position: 'absolute', top: '50%', width: '100%', textAlign: 'center', font: '18px Georgia, serif' },
 }));
 
@@ -100,9 +103,7 @@ function GameDialog({href, username, onReturn}: {href: string, username: string,
 
   return createPortal(<dialog ref={dialog} className={classNames(classes.dialog, status === 'loading' && classes.loading)} aria-label="Explore the LessWrong Library"
     onCancel={event => { event.preventDefault(); close(); }}>
-    <div className={classes.toolbar}>
-      <button type="button" className={classes.back} onClick={close}>← Back to LessWrong</button>
-    </div>
+    <button type="button" className={classes.back} onClick={close}>← Back to LessWrong</button>
     {status !== 'ready' && <div className={classes.state} role="status">{status === 'failed'
       ? 'The library could not be opened.' : 'Entering the library…'}</div>}
     <iframe ref={frame} title="Walk through the LessWrong Library" src={getEmbeddedDestination(href, username)}
