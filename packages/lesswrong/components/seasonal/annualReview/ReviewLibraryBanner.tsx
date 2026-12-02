@@ -15,9 +15,11 @@ import classNames from 'classnames';
 import LWTooltip from '@/components/common/LWTooltip';
 import qs from 'qs';
 import { breakpoints } from '@/lib/breakpoints';
+import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
 import OffsetReviewLibrary from './OffsetReviewLibrary';
 import { ReviewLibraryWanderer } from './ReviewLibraryWanderer';
 
+const minimumWidth = 1200;
 const DISCUSSION_REVIEWS_NUM = 3;
 const DISCUSSION_REVIEW_MIN_KARMA = 10;
 
@@ -54,7 +56,7 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
   rail: {
     gridArea: 'imageGap', minWidth: 0, alignSelf: 'start', containerType: 'inline-size',
     position: 'relative', backgroundColor: 'var(--page-background)',
-    [breakpoints.down(1200)]: { display: 'none' },
+    [breakpoints.down(minimumWidth)]: { display: 'none' },
   },
   library: {
     position: 'relative', isolation: 'isolate', colorScheme: 'light',
@@ -144,8 +146,10 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
+  const wideEnough = useIsAboveScreenWidth(minimumWidth);
   const config = phases[phase];
   const {Progress} = config;
+  if (!wideEnough) return null;
   function participate(event: React.MouseEvent<HTMLAnchorElement>) {
     if (currentUser) return;
     event.preventDefault();
