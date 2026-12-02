@@ -22,7 +22,7 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     maxHeight: "calc(100vh - 200px)",
     overflowY: "auto",
     // Each setting's label goes above its control, or beside it if there's room
-    [narrationPlayerHasRoom(theme)]: {
+    [narrationPlayerHasRoom()]: {
       gridTemplateColumns: "max-content 1fr max-content",
       rowGap: 8,
     },
@@ -60,7 +60,7 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
   label: {
     gridColumn: "1 / -1",
     color: theme.palette.text.dim,
-    [narrationPlayerHasRoom(theme)]: {
+    [narrationPlayerHasRoom()]: {
       gridColumn: "auto",
     },
   },

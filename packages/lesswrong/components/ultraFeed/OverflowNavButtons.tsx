@@ -6,6 +6,7 @@ import type { OverflowNavResult } from './OverflowNavObserverContext'
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import classNames from 'classnames';
 import { useTracking } from '../../lib/analyticsEvents';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('OverflowNavButtons', (theme: ThemeType) => ({
   base: {
@@ -19,7 +20,7 @@ const styles = defineStyles('OverflowNavButtons', (theme: ThemeType) => ({
     bottom: 128,
     float: 'right',
     marginRight: -64,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "fit-content",
       marginRight: -4,
     },
@@ -28,7 +29,7 @@ const styles = defineStyles('OverflowNavButtons', (theme: ThemeType) => ({
     position: 'absolute',
     right: -48,
     bottom: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       right: 12,
       bottom: 24,
     },
@@ -37,7 +38,7 @@ const styles = defineStyles('OverflowNavButtons', (theme: ThemeType) => ({
     /* unfortunate to need to adjust between post and comment items,
     but better than having to force containing components to be structured exactly the same */
     right: -64,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       right: -4,
     },
   },

@@ -22,6 +22,7 @@ import EventTime from "../../localGroups/EventTime";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { PostIndicatorHighlightContext, postIndicatorLabels, usePostIndicators } from '../postIndicators';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostWithDialogueMessageQuery = gql(`
   query LWPostsPreviewTooltip1($documentId: String, $dialogueMessageId: String) {
@@ -92,7 +93,7 @@ const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
     '& img': {
       maxHeight: "200px"
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     },
     '& .expand': {

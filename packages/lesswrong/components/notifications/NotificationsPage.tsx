@@ -12,6 +12,7 @@ import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import NotificationsPageList from './NotificationsPageList';
 import NotificationsPageKarmaChangesList from './NotificationsPageKarmaChangesList';
 import { Card } from '../widgets/Paper';
+import { breakpoints } from '@/lib/breakpoints';
 
 type NotificationTab = 'all' | 'posts' | 'comments' | 'messages' | 'karma';
 
@@ -52,7 +53,7 @@ const styles = defineStyles('NotificationsPage', (theme: ThemeType) => ({
   header: {
     paddingTop: 40,
     paddingBottom: 24,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 20,
       paddingBottom: 16,
     },
@@ -65,7 +66,7 @@ const styles = defineStyles('NotificationsPage', (theme: ThemeType) => ({
     fontFamily: theme.typography.headerStyle?.fontFamily,
     color: theme.palette.text.normal,
     letterSpacing: '-0.01em',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: 24,
     },
   },
@@ -81,7 +82,7 @@ const styles = defineStyles('NotificationsPage', (theme: ThemeType) => ({
     display: 'flex',
     gap: 0,
     padding: '0 8px',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: '0 4px',
     },
   },
@@ -106,7 +107,7 @@ const styles = defineStyles('NotificationsPage', (theme: ThemeType) => ({
       outline: `2px solid ${theme.palette.greyAlpha(0.35)}`,
       outlineOffset: -2,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: 13,
       padding: '10px 12px',
     },

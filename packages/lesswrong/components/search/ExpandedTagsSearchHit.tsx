@@ -7,6 +7,7 @@ import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { useThemeColor } from '../themes/useTheme';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("ExpandedTagsSearchHit", (theme: ThemeType) => ({
   root: {
@@ -18,7 +19,7 @@ const styles = defineStyles("ExpandedTagsSearchHit", (theme: ThemeType) => ({
   link: {
     display: 'block',
     maxWidth: 600,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       maxWidth: '80%',
     }
   },

@@ -1,5 +1,5 @@
 // Legacy LW breakpoints
-// We are migrating away from these, towards material-UI's breakpoints. Also
+// We are migrating away from these, towards those in @/lib/breakpoints. Also
 // defined as a set of SCSS mixin in _breakpoints.scss.
 const lwTiny = "400px";
 const lwSmall = "715px";

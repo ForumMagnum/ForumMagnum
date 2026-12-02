@@ -17,6 +17,7 @@ import AllInclusiveIcon from '@/lib/vendor/@material-ui/icons/src/AllInclusive';
 import { useIsOnGrayBackground } from '../hooks/useIsOnGrayBackground';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
   root: {
@@ -25,7 +26,7 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
     lineHeight: "1.7rem",
     fontFamily: theme.typography.postStyle.fontFamily,
     zIndex: theme.zIndexes.postItemTitle,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingLeft: 2,
     },
     overflow: "hidden",
@@ -33,7 +34,7 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
     whiteSpace: "nowrap",
     alignItems: "center",
     ...theme.typography.postsItemTitle,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       whiteSpace: "unset",
       lineHeight: "1.8rem",
     },
@@ -67,7 +68,7 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
   },
   eaTitleDesktopEllipsis: {},
   hideXsDown: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     }
   },

@@ -9,6 +9,7 @@ import LWTooltip from "../../common/LWTooltip";
 import { MenuItem } from "../../common/Menus";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SetSideItemVisibility', (theme: ThemeType) => ({
   check: {
@@ -25,13 +26,13 @@ const styles = defineStyles('SetSideItemVisibility', (theme: ThemeType) => ({
     top: 12,
     color: theme.palette.text.dim40,
     
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     }
   },
   showOnlyIfMobile: {
     display: "none",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "block",
     },
   },

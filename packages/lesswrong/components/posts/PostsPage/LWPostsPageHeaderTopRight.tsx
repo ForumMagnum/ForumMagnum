@@ -9,6 +9,7 @@ import AudioToggle from "./AudioToggle";
 import PostActionsButton from "../../dropdowns/posts/PostActionsButton";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('LWPostsPageHeaderTopRight', (theme: ThemeType) => ({
   root: {
@@ -16,7 +17,7 @@ const styles = defineStyles('LWPostsPageHeaderTopRight', (theme: ThemeType) => (
     flexWrap: "nowrap",
     alignItems: "center",
     columnGap: 8,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: 8,
       right: 8
     },
@@ -32,7 +33,7 @@ const styles = defineStyles('LWPostsPageHeaderTopRight', (theme: ThemeType) => (
   vote: {
     display: 'flex',
     flexDirection: 'row-reverse',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none'
     }
   },
@@ -45,7 +46,7 @@ const styles = defineStyles('LWPostsPageHeaderTopRight', (theme: ThemeType) => (
     marginTop: 12,
     marginBottom: 12,
     opacity: 0.5,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none'
     }
   },

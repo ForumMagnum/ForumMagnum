@@ -44,6 +44,7 @@ import AnimatedCollapse from '../common/AnimatedCollapse';
 import { InteractionWrapper, useClickableCell } from '../common/useClickableCell';
 import { TooltipGroup } from '../common/TooltipGroup';
 import PostsItemTooltipTray, { postsItemTooltipPlacements } from './PostsItemTooltipTray';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const KARMA_WIDTH = 32;
 
@@ -82,7 +83,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   root: {
     position: "relative",
     minWidth: 0,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%"
     },
     '&:hover .PostsItemTrailingButtons-actions': {
@@ -120,7 +121,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     flexWrap: "nowrap",
     cursor: "pointer",
     ...undimReadTitleOnHover(theme),
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexWrap: "wrap",
       paddingTop: 8,
       paddingBottom: 8,
@@ -148,7 +149,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   },
   commentsBackground: {
     backgroundColor: theme.palette.panelBackground.postsItemExpandedComments,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingLeft: 4,
       paddingRight: 4
     }
@@ -156,7 +157,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   karma: {
     width: KARMA_WIDTH,
     marginRight: 4,
-    [theme.breakpoints.down('xs')]:{
+    [breakpoints.down('xs')]:{
       width: "unset",
       justifyContent: "flex-start",
       marginLeft: 2,
@@ -173,11 +174,11 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     overflow: "hidden",
     textOverflow: "ellipsis",
     marginRight: 12,
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       position: "relative",
       top: 3,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       order:-1,
       height: "unset",
       maxWidth: "unset",
@@ -191,7 +192,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   },
   spacer: {
     flex: 1,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     },
   },
@@ -210,7 +211,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     ...isIfAnyoneBuildsItFrontPage({
       color: theme.palette.text.bannerAdDim,
     }),
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       justifyContent: "flex-end",
       width: "unset",
       marginLeft: 0,
@@ -226,7 +227,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     whiteSpace: "nowrap",
     textOverflow: "ellipsis", // I'm not sure this line worked properly?
     marginRight: 12,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "unset",
       marginLeft: 0,
     }
@@ -238,7 +239,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     paddingTop: 8,
     cursor: "pointer",
     marginBottom: NEW_COMMENT_MARGIN_BOTTOM,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: 0,
     }
   },
@@ -253,7 +254,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     cursor: "pointer",
     alignItems: "center",
     justifyContent: "center",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },
@@ -268,12 +269,12 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     cursor: "pointer",
     alignItems: "center",
     justifyContent: "center",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },
   mobileSecondRowSpacer: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: "none",
     },
     flexGrow: 1,
@@ -285,12 +286,12 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     opacity: .5,
     marginRight: 8,
     display: "none",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "block"
     }
   },
   mobileIcons: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: "none"
     }
   },
@@ -301,7 +302,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     position: "relative",
     cursor: "pointer",
     right: 10,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "inline-block"
     }
   },
@@ -309,13 +310,13 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     color: theme.palette.grey[700],
     fontFamily: theme.typography.commentStyle.fontFamily,
 
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       position: "absolute",
       left: 42,
       bottom: 5,
       zIndex: theme.zIndexes.nextUnread,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       order: -1,
       width: "100%",
       marginTop: -2,
@@ -337,7 +338,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     // the image extends into the padding.
     marginTop: -12,
     marginBottom: -12,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 0,
       marginBottom: 0,
       position: "absolute",
@@ -361,7 +362,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   sequenceImageImg: {
     height: 48,
     width: 146,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       height: "100%",
       width: 'auto'
     },
@@ -402,7 +403,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   },
   reviewPostButton: {
     marginLeft: 10,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginRight: -8,
     }
   },
@@ -425,7 +426,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   rsvps: {
     position: "relative",
     top: 2,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginRight: 16,
     },
   },
@@ -437,7 +438,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     color: theme.palette.greyAlpha(0.9),
   },
   afterSpacerWrap: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexBasis: '100%',
     },
   },

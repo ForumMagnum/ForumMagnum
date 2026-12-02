@@ -1,3 +1,5 @@
+import { breakpoints } from "@/lib/breakpoints";
+
 /**
  * Where the narration player goes on the screen, and how it tells the rest of
  * the page what it's covering, so that other things that are fixed to the
@@ -17,9 +19,9 @@ export const NARRATION_PLAYER_FLOATING_BREAKPOINT: BreakpointName = "lg";
  * phone's screen. Only there does it have room to put everything in one row;
  * a phone, and the floating player, are both narrow.
  */
-export function narrationPlayerHasRoom(theme: ThemeType): string {
-  const widerThanPhone = theme.breakpoints.up("sm");
-  const docked = theme.breakpoints.down("md").replace("@media ", "");
+export function narrationPlayerHasRoom(): string {
+  const widerThanPhone = breakpoints.up("sm");
+  const docked = breakpoints.down("md").replace("@media ", "");
   return `${widerThanPhone} and ${docked}`;
 }
 

@@ -20,13 +20,14 @@ import ExternalPostImporter from "../posts/ExternalPostImporter";
 import { allPostsParams } from '@/lib/collections/posts/helpers';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("NominationsPage", (theme: ThemeType) => ({
   headline: {
     color: theme.palette.grey[1000],
     marginBottom: 40,
     ...theme.typography.headerStyle,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 20,
       marginBottom: 10,
     }
@@ -44,7 +45,7 @@ const styles = defineStyles("NominationsPage", (theme: ThemeType) => ({
     fontSize: 14,
     //override default tab minWidth
     minWidth: 140,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: 13,
     }
   },

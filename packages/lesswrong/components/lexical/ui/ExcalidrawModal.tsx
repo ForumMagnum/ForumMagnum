@@ -51,6 +51,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useTheme } from '@/components/themes/useTheme';
 import { EXCALIDRAW_ASSET_PATH } from '@/lib/lexical/excalidrawDiagrams';
 import Button from './Button';
+import { breakpoints } from '@/lib/breakpoints';
 
 declare global {
   interface Window {
@@ -69,9 +70,7 @@ if (typeof window !== 'undefined') {
  * with a margin around it (phones, including in landscape). On those, it's
  * full-screen instead.
  */
-function smallScreenMediaQuery(theme: ThemeType): string {
-  return `${theme.breakpoints.down('xs')}, (max-height: 499.95px)`;
-}
+const smallScreenMediaQuery = `${breakpoints.down('xs')}, (max-height: 499.95px)`;
 
 const styles = defineStyles('LexicalExcalidrawModal', (theme: ThemeType) => ({
   overlay: {
@@ -107,7 +106,7 @@ const styles = defineStyles('LexicalExcalidrawModal', (theme: ThemeType) => ({
     alignItems: 'center',
     borderRadius: 8,
     backgroundColor: theme.palette.grey[200],
-    [smallScreenMediaQuery(theme)]: {
+    [smallScreenMediaQuery]: {
       // Fill the overlay (which covers the viewport)
       alignSelf: 'stretch',
       flexGrow: 1,
@@ -124,7 +123,7 @@ const styles = defineStyles('LexicalExcalidrawModal', (theme: ThemeType) => ({
     '& > div': {
       borderRadius: 5,
     },
-    [smallScreenMediaQuery(theme)]: {
+    [smallScreenMediaQuery]: {
       // Fill the modal
       width: 'auto',
       height: 'auto',
@@ -165,7 +164,7 @@ const styles = defineStyles('LexicalExcalidrawModal', (theme: ThemeType) => ({
     justifyContent: 'center',
     borderRadius: 8,
     backgroundColor: theme.palette.lexicalEditor.modalOverlay,
-    [smallScreenMediaQuery(theme)]: {
+    [smallScreenMediaQuery]: {
       borderRadius: 0,
     },
   },

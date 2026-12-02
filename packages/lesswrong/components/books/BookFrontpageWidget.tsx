@@ -10,6 +10,7 @@ import ContentStyles from "../common/ContentStyles";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const UsersCurrentUpdateMutation = gql(`
   mutation updateUserBookFrontpageWidget($selector: SelectorInput!, $data: UpdateUserDataInput!) {
@@ -33,14 +34,14 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
       width: 'calc(100vw - 250px)',
       overflow: 'hidden'
     },
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       width: '100%',
       maxWidth: 765,
       overflow: 'unset'
     }
   },
   mainHeading: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: '2.3rem !important',
       paddingLeft: 170,
     }
@@ -49,20 +50,20 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
     marginTop: '-16px',
     fontStyle: 'italic',
     fontWeight: 'normal',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingLeft: 170,
     },
-    [theme.breakpoints.down(340)]: {
+    [breakpoints.down(340)]: {
       display: "none",
     },
   },
   bookExplanation: {
     paddingRight: 181,
     textAlign: 'right',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       paddingRight: 0
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingRight: 16,
       width: '100%',
       textAlign: 'left',
@@ -82,7 +83,7 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       position: "absolute",
       left: 0, right: 0,
       top: 220,
@@ -102,10 +103,10 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
     fontSize: '1rem',
     color: theme.palette.icon.dim2,
     cursor: 'pointer',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       right: 0
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none'
     }
   },
@@ -116,13 +117,13 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
     marginLeft: 'auto',
     display: 'none',
     whiteSpace: "nowrap",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'block'
     }
   },
   descriptionText: {
     fontSize: '0.96em',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },

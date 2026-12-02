@@ -5,6 +5,7 @@ import { Snackbar } from '../widgets/Snackbar';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { Paper } from '@/components/widgets/Paper';
 import { Typography } from "@/components/common/Typography";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("FlashMessages", (theme) => ({
   root: {
@@ -15,12 +16,12 @@ const styles = defineStyles("FlashMessages", (theme) => ({
     alignItems: 'center',
     flexWrap: 'wrap',
     padding: '6px 24px',
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       minWidth: 288,
       maxWidth: 568,
       borderRadius: 4,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexGrow: 1,
     },
   },

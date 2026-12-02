@@ -21,6 +21,7 @@ import ReviewProgressNominations from "./ReviewProgressNominations";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const commonActionButtonStyle = (theme: ThemeType) => ({
   paddingTop: 7,
@@ -31,7 +32,7 @@ const commonActionButtonStyle = (theme: ThemeType) => ({
   ...theme.typography.commentStyle,
   display: "inline-block",
   marginLeft: 10,
-  [theme.breakpoints.down('xs')]: {
+  [breakpoints.down('xs')]: {
     marginLeft: 6,
     paddingLeft: 7,
     paddingRight: 7,
@@ -54,7 +55,7 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
   reviewSectionTitle: {
     marginTop: -24,
     marginBottom: -2,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: -16,
     }
   },
@@ -142,12 +143,12 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     flexShrink: 0
   },
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     }
   },
   showOnMobile: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none'
     }
   },
@@ -158,7 +159,7 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     marginLeft: 12
   },
   nominationTimeRemaining: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     },
     marginRight: "auto",
@@ -167,7 +168,7 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
   },
   reviewProgressBar: {
     marginRight: 2,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     }
   }

@@ -14,6 +14,7 @@ import LWTooltip from "../../common/LWTooltip";
 import SideItemLine from "../../contents/SideItemLine";
 import { useLocation } from '@/lib/routeUtil';
 import LWPopper from '@/components/common/LWPopper';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("InlineReactHoverableHighlight", (theme: ThemeType) => ({
   reactionTypeHovered: {
@@ -31,7 +32,7 @@ const styles = defineStyles("InlineReactHoverableHighlight", (theme: ThemeType) 
   },
   sidebarInlineReactIconsNonInbox: {
     display: "none",
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: "inline-block",
     },
   },

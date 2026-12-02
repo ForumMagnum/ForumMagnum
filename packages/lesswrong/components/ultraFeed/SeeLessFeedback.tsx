@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CheckIcon from '@/lib/vendor/@material-ui/icons/src/Check';
 import classNames from 'classnames';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SeeLessFeedback", (theme: ThemeType) => ({
   root: {
@@ -25,7 +26,7 @@ const styles = defineStyles("SeeLessFeedback", (theme: ThemeType) => ({
     fontSize: 14,
     textAlign: 'center',
     color: theme.palette.text.normal,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: 14,
     },
   },

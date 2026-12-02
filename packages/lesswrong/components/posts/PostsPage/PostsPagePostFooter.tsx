@@ -18,6 +18,7 @@ import { postBottomSecondaryVotingComponents } from '@/lib/voting/votingSystemCo
 import type { VotingSystemName } from '@/lib/voting/votingSystemNames';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PostsPagePostFooter", (theme: ThemeType) => ({
   footerSection: {
@@ -61,7 +62,7 @@ const styles = defineStyles("PostsPagePostFooter", (theme: ThemeType) => ({
   bottomNavigation: {
     width: 640,
     margin: 'auto',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width:'100%',
       maxWidth: MAX_COLUMN_WIDTH
     }
@@ -73,7 +74,7 @@ const styles = defineStyles("PostsPagePostFooter", (theme: ThemeType) => ({
   footerTagList: {
     marginTop: 16,
     marginBottom: 66,
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: 'none',
     }
   }
