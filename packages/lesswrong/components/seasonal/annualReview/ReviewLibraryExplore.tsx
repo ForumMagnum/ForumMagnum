@@ -152,7 +152,7 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
     };
   }, [close]);
 
-  return createPortal(<dialog ref={dialog} className={classes.dialog} aria-label="Explore the Review Library"
+  return createPortal(<dialog ref={dialog} className={classes.dialog} aria-label="Explore the LessWrong Library"
     onCancel={event => { event.preventDefault(); if (needsLogin) cancelLogin(); else close(); }}>
     <div className={classes.toolbar}>
       <button type="button" className={classes.back} onClick={close}>← Back to LessWrong</button>
@@ -164,7 +164,7 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
     </div>
     {status !== 'ready' && <div className={classes.state} role="status">{status === 'failed'
       ? 'The library could not be opened.' : 'Entering the library…'}</div>}
-    <iframe ref={frame} title="Walk through the LessWrong Review Library" src={arrival.href + '&embed=1&parentOrigin=' + encodeURIComponent(window.location.origin)}
+    <iframe ref={frame} title="Walk through the LessWrong Library" src={arrival.href + '&embed=1&parentOrigin=' + encodeURIComponent(window.location.origin)}
       allow={'microphone ' + reviewLibraryGameOrigin + '; autoplay ' + reviewLibraryGameOrigin}
       className={classNames(classes.frame, status === 'ready' && classes.ready)}
       onError={() => setStatus('failed')} />

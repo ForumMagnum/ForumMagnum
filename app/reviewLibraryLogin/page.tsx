@@ -5,7 +5,7 @@ import ReviewLibraryLogin from "@/components/seasonal/annualReview/ReviewLibrary
 import { assertRouteAttributes } from "@/lib/routeChecks/assertRouteAttributes";
 
 export const metadata: Metadata = {
-  title: "Join Review Library visitors",
+  title: "Join LessWrong Library visitors",
   robots: {index: false, follow: false},
 };
 

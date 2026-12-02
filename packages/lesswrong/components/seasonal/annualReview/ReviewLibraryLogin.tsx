@@ -53,7 +53,7 @@ export default function ReviewLibraryLogin() {
   }
 
   return <main className={classes.page}>
-    <h1>Join Review Library visitors</h1>
+    <h1>Join LessWrong Library visitors</h1>
     {!valid ? <p>Open Join visitors in the library to start signing in.</p> : <>
       {user ? <>
         <p>Other library visitors will see your LessWrong display name, <strong>{user.displayName}</strong>.</p>
