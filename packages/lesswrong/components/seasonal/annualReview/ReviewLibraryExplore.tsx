@@ -31,8 +31,8 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
 
 interface Arrival { href: string }
 
-function getDestination(year: number | 'basement', x = .5, depth = .84) {
-  const params = new URLSearchParams({year: String(year), x: x.toFixed(3), depth: depth.toFixed(3), arrive: '1'});
+function getDestination(year: number | 'basement', courtyard: boolean, x = .5, depth = .84) {
+  const params = new URLSearchParams({year: String(year), x: x.toFixed(3), depth: depth.toFixed(3), arrive: '1', court: courtyard ? '1' : '0'});
   return reviewLibraryGameOrigin + '/?' + params.toString();
 }
 
@@ -167,7 +167,7 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
   </dialog>, document.body);
 }
 
-export function ReviewLibraryExplore({year}: {year: number | 'basement'}) {
+export function ReviewLibraryExplore({year, courtyard = false}: {year: number | 'basement', courtyard?: boolean}) {
   const classes = useStyles(styles);
   const [arrival, setArrival] = useState<Arrival | null>(null);
   const link = useRef<HTMLAnchorElement>(null);
@@ -176,7 +176,7 @@ export function ReviewLibraryExplore({year}: {year: number | 'basement'}) {
     if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
     const {left, top, width, height} = event.currentTarget.getBoundingClientRect();
-    const href = event.detail === 0 ? getDestination(floor) : getDestination(floor, (event.clientX-left)/width, (event.clientY-top)/height);
+    const href = event.detail === 0 ? getDestination(floor, courtyard) : getDestination(floor, courtyard, (event.clientX-left)/width, (event.clientY-top)/height);
     setArrival({href});
   }
   const returnToPainting = useCallback(() => {
@@ -185,7 +185,7 @@ export function ReviewLibraryExplore({year}: {year: number | 'basement'}) {
   }, []);
   if (typeof floor === 'number' && (floor < 2006 || floor > 2027)) return null;
   return <>
-    <a ref={link} href={getDestination(floor)} className={classes.entrance} onClick={enter}>
+    <a ref={link} href={getDestination(floor, courtyard)} className={classes.entrance} onClick={enter}>
       <span>{floor === 'basement' ? 'Explore the foundations' : `Explore the ${floor} floor`}</span>
     </a>
     {arrival && <GameDialog arrival={arrival} onReturn={returnToPainting} />}

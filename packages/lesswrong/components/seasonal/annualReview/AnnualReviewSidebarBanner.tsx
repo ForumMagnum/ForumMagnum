@@ -18,6 +18,7 @@ import classNames from 'classnames';
 import qs from 'qs';
 import { muralWidth, muralHeights, perspectiveStripHeights, type LibraryView } from './reviewLibraryArt';
 import { ReviewLibraryFloors } from './ReviewLibraryFloor';
+import ReviewLibraryGalleries from './ReviewLibraryGalleries';
 
 const paintingStripHeight = 2048;
 const crownEdgeFade = 'linear-gradient(to right, transparent 2%, rgba(0,0,0,.04) 6%, rgba(0,0,0,.25) 13%, rgba(0,0,0,.65) 23%, #000 37%)';
@@ -85,6 +86,16 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     },
     '& $actions': { justifyContent: 'center', gap: '5px clamp(10px, 3.5cqw, 19px)' },
     '& $progress': { color: '#655948' },
+  },
+  galleries: {
+    width: '100%',
+    '&& $library': { width: '100%', maxWidth: 'none', margin: 0 },
+    '@container (min-width: 321px)': {
+      '& $intro::before': {
+        content: '""', position: 'absolute', inset: '0 0 -6px', zIndex: -1, pointerEvents: 'none',
+        background: 'radial-gradient(ellipse 53% 87% at 53% 20%, #faf6eddc 28%, #faf6edcc 54%, #faf6ed5c 78%, transparent)',
+      },
+    },
   },
   library: {
     position: 'relative', isolation: 'isolate', colorScheme: 'light',
@@ -234,12 +245,13 @@ function usePaintingScrollFade() {
   return painting;
 }
 
-function reviewLibraryView(reviewArt: string | undefined): LibraryView {
+function reviewLibraryView(reviewArt: string | undefined): LibraryView | 'galleries' {
   switch (reviewArt) {
     case 'original': return 'birdseye';
     case 'elevation': return 'elevation';
     case 'isometric': return 'isometric';
-    default: return 'perspective';
+    case 'graphite': return 'perspective';
+    default: return 'galleries';
   }
 }
 
@@ -259,7 +271,10 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
   }
   return <AnalyticsContext pageSectionContext="AnnualReviewSidebarBanner">
     <aside className={classes.rail} aria-label="The LessWrong Review library">
-      <div className={classNames(classes.composition, view === 'perspective' && classes.crown)}>
+      <div className={classNames(classes.composition, {
+        [classes.crown]: view === 'perspective' || view === 'galleries',
+        [classes.galleries]: view === 'galleries',
+      })}>
         <header className={classes.intro}>
           <h2 className={classes.title}>The {REVIEW_YEAR} Annual Review</h2>
           <p className={classes.prompt}><strong>{config.label}</strong> {config.prompt}{' '}
@@ -269,10 +284,12 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
             <SuspenseWrapper name="ReviewLibraryProgress"><PhaseProgress phase={phase} /></SuspenseWrapper>
           </div>
         </header>
-        <div ref={painting} className={classes.library} style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
-          <LibraryPainting view={view} />
-          <ReviewLibraryFloors view={view} />
-        </div>
+        {view === 'galleries'
+          ? <div ref={painting} className={classes.library}><ReviewLibraryGalleries /></div>
+          : <div ref={painting} className={classes.library} style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
+            <LibraryPainting view={view} />
+            <ReviewLibraryFloors view={view} />
+          </div>}
       </div>
     </aside>
   </AnalyticsContext>;

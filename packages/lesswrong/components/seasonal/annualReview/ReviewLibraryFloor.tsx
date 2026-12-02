@@ -44,7 +44,7 @@ const styles = defineStyles('ReviewLibraryFloor', () => ({
   category: { display: 'block', marginTop: 5, color: '#f1d69c', opacity: .72, font: '500 10px/1.35 system-ui, sans-serif', letterSpacing: '.06em', textTransform: 'uppercase' },
 }), { allowNonThemeColors: true });
 
-function yearDestination(year: number) {
+export function yearDestination(year: number) {
   if (publishedReviewYears.has(year)) {
     return { href: `/bestoflesswrong?year=${year}&category=all#year-category-section`, label: `Best of LessWrong ${year}` };
   }
@@ -126,6 +126,25 @@ function targetStyle(target: PaintedTarget, region: FloorRegion): React.CSSPrope
   };
 }
 
+export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, selection}: {
+  exhibit: Pick<LibraryExhibit, 'title' | 'byline' | 'category' | 'object' | 'href'>
+  style: React.CSSProperties
+  horizontalPosition: number
+  selection?: string
+}) {
+  const classes = useStyles(styles);
+  const category = selection ?? categoryLabel(exhibit.category);
+  return <a className={classNames(classes.hotspot, classes.object)} style={style}
+    href={exhibit.href} target="_blank" rel="noopener noreferrer"
+    aria-label={`${exhibit.title}, by ${exhibit.byline}. ${category}. ${exhibit.object}. Opens in a new tab.`}>
+    <span aria-hidden="true" className={classNames(classes.caption, horizontalPosition < .34 && classes.alignLeft, horizontalPosition > .64 && classes.alignRight)}>
+      {exhibit.title}
+      <span className={classes.byline}>by {exhibit.byline}</span>
+      <span className={classes.category}>{category}</span>
+    </span>
+  </a>;
+}
+
 function ReviewLibraryFloor({region, view}: {region: FloorRegion, view: LibraryView}) {
   const classes = useStyles(styles);
   const {floor, top, bottom} = region;
@@ -136,20 +155,8 @@ function ReviewLibraryFloor({region, view}: {region: FloorRegion, view: LibraryV
     {yearLink && region.yearTarget && <a className={classNames(classes.hotspot, classes.year)}
       style={targetStyle(region.yearTarget, region)}
       href={yearLink.href} aria-label={yearLink.label} title={yearLink.label} />}
-    {floor.exhibits.map((exhibit, index) => {
-      const target = region.objects[index];
-      const category = categoryLabel(exhibit.category);
-      return <a key={exhibit.href} className={classNames(classes.hotspot, classes.object)}
-        style={targetStyle(target, region)}
-        href={exhibit.href} target="_blank" rel="noopener noreferrer"
-        aria-label={`${exhibit.title}, by ${exhibit.byline}. ${category}. ${exhibit.object}. Opens in a new tab.`}>
-        <span aria-hidden="true" className={classNames(classes.caption, target.point[0] < .34 * muralWidth && classes.alignLeft, target.point[0] > .64 * muralWidth && classes.alignRight)}>
-          {exhibit.title}
-          <span className={classes.byline}>by {exhibit.byline}</span>
-          <span className={classes.category}>{category}</span>
-        </span>
-      </a>;
-    })}
+    {floor.exhibits.map((exhibit, index) => <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit}
+      style={targetStyle(region.objects[index], region)} horizontalPosition={region.objects[index].point[0] / muralWidth} />)}
     <ReviewLibraryExplore year={floor.year} />
   </section>;
 }
