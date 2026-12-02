@@ -57,7 +57,11 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
   composition: { maxWidth: 960, marginLeft: 'auto' },
   crown: {
     position: 'relative', containerType: 'inline-size',
-    maxWidth: 'min(960px, calc((100svh - var(--header-height)) * .55))',
+    maxWidth: 'none',
+    '& $library': {
+      maxWidth: 'min(960px, calc((100svh - var(--header-height)) * .55))', marginLeft: 'auto',
+      containerType: 'inline-size',
+    },
     backgroundColor: 'var(--page-background)',
     '& $paintedStrip': { maskImage: crownEdgeFade },
     '& $paintedStrip:first-child': {
