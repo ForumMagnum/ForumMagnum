@@ -14,6 +14,10 @@ import type { Redirect } from "next/dist/lib/load-custom-routes";
  */
 export const redirects = [
   {
+    source: '/annual-review/2025/explore/index.html',
+    destination: 'https://lesswrong-explore.vercel.app/',
+    permanent: false,
+  }, {
     source: '/tag/:slug*',
     destination: '/w/:slug*',
     permanent: true,

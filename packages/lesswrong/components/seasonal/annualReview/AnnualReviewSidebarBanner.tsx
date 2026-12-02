@@ -16,10 +16,11 @@ import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import qs from 'qs';
-import { muralWidth, muralHeights, type LibraryView } from './reviewLibraryArt';
+import { muralWidth, muralHeights, perspectiveStripHeights, type LibraryView } from './reviewLibraryArt';
 import { ReviewLibraryFloors } from './ReviewLibraryFloor';
 
 const paintingStripHeight = 2048;
+const crownEdgeFade = 'linear-gradient(to right, transparent 2%, rgba(0,0,0,.04) 6%, rgba(0,0,0,.25) 13%, rgba(0,0,0,.65) 23%, #000 37%)';
 const leftEdgeFade = 'linear-gradient(to right, transparent, rgba(0,0,0,.08) 5%, rgba(0,0,0,.32) 13%, rgba(0,0,0,.72) 23%, #000 36%)';
 
 type LibraryPhase = 'NOMINATIONS' | 'REVIEWS' | 'VOTING';
@@ -54,6 +55,33 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     [theme.breakpoints.down(1200)]: { display: 'none' },
   },
   composition: { maxWidth: 960, marginLeft: 'auto' },
+  crown: {
+    position: 'relative', containerType: 'inline-size',
+    maxWidth: 'min(960px, calc((100svh - var(--header-height)) * .55))',
+    backgroundColor: 'var(--page-background)',
+    '& $paintedStrip': { maskImage: crownEdgeFade },
+    '& $paintedStrip:first-child': {
+      maskImage: `${crownEdgeFade}, radial-gradient(ellipse 50% 24% at 52% 2%, #000 70%, transparent)`,
+      maskComposite: 'add',
+    },
+    '&& $intro': {
+      backgroundColor: 'transparent !important',
+      position: 'absolute', inset: '0 0 auto', zIndex: 3, textAlign: 'center',
+      padding: 'clamp(10px, 2.8cqw, 22px) 5%', colorScheme: 'light', color: '#342f29',
+      pointerEvents: 'none', '& a, & $actions > *': { pointerEvents: 'auto' },
+      '@container (max-width: 320px)': {
+        position: 'relative', colorScheme: 'normal', color: theme.palette.text.primary,
+        '& $progress': { color: theme.palette.text.dim },
+      },
+    },
+    '& $title': { fontSize: 'clamp(21px, 6.1cqw, 35px)' },
+    '& $prompt': {
+      font: 'normal clamp(13px, 3.1cqw, 17px)/1.34 Georgia, serif',
+      maxWidth: '43ch', margin: '7px auto 11px', textWrap: 'balance',
+    },
+    '& $actions': { justifyContent: 'center', gap: '5px clamp(10px, 3.5cqw, 19px)' },
+    '& $progress': { color: '#655948' },
+  },
   library: {
     position: 'relative', isolation: 'isolate', colorScheme: 'light',
     '&::after': {
@@ -118,16 +146,17 @@ function LibraryPainting({view}: {view: LibraryView}) {
   const classes = useStyles(styles);
   const height = muralHeights[view];
   const stripHeight = view === 'elevation' ? height : paintingStripHeight;
-  const count = Math.ceil(height / stripHeight);
+  const stripHeights = view === 'perspective' ? perspectiveStripHeights :
+    Array.from({length: Math.ceil(height / stripHeight)}, (_, i) => Math.min(stripHeight, height - (i * stripHeight)));
   return <div className={classes.painting} role="img"
     aria-label="A multistorey library. Descend through the Annual Review galleries and the book-lined archives of 2017 through 2006 to the works that inspired Eliezer Yudkowsky.">
-    {Array.from({length: count}, (_, index) => {
+    {stripHeights.map((imageHeight, index) => {
       const file = view === 'elevation' ? view : `${view}/${index}`;
       return <picture key={file} className={classes.paintedStrip}>
         <source media="(min-width: 1200px)" srcSet={`/annual-review/2025/${file}.webp`} />
         <img loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt=""
           src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
-          width={muralWidth} height={Math.min(stripHeight, height - (index * stripHeight))} />
+          width={muralWidth} height={imageHeight} />
       </picture>;
     })}
   </div>;
@@ -201,12 +230,22 @@ function usePaintingScrollFade() {
   return painting;
 }
 
+function reviewLibraryView(reviewArt: string | undefined): LibraryView {
+  switch (reviewArt) {
+    case 'original': return 'birdseye';
+    case 'elevation': return 'elevation';
+    case 'isometric': return 'isometric';
+    default: return 'perspective';
+  }
+}
+
 export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
   const { query } = useLocation();
-  const view: LibraryView = query.reviewArt === 'elevation' || query.reviewArt === 'isometric' ? query.reviewArt : 'birdseye';
+  const { reviewArt } = query;
+  const view = reviewLibraryView(reviewArt);
   const config = phases[phase];
   const painting = usePaintingScrollFade();
   function participate(event: React.MouseEvent<HTMLAnchorElement>) {
@@ -216,7 +255,7 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
   }
   return <AnalyticsContext pageSectionContext="AnnualReviewSidebarBanner">
     <aside className={classes.rail} aria-label="The LessWrong Review library">
-      <div className={classes.composition}>
+      <div className={classNames(classes.composition, view === 'perspective' && classes.crown)}>
         <header className={classes.intro}>
           <h2 className={classes.title}>The {REVIEW_YEAR} Annual Review</h2>
           <p className={classes.prompt}><strong>{config.label}</strong> {config.prompt}{' '}

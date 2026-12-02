@@ -1,7 +1,8 @@
 import type { ReviewWinnerCategory } from '@/lib/reviewUtils';
 
-export type LibraryView = 'birdseye' | 'isometric' | 'elevation';
-export type MuralPositions = Record<LibraryView, [number, number]>;
+type OriginalLibraryView = 'birdseye' | 'isometric' | 'elevation';
+export type LibraryView = OriginalLibraryView | 'perspective';
+export type MuralPositions = Record<OriginalLibraryView, [number, number]>;
 
 export interface LibraryExhibit {
   title: string
@@ -19,8 +20,23 @@ export interface ReviewLibraryStorey {
 }
 
 export const muralWidth = 864;
+export const perspectiveStripHeights = [1418, 2048, 2048, 2048, 2048, 2048, 2048, 1534];
+export const perspectiveCrownFloorHeight = 480;
+export const perspectiveGalleryFloorHeight = 690;
+export const perspectiveInscriptions = new Map<number | 'basement', [number, number]>([
+  [2027, [642, 388]], [2026, [626, 795]], [2025, [650, 1283]],
+]);
+
+export function muralPoint(positions: MuralPositions, view: LibraryView): [number, number] {
+  if (view !== 'perspective') return positions[view];
+  const [x, y] = positions.birdseye;
+  const crownReduction = 3 * (perspectiveGalleryFloorHeight - perspectiveCrownFloorHeight);
+  return [x, y - crownReduction];
+}
+
 export const muralHeights: Record<LibraryView, number> = {
   birdseye: 15870,
+  perspective: perspectiveStripHeights.reduce((total, height) => total + height, 0),
   isometric: 15609,
   elevation: 5113,
 };

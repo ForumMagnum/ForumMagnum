@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { publishedReviewYears } from '@/lib/reviewUtils';
 import { reviewWinnerSectionsInfo } from '@/lib/reviewWinnerSections';
-import { libraryFloors, muralWidth, muralHeights, type LibraryExhibit, type LibraryView, type ReviewLibraryStorey } from './reviewLibraryArt';
+import { libraryFloors, muralWidth, muralHeights, muralPoint, perspectiveInscriptions, perspectiveCrownFloorHeight, perspectiveGalleryFloorHeight, type LibraryExhibit, type LibraryView, type ReviewLibraryStorey } from './reviewLibraryArt';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 
 const styles = defineStyles('ReviewLibraryFloor', () => ({
@@ -80,17 +80,24 @@ interface FloorRegion {
 
 function exhibitTarget(exhibit: LibraryExhibit, view: LibraryView): PaintedTarget {
   const sparse = exhibit.category === 'archive' || exhibit.category === 'foundation';
-  return { point: exhibit.position[view], width: sparse ? 142 : 86, height: sparse ? 94 : 62 };
+  return { point: muralPoint(exhibit.position, view), width: sparse ? 142 : 86, height: sparse ? 94 : 62 };
 }
 
 function floorRegions(view: LibraryView): FloorRegion[] {
   const groups = libraryFloors.map(floor => {
     const objects = floor.exhibits.map(exhibit => exhibitTarget(exhibit, view));
-    const yearTarget = floor.inscription && { point: floor.inscription[view], width: floor.year === 2025 ? 158 : 96, height: 39 };
+    const crownInscription = view === 'perspective' ? perspectiveInscriptions.get(floor.year) : undefined;
+    const inscription = floor.inscription && (crownInscription ?? muralPoint(floor.inscription, view));
+    const yearTarget = inscription && { point: inscription, width: floor.year === 2025 ? 158 : 96, height: 39 };
     const targets = yearTarget ? [yearTarget, ...objects] : objects;
     return {floor, objects, yearTarget, targets};
   });
   const ends = groups.map(({targets}, i) => {
+    if (view === 'perspective') {
+      const crownFloors = Math.min(i + 1, 3);
+      const galleryFloors = Math.max(i - 2, 0);
+      return (crownFloors * perspectiveCrownFloorHeight) + (galleryFloors * perspectiveGalleryFloorHeight);
+    }
     const next = groups[i + 1];
     if (!next) return muralHeights[view];
     return (Math.max(...targets.map(t => t.point[1])) + Math.min(...next.targets.map(t => t.point[1]))) / 2;
@@ -100,6 +107,7 @@ function floorRegions(view: LibraryView): FloorRegion[] {
 
 const regions = {
   birdseye: floorRegions('birdseye'),
+  perspective: floorRegions('perspective'),
   isometric: floorRegions('isometric'),
   elevation: floorRegions('elevation'),
 };
