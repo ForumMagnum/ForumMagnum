@@ -1,4 +1,5 @@
 import { defineStyles } from "@/components/hooks/useStyles";
+import { HEADER_PINNED_PROPERTY } from "@/components/layout/Header";
 import { POSTS_BOTTOM_BAR_SHOWN_PROPERTY } from "@/components/posts/PostsBottomBar";
 import { RIGHT_COLUMN_WIDTH_WITH_SIDENOTES } from "@/components/posts/PostsPage/constants";
 import {
@@ -114,12 +115,14 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
 
       // LWPostsPageHeader puts the player in a strip down the right-hand edge
       // of the page, which starts under the buttons at the top of the post.
-      // The player scrolls with the page from there until it's this far from
-      // the top of the screen, which leaves room for the site's header to
-      // come back above it, and stays there for the rest of the page.
+      // The player scrolls with the page from there until it reaches the top
+      // of the screen, and stays there for the rest of the page. When the
+      // site's header slides back in above it, it moves down to make room,
+      // at the same speed, and back up when the header goes.
       [floating]: {
         position: "sticky",
-        top: `calc(var(--header-height) + ${NARRATION_PLAYER_FLOATING_MARGIN}px)`,
+        top: `calc(var(${HEADER_PINNED_PROPERTY}, 0) * var(--header-height) + ${NARRATION_PLAYER_FLOATING_MARGIN}px)`,
+        transition: "top 200ms ease-in-out",
         width: FLOATING_WIDTH,
         // The strip lets clicks through to what's under it
         pointerEvents: "auto",
