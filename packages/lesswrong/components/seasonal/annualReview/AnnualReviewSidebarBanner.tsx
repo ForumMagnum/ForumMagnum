@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { isHomeRoute, isRouteWithLeftNavigationColumn } from '@/lib/routeChecks';
 import { getReviewPhase, REVIEW_YEAR } from '@/lib/reviewUtils';
@@ -56,6 +56,9 @@ const phases = {
 const ink = '#342f29';
 const sepia = '#8a7759';
 const reviewAnnouncementHref = '/posts/WL7aNjepES5iwioNk/the-2025-lesswrong-annual-review';
+function paperWash(opacity: number) {
+  return `color-mix(in srgb, var(--page-background) ${opacity * 100}%, transparent)`;
+}
 const pageGlow = '0 0 4px var(--page-background), 0 0 10px var(--page-background), 0 0 50px var(--page-background)';
 
 const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => ({
@@ -92,6 +95,10 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
   offsetTower: {
     '& $paintedStrip:first-child': { maskImage: leftEdgeFade, maskComposite: 'add' },
     '&& $library': { aspectRatio: '1 / 3' },
+    '& $library::before': {
+      content: '""', position: 'absolute', inset: '0 0 auto', height: '34%', zIndex: 1, pointerEvents: 'none',
+      background: `linear-gradient(to bottom, ${paperWash(.92)} 0%, ${paperWash(.88)} 40%, ${paperWash(.55)} 70%, transparent)`,
+    },
   },
   galleries: {
     width: '100%',
@@ -100,16 +107,17 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
   library: {
     position: 'relative', isolation: 'isolate', colorScheme: 'light',
     '&::after': {
-      content: '""', position: 'absolute', bottom: 0, width: '100%', height: '8cqw', pointerEvents: 'none',
+      content: '""', position: 'absolute', top: 'min(100vh, calc(100% - 8cqw))', bottom: 0, width: '100%',
+      zIndex: 1, pointerEvents: 'none',
       background: 'linear-gradient(to bottom, transparent, var(--page-background))',
+      transition: 'opacity 260ms ease-out',
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
-    '@media (hover: hover)': { '&:hover $painting': { opacity: 1 } },
-    '&:has(:focus-visible) $painting': { opacity: 1 },
+    '@media (hover: hover)': { '&:hover::after': { opacity: 0 } },
+    '&:has(:focus-visible)::after': { opacity: 0 },
   },
   painting: {
     position: 'absolute', inset: 0, pointerEvents: 'none',
-    opacity: 'var(--review-art-opacity, 1)', transition: 'opacity 260ms ease-out',
-    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     '& picture, & img': { display: 'block', width: '100%' },
     '& img': { height: 'auto' },
   },
@@ -226,36 +234,6 @@ function PhaseProgress({phase}: {phase: LibraryPhase}) {
   return <DiscussionProgress />;
 }
 
-function usePaintingScrollFade() {
-  const painting = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const node = painting.current;
-    if (!node) return;
-    let frame = 0;
-    let previous = '';
-    function update() {
-      frame = 0;
-      const progress = Math.max(0, Math.min(1, (window.scrollY / window.innerHeight) - 1));
-      const opacity = (1 - (.9 * progress)).toFixed(3);
-      if (opacity === previous) return;
-      node?.style.setProperty('--review-art-opacity', opacity);
-      previous = opacity;
-    }
-    function schedule() {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    }
-    update();
-    window.addEventListener('scroll', schedule, {passive: true});
-    window.addEventListener('resize', schedule);
-    return () => {
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      window.cancelAnimationFrame(frame);
-    };
-  }, []);
-  return painting;
-}
-
 function reviewLibraryView(reviewArt: string | undefined): LibraryView | 'galleries' | 'blockout' | 'offsetTower' {
   switch (reviewArt) {
     case 'blockout': return 'blockout';
@@ -276,7 +254,6 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
   const { reviewArt } = query;
   const view = reviewLibraryView(reviewArt);
   const config = phases[phase];
-  const painting = usePaintingScrollFade();
   function participate(event: React.MouseEvent<HTMLAnchorElement>) {
     if (currentUser) return;
     event.preventDefault();
@@ -301,7 +278,7 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
           <img className={classes.blockoutImage} src="/annual-review/2025/study/tower.webp" width={1024} height={6921}
             alt="A cutaway of the library, from the 2027 scaffold down through ten floors to the 2018 entrance." />
         </a>}
-        {view === 'offsetTower' && <div ref={painting} className={classes.library}>
+        {view === 'offsetTower' && <div className={classes.library}>
           <div className={classes.painting}>
             <picture className={classes.paintedStrip}>
               <source media="(min-width: 1200px)" type="image/avif" srcSet="/annual-review/2025/offset-tower.avif" />
@@ -313,9 +290,9 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
           </div>
           <OffsetReviewLibrary />
         </div>}
-        {view === 'galleries' && <div ref={painting} className={classes.library}><ReviewLibraryGalleries /></div>}
+        {view === 'galleries' && <div className={classes.library}><ReviewLibraryGalleries /></div>}
         {view !== 'blockout' && view !== 'galleries' && view !== 'offsetTower' &&
-          <div ref={painting} className={classes.library} style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
+          <div className={classes.library} style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
             <LibraryPainting view={view} />
             <ReviewLibraryFloors view={view} />
           </div>}

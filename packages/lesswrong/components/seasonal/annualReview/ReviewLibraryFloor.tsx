@@ -25,23 +25,24 @@ const styles = defineStyles('ReviewLibraryFloor', () => ({
     '&::before': {
       content: '""', position: 'absolute', inset: '-14%', pointerEvents: 'none',
       background: 'radial-gradient(ellipse, rgba(253,222,141,.5), rgba(255,227,143,.23) 45%, transparent 74%)',
-      opacity: 0, transition: 'opacity 160ms',
+      opacity: 0, transition: 'opacity 60ms',
     },
     '&:hover::before, &:focus-visible::before': { opacity: 1 },
-    '&:hover $caption, &:focus-visible $caption': { opacity: 1, visibility: 'visible' },
+    '&:hover $caption, &:focus-visible $caption': { opacity: 1, visibility: 'visible', transition: 'none' },
     '@media (prefers-reduced-motion: reduce)': { '&::before, & $caption': { transition: 'none' } },
   },
   caption: {
     position: 'absolute', bottom: '100%', left: '50%', transform: 'translateX(-50%)',
     width: 'max-content', maxWidth: 'min(230px, 65cqw)', padding: '9px 12px',
-    color: '#fff8ea', background: '#263633', boxShadow: '0 3px 12px #251e2040',
+    color: '#2b2520', background: '#fff', border: '1px solid rgba(60,45,30,.12)',
+    boxShadow: '0 4px 16px rgba(40,30,20,.2)',
     borderRadius: 3, font: 'normal 15px/1.25 Georgia, serif', pointerEvents: 'none',
-    opacity: 0, visibility: 'hidden', transition: 'opacity 140ms',
+    opacity: 0, visibility: 'hidden', transition: 'opacity 80ms, visibility 80ms',
   },
   alignLeft: { left: 0, transform: 'none' },
   alignRight: { left: 'auto', right: 0, transform: 'none' },
-  byline: { display: 'block', marginTop: 4, font: 'normal 12px/1.35 system-ui, sans-serif', opacity: .86 },
-  category: { display: 'block', marginTop: 5, color: '#f1d69c', opacity: .72, font: '500 10px/1.35 system-ui, sans-serif', letterSpacing: '.06em', textTransform: 'uppercase' },
+  byline: { display: 'block', marginTop: 4, font: 'normal 12px/1.35 system-ui, sans-serif', opacity: .7 },
+  category: { display: 'block', marginTop: 5, color: '#8a6d3b', opacity: .85, font: '500 10px/1.35 system-ui, sans-serif', letterSpacing: '.06em', textTransform: 'uppercase' },
 }), { allowNonThemeColors: true });
 
 export function yearDestination(year: number) {
