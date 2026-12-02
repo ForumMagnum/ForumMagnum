@@ -144,7 +144,7 @@ export default function OffsetReviewLibrary() {
           <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />}
         {floor.exhibits.map((exhibit, index) => {
           const bounds = painting.exhibits[index];
-          return <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit} floor={painting.year}
+          return <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit}
             style={boundsStyle(bounds, panel)} horizontalPosition={bounds[0] / panel.width} revealedPainting={revealedPaintingStyle(bounds, panel)}
             karma={exhibitShowsKarma(exhibit.category) ? archiveKarma.get(postIdFromHref(exhibit.href)) : undefined} />;
         })}

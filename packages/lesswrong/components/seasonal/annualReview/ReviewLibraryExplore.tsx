@@ -63,13 +63,10 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
   },
 }));
 
-export type Floor = number | 'basement';
+type Floor = number | 'basement';
 
-/** Where the game opens: a floor, a spot on it, and optionally the sculpture
- * (post id, or a foundation's title) to arrive in front of. */
-export function getLibraryDestination(floor: Floor, {x = .5, depth = .84, exhibit}: {x?: number, depth?: number, exhibit?: string} = {}) {
+function getLibraryDestination(floor: Floor, {x = .5, depth = .84}: {x?: number, depth?: number} = {}) {
   const params = new URLSearchParams({year: String(floor), x: x.toFixed(3), depth: depth.toFixed(3), arrive: '1'});
-  if (exhibit) params.set('exhibit', exhibit);
   return reviewLibraryGameOrigin + '/?' + params.toString();
 }
 
@@ -195,12 +192,11 @@ function keepPendingEntry(href: string) {
 
 const LibraryGameContext = createContext<(href: string) => void>(() => {});
 
-/** Opens the library game, from a floor's entrance or from one of its sculptures. */
-export function useEnterLibraryGame() {
+function useEnterLibraryGame() {
   return useContext(LibraryGameContext);
 }
 
-export function isPlainClick(event: React.MouseEvent) {
+function isPlainClick(event: React.MouseEvent) {
   return !(event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0);
 }
 

@@ -5,8 +5,7 @@ import { publishedReviewYears } from '@/lib/reviewUtils';
 import { reviewWinnerSectionsInfo } from '@/lib/reviewWinnerSections';
 import LWTooltip from '@/components/common/LWTooltip';
 import { Link } from '@/lib/reactRouterWrapper';
-import { exhibitKey, type LibraryExhibit } from './reviewLibraryExhibits';
-import { getLibraryDestination, isPlainClick, useEnterLibraryGame, type Floor } from './ReviewLibraryExplore';
+import type { LibraryExhibit } from './reviewLibraryExhibits';
 
 const ink = '#2b2520';
 const serif = 'ETBookRoman, warnock-pro, Palatino, "Palatino Linotype", Georgia, serif';
@@ -21,8 +20,16 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
   },
   year: {
     zIndex: 2,
-    '& a:hover': { background: 'rgba(255,225,158,.15)', boxShadow: '0 0 12px 3px rgba(255,226,152,.35)' },
+    '&::before': {
+      content: '""', position: 'absolute', inset: '-45% -22%', pointerEvents: 'none',
+      background: 'radial-gradient(closest-side, rgba(255,226,150,.3), rgba(255,226,150,.18) 60%, transparent)',
+      backdropFilter: 'brightness(1.25) saturate(1.4)',
+      maskImage: 'radial-gradient(closest-side, #000 55%, transparent)',
+      opacity: 0, transition: 'opacity 60ms',
+    },
+    '&:hover::before, &:has(:focus-visible)::before': { opacity: 1 },
     '& a:focus-visible': { outline: '2px solid #fff4bb', boxShadow: '0 0 0 3px #5b4733' },
+    '@media (prefers-reduced-motion: reduce)': { '&::before': { transition: 'none' } },
   },
   fill: { display: 'block', width: '100%', height: '100%', borderRadius: 'inherit' },
   object: {
@@ -121,9 +128,8 @@ function categoryLabel(category: LibraryExhibit['category']): string | undefined
   }
 }
 
-export function ReviewLibraryExhibitLink({exhibit, floor, style, horizontalPosition, revealedPainting, karma}: {
+export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, revealedPainting, karma}: {
   exhibit: LibraryExhibit
-  floor: Floor
   style: React.CSSProperties
   horizontalPosition: number
   revealedPainting: React.CSSProperties
@@ -132,15 +138,9 @@ export function ReviewLibraryExhibitLink({exhibit, floor, style, horizontalPosit
   const classes = useStyles(styles);
   const category = categoryLabel(exhibit.category);
   const tier = cardTier(exhibit.category);
-  const enter = useEnterLibraryGame();
-  function onClick(event: React.MouseEvent<HTMLAnchorElement>) {
-    if (!isPlainClick(event)) return;
-    event.preventDefault();
-    enter(getLibraryDestination(floor, {x: horizontalPosition, exhibit: exhibitKey(exhibit)}));
-  }
   return <a className={classNames(classes.hotspot, classes.object)} style={style}
-    href={exhibit.href} target="_blank" rel="noopener noreferrer" onClick={onClick} data-review-library-exhibit=""
-    aria-label={[`${exhibit.title}, by ${exhibit.byline}.`, category && `${category}.`, `${exhibit.object}. Opens its sculpture in the library.`].filter(Boolean).join(' ')}>
+    href={exhibit.href} target="_blank" rel="noopener noreferrer"
+    aria-label={[`${exhibit.title}, by ${exhibit.byline}.`, category && `${category}.`, `${exhibit.object}. Opens in a new tab.`].filter(Boolean).join(' ')}>
     <span aria-hidden="true" className={classes.reveal}>
       <span className={classes.revealedPainting} style={revealedPainting} />
     </span>
