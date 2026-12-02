@@ -2,14 +2,13 @@ import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
-import { makeCloudinaryImageUrl } from '@/components/common/cloudinaryHelpers';
 import { libraryFloors } from './reviewLibraryExhibits';
 import { exhibitShowsKarma, PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryExhibitLink';
 import { ReviewLibraryExplore, ReviewLibraryGameProvider } from './ReviewLibraryExplore';
 import { leftEdgeFade, offsetTower, offsetTowerFoundations, type OffsetFloor, type PaintedBounds } from './offsetTowerPaintings';
 
 interface PaintedPanel {
-  cloudinaryId: string
+  imagePath: string
   width: number
   height: number
   alt: string
@@ -18,11 +17,11 @@ interface PaintedPanel {
 
 const panels: PaintedPanel[] = [
   {
-    cloudinaryId: 'v1796204404/annual-review/2025/offset-tower', ...offsetTower,
+    imagePath: '/annual-review/2025/arcade/tower', ...offsetTower,
     alt: 'A watercolor library tower. Follow the winding stair from the scaffolding of 2027 down through the galleries to 2018.',
   },
   {
-    cloudinaryId: 'v1796204406/annual-review/2025/offset-tower-foundations', ...offsetTowerFoundations,
+    imagePath: '/annual-review/2025/arcade/foundations', ...offsetTowerFoundations,
     alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
   },
 ];
@@ -103,16 +102,16 @@ function silverPierMask({width, height, floors}: PaintedPanel): string | undefin
 }
 
 const registeredPanels = panels.map(panel => {
-  const avif = makeCloudinaryImageUrl(panel.cloudinaryId, {f: 'avif', q: 'auto'});
-  const jpeg = makeCloudinaryImageUrl(panel.cloudinaryId, {f: 'jpg', q: 'auto'});
+  const avif = `${panel.imagePath}.avif`;
+  const webp = `${panel.imagePath}.webp`;
   return {
     ...panel,
     avif,
-    jpeg,
+    webp,
     maskImage: silverPierMask(panel),
     style: {
       aspectRatio: `${panel.width} / ${panel.height}`,
-      '--offset-panel-image': `image-set(url("${avif}") type("image/avif"), url("${jpeg}") type("image/jpeg"))`,
+      '--offset-panel-image': `image-set(url("${avif}") type("image/avif"), url("${webp}") type("image/webp"))`,
     },
     regions: panel.floors.map((painting, index) => {
       const floor = libraryFloors.find(floor => floor.year === painting.year);
@@ -129,11 +128,11 @@ export default function OffsetReviewLibrary() {
   const classes = useStyles(styles);
   const { data } = useQuery(archiveKarmaQuery, { variables: { postIds: archivePostIds }, ssr: false });
   const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
-  return <ReviewLibraryGameProvider>{registeredPanels.map((panel, index) => <div key={panel.cloudinaryId} className={classes.panel} style={panel.style}>
+  return <ReviewLibraryGameProvider>{registeredPanels.map((panel, index) => <div key={panel.imagePath} className={classes.panel} style={panel.style}>
     <div className={classes.painting}>
       <picture className={classes.strip} style={{maskImage: panel.maskImage}}>
         <source media="(min-width: 1200px)" type="image/avif" srcSet={panel.avif} />
-        <source media="(min-width: 1200px)" srcSet={panel.jpeg} />
+        <source media="(min-width: 1200px)" srcSet={panel.webp} />
         <img width={panel.width} height={panel.height} decoding="async" loading={index === 0 ? 'eager' : 'lazy'}
           src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={panel.alt} />
       </picture>
