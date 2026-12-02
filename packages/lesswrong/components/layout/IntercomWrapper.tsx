@@ -12,6 +12,7 @@ import { isStandaloneRoute } from '@/lib/routeChecks';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 import { bottomClearOfNarrationPlayer, NARRATION_PLAYER_IN_CORNER_CLASS } from '../narration/narrationPlayerLayout';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('IntercomWrapper', (theme: ThemeType) => ({
   "@global": {
@@ -25,7 +26,7 @@ const styles = defineStyles('IntercomWrapper', (theme: ThemeType) => ({
     },
 
     // Deactivate intercom on smaller devices
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       "#intercom-container, .intercom-lightweight-app": {
         display: "none",
       }

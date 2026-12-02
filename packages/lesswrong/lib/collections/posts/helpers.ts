@@ -583,9 +583,15 @@ export interface RSVPType {
   email: string;
   nonPublic: boolean;
   response: "yes" | "maybe" | "no";
-  userId: string;
+  userId: string | null;
   createdAt: Date;
 }
+
+export const userCanCancelRsvp = (
+  user: UsersMinimumInfo | DbUser | null,
+  post: { userId: string | null },
+  rsvp: Pick<RSVPType, "userId">,
+): boolean => !!user && (user._id === post.userId || user._id === rsvp.userId);
 
 /**
  * Structured this way to ensure lazy evaluation of `crosspostKarmaThreshold` each time we check for a given user, rather than once on server start

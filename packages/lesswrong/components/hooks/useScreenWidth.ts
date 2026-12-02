@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { useTheme } from "../themes/useTheme";
+import { breakpoints } from "@/lib/breakpoints";
 
 function subscribeToResize(callback: () => void) {
   window.addEventListener("resize", callback);
@@ -26,9 +26,7 @@ export const useIsAboveScreenWidth = (targetScreenWidth: number, defaultValue=tr
  * correct value, if it's different, in a useLayoutEffect).
  */
 export const useIsAboveBreakpoint = (breakpoint: BreakpointName, defaultValue=true) => {
-  const theme = useTheme();
-  const breakpointWidth = theme.breakpoints.values[breakpoint];
-  return useIsAboveScreenWidth(breakpointWidth, defaultValue);
+  return useIsAboveScreenWidth(breakpoints.values[breakpoint], defaultValue);
 }
 
 /**

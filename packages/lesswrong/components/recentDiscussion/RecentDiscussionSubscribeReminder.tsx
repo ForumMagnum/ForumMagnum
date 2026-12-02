@@ -20,6 +20,7 @@ import Loading from "../vulcan-core/Loading";
 import AnalyticsInViewTracker from "../common/AnalyticsInViewTracker";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { safeForDarkMode } from '../hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("RecentDiscussionSubscribeReminder", (theme: ThemeType) => ({
   root: {
@@ -54,7 +55,7 @@ const styles = defineStyles("RecentDiscussionSubscribeReminder", (theme: ThemeTy
     columnGap: 30,
     rowGap: '14px',
     padding: '20px 50px 20px 20px',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: 10
     }
   },

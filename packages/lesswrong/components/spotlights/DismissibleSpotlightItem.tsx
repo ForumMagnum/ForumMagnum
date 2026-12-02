@@ -1,5 +1,6 @@
+'use client';
+
 import moment from 'moment';
-import classNames from 'classnames';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import Transition from 'react-transition-group/Transition';
 import { AnalyticsContext, useTracking } from '../../lib/analyticsEvents';
@@ -7,50 +8,25 @@ import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_SPOTLIGHT_ITEM_PREFIX } from '../../lib/cookies/cookies';
 import { SpotlightItem } from "./SpotlightItem";
 import { defineStyles, useStyles } from '../hooks/useStyles';
-import { useSuspenseQuery } from '@/lib/crud/useQuery';
-import { gql } from '@/lib/generated/gql-codegen';
-import Loading from '../vulcan-core/Loading';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 
-const DisplaySpotlightQuery = gql(`
-  query DisplaySpotlightQuery {
-    currentSpotlight {
-      ...SpotlightDisplay
-    }
-  }
-`);
+const spotlightItemFallbackStyles = defineStyles("SpotlightItemFallback", () => ({
+  fallback: {
+    height: 181,
+  },
+}));
 
-const DisplaySpotlightByIdQuery = gql(`
-  query DisplaySpotlightByIdQuery($spotlightId: String) {
-    spotlight(selector: { _id: $spotlightId }) {
-      result {
-        ...SpotlightDisplay
-      }
-    }
-  }
-`);
+const SpotlightItemFallback = () => {
+  const classes = useStyles(spotlightItemFallbackStyles);
+  return <div className={classes.fallback}/>
+}
 
-// Let the parent suspend until we know which spotlight to show and whether it
-// has been dismissed, so it can position content below the spotlight correctly.
-export const DismissibleSpotlightItemSuspense = ({ className, spotlightId, loadingStyle="spinner" }: {
-  className?: string,
-  spotlightId?: string | null,
-  loadingStyle?: "placeholder"|"spinner",
+const DismissibleSpotlightItem = ({ spotlight, refetchSpotlight }: {
+  spotlight: SpotlightDisplay,
+  refetchSpotlight: () => Promise<void>,
 }) => {
   const { captureEvent } = useTracking()
-
-  const { data } = useSuspenseQuery(DisplaySpotlightQuery, {
-    context: {loggedOutCache: true},
-  });
-  const { data: spotlightByIdData } = useSuspenseQuery(DisplaySpotlightByIdQuery, {
-    variables: { spotlightId },
-    context: {loggedOutCache: true},
-    skip: !spotlightId,
-  });
-  const currentSpotlight = data?.currentSpotlight;
-  const overrideSpotlight = spotlightByIdData?.spotlight?.result;
-  const spotlight = overrideSpotlight ?? currentSpotlight;
-  const spotlightDocument = spotlight?.post ?? spotlight?.sequence ?? spotlight?.tag;
+  const spotlightDocument = spotlight.post ?? spotlight.sequence ?? spotlight.tag;
 
   const cookieName = `${HIDE_SPOTLIGHT_ITEM_PREFIX}${spotlightDocument?._id}`; //hiding in one place, hides everywhere
   const [cookies, setCookie] = useCookiesWithConsent([cookieName]);
@@ -64,7 +40,7 @@ export const DismissibleSpotlightItemSuspense = ({ className, spotlightId, loadi
     dismissAnimationRef.current = null;
   }, []);
 
-  useEffect(() => cancelDismissAnimation, [cancelDismissAnimation, spotlight?._id]);
+  useEffect(() => cancelDismissAnimation, [cancelDismissAnimation, spotlight._id]);
 
   const animateDismissal = useCallback(() => {
     cancelDismissAnimation();
@@ -102,15 +78,8 @@ export const DismissibleSpotlightItemSuspense = ({ className, spotlightId, loadi
     captureEvent("spotlightItemHideItemClicked", { document: spotlightDocument })
   }, [setCookie, cookieName, spotlightDocument, captureEvent]);
 
-  if (!spotlight) {
-    return null;
-  }
-
   return <AnalyticsContext pageElementContext="spotlightItem">
-    <SuspenseWrapper
-      name="SpotlightItem"
-      fallback={loadingStyle==="placeholder" ? <SpotlightItemFallback className={className}/> : <Loading/>}
-    >
+    <SuspenseWrapper name="SpotlightItem" fallback={<SpotlightItemFallback/>}>
       <Transition
         key={spotlight._id}
         nodeRef={spotlightRef}
@@ -126,39 +95,11 @@ export const DismissibleSpotlightItemSuspense = ({ className, spotlightId, loadi
           inert={isHidden}
           spotlight={spotlight}
           hideBanner={hideBanner}
-          className={className}
+          refetchAllSpotlights={refetchSpotlight}
         />
       </Transition>
     </SuspenseWrapper>
   </AnalyticsContext>
-}
-
-const spotlightItemFallbackStyles = defineStyles("SpotlightItemFallback", () => ({
-  fallback: {
-    height: 181,
-  },
-}));
-
-export const SpotlightItemFallback = ({className}: {className?: string}) => {
-  const classes = useStyles(spotlightItemFallbackStyles);
-  return <div className={classNames(classes.fallback, className)}/>
-}
-
-export const DismissibleSpotlightItem = ({loadingStyle="spinner", className, spotlightId}: {
-  loadingStyle?: "placeholder"|"spinner"
-  className?: string
-  spotlightId?: string | null
-}) => {
-  return <SuspenseWrapper
-    name="DismissibleSpotlightItem"
-    fallback={loadingStyle==="placeholder" ? <SpotlightItemFallback className={className}/> : <Loading/>}
-  >
-    <DismissibleSpotlightItemSuspense
-      className={className}
-      spotlightId={spotlightId}
-      loadingStyle={loadingStyle}
-    />
-  </SuspenseWrapper>
 }
 
 export default DismissibleSpotlightItem;

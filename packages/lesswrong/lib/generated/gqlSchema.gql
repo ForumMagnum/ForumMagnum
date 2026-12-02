@@ -1481,9 +1481,19 @@ extend type Mutation {
   getNewJargonTerms(postId: String!, glossaryPrompt: String, examplePost: String, exampleTerm: String, exampleAltTerm: String, exampleDefinition: String): [JargonTerm]
 }
 
+input RSVPInput {
+  name: String!
+  email: String
+  nonPublic: Boolean
+  response: String!
+  userId: String
+  createdAt: Date!
+}
+
 extend type Mutation {
   RSVPToEvent(postId: String, name: String, email: String, private: Boolean, response: String): Post
   CancelRSVPToEvent(postId: String, name: String, userId: String): Post
+  RestoreRSVPToEvent(postId: String!, rsvp: RSVPInput!): Post
 }
 
 extend type Query {

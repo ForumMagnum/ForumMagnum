@@ -45,6 +45,7 @@ import ForumIcon from './ForumIcon';
 import LWTooltip from './LWTooltip';
 import PostsListDebugSettings from '../posts/PostsListDebugSettings';
 import { PostsListDebugContext, getVisitorScenarioActivityFactor, type VisitorScenario } from '../posts/postsListDebugContext';
+import { breakpoints } from '@/lib/breakpoints';
 
 
 
@@ -63,12 +64,12 @@ const expandedTagFilterSettingsStyles = {
 
 const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     },
   },
   hideOnDesktop: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none"
     },
   },
@@ -101,10 +102,10 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
     transition: "opacity 120ms ease, visibility 0ms linear 120ms",
   },
   tagFilterSettingsExpandedDesktop: {
-    [theme.breakpoints.up('md')]: expandedTagFilterSettingsStyles,
+    [breakpoints.up('md')]: expandedTagFilterSettingsStyles,
   },
   tagFilterSettingsExpandedMobile: {
-    [theme.breakpoints.down('sm')]: expandedTagFilterSettingsStyles,
+    [breakpoints.down('sm')]: expandedTagFilterSettingsStyles,
   },
   ultraFeedSettingsContainer: {
     marginTop: 16,
@@ -135,7 +136,7 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
   },
   controlButtonMobile: {
     background: theme.palette.panelBackground.default,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: "4.5px",
     },
   },

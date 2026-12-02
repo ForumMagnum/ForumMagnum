@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import TabNavigationMenu, { TAB_NAVIGATION_MENU_WIDTH } from './TabNavigationMenu';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getCommunityPath } from '@/lib/pathConstants';
+import { breakpoints } from '@/lib/breakpoints';
 
 const ICON_ONLY_NAVIGATION_WIDTH = 64;
 export const ICON_ONLY_NAVIGATION_BREAKPOINT = 1424;
@@ -11,7 +12,7 @@ export const ICON_ONLY_NAVIGATION_BREAKPOINT = 1424;
 const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
   sidebar: {
     width: TAB_NAVIGATION_MENU_WIDTH,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },

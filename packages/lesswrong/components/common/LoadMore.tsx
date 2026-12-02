@@ -12,10 +12,7 @@ const styles = defineStyles("LoadMore", (theme: ThemeType) => ({
   root: {
     ...theme.typography.body2,
     ...theme.typography.commentStyle,
-    color: theme.palette.lwTertiary.main,
-    ...(theme.dark && {
-      color: theme.palette.text.bannerAdOverlay,
-    }),
+    color: `light-dark(${theme.palette.lwTertiary.main},${theme.palette.text.bannerAdOverlay})`,
     display: "inline-block",
     minHeight: 20,
     ...(theme.isAF && {

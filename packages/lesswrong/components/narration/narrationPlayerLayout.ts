@@ -1,4 +1,5 @@
 import { useIsAboveBreakpoint } from "@/components/hooks/useScreenWidth";
+import { breakpoints } from "@/lib/breakpoints";
 
 /**
  * Where the narration player goes on the screen, and how it tells the rest of
@@ -27,13 +28,13 @@ export interface NarrationPlayerMediaQueries {
 }
 
 /** Media queries for the widths at which the player has each placement. They have to agree with useNarrationPlayerPlacement. */
-export function getNarrationPlayerMediaQueries(theme: ThemeType): NarrationPlayerMediaQueries {
-  const floating = theme.breakpoints.up("sm");
-  const narrowerThanTopRight = theme.breakpoints.down("md").replace("@media ", "");
+export function getNarrationPlayerMediaQueries(): NarrationPlayerMediaQueries {
+  const floating = breakpoints.up("sm");
+  const narrowerThanTopRight = breakpoints.down("md").replace("@media ", "");
   return {
-    docked: theme.breakpoints.down("xs"),
+    docked: breakpoints.down("xs"),
     bottomRight: `${floating} and ${narrowerThanTopRight}`,
-    topRight: theme.breakpoints.up("lg"),
+    topRight: breakpoints.up("lg"),
     floating,
   };
 }

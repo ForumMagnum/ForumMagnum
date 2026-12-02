@@ -1,6 +1,7 @@
 import React from "react";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import classNames from "classnames";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("UltraFeedMetaInfoPill", (theme: ThemeType) => ({
   // Base styles that should always apply
@@ -14,7 +15,7 @@ const styles = defineStyles("UltraFeedMetaInfoPill", (theme: ThemeType) => ({
     borderRadius: 4,
     display: 'inline-block',
     marginLeft: 'auto',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       lineHeight: 1.2,
     },
   },
@@ -28,7 +29,7 @@ const styles = defineStyles("UltraFeedMetaInfoPill", (theme: ThemeType) => ({
   },
   hideOnDesktop: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'inline-block',
     },
   },

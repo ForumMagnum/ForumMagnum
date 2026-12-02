@@ -24,7 +24,7 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     // Where the player is at the bottom of the screen, the settings open
     // above its controls. At the top right it hangs from the top of the
     // screen, and they open below.
-    [getNarrationPlayerMediaQueries(theme).topRight]: {
+    [getNarrationPlayerMediaQueries().topRight]: {
       order: 1,
       borderBottom: "none",
       borderTop: theme.palette.greyBorder("1px", 0.1),

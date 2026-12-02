@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import ErrorBoundary from "./ErrorBoundary";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const SECTION_WIDTH = 765
 
@@ -15,7 +16,7 @@ const styles = defineStyles('SingleColumnSection', (theme: ThemeType) => ({
     marginRight: "auto",
     position: "relative",
     zIndex: theme.zIndexes.singleColumnSection,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       width: SECTION_WIDTH // TODO: replace this hacky solution with a more comprehensive refactoring of SingleColumnSection. 
       // (SingleColumnLayout should probably be replaced by grid-css in Layout.tsx)
     }

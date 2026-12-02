@@ -23,6 +23,7 @@ import { allPostsParams } from '@/lib/collections/posts/helpers';
 import qs from 'qs';
 import moment from 'moment';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
+import { breakpoints } from '@/lib/breakpoints';
 
 function isWithin24Hours(now: Date, date: moment.Moment) {
   const diff = date.diff(now);
@@ -38,7 +39,7 @@ const styles = defineStyles("AnnualReviewSidebarBanner", (theme: ThemeType) => (
     height: '100vh',
     zIndex: theme.zIndexes.frontpageSplashImage,
     pointerEvents: 'none',
-    [theme.breakpoints.down(1200)]: {
+    [breakpoints.down(1200)]: {
       display: 'none',
     },
   },
@@ -96,10 +97,10 @@ const styles = defineStyles("AnnualReviewSidebarBanner", (theme: ThemeType) => (
     color: theme.palette.greyAlpha(0.87),
     textAlign: 'right',
     width: 500,
-    [theme.breakpoints.down(1600)]: {
+    [breakpoints.down(1600)]: {
       width: 300,
     },
-    [theme.breakpoints.down(1380)]: {
+    [breakpoints.down(1380)]: {
       width: 200
     },
     pointerEvents: 'auto',

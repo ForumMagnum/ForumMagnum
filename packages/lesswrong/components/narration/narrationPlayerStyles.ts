@@ -24,7 +24,7 @@ const scrubberTrack = {
 };
 
 export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: ThemeType) => {
-  const { docked, bottomRight, topRight, floating } = getNarrationPlayerMediaQueries(theme);
+  const { docked, bottomRight, topRight, floating } = getNarrationPlayerMediaQueries();
 
   // The scrubber is a range input with the browser's own drawing of it turned
   // off, on top of a rail that's drawn separately. Only its thumb is visible.

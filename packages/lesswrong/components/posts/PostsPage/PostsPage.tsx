@@ -76,6 +76,7 @@ import { useQuery } from "@/lib/crud/useQuery"
 import { returnIfValidNumber } from '@/lib/utils/typeGuardUtils';
 import { useQueryWithLoadMore } from '@/components/hooks/useQueryWithLoadMore';
 import { CommentsListMultiQuery, postCommentsThreadQuery } from '../queries';
+import { breakpoints } from '@/lib/breakpoints';
 
 const HIDE_TOC_WORDCOUNT_LIMIT = 300
 const MAX_ANSWERS_AND_REPLIES_QUERIED = 10000
@@ -85,12 +86,12 @@ const emptyArray: readonly any[] = [];
 export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   title: {
     marginBottom: 32,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginBottom: 20,
     }
   },
   titleWithMarket: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginBottom: 35,
     }
   },
@@ -118,7 +119,7 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   },
   commentsSection: {
     minHeight: 'calc(70vh - 100px)',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingRight: 0,
       marginLeft: 0
     },
@@ -139,28 +140,28 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   // since the page layout has different paddingTop values for different widths
   headerImageContainer: {
     paddingBottom: 15,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: -12,
       marginLeft: -8,
       marginRight: -8,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: -10,
     }
   },
   // if there is a comment above the image,
   // then we DON'T want to account for those paddingTop values
   headerImageContainerWithComment: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: 10,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 10,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 10,
     }
   },
@@ -197,18 +198,18 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   },
   reserveSpaceForSidenotes: {
     width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    [sidenotesHiddenBreakpoint(theme)]: {
+    [sidenotesHiddenBreakpoint]: {
       width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width: RIGHT_COLUMN_WIDTH_XS,
       },
     },
   },
   reserveSpaceForIcons: {
     width: 0,
-    [theme.breakpoints.up('xs')]: {
+    [breakpoints.up('xs')]: {
       width: RIGHT_COLUMN_WIDTH_XS,
-      [theme.breakpoints.up('sm')]: {
+      [breakpoints.up('sm')]: {
         width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
       },
     },

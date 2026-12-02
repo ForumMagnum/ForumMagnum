@@ -34,6 +34,7 @@ import { useCurrentUser } from '@/components/common/withUser';
 import { getNarrationPlayerMediaQueries } from '@/components/narration/narrationPlayerLayout';
 import { NARRATION_PLAYER_FLOATING_MARGIN } from '@/components/narration/narrationPlayerStyles';
 import type { NarrationPlayerPeekButtonHandlers } from '@/components/narration/useNarrationPlayerPeek';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const LW_POST_PAGE_PADDING = 110;
 
@@ -41,16 +42,16 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   root: {
     paddingTop: LW_POST_PAGE_PADDING,
     marginBottom: 96,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 16,
       marginBottom: 38
     },
   },
   rootWithAudioPlayer: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: LW_POST_PAGE_PADDING - 48,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 16,
     },
   },
@@ -69,7 +70,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   },
   authorInfo: {
     maxWidth: "calc(100% - 60px)",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
       marginBottom: 8,
       fontSize: theme.typography.body2.fontSize,
@@ -77,7 +78,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   },
   feedName: {
     fontSize: theme.typography.body2.fontSize,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },
@@ -86,12 +87,12 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     right: 8, 
     top: -48,
     display: 'flex',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: -16,
       marginTop: 8,
       marginBottom: 8
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none'
     }
   },
@@ -101,7 +102,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   // (which is positioned against the same ancestor, the grid that lays out the
   // page) to the end of the page.
   narrationPlayerStrip: {
-    [getNarrationPlayerMediaQueries(theme).topRight]: {
+    [getNarrationPlayerMediaQueries().topRight]: {
       position: 'absolute',
       top: 4,
       right: NARRATION_PLAYER_FLOATING_MARGIN,
@@ -115,13 +116,13 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     right: 8, 
     top: 15,
     display: 'flex',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       position: 'relative',
       justifyContent: 'flex-end',
       marginLeft: 8,
       marginRight: -64,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       justifyContent: 'flex-start',
     },
   },
@@ -138,7 +139,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     justifyContent: 'space-between'
   },
   title: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginBottom: 10
     }
   },
@@ -147,7 +148,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     fontSize: 42,
     marginTop: -55,
     marginLeft: 12,
-    [theme.breakpoints.up("sm")]: {
+    [breakpoints.up("sm")]: {
       display: 'none'
     }
   },
@@ -158,7 +159,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   mobileButtons: {
     display: 'flex',
     alignItems: 'center',
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: 'none'
     }
   },
@@ -182,15 +183,15 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     '&&': {
       fontSize: '6rem',
       marginRight: -100,
-      [theme.breakpoints.down('lg')]: {
+      [breakpoints.down('lg')]: {
         fontSize: '5rem',
         marginRight: -50,
       },
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         fontSize: '4rem',
         marginRight: -25,
       },
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         fontSize: '3.75rem',
         marginRight: 0
       },
@@ -200,15 +201,15 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     '&&': {
       fontSize: '5rem',
       marginRight: -100,
-      [theme.breakpoints.down('lg')]: {
+      [breakpoints.down('lg')]: {
         fontSize: '4.5rem',
         marginRight: -50,
       },
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         fontSize: '4rem',
         marginRight: -25,
       },
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         fontSize: '3.5rem',
         marginRight: 0
       },
@@ -218,15 +219,15 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     '&&': {
       fontSize: '4.5rem',
       marginRight: -100,
-      [theme.breakpoints.down('lg')]: {
+      [breakpoints.down('lg')]: {
         fontSize: '4rem',
         marginRight: -50,
       },
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         fontSize: '3.5rem',
         marginRight: -25,
       },
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         fontSize: '3.25rem',
         marginRight: 0
       },
@@ -238,7 +239,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   rootWithSplashPageHeader: {
     "@media screen": {
       paddingTop: '44vh',
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         marginTop: '44vh',
         paddingTop: 0,
       },

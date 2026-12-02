@@ -15,7 +15,6 @@ import { registerComponent } from "../../lib/vulcan-lib/components";
 import AnalyticsInViewTracker from "./AnalyticsInViewTracker";
 import FrontpageReviewWidget from "../review/FrontpageReviewWidget";
 import SingleColumnSection from "./SingleColumnSection";
-import { DismissibleSpotlightItemSuspense } from "@/components/spotlights/DismissibleSpotlightItem";
 import QuickTakesSection from "../quickTakes/QuickTakesSection";
 import LWHomePosts from "./LWHomePosts";
 import UltraFeed from "../ultraFeed/UltraFeed";
@@ -30,9 +29,9 @@ import { RIGHT_COLUMN_WIDTH_WITH_SIDENOTES, RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES
 
 import dynamic from 'next/dynamic';
 import { IsReturningVisitorContextProvider } from '@/components/layout/IsReturningVisitorContextProvider';
-import { INKHAVEN_RESIDENCY_3_END, INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID, INKHAVEN_RESIDENCY_3_START } from '../seasonal/Inkhaven2026Banner';
 import PetrovStoryMobileBanner from '../seasonal/petrovDay/petrov-day-story/PetrovStoryMobileBanner';
 import { useIsPetrovDayRitualActive } from '../seasonal/petrovDay/petrov-day-story/useIsPetrovDayRitualActive';
+import { breakpoints } from '@/lib/breakpoints';
 const RecentDiscussionFeed = dynamic(() => import("../recentDiscussion/RecentDiscussionFeed"), { ssr: false });
 
 const styles = defineStyles("LWHome", (theme: ThemeType) => ({
@@ -45,30 +44,14 @@ const styles = defineStyles("LWHome", (theme: ThemeType) => ({
     bottom: 0,
     left: "100%",
     width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    [sidenotesHiddenBreakpoint(theme)]: {
+    [sidenotesHiddenBreakpoint]: {
       width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: RIGHT_COLUMN_WIDTH_XS,
     },
   },
-  desktopSpotlight: {
-    ['@media(max-width: 1199.95px)']: {
-      display: "none",
-    },
-  },
-  mobileSpotlight: {
-    ['@media(min-width: 1200px)']: {
-      display: "none",
-    },
-  },
 }));
-
-const getMobileSpotlightOverrideId = (now: Date = new Date()): string | null => {
-  return now >= INKHAVEN_RESIDENCY_3_START && now < INKHAVEN_RESIDENCY_3_END
-    ? INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID
-    : null;
-};
 
 const getStructuredData = (forumType: ForumTypeString) => ({
   "@context": "http://schema.org",
@@ -98,10 +81,11 @@ const getStructuredData = (forumType: ForumTypeString) => ({
   }),
 })
 
-const LWHome = () => {
+const LWHome = ({ spotlight }: {
+  spotlight: React.ReactNode,
+}) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
-  const mobileSpotlightOverrideId = getMobileSpotlightOverrideId();
   const petrovDayRitualActive = useIsPetrovDayRitualActive();
 
   return (
@@ -119,15 +103,7 @@ const LWHome = () => {
           </SingleColumnSection>}
         </>}
         {(!reviewIsActive() || getReviewPhase() === "RESULTS" || !showReviewOnFrontPageIfActive.get(forumType)) && !petrovDayRitualActive && <SingleColumnSection>
-          <DismissibleSpotlightItemSuspense
-            loadingStyle="placeholder"
-            className={classes.desktopSpotlight}
-          />
-          <DismissibleSpotlightItemSuspense
-            loadingStyle="placeholder"
-            className={classes.mobileSpotlight}
-            spotlightId={mobileSpotlightOverrideId}
-          />
+          {spotlight}
         </SingleColumnSection>}
         {petrovDayRitualActive && <PetrovStoryMobileBanner />}
         <SuspenseWrapper name="LWHomePosts" fallback={<div style={{height: 800}}/>}>

@@ -5,6 +5,7 @@ import { Link } from '../../lib/reactRouterWrapper';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const PROFILE_IMG_DIAMETER = 36
 export const PROFILE_IMG_DIAMETER_MOBILE = 26
@@ -14,7 +15,7 @@ const styles = defineStyles('ProfilePhoto', (theme: ThemeType) => ({
     height: PROFILE_IMG_DIAMETER,
     width: PROFILE_IMG_DIAMETER,
     borderRadius: '50%',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       height: PROFILE_IMG_DIAMETER_MOBILE,
       width: PROFILE_IMG_DIAMETER_MOBILE
     }
@@ -22,7 +23,7 @@ const styles = defineStyles('ProfilePhoto', (theme: ThemeType) => ({
   emptyProfileImg: {
     color: theme.palette.grey[400],
     fontSize: PROFILE_IMG_DIAMETER,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: PROFILE_IMG_DIAMETER_MOBILE,
     }
   },
@@ -36,7 +37,7 @@ const styles = defineStyles('ProfilePhoto', (theme: ThemeType) => ({
     fontSize: PROFILE_IMG_DIAMETER/2,
     textTransform: 'uppercase',
     overflow: 'hidden',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: PROFILE_IMG_DIAMETER_MOBILE/2,
     }
   },

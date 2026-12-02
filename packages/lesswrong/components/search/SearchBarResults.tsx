@@ -13,6 +13,7 @@ import CommentsSearchHit from "./CommentsSearchHit";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useCaptureSearchResultSelected } from './useSearchAnalytics';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SearchBarResults", (theme: ThemeType) => ({
   root: {
@@ -25,10 +26,10 @@ const styles = defineStyles("SearchBarResults", (theme: ThemeType) => ({
     top: "var(--header-height)",
     display: "flex",
     flexWrap: "wrap",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%"
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       top: "var(--header-height)",
     },
   },
@@ -39,7 +40,7 @@ const styles = defineStyles("SearchBarResults", (theme: ThemeType) => ({
     height: "calc(100vh - 48px)",
     backgroundColor: theme.palette.panelBackground.default,
     paddingBottom: 100,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginLeft: 20,
       boxShadow: theme.palette.boxShadow.searchResults,
       height: "calc(100vh - 64px)",

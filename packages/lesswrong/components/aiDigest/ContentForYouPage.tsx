@@ -17,6 +17,7 @@ import { useUpdateCurrentUser } from "@/components/hooks/useUpdateCurrentUser";
 import { useMessages } from "@/components/common/withMessages";
 import Loading from "@/components/vulcan-core/Loading";
 import { AiDigestIssueView } from "./AiDigestIssueView";
+import { breakpoints } from "@/lib/breakpoints";
 
 const ContentForYouOverviewQuery = gql(`
   query ContentForYouOverview($userId: String!, $limit: Int) {
@@ -95,7 +96,7 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
     "& button, & input, & select, & textarea": {
       fontFamily: "inherit",
     },
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       width: "calc(100vw - 20px)",
     },
   },
@@ -167,7 +168,7 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
     justifyContent: "space-between",
     gap: 16,
     marginTop: 12,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       alignItems: "flex-start",
       flexDirection: "column",
     },
@@ -256,7 +257,7 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
     alignItems: "center",
     gap: 8,
     marginTop: 10,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       alignItems: "stretch",
       flexDirection: "column",
     },

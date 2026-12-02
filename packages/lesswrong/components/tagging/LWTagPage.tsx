@@ -64,6 +64,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { withDateFields } from "@/lib/utils/dateUtils";
 import type { TagBySlugQueryOptions } from "./useTag";
 import { StatusCodeSetter } from "../next/StatusCodeSetter";
+import { breakpoints } from "@/lib/breakpoints";
 
 const TagWithFlagsFragmentMultiQuery = gql(`
   query multiTagLWTagPageQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -88,10 +89,10 @@ const TagEditFragmentQuery = gql(`
 
 const AUDIO_PLAYER_WIDTH = 325;
 
-const sidePaddingStyle = (theme: ThemeType) => ({
+const sidePaddingStyle = () => ({
   paddingLeft: 42,
   paddingRight: 42,
-  [theme.breakpoints.down('xs')]: {
+  [breakpoints.down('xs')]: {
     paddingLeft: '8px',
     paddingRight: '8px',
   },
@@ -100,7 +101,7 @@ const sidePaddingStyle = (theme: ThemeType) => ({
 const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
   rootGivenImage: {
     marginTop: 185,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 130,
     },
   },
@@ -113,7 +114,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     },
     position: 'absolute',
     top: "var(--header-height)",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: 'unset',
       '& > picture > img': {
         height: 200,
@@ -127,20 +128,20 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     marginLeft: "auto",
     marginRight: "auto",
     maxWidth: MAX_COLUMN_WIDTH,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       paddingLeft: 42,
       paddingRight: 42,
     },
   },
   header: {
     paddingBottom: 5,
-    ...sidePaddingStyle(theme),
+    ...sidePaddingStyle(),
     background: theme.palette.panelBackground.default,
     borderTopLeftRadius: theme.borderRadius.default,
     borderTopRightRadius: theme.borderRadius.default,
   },
   titleRow: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'flex',
       justifyContent: 'space-between',
     }
@@ -152,17 +153,17 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     marginBottom: 12,
     fontWeight: 600,
     lineHeight: 1.05,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: '27px',
     },
   },
   notifyMeButton: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 6,
     },
   },
   nonMobileButtonRow: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       // Ensure this takes priority over the properties in TagPageButtonRow
       display: 'none !important',
     },
@@ -171,7 +172,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     right: 8,
   },
   mobileButtonRow: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none !important',
     },
     marginTop: 8,
@@ -180,14 +181,14 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
   editMenu: {},
   wikiSection: {
     paddingTop: 5,
-    ...sidePaddingStyle(theme),
+    ...sidePaddingStyle(),
     marginBottom: 24,
     background: theme.palette.panelBackground.default,
     borderBottomLeftRadius: theme.borderRadius.default,
     borderBottomRightRadius: theme.borderRadius.default,
   },
   subHeading: {
-    ...sidePaddingStyle(theme),
+    ...sidePaddingStyle(),
     marginTop: -2,
     background: theme.palette.panelBackground.default,
     ...theme.typography.body2,
@@ -301,7 +302,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     position: 'absolute',
     right: 8,
     width: AUDIO_PLAYER_WIDTH,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -315,7 +316,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     '& .T3AudioPlayer-embeddedPlayer': {
       marginBottom: 8,
     },
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none',
     },
   },
