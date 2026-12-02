@@ -31,7 +31,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useForumType } from '@/components/hooks/useForumType';
 import { useCurrentUser } from '@/components/common/withUser';
-import { NARRATION_PLAYER_FLOATING_BREAKPOINT } from '@/components/narration/narrationPlayerLayout';
+import { getNarrationPlayerMediaQueries } from '@/components/narration/narrationPlayerLayout';
 import { NARRATION_PLAYER_FLOATING_MARGIN } from '@/components/narration/narrationPlayerStyles';
 import type { NarrationPlayerPeekButtonHandlers } from '@/components/narration/useNarrationPlayerPeek';
 
@@ -95,13 +95,13 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
       display: 'none'
     }
   },
-  // The narration player, on screens wide enough for it to float rather than
-  // being docked to the bottom of the screen, is sticky within this: a strip
-  // down the right-hand edge of the page, from just below topRight (which is
-  // positioned against the same ancestor, the grid that lays out the page) to
-  // the end of the page.
+  // The narration player, on screens wide enough for it to go at the top
+  // right rather than at the bottom of the screen, is sticky within this: a
+  // strip down the right-hand edge of the page, from just below topRight
+  // (which is positioned against the same ancestor, the grid that lays out the
+  // page) to the end of the page.
   narrationPlayerStrip: {
-    [theme.breakpoints.up(NARRATION_PLAYER_FLOATING_BREAKPOINT)]: {
+    [getNarrationPlayerMediaQueries(theme).topRight]: {
       position: 'absolute',
       top: 4,
       right: NARRATION_PLAYER_FLOATING_MARGIN,

@@ -5,7 +5,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
 import { useStyles } from "@/components/hooks/useStyles";
 import { useLocalStorageState } from "@/components/hooks/useLocalStorageState";
-import { useIsAboveBreakpoint } from "@/components/hooks/useScreenWidth";
 import ForumIcon from "@/components/common/ForumIcon";
 import Loading from "@/components/vulcan-core/Loading";
 import {
@@ -15,12 +14,8 @@ import {
 } from "@/lib/narration/narrationTypes";
 import { findNarrationComment } from "./narrationComments";
 import { narrationHighlightStyles } from "./narrationHighlighting";
-import {
-  clearNarrationDock,
-  NARRATION_PLAYER_FLOATING_BREAKPOINT,
-  publishNarrationDockHeight,
-} from "./narrationPlayerLayout";
-import { NARRATION_SCRUBBER_THUMB_SIZE, narrationPlayerStyles } from "./narrationPlayerStyles";
+import { publishNarrationPlayerFootprint, useNarrationPlayerPlacement } from "./narrationPlayerLayout";
+import { NARRATION_PLAYER_FLOATING_MARGIN, NARRATION_SCRUBBER_THUMB_SIZE, narrationPlayerStyles } from "./narrationPlayerStyles";
 import type { NarrationPlayerPeekPlayerHandlers } from "./useNarrationPlayerPeek";
 import { useNarrationPlayback, type NarrationItem } from "./useNarrationPlayback";
 import { formatNarrationPlaybackRate, narrationPlaybackRates, useNarrationPlaybackRate } from "./useNarrationPlaybackRate";
@@ -148,21 +143,22 @@ const NarrationPlayer = ({ postId, postHasBody, isPinned, onPin, onClose, peekHa
   );
 
   const rootRef = useRef<HTMLDivElement|null>(null);
-  const isFloating = useIsAboveBreakpoint(NARRATION_PLAYER_FLOATING_BREAKPOINT);
+  const placement = useNarrationPlayerPlacement();
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || isFloating) {
+    if (!root || placement === "topRight") {
       return;
     }
-    const publishDockHeight = () => publishNarrationDockHeight(root.offsetHeight);
-    publishDockHeight();
-    const resizeObserver = new ResizeObserver(publishDockHeight);
+    const marginBelow = placement === "bottomRight" ? NARRATION_PLAYER_FLOATING_MARGIN : 0;
+    const publishFootprint = () => publishNarrationPlayerFootprint({ placement, topEdge: root.offsetHeight + marginBelow });
+    publishFootprint();
+    const resizeObserver = new ResizeObserver(publishFootprint);
     resizeObserver.observe(root);
     return () => {
       resizeObserver.disconnect();
-      clearNarrationDock();
+      publishNarrationPlayerFootprint(null);
     };
-  }, [isFloating]);
+  }, [placement]);
 
   const [showSettings, setShowSettings] = useState(false);
   const [autoScroll, setAutoScroll] = useState(true);

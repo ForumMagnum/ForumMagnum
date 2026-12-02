@@ -2,15 +2,10 @@ import { defineStyles } from "@/components/hooks/useStyles";
 import { HEADER_PINNED_PROPERTY } from "@/components/layout/Header";
 import { POSTS_BOTTOM_BAR_SHOWN_PROPERTY } from "@/components/posts/PostsBottomBar";
 import { RIGHT_COLUMN_WIDTH_WITH_SIDENOTES } from "@/components/posts/PostsPage/constants";
-import {
-  NARRATION_PLAYER_FLOATING_BREAKPOINT,
-  narrationDockHeight,
-  NARRATION_PLAYER_DOCKED_CLASS,
-  narrationPlayerHasRoom,
-} from "./narrationPlayerLayout";
+import { getNarrationPlayerMediaQueries, narrationDockHeight, NARRATION_PLAYER_DOCKED_CLASS } from "./narrationPlayerLayout";
 
 export const NARRATION_PLAYER_FLOATING_MARGIN = 12;
-/** Post pages have a right-hand margin at least this wide at the widths where the player floats, which it fits inside */
+/** Post pages have a right-hand margin at least this wide at the widths where the player goes at the top right, which it fits inside */
 const FLOATING_WIDTH = RIGHT_COLUMN_WIDTH_WITH_SIDENOTES - (2 * NARRATION_PLAYER_FLOATING_MARGIN);
 
 /** The height of the part of the scrubber that takes clicks, which is taller than the rail drawn inside it */
@@ -29,7 +24,7 @@ const scrubberTrack = {
 };
 
 export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: ThemeType) => {
-  const floating = theme.breakpoints.up(NARRATION_PLAYER_FLOATING_BREAKPOINT);
+  const { docked, bottomRight, topRight, floating } = getNarrationPlayerMediaQueries(theme);
 
   // The scrubber is a range input with the browser's own drawing of it turned
   // off, on top of a rail that's drawn separately. Only its thumb is visible.
@@ -57,17 +52,32 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       fontSize: 13,
       color: theme.palette.text.normal,
 
+      // A card, in either of the places where it floats
+      [floating]: {
+        width: FLOATING_WIDTH,
+        background: theme.palette.panelBackground.default,
+        border: theme.palette.greyBorder("1px", 0.09),
+        borderRadius: 14,
+        boxShadow: `0 1px 2px ${shadowColor(0.06, 0.4)}, 0 12px 32px ${shadowColor(0.12, 0.5)}`,
+      },
+
+      [bottomRight]: {
+        position: "fixed",
+        zIndex: theme.zIndexes.narrationPlayer,
+        right: NARRATION_PLAYER_FLOATING_MARGIN,
+        bottom: NARRATION_PLAYER_FLOATING_MARGIN,
+      },
+
       // LWPostsPageHeader puts the player in a strip down the right-hand edge
       // of the page, which starts under the buttons at the top of the post.
       // The player scrolls with the page from there until it reaches the top
       // of the screen, and stays there for the rest of the page. When the
       // site's header slides back in above it, it moves down to make room,
       // at the same speed, and back up when the header goes.
-      [floating]: {
+      [topRight]: {
         position: "sticky",
         top: `calc(var(${HEADER_PINNED_PROPERTY}, 0) * var(--header-height) + ${NARRATION_PLAYER_FLOATING_MARGIN}px)`,
         transition: "top 200ms ease-in-out",
-        width: FLOATING_WIDTH,
         // The strip lets clicks through to what's under it
         pointerEvents: "auto",
         // So that the settings can go below the controls (see
@@ -75,17 +85,13 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         // settings open
         display: "flex",
         flexDirection: "column",
-        background: theme.palette.panelBackground.default,
-        border: theme.palette.greyBorder("1px", 0.09),
-        borderRadius: 14,
-        boxShadow: `0 1px 2px ${shadowColor(0.06, 0.4)}, 0 12px 32px ${shadowColor(0.12, 0.5)}`,
       },
 
-      // Docked across the bottom of the screen, looking like the bottom bar
-      // that post pages have on phones (PostsBottomBar). On phones it sits on
-      // top of that bar, as part of the same panel: when the bar slides away,
-      // the player moves down into its place.
-      [theme.breakpoints.down("md")]: {
+      // Docked across the bottom of the screen, as part of the same panel as
+      // the bottom bar that post pages have on phones (PostsBottomBar), which
+      // it sits on top of: when the bar slides away, the player moves down
+      // into its place.
+      [docked]: {
         position: "fixed",
         zIndex: theme.zIndexes.narrationPlayer,
         left: 0,
@@ -97,10 +103,9 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         transition: "transform 200ms ease-in-out",
       },
     },
-    // Docked, the timeline has a row to itself, above the buttons, unless
-    // there's room for it between them. Floating, it's above them too, and the
-    // play button is in the middle of the row below, with the speed at one
-    // side of it and the settings and close buttons at the other.
+    // The timeline has a row to itself, above the buttons. Floating, the play
+    // button is in the middle of the row below, with the speed at one side of
+    // it and the settings and close buttons at the other.
     controls: {
       display: "flex",
       flexWrap: "wrap",
@@ -146,10 +151,6 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       order: -1,
       flex: "1 1 100%",
       minWidth: 0,
-      [narrationPlayerHasRoom(theme)]: {
-        order: 0,
-        flex: "1 1 0",
-      },
       [floating]: {
         gridArea: "timeline",
         display: "grid",
@@ -330,9 +331,6 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       transition: "background 120ms ease-out",
       "&:hover": {
         background: theme.palette.greyAlpha(0.11),
-      },
-      [narrationPlayerHasRoom(theme)]: {
-        marginLeft: 0,
       },
       [floating]: {
         gridArea: "speed",

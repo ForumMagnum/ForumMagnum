@@ -7,7 +7,7 @@ import ForumIcon from "@/components/common/ForumIcon";
 import { useCurrentUser } from "@/components/common/withUser";
 import { Link } from "@/lib/reactRouterWrapper";
 import { AUTHOR_NARRATION_VOICE, type NarrationListenerSettings } from "@/lib/narration/narrationTypes";
-import { NARRATION_PLAYER_FLOATING_BREAKPOINT, narrationPlayerHasRoom } from "./narrationPlayerLayout";
+import { getNarrationPlayerMediaQueries } from "./narrationPlayerLayout";
 
 const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
   root: {
@@ -21,19 +21,13 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     // On a phone, the panel can be taller than what's left of the screen
     maxHeight: "calc(100vh - 200px)",
     overflowY: "auto",
-    // The docked player is at the bottom of the screen, and the settings open
-    // above its controls. The floating player hangs from the top of the
+    // Where the player is at the bottom of the screen, the settings open
+    // above its controls. At the top right it hangs from the top of the
     // screen, and they open below.
-    [theme.breakpoints.up(NARRATION_PLAYER_FLOATING_BREAKPOINT)]: {
+    [getNarrationPlayerMediaQueries(theme).topRight]: {
       order: 1,
       borderBottom: "none",
       borderTop: theme.palette.greyBorder("1px", 0.1),
-    },
-    // Each setting's label goes above its control, or beside it if there's room
-    [narrationPlayerHasRoom(theme)]: {
-      gridTemplateColumns: "max-content 1fr max-content",
-      columnGap: 12,
-      rowGap: 8,
     },
   },
   header: {
@@ -73,10 +67,6 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     marginTop: 4,
     fontSize: 12,
     color: theme.palette.text.dim,
-    [narrationPlayerHasRoom(theme)]: {
-      gridColumn: "auto",
-      marginTop: 0,
-    },
   },
   // A <select> without the browser's drawing of one. The arrow at its right
   // is two gradients, so that it can take the text's color.
