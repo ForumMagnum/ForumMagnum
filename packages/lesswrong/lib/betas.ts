@@ -26,7 +26,7 @@ const moderatorOrBeta = (user: UsersCurrent|DbUser|null): boolean => moderatorOn
 //////////////////////////////////////////////////////////////////////////////
 
 export const userCanCreateCommitMessages = moderatorOnly;
-export const userHasNarration = moderatorOrBeta;
+export const userHasNarration = shippedFeature;
 export const userCanUseSharing = (user: UsersCurrent|DbUser|null): boolean => !!user;
 // TODO: Consider porting EA tag subscriptions (including new-post notifications) to LW/AF.
 export const userHasNewTagSubscriptions: BetaGate = (user) => isEAForum() ? shippedFeature(user) : disabled(user);
