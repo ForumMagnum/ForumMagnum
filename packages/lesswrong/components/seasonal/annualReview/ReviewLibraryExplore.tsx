@@ -124,7 +124,7 @@ function takePendingEntry(): string | null {
     if (!raw) return null;
     window.sessionStorage.removeItem(pendingEntryKey);
     const pending = JSON.parse(raw);
-    if (typeof pending?.href !== 'string' || !pending.href.startsWith(reviewLibraryGameOrigin + '/') || Date.now() - pending.at > 10 * 60 * 1000) return null;
+    if (typeof pending?.href !== 'string' || !pending.href.startsWith(reviewLibraryGameOrigin + '/') || typeof pending.at !== 'number' || Date.now() - pending.at > 10 * 60 * 1000) return null;
     return pending.href;
   } catch {
     return null;

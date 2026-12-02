@@ -115,7 +115,6 @@ export const RouteRootClient = ({fullscreen, children}: {
         </div>
       }
     >
-      {reviewLibraryPhase && <ReviewLibraryBanner phase={reviewLibraryPhase} />}
       <div className={classNames(classes.centralColumn, {
         [classes.fullscreen]: fullscreen,
       })}>
@@ -125,6 +124,7 @@ export const RouteRootClient = ({fullscreen, children}: {
           </SuspenseWrapper>
         </ErrorBoundary>
       </div>
+      {reviewLibraryPhase && <ReviewLibraryBanner phase={reviewLibraryPhase} />}
     </LeftAndRightSidebarsWrapper>
   </div>
   </PopperPortalProvider>
