@@ -74,9 +74,10 @@ interface InitialInboxData {
   reports: UnclaimedReportsList[];
   tags: SunshineTagFragment[];
   initialOpenedUserId: string | null;
+  initialConversationId: string | null;
 }
 
-export function createInitialInboxState({ queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId }: InitialInboxData): InboxState {
+export function createInitialInboxState({ queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId, initialConversationId }: InitialInboxData): InboxState {
   const state: InboxState = {
     ...queue,
     curationPosts,
@@ -100,6 +101,9 @@ export function createInitialInboxState({ queue, curationPosts, teamInboxThreads
   };
   if (initialOpenedUserId) {
     return { ...state, activeTab: 'all', focusedUserId: initialOpenedUserId, openedUserId: initialOpenedUserId };
+  }
+  if (initialConversationId) {
+    return focusLinkedThread(state, initialConversationId);
   }
   if (!queue.users.length && !queue.posts.length && !queue.classifiedPosts.length && !curationPosts.length && !teamInboxThreads.length && !reports.length && !tags.length) {
     return state;
@@ -125,7 +129,7 @@ export type InboxAction =
   | { type: 'NEXT_POST'; }
   | { type: 'PREV_POST'; }
   | { type: 'FOCUS_POST'; postId: string; }
-  | { type: 'FOCUS_THREAD'; conversationId: string; }
+  | { type: 'FOCUS_THREAD'; conversationId: string; fromUrl?: boolean; }
   | { type: 'NEXT_THREAD'; }
   | { type: 'PREV_THREAD'; }
   | { type: 'UPDATE_THREAD'; thread: TeamInboxThread; advanceFocus: boolean; }
@@ -233,6 +237,20 @@ export function getVisibleTeamInboxThreads(state: InboxState): TeamInboxThread[]
   return state.showDoneTeamInboxThreads
     ? [...state.teamInboxThreads, ...state.doneTeamInboxThreads]
     : state.teamInboxThreads;
+}
+
+/**
+ * Opens the inbox tab on a conversation from a URL. A conversation that isn't
+ * open turns on the done list, so it shows once that list has loaded it.
+ */
+function focusLinkedThread(state: InboxState, conversationId: string): InboxState {
+  const isOpenThread = state.teamInboxThreads.some(thread => thread.conversation._id === conversationId);
+  return {
+    ...enterTab(state, 'inbox'),
+    openedUserId: null,
+    focusedThreadId: conversationId,
+    showDoneTeamInboxThreads: state.showDoneTeamInboxThreads || !isOpenThread,
+  };
 }
 
 export function isUserTab(tab: TabId): boolean {
@@ -726,6 +744,7 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
     }
 
     case 'FOCUS_THREAD': {
+      if (action.fromUrl) return focusLinkedThread(state, action.conversationId);
       return {
         ...state,
         focusedThreadId: action.conversationId,

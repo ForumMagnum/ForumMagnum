@@ -1,4 +1,5 @@
-import { inboxStateReducer, type InboxState, type UndoHistoryItem } from '@/components/sunshineDashboard/supermod/inboxReducer';
+import { createInitialInboxState, inboxStateReducer, type InboxState, type UndoHistoryItem } from '@/components/sunshineDashboard/supermod/inboxReducer';
+import type { TeamInboxThread } from '@/components/sunshineDashboard/supermod/teamInboxThreads';
 import { DEFAULT_SIDEBAR_TAB } from '@/components/sunshineDashboard/supermod/sidebarTabs';
 import {
   UNREVIEWED_FIRST_POST,
@@ -799,6 +800,102 @@ describe('Moderation Inbox Reducer', () => {
       const state = inboxStateReducer(stateWithReports(['r1'], 'r1'), { type: 'REMOVE_REPORT', reportId: 'r1' });
       expect(state.reports).toEqual([]);
       expect(state.focusedReportId).toBe(null);
+    });
+  });
+
+  describe('Linked conversations', () => {
+    function createMockThread(id: string): TeamInboxThread {
+      return {
+        conversation: {
+          __typename: 'Conversation',
+          _id: id,
+          awaitingModeratorReply: true,
+          moderatorReplyWaitingSince: '2026-01-01T00:00:00.000Z',
+          latestActivity: '2026-01-01T00:00:00.000Z',
+          participants: [],
+        } as unknown as TeamInboxConversation,
+        appeal: null,
+      };
+    }
+
+    const emptyQueue = { users: [], posts: [], classifiedPosts: [], loadedUserIds: [], loadedPostIds: [], unloadedCounts: {} };
+
+    function createInboxState(overrides: Partial<InboxState> = {}): InboxState {
+      return createState({
+        users: [createMockUser('user1', 'newContent')],
+        posts: [],
+        classifiedPosts: [],
+        curationPosts: [],
+        teamInboxThreads: [createMockThread('conversation1'), createMockThread('conversation2')],
+        doneTeamInboxThreads: [],
+        showDoneTeamInboxThreads: false,
+        activeTab: 'newContent',
+        focusedUserId: 'user1',
+        openedUserId: 'user1',
+        focusedPostId: null,
+        focusedThreadId: null,
+        focusedContentIndex: 0,
+        sidebarTab: null,
+        undoQueue: [],
+        history: [],
+        runningLlmCheckId: null,
+        unloadedCounts: {},
+        ...overrides,
+      });
+    }
+
+    test('a conversation link opens the inbox tab on that conversation', () => {
+      const newState = inboxStateReducer(createInboxState(), { type: 'FOCUS_THREAD', conversationId: 'conversation2', fromUrl: true });
+
+      expect(newState.activeTab).toBe('inbox');
+      expect(newState.openedUserId).toBe(null);
+      expect(newState.focusedThreadId).toBe('conversation2');
+      expect(newState.showDoneTeamInboxThreads).toBe(false);
+    });
+
+    test('a link to a conversation that is not open shows the done list', () => {
+      const newState = inboxStateReducer(createInboxState(), { type: 'FOCUS_THREAD', conversationId: 'doneConversation', fromUrl: true });
+
+      expect(newState.focusedThreadId).toBe('doneConversation');
+      expect(newState.showDoneTeamInboxThreads).toBe(true);
+    });
+
+    test('clicking a conversation only changes focus', () => {
+      const state = createInboxState({ activeTab: 'inbox', openedUserId: null, focusedThreadId: 'conversation1' });
+      const newState = inboxStateReducer(state, { type: 'FOCUS_THREAD', conversationId: 'conversation2' });
+
+      expect(newState).toEqual({ ...state, focusedThreadId: 'conversation2' });
+    });
+
+    test('the initial state opens a linked conversation', () => {
+      const state = createInitialInboxState({
+        queue: emptyQueue,
+        curationPosts: [],
+        teamInboxThreads: [createMockThread('conversation1'), createMockThread('conversation2')],
+        reports: [],
+        tags: [],
+        initialOpenedUserId: null,
+        initialConversationId: 'conversation2',
+      });
+
+      expect(state.activeTab).toBe('inbox');
+      expect(state.focusedThreadId).toBe('conversation2');
+    });
+
+    test('a linked user takes precedence over a linked conversation', () => {
+      const state = createInitialInboxState({
+        queue: emptyQueue,
+        curationPosts: [],
+        teamInboxThreads: [createMockThread('conversation1')],
+        reports: [],
+        tags: [],
+        initialOpenedUserId: 'user1',
+        initialConversationId: 'conversation1',
+      });
+
+      expect(state.activeTab).toBe('all');
+      expect(state.openedUserId).toBe('user1');
+      expect(state.focusedThreadId).toBe(null);
     });
   });
 });
