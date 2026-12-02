@@ -1,7 +1,6 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
-import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 export interface ReviewLibraryWandererControls {
@@ -147,7 +146,7 @@ function stepBody(body: Body, mode: Mode, target: Point, dt: number) {
   return mode;
 }
 
-export function ReviewLibraryWanderer({className, children}: {className?: string, children: React.ReactNode}) {
+export function ReviewLibraryWanderer({children}: {children: React.ReactNode}) {
   const classes = useStyles(styles);
   const layer = useRef<HTMLDivElement>(null);
   const light = useRef<HTMLDivElement>(null);
@@ -260,7 +259,7 @@ export function ReviewLibraryWanderer({className, children}: {className?: string
 
   return <WandererContext.Provider value={controls}>
     {children}
-    <div ref={layer} className={classNames(classes.layer, className)} aria-hidden="true">
+    <div ref={layer} className={classes.layer} aria-hidden="true">
       <div ref={light} className={classes.light} />
       <svg ref={svg} className={classes.man}>
         <g data-part="root" strokeLinecap="round" strokeLinejoin="round">

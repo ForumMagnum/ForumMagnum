@@ -72,7 +72,6 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
       pointerEvents: 'none', '& a, & $guidance': { pointerEvents: 'auto' },
     },
   },
-  wanderer: { maskImage: leftEdgeFade },
   library: {
     position: 'relative', isolation: 'isolate', colorScheme: 'light', containerType: 'inline-size',
     '&::before': {
@@ -231,7 +230,7 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
             <a className={classes.invitation} href={config.href} onClick={participate}>{config.invitation}</a>
           </LWTooltip>
         </header>
-        <LibraryFrame><ReviewLibraryWanderer className={classes.wanderer}>
+        <LibraryFrame><ReviewLibraryWanderer>
           <OffsetReviewLibrary paintingClassName={classes.painting} stripClassName={classes.paintedStrip} />
         </ReviewLibraryWanderer></LibraryFrame>
       </div>
