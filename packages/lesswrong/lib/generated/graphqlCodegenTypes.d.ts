@@ -4109,6 +4109,7 @@ type Mutation = {
   addTags?: Maybe<Scalars['Boolean']['output']>;
   adminSendBulkEmail: AdminSendBulkEmailResult;
   adminSendTestEmail: AdminSendTestEmailResult;
+  alignNarrationRecording: NarrationRecordingAlignment;
   alignmentComment?: Maybe<Comment>;
   alignmentPost?: Maybe<Post>;
   analyticsEvent?: Maybe<Scalars['Boolean']['output']>;
@@ -4404,6 +4405,11 @@ type MutationadminSendBulkEmailArgs = {
 
 type MutationadminSendTestEmailArgs = {
   input: AdminSendTestEmailInput;
+};
+
+
+type MutationalignNarrationRecordingArgs = {
+  narrationScriptId: Scalars['String']['input'];
 };
 
 
@@ -5352,6 +5358,24 @@ type NarrationOptions = {
   voices: Array<NarrationVoice>;
 };
 
+type NarrationRecording = {
+  __typename?: 'NarrationRecording';
+  _id: Scalars['String']['output'];
+  audioUrl: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  durationMs: Scalars['Int']['output'];
+  postId: Scalars['String']['output'];
+};
+
+type NarrationRecordingAlignment = {
+  __typename?: 'NarrationRecordingAlignment';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  narrationRecordingId: Scalars['String']['output'];
+  narrationScriptId: Scalars['String']['output'];
+  timingsUrl?: Maybe<Scalars['String']['output']>;
+};
+
 type NarrationScript = {
   __typename?: 'NarrationScript';
   _id: Scalars['String']['output'];
@@ -5784,6 +5808,7 @@ type Post = {
   mongoLocation?: Maybe<Scalars['JSON']['output']>;
   mostRecentPublishedDialogueResponseDate?: Maybe<Scalars['Date']['output']>;
   myEditorAccess: Scalars['String']['output'];
+  narrationRecording?: Maybe<NarrationRecording>;
   nextDayReminderSent: Scalars['Boolean']['output'];
   nextPost?: Maybe<Post>;
   noIndex: Scalars['Boolean']['output'];
@@ -17500,6 +17525,21 @@ type GenerateNarrationSegmentAudioMutationMutationVariables = Exact<{
 
 type GenerateNarrationSegmentAudioMutationMutation = GenerateNarrationSegmentAudioMutationMutation_Mutation;
 
+type AlignNarrationRecordingMutationMutation_alignNarrationRecording_NarrationRecordingAlignment = (
+  { __typename?: 'NarrationRecordingAlignment' }
+  & NarrationRecordingAlignmentFragment
+);
+
+type AlignNarrationRecordingMutationMutation_Mutation = { __typename?: 'Mutation', alignNarrationRecording: AlignNarrationRecordingMutationMutation_alignNarrationRecording_NarrationRecordingAlignment };
+
+
+type AlignNarrationRecordingMutationMutationVariables = Exact<{
+  narrationScriptId: Scalars['String']['input'];
+}>;
+
+
+type AlignNarrationRecordingMutationMutation = AlignNarrationRecordingMutationMutation_Mutation;
+
 type NarrationSegmentAudiosQueryQuery_narrationSegmentAudios_NarrationSegmentAudio = (
   { __typename?: 'NarrationSegmentAudio' }
   & NarrationSegmentAudioFragment
@@ -25527,6 +25567,10 @@ type WithVoteMultiDocument = (
   & MultiDocumentMinimumInfo
 );
 
+type NarrationRecordingAlignmentFragment = { __typename?: 'NarrationRecordingAlignment', _id: string, timingsUrl: string | null };
+
+type NarrationRecordingFragment = { __typename?: 'NarrationRecording', _id: string, audioUrl: string, durationMs: number };
+
 type NarrationScriptFragment_NarrationScript_segments_NarrationSegment = { __typename?: 'NarrationSegment', _id: string, segmentIndex: number, startBlockIndex: number, endBlockIndex: number, characterCount: number };
 
 type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<NarrationScriptFragment_NarrationScript_segments_NarrationSegment> };
@@ -25574,6 +25618,13 @@ type PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode_podcast_Podcast = { _
 type PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode = { __typename?: 'PodcastEpisode', _id: string, title: string, episodeLink: string, externalEpisodeId: string, podcast: PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode_podcast_Podcast };
 
 type PostPodcastEpisode = { __typename?: 'Post', podcastEpisode: PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode | null };
+
+type PostNarrationRecording_Post_narrationRecording_NarrationRecording = (
+  { __typename?: 'NarrationRecording' }
+  & NarrationRecordingFragment
+);
+
+type PostNarrationRecording = { __typename?: 'Post', narrationRecording: PostNarrationRecording_Post_narrationRecording_NarrationRecording | null };
 
 type PostsListWithVotes = (
   { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
@@ -25794,6 +25845,7 @@ type PostsWithNavigationAndRevision = (
   & PostsRevision
   & PostSequenceNavigation
   & PostPodcastEpisode
+  & PostNarrationRecording
 );
 
 type PostsWithNavigation_Post_reviewWinner_ReviewWinner = (
@@ -25811,6 +25863,7 @@ type PostsWithNavigation = (
   & PostsPage
   & PostSequenceNavigation
   & PostPodcastEpisode
+  & PostNarrationRecording
 );
 
 type PostSequenceNavigation_Post_sequence_Sequence = (

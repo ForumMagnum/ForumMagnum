@@ -6,7 +6,7 @@ import ForumIcon from "../common/ForumIcon";
 import { isE2E } from '@/lib/executionEnvironment';
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
-import { bottomClearOfNarrationPlayer, NARRATION_PLAYER_DOCKED_CLASS } from '../narration/narrationPlayerLayout';
+import { bottomClearOfNarrationPlayer } from '../narration/narrationPlayerLayout';
 import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("LanguageModelLauncherButton", (theme: ThemeType) => ({
@@ -30,9 +30,6 @@ const styles = defineStyles("LanguageModelLauncherButton", (theme: ThemeType) =>
     },
     [breakpoints.down('sm')]: {
       display: "none"
-    },
-    [`body.${NARRATION_PLAYER_DOCKED_CLASS} &`]: {
-      display: "none",
     },
     ...(theme.palette.intercom ? {
       color: theme.palette.text.alwaysBlack,

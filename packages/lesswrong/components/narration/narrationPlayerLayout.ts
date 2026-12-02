@@ -1,3 +1,4 @@
+import { useIsAboveBreakpoint } from "@/components/hooks/useScreenWidth";
 import { breakpoints } from "@/lib/breakpoints";
 
 /**
@@ -5,34 +6,56 @@ import { breakpoints } from "@/lib/breakpoints";
  * the page what it's covering, so that other things that are fixed to the
  * bottom of the screen can keep clear of it.
  *
- * The player is laid out in one of two ways: floating in the bottom-right
- * corner (on screens wide enough that post pages have a margin there), or as
- * a bar docked across the bottom of the screen. While it's open it sets a
- * class on the body that says which, and a custom property with its height.
+ * The player is laid out in one of three ways, by the width of the screen:
+ *  - docked: on a phone, it's a bar across the bottom of the screen.
+ *  - bottomRight: wider than that, it's a card that floats in the bottom-right
+ *    corner of the screen.
+ *  - topRight: on screens wide enough that post pages have a margin at the
+ *    right for the card to fit in, it floats at the top of that margin: under
+ *    the buttons at the top of the post until the page is scrolled, and then
+ *    at the top of the screen (see LWPostsPageHeader, which places it).
+ * While it's at the bottom of the screen, it sets a class on the body that
+ * says which of the first two it is, and a custom property with its height.
  */
+export type NarrationPlayerPlacement = "docked"|"bottomRight"|"topRight";
 
-/** The player floats from this width up, and is docked below it */
-export const NARRATION_PLAYER_FLOATING_BREAKPOINT: BreakpointName = "lg";
+export interface NarrationPlayerMediaQueries {
+  docked: string
+  bottomRight: string
+  topRight: string
+  /** Either of the two where it's a floating card */
+  floating: string
+}
 
-/**
- * A media query for the widths at which the docked player is wider than a
- * phone's screen. Only there does it have room to put everything in one row;
- * a phone, and the floating player, are both narrow.
- */
-export function narrationPlayerHasRoom(): string {
-  const widerThanPhone = breakpoints.up("sm");
-  const docked = breakpoints.down("md").replace("@media ", "");
-  return `${widerThanPhone} and ${docked}`;
+/** Media queries for the widths at which the player has each placement. They have to agree with useNarrationPlayerPlacement. */
+export function getNarrationPlayerMediaQueries(): NarrationPlayerMediaQueries {
+  const floating = breakpoints.up("sm");
+  const narrowerThanTopRight = breakpoints.down("md").replace("@media ", "");
+  return {
+    docked: breakpoints.down("xs"),
+    bottomRight: `${floating} and ${narrowerThanTopRight}`,
+    topRight: breakpoints.up("lg"),
+    floating,
+  };
+}
+
+export function useNarrationPlayerPlacement(): NarrationPlayerPlacement {
+  const isFloating = useIsAboveBreakpoint("sm");
+  const isAtTop = useIsAboveBreakpoint("lg");
+  if (!isFloating) {
+    return "docked";
+  }
+  return isAtTop ? "topRight" : "bottomRight";
 }
 
 /** On the body while the narration player is docked across the bottom of the screen */
 export const NARRATION_PLAYER_DOCKED_CLASS = "narration-player-docked";
 /** On the body while the narration player is floating in the bottom-right corner of the screen */
-export const NARRATION_PLAYER_FLOATING_CLASS = "narration-player-floating";
+export const NARRATION_PLAYER_IN_CORNER_CLASS = "narration-player-in-corner";
 
 const DOCK_HEIGHT_PROPERTY = "--narration-dock-height";
 const CORNER_HEIGHT_PROPERTY = "--narration-corner-height";
-/** The space left between the floating player and something that's moved up to be above it */
+/** The space left between the player in the corner and something that's moved up to be above it */
 const CORNER_CLEARANCE = 12;
 
 /** A CSS length: the height of the narration player if it's docked across the bottom of the screen, and otherwise zero */
@@ -47,17 +70,24 @@ export function bottomClearOfNarrationPlayer(normalBottom: number): string {
   return `max(${normalBottom}px, calc(var(${CORNER_HEIGHT_PROPERTY}, 0px) + ${CORNER_CLEARANCE}px))`;
 }
 
-/** `topEdge` is how far the top of the player is from the bottom of the screen */
-export function publishNarrationPlayerFootprint({ isFloating, topEdge }: { isFloating: boolean, topEdge: number }) {
-  const { body, documentElement } = document;
-  body.classList.toggle(NARRATION_PLAYER_DOCKED_CLASS, !isFloating);
-  body.classList.toggle(NARRATION_PLAYER_FLOATING_CLASS, isFloating);
-  documentElement.style.setProperty(isFloating ? CORNER_HEIGHT_PROPERTY : DOCK_HEIGHT_PROPERTY, `${topEdge}px`);
-  documentElement.style.removeProperty(isFloating ? DOCK_HEIGHT_PROPERTY : CORNER_HEIGHT_PROPERTY);
+/** What the player is covering at the bottom of the screen */
+export interface NarrationPlayerFootprint {
+  placement: "docked"|"bottomRight"
+  /** How far the top of the player is from the bottom of the screen */
+  topEdge: number
 }
 
-export function clearNarrationPlayerFootprint() {
-  document.body.classList.remove(NARRATION_PLAYER_DOCKED_CLASS, NARRATION_PLAYER_FLOATING_CLASS);
-  document.documentElement.style.removeProperty(DOCK_HEIGHT_PROPERTY);
-  document.documentElement.style.removeProperty(CORNER_HEIGHT_PROPERTY);
+function setFootprintOnPage(className: string, heightProperty: string, topEdge: number|null) {
+  document.body.classList.toggle(className, topEdge !== null);
+  if (topEdge === null) {
+    document.documentElement.style.removeProperty(heightProperty);
+  } else {
+    document.documentElement.style.setProperty(heightProperty, `${topEdge}px`);
+  }
+}
+
+/** Null if the player isn't at the bottom of the screen: it's closed, or at the top right */
+export function publishNarrationPlayerFootprint(footprint: NarrationPlayerFootprint|null) {
+  setFootprintOnPage(NARRATION_PLAYER_DOCKED_CLASS, DOCK_HEIGHT_PROPERTY, footprint?.placement === "docked" ? footprint.topEdge : null);
+  setFootprintOnPage(NARRATION_PLAYER_IN_CORNER_CLASS, CORNER_HEIGHT_PROPERTY, footprint?.placement === "bottomRight" ? footprint.topEdge : null);
 }

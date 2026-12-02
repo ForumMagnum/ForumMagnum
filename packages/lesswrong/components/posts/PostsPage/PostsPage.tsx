@@ -1,7 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
-import { getResponseCounts, isDialogueParticipant, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
+import { getResponseCounts, isDialogueParticipant, postGetNarrationRecording, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
 import { commentGetDefaultView, commentIncludedInCounts } from '../../../lib/collections/comments/helpers'
 import { useCurrentUser } from '../../common/withUser';
 import withErrorBoundary from '../../common/withErrorBoundary'
@@ -56,6 +56,7 @@ import AFUnreviewedCommentCount from "../../alignment-forum/AFUnreviewedCommentC
 import CommentsListSection from "../../comments/CommentsListSection";
 import { usePublishedNarrationComments } from "../../narration/narrationComments";
 import NarrationPlayer from "../../narration/NarrationPlayer";
+import { useNarrationPlayerPeek } from "../../narration/useNarrationPlayerPeek";
 import CommentsTableOfContents from "../../comments/CommentsTableOfContents";
 import AttributionInViewTracker from "../../common/AttributionInViewTracker";
 import NotifyMeButton from "../../notifications/NotifyMeButton";
@@ -297,27 +298,45 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   // Show the podcast player if the user opened it on another post, hide it if they closed it (and by default)
   const [showEmbeddedPlayer, setShowEmbeddedPlayer] = useState(showEmbeddedPlayerCookie);
 
-  const toggleEmbeddedPlayer = useCallback(() => {
-    const action = showEmbeddedPlayer ? "close" : "open";
-    const newCookieValue = showEmbeddedPlayer ? "false" : "true";
-    captureEvent("toggleAudioPlayer", { action });
-    setCookie(
-      SHOW_PODCAST_PLAYER_COOKIE,
-      newCookieValue, {
+  const setEmbeddedPlayerShown = useCallback((shown: boolean) => {
+    captureEvent("toggleAudioPlayer", { action: shown ? "open" : "close" });
+    setCookie(SHOW_PODCAST_PLAYER_COOKIE, String(shown), { path: "/" });
+    setShowEmbeddedPlayer(shown);
+  }, [captureEvent, setCookie]);
 
-      path: "/"
-    });
-    setShowEmbeddedPlayer(!showEmbeddedPlayer);
-  }, [showEmbeddedPlayer, captureEvent, setCookie]);
+  // The narration player also shows, without having been opened like this,
+  // while the pointer is over the button that opens it or over the player.
+  // Opening it then pins it there, and closing it also ends that.
+  const narrationPlayerPeek = useNarrationPlayerPeek();
+  const stopPeekingAtNarrationPlayer = narrationPlayerPeek.stopPeeking;
+
+  const toggleEmbeddedPlayer = useCallback(() => {
+    setEmbeddedPlayerShown(!showEmbeddedPlayer);
+    stopPeekingAtNarrationPlayer();
+  }, [showEmbeddedPlayer, setEmbeddedPlayerShown, stopPeekingAtNarrationPlayer]);
+
+  const pinNarrationPlayer = useCallback(() => setEmbeddedPlayerShown(true), [setEmbeddedPlayerShown]);
+
+  const closeNarrationPlayer = useCallback(() => {
+    if (showEmbeddedPlayer) {
+      setEmbeddedPlayerShown(false);
+    }
+    stopPeekingAtNarrationPlayer();
+  }, [showEmbeddedPlayer, setEmbeddedPlayerShown, stopPeekingAtNarrationPlayer]);
 
   // A post with a podcast episode has that episode's player, in its header.
   // Any other post with audio has Type III Audio's player there, except for
   // users who have narration: for them it's narrated, by a player that's
   // fixed to the screen rather than part of the page. Narration is also the
-  // only audio that a shortform container has.
-  const hasNarration = userCanListenToNarration(currentUser, post, forumType);
+  // only audio that a shortform container has, and for a post that has a
+  // recording of someone reading it, it takes the place of a podcast
+  // episode's player too.
+  const narrationRecording = postGetNarrationRecording(post);
+  const hasNarration = userCanListenToNarration(currentUser, post, !!narrationRecording, forumType);
   const hasAudioPlayer = hasNarration || !!postHasAudioPlayer(post, forumType);
-  const showNarrationPlayer = showEmbeddedPlayer && !preview && hasNarration;
+  // Whether the post has a recording, which is what the player would play,
+  // isn't known until the whole post has loaded.
+  const showNarrationPlayer = (showEmbeddedPlayer || narrationPlayerPeek.isPeeking) && !preview && hasNarration && !!fullPost;
 
   const getSequenceId = () => {
     return sequenceIdFromUrl || fullPost?.canonicalSequenceId || null;
@@ -583,6 +602,17 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
             dialogueResponses={debateResponses}
             answerCount={answerCount}
             toggleEmbeddedPlayer={hasAudioPlayer ? toggleEmbeddedPlayer : undefined}
+            audioTogglePeekHandlers={hasNarration ? narrationPlayerPeek.buttonHandlers : null}
+            narrationPlayer={showNarrationPlayer && <NarrationPlayer
+              key={post._id}
+              postId={post._id}
+              postHasBody={!!htmlWithAnchors}
+              recording={narrationRecording}
+              isPinned={showEmbeddedPlayer}
+              onPin={pinNarrationPlayer}
+              onClose={closeNarrationPlayer}
+              peekHandlers={narrationPlayerPeek.playerHandlers}
+            />}
             annualReviewMarketInfo={marketInfo}
             showSplashPageHeader={showSplashPageHeader}
           />
@@ -780,7 +810,6 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     </SideItemsContainer>
     </RecombeeRecommendationsContextWrapper>
     <PostsBottomBar />
-    {showNarrationPlayer && <NarrationPlayer key={post._id} postId={post._id} postHasBody={!!htmlWithAnchors} onClose={toggleEmbeddedPlayer} />}
     </PostsPageContext.Provider>
   </AnalyticsContext>
 }

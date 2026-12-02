@@ -123,6 +123,8 @@ import { graphqlModerationTemplateQueryTypeDefs, moderationTemplateGqlQueryHandl
 import { graphqlModeratorActionQueryTypeDefs, moderatorActionGqlQueryHandlers, moderatorActionGqlFieldResolvers } from "@/server/collections/moderatorActions/queries";
 import { graphqlMultiDocumentQueryTypeDefs, multiDocumentGqlQueryHandlers, multiDocumentGqlFieldResolvers } from "@/server/collections/multiDocuments/queries";
 import { graphqlNarrationImageDescriptionQueryTypeDefs, narrationImageDescriptionGqlFieldResolvers } from "@/server/collections/narrationImageDescriptions/queries";
+import { graphqlNarrationRecordingAlignmentQueryTypeDefs, narrationRecordingAlignmentGqlFieldResolvers } from "@/server/collections/narrationRecordingAlignments/queries";
+import { graphqlNarrationRecordingQueryTypeDefs, narrationRecordingGqlFieldResolvers } from "@/server/collections/narrationRecordings/queries";
 import { graphqlNarrationScriptQueryTypeDefs, narrationScriptGqlFieldResolvers } from "@/server/collections/narrationScripts/queries";
 import { graphqlNarrationSegmentAudioQueryTypeDefs, narrationSegmentAudioGqlFieldResolvers } from "@/server/collections/narrationSegmentAudios/queries";
 import { graphqlNarrationSegmentQueryTypeDefs, narrationSegmentGqlFieldResolvers } from "@/server/collections/narrationSegments/queries";
@@ -367,6 +369,8 @@ export const getTypeDefs = () => gql`
   ${graphqlHomePageDesignQueryTypeDefs}
   ${graphqlLlmRunTranscriptEntryQueryTypeDefs}
   ${graphqlNarrationImageDescriptionQueryTypeDefs}
+  ${graphqlNarrationRecordingAlignmentQueryTypeDefs}
+  ${graphqlNarrationRecordingQueryTypeDefs}
   ${graphqlNarrationScriptQueryTypeDefs}
   ${graphqlNarrationSegmentAudioQueryTypeDefs}
   ${graphqlNarrationSegmentQueryTypeDefs}
@@ -745,6 +749,8 @@ const getResolvers = () => ({
   ...homePageDesignGqlFieldResolvers,
   ...llmRunTranscriptEntryGqlFieldResolvers,
   ...narrationImageDescriptionGqlFieldResolvers,
+  ...narrationRecordingAlignmentGqlFieldResolvers,
+  ...narrationRecordingGqlFieldResolvers,
   ...narrationScriptGqlFieldResolvers,
   ...narrationSegmentAudioGqlFieldResolvers,
   ...narrationSegmentGqlFieldResolvers,

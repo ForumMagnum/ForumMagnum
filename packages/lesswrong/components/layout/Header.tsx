@@ -43,6 +43,15 @@ export const FUNDRAISER_BANNER_HEIGHT = 34;
 export const FUNDRAISER_BANNER_HEIGHT_MOBILE = 32;
 /** Height of top header (without fundraiser banner). On Book UI sites, this is for desktop only */
 export const getHeaderHeight = () => 64;
+
+/**
+ * A custom property that's 1 on the body while the header is fixed to the top
+ * of the screen and showing, and otherwise unset. That's after it has come
+ * back because the page was scrolled up; at the top of the page it's part of
+ * the page, and scrolls away with it. Something that's fixed just below the
+ * header uses this to move down and up as the header slides in and out.
+ */
+export const HEADER_PINNED_PROPERTY = "--header-pinned";
 /** Height of top header on mobile (without fundraiser banner). On Friendly UI sites, this is the same as the HEADER_HEIGHT */
 const getMobileHeaderHeight = () => 56;
 
@@ -250,6 +259,9 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     minWidth: 48
   },
   headroom: {
+    "body:has(& .headroom--pinned)": {
+      [HEADER_PINNED_PROPERTY]: "1",
+    },
     // Styles for header scrolling, provided by react-headroom
     // https://github.com/KyleAMathews/react-headroom
     "& .headroom": {
@@ -275,6 +287,9 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     },
   },
   headroomPinnedOpen: {
+    "body:has(& .headroom--unpinned)": {
+      [HEADER_PINNED_PROPERTY]: "1",
+    },
     "& .headroom--unpinned": {
       transform: "none !important",
     },

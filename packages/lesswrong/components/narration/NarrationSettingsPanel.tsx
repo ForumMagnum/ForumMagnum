@@ -7,24 +7,27 @@ import ForumIcon from "@/components/common/ForumIcon";
 import { useCurrentUser } from "@/components/common/withUser";
 import { Link } from "@/lib/reactRouterWrapper";
 import { AUTHOR_NARRATION_VOICE, type NarrationListenerSettings } from "@/lib/narration/narrationTypes";
-import { narrationPlayerHasRoom } from "./narrationPlayerLayout";
+import { getNarrationPlayerMediaQueries } from "./narrationPlayerLayout";
 
 const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
   root: {
     display: "grid",
     gridTemplateColumns: "1fr max-content",
     alignItems: "center",
-    columnGap: 12,
+    columnGap: 8,
     rowGap: 6,
-    padding: "8px 16px 12px",
-    borderBottom: theme.palette.border.faint,
+    padding: "10px 14px 14px",
+    borderBottom: theme.palette.greyBorder("1px", 0.1),
     // On a phone, the panel can be taller than what's left of the screen
     maxHeight: "calc(100vh - 200px)",
     overflowY: "auto",
-    // Each setting's label goes above its control, or beside it if there's room
-    [narrationPlayerHasRoom()]: {
-      gridTemplateColumns: "max-content 1fr max-content",
-      rowGap: 8,
+    // Where the player is at the bottom of the screen, the settings open
+    // above its controls. At the top right it hangs from the top of the
+    // screen, and they open below.
+    [getNarrationPlayerMediaQueries().topRight]: {
+      order: 1,
+      borderBottom: "none",
+      borderTop: theme.palette.greyBorder("1px", 0.1),
     },
   },
   header: {
@@ -32,9 +35,10 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    marginRight: -8,
+    marginRight: -6,
   },
   title: {
+    fontSize: 14,
     fontWeight: 600,
   },
   closeButton: {
@@ -50,7 +54,8 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     borderRadius: "50%",
     cursor: "pointer",
     "&:hover": {
-      background: theme.palette.greyAlpha(0.08),
+      color: theme.palette.text.normal,
+      background: theme.palette.greyAlpha(0.07),
     },
     "& svg": {
       width: 18,
@@ -59,36 +64,50 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
   },
   label: {
     gridColumn: "1 / -1",
+    marginTop: 4,
+    fontSize: 12,
     color: theme.palette.text.dim,
-    [narrationPlayerHasRoom()]: {
-      gridColumn: "auto",
-    },
   },
+  // A <select> without the browser's drawing of one. The arrow at its right
+  // is two gradients, so that it can take the text's color.
   select: {
     minWidth: 0,
     width: "100%",
-    padding: "4px 6px",
+    padding: "7px 28px 7px 10px",
+    appearance: "none",
     fontFamily: "inherit",
     fontSize: "inherit",
     color: theme.palette.text.normal,
-    background: theme.palette.panelBackground.default,
-    border: theme.palette.border.normal,
-    borderRadius: theme.borderRadius.small,
+    backgroundColor: theme.palette.greyAlpha(0.06),
+    backgroundImage: "linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%)",
+    backgroundPosition: "calc(100% - 15px) 54%, calc(100% - 10px) 54%",
+    backgroundSize: "5px 5px",
+    backgroundRepeat: "no-repeat",
+    border: "none",
+    borderRadius: 8,
+    textOverflow: "ellipsis",
+    cursor: "pointer",
+    transition: "background-color 120ms ease-out",
+    "&:hover": {
+      backgroundColor: theme.palette.greyAlpha(0.11),
+    },
   },
   textButton: {
-    padding: "4px 10px",
+    padding: "7px 12px",
     fontFamily: "inherit",
-    fontSize: "inherit",
+    fontSize: 12,
+    fontWeight: 600,
     color: theme.palette.text.normal,
-    background: "transparent",
-    border: theme.palette.border.normal,
-    borderRadius: theme.borderRadius.small,
+    background: theme.palette.greyAlpha(0.06),
+    border: "none",
+    borderRadius: 999,
     cursor: "pointer",
+    transition: "background 120ms ease-out",
     "&:hover:not(:disabled)": {
-      background: theme.palette.greyAlpha(0.06),
+      background: theme.palette.greyAlpha(0.11),
     },
     "&:disabled": {
-      opacity: 0.5,
+      opacity: 0.45,
       cursor: "default",
     },
   },
@@ -98,23 +117,37 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     flexWrap: "wrap",
     alignItems: "center",
     gap: 12,
+    marginTop: 4,
   },
   checkboxLabel: {
     display: "flex",
     alignItems: "center",
     gap: 6,
     cursor: "pointer",
+    "& input": {
+      margin: 0,
+      accentColor: theme.palette.primary.main,
+    },
   },
   // At the right, whether it fits beside the checkbox or wraps onto a line of its own
   applyButton: {
     marginLeft: "auto",
+    padding: "7px 16px",
+    color: theme.palette.text.alwaysWhite,
+    background: theme.palette.primary.main,
+    "&:hover:not(:disabled)": {
+      background: theme.palette.primary.dark,
+    },
   },
   hint: {
     gridColumn: "1 / -1",
     color: theme.palette.text.dim,
     fontSize: 12,
+    lineHeight: "16px",
     "& a": {
-      color: theme.palette.primary.main,
+      color: theme.palette.text.normal,
+      textDecoration: "underline",
+      textUnderlineOffset: 2,
     },
   },
 }));
