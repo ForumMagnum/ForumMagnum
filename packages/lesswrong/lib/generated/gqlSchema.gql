@@ -6857,7 +6857,6 @@ type SingleReviewVoteOutput {
 input ReviewVotesReviewVotesFromUserInput {
   userId: String
   year: String
-  positiveOnly: Boolean
 }
 
 input ReviewVotesReviewVotesAdminDashboardInput {

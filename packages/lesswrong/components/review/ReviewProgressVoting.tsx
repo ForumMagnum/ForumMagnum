@@ -45,11 +45,8 @@ const styles = defineStyles('ReviewProgressVoting', (theme: ThemeType) => ({
   },
 }));
 
-export const ReviewProgressVoting = ({reviewYear}: {
-  reviewYear: ReviewYear
-}) => {
-  const classes = useStyles(styles);
-  const currentUser = useCurrentUser()
+function useReviewVotes(reviewYear: ReviewYear) {
+  const currentUser = useCurrentUser();
   const { data } = useQuery(reviewVoteFragmentMultiQuery, {
     variables: {
       selector: { reviewVotesFromUser: { userId: currentUser?._id, year: reviewYear.toString() } },
@@ -59,9 +56,22 @@ export const ReviewProgressVoting = ({reviewYear}: {
     skip: !currentUser,
     notifyOnNetworkStatusChange: true,
   });
+  return data?.reviewVotes;
+}
 
-  const reviewsResults = data?.reviewVotes?.results;
-  const totalCount = data?.reviewVotes?.totalCount;
+export function useReviewVoteCount(reviewYear: ReviewYear) {
+  return useReviewVotes(reviewYear)?.totalCount ?? 0;
+}
+
+export const ReviewProgressVoting = ({reviewYear}: {
+  reviewYear: ReviewYear
+}) => {
+  const classes = useStyles(styles);
+  const currentUser = useCurrentUser()
+  const reviewVotes = useReviewVotes(reviewYear);
+
+  const reviewsResults = reviewVotes?.results;
+  const totalCount = reviewVotes?.totalCount;
 
   if (!reviewsResults) return null
 

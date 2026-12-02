@@ -4,6 +4,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { publishedReviewYears } from '@/lib/reviewUtils';
 import { reviewWinnerSectionsInfo } from '@/lib/reviewWinnerSections';
 import LWTooltip from '@/components/common/LWTooltip';
+import { Link } from '@/lib/reactRouterWrapper';
 import type { LibraryExhibit } from './reviewLibraryExhibits';
 
 const ink = '#2b2520';
@@ -149,7 +150,7 @@ export function PaintedYearLink({year, style}: {year: number, style: React.CSSPr
   const {href, label} = yearDestination(year);
   return <span className={classNames(classes.hotspot, classes.year)} style={style}>
     <LWTooltip title={label} placement="top" As="span" inlineBlock={false} className={classes.fill}>
-      <a className={classes.fill} href={href} aria-label={label} />
+      <Link className={classes.fill} to={href} aria-label={label} />
     </LWTooltip>
   </span>;
 }

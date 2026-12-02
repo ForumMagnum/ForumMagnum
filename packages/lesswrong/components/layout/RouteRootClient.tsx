@@ -1,5 +1,6 @@
 "use client";
-import AnnualReviewSidebarBanner, { getReviewLibraryPhase } from '../seasonal/annualReview/AnnualReviewSidebarBanner';
+import AnnualReviewSidebarBanner from '../seasonal/annualReview/AnnualReviewSidebarBanner';
+import { getReviewLibraryPhase } from '@/lib/reviewUtils';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { use } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';

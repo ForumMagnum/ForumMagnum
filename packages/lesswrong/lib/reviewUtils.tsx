@@ -4,6 +4,8 @@ import moment from "moment"
 import { TupleSet, UnionOf } from './utils/typeGuardUtils';
 import { memoizeWithExpiration } from './utils/memoizeWithExpiration';
 import { isDevelopment } from './executionEnvironment'; 
+import type { ForumTypeString } from './instanceSettings';
+import { isHomeRoute } from './routeChecks';
 
 /* 
 NOTES FOR REVIEW ENDING
@@ -84,6 +86,14 @@ export function getReviewShortTitle(reviewYear: ReviewYear): string {
 }
 
 export const reviewPostPath = "/posts/WL7aNjepES5iwioNk/the-2025-lesswrong-annual-review"
+
+export type ReviewLibraryPhase = 'NOMINATIONS' | 'REVIEWS' | 'VOTING';
+
+export function getReviewLibraryPhase(pathname: string, forumType: ForumTypeString): ReviewLibraryPhase | null {
+  if (forumType !== 'LessWrong' || !isHomeRoute(pathname, forumType)) return null;
+  const phase = getReviewPhase();
+  return phase === 'NOMINATIONS' || phase === 'REVIEWS' || phase === 'VOTING' ? phase : null;
+}
 export const reviewResultsPostPath = "/posts/uk48L6j28iiAyvPKJ/voting-results-for-the-2024-review"
 export const longformReviewTagId = "iAmF7peh3Trtdxobd"
 

@@ -8,7 +8,7 @@ export interface ReviewLibraryWandererControls {
   stand: () => void
 }
 
-const WandererContext = createContext<ReviewLibraryWandererControls | null>(null);
+const WandererContext = createContext<ReviewLibraryWandererControls>({land: () => {}, stand: () => {}});
 
 export function useReviewLibraryWanderer() {
   return useContext(WandererContext);
@@ -58,6 +58,7 @@ interface Figure {
   limbs: Array<{line: SVGPolylineElement, halo: SVGPolylineElement}>
 }
 
+const limbIndices = [0, 1, 2, 3];
 const manScale = .9;
 const legSegment = 6;
 const armSegment = 4.5;
@@ -150,7 +151,13 @@ export function ReviewLibraryWanderer({children}: {children: React.ReactNode}) {
   const classes = useStyles(styles);
   const layer = useRef<HTMLDivElement>(null);
   const light = useRef<HTMLDivElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
+  const root = useRef<SVGGElement>(null);
+  const upper = useRef<SVGGElement>(null);
+  const torso = useRef<SVGPathElement>(null);
+  const head = useRef<SVGCircleElement>(null);
+  const hat = useRef<SVGPathElement>(null);
+  const limbLines = useRef<SVGPolylineElement[]>([]);
+  const limbHalos = useRef<SVGPolylineElement[]>([]);
   const actions = useRef<ReviewLibraryWandererControls>({land: () => {}, stand: () => {}});
   const controls = useMemo<ReviewLibraryWandererControls>(() => ({
     land: () => actions.current.land(),
@@ -160,18 +167,11 @@ export function ReviewLibraryWanderer({children}: {children: React.ReactNode}) {
   useEffect(() => {
     const layerNode = layer.current;
     const lightNode = light.current;
-    const svgNode = svg.current;
-    const root = svgNode?.querySelector<SVGGElement>('[data-part="root"]');
-    const upper = svgNode?.querySelector<SVGGElement>('[data-part="upper"]');
-    const torso = svgNode?.querySelector<SVGPathElement>('[data-part="torso"]');
-    const head = svgNode?.querySelector<SVGCircleElement>('[data-part="head"]');
-    const hat = svgNode?.querySelector<SVGPathElement>('[data-part="hat"]');
-    const lines = Array.from(svgNode?.querySelectorAll<SVGPolylineElement>('[data-part="limb"]') ?? []);
-    const halos = Array.from(svgNode?.querySelectorAll<SVGPolylineElement>('[data-part="limb-halo"]') ?? []);
-    if (!layerNode || !lightNode || !root || !upper || !torso || !head || !hat || lines.length !== 4 || halos.length !== 4) {
-      throw new Error('The Review library wanderer did not render its figure.');
-    }
-    const figure: Figure = {root, upper, torso, head, hat, limbs: lines.map((line, index) => ({line, halo: halos[index]}))};
+    if (!layerNode || !lightNode || !root.current || !upper.current || !torso.current || !head.current || !hat.current) return;
+    const figure: Figure = {
+      root: root.current, upper: upper.current, torso: torso.current, head: head.current, hat: hat.current,
+      limbs: limbLines.current.map((line, index) => ({line, halo: limbHalos.current[index]})),
+    };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const body: Body = {x: 0, y: 0, vx: 0, vy: 0, lean: 0, leanV: 0, legSwing: 0, legV: 0, arm: 0, armV: 0, crouch: 0, crouchV: 0};
     const target: Point = {x: 0, y: 0};
@@ -261,14 +261,14 @@ export function ReviewLibraryWanderer({children}: {children: React.ReactNode}) {
     {children}
     <div ref={layer} className={classes.layer} aria-hidden="true">
       <div ref={light} className={classes.light} />
-      <svg ref={svg} className={classes.man}>
-        <g data-part="root" strokeLinecap="round" strokeLinejoin="round">
-          {[0, 1, 2, 3].map(index => <polyline key={index} data-part="limb-halo" fill="none" stroke={halo} strokeWidth={3.6} />)}
-          {[0, 1, 2, 3].map(index => <polyline key={index} data-part="limb" fill="none" stroke={outline} strokeWidth={1.9} />)}
-          <g data-part="upper">
-            <path data-part="torso" fill="#466450" stroke={outline} strokeWidth={1} />
-            <circle data-part="head" r={3} fill="#f5deb5" stroke={outline} strokeWidth={1} />
-            <path data-part="hat" d="M-4 0l2-3 4-.2 2 3.2z" fill="#35483a" stroke={outline} strokeWidth={.8} />
+      <svg className={classes.man}>
+        <g ref={root} strokeLinecap="round" strokeLinejoin="round">
+          {limbIndices.map(index => <polyline key={index} ref={node => { if (node) limbHalos.current[index] = node; }} fill="none" stroke={halo} strokeWidth={3.6} />)}
+          {limbIndices.map(index => <polyline key={index} ref={node => { if (node) limbLines.current[index] = node; }} fill="none" stroke={outline} strokeWidth={1.9} />)}
+          <g ref={upper}>
+            <path ref={torso} fill="#466450" stroke={outline} strokeWidth={1} />
+            <circle ref={head} r={3} fill="#f5deb5" stroke={outline} strokeWidth={1} />
+            <path ref={hat} d="M-4 0l2-3 4-.2 2 3.2z" fill="#35483a" stroke={outline} strokeWidth={.8} />
           </g>
         </g>
       </svg>

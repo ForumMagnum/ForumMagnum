@@ -9818,7 +9818,6 @@ type ReviewVotesReviewVotesForPostAndUserInput = {
 };
 
 type ReviewVotesReviewVotesFromUserInput = {
-  positiveOnly?: InputMaybe<Scalars['Boolean']['input']>;
   userId?: InputMaybe<Scalars['String']['input']>;
   year?: InputMaybe<Scalars['String']['input']>;
 };
@@ -20366,21 +20365,6 @@ type petrovDayLaunchResolversQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 type petrovDayLaunchResolversQuery = petrovDayLaunchResolversQuery_Query;
-
-type ReviewLibraryVoteProgressQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote = { __typename?: 'ReviewVote', _id: string };
-
-type ReviewLibraryVoteProgressQuery_reviewVotes_MultiReviewVoteOutput = { __typename?: 'MultiReviewVoteOutput', results: Array<ReviewLibraryVoteProgressQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote> };
-
-type ReviewLibraryVoteProgressQuery_Query = { __typename?: 'Query', reviewVotes: ReviewLibraryVoteProgressQuery_reviewVotes_MultiReviewVoteOutput | null };
-
-
-type ReviewLibraryVoteProgressQueryVariables = Exact<{
-  selector: ReviewVoteSelector;
-  limit: InputMaybe<Scalars['Int']['input']>;
-}>;
-
-
-type ReviewLibraryVoteProgressQuery = ReviewLibraryVoteProgressQuery_Query;
 
 type OffsetReviewLibraryArchiveKarmaQuery_posts_MultiPostOutput_results_Post = { __typename?: 'Post', _id: string, baseScore: number };
 

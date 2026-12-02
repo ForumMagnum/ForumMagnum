@@ -62,7 +62,7 @@ const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigationEnabled, wideIl
       <div className={classNames(classes.sidebar, {
         [classes.background]: background,
         [classes.iconOnlySidebar]: iconOnlyNavigationEnabled,
-        [classes.wideIllustration]: wideIllustration && iconOnlyNavigationEnabled,
+        [classes.wideIllustration]: wideIllustration,
       })}>
         <div className={classes.fullNavigation}>
           <TabNavigationMenu

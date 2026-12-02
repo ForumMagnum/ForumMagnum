@@ -20,7 +20,6 @@ export const graphqlReviewVoteQueryTypeDefs = gql`
   input ReviewVotesReviewVotesFromUserInput {
     userId: String
     year: String
-    positiveOnly: Boolean
   }
   
   input ReviewVotesReviewVotesAdminDashboardInput {

@@ -6328,7 +6328,6 @@ interface SingleReviewVoteOutput {
 interface ReviewVotesReviewVotesFromUserInput {
   userId?: string | null;
   year?: string | null;
-  positiveOnly?: boolean | null;
 }
 
 interface ReviewVotesReviewVotesAdminDashboardInput {

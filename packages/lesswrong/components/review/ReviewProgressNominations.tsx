@@ -30,7 +30,7 @@ export function useWrittenReviewCount(reviewYear: ReviewYear, minimumKarma?: num
     skip: !currentUser,
     notifyOnNetworkStatusChange: true,
   });
-  return currentUser ? data?.comments?.totalCount : 0;
+  return data?.comments?.totalCount ?? 0;
 }
 
 const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => ({
@@ -58,11 +58,11 @@ const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => (
   }
 }));
 
-const TARGET_REVIEWS_NUM = 2
+export const TARGET_REVIEWS_NUM = 2
 
 export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {reviewYear: ReviewYear}) => {
   const classes = useStyles(styles);
-  const totalReviews = useWrittenReviewCount(reviewYear) ?? 0;
+  const totalReviews = useWrittenReviewCount(reviewYear);
   const reviewsTooltip = <div>
     {totalReviews < TARGET_REVIEWS_NUM && <div>It'll help if you write {TARGET_REVIEWS_NUM} short reviews about why a post was valuable to you.</div>}
     <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews !== 1 ? "s" : ""}${totalReviews >= TARGET_REVIEWS_NUM ? "!" : "."}` : "You haven't written any reviews yet."}</em></p>

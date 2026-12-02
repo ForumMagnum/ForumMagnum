@@ -14,13 +14,12 @@ const reviewLibraryGameOrigin = "https://lesswrong-explore.vercel.app";
 const styles = defineStyles('ReviewLibraryExplore', theme => ({
   entrance: {
     position: 'absolute', inset: 0, display: 'block', pointerEvents: 'auto',
-    cursor: 'url("/annual-review/2025/wanderer.svg") 12 27, pointer',
+    cursor: 'none',
     '& span': { opacity: 0, position: 'absolute', left: '5%', top: '45%', padding: '6px 12px', borderRadius: 2,
       font: '15px Georgia, serif', color: theme.palette.text.primary, background: theme.palette.background.paper },
     '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: -2 },
     '&:focus-visible span': { opacity: 1 },
   },
-  guided: { cursor: 'none' },
   dialog: {
     position: 'fixed', inset: 0, width: '100%', maxWidth: 'none', height: '100dvh', maxHeight: 'none',
     margin: 0, padding: 0, border: 0, overflow: 'hidden', background: theme.palette.background.paper,
@@ -161,15 +160,15 @@ export function ReviewLibraryExplore({floor}: {floor: Floor}) {
       return;
     }
     setArrival(href);
-    wanderer?.land();
+    wanderer.land();
   }
   const returnToPainting = useCallback(() => {
     setArrival(null);
-    wanderer?.stand();
+    wanderer.stand();
     link.current?.focus({preventScroll: true});
   }, [wanderer]);
   return <>
-    <a ref={link} href={getDestination(floor)} className={classNames(classes.entrance, wanderer && classes.guided)}
+    <a ref={link} href={getDestination(floor)} className={classes.entrance}
       onClick={enter} data-review-library-entrance="">
       <span>{signedIn ? (floor === 'basement' ? 'Explore the foundations' : `Explore the ${floor} floor`) : 'Sign in to explore the library'}</span>
     </a>

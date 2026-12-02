@@ -1,15 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { isHomeRoute, isRouteWithLeftNavigationColumn } from '@/lib/routeChecks';
-import { getReviewPhase, REVIEW_YEAR, reviewPostPath } from '@/lib/reviewUtils';
-import type { ForumTypeString } from '@/lib/instanceSettings';
+import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { allPostsParams } from '@/lib/collections/posts/helpers';
+import { Link } from '@/lib/reactRouterWrapper';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
-import { useQuery } from '@/lib/crud/useQuery';
-import { gql } from '@/lib/generated/gql-codegen';
-import { useWrittenReviewCount } from '@/components/review/ReviewProgressNominations';
+import { TARGET_REVIEWS_NUM, useWrittenReviewCount } from '@/components/review/ReviewProgressNominations';
+import { useReviewVoteCount } from '@/components/review/ReviewProgressVoting';
 import { TARGET_REVIEW_VOTING_NUM } from '@/lib/collections/reviewVotes/constants';
 import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -22,29 +20,27 @@ import { ReviewLibraryWanderer } from './ReviewLibraryWanderer';
 
 const leftEdgeFade = 'linear-gradient(to right, transparent, rgba(0,0,0,.08) 5%, rgba(0,0,0,.32) 13%, rgba(0,0,0,.72) 23%, #000 36%)';
 
-type LibraryPhase = 'NOMINATIONS' | 'REVIEWS' | 'VOTING';
-
-export function getReviewLibraryPhase(pathname: string, forumType: ForumTypeString): LibraryPhase | null {
-  if (forumType !== 'LessWrong' || !isHomeRoute(pathname, forumType) || !isRouteWithLeftNavigationColumn(pathname)) return null;
-  const phase = getReviewPhase();
-  return phase === 'NOMINATIONS' || phase === 'REVIEWS' || phase === 'VOTING' ? phase : null;
-}
+const DISCUSSION_REVIEWS_NUM = 3;
+const DISCUSSION_REVIEW_MIN_KARMA = 10;
 
 const phases = {
   NOMINATIONS: {
     invitation: 'Write two nomination reviews',
-    guidance: 'Write 2 short reviews about posts you found genuinely useful over the past 1-2 years – as much detail about the usefulness as you can.',
+    guidance: `Write ${TARGET_REVIEWS_NUM} short reviews about posts you found genuinely useful over the past 1-2 years – as much detail about the usefulness as you can.`,
     href: `/nominatePosts/${REVIEW_YEAR}?${qs.stringify(allPostsParams(REVIEW_YEAR))}`,
+    Progress: NominationProgress,
   },
   REVIEWS: {
     invitation: 'Write three reviews',
-    guidance: 'Write 3 reviews of nominated posts that each earn 10+ karma.',
+    guidance: `Write ${DISCUSSION_REVIEWS_NUM} reviews of nominated posts that each earn ${DISCUSSION_REVIEW_MIN_KARMA}+ karma.`,
     href: `/quickReview/${REVIEW_YEAR}`,
+    Progress: DiscussionProgress,
   },
   VOTING: {
     invitation: `Vote on ${TARGET_REVIEW_VOTING_NUM} posts`,
     guidance: `Vote on at least ${TARGET_REVIEW_VOTING_NUM} of the nominated posts.`,
     href: `/reviewVoting/${REVIEW_YEAR}`,
+    Progress: VotingProgress,
   },
 };
 
@@ -61,18 +57,11 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     [breakpoints.down(1200)]: { display: 'none' },
   },
   composition: {
-    position: 'relative', containerType: 'inline-size', width: '100%', marginLeft: 'auto',
-    backgroundColor: 'var(--page-background)',
+    position: 'relative', backgroundColor: 'var(--page-background)',
     '--offset-library-edge': leftEdgeFade,
-    '& $intro': {
-      backgroundColor: 'transparent !important',
-      position: 'absolute', inset: '1in 0 auto', zIndex: 3, textAlign: 'center',
-      padding: 'clamp(14px, 3.6cqw, 30px) 5%', colorScheme: 'light', color: ink,
-      pointerEvents: 'none', '& a, & $guidance': { pointerEvents: 'auto' },
-    },
   },
   library: {
-    position: 'relative', isolation: 'isolate', colorScheme: 'light', containerType: 'inline-size',
+    position: 'relative', isolation: 'isolate', colorScheme: 'light',
     '&::before': {
       content: '""', position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
       background: `radial-gradient(ellipse 44cqw 130px at 48% calc(1in + 75px), ${paperWash(.93)} 0%, ${paperWash(.88)} 50%, ${paperWash(.5)} 78%, transparent)`,
@@ -84,9 +73,9 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
       transition: 'opacity 260ms ease-out',
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
-    '&$pointerWithin::after, &:has(:focus-visible)::after': { opacity: 0 },
+    '@media (hover: hover)': { '&:hover::after': { opacity: 0 } },
+    '&:has(:focus-visible)::after': { opacity: 0 },
   },
-  pointerWithin: {},
   painting: {
     position: 'absolute', inset: 0, pointerEvents: 'none',
     '& picture, & img': { display: 'block', width: '100%' },
@@ -94,9 +83,10 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
   },
   paintedStrip: { maskImage: leftEdgeFade },
   intro: {
-    position: 'relative', padding: 'clamp(18px, 4.2cqw, 38px) 5% clamp(16px, 3.8cqw, 32px)',
+    position: 'absolute', inset: '1in 0 auto', zIndex: 3, padding: 'clamp(14px, 3.6cqw, 30px) 5%',
     display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
-    color: theme.palette.text.primary, textShadow: pageGlow,
+    color: `light-dark(${ink}, ${theme.palette.text.primary})`, textShadow: pageGlow,
+    pointerEvents: 'none', '& a, & $guidance': { pointerEvents: 'auto' },
   },
   title: {
     ...theme.typography.headerStyle,
@@ -119,7 +109,7 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
   },
   diamond: {
     width: 15, height: 15, flex: 'none', transform: 'rotate(45deg)',
-    border: '1px solid currentColor', boxShadow: `inset 0 0 0 2.5px #faf6ed, inset 0 0 0 3.5px rgba(138,119,89,.4), ${pageGlow}`,
+    border: '1px solid currentColor', boxShadow: `inset 0 0 0 2.5px var(--page-background), inset 0 0 0 3.5px rgba(138,119,89,.4), ${pageGlow}`,
     transition: 'background-color 300ms ease-out',
   },
   filledDiamond: {
@@ -135,14 +125,6 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
   },
 }), { allowNonThemeColors: true });
 
-const reviewVoteProgressQuery = gql(`
-  query ReviewLibraryVoteProgress($selector: ReviewVoteSelector!, $limit: Int) {
-    reviewVotes(selector: $selector, limit: $limit) {
-      results { _id }
-    }
-  }
-`);
-
 function ProgressDiamonds({count, goal}: {count: number, goal: number}) {
   const classes = useStyles(styles);
   return <div className={classes.ornament} role="img" aria-label={`${Math.min(count, goal)} of ${goal} complete`}>
@@ -151,69 +133,24 @@ function ProgressDiamonds({count, goal}: {count: number, goal: number}) {
   </div>;
 }
 
-function VotingProgress() {
-  const currentUser = useCurrentUser();
-  const { data } = useQuery(reviewVoteProgressQuery, {
-    variables: {
-      selector: {reviewVotesFromUser: {userId: currentUser?._id, year: String(REVIEW_YEAR)}},
-      limit: TARGET_REVIEW_VOTING_NUM,
-    },
-    skip: !currentUser,
-  });
-  return <ProgressDiamonds count={data?.reviewVotes?.results?.length ?? 0} goal={TARGET_REVIEW_VOTING_NUM} />;
-}
-
 function NominationProgress() {
-  const count = useWrittenReviewCount(REVIEW_YEAR);
-  return <ProgressDiamonds count={count ?? 0} goal={2} />;
+  return <ProgressDiamonds count={useWrittenReviewCount(REVIEW_YEAR)} goal={TARGET_REVIEWS_NUM} />;
 }
 
 function DiscussionProgress() {
-  const count = useWrittenReviewCount(REVIEW_YEAR, 10);
-  return <ProgressDiamonds count={count ?? 0} goal={3} />;
+  return <ProgressDiamonds count={useWrittenReviewCount(REVIEW_YEAR, DISCUSSION_REVIEW_MIN_KARMA)} goal={DISCUSSION_REVIEWS_NUM} />;
 }
 
-function PhaseProgress({phase}: {phase: LibraryPhase}) {
-  if (phase === 'VOTING') return <VotingProgress />;
-  if (phase === 'NOMINATIONS') return <NominationProgress />;
-  return <DiscussionProgress />;
+function VotingProgress() {
+  return <ProgressDiamonds count={useReviewVoteCount(REVIEW_YEAR)} goal={TARGET_REVIEW_VOTING_NUM} />;
 }
 
-function usePointerWithin(node: React.RefObject<HTMLDivElement | null>) {
-  const [within, setWithin] = useState(false);
-  useEffect(() => {
-    function track(event: PointerEvent) {
-      if (event.pointerType !== 'mouse' || !node.current) return;
-      const {left, right, top, bottom} = node.current.getBoundingClientRect();
-      setWithin(event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom);
-    }
-    function leave() {
-      setWithin(false);
-    }
-    document.addEventListener('pointermove', track, {passive: true});
-    document.documentElement.addEventListener('pointerleave', leave);
-    return () => {
-      document.removeEventListener('pointermove', track);
-      document.documentElement.removeEventListener('pointerleave', leave);
-    };
-  }, [node]);
-  return within;
-}
-
-function LibraryFrame({children}: {children: React.ReactNode}) {
-  const classes = useStyles(styles);
-  const node = useRef<HTMLDivElement>(null);
-  const pointerWithin = usePointerWithin(node);
-  return <div ref={node} className={classNames(classes.library, pointerWithin && classes.pointerWithin)}>
-    {children}
-  </div>;
-}
-
-export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}) {
+export default function AnnualReviewSidebarBanner({phase}: {phase: ReviewLibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
   const config = phases[phase];
+  const {Progress} = config;
   function participate(event: React.MouseEvent<HTMLAnchorElement>) {
     if (currentUser) return;
     event.preventDefault();
@@ -223,15 +160,15 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
     <aside className={classes.rail} aria-label="The LessWrong Review library">
       <div className={classes.composition}>
         <header className={classes.intro}>
-          <h2 className={classes.title}><a className={classes.titleLink} href={reviewPostPath}>The LessWrong Review</a></h2>
+          <h2 className={classes.title}><Link className={classes.titleLink} to={reviewPostPath}>The LessWrong Review</Link></h2>
           <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
-            <SuspenseWrapper name="ReviewLibraryProgress"><PhaseProgress phase={phase} /></SuspenseWrapper>
-            <a className={classes.invitation} href={config.href} onClick={participate}>{config.invitation}</a>
+            <SuspenseWrapper name="ReviewLibraryProgress"><Progress /></SuspenseWrapper>
+            <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
           </LWTooltip>
         </header>
-        <LibraryFrame><ReviewLibraryWanderer>
+        <div className={classes.library}><ReviewLibraryWanderer>
           <OffsetReviewLibrary paintingClassName={classes.painting} stripClassName={classes.paintedStrip} />
-        </ReviewLibraryWanderer></LibraryFrame>
+        </ReviewLibraryWanderer></div>
       </div>
     </aside>
   </AnalyticsContext>;
