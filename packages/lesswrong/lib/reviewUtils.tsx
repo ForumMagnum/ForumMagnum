@@ -85,7 +85,7 @@ export function getReviewShortTitle(reviewYear: ReviewYear): string {
   return `${reviewYear} Review`
 }
 
-export const reviewPostPath = "/posts/WL7aNjepES5iwioNk/the-2025-lesswrong-annual-review"
+export const reviewPostPath = "/posts/rQBfzgSzpma5RoP5h/the-2025-lesswrong-annual-review-1"
 
 export type ReviewLibraryPhase = 'NOMINATIONS' | 'REVIEWS' | 'VOTING';
 
