@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { isHomeRoute, isRouteWithLeftNavigationColumn } from '@/lib/routeChecks';
-import { getReviewPhase, REVIEW_YEAR } from '@/lib/reviewUtils';
+import { getReviewPhase, REVIEW_YEAR, reviewPostPath } from '@/lib/reviewUtils';
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { allPostsParams } from '@/lib/collections/posts/helpers';
 import { useCurrentUser } from '@/components/common/withUser';
@@ -50,7 +50,6 @@ const phases = {
 
 const ink = '#342f29';
 const sepia = '#8a7759';
-const reviewAnnouncementHref = '/posts/WL7aNjepES5iwioNk/the-2025-lesswrong-annual-review';
 function paperWash(opacity: number) {
   return `color-mix(in srgb, var(--page-background) ${opacity * 100}%, transparent)`;
 }
@@ -224,7 +223,7 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
     <aside className={classes.rail} aria-label="The LessWrong Review library">
       <div className={classes.composition}>
         <header className={classes.intro}>
-          <h2 className={classes.title}><a className={classes.titleLink} href={reviewAnnouncementHref}>The LessWrong Review</a></h2>
+          <h2 className={classes.title}><a className={classes.titleLink} href={reviewPostPath}>The LessWrong Review</a></h2>
           <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
             <SuspenseWrapper name="ReviewLibraryProgress"><PhaseProgress phase={phase} /></SuspenseWrapper>
             <a className={classes.invitation} href={config.href} onClick={participate}>{config.invitation}</a>

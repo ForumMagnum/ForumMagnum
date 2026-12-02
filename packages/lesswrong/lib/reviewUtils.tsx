@@ -83,7 +83,7 @@ export function getReviewShortTitle(reviewYear: ReviewYear): string {
   return `${reviewYear} Review`
 }
 
-export const reviewPostPath = "/posts/ZpRzTr5QBT6C3Faor/the-2024-lesswrong-review"
+export const reviewPostPath = "/posts/WL7aNjepES5iwioNk/the-2025-lesswrong-annual-review"
 export const reviewResultsPostPath = "/posts/uk48L6j28iiAyvPKJ/voting-results-for-the-2024-review"
 export const longformReviewTagId = "iAmF7peh3Trtdxobd"
 
