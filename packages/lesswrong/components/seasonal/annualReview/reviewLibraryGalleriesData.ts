@@ -1,648 +1,693 @@
 import type { LibraryExhibit } from './reviewLibraryArt';
 
-type Point = [number, number];
-export type GalleryPlaque = [Point, Point, Point, Point];
+export type GalleryPoint = [number, number];
+export type GalleryPlaque = [GalleryPoint, GalleryPoint, GalleryPoint, GalleryPoint];
 
 interface GalleryExhibit extends Pick<LibraryExhibit, 'href' | 'title' | 'byline' | 'object' | 'category'> {
   selection?: string
-  center: Point
-  size: Point
+  center: GalleryPoint
+  size: GalleryPoint
 }
 
 export interface ReviewGallery {
   year: number | 'basement'
-  width: number
-  height: number
+  top: number
+  bottom: number
+  upperEdge?: GalleryPoint[]
   plaque: GalleryPlaque
   ink: 'dark' | 'light'
   exhibits: GalleryExhibit[]
 }
 
-export const reviewGalleries: ReviewGallery[] = [
+export interface GalleryPanel {
+  id: 'upper' | 'middle' | 'lower'
+  width: number
+  height: number
+  floors: ReviewGallery[]
+}
+
+export const galleryPanels: GalleryPanel[] = [
   {
-    year: 2027, width: 1774, height: 887, ink: "dark",
-    plaque: [[1399,486],[1632,486],[1632,585],[1399,585]],
-    exhibits: [],
-  },
-  {
-    year: 2026, width: 1774, height: 887, ink: "dark",
-    plaque: [[1197,315],[1397,302],[1397,397],[1197,410]],
-    exhibits: [],
-  },
-  {
-    year: 2025, width: 1774, height: 887, ink: "dark",
-    plaque: [[1215,335],[1386,335],[1386,421],[1215,421]],
-    exhibits: [],
-  },
-  {
-    year: 2024, width: 1774, height: 887, ink: "dark",
-    plaque: [[1397,306],[1601,306],[1601,397],[1397,397]],
-    exhibits: [
+    id: "upper", width: 1024, height: 4596,
+    floors: [
       {
-        title: "Believing In", byline: "AnnaSalamon",
-        href: "/posts/duvzdffTzL3dWJcxn", category: "rationality",
-        object: "A working bakery",
-        center: [253,386], size: [299,186],
+        year: 2027, top: 0, bottom: 440, ink: "dark",
+        plaque: [[844,324],[932,324],[932,382],[844,382]],
+        upperEdge: [[0,0],[1024,0]],
+        exhibits: [],
       },
       {
-        title: "Reliable Sources: The Story of David Gerard", byline: "TracingWoodgrains",
-        href: "/posts/3XNinGkqrHn93dwhY", category: "modeling",
-        object: "The chained encyclopedia",
-        center: [246,592], size: [322,235],
+        year: 2026, top: 440, bottom: 938, ink: "dark",
+        plaque: [[540,672],[624,672],[624,726],[540,726]],
+        upperEdge: [[0,440],[1024,440]],
+        exhibits: [],
       },
       {
-        title: "Overview of strong human intelligence amplification methods", byline: "TsviBT",
-        href: "/posts/jTiSWHKAtnyA723LE", category: "optimization",
-        object: "A neuron under glass",
-        center: [973,448], size: [137,184],
+        year: 2025, top: 938, bottom: 1332, ink: "dark",
+        plaque: [[550,1102],[624,1102],[624,1150],[550,1150]],
+        upperEdge: [[0,938],[1024,938]],
+        exhibits: [],
       },
       {
-        title: "What Goes Without Saying", byline: "sarahconstantin",
-        href: "/posts/sAcPTiN86fAMSA599", category: "practical",
-        object: "The joiner’s two chairs",
-        center: [707,528], size: [297,204],
+        year: 2024, top: 1332, bottom: 1850, ink: "dark",
+        plaque: [[578,1416],[662,1416],[662,1436],[578,1436]],
+        upperEdge: [[0,1332],[1024,1332]],
+        exhibits: [
+          {
+            title: "Believing In", byline: "AnnaSalamon",
+            href: "/posts/duvzdffTzL3dWJcxn", category: "rationality",
+            object: "A working bakery",
+            center: [126,1604], size: [116,130],
+          },
+          {
+            title: "Reliable Sources: The Story of David Gerard", byline: "TracingWoodgrains",
+            href: "/posts/3XNinGkqrHn93dwhY", category: "modeling",
+            object: "The chained encyclopedia",
+            center: [130,1738], size: [94,98],
+          },
+          {
+            title: "Overview of strong human intelligence amplification methods", byline: "TsviBT",
+            href: "/posts/jTiSWHKAtnyA723LE", category: "optimization",
+            object: "A neuron under glass",
+            center: [320,1636], size: [88,156],
+          },
+          {
+            title: "What Goes Without Saying", byline: "sarahconstantin",
+            href: "/posts/sAcPTiN86fAMSA599", category: "practical",
+            object: "The joiner’s two chairs",
+            center: [400,1756], size: [130,118],
+          },
+          {
+            title: "On green", byline: "Joe Carlsmith",
+            href: "/posts/gvNnE6Th594kfdB3z", category: "ai strategy",
+            object: "The living tree",
+            center: [544,1539], size: [198,184],
+          },
+          {
+            title: "Alignment Faking in Large Language Models", byline: "ryan_greenblatt, evhub, Carson Denison, Benjamin Wright, Fabien Roger, Monte M, Sam Marks, Johannes Treutlein, Sam Bowman, Buck",
+            href: "/posts/njAZwT8nkHnjipJku", category: "ai safety",
+            object: "The automaton’s mask",
+            center: [640,1706], size: [98,152],
+          },
+          {
+            title: "Repeal the Jones Act of 1920", byline: "Zvi",
+            href: "/posts/dnH2hauqRbu3GspA2", category: "companion",
+            object: "The freighter in the lock",
+            center: [902,1614], size: [72,104],
+          },
+        ],
       },
       {
-        title: "On green", byline: "Joe Carlsmith",
-        href: "/posts/gvNnE6Th594kfdB3z", category: "ai strategy",
-        object: "The living tree",
-        center: [672,268], size: [506,437],
+        year: 2023, top: 1850, bottom: 2270, ink: "dark",
+        plaque: [[548,2014],[628,2014],[628,2066],[548,2066]],
+        upperEdge: [[0,1850],[1024,1850]],
+        exhibits: [
+          {
+            title: "Please don't throw your mind away", byline: "TsviBT",
+            href: "/posts/RryyWNmJNnLowbhfC", category: "rationality",
+            object: "A paper glider",
+            center: [138,2028], size: [86,72],
+          },
+          {
+            title: "Social Dark Matter", byline: "Duncan Sabien (Inactive)",
+            href: "/posts/KpMNqA5BiCRozCwM3", category: "modeling",
+            object: "The dark star chart",
+            center: [250,1990], size: [148,148],
+          },
+          {
+            title: "Focus on the places where you feel shocked everyone's dropping the ball", byline: "So8res",
+            href: "/posts/Zp6wG5eQFLGWwcG6j", category: "optimization",
+            object: "The juggler’s falling balls",
+            center: [250,2134], size: [144,102],
+          },
+          {
+            title: "How to have Polygenically Screened Children", byline: "GeneSmith",
+            href: "/posts/yT22RcWrxZcXyGjsA", category: "practical",
+            object: "The microscope",
+            center: [408,2064], size: [66,134],
+          },
+          {
+            title: "Pausing AI Developments Isn't Enough. We Need to Shut it All Down", byline: "Eliezer Yudkowsky",
+            href: "/posts/oM9pEezyCb4dCsuKq", category: "ai strategy",
+            object: "The open switch",
+            center: [490,2040], size: [68,132],
+          },
+          {
+            title: "AI Control: Improving Safety Despite Intentional Subversion", byline: "Buck, Fabien Roger, ryan_greenblatt, Kshitij Sachan",
+            href: "/posts/d9FJHawgkiMSPjagR", category: "ai safety",
+            object: "The mechanical fox",
+            center: [734,2064], size: [114,126],
+          },
+          {
+            title: "SolidGoldMagikarp (plus, prompt generation)", byline: "Jessica Rumbelow, mwatkins",
+            href: "/posts/aPeJE8bSo6rAFoLqg", category: "companion",
+            object: "The gilded carp",
+            center: [916,2092], size: [64,62],
+          },
+        ],
       },
       {
-        title: "Alignment Faking in Large Language Models", byline: "ryan_greenblatt, evhub, Carson Denison, Benjamin Wright, Fabien Roger, Monte M, Sam Marks, Johannes Treutlein, Sam Bowman, Buck",
-        href: "/posts/njAZwT8nkHnjipJku", category: "ai safety",
-        object: "The automaton’s mask",
-        center: [1206,401], size: [169,304],
+        year: 2022, top: 2270, bottom: 2758, ink: "dark",
+        plaque: [[560,2482],[638,2482],[638,2530],[560,2530]],
+        upperEdge: [[0,2270],[1024,2270]],
+        exhibits: [
+          {
+            title: "You Are Not Measuring What You Think You Are Measuring", byline: "johnswentworth",
+            href: "/posts/9kNxhKWvixtKW5anS", category: "rationality",
+            object: "The crooked calipers",
+            center: [116,2552], size: [118,210],
+          },
+          {
+            title: "Introduction to abstract entropy", byline: "Alex_Altair",
+            href: "/posts/REA49tL5jsh69X3aM", category: "modeling",
+            object: "The spilling hourglass",
+            center: [256,2622], size: [92,104],
+          },
+          {
+            title: "Nonprofit Boards are Weird", byline: "HoldenKarnofsky",
+            href: "/posts/nSjavaKcBrtNktzGa", category: "optimization",
+            object: "The empty boardroom",
+            center: [416,2584], size: [174,122],
+          },
+          {
+            title: "Staring into the abyss as a core life skill", byline: "benkuhn",
+            href: "/posts/vzfz4AS6wbooaTeQk", category: "practical",
+            object: "The reading well",
+            center: [442,2688], size: [142,76],
+          },
+          {
+            title: "MIRI announces new \"Death With Dignity\" strategy", byline: "Eliezer Yudkowsky",
+            href: "/posts/j9Q8bRmwCgXRYAgcJ", category: "ai strategy",
+            object: "The storm lantern",
+            center: [690,2576], size: [58,132],
+          },
+          {
+            title: "AGI Ruin: A List of Lethalities", byline: "Eliezer Yudkowsky",
+            href: "/posts/uMQ3cqWDPHhjtiesc", category: "ai safety",
+            object: "The falling dominoes",
+            center: [758,2630], size: [90,96],
+          },
+          {
+            title: "Toni Kurz and the Insanity of Climbing Mountains", byline: "GeneSmith",
+            href: "/posts/J3wemDGtsy5gzD3xa", category: "companion",
+            object: "The climber on the wall",
+            center: [868,2380], size: [64,84],
+          },
+        ],
       },
       {
-        title: "Repeal the Jones Act of 1920", byline: "Zvi",
-        href: "/posts/dnH2hauqRbu3GspA2", category: "companion",
-        object: "The freighter in the lock",
-        center: [816,745], size: [428,133],
+        year: 2021, top: 2758, bottom: 3174, ink: "light",
+        plaque: [[580,2820],[666,2820],[666,2838],[580,2838]],
+        upperEdge: [[0,2758],[1024,2758]],
+        exhibits: [
+          {
+            title: "Strong Evidence is Common", byline: "Mark Xu",
+            href: "/posts/JD7fwtRQ27yc8NoqS", category: "rationality",
+            object: "The scarlet envelope",
+            center: [80,3058], size: [90,150],
+          },
+          {
+            title: "Science in a High-Dimensional World", byline: "johnswentworth",
+            href: "/posts/4XRjPocTprL4L8tmB", category: "modeling",
+            object: "The crystal’s shadows",
+            center: [174,3038], size: [84,130],
+          },
+          {
+            title: "This Can't Go On", byline: "HoldenKarnofsky",
+            href: "/posts/5FZxhdi6hZp8QwK7k", category: "optimization",
+            object: "The rising curve",
+            center: [262,2970], size: [106,292],
+          },
+          {
+            title: "“PR” is corrosive; “reputation” is not.", byline: "AnnaSalamon",
+            href: "/posts/SWxnP5LZeJzuT3ccd", category: "practical",
+            object: "The two mirrors",
+            center: [402,2982], size: [156,256],
+          },
+          {
+            title: "Fun with +12 OOMs of Compute", byline: "Daniel Kokotajlo",
+            href: "/posts/rzqACeBGycZtqCfaX", category: "ai strategy",
+            object: "The tower of beads",
+            center: [538,3010], size: [98,224],
+          },
+          {
+            title: "ARC's first technical report: Eliciting Latent Knowledge", byline: "paulfchristiano, Mark Xu, Ajeya Cotra",
+            href: "/posts/qHCDysDnvhteW7kRd", category: "ai safety",
+            object: "The diamond in the vault",
+            center: [678,3018], size: [96,194],
+          },
+          {
+            title: "There’s no such thing as a tree (phylogenetically)", byline: "eukaryote",
+            href: "/posts/fRwdkop6tyhi3d22L", category: "companion",
+            object: "The three trees",
+            center: [868,2958], size: [224,300],
+          },
+        ],
+      },
+      {
+        year: 2020, top: 3174, bottom: 3650, ink: "dark",
+        plaque: [[770,3614],[852,3614],[852,3642],[770,3642]],
+        upperEdge: [[0,3174],[1024,3174]],
+        exhibits: [
+          {
+            title: "Seeing the Smoke", byline: "Jacob Falkovich",
+            href: "/posts/5okDRahtDewnWfFmz", category: "rationality",
+            object: "Smoke under the door",
+            center: [110,3522], size: [60,126],
+          },
+          {
+            title: "What Money Cannot Buy", byline: "johnswentworth",
+            href: "/posts/YABJKJ3v97k9sbxwg", category: "modeling",
+            object: "The artisan’s lathe",
+            center: [234,3496], size: [144,154],
+          },
+          {
+            title: "When Money Is Abundant, Knowledge Is The Real Wealth", byline: "johnswentworth",
+            href: "/posts/wEebEiPpEwjYvnyqq", category: "optimization",
+            object: "The luminous atlas",
+            center: [378,3508], size: [108,110],
+          },
+          {
+            title: "microCOVID.org: A tool to estimate COVID risk from common activities", byline: "catherio",
+            href: "/posts/krarE7WFijAtHf3hm", category: "practical",
+            object: "The risk dial",
+            center: [444,3354], size: [116,146],
+          },
+          {
+            title: "Draft report on AI timelines", byline: "Ajeya Cotra",
+            href: "/posts/KrJfoZzpSDpnrv9va", category: "ai strategy",
+            object: "The biological clock",
+            center: [602,3430], size: [128,204],
+          },
+          {
+            title: "An overview of 11 proposals for building safe advanced AI", byline: "evhub",
+            href: "/posts/fRsjBseRuvRhMPPE5", category: "ai safety",
+            object: "The fan of blueprints",
+            center: [710,3506], size: [126,82],
+          },
+          {
+            title: "Most Prisoner's Dilemmas are Stag Hunts; Most Stag Hunts are Schelling Problems", byline: "abramdemski",
+            href: "/posts/KkwtLtroaNToWs2H6", category: "companion",
+            object: "The stag beneath the arch",
+            center: [898,3426], size: [88,138],
+          },
+        ],
+      },
+      {
+        year: 2019, top: 3650, bottom: 4102, ink: "dark",
+        plaque: [[770,4060],[852,4060],[852,4092],[770,4092]],
+        upperEdge: [[0,3650],[1024,3650]],
+        exhibits: [
+          {
+            title: "Heads I Win, Tails?—Never Heard of Her; Or, Selective Reporting and the Tragedy of the Green Rationalists", byline: "Zack_M_Davis",
+            href: "/posts/DoPo4PDjgSySquHX8", category: "rationality",
+            object: "The green coin",
+            center: [120,3918], size: [120,86],
+          },
+          {
+            title: "Book Review: The Secret Of Our Success", byline: "Scott Alexander",
+            href: "/posts/Zm7WAJMTaFvuh2Wc7", category: "modeling",
+            object: "The manioc press",
+            center: [258,3888], size: [130,262],
+          },
+          {
+            title: "Being the (Pareto) Best in the World", byline: "johnswentworth",
+            href: "/posts/XvN2QQpKTuEzgkZHY", category: "optimization",
+            object: "The stepped mountain",
+            center: [428,3908], size: [140,184],
+          },
+          {
+            title: "You Get About Five Words", byline: "Raemon",
+            href: "/posts/4ZvJab25tDebB8FGE", category: "practical",
+            object: "The signal flags",
+            center: [458,3746], size: [202,58],
+          },
+          {
+            title: "What failure looks like", byline: "paulfchristiano",
+            href: "/posts/HBxe6wdjxK239zajf", category: "ai strategy",
+            object: "The paperwork machine",
+            center: [582,3912], size: [138,210],
+          },
+          {
+            title: "Risks from Learned Optimization: Introduction", byline: "evhub, Chris van Merwijk, Vlad Mikulik, Joar Skalse, Scott Garrabrant",
+            href: "/posts/FkgsxrGf3QxhfLWHG", category: "ai safety",
+            object: "A gear inside a gear",
+            center: [746,3930], size: [128,148],
+          },
+          {
+            title: "The Schelling Choice is \"Rabbit\", not \"Stag\"", byline: "Raemon",
+            href: "/posts/zp5AEENssb8ZDnoZR", category: "companion",
+            object: "The white rabbit",
+            center: [900,3956], size: [68,96],
+          },
+        ],
+      },
+      {
+        year: 2018, top: 4102, bottom: 4596, ink: "dark",
+        plaque: [[770,4418],[854,4418],[854,4450],[770,4450]],
+        upperEdge: [[0,4102],[1024,4102]],
+        exhibits: [
+          {
+            title: "Local Validity as a Key to Sanity and Civilization", byline: "Eliezer Yudkowsky",
+            href: "/posts/WQFioaudEH8R7fyhm", category: "rationality",
+            object: "The proof stones",
+            center: [116,4292], size: [124,176],
+          },
+          {
+            title: "Anti-social Punishment", byline: "Martin Sustrik",
+            href: "/posts/X5RyaEDHNq5qutSHK", category: "modeling",
+            object: "The grain and scales",
+            center: [256,4240], size: [116,160],
+          },
+          {
+            title: "The Tails Coming Apart As Metaphor For Life", byline: "Scott Alexander",
+            href: "/posts/asmZvCPHcB4SkSCMW", category: "optimization",
+            object: "The separating cords",
+            center: [298,4382], size: [142,80],
+          },
+          {
+            title: "The Loudest Alarm Is Probably False", byline: "orthonormal",
+            href: "/posts/B2CfMNfay2P8f2yyc", category: "practical",
+            object: "The bell and the bird",
+            center: [440,4272], size: [124,270],
+          },
+          {
+            title: "Arguments about fast takeoff", byline: "paulfchristiano",
+            href: "/posts/AfGmsjGPXN97kNp57", category: "ai strategy",
+            object: "The two launch tracks",
+            center: [554,4332], size: [140,196],
+          },
+          {
+            title: "Embedded Agents", byline: "abramdemski, Scott Garrabrant",
+            href: "/posts/p7x32SEt43ZMC9r7r", category: "ai safety",
+            object: "The cartographer on the map",
+            center: [728,4336], size: [188,154],
+          },
+          {
+            title: "The Rocket Alignment Problem", byline: "Eliezer Yudkowsky",
+            href: "/posts/Gg9a4y8reWKtLe3Tn", category: "companion",
+            object: "The rocket on its stand",
+            center: [890,4258], size: [78,222],
+          },
+        ],
       },
     ],
   },
   {
-    year: 2023, width: 1774, height: 887, ink: "dark",
-    plaque: [[1379,359],[1548,359],[1548,455],[1379,455]],
-    exhibits: [
+    id: "middle", width: 724, height: 2172,
+    floors: [
       {
-        title: "Please don't throw your mind away", byline: "TsviBT",
-        href: "/posts/RryyWNmJNnLowbhfC", category: "rationality",
-        object: "A paper glider",
-        center: [206,548], size: [233,95],
+        year: 2017, top: 0, bottom: 342, ink: "dark",
+        plaque: [[404,99],[486,97],[486,142],[403,144]],
+        exhibits: [
+          {
+            title: "Slack", byline: "Zvi",
+            href: "/posts/yLLkWMDbC9ZNKbjDG", category: "archive",
+            object: "A loose bight of rope",
+            selection: "Highest karma of 2017 · 326 karma",
+            center: [111,226], size: [133,65],
+          },
+          {
+            title: "Hero Licensing", byline: "Eliezer Yudkowsky",
+            href: "/posts/dhj9dhiwhq3DX6W8z", category: "archive",
+            object: "The unclaimed traveling cloak",
+            selection: "Second-highest karma of 2017 · 278 karma",
+            center: [315,180], size: [50,118],
+          },
+        ],
       },
       {
-        title: "Social Dark Matter", byline: "Duncan Sabien (Inactive)",
-        href: "/posts/KpMNqA5BiCRozCwM3", category: "modeling",
-        object: "The dark star chart",
-        center: [832,226], size: [239,226],
+        year: 2016, top: 342, bottom: 653, ink: "dark",
+        plaque: [[404,415],[485,414],[485,457],[404,460]],
+        upperEdge: [[0,349],[362,342],[724,336]],
+        exhibits: [
+          {
+            title: "The correct response to uncertainty is *not* half-speed", byline: "AnnaSalamon",
+            href: "/posts/FMkQtPvzsriQAow5q", category: "archive",
+            object: "The engine-room telegraph",
+            selection: "Highest karma of 2016 · 314 karma",
+            center: [111,500], size: [100,124],
+          },
+          {
+            title: "Fact Posts: How and Why", byline: "sarahconstantin",
+            href: "/posts/Sdx6A6yLByRRs8iLY", category: "archive",
+            object: "The fact cabinet",
+            selection: "Second-highest karma of 2016 · 279 karma",
+            center: [311,528], size: [107,106],
+          },
+        ],
       },
       {
-        title: "Focus on the places where you feel shocked everyone's dropping the ball", byline: "So8res",
-        href: "/posts/Zp6wG5eQFLGWwcG6j", category: "optimization",
-        object: "The juggler’s falling balls",
-        center: [583,530], size: [115,271],
+        year: 2015, top: 653, bottom: 965, ink: "dark",
+        plaque: [[403,725],[485,724],[485,768],[403,771]],
+        upperEdge: [[0,663],[362,653],[724,647]],
+        exhibits: [
+          {
+            title: "Preface", byline: "Eliezer Yudkowsky",
+            href: "/posts/uXn3LyA8eNqpvdoZw", category: "archive",
+            object: "The opening leaf",
+            selection: "Highest karma of 2015 · 984 karma",
+            center: [110,815], size: [165,96],
+          },
+          {
+            title: "Biases: An Introduction", byline: "Rob Bensinger",
+            href: "/posts/ptxnyfLWqRZ98wnYi", category: "archive",
+            object: "The biased lens",
+            selection: "Second-highest karma of 2015 · 368 karma",
+            center: [323,820], size: [108,97],
+          },
+        ],
       },
       {
-        title: "How to have Polygenically Screened Children", byline: "GeneSmith",
-        href: "/posts/yT22RcWrxZcXyGjsA", category: "practical",
-        object: "The microscope",
-        center: [415,628], size: [169,359],
+        year: 2014, top: 965, bottom: 1276, ink: "dark",
+        plaque: [[403,1037],[485,1036],[485,1080],[403,1083]],
+        upperEdge: [[0,976],[362,965],[724,958]],
+        exhibits: [
+          {
+            title: "Why the tails come apart", byline: "Thrasymachus",
+            href: "/posts/dC7mP5nSwvpL65Qu5", category: "archive",
+            object: "The diverging tails",
+            selection: "Highest karma of 2014 · 361 karma",
+            center: [95,1120], size: [124,111],
+          },
+          {
+            title: "Tell Culture", byline: "LoganStrohl",
+            href: "/posts/rEBXN3x6kXgD4pLxs", category: "archive",
+            object: "The speaking horns",
+            selection: "Second-highest karma of 2014 · 303 karma",
+            center: [335,1127], size: [128,67],
+          },
+        ],
       },
       {
-        title: "Pausing AI Developments Isn't Enough. We Need to Shut it All Down", byline: "Eliezer Yudkowsky",
-        href: "/posts/oM9pEezyCb4dCsuKq", category: "ai strategy",
-        object: "The open switch",
-        center: [1246,344], size: [84,115],
+        year: 2013, top: 1276, bottom: 1588, ink: "dark",
+        plaque: [[403,1349],[485,1348],[485,1392],[404,1395]],
+        upperEdge: [[0,1288],[362,1276],[724,1271]],
+        exhibits: [
+          {
+            title: "Privileging the Question", byline: "Qiaochu_Yuan",
+            href: "/posts/6vcxuRHzeM99jYcYd", category: "archive",
+            object: "The question under the lamp",
+            selection: "Highest karma of 2013 · 235 karma",
+            center: [129,1456], size: [81,115],
+          },
+          {
+            title: "On learning difficult things", byline: "So8res",
+            href: "/posts/w5F4w8tNZc6LcBKRP", category: "archive",
+            object: "The textbook stair",
+            selection: "Second-highest karma of 2013 · 233 karma",
+            center: [316,1446], size: [136,135],
+          },
+        ],
       },
       {
-        title: "AI Control: Improving Safety Despite Intentional Subversion", byline: "Buck, Fabien Roger, ryan_greenblatt, Kshitij Sachan",
-        href: "/posts/d9FJHawgkiMSPjagR", category: "ai safety",
-        object: "The mechanical fox",
-        center: [789,532], size: [215,135],
+        year: 2012, top: 1588, bottom: 1898, ink: "dark",
+        plaque: [[404,1663],[485,1662],[486,1706],[404,1709]],
+        upperEdge: [[0,1597],[362,1588],[724,1581]],
+        exhibits: [
+          {
+            title: "Schelling fences on slippery slopes", byline: "Scott Alexander",
+            href: "/posts/Kbm6QnJv9dgWsPHQP", category: "archive",
+            object: "The hillside fence",
+            selection: "Highest karma of 2012 · 706 karma",
+            center: [112,1741], size: [143,125],
+          },
+          {
+            title: "The noncentral fallacy - the worst argument in the world?", byline: "Scott Alexander",
+            href: "/posts/yCWPkLi8wJvewPbEp", category: "archive",
+            object: "The misfiled placard",
+            selection: "Second-highest karma of 2012 · 461 karma",
+            center: [326,1698], size: [106,93],
+          },
+        ],
       },
       {
-        title: "SolidGoldMagikarp (plus, prompt generation)", byline: "Jessica Rumbelow, mwatkins",
-        href: "/posts/aPeJE8bSo6rAFoLqg", category: "companion",
-        object: "The gilded carp",
-        center: [1142,585], size: [89,146],
-      },
-    ],
-  },
-  {
-    year: 2022, width: 1774, height: 887, ink: "dark",
-    plaque: [[1308,310],[1484,310],[1484,384],[1308,384]],
-    exhibits: [
-      {
-        title: "You Are Not Measuring What You Think You Are Measuring", byline: "johnswentworth",
-        href: "/posts/9kNxhKWvixtKW5anS", category: "rationality",
-        object: "The crooked calipers",
-        center: [284,625], size: [262,246],
-      },
-      {
-        title: "Introduction to abstract entropy", byline: "Alex_Altair",
-        href: "/posts/REA49tL5jsh69X3aM", category: "modeling",
-        object: "The spilling hourglass",
-        center: [643,674], size: [255,153],
-      },
-      {
-        title: "Nonprofit Boards are Weird", byline: "HoldenKarnofsky",
-        href: "/posts/nSjavaKcBrtNktzGa", category: "optimization",
-        object: "The empty boardroom",
-        center: [353,326], size: [233,160],
-      },
-      {
-        title: "Staring into the abyss as a core life skill", byline: "benkuhn",
-        href: "/posts/vzfz4AS6wbooaTeQk", category: "practical",
-        object: "The reading well",
-        center: [809,472], size: [395,193],
-      },
-      {
-        title: "MIRI announces new \"Death With Dignity\" strategy", byline: "Eliezer Yudkowsky",
-        href: "/posts/j9Q8bRmwCgXRYAgcJ", category: "ai strategy",
-        object: "The storm lantern",
-        center: [938,605], size: [86,153],
-      },
-      {
-        title: "AGI Ruin: A List of Lethalities", byline: "Eliezer Yudkowsky",
-        href: "/posts/uMQ3cqWDPHhjtiesc", category: "ai safety",
-        object: "The falling dominoes",
-        center: [1286,594], size: [435,330],
-      },
-      {
-        title: "Toni Kurz and the Insanity of Climbing Mountains", byline: "GeneSmith",
-        href: "/posts/J3wemDGtsy5gzD3xa", category: "companion",
-        object: "The climber on the wall",
-        center: [789,204], size: [95,182],
-      },
-    ],
-  },
-  {
-    year: 2021, width: 1774, height: 887, ink: "dark",
-    plaque: [[910,346],[1084,336],[1084,430],[912,445]],
-    exhibits: [
-      {
-        title: "Strong Evidence is Common", byline: "Mark Xu",
-        href: "/posts/JD7fwtRQ27yc8NoqS", category: "rationality",
-        object: "The scarlet envelope",
-        center: [240,745], size: [156,102],
-      },
-      {
-        title: "Science in a High-Dimensional World", byline: "johnswentworth",
-        href: "/posts/4XRjPocTprL4L8tmB", category: "modeling",
-        object: "The crystal’s shadows",
-        center: [704,637], size: [204,190],
-      },
-      {
-        title: "This Can't Go On", byline: "HoldenKarnofsky",
-        href: "/posts/5FZxhdi6hZp8QwK7k", category: "optimization",
-        object: "The rising curve",
-        center: [496,306], size: [50,296],
-      },
-      {
-        title: "“PR” is corrosive; “reputation” is not.", byline: "AnnaSalamon",
-        href: "/posts/SWxnP5LZeJzuT3ccd", category: "practical",
-        object: "The two mirrors",
-        center: [712,376], size: [224,176],
-      },
-      {
-        title: "Fun with +12 OOMs of Compute", byline: "Daniel Kokotajlo",
-        href: "/posts/rzqACeBGycZtqCfaX", category: "ai strategy",
-        object: "The tower of beads",
-        center: [396,356], size: [90,276],
-      },
-      {
-        title: "ARC's first technical report: Eliciting Latent Knowledge", byline: "paulfchristiano, Mark Xu, Ajeya Cotra",
-        href: "/posts/qHCDysDnvhteW7kRd", category: "ai safety",
-        object: "The diamond in the vault",
-        center: [1460,609], size: [72,82],
-      },
-      {
-        title: "There’s no such thing as a tree (phylogenetically)", byline: "eukaryote",
-        href: "/posts/fRwdkop6tyhi3d22L", category: "companion",
-        object: "The three trees",
-        center: [222,416], size: [244,206],
-      },
-    ],
-  },
-  {
-    year: 2020, width: 1774, height: 887, ink: "dark",
-    plaque: [[928,336],[1082,326],[1082,418],[928,430]],
-    exhibits: [
-      {
-        title: "Seeing the Smoke", byline: "Jacob Falkovich",
-        href: "/posts/5okDRahtDewnWfFmz", category: "rationality",
-        object: "Smoke under the door",
-        center: [152,420], size: [86,86],
-      },
-      {
-        title: "What Money Cannot Buy", byline: "johnswentworth",
-        href: "/posts/YABJKJ3v97k9sbxwg", category: "modeling",
-        object: "The artisan’s lathe",
-        center: [422,491], size: [294,112],
-      },
-      {
-        title: "When Money Is Abundant, Knowledge Is The Real Wealth", byline: "johnswentworth",
-        href: "/posts/wEebEiPpEwjYvnyqq", category: "optimization",
-        object: "The luminous atlas",
-        center: [240,711], size: [244,108],
-      },
-      {
-        title: "microCOVID.org: A tool to estimate COVID risk from common activities", byline: "catherio",
-        href: "/posts/krarE7WFijAtHf3hm", category: "practical",
-        object: "The risk dial",
-        center: [798,246], size: [128,164],
-      },
-      {
-        title: "Draft report on AI timelines", byline: "Ajeya Cotra",
-        href: "/posts/KrJfoZzpSDpnrv9va", category: "ai strategy",
-        object: "The biological clock",
-        center: [1246,392], size: [164,188],
-      },
-      {
-        title: "An overview of 11 proposals for building safe advanced AI", byline: "evhub",
-        href: "/posts/fRsjBseRuvRhMPPE5", category: "ai safety",
-        object: "The fan of blueprints",
-        center: [792,695], size: [448,140],
-      },
-      {
-        title: "Most Prisoner's Dilemmas are Stag Hunts; Most Stag Hunts are Schelling Problems", byline: "abramdemski",
-        href: "/posts/KkwtLtroaNToWs2H6", category: "companion",
-        object: "The stag beneath the arch",
-        center: [370,314], size: [102,116],
+        year: 2011, top: 1898, bottom: 2172, ink: "dark",
+        plaque: [[404,1967],[485,1967],[486,2010],[404,2013]],
+        upperEdge: [[0,1908],[362,1898],[724,1892]],
+        exhibits: [
+          {
+            title: "The Best Textbooks on Every Subject", byline: "lukeprog",
+            href: "/posts/xg3hXCYQPJkwHyik2", category: "archive",
+            object: "The chosen textbooks",
+            selection: "Highest karma of 2011 · 822 karma",
+            center: [107,2047], size: [160,111],
+          },
+          {
+            title: "Working hurts less than procrastinating, we fear the twinge of starting", byline: "Eliezer Yudkowsky",
+            href: "/posts/9o3QBg2xJXcRCxGjS", category: "archive",
+            object: "The first pen stroke",
+            selection: "Second-highest karma of 2011 · 395 karma",
+            center: [330,2025], size: [96,116],
+          },
+        ],
       },
     ],
   },
   {
-    year: 2019, width: 1774, height: 887, ink: "dark",
-    plaque: [[964,322],[1112,310],[1112,404],[964,416]],
-    exhibits: [
+    id: "lower", width: 748, height: 2103,
+    floors: [
       {
-        title: "Heads I Win, Tails?—Never Heard of Her; Or, Selective Reporting and the Tragedy of the Green Rationalists", byline: "Zack_M_Davis",
-        href: "/posts/DoPo4PDjgSySquHX8", category: "rationality",
-        object: "The green coin",
-        center: [164,717], size: [98,98],
+        year: 2010, top: 0, bottom: 397, ink: "dark",
+        plaque: [[421,128],[510,124],[511,161],[421,164]],
+        upperEdge: [[0,0],[748,0]],
+        exhibits: [
+          {
+            title: "Eight Short Studies On Excuses", byline: "Scott Alexander",
+            href: "/posts/gFMH3Cqw4XxwL69iy", category: "archive",
+            object: "Eight excuses on the desk",
+            selection: "Highest karma of 2010 · 951 karma",
+            center: [121,319], size: [225,113],
+          },
+          {
+            title: "Humans are not automatically strategic", byline: "AnnaSalamon",
+            href: "/posts/PBRWb2Em5SNeWYwwB", category: "archive",
+            object: "The strategic chessboard",
+            selection: "Second-highest karma of 2010 · 719 karma",
+            center: [371,296], size: [166,150],
+          },
+        ],
       },
       {
-        title: "Book Review: The Secret Of Our Success", byline: "Scott Alexander",
-        href: "/posts/Zm7WAJMTaFvuh2Wc7", category: "modeling",
-        object: "The manioc press",
-        center: [1044,665], size: [190,226],
+        year: 2009, top: 397, bottom: 725, ink: "dark",
+        plaque: [[421,446],[513,443],[514,480],[421,480]],
+        upperEdge: [[0,402],[145,401],[414,396],[515,370],[748,370]],
+        exhibits: [
+          {
+            title: "Reason as memetic immune disorder", byline: "PhilGoetz",
+            href: "/posts/aHaqgTNnFzD7NGLMx", category: "archive",
+            object: "The filter for ideas",
+            selection: "Highest karma of 2009 · 575 karma",
+            center: [108,616], size: [148,182],
+          },
+          {
+            title: "What Do We Mean By \"Rationality\"?", byline: "Eliezer Yudkowsky",
+            href: "/posts/RcZCwxFiZzE6X7nsv", category: "archive",
+            object: "The map and compass",
+            selection: "Second-highest karma of 2009 · 468 karma",
+            center: [325,657], size: [280,109],
+          },
+        ],
       },
       {
-        title: "Being the (Pareto) Best in the World", byline: "johnswentworth",
-        href: "/posts/XvN2QQpKTuEzgkZHY", category: "optimization",
-        object: "The stepped mountain",
-        center: [624,619], size: [304,130],
+        year: 2008, top: 725, bottom: 1042, ink: "dark",
+        plaque: [[422,776],[515,775],[515,814],[422,814]],
+        upperEdge: [[0,726],[417,725],[515,700],[748,700]],
+        exhibits: [
+          {
+            title: "That Alien Message", byline: "Eliezer Yudkowsky",
+            href: "/posts/5wMcKNAwB6X4mp9og", category: "archive",
+            object: "The alien message",
+            selection: "Highest karma of 2008 · 454 karma",
+            center: [129,935], size: [218,173],
+          },
+          {
+            title: "The Fallacy of Gray", byline: "Eliezer Yudkowsky",
+            href: "/posts/dLJv2CoRCgeC2mPgj", category: "archive",
+            object: "Two shades of gray",
+            selection: "Second-highest karma of 2008 · 346 karma",
+            center: [335,907], size: [151,104],
+          },
+        ],
       },
       {
-        title: "You Get About Five Words", byline: "Raemon",
-        href: "/posts/4ZvJab25tDebB8FGE", category: "practical",
-        object: "The signal flags",
-        center: [562,202], size: [446,86],
+        year: 2007, top: 1042, bottom: 1332, ink: "dark",
+        plaque: [[422,1093],[515,1091],[515,1128],[422,1128]],
+        upperEdge: [[0,1045],[421,1042],[515,1025],[748,1025]],
+        exhibits: [
+          {
+            title: "Making Beliefs Pay Rent (in Anticipated Experiences)", byline: "Eliezer Yudkowsky",
+            href: "/posts/a7n8GdKiAZRX86T5A", category: "archive",
+            object: "The prediction ledger",
+            selection: "Highest karma of 2007 · 608 karma",
+            center: [144,1262], size: [221,65],
+          },
+          {
+            title: "The Lens That Sees Its Flaws", byline: "Eliezer Yudkowsky",
+            href: "/posts/46qnWRSR7L2eyNbMA", category: "archive",
+            object: "The cracked lens",
+            selection: "Second-highest karma of 2007 · 548 karma",
+            center: [346,1194], size: [148,181],
+          },
+        ],
       },
       {
-        title: "What failure looks like", byline: "paulfchristiano",
-        href: "/posts/HBxe6wdjxK239zajf", category: "ai strategy",
-        object: "The paperwork machine",
-        center: [346,440], size: [274,204],
+        year: 2006, top: 1332, bottom: 1624, ink: "dark",
+        plaque: [[439,1387],[524,1387],[523,1421],[439,1421]],
+        upperEdge: [[0,1334],[440,1330],[515,1321],[748,1321]],
+        exhibits: [
+          {
+            title: "Twelve Virtues of Rationality", byline: "Eliezer Yudkowsky",
+            href: "/posts/7ZqGiPHTpiDMwqMN2", category: "archive",
+            object: "The wheel of twelve virtues",
+            selection: "Highest karma of 2006 · 470 karma",
+            center: [105,1480], size: [179,182],
+          },
+          {
+            title: "A Fable of Science and Politics", byline: "Eliezer Yudkowsky",
+            href: "/posts/6hfGNLf4Hg5DXqJCF", category: "archive",
+            object: "The sky hatch",
+            selection: "Second-highest karma of 2006 · 404 karma",
+            center: [350,1491], size: [153,133],
+          },
+        ],
       },
       {
-        title: "Risks from Learned Optimization: Introduction", byline: "evhub, Chris van Merwijk, Vlad Mikulik, Joar Skalse, Scott Garrabrant",
-        href: "/posts/FkgsxrGf3QxhfLWHG", category: "ai safety",
-        object: "A gear inside a gear",
-        center: [760,376], size: [256,242],
-      },
-      {
-        title: "The Schelling Choice is \"Rabbit\", not \"Stag\"", byline: "Raemon",
-        href: "/posts/zp5AEENssb8ZDnoZR", category: "companion",
-        object: "The white rabbit",
-        center: [1262,723], size: [80,100],
-      },
-    ],
-  },
-  {
-    year: 2018, width: 1774, height: 887, ink: "dark",
-    plaque: [[928,346],[1116,338],[1116,438],[928,447]],
-    exhibits: [
-      {
-        title: "Local Validity as a Key to Sanity and Civilization", byline: "Eliezer Yudkowsky",
-        href: "/posts/WQFioaudEH8R7fyhm", category: "rationality",
-        object: "The proof stones",
-        center: [292,573], size: [226,96],
-      },
-      {
-        title: "Anti-social Punishment", byline: "Martin Sustrik",
-        href: "/posts/X5RyaEDHNq5qutSHK", category: "modeling",
-        object: "The grain and scales",
-        center: [370,418], size: [176,136],
-      },
-      {
-        title: "The Tails Coming Apart As Metaphor For Life", byline: "Scott Alexander",
-        href: "/posts/asmZvCPHcB4SkSCMW", category: "optimization",
-        object: "The separating cords",
-        center: [1584,751], size: [224,88],
-      },
-      {
-        title: "The Loudest Alarm Is Probably False", byline: "orthonormal",
-        href: "/posts/B2CfMNfay2P8f2yyc", category: "practical",
-        object: "The bell and the bird",
-        center: [710,278], size: [194,206],
-      },
-      {
-        title: "Arguments about fast takeoff", byline: "paulfchristiano",
-        href: "/posts/AfGmsjGPXN97kNp57", category: "ai strategy",
-        object: "The two launch tracks",
-        center: [1142,525], size: [280,134],
-      },
-      {
-        title: "Embedded Agents", byline: "abramdemski, Scott Garrabrant",
-        href: "/posts/p7x32SEt43ZMC9r7r", category: "ai safety",
-        object: "The cartographer on the map",
-        center: [406,735], size: [328,134],
-      },
-      {
-        title: "The Rocket Alignment Problem", byline: "Eliezer Yudkowsky",
-        href: "/posts/Gg9a4y8reWKtLe3Tn", category: "companion",
-        object: "The rocket on its stand",
-        center: [852,561], size: [56,248],
-      },
-    ],
-  },
-  {
-    year: 2017, width: 1774, height: 887, ink: "dark",
-    plaque: [[920,372],[1078,364],[1078,457],[920,467]],
-    exhibits: [
-      {
-        title: "Slack", byline: "Zvi",
-        href: "/posts/yLLkWMDbC9ZNKbjDG", category: "archive",
-        object: "A loose bight of rope",
-        selection: "Highest karma of 2017 · 326 karma",
-        center: [294,533], size: [268,64],
-      },
-      {
-        title: "Hero Licensing", byline: "Eliezer Yudkowsky",
-        href: "/posts/dhj9dhiwhq3DX6W8z", category: "archive",
-        object: "The unclaimed traveling cloak",
-        selection: "Second-highest karma of 2017 · 278 karma",
-        center: [718,463], size: [70,178],
-      },
-    ],
-  },
-  {
-    year: 2016, width: 1774, height: 887, ink: "dark",
-    plaque: [[912,370],[1074,360],[1074,449],[912,461]],
-    exhibits: [
-      {
-        title: "The correct response to uncertainty is *not* half-speed", byline: "AnnaSalamon",
-        href: "/posts/FMkQtPvzsriQAow5q", category: "archive",
-        object: "The engine-room telegraph",
-        selection: "Highest karma of 2016 · 314 karma",
-        center: [718,432], size: [208,260],
-      },
-      {
-        title: "Fact Posts: How and Why", byline: "sarahconstantin",
-        href: "/posts/Sdx6A6yLByRRs8iLY", category: "archive",
-        object: "The fact cabinet",
-        selection: "Second-highest karma of 2016 · 279 karma",
-        center: [1248,465], size: [216,276],
-      },
-    ],
-  },
-  {
-    year: 2015, width: 1774, height: 887, ink: "dark",
-    plaque: [[940,354],[1122,336],[1120,428],[940,442]],
-    exhibits: [
-      {
-        title: "Preface", byline: "Eliezer Yudkowsky",
-        href: "/posts/uXn3LyA8eNqpvdoZw", category: "archive",
-        object: "The opening leaf",
-        selection: "Highest karma of 2015 · 984 karma",
-        center: [362,603], size: [340,212],
-      },
-      {
-        title: "Biases: An Introduction", byline: "Rob Bensinger",
-        href: "/posts/ptxnyfLWqRZ98wnYi", category: "archive",
-        object: "The biased lens",
-        selection: "Second-highest karma of 2015 · 368 karma",
-        center: [818,569], size: [150,120],
-      },
-    ],
-  },
-  {
-    year: 2014, width: 1024, height: 512, ink: "dark",
-    plaque: [[664,182],[755,166],[755,224],[665,236]],
-    exhibits: [
-      {
-        title: "Why the tails come apart", byline: "Thrasymachus",
-        href: "/posts/dC7mP5nSwvpL65Qu5", category: "archive",
-        object: "The diverging tails",
-        selection: "Highest karma of 2014 · 361 karma",
-        center: [196,309], size: [185,198],
-      },
-      {
-        title: "Tell Culture", byline: "LoganStrohl",
-        href: "/posts/rEBXN3x6kXgD4pLxs", category: "archive",
-        object: "The speaking horns",
-        selection: "Second-highest karma of 2014 · 303 karma",
-        center: [500,272], size: [277,121],
-      },
-    ],
-  },
-  {
-    year: 2013, width: 1024, height: 512, ink: "dark",
-    plaque: [[672,140],[773,124],[773,187],[672,201]],
-    exhibits: [
-      {
-        title: "Privileging the Question", byline: "Qiaochu_Yuan",
-        href: "/posts/6vcxuRHzeM99jYcYd", category: "archive",
-        object: "The question under the lamp",
-        selection: "Highest karma of 2013 · 235 karma",
-        center: [194,292], size: [82,137],
-      },
-      {
-        title: "On learning difficult things", byline: "So8res",
-        href: "/posts/w5F4w8tNZc6LcBKRP", category: "archive",
-        object: "The textbook stair",
-        selection: "Second-highest karma of 2013 · 233 karma",
-        center: [508,252], size: [257,259],
-      },
-    ],
-  },
-  {
-    year: 2012, width: 1024, height: 512, ink: "dark",
-    plaque: [[675,114],[775,98],[775,162],[675,176]],
-    exhibits: [
-      {
-        title: "Schelling fences on slippery slopes", byline: "Scott Alexander",
-        href: "/posts/Kbm6QnJv9dgWsPHQP", category: "archive",
-        object: "The hillside fence",
-        selection: "Highest karma of 2012 · 706 karma",
-        center: [260,314], size: [412,202],
-      },
-      {
-        title: "The noncentral fallacy - the worst argument in the world?", byline: "Scott Alexander",
-        href: "/posts/yCWPkLi8wJvewPbEp", category: "archive",
-        object: "The misfiled placard",
-        selection: "Second-highest karma of 2012 · 461 karma",
-        center: [544,250], size: [114,152],
-      },
-    ],
-  },
-  {
-    year: 2011, width: 1024, height: 512, ink: "dark",
-    plaque: [[623,204],[733,193],[733,244],[623,255]],
-    exhibits: [
-      {
-        title: "The Best Textbooks on Every Subject", byline: "lukeprog",
-        href: "/posts/xg3hXCYQPJkwHyik2", category: "archive",
-        object: "The chosen textbooks",
-        selection: "Highest karma of 2011 · 822 karma",
-        center: [214,350], size: [358,144],
-      },
-      {
-        title: "Working hurts less than procrastinating, we fear the twinge of starting", byline: "Eliezer Yudkowsky",
-        href: "/posts/9o3QBg2xJXcRCxGjS", category: "archive",
-        object: "The first pen stroke",
-        selection: "Second-highest karma of 2011 · 395 karma",
-        center: [544,341], size: [211,142],
-      },
-    ],
-  },
-  {
-    year: 2010, width: 1024, height: 512, ink: "dark",
-    plaque: [[640,157],[762,146],[762,208],[640,217]],
-    exhibits: [
-      {
-        title: "Eight Short Studies On Excuses", byline: "Scott Alexander",
-        href: "/posts/gFMH3Cqw4XxwL69iy", category: "archive",
-        object: "Eight excuses on the desk",
-        selection: "Highest karma of 2010 · 951 karma",
-        center: [182,359], size: [283,152],
-      },
-      {
-        title: "Humans are not automatically strategic", byline: "AnnaSalamon",
-        href: "/posts/PBRWb2Em5SNeWYwwB", category: "archive",
-        object: "The strategic chessboard",
-        selection: "Second-highest karma of 2010 · 719 karma",
-        center: [518,326], size: [300,215],
-      },
-    ],
-  },
-  {
-    year: 2009, width: 1024, height: 512, ink: "dark",
-    plaque: [[641,137],[750,130],[750,184],[641,191]],
-    exhibits: [
-      {
-        title: "Reason as memetic immune disorder", byline: "PhilGoetz",
-        href: "/posts/aHaqgTNnFzD7NGLMx", category: "archive",
-        object: "The filter for ideas",
-        selection: "Highest karma of 2009 · 575 karma",
-        center: [155,262], size: [196,271],
-      },
-      {
-        title: "What Do We Mean By \"Rationality\"?", byline: "Eliezer Yudkowsky",
-        href: "/posts/RcZCwxFiZzE6X7nsv", category: "archive",
-        object: "The map and compass",
-        selection: "Second-highest karma of 2009 · 468 karma",
-        center: [497,290], size: [408,153],
-      },
-    ],
-  },
-  {
-    year: 2008, width: 1024, height: 540, ink: "dark",
-    plaque: [[655,209],[753,196],[753,256],[655,269]],
-    exhibits: [
-      {
-        title: "That Alien Message", byline: "Eliezer Yudkowsky",
-        href: "/posts/5wMcKNAwB6X4mp9og", category: "archive",
-        object: "The alien message",
-        selection: "Highest karma of 2008 · 454 karma",
-        center: [209,377], size: [309,306],
-      },
-      {
-        title: "The Fallacy of Gray", byline: "Eliezer Yudkowsky",
-        href: "/posts/dLJv2CoRCgeC2mPgj", category: "archive",
-        object: "Two shades of gray",
-        selection: "Second-highest karma of 2008 · 346 karma",
-        center: [521,378], size: [202,131],
-      },
-    ],
-  },
-  {
-    year: 2007, width: 1024, height: 492, ink: "dark",
-    plaque: [[666,152],[754,139],[754,204],[665,215]],
-    exhibits: [
-      {
-        title: "Making Beliefs Pay Rent (in Anticipated Experiences)", byline: "Eliezer Yudkowsky",
-        href: "/posts/a7n8GdKiAZRX86T5A", category: "archive",
-        object: "The prediction ledger",
-        selection: "Highest karma of 2007 · 608 karma",
-        center: [239,345], size: [287,153],
-      },
-      {
-        title: "The Lens That Sees Its Flaws", byline: "Eliezer Yudkowsky",
-        href: "/posts/46qnWRSR7L2eyNbMA", category: "archive",
-        object: "The cracked lens",
-        selection: "Second-highest karma of 2007 · 548 karma",
-        center: [505,254], size: [200,195],
-      },
-    ],
-  },
-  {
-    year: 2006, width: 1024, height: 504, ink: "dark",
-    plaque: [[673,160],[766,149],[767,213],[673,226]],
-    exhibits: [
-      {
-        title: "Twelve Virtues of Rationality", byline: "Eliezer Yudkowsky",
-        href: "/posts/7ZqGiPHTpiDMwqMN2", category: "archive",
-        object: "The wheel of twelve virtues",
-        selection: "Highest karma of 2006 · 470 karma",
-        center: [144,311], size: [200,238],
-      },
-      {
-        title: "A Fable of Science and Politics", byline: "Eliezer Yudkowsky",
-        href: "/posts/6hfGNLf4Hg5DXqJCF", category: "archive",
-        object: "The sky hatch",
-        selection: "Second-highest karma of 2006 · 404 karma",
-        center: [486,292], size: [248,317],
-      },
-    ],
-  },
-  {
-    year: "basement", width: 1774, height: 887, ink: "dark",
-    plaque: [[1125,361],[1310,357],[1311,451],[1125,458]],
-    exhibits: [
-      {
-        title: "A Step Farther Out", byline: "Jerry Pournelle",
-        href: "https://www.baen.com/a-step-farther-out.html", category: "foundation",
-        object: "The orbital works",
-        center: [250,351], size: [228,246],
-      },
-      {
-        title: "Language in Thought and Action", byline: "S. I. Hayakawa",
-        href: "https://books.google.com/books/about/Language_in_Thought_and_Action.html?id=GYNqAAAAMAAJ", category: "foundation",
-        object: "The map and the valley",
-        center: [723,406], size: [277,174],
-      },
-      {
-        title: "True Names and Other Dangers", byline: "Vernor Vinge",
-        href: "https://openlibrary.org/books/OL7661152M/True_Names...and_Other_Dangers", category: "foundation",
-        object: "Page forty-seven",
-        center: [964,344], size: [122,218],
-      },
-      {
-        title: "Judgment Under Uncertainty: Heuristics and Biases", byline: "Daniel Kahneman, Paul Slovic and Amos Tversky (editors)",
-        href: "https://www.cambridge.org/core/books/judgment-under-uncertainty/6F9E814794E08EC43D426E480A4B412C", category: "foundation",
-        object: "The anchoring wheel",
-        center: [298,654], size: [261,203],
-      },
-      {
-        title: "Probability Theory: The Logic of Science", byline: "E. T. Jaynes",
-        href: "https://www.cambridge.org/core/books/probability-theory/9CA08E224FF30123304E6D8935CF1A99", category: "foundation",
-        object: "The probability urn",
-        center: [707,671], size: [278,256],
+        year: "basement", top: 1624, bottom: 2103, ink: "dark",
+        plaque: [[605,1859],[686,1859],[686,1890],[605,1890]],
+        upperEdge: [[0,1626],[437,1621],[515,1613],[748,1613]],
+        exhibits: [
+          {
+            title: "A Step Farther Out", byline: "Jerry Pournelle",
+            href: "https://www.baen.com/a-step-farther-out.html", category: "foundation",
+            object: "The orbital works",
+            center: [111,1712], size: [146,80],
+          },
+          {
+            title: "Language in Thought and Action", byline: "S. I. Hayakawa",
+            href: "https://books.google.com/books/about/Language_in_Thought_and_Action.html?id=GYNqAAAAMAAJ", category: "foundation",
+            object: "The map and the valley",
+            center: [319,1784], size: [165,112],
+          },
+          {
+            title: "True Names and Other Dangers", byline: "Vernor Vinge",
+            href: "https://openlibrary.org/books/OL7661152M/True_Names...and_Other_Dangers", category: "foundation",
+            object: "Page forty-seven",
+            center: [473,1765], size: [70,125],
+          },
+          {
+            title: "Judgment Under Uncertainty: Heuristics and Biases", byline: "Daniel Kahneman, Paul Slovic and Amos Tversky (editors)",
+            href: "https://www.cambridge.org/core/books/judgment-under-uncertainty/6F9E814794E08EC43D426E480A4B412C", category: "foundation",
+            object: "The anchoring wheel",
+            center: [125,1889], size: [162,113],
+          },
+          {
+            title: "Probability Theory: The Logic of Science", byline: "E. T. Jaynes",
+            href: "https://www.cambridge.org/core/books/probability-theory/9CA08E224FF30123304E6D8935CF1A99", category: "foundation",
+            object: "The probability urn",
+            center: [366,1893], size: [80,111],
+          },
+        ],
       },
     ],
   },

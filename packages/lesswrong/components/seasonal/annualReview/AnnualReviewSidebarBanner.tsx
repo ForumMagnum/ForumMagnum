@@ -90,6 +90,9 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
   galleries: {
     width: '100%',
     '&& $library': { width: '100%', maxWidth: 'none', margin: 0 },
+    '@container (min-width: 321px) and (max-width: 450px)': {
+      '& $progress': { maxWidth: '7em', textWrap: 'balance' },
+    },
     '@container (min-width: 321px)': {
       '& $intro::before': {
         content: '""', position: 'absolute', inset: '0 0 -6px', zIndex: -1, pointerEvents: 'none',
