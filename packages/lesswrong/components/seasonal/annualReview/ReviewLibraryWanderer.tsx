@@ -68,7 +68,7 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function springStep(value: number, velocity: number, target: number, stiffness: number, damping: number, dt: number) {
-  const nextVelocity = velocity + ((stiffness * (target - value)) - (damping * velocity)) * dt;
+  const nextVelocity = velocity + ((((stiffness * (target - value)) - (damping * velocity))) * dt);
   return [value + (nextVelocity * dt), nextVelocity] as const;
 }
 

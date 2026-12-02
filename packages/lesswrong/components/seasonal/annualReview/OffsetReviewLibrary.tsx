@@ -87,8 +87,8 @@ function silverPierMask({width, height, floors}: PaintedPanel): string | undefin
     typeof year === 'number' && year >= 2011 && year <= 2014 && inscription ? [inscription] : []);
   if (!inscriptions.length) return;
   const x = inscriptions.reduce((sum, [cx]) => sum + cx, 0) / inscriptions.length;
-  const top = Math.min(...inscriptions.map(([, cy, , h]) => cy - h / 2));
-  const bottom = Math.max(...inscriptions.map(([, cy, , h]) => cy + h / 2));
+  const top = Math.min(...inscriptions.map(([, cy, , h]) => cy - (h / 2)));
+  const bottom = Math.max(...inscriptions.map(([, cy, , h]) => cy + (h / 2)));
   const centerX = 100 * x / width;
   const centerY = 50 * (top + bottom) / height;
   const radiusY = 70 * (bottom - top) / height;
