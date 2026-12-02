@@ -5,12 +5,13 @@ import PostsItem from "../posts/PostsItem";
 import SectionTitle from "../common/SectionTitle";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('RelatedQuestionsList', (theme: ThemeType) => ({
   root: {
     width: 650 + (32),
     marginBottom: 100,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       width: "unset",
       marginLeft: "auto",
       marginRight: "auto"

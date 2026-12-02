@@ -1962,6 +1962,26 @@ const schema = {
       }),
     },
   },
+  narrationRecording: {
+    graphql: {
+      outputType: "NarrationRecording",
+      canRead: ["guests"],
+      resolver: async (post, args, context) => {
+        const { currentUser, NarrationRecordings } = context;
+        const recordings = await getWithLoader(context, NarrationRecordings, "postNarrationRecording", {}, "postId", post._id);
+        return accessFilterSingle(currentUser, "NarrationRecordings", recordings[0], context);
+      },
+      sqlResolver: ({ field, join }) =>
+        join({
+          table: "NarrationRecordings",
+          type: "left",
+          on: {
+            postId: field("_id"),
+          },
+          resolver: (recordingsField) => recordingsField("*"),
+        }),
+    },
+  },
   // Forces allowing the type 3 audio player even if the post is not new or high karma enough. Note
   // this doesn't override every other condition (e.g. questions and events still can't have type 3 audio)
   forceAllowType3Audio: {

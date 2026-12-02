@@ -56,6 +56,7 @@ import { commentIsHiddenPendingReview } from '../../lib/collections/comments/hel
 import { ItemsReadContextWrapper } from '../hooks/useRecordPostView';
 import Divider from '../common/Divider';
 import CommentOnPostWithReplies from '../comments/CommentOnPostWithReplies';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
   dialogContent: {
@@ -79,7 +80,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     borderBottom: theme.palette.border.faint,
     zIndex: theme.zIndexes.ultrafeedModalHeader,
     padding: '12px 12px',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: 0,
       left: 0,
       right: 0,
@@ -111,7 +112,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     fontSize: '1.4rem',
     fontFamily: theme.palette.fonts.sansSerifStack,
     color: theme.palette.text.dim3,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
     },
   },
   metaInfoSecondary: {
@@ -128,7 +129,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     alignItems: 'center',
     cursor: 'pointer',
     color: 'inherit',
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none',
     },
   },
@@ -156,7 +157,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     flex: 1,
     padding: '0 20px 20px 20px',
     paddingTop: 20,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       padding: '0 10px 10px 10px',
       paddingTop: 10,
     }
@@ -165,7 +166,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     ...postPageTitleStyles(theme),
     width: '100%',
     textWrap: 'balance',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: 24,
     },
     '&:hover': {
@@ -192,7 +193,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
       display: 'block',
       strokeWidth: 2.5,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: 3,
     },
   },
@@ -205,7 +206,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     marginRight: 'auto',
     alignItems: 'center',
     justifyContent: 'center',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'flex',
     },
   },
@@ -218,7 +219,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     height: '100dvh',
     maxHeight: '100dvh',
     overflow: 'auto',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: '100vw',
       maxWidth: '100vw',
       height: '100dvh',
@@ -260,7 +261,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     overflowY: 'auto',
     position: 'relative',
     paddingTop: 64,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block',
       paddingTop: 56,
     },
@@ -290,7 +291,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     '&:hover .ToCRowHover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -308,7 +309,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     zIndex: 1000,
     opacity: 1,
     transition: 'opacity .25s',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },

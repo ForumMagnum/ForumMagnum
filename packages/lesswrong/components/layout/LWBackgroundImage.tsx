@@ -16,6 +16,7 @@ import { Link } from '@/lib/reactRouterWrapper';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import PetrovDayStory from '../seasonal/petrovDay/petrov-day-story/PetrovDayStory';
 import { useIsPetrovDayRitualActive } from '../seasonal/petrovDay/petrov-day-story/useIsPetrovDayRitualActive';
+import { breakpoints } from '@/lib/breakpoints';
 
 function useIsInkhaven2026Active(): boolean {
   const now = useCurrentTime();
@@ -49,7 +50,7 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     right: '-334px',
     '-webkit-mask-image': `radial-gradient(ellipse at center top, ${theme.palette.text.alwaysBlack} 55%, transparent 70%)`,
     
-    [theme.breakpoints.up(2000)]: {
+    [breakpoints.up(2000)]: {
       right: '0px',
     }
   },
@@ -59,7 +60,7 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     right: 0,
     height: "100vh",
     width: '57vw',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     },
     overflowX: 'clip',
@@ -82,7 +83,7 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down(1425)]: {
+    [breakpoints.down(1425)]: {
       display: 'none',
     },
   },
@@ -102,7 +103,7 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     right: '-334px',
     '-webkit-mask-image': `radial-gradient(ellipse at center top, ${theme.palette.text.alwaysBlack} 55%, transparent 70%)`,
     
-    [theme.breakpoints.up(2000)]: {
+    [breakpoints.up(2000)]: {
       right: '0px',
     }
   },
@@ -118,11 +119,11 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     '&:hover': {
       opacity: .4,
     },
-    [theme.breakpoints.down(1600)]: {
+    [breakpoints.down(1600)]: {
       right: 100,
       top: 690
     },
-    [theme.breakpoints.down(1400)]: {
+    [breakpoints.down(1400)]: {
       right: 35,
       top: 650
     },

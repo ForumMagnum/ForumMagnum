@@ -44,6 +44,7 @@ import ModerationTagKeyboardHandler from './ModerationTagKeyboardHandler';
 import { getTeamInboxThreads, type TeamInboxThread } from './teamInboxThreads';
 import { hideScrollBars } from '@/themes/styleUtils';
 import { ConcurrentModeratorChangesContext, useConcurrentModeratorChanges } from './useConcurrentModeratorChanges';
+import { breakpoints } from '@/lib/breakpoints';
 
 const ModerationInboxQueueQuery = gql(`
   query ModerationInboxQueueQuery($userLimit: Int!, $reviewQueueLimit: Int!, $postLimit: Int!) {
@@ -169,7 +170,7 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     display: 'flex',
     overflow: 'hidden',
     minHeight: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexDirection: 'column',
       overflowY: 'auto',
     },
@@ -178,11 +179,11 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     overflowX: 'auto',
     '& > $leftPanel': {
       flex: '0 0 360px',
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         flex: '0 0 100%',
       },
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       overflowX: 'hidden',
     },
   },
@@ -204,7 +205,7 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     borderRight: theme.palette.border.normal,
     display: 'flex',
     flexDirection: 'row',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flex: '0 0 100%',
       flexDirection: 'column',
       borderRight: 'none',
@@ -216,7 +217,7 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     borderRight: theme.palette.border.normal,
     height: '100%',
     overflow: 'auto',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       order: 1,
       width: 'auto',
       height: 'auto',
@@ -225,7 +226,7 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     },
   },
   emptyUndoQueueSection: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -240,7 +241,7 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     overflow: 'hidden',
   },
   detailPanel: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flex: '0 0 100%',
       minWidth: 0,
       borderRight: 'none',
@@ -248,25 +249,25 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     },
   },
   mobileListMode: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       overflowY: 'hidden',
     },
     '& > $detailPanel': {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         display: 'none',
       },
     },
   },
   mobileDetailMode: {
     '& > $leftPanel': {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         display: 'none',
       },
     },
   },
   mobileBackBar: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...theme.typography.commentStyle,
       display: 'flex',
       alignItems: 'center',

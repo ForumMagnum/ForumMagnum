@@ -1,7 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import classnames from 'classnames';
-import { legacyBreakpoints } from '../../lib/utils/theme';
+import { breakpoints } from '@/lib/breakpoints';
 import { postGetCommentCount, postGetPageUrl } from '../../lib/collections/posts/helpers';
 import { useUpdateContinueReading } from './useUpdateContinueReading';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -13,7 +13,7 @@ const styles = defineStyles('BottomNavigationItem', (theme: ThemeType) => ({
   root: {
     paddingTop: 28,
     
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       width: "100%",
     },
     
@@ -43,7 +43,7 @@ const styles = defineStyles('BottomNavigationItem', (theme: ThemeType) => ({
   previous: {
     textAlign: "right",
 
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       textAlign: "left",
     }
   },

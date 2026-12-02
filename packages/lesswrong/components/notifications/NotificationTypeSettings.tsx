@@ -21,6 +21,7 @@ import { MenuItem } from "../common/Menus";
 import ToggleSwitch from "../common/ToggleSwitch";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('NotificationTypeSettingsWidget', (theme: ThemeType) => ({
   root: {
@@ -41,7 +42,7 @@ const styles = defineStyles('NotificationTypeSettingsWidget', (theme: ThemeType)
     justifyContent: "space-between",
     alignItems: "center",
     fontSize: 13,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingLeft: 0,
     }
   },
@@ -62,7 +63,7 @@ const styles = defineStyles('NotificationTypeSettingsWidget', (theme: ThemeType)
   toggle: {
     alignItems: "center",
     marginRight: 8,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginRight: 0,
     }
   }

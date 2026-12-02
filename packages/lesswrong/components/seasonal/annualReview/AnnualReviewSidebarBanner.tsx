@@ -17,6 +17,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import LWTooltip from '@/components/common/LWTooltip';
 import qs from 'qs';
+import { breakpoints } from '@/lib/breakpoints';
 import { muralWidth, muralHeights, perspectiveStripHeights, type LibraryView } from './reviewLibraryArt';
 import { ReviewLibraryFloors } from './ReviewLibraryFloor';
 import ReviewLibraryGalleries from './ReviewLibraryGalleries';
@@ -60,7 +61,7 @@ const pageGlow = '0 0 4px var(--page-background), 0 0 10px var(--page-background
 const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => ({
   rail: {
     gridArea: 'imageGap', minWidth: 0, alignSelf: 'start', containerType: 'inline-size',
-    [theme.breakpoints.down(1200)]: { display: 'none' },
+    [breakpoints.down(1200)]: { display: 'none' },
   },
   composition: { maxWidth: 960, marginLeft: 'auto' },
   blockoutLink: { display: 'block', overflow: 'hidden' },

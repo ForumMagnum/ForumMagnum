@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
-import { legacyBreakpoints } from '../../lib/utils/theme';
 import PostsItemMetaInfo from "../posts/PostsItemMetaInfo";
 import GroupLinks from "./GroupLinks";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const postsItemLikeStyles = (theme: ThemeType) => ({
   root: {
@@ -16,10 +16,10 @@ export const postsItemLikeStyles = (theme: ThemeType) => ({
     flexWrap: "nowrap",
     background: theme.palette.panelBackground.default,
     borderBottom: theme.palette.border.itemSeparatorBottom,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexWrap: "wrap",
     },
-    [legacyBreakpoints.maxTiny]: {
+    [breakpoints.down('tiny')]: {
       marginLeft: 0,
       paddingLeft: 0,
     },
@@ -41,7 +41,7 @@ export const postsItemLikeStyles = (theme: ThemeType) => ({
     whiteSpace: "nowrap",
     flexGrow: 1,
     marginRight: 16,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%",
       marginBottom: 12
     }
@@ -60,7 +60,7 @@ export const postsItemLikeStyles = (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },

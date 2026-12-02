@@ -11,6 +11,7 @@ import ForumIcon from "../common/ForumIcon";
 import { LanguageModelChat } from './LanguageModelChat';
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PopupLanguageModelChat", (theme: ThemeType) => ({
   root: {
@@ -21,7 +22,7 @@ const styles = defineStyles("PopupLanguageModelChat", (theme: ThemeType) => ({
     right: 8,
     bottom: 8,
     zIndex: theme.zIndexes.languageModelChat,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },

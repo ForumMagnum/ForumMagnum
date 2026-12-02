@@ -50,6 +50,14 @@ const GenerateNarrationSegmentAudioMutation = gql(`
   }
 `);
 
+const AlignNarrationRecordingMutation = gql(`
+  mutation AlignNarrationRecordingMutation($narrationScriptId: String!) {
+    alignNarrationRecording(narrationScriptId: $narrationScriptId) {
+      ...NarrationRecordingAlignmentFragment
+    }
+  }
+`);
+
 const NarrationSegmentAudiosQuery = gql(`
   query NarrationSegmentAudiosQuery($narrationScriptId: String!, $voice: NarrationVoiceChoiceInput!) {
     narrationSegmentAudios(narrationScriptId: $narrationScriptId, voice: $voice) {
@@ -75,7 +83,15 @@ const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home"
 
 export type NarrationPhase = "idle" | "loading" | "playing" | "paused" | "ended" | "error";
 
-type NarrationSegmentInfo = NarrationScriptFragment["segments"][number];
+/**
+ * A part of a script that has audio of its own: one of the segments that
+ * speech is generated for, or all of it, for a post that's heard from a
+ * recording.
+ */
+type NarrationSegmentInfo = Pick<
+  NarrationScriptFragment["segments"][number],
+  "_id"|"startBlockIndex"|"endBlockIndex"|"characterCount"
+>;
 
 interface PreparedNarration {
   narrationScriptId: string
@@ -126,8 +142,19 @@ interface PlaybackTarget {
   position: PlaybackPosition
 }
 
+/**
+ * What things are heard in: the voices that the listener has chosen for
+ * generated speech (null until the settings to use are known), and the
+ * recording that the post is heard from in place of generated speech, if
+ * there is one and the listener hasn't chosen otherwise.
+ */
+interface NarrationSound {
+  settings: NarrationListenerSettings|null
+  postRecording: NarrationRecordingFragment|null
+}
+
 interface EngineState {
-  /** Keyed by item; see getItemKey */
+  /** Keyed by item, and by the recording that it's heard from, if it is; see getPreparedKey */
   prepared: Map<string, Promise<PreparedNarration>>
   /** Keyed by voice and segment; see getSegmentAudioKey */
   segmentAudios: Map<string, Promise<LoadedSegmentAudio>>
@@ -182,8 +209,12 @@ export interface NarrationPlayback {
   skip: (deltaMs: number) => void
 }
 
-function getSettingsKey(settings: NarrationListenerSettings): string {
-  return JSON.stringify([settings.postVoiceId, settings.commentVoiceId, settings.modelId]);
+/** Changes when what anything is heard in does. Null until the settings are known. */
+function getSoundKey({ settings, postRecording }: NarrationSound): string|null {
+  if (!settings) {
+    return null;
+  }
+  return JSON.stringify([settings.postVoiceId, settings.commentVoiceId, settings.modelId, postRecording?._id ?? null]);
 }
 
 function getItemKey(item: NarrationItem): string {
@@ -198,13 +229,49 @@ function getVoiceChoice(item: NarrationItem, settings: NarrationListenerSettings
   };
 }
 
-/** Identifies what an item is read in, among what the listener can choose. Null if the settings aren't known yet. */
-function getVoiceKey(item: NarrationItem, settings: NarrationListenerSettings|null): string|null {
-  if (!settings) {
+function getRecordingVoiceKey(recording: NarrationRecordingFragment): string {
+  return JSON.stringify(["recording", recording._id]);
+}
+
+/** The recording that an item is heard from, if it isn't heard in generated speech. Only the post can have one. */
+function getItemRecording(item: NarrationItem, { postRecording }: NarrationSound): NarrationRecordingFragment|null {
+  return item.type === "post" ? postRecording : null;
+}
+
+/**
+ * Identifies what an item is heard in, among what the listener can choose: a
+ * recording, or a voice and the model that speaks in it. Null if it's a voice
+ * and the settings aren't known yet.
+ */
+function getVoiceKey(item: NarrationItem, sound: NarrationSound): string|null {
+  const recording = getItemRecording(item, sound);
+  if (recording) {
+    return getRecordingVoiceKey(recording);
+  }
+  if (!sound.settings) {
     return null;
   }
-  const { voiceId, modelId } = getVoiceChoice(item, settings);
+  const { voiceId, modelId } = getVoiceChoice(item, sound.settings);
   return JSON.stringify([voiceId, modelId]);
+}
+
+/**
+ * An item is prepared separately for a recording, because its script divides
+ * differently: into segments for generated speech, and not at all for a
+ * recording, which is a single file.
+ */
+function getPreparedKey(item: NarrationItem, recording: NarrationRecordingFragment|null): string {
+  return recording ? `${getItemKey(item)}:recording:${recording._id}` : getItemKey(item);
+}
+
+/** A recording is of the whole of a post's script, so it's played as if the script had one segment */
+function getWholeScriptSegment(narrationScript: NarrationScriptFragment, script: NarrationScript): NarrationSegmentInfo {
+  return {
+    _id: narrationScript._id,
+    startBlockIndex: 0,
+    endBlockIndex: script.blocks.length,
+    characterCount: sum(narrationScript.segments.map(segment => segment.characterCount)),
+  };
 }
 
 function getSegmentAudioKey(voiceKey: string, segmentId: string): string {
@@ -230,10 +297,22 @@ function getItemRoot(item: NarrationItem): Element|null {
 
 const startOfItem: PlaybackPosition = { type: "fraction", segmentIndex: 0, fraction: 0 };
 
-/** The segment that a position is in, and the block to start at, if it's a particular block */
+/**
+ * The segment that a position is in, and the block to start at, if it's a
+ * particular block.
+ *
+ * A position that's partway through a segment was worked out for the segments
+ * that its item had at the time. The item can be divided differently by the
+ * time it's played, if the listener changed between the post's recording and
+ * generated speech while its audio was still loading. If it no longer has
+ * that segment, the position is taken to be the start of the item.
+ */
 function locateInScript(prepared: PreparedNarration, { item, position }: PlaybackTarget): { segmentIndex: number, blockIndex: number|null, fraction: number } {
   if (position.type === "fraction") {
-    return { segmentIndex: position.segmentIndex, blockIndex: null, fraction: position.fraction };
+    const itemHasSegment = position.segmentIndex < prepared.segments.length;
+    return itemHasSegment
+      ? { segmentIndex: position.segmentIndex, blockIndex: null, fraction: position.fraction }
+      : { segmentIndex: 0, blockIndex: null, fraction: 0 };
   }
   const blockIndex = position.type === "block"
     ? position.blockIndex
@@ -250,6 +329,16 @@ function findBlockIndexForNode(script: NarrationScript, item: NarrationItem, nod
   const blockIndex = findScriptBlockIndexForNode(highlighter, node);
   disposeNarrationHighlighter(highlighter);
   return blockIndex;
+}
+
+/**
+ * Where in a segment's audio a block starts. A recording needn't have every
+ * block of the script in it; for one that it lacks, this is where the next
+ * block that it has starts.
+ */
+function getBlockStartMs(timings: NarrationSegmentTimings, blockIndex: number): number {
+  const blockTiming = timings.blocks.find(block => block.blockIndex >= blockIndex) ?? timings.blocks.at(-1);
+  return blockTiming?.startMs ?? 0;
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -321,15 +410,22 @@ function findItemForElement(element: Element, postItem: NarrationItem): { item: 
  * segments that follow it, in its item and then in the items after, until
  * they add up to LOOKAHEAD_CHARACTERS.
  *
+ * A post that someone has been recorded reading can be heard from that
+ * recording instead (`recording`). Its script is then played as one segment,
+ * whose audio is the recording, with timings that say when each part of the
+ * script is said in it.
+ *
  * A post with no text of its own (`postHasBody` is false; most shortform
  * containers) has no script, and the server won't make one. It's never an
  * item: narration starts with the first comment.
  */
-export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll, playbackRate }: {
+export function useNarrationPlayback({ postId, postHasBody, settings, recording, autoScroll, playbackRate }: {
   postId: string
   postHasBody: boolean
-  /** What to read things in. Null until the settings to use are known; nothing can be played before then. */
+  /** What to read things in. Null until the settings to use are known; no generated speech can be played before then. */
   settings: NarrationListenerSettings|null
+  /** The recording to play the post from. Null to hear the post in generated speech, which is all there is for a post that nobody has been recorded reading. */
+  recording: NarrationRecordingFragment|null
   autoScroll: boolean
   playbackRate: number
 }): NarrationPlayback {
@@ -337,6 +433,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
   const [preparePostNarration] = useMutation(PrepareNarrationMutation);
   const [prepareCommentNarration] = useMutation(PrepareCommentNarrationMutation);
   const [generateSegmentAudio] = useMutation(GenerateNarrationSegmentAudioMutation);
+  const [alignRecording] = useMutation(AlignNarrationRecordingMutation);
 
   const audioRef = useRef<HTMLAudioElement|null>(null);
   const engineRef = useRef<EngineState>({
@@ -359,18 +456,18 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
   const [errorMessage, setErrorMessage] = useState<string|null>(null);
   const [currentItem, setCurrentItem] = useState<NarrationItem>(postItem);
   /** The scripts that have been loaded. Keyed like EngineState.prepared. */
-  const [preparedByItemKey, setPreparedByItemKey] = useState<Partial<Record<string, PreparedNarration>>>({});
+  const [preparedByKey, setPreparedByKey] = useState<Partial<Record<string, PreparedNarration>>>({});
   /** How long each segment's audio is, for those that have been generated. Keyed like EngineState.segmentAudios. */
   const [knownDurations, setKnownDurations] = useState<Record<string, number>>({});
   const [currentSegmentIndex, setCurrentSegmentIndex] = useState(0);
   const [segmentTimeMs, setSegmentTimeMs] = useState(0);
 
-  const settingsKey = settings ? getSettingsKey(settings) : null;
-  const currentItemKey = getItemKey(currentItem);
-  const prepared = preparedByItemKey[currentItemKey] ?? null;
-  const postPrepared = preparedByItemKey[getItemKey(postItem)] ?? null;
-  const voiceKey = getVoiceKey(currentItem, settings);
-  const postVoiceKey = getVoiceKey(postItem, settings);
+  const sound = useMemo((): NarrationSound => ({ settings, postRecording: recording }), [settings, recording]);
+  const soundKey = getSoundKey(sound);
+  const prepared = preparedByKey[getPreparedKey(currentItem, getItemRecording(currentItem, sound))] ?? null;
+  const postPrepared = preparedByKey[getPreparedKey(postItem, recording)] ?? null;
+  const voiceKey = getVoiceKey(currentItem, sound);
+  const postVoiceKey = getVoiceKey(postItem, sound);
 
   const segmentDurations = useMemo(
     () => (prepared && voiceKey) ? getSegmentDurations(prepared.segments, voiceKey, knownDurations) : null,
@@ -383,8 +480,8 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
   const positionMs = segmentDurations ? sum(segmentDurations.slice(0, currentSegmentIndex)) + segmentTimeMs : 0;
   const durationMs = segmentDurations ? sum(segmentDurations) : null;
 
-  const latestRef = useRef({ settings, settingsKey, currentItem, segmentDurations, positionMs, playbackRate, autoScroll, phase });
-  latestRef.current = { settings, settingsKey, currentItem, segmentDurations, positionMs, playbackRate, autoScroll, phase };
+  const latestRef = useRef({ sound, currentItem, segmentDurations, positionMs, playbackRate, autoScroll, phase });
+  latestRef.current = { sound, currentItem, segmentDurations, positionMs, playbackRate, autoScroll, phase };
 
   const requestNarrationScript = useCallback(async (item: NarrationItem): Promise<NarrationScriptFragment|null|undefined> => {
     if (item.type === "post") {
@@ -395,10 +492,11 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
     return data?.prepareCommentNarration;
   }, [preparePostNarration, prepareCommentNarration]);
 
-  const ensurePrepared = useCallback((item: NarrationItem): Promise<PreparedNarration> => {
+  /** Loads an item's script, as it's divided for what the item is heard in: `itemRecording` is the recording that it's heard from, if it is */
+  const ensurePrepared = useCallback((item: NarrationItem, itemRecording: NarrationRecordingFragment|null): Promise<PreparedNarration> => {
     const engine = engineRef.current;
-    const itemKey = getItemKey(item);
-    const alreadyPreparing = engine.prepared.get(itemKey);
+    const preparedKey = getPreparedKey(item, itemRecording);
+    const alreadyPreparing = engine.prepared.get(preparedKey);
     if (alreadyPreparing) {
       return alreadyPreparing;
     }
@@ -408,44 +506,71 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
         throw new Error("Preparing the narration didn't return a finished script");
       }
       const script = await fetchJson<NarrationScript>(narrationScript.scriptUrl);
-      const result = { narrationScriptId: narrationScript._id, segments: narrationScript.segments, script };
-      setPreparedByItemKey(preparedItems => ({ ...preparedItems, [itemKey]: result }));
+      const segments = itemRecording ? [getWholeScriptSegment(narrationScript, script)] : narrationScript.segments;
+      const result = { narrationScriptId: narrationScript._id, segments, script };
+      if (itemRecording) {
+        const recordingAudioKey = getSegmentAudioKey(getRecordingVoiceKey(itemRecording), segments[0]._id);
+        setKnownDurations(durations => ({ ...durations, [recordingAudioKey]: itemRecording.durationMs }));
+      }
+      setPreparedByKey(preparedItems => ({ ...preparedItems, [preparedKey]: result }));
       return result;
     })();
-    engine.prepared.set(itemKey, preparing);
+    engine.prepared.set(preparedKey, preparing);
     preparing.catch(() => {
-      if (engine.prepared.get(itemKey) === preparing) {
-        engine.prepared.delete(itemKey);
+      if (engine.prepared.get(preparedKey) === preparing) {
+        engine.prepared.delete(preparedKey);
       }
     });
     return preparing;
   }, [requestNarrationScript]);
 
-  const loadSegmentAudio = useCallback((
-    segment: NarrationSegmentInfo,
-    item: NarrationItem,
-    voiceSettings: NarrationListenerSettings|null,
-  ): Promise<LoadedSegmentAudio> => {
+  /**
+   * Asks the server for a segment's audio: the recording, if that's what the
+   * segment's item is heard from, which has the same audio whatever script
+   * it's played with and timings that are for one script. Otherwise, speech
+   * in the voice that the listener hears the item in.
+   */
+  const requestSegmentAudio = useCallback(async (
+    { item, preparedNarration, segmentIndex }: PreparedSegment,
+    playedSound: NarrationSound,
+  ): Promise<FinishedSegmentAudio> => {
+    const itemRecording = getItemRecording(item, playedSound);
+    if (itemRecording) {
+      const { data } = await alignRecording({ variables: { narrationScriptId: preparedNarration.narrationScriptId } });
+      const timingsUrl = data?.alignNarrationRecording.timingsUrl;
+      if (!timingsUrl) {
+        throw new Error("Aligning the recording didn't return finished timings");
+      }
+      return { audioUrl: itemRecording.audioUrl, timingsUrl, durationMs: itemRecording.durationMs };
+    }
+    if (!playedSound.settings) {
+      throw new Error("The voices to read things in aren't known yet");
+    }
+    const { data } = await generateSegmentAudio({ variables: {
+      narrationSegmentId: preparedNarration.segments[segmentIndex]._id,
+      voice: getVoiceChoice(item, playedSound.settings),
+    } });
+    const audio = data?.generateNarrationSegmentAudio;
+    if (!audio) {
+      throw new Error("Generating audio returned nothing");
+    }
+    return getFinishedSegmentAudio(audio);
+  }, [alignRecording, generateSegmentAudio]);
+
+  const loadSegmentAudio = useCallback((preparedSegment: PreparedSegment, playedSound: NarrationSound): Promise<LoadedSegmentAudio> => {
     const engine = engineRef.current;
-    const itemVoiceKey = getVoiceKey(item, voiceSettings);
-    if (!voiceSettings || !itemVoiceKey) {
+    const { item, preparedNarration, segmentIndex } = preparedSegment;
+    const itemVoiceKey = getVoiceKey(item, playedSound);
+    if (!itemVoiceKey) {
       return Promise.reject(new Error("The voices to read things in aren't known yet"));
     }
-    const audioKey = getSegmentAudioKey(itemVoiceKey, segment._id);
+    const audioKey = getSegmentAudioKey(itemVoiceKey, preparedNarration.segments[segmentIndex]._id);
     const alreadyLoading = engine.segmentAudios.get(audioKey);
     if (alreadyLoading) {
       return alreadyLoading;
     }
     const loading = (async () => {
-      const { data } = await generateSegmentAudio({ variables: {
-        narrationSegmentId: segment._id,
-        voice: getVoiceChoice(item, voiceSettings),
-      } });
-      const audio = data?.generateNarrationSegmentAudio;
-      if (!audio) {
-        throw new Error("Generating audio returned nothing");
-      }
-      const { audioUrl, timingsUrl, durationMs } = getFinishedSegmentAudio(audio);
+      const { audioUrl, timingsUrl, durationMs } = await requestSegmentAudio(preparedSegment, playedSound);
       const timings = await fetchJson<NarrationSegmentTimings>(timingsUrl);
       setKnownDurations(durations => ({ ...durations, [audioKey]: durationMs }));
       return { audioUrl, durationMs, timings };
@@ -457,15 +582,18 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
       }
     });
     return loading;
-  }, [generateSegmentAudio]);
+  }, [requestSegmentAudio]);
 
   /** What's played after a segment: the next segment of its item, or the first segment of the next item. Null at the end of the narration. */
-  const findFollowingSegment = useCallback(async ({ item, preparedNarration, segmentIndex }: PreparedSegment): Promise<PreparedSegment|null> => {
+  const findFollowingSegment = useCallback(async (
+    { item, preparedNarration, segmentIndex }: PreparedSegment,
+    playedSound: NarrationSound,
+  ): Promise<PreparedSegment|null> => {
     if (segmentIndex + 1 < preparedNarration.segments.length) {
       return { item, preparedNarration, segmentIndex: segmentIndex + 1 };
     }
     const nextItem = getNextItem(item, engineRef.current.unlockedCommentIds);
-    const nextPreparedNarration = nextItem ? await ensurePrepared(nextItem) : null;
+    const nextPreparedNarration = nextItem ? await ensurePrepared(nextItem, getItemRecording(nextItem, playedSound)) : null;
     if (!nextItem || !nextPreparedNarration || nextPreparedNarration.segments.length === 0) {
       return null;
     }
@@ -478,19 +606,18 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
    * them are ready or on their way. Stops if it's called again in the
    * meantime, for what follows another segment.
    */
-  const loadWhatFollows = useCallback(async (playedSegment: PreparedSegment, voiceSettings: NarrationListenerSettings|null) => {
+  const loadWhatFollows = useCallback(async (playedSegment: PreparedSegment, playedSound: NarrationSound) => {
     const engine = engineRef.current;
     const lookaheadToken = ++engine.lookaheadToken;
     let lastRequested = playedSegment;
     let charactersAhead = 0;
     while (charactersAhead < LOOKAHEAD_CHARACTERS) {
-      const following = await findFollowingSegment(lastRequested);
+      const following = await findFollowingSegment(lastRequested, playedSound);
       if (!following || lookaheadToken !== engine.lookaheadToken) {
         return;
       }
-      const segment = following.preparedNarration.segments[following.segmentIndex];
-      await loadSegmentAudio(segment, following.item, voiceSettings);
-      charactersAhead += segment.characterCount;
+      await loadSegmentAudio(following, playedSound);
+      charactersAhead += following.preparedNarration.segments[following.segmentIndex].characterCount;
       lastRequested = following;
     }
   }, [findFollowingSegment, loadSegmentAudio]);
@@ -508,8 +635,9 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
   const playFrom = useCallback(async (target: PlaybackTarget) => {
     const engine = engineRef.current;
     const audioElement = audioRef.current;
-    const voiceSettings = latestRef.current.settings;
-    const targetVoiceKey = getVoiceKey(target.item, voiceSettings);
+    const playedSound = latestRef.current.sound;
+    const targetRecording = getItemRecording(target.item, playedSound);
+    const targetVoiceKey = getVoiceKey(target.item, playedSound);
     if (!audioElement || !targetVoiceKey) {
       return;
     }
@@ -522,29 +650,29 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
 
     try {
       setStatusMessage("Preparing narration…");
-      const preparedNarration = await ensurePrepared(target.item);
+      const preparedNarration = await ensurePrepared(target.item, targetRecording);
       if (commandToken !== engine.commandToken) {
         return;
       }
       const { segmentIndex, blockIndex, fraction } = locateInScript(preparedNarration, target);
-      const segment = preparedNarration.segments.at(segmentIndex);
-      if (segmentIndex < 0 || !segment) {
+      if (segmentIndex < 0 || segmentIndex >= preparedNarration.segments.length) {
         throw new Error("That part of the page isn't in the narration");
       }
+      const playedSegment = { item: target.item, preparedNarration, segmentIndex };
 
-      setStatusMessage("Generating audio…");
-      const loadingSegmentAudio = loadSegmentAudio(segment, target.item, voiceSettings);
+      setStatusMessage(targetRecording ? "Loading recording…" : "Generating audio…");
+      const loadingSegmentAudio = loadSegmentAudio(playedSegment, playedSound);
       // What follows is requested along with the segment, not once the segment
       // has arrived. An item's first segment is short, and generating the long
       // one after it can take longer than the first takes to play.
       // A failure here will come up again, and be reported, when playback gets there.
-      void loadWhatFollows({ item: target.item, preparedNarration, segmentIndex }, voiceSettings).catch(() => {});
+      void loadWhatFollows(playedSegment, playedSound).catch(() => {});
       const segmentAudio = await loadingSegmentAudio;
       if (commandToken !== engine.commandToken) {
         return;
       }
       const offsetMs = blockIndex !== null
-        ? segmentAudio.timings.blocks.find(block => block.blockIndex === blockIndex)?.startMs ?? 0
+        ? getBlockStartMs(segmentAudio.timings, blockIndex)
         : fraction * segmentAudio.durationMs;
 
       if (engine.loadedSegment?.audio.audioUrl !== segmentAudio.audioUrl) {
@@ -607,7 +735,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
       return;
     }
     const loadedSegment = engine.loadedSegment;
-    const loadedAudioIsCurrent = !!loadedSegment && loadedSegment.voiceKey === getVoiceKey(loadedSegment.item, latestRef.current.settings);
+    const loadedAudioIsCurrent = !!loadedSegment && loadedSegment.voiceKey === getVoiceKey(loadedSegment.item, latestRef.current.sound);
     if (engine.pendingTarget) {
       void playFrom(engine.pendingTarget);
     } else if (loadedAudioIsCurrent && latestRef.current.phase !== "ended") {
@@ -633,7 +761,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
 
   const seekTo = useCallback((timelineMs: number) => {
     const audioElement = audioRef.current;
-    const { currentItem: shownItem, segmentDurations: durations, settings: voiceSettings } = latestRef.current;
+    const { currentItem: shownItem, segmentDurations: durations, sound: playedSound } = latestRef.current;
     if (!audioElement || !durations) {
       return;
     }
@@ -642,7 +770,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
     const soughtSegmentIsLoaded = !!loadedSegment
       && getItemKey(loadedSegment.item) === getItemKey(shownItem)
       && loadedSegment.segmentIndex === segmentIndex
-      && loadedSegment.voiceKey === getVoiceKey(shownItem, voiceSettings);
+      && loadedSegment.voiceKey === getVoiceKey(shownItem, playedSound);
     if (loadedSegment && soughtSegmentIsLoaded) {
       audioElement.currentTime = fraction * loadedSegment.audio.durationMs / 1000;
     } else {
@@ -699,11 +827,11 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
     if (!postHasBody) {
       return;
     }
-    ensurePrepared(postItem).catch((error: unknown) => {
+    ensurePrepared(postItem, recording).catch((error: unknown) => {
       setPhase(currentPhase => currentPhase === "idle" ? "error" : currentPhase);
       setErrorMessage(error instanceof Error ? error.message : String(error));
     });
-  }, [ensurePrepared, postItem, postHasBody]);
+  }, [ensurePrepared, postItem, postHasBody, recording]);
 
   useEffect(() => {
     const audioElement = audioRef.current;
@@ -716,9 +844,10 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
 
   // Find out which of the post's segments already have audio in the voice
   // that it's to be read in, so that the timeline can use their real lengths.
+  // (A recording's length is known from the start.)
   useEffect(() => {
-    const voiceSettings = latestRef.current.settings;
-    if (!postPrepared || !voiceSettings || !postVoiceKey) {
+    const voiceSettings = latestRef.current.sound.settings;
+    if (!postPrepared || !voiceSettings || !postVoiceKey || recording) {
       return;
     }
     let isCurrent = true;
@@ -738,14 +867,16 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
     return () => {
       isCurrent = false;
     };
-  }, [apolloClient, postPrepared, postItem, postVoiceKey]);
+  }, [apolloClient, postPrepared, postItem, postVoiceKey, recording]);
 
-  // When a change of settings changes the voice of what's being read,
-  // continue from the block being read, in the new voice.
+  // When a change of settings changes the voice of what's being read, or the
+  // listener changes between the post's recording and generated speech while
+  // the post is being read, continue from the block being read, in what it's
+  // now to be heard in.
   useEffect(() => {
     const { loadedSegment, pendingTarget } = engineRef.current;
     const audioElement = audioRef.current;
-    if (!settingsKey || !audioElement) {
+    if (!soundKey || !audioElement) {
       return;
     }
     if (pendingTarget) {
@@ -754,14 +885,14 @@ export function useNarrationPlayback({ postId, postHasBody, settings, autoScroll
       }
       return;
     }
-    if (!loadedSegment || loadedSegment.voiceKey === getVoiceKey(loadedSegment.item, latestRef.current.settings)) {
+    if (!loadedSegment || loadedSegment.voiceKey === getVoiceKey(loadedSegment.item, latestRef.current.sound)) {
       return;
     }
     const currentBlock = findBlockTimingAt(loadedSegment.audio.timings, audioElement.currentTime * 1000);
     if (currentBlock) {
       void playFrom({ item: loadedSegment.item, position: { type: "block", blockIndex: currentBlock.blockIndex } });
     }
-  }, [settingsKey, playFrom]);
+  }, [soundKey, playFrom]);
 
   useEffect(() => {
     if (!prepared) {

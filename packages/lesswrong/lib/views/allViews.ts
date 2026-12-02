@@ -118,6 +118,8 @@ export const allViews = {
   ModeratorActions: ModeratorActionsViews,
   MultiDocuments: MultiDocumentsViews,
   NarrationImageDescriptions: new CollectionViewSet('NarrationImageDescriptions', {}),
+  NarrationRecordingAlignments: new CollectionViewSet('NarrationRecordingAlignments', {}),
+  NarrationRecordings: new CollectionViewSet('NarrationRecordings', {}),
   NarrationScripts: new CollectionViewSet('NarrationScripts', {}),
   NarrationSegmentAudios: new CollectionViewSet('NarrationSegmentAudios', {}),
   NarrationSegments: new CollectionViewSet('NarrationSegments', {}),

@@ -11,6 +11,7 @@ import TagSmallPostLink from "./TagSmallPostLink";
 import Loading from "../vulcan-core/Loading";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
+import { breakpoints } from "@/lib/breakpoints";
 
 const PostsListMultiQuery = gql(`
   query multiPostTagPreviewQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -27,7 +28,7 @@ const styles = defineStyles('TagPreview', (theme: ThemeType) => ({
   root: {
     width: 500,
     paddingBottom: 8,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
     }
   },

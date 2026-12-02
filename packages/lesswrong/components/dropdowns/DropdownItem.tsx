@@ -8,6 +8,7 @@ import { MenuItem } from "../common/Menus";
 import Loading from "../vulcan-core/Loading";
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles, useStyles } from "../hooks/useStyles";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("DropdownItem", (theme: ThemeType) => ({
   root: {
@@ -34,7 +35,7 @@ const styles = defineStyles("DropdownItem", (theme: ThemeType) => ({
     right: 12,
     top: 12,
     color: theme.palette.text.dim40,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       display: "none",
     },
   },

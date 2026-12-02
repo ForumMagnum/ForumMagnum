@@ -18,12 +18,14 @@ import {
   getAuthorVoiceId,
   getNarratedDocument,
   getOrCreateCommentNarrationScript,
+  getOrCreateNarrationRecordingAlignment,
   getOrCreateNarrationSegmentAudio,
   getOrCreatePostNarrationScript,
   isFinishedNarrationScript,
   isFinishedNarrationSegmentAudio,
   type NarratedDocument,
 } from "@/server/narration/narrationGeneration";
+import { getPostNarrationRecording } from "@/server/narration/narrationRecordings";
 import {
   listAdminListenerVoices,
   listListenerVoices,
@@ -38,14 +40,16 @@ const voiceChoiceSchema = z.object({
 
 /**
  * The users who have narration (see userHasNarration) can listen to the posts
- * whose pages have the audio button without a podcast episode behind it, and
- * to the comments on those posts. This returns the post if the current user
+ * whose pages have the audio button without a podcast episode behind it, to
+ * the posts that have a recording of someone reading them, and to the
+ * comments on all of those posts. This returns the post if the current user
  * can have it narrated and can read it, and throws otherwise.
  */
 async function requireNarratablePost(postId: string|null, context: ResolverContext): Promise<DbPost> {
   const post = postId ? await context.loaders.Posts.load(postId) : null;
   const canReadPost = !!(await accessFilterSingle(context.currentUser, "Posts", post, context));
-  if (!post || !canReadPost || !userCanListenToNarration(context.currentUser, post, context.forumType)) {
+  const hasRecording = !!post && !!(await getPostNarrationRecording(post._id, context));
+  if (!post || !canReadPost || !userCanListenToNarration(context.currentUser, post, hasRecording, context.forumType)) {
     throw new Error(`Post ${postId} isn't one that can be narrated`);
   }
   return post;
@@ -163,6 +167,29 @@ async function generateNarrationSegmentAudioResolver(
 }
 
 /**
+ * When each part of a post's script is said in the recording of someone
+ * reading the post, for a post that has one. The player asks for this in
+ * place of generated audio for the script's segments.
+ */
+async function alignNarrationRecordingResolver(
+  _root: void,
+  { narrationScriptId }: { narrationScriptId: string },
+  context: ResolverContext,
+) {
+  const narrationScript = await context.NarrationScripts.findOne({ _id: narrationScriptId });
+  if (!narrationScript || !isFinishedNarrationScript(narrationScript)) {
+    throw new Error(`Narration script ${narrationScriptId} not found`);
+  }
+  const narrated = await requireNarratableDocument(narrationScript, context);
+  const recording = narrated.collectionName === "Posts" ? await getPostNarrationRecording(narrated.post._id, context) : null;
+  if (!recording) {
+    throw new Error(`Narration script ${narrationScriptId} isn't of a post that has a recording`);
+  }
+  const alignment = await getOrCreateNarrationRecordingAlignment(recording, narrationScript);
+  return await accessFilterSingle(context.currentUser, "NarrationRecordingAlignments", alignment, context);
+}
+
+/**
  * Lets whoever is setting how a user's name is pronounced hear what they've
  * entered before they save it. The audio comes back as a data: URL.
  */
@@ -218,6 +245,7 @@ export const narrationGraphQLTypeDefs = gql`
     prepareNarration(postId: String!): NarrationScript!
     prepareCommentNarration(commentId: String!): NarrationScript!
     generateNarrationSegmentAudio(narrationSegmentId: String!, voice: NarrationVoiceChoiceInput!): NarrationSegmentAudio!
+    alignNarrationRecording(narrationScriptId: String!): NarrationRecordingAlignment!
     previewNarrationNamePronunciation(userId: String!, pronunciation: String!): String!
   }
 `;
@@ -232,5 +260,6 @@ export const narrationGraphQLMutations = {
   prepareNarration: prepareNarrationResolver,
   prepareCommentNarration: prepareCommentNarrationResolver,
   generateNarrationSegmentAudio: generateNarrationSegmentAudioResolver,
+  alignNarrationRecording: alignNarrationRecordingResolver,
   previewNarrationNamePronunciation: previewNarrationNamePronunciationResolver,
 };

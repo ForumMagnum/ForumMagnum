@@ -6,7 +6,24 @@ import {
   type NarrationSpan,
   type NarrationWordTiming,
 } from "@/lib/narration/narrationTypes";
-import type { ElevenLabsAlignment } from "./elevenLabs";
+import mean from "lodash/mean";
+import type { AlignedWord, ElevenLabsAlignment, RecordingAlignment } from "./elevenLabs";
+
+/**
+ * The most that the words of a block of a post's own text can lose, on
+ * average, against what's heard where a recording's alignment puts them, for
+ * the block to count as being in the recording. In the recordings that this
+ * was chosen from, 98% of the blocks of ten or more words scored under 2, and
+ * the ones known not to have been said scored 5 or more.
+ */
+const MAX_SPOKEN_TEXT_LOSS = 4;
+/**
+ * A block whose words are ours rather than the post's is in a recording if
+ * the reader spent at least this long where the alignment puts it. Something
+ * that wasn't said at all is given the pause between its neighbours, which
+ * is shorter.
+ */
+const MIN_REWORDED_BLOCK_MS = 3000;
 
 interface CharacterTimes {
   startMs: number[]
@@ -107,6 +124,13 @@ function getBlockTiming(block: NarrationScriptBlock, blockIndex: number, textOff
   };
 }
 
+/** Where each block's speech starts in the text that the blocks make when they're joined (see getNarrationSegmentText) */
+function getBlockTextOffsets(blocks: NarrationScriptBlock[]): number[] {
+  return blocks.map((_, i) =>
+    blocks.slice(0, i).reduce((offset, block) => offset + block.speech.length + NARRATION_BLOCK_SEPARATOR.length, 0)
+  );
+}
+
 /**
  * Given the blocks of a segment and the alignment of the speech generated for
  * the segment's text, works out when each block is spoken, and when each word
@@ -119,13 +143,79 @@ export function buildSegmentTimings(
   alignment: ElevenLabsAlignment,
 ): SegmentTimingsResult {
   const characterTimes = getCharacterTimes(segmentText, alignment);
-  const textOffsets = blocks.map((_, i) =>
-    blocks.slice(0, i).reduce((offset, block) => offset + block.speech.length + NARRATION_BLOCK_SEPARATOR.length, 0)
-  );
+  const textOffsets = getBlockTextOffsets(blocks);
   return {
     timings: {
       blocks: blocks.map((block, i) => getBlockTiming(block, startBlockIndex + i, textOffsets[i], characterTimes)),
     },
     durationMs: characterTimes.endMs.at(-1) ?? 0,
+  };
+}
+
+/**
+ * The average loss of each block's words, given the words of the text that
+ * the blocks make when they're joined. Null for a block that has no words.
+ */
+function getBlockLosses(blocks: NarrationScriptBlock[], scriptText: string, words: AlignedWord[]): Array<number|null> {
+  if (words.map(word => word.text).join("") !== scriptText) {
+    throw new Error("The words of the recording's alignment don't make up the text that was sent");
+  }
+  let textOffset = 0;
+  const wordStarts = words.map(word => {
+    const wordStart = textOffset;
+    textOffset += word.text.length;
+    return wordStart;
+  });
+  return getBlockTextOffsets(blocks).map((blockStart, i) => {
+    const blockEnd = blockStart + blocks[i].speech.length;
+    const losses = words
+      .filter((word, wordIndex) => blockStart <= wordStarts[wordIndex] && wordStarts[wordIndex] < blockEnd && word.text.trim().length > 0)
+      .map(word => word.loss);
+    return losses.length > 0 ? mean(losses) : null;
+  });
+}
+
+/**
+ * Whether a block's speech is all ours, rather than any of it being the
+ * post's own text: a description of an image, a row of a table read out, an
+ * equation read out on a line of its own, or a notice that something was
+ * left out. Someone reading the post aloud puts these in their own words.
+ */
+function isRewordedBlock(block: NarrationScriptBlock): boolean {
+  return block.spans.length > 0 && block.spans.every(span => span.atomic);
+}
+
+function isBlockInRecording(block: NarrationScriptBlock, blockTiming: NarrationBlockTiming, loss: number|null): boolean {
+  if (isRewordedBlock(block)) {
+    return blockTiming.endMs - blockTiming.startMs >= MIN_REWORDED_BLOCK_MS;
+  }
+  return loss === null || loss <= MAX_SPOKEN_TEXT_LOSS;
+}
+
+/**
+ * Given a script and the alignment of its text with a recording of a person
+ * reading what the script is of, works out when each block is said in the
+ * recording.
+ *
+ * A recording doesn't have everything that a script does: the reader may
+ * skip a footnote, or the post may have gained a preface since. The
+ * alignment gives a time to all of it anyway (see alignRecordingWithText),
+ * so the blocks that the recording doesn't have are left out of the timings.
+ * For the post's own text, those are the blocks whose words don't match
+ * what's heard there. Where the script's words are ours, the reader's will
+ * differ, so such a block is kept if the reader took some time over it, as
+ * they do when describing an image.
+ */
+export function buildRecordingTimings(
+  blocks: NarrationScriptBlock[],
+  scriptText: string,
+  { alignment, words }: RecordingAlignment,
+): NarrationSegmentTimings {
+  const { timings } = buildSegmentTimings(blocks, 0, scriptText, alignment);
+  const blockLosses = getBlockLosses(blocks, scriptText, words);
+  return {
+    blocks: timings.blocks.filter(blockTiming =>
+      isBlockInRecording(blocks[blockTiming.blockIndex], blockTiming, blockLosses[blockTiming.blockIndex])
+    ),
   };
 }

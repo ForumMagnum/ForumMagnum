@@ -3,7 +3,7 @@ import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { AnalyticsContext } from "../../../lib/analyticsEvents";
 import { extractVersionsFromSemver } from '../../../lib/editor/utils';
 import classNames from 'classnames';
-import { postGetLink, postGetLinkTarget, detectLinkpost, parseUnsafeUrl, userCanListenToNarration } from '@/lib/collections/posts/helpers';
+import { postGetLink, postGetLinkTarget, detectLinkpost, parseUnsafeUrl, postGetNarrationRecording, userCanListenToNarration } from '@/lib/collections/posts/helpers';
 import type { AnnualReviewMarketInfo } from '@/lib/collections/posts/annualReviewMarkets';
 import ReviewPillContainer from './BestOfLessWrong/ReviewPillContainer';
 import PostsTopSequencesNav, { titleStyles } from './PostsTopSequencesNav';
@@ -31,6 +31,10 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useForumType } from '@/components/hooks/useForumType';
 import { useCurrentUser } from '@/components/common/withUser';
+import { getNarrationPlayerMediaQueries } from '@/components/narration/narrationPlayerLayout';
+import { NARRATION_PLAYER_FLOATING_MARGIN } from '@/components/narration/narrationPlayerStyles';
+import type { NarrationPlayerPeekButtonHandlers } from '@/components/narration/useNarrationPlayerPeek';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const LW_POST_PAGE_PADDING = 110;
 
@@ -38,16 +42,16 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   root: {
     paddingTop: LW_POST_PAGE_PADDING,
     marginBottom: 96,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 16,
       marginBottom: 38
     },
   },
   rootWithAudioPlayer: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: LW_POST_PAGE_PADDING - 48,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 16,
     },
   },
@@ -66,7 +70,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   },
   authorInfo: {
     maxWidth: "calc(100% - 60px)",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
       marginBottom: 8,
       fontSize: theme.typography.body2.fontSize,
@@ -74,7 +78,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   },
   feedName: {
     fontSize: theme.typography.body2.fontSize,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },
@@ -83,27 +87,42 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     right: 8, 
     top: -48,
     display: 'flex',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: -16,
       marginTop: 8,
       marginBottom: 8
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none'
     }
+  },
+  // The narration player, on screens wide enough for it to go at the top
+  // right rather than at the bottom of the screen, is sticky within this: a
+  // strip down the right-hand edge of the page, from just below topRight
+  // (which is positioned against the same ancestor, the grid that lays out the
+  // page) to the end of the page.
+  narrationPlayerStrip: {
+    [getNarrationPlayerMediaQueries().topRight]: {
+      position: 'absolute',
+      top: 4,
+      right: NARRATION_PLAYER_FLOATING_MARGIN,
+      bottom: 0,
+      zIndex: theme.zIndexes.narrationPlayer,
+      pointerEvents: 'none',
+    },
   },
   audioPlayerWrapper: {
     position: 'absolute',
     right: 8, 
     top: 15,
     display: 'flex',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       position: 'relative',
       justifyContent: 'flex-end',
       marginLeft: 8,
       marginRight: -64,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       justifyContent: 'flex-start',
     },
   },
@@ -120,7 +139,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     justifyContent: 'space-between'
   },
   title: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginBottom: 10
     }
   },
@@ -129,7 +148,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     fontSize: 42,
     marginTop: -55,
     marginLeft: 12,
-    [theme.breakpoints.up("sm")]: {
+    [breakpoints.up("sm")]: {
       display: 'none'
     }
   },
@@ -140,7 +159,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   mobileButtons: {
     display: 'flex',
     alignItems: 'center',
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: 'none'
     }
   },
@@ -164,15 +183,15 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     '&&': {
       fontSize: '6rem',
       marginRight: -100,
-      [theme.breakpoints.down('lg')]: {
+      [breakpoints.down('lg')]: {
         fontSize: '5rem',
         marginRight: -50,
       },
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         fontSize: '4rem',
         marginRight: -25,
       },
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         fontSize: '3.75rem',
         marginRight: 0
       },
@@ -182,15 +201,15 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     '&&': {
       fontSize: '5rem',
       marginRight: -100,
-      [theme.breakpoints.down('lg')]: {
+      [breakpoints.down('lg')]: {
         fontSize: '4.5rem',
         marginRight: -50,
       },
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         fontSize: '4rem',
         marginRight: -25,
       },
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         fontSize: '3.5rem',
         marginRight: 0
       },
@@ -200,15 +219,15 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     '&&': {
       fontSize: '4.5rem',
       marginRight: -100,
-      [theme.breakpoints.down('lg')]: {
+      [breakpoints.down('lg')]: {
         fontSize: '4rem',
         marginRight: -50,
       },
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         fontSize: '3.5rem',
         marginRight: -25,
       },
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         fontSize: '3.25rem',
         marginRight: 0
       },
@@ -220,7 +239,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   rootWithSplashPageHeader: {
     "@media screen": {
       paddingTop: '44vh',
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         marginTop: '44vh',
         paddingTop: 0,
       },
@@ -230,10 +249,14 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
 
 /// LWPostsPageHeader: The metadata block at the top of a post page, with
 /// title, author, voting, an actions menu, etc.
-const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, dialogueResponses, answerCount, annualReviewMarketInfo, showSplashPageHeader}: {
+const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audioTogglePeekHandlers, narrationPlayer, dialogueResponses, answerCount, annualReviewMarketInfo, showSplashPageHeader}: {
   post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
   showEmbeddedPlayer?: boolean,
   toggleEmbeddedPlayer?: () => void,
+  /** Given if the pointer being over the audio button shows the narration player */
+  audioTogglePeekHandlers?: NarrationPlayerPeekButtonHandlers|null,
+  /** The narration player, if it's showing */
+  narrationPlayer?: React.ReactNode,
   dialogueResponses: readonly CommentsList[],
   answerCount?: number,
   annualReviewMarketInfo?: AnnualReviewMarketInfo,
@@ -252,7 +275,7 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, dial
   }
 
   const hasMajorRevision = ('version' in post) && extractVersionsFromSemver(post.version).major > 1
-  const hasNarrationPlayer = userCanListenToNarration(currentUser, post, forumType);
+  const hasNarrationPlayer = userCanListenToNarration(currentUser, post, !!postGetNarrationRecording(post), forumType);
 
   const crosspostNode = post.fmCrosspost?.isCrosspost && !post.fmCrosspost.hostedHere &&
     <CrosspostHeaderIcon post={post} />
@@ -285,8 +308,9 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, dial
     </Link>}
     <div>
       <span className={classes.topRight}>
-        <LWPostsPageHeaderTopRight post={post} toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} annualReviewMarketInfo={annualReviewMarketInfo} />
+        <LWPostsPageHeaderTopRight post={post} toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} audioTogglePeekHandlers={audioTogglePeekHandlers} annualReviewMarketInfo={annualReviewMarketInfo} />
       </span>
+      {narrationPlayer && <div className={classes.narrationPlayerStrip}>{narrationPlayer}</div>}
       {!hasNarrationPlayer && <span className={classes.audioPlayerWrapper}>
         <PostsAudioPlayerWrapper showEmbeddedPlayer={!!showEmbeddedPlayer} post={post}/>
       </span>}

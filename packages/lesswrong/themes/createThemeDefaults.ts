@@ -250,15 +250,6 @@ export const baseTheme: BaseThemeSpecification = {
   componentPalette: (dark: boolean, forumType: ForumTypeString) => defaultComponentPalette(dark, forumType === 'AlignmentForum'),
   make: (palette: ThemePalette, forumType: ForumTypeString): NativeThemeType => ({
       dark: false,
-      breakpoints: {
-        values: {
-          xs: 0,
-          sm: 600,
-          md: 960,
-          lg: 1280,
-          xl: 1400,
-        },
-      },
       spacing: {
         mainLayoutPaddingTop: 50
       },

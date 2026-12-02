@@ -16,6 +16,7 @@ import { useCurrentUser } from '../common/withUser';
 import { userCanDo } from '@/lib/vulcan-users/permissions';
 import dynamic from 'next/dynamic';
 import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProvider';
+import { breakpoints } from '@/lib/breakpoints';
 
 const SunshineSidebar = dynamic(() => import("../sunshineDashboard/SunshineSidebar"), { ssr: false });
 
@@ -38,10 +39,10 @@ const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
     // but almost all pages are bigger than this anyway so it's not that important
     minHeight: `calc(100vh - var(--header-height))`,
     gridArea: 'main',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       paddingTop: theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: 10,
       paddingLeft: 8,
       paddingRight: 8,
@@ -56,7 +57,7 @@ const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
     // Reserve the sidebar's column before its deferred content and queries load.
     width: 210,
     display: 'none',
-    [theme.breakpoints.up('lg')]: {
+    [breakpoints.up('lg')]: {
       display: 'block',
     },
   },
@@ -145,12 +146,12 @@ const sidebarsWrapperStyles = defineStyles("LeftAndRightSidebarsWrapper", theme 
     },
   },
   gridBreakpointMd: {
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       display: 'block'
     }
   },
   gridBreakpointSm: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block'
     }
   },
@@ -158,7 +159,7 @@ const sidebarsWrapperStyles = defineStyles("LeftAndRightSidebarsWrapper", theme 
     flexBasis: 0,
     flexGrow: 1,
     overflow: "auto",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       overflow: "visible",
     },
   },

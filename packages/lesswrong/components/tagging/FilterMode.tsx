@@ -21,6 +21,7 @@ import TagPreview from "./TagPreview";
 import ContentStyles from "../common/ContentStyles";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const TagPreviewFragmentQuery = gql(`
   query FilterMode($documentId: String) {
@@ -42,7 +43,7 @@ export const filteringStyles = (theme: ThemeType) => ({
   width: 500,
   marginBottom: 0,
   ...theme.typography.commentStyle,
-  [theme.breakpoints.down('xs')]: {
+  [breakpoints.down('xs')]: {
     width: "calc(100% - 32px)",
   }
 })
@@ -145,12 +146,12 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     paddingBottom: 4
   },
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none",
     },
   },
   hideOnDesktop: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none",
     },
   },

@@ -5,13 +5,14 @@ import { defineStyles, useStyles } from '../../components/hooks/useStyles';
 import { useNavigate } from '../../lib/routeUtil';
 import ContentStyles from "../common/ContentStyles";
 import { ContentItemBody } from "../contents/ContentItemBody";
+import { breakpoints } from "@/lib/breakpoints";
 
-const limitImageHeightClass = (theme: ThemeType) => ({
+const limitImageHeightClass = () => ({
   maxHeight: 250,
   objectFit: 'contain',
   display: 'block',
   margin: '0 auto',
-  [theme.breakpoints.down('sm')]: {
+  [breakpoints.down('sm')]: {
     maxHeight: 'none',
   },
 });
@@ -27,20 +28,20 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
       marginLeft: 0,
     },
     '& .read-suffix-desktop': {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         display: 'none',
       },
     },
     '& .read-suffix-mobile': {
       display: 'none',
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         display: 'inline',
       },
     },
   },
   readActionButton: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'inline-block',
       position: 'absolute',
       right: 8,
@@ -60,7 +61,7 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
   },
   fadeOverlay: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block',
       position: 'absolute',
       bottom: 0,
@@ -112,7 +113,7 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
     '& p:last-child': {
       marginBottom: '0 !important',
     },
-    '& img': limitImageHeightClass(theme),
+    '& img': limitImageHeightClass(),
   },
   lineClamp1: {
     WebkitLineClamp: '1 !important',
@@ -139,7 +140,7 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
     WebkitLineClamp: '10 !important',
   },
   levelZero: {
-    '& img': limitImageHeightClass(theme),
+    '& img': limitImageHeightClass(),
   },
 }));
 

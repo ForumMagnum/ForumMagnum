@@ -19,6 +19,7 @@ import ReviewPhaseInformation from "./ReviewPhaseInformation";
 import QuickReviewPage from "./QuickReviewPage";
 import { useStyles } from '@/components/hooks/useStyles';
 import { defineStyles } from '@/components/hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
   root: {
@@ -29,7 +30,7 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
   grid: {
     paddingBottom: 175,
     alignItems: "start",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "block"
     }
   },
@@ -50,7 +51,7 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
     "&::-webkit-scrollbar": {
       display: "none"
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingLeft: 0,
       paddingRight: 0,
       overflow: "unset",
@@ -68,7 +69,7 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
   rightColumn: {
     width: "100%",
     maxWidth: SECTION_WIDTH,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gridArea: "unset"
     },
   },
