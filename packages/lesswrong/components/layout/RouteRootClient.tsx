@@ -1,6 +1,4 @@
 "use client";
-import ReviewLibraryBanner from '../seasonal/annualReview/ReviewLibraryBanner';
-import { getReviewLibraryPhase } from '@/lib/reviewUtils';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { use } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -68,12 +66,11 @@ export const RouteRootClient = ({fullscreen, children}: {
   fullscreen: boolean
   children: React.ReactNode
 }) => {
-  const { isLW, forumType } = useForumType();
+  const { isLW } = useForumType();
   const classes = useStyles(styles);
   const pathname = usePrerenderablePathname();
   const standaloneNavigation = isRouteWithLeftNavigationColumn(pathname);
   const shouldUseGridLayout = standaloneNavigation;
-  const reviewLibraryPhase = getReviewLibraryPhase(pathname, forumType);
 
   // an optional mode for displaying the side navigation, for when we want the right banner
   // to be displayed on medium screens
@@ -97,7 +94,6 @@ export const RouteRootClient = ({fullscreen, children}: {
           <DeferRender ssr={true} clientTiming='mobile-aware'>
             <SuspenseWrapper name="NavigationStandalone">
               <NavigationStandalone
-                wideIllustration={!!reviewLibraryPhase}
                 sidebarHidden={hideNavigationSidebar}
                 iconOnlyNavigationEnabled={iconOnlyNavigationEnabled}
               />
@@ -124,7 +120,6 @@ export const RouteRootClient = ({fullscreen, children}: {
           </SuspenseWrapper>
         </ErrorBoundary>
       </div>
-      {reviewLibraryPhase && <ReviewLibraryBanner phase={reviewLibraryPhase} />}
     </LeftAndRightSidebarsWrapper>
   </div>
   </PopperPortalProvider>
