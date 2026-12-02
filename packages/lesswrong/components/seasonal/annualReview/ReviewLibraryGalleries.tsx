@@ -14,7 +14,7 @@ const styles = defineStyles('ReviewLibraryGalleries', () => ({
   },
   floor: {
     position: 'relative', isolation: 'isolate', containerType: 'size', scrollMarginTop: 'var(--header-height)',
-    height: 'clamp(38cqw, calc((100svh - var(--header-height)) * .32), 57cqw)',
+    height: 'min(calc((100svh - var(--header-height)) * .32), 57cqw)',
     '&:focus-within, &:hover': { zIndex: 1 },
   },
   crop: {
@@ -22,7 +22,7 @@ const styles = defineStyles('ReviewLibraryGalleries', () => ({
     maskImage: 'linear-gradient(to right, transparent, #000 5%)',
   },
   plane: {
-    position: 'absolute', top: '50%', left: '55%', transform: 'translate(-55%, -50%)',
+    position: 'absolute', top: 0, height: '100%', left: '55%', transform: 'translateX(-55%)',
     pointerEvents: 'none', '& a': { pointerEvents: 'auto' },
   },
   objects: { zIndex: 1 },
@@ -67,7 +67,7 @@ function YearInscription({floor}: { floor: ReviewGallery }) {
       textAnchor="middle" dominantBaseline="central">{letter}</text>)}
   </g>;
   const link = floor.year === 'basement' ? null : yearDestination(floor.year);
-  return <svg className={classes.lettering} viewBox={`0 0 ${floor.width} ${floor.height}`}>
+  return <svg className={classes.lettering} viewBox={`0 0 ${floor.width} ${floor.height}`} preserveAspectRatio="none">
     {link
       ? <a href={link.href} aria-label={link.label} className={classes.sign}>
         <title>{link.label}</title><polygon points={floor.plaque.map(([x, y]) => `${x},${y}`).join(' ')} />{inscription}
@@ -78,6 +78,8 @@ function YearInscription({floor}: { floor: ReviewGallery }) {
 
 const imageSizes = '(min-width: 1800px) 45vw, (min-width: 1440px) 37vw, 32vw';
 const spacer = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+const minVerticalScale = .85;
+const maxVerticalScale = 1.15;
 
 function GalleryArt({floor, first}: { floor: ReviewGallery, first: boolean }) {
   const classes = useStyles(styles);
@@ -96,8 +98,11 @@ function GalleryFloor({floor, index}: { floor: ReviewGallery, index: number }) {
   const [visible, setVisible] = useState(index < 3);
   const showArt = useCallback(() => setVisible(true), []);
   const ref = useObserver<HTMLElement>({ onEnter: showArt, maxTriggers: 1, threshold: 0 });
-  const plane = { aspectRatio: `${floor.width} / ${floor.height}`, width: `max(100%, ${100 * floor.width / floor.height}cqh)` };
+  const nativeRatio = floor.width / floor.height;
+  const minHeight = `${100 * minVerticalScale / nativeRatio}cqw`;
+  const plane = { width: `max(100%, ${100 * nativeRatio / maxVerticalScale}cqh)` };
   return <section ref={ref} id={`review-library-${floor.year}`} className={classes.floor} data-review-gallery={floor.year}
+    style={{minHeight}}
     aria-label={floor.year === 'basement' ? 'The Stacks, early influences on LessWrong' : `The ${floor.year} library`}>
     <div className={classes.crop}>
       <div className={classes.plane} style={plane}>{visible && <GalleryArt floor={floor} first={index === 0} />}</div>
