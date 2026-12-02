@@ -36,6 +36,10 @@ import {
 import { mergeRegister, $findMatchingParent } from '@lexical/utils';
 import TableDimensionSelector from './TableDimensionSelector';
 import TableToolbarPanel, { TableToolbarActions, MergeCellCapabilities } from './TableToolbarPanel';
+import {
+  INSERT_TABLE_COLUMN_COMMAND,
+  INSERT_TABLE_ROW_COMMAND,
+} from '@/components/editor/lexicalPlugins/suggestions/Table/Commands';
 
 // Command to open the table dimension selector
 export const OPEN_TABLE_SELECTOR_COMMAND: LexicalCommand<DOMRect | null> = createCommand(
@@ -447,13 +451,13 @@ export function TablesPlugin(): React.ReactElement {
   const toolbarActions: TableToolbarActions = {
     insertColumnLeft: useCallback(() => {
       editor.update(() => {
-        $insertTableColumnAtSelection(false);
+        editor.dispatchCommand(INSERT_TABLE_COLUMN_COMMAND, { insertAfter: false });
       });
     }, [editor]),
     
     insertColumnRight: useCallback(() => {
       editor.update(() => {
-        $insertTableColumnAtSelection(true);
+        editor.dispatchCommand(INSERT_TABLE_COLUMN_COMMAND, { insertAfter: true });
       });
     }, [editor]),
     
@@ -465,13 +469,13 @@ export function TablesPlugin(): React.ReactElement {
     
     insertRowAbove: useCallback(() => {
       editor.update(() => {
-        $insertTableRowAtSelection(false);
+        editor.dispatchCommand(INSERT_TABLE_ROW_COMMAND, { insertAfter: false });
       });
     }, [editor]),
     
     insertRowBelow: useCallback(() => {
       editor.update(() => {
-        $insertTableRowAtSelection(true);
+        editor.dispatchCommand(INSERT_TABLE_ROW_COMMAND, { insertAfter: true });
       });
     }, [editor]),
     
@@ -640,6 +644,24 @@ export function TablesPlugin(): React.ReactElement {
         COMMAND_PRIORITY_LOW
       ),
       
+      editor.registerCommand(
+        INSERT_TABLE_ROW_COMMAND,
+        ({ insertAfter }) => {
+          $insertTableRowAtSelection(insertAfter);
+          return true;
+        },
+        COMMAND_PRIORITY_LOW
+      ),
+
+      editor.registerCommand(
+        INSERT_TABLE_COLUMN_COMMAND,
+        ({ insertAfter }) => {
+          $insertTableColumnAtSelection(insertAfter);
+          return true;
+        },
+        COMMAND_PRIORITY_LOW
+      ),
+
       editor.registerCommand(
         OPEN_TABLE_TOOLBAR_COMMAND,
         ({ tableKey }) => {
