@@ -24,14 +24,18 @@ const styles = defineStyles('ReviewLibraryWanderer', () => ({
   layer: {
     position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none', overflow: 'hidden',
     maskImage: leftEdgeFade,
-    opacity: 0, transition: 'opacity 220ms ease-out',
+    // Hidden, not merely transparent, while idle: the layer is as tall as the
+    // painting, and a masked layer that size is costly to keep composited.
+    opacity: 0, visibility: 'hidden', transition: 'opacity 220ms ease-out, visibility 0s 220ms',
   },
-  visible: { opacity: 1 },
+  visible: {
+    opacity: 1, visibility: 'visible', transition: 'opacity 220ms ease-out',
+    '& $light': { animation: '$glimmer 1.8s ease-in-out infinite alternate' },
+    '@media (prefers-reduced-motion: reduce)': { '& $light': { animation: 'none' } },
+  },
   light: {
     position: 'absolute', left: -14, top: -14, width: 28, height: 28, borderRadius: '50%',
     background: 'radial-gradient(circle, #fffdf2 0 2.5px, #ffeeb4e6 4px, #ffcf6e73 8px, #ffc8501f 11px, transparent 14px)',
-    animation: '$glimmer 1.8s ease-in-out infinite alternate',
-    '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
   },
   man: { position: 'absolute', left: 0, top: 0, width: 1, height: 1, overflow: 'visible' },
   '@keyframes glimmer': {
