@@ -20366,20 +20366,6 @@ type petrovDayLaunchResolversQueryVariables = Exact<{ [key: string]: never; }>;
 
 type petrovDayLaunchResolversQuery = petrovDayLaunchResolversQuery_Query;
 
-type OffsetReviewLibraryArchiveKarmaQuery_posts_MultiPostOutput_results_Post = { __typename?: 'Post', _id: string, baseScore: number };
-
-type OffsetReviewLibraryArchiveKarmaQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<OffsetReviewLibraryArchiveKarmaQuery_posts_MultiPostOutput_results_Post> };
-
-type OffsetReviewLibraryArchiveKarmaQuery_Query = { __typename?: 'Query', posts: OffsetReviewLibraryArchiveKarmaQuery_posts_MultiPostOutput | null };
-
-
-type OffsetReviewLibraryArchiveKarmaQueryVariables = Exact<{
-  postIds: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
-}>;
-
-
-type OffsetReviewLibraryArchiveKarmaQuery = OffsetReviewLibraryArchiveKarmaQuery_Query;
-
 type meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult_events_HomepageCommunityEventMarker = { __typename?: 'HomepageCommunityEventMarker', _id: string, lat: number, lng: number, types: Array<string> | null };
 
 type meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult = { __typename?: 'HomepageCommunityEventMarkersResult', events: Array<meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult_events_HomepageCommunityEventMarker> };

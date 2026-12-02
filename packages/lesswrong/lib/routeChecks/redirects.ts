@@ -219,24 +219,24 @@ export const redirects = [
     permanent: true
   }, {
     source: "/reviewVoting",
-    destination: "/reviewVoting/2025",
-    permanent: false
+    destination: "/reviewVoting/2024",
+    permanent: true
   }, {
     source: "/reviewQuickPage",
-    destination: "/quickReview/2025",
-    permanent: false
+    destination: "/quickReview/2024",
+    permanent: true
   }, {
     source: "/quickReview",
-    destination: "/quickReview/2025",
-    permanent: false
+    destination: "/quickReview/2024",
+    permanent: true
   }, {
     source: "/tagVoting",
     destination: "/tagActivity",
     permanent: true
   }, {
     source: "/nominatePosts",
-    destination: "/nominatePosts/2025",
-    permanent: false
+    destination: "/nominatePosts/2024",
+    permanent: true
   }, {
     source: "/tag/create",
     destination: "/w/create",
@@ -335,16 +335,16 @@ export const redirects = [
     permanent: true
   }, {
     source: "/nominations",
-    destination: "/reviewVoting/2025",
-    permanent: false
+    destination: "/reviewVoting/2024",
+    permanent: true
   }, {
     source: "/reviews",
-    destination: "/reviews/2025",
-    permanent: false
+    destination: "/reviews/2024",
+    permanent: true
   }, {
     source: "/reviewAdmin",
-    destination: "/reviewAdmin/2025",
-    permanent: false
+    destination: "/reviewAdmin/2024",
+    permanent: true
   }, {
     source: "/user/:slug/overview",
     destination: "/users/:slug",

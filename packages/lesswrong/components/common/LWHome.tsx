@@ -43,7 +43,6 @@ const styles = defineStyles("LWHome", (theme: ThemeType) => ({
     top: 0,
     bottom: 0,
     left: "100%",
-    pointerEvents: "none",
     width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
     [sidenotesHiddenBreakpoint]: {
       width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
