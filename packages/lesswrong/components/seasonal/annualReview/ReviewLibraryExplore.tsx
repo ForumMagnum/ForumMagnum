@@ -7,6 +7,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
+import { REVIEW_YEAR } from '@/lib/reviewUtils';
 import { useReviewLibraryWanderer } from './ReviewLibraryWanderer';
 
 const reviewLibraryGameOrigin = "https://lesswrong-explore.vercel.app";
@@ -20,7 +21,11 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: -2 },
     '&:focus-visible span': { opacity: 1 },
   },
+  hoverArea: { display: 'contents' },
   dialog: {
+    // Closed while the game preloads: laid out full size so the hall builds at
+    // the right resolution, but invisible and out of reach.
+    '&:not([open])': { display: 'block', visibility: 'hidden', pointerEvents: 'none' },
     position: 'fixed', inset: 0, width: '100%', maxWidth: 'none', height: '100dvh', maxHeight: 'none',
     margin: 0, padding: 0, border: 0, overflow: 'hidden', background: theme.palette.background.paper,
     color: theme.palette.text.primary, '&::backdrop': { background: 'transparent' },
@@ -45,20 +50,30 @@ export function getLibraryDestination(floor: Floor, {x = .5, depth = .84, exhibi
   return reviewLibraryGameOrigin + '/?' + params.toString();
 }
 
-function getEmbeddedDestination(href: string, username: string) {
+function getEmbeddedDestination(href: string, username: string, preload = false) {
   const url = new URL(href);
   url.searchParams.set('embed', '1');
   url.searchParams.set('parentOrigin', window.location.origin);
   url.searchParams.set('username', username);
+  if (preload) url.searchParams.set('preload', '1');
   return url.toString();
 }
 
-function GameDialog({href, username, onReturn}: {href: string, username: string, onReturn: () => void}) {
+interface Game {
+  src: string
+  /** A preloaded game builds the hall hidden, then waits to be told where the visitor is going. */
+  preloaded: boolean
+  /** Where the visitor is going; null while the game is only preloading. */
+  destination: string | null
+}
+
+function GameDialog({game, onReturn}: {game: Game, onReturn: () => void}) {
   const classes = useStyles(styles);
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [status, setStatus] = useState<'loading' | 'waiting' | 'ready' | 'failed'>('loading');
   const leaving = useRef(false);
+  const open = game.destination !== null;
 
   const close = useCallback(() => {
     if (leaving.current) return;
@@ -76,37 +91,49 @@ function GameDialog({href, username, onReturn}: {href: string, username: string,
   }, [onReturn]);
 
   useEffect(() => {
-    const node = dialog.current;
-    if (!node) return;
-    node.showModal();
-    const timeout = window.setTimeout(() => setStatus('failed'), 20000);
     function receive(event: MessageEvent) {
       if (leaving.current || event.origin !== reviewLibraryGameOrigin || event.source !== frame.current?.contentWindow) return;
-      if (event.data === 'review-library:ready') {
-        window.clearTimeout(timeout);
+      if (event.data === 'review-library:preloaded') {
+        setStatus(current => current === 'loading' ? 'waiting' : current);
+      } else if (event.data === 'review-library:ready') {
         setStatus('ready');
-        frame.current?.focus({preventScroll: true});
       } else if (event.data === 'review-library:return') {
         close();
       }
     }
     window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, [close]);
+
+  useEffect(() => {
+    if (!game.destination || !game.preloaded || status !== 'waiting') return;
+    frame.current?.contentWindow?.postMessage({type: 'review-library:enter', destination: new URL(game.destination).search}, reviewLibraryGameOrigin);
+  }, [game.destination, game.preloaded, status]);
+
+  useEffect(() => {
+    const node = dialog.current;
+    if (!open || !node) return;
+    node.showModal();
+    const timeout = window.setTimeout(() => setStatus(current => current === 'ready' ? current : 'failed'), 20000);
     const scrollLock = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     return () => {
-      window.removeEventListener('message', receive);
       window.clearTimeout(timeout);
       document.documentElement.style.overflow = scrollLock;
       node.close();
     };
-  }, [close]);
+  }, [open]);
 
-  return createPortal(<dialog ref={dialog} className={classNames(classes.dialog, status === 'loading' && classes.loading)} aria-label="Explore the LessWrong Library"
+  useEffect(() => {
+    if (open && status === 'ready') frame.current?.focus({preventScroll: true});
+  }, [open, status]);
+
+  return createPortal(<dialog ref={dialog} className={classNames(classes.dialog, status !== 'ready' && classes.loading)} aria-label="Explore the LessWrong Library"
     onCancel={event => { event.preventDefault(); close(); }}>
     <button type="button" className={classes.back} onClick={close}>← Back to LessWrong</button>
-    {status !== 'ready' && <div className={classes.state} role="status">{status === 'failed'
+    {open && status !== 'ready' && <div className={classes.state} role="status">{status === 'failed'
       ? 'The library could not be opened.' : 'Entering the library…'}</div>}
-    <iframe ref={frame} title="Walk through the LessWrong Library" src={getEmbeddedDestination(href, username)}
+    <iframe ref={frame} title="Walk through the LessWrong Library" src={game.src}
       allow={'microphone ' + reviewLibraryGameOrigin + '; autoplay ' + reviewLibraryGameOrigin}
       className={classes.frame}
       onError={() => setStatus('failed')} />
@@ -150,36 +177,50 @@ export function isPlainClick(event: React.MouseEvent) {
   return !(event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0);
 }
 
+/** How far the mouse has to wander over the painting before the game starts loading behind it. */
+const preloadAfterMovement = 60;
+
 export function ReviewLibraryGameProvider({children}: {children: React.ReactNode}) {
+  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const {openDialog} = useDialog();
   const wanderer = useReviewLibraryWanderer();
-  const [arrival, setArrival] = useState<string | null>(null);
+  const [game, setGame] = useState<Game | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const signedIn = !!currentUser;
+  const movement = useRef(0);
+  const username = currentUser?.displayName;
   useEffect(() => {
-    if (!signedIn) return;
+    if (!username) return;
     const href = takePendingEntry();
-    if (href) setArrival(href);
-  }, [signedIn]);
+    if (href) setGame({src: getEmbeddedDestination(href, username), preloaded: false, destination: href});
+  }, [username]);
   const enter = useCallback((href: string) => {
-    if (!signedIn) {
+    if (!username) {
       keepPendingEntry(href);
       openDialog({name: 'LoginPopup', contents: ({onClose}) => <LoginPopup onClose={onClose} />});
       return;
     }
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setArrival(href);
+    setGame(current => current
+      ? {...current, destination: href}
+      : {src: getEmbeddedDestination(href, username), preloaded: false, destination: href});
     wanderer.land();
-  }, [signedIn, openDialog, wanderer]);
+  }, [username, openDialog, wanderer]);
   const returnToPainting = useCallback(() => {
-    setArrival(null);
+    setGame(null);
+    movement.current = 0;
     wanderer.stand();
     returnFocus.current?.focus({preventScroll: true});
   }, [wanderer]);
+  function preload(event: React.PointerEvent) {
+    if (game || !username || event.pointerType !== 'mouse') return;
+    movement.current += Math.abs(event.movementX) + Math.abs(event.movementY);
+    if (movement.current < preloadAfterMovement || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    setGame({src: getEmbeddedDestination(getLibraryDestination(REVIEW_YEAR), username, true), preloaded: true, destination: null});
+  }
   return <LibraryGameContext.Provider value={enter}>
-    {children}
-    {arrival && currentUser && <GameDialog href={arrival} username={currentUser.displayName} onReturn={returnToPainting} />}
+    <div className={classes.hoverArea} onPointerMove={preload}>{children}</div>
+    {game && <GameDialog game={game} onReturn={returnToPainting} />}
   </LibraryGameContext.Provider>;
 }
 
