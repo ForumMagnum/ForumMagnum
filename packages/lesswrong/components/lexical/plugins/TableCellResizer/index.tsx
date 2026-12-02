@@ -18,17 +18,15 @@ import {
   $getTableRowIndexFromTableCellNode,
   $isTableCellNode,
   $isTableRowNode,
-  $isTableNode,
   getDOMCellFromTarget,
   getTableElement,
   TableNode,
 } from '@lexical/table';
-import {calculateZoomLevel, mergeRegister} from '@lexical/utils';
+import {calculateZoomLevel} from '@lexical/utils';
 import {
   $getNearestNodeFromDOMNode,
   isHTMLElement,
   SKIP_SCROLL_INTO_VIEW_TAG,
-  $getNodeByKey,
 } from 'lexical';
 
 import {
@@ -110,38 +108,16 @@ function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorEl
 
   useEffect(() => {
     const tableKeys = new Set<NodeKey>();
-    return mergeRegister(
-      editor.registerMutationListener(TableNode, (nodeMutations) => {
-        for (const [nodeKey, mutation] of nodeMutations) {
-          if (mutation === 'destroyed') {
-            tableKeys.delete(nodeKey);
-          } else {
-            tableKeys.add(nodeKey);
-          }
+    return editor.registerMutationListener(TableNode, (nodeMutations) => {
+      for (const [nodeKey, mutation] of nodeMutations) {
+        if (mutation === 'destroyed') {
+          tableKeys.delete(nodeKey);
+        } else {
+          tableKeys.add(nodeKey);
         }
-        setHasTable(tableKeys.size > 0);
-      }),
-      editor.registerUpdateListener(({dirtyElements, tags}) => {
-        if (tags.has('collaboration')) {
-          return;
-        }
-        editor.update(() => {
-          for (const key of dirtyElements.keys()) {
-            const tableNode = $getNodeByKey(key);
-            if ($isTableNode(tableNode)) {
-              if (tableNode.getColWidths()) {
-                continue;
-              }
-
-              const numColumns = tableNode.getColumnCount();
-              const columnWidth = MIN_COLUMN_WIDTH;
-
-              tableNode.setColWidths(Array(numColumns).fill(columnWidth));
-            }
-          }
-        });
-      }),
-    );
+      }
+      setHasTable(tableKeys.size > 0);
+    });
   }, [editor]);
 
   useEffect(() => {
@@ -340,9 +316,9 @@ function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorEl
           const renderedColWidths = getRenderedColumnWidths(tableMap, editor);
           const width = renderedColWidths[columnIndex];
           const minWidth = Math.min(width, MIN_COLUMN_WIDTH);
-          const newColWidths = renderedColWidths.with(
-            columnIndex,
-            Math.max(width + widthChange, minWidth),
+          const newWidth = Math.max(width + widthChange, minWidth);
+          const newColWidths = renderedColWidths.map((renderedWidth, index) =>
+            index === columnIndex ? newWidth : renderedWidth,
           );
           tableNode.setColWidths(newColWidths);
         },
