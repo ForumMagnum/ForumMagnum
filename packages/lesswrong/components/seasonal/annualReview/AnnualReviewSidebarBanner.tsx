@@ -15,6 +15,7 @@ import { TARGET_REVIEW_VOTING_NUM } from '@/lib/collections/reviewVotes/constant
 import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
+import LWTooltip from '@/components/common/LWTooltip';
 import qs from 'qs';
 import { muralWidth, muralHeights, perspectiveStripHeights, type LibraryView } from './reviewLibraryArt';
 import { ReviewLibraryFloors } from './ReviewLibraryFloor';
@@ -36,20 +37,24 @@ export function getReviewLibraryPhase(pathname: string, forumType: ForumTypeStri
 const phases = {
   NOMINATIONS: {
     invitation: 'Write two nomination reviews',
+    guidance: 'Write 2 short reviews about posts you found genuinely useful over the past 1-2 years – as much detail about the usefulness as you can.',
     href: `/nominatePosts/${REVIEW_YEAR}?${qs.stringify(allPostsParams(REVIEW_YEAR))}`,
   },
   REVIEWS: {
     invitation: 'Write three reviews',
+    guidance: 'Write 3 reviews of nominated posts that each earn 10+ karma.',
     href: `/quickReview/${REVIEW_YEAR}`,
   },
   VOTING: {
     invitation: `Vote on ${TARGET_REVIEW_VOTING_NUM} posts`,
+    guidance: `Vote on at least ${TARGET_REVIEW_VOTING_NUM} of the nominated posts.`,
     href: `/reviewVoting/${REVIEW_YEAR}`,
   },
 };
 
 const ink = '#342f29';
 const sepia = '#8a7759';
+const reviewAnnouncementHref = '/posts/WL7aNjepES5iwioNk/the-2025-lesswrong-annual-review';
 const pageGlow = '0 0 4px var(--page-background), 0 0 10px var(--page-background), 0 0 50px var(--page-background)';
 
 const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => ({
@@ -80,18 +85,12 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
       backgroundColor: 'transparent !important',
       position: 'absolute', inset: '1in 0 auto', zIndex: 3, textAlign: 'center',
       padding: 'clamp(14px, 3.6cqw, 30px) 5%', colorScheme: 'light', color: ink,
-      pointerEvents: 'none', '& a': { pointerEvents: 'auto' },
-      '@container (max-width: 320px)': {
-        position: 'relative', inset: 'auto', colorScheme: 'normal', color: theme.palette.text.primary,
-      },
+      pointerEvents: 'none', '& a, & $guidance': { pointerEvents: 'auto' },
     },
   },
   offsetTower: {
     '& $paintedStrip:first-child': { maskImage: leftEdgeFade, maskComposite: 'add' },
     '&& $library': { aspectRatio: '1 / 3' },
-    '@container (max-width: 400px)': {
-      '&& $intro': { position: 'relative', inset: 'auto' },
-    },
   },
   galleries: {
     width: '100%',
@@ -130,9 +129,15 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     margin: 0, fontWeight: 400, fontVariant: 'small-caps', fontSize: 'clamp(23px, 5.6cqw, 34px)',
     lineHeight: 1.1, letterSpacing: '.045em',
   },
+  titleLink: {
+    color: 'inherit', textDecoration: 'none',
+  },
+  guidance: {
+    display: 'flex', flexDirection: 'column', alignItems: 'center', width: 'min(78%, 17em)',
+  },
   ornament: {
     display: 'flex', alignItems: 'center', gap: 'clamp(11px, 2.6cqw, 16px)',
-    width: 'min(78%, 17em)', margin: 'clamp(11px, 2.6cqw, 16px) 0 clamp(9px, 2.2cqw, 13px)',
+    width: '100%', margin: 'clamp(11px, 2.6cqw, 16px) 0 clamp(9px, 2.2cqw, 13px)',
     color: sepia,
     '&::before, &::after': { content: '""', flex: 1, height: 1, background: 'currentColor', opacity: .55 },
     '&::before': { maskImage: 'linear-gradient(to right, transparent, #000)' },
@@ -284,9 +289,11 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
         [classes.offsetTower]: view === 'offsetTower',
       })}>
         <header className={classes.intro}>
-          <h2 className={classes.title}>The LessWrong Review</h2>
-          <SuspenseWrapper name="ReviewLibraryProgress"><PhaseProgress phase={phase} /></SuspenseWrapper>
-          <a className={classes.invitation} href={config.href} onClick={participate}>{config.invitation}</a>
+          <h2 className={classes.title}><a className={classes.titleLink} href={reviewAnnouncementHref}>The LessWrong Review</a></h2>
+          <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
+            <SuspenseWrapper name="ReviewLibraryProgress"><PhaseProgress phase={phase} /></SuspenseWrapper>
+            <a className={classes.invitation} href={config.href} onClick={participate}>{config.invitation}</a>
+          </LWTooltip>
         </header>
         {view === 'blockout' && <a className={classes.blockoutLink} href="/annual-review/2025/study/index.html"
           aria-label="Inspect the ten-floor Review library in 3D">
