@@ -69,6 +69,19 @@ function boundsStyle([x, y, w, h]: PaintedBounds): React.CSSProperties {
     width: `${100 * w / width}%`, height: `${100 * h / height}%` };
 }
 
+const revealMargin = .3;
+const paintingImage = 'image-set(url("/annual-review/2025/offset-tower.avif") type("image/avif"), url("/annual-review/2025/offset-tower.webp") type("image/webp"))';
+
+function revealedPaintingStyle([x, y, w, h]: PaintedBounds): React.CSSProperties {
+  const revealWidth = w * (1 + (2 * revealMargin));
+  const revealHeight = h * (1 + (2 * revealMargin));
+  return {
+    left: `${-100 * (x - (revealWidth / 2)) / revealWidth}%`, top: `${-100 * (y - (revealHeight / 2)) / revealHeight}%`,
+    width: `${100 * width / revealWidth}%`, height: `${100 * height / revealHeight}%`,
+    backgroundImage: paintingImage,
+  };
+}
+
 function entranceStyle(upper: number[], lower: number[]): React.CSSProperties {
   const top = Math.min(...upper);
   const span = Math.max(...lower) - top;
@@ -96,7 +109,7 @@ export default function OffsetReviewLibrary() {
       {floor.exhibits.map((exhibit, index) => {
         const bounds = painting.exhibits[index];
         return <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit}
-          style={boundsStyle(bounds)} horizontalPosition={bounds[0] / width} />;
+          style={boundsStyle(bounds)} horizontalPosition={bounds[0] / width} revealedPainting={revealedPaintingStyle(bounds)} />;
       })}
       <div className={classes.entrance} style={entrance}><ReviewLibraryExplore year={painting.year} /></div>
     </section>

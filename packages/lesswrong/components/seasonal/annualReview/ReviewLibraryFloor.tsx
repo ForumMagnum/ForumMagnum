@@ -29,6 +29,7 @@ const styles = defineStyles('ReviewLibraryFloor', () => ({
     },
     '&:hover::before, &:focus-visible::before': { opacity: 1 },
     '&:hover $caption, &:focus-visible $caption': { opacity: 1, visibility: 'visible', transition: 'none' },
+    '&:hover $reveal, &:focus-visible $reveal': { opacity: 1 },
     '@media (prefers-reduced-motion: reduce)': { '&::before, & $caption': { transition: 'none' } },
   },
   caption: {
@@ -39,6 +40,12 @@ const styles = defineStyles('ReviewLibraryFloor', () => ({
     borderRadius: 3, font: 'normal 15px/1.25 Georgia, serif', pointerEvents: 'none',
     opacity: 0, visibility: 'hidden', transition: 'opacity 80ms, visibility 80ms',
   },
+  reveal: {
+    position: 'absolute', inset: '-30%', zIndex: -1, overflow: 'hidden', pointerEvents: 'none',
+    maskImage: 'radial-gradient(closest-side, #000 58%, transparent)',
+    opacity: 0, transition: 'opacity 60ms',
+  },
+  revealedPainting: { position: 'absolute', backgroundSize: '100% 100%' },
   alignLeft: { left: 0, transform: 'none' },
   alignRight: { left: 'auto', right: 0, transform: 'none' },
   byline: { display: 'block', marginTop: 4, font: 'normal 12px/1.35 system-ui, sans-serif', opacity: .7 },
@@ -127,17 +134,21 @@ function targetStyle(target: PaintedTarget, region: FloorRegion): React.CSSPrope
   };
 }
 
-export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, selection}: {
+export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, selection, revealedPainting}: {
   exhibit: Pick<LibraryExhibit, 'title' | 'byline' | 'category' | 'object' | 'href'>
   style: React.CSSProperties
   horizontalPosition: number
   selection?: string
+  revealedPainting?: React.CSSProperties
 }) {
   const classes = useStyles(styles);
   const category = selection ?? categoryLabel(exhibit.category);
   return <a className={classNames(classes.hotspot, classes.object)} style={style}
     href={exhibit.href} target="_blank" rel="noopener noreferrer"
     aria-label={`${exhibit.title}, by ${exhibit.byline}. ${category}. ${exhibit.object}. Opens in a new tab.`}>
+    {revealedPainting && <span aria-hidden="true" className={classes.reveal}>
+      <span className={classes.revealedPainting} style={revealedPainting} />
+    </span>}
     <span aria-hidden="true" className={classNames(classes.caption, horizontalPosition < .34 && classes.alignLeft, horizontalPosition > .64 && classes.alignRight)}>
       {exhibit.title}
       <span className={classes.byline}>by {exhibit.byline}</span>

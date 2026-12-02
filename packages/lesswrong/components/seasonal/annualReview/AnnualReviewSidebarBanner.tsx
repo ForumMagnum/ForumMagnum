@@ -22,6 +22,7 @@ import { muralWidth, muralHeights, perspectiveStripHeights, type LibraryView } f
 import { ReviewLibraryFloors } from './ReviewLibraryFloor';
 import ReviewLibraryGalleries from './ReviewLibraryGalleries';
 import OffsetReviewLibrary from './OffsetReviewLibrary';
+import { ReviewLibraryWanderer } from './ReviewLibraryWanderer';
 
 const paintingStripHeight = 2048;
 const crownEdgeFade = 'linear-gradient(to right, transparent 2%, rgba(0,0,0,.04) 6%, rgba(0,0,0,.25) 13%, rgba(0,0,0,.65) 23%, #000 37%)';
@@ -100,6 +101,7 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
       background: `radial-gradient(ellipse 44cqw 130px at 48% calc(1in + 75px), ${paperWash(.93)} 0%, ${paperWash(.88)} 50%, ${paperWash(.5)} 78%, transparent)`,
     },
   },
+  wanderer: { maskImage: leftEdgeFade },
   galleries: {
     width: '100%',
     '&& $library': { width: '100%', maxWidth: 'none', margin: 0 },
@@ -278,7 +280,7 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
           <img className={classes.blockoutImage} src="/annual-review/2025/study/tower.webp" width={1024} height={6921}
             alt="A cutaway of the library, from the 2027 scaffold down through ten floors to the 2018 entrance." />
         </a>}
-        {view === 'offsetTower' && <div className={classes.library}>
+        {view === 'offsetTower' && <div className={classes.library}><ReviewLibraryWanderer className={classes.wanderer}>
           <div className={classes.painting}>
             <picture className={classes.paintedStrip}>
               <source media="(min-width: 1200px)" type="image/avif" srcSet="/annual-review/2025/offset-tower.avif" />
@@ -289,7 +291,7 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
             </picture>
           </div>
           <OffsetReviewLibrary />
-        </div>}
+        </ReviewLibraryWanderer></div>}
         {view === 'galleries' && <div className={classes.library}><ReviewLibraryGalleries /></div>}
         {view !== 'blockout' && view !== 'galleries' && view !== 'offsetTower' &&
           <div className={classes.library} style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>

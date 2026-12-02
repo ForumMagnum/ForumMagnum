@@ -9,6 +9,7 @@ import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
 
 import { fetchLibraryIdentity, reviewLibraryGameOrigin } from './reviewLibraryIdentity';
+import { useReviewLibraryWanderer } from './ReviewLibraryWanderer';
 const styles = defineStyles('ReviewLibraryExplore', theme => ({
   entrance: {
     position: 'absolute', inset: 0, display: 'block', pointerEvents: 'auto',
@@ -18,18 +19,18 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: -2 },
     '&:focus-visible span': { opacity: 1 },
   },
+  guided: { cursor: 'none' },
   dialog: {
     position: 'fixed', inset: 0, width: '100%', maxWidth: 'none', height: '100dvh', maxHeight: 'none',
     margin: 0, padding: 0, border: 0, overflow: 'hidden', background: theme.palette.background.paper,
     color: theme.palette.text.primary, '&::backdrop': { background: 'transparent' },
   },
-  frame: { display: 'block', width: '100%', height: 'calc(100% - 40px)', border: 0, opacity: 0, transition: 'opacity 360ms ease' },
-  ready: { opacity: 1 },
+  loading: { opacity: 0 },
+  frame: { display: 'block', width: '100%', height: 'calc(100% - 40px)', border: 0 },
   toolbar: { height: 40, padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   back: { padding: '6px 8px', font: '15px Georgia, serif', cursor: 'pointer', color: 'inherit' },
   login: { display: 'flex', gap: 10, alignItems: 'center', font: '14px Georgia, serif', '& button': {cursor: 'pointer'} },
   state: { position: 'absolute', top: '50%', width: '100%', textAlign: 'center', font: '18px Georgia, serif' },
-  '@media (prefers-reduced-motion: reduce)': { frame: { transition: 'none' } },
 }));
 
 interface Arrival { href: string }
@@ -89,9 +90,6 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
     const node = dialog.current;
     if (!node) return;
     node.showModal();
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      node.animate([{opacity: 0}, {opacity: 1}], {duration: 300});
-    }
     const timeout = window.setTimeout(() => setStatus('failed'), 20000);
     const controller = new AbortController();
     let requesting = false;
@@ -152,7 +150,7 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
     };
   }, [close]);
 
-  return createPortal(<dialog ref={dialog} className={classes.dialog} aria-label="Explore the LessWrong Library"
+  return createPortal(<dialog ref={dialog} className={classNames(classes.dialog, status === 'loading' && classes.loading)} aria-label="Explore the LessWrong Library"
     onCancel={event => { event.preventDefault(); if (needsLogin) cancelLogin(); else close(); }}>
     <div className={classes.toolbar}>
       <button type="button" className={classes.back} onClick={close}>← Back to LessWrong</button>
@@ -166,7 +164,7 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
       ? 'The library could not be opened.' : 'Entering the library…'}</div>}
     <iframe ref={frame} title="Walk through the LessWrong Library" src={arrival.href + '&embed=1&parentOrigin=' + encodeURIComponent(window.location.origin)}
       allow={'microphone ' + reviewLibraryGameOrigin + '; autoplay ' + reviewLibraryGameOrigin}
-      className={classNames(classes.frame, status === 'ready' && classes.ready)}
+      className={classes.frame}
       onError={() => setStatus('failed')} />
   </dialog>, document.body);
 }
@@ -202,6 +200,7 @@ export function ReviewLibraryExplore({year, courtyard = false}: {year: number | 
   const classes = useStyles(styles);
   const currentUserId = useCurrentUserId();
   const {openDialog} = useDialog();
+  const wanderer = useReviewLibraryWanderer();
   const [arrival, setArrival] = useState<Arrival | null>(null);
   const link = useRef<HTMLAnchorElement>(null);
   const floor = year === 2005 ? 'basement' : year;
@@ -222,14 +221,17 @@ export function ReviewLibraryExplore({year, courtyard = false}: {year: number | 
       return;
     }
     setArrival({href});
+    wanderer?.land();
   }
   const returnToPainting = useCallback(() => {
     setArrival(null);
+    wanderer?.stand();
     link.current?.focus({preventScroll: true});
-  }, []);
+  }, [wanderer]);
   if (typeof floor === 'number' && (floor < 2006 || floor > 2027)) return null;
   return <>
-    <a ref={link} href={getDestination(floor, courtyard)} className={classes.entrance} onClick={enter}>
+    <a ref={link} href={getDestination(floor, courtyard)} className={classNames(classes.entrance, wanderer && classes.guided)}
+      onClick={enter} data-review-library-entrance="">
       <span>{currentUserId ? (floor === 'basement' ? 'Explore the foundations' : `Explore the ${floor} floor`) : 'Sign in to explore the library'}</span>
     </a>
     {arrival && <GameDialog arrival={arrival} onReturn={returnToPainting} />}
