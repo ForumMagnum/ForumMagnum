@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { MAX_COLUMN_WIDTH } from '../PostsPage/constants';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { narrationDockHeight } from '@/components/narration/narrationPlayerLayout';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const MAX_CONTENT_WIDTH = 720;
 const TOC_OFFSET_TOP = 92
@@ -22,7 +23,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
   tableOfContents: {
     position: "relative",
     display: "grid",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: 12,
     },
     
@@ -35,7 +36,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
       50px
       minmax(0px, 0.5fr)
     `,
-    [theme.breakpoints.up('lg')]: {
+    [breakpoints.up('lg')]: {
       gridTemplateColumns: `
         0px
         minmax(200px, 270px)
@@ -46,7 +47,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
         minmax(0px, 0.5fr)
       `,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gridTemplateColumns: `
         0px
         0px
@@ -87,7 +88,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
     position: 'unset',
     width: 'unset',
     marginTop: -50,
-    [theme.breakpoints.down('sm')]:{
+    [breakpoints.down('sm')]:{
       display: "none",
       marginTop: 0,
       marginBottom: 0,
@@ -135,7 +136,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
       width: 0,
     },
 
-    [theme.breakpoints.down('sm')]:{
+    [breakpoints.down('sm')]:{
       display:'none'
     },
   },
@@ -164,7 +165,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
     gap: "10px",
     userSelect: "none",
     cursor: "pointer",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },
@@ -182,7 +183,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
     width: 240,
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
     zIndex: 1000,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
     "@media print": {

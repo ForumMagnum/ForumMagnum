@@ -8,10 +8,11 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { CommentsListWithParentMetadataMultiQuery } from './queries';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("RecentComments", (theme: ThemeType) =>  ({
   root: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       marginRight: 32,
     }
   },

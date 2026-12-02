@@ -4,6 +4,7 @@ import React, { type JSX } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
 import HoverPreviewLink from '../linkPreview/HoverPreviewLink';
+import { breakpoints } from '@/lib/breakpoints';
 
 export interface ReviewResultsEntry {
   rank: number;
@@ -69,7 +70,7 @@ const styles = defineStyles('ReviewResultsTableDisplay', (theme: ThemeType) => (
     border: 'none !important',
     padding: '4px 8px',
     verticalAlign: 'middle',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: '35%',
     },
   },

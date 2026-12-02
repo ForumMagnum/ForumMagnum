@@ -6,6 +6,7 @@ import { Backdrop } from '../widgets/Backdrop';
 import { createPortal } from 'react-dom';
 import ClickAwayListener from '@/lib/vendor/react-click-away-listener';
 import { useGlobalKeydown } from './withGlobalKeydown';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("LWDialog", theme => ({
   dialogWrapper: {
@@ -43,11 +44,11 @@ const styles = defineStyles("LWDialog", theme => ({
   },
   /* Styles applied to the `Paper` component if `maxWidth="sm"`. */
   paperWidthSm: {
-    maxWidth: theme.breakpoints.values.sm,
+    maxWidth: breakpoints.values.sm,
   },
   /* Styles applied to the `Paper` component if `maxWidth="md"`. */
   paperWidthMd: {
-    maxWidth: theme.breakpoints.values.md,
+    maxWidth: breakpoints.values.md,
   },
   hidden: {
     display: "none",

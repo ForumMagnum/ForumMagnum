@@ -36,6 +36,7 @@ import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProvider';
 import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
 import { gql } from '@/lib/generated/gql-codegen';
+import { breakpoints } from '@/lib/breakpoints';
 
 /** Height of the fundraiser banner */
 export const FUNDRAISER_BANNER_HEIGHT = 34;
@@ -153,7 +154,7 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     alignItems: 'center',
     paddingLeft: 16,
     paddingRight: 16,
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       paddingLeft: 24,
       paddingRight: 24,
     },
@@ -210,32 +211,32 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     height: 24,
   },
   hideLgUp: {
-    [theme.breakpoints.up(ICON_ONLY_NAVIGATION_BREAKPOINT)]: {
+    [breakpoints.up(ICON_ONLY_NAVIGATION_BREAKPOINT)]: {
       display:"none !important"
     }
   },
   hideMdDown: {
-    [theme.breakpoints.down(ICON_ONLY_NAVIGATION_BREAKPOINT)]: {
+    [breakpoints.down(ICON_ONLY_NAVIGATION_BREAKPOINT)]: {
       display:"none !important"
     }
   },
   hideSmDown: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none !important",
     },
   },
   hideXsDown: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none !important",
     },
   },
   hideSmUp: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: "none !important",
     },
   },
   hideMdUp: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none !important",
     },
   },
@@ -282,7 +283,7 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     },
   },
   reserveSpaceForLlmChatSidebar: {
-    [theme.breakpoints.up("lg")]: {
+    [breakpoints.up("lg")]: {
       "& .headroom": {
         width: `calc(100% - ${LLM_CHAT_SIDEBAR_WIDTH}px)`,
       },
@@ -290,13 +291,13 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
   },
   headerHeight: {
     "--header-height": `${getHeaderHeight()}px`,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       "--header-height": `${getMobileHeaderHeight()}px`,
     },
   },
   headerHeightWithBanner: {
     "--header-height": `${getHeaderHeight() + FUNDRAISER_BANNER_HEIGHT}px`,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       "--header-height": `${getMobileHeaderHeight() + FUNDRAISER_BANNER_HEIGHT_MOBILE}px`,
     },
   },

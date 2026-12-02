@@ -6,6 +6,7 @@ import { useDismissable } from "../hooks/useDismissable";
 import { HIDE_NEW_POST_HOW_TO_GUIDE_COOKIE } from "../../lib/cookies/cookies";
 import { defineStyles } from "../hooks/defineStyles";
 import { useStyles } from "../hooks/useStyles";
+import { breakpoints } from "@/lib/breakpoints";
 
 /**
  * Styles are shared with `NewTagInfoBox`
@@ -20,7 +21,7 @@ export const styles = defineStyles("NewPostHowToGuides", (theme: ThemeType) => (
     fontFamily: theme.palette.fonts.sansSerifStack,
     padding: 20,
     borderRadius: theme.borderRadius.default,
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       display: "none",
     },
   },

@@ -1,3 +1,5 @@
+import { breakpoints } from '@/lib/breakpoints';
+
 export const MAX_COLUMN_WIDTH = 720;
 export const CENTRAL_COLUMN_WIDTH = 682;
 
@@ -9,5 +11,5 @@ export const RECOMBEE_RECOMM_ID_QUERY_PARAM = 'recombeeRecommId';
 
 export const BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD = 800;
 
-export const sidenotesHiddenBreakpoint = (theme: ThemeType) => theme.breakpoints.down('md');
+export const sidenotesHiddenBreakpoint = breakpoints.down('md');
 

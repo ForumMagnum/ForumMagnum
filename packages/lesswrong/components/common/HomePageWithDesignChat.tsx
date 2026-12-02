@@ -10,6 +10,7 @@ import LWHome from './LWHome';
 import { useSubscribedLocation } from '@/lib/routeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('HomePageWithDesignChat', (theme: ThemeType) => ({
   floatingPanel: {
@@ -19,7 +20,7 @@ const styles = defineStyles('HomePageWithDesignChat', (theme: ThemeType) => ({
     bottom: 0,
     width: 'clamp(360px, 30vw, 470px)',
     zIndex: 2147483001,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       top: 'auto',
       left: 0,
       width: '100%',
@@ -29,7 +30,7 @@ const styles = defineStyles('HomePageWithDesignChat', (theme: ThemeType) => ({
   floatingPanelBelowHeader: {
     top: 'var(--header-height)',
     height: 'calc(100dvh - var(--header-height))',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       top: 'auto',
       height: 'min(48dvh, 460px)',
     },

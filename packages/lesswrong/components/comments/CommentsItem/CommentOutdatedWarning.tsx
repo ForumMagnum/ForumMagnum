@@ -4,12 +4,13 @@ import HistoryIcon from '@/lib/vendor/@material-ui/icons/src/History';
 import { QueryLink } from '../../../lib/reactRouterWrapper';
 import LWTooltip from "../../common/LWTooltip";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("CommentOutdatedWarning", (theme: ThemeType) => ({
   outdatedWarning: {
     float: "right",
     position: 'relative',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       float: "none",
       display: 'block'
     }

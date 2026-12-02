@@ -12,6 +12,7 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentModeratorCommentsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -26,7 +27,7 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
 
 const styles = defineStyles('ModeratorComments', (theme: ThemeType) =>  ({
   root: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       marginRight: 32,
     }
   },

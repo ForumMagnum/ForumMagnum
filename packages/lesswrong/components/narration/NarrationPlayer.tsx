@@ -29,6 +29,7 @@ import {
 import { useNarrationPlayback, type NarrationItem } from "./useNarrationPlayback";
 import { formatNarrationPlaybackRate, narrationPlaybackRates, useNarrationPlaybackRate } from "./useNarrationPlaybackRate";
 import NarrationSettingsPanel, { type NarrationOptions } from "./NarrationSettingsPanel";
+import { breakpoints } from "@/lib/breakpoints";
 
 const NarrationOptionsQuery = gql(`
   query NarrationOptionsQuery {
@@ -76,7 +77,7 @@ const styles = defineStyles("NarrationPlayer", (theme: ThemeType) => ({
     fontSize: 13,
     color: theme.palette.text.normal,
 
-    [theme.breakpoints.up(NARRATION_PLAYER_FLOATING_BREAKPOINT)]: {
+    [breakpoints.up(NARRATION_PLAYER_FLOATING_BREAKPOINT)]: {
       right: FLOATING_MARGIN,
       bottom: FLOATING_MARGIN,
       width: FLOATING_WIDTH,
@@ -95,7 +96,7 @@ const styles = defineStyles("NarrationPlayer", (theme: ThemeType) => ({
     // that post pages have on phones (PostsBottomBar). On phones it sits on
     // top of that bar, as part of the same panel: when the bar slides away,
     // the player moves down into its place.
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       left: 0,
       right: 0,
       bottom: 0,
@@ -122,7 +123,7 @@ const styles = defineStyles("NarrationPlayer", (theme: ThemeType) => ({
     order: -1,
     flex: "1 1 100%",
     minWidth: 0,
-    [narrationPlayerHasRoom(theme)]: {
+    [narrationPlayerHasRoom()]: {
       order: 0,
       flex: "1 1 0",
     },
@@ -180,7 +181,7 @@ const styles = defineStyles("NarrationPlayer", (theme: ThemeType) => ({
     background: "transparent",
     border: "none",
     cursor: "pointer",
-    [narrationPlayerHasRoom(theme)]: {
+    [narrationPlayerHasRoom()]: {
       marginLeft: 0,
     },
   },

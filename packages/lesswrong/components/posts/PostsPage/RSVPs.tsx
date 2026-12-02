@@ -18,6 +18,7 @@ import mapValues from "lodash/mapValues";
 import ContentStyles from "../../common/ContentStyles";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { safeForDarkMode } from '@/components/hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const maybeColor = safeForDarkMode("#d59c00");
 
@@ -51,10 +52,10 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
     verticalAlign: "top",
     ...theme.typography.body2,
     ...theme.typography.commentStyle,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "33.3%"
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "50%"
     }
   },
@@ -79,7 +80,7 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
     marginLeft: 10,
   },
   buttons: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "block"
     },
   },
@@ -117,7 +118,7 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "block"
     },
   },

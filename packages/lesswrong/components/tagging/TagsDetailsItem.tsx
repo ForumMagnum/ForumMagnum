@@ -14,6 +14,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const TagRelFragmentMultiQuery = gql(`
   query multiTagRelTagsDetailsItemQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {
@@ -52,7 +53,7 @@ const styles = defineStyles("TagsDetailsItem", (theme: ThemeType) => ({
     paddingBottom: 10,
     paddingLeft: 20,
     verticalAlign: "top",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
       maxWidth: "unset"
     },
@@ -78,7 +79,7 @@ const styles = defineStyles("TagsDetailsItem", (theme: ThemeType) => ({
     width: 410,
     padding: 20,
     paddingBottom: 10,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%",
       paddingTop: 0
     }

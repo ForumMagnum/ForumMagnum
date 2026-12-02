@@ -7,6 +7,7 @@ import { capitalize } from '../utils/helpers';
 import type { StandardProps } from '..';
 import type { ButtonBaseProps } from '../ButtonBase/ButtonBase';
 import { defineStyles, withStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export interface TabProps extends StandardProps<ButtonBaseProps, TabClassKey, 'onChange'> {
   disabled?: boolean;
@@ -47,7 +48,7 @@ const styles = defineStyles("MuiTab", theme => ({
     flexShrink: 0,
     overflow: 'hidden',
     whiteSpace: 'normal',
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       fontSize: theme.typography.pxToRem(13),
       minWidth: 160,
     },
@@ -111,7 +112,7 @@ const styles = defineStyles("MuiTab", theme => ({
     paddingBottom: 6,
     paddingLeft: 12,
     paddingRight: 12,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       paddingLeft: 24,
       paddingRight: 24,
     },
@@ -120,7 +121,7 @@ const styles = defineStyles("MuiTab", theme => ({
   label: {},
   /* Styles applied to the label wrapper element if `label` is provided and the text is wrapped. */
   labelWrapped: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: theme.typography.pxToRem(12),
     },
   },

@@ -20,6 +20,7 @@ import { onsiteHoverViewComponents } from '@/lib/notificationTypeComponents';
 import { getCommentNotificationFilterSuggestionIcon, getNotificationIconByNotificationName } from './notificationIcons';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('NotificationsItem', (theme: ThemeType) => ({
   root: {
@@ -46,7 +47,7 @@ const styles = defineStyles('NotificationsItem', (theme: ThemeType) => ({
     backgroundColor: "inherit !important",
   },
   preview: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display:"none"
     }
   },

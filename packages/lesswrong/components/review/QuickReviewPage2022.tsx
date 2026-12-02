@@ -13,6 +13,7 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostsReviewVotingListMultiQuery = gql(`
   query multiPostQuickReviewPage2022Query($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -36,7 +37,7 @@ const styles = defineStyles('QuickReviewPage2022', (theme: ThemeType) => ({
     `,
     paddingBottom: 175,
     alignItems: "start",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "block"
     }
   },
@@ -46,7 +47,7 @@ const styles = defineStyles('QuickReviewPage2022', (theme: ThemeType) => ({
     top: 72,
     paddingLeft: 24,
     paddingRight: 36,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gridArea: "unset",
       paddingLeft: 0,
       paddingRight: 0,
@@ -57,7 +58,7 @@ const styles = defineStyles('QuickReviewPage2022', (theme: ThemeType) => ({
   },
   rightColumn: {
     gridArea: "rightColumn",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gridArea: "unset"
     },
   },
@@ -81,7 +82,7 @@ const styles = defineStyles('QuickReviewPage2022', (theme: ThemeType) => ({
   sortingOptions: {
     whiteSpace: "pre",
     display: "flex",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 12,
       paddingLeft: 4
     }

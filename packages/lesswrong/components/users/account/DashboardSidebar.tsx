@@ -2,6 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { TupleSet, UnionOf } from '@/lib/utils/typeGuardUtils';
+import { breakpoints } from '@/lib/breakpoints';
 
 /**
  * All possible dashboard tab IDs. Grouped into sections:
@@ -83,7 +84,7 @@ const styles = defineStyles('DashboardSidebar', (theme: ThemeType) => ({
     position: 'sticky' as const,
     top: 80,
     alignSelf: 'flex-start',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
       position: 'static' as const,
       borderBottom: `1px solid ${theme.palette.greyAlpha(0.08)}`,
@@ -94,7 +95,7 @@ const styles = defineStyles('DashboardSidebar', (theme: ThemeType) => ({
     display: 'flex',
     flexDirection: 'column',
     gap: 1,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: 'row',
       overflowX: 'auto',
       gap: 0,
@@ -113,7 +114,7 @@ const styles = defineStyles('DashboardSidebar', (theme: ThemeType) => ({
     '&:first-child': {
       paddingTop: 0,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none',
     },
   },
@@ -130,7 +131,7 @@ const styles = defineStyles('DashboardSidebar', (theme: ThemeType) => ({
       color: theme.palette.grey[900],
       background: theme.palette.greyAlpha(0.05),
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       borderRadius: 0,
       whiteSpace: 'nowrap',
       padding: '10px 16px',
@@ -139,7 +140,7 @@ const styles = defineStyles('DashboardSidebar', (theme: ThemeType) => ({
   },
   nestedTab: {
     paddingLeft: 24,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingLeft: 16,
     },
   },
@@ -147,7 +148,7 @@ const styles = defineStyles('DashboardSidebar', (theme: ThemeType) => ({
     color: theme.palette.grey[1000],
     fontWeight: 600,
     background: theme.palette.greyAlpha(0.06),
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       background: 'none',
       borderBottomColor: theme.palette.primary.main,
     },

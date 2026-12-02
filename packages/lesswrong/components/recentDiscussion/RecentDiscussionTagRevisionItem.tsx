@@ -1,6 +1,7 @@
 import React from 'react';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import TagRevisionItem from "../tagging/TagRevisionItem";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("RecentDiscussionTagRevisionItem", (theme) => ({
   root: {
@@ -14,7 +15,7 @@ const styles = defineStyles("RecentDiscussionTagRevisionItem", (theme) => ({
     paddingRight: 16,
     paddingTop: 18,
     paddingBottom: 12,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 16,
       paddingLeft: 14,
       paddingRight: 14,

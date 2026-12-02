@@ -6,6 +6,7 @@ import ForumIcon from '../common/ForumIcon';
 import QuickTakesEntry from '../quickTakes/QuickTakesEntry';
 import { useDisableBodyScroll } from '../hooks/useDisableBodyScroll';
 import { useVisualViewportRect } from '../hooks/useVisualViewportRect';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("UltraFeedQuickTakeDialog", (theme: ThemeType) => ({
   dialogPaper: {
@@ -31,7 +32,7 @@ const styles = defineStyles("UltraFeedQuickTakeDialog", (theme: ThemeType) => ({
     borderBottom: theme.palette.border.faint,
     zIndex: 1,
     padding: '12px 20px',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       padding: '4px 12px',
       height: 56,
     }
