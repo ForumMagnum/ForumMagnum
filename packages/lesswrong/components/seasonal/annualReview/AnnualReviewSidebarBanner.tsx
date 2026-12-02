@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { allPostsParams } from '@/lib/collections/posts/helpers';
@@ -73,9 +73,10 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
       transition: 'opacity 260ms ease-out',
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
-    '@media (hover: hover)': { '&:hover::after': { opacity: 0 } },
+    '@media (hover: hover)': { '&:hover::after, &$onScrollbar::after': { opacity: 0 } },
     '&:has(:focus-visible)::after': { opacity: 0 },
   },
+  onScrollbar: {},
   painting: {
     position: 'absolute', inset: 0, pointerEvents: 'none',
     '& picture, & img': { display: 'block', width: '100%' },
@@ -145,6 +146,40 @@ function VotingProgress() {
   return <ProgressDiamonds count={useReviewVoteCount(REVIEW_YEAR)} goal={TARGET_REVIEW_VOTING_NUM} />;
 }
 
+/** The library sits against the page scrollbar, which isn't part of the
+ * library element, so moving onto the scrollbar would otherwise count as
+ * leaving the library. */
+function usePointerOnAdjacentScrollbar(node: React.RefObject<HTMLDivElement | null>) {
+  const [onScrollbar, setOnScrollbar] = useState(false);
+  useEffect(() => {
+    const library = node.current;
+    if (!library) return;
+    const scrollbarEdge = () => document.documentElement.clientWidth;
+    function leave(event: PointerEvent) {
+      if (event.pointerType !== 'mouse') return;
+      const touchesScrollbar = library!.getBoundingClientRect().right >= scrollbarEdge() - 1;
+      setOnScrollbar(touchesScrollbar && event.clientX >= scrollbarEdge() - 24);
+    }
+    function move(event: PointerEvent) {
+      if (event.clientX < scrollbarEdge()) setOnScrollbar(false);
+    }
+    library.addEventListener('pointerleave', leave);
+    document.addEventListener('pointermove', move, {passive: true});
+    return () => {
+      library.removeEventListener('pointerleave', leave);
+      document.removeEventListener('pointermove', move);
+    };
+  }, [node]);
+  return onScrollbar;
+}
+
+function LibraryFrame({children}: {children: React.ReactNode}) {
+  const classes = useStyles(styles);
+  const node = useRef<HTMLDivElement>(null);
+  const onScrollbar = usePointerOnAdjacentScrollbar(node);
+  return <div ref={node} className={classNames(classes.library, onScrollbar && classes.onScrollbar)}>{children}</div>;
+}
+
 export default function AnnualReviewSidebarBanner({phase}: {phase: ReviewLibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
@@ -166,9 +201,9 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: ReviewLibrary
             <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
           </LWTooltip>
         </header>
-        <div className={classes.library}><ReviewLibraryWanderer>
+        <LibraryFrame><ReviewLibraryWanderer>
           <OffsetReviewLibrary paintingClassName={classes.painting} stripClassName={classes.paintedStrip} />
-        </ReviewLibraryWanderer></div>
+        </ReviewLibraryWanderer></LibraryFrame>
       </div>
     </aside>
   </AnalyticsContext>;
