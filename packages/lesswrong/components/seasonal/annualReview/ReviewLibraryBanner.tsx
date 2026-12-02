@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { allPostsParams } from '@/lib/collections/posts/helpers';
@@ -51,8 +51,8 @@ function paperWash(opacity: number) {
 }
 const pageGlow = '0 0 2px var(--page-background), 0 0 6px var(--page-background), 0 0 16px var(--page-background), 0 0 32px var(--page-background)';
 const introTop = 'calc(2.1in - 75px)';
-const fadeStart = '80vh';
-const fadeEnd = '133vh';
+const fadeStart = '70vh';
+const fadeEnd = '115vh';
 
 const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
   rail: {
@@ -66,16 +66,14 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
       content: '""', position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
       background: `radial-gradient(ellipse 50cqw 120px at 48% calc(${introTop} + 68px), ${paperWash(.78)} 0%, ${paperWash(.66)} 45%, ${paperWash(.34)} 72%, ${paperWash(.1)} 90%, transparent)`,
     },
-    // The second mask layer grows over the faded tail to extend the painting;
-    // the clip keeps the hidden tail's hotspots from being hovered.
-    maskImage: `linear-gradient(to bottom, #000 ${fadeStart}, transparent ${fadeEnd}), linear-gradient(#000, #000)`,
-    maskSize: '100% 100%, 100% 0%', maskRepeat: 'no-repeat',
-    clipPath: `inset(0 0 calc(100% - ${fadeEnd}) 0)`,
-    transition: 'mask-size 700ms ease-out, clip-path 700ms ease-out',
-    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-    '&$extended, &:has(:focus-visible)': { maskSize: '100% 100%, 100% 100%', clipPath: 'inset(0)' },
+    '&::after': {
+      content: '""', position: 'absolute', top: fadeStart, bottom: 0, width: '100%', zIndex: 4, pointerEvents: 'none',
+      background: `linear-gradient(to bottom, transparent, var(--page-background) calc(${fadeEnd} - ${fadeStart}))`,
+      transition: 'opacity 750ms ease-out',
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+    },
+    '$rail:hover &::after, &:has(:focus-visible)::after': { opacity: 0 },
   },
-  extended: {},
   intro: {
     position: 'absolute', inset: `${introTop} 0 auto`, zIndex: 3, padding: 'clamp(14px, 3.6cqw, 30px) 5%',
     display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
@@ -144,15 +142,6 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
   const wideEnough = useIsAboveScreenWidth(minimumWidth);
-  const rail = useRef<HTMLElement>(null);
-  const [extended, setExtended] = useState(false);
-  useEffect(() => {
-    function scrolled(event: WheelEvent) {
-      setExtended(event.target instanceof Node && !!rail.current?.contains(event.target));
-    }
-    document.addEventListener('wheel', scrolled, {passive: true});
-    return () => document.removeEventListener('wheel', scrolled);
-  }, []);
   const config = phases[phase];
   const {Progress} = config;
   if (!wideEnough) return null;
@@ -162,7 +151,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
     openDialog({ name: 'LoginPopup', contents: ({onClose}) => <LoginPopup onClose={onClose} /> });
   }
   return <AnalyticsContext pageSectionContext="ReviewLibraryBanner">
-    <aside ref={rail} className={classes.rail} aria-label="The LessWrong Review library">
+    <aside className={classes.rail} aria-label="The LessWrong Review library">
       <header className={classes.intro}>
         <h2 className={classes.title}><Link className={classes.titleLink} to={reviewPostPath}>The LessWrong Review</Link></h2>
         <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
@@ -170,7 +159,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
           <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
         </LWTooltip>
       </header>
-      <div className={classNames(classes.library, extended && classes.extended)}>
+      <div className={classes.library}>
         <ReviewLibraryWanderer><OffsetReviewLibrary /></ReviewLibraryWanderer>
       </div>
     </aside>
