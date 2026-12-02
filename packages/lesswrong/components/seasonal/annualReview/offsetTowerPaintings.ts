@@ -12,15 +12,15 @@ export const offsetTower = {
   height: 2096,
   floors: [
     {
-      year: 2027, upperEdge: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], inscription: [580, 84, 61, 24],
+      year: 2027, upperEdge: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], inscription: [604, 94, 51, 23],
       exhibits: [],
     },
     {
-      year: 2026, upperEdge: [162, 156, 147, 136, 125, 113, 112, 108, 99, 88], inscription: [630, 132, 65, 26],
+      year: 2026, upperEdge: [143, 137, 131, 123, 113, 103, 115, 109, 96, 84], inscription: [638, 143, 55, 26],
       exhibits: [],
     },
     {
-      year: 2025, upperEdge: [349, 334, 317, 300, 281, 258, 274, 256, 255, 226], inscription: [590, 285, 102, 37],
+      year: 2025, upperEdge: [349, 334, 317, 300, 277, 248, 266, 254, 247, 219], inscription: [590, 285, 102, 37],
       exhibits: [],
     },
     {
