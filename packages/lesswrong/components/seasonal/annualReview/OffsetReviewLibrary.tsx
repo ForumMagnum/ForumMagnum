@@ -2,13 +2,14 @@ import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
+import { makeCloudinaryImageUrl } from '@/components/common/cloudinaryHelpers';
 import { libraryFloors } from './reviewLibraryExhibits';
 import { exhibitShowsKarma, PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryExhibitLink';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 import { offsetTower, offsetTowerFoundations, type OffsetFloor, type PaintedBounds } from './offsetTowerPaintings';
 
 interface PaintedPanel {
-  path: string
+  cloudinaryId: string
   width: number
   height: number
   alt: string
@@ -17,11 +18,11 @@ interface PaintedPanel {
 
 const panels: PaintedPanel[] = [
   {
-    path: '/annual-review/2025/offset-tower', ...offsetTower,
+    cloudinaryId: 'v1796204404/annual-review/2025/offset-tower', ...offsetTower,
     alt: 'A watercolor library tower. Follow the winding stair from the scaffolding of 2027 down through the galleries to 2018.',
   },
   {
-    path: '/annual-review/2025/offset-tower-foundations', ...offsetTowerFoundations,
+    cloudinaryId: 'v1796204406/annual-review/2025/offset-tower-foundations', ...offsetTowerFoundations,
     alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
   },
 ];
@@ -95,32 +96,38 @@ function silverPierMask({width, height, floors}: PaintedPanel): string | undefin
   return pier + ', var(--offset-library-edge)';
 }
 
-const registeredPanels = panels.map(panel => ({
-  ...panel,
-  maskImage: silverPierMask(panel),
-  style: {
-    aspectRatio: `${panel.width} / ${panel.height}`,
-    '--offset-panel-image': `image-set(url("${panel.path}.avif") type("image/avif"), url("${panel.path}.webp") type("image/webp"))`,
-  },
-  regions: panel.floors.map((painting, index) => {
-    const floor = libraryFloors.find(floor => floor.year === painting.year);
-    if (!floor || floor.exhibits.length !== painting.exhibits.length) {
-      throw new Error(`The exhibits for ${painting.year} do not match the offset tower painting.`);
-    }
-    const lowerEdge = panel.floors[index + 1]?.upperEdge ?? edgePercentages.map(() => panel.height);
-    return {painting, floor, entrance: entranceStyle(painting.upperEdge, lowerEdge, panel.height)};
-  }),
-}));
+const registeredPanels = panels.map(panel => {
+  const avif = makeCloudinaryImageUrl(panel.cloudinaryId, {f: 'avif', q: 'auto'});
+  const jpeg = makeCloudinaryImageUrl(panel.cloudinaryId, {f: 'jpg', q: 'auto'});
+  return {
+    ...panel,
+    avif,
+    jpeg,
+    maskImage: silverPierMask(panel),
+    style: {
+      aspectRatio: `${panel.width} / ${panel.height}`,
+      '--offset-panel-image': `image-set(url("${avif}") type("image/avif"), url("${jpeg}") type("image/jpeg"))`,
+    },
+    regions: panel.floors.map((painting, index) => {
+      const floor = libraryFloors.find(floor => floor.year === painting.year);
+      if (!floor || floor.exhibits.length !== painting.exhibits.length) {
+        throw new Error(`The exhibits for ${painting.year} do not match the offset tower painting.`);
+      }
+      const lowerEdge = panel.floors[index + 1]?.upperEdge ?? edgePercentages.map(() => panel.height);
+      return {painting, floor, entrance: entranceStyle(painting.upperEdge, lowerEdge, panel.height)};
+    }),
+  };
+});
 
 export default function OffsetReviewLibrary({paintingClassName, stripClassName}: {paintingClassName: string, stripClassName: string}) {
   const classes = useStyles(styles);
   const { data } = useQuery(archiveKarmaQuery, { variables: { postIds: archivePostIds }, ssr: false });
   const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
-  return <>{registeredPanels.map((panel, index) => <div key={panel.path} className={classes.panel} style={panel.style}>
+  return <>{registeredPanels.map((panel, index) => <div key={panel.cloudinaryId} className={classes.panel} style={panel.style}>
     <div className={paintingClassName}>
       <picture className={stripClassName} style={{maskImage: panel.maskImage}}>
-        <source media="(min-width: 1200px)" type="image/avif" srcSet={panel.path + '.avif'} />
-        <source media="(min-width: 1200px)" srcSet={panel.path + '.webp'} />
+        <source media="(min-width: 1200px)" type="image/avif" srcSet={panel.avif} />
+        <source media="(min-width: 1200px)" srcSet={panel.jpeg} />
         <img width={panel.width} height={panel.height} decoding="async" loading={index === 0 ? 'eager' : 'lazy'}
           src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={panel.alt} />
       </picture>
