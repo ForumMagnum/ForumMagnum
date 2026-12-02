@@ -109,9 +109,9 @@ export function exhibitShowsKarma(category: LibraryExhibit['category']) {
   return category === 'archive';
 }
 
-function categoryLabel(category: LibraryExhibit['category']) {
+function categoryLabel(category: LibraryExhibit['category']): string | undefined {
   switch (category) {
-    case 'companion': return 'Companion essay';
+    case 'companion': return undefined;
     case 'sequences': return 'The Sequences';
     case 'archive': return 'Before the Annual Review';
     case 'foundation': return 'Early influence';
@@ -195,12 +195,12 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, se
   const tier = cardTier(exhibit.category);
   return <a className={classNames(classes.hotspot, classes.object)} style={style}
     href={exhibit.href} target="_blank" rel="noopener noreferrer"
-    aria-label={`${exhibit.title}, by ${exhibit.byline}. ${category}. ${exhibit.object}. Opens in a new tab.`}>
+    aria-label={[`${exhibit.title}, by ${exhibit.byline}.`, category && `${category}.`, `${exhibit.object}. Opens in a new tab.`].filter(Boolean).join(' ')}>
     {revealedPainting && <span aria-hidden="true" className={classes.reveal}>
       <span className={classes.revealedPainting} style={revealedPainting} />
     </span>}
     <span aria-hidden="true" className={classNames(classes.caption, tier !== 'plain' && classes[tier], horizontalPosition < .34 && classes.alignLeft, horizontalPosition > .64 && classes.alignRight)}>
-      {tier !== 'modest' && <span className={classes.kicker}>{category}</span>}
+      {tier !== 'modest' && category && <span className={classes.kicker}>{category}</span>}
       <span className={classes.title}>{exhibit.title}</span>
       <span className={classes.byline}>
         <span>by {exhibit.byline}</span>
