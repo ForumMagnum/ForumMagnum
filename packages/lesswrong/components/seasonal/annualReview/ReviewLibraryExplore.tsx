@@ -4,6 +4,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { useCurrentUserId } from '@/components/common/withUser';
+import { useDialog } from '@/components/common/withDialog';
+import LoginPopup from '@/components/users/LoginPopup';
 
 import { fetchLibraryIdentity, reviewLibraryGameOrigin } from './reviewLibraryIdentity';
 const styles = defineStyles('ReviewLibraryExplore', theme => ({
@@ -128,6 +131,7 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
         window.clearTimeout(timeout);
         setStatus('ready');
         frame.current.focus({preventScroll: true});
+        void sendIdentity();
       } else if (event.data === 'review-library:return') {
         close();
       } else if (event.data?.type === 'review-library:join') {
@@ -154,7 +158,7 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
       <button type="button" className={classes.back} onClick={close}>← Back to LessWrong</button>
       {needsLogin && <div className={classes.login}>
         {popupBlocked && <span role="status">Allow the sign-in window and try again.</span>}
-        <button ref={loginButton} type="button" onClick={openLogin}>Sign in to join visitors</button>
+        <button ref={loginButton} type="button" onClick={openLogin}>Sign in again to join visitors</button>
         <button type="button" onClick={cancelLogin}>Cancel</button>
       </div>}
     </div>
@@ -167,16 +171,56 @@ function GameDialog({arrival, onReturn}: {arrival: Arrival, onReturn: () => void
   </dialog>, document.body);
 }
 
+const pendingEntryKey = 'review-library:pending-entry';
+
+/** A visitor who clicks into the library signed out is asked to sign in
+ * first; signing in reloads the page, so where they clicked is kept here and
+ * the library opens there once they are back. */
+function takePendingEntry(entrance: string): string | null {
+  try {
+    const raw = window.sessionStorage.getItem(pendingEntryKey);
+    if (!raw) return null;
+    const pending = JSON.parse(raw);
+    if (pending?.entrance !== entrance) return null;
+    window.sessionStorage.removeItem(pendingEntryKey);
+    if (typeof pending.href !== 'string' || !pending.href.startsWith(reviewLibraryGameOrigin + '/') || Date.now() - pending.at > 10 * 60 * 1000) return null;
+    return pending.href;
+  } catch {
+    return null;
+  }
+}
+
+function keepPendingEntry(entrance: string, href: string) {
+  try {
+    window.sessionStorage.setItem(pendingEntryKey, JSON.stringify({entrance, href, at: Date.now()}));
+  } catch {
+    // Without storage the visitor clicks in again after signing in.
+  }
+}
+
 export function ReviewLibraryExplore({year, courtyard = false}: {year: number | 'basement', courtyard?: boolean}) {
   const classes = useStyles(styles);
+  const currentUserId = useCurrentUserId();
+  const {openDialog} = useDialog();
   const [arrival, setArrival] = useState<Arrival | null>(null);
   const link = useRef<HTMLAnchorElement>(null);
   const floor = year === 2005 ? 'basement' : year;
+  const entrance = floor + (courtyard ? ':court' : '');
+  useEffect(() => {
+    if (!currentUserId) return;
+    const href = takePendingEntry(entrance);
+    if (href) setArrival({href});
+  }, [currentUserId, entrance]);
   function enter(event: React.MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
     const {left, top, width, height} = event.currentTarget.getBoundingClientRect();
     const href = event.detail === 0 ? getDestination(floor, courtyard) : getDestination(floor, courtyard, (event.clientX-left)/width, (event.clientY-top)/height);
+    if (!currentUserId) {
+      keepPendingEntry(entrance, href);
+      openDialog({name: 'LoginPopup', contents: ({onClose}) => <LoginPopup onClose={onClose} />});
+      return;
+    }
     setArrival({href});
   }
   const returnToPainting = useCallback(() => {
@@ -186,7 +230,7 @@ export function ReviewLibraryExplore({year, courtyard = false}: {year: number | 
   if (typeof floor === 'number' && (floor < 2006 || floor > 2027)) return null;
   return <>
     <a ref={link} href={getDestination(floor, courtyard)} className={classes.entrance} onClick={enter}>
-      <span>{floor === 'basement' ? 'Explore the foundations' : `Explore the ${floor} floor`}</span>
+      <span>{currentUserId ? (floor === 'basement' ? 'Explore the foundations' : `Explore the ${floor} floor`) : 'Sign in to explore the library'}</span>
     </a>
     {arrival && <GameDialog arrival={arrival} onReturn={returnToPainting} />}
   </>;
