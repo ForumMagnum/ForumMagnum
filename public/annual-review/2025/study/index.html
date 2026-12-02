@@ -201,7 +201,7 @@
         const v = shader(
           gl.VERTEX_SHADER,
           `attribute vec3 position,normal;uniform mat4 camera;uniform vec2 focal;uniform float level;varying vec3 surface;
-    void main(){surface=normal;vec4 p=camera*vec4(position+vec3(0.,level,0.),1.);gl_Position=vec4(p.x*focal.x,p.y*focal.y,-1.0004*p.z-.20004,-p.z);}`,
+    void main(){surface=normal;vec4 p=camera*vec4(position+vec3(0.,level,0.),1.);gl_Position=vec4(p.x*focal.x,p.y*focal.y,-1.0002*p.z-.20002,-p.z);}`,
         );
         const f = shader(
           gl.FRAGMENT_SHADER,
