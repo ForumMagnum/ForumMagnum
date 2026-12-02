@@ -145,6 +145,13 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, se
   </a>;
 }
 
+export function PaintedYearLink({year, style}: {year: number, style: React.CSSProperties}) {
+  const classes = useStyles(styles);
+  const {href, label} = yearDestination(year);
+  return <a className={classNames(classes.hotspot, classes.year)}
+    style={style} href={href} aria-label={label} title={label} />;
+}
+
 function ReviewLibraryFloor({region, view}: {region: FloorRegion, view: LibraryView}) {
   const classes = useStyles(styles);
   const {floor, top, bottom} = region;
@@ -152,9 +159,8 @@ function ReviewLibraryFloor({region, view}: {region: FloorRegion, view: LibraryV
   const yearLink = typeof floor.year === 'number' ? yearDestination(floor.year) : null;
   return <section className={classes.floor} aria-label={yearLink?.label ?? "Eliezer Yudkowsky’s early influences"}
     style={{top: `${100 * top / height}%`, height: `${100 * (bottom - top) / height}%`}}>
-    {yearLink && region.yearTarget && <a className={classNames(classes.hotspot, classes.year)}
-      style={targetStyle(region.yearTarget, region)}
-      href={yearLink.href} aria-label={yearLink.label} title={yearLink.label} />}
+    {typeof floor.year === 'number' && region.yearTarget &&
+      <PaintedYearLink year={floor.year} style={targetStyle(region.yearTarget, region)} />}
     {floor.exhibits.map((exhibit, index) => <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit}
       style={targetStyle(region.objects[index], region)} horizontalPosition={region.objects[index].point[0] / muralWidth} />)}
     <ReviewLibraryExplore year={floor.year} />

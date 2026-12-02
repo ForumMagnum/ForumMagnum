@@ -19,6 +19,7 @@ import qs from 'qs';
 import { muralWidth, muralHeights, perspectiveStripHeights, type LibraryView } from './reviewLibraryArt';
 import { ReviewLibraryFloors } from './ReviewLibraryFloor';
 import ReviewLibraryGalleries from './ReviewLibraryGalleries';
+import OffsetReviewLibrary from './OffsetReviewLibrary';
 
 const paintingStripHeight = 2048;
 const crownEdgeFade = 'linear-gradient(to right, transparent 2%, rgba(0,0,0,.04) 6%, rgba(0,0,0,.25) 13%, rgba(0,0,0,.65) 23%, #000 37%)';
@@ -91,6 +92,16 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
     },
     '& $actions': { justifyContent: 'center', gap: '5px clamp(10px, 3.5cqw, 19px)' },
     '& $progress': { color: '#655948' },
+  },
+  offsetTower: {
+    '& $paintedStrip:first-child': { maskImage: leftEdgeFade, maskComposite: 'add' },
+    '&& $library': { aspectRatio: '1 / 3' },
+    '@container (max-width: 400px)': {
+      '&& $intro': { position: 'relative' },
+    },
+    '@container (min-width: 401px) and (max-width: 600px)': {
+      '&& $prompt': { maxWidth: '52cqw' },
+    },
   },
   galleries: {
     width: '100%',
@@ -253,14 +264,15 @@ function usePaintingScrollFade() {
   return painting;
 }
 
-function reviewLibraryView(reviewArt: string | undefined): LibraryView | 'galleries' | 'blockout' {
+function reviewLibraryView(reviewArt: string | undefined): LibraryView | 'galleries' | 'blockout' | 'offsetTower' {
   switch (reviewArt) {
     case 'blockout': return 'blockout';
-    case 'original': return 'birdseye';
+    case 'legacy-birdseye': return 'birdseye';
+    case 'galleries': return 'galleries';
     case 'elevation': return 'elevation';
     case 'isometric': return 'isometric';
     case 'graphite': return 'perspective';
-    default: return 'galleries';
+    default: return 'offsetTower';
   }
 }
 
@@ -281,8 +293,9 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
   return <AnalyticsContext pageSectionContext="AnnualReviewSidebarBanner">
     <aside className={classes.rail} aria-label="The LessWrong Review library">
       <div className={classNames(classes.composition, {
-        [classes.crown]: view === 'perspective' || view === 'galleries',
-        [classes.galleries]: view === 'galleries',
+        [classes.crown]: view === 'perspective' || view === 'galleries' || view === 'offsetTower',
+        [classes.galleries]: view === 'galleries' || view === 'offsetTower',
+        [classes.offsetTower]: view === 'offsetTower',
       })}>
         <header className={classes.intro}>
           <h2 className={classes.title}>The {REVIEW_YEAR} Annual Review</h2>
@@ -298,8 +311,20 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
           <img className={classes.blockoutImage} src="/annual-review/2025/study/tower.webp" width={1024} height={6921}
             alt="A cutaway of the library, from the 2027 scaffold down through ten floors to the 2018 entrance." />
         </a>}
+        {view === 'offsetTower' && <div ref={painting} className={classes.library}>
+          <div className={classes.painting}>
+            <picture className={classes.paintedStrip}>
+              <source media="(min-width: 1200px)" type="image/avif" srcSet="/annual-review/2025/offset-tower.avif" />
+              <source media="(min-width: 1200px)" srcSet="/annual-review/2025/offset-tower.webp" />
+              <img width={724} height={2172} decoding="async"
+                src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+                alt="A watercolor library tower. Follow the winding stair from the scaffolding of 2027 down through the galleries to 2018." />
+            </picture>
+          </div>
+          <OffsetReviewLibrary />
+        </div>}
         {view === 'galleries' && <div ref={painting} className={classes.library}><ReviewLibraryGalleries /></div>}
-        {view !== 'blockout' && view !== 'galleries' &&
+        {view !== 'blockout' && view !== 'galleries' && view !== 'offsetTower' &&
           <div ref={painting} className={classes.library} style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
             <LibraryPainting view={view} />
             <ReviewLibraryFloors view={view} />
