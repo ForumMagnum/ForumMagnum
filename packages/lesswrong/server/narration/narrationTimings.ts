@@ -193,6 +193,41 @@ function isBlockInRecording(block: NarrationScriptBlock, blockTiming: NarrationB
 }
 
 /**
+ * How many of the pieces that a text was returned in (its characters, or its
+ * words) make up the first `length` characters of it. Throws if no number of
+ * them does.
+ */
+function countPiecesInPrefix(pieces: string[], length: number): number {
+  let prefixLength = 0;
+  let pieceCount = 0;
+  while (prefixLength < length && pieceCount < pieces.length) {
+    prefixLength += pieces[pieceCount].length;
+    pieceCount++;
+  }
+  if (prefixLength !== length) {
+    throw new Error(`The recording's alignment doesn't divide where a block of the script ends (at ${length})`);
+  }
+  return pieceCount;
+}
+
+/**
+ * The part of a recording's alignment that's of `text`, which is the
+ * beginning of the text that was aligned, up to the end of one of its blocks
+ */
+function sliceRecordingAlignment({ alignment, words }: RecordingAlignment, text: string): RecordingAlignment {
+  const characterCount = countPiecesInPrefix(alignment.characters, text.length);
+  const wordCount = countPiecesInPrefix(words.map(word => word.text), text.length);
+  return {
+    alignment: {
+      characters: alignment.characters.slice(0, characterCount),
+      character_start_times_seconds: alignment.character_start_times_seconds.slice(0, characterCount),
+      character_end_times_seconds: alignment.character_end_times_seconds.slice(0, characterCount),
+    },
+    words: words.slice(0, wordCount),
+  };
+}
+
+/**
  * Given a script and the alignment of its text with a recording of a person
  * reading what the script is of, works out when each block is said in the
  * recording.
@@ -205,17 +240,30 @@ function isBlockInRecording(block: NarrationScriptBlock, blockTiming: NarrationB
  * what's heard there. Where the script's words are ours, the reader's will
  * differ, so such a block is kept if the reader took some time over it, as
  * they do when describing an image.
+ *
+ * The alignment can also be of only the beginning of the text. The blocks
+ * from the one where it stops are left out as well.
  */
 export function buildRecordingTimings(
   blocks: NarrationScriptBlock[],
   scriptText: string,
-  { alignment, words }: RecordingAlignment,
+  recordingAlignment: RecordingAlignment,
 ): NarrationSegmentTimings {
-  const { timings } = buildSegmentTimings(blocks, 0, scriptText, alignment);
-  const blockLosses = getBlockLosses(blocks, scriptText, words);
+  const alignedLength = recordingAlignment.alignment.characters.join("").length;
+  const blockEnds = getBlockTextOffsets(blocks).map((blockStart, i) => blockStart + blocks[i].speech.length);
+  const alignedBlockCount = blockEnds.filter(blockEnd => blockEnd <= alignedLength).length;
+  if (alignedBlockCount === 0) {
+    throw new Error("The recording's alignment stops before the end of the script's first block");
+  }
+  const alignedBlocks = blocks.slice(0, alignedBlockCount);
+  const alignedText = scriptText.slice(0, blockEnds[alignedBlockCount - 1]);
+  const { alignment, words } = sliceRecordingAlignment(recordingAlignment, alignedText);
+
+  const { timings } = buildSegmentTimings(alignedBlocks, 0, alignedText, alignment);
+  const blockLosses = getBlockLosses(alignedBlocks, alignedText, words);
   return {
     blocks: timings.blocks.filter(blockTiming =>
-      isBlockInRecording(blocks[blockTiming.blockIndex], blockTiming, blockLosses[blockTiming.blockIndex])
+      isBlockInRecording(alignedBlocks[blockTiming.blockIndex], blockTiming, blockLosses[blockTiming.blockIndex])
     ),
   };
 }

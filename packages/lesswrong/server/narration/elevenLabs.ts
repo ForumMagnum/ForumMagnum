@@ -181,6 +181,10 @@ export async function synthesizeSpeechWithTimestamps({ text, previousText, nextT
  * stretch of text that wasn't said can be given the time of something else
  * that was, at a pace that it could have been said at. Each word's loss says
  * whether it's really there.
+ *
+ * What comes back can also be for only the beginning of the text: it stops
+ * where the recording ends, if there's text left over that doesn't fit, and
+ * it has been seen to stop sooner, partway through a recording.
  */
 export async function alignRecordingWithText({ audio, text }: {
   audio: ArrayBuffer
