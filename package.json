@@ -146,7 +146,7 @@
     "ai": "^6.0.312",
     "algoliasearch": "^3.29.0",
     "apollo-errors": "^1.9.0",
-    "bcrypt": "^5.0.1",
+    "bcrypt": "^6.0.0",
     "bowser": "^1.9.4",
     "cheerio": "1.0.0-rc.9",
     "chokidar": "^3.5.0",
