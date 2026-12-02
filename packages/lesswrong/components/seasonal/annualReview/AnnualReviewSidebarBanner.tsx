@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { isHomeRoute, isRouteWithLeftNavigationColumn } from '@/lib/routeChecks';
 import { getReviewPhase, REVIEW_YEAR } from '@/lib/reviewUtils';
@@ -118,9 +118,9 @@ const styles = defineStyles('AnnualReviewSidebarBanner', (theme: ThemeType) => (
       transition: 'opacity 260ms ease-out',
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
-    '@media (hover: hover)': { '&:hover::after': { opacity: 0 } },
-    '&:has(:focus-visible)::after': { opacity: 0 },
+    '&$pointerWithin::after, &:has(:focus-visible)::after': { opacity: 0 },
   },
+  pointerWithin: {},
   painting: {
     position: 'absolute', inset: 0, pointerEvents: 'none',
     '& picture, & img': { display: 'block', width: '100%' },
@@ -251,6 +251,36 @@ function reviewLibraryView(reviewArt: string | undefined): LibraryView | 'galler
   }
 }
 
+function usePointerWithin(node: React.RefObject<HTMLDivElement | null>) {
+  const [within, setWithin] = useState(false);
+  useEffect(() => {
+    function track(event: PointerEvent) {
+      if (event.pointerType !== 'mouse' || !node.current) return;
+      const {left, right, top, bottom} = node.current.getBoundingClientRect();
+      setWithin(event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom);
+    }
+    function leave() {
+      setWithin(false);
+    }
+    document.addEventListener('pointermove', track, {passive: true});
+    document.documentElement.addEventListener('pointerleave', leave);
+    return () => {
+      document.removeEventListener('pointermove', track);
+      document.documentElement.removeEventListener('pointerleave', leave);
+    };
+  }, [node]);
+  return within;
+}
+
+function LibraryFrame({style, children}: {style?: React.CSSProperties, children: React.ReactNode}) {
+  const classes = useStyles(styles);
+  const node = useRef<HTMLDivElement>(null);
+  const pointerWithin = usePointerWithin(node);
+  return <div ref={node} className={classNames(classes.library, pointerWithin && classes.pointerWithin)} style={style}>
+    {children}
+  </div>;
+}
+
 export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
@@ -283,15 +313,15 @@ export default function AnnualReviewSidebarBanner({phase}: {phase: LibraryPhase}
           <img className={classes.blockoutImage} src="/annual-review/2025/study/tower.webp" width={1024} height={6921}
             alt="A cutaway of the library, from the 2027 scaffold down through ten floors to the 2018 entrance." />
         </a>}
-        {view === 'offsetTower' && <div className={classes.library}><ReviewLibraryWanderer className={classes.wanderer}>
+        {view === 'offsetTower' && <LibraryFrame><ReviewLibraryWanderer className={classes.wanderer}>
           <OffsetReviewLibrary paintingClassName={classes.painting} stripClassName={classes.paintedStrip} />
-        </ReviewLibraryWanderer></div>}
-        {view === 'galleries' && <div className={classes.library}><ReviewLibraryGalleries /></div>}
+        </ReviewLibraryWanderer></LibraryFrame>}
+        {view === 'galleries' && <LibraryFrame><ReviewLibraryGalleries /></LibraryFrame>}
         {view !== 'blockout' && view !== 'galleries' && view !== 'offsetTower' &&
-          <div className={classes.library} style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
+          <LibraryFrame style={{aspectRatio: `${muralWidth} / ${muralHeights[view]}`}}>
             <LibraryPainting view={view} />
             <ReviewLibraryFloors view={view} />
-          </div>}
+          </LibraryFrame>}
       </div>
     </aside>
   </AnalyticsContext>;

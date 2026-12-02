@@ -19502,6 +19502,13 @@ export type ReviewLibraryVoteProgressQueryVariables = Exact<{
 
 export type ReviewLibraryVoteProgressQuery = { __typename?: 'Query', reviewVotes: { __typename?: 'MultiReviewVoteOutput', results: Array<{ __typename?: 'ReviewVote', _id: string }> } | null };
 
+export type OffsetReviewLibraryArchiveKarmaQueryVariables = Exact<{
+  postIds?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+}>;
+
+
+export type OffsetReviewLibraryArchiveKarmaQuery = { __typename?: 'Query', posts: { __typename?: 'MultiPostOutput', results: Array<{ __typename?: 'Post', _id: string, baseScore: number }> } | null };
+
 export type meetupMonthQueryQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -24643,6 +24650,7 @@ export const HomepageCommunityMapDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"Home
 export const launchPetrovMissileDocument = _o1(_1,[_o11(_1053,_1054,_o3(_3,"launchPetrovMissile"),[_o12(_1055,_1852,_1058)],_o5(_7,[_o7(_8,_o3(_3,"PetrovDayLaunchMissile"),[_o8(_611,_1851,_1852)],_o5(_7,[_o4(_8,_1851)]))]))]) as unknown as DocumentNode<launchPetrovMissileMutation, launchPetrovMissileMutationVariables>;
 export const petrovDayLaunchResolversDocument = _o1(_1,[_o18(_1053,_472,_o3(_3,"petrovDayLaunchResolvers"),_o5(_7,[_o6(_8,_o3(_3,"PetrovDayCheckIfIncoming"),_o5(_7,[_o4(_8,_o3(_3,"launched")),_48]))]))]) as unknown as DocumentNode<petrovDayLaunchResolversQuery, petrovDayLaunchResolversQueryVariables>;
 export const ReviewLibraryVoteProgressDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"ReviewLibraryVoteProgress"),[_o12(_1055,_1124,_o13(_1057,_1817)),_1119],_o5(_7,[_o7(_8,_1510,_1129,_1646)]))]) as unknown as DocumentNode<ReviewLibraryVoteProgressQuery, ReviewLibraryVoteProgressQueryVariables>;
+export const OffsetReviewLibraryArchiveKarmaDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"OffsetReviewLibraryArchiveKarma"),_1357,_o5(_7,[_o7(_8,_254,_1359,_o5(_7,[_o6(_8,_1091,_o5(_7,[_10,_27]))]))]))]) as unknown as DocumentNode<OffsetReviewLibraryArchiveKarmaQuery, OffsetReviewLibraryArchiveKarmaQueryVariables>;
 export const meetupMonthQueryDocument = _o1(_1,[_o18(_1053,_472,_o3(_3,"meetupMonthQuery"),_o5(_7,[_o7(_8,_o3(_3,"HomepageCommunityEvents"),[_o8(_611,_858,_o3(_1103,"500"))],_o5(_7,[_o6(_8,_1086,_o5(_7,[_10,_954,_956,_115]))]))]))]) as unknown as DocumentNode<meetupMonthQueryQuery, meetupMonthQueryQueryVariables>;
 export const multiPetrovDayActionOptIntoPetrovButtonQueryDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"multiPetrovDayActionOptIntoPetrovButtonQuery"),_1853,_1855),_538]) as unknown as DocumentNode<multiPetrovDayActionOptIntoPetrovButtonQueryQuery, multiPetrovDayActionOptIntoPetrovButtonQueryQueryVariables>;
 export const createPetrovDayActionOptIntoPetrovButtonDocument = _o1(_1,[_o11(_1053,_1054,_o3(_3,"createPetrovDayActionOptIntoPetrovButton"),_1856,_1857),_538]) as unknown as DocumentNode<createPetrovDayActionOptIntoPetrovButtonMutation, createPetrovDayActionOptIntoPetrovButtonMutationVariables>;

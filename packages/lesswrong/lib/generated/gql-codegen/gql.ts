@@ -445,6 +445,7 @@ type Documents = {
     "\n    mutation launchPetrovMissile($launchCode: String) {\n      PetrovDayLaunchMissile(launchCode: $launchCode) {\n        launchCode\n      }\n    }\n  ": typeof types.launchPetrovMissileDocument,
     "\n    query petrovDayLaunchResolvers {\n      PetrovDayCheckIfIncoming {\n        launched\n        createdAt\n      }\n    }\n  ": typeof types.petrovDayLaunchResolversDocument,
     "\n  query ReviewLibraryVoteProgress($selector: ReviewVoteSelector!, $limit: Int) {\n    reviewVotes(selector: $selector, limit: $limit) {\n      results { _id }\n    }\n  }\n": typeof types.ReviewLibraryVoteProgressDocument,
+    "\n  query OffsetReviewLibraryArchiveKarma($postIds: [String!]) {\n    posts(selector: { default: { exactPostIds: $postIds } }, limit: 50) {\n      results { _id baseScore }\n    }\n  }\n": typeof types.OffsetReviewLibraryArchiveKarmaDocument,
     "\n  query meetupMonthQuery {\n    HomepageCommunityEvents(limit: 500) {\n      events {\n        _id\n        lat\n        lng\n        types\n      }\n    }\n  }\n": typeof types.meetupMonthQueryDocument,
     "\n  query multiPetrovDayActionOptIntoPetrovButtonQuery($selector: PetrovDayActionSelector, $limit: Int, $enableTotal: Boolean) {\n    petrovDayActions(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...PetrovDayActionInfo\n      }\n      totalCount\n    }\n  }\n": typeof types.multiPetrovDayActionOptIntoPetrovButtonQueryDocument,
     "\n  mutation createPetrovDayActionOptIntoPetrovButton($data: CreatePetrovDayActionDataInput!) {\n    createPetrovDayAction(data: $data) {\n      data {\n        ...PetrovDayActionInfo\n      }\n    }\n  }\n": typeof types.createPetrovDayActionOptIntoPetrovButtonDocument,
@@ -1392,6 +1393,7 @@ const documents: Documents = {
     "\n    mutation launchPetrovMissile($launchCode: String) {\n      PetrovDayLaunchMissile(launchCode: $launchCode) {\n        launchCode\n      }\n    }\n  ": types.launchPetrovMissileDocument,
     "\n    query petrovDayLaunchResolvers {\n      PetrovDayCheckIfIncoming {\n        launched\n        createdAt\n      }\n    }\n  ": types.petrovDayLaunchResolversDocument,
     "\n  query ReviewLibraryVoteProgress($selector: ReviewVoteSelector!, $limit: Int) {\n    reviewVotes(selector: $selector, limit: $limit) {\n      results { _id }\n    }\n  }\n": types.ReviewLibraryVoteProgressDocument,
+    "\n  query OffsetReviewLibraryArchiveKarma($postIds: [String!]) {\n    posts(selector: { default: { exactPostIds: $postIds } }, limit: 50) {\n      results { _id baseScore }\n    }\n  }\n": types.OffsetReviewLibraryArchiveKarmaDocument,
     "\n  query meetupMonthQuery {\n    HomepageCommunityEvents(limit: 500) {\n      events {\n        _id\n        lat\n        lng\n        types\n      }\n    }\n  }\n": types.meetupMonthQueryDocument,
     "\n  query multiPetrovDayActionOptIntoPetrovButtonQuery($selector: PetrovDayActionSelector, $limit: Int, $enableTotal: Boolean) {\n    petrovDayActions(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...PetrovDayActionInfo\n      }\n      totalCount\n    }\n  }\n": types.multiPetrovDayActionOptIntoPetrovButtonQueryDocument,
     "\n  mutation createPetrovDayActionOptIntoPetrovButton($data: CreatePetrovDayActionDataInput!) {\n    createPetrovDayAction(data: $data) {\n      data {\n        ...PetrovDayActionInfo\n      }\n    }\n  }\n": types.createPetrovDayActionOptIntoPetrovButtonDocument,
@@ -3646,6 +3648,10 @@ export function gql(source: "\n    query petrovDayLaunchResolvers {\n      Petro
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  query ReviewLibraryVoteProgress($selector: ReviewVoteSelector!, $limit: Int) {\n    reviewVotes(selector: $selector, limit: $limit) {\n      results { _id }\n    }\n  }\n"): (typeof documents)["\n  query ReviewLibraryVoteProgress($selector: ReviewVoteSelector!, $limit: Int) {\n    reviewVotes(selector: $selector, limit: $limit) {\n      results { _id }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query OffsetReviewLibraryArchiveKarma($postIds: [String!]) {\n    posts(selector: { default: { exactPostIds: $postIds } }, limit: 50) {\n      results { _id baseScore }\n    }\n  }\n"): (typeof documents)["\n  query OffsetReviewLibraryArchiveKarma($postIds: [String!]) {\n    posts(selector: { default: { exactPostIds: $postIds } }, limit: 50) {\n      results { _id baseScore }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -1,7 +1,9 @@
 import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { useQuery } from '@/lib/crud/useQuery';
+import { gql } from '@/lib/generated/gql-codegen';
 import { libraryFloors } from './reviewLibraryArt';
-import { PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryFloor';
+import { exhibitShowsKarma, PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryFloor';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 import { offsetArchive, type OffsetFloor, type PaintedBounds } from './offsetReviewArchive';
 
@@ -66,6 +68,24 @@ const panels: PaintedPanel[] = [
     alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
   },
 ];
+
+const archiveKarmaQuery = gql(`
+  query OffsetReviewLibraryArchiveKarma($postIds: [String!]) {
+    posts(selector: { default: { exactPostIds: $postIds } }, limit: 50) {
+      results { _id baseScore }
+    }
+  }
+`);
+
+function postIdFromHref(href: string): string {
+  const match = /^\/posts\/([^/?#]+)/.exec(href);
+  if (!match) throw new Error(`The archive exhibit ${href} is not a LessWrong post.`);
+  return match[1];
+}
+
+const archivePostIds = libraryFloors.flatMap(floor => floor.exhibits)
+  .filter(exhibit => exhibitShowsKarma(exhibit.category))
+  .map(exhibit => postIdFromHref(exhibit.href));
 
 const styles = defineStyles('OffsetReviewLibrary', () => ({
   panel: {
@@ -137,6 +157,8 @@ const registeredPanels = panels.map(panel => ({
 
 export default function OffsetReviewLibrary({paintingClassName, stripClassName}: {paintingClassName: string, stripClassName: string}) {
   const classes = useStyles(styles);
+  const { data } = useQuery(archiveKarmaQuery, { variables: { postIds: archivePostIds }, ssr: false });
+  const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
   return <>{registeredPanels.map((panel, index) => <div key={panel.path} className={classes.panel} style={panel.style}>
     <div className={paintingClassName}>
       <picture className={stripClassName} style={{maskImage: panel.maskImage}}>
@@ -153,7 +175,8 @@ export default function OffsetReviewLibrary({paintingClassName, stripClassName}:
         {floor.exhibits.map((exhibit, index) => {
           const bounds = painting.exhibits[index];
           return <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit}
-            style={boundsStyle(bounds, panel)} horizontalPosition={bounds[0] / panel.width} revealedPainting={revealedPaintingStyle(bounds, panel)} />;
+            style={boundsStyle(bounds, panel)} horizontalPosition={bounds[0] / panel.width} revealedPainting={revealedPaintingStyle(bounds, panel)}
+            karma={exhibitShowsKarma(exhibit.category) ? archiveKarma.get(postIdFromHref(exhibit.href)) : undefined} />;
         })}
         <div className={classes.entrance} style={entrance}><ReviewLibraryExplore year={painting.year} /></div>
       </section>)}

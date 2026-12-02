@@ -7,7 +7,7 @@ export type MuralPositions = Record<OriginalLibraryView, [number, number]>;
 export interface LibraryExhibit {
   title: string
   byline: string
-  category: ReviewWinnerCategory | 'companion' | 'archive' | 'foundation'
+  category: ReviewWinnerCategory | 'companion' | 'sequences' | 'archive' | 'foundation'
   object: string
   href: string
   position: MuralPositions
@@ -561,13 +561,13 @@ export const libraryFloors: ReviewLibraryStorey[] = [
     exhibits: [
       {
         title: "That Alien Message",
-        byline: "Eliezer Yudkowsky", category: "archive",
+        byline: "Eliezer Yudkowsky", category: "sequences",
         object: "An engraved alien message disk", href: "/posts/5wMcKNAwB6X4mp9og",
         position: { birdseye: [597, 13413], isometric: [430, 13344], elevation: [452, 3962] },
       },
       {
         title: "Taboo Your Words",
-        byline: "Eliezer Yudkowsky", category: "archive",
+        byline: "Eliezer Yudkowsky", category: "sequences",
         object: "A word tile in a cage", href: "/posts/WBdvyyHLdxZSAMmoz",
         position: { birdseye: [751, 13447], isometric: [738, 13346], elevation: [722, 3968] },
       },
@@ -579,13 +579,13 @@ export const libraryFloors: ReviewLibraryStorey[] = [
     exhibits: [
       {
         title: "Making Beliefs Pay Rent (in Anticipated Experiences)",
-        byline: "Eliezer Yudkowsky", category: "archive",
+        byline: "Eliezer Yudkowsky", category: "sequences",
         object: "A prediction ledger beside a coin", href: "/posts/a7n8GdKiAZRX86T5A",
         position: { birdseye: [712, 14200], isometric: [428, 14034], elevation: [460, 4110] },
       },
       {
         title: "The Lens That Sees Its Flaws",
-        byline: "Eliezer Yudkowsky", category: "archive",
+        byline: "Eliezer Yudkowsky", category: "sequences",
         object: "An inspecting lens with a crack", href: "/posts/46qnWRSR7L2eyNbMA",
         position: { birdseye: [781, 14266], isometric: [732, 14032], elevation: [722, 4100] },
       },
@@ -597,13 +597,13 @@ export const libraryFloors: ReviewLibraryStorey[] = [
     exhibits: [
       {
         title: "The Martial Art of Rationality",
-        byline: "Eliezer Yudkowsky", category: "archive",
+        byline: "Eliezer Yudkowsky", category: "sequences",
         object: "A martial artist’s practice dummy", href: "/posts/teaxCFgtmCQ3E9fy8",
         position: { birdseye: [321, 14804], isometric: [428, 14708], elevation: [456, 4274] },
       },
       {
         title: "A Fable of Science and Politics",
-        byline: "Eliezer Yudkowsky", category: "archive",
+        byline: "Eliezer Yudkowsky", category: "sequences",
         object: "Two disputants under a prism", href: "/posts/6hfGNLf4Hg5DXqJCF",
         position: { birdseye: [691, 14862], isometric: [724, 14706], elevation: [718, 4276] },
       },
