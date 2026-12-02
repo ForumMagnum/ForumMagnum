@@ -4,6 +4,8 @@ import moment from "moment"
 import { TupleSet, UnionOf } from './utils/typeGuardUtils';
 import { memoizeWithExpiration } from './utils/memoizeWithExpiration';
 import { isDevelopment } from './executionEnvironment'; 
+import type { ForumTypeString } from './instanceSettings';
+import { isHomeRoute } from './routeChecks';
 
 /* 
 NOTES FOR REVIEW ENDING
@@ -36,7 +38,7 @@ export const reviewWinnerCategories = new TupleSet(['rationality', 'modeling', '
 export type ReviewWinnerCategory = UnionOf<typeof reviewWinnerCategories>;
 
 /** Review year is the year under review, not the year in which the review takes place. */
-export const REVIEW_YEAR = 2024
+export const REVIEW_YEAR = 2025
 export const BEST_OF_LESSWRONG_PUBLISH_YEAR: PublishedReviewYear = 2024
 
 const publishedReviewYearsArray = [2018, 2019, 2020, 2021, 2022, 2023, 2024] as const;
@@ -83,7 +85,15 @@ export function getReviewShortTitle(reviewYear: ReviewYear): string {
   return `${reviewYear} Review`
 }
 
-export const reviewPostPath = "/posts/ZpRzTr5QBT6C3Faor/the-2024-lesswrong-review"
+export const reviewPostPath = "/posts/rQBfzgSzpma5RoP5h/the-2025-lesswrong-annual-review-1"
+
+export type ReviewLibraryPhase = 'NOMINATIONS' | 'REVIEWS' | 'VOTING';
+
+export function getReviewLibraryPhase(pathname: string, forumType: ForumTypeString): ReviewLibraryPhase | null {
+  if (forumType !== 'LessWrong' || !isHomeRoute(pathname, forumType)) return null;
+  const phase = getReviewPhase();
+  return phase === 'NOMINATIONS' || phase === 'REVIEWS' || phase === 'VOTING' ? phase : null;
+}
 export const reviewResultsPostPath = "/posts/uk48L6j28iiAyvPKJ/voting-results-for-the-2024-review"
 export const longformReviewTagId = "iAmF7peh3Trtdxobd"
 

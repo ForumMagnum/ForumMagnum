@@ -19,6 +19,19 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
   }
 `);
 
+export function useWrittenReviewCount(reviewYear: ReviewYear, minimumKarma?: number) {
+  const currentUser = useCurrentUser();
+  const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
+    variables: {
+      selector: { reviews: { userId: currentUser?._id, reviewYear, minimumKarma } },
+      limit: 1,
+      enableTotal: true,
+    },
+    skip: !currentUser,
+  });
+  return data?.comments?.totalCount ?? 0;
+}
+
 const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => ({
   root: {
     display: "flex",
@@ -44,7 +57,7 @@ const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => (
   }
 }));
 
-const TARGET_REVIEWS_NUM = 2
+export const TARGET_REVIEWS_NUM = 2
 
 export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
     reviewYear: ReviewYear
