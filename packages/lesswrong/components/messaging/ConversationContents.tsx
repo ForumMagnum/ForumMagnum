@@ -85,31 +85,50 @@ const styles = defineStyles("ConversationContents", (theme: ThemeType) => ({
   },
 }));
 
-/**
- * Keep the messages that are visible just above the editor in place when the
- * editor changes height (e.g. because the user typed a multi-line message):
- * when the editor grows by N pixels, the scroll area shrinks by N pixels from
- * the bottom, so scrolling down by N pixels pushes the message history up
- * rather than hiding the bottom of it.
- */
-function keepScrollAnchoredAboveEditor(scrollEl: HTMLElement, editorEl: HTMLElement): () => void {
-  let lastHeight: number | null = null;
-  const observer = new ResizeObserver((entries) => {
-    const newHeight = entries[0]?.contentRect.height;
-    if (newHeight === undefined) return;
-    if (lastHeight !== null && newHeight !== lastHeight) {
-      scrollEl.scrollTop += newHeight - lastHeight;
-    }
-    lastHeight = newHeight;
-  });
-  observer.observe(editorEl);
-  return () => observer.disconnect();
+function isScrolledToBottom(scrollEl: HTMLElement): boolean {
+  return scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 2;
 }
 
-const ConversationContents = ({conversation, currentUserId, sendEmail = true, onMessageSent, afterMessages, editorAccessory}: {
+/**
+ * While the reader is at the bottom of the conversation, keep it there as the
+ * history or the editor changes height (e.g. web fonts or embeds finishing
+ * loading after the initial scroll to the bottom). Otherwise, keep the messages
+ * just above the editor in place when the editor changes height (e.g. because
+ * the user typed a multi-line message): when the editor grows by N pixels, the
+ * scroll area shrinks by N pixels from the bottom, so scrolling down by N
+ * pixels pushes the message history up rather than hiding the bottom of it.
+ */
+function keepScrollAnchored(scrollEl: HTMLElement, historyEl: HTMLElement, editorEl: HTMLElement): () => void {
+  // The conversation opens scrolled to the bottom
+  let atBottom = true;
+  let lastEditorHeight: number | null = null;
+  const updateAtBottom = () => {
+    atBottom = isScrolledToBottom(scrollEl);
+  };
+  const observer = new ResizeObserver((entries) => {
+    const newEditorHeight = entries.find(entry => entry.target === editorEl)?.contentRect.height;
+    if (atBottom) {
+      scrollEl.scrollTop = scrollEl.scrollHeight;
+    } else if (newEditorHeight !== undefined && lastEditorHeight !== null) {
+      scrollEl.scrollTop += newEditorHeight - lastEditorHeight;
+    }
+    lastEditorHeight = newEditorHeight ?? lastEditorHeight;
+  });
+  scrollEl.addEventListener("scroll", updateAtBottom, { passive: true });
+  observer.observe(historyEl);
+  observer.observe(editorEl);
+  return () => {
+    observer.disconnect();
+    scrollEl.removeEventListener("scroll", updateAtBottom);
+  };
+}
+
+const ConversationContents = ({conversation, currentUserId, sendEmail = true, showFullWidth = false, onMessageSent, afterMessages, editorAccessory}: {
   conversation: ConversationsList;
   currentUserId: string;
   sendEmail?: boolean;
+  /** Let messages use the full width of the conversation */
+  showFullWidth?: boolean;
   onMessageSent?: (message: messageListFragment) => void;
   /** Shown at the end of the message history */
   afterMessages?: React.ReactNode;
@@ -118,6 +137,7 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
 }) => {
   const classes = useStyles(styles);
   const scrollRef = useRef<HTMLDivElement|null>(null);
+  const historyRef = useRef<HTMLDivElement|null>(null);
   const editorRef = useRef<HTMLDivElement|null>(null);
 
   // Count messages sent, and use it to set a distinct value for `key` on `MessagesNewForm`
@@ -143,9 +163,10 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
 
   useEffect(() => {
     const scrollEl = scrollRef.current;
+    const historyEl = historyRef.current;
     const editorEl = editorRef.current;
-    if (showLoading || !scrollEl || !editorEl) return;
-    return keepScrollAnchoredAboveEditor(scrollEl, editorEl);
+    if (showLoading || !scrollEl || !historyEl || !editorEl) return;
+    return keepScrollAnchored(scrollEl, historyEl, editorEl);
   }, [showLoading]);
 
   const { query } = useLocation();
@@ -203,7 +224,7 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
       <div data-testid="conversation-messages" className={classes.messages}>
         {results.map((message, idx) => (
           <SideItemsContainer key={message._id} hideBlockSideItems>
-            <MessageItem message={message} />
+            <MessageItem message={message} showFullWidth={showFullWidth} />
           </SideItemsContainer>
         ))}
       </div>
@@ -216,12 +237,14 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
   return (
     <div className={classes.root}>
       <div className={classes.scrollArea} ref={scrollRef}>
-        <Link to="/inbox" className={classes.backButton}>
-          Go back to Inbox
-        </Link>
-        <ConversationDetails conversation={conversation} hideOptions />
-        {renderMessages()}
-        {afterMessages}
+        <div ref={historyRef}>
+          <Link to="/inbox" className={classes.backButton}>
+            Go back to Inbox
+          </Link>
+          <ConversationDetails conversation={conversation} hideOptions />
+          {renderMessages()}
+          {afterMessages}
+        </div>
       </div>
       <div className={classes.editor} ref={editorRef}>
         {editorAccessory}

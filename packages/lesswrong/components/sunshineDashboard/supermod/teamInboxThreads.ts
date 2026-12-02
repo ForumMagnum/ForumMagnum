@@ -85,3 +85,16 @@ export function updateTeamInboxThreadUser(threads: TeamInboxThread[], userId: st
     },
   }));
 }
+
+/** The post or comment an appeal disputes */
+export function getAppealedContentId(appeal: RejectionAppealsModerationInfo): string | null {
+  return appeal.postId ?? appeal.commentId;
+}
+
+/** The status of each appeal in these threads, by the _id of the post or comment it disputes */
+export function getAppealStatusByContentId(threads: TeamInboxThread[]): Map<string, RejectionAppealStatus> {
+  return new Map(threads.flatMap(({ appeal }): Array<[string, RejectionAppealStatus]> => {
+    const contentId = appeal && getAppealedContentId(appeal);
+    return contentId && appeal.status ? [[contentId, appeal.status]] : [];
+  }));
+}

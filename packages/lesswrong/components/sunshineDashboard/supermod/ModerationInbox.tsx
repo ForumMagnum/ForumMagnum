@@ -16,7 +16,6 @@ import { isMissingDocumentError } from '@/lib/utils/errorUtil';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import ArrowBackIcon from '@/lib/vendor/@material-ui/icons/src/ArrowBack';
 import ModerationInboxList from './ModerationInboxList';
-import ModerationUserDetailView from './ModerationUserDetailView';
 import ModerationQueueUserDetailView from './ModerationQueueUserDetailView';
 import { useModeratedUserContents } from '@/components/hooks/useModeratedUserContents';
 import ModerationUserKeyboardHandler from './ModerationUserKeyboardHandler';
@@ -36,7 +35,7 @@ import ModerationPostSidebar from './ModerationPostSidebar';
 import CurationPostView from './CurationView';
 import CurationKeyboardHandler from './CurationKeyboardHandler';
 import ModerationUndoHistory from './ModerationUndoHistory';
-import TeamInboxThreadView from './TeamInboxThreadView';
+import TeamInboxUserDetailView from './TeamInboxUserDetailView';
 import TeamInboxKeyboardHandler from './TeamInboxKeyboardHandler';
 import ModerationReportView from './ModerationReportView';
 import ModerationReportKeyboardHandler from './ModerationReportKeyboardHandler';
@@ -556,7 +555,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const showMobileDetail = detailViewOpen || (mobileDetailOpen && hasFocusedDetailItem && !isUserTab(state.activeTab));
 
   const detailUser = openedUser ?? openedInboxUser?.user ?? null;
-  const { posts: userPosts, comments: userComments } = useModeratedUserContents(detailUser?._id ?? '');
+  const { posts: userPosts, comments: userComments, loading: userContentLoading } = useModeratedUserContents(detailUser?._id ?? '');
 
   return (
     <ConcurrentModeratorChangesContext.Provider value={concurrentModeratorChanges}>
@@ -679,21 +678,17 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               dispatch={dispatch}
             />
           ) : openedInboxUser ? (
-            <ModerationUserDetailView
+            <TeamInboxUserDetailView
+              key={openedInboxUser.user._id}
               currentUser={currentUser}
-              user={openedInboxUser.user}
+              inboxUser={openedInboxUser}
               posts={userPosts}
               comments={userComments}
+              contentLoading={userContentLoading}
               focusedContentIndex={state.focusedContentIndex}
               runningLlmCheckId={state.runningLlmCheckId}
               undoQueue={state.undoQueue}
               dispatch={dispatch}
-              sidebar={<TeamInboxThreadView
-                key={openedInboxUser.user._id}
-                threads={openedInboxUser.threads}
-                currentUser={currentUser}
-                dispatch={dispatch}
-              />}
             />
           ) : (
             <>

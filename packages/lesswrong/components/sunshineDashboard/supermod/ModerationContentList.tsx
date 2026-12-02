@@ -50,6 +50,7 @@ const ModerationContentList = ({
   focusedItemId,
   runningLlmCheckId,
   onRejectItem,
+  appealStatusByContentId,
   dispatch,
 }: {
   items: ModerationContentItem[];
@@ -58,6 +59,7 @@ const ModerationContentList = ({
   runningLlmCheckId: string | null;
   /** Without it, rejecting an item opens a dialog */
   onRejectItem?: (index: number) => void;
+  appealStatusByContentId?: ReadonlyMap<string, RejectionAppealStatus>;
   dispatch: React.ActionDispatch<[action: InboxAction]>;
 }) => {
   const classes = useStyles(styles);
@@ -91,6 +93,7 @@ const ModerationContentList = ({
                 isRunningLlmCheck={item._id === runningLlmCheckId}
                 onOpen={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx })}
                 onReject={onRejectItem && (() => onRejectItem(idx))}
+                appealStatus={appealStatusByContentId?.get(item._id)}
                 dispatch={dispatch}
               />
           ))}

@@ -120,7 +120,7 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     gap: 6,
-    padding: '6px 16px 0',
+    paddingBottom: 6,
     fontSize: 13,
     color: theme.palette.grey[700],
     cursor: 'pointer',
@@ -265,6 +265,7 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
       <ConversationContents
         conversation={conversation}
         currentUserId={currentUser._id}
+        showFullWidth
         onMessageSent={handleMessageSent}
         afterMessages={<div className={classes.actionsSection}>
           {appeal && <AppealedContent appeal={appeal} />}
@@ -311,14 +312,14 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
 };
 
 /** A user's team inbox threads, one at a time */
-const TeamInboxThreadView = ({ threads, currentUser, dispatch }: {
+const TeamInboxThreadView = ({ threads, selectedThread, onSelectThread, currentUser, dispatch }: {
   threads: TeamInboxThread[];
+  selectedThread: TeamInboxThread;
+  onSelectThread: (conversationId: string) => void;
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
   const classes = useStyles(styles);
-  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
-  const selectedThread = threads.find(thread => thread.conversation._id === selectedConversationId) ?? threads[0];
 
   return (
     <section className={classes.root} aria-label="Conversation">
@@ -328,7 +329,7 @@ const TeamInboxThreadView = ({ threads, currentUser, dispatch }: {
             className={classes.selector}
             aria-label="Select conversation"
             value={selectedThread.conversation._id}
-            onChange={event => setSelectedConversationId(event.target.value)}
+            onChange={event => onSelectThread(event.target.value)}
           >
             {threads.map(thread => <option key={thread.conversation._id} value={thread.conversation._id}>{getThreadLabel(thread)}</option>)}
           </select>

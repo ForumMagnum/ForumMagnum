@@ -94,6 +94,7 @@ const ModerationUserDetailView = ({
   currentUser,
   dispatch,
   onRejectContent,
+  appealStatusByContentId,
   sidebar,
   footer,
 }: {
@@ -107,6 +108,7 @@ const ModerationUserDetailView = ({
   dispatch: React.ActionDispatch<[action: InboxAction]>;
   /** Starts rejecting an item in the sidebar. Without it, rejecting opens a dialog. */
   onRejectContent?: (contentIndex: number) => void;
+  appealStatusByContentId?: ReadonlyMap<string, RejectionAppealStatus>;
   /** The right-hand column */
   sidebar: React.ReactNode;
   /** Shown below the columns */
@@ -156,6 +158,7 @@ const ModerationUserDetailView = ({
             focusedItemId={allContent[focusedContentIndex]?._id ?? null}
             runningLlmCheckId={runningLlmCheckId}
             onRejectItem={onRejectContent}
+            appealStatusByContentId={appealStatusByContentId}
             dispatch={dispatch}
           />
         </div>
