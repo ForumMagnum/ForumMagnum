@@ -1,3 +1,5 @@
+import { del } from "@vercel/blob";
+import NarrationRecordingAlignments from "@/server/collections/narrationRecordingAlignments/collection";
 import NarrationRecordings from "@/server/collections/narrationRecordings/collection";
 import Posts from "@/server/collections/posts/collection";
 import { NARRATION_AUDIO_CONTENT_TYPE } from "./elevenLabs";
@@ -43,4 +45,20 @@ export async function importNarrationRecording(postId: string, sourceUrl: string
     throw new Error(`Narration recording ${recordingId} is missing after being created`);
   }
   return recording;
+}
+
+/**
+ * Takes away a post's recording: its record, the alignments that were made
+ * of it, and the files of both in our storage. Throws if the post has none.
+ */
+export async function removeNarrationRecording(postId: string): Promise<void> {
+  const recording = await NarrationRecordings.findOne({ postId });
+  if (!recording) {
+    throw new Error(`Post ${postId} has no recording`);
+  }
+  const alignments = await NarrationRecordingAlignments.find({ narrationRecordingId: recording._id }).fetch();
+  const timingsUrls = alignments.flatMap(alignment => alignment.timingsUrl ? [alignment.timingsUrl] : []);
+  await NarrationRecordingAlignments.rawRemove({ narrationRecordingId: recording._id });
+  await NarrationRecordings.rawRemove({ _id: recording._id });
+  await del([recording.audioUrl, ...timingsUrls]);
 }
