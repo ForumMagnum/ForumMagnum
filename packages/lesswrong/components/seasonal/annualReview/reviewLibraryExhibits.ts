@@ -13,7 +13,7 @@ export function exhibitKey(exhibit: LibraryExhibit): string {
   return /^\/posts\/([^/?#]+)/.exec(exhibit.href)?.[1] ?? exhibit.title;
 }
 
-export interface ReviewLibraryStorey {
+interface ReviewLibraryStorey {
   year: number | 'basement'
   exhibits: LibraryExhibit[]
 }

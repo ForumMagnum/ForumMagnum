@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
-export interface ReviewLibraryWandererControls {
+interface ReviewLibraryWandererControls {
   land: () => void
   stand: () => void
 }
