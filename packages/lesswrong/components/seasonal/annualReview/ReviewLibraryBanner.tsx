@@ -50,7 +50,7 @@ function paperWash(opacity: number) {
   return `color-mix(in srgb, var(--page-background) ${opacity * 100}%, transparent)`;
 }
 const pageGlow = '0 0 2px var(--page-background), 0 0 6px var(--page-background), 0 0 16px var(--page-background), 0 0 32px var(--page-background)';
-const introTop = '2.1in';
+const introTop = 'calc(2.1in - 75px)';
 
 const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
   rail: {
