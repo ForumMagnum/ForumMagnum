@@ -21,6 +21,19 @@ const reviewVoteFragmentMultiQuery = gql(`
   }
 `);
 
+export function useReviewVoteCount(reviewYear: ReviewYear) {
+  const currentUser = useCurrentUser();
+  const { data } = useQuery(reviewVoteFragmentMultiQuery, {
+    variables: {
+      selector: { reviewVotesFromUser: { userId: currentUser?._id, year: reviewYear.toString() } },
+      limit: 1,
+      enableTotal: true,
+    },
+    skip: !currentUser,
+  });
+  return data?.reviewVotes?.totalCount ?? 0;
+}
+
 const styles = defineStyles('ReviewProgressVoting', (theme: ThemeType) => ({
   root: {
     display: "flex",
@@ -45,8 +58,11 @@ const styles = defineStyles('ReviewProgressVoting', (theme: ThemeType) => ({
   },
 }));
 
-function useReviewVotes(reviewYear: ReviewYear) {
-  const currentUser = useCurrentUser();
+export const ReviewProgressVoting = ({reviewYear}: {
+  reviewYear: ReviewYear
+}) => {
+  const classes = useStyles(styles);
+  const currentUser = useCurrentUser()
   const { data } = useQuery(reviewVoteFragmentMultiQuery, {
     variables: {
       selector: { reviewVotesFromUser: { userId: currentUser?._id, year: reviewYear.toString() } },
@@ -56,22 +72,9 @@ function useReviewVotes(reviewYear: ReviewYear) {
     skip: !currentUser,
     notifyOnNetworkStatusChange: true,
   });
-  return data?.reviewVotes;
-}
 
-export function useReviewVoteCount(reviewYear: ReviewYear) {
-  return useReviewVotes(reviewYear)?.totalCount ?? 0;
-}
-
-export const ReviewProgressVoting = ({reviewYear}: {
-  reviewYear: ReviewYear
-}) => {
-  const classes = useStyles(styles);
-  const currentUser = useCurrentUser()
-  const reviewVotes = useReviewVotes(reviewYear);
-
-  const reviewsResults = reviewVotes?.results;
-  const totalCount = reviewVotes?.totalCount;
+  const reviewsResults = data?.reviewVotes?.results;
+  const totalCount = data?.reviewVotes?.totalCount;
 
   if (!reviewsResults) return null
 
