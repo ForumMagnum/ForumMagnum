@@ -31,7 +31,6 @@ import FormatDate from "@/components/common/FormatDate";
 import ForumIcon from "@/components/common/ForumIcon";
 import SectionTitle from "@/components/common/SectionTitle";
 import Loading from "@/components/vulcan-core/Loading";
-import { maxTiny } from "@/themes/globalStyles/globalStyles";
 import { breakpoints } from "@/lib/breakpoints";
 
 const AiDigestIssueContentQuery = gql(`
@@ -407,7 +406,7 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
     margin: aiDigestPresentation.discussion.replyMargin,
     borderRight: "none",
     borderRadius: aiDigestPresentation.discussion.replyBorderRadius,
-    [maxTiny]: {
+    [breakpoints.down('tiny')]: {
       marginLeft: 5,
       marginBottom: 5,
     },

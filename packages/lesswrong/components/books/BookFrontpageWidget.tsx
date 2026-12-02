@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useDialog } from '../common/withDialog';
 import { useCurrentUser } from '../common/withUser';
-import { legacyBreakpoints } from '../../lib/utils/theme';
 import LoginPopup from "../users/LoginPopup";
 import BookCheckout from "../review/BookCheckout";
 import BookAnimation from "./BookAnimation";
@@ -91,7 +90,7 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
       paddingLeft: 25,
       paddingRight: 10,
     },
-    [legacyBreakpoints.maxTiny]: {
+    [breakpoints.down('tiny')]: {
       paddingLeft: 10,
     },
   },

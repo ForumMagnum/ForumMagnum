@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
-import { legacyBreakpoints } from '../../lib/utils/theme';
 import PostsItemMetaInfo from "../posts/PostsItemMetaInfo";
 import GroupLinks from "./GroupLinks";
 import { defineStyles } from '../hooks/defineStyles';
@@ -20,7 +19,7 @@ export const postsItemLikeStyles = (theme: ThemeType) => ({
     [breakpoints.down('sm')]: {
       flexWrap: "wrap",
     },
-    [legacyBreakpoints.maxTiny]: {
+    [breakpoints.down('tiny')]: {
       marginLeft: 0,
       paddingLeft: 0,
     },
