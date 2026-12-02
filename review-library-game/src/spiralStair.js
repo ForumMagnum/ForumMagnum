@@ -3,7 +3,7 @@ import * as T from 'three';
 const steps=52, fullTurn=2*Math.PI, inner=2.33, outer=4.17;
 const first=-Math.PI/steps, last=fullTurn+first;
 const thetaPerStep=fullTurn/steps;
-const rise=12;
+export const stairRise=12;
 
 function sweep(sections) {
   const positions=[],uv=[],colors=[],indices=[];
@@ -34,7 +34,7 @@ function sweep(sections) {
   return geometry;
 }
 
-const flightHeight=angle=>angle/fullTurn*rise;
+const flightHeight=angle=>angle/fullTurn*stairRise;
 const flight={start:first,end:last,segments:104,height:flightHeight};
 const limestone=sweep([{...flight,profile:[
   [inner+.04,-.64,'#b2a083'],[outer-.10,-.64,'#a79a80'],
@@ -83,19 +83,33 @@ function treadGeometry() {
 }
 const tread=treadGeometry();
 
+const corbelOutline=new T.Shape();
+corbelOutline.moveTo(.51,-1.47);
+corbelOutline.lineTo(.87,-1.47);
+corbelOutline.bezierCurveTo(.98,-.92,1.36,-.79,1.65,-.74);
+corbelOutline.bezierCurveTo(1.87,-.71,2.02,-.64,2.12,-.57);
+corbelOutline.lineTo(2.54,-.57);corbelOutline.lineTo(2.54,-.44);
+corbelOutline.lineTo(.51,-.44);corbelOutline.closePath();
+const corbel=new T.ExtrudeGeometry(corbelOutline,{depth:.43,bevelEnabled:false,curveSegments:6});
+corbel.rotateY(-Math.PI/2);corbel.translate(.215,0,0);
+
 export function addSpiralStair(group,b,rear,hasFlight) {
-  b.add(ashlar,0,rise/2,rear,1.27,rise,1.27,'#a49376');
+  b.add(ashlar,0,stairRise/2,rear,1.27,stairRise,1.27,'#a49376');
   for(const at of [.11,.38,3.96,7.96,11.78]){
     b.add(pedestal,0,at,rear,at<.4?1.85:1.53,.24,at<.4?1.85:1.53,'#caba99');
     b.add(ashlar,0,at+.13,rear,1.48,.055,1.48,'#977d55');
   }
   if(!hasFlight)return;
+  for(let quarter=0;quarter<4;quarter++){
+    const height=quarter*stairRise/4;
+    b.add(corbel,0,height,rear,1,1,1,'#b9a483',0,quarter*Math.PI/2);
+  }
   for(const [geometry,material] of [[limestone,stone],[ironwork,metal]]){
     const mesh=new T.Mesh(geometry,material);
     mesh.position.z=rear;group.add(mesh);
   }
   for(let i=0;i<steps;i++){
-    const angle=i*thetaPerStep, level=i/steps*rise;
+    const angle=i*thetaPerStep, level=i/steps*stairRise;
     b.add(tread,0,level,rear,1,1,1,i%5===0?'#d6bc94':'#c8ad87',0,angle);
     if(i%2!==0)continue;
     for(const rad of [inner+.06,outer-.06]){
@@ -106,7 +120,7 @@ export function addSpiralStair(group,b,rear,hasFlight) {
     }
   }
   for(const i of [2.5,steps-2.5]){
-    const angle=i*thetaPerStep,level=i/steps*rise,rad=outer-.06;
+    const angle=i*thetaPerStep,level=i/steps*stairRise,rad=outer-.06;
     const x=rad*Math.sin(angle),z=rear+rad*Math.cos(angle);
     b.add(pedestal,x,level+.14,z,.37,.29,.37,'#ccba99');
     b.add(ashlar,x,level+.57,z,.23,.84,.23,'#9f8e70');

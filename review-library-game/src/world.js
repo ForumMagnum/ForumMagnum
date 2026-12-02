@@ -1,9 +1,9 @@
 import * as T from 'three';
 import { galleryLimits, galleryPiers, makeGalleries } from './galleries.js';
 import { exhibits } from './exhibits.js';
-import { addSpiralStair } from './spiralStair.js';
+import { addSpiralStair, stairRise as H } from './spiralStair.js';
 
-const H = 12, REAR = -9.4, R = 3.25, TAU = Math.PI*2;
+const REAR = -9.4, R = 3.25, TAU = Math.PI*2;
 const box = new T.BoxGeometry(1,1,1);
 const cylinder = new T.CylinderGeometry(.5,.5,1,12);
 const sphere = new T.SphereGeometry(.5,12,8);
