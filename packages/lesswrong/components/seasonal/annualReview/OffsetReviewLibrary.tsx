@@ -77,7 +77,6 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
   },
   courtsPainting: {
     '--review-library-hover-highlight': '1',
-    '& $mutedBackground::before': { filter: 'saturate(.5)', opacity: .75 },
   },
   foundationsReveal: {
     position: 'relative', zIndex: 5, opacity: 0, transition: 'opacity 700ms ease-out',
