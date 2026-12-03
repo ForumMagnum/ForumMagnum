@@ -5,7 +5,7 @@ import { useLocation } from '@/lib/routeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
 import { reviewPostPath } from '@/lib/reviewUtils';
 import { archiveFloorPitch, archiveWatercolorPainting } from './archiveWatercolorPainting';
-import { dungeonFoundationsPainting, readingRoomsPainting } from './readingRoomsPainting';
+import { dungeonFoundationsPainting, readingRoomsPainting, upperGalleriesPainting } from './readingRoomsPainting';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import { libraryFloors } from './reviewLibraryExhibits';
@@ -157,6 +157,10 @@ const readingRooms = registerPanel({
   imagePath: '/annual-review/2025/reading-rooms/tower', ...readingRoomsPainting,
   alt: 'Sunlit library terraces descend from the 2027 scaffolding past a reading hall, a courtyard tree, and a gallery of mechanical animals to the 2018 stacks.',
 });
+const upperGalleries = registerPanel({
+  imagePath: '/annual-review/2025/reading-rooms/upper-galleries', ...upperGalleriesPainting,
+  alt: 'A watercolor library, from scaffolding and sunlit reading rooms down to a courtyard above the sketched 2023 gallery.',
+});
 const foundations = registerPanel({
   imagePath: '/annual-review/2025/arcade/foundations', ...offsetTowerFoundations,
   alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
@@ -173,7 +177,8 @@ const watercolorArchive = registerPanel({
   alt: 'An illustrated descent through the early LessWrong library, from a red sandstone dungeon in 2017 to the books and instruments in the founders’ study.',
 }, `linear-gradient(to right, transparent ${archiveMargin}, black calc(${archiveMargin} + 4%), black calc(96% - ${archiveMargin}), transparent calc(100% - ${archiveMargin}))`);
 
-function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: {
+function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled, gameEntrances = true}: {
+  gameEntrances?: boolean
   panel: typeof tower
   loading?: 'lazy' | 'eager'
   archiveKarma?: ReadonlyMap<string, number>
@@ -200,9 +205,20 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: 
             style={boundsStyle(bounds, panel)} horizontalPosition={bounds[0] / panel.width} revealedPainting={revealedPaintingStyle(bounds, panel)}
             karma={exhibitShowsKarma(exhibit.category) ? archiveKarma?.get(postIdFromHref(exhibit.href)) : undefined} />;
         })}
-        <div className={classes.entrance} style={entrance}><ReviewLibraryExplore floor={painting.year} /></div>
+        {gameEntrances && <div className={classes.entrance} style={entrance}><ReviewLibraryExplore floor={painting.year} /></div>}
       </section>)}
   </div>;
+}
+
+function getReviewArtVariant(value: string | undefined) {
+  switch (value) {
+    case '2':
+    case 'reading-rooms': return 2;
+    case '3':
+    case 'watercolor-archive': return 3;
+    case '4': return 4;
+    default: return 1;
+  }
 }
 
 export default function OffsetReviewLibrary({nominationHref, onNominate}: {
@@ -211,12 +227,11 @@ export default function OffsetReviewLibrary({nominationHref, onNominate}: {
 }) {
   const classes = useStyles(styles);
   const { query } = useLocation();
-  const isWatercolorArchive = query.reviewArt === 'watercolor-archive';
-  const isReadingRooms = query.reviewArt === 'reading-rooms' || isWatercolorArchive;
+  const variant = getReviewArtVariant(query.reviewArt);
   const [expanded, setExpanded] = useState(false);
   const [foundationsReady, setFoundationsReady] = useState(false);
   const { data } = useQuery(archiveKarmaQuery, {
-    variables: { postIds: archivePostIds }, ssr: false, skip: isReadingRooms && !expanded,
+    variables: { postIds: archivePostIds }, ssr: false, skip: variant === 4 || (variant !== 1 && !expanded),
   });
   const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
 
@@ -229,7 +244,11 @@ export default function OffsetReviewLibrary({nominationHref, onNominate}: {
     setExpanded(!expanded);
   }
 
-  if (!isReadingRooms) return <ReviewLibraryGameProvider>
+  if (variant === 4) return <div className={classes.offsetPainting}>
+    <LibraryPanel panel={upperGalleries} gameEntrances={false} />
+  </div>;
+
+  if (variant === 1) return <ReviewLibraryGameProvider>
     <LibraryPanel panel={tower} />
     <LibraryPanel panel={foundations} loading="lazy" archiveKarma={archiveKarma} />
   </ReviewLibraryGameProvider>;
@@ -244,8 +263,8 @@ export default function OffsetReviewLibrary({nominationHref, onNominate}: {
     </div>
     <div id="review-library-foundations">
       {expanded && <>
-        <div className={classNames(classes.foundationsReveal, foundationsReady && classes.foundationsReady, isWatercolorArchive && classes.watercolorArchive)}>
-          <LibraryPanel panel={isWatercolorArchive ? watercolorArchive : dungeonFoundations}
+        <div className={classNames(classes.foundationsReveal, foundationsReady && classes.foundationsReady, variant === 3 && classes.watercolorArchive)}>
+          <LibraryPanel panel={variant === 3 ? watercolorArchive : dungeonFoundations}
             archiveKarma={archiveKarma} onImageSettled={() => setFoundationsReady(true)} />
         </div>
         <footer className={classes.footer}>

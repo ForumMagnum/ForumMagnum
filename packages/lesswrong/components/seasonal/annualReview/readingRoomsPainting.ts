@@ -47,6 +47,19 @@ export const readingRoomsPainting = {
   ],
 } satisfies { width: number, height: number, floors: OffsetFloor[] };
 
+export const upperGalleriesPainting = {
+  width: 983,
+  height: 1601,
+  floors: readingRoomsPainting.floors.filter(floor => floor.year >= 2023).map(floor => {
+    switch (floor.year) {
+      case 2026: return {...floor, inscription: [781, 575, 104, 42]};
+      case 2025: return {...floor, inscription: null};
+      case 2023: return {...floor, exhibits: [[195, 1441, 37, 26], [351, 1460, 63, 72], [515, 1470, 36, 71], null, null, null, [735, 1470, 102, 53]]};
+      default: return floor;
+    }
+  }),
+} satisfies { width: number, height: number, floors: OffsetFloor[] };
+
 const dungeonHeightIncrease = 178;
 
 function shiftDungeonBounds([x, y, width, height]: PaintedBounds): PaintedBounds {
