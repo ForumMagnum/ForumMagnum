@@ -62,8 +62,6 @@ const phases = {
   },
 };
 
-const ink = '#342f29';
-const sepia = '#8a7759';
 function paperWash(opacity: number) {
   return `color-mix(in srgb, var(--page-background) ${opacity * 100}%, transparent)`;
 }
@@ -86,7 +84,7 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
   intro: {
     position: 'absolute', inset: `${introTop} 0 auto`, zIndex: 3, padding: 'clamp(14px, 3.6cqw, 30px) 5%',
     display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
-    color: `light-dark(${ink}, ${theme.palette.text.primary})`, textShadow: pageGlow,
+    color: theme.palette.text.primary, textShadow: pageGlow,
     pointerEvents: 'none', '& a, & $guidance': { pointerEvents: 'auto' },
   },
   title: {
@@ -103,19 +101,19 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
   ornament: {
     display: 'flex', alignItems: 'center', gap: 'clamp(11px, 2.6cqw, 16px)',
     width: '100%', margin: 'clamp(11px, 2.6cqw, 16px) 0 clamp(9px, 2.2cqw, 13px)',
-    color: sepia,
+    color: theme.palette.review.winner,
     '&::before, &::after': { content: '""', flex: 1, height: 1, background: 'currentColor', opacity: .55 },
-    '&::before': { maskImage: 'linear-gradient(to right, transparent, #000)' },
-    '&::after': { maskImage: 'linear-gradient(to left, transparent, #000)' },
+    '&::before': { maskImage: `linear-gradient(to right, transparent, ${theme.palette.text.alwaysBlack})` },
+    '&::after': { maskImage: `linear-gradient(to left, transparent, ${theme.palette.text.alwaysBlack})` },
   },
   diamond: {
     width: 15, height: 15, flex: 'none', transform: 'rotate(45deg)',
-    border: '1px solid currentColor', boxShadow: `inset 0 0 0 2.5px var(--page-background), inset 0 0 0 3.5px color-mix(in srgb, ${sepia} 40%, transparent), ${pageGlow}`,
+    border: '1px solid currentColor', boxShadow: `inset 0 0 0 2.5px var(--page-background), inset 0 0 0 3.5px color-mix(in srgb, ${theme.palette.review.winner} 40%, transparent), ${pageGlow}`,
     transition: 'background-color 300ms ease-out',
   },
   filledDiamond: {
-    color: '#30483e', background: '#537066',
-    boxShadow: `inset 0 0 0 2.5px #537066, inset 0 0 0 3.5px rgba(250,246,237,.45), ${pageGlow}`,
+    color: theme.palette.primary.dark, background: theme.palette.primary.main,
+    boxShadow: `inset 0 0 0 2.5px ${theme.palette.primary.main}, inset 0 0 0 3.5px color-mix(in srgb, ${theme.palette.background.default} 45%, transparent), ${pageGlow}`,
   },
   invitation: {
     ...theme.typography.postStyle,
@@ -124,7 +122,7 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
     textDecoration: 'none',
     '&:hover, &:focus-visible': { opacity: 1 },
   },
-}), { allowNonThemeColors: true });
+}));
 
 function ProgressDiamonds({count, goal}: {count: number, goal: number}) {
   const classes = useStyles(styles);

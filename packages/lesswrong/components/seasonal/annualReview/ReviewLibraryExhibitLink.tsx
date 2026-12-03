@@ -10,71 +10,75 @@ import qs from 'qs';
 import type { LibraryExhibit } from './reviewLibraryExhibits';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 
-const ink = '#2b2520';
 const hoverHighlight = 'var(--review-library-hover-highlight, 1)';
-const focusRing = { outline: '2px solid #fff4bb', boxShadow: '0 0 0 3px #5b4733' };
 
-const styles = defineStyles('ReviewLibraryExhibitLink', (theme: ThemeType) => ({
-  hotspot: {
-    position: 'absolute', zIndex: 1, transform: 'translate(-50%, -50%)',
-    display: 'block', borderRadius: '35%', textDecoration: 'none',
-    '&:hover, &:focus-visible': { zIndex: 3, opacity: 1, outline: 'none' },
-    '&:focus-visible': focusRing,
-  },
-  year: {
-    zIndex: 2,
-    '&::before': {
-      content: '""', position: 'absolute', inset: '-45% -22%', pointerEvents: 'none',
-      background: 'radial-gradient(closest-side, rgba(255,226,150,.3), rgba(255,226,150,.18) 60%, transparent)',
-      backdropFilter: 'brightness(1.25) saturate(1.4)',
-      maskImage: 'radial-gradient(closest-side, #000 55%, transparent)',
-      opacity: 0, transition: 'opacity 60ms',
+const styles = defineStyles('ReviewLibraryExhibitLink', (theme: ThemeType) => {
+  const focusRing = { outline: `2px solid ${theme.palette.panelBackground.default}`, boxShadow: `0 0 0 3px ${theme.palette.review.winner}` };
+  const gold = (percent: number) => `color-mix(in srgb, ${theme.palette.review.winner} ${percent}%, transparent)`;
+  const glow = (percent: number) => `color-mix(in srgb, ${theme.palette.panelBackground.reviewGold} ${percent}%, transparent)`;
+  const opaque = theme.palette.text.alwaysBlack;
+  return {
+    hotspot: {
+      position: 'absolute', zIndex: 1, transform: 'translate(-50%, -50%)',
+      display: 'block', borderRadius: '35%', textDecoration: 'none',
+      '&:hover, &:focus-visible': { zIndex: 3, opacity: 1, outline: 'none' },
+      '&:focus-visible': focusRing,
     },
-    '&:hover::before, &:has(:focus-visible)::before': { opacity: hoverHighlight },
-    '& a:focus-visible': focusRing,
-    '@media (prefers-reduced-motion: reduce)': { '&::before': { transition: 'none' } },
-  },
-  fill: { display: 'block', width: '100%', height: '100%', borderRadius: 'inherit' },
-  object: {
-    '&::before': {
-      content: '""', position: 'absolute', inset: '-8%', pointerEvents: 'none',
-      backdropFilter: 'saturate(1.6) brightness(1.1) contrast(1.05)',
-      maskImage: 'radial-gradient(closest-side, #000 62%, rgba(0,0,0,.5) 82%, transparent)',
-      opacity: 0, transition: 'opacity 220ms ease-out',
+    year: {
+      zIndex: 2,
+      '&::before': {
+        content: '""', position: 'absolute', inset: '-45% -22%', pointerEvents: 'none',
+        background: `radial-gradient(closest-side, ${glow(40)}, ${glow(24)} 60%, transparent)`,
+        backdropFilter: 'brightness(1.25) saturate(1.4)',
+        maskImage: `radial-gradient(closest-side, ${opaque} 55%, transparent)`,
+        opacity: 0, transition: 'opacity 60ms',
+      },
+      '&:hover::before, &:has(:focus-visible)::before': { opacity: hoverHighlight },
+      '& a:focus-visible': focusRing,
+      '@media (prefers-reduced-motion: reduce)': { '&::before': { transition: 'none' } },
     },
-    '&:hover::before, &:focus-visible::before': { opacity: hoverHighlight },
-    '&:hover $caption, &:focus-visible $caption': { opacity: 1, visibility: 'visible', transition: 'none' },
-    '@media (prefers-reduced-motion: reduce)': { '&::before, & $caption': { transition: 'none' } },
-  },
-  caption: {
-    position: 'absolute', bottom: 'calc(100% + 6px)', left: '50%', transform: 'translateX(-50%)',
-    display: 'flex', flexDirection: 'column', gap: 4,
-    width: 'max-content', maxWidth: 'min(240px, 66cqw)', padding: '10px 14px 11px',
-    color: ink, background: '#fff', border: '1px solid rgba(60,45,30,.1)', borderRadius: 2,
-    boxShadow: '0 1px 2px rgba(40,30,20,.1), 0 8px 22px rgba(40,30,20,.16)',
-    font: `normal 15px/1.28 ${theme.palette.fonts.headerStack}`, textAlign: 'left', pointerEvents: 'none',
-    opacity: 0, visibility: 'hidden', transition: 'opacity 80ms, visibility 80ms',
-  },
-  alignLeft: { left: 0, transform: 'none' },
-  alignRight: { left: 'auto', right: 0, transform: 'none' },
-  kicker: {
-    display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12,
-    font: `600 8.5px/1.2 ${theme.palette.fonts.sansSerifStack}`, letterSpacing: '.13em', textTransform: 'uppercase', color: '#8a7759',
-  },
-  kickerCategory: { fontWeight: 500, opacity: .78, textAlign: 'right' },
-  title: { textWrap: 'balance' },
-  byline: {
-    display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 14,
-    font: `400 12.5px/1.3 ${theme.palette.fonts.sansSerifStack}`, color: 'rgba(43,37,32,.66)',
-  },
-  laureate: {
-    padding: '13px 17px 13px', maxWidth: 'min(260px, 70cqw)', gap: 6,
-    background: 'linear-gradient(#fffdf8, #fbf5e6)', border: '1px solid #c8a96a',
-    boxShadow: 'inset 0 0 0 3px #fffdf8, inset 0 0 0 4px rgba(176,140,70,.4), 0 1px 2px rgba(60,40,10,.12), 0 12px 28px rgba(60,40,10,.22)',
-    '& $title': { fontSize: 17, lineHeight: 1.22 },
-    '& $kicker': { color: '#8a6a2c', '& > :first-child::before': { content: '"◆"', marginRight: 6, fontSize: 6.5, verticalAlign: '.2em' } },
-  },
-}), { allowNonThemeColors: true });
+    fill: { display: 'block', width: '100%', height: '100%', borderRadius: 'inherit' },
+    object: {
+      '&::before': {
+        content: '""', position: 'absolute', inset: '-8%', pointerEvents: 'none',
+        backdropFilter: 'saturate(1.6) brightness(1.1) contrast(1.05)',
+        maskImage: `radial-gradient(closest-side, ${opaque} 62%, color-mix(in srgb, ${opaque} 50%, transparent) 82%, transparent)`,
+        opacity: 0, transition: 'opacity 220ms ease-out',
+      },
+      '&:hover::before, &:focus-visible::before': { opacity: hoverHighlight },
+      '&:hover $caption, &:focus-visible $caption': { opacity: 1, visibility: 'visible', transition: 'none' },
+      '@media (prefers-reduced-motion: reduce)': { '&::before, & $caption': { transition: 'none' } },
+    },
+    caption: {
+      position: 'absolute', bottom: 'calc(100% + 6px)', left: '50%', transform: 'translateX(-50%)',
+      display: 'flex', flexDirection: 'column', gap: 4,
+      width: 'max-content', maxWidth: 'min(240px, 66cqw)', padding: '10px 14px 11px',
+      color: theme.palette.text.primary, background: theme.palette.panelBackground.default, border: theme.palette.border.faint, borderRadius: 2,
+      boxShadow: `0 1px 2px ${theme.palette.boxShadowColor(.1)}, 0 8px 22px ${theme.palette.boxShadowColor(.16)}`,
+      font: `normal 15px/1.28 ${theme.palette.fonts.headerStack}`, textAlign: 'left', pointerEvents: 'none',
+      opacity: 0, visibility: 'hidden', transition: 'opacity 80ms, visibility 80ms',
+    },
+    alignLeft: { left: 0, transform: 'none' },
+    alignRight: { left: 'auto', right: 0, transform: 'none' },
+    kicker: {
+      display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12,
+      font: `600 8.5px/1.2 ${theme.palette.fonts.sansSerifStack}`, letterSpacing: '.13em', textTransform: 'uppercase', color: theme.palette.text.dim3,
+    },
+    kickerCategory: { fontWeight: 500, opacity: .78, textAlign: 'right' },
+    title: { textWrap: 'balance' },
+    byline: {
+      display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 14,
+      font: `400 12.5px/1.3 ${theme.palette.fonts.sansSerifStack}`, color: theme.palette.greyAlpha(.66),
+    },
+    laureate: {
+      padding: '13px 17px 13px', maxWidth: 'min(260px, 70cqw)', gap: 6,
+      background: `linear-gradient(${theme.palette.panelBackground.default}, ${theme.palette.background.default})`, border: `1px solid ${gold(70)}`,
+      boxShadow: `inset 0 0 0 3px ${theme.palette.panelBackground.default}, inset 0 0 0 4px ${gold(40)}, 0 1px 2px ${theme.palette.boxShadowColor(.12)}, 0 12px 28px ${theme.palette.boxShadowColor(.22)}`,
+      '& $title': { fontSize: 17, lineHeight: 1.22 },
+      '& $kicker': { color: theme.palette.review.winner, '& > :first-child::before': { content: '"◆"', marginRight: 6, fontSize: 6.5, verticalAlign: '.2em' } },
+    },
+  };
+});
 
 function yearDestination(year: number) {
   if (publishedReviewYears.has(year)) {

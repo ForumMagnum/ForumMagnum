@@ -29,10 +29,11 @@ const artFiles = {
 
 export const REVIEW_LIBRARY_MIN_WIDTH = 1200;
 
-const edgeFade = 'linear-gradient(to right, transparent, black 8%)';
+function edgeFade(opaque = 'black') {
+  return `linear-gradient(to right, transparent, ${opaque} 8%)`;
+}
 const foundationImageSize = {width: 1100, height: 3388};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
-const foundationEdgeFade = 'linear-gradient(to right, transparent, black 9%)';
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
 const CURRENT_YEAR = REVIEW_YEAR + 1;
 const crossfadeTransition = 'opacity 1500ms ease-in-out';
@@ -41,129 +42,133 @@ function highlightedWash(year: PaintedFloor['year']) {
 }
 const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s'};
 
-const styles = defineStyles('ReviewLibraryPainting', theme => ({
-  library: {
-    position: 'relative', top: -50, marginBottom: -50, overflowX: 'clip',
-    '--review-library-hover-highlight': '0',
-    '& > $panel': { transform: 'translateX(25px)' },
-  },
-  revealed: {
-    '--review-library-hover-highlight': '1',
-  },
-  crossfade: {
-    position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none', transition: crossfadeTransition,
-    '&[aria-hidden="true"]': { opacity: 0 },
-    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-  },
-  // The mount fade animates the children and the leave fade transitions the
-  // parent: an animation on one element would override its own transition,
-  // so leaving mid-entrance would hide the floors at once.
-  lowerFloors: {
-    transition: crossfadeTransition,
-    '& > *': { animation: '$reviewLibraryFloorsAppear 1500ms ease-in-out' },
-    '&[inert]': { opacity: 0 },
-    '@media (prefers-reduced-motion: reduce)': { transition: 'none', '& > *': { animation: 'none' } },
-  },
-  '@keyframes reviewLibraryFloorsAppear': { from: { opacity: 0 } },
-  painting: {
-    zIndex: -2, maskImage: 'var(--review-library-bottom-fade)',
-    '& picture, & img': { display: 'block', width: '100%' },
-    '& img': { height: 'auto' },
-  },
-  restingPainting: {
-    maskImage: [
-      'linear-gradient(to bottom, black 76%, transparent 86%)',
-      'radial-gradient(ellipse 56% 25% at 51% 72%, black 53%, transparent 100%)',
-    ].join(', '),
-    '& $strip::after': {
-      content: '""', position: 'absolute', inset: 0,
-      background: 'var(--review-library-painting-image) center / 100% 100% no-repeat',
-      filter: 'grayscale(1)',
-      maskImage: [
-        'radial-gradient(ellipse 6% 7% at 6% 70%, black 56%, transparent 100%)',
-        'radial-gradient(ellipse 6% 6% at 9% 74%, black 57%, transparent 100%)',
-        'radial-gradient(ellipse 6% 5% at 14% 78%, black 54%, transparent 100%)',
-        'radial-gradient(ellipse 10% 13% at 97% 75%, black 60%, transparent 100%)',
-      ].join(', '),
+const styles = defineStyles('ReviewLibraryPainting', theme => {
+  const opaque = theme.palette.text.alwaysBlack;
+  const foundationEdgeFade = `linear-gradient(to right, transparent, ${opaque} 9%)`;
+  return {
+    library: {
+      position: 'relative', top: -50, marginBottom: -50, overflowX: 'clip',
+      '--review-library-hover-highlight': '0',
+      '& > $panel': { transform: 'translateX(25px)' },
     },
-  },
-  restingStairs: {
-    maskImage: 'linear-gradient(to bottom, black 64%, transparent 71%), linear-gradient(to right, transparent 17%, black 23%)',
-  },
-  strip: { position: 'relative', height: '100%', maskImage: edgeFade },
-  panel: {
-    '--review-library-bottom-fade': 'linear-gradient(to bottom, black calc(100% - 200px), transparent 100%)',
-    position: 'relative',
-  },
-  foundations: {
-    top: 0, marginBottom: 0,
-    '--court-edge-fade': foundationEdgeFade,
-    '& > $panel': {
-      transform: 'none', isolation: 'isolate',
-      transition: 'opacity 2s ease, filter 2s ease',
+    revealed: {
+      '--review-library-hover-highlight': '1',
+    },
+    crossfade: {
+      position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none', transition: crossfadeTransition,
+      '&[aria-hidden="true"]': { opacity: 0 },
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-      '--review-library-bottom-fade': 'linear-gradient(to bottom, transparent, black 12cqw, black calc(100% - 16cqw), transparent)',
     },
-    '& $strip': {
-      maskImage: foundationEdgeFade,
-      '& picture': {
-        position: 'relative', left: `${100 - foundationPictureWidth}%`, width: `${foundationPictureWidth}%`,
-        mixBlendMode: theme.dark ? 'normal' : 'multiply',
+    // The mount fade animates the children and the leave fade transitions the
+    // parent: an animation on one element would override its own transition,
+    // so leaving mid-entrance would hide the floors at once.
+    lowerFloors: {
+      transition: crossfadeTransition,
+      '& > *': { animation: '$reviewLibraryFloorsAppear 1500ms ease-in-out' },
+      '&[inert]': { opacity: 0 },
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none', '& > *': { animation: 'none' } },
+    },
+    '@keyframes reviewLibraryFloorsAppear': { from: { opacity: 0 } },
+    painting: {
+      zIndex: -2, maskImage: 'var(--review-library-bottom-fade)',
+      '& picture, & img': { display: 'block', width: '100%' },
+      '& img': { height: 'auto' },
+    },
+    restingPainting: {
+      maskImage: [
+        `linear-gradient(to bottom, ${opaque} 76%, transparent 86%)`,
+        `radial-gradient(ellipse 56% 25% at 51% 72%, ${opaque} 53%, transparent 100%)`,
+      ].join(', '),
+      '& $strip::after': {
+        content: '""', position: 'absolute', inset: 0,
+        background: 'var(--review-library-painting-image) center / 100% 100% no-repeat',
+        filter: 'grayscale(1)',
+        maskImage: [
+          `radial-gradient(ellipse 6% 7% at 6% 70%, ${opaque} 56%, transparent 100%)`,
+          `radial-gradient(ellipse 6% 6% at 9% 74%, ${opaque} 57%, transparent 100%)`,
+          `radial-gradient(ellipse 6% 5% at 14% 78%, ${opaque} 54%, transparent 100%)`,
+          `radial-gradient(ellipse 10% 13% at 97% 75%, ${opaque} 60%, transparent 100%)`,
+        ].join(', '),
       },
-      ...(!theme.dark && { backgroundColor: 'var(--page-background)' }),
     },
-  },
-  unvisitedFoundations: {
-    '& > $panel': { opacity: .5, filter: 'saturate(.5)' },
-  },
-  floorLayer: { zIndex: -1 },
-  floorHit: { position: 'absolute', left: 0, right: 0 },
-  floorWash: {
-    position: 'absolute', left: 0, right: 0, pointerEvents: 'none',
-    backgroundColor: 'var(--page-background)',
-    maskImage: `url("${cloudinaryArt}/${artFiles.floorWash}"), var(--review-library-bottom-fade)`,
-    maskSize: '100% var(--wash-atlas-height), 100% var(--paint-height)',
-    maskPosition: 'center var(--wash-atlas-position), center var(--paint-position)',
-    maskRepeat: 'no-repeat', maskComposite: 'intersect',
-    visibility: 'hidden', opacity: 0, transition: 'opacity 275ms ease-out, visibility 0s 275ms',
-    '&::before': {
-      content: '""', position: 'absolute', inset: 0, backgroundImage: 'var(--review-library-painting-image)',
-      backgroundSize: '100% var(--paint-height)', backgroundPosition: 'center var(--paint-position)',
-      filter: 'saturate(.5)', opacity: .75,
+    restingStairs: {
+      maskImage: `linear-gradient(to bottom, ${opaque} 64%, transparent 71%), linear-gradient(to right, transparent 17%, ${opaque} 23%)`,
     },
-    '@media (hover: hover)': {
+    strip: { position: 'relative', height: '100%', maskImage: edgeFade(opaque) },
+    panel: {
+      '--review-library-bottom-fade': `linear-gradient(to bottom, ${opaque} calc(100% - 200px), transparent 100%)`,
+      position: 'relative',
+    },
+    foundations: {
+      top: 0, marginBottom: 0,
+      '--court-edge-fade': foundationEdgeFade,
+      '& > $panel': {
+        transform: 'none', isolation: 'isolate',
+        transition: 'opacity 2s ease, filter 2s ease',
+        '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+        '--review-library-bottom-fade': `linear-gradient(to bottom, transparent, ${opaque} 12cqw, ${opaque} calc(100% - 16cqw), transparent)`,
+      },
+      '& $strip': {
+        maskImage: foundationEdgeFade,
+        '& picture': {
+          position: 'relative', left: `${100 - foundationPictureWidth}%`, width: `${foundationPictureWidth}%`,
+          mixBlendMode: theme.dark ? 'normal' : 'multiply',
+        },
+        ...(!theme.dark && { backgroundColor: 'var(--page-background)' }),
+      },
+    },
+    unvisitedFoundations: {
+      '& > $panel': { opacity: .5, filter: 'saturate(.5)' },
+    },
+    floorLayer: { zIndex: -1 },
+    floorHit: { position: 'absolute', left: 0, right: 0 },
+    floorWash: {
+      position: 'absolute', left: 0, right: 0, pointerEvents: 'none',
+      backgroundColor: 'var(--page-background)',
+      maskImage: `url("${cloudinaryArt}/${artFiles.floorWash}"), var(--review-library-bottom-fade)`,
+      maskSize: '100% var(--wash-atlas-height), 100% var(--paint-height)',
+      maskPosition: 'center var(--wash-atlas-position), center var(--paint-position)',
+      maskRepeat: 'no-repeat', maskComposite: 'intersect',
+      visibility: 'hidden', opacity: 0, transition: 'opacity 275ms ease-out, visibility 0s 275ms',
+      '&::before': {
+        content: '""', position: 'absolute', inset: 0, backgroundImage: 'var(--review-library-painting-image)',
+        backgroundSize: '100% var(--paint-height)', backgroundPosition: 'center var(--paint-position)',
+        filter: 'saturate(.5)', opacity: .75,
+      },
+      '@media (hover: hover)': {
+        ...Object.fromEntries(paintedFloors.map(({year}) => [
+          `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${highlightedWash(year)}"]`,
+          activeFloorWash,
+        ])),
+        [`[data-court-entry-hover] $panel:not(:has([data-court-floor]:hover)) &[data-floor-wash="${REVIEW_YEAR}"]`]: activeFloorWash,
+      },
       ...Object.fromEntries(paintedFloors.map(({year}) => [
-        `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${highlightedWash(year)}"]`,
+        `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${highlightedWash(year)}"]`,
         activeFloorWash,
       ])),
-      [`[data-court-entry-hover] $panel:not(:has([data-court-floor]:hover)) &[data-floor-wash="${REVIEW_YEAR}"]`]: activeFloorWash,
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
-    ...Object.fromEntries(paintedFloors.map(({year}) => [
-      `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${highlightedWash(year)}"]`,
-      activeFloorWash,
-    ])),
-    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-  },
-  foundationWash: {
-    maskImage: 'var(--foundation-floor-wash), var(--court-edge-fade), var(--review-library-bottom-fade)',
-    maskSize: '100% 100%, 100% 100%, 100% var(--paint-height)',
-    maskPosition: 'center, center, center var(--paint-position)',
-    '&::before': {
-      backgroundSize: `${foundationPictureWidth}% var(--paint-height)`,
-      backgroundPosition: 'right var(--paint-position)',
-      mixBlendMode: theme.dark ? 'normal' : 'multiply',
+    foundationWash: {
+      maskImage: 'var(--foundation-floor-wash), var(--court-edge-fade), var(--review-library-bottom-fade)',
+      maskSize: '100% 100%, 100% 100%, 100% var(--paint-height)',
+      maskPosition: 'center, center, center var(--paint-position)',
+      '&::before': {
+        backgroundSize: `${foundationPictureWidth}% var(--paint-height)`,
+        backgroundPosition: 'right var(--paint-position)',
+        mixBlendMode: theme.dark ? 'normal' : 'multiply',
+      },
     },
-  },
-  footer: {
-    ...theme.typography.postStyle,
-    position: 'relative', zIndex: 5, padding: '8px 5% 32px', textAlign: 'center',
-    fontSize: 12, lineHeight: 1.5, fontStyle: 'italic',
-    color: theme.palette.text.secondary,
-    '& p': { margin: 0 },
-    '& p + p': { marginTop: 2 },
-    '& a': { color: theme.palette.link.color, textDecoration: 'none' },
-  },
-}));
+    footer: {
+      ...theme.typography.postStyle,
+      position: 'relative', zIndex: 5, padding: '8px 5% 32px', textAlign: 'center',
+      fontSize: 12, lineHeight: 1.5, fontStyle: 'italic',
+      color: theme.palette.text.secondary,
+      '& p': { margin: 0 },
+      '& p + p': { marginTop: 2 },
+      '& a': { color: theme.palette.link.color, textDecoration: 'none' },
+    },
+  };
+});
 
 function boundsStyle([x, y, w, h]: PaintedBounds, {width, height}: PaintedPanel): React.CSSProperties {
   return { left: `${100 * x / width}%`, top: `${100 * y / height}%`,
@@ -315,7 +320,7 @@ export default function ReviewLibraryPainting({revealed, retained, participation
   const visitFoundations = () => setFoundationsVisited(true);
   const style = {
     aspectRatio: fullCourts.style.aspectRatio,
-    '--court-edge-fade': edgeFade,
+    '--court-edge-fade': edgeFade(),
     '--court-bottom-fade': revealed ? 'var(--review-library-bottom-fade)' : 'linear-gradient(black, black)',
   };
   return <>
