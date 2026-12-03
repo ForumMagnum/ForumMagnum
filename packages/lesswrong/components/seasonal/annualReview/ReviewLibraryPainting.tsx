@@ -7,8 +7,9 @@ import { foundationSourceWidth, watercolorCourtFoundations } from './watercolorC
 import WatercolorCourtEntrances, { CourtStairWashes } from './WatercolorCourtEntrances';
 import { courtBandStyle, watercolorCourtsPainting, type PaintedBounds, type PaintedFloor } from './watercolorCourtsPainting';
 import { libraryFloors } from './reviewLibraryExhibits';
-import { PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryExhibitLink';
-import { ReviewLibraryExplore, ReviewLibraryGameProvider } from './ReviewLibraryExplore';
+import { PaintedYearEntrance, PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryExhibitLink';
+import { ReviewLibraryExplore } from './ReviewLibraryExplore';
+import type { ReviewParticipation } from './WatercolorCourtEntrances';
 
 interface PaintedPanel {
   imagePath: string
@@ -31,6 +32,11 @@ const foundationImageSize = {width: 1100, height: 3388};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
 const foundationEdgeFade = 'linear-gradient(to right, transparent, black 9%)';
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
+const CURRENT_YEAR = REVIEW_YEAR + 1;
+const crossfadeTransition = 'opacity 1500ms ease-in-out';
+function highlightedWash(year: PaintedFloor['year']) {
+  return year === 'basement' ? year : Math.min(year, REVIEW_YEAR);
+}
 const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s'};
 
 const styles = defineStyles('ReviewLibraryPainting', theme => ({
@@ -43,10 +49,20 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     '--review-library-hover-highlight': '1',
   },
   crossfade: {
-    position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none', transition: 'opacity 1500ms ease-in-out',
+    position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none', transition: crossfadeTransition,
     '&[aria-hidden="true"]': { opacity: 0 },
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
+  // The mount fade animates the children and the leave fade transitions the
+  // parent: an animation on one element would override its own transition,
+  // so leaving mid-entrance would hide the floors at once.
+  lowerFloors: {
+    transition: crossfadeTransition,
+    '& > *': { animation: '$reviewLibraryFloorsAppear 1500ms ease-in-out' },
+    '&[inert]': { opacity: 0 },
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none', '& > *': { animation: 'none' } },
+  },
+  '@keyframes reviewLibraryFloorsAppear': { from: { opacity: 0 } },
   painting: {
     zIndex: -2, maskImage: 'var(--review-library-bottom-fade)',
     '& picture, & img': { display: 'block', width: '100%' },
@@ -115,13 +131,13 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     },
     '@media (hover: hover)': {
       ...Object.fromEntries(paintedFloors.map(({year}) => [
-        `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${year === 'basement' ? year : Math.min(year, REVIEW_YEAR)}"]`,
+        `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${highlightedWash(year)}"]`,
         activeFloorWash,
       ])),
       [`[data-court-entry-hover] $panel:not(:has([data-court-floor]:hover)) &[data-floor-wash="${REVIEW_YEAR}"]`]: activeFloorWash,
     },
     ...Object.fromEntries(paintedFloors.map(({year}) => [
-      `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${year}"]`,
+      `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${highlightedWash(year)}"]`,
       activeFloorWash,
     ])),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
@@ -208,10 +224,15 @@ const foundations = registerPanel({
 const paintings = [restingCourts, fullCourts];
 const foundationPainting = [foundations];
 const rightMirror: PaintedBounds = [865, 1994, 52, 88];
+function washBand(floors: PaintedFloor[], index: number, height: number) {
+  return {
+    top: Math.min(...(floors[index - 1]?.upperEdge ?? floors[index].upperEdge)),
+    bottom: Math.max(...(floors[index + 2]?.upperEdge ?? [height])),
+  };
+}
 const floorWashes = watercolorCourtsPainting.floors.map((floor, index, floors) => {
   const {height} = watercolorCourtsPainting;
-  const top = Math.min(...(floors[index - 1]?.upperEdge ?? floor.upperEdge));
-  const bottom = Math.max(...(floors[index + 2]?.upperEdge ?? [height]));
+  const {top, bottom} = washBand(floors, index, height);
   return {
     year: floor.year,
     style: {
@@ -223,8 +244,9 @@ const floorWashes = watercolorCourtsPainting.floors.map((floor, index, floors) =
 
 const foundationFloorWashes = watercolorCourtFoundations.floors.map((floor, index, floors) => {
   const {height} = watercolorCourtFoundations;
-  const top = index === 0 ? 0 : Math.min(...floors[index - 1].upperEdge);
-  const bottom = Math.max(...(floors[index + 2]?.upperEdge ?? [height]));
+  const band = washBand(floors, index, height);
+  const top = index === 0 ? 0 : band.top;
+  const {bottom} = band;
   const centerBoundary = (edge: number[]) => edge[Math.floor(edge.length / 2)];
   const fadeIn = index === 0 ? 0 : 100 * (centerBoundary(floor.upperEdge) - top) / (bottom - top);
   const fadeOut = floors[index + 1] ? 100 * (centerBoundary(floors[index + 1].upperEdge) - top) / (bottom - top) : 100;
@@ -235,9 +257,9 @@ const foundationFloorWashes = watercolorCourtFoundations.floors.map((floor, inde
   };
 });
 
-function LibraryPanel({panel, nominationHref}: {
+function LibraryPanel({panel, participation}: {
   panel: typeof fullCourts
-  nominationHref: string
+  participation: ReviewParticipation
 }) {
   const classes = useStyles(styles);
   const revealed = panel === fullCourts;
@@ -251,6 +273,7 @@ function LibraryPanel({panel, nominationHref}: {
           <source media="(min-width: 1200px)" type="image/avif" srcSet={art.avif} />
           <source media="(min-width: 1200px)" srcSet={art.webp} />
           <img width={art.imageSize.width} height={art.imageSize.height} decoding="async" loading={inFoundations ? "lazy" : undefined}
+            fetchPriority={art === fullCourts ? "low" : undefined}
             src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={art.alt} />
         </picture>
       </div>
@@ -271,8 +294,9 @@ function LibraryPanel({panel, nominationHref}: {
       <section key={painting.year} data-court-floor={painting.year} aria-label={`The ${painting.year} library`}>
         {(revealed || inFoundations) &&
           <div aria-hidden="true" className={classNames(classes.floorHit, classes.floorLayer)} style={entrance} />}
-        {painting.inscription && painting.year !== 'basement' &&
-          <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />}
+        {painting.inscription && painting.year !== 'basement' && (painting.year > CURRENT_YEAR
+          ? <PaintedYearEntrance year={painting.year} style={boundsStyle(painting.inscription, panel)} />
+          : <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />)}
         {floor.exhibits.map((exhibit, index) => {
           const bounds = painting.exhibits[index];
           const targets = revealed && painting.year === 2021 && exhibit.href === '/posts/SWxnP5LZeJzuT3ccd'
@@ -280,15 +304,16 @@ function LibraryPanel({panel, nominationHref}: {
           return targets.map(target => <ReviewLibraryExhibitLink key={exhibit.href + target[0]} exhibit={exhibit}
             style={boundsStyle(target, panel)} horizontalPosition={target[0] / panel.width} />);
         })}
-        <WatercolorCourtEntrances year={painting.year} panelHeight={panel.height} nominationHref={nominationHref} foundations={inFoundations} />
+        <WatercolorCourtEntrances year={painting.year} panelHeight={panel.height} participation={participation} foundations={inFoundations} />
       </section>)}
   </div>;
 }
 
-export default function ReviewLibraryPainting({revealed, nominationHref, showFoundations}: {
+export default function ReviewLibraryPainting({revealed, retained, participation, showFoundations}: {
   revealed: boolean
+  retained: boolean
   showFoundations: boolean
-  nominationHref: string
+  participation: ReviewParticipation
 }) {
   const classes = useStyles(styles);
   const [foundationsVisited, setFoundationsVisited] = useState(false);
@@ -298,20 +323,21 @@ export default function ReviewLibraryPainting({revealed, nominationHref, showFou
     '--court-edge-fade': edgeFade,
     '--court-bottom-fade': revealed ? 'var(--review-library-bottom-fade)' : 'linear-gradient(black, black)',
   };
-  return <ReviewLibraryGameProvider>
+  return <>
     <div className={classNames(classes.library, revealed && classes.revealed)} style={style}>
-      <LibraryPanel panel={revealed ? fullCourts : restingCourts} nominationHref={nominationHref} />
+      <LibraryPanel panel={revealed ? fullCourts : restingCourts} participation={participation} />
     </div>
-    <footer id="review-library-footer" className={classes.footer} hidden={!revealed}>
+    <footer className={classNames(classes.footer, classes.lowerFloors)} hidden={!retained} inert={!revealed}>
       <p>2018 was the first Review.</p>
       <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2018}>explore</ReviewLibraryExplore> the Library</p>
     </footer>
-    {revealed && showFoundations && <div
-      className={classNames(classes.library, classes.revealed, classes.foundations, !foundationsVisited && classes.unvisitedFoundations)}
+    {retained && showFoundations && <div
+      className={classNames(classes.library, classes.revealed, classes.foundations, classes.lowerFloors, !foundationsVisited && classes.unvisitedFoundations)}
+      inert={!revealed}
       onPointerEnter={visitFoundations}
       onFocus={visitFoundations}
     >
-      <LibraryPanel panel={foundations} nominationHref={nominationHref} />
+      <LibraryPanel panel={foundations} participation={participation} />
     </div>}
-  </ReviewLibraryGameProvider>;
+  </>;
 }

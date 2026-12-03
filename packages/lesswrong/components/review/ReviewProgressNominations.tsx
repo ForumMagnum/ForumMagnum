@@ -63,23 +63,10 @@ export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
     reviewYear: ReviewYear
   }) => {
   const classes = useStyles(styles);
-    const currentUser = useCurrentUser()
-  const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
-    variables: {
-      selector: { reviews: { userId: currentUser?._id, reviewYear } },
-      limit: TARGET_REVIEWS_NUM,
-      enableTotal: true,
-    },
-    skip: !currentUser,
-    notifyOnNetworkStatusChange: true,
-  });
+    const totalReviews = useWrittenReviewCount(reviewYear)
 
-  const reviewsResults = data?.comments?.results;
-  const reviewsTotalCount = data?.comments?.totalCount;
-
-    const totalReviews = reviewsTotalCount ?? 0
-
-    const uncheckedReviews = TARGET_REVIEWS_NUM - Math.min(totalReviews, TARGET_REVIEWS_NUM)
+    const checkedReviews = Math.min(totalReviews, TARGET_REVIEWS_NUM)
+    const uncheckedReviews = TARGET_REVIEWS_NUM - checkedReviews
 
     const reviewsTooltip = <div>
       {totalReviews < TARGET_REVIEWS_NUM && <>
@@ -90,9 +77,7 @@ export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
 
     return <LWTooltip title={reviewsTooltip} placement="top">
         <div className={classes.root}>
-          {reviewsResults?.map(review => {
-          return <div className={classes.reviewIcon} key={review._id}/>
-        })}
+          {range(0, checkedReviews).map(a => <div className={classes.reviewIcon} key={a}/>)}
         {range(0, uncheckedReviews).map(a => <div className={classes.emptyReviewIcon} key={a}/>) }
         </div>
       </LWTooltip>

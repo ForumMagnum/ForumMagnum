@@ -20,7 +20,7 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     position: 'absolute', inset: 0, display: 'block', pointerEvents: 'auto',
     cursor: wandererCursor('wanderer.svg'),
     '@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)': {
-      '&:hover': { animation: '$swingLantern 1.2s steps(1, end) infinite' },
+      '&:hover': { animation: '$reviewLibrarySwingLantern 1.2s steps(1, end) infinite' },
     },
     '& span': { opacity: 0, position: 'absolute', left: '5%', top: '45%', padding: '6px 12px', borderRadius: 2,
       font: '15px Georgia, serif', color: theme.palette.text.primary, background: theme.palette.background.paper },
@@ -31,7 +31,7 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     position: 'fixed', inset: 0, width: '100%', maxWidth: 'none', height: '100dvh', maxHeight: 'none',
     margin: 0, padding: 0, border: 0, overflow: 'hidden', background: theme.palette.background.paper,
     color: theme.palette.text.primary, '&::backdrop': { background: 'transparent' },
-    '&[open]': { animation: `$wash ${washMs}ms ease-in both` },
+    '&[open]': { animation: `$reviewLibraryWash ${washMs}ms ease-in both` },
     '@media (prefers-reduced-motion: reduce)': { '&[open]': { animationDuration: '1ms' } },
   },
   frame: {
@@ -51,21 +51,21 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
   marks: { display: 'flex', gap: 14 },
   mark: {
     width: 11, height: 11, border: '1px solid currentColor', transform: 'rotate(45deg)', opacity: .25,
-    animation: '$pulse 1.2s ease-in-out infinite',
+    animation: '$reviewLibraryPulse 1.2s ease-in-out infinite',
     '&:nth-child(2)': { animationDelay: '.2s' },
     '&:nth-child(3)': { animationDelay: '.4s' },
     '@media (prefers-reduced-motion: reduce)': { animation: 'none', opacity: .6 },
   },
-  '@keyframes swingLantern': {
+  '@keyframes reviewLibrarySwingLantern': {
     '0%, 50%, 100%': { cursor: wandererCursor('wanderer.svg') },
     '25%': { cursor: wandererCursor('wanderer-forward.png') },
     '75%': { cursor: wandererCursor('wanderer-back.png') },
   },
-  '@keyframes wash': {
+  '@keyframes reviewLibraryWash': {
     from: { backgroundColor: theme.palette.greyAlpha(0), backdropFilter: 'blur(0px)' },
     to: { backgroundColor: theme.palette.background.paper, backdropFilter: 'blur(14px)' },
   },
-  '@keyframes pulse': {
+  '@keyframes reviewLibraryPulse': {
     '0%, 100%': { opacity: .25, transform: 'rotate(45deg) scale(.8)' },
     '50%': { opacity: 1, transform: 'rotate(45deg) scale(1)', background: 'currentColor' },
   },
@@ -203,6 +203,11 @@ function keepPendingEntry(href: string) {
 }
 
 const LibraryGameContext = createContext<(href: string, clicked?: ClickedPanel) => void>(() => {});
+const LibraryGameOpenContext = createContext(false);
+
+export function useLibraryGameOpen() {
+  return useContext(LibraryGameOpenContext);
+}
 
 function useEnterLibraryGame() {
   return useContext(LibraryGameContext);
@@ -244,7 +249,7 @@ export function ReviewLibraryGameProvider({children}: {children: React.ReactNode
     returnFocus.current?.focus({preventScroll: true});
   }, []);
   return <LibraryGameContext.Provider value={enter}>
-    {children}
+    <LibraryGameOpenContext.Provider value={!!entry}>{children}</LibraryGameOpenContext.Provider>
     {entry && <GameDialog entry={entry} onReturn={returnToPainting} />}
   </LibraryGameContext.Provider>;
 }

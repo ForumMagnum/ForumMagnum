@@ -6,11 +6,14 @@ import { reviewWinnerSectionsInfo } from '@/lib/reviewWinnerSections';
 import LWTooltip from '@/components/common/LWTooltip';
 import { Link } from '@/lib/reactRouterWrapper';
 import { getAllPostsUrl, usePrefetchAllTimePosts } from '@/components/posts/usePrefetchAllTimePosts';
+import { ALL_TIME_POSTS_LIMIT } from '@/components/posts/allPostsQueryParams';
 import type { LibraryExhibit } from './reviewLibraryExhibits';
+import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 
 const ink = '#2b2520';
 const hoverHighlight = 'var(--review-library-hover-highlight, 1)';
 const serif = 'ETBookRoman, warnock-pro, Palatino, "Palatino Linotype", Georgia, serif';
+const focusRing = { outline: '2px solid #fff4bb', boxShadow: '0 0 0 3px #5b4733' };
 const gillSans = 'gill-sans-nova, "Gill Sans", "Gill Sans MT", sans-serif';
 
 const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
@@ -18,7 +21,7 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
     position: 'absolute', zIndex: 1, transform: 'translate(-50%, -50%)',
     display: 'block', borderRadius: '35%', textDecoration: 'none',
     '&:hover, &:focus-visible': { zIndex: 3, opacity: 1, outline: 'none' },
-    '&:focus-visible': { outline: '2px solid #fff4bb', boxShadow: '0 0 0 3px #5b4733' },
+    '&:focus-visible': focusRing,
   },
   year: {
     zIndex: 2,
@@ -30,7 +33,7 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
       opacity: 0, transition: 'opacity 60ms',
     },
     '&:hover::before, &:has(:focus-visible)::before': { opacity: hoverHighlight },
-    '& a:focus-visible': { outline: '2px solid #fff4bb', boxShadow: '0 0 0 3px #5b4733' },
+    '& a:focus-visible': focusRing,
     '@media (prefers-reduced-motion: reduce)': { '&::before': { transition: 'none' } },
   },
   fill: { display: 'block', width: '100%', height: '100%', borderRadius: 'inherit' },
@@ -80,9 +83,9 @@ function yearDestination(year: number) {
     return { href: `/bestoflesswrong?year=${year}&category=all#year-category-section`, label: `Best of LessWrong ${year}` };
   }
   const allPostsQuery = {
-    after: `${year}-01-01`, before: `${year + 1}-01-01`, timeframe: 'allTime', filter: 'all', sortedBy: 'topAdjusted', limit: '50',
+    after: `${year}-01-01`, before: `${year + 1}-01-01`, timeframe: 'allTime', filter: 'all', sortedBy: 'topAdjusted',
   };
-  return { href: getAllPostsUrl(allPostsQuery), label: `Top 50 posts of ${year} by adjusted karma`, allPostsQuery };
+  return { href: getAllPostsUrl(allPostsQuery), label: `Top ${ALL_TIME_POSTS_LIMIT} posts of ${year} by adjusted karma`, allPostsQuery };
 }
 
 function categoryLabel(category: LibraryExhibit['category']): string | undefined {
@@ -116,6 +119,13 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition}: {
       <span className={classes.byline}>by {exhibit.byline}</span>
     </span>
   </a>;
+}
+
+export function PaintedYearEntrance({year, style}: {year: number, style: React.CSSProperties}) {
+  const classes = useStyles(styles);
+  return <span className={classNames(classes.hotspot, classes.year)} style={style}>
+    <ReviewLibraryExplore floor={year} />
+  </span>;
 }
 
 export function PaintedYearLink({year, style}: {year: number, style: React.CSSProperties}) {

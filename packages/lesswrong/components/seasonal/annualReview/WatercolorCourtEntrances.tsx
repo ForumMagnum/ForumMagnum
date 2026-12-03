@@ -6,6 +6,11 @@ import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 import { courtBandStyle, watercolorCourtsPainting, type PaintedFloor } from './watercolorCourtsPainting';
 import { foundationPaperInset, foundationSourceWidth, foundationStairs, watercolorCourtFoundations } from './watercolorCourtFoundations';
 
+export interface ReviewParticipation {
+  href: string
+  label: string
+}
+
 interface PaintedRegion {
   top: number
   bottom: number
@@ -214,17 +219,17 @@ function CourtRegion({region, panelHeight, panelWidth = watercolorCourtsPainting
   </>;
 }
 
-export default function WatercolorCourtEntrances({year, panelHeight, nominationHref, foundations}: {
+export default function WatercolorCourtEntrances({year, panelHeight, participation, foundations}: {
   year: PaintedFloor['year']
   panelHeight: number
-  nominationHref: string
+  participation: ReviewParticipation
   foundations: boolean
 }) {
   const classes = useStyles(styles);
   const panelStairs = foundations ? foundationStairs : stairs;
   return <>
     {year === 2025 && <CourtRegion region={tables} panelHeight={panelHeight} className={classNames(classes.region, classes.table)}>
-      <Link to={nominationHref} aria-label="Nominate posts for the 2025 Review" />
+      <Link to={participation.href} aria-label={participation.label} />
     </CourtRegion>}
     {panelStairs.filter(stair => stair.year === year).map(stair =>
       <CourtRegion key={stair.top} region={stair} panelHeight={panelHeight}
