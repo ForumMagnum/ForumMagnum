@@ -58,7 +58,7 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
   courtBackdrop: { zIndex: -2 },
-  stairPainting: { position: 'absolute', left: 0, top: 0, pointerEvents: 'none' },
+  courtOverlay: { position: 'absolute', left: 0, top: 0, pointerEvents: 'none' },
   strip: { position: 'relative', height: '100%', maskImage: leftEdgeFade },
   mutedBackground: {
     position: 'absolute', inset: 0, backgroundColor: 'var(--page-background)',
@@ -78,9 +78,9 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
     '& a:hover, & a:focus-visible': { '--offset-exhibit-image': 'var(--offset-panel-image)' },
   },
   entrance: { position: 'absolute', left: 0, right: 0 },
-  courtFloorHit: { zIndex: -1 },
+  courtFloorLayer: { zIndex: -1 },
   courtFloorWash: {
-    position: 'absolute', left: 0, right: 0, zIndex: -1, pointerEvents: 'none',
+    position: 'absolute', left: 0, right: 0, pointerEvents: 'none',
     backgroundColor: 'var(--page-background)',
     maskImage: 'url("/annual-review/2025/watercolor-courts/floor-washes.webp"), var(--review-library-bottom-fade)',
     maskSize: '100% var(--wash-atlas-height), 100% var(--paint-height)',
@@ -92,8 +92,16 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
       backgroundSize: '100% var(--paint-height)', backgroundPosition: 'center var(--paint-position)',
       filter: 'saturate(.5)', opacity: .75,
     },
-    '@media (hover: hover)': { 'section:hover > &': { visibility: 'visible', opacity: 1, transitionDelay: '0s' } },
-    '$panel:not(:hover) section:has(:focus-visible) > &': { visibility: 'visible', opacity: 1, transitionDelay: '0s' },
+    '@media (hover: hover)': {
+      ...Object.fromEntries(watercolorCourtsPainting.floors.map(({year}) => [
+        `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${year}"]`,
+        { visibility: 'visible', opacity: 1, transitionDelay: '0s' },
+      ])),
+    },
+    ...Object.fromEntries(watercolorCourtsPainting.floors.map(({year}) => [
+      `$panel:not(:hover):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${year}"]`,
+      { visibility: 'visible', opacity: 1, transitionDelay: '0s' },
+    ])),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
   offsetPainting: {
@@ -301,8 +309,11 @@ const courtFloorWashes = watercolorCourtsPainting.floors.map((floor, index, floo
   const top = Math.max(0, Math.min(...floor.upperEdge) - courtWashFeather);
   const bottom = Math.min(height, Math.max(...lowerEdge) + courtWashFeather);
   return {
-    ...courtBandStyle(top, bottom, height),
-    '--wash-atlas-height': `${100 * floors.length}%`, '--wash-atlas-position': `${100 * index / (floors.length - 1)}%`,
+    year: floor.year,
+    style: {
+      ...courtBandStyle(top, bottom, height),
+      '--wash-atlas-height': `${100 * floors.length}%`, '--wash-atlas-position': `${100 * index / (floors.length - 1)}%`,
+    },
   };
 });
 const hangingGalleries = registerPanel({
@@ -352,17 +363,22 @@ function LibraryPanel({panel, paintings, renderEntrance, loading = 'eager', arch
           style={{maskImage: `url("${art.backgroundMaskPath}")`}} />}
       </div>
     </div>)}
-    {paintings && <div aria-hidden="true">{paintings.map(art =>
-      <div key={art.imagePath} className={classNames(classes.stairPainting, classes.crossfadePainting)}
-        style={art.style} aria-hidden={art !== panel || undefined}>
-        <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} />
-      </div>)}</div>}
-    {panel.regions.map(({painting, floor, entrance}, index) =>
-      <section key={painting.year} aria-label={painting.year === 'basement' ? 'Eliezer Yudkowsky’s early influences' : `The ${painting.year} library`}>
-        {panel === galleryPaintings[7] && <>
-          <div aria-hidden="true" className={classes.courtFloorWash} style={courtFloorWashes[index]} />
-          <div aria-hidden="true" className={classNames(classes.entrance, classes.courtFloorHit)} style={entrance} />
-        </>}
+    {paintings && <div aria-hidden="true">
+      <div className={classNames(classes.courtOverlay, classes.crossfadePainting, classes.courtFloorLayer)}
+        style={galleryPaintings[7].style} aria-hidden={panel !== galleryPaintings[7] || undefined}>
+        {courtFloorWashes.map(({year, style}) =>
+          <div key={year} data-floor-wash={year} className={classes.courtFloorWash} style={style} />)}
+      </div>
+      {paintings.map(art =>
+        <div key={art.imagePath} className={classNames(classes.courtOverlay, classes.crossfadePainting)}
+          style={art.style} aria-hidden={art !== panel || undefined}>
+          <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} />
+        </div>)}
+    </div>}
+    {panel.regions.map(({painting, floor, entrance}) =>
+      <section key={painting.year} data-court-floor={paintings ? painting.year : undefined} aria-label={painting.year === 'basement' ? 'Eliezer Yudkowsky’s early influences' : `The ${painting.year} library`}>
+        {panel === galleryPaintings[7] &&
+          <div aria-hidden="true" className={classNames(classes.entrance, classes.courtFloorLayer)} style={entrance} />}
         {typeof painting.year === 'number' && painting.inscription &&
           <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />}
         {floor.exhibits.map((exhibit, index) => {
