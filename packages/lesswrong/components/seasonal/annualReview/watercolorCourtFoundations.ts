@@ -2,7 +2,7 @@ import type { PaintedFloor } from './watercolorCourtsPainting';
 
 export const watercolorCourtFoundations = {
   width: 983,
-  height: 4426,
+  height: 4271,
   floors: [
     {
       year: 2017, upperEdge: Array<number>(10).fill(0), inscription: [829, 320, 81, 49],
