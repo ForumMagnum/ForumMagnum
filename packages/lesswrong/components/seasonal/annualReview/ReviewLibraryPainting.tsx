@@ -53,7 +53,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     maskSize: '100% var(--wash-atlas-height), 100% var(--paint-height)',
     maskPosition: 'center var(--wash-atlas-position), center var(--paint-position)',
     maskRepeat: 'no-repeat', maskComposite: 'intersect',
-    visibility: 'hidden', opacity: 0, transition: 'opacity 220ms ease-out, visibility 0s 220ms',
+    visibility: 'hidden', opacity: 0, transition: 'opacity 550ms ease-out, visibility 0s 550ms',
     '&::before': {
       content: '""', position: 'absolute', inset: 0, backgroundImage: 'var(--review-library-painting-image)',
       backgroundSize: '100% var(--paint-height)', backgroundPosition: 'center var(--paint-position)',
@@ -135,12 +135,10 @@ const restingCourts = registerPanel({
 });
 const paintings = [restingCourts, fullCourts];
 const rightMirror: PaintedBounds = [865, 1994, 52, 88];
-const washFeather = 64;
 const floorWashes = watercolorCourtsPainting.floors.map((floor, index, floors) => {
   const {height} = watercolorCourtsPainting;
-  const lowerEdge = floors[index + 1]?.upperEdge ?? [height];
-  const top = Math.max(0, Math.min(...floor.upperEdge) - washFeather);
-  const bottom = Math.min(height, Math.max(...lowerEdge) + washFeather);
+  const top = Math.min(...(floors[index - 1]?.upperEdge ?? floor.upperEdge));
+  const bottom = Math.max(...(floors[index + 2]?.upperEdge ?? [height]));
   return {
     year: floor.year,
     style: {
