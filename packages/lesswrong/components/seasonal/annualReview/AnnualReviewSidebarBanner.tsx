@@ -8,6 +8,7 @@ import LoginPopup from '@/components/users/LoginPopup';
 import { 
   REVIEW_YEAR, 
   getReviewTitle, 
+  getReviewLink,
   getReviewPhase, 
   getReviewStart,
   getNominationPhaseEnd, 
@@ -19,8 +20,7 @@ import {
   reviewPostPath,
   type ReviewPhase,
 } from '@/lib/reviewUtils';
-import { allPostsParams } from '@/lib/collections/posts/helpers';
-import qs from 'qs';
+import { getNominatePostsLink } from '@/lib/collections/posts/helpers';
 import moment from 'moment';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { breakpoints } from '@/lib/breakpoints';
@@ -190,8 +190,8 @@ interface PhaseConfig {
   getButtonLink: () => string;
 }
 
-const nominatePostsLink = `/nominatePosts/${REVIEW_YEAR}?${qs.stringify(allPostsParams(REVIEW_YEAR))}`;
-const reviewPostsLink = `/reviewVoting`;
+const nominatePostsLink = getNominatePostsLink(REVIEW_YEAR);
+const reviewPostsLink = getReviewLink(REVIEW_YEAR);
 
 const phaseConfigs: Partial<Record<ReviewPhase, PhaseConfig>> = {
   NOMINATIONS: {
