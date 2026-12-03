@@ -183,21 +183,13 @@ export function reviewIsActive(): boolean {
   return getReviewPhase() !== "COMPLETE" && getReviewPhase() !== "UNSTARTED"
 }
 
-const inProgressReviewPhases = new TupleSet(['NOMINATIONS', 'REVIEWS', 'VOTING'] as const);
-export type InProgressReviewPhase = UnionOf<typeof inProgressReviewPhases>;
+const reviewLibraryPhases = new TupleSet(['NOMINATIONS', 'REVIEWS', 'VOTING'] as const);
+export type ReviewLibraryPhase = UnionOf<typeof reviewLibraryPhases>;
 
-export function getInProgressReviewPhase(): InProgressReviewPhase | null {
-  const phase = getReviewPhase();
-  return inProgressReviewPhases.has(phase) ? phase : null;
-}
-
-export function reviewIsInProgress(): boolean {
-  return getInProgressReviewPhase() !== null;
-}
-
-export function getReviewLibraryPhase(pathname: string, forumType: ForumTypeString): InProgressReviewPhase | null {
+export function getReviewLibraryPhase(pathname: string, forumType: ForumTypeString): ReviewLibraryPhase | null {
   if (forumType !== 'LessWrong' || !isHomeRoute(pathname, forumType)) return null;
-  return getInProgressReviewPhase();
+  const phase = getReviewPhase();
+  return reviewLibraryPhases.has(phase) ? phase : null;
 }
 
 export function eligibleToNominate (currentUser: UsersCurrent|DbUser|null) {

@@ -1,5 +1,5 @@
 "use client";
-import { getReviewLibraryPhase, type InProgressReviewPhase } from '@/lib/reviewUtils';
+import { getReviewLibraryPhase, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { use } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -21,7 +21,7 @@ import { breakpoints } from '@/lib/breakpoints';
 const SunshineSidebar = dynamic(() => import("../sunshineDashboard/SunshineSidebar"), { ssr: false });
 const ReviewLibraryBanner = dynamic(() => import("../seasonal/annualReview/ReviewLibraryBanner"));
 
-function getIconOnlyNavigationMode(isLW: boolean, reviewLibraryPhase: InProgressReviewPhase | null): IconOnlyNavigationMode | undefined {
+function getIconOnlyNavigationMode(isLW: boolean, reviewLibraryPhase: ReviewLibraryPhase | null): IconOnlyNavigationMode | undefined {
   if (!isLW) return undefined;
   return reviewLibraryPhase ? 'besideWideBanner' : 'standard';
 }

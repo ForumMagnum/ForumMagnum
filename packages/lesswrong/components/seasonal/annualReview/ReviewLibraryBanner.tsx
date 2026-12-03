@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { getReviewLink, REVIEW_YEAR, reviewPostPath, type InProgressReviewPhase } from '@/lib/reviewUtils';
+import { getReviewLink, REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { getNominatePostsLink } from '@/lib/collections/posts/helpers';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useCurrentUser } from '@/components/common/withUser';
@@ -241,7 +241,7 @@ function useCourtsReveal(held: boolean) {
   return {rail, revealed, retained, visited};
 }
 
-function ReviewLibraryRail({phase}: {phase: InProgressReviewPhase}) {
+function ReviewLibraryRail({phase}: {phase: ReviewLibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
@@ -270,7 +270,7 @@ function ReviewLibraryRail({phase}: {phase: InProgressReviewPhase}) {
   </AnalyticsContext>;
 }
 
-export default function ReviewLibraryBanner({phase}: {phase: InProgressReviewPhase}) {
+export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}) {
   const wideEnough = useIsAboveScreenWidth(REVIEW_LIBRARY_MIN_WIDTH);
   if (!wideEnough) return null;
   return <ReviewLibraryGameProvider>
