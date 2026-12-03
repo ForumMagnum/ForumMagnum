@@ -2,6 +2,7 @@ import React from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { allPostsParams } from '@/lib/collections/posts/helpers';
+import { useLocation } from '@/lib/routeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
@@ -65,6 +66,8 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
       content: '""', position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
       background: `radial-gradient(ellipse 50cqw 120px at 48% calc(${introTop} + 68px), ${paperWash(.78)} 0%, ${paperWash(.66)} 45%, ${paperWash(.34)} 72%, ${paperWash(.1)} 90%, transparent)`,
     },
+  },
+  hoverFade: {
     '&::after': {
       content: '""', position: 'absolute', top: fadeStart, bottom: 0, width: '100%', zIndex: 4, pointerEvents: 'none',
       background: `linear-gradient(to bottom, transparent, var(--page-background) calc(${fadeEnd} - ${fadeStart}))`,
@@ -136,9 +139,22 @@ function VotingProgress() {
   return <ProgressDiamonds count={useReviewVoteCount(REVIEW_YEAR)} goal={TARGET_REVIEW_VOTING_NUM} />;
 }
 
+function getReviewArtVariant(value: string | undefined) {
+  switch (value) {
+    case '2':
+    case 'reading-rooms': return 2;
+    case '3':
+    case 'watercolor-archive': return 3;
+    case '4': return 4;
+    default: return 1;
+  }
+}
+
 export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
+  const { query } = useLocation();
+  const variant = getReviewArtVariant(query.reviewArt);
   const { openDialog } = useDialog();
   const wideEnough = useIsAboveScreenWidth(minimumWidth);
   const config = phases[phase];
@@ -158,8 +174,8 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
           <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
         </LWTooltip>
       </header>
-      <div className={classes.library}>
-        <OffsetReviewLibrary nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
+      <div className={classNames(classes.library, variant !== 4 && classes.hoverFade)}>
+        <OffsetReviewLibrary variant={variant} nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
       </div>
     </aside>
   </AnalyticsContext>;

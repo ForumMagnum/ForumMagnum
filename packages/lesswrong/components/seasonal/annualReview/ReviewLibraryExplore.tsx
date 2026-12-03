@@ -10,10 +10,17 @@ import LoginPopup from '@/components/users/LoginPopup';
 
 const reviewLibraryGameOrigin = "https://lesswrong-explore.vercel.app";
 
+function wandererCursor(image: 'wanderer.svg' | 'wanderer-forward.png' | 'wanderer-back.png') {
+  return `url("/annual-review/2025/${image}") 15 27, pointer`;
+}
+
 const styles = defineStyles('ReviewLibraryExplore', theme => ({
   entrance: {
     position: 'absolute', inset: 0, display: 'block', pointerEvents: 'auto',
-    cursor: 'url("/annual-review/2025/wanderer.svg") 15 27, pointer',
+    cursor: wandererCursor('wanderer.svg'),
+    '@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)': {
+      '&:hover': { animation: '$swingLantern 1.2s steps(1, end) infinite' },
+    },
     '& span': { opacity: 0, position: 'absolute', left: '5%', top: '45%', padding: '6px 12px', borderRadius: 2,
       font: '15px Georgia, serif', color: theme.palette.text.primary, background: theme.palette.background.paper },
     '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: -2 },
@@ -49,6 +56,11 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     '&:nth-child(2)': { animationDelay: '.2s' },
     '&:nth-child(3)': { animationDelay: '.4s' },
     '@media (prefers-reduced-motion: reduce)': { animation: 'none', opacity: .6 },
+  },
+  '@keyframes swingLantern': {
+    '0%, 50%, 100%': { cursor: wandererCursor('wanderer.svg') },
+    '25%': { cursor: wandererCursor('wanderer-forward.png') },
+    '75%': { cursor: wandererCursor('wanderer-back.png') },
   },
   '@keyframes appear': { from: { opacity: 0 }, to: { opacity: 1 } },
   '@keyframes pulse': {

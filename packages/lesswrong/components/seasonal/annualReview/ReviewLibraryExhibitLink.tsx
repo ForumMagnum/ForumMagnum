@@ -8,6 +8,7 @@ import { Link } from '@/lib/reactRouterWrapper';
 import type { LibraryExhibit } from './reviewLibraryExhibits';
 
 const ink = '#2b2520';
+const hoverHighlight = 'var(--review-library-hover-highlight, 1)';
 const serif = 'ETBookRoman, warnock-pro, Palatino, "Palatino Linotype", Georgia, serif';
 const gillSans = 'gill-sans-nova, "Gill Sans", "Gill Sans MT", sans-serif';
 
@@ -27,7 +28,7 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
       maskImage: 'radial-gradient(closest-side, #000 55%, transparent)',
       opacity: 0, transition: 'opacity 60ms',
     },
-    '&:hover::before, &:has(:focus-visible)::before': { opacity: 1 },
+    '&:hover::before, &:has(:focus-visible)::before': { opacity: hoverHighlight },
     '& a:focus-visible': { outline: '2px solid #fff4bb', boxShadow: '0 0 0 3px #5b4733' },
     '@media (prefers-reduced-motion: reduce)': { '&::before': { transition: 'none' } },
   },
@@ -38,9 +39,9 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
       background: 'radial-gradient(ellipse, rgba(253,222,141,.5), rgba(255,227,143,.23) 45%, transparent 74%)',
       opacity: 0, transition: 'opacity 60ms',
     },
-    '&:hover::before, &:focus-visible::before': { opacity: 1 },
+    '&:hover::before, &:focus-visible::before': { opacity: hoverHighlight },
     '&:hover $caption, &:focus-visible $caption': { opacity: 1, visibility: 'visible', transition: 'none' },
-    '&:hover $reveal, &:focus-visible $reveal': { opacity: 1 },
+    '&:hover $reveal, &:focus-visible $reveal': { opacity: hoverHighlight },
     '@media (prefers-reduced-motion: reduce)': { '&::before, & $caption': { transition: 'none' } },
   },
   caption: {
@@ -57,7 +58,7 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
     maskImage: 'radial-gradient(closest-side, #000 58%, transparent)',
     opacity: 0, transition: 'opacity 60ms',
   },
-  revealedPainting: { position: 'absolute', backgroundSize: '100% 100%' },
+  revealedPainting: { position: 'absolute', backgroundSize: '100% 100%', maskImage: 'var(--review-library-bottom-fade)' },
   alignLeft: { left: 0, transform: 'none' },
   alignRight: { left: 'auto', right: 0, transform: 'none' },
   kicker: {

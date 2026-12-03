@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { useLocation } from '@/lib/routeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
 import { reviewPostPath } from '@/lib/reviewUtils';
 import { archiveFloorPitch, archiveWatercolorPainting } from './archiveWatercolorPainting';
@@ -41,20 +40,37 @@ const archivePostIds = libraryFloors.flatMap(floor => floor.exhibits)
 
 const styles = defineStyles('OffsetReviewLibrary', theme => ({
   painting: {
-    position: 'absolute', inset: 0, pointerEvents: 'none',
+    position: 'absolute', inset: 0, pointerEvents: 'none', maskImage: 'var(--review-library-bottom-fade)',
     '& picture, & img': { display: 'block', width: '100%' },
     '& img': { height: 'auto' },
   },
-  strip: { maskImage: leftEdgeFade },
+  strip: { position: 'relative', height: '100%', maskImage: leftEdgeFade },
+  mutedBackground: {
+    position: 'absolute', inset: 0, backgroundColor: 'var(--page-background)',
+    maskImage: 'url("/annual-review/2025/reading-rooms/upper-galleries-background.svg")',
+    maskSize: '100% 100%', maskRepeat: 'no-repeat',
+    opacity: 0, transition: 'opacity 1s ease-in-out',
+    '&::before': {
+      content: '""', position: 'absolute', inset: 0, backgroundImage: 'var(--offset-panel-image)',
+      backgroundSize: '100% 100%', filter: 'saturate(.18)', opacity: .55,
+    },
+    '@media (hover: hover)': { '$panel:hover &': { opacity: 1 } },
+    '$panel:has(:focus-visible) &': { opacity: 1 },
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
   panel: {
+    '--review-library-bottom-fade': 'linear-gradient(to bottom, black calc(100% - 200px), transparent 100%)',
     position: 'relative',
     '& a:hover, & a:focus-visible': { '--offset-exhibit-image': 'var(--offset-panel-image)' },
   },
   entrance: { position: 'absolute', left: 0, right: 0 },
   offsetPainting: {
-    overflowX: 'clip',
-    '& > $panel': { transform: 'translateX(75px)' },
-    '& $strip': { maskPosition: '-50px 0', maskRepeat: 'no-repeat' },
+    overflowX: 'clip', '--review-library-left-fade-offset': '-50px',
+    '& > $panel': { transform: 'translateX(var(--review-library-offset-x, 75px))' },
+  },
+  shortPainting: {
+    position: 'relative', top: -50, marginBottom: -50,
+    '--review-library-offset-x': '25px', '--review-library-hover-highlight': '0',
   },
   foundationsReveal: {
     position: 'relative', zIndex: 5, opacity: 0, transition: 'opacity 700ms ease-out',
@@ -186,12 +202,15 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: 
   const classes = useStyles(styles);
   return <div className={classes.panel} style={panel.style}>
     <div className={classes.painting}>
-      <picture className={classes.strip} style={{maskImage: panel.maskImage}}>
-        <source media="(min-width: 1200px)" type="image/avif" srcSet={panel.avif} />
-        <source media="(min-width: 1200px)" srcSet={panel.webp} />
-        <img width={panel.width} height={panel.height} decoding="async" loading={loading} onLoad={onImageSettled} onError={onImageSettled}
-          src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={panel.alt} />
-      </picture>
+      <div className={classes.strip} style={{maskImage: panel.maskImage}}>
+        <picture>
+          <source media="(min-width: 1200px)" type="image/avif" srcSet={panel.avif} />
+          <source media="(min-width: 1200px)" srcSet={panel.webp} />
+          <img width={panel.width} height={panel.height} decoding="async" loading={loading} onLoad={onImageSettled} onError={onImageSettled}
+            src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={panel.alt} />
+        </picture>
+        {panel === upperGalleries && <div aria-hidden="true" className={classes.mutedBackground} />}
+      </div>
     </div>
     {panel.regions.map(({painting, floor, entrance}) =>
       <section key={painting.year} aria-label={painting.year === 'basement' ? 'Eliezer Yudkowsky’s early influences' : `The ${painting.year} library`}>
@@ -209,24 +228,12 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: 
   </div>;
 }
 
-function getReviewArtVariant(value: string | undefined) {
-  switch (value) {
-    case '2':
-    case 'reading-rooms': return 2;
-    case '3':
-    case 'watercolor-archive': return 3;
-    case '4': return 4;
-    default: return 1;
-  }
-}
-
-export default function OffsetReviewLibrary({nominationHref, onNominate}: {
+export default function OffsetReviewLibrary({variant, nominationHref, onNominate}: {
+  variant: 1 | 2 | 3 | 4
   nominationHref: string
   onNominate: React.MouseEventHandler<HTMLAnchorElement>
 }) {
   const classes = useStyles(styles);
-  const { query } = useLocation();
-  const variant = getReviewArtVariant(query.reviewArt);
   const [expanded, setExpanded] = useState(false);
   const [foundationsReady, setFoundationsReady] = useState(false);
   const { data } = useQuery(archiveKarmaQuery, {
@@ -244,7 +251,7 @@ export default function OffsetReviewLibrary({nominationHref, onNominate}: {
   }
 
   if (variant === 4) return <ReviewLibraryGameProvider>
-    <div className={classes.offsetPainting}><LibraryPanel panel={upperGalleries} /></div>
+    <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={upperGalleries} /></div>
   </ReviewLibraryGameProvider>;
 
   if (variant === 1) return <ReviewLibraryGameProvider>
