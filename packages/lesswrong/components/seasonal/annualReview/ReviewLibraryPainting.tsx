@@ -32,6 +32,7 @@ const foundationImageSize = {width: 1100, height: 3474};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
 const foundationEdgeFade = 'linear-gradient(to right, transparent, black 7%)';
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
+const crossfadeTransition = 'opacity 1500ms ease-in-out';
 const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s'};
 
 const styles = defineStyles('ReviewLibraryPainting', theme => ({
@@ -44,10 +45,16 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     '--review-library-hover-highlight': '1',
   },
   crossfade: {
-    position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none', transition: 'opacity 1500ms ease-in-out',
+    position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none', transition: crossfadeTransition,
     '&[aria-hidden="true"]': { opacity: 0 },
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
+  lowerFloors: {
+    transition: crossfadeTransition, animation: '$fadeIn 1500ms ease-in-out',
+    '&[inert]': { opacity: 0 },
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none', animation: 'none' },
+  },
+  '@keyframes fadeIn': { from: { opacity: 0 } },
   painting: {
     zIndex: -2, maskImage: 'var(--review-library-bottom-fade)',
     '& picture, & img': { display: 'block', width: '100%' },
@@ -261,8 +268,9 @@ function LibraryPanel({panel, nominationHref}: {
   </div>;
 }
 
-export default function ReviewLibraryPainting({revealed, nominationHref, showFoundations}: {
+export default function ReviewLibraryPainting({revealed, retained, nominationHref, showFoundations}: {
   revealed: boolean
+  retained: boolean
   showFoundations: boolean
   nominationHref: string
 }) {
@@ -276,11 +284,11 @@ export default function ReviewLibraryPainting({revealed, nominationHref, showFou
     <div className={classNames(classes.library, revealed && classes.revealed)} style={style}>
       <LibraryPanel panel={revealed ? fullCourts : restingCourts} nominationHref={nominationHref} />
     </div>
-    <footer id="review-library-footer" className={classes.footer} hidden={!revealed}>
+    <footer id="review-library-footer" className={classNames(classes.footer, classes.lowerFloors)} hidden={!retained} inert={!revealed}>
       <p>2018 was the first Review.</p>
       <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2018}>explore</ReviewLibraryExplore> the Library</p>
     </footer>
-    {revealed && showFoundations && <div className={classNames(classes.library, classes.revealed, classes.foundations)}>
+    {retained && showFoundations && <div className={classNames(classes.library, classes.revealed, classes.foundations, classes.lowerFloors)} inert={!revealed}>
       <LibraryPanel panel={foundations} nominationHref={nominationHref} />
     </div>}
   </ReviewLibraryGameProvider>;

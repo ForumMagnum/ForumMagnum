@@ -127,17 +127,22 @@ function VotingProgress() {
   return <ProgressDiamonds count={useReviewVoteCount(REVIEW_YEAR)} goal={TARGET_REVIEW_VOTING_NUM} />;
 }
 
-/** Enter the full painting from its upper floors. A brief trip off the rail
- * can resume lower down if the visitor was recently in that entry area. */
+const REVEAL_GRACE_MS = 10_000;
+
+/** Enter the full painting from its upper floors. After the visitor leaves,
+ * the lower floors fade out but are `retained` in the layout for a grace
+ * period, during which returning anywhere on the rail reveals them again. */
 function useCourtsReveal(enabled: boolean) {
   const rail = useRef<HTMLElement>(null);
   const [revealed, setRevealed] = useState(false);
+  const [retained, setRetained] = useState(false);
   const [visited, setVisited] = useState(false);
 
   useEffect(() => {
     const node = rail.current;
     if (!enabled || !node) {
       setRevealed(false);
+      setRetained(false);
       return;
     }
     let pointerY: number | null = null;
@@ -146,20 +151,30 @@ function useCourtsReveal(enabled: boolean) {
     let pointerOpen = false;
     let keyboardOpen = false;
     let movedPointer = false;
-    let lastTopExit = -Infinity;
+    let wasRevealed = false;
+    let hiddenAt = -Infinity;
+    let releaseTimeout: number | undefined;
 
+    const syncRevealed = () => {
+      const open = pointerOpen || keyboardOpen;
+      if (open === wasRevealed) return;
+      wasRevealed = open;
+      window.clearTimeout(releaseTimeout);
+      setRevealed(open);
+      if (open) {
+        setRetained(true);
+      } else {
+        hiddenAt = performance.now();
+        releaseTimeout = window.setTimeout(() => setRetained(false), REVEAL_GRACE_MS);
+      }
+    };
     const update = (inside: boolean, atTop: boolean) => {
-      const now = performance.now();
       if (inTop !== atTop) {
         node.toggleAttribute('data-court-entry-hover', atTop);
-        if (inTop) lastTopExit = now;
         inTop = atTop;
       }
-      const open = inside && (atTop || pointerOpen || now - lastTopExit < 10_000);
-      if (open !== pointerOpen) {
-        pointerOpen = open;
-        setRevealed(open || keyboardOpen);
-      }
+      pointerOpen = inside && (atTop || pointerOpen || performance.now() - hiddenAt < REVEAL_GRACE_MS);
+      syncRevealed();
     };
 
     const events = new AbortController();
@@ -195,23 +210,24 @@ function useCourtsReveal(enabled: boolean) {
     node.addEventListener('focusin', event => {
       keyboardOpen = event.target instanceof HTMLElement && event.target.matches(':focus-visible');
       if (keyboardOpen) setVisited(true);
-      setRevealed(pointerOpen || keyboardOpen);
+      syncRevealed();
     }, options);
     node.addEventListener('focusout', event => {
       if (event.relatedTarget instanceof Node && node.contains(event.relatedTarget)) return;
       keyboardOpen = false;
-      setRevealed(pointerOpen);
+      syncRevealed();
     }, options);
     window.addEventListener('scroll', onViewportChange, {passive: true, ...options});
     window.addEventListener('resize', onViewportChange, options);
     window.addEventListener('blur', leave, options);
     return () => {
       events.abort();
+      window.clearTimeout(releaseTimeout);
       node.removeAttribute('data-court-entry-hover');
     };
   }, [enabled]);
 
-  return {rail, revealed, visited};
+  return {rail, revealed, retained, visited};
 }
 
 export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}) {
@@ -238,7 +254,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
         </LWTooltip>
       </header>
       <div className={classes.library}>
-        <ReviewLibraryPainting revealed={courts.revealed} showFoundations={courts.visited} nominationHref={phases.NOMINATIONS.href} />
+        <ReviewLibraryPainting revealed={courts.revealed} retained={courts.retained} showFoundations={courts.visited} nominationHref={phases.NOMINATIONS.href} />
       </div>
     </aside>
   </AnalyticsContext>;
