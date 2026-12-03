@@ -66,13 +66,22 @@ export const ReviewProgressReviews = ({reviewYear}: {
     notifyOnNetworkStatusChange: true,
   });
 
+  const { data: highlightedData } = useQuery(CommentsListWithParentMetadataMultiQuery, {
+    variables: {
+      selector: { reviews: { userId: currentUser?._id, reviewYear, minimumKarma: 10 } },
+      limit: 1,
+      enableTotal: true,
+    },
+    skip: !currentUser,
+  });
+
   const reviewsResults = data?.comments?.results;
   const totalCount = data?.comments?.totalCount;
 
   if (!reviewsResults) return null
 
   const totalReviews = totalCount || 0
-  const totalHighlightedReviews = reviewsResults.filter(review => review.baseScore && review.baseScore >= 10).length
+  const totalHighlightedReviews = highlightedData?.comments?.totalCount ?? 0
   const reviewCountMessage = totalHighlightedReviews ? `(${totalHighlightedReviews} of your reviews got 10+ karma)` : "(None with 10+ karma yet)"
 
   const uncheckedBoxes = TARGET_NUM - Math.min(totalReviews, TARGET_NUM)
