@@ -57,10 +57,10 @@ export function getReviewYearFromString(yearParam: string): ReviewYear {
   throw Error("Not a valid Review Year")
 }
 
-export function getReviewLink(year: string): string {
+export function getReviewLink(year: ReviewYear | string): string {
   // We changed our review page in 2018 and 2019. In 2020 we came up with a page
   // that we'll hopefully stick with for awhile.
-  if (year === "2018" || year === "2019") {
+  if (`${year}` === "2018" || `${year}` === "2019") {
     return `/reviews/${year}`;
   }
   return `/reviewVoting/${year}`;

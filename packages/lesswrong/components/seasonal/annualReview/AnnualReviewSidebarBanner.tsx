@@ -8,6 +8,7 @@ import LoginPopup from '@/components/users/LoginPopup';
 import { 
   REVIEW_YEAR, 
   getReviewTitle, 
+  getReviewLink,
   getReviewPhase, 
   getReviewStart,
   getNominationPhaseEnd, 
@@ -191,7 +192,7 @@ interface PhaseConfig {
 }
 
 const nominatePostsLink = `/nominatePosts/${REVIEW_YEAR}?${qs.stringify(allPostsParams(REVIEW_YEAR))}`;
-const reviewPostsLink = `/reviewVoting`;
+const reviewPostsLink = getReviewLink(REVIEW_YEAR);
 
 const phaseConfigs: Partial<Record<ReviewPhase, PhaseConfig>> = {
   NOMINATIONS: {
