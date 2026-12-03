@@ -181,18 +181,6 @@ export function reviewIsActive(): boolean {
   return getReviewPhase() !== "COMPLETE" && getReviewPhase() !== "UNSTARTED"
 }
 
-const inProgressReviewPhases = new TupleSet(['NOMINATIONS', 'REVIEWS', 'VOTING'] as const);
-export type InProgressReviewPhase = UnionOf<typeof inProgressReviewPhases>;
-
-export function getInProgressReviewPhase(): InProgressReviewPhase | null {
-  const phase = getReviewPhase();
-  return inProgressReviewPhases.has(phase) ? phase : null;
-}
-
-export function reviewIsInProgress(): boolean {
-  return getInProgressReviewPhase() !== null;
-}
-
 export function eligibleToNominate (currentUser: UsersCurrent|DbUser|null) {
   if (!currentUser) return false
   if (moment.utc(currentUser.createdAt).isAfter(moment.utc(`${REVIEW_YEAR}-01-01`))) return false
