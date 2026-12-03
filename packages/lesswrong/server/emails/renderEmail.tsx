@@ -147,7 +147,7 @@ export async function renderToString(component: React.ReactNode) {
 //     limited and inconsistent subset is supported by mail clients
 //
 
-export async function generateEmail({user, to, from, subject, bodyComponent, boilerplateGenerator=addEmailBoilerplate, utmParams, emailContext}: {
+export async function generateEmail({user, to, from, subject, bodyComponent, boilerplateGenerator=addEmailBoilerplate, utmParams, emailContext, mathImageSiteUrl}: {
   user: DbUser | null,
   to: string,
   from?: string,
@@ -156,6 +156,7 @@ export async function generateEmail({user, to, from, subject, bodyComponent, boi
   boilerplateGenerator?: (props: {css: string, title: string, body: string, forumType: ForumTypeString}) => string,
   utmParams?: Partial<Record<UtmParam, string>>;
   emailContext: EmailContextType,
+  mathImageSiteUrl?: string,
 }): Promise<RenderedEmail>
 {
   if (!subject) throw new Error("Missing required argument: subject");
@@ -187,7 +188,7 @@ export async function generateEmail({user, to, from, subject, bodyComponent, boi
   // Find any relative links, and convert them to absolute
   const htmlWithAbsoluteUrls = makeAllUrlsAbsolute(html, getSiteUrl(theme.forumType));
   const htmlWithUtmParams = utmifyForumBacklinks({ html: htmlWithAbsoluteUrls, utmParams, siteUrl: getSiteUrl(theme.forumType) });
-  const htmlWithMathImages = replaceMathWithImages(htmlWithUtmParams, getSiteUrl(theme.forumType));
+  const htmlWithMathImages = replaceMathWithImages(htmlWithUtmParams, mathImageSiteUrl ?? getSiteUrl(theme.forumType));
   
   // Since emails can't use <style> tags, only inline styles, use the Juice
   // library to convert accordingly.
@@ -245,6 +246,7 @@ export const wrapAndRenderEmail = async ({
   forumType,
   backgroundColor,
   includeUnsubscribeFooter = true,
+  mathImageSiteUrl,
 }: {
   forumType: ForumTypeString;
   user: DbUser | null;
@@ -255,6 +257,7 @@ export const wrapAndRenderEmail = async ({
   utmParams?: Partial<Record<UtmParam, string>>;
   backgroundColor?: string;
   includeUnsubscribeFooter?: boolean;
+  mathImageSiteUrl?: string;
 }): Promise<RenderedEmail> => {
   const emailContext = await createEmailContext(user, forumType);
   const unsubscribeAllLink = user && includeUnsubscribeFooter
@@ -275,7 +278,8 @@ export const wrapAndRenderEmail = async ({
       {body(emailContext)}
     </EmailWrapper>,
     emailContext,
-    utmParams
+    utmParams,
+    mathImageSiteUrl,
   });
 }
 
