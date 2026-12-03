@@ -273,6 +273,7 @@ const restingCourts = registerPanel({
   alt: 'The watercolor library descends into the 2023 garden, where the painted stonework and exhibits dissolve into graphite lines.',
   tapered: true,
 }, courtsEdgeFade);
+const rightMirror: PaintedBounds = [865, 1994, 52, 88];
 const courtsPaintings = [restingCourts, galleryPaintings[7]];
 const hangingGalleries = registerPanel({
   imagePath: '/annual-review/2025/hanging-galleries/tower', ...hangingGalleriesPainting,
@@ -327,9 +328,12 @@ function LibraryPanel({panel, paintings, loading = 'eager', archiveKarma, onImag
         {floor.exhibits.map((exhibit, index) => {
           const bounds = painting.exhibits[index];
           if (!bounds) return null;
-          return <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit}
-            style={boundsStyle(bounds, panel)} horizontalPosition={bounds[0] / panel.width} revealedPainting={revealedPaintingStyle(bounds, panel)}
-            karma={exhibitShowsKarma(exhibit.category) ? archiveKarma?.get(postIdFromHref(exhibit.href)) : undefined} />;
+          const targets = panel === galleryPaintings[7] && painting.year === 2021 && exhibit.href === '/posts/SWxnP5LZeJzuT3ccd'
+            ? [bounds, rightMirror] : [bounds];
+          return targets.map(target => <ReviewLibraryExhibitLink key={exhibit.href + target[0]} exhibit={exhibit}
+            style={boundsStyle(target, panel)} horizontalPosition={target[0] / panel.width}
+            revealedPainting={paintings ? undefined : revealedPaintingStyle(target, panel)}
+            karma={exhibitShowsKarma(exhibit.category) ? archiveKarma?.get(postIdFromHref(exhibit.href)) : undefined} />);
         })}
         <div className={classes.entrance} style={entrance}><ReviewLibraryExplore floor={painting.year} /></div>
       </section>)}

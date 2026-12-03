@@ -133,7 +133,7 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, re
   exhibit: LibraryExhibit
   style: React.CSSProperties
   horizontalPosition: number
-  revealedPainting: React.CSSProperties
+  revealedPainting?: React.CSSProperties
   karma?: number
 }) {
   const classes = useStyles(styles);
@@ -142,9 +142,9 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, re
   return <a className={classNames(classes.hotspot, classes.object)} style={style}
     href={exhibit.href} target="_blank" rel="noopener noreferrer"
     aria-label={[`${exhibit.title}, by ${exhibit.byline}.`, category && `${category}.`, `${exhibit.object}. Opens in a new tab.`].filter(Boolean).join(' ')}>
-    <span aria-hidden="true" className={classes.reveal}>
+    {revealedPainting && <span aria-hidden="true" className={classes.reveal}>
       <span className={classes.revealedPainting} style={revealedPainting} />
-    </span>
+    </span>}
     <span aria-hidden="true" className={classNames(classes.caption, tier !== 'plain' && classes[tier], horizontalPosition < .34 && classes.alignLeft, horizontalPosition > .64 && classes.alignRight)}>
       {tier === 'laureate' && category && <span className={classes.kicker}>
         <span>Best of LW</span>
