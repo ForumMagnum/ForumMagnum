@@ -1,6 +1,8 @@
 import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useLocation } from '@/lib/routeUtil';
+import { Link } from '@/lib/reactRouterWrapper';
+import { reviewPostPath } from '@/lib/reviewUtils';
 import { readingRoomsPainting } from './readingRoomsPainting';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
@@ -35,7 +37,7 @@ const archivePostIds = libraryFloors.flatMap(floor => floor.exhibits)
   .filter(exhibit => exhibitShowsKarma(exhibit.category))
   .map(exhibit => postIdFromHref(exhibit.href));
 
-const styles = defineStyles('OffsetReviewLibrary', () => ({
+const styles = defineStyles('OffsetReviewLibrary', theme => ({
   painting: {
     position: 'absolute', inset: 0, pointerEvents: 'none',
     '& picture, & img': { display: 'block', width: '100%' },
@@ -47,6 +49,16 @@ const styles = defineStyles('OffsetReviewLibrary', () => ({
     '& a:hover, & a:focus-visible': { '--offset-exhibit-image': 'var(--offset-panel-image)' },
   },
   entrance: { position: 'absolute', left: 0, right: 0 },
+  footer: {
+    ...theme.typography.postStyle,
+    position: 'relative', zIndex: 5, padding: '8px 5% 32px', textAlign: 'center',
+    fontSize: 'clamp(14px, 3.1cqw, 16px)', lineHeight: 1.5, fontStyle: 'italic',
+    color: theme.palette.text.secondary,
+    '& p': { margin: 0 },
+    '& p + p': { marginTop: 8 },
+    '& a': { color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '0.15em' },
+    '& a:hover, & a:focus-visible': { color: theme.palette.text.primary },
+  },
 }), { allowNonThemeColors: true });
 
 function boundsStyle([x, y, w, h]: PaintedBounds, {width, height}: PaintedPanel): React.CSSProperties {
@@ -131,7 +143,8 @@ const foundations = registerPanel({
 export default function OffsetReviewLibrary() {
   const classes = useStyles(styles);
   const { query } = useLocation();
-  const panels = [query.reviewArt === 'reading-rooms' ? readingRooms : tower, foundations];
+  const isReadingRooms = query.reviewArt === 'reading-rooms';
+  const panels = [isReadingRooms ? readingRooms : tower, foundations];
   const { data } = useQuery(archiveKarmaQuery, { variables: { postIds: archivePostIds }, ssr: false });
   const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
   return <ReviewLibraryGameProvider>{panels.map((panel, index) => <div key={panel.imagePath} className={classes.panel} style={panel.style}>
@@ -156,5 +169,10 @@ export default function OffsetReviewLibrary() {
         })}
         <div className={classes.entrance} style={entrance}><ReviewLibraryExplore floor={painting.year} /></div>
       </section>)}
-  </div>)}</ReviewLibraryGameProvider>;
+  </div>)}
+    {isReadingRooms && <footer id="review-library-footer" className={classes.footer}>
+      <p>The first LessWrong Review reviewed posts from 2018.</p>
+      <p><Link to={reviewPostPath}>Learn more about the Review</Link>, or explore <ReviewLibraryExplore floor="basement">even deeper</ReviewLibraryExplore>.</p>
+    </footer>}
+  </ReviewLibraryGameProvider>;
 }

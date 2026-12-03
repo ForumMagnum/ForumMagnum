@@ -247,17 +247,23 @@ export function ReviewLibraryGameProvider({children}: {children: React.ReactNode
   </LibraryGameContext.Provider>;
 }
 
-export function ReviewLibraryExplore({floor}: {floor: Floor}) {
+export function ReviewLibraryExplore({floor, children}: {floor: Floor, children?: string}) {
   const classes = useStyles(styles);
   const signedIn = !!useCurrentUser();
   const enter = useEnterLibraryGame();
+  const href = getLibraryDestination(floor);
   function onClick(event: React.MouseEvent<HTMLAnchorElement>) {
     if (!isPlainClick(event)) return;
     event.preventDefault();
+    if (children || event.detail === 0) {
+      enter(href);
+      return;
+    }
     const {left, top, width, height} = event.currentTarget.getBoundingClientRect();
-    enter(event.detail === 0 ? getLibraryDestination(floor) : getLibraryDestination(floor, {x: (event.clientX - left) / width, depth: (event.clientY - top) / height}));
+    enter(getLibraryDestination(floor, {x: (event.clientX - left) / width, depth: (event.clientY - top) / height}));
   }
-  return <a href={getLibraryDestination(floor)} className={classes.entrance} onClick={onClick} data-review-library-entrance="">
+  if (children) return <a href={href} aria-haspopup="dialog" onClick={onClick}>{children}</a>;
+  return <a href={href} className={classes.entrance} onClick={onClick} data-review-library-entrance="">
     <span>{signedIn ? (floor === 'basement' ? 'Explore the foundations' : `Explore the ${floor} floor`) : 'Sign in to explore the library'}</span>
   </a>;
 }
