@@ -1,6 +1,7 @@
 import moment from '@/lib/moment-timezone';
 import { filters } from '@/lib/collections/posts/constants';
-import { POST_SORTING_MODES } from '@/lib/collections/posts/views';
+import { DEFAULT_LOW_KARMA_THRESHOLD, MAX_LOW_KARMA_THRESHOLD, POST_SORTING_MODES } from '@/lib/collections/posts/views';
+import { returnIfValidNumber } from '@/lib/utils/typeGuardUtils';
 import { timeframeSettings } from './timeframeUtils';
 
 type SearchParamValue = string | string[] | undefined;
@@ -49,4 +50,47 @@ export function getAllPostsQueryParamsError(searchParams: Record<string, SearchP
     return `"after" must not be later than "before".`;
   }
   return null;
+}
+
+export const ALL_TIME_POSTS_LIMIT = 50;
+
+export function getAllPostsUrl(query: Record<string, string>) {
+  return `/allPosts?${new URLSearchParams(query)}`;
+}
+
+export interface AllPostsSettings {
+  currentTimeframe: string,
+  currentSorting: PostSortingMode,
+  currentFilter: string,
+  currentShowLowKarma: boolean,
+  currentIncludeEvents: boolean,
+}
+
+export function getAllPostsSettings(query: Record<string, string>, currentUser: UsersCurrent|null): AllPostsSettings {
+  return {
+    currentTimeframe: query.timeframe || currentUser?.allPostsTimeframe || 'daily',
+    currentSorting: (query.sortedBy || currentUser?.allPostsSorting || 'magic') as PostSortingMode,
+    currentFilter: query.filter || currentUser?.allPostsFilter || 'all',
+    currentShowLowKarma: (parseInt(query.karmaThreshold) === MAX_LOW_KARMA_THRESHOLD) || currentUser?.allPostsShowLowKarma || false,
+    currentIncludeEvents: (query.includeEvents === 'true') || currentUser?.allPostsIncludeEvents || false,
+  };
+}
+
+export function getAllPostsBaseTerms(
+  query: Record<string, string>,
+  {currentSorting, currentFilter, currentShowLowKarma, currentIncludeEvents}: AllPostsSettings,
+): PostsViewTerms {
+  return {
+    view: 'default',
+    karmaThreshold: returnIfValidNumber(query.karmaThreshold) ?? (currentShowLowKarma
+      ? MAX_LOW_KARMA_THRESHOLD
+      : DEFAULT_LOW_KARMA_THRESHOLD),
+    excludeEvents: !currentIncludeEvents && currentFilter !== "events",
+    filter: currentFilter,
+    sortedBy: currentSorting,
+    after: query.after,
+    before: query.before,
+    requiredUnnominated: query.unnominated === 'true',
+    requiredFrontpage: query.frontpage === 'true',
+  };
 }
