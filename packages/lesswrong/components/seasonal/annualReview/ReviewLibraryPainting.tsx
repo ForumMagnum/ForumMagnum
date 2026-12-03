@@ -29,7 +29,6 @@ const artFiles = {
 
 export const REVIEW_LIBRARY_MIN_WIDTH = 1200;
 
-const restingFocusFade = 'radial-gradient(ellipse 88% 82% at 78% 28%, black 16%, rgb(0 0 0 / calc(72% + .28 * var(--review-library-focus-reveal))) 65%, rgb(0 0 0 / var(--review-library-focus-reveal)) 100%)';
 const foundationImageSize = {width: 1100, height: 3388};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
@@ -43,6 +42,10 @@ const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s
 
 const styles = defineStyles('ReviewLibraryPainting', theme => {
   const opaque = theme.palette.text.alwaysBlack;
+  const focusReveal = 'var(--review-library-focus-reveal)';
+  const focusMidtone = `color-mix(in srgb, ${opaque} calc(72% + .28 * ${focusReveal}), transparent)`;
+  const focusEdge = `color-mix(in srgb, ${opaque} ${focusReveal}, transparent)`;
+  const restingFocusFade = `radial-gradient(ellipse 88% 82% at 78% 28%, ${opaque} 16%, ${focusMidtone} 65%, ${focusEdge} 100%)`;
   const foundationEdgeFade = `linear-gradient(to right, transparent, ${opaque} calc(9% + 100px))`;
   return {
     library: {
