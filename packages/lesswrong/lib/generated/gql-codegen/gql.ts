@@ -348,6 +348,7 @@ type Documents = {
     "\n  query LWPostsPreviewTooltip($documentId: String, $hash: String) {\n    post(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...HighlightWithHash\n      }\n    }\n  }\n": typeof types.LWPostsPreviewTooltipDocument,
     "\n  query PostsPreviewTooltipSingle4($documentId: String) {\n    tagRel(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...TagRelFragment\n      }\n    }\n  }\n": typeof types.PostsPreviewTooltipSingle4Document,
     "\n  query PostsPreviewTooltipSingle3($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsList\n      }\n    }\n  }\n": typeof types.PostsPreviewTooltipSingle3Document,
+    "\n  query PostsSingleWithoutSlug($documentId: String) {\n    post(input: { selector: { documentId: $documentId } }, allowNull: true) {\n      result {\n        ...PostsMinimumInfo\n      }\n    }\n  }\n": typeof types.PostsSingleWithoutSlugDocument,
     "\n  query multiPostPostsTimeBlockQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {\n    posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...PostsListWithVotes\n      }\n      totalCount\n    }\n  }\n": typeof types.multiPostPostsTimeBlockQueryDocument,
     "\n  mutation createCommentDialogueSubmit($data: CreateCommentDataInput!) {\n    createComment(data: $data) {\n      data {\n        ...CommentEdit\n      }\n    }\n  }\n": typeof types.createCommentDialogueSubmitDocument,
     "\n  query PostsEditFormPost($documentId: String, $version: String) {\n    post(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...PostsEditQueryFragment\n      }\n    }\n  }\n": typeof types.PostsEditFormPostDocument,
@@ -1294,6 +1295,7 @@ const documents: Documents = {
     "\n  query LWPostsPreviewTooltip($documentId: String, $hash: String) {\n    post(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...HighlightWithHash\n      }\n    }\n  }\n": types.LWPostsPreviewTooltipDocument,
     "\n  query PostsPreviewTooltipSingle4($documentId: String) {\n    tagRel(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...TagRelFragment\n      }\n    }\n  }\n": types.PostsPreviewTooltipSingle4Document,
     "\n  query PostsPreviewTooltipSingle3($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsList\n      }\n    }\n  }\n": types.PostsPreviewTooltipSingle3Document,
+    "\n  query PostsSingleWithoutSlug($documentId: String) {\n    post(input: { selector: { documentId: $documentId } }, allowNull: true) {\n      result {\n        ...PostsMinimumInfo\n      }\n    }\n  }\n": types.PostsSingleWithoutSlugDocument,
     "\n  query multiPostPostsTimeBlockQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {\n    posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...PostsListWithVotes\n      }\n      totalCount\n    }\n  }\n": types.multiPostPostsTimeBlockQueryDocument,
     "\n  mutation createCommentDialogueSubmit($data: CreateCommentDataInput!) {\n    createComment(data: $data) {\n      data {\n        ...CommentEdit\n      }\n    }\n  }\n": types.createCommentDialogueSubmitDocument,
     "\n  query PostsEditFormPost($documentId: String, $version: String) {\n    post(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...PostsEditQueryFragment\n      }\n    }\n  }\n": types.PostsEditFormPostDocument,
@@ -3256,6 +3258,10 @@ export function gql(source: "\n  query PostsPreviewTooltipSingle4($documentId: S
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  query PostsPreviewTooltipSingle3($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsList\n      }\n    }\n  }\n"): (typeof documents)["\n  query PostsPreviewTooltipSingle3($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsList\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query PostsSingleWithoutSlug($documentId: String) {\n    post(input: { selector: { documentId: $documentId } }, allowNull: true) {\n      result {\n        ...PostsMinimumInfo\n      }\n    }\n  }\n"): (typeof documents)["\n  query PostsSingleWithoutSlug($documentId: String) {\n    post(input: { selector: { documentId: $documentId } }, allowNull: true) {\n      result {\n        ...PostsMinimumInfo\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

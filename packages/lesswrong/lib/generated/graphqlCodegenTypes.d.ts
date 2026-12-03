@@ -18823,6 +18823,23 @@ type PostsPreviewTooltipSingle3QueryVariables = Exact<{
 
 type PostsPreviewTooltipSingle3Query = PostsPreviewTooltipSingle3Query_Query;
 
+type PostsSingleWithoutSlugQuery_post_SinglePostOutput_result_Post = (
+  { __typename?: 'Post' }
+  & PostsMinimumInfo
+);
+
+type PostsSingleWithoutSlugQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostsSingleWithoutSlugQuery_post_SinglePostOutput_result_Post | null };
+
+type PostsSingleWithoutSlugQuery_Query = { __typename?: 'Query', post: PostsSingleWithoutSlugQuery_post_SinglePostOutput | null };
+
+
+type PostsSingleWithoutSlugQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type PostsSingleWithoutSlugQuery = PostsSingleWithoutSlugQuery_Query;
+
 type multiPostPostsTimeBlockQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
   & PostsListWithVotes

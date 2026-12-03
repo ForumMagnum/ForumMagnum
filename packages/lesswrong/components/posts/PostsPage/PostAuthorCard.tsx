@@ -82,7 +82,7 @@ const PostAuthorCard = ({author, currentUser}: {
       <Typography variant="subheading" component="div" className={classes.about}>About the author</Typography>
       <div className={classes.usernameRow}>
         {isFriendlyUI() && author.profileImageId && <Link
-          to={`/users/${author.slug}?from=post_author_card`}
+          to={`/users/${author.slug}`}
           className={classes.photoLink}
         >
           <CloudinaryImage2
@@ -94,7 +94,7 @@ const PostAuthorCard = ({author, currentUser}: {
           />
         </Link>}
         <Typography variant="headline" component="div" className={classes.username}>
-          <Link to={`/users/${author.slug}?from=post_author_card`}>
+          <Link to={`/users/${author.slug}`}>
             {author.displayName}
           </Link>
         </Typography>

@@ -656,11 +656,8 @@ const UltraFeedPostDialog = ({
   }, [captureEvent, onClose, postId]);
   
   // Dialog navigation and scroll behavior
-  const postUrl = displayPost ? 
-    `${postGetPageUrl(displayPost)}?${qs.stringify({ 
-      ...(targetCommentId ? { commentId: targetCommentId } : {}),
-      from: 'feedModal' 
-    })}` : undefined;
+  const targetCommentSearch = targetCommentId ? `?${qs.stringify({ commentId: targetCommentId })}` : '';
+  const postUrl = displayPost ? `${postGetPageUrl(displayPost)}${targetCommentSearch}` : undefined;
   useDialogNavigation(handleClose, postUrl);
   useDisableBodyScroll();
   useModalHashLinkScroll(scrollableContentRef, true, true, (footnoteHTML: string) => {
@@ -917,10 +914,7 @@ const UltraFeedPostDialog = ({
                       </div>
                       
                       <div className={classes.metaRow}>
-                        <PostsAuthors 
-                          post={displayPost} 
-                          pageSectionContext="post_header"
-                        />
+                        <PostsAuthors post={displayPost} />
                         <div className={classes.metaInfoSecondary}>
                           {displayPost.postedAt && (
                             <span className={classes.metaDateContainer}>

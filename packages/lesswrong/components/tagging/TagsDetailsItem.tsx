@@ -144,7 +144,7 @@ const TagsDetailsItem = ({tag, showFlags = false, flagId, collapse = false}: {
   );
 
   const linkCard = (
-    <LinkCard to={tagGetUrl(tag, { flagId, edit: !!currentUser })}>
+    <LinkCard to={tagGetUrl(tag, currentUser ? { flagId, edit: true } : undefined)}>
       {collapse
         ? (
         <div className={classes.tagName}>

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import qs from 'qs';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWDialog from '../common/LWDialog';
 import { DialogContent } from '../widgets/DialogContent';
@@ -160,7 +159,7 @@ const UltraFeedUserDialog = ({
   const { settings } = useUltraFeedSettings();
   const incognitoMode = settings.resolverSettings.incognitoMode;
   
-  const profileUrl = user ? `${userGetProfileUrl(user)}?${qs.stringify({ from: 'feedModal' })}` : undefined;
+  const profileUrl = user ? userGetProfileUrl(user) : undefined;
   useDialogNavigation(onClose, profileUrl);
   useDisableBodyScroll();
 

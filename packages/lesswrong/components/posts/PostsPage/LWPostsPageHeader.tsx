@@ -320,7 +320,7 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
         <PostsPageTitle post={post} className={showSplashPageHeader ? splashPageTitleClass : undefined}/>
         <div className={classes.authorAndSecondaryInfo}>
           <div className={classes.authorInfo}>
-            <PostsAuthors post={post} pageSectionContext="post_header" />
+            <PostsAuthors post={post} />
           </div>
           {crosspostNode}
           {!post.isEvent && <div className={classes.date}>
