@@ -20,6 +20,8 @@ interface PaintedPanel {
 }
 
 const edgeFade = 'linear-gradient(to right, transparent, black 8%)';
+const foundationImageSize = {width: 1100, height: 3292, visibleWidth: 913};
+const foundationPictureWidth = 100 * foundationImageSize.width / foundationImageSize.visibleWidth;
 const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s'};
 
 const styles = defineStyles('ReviewLibraryPainting', theme => ({
@@ -54,11 +56,12 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
       '--review-library-bottom-fade': 'linear-gradient(to bottom, transparent, black 10cqw, black calc(100% - 16cqw), transparent)',
     },
     '& $strip': {
-      maskImage: 'linear-gradient(to right, transparent, rgba(0, 0, 0, 0.35) 4%, black 15%)',
-      ...(!theme.dark && {
-        backgroundColor: 'var(--page-background)',
-        '& picture': { mixBlendMode: 'multiply' },
-      }),
+      maskImage: 'linear-gradient(to right, transparent, black 7%)',
+      '& picture': {
+        position: 'relative', left: `${100 - foundationPictureWidth}%`, width: `${foundationPictureWidth}%`,
+        mixBlendMode: theme.dark ? 'normal' : 'multiply',
+      },
+      ...(!theme.dark && { backgroundColor: 'var(--page-background)' }),
     },
   },
   floorLayer: { zIndex: -1 },
@@ -117,7 +120,7 @@ function entranceStyle(upper: number[], lower: number[], height: number): React.
   return { top: `${100 * top / height}%`, height: `${100 * span / height}%`, clipPath: `polygon(${perimeter.join(', ')})` };
 }
 
-function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width' | 'height'> = panel) {
+function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width' | 'height'> & {visibleWidth?: number} = panel) {
   const avif = `${panel.imagePath}.avif`;
   const webp = `${panel.imagePath}.webp`;
   return {
@@ -126,7 +129,7 @@ function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width
     avif,
     webp,
     style: {
-      aspectRatio: `${imageSize.width} / ${imageSize.height}`,
+      aspectRatio: `${imageSize.visibleWidth ?? imageSize.width} / ${imageSize.height}`,
       '--review-library-painting-image': `image-set(url("${avif}") type("image/avif"), url("${webp}") type("image/webp"))`,
     },
     regions: panel.floors.map((painting, index) => {
@@ -158,7 +161,7 @@ const foundations = registerPanel({
   ...watercolorCourtFoundations,
   imagePath: artPath + '/foundations',
   alt: 'An underground library descends through grey dungeons, silver halls, and golden galleries to the Stacks. The balconies fade into pencil lines at the left.',
-}, {width: 1450, height: 4340});
+}, foundationImageSize);
 const paintings = [restingCourts, fullCourts];
 const foundationPainting = [foundations];
 const rightMirror: PaintedBounds = [865, 1994, 52, 88];
