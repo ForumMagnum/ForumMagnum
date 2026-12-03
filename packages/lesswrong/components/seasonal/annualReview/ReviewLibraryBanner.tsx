@@ -17,6 +17,7 @@ import qs from 'qs';
 import { breakpoints } from '@/lib/breakpoints';
 import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
 import ReviewLibraryPainting from './ReviewLibraryPainting';
+import { ReviewLibraryGameProvider, useLibraryGameOpen } from './ReviewLibraryExplore';
 
 const minimumWidth = 1200;
 const DISCUSSION_REVIEWS_NUM = 3;
@@ -131,32 +132,31 @@ const REVEAL_GRACE_MS = 10_000;
 
 /** Enter the full painting from its upper floors. After the visitor leaves,
  * the lower floors fade out but are `retained` in the layout for a grace
- * period, during which returning anywhere on the rail reveals them again. */
-function useCourtsReveal(enabled: boolean) {
+ * period, during which returning anywhere on the rail reveals them again.
+ * The painting stays open while `held`, and the grace period follows it. */
+function useCourtsReveal(held: boolean) {
   const rail = useRef<HTMLElement>(null);
+  const hold = useRef<((held: boolean) => void) | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [retained, setRetained] = useState(false);
   const [visited, setVisited] = useState(false);
 
   useEffect(() => {
     const node = rail.current;
-    if (!enabled || !node) {
-      setRevealed(false);
-      setRetained(false);
-      return;
-    }
+    if (!node) return;
     let pointerY: number | null = null;
     let entryBottom = 0;
     let inTop = false;
     let pointerOpen = false;
     let keyboardOpen = false;
+    let heldOpen = false;
     let movedPointer = false;
     let wasRevealed = false;
     let hiddenAt = -Infinity;
     let releaseTimeout: number | undefined;
 
     const syncRevealed = () => {
-      const open = pointerOpen || keyboardOpen;
+      const open = pointerOpen || keyboardOpen || heldOpen;
       if (open === wasRevealed) return;
       wasRevealed = open;
       window.clearTimeout(releaseTimeout);
@@ -174,6 +174,10 @@ function useCourtsReveal(enabled: boolean) {
         inTop = atTop;
       }
       pointerOpen = inside && (atTop || pointerOpen || performance.now() - hiddenAt < REVEAL_GRACE_MS);
+      syncRevealed();
+    };
+    hold.current = (nowHeld: boolean) => {
+      heldOpen = nowHeld;
       syncRevealed();
     };
 
@@ -214,31 +218,34 @@ function useCourtsReveal(enabled: boolean) {
     }, options);
     node.addEventListener('focusout', event => {
       if (event.relatedTarget instanceof Node && node.contains(event.relatedTarget)) return;
+      if (!event.relatedTarget && !document.hasFocus()) return;
       keyboardOpen = false;
       syncRevealed();
     }, options);
     window.addEventListener('scroll', onViewportChange, {passive: true, ...options});
     window.addEventListener('resize', onViewportChange, options);
-    window.addEventListener('blur', leave, options);
     return () => {
       events.abort();
       window.clearTimeout(releaseTimeout);
       node.removeAttribute('data-court-entry-hover');
+      hold.current = null;
     };
-  }, [enabled]);
+  }, []);
+
+  useEffect(() => {
+    hold.current?.(held);
+  }, [held]);
 
   return {rail, revealed, retained, visited};
 }
 
-export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}) {
+function ReviewLibraryRail({phase}: {phase: ReviewLibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
-  const wideEnough = useIsAboveScreenWidth(minimumWidth);
-  const courts = useCourtsReveal(wideEnough);
+  const courts = useCourtsReveal(useLibraryGameOpen());
   const config = phases[phase];
   const {Progress} = config;
-  if (!wideEnough) return null;
   function participate(event: React.MouseEvent<HTMLAnchorElement>) {
     if (currentUser) return;
     event.preventDefault();
@@ -254,8 +261,17 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
         </LWTooltip>
       </header>
       <div className={classes.library}>
-        <ReviewLibraryPainting revealed={courts.revealed} retained={courts.retained} showFoundations={courts.visited} nominationHref={phases.NOMINATIONS.href} />
+        <ReviewLibraryPainting revealed={courts.revealed} retained={courts.retained} showFoundations={courts.visited}
+          participation={{href: config.href, label: config.invitation}} />
       </div>
     </aside>
   </AnalyticsContext>;
+}
+
+export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}) {
+  const wideEnough = useIsAboveScreenWidth(minimumWidth);
+  if (!wideEnough) return null;
+  return <ReviewLibraryGameProvider>
+    <ReviewLibraryRail phase={phase} />
+  </ReviewLibraryGameProvider>;
 }

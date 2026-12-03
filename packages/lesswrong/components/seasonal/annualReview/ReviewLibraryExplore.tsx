@@ -19,7 +19,7 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     position: 'absolute', inset: 0, display: 'block', pointerEvents: 'auto',
     cursor: wandererCursor('wanderer.svg'),
     '@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)': {
-      '&:hover': { animation: '$swingLantern 1.2s steps(1, end) infinite' },
+      '&:hover': { animation: '$reviewLibrarySwingLantern 1.2s steps(1, end) infinite' },
     },
     '& span': { opacity: 0, position: 'absolute', left: '5%', top: '45%', padding: '6px 12px', borderRadius: 2,
       font: '15px Georgia, serif', color: theme.palette.text.primary, background: theme.palette.background.paper },
@@ -32,7 +32,7 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     color: theme.palette.text.primary, '&::backdrop': { background: 'transparent' },
     // Opening is answered at once: the page fades to paper with a loading
     // mark, and the hall fades in over it when it is ready.
-    '&[open]': { animation: '$appear 240ms ease-out' },
+    '&[open]': { animation: '$reviewLibraryAppear 240ms ease-out' },
     '@media (prefers-reduced-motion: reduce)': { '&[open]': { animation: 'none' } },
   },
   frame: {
@@ -52,18 +52,18 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
   marks: { display: 'flex', gap: 14 },
   mark: {
     width: 11, height: 11, border: '1px solid currentColor', transform: 'rotate(45deg)', opacity: .25,
-    animation: '$pulse 1.2s ease-in-out infinite',
+    animation: '$reviewLibraryPulse 1.2s ease-in-out infinite',
     '&:nth-child(2)': { animationDelay: '.2s' },
     '&:nth-child(3)': { animationDelay: '.4s' },
     '@media (prefers-reduced-motion: reduce)': { animation: 'none', opacity: .6 },
   },
-  '@keyframes swingLantern': {
+  '@keyframes reviewLibrarySwingLantern': {
     '0%, 50%, 100%': { cursor: wandererCursor('wanderer.svg') },
     '25%': { cursor: wandererCursor('wanderer-forward.png') },
     '75%': { cursor: wandererCursor('wanderer-back.png') },
   },
-  '@keyframes appear': { from: { opacity: 0 }, to: { opacity: 1 } },
-  '@keyframes pulse': {
+  '@keyframes reviewLibraryAppear': { from: { opacity: 0 }, to: { opacity: 1 } },
+  '@keyframes reviewLibraryPulse': {
     '0%, 100%': { opacity: .25, transform: 'rotate(45deg) scale(.8)' },
     '50%': { opacity: 1, transform: 'rotate(45deg) scale(1)', background: 'currentColor' },
   },
@@ -178,6 +178,11 @@ function keepPendingEntry(href: string) {
 }
 
 const LibraryGameContext = createContext<(href: string) => void>(() => {});
+const LibraryGameOpenContext = createContext(false);
+
+export function useLibraryGameOpen() {
+  return useContext(LibraryGameOpenContext);
+}
 
 function useEnterLibraryGame() {
   return useContext(LibraryGameContext);
@@ -212,7 +217,7 @@ export function ReviewLibraryGameProvider({children}: {children: React.ReactNode
     returnFocus.current?.focus({preventScroll: true});
   }, []);
   return <LibraryGameContext.Provider value={enter}>
-    {children}
+    <LibraryGameOpenContext.Provider value={!!gameSrc}>{children}</LibraryGameOpenContext.Provider>
     {gameSrc && <GameDialog src={gameSrc} onReturn={returnToPainting} />}
   </LibraryGameContext.Provider>;
 }
