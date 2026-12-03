@@ -160,7 +160,9 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
         </LWTooltip>
       </header>
       <div className={classes.library}>
-        <ReviewLibraryWanderer><OffsetReviewLibrary /></ReviewLibraryWanderer>
+        <ReviewLibraryWanderer>
+          <OffsetReviewLibrary nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
+        </ReviewLibraryWanderer>
       </div>
     </aside>
   </AnalyticsContext>;

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useLocation } from '@/lib/routeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
@@ -49,6 +50,19 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
     '& a:hover, & a:focus-visible': { '--offset-exhibit-image': 'var(--offset-panel-image)' },
   },
   entrance: { position: 'absolute', left: 0, right: 0 },
+  offsetPainting: {
+    overflowX: 'clip',
+    '& > $panel': { transform: 'translateX(50px)' },
+  },
+  stonework: {
+    position: 'relative', aspectRatio: '724 / 200',
+    '& img': { position: 'absolute', top: 0, left: 0, width: '100%', height: 'auto', zIndex: 1, pointerEvents: 'none' },
+  },
+  foundationsReveal: {
+    position: 'relative', zIndex: 5, opacity: 0, transition: 'opacity 700ms ease-out',
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
+  foundationsReady: { opacity: 1 },
   footer: {
     ...theme.typography.postStyle,
     position: 'relative', zIndex: 5, padding: '8px 5% 32px', textAlign: 'center',
@@ -56,8 +70,9 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
     color: theme.palette.text.secondary,
     '& p': { margin: 0 },
     '& p + p': { marginTop: 8 },
-    '& a': { color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '0.15em' },
-    '& a:hover, & a:focus-visible': { color: theme.palette.text.primary },
+    '& button': { border: 0, padding: 0, background: 'none', font: 'inherit', cursor: 'pointer' },
+    '& a, & button': { color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '0.15em' },
+    '& a:hover, & button:hover, & a:focus-visible, & button:focus-visible': { color: theme.palette.text.primary },
   },
 }), { allowNonThemeColors: true });
 
@@ -140,19 +155,19 @@ const foundations = registerPanel({
   alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
 });
 
-export default function OffsetReviewLibrary() {
+function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: {
+  panel: typeof tower
+  loading?: 'lazy' | 'eager'
+  archiveKarma?: ReadonlyMap<string, number>
+  onImageSettled?: () => void
+}) {
   const classes = useStyles(styles);
-  const { query } = useLocation();
-  const isReadingRooms = query.reviewArt === 'reading-rooms';
-  const panels = [isReadingRooms ? readingRooms : tower, foundations];
-  const { data } = useQuery(archiveKarmaQuery, { variables: { postIds: archivePostIds }, ssr: false });
-  const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
-  return <ReviewLibraryGameProvider>{panels.map((panel, index) => <div key={panel.imagePath} className={classes.panel} style={panel.style}>
+  return <div className={classes.panel} style={panel.style}>
     <div className={classes.painting}>
       <picture className={classes.strip} style={{maskImage: panel.maskImage}}>
         <source media="(min-width: 1200px)" type="image/avif" srcSet={panel.avif} />
         <source media="(min-width: 1200px)" srcSet={panel.webp} />
-        <img width={panel.width} height={panel.height} decoding="async" loading={index === 0 ? 'eager' : 'lazy'}
+        <img width={panel.width} height={panel.height} decoding="async" loading={loading} onLoad={onImageSettled} onError={onImageSettled}
           src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={panel.alt} />
       </picture>
     </div>
@@ -165,14 +180,62 @@ export default function OffsetReviewLibrary() {
           if (!bounds) return null;
           return <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit}
             style={boundsStyle(bounds, panel)} horizontalPosition={bounds[0] / panel.width} revealedPainting={revealedPaintingStyle(bounds, panel)}
-            karma={exhibitShowsKarma(exhibit.category) ? archiveKarma.get(postIdFromHref(exhibit.href)) : undefined} />;
+            karma={exhibitShowsKarma(exhibit.category) ? archiveKarma?.get(postIdFromHref(exhibit.href)) : undefined} />;
         })}
         <div className={classes.entrance} style={entrance}><ReviewLibraryExplore floor={painting.year} /></div>
       </section>)}
-  </div>)}
-    {isReadingRooms && <footer id="review-library-footer" className={classes.footer}>
+  </div>;
+}
+
+export default function OffsetReviewLibrary({nominationHref, onNominate}: {
+  nominationHref: string
+  onNominate: React.MouseEventHandler<HTMLAnchorElement>
+}) {
+  const classes = useStyles(styles);
+  const { query } = useLocation();
+  const isReadingRooms = query.reviewArt === 'reading-rooms';
+  const [expanded, setExpanded] = useState(false);
+  const [foundationsReady, setFoundationsReady] = useState(false);
+  const { data } = useQuery(archiveKarmaQuery, {
+    variables: { postIds: archivePostIds }, ssr: false, skip: isReadingRooms && !expanded,
+  });
+  const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
+
+  function toggleFoundations(event: React.MouseEvent<HTMLButtonElement>) {
+    if (!expanded) {
+      setFoundationsReady(false);
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      event.currentTarget.scrollIntoView({block: 'start', behavior: reducedMotion ? 'instant' : 'smooth'});
+    }
+    setExpanded(!expanded);
+  }
+
+  if (!isReadingRooms) return <ReviewLibraryGameProvider>
+    <LibraryPanel panel={tower} />
+    <LibraryPanel panel={foundations} loading="lazy" archiveKarma={archiveKarma} />
+  </ReviewLibraryGameProvider>;
+
+  return <ReviewLibraryGameProvider>
+    <div className={classes.offsetPainting}><LibraryPanel panel={readingRooms} /></div>
+    <div id="review-library-footer" className={classes.footer}>
       <p>The first LessWrong Review reviewed posts from 2018.</p>
-      <p><Link to={reviewPostPath}>Learn more about the Review</Link>, or explore <ReviewLibraryExplore floor="basement">even deeper</ReviewLibraryExplore>.</p>
-    </footer>}
+      <p><Link to={reviewPostPath}>Learn more about the Review</Link>, or <button type="button"
+        aria-expanded={expanded} aria-controls="review-library-foundations" onClick={toggleFoundations}
+      >{expanded ? 'hide the earlier floors' : 'explore even deeper'}</button>.</p>
+    </div>
+    <div id="review-library-foundations">
+      {expanded && <>
+        <div className={classNames(classes.foundationsReveal, foundationsReady && classes.foundationsReady)}>
+          <div className={classes.stonework}>
+            <img className={classes.strip} src="/annual-review/2025/reading-rooms/foundation-stones.webp" width={724} height={240} alt="" />
+          </div>
+          <LibraryPanel panel={foundations} archiveKarma={archiveKarma} onImageSettled={() => setFoundationsReady(true)} />
+        </div>
+        <footer className={classes.footer}>
+          <p>You&apos;ve reached the founding of LessWrong!</p>
+          <p>Go <Link to={nominationHref} onClick={onNominate}>nominate some posts</Link>, or, <ReviewLibraryExplore floor="basement">explore the bowels of the library</ReviewLibraryExplore>.</p>
+        </footer>
+      </>}
+    </div>
   </ReviewLibraryGameProvider>;
 }
