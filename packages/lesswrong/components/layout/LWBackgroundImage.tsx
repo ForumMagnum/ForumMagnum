@@ -172,13 +172,15 @@ export const LWBackgroundImage = () => {
   // TODO: clean up related code in FundraisingThermometer when we disable/remove solstice season.
   // let homePageImage = (standaloneNavigation && isHomePage && !hideGlobeCookie) ? <SolsticeSeasonBanner /> : defaultImage
   
-  // Show event banners on homepage during active periods. Petrov Day takes precedence over LessOnline, which takes precedence over Inkhaven.
+  // Show event banners on homepage during active periods. The Review library (rendered by RouteRootClient) takes precedence over Petrov Day, which takes precedence over LessOnline, which takes precedence over Inkhaven.
   let homePageImage = defaultImage;
   const inkhaven2026Active = useIsInkhaven2026Active();
   const lessOnline2026 = useIsLessOnline2026Active();
   const petrovDayRitualActive = useIsPetrovDayRitualActive();
   if (standaloneNavigation && isHomePage) {
-    if (petrovDayRitualActive) {
+    if (getReviewLibraryPhase(pathname, forumType)) {
+      homePageImage = null;
+    } else if (petrovDayRitualActive) {
       homePageImage = <PetrovDayStory variant="sidebar"/>;
     } else if (lessOnline2026.active) {
       homePageImage = <LessOnline2026Banner earlyBirdEndDate={lessOnline2026.earlyBirdEndDate} />;
@@ -186,8 +188,6 @@ export const LWBackgroundImage = () => {
       homePageImage = <Inkhaven2026Banner />;
     }
   }
-
-  if (getReviewLibraryPhase(pathname, forumType)) return null;
 
   // const showSolsticeButton = standaloneNavigation && isHomePage && hideGlobeCookie
 

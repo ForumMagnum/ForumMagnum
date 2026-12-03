@@ -1,6 +1,5 @@
 "use client";
-import ReviewLibraryBanner from '../seasonal/annualReview/ReviewLibraryBanner';
-import { getReviewLibraryPhase } from '@/lib/reviewUtils';
+import { getReviewLibraryPhase, type InProgressReviewPhase } from '@/lib/reviewUtils';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { use } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -11,7 +10,7 @@ import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { PopperPortalProvider } from '../common/LWPopper';
 import { isFullscreenRoute, isRouteWithLeftNavigationColumn, isSunshineSidebarRoute } from '@/lib/routeChecks';
 import DeferRender from '../common/DeferRender';
-import NavigationStandalone from '../common/TabNavigationMenu/NavigationStandalone';
+import NavigationStandalone, { type IconOnlyNavigationMode } from '../common/TabNavigationMenu/NavigationStandalone';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import { useCurrentUser } from '../common/withUser';
 import { userCanDo } from '@/lib/vulcan-users/permissions';
@@ -20,6 +19,12 @@ import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProv
 import { breakpoints } from '@/lib/breakpoints';
 
 const SunshineSidebar = dynamic(() => import("../sunshineDashboard/SunshineSidebar"), { ssr: false });
+const ReviewLibraryBanner = dynamic(() => import("../seasonal/annualReview/ReviewLibraryBanner"));
+
+function getIconOnlyNavigationMode(isLW: boolean, reviewLibraryPhase: InProgressReviewPhase | null): IconOnlyNavigationMode | undefined {
+  if (!isLW) return undefined;
+  return reviewLibraryPhase ? 'besideWideBanner' : 'standard';
+}
 
 const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
   main: {
@@ -77,8 +82,7 @@ export const RouteRootClient = ({fullscreen, children}: {
 
   // an optional mode for displaying the side navigation, for when we want the right banner
   // to be displayed on medium screens
-  const renderIconOnlyNavigation = isLW
-  const iconOnlyNavigationEnabled = renderIconOnlyNavigation && standaloneNavigation
+  const iconOnlyNavigation = getIconOnlyNavigationMode(isLW, reviewLibraryPhase);
 
   const currentUser = useCurrentUser();
   const renderSunshineSidebar = isSunshineSidebarRoute(pathname) && !!(userCanDo(currentUser, 'posts.moderate.all') || currentUser?.groups?.includes('alignmentForumAdmins')) && !currentUser?.hideSunshineSidebar;
@@ -97,9 +101,8 @@ export const RouteRootClient = ({fullscreen, children}: {
           <DeferRender ssr={true} clientTiming='mobile-aware'>
             <SuspenseWrapper name="NavigationStandalone">
               <NavigationStandalone
-                wideIllustration={!!reviewLibraryPhase}
                 sidebarHidden={hideNavigationSidebar}
-                iconOnlyNavigationEnabled={iconOnlyNavigationEnabled}
+                iconOnlyNavigation={iconOnlyNavigation}
               />
             </SuspenseWrapper>
           </DeferRender>

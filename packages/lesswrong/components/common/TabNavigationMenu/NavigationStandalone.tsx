@@ -8,6 +8,9 @@ import { breakpoints } from '@/lib/breakpoints';
 
 const ICON_ONLY_NAVIGATION_WIDTH = 64;
 export const ICON_ONLY_NAVIGATION_BREAKPOINT = 1424;
+const ICON_ONLY_NAVIGATION_BESIDE_WIDE_BANNER_BREAKPOINT = 1680;
+
+export type IconOnlyNavigationMode = 'standard' | 'besideWideBanner';
 
 const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
   sidebar: {
@@ -21,8 +24,8 @@ const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
       width: ICON_ONLY_NAVIGATION_WIDTH,
     },
   },
-  wideIllustration: {
-    '@media (max-width: 1680px)': {
+  iconOnlyBesideWideBanner: {
+    [`@media (max-width: ${ICON_ONLY_NAVIGATION_BESIDE_WIDE_BANNER_BREAKPOINT}px)`]: {
       width: ICON_ONLY_NAVIGATION_WIDTH,
       '& $fullNavigation': { display: 'none' },
       '& $iconOnlyNavigation': { display: 'block' },
@@ -47,10 +50,9 @@ const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
   },
 }))
 
-const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigationEnabled, wideIllustration }: {
+const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigation }: {
   sidebarHidden: boolean,
-  iconOnlyNavigationEnabled?: boolean,
-  wideIllustration?: boolean,
+  iconOnlyNavigation?: IconOnlyNavigationMode,
 }) => {
   const classes = useStyles(styles);
   const { location } = useLocation();
@@ -61,17 +63,17 @@ const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigationEnabled, wideIl
     <Slide slidIn={!sidebarHidden}>
       <div className={classNames(classes.sidebar, {
         [classes.background]: background,
-        [classes.iconOnlySidebar]: iconOnlyNavigationEnabled,
-        [classes.wideIllustration]: wideIllustration,
+        [classes.iconOnlySidebar]: !!iconOnlyNavigation,
+        [classes.iconOnlyBesideWideBanner]: iconOnlyNavigation === 'besideWideBanner',
       })}>
         <div className={classes.fullNavigation}>
           <TabNavigationMenu
             iconOnlyNavigationEnabled={false}
           />
         </div>
-        {iconOnlyNavigationEnabled && <div className={classes.iconOnlyNavigation}>
+        {iconOnlyNavigation && <div className={classes.iconOnlyNavigation}>
           <TabNavigationMenu
-            iconOnlyNavigationEnabled={iconOnlyNavigationEnabled}
+            iconOnlyNavigationEnabled
           />
         </div>}
       </div>
