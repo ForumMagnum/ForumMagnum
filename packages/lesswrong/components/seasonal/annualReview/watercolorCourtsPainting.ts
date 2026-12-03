@@ -1,5 +1,11 @@
-import type { OffsetFloor } from './offsetTowerPaintings';
-import { readingRoomsPainting } from './readingRoomsPainting';
+export type PaintedBounds = [centerX: number, centerY: number, width: number, height: number];
+
+export interface PaintedFloor {
+  year: number
+  upperEdge: number[]
+  inscription: PaintedBounds
+  exhibits: PaintedBounds[]
+}
 
 export function courtBandStyle(top: number, bottom: number, panelHeight: number) {
   const height = bottom - top;
@@ -13,7 +19,18 @@ export const watercolorCourtsPainting = {
   width: 983,
   height: 3231,
   floors: [
-    ...readingRoomsPainting.floors.filter(floor => floor.year > 2024),
+    {
+      year: 2027, upperEdge: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], inscription: [804, 366, 95, 35],
+      exhibits: [],
+    },
+    {
+      year: 2026, upperEdge: [795, 699, 618, 539, 424, 414, 419, 400, 387, 375], inscription: [855, 442, 91, 34],
+      exhibits: [],
+    },
+    {
+      year: 2025, upperEdge: [844, 755, 665, 603, 566, 581, 591, 559, 540, 529], inscription: [767, 576, 108, 39],
+      exhibits: [],
+    },
     {
       year: 2024, upperEdge: [968, 897, 904, 931, 963, 934, 888, 844, 800, 763], inscription: [630, 931, 100, 37],
       exhibits: [[244, 1048, 111, 123], [391, 1076, 87, 69], [558, 1046, 86, 118], [677, 1069, 86, 74], [353, 1239, 189, 160], [562, 1253, 70, 107], [858, 1102, 77, 77]],
@@ -43,4 +60,4 @@ export const watercolorCourtsPainting = {
       exhibits: [[198, 2836, 124, 63], [327, 2838, 116, 102], [586, 2825, 107, 63], [641, 2745, 80, 104], [669, 2849, 105, 95], [477, 2868, 157, 96], [768, 2788, 60, 108]],
     },
   ],
-} satisfies { width: number, height: number, floors: OffsetFloor[] };
+} satisfies { width: number, height: number, floors: PaintedFloor[] };

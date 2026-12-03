@@ -93,7 +93,7 @@ const styles = defineStyles('WatercolorCourtEntrances', theme => ({
     position: 'absolute', left: 0, right: 0,
     '&::before': {
       content: '""', position: 'absolute', inset: 0, pointerEvents: 'none',
-      backgroundImage: 'var(--offset-panel-image)', backgroundSize: '100% var(--paint-height)',
+      backgroundImage: 'var(--review-library-painting-image)', backgroundSize: '100% var(--paint-height)',
       backgroundPosition: 'center var(--paint-position)', backgroundRepeat: 'no-repeat',
       maskImage: 'var(--court-edge-fade), var(--court-bottom-fade)',
       maskSize: '100% 100%, 100% var(--paint-height)', maskPosition: 'center, center var(--paint-position)',
@@ -137,7 +137,7 @@ function CourtRegion({region, panelHeight, className, children}: {
 }
 
 export default function WatercolorCourtEntrances({year, panelHeight, nominationHref}: {
-  year: number | 'basement'
+  year: number
   panelHeight: number
   nominationHref: string
 }) {
