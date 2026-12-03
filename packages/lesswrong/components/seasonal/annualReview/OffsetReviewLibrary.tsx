@@ -3,6 +3,7 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
 import { reviewPostPath } from '@/lib/reviewUtils';
+import { workshopGalleriesPainting } from './workshopGalleriesPainting';
 import { gardenGalleriesPainting } from './gardenGalleriesPainting';
 import { hangingGalleriesPainting } from './hangingGalleriesPainting';
 import { watercolorCourtsPainting } from './watercolorCourtsPainting';
@@ -79,6 +80,14 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
   shortPainting: {
     position: 'relative', top: -50, marginBottom: -50,
     '--review-library-offset-x': '25px', '--review-library-hover-highlight': '0',
+  },
+  stoneBalconies: {
+    '--stone-painting-width': 'clamp(100cqw, 72svh, 116cqw)',
+    top: 0, marginBottom: 0,
+    paddingTop: 'max(56px, calc(100svh - 1.23 * var(--stone-painting-width)))',
+    '& > $panel': {
+      width: 'var(--stone-painting-width)', left: '50%', transform: 'translateX(-50%)',
+    },
   },
   courtsPainting: {
     '--review-library-hover-highlight': '1',
@@ -229,7 +238,14 @@ const galleryPaintings = {
         exhibits: [null, null, null, null, null, null, null]},
     ],
   }),
+  10: registerPanel({
+    ...workshopGalleriesPainting,
+    imagePath: '/annual-review/2025/stone-balconies/workshop',
+    backgroundMaskPath: '/annual-review/2025/stone-balconies/workshop-background.svg',
+    alt: 'Carpenters fit bare shelves on the 2026 balcony. Visitors browse the stocked shelves of 2025, above two galleries of sculptures including a chained book, a clockwork fox and a golden carp.',
+  }),
 };
+
 function isGalleryVariant(variant: number): variant is keyof typeof galleryPaintings {
   return variant in galleryPaintings;
 }
@@ -322,7 +338,8 @@ export default function OffsetReviewLibrary({variant, courtsRevealed, sculptureP
   }
 
   if (isGalleryVariant(variant)) return <ReviewLibraryGameProvider>
-    <div className={classNames(classes.offsetPainting, classes.shortPainting, (variant === 8 || courtsRevealed) && classes.courtsPainting)}
+    <div className={classNames(classes.offsetPainting, classes.shortPainting, (variant === 9 || variant === 10) && classes.stoneBalconies,
+      (variant === 8 || variant === 10 || courtsRevealed) && classes.courtsPainting)}
       style={variant === 7 ? {aspectRatio: galleryPaintings[7].style.aspectRatio} : undefined}>
       <LibraryPanel panel={variant === 7 && !courtsRevealed ? upperGalleries : galleryPaintings[variant]}
         paintings={variant === 7 ? courtsPaintings : undefined} />

@@ -67,6 +67,11 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
       background: `radial-gradient(ellipse 50cqw 120px at 48% calc(${introTop} + 68px), ${paperWash(.78)} 0%, ${paperWash(.66)} 45%, ${paperWash(.34)} 72%, ${paperWash(.1)} 90%, transparent)`,
     },
   },
+  scaffoldingFade: {
+    '&::before': {
+      background: `linear-gradient(to bottom, var(--page-background), ${paperWash(.95)} calc(${introTop} + 35px), ${paperWash(.82)} calc(${introTop} + 110px), ${paperWash(.35)} calc(${introTop} + 165px), transparent calc(${introTop} + 230px))`,
+    },
+  },
   hoverFade: {
     '&::after': {
       content: '""', position: 'absolute', top: fadeStart, bottom: 0, width: '100%', zIndex: 4, pointerEvents: 'none',
@@ -151,6 +156,7 @@ function getReviewArtVariant(value: string | undefined) {
     case '7': return 7;
     case '8': return 8;
     case '9': return 9;
+    case '10': return 10;
     case '18':
     case 'hanging-galleries': return 18;
     default: return 1;
@@ -248,7 +254,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
           <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
         </LWTooltip>
       </header>
-      <div className={classNames(classes.library, variant < 4 && classes.hoverFade)}>
+      <div className={classNames(classes.library, variant < 4 && classes.hoverFade, (variant === 9 || variant === 10) && classes.scaffoldingFade)}>
         <OffsetReviewLibrary variant={variant} courtsRevealed={variant === 7 && courts.revealed} sculpturePalette={query.reviewPalette === 'sculptures'} nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
       </div>
     </aside>
