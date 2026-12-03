@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { getReviewLink, REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
-import { getNominatePostsLink } from '@/lib/collections/posts/helpers';
+import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
+import { allPostsParams } from '@/lib/collections/posts/helpers';
+import qs from 'qs';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
-import { useReviewVoteCount, useWrittenReviewCount } from '@/components/review/useReviewProgressCounts';
-import { HIGHLIGHTED_REVIEW_MIN_KARMA, TARGET_NOMINATION_REVIEWS_NUM, TARGET_REVIEW_VOTING_NUM, TARGET_REVIEWS_NUM } from '@/lib/collections/reviewVotes/constants';
+import { TARGET_REVIEW_VOTING_NUM } from '@/lib/collections/reviewVotes/constants';
+import { useQuery } from '@/lib/crud/useQuery';
+import { gql } from '@/lib/generated/gql-codegen';
 import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
@@ -17,11 +19,37 @@ import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
 import ReviewLibraryPainting, { REVIEW_LIBRARY_MIN_WIDTH } from './ReviewLibraryPainting';
 import { ReviewLibraryGameProvider, useLibraryGameOpen } from './ReviewLibraryExplore';
 
+const TARGET_NOMINATION_REVIEWS_NUM = 2;
+const TARGET_REVIEWS_NUM = 3;
+const HIGHLIGHTED_REVIEW_MIN_KARMA = 10;
+
+const writtenReviewCountQuery = gql(`
+  query reviewLibraryWrittenReviewCountQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
+    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
+      results {
+        _id
+      }
+      totalCount
+    }
+  }
+`);
+
+const reviewVoteCountQuery = gql(`
+  query reviewLibraryReviewVoteCountQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {
+    reviewVotes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
+      results {
+        _id
+      }
+      totalCount
+    }
+  }
+`);
+
 const phases = {
   NOMINATIONS: {
     invitation: `Write ${TARGET_NOMINATION_REVIEWS_NUM} nomination reviews`,
     guidance: `Write ${TARGET_NOMINATION_REVIEWS_NUM} short reviews about posts you found genuinely useful over the past 1-2 years – as much detail about the usefulness as you can.`,
-    href: getNominatePostsLink(REVIEW_YEAR),
+    href: `/nominatePosts/${REVIEW_YEAR}?${qs.stringify(allPostsParams(REVIEW_YEAR))}`,
     Progress: NominationProgress,
   },
   REVIEWS: {
@@ -33,7 +61,7 @@ const phases = {
   VOTING: {
     invitation: `Vote on ${TARGET_REVIEW_VOTING_NUM} posts`,
     guidance: `Vote on at least ${TARGET_REVIEW_VOTING_NUM} of the nominated posts.`,
-    href: getReviewLink(REVIEW_YEAR),
+    href: `/reviewVoting/${REVIEW_YEAR}`,
     Progress: VotingProgress,
   },
 };
@@ -110,16 +138,38 @@ function ProgressDiamonds({count, goal}: {count: number, goal: number}) {
   </div>;
 }
 
+function WrittenReviewProgress({goal, minimumKarma}: {goal: number, minimumKarma?: number}) {
+  const currentUser = useCurrentUser();
+  const { data } = useQuery(writtenReviewCountQuery, {
+    variables: {
+      selector: { reviews: { userId: currentUser?._id, reviewYear: REVIEW_YEAR, minimumKarma } },
+      limit: 1,
+      enableTotal: true,
+    },
+    skip: !currentUser,
+  });
+  return <ProgressDiamonds count={data?.comments?.totalCount ?? 0} goal={goal} />;
+}
+
 function NominationProgress() {
-  return <ProgressDiamonds count={useWrittenReviewCount(REVIEW_YEAR)} goal={TARGET_NOMINATION_REVIEWS_NUM} />;
+  return <WrittenReviewProgress goal={TARGET_NOMINATION_REVIEWS_NUM} />;
 }
 
 function DiscussionProgress() {
-  return <ProgressDiamonds count={useWrittenReviewCount(REVIEW_YEAR, HIGHLIGHTED_REVIEW_MIN_KARMA)} goal={TARGET_REVIEWS_NUM} />;
+  return <WrittenReviewProgress goal={TARGET_REVIEWS_NUM} minimumKarma={HIGHLIGHTED_REVIEW_MIN_KARMA} />;
 }
 
 function VotingProgress() {
-  return <ProgressDiamonds count={useReviewVoteCount(REVIEW_YEAR)} goal={TARGET_REVIEW_VOTING_NUM} />;
+  const currentUser = useCurrentUser();
+  const { data } = useQuery(reviewVoteCountQuery, {
+    variables: {
+      selector: { reviewVotesFromUser: { userId: currentUser?._id, year: REVIEW_YEAR.toString() } },
+      limit: 1,
+      enableTotal: true,
+    },
+    skip: !currentUser,
+  });
+  return <ProgressDiamonds count={data?.reviewVotes?.totalCount ?? 0} goal={TARGET_REVIEW_VOTING_NUM} />;
 }
 
 const REVEAL_GRACE_MS = 10_000;

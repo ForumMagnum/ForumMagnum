@@ -5,10 +5,21 @@ import CheckBoxOutlineBlankIcon from '@/lib/vendor/@material-ui/icons/src/CheckB
 import CheckBoxTwoToneIcon from '@/lib/vendor/@material-ui/icons/src/CheckBoxTwoTone';
 import range from 'lodash/range';
 import LWTooltip from "../common/LWTooltip";
+import { useQuery } from "@/lib/crud/useQuery";
+import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { HIGHLIGHTED_REVIEW_MIN_KARMA, TARGET_REVIEWS_NUM } from '@/lib/collections/reviewVotes/constants';
-import { useWrittenReviewCount } from './useReviewProgressCounts';
+
+const CommentsListWithParentMetadataMultiQuery = gql(`
+  query multiCommentReviewProgressReviewsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
+    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
+      results {
+        ...CommentsListWithParentMetadata
+      }
+      totalCount
+    }
+  }
+`);
 
 const styles = defineStyles('ReviewProgressReviews', (theme: ThemeType) => ({
   root: {
@@ -42,24 +53,39 @@ export const ReviewProgressReviews = ({reviewYear}: {
   reviewYear: ReviewYear
 }) => {
   const classes = useStyles(styles);
+  const TARGET_NUM = 3
+
   const currentUser = useCurrentUser()
-  const totalReviews = useWrittenReviewCount(reviewYear)
-  const totalHighlightedReviews = useWrittenReviewCount(reviewYear, HIGHLIGHTED_REVIEW_MIN_KARMA)
+  const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
+    variables: {
+      selector: { reviews: { userId: currentUser?._id, reviewYear } },
+      limit: TARGET_NUM,
+      enableTotal: true,
+    },
+    skip: !currentUser,
+    notifyOnNetworkStatusChange: true,
+  });
 
-  if (!currentUser) return null
+  const reviewsResults = data?.comments?.results;
+  const totalCount = data?.comments?.totalCount;
 
-  const reviewCountMessage = totalHighlightedReviews ? `(${totalHighlightedReviews} of your reviews got ${HIGHLIGHTED_REVIEW_MIN_KARMA}+ karma)` : `(None with ${HIGHLIGHTED_REVIEW_MIN_KARMA}+ karma yet)`
+  if (!reviewsResults) return null
 
-  const checkedBoxes = Math.min(totalReviews, TARGET_REVIEWS_NUM)
-  const uncheckedBoxes = TARGET_REVIEWS_NUM - checkedBoxes
+  const totalReviews = totalCount || 0
+  const totalHighlightedReviews = reviewsResults.filter(review => review.baseScore && review.baseScore >= 10).length
+  const reviewCountMessage = totalHighlightedReviews ? `(${totalHighlightedReviews} of your reviews got 10+ karma)` : "(None with 10+ karma yet)"
+
+  const uncheckedBoxes = TARGET_NUM - Math.min(totalReviews, TARGET_NUM)
 
   return <LWTooltip title={<div>
-      {totalReviews < TARGET_REVIEWS_NUM &&
-      <div>Help inform voters by writing {TARGET_REVIEWS_NUM} reviews. Reviews with {HIGHLIGHTED_REVIEW_MIN_KARMA}+ karma will appear on the Best of LessWrong page.</div>}
-      <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews === 1 ? "" : "s"}${totalReviews >= TARGET_REVIEWS_NUM ? "!" : "."} ${reviewCountMessage}` : "You haven't written any reviews yet."}</em></p>
+      {totalReviews < TARGET_NUM &&
+      <div>Help inform voters by writing {TARGET_NUM} reviews. Reviews with 10+ karma will appear on the Best of LessWrong page.</div>}
+      <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews === 1 ? "" : "s"}${totalReviews >= TARGET_NUM ? "!" : "."} ${reviewCountMessage}` : "You haven't written any reviews yet."}</em></p>
     </div>} placement="top">
     <div className={classes.root}>
-      {range(0, checkedBoxes).map(i => <CheckBoxTwoToneIcon className={classes.filledIcon} key={i}/>)}
+      {reviewsResults.map(review => {
+        return <CheckBoxTwoToneIcon className={classes.filledIcon} key={review._id}/>
+      })}
       {range(0, uncheckedBoxes).map(i => <CheckBoxOutlineBlankIcon className={classes.icon} key={i}/>) }
     </div>
   </LWTooltip>

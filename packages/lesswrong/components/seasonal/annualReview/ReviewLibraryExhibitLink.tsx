@@ -6,8 +6,7 @@ import { reviewWinnerSectionsInfo } from '@/lib/reviewWinnerSections';
 import LWTooltip from '@/components/common/LWTooltip';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useTracking } from '@/lib/analyticsEvents';
-import { usePrefetchAllTimePosts } from '@/components/posts/usePrefetchAllTimePosts';
-import { ALL_TIME_POSTS_LIMIT, getAllPostsUrl } from '@/components/posts/allPostsQueryParams';
+import qs from 'qs';
 import type { LibraryExhibit } from './reviewLibraryExhibits';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 
@@ -84,7 +83,7 @@ function yearDestination(year: number) {
   const allPostsQuery = {
     after: `${year}-01-01`, before: `${year + 1}-01-01`, timeframe: 'allTime', filter: 'all', sortedBy: 'topAdjusted',
   };
-  return { href: getAllPostsUrl(allPostsQuery), label: `Top ${ALL_TIME_POSTS_LIMIT} posts of ${year} by adjusted karma`, allPostsQuery };
+  return { href: `/allPosts?${qs.stringify(allPostsQuery)}`, label: `Top posts of ${year} by adjusted karma` };
 }
 
 export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition}: {
@@ -119,12 +118,10 @@ export function PaintedYearEntrance({year, style}: {year: number, style: React.C
 
 export function PaintedYearLink({year, style}: {year: number, style: React.CSSProperties}) {
   const classes = useStyles(styles);
-  const prefetchAllTimePosts = usePrefetchAllTimePosts();
-  const {href, label, allPostsQuery} = yearDestination(year);
-  const prefetch = allPostsQuery ? () => prefetchAllTimePosts(allPostsQuery) : undefined;
+  const {href, label} = yearDestination(year);
   return <span className={classNames(classes.hotspot, classes.year)} style={style}>
     <LWTooltip title={label} placement="top" As="span" inlineBlock={false} className={classes.fill}>
-      <Link className={classes.fill} to={href} aria-label={label} onMouseEnter={prefetch} />
+      <Link className={classes.fill} to={href} aria-label={label} />
     </LWTooltip>
   </span>;
 }

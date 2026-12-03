@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import { useUpdateCurrentUser } from '../hooks/useUpdateCurrentUser';
 import { useLocation } from '../../lib/routeUtil';
 import { useCurrentUser } from '../common/withUser';
-import { getAllPostsSettings } from './allPostsQueryParams';
+import { MAX_LOW_KARMA_THRESHOLD } from '../../lib/collections/posts/views'
 import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
 import { getSortOrderOptions } from '../../lib/collections/posts/dropdownOptions';
 import { isFriendlyUI } from '../../themes/forumTheme';
@@ -86,7 +86,12 @@ const AllPostsPage = ({defaultHideSettings}: {defaultHideSettings?: boolean}) =>
     }
   }, [showSettings, captureEvent, currentUser, updateCurrentUser]);
 
-  const {currentTimeframe, currentSorting, currentFilter, currentShowLowKarma, currentIncludeEvents} = getAllPostsSettings(query, currentUser);
+  const currentTimeframe = query.timeframe || currentUser?.allPostsTimeframe || 'daily';
+  const currentSorting = (query.sortedBy   || currentUser?.allPostsSorting   || 'magic') as PostSortingMode;
+  const currentFilter = query.filter       || currentUser?.allPostsFilter    || 'all';
+  const currentShowLowKarma = (parseInt(query.karmaThreshold) === MAX_LOW_KARMA_THRESHOLD) ||
+    currentUser?.allPostsShowLowKarma || false;
+  const currentIncludeEvents = (query.includeEvents === 'true') || currentUser?.allPostsIncludeEvents || false;
   return (
     <>
       <AnalyticsContext pageContext="allPostsPage">

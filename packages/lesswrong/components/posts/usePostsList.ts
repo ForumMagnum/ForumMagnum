@@ -9,7 +9,6 @@ import { PostsListViewType, usePostsListView } from "../hooks/usePostsListView";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQueryWithLoadMore } from '../hooks/useQueryWithLoadMore';
 import uniqBy from 'lodash/uniqBy';
-import type { ApolloClient } from '@apollo/client';
 
 const postsListWithVotesQuery = gql(`
   query postsListWithVotes($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -32,19 +31,6 @@ const postsListTagWithVotesQuery = gql(`
     }
   }
 `);
-
-function getPostsListQueryVariables(terms: PostsViewTerms|undefined, enableTotal: boolean) {
-  const { view = 'default', limit = 10, ...selectorTerms } = terms ?? {};
-  return { selector: { [view]: selectorTerms }, limit, enableTotal };
-}
-
-/**
- * Loads the posts that a PostsList2 without a tagId or enableTotal would show
- * for these terms into the apollo cache, so that it can render them immediately.
- */
-export function prefetchPostsList(client: ApolloClient, terms: PostsViewTerms) {
-  return client.query({ query: postsListWithVotesQuery, variables: getPostsListQueryVariables(terms, false) });
-}
 
 export type PostsListConfig = {
   /** Child elements will be put in a footer section */
@@ -164,13 +150,13 @@ export const usePostsList = <TagId extends string | undefined = undefined>({
     : {};
 
   const query = !!tagId ? postsListTagWithVotesQuery : postsListWithVotesQuery ;
-
-  const queryVariables = getPostsListQueryVariables(terms, enableTotal);
-  const { limit } = queryVariables;
+  const { view = 'default', limit = 10, ...selectorTerms } = terms ?? {};
 
   const { data, error, loading, loadMoreProps } = useQueryWithLoadMore(query, {
     variables: {
-      ...queryVariables,
+      selector: { [view]: selectorTerms },
+      limit,
+      enableTotal,
       ...tagVariables.extraVariablesValues,
     },
     fetchPolicy: 'cache-and-network',

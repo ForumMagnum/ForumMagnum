@@ -4,6 +4,10 @@ import { useLocation } from "../../lib/routeUtil";
 import { AllowHidingFrontPagePostsContext } from "../dropdowns/posts/PostActions";
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import {
+  DEFAULT_LOW_KARMA_THRESHOLD,
+  MAX_LOW_KARMA_THRESHOLD,
+} from "../../lib/collections/posts/views";
+import {
   getBeforeDefault,
   getAfterDefault,
   timeframeToTimeBlock,
@@ -14,7 +18,7 @@ import { isFriendlyUI } from "../../themes/forumTheme";
 import PostsTimeframeList from "./PostsTimeframeList";
 import PostsTimeframeListExponential from "./PostsTimeframeListExponential";
 import PostsList2 from "./PostsList2";
-import { ALL_TIME_POSTS_LIMIT, getAllPostsBaseTerms } from "./allPostsQueryParams";
+import { returnIfValidNumber } from "@/lib/utils/typeGuardUtils";
 
 const AllPostsList = ({
   currentTimeframe,
@@ -34,13 +38,19 @@ const AllPostsList = ({
   const {timezone} = useTimezone();
   const {query} = useLocation();
 
-  const baseTerms = getAllPostsBaseTerms(query, {
-    currentTimeframe,
-    currentSorting,
-    currentFilter,
-    currentShowLowKarma,
-    currentIncludeEvents,
-  });
+  const baseTerms: PostsViewTerms = {
+    view: 'default',
+    karmaThreshold: returnIfValidNumber(query.karmaThreshold) ?? (currentShowLowKarma
+      ? MAX_LOW_KARMA_THRESHOLD
+      : DEFAULT_LOW_KARMA_THRESHOLD),
+    excludeEvents: !currentIncludeEvents && currentFilter !== "events",
+    filter: currentFilter,
+    sortedBy: currentSorting,
+    after: query.after,
+    before: query.before,
+    requiredUnnominated: query.unnominated === 'true',
+    requiredFrontpage: query.frontpage === 'true',
+  };
   if (currentTimeframe === "allTime") {
     return (
       <AnalyticsContext
@@ -50,7 +60,7 @@ const AllPostsList = ({
         <PostsList2
           terms={{
             ...baseTerms,
-            limit: ALL_TIME_POSTS_LIMIT
+            limit: 50
           }}
           dimWhenLoading={showSettings && !isFriendlyUI()}
           showLoading={isFriendlyUI()}
