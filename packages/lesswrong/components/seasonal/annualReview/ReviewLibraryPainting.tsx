@@ -45,7 +45,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
   const focusReveal = 'var(--review-library-focus-reveal)';
   const focusMidtone = `color-mix(in srgb, ${opaque} calc(72% + .28 * ${focusReveal}), transparent)`;
   const focusEdge = `color-mix(in srgb, ${opaque} ${focusReveal}, transparent)`;
-  const restingFocusFade = `radial-gradient(ellipse 88% 82% at 78% 28%, ${opaque} 16%, ${focusMidtone} 65%, ${focusEdge} 100%)`;
+  const restingFocusFade = `radial-gradient(ellipse 76% 68% at 65% 52%, ${opaque} 62%, ${focusMidtone} 78%, ${focusEdge} 100%)`;
   const foundationEdgeFade = `linear-gradient(to right, transparent, ${opaque} calc(9% + 100px))`;
   return {
     library: {
@@ -53,14 +53,10 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       '--review-library-hover-highlight': '0',
       '--review-library-focus-reveal': '0%',
       '--review-library-resting-focus': restingFocusFade,
-      '--review-library-resting-opacity': '.78',
-      '--review-library-resting-saturation': '.85',
       transition: `--review-library-focus-reveal ${fadeTiming}`,
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
       '[data-court-art-hover] &': {
         '--review-library-focus-reveal': '100%',
-        '--review-library-resting-opacity': '1',
-        '--review-library-resting-saturation': '1',
       },
       '--court-edge-fade': `linear-gradient(to right, transparent, ${opaque} calc(8% + 100px))`,
       marginLeft: 'calc(25px + 4%)',
@@ -88,12 +84,6 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       zIndex: -2, maskImage: 'var(--review-library-bottom-fade)',
       '& picture, & img': { display: 'block', width: '100%' },
       '& img': { height: 'auto' },
-    },
-    restingArt: {
-      opacity: 'var(--review-library-resting-opacity)',
-      filter: 'saturate(var(--review-library-resting-saturation))',
-      transition: `${crossfadeTransition}, filter ${fadeTiming}`,
-      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
     restingPainting: {
       maskComposite: 'intersect, add',
@@ -297,7 +287,7 @@ function LibraryPanel({panel, participation}: {
   const inFoundations = panel === foundations;
   return <div className={classes.panel} style={panel.style} data-court-panel>
     {(inFoundations ? foundationPainting : paintings).map(art => <div key={art.imagePath}
-      className={classNames(classes.crossfade, classes.painting, art === restingCourts && [classes.restingArt, classes.restingPainting])}
+      className={classNames(classes.crossfade, classes.painting, art === restingCourts && classes.restingPainting)}
       style={art.style} aria-hidden={art !== panel || undefined} data-court-resting-painting={art === restingCourts || undefined}>
       <div className={classes.strip}>
         <picture>
@@ -316,7 +306,7 @@ function LibraryPanel({panel, participation}: {
           <div key={year} data-floor-wash={year} className={classNames(classes.floorWash, inFoundations && classes.foundationWash)} style={style} />)}
       </div>
       {(inFoundations ? foundationPainting : paintings).map(art =>
-        <div key={art.imagePath} className={classNames(classes.crossfade, art === restingCourts && [classes.restingArt, classes.restingStairs])}
+        <div key={art.imagePath} className={classNames(classes.crossfade, art === restingCourts && classes.restingStairs)}
           style={art.style} aria-hidden={art !== panel || undefined}>
           <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} foundations={inFoundations} />
         </div>)}
