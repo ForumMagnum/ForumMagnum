@@ -226,7 +226,7 @@ const foundationPainting = [foundations];
 const rightMirror: PaintedBounds = [865, 1994, 52, 88];
 function washBand(floors: PaintedFloor[], index: number, height: number) {
   return {
-    top: Math.min(...(floors[index - 1]?.upperEdge ?? floors[index].upperEdge)),
+    top: index === 0 ? 0 : Math.min(...floors[index - 1].upperEdge),
     bottom: Math.max(...(floors[index + 2]?.upperEdge ?? [height])),
   };
 }
@@ -244,9 +244,7 @@ const floorWashes = watercolorCourtsPainting.floors.map((floor, index, floors) =
 
 const foundationFloorWashes = watercolorCourtFoundations.floors.map((floor, index, floors) => {
   const {height} = watercolorCourtFoundations;
-  const band = washBand(floors, index, height);
-  const top = index === 0 ? 0 : band.top;
-  const {bottom} = band;
+  const {top, bottom} = washBand(floors, index, height);
   const centerBoundary = (edge: number[]) => edge[Math.floor(edge.length / 2)];
   const fadeIn = index === 0 ? 0 : 100 * (centerBoundary(floor.upperEdge) - top) / (bottom - top);
   const fadeOut = floors[index + 1] ? 100 * (centerBoundary(floors[index + 1].upperEdge) - top) / (bottom - top) : 100;
