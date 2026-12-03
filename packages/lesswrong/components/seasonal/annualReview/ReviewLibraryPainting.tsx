@@ -20,6 +20,7 @@ interface PaintedPanel {
 }
 
 const edgeFade = 'linear-gradient(to right, transparent, black 8%)';
+const foundationBleed = '7cqw';
 const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s'};
 
 const styles = defineStyles('ReviewLibraryPainting', theme => ({
@@ -50,7 +51,15 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
   foundations: {
     top: 0, marginBottom: 0,
     '& > $panel': {
+      width: `calc(100% + ${foundationBleed})`, transform: `translateX(-${foundationBleed})`,
       '--review-library-bottom-fade': 'linear-gradient(to bottom, transparent, black 10cqw, black calc(100% - 16cqw), transparent)',
+    },
+    '& $strip': {
+      maskImage: `linear-gradient(to right, transparent ${foundationBleed}, rgba(0, 0, 0, 0.35) 11cqw, black 22cqw)`,
+      ...(!theme.dark && {
+        backgroundColor: 'var(--page-background)',
+        '& picture': { mixBlendMode: 'multiply' },
+      }),
     },
   },
   floorLayer: { zIndex: -1 },
@@ -150,7 +159,7 @@ const foundations = registerPanel({
   ...watercolorCourtFoundations,
   imagePath: artPath + '/foundations',
   alt: 'An underground library descends through grey dungeons, silver halls, and golden galleries to the Stacks. The balconies fade into pencil lines at the left.',
-}, {width: 725, height: 2170});
+}, {width: 1450, height: 4340});
 const paintings = [restingCourts, fullCourts];
 const foundationPainting = [foundations];
 const rightMirror: PaintedBounds = [865, 1994, 52, 88];
