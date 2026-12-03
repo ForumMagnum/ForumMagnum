@@ -49,7 +49,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
     library: {
       position: 'relative', top: -50, marginBottom: -50, overflowX: 'clip',
       '--review-library-hover-highlight': '0',
-      '& > $panel': { transform: 'translateX(25px)' },
+      marginLeft: 'calc(25px + 4%)',
     },
     revealed: {
       '--review-library-hover-highlight': '1',
@@ -74,6 +74,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       '& picture, & img': { display: 'block', width: '100%' },
       '& img': { height: 'auto' },
     },
+    restingArt: { opacity: .78, filter: 'saturate(.85)' },
     restingPainting: {
       maskImage: [
         `linear-gradient(to bottom, ${opaque} 76%, transparent 86%)`,
@@ -103,7 +104,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       top: 0, marginBottom: 0,
       '--court-edge-fade': foundationEdgeFade,
       '& > $panel': {
-        transform: 'none', isolation: 'isolate',
+        isolation: 'isolate',
         transition: 'opacity 2s ease, filter 2s ease',
         '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
         '--review-library-bottom-fade': `linear-gradient(to bottom, transparent, ${opaque} 12cqw, ${opaque} calc(100% - 16cqw), transparent)`,
@@ -270,7 +271,7 @@ function LibraryPanel({panel, participation}: {
   const inFoundations = panel === foundations;
   return <div className={classes.panel} style={panel.style} data-court-panel>
     {(inFoundations ? foundationPainting : paintings).map(art => <div key={art.imagePath}
-      className={classNames(classes.crossfade, classes.painting, art === restingCourts && classes.restingPainting)}
+      className={classNames(classes.crossfade, classes.painting, art === restingCourts && [classes.restingArt, classes.restingPainting])}
       style={art.style} aria-hidden={art !== panel || undefined}>
       <div className={classes.strip}>
         <picture>
@@ -289,7 +290,7 @@ function LibraryPanel({panel, participation}: {
           <div key={year} data-floor-wash={year} className={classNames(classes.floorWash, inFoundations && classes.foundationWash)} style={style} />)}
       </div>
       {(inFoundations ? foundationPainting : paintings).map(art =>
-        <div key={art.imagePath} className={classNames(classes.crossfade, art === restingCourts && classes.restingStairs)}
+        <div key={art.imagePath} className={classNames(classes.crossfade, art === restingCourts && [classes.restingArt, classes.restingStairs])}
           style={art.style} aria-hidden={art !== panel || undefined}>
           <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} foundations={inFoundations} />
         </div>)}
