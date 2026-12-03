@@ -2,7 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
-import WatercolorCourtEntrances from './WatercolorCourtEntrances';
+import WatercolorCourtEntrances, { CourtStairWashes } from './WatercolorCourtEntrances';
 import { courtBandStyle, watercolorCourtsPainting, type PaintedBounds, type PaintedFloor } from './watercolorCourtsPainting';
 import { libraryFloors } from './reviewLibraryExhibits';
 import { PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryExhibitLink';
@@ -28,13 +28,15 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
   revealed: {
     '--review-library-hover-highlight': '1',
   },
-  painting: {
-    position: 'absolute', inset: 0, bottom: 'auto', width: '100%', zIndex: -2, pointerEvents: 'none',
-    maskImage: 'var(--review-library-bottom-fade)', transition: 'opacity 1500ms ease-in-out',
-    '& picture, & img': { display: 'block', width: '100%' },
-    '& img': { height: 'auto' },
+  crossfade: {
+    position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none', transition: 'opacity 1500ms ease-in-out',
     '&[aria-hidden="true"]': { opacity: 0 },
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
+  painting: {
+    zIndex: -2, maskImage: 'var(--review-library-bottom-fade)',
+    '& picture, & img': { display: 'block', width: '100%' },
+    '& img': { height: 'auto' },
   },
   taperedPainting: { maskImage: 'none' },
   strip: { position: 'relative', height: '100%', maskImage: edgeFade },
@@ -42,9 +44,10 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     '--review-library-bottom-fade': 'linear-gradient(to bottom, black calc(100% - 200px), transparent 100%)',
     position: 'relative',
   },
-  floorHit: { position: 'absolute', left: 0, right: 0, zIndex: -1 },
+  floorLayer: { zIndex: -1 },
+  floorHit: { position: 'absolute', left: 0, right: 0 },
   floorWash: {
-    position: 'absolute', left: 0, right: 0, zIndex: -1, pointerEvents: 'none',
+    position: 'absolute', left: 0, right: 0, pointerEvents: 'none',
     backgroundColor: 'var(--page-background)',
     maskImage: 'url("/annual-review/2025/watercolor-courts/floor-washes.webp"), var(--review-library-bottom-fade)',
     maskSize: '100% var(--wash-atlas-height), 100% var(--paint-height)',
@@ -56,8 +59,14 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
       backgroundSize: '100% var(--paint-height)', backgroundPosition: 'center var(--paint-position)',
       filter: 'saturate(.5)', opacity: .75,
     },
-    '@media (hover: hover)': { 'section:hover > &': { visibility: 'visible', opacity: 1, transitionDelay: '0s' } },
-    '$panel:not(:hover) section:has(:focus-visible) > &': { visibility: 'visible', opacity: 1, transitionDelay: '0s' },
+    '@media (hover: hover)': Object.fromEntries(watercolorCourtsPainting.floors.map(({year}) => [
+      `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${year}"]`,
+      { visibility: 'visible', opacity: 1, transitionDelay: '0s' },
+    ])),
+    ...Object.fromEntries(watercolorCourtsPainting.floors.map(({year}) => [
+      `$panel:not(:hover):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${year}"]`,
+      { visibility: 'visible', opacity: 1, transitionDelay: '0s' },
+    ])),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
   footer: {
@@ -133,8 +142,11 @@ const floorWashes = watercolorCourtsPainting.floors.map((floor, index, floors) =
   const top = Math.max(0, Math.min(...floor.upperEdge) - washFeather);
   const bottom = Math.min(height, Math.max(...lowerEdge) + washFeather);
   return {
-    ...courtBandStyle(top, bottom, height),
-    '--wash-atlas-height': `${100 * floors.length}%`, '--wash-atlas-position': `${100 * index / (floors.length - 1)}%`,
+    year: floor.year,
+    style: {
+      ...courtBandStyle(top, bottom, height),
+      '--wash-atlas-height': `${100 * floors.length}%`, '--wash-atlas-position': `${100 * index / (floors.length - 1)}%`,
+    },
   };
 });
 
@@ -144,9 +156,9 @@ function LibraryPanel({panel, nominationHref}: {
 }) {
   const classes = useStyles(styles);
   const revealed = panel === fullCourts;
-  return <div className={classes.panel} style={panel.style}>
+  return <div className={classes.panel} style={panel.style} data-court-panel>
     {paintings.map(art => <div key={art.imagePath}
-      className={classNames(classes.painting, art.tapered && classes.taperedPainting)}
+      className={classNames(classes.crossfade, classes.painting, art.tapered && classes.taperedPainting)}
       style={art.style} aria-hidden={art !== panel || undefined}>
       <div className={classes.strip}>
         <picture>
@@ -157,12 +169,20 @@ function LibraryPanel({panel, nominationHref}: {
         </picture>
       </div>
     </div>)}
-    {panel.regions.map(({painting, floor, entrance}, index) =>
-      <section key={painting.year} aria-label={`The ${painting.year} library`}>
-        {revealed && <>
-          <div aria-hidden="true" className={classes.floorWash} style={floorWashes[index]} />
-          <div aria-hidden="true" className={classes.floorHit} style={entrance} />
-        </>}
+    <div aria-hidden="true">
+      <div className={classNames(classes.crossfade, classes.floorLayer)} style={fullCourts.style} aria-hidden={!revealed || undefined}>
+        {floorWashes.map(({year, style}) =>
+          <div key={year} data-floor-wash={year} className={classes.floorWash} style={style} />)}
+      </div>
+      {paintings.map(art =>
+        <div key={art.imagePath} className={classes.crossfade} style={art.style} aria-hidden={art !== panel || undefined}>
+          <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} />
+        </div>)}
+    </div>
+    {panel.regions.map(({painting, floor, entrance}) =>
+      <section key={painting.year} data-court-floor={painting.year} aria-label={`The ${painting.year} library`}>
+        {revealed &&
+          <div aria-hidden="true" className={classNames(classes.floorHit, classes.floorLayer)} style={entrance} />}
         <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />
         {floor.exhibits.map((exhibit, index) => {
           const bounds = painting.exhibits[index];
