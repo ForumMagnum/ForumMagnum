@@ -108,6 +108,10 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
     '& a, & button': { color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '0.15em' },
     '& a:hover, & button:hover, & a:focus-visible, & button:focus-visible': { color: theme.palette.text.primary },
   },
+  compactFooter: {
+    fontSize: 12,
+    '& p + p': { marginTop: 2 },
+  },
 }), { allowNonThemeColors: true });
 
 function boundsStyle([x, y, w, h]: PaintedBounds, {width, height}: PaintedPanel): React.CSSProperties {
@@ -282,8 +286,10 @@ export default function OffsetReviewLibrary({variant, courtsRevealed, sculptureP
   const classes = useStyles(styles);
   const [expanded, setExpanded] = useState(false);
   const [foundationsReady, setFoundationsReady] = useState(false);
+  const usesWatercolorArchive = variant === 3 || variant === 7;
+  const hasHistoryToggle = variant === 2 || usesWatercolorArchive;
   const { data } = useQuery(archiveKarmaQuery, {
-    variables: { postIds: archivePostIds }, ssr: false, skip: variant >= 4 || (variant !== 1 && !expanded),
+    variables: { postIds: archivePostIds }, ssr: false, skip: variant !== 1 && !(hasHistoryToggle && expanded),
   });
   const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
 
@@ -296,13 +302,14 @@ export default function OffsetReviewLibrary({variant, courtsRevealed, sculptureP
     setExpanded(!expanded);
   }
 
-  if (variant === 4 || variant === 5 || variant === 6 || variant === 7 || variant === 8) return <ReviewLibraryGameProvider>
+  const gallery = (variant === 4 || variant === 5 || variant === 6 || variant === 7 || variant === 8) && (
     <div className={classNames(classes.offsetPainting, classes.shortPainting, (variant === 8 || courtsRevealed) && classes.courtsPainting)}
       style={variant === 7 ? {aspectRatio: galleryPaintings[7].style.aspectRatio} : undefined}>
       <LibraryPanel panel={variant === 7 && !courtsRevealed ? upperGalleries : galleryPaintings[variant]}
         paintings={variant === 7 ? courtsPaintings : undefined} />
     </div>
-  </ReviewLibraryGameProvider>;
+  );
+  if (gallery && variant !== 7) return <ReviewLibraryGameProvider>{gallery}</ReviewLibraryGameProvider>;
 
   if (variant === 18) return <ReviewLibraryGameProvider>
     <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={sculpturePalette ? hangingGallerySculptures : hangingGalleries} /></div>
@@ -313,18 +320,26 @@ export default function OffsetReviewLibrary({variant, courtsRevealed, sculptureP
     <LibraryPanel panel={foundations} loading="lazy" archiveKarma={archiveKarma} />
   </ReviewLibraryGameProvider>;
 
+  const openLabel = variant === 7 ? 'go deeper' : 'explore even deeper';
+  const historyToggle = <button type="button" aria-expanded={expanded} aria-controls="review-library-foundations" onClick={toggleFoundations}>
+    {expanded ? 'hide the earlier floors' : openLabel}
+  </button>;
   return <ReviewLibraryGameProvider>
-    <div className={classes.offsetPainting}><LibraryPanel panel={readingRooms} /></div>
-    <div id="review-library-footer" className={classes.footer}>
-      <p>The first LessWrong Review reviewed posts from 2018.</p>
-      <p><Link to={reviewPostPath}>Learn more about the Review</Link>, or <button type="button"
-        aria-expanded={expanded} aria-controls="review-library-foundations" onClick={toggleFoundations}
-      >{expanded ? 'hide the earlier floors' : 'explore even deeper'}</button>.</p>
+    {gallery || <div className={classes.offsetPainting}><LibraryPanel panel={readingRooms} /></div>}
+    <div id="review-library-footer" className={classNames(classes.footer, variant === 7 && classes.compactFooter)}
+      hidden={variant === 7 && !courtsRevealed && !expanded}>
+      {variant === 7 ? <>
+        <p>2018 was the first Review.</p>
+        <p><Link to={nominationHref}>Nominate posts?</Link> Or, {historyToggle}</p>
+      </> : <>
+        <p>The first LessWrong Review reviewed posts from 2018.</p>
+        <p><Link to={reviewPostPath}>Learn more about the Review</Link>, or {historyToggle}.</p>
+      </>}
     </div>
     <div id="review-library-foundations">
       {expanded && <>
-        <div className={classNames(classes.foundationsReveal, foundationsReady && classes.foundationsReady, variant === 3 && classes.watercolorArchive)}>
-          <LibraryPanel panel={variant === 3 ? watercolorArchive : dungeonFoundations}
+        <div className={classNames(classes.foundationsReveal, foundationsReady && classes.foundationsReady, usesWatercolorArchive && classes.watercolorArchive)}>
+          <LibraryPanel panel={usesWatercolorArchive ? watercolorArchive : dungeonFoundations}
             archiveKarma={archiveKarma} onImageSettled={() => setFoundationsReady(true)} />
         </div>
         <footer className={classes.footer}>
