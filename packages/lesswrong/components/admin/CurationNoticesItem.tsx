@@ -11,6 +11,7 @@ import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import CurationEmailPreview from './CurationEmailPreview';
 
 const PostsListUpdateMutation = gql(`
   mutation updatePostCurationNoticesItem1($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -112,6 +113,22 @@ const styles = defineStyles("CurationNoticesItem", (theme: ThemeType) => ({
   commentBody: {
     ...commentBodyStyles(theme)
   },
+  previewEmailButton: {
+    ...theme.typography.body2,
+    color: theme.palette.primary.main,
+    fontSize: "16px",
+    position: "absolute",
+    left: 12,
+    bottom: 10,
+    textTransform: "uppercase",
+    cursor: "pointer",
+    "&:hover": {
+      opacity: 0.5,
+    },
+  },
+  emailPreview: {
+    marginTop: 16,
+  },
   publishButtonDisabled: {
     color: theme.palette.grey[500],
     cursor: "not-allowed",
@@ -126,6 +143,7 @@ export const CurationNoticesItem = ({curationNotice}: {
 
   const [edit, setEdit] = useState<boolean>(false)
   const [clickedPushing, setClickedPushing] = useState<boolean>(false)
+  const [showEmailPreview, setShowEmailPreview] = useState<boolean>(false)
 
   const [create] = useMutation(CommentsListMutation);
 
@@ -205,6 +223,15 @@ export const CurationNoticesItem = ({curationNotice}: {
           Edit
         </div>}
         <ContentItemBody dangerouslySetInnerHTML={{__html: curationNotice.contents?.html ?? ''}} className={classes.commentBody}/>
+        {!curationNotice.commentId && showEmailPreview && <div className={classes.emailPreview}>
+          <CurationEmailPreview postId={curationNotice.postId}/>
+        </div>}
+        {!curationNotice.commentId && <div
+          onClick={() => setShowEmailPreview(!showEmailPreview)}
+          className={classes.previewEmailButton}
+        >
+          {showEmailPreview ? "Hide Email Preview" : "Preview Email"}
+        </div>}
         {!curationNotice.commentId && <div
           onClick={() => publishCommentAndCurate(curationNotice)}
           className={classNames(classes.publishButton, {
