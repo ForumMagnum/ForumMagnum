@@ -8,8 +8,7 @@ import classNames from 'classnames';
 import { forumTitleSetting } from '../../lib/instanceSettings';
 import moment from 'moment';
 import { eligibleToNominate, getReviewPhase, getReviewTitle, getReviewLink, ReviewYear, REVIEW_YEAR, getNominationPhaseEnd, getReviewPhaseEnd, getReviewStart, reviewPostPath, getVotingPhaseEnd, getNominationPhaseEndDisplay, getReviewPhaseEndDisplay, getVotingPhaseEndDisplay } from '../../lib/reviewUtils';
-import { allPostsParams } from '@/lib/collections/posts/helpers';
-import qs from 'qs';
+import { getNominatePostsLink } from '@/lib/collections/posts/helpers';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import SectionTitle from "../common/SectionTitle";
 import SettingsButton from "../icons/SettingsButton";
@@ -320,7 +319,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
   </div>
 
 
-  const nominatePostsLink = `/nominatePosts/${reviewYear}?${qs.stringify(allPostsParams(reviewYear))}`
+  const nominatePostsLink = getNominatePostsLink(reviewYear)
   const nominationPhaseButtons = <div className={classes.actionButtonRow}>
     {currentUser && currentUser.karma >= 1000 && <span className={classes.reviewProgressBar}>
       <ReviewProgressNominations reviewYear={REVIEW_YEAR}/>
