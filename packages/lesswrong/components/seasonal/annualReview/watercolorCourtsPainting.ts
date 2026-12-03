@@ -1,6 +1,14 @@
 import type { OffsetFloor } from './offsetTowerPaintings';
 import { readingRoomsPainting } from './readingRoomsPainting';
 
+export function courtBandStyle(top: number, bottom: number, panelHeight: number) {
+  const height = bottom - top;
+  return {
+    top: `${100 * top / panelHeight}%`, height: `${100 * height / panelHeight}%`,
+    '--paint-height': `${100 * panelHeight / height}%`, '--paint-position': `${100 * top / (panelHeight - height)}%`,
+  };
+}
+
 export const watercolorCourtsPainting = {
   width: 983,
   height: 3231,
