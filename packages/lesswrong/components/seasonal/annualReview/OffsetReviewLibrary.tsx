@@ -89,6 +89,13 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
       width: 'var(--stone-painting-width)', left: '50%', transform: 'translateX(-50%)',
     },
   },
+  gardenCrop: {
+    '& > $panel': {
+      '--review-library-bottom-fade': 'none',
+      clipPath: 'polygon(0 0, 100% 0, 100% 76%, 90% 85%, 86% 93%, 72% 94%, 44% 95%, 36% 100%, 32% 100%, 30% 93%, 24% 93%, 15% 87%, 0 75%)',
+    },
+    '& $mutedBackground': { maskSize: '100% auto', maskPosition: 'top' },
+  },
   courtsPainting: {
     '--review-library-hover-highlight': '1',
   },
@@ -222,6 +229,12 @@ const galleryPaintings = {
     ...courtsPanel, imagePath: courtsArtPath + '/tower', backgroundMaskPath: courtsArtPath + '/background.svg',
   }, courtsEdgeFade),
   8: registerPanel({...courtsPanel, imagePath: courtsArtPath + '/tower-subdued'}, courtsEdgeFade),
+  11: registerPanel({
+    imagePath: courtsArtPath + '/garden-crop', backgroundMaskPath: courtsArtPath + '/background.svg',
+    width: watercolorCourtsPainting.width, height: 1740,
+    floors: watercolorCourtsPainting.floors.filter(floor => floor.year >= 2023),
+    alt: 'The library descends from the 2027 scaffolding to a 2023 garden. A brass fox and golden carp emerge from the fading watercolor.',
+  }),
   9: registerPanel({
     imagePath: '/annual-review/2025/stone-balconies/tower',
     backgroundMaskPath: '/annual-review/2025/stone-balconies/background.svg',
@@ -338,12 +351,15 @@ export default function OffsetReviewLibrary({variant, courtsRevealed, sculptureP
   }
 
   if (isGalleryVariant(variant)) return <ReviewLibraryGameProvider>
-    <div className={classNames(classes.offsetPainting, classes.shortPainting, (variant === 9 || variant === 10) && classes.stoneBalconies,
+    <div className={classNames(classes.offsetPainting, classes.shortPainting, variant === 11 && classes.gardenCrop, (variant === 9 || variant === 10) && classes.stoneBalconies,
       (variant === 8 || variant === 10 || courtsRevealed) && classes.courtsPainting)}
       style={variant === 7 ? {aspectRatio: galleryPaintings[7].style.aspectRatio} : undefined}>
       <LibraryPanel panel={variant === 7 && !courtsRevealed ? upperGalleries : galleryPaintings[variant]}
         paintings={variant === 7 ? courtsPaintings : undefined} />
     </div>
+    {variant === 11 && <footer className={classNames(classes.footer, classes.compactFooter)}>
+      <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2023}>explore</ReviewLibraryExplore> the Library</p>
+    </footer>}
     {variant === 7 && <footer id="review-library-footer" className={classNames(classes.footer, classes.compactFooter)} hidden={!courtsRevealed}>
       <p>2018 was the first Review.</p>
       <p><Link to={nominationHref}>Nominate posts?</Link> Or, <ReviewLibraryExplore floor={2018}>explore the library</ReviewLibraryExplore></p>

@@ -157,6 +157,7 @@ function getReviewArtVariant(value: string | undefined) {
     case '8': return 8;
     case '9': return 9;
     case '10': return 10;
+    case '11': return 11;
     case '18':
     case 'hanging-galleries': return 18;
     default: return 1;
