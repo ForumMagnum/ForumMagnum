@@ -508,7 +508,20 @@ type AnalyticsSeriesValue {
   comments: Int
 }
 
+type ReviewLibraryTargetAnalytics {
+  target: String!
+  hovers: Int!
+  clicks: Int!
+}
+
+type ReviewLibraryAnalytics {
+  targets: [ReviewLibraryTargetAnalytics!]!
+  gamePlayers: Int!
+  gameSeconds: Int!
+}
+
 extend type Query {
+  ReviewLibraryAnalytics: ReviewLibraryAnalytics!
   PostAnalytics(postId: String!): PostAnalyticsResult!
   MultiPostAnalytics(userId: String, postIds: [String], sortBy: String, desc: Boolean, limit: Int): MultiPostAnalyticsResult!
   AnalyticsSeries(userId: String, postIds: [String], startDate: Date, endDate: Date): [AnalyticsSeriesValue]

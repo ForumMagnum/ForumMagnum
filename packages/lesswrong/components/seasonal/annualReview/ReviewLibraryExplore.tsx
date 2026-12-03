@@ -7,9 +7,11 @@ import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
 import { useDisableBodyScroll } from '@/components/hooks/useDisableBodyScroll';
 import { useTracking } from '@/lib/analyticsEvents';
+import { useHover } from '@/components/common/withHover';
 
 const reviewLibraryGameOrigin = "https://lesswrong-explore.vercel.app";
 const washMs = 1400;
+const gameTimerIncrementSeconds = 10;
 
 function wandererCursor(image: 'wanderer.svg' | 'wanderer-forward.png' | 'wanderer-back.png') {
   return `url("/annual-review/2025/${image}") 15 27, pointer`;
@@ -152,7 +154,17 @@ function GameDialog({entry, onReturn}: {entry: LibraryEntry, onReturn: () => voi
     };
   }, [entry]);
 
-  const arrived = washed && status === 'ready';
+  const playing = status === 'ready';
+  const { captureEvent } = useTracking({eventType: 'reviewLibraryGameTimer'});
+  useEffect(() => {
+    if (!playing) return;
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') captureEvent(undefined, {increment: gameTimerIncrementSeconds});
+    }, gameTimerIncrementSeconds * 1000);
+    return () => window.clearInterval(interval);
+  }, [playing, captureEvent]);
+
+  const arrived = washed && playing;
   useEffect(() => {
     if (arrived) frame.current?.focus({preventScroll: true});
   }, [arrived]);
@@ -254,12 +266,17 @@ export function ReviewLibraryGameProvider({children}: {children: React.ReactNode
   </LibraryGameContext.Provider>;
 }
 
-export function ReviewLibraryExplore({floor, children}: {floor: number | 'basement', children?: string}) {
+export function ReviewLibraryExplore({floor, analyticsTarget, children}: {
+  floor: number | 'basement'
+  analyticsTarget: string
+  children?: string
+}) {
   const classes = useStyles(styles);
   const signedIn = !!useCurrentUser();
   const enter = useEnterLibraryGame();
   const href = getLibraryDestination(floor);
-  const { captureEvent } = useTracking({eventType: "linkClicked", eventProps: {to: href}});
+  const { captureEvent } = useTracking({eventType: "linkClicked", eventProps: {to: href, reviewLibraryTarget: analyticsTarget}});
+  const { eventHandlers } = useHover({eventProps: {reviewLibraryTarget: analyticsTarget}});
   function onClick(event: React.MouseEvent<HTMLAnchorElement>) {
     captureEvent(undefined, {buttonPressed: event.button});
     if (!isPlainClick(event)) return;
@@ -271,8 +288,8 @@ export function ReviewLibraryExplore({floor, children}: {floor: number | 'baseme
     const {left, top, width, height} = event.currentTarget.getBoundingClientRect();
     enter(getLibraryDestination(floor, {x: (event.clientX - left) / width, depth: (event.clientY - top) / height}), clickedPanel(event));
   }
-  if (children) return <a href={href} aria-haspopup="dialog" onClick={onClick}>{children}</a>;
-  return <a href={href} className={classes.entrance} onClick={onClick}>
+  if (children) return <a href={href} aria-haspopup="dialog" onClick={onClick} {...eventHandlers}>{children}</a>;
+  return <a href={href} className={classes.entrance} onClick={onClick} {...eventHandlers}>
     <span>{signedIn ? `Explore the ${floor}${floor === 'basement' ? '' : ' floor'}` : 'Sign in to explore the library'}</span>
   </a>;
 }

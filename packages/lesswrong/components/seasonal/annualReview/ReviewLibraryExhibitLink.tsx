@@ -9,6 +9,8 @@ import { useTracking } from '@/lib/analyticsEvents';
 import qs from 'qs';
 import type { LibraryExhibit } from './reviewLibraryExhibits';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
+import { ReviewLibraryAnalyticsBadge } from './ReviewLibraryAnalytics';
+import { useHover } from '@/components/common/withHover';
 
 const hoverHighlight = 'var(--review-library-hover-highlight, 1)';
 
@@ -60,6 +62,7 @@ const styles = defineStyles('ReviewLibraryExhibitLink', (theme: ThemeType) => {
     },
     alignLeft: { left: 0, transform: 'none' },
     alignRight: { left: 'auto', right: 0, transform: 'none' },
+    badge: { top: -6, right: -6 },
     kicker: {
       display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12,
       font: `600 8.5px/1.2 ${theme.palette.fonts.sansSerifStack}`, letterSpacing: '.13em', textTransform: 'uppercase', color: theme.palette.text.dim3,
@@ -96,10 +99,11 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition}: {
   horizontalPosition: number
 }) {
   const classes = useStyles(styles);
-  const { captureEvent } = useTracking({eventType: "linkClicked", eventProps: {to: exhibit.href}});
+  const { captureEvent } = useTracking({eventType: "linkClicked", eventProps: {to: exhibit.href, reviewLibraryTarget: exhibit.href}});
+  const { eventHandlers } = useHover({eventProps: {reviewLibraryTarget: exhibit.href}});
   const category = exhibit.category && reviewWinnerSectionsInfo[exhibit.category].title;
   return <a className={classNames(classes.hotspot, classes.object)} style={style}
-    href={exhibit.href} target="_blank" rel="noopener noreferrer"
+    href={exhibit.href} target="_blank" rel="noopener noreferrer" {...eventHandlers}
     onMouseDown={event => captureEvent(undefined, {buttonPressed: event.button})}
     aria-label={[`${exhibit.title}, by ${exhibit.byline}.`, category && `${category}.`, `${exhibit.object}. Opens in a new tab.`].filter(Boolean).join(' ')}>
     <span aria-hidden="true" className={classNames(classes.caption, category && classes.laureate, horizontalPosition < .34 && classes.alignLeft, horizontalPosition > .64 && classes.alignRight)}>
@@ -110,13 +114,14 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition}: {
       <span className={classes.title}>{exhibit.title}</span>
       <span className={classes.byline}>by {exhibit.byline}</span>
     </span>
+    <ReviewLibraryAnalyticsBadge target={exhibit.href} className={classes.badge} />
   </a>;
 }
 
 export function PaintedYearEntrance({year, style}: {year: number, style: React.CSSProperties}) {
   const classes = useStyles(styles);
   return <span className={classNames(classes.hotspot, classes.year)} style={style}>
-    <ReviewLibraryExplore floor={year} />
+    <ReviewLibraryExplore floor={year} analyticsTarget={`${year}:inscription`} />
   </span>;
 }
 

@@ -18,6 +18,7 @@ import { breakpoints } from '@/lib/breakpoints';
 import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
 import ReviewLibraryPainting, { REVIEW_LIBRARY_MIN_WIDTH } from './ReviewLibraryPainting';
 import { ReviewLibraryGameProvider, useLibraryGameOpen } from './ReviewLibraryExplore';
+import { ReviewLibraryAnalyticsControls, ReviewLibraryAnalyticsProvider } from './ReviewLibraryAnalytics';
 
 const writtenReviewCountQuery = gql(`
   query reviewLibraryWrittenReviewCountQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -318,6 +319,7 @@ function ReviewLibraryRail({phase}: {phase: ReviewLibraryPhase}) {
           <SuspenseWrapper name="ReviewLibraryProgress"><Progress /></SuspenseWrapper>
           <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
         </LWTooltip>
+        <ReviewLibraryAnalyticsControls />
       </header>
       <div className={classes.library}>
         <ReviewLibraryPainting revealed={courts.revealed} retained={courts.retained} showFoundations={courts.visited}
@@ -331,6 +333,8 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
   const wideEnough = useIsAboveScreenWidth(REVIEW_LIBRARY_MIN_WIDTH);
   if (!wideEnough) return null;
   return <ReviewLibraryGameProvider>
-    <ReviewLibraryRail phase={phase} />
+    <ReviewLibraryAnalyticsProvider>
+      <ReviewLibraryRail phase={phase} />
+    </ReviewLibraryAnalyticsProvider>
   </ReviewLibraryGameProvider>;
 }

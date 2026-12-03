@@ -360,7 +360,7 @@ export default function ReviewLibraryPainting({revealed, retained, participation
     </div>
     <footer className={classNames(classes.footer, classes.lowerFloors)} hidden={!retained} inert={!revealed}>
       <p>2018 was the first Review.</p>
-      <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2018}>explore</ReviewLibraryExplore> the Library</p>
+      <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2018} analyticsTarget="footer">explore</ReviewLibraryExplore> the Library</p>
     </footer>
     {retained && showFoundations && <div
       className={classNames(classes.library, classes.revealed, classes.foundations, classes.lowerFloors, !foundationsVisited && classes.unvisitedFoundations)}
