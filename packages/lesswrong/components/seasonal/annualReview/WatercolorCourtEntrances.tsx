@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
+import { REVIEW_YEAR } from '@/lib/reviewUtils';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 import { courtBandStyle, watercolorCourtsPainting, type PaintedFloor } from './watercolorCourtsPainting';
 import { foundationPaperInset, foundationSourceWidth, foundationStairs, watercolorCourtFoundations } from './watercolorCourtFoundations';
@@ -9,6 +10,7 @@ import { foundationPaperInset, foundationSourceWidth, foundationStairs, watercol
 export interface ReviewParticipation {
   href: string
   label: string
+  onClick: (event: React.MouseEvent<HTMLAnchorElement>) => void
 }
 
 interface PaintedRegion {
@@ -228,8 +230,8 @@ export default function WatercolorCourtEntrances({year, panelHeight, participati
   const classes = useStyles(styles);
   const panelStairs = foundations ? foundationStairs : stairs;
   return <>
-    {year === 2025 && <CourtRegion region={tables} panelHeight={panelHeight} className={classNames(classes.region, classes.table)}>
-      <Link to={participation.href} aria-label={participation.label} />
+    {year === REVIEW_YEAR && <CourtRegion region={tables} panelHeight={panelHeight} className={classNames(classes.region, classes.table)}>
+      <Link to={participation.href} aria-label={participation.label} onClick={participation.onClick} />
     </CourtRegion>}
     {panelStairs.filter(stair => stair.year === year).map(stair =>
       <CourtRegion key={stair.top} region={stair} panelHeight={panelHeight}

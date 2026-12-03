@@ -1,5 +1,3 @@
-"use client";
-
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
@@ -7,6 +5,8 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
+import { useDisableBodyScroll } from '@/components/hooks/useDisableBodyScroll';
+import { useTracking } from '@/lib/analyticsEvents';
 
 const reviewLibraryGameOrigin = "https://lesswrong-explore.vercel.app";
 const washMs = 1400;
@@ -23,7 +23,7 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
       '&:hover': { animation: '$reviewLibrarySwingLantern 1.2s steps(1, end) infinite' },
     },
     '& span': { opacity: 0, position: 'absolute', left: '5%', top: '45%', padding: '6px 12px', borderRadius: 2,
-      font: '15px Georgia, serif', color: theme.palette.text.primary, background: theme.palette.background.paper },
+      font: `15px ${theme.palette.fonts.serifStack}`, color: theme.palette.text.primary, background: theme.palette.background.paper },
     '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: -2 },
     '&:focus-visible span': { opacity: 1 },
   },
@@ -41,12 +41,12 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
   hidden: { opacity: 0 },
   back: {
     position: 'absolute', top: 12, left: 16, zIndex: 1,
-    padding: '6px 10px', font: '15px Georgia, serif', cursor: 'pointer', color: 'inherit',
+    padding: '6px 10px', font: `15px ${theme.palette.fonts.serifStack}`, cursor: 'pointer', color: 'inherit',
     background: theme.palette.background.paper, border: 0, borderRadius: 3, boxShadow: theme.palette.boxShadow.moreFocused,
   },
   state: {
     position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18,
-    font: 'italic 18px Georgia, serif', pointerEvents: 'none',
+    font: `italic 18px ${theme.palette.fonts.serifStack}`, pointerEvents: 'none',
   },
   marks: { display: 'flex', gap: 14 },
   mark: {
@@ -108,6 +108,7 @@ function GameDialog({entry, onReturn}: {entry: LibraryEntry, onReturn: () => voi
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [washed, setWashed] = useState(false);
   const leaving = useRef(false);
+  useDisableBodyScroll();
 
   const close = useCallback(() => {
     if (leaving.current) return;
@@ -144,11 +145,8 @@ function GameDialog({entry, onReturn}: {entry: LibraryEntry, onReturn: () => voi
     node.showModal();
     zoom.current = zoomIntoPanel(entry.clicked);
     const timeout = window.setTimeout(() => setStatus(current => current === 'ready' ? current : 'failed'), 20000);
-    const scrollLock = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
     return () => {
       window.clearTimeout(timeout);
-      document.documentElement.style.overflow = scrollLock;
       zoom.current?.cancel();
       node.close();
     };
@@ -202,7 +200,7 @@ function keepPendingEntry(href: string) {
   }
 }
 
-const LibraryGameContext = createContext<(href: string, clicked?: ClickedPanel) => void>(() => {});
+const LibraryGameContext = createContext<((href: string, clicked?: ClickedPanel) => void) | null>(null);
 const LibraryGameOpenContext = createContext(false);
 
 export function useLibraryGameOpen() {
@@ -210,7 +208,9 @@ export function useLibraryGameOpen() {
 }
 
 function useEnterLibraryGame() {
-  return useContext(LibraryGameContext);
+  const enter = useContext(LibraryGameContext);
+  if (!enter) throw new Error('useEnterLibraryGame must be used inside a ReviewLibraryGameProvider');
+  return enter;
 }
 
 function isPlainClick(event: React.MouseEvent) {
@@ -259,7 +259,9 @@ export function ReviewLibraryExplore({floor, children}: {floor: number | 'baseme
   const signedIn = !!useCurrentUser();
   const enter = useEnterLibraryGame();
   const href = getLibraryDestination(floor);
+  const { captureEvent } = useTracking({eventType: "linkClicked", eventProps: {to: href}});
   function onClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    captureEvent(undefined, {buttonPressed: event.button});
     if (!isPlainClick(event)) return;
     event.preventDefault();
     if (children || event.detail === 0) {

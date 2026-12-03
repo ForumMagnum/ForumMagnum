@@ -14,10 +14,8 @@ import classNames from 'classnames';
 import LWTooltip from '@/components/common/LWTooltip';
 import { breakpoints } from '@/lib/breakpoints';
 import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
-import ReviewLibraryPainting from './ReviewLibraryPainting';
+import ReviewLibraryPainting, { REVIEW_LIBRARY_MIN_WIDTH } from './ReviewLibraryPainting';
 import { ReviewLibraryGameProvider, useLibraryGameOpen } from './ReviewLibraryExplore';
-
-const minimumWidth = 1200;
 
 const phases = {
   NOMINATIONS: {
@@ -52,7 +50,7 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
   rail: {
     gridArea: 'imageGap', minWidth: 0, alignSelf: 'start', containerType: 'inline-size',
     position: 'relative', backgroundColor: 'var(--page-background)',
-    [breakpoints.down(minimumWidth)]: { display: 'none' },
+    [breakpoints.down(REVIEW_LIBRARY_MIN_WIDTH)]: { display: 'none' },
   },
   library: {
     position: 'relative', isolation: 'isolate', colorScheme: 'light',
@@ -88,7 +86,7 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
   },
   diamond: {
     width: 15, height: 15, flex: 'none', transform: 'rotate(45deg)',
-    border: '1px solid currentColor', boxShadow: `inset 0 0 0 2.5px var(--page-background), inset 0 0 0 3.5px rgba(138,119,89,.4), ${pageGlow}`,
+    border: '1px solid currentColor', boxShadow: `inset 0 0 0 2.5px var(--page-background), inset 0 0 0 3.5px color-mix(in srgb, ${sepia} 40%, transparent), ${pageGlow}`,
     transition: 'background-color 300ms ease-out',
   },
   filledDiamond: {
@@ -266,14 +264,14 @@ function ReviewLibraryRail({phase}: {phase: InProgressReviewPhase}) {
       </header>
       <div className={classes.library}>
         <ReviewLibraryPainting revealed={courts.revealed} retained={courts.retained} showFoundations={courts.visited}
-          participation={{href: config.href, label: config.invitation}} />
+          participation={{href: config.href, label: config.invitation, onClick: participate}} />
       </div>
     </aside>
   </AnalyticsContext>;
 }
 
 export default function ReviewLibraryBanner({phase}: {phase: InProgressReviewPhase}) {
-  const wideEnough = useIsAboveScreenWidth(minimumWidth);
+  const wideEnough = useIsAboveScreenWidth(REVIEW_LIBRARY_MIN_WIDTH);
   if (!wideEnough) return null;
   return <ReviewLibraryGameProvider>
     <ReviewLibraryRail phase={phase} />
