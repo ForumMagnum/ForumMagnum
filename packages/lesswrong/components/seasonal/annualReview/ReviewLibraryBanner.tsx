@@ -178,7 +178,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
         </LWTooltip>
       </header>
       <div className={classNames(classes.library, variant < 4 && classes.hoverFade)}>
-        <OffsetReviewLibrary variant={variant} nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
+        <OffsetReviewLibrary variant={variant} sculpturePalette={query.reviewPalette === 'sculptures'} nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
       </div>
     </aside>
   </AnalyticsContext>;

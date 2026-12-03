@@ -187,6 +187,9 @@ const hangingGalleries = registerPanel({
   imagePath: '/annual-review/2025/hanging-galleries/tower', ...hangingGalleriesPainting,
   alt: 'Below the reading terrace, a hanging garden gives way to Delft-tiled vaults, an alabaster hall, a brick bindery, a timber library and the basalt map room of 2018.',
 }, 'linear-gradient(to right, transparent, black 8%)');
+const hangingGallerySculptures = registerPanel({
+  ...hangingGalleriesPainting, imagePath: '/annual-review/2025/hanging-galleries/sculptures', alt: hangingGalleries.alt,
+}, hangingGalleries.maskImage);
 const foundations = registerPanel({
   imagePath: '/annual-review/2025/arcade/foundations', ...offsetTowerFoundations,
   alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
@@ -238,8 +241,9 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: 
   </div>;
 }
 
-export default function OffsetReviewLibrary({variant, nominationHref, onNominate}: {
+export default function OffsetReviewLibrary({variant, sculpturePalette, nominationHref, onNominate}: {
   variant: 1 | 2 | 3 | 4 | 5 | 18
+  sculpturePalette: boolean
   nominationHref: string
   onNominate: React.MouseEventHandler<HTMLAnchorElement>
 }) {
@@ -265,7 +269,7 @@ export default function OffsetReviewLibrary({variant, nominationHref, onNominate
   </ReviewLibraryGameProvider>;
 
   if (variant === 18) return <ReviewLibraryGameProvider>
-    <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={hangingGalleries} /></div>
+    <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={sculpturePalette ? hangingGallerySculptures : hangingGalleries} /></div>
   </ReviewLibraryGameProvider>;
 
   if (variant === 1) return <ReviewLibraryGameProvider>
