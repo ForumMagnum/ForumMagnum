@@ -5,6 +5,7 @@ import { publishedReviewYears } from '@/lib/reviewUtils';
 import { reviewWinnerSectionsInfo } from '@/lib/reviewWinnerSections';
 import LWTooltip from '@/components/common/LWTooltip';
 import { Link } from '@/lib/reactRouterWrapper';
+import { getAllPostsUrl, usePrefetchAllTimePosts } from '@/components/posts/usePrefetchAllTimePosts';
 import type { LibraryExhibit } from './reviewLibraryExhibits';
 
 const ink = '#2b2520';
@@ -97,10 +98,10 @@ function yearDestination(year: number) {
   if (publishedReviewYears.has(year)) {
     return { href: `/bestoflesswrong?year=${year}&category=all#year-category-section`, label: `Best of LessWrong ${year}` };
   }
-  const params = new URLSearchParams({
+  const allPostsQuery = {
     after: `${year}-01-01`, before: `${year + 1}-01-01`, timeframe: 'allTime', filter: 'all', sortedBy: 'topAdjusted', limit: '50',
-  });
-  return { href: '/allPosts?' + params.toString(), label: `Top 50 posts of ${year} by adjusted karma` };
+  };
+  return { href: getAllPostsUrl(allPostsQuery), label: `Top 50 posts of ${year} by adjusted karma`, allPostsQuery };
 }
 
 type CardTier = 'laureate' | 'sequences' | 'modest' | 'plain';
@@ -162,10 +163,12 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, re
 
 export function PaintedYearLink({year, style}: {year: number, style: React.CSSProperties}) {
   const classes = useStyles(styles);
-  const {href, label} = yearDestination(year);
+  const prefetchAllTimePosts = usePrefetchAllTimePosts();
+  const {href, label, allPostsQuery} = yearDestination(year);
+  const prefetch = allPostsQuery ? () => prefetchAllTimePosts(allPostsQuery) : undefined;
   return <span className={classNames(classes.hotspot, classes.year)} style={style}>
     <LWTooltip title={label} placement="top" As="span" inlineBlock={false} className={classes.fill}>
-      <Link className={classes.fill} to={href} aria-label={label} />
+      <Link className={classes.fill} to={href} aria-label={label} onMouseEnter={prefetch} />
     </LWTooltip>
   </span>;
 }

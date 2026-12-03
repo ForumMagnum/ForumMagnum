@@ -6,6 +6,7 @@ import { createPath, type LocationDescriptor, parsePath } from 'history';
 import { parseQuery } from './routeChecks/parseRoute';
 import { urlIsAbsolute } from './vulcan-lib/utils';
 import { LocationContext, NavigationContext, SubscribeLocationContext } from './locationContexts';
+import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-reducer-types';
 
 type MaybeRelativeLocationDescriptor = LocationDescriptor|1|-1;
 
@@ -130,13 +131,14 @@ export const useNavigate = () => {
  * React Hook which returns a function that prefetches a route's static shell
  * (its layouts and loading states, but not its dynamic data), so that
  * navigating to it can show something immediately instead of waiting for the
- * server. Next caches prefetches, so calling this repeatedly for the same URL
- * is cheap.
+ * server. With `full`, it also prefetches the route's dynamic server-rendered
+ * payload, so navigating doesn't wait for the server at all. Next caches
+ * prefetches, so calling this repeatedly for the same URL is cheap.
  */
 export const usePrefetchRoute = () => {
   const { history } = useContext(NavigationContext)!;
-  return useCallback((to: string) => {
-    history.prefetch(to);
+  return useCallback((to: string, {full = false}: {full?: boolean} = {}) => {
+    history.prefetch(to, full ? { kind: PrefetchKind.FULL } : undefined);
   }, [history]);
 }
 
