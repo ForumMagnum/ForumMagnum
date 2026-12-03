@@ -149,7 +149,7 @@ const NominationsPage = ({reviewYear}: { reviewYear: ReviewYear }) => {
         <AllPostsPage defaultHideSettings/>
       </div>}
       {activeTab === 'submitlinkposts' && <div className={classes.externalPostImporter}>
-        <ExternalPostImporter defaultPostedAt={startDate} />
+        <ExternalPostImporter />
       </div>}
       <div className={classes.content}>
         {(activeTab === 'votes') && <>
