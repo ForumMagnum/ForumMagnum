@@ -1,5 +1,7 @@
 import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { useLocation } from '@/lib/routeUtil';
+import { readingRoomsPainting } from './readingRoomsPainting';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import { libraryFloors } from './reviewLibraryExhibits';
@@ -14,17 +16,6 @@ interface PaintedPanel {
   alt: string
   floors: OffsetFloor[]
 }
-
-const panels: PaintedPanel[] = [
-  {
-    imagePath: '/annual-review/2025/arcade/tower', ...offsetTower,
-    alt: 'A watercolor library tower. Follow the winding stair from the scaffolding of 2027 down through the galleries to 2018.',
-  },
-  {
-    imagePath: '/annual-review/2025/arcade/foundations', ...offsetTowerFoundations,
-    alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
-  },
-];
 
 const archiveKarmaQuery = gql(`
   query OffsetReviewLibraryArchiveKarma($postIds: [String!]) {
@@ -101,7 +92,7 @@ function silverPierMask({width, height, floors}: PaintedPanel): string | undefin
   return `${pier}, ${leftEdgeFade}`;
 }
 
-const registeredPanels = panels.map(panel => {
+function registerPanel(panel: PaintedPanel) {
   const avif = `${panel.imagePath}.avif`;
   const webp = `${panel.imagePath}.webp`;
   return {
@@ -122,13 +113,28 @@ const registeredPanels = panels.map(panel => {
       return {painting, floor, entrance: entranceStyle(painting.upperEdge, lowerEdge, panel.height)};
     }),
   };
+}
+
+const tower = registerPanel({
+  imagePath: '/annual-review/2025/arcade/tower', ...offsetTower,
+  alt: 'A watercolor library tower. Follow the winding stair from the scaffolding of 2027 down through the galleries to 2018.',
+});
+const readingRooms = registerPanel({
+  imagePath: '/annual-review/2025/reading-rooms/tower', ...readingRoomsPainting,
+  alt: 'Sunlit library terraces descend from the 2027 scaffolding past a reading hall, a courtyard tree, and a gallery of mechanical animals to the 2018 stacks.',
+});
+const foundations = registerPanel({
+  imagePath: '/annual-review/2025/arcade/foundations', ...offsetTowerFoundations,
+  alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
 });
 
 export default function OffsetReviewLibrary() {
   const classes = useStyles(styles);
+  const { query } = useLocation();
+  const panels = [query.reviewArt === 'reading-rooms' ? readingRooms : tower, foundations];
   const { data } = useQuery(archiveKarmaQuery, { variables: { postIds: archivePostIds }, ssr: false });
   const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
-  return <ReviewLibraryGameProvider>{registeredPanels.map((panel, index) => <div key={panel.imagePath} className={classes.panel} style={panel.style}>
+  return <ReviewLibraryGameProvider>{panels.map((panel, index) => <div key={panel.imagePath} className={classes.panel} style={panel.style}>
     <div className={classes.painting}>
       <picture className={classes.strip} style={{maskImage: panel.maskImage}}>
         <source media="(min-width: 1200px)" type="image/avif" srcSet={panel.avif} />
@@ -143,6 +149,7 @@ export default function OffsetReviewLibrary() {
           <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />}
         {floor.exhibits.map((exhibit, index) => {
           const bounds = painting.exhibits[index];
+          if (!bounds) return null;
           return <ReviewLibraryExhibitLink key={exhibit.href} exhibit={exhibit}
             style={boundsStyle(bounds, panel)} horizontalPosition={bounds[0] / panel.width} revealedPainting={revealedPaintingStyle(bounds, panel)}
             karma={exhibitShowsKarma(exhibit.category) ? archiveKarma.get(postIdFromHref(exhibit.href)) : undefined} />;

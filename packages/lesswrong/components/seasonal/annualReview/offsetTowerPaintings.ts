@@ -4,7 +4,7 @@ export interface OffsetFloor {
   year: number | 'basement'
   upperEdge: number[]
   inscription: PaintedBounds | null
-  exhibits: PaintedBounds[]
+  exhibits: Array<PaintedBounds | null>
 }
 
 export const offsetTower = {
