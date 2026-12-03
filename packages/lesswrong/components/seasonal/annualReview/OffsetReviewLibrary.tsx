@@ -4,7 +4,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useLocation } from '@/lib/routeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
 import { reviewPostPath } from '@/lib/reviewUtils';
-import { readingRoomsPainting } from './readingRoomsPainting';
+import { dungeonFoundationsPainting, readingRoomsPainting } from './readingRoomsPainting';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import { libraryFloors } from './reviewLibraryExhibits';
@@ -53,10 +53,6 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
   offsetPainting: {
     overflowX: 'clip',
     '& > $panel': { transform: 'translateX(50px)' },
-  },
-  stonework: {
-    position: 'relative', aspectRatio: '724 / 200',
-    '& img': { position: 'absolute', top: 0, left: 0, width: '100%', height: 'auto', zIndex: 1, pointerEvents: 'none' },
   },
   foundationsReveal: {
     position: 'relative', zIndex: 5, opacity: 0, transition: 'opacity 700ms ease-out',
@@ -155,6 +151,11 @@ const foundations = registerPanel({
   alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
 });
 
+const dungeonFoundations = registerPanel({
+  imagePath: '/annual-review/2025/reading-rooms/dungeon-foundations', ...dungeonFoundationsPainting,
+  alt: 'A rusty-red rock vault marked 2017 opens out of the sketched stone. Follow the stairs into the blue-gray 2016 gallery and down to the library foundations.',
+});
+
 function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: {
   panel: typeof tower
   loading?: 'lazy' | 'eager'
@@ -226,10 +227,7 @@ export default function OffsetReviewLibrary({nominationHref, onNominate}: {
     <div id="review-library-foundations">
       {expanded && <>
         <div className={classNames(classes.foundationsReveal, foundationsReady && classes.foundationsReady)}>
-          <div className={classes.stonework}>
-            <img className={classes.strip} src="/annual-review/2025/reading-rooms/foundation-stones.webp" width={724} height={240} alt="" />
-          </div>
-          <LibraryPanel panel={foundations} archiveKarma={archiveKarma} onImageSettled={() => setFoundationsReady(true)} />
+          <LibraryPanel panel={dungeonFoundations} archiveKarma={archiveKarma} onImageSettled={() => setFoundationsReady(true)} />
         </div>
         <footer className={classes.footer}>
           <p>You&apos;ve reached the founding of LessWrong!</p>

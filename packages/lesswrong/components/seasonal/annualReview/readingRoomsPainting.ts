@@ -1,4 +1,4 @@
-import type { OffsetFloor } from './offsetTowerPaintings';
+import { offsetTowerFoundations, type OffsetFloor, type PaintedBounds } from './offsetTowerPaintings';
 
 export const readingRoomsPainting = {
   width: 983,
@@ -44,5 +44,30 @@ export const readingRoomsPainting = {
       year: 2018, upperEdge: [2846, 2871, 2884, 2893, 2900, 2898, 2883, 2888, 2915, 2966], inscription: [117, 2984, 61, 37],
       exhibits: [[220, 3111, 64, 24], [160, 3080, 83, 59], [282, 3123, 64, 24], [583, 2972, 39, 74], [676, 3067, 86, 42], [414, 3084, 138, 54], [733, 3040, 29, 79]],
     },
+  ],
+} satisfies { width: number, height: number, floors: OffsetFloor[] };
+
+const dungeonHeightIncrease = 178;
+
+function shiftDungeonBounds([x, y, width, height]: PaintedBounds): PaintedBounds {
+  return [x, y + dungeonHeightIncrease, width, height];
+}
+
+export const dungeonFoundationsPainting = {
+  width: offsetTowerFoundations.width,
+  height: offsetTowerFoundations.height + dungeonHeightIncrease,
+  floors: [
+    {
+      year: 2017, upperEdge: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], inscription: [615, 198, 72, 40],
+      exhibits: [[355, 369, 178, 68], [558, 347, 83, 109]],
+    },
+    ...offsetTowerFoundations.floors.slice(1).map(floor => ({
+      year: floor.year,
+      upperEdge: floor.year === 2016
+        ? [506, 453, 444, 445, 452, 451, 450, 449, 437, 452]
+        : floor.upperEdge.map(y => y + dungeonHeightIncrease),
+      inscription: floor.inscription && shiftDungeonBounds(floor.inscription),
+      exhibits: floor.exhibits.map(shiftDungeonBounds),
+    })),
   ],
 } satisfies { width: number, height: number, floors: OffsetFloor[] };
