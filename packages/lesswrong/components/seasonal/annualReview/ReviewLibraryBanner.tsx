@@ -216,7 +216,7 @@ function useCourtsReveal(held: boolean) {
       const overArtwork = inside && bounds !== null && position !== null &&
         position.clientX >= bounds.left && position.clientX < bounds.right &&
         position.clientY >= bounds.top && position.clientY < bounds.bottom;
-      const overEntry = overArtwork && position.clientY >= bounds.bottom - bounds.height / 3;
+      const overEntry = overArtwork && position.clientY >= bounds.bottom - (bounds.height / 3);
       if (artworkHovered !== overArtwork) {
         node.toggleAttribute('data-court-art-hover', overArtwork);
         artworkHovered = overArtwork;
