@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
@@ -52,7 +52,26 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     '& picture, & img': { display: 'block', width: '100%' },
     '& img': { height: 'auto' },
   },
-  restingPainting: { maskImage: 'linear-gradient(to bottom, black 83%, transparent 97%)' },
+  restingPainting: {
+    maskImage: [
+      'linear-gradient(to bottom, black 76%, transparent 86%)',
+      'radial-gradient(ellipse 56% 25% at 51% 72%, black 53%, transparent 100%)',
+    ].join(', '),
+    '& $strip::after': {
+      content: '""', position: 'absolute', inset: 0,
+      background: 'var(--review-library-painting-image) center / 100% 100% no-repeat',
+      filter: 'grayscale(1)',
+      maskImage: [
+        'radial-gradient(ellipse 6% 7% at 6% 70%, black 56%, transparent 100%)',
+        'radial-gradient(ellipse 6% 6% at 9% 74%, black 57%, transparent 100%)',
+        'radial-gradient(ellipse 6% 5% at 14% 78%, black 54%, transparent 100%)',
+        'radial-gradient(ellipse 10% 13% at 97% 75%, black 60%, transparent 100%)',
+      ].join(', '),
+    },
+  },
+  restingStairs: {
+    maskImage: 'linear-gradient(to bottom, black 64%, transparent 71%), linear-gradient(to right, transparent 17%, black 23%)',
+  },
   strip: { position: 'relative', height: '100%', maskImage: edgeFade },
   panel: {
     '--review-library-bottom-fade': 'linear-gradient(to bottom, black calc(100% - 200px), transparent 100%)',
@@ -63,6 +82,8 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     '--court-edge-fade': foundationEdgeFade,
     '& > $panel': {
       transform: 'none', isolation: 'isolate',
+      transition: 'opacity 2s ease, filter 2s ease',
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
       '--review-library-bottom-fade': 'linear-gradient(to bottom, transparent, black 12cqw, black calc(100% - 16cqw), transparent)',
     },
     '& $strip': {
@@ -74,6 +95,9 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
       ...(!theme.dark && { backgroundColor: 'var(--page-background)' }),
     },
   },
+  unvisitedFoundations: {
+    '& > $panel': { opacity: .5, filter: 'saturate(.5)' },
+  },
   floorLayer: { zIndex: -1 },
   floorHit: { position: 'absolute', left: 0, right: 0 },
   floorWash: {
@@ -83,7 +107,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     maskSize: '100% var(--wash-atlas-height), 100% var(--paint-height)',
     maskPosition: 'center var(--wash-atlas-position), center var(--paint-position)',
     maskRepeat: 'no-repeat', maskComposite: 'intersect',
-    visibility: 'hidden', opacity: 0, transition: 'opacity 550ms ease-out, visibility 0s 550ms',
+    visibility: 'hidden', opacity: 0, transition: 'opacity 275ms ease-out, visibility 0s 275ms',
     '&::before': {
       content: '""', position: 'absolute', inset: 0, backgroundImage: 'var(--review-library-painting-image)',
       backgroundSize: '100% var(--paint-height)', backgroundPosition: 'center var(--paint-position)',
@@ -157,8 +181,9 @@ function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width
       if (!floor || floor.exhibits.length !== painting.exhibits.length) {
         throw new Error(`The exhibits for ${painting.year} do not match the library painting.`);
       }
+      const upperEdge = index === 0 ? edgePercentages.map(() => 0) : painting.upperEdge;
       const lowerEdge = panel.floors[index + 1]?.upperEdge ?? edgePercentages.map(() => panel.height);
-      return {painting, floor, entrance: entranceStyle(painting.upperEdge, lowerEdge, panel.height)};
+      return {painting, floor, entrance: entranceStyle(upperEdge, lowerEdge, panel.height)};
     }),
   };
 }
@@ -198,10 +223,10 @@ const floorWashes = watercolorCourtsPainting.floors.map((floor, index, floors) =
 
 const foundationFloorWashes = watercolorCourtFoundations.floors.map((floor, index, floors) => {
   const {height} = watercolorCourtFoundations;
-  const top = Math.min(...(floors[index - 1]?.upperEdge ?? floor.upperEdge));
+  const top = index === 0 ? 0 : Math.min(...floors[index - 1].upperEdge);
   const bottom = Math.max(...(floors[index + 2]?.upperEdge ?? [height]));
   const centerBoundary = (edge: number[]) => edge[Math.floor(edge.length / 2)];
-  const fadeIn = Math.max(index === 0 ? 18 : 0, 100 * (centerBoundary(floor.upperEdge) - top) / (bottom - top));
+  const fadeIn = index === 0 ? 0 : 100 * (centerBoundary(floor.upperEdge) - top) / (bottom - top);
   const fadeOut = floors[index + 1] ? 100 * (centerBoundary(floors[index + 1].upperEdge) - top) / (bottom - top) : 100;
   const wash = `linear-gradient(to bottom, transparent 0%, black ${fadeIn}%, black ${fadeOut}%, ${fadeOut === 100 ? 'black' : 'transparent'} 100%)`;
   return {
@@ -237,7 +262,8 @@ function LibraryPanel({panel, nominationHref}: {
           <div key={year} data-floor-wash={year} className={classNames(classes.floorWash, inFoundations && classes.foundationWash)} style={style} />)}
       </div>
       {(inFoundations ? foundationPainting : paintings).map(art =>
-        <div key={art.imagePath} className={classes.crossfade} style={art.style} aria-hidden={art !== panel || undefined}>
+        <div key={art.imagePath} className={classNames(classes.crossfade, art === restingCourts && classes.restingStairs)}
+          style={art.style} aria-hidden={art !== panel || undefined}>
           <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} foundations={inFoundations} />
         </div>)}
     </div>
@@ -265,6 +291,8 @@ export default function ReviewLibraryPainting({revealed, nominationHref, showFou
   nominationHref: string
 }) {
   const classes = useStyles(styles);
+  const [foundationsVisited, setFoundationsVisited] = useState(false);
+  const visitFoundations = () => setFoundationsVisited(true);
   const style = {
     aspectRatio: fullCourts.style.aspectRatio,
     '--court-edge-fade': edgeFade,
@@ -278,7 +306,11 @@ export default function ReviewLibraryPainting({revealed, nominationHref, showFou
       <p>2018 was the first Review.</p>
       <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2018}>explore</ReviewLibraryExplore> the Library</p>
     </footer>
-    {revealed && showFoundations && <div className={classNames(classes.library, classes.revealed, classes.foundations)}>
+    {revealed && showFoundations && <div
+      className={classNames(classes.library, classes.revealed, classes.foundations, !foundationsVisited && classes.unvisitedFoundations)}
+      onPointerEnter={visitFoundations}
+      onFocus={visitFoundations}
+    >
       <LibraryPanel panel={foundations} nominationHref={nominationHref} />
     </div>}
   </ReviewLibraryGameProvider>;
