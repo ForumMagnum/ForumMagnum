@@ -147,6 +147,8 @@ function getReviewArtVariant(value: string | undefined) {
     case 'watercolor-archive': return 3;
     case '4': return 4;
     case '5': return 5;
+    case '18':
+    case 'hanging-galleries': return 18;
     default: return 1;
   }
 }

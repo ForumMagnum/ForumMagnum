@@ -4,6 +4,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
 import { reviewPostPath } from '@/lib/reviewUtils';
 import { gardenGalleriesPainting } from './gardenGalleriesPainting';
+import { hangingGalleriesPainting } from './hangingGalleriesPainting';
 import { archiveFloorPitch, archiveWatercolorPainting } from './archiveWatercolorPainting';
 import { dungeonFoundationsPainting, readingRoomsPainting, upperGalleriesPainting } from './readingRoomsPainting';
 import { useQuery } from '@/lib/crud/useQuery';
@@ -182,6 +183,10 @@ const gardenGalleries = registerPanel({
   imagePath: '/annual-review/2025/garden-galleries/tower', ...gardenGalleriesPainting,
   alt: 'An illustrated history of LessWrong. Descend from the 2027 scaffolding through a hanging garden, a sandstone scriptorium and a blue-tiled library to the 2018 vault. Each sculpture opens a post.',
 });
+const hangingGalleries = registerPanel({
+  imagePath: '/annual-review/2025/hanging-galleries/tower', ...hangingGalleriesPainting,
+  alt: 'Below the reading terrace, a hanging garden gives way to Delft-tiled vaults, an alabaster hall, a brick bindery, a timber library and the basalt map room of 2018.',
+}, 'linear-gradient(to right, transparent, black 8%)');
 const foundations = registerPanel({
   imagePath: '/annual-review/2025/arcade/foundations', ...offsetTowerFoundations,
   alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
@@ -234,7 +239,7 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: 
 }
 
 export default function OffsetReviewLibrary({variant, nominationHref, onNominate}: {
-  variant: 1 | 2 | 3 | 4 | 5
+  variant: 1 | 2 | 3 | 4 | 5 | 18
   nominationHref: string
   onNominate: React.MouseEventHandler<HTMLAnchorElement>
 }) {
@@ -257,6 +262,10 @@ export default function OffsetReviewLibrary({variant, nominationHref, onNominate
 
   if (variant === 4 || variant === 5) return <ReviewLibraryGameProvider>
     <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={variant === 4 ? upperGalleries : gardenGalleries} /></div>
+  </ReviewLibraryGameProvider>;
+
+  if (variant === 18) return <ReviewLibraryGameProvider>
+    <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={hangingGalleries} /></div>
   </ReviewLibraryGameProvider>;
 
   if (variant === 1) return <ReviewLibraryGameProvider>
