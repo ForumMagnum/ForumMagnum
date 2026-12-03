@@ -9,6 +9,7 @@ import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
 
 const reviewLibraryGameOrigin = "https://lesswrong-explore.vercel.app";
+const washMs = 1400;
 
 function wandererCursor(image: 'wanderer.svg' | 'wanderer-forward.png' | 'wanderer-back.png') {
   return `url("/annual-review/2025/${image}") 15 27, pointer`;
@@ -30,10 +31,8 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     position: 'fixed', inset: 0, width: '100%', maxWidth: 'none', height: '100dvh', maxHeight: 'none',
     margin: 0, padding: 0, border: 0, overflow: 'hidden', background: theme.palette.background.paper,
     color: theme.palette.text.primary, '&::backdrop': { background: 'transparent' },
-    // Opening is answered at once: the page fades to paper with a loading
-    // mark, and the hall fades in over it when it is ready.
-    '&[open]': { animation: '$appear 240ms ease-out' },
-    '@media (prefers-reduced-motion: reduce)': { '&[open]': { animation: 'none' } },
+    '&[open]': { animation: `$wash ${washMs}ms ease-in both` },
+    '@media (prefers-reduced-motion: reduce)': { '&[open]': { animationDuration: '1ms' } },
   },
   frame: {
     display: 'block', width: '100%', height: '100%', border: 0,
@@ -62,7 +61,10 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
     '25%': { cursor: wandererCursor('wanderer-forward.png') },
     '75%': { cursor: wandererCursor('wanderer-back.png') },
   },
-  '@keyframes appear': { from: { opacity: 0 }, to: { opacity: 1 } },
+  '@keyframes wash': {
+    from: { backgroundColor: theme.palette.greyAlpha(0), backdropFilter: 'blur(0px)' },
+    to: { backgroundColor: theme.palette.background.paper, backdropFilter: 'blur(14px)' },
+  },
   '@keyframes pulse': {
     '0%, 100%': { opacity: .25, transform: 'rotate(45deg) scale(.8)' },
     '50%': { opacity: 1, transform: 'rotate(45deg) scale(1)', background: 'currentColor' },
@@ -82,16 +84,35 @@ function getEmbeddedDestination(href: string, username: string) {
   return url.toString();
 }
 
-function GameDialog({src, onReturn}: {src: string, onReturn: () => void}) {
+interface ClickedPanel {
+  panel: HTMLElement
+  origin: string
+}
+
+interface LibraryEntry {
+  src: string
+  clicked?: ClickedPanel
+}
+
+function zoomIntoPanel(clicked: ClickedPanel | undefined): Animation | null {
+  if (!clicked || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const {panel, origin} = clicked;
+  return panel.animate({scale: ['1', '1.06'], transformOrigin: [origin, origin]}, {duration: washMs, easing: 'ease-in', fill: 'forwards'});
+}
+
+function GameDialog({entry, onReturn}: {entry: LibraryEntry, onReturn: () => void}) {
   const classes = useStyles(styles);
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  const zoom = useRef<Animation | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [washed, setWashed] = useState(false);
   const leaving = useRef(false);
 
   const close = useCallback(() => {
     if (leaving.current) return;
     leaving.current = true;
+    zoom.current?.cancel();
     const node = dialog.current;
     function finish() {
       node?.close();
@@ -121,32 +142,36 @@ function GameDialog({src, onReturn}: {src: string, onReturn: () => void}) {
     const node = dialog.current;
     if (!node) return;
     node.showModal();
+    zoom.current = zoomIntoPanel(entry.clicked);
     const timeout = window.setTimeout(() => setStatus(current => current === 'ready' ? current : 'failed'), 20000);
     const scrollLock = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     return () => {
       window.clearTimeout(timeout);
       document.documentElement.style.overflow = scrollLock;
+      zoom.current?.cancel();
       node.close();
     };
-  }, []);
+  }, [entry]);
 
+  const arrived = washed && status === 'ready';
   useEffect(() => {
-    if (status === 'ready') frame.current?.focus({preventScroll: true});
-  }, [status]);
+    if (arrived) frame.current?.focus({preventScroll: true});
+  }, [arrived]);
 
   return createPortal(<dialog ref={dialog} className={classes.dialog} aria-label="Explore the LessWrong Library"
-    onCancel={event => { event.preventDefault(); close(); }}>
+    onCancel={event => { event.preventDefault(); close(); }}
+    onAnimationEnd={event => { if (event.target === event.currentTarget) setWashed(true); }}>
     <button type="button" className={classes.back} onClick={close}>← Back to LessWrong</button>
-    {status !== 'ready' && <div className={classes.state} role="status">
+    {washed && status !== 'ready' && <div className={classes.state} role="status">
       {status === 'failed' ? 'The library could not be opened.' : <>
         <div className={classes.marks} aria-hidden="true"><span className={classes.mark} /><span className={classes.mark} /><span className={classes.mark} /></div>
         Entering the library…
       </>}
     </div>}
-    <iframe ref={frame} title="Walk through the LessWrong Library" src={src}
+    <iframe ref={frame} title="Walk through the LessWrong Library" src={entry.src}
       allow={'microphone ' + reviewLibraryGameOrigin + '; autoplay ' + reviewLibraryGameOrigin}
-      className={classNames(classes.frame, status !== 'ready' && classes.hidden)}
+      className={classNames(classes.frame, !arrived && classes.hidden)}
       onError={() => setStatus('failed')} />
   </dialog>, document.body);
 }
@@ -177,7 +202,7 @@ function keepPendingEntry(href: string) {
   }
 }
 
-const LibraryGameContext = createContext<(href: string) => void>(() => {});
+const LibraryGameContext = createContext<(href: string, clicked?: ClickedPanel) => void>(() => {});
 
 function useEnterLibraryGame() {
   return useContext(LibraryGameContext);
@@ -187,33 +212,40 @@ function isPlainClick(event: React.MouseEvent) {
   return !(event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0);
 }
 
+function clickedPanel(event: React.MouseEvent<HTMLAnchorElement>): ClickedPanel | undefined {
+  const panel = event.currentTarget.closest('[data-court-panel]');
+  if (!(panel instanceof HTMLElement)) return undefined;
+  const {left, top} = panel.getBoundingClientRect();
+  return {panel, origin: `${event.clientX - left}px ${event.clientY - top}px`};
+}
+
 export function ReviewLibraryGameProvider({children}: {children: React.ReactNode}) {
   const currentUser = useCurrentUser();
   const {openDialog} = useDialog();
-  const [gameSrc, setGameSrc] = useState<string | null>(null);
+  const [entry, setEntry] = useState<LibraryEntry | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const username = currentUser?.displayName;
   useEffect(() => {
     if (!username) return;
     const href = takePendingEntry();
-    if (href) setGameSrc(getEmbeddedDestination(href, username));
+    if (href) setEntry({src: getEmbeddedDestination(href, username)});
   }, [username]);
-  const enter = useCallback((href: string) => {
+  const enter = useCallback((href: string, clicked?: ClickedPanel) => {
     if (!username) {
       keepPendingEntry(href);
       openDialog({name: 'LoginPopup', contents: ({onClose}) => <LoginPopup onClose={onClose} />});
       return;
     }
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setGameSrc(getEmbeddedDestination(href, username));
+    setEntry({src: getEmbeddedDestination(href, username), clicked});
   }, [username, openDialog]);
   const returnToPainting = useCallback(() => {
-    setGameSrc(null);
+    setEntry(null);
     returnFocus.current?.focus({preventScroll: true});
   }, []);
   return <LibraryGameContext.Provider value={enter}>
     {children}
-    {gameSrc && <GameDialog src={gameSrc} onReturn={returnToPainting} />}
+    {entry && <GameDialog entry={entry} onReturn={returnToPainting} />}
   </LibraryGameContext.Provider>;
 }
 
@@ -230,7 +262,7 @@ export function ReviewLibraryExplore({floor, children}: {floor: number | 'baseme
       return;
     }
     const {left, top, width, height} = event.currentTarget.getBoundingClientRect();
-    enter(getLibraryDestination(floor, {x: (event.clientX - left) / width, depth: (event.clientY - top) / height}));
+    enter(getLibraryDestination(floor, {x: (event.clientX - left) / width, depth: (event.clientY - top) / height}), clickedPanel(event));
   }
   if (children) return <a href={href} aria-haspopup="dialog" onClick={onClick}>{children}</a>;
   return <a href={href} className={classes.entrance} onClick={onClick}>
