@@ -36,9 +36,10 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
   fill: { display: 'block', width: '100%', height: '100%', borderRadius: 'inherit' },
   object: {
     '&::before': {
-      content: '""', position: 'absolute', inset: '-14%', pointerEvents: 'none',
-      background: 'radial-gradient(ellipse, rgba(253,222,141,.5), rgba(255,227,143,.23) 45%, transparent 74%)',
-      opacity: 0, transition: 'opacity 60ms',
+      content: '""', position: 'absolute', inset: '-8%', pointerEvents: 'none',
+      backdropFilter: 'saturate(1.6) brightness(1.1) contrast(1.05)',
+      maskImage: 'radial-gradient(closest-side, #000 62%, rgba(0,0,0,.5) 82%, transparent)',
+      opacity: 0, transition: 'opacity 220ms ease-out',
     },
     '&:hover::before, &:focus-visible::before': { opacity: hoverHighlight },
     '&:hover $caption, &:focus-visible $caption': { opacity: 1, visibility: 'visible', transition: 'none' },
