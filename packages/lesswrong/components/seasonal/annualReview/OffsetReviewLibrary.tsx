@@ -19,6 +19,7 @@ import { leftEdgeFade, offsetTower, offsetTowerFoundations, type OffsetFloor, ty
 interface PaintedPanel {
   imagePath: string
   backgroundMaskPath?: string
+  tapered?: boolean
   width: number
   height: number
   alt: string
@@ -49,6 +50,7 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
     '& picture, & img': { display: 'block', width: '100%' },
     '& img': { height: 'auto' },
   },
+  taperedPainting: { maskImage: 'none' },
   crossfadePainting: {
     bottom: 'auto', width: '100%', transition: 'opacity 600ms ease-in-out',
     '&[aria-hidden="true"]': { opacity: 0 },
@@ -263,7 +265,15 @@ function isGalleryVariant(variant: number): variant is keyof typeof galleryPaint
   return variant in galleryPaintings;
 }
 
-const courtsPaintings = [upperGalleries, galleryPaintings[7]];
+const restingCourts = registerPanel({
+  ...courtsPanel,
+  imagePath: courtsArtPath + '/graphite-garden',
+  height: 1760,
+  floors: watercolorCourtsPainting.floors.filter(floor => floor.year >= 2023),
+  alt: 'The watercolor library descends into the 2023 garden, where the painted stonework and exhibits dissolve into graphite lines.',
+  tapered: true,
+}, courtsEdgeFade);
+const courtsPaintings = [restingCourts, galleryPaintings[7]];
 const hangingGalleries = registerPanel({
   imagePath: '/annual-review/2025/hanging-galleries/tower', ...hangingGalleriesPainting,
   alt: 'Below the reading terrace, a hanging garden gives way to Delft-tiled vaults, an alabaster hall, a brick bindery, a timber library and the basalt map room of 2018.',
@@ -297,7 +307,7 @@ function LibraryPanel({panel, paintings, loading = 'eager', archiveKarma, onImag
   const classes = useStyles(styles);
   return <div className={classes.panel} style={panel.style}>
     {(paintings ?? [panel]).map(art => <div key={art.imagePath}
-      className={classNames(classes.painting, paintings && classes.crossfadePainting)}
+      className={classNames(classes.painting, paintings && classes.crossfadePainting, art.tapered && classes.taperedPainting)}
       style={paintings ? art.style : undefined} aria-hidden={art !== panel || undefined}>
       <div className={classes.strip} style={{maskImage: art.maskImage}}>
         <picture>
@@ -354,7 +364,7 @@ export default function OffsetReviewLibrary({variant, courtsRevealed, sculptureP
     <div className={classNames(classes.offsetPainting, classes.shortPainting, variant === 11 && classes.gardenCrop, (variant === 9 || variant === 10) && classes.stoneBalconies,
       (variant === 8 || variant === 10 || courtsRevealed) && classes.courtsPainting)}
       style={variant === 7 ? {aspectRatio: galleryPaintings[7].style.aspectRatio} : undefined}>
-      <LibraryPanel panel={variant === 7 && !courtsRevealed ? upperGalleries : galleryPaintings[variant]}
+      <LibraryPanel panel={variant === 7 && !courtsRevealed ? restingCourts : galleryPaintings[variant]}
         paintings={variant === 7 ? courtsPaintings : undefined} />
     </div>
     {variant === 11 && <footer className={classNames(classes.footer, classes.compactFooter)}>
