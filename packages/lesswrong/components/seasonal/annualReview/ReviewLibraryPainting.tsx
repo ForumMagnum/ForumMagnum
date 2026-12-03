@@ -109,15 +109,16 @@ function entranceStyle(upper: number[], lower: number[], height: number): React.
   return { top: `${100 * top / height}%`, height: `${100 * span / height}%`, clipPath: `polygon(${perimeter.join(', ')})` };
 }
 
-function registerPanel(panel: PaintedPanel) {
+function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width' | 'height'> = panel) {
   const avif = `${panel.imagePath}.avif`;
   const webp = `${panel.imagePath}.webp`;
   return {
     ...panel,
+    imageSize,
     avif,
     webp,
     style: {
-      aspectRatio: `${panel.width} / ${panel.height}`,
+      aspectRatio: `${imageSize.width} / ${imageSize.height}`,
       '--review-library-painting-image': `image-set(url("${avif}") type("image/avif"), url("${webp}") type("image/webp"))`,
     },
     regions: panel.floors.map((painting, index) => {
@@ -148,8 +149,8 @@ const restingCourts = registerPanel({
 const foundations = registerPanel({
   ...watercolorCourtFoundations,
   imagePath: artPath + '/foundations',
-  alt: 'Stone dungeons beneath 2018 open into four silver library halls, five golden galleries, and a lamplit study of early influences.',
-});
+  alt: 'An underground library descends through grey dungeons, silver halls, and golden galleries to the Stacks. The balconies fade into pencil lines at the left.',
+}, {width: 725, height: 2170});
 const paintings = [restingCourts, fullCourts];
 const foundationPainting = [foundations];
 const rightMirror: PaintedBounds = [865, 1994, 52, 88];
@@ -181,7 +182,7 @@ function LibraryPanel({panel, nominationHref}: {
         <picture>
           <source media="(min-width: 1200px)" type="image/avif" srcSet={art.avif} />
           <source media="(min-width: 1200px)" srcSet={art.webp} />
-          <img width={art.width} height={art.height} decoding="async" loading={inFoundations ? "lazy" : undefined}
+          <img width={art.imageSize.width} height={art.imageSize.height} decoding="async" loading={inFoundations ? "lazy" : undefined}
             src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={art.alt} />
         </picture>
       </div>
