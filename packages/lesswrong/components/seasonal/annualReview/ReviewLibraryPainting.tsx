@@ -24,11 +24,11 @@ const artFiles = {
   tower: 'v1796290805/lexical_client_uploads/skeb9czrazhsjlye0gba.webp',
   resting: 'v1796290805/lexical_client_uploads/trofsxa6upvga2lbtczm.webp',
   floorWash: 'v1796290793/lexical_client_uploads/hz8u5qlz51z8evsr3cer.webp',
-  foundations: 'v1796290720/lexical_client_uploads/dfw8nqeo9rdqnhfljkql.webp',
+  foundations: 'v1796291465/lexical_client_uploads/rgblc2d6wud0piva3mtz.webp',
 };
 
 const edgeFade = 'linear-gradient(to right, transparent, black 8%)';
-const foundationImageSize = {width: 1100, height: 3292};
+const foundationImageSize = {width: 1100, height: 3474};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
 const foundationEdgeFade = 'linear-gradient(to right, transparent, black 7%)';
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
@@ -180,7 +180,7 @@ const restingCourts = registerPanel({
 const foundations = registerPanel({
   ...watercolorCourtFoundations,
   imagePath: artFiles.foundations,
-  alt: 'An underground library descends through grey dungeons, silver halls, and golden galleries to the Stacks. The balconies fade into pencil lines at the left.',
+  alt: 'A band of weathered masonry opens into grey dungeons, silver halls, and golden galleries that descend to the Stacks. The balconies fade into pencil lines at the left.',
 }, {...foundationImageSize, visibleWidth: foundationImageSize.width * watercolorCourtFoundations.width / foundationSourceWidth});
 const paintings = [restingCourts, fullCourts];
 const foundationPainting = [foundations];
@@ -203,9 +203,9 @@ const foundationFloorWashes = watercolorCourtFoundations.floors.map((floor, inde
   const top = Math.min(...(floors[index - 1]?.upperEdge ?? floor.upperEdge));
   const bottom = Math.max(...(floors[index + 2]?.upperEdge ?? [height]));
   const centerBoundary = (edge: number[]) => edge[Math.floor(edge.length / 2)];
-  const fadeIn = 100 * (centerBoundary(floor.upperEdge) - top) / (bottom - top);
+  const fadeIn = Math.max(index === 0 ? 18 : 0, 100 * (centerBoundary(floor.upperEdge) - top) / (bottom - top));
   const fadeOut = floors[index + 1] ? 100 * (centerBoundary(floors[index + 1].upperEdge) - top) / (bottom - top) : 100;
-  const wash = `linear-gradient(to bottom, ${index === 0 ? 'black' : 'transparent'} 0%, black ${fadeIn}%, black ${fadeOut}%, ${fadeOut === 100 ? 'black' : 'transparent'} 100%)`;
+  const wash = `linear-gradient(to bottom, transparent 0%, black ${fadeIn}%, black ${fadeOut}%, ${fadeOut === 100 ? 'black' : 'transparent'} 100%)`;
   return {
     year: floor.year,
     style: {...courtBandStyle(top, bottom, height), '--foundation-floor-wash': wash},
