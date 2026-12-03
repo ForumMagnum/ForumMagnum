@@ -20,7 +20,6 @@ interface PaintedPanel {
 }
 
 const edgeFade = 'linear-gradient(to right, transparent, black 8%)';
-const foundationBleed = '7cqw';
 const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s'};
 
 const styles = defineStyles('ReviewLibraryPainting', theme => ({
@@ -51,11 +50,11 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
   foundations: {
     top: 0, marginBottom: 0,
     '& > $panel': {
-      width: `calc(100% + ${foundationBleed})`, transform: `translateX(-${foundationBleed})`,
+      transform: 'none',
       '--review-library-bottom-fade': 'linear-gradient(to bottom, transparent, black 10cqw, black calc(100% - 16cqw), transparent)',
     },
     '& $strip': {
-      maskImage: `linear-gradient(to right, transparent ${foundationBleed}, rgba(0, 0, 0, 0.35) 11cqw, black 22cqw)`,
+      maskImage: 'linear-gradient(to right, transparent, rgba(0, 0, 0, 0.35) 4%, black 15%)',
       ...(!theme.dark && {
         backgroundColor: 'var(--page-background)',
         '& picture': { mixBlendMode: 'multiply' },
