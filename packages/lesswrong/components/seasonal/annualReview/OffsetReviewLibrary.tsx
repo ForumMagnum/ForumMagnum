@@ -53,7 +53,8 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
   entrance: { position: 'absolute', left: 0, right: 0 },
   offsetPainting: {
     overflowX: 'clip',
-    '& > $panel': { transform: 'translateX(100px)' },
+    '& > $panel': { transform: 'translateX(75px)' },
+    '& $strip': { maskPosition: '-50px 0', maskRepeat: 'no-repeat' },
   },
   foundationsReveal: {
     position: 'relative', zIndex: 5, opacity: 0, transition: 'opacity 700ms ease-out',
