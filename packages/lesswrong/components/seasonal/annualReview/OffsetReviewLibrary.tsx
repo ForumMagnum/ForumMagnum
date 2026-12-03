@@ -52,7 +52,7 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
   },
   taperedPainting: { maskImage: 'none' },
   crossfadePainting: {
-    bottom: 'auto', width: '100%', transition: 'opacity 600ms ease-in-out',
+    bottom: 'auto', width: '100%', transition: 'opacity 1500ms ease-in-out',
     '&[aria-hidden="true"]': { opacity: 0 },
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
@@ -267,8 +267,8 @@ function isGalleryVariant(variant: number): variant is keyof typeof galleryPaint
 
 const restingCourts = registerPanel({
   ...courtsPanel,
-  imagePath: courtsArtPath + '/graphite-garden',
-  height: 1760,
+  imagePath: courtsArtPath + '/garden-drawing',
+  height: 2060,
   floors: watercolorCourtsPainting.floors.filter(floor => floor.year >= 2023),
   alt: 'The watercolor library descends into the 2023 garden, where the painted stonework and exhibits dissolve into graphite lines.',
   tapered: true,
