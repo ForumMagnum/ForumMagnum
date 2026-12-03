@@ -213,7 +213,27 @@ const galleryPaintings = {
     ...courtsPanel, imagePath: courtsArtPath + '/tower', backgroundMaskPath: courtsArtPath + '/background.svg',
   }, courtsEdgeFade),
   8: registerPanel({...courtsPanel, imagePath: courtsArtPath + '/tower-subdued'}, courtsEdgeFade),
+  9: registerPanel({
+    imagePath: '/annual-review/2025/stone-balconies/tower',
+    backgroundMaskPath: '/annual-review/2025/stone-balconies/background.svg',
+    alt: 'Scaffolding rises above a stone library. Arched reading rooms and curving balconies descend to a fern-lined waterfall.',
+    width: 928,
+    height: 1232,
+    floors: [
+      {year: 2027, upperEdge: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], inscription: [440, 307, 150, 55], exhibits: []},
+      {year: 2026, upperEdge: [380, 324, 325, 328, 330, 335, 348, 369, 408, 416], inscription: [439, 570, 146, 53], exhibits: []},
+      {year: 2025, upperEdge: [580, 536, 560, 575, 587, 579, 558, 475, 438, 434], inscription: [437, 816, 143, 49], exhibits: []},
+      {year: 2024, upperEdge: [801, 762, 789, 817, 833, 825, 793, 720, 697, 720], inscription: [436, 1008, 142, 47],
+        exhibits: [null, null, null, null, null, null, null]},
+      {year: 2023, upperEdge: [1005, 945, 954, 991, 1019, 1011, 976, 891, 896, 927], inscription: [435, 1168, 136, 46],
+        exhibits: [null, null, null, null, null, null, null]},
+    ],
+  }),
 };
+function isGalleryVariant(variant: number): variant is keyof typeof galleryPaintings {
+  return variant in galleryPaintings;
+}
+
 const courtsPaintings = [upperGalleries, galleryPaintings[7]];
 const hangingGalleries = registerPanel({
   imagePath: '/annual-review/2025/hanging-galleries/tower', ...hangingGalleriesPainting,
@@ -278,7 +298,7 @@ function LibraryPanel({panel, paintings, loading = 'eager', archiveKarma, onImag
 }
 
 export default function OffsetReviewLibrary({variant, courtsRevealed, sculpturePalette, nominationHref, onNominate}: {
-  variant: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 18
+  variant: 1 | 2 | 3 | 18 | keyof typeof galleryPaintings
   courtsRevealed: boolean
   sculpturePalette: boolean
   nominationHref: string
@@ -301,7 +321,7 @@ export default function OffsetReviewLibrary({variant, courtsRevealed, sculptureP
     setExpanded(!expanded);
   }
 
-  if (variant === 4 || variant === 5 || variant === 6 || variant === 7 || variant === 8) return <ReviewLibraryGameProvider>
+  if (isGalleryVariant(variant)) return <ReviewLibraryGameProvider>
     <div className={classNames(classes.offsetPainting, classes.shortPainting, (variant === 8 || courtsRevealed) && classes.courtsPainting)}
       style={variant === 7 ? {aspectRatio: galleryPaintings[7].style.aspectRatio} : undefined}>
       <LibraryPanel panel={variant === 7 && !courtsRevealed ? upperGalleries : galleryPaintings[variant]}
