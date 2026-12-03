@@ -23,6 +23,7 @@ import type { StyleDefinition } from '../styleGeneration';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { EmailContextType } from '../emailComponents/emailContext';
 import { generateEmailStylesheet } from '@/lib/styleHelpers';
+import { replaceMathWithImages } from './mathImages';
 
 export interface RenderedEmail {
   user: DbUser | null,
@@ -186,11 +187,12 @@ export async function generateEmail({user, to, from, subject, bodyComponent, boi
   // Find any relative links, and convert them to absolute
   const htmlWithAbsoluteUrls = makeAllUrlsAbsolute(html, getSiteUrl(theme.forumType));
   const htmlWithUtmParams = utmifyForumBacklinks({ html: htmlWithAbsoluteUrls, utmParams, siteUrl: getSiteUrl(theme.forumType) });
+  const htmlWithMathImages = replaceMathWithImages(htmlWithUtmParams, getSiteUrl(theme.forumType));
   
   // Since emails can't use <style> tags, only inline styles, use the Juice
   // library to convert accordingly.
   const { default: Juice } = await import('juice');
-  const inlinedHTML = Juice(htmlWithUtmParams, { preserveMediaQueries: true });
+  const inlinedHTML = Juice(htmlWithMathImages, { preserveMediaQueries: true });
   
   // Generate a plain-text representation, based on the React representation
   const plaintext = htmlToText(htmlWithUtmParams, {
