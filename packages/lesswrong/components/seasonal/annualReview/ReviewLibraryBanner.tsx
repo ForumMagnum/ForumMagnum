@@ -168,9 +168,9 @@ function VotingProgress() {
 
 const REVEAL_GRACE_MS = 10_000;
 
-/** Enter the full painting from its upper floors. A touch has no hover, so a
- * tap on the rail enters and a tap elsewhere leaves. After the visitor leaves,
- * the lower floors fade out but are `retained` in the layout for a grace
+/** Enter the full painting from the bottom third of the resting artwork.
+ * On touchscreens, a tap there enters and a tap elsewhere leaves.
+ * After the visitor leaves, the lower floors fade out but are `retained` in the layout for a grace
  * period, during which returning anywhere on the rail reveals them again.
  * The painting stays open while `held`, and the grace period follows it. */
 function useCourtsReveal(held: boolean) {
@@ -183,9 +183,12 @@ function useCourtsReveal(held: boolean) {
   useEffect(() => {
     const node = rail.current;
     if (!node) return;
-    let pointerY: number | null = null;
-    let entryBottom = 0;
-    let inTop = false;
+    const restingPainting = node.querySelector('[data-court-resting-painting]');
+    if (!restingPainting) throw new Error('The Review library is missing its resting artwork.');
+    let pointer: PointerEvent | null = null;
+    let artworkBounds: DOMRect | null = null;
+    let artworkHovered = false;
+    let entryHovered = false;
     let pointerOpen = false;
     let keyboardOpen = false;
     let heldOpen = false;
@@ -207,12 +210,22 @@ function useCourtsReveal(held: boolean) {
         releaseTimeout = window.setTimeout(() => setRetained(false), REVEAL_GRACE_MS);
       }
     };
-    const update = (inside: boolean, atTop: boolean) => {
-      if (inTop !== atTop) {
-        node.toggleAttribute('data-court-entry-hover', atTop);
-        inTop = atTop;
+    const update = (inside: boolean) => {
+      const bounds = artworkBounds;
+      const position = pointer;
+      const overArtwork = inside && bounds !== null && position !== null &&
+        position.clientX >= bounds.left && position.clientX < bounds.right &&
+        position.clientY >= bounds.top && position.clientY < bounds.bottom;
+      const overEntry = overArtwork && position.clientY >= bounds.bottom - bounds.height / 3;
+      if (artworkHovered !== overArtwork) {
+        node.toggleAttribute('data-court-art-hover', overArtwork);
+        artworkHovered = overArtwork;
       }
-      pointerOpen = inside && (atTop || pointerOpen || performance.now() - hiddenAt < REVEAL_GRACE_MS);
+      if (entryHovered !== overEntry) {
+        node.toggleAttribute('data-court-entry-hover', overEntry);
+        entryHovered = overEntry;
+      }
+      pointerOpen = inside && (overEntry || pointerOpen || performance.now() - hiddenAt < REVEAL_GRACE_MS);
       syncRevealed();
     };
     hold.current = (nowHeld: boolean) => {
@@ -223,11 +236,10 @@ function useCourtsReveal(held: boolean) {
     const events = new AbortController();
     const options = {signal: events.signal};
     const onViewportChange = () => {
-      if (pointerY === null) return;
-      const {top, bottom} = node.getBoundingClientRect();
-      entryBottom = top + (window.innerHeight * 1.1);
-      const inside = pointerY >= top && pointerY < bottom;
-      update(inside, inside && pointerY < entryBottom);
+      if (!pointer) return;
+      const {top, right, bottom, left} = node.getBoundingClientRect();
+      artworkBounds = restingPainting.getBoundingClientRect();
+      update(pointer.clientY >= top && pointer.clientY < bottom && pointer.clientX >= left && pointer.clientX < right);
     };
     function point(event: PointerEvent) {
       const touch = event.pointerType === 'touch';
@@ -236,17 +248,17 @@ function useCourtsReveal(held: boolean) {
         movedPointer = true;
         setVisited(true);
       }
-      const entering = pointerY === null;
-      pointerY = event.clientY;
+      const entering = pointer === null;
+      pointer = event;
       if (entering || event.type !== 'pointermove') {
         onViewportChange();
-      } else if ((pointerY < entryBottom) !== inTop) {
-        update(true, pointerY < entryBottom);
+      } else {
+        update(true);
       }
     }
     function leave() {
-      pointerY = null;
-      update(false, false);
+      pointer = null;
+      update(false);
     }
     node.addEventListener('pointerenter', point, options);
     node.addEventListener('pointermove', point, options);
@@ -274,6 +286,7 @@ function useCourtsReveal(held: boolean) {
       events.abort();
       window.clearTimeout(releaseTimeout);
       node.removeAttribute('data-court-entry-hover');
+      node.removeAttribute('data-court-art-hover');
       hold.current = null;
     };
   }, []);

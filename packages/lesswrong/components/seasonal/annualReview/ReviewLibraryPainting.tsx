@@ -29,14 +29,13 @@ const artFiles = {
 
 export const REVIEW_LIBRARY_MIN_WIDTH = 1200;
 
-function edgeFade(opaque = 'black') {
-  return `linear-gradient(to right, transparent, ${opaque} 8%)`;
-}
+const restingFocusFade = 'radial-gradient(ellipse 88% 82% at 78% 28%, black 16%, rgb(0 0 0 / calc(72% + .28 * var(--review-library-focus-reveal))) 65%, rgb(0 0 0 / var(--review-library-focus-reveal)) 100%)';
 const foundationImageSize = {width: 1100, height: 3388};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
 const CURRENT_YEAR = REVIEW_YEAR + 1;
-const crossfadeTransition = 'opacity 1500ms ease-in-out';
+const fadeTiming = '2s ease-in-out';
+const crossfadeTransition = `opacity ${fadeTiming}`;
 function highlightedWash(year: PaintedFloor['year']) {
   return year === 'basement' ? year : Math.min(year, REVIEW_YEAR);
 }
@@ -44,12 +43,25 @@ const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s
 
 const styles = defineStyles('ReviewLibraryPainting', theme => {
   const opaque = theme.palette.text.alwaysBlack;
-  const foundationEdgeFade = `linear-gradient(to right, transparent, ${opaque} 9%)`;
+  const foundationEdgeFade = `linear-gradient(to right, transparent, ${opaque} calc(9% + 100px))`;
   return {
     library: {
       position: 'relative', top: -50, marginBottom: -50, overflowX: 'clip',
       '--review-library-hover-highlight': '0',
-      '& > $panel': { transform: 'translateX(25px)' },
+      '--review-library-focus-reveal': '0%',
+      '--review-library-resting-focus': restingFocusFade,
+      '--review-library-resting-opacity': '.78',
+      '--review-library-resting-saturation': '.85',
+      transition: `--review-library-focus-reveal ${fadeTiming}`,
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+      '[data-court-art-hover] &': {
+        '--review-library-focus-reveal': '100%',
+        '--review-library-resting-opacity': '1',
+        '--review-library-resting-saturation': '1',
+      },
+      '--court-edge-fade': `linear-gradient(to right, transparent, ${opaque} calc(8% + 100px))`,
+      marginLeft: 'calc(25px + 4%)',
+      '& > $panel': { transform: 'translateX(5%)' },
     },
     revealed: {
       '--review-library-hover-highlight': '1',
@@ -64,7 +76,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
     // so leaving mid-entrance would hide the floors at once.
     lowerFloors: {
       transition: crossfadeTransition,
-      '& > *': { animation: '$reviewLibraryFloorsAppear 1500ms ease-in-out' },
+      '& > *': { animation: `$reviewLibraryFloorsAppear ${fadeTiming}` },
       '&[inert]': { opacity: 0 },
       '@media (prefers-reduced-motion: reduce)': { transition: 'none', '& > *': { animation: 'none' } },
     },
@@ -74,8 +86,16 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       '& picture, & img': { display: 'block', width: '100%' },
       '& img': { height: 'auto' },
     },
+    restingArt: {
+      opacity: 'var(--review-library-resting-opacity)',
+      filter: 'saturate(var(--review-library-resting-saturation))',
+      transition: `${crossfadeTransition}, filter ${fadeTiming}`,
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+    },
     restingPainting: {
+      maskComposite: 'intersect, add',
       maskImage: [
+        'var(--review-library-resting-focus)',
         `linear-gradient(to bottom, ${opaque} 76%, transparent 86%)`,
         `radial-gradient(ellipse 56% 25% at 51% 72%, ${opaque} 53%, transparent 100%)`,
       ].join(', '),
@@ -92,9 +112,14 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       },
     },
     restingStairs: {
-      maskImage: `linear-gradient(to bottom, ${opaque} 64%, transparent 71%), linear-gradient(to right, transparent 17%, ${opaque} 23%)`,
+      maskComposite: 'intersect, add',
+      maskImage: [
+        'var(--review-library-resting-focus)',
+        `linear-gradient(to bottom, ${opaque} 64%, transparent 71%)`,
+        `linear-gradient(to right, transparent 17%, ${opaque} 23%)`,
+      ].join(', '),
     },
-    strip: { position: 'relative', height: '100%', maskImage: edgeFade(opaque) },
+    strip: { position: 'relative', height: '100%', maskImage: 'var(--court-edge-fade)' },
     panel: {
       '--review-library-bottom-fade': `linear-gradient(to bottom, ${opaque} calc(100% - 200px), transparent 100%)`,
       position: 'relative',
@@ -103,13 +128,12 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       top: 0, marginBottom: 0,
       '--court-edge-fade': foundationEdgeFade,
       '& > $panel': {
-        transform: 'none', isolation: 'isolate',
+        isolation: 'isolate', transform: 'none',
         transition: 'opacity 2s ease, filter 2s ease',
         '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
         '--review-library-bottom-fade': `linear-gradient(to bottom, transparent, ${opaque} 12cqw, ${opaque} calc(100% - 16cqw), transparent)`,
       },
       '& $strip': {
-        maskImage: foundationEdgeFade,
         '& picture': {
           position: 'relative', left: `${100 - foundationPictureWidth}%`, width: `${foundationPictureWidth}%`,
           mixBlendMode: theme.dark ? 'normal' : 'multiply',
@@ -125,9 +149,9 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
     floorWash: {
       position: 'absolute', left: 0, right: 0, pointerEvents: 'none',
       backgroundColor: 'var(--page-background)',
-      maskImage: `url("${cloudinaryArt}/${artFiles.floorWash}"), var(--review-library-bottom-fade)`,
-      maskSize: '100% var(--wash-atlas-height), 100% var(--paint-height)',
-      maskPosition: 'center var(--wash-atlas-position), center var(--paint-position)',
+      maskImage: `url("${cloudinaryArt}/${artFiles.floorWash}"), var(--court-edge-fade), var(--review-library-bottom-fade)`,
+      maskSize: '100% var(--wash-atlas-height), 100% 100%, 100% var(--paint-height)',
+      maskPosition: 'center var(--wash-atlas-position), center, center var(--paint-position)',
       maskRepeat: 'no-repeat', maskComposite: 'intersect',
       visibility: 'hidden', opacity: 0, transition: 'opacity 275ms ease-out, visibility 0s 275ms',
       '&::before': {
@@ -270,8 +294,8 @@ function LibraryPanel({panel, participation}: {
   const inFoundations = panel === foundations;
   return <div className={classes.panel} style={panel.style} data-court-panel>
     {(inFoundations ? foundationPainting : paintings).map(art => <div key={art.imagePath}
-      className={classNames(classes.crossfade, classes.painting, art === restingCourts && classes.restingPainting)}
-      style={art.style} aria-hidden={art !== panel || undefined}>
+      className={classNames(classes.crossfade, classes.painting, art === restingCourts && [classes.restingArt, classes.restingPainting])}
+      style={art.style} aria-hidden={art !== panel || undefined} data-court-resting-painting={art === restingCourts || undefined}>
       <div className={classes.strip}>
         <picture>
           <source media={`(min-width: ${REVIEW_LIBRARY_MIN_WIDTH}px)`} type="image/avif" srcSet={art.avif} />
@@ -289,7 +313,7 @@ function LibraryPanel({panel, participation}: {
           <div key={year} data-floor-wash={year} className={classNames(classes.floorWash, inFoundations && classes.foundationWash)} style={style} />)}
       </div>
       {(inFoundations ? foundationPainting : paintings).map(art =>
-        <div key={art.imagePath} className={classNames(classes.crossfade, art === restingCourts && classes.restingStairs)}
+        <div key={art.imagePath} className={classNames(classes.crossfade, art === restingCourts && [classes.restingArt, classes.restingStairs])}
           style={art.style} aria-hidden={art !== panel || undefined}>
           <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} foundations={inFoundations} />
         </div>)}
@@ -320,10 +344,14 @@ export default function ReviewLibraryPainting({revealed, retained, participation
   const visitFoundations = () => setFoundationsVisited(true);
   const style = {
     aspectRatio: fullCourts.style.aspectRatio,
-    '--court-edge-fade': edgeFade(),
-    '--court-bottom-fade': revealed ? 'var(--review-library-bottom-fade)' : 'linear-gradient(black, black)',
+    '--court-bottom-fade': revealed ? 'var(--review-library-bottom-fade)' : 'var(--review-library-resting-focus)',
   };
   return <>
+    <style>{`@property --review-library-focus-reveal {
+      syntax: "<percentage>";
+      inherits: true;
+      initial-value: 0%;
+    }`}</style>
     <div className={classNames(classes.library, revealed && classes.revealed)} style={style}>
       <LibraryPanel panel={revealed ? fullCourts : restingCourts} participation={participation} />
     </div>
