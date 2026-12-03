@@ -144,7 +144,7 @@ const styles = defineStyles('WatercolorCourtEntrances', theme => ({
   },
   stairWash: {
     position: 'absolute', pointerEvents: 'none',
-    backgroundImage: 'var(--offset-panel-image)', backgroundRepeat: 'no-repeat',
+    backgroundImage: 'var(--review-library-painting-image)', backgroundRepeat: 'no-repeat',
     backgroundSize: 'var(--paint-width) var(--paint-height)', backgroundPosition: 'var(--paint-x) var(--paint-position)',
     maskImage: 'var(--stair-mask), var(--court-edge-fade), var(--review-library-bottom-fade)',
     maskSize: '100% 100%, var(--paint-width) 100%, 100% var(--paint-height)',
@@ -159,7 +159,7 @@ const styles = defineStyles('WatercolorCourtEntrances', theme => ({
   table: {
     '&::before': {
       content: '""', position: 'absolute', inset: 0, pointerEvents: 'none',
-      backgroundImage: 'var(--offset-panel-image)', backgroundSize: '100% var(--paint-height)',
+      backgroundImage: 'var(--review-library-painting-image)', backgroundSize: '100% var(--paint-height)',
       backgroundPosition: 'center var(--paint-position)', backgroundRepeat: 'no-repeat', filter: 'saturate(1.25)',
       maskImage: 'var(--court-edge-fade), var(--court-bottom-fade)',
       maskSize: '100% 100%, 100% var(--paint-height)', maskPosition: 'center, center var(--paint-position)',
@@ -200,7 +200,7 @@ function CourtRegion({region, panelHeight, className, stairRun, children}: {
 }
 
 export default function WatercolorCourtEntrances({year, panelHeight, nominationHref}: {
-  year: number | 'basement'
+  year: number
   panelHeight: number
   nominationHref: string
 }) {

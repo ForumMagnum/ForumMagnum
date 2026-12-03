@@ -69,9 +69,7 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
   },
 }));
 
-type Floor = number | 'basement';
-
-function getLibraryDestination(floor: Floor, {x = .5, depth = .84}: {x?: number, depth?: number} = {}) {
+function getLibraryDestination(floor: number, {x = .5, depth = .84}: {x?: number, depth?: number} = {}) {
   const params = new URLSearchParams({year: String(floor), x: x.toFixed(3), depth: depth.toFixed(3), arrive: '1'});
   return reviewLibraryGameOrigin + '/?' + params.toString();
 }
@@ -219,7 +217,7 @@ export function ReviewLibraryGameProvider({children}: {children: React.ReactNode
   </LibraryGameContext.Provider>;
 }
 
-export function ReviewLibraryExplore({floor, children}: {floor: Floor, children?: string}) {
+export function ReviewLibraryExplore({floor, children}: {floor: number, children?: string}) {
   const classes = useStyles(styles);
   const signedIn = !!useCurrentUser();
   const enter = useEnterLibraryGame();
@@ -236,6 +234,6 @@ export function ReviewLibraryExplore({floor, children}: {floor: Floor, children?
   }
   if (children) return <a href={href} aria-haspopup="dialog" onClick={onClick}>{children}</a>;
   return <a href={href} className={classes.entrance} onClick={onClick}>
-    <span>{signedIn ? (floor === 'basement' ? 'Explore the foundations' : `Explore the ${floor} floor`) : 'Sign in to explore the library'}</span>
+    <span>{signedIn ? `Explore the ${floor} floor` : 'Sign in to explore the library'}</span>
   </a>;
 }

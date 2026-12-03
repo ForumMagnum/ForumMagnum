@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { allPostsParams } from '@/lib/collections/posts/helpers';
-import { useLocation } from '@/lib/routeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
@@ -17,7 +16,7 @@ import LWTooltip from '@/components/common/LWTooltip';
 import qs from 'qs';
 import { breakpoints } from '@/lib/breakpoints';
 import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
-import OffsetReviewLibrary from './OffsetReviewLibrary';
+import ReviewLibraryPainting from './ReviewLibraryPainting';
 
 const minimumWidth = 1200;
 const DISCUSSION_REVIEWS_NUM = 3;
@@ -51,8 +50,6 @@ function paperWash(opacity: number) {
 }
 const pageGlow = '0 0 2px var(--page-background), 0 0 6px var(--page-background), 0 0 16px var(--page-background), 0 0 32px var(--page-background)';
 const introTop = 'calc(2.1in - 75px)';
-const fadeStart = '70vh';
-const fadeEnd = '115vh';
 
 const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
   rail: {
@@ -66,20 +63,6 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
       content: '""', position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
       background: `radial-gradient(ellipse 50cqw 120px at 48% calc(${introTop} + 68px), ${paperWash(.78)} 0%, ${paperWash(.66)} 45%, ${paperWash(.34)} 72%, ${paperWash(.1)} 90%, transparent)`,
     },
-  },
-  scaffoldingFade: {
-    '&::before': {
-      background: `linear-gradient(to bottom, var(--page-background), ${paperWash(.95)} calc(${introTop} + 35px), ${paperWash(.82)} calc(${introTop} + 110px), ${paperWash(.35)} calc(${introTop} + 165px), transparent calc(${introTop} + 230px))`,
-    },
-  },
-  hoverFade: {
-    '&::after': {
-      content: '""', position: 'absolute', top: fadeStart, bottom: 0, width: '100%', zIndex: 4, pointerEvents: 'none',
-      background: `linear-gradient(to bottom, transparent, var(--page-background) calc(${fadeEnd} - ${fadeStart}))`,
-      transition: 'opacity 750ms ease-out',
-      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-    },
-    '$rail:hover &::after, &:has(:focus-visible)::after': { opacity: 0 },
   },
   intro: {
     position: 'absolute', inset: `${introTop} 0 auto`, zIndex: 3, padding: 'clamp(14px, 3.6cqw, 30px) 5%',
@@ -142,26 +125,6 @@ function DiscussionProgress() {
 
 function VotingProgress() {
   return <ProgressDiamonds count={useReviewVoteCount(REVIEW_YEAR)} goal={TARGET_REVIEW_VOTING_NUM} />;
-}
-
-function getReviewArtVariant(value: string | undefined) {
-  switch (value) {
-    case '2':
-    case 'reading-rooms': return 2;
-    case '3':
-    case 'watercolor-archive': return 3;
-    case '4': return 4;
-    case '5': return 5;
-    case '6': return 6;
-    case '7': return 7;
-    case '8': return 8;
-    case '9': return 9;
-    case '10': return 10;
-    case '11': return 11;
-    case '18':
-    case 'hanging-galleries': return 18;
-    default: return 1;
-  }
 }
 
 /** Enter the full painting from its upper floors. A brief trip off the rail
@@ -241,11 +204,9 @@ function useCourtsReveal(enabled: boolean) {
 export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
-  const { query } = useLocation();
-  const variant = getReviewArtVariant(query.reviewArt);
   const { openDialog } = useDialog();
   const wideEnough = useIsAboveScreenWidth(minimumWidth);
-  const courts = useCourtsReveal(wideEnough && variant === 7);
+  const courts = useCourtsReveal(wideEnough);
   const config = phases[phase];
   const {Progress} = config;
   if (!wideEnough) return null;
@@ -263,8 +224,8 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
           <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
         </LWTooltip>
       </header>
-      <div className={classNames(classes.library, variant < 4 && classes.hoverFade, (variant === 9 || variant === 10) && classes.scaffoldingFade)}>
-        <OffsetReviewLibrary variant={variant} courtsRevealed={variant === 7 && courts.revealed} sculpturePalette={query.reviewPalette === 'sculptures'} nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
+      <div className={classes.library}>
+        <ReviewLibraryPainting revealed={courts.revealed} nominationHref={phases.NOMINATIONS.href} />
       </div>
     </aside>
   </AnalyticsContext>;

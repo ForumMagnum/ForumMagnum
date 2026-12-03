@@ -42,7 +42,6 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
     },
     '&:hover::before, &:focus-visible::before': { opacity: hoverHighlight },
     '&:hover $caption, &:focus-visible $caption': { opacity: 1, visibility: 'visible', transition: 'none' },
-    '&:hover $reveal, &:focus-visible $reveal': { opacity: hoverHighlight },
     '@media (prefers-reduced-motion: reduce)': { '&::before, & $caption': { transition: 'none' } },
   },
   caption: {
@@ -54,12 +53,6 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
     font: `normal 15px/1.28 ${serif}`, textAlign: 'left', pointerEvents: 'none',
     opacity: 0, visibility: 'hidden', transition: 'opacity 80ms, visibility 80ms',
   },
-  reveal: {
-    position: 'absolute', inset: '-30%', zIndex: -1, overflow: 'hidden', pointerEvents: 'none',
-    maskImage: 'radial-gradient(closest-side, #000 58%, transparent)',
-    opacity: 0, transition: 'opacity 60ms',
-  },
-  revealedPainting: { position: 'absolute', backgroundSize: '100% 100%', maskImage: 'var(--review-library-bottom-fade)' },
   alignLeft: { left: 0, transform: 'none' },
   alignRight: { left: 'auto', right: 0, transform: 'none' },
   kicker: {
@@ -79,19 +72,6 @@ const styles = defineStyles('ReviewLibraryExhibitLink', () => ({
     '& $title': { fontSize: 17, lineHeight: 1.22 },
     '& $kicker': { color: '#8a6a2c', '& > :first-child::before': { content: '"◆"', marginRight: 6, fontSize: 6.5, verticalAlign: '.2em' } },
   },
-  sequences: {
-    padding: '13px 17px 13px', maxWidth: 'min(260px, 70cqw)', gap: 6,
-    background: 'linear-gradient(#fcfdfe, #f1f4f8)', border: '1px solid #93a6bb',
-    boxShadow: 'inset 0 0 0 3px #fcfdfe, inset 0 0 0 4px rgba(70,95,125,.35), 0 1px 2px rgba(20,35,55,.12), 0 12px 28px rgba(20,35,55,.2)',
-    '& $title': { fontSize: 17, lineHeight: 1.22 },
-    '& $kicker': { color: '#3e5671', '& > :first-child::before': { content: '"◆"', marginRight: 6, fontSize: 6.5, verticalAlign: '.2em' } },
-  },
-  modest: {
-    padding: '6px 10px 7px', maxWidth: 'min(210px, 60cqw)', gap: 2,
-    background: '#fffdf9', border: '1px solid rgba(60,45,30,.12)', boxShadow: '0 1px 4px rgba(40,30,20,.12)',
-    '& $title': { fontSize: 13.5 },
-    '& $byline': { fontSize: 11.5 },
-  },
 }), { allowNonThemeColors: true });
 
 function yearDestination(year: number) {
@@ -104,59 +84,27 @@ function yearDestination(year: number) {
   return { href: getAllPostsUrl(allPostsQuery), label: `Top 50 posts of ${year} by adjusted karma`, allPostsQuery };
 }
 
-type CardTier = 'laureate' | 'sequences' | 'modest' | 'plain';
-
-function cardTier(category: LibraryExhibit['category']): CardTier {
-  switch (category) {
-    case 'sequences': return 'sequences';
-    case 'archive': return 'modest';
-    case 'companion':
-    case 'foundation': return 'plain';
-    default: return 'laureate';
-  }
-}
-
-export function exhibitShowsKarma(category: LibraryExhibit['category']) {
-  return category === 'archive';
-}
-
 function categoryLabel(category: LibraryExhibit['category']): string | undefined {
-  switch (category) {
-    case 'companion': return undefined;
-    case 'sequences': return 'The Sequences';
-    case 'archive': return 'Before the Annual Review';
-    case 'foundation': return 'Early influence';
-    default: return reviewWinnerSectionsInfo[category].title;
-  }
+  return category === 'companion' ? undefined : reviewWinnerSectionsInfo[category].title;
 }
 
-export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition, revealedPainting, karma}: {
+export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition}: {
   exhibit: LibraryExhibit
   style: React.CSSProperties
   horizontalPosition: number
-  revealedPainting?: React.CSSProperties
-  karma?: number
 }) {
   const classes = useStyles(styles);
   const category = categoryLabel(exhibit.category);
-  const tier = cardTier(exhibit.category);
   return <a className={classNames(classes.hotspot, classes.object)} style={style}
     href={exhibit.href} target="_blank" rel="noopener noreferrer"
     aria-label={[`${exhibit.title}, by ${exhibit.byline}.`, category && `${category}.`, `${exhibit.object}. Opens in a new tab.`].filter(Boolean).join(' ')}>
-    {revealedPainting && <span aria-hidden="true" className={classes.reveal}>
-      <span className={classes.revealedPainting} style={revealedPainting} />
-    </span>}
-    <span aria-hidden="true" className={classNames(classes.caption, tier !== 'plain' && classes[tier], horizontalPosition < .34 && classes.alignLeft, horizontalPosition > .64 && classes.alignRight)}>
-      {tier === 'laureate' && category && <span className={classes.kicker}>
+    <span aria-hidden="true" className={classNames(classes.caption, category && classes.laureate, horizontalPosition < .34 && classes.alignLeft, horizontalPosition > .64 && classes.alignRight)}>
+      {category && <span className={classes.kicker}>
         <span>Best of LW</span>
         <span className={classes.kickerCategory}>{category}</span>
       </span>}
-      {tier === 'sequences' && category && <span className={classes.kicker}><span>{category}</span></span>}
       <span className={classes.title}>{exhibit.title}</span>
-      <span className={classes.byline}>
-        <span>by {exhibit.byline}</span>
-        {karma !== undefined && <span>{karma}</span>}
-      </span>
+      <span className={classes.byline}>by {exhibit.byline}</span>
     </span>
   </a>;
 }
