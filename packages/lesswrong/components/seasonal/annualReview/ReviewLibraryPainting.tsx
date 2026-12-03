@@ -29,7 +29,6 @@ const artFiles = {
 
 export const REVIEW_LIBRARY_MIN_WIDTH = 1200;
 
-const restingFocusFade = 'radial-gradient(ellipse 88% 82% at 78% 28%, black 16%, rgb(0 0 0 / calc(72% + .28 * var(--review-library-focus-reveal))) 65%, rgb(0 0 0 / var(--review-library-focus-reveal)) 100%)';
 const foundationImageSize = {width: 1100, height: 3388};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
@@ -43,6 +42,10 @@ const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s
 
 const styles = defineStyles('ReviewLibraryPainting', theme => {
   const opaque = theme.palette.text.alwaysBlack;
+  const focusReveal = 'var(--review-library-focus-reveal)';
+  const focusMidtone = `color-mix(in srgb, ${opaque} calc(72% + .28 * ${focusReveal}), transparent)`;
+  const focusEdge = `color-mix(in srgb, ${opaque} ${focusReveal}, transparent)`;
+  const restingFocusFade = `radial-gradient(ellipse 88% 82% at 78% 28%, ${opaque} 16%, ${focusMidtone} 65%, ${focusEdge} 100%)`;
   const foundationEdgeFade = `linear-gradient(to right, transparent, ${opaque} calc(9% + 100px))`;
   return {
     library: {
@@ -102,7 +105,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       maskRepeat: 'no-repeat',
       maskImage: [
         'var(--review-library-painting-image)',
-        `linear-gradient(to bottom, ${opaque} 81%, transparent 90%)`,
+        `linear-gradient(to bottom, ${opaque} 82%, transparent 94%)`,
         `linear-gradient(to right, transparent 17%, ${opaque} 23%)`,
       ].join(', '),
     },
@@ -233,9 +236,9 @@ const fullCourts = registerPanel({
 const restingCourts = registerPanel({
   ...watercolorCourtsPainting,
   imagePath: artFiles.resting,
-  height: 1620,
-  floors: watercolorCourtsPainting.floors.filter(floor => floor.year >= 2024),
-  alt: 'The watercolor library fades into paper at the edge of the 2023 garden.',
+  height: 1780,
+  floors: watercolorCourtsPainting.floors.filter(floor => floor.year >= 2023),
+  alt: 'The watercolor library descends into the 2023 garden, where painted stonework fades into graphite.',
 });
 const foundations = registerPanel({
   ...watercolorCourtFoundations,
