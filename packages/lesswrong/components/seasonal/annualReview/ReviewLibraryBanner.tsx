@@ -17,7 +17,6 @@ import qs from 'qs';
 import { breakpoints } from '@/lib/breakpoints';
 import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
 import OffsetReviewLibrary from './OffsetReviewLibrary';
-import { ReviewLibraryWanderer } from './ReviewLibraryWanderer';
 
 const minimumWidth = 1200;
 const DISCUSSION_REVIEWS_NUM = 3;
@@ -160,9 +159,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
         </LWTooltip>
       </header>
       <div className={classes.library}>
-        <ReviewLibraryWanderer>
-          <OffsetReviewLibrary nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
-        </ReviewLibraryWanderer>
+        <OffsetReviewLibrary nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
       </div>
     </aside>
   </AnalyticsContext>;

@@ -4,6 +4,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useLocation } from '@/lib/routeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
 import { reviewPostPath } from '@/lib/reviewUtils';
+import { archiveFloorPitch, archiveWatercolorPainting } from './archiveWatercolorPainting';
 import { dungeonFoundationsPainting, readingRoomsPainting } from './readingRoomsPainting';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
@@ -52,13 +53,22 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
   entrance: { position: 'absolute', left: 0, right: 0 },
   offsetPainting: {
     overflowX: 'clip',
-    '& > $panel': { transform: 'translateX(50px)' },
+    '& > $panel': { transform: 'translateX(100px)' },
   },
   foundationsReveal: {
     position: 'relative', zIndex: 5, opacity: 0, transition: 'opacity 700ms ease-out',
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
   foundationsReady: { opacity: 1 },
+  watercolorArchive: {
+    overflowX: 'clip',
+    '& > $panel': {
+      left: '50%', transform: 'translateX(-50%)',
+      width: `${100 * archiveWatercolorPainting.width / (3 * archiveFloorPitch)}svh`, maxWidth: '145cqw',
+      height: `${100 * archiveWatercolorPainting.height / (3 * archiveFloorPitch)}svh`,
+    },
+    '& $painting picture, & $painting img': { height: '100%' },
+  },
   footer: {
     ...theme.typography.postStyle,
     position: 'relative', zIndex: 5, padding: '8px 5% 32px', textAlign: 'center',
@@ -115,14 +125,14 @@ function silverPierMask({width, height, floors}: PaintedPanel): string | undefin
   return `${pier}, ${leftEdgeFade}`;
 }
 
-function registerPanel(panel: PaintedPanel) {
+function registerPanel(panel: PaintedPanel, maskImage = silverPierMask(panel)) {
   const avif = `${panel.imagePath}.avif`;
   const webp = `${panel.imagePath}.webp`;
   return {
     ...panel,
     avif,
     webp,
-    maskImage: silverPierMask(panel),
+    maskImage,
     style: {
       aspectRatio: `${panel.width} / ${panel.height}`,
       '--offset-panel-image': `image-set(url("${avif}") type("image/avif"), url("${webp}") type("image/webp"))`,
@@ -155,6 +165,12 @@ const dungeonFoundations = registerPanel({
   imagePath: '/annual-review/2025/reading-rooms/dungeon-foundations', ...dungeonFoundationsPainting,
   alt: 'A rusty-red rock vault marked 2017 opens out of the sketched stone. Follow the stairs into the blue-gray 2016 gallery and down to the library foundations.',
 });
+
+const archiveMargin = 'max(0px, calc((100% - 100cqw) / 2))';
+const watercolorArchive = registerPanel({
+  imagePath: '/annual-review/2025/reading-rooms/archive-watercolor', ...archiveWatercolorPainting,
+  alt: 'An illustrated descent through the early LessWrong library, from a red sandstone dungeon in 2017 to the books and instruments in the founders’ study.',
+}, `linear-gradient(to right, transparent ${archiveMargin}, black calc(${archiveMargin} + 4%), black calc(96% - ${archiveMargin}), transparent calc(100% - ${archiveMargin}))`);
 
 function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: {
   panel: typeof tower
@@ -194,7 +210,8 @@ export default function OffsetReviewLibrary({nominationHref, onNominate}: {
 }) {
   const classes = useStyles(styles);
   const { query } = useLocation();
-  const isReadingRooms = query.reviewArt === 'reading-rooms';
+  const isWatercolorArchive = query.reviewArt === 'watercolor-archive';
+  const isReadingRooms = query.reviewArt === 'reading-rooms' || isWatercolorArchive;
   const [expanded, setExpanded] = useState(false);
   const [foundationsReady, setFoundationsReady] = useState(false);
   const { data } = useQuery(archiveKarmaQuery, {
@@ -226,8 +243,9 @@ export default function OffsetReviewLibrary({nominationHref, onNominate}: {
     </div>
     <div id="review-library-foundations">
       {expanded && <>
-        <div className={classNames(classes.foundationsReveal, foundationsReady && classes.foundationsReady)}>
-          <LibraryPanel panel={dungeonFoundations} archiveKarma={archiveKarma} onImageSettled={() => setFoundationsReady(true)} />
+        <div className={classNames(classes.foundationsReveal, foundationsReady && classes.foundationsReady, isWatercolorArchive && classes.watercolorArchive)}>
+          <LibraryPanel panel={isWatercolorArchive ? watercolorArchive : dungeonFoundations}
+            archiveKarma={archiveKarma} onImageSettled={() => setFoundationsReady(true)} />
         </div>
         <footer className={classes.footer}>
           <p>You&apos;ve reached the founding of LessWrong!</p>
