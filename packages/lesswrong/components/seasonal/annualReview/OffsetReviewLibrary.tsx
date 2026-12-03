@@ -177,8 +177,7 @@ const watercolorArchive = registerPanel({
   alt: 'An illustrated descent through the early LessWrong library, from a red sandstone dungeon in 2017 to the books and instruments in the founders’ study.',
 }, `linear-gradient(to right, transparent ${archiveMargin}, black calc(${archiveMargin} + 4%), black calc(96% - ${archiveMargin}), transparent calc(100% - ${archiveMargin}))`);
 
-function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled, gameEntrances = true}: {
-  gameEntrances?: boolean
+function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: {
   panel: typeof tower
   loading?: 'lazy' | 'eager'
   archiveKarma?: ReadonlyMap<string, number>
@@ -205,7 +204,7 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled, g
             style={boundsStyle(bounds, panel)} horizontalPosition={bounds[0] / panel.width} revealedPainting={revealedPaintingStyle(bounds, panel)}
             karma={exhibitShowsKarma(exhibit.category) ? archiveKarma?.get(postIdFromHref(exhibit.href)) : undefined} />;
         })}
-        {gameEntrances && <div className={classes.entrance} style={entrance}><ReviewLibraryExplore floor={painting.year} /></div>}
+        <div className={classes.entrance} style={entrance}><ReviewLibraryExplore floor={painting.year} /></div>
       </section>)}
   </div>;
 }
@@ -244,9 +243,9 @@ export default function OffsetReviewLibrary({nominationHref, onNominate}: {
     setExpanded(!expanded);
   }
 
-  if (variant === 4) return <div className={classes.offsetPainting}>
-    <LibraryPanel panel={upperGalleries} gameEntrances={false} />
-  </div>;
+  if (variant === 4) return <ReviewLibraryGameProvider>
+    <div className={classes.offsetPainting}><LibraryPanel panel={upperGalleries} /></div>
+  </ReviewLibraryGameProvider>;
 
   if (variant === 1) return <ReviewLibraryGameProvider>
     <LibraryPanel panel={tower} />
