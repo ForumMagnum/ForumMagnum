@@ -24,11 +24,11 @@ const artFiles = {
   tower: 'v1796290805/lexical_client_uploads/skeb9czrazhsjlye0gba.webp',
   resting: 'v1796290805/lexical_client_uploads/trofsxa6upvga2lbtczm.webp',
   floorWash: 'v1796290793/lexical_client_uploads/hz8u5qlz51z8evsr3cer.webp',
-  foundations: 'v1796291465/lexical_client_uploads/rgblc2d6wud0piva3mtz.webp',
+  foundations: 'v1796292941/lexical_client_uploads/gs1w3j8jqovx0jmruw6c.webp',
 };
 
 const edgeFade = 'linear-gradient(to right, transparent, black 8%)';
-const foundationImageSize = {width: 1100, height: 3474};
+const foundationImageSize = {width: 1100, height: 3254};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
 const foundationEdgeFade = 'linear-gradient(to right, transparent, black 7%)';
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
@@ -64,10 +64,10 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     '--court-edge-fade': foundationEdgeFade,
     '& > $panel': {
       transform: 'none', isolation: 'isolate',
-      '--review-library-bottom-fade': 'linear-gradient(to bottom, transparent, black 10cqw, black calc(100% - 16cqw), transparent)',
+      '--review-library-bottom-fade': 'linear-gradient(to bottom, transparent, black 4cqw, black calc(100% - 16cqw), transparent)',
     },
     '& $strip': {
-      maskImage: foundationEdgeFade,
+      maskImage: `${foundationEdgeFade}, linear-gradient(to bottom, black 5cqw, transparent 36cqw)`,
       '& picture': {
         position: 'relative', left: `${100 - foundationPictureWidth}%`, width: `${foundationPictureWidth}%`,
         mixBlendMode: theme.dark ? 'normal' : 'multiply',
@@ -180,7 +180,7 @@ const restingCourts = registerPanel({
 const foundations = registerPanel({
   ...watercolorCourtFoundations,
   imagePath: artFiles.foundations,
-  alt: 'A band of weathered masonry opens into grey dungeons, silver halls, and golden galleries that descend to the Stacks. The balconies fade into pencil lines at the left.',
+  alt: 'A broad stone arcade tops the 2017 dungeon, followed by silver halls and golden galleries that descend to the Stacks. The left edge fades from stone into pencil.',
 }, {...foundationImageSize, visibleWidth: foundationImageSize.width * watercolorCourtFoundations.width / foundationSourceWidth});
 const paintings = [restingCourts, fullCourts];
 const foundationPainting = [foundations];
