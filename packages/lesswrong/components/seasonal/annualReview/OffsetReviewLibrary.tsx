@@ -5,6 +5,7 @@ import { Link } from '@/lib/reactRouterWrapper';
 import { reviewPostPath } from '@/lib/reviewUtils';
 import { gardenGalleriesPainting } from './gardenGalleriesPainting';
 import { hangingGalleriesPainting } from './hangingGalleriesPainting';
+import { watercolorCourtsPainting } from './watercolorCourtsPainting';
 import { archiveFloorPitch, archiveWatercolorPainting } from './archiveWatercolorPainting';
 import { dungeonFoundationsPainting, readingRoomsPainting, upperGalleriesPainting } from './readingRoomsPainting';
 import { useQuery } from '@/lib/crud/useQuery';
@@ -16,6 +17,7 @@ import { leftEdgeFade, offsetTower, offsetTowerFoundations, type OffsetFloor, ty
 
 interface PaintedPanel {
   imagePath: string
+  backgroundMaskPath?: string
   width: number
   height: number
   alt: string
@@ -49,7 +51,6 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
   strip: { position: 'relative', height: '100%', maskImage: leftEdgeFade },
   mutedBackground: {
     position: 'absolute', inset: 0, backgroundColor: 'var(--page-background)',
-    maskImage: 'url("/annual-review/2025/reading-rooms/upper-galleries-background.svg")',
     maskSize: '100% 100%', maskRepeat: 'no-repeat',
     opacity: 0, transition: 'opacity 1s ease-in-out',
     '&::before': {
@@ -73,6 +74,10 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
   shortPainting: {
     position: 'relative', top: -50, marginBottom: -50,
     '--review-library-offset-x': '25px', '--review-library-hover-highlight': '0',
+  },
+  courtsPainting: {
+    '--review-library-hover-highlight': '1',
+    '& $mutedBackground::before': { filter: 'saturate(.5)', opacity: .75 },
   },
   foundationsReveal: {
     position: 'relative', zIndex: 5, opacity: 0, transition: 'opacity 700ms ease-out',
@@ -177,6 +182,7 @@ const readingRooms = registerPanel({
 });
 const upperGalleries = registerPanel({
   imagePath: '/annual-review/2025/reading-rooms/upper-galleries', ...upperGalleriesPainting,
+  backgroundMaskPath: '/annual-review/2025/reading-rooms/upper-galleries-background.svg',
   alt: 'A watercolor library, from scaffolding and sunlit reading rooms down to a courtyard above the sketched 2023 gallery.',
 });
 const galleryArtPath = '/annual-review/2025/garden-galleries/tower';
@@ -184,10 +190,20 @@ const galleryPanel = {
   ...gardenGalleriesPainting,
   alt: 'An illustrated history of LessWrong. Descend from the 2027 scaffolding through a hanging garden, a sandstone scriptorium and a blue-tiled library to the 2018 vault. Each sculpture opens a post.',
 };
+const courtsArtPath = '/annual-review/2025/watercolor-courts';
+const courtsPanel = {
+  ...watercolorCourtsPainting,
+  alt: 'Watercolor library courts, from the 2027 scaffolding past a mechanical fox and gilded carp in the 2023 garden to the 2018 map archive.',
+};
+const courtsEdgeFade = 'linear-gradient(to right, transparent, black 8%)';
 const galleryPaintings = {
   4: upperGalleries,
   5: registerPanel({...galleryPanel, imagePath: galleryArtPath}),
   6: registerPanel({...galleryPanel, imagePath: galleryArtPath + '-subdued'}),
+  7: registerPanel({
+    ...courtsPanel, imagePath: courtsArtPath + '/tower', backgroundMaskPath: courtsArtPath + '/background.svg',
+  }, courtsEdgeFade),
+  8: registerPanel({...courtsPanel, imagePath: courtsArtPath + '/tower-subdued'}, courtsEdgeFade),
 };
 const hangingGalleries = registerPanel({
   imagePath: '/annual-review/2025/hanging-galleries/tower', ...hangingGalleriesPainting,
@@ -228,7 +244,8 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: 
           <img width={panel.width} height={panel.height} decoding="async" loading={loading} onLoad={onImageSettled} onError={onImageSettled}
             src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={panel.alt} />
         </picture>
-        {panel === upperGalleries && <div aria-hidden="true" className={classes.mutedBackground} />}
+        {panel.backgroundMaskPath && <div aria-hidden="true" className={classes.mutedBackground}
+          style={{maskImage: `url("${panel.backgroundMaskPath}")`}} />}
       </div>
     </div>
     {panel.regions.map(({painting, floor, entrance}) =>
@@ -248,7 +265,7 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: 
 }
 
 export default function OffsetReviewLibrary({variant, sculpturePalette, nominationHref, onNominate}: {
-  variant: 1 | 2 | 3 | 4 | 5 | 6 | 18
+  variant: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 18
   sculpturePalette: boolean
   nominationHref: string
   onNominate: React.MouseEventHandler<HTMLAnchorElement>
@@ -270,8 +287,10 @@ export default function OffsetReviewLibrary({variant, sculpturePalette, nominati
     setExpanded(!expanded);
   }
 
-  if (variant === 4 || variant === 5 || variant === 6) return <ReviewLibraryGameProvider>
-    <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={galleryPaintings[variant]} /></div>
+  if (variant === 4 || variant === 5 || variant === 6 || variant === 7 || variant === 8) return <ReviewLibraryGameProvider>
+    <div className={classNames(classes.offsetPainting, classes.shortPainting, variant >= 7 && classes.courtsPainting)}>
+      <LibraryPanel panel={galleryPaintings[variant]} />
+    </div>
   </ReviewLibraryGameProvider>;
 
   if (variant === 18) return <ReviewLibraryGameProvider>
