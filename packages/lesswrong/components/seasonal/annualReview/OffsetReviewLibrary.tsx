@@ -179,10 +179,16 @@ const upperGalleries = registerPanel({
   imagePath: '/annual-review/2025/reading-rooms/upper-galleries', ...upperGalleriesPainting,
   alt: 'A watercolor library, from scaffolding and sunlit reading rooms down to a courtyard above the sketched 2023 gallery.',
 });
-const gardenGalleries = registerPanel({
-  imagePath: '/annual-review/2025/garden-galleries/tower', ...gardenGalleriesPainting,
+const galleryArtPath = '/annual-review/2025/garden-galleries/tower';
+const galleryPanel = {
+  ...gardenGalleriesPainting,
   alt: 'An illustrated history of LessWrong. Descend from the 2027 scaffolding through a hanging garden, a sandstone scriptorium and a blue-tiled library to the 2018 vault. Each sculpture opens a post.',
-});
+};
+const galleryPaintings = {
+  4: upperGalleries,
+  5: registerPanel({...galleryPanel, imagePath: galleryArtPath}),
+  6: registerPanel({...galleryPanel, imagePath: galleryArtPath + '-subdued'}),
+};
 const hangingGalleries = registerPanel({
   imagePath: '/annual-review/2025/hanging-galleries/tower', ...hangingGalleriesPainting,
   alt: 'Below the reading terrace, a hanging garden gives way to Delft-tiled vaults, an alabaster hall, a brick bindery, a timber library and the basalt map room of 2018.',
@@ -242,7 +248,7 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: 
 }
 
 export default function OffsetReviewLibrary({variant, sculpturePalette, nominationHref, onNominate}: {
-  variant: 1 | 2 | 3 | 4 | 5 | 18
+  variant: 1 | 2 | 3 | 4 | 5 | 6 | 18
   sculpturePalette: boolean
   nominationHref: string
   onNominate: React.MouseEventHandler<HTMLAnchorElement>
@@ -264,8 +270,8 @@ export default function OffsetReviewLibrary({variant, sculpturePalette, nominati
     setExpanded(!expanded);
   }
 
-  if (variant === 4 || variant === 5) return <ReviewLibraryGameProvider>
-    <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={variant === 4 ? upperGalleries : gardenGalleries} /></div>
+  if (variant === 4 || variant === 5 || variant === 6) return <ReviewLibraryGameProvider>
+    <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={galleryPaintings[variant]} /></div>
   </ReviewLibraryGameProvider>;
 
   if (variant === 18) return <ReviewLibraryGameProvider>
