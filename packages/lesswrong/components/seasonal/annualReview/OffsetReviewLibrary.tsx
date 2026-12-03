@@ -6,7 +6,7 @@ import { reviewPostPath } from '@/lib/reviewUtils';
 import { workshopGalleriesPainting } from './workshopGalleriesPainting';
 import { gardenGalleriesPainting } from './gardenGalleriesPainting';
 import { hangingGalleriesPainting } from './hangingGalleriesPainting';
-import WatercolorCourtEntrances from './WatercolorCourtEntrances';
+import WatercolorCourtEntrances, { CourtStairWashes } from './WatercolorCourtEntrances';
 import { courtBandStyle, watercolorCourtsPainting } from './watercolorCourtsPainting';
 import { archiveFloorPitch, archiveWatercolorPainting } from './archiveWatercolorPainting';
 import { dungeonFoundationsPainting, readingRoomsPainting, upperGalleriesPainting } from './readingRoomsPainting';
@@ -53,10 +53,12 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
   },
   taperedPainting: { maskImage: 'none' },
   crossfadePainting: {
-    bottom: 'auto', width: '100%', zIndex: -2, transition: 'opacity 1500ms ease-in-out',
+    bottom: 'auto', width: '100%', transition: 'opacity 1500ms ease-in-out',
     '&[aria-hidden="true"]': { opacity: 0 },
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
+  courtBackdrop: { zIndex: -2 },
+  stairPainting: { position: 'absolute', left: 0, top: 0, pointerEvents: 'none' },
   strip: { position: 'relative', height: '100%', maskImage: leftEdgeFade },
   mutedBackground: {
     position: 'absolute', inset: 0, backgroundColor: 'var(--page-background)',
@@ -335,9 +337,9 @@ function LibraryPanel({panel, paintings, renderEntrance, loading = 'eager', arch
   onImageSettled?: () => void
 }) {
   const classes = useStyles(styles);
-  return <div className={classes.panel} style={panel.style}>
+  return <div className={classes.panel} style={panel.style} data-court-panel={paintings ? true : undefined}>
     {(paintings ?? [panel]).map(art => <div key={art.imagePath}
-      className={classNames(classes.painting, paintings && classes.crossfadePainting, art.tapered && classes.taperedPainting)}
+      className={classNames(classes.painting, paintings && [classes.crossfadePainting, classes.courtBackdrop], art.tapered && classes.taperedPainting)}
       style={paintings ? art.style : undefined} aria-hidden={art !== panel || undefined}>
       <div className={classes.strip} style={{maskImage: art.maskImage}}>
         <picture>
@@ -350,6 +352,11 @@ function LibraryPanel({panel, paintings, renderEntrance, loading = 'eager', arch
           style={{maskImage: `url("${art.backgroundMaskPath}")`}} />}
       </div>
     </div>)}
+    {paintings && <div aria-hidden="true">{paintings.map(art =>
+      <div key={art.imagePath} className={classNames(classes.stairPainting, classes.crossfadePainting)}
+        style={art.style} aria-hidden={art !== panel || undefined}>
+        <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} />
+      </div>)}</div>}
     {panel.regions.map(({painting, floor, entrance}, index) =>
       <section key={painting.year} aria-label={painting.year === 'basement' ? 'Eliezer Yudkowsky’s early influences' : `The ${painting.year} library`}>
         {panel === galleryPaintings[7] && <>

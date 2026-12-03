@@ -11,65 +11,80 @@ interface PaintedRegion {
   outline: string
 }
 
+const stairWidths = {
+  parapet: [20, 475],
+  westGallery: [0, 204],
+  eastGallery: [631, 983],
+  gardenBridge: [654, 874],
+  rearVault: [686, 756],
+  eastVault: [841, 973],
+  readingRoom: [333, 456],
+  eastArchive: [815, 956],
+  westArchive: [26, 158],
+};
+
+type StairRun = keyof typeof stairWidths;
+
 interface Staircase extends PaintedRegion {
+  run: StairRun
   year: number
 }
 
 const stairs: Staircase[] = [
   {
-    year: 2026, top: 523, bottom: 786,
+    run: 'parapet', year: 2026, top: 523, bottom: 786,
     outline: 'M111 757 Q144 710 189 690 Q218 657 265 645 Q295 612 340 604 Q368 574 394 574 Q432 542 469 525 L469 568 Q426 567 391 598 Q359 614 321 625 Q288 641 264 674 Q216 688 184 716 Q152 739 143 778 L111 785 Z',
   },
   {
-    year: 2025, top: 751, bottom: 906,
+    run: 'parapet', year: 2025, top: 751, bottom: 906,
     outline: 'M25 892 Q44 855 60 837 Q83 810 105 790 L111 764 L144 755 L144 780 Q169 784 205 814 L209 813 L209 849 Q177 827 148 816 Q123 811 105 822 Q69 843 45 883 L29 905 Z',
   },
   {
-    year: 2024, top: 856, bottom: 1304,
+    run: 'westGallery', year: 2024, top: 856, bottom: 1304,
     outline: 'M149 857 L149 903 C102 937 66 1004 67 1052 C69 1095 99 1120 144 1151 C177 1177 202 1221 200 1263 L191 1295 L113 1303 C129 1255 108 1213 75 1174 C38 1135 6 1100 5 1053 C2 1004 39 936 73 897 Q112 869 149 857 Z',
   },
   {
-    year: 2024, top: 984, bottom: 1293,
-    outline: 'M885 987 L885 1012 C824 1018 787 1030 757 1066 Q731 1099 733 1131 C766 1154 787 1195 798 1223 L794 1254 L710 1290 Q727 1232 688 1173 Q670 1152 639 1141 L642 1117 L702 1093 C708 1049 763 997 813 988 Q857 994 885 987 Z',
+    run: 'eastGallery', year: 2024, top: 948, bottom: 1290,
+    outline: 'M889 967 L889 1018 C850 1022 811 1033 785 1051 C756 1074 739 1103 736 1128 L737 1151 C760 1169 783 1199 794 1221 L800 1223 L800 1249 Q759 1264 713 1288 C723 1246 712 1209 687 1179 Q667 1160 636 1151 L642 1131 Q672 1116 698 1104 C705 1074 733 1046 760 1021 C792 991 847 978 889 967 Z M944 969 Q964 961 982 949 L982 983 Q964 989 945 996 Z',
   },
   {
-    year: 2023, top: 1268, bottom: 1659,
+    run: 'westGallery', year: 2023, top: 1268, bottom: 1659,
     outline: 'M191 1269 L194 1299 C133 1306 93 1368 80 1412 C62 1464 96 1499 131 1538 Q174 1582 178 1627 L176 1650 L123 1658 Q134 1616 91 1573 C45 1529 6 1495 21 1420 C29 1373 58 1318 113 1285 Q156 1266 191 1269 Z',
   },
   {
-    year: 2023, top: 1427, bottom: 1520,
-    outline: 'M660 1473 Q699 1437 743 1430 L749 1457 Q703 1460 666 1508 L659 1518 Z',
+    run: 'gardenBridge', year: 2023, top: 1420, bottom: 1519,
+    outline: 'M656 1473 Q670 1453 706 1437 L735 1428 L740 1459 Q692 1468 664 1505 L658 1518 Z M746 1428 Q809 1415 871 1444 L871 1475 Q810 1448 748 1458 Z',
   },
   {
-    year: 2022, top: 1634, bottom: 1874,
+    run: 'westGallery', year: 2022, top: 1634, bottom: 1874,
     outline: 'M177 1636 L178 1658 Q126 1686 105 1735 C84 1786 99 1810 150 1841 L150 1873 Q58 1848 39 1807 C13 1747 62 1699 118 1664 Z',
   },
   {
-    year: 2022, top: 1776, bottom: 1861,
+    run: 'rearVault', year: 2022, top: 1776, bottom: 1861,
     outline: 'M690 1838 L750 1778 L753 1808 L696 1860 L690 1860 Z',
   },
   {
-    year: 2021, top: 1802, bottom: 2154,
+    run: 'eastVault', year: 2021, top: 1802, bottom: 2154,
     outline: 'M866 1804 Q895 1833 909 1853 L915 1810 Q961 1850 967 1924 C974 1987 953 2058 923 2099 L909 2152 L845 2147 L850 2090 C891 2063 918 1995 915 1946 Q912 1894 869 1847 Z',
   },
   {
-    year: 2021, top: 1995, bottom: 2072,
-    outline: 'M351 2055 Q362 2036 366 2021 L402 2014 L417 1997 L421 2020 Q399 2041 393 2065 L352 2071 Z',
+    run: 'readingRoom', year: 2021, top: 1989, bottom: 2074,
+    outline: 'M336 2050 Q348 2036 357 2022 L371 2017 L382 2015 L395 2000 L414 1996 Q429 1992 450 1990 L452 2014 L419 2020 Q407 2032 403 2056 L405 2067 L352 2072 L338 2067 Z',
   },
   {
-    year: 2020, top: 2223, bottom: 2455,
+    run: 'eastArchive', year: 2020, top: 2223, bottom: 2455,
     outline: 'M897 2224 L904 2227 L905 2259 L911 2260 L911 2303 C887 2337 878 2354 884 2386 Q889 2412 911 2437 L858 2454 Q821 2426 822 2390 C818 2329 860 2279 897 2224 Z',
   },
   {
-    year: 2019, top: 2434, bottom: 2702,
+    run: 'eastArchive', year: 2019, top: 2434, bottom: 2702,
     outline: 'M853 2435 L907 2434 Q947 2482 938 2546 C935 2599 905 2640 892 2670 L886 2700 L831 2694 L829 2652 Q864 2612 882 2561 C903 2507 884 2473 853 2450 Z',
   },
   {
-    year: 2019, top: 2553, bottom: 2711,
+    run: 'westArchive', year: 2019, top: 2553, bottom: 2711,
     outline: 'M68 2555 L105 2555 Q93 2587 101 2618 Q111 2650 151 2679 L149 2709 L99 2708 Q82 2683 54 2660 C18 2623 32 2577 68 2555 Z',
   },
   {
-    year: 2018, top: 2687, bottom: 2935,
+    run: 'westArchive', year: 2018, top: 2687, bottom: 2935,
     outline: 'M96 2688 L150 2698 C165 2744 113 2788 108 2821 Q103 2854 151 2884 L152 2927 L86 2934 L85 2905 Q30 2863 41 2817 Q48 2783 77 2753 Q103 2724 96 2688 Z',
   },
 ];
@@ -88,34 +103,82 @@ const tables: PaintedRegion = {
   ].join(' '),
 };
 
+const stairFeather = 10;
+
+function stairWashes(flights: Staircase[]) {
+  const width = watercolorCourtsPainting.width;
+  return Array.from(new Set(flights.map(stair => stair.run)), run => {
+    const sections = flights.filter(stair => stair.run === run);
+    const padding = 3 * stairFeather;
+    const top = Math.min(...sections.map(stair => stair.top)) - padding;
+    const bottom = Math.max(...sections.map(stair => stair.bottom)) + padding;
+    const left = Math.max(0, stairWidths[run][0] - padding);
+    const right = Math.min(width, stairWidths[run][1] + padding);
+    const paths = sections.map(stair => `<path d="${stair.outline}"/>`).join('');
+    const mask = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${left} ${top} ${right - left} ${bottom - top}" preserveAspectRatio="none">
+      <defs><filter id="feather" filterUnits="userSpaceOnUse" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}">
+        <feGaussianBlur stdDeviation="${stairFeather}"/>
+      </filter></defs>
+      <g fill="white" stroke="white" stroke-width="8" stroke-linejoin="round" filter="url(#feather)">${paths}</g>
+    </svg>`;
+    const style = {
+      left: `${100 * left / width}%`, width: `${100 * (right - left) / width}%`,
+      '--paint-width': `${100 * width / (right - left)}%`,
+      '--paint-x': `${100 * left / (width - (right - left))}%`,
+      '--stair-mask': `url("data:image/svg+xml,${encodeURIComponent(mask)}")`,
+    };
+    return {run, top, bottom, style};
+  });
+}
+
+const towerWashes = stairWashes(stairs);
+const restingWashes = stairWashes(stairs.filter(stair => stair.year >= 2023));
+
 const styles = defineStyles('WatercolorCourtEntrances', theme => ({
   region: {
     position: 'absolute', left: 0, right: 0,
-    '&::before': {
-      content: '""', position: 'absolute', inset: 0, pointerEvents: 'none',
-      backgroundImage: 'var(--offset-panel-image)', backgroundSize: '100% var(--paint-height)',
-      backgroundPosition: 'center var(--paint-position)', backgroundRepeat: 'no-repeat',
-      maskImage: 'var(--court-edge-fade), var(--court-bottom-fade)',
-      maskSize: '100% 100%, 100% var(--paint-height)', maskPosition: 'center, center var(--paint-position)',
-      maskComposite: 'intersect', maskRepeat: 'no-repeat',
-    },
+    '&[data-stair-entrance="eastGallery"]': { zIndex: 4 },
     '&:has(:focus-visible)::after': {
       content: '""', position: 'absolute', inset: 0, pointerEvents: 'none', backgroundColor: theme.palette.link.color, opacity: .3,
     },
   },
-  stair: {
-    '&::before': { opacity: .54, filter: 'saturate(1.22)', transition: 'opacity 180ms ease-out' },
-    '&:hover::before, &:has(:focus-visible)::before': { opacity: 1 },
-    '@media (prefers-reduced-motion: reduce)': { '&::before': { transition: 'none' } },
+  stairWash: {
+    position: 'absolute', pointerEvents: 'none',
+    backgroundImage: 'var(--offset-panel-image)', backgroundRepeat: 'no-repeat',
+    backgroundSize: 'var(--paint-width) var(--paint-height)', backgroundPosition: 'var(--paint-x) var(--paint-position)',
+    maskImage: 'var(--stair-mask), var(--court-edge-fade), var(--review-library-bottom-fade)',
+    maskSize: '100% 100%, var(--paint-width) 100%, 100% var(--paint-height)',
+    maskPosition: 'center, var(--paint-x) center, center var(--paint-position)', maskComposite: 'intersect', maskRepeat: 'no-repeat',
+    opacity: .54, filter: 'saturate(1.22)', transition: 'opacity 480ms ease-in-out',
+    ...Object.fromEntries(towerWashes.flatMap(({run}) => [':hover', ':focus-visible'].map(state => [
+      `[data-court-panel]:has([data-stair-entrance="${run}"] a${state}) &[data-stair-wash="${run}"]`,
+      { opacity: 1 },
+    ]))),
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
   table: {
-    '&::before': { filter: 'saturate(1.25)' },
+    '&::before': {
+      content: '""', position: 'absolute', inset: 0, pointerEvents: 'none',
+      backgroundImage: 'var(--offset-panel-image)', backgroundSize: '100% var(--paint-height)',
+      backgroundPosition: 'center var(--paint-position)', backgroundRepeat: 'no-repeat', filter: 'saturate(1.25)',
+      maskImage: 'var(--court-edge-fade), var(--court-bottom-fade)',
+      maskSize: '100% 100%, 100% var(--paint-height)', maskPosition: 'center, center var(--paint-position)',
+      maskComposite: 'intersect', maskRepeat: 'no-repeat',
+    },
     '& a': { position: 'absolute', inset: 0, display: 'block', cursor: 'pointer' },
   },
   clip: { position: 'absolute', width: 0, height: 0, pointerEvents: 'none' },
 }));
 
-function CourtRegion({region, panelHeight, className, children}: {
+export function CourtStairWashes({panelHeight, resting}: {panelHeight: number, resting: boolean}) {
+  const classes = useStyles(styles);
+  return <>{(resting ? restingWashes : towerWashes).map(({run, top, bottom, style}) =>
+    <div key={run} data-stair-wash={run} className={classes.stairWash}
+      style={{...style, ...courtBandStyle(top, bottom, panelHeight)}} />)}</>;
+}
+
+function CourtRegion({region, panelHeight, className, stairRun, children}: {
+  stairRun?: StairRun
   region: PaintedRegion
   panelHeight: number
   className: string
@@ -132,7 +195,7 @@ function CourtRegion({region, panelHeight, className, children}: {
         <path transform={`scale(${1 / watercolorCourtsPainting.width} ${1 / height}) translate(0 ${-top})`} d={outline} />
       </clipPath>
     </defs></svg>
-    <div className={className} style={style}>{children}</div>
+    <div className={className} style={style} data-stair-entrance={stairRun}>{children}</div>
   </>;
 }
 
@@ -147,7 +210,7 @@ export default function WatercolorCourtEntrances({year, panelHeight, nominationH
       <Link to={nominationHref} aria-label="Nominate posts for the 2025 Review" />
     </CourtRegion>}
     {stairs.filter(stair => stair.year === year).map(stair =>
-      <CourtRegion key={stair.top} region={stair} panelHeight={panelHeight} className={classNames(classes.region, classes.stair)}>
+      <CourtRegion key={stair.top} region={stair} panelHeight={panelHeight} className={classes.region} stairRun={stair.run}>
         <ReviewLibraryExplore floor={stair.year} />
       </CourtRegion>)}
   </>;
