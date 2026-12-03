@@ -7,6 +7,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { TARGET_NOMINATION_REVIEWS_NUM } from '@/lib/collections/reviewVotes/constants';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentReviewProgressNominationsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -44,8 +45,6 @@ const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => (
   }
 }));
 
-const TARGET_REVIEWS_NUM = 2
-
 export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
     reviewYear: ReviewYear
   }) => {
@@ -54,7 +53,7 @@ export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
   const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
     variables: {
       selector: { reviews: { userId: currentUser?._id, reviewYear } },
-      limit: TARGET_REVIEWS_NUM,
+      limit: TARGET_NOMINATION_REVIEWS_NUM,
       enableTotal: true,
     },
     skip: !currentUser,
@@ -66,13 +65,13 @@ export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
 
     const totalReviews = reviewsTotalCount ?? 0
 
-    const uncheckedReviews = TARGET_REVIEWS_NUM - Math.min(totalReviews, TARGET_REVIEWS_NUM)
+    const uncheckedReviews = TARGET_NOMINATION_REVIEWS_NUM - Math.min(totalReviews, TARGET_NOMINATION_REVIEWS_NUM)
 
     const reviewsTooltip = <div>
-      {totalReviews < TARGET_REVIEWS_NUM && <>
-        <div>It'll help if you write {TARGET_REVIEWS_NUM} short reviews about why a post was valuable to you.</div>
+      {totalReviews < TARGET_NOMINATION_REVIEWS_NUM && <>
+        <div>It'll help if you write {TARGET_NOMINATION_REVIEWS_NUM} short reviews about why a post was valuable to you.</div>
       </>}
-      <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews !== 1 ? "s" : ""}${totalReviews >= TARGET_REVIEWS_NUM ? "!" : "."}` : "You haven't written any reviews yet."}</em></p>
+      <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews !== 1 ? "s" : ""}${totalReviews >= TARGET_NOMINATION_REVIEWS_NUM ? "!" : "."}` : "You haven't written any reviews yet."}</em></p>
     </div>
 
     return <LWTooltip title={reviewsTooltip} placement="top">

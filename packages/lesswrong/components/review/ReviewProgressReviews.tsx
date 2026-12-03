@@ -9,6 +9,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { HIGHLIGHTED_REVIEW_MIN_KARMA, TARGET_REVIEWS_NUM } from '@/lib/collections/reviewVotes/constants';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentReviewProgressReviewsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -53,13 +54,11 @@ export const ReviewProgressReviews = ({reviewYear}: {
   reviewYear: ReviewYear
 }) => {
   const classes = useStyles(styles);
-  const TARGET_NUM = 3
-
   const currentUser = useCurrentUser()
   const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
     variables: {
       selector: { reviews: { userId: currentUser?._id, reviewYear } },
-      limit: TARGET_NUM,
+      limit: TARGET_REVIEWS_NUM,
       enableTotal: true,
     },
     skip: !currentUser,
@@ -68,7 +67,7 @@ export const ReviewProgressReviews = ({reviewYear}: {
 
   const { data: highlightedData } = useQuery(CommentsListWithParentMetadataMultiQuery, {
     variables: {
-      selector: { reviews: { userId: currentUser?._id, reviewYear, minimumKarma: 10 } },
+      selector: { reviews: { userId: currentUser?._id, reviewYear, minimumKarma: HIGHLIGHTED_REVIEW_MIN_KARMA } },
       limit: 1,
       enableTotal: true,
     },
@@ -82,14 +81,14 @@ export const ReviewProgressReviews = ({reviewYear}: {
 
   const totalReviews = totalCount || 0
   const totalHighlightedReviews = highlightedData?.comments?.totalCount ?? 0
-  const reviewCountMessage = totalHighlightedReviews ? `(${totalHighlightedReviews} of your reviews got 10+ karma)` : "(None with 10+ karma yet)"
+  const reviewCountMessage = totalHighlightedReviews ? `(${totalHighlightedReviews} of your reviews got ${HIGHLIGHTED_REVIEW_MIN_KARMA}+ karma)` : `(None with ${HIGHLIGHTED_REVIEW_MIN_KARMA}+ karma yet)`
 
-  const uncheckedBoxes = TARGET_NUM - Math.min(totalReviews, TARGET_NUM)
+  const uncheckedBoxes = TARGET_REVIEWS_NUM - Math.min(totalReviews, TARGET_REVIEWS_NUM)
 
   return <LWTooltip title={<div>
-      {totalReviews < TARGET_NUM &&
-      <div>Help inform voters by writing {TARGET_NUM} reviews. Reviews with 10+ karma will appear on the Best of LessWrong page.</div>}
-      <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews === 1 ? "" : "s"}${totalReviews >= TARGET_NUM ? "!" : "."} ${reviewCountMessage}` : "You haven't written any reviews yet."}</em></p>
+      {totalReviews < TARGET_REVIEWS_NUM &&
+      <div>Help inform voters by writing {TARGET_REVIEWS_NUM} reviews. Reviews with {HIGHLIGHTED_REVIEW_MIN_KARMA}+ karma will appear on the Best of LessWrong page.</div>}
+      <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews === 1 ? "" : "s"}${totalReviews >= TARGET_REVIEWS_NUM ? "!" : "."} ${reviewCountMessage}` : "You haven't written any reviews yet."}</em></p>
     </div>} placement="top">
     <div className={classes.root}>
       {reviewsResults.map(review => {
