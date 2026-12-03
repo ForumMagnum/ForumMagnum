@@ -7,7 +7,7 @@ import { foundationSourceWidth, watercolorCourtFoundations } from './watercolorC
 import WatercolorCourtEntrances, { CourtStairWashes } from './WatercolorCourtEntrances';
 import { courtBandStyle, watercolorCourtsPainting, type PaintedBounds, type PaintedFloor } from './watercolorCourtsPainting';
 import { libraryFloors } from './reviewLibraryExhibits';
-import { PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryExhibitLink';
+import { PaintedYearEntrance, PaintedYearLink, ReviewLibraryExhibitLink } from './ReviewLibraryExhibitLink';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 import type { ReviewParticipation } from './WatercolorCourtEntrances';
 
@@ -33,6 +33,7 @@ const foundationImageSize = {width: 1100, height: 3474};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
 const foundationEdgeFade = 'linear-gradient(to right, transparent, black 7%)';
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
+const CURRENT_YEAR = REVIEW_YEAR + 1;
 const crossfadeTransition = 'opacity 1500ms ease-in-out';
 function highlightedWash(year: PaintedFloor['year']) {
   return year === 'basement' ? year : Math.min(year, REVIEW_YEAR);
@@ -267,8 +268,9 @@ function LibraryPanel({panel, participation}: {
       <section key={painting.year} data-court-floor={painting.year} aria-label={`The ${painting.year} library`}>
         {(revealed || inFoundations) &&
           <div aria-hidden="true" className={classNames(classes.floorHit, classes.floorLayer)} style={entrance} />}
-        {painting.inscription && painting.year !== 'basement' &&
-          <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />}
+        {painting.inscription && painting.year !== 'basement' && (painting.year > CURRENT_YEAR
+          ? <PaintedYearEntrance year={painting.year} style={boundsStyle(painting.inscription, panel)} />
+          : <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />)}
         {floor.exhibits.map((exhibit, index) => {
           const bounds = painting.exhibits[index];
           const targets = revealed && painting.year === 2021 && exhibit.href === '/posts/SWxnP5LZeJzuT3ccd'

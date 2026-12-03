@@ -8,6 +8,7 @@ import { Link } from '@/lib/reactRouterWrapper';
 import { getAllPostsUrl, usePrefetchAllTimePosts } from '@/components/posts/usePrefetchAllTimePosts';
 import { ALL_TIME_POSTS_LIMIT } from '@/components/posts/allPostsQueryParams';
 import type { LibraryExhibit } from './reviewLibraryExhibits';
+import { ReviewLibraryExplore } from './ReviewLibraryExplore';
 
 const ink = '#2b2520';
 const hoverHighlight = 'var(--review-library-hover-highlight, 1)';
@@ -117,6 +118,13 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition}: {
       <span className={classes.byline}>by {exhibit.byline}</span>
     </span>
   </a>;
+}
+
+export function PaintedYearEntrance({year, style}: {year: number, style: React.CSSProperties}) {
+  const classes = useStyles(styles);
+  return <span className={classNames(classes.hotspot, classes.year)} style={style}>
+    <ReviewLibraryExplore floor={year} />
+  </span>;
 }
 
 export function PaintedYearLink({year, style}: {year: number, style: React.CSSProperties}) {

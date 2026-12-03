@@ -130,7 +130,8 @@ function VotingProgress() {
 
 const REVEAL_GRACE_MS = 10_000;
 
-/** Enter the full painting from its upper floors. After the visitor leaves,
+/** Enter the full painting from its upper floors. A touch has no hover, so a
+ * tap on the rail enters and a tap elsewhere leaves. After the visitor leaves,
  * the lower floors fade out but are `retained` in the layout for a grace
  * period, during which returning anywhere on the rail reveals them again.
  * The painting stays open while `held`, and the grace period follows it. */
@@ -191,14 +192,15 @@ function useCourtsReveal(held: boolean) {
       update(inside, inside && pointerY < entryBottom);
     };
     function point(event: PointerEvent) {
-      if (event.pointerType === 'touch') return;
-      if (event.type === 'pointermove' && !movedPointer) {
+      const touch = event.pointerType === 'touch';
+      if (touch !== (event.type === 'pointerdown')) return;
+      if ((touch || event.type === 'pointermove') && !movedPointer) {
         movedPointer = true;
         setVisited(true);
       }
       const entering = pointerY === null;
       pointerY = event.clientY;
-      if (entering || event.type === 'pointerenter') {
+      if (entering || event.type !== 'pointermove') {
         onViewportChange();
       } else if ((pointerY < entryBottom) !== inTop) {
         update(true, pointerY < entryBottom);
@@ -210,7 +212,13 @@ function useCourtsReveal(held: boolean) {
     }
     node.addEventListener('pointerenter', point, options);
     node.addEventListener('pointermove', point, options);
-    node.addEventListener('pointerleave', leave, options);
+    node.addEventListener('pointerdown', point, options);
+    node.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch') leave();
+    }, options);
+    document.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch' && !(event.target instanceof Node && node.contains(event.target))) leave();
+    }, options);
     node.addEventListener('focusin', event => {
       keyboardOpen = event.target instanceof HTMLElement && event.target.matches(':focus-visible');
       if (keyboardOpen) setVisited(true);
