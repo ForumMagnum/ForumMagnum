@@ -63,7 +63,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     top: 0, marginBottom: 0,
     '--court-edge-fade': foundationEdgeFade,
     '& > $panel': {
-      transform: 'none',
+      transform: 'none', isolation: 'isolate',
       '--review-library-bottom-fade': 'linear-gradient(to bottom, transparent, black 10cqw, black calc(100% - 16cqw), transparent)',
     },
     '& $strip': {
