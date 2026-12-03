@@ -45,13 +45,6 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
   const opaque = theme.palette.text.alwaysBlack;
   const foundationEdgeFade = `linear-gradient(to right, transparent, ${opaque} calc(9% + 100px))`;
   return {
-    '@global': {
-      '@property --review-library-focus-reveal': {
-        syntax: '"<percentage>"',
-        inherits: true,
-        initialValue: '0%',
-      },
-    },
     library: {
       position: 'relative', top: -50, marginBottom: -50, overflowX: 'clip',
       '--review-library-hover-highlight': '0',
@@ -354,6 +347,11 @@ export default function ReviewLibraryPainting({revealed, retained, participation
     '--court-bottom-fade': revealed ? 'var(--review-library-bottom-fade)' : 'var(--review-library-resting-focus)',
   };
   return <>
+    <style>{`@property --review-library-focus-reveal {
+      syntax: "<percentage>";
+      inherits: true;
+      initial-value: 0%;
+    }`}</style>
     <div className={classNames(classes.library, revealed && classes.revealed)} style={style}>
       <LibraryPanel panel={revealed ? fullCourts : restingCourts} participation={participation} />
     </div>
