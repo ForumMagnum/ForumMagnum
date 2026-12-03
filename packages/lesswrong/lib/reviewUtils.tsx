@@ -57,10 +57,10 @@ export function getReviewYearFromString(yearParam: string): ReviewYear {
   throw Error("Not a valid Review Year")
 }
 
-export function getReviewLink(year: string): string {
+export function getReviewLink(year: ReviewYear | string): string {
   // We changed our review page in 2018 and 2019. In 2020 we came up with a page
   // that we'll hopefully stick with for awhile.
-  if (year === "2018" || year === "2019") {
+  if (`${year}` === "2018" || `${year}` === "2019") {
     return `/reviews/${year}`;
   }
   return `/reviewVoting/${year}`;
@@ -179,6 +179,18 @@ export const VOTING_PHASE_REVIEW_THRESHOLD = 1
 /** Is there an active review taking place? */
 export function reviewIsActive(): boolean {
   return getReviewPhase() !== "COMPLETE" && getReviewPhase() !== "UNSTARTED"
+}
+
+const inProgressReviewPhases = new TupleSet(['NOMINATIONS', 'REVIEWS', 'VOTING'] as const);
+export type InProgressReviewPhase = UnionOf<typeof inProgressReviewPhases>;
+
+export function getInProgressReviewPhase(): InProgressReviewPhase | null {
+  const phase = getReviewPhase();
+  return inProgressReviewPhases.has(phase) ? phase : null;
+}
+
+export function reviewIsInProgress(): boolean {
+  return getInProgressReviewPhase() !== null;
 }
 
 export function eligibleToNominate (currentUser: UsersCurrent|DbUser|null) {
