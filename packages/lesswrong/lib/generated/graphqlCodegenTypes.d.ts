@@ -17646,18 +17646,6 @@ type AiDigestEmailSamplePreviewQueryQueryVariables = Exact<{
 
 type AiDigestEmailSamplePreviewQueryQuery = AiDigestEmailSamplePreviewQueryQuery_Query;
 
-type SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult = { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string };
-
-type SendEmailPreviewToSelfMutation_Mutation = { __typename?: 'Mutation', adminSendTestEmail: SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult };
-
-
-type SendEmailPreviewToSelfMutationVariables = Exact<{
-  input: AdminSendTestEmailInput;
-}>;
-
-
-type SendEmailPreviewToSelfMutation = SendEmailPreviewToSelfMutation_Mutation;
-
 type EmailPreviewQueryQuery_EmailPreview_EmailPreview = { __typename?: 'EmailPreview', to: string | null, subject: string, html: string | null, text: string | null };
 
 type EmailPreviewQueryQuery_Query = { __typename?: 'Query', EmailPreview: Array<EmailPreviewQueryQuery_EmailPreview_EmailPreview | null> | null };
@@ -17670,6 +17658,18 @@ type EmailPreviewQueryQueryVariables = Exact<{
 
 
 type EmailPreviewQueryQuery = EmailPreviewQueryQuery_Query;
+
+type SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult = { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string };
+
+type SendEmailPreviewToSelfMutation_Mutation = { __typename?: 'Mutation', adminSendTestEmail: SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult };
+
+
+type SendEmailPreviewToSelfMutationVariables = Exact<{
+  input: AdminSendTestEmailInput;
+}>;
+
+
+type SendEmailPreviewToSelfMutation = SendEmailPreviewToSelfMutation_Mutation;
 
 type multiNotificationNotificationsListQueryQuery_notifications_MultiNotificationOutput_results_Notification = (
   { __typename?: 'Notification' }
@@ -19908,82 +19908,6 @@ type multiCommentReviewPostCommentsQueryQueryVariables = Exact<{
 
 type multiCommentReviewPostCommentsQueryQuery = multiCommentReviewPostCommentsQueryQuery_Query;
 
-type multiCommentReviewProgressNominationsQueryQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment' }
-  & CommentsListWithParentMetadata
-);
-
-type multiCommentReviewProgressNominationsQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentReviewProgressNominationsQueryQuery_comments_MultiCommentOutput_results_Comment> };
-
-type multiCommentReviewProgressNominationsQueryQuery_Query = { __typename?: 'Query', comments: multiCommentReviewProgressNominationsQueryQuery_comments_MultiCommentOutput | null };
-
-
-type multiCommentReviewProgressNominationsQueryQueryVariables = Exact<{
-  selector: InputMaybe<CommentSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiCommentReviewProgressNominationsQueryQuery = multiCommentReviewProgressNominationsQueryQuery_Query;
-
-type multiCommentReviewProgressReviewsQueryQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment' }
-  & CommentsListWithParentMetadata
-);
-
-type multiCommentReviewProgressReviewsQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentReviewProgressReviewsQueryQuery_comments_MultiCommentOutput_results_Comment> };
-
-type multiCommentReviewProgressReviewsQueryQuery_Query = { __typename?: 'Query', comments: multiCommentReviewProgressReviewsQueryQuery_comments_MultiCommentOutput | null };
-
-
-type multiCommentReviewProgressReviewsQueryQueryVariables = Exact<{
-  selector: InputMaybe<CommentSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiCommentReviewProgressReviewsQueryQuery = multiCommentReviewProgressReviewsQueryQuery_Query;
-
-type multiReviewVoteReviewProgressVotingQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote = (
-  { __typename?: 'ReviewVote' }
-  & reviewVoteFragment
-);
-
-type multiReviewVoteReviewProgressVotingQueryQuery_reviewVotes_MultiReviewVoteOutput = { __typename?: 'MultiReviewVoteOutput', totalCount: number | null, results: Array<multiReviewVoteReviewProgressVotingQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote> };
-
-type multiReviewVoteReviewProgressVotingQueryQuery_Query = { __typename?: 'Query', reviewVotes: multiReviewVoteReviewProgressVotingQueryQuery_reviewVotes_MultiReviewVoteOutput | null };
-
-
-type multiReviewVoteReviewProgressVotingQueryQueryVariables = Exact<{
-  selector: InputMaybe<ReviewVoteSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiReviewVoteReviewProgressVotingQueryQuery = multiReviewVoteReviewProgressVotingQueryQuery_Query;
-
-type multiReviewVoteReviewVotingCanvasQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote = (
-  { __typename?: 'ReviewVote' }
-  & reviewVoteFragment
-);
-
-type multiReviewVoteReviewVotingCanvasQueryQuery_reviewVotes_MultiReviewVoteOutput = { __typename?: 'MultiReviewVoteOutput', totalCount: number | null, results: Array<multiReviewVoteReviewVotingCanvasQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote> };
-
-type multiReviewVoteReviewVotingCanvasQueryQuery_Query = { __typename?: 'Query', reviewVotes: multiReviewVoteReviewVotingCanvasQueryQuery_reviewVotes_MultiReviewVoteOutput | null };
-
-
-type multiReviewVoteReviewVotingCanvasQueryQueryVariables = Exact<{
-  selector: InputMaybe<ReviewVoteSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiReviewVoteReviewVotingCanvasQueryQuery = multiReviewVoteReviewVotingCanvasQueryQuery_Query;
-
 type GivingSeasonHeartsQueryQuery_GivingSeasonHearts_GivingSeasonHeart = { __typename?: 'GivingSeasonHeart', userId: string, displayName: string, x: number, y: number, theta: number };
 
 type GivingSeasonHeartsQueryQuery_Query = { __typename?: 'Query', GivingSeasonHearts: Array<GivingSeasonHeartsQueryQuery_GivingSeasonHearts_GivingSeasonHeart> };
@@ -20202,6 +20126,38 @@ type createSplashArtCoordinateCoordinateEditorMutationVariables = Exact<{
 
 
 type createSplashArtCoordinateCoordinateEditorMutation = createSplashArtCoordinateCoordinateEditorMutation_Mutation;
+
+type writtenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string };
+
+type writtenReviewCountQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<writtenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment> };
+
+type writtenReviewCountQueryQuery_Query = { __typename?: 'Query', comments: writtenReviewCountQueryQuery_comments_MultiCommentOutput | null };
+
+
+type writtenReviewCountQueryQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type writtenReviewCountQueryQuery = writtenReviewCountQueryQuery_Query;
+
+type reviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote = { __typename?: 'ReviewVote', _id: string };
+
+type reviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput = { __typename?: 'MultiReviewVoteOutput', totalCount: number | null, results: Array<reviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote> };
+
+type reviewVoteCountQueryQuery_Query = { __typename?: 'Query', reviewVotes: reviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput | null };
+
+
+type reviewVoteCountQueryQueryVariables = Exact<{
+  selector: InputMaybe<ReviewVoteSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type reviewVoteCountQueryQuery = reviewVoteCountQueryQuery_Query;
 
 type updateRevisionCompareRevisionsMutation_updateRevision_RevisionOutput_data_Revision = (
   { __typename?: 'Revision' }

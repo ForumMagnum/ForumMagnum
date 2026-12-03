@@ -8,6 +8,7 @@ import { useCurrentUser } from "../common/withUser";
 import { useLocation } from "../../lib/routeUtil";
 import { REVIEW_YEAR, eligibleToNominate, reviewElectionName } from "../../lib/reviewUtils";
 import { TARGET_REVIEW_VOTING_NUM } from '@/lib/collections/reviewVotes/constants';
+import { useReviewVoteCount } from './useReviewProgressCounts';
 import { useMessages } from "../common/withMessages";
 import DeferRender from "../common/DeferRender";
 import LWTooltip from "../common/LWTooltip";
@@ -19,17 +20,6 @@ import { TAB_NAVIGATION_MENU_WIDTH, TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH } from '
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
-
-const reviewVoteFragmentMultiQuery = gql(`
-  query multiReviewVoteReviewVotingCanvasQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {
-    reviewVotes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
-      results {
-        ...reviewVoteFragment
-      }
-      totalCount
-    }
-  }
-`);
 
 export type GivingSeasonHeart = {
   userId: string,
@@ -459,19 +449,10 @@ const ReviewVotingCanvas = () => {
     setHoverPos(null);
   }, []);
 
-  const { data: dataReviewVoteFragment } = useQuery(reviewVoteFragmentMultiQuery, {
-    variables: {
-      selector: { reviewVotesFromUser: { userId: currentUser?._id, year: REVIEW_YEAR.toString() } },
-      limit: TARGET_REVIEW_VOTING_NUM,
-      enableTotal: true,
-    },
-    skip: !currentUser,
-    notifyOnNetworkStatusChange: true,
-  });
-  const totalCount = dataReviewVoteFragment?.reviewVotes?.totalCount;
+  const totalCount = useReviewVoteCount(REVIEW_YEAR);
 
   const {flash} = useMessages();
-  const userHasVotedEnough = (totalCount || 0) >= TARGET_REVIEW_VOTING_NUM;
+  const userHasVotedEnough = totalCount >= TARGET_REVIEW_VOTING_NUM;
 
   const onClick = useCallback(async ({target, clientX, clientY}: MouseEvent) => {
     if (isValidTarget(target)) {
