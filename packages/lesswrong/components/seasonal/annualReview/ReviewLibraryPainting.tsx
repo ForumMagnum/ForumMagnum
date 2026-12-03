@@ -12,7 +12,6 @@ import { ReviewLibraryExplore, ReviewLibraryGameProvider } from './ReviewLibrary
 
 interface PaintedPanel {
   imagePath: string
-  tapered?: boolean
   width: number
   height: number
   alt: string
@@ -53,7 +52,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
     '& picture, & img': { display: 'block', width: '100%' },
     '& img': { height: 'auto' },
   },
-  taperedPainting: { maskImage: 'none' },
+  restingPainting: { maskImage: 'linear-gradient(to bottom, black 83%, transparent 97%)' },
   strip: { position: 'relative', height: '100%', maskImage: edgeFade },
   panel: {
     '--review-library-bottom-fade': 'linear-gradient(to bottom, black calc(100% - 200px), transparent 100%)',
@@ -175,7 +174,6 @@ const restingCourts = registerPanel({
   height: 2060,
   floors: watercolorCourtsPainting.floors.filter(floor => floor.year >= 2023),
   alt: 'The watercolor library descends into the 2023 garden, where the painted stonework and exhibits dissolve into graphite lines.',
-  tapered: true,
 });
 const foundations = registerPanel({
   ...watercolorCourtFoundations,
@@ -221,7 +219,7 @@ function LibraryPanel({panel, nominationHref}: {
   const inFoundations = panel === foundations;
   return <div className={classes.panel} style={panel.style} data-court-panel>
     {(inFoundations ? foundationPainting : paintings).map(art => <div key={art.imagePath}
-      className={classNames(classes.crossfade, classes.painting, art.tapered && classes.taperedPainting)}
+      className={classNames(classes.crossfade, classes.painting, art === restingCourts && classes.restingPainting)}
       style={art.style} aria-hidden={art !== panel || undefined}>
       <div className={classes.strip}>
         <picture>
