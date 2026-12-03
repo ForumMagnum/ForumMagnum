@@ -21,6 +21,19 @@ const reviewVoteFragmentMultiQuery = gql(`
   }
 `);
 
+export function useReviewVoteCount(reviewYear: ReviewYear) {
+  const currentUser = useCurrentUser();
+  const { data } = useQuery(reviewVoteFragmentMultiQuery, {
+    variables: {
+      selector: { reviewVotesFromUser: { userId: currentUser?._id, year: reviewYear.toString() } },
+      limit: 1,
+      enableTotal: true,
+    },
+    skip: !currentUser,
+  });
+  return data?.reviewVotes?.totalCount ?? 0;
+}
+
 const styles = defineStyles('ReviewProgressVoting', (theme: ThemeType) => ({
   root: {
     display: "flex",
