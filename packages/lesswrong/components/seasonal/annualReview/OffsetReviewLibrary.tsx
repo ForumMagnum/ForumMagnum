@@ -6,6 +6,7 @@ import { reviewPostPath } from '@/lib/reviewUtils';
 import { workshopGalleriesPainting } from './workshopGalleriesPainting';
 import { gardenGalleriesPainting } from './gardenGalleriesPainting';
 import { hangingGalleriesPainting } from './hangingGalleriesPainting';
+import WatercolorCourtEntrances from './WatercolorCourtEntrances';
 import { watercolorCourtsPainting } from './watercolorCourtsPainting';
 import { archiveFloorPitch, archiveWatercolorPainting } from './archiveWatercolorPainting';
 import { dungeonFoundationsPainting, readingRoomsPainting, upperGalleriesPainting } from './readingRoomsPainting';
@@ -298,9 +299,10 @@ const watercolorArchive = registerPanel({
   alt: 'An illustrated descent through the early LessWrong library, from a red sandstone dungeon in 2017 to the books and instruments in the founders’ study.',
 }, `linear-gradient(to right, transparent ${archiveMargin}, black calc(${archiveMargin} + 4%), black calc(96% - ${archiveMargin}), transparent calc(100% - ${archiveMargin}))`);
 
-function LibraryPanel({panel, paintings, loading = 'eager', archiveKarma, onImageSettled}: {
+function LibraryPanel({panel, paintings, renderEntrance, loading = 'eager', archiveKarma, onImageSettled}: {
   panel: typeof tower
   paintings?: typeof tower[]
+  renderEntrance?: (year: OffsetFloor['year']) => React.ReactNode
   loading?: 'lazy' | 'eager'
   archiveKarma?: ReadonlyMap<string, number>
   onImageSettled?: () => void
@@ -335,7 +337,8 @@ function LibraryPanel({panel, paintings, loading = 'eager', archiveKarma, onImag
             revealedPainting={paintings ? undefined : revealedPaintingStyle(target, panel)}
             karma={exhibitShowsKarma(exhibit.category) ? archiveKarma?.get(postIdFromHref(exhibit.href)) : undefined} />);
         })}
-        <div className={classes.entrance} style={entrance}><ReviewLibraryExplore floor={painting.year} /></div>
+        {renderEntrance ? renderEntrance(painting.year) :
+          <div className={classes.entrance} style={entrance}><ReviewLibraryExplore floor={painting.year} /></div>}
       </section>)}
   </div>;
 }
@@ -364,12 +367,22 @@ export default function OffsetReviewLibrary({variant, courtsRevealed, sculptureP
     setExpanded(!expanded);
   }
 
+  const courtPanel = courtsRevealed ? galleryPaintings[7] : restingCourts;
+  function renderCourtEntrance(year: OffsetFloor['year']) {
+    return <WatercolorCourtEntrances year={year} panelHeight={courtPanel.height} nominationHref={nominationHref} />;
+  }
+  const courtStyle = {
+    aspectRatio: galleryPaintings[7].style.aspectRatio,
+    '--court-edge-fade': courtsEdgeFade,
+    '--court-bottom-fade': courtsRevealed ? 'var(--review-library-bottom-fade)' : 'linear-gradient(black, black)',
+  };
+
   if (isGalleryVariant(variant)) return <ReviewLibraryGameProvider>
     <div className={classNames(classes.offsetPainting, classes.shortPainting, variant === 11 && classes.gardenCrop, (variant === 9 || variant === 10) && classes.stoneBalconies,
       (variant === 8 || variant === 10 || courtsRevealed) && classes.courtsPainting)}
-      style={variant === 7 ? {aspectRatio: galleryPaintings[7].style.aspectRatio} : undefined}>
-      <LibraryPanel panel={variant === 7 && !courtsRevealed ? restingCourts : galleryPaintings[variant]}
-        paintings={variant === 7 ? courtsPaintings : undefined} />
+      style={variant === 7 ? courtStyle : undefined}>
+      <LibraryPanel panel={variant === 7 ? courtPanel : galleryPaintings[variant]}
+        paintings={variant === 7 ? courtsPaintings : undefined} renderEntrance={variant === 7 ? renderCourtEntrance : undefined} />
     </div>
     {variant === 11 && <footer className={classNames(classes.footer, classes.compactFooter)}>
       <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2023}>explore</ReviewLibraryExplore> the Library</p>
