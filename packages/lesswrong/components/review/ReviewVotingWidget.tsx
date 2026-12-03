@@ -70,7 +70,7 @@ const ReviewVotingWidget = ({post, showTitle=true}: {
   return <ErrorBoundary>
       <div className={classes.root}>
         {showTitle && <p>
-          Vote on this post for the <LWTooltip title={<ReviewOverviewTooltip/>}><Link to={`/reviewVoting/${REVIEW_YEAR}`}>{getReviewNameInSitu()}</Link></LWTooltip>
+          Vote on this post for the <LWTooltip title={<ReviewOverviewTooltip/>}><Link to={"/reviewVoting"}>{getReviewNameInSitu()}</Link></LWTooltip>
         </p>}
         <ReviewVotingButtons post={post} dispatch={dispatchQualitativeVote} currentUserVote={currentUserVote}/>
       </div>

@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
-import { REVIEW_YEAR } from '@/lib/reviewUtils';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../common/withUser';
 import { useRefreshDbSettings } from '../hooks/useRefreshDbSettings';
@@ -71,7 +70,7 @@ const AdminHome = () => {
       <ul>
         <li><Link className={classes.link} to="/spotlights">Spotlights</Link></li>
         <li><Link className={classes.link} to="/admin/emailSender">Email Sender</Link></li>
-        <li><Link className={classes.link} to={`/reviewAdmin/${REVIEW_YEAR}`}>Review Admin (current year)</Link></li>
+        <li><Link className={classes.link} to="/reviewAdmin">Review Admin (current year)</Link></li>
         <li><Link className={classes.link} to="/admin/migrations">Migrations</Link></li>
         <li><Link className={classes.link} to="/admin/synonyms">Search Synonyms</Link></li>
         <li><Link className={classes.link} to="/admin/tagMerge">Wikitag Merging Tool</Link></li>
