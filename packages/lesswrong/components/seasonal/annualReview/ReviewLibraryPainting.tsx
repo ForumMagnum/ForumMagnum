@@ -2,7 +2,8 @@ import React from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
-import { REVIEW_YEAR } from '@/lib/reviewUtils';
+import { REVIEW_YEAR, reviewPostPath } from '@/lib/reviewUtils';
+import { watercolorCourtFoundations } from './watercolorCourtFoundations';
 import WatercolorCourtEntrances, { CourtStairWashes } from './WatercolorCourtEntrances';
 import { courtBandStyle, watercolorCourtsPainting, type PaintedBounds, type PaintedFloor } from './watercolorCourtsPainting';
 import { libraryFloors } from './reviewLibraryExhibits';
@@ -45,6 +46,12 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
   panel: {
     '--review-library-bottom-fade': 'linear-gradient(to bottom, black calc(100% - 200px), transparent 100%)',
     position: 'relative',
+  },
+  foundations: {
+    top: 0, marginBottom: 0,
+    '& > $panel': {
+      '--review-library-bottom-fade': 'linear-gradient(to bottom, transparent, black 10cqw, black calc(100% - 16cqw), transparent)',
+    },
   },
   floorLayer: { zIndex: -1 },
   floorHit: { position: 'absolute', left: 0, right: 0 },
@@ -138,7 +145,13 @@ const restingCourts = registerPanel({
   alt: 'The watercolor library descends into the 2023 garden, where the painted stonework and exhibits dissolve into graphite lines.',
   tapered: true,
 });
+const foundations = registerPanel({
+  ...watercolorCourtFoundations,
+  imagePath: artPath + '/foundations',
+  alt: 'Stone dungeons beneath 2018 open into four silver library halls, five golden galleries, and a lamplit study of early influences.',
+});
 const paintings = [restingCourts, fullCourts];
+const foundationPainting = [foundations];
 const rightMirror: PaintedBounds = [865, 1994, 52, 88];
 const floorWashes = watercolorCourtsPainting.floors.map((floor, index, floors) => {
   const {height} = watercolorCourtsPainting;
@@ -159,20 +172,21 @@ function LibraryPanel({panel, nominationHref}: {
 }) {
   const classes = useStyles(styles);
   const revealed = panel === fullCourts;
+  const inFoundations = panel === foundations;
   return <div className={classes.panel} style={panel.style} data-court-panel>
-    {paintings.map(art => <div key={art.imagePath}
+    {(inFoundations ? foundationPainting : paintings).map(art => <div key={art.imagePath}
       className={classNames(classes.crossfade, classes.painting, art.tapered && classes.taperedPainting)}
       style={art.style} aria-hidden={art !== panel || undefined}>
       <div className={classes.strip}>
         <picture>
           <source media="(min-width: 1200px)" type="image/avif" srcSet={art.avif} />
           <source media="(min-width: 1200px)" srcSet={art.webp} />
-          <img width={art.width} height={art.height} decoding="async"
+          <img width={art.width} height={art.height} decoding="async" loading={inFoundations ? "lazy" : undefined}
             src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={art.alt} />
         </picture>
       </div>
     </div>)}
-    <div aria-hidden="true">
+    {!inFoundations && <div aria-hidden="true">
       <div className={classNames(classes.crossfade, classes.floorLayer)} style={fullCourts.style} aria-hidden={!revealed || undefined}>
         {floorWashes.map(({year, style}) =>
           <div key={year} data-floor-wash={year} className={classes.floorWash} style={style} />)}
@@ -181,12 +195,13 @@ function LibraryPanel({panel, nominationHref}: {
         <div key={art.imagePath} className={classes.crossfade} style={art.style} aria-hidden={art !== panel || undefined}>
           <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} />
         </div>)}
-    </div>
+    </div>}
     {panel.regions.map(({painting, floor, entrance}) =>
       <section key={painting.year} data-court-floor={painting.year} aria-label={`The ${painting.year} library`}>
         {revealed &&
           <div aria-hidden="true" className={classNames(classes.floorHit, classes.floorLayer)} style={entrance} />}
-        <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />
+        {painting.inscription && painting.year !== 'basement' &&
+          <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />}
         {floor.exhibits.map((exhibit, index) => {
           const bounds = painting.exhibits[index];
           const targets = revealed && painting.year === 2021 && exhibit.href === '/posts/SWxnP5LZeJzuT3ccd'
@@ -215,7 +230,10 @@ export default function ReviewLibraryPainting({revealed, nominationHref}: {
     </div>
     <footer id="review-library-footer" className={classes.footer} hidden={!revealed}>
       <p>2018 was the first Review.</p>
-      <p><Link to={nominationHref}>Nominate posts?</Link> Or, <ReviewLibraryExplore floor={2018}>explore the library</ReviewLibraryExplore></p>
+      <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2018}>explore</ReviewLibraryExplore> the Library</p>
     </footer>
+    {revealed && <div className={classNames(classes.library, classes.revealed, classes.foundations)}>
+      <LibraryPanel panel={foundations} nominationHref={nominationHref} />
+    </div>}
   </ReviewLibraryGameProvider>;
 }

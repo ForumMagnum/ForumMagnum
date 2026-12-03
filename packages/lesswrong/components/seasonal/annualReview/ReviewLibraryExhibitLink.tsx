@@ -85,7 +85,15 @@ function yearDestination(year: number) {
 }
 
 function categoryLabel(category: LibraryExhibit['category']): string | undefined {
-  return category === 'companion' ? undefined : reviewWinnerSectionsInfo[category].title;
+  switch (category) {
+    case 'companion':
+    case 'archive':
+    case 'sequences':
+    case 'foundation':
+      return undefined;
+    default:
+      return reviewWinnerSectionsInfo[category].title;
+  }
 }
 
 export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition}: {

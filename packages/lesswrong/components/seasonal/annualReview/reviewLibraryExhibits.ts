@@ -3,13 +3,13 @@ import type { ReviewWinnerCategory } from '@/lib/reviewUtils';
 export interface LibraryExhibit {
   title: string
   byline: string
-  category: ReviewWinnerCategory | 'companion'
+  category: ReviewWinnerCategory | 'companion' | 'archive' | 'sequences' | 'foundation'
   object: string
   href: string
 }
 
 interface ReviewLibraryStorey {
-  year: number
+  year: number | 'basement'
   exhibits: LibraryExhibit[]
 }
 
@@ -303,6 +303,216 @@ export const libraryFloors: ReviewLibraryStorey[] = [
         title: "The Rocket Alignment Problem",
         byline: "Eliezer Yudkowsky", category: "companion",
         object: "The rocket on its stand", href: "/posts/Gg9a4y8reWKtLe3Tn",
+      },
+    ],
+  },
+  {
+    year: 2017,
+    exhibits: [
+      {
+        title: "Slack",
+        byline: "Zvi", category: "archive",
+        object: "A loose loop in a rope", href: "/posts/yLLkWMDbC9ZNKbjDG",
+      },
+      {
+        title: "Goodhart Taxonomy",
+        byline: "Scott Garrabrant", category: "archive",
+        object: "A distorted archery target", href: "/posts/EbFABnst8LsidYs5Y",
+      },
+    ],
+  },
+  {
+    year: 2016,
+    exhibits: [
+      {
+        title: "The correct response to uncertainty is *not* half-speed",
+        byline: "AnnaSalamon", category: "archive",
+        object: "A ship’s engine telegraph at full speed", href: "/posts/FMkQtPvzsriQAow5q",
+      },
+      {
+        title: "Fact Posts: How and Why",
+        byline: "sarahconstantin", category: "archive",
+        object: "An open specimen cabinet", href: "/posts/Sdx6A6yLByRRs8iLY",
+      },
+    ],
+  },
+  {
+    year: 2015,
+    exhibits: [
+      {
+        title: "The Importance of Sidekicks",
+        byline: "Swimmer963", category: "archive",
+        object: "Two travelers sharing one lantern", href: "/posts/BfBF6T6HA82zBxPrv",
+      },
+      {
+        title: "A Year of Spaced Repetition Software in the Classroom",
+        byline: "tanagrabeast", category: "archive",
+        object: "A wooden box of flashcards", href: "/posts/Ww2dxwWpSfkQB4NZb",
+      },
+    ],
+  },
+  {
+    year: 2014,
+    exhibits: [
+      {
+        title: "Why the tails come apart",
+        byline: "Thrasymachus", category: "archive",
+        object: "Two diverging bell-curve wires", href: "/posts/dC7mP5nSwvpL65Qu5",
+      },
+      {
+        title: "Meditations On Moloch",
+        byline: "Scott Alexander", category: "archive",
+        object: "A horned bronze idol", href: "/posts/TxcRbCYHaeL59aY7E",
+      },
+    ],
+  },
+  {
+    year: 2013,
+    exhibits: [
+      {
+        title: "Privileging the Question",
+        byline: "Qiaochu_Yuan", category: "archive",
+        object: "A question mark on a pedestal", href: "/posts/6vcxuRHzeM99jYcYd",
+      },
+      {
+        title: "On learning difficult things",
+        byline: "So8res", category: "archive",
+        object: "A climbing wall of numbered holds", href: "/posts/w5F4w8tNZc6LcBKRP",
+      },
+    ],
+  },
+  {
+    year: 2012,
+    exhibits: [
+      {
+        title: "Schelling fences on slippery slopes",
+        byline: "Scott Alexander", category: "archive",
+        object: "A little fence on a sloping hillside", href: "/posts/Kbm6QnJv9dgWsPHQP",
+      },
+      {
+        title: "Checklist of Rationality Habits",
+        byline: "AnnaSalamon", category: "archive",
+        object: "A marked checklist on a lectern", href: "/posts/ttGbpJQ8shBi8hDhh",
+      },
+    ],
+  },
+  {
+    year: 2011,
+    exhibits: [
+      {
+        title: "The Neglected Virtue of Scholarship",
+        byline: "lukeprog", category: "archive",
+        object: "A ladder against reference shelves", href: "/posts/64FdKLwmea8MCLWkE",
+      },
+      {
+        title: "The Blue-Minimizing Robot",
+        byline: "Scott Alexander", category: "archive",
+        object: "A robot sweeping blue tiles", href: "/posts/hQHuXuRGZxxWXaPgg",
+      },
+    ],
+  },
+  {
+    year: 2010,
+    exhibits: [
+      {
+        title: "Humans are not automatically strategic",
+        byline: "AnnaSalamon", category: "archive",
+        object: "A half-played chessboard", href: "/posts/PBRWb2Em5SNeWYwwB",
+      },
+      {
+        title: "Ugh fields",
+        byline: "Roko", category: "archive",
+        object: "A sealed letter ringed by thorns", href: "/posts/EFQ3F6kmt4WHXRqik",
+      },
+    ],
+  },
+  {
+    year: 2009,
+    exhibits: [
+      {
+        title: "Generalizing From One Example",
+        byline: "Scott Alexander", category: "archive",
+        object: "One red marble in a jar", href: "/posts/baTWMegR42PAsH9qJ",
+      },
+      {
+        title: "Beware Trivial Inconveniences",
+        byline: "Scott Alexander", category: "archive",
+        object: "A tiny gate across a path", href: "/posts/reitXJgJXFzKpdKyd",
+      },
+    ],
+  },
+  {
+    year: 2008,
+    exhibits: [
+      {
+        title: "That Alien Message",
+        byline: "Eliezer Yudkowsky", category: "sequences",
+        object: "An engraved alien message disk", href: "/posts/5wMcKNAwB6X4mp9og",
+      },
+      {
+        title: "Taboo Your Words",
+        byline: "Eliezer Yudkowsky", category: "sequences",
+        object: "A word tile in a cage", href: "/posts/WBdvyyHLdxZSAMmoz",
+      },
+    ],
+  },
+  {
+    year: 2007,
+    exhibits: [
+      {
+        title: "Making Beliefs Pay Rent (in Anticipated Experiences)",
+        byline: "Eliezer Yudkowsky", category: "sequences",
+        object: "A prediction ledger beside a coin", href: "/posts/a7n8GdKiAZRX86T5A",
+      },
+      {
+        title: "The Lens That Sees Its Flaws",
+        byline: "Eliezer Yudkowsky", category: "sequences",
+        object: "An inspecting lens with a crack", href: "/posts/46qnWRSR7L2eyNbMA",
+      },
+    ],
+  },
+  {
+    year: 2006,
+    exhibits: [
+      {
+        title: "The Martial Art of Rationality",
+        byline: "Eliezer Yudkowsky", category: "sequences",
+        object: "A martial artist’s practice dummy", href: "/posts/teaxCFgtmCQ3E9fy8",
+      },
+      {
+        title: "A Fable of Science and Politics",
+        byline: "Eliezer Yudkowsky", category: "sequences",
+        object: "Two disputants under a prism", href: "/posts/6hfGNLf4Hg5DXqJCF",
+      },
+    ],
+  },
+  {
+    year: 'basement',
+    exhibits: [
+      {
+        title: "A Step Farther Out",
+        byline: "Jerry Pournelle", category: "foundation",
+        object: "The asteroid tug", href: "https://www.baen.com/a-step-farther-out.html",
+      },
+      {
+        title: "Language in Thought and Action",
+        byline: "S. I. Hayakawa", category: "foundation",
+        object: "The map and the valley", href: "https://books.google.com/books?id=GYNqAAAAMAAJ",
+      },
+      {
+        title: "True Names and Other Dangers",
+        byline: "Vernor Vinge", category: "foundation",
+        object: "The road beyond the book", href: "https://openlibrary.org/books/OL7661152M/True_Names...and_Other_Dangers",
+      },
+      {
+        title: "Judgment Under Uncertainty: Heuristics and Biases",
+        byline: "Daniel Kahneman, Paul Slovic, and Amos Tversky (eds.)", category: "foundation",
+        object: "The anchoring wheel", href: "https://www.cambridge.org/core/books/judgment-under-uncertainty/6F9E814794E08EC43D426E480A4B412C",
+      },
+      {
+        title: "Probability Theory: The Logic of Science",
+        byline: "E. T. Jaynes", category: "foundation",
+        object: "The probability urn", href: "https://www.cambridge.org/core/books/probability-theory/9CA08E224FF30123304E6D8935CF1A99",
       },
     ],
   },

@@ -1,9 +1,9 @@
 export type PaintedBounds = [centerX: number, centerY: number, width: number, height: number];
 
 export interface PaintedFloor {
-  year: number
+  year: number | 'basement'
   upperEdge: number[]
-  inscription: PaintedBounds
+  inscription: PaintedBounds | null
   exhibits: PaintedBounds[]
 }
 
