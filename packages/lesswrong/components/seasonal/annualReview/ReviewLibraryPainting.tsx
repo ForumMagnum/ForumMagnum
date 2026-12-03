@@ -2,6 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
+import { REVIEW_YEAR } from '@/lib/reviewUtils';
 import WatercolorCourtEntrances, { CourtStairWashes } from './WatercolorCourtEntrances';
 import { courtBandStyle, watercolorCourtsPainting, type PaintedBounds, type PaintedFloor } from './watercolorCourtsPainting';
 import { libraryFloors } from './reviewLibraryExhibits';
@@ -18,6 +19,7 @@ interface PaintedPanel {
 }
 
 const edgeFade = 'linear-gradient(to right, transparent, black 8%)';
+const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s'};
 
 const styles = defineStyles('ReviewLibraryPainting', theme => ({
   library: {
@@ -59,13 +61,16 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
       backgroundSize: '100% var(--paint-height)', backgroundPosition: 'center var(--paint-position)',
       filter: 'saturate(.5)', opacity: .75,
     },
-    '@media (hover: hover)': Object.fromEntries(watercolorCourtsPainting.floors.map(({year}) => [
-      `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${year}"]`,
-      { visibility: 'visible', opacity: 1, transitionDelay: '0s' },
-    ])),
+    '@media (hover: hover)': {
+      ...Object.fromEntries(watercolorCourtsPainting.floors.map(({year}) => [
+        `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${Math.min(year, REVIEW_YEAR)}"]`,
+        activeFloorWash,
+      ])),
+      [`[data-court-entry-hover] $panel:not(:has([data-court-floor]:hover)) &[data-floor-wash="${REVIEW_YEAR}"]`]: activeFloorWash,
+    },
     ...Object.fromEntries(watercolorCourtsPainting.floors.map(({year}) => [
-      `$panel:not(:hover):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${year}"]`,
-      { visibility: 'visible', opacity: 1, transitionDelay: '0s' },
+      `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${year}"]`,
+      activeFloorWash,
     ])),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },

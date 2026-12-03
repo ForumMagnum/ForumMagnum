@@ -148,8 +148,11 @@ function useCourtsReveal(enabled: boolean) {
 
     const update = (inside: boolean, atTop: boolean) => {
       const now = performance.now();
-      if (inTop && !atTop) lastTopExit = now;
-      inTop = atTop;
+      if (inTop !== atTop) {
+        node.toggleAttribute('data-court-entry-hover', atTop);
+        if (inTop) lastTopExit = now;
+        inTop = atTop;
+      }
       const open = inside && (atTop || pointerOpen || now - lastTopExit < 10_000);
       if (open !== pointerOpen) {
         pointerOpen = open;
@@ -195,7 +198,10 @@ function useCourtsReveal(enabled: boolean) {
     window.addEventListener('scroll', onViewportChange, {passive: true, ...options});
     window.addEventListener('resize', onViewportChange, options);
     window.addEventListener('blur', leave, options);
-    return () => events.abort();
+    return () => {
+      events.abort();
+      node.removeAttribute('data-court-entry-hover');
+    };
   }, [enabled]);
 
   return {rail, revealed};
