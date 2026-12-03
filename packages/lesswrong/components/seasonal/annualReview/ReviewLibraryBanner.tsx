@@ -7,7 +7,7 @@ import { Link } from '@/lib/reactRouterWrapper';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
-import { TARGET_REVIEW_VOTING_NUM } from '@/lib/collections/reviewVotes/constants';
+import { HIGHLIGHTED_REVIEW_MIN_KARMA, TARGET_NOMINATION_REVIEWS_NUM, TARGET_REVIEW_VOTING_NUM, TARGET_REVIEWS_NUM } from '@/lib/collections/reviewVotes/constants';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
@@ -18,10 +18,6 @@ import { breakpoints } from '@/lib/breakpoints';
 import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
 import ReviewLibraryPainting, { REVIEW_LIBRARY_MIN_WIDTH } from './ReviewLibraryPainting';
 import { ReviewLibraryGameProvider, useLibraryGameOpen } from './ReviewLibraryExplore';
-
-const TARGET_NOMINATION_REVIEWS_NUM = 2;
-const TARGET_REVIEWS_NUM = 3;
-const HIGHLIGHTED_REVIEW_MIN_KARMA = 10;
 
 const writtenReviewCountQuery = gql(`
   query reviewLibraryWrittenReviewCountQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
