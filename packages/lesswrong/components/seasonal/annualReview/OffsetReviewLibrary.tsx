@@ -267,7 +267,7 @@ function isGalleryVariant(variant: number): variant is keyof typeof galleryPaint
 
 const restingCourts = registerPanel({
   ...courtsPanel,
-  imagePath: courtsArtPath + '/garden-drawing',
+  imagePath: courtsArtPath + '/garden-tracing',
   height: 2060,
   floors: watercolorCourtsPainting.floors.filter(floor => floor.year >= 2023),
   alt: 'The watercolor library descends into the 2023 garden, where the painted stonework and exhibits dissolve into graphite lines.',
