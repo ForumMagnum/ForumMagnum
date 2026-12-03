@@ -5,22 +5,10 @@ import CheckBoxOutlineBlankIcon from '@/lib/vendor/@material-ui/icons/src/CheckB
 import CheckBoxTwoToneIcon from '@/lib/vendor/@material-ui/icons/src/CheckBoxTwoTone';
 import range from 'lodash/range';
 import LWTooltip from "../common/LWTooltip";
-import { useQuery } from "@/lib/crud/useQuery";
-import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { HIGHLIGHTED_REVIEW_MIN_KARMA, TARGET_REVIEWS_NUM } from '@/lib/collections/reviewVotes/constants';
-
-const CommentsListWithParentMetadataMultiQuery = gql(`
-  query multiCommentReviewProgressReviewsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
-    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
-      results {
-        ...CommentsListWithParentMetadata
-      }
-      totalCount
-    }
-  }
-`);
+import { useWrittenReviewCount } from './useReviewProgressCounts';
 
 const styles = defineStyles('ReviewProgressReviews', (theme: ThemeType) => ({
   root: {
@@ -55,35 +43,15 @@ export const ReviewProgressReviews = ({reviewYear}: {
 }) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser()
-  const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
-    variables: {
-      selector: { reviews: { userId: currentUser?._id, reviewYear } },
-      limit: TARGET_REVIEWS_NUM,
-      enableTotal: true,
-    },
-    skip: !currentUser,
-    notifyOnNetworkStatusChange: true,
-  });
+  const totalReviews = useWrittenReviewCount(reviewYear)
+  const totalHighlightedReviews = useWrittenReviewCount(reviewYear, HIGHLIGHTED_REVIEW_MIN_KARMA)
 
-  const { data: highlightedData } = useQuery(CommentsListWithParentMetadataMultiQuery, {
-    variables: {
-      selector: { reviews: { userId: currentUser?._id, reviewYear, minimumKarma: HIGHLIGHTED_REVIEW_MIN_KARMA } },
-      limit: 1,
-      enableTotal: true,
-    },
-    skip: !currentUser,
-  });
+  if (!currentUser) return null
 
-  const reviewsResults = data?.comments?.results;
-  const totalCount = data?.comments?.totalCount;
-
-  if (!reviewsResults) return null
-
-  const totalReviews = totalCount || 0
-  const totalHighlightedReviews = highlightedData?.comments?.totalCount ?? 0
   const reviewCountMessage = totalHighlightedReviews ? `(${totalHighlightedReviews} of your reviews got ${HIGHLIGHTED_REVIEW_MIN_KARMA}+ karma)` : `(None with ${HIGHLIGHTED_REVIEW_MIN_KARMA}+ karma yet)`
 
-  const uncheckedBoxes = TARGET_REVIEWS_NUM - Math.min(totalReviews, TARGET_REVIEWS_NUM)
+  const checkedBoxes = Math.min(totalReviews, TARGET_REVIEWS_NUM)
+  const uncheckedBoxes = TARGET_REVIEWS_NUM - checkedBoxes
 
   return <LWTooltip title={<div>
       {totalReviews < TARGET_REVIEWS_NUM &&
@@ -91,9 +59,7 @@ export const ReviewProgressReviews = ({reviewYear}: {
       <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews === 1 ? "" : "s"}${totalReviews >= TARGET_REVIEWS_NUM ? "!" : "."} ${reviewCountMessage}` : "You haven't written any reviews yet."}</em></p>
     </div>} placement="top">
     <div className={classes.root}>
-      {reviewsResults.map(review => {
-        return <CheckBoxTwoToneIcon className={classes.filledIcon} key={review._id}/>
-      })}
+      {range(0, checkedBoxes).map(i => <CheckBoxTwoToneIcon className={classes.filledIcon} key={i}/>)}
       {range(0, uncheckedBoxes).map(i => <CheckBoxOutlineBlankIcon className={classes.icon} key={i}/>) }
     </div>
   </LWTooltip>

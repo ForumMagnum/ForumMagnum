@@ -1,24 +1,11 @@
 import React from 'react';
 import { REVIEW_YEAR, ReviewYear } from '@/lib/reviewUtils';
-import { useCurrentUser } from '../common/withUser';
 import range from 'lodash/range';
 import LWTooltip from "../common/LWTooltip";
-import { useQuery } from "@/lib/crud/useQuery";
-import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { TARGET_NOMINATION_REVIEWS_NUM } from '@/lib/collections/reviewVotes/constants';
-
-const CommentsListWithParentMetadataMultiQuery = gql(`
-  query multiCommentReviewProgressNominationsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
-    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
-      results {
-        ...CommentsListWithParentMetadata
-      }
-      totalCount
-    }
-  }
-`);
+import { useWrittenReviewCount } from './useReviewProgressCounts';
 
 const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => ({
   root: {
@@ -49,23 +36,10 @@ export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
     reviewYear: ReviewYear
   }) => {
   const classes = useStyles(styles);
-    const currentUser = useCurrentUser()
-  const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
-    variables: {
-      selector: { reviews: { userId: currentUser?._id, reviewYear } },
-      limit: TARGET_NOMINATION_REVIEWS_NUM,
-      enableTotal: true,
-    },
-    skip: !currentUser,
-    notifyOnNetworkStatusChange: true,
-  });
+    const totalReviews = useWrittenReviewCount(reviewYear)
 
-  const reviewsResults = data?.comments?.results;
-  const reviewsTotalCount = data?.comments?.totalCount;
-
-    const totalReviews = reviewsTotalCount ?? 0
-
-    const uncheckedReviews = TARGET_NOMINATION_REVIEWS_NUM - Math.min(totalReviews, TARGET_NOMINATION_REVIEWS_NUM)
+    const checkedReviews = Math.min(totalReviews, TARGET_NOMINATION_REVIEWS_NUM)
+    const uncheckedReviews = TARGET_NOMINATION_REVIEWS_NUM - checkedReviews
 
     const reviewsTooltip = <div>
       {totalReviews < TARGET_NOMINATION_REVIEWS_NUM && <>
@@ -76,9 +50,7 @@ export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
 
     return <LWTooltip title={reviewsTooltip} placement="top">
         <div className={classes.root}>
-          {reviewsResults?.map(review => {
-          return <div className={classes.reviewIcon} key={review._id}/>
-        })}
+          {range(0, checkedReviews).map(a => <div className={classes.reviewIcon} key={a}/>)}
         {range(0, uncheckedReviews).map(a => <div className={classes.emptyReviewIcon} key={a}/>) }
         </div>
       </LWTooltip>
