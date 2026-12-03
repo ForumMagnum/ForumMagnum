@@ -54,6 +54,10 @@ export function getAllPostsQueryParamsError(searchParams: Record<string, SearchP
 
 export const ALL_TIME_POSTS_LIMIT = 50;
 
+export function getAllPostsUrl(query: Record<string, string>) {
+  return `/allPosts?${new URLSearchParams(query)}`;
+}
+
 export interface AllPostsSettings {
   currentTimeframe: string,
   currentSorting: PostSortingMode,

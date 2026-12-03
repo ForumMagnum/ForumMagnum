@@ -2,14 +2,10 @@ import { useCallback } from 'react';
 import { useApolloClient } from '@apollo/client/react';
 import { useCurrentUser } from '../common/withUser';
 import { usePrefetchRoute } from '@/lib/routeUtil';
-import { ALL_TIME_POSTS_LIMIT, getAllPostsBaseTerms, getAllPostsSettings } from './allPostsQueryParams';
+import { ALL_TIME_POSTS_LIMIT, getAllPostsBaseTerms, getAllPostsSettings, getAllPostsUrl } from './allPostsQueryParams';
 import { prefetchPostsList } from './usePostsList';
 
 function ignorePrefetchFailure() {}
-
-export function getAllPostsUrl(query: Record<string, string>) {
-  return `/allPosts?${new URLSearchParams(query)}`;
-}
 
 export function usePrefetchAllTimePosts() {
   const client = useApolloClient();

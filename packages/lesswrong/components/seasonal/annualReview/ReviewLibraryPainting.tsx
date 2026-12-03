@@ -27,6 +27,8 @@ const artFiles = {
   foundations: 'v1796293626/lexical_client_uploads/b7wmfmlgrrp8vkf9jbzt.webp',
 };
 
+export const REVIEW_LIBRARY_MIN_WIDTH = 1200;
+
 const edgeFade = 'linear-gradient(to right, transparent, black 8%)';
 const foundationImageSize = {width: 1100, height: 3388};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
@@ -194,8 +196,8 @@ function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width
     },
     regions: panel.floors.map((painting, index) => {
       const floor = libraryFloors.find(floor => floor.year === painting.year);
-      if (!floor || floor.exhibits.length !== painting.exhibits.length) {
-        throw new Error(`The exhibits for ${painting.year} do not match the library painting.`);
+      if (!floor) {
+        throw new Error(`The library has no floor for ${painting.year}.`);
       }
       const upperEdge = index === 0 ? edgePercentages.map(() => 0) : painting.upperEdge;
       const lowerEdge = panel.floors[index + 1]?.upperEdge ?? edgePercentages.map(() => panel.height);
@@ -223,7 +225,6 @@ const foundations = registerPanel({
 }, {...foundationImageSize, visibleWidth: foundationImageSize.width * watercolorCourtFoundations.width / foundationSourceWidth});
 const paintings = [restingCourts, fullCourts];
 const foundationPainting = [foundations];
-const rightMirror: PaintedBounds = [865, 1994, 52, 88];
 function washBand(floors: PaintedFloor[], index: number, height: number) {
   return {
     top: index === 0 ? 0 : Math.min(...floors[index - 1].upperEdge),
@@ -268,8 +269,8 @@ function LibraryPanel({panel, participation}: {
       style={art.style} aria-hidden={art !== panel || undefined}>
       <div className={classes.strip}>
         <picture>
-          <source media="(min-width: 1200px)" type="image/avif" srcSet={art.avif} />
-          <source media="(min-width: 1200px)" srcSet={art.webp} />
+          <source media={`(min-width: ${REVIEW_LIBRARY_MIN_WIDTH}px)`} type="image/avif" srcSet={art.avif} />
+          <source media={`(min-width: ${REVIEW_LIBRARY_MIN_WIDTH}px)`} srcSet={art.webp} />
           <img width={art.imageSize.width} height={art.imageSize.height} decoding="async" loading={inFoundations ? "lazy" : undefined}
             fetchPriority={art === fullCourts ? "low" : undefined}
             src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={art.alt} />
@@ -295,13 +296,9 @@ function LibraryPanel({panel, participation}: {
         {painting.inscription && painting.year !== 'basement' && (painting.year > CURRENT_YEAR
           ? <PaintedYearEntrance year={painting.year} style={boundsStyle(painting.inscription, panel)} />
           : <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />)}
-        {floor.exhibits.map((exhibit, index) => {
-          const bounds = painting.exhibits[index];
-          const targets = revealed && painting.year === 2021 && exhibit.href === '/posts/SWxnP5LZeJzuT3ccd'
-            ? [bounds, rightMirror] : [bounds];
-          return targets.map(target => <ReviewLibraryExhibitLink key={exhibit.href + target[0]} exhibit={exhibit}
-            style={boundsStyle(target, panel)} horizontalPosition={target[0] / panel.width} />);
-        })}
+        {floor.exhibits.flatMap(exhibit => exhibit.paintedAt.map(target =>
+          <ReviewLibraryExhibitLink key={exhibit.href + target[0]} exhibit={exhibit}
+            style={boundsStyle(target, panel)} horizontalPosition={target[0] / panel.width} />))}
         <WatercolorCourtEntrances year={painting.year} panelHeight={panel.height} participation={participation} foundations={inFoundations} />
       </section>)}
   </div>;
