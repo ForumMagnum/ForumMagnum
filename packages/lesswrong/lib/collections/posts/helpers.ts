@@ -7,6 +7,7 @@ import maxBy from "lodash/maxBy";
 import { TupleSet, UnionOf } from '../../utils/typeGuardUtils';
 import { ReviewYear, REVIEW_YEAR, getReviewPeriodStart, getReviewPeriodEnd } from '@/lib/reviewUtils';
 import moment from 'moment';
+import qs from 'qs';
 import { isServer } from '@/lib/executionEnvironment';
 import { getUrlClass } from '@/server/utils/getUrlClass';
 import { captureException } from '@/lib/sentryWrapper';
@@ -645,3 +646,5 @@ export const allPostsParams = (reviewYear: ReviewYear = REVIEW_YEAR) => {
   const endDate = getReviewPeriodEnd(reviewYear).toDate();
   return { after: dateStr(startDate), before: dateStr(endDate), sortedBy: 'top', timeframe: 'yearly', frontpage: 'true', unnominated: 'true', limit: "100" };
 };
+
+export const getNominatePostsLink = (reviewYear: ReviewYear) => `/nominatePosts/${reviewYear}?${qs.stringify(allPostsParams(reviewYear))}`;
