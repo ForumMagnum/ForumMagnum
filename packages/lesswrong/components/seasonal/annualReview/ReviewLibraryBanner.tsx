@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { allPostsParams } from '@/lib/collections/posts/helpers';
@@ -156,6 +156,72 @@ function getReviewArtVariant(value: string | undefined) {
   }
 }
 
+/** Enter the full painting from its upper floors. A brief trip off the rail
+ * can resume lower down if the visitor was recently in that entry area. */
+function useCourtsReveal(enabled: boolean) {
+  const rail = useRef<HTMLElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const node = rail.current;
+    if (!enabled || !node) {
+      setRevealed(false);
+      return;
+    }
+    let pointerY: number | null = null;
+    let inTop = false;
+    let pointerOpen = false;
+    let keyboardOpen = false;
+    let lastTopExit = -Infinity;
+
+    const update = () => {
+      const rect = node.getBoundingClientRect();
+      const y = pointerY === null ? -1 : pointerY - rect.top;
+      const inside = y >= 0 && y < rect.height;
+      const atTop = inside && y < window.innerHeight * 1.1;
+      const now = performance.now();
+      if (inTop && !atTop) lastTopExit = now;
+      inTop = atTop;
+      const open = inside && (atTop || pointerOpen || now - lastTopExit < 10_000);
+      if (open !== pointerOpen) {
+        pointerOpen = open;
+        setRevealed(open || keyboardOpen);
+      }
+    };
+
+    const events = new AbortController();
+    const options = {signal: events.signal};
+    function point(event: PointerEvent) {
+      if (event.pointerType === 'touch') return;
+      pointerY = event.clientY;
+      update();
+    }
+    function leave() {
+      pointerY = null;
+      update();
+    }
+    node.addEventListener('pointerenter', point, options);
+    node.addEventListener('pointermove', point, options);
+    node.addEventListener('pointerleave', leave, options);
+    node.addEventListener('focusin', event => {
+      keyboardOpen = event.target instanceof HTMLElement && event.target.matches(':focus-visible');
+      setRevealed(pointerOpen || keyboardOpen);
+    }, options);
+    node.addEventListener('focusout', event => {
+      if (event.relatedTarget instanceof Node && node.contains(event.relatedTarget)) return;
+      keyboardOpen = false;
+      setRevealed(pointerOpen);
+    }, options);
+    const onViewportChange = () => { if (pointerY !== null) update(); };
+    window.addEventListener('scroll', onViewportChange, {passive: true, ...options});
+    window.addEventListener('resize', onViewportChange, options);
+    window.addEventListener('blur', leave, options);
+    return () => events.abort();
+  }, [enabled]);
+
+  return {rail, revealed};
+}
+
 export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
@@ -163,6 +229,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
   const variant = getReviewArtVariant(query.reviewArt);
   const { openDialog } = useDialog();
   const wideEnough = useIsAboveScreenWidth(minimumWidth);
+  const courts = useCourtsReveal(wideEnough && variant === 7);
   const config = phases[phase];
   const {Progress} = config;
   if (!wideEnough) return null;
@@ -172,7 +239,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
     openDialog({ name: 'LoginPopup', contents: ({onClose}) => <LoginPopup onClose={onClose} /> });
   }
   return <AnalyticsContext pageSectionContext="ReviewLibraryBanner">
-    <aside className={classes.rail} aria-label="The LessWrong Review library">
+    <aside ref={courts.rail} className={classes.rail} aria-label="The LessWrong Review library">
       <header className={classes.intro}>
         <h2 className={classes.title}><Link className={classes.titleLink} to={reviewPostPath}>The LessWrong Review</Link></h2>
         <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
@@ -181,7 +248,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
         </LWTooltip>
       </header>
       <div className={classNames(classes.library, variant < 4 && classes.hoverFade)}>
-        <OffsetReviewLibrary variant={variant} sculpturePalette={query.reviewPalette === 'sculptures'} nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
+        <OffsetReviewLibrary variant={variant} courtsRevealed={variant === 7 && courts.revealed} sculpturePalette={query.reviewPalette === 'sculptures'} nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
       </div>
     </aside>
   </AnalyticsContext>;

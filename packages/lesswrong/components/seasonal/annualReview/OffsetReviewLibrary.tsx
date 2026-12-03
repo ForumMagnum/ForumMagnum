@@ -48,6 +48,11 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
     '& picture, & img': { display: 'block', width: '100%' },
     '& img': { height: 'auto' },
   },
+  crossfadePainting: {
+    bottom: 'auto', width: '100%', transition: 'opacity 600ms ease-in-out',
+    '&[aria-hidden="true"]': { opacity: 0 },
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
   strip: { position: 'relative', height: '100%', maskImage: leftEdgeFade },
   mutedBackground: {
     position: 'absolute', inset: 0, backgroundColor: 'var(--page-background)',
@@ -204,6 +209,7 @@ const galleryPaintings = {
   }, courtsEdgeFade),
   8: registerPanel({...courtsPanel, imagePath: courtsArtPath + '/tower-subdued'}, courtsEdgeFade),
 };
+const courtsPaintings = [upperGalleries, galleryPaintings[7]];
 const hangingGalleries = registerPanel({
   imagePath: '/annual-review/2025/hanging-galleries/tower', ...hangingGalleriesPainting,
   alt: 'Below the reading terrace, a hanging garden gives way to Delft-tiled vaults, an alabaster hall, a brick bindery, a timber library and the basalt map room of 2018.',
@@ -227,26 +233,29 @@ const watercolorArchive = registerPanel({
   alt: 'An illustrated descent through the early LessWrong library, from a red sandstone dungeon in 2017 to the books and instruments in the founders’ study.',
 }, `linear-gradient(to right, transparent ${archiveMargin}, black calc(${archiveMargin} + 4%), black calc(96% - ${archiveMargin}), transparent calc(100% - ${archiveMargin}))`);
 
-function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: {
+function LibraryPanel({panel, paintings, loading = 'eager', archiveKarma, onImageSettled}: {
   panel: typeof tower
+  paintings?: typeof tower[]
   loading?: 'lazy' | 'eager'
   archiveKarma?: ReadonlyMap<string, number>
   onImageSettled?: () => void
 }) {
   const classes = useStyles(styles);
   return <div className={classes.panel} style={panel.style}>
-    <div className={classes.painting}>
-      <div className={classes.strip} style={{maskImage: panel.maskImage}}>
+    {(paintings ?? [panel]).map(art => <div key={art.imagePath}
+      className={classNames(classes.painting, paintings && classes.crossfadePainting)}
+      style={paintings ? art.style : undefined} aria-hidden={art !== panel || undefined}>
+      <div className={classes.strip} style={{maskImage: art.maskImage}}>
         <picture>
-          <source media="(min-width: 1200px)" type="image/avif" srcSet={panel.avif} />
-          <source media="(min-width: 1200px)" srcSet={panel.webp} />
-          <img width={panel.width} height={panel.height} decoding="async" loading={loading} onLoad={onImageSettled} onError={onImageSettled}
-            src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={panel.alt} />
+          <source media="(min-width: 1200px)" type="image/avif" srcSet={art.avif} />
+          <source media="(min-width: 1200px)" srcSet={art.webp} />
+          <img width={art.width} height={art.height} decoding="async" loading={loading} onLoad={onImageSettled} onError={onImageSettled}
+            src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={art.alt} />
         </picture>
-        {panel.backgroundMaskPath && <div aria-hidden="true" className={classes.mutedBackground}
-          style={{maskImage: `url("${panel.backgroundMaskPath}")`}} />}
+        {art.backgroundMaskPath && <div aria-hidden="true" className={classes.mutedBackground}
+          style={{maskImage: `url("${art.backgroundMaskPath}")`}} />}
       </div>
-    </div>
+    </div>)}
     {panel.regions.map(({painting, floor, entrance}) =>
       <section key={painting.year} aria-label={painting.year === 'basement' ? 'Eliezer Yudkowsky’s early influences' : `The ${painting.year} library`}>
         {typeof painting.year === 'number' && painting.inscription &&
@@ -263,8 +272,9 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: 
   </div>;
 }
 
-export default function OffsetReviewLibrary({variant, sculpturePalette, nominationHref, onNominate}: {
+export default function OffsetReviewLibrary({variant, courtsRevealed, sculpturePalette, nominationHref, onNominate}: {
   variant: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 18
+  courtsRevealed: boolean
   sculpturePalette: boolean
   nominationHref: string
   onNominate: React.MouseEventHandler<HTMLAnchorElement>
@@ -287,8 +297,10 @@ export default function OffsetReviewLibrary({variant, sculpturePalette, nominati
   }
 
   if (variant === 4 || variant === 5 || variant === 6 || variant === 7 || variant === 8) return <ReviewLibraryGameProvider>
-    <div className={classNames(classes.offsetPainting, classes.shortPainting, variant >= 7 && classes.courtsPainting)}>
-      <LibraryPanel panel={galleryPaintings[variant]} />
+    <div className={classNames(classes.offsetPainting, classes.shortPainting, (variant === 8 || courtsRevealed) && classes.courtsPainting)}
+      style={variant === 7 ? {aspectRatio: galleryPaintings[7].style.aspectRatio} : undefined}>
+      <LibraryPanel panel={variant === 7 && !courtsRevealed ? upperGalleries : galleryPaintings[variant]}
+        paintings={variant === 7 ? courtsPaintings : undefined} />
     </div>
   </ReviewLibraryGameProvider>;
 
