@@ -146,6 +146,7 @@ function getReviewArtVariant(value: string | undefined) {
     case '3':
     case 'watercolor-archive': return 3;
     case '4': return 4;
+    case '5': return 5;
     default: return 1;
   }
 }
@@ -174,7 +175,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
           <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
         </LWTooltip>
       </header>
-      <div className={classNames(classes.library, variant !== 4 && classes.hoverFade)}>
+      <div className={classNames(classes.library, variant < 4 && classes.hoverFade)}>
         <OffsetReviewLibrary variant={variant} nominationHref={phases.NOMINATIONS.href} onNominate={participate} />
       </div>
     </aside>

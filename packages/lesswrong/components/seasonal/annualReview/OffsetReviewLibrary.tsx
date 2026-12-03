@@ -3,6 +3,7 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
 import { reviewPostPath } from '@/lib/reviewUtils';
+import { gardenGalleriesPainting } from './gardenGalleriesPainting';
 import { archiveFloorPitch, archiveWatercolorPainting } from './archiveWatercolorPainting';
 import { dungeonFoundationsPainting, readingRoomsPainting, upperGalleriesPainting } from './readingRoomsPainting';
 import { useQuery } from '@/lib/crud/useQuery';
@@ -177,6 +178,10 @@ const upperGalleries = registerPanel({
   imagePath: '/annual-review/2025/reading-rooms/upper-galleries', ...upperGalleriesPainting,
   alt: 'A watercolor library, from scaffolding and sunlit reading rooms down to a courtyard above the sketched 2023 gallery.',
 });
+const gardenGalleries = registerPanel({
+  imagePath: '/annual-review/2025/garden-galleries/tower', ...gardenGalleriesPainting,
+  alt: 'An illustrated history of LessWrong. Descend from the 2027 scaffolding through a hanging garden, a sandstone scriptorium and a blue-tiled library to the 2018 vault. Each sculpture opens a post.',
+});
 const foundations = registerPanel({
   imagePath: '/annual-review/2025/arcade/foundations', ...offsetTowerFoundations,
   alt: 'The stair continues through the early LessWrong archive, from 2017 to 2006. Beneath it are works that influenced Eliezer Yudkowsky.',
@@ -229,7 +234,7 @@ function LibraryPanel({panel, loading = 'eager', archiveKarma, onImageSettled}: 
 }
 
 export default function OffsetReviewLibrary({variant, nominationHref, onNominate}: {
-  variant: 1 | 2 | 3 | 4
+  variant: 1 | 2 | 3 | 4 | 5
   nominationHref: string
   onNominate: React.MouseEventHandler<HTMLAnchorElement>
 }) {
@@ -237,7 +242,7 @@ export default function OffsetReviewLibrary({variant, nominationHref, onNominate
   const [expanded, setExpanded] = useState(false);
   const [foundationsReady, setFoundationsReady] = useState(false);
   const { data } = useQuery(archiveKarmaQuery, {
-    variables: { postIds: archivePostIds }, ssr: false, skip: variant === 4 || (variant !== 1 && !expanded),
+    variables: { postIds: archivePostIds }, ssr: false, skip: variant >= 4 || (variant !== 1 && !expanded),
   });
   const archiveKarma = new Map((data?.posts?.results ?? []).map(post => [post._id, post.baseScore]));
 
@@ -250,8 +255,8 @@ export default function OffsetReviewLibrary({variant, nominationHref, onNominate
     setExpanded(!expanded);
   }
 
-  if (variant === 4) return <ReviewLibraryGameProvider>
-    <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={upperGalleries} /></div>
+  if (variant === 4 || variant === 5) return <ReviewLibraryGameProvider>
+    <div className={classNames(classes.offsetPainting, classes.shortPainting)}><LibraryPanel panel={variant === 4 ? upperGalleries : gardenGalleries} /></div>
   </ReviewLibraryGameProvider>;
 
   if (variant === 1) return <ReviewLibraryGameProvider>
