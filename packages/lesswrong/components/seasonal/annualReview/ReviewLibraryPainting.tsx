@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
 import { REVIEW_YEAR, reviewPostPath } from '@/lib/reviewUtils';
-import { watercolorCourtFoundations } from './watercolorCourtFoundations';
+import { foundationSourceWidth, watercolorCourtFoundations } from './watercolorCourtFoundations';
 import WatercolorCourtEntrances, { CourtStairWashes } from './WatercolorCourtEntrances';
 import { courtBandStyle, watercolorCourtsPainting, type PaintedBounds, type PaintedFloor } from './watercolorCourtsPainting';
 import { libraryFloors } from './reviewLibraryExhibits';
@@ -19,9 +19,19 @@ interface PaintedPanel {
   floors: PaintedFloor[]
 }
 
+const cloudinaryArt = 'https://res.cloudinary.com/lesswrong-2-0/image/upload';
+const artFiles = {
+  tower: 'v1796290805/lexical_client_uploads/skeb9czrazhsjlye0gba.webp',
+  resting: 'v1796290805/lexical_client_uploads/trofsxa6upvga2lbtczm.webp',
+  floorWash: 'v1796290793/lexical_client_uploads/hz8u5qlz51z8evsr3cer.webp',
+  foundations: 'v1796290720/lexical_client_uploads/dfw8nqeo9rdqnhfljkql.webp',
+};
+
 const edgeFade = 'linear-gradient(to right, transparent, black 8%)';
-const foundationImageSize = {width: 1100, height: 3292, visibleWidth: 913};
-const foundationPictureWidth = 100 * foundationImageSize.width / foundationImageSize.visibleWidth;
+const foundationImageSize = {width: 1100, height: 3292};
+const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
+const foundationEdgeFade = 'linear-gradient(to right, transparent, black 7%)';
+const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
 const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s'};
 
 const styles = defineStyles('ReviewLibraryPainting', theme => ({
@@ -51,12 +61,13 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
   },
   foundations: {
     top: 0, marginBottom: 0,
+    '--court-edge-fade': foundationEdgeFade,
     '& > $panel': {
       transform: 'none',
       '--review-library-bottom-fade': 'linear-gradient(to bottom, transparent, black 10cqw, black calc(100% - 16cqw), transparent)',
     },
     '& $strip': {
-      maskImage: 'linear-gradient(to right, transparent, black 7%)',
+      maskImage: foundationEdgeFade,
       '& picture': {
         position: 'relative', left: `${100 - foundationPictureWidth}%`, width: `${foundationPictureWidth}%`,
         mixBlendMode: theme.dark ? 'normal' : 'multiply',
@@ -69,7 +80,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
   floorWash: {
     position: 'absolute', left: 0, right: 0, pointerEvents: 'none',
     backgroundColor: 'var(--page-background)',
-    maskImage: 'url("/annual-review/2025/watercolor-courts/floor-washes.webp"), var(--review-library-bottom-fade)',
+    maskImage: `url("${cloudinaryArt}/${artFiles.floorWash}"), var(--review-library-bottom-fade)`,
     maskSize: '100% var(--wash-atlas-height), 100% var(--paint-height)',
     maskPosition: 'center var(--wash-atlas-position), center var(--paint-position)',
     maskRepeat: 'no-repeat', maskComposite: 'intersect',
@@ -80,17 +91,27 @@ const styles = defineStyles('ReviewLibraryPainting', theme => ({
       filter: 'saturate(.5)', opacity: .75,
     },
     '@media (hover: hover)': {
-      ...Object.fromEntries(watercolorCourtsPainting.floors.map(({year}) => [
-        `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${Math.min(year, REVIEW_YEAR)}"]`,
+      ...Object.fromEntries(paintedFloors.map(({year}) => [
+        `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${year === 'basement' ? year : Math.min(year, REVIEW_YEAR)}"]`,
         activeFloorWash,
       ])),
       [`[data-court-entry-hover] $panel:not(:has([data-court-floor]:hover)) &[data-floor-wash="${REVIEW_YEAR}"]`]: activeFloorWash,
     },
-    ...Object.fromEntries(watercolorCourtsPainting.floors.map(({year}) => [
+    ...Object.fromEntries(paintedFloors.map(({year}) => [
       `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${year}"]`,
       activeFloorWash,
     ])),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
+  foundationWash: {
+    maskImage: 'var(--foundation-floor-wash), var(--court-edge-fade), var(--review-library-bottom-fade)',
+    maskSize: '100% 100%, 100% 100%, 100% var(--paint-height)',
+    maskPosition: 'center, center, center var(--paint-position)',
+    '&::before': {
+      backgroundSize: `${foundationPictureWidth}% var(--paint-height)`,
+      backgroundPosition: 'right var(--paint-position)',
+      mixBlendMode: theme.dark ? 'normal' : 'multiply',
+    },
   },
   footer: {
     ...theme.typography.postStyle,
@@ -121,8 +142,8 @@ function entranceStyle(upper: number[], lower: number[], height: number): React.
 }
 
 function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width' | 'height'> & {visibleWidth?: number} = panel) {
-  const avif = `${panel.imagePath}.avif`;
-  const webp = `${panel.imagePath}.webp`;
+  const avif = `${cloudinaryArt}/f_avif,q_68/${panel.imagePath}`;
+  const webp = `${cloudinaryArt}/${panel.imagePath}`;
   return {
     ...panel,
     imageSize,
@@ -143,15 +164,14 @@ function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width
   };
 }
 
-const artPath = '/annual-review/2025/watercolor-courts';
 const fullCourts = registerPanel({
   ...watercolorCourtsPainting,
-  imagePath: artPath + '/tower',
+  imagePath: artFiles.tower,
   alt: 'Watercolor library courts, from the 2027 scaffolding past a mechanical fox and gilded carp in the 2023 garden to the 2018 map archive.',
 });
 const restingCourts = registerPanel({
   ...watercolorCourtsPainting,
-  imagePath: artPath + '/garden-tracing',
+  imagePath: artFiles.resting,
   height: 2060,
   floors: watercolorCourtsPainting.floors.filter(floor => floor.year >= 2023),
   alt: 'The watercolor library descends into the 2023 garden, where the painted stonework and exhibits dissolve into graphite lines.',
@@ -159,9 +179,9 @@ const restingCourts = registerPanel({
 });
 const foundations = registerPanel({
   ...watercolorCourtFoundations,
-  imagePath: artPath + '/foundations',
+  imagePath: artFiles.foundations,
   alt: 'An underground library descends through grey dungeons, silver halls, and golden galleries to the Stacks. The balconies fade into pencil lines at the left.',
-}, foundationImageSize);
+}, {...foundationImageSize, visibleWidth: foundationImageSize.width * watercolorCourtFoundations.width / foundationSourceWidth});
 const paintings = [restingCourts, fullCourts];
 const foundationPainting = [foundations];
 const rightMirror: PaintedBounds = [865, 1994, 52, 88];
@@ -175,6 +195,20 @@ const floorWashes = watercolorCourtsPainting.floors.map((floor, index, floors) =
       ...courtBandStyle(top, bottom, height),
       '--wash-atlas-height': `${100 * floors.length}%`, '--wash-atlas-position': `${100 * index / (floors.length - 1)}%`,
     },
+  };
+});
+
+const foundationFloorWashes = watercolorCourtFoundations.floors.map((floor, index, floors) => {
+  const {height} = watercolorCourtFoundations;
+  const top = Math.min(...(floors[index - 1]?.upperEdge ?? floor.upperEdge));
+  const bottom = Math.max(...(floors[index + 2]?.upperEdge ?? [height]));
+  const centerBoundary = (edge: number[]) => edge[Math.floor(edge.length / 2)];
+  const fadeIn = 100 * (centerBoundary(floor.upperEdge) - top) / (bottom - top);
+  const fadeOut = floors[index + 1] ? 100 * (centerBoundary(floors[index + 1].upperEdge) - top) / (bottom - top) : 100;
+  const wash = `linear-gradient(to bottom, ${index === 0 ? 'black' : 'transparent'} 0%, black ${fadeIn}%, black ${fadeOut}%, ${fadeOut === 100 ? 'black' : 'transparent'} 100%)`;
+  return {
+    year: floor.year,
+    style: {...courtBandStyle(top, bottom, height), '--foundation-floor-wash': wash},
   };
 });
 
@@ -198,19 +232,20 @@ function LibraryPanel({panel, nominationHref}: {
         </picture>
       </div>
     </div>)}
-    {!inFoundations && <div aria-hidden="true">
-      <div className={classNames(classes.crossfade, classes.floorLayer)} style={fullCourts.style} aria-hidden={!revealed || undefined}>
-        {floorWashes.map(({year, style}) =>
-          <div key={year} data-floor-wash={year} className={classes.floorWash} style={style} />)}
+    <div aria-hidden="true">
+      <div className={classNames(classes.crossfade, classes.floorLayer)} style={(inFoundations ? foundations : fullCourts).style}
+        aria-hidden={(!revealed && !inFoundations) || undefined}>
+        {(inFoundations ? foundationFloorWashes : floorWashes).map(({year, style}) =>
+          <div key={year} data-floor-wash={year} className={classNames(classes.floorWash, inFoundations && classes.foundationWash)} style={style} />)}
       </div>
-      {paintings.map(art =>
+      {(inFoundations ? foundationPainting : paintings).map(art =>
         <div key={art.imagePath} className={classes.crossfade} style={art.style} aria-hidden={art !== panel || undefined}>
-          <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} />
+          <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} foundations={inFoundations} />
         </div>)}
-    </div>}
+    </div>
     {panel.regions.map(({painting, floor, entrance}) =>
       <section key={painting.year} data-court-floor={painting.year} aria-label={`The ${painting.year} library`}>
-        {revealed &&
+        {(revealed || inFoundations) &&
           <div aria-hidden="true" className={classNames(classes.floorHit, classes.floorLayer)} style={entrance} />}
         {painting.inscription && painting.year !== 'basement' &&
           <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />}
@@ -221,13 +256,14 @@ function LibraryPanel({panel, nominationHref}: {
           return targets.map(target => <ReviewLibraryExhibitLink key={exhibit.href + target[0]} exhibit={exhibit}
             style={boundsStyle(target, panel)} horizontalPosition={target[0] / panel.width} />);
         })}
-        <WatercolorCourtEntrances year={painting.year} panelHeight={panel.height} nominationHref={nominationHref} />
+        <WatercolorCourtEntrances year={painting.year} panelHeight={panel.height} nominationHref={nominationHref} foundations={inFoundations} />
       </section>)}
   </div>;
 }
 
-export default function ReviewLibraryPainting({revealed, nominationHref}: {
+export default function ReviewLibraryPainting({revealed, nominationHref, showFoundations}: {
   revealed: boolean
+  showFoundations: boolean
   nominationHref: string
 }) {
   const classes = useStyles(styles);
@@ -244,7 +280,7 @@ export default function ReviewLibraryPainting({revealed, nominationHref}: {
       <p>2018 was the first Review.</p>
       <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2018}>explore</ReviewLibraryExplore> the Library</p>
     </footer>
-    {revealed && <div className={classNames(classes.library, classes.revealed, classes.foundations)}>
+    {revealed && showFoundations && <div className={classNames(classes.library, classes.revealed, classes.foundations)}>
       <LibraryPanel panel={foundations} nominationHref={nominationHref} />
     </div>}
   </ReviewLibraryGameProvider>;

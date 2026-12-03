@@ -132,6 +132,7 @@ function VotingProgress() {
 function useCourtsReveal(enabled: boolean) {
   const rail = useRef<HTMLElement>(null);
   const [revealed, setRevealed] = useState(false);
+  const [visited, setVisited] = useState(false);
 
   useEffect(() => {
     const node = rail.current;
@@ -144,6 +145,7 @@ function useCourtsReveal(enabled: boolean) {
     let inTop = false;
     let pointerOpen = false;
     let keyboardOpen = false;
+    let movedPointer = false;
     let lastTopExit = -Infinity;
 
     const update = (inside: boolean, atTop: boolean) => {
@@ -171,6 +173,10 @@ function useCourtsReveal(enabled: boolean) {
     };
     function point(event: PointerEvent) {
       if (event.pointerType === 'touch') return;
+      if (event.type === 'pointermove' && !movedPointer) {
+        movedPointer = true;
+        setVisited(true);
+      }
       const entering = pointerY === null;
       pointerY = event.clientY;
       if (entering || event.type === 'pointerenter') {
@@ -188,6 +194,7 @@ function useCourtsReveal(enabled: boolean) {
     node.addEventListener('pointerleave', leave, options);
     node.addEventListener('focusin', event => {
       keyboardOpen = event.target instanceof HTMLElement && event.target.matches(':focus-visible');
+      if (keyboardOpen) setVisited(true);
       setRevealed(pointerOpen || keyboardOpen);
     }, options);
     node.addEventListener('focusout', event => {
@@ -204,7 +211,7 @@ function useCourtsReveal(enabled: boolean) {
     };
   }, [enabled]);
 
-  return {rail, revealed};
+  return {rail, revealed, visited};
 }
 
 export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}) {
@@ -231,7 +238,7 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
         </LWTooltip>
       </header>
       <div className={classes.library}>
-        <ReviewLibraryPainting revealed={courts.revealed} nominationHref={phases.NOMINATIONS.href} />
+        <ReviewLibraryPainting revealed={courts.revealed} showFoundations={courts.visited} nominationHref={phases.NOMINATIONS.href} />
       </div>
     </aside>
   </AnalyticsContext>;
