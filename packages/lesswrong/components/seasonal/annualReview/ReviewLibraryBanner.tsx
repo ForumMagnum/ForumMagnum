@@ -78,7 +78,7 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
     position: 'relative', isolation: 'isolate', colorScheme: 'light',
     '&::before': {
       content: '""', position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
-      background: `radial-gradient(ellipse 50cqw 120px at 48% calc(${introTop} + 68px), ${paperWash(.78)} 0%, ${paperWash(.66)} 45%, ${paperWash(.34)} 72%, ${paperWash(.1)} 90%, transparent)`,
+      background: `radial-gradient(ellipse min(40cqw, 200px) 100px at 48% calc(${introTop} + 68px), ${paperWash(.78)} 0%, ${paperWash(.66)} 45%, ${paperWash(.34)} 72%, ${paperWash(.1)} 90%, transparent)`,
     },
   },
   intro: {
