@@ -7,7 +7,7 @@ import { workshopGalleriesPainting } from './workshopGalleriesPainting';
 import { gardenGalleriesPainting } from './gardenGalleriesPainting';
 import { hangingGalleriesPainting } from './hangingGalleriesPainting';
 import WatercolorCourtEntrances from './WatercolorCourtEntrances';
-import { watercolorCourtsPainting } from './watercolorCourtsPainting';
+import { courtBandStyle, watercolorCourtsPainting } from './watercolorCourtsPainting';
 import { archiveFloorPitch, archiveWatercolorPainting } from './archiveWatercolorPainting';
 import { dungeonFoundationsPainting, readingRoomsPainting, upperGalleriesPainting } from './readingRoomsPainting';
 import { useQuery } from '@/lib/crud/useQuery';
@@ -53,7 +53,7 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
   },
   taperedPainting: { maskImage: 'none' },
   crossfadePainting: {
-    bottom: 'auto', width: '100%', transition: 'opacity 1500ms ease-in-out',
+    bottom: 'auto', width: '100%', zIndex: -2, transition: 'opacity 1500ms ease-in-out',
     '&[aria-hidden="true"]': { opacity: 0 },
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
@@ -76,6 +76,24 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
     '& a:hover, & a:focus-visible': { '--offset-exhibit-image': 'var(--offset-panel-image)' },
   },
   entrance: { position: 'absolute', left: 0, right: 0 },
+  courtFloorHit: { zIndex: -1 },
+  courtFloorWash: {
+    position: 'absolute', left: 0, right: 0, zIndex: -1, pointerEvents: 'none',
+    backgroundColor: 'var(--page-background)',
+    maskImage: 'url("/annual-review/2025/watercolor-courts/floor-washes.webp"), var(--review-library-bottom-fade)',
+    maskSize: '100% var(--wash-atlas-height), 100% var(--paint-height)',
+    maskPosition: 'center var(--wash-atlas-position), center var(--paint-position)',
+    maskRepeat: 'no-repeat', maskComposite: 'intersect',
+    visibility: 'hidden', opacity: 0, transition: 'opacity 220ms ease-out, visibility 0s 220ms',
+    '&::before': {
+      content: '""', position: 'absolute', inset: 0, backgroundImage: 'var(--offset-panel-image)',
+      backgroundSize: '100% var(--paint-height)', backgroundPosition: 'center var(--paint-position)',
+      filter: 'saturate(.5)', opacity: .75,
+    },
+    '@media (hover: hover)': { 'section:hover > &': { visibility: 'visible', opacity: 1, transitionDelay: '0s' } },
+    '$panel:not(:hover) section:has(:focus-visible) > &': { visibility: 'visible', opacity: 1, transitionDelay: '0s' },
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
   offsetPainting: {
     overflowX: 'clip', '--review-library-left-fade-offset': '-50px',
     '& > $panel': { transform: 'translateX(var(--review-library-offset-x, 75px))' },
@@ -228,9 +246,7 @@ const galleryPaintings = {
   4: upperGalleries,
   5: registerPanel({...galleryPanel, imagePath: galleryArtPath}),
   6: registerPanel({...galleryPanel, imagePath: galleryArtPath + '-subdued'}),
-  7: registerPanel({
-    ...courtsPanel, imagePath: courtsArtPath + '/tower', backgroundMaskPath: courtsArtPath + '/background.svg',
-  }, courtsEdgeFade),
+  7: registerPanel({...courtsPanel, imagePath: courtsArtPath + '/tower'}, courtsEdgeFade),
   8: registerPanel({...courtsPanel, imagePath: courtsArtPath + '/tower-subdued'}, courtsEdgeFade),
   11: registerPanel({
     imagePath: courtsArtPath + '/garden-crop', backgroundMaskPath: courtsArtPath + '/background.svg',
@@ -276,6 +292,17 @@ const restingCourts = registerPanel({
 }, courtsEdgeFade);
 const rightMirror: PaintedBounds = [865, 1994, 52, 88];
 const courtsPaintings = [restingCourts, galleryPaintings[7]];
+const courtWashFeather = 64;
+const courtFloorWashes = watercolorCourtsPainting.floors.map((floor, index, floors) => {
+  const {height} = watercolorCourtsPainting;
+  const lowerEdge = floors[index + 1]?.upperEdge ?? [height];
+  const top = Math.max(0, Math.min(...floor.upperEdge) - courtWashFeather);
+  const bottom = Math.min(height, Math.max(...lowerEdge) + courtWashFeather);
+  return {
+    ...courtBandStyle(top, bottom, height),
+    '--wash-atlas-height': `${100 * floors.length}%`, '--wash-atlas-position': `${100 * index / (floors.length - 1)}%`,
+  };
+});
 const hangingGalleries = registerPanel({
   imagePath: '/annual-review/2025/hanging-galleries/tower', ...hangingGalleriesPainting,
   alt: 'Below the reading terrace, a hanging garden gives way to Delft-tiled vaults, an alabaster hall, a brick bindery, a timber library and the basalt map room of 2018.',
@@ -323,8 +350,12 @@ function LibraryPanel({panel, paintings, renderEntrance, loading = 'eager', arch
           style={{maskImage: `url("${art.backgroundMaskPath}")`}} />}
       </div>
     </div>)}
-    {panel.regions.map(({painting, floor, entrance}) =>
+    {panel.regions.map(({painting, floor, entrance}, index) =>
       <section key={painting.year} aria-label={painting.year === 'basement' ? 'Eliezer Yudkowsky’s early influences' : `The ${painting.year} library`}>
+        {panel === galleryPaintings[7] && <>
+          <div aria-hidden="true" className={classes.courtFloorWash} style={courtFloorWashes[index]} />
+          <div aria-hidden="true" className={classNames(classes.entrance, classes.courtFloorHit)} style={entrance} />
+        </>}
         {typeof painting.year === 'number' && painting.inscription &&
           <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />}
         {floor.exhibits.map((exhibit, index) => {

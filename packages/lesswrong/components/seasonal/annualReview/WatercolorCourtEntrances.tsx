@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
-import { watercolorCourtsPainting } from './watercolorCourtsPainting';
+import { courtBandStyle, watercolorCourtsPainting } from './watercolorCourtsPainting';
 
 interface PaintedRegion {
   top: number
@@ -125,10 +125,7 @@ function CourtRegion({region, panelHeight, className, children}: {
   const clipId = useId();
   const {top, bottom, outline} = region;
   const height = bottom - top;
-  const style = {
-    top: `${100 * top / panelHeight}%`, height: `${100 * height / panelHeight}%`, clipPath: `url("#${clipId}")`,
-    '--paint-height': `${100 * panelHeight / height}%`, '--paint-position': `${100 * top / (panelHeight - height)}%`,
-  };
+  const style = {...courtBandStyle(top, bottom, panelHeight), clipPath: `url("#${clipId}")`};
   return <>
     <svg className={classes.clip} aria-hidden="true"><defs>
       <clipPath id={clipId} clipPathUnits="objectBoundingBox">

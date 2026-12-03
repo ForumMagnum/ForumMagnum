@@ -177,16 +177,13 @@ function useCourtsReveal(enabled: boolean) {
       return;
     }
     let pointerY: number | null = null;
+    let entryBottom = 0;
     let inTop = false;
     let pointerOpen = false;
     let keyboardOpen = false;
     let lastTopExit = -Infinity;
 
-    const update = () => {
-      const rect = node.getBoundingClientRect();
-      const y = pointerY === null ? -1 : pointerY - rect.top;
-      const inside = y >= 0 && y < rect.height;
-      const atTop = inside && y < window.innerHeight * 1.1;
+    const update = (inside: boolean, atTop: boolean) => {
       const now = performance.now();
       if (inTop && !atTop) lastTopExit = now;
       inTop = atTop;
@@ -199,14 +196,26 @@ function useCourtsReveal(enabled: boolean) {
 
     const events = new AbortController();
     const options = {signal: events.signal};
+    const onViewportChange = () => {
+      if (pointerY === null) return;
+      const {top, bottom} = node.getBoundingClientRect();
+      entryBottom = top + (window.innerHeight * 1.1);
+      const inside = pointerY >= top && pointerY < bottom;
+      update(inside, inside && pointerY < entryBottom);
+    };
     function point(event: PointerEvent) {
       if (event.pointerType === 'touch') return;
+      const entering = pointerY === null;
       pointerY = event.clientY;
-      update();
+      if (entering || event.type === 'pointerenter') {
+        onViewportChange();
+      } else if ((pointerY < entryBottom) !== inTop) {
+        update(true, pointerY < entryBottom);
+      }
     }
     function leave() {
       pointerY = null;
-      update();
+      update(false, false);
     }
     node.addEventListener('pointerenter', point, options);
     node.addEventListener('pointermove', point, options);
@@ -220,7 +229,6 @@ function useCourtsReveal(enabled: boolean) {
       keyboardOpen = false;
       setRevealed(pointerOpen);
     }, options);
-    const onViewportChange = () => { if (pointerY !== null) update(); };
     window.addEventListener('scroll', onViewportChange, {passive: true, ...options});
     window.addEventListener('resize', onViewportChange, options);
     window.addEventListener('blur', leave, options);
