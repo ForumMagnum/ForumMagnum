@@ -19,6 +19,8 @@ import PostsListSettings from "./PostsListSettings";
 import AllPostsList from "./AllPostsList";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getAllPostsDefaults } from './allPostsQueryParams';
+import { returnIfValidNumber } from '@/lib/utils/typeGuardUtils';
 
 const styles = defineStyles("AllPostsPage", (theme: ThemeType) => ({
   title: {
@@ -86,12 +88,13 @@ const AllPostsPage = ({defaultHideSettings}: {defaultHideSettings?: boolean}) =>
     }
   }, [showSettings, captureEvent, currentUser, updateCurrentUser]);
 
-  const currentTimeframe = query.timeframe || currentUser?.allPostsTimeframe || 'daily';
-  const currentSorting = (query.sortedBy   || currentUser?.allPostsSorting   || 'magic') as PostSortingMode;
-  const currentFilter = query.filter       || currentUser?.allPostsFilter    || 'all';
-  const currentShowLowKarma = (parseInt(query.karmaThreshold) === MAX_LOW_KARMA_THRESHOLD) ||
-    currentUser?.allPostsShowLowKarma || false;
-  const currentIncludeEvents = (query.includeEvents === 'true') || currentUser?.allPostsIncludeEvents || false;
+  const defaults = getAllPostsDefaults(currentUser);
+  const currentTimeframe = query.timeframe || defaults.timeframe;
+  const currentSorting = (query.sortedBy   || defaults.sortedBy) as PostSortingMode;
+  const currentFilter = query.filter       || defaults.filter;
+  const currentKarmaThreshold = returnIfValidNumber(query.karmaThreshold) ?? defaults.karmaThreshold;
+  const currentShowLowKarma = currentKarmaThreshold === MAX_LOW_KARMA_THRESHOLD;
+  const currentIncludeEvents = query.includeEvents ? query.includeEvents === 'true' : defaults.includeEvents;
   return (
     <>
       <AnalyticsContext pageContext="allPostsPage">
