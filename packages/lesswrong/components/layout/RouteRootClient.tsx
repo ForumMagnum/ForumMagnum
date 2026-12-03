@@ -1,4 +1,5 @@
 "use client";
+import { getReviewLibraryPhase, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { use } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -9,7 +10,7 @@ import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { PopperPortalProvider } from '../common/LWPopper';
 import { isFullscreenRoute, isRouteWithLeftNavigationColumn, isSunshineSidebarRoute } from '@/lib/routeChecks';
 import DeferRender from '../common/DeferRender';
-import NavigationStandalone from '../common/TabNavigationMenu/NavigationStandalone';
+import NavigationStandalone, { type IconOnlyNavigationMode } from '../common/TabNavigationMenu/NavigationStandalone';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import { useCurrentUser } from '../common/withUser';
 import { userCanDo } from '@/lib/vulcan-users/permissions';
@@ -18,6 +19,12 @@ import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProv
 import { breakpoints } from '@/lib/breakpoints';
 
 const SunshineSidebar = dynamic(() => import("../sunshineDashboard/SunshineSidebar"), { ssr: false });
+const ReviewLibraryBanner = dynamic(() => import("../seasonal/annualReview/ReviewLibraryBanner"));
+
+function getIconOnlyNavigationMode(isLW: boolean, reviewLibraryPhase: ReviewLibraryPhase | null): IconOnlyNavigationMode | undefined {
+  if (!isLW) return undefined;
+  return reviewLibraryPhase ? 'besideWideBanner' : 'standard';
+}
 
 const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
   main: {
@@ -66,16 +73,16 @@ export const RouteRootClient = ({fullscreen, children}: {
   fullscreen: boolean
   children: React.ReactNode
 }) => {
-  const { isLW } = useForumType();
+  const { isLW, forumType } = useForumType();
   const classes = useStyles(styles);
   const pathname = usePrerenderablePathname();
   const standaloneNavigation = isRouteWithLeftNavigationColumn(pathname);
   const shouldUseGridLayout = standaloneNavigation;
+  const reviewLibraryPhase = getReviewLibraryPhase(pathname, forumType);
 
   // an optional mode for displaying the side navigation, for when we want the right banner
   // to be displayed on medium screens
-  const renderIconOnlyNavigation = isLW
-  const iconOnlyNavigationEnabled = renderIconOnlyNavigation && standaloneNavigation
+  const iconOnlyNavigation = getIconOnlyNavigationMode(isLW, reviewLibraryPhase);
 
   const currentUser = useCurrentUser();
   const renderSunshineSidebar = isSunshineSidebarRoute(pathname) && !!(userCanDo(currentUser, 'posts.moderate.all') || currentUser?.groups?.includes('alignmentForumAdmins')) && !currentUser?.hideSunshineSidebar;
@@ -95,7 +102,7 @@ export const RouteRootClient = ({fullscreen, children}: {
             <SuspenseWrapper name="NavigationStandalone">
               <NavigationStandalone
                 sidebarHidden={hideNavigationSidebar}
-                iconOnlyNavigationEnabled={iconOnlyNavigationEnabled}
+                iconOnlyNavigation={iconOnlyNavigation}
               />
             </SuspenseWrapper>
           </DeferRender>
@@ -120,6 +127,7 @@ export const RouteRootClient = ({fullscreen, children}: {
           </SuspenseWrapper>
         </ErrorBoundary>
       </div>
+      {reviewLibraryPhase && <ReviewLibraryBanner phase={reviewLibraryPhase} />}
     </LeftAndRightSidebarsWrapper>
   </div>
   </PopperPortalProvider>

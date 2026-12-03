@@ -444,6 +444,8 @@ type Documents = {
     "\n  query HomepageCommunityMap($documentId: String) {\n    post(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...PostsList\n      }\n    }\n  }\n": typeof types.HomepageCommunityMapDocument,
     "\n    mutation launchPetrovMissile($launchCode: String) {\n      PetrovDayLaunchMissile(launchCode: $launchCode) {\n        launchCode\n      }\n    }\n  ": typeof types.launchPetrovMissileDocument,
     "\n    query petrovDayLaunchResolvers {\n      PetrovDayCheckIfIncoming {\n        launched\n        createdAt\n      }\n    }\n  ": typeof types.petrovDayLaunchResolversDocument,
+    "\n  query reviewLibraryWrittenReviewCountQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        _id\n      }\n      totalCount\n    }\n  }\n": typeof types.reviewLibraryWrittenReviewCountQueryDocument,
+    "\n  query reviewLibraryReviewVoteCountQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {\n    reviewVotes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        _id\n      }\n      totalCount\n    }\n  }\n": typeof types.reviewLibraryReviewVoteCountQueryDocument,
     "\n  query meetupMonthQuery {\n    HomepageCommunityEvents(limit: 500) {\n      events {\n        _id\n        lat\n        lng\n        types\n      }\n    }\n  }\n": typeof types.meetupMonthQueryDocument,
     "\n  query multiPetrovDayActionOptIntoPetrovButtonQuery($selector: PetrovDayActionSelector, $limit: Int, $enableTotal: Boolean) {\n    petrovDayActions(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...PetrovDayActionInfo\n      }\n      totalCount\n    }\n  }\n": typeof types.multiPetrovDayActionOptIntoPetrovButtonQueryDocument,
     "\n  mutation createPetrovDayActionOptIntoPetrovButton($data: CreatePetrovDayActionDataInput!) {\n    createPetrovDayAction(data: $data) {\n      data {\n        ...PetrovDayActionInfo\n      }\n    }\n  }\n": typeof types.createPetrovDayActionOptIntoPetrovButtonDocument,
@@ -1390,6 +1392,8 @@ const documents: Documents = {
     "\n  query HomepageCommunityMap($documentId: String) {\n    post(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...PostsList\n      }\n    }\n  }\n": types.HomepageCommunityMapDocument,
     "\n    mutation launchPetrovMissile($launchCode: String) {\n      PetrovDayLaunchMissile(launchCode: $launchCode) {\n        launchCode\n      }\n    }\n  ": types.launchPetrovMissileDocument,
     "\n    query petrovDayLaunchResolvers {\n      PetrovDayCheckIfIncoming {\n        launched\n        createdAt\n      }\n    }\n  ": types.petrovDayLaunchResolversDocument,
+    "\n  query reviewLibraryWrittenReviewCountQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        _id\n      }\n      totalCount\n    }\n  }\n": types.reviewLibraryWrittenReviewCountQueryDocument,
+    "\n  query reviewLibraryReviewVoteCountQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {\n    reviewVotes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        _id\n      }\n      totalCount\n    }\n  }\n": types.reviewLibraryReviewVoteCountQueryDocument,
     "\n  query meetupMonthQuery {\n    HomepageCommunityEvents(limit: 500) {\n      events {\n        _id\n        lat\n        lng\n        types\n      }\n    }\n  }\n": types.meetupMonthQueryDocument,
     "\n  query multiPetrovDayActionOptIntoPetrovButtonQuery($selector: PetrovDayActionSelector, $limit: Int, $enableTotal: Boolean) {\n    petrovDayActions(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...PetrovDayActionInfo\n      }\n      totalCount\n    }\n  }\n": types.multiPetrovDayActionOptIntoPetrovButtonQueryDocument,
     "\n  mutation createPetrovDayActionOptIntoPetrovButton($data: CreatePetrovDayActionDataInput!) {\n    createPetrovDayAction(data: $data) {\n      data {\n        ...PetrovDayActionInfo\n      }\n    }\n  }\n": types.createPetrovDayActionOptIntoPetrovButtonDocument,
@@ -3640,6 +3644,14 @@ export function gql(source: "\n    mutation launchPetrovMissile($launchCode: Str
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n    query petrovDayLaunchResolvers {\n      PetrovDayCheckIfIncoming {\n        launched\n        createdAt\n      }\n    }\n  "): (typeof documents)["\n    query petrovDayLaunchResolvers {\n      PetrovDayCheckIfIncoming {\n        launched\n        createdAt\n      }\n    }\n  "];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query reviewLibraryWrittenReviewCountQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        _id\n      }\n      totalCount\n    }\n  }\n"): (typeof documents)["\n  query reviewLibraryWrittenReviewCountQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        _id\n      }\n      totalCount\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query reviewLibraryReviewVoteCountQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {\n    reviewVotes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        _id\n      }\n      totalCount\n    }\n  }\n"): (typeof documents)["\n  query reviewLibraryReviewVoteCountQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {\n    reviewVotes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        _id\n      }\n      totalCount\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

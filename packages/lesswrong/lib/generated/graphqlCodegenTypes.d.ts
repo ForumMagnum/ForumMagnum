@@ -20366,6 +20366,38 @@ type petrovDayLaunchResolversQueryVariables = Exact<{ [key: string]: never; }>;
 
 type petrovDayLaunchResolversQuery = petrovDayLaunchResolversQuery_Query;
 
+type reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string };
+
+type reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment> };
+
+type reviewLibraryWrittenReviewCountQueryQuery_Query = { __typename?: 'Query', comments: reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput | null };
+
+
+type reviewLibraryWrittenReviewCountQueryQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type reviewLibraryWrittenReviewCountQueryQuery = reviewLibraryWrittenReviewCountQueryQuery_Query;
+
+type reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote = { __typename?: 'ReviewVote', _id: string };
+
+type reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput = { __typename?: 'MultiReviewVoteOutput', totalCount: number | null, results: Array<reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote> };
+
+type reviewLibraryReviewVoteCountQueryQuery_Query = { __typename?: 'Query', reviewVotes: reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput | null };
+
+
+type reviewLibraryReviewVoteCountQueryQueryVariables = Exact<{
+  selector: InputMaybe<ReviewVoteSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type reviewLibraryReviewVoteCountQueryQuery = reviewLibraryReviewVoteCountQueryQuery_Query;
+
 type meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult_events_HomepageCommunityEventMarker = { __typename?: 'HomepageCommunityEventMarker', _id: string, lat: number, lng: number, types: Array<string> | null };
 
 type meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult = { __typename?: 'HomepageCommunityEventMarkersResult', events: Array<meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult_events_HomepageCommunityEventMarker> };
