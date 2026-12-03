@@ -4,35 +4,10 @@ import { useCurrentUser } from '../common/withUser';
 import CropSquareIcon from '@/lib/vendor/@material-ui/icons/src/CropSquare';
 import range from 'lodash/range';
 import LWTooltip from "../common/LWTooltip";
-import { useQuery } from "@/lib/crud/useQuery";
-import { gql } from "@/lib/generated/gql-codegen";
 import { TARGET_REVIEW_VOTING_NUM } from '@/lib/collections/reviewVotes/constants';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-
-const reviewVoteFragmentMultiQuery = gql(`
-  query multiReviewVoteReviewProgressVotingQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {
-    reviewVotes(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
-      results {
-        ...reviewVoteFragment
-      }
-      totalCount
-    }
-  }
-`);
-
-export function useReviewVoteCount(reviewYear: ReviewYear) {
-  const currentUser = useCurrentUser();
-  const { data } = useQuery(reviewVoteFragmentMultiQuery, {
-    variables: {
-      selector: { reviewVotesFromUser: { userId: currentUser?._id, year: reviewYear.toString() } },
-      limit: 1,
-      enableTotal: true,
-    },
-    skip: !currentUser,
-  });
-  return data?.reviewVotes?.totalCount ?? 0;
-}
+import { useReviewVoteCount } from './useReviewProgressCounts';
 
 const styles = defineStyles('ReviewProgressVoting', (theme: ThemeType) => ({
   root: {

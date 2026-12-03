@@ -1,36 +1,11 @@
 import React from 'react';
 import { REVIEW_YEAR, ReviewYear } from '@/lib/reviewUtils';
-import { useCurrentUser } from '../common/withUser';
 import range from 'lodash/range';
 import LWTooltip from "../common/LWTooltip";
-import { useQuery } from "@/lib/crud/useQuery";
-import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-
-const CommentsListWithParentMetadataMultiQuery = gql(`
-  query multiCommentReviewProgressNominationsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
-    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
-      results {
-        ...CommentsListWithParentMetadata
-      }
-      totalCount
-    }
-  }
-`);
-
-export function useWrittenReviewCount(reviewYear: ReviewYear, minimumKarma?: number) {
-  const currentUser = useCurrentUser();
-  const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
-    variables: {
-      selector: { reviews: { userId: currentUser?._id, reviewYear, minimumKarma } },
-      limit: 1,
-      enableTotal: true,
-    },
-    skip: !currentUser,
-  });
-  return data?.comments?.totalCount ?? 0;
-}
+import { TARGET_NOMINATION_REVIEWS_NUM } from '@/lib/collections/reviewVotes/constants';
+import { useWrittenReviewCount } from './useReviewProgressCounts';
 
 const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => ({
   root: {
@@ -57,22 +32,20 @@ const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => (
   }
 }));
 
-export const TARGET_REVIEWS_NUM = 2
-
 export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
     reviewYear: ReviewYear
   }) => {
   const classes = useStyles(styles);
     const totalReviews = useWrittenReviewCount(reviewYear)
 
-    const checkedReviews = Math.min(totalReviews, TARGET_REVIEWS_NUM)
-    const uncheckedReviews = TARGET_REVIEWS_NUM - checkedReviews
+    const checkedReviews = Math.min(totalReviews, TARGET_NOMINATION_REVIEWS_NUM)
+    const uncheckedReviews = TARGET_NOMINATION_REVIEWS_NUM - checkedReviews
 
     const reviewsTooltip = <div>
-      {totalReviews < TARGET_REVIEWS_NUM && <>
-        <div>It'll help if you write {TARGET_REVIEWS_NUM} short reviews about why a post was valuable to you.</div>
+      {totalReviews < TARGET_NOMINATION_REVIEWS_NUM && <>
+        <div>It'll help if you write {TARGET_NOMINATION_REVIEWS_NUM} short reviews about why a post was valuable to you.</div>
       </>}
-      <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews !== 1 ? "s" : ""}${totalReviews >= TARGET_REVIEWS_NUM ? "!" : "."}` : "You haven't written any reviews yet."}</em></p>
+      <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews !== 1 ? "s" : ""}${totalReviews >= TARGET_NOMINATION_REVIEWS_NUM ? "!" : "."}` : "You haven't written any reviews yet."}</em></p>
     </div>
 
     return <LWTooltip title={reviewsTooltip} placement="top">

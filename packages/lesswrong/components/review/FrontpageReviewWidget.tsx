@@ -7,9 +7,8 @@ import type { RecommendationsAlgorithm } from '../../lib/collections/users/recom
 import classNames from 'classnames';
 import { forumTitleSetting } from '../../lib/instanceSettings';
 import moment from 'moment';
-import { eligibleToNominate, getReviewPhase, getReviewTitle, ReviewYear, REVIEW_YEAR, getNominationPhaseEnd, getReviewPhaseEnd, getReviewStart, reviewPostPath, getVotingPhaseEnd, getNominationPhaseEndDisplay, getReviewPhaseEndDisplay, getVotingPhaseEndDisplay } from '../../lib/reviewUtils';
-import { allPostsParams } from '@/lib/collections/posts/helpers';
-import qs from 'qs';
+import { eligibleToNominate, getReviewPhase, getReviewTitle, getReviewLink, ReviewYear, REVIEW_YEAR, getNominationPhaseEnd, getReviewPhaseEnd, getReviewStart, reviewPostPath, getVotingPhaseEnd, getNominationPhaseEndDisplay, getReviewPhaseEndDisplay, getVotingPhaseEndDisplay } from '../../lib/reviewUtils';
+import { getNominatePostsLink } from '@/lib/collections/posts/helpers';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import SectionTitle from "../common/SectionTitle";
 import SettingsButton from "../icons/SettingsButton";
@@ -320,7 +319,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
   </div>
 
 
-  const nominatePostsLink = `/nominatePosts/${reviewYear}?${qs.stringify(allPostsParams(reviewYear))}`
+  const nominatePostsLink = getNominatePostsLink(reviewYear)
   const nominationPhaseButtons = <div className={classes.actionButtonRow}>
     {currentUser && currentUser.karma >= 1000 && <span className={classes.reviewProgressBar}>
       <ReviewProgressNominations reviewYear={REVIEW_YEAR}/>
@@ -343,7 +342,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
         <li>Start writing reviews.</li>
       </ul>
       </div>}>
-      <Link to={`/reviewVoting/${reviewYear}`} className={classes.actionButtonCTA}>
+      <Link to={getReviewLink(reviewYear)} className={classes.actionButtonCTA}>
         Vote on <span className={classes.hideOnMobile}>nominated</span> posts
       </Link>
     </LWTooltip>}
@@ -354,7 +353,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
       <ReviewProgressReviews reviewYear={reviewYear}/>
     </span>}
     <LWTooltip title="A detailed view of all nominated posts (sorted by Nomination Vote results)">
-      <Link to={`/reviewVoting/${reviewYear}`} className={classes.actionButton}>
+      <Link to={getReviewLink(reviewYear)} className={classes.actionButton}>
         Advanced Review
       </Link>
     </LWTooltip>
@@ -378,7 +377,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
         Review Leaderboard
       </Link>
     </LWTooltip>
-    <Link to={`/reviewVoting/${reviewYear}`} className={classes.actionButtonCTA}>
+    <Link to={getReviewLink(reviewYear)} className={classes.actionButtonCTA}>
       Cast Final Votes
     </Link>
     {/* If there's less than 24 hours remaining, show the remaining time */}
@@ -410,7 +409,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
       <div className={className}>
         <SectionTitle rootClassName={classes.sectionTitle} titleClassName={classes.reviewSectionTitle}
           title={<LWTooltip title={<ReviewOverviewTooltip/>} placement="bottom-start">
-            <Link to={`/reviewVoting/${reviewYear}`}>
+            <Link to={getReviewLink(reviewYear)}>
               <h3 className={classes.reviewtitle}>{getReviewTitle(reviewYear)}</h3>
               <h1 className={classes.reviewPhaseTitle}>
                 {activeRange === "NOMINATIONS" && "Nomination Voting"}

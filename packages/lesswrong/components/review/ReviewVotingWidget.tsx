@@ -1,7 +1,7 @@
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import React, { useCallback } from 'react';
-import { eligibleToNominate, getReviewShortTitle, REVIEW_YEAR, VoteIndex } from '../../lib/reviewUtils';
+import { eligibleToNominate, getReviewLink, getReviewShortTitle, REVIEW_YEAR, VoteIndex } from '../../lib/reviewUtils';
 import { Link } from '../../lib/reactRouterWrapper';
 import { ReviewOverviewTooltip } from './FrontpageReviewWidget';
 import { useCurrentUser } from '../common/withUser';
@@ -70,7 +70,7 @@ const ReviewVotingWidget = ({post, showTitle=true}: {
   return <ErrorBoundary>
       <div className={classes.root}>
         {showTitle && <p>
-          Vote on this post for the <LWTooltip title={<ReviewOverviewTooltip/>}><Link to={`/reviewVoting/${REVIEW_YEAR}`}>{getReviewShortTitle(REVIEW_YEAR)}</Link></LWTooltip>
+          Vote on this post for the <LWTooltip title={<ReviewOverviewTooltip/>}><Link to={getReviewLink(REVIEW_YEAR)}>{getReviewShortTitle(REVIEW_YEAR)}</Link></LWTooltip>
         </p>}
         <ReviewVotingButtons post={post} dispatch={dispatchQualitativeVote} currentUserVote={currentUserVote}/>
       </div>

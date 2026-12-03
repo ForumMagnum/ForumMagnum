@@ -3,7 +3,7 @@ import React from 'react';
 import Info from '@/lib/vendor/@material-ui/icons/src/Info';
 import { siteNameWithArticleSetting } from '../../../lib/instanceSettings';
 import { useCurrentUser } from '../../common/withUser';
-import { getReviewPhase, postEligibleForReview, reviewIsActive } from '../../../lib/reviewUtils';
+import { postEligibleForReview, reviewIsInProgress } from '../../../lib/reviewUtils';
 import { Link } from '../../../lib/reactRouterWrapper';
 import { isFriendlyUI } from '../../../themes/forumTheme';
 import UsersNameDisplay from "../../users/UsersNameDisplay";
@@ -56,7 +56,7 @@ const PostBodyPrefix = ({post, query}: {
   const currentUser = useCurrentUser();
 
   return <>
-    {reviewIsActive() && postEligibleForReview(post) && getReviewPhase() !== "RESULTS" && <PostPageReviewButton post={post}/>}
+    {reviewIsInProgress() && postEligibleForReview(post) && <PostPageReviewButton post={post}/>}
 
     <AlignmentPendingApprovalMessage post={post} />
 

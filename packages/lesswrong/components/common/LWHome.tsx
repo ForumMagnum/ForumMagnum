@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { useForumType } from '@/components/hooks/useForumType';
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
-import { getReviewPhase, reviewIsActive, REVIEW_YEAR } from '../../lib/reviewUtils';
+import { reviewIsInProgress, REVIEW_YEAR } from '../../lib/reviewUtils';
 import { showReviewOnFrontPageIfActive, ultraFeedEnabledSetting } from '@/lib/instanceSettings';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { LAST_VISITED_FRONTPAGE_COOKIE } from '../../lib/cookies/cookies';
@@ -96,14 +96,12 @@ const LWHome = ({ spotlight }: {
       <AnalyticsContext pageContext="homePage">
         <StructuredData generate={() => getStructuredData(forumType)}/>
         <UpdateLastVisitCookie />
-        {reviewIsActive() && <>
-          {getReviewPhase() !== "RESULTS" && <SingleColumnSection>
-            <SuspenseWrapper name="FrontpageReviewWidget">
-              <FrontpageReviewWidget reviewYear={REVIEW_YEAR}/>
-            </SuspenseWrapper>
-          </SingleColumnSection>}
-        </>}
-        {(!reviewIsActive() || getReviewPhase() === "RESULTS" || !showReviewOnFrontPageIfActive.get(forumType)) && !petrovDayRitualActive && <SingleColumnSection>
+        {reviewIsInProgress() && <SingleColumnSection>
+          <SuspenseWrapper name="FrontpageReviewWidget">
+            <FrontpageReviewWidget reviewYear={REVIEW_YEAR}/>
+          </SuspenseWrapper>
+        </SingleColumnSection>}
+        {(!reviewIsInProgress() || !showReviewOnFrontPageIfActive.get(forumType)) && !petrovDayRitualActive && <SingleColumnSection>
           {spotlight}
         </SingleColumnSection>}
         {petrovDayRitualActive && <PetrovStoryMobileBanner />}

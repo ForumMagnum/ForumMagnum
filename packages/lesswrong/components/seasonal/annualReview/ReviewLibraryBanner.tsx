@@ -1,45 +1,41 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
-import { allPostsParams } from '@/lib/collections/posts/helpers';
+import { getReviewLink, REVIEW_YEAR, reviewPostPath, type InProgressReviewPhase } from '@/lib/reviewUtils';
+import { getNominatePostsLink } from '@/lib/collections/posts/helpers';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
-import { TARGET_REVIEWS_NUM, useWrittenReviewCount } from '@/components/review/ReviewProgressNominations';
-import { useReviewVoteCount } from '@/components/review/ReviewProgressVoting';
-import { TARGET_REVIEW_VOTING_NUM } from '@/lib/collections/reviewVotes/constants';
+import { useReviewVoteCount, useWrittenReviewCount } from '@/components/review/useReviewProgressCounts';
+import { HIGHLIGHTED_REVIEW_MIN_KARMA, TARGET_NOMINATION_REVIEWS_NUM, TARGET_REVIEW_VOTING_NUM, TARGET_REVIEWS_NUM } from '@/lib/collections/reviewVotes/constants';
 import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import LWTooltip from '@/components/common/LWTooltip';
-import qs from 'qs';
 import { breakpoints } from '@/lib/breakpoints';
 import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
 import ReviewLibraryPainting from './ReviewLibraryPainting';
 import { ReviewLibraryGameProvider, useLibraryGameOpen } from './ReviewLibraryExplore';
 
 const minimumWidth = 1200;
-const DISCUSSION_REVIEWS_NUM = 3;
-const DISCUSSION_REVIEW_MIN_KARMA = 10;
 
 const phases = {
   NOMINATIONS: {
-    invitation: 'Write two nomination reviews',
-    guidance: `Write ${TARGET_REVIEWS_NUM} short reviews about posts you found genuinely useful over the past 1-2 years – as much detail about the usefulness as you can.`,
-    href: `/nominatePosts/${REVIEW_YEAR}?${qs.stringify(allPostsParams(REVIEW_YEAR))}`,
+    invitation: `Write ${TARGET_NOMINATION_REVIEWS_NUM} nomination reviews`,
+    guidance: `Write ${TARGET_NOMINATION_REVIEWS_NUM} short reviews about posts you found genuinely useful over the past 1-2 years – as much detail about the usefulness as you can.`,
+    href: getNominatePostsLink(REVIEW_YEAR),
     Progress: NominationProgress,
   },
   REVIEWS: {
-    invitation: 'Write three reviews',
-    guidance: `Write ${DISCUSSION_REVIEWS_NUM} reviews of nominated posts that each earn ${DISCUSSION_REVIEW_MIN_KARMA}+ karma.`,
+    invitation: `Write ${TARGET_REVIEWS_NUM} reviews`,
+    guidance: `Write ${TARGET_REVIEWS_NUM} reviews of nominated posts that each earn ${HIGHLIGHTED_REVIEW_MIN_KARMA}+ karma.`,
     href: `/quickReview/${REVIEW_YEAR}`,
     Progress: DiscussionProgress,
   },
   VOTING: {
     invitation: `Vote on ${TARGET_REVIEW_VOTING_NUM} posts`,
     guidance: `Vote on at least ${TARGET_REVIEW_VOTING_NUM} of the nominated posts.`,
-    href: `/reviewVoting/${REVIEW_YEAR}`,
+    href: getReviewLink(REVIEW_YEAR),
     Progress: VotingProgress,
   },
 };
@@ -117,11 +113,11 @@ function ProgressDiamonds({count, goal}: {count: number, goal: number}) {
 }
 
 function NominationProgress() {
-  return <ProgressDiamonds count={useWrittenReviewCount(REVIEW_YEAR)} goal={TARGET_REVIEWS_NUM} />;
+  return <ProgressDiamonds count={useWrittenReviewCount(REVIEW_YEAR)} goal={TARGET_NOMINATION_REVIEWS_NUM} />;
 }
 
 function DiscussionProgress() {
-  return <ProgressDiamonds count={useWrittenReviewCount(REVIEW_YEAR, DISCUSSION_REVIEW_MIN_KARMA)} goal={DISCUSSION_REVIEWS_NUM} />;
+  return <ProgressDiamonds count={useWrittenReviewCount(REVIEW_YEAR, HIGHLIGHTED_REVIEW_MIN_KARMA)} goal={TARGET_REVIEWS_NUM} />;
 }
 
 function VotingProgress() {
@@ -247,7 +243,7 @@ function useCourtsReveal(held: boolean) {
   return {rail, revealed, retained, visited};
 }
 
-function ReviewLibraryRail({phase}: {phase: ReviewLibraryPhase}) {
+function ReviewLibraryRail({phase}: {phase: InProgressReviewPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
@@ -276,7 +272,7 @@ function ReviewLibraryRail({phase}: {phase: ReviewLibraryPhase}) {
   </AnalyticsContext>;
 }
 
-export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}) {
+export default function ReviewLibraryBanner({phase}: {phase: InProgressReviewPhase}) {
   const wideEnough = useIsAboveScreenWidth(minimumWidth);
   if (!wideEnough) return null;
   return <ReviewLibraryGameProvider>
