@@ -54,7 +54,7 @@ const styles = defineStyles('OffsetReviewLibrary', theme => ({
     opacity: 0, transition: 'opacity 1s ease-in-out',
     '&::before': {
       content: '""', position: 'absolute', inset: 0, backgroundImage: 'var(--offset-panel-image)',
-      backgroundSize: '100% 100%', filter: 'saturate(.18)', opacity: .55,
+      backgroundSize: '100% 100%', filter: 'saturate(.5)', opacity: .75,
     },
     '@media (hover: hover)': { '$panel:hover &': { opacity: 1 } },
     '$panel:has(:focus-visible) &': { opacity: 1 },
