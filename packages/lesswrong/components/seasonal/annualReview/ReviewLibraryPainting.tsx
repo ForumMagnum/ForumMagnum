@@ -29,12 +29,13 @@ const artFiles = {
 
 export const REVIEW_LIBRARY_MIN_WIDTH = 1200;
 
-const restingFocusFade = 'radial-gradient(ellipse 88% 82% at 78% 28%, black 16%, rgb(0 0 0 / 72%) 65%, transparent 100%)';
+const restingFocusFade = 'radial-gradient(ellipse 88% 82% at 78% 28%, black 16%, rgb(0 0 0 / calc(72% + .28 * var(--review-library-focus-reveal))) 65%, rgb(0 0 0 / var(--review-library-focus-reveal)) 100%)';
 const foundationImageSize = {width: 1100, height: 3388};
 const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoundations.width;
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
 const CURRENT_YEAR = REVIEW_YEAR + 1;
-const crossfadeTransition = 'opacity 1500ms ease-in-out';
+const fadeTiming = '2s ease-in-out';
+const crossfadeTransition = `opacity ${fadeTiming}`;
 function highlightedWash(year: PaintedFloor['year']) {
   return year === 'basement' ? year : Math.min(year, REVIEW_YEAR);
 }
@@ -44,14 +45,24 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
   const opaque = theme.palette.text.alwaysBlack;
   const foundationEdgeFade = `linear-gradient(to right, transparent, ${opaque} calc(9% + 100px))`;
   return {
+    '@global': {
+      '@property --review-library-focus-reveal': {
+        syntax: '"<percentage>"',
+        inherits: true,
+        initialValue: '0%',
+      },
+    },
     library: {
       position: 'relative', top: -50, marginBottom: -50, overflowX: 'clip',
       '--review-library-hover-highlight': '0',
+      '--review-library-focus-reveal': '0%',
       '--review-library-resting-focus': restingFocusFade,
       '--review-library-resting-opacity': '.78',
       '--review-library-resting-saturation': '.85',
+      transition: `--review-library-focus-reveal ${fadeTiming}`,
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
       '[data-court-art-hover] &': {
-        '--review-library-resting-focus': 'linear-gradient(black, black)',
+        '--review-library-focus-reveal': '100%',
         '--review-library-resting-opacity': '1',
         '--review-library-resting-saturation': '1',
       },
@@ -72,7 +83,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
     // so leaving mid-entrance would hide the floors at once.
     lowerFloors: {
       transition: crossfadeTransition,
-      '& > *': { animation: '$reviewLibraryFloorsAppear 1500ms ease-in-out' },
+      '& > *': { animation: `$reviewLibraryFloorsAppear ${fadeTiming}` },
       '&[inert]': { opacity: 0 },
       '@media (prefers-reduced-motion: reduce)': { transition: 'none', '& > *': { animation: 'none' } },
     },
@@ -85,7 +96,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
     restingArt: {
       opacity: 'var(--review-library-resting-opacity)',
       filter: 'saturate(var(--review-library-resting-saturation))',
-      transition: `${crossfadeTransition}, filter 1500ms ease-in-out`,
+      transition: `${crossfadeTransition}, filter ${fadeTiming}`,
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
     restingPainting: {
