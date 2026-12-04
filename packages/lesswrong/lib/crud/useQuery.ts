@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, use, useContext, useMemo, useRef, useSyncExternalStore } from "react";
+import { createContext, use, useContext, useId, useMemo, useRef, useSyncExternalStore } from "react";
 // eslint-disable-next-line no-restricted-imports
 import { useQuery as useQueryApollo, useSuspenseQuery as useSuspenseQueryApollo, useReadQuery as useReadQueryApollo, useBackgroundQuery as useBackgroundQueryApollo, useApolloClient, type SuspenseQueryHookFetchPolicy } from "@apollo/client/react";
 import { CombinedGraphQLErrors, NetworkStatus } from "@apollo/client";
@@ -121,6 +121,21 @@ function useHydrationWaitForInjectedKey(injectedKey: string, shouldWait: boolean
       use(promise);
     }
   }
+}
+
+/**
+ * On the client, apollo's `useQuery`, `useSuspenseQuery` and `useReadQuery`
+ * are wrapped by @apollo/client-react-streaming (`hookWrappers`), and that
+ * wrapper calls `useId` once per hook call. The server branches of our hooks
+ * never call apollo's hooks, so they call this instead.
+ *
+ * React derives the value of `useId` from the component's position in the
+ * tree, which includes whether each ancestor called `useId`. Without this,
+ * every `useId` in or below a component that runs a query returns a different
+ * value during SSR than during hydration.
+ */
+function useIdToMatchApolloClientHook() {
+  useId();
 }
 
 function replaceUndefinedForJsonStringify(value: any): any {
@@ -256,6 +271,7 @@ export const useQuery: typeof useQueryApollo = ((query: any, options?: UseQueryO
 
   // eslint-disable-next-line react-hooks/rules-of-hooks
   if (bundleIsServer) {
+    useIdToMatchApolloClientHook();
     const injectHTML = useInjectHTML();
     const ssrCache = useSsrQueryCache();
     const resolverContext = useSSRResolverContext();
@@ -570,6 +586,7 @@ export const useBackgroundQuery: typeof useBackgroundQueryApollo = ((query: any,
 export const useReadQuery: typeof useReadQueryApollo = ((queryRef: any) => {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   if (bundleIsServer) {
+    useIdToMatchApolloClientHook();
     const ssrCache = useSsrQueryCache();
     const injectedKey = (queryRef as LwSsrBackgroundQueryRef | undefined)?.__lwSsrInjectedKey;
     if (!injectedKey) {
