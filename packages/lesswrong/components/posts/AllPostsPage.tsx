@@ -63,7 +63,10 @@ const formatSort = (sorting: PostSortingMode) => {
   return isFriendlyUI() ? sort : `Sorted by ${sort}`;
 }
 
-const AllPostsPage = ({defaultHideSettings}: {defaultHideSettings?: boolean}) => {
+const AllPostsPage = ({defaultHideSettings, postsOnly = false}: {
+  defaultHideSettings?: boolean,
+  postsOnly?: boolean,
+}) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
@@ -136,6 +139,7 @@ const AllPostsPage = ({defaultHideSettings}: {defaultHideSettings?: boolean}) =>
               currentShowLowKarma,
               currentIncludeEvents,
               showSettings,
+              postsOnly,
             }}
           />
         </DeferRender>

@@ -32,7 +32,7 @@ function useDeepMemo<T>(value: T): T {
   return ref.current;
 }
 
-const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListParameters, dimWhenLoading, reverse, shortform, includeTags=true}: {
+const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListParameters, dimWhenLoading, reverse, shortform, includeTags=true, groupByPostType, showDivider}: {
   after: Date|string,
   before: Date|string,
   timeframe: TimeframeType,
@@ -42,6 +42,8 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
   reverse?: boolean,
   shortform: PostsTimeBlockShortformOption,
   includeTags: boolean,
+  groupByPostType?: boolean,
+  showDivider?: boolean,
 }) => {
   const classes = useStyles(styles);
   const { timezone } = useTimezone();
@@ -120,6 +122,8 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
           isMostRecent={date === dates[0]}
           shortform={shortform}
           includeTags={includeTags}
+          groupByPostType={groupByPostType}
+          showDivider={showDivider}
         />
       })}
       {renderLoadMoreTimeBlocks &&

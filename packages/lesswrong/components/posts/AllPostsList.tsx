@@ -27,6 +27,7 @@ const AllPostsList = ({
   currentShowLowKarma,
   currentIncludeEvents,
   showSettings,
+  postsOnly,
 }: {
   currentTimeframe: string,
   currentFilter: string,
@@ -34,6 +35,7 @@ const AllPostsList = ({
   currentShowLowKarma: boolean,
   currentIncludeEvents: boolean,
   showSettings: boolean,
+  postsOnly: boolean,
 }) => {
   const {timezone} = useTimezone();
   const {query} = useLocation();
@@ -49,7 +51,6 @@ const AllPostsList = ({
     after: query.after,
     before: query.before,
     requiredUnnominated: query.unnominated === 'true',
-    requiredFrontpage: query.frontpage === 'true',
   };
   if (currentTimeframe === "allTime") {
     return (
@@ -142,8 +143,10 @@ const AllPostsList = ({
             after={after}
             before={before}
             reverse={query.reverse === "true"}
-            shortform={query.includeShortform === "false" ? "none" : shortform}
-            includeTags={!hideTags}
+            shortform={postsOnly || query.includeShortform === "false" ? "none" : shortform}
+            includeTags={!postsOnly && !hideTags}
+            groupByPostType={!postsOnly}
+            showDivider={!postsOnly}
           />
         </AllowHidingFrontPagePostsContext.Provider>
       </AnalyticsContext>

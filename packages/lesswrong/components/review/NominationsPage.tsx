@@ -32,14 +32,11 @@ const styles = defineStyles("NominationsPage", (theme: ThemeType) => ({
       marginBottom: 10,
     }
   },
-  tabsContainer: {
-    paddingTop: 20,
+  root: {
     backgroundColor: theme.palette.background.translucentBackground,
   },
-  content: {
-    backgroundColor: theme.palette.background.translucentBackground,
-    marginTop: -24,
-    paddingTop: 24,
+  tabsContainer: {
+    paddingTop: 20,
   },
   tab: {
     fontSize: 14,
@@ -56,21 +53,19 @@ const styles = defineStyles("NominationsPage", (theme: ThemeType) => ({
     textAlign: 'center'
   },
   allPosts: {
-    paddingTop: 24,
-    marginTop: -24,
-    backgroundColor: theme.palette.background.translucentBackground,
+    // Keeps the list's margins inside the tab's background
+    display: 'flow-root',
     '& .SectionTitle-children': {
       position: 'relative',
       left: -36
     },
-    '& .SectionTitle-root, .PostsTimeBlock-root > a, .PostsTimeBlock-frontpageSubtitle': {
+    '& .SectionTitle-root, .PostsTimeBlock-root > a': {
       position: 'relative',
       left: 12
   }
   },
   externalPostImporter: {
     paddingTop: 24,
-    backgroundColor: theme.palette.background.translucentBackground
   },
   divider: {
     marginRight: 36
@@ -110,7 +105,7 @@ const NominationsPage = ({reviewYear}: { reviewYear: ReviewYear }) => {
   const activeTab = query.tab || 'votes'
 
   return <AnalyticsContext pageContext="nominationPage">
-    <SingleColumnSection>
+    <SingleColumnSection className={classes.root}>
       <div className={classes.tabsContainer}> 
         <Tabs
           value={activeTab}
@@ -146,29 +141,27 @@ const NominationsPage = ({reviewYear}: { reviewYear: ReviewYear }) => {
         </Tabs>
       </div>
       {activeTab === 'all' && <div className={classes.allPosts}>
-        <AllPostsPage defaultHideSettings/>
+        <AllPostsPage defaultHideSettings postsOnly/>
       </div>}
       {activeTab === 'submitlinkposts' && <div className={classes.externalPostImporter}>
         <ExternalPostImporter />
       </div>}
-      <div className={classes.content}>
-        {(activeTab === 'votes') && <>
-          <SectionTitle title={`Your Strong Upvotes for posts from ${reviewYear}`} titleClassName={classes.title}/>
-          <PostsByVoteWrapper voteType="bigUpvote" year={reviewYear}/>
-          <SectionTitle title={`Your Upvotes for posts from ${reviewYear}`} titleClassName={classes.title}/>
-          <PostsByVoteWrapper voteType="smallUpvote" year={reviewYear}/>
-        </>}
+      {(activeTab === 'votes') && <>
+        <SectionTitle title={`Your Strong Upvotes for posts from ${reviewYear}`} titleClassName={classes.title}/>
+        <PostsByVoteWrapper voteType="bigUpvote" year={reviewYear}/>
+        <SectionTitle title={`Your Upvotes for posts from ${reviewYear}`} titleClassName={classes.title}/>
+        <PostsByVoteWrapper voteType="smallUpvote" year={reviewYear}/>
+      </>}
 
-        {activeTab === 'comments' && <>
-          <SectionTitle title={`Posts from ${reviewYear} you've commented on`} titleClassName={classes.title}/>
-          <PostsListUserCommentedOn filter={{startDate, endDate, showEvents: false}} sort={{karma: true}}/>
-        </>}
+      {activeTab === 'comments' && <>
+        <SectionTitle title={`Posts from ${reviewYear} you've commented on`} titleClassName={classes.title}/>
+        <PostsListUserCommentedOn filter={{startDate, endDate, showEvents: false}} sort={{karma: true}}/>
+      </>}
 
-        {activeTab === 'read' && <>
-          <SectionTitle title={`Posts from ${reviewYear} you've read`} titleClassName={classes.title}/>
-          <ReadHistoryTab groupByDate={false} filter={{startDate, endDate, showEvents: false}} sort={{karma: true}}/>
-        </>}
-      </div>
+      {activeTab === 'read' && <>
+        <SectionTitle title={`Posts from ${reviewYear} you've read`} titleClassName={classes.title}/>
+        <ReadHistoryTab groupByDate={false} filter={{startDate, endDate, showEvents: false}} sort={{karma: true}}/>
+      </>}
     </SingleColumnSection>
   </AnalyticsContext>
 }
