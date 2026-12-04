@@ -1,12 +1,11 @@
 import { PostAnalyticsResult } from "../../components/hooks/usePostAnalytics";
-import { environmentDescriptionSetting, isEAForum } from "../../lib/instanceSettings";
-import { getAnalyticsConnection, getAnalyticsConnectionOrThrow } from "../analytics/postgresConnection";
-import { getReviewStart, REVIEW_YEAR } from "@/lib/reviewUtils";
+import { isEAForum } from "../../lib/instanceSettings";
+import { getAnalyticsConnection } from "../analytics/postgresConnection";
 import  camelCase  from "lodash/camelCase";
 import { canUserEditPostMetadata } from "../../lib/collections/posts/helpers";
 import { AnalyticsSeriesValue, MultiPostAnalyticsResult, PostAnalytics2Result } from "../../components/hooks/useAnalytics";
 import Posts from "../../server/collections/posts/collection";
-import { userIsAdmin, userIsAdminOrMod } from "../../lib/vulcan-users/permissions";
+import { userIsAdminOrMod } from "../../lib/vulcan-users/permissions";
 import moment from "moment";
 import groupBy from "lodash/groupBy";
 import { generateDateSeries } from "../../lib/helpers";
@@ -171,74 +170,14 @@ export const analyticsGraphQLTypeDefs = gql`
     karma: Int
     comments: Int
   }
-  type ReviewLibraryTargetAnalytics {
-    target: String!
-    hovers: Int!
-    clicks: Int!
-  }
-  type ReviewLibraryAnalytics {
-    targets: [ReviewLibraryTargetAnalytics!]!
-    gamePlayers: Int!
-    gameSeconds: Int!
-  }
   extend type Query {
-    ReviewLibraryAnalytics: ReviewLibraryAnalytics!
     PostAnalytics(postId: String!): PostAnalyticsResult!
     MultiPostAnalytics(userId: String, postIds: [String], sortBy: String, desc: Boolean, limit: Int): MultiPostAnalyticsResult!
     AnalyticsSeries(userId: String, postIds: [String], startDate: Date, endDate: Date): [AnalyticsSeriesValue]
   }
 `
 
-interface ReviewLibraryTargetAnalytics {
-  target: string
-  hovers: number
-  clicks: number
-}
-
-interface ReviewLibraryGameAnalytics {
-  gamePlayers: number
-  gameSeconds: number
-}
-
 export const analyticsGraphQLQueries = {
-  async ReviewLibraryAnalytics(
-    root: void,
-    args: {},
-    context: ResolverContext
-  ): Promise<ReviewLibraryGameAnalytics & { targets: ReviewLibraryTargetAnalytics[] }> {
-    if (!userIsAdmin(context.currentUser)) throw new Error("Permission denied");
-    const postgres = getAnalyticsConnectionOrThrow();
-    const queryVars = {
-      since: getReviewStart(REVIEW_YEAR).toDate(),
-      environment: environmentDescriptionSetting.get(context.forumType),
-    };
-    const [targets, game] = await Promise.all([
-      postgres.any<ReviewLibraryTargetAnalytics>(`
-        -- analyticsResolvers.ReviewLibraryAnalytics targets
-        SELECT
-          event->>'reviewLibraryTarget' AS target,
-          COUNT(*) FILTER (WHERE event_type = 'hoverEventTriggered' AND event->>'hoverEventType' IS NULL)::INTEGER AS hovers,
-          COUNT(*) FILTER (WHERE event_type = 'linkClicked')::INTEGER AS clicks
-        FROM raw
-        WHERE timestamp >= $(since)
-          AND environment = $(environment)
-          AND event_type IN ('hoverEventTriggered', 'linkClicked')
-          AND event->>'reviewLibraryTarget' IS NOT NULL
-        GROUP BY 1
-      `, queryVars),
-      postgres.one<ReviewLibraryGameAnalytics>(`
-        -- analyticsResolvers.ReviewLibraryAnalytics game
-        SELECT
-          COUNT(DISTINCT event->>'userId')::INTEGER AS "gamePlayers",
-          COALESCE(SUM((event->>'increment')::INTEGER), 0)::INTEGER AS "gameSeconds"
-        FROM raw
-        WHERE timestamp >= $(since)
-          AND environment = $(environment)
-          AND event_type = 'reviewLibraryGameTimer'
-      `, queryVars),
-    ]);
-    return { targets, ...game };
-  },
   async PostAnalytics(
     root: void,
     { postId }: { postId: string },

@@ -9847,7 +9847,6 @@ export type Query = {
   RecombeeHybridPosts: Maybe<RecombeeHybridPostsResult>;
   RecombeeLatestPosts: Maybe<RecombeeLatestPostsResult>;
   Recommendations: Maybe<Array<Post>>;
-  ReviewLibraryAnalytics: ReviewLibraryAnalytics;
   ReviewResultsTableData: Maybe<ReviewResultsTableData>;
   RevisionsDiff: Maybe<Scalars['String']['output']>;
   RssPostChanges: RssPostChangeInfo;
@@ -11865,20 +11864,6 @@ export type ReviewGroup =
   | 'newContent'
   | 'snoozeExpired'
   | 'unknown';
-
-export type ReviewLibraryAnalytics = {
-  __typename?: 'ReviewLibraryAnalytics';
-  gamePlayers: Scalars['Int']['output'];
-  gameSeconds: Scalars['Int']['output'];
-  targets: Array<ReviewLibraryTargetAnalytics>;
-};
-
-export type ReviewLibraryTargetAnalytics = {
-  __typename?: 'ReviewLibraryTargetAnalytics';
-  clicks: Scalars['Int']['output'];
-  hovers: Scalars['Int']['output'];
-  target: Scalars['String']['output'];
-};
 
 export type ReviewResultsPostEntry = {
   __typename?: 'ReviewResultsPostEntry';
@@ -17874,6 +17859,13 @@ export type AiDigestEmailSamplePreviewQueryQueryVariables = Exact<{
 
 export type AiDigestEmailSamplePreviewQueryQuery = { __typename?: 'Query', AiDigestEmailSamplePreview: { __typename?: 'AiDigestEmailSamplePreview', durationMs: number, email: { __typename?: 'EmailPreview', to: string | null, subject: string, html: string | null, text: string | null }, calls: Array<{ __typename?: 'AiDigestModelCall', purpose: string, modelId: string, promptVersion: string, systemPrompt: string, prompt: string, inputTokenCount: number | null, outputTokenCount: number | null, uncachedInputTokenCount: number | null, cacheReadInputTokenCount: number | null, cacheWriteInputTokenCount: number | null, costUsd: number | null, toolCalls: Array<{ __typename?: 'AiDigestToolCall', toolName: string, input: string }> }> } };
 
+export type SendEmailPreviewToSelfMutationVariables = Exact<{
+  input: AdminSendTestEmailInput;
+}>;
+
+
+export type SendEmailPreviewToSelfMutation = { __typename?: 'Mutation', adminSendTestEmail: { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string } };
+
 export type EmailPreviewQueryQueryVariables = Exact<{
   notificationIds?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>> | InputMaybe<Scalars['String']['input']>>;
   postId?: InputMaybe<Scalars['String']['input']>;
@@ -17881,13 +17873,6 @@ export type EmailPreviewQueryQueryVariables = Exact<{
 
 
 export type EmailPreviewQueryQuery = { __typename?: 'Query', EmailPreview: Array<{ __typename?: 'EmailPreview', to: string | null, subject: string, html: string | null, text: string | null } | null> | null };
-
-export type SendEmailPreviewToSelfMutationVariables = Exact<{
-  input: AdminSendTestEmailInput;
-}>;
-
-
-export type SendEmailPreviewToSelfMutation = { __typename?: 'Mutation', adminSendTestEmail: { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string } };
 
 export type multiNotificationNotificationsListQueryQueryVariables = Exact<{
   selector?: InputMaybe<NotificationSelector>;
@@ -19508,11 +19493,6 @@ export type petrovDayLaunchResolversQueryVariables = Exact<{ [key: string]: neve
 
 
 export type petrovDayLaunchResolversQuery = { __typename?: 'Query', PetrovDayCheckIfIncoming: { __typename?: 'PetrovDayCheckIfIncomingData', launched: boolean | null, createdAt: string | null } | null };
-
-export type ReviewLibraryAnalyticsQueryQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type ReviewLibraryAnalyticsQueryQuery = { __typename?: 'Query', ReviewLibraryAnalytics: { __typename?: 'ReviewLibraryAnalytics', gamePlayers: number, gameSeconds: number, targets: Array<{ __typename?: 'ReviewLibraryTargetAnalytics', target: string, hovers: number, clicks: number }> } };
 
 export type reviewLibraryWrittenReviewCountQueryQueryVariables = Exact<{
   selector?: InputMaybe<CommentSelector>;
@@ -24507,8 +24487,8 @@ export const DigestPreviewReaderQueryDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"
 export const AiDigestEmailSamplesQueryDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"AiDigestEmailSamplesQuery"),[_o12(_1055,_1648,_1059),_1119],_o5(_7,[_o7(_8,_1259,[_o8(_611,_1069,_o14(_1067,[_o8(_1068,_1260,_o14(_1067,[_o8(_1068,_1261,_1648)]))])),_1122,_1254],_1262)])),_77]) as unknown as DocumentNode<AiDigestEmailSamplesQueryQuery, AiDigestEmailSamplesQueryQueryVariables>;
 export const ClearAiDigestEmailSampleHistoryMutationDocument = _o1(_1,[_o11(_1053,_1054,_o3(_3,"ClearAiDigestEmailSampleHistoryMutation"),[_1640,_1274],_o5(_7,[_o10(_8,_1275,[_1644,_1276])]))]) as unknown as DocumentNode<ClearAiDigestEmailSampleHistoryMutationMutation, ClearAiDigestEmailSampleHistoryMutationMutationVariables>;
 export const AiDigestEmailSamplePreviewQueryDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"AiDigestEmailSamplePreviewQuery"),_1265,_o5(_7,[_o7(_8,_o3(_3,"AiDigestEmailSamplePreview"),[_o8(_611,_1263,_1264)],_o5(_7,[_o6(_8,_447,_1649),_529,_o6(_8,_o3(_3,"calls"),_o5(_7,[_o4(_8,_o3(_3,"purpose")),_1626,_o4(_8,_o3(_3,"promptVersion")),_477,_o4(_8,_1650),_o4(_8,_o3(_3,"inputTokenCount")),_o4(_8,_o3(_3,"outputTokenCount")),_o4(_8,_o3(_3,"uncachedInputTokenCount")),_o4(_8,_o3(_3,"cacheReadInputTokenCount")),_o4(_8,_o3(_3,"cacheWriteInputTokenCount")),_o4(_8,_o3(_3,"costUsd")),_o6(_8,_o3(_3,"toolCalls"),_o5(_7,[_471,_o4(_8,_1066)]))]))]))]))]) as unknown as DocumentNode<AiDigestEmailSamplePreviewQueryQuery, AiDigestEmailSamplePreviewQueryQueryVariables>;
-export const EmailPreviewQueryDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"EmailPreviewQuery"),[_o12(_1055,_1652,_1494),_1177],_o5(_7,[_o7(_8,_o3(_3,"EmailPreview"),[_o8(_611,_1651,_1652),_918],_1649)]))]) as unknown as DocumentNode<EmailPreviewQueryQuery, EmailPreviewQueryQueryVariables>;
 export const SendEmailPreviewToSelfDocument = _o1(_1,[_o11(_1053,_1054,_o3(_3,"SendEmailPreviewToSelf"),_1229,_o5(_7,[_o7(_8,_1230,_1228,_o5(_7,[_1231,_88,_448]))]))]) as unknown as DocumentNode<SendEmailPreviewToSelfMutation, SendEmailPreviewToSelfMutationVariables>;
+export const EmailPreviewQueryDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"EmailPreviewQuery"),[_o12(_1055,_1652,_1494),_1177],_o5(_7,[_o7(_8,_o3(_3,"EmailPreview"),[_o8(_611,_1651,_1652),_918],_1649)]))]) as unknown as DocumentNode<EmailPreviewQueryQuery, EmailPreviewQueryQueryVariables>;
 export const multiNotificationNotificationsListQueryDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"multiNotificationNotificationsListQuery"),[_o12(_1055,_1124,_o4(_5,_o3(_3,"NotificationSelector"))),_1119,_1192],_o5(_7,[_o7(_8,_o3(_3,"notifications"),_1194,_o5(_7,[_o6(_8,_1091,_o5(_7,[_o4(_25,_531)])),_861]))])),_536]) as unknown as DocumentNode<multiNotificationNotificationsListQueryQuery, multiNotificationNotificationsListQueryQueryVariables>;
 export const NotificationsMenuButtonDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"NotificationsMenuButton"),_1293,_1653),_943]) as unknown as DocumentNode<NotificationsMenuButtonQuery, NotificationsMenuButtonQueryVariables>;
 export const TagRelNotificationItemDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"TagRelNotificationItem"),_1293,_1654),_391,_154,_401,_23,_135,_62,_144,_180,_188,_194,_1028]) as unknown as DocumentNode<TagRelNotificationItemQuery, TagRelNotificationItemQueryVariables>;
@@ -24672,7 +24652,6 @@ export const createRSSFeedNewFeedButtonDocument = _o1(_1,[_o11(_1053,_1054,_o3(_
 export const HomepageCommunityMapDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"HomepageCommunityMap"),_1293,_1539),_23,_135,_62,_144,_154,_180,_188,_194]) as unknown as DocumentNode<HomepageCommunityMapQuery, HomepageCommunityMapQueryVariables>;
 export const launchPetrovMissileDocument = _o1(_1,[_o11(_1053,_1054,_o3(_3,"launchPetrovMissile"),[_o12(_1055,_1852,_1058)],_o5(_7,[_o7(_8,_o3(_3,"PetrovDayLaunchMissile"),[_o8(_611,_1851,_1852)],_o5(_7,[_o4(_8,_1851)]))]))]) as unknown as DocumentNode<launchPetrovMissileMutation, launchPetrovMissileMutationVariables>;
 export const petrovDayLaunchResolversDocument = _o1(_1,[_o18(_1053,_472,_o3(_3,"petrovDayLaunchResolvers"),_o5(_7,[_o6(_8,_o3(_3,"PetrovDayCheckIfIncoming"),_o5(_7,[_o4(_8,_o3(_3,"launched")),_48]))]))]) as unknown as DocumentNode<petrovDayLaunchResolversQuery, petrovDayLaunchResolversQueryVariables>;
-export const ReviewLibraryAnalyticsQueryDocument = _o1(_1,[_o18(_1053,_472,_o3(_3,"ReviewLibraryAnalyticsQuery"),_o5(_7,[_o6(_8,_o3(_3,"ReviewLibraryAnalytics"),_o5(_7,[_o6(_8,_o3(_3,"targets"),_o5(_7,[_o4(_8,_o3(_3,"target")),_o4(_8,_o3(_3,"hovers")),_o4(_8,_o3(_3,"clicks"))])),_o4(_8,_o3(_3,"gamePlayers")),_o4(_8,_o3(_3,"gameSeconds"))]))]))]) as unknown as DocumentNode<ReviewLibraryAnalyticsQueryQuery, ReviewLibraryAnalyticsQueryQueryVariables>;
 export const reviewLibraryWrittenReviewCountQueryDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"reviewLibraryWrittenReviewCountQuery"),_1199,_o5(_7,[_o7(_8,_936,_1194,_1853)]))]) as unknown as DocumentNode<reviewLibraryWrittenReviewCountQueryQuery, reviewLibraryWrittenReviewCountQueryQueryVariables>;
 export const reviewLibraryReviewVoteCountQueryDocument = _o1(_1,[_o11(_1053,_472,_o3(_3,"reviewLibraryReviewVoteCountQuery"),_1818,_o5(_7,[_o7(_8,_1510,_1194,_1853)]))]) as unknown as DocumentNode<reviewLibraryReviewVoteCountQueryQuery, reviewLibraryReviewVoteCountQueryQueryVariables>;
 export const meetupMonthQueryDocument = _o1(_1,[_o18(_1053,_472,_o3(_3,"meetupMonthQuery"),_o5(_7,[_o7(_8,_o3(_3,"HomepageCommunityEvents"),[_o8(_611,_858,_o3(_1103,"500"))],_o5(_7,[_o6(_8,_1086,_o5(_7,[_10,_954,_956,_115]))]))]))]) as unknown as DocumentNode<meetupMonthQueryQuery, meetupMonthQueryQueryVariables>;

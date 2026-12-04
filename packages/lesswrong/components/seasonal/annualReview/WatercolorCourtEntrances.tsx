@@ -4,7 +4,6 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
 import { REVIEW_YEAR } from '@/lib/reviewUtils';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
-import { ReviewLibraryAnalyticsBadge } from './ReviewLibraryAnalytics';
 import { courtBandStyle, watercolorCourtsPainting, type PaintedFloor } from './watercolorCourtsPainting';
 import { foundationPaperInset, foundationSourceWidth, foundationStairs, watercolorCourtFoundations } from './watercolorCourtFoundations';
 
@@ -221,22 +220,16 @@ export default function WatercolorCourtEntrances({year, panelHeight, participati
   foundations: boolean
 }) {
   const classes = useStyles(styles);
-  const panelStairs = foundations ? foundationStairs : towerStairs;
-  const panelWidth = foundations ? watercolorCourtFoundations.width : watercolorCourtsPainting.width;
+  const panelStairs = foundations ? foundationStairs : stairs;
   return <>
     {year === REVIEW_YEAR && <CourtRegion region={tables} panelHeight={panelHeight} className={classNames(classes.region, classes.table)}>
       <Link to={participation.href} aria-label={participation.label} onClick={participation.onClick} />
     </CourtRegion>}
-    {panelStairs.filter(stair => stair.year === year).map(stair => {
-      const analyticsTarget = `${stair.year}:${stair.run}`;
-      const badgeStyle = {top: `${100 * stair.top / panelHeight}%`, left: `${100 * stair.left / panelWidth}%`};
-      return <React.Fragment key={stair.top}>
-        <CourtRegion region={stair} panelHeight={panelHeight} panelWidth={panelWidth}
-          className={classes.region} stairRun={stair.run}>
-          <ReviewLibraryExplore floor={stair.year} analyticsTarget={analyticsTarget} />
-        </CourtRegion>
-        <ReviewLibraryAnalyticsBadge target={analyticsTarget} style={badgeStyle} />
-      </React.Fragment>;
-    })}
+    {panelStairs.filter(stair => stair.year === year).map(stair =>
+      <CourtRegion key={stair.top} region={stair} panelHeight={panelHeight}
+        panelWidth={foundations ? watercolorCourtFoundations.width : watercolorCourtsPainting.width}
+        className={classes.region} stairRun={stair.run}>
+        <ReviewLibraryExplore floor={stair.year} />
+      </CourtRegion>)}
   </>;
 }

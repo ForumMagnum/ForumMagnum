@@ -7748,7 +7748,6 @@ type Query = {
   RecombeeHybridPosts?: Maybe<RecombeeHybridPostsResult>;
   RecombeeLatestPosts?: Maybe<RecombeeLatestPostsResult>;
   Recommendations?: Maybe<Array<Post>>;
-  ReviewLibraryAnalytics: ReviewLibraryAnalytics;
   ReviewResultsTableData?: Maybe<ReviewResultsTableData>;
   RevisionsDiff?: Maybe<Scalars['String']['output']>;
   RssPostChanges: RssPostChangeInfo;
@@ -9766,20 +9765,6 @@ type ReviewGroup =
   | 'newContent'
   | 'snoozeExpired'
   | 'unknown';
-
-type ReviewLibraryAnalytics = {
-  __typename?: 'ReviewLibraryAnalytics';
-  gamePlayers: Scalars['Int']['output'];
-  gameSeconds: Scalars['Int']['output'];
-  targets: Array<ReviewLibraryTargetAnalytics>;
-};
-
-type ReviewLibraryTargetAnalytics = {
-  __typename?: 'ReviewLibraryTargetAnalytics';
-  clicks: Scalars['Int']['output'];
-  hovers: Scalars['Int']['output'];
-  target: Scalars['String']['output'];
-};
 
 type ReviewResultsPostEntry = {
   __typename?: 'ReviewResultsPostEntry';
@@ -17661,6 +17646,18 @@ type AiDigestEmailSamplePreviewQueryQueryVariables = Exact<{
 
 type AiDigestEmailSamplePreviewQueryQuery = AiDigestEmailSamplePreviewQueryQuery_Query;
 
+type SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult = { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string };
+
+type SendEmailPreviewToSelfMutation_Mutation = { __typename?: 'Mutation', adminSendTestEmail: SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult };
+
+
+type SendEmailPreviewToSelfMutationVariables = Exact<{
+  input: AdminSendTestEmailInput;
+}>;
+
+
+type SendEmailPreviewToSelfMutation = SendEmailPreviewToSelfMutation_Mutation;
+
 type EmailPreviewQueryQuery_EmailPreview_EmailPreview = { __typename?: 'EmailPreview', to: string | null, subject: string, html: string | null, text: string | null };
 
 type EmailPreviewQueryQuery_Query = { __typename?: 'Query', EmailPreview: Array<EmailPreviewQueryQuery_EmailPreview_EmailPreview | null> | null };
@@ -17673,18 +17670,6 @@ type EmailPreviewQueryQueryVariables = Exact<{
 
 
 type EmailPreviewQueryQuery = EmailPreviewQueryQuery_Query;
-
-type SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult = { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string };
-
-type SendEmailPreviewToSelfMutation_Mutation = { __typename?: 'Mutation', adminSendTestEmail: SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult };
-
-
-type SendEmailPreviewToSelfMutationVariables = Exact<{
-  input: AdminSendTestEmailInput;
-}>;
-
-
-type SendEmailPreviewToSelfMutation = SendEmailPreviewToSelfMutation_Mutation;
 
 type multiNotificationNotificationsListQueryQuery_notifications_MultiNotificationOutput_results_Notification = (
   { __typename?: 'Notification' }
@@ -20380,18 +20365,6 @@ type petrovDayLaunchResolversQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 type petrovDayLaunchResolversQuery = petrovDayLaunchResolversQuery_Query;
-
-type ReviewLibraryAnalyticsQueryQuery_ReviewLibraryAnalytics_ReviewLibraryAnalytics_targets_ReviewLibraryTargetAnalytics = { __typename?: 'ReviewLibraryTargetAnalytics', target: string, hovers: number, clicks: number };
-
-type ReviewLibraryAnalyticsQueryQuery_ReviewLibraryAnalytics_ReviewLibraryAnalytics = { __typename?: 'ReviewLibraryAnalytics', gamePlayers: number, gameSeconds: number, targets: Array<ReviewLibraryAnalyticsQueryQuery_ReviewLibraryAnalytics_ReviewLibraryAnalytics_targets_ReviewLibraryTargetAnalytics> };
-
-type ReviewLibraryAnalyticsQueryQuery_Query = { __typename?: 'Query', ReviewLibraryAnalytics: ReviewLibraryAnalyticsQueryQuery_ReviewLibraryAnalytics_ReviewLibraryAnalytics };
-
-
-type ReviewLibraryAnalyticsQueryQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-type ReviewLibraryAnalyticsQueryQuery = ReviewLibraryAnalyticsQueryQuery_Query;
 
 type reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string };
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnalyticsContext } from '@/lib/analyticsEvents';
+import { AnalyticsContext, useTracking } from '@/lib/analyticsEvents';
 import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { allPostsParams } from '@/lib/collections/posts/helpers';
 import qs from 'qs';
@@ -18,7 +18,6 @@ import { breakpoints } from '@/lib/breakpoints';
 import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
 import ReviewLibraryPainting, { REVIEW_LIBRARY_MIN_WIDTH } from './ReviewLibraryPainting';
 import { ReviewLibraryGameProvider, useLibraryGameOpen } from './ReviewLibraryExplore';
-import { ReviewLibraryAnalyticsControls, ReviewLibraryAnalyticsProvider } from './ReviewLibraryAnalytics';
 
 const writtenReviewCountQuery = gql(`
   query reviewLibraryWrittenReviewCountQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -306,20 +305,27 @@ function ReviewLibraryRail({phase}: {phase: ReviewLibraryPhase}) {
   const courts = useCourtsReveal(useLibraryGameOpen());
   const config = phases[phase];
   const {Progress} = config;
+  const { captureEvent } = useTracking({eventType: 'reviewLibraryInteraction'});
   function participate(event: React.MouseEvent<HTMLAnchorElement>) {
     if (currentUser) return;
     event.preventDefault();
     openDialog({ name: 'LoginPopup', contents: ({onClose}) => <LoginPopup onClose={onClose} /> });
   }
+  function trackLink(event: React.MouseEvent) {
+    const link = event.target instanceof Element ? event.target.closest('a') : null;
+    const stillInsideLink = event.relatedTarget instanceof Node && !!link?.contains(event.relatedTarget);
+    if (!link || stillInsideLink) return;
+    captureEvent(undefined, {action: event.type, href: link.getAttribute('href'), label: link.getAttribute('aria-label') ?? link.textContent});
+  }
   return <AnalyticsContext pageSectionContext="ReviewLibraryBanner">
-    <aside ref={courts.rail} className={classes.rail} aria-label="The LessWrong Review library">
+    <aside ref={courts.rail} className={classes.rail} aria-label="The LessWrong Review library"
+      onMouseOver={trackLink} onClickCapture={trackLink}>
       <header className={classes.intro}>
         <h2 className={classes.title}><Link className={classes.titleLink} to={reviewPostPath}>The LessWrong Review</Link></h2>
         <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
           <SuspenseWrapper name="ReviewLibraryProgress"><Progress /></SuspenseWrapper>
           <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
         </LWTooltip>
-        <ReviewLibraryAnalyticsControls />
       </header>
       <div className={classes.library}>
         <ReviewLibraryPainting revealed={courts.revealed} retained={courts.retained} showFoundations={courts.visited}
@@ -333,8 +339,6 @@ export default function ReviewLibraryBanner({phase}: {phase: ReviewLibraryPhase}
   const wideEnough = useIsAboveScreenWidth(REVIEW_LIBRARY_MIN_WIDTH);
   if (!wideEnough) return null;
   return <ReviewLibraryGameProvider>
-    <ReviewLibraryAnalyticsProvider>
-      <ReviewLibraryRail phase={phase} />
-    </ReviewLibraryAnalyticsProvider>
+    <ReviewLibraryRail phase={phase} />
   </ReviewLibraryGameProvider>;
 }

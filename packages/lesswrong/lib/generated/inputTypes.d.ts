@@ -15,7 +15,6 @@ interface Query {
   CommentEmbeddingSimilaritySearch: Array<Comment>;
   CommentsWithReacts: CommentsWithReactsResult | null;
   PopularComments: PopularCommentsResult | null;
-  ReviewLibraryAnalytics: ReviewLibraryAnalytics;
   PostAnalytics: PostAnalyticsResult;
   MultiPostAnalytics: MultiPostAnalyticsResult;
   AnalyticsSeries: Array<AnalyticsSeriesValue | null> | null;
@@ -821,18 +820,6 @@ interface AnalyticsSeriesValue {
   reads: number | null;
   karma: number | null;
   comments: number | null;
-}
-
-interface ReviewLibraryTargetAnalytics {
-  target: string;
-  hovers: number;
-  clicks: number;
-}
-
-interface ReviewLibraryAnalytics {
-  targets: Array<ReviewLibraryTargetAnalytics>;
-  gamePlayers: number;
-  gameSeconds: number;
 }
 
 interface ArbitalPageData {
@@ -9725,8 +9712,6 @@ interface GraphQLTypeMap {
   PostAnalytics2Result: PostAnalytics2Result;
   MultiPostAnalyticsResult: MultiPostAnalyticsResult;
   AnalyticsSeriesValue: AnalyticsSeriesValue;
-  ReviewLibraryTargetAnalytics: ReviewLibraryTargetAnalytics;
-  ReviewLibraryAnalytics: ReviewLibraryAnalytics;
   ArbitalPageData: ArbitalPageData;
   CrossSiteLinkPreviewData: CrossSiteLinkPreviewData;
   ElicitUser: ElicitUser;
