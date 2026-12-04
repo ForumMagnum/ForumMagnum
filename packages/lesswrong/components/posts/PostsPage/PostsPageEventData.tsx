@@ -19,6 +19,7 @@ import EventTime from "../../localGroups/EventTime";
 import SmallMapPreview from "../../localGroups/SmallMapPreview";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PostsPageEventData", (theme: ThemeType) => ({
   metadata: {
@@ -28,7 +29,7 @@ const styles = defineStyles("PostsPageEventData", (theme: ThemeType) => ({
     marginTop: 16,
     color: theme.palette.text.dim,
     fontFamily: theme.palette.fonts.sansSerifStack,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'block',
     },
   },
@@ -72,7 +73,7 @@ const styles = defineStyles("PostsPageEventData", (theme: ThemeType) => ({
   onlineEventCTA: {
     flex: 'none',
     margin: '0 24px',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       margin: '20px 0 0 12px',
     },
   },
@@ -93,7 +94,7 @@ const styles = defineStyles("PostsPageEventData", (theme: ThemeType) => ({
     flex: 'none',
     width: 300,
     marginLeft: 10,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginLeft: 0,
       marginTop: 20
     },

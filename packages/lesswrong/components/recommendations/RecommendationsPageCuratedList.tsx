@@ -9,6 +9,7 @@ import SectionTitle from "../common/SectionTitle";
 import SunshineCuratedSuggestionsList from "../sunshineDashboard/SunshineCuratedSuggestionsList";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('RecommendationsPageCuratedList', (theme: ThemeType) => ({
   curated: {
@@ -16,7 +17,7 @@ const styles = defineStyles('RecommendationsPageCuratedList', (theme: ThemeType)
     right: 0,
     top: 65,
     width: 210,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       display: "none"
     }
   }

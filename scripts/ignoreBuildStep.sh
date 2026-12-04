@@ -14,9 +14,9 @@ fi
 
 # Check if this is a pull request deployment
 if [ -z "$VERCEL_GIT_PULL_REQUEST_ID" ]; then
-  # Check if branch name contains "preview" or "cursor/"
-  if [[ "$VERCEL_GIT_COMMIT_REF" == *"preview"* ]] || [[ "$VERCEL_GIT_COMMIT_REF" == *"cursor/"* ]]; then
-    echo "✓ Branch name contains 'preview' or 'cursor/' - Build will proceed"
+  # Check if branch name contains "preview" or "cursor/", or starts with "bugbot-"
+  if [[ "$VERCEL_GIT_COMMIT_REF" == *"preview"* ]] || [[ "$VERCEL_GIT_COMMIT_REF" == *"cursor/"* ]] || [[ "$VERCEL_GIT_COMMIT_REF" == "bugbot-"* ]]; then
+    echo "✓ Branch name contains 'preview' or 'cursor/', or starts with 'bugbot-' - Build will proceed"
     echo "✓ Branch: $VERCEL_GIT_COMMIT_REF"
     exit 1
   fi

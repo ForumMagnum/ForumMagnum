@@ -16,6 +16,7 @@ import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndic
 import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
 import { getDisplayedReasonForGroupAssignment } from './groupings';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   root: {
@@ -24,20 +25,20 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     flexDirection: 'column',
     height: '100%',
     width: '100%',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       overflowY: 'auto',
     },
   },
   contentSection: {
     display: 'grid',
     gridTemplateColumns: '300px 1fr 1fr 400px',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gridTemplateColumns: 'minmax(0, 1fr)',
     },
   },
   mobileUserHeader: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...theme.typography.commentStyle,
       display: 'flex',
       flexWrap: 'wrap',
@@ -60,7 +61,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     display: 'flex',
     flexDirection: 'column',
     height: 'calc(100vh - 64px)',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       order: 1,
       height: 'auto',
       borderRight: 'none',
@@ -72,7 +73,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     borderRight: theme.palette.border.normal,
     height: 'calc(100vh - 64px)',
     ...prettyScrollbars(theme),
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       height: 'auto',
       borderRight: 'none',
       borderBottom: theme.palette.border.normal,
@@ -82,12 +83,12 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     height: 'calc(100vh - 64px)',
     display: 'flex',
     flexDirection: 'column',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
   mobileSidebarOpen: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'flex',
       position: 'fixed',
       top: 'var(--header-height)',
@@ -101,7 +102,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   },
   mobileSidebarHeader: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...theme.typography.commentStyle,
       display: 'flex',
       justifyContent: 'space-between',
@@ -119,7 +120,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   },
   mobileActionBar: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'contents',
     },
   },
@@ -133,7 +134,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   undoQueueColumn: {
     marginTop: 'auto',
     flexShrink: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   }

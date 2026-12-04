@@ -30,6 +30,7 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListWithVotesMultiQuery = gql(`
   query multiPostRecommendationsSamplePageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -44,7 +45,7 @@ const PostsListWithVotesMultiQuery = gql(`
 
 const styles = defineStyles("RecommendationsSamplePage", (theme: ThemeType) => ({
   root: {
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       paddingTop: 30
     }
   },

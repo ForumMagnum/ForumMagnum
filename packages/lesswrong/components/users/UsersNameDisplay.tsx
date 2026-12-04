@@ -39,7 +39,6 @@ const UsersNameDisplay = ({
   noTooltip=false,
   hideFollowButton=false,
   tooltipPlacement="left",
-  pageSectionContext,
   className,
 }: {
   /** The user whose name to show. If nullish, will show as "[anonymous]". */
@@ -58,8 +57,6 @@ const UsersNameDisplay = ({
   hideFollowButton?: boolean,
   /** Positioning of the tooltip, if there is one */
   tooltipPlacement?: TooltipPlacement,
-  /** If provided, a tracking string added to the link */
-  pageSectionContext?: string,
   /** An additional class to apply to the text */
   className?: string,
 }) => {
@@ -93,10 +90,7 @@ const UsersNameDisplay = ({
     </span>
   }
   
-  let profileUrl = userGetProfileUrl(user)
-  if (pageSectionContext) {
-    profileUrl += `?from=${pageSectionContext}`
-  }
+  const profileUrl = userGetProfileUrl(user)
 
   return <span className={className} {...eventHandlers}>
     <AnalyticsContext pageElementContext="userNameDisplay" userIdDisplayed={user._id}>

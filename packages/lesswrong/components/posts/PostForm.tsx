@@ -44,6 +44,7 @@ import { LW_POST_TITLE_FONT_SIZE } from "../posts/PostsPage/PostsPageTitle";
 import CollabEditorPermissionsNotices from "../editor/CollabEditorPermissionsNotices";
 import { gql } from "@/lib/generated/gql-codegen";
 import type { EditorTypeString } from "../editor/Editor";
+import { breakpoints } from "@/lib/breakpoints";
 
 const PostsEditMutationFragmentUpdateMutation = gql(`
   mutation updatePostPostForm($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -88,7 +89,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     alignItems: "center",
     gap: 10,
     transition: "top 0.2s ease-in-out",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },
@@ -403,7 +404,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     marginBottom: 0,
   },
   mobileBottomPadding: {
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       paddingBottom: 72,
     },
   },

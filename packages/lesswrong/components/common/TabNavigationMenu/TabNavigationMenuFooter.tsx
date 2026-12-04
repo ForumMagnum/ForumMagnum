@@ -9,10 +9,11 @@ import TabNavigationFooterItem from "./TabNavigationFooterItem";
 import { ICON_ONLY_NAVIGATION_BREAKPOINT } from './NavigationStandalone';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("TabNavigationMenuFooter", (theme: ThemeType) => ({
   wrapper: {
-    [theme.breakpoints.up(ICON_ONLY_NAVIGATION_BREAKPOINT)]: {
+    [breakpoints.up(ICON_ONLY_NAVIGATION_BREAKPOINT)]: {
       display: "none"
     },
     "@media print": {

@@ -4,6 +4,7 @@ import { Link } from "../../lib/reactRouterWrapper";
 import CommentsNewForm from "../comments/CommentsNewForm";
 import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { postGetCommentsUrl } from "@/lib/collections/posts/helpers";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("UltraFeedReplyEditor", (theme: ThemeType) => ({
   replyEditorContainer: {
@@ -11,7 +12,7 @@ const styles = defineStyles("UltraFeedReplyEditor", (theme: ThemeType) => ({
     paddingRight: 16,
     background: theme.palette.grey[100],
     borderRadius: theme.borderRadius.small,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingRight: 0,
     },
   },
@@ -36,7 +37,7 @@ const styles = defineStyles("UltraFeedReplyEditor", (theme: ThemeType) => ({
       color: theme.palette.text.primary,
       opacity: 0.3,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: 17,
       paddingTop: 4,
       paddingBottom: 4,

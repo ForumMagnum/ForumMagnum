@@ -49,6 +49,8 @@ type ModerationTemplatesViewName = "moderationTemplatesList"|"moderationTemplate
 type ModeratorActionsViewName = "restrictionModerationActions"|"userModeratorActions";
 type MultiDocumentsViewName = "lensBySlug"|"pingbackLensPages"|"summariesByParentId";
 type NarrationImageDescriptionsViewName = never
+type NarrationRecordingAlignmentsViewName = never
+type NarrationRecordingsViewName = never
 type NarrationScriptsViewName = never
 type NarrationSegmentAudiosViewName = never
 type NarrationSegmentsViewName = never
@@ -157,6 +159,8 @@ interface ViewTermsByCollectionName {
   ModeratorActions: ModeratorActionsViewTerms
   MultiDocuments: MultiDocumentsViewTerms
   NarrationImageDescriptions: ViewTermsBase
+  NarrationRecordingAlignments: ViewTermsBase
+  NarrationRecordings: ViewTermsBase
   NarrationScripts: ViewTermsBase
   NarrationSegmentAudios: ViewTermsBase
   NarrationSegments: ViewTermsBase

@@ -3,6 +3,7 @@ import classNames from 'classnames';
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SettingsButton', (theme: ThemeType) => ({
   icon: {
@@ -28,7 +29,7 @@ const styles = defineStyles('SettingsButton', (theme: ThemeType) => ({
     color: theme.palette.text.primary,
   },
   whiteLabel: {
-    [theme.breakpoints.up('lg')]: {
+    [breakpoints.up('lg')]: {
       color: theme.palette.text.alwaysWhite
     }
   },

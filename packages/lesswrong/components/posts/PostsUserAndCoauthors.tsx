@@ -9,6 +9,7 @@ import UserNameDeleted from "../users/UserNameDeleted";
 import UserCommentMarkers from "../users/UserCommentMarkers";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PostsUserAndCoauthors", (theme: ThemeType) => ({
   lengthLimited: {
@@ -17,7 +18,7 @@ const styles = defineStyles("PostsUserAndCoauthors", (theme: ThemeType) => ({
     overflowX: "clip",
     overflowY: 'clip',
     textAlign: "right",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: 160
     },
   },

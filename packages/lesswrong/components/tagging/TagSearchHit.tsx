@@ -10,6 +10,7 @@ import TagPreview from "./TagPreview";
 import Loading from "../vulcan-core/Loading";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const TagPreviewFragmentQuery = gql(`
   query TagSearchHit($documentId: String) {
@@ -34,7 +35,7 @@ const styles = defineStyles("TagSearchHit", (theme: ThemeType) => ({
   },
   card: {
     // No hover-preview on small phone screens
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },

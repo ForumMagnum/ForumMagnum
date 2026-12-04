@@ -1,25 +1,20 @@
 import { execFileSync } from "child_process";
 import { createHash } from "crypto";
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import path from "path";
 import pgp, { IConnected, IDatabase } from "pg-promise";
 import type { IClient } from "pg-promise/typescript/pg-subset";
+import { ConnectionProxy, startConnectionProxy, stopConnectionProxy } from "./minipgConnectionProxy";
 
 export const integrationTestTemplateDatabase = "unittest_jest_template";
 const INITIAL_DATABASE = "unittest_jest_initial";
 
-const MINIPG_VERSION = "0.3";
+const MINIPG_VERSION = "0.4";
 const MINIPG_RELEASE_URL = `https://github.com/progrium/minipg/releases/download/v${MINIPG_VERSION}`;
 const ALPINE_COMMUNITY_URL = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community";
 const PGVECTOR_APK = "postgresql-pgvector-0.8.1-r0.apk";
 const PGVECTOR_APK_POSTGRES_DIR = "postgresql18";
-
-// minipg 0.3 runs Postgres in a machine with a fixed 2 GB of memory, which holds about 39 connections. One more
-// crashes a backend, and the whole server restarts into recovery. With a lower max_connections, Postgres refuses
-// the connection instead. Upstream has since made the machine's memory scale with max_connections, so this can go
-// once a release includes that.
-const POSTGRES_MAX_CONNECTIONS = 32;
 
 interface PlatformDownloads {
   minipgZip: string,
@@ -32,14 +27,14 @@ interface PlatformDownloads {
 const downloadsByPlatform: Record<string, PlatformDownloads> = {
   "darwin-arm64": {
     minipgZip: `minipg_${MINIPG_VERSION}_macos_arm64.zip`,
-    minipgSha256: "b5be2016a21ef3c332fcb089c35812443f4c2b991e91af5b868a889c407ae333",
+    minipgSha256: "8a47513848a59e7fc90721a7aaa2941204034181cad79492413575559a013d6e",
     alpineArch: "aarch64",
     pgvectorSha256: "d2aba4259936e9aa03aa22e4aff27609621a775c4a644402ce208ad1d1c3fe92",
     rootsDirInHome: "Library/Caches/minipg/roots",
   },
   "linux-x64": {
     minipgZip: `minipg_${MINIPG_VERSION}_linux_amd64.zip`,
-    minipgSha256: "e0b7429a0144f6a1d6ef0b3f58541d8e0818ce0ca60417efdf7bb4541e794faa",
+    minipgSha256: "e6d94cfc49b5bd894a57860adef2ca96bd2ae8d6c8f23e3ef20fb34ec463e91b",
     alpineArch: "x86_64",
     pgvectorSha256: "74da26078ddae2e21819ac1789b3a363953050653bb2acb5a14083e822bc470b",
     rootsDirInHome: ".cache/minipg/roots",
@@ -57,6 +52,7 @@ interface RunningDatabase {
   pgdbPath: string,
   db: IDatabase<{}>,
   keepaliveConnection: IConnected<{}, IClient>,
+  connectionProxy: ConnectionProxy,
 }
 
 let runningDatabase: RunningDatabase | null = null;
@@ -152,7 +148,6 @@ export async function startIntegrationTestDatabase(): Promise<void> {
   const runDir = mkdtempSync(path.join(tmpdir(), "lw-integration-"));
   const pgdbPath = path.join(runDir, "db.pgdb");
   runMinipg(runDir, ["init", pgdbPath]);
-  appendFileSync(path.join(pgdbPath, "pgdata/postgresql.conf"), `max_connections = ${POSTGRES_MAX_CONNECTIONS}\n`);
   await ensurePgvectorInstalled(getPostgresRootDir(pgdbPath, downloads), downloads);
   runMinipg(runDir, ["create", pgdbPath, integrationTestTemplateDatabase]);
   runMinipg(runDir, [
@@ -167,23 +162,28 @@ export async function startIntegrationTestDatabase(): Promise<void> {
     "psql", "-v", "ON_ERROR_STOP=1", "-q", "-c",
     `CREATE DATABASE ${INITIAL_DATABASE} TEMPLATE ${integrationTestTemplateDatabase}`,
   ]);
-  const pgUrl = runMinipg(runDir, ["url", pgdbPath, "-d", INITIAL_DATABASE]).trim();
+  const serverUrl = runMinipg(runDir, ["url", pgdbPath, "-d", INITIAL_DATABASE]).trim();
 
   // The server shuts itself down a minute after its last client disconnects. Holding a connection for the whole
   // run keeps it up through gaps between test files, and lets it exit by itself if jest is killed.
-  const db = pgp()(pgUrl);
+  const db = pgp()(serverUrl);
   const keepaliveConnection = await db.connect();
 
-  runningDatabase = { runDir, pgdbPath, db, keepaliveConnection };
-  process.env.PG_URL = pgUrl;
+  const connectionProxy = await startConnectionProxy(Number(new URL(serverUrl).port));
+  const proxiedUrl = new URL(serverUrl);
+  proxiedUrl.port = String(connectionProxy.port);
+
+  runningDatabase = { runDir, pgdbPath, db, keepaliveConnection, connectionProxy };
+  process.env.PG_URL = proxiedUrl.toString();
 }
 
 export async function stopIntegrationTestDatabase(): Promise<void> {
   if (!runningDatabase) {
     throw new Error("The integration test database isn't running");
   }
-  const { runDir, pgdbPath, db, keepaliveConnection } = runningDatabase;
+  const { runDir, pgdbPath, db, keepaliveConnection, connectionProxy } = runningDatabase;
   runningDatabase = null;
+  await stopConnectionProxy(connectionProxy);
   await keepaliveConnection.done();
   await db.$pool.end();
   runMinipg(runDir, ["stop", pgdbPath]);

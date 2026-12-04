@@ -4,6 +4,7 @@ import CloseIcon from '@/lib/vendor/@material-ui/icons/src/Close';
 import CommentsNewForm, { CommentsNewFormProps } from './CommentsNewForm';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('PopupCommentEditor', (theme: ThemeType) => ({
   root: {
@@ -13,7 +14,7 @@ const styles = defineStyles('PopupCommentEditor', (theme: ThemeType) => ({
     right: 8,
     bottom: 8,
     zIndex: theme.zIndexes.commentBoxPopup,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%",
       right: 0,
       bottom: 0,

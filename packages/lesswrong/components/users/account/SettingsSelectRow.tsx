@@ -1,5 +1,6 @@
 import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
   root: {
@@ -12,7 +13,7 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
     '&:last-child': {
       borderBottom: 'none',
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: 'column',
       alignItems: 'flex-start',
       gap: 8,
@@ -38,7 +39,7 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
   },
   selectWrapper: {
     flexShrink: 0,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
     },
   },
@@ -61,7 +62,7 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
       outline: 'none',
       borderColor: theme.palette.primary.main,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
     },
   },

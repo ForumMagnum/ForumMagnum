@@ -525,8 +525,11 @@ const accessFilters = {
   ModeratorActions: allowAccess,
   MultiDocuments: multiDocumentCheckAccess,
   NarrationImageDescriptions: denyAll,
+  // Only reached through the post that it's a recording of
+  NarrationRecordings: allowAccess,
   // These are only reached through the narration resolvers, which check that
   // what's narrated is something that the current user can have narrated
+  NarrationRecordingAlignments: allowAccess,
   NarrationScripts: allowAccess,
   NarrationSegmentAudios: allowAccess,
   NarrationSegments: allowAccess,

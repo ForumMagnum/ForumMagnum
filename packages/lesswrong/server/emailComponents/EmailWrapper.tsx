@@ -38,6 +38,7 @@ export const EmailWrapper = ({unsubscribeAllLink, emailContext, backgroundColor,
     marginHeight: "0",
   };
   const outerTableProps: any = {
+    role: "presentation",
     border: "0",
     width: "100%",
     height: "100%",
@@ -52,6 +53,7 @@ export const EmailWrapper = ({unsubscribeAllLink, emailContext, backgroundColor,
     style: backgroundColor ? {backgroundColor} : undefined,
   };
   const innerTableProps: any = {
+    role: "presentation",
     border: "0",
     width: "600",
     cellPadding: "0",

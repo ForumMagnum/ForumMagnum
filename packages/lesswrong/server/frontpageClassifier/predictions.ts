@@ -15,6 +15,7 @@ export type ClassifierModel = FrontpageClassifierModel;
  */
 const EXCLUDED_USER_IDS: string[] = [
   "N9zj5qpTfqmbn9dro", // Many newsletters/timeful posts which are covering frontpage-y topics :(
+  "tBchiz3RM7rPwujrJ", // Review Bot: offsite posts imported by users, published without the importer having been reviewed
 ];
 
 export interface PredictionResult {
