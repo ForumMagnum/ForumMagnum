@@ -60,6 +60,7 @@ function InlineIframeWidget({ srcdoc, title }: {
     <iframe
       srcDoc={injectResizeScript(srcdoc)}
       sandbox="allow-scripts"
+      allow="fullscreen"
       title={title ?? 'Embedded widget'}
       data-lexical-iframe-widget="true"
       className={classes.iframe}

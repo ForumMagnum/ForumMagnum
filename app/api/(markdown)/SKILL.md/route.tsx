@@ -403,6 +403,14 @@ If your widget has contrasting body styling (colored background, rounded
 card, etc.) and you want it edge-to-edge, reset \`html, body { margin: 0 }\`
 in the widget's CSS.
 
+Widgets may use the Fullscreen API, so content that benefits from more room
+than the post column (large charts, graphs, simulations) can offer an
+"expand" button that calls \`element.requestFullscreen()\` from a click
+handler, and \`document.exitFullscreen()\` to return. Browsers only allow
+this in response to a user gesture, and it is unavailable on some mobile
+browsers (notably iPhone Safari), so feature-detect with
+\`document.fullscreenEnabled\` and keep the inline layout usable on its own.
+
 To replace the HTML/JS contents of a widget, make a POST request to:
     POST /api/agent/replaceWidget
     with JSON body: {
