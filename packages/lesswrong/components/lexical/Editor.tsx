@@ -1047,7 +1047,7 @@ export default function Editor({
             {floatingAnchorElem && !isSmallWidthViewport && isEditable && (
               <>
                 <CodeActionMenuPlugin anchorElem={floatingAnchorElem} />
-                <TableHoverActionsV2Plugin anchorElem={floatingAnchorElem} />
+                <TableHoverActionsV2Plugin anchorElem={floatingAnchorElem} isSuggestionMode={isSuggestionMode} />
               </>
             )}
             {floatingAnchorElem && <FloatingTextFormatToolbarPlugin

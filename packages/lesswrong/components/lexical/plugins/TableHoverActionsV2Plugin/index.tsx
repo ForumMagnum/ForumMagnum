@@ -19,8 +19,6 @@ import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {useLexicalEditable} from '@lexical/react/useLexicalEditable';
 import {
   $computeTableMapSkipCellCheck,
-  $insertTableColumnAtSelection,
-  $insertTableRowAtSelection,
   $isTableCellNode,
   $isTableNode,
   $isTableRowNode,
@@ -40,6 +38,10 @@ import DropDown, {DropDownItem} from '../../ui/DropDown';
 import {getThemeSelector} from '../../utils/getThemeSelector';
 import { PlusIcon } from '../../icons/PlusIcon';
 import { FilterLeftIcon } from '../../icons/FilterLeftIcon';
+import {
+  INSERT_TABLE_COLUMN_COMMAND,
+  INSERT_TABLE_ROW_COMMAND,
+} from '@/components/editor/lexicalPlugins/suggestions/Table/Commands';
 
 const styles = defineStyles('LexicalTableHoverActionsV2', (theme: ThemeType) => ({
   indicator: {
@@ -180,8 +182,10 @@ function getClosestTopCellPosition(
 
 function TableHoverActionsV2({
   anchorElem,
+  isSuggestionMode,
 }: {
   anchorElem: HTMLElement;
+  isSuggestionMode: boolean;
 }): JSX.Element | null {
   const classes = useStyles(styles);
   const [editor, {getTheme}] = useLexicalComposerContext();
@@ -368,7 +372,7 @@ function TableHoverActionsV2({
       const maybeCellNode = $getNearestNodeFromDOMNode(targetCell);
       if ($isTableCellNode(maybeCellNode)) {
         maybeCellNode.selectEnd();
-        $insertTableColumnAtSelection();
+        editor.dispatchCommand(INSERT_TABLE_COLUMN_COMMAND, {insertAfter: true});
       }
     });
   };
@@ -382,7 +386,7 @@ function TableHoverActionsV2({
       const maybeCellNode = $getNearestNodeFromDOMNode(targetCell);
       if ($isTableCellNode(maybeCellNode)) {
         maybeCellNode.selectEnd();
-        $insertTableRowAtSelection();
+        editor.dispatchCommand(INSERT_TABLE_ROW_COMMAND, {insertAfter: true});
       }
     });
   };
@@ -463,20 +467,22 @@ function TableHoverActionsV2({
           opacity: isVisible ? 1 : 0,
         }}
         className={classes.topActions}>
-        <DropDown
-          buttonAriaLabel="Sort column"
-          buttonClassName={classes.indicator}
-          buttonIcon={<FilterLeftIcon className={classes.indicatorIcon} />}
-          hideChevron={true}>
-          <DropDownItem
-            onClick={() => handleSortColumn('desc')}>
-            Sort Ascending
-          </DropDownItem>
-          <DropDownItem
-            onClick={() => handleSortColumn('asc')}>
-            Sort Descending
-          </DropDownItem>
-        </DropDown>
+        {!isSuggestionMode && (
+          <DropDown
+            buttonAriaLabel="Sort column"
+            buttonClassName={classes.indicator}
+            buttonIcon={<FilterLeftIcon className={classes.indicatorIcon} />}
+            hideChevron={true}>
+            <DropDownItem
+              onClick={() => handleSortColumn('desc')}>
+              Sort Ascending
+            </DropDownItem>
+            <DropDownItem
+              onClick={() => handleSortColumn('asc')}>
+              Sort Descending
+            </DropDownItem>
+          </DropDown>
+        )}
         <button
           className={classes.indicator}
           aria-label="Add column"
@@ -506,12 +512,17 @@ function TableHoverActionsV2({
 
 export default function TableHoverActionsV2Plugin({
   anchorElem = document.body,
+  isSuggestionMode,
 }: {
   anchorElem?: HTMLElement;
+  isSuggestionMode: boolean;
 }): React.ReactPortal | null {
   const isEditable = useLexicalEditable();
 
   return isEditable
-    ? createPortal(<TableHoverActionsV2 anchorElem={anchorElem} />, anchorElem)
+    ? createPortal(
+      <TableHoverActionsV2 anchorElem={anchorElem} isSuggestionMode={isSuggestionMode} />,
+      anchorElem,
+    )
     : null;
 }
