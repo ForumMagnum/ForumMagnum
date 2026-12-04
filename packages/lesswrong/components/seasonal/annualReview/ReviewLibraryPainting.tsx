@@ -43,9 +43,9 @@ const activeFloorWash = {visibility: 'visible', opacity: 1, transitionDelay: '0s
 const styles = defineStyles('ReviewLibraryPainting', theme => {
   const opaque = theme.palette.text.alwaysBlack;
   const focusReveal = 'var(--review-library-focus-reveal)';
-  const focusMidtone = `color-mix(in srgb, ${opaque} calc(72% + .28 * ${focusReveal}), transparent)`;
-  const focusEdge = `color-mix(in srgb, ${opaque} ${focusReveal}, transparent)`;
-  const restingFocusFade = `radial-gradient(ellipse 88% 82% at 78% 28%, ${opaque} 16%, ${focusMidtone} 65%, ${focusEdge} 100%)`;
+  const focusMidtone = `color-mix(in srgb, ${opaque} calc(94% + .06 * ${focusReveal}), transparent)`;
+  const focusEdge = `color-mix(in srgb, ${opaque} calc(76% + .24 * ${focusReveal}), transparent)`;
+  const restingFocusFade = `radial-gradient(ellipse 94% 88% at 78% 38%, ${opaque} 52%, ${focusMidtone} 80%, ${focusEdge} 100%)`;
   const foundationEdgeFade = `linear-gradient(to right, transparent, ${opaque} calc(9% + 100px))`;
   return {
     library: {
@@ -96,7 +96,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
     restingPainting: {
-      maskImage: 'none',
+      maskImage: 'var(--review-library-resting-focus)',
       '& $strip': { maskImage: 'none' },
     },
     restingStairs: {
