@@ -1,8 +1,9 @@
 import uniqBy from "lodash/uniqBy";
-import { userMentionQueryString } from "@/lib/pingback";
+import { userMentionQuery, userMentionQueryString } from "@/lib/pingback";
 import { getLatestLlmVersion, LLM_FAMILIES, type LlmFamily, type LlmFamilyVersion, type LlmVersion } from "@/lib/languageModels/llmRegistry";
 
 export const LLM_MENTION_VERSION_QUERY = "model";
+export const MENTION_LINK_QUERY_PARAMS = [userMentionQuery, LLM_MENTION_VERSION_QUERY];
 
 export function getMentionedLlmVersion(family: LlmFamily, versionName: string | null): LlmVersion | undefined {
   if (!versionName) {

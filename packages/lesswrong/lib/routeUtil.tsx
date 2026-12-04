@@ -1,5 +1,4 @@
 import { getUrlClass } from "@/server/utils/getUrlClass";
-import qs from 'qs';
 import React, { useCallback, useContext } from 'react';
 import type { RouterLocation, SegmentedUrl } from './routeChecks/parseRoute';
 import { createPath, type LocationDescriptor, parsePath } from 'history';
@@ -156,21 +155,17 @@ export const withLocation = (WrappedComponent: any) => {
 }
 
 // Given a URL which might or might not have query parameters, return a URL in
-// which any query parameters found in queryParameterBlacklist are removed.
+// which any query parameters found in queryParameterBlacklist are removed. If
+// none of them are present, the URL is returned unchanged, so callers can
+// compare the result to the input to find out whether anything was removed.
 export const removeUrlParameters = (url: string, queryParameterBlacklist: string[]): string => {
-  if (url.indexOf("?") < 0) return url;
-  const [baseUrl, queryAndHash] = url.split("?");
-  const [query, hash] = queryAndHash.split("#");
-  
-  const parsedQuery = qs.parse(query);
-  let filteredQuery: AnyBecauseTodo = {};
-  for (let key of Object.keys(parsedQuery)) {
-    if (!queryParameterBlacklist.includes(key)) {
-      filteredQuery[key] = parsedQuery[key];
-    }
+  const parsedUrl = parsePath(url);
+  const queryParameters = [...new URLSearchParams(parsedUrl.search)];
+  const remainingQueryParameters = queryParameters.filter(([name]) => !queryParameterBlacklist.includes(name));
+  if (remainingQueryParameters.length === queryParameters.length) {
+    return url;
   }
-  
-  return baseUrl + (Object.keys(filteredQuery).length>0 ? '?'+qs.stringify(filteredQuery) : '') + (hash ? '#'+hash : '');
+  return createPath({ ...parsedUrl, search: new URLSearchParams(remainingQueryParameters).toString() });
 }
 
 interface DomainList {

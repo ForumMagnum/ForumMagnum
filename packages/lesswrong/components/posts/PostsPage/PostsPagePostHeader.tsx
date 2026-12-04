@@ -246,7 +246,7 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
         <div className={classes.authorAndSecondaryInfo}>
           <div className={classes.authorInfo}>
             <div className={classes.authors}>
-              <PostsAuthors post={post} pageSectionContext="post_header" />
+              <PostsAuthors post={post} />
             </div>
             {rssFeedSource && rssFeedSource.user &&
               <LWTooltip title={`Crossposted from ${feedLinkDomain}`} className={classes.feedName}>

@@ -402,7 +402,7 @@ export const redirects = [
     permanent: true
   }, {
     source: "/featured",
-    destination: "/allPosts?filter=curated&view=new&timeframe=allTime",
+    destination: "/allPosts?filter=curated&timeframe=allTime",
     permanent: true
   }, {
     source: "/recentComments",

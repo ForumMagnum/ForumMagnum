@@ -152,9 +152,10 @@ export function handleMetadataError(prefix: string, error: unknown): Promise<Met
 }
 
 /**
- * Get a ResolverContext for use during metadata generation, given search params from the URL.
+ * Get a ResolverContext for use during metadata generation or in a server
+ * component, given search params from the URL.
  */
-export async function getResolverContextForGenerateMetadata(searchParams: Record<string, string>): Promise<ResolverContext> {
+export async function getResolverContextForGenerateMetadata(searchParams: Record<string, string|string[]|undefined>): Promise<ResolverContext> {
   const requestId = await getRequestIdForServerComponentOrGenerateMetadata();
   const searchParamsStr = JSON.stringify(searchParams);
   return await getResolverContextForSSR(searchParamsStr, requestId);

@@ -64,14 +64,13 @@ const getUserInitials = (displayName: string) => {
  * where we didn't like how the layout looked with that empty space.
  * So this component includes a couple fallbacks in case the user has no photo.
  */
-const ProfilePhoto = ({user, noLink=false, from, className}: {
+const ProfilePhoto = ({user, noLink=false, className}: {
   user: {
     slug: string,
     profileImageId: string | null,
     displayName?: string
   }|null,
   noLink?: boolean,
-  from?: string,
   className?: string,
 }) => {
   const classes = useStyles(styles);
@@ -106,7 +105,7 @@ const ProfilePhoto = ({user, noLink=false, from, className}: {
   
   return noLink ? <div className={className}>
     {imgNode}
-  </div> : <Link to={`/users/${user.slug}${from ? `?from=${from}` : ''}`} className={className}>
+  </div> : <Link to={`/users/${user.slug}`} className={className}>
     {imgNode}
   </Link>
 }

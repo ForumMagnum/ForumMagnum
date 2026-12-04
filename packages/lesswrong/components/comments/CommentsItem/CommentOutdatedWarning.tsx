@@ -1,7 +1,8 @@
 import React from 'react';
 import { extractVersionsFromSemver } from '../../../lib/editor/utils';
 import HistoryIcon from '@/lib/vendor/@material-ui/icons/src/History';
-import { QueryLink } from '../../../lib/reactRouterWrapper';
+import { Link } from '../../../lib/reactRouterWrapper';
+import { postGetPageUrl } from '@/lib/collections/posts/helpers';
 import LWTooltip from "../../common/LWTooltip";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
@@ -48,16 +49,18 @@ const CommentOutdatedWarning = ({comment, post}: {
 }) => {
   if (!postHadMajorRevision(comment, post))
     return null;
-  return <CommentOutdatedWarningIcon comment={comment}/>
+  return <CommentOutdatedWarningIcon comment={comment} post={post}/>
 };
 
-const CommentOutdatedWarningIcon = ({comment}: {
+const CommentOutdatedWarningIcon = ({comment, post}: {
   comment: CommentsList,
+  post: PostsMinimumInfo,
 }) => {
   const classes = useStyles(styles);
+  const postUrlAtCommentTime = `${postGetPageUrl(post)}?revision=${comment.postVersion}`;
   return <span className={classes.outdatedWarning}>
     <LWTooltip title="The top-level post had major updates since this comment was created. Click to see post at time of creation.">
-      <QueryLink query={{revision: comment.postVersion}} merge><HistoryIcon className={classes.icon}/> Response to previous version </QueryLink>
+      <Link to={postUrlAtCommentTime}><HistoryIcon className={classes.icon}/> Response to previous version </Link>
     </LWTooltip>
   </span>;
 }
