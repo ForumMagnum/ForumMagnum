@@ -86,10 +86,6 @@ const styles = defineStyles("ConversationContents", (theme: ThemeType) => ({
   },
 }));
 
-function isScrolledToBottom(scrollEl: HTMLElement): boolean {
-  return scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 2;
-}
-
 /**
  * While the reader is at the bottom of the conversation, keep it there as the
  * history or the editor changes height (e.g. web fonts or embeds finishing
@@ -104,7 +100,7 @@ function keepScrollAnchored(scrollEl: HTMLElement, historyEl: HTMLElement, edito
   let atBottom = true;
   let lastEditorHeight: number | null = null;
   const updateAtBottom = () => {
-    atBottom = isScrolledToBottom(scrollEl);
+    atBottom = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 2;
   };
   const observer = new ResizeObserver((entries) => {
     const newEditorHeight = entries.find(entry => entry.target === editorEl)?.contentRect.height;

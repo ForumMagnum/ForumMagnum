@@ -57,7 +57,6 @@ const ModerationContentList = ({
   title: string;
   focusedItemId: string | null;
   runningLlmCheckId: string | null;
-  /** Without it, rejecting an item opens a dialog */
   onRejectItem?: (index: number) => void;
   appealStatusByContentId?: ReadonlyMap<string, RejectionAppealStatus>;
   dispatch: React.ActionDispatch<[action: InboxAction]>;

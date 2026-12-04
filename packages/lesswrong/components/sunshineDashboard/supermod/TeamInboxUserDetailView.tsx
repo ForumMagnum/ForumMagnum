@@ -32,10 +32,6 @@ const TeamInboxUserDetailView = ({
   const selectedThread = threads.find(thread => thread.conversation._id === chosenConversationId) ?? threads[0];
 
   const appealStatusByContentId = useMemo(() => getAppealStatusByContentId(threads), [threads]);
-  const allContent = useMemo(
-    () => getModerationContentItems(user, posts, comments),
-    [user, posts, comments],
-  );
 
   const selectedConversationId = selectedThread.conversation._id;
   const appealedContentId = selectedThread.appeal && getAppealedContentId(selectedThread.appeal);
@@ -43,11 +39,11 @@ const TeamInboxUserDetailView = ({
   useEffect(() => {
     if (contentLoading || autoSelectedConversationIdRef.current === selectedConversationId) return;
     autoSelectedConversationIdRef.current = selectedConversationId;
-    const appealedContentIndex = allContent.findIndex(item => item._id === appealedContentId);
+    const appealedContentIndex = getModerationContentItems(user, posts, comments).findIndex(item => item._id === appealedContentId);
     if (appealedContentIndex !== -1) {
       dispatch({ type: 'OPEN_CONTENT', contentIndex: appealedContentIndex });
     }
-  }, [contentLoading, allContent, appealedContentId, selectedConversationId, dispatch]);
+  }, [contentLoading, user, posts, comments, appealedContentId, selectedConversationId, dispatch]);
 
   return (
     <ModerationUserDetailView

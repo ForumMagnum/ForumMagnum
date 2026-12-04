@@ -103,11 +103,6 @@ const ModerationQueueUserDetailView = ({
   const focusedItem = allContent[focusedContentIndex];
   const focusedContent = focusedItem && !isMapPin(focusedItem) ? focusedItem : null;
 
-  const handleRejectContent = useCallback(
-    (contentIndex: number) => dispatch({ type: 'OPEN_CONTENT', contentIndex, sidebarTab: 'reject' }),
-    [dispatch]
-  );
-
   const handleContentRejectStart = useCallback((content: ContentItem) => {
     const nextContentIndex = getNextUnapprovedContentIndex(allContent, content._id);
     if (nextContentIndex !== null) {
@@ -125,7 +120,7 @@ const ModerationQueueUserDetailView = ({
       undoQueue={undoQueue}
       currentUser={currentUser}
       dispatch={dispatch}
-      onRejectContent={handleRejectContent}
+      onRejectContent={(contentIndex) => dispatch({ type: 'OPEN_CONTENT', contentIndex, sidebarTab: 'reject' })}
       sidebar={<div className={classNames(classes.sidebarColumn, { [classes.mobileSidebarOpen]: mobileSidebarOpen })}>
         <div className={classes.mobileSidebarHeader}>
           <span>All actions</span>

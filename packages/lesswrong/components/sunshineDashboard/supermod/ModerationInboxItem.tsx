@@ -8,40 +8,11 @@ import { useModeratedUserContents } from '@/components/hooks/useModeratedUserCon
 import ReviewTriggerBadge from './ReviewTriggerBadge';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
 import ModerationUserRow from './ModerationUserRow';
+import ModerationUserRowPreview from './ModerationUserRowPreview';
 
 const styles = defineStyles('ModerationInboxItem', (theme: ThemeType) => ({
   oldestPending: {
     color: 'light-dark(#8a5a00, #e0a526)',
-  },
-  postPreview: {
-    display: 'flex',
-    flexDirection: 'row',
-    gap: 8,
-  },
-  postTitle: {
-    fontSize: 14,
-    whiteSpace: 'nowrap',
-  },
-  postContents: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  commentContents: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  bioPreview: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
   },
 }));
 
@@ -51,8 +22,6 @@ const PreloadUserContents = ({ user }: { user: SunshineUsersList }) => {
 };
 
 const ContentPreview = ({ user }: { user: SunshineUsersList }) => {
-  const classes = useStyles(styles);
-
   const { posts, comments } = useModeratedUserContents(user._id);
   
   const firstUnreviewedPost = useMemo(() => (
@@ -70,18 +39,11 @@ const ContentPreview = ({ user }: { user: SunshineUsersList }) => {
   ), [comments]);
 
   if (firstUnreviewedPost) {
-    return (
-      <div className={classes.postPreview}>
-        <div className={classes.postTitle}>{firstUnreviewedPost.title}</div>
-        <div className={classes.postContents}>{htmlToTextDefault(firstUnreviewedPost.contents?.html ?? '')}</div>
-      </div>
-    );
+    return <ModerationUserRowPreview title={firstUnreviewedPost.title} text={htmlToTextDefault(firstUnreviewedPost.contents?.html ?? '')} />;
   }
 
   if (firstUnreviewedComment) {
-    return (
-      <div className={classes.commentContents}>{htmlToTextDefault(firstUnreviewedComment.contents?.html ?? '')}</div>
-    );
+    return <ModerationUserRowPreview text={htmlToTextDefault(firstUnreviewedComment.contents?.html ?? '')} />;
   }
   
   return null;
@@ -109,12 +71,8 @@ const ModerationInboxItem = ({
         <FormatDate date={user.oldestPendingContentAt} tooltip="Age of their oldest content awaiting review" />
       </span>}
       badges={<>
-        {likelyReviewTrigger && (
-          <ReviewTriggerBadge badge={likelyReviewTrigger} />
-        )}
-        {!!user.rejectedContentCount && (
-          <ReviewTriggerBadge badge={`${user.rejectedContentCount} Rejected`} />
-        )}
+        {likelyReviewTrigger && <ReviewTriggerBadge badge={likelyReviewTrigger} />}
+        {!!user.rejectedContentCount && <ReviewTriggerBadge badge={`${user.rejectedContentCount} Rejected`} />}
         <ConcurrentModeratorChangeIndicator documentId={user._id} variant="badge" />
       </>}
       isFocused={isFocused}
@@ -125,7 +83,7 @@ const ModerationInboxItem = ({
         : <PreloadUserContents user={user} />
       }
       {reviewGroup === 'maybeSpam' && (
-        <div className={classes.bioPreview}>{htmlToTextDefault(user.htmlBio)}</div>
+        <ModerationUserRowPreview text={htmlToTextDefault(user.htmlBio)} />
       )}
     </ModerationUserRow>
   );

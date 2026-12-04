@@ -70,12 +70,6 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     backgroundColor: theme.palette.background.paper,
     border: theme.palette.border.normal,
   },
-  thread: {
-    flex: 1,
-    minHeight: 0,
-    display: 'flex',
-    flexDirection: 'column',
-  },
   actionsSection: {
     padding: 16,
     marginBottom: 16,
@@ -262,53 +256,51 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
   };
 
   return (
-    <div className={classes.thread}>
-      <ConversationContents
-        conversation={conversation}
-        currentUserId={currentUser._id}
-        showFullWidth
-        onMessageSent={handleMessageSent}
-        afterMessages={<div className={classes.actionsSection}>
-          {appeal && <AppealedContent appeal={appeal} />}
-          <div className={classes.buttonRow}>
-            {appeal && appeal.status === 'open'
-              ? <>
-                <Button
-                  className={classes.button}
-                  disabled={pending}
-                  onClick={() => void resolveAppeal('approved')}
-                >
-                  Approve and publish
-                </Button>
-                <Button
-                  className={classes.button}
-                  disabled={pending}
-                  onClick={() => void resolveAppeal('denied')}
-                >
-                  Dismiss
-                </Button>
-                <span className={classes.resolveNote}>Approving sends the user an automated message. Dismissing sends nothing.</span>
-              </>
-              : isOpen
-                ? <Button className={classes.button} disabled={pending} onClick={() => void setAwaitingModeratorReply(false, true)}>Mark done</Button>
-                : <>
-                  <Button className={classes.button} disabled={pending} onClick={() => void setAwaitingModeratorReply(true, false)}>Reopen</Button>
-                  <span className={classes.statusNote}>Done</span>
-                </>}
-          </div>
-          {error && <div className={classes.error} role="alert">{error}</div>}
-        </div>}
-        editorAccessory={<label className={classes.keepOpenLabel}>
-          <Checkbox
-            className={classes.keepOpenCheckbox}
-            checked={keepOpenAfterReply}
-            onChange={() => setKeepOpenAfterReply(!keepOpenAfterReply)}
-            disableRipple
-          />
-          Keep open after replying
-        </label>}
-      />
-    </div>
+    <ConversationContents
+      conversation={conversation}
+      currentUserId={currentUser._id}
+      showFullWidth
+      onMessageSent={handleMessageSent}
+      afterMessages={<div className={classes.actionsSection}>
+        {appeal && <AppealedContent appeal={appeal} />}
+        <div className={classes.buttonRow}>
+          {appeal && appeal.status === 'open'
+            ? <>
+              <Button
+                className={classes.button}
+                disabled={pending}
+                onClick={() => void resolveAppeal('approved')}
+              >
+                Approve and publish
+              </Button>
+              <Button
+                className={classes.button}
+                disabled={pending}
+                onClick={() => void resolveAppeal('denied')}
+              >
+                Dismiss
+              </Button>
+              <span className={classes.resolveNote}>Approving sends the user an automated message. Dismissing sends nothing.</span>
+            </>
+            : isOpen
+              ? <Button className={classes.button} disabled={pending} onClick={() => void setAwaitingModeratorReply(false, true)}>Mark done</Button>
+              : <>
+                <Button className={classes.button} disabled={pending} onClick={() => void setAwaitingModeratorReply(true, false)}>Reopen</Button>
+                <span className={classes.statusNote}>Done</span>
+              </>}
+        </div>
+        {error && <div className={classes.error} role="alert">{error}</div>}
+      </div>}
+      editorAccessory={<label className={classes.keepOpenLabel}>
+        <Checkbox
+          className={classes.keepOpenCheckbox}
+          checked={keepOpenAfterReply}
+          onChange={() => setKeepOpenAfterReply(!keepOpenAfterReply)}
+          disableRipple
+        />
+        Keep open after replying
+      </label>}
+    />
   );
 };
 

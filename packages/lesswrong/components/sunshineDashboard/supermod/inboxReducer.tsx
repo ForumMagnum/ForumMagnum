@@ -7,7 +7,7 @@ import { compareReviewQueueUsers, REVIEW_GROUPS_IN_PRIORITY_ORDER } from '@/lib/
 import type { GroupEntry } from './ModerationInboxList';
 import type { TabInfo } from './ModerationTabs';
 import { DEFAULT_SIDEBAR_TAB, type SelectedSidebarTab } from './sidebarTabs';
-import { getTeamInboxUsers, groupTeamInboxThreadsByUser, isTeamInboxThreadOpen, mergeDoneTeamInboxThreads, sortDoneTeamInboxThreads, sortOpenTeamInboxThreads, updateTeamInboxThreadUser, type TeamInboxThread, type TeamInboxUser } from './teamInboxThreads';
+import { getTeamInboxUsers, groupTeamInboxThreadsByUser, isTeamInboxThreadOpen, mergeDoneTeamInboxThreads, sortDoneTeamInboxThreads, sortOpenTeamInboxThreads, updateTeamInboxThreadUser, type TeamInboxThread } from './teamInboxThreads';
 import type { ModerationQueueSnapshot, UnloadedCounts } from './moderationQueue';
 
 export interface HistoryItem {
@@ -231,12 +231,6 @@ function removeAndRefocus<T extends { _id: string }>(items: T[], removedId: stri
   const removedIndex = items.findIndex(item => item._id === removedId);
   const nextFocusedItem = remainingItems[removedIndex] ?? remainingItems[0];
   return { items: remainingItems, focusedId: nextFocusedItem?._id ?? null };
-}
-
-/** The users listed in the inbox tab, in order */
-export function getVisibleTeamInboxUsers(state: InboxState): TeamInboxUser[] {
-  const { openUsers, doneUsers } = getTeamInboxUsers(state.teamInboxThreads, state.doneTeamInboxThreads);
-  return state.showDoneTeamInboxThreads ? [...openUsers, ...doneUsers] : openUsers;
 }
 
 export function isDetailViewOpen(state: InboxState): boolean {
@@ -777,7 +771,9 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
 
     case 'NEXT_INBOX_USER':
     case 'PREV_INBOX_USER': {
-      const userIds = getVisibleTeamInboxUsers(state).map(({ user }) => user._id);
+      const { openUsers, doneUsers } = getTeamInboxUsers(state.teamInboxThreads, state.doneTeamInboxThreads);
+      const visibleUsers = state.showDoneTeamInboxThreads ? [...openUsers, ...doneUsers] : openUsers;
+      const userIds = visibleUsers.map(({ user }) => user._id);
       const adjacentUserId = getAdjacentId(userIds, state.openedInboxUserId ?? state.focusedInboxUserId, action.type === 'NEXT_INBOX_USER' ? 1 : -1);
       if (!adjacentUserId) return state;
       return state.openedInboxUserId

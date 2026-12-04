@@ -7,6 +7,7 @@ import FormatDate from '@/components/common/FormatDate';
 import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import ModerationUserRow from './ModerationUserRow';
+import ModerationUserRowPreview from './ModerationUserRowPreview';
 import type { TeamInboxThread, TeamInboxUser } from './teamInboxThreads';
 
 const styles = defineStyles('TeamInboxUserItem', (theme: ThemeType) => ({
@@ -28,22 +29,6 @@ const styles = defineStyles('TeamInboxUserItem', (theme: ThemeType) => ({
   appealTag: {
     backgroundColor: theme.palette.background.primaryTranslucent,
     color: theme.palette.primary.main,
-  },
-  messagePreview: {
-    display: 'flex',
-    flexDirection: 'row',
-    gap: 8,
-  },
-  conversationTitle: {
-    fontSize: 14,
-    whiteSpace: 'nowrap',
-  },
-  messageText: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
   },
 }));
 
@@ -96,10 +81,7 @@ const TeamInboxUserItem = ({ inboxUser, isFocused, onOpen }: {
       isFocused={isFocused}
       onOpen={onOpen}
     >
-      <div className={classes.messagePreview}>
-        {title && <div className={classes.conversationTitle}>{title}</div>}
-        <div className={classes.messageText}>{latestMessage?.contents?.plaintextMainText}</div>
-      </div>
+      <ModerationUserRowPreview title={title} text={latestMessage?.contents?.plaintextMainText} />
     </ModerationUserRow>
   );
 };
