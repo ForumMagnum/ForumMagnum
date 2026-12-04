@@ -10,7 +10,6 @@ import qs from 'qs'
 import classNames from 'classnames';
 import SingleColumnSection, { SECTION_WIDTH } from '../common/SingleColumnSection';
 import NominationsPage from './NominationsPage';
-import { allPostsParams } from '@/lib/collections/posts/helpers';
 import FrontpageReviewWidget from "./FrontpageReviewWidget";
 import ReviewVotingPage from "./ReviewVotingPage";
 import ReviewVotingExpandedPost from "./ReviewVotingExpandedPost";
@@ -161,7 +160,7 @@ export const AnnualReviewPage = ({year}: {year: string}) => {
       newQuery = { }
     } else if (value === 'nominatePosts') {
       newPathname = `/nominatePosts/${reviewYear}`;
-      newQuery = { ...newQuery, tab: 'all', ...allPostsParams(reviewYear) };
+      newQuery = { ...newQuery, tab: 'all' };
     } else if (value === 'reviews') {
       newPathname = `/reviews/${reviewYear}`;
     } else if (value === 'quickReview') {

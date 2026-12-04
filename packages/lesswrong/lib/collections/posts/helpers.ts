@@ -5,8 +5,6 @@ import { userGetDisplayName, userIsSharedOn, type SharableDocument } from '../us
 import { postStatuses, postStatusLabels } from './constants';
 import maxBy from "lodash/maxBy";
 import { TupleSet, UnionOf } from '../../utils/typeGuardUtils';
-import { ReviewYear, REVIEW_YEAR, getReviewPeriodStart, getReviewPeriodEnd } from '@/lib/reviewUtils';
-import moment from 'moment';
 import { isServer } from '@/lib/executionEnvironment';
 import { getUrlClass } from '@/server/utils/getUrlClass';
 import { captureException } from '@/lib/sentryWrapper';
@@ -620,8 +618,6 @@ export function isCollaborative(post: Pick<DbPost | PostsBase, '_id' | 'shareWit
 
 export const defaultVotingSystem = "namesAttachedReactions";
 
-export const dateStr = (startDate?: Date) => startDate ? moment(startDate).format('YYYY-MM-DD') : '';
-
 export function postGetRejectionReviewUrl(postId: string) {
   return `/rejection-review?postId=${postId}`;
 }
@@ -639,9 +635,3 @@ export function getDraftLabel(post: { draft?: boolean | null } | null) {
   if (!post.draft) return "Move to Drafts";
   return "Save Draft";
 }
-
-export const allPostsParams = (reviewYear: ReviewYear = REVIEW_YEAR) => {
-  const startDate = getReviewPeriodStart(reviewYear).toDate();
-  const endDate = getReviewPeriodEnd(reviewYear).toDate();
-  return { after: dateStr(startDate), before: dateStr(endDate), sortedBy: 'top', timeframe: 'yearly', frontpage: 'true', unnominated: 'true', limit: "100" };
-};

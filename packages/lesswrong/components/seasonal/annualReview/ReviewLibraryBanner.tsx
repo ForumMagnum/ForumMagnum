@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
-import { allPostsParams } from '@/lib/collections/posts/helpers';
-import qs from 'qs';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useDialog } from '@/components/common/withDialog';
@@ -45,7 +43,7 @@ const phases = {
   NOMINATIONS: {
     invitation: `Write ${TARGET_NOMINATION_REVIEWS_NUM} nomination reviews`,
     guidance: `Write ${TARGET_NOMINATION_REVIEWS_NUM} short reviews about posts you found genuinely useful over the past 1-2 years – as much detail about the usefulness as you can.`,
-    href: `/nominatePosts/${REVIEW_YEAR}?${qs.stringify(allPostsParams(REVIEW_YEAR))}`,
+    href: `/nominatePosts/${REVIEW_YEAR}`,
     Progress: NominationProgress,
   },
   REVIEWS: {
