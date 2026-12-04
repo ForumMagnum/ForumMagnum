@@ -168,11 +168,11 @@ function VotingProgress() {
 
 const REVEAL_GRACE_MS = 10_000;
 const restingArtworkTop = [
-  {x: .05, y: .32},
-  {x: .18, y: .30},
-  {x: .35, y: .26},
-  {x: .50, y: .13},
-  {x: 1, y: .13},
+  {x: .05, y: .37},
+  {x: .18, y: .35},
+  {x: .35, y: .30},
+  {x: .50, y: .15},
+  {x: 1, y: .15},
 ];
 
 function isOverRestingArtwork(pointer: PointerEvent, bounds: DOMRect) {

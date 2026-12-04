@@ -22,7 +22,7 @@ interface PaintedPanel {
 const cloudinaryArt = 'https://res.cloudinary.com/lesswrong-2-0/image/upload';
 const artFiles = {
   tower: 'v1796290805/lexical_client_uploads/skeb9czrazhsjlye0gba.webp',
-  resting: 'v1796290805/lexical_client_uploads/trofsxa6upvga2lbtczm.webp',
+  resting: '/annual-review/2025/painted-resting-library.webp',
   floorWash: 'v1796290793/lexical_client_uploads/hz8u5qlz51z8evsr3cer.webp',
   foundations: 'v1796293626/lexical_client_uploads/b7wmfmlgrrp8vkf9jbzt.webp',
 };
@@ -96,11 +96,20 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
     restingPainting: {
-      maskComposite: 'intersect',
-      maskImage: `var(--review-library-resting-focus), linear-gradient(to bottom, ${opaque} 83%, transparent 97%)`,
+      maskImage: 'none',
+      '& $strip': { maskImage: 'none' },
+    },
+    restingStairs: {
+      maskComposite: 'intersect, add',
+      maskSize: '100% 100%',
+      maskRepeat: 'no-repeat',
+      maskImage: [
+        'var(--review-library-painting-image)',
+        `linear-gradient(to bottom, ${opaque} 82%, transparent 94%)`,
+        `linear-gradient(to right, transparent 17%, ${opaque} 23%)`,
+      ].join(', '),
     },
     stairLayer: { zIndex: 2 },
-    restingStairs: { maskImage: 'var(--review-library-resting-focus)' },
     strip: { position: 'relative', height: '100%', maskImage: 'var(--court-edge-fade)' },
     panel: {
       '--review-library-bottom-fade': `linear-gradient(to bottom, ${opaque} calc(100% - 200px), transparent 100%)`,
@@ -189,8 +198,11 @@ function entranceStyle(upper: number[], lower: number[], height: number): React.
 }
 
 function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width' | 'height'> & {visibleWidth?: number} = panel) {
-  const avif = `${cloudinaryArt}/f_avif,q_68/${panel.imagePath}`;
-  const webp = `${cloudinaryArt}/${panel.imagePath}`;
+  const localAsset = panel.imagePath.startsWith('/');
+  const avif = localAsset ? undefined : `${cloudinaryArt}/f_avif,q_68/${panel.imagePath}`;
+  const webp = localAsset ? panel.imagePath : `${cloudinaryArt}/${panel.imagePath}`;
+  const webpSource = `url("${webp}") type("image/webp")`;
+  const paintingImage = avif ? `image-set(url("${avif}") type("image/avif"), ${webpSource})` : `url("${webp}")`;
   return {
     ...panel,
     imageSize,
@@ -198,7 +210,7 @@ function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width
     webp,
     style: {
       aspectRatio: `${imageSize.visibleWidth ?? imageSize.width} / ${imageSize.height}`,
-      '--review-library-painting-image': `image-set(url("${avif}") type("image/avif"), url("${webp}") type("image/webp"))`,
+      '--review-library-painting-image': paintingImage,
     },
     regions: panel.floors.map((painting, index) => {
       const floor = libraryFloors.find(floor => floor.year === painting.year);
@@ -219,9 +231,9 @@ const fullCourts = registerPanel({
 const restingCourts = registerPanel({
   ...watercolorCourtsPainting,
   imagePath: artFiles.resting,
-  height: 2060,
+  height: 1780,
   floors: watercolorCourtsPainting.floors.filter(floor => floor.year >= 2023),
-  alt: 'The watercolor library descends into the 2023 garden, where the painted stonework and exhibits dissolve into graphite lines.',
+  alt: 'The watercolor library descends into the 2023 garden, where painted stonework fades into graphite.',
 });
 const foundations = registerPanel({
   ...watercolorCourtFoundations,
@@ -270,11 +282,11 @@ function LibraryPanel({panel, participation}: {
   const inFoundations = panel === foundations;
   return <div className={classes.panel} style={panel.style} data-court-panel>
     {(inFoundations ? foundationPainting : paintings).map(art => <div key={art.imagePath}
-      className={classNames(classes.crossfade, classes.painting, art === restingCourts && [classes.restingArt, classes.restingPainting])}
+      className={classNames(classes.crossfade, classes.painting, art === restingCourts && classes.restingPainting)}
       style={art.style} aria-hidden={art !== panel || undefined} data-court-resting-painting={art === restingCourts || undefined}>
       <div className={classes.strip}>
         <picture>
-          <source media={`(min-width: ${REVIEW_LIBRARY_MIN_WIDTH}px)`} type="image/avif" srcSet={art.avif} />
+          {art.avif && <source media={`(min-width: ${REVIEW_LIBRARY_MIN_WIDTH}px)`} type="image/avif" srcSet={art.avif} />}
           <source media={`(min-width: ${REVIEW_LIBRARY_MIN_WIDTH}px)`} srcSet={art.webp} />
           <img width={art.imageSize.width} height={art.imageSize.height} decoding="async" loading={inFoundations ? "lazy" : undefined}
             fetchPriority={art === fullCourts ? "low" : undefined}
