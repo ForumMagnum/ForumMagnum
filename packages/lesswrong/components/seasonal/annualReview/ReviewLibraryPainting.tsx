@@ -320,6 +320,10 @@ export default function ReviewLibraryPainting({revealed, retained, participation
     aspectRatio: fullCourts.style.aspectRatio,
     '--court-bottom-fade': revealed ? 'var(--review-library-bottom-fade)' : 'var(--review-library-resting-focus)',
   };
+  const footerContents = <>
+    <p>2018 was the first Review.</p>
+    <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2018}>explore</ReviewLibraryExplore> the Library</p>
+  </>;
   return <>
     <style>{`@property --review-library-focus-reveal {
       syntax: "<percentage>";
@@ -330,14 +334,15 @@ export default function ReviewLibraryPainting({revealed, retained, participation
       <LibraryPanel panel={revealed ? fullCourts : restingCourts} participation={participation} />
     </div>
     <footer className={classNames(classes.footer, classes.lowerFloors)} hidden={!retained} inert={!revealed}>
-      <p>2018 was the first Review.</p>
-      <p><Link to={reviewPostPath}>Learn</Link> about the Review, or <ReviewLibraryExplore floor={2018}>explore</ReviewLibraryExplore> the Library</p>
+      {footerContents}
     </footer>
-    {retained && showFoundations && <div
-      className={classNames(classes.library, classes.revealed, classes.foundations, classes.lowerFloors)}
-      inert={!revealed}
-    >
-      <LibraryPanel panel={foundations} participation={participation} />
-    </div>}
+    {retained && showFoundations && <>
+      <div className={classNames(classes.library, classes.revealed, classes.foundations, classes.lowerFloors)} inert={!revealed}>
+        <LibraryPanel panel={foundations} participation={participation} />
+      </div>
+      <footer className={classNames(classes.footer, classes.lowerFloors)} inert={!revealed}>
+        {footerContents}
+      </footer>
+    </>}
   </>;
 }
