@@ -99,7 +99,7 @@ const getPostGroups = (posts: PostsListWithVotes[], groupByPostType: boolean): P
 
 export type PostsTimeBlockShortformOption = "all" | "none" | "frontpage";
 
-const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, before, after, hideIfEmpty, isMostRecent, timeframe, shortform = "all", includeTags=true, groupByPostType=true, showDivider=true}: {
+const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, before, after, hideIfEmpty, isMostRecent, timeframe, shortform = "all", includeTags=true, groupByPostType=true, showDivider=true, showTagFilter, linkTitle=true}: {
   terms: PostsViewTerms,
   timeBlockLoadComplete: () => void,
   dateForTitle: moment.Moment,
@@ -113,6 +113,8 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
   includeTags?: boolean,
   groupByPostType?: boolean,
   showDivider?: boolean,
+  showTagFilter?: boolean,
+  linkTitle?: boolean,
 }) => {
   const classes = useStyles(styles);
   const [noShortform, setNoShortform] = useState(false);
@@ -120,7 +122,7 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
 
   const [tagFilter, setTagFilter] = useState<string|null>(null)
   const {query} = useLocation()
-  const displayPostsTagsList = query.limit
+  const displayPostsTagsList = showTagFilter ?? !!query.limit
   const timeBlock = timeframeToTimeBlock[timeframe];
 
   const { view, limit, sortedBy: selectedSorting, ...rest } = terms;
@@ -175,28 +177,33 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
   }
 
   const postGroups = getPostGroups(filteredPosts ?? [], groupByPostType);
-  
+
+  const title = <Typography variant="headline" className={classes.timeBlockTitle}>
+    {['yearly', 'monthly'].includes(timeframe) && <div>
+      {getTitle(null)}
+    </div>}
+    {['weekly', 'daily'].includes(timeframe) && <div>
+      <div className={classes.smallScreenTitle}>
+        {getTitle('xsDown')}
+      </div>
+      <div className={classes.largeScreenTitle}>
+        {getTitle('smUp')}
+      </div>
+    </div>}
+  </Typography>;
+
   return (
     <div className={classes.root}>
-      <QueryLink merge rel="nofollow" query={{
-        after: after.format("YYYY-MM-DD"), 
-        before: moment(before).add(1, 'd').format("YYYY-MM-DD"),
-        limit: 100
-      }}>
-        <Typography variant="headline" className={classes.timeBlockTitle}>
-          {['yearly', 'monthly'].includes(timeframe) && <div>
-            {getTitle(null)}
-          </div>}
-          {['weekly', 'daily'].includes(timeframe) && <div>
-            <div className={classes.smallScreenTitle}>
-              {getTitle('xsDown')}
-            </div>
-            <div className={classes.largeScreenTitle}>
-              {getTitle('smUp')}
-            </div>
-          </div>}
-        </Typography>
-      </QueryLink>
+      {linkTitle
+        ? <QueryLink merge rel="nofollow" query={{
+            after: after.format("YYYY-MM-DD"),
+            before: moment(before).add(1, 'd').format("YYYY-MM-DD"),
+            limit: 100
+          }}>
+            {title}
+          </QueryLink>
+        : title
+      }
 
       <div>
         { noPosts && <div className={classes.noPosts}>

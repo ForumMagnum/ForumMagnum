@@ -63,17 +63,14 @@ const formatSort = (sorting: PostSortingMode) => {
   return isFriendlyUI() ? sort : `Sorted by ${sort}`;
 }
 
-const AllPostsPage = ({defaultHideSettings, postsOnly = false}: {
-  defaultHideSettings?: boolean,
-  postsOnly?: boolean,
-}) => {
+const AllPostsPage = () => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
   const {query} = useLocation();
   const {captureEvent} = useTracking();
 
-  const [showSettings, setShowSettings] = useState<boolean>(defaultHideSettings ? false : !!currentUser?.allPostsOpenSettings);
+  const [showSettings, setShowSettings] = useState<boolean>(!!currentUser?.allPostsOpenSettings);
 
   const toggleSettings = useCallback(() => {
     const newValue = !showSettings;
@@ -139,7 +136,6 @@ const AllPostsPage = ({defaultHideSettings, postsOnly = false}: {
               currentShowLowKarma,
               currentIncludeEvents,
               showSettings,
-              postsOnly,
             }}
           />
         </DeferRender>

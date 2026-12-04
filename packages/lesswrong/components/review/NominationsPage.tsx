@@ -15,9 +15,8 @@ import ReadHistoryTab from "../bookmarks/ReadHistoryTab";
 import PostsListUserCommentedOn from "./PostsListUserCommentedOn";
 import { Typography } from "../common/Typography";
 import LWTooltip from "../common/LWTooltip";
-import AllPostsPage from "../posts/AllPostsPage";
+import NominationsAllPosts from "./NominationsAllPosts";
 import ExternalPostImporter from "../posts/ExternalPostImporter";
-import { allPostsParams } from '@/lib/collections/posts/helpers';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
@@ -52,18 +51,6 @@ const styles = defineStyles("NominationsPage", (theme: ThemeType) => ({
     width: '100%',
     textAlign: 'center'
   },
-  allPosts: {
-    // Keeps the list's margins inside the tab's background
-    display: 'flow-root',
-    '& .SectionTitle-children': {
-      position: 'relative',
-      left: -36
-    },
-    '& .SectionTitle-root, .PostsTimeBlock-root > a': {
-      position: 'relative',
-      left: 12
-  }
-  },
   externalPostImporter: {
     paddingTop: 24,
   },
@@ -90,15 +77,9 @@ const NominationsPage = ({reviewYear}: { reviewYear: ReviewYear }) => {
   const endDate = new Date(reviewYear + 1, 0, 1)
 
   const handleChangeTab = (e: React.ChangeEvent, value: string) => {
-    const newQuery = {
-      tab: value,
-      ...(value === 'all' && allPostsParams(reviewYear)),
-      ...(value === 'submitlinkposts' && {tab: 'submitlinkposts'})
-    }
-
     navigate({
       ...location,
-      search: `?${qs.stringify(newQuery)}`,
+      search: `?${qs.stringify({tab: value})}`,
     })
   }
 
@@ -140,9 +121,7 @@ const NominationsPage = ({reviewYear}: { reviewYear: ReviewYear }) => {
           />
         </Tabs>
       </div>
-      {activeTab === 'all' && <div className={classes.allPosts}>
-        <AllPostsPage defaultHideSettings postsOnly/>
-      </div>}
+      {activeTab === 'all' && <NominationsAllPosts reviewYear={reviewYear}/>}
       {activeTab === 'submitlinkposts' && <div className={classes.externalPostImporter}>
         <ExternalPostImporter />
       </div>}
