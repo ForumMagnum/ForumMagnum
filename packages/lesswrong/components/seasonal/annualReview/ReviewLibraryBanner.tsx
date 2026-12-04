@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnalyticsContext, useTracking } from '@/lib/analyticsEvents';
+import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { REVIEW_YEAR, reviewPostPath, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { allPostsParams } from '@/lib/collections/posts/helpers';
 import qs from 'qs';
@@ -305,21 +305,13 @@ function ReviewLibraryRail({phase}: {phase: ReviewLibraryPhase}) {
   const courts = useCourtsReveal(useLibraryGameOpen());
   const config = phases[phase];
   const {Progress} = config;
-  const { captureEvent } = useTracking({eventType: 'reviewLibraryInteraction'});
   function participate(event: React.MouseEvent<HTMLAnchorElement>) {
     if (currentUser) return;
     event.preventDefault();
     openDialog({ name: 'LoginPopup', contents: ({onClose}) => <LoginPopup onClose={onClose} /> });
   }
-  function trackLink(event: React.MouseEvent) {
-    const link = event.target instanceof Element ? event.target.closest('a') : null;
-    const stillInsideLink = event.relatedTarget instanceof Node && !!link?.contains(event.relatedTarget);
-    if (!link || stillInsideLink) return;
-    captureEvent(undefined, {action: event.type, href: link.getAttribute('href'), label: link.getAttribute('aria-label') ?? link.textContent});
-  }
   return <AnalyticsContext pageSectionContext="ReviewLibraryBanner">
-    <aside ref={courts.rail} className={classes.rail} aria-label="The LessWrong Review library"
-      onMouseOver={trackLink} onClickCapture={trackLink}>
+    <aside ref={courts.rail} className={classes.rail} aria-label="The LessWrong Review library">
       <header className={classes.intro}>
         <h2 className={classes.title}><Link className={classes.titleLink} to={reviewPostPath}>The LessWrong Review</Link></h2>
         <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
