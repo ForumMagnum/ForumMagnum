@@ -168,7 +168,7 @@ function VotingProgress() {
 
 const REVEAL_GRACE_MS = 10_000;
 
-/** Enter the full painting from the bottom third of the resting artwork.
+/** Enter the full painting from anywhere on the resting artwork.
  * On touchscreens, a tap there enters and a tap elsewhere leaves.
  * After the visitor leaves, the lower floors fade out but are `retained` in the layout for a grace
  * period, during which returning anywhere on the rail reveals them again.
@@ -188,7 +188,6 @@ function useCourtsReveal(held: boolean) {
     let pointer: PointerEvent | null = null;
     let artworkBounds: DOMRect | null = null;
     let artworkHovered = false;
-    let entryHovered = false;
     let pointerOpen = false;
     let keyboardOpen = false;
     let heldOpen = false;
@@ -216,16 +215,12 @@ function useCourtsReveal(held: boolean) {
       const overArtwork = inside && bounds !== null && position !== null &&
         position.clientX >= bounds.left && position.clientX < bounds.right &&
         position.clientY >= bounds.top && position.clientY < bounds.bottom;
-      const overEntry = overArtwork && position.clientY >= bounds.bottom - (bounds.height / 3);
       if (artworkHovered !== overArtwork) {
         node.toggleAttribute('data-court-art-hover', overArtwork);
+        node.toggleAttribute('data-court-entry-hover', overArtwork);
         artworkHovered = overArtwork;
       }
-      if (entryHovered !== overEntry) {
-        node.toggleAttribute('data-court-entry-hover', overEntry);
-        entryHovered = overEntry;
-      }
-      pointerOpen = inside && (overEntry || pointerOpen || performance.now() - hiddenAt < REVEAL_GRACE_MS);
+      pointerOpen = inside && (overArtwork || pointerOpen || performance.now() - hiddenAt < REVEAL_GRACE_MS);
       syncRevealed();
     };
     hold.current = (nowHeld: boolean) => {
