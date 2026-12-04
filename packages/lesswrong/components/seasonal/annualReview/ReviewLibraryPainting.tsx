@@ -64,7 +64,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       },
       '--court-edge-fade': `linear-gradient(to right, transparent, ${opaque} calc(8% + 100px))`,
       marginLeft: 'calc(25px + 4%)',
-      '& > $panel': { transform: 'translateX(5%)' },
+      '& > $panel': { left: '5%' },
     },
     revealed: {
       '--review-library-hover-highlight': '1',
@@ -99,6 +99,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       maskComposite: 'intersect',
       maskImage: `var(--review-library-resting-focus), linear-gradient(to bottom, ${opaque} 83%, transparent 97%)`,
     },
+    stairLayer: { zIndex: 2 },
     restingStairs: { maskImage: 'var(--review-library-resting-focus)' },
     strip: { position: 'relative', height: '100%', maskImage: 'var(--court-edge-fade)' },
     panel: {
@@ -109,7 +110,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       top: 0, marginBottom: 0,
       '--court-edge-fade': foundationEdgeFade,
       '& > $panel': {
-        isolation: 'isolate', transform: 'none',
+        isolation: 'isolate', left: 0,
         '--review-library-bottom-fade': `linear-gradient(to bottom, transparent, ${opaque} 12cqw, ${opaque} calc(100% - 16cqw), transparent)`,
       },
       '& $strip': {
@@ -288,7 +289,7 @@ function LibraryPanel({panel, participation}: {
           <div key={year} data-floor-wash={year} className={classNames(classes.floorWash, inFoundations && classes.foundationWash)} style={style} />)}
       </div>
       {(inFoundations ? foundationPainting : paintings).map(art =>
-        <div key={art.imagePath} className={classNames(classes.crossfade, art === restingCourts && [classes.restingArt, classes.restingStairs])}
+        <div key={art.imagePath} className={classNames(classes.crossfade, classes.stairLayer, art === restingCourts && [classes.restingArt, classes.restingStairs])}
           style={art.style} aria-hidden={art !== panel || undefined}>
           <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} foundations={inFoundations} />
         </div>)}
