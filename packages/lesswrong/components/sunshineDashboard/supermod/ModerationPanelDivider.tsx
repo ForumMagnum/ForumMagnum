@@ -1,5 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
-import classNames from 'classnames';
+import React, { useRef, useState } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getBrowserLocalStorage, safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from '@/components/editor/localStorageHandlers';
 import { breakpoints } from '@/lib/breakpoints';
@@ -31,67 +30,49 @@ const styles = defineStyles('ModerationPanelDivider', (theme: ThemeType) => ({
       bottom: 0,
       left: 3,
       width: 3,
-      background: 'transparent',
     },
     '&:hover:after': {
       background: theme.palette.greyAlpha(0.2),
     },
-  },
-  dragging: {
-    '&:after, &:hover:after': {
+    '&:active:after': {
       background: theme.palette.primary.main,
     },
   },
 }));
 
-export interface PersistedPanelWidth {
+interface PersistedPanelWidth {
   width: number | null;
   setWidth: (width: number) => void;
-  saveWidth: (width: number) => void;
-  resetWidth: () => void;
+  persistWidth: (width: number | null) => void;
 }
 
 interface DragState {
   startX: number;
   startWidth: number;
   maxWidth: number;
-  latestWidth: number;
 }
 
-function readStoredWidth(storageKey: string): number | null {
-  const parsed = parseInt(safeStorageGetItem(getBrowserLocalStorage(), storageKey) ?? '', 10);
-  return Number.isNaN(parsed) ? null : parsed;
-}
+export function usePersistedPanelWidth(panelName: string): PersistedPanelWidth {
+  const storageKey = `supermod.panelWidth.${panelName}`;
+  const [width, setWidth] = useState(() => {
+    const storedWidth = parseInt(safeStorageGetItem(getBrowserLocalStorage(), storageKey) ?? '', 10);
+    return Number.isNaN(storedWidth) ? null : storedWidth;
+  });
 
-export function usePersistedPanelWidth(storageKey: string): PersistedPanelWidth {
-  const [width, setWidth] = useState(() => readStoredWidth(storageKey));
-
-  const saveWidth = useCallback((newWidth: number) => {
+  const persistWidth = (newWidth: number | null) => {
     setWidth(newWidth);
-    safeStorageSetItem(getBrowserLocalStorage(), storageKey, String(newWidth));
-  }, [storageKey]);
+    if (newWidth === null) {
+      safeStorageRemoveItem(getBrowserLocalStorage(), storageKey);
+    } else {
+      safeStorageSetItem(getBrowserLocalStorage(), storageKey, String(newWidth));
+    }
+  };
 
-  const resetWidth = useCallback(() => {
-    setWidth(null);
-    safeStorageRemoveItem(getBrowserLocalStorage(), storageKey);
-  }, [storageKey]);
-
-  return { width, setWidth, saveWidth, resetWidth };
+  return { width, setWidth, persistWidth };
 }
 
-export function getPanelWidthStyle(variableName: `--${string}`, width: number | null): React.CSSProperties {
-  return width === null ? {} : { [variableName]: `${width}px` };
-}
-
-function getAdjacentPanels(divider: Element, resizes: 'previous' | 'next') {
-  const previous = divider.previousElementSibling;
-  const next = divider.nextElementSibling;
-  if (!previous || !next) {
-    throw new Error('ModerationPanelDivider must sit between two panels');
-  }
-  return resizes === 'previous'
-    ? { panel: previous, neighbor: next }
-    : { panel: next, neighbor: previous };
+export function getPanelWidthStyle(variableName: `--${string}`, width: number | null, toCssValue = (px: string) => px): React.CSSProperties {
+  return width === null ? {} : { [variableName]: toCssValue(`${width}px`) };
 }
 
 function getDraggedWidth(drag: DragState, clientX: number, resizes: 'previous' | 'next'): number {
@@ -106,14 +87,14 @@ const ModerationPanelDivider = ({ panelWidth, resizes }: {
 }) => {
   const classes = useStyles(styles);
   const dragRef = useRef<DragState | null>(null);
-  const [dragging, setDragging] = useState(false);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const divider = e.currentTarget.parentElement;
-    if (!divider) {
-      throw new Error('ModerationPanelDivider handle is not mounted');
+    const previous = e.currentTarget.parentElement?.previousElementSibling;
+    const next = e.currentTarget.parentElement?.nextElementSibling;
+    if (!previous || !next) {
+      throw new Error('ModerationPanelDivider must sit between two panels');
     }
-    const { panel, neighbor } = getAdjacentPanels(divider, resizes);
+    const [panel, neighbor] = resizes === 'previous' ? [previous, next] : [next, previous];
     const startWidth = panel.getBoundingClientRect().width;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -121,37 +102,34 @@ const ModerationPanelDivider = ({ panelWidth, resizes }: {
       startX: e.clientX,
       startWidth,
       maxWidth: startWidth + neighbor.getBoundingClientRect().width - MIN_PANEL_WIDTH,
-      latestWidth: startWidth,
     };
-    setDragging(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    drag.latestWidth = getDraggedWidth(drag, e.clientX, resizes);
-    panelWidth.setWidth(drag.latestWidth);
+    if (dragRef.current) {
+      panelWidth.setWidth(getDraggedWidth(dragRef.current, e.clientX, resizes));
+    }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
     dragRef.current = null;
-    setDragging(false);
-    if (drag.latestWidth !== drag.startWidth) {
-      panelWidth.saveWidth(drag.latestWidth);
+    const finalWidth = getDraggedWidth(drag, e.clientX, resizes);
+    if (finalWidth !== drag.startWidth) {
+      panelWidth.persistWidth(finalWidth);
     }
   };
 
   return (
     <div className={classes.root}>
       <div
-        className={classNames(classes.handle, { [classes.dragging]: dragging })}
+        className={classes.handle}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        onDoubleClick={panelWidth.resetWidth}
+        onDoubleClick={() => panelWidth.persistWidth(null)}
         role="separator"
         aria-orientation="vertical"
         title="Drag to resize, double-click to reset"
