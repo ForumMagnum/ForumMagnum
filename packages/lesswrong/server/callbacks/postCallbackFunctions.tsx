@@ -1,3 +1,4 @@
+import { userIsApproved } from "@/lib/collections/users/helpers";
 import type { ForumTypeString } from "@/lib/instanceSettings";
 import React from "react";
 import { usesCurationEmailsCron, userCanPassivelyGenerateJargonTerms } from "@/lib/betas";
@@ -13,13 +14,10 @@ import { recombeeEnabledSetting } from '@/lib/instanceSettings';
 import { asyncForeachSequential } from "@/lib/utils/asyncUtils";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
 import { findUsersToEmail, hydrateCurationEmailsQueue, sendCurationEmail } from "../curationEmails/cron";
-import { autoFrontpageSetting, tagBotActiveTimeSetting } from "../databaseSettings";
 import { EventDebouncer } from "../debouncer";
 import { wrapAndSendEmail } from "../emails/renderEmail";
 import { updatePostEmbeddings } from "../embeddings";
-import { fetchFragmentSingle } from "../fetchFragment";
-import { checkFrontpage, checkTags, getAutoAppliedTags, getTagBotAccount } from "../languageModels/autoTagCallbacks";
-import { getOpenAI } from "../languageModels/languageModelIntegration";
+import { getAutoTagsToApply, getTagBotAccount, isAutoTaggablePost } from "../languageModels/autoTagCallbacks";
 import type { AfterCreateCallbackProperties, CreateCallbackProperties, UpdateCallbackProperties } from "../mutationCallbacks";
 import { getUsersToNotifyAboutEvent } from "../notificationCallbacks";
 import { createNotifications, getSubscribedUsers, getUsersWhereLocationIsInNotificationRadius } from "../notificationCallbacksHelpers";
@@ -32,7 +30,6 @@ import { updatePostDenormalizedTags } from "../tagging/helpers";
 import { addOrUpvoteTag } from "../tagging/tagsGraphQL";
 import { cheerioParse } from "../utils/htmlUtil";
 import { createAdminContext, createAnonymousContext } from "../vulcan-lib/createContexts";
-import { getAdminTeamAccount } from "../utils/adminTeamAccount";
 import { triggerReviewIfNeeded } from "./sunshineCallbackUtils";
 import { captureException } from "@/lib/sentryWrapper";
 import moment from "moment";
@@ -40,48 +37,20 @@ import difference from 'lodash/difference';
 import union from 'lodash/union';
 import isEqual from 'lodash/isEqual';
 import { getRejectionMessage, generateLinkSharingKey } from "./helpers";
-import { computeContextFromUser } from "../vulcan-lib/apollo-server/context";
-import { createConversation } from "../collections/conversations/mutations";
-import { createMessage } from "../collections/messages/mutations";
+import { startTeamInboxConversation } from "../utils/teamInbox";
 import { createModeratorAction } from "../collections/moderatorActions/mutations";
 import { createPostRelation } from "../collections/postRelations/mutations";
-import { updatePost } from "../collections/posts/mutations";
 import { updateDialogueMatchPreference } from "../collections/dialogueMatchPreferences/mutations";
 import { updateDialogueCheck } from "../collections/dialogueChecks/mutations";
 import { updateNotification } from "../collections/notifications/mutations";
 import { EmailCuratedAuthors } from "../emailComponents/EmailCuratedAuthors";
 import { EventUpdatedEmail } from "../emailComponents/EventUpdatedEmail";
-import { PostsHTML } from "@/lib/collections/posts/fragments";
 import { backgroundTask } from "../utils/backgroundTask";
-import { createAutomatedContentEvaluation } from "../collections/automatedContentEvaluations/helpers";
+import { createAutomatedContentEvaluation, rejectionWasReversedByModerator } from "../collections/automatedContentEvaluations/helpers";
 import CurationEmails from "../collections/curationEmails/collection";
 import { maybeAutoFrontpagePost } from "../frontpageClassifier/predictions";
+import { escapeHtml } from "@/lib/utils/sanitize";
 
-
-/**
- * Check whether it's after 5pm UK time on Friday and before 9am ET on Monday
- */
-function isWeekend(): boolean {
-  const nowUK = moment().tz("Europe/London");
-  const nowET = moment().tz("America/New_York");
-
-  const dayOfWeekUK = nowUK.day();
-  const hourOfDayUK = nowUK.hour();
-  const dayOfWeekET = nowET.day();
-  const hourOfDayET = nowET.hour();
-
-  if (dayOfWeekUK === 5 && hourOfDayUK >= 17) {
-    return true;
-  }
-  if (dayOfWeekUK === 6 || dayOfWeekUK === 0) {
-    return true;
-  }
-  if (dayOfWeekET === 1 && hourOfDayET < 9) {
-    return true;
-  }
-
-  return false;
-}
 
 /** Create notifications for a new post being published */
 export async function sendNewPostNotifications(post: DbPost, forumType: ForumTypeString) {
@@ -162,14 +131,19 @@ const onPublishUtils = {
 // that it doesn't fire on draft posts, and doesn't fire on posts that are awaiting
 // moderator approval because they're a user's first post (but does fire when
 // they're approved).
-export async function onPostPublished(post: DbPost, context: ResolverContext) {
+export async function onPostPublished(post: DbPost, context: ResolverContext, oldPost?: DbPost) {
   onPublishUtils.updateRecombeeWithPublishedPost(post, context);
   await sendNewPostNotifications(post, context.forumType);
   const { updateScoreOnPostPublish } = await import("./votingCallbacks");
   await updateScoreOnPostPublish(post, context);
   await onPublishUtils.ensureNonzeroRevisionVersionsAfterUndraft(post, context);
-  await triggerReviewIfNeeded(post.userId, 'publishedPost', context);
+  // Publishing after a rejection is approved should not request another review.
+  const approvedRejection = oldPost?.rejected && !post.rejected && post.reviewedByUserId;
+  if (!approvedRejection) {
+    await triggerReviewIfNeeded(post.userId, 'publishedPost', context);
+  }
   await maybeAutoFrontpagePost(post._id, context);
+  backgroundTask(utils.applyAutoTags(post, context));
 }
 
 const utils = {
@@ -181,11 +155,12 @@ const utils = {
     const rateLimit = await rateLimitDateWhenUserNextAbleToPost(user, context);
     if (rateLimit) {
       const {nextEligible} = rateLimit;
+      if (nextEligible === null) throw new Error('Rate limit: You cannot post until your restriction is lifted.');
       if (nextEligible > new Date()) {
         // "fromNow" makes for a more human readable "how long till I can comment/post?".
         // moment.relativeTimeThreshold ensures that it doesn't appreviate unhelpfully to "now"
         moment.relativeTimeThreshold('ss', 0);
-        throw new Error(`Rate limit: You cannot post for ${moment(nextEligible).fromNow()}, until ${nextEligible}`);
+        throw new Error(`Rate limit: You cannot post for ${moment(nextEligible).fromNow(true)}, until ${nextEligible}`);
       }
     }
   },
@@ -227,74 +202,27 @@ const utils = {
     await Promise.all(tagRels.map(clearOneTag))
   },
 
-  applyAutoTags: async (post: Pick<DbPost, '_id' | 'title' | 'isEvent' | 'submitToFrontpage' | 'draft'>, context: ResolverContext) => {
-    const api = await getOpenAI();
-    if (!api) {
-      if (!isAnyTest && !isE2E) {
-        //eslint-disable-next-line no-console
-        console.log("Skipping autotagging (API not configured)");
-      }
+  applyAutoTags: async (post: DbPost, context: ResolverContext) => {
+    if (!isAutoTaggablePost(post)) {
       return;
     }
     const tagBot = await getTagBotAccount(context);
-    const tagBotActiveTime = tagBotActiveTimeSetting.get(context);
-  
-    if (!tagBot || (tagBotActiveTime === "weekends" && !isWeekend())) {
-      //eslint-disable-next-line no-console
-      console.log(`Skipping autotagging (${!tagBot ? "no tag-bot account" : "not a weekend"})`);
-      return;
-    }
-    
-    const tags = await getAutoAppliedTags(context);
-    const postHTML = await fetchFragmentSingle({
-      collectionName: "Posts",
-      fragmentDoc: PostsHTML,
-      selector: {_id: post._id},
-      currentUser: context.currentUser,
-      context,
-      skipFiltering: true,
-    });
-    if (!postHTML) {
-      return;
-    }
-    const tagsApplied = await checkTags(postHTML, tags, api, context);
-    
-    //eslint-disable-next-line no-console
-    console.log(`Auto-applying tags to post ${post.title} (${post._id}): ${JSON.stringify(tagsApplied)}`);
-    
-    for (let tag of tags) {
-      if (tagsApplied[tag.slug]) {
-        await addOrUpvoteTag({
-          tagId: tag._id,
-          postId: post._id,
-          currentUser: tagBot,
-          context,
-        });
+    if (!tagBot) {
+      if (!isAnyTest && !isE2E) {
+        //eslint-disable-next-line no-console
+        console.log("Skipping autotagging (no tag-bot account)");
       }
-    }
-  
-    const autoFrontpageEnabled = autoFrontpageSetting.get(context)
-    if (!autoFrontpageEnabled) {
       return;
     }
-  
-    const autoFrontpageReview = await checkFrontpage(postHTML, api, context);
-  
-    // eslint-disable-next-line no-console
-    console.log(
-      `Frontpage auto-review result for ${post.title} (${post._id}): ${
-        autoFrontpageReview ? "Show" : "No action"
-      }`
-    );
-  
-    if (autoFrontpageReview) {
-      await updatePost({
-        data: {
-          frontpageDate: new Date(),
-          autoFrontpage: "show"
-        },
-        selector: { _id: post._id }
-      }, context);
+
+    const tagsToApply = await getAutoTagsToApply(post, context);
+    for (const tag of tagsToApply) {
+      await addOrUpvoteTag({
+        tagId: tag._id,
+        postId: post._id,
+        currentUser: tagBot,
+        context,
+      });
     }
   },
 
@@ -360,46 +288,6 @@ const utils = {
     return false;
   },
 
-  sendPostRejectionPM: async ({ messageContents, lwAccount, post, noEmail, context }: {
-    messageContents: string,
-    lwAccount: DbUser,
-    post: DbPost,
-    noEmail: boolean,
-    context: ResolverContext,
-  }) => {
-    const conversationData: CreateConversationDataInput = {
-      participantIds: [post.userId, lwAccount._id],
-      title: `Your post ${post.title} was rejected`,
-      moderator: true
-    };
-
-    const lwAccountContext = computeContextFromUser({ user: lwAccount, isSSR: context.isSSR, forumType: context.forumType });
-
-    const conversation = await createConversation({
-      data: conversationData,
-    }, lwAccountContext);
-  
-    const messageData: CreateMessageDataInput = {
-      userId: lwAccount._id,
-      contents: {
-        originalContents: {
-          type: "html",
-          data: messageContents
-        }
-      },
-      conversationId: conversation._id,
-      noEmail: noEmail
-    };
-  
-    await createMessage({
-      data: messageData,
-    }, lwAccountContext);
-  
-    if (!isAnyTest) {
-      // eslint-disable-next-line no-console
-      console.log("Sent moderation message for post", post._id);
-    }
-  },
 };
 
 
@@ -652,19 +540,13 @@ export async function extractSocialPreviewImage(post: DbPost, callbackProperties
 
 /* CREATE ASYNC */
 export async function notifyUsersAddedAsPostCoauthors({ document: post, context }: AfterCreateCallbackProperties<'Posts'>) {
+  if (post.authorIsUnreviewed) return;
   await createNotifications({ context, userIds: post.coauthorUserIds, notificationType: "addedAsCoauthor", documentType: "post", documentId: post._id });
 }
 
 export async function triggerReviewForNewPostIfNeeded({ document, context }: AfterCreateCallbackProperties<'Posts'>) {
   if (!document.draft) {
     await triggerReviewIfNeeded(document.userId, 'publishedPost', context)
-  }
-}
-
-export async function autoTagNewPost({ document, context }: AfterCreateCallbackProperties<"Posts">) {
-  if (!document.draft) {
-    // Post created (and is not a draft)
-    backgroundTask(utils.applyAutoTags(document, context));
   }
 }
 
@@ -823,20 +705,14 @@ export async function eventUpdatedNotifications({newDocument: newPost, oldDocume
 }
 
 export async function notifyUsersAddedAsCoauthors({ oldDocument: oldPost, newDocument: newPost, context }: UpdateCallbackProperties<'Posts'>) {
-  const newCoauthorIds = newPost.coauthorUserIds;
-  const oldCoauthorIds = oldPost.coauthorUserIds;
-  const addedCoauthorIds = difference(newCoauthorIds, oldCoauthorIds);
+  if (newPost.authorIsUnreviewed || newPost.deletedDraft) return;
 
-  if (addedCoauthorIds.length) {
-    await createNotifications({ context, userIds: addedCoauthorIds, notificationType: "addedAsCoauthor", documentType: "post", documentId: newPost._id });
-  }
-}
+  const coauthorIdsToNotify = (oldPost.authorIsUnreviewed || oldPost.deletedDraft)
+    ? newPost.coauthorUserIds
+    : difference(newPost.coauthorUserIds, oldPost.coauthorUserIds);
 
-// TODO: maybe combine with autoReviewNewPost and put it into the onPostPublished function
-export async function autoTagUndraftedPost({oldDocument, newDocument, context}: UpdateCallbackProperties<'Posts'>) {
-  if (oldDocument.draft && !newDocument.draft) {
-    // Post was undrafted
-    backgroundTask(utils.applyAutoTags(newDocument, context));
+  if (coauthorIdsToNotify.length) {
+    await createNotifications({ context, userIds: coauthorIdsToNotify, notificationType: "addedAsCoauthor", documentType: "post", documentId: newPost._id });
   }
 }
 
@@ -870,30 +746,30 @@ export async function updatedPostMaybeTriggerReview({newDocument, oldDocument, c
   // or the post author is getting approved,
   // then we consider this "publishing" the post
   if ((oldDocument.draft && !newDocument.authorIsUnreviewed) || (oldDocument.authorIsUnreviewed && !newDocument.authorIsUnreviewed)) {
-    await onPostPublished(newDocument, context);
+    await onPostPublished(newDocument, context, oldDocument);
   } else if (oldDocument.draft && !newDocument.draft) {
     await triggerReviewIfNeeded(newDocument.userId, 'publishedPost', context);
   }
 }
 
 export async function sendRejectionPM({ post, currentUser, context }: {post: DbPost, currentUser?: DbUser|null, context: ResolverContext}) {
-  const { Users } = context;
+  const { Users, Posts } = context;
   const postUser = await Users.findOne({_id: post.userId});
 
-  const rejectedContentLink = `<span>post, <a href="https://lesswrong.com/posts/${post._id}/${post.slug}">${post.title}</a></span>`
+  const rejectedContentLink = `<span>post, <a href="https://lesswrong.com/posts/${post._id}/${post.slug}">${escapeHtml(post.title)}</a></span>`
 
   let messageContents = getRejectionMessage(rejectedContentLink, post.rejectedReason)
 
-  const noEmail = !(!!postUser?.reviewedByUserId && !postUser.snoozedUntilContentCount)
-  const adminAccount = currentUser ?? await getAdminTeamAccount(context);
-  if (!adminAccount) throw new Error("Couldn't find admin account for sending rejection PM");
-  await utils.sendPostRejectionPM({
-    post,
-    messageContents: messageContents,
-    lwAccount: adminAccount,
+  const noEmail = !userIsApproved(postUser)
+  const conversation = await startTeamInboxConversation({
+    recipientId: post.userId,
+    author: currentUser ?? null,
+    title: `Your post ${post.title} was rejected`,
+    html: messageContents,
     noEmail,
     context,
-  }); 
+  });
+  await Posts.rawUpdateOne({ _id: post._id }, { $set: { rejectionConversationId: conversation._id } });
 }
 
 export async function maybeSendRejectionPM({ newDocument: post, oldDocument: oldPost, currentUser, context }: UpdateCallbackProperties<'Posts'>) {
@@ -1154,7 +1030,7 @@ export async function maybeCreateAutomatedContentEvaluation(post: DbPost, oldPos
   if (shouldPerformAutomatedContentEvaluationOnPost(post, oldPost, context)) {
     const revision = await getLatestContentsRevision(post, context);
     if (revision) {
-      await createAutomatedContentEvaluation(revision, context, { autoreject: true });
+      await createAutomatedContentEvaluation(revision, context, { autoreject: !rejectionWasReversedByModerator(post) });
     }
   }
 }

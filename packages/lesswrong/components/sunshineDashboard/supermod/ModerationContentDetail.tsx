@@ -10,12 +10,15 @@ import ContentStyles from '@/components/common/ContentStyles';
 import { ContentItemBody } from '@/components/contents/ContentItemBody';
 import PostActionsButton from '@/components/dropdowns/posts/PostActionsButton';
 import { ModerationMapPinDetail } from './ModerationMapPin';
+import UsersName from '@/components/users/UsersName';
+import ModerationCommentPostContext from './ModerationCommentPostContext';
 
 const styles = defineStyles('ModerationContentDetail', (theme: ThemeType) => ({
   root: {
     backgroundColor: theme.palette.background.paper,
     flex: 1,
     minWidth: 0,
+    minHeight: 0,
     position: 'relative',
     display: 'flex',
     flexDirection: 'column',
@@ -87,12 +90,24 @@ const styles = defineStyles('ModerationContentDetail', (theme: ThemeType) => ({
     fontSize: 20,
     color: theme.palette.grey[700],
     marginBottom: 4,
-  }
+  },
+  coauthors: {
+    ...theme.typography.commentStyle,
+    fontSize: 14,
+    color: theme.palette.grey[700],
+    marginBottom: 12,
+  },
 }));
 const ModerationContentDetail = ({
   item,
+  inboxPane = false,
 }: {
   item: ModerationContentItem | null;
+  /**
+   * The Inbox tab's rejected-content pane, which shows a comment's post and
+   * parent, and has no scroll-to-bottom button.
+   */
+  inboxPane?: boolean;
 }) => {
   const classes = useStyles(styles);
   const contentWrapperRef = useRef<HTMLDivElement>(null);
@@ -140,6 +155,12 @@ const ModerationContentDetail = ({
               </Link>
               <PostActionsButton post={item} vertical flip className={classes.postActionsButton} />
             </div>
+            {!!item.coauthors?.length && <div className={classes.coauthors}>
+              Co-authors: {item.coauthors.map((coauthor, i) => <span key={coauthor._id}>
+                {i > 0 && ", "}
+                <UsersName user={coauthor} /> ({coauthor.karma} karma)
+              </span>)}
+            </div>}
             <PostBodyPrefix post={item} />
             <ContentStyles contentType="postHighlight">
               <ContentItemBody
@@ -148,11 +169,12 @@ const ModerationContentDetail = ({
             </ContentStyles>
           </div>
           : <div className={classes.commentsNode}>
-            <CommentsNode treeOptions={{showPostTitle: true}} comment={item} forceUnTruncated forceUnCollapsed/>
+            {inboxPane && item.postId && <ModerationCommentPostContext postId={item.postId} showOpeningText={!item.parentCommentId} />}
+            <CommentsNode treeOptions={{showPostTitle: !inboxPane || !item.postId}} comment={item} forceUnTruncated forceUnCollapsed showParentDefault={inboxPane}/>
             </div>
           }
       </div>
-      {post && (
+      {post && !inboxPane && (
         <button 
           className={classes.scrollToBottomButton} 
           onClick={scrollToBottom}

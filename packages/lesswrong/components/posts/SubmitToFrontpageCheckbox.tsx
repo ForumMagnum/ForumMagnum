@@ -4,10 +4,11 @@ import InputLabel from '@/lib/vendor/@material-ui/core/src/InputLabel';
 import { TooltipSpan } from '../common/FMTooltip';
 import { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SubmitToFrontpageCheckbox', (theme: ThemeType) => ({
   submitToFrontpageWrapper: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%",
       order:1
     }
@@ -15,7 +16,7 @@ const styles = defineStyles('SubmitToFrontpageCheckbox', (theme: ThemeType) => (
   submitToFrontpage: {
     display: "flex",
     alignItems: "center",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%",
       maxWidth: "none",
       justifyContent: "flex-end",

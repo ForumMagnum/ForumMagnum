@@ -5,6 +5,7 @@ import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_2021_BOOK_BANNER_COOKIE } from '../../lib/cookies/cookies';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const collapsedStyles = (theme: ThemeType) => ({
   '& .book-container': {
@@ -62,7 +63,7 @@ const styles = defineStyles('Books2021SaleAnimation', (theme: ThemeType) => ({
     }
   },
   root: {
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       display: 'none'
     },
     position: 'relative',

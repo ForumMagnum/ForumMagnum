@@ -1,8 +1,9 @@
-import { postGetLink, postGetLinkTarget } from '../../lib/collections/posts/helpers';
+import { postGetLink } from '../../lib/collections/posts/helpers';
 import React from 'react';
 import classNames from 'classnames';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import HoverPreviewLink from '../linkPreview/HoverPreviewLink';
 
 const styles = defineStyles('LinkPostMessage', (theme: ThemeType) => ({
   root: {
@@ -28,11 +29,10 @@ const LinkPostMessage = ({post, negativeTopMargin}: {
 
   return (
     <div className={classNames(classes.root, {[classes.negativeTopMargin]: negativeTopMargin})}>
-      This is a linkpost for <a
+      This is a linkpost for <HoverPreviewLink
         href={postGetLink(post)}
-        target={postGetLinkTarget(post)}
         className={classes.link}
-      >{post.url}</a>
+      >{post.url}</HoverPreviewLink>
     </div>
   );
 }

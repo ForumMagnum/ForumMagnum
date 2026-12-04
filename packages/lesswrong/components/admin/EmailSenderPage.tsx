@@ -9,6 +9,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { useMutation } from "@apollo/client/react";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { extractGoogleDocId } from "@/lib/collections/posts/helpers";
+import { breakpoints } from "@/lib/breakpoints";
 
 type MailgunRiskLevel = "low" | "medium" | "high";
 
@@ -32,7 +33,7 @@ const styles = defineStyles("EmailSenderPage", (theme: ThemeType) => ({
     display: "grid",
     gridTemplateColumns: "minmax(420px, 1fr) minmax(360px, 520px)",
     gap: 16,
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       gridTemplateColumns: "1fr",
     },
   },

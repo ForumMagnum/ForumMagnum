@@ -1,4 +1,5 @@
 import mapValues from "lodash/mapValues";
+import { cssNamedColors } from "./cssNamedColors";
 
 type ColorTuple=[number,number,number,number]; //RGBA, all channels floating point zero to one
 
@@ -23,11 +24,13 @@ function toHex2(n: number): string {
 export function parseColor(color: string): ColorTuple|null
 {
   switch(color) {
-    case "white": return [1,1,1,1];
-    case "black": return [0,0,0,1];
     case "transparent": return [0,0,0,0];
     case "inherit": return null;
     default: break;
+  }
+  const namedColorHex = cssNamedColors.get(color);
+  if (namedColorHex) {
+    return parseColor(namedColorHex);
   }
   if (color.startsWith("#")) {
     // #rrggbb or #rgb format
@@ -43,7 +46,7 @@ export function parseColor(color: string): ColorTuple|null
       return [r/15.0, g/15.0, b/15.0, 1.0];
     }
   } else {
-    const match = /rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(,\s*\d+)?\)/.exec(color);
+    const match = /rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(,\s*(?:\d*\.)?\d+)?\s*\)/.exec(color);
     if (match) {
       const [color,r,g,b,a] = match;
       const parsedR = parseFloat(r) / 255.0;
@@ -84,7 +87,7 @@ const invertChannel = (channel: number) => {
 export function invertColor(color: ColorTuple): ColorTuple
 {
   const [r,g,b,a] = color;
-  return [invertChannel(r),invertChannel(g),invertChannel(b),1];
+  return [invertChannel(r),invertChannel(g),invertChannel(b),a];
 }
 
 function rgbToHsl(r: number, g: number, b: number): [number, number, number]
@@ -120,9 +123,10 @@ function rgbToHsl(r: number, g: number, b: number): [number, number, number]
 
 export function invertColorPreservingHue(color: ColorTuple): ColorTuple
 {
-  const [r,g,b] = color;
+  const [r,g,b,a] = color;
   const [h,s,l] = rgbToHsl(r, g, b);
-  return hslToRgb(h, s, 1 - l);
+  const [invertedR,invertedG,invertedB] = hslToRgb(h, s, 1 - l);
+  return [invertedR,invertedG,invertedB,a];
 }
 
 function validateColor(color: ColorTuple) {
@@ -136,6 +140,14 @@ export function invertHexColor(color: string): string {
   const parsed = parseColor(color);
   validateColor(parsed!);
   const inverted = invertColor(parsed!);
+  validateColor(inverted);
+  return colorToString(inverted);
+}
+
+export function invertHexColorPreservingHue(color: string): string {
+  const parsed = parseColor(color);
+  validateColor(parsed!);
+  const inverted = invertColorPreservingHue(parsed!);
   validateColor(inverted);
   return colorToString(inverted);
 }
@@ -191,6 +203,7 @@ export const primaryAlpha = greyAlpha;
 export const boxShadowColor = (alpha: number) => greyAlpha(alpha);
 export const greyBorder = (thickness: string, alpha: number) => `${thickness} solid ${greyAlpha(alpha)}`;
 export const invertIfDarkMode = (color: string) => `light-dark(${color},${invertHexColor(color)})`;
+export const invertIfDarkModePreservingHue = (color: string) => `light-dark(${color},${invertHexColorPreservingHue(color)})`;
 
 /**
  * Converts an HSL color value to RGB. Conversion formula

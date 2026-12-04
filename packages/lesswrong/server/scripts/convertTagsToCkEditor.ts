@@ -7,7 +7,7 @@ import { computeContextFromUser } from "@/server/vulcan-lib/apollo-server/contex
 import { updateTag } from "../collections/tags/mutations";
 import { getRevisionOriginalContentsByRevisionId } from "@/lib/collections/revisions/helpers";
 
-// Exported to allow running manually with "yarn repl"
+// Exported to allow running manually with "npm run repl"
 export const convertTagsToCkEditor = async (conversionUserSlug?: string) => {
   const conversionUser = await Users.findOne({ slug: conversionUserSlug ?? "lesswrong-internal" });
   if (!conversionUser) {

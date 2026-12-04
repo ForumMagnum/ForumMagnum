@@ -4,9 +4,10 @@ import { useOnNavigate } from '../hooks/useOnNavigate';
 import { useTracking, AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useDialog } from '../common/withDialog';
+import LWTooltip from '../common/LWTooltip';
 
 import dynamic from 'next/dynamic';
-const LWTooltip = dynamic(() => import("../common/LWTooltip"), { ssr: false });
+import { breakpoints } from '@/lib/breakpoints';
 const ReplyCommentDialog = dynamic(() => import("./ReplyCommentDialog"), { ssr: false });
 
 export const CommentOnSelectionContext = createContext<((html: string) => void) | null>(null);
@@ -16,7 +17,7 @@ const selectedTextToolbarStyles = defineStyles("CommentOnSelectionContentWrapper
     position: "absolute",
     // Mobile posts use MobilePostSelectionToolbar. Hide the positioned wrapper
     // as well as its contents so it cannot expand the horizontal scroll area.
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },
@@ -146,6 +147,12 @@ export const CommentOnSelectionPageWrapper = ({children}: {
   </>
 }
 
+function preserveSelection(event: React.MouseEvent) {
+  // Safari (macOS) clears the selection on mousedown, which closes this toolbar
+  // and empties the quote before the click can be handled.
+  event.preventDefault();
+}
+
 /**
  * SelectedTextToolbar: The toolbar that pops up when you select content inside
  * a post. Consists of just a comment button, which opens a floating comment
@@ -164,12 +171,16 @@ const SelectedTextToolbar = ({onClickComment, x, y}: {
 
   return <div className={classes.toolbarWrapper} style={{left: x, top: y}}>
     <LWTooltip inlineBlock={false} title={<div><p>Click to comment on the selected text</p></div>}>
-      <div className={classes.toolbar}>
+      <div
+        className={classes.toolbar}
+        onMouseDown={preserveSelection}
+        onClick={(ev: React.MouseEvent) => {
+          captureEvent("commentOnSelectionClicked");
+          onClickComment(ev);
+        }}
+      >
         <AnalyticsContext pageElementContext="selectedTextToolbar">
-          <CommentIcon onClick={(ev: React.MouseEvent) => {
-            captureEvent("commentOnSelectionClicked");
-            onClickComment(ev);
-          }}/>
+          <CommentIcon/>
         </AnalyticsContext>
       </div>
     </LWTooltip>

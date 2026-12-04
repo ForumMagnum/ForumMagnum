@@ -11,6 +11,7 @@ import { scrollFocusOnElement } from '@/lib/scrollUtils';
 import { commentPermalinkStyleSetting } from '@/lib/instanceSettings';
 import { useCommentLinkState } from './CommentsItem/useCommentLink';
 import SingleLineComment from "./SingleLineComment";
+import { commentHasLlmReply } from "@/lib/llmReplies/helpers";
 import CommentsItem from "./CommentsItem/CommentsItem";
 import RepliesToCommentList from "../shortform/RepliesToCommentList";
 import AnalyticsTracker from "../common/AnalyticsTracker";
@@ -18,6 +19,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import AnimatedExpansion from '../common/AnimatedExpansion';
 import AnimatedCollapse from '../common/AnimatedCollapse';
+import { useNarrationCommentFocus } from '../narration/narrationComments';
 
 const KARMA_COLLAPSE_THRESHOLD = -4;
 
@@ -112,6 +114,7 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
   const hasInContextLinks = commentPermalinkStyleSetting.get(forumType) === 'in-context';
 
   const { linkedCommentId, scrollToCommentId } = useCommentLinkState();
+  const narrationFocus = useNarrationCommentFocus(comment._id);
 
   const { lastCommentId, condensed, postPage, post, highlightDate, scrollOnExpand, forceSingleLine, forceNotSingleLine, expandOnlyCommentIds, noDOMId, onToggleCollapsed } = treeOptions;
   const animateWholeThread = forceSingleLine && loadChildrenSeparately;
@@ -125,6 +128,9 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
   }, [childComments, comment, scrollToCommentId])
 
   const shouldExpandAndScrollTo = !noDOMId && !noAutoScroll && comment && scrollToCommentId === comment._id
+  // A comment that summoned a model starts truncated whatever the thread size, even at the top level,
+  // so it and everything beneath it start as one line unless they have 10+ karma
+  const isLlmQuery = commentHasLlmReply(comment._id, childComments ?? [])
 
   const beginCollapsed = useCallback(() => {
     return !shouldUncollapseForAutoScroll() && !forceUnCollapsed && (comment.deleted || (comment.baseScore ?? 0) < karmaCollapseThreshold)
@@ -136,6 +142,7 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
     const lowKarmaOrCondensed = ((comment.baseScore ?? 0) < 10 || !!condensed)
     const shortformAndTop = (nestingLevel === 1) && shortform
     const postPageAndTop = (nestingLevel === 1) && postPage
+    const topLevelStaysOpen = (shortformAndTop || postPageAndTop) && !isLlmQuery
 
     if (expandOnlyCommentIds)
       return !expandOnlyCommentIds.has(comment._id);
@@ -147,18 +154,17 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
     return (
       !shouldExpandAndScrollTo &&
       !expandAllThreads &&
-      !!(truncated || startThreadTruncated) &&
+      !!(truncated || startThreadTruncated || isLlmQuery) &&
       lowKarmaOrCondensed &&
       !(mostRecent && condensed) &&
-      !shortformAndTop &&
-      !postPageAndTop &&
+      !topLevelStaysOpen &&
       !forceNotSingleLine
     )
-  }, [comment._id, comment.baseScore, condensed, expandAllThreads, expandOnlyCommentIds, forceNotSingleLine, forceSingleLine, lastCommentId, nestingLevel, postPage, shortform, shouldExpandAndScrollTo, startThreadTruncated, treeOptions.isSideComment, truncated]);
+  }, [comment._id, comment.baseScore, condensed, expandAllThreads, expandOnlyCommentIds, forceNotSingleLine, forceSingleLine, isLlmQuery, lastCommentId, nestingLevel, postPage, shortform, shouldExpandAndScrollTo, startThreadTruncated, treeOptions.isSideComment, truncated]);
 
   const beginTruncated = useCallback(() => {
-    return !shouldExpandAndScrollTo && !!startThreadTruncated
-  }, [shouldExpandAndScrollTo, startThreadTruncated])
+    return !shouldExpandAndScrollTo && (!!startThreadTruncated || isLlmQuery)
+  }, [isLlmQuery, shouldExpandAndScrollTo, startThreadTruncated])
 
   // Whether the comment is completely hidden (with the toggle arrow closed)
   const [collapsed, setCollapsed] = useState<boolean>(beginCollapsed);
@@ -272,6 +278,7 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
       parentAnswerId={parentAnswerId || (comment.answer && comment._id) || null}
       nestingLevel={updatedNestingLevel + 1}
       truncated={isTruncated}
+      expandAllThreads={expandAllThreads}
       childComments={child.children}
       key={child.item._id}
       expandNewComments={expandNewComments}
@@ -310,6 +317,19 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
   const onClickFrame = useCallback((event: React.MouseEvent) => {
     handleExpand({ event, scroll: scrollOnExpand });
   }, [handleExpand, scrollOnExpand]);
+
+  // When narration gets to this comment, show all of it. When it gets to a
+  // reply under this comment, make sure the replies are showing.
+  useEffect(() => {
+    if (!narrationFocus) {
+      return;
+    }
+    setCollapsed(false);
+    if (narrationFocus === "self") {
+      handleExpand({});
+    }
+    //eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [narrationFocus]);
 
   const result = (
     <CommentFrame

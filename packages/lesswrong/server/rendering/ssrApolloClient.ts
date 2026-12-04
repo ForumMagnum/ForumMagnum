@@ -1,6 +1,5 @@
 import { computeContextFromUser } from "@/server/vulcan-lib/apollo-server/context";
 import { getUser } from "@/server/vulcan-lib/apollo-server/getUserFromReq";
-import { LoggedOutCacheLink } from "@/server/rendering/loggedOutCacheLink";
 import { ApolloClient, InMemoryCache } from "@apollo/client-integration-nextjs";
 import { ApolloLink } from "@apollo/client";
 import { headerLink, createErrorLink } from "@/lib/apollo/links";
@@ -90,7 +89,6 @@ export async function getApolloClientForSSRWithContext(context: ResolverContext)
     link: ApolloLink.from([
       headerLink,
       createErrorLink(),
-      new LoggedOutCacheLink(schema, context.forumType),
       createSchemaLink(schema, context)
     ]),
   });

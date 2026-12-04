@@ -1,4 +1,3 @@
-import { LoggedOutCacheLink } from "@/server/rendering/loggedOutCacheLink";
 import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client';
 import { createHttpLink, createErrorLink } from '../../../lib/apollo/links';
 import { fmCrosspostBaseUrlSetting } from "../../../lib/instanceSettings";
@@ -14,18 +13,15 @@ export const createClient = async (context: ResolverContext, foreign = false) =>
 
   if (foreign) {
     links.push(createErrorLink());
-    links.push(createHttpLink(fmCrosspostBaseUrlSetting.get(context) ?? "/", null, context.forumType));
+    links.push(createHttpLink(fmCrosspostBaseUrlSetting.get(context) ?? "/", context.forumType));
   } else if (context) {
     links.push(createErrorLink());
 
     const { getExecutableSchema } = await import('../apollo-server/initGraphQL');
 
-    const schema = getExecutableSchema();
-    links.push(new LoggedOutCacheLink(schema, context.forumType));
-
     // schemaLink will fetch data directly based on the executable schema
     // context here is the resolver context
-    links.push(createSchemaLink(schema, context));
+    links.push(createSchemaLink(getExecutableSchema(), context));
   } else {
     // eslint-disable-next-line no-console
     console.error("createClient called with no context");

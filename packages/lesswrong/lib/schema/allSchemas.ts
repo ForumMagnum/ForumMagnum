@@ -5,6 +5,10 @@
 import { isAnyTest } from '../executionEnvironment';
 
 // Collection imports
+import { default as AiDigestIssueGenerations } from '../collections/aiDigestIssueGenerations/newSchema';
+import { default as AiDigestIssues } from '../collections/aiDigestIssues/newSchema';
+import { default as AiDigestItemClicks } from '../collections/aiDigestItemClicks/newSchema';
+import { default as AiDigestSchedules } from '../collections/aiDigestSchedules/newSchema';
 import { default as ArbitalCaches } from '../collections/arbitalCache/newSchema';
 import { default as ArbitalTagContentRels } from '../collections/arbitalTagContentRels/newSchema';
 import { default as AutomatedContentEvaluations } from '../collections/automatedContentEvaluations/newSchema';
@@ -39,6 +43,8 @@ import { default as LegacyData } from '../collections/legacyData/newSchema';
 import { default as LinkPreviewCaches } from '../collections/linkPreviewCaches/newSchema';
 import { default as LlmConversations } from '../collections/llmConversations/newSchema';
 import { default as LlmMessages } from '../collections/llmMessages/newSchema';
+import { default as LlmRuns } from '../collections/llmRuns/newSchema';
+import { default as LlmRunTranscriptEntries } from '../collections/llmRunTranscriptEntries/newSchema';
 import { default as Localgroups } from '../collections/localgroups/newSchema';
 import { default as LoginTokens } from '../collections/loginTokens/newSchema';
 import { default as LWEvents } from '../collections/lwevents/newSchema';
@@ -49,6 +55,12 @@ import { default as Migrations } from '../collections/migrations/newSchema';
 import { default as ModerationTemplates } from '../collections/moderationTemplates/newSchema';
 import { default as ModeratorActions } from '../collections/moderatorActions/newSchema';
 import { default as MultiDocuments } from '../collections/multiDocuments/newSchema';
+import { default as NarrationImageDescriptions } from '../collections/narrationImageDescriptions/newSchema';
+import { default as NarrationRecordingAlignments } from '../collections/narrationRecordingAlignments/newSchema';
+import { default as NarrationRecordings } from '../collections/narrationRecordings/newSchema';
+import { default as NarrationScripts } from '../collections/narrationScripts/newSchema';
+import { default as NarrationSegmentAudios } from '../collections/narrationSegmentAudios/newSchema';
+import { default as NarrationSegments } from '../collections/narrationSegments/newSchema';
 import { default as Notifications } from '../collections/notifications/newSchema';
 import { default as OAuthAccessTokens } from '../collections/oAuthAccessTokens/newSchema';
 import { default as OAuthAuthorizationCodes } from '../collections/oAuthAuthorizationCodes/newSchema';
@@ -58,12 +70,15 @@ import { default as PetrovDayLaunchs } from '../collections/petrovDayLaunchs/new
 import { default as PodcastEpisodes } from '../collections/podcastEpisodes/newSchema';
 import { default as Podcasts } from '../collections/podcasts/newSchema';
 import { default as PostEmbeddings } from '../collections/postEmbeddings/newSchema';
+import { default as PostPreviews } from '../collections/postPreviews/newSchema';
 import { default as PostRecommendations } from '../collections/postRecommendations/newSchema';
 import { default as PostRelations } from '../collections/postRelations/newSchema';
+import { default as PostSummaries } from '../collections/postSummaries/newSchema';
 import { default as PostViewTimes } from '../collections/postViewTimes/newSchema';
 import { default as PostViews } from '../collections/postViews/newSchema';
 import { default as Posts } from '../collections/posts/newSchema';
 import { default as ReadStatuses } from '../collections/readStatus/newSchema';
+import { default as RejectionAppeals } from '../collections/rejectionAppeals/newSchema';
 import { default as ResearchConversationEvents } from '../collections/researchConversationEvents/newSchema';
 import { default as ResearchConversations } from '../collections/researchConversations/newSchema';
 import { default as ResearchDocuments } from '../collections/researchDocuments/newSchema';
@@ -110,94 +125,17 @@ if (isAnyTest || bundleIsCodegen) {
 }
 
 export const allSchemas = {
-  ArbitalCaches,
-  ArbitalTagContentRels,
-  AutomatedContentEvaluations,
-  Bans,
-  Bookmarks,
-  Books,
-  Chapters,
-  CkEditorUserSessions,
-  ClientIds,
-  Collections,
-  CommentEmbeddings,
-  CommentModeratorActions,
-  Comments,
-  Conversations,
-  CronHistories,
-  CurationEmails,
-  CurationNotices,
-  DatabaseMetadata,
-  DebouncerEvents,
-  DialogueChecks,
-  DialogueMatchPreferences,
-  ElicitQuestionPredictions,
-  ElicitQuestions,
-  EmailTokens,
-  FieldChanges,
-  GoogleServiceAccountSessions,
-  HomePageDesigns,
-  IframeWidgetSrcdocs,
-  Images,
-  JargonTerms,
-  LWEvents,
-  LegacyData,
-  LinkPreviewCaches,
-  LlmConversations,
-  LlmMessages,
-  Localgroups,
-  LoginTokens,
-  MailgunValidations,
-  ManifoldProbabilitiesCaches,
-  Messages,
-  Migrations,
-  ModerationTemplates,
-  ModeratorActions,
-  MultiDocuments,
-  Notifications,
-  OAuthAccessTokens,
-  OAuthAuthorizationCodes,
-  OAuthClients,
-  PetrovDayActions,
-  PetrovDayLaunchs,
-  PodcastEpisodes,
-  Podcasts,
-  PostEmbeddings,
-  PostRecommendations,
-  PostRelations,
-  PostViewTimes,
-  PostViews,
-  Posts,
-  RSSFeeds,
-  ReadStatuses,
-  RecommendationsCaches,
-  Reports,
-  ResearchConversationEvents,
-  ResearchConversations,
-  ResearchDocuments,
-  ResearchEnvironments,
-  ResearchProjects,
-  ResearchSandboxSessions,
-  ReviewVotes,
-  ReviewWinnerArts,
-  ReviewWinners,
-  RevisionOriginalContents,
-  Revisions,
-  SandboxBaselineSnapshots,
-  Sequences,
-  Sessions,
-  SideCommentCaches,
-  SplashArtCoordinates,
-  Spotlights,
-  Subscriptions,
-  TagFlags,
-  TagRels,
-  Tags,
-  Tweets,
-  TypingIndicators,
-  TypoSuggestions,
-  UltraFeedEvents,
-  UserActivities,
+  AiDigestIssueGenerations, AiDigestIssues, AiDigestItemClicks, AiDigestSchedules, ArbitalCaches, ArbitalTagContentRels, AutomatedContentEvaluations, Bans, Bookmarks, Books,
+  Chapters, CkEditorUserSessions, ClientIds, Collections, CommentEmbeddings, CommentModeratorActions, Comments, Conversations, CronHistories, CurationEmails,
+  CurationNotices, DatabaseMetadata, DebouncerEvents, DialogueChecks, DialogueMatchPreferences, ElicitQuestionPredictions, ElicitQuestions, EmailTokens, FieldChanges, GoogleServiceAccountSessions,
+  HomePageDesigns, IframeWidgetSrcdocs, Images, JargonTerms, LWEvents, LegacyData, LinkPreviewCaches, LlmConversations, LlmMessages, LlmRunTranscriptEntries,
+  LlmRuns, Localgroups, LoginTokens, MailgunValidations, ManifoldProbabilitiesCaches, Messages, Migrations, ModerationTemplates, ModeratorActions, MultiDocuments,
+  NarrationImageDescriptions, NarrationRecordingAlignments, NarrationRecordings, NarrationScripts, NarrationSegmentAudios, NarrationSegments, Notifications, OAuthAccessTokens, OAuthAuthorizationCodes, OAuthClients,
+  PetrovDayActions, PetrovDayLaunchs, PodcastEpisodes, Podcasts, PostEmbeddings, PostPreviews, PostRecommendations, PostRelations, PostSummaries, PostViewTimes,
+  PostViews, Posts, RSSFeeds, ReadStatuses, RecommendationsCaches, RejectionAppeals, Reports, ResearchConversationEvents, ResearchConversations, ResearchDocuments,
+  ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents, Revisions, SandboxBaselineSnapshots, Sequences, Sessions,
+  SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels, Tags, Tweets, TypingIndicators, TypoSuggestions,
+  UltraFeedEvents, UserActivities,
   UserMostValuablePosts, UserRateLimits, UserTagRels, Users, Votes, YjsDocuments, ...testSchemas,
 } satisfies Record<CollectionNameString, Record<string, CollectionFieldSpecification<CollectionNameString>>>;
 

@@ -15,36 +15,33 @@ import ReadHistoryTab from "../bookmarks/ReadHistoryTab";
 import PostsListUserCommentedOn from "./PostsListUserCommentedOn";
 import { Typography } from "../common/Typography";
 import LWTooltip from "../common/LWTooltip";
-import AllPostsPage from "../posts/AllPostsPage";
+import NominationsAllPosts from "./NominationsAllPosts";
 import ExternalPostImporter from "../posts/ExternalPostImporter";
-import { allPostsParams } from '@/lib/collections/posts/helpers';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("NominationsPage", (theme: ThemeType) => ({
   headline: {
     color: theme.palette.grey[1000],
     marginBottom: 40,
     ...theme.typography.headerStyle,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 20,
       marginBottom: 10,
     }
   },
-  tabsContainer: {
-    paddingTop: 20,
+  root: {
     backgroundColor: theme.palette.background.translucentBackground,
   },
-  content: {
-    backgroundColor: theme.palette.background.translucentBackground,
-    marginTop: -24,
-    paddingTop: 24,
+  tabsContainer: {
+    paddingTop: 20,
   },
   tab: {
     fontSize: 14,
     //override default tab minWidth
     minWidth: 140,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: 13,
     }
   },
@@ -54,22 +51,8 @@ const styles = defineStyles("NominationsPage", (theme: ThemeType) => ({
     width: '100%',
     textAlign: 'center'
   },
-  allPosts: {
-    paddingTop: 24,
-    marginTop: -24,
-    backgroundColor: theme.palette.background.translucentBackground,
-    '& .SectionTitle-children': {
-      position: 'relative',
-      left: -36
-    },
-    '& .SectionTitle-root, .PostsTimeBlock-root > a, .PostsTimeBlock-frontpageSubtitle': {
-      position: 'relative',
-      left: 12
-  }
-  },
   externalPostImporter: {
     paddingTop: 24,
-    backgroundColor: theme.palette.background.translucentBackground
   },
   divider: {
     marginRight: 36
@@ -94,22 +77,16 @@ const NominationsPage = ({reviewYear}: { reviewYear: ReviewYear }) => {
   const endDate = new Date(reviewYear + 1, 0, 1)
 
   const handleChangeTab = (e: React.ChangeEvent, value: string) => {
-    const newQuery = {
-      tab: value,
-      ...(value === 'all' && allPostsParams(reviewYear)),
-      ...(value === 'submitlinkposts' && {tab: 'submitlinkposts'})
-    }
-
     navigate({
       ...location,
-      search: `?${qs.stringify(newQuery)}`,
+      search: `?${qs.stringify({tab: value})}`,
     })
   }
 
   const activeTab = query.tab || 'votes'
 
   return <AnalyticsContext pageContext="nominationPage">
-    <SingleColumnSection>
+    <SingleColumnSection className={classes.root}>
       <div className={classes.tabsContainer}> 
         <Tabs
           value={activeTab}
@@ -144,30 +121,26 @@ const NominationsPage = ({reviewYear}: { reviewYear: ReviewYear }) => {
           />
         </Tabs>
       </div>
-      {activeTab === 'all' && <div className={classes.allPosts}>
-        <AllPostsPage defaultHideSettings/>
-      </div>}
+      {activeTab === 'all' && <NominationsAllPosts reviewYear={reviewYear}/>}
       {activeTab === 'submitlinkposts' && <div className={classes.externalPostImporter}>
-        <ExternalPostImporter defaultPostedAt={startDate} />
+        <ExternalPostImporter />
       </div>}
-      <div className={classes.content}>
-        {(activeTab === 'votes') && <>
-          <SectionTitle title={`Your Strong Upvotes for posts from ${reviewYear}`} titleClassName={classes.title}/>
-          <PostsByVoteWrapper voteType="bigUpvote" year={reviewYear}/>
-          <SectionTitle title={`Your Upvotes for posts from ${reviewYear}`} titleClassName={classes.title}/>
-          <PostsByVoteWrapper voteType="smallUpvote" year={reviewYear}/>
-        </>}
+      {(activeTab === 'votes') && <>
+        <SectionTitle title={`Your Strong Upvotes for posts from ${reviewYear}`} titleClassName={classes.title}/>
+        <PostsByVoteWrapper voteType="bigUpvote" year={reviewYear}/>
+        <SectionTitle title={`Your Upvotes for posts from ${reviewYear}`} titleClassName={classes.title}/>
+        <PostsByVoteWrapper voteType="smallUpvote" year={reviewYear}/>
+      </>}
 
-        {activeTab === 'comments' && <>
-          <SectionTitle title={`Posts from ${reviewYear} you've commented on`} titleClassName={classes.title}/>
-          <PostsListUserCommentedOn filter={{startDate, endDate, showEvents: false}} sort={{karma: true}}/>
-        </>}
+      {activeTab === 'comments' && <>
+        <SectionTitle title={`Posts from ${reviewYear} you've commented on`} titleClassName={classes.title}/>
+        <PostsListUserCommentedOn filter={{startDate, endDate, showEvents: false}} sort={{karma: true}}/>
+      </>}
 
-        {activeTab === 'read' && <>
-          <SectionTitle title={`Posts from ${reviewYear} you've read`} titleClassName={classes.title}/>
-          <ReadHistoryTab groupByDate={false} filter={{startDate, endDate, showEvents: false}} sort={{karma: true}}/>
-        </>}
-      </div>
+      {activeTab === 'read' && <>
+        <SectionTitle title={`Posts from ${reviewYear} you've read`} titleClassName={classes.title}/>
+        <ReadHistoryTab groupByDate={false} filter={{startDate, endDate, showEvents: false}} sort={{karma: true}}/>
+      </>}
     </SingleColumnSection>
   </AnalyticsContext>
 }

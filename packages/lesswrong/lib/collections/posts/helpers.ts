@@ -1,15 +1,14 @@
 import { aboutPostIdSetting, allowTypeIIIPlayerSetting, type ForumTypeString, siteUrlSetting, cloudinaryCloudName, crosspostKarmaThreshold, type3DateCutoffSetting, type3ExplicitlyAllowedPostIdsSetting, type3KarmaCutoffSetting } from '@/lib/instanceSettings';
 import { getSiteUrl } from '../../vulcan-lib/utils';
-import { userOwns, userCanDo, userOverNKarmaFunc, userIsAdminOrMod, userOverNKarmaOrApproved } from '../../vulcan-users/permissions';
+import { userOwns, userCanDo, userOverNKarmaFunc, userIsAdmin, userIsMemberOf, type PermissionableUser } from '../../vulcan-users/permissions';
 import { userGetDisplayName, userIsSharedOn, type SharableDocument } from '../users/helpers';
 import { postStatuses, postStatusLabels } from './constants';
 import maxBy from "lodash/maxBy";
 import { TupleSet, UnionOf } from '../../utils/typeGuardUtils';
-import { ReviewYear, REVIEW_YEAR, getReviewPeriodStart, getReviewPeriodEnd } from '@/lib/reviewUtils';
-import moment from 'moment';
 import { isServer } from '@/lib/executionEnvironment';
 import { getUrlClass } from '@/server/utils/getUrlClass';
 import { captureException } from '@/lib/sentryWrapper';
+import { userHasNarration } from '@/lib/betas';
 
 export const postCategories = new TupleSet(['post', 'linkpost', 'question'] as const);
 export type PostCategory = UnionOf<typeof postCategories>;
@@ -165,8 +164,7 @@ ${postGetAbsoluteLink(post, forumType)}
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };
 
-const getSocialImagePreviewPrefix = (forumType: ForumTypeString) =>
-  `https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/c_fill,ar_1.91,g_auto/`;
+const cloudinaryUploadUrlPrefix = `https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/`;
 
 // Select the social preview image for the post.
 // For events, we use their event image if that is set.
@@ -178,22 +176,14 @@ export const getSocialPreviewImage = (post: DbPost, forumType: ForumTypeString):
   // edit this to support the old field "socialPreviewImageId", which still has the old data
   const manualId = (post.isEvent && post.eventImageId) ? post.eventImageId : post.socialPreview?.imageId
   if (manualId) {
-    return getSocialImagePreviewPrefix(forumType) + manualId;
+    return `${cloudinaryUploadUrlPrefix}c_fill,ar_1.91,g_auto,w_1200,q_auto,f_jpg/${manualId}`;
   }
   const autoUrl = post.socialPreviewImageAutoUrl
+  if (autoUrl?.startsWith(cloudinaryUploadUrlPrefix)) {
+    return autoUrl.replace(cloudinaryUploadUrlPrefix, `${cloudinaryUploadUrlPrefix}c_limit,w_1200,q_auto,f_jpg/`);
+  }
   return autoUrl || ''
 }
-
-export const getSocialPreviewSql = (tablePrefix: string, forumType: ForumTypeString) => `JSON_BUILD_OBJECT(
-  'imageUrl',
-  CASE
-    WHEN ${tablePrefix}."isEvent" AND ${tablePrefix}."eventImageId" IS NOT NULL
-      THEN '${getSocialImagePreviewPrefix(forumType)}' || ${tablePrefix}."eventImageId"
-    WHEN ${tablePrefix}."socialPreview"->>'imageId' IS NOT NULL
-      THEN '${getSocialImagePreviewPrefix(forumType)}' || (${tablePrefix}."socialPreview"->>'imageId')
-    ELSE COALESCE(${tablePrefix}."socialPreviewImageAutoUrl", '')
-  END
-)`;
 
 // The set of fields required for calling postGetPageUrl. Could be supplied by
 // either a fragment or a DbPost.
@@ -364,6 +354,21 @@ export const canUserEditPostMetadataWithoutModeratorPowers = (currentUser: Users
   return false
 }
 
+/**
+ * Whether the user can change a post's sharing settings (eg "Anyone with the
+ * link can"). Coauthors and users the post is shared with can edit other
+ * metadata, but not this. Must match the canUpdate permissions on the
+ * sharingSettings field in the posts schema.
+ */
+export const userCanEditPostSharingSettings = (currentUser: UsersCurrent|DbUser|null, post: HasUserIdType): boolean => {
+  if (!currentUser) return false;
+  return userOwns(currentUser, post) || userIsAdmin(currentUser);
+}
+
+export const userCanSuggestPostsForCuration = (user: PermissionableUser|DbUser|null): boolean => {
+  return userCanDo(user, 'posts.moderate.all') || userIsMemberOf(user, 'canSuggestCuration');
+}
+
 export const postCanDelete = (currentUser: UsersCurrent|null, post: PostsBase): boolean => {
   if (userCanDo(currentUser, "posts.remove.all")) {
     return true
@@ -414,10 +419,18 @@ export const postGetPrimaryTag = (post: PostsListWithVotes, includeNonCore = fal
   return typeof result === "object" ? result : undefined;
 }
 
+type PostWithAudioEligibility = PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes|DbPost;
+
+const isPostPublishedForEveryone = (post: PostWithAudioEligibility): boolean =>
+  !post.draft && !post.authorIsUnreviewed && !post.rejected && post.status === postStatuses.STATUS_APPROVED;
+
 /**
- * Whether the post is allowed AI generated audio
+ * Whether the post is allowed AI generated audio: narration by ElevenLabs on
+ * its page for the users who have that (see userCanListenToNarration), and
+ * Type III Audio's for everyone else and wherever else audio is offered. (The
+ * settings that this goes by date from when Type III Audio was all there was.)
  */
-export const isPostAllowedType3Audio = (post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes|DbPost, forumType: ForumTypeString): boolean => {
+export const isPostAllowedGeneratedAudio = (post: PostWithAudioEligibility, forumType: ForumTypeString): boolean => {
   if (!allowTypeIIIPlayerSetting.get(forumType)) return false
 
   try {
@@ -429,15 +442,12 @@ export const isPostAllowedType3Audio = (post: PostsWithNavigation|PostsWithNavig
         TYPE_III_ALLOWED_POST_IDS.includes(post._id) ||
         post.baseScore > type3KarmaCutoffSetting.get(forumType) ||
         post.forceAllowType3Audio) &&
-      !post.draft &&
-      !post.authorIsUnreviewed &&
-      !post.rejected &&
+      isPostPublishedForEveryone(post) &&
       !post.podcastEpisodeId &&
       !post.isEvent &&
       !post.question &&
       !post.debate &&
-      !post.shortform &&
-      post.status === postStatuses.STATUS_APPROVED
+      !post.shortform
     );
   } catch (e) {
     // eslint-disable-next-line no-console
@@ -445,6 +455,53 @@ export const isPostAllowedType3Audio = (post: PostsWithNavigation|PostsWithNavig
     return false
   }
 }
+
+/**
+ * Whether a shortform container can be narrated. It isn't allowed Type III
+ * Audio's, which only reads a post's own text, and a container has little or
+ * none. Narration goes on from a post into its comments, and a container's
+ * comments are what there is to hear. Those are from any time since the
+ * container was made, so how old it is doesn't count against it.
+ */
+const isShortformAllowedNarration = (post: PostWithAudioEligibility, forumType: ForumTypeString): boolean =>
+  allowTypeIIIPlayerSetting.get(forumType) && post.shortform && isPostPublishedForEveryone(post);
+
+/**
+ * Whether a post that someone has been recorded reading can be narrated. The
+ * narration player plays the recording, and it's also what makes the post one
+ * that can be heard in generated speech: neither the post's age nor having a
+ * podcast episode counts against it, as they do for Type III Audio's.
+ */
+const isRecordedPostAllowedNarration = (post: PostWithAudioEligibility, forumType: ForumTypeString): boolean =>
+  allowTypeIIIPlayerSetting.get(forumType) && isPostPublishedForEveryone(post);
+
+/**
+ * The recording of someone reading a post, if it has one. Only the fragments
+ * that a post's own page loads say; for any other, this is null.
+ */
+export const postGetNarrationRecording = (
+  post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
+): NarrationRecordingFragment|null => ('narrationRecording' in post) ? post.narrationRecording : null;
+
+/**
+ * Whether a post's page has the narration player for this user: instead of
+ * Type III Audio's, for a post that's allowed generated audio; as the only
+ * audio there is for a shortform container; and instead of the podcast
+ * episode's player, if there is one, for a post with a recording
+ * (`hasRecording`: whether it has a NarrationRecording). The post's page goes
+ * by this to choose which player the audio button opens, and the server to
+ * decide whose requests for narration to serve.
+ */
+export const userCanListenToNarration = (
+  user: UsersCurrent|DbUser|null,
+  post: PostWithAudioEligibility,
+  hasRecording: boolean,
+  forumType: ForumTypeString,
+): boolean => userHasNarration(user) && (
+  isPostAllowedGeneratedAudio(post, forumType)
+  || isShortformAllowedNarration(post, forumType)
+  || (hasRecording && isRecordedPostAllowedNarration(post, forumType))
+);
 
 /**
  * Given a url like https://docs.google.com/document/d/1G4SNqovdoEHaHca20TPJA6D4Ck7Yo8ocvKdwdZdL5qA/edit#heading=h.82kaw9idgbpe
@@ -524,9 +581,15 @@ export interface RSVPType {
   email: string;
   nonPublic: boolean;
   response: "yes" | "maybe" | "no";
-  userId: string;
+  userId: string | null;
   createdAt: Date;
 }
+
+export const userCanCancelRsvp = (
+  user: UsersMinimumInfo | DbUser | null,
+  post: { userId: string | null },
+  rsvp: Pick<RSVPType, "userId">,
+): boolean => !!user && (user._id === post.userId || user._id === rsvp.userId);
 
 /**
  * Structured this way to ensure lazy evaluation of `crosspostKarmaThreshold` each time we check for a given user, rather than once on server start
@@ -542,10 +605,6 @@ export const userPassesCrosspostingKarmaThreshold = (user: DbUser | UsersMinimum
     userOverNKarmaFunc(currentKarmaThreshold - 1)(user);
 };
 
-export function userCanEditCoauthors(user: UsersCurrent | null) {
-  return userIsAdminOrMod(user) || userOverNKarmaOrApproved(MINIMUM_COAUTHOR_KARMA)(user);
-}
-
 export function isCollaborative(post: Pick<DbPost | PostsBase, '_id' | 'shareWithUsers' | 'sharingSettings' | 'collabEditorDialogue'>, fieldName: string): boolean {
   if (!post) return false;
   if (!post._id) return false;
@@ -559,16 +618,20 @@ export function isCollaborative(post: Pick<DbPost | PostsBase, '_id' | 'shareWit
 
 export const defaultVotingSystem = "namesAttachedReactions";
 
-export const dateStr = (startDate?: Date) => startDate ? moment(startDate).format('YYYY-MM-DD') : '';
+export function postGetRejectionReviewUrl(postId: string) {
+  return `/rejection-review?postId=${postId}`;
+}
+
+/**
+ * Authors can't republish a rejected post themselves, so in the post editor
+ * the publish button takes them to the rejection review (appeal) form instead.
+ */
+export function shouldPublishGoToRejectionReview(currentUser: UsersCurrent | null, post: { userId?: string | null, rejected?: boolean | null }) {
+  return !!post.rejected && !!post.userId && post.userId === currentUser?._id;
+}
 
 export function getDraftLabel(post: { draft?: boolean | null } | null) {
   if (!post) return "Save Draft";
   if (!post.draft) return "Move to Drafts";
   return "Save Draft";
 }
-
-export const allPostsParams = (reviewYear: ReviewYear = REVIEW_YEAR) => {
-  const startDate = getReviewPeriodStart(reviewYear).toDate();
-  const endDate = getReviewPeriodEnd(reviewYear).toDate();
-  return { after: dateStr(startDate), before: dateStr(endDate), sortedBy: 'top', timeframe: 'yearly', frontpage: 'true', unnominated: 'true', limit: "100" };
-};

@@ -59,6 +59,7 @@ import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import CommentsDraftList from '../comments/CommentsDraftList';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const UsersProfileMultiQuery = gql(`
   query multiUserUsersProfileQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -82,7 +83,7 @@ export const sectionFooterLeftStyles = {
 const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
   profilePage: {
     marginLeft: "auto",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: 10,
       margin: 0,
     }
@@ -100,16 +101,16 @@ const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
     flexWrap: "wrap",
     color: theme.palette.lwTertiary.main,
     marginTop: 8,
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       ...separatorBulletStyles(theme),
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...separatorBulletStyles(theme, 0.375),
     },
   },
   meta: {
     ...sectionFooterLeftStyles,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%",
       marginBottom: 8,
     }
@@ -144,7 +145,7 @@ const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
   },
   commentSorting: {
     marginRight: 30,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginRight: 0,
     },
   },
@@ -266,8 +267,8 @@ const UsersProfileFn = ({terms, slug}: {
       return <PermanentRedirect url={userGetProfileUrlFromSlug(user.slug)} />
     }
 
-    // Does this profile page belong to a likely-spam account?
-    if (user.spamRiskScore < 0.4) {
+    // Does this profile page belong to a banned-and-purged spam account?
+    if (user.banned && user.deleteContent) {
       if (currentUser?._id === user._id) {
         // Logged-in spammer can see their own profile
       } else if (currentUser && userCanDo(currentUser, 'posts.moderate.all')) {
@@ -275,7 +276,7 @@ const UsersProfileFn = ({terms, slug}: {
       } else {
         // Anyone else gets a 404 here
         // eslint-disable-next-line no-console
-        console.log(`Not rendering profile page for account with poor spam risk score: ${user.displayName}`);
+        console.log(`Not rendering profile page for banned-and-purged account: ${user.displayName}`);
         return <Error404/>
       }
     }

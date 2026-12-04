@@ -6,6 +6,7 @@ import { Drawer } from '@/components/material-ui/Drawer'
 import TableOfContentsList from "../../posts/TableOfContents/TableOfContentsList";
 import TabNavigationMenu from "./TabNavigationMenu";
 import TabNavigationMenuCompressed from "./TabNavigationMenuCompressed";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("NavigationDrawer", (theme: ThemeType) => ({
   paperWithoutToC: {
@@ -14,7 +15,7 @@ const styles = defineStyles("NavigationDrawer", (theme: ThemeType) => ({
   },
   paperWithToC: {
     width: 280,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: 300
     },
     overflow:"hidden",
@@ -25,7 +26,7 @@ const styles = defineStyles("NavigationDrawer", (theme: ThemeType) => ({
     paddingBottom: 20,
   },
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display:"none"
     }
   },
@@ -37,7 +38,7 @@ const styles = defineStyles("NavigationDrawer", (theme: ThemeType) => ({
     borderRight: theme.palette.border.faint,
     height:"100%",
     color: theme.palette.grey[600],
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display:"none"
     }
   },
@@ -48,7 +49,7 @@ const styles = defineStyles("NavigationDrawer", (theme: ThemeType) => ({
     left:55,
     maxWidth: 247,
     height:"100%",
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none"
     }
   },

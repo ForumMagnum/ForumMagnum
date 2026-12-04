@@ -1,38 +1,16 @@
 import { Notifications } from '../../server/collections/notifications/collection';
-import { NotificationDisplay } from '../../lib/notificationTypes';
 import type { NotificationCountsResult } from '@/components/hooks/useUnreadNotifications';
 import { isDialogueParticipant } from '../../lib/collections/posts/helpers';
 import { notifyDialogueParticipantsNewMessage } from "../notificationCallbacks";
 import { cheerioParse } from '../utils/htmlUtil';
 import type { DialogueMessageInfo } from '../../components/posts/PostsPreviewTooltip/PostsPreviewTooltip';
 import { handleDialogueHtml } from '../editor/conversionUtils';
-import { createPaginatedResolver } from './paginatedResolver';
 import { isFriendlyUI } from '../../themes/forumTheme';
 import gql from "graphql-tag"
 import { defaultNotificationsView } from '@/lib/collections/notifications/views';
-
-const {Query: NotificationDisplaysQuery, typeDefs: NotificationDisplaysTypeDefs} = createPaginatedResolver({
-  name: "NotificationDisplays",
-  graphQLType: "JSON",
-  args: {
-    type: "String",
-  },
-  callback: async (
-    context: ResolverContext,
-    limit: number,
-    args?: {type?: string | null},
-  ): Promise<NotificationDisplay[]> => {
-    const {repos, currentUser} = context;
-    if (!currentUser) {
-      return [];
-    }
-    return repos.notifications.getNotificationDisplays({
-      userId: currentUser._id,
-      type: args?.type ?? undefined,
-      limit,
-    }, context.forumType);
-  },
-});
+import { userIsAdmin } from '@/lib/vulcan-users/permissions';
+import { getCommentNotificationFilterHistory } from '../commentNotificationFilters';
+import { sanitize } from '@/lib/utils/sanitize';
 
 export const notificationResolversGqlTypeDefs = gql`
   type NotificationCounts {
@@ -42,15 +20,23 @@ export const notificationResolversGqlTypeDefs = gql`
     faviconBadgeNumber: Int!
   }
 
+  type CommentNotificationFilterFacts {
+    commentKarma: Float!
+    commenterKarma: Float!
+    commenterIsFollowed: Boolean!
+    topLevelOnMyPost: Boolean!
+    downthreadOnMyPost: Boolean!
+    replyToMyComment: Boolean!
+  }
+
   extend type Query {
     unreadNotificationCounts: NotificationCounts!
+    commentNotificationFilterHistory(userId: String!): [CommentNotificationFilterFacts!]!
   }
   extend type Mutation {
     MarkAllNotificationsAsRead: Boolean
     sendNewDialogueMessageNotification(postId: String!, dialogueHtml: String!): Boolean!
   }
-
-  ${NotificationDisplaysTypeDefs}
 `
 
 export const notificationResolversGqlMutations = {
@@ -89,6 +75,13 @@ export const notificationResolversGqlMutations = {
 }
 
 export const notificationResolversGqlQueries = {
+  async commentNotificationFilterHistory (_root: void, { userId }: { userId: string }, context: ResolverContext) {
+    const { currentUser } = context;
+    if (!currentUser || (currentUser._id !== userId && !userIsAdmin(currentUser))) {
+      throw new Error("Unauthorized");
+    }
+    return getCommentNotificationFilterHistory(userId, context);
+  },
   async unreadNotificationCounts (root: void, args: {}, context: ResolverContext): Promise<NotificationCountsResult> {
     const checkedAt = new Date();
     const { currentUser } = context;
@@ -154,8 +147,6 @@ export const notificationResolversGqlQueries = {
       faviconBadgeNumber: 0,
     }
   },
-  
-  ...NotificationDisplaysQuery
 }
 
 const extractLatestDialogueMessageByUser = async (dialogueHtml: string, userId: string, context: ResolverContext): Promise<DialogueMessageInfo|undefined> => {
@@ -168,7 +159,7 @@ const extractLatestDialogueMessageByUser = async (dialogueHtml: string, userId: 
     if (messageUserId === userId) {
       latestMessage = {
         dialogueMessageId: $(message).attr('message-id') ?? "",
-        dialogueMessageContents: $(message).html() ?? "",
+        dialogueMessageContents: sanitize($(message).html() ?? ""),
       };
     }
   });

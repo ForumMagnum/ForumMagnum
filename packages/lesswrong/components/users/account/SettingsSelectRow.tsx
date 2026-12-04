@@ -1,5 +1,6 @@
 import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
   root: {
@@ -12,7 +13,7 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
     '&:last-child': {
       borderBottom: 'none',
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: 'column',
       alignItems: 'flex-start',
       gap: 8,
@@ -38,7 +39,7 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
   },
   selectWrapper: {
     flexShrink: 0,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
     },
   },
@@ -61,7 +62,7 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
       outline: 'none',
       borderColor: theme.palette.primary.main,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
     },
   },
@@ -72,13 +73,40 @@ interface SelectOption {
   value: string | number;
 }
 
-interface SettingsSelectRowProps {
+interface SettingsSelectProps {
   value: string | number | null | undefined;
   onChange: (value: string) => void;
-  label: string;
-  description?: string;
   options: SelectOption[] | readonly SelectOption[];
 }
+
+interface SettingsSelectRowProps extends SettingsSelectProps {
+  label: string;
+  description?: string;
+  /** More controls for the same setting, shown under the select */
+  controlsBelowSelect?: React.ReactNode;
+}
+
+/** The select of a SettingsSelectRow on its own, for a select that goes with other controls */
+export const SettingsSelect = ({ value, onChange, options, ariaLabel }: SettingsSelectProps & {
+  ariaLabel?: string;
+}) => {
+  const classes = useStyles(styles);
+
+  return (
+    <select
+      className={classes.select}
+      value={value ?? ''}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={ariaLabel}
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+};
 
 const SettingsSelectRow = ({
   value,
@@ -86,6 +114,7 @@ const SettingsSelectRow = ({
   label,
   description,
   options,
+  controlsBelowSelect,
 }: SettingsSelectRowProps) => {
   const classes = useStyles(styles);
 
@@ -96,17 +125,8 @@ const SettingsSelectRow = ({
         {description && <div className={classes.description}>{description}</div>}
       </div>
       <div className={classes.selectWrapper}>
-        <select
-          className={classes.select}
-          value={value ?? ''}
-          onChange={(e) => onChange(e.target.value)}
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <SettingsSelect value={value} onChange={onChange} options={options} />
+        {controlsBelowSelect}
       </div>
     </div>
   );

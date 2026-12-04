@@ -8,6 +8,7 @@ import ErrorBoundary from "../common/ErrorBoundary";
 import SectionTitle from "../common/SectionTitle";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('TagMultiselect', (theme: ThemeType) => ({
   label: {
@@ -26,7 +27,7 @@ const styles = defineStyles('TagMultiselect', (theme: ThemeType) => ({
     flexWrap: "wrap",
     gap: "2px",
     minHeight: 46,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       flexDirection: "column",
     },
   },

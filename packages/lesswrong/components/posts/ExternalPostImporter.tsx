@@ -11,7 +11,7 @@ import ContentStyles from "../common/ContentStyles";
 import { Typography } from "../common/Typography";
 import Loading from "../vulcan-core/Loading";
 import { gql } from "@/lib/generated/gql-codegen";
-import { maybeDate } from '@/lib/utils/dateUtils';
+import { REVIEW_YEAR } from '@/lib/reviewUtils';
 import { makeEditorConfig } from '../editor/editorConfigs';
 import LexicalEditor from '../editor/LexicalEditor';
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -223,7 +223,9 @@ const CommentEditor = ({onPublish, onCancel, useLexical}: {
             data={commentValue}
             ref={ckEditorRef}
             config={makeEditorConfig({
-              placeholder: 'Write a review about the imported post...',
+              root: {
+                placeholder: 'Write a review about the imported post...',
+              },
             })}
             onReady={(editor: any) => {
               editorRef.current = editor;
@@ -255,7 +257,7 @@ const CommentEditor = ({onPublish, onCancel, useLexical}: {
   );
 };
 
-const ExternalPostImporter = ({defaultPostedAt}: { defaultPostedAt?: Date }) => {
+const ExternalPostImporter = () => {
   const classes = useStyles(styles);
   const [value, setValue] = useState('');
   const [post, setPost] = useState<ExternalPostImportData['post'] | null>(null);
@@ -315,7 +317,7 @@ const ExternalPostImporter = ({defaultPostedAt}: { defaultPostedAt?: Date }) => 
       // Create the comment
       const commentData = {
         postId: post._id,
-        reviewingForReview: new Date().getFullYear().toString(),
+        reviewingForReview: REVIEW_YEAR.toString(),
         contents: {
           originalContents: {
             data: commentContent,
@@ -338,9 +340,8 @@ const ExternalPostImporter = ({defaultPostedAt}: { defaultPostedAt?: Date }) => 
               },
             },
             draft: false,
+            // Keeps publishing from resetting the postedAt that the server set when importing
             wasEverUndrafted: true,
-            postedAt: maybeDate(post.postedAt) ?? defaultPostedAt ?? new Date(),
-            deletedDraft: false
           }
         }
       });
@@ -348,10 +349,12 @@ const ExternalPostImporter = ({defaultPostedAt}: { defaultPostedAt?: Date }) => 
       setPublished(true);
       setValue('');
       window.scrollTo(0, 0);
-      setPublishingPost(false);
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error('Error publishing post and submitting review: ', error);
+      flash(error instanceof Error ? error.message : 'Error publishing post and submitting review');
+    } finally {
+      setPublishingPost(false);
     }
   };
 

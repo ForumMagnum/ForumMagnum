@@ -4,7 +4,7 @@
 // script was written.
 
 // To run a migration, run:
-//   yarn repl dev "packages/lesswrong/server/manualMigrations/migrationUtils.ts" 'runMigration("migrationName")'
+//   npm run repl -- dev "packages/lesswrong/server/manualMigrations/migrationUtils.ts" 'runMigration("migrationName")'
 // Replace "dev" with the environment (dev, prod, local) you want to migrate.
 // You do not need to have a server running.
 
@@ -154,3 +154,4 @@ import './2025-05-21-denormalizeCrossposts.ts'
 import './2025-08-19-importACXmeetups.ts';
 import './2026-03-30-importACXmeetups.ts';
 import './2026-04-24-backfillRevisionOriginalContents';
+import './2026-11-02-recomputeLinkOnlyChangeMetrics.ts';

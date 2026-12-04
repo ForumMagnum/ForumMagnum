@@ -12,17 +12,17 @@ import { stickiedPostTerms } from '@/lib/collections/posts/constants';
 import groupBy from 'lodash/groupBy';
 import uniq from 'lodash/uniq';
 import { getParentTraceId, openPerfMetric, wrapWithPerfMetric } from '../perfMetrics';
-import { performQueryFromViewParameters } from '../resolvers/defaultResolvers';
 import { captureException } from '@/lib/sentryWrapper';
 import { randomId } from '../../lib/random';
 import { fetchFragmentSingle } from '../fetchFragment';
 import { createAdminContext } from '../vulcan-lib/createContexts';
-import { FilterSettings, getDefaultFilterSettings } from '@/lib/filterSettings';
+import { classifyTagFilters, FilterSettings, filterModeToMultiplicativeKarmaModifier, getDefaultFilterSettings } from '@/lib/filterSettings';
 import { PostsViews } from '@/lib/collections/posts/views';
 import { RevisionHTML } from '@/lib/collections/revisions/fragments';
 import type { RecommendedPost, RecombeeRecommendedPost, NativeRecommendedPost } from '@/lib/recombee/types';
 import { backgroundTask } from '../utils/backgroundTask';
 import { isRecombeeRecommendablePost } from '@/lib/collections/posts/helpers';
+import { getLatestFrontpagePosts } from '../posts/frontpagePosts';
 
 export const getRecombeeClientOrThrow = (() => {
   const clients = new Map<ForumTypeString, ApiClient>();
@@ -89,6 +89,26 @@ interface UpsertPostData<FieldMask extends PostFieldDependencies[keyof PostField
 
 type RecRequest = requests.RecommendNextItems | requests.RecommendItemsToUser;
 
+interface RecombeeTagFilterExpressions {
+  filter?: string,
+  booster?: string,
+}
+
+const toReqlStringLiteral = (value: string): string => {
+  if (value.includes('\\')) {
+    throw new Error(`ReQL string escaping for backslashes is undocumented; can't build a literal for: ${value}`);
+  }
+  return `"${value.replace(/"/g, '\\"')}"`;
+};
+
+const combineReqlExpressions = (expressions: Array<string | undefined>, operator: 'and' | '*'): string | undefined => {
+  const presentExpressions = filterNonnull(expressions);
+  if (presentExpressions.length === 0) {
+    return undefined;
+  }
+  return presentExpressions.map(expression => `(${expression})`).join(` ${operator} `);
+};
+
 interface DatedRec extends Recommendation {
   generatedAt?: Date;
 }
@@ -146,7 +166,7 @@ const ALL_RECOMBEE_POST_FIELDS = [
 
 const helpers = {
   createRecommendationsForUserRequest(recombeeUser: RecombeeUser, count: number, lwAlgoSettings: RecombeeRecommendationArgs) {
-    const { userId: overrideUserId, rotationTime, lwRationalityOnly, onlyUnread, loadMore, ...settings } = lwAlgoSettings;
+    const { userId: overrideUserId, rotationTime, lwRationalityOnly, onlyUnread, loadMore, algoActivityFactor, ...settings } = lwAlgoSettings;
 
     if (loadMore?.prevRecommId) {
       return new requests.RecommendNextItems(loadMore.prevRecommId, count);
@@ -243,6 +263,43 @@ const helpers = {
     });
   },
 
+  getFilterSettings(lwAlgoSettings: HybridRecombeeConfiguration | RecombeeConfiguration, context: ResolverContext): FilterSettings {
+    return lwAlgoSettings.filterSettings ?? context.currentUser?.frontpageFilterSettings ?? getDefaultFilterSettings(context.forumType);
+  },
+
+  /**
+   * Recombee items store tag names, not IDs, in their 'tags' property. Only
+   * multiplicative modifiers (eg "Reduced") become boosters, because additive
+   * karma modifiers have no equivalent on Recombee's relevance scale.
+   */
+  async getTagFilterExpressions(filterSettings: FilterSettings, context: ResolverContext): Promise<RecombeeTagFilterExpressions> {
+    const { required, hidden, softFiltered } = classifyTagFilters(filterSettings.tags, context.forumType);
+    const boostedTags = softFiltered
+      .map(tag => ({ tagId: tag.tagId, multiplier: filterModeToMultiplicativeKarmaModifier(tag.filterMode) }))
+      .filter(({ multiplier }) => multiplier !== 1);
+
+    const tagIds = uniq([...required, ...hidden, ...boostedTags].map(({ tagId }) => tagId));
+    const tags = await loadByIds(context, 'Tags', tagIds);
+    const tagNameLiteralsById = new Map(tagIds.map((tagId, index) => {
+      const tag = tags[index];
+      if (!tag) {
+        throw new Error(`Tag filter references nonexistent tag ${tagId}`);
+      }
+      return [tagId, toReqlStringLiteral(tag.name)];
+    }));
+
+    const filter = combineReqlExpressions([
+      ...required.map(({ tagId }) => `${tagNameLiteralsById.get(tagId)} in 'tags'`),
+      ...hidden.map(({ tagId }) => `${tagNameLiteralsById.get(tagId)} not in 'tags'`),
+    ], 'and');
+    const booster = combineReqlExpressions(
+      boostedTags.map(({ tagId, multiplier }) => `if ${tagNameLiteralsById.get(tagId)} in 'tags' then ${multiplier} else 1`),
+      '*'
+    );
+
+    return { filter, booster };
+  },
+
   async getOnsitePostInfo(lwAlgoSettings: HybridRecombeeConfiguration | RecombeeConfiguration, context: ResolverContext, skipOnLoadMore = true): Promise<OnsitePostRecommendationsInfo> {
     if (helpers.isLoadMoreOperation(lwAlgoSettings) && skipOnLoadMore) {
       return {
@@ -252,8 +309,7 @@ const helpers = {
       };
     }
 
-    const filterSettings: FilterSettings = lwAlgoSettings.filterSettings ?? context.currentUser?.frontpageFilterSettings ?? getDefaultFilterSettings(context.forumType);
-    const filteredStickiedPostTerms = { ...stickiedPostTerms, filterSettings };
+    const filteredStickiedPostTerms = { ...stickiedPostTerms, filterSettings: helpers.getFilterSettings(lwAlgoSettings, context) };
 
     const postPromises = [curatedPostTerms, filteredStickiedPostTerms]
       .map(terms => viewTermsToQuery(PostsViews, terms, undefined, context)
@@ -342,29 +398,15 @@ const helpers = {
     return interleavedPosts;
   },
 
-  async getNativeLatestPostsPromise(hybridArgs: HybridRecombeeConfiguration, limit: number, fixedArmCount: number, excludedPostIds: string[], context: ResolverContext) {
+  getNativeLatestPostsPromise(hybridArgs: HybridRecombeeConfiguration, limit: number, fixedArmCount: number, excludedPostIds: string[], context: ResolverContext) {
     const loadMoreCount = hybridArgs.loadMore?.loadMoreCount;
-    const loadMoreCountArg = loadMoreCount ? { offset: loadMoreCount * fixedArmCount } : {};
-    const hiddenPostIds = context.currentUser?.hiddenPostsMetadata?.map(metadata => metadata.postId) ?? [];
-    const excludedAndHiddenPostIds = [...excludedPostIds, ...hiddenPostIds];
-    // Unfortunately, passing in an empty array translates to something like `NOT (_id IN (SELECT NULL::VARCHAR(27)))`, which filters out everything
-    const notPostIdsArg = excludedAndHiddenPostIds.length ? { notPostIds: excludedAndHiddenPostIds } : {};
-    const filterSettings: FilterSettings = context.currentUser?.frontpageFilterSettings ?? getDefaultFilterSettings(context.forumType);
-    const ninetyDaysAgo = new Date(new Date().getTime() - (90*24*60*60*1000));
-
-    const postsTerms: PostsViewTerms = {
-      view: "magic",
-      forum: true,
+    return getLatestFrontpagePosts({
       limit,
-      filterSettings,
-      after: ninetyDaysAgo.toISOString(),
-      ...notPostIdsArg,
-      ...loadMoreCountArg,
-    };
-
-    const postsQuery = await viewTermsToQuery(PostsViews, postsTerms, undefined, context);
-
-    return performQueryFromViewParameters(context.Posts, postsTerms, postsQuery);
+      offset: loadMoreCount ? loadMoreCount * fixedArmCount : undefined,
+      excludedPostIds,
+      algoActivityFactor: hybridArgs.algoActivityFactor,
+      filterSettings: context.currentUser?.frontpageFilterSettings ?? getDefaultFilterSettings(context.forumType),
+    }, context);
   },
 
   getReadStatuses(lwAlgoSettings: HybridRecombeeConfiguration | RecombeeConfiguration, postIds: string[], recombeeUser: RecombeeUser, context: ResolverContext) {
@@ -583,7 +625,12 @@ const recombeeApi = {
       return [];
     }
 
-    const recommendationsRequestBody = helpers.createRecommendationsForUserRequest(recombeeUser, modifiedCount, { ...lwAlgoSettings, filter: excludedPostFilter });
+    const tagFilterExpressions = await helpers.getTagFilterExpressions(helpers.getFilterSettings(lwAlgoSettings, context), context);
+    const recommendationsRequestBody = helpers.createRecommendationsForUserRequest(recombeeUser, modifiedCount, {
+      ...lwAlgoSettings,
+      filter: combineReqlExpressions([excludedPostFilter, tagFilterExpressions.filter], 'and'),
+      booster: combineReqlExpressions([lwAlgoSettings.booster, tagFilterExpressions.booster], '*'),
+    });
 
     const [recombeeResponseWithScenario] = await helpers.getCachedRecommendations({
       recRequest: recommendationsRequestBody,

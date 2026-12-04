@@ -1,7 +1,7 @@
 import React from 'react';
 import ModeCommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import classNames from 'classnames';
-import type { Placement as PopperPlacementType } from "popper.js"
+import type { TooltipPlacement } from "@/components/common/TooltipGroup";
 import { usePostsUserAndCoauthors } from './usePostsUserAndCoauthors';
 import UsersName from "../users/UsersName";
 import UsersNameWithModal from "../ultraFeed/UsersNameWithModal";
@@ -9,6 +9,7 @@ import UserNameDeleted from "../users/UserNameDeleted";
 import UserCommentMarkers from "../users/UserCommentMarkers";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PostsUserAndCoauthors", (theme: ThemeType) => ({
   lengthLimited: {
@@ -17,7 +18,7 @@ const styles = defineStyles("PostsUserAndCoauthors", (theme: ThemeType) => ({
     overflowX: "clip",
     overflowY: 'clip',
     textAlign: "right",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: 160
     },
   },
@@ -52,7 +53,7 @@ const PostsUserAndCoauthors = ({post, abbreviateIfLong=false, simple=false, tool
   post: PostsList | SunshinePostsList,
   abbreviateIfLong?: boolean,
   simple?: boolean,
-  tooltipPlacement?: PopperPlacementType,
+  tooltipPlacement?: TooltipPlacement,
   newPromotedComments?: boolean,
   showMarkers?: boolean,
   useUltraFeedModal?: boolean,

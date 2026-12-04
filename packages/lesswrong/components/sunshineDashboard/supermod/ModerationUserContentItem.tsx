@@ -15,6 +15,7 @@ import { useRerunLlmCheck } from './useRerunLlmCheck';
 import LLMScoreBadge from './LLMScoreBadge';
 import { extractRejectionReasonSummary } from '@/lib/rejectionReasonSummary';
 import { PANGRAM_AUTOREJECT_THRESHOLD } from '@/lib/collections/automatedContentEvaluations/constants';
+import { isAwaitingReview } from '@/lib/collections/users/reviewGroups';
 
 const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => ({
   root: {
@@ -345,7 +346,7 @@ const ModerationUserContentItem = ({
         </button>
       )}
 
-      {!item.rejected && item.authorIsUnreviewed && (
+      {isAwaitingReview(item, itemIsPost ? 'Posts' : 'Comments') && (
         <div className={classes.rejectButtonContainer} onClick={(e) => e.stopPropagation()}>
           <RejectContentButton contentWrapper={contentWrapper} onReject={onReject} />
           <KeystrokeDisplay keystroke="R" />
