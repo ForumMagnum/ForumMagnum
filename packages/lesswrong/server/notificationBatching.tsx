@@ -12,6 +12,7 @@ import toDictionary from '@/lib/utils/toDictionary';
 import { getNotificationTypes } from '@/lib/notificationTypes';
 import { EventDebouncer } from './debouncer';
 import { backgroundTask } from './utils/backgroundTask';
+import { getSiteUrlFromHeaders } from './utils/getSiteUrl';
 
 // string (notification type name) => Debouncer
 export const notificationDebouncers = toDictionary(getNotificationTypes(),
@@ -126,6 +127,7 @@ export const graphqlQueries = {
     if (!userEmail) {
       throw new Error("User has no email address");
     }
+    const mathImageSiteUrl = getSiteUrlFromHeaders(context.headers, context.forumType);
     
     if (notificationIds?.length) {
       const notifications = await Notifications.find(
@@ -141,7 +143,7 @@ export const graphqlQueries = {
         notifications,
         context
       });
-      const renderedEmails = await Promise.all(emails.map(async email => await wrapAndRenderEmail({ ...email, to: email.to ?? userEmail })));
+      const renderedEmails = await Promise.all(emails.map(async email => await wrapAndRenderEmail({ ...email, to: email.to ?? userEmail, mathImageSiteUrl })));
       return renderedEmails;
     } else if (postId) {
       const post = await Posts.findOne(postId)
@@ -153,7 +155,8 @@ export const graphqlQueries = {
         user: currentUser,
         subject: post.title,
         body: (emailContext: EmailContextType) => <PostsEmail postIds={[post._id]} reason='you have the "Email me new posts in Curated" option enabled' emailContext={emailContext} />,
-        to: userEmail
+        to: userEmail,
+        mathImageSiteUrl,
       })
       return [renderedEmail];
     } else {

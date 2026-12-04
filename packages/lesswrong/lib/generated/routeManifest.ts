@@ -423,6 +423,9 @@ export const routeTrie = {
             "run": "run"
           }
         },
+        "mathImage": {
+          "hasRoute": true
+        },
         "mcp": {
           "hasRoute": true
         },
@@ -665,6 +668,7 @@ export const routeTrie = {
         "homedesignchat": "homeDesignChat",
         "homedesigns": "homeDesigns",
         "llmruns": "llmRuns",
+        "mathimage": "mathImage",
         "mcp": "mcp",
         "notificationcount": "notificationCount",
         "notificationevents": "notificationEvents",

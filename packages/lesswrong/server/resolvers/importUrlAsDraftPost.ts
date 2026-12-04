@@ -4,8 +4,8 @@ import { getLatestContentsRevision } from '@/server/collections/revisions/helper
 import { fetchFragmentSingle } from '../fetchFragment'
 import Users from '@/server/collections/users/collection'
 import { ExternalPostImportData } from '@/components/posts/ExternalPostImporter'
-import { eligibleToNominate } from '@/lib/reviewUtils';
-import { sanitize } from "@/lib/utils/sanitize";
+import { eligibleToNominate, getReviewPeriodStart } from '@/lib/reviewUtils';
+import { escapeHtml, sanitize } from "@/lib/utils/sanitize";
 import { getUserDefaultRichTextEditor } from "@/lib/editor/defaultRichTextEditor";
 import gql from 'graphql-tag';
 import { createPost } from "../collections/posts/mutations";
@@ -32,6 +32,16 @@ async function fetchArticleHtml(url: string): Promise<string> {
   } finally {
     clearTimeout(timeout)
   }
+}
+
+function getImportedPostedAt(published: string | undefined): Date {
+  const reviewPeriodStart = getReviewPeriodStart().toDate()
+  if (!published) {
+    return reviewPeriodStart
+  }
+  const publishedAt = new Date(published)
+  const isValidPastDate = !isNaN(publishedAt.getTime()) && publishedAt <= new Date()
+  return isValidPastDate ? publishedAt : reviewPeriodStart
 }
 
 interface ExternalPostImportDataWithDates extends Omit<ExternalPostImportData, 'post'> {
@@ -61,7 +71,7 @@ export async function importUrlAsDraftPost(url: string, context: ResolverContext
     collectionName: 'Posts',
     fragmentDoc: PostsEditQueryFragment,
     currentUser: context.currentUser,
-    selector: {url, userId: reviewUser._id, deletedDraft: false},
+    selector: {url, userId: reviewUser._id, draft: false},
     context,
   })
 
@@ -93,10 +103,11 @@ export async function importUrlAsDraftPost(url: string, context: ResolverContext
     const arxivData = await ArxivExtractor.extract(url)
 
     // take the abstract and prepend the authors list and append a hyperlink to the original with the text "Read the full paper"
-    const annotatedContents = `<p><strong>By ${arxivData.authors.join(", ")}</strong></p>
+    const authors = escapeHtml(arxivData.authors.join(", "))
+    const annotatedContents = `<p><strong>By ${authors}</strong></p>
 <h2>Abstract</h2>
-<blockquote>${arxivData.abstract}</blockquote>
-<p><a href="${arxivData.pdfUrl}">Read the full paper</a></p>`
+<blockquote>${escapeHtml(arxivData.abstract)}</blockquote>
+<p><a href="${escapeHtml(arxivData.pdfUrl)}">Read the full paper</a></p>`
 
     extractedData = {
       title: arxivData.title,
@@ -117,7 +128,7 @@ export async function importUrlAsDraftPost(url: string, context: ResolverContext
       title: extractedData.title,
       url: url,
       contents: {originalContents: {data: sanitize(extractedData.content ?? ''), type: getUserDefaultRichTextEditor(context.currentUser)}},
-      postedAt: extractedData.published ? new Date(extractedData.published) : undefined,
+      postedAt: getImportedPostedAt(extractedData.published),
       coauthorUserIds: [context.currentUser._id],
       hasCoauthorPermission: true,
       draft: true,
