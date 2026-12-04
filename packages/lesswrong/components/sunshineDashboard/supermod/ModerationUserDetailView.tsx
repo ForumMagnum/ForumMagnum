@@ -17,6 +17,7 @@ import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
 import { getDisplayedReasonForGroupAssignment } from './groupings';
 import { breakpoints } from '@/lib/breakpoints';
+import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth } from './ModerationPanelDivider';
 
 const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   root: {
@@ -31,7 +32,15 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   },
   contentSection: {
     display: 'grid',
-    gridTemplateColumns: '300px 1fr 1fr 400px',
+    gridTemplateColumns: [
+      'var(--supermod-user-column-width, 300px)',
+      '0',
+      'var(--supermod-content-list-column-width, minmax(0, 1fr))',
+      '0',
+      'minmax(0, 1fr)',
+      '0',
+      'var(--supermod-sidebar-column-width, 400px)',
+    ].join(' '),
     [breakpoints.down('sm')]: {
       gridTemplateColumns: 'minmax(0, 1fr)',
     },
@@ -168,6 +177,14 @@ const ModerationUserDetailView = ({
   const mobileSidebarOpen = mobileSidebarUserId === user._id;
   const likelyReviewTrigger = getDisplayedReasonForGroupAssignment(user);
   const rootRef = useRef<HTMLDivElement>(null);
+  const userColumnWidth = usePersistedPanelWidth('supermod.panelWidth.userColumn');
+  const contentListColumnWidth = usePersistedPanelWidth('supermod.panelWidth.contentListColumn');
+  const sidebarColumnWidth = usePersistedPanelWidth('supermod.panelWidth.sidebarColumn');
+  const columnWidthStyle = {
+    ...getPanelWidthStyle('--supermod-user-column-width', userColumnWidth.width),
+    ...getPanelWidthStyle('--supermod-content-list-column-width', contentListColumnWidth.width),
+    ...getPanelWidthStyle('--supermod-sidebar-column-width', sidebarColumnWidth.width),
+  };
 
   useEffect(() => {
     rootRef.current?.scrollTo({ top: 0 });
@@ -204,7 +221,7 @@ const ModerationUserDetailView = ({
         <span>{user.karma} karma</span>
         <FormatDate date={user.createdAt} />
       </div>
-      <div className={classes.contentSection}>
+      <div className={classes.contentSection} style={columnWidthStyle}>
         <div className={classes.userColumn}>
           <ModerationUserInfoColumn
             user={user}
@@ -220,6 +237,7 @@ const ModerationUserDetailView = ({
             />
           </div>
         </div>
+        <ModerationPanelDivider panelWidth={userColumnWidth} resizes="previous" />
         <div className={classes.contentListColumn}>
           <ModerationContentList
             items={allContent}
@@ -229,9 +247,11 @@ const ModerationUserDetailView = ({
             dispatch={dispatch}
           />
         </div>
+        <ModerationPanelDivider panelWidth={contentListColumnWidth} resizes="previous" />
         <div className={classes.contentListColumn}>
           <ModerationContentDetail item={focusedItem} />
         </div>
+        <ModerationPanelDivider panelWidth={sidebarColumnWidth} resizes="next" />
         <div className={classNames(classes.sidebarColumn, { [classes.mobileSidebarOpen]: mobileSidebarOpen })}>
           <div className={classes.mobileSidebarHeader}>
             <span>All actions</span>

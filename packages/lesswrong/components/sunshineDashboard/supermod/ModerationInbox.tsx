@@ -45,6 +45,7 @@ import { getTeamInboxThreads, type TeamInboxThread } from './teamInboxThreads';
 import { hideScrollBars } from '@/themes/styleUtils';
 import { ConcurrentModeratorChangesContext, useConcurrentModeratorChanges } from './useConcurrentModeratorChanges';
 import { breakpoints } from '@/lib/breakpoints';
+import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth, type PersistedPanelWidth } from './ModerationPanelDivider';
 
 const ModerationInboxQueueQuery = gql(`
   query ModerationInboxQueueQuery($userLimit: Int!, $reviewQueueLimit: Int!, $postLimit: Int!) {
@@ -177,12 +178,6 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
   },
   teamInboxLayout: {
     overflowX: 'auto',
-    '& > $leftPanel': {
-      flex: '0 0 360px',
-      [breakpoints.down('sm')]: {
-        flex: '0 0 100%',
-      },
-    },
     [breakpoints.down('sm')]: {
       overflowX: 'hidden',
     },
@@ -209,6 +204,12 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
       flex: '0 0 100%',
       flexDirection: 'column',
       borderRight: 'none',
+    },
+  },
+  teamInboxLeftPanel: {
+    flex: '0 0 360px',
+    [breakpoints.down('sm')]: {
+      flex: '0 0 100%',
     },
   },
   undoQueueSection: {
@@ -265,6 +266,12 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
       },
     },
   },
+  resizedPanel: {
+    [breakpoints.up('md')]: {
+      flex: '0 0 var(--supermod-panel-width)',
+      minWidth: 0,
+    },
+  },
   mobileBackBar: {
     display: 'none',
     [breakpoints.down('sm')]: {
@@ -295,6 +302,10 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
   },
 }));
 
+function getResizedPanelStyle(panelWidth: PersistedPanelWidth) {
+  return getPanelWidthStyle('--supermod-panel-width', panelWidth.width);
+}
+
 const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports, tags, lastCuratedDate, queueSnapshotTime, reviewQueueUsers, currentUser }: {
   queue: ModerationQueueSnapshot;
   curationPosts: SunshineCurationPostsListItem[];
@@ -316,6 +327,10 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const [state, dispatch] = useReducer(inboxStateReducer, { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId }, createInitialInboxState);
   const [changesSince] = useState(() => new Date(queueSnapshotTime));
   const concurrentModeratorChanges = useConcurrentModeratorChanges(state.loadedUserIds, state.loadedPostIds, changesSince);
+  const detailListPanelWidth = usePersistedPanelWidth('supermod.panelWidth.detailList');
+  const teamInboxListPanelWidth = usePersistedPanelWidth('supermod.panelWidth.teamInboxList');
+  const teamInboxThreadPanelWidth = usePersistedPanelWidth('supermod.panelWidth.teamInboxThread');
+  const undoQueuePanelWidth = usePersistedPanelWidth('supermod.panelWidth.undoQueue');
 
   useHydrateModerationPostCache(state.posts);
   useHydrateModerationPostCache(state.classifiedPosts);
@@ -579,6 +594,11 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const { posts: userPosts, comments: userComments } = useModeratedUserContents(openedUser?._id ?? '');
 
+  const showTeamInboxPanels = isInboxTab && !state.openedUserId;
+  const showDetailPanel = !openedUser && (isPostsTab || isReportsTab || isTagsTab || isCurationTab);
+  const listPanelWidth = showTeamInboxPanels ? teamInboxListPanelWidth : detailListPanelWidth;
+  const showListDivider = showTeamInboxPanels || showDetailPanel;
+
   return (
     <ConcurrentModeratorChangesContext.Provider value={concurrentModeratorChanges}>
     <CoreTagsKeyboardProvider>
@@ -666,11 +686,17 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         />
       )}
       <div className={classNames(classes.mainContent, {
-        [classes.teamInboxLayout]: isInboxTab && !state.openedUserId,
+        [classes.teamInboxLayout]: showTeamInboxPanels,
         [classes.mobileListMode]: !showMobileDetail,
         [classes.mobileDetailMode]: showMobileDetail && !state.openedUserId,
       })}>
-        <div className={classes.leftPanel}>
+        <div
+          className={classNames(classes.leftPanel, {
+            [classes.teamInboxLeftPanel]: showTeamInboxPanels,
+            [classes.resizedPanel]: showListDivider && listPanelWidth.width !== null,
+          })}
+          style={showListDivider ? getResizedPanelStyle(listPanelWidth) : undefined}
+        >
           {needsDirectUser ? (
             <div className={classes.loading}>
               {directUserResult.loading || (directUser?._id === state.openedUserId) ? <Loading /> : <>
@@ -699,14 +725,21 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             />
           ) : (
             <>
-              {isUserTab(state.activeTab) && (
-                <div className={classNames(classes.undoQueueSection, { [classes.emptyUndoQueueSection]: state.undoQueue.length === 0 })}>
+              {isUserTab(state.activeTab) && <>
+                <div
+                  className={classNames(classes.undoQueueSection, {
+                    [classes.emptyUndoQueueSection]: state.undoQueue.length === 0,
+                    [classes.resizedPanel]: undoQueuePanelWidth.width !== null,
+                  })}
+                  style={getResizedPanelStyle(undoQueuePanelWidth)}
+                >
                   <ModerationUndoHistory
                     undoQueue={state.undoQueue}
                     dispatch={dispatch}
                   />
                 </div>
-              )}
+                <ModerationPanelDivider panelWidth={undoQueuePanelWidth} resizes="previous" />
+              </>}
               <div className={classes.inboxListContainer}>
                 <ModerationInboxList
                   userGroups={filteredGroups}
@@ -741,6 +774,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             </>
           )}
         </div>
+        {showListDivider && <ModerationPanelDivider panelWidth={listPanelWidth} resizes="previous" />}
         {isPostsTab && !openedUser && (
           <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
             <ModerationPostSidebar
@@ -750,9 +784,14 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             />
           </div>
         )}
-        {isInboxTab && !state.openedUserId && (
+        {showTeamInboxPanels && (
           <>
-            <div className={classNames(classes.teamInboxThreadPanel, classes.detailPanel)}>
+            <div
+              className={classNames(classes.teamInboxThreadPanel, classes.detailPanel, {
+                [classes.resizedPanel]: teamInboxThreadPanelWidth.width !== null,
+              })}
+              style={getResizedPanelStyle(teamInboxThreadPanelWidth)}
+            >
               <TeamInboxThreadView
                 key={focusedThread?.conversation._id}
                 thread={focusedThread}
@@ -760,6 +799,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
                 dispatch={dispatch}
               />
             </div>
+            <ModerationPanelDivider panelWidth={teamInboxThreadPanelWidth} resizes="previous" />
             <div className={classNames(classes.teamInboxContentPanel, classes.detailPanel)}>
               <TeamInboxContentPane key={focusedThread?.conversation._id} thread={focusedThread} />
             </div>
