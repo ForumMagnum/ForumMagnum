@@ -6,6 +6,7 @@ import { reviewWinnerSectionsInfo } from '@/lib/reviewWinnerSections';
 import LWTooltip from '@/components/common/LWTooltip';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useTracking } from '@/lib/analyticsEvents';
+import { useHover } from '@/components/common/withHover';
 import qs from 'qs';
 import type { LibraryExhibit } from './reviewLibraryExhibits';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
@@ -97,9 +98,10 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition}: {
 }) {
   const classes = useStyles(styles);
   const { captureEvent } = useTracking({eventType: "linkClicked", eventProps: {to: exhibit.href}});
+  const { eventHandlers } = useHover({eventProps: {to: exhibit.href}});
   const category = exhibit.category && reviewWinnerSectionsInfo[exhibit.category].title;
   return <a className={classNames(classes.hotspot, classes.object)} style={style}
-    href={exhibit.href} target="_blank" rel="noopener noreferrer"
+    href={exhibit.href} target="_blank" rel="noopener noreferrer" {...eventHandlers}
     onMouseDown={event => captureEvent(undefined, {buttonPressed: event.button})}
     aria-label={[`${exhibit.title}, by ${exhibit.byline}.`, category && `${category}.`, `${exhibit.object}. Opens in a new tab.`].filter(Boolean).join(' ')}>
     <span aria-hidden="true" className={classNames(classes.caption, category && classes.laureate, horizontalPosition < .34 && classes.alignLeft, horizontalPosition > .64 && classes.alignRight)}>

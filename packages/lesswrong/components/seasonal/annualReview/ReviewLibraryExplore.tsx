@@ -7,6 +7,7 @@ import { useDialog } from '@/components/common/withDialog';
 import LoginPopup from '@/components/users/LoginPopup';
 import { useDisableBodyScroll } from '@/components/hooks/useDisableBodyScroll';
 import { useTracking } from '@/lib/analyticsEvents';
+import { useHover } from '@/components/common/withHover';
 
 const reviewLibraryGameOrigin = "https://lesswrong-explore.vercel.app";
 const washMs = 1400;
@@ -260,6 +261,7 @@ export function ReviewLibraryExplore({floor, children}: {floor: number | 'baseme
   const enter = useEnterLibraryGame();
   const href = getLibraryDestination(floor);
   const { captureEvent } = useTracking({eventType: "linkClicked", eventProps: {to: href}});
+  const { eventHandlers } = useHover({eventProps: {to: href}});
   function onClick(event: React.MouseEvent<HTMLAnchorElement>) {
     captureEvent(undefined, {buttonPressed: event.button});
     if (!isPlainClick(event)) return;
@@ -271,8 +273,8 @@ export function ReviewLibraryExplore({floor, children}: {floor: number | 'baseme
     const {left, top, width, height} = event.currentTarget.getBoundingClientRect();
     enter(getLibraryDestination(floor, {x: (event.clientX - left) / width, depth: (event.clientY - top) / height}), clickedPanel(event));
   }
-  if (children) return <a href={href} aria-haspopup="dialog" onClick={onClick}>{children}</a>;
-  return <a href={href} className={classes.entrance} onClick={onClick}>
+  if (children) return <a href={href} aria-haspopup="dialog" onClick={onClick} {...eventHandlers}>{children}</a>;
+  return <a href={href} className={classes.entrance} onClick={onClick} {...eventHandlers}>
     <span>{signedIn ? `Explore the ${floor}${floor === 'basement' ? '' : ' floor'}` : 'Sign in to explore the library'}</span>
   </a>;
 }
