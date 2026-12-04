@@ -1,4 +1,5 @@
 import { htmlToMarkdown } from "@/server/editor/conversionUtils";
+import { formatWidgetFenceInfo, getIframeWidgetApiVersionFromAttributes, getIframeWidgetLayoutFromAttributes } from "@/lib/lexical/iframeWidgetLayout";
 
 function unescapeHtmlAttribute(value: string): string {
   return value
@@ -14,13 +15,17 @@ export function convertWidgetIframesToMarkdownFences(markdown: string): string {
     if (!iframeHtml.includes("data-lexical-iframe-widget")) {
       return iframeHtml;
     }
-    const idMatch = iframeHtml.match(/data-widget-id="([^"]*)"/);
-    const widgetId = idMatch?.[1] ?? "";
-
     const srcdocStart = iframeHtml.indexOf('srcdoc="');
     if (srcdocStart < 0) {
       return iframeHtml;
     }
+    const attributesBeforeSrcdoc = iframeHtml.slice(0, srcdocStart);
+    const getAttribute = (name: string) => new RegExp(` ${name}="([^"]*)"`).exec(attributesBeforeSrcdoc)?.[1];
+    const fenceInfo = formatWidgetFenceInfo({
+      widgetId: getAttribute("data-widget-id") ?? "",
+      layout: getIframeWidgetLayoutFromAttributes(getAttribute),
+      apiVersion: getIframeWidgetApiVersionFromAttributes(getAttribute),
+    });
     const srcdocValueStart = srcdocStart + 'srcdoc="'.length;
     const srcdocValueEnd = iframeHtml.lastIndexOf('"></iframe>');
     if (srcdocValueEnd <= srcdocValueStart) {
@@ -28,7 +33,7 @@ export function convertWidgetIframesToMarkdownFences(markdown: string): string {
     }
     const rawSrcdoc = iframeHtml.slice(srcdocValueStart, srcdocValueEnd);
     const srcdoc = unescapeHtmlAttribute(rawSrcdoc);
-    return `\n\n\`\`\`widget[${widgetId}]\n${srcdoc}\n\`\`\`\n\n`;
+    return `\n\n\`\`\`${fenceInfo}\n${srcdoc}\n\`\`\`\n\n`;
   });
 }
 

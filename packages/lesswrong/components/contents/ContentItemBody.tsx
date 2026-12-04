@@ -1,4 +1,4 @@
-import React, { useEffect, useImperativeHandle, useMemo, useRef, type CSSProperties } from 'react';
+import React, { useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { addNofollowToRel, ContentReplacedSubstringComponentInfo, replacementComponentMap, type ContentItemBodyProps } from './contentBodyUtil';
 import * as htmlparser2 from "htmlparser2";
 import { type ChildNode as DomHandlerChildNode, Element as DomHandlerElement, Text as DomHandlerText } from 'domhandler';
@@ -14,6 +14,7 @@ import { hasCollapsedFootnotes } from '@/lib/betas';
 import { CollapsedFootnotes } from './CollapsedFootnotes';
 import { WrappedStrawPoll } from './WrappedStrawPoll';
 import { HydratedIframeWidget } from './HydratedIframeWidget';
+import { IframeWidgetLinkedStateContext, createIframeWidgetLinkedStateGroup } from '@/components/lexical/embeds/IframeWidgetEmbed/iframeWidgetLinkedState';
 import { validateUrl } from '@/lib/vulcan-lib/utils';
 import { useTracking } from '@/lib/analyticsEvents';
 import repeat from 'lodash/repeat';
@@ -160,6 +161,7 @@ let nextContentContextId = 0;
 export const ContentItemBody = (props: ContentItemBodyProps) => {
   const { onContentReady, dangerouslySetInnerHTML, replacedSubstrings, className, ref, invertSubstitutionColors } = props;
   const bodyRef = useRef<HTMLDivElement|null>(null);
+  const [iframeWidgetLinkedStateGroup] = useState(createIframeWidgetLinkedStateGroup);
   const abstractThemeOptions = useAbstractThemeOptions();
   useStyles(codeHighlightStyles);
   const html = dangerouslySetInnerHTML.__html;
@@ -234,16 +236,18 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
   
   return (
     <ContentItemBodyContext.Provider value={html}>
-      <div className={className} ref={bodyRef}>
-        {parsedHtml.childNodes.map((child, i) => (
-          <ContentItemBodyInner
-            key={i}
-            parsedHtml={child}
-            passedThroughProps={passedThroughProps}
-            root={true}
-          />
-        ))}
-      </div>
+      <IframeWidgetLinkedStateContext.Provider value={iframeWidgetLinkedStateGroup}>
+        <div className={className} ref={bodyRef}>
+          {parsedHtml.childNodes.map((child, i) => (
+            <ContentItemBodyInner
+              key={i}
+              parsedHtml={child}
+              passedThroughProps={passedThroughProps}
+              root={true}
+            />
+          ))}
+        </div>
+      </IframeWidgetLinkedStateContext.Provider>
     </ContentItemBodyContext.Provider>
   );
 }
@@ -432,7 +436,7 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
       if (classNames.includes("iframe-widget")) {
         const widgetId = attribs['data-iframe-widget-id'];
         if (widgetId) {
-          result = <HydratedIframeWidget widgetId={widgetId} attribs={attribs} />;
+          return <HydratedIframeWidget widgetId={widgetId} attribs={attribs} isTopLevel={root} />;
         }
       }
       if (classNames.includes("ck-cta-button")) {

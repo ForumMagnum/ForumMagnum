@@ -69,7 +69,7 @@ import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import { useResearchEditorEnvironmentOptional } from '@/components/research/lexical/ResearchEditorContext';
 import { INSERT_QUERY_INPUT_COMMAND } from '@/components/research/lexical/QueryInputPlugin';
 import { InsertReviewResultsDialog } from '../../embeds/ReviewResultsEmbed/InsertReviewResultsDialog';
-import { INSERT_IFRAME_WIDGET_COMMAND } from '../../embeds/IframeWidgetEmbed/IframeWidgetPlugin';
+import { INSERT_IFRAME_WIDGET_CLEAR_COMMAND, INSERT_IFRAME_WIDGET_COMMAND } from '../../embeds/IframeWidgetEmbed/IframeWidgetPlugin';
 import { INSERT_LLM_CONTENT_BLOCK_COMMAND } from '@/components/editor/lexicalPlugins/llmContentOutput/LLMContentBlockPlugin';
 import {
   typeaheadPopover,
@@ -296,6 +296,13 @@ function useBaseOptions(
       keywords: ['custom', 'iframe', 'widget', 'html', 'embed', 'javascript', 'interactive'],
       onSelect: () => {
         editor.dispatchCommand(INSERT_IFRAME_WIDGET_COMMAND, undefined);
+      },
+    }),
+    new ComponentPickerOption('Start Below Widget', {
+      icon: <ForumIcon icon="BarsArrowDown" style={omit(iconStyle, 'marginTop')} />,
+      keywords: ['clear', 'float', 'below', 'under', 'widget', 'wrap'],
+      onSelect: () => {
+        editor.dispatchCommand(INSERT_IFRAME_WIDGET_CLEAR_COMMAND, undefined);
       },
     }),
     new ComponentPickerOption('LLM Content', {
