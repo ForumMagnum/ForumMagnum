@@ -4108,6 +4108,7 @@ type Mutation = {
   addTags?: Maybe<Scalars['Boolean']['output']>;
   adminSendBulkEmail: AdminSendBulkEmailResult;
   adminSendTestEmail: AdminSendTestEmailResult;
+  alignNarrationRecording: NarrationRecordingAlignment;
   alignmentComment?: Maybe<Comment>;
   alignmentPost?: Maybe<Post>;
   analyticsEvent?: Maybe<Scalars['Boolean']['output']>;
@@ -4403,6 +4404,11 @@ type MutationadminSendBulkEmailArgs = {
 
 type MutationadminSendTestEmailArgs = {
   input: AdminSendTestEmailInput;
+};
+
+
+type MutationalignNarrationRecordingArgs = {
+  narrationScriptId: Scalars['String']['input'];
 };
 
 
@@ -5351,6 +5357,24 @@ type NarrationOptions = {
   voices: Array<NarrationVoice>;
 };
 
+type NarrationRecording = {
+  __typename?: 'NarrationRecording';
+  _id: Scalars['String']['output'];
+  audioUrl: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  durationMs: Scalars['Int']['output'];
+  postId: Scalars['String']['output'];
+};
+
+type NarrationRecordingAlignment = {
+  __typename?: 'NarrationRecordingAlignment';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  narrationRecordingId: Scalars['String']['output'];
+  narrationScriptId: Scalars['String']['output'];
+  timingsUrl?: Maybe<Scalars['String']['output']>;
+};
+
 type NarrationScript = {
   __typename?: 'NarrationScript';
   _id: Scalars['String']['output'];
@@ -5783,6 +5807,7 @@ type Post = {
   mongoLocation?: Maybe<Scalars['JSON']['output']>;
   mostRecentPublishedDialogueResponseDate?: Maybe<Scalars['Date']['output']>;
   myEditorAccess: Scalars['String']['output'];
+  narrationRecording?: Maybe<NarrationRecording>;
   nextDayReminderSent: Scalars['Boolean']['output'];
   nextPost?: Maybe<Post>;
   noIndex: Scalars['Boolean']['output'];
@@ -17499,6 +17524,21 @@ type GenerateNarrationSegmentAudioMutationMutationVariables = Exact<{
 
 type GenerateNarrationSegmentAudioMutationMutation = GenerateNarrationSegmentAudioMutationMutation_Mutation;
 
+type AlignNarrationRecordingMutationMutation_alignNarrationRecording_NarrationRecordingAlignment = (
+  { __typename?: 'NarrationRecordingAlignment' }
+  & NarrationRecordingAlignmentFragment
+);
+
+type AlignNarrationRecordingMutationMutation_Mutation = { __typename?: 'Mutation', alignNarrationRecording: AlignNarrationRecordingMutationMutation_alignNarrationRecording_NarrationRecordingAlignment };
+
+
+type AlignNarrationRecordingMutationMutationVariables = Exact<{
+  narrationScriptId: Scalars['String']['input'];
+}>;
+
+
+type AlignNarrationRecordingMutationMutation = AlignNarrationRecordingMutationMutation_Mutation;
+
 type NarrationSegmentAudiosQueryQuery_narrationSegmentAudios_NarrationSegmentAudio = (
   { __typename?: 'NarrationSegmentAudio' }
   & NarrationSegmentAudioFragment
@@ -17605,18 +17645,6 @@ type AiDigestEmailSamplePreviewQueryQueryVariables = Exact<{
 
 type AiDigestEmailSamplePreviewQueryQuery = AiDigestEmailSamplePreviewQueryQuery_Query;
 
-type SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult = { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string };
-
-type SendEmailPreviewToSelfMutation_Mutation = { __typename?: 'Mutation', adminSendTestEmail: SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult };
-
-
-type SendEmailPreviewToSelfMutationVariables = Exact<{
-  input: AdminSendTestEmailInput;
-}>;
-
-
-type SendEmailPreviewToSelfMutation = SendEmailPreviewToSelfMutation_Mutation;
-
 type EmailPreviewQueryQuery_EmailPreview_EmailPreview = { __typename?: 'EmailPreview', to: string | null, subject: string, html: string | null, text: string | null };
 
 type EmailPreviewQueryQuery_Query = { __typename?: 'Query', EmailPreview: Array<EmailPreviewQueryQuery_EmailPreview_EmailPreview | null> | null };
@@ -17629,6 +17657,18 @@ type EmailPreviewQueryQueryVariables = Exact<{
 
 
 type EmailPreviewQueryQuery = EmailPreviewQueryQuery_Query;
+
+type SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult = { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string };
+
+type SendEmailPreviewToSelfMutation_Mutation = { __typename?: 'Mutation', adminSendTestEmail: SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult };
+
+
+type SendEmailPreviewToSelfMutationVariables = Exact<{
+  input: AdminSendTestEmailInput;
+}>;
+
+
+type SendEmailPreviewToSelfMutation = SendEmailPreviewToSelfMutation_Mutation;
 
 type multiNotificationNotificationsListQueryQuery_notifications_MultiNotificationOutput_results_Notification = (
   { __typename?: 'Notification' }
@@ -18781,6 +18821,23 @@ type PostsPreviewTooltipSingle3QueryVariables = Exact<{
 
 
 type PostsPreviewTooltipSingle3Query = PostsPreviewTooltipSingle3Query_Query;
+
+type PostsSingleWithoutSlugQuery_post_SinglePostOutput_result_Post = (
+  { __typename?: 'Post' }
+  & PostsMinimumInfo
+);
+
+type PostsSingleWithoutSlugQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostsSingleWithoutSlugQuery_post_SinglePostOutput_result_Post | null };
+
+type PostsSingleWithoutSlugQuery_Query = { __typename?: 'Query', post: PostsSingleWithoutSlugQuery_post_SinglePostOutput | null };
+
+
+type PostsSingleWithoutSlugQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type PostsSingleWithoutSlugQuery = PostsSingleWithoutSlugQuery_Query;
 
 type multiPostPostsTimeBlockQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
@@ -20324,6 +20381,38 @@ type petrovDayLaunchResolversQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 type petrovDayLaunchResolversQuery = petrovDayLaunchResolversQuery_Query;
+
+type reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string };
+
+type reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment> };
+
+type reviewLibraryWrittenReviewCountQueryQuery_Query = { __typename?: 'Query', comments: reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput | null };
+
+
+type reviewLibraryWrittenReviewCountQueryQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type reviewLibraryWrittenReviewCountQueryQuery = reviewLibraryWrittenReviewCountQueryQuery_Query;
+
+type reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote = { __typename?: 'ReviewVote', _id: string };
+
+type reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput = { __typename?: 'MultiReviewVoteOutput', totalCount: number | null, results: Array<reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote> };
+
+type reviewLibraryReviewVoteCountQueryQuery_Query = { __typename?: 'Query', reviewVotes: reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput | null };
+
+
+type reviewLibraryReviewVoteCountQueryQueryVariables = Exact<{
+  selector: InputMaybe<ReviewVoteSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type reviewLibraryReviewVoteCountQueryQuery = reviewLibraryReviewVoteCountQueryQuery_Query;
 
 type meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult_events_HomepageCommunityEventMarker = { __typename?: 'HomepageCommunityEventMarker', _id: string, lat: number, lng: number, types: Array<string> | null };
 
@@ -25507,6 +25596,10 @@ type WithVoteMultiDocument = (
   & MultiDocumentMinimumInfo
 );
 
+type NarrationRecordingAlignmentFragment = { __typename?: 'NarrationRecordingAlignment', _id: string, timingsUrl: string | null };
+
+type NarrationRecordingFragment = { __typename?: 'NarrationRecording', _id: string, audioUrl: string, durationMs: number };
+
 type NarrationScriptFragment_NarrationScript_segments_NarrationSegment = { __typename?: 'NarrationSegment', _id: string, segmentIndex: number, startBlockIndex: number, endBlockIndex: number, characterCount: number };
 
 type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<NarrationScriptFragment_NarrationScript_segments_NarrationSegment> };
@@ -25554,6 +25647,13 @@ type PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode_podcast_Podcast = { _
 type PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode = { __typename?: 'PodcastEpisode', _id: string, title: string, episodeLink: string, externalEpisodeId: string, podcast: PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode_podcast_Podcast };
 
 type PostPodcastEpisode = { __typename?: 'Post', podcastEpisode: PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode | null };
+
+type PostNarrationRecording_Post_narrationRecording_NarrationRecording = (
+  { __typename?: 'NarrationRecording' }
+  & NarrationRecordingFragment
+);
+
+type PostNarrationRecording = { __typename?: 'Post', narrationRecording: PostNarrationRecording_Post_narrationRecording_NarrationRecording | null };
 
 type PostsListWithVotes = (
   { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
@@ -25774,6 +25874,7 @@ type PostsWithNavigationAndRevision = (
   & PostsRevision
   & PostSequenceNavigation
   & PostPodcastEpisode
+  & PostNarrationRecording
 );
 
 type PostsWithNavigation_Post_reviewWinner_ReviewWinner = (
@@ -25791,6 +25892,7 @@ type PostsWithNavigation = (
   & PostsPage
   & PostSequenceNavigation
   & PostPodcastEpisode
+  & PostNarrationRecording
 );
 
 type PostSequenceNavigation_Post_sequence_Sequence = (

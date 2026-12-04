@@ -8,6 +8,7 @@ import UsersName from "../users/UsersName";
 import { Typography } from "../common/Typography";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("CollectionsCard", (theme: ThemeType) => ({
   root: {
@@ -24,10 +25,10 @@ const styles = defineStyles("CollectionsCard", (theme: ThemeType) => ({
     padding: 20,
     display: "flex",
     height: 315,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       height: "auto",
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       height: "auto",
       padding: 10,
     },
@@ -55,14 +56,14 @@ const styles = defineStyles("CollectionsCard", (theme: ThemeType) => ({
   media: {
     '& img':{
       width:307,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         width: "100%",
         maxWidth:307,
         overflow: "hidden"
       },
     },
     
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },
@@ -76,7 +77,7 @@ const styles = defineStyles("CollectionsCard", (theme: ThemeType) => ({
       height: 41,
     },
     
-    [theme.breakpoints.up("sm")]: {
+    [breakpoints.up("sm")]: {
       display: "none",
     },
   },

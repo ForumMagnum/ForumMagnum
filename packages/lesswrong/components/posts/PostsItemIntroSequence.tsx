@@ -14,6 +14,7 @@ import PostsItem2MetaInfo from "./PostsItem2MetaInfo";
 import PostsItemTooltipWrapper from "./PostsItemTooltipWrapper";
 import AnalyticsTracker from "../common/AnalyticsTracker";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const IMAGE_WIDTH = 292;
 const IMAGE_HEIGHT = 96;
@@ -21,7 +22,7 @@ const IMAGE_HEIGHT = 96;
 export const styles = defineStyles("PostsItemIntroSequence", (theme: ThemeType)=> ({
   root: {
     position: "relative",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
     },
   },
@@ -43,7 +44,7 @@ export const styles = defineStyles("PostsItemIntroSequence", (theme: ThemeType)=
     alignItems: "center",
     flexWrap: "nowrap",
     ...undimReadTitleOnHover(theme),
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       gridTemplateAreas: '"karma title" "karma author"',
       flexWrap: "wrap",
       paddingTop: 8,
@@ -71,11 +72,11 @@ export const styles = defineStyles("PostsItemIntroSequence", (theme: ThemeType)=
     textOverflow: "ellipsis",
     marginRight: 12,
     gridArea: "title",
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       position: "relative",
       top: 3,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: '80%',
       paddingRight: 8,
     },
@@ -93,7 +94,7 @@ export const styles = defineStyles("PostsItemIntroSequence", (theme: ThemeType)=
     width: "min-content",
   },
   mobileSecondRowSpacer: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: "none",
     },
     flexGrow: 1,

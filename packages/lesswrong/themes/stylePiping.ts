@@ -371,6 +371,18 @@ const llmContentBlockStyles = (theme: ThemeType) => ({
       display: 'none !important',
     },
   },
+  // Footnotes and sidenotes use a smaller font and line-height than the post
+  // body; at the block's post font size, the floated model label is taller
+  // than a footnote line and displaces two lines instead of one.
+  '& .footnotes .llm-content-block, & .footnote-content .llm-content-block': {
+    fontSize: 'inherit',
+  },
+  '& .footnote-content > .llm-content-block:first-child': {
+    marginTop: 0,
+  },
+  '& .footnote-content > .llm-content-block:last-child': {
+    marginBottom: 0,
+  },
 });
 
 // Editors hit-test clicks against this: triangle vs. title text.

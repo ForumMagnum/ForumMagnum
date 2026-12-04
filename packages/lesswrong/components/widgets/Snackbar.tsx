@@ -1,6 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const styles = defineStyles("MuiSnackbar", theme => ({
   root: {
@@ -16,20 +17,20 @@ export const styles = defineStyles("MuiSnackbar", theme => ({
   snackbar: {
     transition: 'transform .4s ease-in-out',
     bottom: 0,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       left: '50%',
       right: 'auto',
     },
   },
   enter: {
     transform: 'translateY(0)',
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       transform: 'translateY(0)',
     },
   },
   exit: {
     transform: 'translateY(50px)',
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       transform: 'translateY(50px)',
     },
   },

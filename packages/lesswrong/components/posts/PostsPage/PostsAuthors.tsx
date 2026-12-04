@@ -21,9 +21,8 @@ const styles = defineStyles('PostsAuthors', (theme: ThemeType) => ({
   authorMarkers: AUTHOR_MARKER_STYLES,
 }))
 
-const PostsAuthors = ({post, pageSectionContext}: {
+const PostsAuthors = ({post}: {
   post: PostsList,
-  pageSectionContext?: string,
 }) => {
   const classes = useStyles(styles);
 
@@ -32,12 +31,12 @@ const PostsAuthors = ({post, pageSectionContext}: {
       {!post.user || post.hideAuthor
         ? <UserNameDeleted/>
         : <>
-          <UsersName user={post.user} pageSectionContext={pageSectionContext} />
+          <UsersName user={post.user} />
           <UserCommentMarkers user={post.user} className={classes.authorMarkers} />
         </>
       }
       {post.coauthors?.map(coauthor =>
-        <PostsCoauthor key={coauthor._id} coauthor={coauthor} pageSectionContext={pageSectionContext} />
+        <PostsCoauthor key={coauthor._id} coauthor={coauthor} />
       )}
     </span>
   </Typography>

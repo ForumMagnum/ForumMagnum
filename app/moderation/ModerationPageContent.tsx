@@ -1,10 +1,20 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { Link } from '@/lib/reactRouterWrapper';
 import { userGetProfileUrlFromSlug } from '@/lib/collections/users/helpers';
 import { postGetPageUrl } from '@/lib/collections/posts/helpers';
+
+// The URL of /moderation with one list at the given offset and options. The
+// other lists' parameters are left out, so that every URL is a view of a single
+// list, and the number of URLs is the sum of the lists' pages rather than their
+// product.
+const getModerationListUrl = (listName: string, offset: number, options: Record<string, boolean>): string => {
+  const offsetParams = offset > 0 ? [[`${listName}Offset`, String(offset)]] : [];
+  const optionParams = Object.entries(options).filter(([_name, enabled]) => enabled).map(([name]) => [name, 'true']);
+  const search = new URLSearchParams([...offsetParams, ...optionParams]).toString();
+  return search ? `/moderation?${search}` : '/moderation';
+};
 
 // Helper to handle our custom user types
 const userGetProfileUrl = (user: { slug: string } | null): string => {
@@ -721,8 +731,10 @@ export default function ModerationPageContent(props: Props) {
   } = props;
 
   const classes = useStyles(styles);
-  const searchParams = useSearchParams();
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
+  const rateLimitOptions = { showExpiredRateLimits, showNewUserRateLimits };
+  const deletedCommentOptions = { hideAdminDeletions, hideSelfDeletions };
+  const globalBanOptions = { showExpiredBans };
 
   // Fetch full comment data via GraphQL
   const { data: commentsData, loading: commentsLoading } = useQuery(ModeratorCommentsMultiQuery, {
@@ -742,20 +754,6 @@ export default function ModerationPageContent(props: Props) {
     });
   };
 
-
-  const buildToggleUrl = (paramName: string, currentValue: boolean, offsetToReset?: string) => {
-    const params = new URLSearchParams(searchParams?.toString());
-    if (currentValue) {
-      params.delete(paramName);
-    } else {
-      params.set(paramName, 'true');
-    }
-    // Reset pagination when toggling
-    if (offsetToReset) {
-      params.delete(offsetToReset);
-    }
-    return `/moderation?${params.toString()}`;
-  };
 
   const getRateLimitCategoryTag = (category: "static" | "rolling" | "timed") => {
     const tagClass = category === "rolling" ? classes.rollingTag :
@@ -800,16 +798,8 @@ export default function ModerationPageContent(props: Props) {
     return <div className={classes.reason}>{reason}</div>;
   };
 
-  const buildPaginationUrl = (section: string, page: number) => {
-    const params = new URLSearchParams(searchParams?.toString());
-    const newOffset = (page - 1) * limit;
-    const offsetParam = `${section}Offset`;
-    if (newOffset === 0) params.delete(offsetParam);
-    else params.set(offsetParam, String(newOffset));
-    return `/moderation?${params.toString()}`;
-  };
-
-  const renderPagination = (section: string, totalCount: number, currentOffset: number) => {
+  const renderPagination = (section: string, totalCount: number, currentOffset: number, options: Record<string, boolean> = {}) => {
+    const buildPaginationUrl = (page: number) => getModerationListUrl(section, (page - 1) * limit, options);
     const totalPages = Math.ceil(totalCount / limit);
     if (totalPages <= 1) return null;
 
@@ -820,14 +810,14 @@ export default function ModerationPageContent(props: Props) {
         {currentPage === 1 ? (
           <span className={classes.pageButtonDisabled}>First</span>
         ) : (
-          <Link to={buildPaginationUrl(section, 1)} className={classes.pageButton} scroll={false}>
+          <Link to={buildPaginationUrl(1)} className={classes.pageButton} scroll={false}>
             First
           </Link>
         )}
         {currentPage === 1 ? (
           <span className={classes.pageButtonDisabled}>Previous</span>
         ) : (
-          <Link to={buildPaginationUrl(section, currentPage - 1)} className={classes.pageButton} scroll={false}>
+          <Link to={buildPaginationUrl(currentPage - 1)} className={classes.pageButton} scroll={false}>
             Previous
           </Link>
         )}
@@ -837,14 +827,14 @@ export default function ModerationPageContent(props: Props) {
         {currentPage >= totalPages ? (
           <span className={classes.pageButtonDisabled}>Next</span>
         ) : (
-          <Link to={buildPaginationUrl(section, currentPage + 1)} className={classes.pageButton} scroll={false}>
+          <Link to={buildPaginationUrl(currentPage + 1)} className={classes.pageButton} scroll={false}>
             Next
           </Link>
         )}
         {currentPage >= totalPages ? (
           <span className={classes.pageButtonDisabled}>Last</span>
         ) : (
-          <Link to={buildPaginationUrl(section, totalPages)} className={classes.pageButton} scroll={false}>
+          <Link to={buildPaginationUrl(totalPages)} className={classes.pageButton} scroll={false}>
             Last
           </Link>
         )}
@@ -926,7 +916,7 @@ export default function ModerationPageContent(props: Props) {
         <div className={`${classes.sectionHeader} ${classes.sectionHeaderFlex}`}>
           <span>{showExpiredRateLimits ? 'Expired' : 'Active'} Auto Rate Limits ({activeRateLimitsCount} users)</span>
           <div className={classes.filterGroup}>
-            <Link to={buildToggleUrl('showNewUserRateLimits', showNewUserRateLimits, 'activeRateLimitsOffset')} className={classes.filterCheckbox} scroll={false}>
+            <Link to={getModerationListUrl('activeRateLimits', 0, { ...rateLimitOptions, showNewUserRateLimits: !showNewUserRateLimits })} className={classes.filterCheckbox} scroll={false}>
               <input
                 type="checkbox"
                 checked={showNewUserRateLimits}
@@ -935,7 +925,7 @@ export default function ModerationPageContent(props: Props) {
               Show new user rate limits
             </Link>
             <Link
-              to={buildToggleUrl('showExpiredRateLimits', showExpiredRateLimits, 'activeRateLimitsOffset')}
+              to={getModerationListUrl('activeRateLimits', 0, { ...rateLimitOptions, showExpiredRateLimits: !showExpiredRateLimits })}
               className={classes.pageButton}
               title={showExpiredRateLimits ? "We only have up-to-date data on expired rate limits from October 1st 2025" : "Switch to view expired rate limits"}
               scroll={false}
@@ -1067,7 +1057,7 @@ export default function ModerationPageContent(props: Props) {
                 })}
               </tbody>
             </table>
-            {renderPagination('activeRateLimits', activeRateLimitsCount, activeRateLimitsOffset)}
+            {renderPagination('activeRateLimits', activeRateLimitsCount, activeRateLimitsOffset, rateLimitOptions)}
           </>
         ) : (
           <div className={classes.empty}>
@@ -1082,7 +1072,7 @@ export default function ModerationPageContent(props: Props) {
           <div className={`${classes.sectionHeader} ${classes.sectionHeaderFlex}`}>
             <span>Deleted Comments ({deletedCommentsCount})</span>
             <div className={classes.filterGroup}>
-              <Link to={buildToggleUrl('hideAdminDeletions', hideAdminDeletions, 'deletedCommentsOffset')} className={classes.filterCheckbox} scroll={false}>
+              <Link to={getModerationListUrl('deletedComments', 0, { ...deletedCommentOptions, hideAdminDeletions: !hideAdminDeletions })} className={classes.filterCheckbox} scroll={false}>
                 <input
                   type="checkbox"
                   checked={hideAdminDeletions}
@@ -1090,7 +1080,7 @@ export default function ModerationPageContent(props: Props) {
                 />{' '}
                 Hide admin deletions
               </Link>
-              <Link to={buildToggleUrl('hideSelfDeletions', hideSelfDeletions, 'deletedCommentsOffset')} className={classes.filterCheckbox} scroll={false}>
+              <Link to={getModerationListUrl('deletedComments', 0, { ...deletedCommentOptions, hideSelfDeletions: !hideSelfDeletions })} className={classes.filterCheckbox} scroll={false}>
                 <input
                   type="checkbox"
                   checked={hideSelfDeletions}
@@ -1159,7 +1149,7 @@ export default function ModerationPageContent(props: Props) {
           ) : (
             <div className={classes.empty}>No deleted comments match the current filters</div>
           )}
-          {renderPagination('deletedComments', deletedCommentsCount, deletedCommentsOffset)}
+          {renderPagination('deletedComments', deletedCommentsCount, deletedCommentsOffset, deletedCommentOptions)}
         </div>
       )}
 
@@ -1388,7 +1378,7 @@ export default function ModerationPageContent(props: Props) {
         <div className={classes.section}>
           <div className={classes.sectionHeader}>
             <span>Globally Banned Users ({globallyBannedUsersCount})</span>
-            <Link to={buildToggleUrl('showExpiredBans', showExpiredBans, 'globallyBannedUsersOffset')} className={classes.sectionCheckbox} scroll={false}>
+            <Link to={getModerationListUrl('globallyBannedUsers', 0, { showExpiredBans: !showExpiredBans })} className={classes.sectionCheckbox} scroll={false}>
               <input
                 type="checkbox"
                 checked={showExpiredBans}
@@ -1441,7 +1431,7 @@ export default function ModerationPageContent(props: Props) {
               })}
             </tbody>
           </table>
-          {renderPagination('globallyBannedUsers', globallyBannedUsersCount, globallyBannedUsersOffset)}
+          {renderPagination('globallyBannedUsers', globallyBannedUsersCount, globallyBannedUsersOffset, globalBanOptions)}
         </div>
       )}
     </div>

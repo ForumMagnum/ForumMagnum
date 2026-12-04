@@ -5,6 +5,7 @@ import { gql } from '@/lib/generated/gql-codegen';
 import SplashImageEditingOptions from "./SplashImageEditingOptions";
 import ImageCropPreview from "./ImageCropPreview";
 import LWDialog from "../../../common/LWDialog";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("SplashImageEditing", (theme: ThemeType) => ({ 
   root: {
@@ -22,7 +23,7 @@ const styles = defineStyles("SplashImageEditing", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1
     },
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       display: 'none',
     },
   },

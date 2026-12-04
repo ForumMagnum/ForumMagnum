@@ -4,6 +4,7 @@ import { useCurrentUser } from '@/components/common/withUser';
 import { useImageContext } from '../ImageContext';
 import SplashImageEditing from './SplashImageEditing';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("BestOfLWPostsPageSplashImage", (theme: ThemeType) => ({
   root: {
@@ -14,7 +15,7 @@ const styles = defineStyles("BestOfLWPostsPageSplashImage", (theme: ThemeType) =
     width: 'calc(100vw + 400px)',
     top: -100,
     right: -200,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: -220,
       right: 0,
     },
@@ -27,7 +28,7 @@ const styles = defineStyles("BestOfLWPostsPageSplashImage", (theme: ThemeType) =
     right: 0,
     height: "100vh",
     width: "100vw",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       objectPosition: 'center',
       width: '200vw',
     },
@@ -42,10 +43,10 @@ const styles = defineStyles("BestOfLWPostsPageSplashImage", (theme: ThemeType) =
     pointerEvents: 'none',
     bottom: 0,
     left: 'auto',
-    [theme.breakpoints.up('lg')]: {
+    [breakpoints.up('lg')]: {
       width: '100vw',
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: 'calc(100vw + 200px)',
       background: `linear-gradient(180deg, ${theme.palette.panelBackground.default} 0px, ${theme.palette.panelBackground.translucent} 300px,  transparent 45%, ${theme.palette.panelBackground.default} 87%)`,
     },
@@ -58,7 +59,7 @@ const styles = defineStyles("BestOfLWPostsPageSplashImage", (theme: ThemeType) =
     height: '100vh',
     background: `linear-gradient(-90deg, transparent 48%, ${theme.palette.panelBackground.default} 95%)`,
     pointerEvents: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     }
   },
@@ -70,7 +71,7 @@ const styles = defineStyles("BestOfLWPostsPageSplashImage", (theme: ThemeType) =
     height: '100vh',
     background: `linear-gradient(225deg, transparent 48%, ${theme.palette.panelBackground.default} 95%)`,
     pointerEvents: 'none', 
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     }
   },

@@ -6,6 +6,7 @@ import FlagIcon from '@/lib/vendor/@material-ui/icons/src/Flag';
 import DescriptionIcon from '@/lib/vendor/@material-ui/icons/src/Description'
 import MessageIcon from '@/lib/vendor/@material-ui/icons/src/Message'
 import LWTooltip from '@/components/common/LWTooltip';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('ModerationUserRow', (theme: ThemeType) => ({
   root: {
@@ -21,7 +22,7 @@ const styles = defineStyles('ModerationUserRow', (theme: ThemeType) => ({
     ...theme.typography.commentStyle,
     overflow: 'hidden',
     minWidth: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexWrap: 'wrap',
       rowGap: 4,
       padding: '10px 12px',
@@ -31,7 +32,7 @@ const styles = defineStyles('ModerationUserRow', (theme: ThemeType) => ({
     borderLeft: `3px solid ${theme.palette.primary.main}`,
     paddingLeft: 17, // 20 - 3 to account for border
     backgroundColor: theme.palette.grey[100],
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingLeft: 9,
     },
   },
@@ -121,7 +122,7 @@ const styles = defineStyles('ModerationUserRow', (theme: ThemeType) => ({
     minWidth: 0,
     overflow: 'hidden',
     marginRight: 12,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexBasis: '100%',
       marginRight: 0,
     },

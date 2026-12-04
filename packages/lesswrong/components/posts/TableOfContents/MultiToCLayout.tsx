@@ -2,7 +2,7 @@ import classNames from 'classnames';
 import React, { useEffect, useRef } from 'react';
 import { MAX_COLUMN_WIDTH } from '../PostsPage/constants';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { narrationDockHeight } from '@/components/narration/narrationPlayerLayout';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const MAX_CONTENT_WIDTH = 720;
 const TOC_OFFSET_TOP = 92
@@ -22,7 +22,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
   tableOfContents: {
     position: "relative",
     display: "grid",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: 12,
     },
     
@@ -35,7 +35,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
       50px
       minmax(0px, 0.5fr)
     `,
-    [theme.breakpoints.up('lg')]: {
+    [breakpoints.up('lg')]: {
       gridTemplateColumns: `
         0px
         minmax(200px, 270px)
@@ -46,7 +46,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
         minmax(0px, 0.5fr)
       `,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gridTemplateColumns: `
         0px
         0px
@@ -87,7 +87,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
     position: 'unset',
     width: 'unset',
     marginTop: -50,
-    [theme.breakpoints.down('sm')]:{
+    [breakpoints.down('sm')]:{
       display: "none",
       marginTop: 0,
       marginBottom: 0,
@@ -114,7 +114,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
     // Hard-coding this class name as a workaround for one of the JSS plugins being incapable of parsing a self-reference ($titleContainer) while inside @global
     [`body:has(.headroom--pinned) .${STICKY_BLOCK_SCROLLER_CLASS_NAME}, body:has(.headroom--unfixed) .${STICKY_BLOCK_SCROLLER_CLASS_NAME}`]: {
       top: "var(--header-height)",
-      height: `calc(100vh - var(--header-height) - var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px) - ${narrationDockHeight})`
+      height: `calc(100vh - var(--header-height) - var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px))`
     }
   },
   stickyBlockScroller: {
@@ -126,8 +126,8 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
     marginLeft: 1,
     paddingLeft: 16,
     textAlign: "left",
-    maxHeight: `calc(100vh - var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px) - ${narrationDockHeight})`,
-    height: `calc(100vh - var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px) - ${narrationDockHeight})`,
+    maxHeight: `calc(100vh - var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px))`,
+    height: `calc(100vh - var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px))`,
     overflowY: "auto",
     
     scrollbarWidth: "none", //Firefox-specific
@@ -135,7 +135,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
       width: 0,
     },
 
-    [theme.breakpoints.down('sm')]:{
+    [breakpoints.down('sm')]:{
       display:'none'
     },
   },
@@ -164,7 +164,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
     gap: "10px",
     userSelect: "none",
     cursor: "pointer",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },
@@ -177,12 +177,12 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
     paddingTop: 12,
     paddingBottom: 20,
     height: `var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px)`,
-    bottom: narrationDockHeight,
+    bottom: 0,
     left: 0,
     width: 240,
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
     zIndex: 1000,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
     "@media print": {

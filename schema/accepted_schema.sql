@@ -1302,6 +1302,31 @@ CREATE TABLE "NarrationImageDescriptions" (
 -- Index "idx_NarrationImageDescriptions_imageUrl_promptVersion"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationImageDescriptions_imageUrl_promptVersion" ON "NarrationImageDescriptions" USING btree ("imageUrl", "promptVersion");
 
+-- Table "NarrationRecordingAlignments"
+CREATE TABLE "NarrationRecordingAlignments" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "narrationRecordingId" VARCHAR(27) NOT NULL,
+  "narrationScriptId" VARCHAR(27) NOT NULL,
+  "timingsUrl" TEXT
+);
+
+-- Index "idx_NarrationRecordingAlignments_recording_script"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationRecordingAlignments_recording_script" ON "NarrationRecordingAlignments" USING btree ("narrationRecordingId", "narrationScriptId");
+
+-- Table "NarrationRecordings"
+CREATE TABLE "NarrationRecordings" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "postId" VARCHAR(27) NOT NULL,
+  "audioUrl" TEXT NOT NULL,
+  "durationMs" INTEGER NOT NULL,
+  "sourceUrl" TEXT NOT NULL
+);
+
+-- Index "idx_NarrationRecordings_postId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationRecordings_postId" ON "NarrationRecordings" USING btree ("postId");
+
 -- Table "NarrationScripts"
 CREATE TABLE "NarrationScripts" (
   _id VARCHAR(27) PRIMARY KEY,

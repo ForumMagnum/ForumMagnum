@@ -9,12 +9,13 @@ import { HIDE_SOLSTICE_GLOBE_COOKIE } from '@/lib/cookies/cookies';
 import { Inkhaven2026Banner, INKHAVEN_RESIDENCY_3_END, INKHAVEN_RESIDENCY_3_START } from '../seasonal/Inkhaven2026Banner';
 import { LessOnline2026Banner } from '../seasonal/LessOnline2026Banner';
 import withErrorBoundary from '@/components/common/withErrorBoundary';
-import { getReviewPhase, reviewResultsPostPath } from '@/lib/reviewUtils';
+import { getReviewLibraryPhase, getReviewPhase, reviewResultsPostPath } from '@/lib/reviewUtils';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import PetrovDayStory from '../seasonal/petrovDay/petrov-day-story/PetrovDayStory';
 import { useIsPetrovDayRitualActive } from '../seasonal/petrovDay/petrov-day-story/useIsPetrovDayRitualActive';
+import { breakpoints } from '@/lib/breakpoints';
 
 function useIsInkhaven2026Active(): boolean {
   const now = useCurrentTime();
@@ -48,7 +49,7 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     right: '-334px',
     '-webkit-mask-image': `radial-gradient(ellipse at center top, ${theme.palette.text.alwaysBlack} 55%, transparent 70%)`,
     
-    [theme.breakpoints.up(2000)]: {
+    [breakpoints.up(2000)]: {
       right: '0px',
     }
   },
@@ -58,7 +59,7 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     right: 0,
     height: "100vh",
     width: '57vw',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     },
     overflowX: 'clip',
@@ -81,7 +82,7 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down(1425)]: {
+    [breakpoints.down(1425)]: {
       display: 'none',
     },
   },
@@ -101,7 +102,7 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     right: '-334px',
     '-webkit-mask-image': `radial-gradient(ellipse at center top, ${theme.palette.text.alwaysBlack} 55%, transparent 70%)`,
     
-    [theme.breakpoints.up(2000)]: {
+    [breakpoints.up(2000)]: {
       right: '0px',
     }
   },
@@ -117,11 +118,11 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     '&:hover': {
       opacity: .4,
     },
-    [theme.breakpoints.down(1600)]: {
+    [breakpoints.down(1600)]: {
       right: 100,
       top: 690
     },
-    [theme.breakpoints.down(1400)]: {
+    [breakpoints.down(1400)]: {
       right: 35,
       top: 650
     },
@@ -171,13 +172,15 @@ export const LWBackgroundImage = () => {
   // TODO: clean up related code in FundraisingThermometer when we disable/remove solstice season.
   // let homePageImage = (standaloneNavigation && isHomePage && !hideGlobeCookie) ? <SolsticeSeasonBanner /> : defaultImage
   
-  // Show event banners on homepage during active periods. Petrov Day takes precedence over LessOnline, which takes precedence over Inkhaven.
+  // Show event banners on homepage during active periods. The Review library (rendered by RouteRootClient) takes precedence over Petrov Day, which takes precedence over LessOnline, which takes precedence over Inkhaven.
   let homePageImage = defaultImage;
   const inkhaven2026Active = useIsInkhaven2026Active();
   const lessOnline2026 = useIsLessOnline2026Active();
   const petrovDayRitualActive = useIsPetrovDayRitualActive();
   if (standaloneNavigation && isHomePage) {
-    if (petrovDayRitualActive) {
+    if (getReviewLibraryPhase(pathname, forumType)) {
+      homePageImage = null;
+    } else if (petrovDayRitualActive) {
       homePageImage = <PetrovDayStory variant="sidebar"/>;
     } else if (lessOnline2026.active) {
       homePageImage = <LessOnline2026Banner earlyBirdEndDate={lessOnline2026.earlyBirdEndDate} />;
@@ -185,10 +188,6 @@ export const LWBackgroundImage = () => {
       homePageImage = <Inkhaven2026Banner />;
     }
   }
-
-  // if (reviewIsActive() && standaloneNavigation && isHomePage) {
-  //   homePageImage = <AnnualReviewSidebarBanner />
-  // }
 
   // const showSolsticeButton = standaloneNavigation && isHomePage && hideGlobeCookie
 

@@ -8,18 +8,19 @@ import type { SelectedSidebarTab } from './sidebarTabs';
 import { getModerationContentItems, getNextUnapprovedContentIndex, isMapPin, type ContentItem } from './helpers';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
 import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('ModerationQueueUserDetailView', (theme: ThemeType) => ({
   sidebarColumn: {
     height: 'calc(100vh - 64px)',
     display: 'flex',
     flexDirection: 'column',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
   mobileSidebarOpen: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'flex',
       position: 'fixed',
       top: 'var(--header-height)',
@@ -33,7 +34,7 @@ const styles = defineStyles('ModerationQueueUserDetailView', (theme: ThemeType) 
   },
   mobileSidebarHeader: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...theme.typography.commentStyle,
       display: 'flex',
       justifyContent: 'space-between',
@@ -51,7 +52,7 @@ const styles = defineStyles('ModerationQueueUserDetailView', (theme: ThemeType) 
   },
   mobileActionBar: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'contents',
     },
   },

@@ -655,6 +655,7 @@ extend type Mutation {
   prepareNarration(postId: String!): NarrationScript!
   prepareCommentNarration(commentId: String!): NarrationScript!
   generateNarrationSegmentAudio(narrationSegmentId: String!, voice: NarrationVoiceChoiceInput!): NarrationSegmentAudio!
+  alignNarrationRecording(narrationScriptId: String!): NarrationRecordingAlignment!
   previewNarrationNamePronunciation(userId: String!, pronunciation: String!): String!
 }
 
@@ -3454,6 +3455,22 @@ type NarrationImageDescription {
   createdAt: Date!
 }
 
+type NarrationRecordingAlignment {
+  _id: String!
+  createdAt: Date!
+  narrationRecordingId: String!
+  narrationScriptId: String!
+  timingsUrl: String
+}
+
+type NarrationRecording {
+  _id: String!
+  createdAt: Date!
+  postId: String!
+  audioUrl: String!
+  durationMs: Int!
+}
+
 type NarrationScript {
   _id: String!
   createdAt: Date!
@@ -4702,6 +4719,7 @@ type Post {
   myEditorAccess: String!
   podcastEpisodeId: String
   podcastEpisode: PodcastEpisode
+  narrationRecording: NarrationRecording
   forceAllowType3Audio: Boolean!
   legacy: Boolean!
   legacyId: String

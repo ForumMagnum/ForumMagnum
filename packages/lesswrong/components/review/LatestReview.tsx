@@ -9,6 +9,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentLatestReviewQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -30,7 +31,7 @@ const styles = defineStyles('LatestReview', (theme: ThemeType) => ({
     padding: 6,
     whiteSpace: "nowrap",
     marginRight: 15,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     }
   },

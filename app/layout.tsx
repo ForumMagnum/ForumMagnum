@@ -37,9 +37,21 @@ export default async function RootLayout({
         <Suspense>
           <PageBackgroundColorSwitcher/>
         </Suspense>
-        <ClientAppGeneratorWithRequestId>
-          {children}
-        </ClientAppGeneratorWithRequestId>
+        {/* Everything outside this boundary is the static shell: it's
+            prerendered once at build time and sent to every visitor before
+            the server has looked at the request, so the same bytes go to
+            LessWrong and the Alignment Forum. Nothing out there can depend
+            on forum type (or anything else about the request) unless an
+            inline script works it out again in the browser. If something
+            outside the boundary reads request data, the shell silently
+            becomes empty, and the only sign is that `next build` lists
+            routes as ƒ (Dynamic) that it used to list as ◐ (Partial
+            Prerender). */}
+        <Suspense>
+          <ClientAppGeneratorWithRequestId>
+            {children}
+          </ClientAppGeneratorWithRequestId>
+        </Suspense>
       </BodyWithBackgroundColor>
     </html>
   );

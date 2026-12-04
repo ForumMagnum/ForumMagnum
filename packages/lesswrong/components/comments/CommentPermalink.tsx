@@ -12,6 +12,7 @@ import CommentWithReplies from "./CommentWithReplies";
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
 import { useCurrentUserId } from '../common/withUser';
+import { breakpoints } from '@/lib/breakpoints';
 
 const CommentWithRepliesFragmentQuery = gql(`
   query CommentPermalink($documentId: String) {
@@ -37,7 +38,7 @@ const styles = defineStyles("CommentPermalink", (theme: ThemeType) => ({
     color: theme.palette.grey[600],
     marginBottom: 16,
     marginLeft: 10,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       marginTop: 16
     }
   },

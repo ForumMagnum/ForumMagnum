@@ -44,6 +44,8 @@ import ModerationTagKeyboardHandler from './ModerationTagKeyboardHandler';
 import { getTeamInboxThreads, getTeamInboxUsers, groupTeamInboxThreadsByUser, type TeamInboxThread } from './teamInboxThreads';
 import { hideScrollBars } from '@/themes/styleUtils';
 import { ConcurrentModeratorChangesContext, useConcurrentModeratorChanges } from './useConcurrentModeratorChanges';
+import { breakpoints } from '@/lib/breakpoints';
+import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth } from './ModerationPanelDivider';
 
 const ModerationInboxQueueQuery = gql(`
   query ModerationInboxQueueQuery($userLimit: Int!, $reviewQueueLimit: Int!, $postLimit: Int!) {
@@ -169,39 +171,38 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     display: 'flex',
     overflow: 'hidden',
     minHeight: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexDirection: 'column',
       overflowY: 'auto',
     },
   },
   leftPanel: {
-    flex: 1,
+    flex: 'var(--supermod-list-panel-flex, 1)',
     overflow: 'hidden',
     borderRight: theme.palette.border.normal,
     display: 'flex',
     flexDirection: 'row',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flex: '0 0 100%',
       flexDirection: 'column',
       borderRight: 'none',
     },
   },
   undoQueueSection: {
-    width: 300,
-    flexShrink: 0,
+    flex: 'var(--supermod-undo-queue-flex, 0 0 300px)',
     borderRight: theme.palette.border.normal,
     height: '100%',
     overflow: 'auto',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       order: 1,
-      width: 'auto',
+      flex: '0 0 auto',
       height: 'auto',
       maxHeight: '35%',
       borderRight: 'none',
     },
   },
   emptyUndoQueueSection: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -216,7 +217,7 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     overflow: 'hidden',
   },
   detailPanel: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flex: '0 0 100%',
       minWidth: 0,
       borderRight: 'none',
@@ -224,25 +225,25 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     },
   },
   mobileListMode: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       overflowY: 'hidden',
     },
     '& > $detailPanel': {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         display: 'none',
       },
     },
   },
   mobileDetailMode: {
     '& > $leftPanel': {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         display: 'none',
       },
     },
   },
   mobileBackBar: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...theme.typography.commentStyle,
       display: 'flex',
       alignItems: 'center',
@@ -270,6 +271,10 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
   },
 }));
 
+function getPanelFlexStyle(variableName: `--${string}`, width: number | null) {
+  return getPanelWidthStyle(variableName, width, px => `0 0 ${px}`);
+}
+
 const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports, tags, lastCuratedDate, queueSnapshotTime, reviewQueueUsers, currentUser }: {
   queue: ModerationQueueSnapshot;
   curationPosts: SunshineCurationPostsListItem[];
@@ -291,6 +296,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const [state, dispatch] = useReducer(inboxStateReducer, { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId }, createInitialInboxState);
   const [changesSince] = useState(() => new Date(queueSnapshotTime));
   const concurrentModeratorChanges = useConcurrentModeratorChanges(state.loadedUserIds, state.loadedPostIds, changesSince);
+  const detailListPanelWidth = usePersistedPanelWidth('detailList');
+  const undoQueuePanelWidth = usePersistedPanelWidth('undoQueue');
 
   useHydrateModerationPostCache(state.posts);
   useHydrateModerationPostCache(state.classifiedPosts);
@@ -557,6 +564,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const detailUser = openedUser ?? openedInboxUser?.user ?? null;
   const { posts: userPosts, comments: userComments, loading: userContentLoading } = useModeratedUserContents(detailUser?._id ?? '');
 
+  const showDetailPanel = !openedUser && (isPostsTab || isReportsTab || isTagsTab || isCurationTab);
+
   return (
     <ConcurrentModeratorChangesContext.Provider value={concurrentModeratorChanges}>
     <CoreTagsKeyboardProvider>
@@ -650,7 +659,10 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         [classes.mobileListMode]: !showMobileDetail,
         [classes.mobileDetailMode]: showMobileDetail && !detailViewOpen,
       })}>
-        <div className={classes.leftPanel}>
+        <div
+          className={classes.leftPanel}
+          style={showDetailPanel ? getPanelFlexStyle('--supermod-list-panel-flex', detailListPanelWidth.width) : undefined}
+        >
           {needsDirectUser ? (
             <div className={classes.loading}>
               {directUserResult.loading || (directUser?._id === state.openedUserId) ? <Loading /> : <>
@@ -692,14 +704,18 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             />
           ) : (
             <>
-              {isUserTab(state.activeTab) && (
-                <div className={classNames(classes.undoQueueSection, { [classes.emptyUndoQueueSection]: state.undoQueue.length === 0 })}>
+              {isUserTab(state.activeTab) && <>
+                <div
+                  className={classNames(classes.undoQueueSection, { [classes.emptyUndoQueueSection]: state.undoQueue.length === 0 })}
+                  style={getPanelFlexStyle('--supermod-undo-queue-flex', undoQueuePanelWidth.width)}
+                >
                   <ModerationUndoHistory
                     undoQueue={state.undoQueue}
                     dispatch={dispatch}
                   />
                 </div>
-              )}
+                <ModerationPanelDivider panelWidth={undoQueuePanelWidth} resizes="previous" />
+              </>}
               <div className={classes.inboxListContainer}>
                 <ModerationInboxList
                   userGroups={filteredGroups}
@@ -734,6 +750,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             </>
           )}
         </div>
+        {showDetailPanel && <ModerationPanelDivider panelWidth={detailListPanelWidth} resizes="previous" />}
         {isPostsTab && !openedUser && (
           <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
             <ModerationPostSidebar

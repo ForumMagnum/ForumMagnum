@@ -5,6 +5,7 @@ import { LanguageModelChat } from './LanguageModelChat';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useLlmChat } from './LlmChatWrapper';
 import { LLM_CHAT_SIDEBAR_WIDTH } from './llmChatSidebarWidth';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SidebarLanguageModelChat', (theme: ThemeType) => ({
   root: {
@@ -17,7 +18,7 @@ const styles = defineStyles('SidebarLanguageModelChat', (theme: ThemeType) => ({
     display: "flex",
     flexDirection: "column",
     borderLeft: `1px solid ${theme.palette.grey[300]}`,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       display: "none"
     }
   },
