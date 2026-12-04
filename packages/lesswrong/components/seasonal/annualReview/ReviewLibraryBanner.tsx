@@ -167,6 +167,25 @@ function VotingProgress() {
 }
 
 const REVEAL_GRACE_MS = 10_000;
+const restingArtworkTop = [
+  {x: .05, y: .32},
+  {x: .18, y: .30},
+  {x: .35, y: .26},
+  {x: .50, y: .13},
+  {x: 1, y: .13},
+];
+
+function isOverRestingArtwork(pointer: PointerEvent, bounds: DOMRect) {
+  const x = (pointer.clientX - bounds.left) / bounds.width;
+  const y = (pointer.clientY - bounds.top) / bounds.height;
+  if (x < restingArtworkTop[0].x || x >= 1 || y >= 1) return false;
+  const rightIndex = restingArtworkTop.findIndex(point => point.x > x);
+  if (rightIndex < 1) return false;
+  const left = restingArtworkTop[rightIndex - 1];
+  const right = restingArtworkTop[rightIndex];
+  const top = left.y + (right.y - left.y) * (x - left.x) / (right.x - left.x);
+  return y >= top;
+}
 
 /** Enter the full painting from anywhere on the resting artwork.
  * On touchscreens, a tap there enters and a tap elsewhere leaves.
@@ -210,11 +229,7 @@ function useCourtsReveal(held: boolean) {
       }
     };
     const update = (inside: boolean) => {
-      const bounds = artworkBounds;
-      const position = pointer;
-      const overArtwork = inside && bounds !== null && position !== null &&
-        position.clientX >= bounds.left && position.clientX < bounds.right &&
-        position.clientY >= bounds.top && position.clientY < bounds.bottom;
+      const overArtwork = inside && artworkBounds !== null && pointer !== null && isOverRestingArtwork(pointer, artworkBounds);
       if (artworkHovered !== overArtwork) {
         node.toggleAttribute('data-court-art-hover', overArtwork);
         node.toggleAttribute('data-court-entry-hover', overArtwork);
