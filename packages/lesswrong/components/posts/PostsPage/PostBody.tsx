@@ -97,6 +97,7 @@ const PostBody = ({post, html, isOldVersion, voteProps}: {
       description={`post ${post._id}`}
       nofollow={nofollow}
       replacedSubstrings={replacedSubstrings}
+      justified
       idInsertions={sideCommentsMap}
     />
   } else {
@@ -106,6 +107,7 @@ const PostBody = ({post, html, isOldVersion, voteProps}: {
       description={`post ${post._id}`}
       nofollow={nofollow}
       replacedSubstrings={replacedSubstrings}
+      justified
     />
   }
   
