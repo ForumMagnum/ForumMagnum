@@ -974,14 +974,11 @@ const schema = {
       },
     },
   },
-  /**
-   * Whether posts and comments are shown as justified text. On by default
-   * while it's being tried out, which may change.
-   */
+  /** Whether posts and comments are shown as justified text. */
   justifiedText: {
     database: {
       type: "BOOL",
-      defaultValue: true,
+      defaultValue: false,
       canAutofillDefault: true,
       nullable: false,
     },

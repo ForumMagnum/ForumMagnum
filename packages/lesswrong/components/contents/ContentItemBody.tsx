@@ -300,7 +300,7 @@ let nextContentContextId = 0;
 export const ContentItemBody = (props: ContentItemBodyProps) => {
   const { onContentReady, dangerouslySetInnerHTML, replacedSubstrings, className, ref, invertSubstitutionColors } = props;
   // Logged-out users get the default for the setting
-  const userWantsJustifiedText = useFilteredCurrentUser(user => user?.justifiedText ?? true);
+  const userWantsJustifiedText = useFilteredCurrentUser(user => user?.justifiedText ?? false);
   const justified = !!props.justified && userWantsJustifiedText;
   const bodyRef = useRef<HTMLDivElement|null>(null);
   const abstractThemeOptions = useAbstractThemeOptions();
