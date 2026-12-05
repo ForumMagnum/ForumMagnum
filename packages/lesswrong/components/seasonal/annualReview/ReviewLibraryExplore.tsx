@@ -72,7 +72,7 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
   },
 }));
 
-function getLibraryDestination(floor: number | 'basement', {x = .5, depth = .84}: {x?: number, depth?: number} = {}) {
+export function getLibraryDestination(floor: number | 'basement', {x = .5, depth = .84}: {x?: number, depth?: number} = {}) {
   const params = new URLSearchParams({year: String(floor), x: x.toFixed(3), depth: depth.toFixed(3), arrive: '1'});
   return reviewLibraryGameOrigin + '/?' + params.toString();
 }
@@ -208,21 +208,25 @@ export function useLibraryGameOpen() {
   return useContext(LibraryGameOpenContext);
 }
 
-function useEnterLibraryGame() {
+export function useEnterLibraryGame() {
   const enter = useContext(LibraryGameContext);
   if (!enter) throw new Error('useEnterLibraryGame must be used inside a ReviewLibraryGameProvider');
   return enter;
 }
 
-function isPlainClick(event: React.MouseEvent) {
+export function isPlainClick(event: React.MouseEvent) {
   return !(event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0);
+}
+
+export function zoomFromClick(panel: HTMLElement, event: React.MouseEvent): ClickedPanel {
+  const {left, top} = panel.getBoundingClientRect();
+  return {panel, origin: `${event.clientX - left}px ${event.clientY - top}px`};
 }
 
 function clickedPanel(event: React.MouseEvent<HTMLAnchorElement>): ClickedPanel | undefined {
   const panel = event.currentTarget.closest('[data-court-panel]');
   if (!(panel instanceof HTMLElement)) return undefined;
-  const {left, top} = panel.getBoundingClientRect();
-  return {panel, origin: `${event.clientX - left}px ${event.clientY - top}px`};
+  return zoomFromClick(panel, event);
 }
 
 export function ReviewLibraryGameProvider({children}: {children: React.ReactNode}) {
