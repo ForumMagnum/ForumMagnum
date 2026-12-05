@@ -454,6 +454,37 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
       marginLeft: 5,
     },
   },
+  listThreadResolved: {
+    '& $threadQuoteBox, & $threadComments': {
+      opacity: 0.6,
+    },
+  },
+  resolvedLabel: {
+    margin: '0 16px 4px',
+    fontSize: 12,
+    fontWeight: 600,
+    color: theme.palette.grey[600],
+  },
+  noOpenComments: {
+    padding: '12px 16px',
+    fontSize: 14,
+    color: theme.palette.greyAlpha(0.62),
+  },
+  resolvedToggleItem: {
+    padding: '8px 16px',
+  },
+  resolvedToggleButton: {
+    background: 'none',
+    border: 'none',
+    padding: 0,
+    cursor: 'pointer',
+    fontSize: 13,
+    fontFamily: 'inherit',
+    color: theme.palette.grey[600],
+    '&:hover': {
+      color: theme.palette.grey[900],
+    },
+  },
   threadEditor: {
     position: 'relative',
     paddingTop: 1,
@@ -494,6 +525,10 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
 const isSuggestionThread = (thread: Thread): boolean => thread.threadType === 'suggestion';
 
 const getSuggestionSummaryComment = (thread: Thread): Comment | undefined => thread.comments.find((comment) => comment.commentKind === SUGGESTION_SUMMARY_KIND);
+
+function isResolvedThread(commentOrThread: Comment | Thread): commentOrThread is Thread {
+  return commentOrThread.type === 'thread' && (commentOrThread.status ?? 'open') !== 'open';
+}
 
 /**
  * Count the open threads whose marks are no longer in the document (eg
@@ -875,9 +910,196 @@ function CommentsPanelListComment({
   );
 }
 
+function CommentsPanelListThread({
+  thread,
+  activeIDs,
+  deleteCommentOrThread,
+  submitAddComment,
+  markNodeMap,
+}: {
+  thread: Thread;
+  activeIDs: Array<string>;
+  deleteCommentOrThread: (
+    commentOrThread: Comment | Thread,
+    parentThread?: Thread,
+  ) => void;
+  markNodeMap: Map<string, Set<NodeKey>>;
+  submitAddComment: (
+    commentOrThread: Comment | Thread,
+    isInlineComment: boolean,
+    parentThread?: Thread,
+  ) => void;
+}): JSX.Element {
+  const classes = useStyles(styles);
+  const [editor] = useLexicalComposerContext();
+  const isSuggestion = isSuggestionThread(thread);
+  const suggestionSummaryComment = isSuggestion
+    ? getSuggestionSummaryComment(thread)
+    : undefined;
+
+  const suggestionSummaryText = suggestionSummaryComment
+    ? formatSuggestionSummary(suggestionSummaryComment.content)
+    : null;
+
+  const suggestionStatus = thread.status ?? 'open';
+  const isResolved = suggestionStatus !== 'open';
+  const threadMarkId = getThreadMarkId(thread);
+  const threadComments = isSuggestion
+    ? thread.comments.filter(
+        (comment) => comment.commentKind !== SUGGESTION_SUMMARY_KIND,
+      )
+    : thread.comments;
+
+  const handleClickThread = () => {
+    const markNodeKeys = markNodeMap.get(threadMarkId);
+    if (
+      markNodeKeys !== undefined &&
+      (activeIDs === null || activeIDs.indexOf(threadMarkId) === -1)
+    ) {
+      const activeElement = document.activeElement;
+      // Move selection to the start of the mark, so that we
+      // update the UI with the selected thread.
+      editor.update(
+        () => {
+          const markNodeKey = Array.from(markNodeKeys)[0];
+          const markNode = $getNodeByKey(markNodeKey);
+          if ($isMarkNode(markNode)) {
+            markNode.selectStart();
+          } else if ($isSuggestionNode(markNode)) {
+            // For empty suggestion nodes (split, join, etc.) that use
+            // the paddingRight overflow trick, placing the caret inside
+            // them causes the parent's overflow:hidden to scroll content
+            // off-screen. Select the parent's start instead.
+            const suggestionType = markNode.getSuggestionTypeOrThrow();
+            if (SuggestionTypesThatCanBeEmpty.includes(suggestionType)) {
+              const parent = markNode.getParent();
+              if (parent) {
+                parent.selectEnd();
+              }
+            } else {
+              markNode.selectStart();
+            }
+          }
+        },
+        {
+          // Suppress Lexical's default scroll-to-top behavior
+          tag: SKIP_SCROLL_INTO_VIEW_TAG,
+          onUpdate() {
+            // Scroll the mark node into view centered in the viewport
+            const markNodeKey = Array.from(markNodeKeys)[0];
+            const domElement = editor.getElementByKey(markNodeKey);
+            if (domElement !== null) {
+              // Suggestion nodes like split/join use a paddingRight
+              // overflow trick. Calling scrollIntoView on them causes the
+              // parent's overflow:hidden to scroll horizontally, pushing
+              // content off-screen. Use the parent as scroll target and
+              // reset scrollLeft afterwards.
+              const hasOverflowTrick = domElement.classList.contains('split') || domElement.classList.contains('join');
+              const scrollTarget = hasOverflowTrick
+                ? (domElement.parentElement ?? domElement)
+                : domElement;
+              scrollTarget.scrollIntoView({behavior: 'smooth', block: 'center'});
+              if (hasOverflowTrick && domElement.parentElement) {
+                domElement.parentElement.scrollLeft = 0;
+              }
+            }
+            // Restore selection to the previous element
+            if (activeElement !== null) {
+              (activeElement as HTMLElement).focus();
+            }
+          },
+        },
+      );
+    }
+  };
+
+  return (
+    <li
+      data-thread-id={threadMarkId}
+      onClick={handleClickThread}
+      className={classNames(
+        classes.listThread,
+        { [classes.listThreadInteractive]: markNodeMap.has(threadMarkId) },
+        { [classes.listThreadActive]: activeIDs.indexOf(threadMarkId) !== -1 },
+        { [classes.listThreadResolved]: isResolved },
+      )}>
+      <div className={classes.threadQuoteBox}>
+        {!isSuggestion && isResolved && (
+          <div className={classes.resolvedLabel}>Resolved</div>
+        )}
+        {!isSuggestion && (
+          <blockquote className={classes.threadQuote}>
+            {thread.quote}
+          </blockquote>
+        )}
+        {isSuggestion && suggestionSummaryText && (
+          <>
+            {suggestionSummaryComment && (
+              <div className={classes.suggestionHeader}>
+                <div className={classes.suggestionHeaderLeft}>
+                  <span className={classes.commentAuthor}>
+                    {suggestionSummaryComment.author}
+                  </span>
+                  <span className={classes.commentTime}>
+                    {moment(suggestionSummaryComment.timeStamp).format('MMMM DD, YYYY, h:mm A')}
+                  </span>
+                </div>
+                <SuggestionStatusOrActions
+                  status={suggestionStatus}
+                  suggestionAuthorId={suggestionSummaryComment?.authorId}
+                  onAccept={() => acceptSuggestionThread(editor, thread)}
+                  onReject={() => rejectSuggestionThread(editor, thread)}
+                />
+              </div>
+            )}
+            <div className={classes.suggestionSummary}>
+              {suggestionSummaryText}
+            </div>
+          </>
+        )}
+      </div>
+      <ul className={classes.threadComments}>
+        {threadComments.map((comment, index) => (
+          <CommentsPanelListComment
+            key={comment.id}
+            comment={comment}
+            deleteComment={deleteCommentOrThread}
+            thread={thread}
+            actionButton={index === 0 && !isSuggestion && !isResolved ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  editor.dispatchCommand(RESOLVE_THREAD_COMMAND, {
+                    threadId: thread.id,
+                    markId: threadMarkId,
+                  });
+                }}
+                className={classes.deleteButton}
+                title="Resolve thread">
+                <ForumIcon icon="Check" className={classes.deleteIcon} />
+              </button>
+            ) : undefined}
+          />
+        ))}
+      </ul>
+      {!isResolved && <div className={classes.threadEditor}>
+        <CommentsComposer
+          submitAddComment={submitAddComment}
+          thread={thread}
+          placeholder="Reply to comment..."
+        />
+      </div>}
+    </li>
+  );
+}
+
 function CommentsPanelList({
   activeIDs,
   comments,
+  resolvedThreads,
+  showResolved,
+  onToggleShowResolved,
   deleteCommentOrThread,
   listRef,
   submitAddComment,
@@ -886,6 +1108,9 @@ function CommentsPanelList({
 }: {
   activeIDs: Array<string>;
   comments: Comments;
+  resolvedThreads: Array<Thread>;
+  showResolved: boolean;
+  onToggleShowResolved: () => void;
   deleteCommentOrThread: (
     commentOrThread: Comment | Thread,
     thread?: Thread,
@@ -900,10 +1125,7 @@ function CommentsPanelList({
   docked?: boolean;
 }): JSX.Element {
   const classes = useStyles(styles);
-  const [editor] = useLexicalComposerContext();
-  const { commentStore } = useCommentStoreContext();
   const [counter, setCounter] = useState(0);
-  const [modal, showModal] = useModal();
 
   useEffect(() => {
     // Used to keep the time stamp up to date
@@ -927,179 +1149,45 @@ function CommentsPanelList({
 
   return (
     <ul className={classNames(classes.commentsPanelList, docked && classes.commentsPanelListDocked)} ref={listRef}>
-      {comments.map((commentOrThread) => {
-        const id = commentOrThread.id;
-        if (commentOrThread.type === 'thread') {
-          const isSuggestion = isSuggestionThread(commentOrThread);
-          const suggestionSummaryComment = isSuggestion
-            ? getSuggestionSummaryComment(commentOrThread)
-            : undefined;
-
-          const suggestionSummaryText = suggestionSummaryComment
-            ? formatSuggestionSummary(suggestionSummaryComment.content)
-            : null;
-
-          const suggestionStatus = commentOrThread.status ?? 'open';
-          if (suggestionStatus !== 'open') {
-            return null;
-          }
-          const threadMarkId = getThreadMarkId(commentOrThread);
-          const threadComments = isSuggestion
-            ? commentOrThread.comments.filter(
-                (comment) => comment.commentKind !== SUGGESTION_SUMMARY_KIND,
-              )
-            : commentOrThread.comments;
-
-          const handleClickThread = () => {
-            const markNodeKeys = markNodeMap.get(threadMarkId);
-            if (
-              markNodeKeys !== undefined &&
-              (activeIDs === null || activeIDs.indexOf(threadMarkId) === -1)
-            ) {
-              const activeElement = document.activeElement;
-              // Move selection to the start of the mark, so that we
-              // update the UI with the selected thread.
-              editor.update(
-                () => {
-                  const markNodeKey = Array.from(markNodeKeys)[0];
-                  const markNode = $getNodeByKey(markNodeKey);
-                  if ($isMarkNode(markNode)) {
-                    markNode.selectStart();
-                  } else if ($isSuggestionNode(markNode)) {
-                    // For empty suggestion nodes (split, join, etc.) that use
-                    // the paddingRight overflow trick, placing the caret inside
-                    // them causes the parent's overflow:hidden to scroll content
-                    // off-screen. Select the parent's start instead.
-                    const suggestionType = markNode.getSuggestionTypeOrThrow();
-                    if (SuggestionTypesThatCanBeEmpty.includes(suggestionType)) {
-                      const parent = markNode.getParent();
-                      if (parent) {
-                        parent.selectEnd();
-                      }
-                    } else {
-                      markNode.selectStart();
-                    }
-                  }
-                },
-                {
-                  // Suppress Lexical's default scroll-to-top behavior
-                  tag: SKIP_SCROLL_INTO_VIEW_TAG,
-                  onUpdate() {
-                    // Scroll the mark node into view centered in the viewport
-                    const markNodeKey = Array.from(markNodeKeys)[0];
-                    const domElement = editor.getElementByKey(markNodeKey);
-                    if (domElement !== null) {
-                      // Suggestion nodes like split/join use a paddingRight
-                      // overflow trick. Calling scrollIntoView on them causes the
-                      // parent's overflow:hidden to scroll horizontally, pushing
-                      // content off-screen. Use the parent as scroll target and
-                      // reset scrollLeft afterwards.
-                      const hasOverflowTrick = domElement.classList.contains('split') || domElement.classList.contains('join');
-                      const scrollTarget = hasOverflowTrick
-                        ? (domElement.parentElement ?? domElement)
-                        : domElement;
-                      scrollTarget.scrollIntoView({behavior: 'smooth', block: 'center'});
-                      if (hasOverflowTrick && domElement.parentElement) {
-                        domElement.parentElement.scrollLeft = 0;
-                      }
-                    }
-                    // Restore selection to the previous element
-                    if (activeElement !== null) {
-                      (activeElement as HTMLElement).focus();
-                    }
-                  },
-                },
-              );
-            }
-          };
-
-          const showEditor = (commentOrThread.status ?? 'open') === 'open';
-
-          return (
-            <li
-              key={id}
-              data-thread-id={threadMarkId}
-              onClick={handleClickThread}
-              className={classNames(
-                classes.listThread,
-                { [classes.listThreadInteractive]: markNodeMap.has(threadMarkId) },
-                { [classes.listThreadActive]: activeIDs.indexOf(threadMarkId) !== -1 }
-              )}>
-              <div className={classes.threadQuoteBox}>
-                {!isSuggestion && (
-                  <blockquote className={classes.threadQuote}>
-                    {commentOrThread.quote}
-                  </blockquote>
-                )}
-                {isSuggestion && suggestionSummaryText && (
-                  <>
-                    {suggestionSummaryComment && (
-                      <div className={classes.suggestionHeader}>
-                        <div className={classes.suggestionHeaderLeft}>
-                          <span className={classes.commentAuthor}>
-                            {suggestionSummaryComment.author}
-                          </span>
-                          <span className={classes.commentTime}>
-                            {moment(suggestionSummaryComment.timeStamp).format('MMMM DD, YYYY, h:mm A')}
-                          </span>
-                        </div>
-                        <SuggestionStatusOrActions
-                          status={suggestionStatus}
-                          suggestionAuthorId={suggestionSummaryComment?.authorId}
-                          onAccept={() => acceptSuggestionThread(editor, commentOrThread)}
-                          onReject={() => rejectSuggestionThread(editor, commentOrThread)}
-                        />
-                      </div>
-                    )}
-                    <div className={classes.suggestionSummary}>
-                      {suggestionSummaryText}
-                    </div>
-                  </>
-                )}
-              </div>
-              <ul className={classes.threadComments}>
-                {threadComments.map((comment, index) => (
-                  <CommentsPanelListComment
-                    key={comment.id}
-                    comment={comment}
-                    deleteComment={deleteCommentOrThread}
-                    thread={commentOrThread}
-                    actionButton={index === 0 && !isSuggestion ? (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          editor.dispatchCommand(RESOLVE_THREAD_COMMAND, {
-                            threadId: commentOrThread.id,
-                            markId: threadMarkId,
-                          });
-                        }}
-                        className={classes.deleteButton}
-                        title="Resolve thread">
-                        <ForumIcon icon="Check" className={classes.deleteIcon} />
-                      </button>
-                    ) : undefined}
-                  />
-                ))}
-              </ul>
-              {showEditor && <div className={classes.threadEditor}>
-                <CommentsComposer
-                  submitAddComment={submitAddComment}
-                  thread={commentOrThread}
-                  placeholder="Reply to comment..."
-                />
-              </div>}
-            </li>
-          );
-        }
-        return (
-          <CommentsPanelListComment
-            key={id}
-            comment={commentOrThread}
-            deleteComment={deleteCommentOrThread}
-          />
-        );
-      })}
+      {comments.length === 0 && (
+        <li className={classes.noOpenComments}>No open comments</li>
+      )}
+      {comments.map((commentOrThread) => commentOrThread.type === 'thread'
+        ? <CommentsPanelListThread
+          key={commentOrThread.id}
+          thread={commentOrThread}
+          activeIDs={activeIDs}
+          deleteCommentOrThread={deleteCommentOrThread}
+          submitAddComment={submitAddComment}
+          markNodeMap={markNodeMap}
+        />
+        : <CommentsPanelListComment
+          key={commentOrThread.id}
+          comment={commentOrThread}
+          deleteComment={deleteCommentOrThread}
+        />
+      )}
+      {resolvedThreads.length > 0 && (
+        <li className={classes.resolvedToggleItem}>
+          <button
+            type="button"
+            className={classes.resolvedToggleButton}
+            onClick={onToggleShowResolved}
+          >
+            {showResolved ? 'Hide' : 'Show'} resolved ({resolvedThreads.length})
+          </button>
+        </li>
+      )}
+      {showResolved && resolvedThreads.map((thread) => (
+        <CommentsPanelListThread
+          key={thread.id}
+          thread={thread}
+          activeIDs={activeIDs}
+          deleteCommentOrThread={deleteCommentOrThread}
+          submitAddComment={submitAddComment}
+          markNodeMap={markNodeMap}
+        />
+      ))}
     </ul>
   );
 }
@@ -1130,7 +1218,10 @@ function CommentsPanel({
 }): JSX.Element {
   const classes = useStyles(styles);
   const listRef = useRef<HTMLUListElement>(null);
-  const isEmpty = comments.length === 0;
+  const [showResolved, setShowResolved] = useState(false);
+  const openComments = comments.filter((commentOrThread) => !isResolvedThread(commentOrThread));
+  const resolvedThreads = comments.filter(isResolvedThread);
+  const isEmpty = openComments.length === 0 && resolvedThreads.length === 0;
   const { setShowComments } = useContext(InlineCommentsPanelContext);
 
   return (
@@ -1146,7 +1237,10 @@ function CommentsPanel({
       ) : (
         <CommentsPanelList
           activeIDs={activeIDs}
-          comments={comments}
+          comments={openComments}
+          resolvedThreads={resolvedThreads}
+          showResolved={showResolved}
+          onToggleShowResolved={() => setShowResolved(!showResolved)}
           deleteCommentOrThread={deleteCommentOrThread}
           listRef={listRef}
           submitAddComment={submitAddComment}
