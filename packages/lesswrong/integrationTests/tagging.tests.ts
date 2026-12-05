@@ -39,7 +39,7 @@ describe('Tagging', function() {
     });
   });
   describe('Creating a tag', function() {
-    it("gives the initial description revision the tag's _id, a single self-vote, and matching denormalized contents", async () => {
+    it("gives the initial description revision the tag's _id and a single self-vote, and doesn't copy its contents to the tag", async () => {
       const user = await createDummyUser();
       const context = await computeContextFromUser({user, isSSR: false});
       const tag = await createTag({
@@ -61,7 +61,7 @@ describe('Tagging', function() {
       const storedTag = await Tags.findOne({_id: tag._id});
       const revisionContents = revision ? await getStoredOriginalContentsForRevision(revision, context) : null;
       expect(revisionContents).toEqual({ type: 'ckEditorMarkup', data: '<p>Test description</p>', yjsState: null });
-      expect(storedTag?.description).toEqual(expect.objectContaining({ originalContents: revisionContents }));
+      expect(storedTag?.description).not.toHaveProperty("originalContents");
     });
   });
 });

@@ -8,7 +8,7 @@ import { convertImagesInObject } from '../scripts/convertImagesToCloudinary'
 import type { AfterCreateCallbackProperties, CreateCallbackProperties, UpdateCallbackProperties } from '../mutationCallbacks'
 import type { MakeEditableOptions } from '@/lib/editor/makeEditableOptions'
 import type { RevisionOriginalContentsData } from '@/lib/collections/revisions/revisionSchemaTypes'
-import { getStoredOriginalContentsForRevision, normalizeOriginalContents, originalContentsAreEqual } from '@/lib/collections/revisions/helpers'
+import { getStoredOriginalContentsForRevision, originalContentsAreEqual } from '@/lib/collections/revisions/helpers'
 import { buildAndCreateRevision } from '../collections/revisions/mutations'
 import { updateDenormalizedHtmlAttributionsDueToRev, upvoteOwnTagRevision } from '../callbacks/revisionCallbacks'
 import { RevisionMetadata } from '@/lib/collections/revisions/fragments'
@@ -140,7 +140,7 @@ async function createInitialRevision<N extends CollectionNameString>(
     return {
       ...doc,
       ...(!normalized && {
-        [fieldName]: revisionToDenormalizedField(firstRevision, originalContents, googleDocMetadata),
+        [fieldName]: revisionToDenormalizedField(firstRevision, googleDocMetadata),
       }),
       [`${fieldName}_latest`]: firstRevision._id,
       ...(pingbacks ? {
@@ -151,9 +151,13 @@ async function createInitialRevision<N extends CollectionNameString>(
   return doc
 }
 
+/**
+ * The copy of a revision that's stored on the document, for denormalized
+ * editable fields. It doesn't include the original contents, which are loaded
+ * from the revision when needed (see `getDenormalizedEditableResolver`).
+ */
 function revisionToDenormalizedField(
   revision: DbRevision,
-  originalContents: RevisionOriginalContentsData,
   googleDocMetadata: EditableFieldInsertion["googleDocMetadata"],
 ) {
   return {
@@ -165,8 +169,6 @@ function revisionToDenormalizedField(
     updateType: revision.updateType,
     commitMessage: revision.commitMessage,
     googleDocMetadata,
-    // Normalized the same way as the revision's own copy, so that the two match
-    originalContents: normalizeOriginalContents(originalContents),
   }
 }
 
@@ -235,7 +237,7 @@ async function createUpdateRevision<N extends CollectionNameString>(
     return {
       ...docData,
       ...(!normalized && {
-        [fieldName]: revisionToDenormalizedField(newRevisionDoc, originalContents, editableField.googleDocMetadata),
+        [fieldName]: revisionToDenormalizedField(newRevisionDoc, editableField.googleDocMetadata),
       }),
       [`${fieldName}_latest`]: newRevisionId,
       ...(pingbacks ? {

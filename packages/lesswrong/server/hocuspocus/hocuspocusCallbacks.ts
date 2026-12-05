@@ -12,9 +12,9 @@ import { escapeHtml } from '@/lib/utils/sanitize';
 import isEqual from 'lodash/isEqual';
 import YjsDocuments from '@/server/collections/yjsDocuments/collection';
 import { captureException } from '@/lib/sentryWrapper';
-import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
 import { backgroundTask } from '@/server/utils/backgroundTask';
 import { generateDocumentTitle } from '@/server/research/titleGeneration';
+import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
 
 const COLLAB_AUTOSAVE_COMMIT_MESSAGE = 'Collaborative editor autosave';
 

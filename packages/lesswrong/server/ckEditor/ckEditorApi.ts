@@ -222,7 +222,6 @@ export async function saveOrUpdateDocumentRevision(postId: string, html: string,
       {$set: {
         editedAt: new Date(),
         autosaveTimeoutStart: previousRev.autosaveTimeoutStart || previousRev.editedAt,
-        originalContents,
         changeMetrics: htmlToChangeMetrics(precedingRev?.html || "", html),
       }}
     )
