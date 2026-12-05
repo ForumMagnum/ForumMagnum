@@ -29,7 +29,7 @@ import { ContentItemBodyContext } from './ContentItemBodyContext';
 import { handleMathCopy } from './mathCopyHandler';
 import classNames from 'classnames';
 import { cyrb53 } from '@/lib/utils/cyrb53';
-import { justifiedBlockAttribute, justifiedFillAttribute, justifiedLeafAttribute, justifiedLineBreakAttribute, justifiedLinesAttribute, justifiedTextAttribute, justifiedTextStyles } from './justifiedText/justifiedTextStyles';
+import { justifiedBlockAttribute, justifiedFillAttribute, justifiedLastLineFillProperty, justifiedLeafAttribute, justifiedLineBreakAttribute, justifiedLinesAttribute, justifiedTextAttribute, justifiedTextStyles } from './justifiedText/justifiedTextStyles';
 import { useJustifiedLayouts, type JustifiedLayouts } from './justifiedText/useJustifiedLayouts';
 import type { LeafPart } from './justifiedText/paragraphLayout';
 
@@ -490,6 +490,9 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
       if (isLaidOut) {
         attribs[justifiedLinesAttribute] = "";
       }
+      if (lastLineFill?.isGeneratedContentMargin) {
+        attribs.style = { ...attribs.style, [justifiedLastLineFillProperty]: `${lastLineFill.width}px` };
+      }
       const lineBreakIndex = justifiedText?.lineBreakIndexes.get(parsedHtml);
 
       const ownIdInsertion = (id && passedThroughProps.idInsertions?.[id])
@@ -553,8 +556,8 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
            ...result
         ];
       }
-      if (typeof lastLineFill === "number") {
-        result = [...result, renderLineFill(lastLineFill)];
+      if (lastLineFill && !lastLineFill.isGeneratedContentMargin) {
+        result = [...result, renderLineFill(lastLineFill.width)];
       }
       
       if (classNames.includes("conditionallyVisibleBlock")) {

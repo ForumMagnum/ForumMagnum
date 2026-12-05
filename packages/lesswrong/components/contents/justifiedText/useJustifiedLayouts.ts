@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { layOutBlock, type BlockLayout, type LeafPart } from "./paragraphLayout";
+import { layOutBlock, type BlockLayout, type LastLineFill, type LeafPart } from "./paragraphLayout";
 import { getMeasurementsKey, measureBlock, refreshTextMeasurements } from "./measureBlock";
 import { justifiedBlockAttribute, justifiedStaleAttribute } from "./justifiedTextStyles";
 
 /** How to render the blocks of a piece of content which have been laid out as justified lines */
 export interface JustifiedLayouts {
-  /** For each block that's been laid out, the width of the filler after its last line, if it has one */
-  lastLineFills: Map<number, number|null>
+  /** For each block that's been laid out, the filler after its last line, if it has one */
+  lastLineFills: Map<number, LastLineFill|null>
   /** The width of the filler before each <br> that has one */
   lineBreakFills: Map<number, number>
   /** How to render each text node that isn't just rendered as its text */
@@ -26,8 +26,8 @@ interface LaidOutContent {
  */
 const lastBlockLayouts = new WeakMap<HTMLElement, { measurementsKey: string, layout: BlockLayout|null }>();
 
-function measureAndLayOutBlock(block: HTMLElement): BlockLayout|null {
-  const measurements = measureBlock(block);
+function measureAndLayOutBlock(block: HTMLElement, root: HTMLElement): BlockLayout|null {
+  const measurements = measureBlock(block, root);
   if (!measurements) return null;
 
   const measurementsKey = getMeasurementsKey(measurements);
@@ -42,7 +42,7 @@ function measureAndLayOutBlock(block: HTMLElement): BlockLayout|null {
 function layOutBlocks(root: HTMLElement): JustifiedLayouts {
   const blocks = Array.from(root.querySelectorAll<HTMLElement>(`[${justifiedBlockAttribute}]`));
   const laidOut = blocks.flatMap(block => {
-    const layout = measureAndLayOutBlock(block);
+    const layout = measureAndLayOutBlock(block, root);
     return layout ? [{ blockIndex: Number(block.getAttribute(justifiedBlockAttribute)), layout }] : [];
   });
   return {

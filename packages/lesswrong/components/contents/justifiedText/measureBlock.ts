@@ -75,8 +75,8 @@ function getContentKey(content: InlineContent): string {
 }
 
 /** Identifies everything about a block's measurements that its layout depends on */
-export function getMeasurementsKey({ contents, lineWidths, fontSize }: BlockMeasurements): string {
-  return [fontSize, lineWidths.rest, ...lineWidths.leading, ...contents.map(getContentKey)].join("\n");
+export function getMeasurementsKey({ contents, endsWithGeneratedContent, lineWidths, fontSize }: BlockMeasurements): string {
+  return [fontSize, lineWidths.rest, ...lineWidths.leading, endsWithGeneratedContent, ...contents.map(getContentKey)].join("\n");
 }
 
 /** Elements which are laid out as a single box, whatever their `display` is */
@@ -90,20 +90,111 @@ function parseLength(length: string): number {
   return parseFloat(length) || 0;
 }
 
-/** The width that an inline element's ::before or ::after adds to its line */
-function getPseudoElementWidth(element: Element, pseudoElement: "::before"|"::after"): number {
+/** The computed style of an element's ::before or ::after, or null if it doesn't generate a box */
+function getGeneratedBoxStyle(element: Element, pseudoElement: "::before"|"::after"): CSSStyleDeclaration|null {
   const style = getComputedStyle(element, pseudoElement);
-  if (style.content === "none" || style.content === "normal" || style.display === "none") return 0;
-  if (style.position === "absolute" || style.position === "fixed") return 0;
+  const generatesBox = style.content !== "none" && style.content !== "normal" && style.display !== "none";
+  return generatesBox ? style : null;
+}
 
-  const quotedText = /^"(.*)"$/.exec(style.content);
-  const contentWidth = (style.display === "inline" && quotedText)
-    ? measureText(getCanvasFont(style), quotedText[1])
-    : parseLength(style.width);
-  return contentWidth
-    + parseLength(style.marginLeft) + parseLength(style.marginRight)
-    + parseLength(style.borderLeftWidth) + parseLength(style.borderRightWidth)
+/**
+ * The style of an element's ::before or ::after, if it's part of the line
+ * that the element starts or ends on. It isn't if it's a float or is
+ * positioned, either of which makes it a block.
+ */
+function getInlineGeneratedBoxStyle(element: Element, pseudoElement: "::before"|"::after"): CSSStyleDeclaration|null {
+  const style = getGeneratedBoxStyle(element, pseudoElement);
+  return style?.display.startsWith("inline") ? style : null;
+}
+
+/**
+ * The width of a generated box's border box. An inline box has no width to
+ * read, so its text is measured instead.
+ */
+function getGeneratedBoxWidth(style: CSSStyleDeclaration): number {
+  const edgeWidth = parseLength(style.borderLeftWidth) + parseLength(style.borderRightWidth)
     + parseLength(style.paddingLeft) + parseLength(style.paddingRight);
+  const quotedText = /^"(.*)"$/.exec(style.content);
+  if (style.display === "inline" && quotedText) {
+    const text = quotedText[1];
+    return measureText(getCanvasFont(style), text) + (parseLength(style.letterSpacing) * text.length) + edgeWidth;
+  }
+  return parseLength(style.width) + (style.boxSizing === "border-box" ? 0 : edgeWidth);
+}
+
+/** The width that an element's ::before or ::after adds to its line */
+function getPseudoElementWidth(element: Element, pseudoElement: "::before"|"::after"): number {
+  const style = getInlineGeneratedBoxStyle(element, pseudoElement);
+  return style ? getGeneratedBoxWidth(style) + parseLength(style.marginLeft) + parseLength(style.marginRight) : 0;
+}
+
+interface ContentBox {
+  left: number
+  right: number
+  top: number
+}
+
+function getContentBox(element: Element, style: CSSStyleDeclaration): ContentBox {
+  const box = element.getBoundingClientRect();
+  return {
+    left: box.left + parseLength(style.borderLeftWidth) + parseLength(style.paddingLeft),
+    right: box.right - parseLength(style.borderRightWidth) - parseLength(style.paddingRight),
+    top: box.top + parseLength(style.borderTopWidth) + parseLength(style.paddingTop),
+  };
+}
+
+/** A float outside a block, which the first lines of the block are beside */
+interface FloatBesideBlock {
+  /** How much of the width of those lines it takes up */
+  width: number
+  /** How far down the block it reaches, from the top of the block's first line */
+  depth: number
+}
+
+/**
+ * The float that an element generates as its ::before, if any lines of a
+ * block inside the element are beside it. Generated content has no geometry
+ * to read, so this goes by its style, and by a float that starts an element
+ * being in a top corner of the element's content box.
+ */
+function getGeneratedFloatBeside(block: HTMLElement, blockStyle: CSSStyleDeclaration, ancestor: Element): FloatBesideBlock|null {
+  const style = getGeneratedBoxStyle(ancestor, "::before");
+  if (!style || style.float === "none") return null;
+
+  const blockBox = getContentBox(block, blockStyle);
+  const ancestorBox = getContentBox(ancestor, getComputedStyle(ancestor));
+  const edgeHeight = parseLength(style.borderTopWidth) + parseLength(style.borderBottomWidth)
+    + parseLength(style.paddingTop) + parseLength(style.paddingBottom);
+  const marginBoxWidth = getGeneratedBoxWidth(style) + parseLength(style.marginLeft) + parseLength(style.marginRight);
+  const marginBoxHeight = parseLength(style.height) + (style.boxSizing === "border-box" ? 0 : edgeHeight)
+    + parseLength(style.marginTop) + parseLength(style.marginBottom);
+
+  const isOnRight = style.float === "right" || style.float === "inline-end";
+  const width = isOnRight
+    ? blockBox.right - (ancestorBox.right - marginBoxWidth)
+    : (ancestorBox.left + marginBoxWidth) - blockBox.left;
+  const depth = (ancestorBox.top + marginBoxHeight) - blockBox.top;
+  return (width > 0 && depth > 0) ? { width, depth } : null;
+}
+
+/** The floats that the ancestors of a block within `root` generate, which lines of the block are beside */
+function getGeneratedFloatsBeside(block: HTMLElement, blockStyle: CSSStyleDeclaration, root: HTMLElement): FloatBesideBlock[] {
+  const floats: FloatBesideBlock[] = [];
+  for (let ancestor = block.parentElement; ancestor && ancestor !== root; ancestor = ancestor.parentElement) {
+    const float = getGeneratedFloatBeside(block, blockStyle, ancestor);
+    if (float) floats.push(float);
+  }
+  return floats;
+}
+
+/** The widths of a block's first lines, where they're narrower than the rest of its lines */
+function getLeadingLineWidths(width: number, textIndent: number, floats: FloatBesideBlock[], lineHeight: number): number[] {
+  const floatLineCounts = floats.map(float => Math.ceil(float.depth / lineHeight));
+  const leadingLineCount = Math.max(textIndent === 0 ? 0 : 1, ...floatLineCounts);
+  return Array.from({ length: leadingLineCount }, (_, lineIndex) => {
+    const floatsWidth = floats.reduce((sum, float, i) => sum + (floatLineCounts[i] > lineIndex ? float.width : 0), 0);
+    return width - (lineIndex === 0 ? textIndent : 0) - floatsWidth;
+  });
 }
 
 function getCanvasFont(style: CSSStyleDeclaration): string {
@@ -191,9 +282,10 @@ function readInlineContents(parent: Element, contents: InlineContent[]): boolean
 
 /**
  * Measure a block, for laying out its lines. Returns null if it isn't
- * displayed, or if it contains something that we can't lay out.
+ * displayed, or if it contains something that we can't lay out. `root` is
+ * the content that the block is part of.
  */
-export function measureBlock(block: HTMLElement): BlockMeasurements|null {
+export function measureBlock(block: HTMLElement, root: HTMLElement): BlockMeasurements|null {
   const style = getComputedStyle(block);
   if (style.textAlign !== "justify" || style.direction !== "ltr") return null;
 
@@ -203,12 +295,27 @@ export function measureBlock(block: HTMLElement): BlockMeasurements|null {
     ? (width * parseLength(style.textIndent)) / 100
     : parseLength(style.textIndent);
 
+  // Without a line height in pixels (it's `normal`), there's no telling how
+  // many lines are beside a float
+  const lineHeight = parseLength(style.lineHeight);
+  const floats = getGeneratedFloatsBeside(block, style, root);
+  if (floats.length > 0 && lineHeight === 0) return null;
+
+  // What the block generates at its end is measured without its right
+  // margin, which in a laid-out block is where the last line's filler goes
+  const startWidth = getPseudoElementWidth(block, "::before");
+  const endStyle = getInlineGeneratedBoxStyle(block, "::after");
+  const endWidth = endStyle ? getGeneratedBoxWidth(endStyle) + parseLength(endStyle.marginLeft) : 0;
+
   const contents: InlineContent[] = [];
+  if (startWidth !== 0) contents.push({ type: "object", width: startWidth });
   if (!readInlineContents(block, contents)) return null;
+  if (endWidth !== 0) contents.push({ type: "object", width: endWidth });
 
   return {
     contents,
-    lineWidths: { leading: textIndent === 0 ? [] : [width - textIndent], rest: width },
+    endsWithGeneratedContent: endWidth !== 0,
+    lineWidths: { leading: getLeadingLineWidths(width, textIndent, floats, lineHeight), rest: width },
     fontSize: parseLength(style.fontSize),
     measureText,
   };
