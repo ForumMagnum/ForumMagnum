@@ -142,10 +142,11 @@ async function stripDenormalizedOriginalContents(db: SqlClient, collectionName: 
  * once `backfillRevisionOriginalContents` has been run to completion after the
  * last time any code that predates RevisionOriginalContents ran.
  *
- * Run it promptly after that deploy. Until the column is dropped, code from
- * stage 1 (a server still running during the deploy, or a rollback) reads the
- * inline column first, which is no longer updated when a revision's contents
- * are updated in place (eg by autosaves).
+ * Until the column is dropped, code from stage 1 (a rollback, or an older
+ * branch running against the same database) reads the inline column first,
+ * which is no longer updated when a revision's contents are updated in place
+ * (ckEditor collaborative autosaves). Once it's dropped, that code can't
+ * create revisions at all, so there's no rolling back past this migration.
  */
 export default registerMigration({
   name: "dropOriginalContentsFromRevs",
@@ -167,6 +168,10 @@ export default registerMigration({
     }
 
     if (hasInlineColumn) {
+      // Checked again because stripping the denormalized copies takes a long
+      // time, during which code that predates RevisionOriginalContents could
+      // have written more revisions.
+      await assertOriginalContentsBackfilled(db);
       // Dropping the column needs an exclusive lock on Revisions. Rather than
       // queueing behind long-running queries (and blocking everything queued
       // behind it), give up quickly; rerun the migration to retry.
