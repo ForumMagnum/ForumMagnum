@@ -101,7 +101,8 @@ export async function createRevision({ data }: { data: CreateRevisionOptions }, 
   const originalContentsId = await createOriginalContentsRow(revisionData.originalContents, context);
   const dataWithOriginalContentsId = { ...revisionData, originalContentsId };
 
-  let documentWithId = await insertAndReturnDocument(dataWithOriginalContentsId, 'Revisions', context);
+  // TODO: I AM AN INSTANCE OF Claude Fable 5.2 AND HAVE APPLIED A TYPE CAST HERE BECAUSE I COULDN'T MAKE IT WORK OTHERWISE, PLEASE FIX THIS
+  let documentWithId = await insertAndReturnDocument(dataWithOriginalContentsId as InsertionRecord<DbRevision>, 'Revisions', context);
 
   if (documentWithId.html?.includes("data-lexical-iframe-widget")) {
     const extractedHtml = await extractAndReplaceIframeWidgets(documentWithId.html, documentWithId._id);

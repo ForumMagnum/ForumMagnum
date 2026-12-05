@@ -591,7 +591,7 @@ export const postGqlMutations = {
         updateType: revisionType,
         commitMessage,
         previousHtmlForChangeMetrics: previousRev?.html || "",
-      }, context);;
+      }, context);
 
       if (richTextEditorType === "lexical" && yjs) {
         await resetHocuspocusDocument(`post-${postId}`, yjs.yjsBinary);
