@@ -16,6 +16,7 @@ import { WrappedStrawPoll } from './WrappedStrawPoll';
 import { HydratedIframeWidget } from './HydratedIframeWidget';
 import { validateUrl } from '@/lib/vulcan-lib/utils';
 import { useTracking } from '@/lib/analyticsEvents';
+import { useFilteredCurrentUser } from '../common/withUser';
 import repeat from 'lodash/repeat';
 import { getColorReplacementsCache } from '@/themes/userThemes/darkMode';
 import { colorToString, invertColorPreservingHue, parseColor } from '@/themes/colorUtil';
@@ -26,17 +27,25 @@ import dynamic from 'next/dynamic';
 import SpoilerBlock, { containsSpoilerClassName, removeSpoilerClassNames } from './SpoilerBlock';
 import { ContentItemBodyContext } from './ContentItemBodyContext';
 import { handleMathCopy } from './mathCopyHandler';
-import { justifiedTextAttribute, justifiedTextStyles, useJustifiedText, type JustifiedBlockMode } from './useJustifiedText';
 import classNames from 'classnames';
 import { cyrb53 } from '@/lib/utils/cyrb53';
+import { justifiedBlockAttribute, justifiedFillAttribute, justifiedLeafAttribute, justifiedLineBreakAttribute, justifiedLinesAttribute, justifiedTextAttribute, justifiedTextStyles } from './justifiedText/justifiedTextStyles';
+import { useJustifiedLayouts, type JustifiedLayouts } from './justifiedText/useJustifiedLayouts';
+import type { LeafPart } from './justifiedText/paragraphLayout';
 
 const ContentCodeBlockWithMenu = dynamic(() => import('./ContentCodeBlockWithMenu'));
 
 type PassedThroughContentItemBodyProps = Pick<ContentItemBodyProps, "description"|"noHoverPreviewPrefetch"|"nofollow"|"contentStyleType"|"replacedSubstrings"|"idInsertions"> & {
   themeName: UserThemeSetting,
   bodyRef: React.RefObject<HTMLDivElement|null>,
-  justifiedBlocks: Map<DomHandlerElement, JustifiedBlockMode>|null,
-  enhancedBlockKey: string,
+  justifiedText: JustifiedTextProps|null,
+}
+
+/** What ContentItemBodyInner needs for rendering justified text. Null if the content isn't justified. */
+interface JustifiedTextProps extends JustifiedBlocks {
+  classes: ClassesType<(typeof justifiedTextStyles)["styles"]>
+  /** Null until the content has been laid out, which can only be done once it's been rendered */
+  layouts: JustifiedLayouts|null
 }
 
 export const rootTagShouldBeHorizontallyScrollable = (tagName: string, attribs: Record<string, AnyBecauseHard>): boolean => {
@@ -133,16 +142,6 @@ function getIdInsertionDescendIndex(childNodes: DomHandlerChildNode[]): number|n
   return null;
 }
 
-/**
- * The element that an id-insertion targeted at `element` ends up inside of,
- * after being moved down into blocks (see `getIdInsertionDescendIndex`).
- */
-function getIdInsertionRecipient(element: DomHandlerElement): DomHandlerElement {
-  const descendIndex = getIdInsertionDescendIndex(element.childNodes);
-  const child = descendIndex === null ? null : element.childNodes[descendIndex];
-  return (child?.type === htmlparser2.ElementType.Tag) ? getIdInsertionRecipient(child) : element;
-}
-
 const justifiedBlockTagNames = new Set(["p", "li"]);
 
 /**
@@ -151,44 +150,122 @@ const justifiedBlockTagNames = new Set(["p", "li"]);
  */
 const unjustifiedContainerTagNames = new Set(["table", "figure", "pre", "svg"]);
 
-function getClassNames(element: DomHandlerElement): string[] {
-  return element.attribs.class?.split(' ') ?? [];
+/** Which parts of some content are set as justified text */
+interface JustifiedBlocks {
+  /**
+   * The blocks that are set as justified text. Blocks which only have inline
+   * content are numbered, and we choose where their lines end; the rest are
+   * null, and are left to the browser.
+   */
+  blockIndexes: Map<DomHandlerElement, number|null>
+  /** Numbers the text nodes of the numbered blocks */
+  leafIndexes: Map<DomHandlerText, number>
+  /** Numbers the <br>s of the numbered blocks */
+  lineBreakIndexes: Map<DomHandlerElement, number>
+  /** Elements in justified blocks whose inline `white-space` style is dropped */
+  collapsedWhitespaceElements: Set<DomHandlerElement>
+}
+
+const preservedWhitespaceStylePattern = /white-space\s*:\s*(pre|break-spaces)/i;
+
+/** The elements in and including `element` which have an inline style that preserves whitespace */
+function findPreservedWhitespaceElements(element: DomHandlerElement): DomHandlerElement[] {
+  return htmlparser2.DomUtils.findAll(el => preservedWhitespaceStylePattern.test(el.attribs.style ?? ""), [element]);
 }
 
 /**
- * Whether everything inside a block renders as plain HTML elements, with no
- * React components (links, inline reactions, spoilers) among them. justif
- * replaces a block's contents with copies that React doesn't know about, so
- * it can only take over blocks whose contents React never updates and which
- * have no event handlers.
+ * Text pasted from Google Docs has `white-space: pre-wrap` on all of it,
+ * which doesn't go with being justified: we lay out lines with collapsed
+ * whitespace, and Firefox gives justified lines of it trailing spaces that
+ * overflow. It usually makes no difference to the text, in which case we
+ * drop it. If there are line breaks or tabs for it to preserve, the block
+ * isn't justified.
  */
-function hasOnlyStaticInlineContent(element: DomHandlerElement): boolean {
-  return element.childNodes.every(child => {
-    if (child.type !== htmlparser2.ElementType.Tag) return true;
-    const tagName = child.tagName.toLowerCase();
-    if (tagName === 'a' || blockLevelTagNames.has(tagName)) return false;
-    if (child.attribs['data-replacements'] || containsSpoilerClassName(getClassNames(child))) return false;
-    return hasOnlyStaticInlineContent(child);
-  });
+function hasPreservedLineBreaks(element: DomHandlerElement): boolean {
+  return findPreservedWhitespaceElements(element).some(preserved => (
+    findTextLeavesAndLineBreaks(preserved.childNodes).some(node => (
+      node.type === htmlparser2.ElementType.Text && /[\n\t\r\f]/.test(node.data)
+    ))
+  ));
 }
 
-/**
- * Find the blocks of a justified body which are set as justified text, and
- * for each, whether its lines are set by justif or by the browser.
- */
-function findJustifiedBlocks(nodes: DomHandlerChildNode[], idInsertionRecipients: Set<DomHandlerElement>): Array<[DomHandlerElement, JustifiedBlockMode]> {
-  return nodes.flatMap((node): Array<[DomHandlerElement, JustifiedBlockMode]> => {
+function findJustifiedBlockElements(nodes: DomHandlerChildNode[]): DomHandlerElement[] {
+  return nodes.flatMap(node => {
     if (node.type !== htmlparser2.ElementType.Tag) return [];
     const tagName = node.tagName.toLowerCase();
-    if (unjustifiedContainerTagNames.has(tagName) || containsSpoilerClassName(getClassNames(node))) return [];
+    if (unjustifiedContainerTagNames.has(tagName)) return [];
 
-    const nestedBlocks = findJustifiedBlocks(node.childNodes, idInsertionRecipients);
+    const nestedBlocks = findJustifiedBlockElements(node.childNodes);
     const hasOwnAlignment = /text-align/i.test(node.attribs.style ?? "");
-    if (!justifiedBlockTagNames.has(tagName) || hasOwnAlignment) return nestedBlocks;
-
-    const isStatic = !idInsertionRecipients.has(node) && hasOnlyStaticInlineContent(node);
-    return [[node, isStatic ? "enhanced" : "native"], ...nestedBlocks];
+    const isJustified = justifiedBlockTagNames.has(tagName) && !hasOwnAlignment && !hasPreservedLineBreaks(node);
+    return isJustified ? [node, ...nestedBlocks] : nestedBlocks;
   });
+}
+
+/** The text nodes and <br>s inside a block which are rendered as part of its text */
+function findTextLeavesAndLineBreaks(nodes: DomHandlerChildNode[]): Array<DomHandlerText|DomHandlerElement> {
+  return nodes.flatMap((node): Array<DomHandlerText|DomHandlerElement> => {
+    if (node.type === htmlparser2.ElementType.Text) return [node];
+    if (node.type !== htmlparser2.ElementType.Tag) return [];
+    const tagName = node.tagName.toLowerCase();
+    if (tagName === "br") return [node];
+    return tagName === "svg" ? [] : findTextLeavesAndLineBreaks(node.childNodes);
+  });
+}
+
+function hasOnlyInlineContent(element: DomHandlerElement): boolean {
+  return element.childNodes.every(child => (
+    child.type !== htmlparser2.ElementType.Tag
+    || (!blockLevelTagNames.has(child.tagName.toLowerCase()) && hasOnlyInlineContent(child))
+  ));
+}
+
+function findJustifiedBlocks(nodes: DomHandlerChildNode[]): JustifiedBlocks {
+  const blocks = findJustifiedBlockElements(nodes);
+  const inlineBlocks = blocks.filter(hasOnlyInlineContent);
+  const inlineBlockIndexes = new Map(inlineBlocks.map((block, i) => [block, i]));
+  const leavesAndLineBreaks = inlineBlocks.flatMap(block => findTextLeavesAndLineBreaks(block.childNodes));
+  const leaves = leavesAndLineBreaks.filter((node): node is DomHandlerText => node.type === htmlparser2.ElementType.Text);
+  const lineBreaks = leavesAndLineBreaks.filter((node): node is DomHandlerElement => node.type === htmlparser2.ElementType.Tag);
+  return {
+    blockIndexes: new Map(blocks.map(block => [block, inlineBlockIndexes.get(block) ?? null])),
+    leafIndexes: new Map(leaves.map((leaf, i) => [leaf, i])),
+    lineBreakIndexes: new Map(lineBreaks.map((lineBreak, i) => [lineBreak, i])),
+    collapsedWhitespaceElements: new Set(blocks.flatMap(findPreservedWhitespaceElements)),
+  };
+}
+
+function renderLineFill(width: number): React.ReactNode {
+  return <span key="lineFill" {...{[justifiedFillAttribute]: ""}} style={{paddingRight: width}}/>;
+}
+
+/**
+ * Render a text node of a justified block. Its text is wrapped in an element
+ * so that it can be found and measured, and once the block has been laid
+ * out, it has line breaks put into it.
+ */
+function renderJustifiedLeaf(text: string, leafIndex: number, { classes, layouts }: JustifiedTextProps): React.ReactNode {
+  const parts = layouts?.leafParts.get(leafIndex);
+  return <span {...{[justifiedLeafAttribute]: leafIndex}}>
+    {parts ? parts.map((part, i) => renderLeafPart(text, part, i, classes)) : text}
+  </span>;
+}
+
+function renderLeafPart(text: string, part: LeafPart, key: number, classes: JustifiedTextProps["classes"]): React.ReactNode {
+  switch (part.type) {
+    case "text": {
+      const partText = text.slice(part.start, part.end);
+      return part.natural ? <span key={key} className={classes.natural}>{partText}</span> : partText;
+    }
+    case "lineBreak": {
+      // This whitespace is rendered as it is, rather than being collapsed,
+      // so a line break in it would be a line break in what's copied
+      const whitespace = text.slice(part.start, part.end).replace(/[\t\n\r\f]/g, " ");
+      return <span key={key} className={classNames(classes.lineBreak, part.hyphen && classes.hyphen)}>
+        {whitespace && <span className={classes.lineBreakSpace}>{whitespace}</span>}
+      </span>;
+    }
+  }
 }
 
 /**
@@ -221,7 +298,10 @@ function findJustifiedBlocks(nodes: DomHandlerChildNode[], idInsertionRecipients
 let nextContentContextId = 0;
 
 export const ContentItemBody = (props: ContentItemBodyProps) => {
-  const { onContentReady, dangerouslySetInnerHTML, replacedSubstrings, idInsertions, className, ref, invertSubstitutionColors, justified=false } = props;
+  const { onContentReady, dangerouslySetInnerHTML, replacedSubstrings, className, ref, invertSubstitutionColors } = props;
+  // Logged-out users get the default for the setting
+  const userWantsJustifiedText = useFilteredCurrentUser(user => user?.justifiedText ?? true);
+  const justified = !!props.justified && userWantsJustifiedText;
   const bodyRef = useRef<HTMLDivElement|null>(null);
   const abstractThemeOptions = useAbstractThemeOptions();
   useStyles(codeHighlightStyles);
@@ -235,23 +315,16 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
     return parsed;
   }, [html, replacedSubstrings, invertSubstitutionColors]);
 
-  const justifiedBlocks = useMemo(() => {
-    if (!justified) return null;
-    const idInsertionTargets = idInsertions
-      ? htmlparser2.DomUtils.findAll(element => !!idInsertions[element.attribs.id], parsedHtml.childNodes)
-      : [];
-    return new Map(findJustifiedBlocks(parsedHtml.childNodes, new Set(idInsertionTargets.map(getIdInsertionRecipient))));
-  }, [justified, parsedHtml, idInsertions]);
-
-  // justif moves a block's own DOM nodes out of the document while it's laid
-  // out, so React must never update a block that justif has taken over. What
-  // those blocks render depends only on the HTML and on the theme (which
-  // inline colors are adjusted for), so giving them a key made from those
-  // makes React replace them rather than update them.
-  const themeName = abstractThemeOptions.name;
-  const enhancedBlockKey = useMemo(() => `enhanced-${themeName}-${cyrb53(html)}`, [html, themeName]);
-  const justifiedLayoutKey = justifiedBlocks && `${enhancedBlockKey}:${Array.from(justifiedBlocks.values()).join()}`;
-  useJustifiedText(bodyRef, justifiedLayoutKey);
+  const justifiedBlocks = useMemo(
+    () => justified ? findJustifiedBlocks(parsedHtml.childNodes) : null,
+    [justified, parsedHtml]
+  );
+  // Identifies what the text nodes numbered by `justifiedBlocks` contain,
+  // which depends on the HTML and on where the replaced substrings split it
+  const htmlHash = useMemo(() => cyrb53(html), [html]);
+  const replacedStrings = replacedSubstrings?.map(({ replacedString, replace }) => `${replace}:${replacedString}`).join("\n") ?? "";
+  const justifiedContentKey = justified ? `${htmlHash}\n${replacedStrings}` : null;
+  const justifiedLayouts = useJustifiedLayouts(bodyRef, justifiedContentKey);
 
   useImperativeHandle(ref, () => ({
     containsNode: (node: Node): boolean => {
@@ -310,10 +383,9 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
 
   const passedThroughProps: PassedThroughContentItemBodyProps = {
     ...pick(props, ["description", "noHoverPreviewPrefetch", "nofollow", "contentStyleType", "replacedSubstrings", "idInsertions"]),
-    themeName,
+    themeName: abstractThemeOptions.name,
     bodyRef,
-    justifiedBlocks,
-    enhancedBlockKey,
+    justifiedText: justifiedBlocks && { ...justifiedBlocks, classes: justifiedTextClasses, layouts: justifiedLayouts },
   };
   
   return (
@@ -402,11 +474,23 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
         }
       }
 
-      const justifiedMode = passedThroughProps.justifiedBlocks?.get(parsedHtml);
-      if (justifiedMode) {
-        attribs[justifiedTextAttribute] = justifiedMode;
+      const { justifiedText } = passedThroughProps;
+      if (justifiedText?.collapsedWhitespaceElements.has(parsedHtml)) {
+        delete attribs.style.whiteSpace;
       }
-      const blockKey = justifiedMode === "enhanced" ? passedThroughProps.enhancedBlockKey : undefined;
+      const justifiedBlockIndex = justifiedText?.blockIndexes.get(parsedHtml);
+      const isLaidOut = typeof justifiedBlockIndex === "number" && !!justifiedText?.layouts?.lastLineFills.has(justifiedBlockIndex);
+      const lastLineFill = typeof justifiedBlockIndex === "number" ? justifiedText?.layouts?.lastLineFills.get(justifiedBlockIndex) : null;
+      if (justifiedBlockIndex !== undefined) {
+        attribs[justifiedTextAttribute] = "";
+      }
+      if (typeof justifiedBlockIndex === "number") {
+        attribs[justifiedBlockAttribute] = justifiedBlockIndex;
+      }
+      if (isLaidOut) {
+        attribs[justifiedLinesAttribute] = "";
+      }
+      const lineBreakIndex = justifiedText?.lineBreakIndexes.get(parsedHtml);
 
       const ownIdInsertion = (id && passedThroughProps.idInsertions?.[id])
         ? passedThroughProps.idInsertions[id]
@@ -468,6 +552,9 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
           <React.Fragment key="inserted">{idInsertion}</React.Fragment>,
            ...result
         ];
+      }
+      if (typeof lastLineFill === "number") {
+        result = [...result, renderLineFill(lastLineFill)];
       }
       
       if (classNames.includes("conditionallyVisibleBlock")) {
@@ -570,7 +657,7 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
       }
 
       if (root && rootTagShouldBeHorizontallyScrollable(TagName, attribs)) {
-        return <MaybeScrollableBlock key={blockKey} TagName={TagName} attribs={attribs} bodyRef={passedThroughProps.bodyRef}>
+        return <MaybeScrollableBlock TagName={TagName} attribs={attribs} bodyRef={passedThroughProps.bodyRef}>
           {result}
         </MaybeScrollableBlock>
       } else if (TagName === 'a' && !insideSvg) {
@@ -582,16 +669,27 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
           {result}
         </HoverPreviewLink>
       } else if (parsedHtml.childNodes.length > 0) {
-        return <TagName key={blockKey} {...attribs}>
+        return <TagName {...attribs}>
           {result}
         </TagName>
+      } else if (lineBreakIndex !== undefined) {
+        const lineBreakFill = justifiedText?.layouts?.lineBreakFills.get(lineBreakIndex);
+        return <>
+          {lineBreakFill !== undefined && renderLineFill(lineBreakFill)}
+          <br {...attribs} {...{[justifiedLineBreakAttribute]: lineBreakIndex}}/>
+        </>
       } else {
         return <TagName {...attribs}/>
       }
     }
 
-    case htmlparser2.ElementType.Text:
-      return parsedHtml.data;
+    case htmlparser2.ElementType.Text: {
+      const { justifiedText } = passedThroughProps;
+      const leafIndex = justifiedText?.leafIndexes.get(parsedHtml);
+      return (justifiedText && leafIndex !== undefined)
+        ? renderJustifiedLeaf(parsedHtml.data, leafIndex, justifiedText)
+        : parsedHtml.data;
+    }
 
     case htmlparser2.ElementType.Comment:
       return null;

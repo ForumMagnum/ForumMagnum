@@ -974,6 +974,28 @@ const schema = {
       },
     },
   },
+  /**
+   * Whether posts and comments are shown as justified text. On by default
+   * while it's being tried out, which may change.
+   */
+  justifiedText: {
+    database: {
+      type: "BOOL",
+      defaultValue: true,
+      canAutofillDefault: true,
+      nullable: false,
+    },
+    graphql: {
+      outputType: "Boolean!",
+      inputType: "Boolean",
+      canRead: ["guests"],
+      canUpdate: [userOwns, "sunshineRegiment", "admins"],
+      canCreate: ["members"],
+      validation: {
+        optional: true,
+      },
+    },
+  },
   hideCommunitySection: {
     database: {
       type: "BOOL",

@@ -74,8 +74,8 @@ export interface ContentItemBodyProps {
   invertSubstitutionColors?: boolean;
 
   /**
-   * If passed, paragraphs and list items are set as justified text, with line
-   * breaks and hyphenation chosen by the justif library.
+   * If passed, paragraphs and list items are set as justified text, unless
+   * the user has turned that off in their settings.
    */
   justified?: boolean;
 }

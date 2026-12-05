@@ -7445,6 +7445,7 @@ interface User {
   noSingleLineComments: boolean;
   noCollapseCommentsPosts: boolean;
   noCollapseCommentsFrontpage: boolean;
+  justifiedText: boolean;
   hideCommunitySection: boolean;
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsOutput | null;
   showCommunityInRecentDiscussion: boolean;
@@ -9309,6 +9310,7 @@ interface CreateUserDataInput {
   noSingleLineComments?: boolean | null;
   noCollapseCommentsPosts?: boolean | null;
   noCollapseCommentsFrontpage?: boolean | null;
+  justifiedText?: boolean | null;
   hideCommunitySection?: boolean | null;
   expandedFrontpageSections?: ExpandedFrontpageSectionsSettingsInput | null;
   showCommunityInRecentDiscussion?: boolean | null;
@@ -9478,6 +9480,7 @@ interface UpdateUserDataInput {
   noSingleLineComments?: boolean | null;
   noCollapseCommentsPosts?: boolean | null;
   noCollapseCommentsFrontpage?: boolean | null;
+  justifiedText?: boolean | null;
   hideCommunitySection?: boolean | null;
   expandedFrontpageSections?: ExpandedFrontpageSectionsSettingsInput | null;
   showCommunityInRecentDiscussion?: boolean | null;
