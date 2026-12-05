@@ -101,7 +101,7 @@ export function ReviewLibraryExhibitLink({exhibit, style, horizontalPosition}: {
   const { eventHandlers } = useHover({eventProps: {to: exhibit.href}});
   const category = exhibit.category && reviewWinnerSectionsInfo[exhibit.category].title;
   return <a className={classNames(classes.hotspot, classes.object)} style={style}
-    href={exhibit.href} target="_blank" rel="noopener noreferrer" {...eventHandlers}
+    href={exhibit.href} target="_blank" rel="noopener noreferrer" data-review-library-exhibit {...eventHandlers}
     onMouseDown={event => captureEvent(undefined, {buttonPressed: event.button})}
     aria-label={[`${exhibit.title}, by ${exhibit.byline}.`, category && `${category}.`, `${exhibit.object}. Opens in a new tab.`].filter(Boolean).join(' ')}>
     <span aria-hidden="true" className={classNames(classes.caption, category && classes.laureate, horizontalPosition < .34 && classes.alignLeft, horizontalPosition > .64 && classes.alignRight)}>

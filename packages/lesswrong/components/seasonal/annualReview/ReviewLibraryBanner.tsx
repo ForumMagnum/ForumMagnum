@@ -16,6 +16,7 @@ import { breakpoints } from '@/lib/breakpoints';
 import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
 import ReviewLibraryPainting, { REVIEW_LIBRARY_MIN_WIDTH } from './ReviewLibraryPainting';
 import { ReviewLibraryGameProvider, useLibraryGameOpen } from './ReviewLibraryExplore';
+import { ReviewLibraryPortal, useLingeringPortal } from './ReviewLibraryPortal';
 
 const writtenReviewCountQuery = gql(`
   query reviewLibraryWrittenReviewCountQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -312,7 +313,9 @@ function ReviewLibraryRail({phase}: {phase: ReviewLibraryPhase}) {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
-  const courts = useCourtsReveal(useLibraryGameOpen());
+  const gameOpen = useLibraryGameOpen();
+  const courts = useCourtsReveal(gameOpen);
+  const portal = useLingeringPortal(courts.rail, gameOpen);
   const config = phases[phase];
   const {Progress} = config;
   function participate(event: React.MouseEvent<HTMLAnchorElement>) {
@@ -333,6 +336,7 @@ function ReviewLibraryRail({phase}: {phase: ReviewLibraryPhase}) {
         <ReviewLibraryPainting revealed={courts.revealed} retained={courts.retained} showFoundations={courts.visited}
           participation={{href: config.href, label: config.invitation, onClick: participate}} />
       </div>
+      {portal && <ReviewLibraryPortal site={portal} />}
     </aside>
   </AnalyticsContext>;
 }
