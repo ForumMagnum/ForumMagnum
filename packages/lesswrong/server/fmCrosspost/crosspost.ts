@@ -29,6 +29,23 @@ const assertPostIsCrosspostable = (post: {
   }
 }
 
+const getContentsToCrosspost = async (
+  post: { contents?: CreateRevisionDataInput | null, contents_latest?: string | null, draft?: boolean | null },
+  context: ResolverContext,
+) => {
+  if (post.contents) {
+    return { originalContents: post.contents.originalContents, draft: post.draft ?? false };
+  }
+  const latestRevision = await getLatestContentsRevision({ contents_latest: post.contents_latest ?? null }, context);
+  if (!latestRevision) {
+    throw new Error("Couldn't find contents for crosspost");
+  }
+  return {
+    originalContents: await getStoredOriginalContentsForRevision(latestRevision, context),
+    draft: latestRevision.draft ?? post.draft ?? false,
+  };
+}
+
 const performCrosspost = async (
   context: ResolverContext,
   data: UpdatePostDataInput,
@@ -58,19 +75,7 @@ const performCrosspost = async (
     Object.assign(post, {_id: randomId()});
   }
 
-  // Grab the normalized contents from the revision
-  const contents = post.contents
-    ? post.contents
-    : await getLatestContentsRevision(
-      post as { contents_latest: string | null },
-      context,
-    );
-  if (!contents) {
-    throw new Error("Couldn't find contents for crosspost");
-  }
-  const originalContents = "originalContentsId" in contents || "__collectionName" in contents
-    ? await getStoredOriginalContentsForRevision(contents as DbRevision, context)
-    : contents.originalContents;
+  const contents = await getContentsToCrosspost(post, context);
 
   const postWithDefaultValues = {
     ...post,
@@ -86,10 +91,7 @@ const performCrosspost = async (
     foreignUserId: user.fmCrosspostUserId,
     postId: (post as unknown as DbPost)._id,
     ...extractDenormalizedData(postWithDefaultValues),
-    contents: {
-      originalContents,
-      draft: (contents as DbRevision)?.draft ?? post.draft ?? false,
-    },
+    contents,
   });
 
   const {postId} = await makeV2CrossSiteRequest(
