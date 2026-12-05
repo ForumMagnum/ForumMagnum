@@ -1,5 +1,4 @@
 "use client";
-import { getReviewLibraryPhase, type ReviewLibraryPhase } from '@/lib/reviewUtils';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { use } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -19,11 +18,9 @@ import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProv
 import { breakpoints } from '@/lib/breakpoints';
 
 const SunshineSidebar = dynamic(() => import("../sunshineDashboard/SunshineSidebar"), { ssr: false });
-const ReviewLibraryBanner = dynamic(() => import("../seasonal/annualReview/ReviewLibraryBanner"));
 
-function getIconOnlyNavigationMode(isLW: boolean, reviewLibraryPhase: ReviewLibraryPhase | null): IconOnlyNavigationMode | undefined {
-  if (!isLW) return undefined;
-  return reviewLibraryPhase ? 'besideWideBanner' : 'standard';
+function getIconOnlyNavigationMode(isLW: boolean): IconOnlyNavigationMode | undefined {
+  return isLW ? 'standard' : undefined;
 }
 
 const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
@@ -73,16 +70,12 @@ export const RouteRootClient = ({fullscreen, children}: {
   fullscreen: boolean
   children: React.ReactNode
 }) => {
-  const { isLW, forumType } = useForumType();
+  const { isLW } = useForumType();
   const classes = useStyles(styles);
   const pathname = usePrerenderablePathname();
   const standaloneNavigation = isRouteWithLeftNavigationColumn(pathname);
   const shouldUseGridLayout = standaloneNavigation;
-  const reviewLibraryPhase = getReviewLibraryPhase(pathname, forumType);
-
-  // an optional mode for displaying the side navigation, for when we want the right banner
-  // to be displayed on medium screens
-  const iconOnlyNavigation = getIconOnlyNavigationMode(isLW, reviewLibraryPhase);
+  const iconOnlyNavigation = getIconOnlyNavigationMode(isLW);
 
   const currentUser = useCurrentUser();
   const renderSunshineSidebar = isSunshineSidebarRoute(pathname) && !!(userCanDo(currentUser, 'posts.moderate.all') || currentUser?.groups?.includes('alignmentForumAdmins')) && !currentUser?.hideSunshineSidebar;
@@ -127,7 +120,6 @@ export const RouteRootClient = ({fullscreen, children}: {
           </SuspenseWrapper>
         </ErrorBoundary>
       </div>
-      {reviewLibraryPhase && <ReviewLibraryBanner phase={reviewLibraryPhase} />}
     </LeftAndRightSidebarsWrapper>
   </div>
   </PopperPortalProvider>
