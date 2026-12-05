@@ -51,10 +51,42 @@ const blockTags = new Set([
 const isBlockTag = (nodeName: string): boolean => blockTags.has(nodeName);
 
 /**
- * The character that immediately follows `node` in document order, ascending
- * out of inline wrappers. `node.nextSibling` alone is null when a math-tex
- * span is the last child of an inline element (a styled `<span>`, an `<a>`,
- * …), which would miss a following digit. Ascent stops at the enclosing
+ * Suggestion `<ins>`/`<del>` elements are written to markdown as raw HTML
+ * tags (see the suggestion-insertion/deletion rules), so the markdown
+ * character at either edge of one is the tag's `<` or `>`, not its text.
+ */
+const isRawTagElement = (node: Node): boolean =>
+  node.nodeType === ServerSafeNode.ELEMENT_NODE && (node.nodeName === 'INS' || node.nodeName === 'DEL');
+
+function firstOutputCharOfNode(node: Node): string | undefined {
+  const text = node.textContent;
+  if (!text) return undefined;
+  if (isRawTagElement(node)) return '<';
+  if (node.nodeType !== ServerSafeNode.ELEMENT_NODE) return text[0];
+  for (let child = node.firstChild; child; child = child.nextSibling) {
+    const ch = firstOutputCharOfNode(child);
+    if (ch !== undefined) return ch;
+  }
+  return undefined;
+}
+
+function lastOutputCharOfNode(node: Node): string | undefined {
+  const text = node.textContent;
+  if (!text) return undefined;
+  if (isRawTagElement(node)) return '>';
+  if (node.nodeType !== ServerSafeNode.ELEMENT_NODE) return text[text.length - 1];
+  for (let child = node.lastChild; child; child = child.previousSibling) {
+    const ch = lastOutputCharOfNode(child);
+    if (ch !== undefined) return ch;
+  }
+  return undefined;
+}
+
+/**
+ * The character that immediately follows `node` in the markdown output,
+ * ascending out of inline wrappers. `node.nextSibling` alone is null when a
+ * math-tex span is the last child of an inline element (a styled `<span>`, an
+ * `<a>`, …), which would miss a following digit. Ascent stops at the enclosing
  * block: a digit that starts the next block cannot fuse with this equation's
  * closing `$`, so the bare `$…$` form stays safe across a block boundary.
  */
@@ -62,14 +94,17 @@ function firstCharFollowingNode(node: Node): string | undefined {
   let current: Node | null = node;
   while (current) {
     for (let sibling = current.nextSibling; sibling; sibling = sibling.nextSibling) {
-      const text = sibling.textContent;
-      if (text && text.length > 0) {
-        return text[0];
+      const ch = firstOutputCharOfNode(sibling);
+      if (ch !== undefined) {
+        return ch;
       }
     }
     const parent: Node | null = current.parentNode;
     if (!parent || (parent.nodeType === ServerSafeNode.ELEMENT_NODE && isBlockTag(parent.nodeName))) {
       return undefined;
+    }
+    if (isRawTagElement(parent)) {
+      return '<';
     }
     current = parent;
   }
@@ -81,14 +116,17 @@ function lastCharPrecedingNode(node: Node): string | undefined {
   let current: Node | null = node;
   while (current) {
     for (let sibling = current.previousSibling; sibling; sibling = sibling.previousSibling) {
-      const text = sibling.textContent;
-      if (text && text.length > 0) {
-        return text[text.length - 1];
+      const ch = lastOutputCharOfNode(sibling);
+      if (ch !== undefined) {
+        return ch;
       }
     }
     const parent: Node | null = current.parentNode;
     if (!parent || (parent.nodeType === ServerSafeNode.ELEMENT_NODE && isBlockTag(parent.nodeName))) {
       return undefined;
+    }
+    if (isRawTagElement(parent)) {
+      return '>';
     }
     current = parent;
   }
@@ -381,7 +419,7 @@ function markdownLinkDestination(url: string): string {
 }
 
 let _turndownService: TurndownService|null = null;
-const TURNDOWN_BUILD_MARKER = 'widget-markdown-v11-bracket-placeholders';
+const TURNDOWN_BUILD_MARKER = 'widget-markdown-v12-suggestion-whitespace';
 function getTurndown(): TurndownService {
   const cachedMarker = (_turndownService as AnyBecauseHard | null)?.__buildMarker;
   if (!_turndownService || cachedMarker !== TURNDOWN_BUILD_MARKER) {
@@ -492,11 +530,11 @@ function getTurndown(): TurndownService {
     turndownService.use(gfm); // Add support for strikethrough and tables
     turndownService.addRule('suggestion-deletion', {
       filter: ['del'],
-      replacement: (content) => `<del>${content}</del>`
+      replacement: (content) => `<del>${unguardSuggestionWhitespace(content)}</del>`
     })
     turndownService.addRule('suggestion-insertion', {
       filter: ['ins'],
-      replacement: (content) => `<ins>${content}</ins>`
+      replacement: (content) => `<ins>${unguardSuggestionWhitespace(content)}</ins>`
     })
     turndownService.remove('style') // Make sure we don't add the content of style tags to the markdown
     turndownService.addRule('raw-markdown', {
@@ -975,12 +1013,40 @@ function restoreTexInRenderedMath(html: string): string {
   return $.html();
 }
 
+/**
+ * Turndown treats an inline element whose text is all whitespace as blank:
+ * it drops the element and keeps only the whitespace, which would erase the
+ * `<ins>`/`<del>` markup of a suggestion that inserts or deletes only
+ * whitespace. Bracket that whitespace with a noncharacter so Turndown sees
+ * text, and have the suggestion rules remove it again.
+ */
+const SUGGESTION_WHITESPACE_GUARD = '\uFDD5';
+
+function guardWhitespaceOnlySuggestions(html: string): string {
+  if (!/<(ins|del)\b/i.test(html)) {
+    return html;
+  }
+  const $ = cheerioParse(html);
+  $('ins, del').each((_index, element) => {
+    const suggestion = $(element);
+    const text = suggestion.text();
+    if (text && /^\s+$/.test(text)) {
+      suggestion.text(`${SUGGESTION_WHITESPACE_GUARD}${text}${SUGGESTION_WHITESPACE_GUARD}`);
+    }
+  });
+  return $.html();
+}
+
+function unguardSuggestionWhitespace(content: string): string {
+  return content.replaceAll(SUGGESTION_WHITESPACE_GUARD, '');
+}
+
 function turndownToMarkdown(html: string): string {
   return resolveBracketPlaceholders(getTurndown().turndown(html))
 }
 
 export function htmlToMarkdown(html: string): string {
-  return turndownToMarkdown(foldNbspInTextNodes(restoreTexInRenderedMath(html)))
+  return turndownToMarkdown(guardWhitespaceOnlySuggestions(foldNbspInTextNodes(restoreTexInRenderedMath(html))))
 }
 
 export function ckEditorMarkupToMarkdown(markup: string): string {

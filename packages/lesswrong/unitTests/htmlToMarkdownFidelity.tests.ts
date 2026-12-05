@@ -59,6 +59,25 @@ describe("htmlToMarkdown text fidelity", () => {
       .toBe("a *fully*-fledged plan");
   });
 
+  it("keeps emphasis that resumes after a suggestion's raw <ins> tag", () => {
+    const html = '<p><i><span>I am not saying no to </span></i>'
+      + '<del class="Lexical__Suggestion delete"><i><span>way</span></i></del>'
+      + '<ins class="Lexical__Suggestion insert"><i><span>AI</span></i></ins>'
+      + '<i><span>, but we need to treat this seriously.</span></i></p>';
+    const markdown = htmlToMarkdown(html);
+    expect(markdown).toBe(
+      "*I am not saying no to* <del>*way*</del><ins>*AI*</ins>*, but we need to treat this seriously.*",
+    );
+    expect(markdownToHtmlNoLaTeX(markdown)).toContain("<em>, but we need to treat this seriously.</em>");
+  });
+
+  it("keeps the <ins>/<del> markup of a whitespace-only suggestion", () => {
+    const html = '<p><span>AI</span><del class="Lexical__Suggestion delete"><span>-</span></del>'
+      + '<ins class="Lexical__Suggestion insert"><span> </span></ins>'
+      + '<span>notkilleveryoneism</span></p>';
+    expect(htmlToMarkdown(html)).toBe("AI<del>-</del><ins> </ins>notkilleveryoneism");
+  });
+
   it("emits a linked image on a single line", () => {
     // CommonMark link text cannot contain blank lines; block content inside
     // an anchor must collapse onto one line to stay parseable.
