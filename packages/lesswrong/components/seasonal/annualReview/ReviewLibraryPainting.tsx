@@ -34,7 +34,8 @@ const foundationPictureWidth = 100 * foundationSourceWidth / watercolorCourtFoun
 const paintedFloors = [...watercolorCourtsPainting.floors, ...watercolorCourtFoundations.floors];
 const CURRENT_YEAR = REVIEW_YEAR + 1;
 const fadeTiming = '2s ease-in-out';
-const crossfadeTransition = `opacity ${fadeTiming}`;
+const hoverFadeTiming = '667ms ease-in-out';
+const crossfadeTransition = `opacity ${hoverFadeTiming}`;
 function highlightedWash(year: PaintedFloor['year']) {
   return year === 'basement' ? year : Math.min(year, REVIEW_YEAR);
 }
@@ -55,7 +56,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       '--review-library-resting-focus': restingFocusFade,
       '--review-library-resting-opacity': '.78',
       '--review-library-resting-saturation': '.85',
-      transition: `--review-library-focus-reveal ${fadeTiming}`,
+      transition: `--review-library-focus-reveal ${hoverFadeTiming}`,
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
       '[data-court-art-hover] &': {
         '--review-library-focus-reveal': '100%',
@@ -78,7 +79,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
     // parent: an animation on one element would override its own transition,
     // so leaving mid-entrance would hide the floors at once.
     lowerFloors: {
-      transition: crossfadeTransition,
+      transition: `opacity ${fadeTiming}`,
       '& > *': { animation: `$reviewLibraryFloorsAppear ${fadeTiming}` },
       '&[inert]': { opacity: 0 },
       '@media (prefers-reduced-motion: reduce)': { transition: 'none', '& > *': { animation: 'none' } },
@@ -92,7 +93,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
     restingArt: {
       opacity: 'var(--review-library-resting-opacity)',
       filter: 'saturate(var(--review-library-resting-saturation))',
-      transition: `${crossfadeTransition}, filter ${fadeTiming}`,
+      transition: `${crossfadeTransition}, filter ${hoverFadeTiming}`,
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
     restingPainting: {
@@ -131,7 +132,6 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       },
     },
     floorLayer: { zIndex: -1 },
-    floorHit: { position: 'absolute', left: 0, right: 0 },
     floorWash: {
       position: 'absolute', left: 0, right: 0, pointerEvents: 'none',
       backgroundColor: 'var(--page-background)',
@@ -147,13 +147,12 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       },
       '@media (hover: hover)': {
         ...Object.fromEntries(paintedFloors.map(({year}) => [
-          `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${highlightedWash(year)}"]`,
+          `$panel[data-court-hover-floor="${year}"] &[data-floor-wash="${highlightedWash(year)}"]`,
           activeFloorWash,
         ])),
-        [`[data-court-entry-hover] $panel:not(:has([data-court-floor]:hover)) &[data-floor-wash="${REVIEW_YEAR}"]`]: activeFloorWash,
       },
       ...Object.fromEntries(paintedFloors.map(({year}) => [
-        `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${highlightedWash(year)}"]`,
+        `$panel:not([data-court-hover-floor]):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${highlightedWash(year)}"]`,
         activeFloorWash,
       ])),
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
@@ -185,16 +184,13 @@ function boundsStyle([x, y, w, h]: PaintedBounds, {width, height}: PaintedPanel)
     width: `${100 * w / width}%`, height: `${100 * h / height}%` };
 }
 
-const edgePercentages = [0, 80, 160, 240, 320, 400, 480, 560, 640, 724].map(x => 100 * x / 724);
+const edgeFractions = [0, 80, 160, 240, 320, 400, 480, 560, 640, 724].map(x => x / 724);
 
-function entranceStyle(upper: number[], lower: number[], height: number): React.CSSProperties {
-  const top = Math.min(...upper);
-  const span = Math.max(...lower) - top;
-  function edgePoint(y: number, index: number) {
-    return `${edgePercentages[index]}% ${100 * (y - top) / span}%`;
-  }
-  const perimeter = [...upper.map(edgePoint), ...lower.map(edgePoint).reverse()];
-  return { top: `${100 * top / height}%`, height: `${100 * span / height}%`, clipPath: `polygon(${perimeter.join(', ')})` };
+function edgeDepthAt(edge: number[], x: number) {
+  const right = Math.max(1, edgeFractions.findIndex(fraction => fraction >= x));
+  const left = right - 1;
+  const along = (x - edgeFractions[left]) / (edgeFractions[right] - edgeFractions[left]);
+  return edge[left] + ((edge[right] - edge[left]) * along);
 }
 
 function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width' | 'height'> & {visibleWidth?: number} = panel) {
@@ -212,13 +208,12 @@ function registerPanel(panel: PaintedPanel, imageSize: Pick<PaintedPanel, 'width
       aspectRatio: `${imageSize.visibleWidth ?? imageSize.width} / ${imageSize.height}`,
       '--review-library-painting-image': paintingImage,
     },
-    regions: panel.floors.map((painting, index) => {
+    regions: panel.floors.map(painting => {
       const floor = libraryFloors.find(floor => floor.year === painting.year);
       if (!floor) {
         throw new Error(`The library has no floor for ${painting.year}.`);
       }
-      const lowerEdge = panel.floors[index + 1]?.upperEdge ?? edgePercentages.map(() => panel.height);
-      return {painting, floor, entrance: entranceStyle(painting.upperEdge, lowerEdge, panel.height)};
+      return {painting, floor};
     }),
   };
 }
@@ -242,6 +237,49 @@ const foundations = registerPanel({
 }, {...foundationImageSize, visibleWidth: foundationImageSize.width * watercolorCourtFoundations.width / foundationSourceWidth});
 const paintings = [restingCourts, fullCourts];
 const foundationPainting = [foundations];
+const panelsByName = {resting: restingCourts, courts: fullCourts, foundations};
+type PanelName = keyof typeof panelsByName;
+
+function isPanelName(name: string | undefined): name is PanelName {
+  return name !== undefined && name in panelsByName;
+}
+
+function panelName(panel: typeof fullCourts): PanelName {
+  if (panel === restingCourts) return 'resting';
+  return panel === foundations ? 'foundations' : 'courts';
+}
+
+interface CourtLocation {
+  panel: HTMLElement
+  floor: PaintedFloor['year']
+}
+
+export function locateCourtFloor(rail: HTMLElement, clientX: number, clientY: number): CourtLocation | null {
+  for (const panel of rail.querySelectorAll<HTMLElement>('[data-court-panel]')) {
+    const {left, top, width, height} = panel.getBoundingClientRect();
+    const x = (clientX - left) / width;
+    const y = (clientY - top) / height;
+    if (x < 0 || x >= 1 || y < 0 || y >= 1) continue;
+    const name = panel.dataset.courtPanel;
+    if (!isPanelName(name)) throw new Error(`The Review library has no panel called "${name}".`);
+    const painted = panelsByName[name];
+    const depth = y * painted.height;
+    const floor = painted.floors.findLast(({upperEdge}) => edgeDepthAt(upperEdge, x) <= depth);
+    if (floor) return {panel, floor: floor.year};
+  }
+  return null;
+}
+
+export function markHoveredCourtFloor(rail: HTMLElement, location: CourtLocation | null) {
+  for (const panel of rail.querySelectorAll<HTMLElement>('[data-court-panel]')) {
+    if (panel === location?.panel) {
+      panel.setAttribute('data-court-hover-floor', String(location.floor));
+    } else {
+      panel.removeAttribute('data-court-hover-floor');
+    }
+  }
+}
+
 function washBand(floors: PaintedFloor[], index: number, height: number) {
   return {
     top: Math.min(...(floors[index - 1] ?? floors[index]).upperEdge),
@@ -280,7 +318,7 @@ function LibraryPanel({panel, participation}: {
   const classes = useStyles(styles);
   const revealed = panel === fullCourts;
   const inFoundations = panel === foundations;
-  return <div className={classes.panel} style={panel.style} data-court-panel>
+  return <div className={classes.panel} style={panel.style} data-court-panel={panelName(panel)}>
     {(inFoundations ? foundationPainting : paintings).map(art => <div key={art.imagePath}
       className={classNames(classes.crossfade, classes.painting, art === restingCourts && classes.restingPainting)}
       style={art.style} aria-hidden={art !== panel || undefined} data-court-resting-painting={art === restingCourts || undefined}>
@@ -306,10 +344,8 @@ function LibraryPanel({panel, participation}: {
           <CourtStairWashes panelHeight={art.height} resting={art === restingCourts} foundations={inFoundations} />
         </div>)}
     </div>
-    {panel.regions.map(({painting, floor, entrance}) =>
+    {panel.regions.map(({painting, floor}) =>
       <section key={painting.year} data-court-floor={painting.year} aria-label={`The ${painting.year} library`}>
-        {(revealed || inFoundations) &&
-          <div aria-hidden="true" className={classNames(classes.floorHit, classes.floorLayer)} style={entrance} />}
         {painting.inscription && painting.year !== 'basement' && (painting.year > CURRENT_YEAR
           ? <PaintedYearEntrance year={painting.year} style={boundsStyle(painting.inscription, panel)} />
           : <PaintedYearLink year={painting.year} style={boundsStyle(painting.inscription, panel)} />)}

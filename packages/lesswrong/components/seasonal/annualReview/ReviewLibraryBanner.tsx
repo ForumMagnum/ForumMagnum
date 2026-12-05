@@ -14,7 +14,7 @@ import classNames from 'classnames';
 import LWTooltip from '@/components/common/LWTooltip';
 import { breakpoints } from '@/lib/breakpoints';
 import { useIsAboveScreenWidth } from '@/components/hooks/useScreenWidth';
-import ReviewLibraryPainting, { REVIEW_LIBRARY_MIN_WIDTH } from './ReviewLibraryPainting';
+import ReviewLibraryPainting, { REVIEW_LIBRARY_MIN_WIDTH, locateCourtFloor, markHoveredCourtFloor } from './ReviewLibraryPainting';
 import { ReviewLibraryGameProvider, useLibraryGameOpen } from './ReviewLibraryExplore';
 import { ReviewLibraryPortal, useLingeringPortal } from './ReviewLibraryPortal';
 
@@ -233,9 +233,9 @@ function useCourtsReveal(held: boolean) {
       const overArtwork = inside && artworkBounds !== null && pointer !== null && isOverRestingArtwork(pointer, artworkBounds);
       if (artworkHovered !== overArtwork) {
         node.toggleAttribute('data-court-art-hover', overArtwork);
-        node.toggleAttribute('data-court-entry-hover', overArtwork);
         artworkHovered = overArtwork;
       }
+      markHoveredCourtFloor(node, inside && pointer ? locateCourtFloor(node, pointer.clientX, pointer.clientY) : null);
       pointerOpen = inside && (overArtwork || pointerOpen || performance.now() - hiddenAt < REVEAL_GRACE_MS);
       syncRevealed();
     };
@@ -296,7 +296,7 @@ function useCourtsReveal(held: boolean) {
     return () => {
       events.abort();
       window.clearTimeout(releaseTimeout);
-      node.removeAttribute('data-court-entry-hover');
+      markHoveredCourtFloor(node, null);
       node.removeAttribute('data-court-art-hover');
       hold.current = null;
     };
