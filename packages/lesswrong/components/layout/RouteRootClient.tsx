@@ -9,7 +9,7 @@ import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { PopperPortalProvider } from '../common/LWPopper';
 import { isFullscreenRoute, isRouteWithLeftNavigationColumn, isSunshineSidebarRoute } from '@/lib/routeChecks';
 import DeferRender from '../common/DeferRender';
-import NavigationStandalone, { type IconOnlyNavigationMode } from '../common/TabNavigationMenu/NavigationStandalone';
+import NavigationStandalone from '../common/TabNavigationMenu/NavigationStandalone';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import { useCurrentUser } from '../common/withUser';
 import { userCanDo } from '@/lib/vulcan-users/permissions';
@@ -18,10 +18,6 @@ import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProv
 import { breakpoints } from '@/lib/breakpoints';
 
 const SunshineSidebar = dynamic(() => import("../sunshineDashboard/SunshineSidebar"), { ssr: false });
-
-function getIconOnlyNavigationMode(isLW: boolean): IconOnlyNavigationMode | undefined {
-  return isLW ? 'standard' : undefined;
-}
 
 const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
   main: {
@@ -75,7 +71,6 @@ export const RouteRootClient = ({fullscreen, children}: {
   const pathname = usePrerenderablePathname();
   const standaloneNavigation = isRouteWithLeftNavigationColumn(pathname);
   const shouldUseGridLayout = standaloneNavigation;
-  const iconOnlyNavigation = getIconOnlyNavigationMode(isLW);
 
   const currentUser = useCurrentUser();
   const renderSunshineSidebar = isSunshineSidebarRoute(pathname) && !!(userCanDo(currentUser, 'posts.moderate.all') || currentUser?.groups?.includes('alignmentForumAdmins')) && !currentUser?.hideSunshineSidebar;
@@ -95,7 +90,7 @@ export const RouteRootClient = ({fullscreen, children}: {
             <SuspenseWrapper name="NavigationStandalone">
               <NavigationStandalone
                 sidebarHidden={hideNavigationSidebar}
-                iconOnlyNavigation={iconOnlyNavigation}
+                iconOnlyNavigation={isLW}
               />
             </SuspenseWrapper>
           </DeferRender>
