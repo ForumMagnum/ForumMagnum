@@ -9479,9 +9479,14 @@ type PostOutput {
   data: Post
 }
 
+type UpdatePostOutput {
+  data: Post
+  crosspostUpdateWarning: String
+}
+
 extend type Mutation {
   createPost(data: CreatePostDataInput!): PostOutput
-  updatePost(selector: SelectorInput!, data: UpdatePostDataInput!): PostOutput
+  updatePost(selector: SelectorInput!, data: UpdatePostDataInput!): UpdatePostOutput
 }
 
 input CreateRSSFeedDataInput {

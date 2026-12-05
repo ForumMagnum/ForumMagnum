@@ -1697,7 +1697,7 @@ const _1677=[_o12(_1056,_1182,_o13(_1058,_o4(_5,_o3(_3,"CreatePostDataInput"))))
 const _1678=_o3(_3,"createPost")
 const _1679=_o5(_7,[_o7(_8,_1678,_1184,_1461)])
 const _1680=_o5(_7,[_o4(_25,_680)])
-const _1681=_o5(_7,[_o6(_8,_270,_1680)])
+const _1681=_o6(_8,_270,_1680)
 const _1682=_o5(_7,[_o4(_25,_912)])
 const _1683=_o5(_7,[_o6(_8,_270,_1682)])
 const _1684=_o5(_7,[_o7(_8,_630,_1195,_o5(_7,[_o6(_8,_1092,_1397),_861]))])
@@ -6351,7 +6351,7 @@ export type Mutation = {
   updateModeratorAction: Maybe<ModeratorActionOutput>;
   updateMultiDocument: Maybe<MultiDocumentOutput>;
   updateNotification: Maybe<NotificationOutput>;
-  updatePost: Maybe<PostOutput>;
+  updatePost: Maybe<UpdatePostOutput>;
   updateRSSFeed: Maybe<RSSFeedOutput>;
   updateRejectionAppeal: Maybe<RejectionAppealOutput>;
   updateReport: Maybe<ReportOutput>;
@@ -13977,6 +13977,12 @@ export type UpdatePostInput = {
   selector: SelectorInput;
 };
 
+export type UpdatePostOutput = {
+  __typename?: 'UpdatePostOutput';
+  crosspostUpdateWarning: Maybe<Scalars['String']['output']>;
+  data: Maybe<Post>;
+};
+
 export type UpdateRSSFeedDataInput = {
   displayFullContent?: InputMaybe<Scalars['Boolean']['input']>;
   importAsDraft?: InputMaybe<Scalars['Boolean']['input']>;
@@ -15484,7 +15490,7 @@ export type updatePostCurationNoticesItem1MutationVariables = Exact<{
 }>;
 
 
-export type updatePostCurationNoticesItem1Mutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostCurationNoticesItem1Mutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -15917,7 +15923,7 @@ export type updatePostModerationGuidelinesEditFormMutationVariables = Exact<{
 }>;
 
 
-export type updatePostModerationGuidelinesEditFormMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostModerationGuidelinesEditFormMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsPage
     ) | null } | null };
@@ -16386,7 +16392,7 @@ export type updatePostBanUserFromPostDropdownItemMutationVariables = Exact<{
 }>;
 
 
-export type updatePostBanUserFromPostDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostBanUserFromPostDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsPage
     ) | null } | null };
@@ -16523,7 +16529,7 @@ export type updatePostDeleteDraftDropdownItemMutationVariables = Exact<{
 }>;
 
 
-export type updatePostDeleteDraftDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostDeleteDraftDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -16534,7 +16540,7 @@ export type updatePostExcludeFromRecommendationsDropdownItemMutationVariables = 
 }>;
 
 
-export type updatePostExcludeFromRecommendationsDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostExcludeFromRecommendationsDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -16592,7 +16598,7 @@ export type updatePostMoveToDraftDropdownItemMutationVariables = Exact<{
 }>;
 
 
-export type updatePostMoveToDraftDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostMoveToDraftDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -16603,7 +16609,7 @@ export type updatePostMoveToFrontpageDropdownItemMutationVariables = Exact<{
 }>;
 
 
-export type updatePostMoveToFrontpageDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostMoveToFrontpageDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -16614,7 +16620,7 @@ export type updatePostResyncRssDropdownItemMutationVariables = Exact<{
 }>;
 
 
-export type updatePostResyncRssDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostResyncRssDropdownItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsEdit
     ) | null } | null };
@@ -16685,7 +16691,7 @@ export type updatePostEditTitleMutationVariables = Exact<{
 }>;
 
 
-export type updatePostEditTitleMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostEditTitleMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsMinimumInfo
     ) | null } | null };
@@ -17092,7 +17098,7 @@ export type rejectPostMutationMutationVariables = Exact<{
 }>;
 
 
-export type rejectPostMutationMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type rejectPostMutationMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & SunshinePostsList
     ) | null } | null };
@@ -17186,7 +17192,7 @@ export type updatePostGlossaryEditFormMutationVariables = Exact<{
 }>;
 
 
-export type updatePostGlossaryEditFormMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostGlossaryEditFormMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsEdit
     ) | null } | null };
@@ -18010,7 +18016,7 @@ export type updatePostDraftsListMutationVariables = Exact<{
 }>;
 
 
-export type updatePostDraftsListMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostDraftsListMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -18050,7 +18056,7 @@ export type updatePostExternalPostImporterMutationVariables = Exact<{
 }>;
 
 
-export type updatePostExternalPostImporterMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostExternalPostImporterMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -18155,7 +18161,7 @@ export type updatePostPostFormMutationVariables = Exact<{
 }>;
 
 
-export type updatePostPostFormMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostPostFormMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', crosspostUpdateWarning: string | null, data: (
       { __typename?: 'Post' }
       & PostsEditMutationFragment
     ) | null } | null };
@@ -20345,7 +20351,7 @@ export type updatePostSunshineCuratedSuggestionsItemMutationVariables = Exact<{
 }>;
 
 
-export type updatePostSunshineCuratedSuggestionsItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostSunshineCuratedSuggestionsItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & SunshineCurationPostsList
     ) | null } | null };
@@ -20425,7 +20431,7 @@ export type updatePostSunshineNewPostsItemMutationVariables = Exact<{
 }>;
 
 
-export type updatePostSunshineNewPostsItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostSunshineNewPostsItemMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -20544,7 +20550,7 @@ export type updatePostSunshineReportedItem1MutationVariables = Exact<{
 }>;
 
 
-export type updatePostSunshineReportedItem1Mutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostSunshineReportedItem1Mutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -20873,7 +20879,7 @@ export type updatePostPostReviewActionsMutationVariables = Exact<{
 }>;
 
 
-export type updatePostPostReviewActionsMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostPostReviewActionsMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -20910,7 +20916,7 @@ export type updatePostReportActionsMutationVariables = Exact<{
 }>;
 
 
-export type updatePostReportActionsMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'PostOutput', data: (
+export type updatePostReportActionsMutation = { __typename?: 'Mutation', updatePost: { __typename?: 'UpdatePostOutput', data: (
       { __typename?: 'Post' }
       & PostsList
     ) | null } | null };
@@ -24530,8 +24536,8 @@ export const getClassicFrontpagePostsDocument = _o1(_1,[_o11(_1054,_472,_o3(_3,"
 export const multiPostLWPostsByVoteQueryDocument = _o1(_1,[_o11(_1054,_472,_o3(_3,"multiPostLWPostsByVoteQuery"),_1198,_1570),_23,_135,_62,_144,_154,_180,_188,_194,_199,_203]) as unknown as DocumentNode<multiPostLWPostsByVoteQueryQuery, multiPostLWPostsByVoteQueryQueryVariables>;
 export const createPostNewDialogueDialogDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"createPostNewDialogueDialog"),_1677,_1679),_23,_135,_62,_144,_154,_180,_188,_401,_579,_194,_199,_203,_586,_230,_275,_675]) as unknown as DocumentNode<createPostNewDialogueDialogMutation, createPostNewDialogueDialogMutationVariables>;
 export const multiPostPingbacksListQueryDocument = _o1(_1,[_o11(_1054,_472,_o3(_3,"multiPostPingbacksListQuery"),_1198,_1601),_23,_135,_62,_144,_154,_180,_188,_194]) as unknown as DocumentNode<multiPostPingbacksListQueryQuery, multiPostPingbacksListQueryQueryVariables>;
-export const updatePostPostFormDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"updatePostPostForm"),_1220,_o5(_7,[_o7(_8,_1221,_1217,_1681)])),_23,_135,_62,_144,_154,_180,_188,_401,_579,_194,_199,_203,_586,_230,_275,_675,_681]) as unknown as DocumentNode<updatePostPostFormMutation, updatePostPostFormMutationVariables>;
-export const createPostPostFormDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"createPostPostForm"),_1677,_o5(_7,[_o7(_8,_1678,_1184,_1681)])),_23,_135,_62,_144,_154,_180,_188,_401,_579,_194,_199,_203,_586,_230,_275,_675,_681]) as unknown as DocumentNode<createPostPostFormMutation, createPostPostFormMutationVariables>;
+export const updatePostPostFormDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"updatePostPostForm"),_1220,_o5(_7,[_o7(_8,_1221,_1217,_o5(_7,[_1681,_o4(_8,_o3(_3,"crosspostUpdateWarning"))]))])),_23,_135,_62,_144,_154,_180,_188,_401,_579,_194,_199,_203,_586,_230,_275,_675,_681]) as unknown as DocumentNode<updatePostPostFormMutation, updatePostPostFormMutationVariables>;
+export const createPostPostFormDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"createPostPostForm"),_1677,_o5(_7,[_o7(_8,_1678,_1184,_o5(_7,[_1681]))])),_23,_135,_62,_144,_154,_180,_188,_401,_579,_194,_199,_203,_586,_230,_275,_675,_681]) as unknown as DocumentNode<createPostPostFormMutation, createPostPostFormMutationVariables>;
 export const multiUserMostValuablePostPostMostValuableCheckboxQueryDocument = _o1(_1,[_o11(_1054,_472,_o3(_3,"multiUserMostValuablePostPostMostValuableCheckboxQuery"),[_o12(_1056,_1125,_o4(_5,_o3(_3,"UserMostValuablePostSelector"))),_1120,_1193],_o5(_7,[_o7(_8,_o3(_3,"userMostValuablePosts"),_1195,_o5(_7,[_o6(_8,_1092,_1682),_861]))])),_913]) as unknown as DocumentNode<multiUserMostValuablePostPostMostValuableCheckboxQueryQuery, multiUserMostValuablePostPostMostValuableCheckboxQueryQueryVariables>;
 export const updateUserMostValuablePostPostMostValuableCheckboxDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"updateUserMostValuablePostPostMostValuableCheckbox"),[_1215,_o12(_1056,_1182,_o13(_1058,_o4(_5,_o3(_3,"UpdateUserMostValuablePostDataInput"))))],_o5(_7,[_o7(_8,_o3(_3,"updateUserMostValuablePost"),_1217,_1683)])),_913]) as unknown as DocumentNode<updateUserMostValuablePostPostMostValuableCheckboxMutation, updateUserMostValuablePostPostMostValuableCheckboxMutationVariables>;
 export const createUserMostValuablePostPostMostValuableCheckboxDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"createUserMostValuablePostPostMostValuableCheckbox"),[_o12(_1056,_1182,_o13(_1058,_o4(_5,_o3(_3,"CreateUserMostValuablePostDataInput"))))],_o5(_7,[_o7(_8,_o3(_3,"createUserMostValuablePost"),_1184,_1683)])),_913]) as unknown as DocumentNode<createUserMostValuablePostPostMostValuableCheckboxMutation, createUserMostValuablePostPostMostValuableCheckboxMutationVariables>;
