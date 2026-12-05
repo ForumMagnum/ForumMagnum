@@ -8,9 +8,6 @@ import { breakpoints } from '@/lib/breakpoints';
 
 const ICON_ONLY_NAVIGATION_WIDTH = 64;
 export const ICON_ONLY_NAVIGATION_BREAKPOINT = 1424;
-const ICON_ONLY_NAVIGATION_BESIDE_WIDE_BANNER_BREAKPOINT = 1680;
-
-export type IconOnlyNavigationMode = 'standard' | 'besideWideBanner';
 
 const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
   sidebar: {
@@ -22,13 +19,6 @@ const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
   iconOnlySidebar: {
     [`@media (max-width: ${ICON_ONLY_NAVIGATION_BREAKPOINT}px)`]: {
       width: ICON_ONLY_NAVIGATION_WIDTH,
-    },
-  },
-  iconOnlyBesideWideBanner: {
-    [`@media (max-width: ${ICON_ONLY_NAVIGATION_BESIDE_WIDE_BANNER_BREAKPOINT}px)`]: {
-      width: ICON_ONLY_NAVIGATION_WIDTH,
-      '& $fullNavigation': { display: 'none' },
-      '& $iconOnlyNavigation': { display: 'block' },
     },
   },
   navSidebarTransparent: {
@@ -52,7 +42,7 @@ const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
 
 const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigation }: {
   sidebarHidden: boolean,
-  iconOnlyNavigation?: IconOnlyNavigationMode,
+  iconOnlyNavigation: boolean,
 }) => {
   const classes = useStyles(styles);
   const { location } = useLocation();
@@ -63,8 +53,7 @@ const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigation }: {
     <Slide slidIn={!sidebarHidden}>
       <div className={classNames(classes.sidebar, {
         [classes.background]: background,
-        [classes.iconOnlySidebar]: !!iconOnlyNavigation,
-        [classes.iconOnlyBesideWideBanner]: iconOnlyNavigation === 'besideWideBanner',
+        [classes.iconOnlySidebar]: iconOnlyNavigation,
       })}>
         <div className={classes.fullNavigation}>
           <TabNavigationMenu
