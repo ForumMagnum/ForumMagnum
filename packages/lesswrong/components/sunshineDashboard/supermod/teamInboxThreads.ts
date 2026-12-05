@@ -6,6 +6,11 @@ export interface TeamInboxThread {
   appeal: RejectionAppealsModerationInfo | null;
 }
 
+/** Link that opens Supermod's inbox tab on this conversation */
+export function getTeamInboxConversationUrl(conversationId: string): string {
+  return `/admin/supermod?conversation=${encodeURIComponent(conversationId)}`;
+}
+
 /** A thread needs a moderator while the user is waiting on a reply or a rejection review is undecided */
 export function isTeamInboxThreadOpen({ conversation, appeal }: TeamInboxThread): boolean {
   return !!conversation.awaitingModeratorReply || appeal?.status === 'open';
