@@ -15,6 +15,13 @@ export const justifiedLineBreakAttribute = "data-justified-break";
 /** On the invisible fillers after lines that aren't stretched */
 export const justifiedFillAttribute = "data-justified-fill";
 /**
+ * Set on a block whose last line needs a filler, but which ends with content
+ * that it generates itself (its ::after), to the width of the filler. An
+ * element can't be rendered after that content, so the filler is its right
+ * margin instead.
+ */
+export const justifiedLastLineFillProperty = "--justified-last-line-fill";
+/**
  * Set on the root while the lines we chose are out of date (eg while the
  * window is being resized), which turns all of the below off so that the
  * browser wraps the text as it normally would.
@@ -52,6 +59,9 @@ export const justifiedTextStyles = defineStyles(name, () => ({
     },
     [`&[${justifiedStaleAttribute}] [${justifiedFillAttribute}]`]: {
       display: "none",
+    },
+    [`&:not([${justifiedStaleAttribute}]) [${justifiedLinesAttribute}]::after`]: {
+      marginRight: `var(${justifiedLastLineFillProperty}, 0px)`,
     },
   },
   natural: {
