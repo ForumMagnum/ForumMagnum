@@ -1,7 +1,8 @@
 import React from 'react';
 import {AnalyticsContext} from "../../lib/analyticsEvents";
 import moment from 'moment';
-import { commentsNodeRootMarginBottom, maxSmallish, maxTiny } from '../../themes/globalStyles/globalStyles';
+import { commentsNodeRootMarginBottom } from '../../themes/globalStyles/globalStyles';
+import { breakpoints } from '@/lib/breakpoints';
 import Loading from "../vulcan-core/Loading";
 import SectionTitle from "../common/SectionTitle";
 import PostsItem from "../posts/PostsItem";
@@ -40,10 +41,10 @@ const styles = defineStyles('VoteHistoryTab', (theme: ThemeType) => ({
   },
   postItem: {
     marginBottom: commentsNodeRootMarginBottom,
-    [maxSmallish]: {
+    [breakpoints.down('smallish')]: {
       marginBottom: 10,
     },
-    [maxTiny]: {
+    [breakpoints.down('tiny')]: {
       marginBottom: 8,
     },
   },

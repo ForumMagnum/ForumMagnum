@@ -19,11 +19,14 @@ import LWPopper from "../common/LWPopper";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import { InteractionWrapper } from '../common/useClickableCell';
 import type { ContentStyleType } from '@/components/common/ContentStylesValues';
-import { useTheme } from '../themes/useTheme';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useFootnoteHTML } from './useFootnoteHTML';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const footnotePreviewStyles = defineStyles("FootnotePreview", (theme: ThemeType) => ({
+  popper: {
+    width: "max-content",
+  },
   hovercard: {
     padding: 16,
     ...theme.typography.body2,
@@ -47,7 +50,7 @@ export const footnotePreviewStyles = defineStyles("FootnotePreview", (theme: The
   },
 
   sidenote: {
-    [sidenotesHiddenBreakpoint(theme)]: {
+    [sidenotesHiddenBreakpoint]: {
       display: "none",
     },
     "& .footnote-back-link, & a[href^=\"#fnref\"]": {
@@ -69,7 +72,7 @@ export const footnotePreviewStyles = defineStyles("FootnotePreview", (theme: The
 
   footnoteMobileIndicator: {
     display: "none",
-    [sidenotesHiddenBreakpoint(theme)]: {
+    [sidenotesHiddenBreakpoint]: {
       display: "inline-block",
     },
   },
@@ -121,7 +124,7 @@ export const footnotePreviewStyles = defineStyles("FootnotePreview", (theme: The
     top: 160,
     height: 40,
     width: "100%",
-    background: `linear-gradient(0deg,${theme.palette.background.pageActiveAreaBackground},transparent)`,
+    background: "linear-gradient(0deg,var(--page-background),transparent)",
   },
   
   sidenoteHover: {
@@ -155,8 +158,7 @@ const FootnotePreview = ({href, id, rel, contentStyleType="postHighlight", child
   const classes = useStyles(footnotePreviewStyles);
   const { openDialog } = useDialog();
   const [disableHover, setDisableHover] = useState(false);
-  const theme = useTheme();
-  const minScreenWidthForTooltips = theme.breakpoints.values.sm;
+  const minScreenWidthForTooltips = breakpoints.values.sm;
   const { eventHandlers: anchorEventHandlers, hover: anchorHovered, anchorEl } = useHover({
     eventProps: {
       pageElementContext: "linkPreview",
@@ -252,7 +254,7 @@ const FootnotePreview = ({href, id, rel, contentStyleType="postHighlight", child
           open={anchorHovered && !sidenoteIsVisible}
           anchorEl={anchorEl}
           placement="bottom-start"
-          allowOverflow
+          className={classes.popper}
           flip
           clickable
         >

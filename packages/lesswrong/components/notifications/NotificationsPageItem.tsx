@@ -27,6 +27,7 @@ import DoneIcon from '@/lib/vendor/@material-ui/icons/src/Done';
 import DebateIcon from '@/lib/vendor/@material-ui/icons/src/Forum';
 import ForumIcon from '@/components/common/ForumIcon';
 import { GiftIcon } from '../icons/giftIcon';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('NotificationsPageItem', (theme: ThemeType) => ({
   root: {
@@ -107,7 +108,7 @@ const styles = defineStyles('NotificationsPageItem', (theme: ThemeType) => ({
     whiteSpace: "nowrap",
   },
   preview: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },
@@ -160,6 +161,7 @@ function getPageNotificationIcon(notificationName: string) {
     case 'coauthorRequestNotification': return <GroupAddIcon style={iconStyle} />;
     case 'coauthorAcceptNotification': return <DoneIcon style={iconStyle} />;
     case 'newMention': return <CommentsIcon style={iconStyle}/>;
+    case 'aiDigestReady': return <ForumIcon icon="Sparkles" style={iconStyle} />;
     default: return null;
   }
 }

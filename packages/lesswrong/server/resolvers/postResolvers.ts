@@ -1,11 +1,12 @@
 import { Posts } from '../../server/collections/posts/collection';
 import { Comments } from '../../server/collections/comments/collection';
-import { accessFilterMultiple } from '../../lib/utils/schemaUtils';
-import { canUserEditPostMetadata, extractGoogleDocId } from '../../lib/collections/posts/helpers';
+import { accessFilterMultiple, accessFilterSingle } from '../../lib/utils/schemaUtils';
+import { canUserEditPostMetadata, extractGoogleDocId, userCanSuggestPostsForCuration } from '../../lib/collections/posts/helpers';
 import { twitterBotKarmaThresholdSetting } from '../../lib/instanceSettings';
 import { randomId } from '../../lib/random';
 import { getLatestRev, getNextVersion } from '../editor/utils';
 import { recombeeApi, recombeeRequestHelpers } from '../recombee/client';
+import { getClassicFrontpagePosts, type ClassicFrontpagePostsSettings } from '../posts/frontpagePosts';
 import { RecommendedPost } from '@/lib/recombee/types';
 import { HybridRecombeeConfiguration, RecombeeRecommendationArgs } from '../../lib/collections/users/recommendationSettings';
 import { userCanDo, userIsAdmin } from '../../lib/vulcan-users/permissions';
@@ -13,7 +14,7 @@ import { FilterPostsForReview } from '@/components/bookmarks/ReadHistoryTab';
 import gql from "graphql-tag";
 import { createPaginatedResolver } from './paginatedResolver';
 import { convertImportedGoogleDoc } from '../editor/googleDocUtils';
-import { createPost } from '../collections/posts/mutations';
+import { createPost, updatePost } from '../collections/posts/mutations';
 import { buildAndCreateRevision } from '../collections/revisions/mutations';
 import { getDefaultViewSelector } from '@/lib/utils/viewUtils';
 import { PostsViews } from '@/lib/collections/posts/views';
@@ -25,7 +26,10 @@ import { getUserDefaultRichTextEditor } from '@/lib/editor/defaultRichTextEditor
 import { resetHocuspocusDocument } from '../hocuspocus/hocuspocusCallbacks';
 import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
 import { htmlToYjsStateFromHtml } from '../editor/htmlToYjsState';
+import { throwError } from '../vulcan-lib/errors';
 import jwt from 'jsonwebtoken';
+import uniq from 'lodash/uniq';
+import without from 'lodash/without';
 
 interface PostWithApprovedJargon {
   post: Partial<DbPost>;
@@ -192,6 +196,17 @@ const {Query: RecombeeHybridPostsQuery, typeDefs: RecombeeHybridPostsTypeDefs } 
 
     return await recombeeApi.getHybridRecommendationsForUser(recombeeUser, limit, args.settings, context);
   }
+});
+
+const {Query: ClassicFrontpagePostsQuery, typeDefs: ClassicFrontpagePostsTypeDefs } = createPaginatedResolver({
+  name: "ClassicFrontpagePosts",
+  graphQLType: "RecombeeRecommendedPost",
+  args: { settings: "JSON" },
+  callback: (
+    context: ResolverContext,
+    limit: number,
+    args: { settings: ClassicFrontpagePostsSettings }
+  ): Promise<RecommendedPost[]> => getClassicFrontpagePosts(limit, args.settings, context),
 });
 
 const {Query: PostsWithActiveDiscussionQuery, typeDefs: PostsWithActiveDiscussionTypeDefs } = createPaginatedResolver({
@@ -472,6 +487,7 @@ export const postGqlQueries = {
   ...CrossedKarmaThresholdQuery,
   ...RecombeeLatestPostsQuery,
   ...RecombeeHybridPostsQuery,
+  ...ClassicFrontpagePostsQuery,
   ...PostsWithActiveDiscussionQuery,
   ...PostsBySubscribedAuthorsQuery,
   ...PostsWithApprovedJargonQuery,
@@ -616,6 +632,23 @@ export const postGqlMutations = {
       return post;
     }
   },
+  async setPostSuggestedForCuration(root: void, { postId, suggested }: { postId: string, suggested: boolean }, context: ResolverContext) {
+    const { currentUser } = context;
+    if (!currentUser || !userCanSuggestPostsForCuration(currentUser)) {
+      throwError({ id: 'app.operation_not_allowed' });
+    }
+    const post = await context.Posts.findOne({ _id: postId });
+    if (!post || !await accessFilterSingle(currentUser, 'Posts', post, context)) {
+      throwError({ id: 'app.document_not_found' });
+    }
+
+    const previousUserIds = post.suggestForCuratedUserIds ?? [];
+    const suggestForCuratedUserIds = suggested
+      ? uniq([...previousUserIds, currentUser._id])
+      : without(previousUserIds, currentUser._id);
+    const updatedPost = await updatePost({ selector: { _id: post._id }, data: { suggestForCuratedUserIds } }, context);
+    return await accessFilterSingle(currentUser, 'Posts', updatedPost, context);
+  },
 }
 
 export const postGqlTypeDefs = gql`
@@ -645,6 +678,7 @@ export const postGqlTypeDefs = gql`
 
   extend type Mutation {
     ImportGoogleDoc(fileUrl: String!, postId: String): Post
+    setPostSuggestedForCuration(postId: String!, suggested: Boolean!): Post
   }
 
   type UserReadHistoryResult {
@@ -734,6 +768,7 @@ export const postGqlTypeDefs = gql`
   ${CrossedKarmaThresholdTypeDefs}
   ${RecombeeLatestPostsTypeDefs}
   ${RecombeeHybridPostsTypeDefs}
+  ${ClassicFrontpagePostsTypeDefs}
   ${PostsWithActiveDiscussionTypeDefs}
   ${PostsBySubscribedAuthorsTypeDefs}
   ${PostsWithApprovedJargonTypeDefs}

@@ -23,6 +23,13 @@ import { commentBodyStyles, postBodyStyles } from '@/themes/stylePiping';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { invertHexColor } from '@/themes/colorUtil';
+import { breakpoints } from '@/lib/breakpoints';
+
+// The current user's messages set the opposite color-scheme from the page, and
+// light-dark() resolves against the element's own color-scheme. So these
+// colors are written with the dark-scheme variant being the one shown in the
+// light theme.
+const oppositeSchemeColor = (lightThemeColor: string) => `light-dark(${invertHexColor(lightThemeColor)},${lightThemeColor})`;
 
 const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
   hoverWrapper: {
@@ -38,14 +45,14 @@ const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
     columnGap: 10,
     gridTemplateColumns: `${PROFILE_IMG_DIAMETER}px minmax(100px, 100%)`,
     gridTemplateAreas: '"image message"',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       gridTemplateColumns: `${PROFILE_IMG_DIAMETER_MOBILE}px minmax(100px, 100%)`,
     }
   },
   rootWithoutImages: {
     maxWidth: '60%',
     width: 'fit-content',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: "80%",
     },
   },
@@ -76,10 +83,10 @@ const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
   },
   highlighted: {},
   backgroundIsCurrent: {
-    backgroundColor: theme.dark ? invertHexColor('#616161') : '#616161',
+    backgroundColor: oppositeSchemeColor('#616161'),
     colorScheme: theme.dark ? "light" : "dark",
     "&$highlighted": {
-      backgroundColor: theme.dark ? invertHexColor('#9e9e9e') : '#9e9e9e',
+      backgroundColor: oppositeSchemeColor('#9e9e9e'),
     },
     marginLeft:12,
   },

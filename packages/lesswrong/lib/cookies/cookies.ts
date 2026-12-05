@@ -52,12 +52,6 @@ export const SHOW_QUICK_TAKES_SECTION_COOKIE = registerCookie({
   description: "Whether to show the quick takes section on the EA Forum home page",
 })
 
-export const SHOW_QUICK_TAKES_SECTION_COMMUNITY_COOKIE = registerCookie({
-  name: 'show_quick_takes_community',
-  type: "necessary",
-  description: "Whether to include quick takes tagged with community in the home page quick takes section",
-})
-
 export const SHOW_POPULAR_COMMENTS_SECTION_COOKIE = registerCookie({
   name: 'show_popular_comments_section',
   type: "necessary",
@@ -74,6 +68,12 @@ export const SHOW_PODCAST_PLAYER_COOKIE = registerCookie({
   name: "show_post_podcast_player",
   type: "necessary",
   description: "Whether to show the podcast player on a posts pages",
+});
+
+export const NARRATION_PLAYBACK_RATE_COOKIE = registerCookie({
+  name: "narration_playback_rate",
+  type: "necessary",
+  description: "The playback speed chosen in the post narration player",
 });
 
 export const HIDE_MAP_COOKIE = registerCookie({name: `hideMapFromFrontpage`, type: "necessary", description: "Stores whether the user has hidden the map from the frontpage."});

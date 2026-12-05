@@ -29,6 +29,7 @@ import {
   userPassesCrosspostingKarmaThreshold,
   defaultVotingSystem,
   type RSVPType,
+  userCanCancelRsvp,
   postGetAbsolutePageUrl,
 } from "./helpers";
 import { postStatuses, READ_WORDS_PER_MINUTE, sideCommentAlwaysExcludeKarma, sideCommentFilterMinKarma } from "./constants";
@@ -111,8 +112,8 @@ function sanitizeRsvpForPublic(rsvp: RSVPType) {
   return publicRsvp;
 }
 
-function userCanViewRsvpEmails(user: DbUser | null, post: DbPost) {
-  return userIsAdmin(user) || userOwns(user, post);
+function userCanViewRsvpEmail(user: DbUser | null, post: DbPost, rsvp: RSVPType) {
+  return userIsAdmin(user) || userCanCancelRsvp(user, post, rsvp);
 }
 
 export async function getLastReadStatus(post: DbPost, context: ResolverContext) {
@@ -141,8 +142,7 @@ async function getIsBookmarked(documentId: string, context: ResolverContext): Pr
     `bookmarksByUser:${currentUser._id}:Posts`,
     { userId: currentUser._id, collectionName: "Posts", active: true },
     "documentId",
-    documentId,
-    { limit: 1 }
+    documentId
   );
 
   return bookmarks.length > 0;
@@ -1710,8 +1710,7 @@ const schema = {
       canRead: ["guests"],
       resolver: (post, args, context) => {
         if (!post.rsvps) return post.rsvps;
-        if (userCanViewRsvpEmails(context.currentUser, post)) return post.rsvps;
-        return post.rsvps.map(sanitizeRsvpForPublic);
+        return post.rsvps.map((rsvp) => userCanViewRsvpEmail(context.currentUser, post, rsvp) ? rsvp : sanitizeRsvpForPublic(rsvp));
       },
       validation: {
         simpleSchema: [rsvpType],
@@ -1963,6 +1962,26 @@ const schema = {
       }),
     },
   },
+  narrationRecording: {
+    graphql: {
+      outputType: "NarrationRecording",
+      canRead: ["guests"],
+      resolver: async (post, args, context) => {
+        const { currentUser, NarrationRecordings } = context;
+        const recordings = await getWithLoader(context, NarrationRecordings, "postNarrationRecording", {}, "postId", post._id);
+        return accessFilterSingle(currentUser, "NarrationRecordings", recordings[0], context);
+      },
+      sqlResolver: ({ field, join }) =>
+        join({
+          table: "NarrationRecordings",
+          type: "left",
+          on: {
+            postId: field("_id"),
+          },
+          resolver: (recordingsField) => recordingsField("*"),
+        }),
+    },
+  },
   // Forces allowing the type 3 audio player even if the post is not new or high karma enough. Note
   // this doesn't override every other condition (e.g. questions and events still can't have type 3 audio)
   forceAllowType3Audio: {
@@ -2155,15 +2174,9 @@ const schema = {
     database: {
       type: "VARCHAR(27)[]",
     },
-    // FIXME: client-side mutations of this are rewriting the whole thing,
-    // when they should be doing add or delete. The current set up can cause
-    // overwriting of other people's changes in a race.
     graphql: {
       outputType: "[String!]",
-      inputType: "[String!]",
       canRead: ["members"],
-      canUpdate: ["sunshineRegiment", "admins", "canSuggestCuration"],
-      canCreate: ["sunshineRegiment", "admins", "canSuggestCuration"],
       validation: {
         optional: true,
       },
@@ -2271,8 +2284,8 @@ const schema = {
       outputType: "[String!]!",
       inputType: "[String!]",
       canRead: ['guests'],
-      canUpdate: ["sunshineRegiment", "admins", userOverNKarmaOrApproved(MINIMUM_COAUTHOR_KARMA)],
-      canCreate: ["sunshineRegiment", "admins", userOverNKarmaOrApproved(MINIMUM_COAUTHOR_KARMA)],
+      canUpdate: ["members", "sunshineRegiment", "admins"],
+      canCreate: ["members"],
       validation: {
         optional: true,
       },
@@ -2900,7 +2913,7 @@ const schema = {
       inputType: "[String!]",
       canRead: ["guests"],
       canUpdate: ["sunshineRegiment", "admins"],
-      canCreate: [(user) => userCanModeratePost(user)],
+      canCreate: [(user) => userCanModeratePost(user).canModerate],
       validation: {
         optional: true,
       },
@@ -3987,6 +4000,13 @@ const schema = {
       resolver: generateIdResolverSingle({ foreignCollectionName: "Users", fieldName: "rejectedByUserId" }),
     },
   },
+  rejectionConversationId: {
+    database: {
+      type: "VARCHAR(27)",
+      foreignKey: "Conversations",
+      nullable: true,
+    },
+  },
   dialogTooltipPreview: {
     graphql: {
       outputType: "String",
@@ -4190,10 +4210,7 @@ const schema = {
     },
     graphql: {
       outputType: "[String!]!",
-      inputType: "[String!]",
       canRead: ["guests"],
-      canUpdate: ["members", "alignmentForum", "alignmentForumAdmins"],
-      canCreate: ["members", "sunshineRegiment", "admins"],
       onCreate: arrayOfForeignKeysOnCreate,
       validation: {
         optional: true,

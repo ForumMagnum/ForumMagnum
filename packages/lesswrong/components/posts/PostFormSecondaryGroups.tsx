@@ -1,7 +1,7 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { useForumType } from '@/components/hooks/useForumType';
 import { MODERATION_GUIDELINES_OPTIONS, postStatusLabels } from "@/lib/collections/posts/constants";
-import { EditablePost, postCanEditHideCommentKarma, PostSubmitMeta, userCanEditCoauthors, userPassesCrosspostingKarmaThreshold } from "@/lib/collections/posts/helpers";
+import { EditablePost, postCanEditHideCommentKarma, PostSubmitMeta, userPassesCrosspostingKarmaThreshold } from "@/lib/collections/posts/helpers";
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import { fmCrosspostBaseUrlSetting, fmCrosspostSiteNameSetting, isEAForum } from "@/lib/instanceSettings";
 import { getVotingSystems } from "@/lib/voting/getVotingSystem";
@@ -23,6 +23,7 @@ import { commentBodyStyles } from "@/themes/stylePiping";
 import LWTooltip from "../common/LWTooltip";
 import { userCanCommentLock } from "@/lib/collections/users/helpers";
 import { TypedReactFormApi } from "../tanstack-form-components/BaseAppForm";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
   root: {
@@ -34,7 +35,7 @@ const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
     flexWrap: "wrap",
     width: "100%",
     gap: 4,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       gap: 4,
     },
   },
@@ -47,7 +48,7 @@ const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
     flexGrow: 1,
     textAlign: "center",
     border: theme.palette.border.grey300,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: 6,
     },
     borderRadius: 2,
@@ -72,7 +73,7 @@ const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
     width: "100%",
     ...commentBodyStyles(theme),
     marginTop: 4,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 4,
     },
   },
@@ -157,7 +158,6 @@ const PostFormSecondaryGroups = ({
   const isDialogue = !!initialData.collabEditorDialogue;
 
   const isAdminOrMod = userIsAdminOrMod(currentUser);
-  const canEditCoauthors = userCanEditCoauthors(currentUser);
   const canSeeHighlight = isAdminOrMod; // same condition as render guard
   const canSeeAdmin = isAdminOrMod;
   const canSeeAudio = userIsAdmin(currentUser) || userIsMemberOf(currentUser, 'podcasters');
@@ -185,8 +185,6 @@ const PostFormSecondaryGroups = ({
     switch (group.label) {
       case 'Tags':
         return canSeeTags;
-      case 'Coauthors':
-        return canEditCoauthors;
       case 'Link Preview':
         return canSeeSocialPreview;
       case 'Admin':
@@ -234,7 +232,7 @@ const PostFormSecondaryGroups = ({
           </form.Field>
       </div>}
 
-        {expandedFormGroup === 'Coauthors' && userCanEditCoauthors(currentUser) && <div className={classes.formGroup}>
+        {expandedFormGroup === 'Coauthors' && <div className={classes.formGroup}>
           <h3 className={classes.formGroupTitle}>Co-Authors</h3>
             <form.Field name="coauthorUserIds">
               {(field) => (

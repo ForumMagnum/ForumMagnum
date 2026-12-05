@@ -4,6 +4,7 @@ import { FeedCommentMetaInfo, FeedItemDisplayStatus } from "./ultraFeedTypes";
 import { UltraFeedSettingsType } from "./ultraFeedSettingsTypes";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import classNames from "classnames";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("UltraFeedThreadCommentsList", (theme: ThemeType) => ({
   commentItem: {
@@ -14,7 +15,7 @@ const styles = defineStyles("UltraFeedThreadCommentsList", (theme: ThemeType) =>
     },
   },
   readItem: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       borderLeft: theme.palette.border.readUltraFeedBorder,
       borderRight: theme.palette.border.readUltraFeedBorder,
     },
@@ -23,7 +24,7 @@ const styles = defineStyles("UltraFeedThreadCommentsList", (theme: ThemeType) =>
     borderBottom: theme.palette.border.itemSeparatorBottom,
   },
   firstItemRead: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       '&:first-child': {
         borderTop: theme.palette.border.readUltraFeedBorder
       },

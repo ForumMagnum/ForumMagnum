@@ -1,7 +1,9 @@
 import { getForumTypeForPage } from "@/server/utils/pageUtil";
 import React from "react";
-import AllPostsPage from '@/components/posts/AllPostsPage';
-import { getDefaultMetadata, getMetadataDescriptionFields, getPageTitleFields } from "@/server/pageMetadata/sharedMetadata";
+import AllPostsRoute from './AllPostsRoute';
+import PermanentRedirect from '@/components/common/PermanentRedirect';
+import { getAllPostsRedirectUrl } from '@/components/posts/allPostsQueryParams';
+import { getDefaultMetadata, getMetadataDescriptionFields, getPageTitleFields, getResolverContextForGenerateMetadata } from "@/server/pageMetadata/sharedMetadata";
 import type { Metadata } from "next";
 import merge from "lodash/merge";
 import { siteNameWithArticleSetting } from "@/lib/instanceSettings";
@@ -26,8 +28,18 @@ assertRouteAttributes("/allPosts", {
   hasMarkdownVersion: false,
 });
 
-export default function Page() {
+export default async function Page({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const searchParamValues = await searchParams;
+  const { currentUser } = await getResolverContextForGenerateMetadata(searchParamValues);
+  const redirectUrl = getAllPostsRedirectUrl(searchParamValues, currentUser);
+  if (redirectUrl) {
+    return <RouteRoot delayedStatusCode>
+      <PermanentRedirect url={redirectUrl} />
+    </RouteRoot>;
+  }
   return <RouteRoot>
-    <AllPostsPage />
+    <AllPostsRoute />
   </RouteRoot>;
 }

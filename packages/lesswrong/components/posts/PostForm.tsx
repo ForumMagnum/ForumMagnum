@@ -1,4 +1,4 @@
-import { EditablePost, PostSubmitMeta, userCanEditCoauthors, canUserEditPostMetadata, detectLinkpost } from "@/lib/collections/posts/helpers";
+import { EditablePost, PostSubmitMeta, canUserEditPostMetadata, detectLinkpost } from "@/lib/collections/posts/helpers";
 import { userGetProfileUrl } from "@/lib/collections/users/helpers";
 import { Link } from "@/lib/reactRouterWrapper";
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
@@ -27,6 +27,7 @@ import ForumIcon from "../common/ForumIcon";
 import { useMutation } from "@apollo/client/react";
 import EditorSettingsSidebar from "./EditorSettingsSidebar";
 import MobileEditorBottomBar from "./MobileEditorBottomBar";
+import UnanchoredCommentsBadge from "./UnanchoredCommentsBadge";
 import { useIsAboveBreakpoint } from "../hooks/useScreenWidth";
 import { localGroupTypeFormOptions } from "@/lib/collections/localgroups/groupTypes";
 import { isClient } from "@/lib/executionEnvironment";
@@ -43,6 +44,7 @@ import { LW_POST_TITLE_FONT_SIZE } from "../posts/PostsPage/PostsPageTitle";
 import CollabEditorPermissionsNotices from "../editor/CollabEditorPermissionsNotices";
 import { gql } from "@/lib/generated/gql-codegen";
 import type { EditorTypeString } from "../editor/Editor";
+import { breakpoints } from "@/lib/breakpoints";
 
 const PostsEditMutationFragmentUpdateMutation = gql(`
   mutation updatePostPostForm($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -87,7 +89,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     alignItems: "center",
     gap: 10,
     transition: "top 0.2s ease-in-out",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },
@@ -118,6 +120,10 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     borderColor: theme.palette.greyAlpha(0.34),
     background: theme.palette.background.pageActiveAreaBackground,
     boxShadow: `0 0 0 1px ${theme.palette.greyAlpha(0.08)} inset`,
+  },
+  commentsButton: {
+    // Positioning context for UnanchoredCommentsBadge
+    position: "relative",
   },
   iconButtonDisconnected: {
     borderColor: theme.palette.warning.main,
@@ -398,7 +404,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     marginBottom: 0,
   },
   mobileBottomPadding: {
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       paddingBottom: 72,
     },
   },
@@ -443,9 +449,11 @@ const PostForm = ({
   const [sidebarPanel, setSidebarPanel] = useState<"publish" | "settings" | "sharing" | null>(null);
   const [showComments, setShowComments] = useState(false);
   const [commentCount, setCommentCount] = useState(0);
+  const [unanchoredCommentCount, setUnanchoredCommentCount] = useState(0);
   const [showCoauthorSearch, setShowCoauthorSearch] = useState(false);
   const [editingLinkpostUrl, setEditingLinkpostUrl] = useState(false);
-  const [linkpostUrlDraft, setLinkpostUrlDraft] = useState("");
+  const [linkpostUrlBeforeEdit, setLinkpostUrlBeforeEdit] = useState("");
+  const [isMajorUpdate, setIsMajorUpdate] = useState(false);
 
   const accessLevel = (initialData.myEditorAccess ?? "edit") as CollaborativeEditingAccessLevel;
   const canEdit = accessLevelCan(accessLevel, "edit") || !!currentUser?.isAdmin;
@@ -531,6 +539,10 @@ const PostForm = ({
           }
           result = data.createPost.data;
         } else {
+          const publishAsMajorUpdate = isMajorUpdate && !formApi.state.values.draft;
+          if (publishAsMajorUpdate) {
+            formApi.setFieldValue('contents', (contents) => contents && { ...contents, updateType: 'major' });
+          }
           const updatedFields = getUpdatedFieldValues(formApi, ['contents', 'customHighlight', 'moderationGuidelines']);
           const { data } = await mutate({
             variables: {
@@ -542,6 +554,9 @@ const PostForm = ({
             throw new Error('Failed to update post');
           }
           result = data.updatePost.data;
+          if (publishAsMajorUpdate) {
+            setIsMajorUpdate(false);
+          }
         }
 
         onSuccessCallback.current?.(result, meta);
@@ -570,7 +585,8 @@ const PostForm = ({
 
   const inlineCommentsContext = useMemo(() => ({
     showComments, setShowComments, commentCount, setCommentCount,
-  }), [showComments, commentCount]);
+    unanchoredCommentCount, setUnanchoredCommentCount,
+  }), [showComments, commentCount, unanchoredCommentCount]);
 
   if (formType === 'edit' && !initialData) {
     return <Error404 />;
@@ -633,10 +649,16 @@ const PostForm = ({
           </button>
           </LWTooltip>
         </>}
-        {(commentCount > 0 || showComments) && <LWTooltip title="Comments" placement="left">
+        {(commentCount > 0 || showComments) && <LWTooltip
+          title={unanchoredCommentCount > 0
+            ? `Comments (${unanchoredCommentCount} not attached to any text)`
+            : "Comments"
+          }
+          placement="left"
+        >
         <button
           type="button"
-          className={classNames(classes.iconButton, showComments && classes.iconButtonActive)}
+          className={classNames(classes.iconButton, classes.commentsButton, showComments && classes.iconButtonActive)}
           title={showComments ? "Hide comments" : "Show comments"}
           onClick={() => {
             setSidebarPanel(null);
@@ -644,6 +666,7 @@ const PostForm = ({
           }}
         >
           <ForumIcon icon="Comment" className={classes.icon} />
+          <UnanchoredCommentsBadge />
         </button>
         </LWTooltip>}
         {editorType === "lexical" && (
@@ -724,7 +747,7 @@ const PostForm = ({
                       }}>&times;</span>}
                     </span>
                   ))}
-                  {canEditMetadata && userCanEditCoauthors(currentUser) && (
+                  {canEditMetadata && (
                     <LWTooltip title="Add co-author">
                       <button
                         type="button"
@@ -766,7 +789,7 @@ const PostForm = ({
                         className={classes.linkpostEditIcon}
                         title="Edit linkpost URL"
                         onClick={() => {
-                          setLinkpostUrlDraft(url || "");
+                          setLinkpostUrlBeforeEdit(url);
                           setEditingLinkpostUrl(true);
                         }}
                       >
@@ -776,7 +799,7 @@ const PostForm = ({
                   );
                 }
 
-                if (isLinkpost && editingLinkpostUrl) {
+                if (isLinkpost) {
                   // Show "Linkpost for" label + inline input
                   return (
                     <span className={classes.linkpostInputWrapper}>
@@ -796,33 +819,38 @@ const PostForm = ({
                         type="url"
                         className={classes.linkpostInput}
                         placeholder="url"
-                        value={linkpostUrlDraft}
-                        onChange={(e) => setLinkpostUrlDraft(e.target.value)}
+                        value={url ?? ""}
+                        onFocus={() => {
+                          if (!editingLinkpostUrl) {
+                            setLinkpostUrlBeforeEdit(url ?? "");
+                            setEditingLinkpostUrl(true);
+                          }
+                        }}
+                        onChange={(e) => form.setFieldValue("url", e.target.value.trim())}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.preventDefault();
-                            if (linkpostUrlDraft.trim()) {
-                              form.setFieldValue("url", linkpostUrlDraft.trim());
+                            if (url) {
                               setEditingLinkpostUrl(false);
                             }
                           } else if (e.key === "Escape") {
-                            if (url) {
-                              setEditingLinkpostUrl(false);
+                            if (linkpostUrlBeforeEdit) {
+                              form.setFieldValue("url", linkpostUrlBeforeEdit);
                             } else {
                               form.setFieldValue("postCategory", "post");
-                              setEditingLinkpostUrl(false);
+                              form.setFieldValue("url", "");
                             }
+                            setEditingLinkpostUrl(false);
                           }
                         }}
-                        autoFocus
+                        autoFocus={editingLinkpostUrl}
                       />
                       <button
                         type="button"
                         className={classes.linkpostConfirmButton}
                         title="Confirm URL"
                         onClick={() => {
-                          if (linkpostUrlDraft.trim()) {
-                            form.setFieldValue("url", linkpostUrlDraft.trim());
+                          if (url) {
                             setEditingLinkpostUrl(false);
                           }
                         }}
@@ -845,29 +873,19 @@ const PostForm = ({
                   );
                 }
 
-                // Show toggle button (no URL set, not editing)
                 return (
-                  <LWTooltip title={isLinkpost ? "Remove linkpost" : "Make this a linkpost"}>
+                  <LWTooltip title="Make this a linkpost">
                     <button
                       type="button"
-                      className={classNames(
-                        classes.linkpostToggle,
-                        isLinkpost && classes.linkpostToggleActive,
-                      )}
-                      aria-label={isLinkpost ? "Remove linkpost" : "Make this a linkpost"}
+                      className={classes.linkpostToggle}
+                      aria-label="Make this a linkpost"
                       onClick={() => {
-                        if (isLinkpost) {
-                          form.setFieldValue("postCategory", "post");
-                          form.setFieldValue("url", "");
-                          setEditingLinkpostUrl(false);
-                        } else {
-                          form.setFieldValue("postCategory", "linkpost");
-                          setLinkpostUrlDraft("");
-                          setEditingLinkpostUrl(true);
-                        }
+                        form.setFieldValue("postCategory", "linkpost");
+                        setLinkpostUrlBeforeEdit("");
+                        setEditingLinkpostUrl(true);
                       }}
                     >
-                      {isLinkpost ? "Linkpost" : "+ Linkpost"}
+                      + Linkpost
                     </button>
                   </LWTooltip>
                 );
@@ -1127,6 +1145,8 @@ const PostForm = ({
           addOnSuccessCallbackCustom={addOnSuccessCallbackCustomHighlight}
           addOnSubmitCallbackModerationGuidelines={addOnSubmitCallbackModerationGuidelines}
           addOnSuccessCallbackModerationGuidelines={addOnSuccessCallbackModerationGuidelines}
+          isMajorUpdate={isMajorUpdate}
+          setIsMajorUpdate={setIsMajorUpdate}
         />,
         sidebarPortalTarget
       )}
@@ -1150,6 +1170,8 @@ const PostForm = ({
         addOnSuccessCallbackCustom={addOnSuccessCallbackCustomHighlight}
         addOnSubmitCallbackModerationGuidelines={addOnSubmitCallbackModerationGuidelines}
         addOnSuccessCallbackModerationGuidelines={addOnSuccessCallbackModerationGuidelines}
+        isMajorUpdate={isMajorUpdate}
+        setIsMajorUpdate={setIsMajorUpdate}
       />}
     </form>
     </InlineCommentsPanelContext.Provider>

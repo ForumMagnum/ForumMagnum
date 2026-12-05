@@ -73,6 +73,7 @@ export async function createRevision({ data }: { data: CreateRevisionOptions }, 
   const isAdmin = isAdminOption ?? user.isAdmin;
 
   const normalizedOriginalContents = normalizeOriginalContents(revisionFields.originalContents);
+  if (normalizedOriginalContents.type === "draftJS") throw new Error("Can't build new revisions in draftJS format")
   const readerVisibleData = dataWithDiscardedSuggestions ?? normalizedOriginalContents.data
   const html = await dataToHTML(readerVisibleData, normalizedOriginalContents.type, context, { sanitize: !isAdmin || normalizedOriginalContents.type !== "html" })
   const wordCount = await dataToWordCount(readerVisibleData, normalizedOriginalContents.type, context)

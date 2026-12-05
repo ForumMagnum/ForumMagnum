@@ -305,6 +305,9 @@ export const routeTrie = {
             },
             "replyToComment": {
               "hasRoute": true
+            },
+            "resolveCommentThread": {
+              "hasRoute": true
             }
           },
           "lowerCase": {
@@ -318,7 +321,8 @@ export const routeTrie = {
             "ping": "ping",
             "replacetext": "replaceText",
             "replacewidget": "replaceWidget",
-            "replytocomment": "replyToComment"
+            "replytocomment": "replyToComment",
+            "resolvecommentthread": "resolveCommentThread"
           }
         },
         "autocomplete": {
@@ -385,9 +389,6 @@ export const routeTrie = {
             "update-user-activities": "update-user-activities"
           }
         },
-        "dropAndCreatePg": {
-          "hasRoute": true
-        },
         "getLlmFeedback": {
           "hasRoute": true
         },
@@ -412,6 +413,19 @@ export const routeTrie = {
           },
           "hasRoute": true
         },
+        "llmRuns": {
+          "staticChildren": {
+            "run": {
+              "hasRoute": true
+            }
+          },
+          "lowerCase": {
+            "run": "run"
+          }
+        },
+        "mathImage": {
+          "hasRoute": true
+        },
         "mcp": {
           "hasRoute": true
         },
@@ -419,9 +433,6 @@ export const routeTrie = {
           "hasRoute": true
         },
         "notificationEvents": {
-          "hasRoute": true
-        },
-        "quit": {
           "hasRoute": true
         },
         "registerClientId": {
@@ -652,15 +663,15 @@ export const routeTrie = {
         "autocomplete": "autocomplete",
         "autocomplete405b": "autocomplete405b",
         "cron": "cron",
-        "dropandcreatepg": "dropAndCreatePg",
         "getllmfeedback": "getLlmFeedback",
         "health": "health",
         "homedesignchat": "homeDesignChat",
         "homedesigns": "homeDesigns",
+        "llmruns": "llmRuns",
+        "mathimage": "mathImage",
         "mcp": "mcp",
         "notificationcount": "notificationCount",
         "notificationevents": "notificationEvents",
-        "quit": "quit",
         "registerclientid": "registerClientId",
         "research": "research",
         "search": "search",
@@ -837,11 +848,17 @@ export const routeTrie = {
     "contact": {
       "hasPage": true
     },
+    "contentForYou": {
+      "hasPage": true
+    },
     "crosspostLogin": {
       "hasPage": true
     },
     "debug": {
       "staticChildren": {
+        "digestEmailPreview": {
+          "hasPage": true
+        },
         "emailHistory": {
           "hasPage": true
         },
@@ -859,6 +876,7 @@ export const routeTrie = {
         }
       },
       "lowerCase": {
+        "digestemailpreview": "digestEmailPreview",
         "emailhistory": "emailHistory",
         "linkpreview": "linkPreview",
         "markdownapi": "markdownApi",
@@ -985,7 +1003,24 @@ export const routeTrie = {
     "library": {
       "hasPage": true
     },
+    "llmModels": {
+      "hasPage": true
+    },
+    "llmReplies": {
+      "hasPage": true
+    },
+    "llmRuns": {
+      "dynamicChild": {
+        "paramName": "runId",
+        "child": {
+          "hasPage": true
+        }
+      }
+    },
     "login": {
+      "hasPage": true
+    },
+    "loginNotice": {
       "hasPage": true
     },
     "logout": {
@@ -1100,9 +1135,6 @@ export const routeTrie = {
         "token": "token"
       }
     },
-    "out": {
-      "hasRoute": true
-    },
     "pastEvents": {
       "hasPage": true
     },
@@ -1207,6 +1239,9 @@ export const routeTrie = {
       "hasPage": true
     },
     "recommendations": {
+      "hasPage": true
+    },
+    "rejection-review": {
       "hasPage": true
     },
     "research": {
@@ -1462,6 +1497,7 @@ export const routeTrie = {
     "community": "community",
     "compare": "compare",
     "contact": "contact",
+    "contentforyou": "contentForYou",
     "crosspostlogin": "crosspostLogin",
     "debug": "debug",
     "dialogues": "dialogues",
@@ -1487,7 +1523,11 @@ export const routeTrie = {
     "item": "item",
     "leaderboard": "leaderboard",
     "library": "library",
+    "llmmodels": "llmModels",
+    "llmreplies": "llmReplies",
+    "llmruns": "llmRuns",
     "login": "login",
+    "loginnotice": "loginNotice",
     "logout": "logout",
     "lw": "lw",
     "meetups": "meetups",
@@ -1501,7 +1541,6 @@ export const routeTrie = {
     "nominations": "nominations",
     "notifications": "notifications",
     "oauth": "oauth",
-    "out": "out",
     "pastevents": "pastEvents",
     "payments": "payments",
     "petrov": "petrov",
@@ -1515,6 +1554,7 @@ export const routeTrie = {
     "quicktakes": "quicktakes",
     "rationality": "rationality",
     "recommendations": "recommendations",
+    "rejection-review": "rejection-review",
     "research": "research",
     "resendverificationemail": "resendVerificationEmail",
     "resetpassword": "resetPassword",

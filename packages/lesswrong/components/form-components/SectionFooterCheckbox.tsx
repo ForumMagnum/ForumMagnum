@@ -5,6 +5,7 @@ import type { Placement as PopperPlacementType } from "popper.js"
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SectionFooterCheckbox", (theme: ThemeType) => ({
   root: {
@@ -13,7 +14,7 @@ const styles = defineStyles("SectionFooterCheckbox", (theme: ThemeType) => ({
     ...theme.typography.body2,
     display: "flex",
     alignItems: "center",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flex: `1 0 100%`,
       order: 0
     }

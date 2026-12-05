@@ -36,7 +36,7 @@ import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from
 import {Doc} from 'yjs';
 import * as Y from 'yjs';
 import {$generateHtmlFromNodes, $generateNodesFromDOM} from '@lexical/html';
-import {$getRoot, $insertNodes, EditorState} from 'lexical';
+import {$getRoot, $insertNodes, EditorState, HISTORY_MERGE_TAG, LexicalEditor} from 'lexical';
 import { CodeBlockPlugin } from '../editor/lexicalPlugins/codeBlock/CodeBlockPlugin';
 import TablesPlugin from '../editor/lexicalPlugins/tables/TablesPlugin';
 
@@ -68,7 +68,7 @@ import ContextMenuPlugin from './plugins/ContextMenuPlugin';
 import DateTimePlugin from './plugins/DateTimePlugin';
 import DragDropPaste from './plugins/DragDropPastePlugin';
 // import EmojiPickerPlugin from './plugins/EmojiPickerPlugin';
-import { MathPlugin } from '../editor/lexicalPlugins/math/MathPlugin';
+import { MATH_EQUATION_EDIT_TAG, MathPlugin } from '../editor/lexicalPlugins/math/MathPlugin';
 import ExcalidrawPlugin from './plugins/ExcalidrawPlugin';
 import FigmaPlugin from './plugins/FigmaPlugin';
 import FloatingLinkEditorPlugin from './plugins/FloatingLinkEditorPlugin';
@@ -125,6 +125,7 @@ import { EditorUserMode, getDefaultEditorUserMode, type EditorUserModeType } fro
 import { SET_USER_MODE_COMMAND } from '../editor/lexicalPlugins/suggestedEdits/Commands';
 import BlockCursorNavigationPlugin from '../editor/lexicalPlugins/blockCursorNavigation/BlockCursorNavigationPlugin';
 import { SideCommentsPlugin } from '../editor/lexicalPlugins/sideComments/SideCommentsPlugin';
+import { CommentThreadPopoverPlugin } from '../editor/lexicalPlugins/sideComments/CommentThreadPopoverPlugin';
 import { useLexicalEditorContext } from '../editor/LexicalEditorContext';
 import HorizontalRuleEnterPlugin from '../editor/lexicalPlugins/horizontalRuleEnter';
 import InlineCodeEscapePlugin from '../editor/lexicalPlugins/inlineCodeEscape';
@@ -393,9 +394,13 @@ const styles = defineStyles('LexicalEditor', (theme: ThemeType) => ({
         outlineOffset: '-2px',
       },
     },
+    // The suggestion marker is an empty inline element, so an otherwise-empty
+    // paragraph would collapse to zero height; keep it at least one line tall.
+    // This must be a min-height rather than a fixed height, or text wrapping
+    // onto a second line would overflow onto the blocks below it.
     '& p:has(> ins.block-type-change.target-paragraph)': {
       background: theme.palette.background.diffInserted,
-      height: '26px',
+      minHeight: '1lh',
     },
     // Split suggestion: show two horizontal lines stretching from the end
     // of the text to the right edge of the paragraph, indicating where the
@@ -837,6 +842,15 @@ export default function Editor({
     allowExplicitCallAfterUnmount: false,
   });
 
+  const handleEditorUpdate = useCallback((editorState: EditorState, _editor: LexicalEditor, tags: Set<string>) => {
+    if (tags.has(HISTORY_MERGE_TAG) && !tags.has(MATH_EQUATION_EDIT_TAG)) return;
+    if (isCollab) {
+      debouncedOnChange(editorState);
+    } else {
+      onChange(editorState);
+    }
+  }, [isCollab, debouncedOnChange, onChange]);
+
   return (
     <>
       {isRichText && (
@@ -867,7 +881,7 @@ export default function Editor({
         <CodeBlockPlugin editor={editor} />
         {selectionAlwaysOnDisplay && <SelectionAlwaysOnDisplay />}
         <ClearEditorPlugin />
-        {!disableComponentPicker && <ComponentPickerPlugin />}
+        {!disableComponentPicker && <ComponentPickerPlugin isSuggestionMode={isSuggestionMode} />}
         {/* <EmojiPickerPlugin /> */}
         <AutoEmbedPlugin />
         <HashtagPlugin />
@@ -885,6 +899,7 @@ export default function Editor({
                   <>
                     <CommentPlugin />
                     {showPostCommentFeatures && <SideCommentsPlugin />}
+                    {showPostCommentFeatures && <CommentThreadPopoverPlugin />}
                   </>
                 )}
               <SuggestedEditsPlugin
@@ -951,7 +966,13 @@ export default function Editor({
             />
             {onChangeHtml && (
               <OnChangePlugin
-                onChange={isCollab ? debouncedOnChange : onChange}
+                // Don't report cursor moves, which don't change the contents.
+                // When collaborating, keep reporting them: the first sync isn't
+                // reported (the editor was empty before it), and a click is
+                // what then updated the contents the form submits.
+                ignoreSelectionChange={!isCollab}
+                ignoreHistoryMergeTagChange={false}
+                onChange={handleEditorUpdate}
               />
             )}
             <MarkdownShortcutPlugin />
@@ -966,7 +987,6 @@ export default function Editor({
               hasNestedTables={hasNestedTables}
             />
             <TablesPlugin />
-            <TableCellResizer />
             <TableScrollShadowPlugin />
             <ImagesPlugin />
             <LinkPlugin hasLinkAttributes={hasLinkAttributes} />
@@ -1011,6 +1031,7 @@ export default function Editor({
             {children}
             {floatingAnchorElem && (
               <>
+                {!isSuggestionMode && <TableCellResizer anchorElem={floatingAnchorElem} />}
                 <FloatingLinkEditorPlugin
                   anchorElem={floatingAnchorElem}
                   isLinkEditMode={isLinkEditMode}

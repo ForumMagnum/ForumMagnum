@@ -3,7 +3,7 @@
 // Import needed to get the database settings from the window on the client
 import '@/client/publicSettings';
 
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import CookiesProvider from "@/lib/vendor/react-cookie/CookiesProvider";
 import { ABTestGroupsUsedContext, RelevantTestGroupAllocation } from '@/components/common/sharedContexts';
 import { ThemeContextProvider } from '@/components/themes/ThemeContextProvider';
@@ -11,6 +11,7 @@ import { LocationContext, NavigationContext, SubscribeLocationContext } from '@/
 import { parsePath } from '@/lib/routeChecks/parseRoute';
 import { MessageContextProvider } from '@/components/layout/FlashMessages';
 import { UserContextProvider } from '../common/withUser';
+import { FilterSettingsContextProvider } from '@/components/hooks/useFilterSettings';
 import { usePathname, useRouter, useSearchParams, useParams } from 'next/navigation';
 import Layout from '@/components/layout/Layout';
 import { HelmetProvider } from 'react-helmet-async';
@@ -148,10 +149,10 @@ const ClientAppGenerator = ({ abTestGroupsUsed, requestId, forumType, ssrTimezon
 }) => {
   return <ForumTypeProvider forumType={forumType}>
     <TimeProvider>
-      <Suspense>
-        <ApolloWrapper requestId={requestId}>
-          <CookiesProvider>
-            <UserContextProvider>
+      <ApolloWrapper requestId={requestId}>
+        <CookiesProvider>
+          <UserContextProvider>
+            <FilterSettingsContextProvider>
               <ThemeContextProvider>
                 <ABTestGroupsUsedContext.Provider value={abTestGroupsUsed}>
                   <HelmetProvider>
@@ -167,10 +168,10 @@ const ClientAppGenerator = ({ abTestGroupsUsed, requestId, forumType, ssrTimezon
                   </HelmetProvider>
                 </ABTestGroupsUsedContext.Provider>
               </ThemeContextProvider>
-            </UserContextProvider>
-          </CookiesProvider>
-        </ApolloWrapper>
-      </Suspense>
+            </FilterSettingsContextProvider>
+          </UserContextProvider>
+        </CookiesProvider>
+      </ApolloWrapper>
     </TimeProvider>
   </ForumTypeProvider>
 };

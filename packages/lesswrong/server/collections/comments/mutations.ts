@@ -1,13 +1,13 @@
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import { invalidatePostPageCache } from '@/server/postPageCache/invalidatePostPageCache';
 import schema from "@/lib/collections/comments/newSchema";
-import { getAuthorCommentBanMessage, getAuthorCommentBanReason, userIsAllowedToComment } from "@/lib/collections/users/helpers";
+import { userIsAllowedToComment } from "@/lib/collections/users/helpers";
 import { isElasticEnabled } from "@/lib/instanceSettings";
 import { captureException } from "@/lib/sentryWrapper";
 import { sanitizeRejectionReason } from "@/lib/utils/sanitize";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { userCanDo, userOwns } from "@/lib/vulcan-users/permissions";
-import { addReferrerToComment, assignPostVersion, commentsAlignmentEdit, commentsAlignmentNew, commentsEditSoftDeleteCallback, commentsNewNotifications, commentsNewOperations, commentsNewUserApprovedStatus, commentsPublishedNotifications, createShortformPost, handleReplyToAnswer, lwCommentsNewUpvoteOwnComment, maybeCreateAutomatedContentEvaluationForComment, moveToAnswers, newCommentsEmptyCheck, newCommentsRateLimit, newCommentTriggerReview, handleDraftState, setTopLevelCommentId, trackCommentRateLimitHit, updateDescendentCommentCountsOnCreate, updateDescendentCommentCountsOnEdit, updatePostLastCommentPromotedAt, updateUserNotesOnCommentRejection, validateDeleteOperations } from "@/server/callbacks/commentCallbackFunctions";
+import { addReferrerToComment, applyQuickTakeAutoTags, assignPostVersion, commentsAlignmentEdit, commentsAlignmentNew, commentsEditSoftDeleteCallback, commentsNewNotifications, commentsNewOperations, commentsNewUserApprovedStatus, commentsPublishedNotifications, createShortformPost, handleReplyToAnswer, lwCommentsNewUpvoteOwnComment, maybeCreateAutomatedContentEvaluationForComment, moveToAnswers, newCommentsEmptyCheck, commentsRateLimit, newCommentTriggerReview, handleDraftState, setTopLevelCommentId, trackCommentRateLimitHit, updateDescendentCommentCountsOnCreate, updateDescendentCommentCountsOnEdit, updatePostLastCommentPromotedAt, updateUserNotesOnCommentRejection, validateDeleteOperations } from "@/server/callbacks/commentCallbackFunctions";
 import { updateCountOfReferencesOnOtherCollectionsAfterCreate, updateCountOfReferencesOnOtherCollectionsAfterUpdate } from "@/server/callbacks/countOfReferenceCallbacks";
 import { sendAlignmentSubmissionApprovalNotifications } from "@/server/callbacks/sharedCallbackFunctions";
 import { getIdForNewDocument, createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, runInitialRevisionCallbacks, notifyUsersOfPingbackMentions } from "@/server/editor/make_editable_callbacks";
@@ -15,6 +15,7 @@ import { logFieldChanges } from "@/server/fieldChanges";
 import { elasticSyncDocument } from "@/server/search/elastic/elasticCallbacks";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { updateCommentEmbeddings } from "@/server/voyage/client";
+import { assertLlmMentionAllowed, assertSubmittedLlmMentionAllowed, startLlmReplyForComment } from "@/server/llmReplies/startLlmReplies";
 import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { makeGqlCreateMutation, makeGqlUpdateMutation } from "@/server/vulcan-lib/apollo-server/helpers";
 import { getLegacyCreateCallbackProps, getLegacyUpdateCallbackProps, insertAndReturnCreateAfterProps, runFieldOnCreateCallbacks, runFieldOnUpdateCallbacks, updateAndReturnDocument, assignUserIdToData, dataToModifier, modifierToData } from '@/server/vulcan-lib/mutators';
@@ -61,7 +62,9 @@ async function newCheck(user: DbUser | null, document: CreateCommentDataInput | 
   await applyParentCommentContext(document, context, user);
   
   newCommentsEmptyCheck(document);
-  await newCommentsRateLimit(document, user, context);
+  if (!document.draft) {
+    await commentsRateLimit(document.postId ?? null, user, context);
+  }
 
   if (!document.postId) return userCanDo(user, 'comments.new')
   const post = await context.loaders.Posts.load(document.postId)
@@ -69,26 +72,24 @@ async function newCheck(user: DbUser | null, document: CreateCommentDataInput | 
 
   const author = await context.loaders.Users.load(post.userId);
   const isReply = !!document.parentCommentId;
-  if (!userIsAllowedToComment(user, post, author, isReply)) {
-    const authorBanReason = getAuthorCommentBanReason(user, post, author);
-    if (authorBanReason && !userCanDo(user, `posts.moderate.all`)) {
-      throw new GraphQLError(getAuthorCommentBanMessage(authorBanReason), {
-        extensions: { noSentryCapture: true },
-      });
+  const commentingPermission = userIsAllowedToComment(user, post, author, isReply);
+  if (!commentingPermission.canComment) {
+    if (userCanDo(user, `posts.moderate.all`)) {
+      return true;
     }
-    return userCanDo(user, `posts.moderate.all`)
+    throw new GraphQLError(commentingPermission.reason, {
+      extensions: { code: "FORBIDDEN", noSentryCapture: true },
+    });
   }
 
   return userCanDo(user, 'comments.new')
 }
 
-async function editCheck(user: DbUser | null, document: DbComment | null, context: ResolverContext) {
+async function editCheck(user: DbUser | null, document: DbComment | null, context: ResolverContext, previewDocument: DbComment) {
   if (!user || !document) return false;
-  if (userCanDo(user, 'comments.alignment.move.all') ||
-      userCanDo(user, 'comments.alignment.suggest')) {
-    return true
+  if (document.draft && !previewDocument.draft) {
+    await commentsRateLimit(document.postId, user, context);
   }
-  
   return userOwns(user, document)
     ? !document.rejected && userCanDo(user, 'comments.edit.own')
     : userCanDo(user, `comments.edit.all`)
@@ -123,6 +124,10 @@ export async function createComment({ data }: CreateCommentInput, context: Resol
   data = addReferrerToComment(data, callbackProps) ?? data;
   data = await handleReplyToAnswer(data, callbackProps);
   data = await setTopLevelCommentId(data, callbackProps);  
+
+  if (!data.draft) {
+    await assertSubmittedLlmMentionAllowed(data.postId ?? null, data.contents?.originalContents, context);
+  }
 
   data = await createInitialRevisionsForEditableFields({
     documentId,
@@ -160,7 +165,9 @@ export async function createComment({ data }: CreateCommentInput, context: Resol
   };
 
   await newCommentTriggerReview(asyncProperties);
-  await trackCommentRateLimitHit(asyncProperties);
+  if (!documentWithId.draft) {
+    await trackCommentRateLimitHit(documentWithId, context);
+  }
 
   if (isElasticEnabled()) {
     backgroundTask(elasticSyncDocument('Comments', documentWithId._id));
@@ -176,12 +183,15 @@ export async function createComment({ data }: CreateCommentInput, context: Resol
 
   if (!documentWithId.draft) {
     backgroundTask(updateCommentEmbeddings(documentWithId._id, context.forumType));
+    backgroundTask(applyQuickTakeAutoTags(documentWithId, context));
   }
   backgroundTask(maybeCreateAutomatedContentEvaluationForComment(documentWithId, null, context));
 
   if (documentWithId.postId) {
     await invalidatePostPageCache(documentWithId.postId);
   }
+
+  await startLlmReplyForComment(documentWithId, context).catch(captureException);
 
   return documentWithId;
 }
@@ -211,6 +221,15 @@ export async function updateComment({ selector, data }: UpdateCommentInput, cont
   data = updatePostLastCommentPromotedAt(data, updateCallbackProperties);
   data = handleDraftState(data, updateCallbackProperties);
   data = await validateDeleteOperations(data, updateCallbackProperties);  
+
+  if (oldDocument.draft && data.draft === false) {
+    const newContents = data.contents?.originalContents;
+    if (newContents) {
+      await assertSubmittedLlmMentionAllowed(oldDocument.postId, newContents, context);
+    } else {
+      await assertLlmMentionAllowed(oldDocument.postId, oldDocument.contents?.html ?? "", context);
+    }
+  }
 
   data = await createRevisionsForEditableFields({
     docData: data,
@@ -260,6 +279,12 @@ export async function updateComment({ selector, data }: UpdateCommentInput, cont
     filterNonnull([updatedDocument.postId, oldDocument.postId]),
     { hardDelete: commentVisibilityChanged(oldDocument, updatedDocument) },
   );
+
+  if (oldDocument.draft && !updatedDocument.draft) {
+    await trackCommentRateLimitHit(updatedDocument, context);
+    await startLlmReplyForComment(updatedDocument, context).catch(captureException);
+    backgroundTask(applyQuickTakeAutoTags(updatedDocument, context));
+  }
 
   return updatedDocument;
 }

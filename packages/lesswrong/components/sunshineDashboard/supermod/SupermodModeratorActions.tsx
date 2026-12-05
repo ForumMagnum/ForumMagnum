@@ -1,27 +1,18 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ModerationPermissionButtons from './ModerationPermissionButtons';
 import ModerationActionButtons from './ModerationActionButtons';
-import ModerationSectionTitle from './ModerationSectionTitle';
+import CollapsibleSectionHeader from './CollapsibleSectionHeader';
 import ModeratorActionItem from '../ModeratorUserInfo/ModeratorActionItem';
-import ForumIcon from '@/components/common/ForumIcon';
-import { useLocalStorageState } from '@/components/hooks/useLocalStorageState';
 import { persistentDisplayedModeratorActions } from '@/lib/collections/moderatorActions/constants';
+import { getHighlightedModeratorActions, type HighlightedModeratorActions } from './highlightRules';
 import type { InboxAction } from './inboxReducer';
 import UserRateLimitItem from '../UserRateLimitItem';
 import classNames from 'classnames';
+import ModerationSidebarSection from './ModerationSidebarSection';
+import { useModeratedUserContents } from '@/components/hooks/useModeratedUserContents';
 
 const styles = defineStyles('SupermodModeratorActions', (theme: ThemeType) => ({
-  sectionTitleRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  collapseChevron: {
-    fontSize: 16,
-    color: theme.palette.grey[600],
-    cursor: 'pointer',
-  },
   modActionsColumn: {
     display: 'flex',
     flexDirection: 'column',
@@ -34,6 +25,7 @@ const styles = defineStyles('SupermodModeratorActions', (theme: ThemeType) => ({
   modActionItem: {},
   rateLimitSection: {
     display: 'flex',
+    flexDirection: 'column',
     gap: 10,
     alignItems: 'flex-start',
   },
@@ -50,37 +42,46 @@ const styles = defineStyles('SupermodModeratorActions', (theme: ThemeType) => ({
   }
 }));
 
-const SupermodModeratorActions = ({user, currentUser, addToUndoQueue, dispatch}: {
+const NO_HIGHLIGHTED_ACTIONS: HighlightedModeratorActions = new Map();
+
+const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedActions, onToggle, addToUndoQueue, dispatch}: {
   user: SunshineUsersList,
   currentUser: UsersCurrent,
+  expanded: boolean,
+  // False while another section is expanded
+  showCollapsedActions: boolean,
+  onToggle: () => void,
   addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void,
   dispatch: React.ActionDispatch<[action: InboxAction]>,
 }) => {
   const classes = useStyles(styles);
   const activeModeratorActions = user.moderatorActions?.filter(action => action.active && persistentDisplayedModeratorActions.has(action.type)) ?? [];
   const [showRateLimitForm, setShowRateLimitForm] = useState(false);
+  const { posts, comments, loading: contentsLoading } = useModeratedUserContents(user._id);
 
-  const { moderatorActionsCollapsed, setModeratorActionsCollapsed } = useLocalStorageState(
-    'moderatorActionsCollapsed',
-    (key) => `supermod_${key}`,
-    'true'
-  );
-  const isCollapsed = moderatorActionsCollapsed === 'true';
+  // Empty lists while loading would satisfy absence-based rules (e.g. Remove, Purge)
+  const highlightedActions = useMemo(() => contentsLoading
+    ? NO_HIGHLIGHTED_ACTIONS
+    : getHighlightedModeratorActions({ user, posts, comments }), [user, posts, comments, contentsLoading]);
 
   return (
-    <div>
-      <div className={classes.sectionTitleRow}>
-        <ModerationSectionTitle>Moderator Actions</ModerationSectionTitle>
-        <ForumIcon
-          icon={isCollapsed ? "ThickChevronRight" : "ThickChevronDown"}
-          className={classes.collapseChevron}
-          onClick={() => setModeratorActionsCollapsed(isCollapsed ? 'false' : 'true')}
-        />
-      </div>
-      {!isCollapsed && <>
-        <ModerationActionButtons user={user} currentUser={currentUser} addToUndoQueue={addToUndoQueue} dispatch={dispatch} />
+    <ModerationSidebarSection
+      fillsAvailableSpace={expanded}
+      withDivider={false}
+      header={<CollapsibleSectionHeader
+        title="Moderator Actions"
+        expanded={expanded}
+        minimal
+        onToggle={onToggle}
+      />}
+    >
+      {!expanded && showCollapsedActions && highlightedActions.size > 0 && (
+        <ModerationActionButtons user={user} currentUser={currentUser} addToUndoQueue={addToUndoQueue} dispatch={dispatch} highlightedActions={highlightedActions} collapsed />
+      )}
+      {expanded && <>
+        <ModerationActionButtons user={user} currentUser={currentUser} addToUndoQueue={addToUndoQueue} dispatch={dispatch} highlightedActions={highlightedActions} />
         <div className={classes.rateLimitSection}>
-          <ModerationPermissionButtons user={user} dispatch={dispatch} />
+          <ModerationPermissionButtons user={user} dispatch={dispatch} highlightedActions={highlightedActions} />
           <div
             className={classes.rateLimitButton}
             onClick={() => setShowRateLimitForm(!showRateLimitForm)}
@@ -103,10 +104,15 @@ const SupermodModeratorActions = ({user, currentUser, addToUndoQueue, dispatch}:
           (but, still rendering the list of existing rate limits whether you've expanded it or not)
         */}
         <div className={classNames({ [classes.rateLimitForm]: showRateLimitForm })}>
-          <UserRateLimitItem userId={user._id} showForm={showRateLimitForm} />
+          <UserRateLimitItem
+            userId={user._id}
+            showForm={showRateLimitForm}
+            showCustomForm
+            onCustomFormClose={() => setShowRateLimitForm(false)}
+          />
         </div>
       </>}
-    </div>
+    </ModerationSidebarSection>
   );
 }
 

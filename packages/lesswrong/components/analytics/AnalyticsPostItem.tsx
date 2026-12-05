@@ -12,6 +12,7 @@ import {
 import classNames from "classnames";
 import { defineStyles } from "../hooks/defineStyles";
 import { useStyles } from "../hooks/useStyles";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("AnalyticsPostItem", (theme: ThemeType) => ({
   root: {
@@ -21,10 +22,10 @@ const styles = defineStyles("AnalyticsPostItem", (theme: ThemeType) => ({
     display: "grid",
     gridTemplateColumns: gridColumns(mdTitleWidth),
     alignItems: "center",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       gridTemplateColumns: gridColumns(smTitleWidth),
     },
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       gridTemplateColumns: gridColumns(xsTitleWidth),
     },
   },
@@ -53,7 +54,7 @@ const styles = defineStyles("AnalyticsPostItem", (theme: ThemeType) => ({
     fontWeight: "600",
   },
   xsHide: {
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       display: "none",
     },
   },

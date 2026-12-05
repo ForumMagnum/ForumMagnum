@@ -3,6 +3,7 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { Paper } from './Paper';
 import { Typography } from "../common/Typography";
+import { breakpoints } from "@/lib/breakpoints";
 
 export const styles = defineStyles("MuiSnackbarContent", theme => {
   return {
@@ -13,12 +14,12 @@ export const styles = defineStyles("MuiSnackbarContent", theme => {
       alignItems: 'center',
       flexWrap: 'wrap',
       padding: '6px 24px',
-      [theme.breakpoints.up('md')]: {
+      [breakpoints.up('md')]: {
         minWidth: 288,
         maxWidth: 568,
         borderRadius: 4,
       },
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         flexGrow: 1,
       },
     },

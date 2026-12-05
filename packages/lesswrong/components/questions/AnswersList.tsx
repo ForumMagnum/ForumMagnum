@@ -6,11 +6,12 @@ import SectionTitle from "../common/SectionTitle";
 import AnswersSorting from "./AnswersSorting";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('AnswersList', (theme: ThemeType) => ({
   root: {
     width: 650 + (32),
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       width: "unset"
     }
   },

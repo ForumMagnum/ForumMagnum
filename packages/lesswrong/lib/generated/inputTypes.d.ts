@@ -22,10 +22,14 @@ interface Query {
   crossSiteLinkPreview: CrossSiteLinkPreviewData | null;
   ElicitBlockData: ElicitBlockData | null;
   unreadNotificationCounts: NotificationCounts;
-  NotificationDisplays: NotificationDisplaysResult | null;
+  commentNotificationFilterHistory: Array<CommentNotificationFilterFacts>;
   Lightcone2024FundraiserStripeAmounts: Array<number> | null;
   Lightcone2025FundraiserAirtableAmounts: number;
   LlmModelOptions: Array<string>;
+  narrationOptions: NarrationOptions;
+  narrationSelectableVoices: Array<NarrationVoice>;
+  narrationSegmentAudios: Array<NarrationSegmentAudio>;
+  FrontpagePostScoreBreakdown: FrontpagePostScoreBreakdown | null;
   PetrovDay2024CheckNumberOfIncoming: PetrovDay2024CheckNumberOfIncomingData | null;
   petrov2024checkIfNuked: boolean | null;
   PetrovDayCheckIfIncoming: PetrovDayCheckIfIncomingData | null;
@@ -45,6 +49,7 @@ interface Query {
   CrossedKarmaThreshold: CrossedKarmaThresholdResult | null;
   RecombeeLatestPosts: RecombeeLatestPostsResult | null;
   RecombeeHybridPosts: RecombeeHybridPostsResult | null;
+  ClassicFrontpagePosts: ClassicFrontpagePostsResult | null;
   PostsWithActiveDiscussion: PostsWithActiveDiscussionResult | null;
   PostsBySubscribedAuthors: PostsBySubscribedAuthorsResult | null;
   PostsWithApprovedJargon: PostsWithApprovedJargonResult | null;
@@ -73,6 +78,11 @@ interface Query {
   convertDocument: any;
   latestGoogleDocMetadata: any;
   moderatorViewIPAddress: ModeratorIPAddressInfo | null;
+  supermodQueueChanges: Array<SupermodQueueChange>;
+  supermodQueueSnapshotTime: Date;
+  supermodQueueUsers: MultiUserOutput;
+  moderationTemplateUsageCounts: Array<ModerationTemplateUsageCount>;
+  rejectionReview: RejectionReview;
   currentSpotlight: Spotlight | null;
   RssPostChanges: RssPostChangeInfo;
   AdminMetadata: string | null;
@@ -87,6 +97,9 @@ interface Query {
   getSequenceStats: SequenceStats | null;
   reviewPredictionPosts: Array<Post>;
   adminEmailPreviewAudience: AdminEmailAudiencePreview;
+  AiDigestEmailSamplePreview: AiDigestEmailSamplePreview;
+  aiDigestIssue: SingleAiDigestIssueOutput | null;
+  aiDigestIssues: MultiAiDigestIssueOutput | null;
   arbitalTagContentRel: SingleArbitalTagContentRelOutput | null;
   arbitalTagContentRels: MultiArbitalTagContentRelOutput | null;
   ban: SingleBanOutput | null;
@@ -128,6 +141,8 @@ interface Query {
   myHomePageDesignSummaries: Array<HomePageDesignSummary>;
   marketplaceHomePageDesigns: Array<MarketplaceHomePageDesign>;
   adminHomePageDesigns: Array<AdminHomePageDesign>;
+  rejectionAppeal: SingleRejectionAppealOutput | null;
+  rejectionAppeals: MultiRejectionAppealOutput | null;
   typoSuggestion: SingleTypoSuggestionOutput | null;
   typoSuggestions: MultiTypoSuggestionOutput | null;
   iframeWidgetSrcdoc: SingleIframeWidgetSrcdocOutput | null;
@@ -138,6 +153,8 @@ interface Query {
   lWEvents: MultiLWEventOutput | null;
   llmConversation: SingleLlmConversationOutput | null;
   llmConversations: MultiLlmConversationOutput | null;
+  llmRun: SingleLlmRunOutput | null;
+  llmRuns: MultiLlmRunOutput | null;
   localgroup: SingleLocalgroupOutput | null;
   localgroups: MultiLocalgroupOutput | null;
   message: SingleMessageOutput | null;
@@ -238,13 +255,23 @@ interface Mutation {
   MakeElicitPrediction: ElicitBlockData | null;
   MarkAllNotificationsAsRead: boolean | null;
   sendNewDialogueMessageNotification: boolean;
+  prepareNarration: NarrationScript;
+  prepareCommentNarration: NarrationScript;
+  generateNarrationSegmentAudio: NarrationSegmentAudio;
+  alignNarrationRecording: NarrationRecordingAlignment;
+  previewNarrationNamePronunciation: string;
   PetrovDayLaunchMissile: PetrovDayLaunchMissileData | null;
   submitReviewVote: Post | null;
   AddGivingSeasonHeart: Array<GivingSeasonHeart>;
   RemoveGivingSeasonHeart: Array<GivingSeasonHeart>;
   ImportGoogleDoc: Post | null;
+  setPostSuggestedForCuration: Post | null;
   alignmentComment: Comment | null;
   alignmentPost: Post | null;
+  setPostSuggestedForAlignment: Post | null;
+  setCommentSuggestedForAlignment: Comment | null;
+  reviewPostForAlignment: Post | null;
+  reviewCommentForAlignment: Comment | null;
   markConversationRead: boolean;
   sendEventTriggeredDM: boolean;
   initiateConversation: Conversation | null;
@@ -271,6 +298,7 @@ interface Mutation {
   importUrlAsDraftPost: ExternalPostImportData;
   revertTagToRevision: Tag | null;
   convertDocumentEditorType: any;
+  completeUserModeration: CompleteUserModerationResult;
   lockThread: boolean;
   unlockThread: boolean;
   rejectContentAndRemoveUserFromQueue: boolean;
@@ -279,6 +307,8 @@ interface Mutation {
   runLlmCheckForDocument: AutomatedContentEvaluation;
   runPangramOnText: PangramTextEvaluationResult;
   unlistLlmPost: boolean;
+  addModeratorNote: User | null;
+  recordModerationTemplatesUsed: boolean;
   reorderSummaries: boolean | null;
   publishAndDeDuplicateSpotlight: Spotlight | null;
   toggleBookmark: ToggleBookmarkOutput | null;
@@ -291,6 +321,7 @@ interface Mutation {
   getNewJargonTerms: Array<JargonTerm | null> | null;
   RSVPToEvent: Post | null;
   CancelRSVPToEvent: Post | null;
+  RestoreRSVPToEvent: Post | null;
   addOrUpvoteTag: TagRel | null;
   addTags: boolean | null;
   analyticsEvent: boolean | null;
@@ -305,8 +336,12 @@ interface Mutation {
   generateCoverImagesForPost: Array<ReviewWinnerArt | null> | null;
   flipSplashArtImage: boolean | null;
   upscaleReviewWinnerArt: ReviewWinnerArt | null;
+  deleteChapter: boolean;
+  moveSequencePost: boolean;
   adminSendTestEmail: AdminSendTestEmailResult;
   adminSendBulkEmail: AdminSendBulkEmailResult;
+  GenerateAiDigestIssues: Array<string>;
+  ClearAiDigestRecommendationHistory: number;
   createBook: BookOutput | null;
   updateBook: BookOutput | null;
   createChapter: ChapterOutput | null;
@@ -348,6 +383,8 @@ interface Mutation {
   updatePost: PostOutput | null;
   createRSSFeed: RSSFeedOutput | null;
   updateRSSFeed: RSSFeedOutput | null;
+  createRejectionAppeal: RejectionAppealOutput | null;
+  updateRejectionAppeal: RejectionAppealOutput | null;
   createReport: ReportOutput | null;
   updateReport: ReportOutput | null;
   updateResearchConversation: ResearchConversationOutput | null;
@@ -396,7 +433,7 @@ interface EmptyViewInput {
 
 interface EmailPreview {
   to: string | null;
-  subject: string | null;
+  subject: string;
   html: string | null;
   text: string | null;
 }
@@ -844,8 +881,57 @@ interface NotificationCounts {
   faviconBadgeNumber: number;
 }
 
-interface NotificationDisplaysResult {
-  results: Array<any>;
+interface CommentNotificationFilterFacts {
+  commentKarma: number;
+  commenterKarma: number;
+  commenterIsFollowed: boolean;
+  topLevelOnMyPost: boolean;
+  downthreadOnMyPost: boolean;
+  replyToMyComment: boolean;
+}
+
+interface NarrationVoice {
+  voiceId: string;
+  name: string;
+  description: string;
+  previewUrl: string;
+}
+
+interface NarrationModel {
+  modelId: string;
+  name: string;
+  description: string | null;
+}
+
+interface NarrationAdminOptions {
+  voices: Array<NarrationVoice>;
+  models: Array<NarrationModel>;
+}
+
+interface NarrationOptions {
+  voices: Array<NarrationVoice>;
+  adminOptions: NarrationAdminOptions | null;
+}
+
+interface NarrationVoiceChoiceInput {
+  voiceId: string;
+  modelId: string;
+}
+
+interface FrontpageScoreTerm {
+  label: string;
+  value: number;
+}
+
+interface FrontpagePostScoreBreakdown {
+  filteredScore: number;
+  additiveTerms: Array<FrontpageScoreTerm>;
+  multiplicativeTerms: Array<FrontpageScoreTerm>;
+  ageHours: number;
+  ageOffsetHours: number;
+  decayExponent: number;
+  decayDivisor: number;
+  activityFactor: number | null;
 }
 
 interface PetrovDay2024CheckNumberOfIncomingData {
@@ -978,6 +1064,10 @@ interface RecombeeLatestPostsResult {
 }
 
 interface RecombeeHybridPostsResult {
+  results: Array<RecombeeRecommendedPost>;
+}
+
+interface ClassicFrontpagePostsResult {
   results: Array<RecombeeRecommendedPost>;
 }
 
@@ -1237,6 +1327,56 @@ interface PangramTextEvaluationResult {
   pangramWindowScores: Array<PangramWindowScore> | null;
 }
 
+interface SupermodQueueChange {
+  documentId: string;
+  moderatorName: string;
+  lastChangedAt: Date;
+}
+
+interface ModerationTemplateUsageCount {
+  templateId: string;
+  count: number;
+}
+
+interface ModerationContentRejectionInput {
+  documentId: string;
+  collectionName: ContentCollectionName;
+  reason: string;
+  templateIds?: Array<string> | null;
+}
+
+interface ModerationMessageInput {
+  conversationId?: string | null;
+  contents: CreateRevisionDataInput;
+  noEmail?: boolean | null;
+}
+
+interface CompleteUserModerationInput {
+  operationId: string;
+  userId: string;
+  rejection?: ModerationContentRejectionInput | null;
+  message?: ModerationMessageInput | null;
+  disablePermissions: boolean;
+  rateLimits: Array<CreateUserRateLimitDataInput>;
+  rejectAll: boolean;
+  removeFromQueue: boolean;
+}
+
+interface CompleteUserModerationResult {
+  user: User;
+  rejectedPosts: Array<Post>;
+  rejectedComments: Array<Comment>;
+  message: Message | null;
+}
+
+interface RejectionReview {
+  post: Post | null;
+  comment: Comment | null;
+  appeal: RejectionAppeal | null;
+  reasonIds: Array<string>;
+  unavailableReason: string | null;
+}
+
 interface ToggleBookmarkInput {
   documentId: string;
   collectionName: string;
@@ -1260,6 +1400,15 @@ interface RssPostChangeInfo {
   isChanged: boolean;
   newHtml: string;
   htmlDiff: string;
+}
+
+interface RSVPInput {
+  name: string;
+  email?: string | null;
+  nonPublic?: boolean | null;
+  response: string;
+  userId?: string | null;
+  createdAt: Date;
 }
 
 interface ReviewResultsPostEntry {
@@ -1406,6 +1555,61 @@ interface AdminSendBulkEmailResult {
   batches: number;
   errors: Array<AdminSendBulkEmailError>;
   lastAfterUserId: string | null;
+}
+
+interface AiDigestToolCall {
+  toolName: string;
+  input: string;
+}
+
+interface AiDigestModelCall {
+  purpose: string;
+  modelId: string;
+  promptVersion: string;
+  systemPrompt: string;
+  prompt: string;
+  inputTokenCount: number | null;
+  outputTokenCount: number | null;
+  uncachedInputTokenCount: number | null;
+  cacheReadInputTokenCount: number | null;
+  cacheWriteInputTokenCount: number | null;
+  costUsd: number | null;
+  toolCalls: Array<AiDigestToolCall>;
+}
+
+interface AiDigestEmailSamplePreview {
+  email: EmailPreview;
+  durationMs: number;
+  calls: Array<AiDigestModelCall>;
+}
+
+interface AiDigestIssue {
+  _id: string;
+  createdAt: Date;
+  recipientId: string | null;
+  emailedAt: Date | null;
+  trigger: AiDigestIssueTrigger | null;
+  countsTowardHistory: boolean | null;
+  spec: any;
+  subject: string | null;
+}
+
+interface SingleAiDigestIssueOutput {
+  result: AiDigestIssue | null;
+}
+
+interface AiDigestIssuesRecipientIssuesInput {
+  recipientId?: string | null;
+}
+
+interface AiDigestIssueSelector {
+  default: EmptyViewInput | null;
+  recipientIssues: AiDigestIssuesRecipientIssuesInput | null;
+}
+
+interface MultiAiDigestIssueOutput {
+  results: Array<AiDigestIssue>;
+  totalCount: number | null;
 }
 
 interface ArbitalCaches {
@@ -1557,6 +1761,7 @@ interface BookmarksUserDocumentBookmarkInput {
 
 interface BookmarkSelector {
   myBookmarkedPosts: EmptyViewInput | null;
+  myBookmarkedComments: EmptyViewInput | null;
   myBookmarks: EmptyViewInput | null;
   userDocumentBookmark: BookmarksUserDocumentBookmarkInput | null;
 }
@@ -1866,6 +2071,8 @@ interface Comment {
   tagCommentType: TagCommentType;
   userId: string;
   user: User | null;
+  llmRunId: string | null;
+  llmReplyPublishedAt: Date | null;
   userIP: string | null;
   userAgent: string | null;
   referrer: string | null;
@@ -2219,8 +2426,7 @@ interface CommentsShortformFrontpageInput {
   minimumKarma?: number | null;
   authorIsUnreviewed?: boolean | null;
   maxAgeDays?: number | null;
-  showCommunity?: boolean | null;
-  relevantTagId?: string | null;
+  filterSettings?: any;
 }
 
 interface CommentsRepliesToCommentThreadInput {
@@ -2323,6 +2529,13 @@ interface CommentsModeratorCommentsInput {
   authorIsUnreviewed?: boolean | null;
 }
 
+interface CommentsLlmRepliesInput {
+  userId?: string | null;
+  commentIds?: Array<string> | null;
+  minimumKarma?: number | null;
+  authorIsUnreviewed?: boolean | null;
+}
+
 interface CommentsDebateResponsesInput {
   userId?: string | null;
   commentIds?: Array<string> | null;
@@ -2409,6 +2622,7 @@ interface CommentSelector {
   tagSubforumComments: CommentsTagSubforumCommentsInput | null;
   latestSubforumDiscussion: CommentsLatestSubforumDiscussionInput | null;
   moderatorComments: CommentsModeratorCommentsInput | null;
+  llmReplies: CommentsLlmRepliesInput | null;
   debateResponses: CommentsDebateResponsesInput | null;
   recentDebateResponses: CommentsRecentDebateResponsesInput | null;
   alignmentSuggestedComments: CommentsAlignmentSuggestedCommentsInput | null;
@@ -2440,9 +2654,14 @@ interface Conversation {
   af: boolean | null;
   messageCount: number;
   moderator: boolean | null;
+  awaitingModeratorReply: boolean | null;
+  moderatorReplyWaitingSince: Date | null;
   archivedByIds: Array<string>;
   archivedBy: Array<User>;
   latestMessage: Message | null;
+  rejectedPosts: Array<Post> | null;
+  rejectedComments: Array<Comment> | null;
+  rejectionAppeal: RejectionAppeal | null;
   hasUnreadMessages: boolean | null;
 }
 
@@ -2481,6 +2700,8 @@ interface ConversationSelector {
   moderatorConversations: ConversationsModeratorConversationsInput | null;
   userConversations: ConversationsUserConversationsInput | null;
   userConversationsAll: ConversationsUserConversationsAllInput | null;
+  teamInboxAwaitingReply: EmptyViewInput | null;
+  teamInboxDone: EmptyViewInput | null;
   userGroupUntitledConversations: ConversationsUserGroupUntitledConversationsInput | null;
 }
 
@@ -2878,6 +3099,113 @@ interface AdminHomePageDesign {
   ownerSlug: string;
 }
 
+interface LlmRunTranscriptEntry {
+  _id: string;
+  createdAt: Date;
+  llmRunId: string;
+  attempt: number;
+  index: number;
+  type: string;
+  text: string | null;
+  toolCallId: string | null;
+  toolName: string | null;
+  query: string | null;
+  url: string | null;
+  title: string | null;
+  extra: any;
+}
+
+interface NarrationImageDescription {
+  _id: string;
+  createdAt: Date;
+}
+
+interface NarrationRecordingAlignment {
+  _id: string;
+  createdAt: Date;
+  narrationRecordingId: string;
+  narrationScriptId: string;
+  timingsUrl: string | null;
+}
+
+interface NarrationRecording {
+  _id: string;
+  createdAt: Date;
+  postId: string;
+  audioUrl: string;
+  durationMs: number;
+}
+
+interface NarrationScript {
+  _id: string;
+  createdAt: Date;
+  revisionId: string;
+  preprocessorVersion: number;
+  scriptUrl: string | null;
+  segments: Array<NarrationSegment>;
+}
+
+interface NarrationSegmentAudio {
+  _id: string;
+  createdAt: Date;
+  narrationSegmentId: string;
+  userId: string | null;
+  voiceId: string;
+  modelId: string;
+  stability: number;
+  similarityBoost: number;
+  style: number;
+  speed: number;
+  audioUrl: string | null;
+  timingsUrl: string | null;
+  durationMs: number | null;
+  billedCharacters: number | null;
+  elevenLabsRequestId: string | null;
+}
+
+interface NarrationSegment {
+  _id: string;
+  createdAt: Date;
+  narrationScriptId: string;
+  segmentIndex: number;
+  startBlockIndex: number;
+  endBlockIndex: number;
+  characterCount: number;
+}
+
+interface RejectionAppeal {
+  _id: string;
+  createdAt: Date;
+  userId: string | null;
+  user: User | null;
+  postId: string | null;
+  post: Post | null;
+  commentId: string | null;
+  comment: Comment | null;
+  conversationId: string | null;
+  conversation: Conversation | null;
+  explanation: string | null;
+  reasonIds: Array<string> | null;
+  acknowledgedMisunderstandings: boolean | null;
+  status: RejectionAppealStatus | null;
+  resolvedByUserId: string | null;
+  resolvedAt: Date | null;
+}
+
+interface SingleRejectionAppealOutput {
+  result: RejectionAppeal | null;
+}
+
+interface RejectionAppealSelector {
+  default: EmptyViewInput | null;
+  openAppeals: EmptyViewInput | null;
+}
+
+interface MultiRejectionAppealOutput {
+  results: Array<RejectionAppeal>;
+  totalCount: number | null;
+}
+
 interface TypoSuggestion {
   _id: string;
   createdAt: Date;
@@ -3128,6 +3456,37 @@ interface LlmMessage {
   conversationId: string | null;
   role: string | null;
   content: string | null;
+}
+
+interface LlmRun {
+  _id: string;
+  createdAt: Date;
+  invocationContext: string;
+  post: Post | null;
+  modelName: string;
+  gatewayModelId: string;
+  status: string;
+  systemPrompt: string;
+  contextMessage: string | null;
+  transcriptEntries: Array<LlmRunTranscriptEntry>;
+  response: string | null;
+  error: string | null;
+  completedAt: Date | null;
+  triggerCommentId: string | null;
+  replyCommentId: string | null;
+}
+
+interface SingleLlmRunOutput {
+  result: LlmRun | null;
+}
+
+interface LlmRunSelector {
+  default: EmptyViewInput | null;
+}
+
+interface MultiLlmRunOutput {
+  results: Array<LlmRun>;
+  totalCount: number | null;
 }
 
 interface Localgroup {
@@ -3878,6 +4237,7 @@ interface Post {
   myEditorAccess: string;
   podcastEpisodeId: string | null;
   podcastEpisode: PodcastEpisode | null;
+  narrationRecording: NarrationRecording | null;
   forceAllowType3Audio: boolean;
   legacy: boolean;
   legacyId: string | null;
@@ -4082,6 +4442,10 @@ interface PostsUserPostsInput {
   curatedAfter?: string | null;
 }
 
+interface PostsCoauthoredPostsInput {
+  userId: string;
+}
+
 interface PostsMagicInput {
   postIds?: Array<string> | null;
   notPostIds?: Array<string> | null;
@@ -4106,6 +4470,7 @@ interface PostsMagicInput {
   meta?: boolean | null;
   forum?: boolean | null;
   limit?: number | null;
+  algoActivityFactor?: number | null;
 }
 
 interface PostsTopInput {
@@ -5514,6 +5879,7 @@ interface PostsCurrentOpenThreadInput {
 interface PostSelector {
   default: PostDefaultViewInput | null;
   userPosts: PostsUserPostsInput | null;
+  coauthoredPosts: PostsCoauthoredPostsInput | null;
   magic: PostsMagicInput | null;
   top: PostsTopInput | null;
   new: PostsNewInput | null;
@@ -6951,7 +7317,9 @@ interface UserRateLimit {
   intervalUnit: UserRateLimitIntervalUnit;
   intervalLength: number;
   actionsPerInterval: number;
-  endedAt: Date;
+  endedAt: Date | null;
+  liftAtAverageKarma: number | null;
+  liftAverageKarmaCount: number | null;
 }
 
 interface SingleUserRateLimitInput {
@@ -7074,7 +7442,10 @@ interface User {
   noKibitz: boolean | null;
   showHideKarmaOption: boolean | null;
   showPostAuthorCard: boolean | null;
+  narrationVoiceId: string | null;
+  narrationNamePronunciation: string | null;
   hideIntercom: boolean;
+  hailboxOptIn: boolean | null;
   markDownPostEditor: boolean;
   hideElicitPredictions: boolean | null;
   hideAFNonMemberInitialWarning: boolean | null;
@@ -7135,6 +7506,8 @@ interface User {
   notificationCommentsOnSubscribedPost: any;
   notificationShortformContent: any;
   notificationRepliesToMyComments: any;
+  commentNotificationFilter: string | null;
+  hideCommentNotificationFilterSuggestion: boolean | null;
   notificationRepliesToSubscribedComments: any;
   notificationSubscribedUserPost: any;
   notificationSubscribedUserComment: any;
@@ -7173,6 +7546,7 @@ interface User {
   karmaChangeLastOpened: Date | null;
   karmaChangeBatchStart: Date | null;
   emailSubscribedToCurated: boolean | null;
+  emailSubscribedToAiDigest: boolean | null;
   unsubscribeFromAll: boolean | null;
   hideSubscribePoke: boolean | null;
   hideMeetupsPoke: boolean | null;
@@ -7206,8 +7580,8 @@ interface User {
   reviewedByUserId: string | null;
   reviewedByUser: User | null;
   isReviewed: boolean | null;
+  hasApprovedContent: boolean | null;
   reviewedAt: Date | null;
-  spamRiskScore: number;
   afKarma: number;
   voteCount: number | null;
   smallUpvoteCount: number | null;
@@ -7299,8 +7673,11 @@ interface User {
   hideSunshineSidebar: boolean | null;
   karmaChanges: KarmaChanges | null;
   recommendationSettings: any;
+  aiDigestPersonalInstructions: string | null;
   lastRemovedFromReviewQueueAt: Date | null;
-  hasPendingComments: boolean | null;
+  pendingPostCount: number | null;
+  pendingCommentCount: number | null;
+  oldestPendingContentAt: Date | null;
   rejectedContentCount: number | null;
   userRateLimits: Array<UserRateLimit> | null;
   claudeLinkedAt: Date | null;
@@ -7339,7 +7716,6 @@ interface UserSelector {
   LWTrustLevel1List: EmptyViewInput | null;
   LWUsersAdmin: EmptyViewInput | null;
   usersWithBannedUsers: EmptyViewInput | null;
-  sunshineNewUsers: EmptyViewInput | null;
   recentlyActive: EmptyViewInput | null;
   allUsers: EmptyViewInput | null;
   usersMapLocations: EmptyViewInput | null;
@@ -7579,6 +7955,7 @@ interface CreateCommentDataInput {
   tagId?: string | null;
   tagCommentType?: TagCommentType | null;
   userId?: string | null;
+  llmRunId?: string | null;
   authorIsUnreviewed?: boolean | null;
   answer?: boolean | null;
   parentAnswerId?: string | null;
@@ -7627,6 +8004,7 @@ interface UpdateCommentDataInput {
   postedAt?: Date | null;
   postId?: string | null;
   tagId?: string | null;
+  llmReplyPublishedAt?: Date | null;
   authorIsUnreviewed?: boolean | null;
   answer?: boolean | null;
   shortform?: boolean | null;
@@ -7698,6 +8076,7 @@ interface UpdateConversationDataInput {
   participantIds?: Array<string> | null;
   af?: boolean | null;
   moderator?: boolean | null;
+  awaitingModeratorReply?: boolean | null;
   archivedByIds?: Array<string> | null;
 }
 
@@ -8107,7 +8486,6 @@ interface CreatePostDataInput {
   feedLink?: string | null;
   curatedDate?: Date | null;
   metaDate?: Date | null;
-  suggestForCuratedUserIds?: Array<string> | null;
   frontpageDate?: Date | null;
   autoFrontpage?: string | null;
   collectionTitle?: string | null;
@@ -8172,7 +8550,6 @@ interface CreatePostDataInput {
   af?: boolean | null;
   afDate?: Date | null;
   afSticky?: boolean | null;
-  suggestForAlignmentUserIds?: Array<string> | null;
   reviewForAlignmentUserId?: string | null;
   agentFoundationsId?: string | null;
   swrCachingEnabled?: boolean | null;
@@ -8223,7 +8600,6 @@ interface UpdatePostDataInput {
   feedLink?: string | null;
   curatedDate?: Date | null;
   metaDate?: Date | null;
-  suggestForCuratedUserIds?: Array<string> | null;
   frontpageDate?: Date | null;
   autoFrontpage?: string | null;
   collectionTitle?: string | null;
@@ -8289,7 +8665,6 @@ interface UpdatePostDataInput {
   af?: boolean | null;
   afDate?: Date | null;
   afSticky?: boolean | null;
-  suggestForAlignmentUserIds?: Array<string> | null;
   reviewForAlignmentUserId?: string | null;
   agentFoundationsId?: string | null;
   swrCachingEnabled?: boolean | null;
@@ -8341,6 +8716,30 @@ interface UpdateRSSFeedInput {
 
 interface RSSFeedOutput {
   data: RSSFeed | null;
+}
+
+interface CreateRejectionAppealDataInput {
+  postId?: string | null;
+  commentId?: string | null;
+  explanation: string;
+  acknowledgedMisunderstandings: boolean;
+}
+
+interface CreateRejectionAppealInput {
+  data: CreateRejectionAppealDataInput;
+}
+
+interface UpdateRejectionAppealDataInput {
+  status?: RejectionAppealStatus | null;
+}
+
+interface UpdateRejectionAppealInput {
+  selector: SelectorInput;
+  data: UpdateRejectionAppealDataInput;
+}
+
+interface RejectionAppealOutput {
+  data: RejectionAppeal | null;
 }
 
 interface CreateReportDataInput {
@@ -8831,7 +9230,9 @@ interface CreateUserRateLimitDataInput {
   intervalUnit: UserRateLimitIntervalUnit;
   intervalLength: number;
   actionsPerInterval: number;
-  endedAt: Date;
+  endedAt?: Date | null;
+  liftAtAverageKarma?: number | null;
+  liftAverageKarmaCount?: number | null;
 }
 
 interface CreateUserRateLimitInput {
@@ -8846,6 +9247,8 @@ interface UpdateUserRateLimitDataInput {
   intervalLength?: number | null;
   actionsPerInterval?: number | null;
   endedAt?: Date | null;
+  liftAtAverageKarma?: number | null;
+  liftAverageKarmaCount?: number | null;
 }
 
 interface UpdateUserRateLimitInput {
@@ -8909,6 +9312,7 @@ interface CreateUserDataInput {
   showHideKarmaOption?: boolean | null;
   showPostAuthorCard?: boolean | null;
   hideIntercom?: boolean | null;
+  hailboxOptIn?: boolean | null;
   noSingleLineComments?: boolean | null;
   noCollapseCommentsPosts?: boolean | null;
   noCollapseCommentsFrontpage?: boolean | null;
@@ -8990,6 +9394,7 @@ interface CreateUserDataInput {
   karmaChangeLastOpened?: Date | null;
   karmaChangeBatchStart?: Date | null;
   emailSubscribedToCurated?: boolean | null;
+  emailSubscribedToAiDigest?: boolean | null;
   unsubscribeFromAll?: boolean | null;
   hideSubscribePoke?: boolean | null;
   hideMeetupsPoke?: boolean | null;
@@ -9070,7 +9475,10 @@ interface UpdateUserDataInput {
   noKibitz?: boolean | null;
   showHideKarmaOption?: boolean | null;
   showPostAuthorCard?: boolean | null;
+  narrationVoiceId?: string | null;
+  narrationNamePronunciation?: string | null;
   hideIntercom?: boolean | null;
+  hailboxOptIn?: boolean | null;
   markDownPostEditor?: boolean | null;
   hideElicitPredictions?: boolean | null;
   hideAFNonMemberInitialWarning?: boolean | null;
@@ -9122,6 +9530,8 @@ interface UpdateUserDataInput {
   notificationCommentsOnSubscribedPost?: any;
   notificationShortformContent?: any;
   notificationRepliesToMyComments?: any;
+  commentNotificationFilter?: string | null;
+  hideCommentNotificationFilterSuggestion?: boolean | null;
   notificationRepliesToSubscribedComments?: any;
   notificationSubscribedUserPost?: any;
   notificationSubscribedUserComment?: any;
@@ -9160,6 +9570,7 @@ interface UpdateUserDataInput {
   karmaChangeLastOpened?: Date | null;
   karmaChangeBatchStart?: Date | null;
   emailSubscribedToCurated?: boolean | null;
+  emailSubscribedToAiDigest?: boolean | null;
   unsubscribeFromAll?: boolean | null;
   hideSubscribePoke?: boolean | null;
   hideMeetupsPoke?: boolean | null;
@@ -9234,6 +9645,7 @@ interface UpdateUserDataInput {
   afSubmittedApplication?: boolean | null;
   hideSunshineSidebar?: boolean | null;
   recommendationSettings?: RecommendationSettingsInput | null;
+  aiDigestPersonalInstructions?: string | null;
 }
 
 interface UpdateUserInput {
@@ -9313,7 +9725,14 @@ interface GraphQLTypeMap {
   ElicitPrediction: ElicitPrediction;
   ElicitBlockData: ElicitBlockData;
   NotificationCounts: NotificationCounts;
-  NotificationDisplaysResult: NotificationDisplaysResult;
+  CommentNotificationFilterFacts: CommentNotificationFilterFacts;
+  NarrationVoice: NarrationVoice;
+  NarrationModel: NarrationModel;
+  NarrationAdminOptions: NarrationAdminOptions;
+  NarrationOptions: NarrationOptions;
+  NarrationVoiceChoiceInput: NarrationVoiceChoiceInput;
+  FrontpageScoreTerm: FrontpageScoreTerm;
+  FrontpagePostScoreBreakdown: FrontpagePostScoreBreakdown;
   PetrovDay2024CheckNumberOfIncomingData: PetrovDay2024CheckNumberOfIncomingData;
   PetrovDayCheckIfIncomingData: PetrovDayCheckIfIncomingData;
   PetrovDayLaunchMissileData: PetrovDayLaunchMissileData;
@@ -9340,6 +9759,7 @@ interface GraphQLTypeMap {
   CrossedKarmaThresholdResult: CrossedKarmaThresholdResult;
   RecombeeLatestPostsResult: RecombeeLatestPostsResult;
   RecombeeHybridPostsResult: RecombeeHybridPostsResult;
+  ClassicFrontpagePostsResult: ClassicFrontpagePostsResult;
   PostsWithActiveDiscussionResult: PostsWithActiveDiscussionResult;
   PostsBySubscribedAuthorsResult: PostsBySubscribedAuthorsResult;
   PostsWithApprovedJargonResult: PostsWithApprovedJargonResult;
@@ -9380,11 +9800,19 @@ interface GraphQLTypeMap {
   ExternalPostImportData: ExternalPostImportData;
   ModeratorIPAddressInfo: ModeratorIPAddressInfo;
   PangramTextEvaluationResult: PangramTextEvaluationResult;
+  SupermodQueueChange: SupermodQueueChange;
+  ModerationTemplateUsageCount: ModerationTemplateUsageCount;
+  ModerationContentRejectionInput: ModerationContentRejectionInput;
+  ModerationMessageInput: ModerationMessageInput;
+  CompleteUserModerationInput: CompleteUserModerationInput;
+  CompleteUserModerationResult: CompleteUserModerationResult;
+  RejectionReview: RejectionReview;
   ToggleBookmarkInput: ToggleBookmarkInput;
   SetIsBookmarkedInput: SetIsBookmarkedInput;
   ToggleBookmarkOutput: ToggleBookmarkOutput;
   SetIsBookmarkedOutput: SetIsBookmarkedOutput;
   RssPostChangeInfo: RssPostChangeInfo;
+  RSVPInput: RSVPInput;
   ReviewResultsPostEntry: ReviewResultsPostEntry;
   ReviewResultsTableData: ReviewResultsTableData;
   FeedSpotlightMetaInfo: FeedSpotlightMetaInfo;
@@ -9406,6 +9834,14 @@ interface GraphQLTypeMap {
   AdminSendTestEmailResult: AdminSendTestEmailResult;
   AdminSendBulkEmailError: AdminSendBulkEmailError;
   AdminSendBulkEmailResult: AdminSendBulkEmailResult;
+  AiDigestToolCall: AiDigestToolCall;
+  AiDigestModelCall: AiDigestModelCall;
+  AiDigestEmailSamplePreview: AiDigestEmailSamplePreview;
+  AiDigestIssue: AiDigestIssue;
+  SingleAiDigestIssueOutput: SingleAiDigestIssueOutput;
+  AiDigestIssuesRecipientIssuesInput: AiDigestIssuesRecipientIssuesInput;
+  AiDigestIssueSelector: AiDigestIssueSelector;
+  MultiAiDigestIssueOutput: MultiAiDigestIssueOutput;
   ArbitalCaches: ArbitalCaches;
   ArbitalTagContentRel: ArbitalTagContentRel;
   SingleArbitalTagContentRelInput: SingleArbitalTagContentRelInput;
@@ -9516,6 +9952,7 @@ interface GraphQLTypeMap {
   CommentsTagSubforumCommentsInput: CommentsTagSubforumCommentsInput;
   CommentsLatestSubforumDiscussionInput: CommentsLatestSubforumDiscussionInput;
   CommentsModeratorCommentsInput: CommentsModeratorCommentsInput;
+  CommentsLlmRepliesInput: CommentsLlmRepliesInput;
   CommentsDebateResponsesInput: CommentsDebateResponsesInput;
   CommentsRecentDebateResponsesInput: CommentsRecentDebateResponsesInput;
   CommentsAlignmentSuggestedCommentsInput: CommentsAlignmentSuggestedCommentsInput;
@@ -9589,6 +10026,17 @@ interface GraphQLTypeMap {
   HomePageDesignSummary: HomePageDesignSummary;
   MarketplaceHomePageDesign: MarketplaceHomePageDesign;
   AdminHomePageDesign: AdminHomePageDesign;
+  LlmRunTranscriptEntry: LlmRunTranscriptEntry;
+  NarrationImageDescription: NarrationImageDescription;
+  NarrationRecordingAlignment: NarrationRecordingAlignment;
+  NarrationRecording: NarrationRecording;
+  NarrationScript: NarrationScript;
+  NarrationSegmentAudio: NarrationSegmentAudio;
+  NarrationSegment: NarrationSegment;
+  RejectionAppeal: RejectionAppeal;
+  SingleRejectionAppealOutput: SingleRejectionAppealOutput;
+  RejectionAppealSelector: RejectionAppealSelector;
+  MultiRejectionAppealOutput: MultiRejectionAppealOutput;
   TypoSuggestion: TypoSuggestion;
   SingleTypoSuggestionInput: SingleTypoSuggestionInput;
   SingleTypoSuggestionOutput: SingleTypoSuggestionOutput;
@@ -9627,6 +10075,10 @@ interface GraphQLTypeMap {
   MultiLlmConversationInput: MultiLlmConversationInput;
   MultiLlmConversationOutput: MultiLlmConversationOutput;
   LlmMessage: LlmMessage;
+  LlmRun: LlmRun;
+  SingleLlmRunOutput: SingleLlmRunOutput;
+  LlmRunSelector: LlmRunSelector;
+  MultiLlmRunOutput: MultiLlmRunOutput;
   Localgroup: Localgroup;
   SingleLocalgroupInput: SingleLocalgroupInput;
   SingleLocalgroupOutput: SingleLocalgroupOutput;
@@ -9725,6 +10177,7 @@ interface GraphQLTypeMap {
   SinglePostOutput: SinglePostOutput;
   PostDefaultViewInput: PostDefaultViewInput;
   PostsUserPostsInput: PostsUserPostsInput;
+  PostsCoauthoredPostsInput: PostsCoauthoredPostsInput;
   PostsMagicInput: PostsMagicInput;
   PostsTopInput: PostsTopInput;
   PostsNewInput: PostsNewInput;
@@ -10105,6 +10558,11 @@ interface GraphQLTypeMap {
   UpdateRSSFeedDataInput: UpdateRSSFeedDataInput;
   UpdateRSSFeedInput: UpdateRSSFeedInput;
   RSSFeedOutput: RSSFeedOutput;
+  CreateRejectionAppealDataInput: CreateRejectionAppealDataInput;
+  CreateRejectionAppealInput: CreateRejectionAppealInput;
+  UpdateRejectionAppealDataInput: UpdateRejectionAppealDataInput;
+  UpdateRejectionAppealInput: UpdateRejectionAppealInput;
+  RejectionAppealOutput: RejectionAppealOutput;
   CreateReportDataInput: CreateReportDataInput;
   CreateReportInput: CreateReportInput;
   UpdateReportDataInput: UpdateReportDataInput;
@@ -10202,6 +10660,7 @@ interface CreateInputsByCollectionName {
   PodcastEpisodes: CreatePodcastEpisodeInput;
   Posts: CreatePostInput;
   RSSFeeds: CreateRSSFeedInput;
+  RejectionAppeals: CreateRejectionAppealInput;
   Reports: CreateReportInput;
   ResearchDocuments: CreateResearchDocumentInput;
   ResearchProjects: CreateResearchProjectInput;
@@ -10216,6 +10675,10 @@ interface CreateInputsByCollectionName {
   UserRateLimits: CreateUserRateLimitInput;
   UserTagRels: CreateUserTagRelInput;
   Users: CreateUserInput;
+  AiDigestIssueGenerations: never;
+  AiDigestIssues: never;
+  AiDigestItemClicks: never;
+  AiDigestSchedules: never;
   ArbitalCaches: never;
   ArbitalTagContentRels: never;
   AutomatedContentEvaluations: never;
@@ -10241,10 +10704,18 @@ interface CreateInputsByCollectionName {
   LinkPreviewCaches: never;
   LlmConversations: never;
   LlmMessages: never;
+  LlmRunTranscriptEntries: never;
+  LlmRuns: never;
   LoginTokens: never;
   MailgunValidations: never;
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
+  NarrationImageDescriptions: never;
+  NarrationRecordingAlignments: never;
+  NarrationRecordings: never;
+  NarrationScripts: never;
+  NarrationSegmentAudios: never;
+  NarrationSegments: never;
   Notifications: never;
   OAuthAccessTokens: never;
   OAuthAuthorizationCodes: never;
@@ -10252,8 +10723,10 @@ interface CreateInputsByCollectionName {
   PetrovDayLaunchs: never;
   Podcasts: never;
   PostEmbeddings: never;
+  PostPreviews: never;
   PostRecommendations: never;
   PostRelations: never;
+  PostSummaries: never;
   PostViewTimes: never;
   PostViews: never;
   ReadStatuses: never;
@@ -10298,6 +10771,7 @@ interface UpdateInputsByCollectionName {
   Notifications: UpdateNotificationInput;
   Posts: UpdatePostInput;
   RSSFeeds: UpdateRSSFeedInput;
+  RejectionAppeals: UpdateRejectionAppealInput;
   Reports: UpdateReportInput;
   ResearchConversations: UpdateResearchConversationInput;
   ResearchEnvironments: UpdateResearchEnvironmentInput;
@@ -10312,6 +10786,10 @@ interface UpdateInputsByCollectionName {
   UserRateLimits: UpdateUserRateLimitInput;
   UserTagRels: UpdateUserTagRelInput;
   Users: UpdateUserInput;
+  AiDigestIssueGenerations: never;
+  AiDigestIssues: never;
+  AiDigestItemClicks: never;
+  AiDigestSchedules: never;
   ArbitalCaches: never;
   ArbitalTagContentRels: never;
   AutomatedContentEvaluations: never;
@@ -10337,10 +10815,18 @@ interface UpdateInputsByCollectionName {
   LegacyData: never;
   LinkPreviewCaches: never;
   LlmMessages: never;
+  LlmRunTranscriptEntries: never;
+  LlmRuns: never;
   LoginTokens: never;
   MailgunValidations: never;
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
+  NarrationImageDescriptions: never;
+  NarrationRecordingAlignments: never;
+  NarrationRecordings: never;
+  NarrationScripts: never;
+  NarrationSegmentAudios: never;
+  NarrationSegments: never;
   OAuthAccessTokens: never;
   OAuthAuthorizationCodes: never;
   OAuthClients: never;
@@ -10349,8 +10835,10 @@ interface UpdateInputsByCollectionName {
   PodcastEpisodes: never;
   Podcasts: never;
   PostEmbeddings: never;
+  PostPreviews: never;
   PostRecommendations: never;
   PostRelations: never;
+  PostSummaries: never;
   PostViewTimes: never;
   PostViews: never;
   ReadStatuses: never;

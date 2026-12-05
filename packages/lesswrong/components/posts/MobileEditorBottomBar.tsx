@@ -3,11 +3,15 @@ import classNames from "classnames";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import ForumIcon from "../common/ForumIcon";
 import EditorSettingsSidebar from "./EditorSettingsSidebar";
-import { getDraftLabel, type EditablePost, type PostSubmitMeta } from "@/lib/collections/posts/helpers";
+import UnanchoredCommentsBadge from "./UnanchoredCommentsBadge";
+import { getDraftLabel, postGetRejectionReviewUrl, shouldPublishGoToRejectionReview, type EditablePost, type PostSubmitMeta } from "@/lib/collections/posts/helpers";
 import type { TypedReactFormApi } from "../tanstack-form-components/BaseAppForm";
 import type { AddOnSubmitCallback, AddOnSuccessCallback } from "../editor/EditorFormComponent";
 import { InlineCommentsPanelContext, EditorUserModeContext } from "../common/sharedContexts";
 import { getAvailableEditorModes, editorModeLabels } from "../editor/lexicalPlugins/suggestions/EditorUserMode";
+import { useRapidPostingConfirmation } from "./useRapidPostingConfirmation";
+import { useNavigate } from "@/lib/routeUtil";
+import { breakpoints } from "@/lib/breakpoints";
 
 type SidebarMode = "publish" | "settings" | "sharing";
 
@@ -29,7 +33,7 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     background: theme.palette.panelBackground.default,
     borderTop: theme.palette.greyBorder("1px", 0.12),
     zIndex: theme.zIndexes.header - 1,
-    [theme.breakpoints.up("md")]: {
+    [breakpoints.up("md")]: {
       display: "none",
     },
   },
@@ -71,6 +75,10 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
       color: theme.palette.greyAlpha(0.96),
       borderColor: theme.palette.greyAlpha(0.25),
     },
+  },
+  commentsButton: {
+    // Positioning context for UnanchoredCommentsBadge
+    position: "relative",
   },
   settingsButtonActive: {
     color: theme.palette.greyAlpha(0.98),
@@ -172,7 +180,7 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     opacity: 0,
     transition: "opacity 0.3s ease-in-out",
     pointerEvents: "none",
-    [theme.breakpoints.up("lg")]: {
+    [breakpoints.up("lg")]: {
       display: "none",
     },
   },
@@ -197,7 +205,7 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     transition: "transform 0.3s ease-out",
     zIndex: theme.zIndexes.drawer + 1,
     paddingBottom: "env(safe-area-inset-bottom, 0px)",
-    [theme.breakpoints.up("lg")]: {
+    [breakpoints.up("lg")]: {
       display: "none",
     },
   },
@@ -301,6 +309,8 @@ interface MobileEditorBottomBarProps {
   addOnSuccessCallbackCustom: AddOnSuccessCallback<PostsEditMutationFragment>;
   addOnSubmitCallbackModerationGuidelines: AddOnSubmitCallback<PostsEditMutationFragment>;
   addOnSuccessCallbackModerationGuidelines: AddOnSuccessCallback<PostsEditMutationFragment>;
+  isMajorUpdate: boolean;
+  setIsMajorUpdate: (isMajorUpdate: boolean) => void;
 }
 
 const MobileEditorBottomBar = ({
@@ -316,6 +326,8 @@ const MobileEditorBottomBar = ({
   addOnSuccessCallbackCustom,
   addOnSubmitCallbackModerationGuidelines,
   addOnSuccessCallbackModerationGuidelines,
+  isMajorUpdate,
+  setIsMajorUpdate,
 }: MobileEditorBottomBarProps) => {
   const classes = useStyles(styles);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -336,6 +348,8 @@ const MobileEditorBottomBar = ({
   const showModeSelector = editorType === "lexical" && editorModeContext && availableModes.length > 1;
 
   const { showComments, setShowComments, commentCount } = useContext(InlineCommentsPanelContext);
+  const { confirmRapidPosting, isCheckingRapidPosting } = useRapidPostingConfirmation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!modeExpanded) return;
@@ -379,9 +393,10 @@ const MobileEditorBottomBar = ({
         canSubmit: s.canSubmit,
         isSubmitting: s.isSubmitting,
         draft: s.values.draft,
+        isRejected: shouldPublishGoToRejectionReview(currentUser, s.values),
       })}>
-        {({ canSubmit, isSubmitting, draft }) => {
-          const disabled = !canSubmit || isSubmitting || isSaving;
+        {({ canSubmit, isSubmitting, draft, isRejected }) => {
+          const disabled = !canSubmit || isSubmitting || isSaving || isCheckingRapidPosting;
           return (
             <div className={classes.bottomBar}>
               <button
@@ -439,6 +454,7 @@ const MobileEditorBottomBar = ({
                     type="button"
                     className={classNames(
                       classes.settingsButton,
+                      classes.commentsButton,
                       showComments && classes.settingsButtonActive,
                     )}
                     onClick={() => {
@@ -448,6 +464,7 @@ const MobileEditorBottomBar = ({
                     }}
                   >
                     <ForumIcon icon="Comment" className={classes.settingsIcon} />
+                    <UnanchoredCommentsBadge />
                   </button>
                 )}
                 <button
@@ -460,14 +477,27 @@ const MobileEditorBottomBar = ({
                 >
                   <ForumIcon icon="Settings" className={classes.settingsIcon} />
                 </button>
-                <button
+                {isRejected ? <button
+                  type="button"
+                  className={classes.publishButton}
+                  onClick={() => navigate(postGetRejectionReviewUrl(form.state.values._id))}
+                >
+                  Request Review
+                </button> : <button
                   type="submit"
                   className={classes.publishButton}
                   disabled={disabled}
-                  onClick={() => form.setFieldValue("draft", false)}
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    if (!await confirmRapidPosting(form.state.values)) {
+                      return;
+                    }
+                    form.setFieldValue("draft", false);
+                    await form.handleSubmit();
+                  }}
                 >
                   {draft ? "Publish" : "Publish Changes"}
-                </button>
+                </button>}
               </div>
             </div>
           );
@@ -520,6 +550,8 @@ const MobileEditorBottomBar = ({
             addOnSuccessCallbackCustom={addOnSuccessCallbackCustom}
             addOnSubmitCallbackModerationGuidelines={addOnSubmitCallbackModerationGuidelines}
             addOnSuccessCallbackModerationGuidelines={addOnSuccessCallbackModerationGuidelines}
+            isMajorUpdate={isMajorUpdate}
+            setIsMajorUpdate={setIsMajorUpdate}
           />
         </div>
       </div>

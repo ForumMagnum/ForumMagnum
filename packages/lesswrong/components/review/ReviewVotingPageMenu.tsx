@@ -16,6 +16,7 @@ import Loading from "../vulcan-core/Loading";
 import { MenuItem } from "../common/Menus";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('ReviewVotingPageMenu', (theme: ThemeType) => ({
   root: {
@@ -73,7 +74,7 @@ const styles = defineStyles('ReviewVotingPageMenu', (theme: ThemeType) => ({
   sortingOptions: {
     whiteSpace: "pre",
     display: "flex",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 12,
       paddingLeft: 4
     }
@@ -96,7 +97,7 @@ const styles = defineStyles('ReviewVotingPageMenu', (theme: ThemeType) => ({
   votingTitle: {
     ...theme.typography.display2,
     ...theme.typography.postStyle,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none"
     }
   }

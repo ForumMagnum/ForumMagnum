@@ -6,7 +6,7 @@
 //
 // Beta-feature test functions must handle the case where user is null.
 
-import { type ForumTypeString, isEAForum, userIdsWithAccessToLlmChat } from './instanceSettings';
+import { type ForumTypeString, hailboxUrlSetting, isEAForum, userIdsWithAccessToLlmChat } from './instanceSettings';
 import { isAdmin } from "./vulcan-users/permissions";
 import {isFriendlyUI} from '../themes/forumTheme'
 
@@ -19,12 +19,14 @@ const optInOnly = (user: UsersCurrent|DbUser|null): boolean => !!user?.beta; // 
 const shippedFeature = (user: UsersCurrent|DbUser|null): boolean => true; // eslint-disable-line no-unused-vars
 const disabled = (user: UsersCurrent|DbUser|null): boolean => false; // eslint-disable-line no-unused-vars
 const adminOrBeta = (user: UsersCurrent|DbUser|null): boolean => adminOnly(user) || optInOnly(user);
+const moderatorOrBeta = (user: UsersCurrent|DbUser|null): boolean => moderatorOnly(user) || optInOnly(user);
 
 //////////////////////////////////////////////////////////////////////////////
 // Features in progress                                                     //
 //////////////////////////////////////////////////////////////////////////////
 
 export const userCanCreateCommitMessages = moderatorOnly;
+export const userHasNarration = shippedFeature;
 export const userCanUseSharing = (user: UsersCurrent|DbUser|null): boolean => !!user;
 // TODO: Consider porting EA tag subscriptions (including new-post notifications) to LW/AF.
 export const userHasNewTagSubscriptions: BetaGate = (user) => isEAForum() ? shippedFeature(user) : disabled(user);
@@ -41,6 +43,14 @@ export const userHasLlmChat = (currentUser: UsersCurrent|DbUser|null, forumType:
   const userIdsWithAccess = userIdsWithAccessToLlmChat.get(forumType);
   
   return forumType === 'LessWrong' && (isAdmin(currentUser) || userIdsWithAccess.includes(currentUser._id));
+}
+
+export const userCanUseHailbox = (user: UsersCurrent|DbUser|null, forumType: ForumTypeString): boolean => {
+  return adminOnly(user) && hailboxUrlSetting.get(forumType) !== null;
+}
+
+export const userHasHailbox = (user: UsersCurrent|DbUser|null, forumType: ForumTypeString): boolean => {
+  return userCanUseHailbox(user, forumType) && !!user?.hailboxOptIn;
 }
 
 // Non-user-specific features

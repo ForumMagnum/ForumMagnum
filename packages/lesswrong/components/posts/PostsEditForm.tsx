@@ -5,7 +5,7 @@ import { postGetPageUrl, postGetEditUrl, isNotHostedHere } from '../../lib/colle
 import {useCurrentUser} from "../common/withUser";
 import { useAfNonMemberSuccessHandling } from "../../lib/alignment-forum/displayAFNonMemberPopups";
 import { isMissingDocumentError } from '../../lib/utils/errorUtil';
-import type { Editor } from '@ckeditor/ckeditor5-core';
+import type { Editor } from 'ckeditor5';
 import DeferRender from '../common/DeferRender';
 import { useLocation, useNavigate } from "../../lib/routeUtil";
 import { defineStyles, useStyles } from '../hooks/useStyles';
@@ -23,16 +23,19 @@ import DynamicTableOfContents from "./TableOfContents/DynamicTableOfContents";
 import NewPostModerationWarning from "../sunshineDashboard/NewPostModerationWarning";
 import { withDateFields } from '@/lib/utils/dateUtils';
 import { PostsEditFormQuery } from './queries';
+import { getPageTitleString } from '@/lib/pageTitle';
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import { usePathname } from 'next/navigation';
 import { SideItemsContainer, SideItemsSidebar } from '../contents/SideItems';
 import { CENTRAL_COLUMN_WIDTH, RIGHT_COLUMN_WIDTH_WITH_SIDENOTES, RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES, RIGHT_COLUMN_WIDTH_XS, sidenotesHiddenBreakpoint } from './PostsPage/constants';
+import { breakpoints } from '@/lib/breakpoints';
 
 const UsersCurrentPostRateLimitQuery = gql(`
   query PostsEditFormUser($documentId: String, $eventForm: Boolean) {
     user(input: { selector: { documentId: $documentId } }) {
       result {
         ...UsersCurrentPostRateLimit
+        hasApprovedContent
       }
     }
   }
@@ -51,20 +54,20 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
     maxWidth: CENTRAL_COLUMN_WIDTH,
     margin: "0 auto",
 
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
     },
 
     "& .vulcan-form .input-draft, & .vulcan-form .input-frontpage": {
       margin: 0,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width:125,
       },
 
       "& .checkbox": {
         width: 150,
         margin: "0 0 6px 0",
-        [theme.breakpoints.down('xs')]: {
+        [breakpoints.down('xs')]: {
           width: 150,
         }
       }
@@ -79,7 +82,7 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
     "& .vulcan-form .input-draft": {
       right:115,
       width:125,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         bottom: 50,
         right: 0,
         width: 100,
@@ -93,7 +96,7 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
     "& .vulcan-form .input-frontpage": {
       right: 255,
       width: 150,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         bottom: 50,
         right: 150,
         width: 100,
@@ -126,9 +129,9 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
   },
   reserveSpaceForSidenotes: {
     width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    [sidenotesHiddenBreakpoint(theme)]: {
+    [sidenotesHiddenBreakpoint]: {
       width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width: RIGHT_COLUMN_WIDTH_XS,
       },
     },
@@ -137,7 +140,7 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
     color:  theme.palette.secondary.main
   },
   modNote: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 20,
     },
     paddingLeft: 20,
@@ -150,7 +153,7 @@ const PostsEditFormInner = ({ documentId, version }: {
   documentId: string,
   version?: string | null,
 }) => {
-  const { isLW } = useForumType();
+  const { isLW, forumType } = useForumType();
   const classes = useStyles(styles);
   const { query } = useLocation();
   const navigate = useNavigate();
@@ -188,6 +191,12 @@ const PostsEditFormInner = ({ documentId, version }: {
   useEffect(() => {
     setLiveTitle(document?.title ?? "");
   }, [document?.title]);
+
+  const savedTitle = document?.title;
+  useEffect(() => {
+    if (savedTitle === undefined) return;
+    window.document.title = getPageTitleString(liveTitle || savedTitle, forumType);
+  }, [liveTitle, savedTitle, forumType]);
 
   const { data: dataUser } = useQuery(UsersCurrentPostRateLimitQuery, {
     variables: { documentId: currentUser?._id, eventForm: document?.isEvent },
@@ -229,8 +238,9 @@ const PostsEditFormInner = ({ documentId, version }: {
     return <ForeignCrosspostEditForm post={document} />;
   }
 
-  // on LW, show a moderation message to users who haven't been approved yet
-  const postWillBeHidden = isLW && !currentUser?.reviewedByUserId && currentUser?._id === document.userId;
+  // on LW, show a moderation message to new users who haven't had any content approved yet
+  const isUnapprovedNewUser = !currentUser?.reviewedByUserId && userWithRateLimit?.hasApprovedContent === false;
+  const showNewUserModerationWarning = isLW && isUnapprovedNewUser && currentUser?._id === document.userId;
   const rightColumnChildren = <>
     {/* We render a portal target div in the right column. PostForm will use
     createPortal to render the EditorSettingsSidebar into this target, since it needs
@@ -245,7 +255,7 @@ const PostsEditFormInner = ({ documentId, version }: {
     <SideItemsContainer>
     <DynamicTableOfContents title={liveTitle || document.title} rightColumnChildren={rightColumnChildren}>
       <div className={classes.postForm}>
-        {postWillBeHidden && <NewPostModerationWarning />}
+        {showNewUserModerationWarning && <NewPostModerationWarning />}
         {rateLimitNextAbleToPost && <RateLimitWarning
           contentType="post"
           lastRateLimitExpiry={rateLimitNextAbleToPost.nextEligible}

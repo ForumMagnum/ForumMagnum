@@ -178,6 +178,14 @@ export const PostPodcastEpisode = gql(`
   }
 `);
 
+export const PostNarrationRecording = gql(`
+  fragment PostNarrationRecording on Post {
+    narrationRecording {
+      ...NarrationRecordingFragment
+    }
+  }
+`);
+
 export const PostsListWithVotes = gql(`
   fragment PostsListWithVotes on Post {
     ...PostsList
@@ -535,6 +543,7 @@ export const PostsWithNavigationAndRevision = gql(`
     }
     
     ...PostPodcastEpisode
+    ...PostNarrationRecording
 
     glossary {
       ...JargonTermsPost
@@ -553,6 +562,7 @@ export const PostsWithNavigation = gql(`
     }
 
     ...PostPodcastEpisode
+    ...PostNarrationRecording
 
     glossary {
       ...JargonTermsPost
@@ -893,3 +903,27 @@ export const ChapterPostSlim = gql(`
     isRead
   }
 `)
+
+export const AiDigestEmailPost = gql(`
+fragment AiDigestEmailPost on Post {
+  _id
+  slug
+  title
+  postedAt
+  user {
+    _id
+    displayName
+  }
+  coauthors {
+    _id
+    displayName
+  }
+  socialPreviewData {
+    imageUrl
+  }
+  contents {
+    plaintextDescription
+    wordCount
+  }
+}
+`);

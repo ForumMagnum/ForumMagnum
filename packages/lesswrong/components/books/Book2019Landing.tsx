@@ -9,6 +9,7 @@ import LWTooltip from "../common/LWTooltip";
 import ContentStyles from "../common/ContentStyles";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const lw = () => {return (<span style={{fontVariant: "small-caps"}}>LessWrong</span>)}
 
@@ -20,11 +21,11 @@ const styles = defineStyles('Book2019Landing', (theme: ThemeType) => ({
     marginBottom: 60,
     gridArea: "books",
     '--book-animation-left-offset': '75px',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       width: '100%',
       maxWidth: '675px'
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingBottom: 10,
       marginBottom: 0
     }
@@ -46,7 +47,7 @@ const styles = defineStyles('Book2019Landing', (theme: ThemeType) => ({
       "failure failure failure psycholinguist psycholinguist"
       "reframing reframing reframing reframing reframing"
     `,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       gridAutoColumns: "100%",
       padding: "0 10px 0 10px",
       gridTemplateAreas: `
@@ -79,7 +80,7 @@ const styles = defineStyles('Book2019Landing', (theme: ThemeType) => ({
     flexDirection: "column",
     justifyContent: "center",
     alignItems: "flex-start",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       position: "unset",
       top: "unset"
     },
@@ -146,13 +147,13 @@ const styles = defineStyles('Book2019Landing', (theme: ThemeType) => ({
   },
   bookCheckoutBackground: {
     background: theme.palette.panelBackground.default,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%"
     }
   },
   authorList: {
     color: theme.palette.grey[650],
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       width: "60%",
     }
   },
@@ -162,7 +163,7 @@ const styles = defineStyles('Book2019Landing', (theme: ThemeType) => ({
     textAlign: 'right',
     paddingLeft: '100px',
     paddingTop: '50px',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     }
   },

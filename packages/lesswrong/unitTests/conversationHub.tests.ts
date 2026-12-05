@@ -185,6 +185,7 @@ describe("conversationHub", () => {
     });
 
     afterEach(async () => {
+      jest.restoreAllMocks();
       mockHomedir = null;
       await fs.rm(tmpHome, { recursive: true, force: true });
     });
@@ -229,6 +230,7 @@ describe("conversationHub", () => {
     });
 
     it("rejects a history-bearing dispatch when the session file is missing", async () => {
+      const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
       const { hub, procs, events } = mkHub();
       const r = await hub.dispatch({
         conversationId: "c1",
@@ -241,6 +243,7 @@ describe("conversationHub", () => {
       expect(r).toEqual({ accepted: false, reason: "session_file_missing" });
       expect(procs.length).toBe(0);
       expect(events.length).toBe(0); // rejected before the user turn was recorded
+      expect(consoleError.mock.calls).toEqual([[expect.stringContaining("session file missing")]]);
     }, 15000); // the probe retries over a few seconds before giving up
   });
 

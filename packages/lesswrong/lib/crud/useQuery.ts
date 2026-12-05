@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, use, useContext, useMemo, useRef, useSyncExternalStore } from "react";
+import { createContext, use, useContext, useId, useMemo, useRef, useSyncExternalStore } from "react";
 // eslint-disable-next-line no-restricted-imports
 import { useQuery as useQueryApollo, useSuspenseQuery as useSuspenseQueryApollo, useReadQuery as useReadQueryApollo, useBackgroundQuery as useBackgroundQueryApollo, useApolloClient, type SuspenseQueryHookFetchPolicy } from "@apollo/client/react";
 import { CombinedGraphQLErrors, NetworkStatus } from "@apollo/client";
@@ -8,12 +8,14 @@ import { debugSuspenseBoundaries, NamedSuspenseBoundary } from "@/components/com
 import type { DocumentNode, GraphQLFormattedError, OperationDefinitionNode } from 'graphql';
 import { print } from "graphql";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
+import { cyrb53Words } from "@/lib/utils/cyrb53";
 import jsonStringifyDeterministic from "json-stringify-deterministic";
 import { SsrQueryCache, useSsrQueryCache } from "./ssrQueryCache";
 import { useSSRResolverContext } from "./ssrResolverContext";
 import { addTypenameToDocument } from "@apollo/client/utilities";
 import { escapeInlineScriptJson, useInjectHTML } from "@/components/hooks/useInjectHTML";
 import { extractToObjectStoreAndSubstitute, substituteFromObjectStore, type JsonObject, type JsonValue } from "@/lib/apollo/graphqlDeduplicatedObjectStore";
+import { normalizeQueryResult } from "@/lib/utils/jsonUtils";
 
 export const EnableSuspenseContext = createContext(false);
 
@@ -32,6 +34,8 @@ declare global {
     __LW_SSR_GQL_STORE_MAP__?: Map<string, JsonObject>;
     __lwSsrGql?: {
       get: (key: string) => unknown;
+      expect: (key: string) => void;
+      isExpected: (key: string) => boolean;
       subscribe: (key: string, cb: () => void) => () => void;
       inject: (key: string, payload: unknown, storeDelta?: Record<string, JsonObject>) => void;
     };
@@ -100,14 +104,53 @@ function waitForInjection(injectedKey: string): Promise<void> | null {
   return waitForInjectionsPromises[injectedKey];
 }
 
-function useHydrationWaitForInjectedKey(injectedKey: string, shouldWait: boolean) {
+function serverWillInject(injectedKey: string): boolean {
+  if (typeof window === "undefined") return false;
+  return window.__lwSsrGql?.isExpected(injectedKey) ?? false;
+}
+
+/**
+ * Suspend until the SSR-injected result for `injectedKey` has arrived (or a
+ * timeout passes), if this is a hydration render or the server has announced
+ * that it is running this query.
+ *
+ * The second case is a component inside a Suspense boundary that React stopped
+ * hydrating and is rendering from scratch, because the boundary was updated
+ * while the server was still streaming its content. Without waiting, apollo
+ * would fetch a result that is already on its way, and the component would
+ * show it only when that second fetch returned.
+ *
+ * When the promise resolves, React replays the suspended component reusing the
+ * hooks from the suspended attempt, and only switches back to the mount
+ * dispatcher when the replay reaches the same `use` call. So whether we call
+ * `use` must not depend on whether the injection has arrived in the meantime;
+ * `waitForInjection` handles that by returning the same (now-resolved) promise
+ * on the replay, and a key the server announced stays announced. Callers must
+ * not gate `shouldWait` on the injected store.
+ */
+function useWaitForInjectedKey(injectedKey: string, shouldWait: boolean) {
   const isHydrationRender = useIsHydrationWithNoRerender();
-  if (isHydrationRender && shouldWait) {
+  if (shouldWait && (isHydrationRender || serverWillInject(injectedKey))) {
     const promise = waitForInjection(injectedKey);
     if (promise) {
       use(promise);
     }
   }
+}
+
+/**
+ * On the client, apollo's `useQuery`, `useSuspenseQuery` and `useReadQuery`
+ * are wrapped by @apollo/client-react-streaming (`hookWrappers`), and that
+ * wrapper calls `useId` once per hook call. The server branches of our hooks
+ * never call apollo's hooks, so they call this instead.
+ *
+ * React derives the value of `useId` from the component's position in the
+ * tree, which includes whether each ancestor called `useId`. Without this,
+ * every `useId` in or below a component that runs a query returns a different
+ * value during SSR than during hydration.
+ */
+function useIdToMatchApolloClientHook() {
+  useId();
 }
 
 function replaceUndefinedForJsonStringify(value: any): any {
@@ -123,10 +166,9 @@ function replaceUndefinedForJsonStringify(value: any): any {
   return value;
 }
 
-function getQueryString(query: unknown): string {
-  if (typeof query === "string") {
-    return query;
-  }
+const printedQueriesByDocument = new WeakMap<object, string>();
+
+function printQuery(query: object): string {
   try {
     return print(query as DocumentNode);
   } catch {
@@ -134,26 +176,78 @@ function getQueryString(query: unknown): string {
   }
 }
 
-function useGetInjectedQueryKey(query: unknown, variables: unknown): string {
-  const queryString = useMemo(() => getQueryString(query), [query]);
-  const variablesString = useMemo(() => {
-    const normalizedVariables = replaceUndefinedForJsonStringify(variables ?? {});
-    return jsonStringifyDeterministic(normalizedVariables);
-  }, [variables]);
-  return `${queryString}\n::\n${variablesString}`;
+function getQueryString(query: unknown): string {
+  if (typeof query === "string") {
+    return query;
+  }
+  if (typeof query !== "object" || query === null) {
+    return String(query);
+  }
+  const cached = printedQueriesByDocument.get(query);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const printed = printQuery(query);
+  printedQueriesByDocument.set(query, printed);
+  return printed;
+}
+
+const documentsWithTypenames = new WeakMap<DocumentNode, DocumentNode>();
+
+/**
+ * Add __typename to a query's selection sets. Because apollo-client will do
+ * this transform when the same query is given to useQuery, we need to do it
+ * for the injected version, or else there would be a mismatch in whether the
+ * __typename field is present on some objects, which causes apollo-client to
+ * look for fields in the wrong place and return incorrect empty objects.
+ *
+ * The result is cached per document, both to avoid redoing the transform on
+ * every request and so that the server's own per-document caches (see
+ * runQueryNonThrowing) see the same object each time.
+ */
+function getDocumentWithTypenames(query: DocumentNode): DocumentNode {
+  const cached = documentsWithTypenames.get(query);
+  if (cached) {
+    return cached;
+  }
+  const transformed = addTypenameToDocument(query);
+  documentsWithTypenames.set(query, transformed);
+  return transformed;
+}
+
+function hash64(str: string): string {
+  const [low, high] = cyrb53Words(str);
+  return high.toString(16).padStart(8, "0") + low.toString(16).padStart(8, "0");
+}
+
+function getVariablesString(variables: unknown): string {
+  return jsonStringifyDeterministic(replaceUndefinedForJsonStringify(variables ?? {}));
+}
+
+function injectedQueryKeyFromStrings(query: unknown, queryString: string, variablesString: string): string {
+  const operationName = (typeof query === "object" && query && "definitions" in query)
+    ? getOperationName(query as DocumentNode)
+    : undefined;
+  return `${operationName ?? "query"}:${hash64(`${queryString}\n::\n${variablesString}`)}`;
 }
 
 /**
- * When queries run with `runQuery` (which reduces to the `graphql` library),
- * the results are returned as objects without prototypes (presumably to
- * reduce risk of prototypal inheritance). However this isn't the case for
- * query results that passed through apollo-client, so we have downstream
- * code that does things that expect the prototypes to be there, eg calling
- * object.hasOwnProperty(), which doesn't work for no-prototype objects.
- * Put all the prototypes back, by JSON stringifying and then parsing.
+ * The key under which an SSR'd query result is injected into the page and
+ * looked up during hydration. It hashes the query text and variables rather
+ * than including them: the full query documents, fragments included, added
+ * about 24 KB to every page. The operation name keeps keys readable.
  */
-function normalizeQueryResult(result: any): any {
-  return JSON.parse(JSON.stringify(result));
+export function getInjectedQueryKey(query: unknown, variables: unknown): string {
+  return injectedQueryKeyFromStrings(query, getQueryString(query), getVariablesString(variables));
+}
+
+function useGetInjectedQueryKey(query: unknown, variables: unknown): string {
+  const queryString = useMemo(() => getQueryString(query), [query]);
+  const variablesString = useMemo(() => getVariablesString(variables), [variables]);
+  return useMemo(
+    () => injectedQueryKeyFromStrings(query, queryString, variablesString),
+    [query, queryString, variablesString],
+  );
 }
 
 /**
@@ -185,15 +279,10 @@ function getOrCreateSsrQueryPromise(
   if (existingPromise) {
     return existingPromise;
   }
+  injectHTML(`window.__lwSsrGql.expect(${escapeInlineScriptJson(JSON.stringify(injectedKey))})`);
   const queryPromise = (async () => {
     const { runQueryNonThrowingWithAnonymousCache } = await import("@/server/postPageCache/anonymousQueryCache");
-    // Modify selection sets to add __typename. Because apollo-client will
-    // do this transform when the same query is given to useQuery, we need
-    // to do it for the injected version, or else there would be a mismatch in
-    // whether the __typename field is present on some objects, which causes
-    // apollo-client to look for fields in the wrong place and return
-    //  incorrect empty objects.
-    const transformedQuery = addTypenameToDocument(query);
+    const transformedQuery = getDocumentWithTypenames(query);
     const result = await runQueryNonThrowingWithAnonymousCache(transformedQuery, variables, resolverContext);
 
     if (result.errors?.length) {
@@ -230,6 +319,7 @@ export const useQuery: typeof useQueryApollo = ((query: any, options?: UseQueryO
 
   // eslint-disable-next-line react-hooks/rules-of-hooks
   if (bundleIsServer) {
+    useIdToMatchApolloClientHook();
     const injectHTML = useInjectHTML();
     const ssrCache = useSsrQueryCache();
     const resolverContext = useSSRResolverContext();
@@ -283,7 +373,7 @@ export const useQuery: typeof useQueryApollo = ((query: any, options?: UseQueryO
     // query isn't skipped, wait briefly for injection before letting apollo
     // fire a duplicate request.
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    useHydrationWaitForInjectedKey(injectedKey, !isSkipped && !injectedBeforeWait);
+    useWaitForInjectedKey(injectedKey, !isSkipped);
 
     const injectedStoreAfterWait = typeof globalThis !== "undefined" ? (globalThis as unknown as Window).__LW_SSR_GQL__ : undefined;
     const injectedAfterWait = injectedStoreAfterWait?.[injectedKey];
@@ -393,7 +483,7 @@ export const useSuspenseQuery: typeof useSuspenseQueryApollo = ((query: any, opt
   const isNoSSR = (options && 'ssr' in options && !options.ssr);
   const isSkipped = (options as any)?.skip || isNoSSR;
   // eslint-disable-next-line react-hooks/rules-of-hooks
-  useHydrationWaitForInjectedKey(injectedKey, !isSkipped && !injectedBeforeWait);
+  useWaitForInjectedKey(injectedKey, !isSkipped);
 
   const injectedStoreAfterWait = typeof globalThis !== "undefined" ? (globalThis as unknown as Window).__LW_SSR_GQL__ : undefined;
   const injectedAfterWait = injectedStoreAfterWait?.[injectedKey];
@@ -497,7 +587,7 @@ export const useBackgroundQuery: typeof useBackgroundQueryApollo = ((query: any,
     const isNoSSR = (options && 'ssr' in options && !options.ssr);
     const isSkipped = options?.skip || isNoSSR;
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    useHydrationWaitForInjectedKey(injectedKey, !isSkipped && !injectedBeforeWait);
+    useWaitForInjectedKey(injectedKey, !isSkipped);
 
     const injectedStoreAfterWait = typeof globalThis !== "undefined" ? (globalThis as unknown as Window).__LW_SSR_GQL__ : undefined;
     const injectedAfterWait = injectedStoreAfterWait?.[injectedKey];
@@ -544,6 +634,7 @@ export const useBackgroundQuery: typeof useBackgroundQueryApollo = ((query: any,
 export const useReadQuery: typeof useReadQueryApollo = ((queryRef: any) => {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   if (bundleIsServer) {
+    useIdToMatchApolloClientHook();
     const ssrCache = useSsrQueryCache();
     const injectedKey = (queryRef as LwSsrBackgroundQueryRef | undefined)?.__lwSsrInjectedKey;
     if (!injectedKey) {

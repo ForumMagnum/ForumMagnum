@@ -1,4 +1,4 @@
-import Query, { Atom } from "./Query";
+import Query, { Atom, postgresStringLiteral } from "./Query";
 import Table from "./Table";
 import SelectQuery from "./SelectQuery";
 import { JsonType } from "./Type";
@@ -171,6 +171,10 @@ class UpdateQuery<T extends DbObject> extends Query<T> {
     // If we're updating the value of a JSON blob without totally replacing
     // it then we need to wrap the update in a call to `JSONB_SET`.
     if (field.includes(".")) {
+      const rootField = field.split(".")[0];
+      if (this.getField(rootField)?.isArray()) {
+        throw new Error(`Can't update "${field}": nested updates inside array columns are not supported; set the whole "${rootField}" array instead`);
+      }
       const updateValue = this.compileUpdateExpression(value);
       const {column, path} = this.buildJsonUpdatePath(field);
       // Check if we're trying to unset the field (currently you can only unset fields in the first level)
@@ -179,7 +183,7 @@ class UpdateQuery<T extends DbObject> extends Query<T> {
         if (fieldTokens.length === 2) {
           return format(
             column,
-            [column, ` - '${fieldTokens[1]}'`],
+            [column, ` - ${postgresStringLiteral(fieldTokens[1])}`],
           );
         } else {
           throw new Error(`Unsetting a field past the first level of a JSON blob is not yet supported`)
@@ -232,9 +236,9 @@ class UpdateQuery<T extends DbObject> extends Query<T> {
 
   private buildJsonUpdatePath(field: string) {
     const tokens = field.split(".");
-    const path = `'{${tokens.slice(1).join(", ")}}'`;
+    const path = `ARRAY[${tokens.slice(1).map(postgresStringLiteral).join(", ")}]`;
     return {
-      column: `"${tokens[0]}"`,
+      column: this.resolveFieldName(tokens[0]),
       path,
     };
   }

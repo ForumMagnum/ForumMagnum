@@ -4,7 +4,6 @@ import { getUserTheme } from './userThemes/index';
 import { getSiteTheme } from './siteThemes';
 import type { ForumTypeString } from '../lib/instanceSettings';
 import deepmerge from 'deepmerge';
-import createBreakpoints from "@/lib/vendor/@material-ui/core/src/styles/createBreakpoints";
 
 export const isBookUI = () => true
 export const isFriendlyUI = () => false
@@ -53,7 +52,5 @@ const buildTheme = (
     ...combinedTheme,
     palette,
     themeOptions,
-    
-    breakpoints: createBreakpoints(),
   };
 }

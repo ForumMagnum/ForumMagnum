@@ -63,7 +63,6 @@ import useModal from '../../hooks/useModal';
 import Button from '../../ui/Button';
 import { InlineCommentsPanelContext } from '@/components/common/sharedContexts';
 import LWClickAwayListener from '@/components/common/LWClickAwayListener';
-import { useHasSideComments } from '@/components/editor/lexicalPlugins/sideComments/SideCommentsPlugin';
 import { PlainTextEditor, useOnChange, CommentsComposer, SuggestionStatusOrActions, RESOLVE_THREAD_COMMAND, getThreadMarkId, acceptSuggestionThread, rejectSuggestionThread } from './CommentPluginComponents';
 import ForumIcon from '@/components/common/ForumIcon';
 import { formatSuggestionSummary } from '@/components/editor/lexicalPlugins/suggestedEdits/suggestionSummaryUtils';
@@ -71,6 +70,7 @@ import { SUGGESTION_SUMMARY_KIND } from '@/components/editor/lexicalPlugins/sugg
 import { useCurrentCollaboratorId } from '@/components/lexical/collaboration';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
+import { breakpoints } from '@/lib/breakpoints';
 
 /**
  * Replacement for @lexical/selection's createRectsFromDOMRange.
@@ -115,6 +115,26 @@ function createRectsFromDOMRange(range: Range): DOMRect[] {
     prevRect = selectionRect;
   }
   return selectionRects;
+}
+
+/**
+ * A collapsed range whose line has no rendered box (e.g. an empty paragraph
+ * in an LLM content block, whose <br> is display:none) has an all-zero
+ * bounding rect, which would put the comment box at the top-left of the page.
+ * In that case, use a zero-width rect at the left edge of the containing element.
+ */
+function getRangeAnchorRect(range: Range): DOMRect {
+  const rangeRect = range.getBoundingClientRect();
+  if (rangeRect.width > 0 || rangeRect.height > 0) {
+    return rangeRect;
+  }
+  const {startContainer} = range;
+  const containingElement = startContainer instanceof Element ? startContainer : startContainer.parentElement;
+  if (!containingElement) {
+    return rangeRect;
+  }
+  const {left, top, height} = containingElement.getBoundingClientRect();
+  return new DOMRect(left, top, 0, height);
 }
 
 
@@ -226,11 +246,11 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
     position: 'fixed',
     right: 86,
     width: 'min(480px, calc(100vw - 112px))',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       right: 66,
       width: 'min(420px, calc(100vw - 92px))',
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       right: 6,
       width: 'calc(100vw - 12px)',
     },
@@ -475,6 +495,26 @@ const isSuggestionThread = (thread: Thread): boolean => thread.threadType === 's
 
 const getSuggestionSummaryComment = (thread: Thread): Comment | undefined => thread.comments.find((comment) => comment.commentKind === SUGGESTION_SUMMARY_KIND);
 
+/**
+ * Count the open threads whose marks are no longer in the document (eg
+ * because the commented text was deleted), plus any standalone comments.
+ * These can only be seen in the comments panel.
+ */
+function countUnanchoredComments(comments: Comments, markNodeMap: Map<string, Set<NodeKey>>): number {
+  let count = 0;
+  for (const commentOrThread of comments) {
+    if (commentOrThread.type === 'thread') {
+      const isOpen = (commentOrThread.status ?? 'open') === 'open';
+      if (isOpen && !markNodeMap.get(getThreadMarkId(commentOrThread))?.size) {
+        count++;
+      }
+    } else if (!commentOrThread.deleted) {
+      count++;
+    }
+  }
+  return count;
+}
+
 export const INSERT_INLINE_COMMAND: LexicalCommand<void> = createCommand(
   'INSERT_INLINE_COMMAND',
 );
@@ -608,7 +648,7 @@ function CommentInputBox({
         );
         const boxElem = boxRef.current;
         if (range !== null && boxElem !== null) {
-          const {left, bottom, width} = range.getBoundingClientRect();
+          const {left, bottom, width} = getRangeAnchorRect(range);
           const selectionRects = createRectsFromDOMRange(range);
           let correctedLeft =
             selectionRects.length === 1 ? left + (width / 2) - 125 : left - 125;
@@ -1131,8 +1171,7 @@ export default function CommentPlugin(): JSX.Element {
   const [commentAnchorRect, setCommentAnchorRect] = useState<DOMRect | null>(
     null,
   );
-  const { showComments, setShowComments, setCommentCount, panelPortalEl } = useContext(InlineCommentsPanelContext);
-  const hasSideComments = useHasSideComments();
+  const { showComments, setShowComments, setCommentCount, setUnanchoredCommentCount, panelPortalEl } = useContext(InlineCommentsPanelContext);
   const panelRef = useRef<HTMLDivElement>(null);
   const replyActivatedRef = useRef(false);
   const cancelAddComment = useCallback(() => {
@@ -1209,12 +1248,6 @@ export default function CommentPlugin(): JSX.Element {
     },
     [commentStore, editor],
   );
-
-  useEffect(() => {
-    if (activeIDs.length > 0 && !hasSideComments) {
-      setShowComments(true);
-    }
-  }, [activeIDs, setShowComments, hasSideComments]);
 
   useEffect(() => {
     if (!showComments) {
@@ -1425,7 +1458,6 @@ export default function CommentPlugin(): JSX.Element {
           $addUpdateTag(HISTORY_MERGE_TAG);
           $wrapSelectionInMarkNode(selection, isBackward, threadId);
 
-          setShowComments(true);
           setShowCommentInput(false);
           return true;
         },
@@ -1516,7 +1548,7 @@ export default function CommentPlugin(): JSX.Element {
         COMMAND_PRIORITY_EDITOR,
       ),
     );
-  }, [author, authorId, commentStore, editor, markNodeMap, setShowComments]);
+  }, [author, authorId, commentStore, editor, markNodeMap]);
 
   const onAddComment = () => {
     editor.dispatchCommand(INSERT_INLINE_COMMAND, undefined);
@@ -1531,6 +1563,17 @@ export default function CommentPlugin(): JSX.Element {
     ).length;
     setCommentCount(openCount);
   }, [supportsCollabComments, comments, setCommentCount]);
+
+  useEffect(() => {
+    if (!supportsCollabComments) return;
+    // markNodeMap is mutated in place by mark/suggestion mutation listeners,
+    // which run before update listeners, so recount after every update.
+    const refresh = () => {
+      setUnanchoredCommentCount(countUnanchoredComments(comments, markNodeMap));
+    };
+    refresh();
+    return editor.registerUpdateListener(refresh);
+  }, [supportsCollabComments, comments, editor, markNodeMap, setUnanchoredCommentCount]);
 
   return (
     <>

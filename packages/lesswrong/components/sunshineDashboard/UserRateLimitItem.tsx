@@ -21,6 +21,7 @@ import { withDateFields } from '@/lib/utils/dateUtils';
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from "@/lib/generated/gql-codegen";
+import { breakpoints } from "@/lib/breakpoints";
 
 const UserRateLimitDisplayMultiQuery = gql(`
   query multiUserRateLimitUserRateLimitItemQuery($selector: UserRateLimitSelector, $limit: Int, $enableTotal: Boolean) {
@@ -80,7 +81,7 @@ const styles = defineStyles('UserRateLimitItem', (theme: ThemeType) => ({
     gap: 6,
   },
   rateLimitForm: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       border: theme.palette.border.normal,
       paddingLeft: 10,
       marginTop: 6,
@@ -195,11 +196,19 @@ const getIntervalDescription = (rateLimit: UserRateLimitDisplay) => {
   return `${intervalLength} ${intervalUnit}`;
 };
 
+export const getKarmaLiftDescription = (rateLimit: UserRateLimitDisplay) => {
+  const { liftAtAverageKarma, liftAverageKarmaCount, type } = rateLimit;
+  if (liftAtAverageKarma === null || !liftAverageKarmaCount) return null;
+  const noun = USER_RATE_LIMIT_TYPES[type].toLowerCase();
+  return `lifts when last ${liftAverageKarmaCount} ${noun} average ≥ ${liftAtAverageKarma} karma`;
+};
+
 const getRemainingIntervalDescription = (rateLimit: UserRateLimitDisplay) => {
+  if (!rateLimit.endedAt) return getKarmaLiftDescription(rateLimit) ?? 'no end date';
   return moment(rateLimit.endedAt).fromNow();
 };
 
-const getRateLimitDescription = (rateLimit: UserRateLimitDisplay) => {
+export const getRateLimitDescription = (rateLimit: UserRateLimitDisplay) => {
   const intervalDescription = getIntervalDescription(rateLimit);
   return `${USER_RATE_LIMIT_TYPES[rateLimit.type]}, ${rateLimit.actionsPerInterval} per ${intervalDescription}`;
 };
@@ -218,9 +227,15 @@ const formStyles = defineStyles('SurveySchedulesForm', (theme: ThemeType) => ({
 }));
 
 
+// Karma-lifted limits have no end date, and only those have lift fields
 type EditableUserRateLimit = Required<Omit<{
   [k in keyof UpdateUserRateLimitDataInput]-?: NonNullable<UpdateUserRateLimitDataInput[k]>
-}, 'legacyData'>> & { _id: string; };
+}, 'legacyData' | 'endedAt' | 'liftAtAverageKarma' | 'liftAverageKarmaCount'>> & {
+  _id: string;
+  endedAt: Date | null;
+  liftAtAverageKarma?: number | null;
+  liftAverageKarmaCount?: number | null;
+};
 
 type EditableUserRateLimitFormData = {
   onSuccess: (doc: UserRateLimitDisplay) => void;
@@ -389,17 +404,20 @@ export const UserRateLimitsForm = ({
 
 type UserRateLimitItemProps = {
   showForm?: boolean;
+  // Opens the custom rate limit form along with the rest of the form
+  showCustomForm?: boolean;
+  onCustomFormClose?: () => void;
+} & ({
   userId: string;
   user?: undefined;
 } | {
-  showForm?: boolean;
   userId?: undefined;
   user: SunshineUsersList;
-};
+});
 
 export const UserRateLimitItem = (props: UserRateLimitItemProps) => {
   const classes = useStyles(styles);
-  const { showForm } = props;
+  const { showForm, showCustomForm, onCustomFormClose } = props;
 
   const userId = props.userId ?? props.user._id;
 
@@ -478,17 +496,19 @@ export const UserRateLimitItem = (props: UserRateLimitItemProps) => {
           <MenuItem value='custom'>Custom</MenuItem>
         </Select>
       </div>}
-      {(createNewRateLimit || editingExistingRateLimitId) && <div className={classes.rateLimitForm}>
+      {(createNewRateLimit || editingExistingRateLimitId || showCustomForm) && <div className={classes.rateLimitForm}>
         <UserRateLimitsForm
           {...existingOrDefaultValue}
           onSuccess={async () => {
             await refetch();
             setCreateNewRateLimit(false);
             setEditingExistingRateLimitId(undefined);
+            onCustomFormClose?.();
           }}
           onCancel={() => {
             setCreateNewRateLimit(false);
             setEditingExistingRateLimitId(undefined);
+            onCustomFormClose?.();
           }}
         />
       </div>}

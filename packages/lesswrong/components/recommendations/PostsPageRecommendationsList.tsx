@@ -13,6 +13,7 @@ import PostsPageRecommendationItem from "./PostsPageRecommendationItem";
 import PostsLoading from "../posts/PostsLoading";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PADDING = (MAX_COLUMN_WIDTH - CENTRAL_COLUMN_WIDTH) / 4;
 const COUNT = 3;
@@ -35,7 +36,7 @@ const styles = defineStyles("PostsPageRecommendationsList", (theme: ThemeType) =
   listWrapper: {
     // Approx height of 3 posts, to avoid layout shift
     minHeight: 42 * COUNT,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       // We can't know the actual height on small screens due to wrapping, so hedge and
       // make it a bit taller
       minHeight: 60 * COUNT,

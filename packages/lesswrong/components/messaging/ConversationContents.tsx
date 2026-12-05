@@ -16,6 +16,7 @@ import { Link } from "../../lib/reactRouterWrapper";
 import ConversationDetails from "./ConversationDetails";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const messageListFragmentMultiQuery = gql(`
   query multiMessageConversationContentsQuery($selector: MessageSelector, $limit: Int, $enableTotal: Boolean) {
@@ -42,7 +43,7 @@ const styles = defineStyles("ConversationContents", (theme: ThemeType) => ({
     minHeight: 0,
     overflowY: "auto",
     padding: "0px 16px",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: "0px 24px",
     },
   },
@@ -54,12 +55,12 @@ const styles = defineStyles("ConversationContents", (theme: ThemeType) => ({
     fontWeight: 600,
     display: "none",
     // Only show on mobile
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "block",
     }
   },
   messages: {
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       width: "calc(100% - 5px)",
     },
   },
@@ -79,7 +80,7 @@ const styles = defineStyles("ConversationContents", (theme: ThemeType) => ({
     },
     padding: '8px 16px',
     backgroundColor: theme.palette.background.paper,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: "8px 24px",
     },
   },
@@ -106,10 +107,13 @@ function keepScrollAnchoredAboveEditor(scrollEl: HTMLElement, editorEl: HTMLElem
   return () => observer.disconnect();
 }
 
-const ConversationContents = ({conversation, currentUserId, sendEmail = true}: {
+const ConversationContents = ({conversation, currentUserId, sendEmail = true, onMessageSent, editorAccessory}: {
   conversation: ConversationsList;
   currentUserId: string;
   sendEmail?: boolean;
+  onMessageSent?: (message: messageListFragment) => void;
+  /** Shown above the reply box */
+  editorAccessory?: React.ReactNode;
 }) => {
   const classes = useStyles(styles);
   const scrollRef = useRef<HTMLDivElement|null>(null);
@@ -218,6 +222,7 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true}: {
         {renderMessages()}
       </div>
       <div className={classes.editor} ref={editorRef}>
+        {editorAccessory}
         <MessagesNewForm
           key={`sendMessage-${conversation._id}-${messageSentCount}`}
           conversationId={conversation._id}
@@ -246,6 +251,10 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true}: {
                 },
               }
             })
+            // Sending can trigger an automated reply (e.g. the appeal link in a
+            // rejection thread), which only a refetch will pick up.
+            void refetch();
+            onMessageSent?.(newMessage);
           }}
         />
       </div>

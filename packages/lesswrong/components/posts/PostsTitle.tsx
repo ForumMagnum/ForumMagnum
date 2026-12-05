@@ -8,7 +8,6 @@ import { Link } from '../../lib/reactRouterWrapper';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import { getCommunityPath } from '@/lib/pathConstants';
 import { InteractionWrapper } from '../common/useClickableCell';
-import { smallTagTextStyle, tagStyle } from '../tagging/FooterTag';
 import { PostsItemIcons, CuratedIcon } from "./PostsItemIcons";
 import ForumIcon from "../common/ForumIcon";
 import { amaTagIdSetting, openThreadTagIdSetting, startHerePostIdSetting } from '@/lib/instanceSettings';
@@ -18,6 +17,7 @@ import AllInclusiveIcon from '@/lib/vendor/@material-ui/icons/src/AllInclusive';
 import { useIsOnGrayBackground } from '../hooks/useIsOnGrayBackground';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
   root: {
@@ -26,7 +26,7 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
     lineHeight: "1.7rem",
     fontFamily: theme.typography.postStyle.fontFamily,
     zIndex: theme.zIndexes.postItemTitle,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingLeft: 2,
     },
     overflow: "hidden",
@@ -34,16 +34,14 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
     whiteSpace: "nowrap",
     alignItems: "center",
     ...theme.typography.postsItemTitle,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       whiteSpace: "unset",
       lineHeight: "1.8rem",
     },
     marginRight: 8,
   },
   onGrayBackground: {
-    ...(theme.dark && {
-      color: theme.palette.greyAlpha(1),
-    }),
+    color: `light-dark(${theme.palette.text.normal},${theme.palette.greyAlpha(1)})`,
   },
   wrap: {
     whiteSpace: "normal",
@@ -67,13 +65,10 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
   },
   read: {
     color: theme.palette.text.dim55,
-    '&:hover': {
-      color: theme.palette.text.normal,
-    }
   },
   eaTitleDesktopEllipsis: {},
   hideXsDown: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     }
   },
@@ -94,35 +89,16 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
   strikethroughTitle: {
     textDecoration: "line-through"
   },
-  eventTagLink: {
-    '&:hover': {
-      opacity: 0.8
-    }
-  },
-  eventTag: {
-    ...tagStyle(theme),
-    ...smallTagTextStyle(theme),
-    display: "flex",
-    alignItems: "center",
-    marginLeft: 10,
-    padding: "0 6px",
-    height: 20,
-    border: "none",
-    backgroundColor: theme.dark
-      ? "var(--post-title-tag-foreground)"
-      : "var(--post-title-tag-background)",
-    color: theme.dark
-      ? "var(--post-title-tag-background)"
-      : "var(--post-title-tag-foreground)",
-  },
-  eventTagBordered: {
-    border: theme.palette.border.normal,
-    borderRadius: 2,
-  },
   highlightedTagTooltip: {
     marginTop: -2,
   },
 }));
+
+export const undimReadTitleOnHover = (theme: ThemeType) => ({
+  '&:hover .PostsTitle-read': {
+    color: theme.palette.text.normal,
+  },
+});
 
 const tagSettingIcons = new Map([
   [amaTagIdSetting, QuestionAnswerIcon], 
@@ -151,12 +127,11 @@ const postIcon = (post: PostsBase|PostsListBase, forumType: ForumTypeString) => 
 
 const DefaultWrapper: FC<PropsWithChildren<{}>> = ({children}) => <>{children}</>;
 
-const PostsTitle = ({post, postLink, sticky, read, showPersonalIcon=true, showDraftTag=true, wrap=false, showIcons=true, isLink=true, curatedIconLeft=true, strikethroughTitle=false, Wrapper=DefaultWrapper, showEventTag, linkEventProps, postItemHovered, className}: {
+const PostsTitle = ({post, postLink, sticky, read, showDraftTag=true, wrap=false, showIcons=true, isLink=true, curatedIconLeft=true, strikethroughTitle=false, Wrapper=DefaultWrapper, linkEventProps, className}: {
   post: PostsBase|PostsListBase,
   postLink?: string,
   sticky?: boolean,
   read?: boolean,
-  showPersonalIcon?: boolean
   showDraftTag?: boolean,
   wrap?: boolean,
   showIcons?: boolean,
@@ -164,9 +139,7 @@ const PostsTitle = ({post, postLink, sticky, read, showPersonalIcon=true, showDr
   curatedIconLeft?: boolean
   strikethroughTitle?: boolean
   Wrapper?: FC<PropsWithChildren<{}>>,
-  showEventTag?: boolean,
   linkEventProps?: Record<string, string>,
-  postItemHovered?: boolean,
   className?: string,
 }) => {
   const { forumType } = useForumType();
@@ -191,6 +164,7 @@ const PostsTitle = ({post, postLink, sticky, read, showPersonalIcon=true, showDr
 
     {post.draft && showDraftTag && <span className={classes.tag}>[Draft]</span>}
     {post.isFuture && <span className={classes.tag}>[Pending]</span>}
+    {post.rejected && <span className={classes.tag}>[Rejected]</span>}
     {post.unlisted && <span className={classes.tag}>[Unlisted]</span>}
     {shared && <span className={classes.tag}>[Shared]</span>}
     {post.isEvent && shouldRenderEventsTag && <span className={classes.tag}>[Event]</span>}
@@ -220,8 +194,6 @@ const PostsTitle = ({post, postLink, sticky, read, showPersonalIcon=true, showDr
           <PostsItemIcons 
             post={post} 
             hideCuratedIcon={curatedIconLeft} 
-            hidePersonalIcon={!showPersonalIcon}
-            hover={postItemHovered}
           />
         </InteractionWrapper>
       </span>}

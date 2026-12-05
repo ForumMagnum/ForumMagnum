@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { EditorContents, getEditorsForUser } from './Editor';
 import { useCurrentUser } from '../common/withUser';
 import { htmlToTextDefault } from '@/lib/htmlToText';
+import { isEmptyEditorMarkup } from '@/lib/editor/utils';
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useEffectOnce } from '../hooks/useEffectOnce';
@@ -84,7 +85,20 @@ const getRestorableState = (currentUser: UsersCurrent|null, getLocalStorageHandl
   return null;
 };
 
+const isSameContents = (a: EditorContents, b: EditorContents) => a.type === b.type && a.value === b.value;
+
+/**
+ * Whether a backup has nothing in it to restore. Only the markup of an emptied
+ * editor counts as nothing, so that content without text, such as an embedded
+ * video or a poll, is still offered.
+ */
+const hasNothingToRestore = (contents: EditorContents) => {
+  return typeof contents.value !== 'string' || isEmptyEditorMarkup(contents.value);
+};
+
 type LocalStorageCheckProps = {
+  /** What the editor opened with, e.g. the saved contents. */
+  currentContents: EditorContents,
   getLocalStorageHandlers: GetLocalStorageHandlers,
   onRestore: (newState: EditorContents) => void,
   getNewPostLocalStorageHandlers: GetLocalStorageHandlers,
@@ -92,12 +106,15 @@ type LocalStorageCheckProps = {
 }
 
 const LocalStorageCheck = (props: LocalStorageCheckProps) => {
-  const {getLocalStorageHandlers, getNewPostLocalStorageHandlers} = props;
+  const {currentContents, getLocalStorageHandlers, getNewPostLocalStorageHandlers} = props;
   const [restorableState, setRestorableState] = useState<{restorableState: RestorableState|null, newPostRestorableState: RestorableState|null} | null>(null);
   const currentUser = useCurrentUser();
   
   useEffectOnce(() => {
-    const restorableState = getRestorableState(currentUser, getLocalStorageHandlers);
+    const backup = getRestorableState(currentUser, getLocalStorageHandlers);
+    // A backup identical to what the editor already has (e.g. of text that
+    // was then saved), or of an emptied editor, has nothing to restore.
+    const restorableState = backup && !isSameContents(backup.savedDocument, currentContents) && !hasNothingToRestore(backup.savedDocument) ? backup : null;
     const newPostRestorableState = getRestorableState(currentUser, getNewPostLocalStorageHandlers);
     if (restorableState || newPostRestorableState) {
       setRestorableState({
