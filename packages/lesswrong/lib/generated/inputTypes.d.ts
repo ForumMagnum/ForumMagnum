@@ -380,7 +380,7 @@ interface Mutation {
   createPetrovDayAction: PetrovDayActionOutput | null;
   createPodcastEpisode: PodcastEpisodeOutput | null;
   createPost: PostOutput | null;
-  updatePost: PostOutput | null;
+  updatePost: UpdatePostOutput | null;
   createRSSFeed: RSSFeedOutput | null;
   updateRSSFeed: RSSFeedOutput | null;
   createRejectionAppeal: RejectionAppealOutput | null;
@@ -8674,6 +8674,11 @@ interface PostOutput {
   data: Post | null;
 }
 
+interface UpdatePostOutput {
+  data: Post | null;
+  crosspostUpdateWarning: string | null;
+}
+
 interface CreateRSSFeedDataInput {
   legacyData?: any;
   userId?: string | null;
@@ -10548,6 +10553,7 @@ interface GraphQLTypeMap {
   UpdatePostDataInput: UpdatePostDataInput;
   UpdatePostInput: UpdatePostInput;
   PostOutput: PostOutput;
+  UpdatePostOutput: UpdatePostOutput;
   CreateRSSFeedDataInput: CreateRSSFeedDataInput;
   CreateRSSFeedInput: CreateRSSFeedInput;
   UpdateRSSFeedDataInput: UpdateRSSFeedDataInput;

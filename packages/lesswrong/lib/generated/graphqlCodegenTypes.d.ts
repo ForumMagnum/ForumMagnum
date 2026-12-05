@@ -4250,7 +4250,7 @@ type Mutation = {
   updateModeratorAction?: Maybe<ModeratorActionOutput>;
   updateMultiDocument?: Maybe<MultiDocumentOutput>;
   updateNotification?: Maybe<NotificationOutput>;
-  updatePost?: Maybe<PostOutput>;
+  updatePost?: Maybe<UpdatePostOutput>;
   updateRSSFeed?: Maybe<RSSFeedOutput>;
   updateRejectionAppeal?: Maybe<RejectionAppealOutput>;
   updateReport?: Maybe<ReportOutput>;
@@ -11876,6 +11876,12 @@ type UpdatePostInput = {
   selector: SelectorInput;
 };
 
+type UpdatePostOutput = {
+  __typename?: 'UpdatePostOutput';
+  crosspostUpdateWarning?: Maybe<Scalars['String']['output']>;
+  data?: Maybe<Post>;
+};
+
 type UpdateRSSFeedDataInput = {
   displayFullContent?: InputMaybe<Scalars['Boolean']['input']>;
   importAsDraft?: InputMaybe<Scalars['Boolean']['input']>;
@@ -13714,14 +13720,14 @@ type createCurationNoticeCurationNoticesFormMutationVariables = Exact<{
 
 type createCurationNoticeCurationNoticesFormMutation = createCurationNoticeCurationNoticesFormMutation_Mutation;
 
-type updatePostCurationNoticesItem1Mutation_updatePost_PostOutput_data_Post = (
+type updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostCurationNoticesItem1Mutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostCurationNoticesItem1Mutation_updatePost_PostOutput_data_Post | null };
+type updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostCurationNoticesItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostCurationNoticesItem1Mutation_updatePost_PostOutput | null };
+type updatePostCurationNoticesItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostCurationNoticesItem1MutationVariables = Exact<{
@@ -14432,14 +14438,14 @@ type TagModerationGuidelinesQueryVariables = Exact<{
 
 type TagModerationGuidelinesQuery = TagModerationGuidelinesQuery_Query;
 
-type updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput_data_Post = (
+type updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsPage
 );
 
-type updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput_data_Post | null };
+type updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostModerationGuidelinesEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput | null };
+type updatePostModerationGuidelinesEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostModerationGuidelinesEditFormMutationVariables = Exact<{
@@ -15240,14 +15246,14 @@ type DialoguesPageQueryVariables = Exact<{
 
 type DialoguesPageQuery = DialoguesPageQuery_Query;
 
-type updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsPage
 );
 
-type updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostBanUserFromPostDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostBanUserFromPostDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostBanUserFromPostDropdownItemMutationVariables = Exact<{
@@ -15456,14 +15462,14 @@ type updateUserApproveNewUserDropdownItemMutationVariables = Exact<{
 
 type updateUserApproveNewUserDropdownItemMutation = updateUserApproveNewUserDropdownItemMutation_Mutation;
 
-type updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostDeleteDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostDeleteDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostDeleteDraftDropdownItemMutationVariables = Exact<{
@@ -15474,14 +15480,14 @@ type updatePostDeleteDraftDropdownItemMutationVariables = Exact<{
 
 type updatePostDeleteDraftDropdownItemMutation = updatePostDeleteDraftDropdownItemMutation_Mutation;
 
-type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostExcludeFromRecommendationsDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostExcludeFromRecommendationsDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostExcludeFromRecommendationsDropdownItemMutationVariables = Exact<{
@@ -15570,14 +15576,14 @@ type markAsReadOrUnreadMutationVariables = Exact<{
 
 type markAsReadOrUnreadMutation = markAsReadOrUnreadMutation_Mutation;
 
-type updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostMoveToDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostMoveToDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostMoveToDraftDropdownItemMutationVariables = Exact<{
@@ -15588,14 +15594,14 @@ type updatePostMoveToDraftDropdownItemMutationVariables = Exact<{
 
 type updatePostMoveToDraftDropdownItemMutation = updatePostMoveToDraftDropdownItemMutation_Mutation;
 
-type updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostMoveToFrontpageDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostMoveToFrontpageDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostMoveToFrontpageDropdownItemMutationVariables = Exact<{
@@ -15606,14 +15612,14 @@ type updatePostMoveToFrontpageDropdownItemMutationVariables = Exact<{
 
 type updatePostMoveToFrontpageDropdownItemMutation = updatePostMoveToFrontpageDropdownItemMutation_Mutation;
 
-type updatePostResyncRssDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEdit
 );
 
-type updatePostResyncRssDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostResyncRssDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostResyncRssDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostResyncRssDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostResyncRssDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostResyncRssDropdownItemMutationVariables = Exact<{
@@ -15716,14 +15722,14 @@ type sendNewDialogueMessageNotificationMutationVariables = Exact<{
 
 type sendNewDialogueMessageNotificationMutation = sendNewDialogueMessageNotificationMutation_Mutation;
 
-type updatePostEditTitleMutation_updatePost_PostOutput_data_Post = (
+type updatePostEditTitleMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsMinimumInfo
 );
 
-type updatePostEditTitleMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostEditTitleMutation_updatePost_PostOutput_data_Post | null };
+type updatePostEditTitleMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostEditTitleMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostEditTitleMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostEditTitleMutation_updatePost_PostOutput | null };
+type updatePostEditTitleMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostEditTitleMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostEditTitleMutationVariables = Exact<{
@@ -16370,14 +16376,14 @@ type multiModerationTemplateRejectContentDialogQueryQueryVariables = Exact<{
 
 type multiModerationTemplateRejectContentDialogQueryQuery = multiModerationTemplateRejectContentDialogQueryQuery_Query;
 
-type rejectPostMutationMutation_updatePost_PostOutput_data_Post = (
+type rejectPostMutationMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & SunshinePostsList
 );
 
-type rejectPostMutationMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: rejectPostMutationMutation_updatePost_PostOutput_data_Post | null };
+type rejectPostMutationMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: rejectPostMutationMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type rejectPostMutationMutation_Mutation = { __typename?: 'Mutation', updatePost: rejectPostMutationMutation_updatePost_PostOutput | null };
+type rejectPostMutationMutation_Mutation = { __typename?: 'Mutation', updatePost: rejectPostMutationMutation_updatePost_UpdatePostOutput | null };
 
 
 type rejectPostMutationMutationVariables = Exact<{
@@ -16525,14 +16531,14 @@ type updateJargonTermGlossaryEditForm1MutationVariables = Exact<{
 
 type updateJargonTermGlossaryEditForm1Mutation = updateJargonTermGlossaryEditForm1Mutation_Mutation;
 
-type updatePostGlossaryEditFormMutation_updatePost_PostOutput_data_Post = (
+type updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEdit
 );
 
-type updatePostGlossaryEditFormMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostGlossaryEditFormMutation_updatePost_PostOutput_data_Post | null };
+type updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostGlossaryEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostGlossaryEditFormMutation_updatePost_PostOutput | null };
+type updatePostGlossaryEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostGlossaryEditFormMutationVariables = Exact<{
@@ -17875,14 +17881,14 @@ type multiPostDraftsListQueryQueryVariables = Exact<{
 
 type multiPostDraftsListQueryQuery = multiPostDraftsListQueryQuery_Query;
 
-type updatePostDraftsListMutation_updatePost_PostOutput_data_Post = (
+type updatePostDraftsListMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostDraftsListMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostDraftsListMutation_updatePost_PostOutput_data_Post | null };
+type updatePostDraftsListMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostDraftsListMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostDraftsListMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDraftsListMutation_updatePost_PostOutput | null };
+type updatePostDraftsListMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDraftsListMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostDraftsListMutationVariables = Exact<{
@@ -17933,14 +17939,14 @@ type ConvertDocumentEditorTypeMutationVariables = Exact<{
 
 type ConvertDocumentEditorTypeMutation = ConvertDocumentEditorTypeMutation_Mutation;
 
-type updatePostExternalPostImporterMutation_updatePost_PostOutput_data_Post = (
+type updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostExternalPostImporterMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostExternalPostImporterMutation_updatePost_PostOutput_data_Post | null };
+type updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostExternalPostImporterMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExternalPostImporterMutation_updatePost_PostOutput | null };
+type updatePostExternalPostImporterMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostExternalPostImporterMutationVariables = Exact<{
@@ -18114,14 +18120,14 @@ type multiPostPingbacksListQueryQueryVariables = Exact<{
 
 type multiPostPingbacksListQueryQuery = multiPostPingbacksListQueryQuery_Query;
 
-type updatePostPostFormMutation_updatePost_PostOutput_data_Post = (
+type updatePostPostFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEditMutationFragment
 );
 
-type updatePostPostFormMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostPostFormMutation_updatePost_PostOutput_data_Post | null };
+type updatePostPostFormMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', crosspostUpdateWarning: string | null, data: updatePostPostFormMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostPostFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostFormMutation_updatePost_PostOutput | null };
+type updatePostPostFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostFormMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostPostFormMutationVariables = Exact<{
@@ -21747,14 +21753,14 @@ type createReportReportFormMutationVariables = Exact<{
 
 type createReportReportFormMutation = createReportReportFormMutation_Mutation;
 
-type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & SunshineCurationPostsList
 );
 
-type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostSunshineCuratedSuggestionsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput | null };
+type updatePostSunshineCuratedSuggestionsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostSunshineCuratedSuggestionsItemMutationVariables = Exact<{
@@ -21874,14 +21880,14 @@ type multiCommentSunshineNewCommentsListQueryQueryVariables = Exact<{
 
 type multiCommentSunshineNewCommentsListQueryQuery = multiCommentSunshineNewCommentsListQueryQuery_Query;
 
-type updatePostSunshineNewPostsItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostSunshineNewPostsItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSunshineNewPostsItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostSunshineNewPostsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineNewPostsItemMutation_updatePost_PostOutput | null };
+type updatePostSunshineNewPostsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostSunshineNewPostsItemMutationVariables = Exact<{
@@ -22070,14 +22076,14 @@ type multiReportSunshineReportedContentListQueryQueryVariables = Exact<{
 
 type multiReportSunshineReportedContentListQueryQuery = multiReportSunshineReportedContentListQueryQuery_Query;
 
-type updatePostSunshineReportedItem1Mutation_updatePost_PostOutput_data_Post = (
+type updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostSunshineReportedItem1Mutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSunshineReportedItem1Mutation_updatePost_PostOutput_data_Post | null };
+type updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostSunshineReportedItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineReportedItem1Mutation_updatePost_PostOutput | null };
+type updatePostSunshineReportedItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostSunshineReportedItem1MutationVariables = Exact<{
@@ -22619,14 +22625,14 @@ type approveCurrentContentOnlyModerationKeyboardMutationVariables = Exact<{
 
 type approveCurrentContentOnlyModerationKeyboardMutation = approveCurrentContentOnlyModerationKeyboardMutation_Mutation;
 
-type updatePostPostReviewActionsMutation_updatePost_PostOutput_data_Post = (
+type updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostPostReviewActionsMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostPostReviewActionsMutation_updatePost_PostOutput_data_Post | null };
+type updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostPostReviewActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostReviewActionsMutation_updatePost_PostOutput | null };
+type updatePostPostReviewActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostPostReviewActionsMutationVariables = Exact<{
@@ -22684,14 +22690,14 @@ type updateCommentReportActionsMutationVariables = Exact<{
 
 type updateCommentReportActionsMutation = updateCommentReportActionsMutation_Mutation;
 
-type updatePostReportActionsMutation_updatePost_PostOutput_data_Post = (
+type updatePostReportActionsMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostReportActionsMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostReportActionsMutation_updatePost_PostOutput_data_Post | null };
+type updatePostReportActionsMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostReportActionsMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostReportActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostReportActionsMutation_updatePost_PostOutput | null };
+type updatePostReportActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostReportActionsMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostReportActionsMutationVariables = Exact<{

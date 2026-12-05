@@ -45,6 +45,7 @@ import CollabEditorPermissionsNotices from "../editor/CollabEditorPermissionsNot
 import { gql } from "@/lib/generated/gql-codegen";
 import type { EditorTypeString } from "../editor/Editor";
 import { breakpoints } from "@/lib/breakpoints";
+import { useMessages } from "../common/withMessages";
 
 const PostsEditMutationFragmentUpdateMutation = gql(`
   mutation updatePostPostForm($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -52,6 +53,7 @@ const PostsEditMutationFragmentUpdateMutation = gql(`
       data {
         ...PostsEditMutationFragment
       }
+      crosspostUpdateWarning
     }
   }
 `);
@@ -513,6 +515,7 @@ const PostForm = ({
   const [mutate] = useMutation(PostsEditMutationFragmentUpdateMutation);
 
   const { setCaughtError, displayedErrorComponent } = useFormErrors();
+  const { flash } = useMessages();
 
   const form = useForm({
     defaultValues: {
@@ -554,6 +557,9 @@ const PostForm = ({
             throw new Error('Failed to update post');
           }
           result = data.updatePost.data;
+          if (data.updatePost.crosspostUpdateWarning) {
+            flash({ messageString: data.updatePost.crosspostUpdateWarning, type: "error" });
+          }
           if (publishAsMajorUpdate) {
             setIsMajorUpdate(false);
           }
