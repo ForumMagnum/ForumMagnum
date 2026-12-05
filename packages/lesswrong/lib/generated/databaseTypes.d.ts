@@ -1963,6 +1963,7 @@ interface DbUser extends DbObject {
   htmlMapMarkerText: string | null
   isAdmin: boolean
   jobTitle: string | null
+  justifiedText: boolean
   karma: number
   karmaChangeBatchStart: Date | null
   karmaChangeLastOpened: Date | null

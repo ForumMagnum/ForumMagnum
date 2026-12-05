@@ -8072,6 +8072,7 @@ type User {
   noSingleLineComments: Boolean!
   noCollapseCommentsPosts: Boolean!
   noCollapseCommentsFrontpage: Boolean!
+  justifiedText: Boolean!
   hideCommunitySection: Boolean!
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsOutput
   showCommunityInRecentDiscussion: Boolean!
@@ -10222,6 +10223,7 @@ input CreateUserDataInput {
   noSingleLineComments: Boolean
   noCollapseCommentsPosts: Boolean
   noCollapseCommentsFrontpage: Boolean
+  justifiedText: Boolean
   hideCommunitySection: Boolean
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsInput
   showCommunityInRecentDiscussion: Boolean
@@ -10391,6 +10393,7 @@ input UpdateUserDataInput {
   noSingleLineComments: Boolean
   noCollapseCommentsPosts: Boolean
   noCollapseCommentsFrontpage: Boolean
+  justifiedText: Boolean
   hideCommunitySection: Boolean
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsInput
   showCommunityInRecentDiscussion: Boolean
