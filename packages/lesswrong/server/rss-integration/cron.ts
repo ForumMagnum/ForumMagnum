@@ -8,13 +8,12 @@ import { accessFilterSingle } from '../../lib/utils/schemaUtils';
 import { diffHtml } from '../resolvers/htmlDiff';
 import { sanitize } from "@/lib/utils/sanitize";
 import { dataToHTML } from '../editor/conversionUtils';
-import { fetchFragmentSingle } from '../fetchFragment';
 import gql from 'graphql-tag';
 import { createPost } from '../collections/posts/mutations';
 import { computeContextFromUser } from '../vulcan-lib/apollo-server/context';
 import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
 import { updateRSSFeed } from '../collections/rssfeeds/mutations';
-import { PostsOriginalContents } from '@/lib/collections/posts/fragments';
+import { getRevisionOriginalContentsByRevisionId } from '@/lib/collections/revisions/helpers';
 
 export const runRSSImport = async (forumType: ForumTypeString) => {
   const feeds = await RSSFeeds.find({status: {$ne: 'inactive'}}).fetch()
@@ -113,13 +112,10 @@ export const cronGraphQLQueries = {
       throw new Error("Not logged in");
     }
 
-    const post = await fetchFragmentSingle({
-      collectionName: "Posts",
-      fragmentDoc: PostsOriginalContents,
-      currentUser: context.currentUser,
-      selector: {_id: args.postId},
-      context,
-    });
+    const post = await accessFilterSingle(currentUser, 'Posts',
+      await context.loaders.Posts.load(args.postId),
+      context
+    );
     if (!post) {
       throw new Error("Invalid postId");
     }
@@ -153,13 +149,16 @@ export const cronGraphQLQueries = {
       throw new Error("Could not find matching post");
     }
     
-    if (!post.contents?.originalContents) { 
+    const originalContents = post.contents_latest
+      ? await getRevisionOriginalContentsByRevisionId(post.contents_latest, context)
+      : null;
+    if (!originalContents) {
       throw new Error("Post has no original contents.")
     }
     
     // Diff the contents between the RSS feed and the LW version
     const newHtml = sanitize(getRssPostContents(matchingPost));
-    const oldHtml = sanitize(await dataToHTML(post.contents?.originalContents.data, post.contents?.originalContents.type ?? "", context, { sanitize: true }));
+    const oldHtml = sanitize(await dataToHTML(originalContents.data, originalContents.type, context, { sanitize: true }));
     const htmlDiff = diffHtml(oldHtml, newHtml, false);
 
     return {
