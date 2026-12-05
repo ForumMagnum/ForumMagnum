@@ -321,7 +321,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
   const currentUserIsEligible = eligibleToNominate(currentUser)
   const nominatePostsLink = `/nominatePosts/${reviewYear}`
   const nominationPhaseButtons = <div className={classes.actionButtonRow}>
-    {currentUserIsEligible && currentUser && currentUser.karma >= 1000 && <span className={classes.reviewProgressBar}>
+    {currentUser && currentUser.karma >= 1000 && <span className={classes.reviewProgressBar}>
       <ReviewProgressNominations reviewYear={REVIEW_YEAR}/>
     </span>}
     {showFrontpageItems && isLastDay(now, nominationEndDate) && <span className={classNames(classes.nominationTimeRemaining, classes.timeRemaining)}>
