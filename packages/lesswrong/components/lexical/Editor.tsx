@@ -987,7 +987,6 @@ export default function Editor({
               hasNestedTables={hasNestedTables}
             />
             <TablesPlugin />
-            <TableCellResizer />
             <TableScrollShadowPlugin />
             <ImagesPlugin />
             <LinkPlugin hasLinkAttributes={hasLinkAttributes} />
@@ -1032,6 +1031,7 @@ export default function Editor({
             {children}
             {floatingAnchorElem && (
               <>
+                {!isSuggestionMode && <TableCellResizer anchorElem={floatingAnchorElem} />}
                 <FloatingLinkEditorPlugin
                   anchorElem={floatingAnchorElem}
                   isLinkEditMode={isLinkEditMode}
