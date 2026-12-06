@@ -109,7 +109,7 @@ const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => (
   },
   appealStatus: {
     backgroundColor: theme.palette.background.warningTranslucent,
-    color: 'light-dark(#8a5a00, #e0a526)',
+    color: theme.palette.text.amber,
   },
   rejectedReasonStatus: {
     maxWidth: 100,

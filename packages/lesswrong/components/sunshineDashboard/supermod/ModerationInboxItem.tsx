@@ -12,7 +12,7 @@ import ModerationUserRowPreview from './ModerationUserRowPreview';
 
 const styles = defineStyles('ModerationInboxItem', (theme: ThemeType) => ({
   oldestPending: {
-    color: 'light-dark(#8a5a00, #e0a526)',
+    color: theme.palette.text.amber,
   },
 }));
 
