@@ -244,7 +244,7 @@ export function isDetailViewOpen(state: InboxState): boolean {
  * who took their place in the open list.
  */
 function advancePastFinishedInboxUser(previousState: InboxState, state: InboxState): InboxState {
-  const currentUserId = state.openedInboxUserId ?? state.focusedInboxUserId;
+  const currentUserId = state.focusedInboxUserId;
   const openUsers = groupTeamInboxThreadsByUser(state.teamInboxThreads);
   if (!currentUserId || openUsers.some(({ user }) => user._id === currentUserId)) return state;
   const previousIndex = groupTeamInboxThreadsByUser(previousState.teamInboxThreads).findIndex(({ user }) => user._id === currentUserId);
@@ -769,7 +769,6 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
     case 'CLOSE_INBOX_USER': {
       return {
         ...state,
-        focusedInboxUserId: state.openedInboxUserId ?? state.focusedInboxUserId,
         openedInboxUserId: null,
         focusedContentIndex: 0,
       };
@@ -780,7 +779,7 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
       const { openUsers, doneUsers } = getTeamInboxUsers(state.teamInboxThreads, state.doneTeamInboxThreads);
       const visibleUsers = state.showDoneTeamInboxThreads ? [...openUsers, ...doneUsers] : openUsers;
       const userIds = visibleUsers.map(({ user }) => user._id);
-      const adjacentUserId = getAdjacentId(userIds, state.openedInboxUserId ?? state.focusedInboxUserId, action.type === 'NEXT_INBOX_USER' ? 1 : -1);
+      const adjacentUserId = getAdjacentId(userIds, state.focusedInboxUserId, action.type === 'NEXT_INBOX_USER' ? 1 : -1);
       if (!adjacentUserId) return state;
       return state.openedInboxUserId
         ? { ...state, focusedInboxUserId: adjacentUserId, openedInboxUserId: adjacentUserId, focusedContentIndex: 0 }

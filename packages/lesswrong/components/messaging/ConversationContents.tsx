@@ -87,13 +87,9 @@ const styles = defineStyles("ConversationContents", (theme: ThemeType) => ({
 }));
 
 /**
- * While the reader is at the bottom of the conversation, keep it there as the
- * history or the editor changes height (e.g. web fonts or embeds finishing
- * loading after the initial scroll to the bottom). Otherwise, keep the messages
- * just above the editor in place when the editor changes height (e.g. because
- * the user typed a multi-line message): when the editor grows by N pixels, the
- * scroll area shrinks by N pixels from the bottom, so scrolling down by N
- * pixels pushes the message history up rather than hiding the bottom of it.
+ * Keeps the conversation pinned to the bottom while the reader is there, as the
+ * history or editor changes height (e.g. late-loading fonts). Otherwise, when the
+ * editor changes height, scrolls by the same amount so the messages above it stay put.
  */
 function keepScrollAnchored(scrollEl: HTMLElement, historyEl: HTMLElement, editorEl: HTMLElement): () => void {
   // The conversation opens scrolled to the bottom
@@ -124,7 +120,6 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, sh
   conversation: ConversationsList;
   currentUserId: string;
   sendEmail?: boolean;
-  /** Let messages use the full width of the conversation */
   showFullWidth?: boolean;
   onMessageSent?: (message: messageListFragment) => void;
   /** Shown at the end of the message history */
