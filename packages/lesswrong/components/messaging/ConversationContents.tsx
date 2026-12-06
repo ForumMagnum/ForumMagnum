@@ -12,7 +12,6 @@ import MessageItem from "./MessageItem";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { SideItemsContainer } from "../contents/SideItems.tsx";
-import { Link } from "../../lib/reactRouterWrapper";
 import ConversationDetails from "./ConversationDetails";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -46,18 +45,6 @@ const styles = defineStyles("ConversationContents", (theme: ThemeType) => ({
     [breakpoints.down('xs')]: {
       padding: "0px 24px",
     },
-  },
-  backButton: {
-    ...theme.typography.body2,
-    color: theme.palette.lwTertiary.main,
-    width: 'fit-content',
-    padding: "12px 0 0 0",
-    fontWeight: 600,
-    display: "none",
-    // Only show on mobile
-    [breakpoints.down('xs')]: {
-      display: "block",
-    }
   },
   messages: {
     [breakpoints.down("xs")]: {
@@ -230,9 +217,6 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, sh
     <div className={classes.root}>
       <div className={classes.scrollArea} ref={scrollRef}>
         <div ref={historyRef}>
-          <Link to="/inbox" className={classes.backButton}>
-            Go back to Inbox
-          </Link>
           <ConversationDetails conversation={conversation} hideOptions />
           {renderMessages()}
           {afterMessages}

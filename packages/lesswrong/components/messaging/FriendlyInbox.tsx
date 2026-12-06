@@ -117,6 +117,17 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     borderBottom: theme.palette.border.grey200,
     height: "100%",
   },
+  backToInbox: {
+    ...theme.typography.body2,
+    color: theme.palette.lwTertiary.main,
+    width: 'fit-content',
+    padding: "12px 24px 0",
+    fontWeight: 600,
+    display: "none",
+    [breakpoints.down('xs')]: {
+      display: "block",
+    }
+  },
   conversation: {
     borderBottom: theme.palette.border.grey200,
     flex: "1 1 auto",
@@ -425,6 +436,9 @@ const FriendlyInbox = ({currentUserId, conversationId, view = "userConversations
                 )}
                 <ForumIcon onClick={openConversationOptions} icon="EllipsisVertical" className={classes.actionIcon} />
               </div>
+              <Link to="/inbox" className={classes.backToInbox}>
+                Go back to Inbox
+              </Link>
               <div className={classes.conversation}>
                 <ConversationContents
                   currentUserId={currentUserId}
