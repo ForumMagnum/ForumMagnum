@@ -1,12 +1,15 @@
 import React, { useCallback, useRef } from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import SunshineUserMessages from '../SunshineUserMessages';
 import SupermodModeratorActions from './SupermodModeratorActions';
+import TeamInboxThreadView from './TeamInboxThreadView';
 import { useBalancedSidebarSectionHeights } from './useBalancedSidebarSectionHeights';
-import { FILLS_SPACE_SELECTOR, SHARES_SPACE_SELECTOR } from './ModerationSidebarSection';
+import { FILLS_SPACE_SELECTOR, SECTION_SELECTOR, SHARES_SPACE_SELECTOR } from './ModerationSidebarSection';
 import type { InboxAction } from './inboxReducer';
 import type { ContentItem } from './helpers';
 import type { SelectedSidebarTab } from './sidebarTabs';
+import type { TeamInboxThread } from './teamInboxThreads';
 
 const styles = defineStyles('ModerationSidebar', (theme: ThemeType) => ({
   root: {
@@ -19,6 +22,13 @@ const styles = defineStyles('ModerationSidebar', (theme: ThemeType) => ({
     // the free height evenly.
     [`&:not(:has(${FILLS_SPACE_SELECTOR})) ${SHARES_SPACE_SELECTOR}`]: {
       flex: '1 1 0',
+    },
+  },
+  // Expanded sections fill space, so this leaves the inbox conversation and
+  // any composer the moderator opens (e.g. the reject composer, with R)
+  inboxOnly: {
+    [`& ${SECTION_SELECTOR}:not(${FILLS_SPACE_SELECTOR})`]: {
+      display: 'none',
     },
   },
   empty: {
@@ -35,6 +45,8 @@ const ModerationSidebar = ({
   posts,
   comments,
   focusedContent,
+  inboxThreads,
+  inboxOnly,
   sidebarTab,
   setSidebarTab,
   addToUndoQueue,
@@ -46,6 +58,8 @@ const ModerationSidebar = ({
   posts: SunshinePostsList[];
   comments: SunshineCommentsList[];
   focusedContent: ContentItem | null;
+  inboxThreads: TeamInboxThread[];
+  inboxOnly: boolean;
   sidebarTab: SelectedSidebarTab;
   setSidebarTab: (tab: SelectedSidebarTab) => void;
   addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void;
@@ -79,7 +93,10 @@ const ModerationSidebar = ({
   }
 
   return (
-    <div className={classes.root} ref={rootRef}>
+    <div className={classNames(classes.root, { [classes.inboxOnly]: inboxOnly })} ref={rootRef}>
+      {inboxThreads.length > 0 && (
+        <TeamInboxThreadView key={user._id} threads={inboxThreads} currentUser={currentUser} dispatch={dispatch} />
+      )}
       {/* TODO: maybe "expand" should actually open a model with the contents, since expanding a conversation inline is kind of annoying with the "no overflow" thing */}
       <SunshineUserMessages
         key={user._id}

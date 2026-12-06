@@ -6,6 +6,12 @@ export interface TeamInboxThread {
   appeal: RejectionAppealsModerationInfo | null;
 }
 
+/** A user moderators are talking with, and their threads in the order they were given */
+export interface TeamInboxUser {
+  user: SunshineUsersList;
+  threads: TeamInboxThread[];
+}
+
 /** A thread needs a moderator while the user is waiting on a reply or a rejection review is undecided */
 export function isTeamInboxThreadOpen({ conversation, appeal }: TeamInboxThread): boolean {
   return !!conversation.awaitingModeratorReply || appeal?.status === 'open';
@@ -51,4 +57,44 @@ export function mergeDoneTeamInboxThreads(
   const threads = uniqBy([...loadedThreads, ...existingDoneThreads], thread => thread.conversation._id)
     .filter(thread => !openIds.has(thread.conversation._id));
   return sortDoneTeamInboxThreads(threads);
+}
+
+/** Lists each user moderators are talking with in these threads, in the order of their first thread */
+export function groupTeamInboxThreadsByUser(threads: TeamInboxThread[]): TeamInboxUser[] {
+  const userThreads = threads.flatMap(thread => (thread.conversation.nonStaffParticipants ?? []).map(user => ({ user, thread })));
+  return uniqBy(userThreads.map(({ user }) => user), user => user._id).map(user => ({
+    user,
+    threads: userThreads.filter(userThread => userThread.user._id === user._id).map(({ thread }) => thread),
+  }));
+}
+
+/** The Inbox tab's count: the users with an open thread */
+export function countOpenTeamInboxUsers(openThreads: TeamInboxThread[]): number {
+  return groupTeamInboxThreadsByUser(openThreads).length;
+}
+
+/** Users with an open thread, then (in their own list) users whose threads are all done */
+export function getTeamInboxUsers(openThreads: TeamInboxThread[], doneThreads: TeamInboxThread[]): { openUsers: TeamInboxUser[]; doneUsers: TeamInboxUser[] } {
+  const openUsers = groupTeamInboxThreadsByUser(openThreads);
+  const openUserIds = new Set(openUsers.map(({ user }) => user._id));
+  const doneUsers = groupTeamInboxThreadsByUser(doneThreads).filter(({ user }) => !openUserIds.has(user._id));
+  return { openUsers, doneUsers };
+}
+
+export function updateTeamInboxThreadUser(threads: TeamInboxThread[], userId: string, fields: Partial<SunshineUsersList>): TeamInboxThread[] {
+  return threads.map(thread => ({
+    ...thread,
+    conversation: {
+      ...thread.conversation,
+      nonStaffParticipants: thread.conversation.nonStaffParticipants?.map(user => user._id === userId ? { ...user, ...fields } : user) ?? null,
+    },
+  }));
+}
+
+/** The status of each appeal in these threads, by the _id of the post or comment it disputes */
+export function getAppealStatusByContentId(threads: TeamInboxThread[]): Map<string, RejectionAppealStatus> {
+  return new Map(threads.flatMap(({ appeal }): Array<[string, RejectionAppealStatus]> => {
+    const contentId = appeal && (appeal.postId ?? appeal.commentId);
+    return contentId && appeal.status ? [[contentId, appeal.status]] : [];
+  }));
 }
