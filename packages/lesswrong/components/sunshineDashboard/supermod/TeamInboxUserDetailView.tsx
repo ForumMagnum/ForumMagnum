@@ -28,7 +28,8 @@ const TeamInboxUserDetailView = ({
   currentUser: UsersCurrent;
 }) => {
   const { user, threads } = inboxUser;
-  const [chosenConversationId, setChosenConversationId] = useState<string | null>(null);
+  // Chosen once, because answering a thread moves it behind the user's other open threads
+  const [chosenConversationId, setChosenConversationId] = useState(() => threads[0].conversation._id);
   const selectedThread = threads.find(thread => thread.conversation._id === chosenConversationId) ?? threads[0];
 
   const appealStatusByContentId = useMemo(() => getAppealStatusByContentId(threads), [threads]);
