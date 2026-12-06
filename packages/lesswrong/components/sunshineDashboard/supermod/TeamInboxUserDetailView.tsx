@@ -57,6 +57,7 @@ const TeamInboxUserDetailView = ({
       currentUser={currentUser}
       dispatch={dispatch}
       appealStatusByContentId={appealStatusByContentId}
+      sidebarPanelName="inboxConversationColumn"
       sidebar={<TeamInboxThreadView
         threads={threads}
         selectedThread={selectedThread}
