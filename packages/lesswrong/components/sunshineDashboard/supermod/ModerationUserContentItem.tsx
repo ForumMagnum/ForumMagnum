@@ -216,7 +216,6 @@ const ModerationUserContentItem = ({
   onOpen: () => void;
   /** Selects this item and opens the sidebar's reject composer for it. Without it, rejecting opens a dialog. */
   onReject?: () => void;
-  /** Status of the author's appeal against this item's rejection, if they made one */
   appealStatus?: RejectionAppealStatus;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
