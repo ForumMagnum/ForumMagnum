@@ -2,13 +2,13 @@ import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import minBy from 'lodash/minBy';
-import uniqBy from 'lodash/uniqBy';
+import uniq from 'lodash/uniq';
 import FormatDate from '@/components/common/FormatDate';
 import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import ModerationUserRow from './ModerationUserRow';
 import ModerationUserRowPreview from './ModerationUserRowPreview';
-import type { TeamInboxThread, TeamInboxUser } from './teamInboxThreads';
+import type { TeamInboxUser } from './teamInboxThreads';
 
 const styles = defineStyles('TeamInboxUserItem', (theme: ThemeType) => ({
   waiting: {
@@ -34,18 +34,6 @@ const styles = defineStyles('TeamInboxUserItem', (theme: ThemeType) => ({
 
 const OVERDUE_DAYS = 4;
 
-interface ThreadTag {
-  label: string;
-  isAppeal: boolean;
-}
-
-function getThreadTags({ conversation, appeal }: TeamInboxThread): ThreadTag[] {
-  return [
-    ...(appeal ? [{ label: `Appeal ${appeal.status}`, isAppeal: true }] : []),
-    ...(conversation.awaitingModeratorReply ? [{ label: 'Awaiting reply', isAppeal: false }] : []),
-  ];
-}
-
 const TeamInboxUserItem = ({ inboxUser, isFocused, onOpen }: {
   inboxUser: TeamInboxUser;
   isFocused: boolean;
@@ -61,7 +49,8 @@ const TeamInboxUserItem = ({ inboxUser, isFocused, onOpen }: {
   const waitingDays = waitingSince
     ? (now.getTime() - new Date(waitingSince).getTime()) / (24 * 60 * 60 * 1000)
     : 0;
-  const tags = uniqBy(threads.flatMap(getThreadTags), tag => tag.label);
+  const appealStatuses = uniq(filterNonnull(threads.map(({ appeal }) => appeal?.status)));
+  const awaitingReply = threads.some(({ conversation }) => conversation.awaitingModeratorReply);
   const { title, latestMessage } = threads[0].conversation;
 
   return (
@@ -75,9 +64,10 @@ const TeamInboxUserItem = ({ inboxUser, isFocused, onOpen }: {
             />
           : '—'}
       </span>}
-      badges={tags.map(tag => <span key={tag.label} className={classNames(classes.tag, { [classes.appealTag]: tag.isAppeal })}>
-        {tag.label}
-      </span>)}
+      badges={<>
+        {appealStatuses.map(status => <span key={status} className={classNames(classes.tag, classes.appealTag)}>Appeal {status}</span>)}
+        {awaitingReply && <span className={classes.tag}>Awaiting reply</span>}
+      </>}
       isFocused={isFocused}
       onOpen={onOpen}
     >

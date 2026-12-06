@@ -144,7 +144,6 @@ const ModerationUserRow = ({
   badges: React.ReactNode;
   isFocused: boolean;
   onOpen: () => void;
-  /** Shown in the remaining width */
   children: React.ReactNode;
 }) => {
   const classes = useStyles(styles);
