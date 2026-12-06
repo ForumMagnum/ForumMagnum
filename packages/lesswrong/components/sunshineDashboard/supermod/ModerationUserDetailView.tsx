@@ -98,6 +98,7 @@ const ModerationUserDetailView = ({
   onRejectContent,
   appealStatusByContentId,
   sidebar,
+  sidebarPanelName,
   footer,
 }: {
   user: SunshineUsersList;
@@ -113,6 +114,8 @@ const ModerationUserDetailView = ({
   appealStatusByContentId?: ReadonlyMap<string, RejectionAppealStatus>;
   /** The right-hand column */
   sidebar: React.ReactNode;
+  /** The right-hand column's width is saved under this name */
+  sidebarPanelName: string;
   /** Shown below the columns */
   footer?: React.ReactNode;
 }) => {
@@ -121,7 +124,7 @@ const ModerationUserDetailView = ({
   const rootRef = useRef<HTMLDivElement>(null);
   const userColumnWidth = usePersistedPanelWidth('userColumn');
   const contentListColumnWidth = usePersistedPanelWidth('contentListColumn');
-  const sidebarColumnWidth = usePersistedPanelWidth('sidebarColumn');
+  const sidebarColumnWidth = usePersistedPanelWidth(sidebarPanelName);
   const columnWidthStyle = {
     ...getPanelWidthStyle('--supermod-user-column-width', userColumnWidth.width),
     ...getPanelWidthStyle('--supermod-content-list-column-width', contentListColumnWidth.width),

@@ -121,6 +121,7 @@ const ModerationQueueUserDetailView = ({
       currentUser={currentUser}
       dispatch={dispatch}
       onRejectContent={(contentIndex) => dispatch({ type: 'OPEN_CONTENT', contentIndex, sidebarTab: 'reject' })}
+      sidebarPanelName="sidebarColumn"
       sidebar={<div className={classNames(classes.sidebarColumn, { [classes.mobileSidebarOpen]: mobileSidebarOpen })}>
         <div className={classes.mobileSidebarHeader}>
           <span>All actions</span>
