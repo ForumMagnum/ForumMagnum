@@ -14,7 +14,6 @@ const TeamInboxKeyboardHandler = ({
   dispatch,
 }: {
   focusedUserId: string | null;
-  /** The user shown in the detail view, if it's open */
   openedUser: SunshineUsersList | null;
   posts: SunshinePostsList[];
   comments: SunshineCommentsList[];
