@@ -18,6 +18,7 @@ import ReviewTriggerBadge from './ReviewTriggerBadge';
 import { getDisplayedReasonForGroupAssignment } from './groupings';
 import { breakpoints } from '@/lib/breakpoints';
 import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth } from './ModerationPanelDivider';
+import { getAppealStatusByContentId, type TeamInboxThread } from './teamInboxThreads';
 
 const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   root: {
@@ -145,6 +146,8 @@ const ModerationUserDetailView = ({
   user,
   posts,
   comments,
+  contentLoading,
+  inboxThreads,
   focusedContentIndex,
   runningLlmCheckId,
   sidebarTab,
@@ -156,6 +159,9 @@ const ModerationUserDetailView = ({
   user: SunshineUsersList;
   posts: SunshinePostsList[];
   comments: SunshineCommentsList[];
+  contentLoading: boolean;
+  /** The user's conversations in the moderator inbox */
+  inboxThreads: TeamInboxThread[];
   focusedContentIndex: number;
   runningLlmCheckId: string | null;
   sidebarTab: SelectedSidebarTab;
@@ -191,6 +197,19 @@ const ModerationUserDetailView = ({
     () => getModerationContentItems(user, posts, comments),
     [user, posts, comments],
   );
+
+  const appealStatusByContentId = useMemo(() => getAppealStatusByContentId(inboxThreads), [inboxThreads]);
+
+  // Selects the content an open appeal disputes, once per user, after their content has loaded
+  const appealSelectedUserIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (contentLoading || appealSelectedUserIdRef.current === user._id) return;
+    appealSelectedUserIdRef.current = user._id;
+    const appealedContentIndex = allContent.findIndex(item => appealStatusByContentId.get(item._id) === 'open');
+    if (appealedContentIndex !== -1) {
+      dispatch({ type: 'OPEN_CONTENT', contentIndex: appealedContentIndex });
+    }
+  }, [contentLoading, user._id, allContent, appealStatusByContentId, dispatch]);
 
   const focusedItem = useMemo(() =>
     allContent[focusedContentIndex] || null,
@@ -236,6 +255,7 @@ const ModerationUserDetailView = ({
             title="Content"
             focusedItemId={allContent[focusedContentIndex]?._id ?? null}
             runningLlmCheckId={runningLlmCheckId}
+            appealStatusByContentId={appealStatusByContentId}
             dispatch={dispatch}
           />
         </div>
@@ -257,6 +277,7 @@ const ModerationUserDetailView = ({
               posts={posts}
               comments={comments}
               focusedContent={focusedContent}
+              inboxThreads={inboxThreads}
               sidebarTab={sidebarTab}
               setSidebarTab={setSidebarTab}
               addToUndoQueue={addToUndoQueue}

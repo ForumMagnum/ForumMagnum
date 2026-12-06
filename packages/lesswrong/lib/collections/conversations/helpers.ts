@@ -1,5 +1,6 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { getSiteUrl } from '../../vulcan-lib/utils';
+import { userIsAdminOrMod, type PermissionableUser } from '../../vulcan-users/permissions';
 
 /**
  * Get the title of a conversation, formatted like e.g. "Conversation with Alice and Bob and Charlie and Dave"
@@ -55,4 +56,9 @@ export const userCanStartConversations = (user: DbUser|UsersCurrent) => {
   if (user.deleted) return false
   if (user.conversationsDisabled) return false;
   return true
+}
+
+/** Whether a user answers moderator conversations on the team's behalf, rather than being the person moderators are talking to */
+export const isTeamInboxStaff = (user: PermissionableUser|DbUser|null, teamAccountId: string|null): boolean => {
+  return userIsAdminOrMod(user) || (!!user && user._id === teamAccountId);
 }

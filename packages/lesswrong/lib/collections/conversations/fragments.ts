@@ -37,6 +37,9 @@ export const TeamInboxConversation = gql(`
     ...ConversationsList
     awaitingModeratorReply
     moderatorReplyWaitingSince
+    nonStaffParticipants {
+      ...SunshineUsersList
+    }
   }
 `)
 
