@@ -1,7 +1,8 @@
 import { readFileSync } from "fs";
 import { writeFile } from "fs/promises";
 import { promisify } from "util";
-import { exec as execSync } from "child_process";
+import { exec as execSync, execFile as execFileCb } from "child_process";
+import { assertSafeBranchDbName } from "./branchDbSafety";
 
 const helpMessage = `
 branchdb - create temporary dev databases for git branches \uD83C\uDF3F
@@ -14,6 +15,7 @@ Usage:
 `;
 
 const exec = promisify(execSync);
+const execFile = promisify(execFileCb);
 
 const paths = {
   cachePath: "./.branchdbcache",
@@ -134,8 +136,9 @@ class BranchDbBuilder {
 
   private async executeSql(sql: string): Promise<string> {
     this.log(`Executing SQL: ${sql}`);
-    const command = `psql ${this.pgUrl} -c '${sql}'`;
-    const {stdout, stderr} = await exec(command);
+    // Pass argv directly to psql via execFile (no shell is spawned), so
+    // names in `sql` can never be interpreted as shell syntax (CWE-78).
+    const {stdout, stderr} = await execFile("psql", [this.pgUrl, "-c", sql]);
     if (stderr) {
       throw new Error(`Failed to execute sql '${sql}': ${stderr}`);
     }
@@ -143,12 +146,14 @@ class BranchDbBuilder {
   }
 
   private async createDb(dbName: string): Promise<void> {
+    assertSafeBranchDbName(dbName);
     const sql = this.buildCreateSql(dbName);
     await this.executeSql(sql);
     await this.cache.addAndSave(dbName);
   }
 
   private async dropDb(dbName: string): Promise<void> {
+    assertSafeBranchDbName(dbName);
     const sql = this.buildDropSql(dbName);
     await this.executeSql(sql);
     await this.cache.removeAndSave(dbName);
