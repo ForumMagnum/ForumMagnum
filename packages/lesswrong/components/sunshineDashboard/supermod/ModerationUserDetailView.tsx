@@ -278,6 +278,7 @@ const ModerationUserDetailView = ({
               comments={comments}
               focusedContent={focusedContent}
               inboxThreads={inboxThreads}
+              inboxOnly={state.activeTab === 'inbox' && inboxThreads.length > 0}
               sidebarTab={sidebarTab}
               setSidebarTab={setSidebarTab}
               addToUndoQueue={addToUndoQueue}

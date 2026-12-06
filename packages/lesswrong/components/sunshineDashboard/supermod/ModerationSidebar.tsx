@@ -1,10 +1,11 @@
 import React, { useCallback, useRef } from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import SunshineUserMessages from '../SunshineUserMessages';
 import SupermodModeratorActions from './SupermodModeratorActions';
 import TeamInboxThreadView from './TeamInboxThreadView';
 import { useBalancedSidebarSectionHeights } from './useBalancedSidebarSectionHeights';
-import { FILLS_SPACE_SELECTOR, SHARES_SPACE_SELECTOR } from './ModerationSidebarSection';
+import { FILLS_SPACE_SELECTOR, SECTION_SELECTOR, SHARES_SPACE_SELECTOR } from './ModerationSidebarSection';
 import type { InboxAction } from './inboxReducer';
 import type { ContentItem } from './helpers';
 import type { SelectedSidebarTab } from './sidebarTabs';
@@ -23,6 +24,13 @@ const styles = defineStyles('ModerationSidebar', (theme: ThemeType) => ({
       flex: '1 1 0',
     },
   },
+  // Expanded sections fill space, so this leaves the inbox conversation and
+  // any composer the moderator opens (e.g. the reject composer, with R)
+  inboxOnly: {
+    [`& ${SECTION_SELECTOR}:not(${FILLS_SPACE_SELECTOR})`]: {
+      display: 'none',
+    },
+  },
   empty: {
     color: theme.palette.grey[600],
     fontSize: 14,
@@ -38,6 +46,7 @@ const ModerationSidebar = ({
   comments,
   focusedContent,
   inboxThreads,
+  inboxOnly,
   sidebarTab,
   setSidebarTab,
   addToUndoQueue,
@@ -50,6 +59,7 @@ const ModerationSidebar = ({
   comments: SunshineCommentsList[];
   focusedContent: ContentItem | null;
   inboxThreads: TeamInboxThread[];
+  inboxOnly: boolean;
   sidebarTab: SelectedSidebarTab;
   setSidebarTab: (tab: SelectedSidebarTab) => void;
   addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void;
@@ -83,7 +93,7 @@ const ModerationSidebar = ({
   }
 
   return (
-    <div className={classes.root} ref={rootRef}>
+    <div className={classNames(classes.root, { [classes.inboxOnly]: inboxOnly })} ref={rootRef}>
       {inboxThreads.length > 0 && (
         <TeamInboxThreadView key={user._id} threads={inboxThreads} currentUser={currentUser} dispatch={dispatch} />
       )}
