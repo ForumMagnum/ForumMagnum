@@ -68,6 +68,11 @@ export function groupTeamInboxThreadsByUser(threads: TeamInboxThread[]): TeamInb
   }));
 }
 
+/** The Inbox tab's count: the users with an open thread */
+export function countOpenTeamInboxUsers(openThreads: TeamInboxThread[]): number {
+  return groupTeamInboxThreadsByUser(openThreads).length;
+}
+
 /** Users with an open thread, then (in their own list) users whose threads are all done */
 export function getTeamInboxUsers(openThreads: TeamInboxThread[], doneThreads: TeamInboxThread[]): { openUsers: TeamInboxUser[]; doneUsers: TeamInboxUser[] } {
   const openUsers = groupTeamInboxThreadsByUser(openThreads);

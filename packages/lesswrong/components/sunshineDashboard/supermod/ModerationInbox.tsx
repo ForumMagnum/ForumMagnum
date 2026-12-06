@@ -41,7 +41,7 @@ import ModerationReportView from './ModerationReportView';
 import ModerationReportKeyboardHandler from './ModerationReportKeyboardHandler';
 import ModerationTagView from './ModerationTagView';
 import ModerationTagKeyboardHandler from './ModerationTagKeyboardHandler';
-import { getTeamInboxThreads, getTeamInboxUsers, groupTeamInboxThreadsByUser, type TeamInboxThread } from './teamInboxThreads';
+import { countOpenTeamInboxUsers, getTeamInboxThreads, getTeamInboxUsers, groupTeamInboxThreadsByUser, type TeamInboxThread } from './teamInboxThreads';
 import { hideScrollBars } from '@/themes/styleUtils';
 import { ConcurrentModeratorChangesContext, useConcurrentModeratorChanges } from './useConcurrentModeratorChanges';
 import { breakpoints } from '@/lib/breakpoints';
@@ -394,8 +394,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   );
 
   const visibleTabs = useMemo(
-    (): TabInfo[] => getVisibleTabsInOrder(groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, teamInboxUsers.length, state.reports.length, state.tags.length, state.unloadedCounts),
-    [groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, teamInboxUsers.length, state.reports.length, state.tags.length, state.unloadedCounts]
+    (): TabInfo[] => getVisibleTabsInOrder(groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, countOpenTeamInboxUsers(state.teamInboxThreads), state.reports.length, state.tags.length, state.unloadedCounts),
+    [groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, state.teamInboxThreads, state.reports.length, state.tags.length, state.unloadedCounts]
   );
 
   const openedUser = useMemo(() => {
