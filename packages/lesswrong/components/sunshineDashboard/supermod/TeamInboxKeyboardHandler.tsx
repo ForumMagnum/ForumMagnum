@@ -1,33 +1,44 @@
 import { useMemo } from 'react';
 import type { CommandPaletteItem } from '@/components/common/CommandPalette';
 import { useSupermodKeyboardCommands } from '@/components/hooks/useSupermodKeyboardCommands';
-import type { InboxAction } from './inboxReducer';
-import { getModerationContentItems } from './helpers';
+import type { InboxAction, UndoHistoryItem } from './inboxReducer';
+import { useModerationUserCommands } from './useModerationUserCommands';
 
 const TeamInboxKeyboardHandler = ({
   focusedUserId,
   openedUser,
-  posts,
-  comments,
+  focusedContentIndex,
+  currentUser,
+  addToUndoQueue,
+  undoQueue,
   onNextTab,
   onPrevTab,
   dispatch,
 }: {
   focusedUserId: string | null;
   openedUser: SunshineUsersList | null;
-  posts: SunshinePostsList[];
-  comments: SunshineCommentsList[];
+  focusedContentIndex: number;
+  currentUser: UsersCurrent;
+  addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void;
+  undoQueue: UndoHistoryItem[];
   onNextTab: () => void;
   onPrevTab: () => void;
-  dispatch: React.Dispatch<InboxAction>;
+  dispatch: React.ActionDispatch<[action: InboxAction]>;
 }) => {
   const isDetailView = !!openedUser;
-  const contentLength = useMemo(
-    () => openedUser ? getModerationContentItems(openedUser, posts, comments).length : 0,
-    [openedUser, posts, comments]
-  );
+  const { allContent, commands: userCommands } = useModerationUserCommands({
+    selectedUser: openedUser,
+    selectedContentIndex: focusedContentIndex,
+    isDetailView,
+    currentUser,
+    addToUndoQueue,
+    undoQueue,
+    dispatch,
+  });
+  const contentLength = allContent.length;
 
   const commands = useMemo((): CommandPaletteItem[] => [
+    ...Object.values(userCommands),
     {
       label: isDetailView ? 'Next Content Item' : 'Next User',
       keystroke: 'ArrowDown',
@@ -64,11 +75,11 @@ const TeamInboxKeyboardHandler = ({
         }
       },
     },
-  ], [isDetailView, contentLength, focusedUserId, onNextTab, onPrevTab, dispatch]);
+  ], [userCommands, isDetailView, contentLength, focusedUserId, onNextTab, onPrevTab, dispatch]);
 
   useSupermodKeyboardCommands({
     commands,
-    allowWithSpecialKeys: ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'],
+    allowWithSpecialKeys: ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'z'],
   });
 
   return null;

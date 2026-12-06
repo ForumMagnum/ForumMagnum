@@ -12,7 +12,6 @@ import { commentGetPageUrl } from '@/lib/collections/comments/helpers';
 import LLMScoreBadge from './LLMScoreBadge';
 import type { InboxAction } from './inboxReducer';
 import { isTeamInboxThreadOpen, type TeamInboxThread } from './teamInboxThreads';
-import { breakpoints } from '@/lib/breakpoints';
 
 const UpdateRejectionAppealMutation = gql(`
   mutation updateRejectionAppealTeamInboxThreadView($selector: SelectorInput!, $data: UpdateRejectionAppealDataInput!) {
@@ -37,16 +36,11 @@ const UpdateTeamInboxConversationMutation = gql(`
 const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
   root: {
     ...theme.typography.commentStyle,
+    flex: '1 1 0',
+    minHeight: 0,
     display: 'flex',
     flexDirection: 'column',
-    height: 'calc(100vh - 64px)',
     overflow: 'hidden',
-    backgroundColor: theme.palette.background.paper,
-    [breakpoints.down('sm')]: {
-      order: -1,
-      height: '75vh',
-      borderBottom: theme.palette.border.normal,
-    },
   },
   header: {
     padding: '12px 16px',
