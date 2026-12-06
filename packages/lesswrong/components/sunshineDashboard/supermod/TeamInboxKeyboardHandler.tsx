@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
 import type { CommandPaletteItem } from '@/components/common/CommandPalette';
 import { useSupermodKeyboardCommands } from '@/components/hooks/useSupermodKeyboardCommands';
-import type { InboxAction } from './inboxReducer';
-import { getModerationContentItems } from './helpers';
+import type { InboxAction, UndoHistoryItem } from './inboxReducer';
+import { useModerationUserCommands } from './useModerationUserCommands';
 
 const TeamInboxKeyboardHandler = ({
   focusedUserId,
   openedUser,
-  posts,
-  comments,
+  focusedContentIndex,
+  currentUser,
+  addToUndoQueue,
+  undoQueue,
   onNextTab,
   onPrevTab,
   dispatch,
@@ -16,17 +18,25 @@ const TeamInboxKeyboardHandler = ({
   focusedUserId: string | null;
   /** The user shown in the detail view, if it's open */
   openedUser: SunshineUsersList | null;
-  posts: SunshinePostsList[];
-  comments: SunshineCommentsList[];
+  focusedContentIndex: number;
+  currentUser: UsersCurrent;
+  addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void;
+  undoQueue: UndoHistoryItem[];
   onNextTab: () => void;
   onPrevTab: () => void;
-  dispatch: React.Dispatch<InboxAction>;
+  dispatch: React.ActionDispatch<[action: InboxAction]>;
 }) => {
   const isDetailView = !!openedUser;
-  const contentLength = useMemo(
-    () => openedUser ? getModerationContentItems(openedUser, posts, comments).length : 0,
-    [openedUser, posts, comments]
-  );
+  const { allContent, commands: userCommands } = useModerationUserCommands({
+    selectedUser: openedUser,
+    selectedContentIndex: focusedContentIndex,
+    isDetailView,
+    currentUser,
+    addToUndoQueue,
+    undoQueue,
+    dispatch,
+  });
+  const contentLength = allContent.length;
 
   const nextContentOrUserCommand: CommandPaletteItem = useMemo(() => ({
     label: isDetailView ? 'Next Content Item' : 'Next User',
@@ -70,16 +80,17 @@ const TeamInboxKeyboardHandler = ({
   }), [isDetailView, focusedUserId, dispatch]);
 
   const commands: CommandPaletteItem[] = useMemo(() => [
+    ...Object.values(userCommands),
     nextContentOrUserCommand,
     previousContentOrUserCommand,
     nextUserOrTabCommand,
     previousUserOrTabCommand,
     openOrCloseDetailViewCommand,
-  ], [nextContentOrUserCommand, previousContentOrUserCommand, nextUserOrTabCommand, previousUserOrTabCommand, openOrCloseDetailViewCommand]);
+  ], [userCommands, nextContentOrUserCommand, previousContentOrUserCommand, nextUserOrTabCommand, previousUserOrTabCommand, openOrCloseDetailViewCommand]);
 
   useSupermodKeyboardCommands({
     commands,
-    allowWithSpecialKeys: ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'],
+    allowWithSpecialKeys: ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'z'],
   });
 
   return null;

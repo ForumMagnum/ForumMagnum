@@ -513,37 +513,37 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const handlePrevTab = useCallback(() => dispatch({ type: 'PREV_TAB' }), []);
 
+  const detailViewOpen = isDetailViewOpen(state);
+
   const addToUndoQueue = useCallback((actionLabel: string, executeAction: () => Promise<void>) => {
-    // Remove the current user (either opened or focused) from the queue and add to undo queue
-    const userIdToRemove = state.openedUserId ?? state.focusedUserId;
-    if (userIdToRemove) {
-      const user = allOrderedUsers.find(u => u._id === userIdToRemove);
-      if (user) {
-        const now = Date.now();
-        
-        // Create timeout that will execute the action and move to history
-        const timeoutId = setTimeout(() => {
-          dispatch({ type: 'EXPIRE_UNDO_ITEM', userId: user._id });
-          void executeAction();
-        }, UNDO_QUEUE_DURATION);
-        
-        dispatch({
-          type: 'ADD_TO_UNDO_QUEUE',
-          item: {
-            user,
-            actionLabel,
-            timestamp: now,
-            expiresAt: now + UNDO_QUEUE_DURATION,
-            timeoutId,
-            executeAction,
-            sourceTab: state.activeTab,
-            wasDetailView: !!state.openedUserId,
-          },
-        });
-        dispatch({ type: 'REMOVE_USER', userId: userIdToRemove });
-      }
-    }
-  }, [state.openedUserId, state.focusedUserId, state.activeTab, allOrderedUsers]);
+    // Remove the current user (the open inbox user, or the opened or focused queue user) from the queue and add to undo queue
+    const queueUserId = state.openedUserId ?? state.focusedUserId;
+    const user = openedInboxUser?.user ?? allOrderedUsers.find(u => u._id === queueUserId);
+    if (!user) return;
+    const now = Date.now();
+
+    // Create timeout that will execute the action and move to history
+    const timeoutId = setTimeout(() => {
+      dispatch({ type: 'EXPIRE_UNDO_ITEM', userId: user._id });
+      void executeAction();
+    }, UNDO_QUEUE_DURATION);
+
+    dispatch({
+      type: 'ADD_TO_UNDO_QUEUE',
+      item: {
+        user,
+        actionLabel,
+        timestamp: now,
+        expiresAt: now + UNDO_QUEUE_DURATION,
+        timeoutId,
+        executeAction,
+        sourceTab: state.activeTab,
+        wasDetailView: detailViewOpen,
+        wasInReviewQueue: allOrderedUsers.some(u => u._id === user._id),
+      },
+    });
+    dispatch({ type: 'REMOVE_USER', userId: user._id });
+  }, [state.openedUserId, state.focusedUserId, state.activeTab, detailViewOpen, openedInboxUser, allOrderedUsers]);
 
   const isPostsTab = state.activeTab === 'posts' || state.activeTab === 'classifiedPosts';
   const isCurationTab = state.activeTab === 'curation';
@@ -558,7 +558,6 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     tags: !!focusedTag,
   };
   const hasFocusedDetailItem = !!tabHasFocusedDetailItem[state.activeTab];
-  const detailViewOpen = isDetailViewOpen(state);
   const showMobileDetail = detailViewOpen || (mobileDetailOpen && hasFocusedDetailItem && !isUserTab(state.activeTab));
 
   const detailUser = openedUser ?? openedInboxUser?.user ?? null;
@@ -574,8 +573,10 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         <TeamInboxKeyboardHandler
           focusedUserId={state.focusedInboxUserId}
           openedUser={openedInboxUser?.user ?? null}
-          posts={userPosts}
-          comments={userComments}
+          focusedContentIndex={state.focusedContentIndex}
+          currentUser={currentUser}
+          addToUndoQueue={addToUndoQueue}
+          undoQueue={state.undoQueue}
           onNextTab={handleNextTab}
           onPrevTab={handlePrevTab}
           dispatch={dispatch}
@@ -700,6 +701,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               focusedContentIndex={state.focusedContentIndex}
               runningLlmCheckId={state.runningLlmCheckId}
               undoQueue={state.undoQueue}
+              addToUndoQueue={addToUndoQueue}
               dispatch={dispatch}
             />
           ) : (

@@ -26,6 +26,8 @@ export interface UndoHistoryItem {
   // View context of the action, so undo can return there
   sourceTab: TabId;
   wasDetailView: boolean;
+  // An inbox user may not be in the review queue, and undo shouldn't add them to it
+  wasInReviewQueue: boolean;
 };
 
 export interface InboxState extends ModerationQueueSnapshot {
@@ -330,15 +332,19 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
         clearTimeout(item.timeoutId);
       }
 
+      const userId = item.user._id;
+      const openedId = item.wasDetailView ? userId : null;
+      const restoredView = item.sourceTab === 'inbox'
+        ? { focusedInboxUserId: userId, openedInboxUserId: openedId, openedUserId: null }
+        : { focusedUserId: userId, openedUserId: openedId, openedInboxUserId: null };
+      // A direct link may have loaded this user again while the action was pending.
+      const otherUsers = state.users.filter(user => user._id !== userId);
       return {
         ...state,
-        // A direct link may have loaded this user again while the action was pending.
-        users: [...state.users.filter(user => user._id !== item.user._id), item.user],
+        ...restoredView,
+        users: item.wasInReviewQueue ? [...otherUsers, item.user] : otherUsers,
         undoQueue: state.undoQueue.filter(item => item.user._id !== action.userId),
         activeTab: item.sourceTab,
-        focusedUserId: item.user._id,
-        openedUserId: item.wasDetailView ? item.user._id : null,
-        openedInboxUserId: null,
         focusedPostId: null,
         focusedContentIndex: 0,
       };
@@ -655,6 +661,13 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
     case 'REMOVE_USER': {
       const newUsers = state.users.filter(u => u._id !== action.userId);
 
+      if (!isUserTab(state.activeTab)) {
+        return {
+          ...state,
+          users: newUsers,
+        };
+      }
+
       if (newUsers.length === 0) {
         return {
           ...state,
@@ -663,13 +676,6 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
           focusedUserId: null,
           openedUserId: null,
           focusedContentIndex: 0,
-        };
-      }
-
-      if (!isUserTab(state.activeTab)) {
-        return {
-          ...state,
-          users: newUsers,
         };
       }
 

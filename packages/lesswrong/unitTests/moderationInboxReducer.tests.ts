@@ -75,6 +75,7 @@ function createUndoItem(
     executeAction: async () => {},
     sourceTab: 'all',
     wasDetailView: false,
+    wasInReviewQueue: true,
     ...overrides,
   };
 }
