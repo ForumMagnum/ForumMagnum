@@ -22536,6 +22536,23 @@ type updateConversationTeamInboxThreadViewMutationVariables = Exact<{
 
 type updateConversationTeamInboxThreadViewMutation = updateConversationTeamInboxThreadViewMutation_Mutation;
 
+type teamInboxUserConversationsQueryQuery_conversations_MultiConversationOutput_results_Conversation = (
+  { __typename?: 'Conversation' }
+  & DoneTeamInboxConversation
+);
+
+type teamInboxUserConversationsQueryQuery_conversations_MultiConversationOutput = { __typename?: 'MultiConversationOutput', results: Array<teamInboxUserConversationsQueryQuery_conversations_MultiConversationOutput_results_Conversation> };
+
+type teamInboxUserConversationsQueryQuery_Query = { __typename?: 'Query', conversations: teamInboxUserConversationsQueryQuery_conversations_MultiConversationOutput | null };
+
+
+type teamInboxUserConversationsQueryQueryVariables = Exact<{
+  userId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type teamInboxUserConversationsQueryQuery = teamInboxUserConversationsQueryQuery_Query;
+
 type SupermodQueueChangesQueryQuery_supermodQueueChanges_SupermodQueueChange = { __typename?: 'SupermodQueueChange', documentId: string, moderatorName: string, lastChangedAt: string };
 
 type SupermodQueueChangesQueryQuery_Query = { __typename?: 'Query', supermodQueueChanges: Array<SupermodQueueChangesQueryQuery_supermodQueueChanges_SupermodQueueChange> };
