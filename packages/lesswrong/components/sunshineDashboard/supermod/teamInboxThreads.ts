@@ -59,6 +59,25 @@ export function mergeDoneTeamInboxThreads(
   return sortDoneTeamInboxThreads(threads);
 }
 
+/**
+ * Adds a user's other moderator conversations to their inbox threads, open ones first.
+ * The inbox's copy of a thread wins, since moderator actions update it.
+ */
+export function addUserConversationsToThreads(
+  inboxThreads: TeamInboxThread[],
+  userConversations: DoneTeamInboxConversation[],
+): TeamInboxThread[] {
+  const inboxThreadIds = new Set(inboxThreads.map(thread => thread.conversation._id));
+  const otherThreads = userConversations
+    .filter(conversation => !inboxThreadIds.has(conversation._id))
+    .map(conversation => ({ conversation, appeal: conversation.rejectionAppeal }));
+  const threads = [...inboxThreads, ...otherThreads];
+  return [
+    ...sortOpenTeamInboxThreads(threads.filter(isTeamInboxThreadOpen)),
+    ...sortDoneTeamInboxThreads(threads.filter(thread => !isTeamInboxThreadOpen(thread))),
+  ];
+}
+
 /** Lists each user moderators are talking with in these threads, in the order of their first thread */
 export function groupTeamInboxThreadsByUser(threads: TeamInboxThread[]): TeamInboxUser[] {
   const userThreads = threads.flatMap(thread => (thread.conversation.nonStaffParticipants ?? []).map(user => ({ user, thread })));

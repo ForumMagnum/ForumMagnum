@@ -1,9 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@/lib/crud/useQuery';
+import { gql } from '@/lib/generated/gql-codegen';
 import type { InboxAction, UndoHistoryItem } from './inboxReducer';
 import ModerationUserDetailView from './ModerationUserDetailView';
 import TeamInboxThreadView from './TeamInboxThreadView';
 import { getModerationContentItems } from './helpers';
-import { getAppealedContentId, getAppealStatusByContentId, type TeamInboxUser } from './teamInboxThreads';
+import { addUserConversationsToThreads, getAppealedContentId, getAppealStatusByContentId, type TeamInboxUser } from './teamInboxThreads';
+
+const TeamInboxUserConversationsQuery = gql(`
+  query teamInboxUserConversationsQuery($userId: String) {
+    conversations(selector: { moderatorConversations: { userId: $userId, showArchive: true } }, limit: 50) {
+      results {
+        ...DoneTeamInboxConversation
+      }
+    }
+  }
+`);
 
 /** A user's details, with their conversations with moderators in place of the moderation sidebar */
 const TeamInboxUserDetailView = ({
@@ -27,7 +39,16 @@ const TeamInboxUserDetailView = ({
   dispatch: React.ActionDispatch<[action: InboxAction]>;
   currentUser: UsersCurrent;
 }) => {
-  const { user, threads } = inboxUser;
+  const { user } = inboxUser;
+  const { data } = useQuery(TeamInboxUserConversationsQuery, {
+    variables: { userId: user._id },
+    fetchPolicy: 'cache-and-network',
+  });
+  const userConversations = data?.conversations?.results;
+  const threads = useMemo(
+    () => addUserConversationsToThreads(inboxUser.threads, userConversations ?? []),
+    [inboxUser.threads, userConversations],
+  );
   // Chosen once, because answering a thread moves it behind the user's other open threads
   const [chosenConversationId, setChosenConversationId] = useState(() => threads[0].conversation._id);
   const selectedThread = threads.find(thread => thread.conversation._id === chosenConversationId) ?? threads[0];
