@@ -12,6 +12,9 @@ import { appendToSunshineNotes } from "./users/sunshineNotes"
 import { isNonEmpty } from "@/lib/utils/typeGuardUtils"
 import type { NonEmptyArray } from "fp-ts/lib/NonEmptyArray"
 import { backgroundTask } from "./utils/backgroundTask"
+import { compile } from "html-to-text"
+
+const rateLimitMessageToText = compile({ wordwrap: false });
 
 /**
  * Fetches the most recent, active rate limit affecting a user.
@@ -270,6 +273,26 @@ async function shouldIgnorePostRateLimit(user: DbUser, context: ResolverContext)
   if (isRateLimitExempt) return true
   
   return false
+}
+
+function getRateLimitErrorMessage(contentType: 'comment' | 'post', nextEligible: Date | null, rateLimitMessage: string): string {
+  const reason = rateLimitMessageToText(rateLimitMessage);
+  if (nextEligible === null) {
+    return `Rate limit: You cannot ${contentType} until your restriction is lifted. ${reason}`;
+  }
+  // moment.relativeTimeThreshold ensures that it doesn't abbreviate unhelpfully to "a few seconds"
+  moment.relativeTimeThreshold('ss', 0);
+  const duration = moment(nextEligible).fromNow(true);
+  const endTime = moment.utc(nextEligible).format("MMMM D, YYYY [at] h:mm A [UTC]");
+  return `Rate limit: You cannot ${contentType} for ${duration} (until ${endTime}). ${reason}`;
+}
+
+export function assertNotRateLimited(contentType: 'comment' | 'post', rateLimit: RateLimitInfo | null) {
+  if (!rateLimit) return;
+  const { nextEligible, rateLimitMessage } = rateLimit;
+  if (nextEligible === null || nextEligible > new Date()) {
+    throw new Error(getRateLimitErrorMessage(contentType, nextEligible, rateLimitMessage));
+  }
 }
 
 export async function rateLimitDateWhenUserNextAbleToPost(user: DbUser, context: ResolverContext): Promise<RateLimitInfo|null> {

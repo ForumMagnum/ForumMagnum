@@ -9,7 +9,7 @@ import { userCanDo, userIsAdminOrMod } from "@/lib/vulcan-users/permissions";
 import { noDeletionPmReason } from "@/lib/collections/comments/constants";
 import { CreateCallbackProperties, UpdateCallbackProperties, AfterCreateCallbackProperties } from "../mutationCallbacks";
 import { createNotifications, getSubscribedUsers } from "../notificationCallbacksHelpers";
-import { rateLimitDateWhenUserNextAbleToComment } from "../rateLimitUtils";
+import { assertNotRateLimited, rateLimitDateWhenUserNextAbleToComment } from "../rateLimitUtils";
 import { recombeeApi } from "../recombee/client";
 import { getCommentAncestorIds, getCommentSubtree } from "../utils/commentTreeUtils";
 import { triggerReviewIfNeeded } from "./sunshineCallbackUtils";
@@ -20,7 +20,6 @@ import { postGetAbsolutePageUrl } from "@/lib/collections/posts/helpers";
 import { wrapAndSendEmail } from "../emails/renderEmail";
 import { subscriptionTypes } from "@/lib/collections/subscriptions/helpers";
 import { getAdminTeamAccount } from "../utils/adminTeamAccount";
-import moment from "moment";
 import isEqual from "lodash/isEqual";
 import maxBy from "lodash/maxBy";
 import difference from "lodash/difference";
@@ -88,16 +87,7 @@ const utils = {
     context: ResolverContext,
   }) => {
     const rateLimit = await rateLimitDateWhenUserNextAbleToComment(user, postId, context);
-    if (rateLimit) {
-      const {nextEligible, rateLimitType:_} = rateLimit;
-      if (nextEligible === null) throw new Error('Rate limit: You cannot comment until your restriction is lifted.');
-      if (nextEligible > new Date()) {
-        // "fromNow" makes for a more human readable "how long till I can comment/post?".
-        // moment.relativeTimeThreshold ensures that it doesn't appreviate unhelpfully to "now"
-        moment.relativeTimeThreshold('ss', 0);
-        throw new Error(`Rate limit: You cannot comment for ${moment(nextEligible).fromNow(true)} (until ${nextEligible})`);
-      }
-    }
+    assertNotRateLimited('comment', rateLimit);
   },
 
   notifyRsvps: async (comment: DbComment, post: DbPost, context: ResolverContext) => {

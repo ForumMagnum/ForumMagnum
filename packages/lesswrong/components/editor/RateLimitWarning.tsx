@@ -56,7 +56,7 @@ const RateLimitWarning = ({contentType, lastRateLimitExpiry, rateLimitMessage}: 
 
   const message = lastRateLimitExpiry === null
     ? `<p>You cannot ${contentType} until your restriction is lifted.</p> ${rateLimitMessage ?? ''}`
-    : `<p>You can submit again in ${getTimeUntilNextPost()}.</p> ${rateLimitMessage ?? ''}`
+    : `<p>You can ${contentType} again in ${getTimeUntilNextPost()}.</p> ${rateLimitMessage ?? ''}`
   return <ContentStyles contentType="comment" className={classes.lwBanner}>
     <AlarmIcon className={classes.icon} />
     <ContentItemBody dangerouslySetInnerHTML={{__html: message }}/>

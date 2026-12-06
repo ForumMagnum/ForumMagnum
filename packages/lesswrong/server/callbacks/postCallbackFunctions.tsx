@@ -22,7 +22,7 @@ import type { AfterCreateCallbackProperties, CreateCallbackProperties, UpdateCal
 import { getUsersToNotifyAboutEvent } from "../notificationCallbacks";
 import { createNotifications, getSubscribedUsers, getUsersWhereLocationIsInNotificationRadius } from "../notificationCallbacksHelpers";
 import { getDefaultPostLocationFields, getDialogueResponseIds } from "../posts/utils";
-import { rateLimitDateWhenUserNextAbleToPost } from "../rateLimitUtils";
+import { assertNotRateLimited, rateLimitDateWhenUserNextAbleToPost } from "../rateLimitUtils";
 import { recombeeApi } from "../recombee/client";
 import { createNewJargonTerms } from "../resolvers/jargonResolvers/jargonTermMutations";
 import { moveImageToCloudinary } from "../scripts/convertImagesToCloudinary";
@@ -153,16 +153,7 @@ const utils = {
    */
   enforcePostRateLimit: async (user: DbUser, context: ResolverContext) => {
     const rateLimit = await rateLimitDateWhenUserNextAbleToPost(user, context);
-    if (rateLimit) {
-      const {nextEligible} = rateLimit;
-      if (nextEligible === null) throw new Error('Rate limit: You cannot post until your restriction is lifted.');
-      if (nextEligible > new Date()) {
-        // "fromNow" makes for a more human readable "how long till I can comment/post?".
-        // moment.relativeTimeThreshold ensures that it doesn't appreviate unhelpfully to "now"
-        moment.relativeTimeThreshold('ss', 0);
-        throw new Error(`Rate limit: You cannot post for ${moment(nextEligible).fromNow(true)}, until ${nextEligible}`);
-      }
-    }
+    assertNotRateLimited('post', rateLimit);
   },
 
   bulkApplyPostTags: async ({postId, tagsToApply, currentUser, context}: {postId: string, tagsToApply: string[], currentUser: DbUser, context: ResolverContext}) => {
