@@ -91,7 +91,6 @@ export function updateTeamInboxThreadUser(threads: TeamInboxThread[], userId: st
   }));
 }
 
-/** The post or comment an appeal disputes */
 export function getAppealedContentId(appeal: RejectionAppealsModerationInfo): string | null {
   return appeal.postId ?? appeal.commentId;
 }
