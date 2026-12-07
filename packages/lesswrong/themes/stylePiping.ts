@@ -371,6 +371,18 @@ const llmContentBlockStyles = (theme: ThemeType) => ({
       display: 'none !important',
     },
   },
+  // Footnotes and sidenotes use a smaller font and line-height than the post
+  // body; at the block's post font size, the floated model label is taller
+  // than a footnote line and displaces two lines instead of one.
+  '& .footnotes .llm-content-block, & .footnote-content .llm-content-block': {
+    fontSize: 'inherit',
+  },
+  '& .footnote-content > .llm-content-block:first-child': {
+    marginTop: 0,
+  },
+  '& .footnote-content > .llm-content-block:last-child': {
+    marginBottom: 0,
+  },
 });
 
 // Editors hit-test clicks against this: triangle vs. title text.
@@ -661,12 +673,10 @@ const baseBodyStyles = (theme: ThemeType) => ({
   },
   '& img': {
     maxWidth: "100%",
-    ...(theme.dark && {
-      // Override image background color to white (so that transparent isn't
-      // black). Necessary because there are a handful of posts with images that
-      // have black-on-transparent text in them.
-      background: "#ffffff"
-    })
+    // In dark mode, override image background color to white (so that
+    // transparent isn't black). Necessary because there are a handful of posts
+    // with images that have black-on-transparent text in them.
+    background: "light-dark(transparent,#ffffff)",
   },
   '& sup': {
     verticalAlign: 'baseline',

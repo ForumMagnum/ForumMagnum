@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 import { useDisableBodyScroll } from '@/components/hooks/useDisableBodyScroll';
 import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
 import ForumIcon from '@/components/common/ForumIcon';
@@ -26,7 +27,7 @@ const styles = defineStyles('IframeWidgetFrame', (theme: ThemeType) => ({
     flexDirection: 'column',
     overflow: 'hidden',
     background: 'light-dark(rgba(0,0,0,0.6),rgba(0,0,0,0.8))',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       padding: '44px 0 0',
     },
   },
@@ -46,7 +47,7 @@ const styles = defineStyles('IframeWidgetFrame', (theme: ThemeType) => ({
     background: 'transparent',
     color: theme.palette.text.alwaysWhite,
     cursor: 'pointer',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       right: 8,
     },
   },

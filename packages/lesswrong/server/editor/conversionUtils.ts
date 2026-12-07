@@ -957,12 +957,36 @@ function foldNbspInTextNodes(html: string): string {
   return $.html();
 }
 
+/**
+ * Server-rendered MathJax (see renderMathInHtml) draws equations with CSS, so
+ * its elements contain no text, and Turndown would drop them (or, inside a
+ * `math-tex` span, emit the inlined MathJax stylesheet instead). Replace each
+ * equation with its TeX source, which MathJax keeps in the aria-label, in the
+ * delimiters that the `latex-spans` rule converts. Turndown drops <style>
+ * elements anyway, but they have to go first because that rule reads the
+ * span's raw text.
+ */
+function restoreTexInRenderedMath(html: string): string {
+  if (!html.includes('<mjx-container')) {
+    return html;
+  }
+  const $ = cheerioParse(html);
+  $('style').remove();
+  $('mjx-container[aria-label]').each((_, element) => {
+    const container = $(element);
+    const tex = container.attr('aria-label') ?? '';
+    const delimitedTex = container.attr('display') === 'true' ? `\\[${tex}\\]` : `\\(${tex}\\)`;
+    container.replaceWith($('<span class="math-tex"></span>').text(delimitedTex));
+  });
+  return $.html();
+}
+
 function turndownToMarkdown(html: string): string {
   return resolveBracketPlaceholders(getTurndown().turndown(html))
 }
 
 export function htmlToMarkdown(html: string): string {
-  return turndownToMarkdown(foldNbspInTextNodes(html))
+  return turndownToMarkdown(foldNbspInTextNodes(restoreTexInRenderedMath(html)))
 }
 
 export function ckEditorMarkupToMarkdown(markup: string): string {

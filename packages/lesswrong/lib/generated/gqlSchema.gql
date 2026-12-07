@@ -655,6 +655,7 @@ extend type Mutation {
   prepareNarration(postId: String!): NarrationScript!
   prepareCommentNarration(commentId: String!): NarrationScript!
   generateNarrationSegmentAudio(narrationSegmentId: String!, voice: NarrationVoiceChoiceInput!): NarrationSegmentAudio!
+  alignNarrationRecording(narrationScriptId: String!): NarrationRecordingAlignment!
   previewNarrationNamePronunciation(userId: String!, pronunciation: String!): String!
 }
 
@@ -1480,9 +1481,19 @@ extend type Mutation {
   getNewJargonTerms(postId: String!, glossaryPrompt: String, examplePost: String, exampleTerm: String, exampleAltTerm: String, exampleDefinition: String): [JargonTerm]
 }
 
+input RSVPInput {
+  name: String!
+  email: String
+  nonPublic: Boolean
+  response: String!
+  userId: String
+  createdAt: Date!
+}
+
 extend type Mutation {
   RSVPToEvent(postId: String, name: String, email: String, private: Boolean, response: String): Post
   CancelRSVPToEvent(postId: String, name: String, userId: String): Post
+  RestoreRSVPToEvent(postId: String!, rsvp: RSVPInput!): Post
 }
 
 extend type Query {
@@ -3445,6 +3456,22 @@ type NarrationImageDescription {
   createdAt: Date!
 }
 
+type NarrationRecordingAlignment {
+  _id: String!
+  createdAt: Date!
+  narrationRecordingId: String!
+  narrationScriptId: String!
+  timingsUrl: String
+}
+
+type NarrationRecording {
+  _id: String!
+  createdAt: Date!
+  postId: String!
+  audioUrl: String!
+  durationMs: Int!
+}
+
 type NarrationScript {
   _id: String!
   createdAt: Date!
@@ -4693,6 +4720,7 @@ type Post {
   myEditorAccess: String!
   podcastEpisodeId: String
   podcastEpisode: PodcastEpisode
+  narrationRecording: NarrationRecording
   forceAllowType3Audio: Boolean!
   legacy: Boolean!
   legacyId: String
@@ -8044,6 +8072,7 @@ type User {
   noSingleLineComments: Boolean!
   noCollapseCommentsPosts: Boolean!
   noCollapseCommentsFrontpage: Boolean!
+  justifiedText: Boolean!
   hideCommunitySection: Boolean!
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsOutput
   showCommunityInRecentDiscussion: Boolean!
@@ -9450,9 +9479,14 @@ type PostOutput {
   data: Post
 }
 
+type UpdatePostOutput {
+  data: Post
+  crosspostUpdateWarning: String
+}
+
 extend type Mutation {
   createPost(data: CreatePostDataInput!): PostOutput
-  updatePost(selector: SelectorInput!, data: UpdatePostDataInput!): PostOutput
+  updatePost(selector: SelectorInput!, data: UpdatePostDataInput!): UpdatePostOutput
 }
 
 input CreateRSSFeedDataInput {
@@ -10194,6 +10228,7 @@ input CreateUserDataInput {
   noSingleLineComments: Boolean
   noCollapseCommentsPosts: Boolean
   noCollapseCommentsFrontpage: Boolean
+  justifiedText: Boolean
   hideCommunitySection: Boolean
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsInput
   showCommunityInRecentDiscussion: Boolean
@@ -10363,6 +10398,7 @@ input UpdateUserDataInput {
   noSingleLineComments: Boolean
   noCollapseCommentsPosts: Boolean
   noCollapseCommentsFrontpage: Boolean
+  justifiedText: Boolean
   hideCommunitySection: Boolean
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsInput
   showCommunityInRecentDiscussion: Boolean

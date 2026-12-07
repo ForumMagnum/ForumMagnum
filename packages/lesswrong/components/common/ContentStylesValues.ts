@@ -2,6 +2,7 @@ import { defineStyles } from '../hooks/defineStyles';
 import { postBodyStyles, smallPostStyles, commentBodyStyles } from '../../themes/stylePiping'
 import classNames from 'classnames';
 import { researchAccentTint } from '../research/researchStyleUtils';
+import { breakpoints } from '@/lib/breakpoints';
 
 /**
  * Research-document editor styling. Inherits the full postBodyStyles surface
@@ -199,7 +200,7 @@ export const styles = defineStyles("ContentStyles", (theme: ThemeType) => ({
     '& p:last-child:not(:has(> br + br:last-child)) > br:last-child': {
       display: 'none !important',
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       '& h1, & h2, & h3, & h4': {
         marginBlockStart: "0 !important",
         fontFamily: theme.palette.fonts.sansSerifStack,
@@ -229,7 +230,7 @@ export const styles = defineStyles("ContentStyles", (theme: ThemeType) => ({
     '& p:last-child:not(:has(> br + br:last-child)) > br:last-child': {
       display: 'none !important',
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       '& h1, & h2, & h3, & h4': {
         marginBlockStart: "0 !important",
       },

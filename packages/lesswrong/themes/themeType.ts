@@ -27,7 +27,6 @@ type ThemeBorderRadius = DeepWiden<ReturnType<typeof defaultBorderRadius>>;
 type ThemeTypography = DeepWiden<ReturnType<typeof defaultTypography>>;
 
 declare global {
-  type BreakpointName = "xs"|"sm"|"md"|"lg"|"xl"
   type ColorString = string;
 
   /**
@@ -90,12 +89,6 @@ declare global {
     themeOptions: ThemeOptions,
     dark: boolean,
     
-    breakpoints: {
-      /** Down is *inclusive* - down(sm) will go up to the md breakpoint */
-      down:  (breakpoint: BreakpointName|number) => string,
-      up: (breakpoint: BreakpointName|number) => string,
-      values: Record<BreakpointName,number>,
-    },
     spacing: {
       mainLayoutPaddingTop: number,
     },
@@ -112,7 +105,7 @@ declare global {
     transitions: MuiTransitions,
   } & ForumTypeFlags;
 
-  type NativeThemeType = Omit<ThemeType,"palette"|"forumType"|"themeOptions"|"breakpoints"> & { breakpoints: Omit<ThemeType["breakpoints"], "up"|"down"> };
+  type NativeThemeType = Omit<ThemeType,"palette"|"forumType"|"themeOptions">;
   
   type BaseThemeSpecification = {
     componentPalette: (dark: boolean, forumType: ForumTypeString) => ThemeComponentPalette,

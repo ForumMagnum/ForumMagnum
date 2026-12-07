@@ -30,7 +30,6 @@ const UsersName = ({
   nowrap?: boolean,
   noTooltip?: boolean,
   color?: boolean,
-  pageSectionContext?: string,
   /** LW specific */
   hideFollowButton?: boolean,
   /** Add an extra class/styling to the link */

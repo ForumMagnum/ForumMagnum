@@ -13,6 +13,7 @@ import LWTooltip from "../common/LWTooltip";
 import PostActionsButton from "../dropdowns/posts/PostActionsButton";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PostsPageRecommendationItem", (theme: ThemeType) => ({
   root: {
@@ -49,7 +50,7 @@ const styles = defineStyles("PostsPageRecommendationItem", (theme: ThemeType) =>
     whiteSpace: "nowrap",
     display: "flex",
     alignItems: "baseline",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       whiteSpace: "unset",
       flexDirection: "column",
     },
@@ -63,7 +64,7 @@ const styles = defineStyles("PostsPageRecommendationItem", (theme: ThemeType) =>
   author: {
     textAlign: "right",
     whiteSpace: "nowrap",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       marginTop: 4,
     },
   },

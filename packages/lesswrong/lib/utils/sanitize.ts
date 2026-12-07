@@ -15,7 +15,7 @@ import {
 export const sanitizeAllowedTags = [
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'p', 'a', 'ul',
   'ol', 'nl', 'li', 'b', 'i', 'u', 'strong', 'em', 'strike', 's',
-  'code', 'hr', 'br', 'div', 'table', 'thead', 'caption',
+  'code', 'hr', 'br', 'div', 'table', 'thead', 'caption', 'colgroup', 'col',
   'tbody', 'tr', 'th', 'td', 'pre', 'img', 'figure', 'figcaption',
   'section', 'span', 'sub', 'sup', 'ins', 'del', 'iframe', 'audio',
   'details', 'summary',
@@ -263,6 +263,7 @@ export const sanitize = function(s: string): string {
       img: [ 'src' , 'srcset', 'alt', 'style'],
       figure: ['style', 'class'],
       table: ['style'],
+      col: ['style'],
       tbody: ['style'],
       tr: ['style'],
       td: ['rowspan', 'colspan', 'style'],
@@ -449,6 +450,9 @@ export const sanitize = function(s: string): string {
       },
       table: {
         ...allowedTableStyles,
+      },
+      col: {
+        'width': [cssSizeRegex],
       },
       tbody: {
         ...allowedTableStyles,

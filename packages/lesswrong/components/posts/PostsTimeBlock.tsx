@@ -18,6 +18,7 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListWithVotesMultiQuery = gql(`
   query multiPostPostsTimeBlockQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -44,12 +45,12 @@ const styles = defineStyles('PostsTimeBlock', (theme: ThemeType) => ({
     paddingBottom: 4,
   },
   smallScreenTitle: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },
   largeScreenTitle: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: "none",
     },
   },
@@ -87,9 +88,18 @@ const postTypes: PostTypeOptions[] = [
   {name: 'personal', postIsType: (post: PostsBase) => !post.frontpageDate, label: 'Personal Blogposts'}
 ]
 
+interface PostGroup {
+  type: PostTypeOptions | null
+  posts: PostsListWithVotes[]
+}
+
+const getPostGroups = (posts: PostsListWithVotes[], groupByPostType: boolean): PostGroup[] => groupByPostType
+  ? postTypes.map(type => ({ type, posts: posts.filter(type.postIsType) }))
+  : [{ type: null, posts }];
+
 export type PostsTimeBlockShortformOption = "all" | "none" | "frontpage";
 
-const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, before, after, hideIfEmpty, isMostRecent, timeframe, shortform = "all", includeTags=true}: {
+const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, before, after, hideIfEmpty, isMostRecent, timeframe, shortform = "all", includeTags=true, groupByPostType=true, showDivider=true, showTagFilter, linkTitle=true}: {
   terms: PostsViewTerms,
   timeBlockLoadComplete: () => void,
   dateForTitle: moment.Moment,
@@ -101,6 +111,10 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
   timeframe: TimeframeType,
   shortform?: PostsTimeBlockShortformOption,
   includeTags?: boolean,
+  groupByPostType?: boolean,
+  showDivider?: boolean,
+  showTagFilter?: boolean,
+  linkTitle?: boolean,
 }) => {
   const classes = useStyles(styles);
   const [noShortform, setNoShortform] = useState(false);
@@ -108,7 +122,7 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
 
   const [tagFilter, setTagFilter] = useState<string|null>(null)
   const {query} = useLocation()
-  const displayPostsTagsList = query.limit
+  const displayPostsTagsList = showTagFilter ?? !!query.limit
   const timeBlock = timeframeToTimeBlock[timeframe];
 
   const { view, limit, sortedBy: selectedSorting, ...rest } = terms;
@@ -162,32 +176,34 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
     return null;
   }
 
-  const postGroups = postTypes.map(type => ({
-    ...type,
-    filteredPosts: filteredPosts?.filter(type.postIsType) || []
-  }));
-  
+  const postGroups = getPostGroups(filteredPosts ?? [], groupByPostType);
+
+  const title = <Typography variant="headline" className={classes.timeBlockTitle}>
+    {['yearly', 'monthly'].includes(timeframe) && <div>
+      {getTitle(null)}
+    </div>}
+    {['weekly', 'daily'].includes(timeframe) && <div>
+      <div className={classes.smallScreenTitle}>
+        {getTitle('xsDown')}
+      </div>
+      <div className={classes.largeScreenTitle}>
+        {getTitle('smUp')}
+      </div>
+    </div>}
+  </Typography>;
+
   return (
     <div className={classes.root}>
-      <QueryLink merge rel="nofollow" query={{
-        after: after.format("YYYY-MM-DD"), 
-        before: moment(before).add(1, 'd').format("YYYY-MM-DD"),
-        limit: 100
-      }}>
-        <Typography variant="headline" className={classes.timeBlockTitle}>
-          {['yearly', 'monthly'].includes(timeframe) && <div>
-            {getTitle(null)}
-          </div>}
-          {['weekly', 'daily'].includes(timeframe) && <div>
-            <div className={classes.smallScreenTitle}>
-              {getTitle('xsDown')}
-            </div>
-            <div className={classes.largeScreenTitle}>
-              {getTitle('smUp')}
-            </div>
-          </div>}
-        </Typography>
-      </QueryLink>
+      {linkTitle
+        ? <QueryLink merge rel="nofollow" query={{
+            after: after.format("YYYY-MM-DD"),
+            before: moment(before).add(1, 'd').format("YYYY-MM-DD"),
+            limit: 100
+          }}>
+            {title}
+          </QueryLink>
+        : title
+      }
 
       <div>
         { noPosts && <div className={classes.noPosts}>
@@ -200,22 +216,22 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
           }
         </div> }
         {displayPostsTagsList && <PostsTagsList posts={posts ?? null} currentFilter={tagFilter} handleFilter={handleTagFilter} expandedMinCount={0}/>}
-        {postGroups.map(({name, filteredPosts, label}) => {
-          if (filteredPosts?.length > 0 || (loading && isFriendlyUI())) {
-            return <div key={name}>
-              <div
-                className={name === 'frontpage' ? classes.frontpageSubtitle : classes.otherSubtitle}
+        {postGroups.map(({type, posts: groupPosts}) => {
+          if (groupPosts.length > 0 || (loading && isFriendlyUI())) {
+            return <div key={type?.name ?? "ungrouped"}>
+              {type && <div
+                className={type.name === 'frontpage' ? classes.frontpageSubtitle : classes.otherSubtitle}
               >
-                <ContentType type={name} label={label} className={classes.subtitle} />
-              </div>
+                <ContentType type={type.name} label={type.label} className={classes.subtitle} />
+              </div>}
               <div className={classes.posts}>
-                {!filteredPosts?.length && isFriendlyUI() && <PostsLoading placeholderCount={10} />}
-                {filteredPosts.map((post, i) =>
+                {!groupPosts.length && isFriendlyUI() && <PostsLoading placeholderCount={10} />}
+                {groupPosts.map((post, i) =>
                   <PostsItem
                     key={post._id}
                     post={post}
                     index={i} dense
-                    showBottomBorder={i < filteredPosts!.length -1}
+                    showBottomBorder={i < groupPosts.length -1}
                     useCuratedDate={false}
                   />
                 )}
@@ -247,7 +263,7 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
           reportEmpty={reportEmptyTags}
         />}
       </div>
-      {!loading && <div className={classes.divider}>
+      {showDivider && !loading && <div className={classes.divider}>
         <Divider wings={false} />
       </div>}
     </div>

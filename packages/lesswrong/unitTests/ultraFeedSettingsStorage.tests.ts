@@ -14,32 +14,39 @@ function restoreLocalStorage() {
 describe("UltraFeed settings localStorage helpers", () => {
   afterEach(() => {
     restoreLocalStorage();
+    jest.restoreAllMocks();
   });
 
   it("returns null when reading localStorage throws", () => {
+    const quotaExceededError = new Error("QuotaExceededError");
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
       value: {
         getItem: () => {
-          throw new Error("QuotaExceededError");
+          throw quotaExceededError;
         },
       },
     });
 
     expect(readStoredSettings(getDefaultSettingsForDevice("desktop"))).toBeNull();
+    expect(consoleError.mock.calls).toEqual([[quotaExceededError]]);
   });
 
   it("returns false when writing localStorage throws", () => {
+    const quotaExceededError = new Error("QuotaExceededError");
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
       value: {
         setItem: () => {
-          throw new Error("QuotaExceededError");
+          throw quotaExceededError;
         },
       },
     });
 
     expect(writeStoredSettings(getDefaultSettingsForDevice("desktop"))).toBe(false);
+    expect(consoleError.mock.calls).toEqual([[quotaExceededError]]);
   });
 
   it("reads and writes settings when localStorage is available", () => {

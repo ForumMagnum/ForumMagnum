@@ -14,6 +14,7 @@ import SettingsButton from "../icons/SettingsButton";
 import LoginPopupButton from "../users/LoginPopupButton";
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("CommentsList", (theme: ThemeType) => ({
   button: {
@@ -33,7 +34,7 @@ const styles = defineStyles("CommentsList", (theme: ThemeType) => ({
     color: theme.palette.grey[600]
   },
   settingsLabel: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },

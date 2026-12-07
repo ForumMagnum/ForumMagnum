@@ -17,6 +17,7 @@ import TagRelCard from "./TagRelCard";
 import TagPreview from "./TagPreview";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import { useOnNavigateOrHide } from '../hooks/useOnNavigateOrHide';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("TagsTooltip", theme => ({
   tooltip: {
@@ -47,7 +48,7 @@ const styles = defineStyles("TagsTooltip", theme => ({
     paddingRight: 16,
     width: 500,
     paddingBottom: 6,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
     },
     '& .ContentStyles-base.ContentStyles-tagBody': {

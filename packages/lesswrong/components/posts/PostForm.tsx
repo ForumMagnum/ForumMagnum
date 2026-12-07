@@ -44,6 +44,8 @@ import { LW_POST_TITLE_FONT_SIZE } from "../posts/PostsPage/PostsPageTitle";
 import CollabEditorPermissionsNotices from "../editor/CollabEditorPermissionsNotices";
 import { gql } from "@/lib/generated/gql-codegen";
 import type { EditorTypeString } from "../editor/Editor";
+import { breakpoints } from "@/lib/breakpoints";
+import { useMessages } from "../common/withMessages";
 
 const PostsEditMutationFragmentUpdateMutation = gql(`
   mutation updatePostPostForm($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -51,6 +53,7 @@ const PostsEditMutationFragmentUpdateMutation = gql(`
       data {
         ...PostsEditMutationFragment
       }
+      crosspostUpdateWarning
     }
   }
 `);
@@ -88,7 +91,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     alignItems: "center",
     gap: 10,
     transition: "top 0.2s ease-in-out",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },
@@ -403,7 +406,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     marginBottom: 0,
   },
   mobileBottomPadding: {
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       paddingBottom: 72,
     },
   },
@@ -512,6 +515,7 @@ const PostForm = ({
   const [mutate] = useMutation(PostsEditMutationFragmentUpdateMutation);
 
   const { setCaughtError, displayedErrorComponent } = useFormErrors();
+  const { flash } = useMessages();
 
   const form = useForm({
     defaultValues: {
@@ -553,6 +557,9 @@ const PostForm = ({
             throw new Error('Failed to update post');
           }
           result = data.updatePost.data;
+          if (data.updatePost.crosspostUpdateWarning) {
+            flash({ messageString: data.updatePost.crosspostUpdateWarning, type: "error" });
+          }
           if (publishAsMajorUpdate) {
             setIsMajorUpdate(false);
           }

@@ -3,6 +3,7 @@ import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("LessOnline2025Banner", (theme: ThemeType) => ({
   root: {
@@ -12,7 +13,7 @@ const styles = defineStyles("LessOnline2025Banner", (theme: ThemeType) => ({
     right: 0,
     zIndex: theme.zIndexes.frontpageSplashImage,
     pointerEvents: 'none',
-    [theme.breakpoints.down(1200)]: {
+    [breakpoints.down(1200)]: {
       display: 'none',
     },
   },
@@ -52,10 +53,10 @@ const styles = defineStyles("LessOnline2025Banner", (theme: ThemeType) => ({
     textShadow: `0 0 3px ${theme.palette.background.default}, 0 0 3px ${theme.palette.background.default}`,
     textAlign: 'right',
     width: 500,
-    [theme.breakpoints.down(1450)]: {
+    [breakpoints.down(1450)]: {
       width: 300,
     },
-    [theme.breakpoints.down(1380)]: {
+    [breakpoints.down(1380)]: {
       width: 200
     },
     pointerEvents: 'auto',

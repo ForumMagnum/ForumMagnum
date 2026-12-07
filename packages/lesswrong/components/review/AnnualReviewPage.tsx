@@ -10,7 +10,6 @@ import qs from 'qs'
 import classNames from 'classnames';
 import SingleColumnSection, { SECTION_WIDTH } from '../common/SingleColumnSection';
 import NominationsPage from './NominationsPage';
-import { allPostsParams } from '@/lib/collections/posts/helpers';
 import FrontpageReviewWidget from "./FrontpageReviewWidget";
 import ReviewVotingPage from "./ReviewVotingPage";
 import ReviewVotingExpandedPost from "./ReviewVotingExpandedPost";
@@ -19,6 +18,7 @@ import ReviewPhaseInformation from "./ReviewPhaseInformation";
 import QuickReviewPage from "./QuickReviewPage";
 import { useStyles } from '@/components/hooks/useStyles';
 import { defineStyles } from '@/components/hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
   root: {
@@ -29,7 +29,7 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
   grid: {
     paddingBottom: 175,
     alignItems: "start",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "block"
     }
   },
@@ -50,7 +50,7 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
     "&::-webkit-scrollbar": {
       display: "none"
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingLeft: 0,
       paddingRight: 0,
       overflow: "unset",
@@ -68,7 +68,7 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
   rightColumn: {
     width: "100%",
     maxWidth: SECTION_WIDTH,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gridArea: "unset"
     },
   },
@@ -160,7 +160,7 @@ export const AnnualReviewPage = ({year}: {year: string}) => {
       newQuery = { }
     } else if (value === 'nominatePosts') {
       newPathname = `/nominatePosts/${reviewYear}`;
-      newQuery = { ...newQuery, tab: 'all', ...allPostsParams(reviewYear) };
+      newQuery = { ...newQuery, tab: 'all' };
     } else if (value === 'reviews') {
       newPathname = `/reviews/${reviewYear}`;
     } else if (value === 'quickReview') {

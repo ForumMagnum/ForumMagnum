@@ -16,6 +16,7 @@ import { maybeDate } from '@/lib/utils/dateUtils';
 import { useTracking } from "../../lib/analyticsEvents";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
   root: {
@@ -44,7 +45,7 @@ const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
     borderRadius: 3,
     marginBottom: 4,
 
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 16,
       paddingLeft: 14,
       paddingRight: 14,
@@ -59,7 +60,7 @@ const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
     marginTop: 12,
     marginLeft: 12,
     marginBottom: 8,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: 0,
       marginRight: 0,
       marginBottom: 0

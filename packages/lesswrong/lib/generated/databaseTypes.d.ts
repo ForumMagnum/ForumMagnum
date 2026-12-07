@@ -826,6 +826,27 @@ interface DbNarrationImageDescription extends DbObject {
   reading: string
 }
 
+type NarrationRecordingAlignmentsCollection = PgCollection<"NarrationRecordingAlignments">;
+
+interface DbNarrationRecordingAlignment extends DbObject {
+  __collectionName?: "NarrationRecordingAlignments"
+  createdAt: Date
+  narrationRecordingId: string
+  narrationScriptId: string
+  timingsUrl: string | null
+}
+
+type NarrationRecordingsCollection = PgCollection<"NarrationRecordings">;
+
+interface DbNarrationRecording extends DbObject {
+  __collectionName?: "NarrationRecordings"
+  audioUrl: string
+  createdAt: Date
+  durationMs: number
+  postId: string
+  sourceUrl: string
+}
+
 type NarrationScriptsCollection = PgCollection<"NarrationScripts">;
 
 interface DbNarrationScript extends DbObject {
@@ -1942,6 +1963,7 @@ interface DbUser extends DbObject {
   htmlMapMarkerText: string | null
   isAdmin: boolean
   jobTitle: string | null
+  justifiedText: boolean
   karma: number
   karmaChangeBatchStart: Date | null
   karmaChangeLastOpened: Date | null
@@ -2552,6 +2574,8 @@ interface CollectionsByName {
   ModeratorActions: ModeratorActionsCollection
   MultiDocuments: MultiDocumentsCollection
   NarrationImageDescriptions: NarrationImageDescriptionsCollection
+  NarrationRecordingAlignments: NarrationRecordingAlignmentsCollection
+  NarrationRecordings: NarrationRecordingsCollection
   NarrationScripts: NarrationScriptsCollection
   NarrationSegmentAudios: NarrationSegmentAudiosCollection
   NarrationSegments: NarrationSegmentsCollection
@@ -2661,6 +2685,8 @@ interface ObjectsByCollectionName {
   ModeratorActions: DbModeratorAction
   MultiDocuments: DbMultiDocument
   NarrationImageDescriptions: DbNarrationImageDescription
+  NarrationRecordingAlignments: DbNarrationRecordingAlignment
+  NarrationRecordings: DbNarrationRecording
   NarrationScripts: DbNarrationScript
   NarrationSegmentAudios: DbNarrationSegmentAudio
   NarrationSegments: DbNarrationSegment
@@ -2770,6 +2796,8 @@ interface ObjectsByTypeName {
   ModeratorAction: DbModeratorAction
   MultiDocument: DbMultiDocument
   NarrationImageDescription: DbNarrationImageDescription
+  NarrationRecordingAlignment: DbNarrationRecordingAlignment
+  NarrationRecording: DbNarrationRecording
   NarrationScript: DbNarrationScript
   NarrationSegmentAudio: DbNarrationSegmentAudio
   NarrationSegment: DbNarrationSegment

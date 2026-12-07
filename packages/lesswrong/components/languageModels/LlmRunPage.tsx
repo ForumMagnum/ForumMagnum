@@ -17,6 +17,7 @@ import { Link } from "@/lib/reactRouterWrapper";
 import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
 import { getLlmVersionFullName } from "@/lib/languageModels/llmRegistry";
+import { breakpoints } from "@/lib/breakpoints";
 
 const POLL_INTERVAL_MS = 3000;
 const COPIED_INDICATOR_MS = 1500;
@@ -48,7 +49,7 @@ const LlmRunCommentQuery = gql(`
 const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
   header: {
     paddingTop: 40,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       paddingTop: 20,
     },
   },
@@ -118,7 +119,7 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     fontWeight: 600,
     whiteSpace: "nowrap",
     color: theme.palette.text.normal,
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       position: "static",
       marginBottom: 10,
     },
@@ -137,7 +138,7 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     "& a": {
       color: theme.palette.grey[600],
     },
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       position: "static",
       flexDirection: "row",
       gap: 14,

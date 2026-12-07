@@ -21,6 +21,7 @@ import { withDateFields } from '@/lib/utils/dateUtils';
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from "@/lib/generated/gql-codegen";
+import { breakpoints } from "@/lib/breakpoints";
 
 const UserRateLimitDisplayMultiQuery = gql(`
   query multiUserRateLimitUserRateLimitItemQuery($selector: UserRateLimitSelector, $limit: Int, $enableTotal: Boolean) {
@@ -80,7 +81,7 @@ const styles = defineStyles('UserRateLimitItem', (theme: ThemeType) => ({
     gap: 6,
   },
   rateLimitForm: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       border: theme.palette.border.normal,
       paddingLeft: 10,
       marginTop: 6,

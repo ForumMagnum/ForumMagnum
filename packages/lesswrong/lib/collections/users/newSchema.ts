@@ -974,6 +974,25 @@ const schema = {
       },
     },
   },
+  /** Whether posts and comments are shown as justified text. */
+  justifiedText: {
+    database: {
+      type: "BOOL",
+      defaultValue: false,
+      canAutofillDefault: true,
+      nullable: false,
+    },
+    graphql: {
+      outputType: "Boolean!",
+      inputType: "Boolean",
+      canRead: ["guests"],
+      canUpdate: [userOwns, "sunshineRegiment", "admins"],
+      canCreate: ["members"],
+      validation: {
+        optional: true,
+      },
+    },
+  },
   hideCommunitySection: {
     database: {
       type: "BOOL",

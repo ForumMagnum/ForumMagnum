@@ -20,6 +20,7 @@ import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { conversationGetPageUrl } from "@/lib/collections/conversations/helpers";
 import uniqBy from "lodash/uniqBy";
 import { APPEAL_REASONS, type AppealReason, type CommonMisunderstanding } from "@/lib/collections/rejectionAppeals/appealReasons";
+import { breakpoints } from "@/lib/breakpoints";
 
 const RejectionReviewQuery = gql(`
   query RejectionAppealPageQuery($postId: String, $commentId: String) {
@@ -67,7 +68,7 @@ const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
     border: theme.palette.border.faint,
     borderRadius: 6,
     padding: "24px 32px 28px",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       padding: "20px 16px 24px",
     },
   },
@@ -101,7 +102,7 @@ const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
   },
   stepBody: {
     marginLeft: 46,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       marginLeft: 0,
     },
   },

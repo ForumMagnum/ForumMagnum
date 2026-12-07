@@ -14,6 +14,7 @@ import DetailedReactionOverview from "../votes/lwReactions/DetailedReactionOverv
 import { Card } from "@/components/widgets/Paper";
 import { AddReactionIcon } from '../icons/AddReactionIcon';
 import HoverOver from "../common/HoverOver";
+import { breakpoints } from "@/lib/breakpoints";
 
 const ICON_BUTTON_SIZE = 24;
 const ICON_BUTTON_SIZE_MOBILE = 26;
@@ -46,11 +47,11 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
     zIndex: 2,
     '& > *': {
       transform: 'scale(0.9)',
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         transform: 'scale(0.9)',
       },
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: ICON_BUTTON_SIZE_MOBILE,
       height: ICON_BUTTON_SIZE_MOBILE,
     },
@@ -74,7 +75,7 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
     fontSize: 8,
     color: theme.palette.ultraFeed.dim,
     fontWeight: 600,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: ICON_BUTTON_SIZE_MOBILE,
       height: ICON_BUTTON_SIZE_MOBILE,
     },
@@ -102,7 +103,7 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
     fontFamily: theme.typography.commentStyle.fontFamily,
     borderRadius: 2,
     width: 374,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: 304,
     },
   },
@@ -133,7 +134,7 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
       height: 20,
       width: 20,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: 1,
       opacity: 1,
     },
@@ -143,12 +144,12 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
     opacity: 1,
   },
   hiddenOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
   hiddenOnDesktop: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none',
     },
   },

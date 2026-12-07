@@ -1936,6 +1936,7 @@ type CreateUserDataInput = {
   howOthersCanHelpMe?: InputMaybe<CreateRevisionDataInput>;
   isAdmin?: InputMaybe<Scalars['Boolean']['input']>;
   jobTitle?: InputMaybe<Scalars['String']['input']>;
+  justifiedText?: InputMaybe<Scalars['Boolean']['input']>;
   karmaChangeBatchStart?: InputMaybe<Scalars['Date']['input']>;
   karmaChangeLastOpened?: InputMaybe<Scalars['Date']['input']>;
   karmaChangeNotifierSettings?: InputMaybe<Scalars['JSON']['input']>;
@@ -4098,6 +4099,7 @@ type Mutation = {
   RSVPToEvent?: Maybe<Post>;
   RefreshDbSettings?: Maybe<Scalars['Boolean']['output']>;
   RemoveGivingSeasonHeart: Array<GivingSeasonHeart>;
+  RestoreRSVPToEvent?: Maybe<Post>;
   SoftDeleteUser: Scalars['Boolean']['output'];
   UpdateSearchSynonyms: Array<Scalars['String']['output']>;
   UserExpandFrontpageSection?: Maybe<Scalars['Boolean']['output']>;
@@ -4108,6 +4110,7 @@ type Mutation = {
   addTags?: Maybe<Scalars['Boolean']['output']>;
   adminSendBulkEmail: AdminSendBulkEmailResult;
   adminSendTestEmail: AdminSendTestEmailResult;
+  alignNarrationRecording: NarrationRecordingAlignment;
   alignmentComment?: Maybe<Comment>;
   alignmentPost?: Maybe<Post>;
   analyticsEvent?: Maybe<Scalars['Boolean']['output']>;
@@ -4247,7 +4250,7 @@ type Mutation = {
   updateModeratorAction?: Maybe<ModeratorActionOutput>;
   updateMultiDocument?: Maybe<MultiDocumentOutput>;
   updateNotification?: Maybe<NotificationOutput>;
-  updatePost?: Maybe<PostOutput>;
+  updatePost?: Maybe<UpdatePostOutput>;
   updateRSSFeed?: Maybe<RSSFeedOutput>;
   updateRejectionAppeal?: Maybe<RejectionAppealOutput>;
   updateReport?: Maybe<ReportOutput>;
@@ -4344,6 +4347,12 @@ type MutationRemoveGivingSeasonHeartArgs = {
 };
 
 
+type MutationRestoreRSVPToEventArgs = {
+  postId: Scalars['String']['input'];
+  rsvp: RSVPInput;
+};
+
+
 type MutationSoftDeleteUserArgs = {
   userId: Scalars['String']['input'];
 };
@@ -4397,6 +4406,11 @@ type MutationadminSendBulkEmailArgs = {
 
 type MutationadminSendTestEmailArgs = {
   input: AdminSendTestEmailInput;
+};
+
+
+type MutationalignNarrationRecordingArgs = {
+  narrationScriptId: Scalars['String']['input'];
 };
 
 
@@ -5345,6 +5359,24 @@ type NarrationOptions = {
   voices: Array<NarrationVoice>;
 };
 
+type NarrationRecording = {
+  __typename?: 'NarrationRecording';
+  _id: Scalars['String']['output'];
+  audioUrl: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  durationMs: Scalars['Int']['output'];
+  postId: Scalars['String']['output'];
+};
+
+type NarrationRecordingAlignment = {
+  __typename?: 'NarrationRecordingAlignment';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  narrationRecordingId: Scalars['String']['output'];
+  narrationScriptId: Scalars['String']['output'];
+  timingsUrl?: Maybe<Scalars['String']['output']>;
+};
+
 type NarrationScript = {
   __typename?: 'NarrationScript';
   _id: Scalars['String']['output'];
@@ -5777,6 +5809,7 @@ type Post = {
   mongoLocation?: Maybe<Scalars['JSON']['output']>;
   mostRecentPublishedDialogueResponseDate?: Maybe<Scalars['Date']['output']>;
   myEditorAccess: Scalars['String']['output'];
+  narrationRecording?: Maybe<NarrationRecording>;
   nextDayReminderSent: Scalars['Boolean']['output'];
   nextPost?: Maybe<Post>;
   noIndex: Scalars['Boolean']['output'];
@@ -9312,6 +9345,15 @@ type RSSFeedsUsersFeedInput = {
   userId?: InputMaybe<Scalars['String']['input']>;
 };
 
+type RSVPInput = {
+  createdAt: Scalars['Date']['input'];
+  email?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  nonPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  response: Scalars['String']['input'];
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
 type ReactPaletteStyle =
   | 'gridView'
   | 'listView';
@@ -11834,6 +11876,12 @@ type UpdatePostInput = {
   selector: SelectorInput;
 };
 
+type UpdatePostOutput = {
+  __typename?: 'UpdatePostOutput';
+  crosspostUpdateWarning?: Maybe<Scalars['String']['output']>;
+  data?: Maybe<Post>;
+};
+
 type UpdateRSSFeedDataInput = {
   displayFullContent?: InputMaybe<Scalars['Boolean']['input']>;
   importAsDraft?: InputMaybe<Scalars['Boolean']['input']>;
@@ -12144,6 +12192,7 @@ type UpdateUserDataInput = {
   howOthersCanHelpMe?: InputMaybe<CreateRevisionDataInput>;
   isAdmin?: InputMaybe<Scalars['Boolean']['input']>;
   jobTitle?: InputMaybe<Scalars['String']['input']>;
+  justifiedText?: InputMaybe<Scalars['Boolean']['input']>;
   karmaChangeBatchStart?: InputMaybe<Scalars['Date']['input']>;
   karmaChangeLastOpened?: InputMaybe<Scalars['Date']['input']>;
   karmaChangeNotifierSettings?: InputMaybe<Scalars['JSON']['input']>;
@@ -12443,6 +12492,7 @@ type User = {
   isAdmin: Scalars['Boolean']['output'];
   isReviewed?: Maybe<Scalars['Boolean']['output']>;
   jobTitle?: Maybe<Scalars['String']['output']>;
+  justifiedText: Scalars['Boolean']['output'];
   karma: Scalars['Float']['output'];
   karmaChangeBatchStart?: Maybe<Scalars['Date']['output']>;
   karmaChangeLastOpened?: Maybe<Scalars['Date']['output']>;
@@ -13670,14 +13720,14 @@ type createCurationNoticeCurationNoticesFormMutationVariables = Exact<{
 
 type createCurationNoticeCurationNoticesFormMutation = createCurationNoticeCurationNoticesFormMutation_Mutation;
 
-type updatePostCurationNoticesItem1Mutation_updatePost_PostOutput_data_Post = (
+type updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostCurationNoticesItem1Mutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostCurationNoticesItem1Mutation_updatePost_PostOutput_data_Post | null };
+type updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostCurationNoticesItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostCurationNoticesItem1Mutation_updatePost_PostOutput | null };
+type updatePostCurationNoticesItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostCurationNoticesItem1MutationVariables = Exact<{
@@ -14147,24 +14197,6 @@ type multiVoteVoteHistoryTabQueryQueryVariables = Exact<{
 
 type multiVoteVoteHistoryTabQueryQuery = multiVoteVoteHistoryTabQueryQuery_Query;
 
-type updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput_data_User = (
-  { __typename?: 'User' }
-  & UsersCurrent
-);
-
-type updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput = { __typename?: 'UserOutput', data: updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput_data_User | null };
-
-type updateUserBook2020FrontpageWidgetMutation_Mutation = { __typename?: 'Mutation', updateUser: updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput | null };
-
-
-type updateUserBook2020FrontpageWidgetMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateUserDataInput;
-}>;
-
-
-type updateUserBook2020FrontpageWidgetMutation = updateUserBook2020FrontpageWidgetMutation_Mutation;
-
 type updateUserBookFrontpageWidgetMutation_updateUser_UserOutput_data_User = (
   { __typename?: 'User' }
   & UsersCurrent
@@ -14406,14 +14438,14 @@ type TagModerationGuidelinesQueryVariables = Exact<{
 
 type TagModerationGuidelinesQuery = TagModerationGuidelinesQuery_Query;
 
-type updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput_data_Post = (
+type updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsPage
 );
 
-type updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput_data_Post | null };
+type updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostModerationGuidelinesEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput | null };
+type updatePostModerationGuidelinesEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostModerationGuidelinesEditFormMutationVariables = Exact<{
@@ -15214,14 +15246,14 @@ type DialoguesPageQueryVariables = Exact<{
 
 type DialoguesPageQuery = DialoguesPageQuery_Query;
 
-type updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsPage
 );
 
-type updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostBanUserFromPostDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostBanUserFromPostDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostBanUserFromPostDropdownItemMutationVariables = Exact<{
@@ -15430,14 +15462,14 @@ type updateUserApproveNewUserDropdownItemMutationVariables = Exact<{
 
 type updateUserApproveNewUserDropdownItemMutation = updateUserApproveNewUserDropdownItemMutation_Mutation;
 
-type updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostDeleteDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostDeleteDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostDeleteDraftDropdownItemMutationVariables = Exact<{
@@ -15448,14 +15480,14 @@ type updatePostDeleteDraftDropdownItemMutationVariables = Exact<{
 
 type updatePostDeleteDraftDropdownItemMutation = updatePostDeleteDraftDropdownItemMutation_Mutation;
 
-type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostExcludeFromRecommendationsDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostExcludeFromRecommendationsDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostExcludeFromRecommendationsDropdownItemMutationVariables = Exact<{
@@ -15544,14 +15576,14 @@ type markAsReadOrUnreadMutationVariables = Exact<{
 
 type markAsReadOrUnreadMutation = markAsReadOrUnreadMutation_Mutation;
 
-type updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostMoveToDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostMoveToDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostMoveToDraftDropdownItemMutationVariables = Exact<{
@@ -15562,14 +15594,14 @@ type updatePostMoveToDraftDropdownItemMutationVariables = Exact<{
 
 type updatePostMoveToDraftDropdownItemMutation = updatePostMoveToDraftDropdownItemMutation_Mutation;
 
-type updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostMoveToFrontpageDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostMoveToFrontpageDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostMoveToFrontpageDropdownItemMutationVariables = Exact<{
@@ -15580,14 +15612,14 @@ type updatePostMoveToFrontpageDropdownItemMutationVariables = Exact<{
 
 type updatePostMoveToFrontpageDropdownItemMutation = updatePostMoveToFrontpageDropdownItemMutation_Mutation;
 
-type updatePostResyncRssDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEdit
 );
 
-type updatePostResyncRssDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostResyncRssDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostResyncRssDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostResyncRssDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostResyncRssDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostResyncRssDropdownItemMutationVariables = Exact<{
@@ -15690,14 +15722,14 @@ type sendNewDialogueMessageNotificationMutationVariables = Exact<{
 
 type sendNewDialogueMessageNotificationMutation = sendNewDialogueMessageNotificationMutation_Mutation;
 
-type updatePostEditTitleMutation_updatePost_PostOutput_data_Post = (
+type updatePostEditTitleMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsMinimumInfo
 );
 
-type updatePostEditTitleMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostEditTitleMutation_updatePost_PostOutput_data_Post | null };
+type updatePostEditTitleMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostEditTitleMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostEditTitleMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostEditTitleMutation_updatePost_PostOutput | null };
+type updatePostEditTitleMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostEditTitleMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostEditTitleMutationVariables = Exact<{
@@ -16344,14 +16376,14 @@ type multiModerationTemplateRejectContentDialogQueryQueryVariables = Exact<{
 
 type multiModerationTemplateRejectContentDialogQueryQuery = multiModerationTemplateRejectContentDialogQueryQuery_Query;
 
-type rejectPostMutationMutation_updatePost_PostOutput_data_Post = (
+type rejectPostMutationMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & SunshinePostsList
 );
 
-type rejectPostMutationMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: rejectPostMutationMutation_updatePost_PostOutput_data_Post | null };
+type rejectPostMutationMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: rejectPostMutationMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type rejectPostMutationMutation_Mutation = { __typename?: 'Mutation', updatePost: rejectPostMutationMutation_updatePost_PostOutput | null };
+type rejectPostMutationMutation_Mutation = { __typename?: 'Mutation', updatePost: rejectPostMutationMutation_updatePost_UpdatePostOutput | null };
 
 
 type rejectPostMutationMutationVariables = Exact<{
@@ -16499,14 +16531,14 @@ type updateJargonTermGlossaryEditForm1MutationVariables = Exact<{
 
 type updateJargonTermGlossaryEditForm1Mutation = updateJargonTermGlossaryEditForm1Mutation_Mutation;
 
-type updatePostGlossaryEditFormMutation_updatePost_PostOutput_data_Post = (
+type updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEdit
 );
 
-type updatePostGlossaryEditFormMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostGlossaryEditFormMutation_updatePost_PostOutput_data_Post | null };
+type updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostGlossaryEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostGlossaryEditFormMutation_updatePost_PostOutput | null };
+type updatePostGlossaryEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostGlossaryEditFormMutationVariables = Exact<{
@@ -17502,6 +17534,21 @@ type GenerateNarrationSegmentAudioMutationMutationVariables = Exact<{
 
 type GenerateNarrationSegmentAudioMutationMutation = GenerateNarrationSegmentAudioMutationMutation_Mutation;
 
+type AlignNarrationRecordingMutationMutation_alignNarrationRecording_NarrationRecordingAlignment = (
+  { __typename?: 'NarrationRecordingAlignment' }
+  & NarrationRecordingAlignmentFragment
+);
+
+type AlignNarrationRecordingMutationMutation_Mutation = { __typename?: 'Mutation', alignNarrationRecording: AlignNarrationRecordingMutationMutation_alignNarrationRecording_NarrationRecordingAlignment };
+
+
+type AlignNarrationRecordingMutationMutationVariables = Exact<{
+  narrationScriptId: Scalars['String']['input'];
+}>;
+
+
+type AlignNarrationRecordingMutationMutation = AlignNarrationRecordingMutationMutation_Mutation;
+
 type NarrationSegmentAudiosQueryQuery_narrationSegmentAudios_NarrationSegmentAudio = (
   { __typename?: 'NarrationSegmentAudio' }
   & NarrationSegmentAudioFragment
@@ -17608,18 +17655,6 @@ type AiDigestEmailSamplePreviewQueryQueryVariables = Exact<{
 
 type AiDigestEmailSamplePreviewQueryQuery = AiDigestEmailSamplePreviewQueryQuery_Query;
 
-type SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult = { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string };
-
-type SendEmailPreviewToSelfMutation_Mutation = { __typename?: 'Mutation', adminSendTestEmail: SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult };
-
-
-type SendEmailPreviewToSelfMutationVariables = Exact<{
-  input: AdminSendTestEmailInput;
-}>;
-
-
-type SendEmailPreviewToSelfMutation = SendEmailPreviewToSelfMutation_Mutation;
-
 type EmailPreviewQueryQuery_EmailPreview_EmailPreview = { __typename?: 'EmailPreview', to: string | null, subject: string, html: string | null, text: string | null };
 
 type EmailPreviewQueryQuery_Query = { __typename?: 'Query', EmailPreview: Array<EmailPreviewQueryQuery_EmailPreview_EmailPreview | null> | null };
@@ -17632,6 +17667,18 @@ type EmailPreviewQueryQueryVariables = Exact<{
 
 
 type EmailPreviewQueryQuery = EmailPreviewQueryQuery_Query;
+
+type SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult = { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string };
+
+type SendEmailPreviewToSelfMutation_Mutation = { __typename?: 'Mutation', adminSendTestEmail: SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult };
+
+
+type SendEmailPreviewToSelfMutationVariables = Exact<{
+  input: AdminSendTestEmailInput;
+}>;
+
+
+type SendEmailPreviewToSelfMutation = SendEmailPreviewToSelfMutation_Mutation;
 
 type multiNotificationNotificationsListQueryQuery_notifications_MultiNotificationOutput_results_Notification = (
   { __typename?: 'Notification' }
@@ -17834,14 +17881,14 @@ type multiPostDraftsListQueryQueryVariables = Exact<{
 
 type multiPostDraftsListQueryQuery = multiPostDraftsListQueryQuery_Query;
 
-type updatePostDraftsListMutation_updatePost_PostOutput_data_Post = (
+type updatePostDraftsListMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostDraftsListMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostDraftsListMutation_updatePost_PostOutput_data_Post | null };
+type updatePostDraftsListMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostDraftsListMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostDraftsListMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDraftsListMutation_updatePost_PostOutput | null };
+type updatePostDraftsListMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDraftsListMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostDraftsListMutationVariables = Exact<{
@@ -17892,14 +17939,14 @@ type ConvertDocumentEditorTypeMutationVariables = Exact<{
 
 type ConvertDocumentEditorTypeMutation = ConvertDocumentEditorTypeMutation_Mutation;
 
-type updatePostExternalPostImporterMutation_updatePost_PostOutput_data_Post = (
+type updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostExternalPostImporterMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostExternalPostImporterMutation_updatePost_PostOutput_data_Post | null };
+type updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostExternalPostImporterMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExternalPostImporterMutation_updatePost_PostOutput | null };
+type updatePostExternalPostImporterMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostExternalPostImporterMutationVariables = Exact<{
@@ -18073,14 +18120,14 @@ type multiPostPingbacksListQueryQueryVariables = Exact<{
 
 type multiPostPingbacksListQueryQuery = multiPostPingbacksListQueryQuery_Query;
 
-type updatePostPostFormMutation_updatePost_PostOutput_data_Post = (
+type updatePostPostFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEditMutationFragment
 );
 
-type updatePostPostFormMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostPostFormMutation_updatePost_PostOutput_data_Post | null };
+type updatePostPostFormMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', crosspostUpdateWarning: string | null, data: updatePostPostFormMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostPostFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostFormMutation_updatePost_PostOutput | null };
+type updatePostPostFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostFormMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostPostFormMutationVariables = Exact<{
@@ -18699,6 +18746,22 @@ type CancelRSVPToEventMutationVariables = Exact<{
 
 type CancelRSVPToEventMutation = CancelRSVPToEventMutation_Mutation;
 
+type RestoreRSVPToEventMutation_RestoreRSVPToEvent_Post = (
+  { __typename?: 'Post' }
+  & PostsDetails
+);
+
+type RestoreRSVPToEventMutation_Mutation = { __typename?: 'Mutation', RestoreRSVPToEvent: RestoreRSVPToEventMutation_RestoreRSVPToEvent_Post | null };
+
+
+type RestoreRSVPToEventMutationVariables = Exact<{
+  postId: Scalars['String']['input'];
+  rsvp: RSVPInput;
+}>;
+
+
+type RestoreRSVPToEventMutation = RestoreRSVPToEventMutation_Mutation;
+
 type LWPostsPreviewTooltip1Query_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
   & PostWithDialogueMessage
@@ -18768,6 +18831,23 @@ type PostsPreviewTooltipSingle3QueryVariables = Exact<{
 
 
 type PostsPreviewTooltipSingle3Query = PostsPreviewTooltipSingle3Query_Query;
+
+type PostsSingleWithoutSlugQuery_post_SinglePostOutput_result_Post = (
+  { __typename?: 'Post' }
+  & PostsMinimumInfo
+);
+
+type PostsSingleWithoutSlugQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostsSingleWithoutSlugQuery_post_SinglePostOutput_result_Post | null };
+
+type PostsSingleWithoutSlugQuery_Query = { __typename?: 'Query', post: PostsSingleWithoutSlugQuery_post_SinglePostOutput | null };
+
+
+type PostsSingleWithoutSlugQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type PostsSingleWithoutSlugQuery = PostsSingleWithoutSlugQuery_Query;
 
 type multiPostPostsTimeBlockQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
@@ -20312,6 +20392,38 @@ type petrovDayLaunchResolversQueryVariables = Exact<{ [key: string]: never; }>;
 
 type petrovDayLaunchResolversQuery = petrovDayLaunchResolversQuery_Query;
 
+type reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string };
+
+type reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment> };
+
+type reviewLibraryWrittenReviewCountQueryQuery_Query = { __typename?: 'Query', comments: reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput | null };
+
+
+type reviewLibraryWrittenReviewCountQueryQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type reviewLibraryWrittenReviewCountQueryQuery = reviewLibraryWrittenReviewCountQueryQuery_Query;
+
+type reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote = { __typename?: 'ReviewVote', _id: string };
+
+type reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput = { __typename?: 'MultiReviewVoteOutput', totalCount: number | null, results: Array<reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote> };
+
+type reviewLibraryReviewVoteCountQueryQuery_Query = { __typename?: 'Query', reviewVotes: reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput | null };
+
+
+type reviewLibraryReviewVoteCountQueryQueryVariables = Exact<{
+  selector: InputMaybe<ReviewVoteSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type reviewLibraryReviewVoteCountQueryQuery = reviewLibraryReviewVoteCountQueryQuery_Query;
+
 type meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult_events_HomepageCommunityEventMarker = { __typename?: 'HomepageCommunityEventMarker', _id: string, lat: number, lng: number, types: Array<string> | null };
 
 type meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult = { __typename?: 'HomepageCommunityEventMarkersResult', events: Array<meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult_events_HomepageCommunityEventMarker> };
@@ -21025,36 +21137,6 @@ type multiCommentShortformTimeBlockQueryQueryVariables = Exact<{
 
 type multiCommentShortformTimeBlockQueryQuery = multiCommentShortformTimeBlockQueryQuery_Query;
 
-type DisplaySpotlightQueryQuery_currentSpotlight_Spotlight = (
-  { __typename?: 'Spotlight' }
-  & SpotlightDisplay
-);
-
-type DisplaySpotlightQueryQuery_Query = { __typename?: 'Query', currentSpotlight: DisplaySpotlightQueryQuery_currentSpotlight_Spotlight | null };
-
-
-type DisplaySpotlightQueryQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-type DisplaySpotlightQueryQuery = DisplaySpotlightQueryQuery_Query;
-
-type DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput_result_Spotlight = (
-  { __typename?: 'Spotlight' }
-  & SpotlightDisplay
-);
-
-type DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput = { __typename?: 'SingleSpotlightOutput', result: DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput_result_Spotlight | null };
-
-type DisplaySpotlightByIdQueryQuery_Query = { __typename?: 'Query', spotlight: DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput | null };
-
-
-type DisplaySpotlightByIdQueryQueryVariables = Exact<{
-  spotlightId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type DisplaySpotlightByIdQueryQuery = DisplaySpotlightByIdQueryQuery_Query;
-
 type updateSpotlightSpotlightFormMutation_updateSpotlight_SpotlightOutput_data_Spotlight = (
   { __typename?: 'Spotlight' }
   & SpotlightEditQueryFragment
@@ -21671,14 +21753,14 @@ type createReportReportFormMutationVariables = Exact<{
 
 type createReportReportFormMutation = createReportReportFormMutation_Mutation;
 
-type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & SunshineCurationPostsList
 );
 
-type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostSunshineCuratedSuggestionsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput | null };
+type updatePostSunshineCuratedSuggestionsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostSunshineCuratedSuggestionsItemMutationVariables = Exact<{
@@ -21798,14 +21880,14 @@ type multiCommentSunshineNewCommentsListQueryQueryVariables = Exact<{
 
 type multiCommentSunshineNewCommentsListQueryQuery = multiCommentSunshineNewCommentsListQueryQuery_Query;
 
-type updatePostSunshineNewPostsItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostSunshineNewPostsItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSunshineNewPostsItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostSunshineNewPostsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineNewPostsItemMutation_updatePost_PostOutput | null };
+type updatePostSunshineNewPostsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostSunshineNewPostsItemMutationVariables = Exact<{
@@ -21994,14 +22076,14 @@ type multiReportSunshineReportedContentListQueryQueryVariables = Exact<{
 
 type multiReportSunshineReportedContentListQueryQuery = multiReportSunshineReportedContentListQueryQuery_Query;
 
-type updatePostSunshineReportedItem1Mutation_updatePost_PostOutput_data_Post = (
+type updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostSunshineReportedItem1Mutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSunshineReportedItem1Mutation_updatePost_PostOutput_data_Post | null };
+type updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostSunshineReportedItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineReportedItem1Mutation_updatePost_PostOutput | null };
+type updatePostSunshineReportedItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostSunshineReportedItem1MutationVariables = Exact<{
@@ -22543,14 +22625,14 @@ type approveCurrentContentOnlyModerationKeyboardMutationVariables = Exact<{
 
 type approveCurrentContentOnlyModerationKeyboardMutation = approveCurrentContentOnlyModerationKeyboardMutation_Mutation;
 
-type updatePostPostReviewActionsMutation_updatePost_PostOutput_data_Post = (
+type updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostPostReviewActionsMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostPostReviewActionsMutation_updatePost_PostOutput_data_Post | null };
+type updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostPostReviewActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostReviewActionsMutation_updatePost_PostOutput | null };
+type updatePostPostReviewActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostPostReviewActionsMutationVariables = Exact<{
@@ -22608,14 +22690,14 @@ type updateCommentReportActionsMutationVariables = Exact<{
 
 type updateCommentReportActionsMutation = updateCommentReportActionsMutation_Mutation;
 
-type updatePostReportActionsMutation_updatePost_PostOutput_data_Post = (
+type updatePostReportActionsMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostReportActionsMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostReportActionsMutation_updatePost_PostOutput_data_Post | null };
+type updatePostReportActionsMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostReportActionsMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostReportActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostReportActionsMutation_updatePost_PostOutput | null };
+type updatePostReportActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostReportActionsMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostReportActionsMutationVariables = Exact<{
@@ -25543,6 +25625,10 @@ type WithVoteMultiDocument = (
   & MultiDocumentMinimumInfo
 );
 
+type NarrationRecordingAlignmentFragment = { __typename?: 'NarrationRecordingAlignment', _id: string, timingsUrl: string | null };
+
+type NarrationRecordingFragment = { __typename?: 'NarrationRecording', _id: string, audioUrl: string, durationMs: number };
+
 type NarrationScriptFragment_NarrationScript_segments_NarrationSegment = { __typename?: 'NarrationSegment', _id: string, segmentIndex: number, startBlockIndex: number, endBlockIndex: number, characterCount: number };
 
 type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<NarrationScriptFragment_NarrationScript_segments_NarrationSegment> };
@@ -25590,6 +25676,13 @@ type PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode_podcast_Podcast = { _
 type PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode = { __typename?: 'PodcastEpisode', _id: string, title: string, episodeLink: string, externalEpisodeId: string, podcast: PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode_podcast_Podcast };
 
 type PostPodcastEpisode = { __typename?: 'Post', podcastEpisode: PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode | null };
+
+type PostNarrationRecording_Post_narrationRecording_NarrationRecording = (
+  { __typename?: 'NarrationRecording' }
+  & NarrationRecordingFragment
+);
+
+type PostNarrationRecording = { __typename?: 'Post', narrationRecording: PostNarrationRecording_Post_narrationRecording_NarrationRecording | null };
 
 type PostsListWithVotes = (
   { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
@@ -25810,6 +25903,7 @@ type PostsWithNavigationAndRevision = (
   & PostsRevision
   & PostSequenceNavigation
   & PostPodcastEpisode
+  & PostNarrationRecording
 );
 
 type PostsWithNavigation_Post_reviewWinner_ReviewWinner = (
@@ -25827,6 +25921,7 @@ type PostsWithNavigation = (
   & PostsPage
   & PostSequenceNavigation
   & PostPodcastEpisode
+  & PostNarrationRecording
 );
 
 type PostSequenceNavigation_Post_sequence_Sequence = (
@@ -26794,7 +26889,7 @@ type UsersCurrent_User_expandedFrontpageSections_ExpandedFrontpageSectionsSettin
 type UsersCurrent_User_hiddenPostsMetadata_PostMetadataOutput = { __typename?: 'PostMetadataOutput', postId: string };
 
 type UsersCurrent = (
-  { __typename?: 'User', oldSlugs: Array<string>, groups: Array<string> | null, organizerOfGroupIds: Array<string>, moderationStyle: string | null, bannedUserIds: Array<string> | null, location: string | null, googleLocation: any | null, mapLocation: any | null, mapLocationSet: boolean | null, mapMarkerText: string | null, mongoLocation: any | null, shortformFeedId: string | null, sortDraftsBy: string | null, email: string | null, emails: Array<any> | null, banned: string | null, deleteContent: boolean | null, paymentEmail: string | null, paymentInfo: string | null, postingDisabled: boolean | null, allCommentingDisabled: boolean | null, commentingOnOtherUsersDisabled: boolean | null, conversationsDisabled: boolean | null, usernameUnset: boolean | null, taggingDashboardCollapsed: boolean | null, beta: boolean | null, acceptedTos: boolean | null, pageUrl: string | null, isReviewed: boolean | null, nullifyVotes: boolean | null, hideIntercom: boolean, hailboxOptIn: boolean | null, hideNavigationSidebar: boolean | null, hideCommunitySection: boolean, hasContinueReading: boolean | null, currentFrontpageFilter: string | null, frontpageSelectedTab: string | null, frontpageFilterSettings: any | null, ultraFeedSettings: any | null, hideFrontpageFilterSettingsDesktop: boolean | null, allPostsTimeframe: string | null, allPostsSorting: string | null, allPostsFilter: string | null, allPostsShowLowKarma: boolean | null, allPostsIncludeEvents: boolean | null, allPostsOpenSettings: boolean | null, draftsListSorting: string | null, draftsListShowArchived: boolean | null, draftsListShowShared: boolean | null, lastNotificationsCheck: string | null, hideCommentNotificationFilterSuggestion: boolean | null, bannedPersonalUserIds: Array<string> | null, noKibitz: boolean | null, showHideKarmaOption: boolean | null, markDownPostEditor: boolean, hideElicitPredictions: boolean | null, hideAFNonMemberInitialWarning: boolean | null, commentSorting: string | null, htmlMapMarkerText: string | null, nearbyEventsNotifications: boolean, nearbyEventsNotificationsLocation: any | null, nearbyEventsNotificationsRadius: number | null, nearbyPeopleNotificationThreshold: number | null, hideFrontpageMap: boolean | null, emailSubscribedToCurated: boolean | null, emailSubscribedToAiDigest: boolean | null, unsubscribeFromAll: boolean | null, whenConfirmationEmailSent: string | null, hideSubscribePoke: boolean | null, hideMeetupsPoke: boolean | null, hideHomeRHS: boolean | null, noCollapseCommentsFrontpage: boolean, noCollapseCommentsPosts: boolean, noSingleLineComments: boolean, showCommunityInRecentDiscussion: boolean, karmaChangeNotifierSettings: any | null, karmaChangeLastOpened: string | null, viewUnreviewedComments: boolean | null, recommendationSettings: any | null, theme: any | null, hasAnyBookmarks: boolean | null, auto_subscribe_to_my_posts: boolean, auto_subscribe_to_my_comments: boolean, autoSubscribeAsOrganizer: boolean, noExpandUnreadCommentsReview: boolean, hideFrontpageBookAd: boolean | null, abTestKey: string | null, abTestOverrides: any | null, reactPaletteStyle: ReactPaletteStyle | null, petrovPressedButtonDate: string | null, petrovLaunchCodeDate: string | null, petrovOptOut: boolean, lastUsedTimezone: string | null, acknowledgedNewUserGuidelines: boolean | null, notificationSubforumUnread: any | null, notificationRepliesToMyComments: any | null, subforumPreferredLayout: SubforumPreferredLayout | null, hideFrontpageBook2020Ad: boolean | null, showDialoguesList: boolean | null, showMyDialogues: boolean | null, showMatches: boolean | null, showRecommendedPartners: boolean | null, hideActiveDialogueUsers: boolean | null, hideSunshineSidebar: boolean | null, postGlossariesPinned: boolean | null, generateJargonForDrafts: boolean | null, generateJargonForPublishedPosts: boolean | null, claudeLinkedAt: string | null, moderationGuidelines: UsersCurrent_User_moderationGuidelines_Revision | null, expandedFrontpageSections: UsersCurrent_User_expandedFrontpageSections_ExpandedFrontpageSectionsSettingsOutput | null, hiddenPostsMetadata: Array<UsersCurrent_User_hiddenPostsMetadata_PostMetadataOutput> | null }
+  { __typename?: 'User', oldSlugs: Array<string>, groups: Array<string> | null, organizerOfGroupIds: Array<string>, moderationStyle: string | null, bannedUserIds: Array<string> | null, location: string | null, googleLocation: any | null, mapLocation: any | null, mapLocationSet: boolean | null, mapMarkerText: string | null, mongoLocation: any | null, shortformFeedId: string | null, sortDraftsBy: string | null, email: string | null, emails: Array<any> | null, banned: string | null, deleteContent: boolean | null, paymentEmail: string | null, paymentInfo: string | null, postingDisabled: boolean | null, allCommentingDisabled: boolean | null, commentingOnOtherUsersDisabled: boolean | null, conversationsDisabled: boolean | null, usernameUnset: boolean | null, taggingDashboardCollapsed: boolean | null, beta: boolean | null, acceptedTos: boolean | null, pageUrl: string | null, isReviewed: boolean | null, nullifyVotes: boolean | null, hideIntercom: boolean, hailboxOptIn: boolean | null, hideNavigationSidebar: boolean | null, hideCommunitySection: boolean, hasContinueReading: boolean | null, currentFrontpageFilter: string | null, frontpageSelectedTab: string | null, frontpageFilterSettings: any | null, ultraFeedSettings: any | null, hideFrontpageFilterSettingsDesktop: boolean | null, allPostsTimeframe: string | null, allPostsSorting: string | null, allPostsFilter: string | null, allPostsShowLowKarma: boolean | null, allPostsIncludeEvents: boolean | null, allPostsOpenSettings: boolean | null, draftsListSorting: string | null, draftsListShowArchived: boolean | null, draftsListShowShared: boolean | null, lastNotificationsCheck: string | null, hideCommentNotificationFilterSuggestion: boolean | null, bannedPersonalUserIds: Array<string> | null, noKibitz: boolean | null, showHideKarmaOption: boolean | null, markDownPostEditor: boolean, hideElicitPredictions: boolean | null, hideAFNonMemberInitialWarning: boolean | null, commentSorting: string | null, htmlMapMarkerText: string | null, nearbyEventsNotifications: boolean, nearbyEventsNotificationsLocation: any | null, nearbyEventsNotificationsRadius: number | null, nearbyPeopleNotificationThreshold: number | null, hideFrontpageMap: boolean | null, emailSubscribedToCurated: boolean | null, emailSubscribedToAiDigest: boolean | null, unsubscribeFromAll: boolean | null, whenConfirmationEmailSent: string | null, hideSubscribePoke: boolean | null, hideMeetupsPoke: boolean | null, hideHomeRHS: boolean | null, noCollapseCommentsFrontpage: boolean, noCollapseCommentsPosts: boolean, noSingleLineComments: boolean, justifiedText: boolean, showCommunityInRecentDiscussion: boolean, karmaChangeNotifierSettings: any | null, karmaChangeLastOpened: string | null, viewUnreviewedComments: boolean | null, recommendationSettings: any | null, theme: any | null, hasAnyBookmarks: boolean | null, auto_subscribe_to_my_posts: boolean, auto_subscribe_to_my_comments: boolean, autoSubscribeAsOrganizer: boolean, noExpandUnreadCommentsReview: boolean, hideFrontpageBookAd: boolean | null, abTestKey: string | null, abTestOverrides: any | null, reactPaletteStyle: ReactPaletteStyle | null, petrovPressedButtonDate: string | null, petrovLaunchCodeDate: string | null, petrovOptOut: boolean, lastUsedTimezone: string | null, acknowledgedNewUserGuidelines: boolean | null, notificationSubforumUnread: any | null, notificationRepliesToMyComments: any | null, subforumPreferredLayout: SubforumPreferredLayout | null, hideFrontpageBook2020Ad: boolean | null, showDialoguesList: boolean | null, showMyDialogues: boolean | null, showMatches: boolean | null, showRecommendedPartners: boolean | null, hideActiveDialogueUsers: boolean | null, hideSunshineSidebar: boolean | null, postGlossariesPinned: boolean | null, generateJargonForDrafts: boolean | null, generateJargonForPublishedPosts: boolean | null, claudeLinkedAt: string | null, moderationGuidelines: UsersCurrent_User_moderationGuidelines_Revision | null, expandedFrontpageSections: UsersCurrent_User_expandedFrontpageSections_ExpandedFrontpageSectionsSettingsOutput | null, hiddenPostsMetadata: Array<UsersCurrent_User_hiddenPostsMetadata_PostMetadataOutput> | null }
   & UsersMinimumInfo
 );
 
@@ -26861,7 +26956,7 @@ type UsersEdit_User_moderationGuidelines_Revision = (
 );
 
 type UsersEdit = (
-  { __typename?: 'User', markDownPostEditor: boolean, hideElicitPredictions: boolean | null, hideAFNonMemberInitialWarning: boolean | null, hideIntercom: boolean, hailboxOptIn: boolean | null, commentSorting: string | null, currentFrontpageFilter: string | null, noCollapseCommentsPosts: boolean, noCollapseCommentsFrontpage: boolean, noSingleLineComments: boolean, hideCommunitySection: boolean, showCommunityInRecentDiscussion: boolean, beta: boolean | null, theme: any | null, narrationVoiceId: string | null, narrationNamePronunciation: string | null, email: string | null, whenConfirmationEmailSent: string | null, emailSubscribedToCurated: boolean | null, emailSubscribedToAiDigest: boolean | null, unsubscribeFromAll: boolean | null, moderatorAssistance: boolean | null, collapseModerationGuidelines: boolean | null, bannedUserIds: Array<string> | null, bannedPersonalUserIds: Array<string> | null, noKibitz: boolean | null, showHideKarmaOption: boolean | null, nullifyVotes: boolean | null, deleteContent: boolean | null, banned: string | null, associatedOAuthServices: Array<string> | null, username: string | null, displayName: string, fullName: string | null, mongoLocation: any | null, googleLocation: any | null, location: string | null, mapLocation: any | null, hideFromPeopleDirectory: boolean, reviewedByUserId: string | null, reviewForAlignmentForumUserId: string | null, groups: Array<string> | null, afApplicationText: string | null, afSubmittedApplication: boolean | null, karmaChangeLastOpened: string | null, karmaChangeNotifierSettings: any | null, notificationShortformContent: any | null, notificationCommentsOnSubscribedPost: any | null, notificationRepliesToMyComments: any | null, commentNotificationFilter: string | null, notificationRepliesToSubscribedComments: any | null, notificationSubscribedUserPost: any | null, notificationSubscribedUserComment: any | null, notificationSubscribedTagPost: any | null, notificationSubscribedSequencePost: any | null, notificationPostsInGroups: any | null, notificationPrivateMessage: any | null, notificationSharedWithMe: any | null, notificationAlignmentSubmissionApproved: any | null, notificationEventInRadius: any | null, notificationRSVPs: any | null, notificationCommentsOnDraft: any | null, notificationPostsNominatedReview: any | null, notificationGroupAdministration: any | null, notificationSubforumUnread: any | null, notificationNewMention: any | null, notificationTypoSuggestions: any | null, notificationNewDialogueChecks: any | null, notificationYourTurnMatchForm: any | null, notificationDialogueMessages: any | null, notificationPublishedDialogueMessages: any | null, hideFrontpageMap: boolean | null, hideTaggingProgressBar: boolean | null, hideFrontpageBookAd: boolean | null, hideFrontpageBook2020Ad: boolean | null, deleted: boolean, permanentDeletionRequestedAt: string | null, twitterProfileURLAdmin: string | null, biography: UsersEdit_User_biography_Revision | null, moderationGuidelines: UsersEdit_User_moderationGuidelines_Revision | null }
+  { __typename?: 'User', markDownPostEditor: boolean, hideElicitPredictions: boolean | null, hideAFNonMemberInitialWarning: boolean | null, hideIntercom: boolean, hailboxOptIn: boolean | null, commentSorting: string | null, currentFrontpageFilter: string | null, noCollapseCommentsPosts: boolean, noCollapseCommentsFrontpage: boolean, noSingleLineComments: boolean, justifiedText: boolean, hideCommunitySection: boolean, showCommunityInRecentDiscussion: boolean, beta: boolean | null, theme: any | null, narrationVoiceId: string | null, narrationNamePronunciation: string | null, email: string | null, whenConfirmationEmailSent: string | null, emailSubscribedToCurated: boolean | null, emailSubscribedToAiDigest: boolean | null, unsubscribeFromAll: boolean | null, moderatorAssistance: boolean | null, collapseModerationGuidelines: boolean | null, bannedUserIds: Array<string> | null, bannedPersonalUserIds: Array<string> | null, noKibitz: boolean | null, showHideKarmaOption: boolean | null, nullifyVotes: boolean | null, deleteContent: boolean | null, banned: string | null, associatedOAuthServices: Array<string> | null, username: string | null, displayName: string, fullName: string | null, mongoLocation: any | null, googleLocation: any | null, location: string | null, mapLocation: any | null, hideFromPeopleDirectory: boolean, reviewedByUserId: string | null, reviewForAlignmentForumUserId: string | null, groups: Array<string> | null, afApplicationText: string | null, afSubmittedApplication: boolean | null, karmaChangeLastOpened: string | null, karmaChangeNotifierSettings: any | null, notificationShortformContent: any | null, notificationCommentsOnSubscribedPost: any | null, notificationRepliesToMyComments: any | null, commentNotificationFilter: string | null, notificationRepliesToSubscribedComments: any | null, notificationSubscribedUserPost: any | null, notificationSubscribedUserComment: any | null, notificationSubscribedTagPost: any | null, notificationSubscribedSequencePost: any | null, notificationPostsInGroups: any | null, notificationPrivateMessage: any | null, notificationSharedWithMe: any | null, notificationAlignmentSubmissionApproved: any | null, notificationEventInRadius: any | null, notificationRSVPs: any | null, notificationCommentsOnDraft: any | null, notificationPostsNominatedReview: any | null, notificationGroupAdministration: any | null, notificationSubforumUnread: any | null, notificationNewMention: any | null, notificationTypoSuggestions: any | null, notificationNewDialogueChecks: any | null, notificationYourTurnMatchForm: any | null, notificationDialogueMessages: any | null, notificationPublishedDialogueMessages: any | null, hideFrontpageMap: boolean | null, hideTaggingProgressBar: boolean | null, hideFrontpageBookAd: boolean | null, hideFrontpageBook2020Ad: boolean | null, deleted: boolean, permanentDeletionRequestedAt: string | null, twitterProfileURLAdmin: string | null, biography: UsersEdit_User_biography_Revision | null, moderationGuidelines: UsersEdit_User_moderationGuidelines_Revision | null }
   & UsersProfile
   & UsersCurrent
 );
@@ -27461,6 +27556,19 @@ type postsWithMarkdownForCoverImageQueryVariables = Exact<{
 
 
 type postsWithMarkdownForCoverImageQuery = postsWithMarkdownForCoverImageQuery_Query;
+
+type DisplaySpotlightQueryQuery_currentSpotlight_Spotlight = (
+  { __typename?: 'Spotlight' }
+  & SpotlightDisplay
+);
+
+type DisplaySpotlightQueryQuery_Query = { __typename?: 'Query', currentSpotlight: DisplaySpotlightQueryQuery_currentSpotlight_Spotlight | null };
+
+
+type DisplaySpotlightQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type DisplaySpotlightQueryQuery = DisplaySpotlightQueryQuery_Query;
 
 type CommentsForEmbeddingsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
 

@@ -16,6 +16,8 @@ import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndic
 import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
 import { getDisplayedReasonForGroupAssignment } from './groupings';
+import { breakpoints } from '@/lib/breakpoints';
+import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth } from './ModerationPanelDivider';
 
 const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   root: {
@@ -24,20 +26,20 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     flexDirection: 'column',
     height: '100%',
     width: '100%',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       overflowY: 'auto',
     },
   },
   contentSection: {
     display: 'grid',
-    gridTemplateColumns: '300px 1fr 1fr 400px',
-    [theme.breakpoints.down('sm')]: {
+    gridTemplateColumns: 'var(--supermod-user-column-width, 300px) 0 var(--supermod-content-list-column-width, minmax(0, 1fr)) 0 minmax(0, 1fr) 0 var(--supermod-sidebar-column-width, 400px)',
+    [breakpoints.down('sm')]: {
       gridTemplateColumns: 'minmax(0, 1fr)',
     },
   },
   mobileUserHeader: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...theme.typography.commentStyle,
       display: 'flex',
       flexWrap: 'wrap',
@@ -60,7 +62,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     display: 'flex',
     flexDirection: 'column',
     height: 'calc(100vh - 64px)',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       order: 1,
       height: 'auto',
       borderRight: 'none',
@@ -72,7 +74,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     borderRight: theme.palette.border.normal,
     height: 'calc(100vh - 64px)',
     ...prettyScrollbars(theme),
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       height: 'auto',
       borderRight: 'none',
       borderBottom: theme.palette.border.normal,
@@ -82,12 +84,12 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     height: 'calc(100vh - 64px)',
     display: 'flex',
     flexDirection: 'column',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
   mobileSidebarOpen: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'flex',
       position: 'fixed',
       top: 'var(--header-height)',
@@ -101,7 +103,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   },
   mobileSidebarHeader: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...theme.typography.commentStyle,
       display: 'flex',
       justifyContent: 'space-between',
@@ -119,7 +121,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   },
   mobileActionBar: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'contents',
     },
   },
@@ -133,7 +135,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   undoQueueColumn: {
     marginTop: 'auto',
     flexShrink: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   }
@@ -167,6 +169,14 @@ const ModerationUserDetailView = ({
   const mobileSidebarOpen = mobileSidebarUserId === user._id;
   const likelyReviewTrigger = getDisplayedReasonForGroupAssignment(user);
   const rootRef = useRef<HTMLDivElement>(null);
+  const userColumnWidth = usePersistedPanelWidth('userColumn');
+  const contentListColumnWidth = usePersistedPanelWidth('contentListColumn');
+  const sidebarColumnWidth = usePersistedPanelWidth('sidebarColumn');
+  const columnWidthStyle = {
+    ...getPanelWidthStyle('--supermod-user-column-width', userColumnWidth.width),
+    ...getPanelWidthStyle('--supermod-content-list-column-width', contentListColumnWidth.width),
+    ...getPanelWidthStyle('--supermod-sidebar-column-width', sidebarColumnWidth.width),
+  };
 
   useEffect(() => {
     rootRef.current?.scrollTo({ top: 0 });
@@ -203,7 +213,7 @@ const ModerationUserDetailView = ({
         <span>{user.karma} karma</span>
         <FormatDate date={user.createdAt} />
       </div>
-      <div className={classes.contentSection}>
+      <div className={classes.contentSection} style={columnWidthStyle}>
         <div className={classes.userColumn}>
           <ModerationUserInfoColumn
             user={user}
@@ -219,6 +229,7 @@ const ModerationUserDetailView = ({
             />
           </div>
         </div>
+        <ModerationPanelDivider panelWidth={userColumnWidth} resizes="previous" />
         <div className={classes.contentListColumn}>
           <ModerationContentList
             items={allContent}
@@ -228,9 +239,11 @@ const ModerationUserDetailView = ({
             dispatch={dispatch}
           />
         </div>
+        <ModerationPanelDivider panelWidth={contentListColumnWidth} resizes="previous" />
         <div className={classes.contentListColumn}>
           <ModerationContentDetail item={focusedItem} />
         </div>
+        <ModerationPanelDivider panelWidth={sidebarColumnWidth} resizes="next" />
         <div className={classNames(classes.sidebarColumn, { [classes.mobileSidebarOpen]: mobileSidebarOpen })}>
           <div className={classes.mobileSidebarHeader}>
             <span>All actions</span>

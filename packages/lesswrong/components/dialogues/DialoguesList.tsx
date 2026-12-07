@@ -15,6 +15,7 @@ import { gql } from '@/lib/generated/gql-codegen';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('DialoguesList', (theme: ThemeType) => ({
   content: {
@@ -27,7 +28,7 @@ const styles = defineStyles('DialoguesList', (theme: ThemeType) => ({
     marginRight: 75,
     position: "relative",
     zIndex: theme.zIndexes.spotlightItem,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginRight: 10,
       paddingRight: 20,
     },

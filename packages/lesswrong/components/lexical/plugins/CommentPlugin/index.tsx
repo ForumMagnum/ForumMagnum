@@ -70,6 +70,7 @@ import { SUGGESTION_SUMMARY_KIND } from '@/components/editor/lexicalPlugins/sugg
 import { useCurrentCollaboratorId } from '@/components/lexical/collaboration';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
+import { breakpoints } from '@/lib/breakpoints';
 
 /**
  * Replacement for @lexical/selection's createRectsFromDOMRange.
@@ -245,11 +246,11 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
     position: 'fixed',
     right: 86,
     width: 'min(480px, calc(100vw - 112px))',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       right: 66,
       width: 'min(420px, calc(100vw - 92px))',
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       right: 6,
       width: 'calc(100vw - 12px)',
     },
