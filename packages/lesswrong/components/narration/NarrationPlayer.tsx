@@ -89,7 +89,7 @@ function getNowReadingLabel(item: NarrationItem): string|null {
   if (item.type === "post") {
     return null;
   }
-  const comment = findNarrationComment(item.commentId)?.comment;
+  const comment = findNarrationComment(item.place, item.commentId)?.comment;
   const kindOfComment = comment?.answer ? "Answer" : "Comment";
   const authorName = comment?.user?.displayName;
   return authorName ? `${kindOfComment} by ${authorName}` : kindOfComment;

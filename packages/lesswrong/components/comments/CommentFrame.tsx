@@ -171,7 +171,7 @@ const CommentFrame = ({
     comment.promoted && classes.promoted,
   )
   
-  return <div className={nodeClass} onClick={onClick} id={id}>
+  return <div className={nodeClass} onClick={onClick} id={id} data-comment-id={comment._id}>
     {children}
   </div>
 }
