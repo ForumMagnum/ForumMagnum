@@ -9,7 +9,9 @@ import gql from 'graphql-tag';
 import { PostsEmail } from './emailComponents/PostsEmail';
 import { EmailContextType } from './emailComponents/emailContext';
 import toDictionary from '@/lib/utils/toDictionary';
-import { getNotificationTypes } from '@/lib/notificationTypes';
+import { getNotificationTypeByName, getNotificationTypes } from '@/lib/notificationTypes';
+import type { NotificationChannel } from '@/lib/collections/users/notificationFieldHelpers';
+import groupBy from 'lodash/groupBy';
 import { EventDebouncer } from './debouncer';
 import { backgroundTask } from './utils/backgroundTask';
 import { getSiteUrlFromHeaders } from './utils/getSiteUrl';
@@ -24,12 +26,40 @@ export const notificationDebouncers = toDictionary(getNotificationTypes(),
         type: "delayed",
         delayMinutes: 15,
       },
-      callback: ({ userId, notificationType }: {userId: string, notificationType: string}, notificationIds: Array<string>, forumType) => {
+      callback: ({ userId, notificationType }: {userId: string, notificationType: string, channel: NotificationChannel}, notificationIds: Array<string>, forumType) => {
         backgroundTask(sendNotificationBatch({userId, notificationIds, notificationType, forumType}));
       }
     });
   }
 );
+
+const combineNotificationGroup = async (notifications: DbNotification[]) => {
+  const keptNotification = notifications[notifications.length - 1];
+  const supersededNotificationIds = notifications.slice(0, -1).map(n => n._id);
+  await Notifications.rawUpdateOne(
+    { _id: keptNotification._id },
+    { $set: {
+      extraData: {
+        ...keptNotification.extraData,
+        batchedExtraData: notifications.map(n => n.extraData),
+      },
+    } },
+  );
+  await Notifications.rawUpdateMany(
+    { _id: {$in: supersededNotificationIds} },
+    { $set: { deleted: true } },
+  );
+}
+
+const combineOnsiteNotificationsByDocument = async (notificationIds: Array<string>) => {
+  const onsiteNotifications = await Notifications.find(
+    { _id: {$in: notificationIds}, emailed: false, deleted: false },
+    { sort: {createdAt: 1} },
+  ).fetch();
+  const groupsToCombine = Object.values(groupBy(onsiteNotifications, n => n.documentId))
+    .filter(group => group.length > 1);
+  await Promise.all(groupsToCombine.map(combineNotificationGroup));
+}
 
 /**
  * Given a list of notifications (by ID) which had their sending delayed by
@@ -49,6 +79,10 @@ const sendNotificationBatch = async ({userId, notificationIds, notificationType,
   const user = await Users.findOne({_id: userId});
   if (!user) throw new Error(`Missing user: ID ${userId}`);
   const now = new Date();
+
+  if (getNotificationTypeByName(notificationType).canCombineOnsite) {
+    await combineOnsiteNotificationsByDocument(notificationIds);
+  }
 
   await Notifications.rawUpdateMany(
     { _id: {$in: notificationIds} },

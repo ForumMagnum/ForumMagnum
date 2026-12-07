@@ -26,8 +26,16 @@ const styles = defineStyles('CommentOnYourDraftNotificationHover', (theme: Theme
     ...theme.typography.commentStyle,
     ...theme.typography.body2,
     maxWidth: 600,
+    maxHeight: "70vh",
+    overflowY: "auto",
   },
 }));
+
+interface DraftCommentNotificationData {
+  senderUserID?: string,
+  senderDisplayName?: string,
+  commentHtml?: string,
+}
 
 const CommentOnYourDraftNotificationHover = ({notification}: {
   notification: NotificationsList,
@@ -41,24 +49,23 @@ const CommentOnYourDraftNotificationHover = ({notification}: {
     skip: !postId,
   });
   const post = data?.post?.result;
-  
-  const senderUserId = notification.extraData?.senderUserID;
-  const senderDisplayName = notification.extraData?.senderDisplayName;
+  const comments: DraftCommentNotificationData[] = notification.extraData?.batchedExtraData ?? [notification.extraData ?? {}];
 
   const postOrDraft = post?.draft ? "draft" : "post";
 
   return <div className={classes.root}>
-    <div>
-      {senderUserId
-        ? <UsersNameWrapper documentId={senderUserId} fallbackName={senderDisplayName}/>
-        : "Someone"}
-      {(currentUser?._id !== post?.userId) ? " replied to your comment on " : ` commented on your ${postOrDraft}`}
-      <NotifPopoverLink to={postEditUrl}>
-        {post ? post.title : <Loading/>}
-      </NotifPopoverLink>
-    </div>
-    
-    {notification.extraData && <blockquote dangerouslySetInnerHTML={{__html: notification.extraData.commentHtml}}/>}
+    {comments.map((comment, i) => <div key={i}>
+      <div>
+        {comment.senderUserID
+          ? <UsersNameWrapper documentId={comment.senderUserID} fallbackName={comment.senderDisplayName}/>
+          : "Someone"}
+        {(currentUser?._id !== post?.userId) ? " replied to your comment on " : ` commented on your ${postOrDraft} `}
+        <NotifPopoverLink to={postEditUrl}>
+          {post ? post.title : <Loading/>}
+        </NotifPopoverLink>
+      </div>
+      {comment.commentHtml && <blockquote dangerouslySetInnerHTML={{__html: comment.commentHtml}}/>}
+    </div>)}
   </div>
 }
 
