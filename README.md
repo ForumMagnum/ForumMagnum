@@ -79,18 +79,6 @@ TODOs:
   * Then run `npm run ea-load-dev-db <settings file>` to load the database settings
     from the file. (TODO: example of the file)
 
-### Creating branch-specific development databases
-
-When developing features that require changing database schemas, it can be
-desirable to do this work without changing schemas in shared database instances
-that other developers are working on. To solve this problem, we have a script
-that can be used to create temporary clones of the dev database. The following
-commands are supported:
- - `npm run branchdb -- create` clones a new dev database for the current git branch
- - `npm run branchdb -- drop` drops the cloned database for the current git branch
- - `npm run branchdb -- clean` drops all cloned dev databases created by this git clone
- - `npm run branchdb -- list` lists all cloned dev databases created by this git clone
-
 ### Start the development server
 
 Your postgres URL for the locally-running database will be
