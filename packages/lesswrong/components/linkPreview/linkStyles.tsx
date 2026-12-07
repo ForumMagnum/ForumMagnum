@@ -62,8 +62,8 @@ export const linkStyles = defineStyles("LinkStyles", (theme: ThemeType) => ({
   },
   owidBackground: {},
   metaculusIframe: {
-    width: 400,
-    height: 250,
+    width: 550,
+    height: 360,
     border: "none",
     maxWidth: "100vw"
   },
