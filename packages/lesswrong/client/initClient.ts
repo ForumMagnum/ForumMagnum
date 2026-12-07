@@ -1,7 +1,6 @@
 import { CLIENT_ID_COOKIE } from "@/lib/cookies/cookies";
 import { randomId } from "@/lib/random";
 import { googleTagManagerInit } from "./ga";
-import { initReCaptcha } from "./reCaptcha";
 
 import "@/components/momentjs";
 import "./type3";
@@ -32,5 +31,4 @@ export function initClientOnce() {
   ensureIdentifiers();
   
   googleTagManagerInit();
-  void initReCaptcha();
 }
