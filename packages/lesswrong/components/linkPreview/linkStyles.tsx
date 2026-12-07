@@ -10,8 +10,8 @@ export const linkStyles = defineStyles("LinkStyles", (theme: ThemeType) => ({
       // lineHeight 0 prevents the box from extending the line below the surrounding text.
       fontSize: 0,
       lineHeight: 0,
-      padding: 2,
-      top: -10,
+      padding: 1,
+      top: -9,
       position: "relative",
       marginLeft: 2,
       marginRight: 0,
