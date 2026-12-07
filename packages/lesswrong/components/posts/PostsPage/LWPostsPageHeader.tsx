@@ -3,7 +3,7 @@ import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { AnalyticsContext } from "../../../lib/analyticsEvents";
 import { extractVersionsFromSemver } from '../../../lib/editor/utils';
 import classNames from 'classnames';
-import { postGetLink, postGetLinkTarget, detectLinkpost, parseUnsafeUrl, postGetNarrationRecording, userCanListenToNarration } from '@/lib/collections/posts/helpers';
+import { postGetLink, postGetLinkTarget, detectLinkpost, parseUnsafeUrl, postGetNarrationRecording, userCanListenToNarration, isPostAllowedGeneratedAudio } from '@/lib/collections/posts/helpers';
 import type { AnnualReviewMarketInfo } from '@/lib/collections/posts/annualReviewMarkets';
 import ReviewPillContainer from './BestOfLessWrong/ReviewPillContainer';
 import PostsTopSequencesNav, { titleStyles } from './PostsTopSequencesNav';
@@ -19,6 +19,7 @@ import AddToCalendarButton from "../AddToCalendar/AddToCalendarButton";
 import GroupLinks from "../../localGroups/GroupLinks";
 import LWPostsPageHeaderTopRight from "./LWPostsPageHeaderTopRight";
 import PostsAudioPlayerWrapper from "./PostsAudioPlayerWrapper";
+import { T3NarrationRequester } from "./T3AudioPlayer";
 import PostsVote from "../../votes/PostsVote";
 import AudioToggle from "./AudioToggle";
 import PostActionsButton from "../../dropdowns/posts/PostActionsButton";
@@ -314,6 +315,7 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
       {!hasNarrationPlayer && <span className={classes.audioPlayerWrapper}>
         <PostsAudioPlayerWrapper showEmbeddedPlayer={!!showEmbeddedPlayer} post={post}/>
       </span>}
+      {hasNarrationPlayer && isPostAllowedGeneratedAudio(post, forumType) && <T3NarrationRequester />}
     </div>
     <div className={classNames(classes.titleSection, {[classes.titleSectionWithSplashPageHeader]: showSplashPageHeader})}>
       <div className={classes.title}>

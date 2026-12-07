@@ -9,7 +9,7 @@ type CookiePreferencesChangedCallbackProps = {
 };
 
 /**
- * (Re)-initialise ReCaptcha with the current cookie preferences.
+ * (Re)-initialise ReCaptcha with the current cookie preferences, if a component has requested it.
  * NOTE: this will not turn it OFF if they have previously accepted and are now rejecting analytics cookies, it will only turn it ON if they are now accepting.
  */
 export function cookiePreferencesChanged({cookiePreferences, explicitlyChanged}: CookiePreferencesChangedCallbackProps) {

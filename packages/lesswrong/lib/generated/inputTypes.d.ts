@@ -380,7 +380,7 @@ interface Mutation {
   createPetrovDayAction: PetrovDayActionOutput | null;
   createPodcastEpisode: PodcastEpisodeOutput | null;
   createPost: PostOutput | null;
-  updatePost: PostOutput | null;
+  updatePost: UpdatePostOutput | null;
   createRSSFeed: RSSFeedOutput | null;
   updateRSSFeed: RSSFeedOutput | null;
   createRejectionAppeal: RejectionAppealOutput | null;
@@ -7452,6 +7452,7 @@ interface User {
   noSingleLineComments: boolean;
   noCollapseCommentsPosts: boolean;
   noCollapseCommentsFrontpage: boolean;
+  justifiedText: boolean;
   hideCommunitySection: boolean;
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsOutput | null;
   showCommunityInRecentDiscussion: boolean;
@@ -8680,6 +8681,11 @@ interface PostOutput {
   data: Post | null;
 }
 
+interface UpdatePostOutput {
+  data: Post | null;
+  crosspostUpdateWarning: string | null;
+}
+
 interface CreateRSSFeedDataInput {
   legacyData?: any;
   userId?: string | null;
@@ -9316,6 +9322,7 @@ interface CreateUserDataInput {
   noSingleLineComments?: boolean | null;
   noCollapseCommentsPosts?: boolean | null;
   noCollapseCommentsFrontpage?: boolean | null;
+  justifiedText?: boolean | null;
   hideCommunitySection?: boolean | null;
   expandedFrontpageSections?: ExpandedFrontpageSectionsSettingsInput | null;
   showCommunityInRecentDiscussion?: boolean | null;
@@ -9485,6 +9492,7 @@ interface UpdateUserDataInput {
   noSingleLineComments?: boolean | null;
   noCollapseCommentsPosts?: boolean | null;
   noCollapseCommentsFrontpage?: boolean | null;
+  justifiedText?: boolean | null;
   hideCommunitySection?: boolean | null;
   expandedFrontpageSections?: ExpandedFrontpageSectionsSettingsInput | null;
   showCommunityInRecentDiscussion?: boolean | null;
@@ -10553,6 +10561,7 @@ interface GraphQLTypeMap {
   UpdatePostDataInput: UpdatePostDataInput;
   UpdatePostInput: UpdatePostInput;
   PostOutput: PostOutput;
+  UpdatePostOutput: UpdatePostOutput;
   CreateRSSFeedDataInput: CreateRSSFeedDataInput;
   CreateRSSFeedInput: CreateRSSFeedInput;
   UpdateRSSFeedDataInput: UpdateRSSFeedDataInput;

@@ -65,14 +65,14 @@ function previewBodyStyles(theme: ThemeType, { margin, fontSize, lineHeight }: {
 }) {
   return {
     margin,
-    "& p, & blockquote": {
+    "& p, & blockquote, & li": {
       fontSize: `${fontSize}px !important`,
       lineHeight,
     },
-    "& p:first-child, & blockquote:first-child": {
+    "& p:first-child, & blockquote:first-child, & ol:first-child, & ul:first-child": {
       marginTop: 0,
     },
-    "& p:last-child, & blockquote:last-child": {
+    "& p:last-child, & blockquote:last-child, & ol:last-child, & ul:last-child": {
       marginBottom: 0,
     },
     "& a": {
