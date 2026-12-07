@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { layOutBlock, type BlockLayout, type LastLineFill, type LeafPart } from "./paragraphLayout";
-import { getMeasurementsKey, measureBlock, refreshTextMeasurements } from "./measureBlock";
+import { getMeasurementsKey, measureBlock } from "./measureBlock";
 import { justifiedBlockAttribute, justifiedStaleAttribute } from "./justifiedTextStyles";
 
 /** How to render the blocks of a piece of content which have been laid out as justified lines */
@@ -83,7 +83,6 @@ function scheduleUpdate(update: () => void) {
 const fontDependentUpdates = new Set<() => void>();
 
 function handleFontsLoaded() {
-  refreshTextMeasurements();
   fontDependentUpdates.forEach(scheduleUpdate);
 }
 
@@ -111,15 +110,21 @@ function stopUpdating(update: () => void) {
  */
 export function useJustifiedLayouts(rootRef: RefObject<HTMLElement|null>, contentKey: string|null): JustifiedLayouts|null {
   const [laidOut, setLaidOut] = useState<LaidOutContent|null>(null);
-  // What was last laid out, and the size of the root once that was rendered
-  const lastLayoutRef = useRef({ signature: "", width: 0, height: 0 });
+  // What was last laid out, the size of the root once that was rendered, and
+  // whether an update was skipped because the root wasn't displayed
+  const lastLayoutRef = useRef({ signature: "", width: 0, height: 0, skippedWhileHidden: false });
 
   const update = useCallback(() => {
     const root = rootRef.current;
+    if (!root || contentKey === null) return;
     // If the root isn't displayed (as when it's part of a page that's been
     // navigated away from but is still mounted), there's nothing to measure,
-    // and the layouts are kept for when it's displayed again
-    if (!root || contentKey === null || root.clientWidth === 0) return;
+    // and the layouts are kept, and redone once it's displayed again
+    if (root.clientWidth === 0) {
+      lastLayoutRef.current.skippedWhileHidden = true;
+      return;
+    }
+    lastLayoutRef.current.skippedWhileHidden = false;
 
     const layouts = layOutBlocks(root);
     const signature = `${contentKey}\n${serializeLayouts(layouts)}`;
@@ -131,7 +136,16 @@ export function useJustifiedLayouts(rootRef: RefObject<HTMLElement|null>, conten
     }
   }, [rootRef, contentKey]);
 
-  useLayoutEffect(update, [update]);
+  // A font that the content uses can start loading when the content is first
+  // measured, and finish before a passive effect would run, so this listens
+  // for fonts loading from the same task that measures it
+  const enabled = contentKey !== null;
+  useLayoutEffect(() => {
+    update();
+    if (!enabled) return;
+    updateOnFontLoad(update);
+    return () => stopUpdating(update);
+  }, [enabled, update]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -143,13 +157,12 @@ export function useJustifiedLayouts(rootRef: RefObject<HTMLElement|null>, conten
     }
   }, [rootRef, laidOut]);
 
-  const enabled = contentKey !== null;
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !enabled) return;
 
     const resizeObserver = new ResizeObserver(() => {
-      const { width, height } = lastLayoutRef.current;
+      const { width, height, skippedWhileHidden } = lastLayoutRef.current;
       if (root.clientWidth === 0) return;
 
       if (root.clientWidth !== width) {
@@ -159,17 +172,17 @@ export function useJustifiedLayouts(rootRef: RefObject<HTMLElement|null>, conten
         // it's left for the next frame.
         requestAnimationFrame(() => root.setAttribute(justifiedStaleAttribute, ""));
         scheduleUpdate(update);
-      } else if (root.offsetHeight !== height) {
-        // Something inside has changed size, like an image loading
+      } else if (root.offsetHeight !== height || skippedWhileHidden) {
+        // Something inside has changed size, like an image loading, or a
+        // font loaded while the root wasn't displayed
         scheduleUpdate(update);
       }
     });
     resizeObserver.observe(root);
-    updateOnFontLoad(update);
 
     return () => {
       resizeObserver.disconnect();
-      stopUpdating(update);
+      pendingUpdates.delete(update);
     };
   }, [rootRef, enabled, update]);
 

@@ -32,6 +32,11 @@ function getFontMeasurements(font: string): FontMeasurements {
   const existing = measurementsByFont.get(font);
   if (existing) return existing;
 
+  // The measurements outlive the content they were made for, so they have to
+  // be refreshed when a font loads even if no content is being laid out
+  if (measurementsByFont.size === 0) {
+    document.fonts.addEventListener("loadingdone", refreshTextMeasurements);
+  }
   const measurements = { widths: new Map<string, number>(), probeWidth: measureWithCanvas(font, fontProbe), generation: 0 };
   measurementsByFont.set(font, measurements);
   return measurements;
@@ -52,7 +57,7 @@ function measureText(font: string, text: string): number {
  * when a web font finishes loading, replacing the fallback font that text
  * was being rendered with.
  */
-export function refreshTextMeasurements() {
+function refreshTextMeasurements() {
   for (const [font, measurements] of measurementsByFont) {
     const probeWidth = measureWithCanvas(font, fontProbe);
     if (probeWidth !== measurements.probeWidth) {
