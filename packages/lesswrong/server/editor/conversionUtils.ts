@@ -7,7 +7,7 @@ import { isAnyTest } from '../../lib/executionEnvironment';
 import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
 import { sanitize } from "@/lib/utils/sanitize";
 import { filterWhereFieldsNotNull } from '../../lib/utils/typeGuardUtils';
-import { getMarkdownIt, getMarkdownItNoMathjax } from '@/lib/utils/markdownItPlugins';
+import { getMarkdownIt, getMarkdownItForEditorImport, getMarkdownItNoMathjax } from '@/lib/utils/markdownItPlugins';
 import { formatMathToken } from '@/lib/utils/mathTokens';
 import type { Cheerio, CheerioAPI, Element as CheerioElement } from 'cheerio';
 import type { DataNode } from 'domhandler';
@@ -1016,6 +1016,11 @@ export function markdownToHtml(markdown: string, options?: {
   }
 }
 
+function markdownToLexicalHtml(markdown: string): string {
+  const renderedMarkdown = getMarkdownItForEditorImport().render(markdown, {docId: randomId()})
+  return trimLeadingAndTrailingWhiteSpace(renderedMarkdown)
+}
+
 async function ckEditorMarkupToHtml(markup: string, context: ResolverContext, skipMathjax?: boolean): Promise<string> {
   // Sanitized CKEditor markup is just html
   const html = sanitize(markup)
@@ -1134,6 +1139,19 @@ export async function dataToHTML(data: AnyBecauseTodo, type: string, context: Re
       return markdownToHtml(data, { skipMathjax: options?.skipMathjax })
     default: throw new Error(`Unrecognized format: ${type}`);
   }
+}
+
+/**
+ * HTML for importing into the Lexical editor. Math is never pre-rendered:
+ * `MathNode.importDOM` reads TeX source from `math-tex` elements, and drops
+ * MathJax's output for math that isn't in one (markdown math, bare delimiters
+ * in HTML).
+ */
+export async function dataToLexicalHtml(data: AnyBecauseTodo, type: string, context: ResolverContext) {
+  if (type === "markdown") {
+    return markdownToLexicalHtml(data)
+  }
+  return dataToHTML(data, type, context, { skipMathjax: true })
 }
 
 export function dataToMarkdown(data: AnyBecauseTodo, type: string) {
