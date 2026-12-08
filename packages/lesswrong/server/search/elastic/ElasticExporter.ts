@@ -125,17 +125,15 @@ export class ElasticExporter {
    * alias for the actual name pointing to the underlining index.
    *
    * To change the schema, we then:
-   *  (1) Make the old index read-only
-   *  (2) Reindex all of the existing data into a new index with the new schema,
+   *  (1) Reindex all of the existing data into a new index with the new schema,
    *      waiting for the reindex to finish
-   *  (3) Mark the new index as writable
-   *  (4) Update the alias to point to the new index
+   *  (2) Update the alias to point to the new index
+   *  (3) Re-export the documents the old index received during the reindex
    *
-   * For a populated index, expect this to take ~a couple of minutes, during
-   * which writes to the old index fail. Note that, for the sake of data safety,
-   * the old index is _not_ automatically deleted. Check that the document count
-   * on the new index is >= the document count on the old index, then run
-   * `Globals.elasticDeleteOrphanedIndexes()`.
+   * For a populated index, expect this to take ~a couple of minutes. Note that,
+   * for the sake of data safety, the old index is _not_ automatically deleted.
+   * Check that the document count on the new index is >= the document count on
+   * the old index, then run `Globals.elasticDeleteOrphanedIndexes()`.
    */
   async configureIndex(collectionName: SearchIndexCollectionName) {
     const client = this.client.getClient();
@@ -148,14 +146,8 @@ export class ElasticExporter {
     if (oldIndexName) {
       // eslint-disable-next-line no-console
       console.log(`Reindexing index: ${collectionName}`);
-      const synonyms = await this.getExistingSynonyms();
-      await client.indices.putSettings({
-        index: oldIndexName,
-        body: {
-          "index.blocks.write": true,
-        },
-      });
-      await this.createIndex(newIndexName, collectionName, synonyms);
+      await this.createIndex(newIndexName, collectionName, await this.getExistingSynonyms());
+      const reindexStartedAt = new Date(Date.now() - exportClockSkewMarginMs);
       const {task} = await client.reindex({
         refresh: true,
         wait_for_completion: false,
@@ -168,13 +160,7 @@ export class ElasticExporter {
         throw new Error(`Reindex of ${oldIndexName} into ${newIndexName} did not return a task`);
       }
       await this.waitForTask(String(task));
-      await client.indices.putSettings({
-        index: newIndexName,
-        body: {
-          "index.blocks.write": false,
-        },
-      });
-      await this.switchAlias(aliasName, oldIndexName, newIndexName);
+      await this.switchAliasAndReexport(collectionName, aliasName, oldIndexName, newIndexName, reindexStartedAt);
     } else {
       // eslint-disable-next-line no-console
       console.log(`Creating index: ${collectionName}`);
@@ -191,11 +177,6 @@ export class ElasticExporter {
    * it, then switching the alias. This will remove any objects that have IDs
    * not present in the postgres DB, eg to clean up search index pollution that
    * was the result of connecting a development DB to a production search index.
-   *
-   * Live writes go through the alias, so they land in the old index until the
-   * switch. Once the alias has moved, every document the old index received
-   * during the export is re-exported from Postgres through the alias, so the new
-   * index ends up with current data rather than with the old index's copy.
    *
    * The alias stays on the old index if the new one holds fewer documents than
    * Postgres had when the export started.
@@ -227,15 +208,24 @@ export class ElasticExporter {
       throw new Error(`${newIndexName} has ${count} documents but Postgres had ${expectedCount} when the export started, so the alias stays on ${oldIndexName}`);
     }
 
-    console.log(`Switching alias`);
-    await this.switchAlias(aliasName, oldIndexName, newIndexName);
-
-    console.log(`Re-exporting documents written during the export`);
-    await this.reexportDocumentsWrittenSince(collectionName, oldIndexName, exportStartedAt);
+    await this.switchAliasAndReexport(collectionName, aliasName, oldIndexName, newIndexName, exportStartedAt);
   }
 
-  private async switchAlias(aliasName: string, oldIndexName: string, newIndexName: string): Promise<void> {
-    await this.client.getClient().indices.updateAliases({
+  /**
+   * Live writes go through the alias, so until the switch they land in the old
+   * index. Every document the old index received since `since` is then
+   * re-exported from Postgres through the alias.
+   */
+  private async switchAliasAndReexport(
+    collectionName: SearchIndexCollectionName,
+    aliasName: string,
+    oldIndexName: string,
+    newIndexName: string,
+    since: Date,
+  ): Promise<void> {
+    const client = this.client.getClient();
+    console.log(`Switching alias`);
+    await client.indices.updateAliases({
       body: {
         actions: [
           {add: {index: newIndexName, alias: aliasName}},
@@ -243,17 +233,11 @@ export class ElasticExporter {
         ],
       },
     });
-  }
 
-  private async reexportDocumentsWrittenSince(
-    collectionName: SearchIndexCollectionName,
-    sourceIndexName: string,
-    since: Date,
-  ): Promise<void> {
-    const client = this.client.getClient();
-    await client.indices.refresh({index: sourceIndexName});
+    console.log(`Re-exporting documents written since ${since.toISOString()}`);
+    await client.indices.refresh({index: oldIndexName});
     const scroll = client.helpers.scrollSearch({
-      index: sourceIndexName,
+      index: oldIndexName,
       _source: false,
       size: 1000,
       query: {range: {exportedAt: {gte: since.toISOString()}}},
@@ -265,7 +249,7 @@ export class ElasticExporter {
     for (const documentId of documentIds) {
       await this.updateDocument(collectionName, documentId);
     }
-    console.log(`Re-exported ${documentIds.length} documents written during the export`);
+    console.log(`Re-exported ${documentIds.length} documents`);
   }
 
   private async waitForTask(taskId: string): Promise<void> {
