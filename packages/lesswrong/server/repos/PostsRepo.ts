@@ -1,6 +1,6 @@
 import Posts from "../../server/collections/posts/collection";
 import AbstractRepo from "./AbstractRepo";
-import { getTagFilterAdditiveKarmaSql, getTagFilterMultiplierSql, getTagFilterSelector, getViewableEventsSelector, getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getTagFilterAdditiveKarmaSql, getTagFilterMultiplierSql, getTagFilterSelector, getViewableEventsSelector, getViewablePostsSelector } from "./helpers";
 import { joinReaderUpvote, readerFollowedAuthorIds, readerSeesLessOf } from "./aiDigestSqlHelpers";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import type { ForumTypeString } from "../../lib/instanceSettings";
@@ -447,8 +447,7 @@ class PostsRepo extends AbstractRepo<"Posts"> {
           SELECT coauthor."_id"
           FROM "Users" coauthor
           WHERE coauthor."_id" = ANY(p."coauthorUserIds")
-            AND coauthor."deleted" IS NOT TRUE
-            AND p."hideAuthor" IS NOT TRUE
+            AND ${getCreditedAuthorSelector("coauthor", "p")}
         ) AS "coauthorIds",
         p."url",
         p."title",
@@ -491,7 +490,7 @@ class PostsRepo extends AbstractRepo<"Posts"> {
       FROM "Posts" p
       LEFT JOIN "Revisions" revision ON p."contents_latest" = revision."_id"
       LEFT JOIN "Users" author ON p."userId" = author."_id"
-        AND author."deleted" IS NOT TRUE AND p."hideAuthor" IS NOT TRUE
+        AND ${getCreditedAuthorSelector("author", "p")}
       LEFT JOIN "RSSFeeds" rss ON p."feedId" = rss."_id"
     `;
   }

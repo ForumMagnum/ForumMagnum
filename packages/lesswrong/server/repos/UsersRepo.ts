@@ -3,7 +3,7 @@ import Users from "../../server/collections/users/collection";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import { getDefaultFacetFieldSelector, getFacetField } from "../search/facetFieldSearch";
 import { MULTISELECT_SUGGESTION_LIMIT } from "@/lib/collections/users/helpers";
-import { getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getViewablePostsSelector } from "./helpers";
 import { readerFollowedAuthorIds } from "./aiDigestSqlHelpers";
 import { contentReviewPolicy } from "@/lib/collections/users/reviewGroups";
 
@@ -274,7 +274,7 @@ class UsersRepo extends AbstractRepo<"Users"> {
           'title', p."title"
         ) ORDER BY p."baseScore" DESC) FROM "Posts" p WHERE
           p."userId" = u."_id" AND
-          p."hideAuthor" IS NOT TRUE AND
+          ${getCreditedAuthorSelector("u", "p")} AND
           p."shortform" IS NOT TRUE AND
           ${getViewablePostsSelector("p")}
         ) AS "posts",

@@ -1,7 +1,7 @@
 import AbstractRepo from "./AbstractRepo";
 import Sequences from "../../server/collections/sequences/collection";
 import keyBy from "lodash/keyBy";
-import { getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getViewablePostsSelector } from "./helpers";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import { READ_WORDS_PER_MINUTE } from "@/lib/collections/posts/constants";
 
@@ -42,8 +42,7 @@ class SequencesRepo extends AbstractRepo<"Sequences"> {
             FROM "Posts" p
             JOIN "Users" postAuthor ON postAuthor."_id" = ANY(ARRAY[p."userId"] || COALESCE(p."coauthorUserIds", ARRAY[]::TEXT[]))
             WHERE p."_id" = ANY(public_posts.ids)
-              AND p."hideAuthor" IS NOT TRUE
-              AND postAuthor."deleted" IS NOT TRUE
+              AND ${getCreditedAuthorSelector("postAuthor", "p")}
           ) AS "authorIds",
           (SELECT AVG(p."baseScore") FROM "Posts" p WHERE p."_id" = ANY(public_posts.ids)) AS "baseScore"
         FROM (

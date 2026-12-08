@@ -2,6 +2,11 @@ import { postStatuses } from "../../lib/collections/posts/constants";
 import { type ClassifiedTagFilters, filterModeToAdditiveKarmaModifier, filterModeToMultiplicativeKarmaModifier } from "@/lib/filterSettings";
 import { getPgPromiseLib } from "@/server/sqlConnection";
 
+/** A user is credited on a document unless their account is deleted or the document hides its author */
+export const getCreditedAuthorSelector = (usersTableAlias: string, documentTableAlias: string) => `
+  ${usersTableAlias}."deleted" IS NOT TRUE AND ${documentTableAlias}."hideAuthor" IS NOT TRUE
+`;
+
 /**
  * When changing this, also update the default view.
  */

@@ -7,7 +7,7 @@ import orderBy from 'lodash/orderBy';
 import { filterWhereFieldsNotNull } from "../../lib/utils/typeGuardUtils";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import type { ForumTypeString } from "../../lib/instanceSettings";
-import { getTagFilterMultiplierSql, getTagFilterSelector, getViewableCommentsSelector, getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getTagFilterMultiplierSql, getTagFilterSelector, getViewableCommentsSelector, getViewablePostsSelector } from "./helpers";
 import type { ClassifiedTagFilters } from "@/lib/filterSettings";
 import { joinReaderUpvote, readerFollowedAuthorIds, readerSeesLessOf } from "./aiDigestSqlHelpers";
 import { FeedCommentFromDb, ThreadEngagementStats } from "../../components/ultraFeed/ultraFeedTypes";
@@ -259,7 +259,7 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
         NOW() AS "exportedAt"
       FROM "Comments" c
       LEFT JOIN "Users" author ON c."userId" = author."_id"
-        AND author."deleted" IS NOT TRUE AND c."hideAuthor" IS NOT TRUE
+        AND ${getCreditedAuthorSelector("author", "c")}
       LEFT JOIN "Posts" post on c."postId" = post."_id"
       LEFT JOIN "Tags" tag on c."tagId" = tag."_id"
     `;
