@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { SearchIndexCollectionName, getSearchIndexName } from '@/lib/search/searchUtil';
-import { defaultSearchFilters, searchFiltersToParams, SearchFilterState } from '@/lib/search/searchFilters';
+import { defaultSearchFilters, SearchFilterState } from '@/lib/search/searchFilters';
 import { useSearchPageState } from './useSearchPageState';
 import { useSearchAnalytics, useCaptureSearchResultSelected } from './useSearchAnalytics';
 import { useSearchPageNavigation } from './useSearchPageNavigation';
@@ -57,7 +57,7 @@ export function useSearch(presentation: 'page' | 'modal') {
   const request = {
     indexName: indexNameForKinds(state.kinds),
     query: debouncedQuery,
-    filters: searchFiltersToParams(state.filters),
+    filters: state.filters,
   };
   const results = useSearchResults(request);
   const searchKey = JSON.stringify(request);

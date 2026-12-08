@@ -1,4 +1,4 @@
-import NativeSearchClient, { SearchOptions } from "./NativeSearchClient";
+import NativeSearchClient, { SearchClientOptions } from "./NativeSearchClient";
 import { TupleSet, UnionOf } from "../utils/typeGuardUtils";
 import { algoliaIndexPrefix, isElasticEnabled } from '../instanceSettings'
 import type { Client } from "algoliasearch/lite";
@@ -58,7 +58,7 @@ export const isSearchEnabled = () => isElasticEnabled()
 
 let searchClientsByOptions: Record<string,Client> = {};
 
-const getNativeSearchClient = (options: SearchOptions): Client | null => {
+const getNativeSearchClient = (options: SearchClientOptions): Client | null => {
   const optionsStr = stringify(options);
   if (!searchClientsByOptions[optionsStr]) {
     searchClientsByOptions[optionsStr] = new NativeSearchClient(options);
@@ -66,7 +66,7 @@ const getNativeSearchClient = (options: SearchOptions): Client | null => {
   return searchClientsByOptions[optionsStr];
 }
 
-export const getSearchClient = (options?: SearchOptions): Client => {
+export const getSearchClient = (options?: SearchClientOptions): Client => {
   const client = getNativeSearchClient(options ?? {emptyStringSearchResults: "default"});
   if (!client) {
     throw new Error("Couldn't initialize search client");

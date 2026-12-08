@@ -3,7 +3,7 @@ import type { MultiResponse, SearchForFacetValues } from "algoliasearch";
 import stringify from "json-stringify-deterministic";
 import LRU from "lru-cache";
 import { z } from "zod";
-import { maxSearchFilterIds, searchPostTypeValues } from "./searchFilters";
+import { searchFilterParamsSchema } from "./searchFilters";
 
 /**
  * The is the schema of the request sent from the InstantSearch frontend to
@@ -21,40 +21,58 @@ export const querySchema = z.object({
     numericFilters: z.optional(z.array(z.string())),
     existsFilters: z.optional(z.array(z.string())),
     aroundLatLng: z.optional(z.string()),
-    tagMatch: z.optional(z.enum(["any", "all"])),
-    tagIds: z.optional(z.array(z.string()).max(maxSearchFilterIds)),
-    authorIds: z.optional(z.array(z.string()).max(maxSearchFilterIds)),
-    postTypes: z.optional(z.array(z.enum(searchPostTypeValues)).max(searchPostTypeValues.length)),
   }),
+});
+
+/** A search across several indexes, ranked together; its filters are typed rather than Algolia's strings */
+const unifiedQuerySchema = z.object({
+  indexName: z.string(),
+  params: searchFilterParamsSchema.extend({
+    query: z.optional(z.string()),
+    highlightPreTag: z.optional(z.string()),
+    highlightPostTag: z.optional(z.string()),
+    hitsPerPage: z.optional(z.number().int().nonnegative()),
+    page: z.optional(z.number().int().nonnegative()),
+  }).strict(),
 });
 
 const searchOptionsSchema = z.object({
-  mode: z.optional(z.literal("unified")),
   emptyStringSearchResults: z.union([z.literal("default"), z.literal("empty")]),
-});
+}).strict();
 export type SearchOptions = z.infer<typeof searchOptionsSchema>;
 
+const unifiedSearchOptionsSchema = z.object({mode: z.literal("unified")}).strict();
+
+export type SearchClientOptions = SearchOptions | z.infer<typeof unifiedSearchOptionsSchema>;
+
+const defaultSearchOptions: SearchOptions = {emptyStringSearchResults: "default"};
+
 export const queryRequestSchema = z.union([
-  z.array(querySchema),
+  z.array(querySchema).transform(queries => ({t: "Legacy" as const, options: defaultSearchOptions, queries})),
   z.object({
     options: searchOptionsSchema,
     queries: z.array(querySchema),
-  }),
+  }).transform(({options, queries}) => ({t: "Legacy" as const, options, queries})),
+  z.object({
+    options: unifiedSearchOptionsSchema,
+    queries: z.array(unifiedQuerySchema),
+  }).transform(({queries}) => ({t: "Unified" as const, queries})),
 ]);
 
 export type SearchQuery = z.infer<typeof querySchema>;
+export type UnifiedSearchQuery = z.infer<typeof unifiedQuerySchema>;
 
 // Papering over an incorrect type annotation upstream in a library somewhere. The query is inside of `params`, not outside, but the `Client` interface things it's outside.
-type NativeSearchClientSearchQuery = SearchQuery & {
+type NativeSearchClientSearchQuery = (SearchQuery | UnifiedSearchQuery) & {
   query: string
 }
 
 class NativeSearchClient implements Client {
   private headers: Record<string, string> = {};
   private cache = new LRU<string, Promise<MultiResponse<unknown>>>();
-  private options: SearchOptions
+  private options: SearchClientOptions
   
-  constructor(options: SearchOptions) {
+  constructor(options: SearchClientOptions) {
     this.options = options;
   }
 

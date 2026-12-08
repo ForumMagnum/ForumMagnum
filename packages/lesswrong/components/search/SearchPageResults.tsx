@@ -5,6 +5,7 @@ import { SearchIndexCollectionName } from '@/lib/search/searchUtil';
 import { SearchBarHit } from './useSearchResults';
 import type { Search } from './useSearch';
 import { summarizeSearchFilters } from './SearchPageFilters';
+import { allTime } from '@/lib/search/searchFilters';
 import { searchKinds } from './SearchKindBar';
 import { searchPageStyles } from './searchPageStyles';
 import ErrorBoundary from '../common/ErrorBoundary';
@@ -77,7 +78,7 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
         </div>}
         {!loading && !error && total !== null && !hits.length && <div className={classes.status}>
           <div>No results found. Try a broader query or remove a filter.</div>
-          {hasDateFilter && <button type="button" className={classes.clearFilters} onClick={() => setFilters({dateRange: {}})}>Remove timeframe</button>}
+          {hasDateFilter && <button type="button" className={classes.clearFilters} onClick={() => setFilters({dateRange: allTime})}>Remove timeframe</button>}
           {hasFilters && <button type="button" className={classNames(classes.clearFilters, classes.clearFiltersButton)} onClick={clearFilters}>Clear filters</button>}
         </div>}
       </ErrorBoundary>

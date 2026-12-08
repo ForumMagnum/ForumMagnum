@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { TupleSet, UnionOf } from "../utils/typeGuardUtils";
 
 /**
@@ -29,19 +30,13 @@ export type SearchDatePeriod = UnionOf<typeof searchDatePeriods>;
 
 const searchDatePeriodDays: Record<SearchDatePeriod, number> = {day: 1, week: 7, month: 30, year: 365};
 
-/**
- * Either a relative period (the presets), resolved against the clock when the
- * search is sent, or an absolute range in epoch milliseconds.
- */
-export interface SearchDateRange {
-  past?: SearchDatePeriod;
-  start?: number;
-  end?: number;
-}
+/** A relative period is resolved against the clock when the search starts; a range is in epoch milliseconds */
+export type SearchDateRange =
+  | {t: "All"}
+  | {t: "Past", period: SearchDatePeriod}
+  | {t: "Range", start?: number, end?: number};
 
-export function hasSearchDateRange(range: SearchDateRange): boolean {
-  return range.past !== undefined || range.start !== undefined || range.end !== undefined;
-}
+export const allTime: SearchDateRange = {t: "All"};
 
 export interface SearchFilterState {
   tagIds: string[];
@@ -58,42 +53,46 @@ export const defaultSearchFilters: SearchFilterState = {
   events: "exclude",
   authorIds: [],
   postTypes: defaultSearchPostTypes,
-  dateRange: {},
+  dateRange: allTime,
 };
 
-/**
- * The filters of a search request as the client builds them; useSearchResults
- * resolves `withinMs` and the AF facet before sending them as query params.
- */
-export interface SearchFilterParams {
-  facetFilters?: string[][];
-  numericFilters?: string[];
-  tagIds?: string[];
-  tagMatch?: SearchTagMatch;
-  authorIds?: string[];
-  postTypes?: SearchPostType[];
-  /** Only match documents published in this many milliseconds before the request */
-  withinMs?: number;
-}
+export const searchFilterParamsSchema = z.object({
+  tagIds: z.optional(z.array(z.string()).max(maxSearchFilterIds)),
+  tagMatch: z.optional(z.enum(["any", "all"])),
+  authorIds: z.optional(z.array(z.string()).max(maxSearchFilterIds)),
+  postTypes: z.optional(z.array(z.enum(searchPostTypeValues)).max(searchPostTypeValues.length)),
+  events: z.optional(z.enum(["exclude", "only"])),
+  publishedAfter: z.optional(z.number().int()),
+  publishedBefore: z.optional(z.number().int()),
+  af: z.optional(z.literal(true)),
+});
+
+export type SearchFilterParams = z.infer<typeof searchFilterParamsSchema>;
 
 export function isDefaultSearchPostTypes(types: SearchPostType[]): boolean {
   return types.length === defaultSearchPostTypes.length && types.every(type => defaultSearchPostTypes.includes(type));
 }
 
-export function searchFiltersToParams(filters: SearchFilterState): SearchFilterParams {
-  const params: SearchFilterParams = {};
-  const {tagIds, tagMatch, events, authorIds, postTypes, dateRange} = filters;
-  if (tagIds.length) {
-    params.tagIds = tagIds;
-    params.tagMatch = tagMatch;
+function publishedBounds(dateRange: SearchDateRange, now: number): Pick<SearchFilterParams, "publishedAfter" | "publishedBefore"> {
+  switch (dateRange.t) {
+    case "All":
+      return {};
+    case "Past":
+      return {publishedAfter: now - searchDatePeriodDays[dateRange.period] * 24 * 60 * 60 * 1000};
+    case "Range":
+      return {publishedAfter: dateRange.start, publishedBefore: dateRange.end};
   }
-  if (authorIds.length) params.authorIds = authorIds;
-  if (events !== "include") params.facetFilters = [[events === "only" ? "isEvent:true" : "isEvent:-true"]];
-  if (postTypes.length && !isDefaultSearchPostTypes(postTypes)) params.postTypes = postTypes;
-  const numericFilters: string[] = [];
-  if (dateRange.start !== undefined) numericFilters.push(`publicDateMs>=${dateRange.start}`);
-  if (dateRange.end !== undefined) numericFilters.push(`publicDateMs<=${dateRange.end}`);
-  if (numericFilters.length) params.numericFilters = numericFilters;
-  if (dateRange.past !== undefined) params.withinMs = searchDatePeriodDays[dateRange.past] * 24 * 60 * 60 * 1000;
-  return params;
+}
+
+export function searchFiltersToParams(filters: SearchFilterState, now: number, af: boolean): SearchFilterParams {
+  const {tagIds, tagMatch, events, authorIds, postTypes, dateRange} = filters;
+  return {
+    tagIds: tagIds.length ? tagIds : undefined,
+    tagMatch: tagIds.length ? tagMatch : undefined,
+    authorIds: authorIds.length ? authorIds : undefined,
+    postTypes: postTypes.length && !isDefaultSearchPostTypes(postTypes) ? postTypes : undefined,
+    events: events === "include" ? undefined : events,
+    ...publishedBounds(dateRange, now),
+    af: af ? true : undefined,
+  };
 }

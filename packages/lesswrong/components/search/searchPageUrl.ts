@@ -2,6 +2,7 @@ import { SearchIndexCollectionName, collectionIsSearchIndexed } from "@/lib/sear
 import {
   SearchDateRange,
   SearchFilterState,
+  allTime,
   searchDatePeriods,
   SearchEventFilter,
   SearchPostType,
@@ -83,11 +84,12 @@ function formatDateBound(ms: number, end: boolean): string {
 }
 
 function parseDateRange(past: string | undefined, from: string | undefined, to: string | undefined): SearchDateRange {
-  if (past !== undefined && searchDatePeriods.has(past)) return {past};
+  if (past !== undefined && searchDatePeriods.has(past)) return {t: "Past", period: past};
   const start = parseDateBound(from, false);
   const end = parseDateBound(to, true);
-  if (start !== undefined && end !== undefined && start > end) return {};
-  return {...(start !== undefined ? {start} : {}), ...(end !== undefined ? {end} : {})};
+  if (start === undefined && end === undefined) return allTime;
+  if (start !== undefined && end !== undefined && start > end) return allTime;
+  return {t: "Range", start, end};
 }
 
 function parseEventFilter(value: string | undefined): SearchEventFilter {
@@ -121,8 +123,21 @@ export function searchPageStateToQuery(state: SearchPageState): Record<string, s
     events: filters.events === defaultSearchFilters.events ? undefined : filters.events,
     authors: filters.authorIds.join(","),
     types: isDefaultSearchPostTypes(filters.postTypes) ? undefined : filters.postTypes.join(","),
-    past: filters.dateRange.past,
-    from: filters.dateRange.start !== undefined ? formatDateBound(filters.dateRange.start, false) : undefined,
-    to: filters.dateRange.end !== undefined ? formatDateBound(filters.dateRange.end, true) : undefined,
+    ...dateRangeToQuery(filters.dateRange),
   }, (value): value is string => !!value);
+}
+
+function dateRangeToQuery(dateRange: SearchDateRange): Record<"past" | "from" | "to", string | undefined> {
+  switch (dateRange.t) {
+    case "All":
+      return {past: undefined, from: undefined, to: undefined};
+    case "Past":
+      return {past: dateRange.period, from: undefined, to: undefined};
+    case "Range":
+      return {
+        past: undefined,
+        from: dateRange.start !== undefined ? formatDateBound(dateRange.start, false) : undefined,
+        to: dateRange.end !== undefined ? formatDateBound(dateRange.end, true) : undefined,
+      };
+  }
 }

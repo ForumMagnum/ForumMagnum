@@ -58,7 +58,7 @@ export default function SearchLayout({search, className, autoFocus, compact, scr
   const scrollRoot = scrollsInside ? (isDesktop ? layoutRef : rootRef) : null;
 
   return <div key={pathname} ref={rootRef} className={classNames(classes.root, className, {[classes.filtersClosed]: !search.filterPanel.open})}>
-    <InstantSearch indexName={getSearchIndexName("Posts")} searchClient={getSearchClient({emptyStringSearchResults: "empty", mode: "unified"})}>
+    <InstantSearch indexName={getSearchIndexName("Posts")} searchClient={getSearchClient({emptyStringSearchResults: "empty"})}>
       <div ref={layoutRef} className={classes.layout}>
         <SearchPageFilters search={search} />
         <div className={classes.results} {...search.navigation}>

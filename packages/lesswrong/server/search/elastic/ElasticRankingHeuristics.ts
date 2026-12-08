@@ -3,7 +3,8 @@ import type {
   QueryDslQueryContainer,
 } from "@elastic/elasticsearch/lib/api/types";
 import { IndexConfig, indexToCollectionName } from "./ElasticConfig";
-import { compileAuthorshipQuery, QueryFilter } from "./ElasticQuery";
+import { compileAuthorshipQuery } from "./ElasticQuery";
+import type { SearchFilterParams } from "@/lib/search/searchFilters";
 import type { PersonConfidence, PersonSearch } from "./ElasticPersonSearch";
 import groupBy from "lodash/groupBy";
 
@@ -321,10 +322,9 @@ export function curatedFunctions(index: string): QueryDslFunctionScoreContainer[
     : [];
 }
 
-export function wantsUpcomingEvents(search: string, filters: QueryFilter[]): boolean {
-  if (/\b(?:19|20)\d{2}\b/.test(search) || filters.some(filter => /date|time/i.test(filter.field))) return false;
-  return /\b(?:meetups?|meetings?|events?|upcoming)\b/i.test(search)
-    || filters.some(filter => filter.type === "facet" && filter.field === "isEvent" && filter.value === true && !filter.negated);
+export function wantsUpcomingEvents(search: string, {events, publishedAfter, publishedBefore}: SearchFilterParams): boolean {
+  if (/\b(?:19|20)\d{2}\b/.test(search) || publishedAfter !== undefined || publishedBefore !== undefined) return false;
+  return /\b(?:meetups?|meetings?|events?|upcoming)\b/i.test(search) || events === "only";
 }
 
 export function popularityFunctions({index, title, search, titleWord, person, eventIntent}: {

@@ -33,6 +33,14 @@ const tagFilterFields: Partial<Record<SearchIndexCollectionName, string>> = {
   Tags: "objectID",
 };
 
+/** Wikitags have no Alignment Forum flag: all of them show there */
+const alignmentForumFields: Partial<Record<SearchIndexCollectionName, string>> = {
+  Posts: "af",
+  Comments: "af",
+  Sequences: "af",
+  Users: "af",
+};
+
 export type QueryFilterOperator = "gt" | "gte" | "lt" | "lte" | "eq";
 
 export type QueryFilter = {
@@ -57,6 +65,12 @@ export type QueryFilter = {
 } | {
   type: "postType",
   value: SearchPostType[],
+} | {
+  type: "published",
+  after?: number,
+  before?: number,
+} | {
+  type: "alignmentForum",
 });
 
 export type QueryData = {
@@ -168,7 +182,6 @@ class ElasticQuery {
     value: boolean | string | null,
     negated: boolean,
   ): QueryDslQueryContainer {
-    if (field === "af" && this.collectionName === "Tags") return {match_all: {}};
     if (value === null) {
       const term: QueryDslQueryContainer = {
         exists: {
@@ -211,10 +224,6 @@ class ElasticQuery {
       : term;
   }
 
-  private resolveNumericField(field: string): string {
-    return field === "karma" ? this.config.karmaField ?? "baseScore" : field;
-  }
-
   private compileTagFilter(ids: string[], match: "any" | "all" = "any"): QueryDslQueryContainer {
     const field = tagFilterFields[this.collectionName];
     if (!field) return {match_none: {}};
@@ -252,7 +261,7 @@ class ElasticQuery {
     case "numeric":
       return {
         range: {
-          [this.resolveNumericField(filter.field)]: {
+          [filter.field]: {
             [filter.op]: filter.value,
           },
         },
@@ -266,6 +275,14 @@ class ElasticQuery {
 
     case "postType":
       return this.compilePostTypeFilter(filter.value);
+
+    case "published":
+      return {range: {publicDateMs: {gte: filter.after, lte: filter.before}}};
+
+    case "alignmentForum": {
+      const field = alignmentForumFields[this.collectionName];
+      return field ? {term: {[field]: true}} : {match_all: {}};
+    }
 
     case "exists":
       return {
@@ -301,9 +318,7 @@ class ElasticQuery {
       const fieldTerms = filters.map(
         (filter) => this.compileFilterTermForField(filter),
       );
-      if (filters.every(filter => filter.type === "numeric")) {
-        terms.push(...fieldTerms);
-      } else if (fieldTerms.length > 1) {
+      if (fieldTerms.length > 1) {
         terms.push({
           bool: {
             should: fieldTerms,

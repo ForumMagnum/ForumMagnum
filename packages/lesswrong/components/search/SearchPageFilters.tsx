@@ -1,7 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import { useStyles } from '@/components/hooks/useStyles';
-import { SearchDateRange, SearchEventFilter, defaultSearchFilters, defaultSearchPostTypes, hasSearchDateRange, isDefaultSearchPostTypes, searchPostTypeLabels } from '@/lib/search/searchFilters';
+import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters, defaultSearchPostTypes, isDefaultSearchPostTypes, searchPostTypeLabels } from '@/lib/search/searchFilters';
 import { SearchPageState } from './searchPageUrl';
 import { searchPageStyles } from './searchPageStyles';
 import type { Search } from './useSearch';
@@ -10,7 +10,7 @@ import SearchAuthorsBar from './SearchAuthorsBar';
 import SearchWikitagsBar from './SearchWikitagsBar';
 import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
 import SearchPostTypeBar from './SearchPostTypeBar';
-import SearchDatePresetsBar, { matchSearchDatePreset } from './SearchDatePresetsBar';
+import SearchDatePresetsBar, { searchDatePresetLabels } from './SearchDatePresetsBar';
 
 export const searchFilterPanels = ["time", "authors", "tags", "events", "types"] as const;
 export type SearchFilterPanel = typeof searchFilterPanels[number];
@@ -32,15 +32,19 @@ function formatDateBound(ms: number | undefined, fallback: string): string {
 }
 
 function summarizeDateRange(dateRange: SearchDateRange): string {
-  const preset = matchSearchDatePreset(dateRange);
-  if (preset) return preset;
-  if (!hasSearchDateRange(dateRange)) return "All time";
-  return `${formatDateBound(dateRange.start, "Beginning")} – ${formatDateBound(dateRange.end, "Today")}`;
+  switch (dateRange.t) {
+    case "All":
+      return "All time";
+    case "Past":
+      return searchDatePresetLabels[dateRange.period].label;
+    case "Range":
+      return `${formatDateBound(dateRange.start, "Beginning")} – ${formatDateBound(dateRange.end, "Today")}`;
+  }
 }
 
 export function summarizeSearchFilters(state: SearchPageState) {
   const {dateRange} = state.filters;
-  const hasDateFilter = hasSearchDateRange(dateRange);
+  const hasDateFilter = dateRange.t !== "All";
   const hasPostFilter = state.filters.postTypes.length > 0 && !isDefaultSearchPostTypes(state.filters.postTypes);
   const hasFilters = hasDateFilter || hasPostFilter || state.filters.events !== defaultSearchFilters.events || !!state.filters.tagIds.length || !!state.filters.authorIds.length || !!state.kinds.length;
   return {hasDateFilter, hasPostFilter, hasFilters, dateSummary: summarizeDateRange(dateRange)};
@@ -54,7 +58,7 @@ export default function SearchPageFilters({search}: {search: Search}) {
   const {hasDateFilter, hasPostFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
   return (
     <aside id={filterPanel.id} className={classes.sidebar} hidden={!filterPanel.open} aria-label="Search options">
-      <SearchFilterRow label="Timeframe" summary={dateSummary} active={hasDateFilter} expanded={expanded("time")} onToggle={() => toggleFilter("time")} onReset={() => setFilters({dateRange: {}})}>
+      <SearchFilterRow label="Timeframe" summary={dateSummary} active={hasDateFilter} expanded={expanded("time")} onToggle={() => toggleFilter("time")} onReset={() => setFilters({dateRange: allTime})}>
         <SearchDatePresetsBar value={state.filters.dateRange} onChange={(dateRange) => setFilters({dateRange})} />
       </SearchFilterRow>
       <SearchFilterRow label="Author" summary={state.filters.authorIds.length ? `${state.filters.authorIds.length} selected` : "Anyone"} active={!!state.filters.authorIds.length} expanded={expanded("authors")} onToggle={() => toggleFilter("authors")} onReset={() => setFilters({authorIds: []})}>

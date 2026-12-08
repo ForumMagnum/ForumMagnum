@@ -26,13 +26,14 @@ import {
   titlePrefixQuery,
   wantsUpcomingEvents,
 } from "./ElasticRankingHeuristics";
+import type { SearchFilterParams } from "@/lib/search/searchFilters";
 
 export interface SearchQueryData {
   indexes: string[];
   search: string;
   offset?: number;
   limit?: number;
-  filters?: QueryFilter[];
+  filters?: SearchFilterParams;
   preTag?: string;
   postTag?: string;
   person?: PersonSearch;
@@ -188,6 +189,19 @@ function compileIndexBranch(input: BranchInput): QueryDslQueryContainer {
   return {bool: {should: [], filter: [{term: {_index: index}}, ...eligibility], must: [{dis_max: {queries: interpretations, tie_breaker: 0}}]}};
 }
 
+function compileFilterParams({tagIds, tagMatch, authorIds, postTypes, events, publishedAfter, publishedBefore, af}: SearchFilterParams): QueryFilter[] {
+  const filters: QueryFilter[] = [];
+  if (tagIds?.length) filters.push({type: "tag", field: "tags", value: tagIds, match: tagMatch});
+  if (authorIds?.length) filters.push({type: "author", field: "author", value: authorIds});
+  if (postTypes?.length) filters.push({type: "postType", field: "postType", value: postTypes});
+  if (events) filters.push({type: "facet", field: "isEvent", value: true, negated: events === "exclude"});
+  if (publishedAfter !== undefined || publishedBefore !== undefined) {
+    filters.push({type: "published", field: "publicDateMs", after: publishedAfter, before: publishedBefore});
+  }
+  if (af) filters.push({type: "alignmentForum", field: "af"});
+  return filters;
+}
+
 export function personSearchApplies({indexes, search: rawSearch}: SearchQueryData): boolean {
   const search = rawSearch.trim();
   if (!search || parseQuery(search).isAdvanced || parseDocumentUrl(search)) return false;
@@ -195,7 +209,7 @@ export function personSearchApplies({indexes, search: rawSearch}: SearchQueryDat
 }
 
 export function compileSearchQuery(queryData: SearchQueryData): SearchRequest {
-  const {indexes, search: rawSearch, offset = 0, limit = 10, filters = [], preTag, postTag} = queryData;
+  const {indexes, search: rawSearch, offset = 0, limit = 10, filters = {}, preTag, postTag} = queryData;
   const person = personSearchApplies(queryData) ? queryData.person : undefined;
   const highlightFields: Record<string, SearchHighlightField> = {};
   const excludes = new Set<string>();
@@ -209,9 +223,10 @@ export function compileSearchQuery(queryData: SearchQueryData): SearchRequest {
     : search;
   const tokenCount = identifier ? 0 : contentTokens(matchSearch).length;
   const eventIntent = wantsUpcomingEvents(search, filters);
+  const queryFilters = compileFilterParams(filters);
   for (const index of indexes) {
     const config = collectionNameToConfig(indexToCollectionName(index));
-    const elasticQuery = new ElasticQuery({index, search, filters, preTag, postTag});
+    const elasticQuery = new ElasticQuery({index, search, filters: queryFilters, preTag, postTag});
     for (const field of elasticQuery.getSourceExcludes()) excludes.add(field);
     const advanced = isAdvanced ? elasticQuery.compileAdvancedQuery(tokens, true) : undefined;
     const recall = advanced?.searchQuery ?? compileRecall(index, config, search);

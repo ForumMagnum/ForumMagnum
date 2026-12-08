@@ -10,7 +10,7 @@ import {
 import moment from "moment";
 import LRU from "lru-cache";
 import stringify from "json-stringify-deterministic";
-import type { SearchOptions, SearchQuery } from "@/lib/search/NativeSearchClient";
+import type { SearchOptions, SearchQuery, UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
 
 type SanitizedIndexName = {
   index: string | string[],
@@ -37,7 +37,7 @@ const extractNamedHighlight = (
  * Opening the search modal runs an empty unified search, which has no text
  * evidence and so scores every eligible document by popularity. Its results are
  * the same for everyone and change slowly, so they're shared for an hour.
- * Date filters are left out because their bounds move with the clock.
+ * Date bounds are left out because a relative timeframe moves them with the clock.
  */
 const emptySearchCache = new LRU<string, Promise<HitsOnlySearchResponse>>({
   maxAge: 1000 * 60 * 60,
@@ -63,8 +63,37 @@ class ElasticService {
           total: 0,
           hits: [],
         }}
-      : await this.dispatchSearch({index, sorting}, search, params, page * hitsPerPage, hitsPerPage, options);
+      : await this.dispatchSearch({index, sorting}, search, params, page * hitsPerPage, hitsPerPage);
+    return this.toSearchResult(indexName, index, params, result, start);
+  }
 
+  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery): Promise<SearchResult> {
+    const start = Date.now();
+    const {query: search = "", hitsPerPage = 10, page = 0, highlightPreTag, highlightPostTag, ...filters} = params;
+    const queryData = {
+      indexes: indexName.split(","),
+      filters,
+      preTag: highlightPreTag,
+      postTag: highlightPostTag,
+      search,
+      offset: page * hitsPerPage,
+      limit: hitsPerPage,
+    };
+    const result = search !== "" || filters.publishedAfter !== undefined || filters.publishedBefore !== undefined
+      ? await this.client.unifiedSearch(queryData)
+      : await cachedPromise(emptySearchCache, stringify(queryData), () => this.client.unifiedSearch(queryData));
+    return this.toSearchResult(indexName, queryData.indexes, params, result, start);
+  }
+
+  private toSearchResult(
+    indexName: string,
+    index: string | string[],
+    params: SearchQuery["params"] | UnifiedSearchQuery["params"],
+    result: HitsOnlySearchResponse,
+    start: number,
+  ): SearchResult {
+    const hitsPerPage = params.hitsPerPage ?? 10;
+    const page = params.page ?? 0;
     const nbHits = typeof result.hits.total === "number"
       ? result.hits.total
       : result.hits.total?.value ?? 0;
@@ -128,23 +157,7 @@ class ElasticService {
     params: SearchQuery["params"],
     offset: number,
     limit: number,
-    options: SearchOptions,
   ): Promise<HitsOnlySearchResponse> {
-    if (options.mode === "unified") {
-      const queryData = {
-        indexes: Array.isArray(index) ? index : [index],
-        filters: this.parseFilters(params.facetFilters, params.numericFilters, params.existsFilters, params),
-        preTag: params.highlightPreTag,
-        postTag: params.highlightPostTag,
-        search,
-        offset,
-        limit,
-      };
-      if (search !== "" || queryData.filters.some(({type}) => type === "numeric")) {
-        return this.client.unifiedSearch(queryData);
-      }
-      return cachedPromise(emptySearchCache, stringify(queryData), () => this.client.unifiedSearch(queryData));
-    }
     if (Array.isArray(index)) {
       return this.client.multiSearch({indexes: index, search, offset, limit});
     }
@@ -165,7 +178,6 @@ class ElasticService {
     facetFilters?: string[][],
     numericFilters?: string[],
     existsFilters?: string[],
-    search?: SearchQuery["params"],
   ): QueryFilter[] {
     const result: QueryFilter[] = [];
 
@@ -226,16 +238,6 @@ class ElasticService {
         type: "exists",
         field: filter,
       });
-    }
-
-    if (search?.tagIds?.length) {
-      result.push({type: "tag", field: "tags", value: search.tagIds, match: search.tagMatch});
-    }
-    if (search?.authorIds?.length) {
-      result.push({type: "author", field: "author", value: search.authorIds});
-    }
-    if (search?.postTypes?.length) {
-      result.push({type: "postType", field: "postType", value: search.postTypes});
     }
 
     return result;
