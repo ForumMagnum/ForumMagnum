@@ -27,6 +27,7 @@ import {
   updateNarrationHighlight,
   type NarrationHighlighter,
 } from "./narrationHighlighting";
+import { playSilence } from "./narrationSilence";
 
 const PrepareNarrationMutation = gql(`
   mutation PrepareNarrationMutation($postId: String!) {
@@ -84,6 +85,11 @@ const POST_CONTENT_ELEMENT_ID = "postContent";
 const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 export type NarrationPhase = "idle" | "loading" | "playing" | "paused" | "ended" | "error";
+
+/** Whether something is being played, or is on its way to being played: between two segments, the audio for the next one is loading */
+export function isNarrationInProgress(phase: NarrationPhase): boolean {
+  return phase === "loading" || phase === "playing";
+}
 
 /**
  * A part of a script that has audio of its own: one of the segments that
@@ -186,6 +192,8 @@ interface EngineState {
   /** Highlights what's being read in the item that the player is showing */
   highlighter: NarrationHighlighter|null
   highlighterItemKey: string|null
+  /** Stops the silence that plays for as long as the narration is in progress; see playSilence. Null when there's none playing. */
+  stopSilence: (() => void)|null
   lastUserScrollAt: number
   /**
    * Comments that would be skipped for having no karma, but that the listener
@@ -383,6 +391,11 @@ function locateOnTimeline(segmentDurations: number[], timelineMs: number): { seg
   return { segmentIndex, fraction: Math.min(Math.max(fraction, 0), 1) };
 }
 
+function stopSilence(engine: EngineState) {
+  engine.stopSilence?.();
+  engine.stopSilence = null;
+}
+
 function isPlaybackBlockedError(error: unknown): boolean {
   return error instanceof DOMException && error.name === "NotAllowedError";
 }
@@ -493,6 +506,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     pendingTarget: null,
     highlighter: null,
     highlighterItemKey: null,
+    stopSilence: null,
     lastUserScrollAt: 0,
     unlockedCommentIds: new Set(),
   });
@@ -801,7 +815,14 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
   }, [playFrom, postItem, postHasBody]);
 
   const pause = useCallback(() => {
-    engineRef.current.commandToken++;
+    const engine = engineRef.current;
+    engine.commandToken++;
+    // The silence is stopped first, so that the narration's audio is the last
+    // thing to stop playing. Chrome keeps its media notification, whose play
+    // button (like a headset's) resumes the narration, only for what stopped
+    // last; if that were the silence, which is then unloaded, the
+    // notification would go.
+    stopSilence(engine);
     audioRef.current?.pause();
     setStatusMessage(null);
     setPhase(currentPhase => currentPhase === "idle" ? "idle" : "paused");
@@ -880,6 +901,16 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       setErrorMessage(error instanceof Error ? error.message : String(error));
     });
   }, [ensurePrepared, postItem, postHasBody, recording]);
+
+  const narrationInProgress = isNarrationInProgress(phase);
+  useEffect(() => {
+    if (!narrationInProgress) {
+      return;
+    }
+    const engine = engineRef.current;
+    engine.stopSilence = playSilence();
+    return () => stopSilence(engine);
+  }, [narrationInProgress]);
 
   useEffect(() => {
     const audioElement = audioRef.current;
