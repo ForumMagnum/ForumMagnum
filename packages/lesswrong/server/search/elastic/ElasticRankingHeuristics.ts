@@ -37,7 +37,6 @@ export function identityFunctions(identity: QueryDslQueryContainer | undefined, 
 
 const matchScript = "params.bm25 * _score * _score / (_score * _score + params.k * params.k)";
 
-/** Popularity grows with the log of karma, and the gate opens it with the square of the text match */
 const popularityGate = `
   double karma = doc.containsKey(params.karmaField) && doc[params.karmaField].size() > 0
     ? Math.max(0, doc[params.karmaField].value) : 0;
@@ -121,10 +120,6 @@ function hasPhraseWords(search: string): boolean {
 const minTitlePrefixLength = 4;
 const minConceptLength = 3;
 
-/**
- * Titles continuing the query: a phrase prefix for several words, or a title
- * word starting with a single unfinished word ("trans" for "Transgender").
- */
 export function titlePrefixQuery(title: string | undefined, search: string): QueryDslQueryContainer | undefined {
   if (!title) return undefined;
   if (hasPhraseWords(search)) return {match_phrase_prefix: {[`${title}.exact`]: {query: search, max_expansions: 50}}};
@@ -133,10 +128,6 @@ export function titlePrefixQuery(title: string | undefined, search: string): Que
   return {prefix: {[`${title}.exact`]: {value: word}}};
 }
 
-/**
- * For one-word queries on wiki/tag pages: the exact name, or a name whose first
- * word is the query or a near spelling of it ("career" for "Careers").
- */
 function conceptNameFunctions(collectionName: SearchIndexCollectionName, search: string, tokenCount: number): QueryDslFunctionScoreContainer[] {
   const word = search.trim().toLowerCase();
   if (collectionName !== "Tags" || tokenCount !== 1 || word.length < minConceptLength || !/^[\p{L}\p{N}]+$/u.test(word)) return [];

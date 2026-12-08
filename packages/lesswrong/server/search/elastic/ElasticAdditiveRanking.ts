@@ -38,7 +38,6 @@ export interface SearchQueryData {
   person?: PersonSearch;
 }
 
-// Relevance first; date only breaks exact score ties.
 const searchSort: SortCombinations[] = [
   {_score: {order: "desc"}},
   {publicDateMs: {order: "desc", missing: "_last", unmapped_type: "long"}},
@@ -204,7 +203,6 @@ function compileFilterParams({tagIds, tagMatch, authorIds, postTypes, events, pu
   return filters;
 }
 
-/** Only plain text can name a person, and only indexes with profiles or authors use one */
 export function personSearchApplies(reading: SearchReading, collectionNames: SearchIndexCollectionName[]): reading is TextReading {
   return reading.t === "Text" && !!reading.search
     && collectionNames.some(collectionName => collectionName === "Users" || !!compileAuthorshipQuery(collectionName, []));

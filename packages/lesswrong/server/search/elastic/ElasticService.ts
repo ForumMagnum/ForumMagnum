@@ -44,12 +44,9 @@ interface Ranking {
 }
 
 /**
- * Opening the search modal runs an empty unified search, which has no text
- * evidence and so scores every eligible document by popularity. Its ranking is
- * the same for everyone and changes slowly, so it's shared for an hour; the
- * documents themselves are fetched fresh, so one that stopped being public drops
- * out. Date bounds are left out because a relative timeframe moves them with the
- * clock.
+ * The empty search's ranking is the same for everyone, so it's shared for an
+ * hour; its documents are fetched fresh, so one that stopped being public drops
+ * out.
  */
 const emptySearchRankingCache = new LRU<string, Promise<Ranking>>({
   maxAge: 1000 * 60 * 60,

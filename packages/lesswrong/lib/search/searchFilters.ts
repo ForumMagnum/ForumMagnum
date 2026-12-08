@@ -22,7 +22,6 @@ export type SearchTagMatch = "any" | "all";
 
 export const defaultSearchPostTypes: SearchPostType[] = [...searchPostTypeValues];
 
-/** The most IDs of one kind (authors, wikitags) a search can filter by */
 export const maxSearchFilterIds = 50;
 
 export const searchDatePeriods = new TupleSet(["day", "week", "month", "year"] as const);
@@ -31,7 +30,6 @@ export type SearchDatePeriod = UnionOf<typeof searchDatePeriods>;
 const dayMs = 24 * 60 * 60 * 1000;
 const searchDatePeriodDays: Record<SearchDatePeriod, number> = {day: 1, week: 7, month: 30, year: 365};
 
-/** A relative period is resolved against the clock when the search starts; a range is in epoch milliseconds */
 export type SearchDateRange =
   | {t: "All"}
   | {t: "Past", period: SearchDatePeriod}

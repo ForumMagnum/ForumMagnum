@@ -25,7 +25,6 @@ import { SearchIndexCollectionName } from "../../../lib/search/searchUtil";
  */
 export const getSearchOriginDate = () => new Date(searchOriginDate);
 
-/** The field holding a document's wikitag ids, for the indexes that have one */
 const tagFilterFields: Partial<Record<SearchIndexCollectionName, string>> = {
   Posts: "tags._id",
   Users: "tags._id",
@@ -237,10 +236,6 @@ class ElasticQuery {
     return compileAuthorshipQuery(this.collectionName, ids) ?? {match_none: {}};
   }
 
-  /**
-   * Post types partition non-event posts; every event passes, so that events
-   * are selected by the event filter alone (see `searchPostTypes`).
-   */
   private compilePostTypeFilter(types: SearchPostType[]): QueryDslQueryContainer {
     if (this.collectionName !== "Posts") return {match_all: {}};
     const typed: Record<Exclude<SearchPostType, "article">, QueryDslQueryContainer> = {

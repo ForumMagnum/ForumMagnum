@@ -12,7 +12,6 @@ export interface SearchIdentifier {
   commentId?: string;
 }
 
-/** How a search is read: a link to a document, advanced syntax, or plain text */
 export type SearchReading =
   | {t: "Identifier", search: string, identifier: SearchIdentifier}
   | {t: "Advanced", search: string, tokens: QueryToken[]}
@@ -90,7 +89,6 @@ export function readSearch(rawSearch: string): SearchReading {
   };
 }
 
-/** The words a reading matches document text against */
 export function matchText(reading: SearchReading): string {
   return reading.t === "Advanced"
     ? reading.tokens.filter(token => token.type === "must" || token.type === "should").map(token => token.token).join(" ")

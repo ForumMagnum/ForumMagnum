@@ -3,14 +3,9 @@ import { englishStopwords } from "./parseQuery";
 import type { TextReading } from "./ElasticSearchReading";
 import maxBy from "lodash/maxBy";
 
-/**
- * `prefix` covers a query word that only starts a name word or sits inside a
- * run-together handle ("yud", "wentworth"); it is the weakest reading.
- */
 export type PersonConfidence = "exact" | "strong" | "weak" | "prefix";
 
 export interface PersonSearch {
-  /** The query words left over once the name is taken out */
   topic: string;
   candidates: ResolvedPersonCandidate[];
 }
@@ -25,7 +20,6 @@ export interface PersonCandidate {
   displayName: string;
   slug?: string;
   karma?: number;
-  /** The account's original username, which often survives as a well-known handle. */
   username?: string;
   commentCount?: number;
 }
@@ -37,8 +31,6 @@ interface SpanMatch {
 }
 
 const prominentKarma = 1000;
-// Active accounts can be found by name fragments; karma alone undersells people
-// who mostly comment or are new. Fuzzy and first-name readings stay prominent-only.
 const activeKarma = 100;
 const activeComments = 10;
 const confidenceRank: Record<PersonConfidence, number> = {exact: 3, strong: 2, weak: 1, prefix: 0};
@@ -111,10 +103,6 @@ function prefixSpans(tokens: string[], candidate: PersonCandidate): SpanMatch[] 
   return spans;
 }
 
-/**
- * For active accounts: a query word equal to any name word, a prefix of one,
- * or a substring of a run-together handle such as "johnswentworth".
- */
 function partialWordSpans(tokens: string[], names: string[][], minLength: number): SpanMatch[] {
   const nameWords = new Set(names.flat());
   const compactNames = names.map(name => name.join(""));

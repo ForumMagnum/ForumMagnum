@@ -25,7 +25,6 @@ export const querySchema = z.object({
   }),
 });
 
-/** A search across several indexes, ranked together; its filters are typed rather than Algolia's strings */
 const unifiedQuerySchema = z.object({
   indexName: z.string(),
   params: searchFilterParamsSchema.extend({
