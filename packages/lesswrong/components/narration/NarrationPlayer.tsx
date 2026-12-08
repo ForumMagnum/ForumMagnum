@@ -17,7 +17,7 @@ import { narrationHighlightStyles } from "./narrationHighlighting";
 import { publishNarrationPlayerFootprint, useNarrationPlayerPlacement } from "./narrationPlayerLayout";
 import { NARRATION_PLAYER_FLOATING_MARGIN, NARRATION_SCRUBBER_THUMB_SIZE, narrationPlayerStyles } from "./narrationPlayerStyles";
 import type { NarrationPlayerPeekPlayerHandlers } from "./useNarrationPlayerPeek";
-import { useNarrationPlayback, type NarrationItem } from "./useNarrationPlayback";
+import { isNarrationInProgress, useNarrationPlayback, type NarrationItem } from "./useNarrationPlayback";
 import { formatNarrationPlaybackRate, narrationPlaybackRates, useNarrationPlaybackRate } from "./useNarrationPlaybackRate";
 import NarrationSettingsPanel, { type NarrationOptions } from "./NarrationSettingsPanel";
 import NarrationSkipIcon from "./NarrationSkipIcon";
@@ -89,7 +89,7 @@ function getNowReadingLabel(item: NarrationItem): string|null {
   if (item.type === "post") {
     return null;
   }
-  const comment = findNarrationComment(item.commentId)?.comment;
+  const comment = findNarrationComment(item.place, item.commentId)?.comment;
   const kindOfComment = comment?.answer ? "Answer" : "Comment";
   const authorName = comment?.user?.displayName;
   return authorName ? `${kindOfComment} by ${authorName}` : kindOfComment;
@@ -179,7 +179,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
   });
   const { phase, positionMs, durationMs } = playback;
   const nowReadingLabel = getNowReadingLabel(playback.currentItem);
-  const isPlayingOrLoading = phase === "playing" || phase === "loading";
+  const isPlayingOrLoading = isNarrationInProgress(phase);
 
   // However playback was started (the play button, the scrubber, a
   // double-click on the page), the player then stays until it's closed
