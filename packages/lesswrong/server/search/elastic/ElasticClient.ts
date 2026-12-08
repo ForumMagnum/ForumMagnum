@@ -7,11 +7,8 @@ import type {
 } from "@elastic/elasticsearch/lib/api/types";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
 import ElasticQuery, { QueryData } from "./ElasticQuery";
-import type { MultiQueryData } from "./ElasticMultiQuery";
 import { compileSearchQuery, personSearchApplies, SearchQueryData } from "./ElasticAdditiveRanking";
-import sortBy from "lodash/sortBy";
 import { isElasticEnabled } from "../../../lib/instanceSettings";
-import take from "lodash/take";
 import LRU from "lru-cache";
 
 export type ElasticDocument = Exclude<SearchDocument, "_id">;
@@ -111,40 +108,6 @@ class ElasticClient {
       console.log("Elastic query:", JSON.stringify(request, null, 2));
     }
     return this.client.search(request);
-  }
-
-  async multiSearch(queryData: MultiQueryData): Promise<HitsOnlySearchResponse> {
-    // Perform the same search against each index
-    const resultsBySearchIndex = await Promise.all(
-      queryData.indexes.map((searchIndex) =>
-        this.client.search(new ElasticQuery({
-          index: searchIndex,
-          filters: [],
-          limit: queryData.limit,
-          search: queryData.search,
-          offset: queryData.offset,
-        }).compile())
-      )
-    )
-
-    // Normalize scores within each index to [0, 1] before merging, so that
-    // differences in analyzers/boosts between indexes don't cause one index's
-    // results to dominate the merged list.
-    const normalizedResults = resultsBySearchIndex.flatMap(indexResult => {
-      const hits = indexResult.hits.hits;
-      const maxScore = hits.reduce((max, h) => Math.max(max, h._score ?? 0), 0);
-      if (maxScore <= 0) return hits;
-      return hits.map(h => ({ ...h, _score: (h._score ?? 0) / maxScore }));
-    });
-
-    const sortedResults = take(sortBy(normalizedResults, h => -(h._score ?? 0)), queryData.limit);
-
-    return {
-      hits: {
-        total: normalizedResults.length,
-        hits: sortedResults as ElasticSearchHit[],
-      },
-    };
   }
 
   async unifiedSearch(queryData: SearchQueryData): Promise<HitsOnlySearchResponse> {

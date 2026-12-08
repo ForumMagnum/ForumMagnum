@@ -13,7 +13,7 @@ import stringify from "json-stringify-deterministic";
 import type { SearchOptions, SearchQuery, UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
 
 type SanitizedIndexName = {
-  index: string | string[],
+  index: string,
   sorting?: string,
 }
 
@@ -158,9 +158,6 @@ class ElasticService {
     offset: number,
     limit: number,
   ): Promise<HitsOnlySearchResponse> {
-    if (Array.isArray(index)) {
-      return this.client.multiSearch({indexes: index, search, offset, limit});
-    }
     return this.client.search({
       index,
       sorting,
@@ -295,10 +292,12 @@ class ElasticService {
       indexName = indexName.replace(new RegExp(prefix, "g"), "");
     }
     const tokens = indexName.split("_");
-    const indexNames = tokens[0].split(",");
+    if (tokens[0].includes(",")) {
+      throw new Error("Searching several indexes needs mode: 'unified'");
+    }
     const sorting = tokens.length > 1 ? tokens.slice(1).join("_") : undefined;
     return {
-      index: indexNames.length > 1 ? indexNames : indexNames[0],
+      index: tokens[0],
       sorting,
     };
   }
