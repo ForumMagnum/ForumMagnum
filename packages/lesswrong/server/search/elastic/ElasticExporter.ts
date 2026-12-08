@@ -308,7 +308,12 @@ export class ElasticExporter {
     const index = collectionName.toLowerCase();
     const repo = this.getRepoByCollectionName(collectionName);
     const searchDocument = await repo.getSearchDocumentById(documentId);
-    await this.client.getClient().index({
+    const client = this.client.getClient();
+    if (!searchDocument) {
+      await client.delete({index, id: documentId}, {ignore: [404]});
+      return;
+    }
+    await client.index({
       index,
       ...this.formatDocument(searchDocument),
     });

@@ -496,8 +496,8 @@ class PostsRepo extends AbstractRepo<"Posts"> {
     `;
   }
 
-  getSearchDocumentById(id: string): Promise<SearchPost> {
-    return this.getRawDb().one(`
+  getSearchDocumentById(id: string): Promise<SearchPost | null> {
+    return this.getRawDb().oneOrNone(`
       ${this.getSearchDocumentQuery()}
       WHERE p."_id" = $1
     `, [id]);

@@ -265,8 +265,8 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
     `;
   }
 
-  getSearchDocumentById(id: string): Promise<SearchComment> {
-    return this.getRawDb().one(`
+  getSearchDocumentById(id: string): Promise<SearchComment | null> {
+    return this.getRawDb().oneOrNone(`
       -- CommentsRepo.getSearchDocumentById
       ${this.getSearchDocumentQuery()}
       WHERE c."_id" = $1

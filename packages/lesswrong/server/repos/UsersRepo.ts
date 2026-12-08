@@ -319,8 +319,8 @@ class UsersRepo extends AbstractRepo<"Users"> {
     `;
   }
 
-  getSearchDocumentById(id: string): Promise<SearchUser> {
-    return this.getRawDb().one(`
+  getSearchDocumentById(id: string): Promise<SearchUser | null> {
+    return this.getRawDb().oneOrNone(`
       -- UsersRepo.getSearchDocumentById
       ${this.getSearchDocumentQuery()}
       WHERE u."_id" = $1

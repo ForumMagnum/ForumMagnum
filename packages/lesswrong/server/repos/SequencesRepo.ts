@@ -58,8 +58,8 @@ class SequencesRepo extends AbstractRepo<"Sequences"> {
     `;
   }
 
-  getSearchDocumentById(id: string): Promise<SearchSequence> {
-    return this.getRawDb().one(`
+  getSearchDocumentById(id: string): Promise<SearchSequence | null> {
+    return this.getRawDb().oneOrNone(`
       -- SequencesRepo.getSearchDocumentById
       ${this.getSearchDocumentQuery()}
       WHERE s."_id" = $1
