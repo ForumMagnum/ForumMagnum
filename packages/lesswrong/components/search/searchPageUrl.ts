@@ -16,7 +16,6 @@ import {
 } from "@/lib/search/searchFilters";
 import pickBy from "lodash/pickBy";
 
-/** What a search URL holds: the search itself, not how its page is laid out */
 export interface SearchPageState {
   query: string;
   kinds: SearchIndexCollectionName[];
@@ -73,7 +72,6 @@ function splitList(value: string | undefined): string[] {
   return value ? value.split(",").filter(item => item.length > 0) : [];
 }
 
-/** The time of day a bound given as a bare day stands for */
 const dayBoundSuffix = (end: boolean) => end ? "T23:59:59.999Z" : "T00:00:00.000Z";
 
 function parseDateBound(value: string | undefined, end: boolean): number | undefined {

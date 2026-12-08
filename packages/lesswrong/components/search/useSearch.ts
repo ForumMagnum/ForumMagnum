@@ -9,7 +9,6 @@ import { SearchPageState, searchPageStateToQuery } from './searchPageUrl';
 import { searchKinds } from './SearchKindBar';
 import { SearchFilterPanel, searchFilterPanels } from './SearchPageFilters';
 
-/** How long typing has to pause before the query is searched */
 const queryDebounceMs = 150;
 
 function indexNameForKinds(kinds: SearchIndexCollectionName[]): string {
@@ -59,7 +58,6 @@ function useFilterPanel(): SearchFilterPanelState {
   };
 }
 
-/** One search, as the /search page and the header's modal both lay it out */
 export function useSearch(presentation: 'page' | 'modal'): Search {
   const captureSearch = useSearchAnalytics();
   const captureResultSelected = useCaptureSearchResultSelected();

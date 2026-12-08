@@ -79,6 +79,5 @@ export function useSearchPageNavigation({inputRef, resultsRef, searchKey, loadMo
     if (nextIndex === rows.length - 1) loadMore();
   };
 
-  /** Handlers for an element containing both the input and the results */
   return {onKeyDown, onMouseMove: selectFromEvent, onFocus: selectFromEvent};
 }

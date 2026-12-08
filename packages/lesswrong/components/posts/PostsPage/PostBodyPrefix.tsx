@@ -49,7 +49,6 @@ const newUserProcessingTimeHours = 72;
 
 const PostBodyPrefix = ({post, revision}: {
   post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsList|SunshinePostsList,
-  /** The `revision` query param, when viewing an old version */
   revision?: string,
 }) => {
   const { forumType } = useForumType();

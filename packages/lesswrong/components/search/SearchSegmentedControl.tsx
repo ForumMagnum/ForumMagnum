@@ -57,14 +57,9 @@ const styles = defineStyles("SearchSegmentedControl", (theme: ThemeType) => ({
 export interface SearchSegment<T extends string> {
   value: T,
   label: string,
-  /** Spoken instead of the label when the label is short for the visible control ("Day" for "Past day"). */
   ariaLabel?: string,
 }
 
-/**
- * A single choice among a few options: a radio group drawn as connected segments.
- * Arrow keys move the choice, and only the checked segment is a tab stop.
- */
 const SearchSegmentedControl = <T extends string>({label, segments, value, onChange, fullWidth, className}: {
   label: string,
   segments: SearchSegment<T>[],

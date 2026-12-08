@@ -33,13 +33,11 @@ interface SearchLayoutProps {
   className?: string,
   autoFocus: boolean,
   compact: boolean,
-  /** The results scroll inside the layout (the modal), not with the window (the page) */
   scrollsInside: boolean,
   searchBoxStart?: React.ReactNode,
   searchBoxEnd?: React.ReactNode,
 }
 
-/** The filters beside the search box and its results; the page and the modal place it */
 export default function SearchLayout({search, className, autoFocus, compact, scrollsInside, searchBoxStart, searchBoxEnd}: SearchLayoutProps) {
   // HACK: workaround for cacheComponents' background use of <Activity> breaking search in a lot of situations after navigation.
   const pathname = usePathname();

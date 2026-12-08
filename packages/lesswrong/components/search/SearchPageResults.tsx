@@ -26,7 +26,6 @@ const hitComponents: Record<SearchIndexCollectionName, React.ComponentType<{hit:
 interface SearchPageResultsProps {
   search: Search;
   compact: boolean;
-  /** What the results scroll in, when not the window */
   scrollRoot: React.RefObject<HTMLElement | null> | null;
 }
 

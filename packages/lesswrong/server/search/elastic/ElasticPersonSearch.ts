@@ -230,7 +230,6 @@ export function compilePersonLookup({search}: TextReading): SearchRequest | unde
       should: [], filter: [{term: {deleted: false}}, {term: {deleteContent: false}}],
       must: [{bool: {minimum_should_match: 1, should: [
         ...exact,
-        // Partial matches tie, so the karma sort keeps the most prominent of many similar names.
         {constant_score: {boost: 1, filter: {bool: {should: partial, minimum_should_match: 1, filter: [{range: {karma: {gte: prominentKarma}}}]}}}},
         ...(fragments.length ? [{constant_score: {boost: 1, filter: {bool: {should: fragments, minimum_should_match: 1, filter: [active]}}}}] : []),
       ]}}],
