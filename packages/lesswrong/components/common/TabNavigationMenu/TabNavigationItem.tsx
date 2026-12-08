@@ -1,18 +1,14 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
-import React, { useCallback } from 'react';
+import React from 'react';
 import classNames from 'classnames';
 import { useLocation } from '../../../lib/routeUtil';
-import { MenuTabRegular } from './menuTabs';
 import { forumSelect } from '../../../lib/forumTypeUtils';
-import { useCurrentUser } from '../withUser';
-import { useCookiesWithConsent } from '@/components/hooks/useCookiesWithConsent';
-import { NAV_MENU_FLAG_COOKIE_PREFIX } from '@/lib/cookies/cookies';
 import TabNavigationSubItem from "./TabNavigationSubItem";
+import TabNavigationCompressedItem from "./TabNavigationCompressedItem";
+import { useTabNavigationMenuContext } from './TabNavigationMenuContext';
 import LWTooltip from "../LWTooltip";
 import { MenuItemLink } from "../Menus";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { useCurrentTime } from '@/lib/utils/timeUtil';
-import { breakpoints } from '@/lib/breakpoints';
 
 export const iconWidth = 30
 
@@ -34,11 +30,6 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
   },
   menuItem: {
     width: 190,
-  },
-  desktopOnly: {
-    [breakpoints.down("xs")]: {
-      display: "none !important",
-    },
   },
   navButton: {
     '&:hover': {
@@ -134,122 +125,58 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
   },
   tooltip: {
 },
-  flag: {
-    padding: "2px 4px",
-    marginLeft: 10,
-    fontSize: 11,
-    fontWeight: 600,
-    lineHeight: "110%",
-    letterSpacing: "0.33px",
-    textTransform: "uppercase",
-    background: theme.palette.primary.main,
-    borderRadius: theme.borderRadius.small,
-    color: theme.palette.text.alwaysWhite,
-  },
 }));
 
-export type TabNavigationItemProps = {
-  tab: MenuTabRegular,
-  onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void,
-  className?: string,
-  iconOnlyNavigationEnabled?: boolean,
+interface TabNavigationItemProps {
+  id: string,
+  title: string,
+  shortTitle?: string,
+  link: string,
+  icon?: React.ReactNode,
+  compactIcon?: React.ReactNode,
+  tooltip?: React.ReactNode,
+  subItem?: boolean,
 }
 
-const parseCookie = (
-  cookie: unknown,
-  setCookie: (value: string) => void,
-): {clickedAt?: Date, firstViewedAt: Date} => {
-  try {
-    if (!cookie || typeof cookie !== "object") {
-      throw new Error();
-    }
-    const {clickedAt, firstViewedAt} = cookie as AnyBecauseIsInput;
-    if (clickedAt && typeof clickedAt !== "string") {
-      throw new Error();
-    }
-    if (typeof firstViewedAt !== "string") {
-      throw new Error();
-    }
-    return {
-      clickedAt: clickedAt ? new Date(clickedAt) : undefined,
-      firstViewedAt: new Date(firstViewedAt),
-    };
-  } catch (e) {
-    const value = {firstViewedAt: new Date()};
-    setTimeout(() => setCookie(JSON.stringify(value)), 0);
-    return value;
-  }
-}
-
-const useFlag = (tab: MenuTabRegular): {
-  flag: string | undefined,
-  onClickFlag?: () => void,
-} => {
-  const now = useCurrentTime();
-  const cookieName = `${NAV_MENU_FLAG_COOKIE_PREFIX}${tab.id}_${tab.flag}`;
-  const [cookies, setCookie] = useCookiesWithConsent([cookieName]);
-  const cookie = cookies[cookieName];
-  const flag = tab.flag;
-  if (flag === "new") {
-    const {clickedAt, firstViewedAt} = parseCookie(
-      cookie,
-      (value: string) => setCookie(cookieName, value),
-    );
-    const MS_PER_28_DAYS = 2_628_000_000;
-    if (clickedAt || firstViewedAt < new Date(now.getTime() - MS_PER_28_DAYS)) {
-      return {flag: undefined};
-    }
-    return {
-      flag,
-      onClickFlag: () => {
-        setCookie(cookieName, JSON.stringify({
-          clickedAt: new Date(),
-          firstViewedAt,
-        }));
-      },
-    };
-  }
-  return {flag};
-}
-
-const TabNavigationItem = ({tab, onClick, className, iconOnlyNavigationEnabled}: TabNavigationItemProps) => {
+const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tooltip, subItem}: TabNavigationItemProps) => {
   const classes = useStyles(styles);
   const {pathname} = useLocation();
-  const currentUser = useCurrentUser();
-  const {flag, onClickFlag} = useFlag(tab);
-  const iconOnlyMode = !!iconOnlyNavigationEnabled;
-  const navTitle = iconOnlyMode ? (tab.mobileTitle ?? tab.title) : tab.title;
-  const tooltipTitle = tab.tooltip || navTitle;
+  const {variant, onClickItem} = useTabNavigationMenuContext();
 
   // Due to an issue with using anchor tags, we use react-router links, even for
   // external links, we just use window.open to actuate the link.
-  const handleClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
-    onClickFlag?.();
-    const externalLink = /https?:\/\//.test(tab.link);
+  const handleClick = (e: React.MouseEvent) => {
+    const externalLink = /https?:\/\//.test(link);
     if (externalLink) {
       e.preventDefault();
-      window.open(tab.link, '_blank')?.focus();
-      onClick?.(e);
+      window.open(link, '_blank')?.focus();
     }
-    onClick?.(e);
-  }, [onClick, tab, onClickFlag]);
+    onClickItem(id);
+  };
 
-  if (tab.betaOnly && !currentUser?.beta) {
+  const isFullMenu = variant === 'full';
+  const displayedIcon = isFullMenu ? icon : (compactIcon ?? icon);
+  if (!isFullMenu && !displayedIcon) {
     return null;
   }
+  if (variant === 'compressed') {
+    return <TabNavigationCompressedItem
+      id={id}
+      link={link}
+      icon={displayedIcon}
+      tooltip={tooltip}
+      onClick={handleClick}
+    />;
+  }
 
-  const isSelected = pathname === tab.link;
-  
-  // when we're in renderIconOnlyNavigation (see Layout.tsx), display the compressed version
-  const IconComponent = (iconOnlyMode && tab.compressedIconComponent) 
-    || (isSelected && tab.selectedIconComponent) 
-    || tab.iconComponent;
-    
-  const iconElement = IconComponent ? <IconComponent /> : tab.icon;
-  
+  const iconOnlyMode = variant === 'iconOnly';
+  const navTitle = iconOnlyMode ? (shortTitle ?? title) : title;
+  const isSelected = pathname === link;
+  const showAsSubItem = subItem && !iconOnlyMode;
+
   return <LWTooltip
     placement='right-start'
-    title={tooltipTitle}
+    title={tooltip || navTitle}
     className={classes.tooltip}
   >
     <MenuItemLink
@@ -257,41 +184,30 @@ const TabNavigationItem = ({tab, onClick, className, iconOnlyNavigationEnabled}:
       // We tried making this [the 'component' of the underlying material-UI
       // MenuItem component] a function that return an a tag once. It made the
       // entire sidebar fail on iOS. True story.
-      to={tab.link}
-      className={classNames(classes.menuItem, className, {
-        [classes.navButton]: !tab.subItem,
+      to={link}
+      className={classNames(classes.menuItem, {
+        [classes.navButton]: !subItem,
         [classes.selected]: isSelected,
-        [classes.desktopOnly]: tab.desktopOnly,
-        [classes.subItemOverride]: tab.subItem && !iconOnlyMode,
+        [classes.subItemOverride]: showAsSubItem,
         [classes.iconOnlyMode]: iconOnlyMode,
       })}
       disableTouchRipple
     >
-      {iconElement && <span className={classNames(classes.icon, {
+      {displayedIcon && <span className={classNames(classes.icon, {
         [classes.iconOnlyIcon]: iconOnlyMode,
         [classes.selectedIcon]: isSelected,
-        [classes.homeIcon]: tab.id === 'home',
+        [classes.homeIcon]: id === 'home',
       })}>
-        {iconElement}
+        {displayedIcon}
       </span>}
-      {tab.subItem ? (
-        iconOnlyMode ? (
-          <span className={classNames(classes.navText, classes.iconOnlyNavText)}>
-            {navTitle}
-          </span>
-        ) : (
-          <TabNavigationSubItem>
-            {tab.title}
-          </TabNavigationSubItem>
-        )
-      ) : (
-        <span className={classNames(classes.navText, {
+      {showAsSubItem
+        ? <TabNavigationSubItem>{navTitle}</TabNavigationSubItem>
+        : <span className={classNames(classes.navText, {
           [classes.iconOnlyNavText]: iconOnlyMode,
         })}>
           {navTitle}
         </span>
-      )}
-      {!iconOnlyMode && flag && <span className={classes.flag}>{flag}</span>}
+      }
     </MenuItemLink>
   </LWTooltip>
 }
