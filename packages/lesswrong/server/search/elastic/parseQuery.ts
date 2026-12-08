@@ -14,10 +14,11 @@ const pattern = /(\w+:|-)?("[^"]*"|'[^']*'|[^\s]+)/g;
 
 const userPrefixes = new Set(["user:", "from:", "author:"]);
 
+const wordSeparators = /[-_\u2010-\u2014]/g;
+
 const normalizeQuery = (query: string): string => query.trim()
   .replace(/[\u201c\u201d\u201e]/g, '"')
-  .replace(/[\u2018\u2019]/g, "'")
-  .replace(/[\u2010\u2011\u2012\u2013\u2014]/g, "-");
+  .replace(/[\u2018\u2019]/g, "'");
 
 export const parseQuery = (query: string): QueryParserResult => {
   query = normalizeQuery(query);
@@ -54,7 +55,7 @@ export const parseQuery = (query: string): QueryParserResult => {
     // Replace dashes and underscores with spaces, and remove anything else that
     // isn't whitespace, a letter or a digit
     if (type !== "user" && type !== "tag") {
-      token = token.replace(/[-_]/g, " ").replace(/[^\p{L}\p{N}\s]/gu, "");
+      token = token.replace(wordSeparators, " ").replace(/[^\p{L}\p{N}\s]/gu, "").trim();
     }
 
     tokens.push({type, token});
@@ -69,6 +70,6 @@ export const englishStopwords = new Set([
 ]);
 
 export function contentTokens(search: string): string[] {
-  const tokens = search.toLowerCase().replace(/[-_‐-—]/g, " ").match(/[\p{L}\p{N}]+/gu) ?? [];
+  const tokens = search.toLowerCase().replace(wordSeparators, " ").match(/[\p{L}\p{N}]+/gu) ?? [];
   return tokens.filter(token => !englishStopwords.has(token));
 }
