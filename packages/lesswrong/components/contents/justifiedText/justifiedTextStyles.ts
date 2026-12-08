@@ -6,7 +6,7 @@ import { renderedShrinkEm } from "./paragraphLayout";
 export const justifiedTextAttribute = "data-justified-text";
 /** On the blocks whose lines we can choose, with the block's index */
 export const justifiedBlockAttribute = "data-justified-block";
-/** On a block which is rendered with the lines we chose for it */
+/** On a block which is rendered with the lines we chose for it, with how many lines that is */
 export const justifiedLinesAttribute = "data-justified-lines";
 /** On the element wrapped around each text node in those blocks, with the text node's index */
 export const justifiedLeafAttribute = "data-justified-leaf";
@@ -23,14 +23,17 @@ export const justifiedFillAttribute = "data-justified-fill";
 export const justifiedLastLineFillProperty = "--justified-last-line-fill";
 /**
  * Set on the root while the lines we chose are out of date (eg while the
- * window is being resized), which turns all of the below off so that the
- * browser wraps the text as it normally would.
+ * window is being resized), or on a block while the lines we chose for it
+ * are (eg while a float beside it is being resized). It turns all of the
+ * below off, so that the browser wraps the text as it normally would.
  */
 export const justifiedStaleAttribute = "data-justified-stale";
 
 const name = "JustifiedText";
-const upToDateRoot = `.${getClassName(name, "root")}:not([${justifiedStaleAttribute}])`;
-const laidOutBlock = `${upToDateRoot} [${justifiedLinesAttribute}]`;
+const upToDate = `:not([${justifiedStaleAttribute}])`;
+/** A block that's rendered with the lines we chose for it, as a selector inside the root's rule and as one on its own */
+const laidOutBlockInRoot = `&${upToDate} [${justifiedLinesAttribute}]${upToDate}`;
+const laidOutBlock = `.${getClassName(name, "root")}${upToDate} [${justifiedLinesAttribute}]${upToDate}`;
 
 /**
  * A block that's been laid out only has line breaks where we put them, and
@@ -43,24 +46,27 @@ export const justifiedTextStyles = defineStyles(name, () => ({
       hyphens: "auto",
       hyphenateLimitChars: "8 4 4",
     },
-    [`&:not([${justifiedStaleAttribute}]) [${justifiedLinesAttribute}]`]: {
+    [laidOutBlockInRoot]: {
       whiteSpace: "nowrap",
       wordSpacing: `-${renderedShrinkEm}em`,
       textAlignLast: "justify",
       hyphens: "manual",
     },
     // Unlike the rest, this would affect the layout inside inline blocks
-    [`&:not([${justifiedStaleAttribute}]) [${justifiedLinesAttribute}] > *`]: {
+    [`${laidOutBlockInRoot} > *`]: {
       textAlignLast: "auto",
     },
     // Text doesn't wrap even inside an element with its own white-space
-    [`&:not([${justifiedStaleAttribute}]) [${justifiedLinesAttribute}] [${justifiedLeafAttribute}]`]: {
+    [`${laidOutBlockInRoot} [${justifiedLeafAttribute}]`]: {
       whiteSpace: "nowrap",
     },
     [`&[${justifiedStaleAttribute}] [${justifiedFillAttribute}]`]: {
       display: "none",
     },
-    [`&:not([${justifiedStaleAttribute}]) [${justifiedLinesAttribute}]::after`]: {
+    [`& [${justifiedStaleAttribute}] [${justifiedFillAttribute}]`]: {
+      display: "none",
+    },
+    [`${laidOutBlockInRoot}::after`]: {
       marginRight: `var(${justifiedLastLineFillProperty}, 0px)`,
     },
   },

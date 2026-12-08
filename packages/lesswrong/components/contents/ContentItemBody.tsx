@@ -483,16 +483,16 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
         delete attribs.style.whiteSpace;
       }
       const justifiedBlockIndex = justifiedText?.blockIndexes.get(parsedHtml);
-      const isLaidOut = typeof justifiedBlockIndex === "number" && !!justifiedText?.layouts?.lastLineFills.has(justifiedBlockIndex);
-      const lastLineFill = typeof justifiedBlockIndex === "number" ? justifiedText?.layouts?.lastLineFills.get(justifiedBlockIndex) : null;
+      const justifiedLineCount = typeof justifiedBlockIndex === "number" ? justifiedText?.layouts?.lineCounts.get(justifiedBlockIndex) : undefined;
+      const lastLineFill = typeof justifiedBlockIndex === "number" ? justifiedText?.layouts?.lastLineFills.get(justifiedBlockIndex) : undefined;
       if (justifiedBlockIndex !== undefined) {
         attribs[justifiedTextAttribute] = "";
       }
       if (typeof justifiedBlockIndex === "number") {
         attribs[justifiedBlockAttribute] = justifiedBlockIndex;
       }
-      if (isLaidOut) {
-        attribs[justifiedLinesAttribute] = "";
+      if (justifiedLineCount !== undefined) {
+        attribs[justifiedLinesAttribute] = justifiedLineCount;
       }
       if (lastLineFill?.isGeneratedContentMargin) {
         attribs.style = { ...attribs.style, [justifiedLastLineFillProperty]: `${lastLineFill.width}px` };
