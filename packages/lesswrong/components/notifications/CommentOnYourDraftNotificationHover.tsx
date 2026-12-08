@@ -9,6 +9,7 @@ import UsersNameWrapper from "../users/UsersNameWrapper";
 import Loading from "../vulcan-core/Loading";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { userIsPostCoauthor } from '@/lib/collections/posts/helpers';
 
 const PostsMinimumInfoQuery = gql(`
   query CommentOnYourDraftNotificationHover($documentId: String) {
@@ -37,6 +38,17 @@ interface DraftCommentNotificationData {
   commentHtml?: string,
 }
 
+function getCommentActionText(currentUser: UsersCurrent|null, post: PostsMinimumInfo|null|undefined): string {
+  if (!post) {
+    return " commented on ";
+  }
+  const isAuthorOrCoauthor = currentUser?._id === post.userId || userIsPostCoauthor(currentUser, post);
+  if (!isAuthorOrCoauthor) {
+    return " replied to your comment on ";
+  }
+  return ` commented on your ${post.draft ? "draft" : "post"} `;
+}
+
 const CommentOnYourDraftNotificationHover = ({notification}: {
   notification: NotificationsList,
 }) => {
@@ -50,8 +62,7 @@ const CommentOnYourDraftNotificationHover = ({notification}: {
   });
   const post = data?.post?.result;
   const comments: DraftCommentNotificationData[] = notification.extraData?.batchedExtraData ?? [notification.extraData ?? {}];
-
-  const postOrDraft = post?.draft ? "draft" : "post";
+  const commentActionText = getCommentActionText(currentUser, post);
 
   return <div className={classes.root}>
     {comments.map((comment, i) => <div key={i}>
@@ -59,7 +70,7 @@ const CommentOnYourDraftNotificationHover = ({notification}: {
         {comment.senderUserID
           ? <UsersNameWrapper documentId={comment.senderUserID} fallbackName={comment.senderDisplayName}/>
           : "Someone"}
-        {(currentUser?._id !== post?.userId) ? " replied to your comment on " : ` commented on your ${postOrDraft} `}
+        {commentActionText}
         <NotifPopoverLink to={postEditUrl}>
           {post ? post.title : <Loading/>}
         </NotifPopoverLink>

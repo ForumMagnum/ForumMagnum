@@ -12,6 +12,7 @@ import toDictionary from '@/lib/utils/toDictionary';
 import { getNotificationTypeByName, getNotificationTypes } from '@/lib/notificationTypes';
 import type { NotificationChannel } from '@/lib/collections/users/notificationFieldHelpers';
 import groupBy from 'lodash/groupBy';
+import partition from 'lodash/partition';
 import { EventDebouncer } from './debouncer';
 import { backgroundTask } from './utils/backgroundTask';
 import { getSiteUrlFromHeaders } from './utils/getSiteUrl';
@@ -51,11 +52,7 @@ const combineNotificationGroup = async (notifications: DbNotification[]) => {
   );
 }
 
-const combineOnsiteNotificationsByDocument = async (notificationIds: Array<string>) => {
-  const onsiteNotifications = await Notifications.find(
-    { _id: {$in: notificationIds}, emailed: false, deleted: false },
-    { sort: {createdAt: 1} },
-  ).fetch();
+const combineOnsiteNotificationsByDocument = async (onsiteNotifications: DbNotification[]) => {
   const groupsToCombine = Object.values(groupBy(onsiteNotifications, n => n.documentId))
     .filter(group => group.length > 1);
   await Promise.all(groupsToCombine.map(combineNotificationGroup));
@@ -80,8 +77,16 @@ const sendNotificationBatch = async ({userId, notificationIds, notificationType,
   if (!user) throw new Error(`Missing user: ID ${userId}`);
   const now = new Date();
 
+  // Fetched before createdAt is reset below, because the original createdAt
+  // is the only record of the order in which the notifications arrived
+  const notifications = await Notifications.find(
+    { _id: {$in: notificationIds}, deleted: false },
+    { sort: {createdAt: 1} },
+  ).fetch();
+  const [notificationsToEmail, onsiteNotifications] = partition(notifications, n => n.emailed);
+
   if (getNotificationTypeByName(notificationType).canCombineOnsite) {
-    await combineOnsiteNotificationsByDocument(notificationIds);
+    await combineOnsiteNotificationsByDocument(onsiteNotifications);
   }
 
   await Notifications.rawUpdateMany(
@@ -94,10 +99,7 @@ const sendNotificationBatch = async ({userId, notificationIds, notificationType,
     },
     { multi: true }
   );
-  const notificationsToEmail = await Notifications.find(
-    { _id: {$in: notificationIds}, emailed: true }
-  ).fetch();
-  
+
   const context = await computeContextFromUser({ user, isSSR: false, forumType });
   if (notificationsToEmail.length) {
     const emails = await notificationBatchToEmails({
