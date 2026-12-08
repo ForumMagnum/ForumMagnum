@@ -8079,6 +8079,7 @@ type User {
   noSingleLineComments: Boolean!
   noCollapseCommentsPosts: Boolean!
   noCollapseCommentsFrontpage: Boolean!
+  justifiedText: Boolean!
   hideCommunitySection: Boolean!
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsOutput
   showCommunityInRecentDiscussion: Boolean!
@@ -9485,9 +9486,14 @@ type PostOutput {
   data: Post
 }
 
+type UpdatePostOutput {
+  data: Post
+  crosspostUpdateWarning: String
+}
+
 extend type Mutation {
   createPost(data: CreatePostDataInput!): PostOutput
-  updatePost(selector: SelectorInput!, data: UpdatePostDataInput!): PostOutput
+  updatePost(selector: SelectorInput!, data: UpdatePostDataInput!): UpdatePostOutput
 }
 
 input CreateRSSFeedDataInput {
@@ -10229,6 +10235,7 @@ input CreateUserDataInput {
   noSingleLineComments: Boolean
   noCollapseCommentsPosts: Boolean
   noCollapseCommentsFrontpage: Boolean
+  justifiedText: Boolean
   hideCommunitySection: Boolean
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsInput
   showCommunityInRecentDiscussion: Boolean
@@ -10398,6 +10405,7 @@ input UpdateUserDataInput {
   noSingleLineComments: Boolean
   noCollapseCommentsPosts: Boolean
   noCollapseCommentsFrontpage: Boolean
+  justifiedText: Boolean
   hideCommunitySection: Boolean
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsInput
   showCommunityInRecentDiscussion: Boolean

@@ -4,8 +4,6 @@ import moment from "moment"
 import { TupleSet, UnionOf } from './utils/typeGuardUtils';
 import { memoizeWithExpiration } from './utils/memoizeWithExpiration';
 import { isDevelopment } from './executionEnvironment'; 
-import type { ForumTypeString } from './instanceSettings';
-import { isHomeRoute } from './routeChecks';
 
 /* 
 NOTES FOR REVIEW ENDING
@@ -185,12 +183,6 @@ export function reviewIsActive(): boolean {
 
 const reviewLibraryPhases = new TupleSet(['NOMINATIONS', 'REVIEWS', 'VOTING'] as const);
 export type ReviewLibraryPhase = UnionOf<typeof reviewLibraryPhases>;
-
-export function getReviewLibraryPhase(pathname: string, forumType: ForumTypeString): ReviewLibraryPhase | null {
-  if (forumType !== 'LessWrong' || !isHomeRoute(pathname, forumType)) return null;
-  const phase = getReviewPhase();
-  return reviewLibraryPhases.has(phase) ? phase : null;
-}
 
 export function eligibleToNominate (currentUser: UsersCurrent|DbUser|null) {
   if (!currentUser) return false

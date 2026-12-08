@@ -7,7 +7,7 @@ import { isAnyTest } from '../../lib/executionEnvironment';
 import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
 import { sanitize } from "@/lib/utils/sanitize";
 import { filterWhereFieldsNotNull } from '../../lib/utils/typeGuardUtils';
-import { getMarkdownIt, getMarkdownItNoMathjax } from '@/lib/utils/markdownItPlugins';
+import { getMarkdownIt, getMarkdownItForEditorImport, getMarkdownItNoMathjax } from '@/lib/utils/markdownItPlugins';
 import { formatMathToken } from '@/lib/utils/mathTokens';
 import type { Cheerio, CheerioAPI, Element as CheerioElement } from 'cheerio';
 import type { DataNode } from 'domhandler';
@@ -25,6 +25,7 @@ import { type LiteElement } from 'mathjax-full/js/adaptors/lite/Element';
 // unhandled.
 import 'mathjax-full/js/util/entities/all.js';
 import IframeWidgetSrcdocs from '@/server/collections/iframeWidgetSrcdocs/collection';
+import { formatWidgetFenceInfo, getIframeWidgetApiVersionFromAttributes, getIframeWidgetHtmlAttributes, getIframeWidgetLayoutFromAttributes } from '@/lib/lexical/iframeWidgetLayout';
 import { ServerSafeNode } from '@/lib/domParser';
 import {
   formatMentionToken,
@@ -153,9 +154,14 @@ function isLexicalIframeWidgetElement(node: Node): node is Element {
 }
 
 function iframeWidgetElementToMarkdown(element: Element): string {
-  const widgetId = element.getAttribute('data-widget-id') ?? '';
+  const getAttribute = (name: string) => element.getAttribute(name);
+  const fenceInfo = formatWidgetFenceInfo({
+    widgetId: element.getAttribute('data-widget-id') ?? '',
+    layout: getIframeWidgetLayoutFromAttributes(getAttribute),
+    apiVersion: getIframeWidgetApiVersionFromAttributes(getAttribute),
+  });
   const widgetMarkup = element.getAttribute('srcdoc') ?? '';
-  return `\n\n\`\`\`widget[${widgetId}]\n${widgetMarkup}\n\`\`\`\n\n`;
+  return `\n\n\`\`\`${fenceInfo}\n${widgetMarkup}\n\`\`\`\n\n`;
 }
 
 // Strip the srcdoc attribute from iframe widgets. Iframe-widget srcdocs contain HTML
@@ -1016,6 +1022,11 @@ export function markdownToHtml(markdown: string, options?: {
   }
 }
 
+function markdownToLexicalHtml(markdown: string): string {
+  const renderedMarkdown = getMarkdownItForEditorImport().render(markdown, {docId: randomId()})
+  return trimLeadingAndTrailingWhiteSpace(renderedMarkdown)
+}
+
 async function ckEditorMarkupToHtml(markup: string, context: ResolverContext, skipMathjax?: boolean): Promise<string> {
   // Sanitized CKEditor markup is just html
   const html = sanitize(markup)
@@ -1094,9 +1105,14 @@ export async function extractAndReplaceIframeWidgets(html: string, revisionId: s
       html: srcdoc,
     });
 
+    const getAttribute = (name: string) => iframe.attr(name);
     const replacementDiv = $('<div></div>')
       .addClass('iframe-widget')
-      .attr('data-iframe-widget-id', srcdocId);
+      .attr('data-iframe-widget-id', srcdocId)
+      .attr(getIframeWidgetHtmlAttributes(
+        getIframeWidgetLayoutFromAttributes(getAttribute),
+        getIframeWidgetApiVersionFromAttributes(getAttribute),
+      ));
     iframe.replaceWith(replacementDiv);
   });
 
@@ -1134,6 +1150,19 @@ export async function dataToHTML(data: AnyBecauseTodo, type: string, context: Re
       return markdownToHtml(data, { skipMathjax: options?.skipMathjax })
     default: throw new Error(`Unrecognized format: ${type}`);
   }
+}
+
+/**
+ * HTML for importing into the Lexical editor. Math is never pre-rendered:
+ * `MathNode.importDOM` reads TeX source from `math-tex` elements, and drops
+ * MathJax's output for math that isn't in one (markdown math, bare delimiters
+ * in HTML).
+ */
+export async function dataToLexicalHtml(data: AnyBecauseTodo, type: string, context: ResolverContext) {
+  if (type === "markdown") {
+    return markdownToLexicalHtml(data)
+  }
+  return dataToHTML(data, type, context, { skipMathjax: true })
 }
 
 export function dataToMarkdown(data: AnyBecauseTodo, type: string) {

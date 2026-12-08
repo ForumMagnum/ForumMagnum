@@ -3405,6 +3405,7 @@ CREATE TABLE "Users" (
   "noSingleLineComments" BOOL NOT NULL DEFAULT FALSE,
   "noCollapseCommentsPosts" BOOL NOT NULL DEFAULT FALSE,
   "noCollapseCommentsFrontpage" BOOL NOT NULL DEFAULT FALSE,
+  "justifiedText" BOOL NOT NULL DEFAULT FALSE,
   "hideCommunitySection" BOOL NOT NULL DEFAULT FALSE,
   "expandedFrontpageSections" JSONB,
   "showCommunityInRecentDiscussion" BOOL NOT NULL DEFAULT FALSE,

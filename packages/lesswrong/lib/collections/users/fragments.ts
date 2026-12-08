@@ -189,6 +189,7 @@ export const UsersCurrent = gql(`
     noCollapseCommentsFrontpage
     noCollapseCommentsPosts
     noSingleLineComments
+    justifiedText
     showCommunityInRecentDiscussion
     karmaChangeNotifierSettings
     karmaChangeLastOpened
@@ -471,6 +472,7 @@ export const UsersEdit = gql(`
     noCollapseCommentsPosts
     noCollapseCommentsFrontpage
     noSingleLineComments
+    justifiedText
     hideCommunitySection
     showCommunityInRecentDiscussion
     beta

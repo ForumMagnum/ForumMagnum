@@ -1,3 +1,4 @@
+import { captureException } from "@/lib/sentryWrapper";
 import Users from "../../server/collections/users/collection";
 import { randomId } from "../../lib/random";
 import { UpdateCallbackProperties } from "../mutationCallbacks";
@@ -149,11 +150,21 @@ const removeCrosspost = async <T extends Crosspost>(context: ResolverContext, po
   });
 }
 
+interface CrosspostUpdateResult {
+  data: UpdatePostDataInput,
+  crosspostUpdateWarning: string | null,
+}
+
+const getCrosspostUpdateWarning = (error: unknown) => {
+  const reason = error instanceof Error ? error.message : String(error);
+  return `Your changes were saved, but the crossposted copy was not updated: ${reason}. Saving again will retry.`;
+}
+
 export const handleCrosspostUpdate = async (
   context: ResolverContext,
   data: UpdatePostDataInput,
   {oldDocument, newDocument, currentUser}: UpdateCallbackProperties<"Posts">
-): Promise<UpdatePostDataInput> => {
+): Promise<CrosspostUpdateResult> => {
   const {userId, fmCrosspost} = newDocument;
   const shouldRemoveCrosspost =
     (oldDocument.fmCrosspost && data.fmCrosspost === null) ||
@@ -162,10 +173,10 @@ export const handleCrosspostUpdate = async (
     await removeCrosspost(context, newDocument);
   }
   if (!fmCrosspost?.isCrosspost) {
-    return data;
+    return { data, crosspostUpdateWarning: null };
   }
   if (!fmCrosspost?.hostedHere) {
-    return data;
+    return { data, crosspostUpdateWarning: null };
   }
 
   if (fmCrosspost.foreignPostId) {
@@ -187,24 +198,37 @@ export const handleCrosspostUpdate = async (
       (data as AnyBecauseHard).contents_latest ??
       newDocument.contents_latest ??
       oldDocument.contents_latest;
-    await updateCrosspost(context, fmCrosspost.foreignPostId, latestRevisionId, denormalizedData);
+    try {
+      await updateCrosspost(context, fmCrosspost.foreignPostId, latestRevisionId, denormalizedData);
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error("Failed to update crosspost; saving the local edit anyway:", error);
+      captureException(error);
+      return { data, crosspostUpdateWarning: getCrosspostUpdateWarning(error) };
+    }
     // TODO-HACK: Drafts are very bad news for crossposts, so we will unlink in
     // such cases. See sad message to users in ForeignCrosspostEditForm.tsx.
     if (newDocument.draft && !oldDocument.draft) {
       return {
-        ...data,
-        fmCrosspost: {
-          ...fmCrosspost,
-          foreignPostId: null,
+        data: {
+          ...data,
+          fmCrosspost: {
+            ...fmCrosspost,
+            foreignPostId: null,
+          },
         },
-      }
+        crosspostUpdateWarning: null,
+      };
     }
-    return data;
+    return { data, crosspostUpdateWarning: null };
   }
 
   const fmCrosspostData = await performCrosspost(context, data, newDocument);
   return {
-    ...data,
-    fmCrosspost: fmCrosspostData,
+    data: {
+      ...data,
+      fmCrosspost: fmCrosspostData,
+    },
+    crosspostUpdateWarning: null,
   };
 }

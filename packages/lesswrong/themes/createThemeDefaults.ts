@@ -180,7 +180,7 @@ export const defaultTypography = (palette: ThemePalette, forumType: ForumTypeStr
   blockquote: {
     fontWeight: 400,
     paddingTop: 16,
-    paddingRight: 16,
+    paddingRight: 0,
     paddingBottom: 16,
     paddingLeft: 16,
     borderLeft: `solid 3px ${palette.grey[300]}`,
@@ -189,7 +189,7 @@ export const defaultTypography = (palette: ThemePalette, forumType: ForumTypeStr
   commentBlockquote: {
     fontWeight: 400,
     paddingTop: 8,
-    paddingRight: 24,
+    paddingRight: 0,
     paddingBottom: 8,
     paddingLeft: 16,
     borderLeft: `solid 3px ${palette.grey[300]}`,
