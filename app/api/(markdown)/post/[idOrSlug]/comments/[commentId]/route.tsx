@@ -1,4 +1,4 @@
-import { findPostByIdOrSlug, isWebLinksRequest } from "@/server/markdownApi/apiUtil";
+import { findPostByIdOrSlug, getMarkdownPurpose } from "@/server/markdownApi/apiUtil";
 import { markdownClasses, markdownResponse } from "@/server/markdownApi/markdownResponse";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { runQuery } from "@/server/vulcan-lib/query";
@@ -26,7 +26,8 @@ export async function GET(req: NextRequest, {
   if (!idOrSlug) return new Response("No post ID or slug provided", { status: 400 });
   if (!commentId) return new Response("No comment ID provided", { status: 400 });
 
-  const webLinks = isWebLinksRequest(req);
+  const purpose = getMarkdownPurpose(req);
+  const webLinks = purpose === "forCopying";
   const resolverContext = await getContextFromReqAndRes({ req });
   const rawPost = await findPostByIdOrSlug(idOrSlug, resolverContext);
   if (!rawPost) {
@@ -46,19 +47,19 @@ export async function GET(req: NextRequest, {
   return await markdownResponse(
     <div>
       <div className={markdownClasses.title}>Comment on {rawPost.title}</div>
-      {!webLinks && <div>
+      {purpose === "agent" && <div>
         Full comments page:{" "}
         <a href={`/api/post/${rawPost.slug}/comments`}>{`/api/post/${rawPost.slug}/comments`}</a>
       </div>}
       <MarkdownCommentsList
         comments={[comment]}
         includeReactionUsers={true}
-        forCopying={webLinks}
+        purpose={purpose}
         markdownRouteBase={`/api/post/${rawPost.slug}/comments`}
         htmlRouteBase={`/posts/${rawPost._id}/${rawPost.slug}/comment`}
       />
     </div>,
     resolverContext.forumType,
-    { forCopying: webLinks },
+    { purpose },
   );
 }

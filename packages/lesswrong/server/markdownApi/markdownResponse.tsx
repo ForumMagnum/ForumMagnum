@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { siteUrlSetting } from "@/lib/instanceSettings";
 import { combineUrls } from "@/lib/vulcan-lib/utils";
 import { makeMarkdownLinksAbsolute } from "./markdownLinks";
+import type { MarkdownPurpose } from "./apiUtil";
 
 export const markdownClasses: Record<string, string> = {
   title: "markdown-title",
@@ -17,32 +18,28 @@ export const markdownClasses: Record<string, string> = {
  * should not use any classes except those in `markdownClasses`.
  */
 export async function markdownResponse(reactTree: React.ReactNode, forumType: ForumTypeString, options?: {
-  /**
-   * Markdown that a user will copy elsewhere (eg the "Copy Markdown" menu
-   * item): make root-relative links absolute, and omit the markdown API
-   * navigation footer that's meant for AI agents
-   */
-  forCopying?: boolean
+  purpose?: MarkdownPurpose
 }): Promise<Response> {
-  const output = options?.forCopying
-    ? makeMarkdownLinksAbsolute(await renderReactTreeToMarkdown(reactTree), forumType)
-    : await renderReactToMarkdown(reactTree, forumType);
-  return new NextResponse(output, { status: 200 });
+  const markdown = await renderReactToMarkdown(reactTree, forumType, options?.purpose);
+  return new NextResponse(markdown, { status: 200 });
 }
 
-async function renderReactTreeToMarkdown(reactTree: React.ReactNode): Promise<string> {
-  const html = await renderToString(<div>{reactTree}</div>);
-  return htmlToMarkdown(html);
-}
-
-export async function renderReactToMarkdown(reactTree: React.ReactNode, forumType: ForumTypeString): Promise<string> {
-  return await renderReactTreeToMarkdown(<div>
+export async function renderReactToMarkdown(
+  reactTree: React.ReactNode,
+  forumType: ForumTypeString,
+  purpose: MarkdownPurpose = "agent",
+): Promise<string> {
+  const html = await renderToString(<div>
     <div>{reactTree}</div>
 
-    <h3>Navigation</h3>
-    <ul>
-      <li><a href={`${combineUrls(siteUrlSetting.get(forumType), "/api/home")}`}>Front page</a></li>
-      <li><a href={`${combineUrls(siteUrlSetting.get(forumType), "/api/SKILL.md")}`}>Markdown API documentation</a></li>
-    </ul>
-  </div>);
+    {purpose === "agent" && <>
+      <h3>Navigation</h3>
+      <ul>
+        <li><a href={`${combineUrls(siteUrlSetting.get(forumType), "/api/home")}`}>Front page</a></li>
+        <li><a href={`${combineUrls(siteUrlSetting.get(forumType), "/api/SKILL.md")}`}>Markdown API documentation</a></li>
+      </ul>
+    </>}
+  </div>)
+  const markdown = htmlToMarkdown(html);
+  return purpose === "forCopying" ? makeMarkdownLinksAbsolute(markdown, forumType) : markdown;
 }
