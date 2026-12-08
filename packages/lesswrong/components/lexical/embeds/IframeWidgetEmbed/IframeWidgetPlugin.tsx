@@ -358,6 +358,12 @@ function usePositionTracking(
   return { positions, remeasure: measure };
 }
 
+/** A drag of one of a widget's edges that's in progress, and the layout it has got the widget to so far. */
+interface WidgetResizeDrag {
+  edge: WidgetEdge;
+  layout: IframeWidgetLayout;
+}
+
 /**
  * Resizing a widget by dragging one of its edges. While the drag is in
  * progress the new layout is shown by setting it on the widget's DOM element
@@ -371,7 +377,7 @@ function useWidgetResizeGesture({ editor, nodeKey, layout, onCommit, remeasure }
   onCommit: (layout: IframeWidgetLayout) => boolean;
   remeasure: () => void;
 }) {
-  const [previewLayout, setPreviewLayout] = useState<IframeWidgetLayout | null>(null);
+  const [drag, setDrag] = useState<WidgetResizeDrag | null>(null);
 
   const start = useCallback((edge: WidgetEdge, event: React.PointerEvent<HTMLElement>) => {
     const widgetElement = editor.getElementByKey(nodeKey);
@@ -387,11 +393,11 @@ function useWidgetResizeGesture({ editor, nodeKey, layout, onCommit, remeasure }
     trackPointerDrag(event, {
       onMove: (moveEvent) => {
         draggedLayout = getLayoutForEdgeDrag(edge, moveEvent.clientX, getContentBoxExtent(rootElement));
-        setPreviewLayout(draggedLayout);
+        setDrag({ edge, layout: draggedLayout });
         showLayout(draggedLayout);
       },
       onEnd: (released) => {
-        setPreviewLayout(null);
+        setDrag(null);
         const committed = released && !isSameLayout(draggedLayout, layout) && onCommit(draggedLayout);
         if (!committed) {
           showLayout(layout);
@@ -400,7 +406,7 @@ function useWidgetResizeGesture({ editor, nodeKey, layout, onCommit, remeasure }
     });
   }, [editor, nodeKey, layout, onCommit, remeasure]);
 
-  return { previewLayout, start };
+  return { drag, start };
 }
 
 /**
@@ -579,7 +585,13 @@ const IframeWidgetOverlay = React.memo(function IframeWidgetOverlay({
 
   const canChangeLayout = isEditable && state.canBeFloated;
   const resizableEdges = canChangeLayout ? getResizableEdges(state.layout, position.isFloated) : [];
-  const isDragging = !!resizeGesture.previewLayout || !!moveGesture.indicator;
+  // A drag ends when its handle is removed, so the handle being dragged stays
+  // for as long as the drag does. Otherwise it would go as soon as the drag
+  // stopped the widget being floated, which dragging it out to full width does:
+  // `position.isFloated` follows the layout that the drag is showing, while
+  // `state.layout` is still the one from before it.
+  const shownResizeHandles = resizeGesture.drag ? [resizeGesture.drag.edge] : resizableEdges;
+  const isDragging = !!resizeGesture.drag || !!moveGesture.indicator;
 
   return <>
     <div
@@ -610,16 +622,16 @@ const IframeWidgetOverlay = React.memo(function IframeWidgetOverlay({
         )}
         <ToggleButton viewMode="preview" onClick={handleToggleClick} className={classes.controlButton} />
       </div>
-      {resizableEdges.map((edge) => (
+      {shownResizeHandles.map((edge) => (
         <div
           key={edge}
           className={classNames(classes.resizeHandle, edge === 'left' ? classes.resizeHandleLeft : classes.resizeHandleRight)}
           onPointerDown={(event) => resizeGesture.start(edge, event)}
         />
       ))}
-      {resizeGesture.previewLayout && (
+      {resizeGesture.drag && (
         <div className={classes.resizeLabel}>
-          {isFloatWidth(resizeGesture.previewLayout.width) ? `${resizeGesture.previewLayout.width}%` : 'Full width'}
+          {isFloatWidth(resizeGesture.drag.layout.width) ? `${resizeGesture.drag.layout.width}%` : 'Full width'}
         </div>
       )}
       {srcdoc ? (

@@ -77,14 +77,16 @@ export function getDropTarget(blocks: HTMLElement[], pointerY: number): WidgetDr
 /**
  * Follows the pointer from a press on a drag handle until the drag ends.
  * `onEnd` is told whether the pointer was released, as opposed to the drag
- * being cancelled (by the Escape key, or by the browser).
+ * being cancelled (by the Escape key, by the browser, or by the handle being
+ * taken off the page, after which it gets no more of the pointer's events).
  */
 export function trackPointerDrag(
   pressEvent: React.PointerEvent<HTMLElement>,
   { onMove, onEnd }: { onMove: (event: PointerEvent) => void, onEnd: (released: boolean) => void },
 ): void {
   const handle = pressEvent.currentTarget;
-  handle.setPointerCapture(pressEvent.pointerId);
+  const { pointerId } = pressEvent;
+  handle.setPointerCapture(pointerId);
   const drag = new AbortController();
   const end = (released: boolean) => {
     drag.abort();
@@ -93,6 +95,13 @@ export function trackPointerDrag(
   handle.addEventListener('pointermove', onMove, { signal: drag.signal });
   handle.addEventListener('pointerup', () => end(true), { signal: drag.signal });
   handle.addEventListener('pointercancel', () => end(false), { signal: drag.signal });
+  // When the handle is removed, this is fired at the document rather than at
+  // the handle. After a release it comes too late to be heard here.
+  handle.ownerDocument.addEventListener('lostpointercapture', (captureEvent) => {
+    if (captureEvent.pointerId === pointerId) {
+      end(false);
+    }
+  }, { signal: drag.signal });
   window.addEventListener('keydown', (keyEvent) => {
     if (keyEvent.key === 'Escape') {
       keyEvent.preventDefault();
