@@ -40,10 +40,7 @@ const styles = defineStyles("TabNavigationMenu", (theme: ThemeType) => ({
     divider: {
       width: 50,
       borderBottom: theme.palette.border.normal,
-      ...(theme.dark && {
-        color: theme.palette.text.bannerAdOverlay,
-        background: theme.palette.text.bannerAdOverlay,
-      }),
+      background: `light-dark(transparent,${theme.palette.text.bannerAdOverlay})`,
       marginBottom: 20,
       marginLeft: 16 + (iconWidth + 16) - 2,
       marginTop: 12,

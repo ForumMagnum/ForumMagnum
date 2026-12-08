@@ -1,3 +1,6 @@
 
-export function initReCaptcha() {
+export async function initReCaptcha() {
+}
+
+export async function requestReCaptcha() {
 }

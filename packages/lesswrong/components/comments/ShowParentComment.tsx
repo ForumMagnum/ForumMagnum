@@ -1,7 +1,7 @@
 import React from 'react';
 import SubdirectoryArrowLeft from '@/lib/vendor/@material-ui/icons/src/SubdirectoryArrowLeft';
 import classNames from 'classnames';
-import { legacyBreakpoints } from '../../lib/utils/theme';
+import { breakpoints } from '@/lib/breakpoints';
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -37,7 +37,7 @@ const styles = defineStyles('ShowParentComment', (theme: ThemeType) => ({
   usernameSpacing: { // UNUSED
     paddingRight: 1,
     color: theme.palette.icon.dim5,
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       padding: "0 10px",
     }
   },

@@ -17,6 +17,7 @@ import { Typography } from "../common/Typography";
 import EAButton from "../ea-forum/EAButton";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("NewConversationDialog", (theme: ThemeType) => ({
   paper: {
@@ -59,7 +60,7 @@ const styles = defineStyles("NewConversationDialog", (theme: ThemeType) => ({
     marginBottom: 15,
     gap: "16px",
     padding: "0px 20px",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       marginBottom: 12,
     },
   },
@@ -114,7 +115,7 @@ const styles = defineStyles("NewConversationDialog", (theme: ThemeType) => ({
     },
   },
   searchHelp: {
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },

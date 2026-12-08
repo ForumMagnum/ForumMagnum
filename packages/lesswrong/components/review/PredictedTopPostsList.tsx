@@ -11,6 +11,7 @@ import PostsItem from '../posts/PostsItem';
 import ContentStyles from '../common/ContentStyles';
 import Loading from '@/components/vulcan-core/Loading';
 import ErrorMessage from '../common/ErrorMessage';
+import { breakpoints } from '@/lib/breakpoints';
 
 const gridTemplateColumns = { gridTemplateColumns: '45px minmax(200px, 1fr)' };
 
@@ -33,7 +34,7 @@ const styles = defineStyles('PredictedTopPostsList', (theme: ThemeType) => ({
     alignItems: 'center',
     paddingRight: 16,
     paddingLeft: 16,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       paddingRight: 0,
       paddingLeft: 0,
     },
@@ -41,7 +42,7 @@ const styles = defineStyles('PredictedTopPostsList', (theme: ThemeType) => ({
     ...theme.typography.body2,
   },
   intro: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginLeft: 45,
       marginBottom: 30,
     },
@@ -96,7 +97,7 @@ const PostsList = ({ posts }: { posts: PostsListWithVotes[] }) => {
               <div className={classes.prob}>{Math.round(p.annualReviewMarketProbability * 100)}%</div>
             )}
           </LWTooltip>
-          <PostsItem post={p} index={i} showKarma={true} showIcons={false} dense={true} showCommentsIcon={false} showPersonalIcon={false} />
+          <PostsItem post={p} index={i} showKarma={true} showIcons={false} dense={true} showCommentsIcon={false} />
         </React.Fragment>
       ))}
     </>

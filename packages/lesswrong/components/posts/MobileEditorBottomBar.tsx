@@ -11,6 +11,7 @@ import { InlineCommentsPanelContext, EditorUserModeContext } from "../common/sha
 import { getAvailableEditorModes, editorModeLabels } from "../editor/lexicalPlugins/suggestions/EditorUserMode";
 import { useRapidPostingConfirmation } from "./useRapidPostingConfirmation";
 import { useNavigate } from "@/lib/routeUtil";
+import { breakpoints } from "@/lib/breakpoints";
 
 type SidebarMode = "publish" | "settings" | "sharing";
 
@@ -32,7 +33,7 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     background: theme.palette.panelBackground.default,
     borderTop: theme.palette.greyBorder("1px", 0.12),
     zIndex: theme.zIndexes.header - 1,
-    [theme.breakpoints.up("md")]: {
+    [breakpoints.up("md")]: {
       display: "none",
     },
   },
@@ -179,7 +180,7 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     opacity: 0,
     transition: "opacity 0.3s ease-in-out",
     pointerEvents: "none",
-    [theme.breakpoints.up("lg")]: {
+    [breakpoints.up("lg")]: {
       display: "none",
     },
   },
@@ -204,7 +205,7 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     transition: "transform 0.3s ease-out",
     zIndex: theme.zIndexes.drawer + 1,
     paddingBottom: "env(safe-area-inset-bottom, 0px)",
-    [theme.breakpoints.up("lg")]: {
+    [breakpoints.up("lg")]: {
       display: "none",
     },
   },
@@ -308,6 +309,8 @@ interface MobileEditorBottomBarProps {
   addOnSuccessCallbackCustom: AddOnSuccessCallback<PostsEditMutationFragment>;
   addOnSubmitCallbackModerationGuidelines: AddOnSubmitCallback<PostsEditMutationFragment>;
   addOnSuccessCallbackModerationGuidelines: AddOnSuccessCallback<PostsEditMutationFragment>;
+  isMajorUpdate: boolean;
+  setIsMajorUpdate: (isMajorUpdate: boolean) => void;
 }
 
 const MobileEditorBottomBar = ({
@@ -323,6 +326,8 @@ const MobileEditorBottomBar = ({
   addOnSuccessCallbackCustom,
   addOnSubmitCallbackModerationGuidelines,
   addOnSuccessCallbackModerationGuidelines,
+  isMajorUpdate,
+  setIsMajorUpdate,
 }: MobileEditorBottomBarProps) => {
   const classes = useStyles(styles);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -545,6 +550,8 @@ const MobileEditorBottomBar = ({
             addOnSuccessCallbackCustom={addOnSuccessCallbackCustom}
             addOnSubmitCallbackModerationGuidelines={addOnSubmitCallbackModerationGuidelines}
             addOnSuccessCallbackModerationGuidelines={addOnSuccessCallbackModerationGuidelines}
+            isMajorUpdate={isMajorUpdate}
+            setIsMajorUpdate={setIsMajorUpdate}
           />
         </div>
       </div>

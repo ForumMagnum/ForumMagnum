@@ -9,6 +9,7 @@ import LWTooltip from "../common/LWTooltip";
 import { MenuItem } from "../common/Menus";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("EditorTopBar", (theme: ThemeType) => ({
   editorTopBar: {
@@ -34,7 +35,7 @@ const styles = defineStyles("EditorTopBar", (theme: ThemeType) => ({
     '&:hover': {
       background: "unset"
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     }
   },

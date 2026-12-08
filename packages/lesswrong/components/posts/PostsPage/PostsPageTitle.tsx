@@ -7,6 +7,7 @@ import classNames from 'classnames';
 import { Typography } from "../../common/Typography";
 import ForumIcon from "../../common/ForumIcon";
 import LWTooltip from "../../common/LWTooltip";
+import { breakpoints } from "@/lib/breakpoints";
 
 export const LW_POST_TITLE_FONT_SIZE = "3.75rem";
 
@@ -19,12 +20,12 @@ export const postPageTitleStyles = (theme: ThemeType) => ({
   marginBottom: 0,
   color: theme.palette.text.primary,
   textWrap: "balance",
-  [theme.breakpoints.down('sm')]: {
+  [breakpoints.down('sm')]: {
     fontSize: '3.5rem',
   },
   fontSize: LW_POST_TITLE_FONT_SIZE,
   lineHeight: '1.1',
-  [theme.breakpoints.down('xs')]: {
+  [breakpoints.down('xs')]: {
     fontSize: '2.5rem',
   },
 })

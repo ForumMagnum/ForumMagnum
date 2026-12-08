@@ -11,6 +11,7 @@ import { MenuItem } from "../common/Menus";
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { gql } from "@/lib/generated/gql-codegen";
+import { breakpoints } from "@/lib/breakpoints";
 
 const PodcastEpisodeFullMultiQuery = gql(`
   query multiPodcastEpisodePodcastEpisodeInputQuery($selector: PodcastEpisodeSelector, $limit: Int, $enableTotal: Boolean) {
@@ -48,7 +49,7 @@ const styles = defineStyles('PodcastEpisodeInput', (theme: ThemeType) => ({
   podcastEpisodeName: {
     fontSize: "15px",
     width: 350,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "calc(100% - 30px)", // leaving 30px so that the "clear" button for select forms has room
     },
   }

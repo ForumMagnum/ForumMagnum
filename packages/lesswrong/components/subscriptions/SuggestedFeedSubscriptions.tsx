@@ -22,6 +22,7 @@ import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_SUBSCRIBED_FEED_SUGGESTED_USERS } from '@/lib/cookies/cookies';
 import moment from 'moment';
 import LWTooltip from '../common/LWTooltip';
+import { breakpoints } from '@/lib/breakpoints';
 
 const INITIAL_USERS_TO_SHOW_DESKTOP = 4;
 const INITIAL_USERS_TO_SHOW_MOBILE = 2;
@@ -77,7 +78,7 @@ const styles = defineStyles("SuggestedFeedSubscriptions", (theme: ThemeType) => 
     display: "grid",
     gridTemplateColumns: "repeat(2, 1fr)",
     gap: 4,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       gridTemplateColumns: "1fr",
       gap: 8,
       justifyItems: "center",

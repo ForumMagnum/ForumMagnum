@@ -46,9 +46,10 @@ import { updateNotification } from "../collections/notifications/mutations";
 import { EmailCuratedAuthors } from "../emailComponents/EmailCuratedAuthors";
 import { EventUpdatedEmail } from "../emailComponents/EventUpdatedEmail";
 import { backgroundTask } from "../utils/backgroundTask";
-import { createAutomatedContentEvaluation } from "../collections/automatedContentEvaluations/helpers";
+import { createAutomatedContentEvaluation, rejectionWasReversedByModerator } from "../collections/automatedContentEvaluations/helpers";
 import CurationEmails from "../collections/curationEmails/collection";
 import { maybeAutoFrontpagePost } from "../frontpageClassifier/predictions";
+import { escapeHtml } from "@/lib/utils/sanitize";
 
 
 /** Create notifications for a new post being published */
@@ -159,7 +160,7 @@ const utils = {
         // "fromNow" makes for a more human readable "how long till I can comment/post?".
         // moment.relativeTimeThreshold ensures that it doesn't appreviate unhelpfully to "now"
         moment.relativeTimeThreshold('ss', 0);
-        throw new Error(`Rate limit: You cannot post for ${moment(nextEligible).fromNow()}, until ${nextEligible}`);
+        throw new Error(`Rate limit: You cannot post for ${moment(nextEligible).fromNow(true)}, until ${nextEligible}`);
       }
     }
   },
@@ -755,7 +756,7 @@ export async function sendRejectionPM({ post, currentUser, context }: {post: DbP
   const { Users, Posts } = context;
   const postUser = await Users.findOne({_id: post.userId});
 
-  const rejectedContentLink = `<span>post, <a href="https://lesswrong.com/posts/${post._id}/${post.slug}">${post.title}</a></span>`
+  const rejectedContentLink = `<span>post, <a href="https://lesswrong.com/posts/${post._id}/${post.slug}">${escapeHtml(post.title)}</a></span>`
 
   let messageContents = getRejectionMessage(rejectedContentLink, post.rejectedReason)
 
@@ -1029,7 +1030,7 @@ export async function maybeCreateAutomatedContentEvaluation(post: DbPost, oldPos
   if (shouldPerformAutomatedContentEvaluationOnPost(post, oldPost, context)) {
     const revision = await getLatestContentsRevision(post, context);
     if (revision) {
-      await createAutomatedContentEvaluation(revision, context, { autoreject: true });
+      await createAutomatedContentEvaluation(revision, context, { autoreject: !rejectionWasReversedByModerator(post) });
     }
   }
 }

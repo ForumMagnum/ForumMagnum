@@ -27,6 +27,7 @@ import ReadTime from "./ReadTime";
 import { CommentsLink } from './CommentsLink';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const SECONDARY_SPACING = 20;
 
@@ -45,7 +46,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
     textAlign: 'center',
     fontSize: 42,
     position: "relative",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       position: 'relative',
       top: 'auto',
       left: 'auto'
@@ -71,7 +72,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
     columnGap: SECONDARY_SPACING,
     rowGap: '10px',
     flexWrap: 'wrap',
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       justifyContent: 'flex-start'
     }
   },
@@ -110,7 +111,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
   },
   feedName: {
     fontSize: theme.typography.body2.fontSize,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },
@@ -136,7 +137,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
   headerFooter: { 
     display: 'flex',
     justifyContent: 'space-between',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexDirection: 'column',
     },
     marginTop: 8,
@@ -211,7 +212,7 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
             <ReadTime post={post} dialogueResponses={dialogueResponses} />
           </>
         }
-        <AudioToggle post={post} toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} />
+        <AudioToggle toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} />
         {post.isEvent && <GroupLinks document={post} noMargin />}
         {answersNode}
         {!post.shortform &&
@@ -245,7 +246,7 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
         <div className={classes.authorAndSecondaryInfo}>
           <div className={classes.authorInfo}>
             <div className={classes.authors}>
-              <PostsAuthors post={post} pageSectionContext="post_header" />
+              <PostsAuthors post={post} />
             </div>
             {rssFeedSource && rssFeedSource.user &&
               <LWTooltip title={`Crossposted from ${feedLinkDomain}`} className={classes.feedName}>

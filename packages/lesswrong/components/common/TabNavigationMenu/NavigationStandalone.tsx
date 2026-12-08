@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import TabNavigationMenu, { TAB_NAVIGATION_MENU_WIDTH } from './TabNavigationMenu';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getCommunityPath } from '@/lib/pathConstants';
+import { breakpoints } from '@/lib/breakpoints';
 
 const ICON_ONLY_NAVIGATION_WIDTH = 64;
 export const ICON_ONLY_NAVIGATION_BREAKPOINT = 1424;
@@ -11,7 +12,7 @@ export const ICON_ONLY_NAVIGATION_BREAKPOINT = 1424;
 const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
   sidebar: {
     width: TAB_NAVIGATION_MENU_WIDTH,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },
@@ -39,9 +40,9 @@ const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
   },
 }))
 
-const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigationEnabled }: {
+const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigation }: {
   sidebarHidden: boolean,
-  iconOnlyNavigationEnabled?: boolean,
+  iconOnlyNavigation: boolean,
 }) => {
   const classes = useStyles(styles);
   const { location } = useLocation();
@@ -52,16 +53,16 @@ const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigationEnabled }: {
     <Slide slidIn={!sidebarHidden}>
       <div className={classNames(classes.sidebar, {
         [classes.background]: background,
-        [classes.iconOnlySidebar]: iconOnlyNavigationEnabled,
+        [classes.iconOnlySidebar]: iconOnlyNavigation,
       })}>
         <div className={classes.fullNavigation}>
           <TabNavigationMenu
             iconOnlyNavigationEnabled={false}
           />
         </div>
-        {iconOnlyNavigationEnabled && <div className={classes.iconOnlyNavigation}>
+        {iconOnlyNavigation && <div className={classes.iconOnlyNavigation}>
           <TabNavigationMenu
-            iconOnlyNavigationEnabled={iconOnlyNavigationEnabled}
+            iconOnlyNavigationEnabled
           />
         </div>}
       </div>

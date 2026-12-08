@@ -16,6 +16,10 @@ function mkFetch(): { fetchImpl: typeof fetch; calls: RecordedCall[] } {
 }
 
 describe("heartbeat", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it("reports immediately on start", async () => {
     const { fetchImpl, calls } = mkFetch();
     const handle = startHeartbeat({
@@ -84,9 +88,11 @@ describe("heartbeat", () => {
   });
 
   it("swallows fetch errors without throwing", async () => {
+    const networkError = new TypeError("network");
     const failingFetch: typeof fetch = async () => {
-      throw new TypeError("network");
+      throw networkError;
     };
+    const consoleWarn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const handle = startHeartbeat({
       sandboxId: "sbx_e",
       backendBaseUrl: "https://backend.test",
@@ -97,6 +103,8 @@ describe("heartbeat", () => {
     });
     await handle.reportOnce();
     handle.stop();
-    (true as any).should.be.equal(true);
+    const postFailedWarning = ["[heartbeat] post failed:", networkError];
+    const warningsForStartupAndExplicitReports = [postFailedWarning, postFailedWarning];
+    expect(consoleWarn.mock.calls).toEqual(warningsForStartupAndExplicitReports);
   });
 });

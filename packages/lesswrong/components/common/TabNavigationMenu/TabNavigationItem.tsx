@@ -12,6 +12,7 @@ import LWTooltip from "../LWTooltip";
 import { MenuItemLink } from "../Menus";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const iconWidth = 30
 
@@ -35,7 +36,7 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
     width: 190,
   },
   desktopOnly: {
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       display: "none !important",
     },
   },

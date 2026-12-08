@@ -2,6 +2,7 @@ import React from "react";
 import type { FormGroupLayoutProps } from "./FormGroupLayout";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const GAP = 12;
 
@@ -21,7 +22,7 @@ const styles = defineStyles("FormGroupFriendlyUserProfile", (theme: ThemeType) =
     "& > *": {
       flexBasis: "100%",
     },
-    [theme.breakpoints.up("sm")]: {
+    [breakpoints.up("sm")]: {
       "& > .form-component-FormComponentFriendlyTextInput": {
         flexBasis: `calc(50% - ${GAP / 2}px)`,
       },

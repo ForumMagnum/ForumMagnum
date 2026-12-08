@@ -1,3 +1,4 @@
+import uniq from 'lodash/uniq';
 import type { ContentStyleType } from '../common/ContentStylesValues';
 import JargonTooltip from '../jargon/JargonTooltip';
 import InlineReactHoverableHighlight from '../votes/lwReactions/InlineReactHoverableHighlight';
@@ -71,6 +72,12 @@ export interface ContentItemBodyProps {
    * If passed, will invert the colors of the content.
    */
   invertSubstitutionColors?: boolean;
+
+  /**
+   * If passed, paragraphs and list items are set as justified text, unless
+   * the user has turned that off in their settings.
+   */
+  justified?: boolean;
 }
 
 /**
@@ -106,6 +113,7 @@ export type ContentReplacedSubstringComponentInfo = {
   props: AnyBecauseHard
 };
 
-export const addNofollowToHTML = (html: string): string => {
-  return html.replace(/<a /g, '<a rel="nofollow" ')
+export const addNofollowToRel = (rel: string|undefined): string => {
+  const relTokens = rel?.split(/\s+/).filter(Boolean) ?? [];
+  return uniq([...relTokens, 'nofollow']).join(' ');
 }

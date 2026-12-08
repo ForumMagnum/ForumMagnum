@@ -1,7 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
-import { getResponseCounts, isDialogueParticipant } from '../../../lib/collections/posts/helpers';
+import { getResponseCounts, isDialogueParticipant, postGetNarrationRecording, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
 import { commentGetDefaultView, commentIncludedInCounts } from '../../../lib/collections/comments/helpers'
 import { useCurrentUser } from '../../common/withUser';
 import withErrorBoundary from '../../common/withErrorBoundary'
@@ -54,6 +54,9 @@ import AnalyticsInViewTracker from "../../common/AnalyticsInViewTracker";
 import PostsPageQuestionContent from "../../questions/PostsPageQuestionContent";
 import AFUnreviewedCommentCount from "../../alignment-forum/AFUnreviewedCommentCount";
 import CommentsListSection from "../../comments/CommentsListSection";
+import { usePublishedNarrationComments } from "../../narration/narrationComments";
+import NarrationPlayer from "../../narration/NarrationPlayer";
+import { useNarrationPlayerPeek } from "../../narration/useNarrationPlayerPeek";
 import CommentsTableOfContents from "../../comments/CommentsTableOfContents";
 import AttributionInViewTracker from "../../common/AttributionInViewTracker";
 import NotifyMeButton from "../../notifications/NotifyMeButton";
@@ -73,6 +76,7 @@ import { useQuery } from "@/lib/crud/useQuery"
 import { returnIfValidNumber } from '@/lib/utils/typeGuardUtils';
 import { useQueryWithLoadMore } from '@/components/hooks/useQueryWithLoadMore';
 import { CommentsListMultiQuery, postCommentsThreadQuery } from '../queries';
+import { breakpoints } from '@/lib/breakpoints';
 
 const HIDE_TOC_WORDCOUNT_LIMIT = 300
 const MAX_ANSWERS_AND_REPLIES_QUERIED = 10000
@@ -82,12 +86,12 @@ const emptyArray: readonly any[] = [];
 export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   title: {
     marginBottom: 32,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginBottom: 20,
     }
   },
   titleWithMarket: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginBottom: 35,
     }
   },
@@ -115,7 +119,7 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   },
   commentsSection: {
     minHeight: 'calc(70vh - 100px)',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingRight: 0,
       marginLeft: 0
     },
@@ -136,28 +140,28 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   // since the page layout has different paddingTop values for different widths
   headerImageContainer: {
     paddingBottom: 15,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: -12,
       marginLeft: -8,
       marginRight: -8,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: -10,
     }
   },
   // if there is a comment above the image,
   // then we DON'T want to account for those paddingTop values
   headerImageContainerWithComment: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: 10,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 10,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 10,
     }
   },
@@ -194,18 +198,18 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   },
   reserveSpaceForSidenotes: {
     width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    [sidenotesHiddenBreakpoint(theme)]: {
+    [sidenotesHiddenBreakpoint]: {
       width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width: RIGHT_COLUMN_WIDTH_XS,
       },
     },
   },
   reserveSpaceForIcons: {
     width: 0,
-    [theme.breakpoints.up('xs')]: {
+    [breakpoints.up('xs')]: {
       width: RIGHT_COLUMN_WIDTH_XS,
-      [theme.breakpoints.up('sm')]: {
+      [breakpoints.up('sm')]: {
         width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
       },
     },
@@ -294,21 +298,45 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   // Show the podcast player if the user opened it on another post, hide it if they closed it (and by default)
   const [showEmbeddedPlayer, setShowEmbeddedPlayer] = useState(showEmbeddedPlayerCookie);
 
-  const toggleEmbeddedPlayer = useCallback(() => {
-    if (!post || !postHasAudioPlayer(post, forumType)) {
-      return;
-    }
-    const action = showEmbeddedPlayer ? "close" : "open";
-    const newCookieValue = showEmbeddedPlayer ? "false" : "true";
-    captureEvent("toggleAudioPlayer", { action });
-    setCookie(
-      SHOW_PODCAST_PLAYER_COOKIE,
-      newCookieValue, {
+  const setEmbeddedPlayerShown = useCallback((shown: boolean) => {
+    captureEvent("toggleAudioPlayer", { action: shown ? "open" : "close" });
+    setCookie(SHOW_PODCAST_PLAYER_COOKIE, String(shown), { path: "/" });
+    setShowEmbeddedPlayer(shown);
+  }, [captureEvent, setCookie]);
 
-      path: "/"
-    });
-    setShowEmbeddedPlayer(!showEmbeddedPlayer);
-  }, [post, showEmbeddedPlayer, captureEvent, setCookie, forumType]);
+  // The narration player also shows, without having been opened like this,
+  // while the pointer is over the button that opens it or over the player.
+  // Opening it then pins it there, and closing it also ends that.
+  const narrationPlayerPeek = useNarrationPlayerPeek();
+  const stopPeekingAtNarrationPlayer = narrationPlayerPeek.stopPeeking;
+
+  const toggleEmbeddedPlayer = useCallback(() => {
+    setEmbeddedPlayerShown(!showEmbeddedPlayer);
+    stopPeekingAtNarrationPlayer();
+  }, [showEmbeddedPlayer, setEmbeddedPlayerShown, stopPeekingAtNarrationPlayer]);
+
+  const pinNarrationPlayer = useCallback(() => setEmbeddedPlayerShown(true), [setEmbeddedPlayerShown]);
+
+  const closeNarrationPlayer = useCallback(() => {
+    if (showEmbeddedPlayer) {
+      setEmbeddedPlayerShown(false);
+    }
+    stopPeekingAtNarrationPlayer();
+  }, [showEmbeddedPlayer, setEmbeddedPlayerShown, stopPeekingAtNarrationPlayer]);
+
+  // A post with a podcast episode has that episode's player, in its header.
+  // Any other post with audio has Type III Audio's player there, except for
+  // users who have narration: for them it's narrated, by a player that's
+  // fixed to the screen rather than part of the page. Narration is also the
+  // only audio that a shortform container has, and for a post that has a
+  // recording of someone reading it, it takes the place of a podcast
+  // episode's player too.
+  const narrationRecording = postGetNarrationRecording(post);
+  const hasNarration = userCanListenToNarration(currentUser, post, !!narrationRecording, forumType);
+  const hasAudioPlayer = hasNarration || !!postHasAudioPlayer(post, forumType);
+  // Whether the post has a recording, which is what the player would play,
+  // isn't known until the whole post has loaded.
+  const showNarrationPlayer = (showEmbeddedPlayer || narrationPlayerPeek.isPeeking) && !preview && hasNarration && !!fullPost;
 
   const getSequenceId = () => {
     return sequenceIdFromUrl || fullPost?.canonicalSequenceId || null;
@@ -507,6 +535,8 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   const { commentCount: totalComments } = getResponseCounts({ post, answers, forumType })
   const commentTree = useMemo(() => unflattenComments(comments ?? []), [comments]);
   const answersTree = useMemo(() => unflattenComments(answersAndReplies ?? []), [answersAndReplies]);
+  const answersThenComments = useMemo(() => [...answersTree, ...commentTree], [answersTree, commentTree]);
+  usePublishedNarrationComments(answersThenComments);
   const answerCount = post.question ? answersTree.length : undefined;
 
   // Hide the table of contents on questions that are foreign crossposts
@@ -571,7 +601,18 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
             showEmbeddedPlayer={showEmbeddedPlayer}
             dialogueResponses={debateResponses}
             answerCount={answerCount}
-            toggleEmbeddedPlayer={toggleEmbeddedPlayer}
+            toggleEmbeddedPlayer={hasAudioPlayer ? toggleEmbeddedPlayer : undefined}
+            audioTogglePeekHandlers={hasNarration ? narrationPlayerPeek.buttonHandlers : null}
+            narrationPlayer={showNarrationPlayer && <NarrationPlayer
+              key={post._id}
+              postId={post._id}
+              postHasBody={!!htmlWithAnchors}
+              recording={narrationRecording}
+              isPinned={showEmbeddedPlayer}
+              onPin={pinNarrationPlayer}
+              onClose={closeNarrationPlayer}
+              peekHandlers={narrationPlayerPeek.playerHandlers}
+            />}
             annualReviewMarketInfo={marketInfo}
             showSplashPageHeader={showSplashPageHeader}
           />

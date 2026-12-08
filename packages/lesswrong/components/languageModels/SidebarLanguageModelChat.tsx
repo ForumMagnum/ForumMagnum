@@ -4,19 +4,21 @@ import ForumIcon from "../common/ForumIcon";
 import { LanguageModelChat } from './LanguageModelChat';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useLlmChat } from './LlmChatWrapper';
+import { LLM_CHAT_SIDEBAR_WIDTH } from './llmChatSidebarWidth';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SidebarLanguageModelChat', (theme: ThemeType) => ({
   root: {
     background: theme.palette.panelBackground.default,
-    width: 500,
-    minWidth: 500,
+    width: LLM_CHAT_SIDEBAR_WIDTH,
+    minWidth: LLM_CHAT_SIDEBAR_WIDTH,
     height: "100vh",
     position: "sticky",
     top: 0,
     display: "flex",
     flexDirection: "column",
     borderLeft: `1px solid ${theme.palette.grey[300]}`,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       display: "none"
     }
   },

@@ -1,5 +1,5 @@
 import React from 'react';
-import { legacyBreakpoints } from '../../lib/utils/theme';
+import { breakpoints } from '@/lib/breakpoints';
 import classNames from 'classnames';
 import { getCollectionOrSequenceUrl } from '../../lib/collections/sequences/helpers';
 import DeferRender from '../common/DeferRender';
@@ -24,10 +24,10 @@ const styles = defineStyles('SequencesGridItem', (theme: ThemeType) => ({
       color: theme.palette.text.normal,
     },
 
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       width: "335px !important",
     },
-    [legacyBreakpoints.maxTiny]: {
+    [breakpoints.down('tiny')]: {
       width: "100% !important",
     },
   },
@@ -87,17 +87,17 @@ const styles = defineStyles('SequencesGridItem', (theme: ThemeType) => ({
     backgroundColor: theme.palette.grey[200],
     display: 'block',
     height: 95,
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       height: "124px !important",
     },
     "& img": {
       width: "100%",
       height: 95,
-      [legacyBreakpoints.maxSmall]: {
+      [breakpoints.down('smallish')]: {
         width: "335px !important",
         height: "124px !important",
       },
-      [legacyBreakpoints.maxTiny]: {
+      [breakpoints.down('tiny')]: {
         width: "100% !important",
       },
     }

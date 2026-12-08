@@ -12,6 +12,7 @@ import { useQuery } from '@/lib/crud/useQuery';
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentUserCommentsRepliesQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -37,7 +38,7 @@ const UsersProfileMultiQuery = gql(`
 
 const styles = defineStyles("UserCommentsReplies", (theme: ThemeType) =>  ({
   root: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       marginRight: 32,
     }
   }

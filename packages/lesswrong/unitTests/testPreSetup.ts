@@ -1,9 +1,10 @@
 import 'regenerator-runtime/runtime';
-import { filterConsoleLogSpam } from '../lib/consoleFilters';
+import { filterConsoleLogSpam, removeNodeLocalStorageGlobal } from '../lib/consoleFilters';
 import { disableFragmentWarnings } from 'graphql-tag';
 
 filterConsoleLogSpam();
 disableFragmentWarnings();
+removeNodeLocalStorageGlobal();
 
 
 // Workaround for TextEncoder being missing from the environment that jest

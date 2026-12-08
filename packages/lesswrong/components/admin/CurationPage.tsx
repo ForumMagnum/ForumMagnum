@@ -17,6 +17,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const CurationNoticesFragmentMultiQuery = gql(`
   query multiCurationNoticeCurationPageQuery($selector: CurationNoticeSelector, $limit: Int, $enableTotal: Boolean) {
@@ -35,7 +36,7 @@ const styles = defineStyles("CurationPage", (theme: ThemeType) => ({
     right: 0,
     top: 65,
     width: 210,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       display: "none"
     }
   }

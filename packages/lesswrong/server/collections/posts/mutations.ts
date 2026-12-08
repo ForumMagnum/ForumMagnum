@@ -6,7 +6,7 @@ import { userCanPost } from "@/lib/collections/users/helpers";
 import { isEAForum, isElasticEnabled } from "@/lib/instanceSettings";
 import { sanitizeRejectionReason } from "@/lib/utils/sanitize";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
-import { userCanDo, userIsMemberOf, userIsPodcaster, userOwns } from "@/lib/vulcan-users/permissions";
+import { userOwns } from "@/lib/vulcan-users/permissions";
 import { moveToAFUpdatesUserAFKarma } from "@/server/callbacks/alignment-forum/callbacks";
 import { updateCountOfReferencesOnOtherCollectionsAfterCreate, updateCountOfReferencesOnOtherCollectionsAfterUpdate } from "@/server/callbacks/countOfReferenceCallbacks";
 import { addLinkSharingKey, addReferrerToPost, applyNewPostTags, checkRecentRepost, clearCourseEndTime, eventUpdatedNotifications, extractSocialPreviewImage, fixEventStartAndEndTimes, lwPostsNewUpvoteOwnPost, notifyUsersAddedAsCoauthors, notifyUsersAddedAsPostCoauthors, oldPostsLastCommentedAt, onEditAddLinkSharingKey, onPostPublished, postsNewDefaultLocation, postsNewDefaultTypes, postsNewPostRelation, postsNewRateLimit, postsNewUserApprovedStatus, postsUndraftRateLimit, removeFrontpageDate, removeRedraftNotifications, resetDialogueMatches, resetPostApprovedDate, sendEAFCuratedAuthorsNotification, sendLWAFPostCurationEmails, sendNewPublishedDialogueMessageNotifications, sendPostApprovalNotifications, sendPostSharedWithUserNotifications, maybeSendRejectionPM, sendUsersSharedOnPostNotifications, setPostUndraftedFields, syncTagRelevance, triggerReviewForNewPostIfNeeded, updateCommentHideKarma, updatedPostMaybeTriggerReview, updatePostEmbeddingsOnChange, updatePostShortform, updateRecombeePost, updateUserNotesOnPostDraft, updateUserNotesOnPostRejection, maybeCreateAutomatedContentEvaluation, purgeCurationEmailQueueWhenUncurating } from "@/server/callbacks/postCallbackFunctions";
@@ -90,13 +90,7 @@ async function editCheck(user: DbUser|null, document: DbPost|null, context: Reso
     }
   }
 
-  if (userCanDo(user, 'posts.alignment.move.all') ||
-      userCanDo(user, 'posts.alignment.suggest') ||
-      userIsMemberOf(user, 'canSuggestCuration')) {
-    return true
-  }
-
-  return canUserEditPostMetadata(user, document) || userIsPodcaster(user) || await userIsPostGroupOrganizer(user, document, context)
+  return canUserEditPostMetadata(user, document) || await userIsPostGroupOrganizer(user, document, context)
   // note: we can probably get rid of the userIsPostGroupOrganizer call since that's now covered in canUserEditPostMetadata, but the implementation is slightly different and isn't otherwise part of the PR that restrutured canUserEditPostMetadata
 }
 
@@ -207,7 +201,17 @@ export async function createPost({ data }: { data: CreatePostDataInput & { _id?:
   return documentWithId;
 }
 
-export async function updatePost({ selector, data }: { data: UpdatePostDataInput | Partial<DbPost>; selector: SelectorInput }, context: ResolverContext) {
+interface UpdatePostArgs {
+  data: UpdatePostDataInput | Partial<DbPost>;
+  selector: SelectorInput;
+}
+
+interface UpdatePostResult {
+  updatedDocument: DbPost;
+  crosspostUpdateWarning: string | null;
+}
+
+async function updatePostWithCrosspostWarning({ selector, data }: UpdatePostArgs, context: ResolverContext): Promise<UpdatePostResult> {
   const { currentUser, Posts } = context;
 
   // rejectedReason is rendered raw on the public /moderation page; sanitize on
@@ -245,7 +249,8 @@ export async function updatePost({ selector, data }: { data: UpdatePostDataInput
   // TODO: that above comment might be wrong, i'm confused about what's supposed to be happening here
   // TODO TODO: I'm still confused
   // This has to be done _after_ the new revision is created
-  data = await handleCrosspostUpdate(context, data, updateCallbackProperties);
+  const crosspostUpdateResult = await handleCrosspostUpdate(context, data, updateCallbackProperties);
+  data = crosspostUpdateResult.data;
 
   let modifier = dataToModifier(data);
   modifier = clearCourseEndTime(modifier, oldDocument);
@@ -320,6 +325,11 @@ export async function updatePost({ selector, data }: { data: UpdatePostDataInput
     { hardDelete: postVisibilityChanged(oldDocument, updatedDocument) },
   );
 
+  return { updatedDocument, crosspostUpdateWarning: crosspostUpdateResult.crosspostUpdateWarning };
+}
+
+export async function updatePost(args: UpdatePostArgs, context: ResolverContext) {
+  const { updatedDocument } = await updatePostWithCrosspostWarning(args, context);
   return updatedDocument;
 }
 
@@ -339,10 +349,19 @@ export const createPostGqlMutation = makeGqlCreateMutation('Posts', createPost, 
   accessFilter: (rawResult, context) => accessFilterSingle(context.currentUser, 'Posts', rawResult, context)
 });
 
-export const updatePostGqlMutation = makeGqlUpdateMutation('Posts', updatePost, {
-  editCheck,
-  accessFilter: (rawResult, context) => accessFilterSingle(context.currentUser, 'Posts', rawResult, context)
-});
+export const updatePostGqlMutation = async (root: void, args: UpdatePostArgs, context: ResolverContext) => {
+  let crosspostUpdateWarning: string | null = null;
+  const updatePostRecordingCrosspostWarning = async (updateArgs: UpdatePostArgs, updateContext: ResolverContext) => {
+    const result = await updatePostWithCrosspostWarning(updateArgs, updateContext);
+    crosspostUpdateWarning = result.crosspostUpdateWarning;
+    return result.updatedDocument;
+  };
+  const { data } = await makeGqlUpdateMutation('Posts', updatePostRecordingCrosspostWarning, {
+    editCheck,
+    accessFilter: (rawResult, context) => accessFilterSingle(context.currentUser, 'Posts', rawResult, context)
+  })(root, args, context);
+  return { data, crosspostUpdateWarning };
+};
 
 
 
@@ -369,8 +388,13 @@ export const graphqlPostTypeDefs = gql`
     data: Post
   }
 
+  type UpdatePostOutput {
+    data: Post
+    crosspostUpdateWarning: String
+  }
+
   extend type Mutation {
     createPost(data: CreatePostDataInput!): PostOutput
-    updatePost(selector: SelectorInput!, data: UpdatePostDataInput!): PostOutput
+    updatePost(selector: SelectorInput!, data: UpdatePostDataInput!): UpdatePostOutput
   }
 `;

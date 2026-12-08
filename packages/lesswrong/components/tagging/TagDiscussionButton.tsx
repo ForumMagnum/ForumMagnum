@@ -10,6 +10,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const CommentsListMultiQuery = gql(`
   query multiCommentTagDiscussionButtonQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -39,7 +40,7 @@ const styles = defineStyles("TagDiscussionButton", (theme: ThemeType) => ({
     color: theme.palette.grey[700]
   },
   discussionCount: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       alignSelf: "flex-start", //appears too low when there's no label
       marginTop: -2,
     }
@@ -50,7 +51,7 @@ const styles = defineStyles("TagDiscussionButton", (theme: ThemeType) => ({
   },
   hideOnMobile: {
     marginRight: 2,
-    [theme.breakpoints.down('sm')]: { //optimized or tag paye
+    [breakpoints.down('sm')]: { //optimized or tag paye
       display: "none"
     }
   },

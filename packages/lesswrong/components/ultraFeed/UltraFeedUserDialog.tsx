@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import qs from 'qs';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWDialog from '../common/LWDialog';
 import { DialogContent } from '../widgets/DialogContent';
@@ -16,6 +15,7 @@ import { UltraFeedContextProvider } from './UltraFeedContextProvider';
 import { UltraFeedObserverProvider } from './UltraFeedObserver';
 import { OverflowNavObserverProvider } from './OverflowNavObserverContext';
 import { useUltraFeedSettings } from '../hooks/useUltraFeedSettings';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("UltraFeedUserDialog", (theme: ThemeType) => ({
   dialogContent: {
@@ -35,7 +35,7 @@ const styles = defineStyles("UltraFeedUserDialog", (theme: ThemeType) => ({
     maxHeight: '80vh',
     margin: '50px auto',
     borderRadius: 8,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: '100vw',
       maxWidth: '100vw',
       height: '100dvh',
@@ -55,7 +55,7 @@ const styles = defineStyles("UltraFeedUserDialog", (theme: ThemeType) => ({
     padding: '8px 12px',
     flexShrink: 0,
     borderRadius: '8px 8px 0 0',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       borderRadius: 0,
     },
   },
@@ -159,7 +159,7 @@ const UltraFeedUserDialog = ({
   const { settings } = useUltraFeedSettings();
   const incognitoMode = settings.resolverSettings.incognitoMode;
   
-  const profileUrl = user ? `${userGetProfileUrl(user)}?${qs.stringify({ from: 'feedModal' })}` : undefined;
+  const profileUrl = user ? userGetProfileUrl(user) : undefined;
   useDialogNavigation(onClose, profileUrl);
   useDisableBodyScroll();
 
