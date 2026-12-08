@@ -23,6 +23,8 @@ export interface SearchPageState {
   filters: SearchFilterState;
 }
 
+const listParameterNames = new Set(["kinds", "contentType", "tags", "authors", "types"]);
+
 const searchParameterNames = ["query", "search", "kinds", "contentType", "tags", "tagMatch", "events", "authors", "types", "past", "from", "to"];
 
 export const searchModalOpenParam = "searchOpen";
@@ -52,21 +54,19 @@ export function searchPageStateFromSearch(search: string, presentation: "page" |
   const prefix = presentation === "modal" ? "search." : "";
   const query: Record<string, string> = {};
   for (const [key, value] of new URLSearchParams(search)) {
-    if (key.startsWith(prefix)) query[key.slice(prefix.length)] = value;
+    if (!key.startsWith(prefix)) continue;
+    const name = key.slice(prefix.length).replace(/\[\d*\]$/, "");
+    if (!(name in query)) {
+      query[name] = value;
+    } else if (listParameterNames.has(name)) {
+      query[name] = `${query[name]},${value}`;
+    }
   }
   return searchPageStateFromQuery(query);
 }
 
-function readList(query: Record<string, string | undefined>, key: string): string[] {
-  if (query[key] !== undefined) return splitList(query[key]);
-  return Object.entries(query)
-    .filter(([name]) => name.startsWith(`${key}[`) && /^\[\d*\]$/.test(name.slice(key.length)))
-    .sort(([a], [b]) => Number(a.slice(key.length + 1, -1)) - Number(b.slice(key.length + 1, -1)))
-    .flatMap(([, value]) => splitList(value));
-}
-
 function readIdList(query: Record<string, string | undefined>, key: string): string[] {
-  return [...new Set(readList(query, key))].slice(0, maxSearchFilterIds);
+  return [...new Set(splitList(query[key]))].slice(0, maxSearchFilterIds);
 }
 
 function splitList(value: string | undefined): string[] {
