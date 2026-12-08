@@ -1,3 +1,4 @@
+import type { SearchRequest } from "@elastic/elasticsearch/lib/api/types";
 import ElasticClient, { ElasticDocument, ElasticSearchHit, HitsOnlySearchResponse } from "./ElasticClient";
 import type { SearchResult } from "./SearchResult";
 import { algoliaIndexPrefix } from '@/lib/instanceSettings';
@@ -37,13 +38,20 @@ const extractNamedHighlight = (
   };
 }
 
+interface Ranking {
+  total: HitsOnlySearchResponse["hits"]["total"];
+  keys: string[];
+}
+
 /**
  * Opening the search modal runs an empty unified search, which has no text
- * evidence and so scores every eligible document by popularity. Its results are
- * the same for everyone and change slowly, so they're shared for an hour.
- * Date bounds are left out because a relative timeframe moves them with the clock.
+ * evidence and so scores every eligible document by popularity. Its ranking is
+ * the same for everyone and changes slowly, so it's shared for an hour; the
+ * documents themselves are fetched fresh, so one that stopped being public drops
+ * out. Date bounds are left out because a relative timeframe moves them with the
+ * clock.
  */
-const emptySearchCache = new LRU<string, Promise<HitsOnlySearchResponse>>({
+const emptySearchRankingCache = new LRU<string, Promise<Ranking>>({
   maxAge: 1000 * 60 * 60,
   updateAgeOnGet: false,
   max: 100,
@@ -56,6 +64,7 @@ const personLookupCache = new LRU<string, Promise<PersonSearch | undefined>>({
 });
 
 const hitIndexName = (hit: ElasticSearchHit) => hit._index.split("_")[0];
+const hitKey = (hit: ElasticSearchHit) => `${hitIndexName(hit)}:${hit._id}`;
 
 function stripIndexPrefix(indexName: string): string {
   return algoliaIndexPrefix ? indexName.replace(new RegExp(algoliaIndexPrefix, "g"), "") : indexName;
@@ -99,7 +108,7 @@ class ElasticService {
       postTag: highlightPostTag,
     });
     const result = reading.search === "" && filters.publishedAfter === undefined && filters.publishedBefore === undefined
-      ? await cachedPromise(emptySearchCache, stringify({indexName, params}), () => this.client.completeSearch<ElasticDocument>(request))
+      ? await this.searchWithCachedRanking(stringify({indexName, params}), request)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);
   }
@@ -109,6 +118,28 @@ class ElasticService {
     if (!lookup) return undefined;
     const candidates = await this.client.completeSearch<PersonCandidate>(lookup);
     return resolvePersonSearch(reading, candidates.hits.hits.flatMap(hit => hit._source ? [hit._source] : []));
+  }
+
+  private async searchWithCachedRanking(key: string, request: SearchRequest): Promise<HitsOnlySearchResponse> {
+    let computed: HitsOnlySearchResponse | undefined;
+    const ranking = await cachedPromise(emptySearchRankingCache, key, async () => {
+      computed = await this.client.completeSearch<ElasticDocument>(request);
+      return {total: computed.hits.total, keys: computed.hits.hits.map(hitKey)};
+    });
+    if (computed) return computed;
+    if (!ranking.keys.length) return {hits: {total: ranking.total, hits: []}};
+    const ids = ranking.keys.map(key => key.slice(key.indexOf(":") + 1));
+    const fresh = await this.client.completeSearch<ElasticDocument>({
+      ...request,
+      from: 0,
+      size: ids.length,
+      query: {bool: {should: [], filter: [{ids: {values: ids}}], must: request.query ? [request.query] : []}},
+    });
+    const hitsByKey = new Map(fresh.hits.hits.map(hit => [hitKey(hit), hit]));
+    return {hits: {
+      total: ranking.total,
+      hits: ranking.keys.flatMap(key => hitsByKey.get(key) ?? []),
+    }};
   }
 
   private toSearchResult(
