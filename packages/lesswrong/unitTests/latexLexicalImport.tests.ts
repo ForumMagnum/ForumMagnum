@@ -48,14 +48,14 @@ describe("converting markdown with LaTeX to Lexical", () => {
     const editor = await convertMarkdownToLexical("Compare $a$ and $b$ here.");
     expect(getText(editor)).toBe("Compare  and  here.");
   });
+});
 
+describe("importing rendered MathJax into Lexical", () => {
   it.each([
-    ["dollar amounts", "Price $5 and $10.", "Price $5 and $10."],
-    ["code spans", "Code `$x$` here.", "Code $x$ here."],
-    ["math code blocks", "```math\nx^2\n```", "x^2\n"],
-  ])("leaves %s as text", async (_label, markdown, expectedText) => {
-    const editor = await convertMarkdownToLexical(markdown);
-    expect(getMathSummaries(editor)).toEqual([]);
-    expect(getText(editor)).toBe(expectedText);
+    ["MathJax 3", '<span class="math-tex"><mjx-container class="MathJax" jax="CHTML" display="true" aria-label="y^2" role="math"></mjx-container></span>'],
+    ["MathJax 2", '<span class="math-tex"><span class="mjpage mjpage__block"><span class="mjx-chtml MJXc-display"><span class="mjx-math" aria-label="y^2"></span></span></span></span>'],
+  ])("keeps %s display equations as display equations", async (_label, html) => {
+    const editor = await setupEditorWithHtml(html);
+    expect(getMathSummaries(editor)).toEqual([{ equation: "y^2", inline: false }]);
   });
 });

@@ -1016,8 +1016,6 @@ export function markdownToHtml(markdown: string, options?: {
   }
 }
 
-// Lexical can't import MathJax's pre-rendered output, so math is left as the
-// `math-tex` spans that `MathNode.importDOM` reads.
 function markdownToLexicalHtml(markdown: string): string {
   const renderedMarkdown = getMarkdownItForEditorImport().render(markdown, {docId: randomId()})
   return trimLeadingAndTrailingWhiteSpace(renderedMarkdown)
@@ -1143,11 +1141,17 @@ export async function dataToHTML(data: AnyBecauseTodo, type: string, context: Re
   }
 }
 
+/**
+ * HTML for importing into the Lexical editor. Math is never pre-rendered:
+ * `MathNode.importDOM` reads TeX source from `math-tex` elements, and drops
+ * MathJax's output for math that isn't in one (markdown math, bare delimiters
+ * in HTML).
+ */
 export async function dataToLexicalHtml(data: AnyBecauseTodo, type: string, context: ResolverContext) {
   if (type === "markdown") {
     return markdownToLexicalHtml(data)
   }
-  return dataToHTML(data, type, context)
+  return dataToHTML(data, type, context, { skipMathjax: true })
 }
 
 export function dataToMarkdown(data: AnyBecauseTodo, type: string) {
