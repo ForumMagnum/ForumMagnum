@@ -1,3 +1,4 @@
+import type LRU from "lru-cache";
 /// Like _.filter, but with an async filter function. Given an array and an async function, return
 /// an array containing the subset of the original array for which the filter returns true, in the
 /// same order. Filters will be run on array elements in parallel (to the extent async is parallel).
@@ -121,4 +122,14 @@ export async function namedPromiseAll<T extends PromiseObject>(
   return Object.fromEntries(
     keys.map((key, index) => [key, results[index]])
   ) as UnwrapPromises<T>;
+}
+
+/** Shares one promise per key between callers, and forgets it if it rejects */
+export function cachedPromise<T>(cache: LRU<string, Promise<T>>, key: string, compute: () => Promise<T>): Promise<T> {
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const result = compute();
+  cache.set(key, result);
+  void result.catch(() => cache.del(key));
+  return result;
 }

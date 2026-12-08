@@ -1,7 +1,7 @@
-import ElasticClient, { ElasticSearchHit, HitsOnlySearchResponse, cachedPromise } from "./ElasticClient";
+import ElasticClient, { ElasticDocument, ElasticSearchHit, HitsOnlySearchResponse } from "./ElasticClient";
 import type { SearchResult } from "./SearchResult";
 import { algoliaIndexPrefix } from '@/lib/instanceSettings';
-import { indexNameToConfig } from "./ElasticConfig";
+import { indexNameToConfig, indexToCollectionName } from "./ElasticConfig";
 import {
   QueryFilter,
   QueryFilterOperator,
@@ -11,6 +11,10 @@ import moment from "moment";
 import LRU from "lru-cache";
 import stringify from "json-stringify-deterministic";
 import type { SearchOptions, SearchQuery, UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
+import { cachedPromise } from "@/lib/utils/asyncUtils";
+import { compileSearchQuery, personSearchApplies } from "./ElasticAdditiveRanking";
+import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
+import { readSearch, TextReading } from "./ElasticSearchReading";
 
 type SanitizedIndexName = {
   index: string,
@@ -45,6 +49,18 @@ const emptySearchCache = new LRU<string, Promise<HitsOnlySearchResponse>>({
   max: 100,
 });
 
+const personLookupCache = new LRU<string, Promise<PersonSearch | undefined>>({
+  maxAge: 1000 * 60,
+  updateAgeOnGet: false,
+  max: 1000,
+});
+
+const hitIndexName = (hit: ElasticSearchHit) => hit._index.split("_")[0];
+
+function stripIndexPrefix(indexName: string): string {
+  return algoliaIndexPrefix ? indexName.replace(new RegExp(algoliaIndexPrefix, "g"), "") : indexName;
+}
+
 class ElasticService {
   constructor(
     private client = new ElasticClient(),
@@ -64,30 +80,39 @@ class ElasticService {
           hits: [],
         }}
       : await this.dispatchSearch({index, sorting}, search, params, page * hitsPerPage, hitsPerPage);
-    return this.toSearchResult(indexName, index, params, result, start);
+    return this.toSearchResult(indexName, params, result, start);
   }
 
   async runUnifiedQuery({indexName, params}: UnifiedSearchQuery): Promise<SearchResult> {
     const start = Date.now();
-    const {query: search = "", hitsPerPage = 10, page = 0, highlightPreTag, highlightPostTag, ...filters} = params;
-    const queryData = {
-      indexes: indexName.split(","),
-      filters,
-      preTag: highlightPreTag,
-      postTag: highlightPostTag,
-      search,
+    const {query = "", hitsPerPage = 10, page = 0, highlightPreTag, highlightPostTag, ...filters} = params;
+    const collectionNames = stripIndexPrefix(indexName).split(",").map(indexToCollectionName);
+    const reading = readSearch(query);
+    const person = personSearchApplies(reading, collectionNames)
+      ? await cachedPromise(personLookupCache, reading.search, () => this.lookupPerson(reading))
+      : undefined;
+    const request = compileSearchQuery({
+      collectionNames, reading, filters, person,
       offset: page * hitsPerPage,
       limit: hitsPerPage,
-    };
-    const result = search !== "" || filters.publishedAfter !== undefined || filters.publishedBefore !== undefined
-      ? await this.client.unifiedSearch(queryData)
-      : await cachedPromise(emptySearchCache, stringify(queryData), () => this.client.unifiedSearch(queryData));
-    return this.toSearchResult(indexName, queryData.indexes, params, result, start);
+      preTag: highlightPreTag,
+      postTag: highlightPostTag,
+    });
+    const result = reading.search === "" && filters.publishedAfter === undefined && filters.publishedBefore === undefined
+      ? await cachedPromise(emptySearchCache, stringify({indexName, params}), () => this.client.completeSearch<ElasticDocument>(request))
+      : await this.client.completeSearch<ElasticDocument>(request);
+    return this.toSearchResult(indexName, params, result, start);
+  }
+
+  private async lookupPerson(reading: TextReading): Promise<PersonSearch | undefined> {
+    const lookup = compilePersonLookup(reading);
+    if (!lookup) return undefined;
+    const candidates = await this.client.completeSearch<PersonCandidate>(lookup);
+    return resolvePersonSearch(reading, candidates.hits.hits.flatMap(hit => hit._source ? [hit._source] : []));
   }
 
   private toSearchResult(
     indexName: string,
-    index: string | string[],
     params: SearchQuery["params"] | UnifiedSearchQuery["params"],
     result: HitsOnlySearchResponse,
     start: number,
@@ -107,7 +132,7 @@ class ElasticService {
     const pastYear = moment().subtract(1, "years").valueOf();
 
     return {
-      hits: this.getHits(index, result.hits.hits),
+      hits: this.getHits(result.hits.hits),
       nbHits,
       page,
       nbPages: Math.ceil(nbHits / hitsPerPage),
@@ -287,11 +312,7 @@ class ElasticService {
   }
 
   private sanitizeIndexName(indexName: string): SanitizedIndexName {
-    const prefix = algoliaIndexPrefix;
-    if (prefix) {
-      indexName = indexName.replace(new RegExp(prefix, "g"), "");
-    }
-    const tokens = indexName.split("_");
+    const tokens = stripIndexPrefix(indexName).split("_");
     if (tokens[0].includes(",")) {
       throw new Error("Searching several indexes needs mode: 'unified'");
     }
@@ -302,12 +323,10 @@ class ElasticService {
     };
   }
 
-  private getHits(
-    indexName: string | string[],
-    hits: ElasticSearchHit[],
-  ): SearchDocument[] {
-    return hits.map(({_id, _source, _index, _score, highlight}) => {
-      const hitIndex = Array.isArray(indexName) ? _index.split("_")[0] : indexName;
+  private getHits(hits: ElasticSearchHit[]): SearchDocument[] {
+    return hits.map((hit) => {
+      const {_id, _source, _score, highlight} = hit;
+      const hitIndex = hitIndexName(hit);
       const config = indexNameToConfig(hitIndex);
       return {
         ..._source,

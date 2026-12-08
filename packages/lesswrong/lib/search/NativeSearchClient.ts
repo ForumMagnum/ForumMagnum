@@ -4,6 +4,7 @@ import stringify from "json-stringify-deterministic";
 import LRU from "lru-cache";
 import { z } from "zod";
 import { searchFilterParamsSchema } from "./searchFilters";
+import { cachedPromise } from "../utils/asyncUtils";
 
 /**
  * The is the schema of the request sent from the InstantSearch frontend to
@@ -93,27 +94,18 @@ class NativeSearchClient implements Client {
       options: this.options,
       queries
     });
-    const cached = this.cache.get(body);
-    if (cached) {
-      return Promise.resolve(cached) as Promise<MultiResponse<T>>;
-    }
-    const promise = new Promise<MultiResponse<T>>((resolve, reject) => {
-      fetch("/api/search", {
+    const promise = cachedPromise(this.cache, body, async () => {
+      const response = await fetch("/api/search", {
         method: "POST",
         headers: {
           ...this.headers,
           "Content-Type": "application/json",
         },
         body,
-      }).then((response) => {
-        if (!response.ok) throw new Error(`Search failed: ${response.status}`);
-        response.json().then((results) => {
-          resolve({results});
-        }).catch(reject);
-      }).catch(reject);
-    });
-    this.cache.set(body, promise);
-    void promise.catch(() => { this.cache.del(body); });
+      });
+      if (!response.ok) throw new Error(`Search failed: ${response.status}`);
+      return {results: await response.json()};
+    }) as Promise<MultiResponse<T>>;
     if (cb) {
       promise.then((result) => cb(null, result)).catch((err) => cb(err, null));
     } else {

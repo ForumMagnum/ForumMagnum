@@ -1,5 +1,6 @@
 import type { SearchRequest, QueryDslQueryContainer } from "@elastic/elasticsearch/lib/api/types";
-import { englishStopwords, parseQuery } from "./parseQuery";
+import { englishStopwords } from "./parseQuery";
+import type { TextReading } from "./ElasticSearchReading";
 import maxBy from "lodash/maxBy";
 
 /**
@@ -195,8 +196,7 @@ function nameFragmentClauses(token: string): QueryDslQueryContainer[] {
   ];
 }
 
-export function compilePersonLookup(search: string): SearchRequest | undefined {
-  if (parseQuery(search).isAdvanced) return undefined;
+export function compilePersonLookup({search}: TextReading): SearchRequest | undefined {
   const tokens = words(search);
   if (!tokens.length || tokens.length > 8) return undefined;
   const joined = tokens.join(" ");
@@ -252,8 +252,7 @@ export function compilePersonLookup(search: string): SearchRequest | undefined {
   };
 }
 
-export function resolvePersonSearch(search: string, candidates: PersonCandidate[]): PersonSearch | undefined {
-  if (parseQuery(search).isAdvanced) return undefined;
+export function resolvePersonSearch({search}: TextReading, candidates: PersonCandidate[]): PersonSearch | undefined {
   const tokens = words(search);
   const spansByCandidate = candidates.map(candidate => ({userId: candidate.objectID, spans: candidateSpans(tokens, candidate)}));
   let best: SpanMatch | undefined;

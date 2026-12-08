@@ -2,65 +2,14 @@ import type {
   QueryDslFunctionScoreContainer,
   QueryDslQueryContainer,
 } from "@elastic/elasticsearch/lib/api/types";
-import { IndexConfig, indexToCollectionName } from "./ElasticConfig";
-import { compileAuthorshipQuery } from "./ElasticQuery";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
-import type { PersonConfidence, PersonSearch } from "./ElasticPersonSearch";
 import groupBy from "lodash/groupBy";
-
-interface RankingPivots {
-  [index: string]: number;
-}
-
-const rankingWeights = {
-  match: {
-    bm25: 3.0,
-    allTerms: 1.0,
-    titleAll: 1.0,
-    phrase: 1.0,
-    topicalMax: 5.0,
-    pivots: {posts: 8.1, comments: 7.6, users: 12.9, tags: 5.9, sequences: 3.8} satisfies RankingPivots,
-  },
-  navigation: {
-    identifier: 8.0,
-    exactTitle: [0.0, 2.5, 4.5],
-    // A wiki/tag page named by a one-word query is the concept's canonical entry
-    // point, unlike a post that happens to have a generic one-word title.
-    conceptName: 3.0,
-    conceptLead: 1.5,
-    conceptWord: 1.0,
-  },
-  relationship: {
-    // An exact handle must outrank posts that merely mention it in their title.
-    profile: {exact: 8.0, strong: 6.0, weak: 4.0, prefix: 3.0} satisfies Record<PersonConfidence, number>,
-    authored: {exact: 3.0, strong: 3.0, weak: 2.0, prefix: 1.0} satisfies Record<PersonConfidence, number>,
-    authoredComment: {exact: 2.0, strong: 2.0, weak: 1.5, prefix: 0.5} satisfies Record<PersonConfidence, number>,
-    minorShare: 0.5,
-    // Profiles below this get the minor share: inactive namesakes, not active members.
-    minorProfileKarma: 100,
-  },
-  popularity: {
-    slope: 0.8,
-    userSlope: 2.0,
-    userCap: 10.0,
-    cap: 4.0,
-    gateFloor: 0.1,
-    // A one-word query in, or starting a word of, the title opens the popularity
-    // gate to at least this much, so popular titled posts beat passing body
-    // mentions. It adds nothing for an unpopular title, so generic exact titles
-    // still have no unconditional priority.
-    titleGate: 1.0,
-    pivots: {posts: 15, comments: 4, tags: 5, sequences: 15, users: 3000} satisfies RankingPivots,
-  },
-  context: {
-    typeOffsets: {comments: 0.0, users: -0.5} satisfies RankingPivots,
-    curated: 0.5,
-    event: 1.0,
-    // Elasticsearch rejects negative function scores. Every document receives this
-    // constant so the offsets above never push a script result below zero.
-    baseline: 2.0,
-  },
-};
+import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
+import { IndexConfig } from "./ElasticConfig";
+import { compileAuthorshipQuery } from "./ElasticQuery";
+import type { PersonSearch } from "./ElasticPersonSearch";
+import type { SearchIdentifier } from "./ElasticSearchReading";
+import { rankingWeights } from "./ElasticRankingWeights";
 
 function navigationPoints(tokenCount: number): number {
   const steps = rankingWeights.navigation.exactTitle;
@@ -68,56 +17,13 @@ function navigationPoints(tokenCount: number): number {
   return steps[Math.min(tokenCount, steps.length) - 1];
 }
 
-export interface SearchIdentifier {
-  objectID?: string;
-  slug?: string;
-  index: string;
-  commentId?: string;
-}
-
-const documentId = "([A-Za-z0-9]{17}|[0-9a-f]{24})";
-const documentIdPattern = new RegExp(`^${documentId}$`);
-const commentRoute = new RegExp(`^/posts/[^/]+/[^/]+/comment/${documentId}(?:/|$)`);
-const urlRoutes: [RegExp, string, "objectID" | "slug"][] = [
-  [new RegExp(`^/(?:posts|events)/${documentId}(?:/|$)`), "posts", "objectID"],
-  [new RegExp(`^/(?:s|g)/[^/]+/p/${documentId}(?:/|$)`), "posts", "objectID"],
-  [new RegExp(`^/(?:s|sequences)/${documentId}(?:/|$)`), "sequences", "objectID"],
-  [/^\/users\/([^/?#]+)/, "users", "slug"],
-  [/^\/(?:w|tag|topics)\/([^/?#]+)/, "tags", "slug"],
-];
-
-export function parseDocumentUrl(search: string): SearchIdentifier | undefined {
-  const trimmed = search.trim();
-  if (!/^https?:\/\//i.test(trimmed) && !/^\/(?!\/)/.test(trimmed)) return undefined;
-  let url: URL;
-  let pathname: string;
-  try {
-    url = new URL(trimmed, "https://www.lesswrong.com");
-    if (!["lesswrong.com", "www.lesswrong.com", "alignmentforum.org", "www.alignmentforum.org"].includes(url.hostname)
-        || url.username || url.password) return undefined;
-    pathname = decodeURIComponent(url.pathname);
-  } catch {
-    return undefined;
-  }
-  const commentId = [commentRoute.exec(pathname)?.[1], url.searchParams.get("commentId"), url.hash.slice(1)].find(id => id && documentIdPattern.test(id));
-  for (const [pattern, index, kind] of urlRoutes) {
-    const matched = pattern.exec(pathname);
-    if (matched) return {[kind]: matched[1], index, ...(commentId ? {commentId} : {})};
-  }
-  return undefined;
-}
-
-export function parsePastedId(search: string): string | undefined {
-  return documentIdPattern.test(search) ? search : undefined;
-}
-
-export function identifierQuery(index: string, identifier: SearchIdentifier): QueryDslQueryContainer | undefined {
-  if (index === "comments" && identifier.commentId) return {term: {objectID: {value: identifier.commentId}}};
-  if (identifier.index !== index) return undefined;
+export function identifierQuery(collectionName: SearchIndexCollectionName, identifier: SearchIdentifier): QueryDslQueryContainer | undefined {
+  if (collectionName === "Comments" && identifier.commentId) return {term: {objectID: {value: identifier.commentId}}};
+  if (identifier.collectionName !== collectionName) return undefined;
   if (identifier.objectID) return {term: {objectID: {value: identifier.objectID}}};
   if (!identifier.slug) return undefined;
-  if (index === "users") return {term: {"slug.sort": {value: identifier.slug, case_insensitive: true}}};
-  if (index === "posts" || index === "tags") return {term: {slug: {value: identifier.slug}}};
+  if (collectionName === "Users") return {term: {"slug.sort": {value: identifier.slug, case_insensitive: true}}};
+  if (collectionName === "Posts" || collectionName === "Tags") return {term: {slug: {value: identifier.slug}}};
   return undefined;
 }
 
@@ -160,10 +66,6 @@ const titleGateScript = `${popularityGate}
 
 const dayMs = 24 * 60 * 60 * 1000;
 
-function karmaField(index: string): string {
-  return index === "users" ? "karma" : "baseScore";
-}
-
 export function textFields({title, body}: IndexConfig): string[] {
   return [title, body].filter((field): field is string => !!field);
 }
@@ -182,23 +84,23 @@ export interface RelationshipBranch {
 }
 
 /** One set of branches per confidence, so the query's size doesn't grow with the number of candidates */
-export function relationshipBranches(index: string, config: IndexConfig, {topic, candidates}: PersonSearch): RelationshipBranch[] {
+export function relationshipBranches(collectionName: SearchIndexCollectionName, config: IndexConfig, {topic, candidates}: PersonSearch): RelationshipBranch[] {
   const {profile, authored, authoredComment, minorShare, minorProfileKarma} = rankingWeights.relationship;
   return Object.values(groupBy(candidates, candidate => candidate.confidence)).flatMap(group => {
     const userIds = group.map(candidate => candidate.userId);
     const {confidence} = group[0];
     const branches: RelationshipBranch[] = [];
-    if (index === "users" && !topic) {
+    if (collectionName === "Users" && !topic) {
       const profileIds: QueryDslQueryContainer = {terms: {objectID: userIds}};
       branches.push({query: {bool: {should: [], filter: [profileIds, {range: {karma: {gte: minorProfileKarma}}}]}}, weight: profile[confidence]});
       branches.push({query: {bool: {should: [], filter: [profileIds, {range: {karma: {lt: minorProfileKarma}}}]}}, weight: profile[confidence] * minorShare});
     }
-    const author = compileAuthorshipQuery(indexToCollectionName(index), userIds);
+    const author = compileAuthorshipQuery(collectionName, userIds);
     if (author) {
       const query: QueryDslQueryContainer = topic
         ? {bool: {should: [], filter: [author], must: [residualTopicQuery(config, topic)]}}
         : author;
-      branches.push({query, weight: (index === "comments" ? authoredComment : authored)[confidence]});
+      branches.push({query, weight: (collectionName === "Comments" ? authoredComment : authored)[confidence]});
     }
     return branches;
   });
@@ -235,9 +137,9 @@ export function titlePrefixQuery(title: string | undefined, search: string): Que
  * For one-word queries on wiki/tag pages: the exact name, or a name whose first
  * word is the query or a near spelling of it ("career" for "Careers").
  */
-function conceptNameFunctions(index: string, search: string, tokenCount: number): QueryDslFunctionScoreContainer[] {
+function conceptNameFunctions(collectionName: SearchIndexCollectionName, search: string, tokenCount: number): QueryDslFunctionScoreContainer[] {
   const word = search.trim().toLowerCase();
-  if (index !== "tags" || tokenCount !== 1 || word.length < minConceptLength || !/^[\p{L}\p{N}]+$/u.test(word)) return [];
+  if (collectionName !== "Tags" || tokenCount !== 1 || word.length < minConceptLength || !/^[\p{L}\p{N}]+$/u.test(word)) return [];
   const {conceptName, conceptLead, conceptWord} = rankingWeights.navigation;
   const exactName: QueryDslQueryContainer = {term: {"name.sort": {value: search.trim(), case_insensitive: true}}};
   const leadWord: QueryDslQueryContainer = {span_first: {match: {span_multi: {match: {fuzzy: {"name.exact": {value: word, fuzziness: "AUTO", prefix_length: 1}}}}}, end: 1}};
@@ -270,12 +172,11 @@ export function compoundTitleQuery(title: string | undefined, search: string): Q
   return {dis_max: {queries: alternatives, tie_breaker: 0}};
 }
 
-export function matchFunctions(index: string, config: IndexConfig, search: string, tokenCount: number, scoreProximity: boolean): QueryDslFunctionScoreContainer[] {
-  const {bm25, allTerms, phrase} = rankingWeights.match;
-  const pivots: RankingPivots = rankingWeights.match.pivots;
+export function matchFunctions(collectionName: SearchIndexCollectionName, config: IndexConfig, search: string, tokenCount: number, scoreProximity: boolean): QueryDslFunctionScoreContainer[] {
+  const {bm25, allTerms, phrase, pivots} = rankingWeights.match;
   const fields = textFields(config);
   const functions: QueryDslFunctionScoreContainer[] = [
-    {script_score: {script: {source: matchScript, params: {bm25, k: pivots[index] ?? 5}}}},
+    {script_score: {script: {source: matchScript, params: {bm25, k: pivots[collectionName]}}}},
   ];
   if (tokenCount && fields.length) {
     const coverage: QueryDslQueryContainer = {multi_match: {
@@ -291,7 +192,7 @@ export function matchFunctions(index: string, config: IndexConfig, search: strin
   return functions;
 }
 
-export function titleFunctions(index: string, config: IndexConfig, search: string, tokenCount: number): QueryDslFunctionScoreContainer[] {
+export function titleFunctions(collectionName: SearchIndexCollectionName, config: IndexConfig, search: string, tokenCount: number): QueryDslFunctionScoreContainer[] {
   const {title} = config;
   if (!title) return [];
   const functions: QueryDslFunctionScoreContainer[] = [];
@@ -312,12 +213,12 @@ export function titleFunctions(index: string, config: IndexConfig, search: strin
     }}});
   }
   functions.push({weight: navigationPoints(tokenCount), filter: {bool: {should: navigationMatches, minimum_should_match: 1}}});
-  functions.push(...conceptNameFunctions(index, search, tokenCount));
+  functions.push(...conceptNameFunctions(collectionName, search, tokenCount));
   return functions;
 }
 
-export function curatedFunctions(index: string): QueryDslFunctionScoreContainer[] {
-  return index === "posts" || index === "sequences"
+export function curatedFunctions(collectionName: SearchIndexCollectionName): QueryDslFunctionScoreContainer[] {
+  return collectionName === "Posts" || collectionName === "Sequences"
     ? [{weight: rankingWeights.context.curated, filter: {term: {curated: true}}}]
     : [];
 }
@@ -327,24 +228,24 @@ export function wantsUpcomingEvents(search: string, {events, publishedAfter, pub
   return /\b(?:meetups?|meetings?|events?|upcoming)\b/i.test(search) || events === "only";
 }
 
-export function popularityFunctions({index, title, search, titleWord, person, eventIntent}: {
-  index: string,
-  title: string | undefined,
+export function popularityFunctions({collectionName, config, search, titleWord, person, eventIntent}: {
+  collectionName: SearchIndexCollectionName,
+  config: IndexConfig,
   search: string,
   titleWord: boolean,
   person?: PersonSearch,
   eventIntent: boolean,
 }): QueryDslFunctionScoreContainer[] {
   const {context, popularity} = rankingWeights;
-  const pivots: RankingPivots = popularity.pivots;
-  const typeOffsets: RankingPivots = context.typeOffsets;
-  const resolvedProfile: QueryDslQueryContainer | undefined = index === "users" && person && !person.topic
+  const {title} = config;
+  const isUsers = collectionName === "Users";
+  const resolvedProfile: QueryDslQueryContainer | undefined = isUsers && person && !person.topic
     ? {terms: {objectID: person.candidates.map(candidate => candidate.userId)}} : undefined;
   const params = {
-    karmaField: karmaField(index), pivot: pivots[index], cap: index === "users" ? popularity.userCap : popularity.cap, slope: index === "users" ? popularity.userSlope : popularity.slope,
+    karmaField: config.karmaField ?? "baseScore", pivot: popularity.pivots[collectionName], cap: isUsers ? popularity.userCap : popularity.cap, slope: isUsers ? popularity.userSlope : popularity.slope,
     gateFloor: popularity.gateFloor, matchMax: rankingWeights.match.topicalMax,
-    baseline: context.baseline, typeOffset: typeOffsets[index] ?? 0,
-    eventWeight: index === "posts" && eventIntent ? context.event : 0,
+    baseline: context.baseline, typeOffset: context.typeOffsets[collectionName],
+    eventWeight: collectionName === "Posts" && eventIntent ? context.event : 0,
     eventScaleMs: 30 * dayMs, eventOffsetMs: 7 * dayMs, now: Date.now(),
   };
   const functions: QueryDslFunctionScoreContainer[] = [{
