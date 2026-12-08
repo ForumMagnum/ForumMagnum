@@ -4,7 +4,7 @@ import { parseKeystroke, getCode } from '@/lib/vendor/ckeditor5-util/keyboard';
 import type { CommandPaletteItem } from '@/components/common/CommandPalette';
 import { useDialog } from '../common/withDialog';
 import { useCommandPalette } from './useCommandPalette';
-import { isSearchModalOpen } from '../search/searchPageUrl';
+import { useIsSearchModalOpen } from '../search/searchPageUrl';
 import { isInTextInput } from '@/components/sunshineDashboard/supermod/helpers';
 
 function specialKeyPressed(event: KeyboardEvent) {
@@ -38,13 +38,14 @@ export function useSupermodKeyboardCommands({
   allowWithSpecialKeys = [],
 }: UseSupermodKeyboardCommandsOptions) {
   const { isDialogOpen } = useDialog();
+  const searchModalOpen = useIsSearchModalOpen();
   const openCommandPalette = useCommandPalette({ large: true, hideDisabledCommands: true });
 
   useGlobalKeydown(
     useCallback(
       (event: KeyboardEvent) => {
         // Don't trigger any shortcuts if a dialog or the search modal is open
-        if (isDialogOpen || isSearchModalOpen(window.location.search)) {
+        if (isDialogOpen || searchModalOpen) {
           return;
         }
 
@@ -80,7 +81,7 @@ export function useSupermodKeyboardCommands({
           }
         }
       },
-      [commands, openCommandPalette, isDialogOpen, handleWhileInTextInputs, allowWithSpecialKeys]
+      [commands, openCommandPalette, isDialogOpen, searchModalOpen, handleWhileInTextInputs, allowWithSpecialKeys]
     )
   );
 }

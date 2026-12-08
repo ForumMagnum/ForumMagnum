@@ -1,4 +1,5 @@
 import { SearchIndexCollectionName, collectionIsSearchIndexed } from "@/lib/search/searchUtil";
+import { useSubscribedLocation } from "@/lib/routeUtil";
 import {
   SearchDateRange,
   SearchFilterState,
@@ -26,8 +27,12 @@ const searchParameterNames = ["query", "search", "kinds", "contentType", "tags",
 
 export const searchModalOpenParam = "searchOpen";
 
-export function isSearchModalOpen(search: string): boolean {
+function isSearchModalOpen(search: string): boolean {
   return new URLSearchParams(search).get(searchModalOpenParam) === "1";
+}
+
+export function useIsSearchModalOpen(): boolean {
+  return useSubscribedLocation(({location}) => isSearchModalOpen(location.search));
 }
 
 export function mergeSearchPageParams(search: string, state: SearchPageState, presentation: "page" | "modal" = "page"): string {

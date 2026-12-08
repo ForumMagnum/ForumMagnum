@@ -12,7 +12,8 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useGlobalKeydown } from './withGlobalKeydown';
 import SearchModal from '../search/SearchModal';
-import { isSearchModalOpen, searchModalOpenParam } from '../search/searchPageUrl';
+import { searchModalOpenParam, useIsSearchModalOpen } from '../search/searchPageUrl';
+import { isCommandPaletteRoute } from '@/lib/routeChecks';
 
 const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
   root: {display: 'flex', alignItems: 'center', minWidth: 48, flexShrink: 0, marginTop: 5},
@@ -43,8 +44,8 @@ const SearchBar = ({onSetIsActive}: {
 }) => {
   const classes = useStyles(styles);
   const navigate = useNavigate();
-  const {location} = useSubscribedLocation();
-  const inputOpen = isSearchModalOpen(location.search);
+  const pathname = useSubscribedLocation(({pathname}) => pathname);
+  const inputOpen = useIsSearchModalOpen();
   const [mounted, setMounted] = useState(false);
   useEffect(() => {setMounted(true);}, []);
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
@@ -57,8 +58,7 @@ const SearchBar = ({onSetIsActive}: {
       || event.key.toLowerCase() !== 'k') {
       return;
     }
-    // Supermod binds Cmd-K to its command palette
-    if (location.pathname === '/admin/supermod') {
+    if (isCommandPaletteRoute(pathname)) {
       return;
     }
     if (event.target instanceof HTMLElement && event.target.isContentEditable) {
@@ -81,7 +81,7 @@ const SearchBar = ({onSetIsActive}: {
       onClick={handleSearchTap} className={classes.searchIconButton}>
       <ForumIcon icon="Search" className={classes.searchIcon} />
     </IconButton>
-    {mounted && inputOpen && <SearchModal key={location.pathname} onClose={closeSearch} />}
+    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} />}
   </div>;
 };
 
