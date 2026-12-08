@@ -17,6 +17,10 @@ import { CommentsViews } from '@/lib/collections/comments/views';
 import { PostsRSSFeed } from '@/lib/collections/posts/fragments';
 import { camelCaseify, combineUrls } from '@/lib/vulcan-lib/utils';
 import { highlightFromHTML, splitOutStyleElements } from '@/lib/editor/ellipsize';
+import { htmlToTextDefault } from '@/lib/htmlToText';
+import { userGetDisplayName } from '@/lib/collections/users/helpers';
+import { escapeHtml } from '@/lib/utils/sanitize';
+import { restoreTexInRenderedMath } from './editor/conversionUtils';
 import { NARRATION_AUDIO_CONTENT_TYPE } from './narration/elevenLabs';
 import { getPodcastFeedEpisodes, getPodcastFeedPath, type PodcastFeed, type PodcastFeedEpisode } from './narration/narrationEpisodes';
 import { ANONYMOUS_AUTHOR_NAME, getPublicByline } from './narration/narrationGeneration';
@@ -30,6 +34,20 @@ const PODCAST_OWNER_EMAIL = "team@lesswrong.com";
 const PODCAST_FEED_MAX_EPISODES = 250;
 
 const bylineFormat = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
+
+/** The control characters that XML 1.0 has no way to contain, escaped or not */
+// eslint-disable-next-line no-control-regex
+const xmlInvalidCharacterPattern = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+
+/**
+ * The rss package puts titles and post text into a feed as they are, and some
+ * posts have characters in them that XML can't contain (a vertical tab pasted
+ * in from a document, say). A parser that keeps to the standard rejects the
+ * whole feed for one of those, so they're taken out of what's served.
+ */
+function removeXmlInvalidCharacters(xml: string): string {
+  return xml.replace(xmlInvalidCharacterPattern, "");
+}
 
 export const getMeta = (url: string, context: ResolverContext) => {
   const siteUrl = siteUrlSetting.get(context);
@@ -117,7 +135,7 @@ export const servePostRSS = async (terms: RSSTerms, req: NextRequest) => {
     feed.item(feedItem);
   });
 
-  return feed.xml();
+  return removeXmlInvalidCharacters(feed.xml());
 };
 
 export const serveCommentRSS = async (terms: RSSTerms, req: NextRequest) => {
@@ -143,26 +161,41 @@ export const serveCommentRSS = async (terms: RSSTerms, req: NextRequest) => {
     });
   });
 
-  return feed.xml();
+  return removeXmlInvalidCharacters(feed.xml());
 };
+
+/**
+ * What a podcast app shows about an episode: the start of the post, and a
+ * link to it. The start is plain paragraphs of text, because apps display
+ * little other markup, and a post's own markup can be many times the size of
+ * its text. Equations, which are drawn with CSS and have no text, are given
+ * as the TeX that they were written in.
+ */
+function getEpisodeShowNotes(postHtml: string, postUrl: string): string {
+  const { htmlWithoutStyles } = splitOutStyleElements(restoreTexInRenderedMath(postHtml));
+  const excerptText = htmlToTextDefault(highlightFromHTML(htmlWithoutStyles));
+  const paragraphs = excerptText.split(/\n{2,}/).map(paragraph => paragraph.trim()).filter(paragraph => paragraph);
+  const paragraphElements = paragraphs.map(paragraph => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br/>")}</p>`);
+  return [...paragraphElements, `<p><a href="${postUrl}">Read this post on LessWrong</a></p>`].join("");
+}
 
 async function getPodcastFeedItem({ post, episode, joinedFeedAt }: PodcastFeedEpisode, context: ResolverContext) {
   const [byline, latestRevision] = await Promise.all([
     getPublicByline(post, context),
     post.contents_latest ? context.loaders.Revisions.load(post.contents_latest) : null,
   ]);
-  const authorNames = bylineFormat.format(byline.map(author => author?.displayName ?? ANONYMOUS_AUTHOR_NAME));
+  const authorNames = bylineFormat.format(byline.map(author => userGetDisplayName(author, context.forumType) || ANONYMOUS_AUTHOR_NAME));
   const postUrl = postGetAbsolutePageUrl(post, context.forumType);
-  const excerpt = highlightFromHTML(splitOutStyleElements(latestRevision?.html ?? "").htmlWithoutStyles);
   return {
     title: `“${post.title}” by ${authorNames}`,
-    description: `${excerpt}<p><a href="${postUrl}">Read this post on LessWrong</a></p>`,
+    description: getEpisodeShowNotes(latestRevision?.html ?? "", postUrl),
     author: authorNames,
     date: joinedFeedAt,
     url: postUrl,
     guid: episode.type3EpisodeGuid ?? post._id,
     enclosure: { url: episode.audioUrl, size: episode.byteLength, type: NARRATION_AUDIO_CONTENT_TYPE },
     custom_elements: [
+      { "itunes:author": authorNames },
       { "itunes:duration": Math.round(episode.durationMs / 1000) },
       { "itunes:episodeType": "full" },
     ],
@@ -206,5 +239,5 @@ export const servePodcastRSS = async (podcastFeed: PodcastFeed): Promise<string>
   const items = await Promise.all(episodes.map(episode => getPodcastFeedItem(episode, context)));
   items.forEach(item => feed.item(item));
 
-  return feed.xml();
+  return removeXmlInvalidCharacters(feed.xml());
 };

@@ -966,7 +966,7 @@ function foldNbspInTextNodes(html: string): string {
  * elements anyway, but they have to go first because that rule reads the
  * span's raw text.
  */
-function restoreTexInRenderedMath(html: string): string {
+export function restoreTexInRenderedMath(html: string): string {
   if (!html.includes('<mjx-container')) {
     return html;
   }

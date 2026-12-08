@@ -28,11 +28,13 @@ interface Mp3Frame {
   /** The version, bitrate, sample rate and channels that the frame is encoded with */
   encoding: string
   /**
-   * Whether this is a header for its file rather than part of the audio: a
-   * silent frame in which the encoder records how many frames follow it. It's
-   * only right for the file that it was written for.
+   * Whether the frame has the tag that marks a file's header where a header
+   * has it. A file's first frame that does is its header rather than part of
+   * its audio: a silent frame in which the encoder records how many frames
+   * follow it, which is only right for the file that it was written for. In
+   * any other frame, it's audio data that happens to have those bytes.
    */
-  isFileHeader: boolean
+  hasFileHeaderTag: boolean
 }
 
 export interface ConcatenatedMp3 {
@@ -82,16 +84,16 @@ function readFrame(audio: Buffer, offset: number): Mp3Frame|null {
   if (offset + byteLength > audio.length) {
     return null;
   }
-  const fileHeaderTagOffset = offset
-    + FRAME_HEADER_BYTES
+  const data = audio.subarray(offset, offset + byteLength);
+  const fileHeaderTagOffset = FRAME_HEADER_BYTES
     + (hasChecksum ? FRAME_CHECKSUM_BYTES : 0)
     + getSideInfoByteLength(isVersion1, channelMode === SINGLE_CHANNEL);
-  const fileHeaderTag = audio.toString("latin1", fileHeaderTagOffset, fileHeaderTagOffset + FILE_HEADER_TAG_BYTES);
+  const fileHeaderTag = data.toString("latin1", fileHeaderTagOffset, fileHeaderTagOffset + FILE_HEADER_TAG_BYTES);
   return {
-    data: audio.subarray(offset, offset + byteLength),
+    data,
     durationSeconds: samplesPerFrame / samplesPerSecond,
     encoding: `MPEG version field ${version}, ${kilobitsPerSecond}kbps, ${samplesPerSecond}Hz, channel mode ${channelMode}`,
-    isFileHeader: FILE_HEADER_TAGS.includes(fileHeaderTag),
+    hasFileHeaderTag: FILE_HEADER_TAGS.includes(fileHeaderTag),
   };
 }
 
@@ -115,6 +117,12 @@ function readMp3Frames(audio: Buffer): Mp3Frame[] {
     throw new Error("The audio isn't an MP3: it has no MPEG layer 3 frames");
   }
   return frames;
+}
+
+/** The frames of an MP3 file that are its audio: all of them but its header frame, if it starts with one */
+function readMp3AudioFrames(audio: Buffer): Mp3Frame[] {
+  const frames = readMp3Frames(audio);
+  return frames[0].hasFileHeaderTag ? frames.slice(1) : frames;
 }
 
 function getFramesDurationMs(frames: Mp3Frame[]): number {
@@ -144,7 +152,7 @@ export function getMp3DurationMs(audio: Buffer): number {
  * the result has before it.
  */
 export function concatenateMp3s(files: Buffer[]): ConcatenatedMp3 {
-  const audioFrames = files.flatMap(file => readMp3Frames(file).filter(frame => !frame.isFileHeader));
+  const audioFrames = files.flatMap(readMp3AudioFrames);
   const encodings = uniq(audioFrames.map(frame => frame.encoding));
   if (encodings.length !== 1) {
     throw new Error(`MP3 files have to be encoded alike to be joined, and these have frames that are: ${encodings.join("; ")}`);

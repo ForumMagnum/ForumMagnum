@@ -17,8 +17,8 @@ const schema = {
    * isn't made again when its post is edited, so this isn't always the post's
    * current script.
    *
-   * This and the other results are null while the episode is being made. The
-   * row is created before the making starts, to claim it; see
+   * This and the other results are null while the episode's file is being put
+   * together. The row is created before that starts, to claim it; see
    * server/narration/generationClaims.ts. The podcast feeds only have episodes
    * that are finished.
    */
