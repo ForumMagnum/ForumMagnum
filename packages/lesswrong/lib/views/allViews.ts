@@ -152,7 +152,6 @@ export const allViews = {
   ReviewVotes: ReviewVotesViews,
   ReviewWinnerArts: ReviewWinnerArtsViews,
   ReviewWinners: ReviewWinnersViews,
-  RevisionOriginalContents: new CollectionViewSet('RevisionOriginalContents', {}),
   Revisions: RevisionsViews,
   RSSFeeds: RSSFeedsViews,
   SandboxBaselineSnapshots: SandboxBaselineSnapshotsViews,

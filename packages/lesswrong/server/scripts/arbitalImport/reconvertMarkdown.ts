@@ -13,12 +13,10 @@ import { getLatestRev } from "@/server/editor/utils";
 import pick from "lodash/pick";
 import { updateDenormalizedHtmlAttributions, UpdateDenormalizedHtmlAttributionsOptions } from "@/server/tagging/updateDenormalizedHtmlAttributions";
 import { updateDenormalizedContributorsList } from "@/server/utils/contributorsUtil";
+import { buildRevision } from "@/server/editor/conversionUtils";
 import { Users } from "@/server/collections/users/collection";
 import { getCollection } from "@/server/collections/allCollections";
 import { getEditableFieldInCollection } from '@/server/editor/editableSchemaFieldHelpers';
-import { dataToHTML } from "@/server/editor/conversionUtils";
-import { getStoredOriginalContentsForRevision } from "@/lib/collections/revisions/helpers";
-import { updateOriginalContentsForRevision } from "@/server/collections/revisions/mutations";
 
 export const reconvertArbitalMarkdown  = async (mysqlConnectionString: string, options: ArbitalImportOptions) => {
   const optionsWithDefaults: ArbitalImportOptions = {...defaultArbitalImportOptions, ...options};
@@ -64,24 +62,32 @@ export const reconvertArbitalMarkdown  = async (mysqlConnectionString: string, o
         conversionContext,
       });
       
-      const oldHtml = (await getStoredOriginalContentsForRevision(rev, resolverContext))?.data;
+      const oldHtml = rev.originalContents?.data;
 
       if (oldHtml !== newHtml) {
         console.log(`Document ${documentId} changed in rev ${rev._id}`);
         
         const user = await Users.findOne({_id: rev.userId});
         if (!user) throw new Error(`Could not find user for rev ${rev._id}`);
-        const html = await dataToHTML(newHtml, "ckEditorMarkup", resolverContext);
+        const modifiedRevision = await buildRevision({
+          originalContents: {
+            type: "ckEditorMarkup",
+            data: newHtml,
+            yjsState: null,
+          },
+          currentUser: user,
+          context: resolverContext,
+        });
         await Revisions.rawUpdateOne(
           {_id: rev._id},
           {$set: {
-            html: html,
+            html: modifiedRevision.html,
+            originalContents: {
+              type: "ckEditorMarkup",
+              data: newHtml,
+            },
           }},
         );
-        await updateOriginalContentsForRevision(rev, {
-          type: "ckEditorMarkup",
-          data: newHtml,
-        }, resolverContext);
         
         switch (collectionName) {
           case "Tags":

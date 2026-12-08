@@ -7,7 +7,6 @@ import { htmlToMarkdown } from "@/server/editor/conversionUtils";
 import { withDomGlobals } from "@/server/editor/withDomGlobals";
 import { createNotifications } from "@/server/notificationCallbacksHelpers";
 import { captureException } from "@/lib/sentryWrapper";
-import { getStoredOriginalContentsForRevision } from "@/lib/collections/revisions/helpers";
 import { getMarkdownItForAgentPosts } from "@/lib/utils/markdownItPlugins";
 import { loadHtmlIntoHeadlessEditor } from "./headlessLexical";
 import { $computeNarrowing } from "../../../../app/api/agent/applyEditAtSelection";
@@ -197,10 +196,7 @@ async function loadDocumentForLlm(
   context: ResolverContext,
 ): Promise<{ html: string; markdown: string } | null> {
   const rev = await getLatestRev(documentId, "contents", context);
-  const originalContents = rev
-    ? await getStoredOriginalContentsForRevision(rev, context)
-    : null;
-  if (!rev || originalContents?.type !== "lexical") return null;
+  if (!rev || rev.originalContents?.type !== "lexical") return null;
   const html = rev.html ?? "";
   const markdown = htmlToMarkdown(html);
   return { html, markdown };

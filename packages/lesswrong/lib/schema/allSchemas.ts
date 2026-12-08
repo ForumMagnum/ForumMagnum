@@ -90,7 +90,6 @@ import { default as Reports } from '../collections/reports/newSchema';
 import { default as ReviewVotes } from '../collections/reviewVotes/newSchema';
 import { default as ReviewWinnerArts } from '../collections/reviewWinnerArts/newSchema';
 import { default as ReviewWinners } from '../collections/reviewWinners/newSchema';
-import { default as RevisionOriginalContents } from '../collections/revisionOriginalContents/newSchema';
 import { default as Revisions } from '../collections/revisions/newSchema';
 import { default as RSSFeeds } from '../collections/rssfeeds/newSchema';
 import { default as SandboxBaselineSnapshots } from '../collections/sandboxBaselineSnapshots/newSchema';
@@ -133,7 +132,7 @@ export const allSchemas = {
   NarrationImageDescriptions, NarrationRecordingAlignments, NarrationRecordings, NarrationScripts, NarrationSegmentAudios, NarrationSegments, Notifications, OAuthAccessTokens, OAuthAuthorizationCodes, OAuthClients,
   PetrovDayActions, PetrovDayLaunchs, PodcastEpisodes, Podcasts, PostEmbeddings, PostPreviews, PostRecommendations, PostRelations, PostSummaries, PostViewTimes,
   PostViews, Posts, RSSFeeds, ReadStatuses, RecommendationsCaches, RejectionAppeals, Reports, ResearchConversationEvents, ResearchConversations, ResearchDocuments,
-  ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents, Revisions, SandboxBaselineSnapshots, Sequences, Sessions,
+  ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, Revisions, SandboxBaselineSnapshots, Sequences, Sessions,
   SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels, Tags, Tweets, TypingIndicators, TypoSuggestions,
   UltraFeedEvents, UserActivities,
   UserMostValuablePosts, UserRateLimits, UserTagRels, Users, Votes, YjsDocuments, ...testSchemas,

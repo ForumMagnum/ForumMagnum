@@ -8,7 +8,6 @@ import { restrictViewableFields } from '@/lib/vulcan-users/restrictViewableField
 import { revisionIsChange } from '../editor/make_editable_callbacks';
 import { pushRevisionToCkEditor } from './ckEditorApi';
 import { pushRevisionToLexicalCollab } from '../hocuspocus/hocuspocusCallbacks';
-import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
 import gql from 'graphql-tag';
 import { updatePost } from '../collections/posts/mutations';
 
@@ -123,23 +122,22 @@ export const ckEditorCallbacksGraphQLMutations = {
     // Revision must exist and be a revision of the right post
     const revision = await Revisions.findOne({_id: revisionId});
     if (!revision) throw new Error("Invalid revision ID");
-    const originalContents = await getStoredOriginalContentsForRevision(revision, context);
-    if (!originalContents) throw new Error("Missing originalContents");
+    if (!revision.originalContents) throw new Error("Missing originalContents");
     if (revision.documentId !== post._id) throw new Error("Revision is not for this post");
     
     const isCollabPost = isCollaborative(post, "contents");
 
-    if (isCollabPost && originalContents.type === "ckEditorMarkup") {
+    if (isCollabPost && revision.originalContents.type === "ckEditorMarkup") {
       // CKEditor collaborative post: push to CKEditor Cloud Services
       // eslint-disable-next-line no-console
       console.log("Reverting to a CkEditor collaborative revision");
-      await pushRevisionToCkEditor(post._id, originalContents.data, context.forumType);
-    } else if (originalContents.type === "lexical") {
+      await pushRevisionToCkEditor(post._id, revision.originalContents.data, context.forumType);
+    } else if (revision.originalContents.type === "lexical") {
       // Lexical collaborative post: send the revision's stored Yjs state
       // to the Hocuspocus server, which replaces the live document state.
       // eslint-disable-next-line no-console
       console.log("Reverting to a Lexical collaborative revision");
-      await pushRevisionToLexicalCollab('Posts', post._id, revision._id, context);
+      await pushRevisionToLexicalCollab('Posts', post._id, revision._id);
     } else {
       // Non-collaborative post (or cross-format restore on a collab post)
       // eslint-disable-next-line no-console
@@ -152,7 +150,7 @@ export const ckEditorCallbacksGraphQLMutations = {
             // Contents is a resolver only field, but there is handling for it
             // in `createMutator`/`updateMutator`
             contents: {
-              originalContents,
+              originalContents: revision.originalContents,
             },
           },
           selector: { _id: post._id }

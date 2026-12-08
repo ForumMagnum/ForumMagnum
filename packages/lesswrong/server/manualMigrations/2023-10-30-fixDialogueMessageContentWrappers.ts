@@ -1,4 +1,4 @@
-import { createAdminContext, createAnonymousContext } from '../vulcan-lib/createContexts';
+import { createAdminContext } from '../vulcan-lib/createContexts';
 import merge from 'lodash/merge';
 import { Posts } from '../../server/collections/posts/collection';
 import Revisions from '../../server/collections/revisions/collection';
@@ -9,7 +9,6 @@ import { CreateDocumentPayload } from '../ckEditor/ckEditorApiValidators';
 import { cheerioWrapAll } from '../editor/conversionUtils';
 import { cheerioParse } from '../utils/htmlUtil';
 import { registerMigration } from './migrationUtils';
-import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
 
 function wrapMessageContents(html: string) {
   const $ = cheerioParse(html);
@@ -40,9 +39,8 @@ function fixMessageContents(html: string) {
   return $.html();
 }
 
-async function revisionHasContentWrapper(revision: DbRevision, context: ResolverContext) {
-  const originalContents = await getStoredOriginalContentsForRevision(revision, context);
-  const $ = cheerioParse(originalContents?.data ?? '');
+function revisionHasContentWrapper(revision: DbRevision) {
+  const $ = cheerioParse(revision.originalContents?.data ?? '');
   return $('.dialogue-message-content').length > 0;
 }
 
@@ -79,13 +77,12 @@ async function migrateDialogue(dialogue: DbPost) {
   const ckEditorId = postIdToCkEditorDocumentId(postId);
 
   const revisions = await Revisions.find({ documentId: postId, fieldName: 'contents' }, { sort: { editedAt: -1 } }).fetch();
-  const context = createAnonymousContext();
 
   if (revisions.length === 0) return;
 
   if (revisions[0].editedAt! > new Date("2023-10-30 21:48:16.529+00")) {
     // Do something else
-    const originalHtml = (await getStoredOriginalContentsForRevision(revisions[0], context))?.data;
+    const originalHtml = revisions[0].originalContents?.data;
     const migratedHtml = fixMessageContents(originalHtml!);
 
     if (originalHtml !== migratedHtml) {
@@ -94,20 +91,14 @@ async function migrateDialogue(dialogue: DbPost) {
     return;
   }
 
-  let lastRevisionWithoutContentWrapper: DbRevision | null = null;
-  for (const revision of revisions) {
-    if (!(await revisionHasContentWrapper(revision, context))) {
-      lastRevisionWithoutContentWrapper = revision;
-      break;
-    }
-  }
+  const lastRevisionWithoutContentWrapper = revisions.find((revision) => !revisionHasContentWrapper(revision));
   if (!lastRevisionWithoutContentWrapper) {
     // eslint-disable-next-line no-console
     console.log('no lastRevisionWithoutContentWrapper', { postId });
     return;
   }
 
-  const originalHtml = (await getStoredOriginalContentsForRevision(lastRevisionWithoutContentWrapper, context))?.data;
+  const originalHtml = lastRevisionWithoutContentWrapper.originalContents?.data;
   const migratedHtml = wrapMessageContents(originalHtml!);
 
   if (originalHtml !== migratedHtml) {

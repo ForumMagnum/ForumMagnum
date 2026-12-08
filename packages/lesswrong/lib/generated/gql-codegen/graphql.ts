@@ -12012,7 +12012,6 @@ export type Revision = {
   lens: Maybe<MultiDocument>;
   markdown: Maybe<Scalars['String']['output']>;
   originalContents: ContentType;
-  originalContentsId: Maybe<Scalars['String']['output']>;
   plaintextDescription: Scalars['String']['output'];
   plaintextMainText: Scalars['String']['output'];
   post: Maybe<Post>;
@@ -12032,13 +12031,6 @@ export type Revision = {
 
 export type RevisionhtmlHighlightStartingAtHashArgs = {
   hash?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type RevisionOriginalContent = {
-  __typename?: 'RevisionOriginalContent';
-  _id: Scalars['String']['output'];
-  createdAt: Scalars['Date']['output'];
-  originalContents: Maybe<Scalars['JSON']['output']>;
 };
 
 export type RevisionOutput = {

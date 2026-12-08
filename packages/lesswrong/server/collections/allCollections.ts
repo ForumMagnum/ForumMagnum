@@ -92,7 +92,6 @@ import { Reports } from './reports/collection';
 import { ReviewVotes } from './reviewVotes/collection';
 import { ReviewWinnerArts } from './reviewWinnerArts/collection';
 import { ReviewWinners } from './reviewWinners/collection';
-import { RevisionOriginalContents } from './revisionOriginalContents/collection';
 import { Revisions } from './revisions/collection';
 import { RSSFeeds } from './rssfeeds/collection';
 import { SandboxBaselineSnapshots } from './sandboxBaselineSnapshots/collection';
@@ -142,7 +141,7 @@ const allCollections = {
   NarrationImageDescriptions, NarrationRecordingAlignments, NarrationRecordings, NarrationScripts, NarrationSegmentAudios, NarrationSegments, Notifications, OAuthAccessTokens, OAuthAuthorizationCodes, OAuthClients,
   PetrovDayActions, PetrovDayLaunchs, PodcastEpisodes, Podcasts, PostEmbeddings, PostPreviews, PostRecommendations, PostRelations, PostSummaries, PostViewTimes,
   PostViews, Posts, RSSFeeds, ReadStatuses, RecommendationsCaches, RejectionAppeals, Reports, ResearchConversationEvents, ResearchConversations, ResearchDocuments,
-  ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents, Revisions, SandboxBaselineSnapshots, Sequences, Sessions,
+  ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, Revisions, SandboxBaselineSnapshots, Sequences, Sessions,
   SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels, Tags, Tweets, TypingIndicators, TypoSuggestions,
   UltraFeedEvents, UserActivities, UserMostValuablePosts, UserRateLimits, UserTagRels, Users, Votes, YjsDocuments
 } satisfies Record<CollectionNameString, CollectionBase<CollectionNameString>>;

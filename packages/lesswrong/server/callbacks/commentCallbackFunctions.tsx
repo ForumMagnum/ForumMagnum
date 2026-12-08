@@ -306,7 +306,7 @@ const utils = {
       data: conversationData,
     }, lwAccountContext);
 
-    const messageData: CreateMessageDataInput = {
+    const messageData = {
       userId: lwAccount._id,
       contents: {
         originalContents: {

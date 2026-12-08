@@ -2,22 +2,19 @@ import {extractVersionsFromSemver} from '../../lib/editor/utils'
 import {htmlToPingbacks} from '../pingbacks'
 import { isEditableField } from './isEditableField'
 import {notifyUsersAboutMentions, PingbackDocumentPartial} from './mentions-notify'
-import {getLatestRev, getNextVersion, isBeingUndrafted, MaybeDrafteable} from './utils'
+import {getLatestRev, getNextVersion, htmlToChangeMetrics, isBeingUndrafted, MaybeDrafteable} from './utils'
+import isEqual from 'lodash/isEqual'
 import { fetchFragmentSingle } from '../fetchFragment'
 import { convertImagesInObject } from '../scripts/convertImagesToCloudinary'
 import type { AfterCreateCallbackProperties, CreateCallbackProperties, UpdateCallbackProperties } from '../mutationCallbacks'
 import type { MakeEditableOptions } from '@/lib/editor/makeEditableOptions'
-import type { RevisionOriginalContentsData } from '@/lib/collections/revisions/revisionSchemaTypes'
-import { getStoredOriginalContentsForRevision, normalizeOriginalContents, originalContentsAreEqual } from '@/lib/collections/revisions/helpers'
-import { buildAndCreateRevision } from '../collections/revisions/mutations'
+import { createRevision } from '../collections/revisions/mutations'
+import { buildRevision } from './conversionUtils'
 import { updateDenormalizedHtmlAttributionsDueToRev, upvoteOwnTagRevision } from '../callbacks/revisionCallbacks'
 import { RevisionMetadata } from '@/lib/collections/revisions/fragments'
 import { backgroundTask } from '../utils/backgroundTask'
-import { randomId } from '@/lib/random'
 
 interface CreateBeforeEditableCallbackProperties<N extends CollectionNameString> {
-  /** The _id the document will be inserted with (see `getIdForNewDocument`) */
-  documentId: string;
   doc: CreateInputsByCollectionName[N]['data'];
   props: CreateCallbackProperties<N>;
 }
@@ -85,8 +82,7 @@ export const revisionIsChange = async (doc: AnyBecauseTodo, fieldName: string, c
   if (!previousVersion)
     return true;
 
-  const previousOriginalContents = await getStoredOriginalContentsForRevision(previousVersion, context);
-  if (!originalContentsAreEqual(doc[fieldName].originalContents, previousOriginalContents)) {
+  if (!isEqual(doc[fieldName].originalContents, previousVersion.originalContents)) {
     return true;
   }
 
@@ -101,7 +97,6 @@ export type EditableCallbackProperties<N extends CollectionNameString> = Pick<Ma
 
 // createBefore
 async function createInitialRevision<N extends CollectionNameString>(
-  documentId: string,
   doc: CreateInputsByCollectionName[N]['data'],
   {currentUser, context}: CreateCallbackProperties<N>,
   options: EditableCallbackProperties<N>,
@@ -113,61 +108,59 @@ async function createInitialRevision<N extends CollectionNameString>(
     collectionName,
   } = options;
 
+  const { Comments, Revisions } = context;
+
   const editableField = (doc as AnyBecauseHard)[fieldName] as EditableFieldInsertion | undefined;
   if (editableField?.originalContents) {
     if (!currentUser) { throw Error("Can't create document without current user") }
-    const originalContents: RevisionOriginalContentsData = editableField.originalContents
+    const originalContents: DbRevision["originalContents"] = editableField.originalContents
     const commitMessage = editableField.commitMessage ?? null;
     const googleDocMetadata = editableField.googleDocMetadata;
-    const version = getInitialVersion(doc)
-
-    const firstRevision = await buildAndCreateRevision({
+    const revision = await buildRevision({
       originalContents,
-      user: currentUser,
-      collectionName,
-      documentId,
+      currentUser,
+      context,
+    });
+    const { html, wordCount } = revision;
+    const version = getInitialVersion(doc)
+    const userId = currentUser._id
+    const editedAt = new Date()
+    const changeMetrics = htmlToChangeMetrics("", html);
+
+    const newRevision: Omit<DbRevision, "documentId" | "schemaVersion" | "_id" | "voteCount" | "baseScore" | "extendedScore" | "score" | "inactive" | "autosaveTimeoutStart" | "afBaseScore" | "afExtendedScore" | "afVoteCount" | "legacyData"> = {
+      ...revision,
       fieldName,
+      collectionName,
       version,
       draft: versionIsDraft(version, collectionName),
       updateType: 'initial',
       commitMessage,
       googleDocMetadata,
       skipAttributions: false,
-      previousHtmlForChangeMetrics: "",
-    }, context);
-    const html = firstRevision.html;
+      changeMetrics,
+      createdAt: editedAt,
+    };
+
+    const firstRevision = await createRevision({ data: newRevision }, context);
+    const updatedHtml = firstRevision.html;
 
     return {
       ...doc,
       ...(!normalized && {
-        [fieldName]: revisionToDenormalizedField(firstRevision, originalContents, googleDocMetadata),
+        [fieldName]: {
+          ...editableField,
+          html: updatedHtml,
+          version, userId, editedAt, wordCount,
+          updateType: 'initial'
+        },
       }),
       [`${fieldName}_latest`]: firstRevision._id,
       ...(pingbacks ? {
-        pingbacks: await htmlToPingbacks(html ?? "", null, context.forumType),
+        pingbacks: await htmlToPingbacks(html, null, context.forumType),
       } : null),
     }
   }
   return doc
-}
-
-function revisionToDenormalizedField(
-  revision: DbRevision,
-  originalContents: RevisionOriginalContentsData,
-  googleDocMetadata: EditableFieldInsertion["googleDocMetadata"],
-) {
-  return {
-    html: revision.html,
-    userId: revision.userId,
-    version: revision.version,
-    editedAt: revision.editedAt,
-    wordCount: revision.wordCount,
-    updateType: revision.updateType,
-    commitMessage: revision.commitMessage,
-    googleDocMetadata,
-    // Normalized the same way as the revision's own copy, so that the two match
-    originalContents: normalizeOriginalContents(originalContents),
-  }
 }
 
 // updateBefore
@@ -182,6 +175,8 @@ async function createUpdateRevision<N extends CollectionNameString>(
     normalized,
     collectionName,
   } = options;
+
+  const { Revisions } = context;
 
   const editableField = (docData as AnyBecauseHard)[fieldName] as EditableFieldUpdate | undefined;
   if (editableField?.originalContents) {
@@ -203,7 +198,13 @@ async function createUpdateRevision<N extends CollectionNameString>(
       })
       : null;
 
-    const originalContents = (newDocument as AnyBecauseHard)[fieldName].originalContents as RevisionOriginalContentsData;
+    const revision = await buildRevision({
+      originalContents: (newDocument as AnyBecauseHard)[fieldName].originalContents,
+      dataWithDiscardedSuggestions,
+      currentUser,
+      context,
+    });
+    const { html, wordCount } = revision;
 
     const defaultUpdateType = editableField.updateType ||
       (!oldRevision && 'initial') ||
@@ -212,34 +213,42 @@ async function createUpdateRevision<N extends CollectionNameString>(
     const { major } = extractVersionsFromSemver(oldRevision?.version ?? null);
     const beingUndrafted = isBeingUndrafted(document as MaybeDrafteable, newDocument as MaybeDrafteable)
     const updateType = (beingUndrafted && (major < 1)) ? 'major' : defaultUpdateType
+    const userId = currentUser._id
+    const editedAt = new Date()
     const previousRev = await getLatestRev(newDocument._id, fieldName, context);
     const version = getNextVersion(previousRev, updateType, (newDocument as DbPost).draft)
+    const changeMetrics = htmlToChangeMetrics(previousRev?.html || "", html);
 
-    const newRevisionDoc = await buildAndCreateRevision({
+    const newRevision: Omit<DbRevision, '_id' | 'schemaVersion' | "voteCount" | "baseScore" | "extendedScore"| "score" | "inactive" | "autosaveTimeoutStart" | "afBaseScore" | "afExtendedScore" | "afVoteCount" | "legacyData" | "googleDocMetadata"> = {
       documentId: document._id,
-      originalContents: originalContents,
-      dataWithDiscardedSuggestions,
-      user: currentUser,
+      ...revision,
       fieldName,
       collectionName,
       version,
       draft: versionIsDraft(version, collectionName),
       updateType,
       commitMessage,
-      previousHtmlForChangeMetrics: previousRev?.html || "",
+      changeMetrics,
+      createdAt: editedAt,
       skipAttributions: false,
-    }, context);
+    };
+
+    const newRevisionDoc = await createRevision({ data: newRevision }, context);
     const newRevisionId = newRevisionDoc._id;
-    const updatedHtml = newRevisionDoc.html ?? "";
+    const updatedHtml = newRevisionDoc.html;
 
     return {
       ...docData,
       ...(!normalized && {
-        [fieldName]: revisionToDenormalizedField(newRevisionDoc, originalContents, editableField.googleDocMetadata),
+        [fieldName]: {
+          ...editableField,
+          html: updatedHtml,
+          version, userId, editedAt, wordCount
+        },
       }),
       [`${fieldName}_latest`]: newRevisionId,
       ...(pingbacks ? {
-        pingbacks: await htmlToPingbacks(updatedHtml, [{
+        pingbacks: await htmlToPingbacks(html, [{
             collectionName: collectionName,
             documentId: document._id,
           }], context.forumType
@@ -252,24 +261,29 @@ async function createUpdateRevision<N extends CollectionNameString>(
 
 
 // createAfter
-async function runInitialRevisionCallbacksForField<N extends CollectionNameString>(newDoc: ObjectsByCollectionName[N], { context }: AfterCreateCallbackProperties<N>, options: EditableCallbackProperties<N>) {
+async function updateRevisionDocumentId<N extends CollectionNameString>(newDoc: ObjectsByCollectionName[N], { context }: AfterCreateCallbackProperties<N>, options: EditableCallbackProperties<N>) {
   const { fieldName = "contents" } = options;
 
   const { Revisions } = context;
 
+  // Update revision to point to the document that owns it.
   const revisionID = (newDoc as AnyBecauseHard)[`${fieldName}_latest`];
   if (revisionID) {
-    const revision = await Revisions.findOne({_id: revisionID});
+    await Revisions.rawUpdateOne(
+      { _id: revisionID },
+      { $set: { documentId: newDoc._id } }
+    );
+    const updatedRevision = await Revisions.findOne({_id: revisionID});
 
-    if (revision) {
+    if (updatedRevision) {
       await Promise.all([
         upvoteOwnTagRevision({
-          revision,
+          revision: updatedRevision,
           context
         }),
         updateDenormalizedHtmlAttributionsDueToRev({
-          revision,
-          skipDenormalizedAttributions: revision.skipAttributions,
+          revision: updatedRevision,
+          skipDenormalizedAttributions: updatedRevision.skipAttributions,
           context
         })
       ]);
@@ -336,42 +350,25 @@ async function reuploadImagesInEdit(doc: DbObject, oldDoc: DbObject, options: Ed
   await convertImagesInObject(collectionName, doc._id, context, fieldName);
 }
 
-/**
- * The _id that a create mutation should give its new document: the one the
- * caller provided, if any, or else a new random one. Create mutations for
- * collections with editable fields need it before the document is inserted, to
- * give to its initial revisions (see `createInitialRevisionsForEditableFields`),
- * and must then insert the document with it.
- */
-export function getIdForNewDocument(data: {}): string {
-  return ("_id" in data && typeof data._id === "string") ? data._id : randomId();
-}
-
 export async function createInitialRevisionsForEditableFields<P extends CreateBeforeEditableCallbackProperties<N>, N extends CollectionNameString>(runCallbackStageProperties: P): Promise<P['doc']> {
-  let { documentId, props, doc: mutableDoc } = runCallbackStageProperties;
+  let { props, doc: mutableDoc } = runCallbackStageProperties;
 
   const editableFieldsCallbackProps = getEditableFieldsCallbackProps(props);
 
   for (const editableFieldCallbackProps of editableFieldsCallbackProps) {
-    mutableDoc = await createInitialRevision<N>(documentId, mutableDoc, props, editableFieldCallbackProps);
+    mutableDoc = await createInitialRevision<N>(mutableDoc, props, editableFieldCallbackProps);
   }
 
   return mutableDoc;
 }
 
-/**
- * Run the revision callbacks that need the revision's document to exist, for a
- * new document's initial revisions. `createRevision` runs them too, but they do
- * nothing there, since the initial revisions are created before the document is
- * inserted. Call this after inserting the document.
- */
-export async function runInitialRevisionCallbacks<N extends CollectionNameString>(runCallbackStageProperties: CreateAfterEditableCallbackProperties<N>) {
+export async function updateRevisionsDocumentIds<N extends CollectionNameString>(runCallbackStageProperties: CreateAfterEditableCallbackProperties<N>) {
   let { props, newDoc: mutableDoc } = runCallbackStageProperties;
 
   const editableFieldsCallbackProps = getEditableFieldsCallbackProps(props);
   
   for (const editableFieldCallbackProps of editableFieldsCallbackProps) {
-    mutableDoc = await runInitialRevisionCallbacksForField<N>(mutableDoc, props, editableFieldCallbackProps);
+    mutableDoc = await updateRevisionDocumentId<N>(mutableDoc, props, editableFieldCallbackProps);
   }
 
   return mutableDoc;
