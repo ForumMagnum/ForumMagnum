@@ -1,9 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
+import classNames from 'classnames';
 import { createPortal } from 'react-dom';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useGlobalKeydown } from '../common/withGlobalKeydown';
-import SearchPage from './SearchPage';
+import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
+import { useSearch } from './useSearch';
+import { searchPageStyles } from './searchPageStyles';
+import SearchLayout, { SearchFilterTab } from './SearchLayout';
 import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
@@ -35,13 +39,13 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     width: '100%',
     maxWidth: 600,
     transition: 'max-width 320ms cubic-bezier(0.2, 0, 0, 1)',
-    '&:has([data-search-filters-open="true"])': {maxWidth: 1200},
     '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
     height: '100%',
     minHeight: 0,
     display: 'flex',
     flexDirection: 'column',
   },
+  frameWide: {maxWidth: 1200},
   filterTabSlot: {
     position: 'absolute', left: 0, right: 0, top: 0, zIndex: -1,
     [breakpoints.down('sm')]: {
@@ -92,16 +96,16 @@ function containSearchFocus(event: React.KeyboardEvent<HTMLDivElement>) {
 
 const focusRestoringKeys = ['Tab', 'ArrowDown', 'ArrowUp'];
 
-function focusSearchInput(frame: HTMLElement | null) {
-  frame?.querySelector<HTMLInputElement>('input[data-search-input]')?.focus({preventScroll: true});
-}
-
 const SearchModal = ({onClose}: {onClose: () => void}) => {
   const classes = useStyles(styles);
+  const pageClasses = useStyles(searchPageStyles);
+  const search = useSearch('modal');
+  const isDesktop = useIsAboveBreakpoint('md');
   const viewportRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const [filterTabSlot, setFilterTabSlot] = useState<HTMLDivElement | null>(null);
   const [previousFocus] = useState(() => document.activeElement);
+  const {inputRef} = search;
+  const focusInput = () => inputRef.current?.focus({preventScroll: true});
 
   useEffect(() => {
     const root = document.documentElement;
@@ -111,7 +115,7 @@ const SearchModal = ({onClose}: {onClose: () => void}) => {
       root.style.scrollbarGutter = 'stable';
     }
     document.body.style.overflow = 'hidden';
-    focusSearchInput(frameRef.current);
+    inputRef.current?.focus({preventScroll: true});
     const viewport = window.visualViewport;
     const updateViewport = () => {
       if (!viewport) return;
@@ -133,7 +137,7 @@ const SearchModal = ({onClose}: {onClose: () => void}) => {
       viewport?.removeEventListener('scroll', updateViewport);
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({preventScroll: true});
     };
-  }, [previousFocus]);
+  }, [previousFocus, inputRef]);
 
   useGlobalKeydown((event) => {
     const frame = frameRef.current;
@@ -145,7 +149,7 @@ const SearchModal = ({onClose}: {onClose: () => void}) => {
       onClose();
     } else if (focusOnBody && focusRestoringKeys.includes(event.key)) {
       event.preventDefault();
-      focusSearchInput(frame);
+      focusInput();
     }
   });
 
@@ -153,11 +157,14 @@ const SearchModal = ({onClose}: {onClose: () => void}) => {
     if (event.target === event.currentTarget || event.target === viewportRef.current) onClose();
   }}>
     <div ref={viewportRef} className={classes.viewport}>
-      <div ref={frameRef} className={classes.frame} role="dialog" aria-modal="true" aria-label="Search" onKeyDown={containSearchFocus}>
+      <div ref={frameRef} className={classNames(classes.frame, {[classes.frameWide]: search.filterPanel.open})} role="dialog" aria-modal="true" aria-label="Search" onKeyDown={containSearchFocus}>
         <div className={classes.dialogFrame}>
-          <div ref={setFilterTabSlot} className={classes.filterTabSlot} />
+          <div className={classes.filterTabSlot}>
+            {isDesktop && <SearchFilterTab panel={search.filterPanel} className={pageClasses.filterTabModal} />}
+          </div>
           <div className={classes.dialog}>
-            <SearchPage presentation="modal" onClose={onClose} filterTabSlot={filterTabSlot} />
+            <SearchLayout search={search} className={pageClasses.modal} autoFocus={false} compact scrollsInside
+              searchBoxEnd={<button type="button" className={pageClasses.closeButton} aria-label="Close search" onClick={onClose}>✕</button>} />
           </div>
         </div>
       </div>

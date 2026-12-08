@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import classNames from 'classnames';
 import { useStyles } from '@/components/hooks/useStyles';
 import { SearchIndexCollectionName } from '@/lib/search/searchUtil';
 import { SearchBarHit } from './useSearchResults';
+import type { Search } from './useSearch';
+import { summarizeSearchFilters } from './SearchPageFilters';
 import { searchKinds } from './SearchKindBar';
 import { searchPageStyles } from './searchPageStyles';
 import ErrorBoundary from '../common/ErrorBoundary';
@@ -21,23 +23,29 @@ const hitComponents: Record<SearchIndexCollectionName, React.ComponentType<{hit:
 };
 
 interface SearchPageResultsProps {
-  presentation: 'page' | 'modal';
-  hits: SearchBarHit[];
-  total: number | null;
-  loading: boolean;
-  error: boolean;
-  loadMore: () => Promise<void>;
-  resultsRef: React.RefObject<HTMLDivElement | null>;
-  sentinel: React.RefObject<HTMLDivElement | null>;
-  selectHit: (type: SearchIndexCollectionName, hit: SearchBarHit, position: number) => void;
-  hasDateFilter: boolean;
-  hasFilters: boolean;
-  clearDateFilter: () => void;
-  clearFilters: () => void;
+  search: Search;
+  compact: boolean;
+  /** What the results scroll in, when not the window */
+  scrollRoot: React.RefObject<HTMLElement | null> | null;
 }
 
-export default function SearchPageResults({presentation, hits, total, loading, error, loadMore, resultsRef, sentinel, selectHit, hasDateFilter, hasFilters, clearDateFilter, clearFilters}: SearchPageResultsProps) {
+export default function SearchPageResults({search, compact, scrollRoot}: SearchPageResultsProps) {
   const classes = useStyles(searchPageStyles);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const {hits, loading, error, hasMore, total, loadMore} = search.results;
+  const {selectHit, resultsRef, setFilters, clearFilters} = search;
+  const {hasDateFilter, hasFilters} = summarizeSearchFilters(search.state);
+
+  useEffect(() => {
+    const target = sentinel.current;
+    if (!target || loading || error || !hasMore) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) void loadMore();
+    }, {root: scrollRoot?.current ?? null, rootMargin: "0px 0px 400px 0px"});
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [loading, error, hasMore, loadMore, scrollRoot]);
+
   return (
     <div className={classes.resultsContent}>
       <ErrorBoundary>
@@ -55,7 +63,7 @@ export default function SearchPageResults({presentation, hits, total, loading, e
                 if (event.target instanceof Element && event.target.closest('button')) return;
                 selectHit(kind.type, hit, position);
               }}>
-                <Component hit={hit} compact={presentation === "modal"} icon={
+                <Component hit={hit} compact={compact} icon={
                   <span className={classes.resultIcon} role="img" aria-label={kind.label}><kind.Icon /></span>
                 } />
               </div>
@@ -69,7 +77,7 @@ export default function SearchPageResults({presentation, hits, total, loading, e
         </div>}
         {!loading && !error && total !== null && !hits.length && <div className={classes.status}>
           <div>No results found. Try a broader query or remove a filter.</div>
-          {hasDateFilter && <button type="button" className={classes.clearFilters} onClick={clearDateFilter}>Remove timeframe</button>}
+          {hasDateFilter && <button type="button" className={classes.clearFilters} onClick={() => setFilters({dateRange: {}})}>Remove timeframe</button>}
           {hasFilters && <button type="button" className={classNames(classes.clearFilters, classes.clearFiltersButton)} onClick={clearFilters}>Clear filters</button>}
         </div>}
       </ErrorBoundary>

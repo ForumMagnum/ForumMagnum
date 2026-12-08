@@ -19,7 +19,9 @@ export function useSearchPageState(presentation: 'page' | 'modal') {
     if (presentation === 'modal' && location.pathname !== openedPathname.current) return;
     if (location.search !== observedSearch.current) {
       observedSearch.current = location.search;
-      if (location.search !== writtenSearch.current) {
+      const ownWrite = location.search === writtenSearch.current;
+      writtenSearch.current = null;
+      if (!ownWrite) {
         setState(searchPageStateFromSearch(location.search, presentation));
         return;
       }

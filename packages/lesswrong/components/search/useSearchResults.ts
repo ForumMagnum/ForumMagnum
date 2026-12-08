@@ -19,6 +19,16 @@ export interface SearchResultsRequest {
   filters: SearchFilterParams;
 }
 
+const hitKey = (hit: SearchBarHit) => `${hit._index}:${hit._id}`;
+
+/** A page fetched after the ranking moved (a vote, an index write) can repeat hits already shown */
+function appendNewHits(shown: SearchBarHit[], page: SearchBarHit[]): SearchBarHit[] {
+  const keys = new Set(shown.map(hitKey));
+  return [...shown, ...page.filter(hit => !keys.has(hitKey(hit)))];
+}
+
+const newPager = () => ({page: 0, loading: false, hasMore: true, startedAt: Date.now()});
+
 export function useSearchResults(request: SearchResultsRequest) {
   const [hits, setHits] = useState<SearchBarHit[]>([]);
   const [loading, setLoading] = useState(false);
@@ -27,7 +37,7 @@ export function useSearchResults(request: SearchResultsRequest) {
   const [total, setTotal] = useState<number | null>(null);
   const requestKey = stringify(request);
   const latestRequest = useRef(request);
-  const pager = useRef({page: 0, loading: false, hasMore: true});
+  const pager = useRef(newPager());
 
   const loadMore = useCallback(async () => {
     const current = pager.current;
@@ -49,8 +59,8 @@ export function useSearchResults(request: SearchResultsRequest) {
             highlightPostTag: "</ais-highlight-0000000000>",
             ...filters,
             facetFilters: isAF() ? [...facetFilters, ["af:true"]] : facetFilters,
-            // A relative timeframe counts back from the moment of the request
-            numericFilters: withinMs === undefined ? numericFilters : [...numericFilters, `publicDateMs>=${Date.now() - withinMs}`],
+            // A relative timeframe counts back from when the search started, so every page has the same cutoff
+            numericFilters: withinMs === undefined ? numericFilters : [...numericFilters, `publicDateMs>=${current.startedAt - withinMs}`],
           },
         }]);
       if (pager.current !== current) return;
@@ -59,7 +69,7 @@ export function useSearchResults(request: SearchResultsRequest) {
       current.page += 1;
       current.hasMore = result.hits.length > 0 && current.page < result.nbPages && current.page * pageSize < maxResults;
       startTransition(() => {
-        setHits(previous => [...previous, ...result.hits]);
+        setHits(previous => appendNewHits(previous, result.hits));
         setTotal(result.nbHits);
         setHasMore(current.hasMore);
       });
@@ -76,7 +86,7 @@ export function useSearchResults(request: SearchResultsRequest) {
 
   useEffect(() => {
     latestRequest.current = request;
-    pager.current = {page: 0, loading: false, hasMore: true};
+    pager.current = newPager();
     setHits([]);
     setTotal(null);
     setHasMore(!!latestRequest.current.indexName);

@@ -1,0 +1,107 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { SearchIndexCollectionName, getSearchIndexName } from '@/lib/search/searchUtil';
+import { defaultSearchFilters, searchFiltersToParams, SearchFilterState } from '@/lib/search/searchFilters';
+import { useSearchPageState } from './useSearchPageState';
+import { useSearchAnalytics, useCaptureSearchResultSelected } from './useSearchAnalytics';
+import { useSearchPageNavigation } from './useSearchPageNavigation';
+import { SearchBarHit, useSearchResults } from './useSearchResults';
+import { searchPageStateToQuery } from './searchPageUrl';
+import { searchKinds } from './SearchKindBar';
+import { SearchFilterPanel, searchFilterPanels } from './SearchPageFilters';
+
+/** How long typing has to pause before the query is searched */
+const queryDebounceMs = 150;
+
+function indexNameForKinds(kinds: SearchIndexCollectionName[]): string {
+  return searchKinds
+    .filter(({type}) => !kinds.length || kinds.includes(type))
+    .map(({type}) => getSearchIndexName(type))
+    .join(",");
+}
+
+function useFilterPanel() {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<SearchFilterPanel[]>([...searchFilterPanels]);
+  return {
+    id,
+    open,
+    expanded,
+    toggleOpen: () => {
+      if (!open) setExpanded([...searchFilterPanels]);
+      setOpen(!open);
+    },
+    toggle: (key: SearchFilterPanel) => setExpanded(previous => previous.includes(key)
+      ? previous.filter(item => item !== key)
+      : [...previous, key]),
+  };
+}
+
+export type SearchFilterPanelState = ReturnType<typeof useFilterPanel>;
+
+/** One search, as the /search page and the header's modal both lay it out */
+export function useSearch(presentation: 'page' | 'modal') {
+  const captureSearch = useSearchAnalytics();
+  const captureResultSelected = useCaptureSearchResultSelected();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const {state, setState} = useSearchPageState(presentation);
+  const filterPanel = useFilterPanel();
+  const [debouncedQuery, setDebouncedQuery] = useState(state.query);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(state.query), queryDebounceMs);
+    return () => clearTimeout(timer);
+  }, [state.query]);
+
+  const request = {
+    indexName: indexNameForKinds(state.kinds),
+    query: debouncedQuery,
+    filters: searchFiltersToParams(state.filters),
+  };
+  const results = useSearchResults(request);
+  const searchKey = JSON.stringify(request);
+  const analyticsContext = presentation === 'modal' ? "searchBar" : "searchPage";
+  const navigation = useSearchPageNavigation({
+    inputRef, resultsRef, searchKey, loadMore: results.loadMore, query: debouncedQuery, enterOpensResult: presentation === 'modal',
+  });
+
+  useEffect(() => {
+    if (state.query) {
+      captureSearch(analyticsContext, {...searchPageStateToQuery(state), query: state.query});
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchKey]);
+
+  const setFilters = (patch: Partial<SearchFilterState>) => {
+    setState(previous => ({...previous, filters: {...previous.filters, ...patch}}));
+  };
+
+  return {
+    state,
+    setState,
+    setFilters,
+    clearFilters: () => setState(previous => ({...previous, kinds: [], filters: defaultSearchFilters})),
+    removeAuthor: (userId: string) => {
+      setFilters({authorIds: state.filters.authorIds.filter(id => id !== userId)});
+      inputRef.current?.focus();
+    },
+    results,
+    selectHit: (type: SearchIndexCollectionName, hit: SearchBarHit, position: number) => {
+      captureResultSelected({
+        query: state.query,
+        resultId: hit._id,
+        resultType: type,
+        position,
+        indexName: getSearchIndexName(type),
+        context: analyticsContext,
+      });
+    },
+    inputRef,
+    resultsRef,
+    navigation,
+    filterPanel,
+  };
+}
+
+export type Search = ReturnType<typeof useSearch>;

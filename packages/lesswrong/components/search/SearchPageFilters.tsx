@@ -1,9 +1,10 @@
 import React from 'react';
 import classNames from 'classnames';
 import { useStyles } from '@/components/hooks/useStyles';
-import { SearchDateRange, SearchEventFilter, SearchFilterState, defaultSearchFilters, defaultSearchPostTypes, hasSearchDateRange, isDefaultSearchPostTypes, searchPostTypeLabels } from '@/lib/search/searchFilters';
+import { SearchDateRange, SearchEventFilter, defaultSearchFilters, defaultSearchPostTypes, hasSearchDateRange, isDefaultSearchPostTypes, searchPostTypeLabels } from '@/lib/search/searchFilters';
 import { SearchPageState } from './searchPageUrl';
 import { searchPageStyles } from './searchPageStyles';
+import type { Search } from './useSearch';
 import SearchFilterRow from './SearchFilterRow';
 import SearchAuthorsBar from './SearchAuthorsBar';
 import SearchWikitagsBar from './SearchWikitagsBar';
@@ -13,16 +14,6 @@ import SearchDatePresetsBar, { matchSearchDatePreset } from './SearchDatePresets
 
 export const searchFilterPanels = ["time", "authors", "tags", "events", "types"] as const;
 export type SearchFilterPanel = typeof searchFilterPanels[number];
-
-interface SearchPageFiltersProps {
-  state: SearchPageState;
-  expandedFilters: SearchFilterPanel[];
-  filtersOpen: boolean;
-  setFilters: (patch: Partial<SearchFilterState>) => void;
-  toggleFilter: (key: SearchFilterPanel) => void;
-  clearFilters: () => void;
-  filtersId: string;
-}
 
 const eventFilterSummaries: Record<SearchEventFilter, string> = {
   include: "Included",
@@ -55,24 +46,27 @@ export function summarizeSearchFilters(state: SearchPageState) {
   return {hasDateFilter, hasPostFilter, hasFilters, dateSummary: summarizeDateRange(dateRange)};
 }
 
-export default function SearchPageFilters({state, expandedFilters, filtersOpen, setFilters, toggleFilter, clearFilters, filtersId}: SearchPageFiltersProps) {
+export default function SearchPageFilters({search}: {search: Search}) {
   const classes = useStyles(searchPageStyles);
+  const {state, setFilters, clearFilters, filterPanel} = search;
+  const expanded = (key: SearchFilterPanel) => filterPanel.expanded.includes(key);
+  const toggleFilter = filterPanel.toggle;
   const {hasDateFilter, hasPostFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
   return (
-    <aside id={filtersId} className={classes.sidebar} hidden={!filtersOpen} aria-label="Search options">
-      <SearchFilterRow label="Timeframe" summary={dateSummary} active={hasDateFilter} expanded={expandedFilters.includes("time")} onToggle={() => toggleFilter("time")} onReset={() => setFilters({dateRange: {}})}>
+    <aside id={filterPanel.id} className={classes.sidebar} hidden={!filterPanel.open} aria-label="Search options">
+      <SearchFilterRow label="Timeframe" summary={dateSummary} active={hasDateFilter} expanded={expanded("time")} onToggle={() => toggleFilter("time")} onReset={() => setFilters({dateRange: {}})}>
         <SearchDatePresetsBar value={state.filters.dateRange} onChange={(dateRange) => setFilters({dateRange})} />
       </SearchFilterRow>
-      <SearchFilterRow label="Author" summary={state.filters.authorIds.length ? `${state.filters.authorIds.length} selected` : "Anyone"} active={!!state.filters.authorIds.length} expanded={expandedFilters.includes("authors")} onToggle={() => toggleFilter("authors")} onReset={() => setFilters({authorIds: []})}>
+      <SearchFilterRow label="Author" summary={state.filters.authorIds.length ? `${state.filters.authorIds.length} selected` : "Anyone"} active={!!state.filters.authorIds.length} expanded={expanded("authors")} onToggle={() => toggleFilter("authors")} onReset={() => setFilters({authorIds: []})}>
         <SearchAuthorsBar authorIds={state.filters.authorIds} onChange={(authorIds) => setFilters({authorIds})} />
       </SearchFilterRow>
-      <SearchFilterRow label="Wikitags" summary={state.filters.tagIds.length ? `${state.filters.tagIds.length} selected · match ${state.filters.tagMatch}` : "Any wikitag"} active={!!state.filters.tagIds.length} expanded={expandedFilters.includes("tags")} onToggle={() => toggleFilter("tags")} onReset={() => setFilters({tagIds: [], tagMatch: "any"})}>
+      <SearchFilterRow label="Wikitags" summary={state.filters.tagIds.length ? `${state.filters.tagIds.length} selected · match ${state.filters.tagMatch}` : "Any wikitag"} active={!!state.filters.tagIds.length} expanded={expanded("tags")} onToggle={() => toggleFilter("tags")} onReset={() => setFilters({tagIds: [], tagMatch: "any"})}>
         <SearchWikitagsBar match={state.filters.tagMatch} onMatchChange={(tagMatch) => setFilters({tagMatch})} tagIds={state.filters.tagIds} onChange={(tagIds) => setFilters({tagIds})} />
       </SearchFilterRow>
-      <SearchFilterRow label="Events" summary={eventFilterSummaries[state.filters.events]} active={state.filters.events !== defaultSearchFilters.events} expanded={expandedFilters.includes("events")} onToggle={() => toggleFilter("events")} onReset={() => setFilters({events: defaultSearchFilters.events})}>
+      <SearchFilterRow label="Events" summary={eventFilterSummaries[state.filters.events]} active={state.filters.events !== defaultSearchFilters.events} expanded={expanded("events")} onToggle={() => toggleFilter("events")} onReset={() => setFilters({events: defaultSearchFilters.events})}>
         <SearchSegmentedControl label="Events" segments={eventSegments} value={state.filters.events} onChange={(events) => setFilters({events})} fullWidth />
       </SearchFilterRow>
-      <SearchFilterRow label="Post types" summary={hasPostFilter ? state.filters.postTypes.map(type => searchPostTypeLabels[type]).join(", ") : "All post types"} active={hasPostFilter} expanded={expandedFilters.includes("types")} onToggle={() => toggleFilter("types")} onReset={() => setFilters({postTypes: defaultSearchPostTypes})}>
+      <SearchFilterRow label="Post types" summary={hasPostFilter ? state.filters.postTypes.map(type => searchPostTypeLabels[type]).join(", ") : "All post types"} active={hasPostFilter} expanded={expanded("types")} onToggle={() => toggleFilter("types")} onReset={() => setFilters({postTypes: defaultSearchPostTypes})}>
         <SearchPostTypeBar className={classes.postTypes} selected={state.filters.postTypes} onChange={(postTypes) => setFilters({postTypes})} />
       </SearchFilterRow>
       {hasFilters && <button type="button" className={classNames(classes.clearFilters, classes.clearFiltersButton)} onClick={clearFilters}>Clear filters</button>}
