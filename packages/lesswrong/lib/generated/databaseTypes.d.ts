@@ -815,6 +815,19 @@ interface DbMultiDocument extends DbObject {
   voteCount: number
 }
 
+type NarrationEpisodesCollection = PgCollection<"NarrationEpisodes">;
+
+interface DbNarrationEpisode extends DbObject {
+  __collectionName?: "NarrationEpisodes"
+  audioUrl: string | null
+  byteLength: number | null
+  createdAt: Date
+  durationMs: number | null
+  narrationScriptId: string | null
+  postId: string
+  type3EpisodeGuid: string | null
+}
+
 type NarrationImageDescriptionsCollection = PgCollection<"NarrationImageDescriptions">;
 
 interface DbNarrationImageDescription extends DbObject {
@@ -2582,6 +2595,7 @@ interface CollectionsByName {
   ModerationTemplates: ModerationTemplatesCollection
   ModeratorActions: ModeratorActionsCollection
   MultiDocuments: MultiDocumentsCollection
+  NarrationEpisodes: NarrationEpisodesCollection
   NarrationImageDescriptions: NarrationImageDescriptionsCollection
   NarrationRecordingAlignments: NarrationRecordingAlignmentsCollection
   NarrationRecordings: NarrationRecordingsCollection
@@ -2694,6 +2708,7 @@ interface ObjectsByCollectionName {
   ModerationTemplates: DbModerationTemplate
   ModeratorActions: DbModeratorAction
   MultiDocuments: DbMultiDocument
+  NarrationEpisodes: DbNarrationEpisode
   NarrationImageDescriptions: DbNarrationImageDescription
   NarrationRecordingAlignments: DbNarrationRecordingAlignment
   NarrationRecordings: DbNarrationRecording
@@ -2806,6 +2821,7 @@ interface ObjectsByTypeName {
   ModerationTemplate: DbModerationTemplate
   ModeratorAction: DbModeratorAction
   MultiDocument: DbMultiDocument
+  NarrationEpisode: DbNarrationEpisode
   NarrationImageDescription: DbNarrationImageDescription
   NarrationRecordingAlignment: DbNarrationRecordingAlignment
   NarrationRecording: DbNarrationRecording

@@ -24,7 +24,7 @@ import { getDefaultListenerVoiceId, getUserNarrationVoiceId } from "./narrationV
 /** How much of the text before and after a segment the speech model is given as context */
 const CONTEXT_CHARACTERS = 1000;
 /** What's said in place of the name of an author who isn't shown */
-const ANONYMOUS_AUTHOR_NAME = "an anonymous user";
+export const ANONYMOUS_AUTHOR_NAME = "an anonymous user";
 /** Building a script can mean describing dozens of images and reading out hundreds of equations */
 const SCRIPT_ABANDONED_AFTER_MS = 5 * 60 * 1000;
 const SEGMENT_AUDIO_ABANDONED_AFTER_MS = 2 * 60 * 1000;
@@ -55,7 +55,7 @@ interface SegmentAudioKey {
   segment: DbNarrationSegment
   narrationScript: FinishedNarrationScript
   settings: NarrationVoiceSettings
-  /** Whose request this is. Null if they aren't logged in. */
+  /** Whose request this is. Null if they aren't logged in, or it's for a podcast episode. */
   currentUser: DbUser|null
 }
 
@@ -69,7 +69,7 @@ export async function storeNarrationFile(pathname: string, body: string|Buffer, 
   return url;
 }
 
-async function fetchNarrationFile(url: string): Promise<Response> {
+export async function fetchNarrationFile(url: string): Promise<Response> {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Fetching narration file ${url} failed with status ${response.status}`);
@@ -110,21 +110,23 @@ function getSpokenAuthorName(shownAuthor: DbUser|null, context: ResolverContext)
 }
 
 /**
- * The names in a post's byline, as its page shows it to anyone: the author,
- * and then the coauthors whose accounts are visible.
+ * A post's byline, as its page shows it to anyone: the author (null if the
+ * page doesn't show who that is), and then the coauthors whose accounts are
+ * visible.
  */
-async function getPublicBylineNames(post: DbPost, context: ResolverContext): Promise<string[]> {
+export async function getPublicByline(post: DbPost, context: ResolverContext): Promise<Array<DbUser|null>> {
   const coauthors = await loadByIds(context, "Users", post.coauthorUserIds);
   const shownCoauthors = await Promise.all(coauthors.map(coauthor => getPubliclyVisibleUser(coauthor, context)));
   return [
-    getSpokenAuthorName(await getShownAuthor(post, context), context),
-    ...shownCoauthors.flatMap(coauthor => coauthor ? [getSpokenUserName(coauthor, context.forumType)] : []),
+    await getShownAuthor(post, context),
+    ...shownCoauthors.flatMap(coauthor => coauthor ? [coauthor] : []),
   ];
 }
 
 async function getPostDocumentInfo(post: DbPost, context: ResolverContext): Promise<NarrationDocumentInfo> {
+  const byline = await getPublicByline(post, context);
   return {
-    introduction: getPostIntroduction(post.title, await getPublicBylineNames(post, context)),
+    introduction: getPostIntroduction(post.title, byline.map(author => getSpokenAuthorName(author, context))),
     postTitle: post.title,
   };
 }
