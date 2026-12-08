@@ -43,19 +43,20 @@ export function useSearchPageState(presentation: 'page' | 'modal') {
   }, [search, pathname, openedPathname, presentation]);
 
   // Closing the modal keeps the last keystrokes in the URL, so reopening it restores them
-  const writeUrl = useDebouncedCallback<void>(() => {
+  const writeUrl = useDebouncedCallback<SearchPageState>((written) => {
     if (window.location.pathname !== openedPathname) return;
-    const params = mergeSearchPageParams(window.location.search, state, presentation);
-    const written = params ? `?${params}` : "";
-    if (written === window.location.search) return;
-    dispatch({t: "Written", search: written});
+    const params = mergeSearchPageParams(window.location.search, written, presentation);
+    const search = params ? `?${params}` : "";
+    if (search === window.location.search) return;
+    dispatch({t: "Written", search});
     navigate(({pathname, hash}) => ({pathname, hash, search: params}), {replace: true, skipRouter: true});
   }, {rateLimitMs: urlWriteDelayMs, callOnLeadingEdge: false, onUnmount: "callIfScheduled", allowExplicitCallAfterUnmount: false});
 
-  const setState = (update: (previous: SearchPageState) => SearchPageState) => {
-    dispatch({t: "Edit", update});
-    writeUrl();
-  };
+  useEffect(() => {
+    writeUrl(state);
+  }, [state, writeUrl]);
+
+  const setState = (update: (previous: SearchPageState) => SearchPageState) => dispatch({t: "Edit", update});
 
   return {state, setState};
 }
