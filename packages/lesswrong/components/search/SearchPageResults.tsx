@@ -33,19 +33,22 @@ interface SearchPageResultsProps {
 export default function SearchPageResults({search, compact, scrollRoot}: SearchPageResultsProps) {
   const classes = useStyles(searchPageStyles);
   const sentinel = useRef<HTMLDivElement>(null);
-  const {hits, loading, error, hasMore, total, loadMore} = search.results;
+  const {state, loadMore} = search.results;
+  const hits = state.t === 'Idle' ? [] : state.hits;
+  const total = state.t === 'Idle' ? null : state.total;
+  const canLoadMore = state.t === 'Loaded' && state.hasMore;
   const {selectHit, resultsRef, setFilters, clearFilters} = search;
   const {hasDateFilter, hasFilters} = summarizeSearchFilters(search.state);
 
   useEffect(() => {
     const target = sentinel.current;
-    if (!target || loading || error || !hasMore) return;
+    if (!target || !canLoadMore) return;
     const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) void loadMore();
+      if (entries.some(entry => entry.isIntersecting)) loadMore();
     }, {root: scrollRoot?.current ?? null, rootMargin: "0px 0px 400px 0px"});
     observer.observe(target);
     return () => observer.disconnect();
-  }, [loading, error, hasMore, loadMore, scrollRoot]);
+  }, [canLoadMore, loadMore, scrollRoot]);
 
   return (
     <div className={classes.resultsContent}>
@@ -53,7 +56,7 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
         {total !== null && <div className={classes.resultCount} aria-live="polite">
           <span><strong>{total.toLocaleString()}</strong> result{total === 1 ? '' : 's'}</span>
         </div>}
-        <div ref={resultsRef} role="group" aria-label="Search results" aria-busy={loading}>
+        <div ref={resultsRef} role="group" aria-label="Search results" aria-busy={state.t === 'Loading'}>
           {hits.map((hit, position) => {
             const kind = searchKinds.find(({type}) => type.toLowerCase() === hit._index);
             if (!kind) return null;
@@ -72,11 +75,11 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
           })}
         </div>
         <div ref={sentinel} />
-        {loading && <div className={classes.status} role="status">Loading results…</div>}
-        {error && <div className={classes.status} role="status">
-          Could not load results. <button type="button" onClick={() => { void loadMore(); }}>Try again</button>
+        {state.t === 'Loading' && <div className={classes.status} role="status">Loading results…</div>}
+        {state.t === 'Failed' && <div className={classes.status} role="status">
+          Could not load results. <button type="button" onClick={loadMore}>Try again</button>
         </div>}
-        {!loading && !error && total !== null && !hits.length && <div className={classes.status}>
+        {state.t === 'Loaded' && !hits.length && <div className={classes.status}>
           <div>No results found. Try a broader query or remove a filter.</div>
           {hasDateFilter && <button type="button" className={classes.clearFilters} onClick={() => setFilters({dateRange: allTime})}>Remove timeframe</button>}
           {hasFilters && <button type="button" className={classNames(classes.clearFilters, classes.clearFiltersButton)} onClick={clearFilters}>Clear filters</button>}

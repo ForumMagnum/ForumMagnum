@@ -4,7 +4,7 @@ interface SearchPageNavigationOptions {
   inputRef: RefObject<HTMLInputElement | null>,
   resultsRef: RefObject<HTMLDivElement | null>,
   searchKey: string,
-  loadMore: () => Promise<void>,
+  loadMore: () => void,
   query: string,
   enterOpensResult: boolean,
 }
@@ -70,7 +70,7 @@ export function useSearchPageNavigation({inputRef, resultsRef, searchKey, loadMo
     selectResult(selected, next);
     next.scrollIntoView({block: 'nearest'});
     next.querySelector<HTMLAnchorElement>('a[href]')?.focus({preventScroll: true});
-    if (nextIndex === rows.length - 1) void loadMore();
+    if (nextIndex === rows.length - 1) loadMore();
   };
 
   /** Handlers for an element containing both the input and the results */
