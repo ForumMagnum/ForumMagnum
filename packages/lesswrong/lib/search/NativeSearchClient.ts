@@ -45,7 +45,7 @@ const unifiedSearchOptionsSchema = z.object({mode: z.literal("unified")}).strict
 
 export type SearchClientOptions = SearchOptions | z.infer<typeof unifiedSearchOptionsSchema>;
 
-const defaultSearchOptions: SearchOptions = {emptyStringSearchResults: "default"};
+export const defaultSearchOptions: SearchOptions = {emptyStringSearchResults: "default"};
 
 export const queryRequestSchema = z.union([
   z.array(querySchema).transform(queries => ({t: "Legacy" as const, options: defaultSearchOptions, queries})),
