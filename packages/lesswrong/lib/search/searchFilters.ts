@@ -28,6 +28,7 @@ export const maxSearchFilterIds = 50;
 export const searchDatePeriods = new TupleSet(["day", "week", "month", "year"] as const);
 export type SearchDatePeriod = UnionOf<typeof searchDatePeriods>;
 
+const dayMs = 24 * 60 * 60 * 1000;
 const searchDatePeriodDays: Record<SearchDatePeriod, number> = {day: 1, week: 7, month: 30, year: 365};
 
 /** A relative period is resolved against the clock when the search starts; a range is in epoch milliseconds */
@@ -78,7 +79,7 @@ function publishedBounds(dateRange: SearchDateRange, now: number): Pick<SearchFi
     case "All":
       return {};
     case "Past":
-      return {publishedAfter: now - searchDatePeriodDays[dateRange.period] * 24 * 60 * 60 * 1000};
+      return {publishedAfter: now - (searchDatePeriodDays[dateRange.period] * dayMs)};
     case "Range":
       return {publishedAfter: dateRange.start, publishedBefore: dateRange.end};
   }
