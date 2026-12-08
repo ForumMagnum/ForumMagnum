@@ -355,6 +355,9 @@ export const routeTrie = {
             "every-ten-minutes": {
               "hasRoute": true
             },
+            "generate-narration-episodes": {
+              "hasRoute": true
+            },
             "run-twitter-bot": {
               "hasRoute": true
             },
@@ -384,6 +387,7 @@ export const routeTrie = {
             "every-midnight": "every-midnight",
             "every-minute": "every-minute",
             "every-ten-minutes": "every-ten-minutes",
+            "generate-narration-episodes": "generate-narration-episodes",
             "run-twitter-bot": "run-twitter-bot",
             "supermod-status-to-slack": "supermod-status-to-slack",
             "update-analytics-collections": "update-analytics-collections",
@@ -1172,6 +1176,14 @@ export const routeTrie = {
     "petroyDayPoll": {
       "hasPage": true
     },
+    "podcast": {
+      "dynamicChild": {
+        "paramName": "feedSlug",
+        "child": {
+          "hasRoute": true
+        }
+      }
+    },
     "postAnalytics": {
       "hasPage": true
     },
@@ -1550,6 +1562,7 @@ export const routeTrie = {
     "petrov": "petrov",
     "petrovdaypoll": "petrovDayPoll",
     "petroydaypoll": "petroyDayPoll",
+    "podcast": "podcast",
     "postanalytics": "postAnalytics",
     "posts": "posts",
     "postswithapprovedjargon": "postsWithApprovedJargon",

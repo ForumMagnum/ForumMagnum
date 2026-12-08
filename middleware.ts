@@ -347,7 +347,8 @@ export const config: MiddlewareConfig = {
      * Match all request paths except for the ones starting with:
      * - api (a subset of API routes)
      * - auth (auth routes)
-     * - graphql, analyticsEvent, ckeditor-token, feed.xml (high-volume API routes)
+     * - graphql, analyticsEvent, ckeditor-token, feed.xml, podcast (high-volume API routes;
+     *   podcast is the podcast feeds, and also their cover art in podcast-cover-art/)
      * - public, reactionImages, excalidraw-assets/, icons/, profile-placeholder-
      *   (static files, which would otherwise be fetched twice by the loopback)
      * The rest of these were copied from their docs:
@@ -356,7 +357,7 @@ export const config: MiddlewareConfig = {
      * - favicon.ico, sitemap.xml, robots.txt (metadata files)
      */
     {
-      source: "/((?!api|$|auth|graphql|graphql2|hocuspocusWebhook|analyticsEvent|public|ckeditor-token|ckeditor-webhook|feed.xml|reactionImages|excalidraw-assets/|icons/|profile-placeholder-|cache/posts|_next/static|_next/image|favicon.ico|sitemap.xml|.well-known|oauth|logout|admin/debugHeaders|robots.txt).*)",
+      source: "/((?!api|$|auth|graphql|graphql2|hocuspocusWebhook|analyticsEvent|public|ckeditor-token|ckeditor-webhook|feed.xml|podcast|reactionImages|excalidraw-assets/|icons/|profile-placeholder-|cache/posts|_next/static|_next/image|favicon.ico|sitemap.xml|.well-known|oauth|logout|admin/debugHeaders|robots.txt).*)",
       missing: [
         { type: 'header', key: 'next-router-state-tree' },
         { type: 'header', key: 'rsc' },

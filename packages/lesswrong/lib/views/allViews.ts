@@ -117,6 +117,7 @@ export const allViews = {
   ModerationTemplates: ModerationTemplatesViews,
   ModeratorActions: ModeratorActionsViews,
   MultiDocuments: MultiDocumentsViews,
+  NarrationEpisodes: new CollectionViewSet('NarrationEpisodes', {}),
   NarrationImageDescriptions: new CollectionViewSet('NarrationImageDescriptions', {}),
   NarrationRecordingAlignments: new CollectionViewSet('NarrationRecordingAlignments', {}),
   NarrationRecordings: new CollectionViewSet('NarrationRecordings', {}),
