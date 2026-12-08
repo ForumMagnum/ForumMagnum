@@ -1,47 +1,61 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
+import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { SearchPageState, searchPageStateFromSearch, mergeSearchPageParams } from './searchPageUrl';
 
 // Typing changes the state on every keystroke; Safari throws after 100 replaceState calls in 30 seconds
 const urlWriteDelayMs = 300;
 
+interface SyncedState {
+  state: SearchPageState;
+  /** The URL search the state was last read from or written to: any other is someone else's navigation */
+  syncedSearch: string;
+}
+
+type Msg =
+  | {t: "Edit", update: (previous: SearchPageState) => SearchPageState}
+  | {t: "UrlChanged", search: string, state: SearchPageState}
+  | {t: "Written", search: string};
+
+function reduce(synced: SyncedState, msg: Msg): SyncedState {
+  switch (msg.t) {
+    case "Edit":
+      return {...synced, state: msg.update(synced.state)};
+    case "UrlChanged":
+      return msg.search === synced.syncedSearch ? synced : {state: msg.state, syncedSearch: msg.search};
+    case "Written":
+      return {...synced, syncedSearch: msg.search};
+  }
+}
+
 export function useSearchPageState(presentation: 'page' | 'modal') {
   const navigate = useNavigate();
-  const {location} = useSubscribedLocation();
-  const writtenSearch = useRef<string | null>(null);
-  const observedSearch = useRef(location.search);
-  const openedPathname = useRef(location.pathname);
-  const pendingWrite = useRef<(() => void) | null>(null);
-  const [state, setState] = useState<SearchPageState>(() =>
-    searchPageStateFromSearch(location.search, presentation));
+  const {search, pathname} = useSubscribedLocation(({location}) => ({search: location.search, pathname: location.pathname}));
+  const [openedPathname] = useState(pathname);
+  const [{state}, dispatch] = useReducer(reduce, null, () => ({
+    state: searchPageStateFromSearch(search, presentation),
+    syncedSearch: search,
+  }));
+
   useEffect(() => {
-    pendingWrite.current = null;
-    if (presentation === 'modal' && location.pathname !== openedPathname.current) return;
-    if (location.search !== observedSearch.current) {
-      observedSearch.current = location.search;
-      const ownWrite = location.search === writtenSearch.current;
-      writtenSearch.current = null;
-      if (!ownWrite) {
-        setState(searchPageStateFromSearch(location.search, presentation));
-        return;
-      }
-    }
-    const search = mergeSearchPageParams(location.search, state, presentation);
-    if (location.search === (search ? `?${search}` : "")) return;
-    const write = () => {
-      pendingWrite.current = null;
-      if (window.location.pathname !== openedPathname.current) return;
-      const current = mergeSearchPageParams(window.location.search, state, presentation);
-      writtenSearch.current = current ? `?${current}` : "";
-      navigate(({pathname, hash}) => ({pathname, hash, search: current}), {replace: true, skipRouter: true});
-    };
-    pendingWrite.current = write;
-    const timer = setTimeout(write, urlWriteDelayMs);
-    return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, navigate, location.search, location.pathname, presentation]);
+    if (presentation === 'modal' && pathname !== openedPathname) return;
+    dispatch({t: "UrlChanged", search, state: searchPageStateFromSearch(search, presentation)});
+  }, [search, pathname, openedPathname, presentation]);
+
   // Closing the modal keeps the last keystrokes in the URL, so reopening it restores them
-  useEffect(() => () => pendingWrite.current?.(), []);
+  const writeUrl = useDebouncedCallback<void>(() => {
+    if (window.location.pathname !== openedPathname) return;
+    const params = mergeSearchPageParams(window.location.search, state, presentation);
+    const written = params ? `?${params}` : "";
+    if (written === window.location.search) return;
+    dispatch({t: "Written", search: written});
+    navigate(({pathname, hash}) => ({pathname, hash, search: params}), {replace: true, skipRouter: true});
+  }, {rateLimitMs: urlWriteDelayMs, callOnLeadingEdge: false, onUnmount: "callIfScheduled", allowExplicitCallAfterUnmount: false});
+
+  const setState = (update: (previous: SearchPageState) => SearchPageState) => {
+    dispatch({t: "Edit", update});
+    writeUrl();
+  };
 
   return {state, setState};
 }
