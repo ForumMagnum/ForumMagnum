@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 import { SearchIndexCollectionName, getSearchIndexName } from '@/lib/search/searchUtil';
 import { defaultSearchFilters, SearchFilterState } from '@/lib/search/searchFilters';
-import { useSearchPageState } from './useSearchPageState';
+import { SetSearchPageState, useSearchPageState } from './useSearchPageState';
 import { useSearchAnalytics, useCaptureSearchResultSelected } from './useSearchAnalytics';
-import { useSearchPageNavigation } from './useSearchPageNavigation';
-import { SearchBarHit, useSearchResults } from './useSearchResults';
-import { searchPageStateToQuery } from './searchPageUrl';
+import { SearchPageNavigation, useSearchPageNavigation } from './useSearchPageNavigation';
+import { SearchBarHit, SearchResults, useSearchResults } from './useSearchResults';
+import { SearchPageState, searchPageStateToQuery } from './searchPageUrl';
 import { searchKinds } from './SearchKindBar';
 import { SearchFilterPanel, searchFilterPanels } from './SearchPageFilters';
 
@@ -19,7 +19,29 @@ function indexNameForKinds(kinds: SearchIndexCollectionName[]): string {
     .join(",");
 }
 
-function useFilterPanel() {
+export interface SearchFilterPanelState {
+  id: string;
+  open: boolean;
+  expanded: SearchFilterPanel[];
+  toggleOpen: () => void;
+  toggle: (key: SearchFilterPanel) => void;
+}
+
+export interface Search {
+  state: SearchPageState;
+  setState: SetSearchPageState;
+  setFilters: (patch: Partial<SearchFilterState>) => void;
+  clearFilters: () => void;
+  removeAuthor: (userId: string) => void;
+  results: SearchResults;
+  selectHit: (type: SearchIndexCollectionName, hit: SearchBarHit, position: number) => void;
+  inputRef: RefObject<HTMLInputElement | null>;
+  resultsRef: RefObject<HTMLDivElement | null>;
+  navigation: SearchPageNavigation;
+  filterPanel: SearchFilterPanelState;
+}
+
+function useFilterPanel(): SearchFilterPanelState {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<SearchFilterPanel[]>([...searchFilterPanels]);
@@ -37,10 +59,8 @@ function useFilterPanel() {
   };
 }
 
-export type SearchFilterPanelState = ReturnType<typeof useFilterPanel>;
-
 /** One search, as the /search page and the header's modal both lay it out */
-export function useSearch(presentation: 'page' | 'modal') {
+export function useSearch(presentation: 'page' | 'modal'): Search {
   const captureSearch = useSearchAnalytics();
   const captureResultSelected = useCaptureSearchResultSelected();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -103,5 +123,3 @@ export function useSearch(presentation: 'page' | 'modal') {
     filterPanel,
   };
 }
-
-export type Search = ReturnType<typeof useSearch>;

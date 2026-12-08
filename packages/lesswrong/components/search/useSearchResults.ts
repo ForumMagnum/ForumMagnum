@@ -36,7 +36,7 @@ type Idle = {t: "Idle"};
 type Loading = {t: "Loading"} & Shown;
 type Loaded = {t: "Loaded", hasMore: boolean} & Shown;
 type Failed = {t: "Failed", reason: string} & Shown;
-type SearchResultsState = Idle | Loading | Loaded | Failed;
+export type SearchResultsState = Idle | Loading | Loaded | Failed;
 
 type Start = {t: "Start", search: Search};
 type LoadMore = {t: "LoadMore"};
@@ -110,7 +110,12 @@ async function fetchPage(search: Search, page: number): Promise<PageLoaded | Pag
   }
 }
 
-export function useSearchResults(request: SearchResultsRequest) {
+export interface SearchResults {
+  state: SearchResultsState;
+  loadMore: () => void;
+}
+
+export function useSearchResults(request: SearchResultsRequest): SearchResults {
   const [state, dispatch] = useReducer(reduceSearchResults, {t: "Idle"});
   const requestKey = stringify(request);
   const start = useEffectEvent(() => dispatch({t: "Start", search: {request, startedAt: Date.now()}}));

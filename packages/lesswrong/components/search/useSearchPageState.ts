@@ -28,7 +28,9 @@ function reduce(synced: SyncedState, msg: Msg): SyncedState {
   }
 }
 
-export function useSearchPageState(presentation: 'page' | 'modal') {
+export type SetSearchPageState = (update: (previous: SearchPageState) => SearchPageState) => void;
+
+export function useSearchPageState(presentation: 'page' | 'modal'): {state: SearchPageState, setState: SetSearchPageState} {
   const navigate = useNavigate();
   const {search, pathname} = useSubscribedLocation(({location}) => ({search: location.search, pathname: location.pathname}));
   const [openedPathname] = useState(pathname);
@@ -56,7 +58,7 @@ export function useSearchPageState(presentation: 'page' | 'modal') {
     writeUrl(state);
   }, [state, writeUrl]);
 
-  const setState = (update: (previous: SearchPageState) => SearchPageState) => dispatch({t: "Edit", update});
+  const setState: SetSearchPageState = (update) => dispatch({t: "Edit", update});
 
   return {state, setState};
 }

@@ -26,7 +26,13 @@ function resultFromTarget(area: HTMLDivElement | null, target: EventTarget | nul
   return row && area?.contains(row) && row.querySelector('a[href]') ? row : null;
 }
 
-export function useSearchPageNavigation({inputRef, resultsRef, searchKey, loadMore, query, enterOpensResult}: SearchPageNavigationOptions) {
+export interface SearchPageNavigation {
+  onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void,
+  onMouseMove: (event: SyntheticEvent) => void,
+  onFocus: (event: SyntheticEvent) => void,
+}
+
+export function useSearchPageNavigation({inputRef, resultsRef, searchKey, loadMore, query, enterOpensResult}: SearchPageNavigationOptions): SearchPageNavigation {
   const previousSearchKey = useRef(searchKey);
   const selected = useRef<HTMLElement | null>(null);
 
