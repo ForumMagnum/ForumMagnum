@@ -8,6 +8,7 @@ import { pathnameMatchesRoutePath } from "@/lib/routeChecks";
 import { classifyLink } from "@/lib/classifyLink";
 import SingleColumnSection from "@/components/common/SingleColumnSection";
 import ContentStyles from "@/components/common/ContentStyles";
+import { breakpoints } from "@/lib/breakpoints";
 
 const sampleOnsiteUrls: string[] = [
   "https://www.lesswrong.com/codex/eight-short-studies-on-excuses",
@@ -79,7 +80,7 @@ const styles = defineStyles("LinkPreviewTester", (theme: ThemeType) => ({
   sidebar: {
     borderLeft: theme.palette.greyBorder("1px", 0.2),
     paddingLeft: 16,
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       borderLeft: "none",
       borderTop: theme.palette.greyBorder("1px", 0.2),
       paddingLeft: 0,

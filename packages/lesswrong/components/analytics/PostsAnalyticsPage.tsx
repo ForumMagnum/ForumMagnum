@@ -20,6 +20,7 @@ import { Typography } from "../common/Typography";
 import LWTooltip from "../common/LWTooltip";
 import { maybeDate } from "@/lib/utils/dateUtils";
 import { defineStyles, useStyles } from "../hooks/useStyles";
+import { breakpoints } from "@/lib/breakpoints";
 
 const PostsPageQuery = gql(`
   query PostsAnalyticsPage($documentId: String) {
@@ -48,10 +49,10 @@ function readableReadingTime (seconds?: number) {
 const styles = defineStyles("PostsAnalyticsPage", (theme: ThemeType) => ({
   root: {
     fontFamily: theme.palette.fonts.sansSerifStack,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       paddingTop: 24,
     },
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       paddingLeft: 8,
       paddingRight: 8,
     },
@@ -66,7 +67,7 @@ const styles = defineStyles("PostsAnalyticsPage", (theme: ThemeType) => ({
     fontWeight: "700",
     fontFamily: theme.palette.fonts.sansSerifStack,
     color: theme.palette.grey[1000],
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       marginTop: 8,
     },
   },
@@ -80,7 +81,7 @@ const styles = defineStyles("PostsAnalyticsPage", (theme: ThemeType) => ({
     overflow: "hidden",
     width: "100%",
     paddingRight: 36,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       paddingRight: 30,
     },
   },

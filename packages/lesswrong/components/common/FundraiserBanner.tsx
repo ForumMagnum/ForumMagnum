@@ -9,6 +9,7 @@ import { useTracking } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { Link } from "@/lib/reactRouterWrapper";
 import classNames from "classnames";
+import { breakpoints } from "@/lib/breakpoints";
 
 const FUNDRAISER_LINK = "https://www.every.org/lightcone-infrastructure/f/2026-fundraiser";
 const FUNDRAISER_GOAL = 2_000_000;
@@ -28,7 +29,7 @@ const styles = defineStyles("FundraiserBanner", (theme: ThemeType) => ({
       textDecoration: "none",
       opacity: 1,
     },
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       height: 32,
     },
   },
@@ -68,7 +69,7 @@ const styles = defineStyles("FundraiserBanner", (theme: ThemeType) => ({
     justifyContent: "space-between",
     height: "100%",
     padding: "0 28px",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       padding: "0 16px",
     },
   },
@@ -81,7 +82,7 @@ const styles = defineStyles("FundraiserBanner", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     gap: 10,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       gap: 6,
     },
   },
@@ -91,7 +92,7 @@ const styles = defineStyles("FundraiserBanner", (theme: ThemeType) => ({
     fontSize: 13,
     fontWeight: 500,
     textShadow: `0 1px 3px color-mix(in srgb, ${theme.palette.text.alwaysBlack} 60%, transparent)`,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       fontSize: 12,
     },
   },
@@ -101,7 +102,7 @@ const styles = defineStyles("FundraiserBanner", (theme: ThemeType) => ({
     fontSize: 12,
     fontWeight: 400,
     textShadow: `0 1px 3px color-mix(in srgb, ${theme.palette.text.alwaysBlack} 60%, transparent)`,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       display: "none",
     },
   },
@@ -121,7 +122,7 @@ const styles = defineStyles("FundraiserBanner", (theme: ThemeType) => ({
       background: theme.palette.inverseGreyAlpha(0.25),
       borderColor: theme.palette.inverseGreyAlpha(0.4),
     },
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       padding: "2px 8px",
       fontSize: 11,
     },

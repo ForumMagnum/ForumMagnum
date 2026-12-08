@@ -308,6 +308,9 @@ export const routeTrie = {
             },
             "resolveCommentThread": {
               "hasRoute": true
+            },
+            "setWidgetLayout": {
+              "hasRoute": true
             }
           },
           "lowerCase": {
@@ -322,7 +325,8 @@ export const routeTrie = {
             "replacetext": "replaceText",
             "replacewidget": "replaceWidget",
             "replytocomment": "replyToComment",
-            "resolvecommentthread": "resolveCommentThread"
+            "resolvecommentthread": "resolveCommentThread",
+            "setwidgetlayout": "setWidgetLayout"
           }
         },
         "autocomplete": {
@@ -389,9 +393,6 @@ export const routeTrie = {
             "update-user-activities": "update-user-activities"
           }
         },
-        "dropAndCreatePg": {
-          "hasRoute": true
-        },
         "getLlmFeedback": {
           "hasRoute": true
         },
@@ -426,6 +427,9 @@ export const routeTrie = {
             "run": "run"
           }
         },
+        "mathImage": {
+          "hasRoute": true
+        },
         "mcp": {
           "hasRoute": true
         },
@@ -433,9 +437,6 @@ export const routeTrie = {
           "hasRoute": true
         },
         "notificationEvents": {
-          "hasRoute": true
-        },
-        "quit": {
           "hasRoute": true
         },
         "registerClientId": {
@@ -666,16 +667,15 @@ export const routeTrie = {
         "autocomplete": "autocomplete",
         "autocomplete405b": "autocomplete405b",
         "cron": "cron",
-        "dropandcreatepg": "dropAndCreatePg",
         "getllmfeedback": "getLlmFeedback",
         "health": "health",
         "homedesignchat": "homeDesignChat",
         "homedesigns": "homeDesigns",
         "llmruns": "llmRuns",
+        "mathimage": "mathImage",
         "mcp": "mcp",
         "notificationcount": "notificationCount",
         "notificationevents": "notificationEvents",
-        "quit": "quit",
         "registerclientid": "registerClientId",
         "research": "research",
         "search": "search",

@@ -7,6 +7,7 @@ import { TooltipSpan } from '../common/FMTooltip';
 import MetaInfo from "../common/MetaInfo";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const USER_SETTING_NAMES = {
   showDialogues: 'showDialoguesList',
@@ -22,7 +23,7 @@ const styles = defineStyles('DialoguesSectionFrontpageSettings', (theme: ThemeTy
     flexWrap: "wrap",
     background: theme.palette.panelBackground.default,
     borderRadius: theme.borderRadius.default,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "flex",
       alignItems: "flex-start",
       justifyContent: "space-evenly",
@@ -35,7 +36,7 @@ const styles = defineStyles('DialoguesSectionFrontpageSettings', (theme: ThemeTy
     overflow: "hidden",
   },
   setting: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "flex",
       flexDirection: "row",
       alignItems: "center",

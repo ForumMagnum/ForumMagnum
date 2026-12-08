@@ -8,7 +8,7 @@ declare global {
   // or in shared code.
   interface Window {
     tabId: string | null;
-    themeOptions: AbstractThemeOptions,
+    themeOptions?: AbstractThemeOptions,
     ssrTime?: Date
     publicSettings: any,
     publicInstanceSettings: {

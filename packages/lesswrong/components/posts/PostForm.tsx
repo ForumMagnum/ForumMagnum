@@ -44,6 +44,8 @@ import { LW_POST_TITLE_FONT_SIZE } from "../posts/PostsPage/PostsPageTitle";
 import CollabEditorPermissionsNotices from "../editor/CollabEditorPermissionsNotices";
 import { gql } from "@/lib/generated/gql-codegen";
 import type { EditorTypeString } from "../editor/Editor";
+import { breakpoints } from "@/lib/breakpoints";
+import { useMessages } from "../common/withMessages";
 
 const PostsEditMutationFragmentUpdateMutation = gql(`
   mutation updatePostPostForm($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -51,6 +53,7 @@ const PostsEditMutationFragmentUpdateMutation = gql(`
       data {
         ...PostsEditMutationFragment
       }
+      crosspostUpdateWarning
     }
   }
 `);
@@ -88,7 +91,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     alignItems: "center",
     gap: 10,
     transition: "top 0.2s ease-in-out",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },
@@ -403,7 +406,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     marginBottom: 0,
   },
   mobileBottomPadding: {
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       paddingBottom: 72,
     },
   },
@@ -451,7 +454,7 @@ const PostForm = ({
   const [unanchoredCommentCount, setUnanchoredCommentCount] = useState(0);
   const [showCoauthorSearch, setShowCoauthorSearch] = useState(false);
   const [editingLinkpostUrl, setEditingLinkpostUrl] = useState(false);
-  const [linkpostUrlDraft, setLinkpostUrlDraft] = useState("");
+  const [linkpostUrlBeforeEdit, setLinkpostUrlBeforeEdit] = useState("");
   const [isMajorUpdate, setIsMajorUpdate] = useState(false);
 
   const accessLevel = (initialData.myEditorAccess ?? "edit") as CollaborativeEditingAccessLevel;
@@ -512,6 +515,7 @@ const PostForm = ({
   const [mutate] = useMutation(PostsEditMutationFragmentUpdateMutation);
 
   const { setCaughtError, displayedErrorComponent } = useFormErrors();
+  const { flash } = useMessages();
 
   const form = useForm({
     defaultValues: {
@@ -553,6 +557,9 @@ const PostForm = ({
             throw new Error('Failed to update post');
           }
           result = data.updatePost.data;
+          if (data.updatePost.crosspostUpdateWarning) {
+            flash({ messageString: data.updatePost.crosspostUpdateWarning, type: "error" });
+          }
           if (publishAsMajorUpdate) {
             setIsMajorUpdate(false);
           }
@@ -788,7 +795,7 @@ const PostForm = ({
                         className={classes.linkpostEditIcon}
                         title="Edit linkpost URL"
                         onClick={() => {
-                          setLinkpostUrlDraft(url || "");
+                          setLinkpostUrlBeforeEdit(url);
                           setEditingLinkpostUrl(true);
                         }}
                       >
@@ -798,7 +805,7 @@ const PostForm = ({
                   );
                 }
 
-                if (isLinkpost && editingLinkpostUrl) {
+                if (isLinkpost) {
                   // Show "Linkpost for" label + inline input
                   return (
                     <span className={classes.linkpostInputWrapper}>
@@ -818,33 +825,38 @@ const PostForm = ({
                         type="url"
                         className={classes.linkpostInput}
                         placeholder="url"
-                        value={linkpostUrlDraft}
-                        onChange={(e) => setLinkpostUrlDraft(e.target.value)}
+                        value={url ?? ""}
+                        onFocus={() => {
+                          if (!editingLinkpostUrl) {
+                            setLinkpostUrlBeforeEdit(url ?? "");
+                            setEditingLinkpostUrl(true);
+                          }
+                        }}
+                        onChange={(e) => form.setFieldValue("url", e.target.value.trim())}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.preventDefault();
-                            if (linkpostUrlDraft.trim()) {
-                              form.setFieldValue("url", linkpostUrlDraft.trim());
+                            if (url) {
                               setEditingLinkpostUrl(false);
                             }
                           } else if (e.key === "Escape") {
-                            if (url) {
-                              setEditingLinkpostUrl(false);
+                            if (linkpostUrlBeforeEdit) {
+                              form.setFieldValue("url", linkpostUrlBeforeEdit);
                             } else {
                               form.setFieldValue("postCategory", "post");
-                              setEditingLinkpostUrl(false);
+                              form.setFieldValue("url", "");
                             }
+                            setEditingLinkpostUrl(false);
                           }
                         }}
-                        autoFocus
+                        autoFocus={editingLinkpostUrl}
                       />
                       <button
                         type="button"
                         className={classes.linkpostConfirmButton}
                         title="Confirm URL"
                         onClick={() => {
-                          if (linkpostUrlDraft.trim()) {
-                            form.setFieldValue("url", linkpostUrlDraft.trim());
+                          if (url) {
                             setEditingLinkpostUrl(false);
                           }
                         }}
@@ -867,29 +879,19 @@ const PostForm = ({
                   );
                 }
 
-                // Show toggle button (no URL set, not editing)
                 return (
-                  <LWTooltip title={isLinkpost ? "Remove linkpost" : "Make this a linkpost"}>
+                  <LWTooltip title="Make this a linkpost">
                     <button
                       type="button"
-                      className={classNames(
-                        classes.linkpostToggle,
-                        isLinkpost && classes.linkpostToggleActive,
-                      )}
-                      aria-label={isLinkpost ? "Remove linkpost" : "Make this a linkpost"}
+                      className={classes.linkpostToggle}
+                      aria-label="Make this a linkpost"
                       onClick={() => {
-                        if (isLinkpost) {
-                          form.setFieldValue("postCategory", "post");
-                          form.setFieldValue("url", "");
-                          setEditingLinkpostUrl(false);
-                        } else {
-                          form.setFieldValue("postCategory", "linkpost");
-                          setLinkpostUrlDraft("");
-                          setEditingLinkpostUrl(true);
-                        }
+                        form.setFieldValue("postCategory", "linkpost");
+                        setLinkpostUrlBeforeEdit("");
+                        setEditingLinkpostUrl(true);
                       }}
                     >
-                      {isLinkpost ? "Linkpost" : "+ Linkpost"}
+                      + Linkpost
                     </button>
                   </LWTooltip>
                 );

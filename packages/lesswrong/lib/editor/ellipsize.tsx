@@ -151,16 +151,20 @@ export function commentExcerptFromHTML (comment: CommentsList, postPage?: boolea
   const truncationCharCount = getTruncationCharCount(comment, postPage)
 
   if (htmlWithoutStyles.length > truncationCharCount) {
-    return truncatise(htmlWithoutStyles, {
+    // truncatise only appends the suffix if it actually truncates, which it
+    // may not, since it counts text characters rather than markup. So the
+    // styles can't go in the suffix.
+    const truncatedHtml = truncatise(htmlWithoutStyles, {
       // We want the amount comments get truncated to to be less than the threshold at which they are truncated, so that users don't have the experience of expanding a comment only to see a couple more words (which just feels silly).
   
       // This varies by the size of the comment or truncation amount, and reducing it by 1/4th seems about right.
       TruncateLength: Math.floor(truncationCharCount - (truncationCharCount/4)),
       TruncateBy: "characters",
-      Suffix: `... <span class="read-more-button">(read more)</span>${styles.join("")}`,
+      Suffix: `... <span class="read-more-button">(read more)</span>`,
     });
+    return truncatedHtml + uniq(styles).join("");
   } else {
-    return htmlWithoutStyles
+    return html
   }
 };
 

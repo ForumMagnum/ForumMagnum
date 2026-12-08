@@ -10,6 +10,7 @@ import LWHome from './LWHome';
 import { useSubscribedLocation } from '@/lib/routeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('HomePageWithDesignChat', (theme: ThemeType) => ({
   floatingPanel: {
@@ -19,7 +20,7 @@ const styles = defineStyles('HomePageWithDesignChat', (theme: ThemeType) => ({
     bottom: 0,
     width: 'clamp(360px, 30vw, 470px)',
     zIndex: 2147483001,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       top: 'auto',
       left: 0,
       width: '100%',
@@ -29,14 +30,14 @@ const styles = defineStyles('HomePageWithDesignChat', (theme: ThemeType) => ({
   floatingPanelBelowHeader: {
     top: 'var(--header-height)',
     height: 'calc(100dvh - var(--header-height))',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       top: 'auto',
       height: 'min(48dvh, 460px)',
     },
   },
 }));
 
-const HomePageWithDesignChatInner = () => {
+const HomePageWithDesignChatInner = ({ spotlight }: { spotlight: React.ReactNode }) => {
   const classes = useStyles(styles);
   const designChat = useHomeDesignChat();
   const themePublicId = useSubscribedLocation(({ query }) => typeof query.theme === 'string' ? query.theme : undefined);
@@ -55,7 +56,7 @@ const HomePageWithDesignChatInner = () => {
 
   return (
     <>
-      {shouldShowSandboxedHome ? <SandboxedHomePage showPanel={false} /> : <LWHome />}
+      {shouldShowSandboxedHome ? <SandboxedHomePage showPanel={false} /> : <LWHome spotlight={spotlight} />}
       {designChat.isOpen && (
         <div className={classNames(classes.floatingPanel, {
           [classes.floatingPanelBelowHeader]: !shouldShowSandboxedHome,
@@ -67,10 +68,13 @@ const HomePageWithDesignChatInner = () => {
   );
 };
 
-const HomePageWithDesignChat = ({ initialIsOpen = false }: { initialIsOpen?: boolean }) => {
+const HomePageWithDesignChat = ({ initialIsOpen = false, spotlight }: {
+  initialIsOpen?: boolean,
+  spotlight: React.ReactNode,
+}) => {
   return (
     <HomeDesignChatProvider initialIsOpen={initialIsOpen}>
-      <HomePageWithDesignChatInner />
+      <HomePageWithDesignChatInner spotlight={spotlight} />
     </HomeDesignChatProvider>
   );
 };

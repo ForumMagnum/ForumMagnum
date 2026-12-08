@@ -148,8 +148,16 @@ function previewBodyStyles({ margin, fontSize, lineHeight }: {
   return {
     ...blockStyles,
     "& p": blockStyles,
-    "& p:last-child": {
+    "& p:last-child, & ol:last-child, & ul:last-child": {
       marginBottom: 0,
+    },
+    "& ol, & ul": {
+      ...blockStyles,
+      padding: "0 0 0 24px",
+    },
+    "& li": {
+      ...blockStyles,
+      margin: "0 0 4px",
     },
     "& blockquote": {
       ...blockStyles,

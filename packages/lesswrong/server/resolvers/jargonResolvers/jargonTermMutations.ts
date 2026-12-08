@@ -9,7 +9,7 @@ import { userCanCreateAndEditJargonTerms } from '@/lib/betas';
 import { getAdminTeamAccount } from '@/server/utils/adminTeamAccount';
 import { z } from 'zod';
 import { getSqlClientOrThrow } from '@/server/sql/sqlClient';
-import { cyrb53Rand } from '@/server/perfMetrics';
+import { cyrb53Rand } from '@/lib/utils/cyrb53';
 import JargonTermsRepo from '@/server/repos/JargonTermsRepo';
 import { randomId } from '@/lib/random';
 import { defaultGlossaryPrompt, defaultExamplePost, defaultExampleTerm, defaultExampleAltTerm, defaultExampleDefinition, JARGON_LLM_MODEL } from '@/lib/collections/jargonTerms/constants';
@@ -21,6 +21,7 @@ import gql from 'graphql-tag';
 import { createJargonTerm } from "../../collections/jargonTerms/mutations";
 import { PostsPage } from '@/lib/collections/posts/fragments';
 import type { MessageParam, Tool } from '@anthropic-ai/sdk/resources/messages.mjs';
+import { getRevisionOriginalContentsByRevisionId } from '@/lib/collections/revisions/helpers';
 
 interface JargonTermGenerationExampleParams {
   glossaryPrompt?: string;
@@ -355,18 +356,25 @@ export const createNewJargonTerms = async ({ postId, currentUser, context, ...ex
             }
           }, botContext)
         ),
-        ...jargonTermsToCopy.map((jargonTerm) =>
-          createJargonTerm({
+        ...jargonTermsToCopy.map(async (jargonTerm) => {
+          const originalContents = jargonTerm.contents_latest
+            ? await getRevisionOriginalContentsByRevisionId(jargonTerm.contents_latest, botContext)
+            : null;
+          if (!originalContents) {
+            throw new Error(`Could not find original contents for jargon term ${jargonTerm._id}`);
+          }
+
+          return createJargonTerm({
             data: {
               postId: postId,
               term: jargonTerm.term,
               approved: jargonTerm.approved,
               deleted: jargonTerm.deleted,
-              contents: { originalContents: jargonTerm.contents!.originalContents! },
+              contents: { originalContents },
               altTerms: jargonTerm.altTerms,
             }
-          }, botContext)
-        ),
+          }, botContext);
+        }),
       ]);
       
       return createdTerms;

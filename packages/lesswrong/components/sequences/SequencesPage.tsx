@@ -39,6 +39,7 @@ import NotifyMeButton from "../notifications/NotifyMeButton";
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const SequencesPageFragmentQuery = gql(`
   query SequencesPage($documentId: String) {
@@ -75,7 +76,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
   },
   deletedText: {
     paddingTop: 20,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 30
     },
   },
@@ -86,7 +87,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     display: 'flex',
     justifyContent: 'space-between',
     columnGap: 16,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'block'
     },
   },
@@ -96,7 +97,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
   notifyCol: {
     flex: 'none',
     paddingTop: 3,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 0
     },
   },
@@ -120,7 +121,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     width: "100vw",
     height: 380,
     zIndex: theme.zIndexes.sequenceBanner,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: "var(--header-height)",
     },
     "& img": {
@@ -146,16 +147,16 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     borderRadius: theme.borderRadius.default,
     marginTop: -127,
     zIndex: theme.zIndexes.sequencesPageContent,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: -100,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 8,
       padding: 8
     },
   },
   leftAction: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       textAlign: 'left'
     }
   },

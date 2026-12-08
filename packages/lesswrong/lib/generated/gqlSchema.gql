@@ -589,8 +589,18 @@ type NotificationCounts {
   faviconBadgeNumber: Int!
 }
 
+type CommentNotificationFilterFacts {
+  commentKarma: Float!
+  commenterKarma: Float!
+  commenterIsFollowed: Boolean!
+  topLevelOnMyPost: Boolean!
+  downthreadOnMyPost: Boolean!
+  replyToMyComment: Boolean!
+}
+
 extend type Query {
   unreadNotificationCounts: NotificationCounts!
+  commentNotificationFilterHistory(userId: String!): [CommentNotificationFilterFacts!]!
 }
 
 extend type Mutation {
@@ -605,6 +615,48 @@ extend type Query {
 
 extend type Query {
   LlmModelOptions: [String!]!
+}
+
+type NarrationVoice {
+  voiceId: String!
+  name: String!
+  description: String!
+  previewUrl: String!
+}
+
+type NarrationModel {
+  modelId: String!
+  name: String!
+  description: String
+}
+
+type NarrationAdminOptions {
+  voices: [NarrationVoice!]!
+  models: [NarrationModel!]!
+}
+
+type NarrationOptions {
+  voices: [NarrationVoice!]!
+  adminOptions: NarrationAdminOptions
+}
+
+input NarrationVoiceChoiceInput {
+  voiceId: String!
+  modelId: String!
+}
+
+extend type Query {
+  narrationOptions: NarrationOptions!
+  narrationSelectableVoices: [NarrationVoice!]!
+  narrationSegmentAudios(narrationScriptId: String!, voice: NarrationVoiceChoiceInput!): [NarrationSegmentAudio!]!
+}
+
+extend type Mutation {
+  prepareNarration(postId: String!): NarrationScript!
+  prepareCommentNarration(commentId: String!): NarrationScript!
+  generateNarrationSegmentAudio(narrationSegmentId: String!, voice: NarrationVoiceChoiceInput!): NarrationSegmentAudio!
+  alignNarrationRecording(narrationScriptId: String!): NarrationRecordingAlignment!
+  previewNarrationNamePronunciation(userId: String!, pronunciation: String!): String!
 }
 
 type FrontpageScoreTerm {
@@ -1429,9 +1481,19 @@ extend type Mutation {
   getNewJargonTerms(postId: String!, glossaryPrompt: String, examplePost: String, exampleTerm: String, exampleAltTerm: String, exampleDefinition: String): [JargonTerm]
 }
 
+input RSVPInput {
+  name: String!
+  email: String
+  nonPublic: Boolean
+  response: String!
+  userId: String
+  createdAt: Date!
+}
+
 extend type Mutation {
   RSVPToEvent(postId: String, name: String, email: String, private: Boolean, response: String): Post
   CancelRSVPToEvent(postId: String, name: String, userId: String): Post
+  RestoreRSVPToEvent(postId: String!, rsvp: RSVPInput!): Post
 }
 
 extend type Query {
@@ -3389,6 +3451,64 @@ type LlmRunTranscriptEntry {
   extra: JSON
 }
 
+type NarrationImageDescription {
+  _id: String!
+  createdAt: Date!
+}
+
+type NarrationRecordingAlignment {
+  _id: String!
+  createdAt: Date!
+  narrationRecordingId: String!
+  narrationScriptId: String!
+  timingsUrl: String
+}
+
+type NarrationRecording {
+  _id: String!
+  createdAt: Date!
+  postId: String!
+  audioUrl: String!
+  durationMs: Int!
+}
+
+type NarrationScript {
+  _id: String!
+  createdAt: Date!
+  revisionId: String!
+  preprocessorVersion: Int!
+  scriptUrl: String
+  segments: [NarrationSegment!]!
+}
+
+type NarrationSegmentAudio {
+  _id: String!
+  createdAt: Date!
+  narrationSegmentId: String!
+  userId: String
+  voiceId: String!
+  modelId: String!
+  stability: Float!
+  similarityBoost: Float!
+  style: Float!
+  speed: Float!
+  audioUrl: String
+  timingsUrl: String
+  durationMs: Int
+  billedCharacters: Int
+  elevenLabsRequestId: String
+}
+
+type NarrationSegment {
+  _id: String!
+  createdAt: Date!
+  narrationScriptId: String!
+  segmentIndex: Int!
+  startBlockIndex: Int!
+  endBlockIndex: Int!
+  characterCount: Int!
+}
+
 type RejectionAppeal {
   _id: String!
   createdAt: Date!
@@ -4600,6 +4720,7 @@ type Post {
   myEditorAccess: String!
   podcastEpisodeId: String
   podcastEpisode: PodcastEpisode
+  narrationRecording: NarrationRecording
   forceAllowType3Audio: Boolean!
   legacy: Boolean!
   legacyId: String
@@ -6880,6 +7001,12 @@ extend type Query {
   reviewWinners(input: MultiReviewWinnerInput @deprecated(reason: "Use the selector field instead"), selector: ReviewWinnerSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiReviewWinnerOutput
 }
 
+type RevisionOriginalContent {
+  _id: String!
+  createdAt: Date!
+  originalContents: JSON
+}
+
 type Revision {
   _id: String!
   schemaVersion: Float!
@@ -6896,6 +7023,7 @@ type Revision {
   user: User
   draft: Boolean
   originalContents: ContentType!
+  originalContentsId: String
   html: String
   markdown: String
   agentMarkdown: String
@@ -7941,6 +8069,8 @@ type User {
   noKibitz: Boolean
   showHideKarmaOption: Boolean
   showPostAuthorCard: Boolean
+  narrationVoiceId: String
+  narrationNamePronunciation: String
   hideIntercom: Boolean!
   hailboxOptIn: Boolean
   markDownPostEditor: Boolean!
@@ -7949,6 +8079,7 @@ type User {
   noSingleLineComments: Boolean!
   noCollapseCommentsPosts: Boolean!
   noCollapseCommentsFrontpage: Boolean!
+  justifiedText: Boolean!
   hideCommunitySection: Boolean!
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsOutput
   showCommunityInRecentDiscussion: Boolean!
@@ -8003,6 +8134,8 @@ type User {
   notificationCommentsOnSubscribedPost: JSON
   notificationShortformContent: JSON
   notificationRepliesToMyComments: JSON
+  commentNotificationFilter: String
+  hideCommentNotificationFilterSuggestion: Boolean
   notificationRepliesToSubscribedComments: JSON
   notificationSubscribedUserPost: JSON
   notificationSubscribedUserComment: JSON
@@ -9353,9 +9486,14 @@ type PostOutput {
   data: Post
 }
 
+type UpdatePostOutput {
+  data: Post
+  crosspostUpdateWarning: String
+}
+
 extend type Mutation {
   createPost(data: CreatePostDataInput!): PostOutput
-  updatePost(selector: SelectorInput!, data: UpdatePostDataInput!): PostOutput
+  updatePost(selector: SelectorInput!, data: UpdatePostDataInput!): UpdatePostOutput
 }
 
 input CreateRSSFeedDataInput {
@@ -10097,6 +10235,7 @@ input CreateUserDataInput {
   noSingleLineComments: Boolean
   noCollapseCommentsPosts: Boolean
   noCollapseCommentsFrontpage: Boolean
+  justifiedText: Boolean
   hideCommunitySection: Boolean
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsInput
   showCommunityInRecentDiscussion: Boolean
@@ -10256,6 +10395,8 @@ input UpdateUserDataInput {
   noKibitz: Boolean
   showHideKarmaOption: Boolean
   showPostAuthorCard: Boolean
+  narrationVoiceId: String
+  narrationNamePronunciation: String
   hideIntercom: Boolean
   hailboxOptIn: Boolean
   markDownPostEditor: Boolean
@@ -10264,6 +10405,7 @@ input UpdateUserDataInput {
   noSingleLineComments: Boolean
   noCollapseCommentsPosts: Boolean
   noCollapseCommentsFrontpage: Boolean
+  justifiedText: Boolean
   hideCommunitySection: Boolean
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsInput
   showCommunityInRecentDiscussion: Boolean
@@ -10309,6 +10451,8 @@ input UpdateUserDataInput {
   notificationCommentsOnSubscribedPost: JSON
   notificationShortformContent: JSON
   notificationRepliesToMyComments: JSON
+  commentNotificationFilter: String
+  hideCommentNotificationFilterSuggestion: Boolean
   notificationRepliesToSubscribedComments: JSON
   notificationSubscribedUserPost: JSON
   notificationSubscribedUserComment: JSON

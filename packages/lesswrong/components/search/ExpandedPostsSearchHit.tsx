@@ -8,12 +8,13 @@ import SearchResultRow from "./SearchResultRow";
 import SearchHighlight from "./SearchHighlight";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("ExpandedPostsSearchHit", (theme: ThemeType) => ({
   root: {
     maxWidth: 600,
     paddingRight: 44,
-    [theme.breakpoints.down('sm')]: {paddingRight: 0},
+    [breakpoints.down('sm')]: {paddingRight: 0},
     paddingTop: 2,
     paddingBottom: 2,
     cursor: 'pointer',

@@ -74,7 +74,7 @@ const ExpandedUsersSearchHit = ({hit, icon, compact}: {
   const classes = useStyles(styles);
   const user = hit as SearchUser;
 
-  return <SearchResultRow href={`${userGetProfileUrl(user)}?from=search_page`} label={user.displayName} icon={icon} compact={compact} className={classes.root}>
+  return <SearchResultRow href={userGetProfileUrl(user)} label={user.displayName} icon={icon} compact={compact} className={classes.root}>
     <div className={classes.link}>
       <div>
         <div className={classes.displayNameRow}>

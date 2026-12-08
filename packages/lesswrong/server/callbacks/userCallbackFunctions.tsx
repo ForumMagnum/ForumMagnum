@@ -37,6 +37,8 @@ import { backgroundTask } from "../utils/backgroundTask";
 import { persistentDisplayedModeratorActions, reviewTriggerModeratorActions } from "@/lib/collections/moderatorActions/constants";
 import { updateModeratorAction } from "../collections/moderatorActions/mutations";
 import { invalidateLoginTokensFor } from "../vulcan-lib/apollo-server/authentication";
+import { isUserSelectableVoice } from "../narration/narrationVoices";
+import { validateNamePronunciation } from "../narration/namePronunciation";
 
 async function sendWelcomeMessageTo(userId: string, forumType: ForumTypeString) {
   const context = createAnonymousContext({ forumType });
@@ -84,7 +86,7 @@ async function sendWelcomeMessageTo(userId: string, forumType: ForumTypeString) 
   const adminAccountContext = computeContextFromUser({ user: adminsAccount, isSSR: context.isSSR, forumType: context.forumType });
   const conversation = await createConversation({ data: conversationData }, adminAccountContext);
   
-  const messageDocument = {
+  const messageDocument: CreateMessageDataInput = {
     userId: adminsAccount._id,
     contents: {
       originalContents: {
@@ -262,6 +264,16 @@ export async function sendWelcomingPM(user: Pick<DbUser, '_id'>, context: Resolv
 export async function changeDisplayNameRateLimit({ oldDocument, newDocument, currentUser, context }: UpdateCallbackProperties<"Users">) {
   if (oldDocument.displayName !== newDocument.displayName) {
     await utils.enforceDisplayNameRateLimit({ userToUpdate: oldDocument, currentUser: currentUser! }, context);
+  }
+}
+
+export function validateNarrationSettings({ oldDocument, newDocument }: UpdateCallbackProperties<"Users">) {
+  const { narrationVoiceId, narrationNamePronunciation } = newDocument;
+  if (narrationVoiceId && narrationVoiceId !== oldDocument.narrationVoiceId && !isUserSelectableVoice(narrationVoiceId)) {
+    throw new Error("That narration voice isn't available");
+  }
+  if (narrationNamePronunciation !== oldDocument.narrationNamePronunciation) {
+    validateNamePronunciation(narrationNamePronunciation);
   }
 }
 
@@ -528,7 +540,7 @@ export async function newAlignmentUserSendPMAsync(newUser: DbUser, oldUser: DbUs
             </ul>
         </div>`
 
-    const firstMessageData = {
+    const firstMessageData: CreateMessageDataInput = {
       userId: lwAccount._id,
       contents: {
         originalContents: {

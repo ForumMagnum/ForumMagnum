@@ -1,8 +1,10 @@
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
-import React, { useCallback, useEffect } from 'react';
-import type { RSVPType } from "@/lib/collections/posts/helpers";
+import React, { useCallback, useEffect, useState } from 'react';
+import classNames from 'classnames';
+import { userCanCancelRsvp, type RSVPType } from "@/lib/collections/posts/helpers";
 import { useLocation } from '../../../lib/routeUtil';
 import { useDialog } from '../../common/withDialog';
+import { useMessages } from '../../common/withMessages';
 import { useCurrentUser } from '../../common/withUser';
 import RSVPForm from './RSVPForm';
 import { RsvpResponse, responseToText } from '@/lib/collections/posts/constants';
@@ -16,8 +18,25 @@ import mapValues from "lodash/mapValues";
 import ContentStyles from "../../common/ContentStyles";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { safeForDarkMode } from '@/components/hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const maybeColor = safeForDarkMode("#d59c00");
+
+const CancelRSVPToEventMutation = gql(`
+  mutation CancelRSVPToEvent($postId: String, $name: String, $userId: String) {
+    CancelRSVPToEvent(postId: $postId, name: $name, userId: $userId) {
+      ...PostsDetails
+    }
+  }
+`);
+
+const RestoreRSVPToEventMutation = gql(`
+  mutation RestoreRSVPToEvent($postId: String!, $rsvp: RSVPInput!) {
+    RestoreRSVPToEvent(postId: $postId, rsvp: $rsvp) {
+      ...PostsDetails
+    }
+  }
+`);
 
 const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
   body: {
@@ -33,12 +52,15 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
     verticalAlign: "top",
     ...theme.typography.body2,
     ...theme.typography.commentStyle,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "33.3%"
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "50%"
     }
+  },
+  rsvpItemCancelling: {
+    opacity: 0.5,
   },
   response: {
     marginTop: -4,
@@ -58,7 +80,7 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
     marginLeft: 10,
   },
   buttons: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "block"
     },
   },
@@ -96,7 +118,7 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "block"
     },
   },
@@ -127,14 +149,29 @@ const RSVPs = ({post}: {
       openRSVPForm("yes")
     }
   })
-  const [cancelMutation] = useMutation(gql(`
-    mutation CancelRSVPToEvent($postId: String, $name: String, $userId: String) {
-        CancelRSVPToEvent(postId: $postId, name: $name, userId: $userId) {
-        ...PostsDetails
-        }
+  const { flash } = useMessages()
+  const [cancelMutation] = useMutation(CancelRSVPToEventMutation)
+  const [restoreMutation] = useMutation(RestoreRSVPToEventMutation)
+  const [cancellingRsvp, setCancellingRsvp] = useState<RSVPType|null>(null)
+
+  const restoreRSVP = async (rsvp: RSVPType) => {
+    try {
+      await restoreMutation({variables: {postId: post._id, rsvp}})
+    } catch (error) {
+      flash({messageString: error.message, type: "error"})
     }
-  `))
-  const cancelRSVP = async (rsvp: RSVPType) => await cancelMutation({variables: {postId: post._id, name: rsvp.name, userId: rsvp.userId}})
+  }
+  const cancelRSVP = async (rsvp: RSVPType) => {
+    setCancellingRsvp(rsvp)
+    try {
+      await cancelMutation({variables: {postId: post._id, name: rsvp.name, userId: rsvp.userId}})
+      flash({messageString: `Removed ${rsvp.name}'s RSVP`, action: () => void restoreRSVP(rsvp)})
+    } catch (error) {
+      flash({messageString: error.message, type: "error"})
+    } finally {
+      setCancellingRsvp(null)
+    }
+  }
 
   const rsvpCounts: Partial<Record<RsvpResponse,number>> = mapValues(groupBy(post.rsvps, rsvp => rsvp.response), rsvps=>rsvps.length);
 
@@ -164,8 +201,8 @@ const RSVPs = ({post}: {
       </div>
       <div className={classes.rsvpBlock}>
         {post.rsvps.map((rsvp: RSVPType) => {
-          const canCancel = currentUser?._id === post.userId || currentUser?._id === rsvp.userId
-          return <span className={classes.rsvpItem} key={`${rsvp.name}-${rsvp.response}`}>
+          const canCancel = userCanCancelRsvp(currentUser, post, rsvp) && !cancellingRsvp
+          return <span className={classNames(classes.rsvpItem, rsvp === cancellingRsvp && classes.rsvpItemCancelling)} key={`${rsvp.name}-${rsvp.response}`}>
             <div>
               <ResponseIcon response={rsvp.response}/>
               <span className={classes.rsvpName}>{rsvp.name}</span>

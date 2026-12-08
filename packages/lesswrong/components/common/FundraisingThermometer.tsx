@@ -12,6 +12,7 @@ import Confetti from 'react-confetti';
 import LWTooltip from "./LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 // Second thermometer background image:
 const lightconeFundraiserThermometerBgUrl2 =
@@ -49,7 +50,7 @@ const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
     backgroundPosition: 'center',
     backgroundRepeat: 'no-repeat',
     backgroundSize: 'cover',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       aspectRatio: '300 / 40',
     },
     '--stage1Overlay': '100',
@@ -153,7 +154,7 @@ const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
     paddingBottom: 6,
     alignItems: 'flex-end',
     backdropFilter: 'blur(3px)',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: 'column',
       alignItems: 'flex-start',
     },
@@ -180,7 +181,7 @@ const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
     }
   },
   hideHeaderOnMobile: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none',
     }
   },
@@ -227,7 +228,7 @@ const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
       boxShadow: `0px 0px 10px ${theme.palette.inverseGreyAlpha(0.5)}`,
       color: theme.palette.text.alwaysWhite,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       color: theme.palette.text.alwaysWhite,
     },
   },

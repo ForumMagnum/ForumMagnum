@@ -2,6 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SearchChip", (theme: ThemeType) => ({
   chip: {
@@ -28,7 +29,7 @@ const styles = defineStyles("SearchChip", (theme: ThemeType) => ({
       outline: `2px solid ${theme.palette.primary.main}`,
       outlineOffset: -2,
     },
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       fontSize: 14,
       gap: 6,
       padding: "2px 12px",
@@ -44,7 +45,7 @@ const styles = defineStyles("SearchChip", (theme: ThemeType) => ({
   icon: {
     width: 14,
     height: 14,
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       width: 16,
       height: 16,
     },

@@ -9,6 +9,7 @@ import type { CheerioAPI } from 'cheerio';
 import { getSqlClientOrThrow } from "@/server/sql/sqlClient";
 import { randomId } from "@/lib/random";
 import { fetchPublicUrl, isPublicHttpUrl, parsePublicHttpUrl } from "@/server/utils/fetchPublicUrl";
+import { getCloudinaryImageUrl } from "@/server/scripts/convertImagesToCloudinary";
 
 const LINK_PREVIEW_CACHE_VERSION = 3;
 const LINK_PREVIEW_REQUEST_COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -709,12 +710,7 @@ async function mirrorImageToCloudinary(originalImageUrl: string): Promise<string
     folder: "mirroredLinkPreviewImages",
     ...credentials,
   });
-  const mirroredImageUrl = cloudinary.v2.url(uploadResult.public_id, {
-    ...credentials,
-    quality: "auto",
-    fetch_format: "auto",
-    secure: true,
-  });
+  const mirroredImageUrl = getCloudinaryImageUrl(cloudinary, uploadResult.public_id, credentials);
 
   await Images.rawInsert({
     identifier: originalImageUrl,

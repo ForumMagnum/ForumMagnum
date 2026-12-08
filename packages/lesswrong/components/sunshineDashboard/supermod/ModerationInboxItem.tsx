@@ -12,6 +12,7 @@ import { htmlToTextDefault } from '@/lib/htmlToText';
 import { useModeratedUserContents } from '@/components/hooks/useModeratedUserContents';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('ModerationInboxItem', (theme: ThemeType) => ({
   root: {
@@ -27,11 +28,19 @@ const styles = defineStyles('ModerationInboxItem', (theme: ThemeType) => ({
     ...theme.typography.commentStyle,
     overflow: 'hidden',
     minWidth: 0,
+    [breakpoints.down('sm')]: {
+      flexWrap: 'wrap',
+      rowGap: 4,
+      padding: '10px 12px',
+    },
   },
   focused: {
     borderLeft: `3px solid ${theme.palette.primary.main}`,
     paddingLeft: 17, // 20 - 3 to account for border
     backgroundColor: theme.palette.grey[100],
+    [breakpoints.down('sm')]: {
+      paddingLeft: 9,
+    },
   },
   flagged: {
     backgroundColor: theme.palette.panelBackground.sunshineFlaggedUser,
@@ -120,6 +129,10 @@ const styles = defineStyles('ModerationInboxItem', (theme: ThemeType) => ({
     minWidth: 0,
     overflow: 'hidden',
     marginRight: 12,
+    [breakpoints.down('sm')]: {
+      flexBasis: '100%',
+      marginRight: 0,
+    },
   },
   postPreview: {
     display: 'flex',
@@ -258,6 +271,9 @@ const ModerationInboxItem = ({
       </div>
       {likelyReviewTrigger && (
         <ReviewTriggerBadge badge={likelyReviewTrigger} />
+      )}
+      {!!user.rejectedContentCount && (
+        <ReviewTriggerBadge badge={`${user.rejectedContentCount} Rejected`} />
       )}
       <ConcurrentModeratorChangeIndicator documentId={user._id} variant="badge" />
 

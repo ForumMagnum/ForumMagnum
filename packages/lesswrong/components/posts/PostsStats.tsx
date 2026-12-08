@@ -2,11 +2,12 @@ import React from 'react';
 import MetaInfo from "../common/MetaInfo";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('PostsStats', (theme: ThemeType) => ({
   root: {
     opacity:.5,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display:"none"
     }
   }

@@ -3,7 +3,7 @@
 // Import needed to get the database settings from the window on the client
 import '@/client/publicSettings';
 
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import CookiesProvider from "@/lib/vendor/react-cookie/CookiesProvider";
 import { ABTestGroupsUsedContext, RelevantTestGroupAllocation } from '@/components/common/sharedContexts';
 import { ThemeContextProvider } from '@/components/themes/ThemeContextProvider';
@@ -148,31 +148,29 @@ const ClientAppGenerator = ({ abTestGroupsUsed, requestId, forumType, ssrTimezon
 }) => {
   return <ForumTypeProvider forumType={forumType}>
     <TimeProvider>
-      <Suspense>
-        <ApolloWrapper requestId={requestId}>
-          <CookiesProvider>
-            <UserContextProvider>
-              <FilterSettingsContextProvider>
-                <ThemeContextProvider>
-                  <ABTestGroupsUsedContext.Provider value={abTestGroupsUsed}>
-                    <HelmetProvider>
-                      <LocationContextProvider>
-                        <MessageContextProvider>
-                          <TimezoneWrapper ssrTimezone={ssrTimezone}>
-                            <Layout>
-                              {children}
-                            </Layout>
-                          </TimezoneWrapper>
-                        </MessageContextProvider>
-                      </LocationContextProvider>
-                    </HelmetProvider>
-                  </ABTestGroupsUsedContext.Provider>
-                </ThemeContextProvider>
-              </FilterSettingsContextProvider>
-            </UserContextProvider>
-          </CookiesProvider>
-        </ApolloWrapper>
-      </Suspense>
+      <ApolloWrapper requestId={requestId}>
+        <CookiesProvider>
+          <UserContextProvider>
+            <FilterSettingsContextProvider>
+              <ThemeContextProvider>
+                <ABTestGroupsUsedContext.Provider value={abTestGroupsUsed}>
+                  <HelmetProvider>
+                    <LocationContextProvider>
+                      <MessageContextProvider>
+                        <TimezoneWrapper ssrTimezone={ssrTimezone}>
+                          <Layout>
+                            {children}
+                          </Layout>
+                        </TimezoneWrapper>
+                      </MessageContextProvider>
+                    </LocationContextProvider>
+                  </HelmetProvider>
+                </ABTestGroupsUsedContext.Provider>
+              </ThemeContextProvider>
+            </FilterSettingsContextProvider>
+          </UserContextProvider>
+        </CookiesProvider>
+      </ApolloWrapper>
     </TimeProvider>
   </ForumTypeProvider>
 };

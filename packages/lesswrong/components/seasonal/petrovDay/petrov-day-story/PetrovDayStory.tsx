@@ -11,6 +11,7 @@ import { getOffsetChainTop } from '@/lib/utils/domUtil';
 import ForumIcon from '@/components/common/ForumIcon';
 import LWTooltip from '@/components/common/LWTooltip';
 import { PetrovStoryVariant } from './PetrovStoryComponents';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
   root: {
@@ -26,14 +27,14 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
     },
   },
   rootSidebar: {
-    [theme.breakpoints.up(1400)]: {
+    [breakpoints.up(1400)]: {
       '&:hover $image': {
         opacity: 1,
         // filter: 'contrast(2)',
       },
     },
     
-    [theme.breakpoints.down(1400)]: {
+    [breakpoints.down(1400)]: {
       display: 'none',
     },
     width: "calc(90vw - 950px)",
@@ -55,10 +56,10 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
   },
   gradientOverlayLeft: {
     // width: "50vw",
-    // [theme.breakpoints.down(1700)]: {
+    // [breakpoints.down(1700)]: {
     //   width: "40vw",
     // },
-    // [theme.breakpoints.down(1500)]: {
+    // [breakpoints.down(1500)]: {
     //   width: "30vw",
     // },
     width: "calc(90vw - 950px)",
@@ -112,7 +113,7 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
   image: {
     width: '100%',
     maxWidth: "calc(90vw - 950px)",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       maxWidth: 'unset',
     },
     height: '100%',
@@ -140,9 +141,9 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
   // with the bottom of the page, so readers know to scroll down.
   storyBuffer: {
     height: "calc(100vh - 267px)",
-    [theme.breakpoints.down(1800)]: {
+    [breakpoints.down(1800)]: {
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
     },
     width: "100vw",
     zIndex: 1,
@@ -158,19 +159,19 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
     alignItems: 'flex-end',
     justifyContent: 'flex-end',
     paddingRight: 200,
-    [theme.breakpoints.down(1900)]: {
+    [breakpoints.down(1900)]: {
       paddingRight: 80,
       paddingLeft: 80,
     },
-    [theme.breakpoints.down(1550)]: {
+    [breakpoints.down(1550)]: {
       paddingRight: 50,
       paddingLeft: 50
     },
-    [theme.breakpoints.down(1480)]: {
+    [breakpoints.down(1480)]: {
       paddingRight: 24,
       paddingLeft: 0
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       alignItems: 'center',
       paddingRight: 16,
     },
@@ -178,10 +179,10 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
   preludeSectionContent: {
     "&&": {
       width: 400,
-      [theme.breakpoints.down(1900)]: {
+      [breakpoints.down(1900)]: {
         width: 350,
       },
-      [theme.breakpoints.down(1550)]: {
+      [breakpoints.down(1550)]: {
         width: 290,
       },
       marginRight: 0,
@@ -190,11 +191,11 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
   storySectionContent: {
     width: 500,
     marginRight: 100,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       width: 400,
       marginRight: 20,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
       paddingRight: 10,
       paddingLeft: 10,
@@ -209,10 +210,10 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
       fontSize: 60,
       textTransform: 'uppercase',
       marginBottom: 12,
-      [theme.breakpoints.down(1900)]: {
+      [breakpoints.down(1900)]: {
         fontSize: 50,
       },
-      [theme.breakpoints.down(1600)]: {
+      [breakpoints.down(1600)]: {
         fontSize: 40,
       },
     },
@@ -239,7 +240,7 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
     marginTop: 200,
     marginBottom: 200,
     marginRight: 80,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 100,
       marginBottom: 100,
       marginRight: 0,
@@ -251,10 +252,10 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
   },
   storySectionDividerPage: {
     marginRight: 260,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       marginRight: 130,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginRight: 0,
     },
   },
@@ -266,14 +267,14 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
     height: "auto",
     maxHeight: 400,
     width:  500,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
     },
     objectFit: 'cover',
     objectPosition: 'bottom',
     pointerEvents: 'none',
     zIndex: 12,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       left: 0,
       zIndex: 100,
     },
@@ -298,7 +299,7 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
     transition: 'opacity 0.5s',
     zIndex: 10,
     mixBlendMode: 'screen',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -308,10 +309,10 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
     left: "10vw",
     height: "60vh",
     zIndex: 10,
-    [theme.breakpoints.down('lg')]: {
+    [breakpoints.down('lg')]: {
       height: "50vh",
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -321,7 +322,7 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
     left: "5vw",
     height: "60vh",
     zIndex: 10,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -331,7 +332,7 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
     left: "12vw",
     height: "60vh",
     zIndex: 10,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -340,7 +341,7 @@ const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
     top: "0vh",
     left: "0vw",
     zIndex: 5,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },

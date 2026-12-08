@@ -3,12 +3,13 @@ import { tenPercentPledgeDiamond, trialPledgeDiamond } from "../ea-forum/users/D
 import { TypedFieldApi } from "@/components/tanstack-form-components/BaseAppForm";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { FormComponentFriendlyTextInput } from "./FormComponentFriendlyTextInput";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles('FormComponentFriendlyDisplayNameInput', (theme: ThemeType) => ({
   inputRow: {
     display: "flex",
     gap: `12px`,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       gap: `6px`,
     },
   },

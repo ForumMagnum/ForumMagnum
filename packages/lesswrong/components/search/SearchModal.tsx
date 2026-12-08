@@ -4,6 +4,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import SearchPage from './SearchPage';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
   backdrop: {
@@ -23,7 +24,7 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     boxSizing: 'border-box',
     height: 'var(--search-viewport-height, 100dvh)',
     top: 'var(--search-viewport-top, 0px)',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       padding: 'max(8px, env(safe-area-inset-top)) 8px 8px',
       alignItems: 'stretch',
     },
@@ -43,7 +44,7 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
   },
   filterTabSlot: {
     position: 'absolute', left: 0, right: 0, top: 0, zIndex: -1,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       '& button': {
         '&:hover, &:focus-visible': {transform: 'none'},
       },
@@ -58,7 +59,7 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     backgroundColor: theme.palette.background.paper,
     color: theme.palette.text.normal,
     boxShadow: `0 8px 40px ${theme.palette.boxShadowColor(0.3)}`,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       borderRadius: '6px 6px 0 0',
     },
   },

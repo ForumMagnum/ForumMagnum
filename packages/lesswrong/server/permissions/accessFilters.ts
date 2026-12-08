@@ -475,6 +475,7 @@ const voteCheckAccess: CheckAccessFunction<'Votes'> = async (currentUser, vote, 
 const accessFilters = {
   AiDigestIssueGenerations: adminOnly,
   AiDigestIssues: aiDigestIssueCheckAccess,
+  AiDigestItemClicks: adminOnly,
   AiDigestSchedules: adminOnly,
   ArbitalCaches: allowAccess,
   ArbitalTagContentRels: allowAccess,
@@ -523,6 +524,15 @@ const accessFilters = {
   ModerationTemplates: allowAccess,
   ModeratorActions: allowAccess,
   MultiDocuments: multiDocumentCheckAccess,
+  NarrationImageDescriptions: denyAll,
+  // Only reached through the post that it's a recording of
+  NarrationRecordings: allowAccess,
+  // These are only reached through the narration resolvers, which check that
+  // what's narrated is something that the current user can have narrated
+  NarrationRecordingAlignments: allowAccess,
+  NarrationScripts: allowAccess,
+  NarrationSegmentAudios: allowAccess,
+  NarrationSegments: allowAccess,
   Notifications: notificationCheckAccess,
   OAuthAccessTokens: denyAll,
   OAuthAuthorizationCodes: denyAll,
@@ -552,6 +562,7 @@ const accessFilters = {
   ReviewVotes: reviewVoteCheckAccess,
   ReviewWinnerArts: allowAccess,
   ReviewWinners: allowAccess,
+  RevisionOriginalContents: allowAccess,
   Revisions: revisionCheckAccess,
   RSSFeeds: allowAccess,
   SandboxBaselineSnapshots: denyAll,

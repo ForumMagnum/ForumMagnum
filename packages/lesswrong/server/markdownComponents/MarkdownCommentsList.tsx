@@ -3,6 +3,7 @@ import { MarkdownDate } from "./MarkdownDate";
 import { MarkdownNode } from "./MarkdownNode";
 import { MarkdownUserLink } from "./MarkdownUserLink";
 import type { NamesAttachedReactionsScore } from "@/lib/voting/namesAttachedReactions";
+import type { MarkdownPurpose } from "@/server/markdownApi/apiUtil";
 
 interface AggregatedReactionInfo {
   netCount: number
@@ -134,12 +135,14 @@ export const MarkdownCommentsList = ({
   comments,
   includeBodies = true,
   includeReactionUsers = false,
+  purpose = "agent",
   markdownRouteBase,
   htmlRouteBase,
 }: {
   comments: CommentsMarkdownFragment[]
   includeBodies?: boolean
   includeReactionUsers?: boolean
+  purpose?: MarkdownPurpose
   markdownRouteBase: string
   htmlRouteBase: string
 }) => {
@@ -160,6 +163,8 @@ export const MarkdownCommentsList = ({
           return a[0].localeCompare(b[0]);
         });
         const approvalVoteCount = comment.extendedScore?.approvalVoteCount;
+        const htmlPermalink = `${htmlRouteBase}/${comment._id}`;
+        const bodyIndentLevel = purpose === "forCopying" ? 0 : Math.min(depth + 1, 6);
         return (
           <div key={comment._id}>
             <h3 id={`comment-${comment._id}`}>
@@ -168,24 +173,27 @@ export const MarkdownCommentsList = ({
             <ul>
               <li><MarkdownDate date={comment.postedAt} /></li>
               <li>Karma: {comment.baseScore ?? 0}</li>
-              {comment.votingSystem ? <li>Voting system: {comment.votingSystem}</li> : null}
-              {approvalVoteCount !== undefined ? <li>Approval votes: {approvalVoteCount}</li> : null}
-              {comment.voteCount !== undefined && comment.voteCount !== null ? <li>Total votes: {comment.voteCount}</li> : null}
-              {depth > 0 ? <li>Reply depth: {depth}</li> : null}
-              {comment.parentCommentId ? (
+              {purpose === "forCopying" && <li><a href={htmlPermalink}>Permalink</a></li>}
+              {purpose === "agent" && <>
+                {comment.votingSystem ? <li>Voting system: {comment.votingSystem}</li> : null}
+                {approvalVoteCount !== undefined ? <li>Approval votes: {approvalVoteCount}</li> : null}
+                {comment.voteCount !== undefined && comment.voteCount !== null ? <li>Total votes: {comment.voteCount}</li> : null}
+                {depth > 0 ? <li>Reply depth: {depth}</li> : null}
+                {comment.parentCommentId ? (
+                  <li>
+                    Parent comment (Markdown):{" "}
+                    <a href={`${markdownRouteBase}/${comment.parentCommentId}`}>{`${markdownRouteBase}/${comment.parentCommentId}`}</a>
+                  </li>
+                ) : null}
                 <li>
-                  Parent comment (Markdown):{" "}
-                  <a href={`${markdownRouteBase}/${comment.parentCommentId}`}>{`${markdownRouteBase}/${comment.parentCommentId}`}</a>
+                  HTML permalink:{" "}
+                  <a href={htmlPermalink}>{htmlPermalink}</a>
                 </li>
-              ) : null}
-              <li>
-                HTML permalink:{" "}
-                <a href={`${htmlRouteBase}/${comment._id}`}>{`${htmlRouteBase}/${comment._id}`}</a>
-              </li>
-              <li>
-                Markdown permalink:{" "}
-                <a href={`${markdownRouteBase}/${comment._id}`}>{`${markdownRouteBase}/${comment._id}`}</a>
-              </li>
+                <li>
+                  Markdown permalink:{" "}
+                  <a href={`${markdownRouteBase}/${comment._id}`}>{`${markdownRouteBase}/${comment._id}`}</a>
+                </li>
+              </>}
             </ul>
             {Object.keys(wholeCommentReactions).length > 0 ? (
               <div>
@@ -207,7 +215,7 @@ export const MarkdownCommentsList = ({
               </div>
             ) : null}
             {includeBodies ? (
-              <MarkdownNode markdown={getCommentBodyMarkdown(comment)} indentLevel={Math.min(depth + 1, 6)} />
+              <MarkdownNode markdown={getCommentBodyMarkdown(comment)} indentLevel={bodyIndentLevel} />
             ) : null}
           </div>
         );

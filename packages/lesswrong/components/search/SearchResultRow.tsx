@@ -3,10 +3,11 @@ import classNames from 'classnames';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import SearchResultLink from './SearchResultLink';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SearchResultRow', (theme: ThemeType) => ({
   root: {position: 'relative'},
-  withIcon: {padding: '10px 16px 10px 42px', [theme.breakpoints.down('sm')]: {padding: '8px 8px 8px 36px'}},
+  withIcon: {padding: '10px 16px 10px 42px', [breakpoints.down('sm')]: {padding: '8px 8px 8px 36px'}},
   compact: {padding: '4px 8px 4px 36px'},
   body: {minWidth: 0},
 }));

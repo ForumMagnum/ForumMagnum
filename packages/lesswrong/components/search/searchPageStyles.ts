@@ -1,4 +1,5 @@
 import { defineStyles } from '@/components/hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeType) => ({
   root: {
@@ -7,7 +8,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
     marginTop: -theme.spacing.mainLayoutPaddingTop,
     padding: "0 24px 64px",
     boxSizing: "border-box",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: -10,
       padding: "0 8px 40px",
     },
@@ -39,7 +40,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
       minWidth: 0,
       '&[hidden]': {
         display: 'block', visibility: 'hidden',
-        [theme.breakpoints.down('sm')]: {display: 'none'},
+        [breakpoints.down('sm')]: {display: 'none'},
       },
       maxHeight: 'calc(var(--search-viewport-height, 100dvh) - 56px)',
       top: 8,
@@ -65,11 +66,11 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
       '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
       gridTemplateAreas: '"sidebar results"',
     },
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       '& $kinds': {gap: 4},
       '& $kinds > button': {flex: '1 1 0', justifyContent: 'center', maxWidth: 160},
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       margin: 0,
       padding: '0 max(8px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left))',
       '& $layout': {
@@ -100,7 +101,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
     '&:focus-visible': {outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2},
     '&[aria-expanded="true"]': {width: 144, '& $filterTabLabel': {opacity: 1}},
     '@media (hover: none)': {width: 144, '& $filterTabLabel': {opacity: 1}},
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: '100%', minHeight: 44, marginTop: 4, borderRadius: 4,
       backgroundColor: theme.palette.greyAlpha(0.04),
       '& $filterTabLabel': {opacity: 1},
@@ -154,7 +155,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
     zIndex: 10,
     boxSizing: "border-box",
     padding: "16px 0 12px",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gridArea: "controls",
       position: "static",
     },
@@ -171,7 +172,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
       gridTemplateAreas: '"sidebar results"',
       justifyContent: "center",
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gridTemplateColumns: "minmax(0, 1fr)",
       gridTemplateAreas: '"controls" "sidebar" "hits"',
       gridAutoRows: "max-content",
@@ -197,7 +198,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
     backgroundColor: theme.palette.background.paper,
     borderRadius: 4,
     zIndex: 9,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       position: "static",
       maxWidth: "none",
       maxHeight: "none",
@@ -211,7 +212,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
       gridTemplateColumns: '0px minmax(0, 1fr)',
       gridTemplateAreas: '"sidebar results"',
       gap: 0,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         gridTemplateColumns: 'minmax(0, 1fr)',
         gridTemplateAreas: '"controls" "hits"',
       },
@@ -220,7 +221,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
       gridTemplateColumns: 'minmax(0, 760px)',
       gridTemplateAreas: '"results"',
       justifyContent: 'center',
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         gridTemplateColumns: 'minmax(0, 1fr)',
         gridTemplateAreas: '"controls" "hits"',
       },
@@ -229,12 +230,12 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
   results: {
     gridArea: "results",
     minWidth: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "contents",
     },
   },
   resultsContent: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gridArea: "hits",
       minWidth: 0,
     },
@@ -322,7 +323,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
       color: theme.palette.tab.inactive.text,
       '&:hover': {backgroundColor: theme.palette.panelBackground.default, color: theme.palette.tab.inactive.hover.text},
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       margin: 0,
       padding: "16px 0",
       gap: 4,
@@ -363,7 +364,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
     position: "absolute",
     top: 13,
     left: 12,
-    [theme.breakpoints.down('sm')]: {left: 8},
+    [breakpoints.down('sm')]: {left: 8},
     fontSize: 18,
     color: theme.palette.grey[500],
     "& > svg": {fontSize: "inherit"},

@@ -10,6 +10,7 @@ import DescriptionIcon from '@/lib/vendor/@material-ui/icons/src/Description';
 import LocalOfferOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/LocalOfferOutlined';
 import ChatBubbleOutlineIcon from '@/lib/vendor/@material-ui/icons/src/ChatBubbleOutline';
 import LocalLibraryIcon from '@/lib/vendor/@material-ui/icons/src/LocalLibrary';
+import { breakpoints } from '@/lib/breakpoints';
 
 export interface SearchKind {
   type: SearchIndexCollectionName;
@@ -36,7 +37,7 @@ const styles = defineStyles("SearchKindBar", (theme: ThemeType) => ({
     gap: 4,
     padding: 4,
     overflowX: "auto",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       gap: 0,
       padding: "4px 0",
       "& > button": {

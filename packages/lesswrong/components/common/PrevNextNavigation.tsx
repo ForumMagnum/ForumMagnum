@@ -19,10 +19,7 @@ const styles = defineStyles("PrevNextNavigation", (theme: ThemeType) => ({
   button: {
     ...theme.typography.body2,
     ...theme.typography.commentStyle,
-    color: theme.palette.lwTertiary.main,
-    ...(theme.dark && {
-      color: theme.palette.text.bannerAdOverlay,
-    }),
+    color: `light-dark(${theme.palette.lwTertiary.main},${theme.palette.text.bannerAdOverlay})`,
     ...(theme.isAF && {
       fontWeight: 500,
     }),
@@ -47,8 +44,9 @@ const styles = defineStyles("PrevNextNavigation", (theme: ThemeType) => ({
     textAlign: "center",
     fontVariantNumeric: "tabular-nums",
   },
-  hidden: {
-    visibility: "hidden",
+  placeholder: {
+    color: theme.palette.grey[400],
+    cursor: "default",
   },
 }));
 
@@ -68,8 +66,8 @@ const PrevNextNavigation = ({ onPrevious, onNext, onNextHoverChange, pageIndex =
     <button type="button" className={classes.button} onClick={onPrevious} disabled={onFirstPage}>
       Prev
     </button>
-    <span className={classNames(classes.pageNumber, onFirstPage && classes.hidden)}>
-      {pageIndex + 1}
+    <span className={classNames(classes.pageNumber, onFirstPage && classes.placeholder)}>
+      {onFirstPage ? "•" : pageIndex + 1}
     </span>
     <button
       type="button"

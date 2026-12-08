@@ -1,4 +1,13 @@
 import sanitizeHtml from 'sanitize-html';
+import {
+  IFRAME_WIDGET_API_VERSION_ATTRIBUTE,
+  IFRAME_WIDGET_CLEAR_CLASS,
+  IFRAME_WIDGET_SIDE_ATTRIBUTE,
+  IFRAME_WIDGET_WIDTH_ATTRIBUTE,
+  getIframeWidgetApiVersionFromAttributes,
+  getIframeWidgetHtmlAttributes,
+  getIframeWidgetLayoutFromAttributes,
+} from '@/lib/lexical/iframeWidgetLayout';
 
 /**
  * Sanitizing html
@@ -6,7 +15,7 @@ import sanitizeHtml from 'sanitize-html';
 export const sanitizeAllowedTags = [
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'p', 'a', 'ul',
   'ol', 'nl', 'li', 'b', 'i', 'u', 'strong', 'em', 'strike', 's',
-  'code', 'hr', 'br', 'div', 'table', 'thead', 'caption',
+  'code', 'hr', 'br', 'div', 'table', 'thead', 'caption', 'colgroup', 'col',
   'tbody', 'tr', 'th', 'td', 'pre', 'img', 'figure', 'figcaption',
   'section', 'span', 'sub', 'sup', 'ins', 'del', 'iframe', 'audio',
   'details', 'summary',
@@ -217,7 +226,12 @@ function sanitizeIframeTag(tagName: string, attribs: Record<string, string>) {
       };
     }
 
+    const getAttribute = (name: string) => attribs[name];
     const sanitizedAttribs: Record<string, string> = {
+      ...getIframeWidgetHtmlAttributes(
+        getIframeWidgetLayoutFromAttributes(getAttribute),
+        getIframeWidgetApiVersionFromAttributes(getAttribute),
+      ),
       srcdoc,
       sandbox: 'allow-scripts',
       'data-lexical-iframe-widget': 'true',
@@ -249,6 +263,7 @@ export const sanitize = function(s: string): string {
       img: [ 'src' , 'srcset', 'alt', 'style'],
       figure: ['style', 'class'],
       table: ['style'],
+      col: ['style'],
       tbody: ['style'],
       tr: ['style'],
       td: ['rowspan', 'colspan', 'style'],
@@ -259,7 +274,7 @@ export const sanitize = function(s: string): string {
       code: ['class', 'data-language', 'data-highlight-language', 'data-theme', 'data-gutter', 'spellcheck'],
       div: ['class', 'data-oembed-url', 'data-elicit-id', 'data-metaculus-id', 'data-manifold-slug', 'data-metaforecast-slug', 'data-owid-slug', 'data-viewpoints-slug', 'data-props', 'data-review-results', 'data-model-name'],
       a: ['class', 'href', 'name', 'target', 'rel', 'title', 'data-href'],
-      iframe: ['src', 'allowfullscreen', 'allow', 'srcdoc', 'sandbox', 'title', 'data-lexical-iframe-widget'],
+      iframe: ['src', 'allowfullscreen', 'allow', 'srcdoc', 'sandbox', 'title', 'data-lexical-iframe-widget', IFRAME_WIDGET_WIDTH_ATTRIBUTE, IFRAME_WIDGET_SIDE_ATTRIBUTE, IFRAME_WIDGET_API_VERSION_ATTRIBUTE],
       li: ['id', 'role', 'value'],
 
       // Attributes for dialogues
@@ -359,6 +374,7 @@ export const sanitize = function(s: string): string {
       code: ['code-block'],
       div: [
         'spoilers',
+        IFRAME_WIDGET_CLEAR_CLASS,
         'footnote-content',
         'footnote-item',
         'footnote-label',
@@ -434,6 +450,9 @@ export const sanitize = function(s: string): string {
       },
       table: {
         ...allowedTableStyles,
+      },
+      col: {
+        'width': [cssSizeRegex],
       },
       tbody: {
         ...allowedTableStyles,

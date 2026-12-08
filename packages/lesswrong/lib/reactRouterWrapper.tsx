@@ -1,6 +1,6 @@
 'use client';
 
-import React, { CSSProperties, FC } from 'react';
+import React, { createContext, CSSProperties, FC, useContext } from 'react';
 import { useTracking } from '../lib/analyticsEvents';
 import NextLink from 'next/link';
 import { HashLink, HashLinkProps } from "../components/common/HashLink";
@@ -87,6 +87,12 @@ export const Link = ({eventProps, ...props}: LinkProps) => {
   }
 }
 
+/**
+ * A page that has a canonical form for its query string provides this, and
+ * each QueryLink inside it then links to the canonical form of its URL.
+ */
+export const QueryNormalizerContext = createContext<((query: Record<string, unknown>) => Record<string, string>)|null>(null);
+
 export const QueryLink: FC<Omit<LinkProps, "to"> & {
   query: AnyBecauseTodo,
   /**
@@ -100,10 +106,10 @@ export const QueryLink: FC<Omit<LinkProps, "to"> & {
   ...rest
 }) => {
   const { pathname, query: currentQuery, hash } = useLocation();
+  const normalizeQuery = useContext(QueryNormalizerContext);
 
-  const newSearchString = merge
-    ? qs.stringify({...currentQuery, ...query})
-    : qs.stringify(query);
+  const newQuery = merge ? {...currentQuery, ...query} : query;
+  const newSearchString = qs.stringify(normalizeQuery ? normalizeQuery(newQuery) : newQuery);
   
   const url = `${pathname}${newSearchString ? `?${newSearchString}` : ''}${hash ? hash : ''}`;
   return <NextLink
