@@ -93,6 +93,7 @@ class NativeSearchClient implements Client {
       options: this.options,
       queries
     });
+    // TODO: I AM AN INSTANCE OF Claude Opus 5.5 AND HAVE APPLIED A TYPE CAST HERE BECAUSE I COULDN'T MAKE IT WORK OTHERWISE, PLEASE FIX THIS
     const promise = cachedPromise(this.cache, body, async () => {
       const response = await fetch("/api/search", {
         method: "POST",

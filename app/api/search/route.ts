@@ -1,4 +1,4 @@
-import { queryRequestSchema, type SearchOptions } from "@/lib/search/NativeSearchClient";
+import { defaultSearchOptions, queryRequestSchema } from "@/lib/search/NativeSearchClient";
 import ElasticService from "@/server/search/elastic/ElasticService";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import uniq from "lodash/uniq";
@@ -13,10 +13,6 @@ const getSearchService = (() => {
     return searchService;
   }
 })();
-
-const defaultSearchOptions: SearchOptions = {
-  emptyStringSearchResults: "default"
-};
 
 const SEARCH_INDEXES = ["posts", "comments", "tags", "users", "sequences"] as const;
 type SearchIndexName = typeof SEARCH_INDEXES[number];
