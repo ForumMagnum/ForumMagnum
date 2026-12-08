@@ -214,7 +214,8 @@ export class ElasticExporter {
   /**
    * Live writes go through the alias, so until the switch they land in the old
    * index. Every document the old index received since `since` is then
-   * re-exported from Postgres through the alias.
+   * re-exported from Postgres through the alias, and a delete that reached only
+   * the old index is caught by dropping the documents whose rows are gone.
    */
   private async switchAliasAndReexport(
     collectionName: SearchIndexCollectionName,
@@ -250,6 +251,29 @@ export class ElasticExporter {
       await this.updateDocument(collectionName, documentId);
     }
     console.log(`Re-exported ${documentIds.length} documents`);
+    await this.deleteDocumentsWithoutRows(collectionName, newIndexName);
+  }
+
+  private async deleteDocumentsWithoutRows(collectionName: SearchIndexCollectionName, indexName: string): Promise<void> {
+    const client = this.client.getClient();
+    const collection = getCollection(collectionName) as SearchIndexedCollection;
+    await client.indices.refresh({index: indexName});
+    const scroll = client.helpers.scrollSearch({index: indexName, _source: false, size: 1000, query: {match_all: {}}});
+    let deleted = 0;
+    for await (const page of scroll) {
+      const documentIds = page.body.hits.hits.map(hit => hit._id);
+      const rows = await collection.find({_id: {$in: documentIds}}, {}, {_id: 1}).fetch();
+      const rowIds = new Set(rows.map(row => row._id));
+      const missingIds = documentIds.filter(id => !rowIds.has(id));
+      if (missingIds.length) {
+        const {errors, items} = await client.bulk({operations: missingIds.map(id => ({delete: {_index: indexName, _id: id}}))});
+        if (errors) {
+          throw new Error(`Deleting documents without rows from ${indexName} failed: ${JSON.stringify(items.filter(item => item.delete?.error).slice(0, 10))}`);
+        }
+      }
+      deleted += missingIds.length;
+    }
+    console.log(`Deleted ${deleted} documents whose rows are gone`);
   }
 
   private async waitForTask(taskId: string): Promise<void> {
