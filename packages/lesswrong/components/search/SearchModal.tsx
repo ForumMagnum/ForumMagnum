@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
-import { createPortal } from 'react-dom';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { useDisableBodyScroll } from '@/components/hooks/useDisableBodyScroll';
 import { useGlobalKeydown } from '../common/withGlobalKeydown';
+import LWDialog from '../common/LWDialog';
 import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 import { useSearch } from './useSearch';
 import { searchPageStyles } from './searchPageStyles';
@@ -11,11 +12,12 @@ import SearchLayout, { SearchFilterTab } from './SearchLayout';
 import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
-  backdrop: {
-    position: 'fixed',
-    inset: 0,
-    zIndex: theme.zIndexes.modal,
-    backgroundColor: theme.palette.greyAlpha(0.2),
+  paper: {
+    position: 'static',
+    margin: 0,
+    maxHeight: 'none',
+    backgroundColor: 'transparent',
+    boxShadow: 'none',
   },
   viewport: {
     position: 'absolute',
@@ -28,6 +30,7 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     boxSizing: 'border-box',
     height: 'var(--search-viewport-height, 100dvh)',
     top: 'var(--search-viewport-top, 0px)',
+    pointerEvents: 'none',
     [breakpoints.down('sm')]: {
       padding: 'max(8px, env(safe-area-inset-top)) 8px 8px',
       alignItems: 'stretch',
@@ -44,6 +47,7 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     minHeight: 0,
     display: 'flex',
     flexDirection: 'column',
+    pointerEvents: 'auto',
   },
   frameWide: {maxWidth: 1200},
   filterTabSlot: {
@@ -96,25 +100,17 @@ function containSearchFocus(event: React.KeyboardEvent<HTMLDivElement>) {
 
 const focusRestoringKeys = ['Tab', 'ArrowDown', 'ArrowUp'];
 
-const SearchModal = ({onClose}: {onClose: () => void}) => {
+const SearchDialog = ({onClose}: {onClose: () => void}) => {
   const classes = useStyles(styles);
   const pageClasses = useStyles(searchPageStyles);
   const search = useSearch('modal');
   const isDesktop = useIsAboveBreakpoint('md');
   const viewportRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
   const [previousFocus] = useState(() => document.activeElement);
   const {inputRef} = search;
   const focusInput = () => inputRef.current?.focus({preventScroll: true});
 
   useEffect(() => {
-    const root = document.documentElement;
-    const previousScrollbarGutter = root.style.scrollbarGutter;
-    const previousOverflow = document.body.style.overflow;
-    if (window.innerWidth > root.clientWidth && !getComputedStyle(root).scrollbarGutter?.includes('stable')) {
-      root.style.scrollbarGutter = 'stable';
-    }
-    document.body.style.overflow = 'hidden';
     inputRef.current?.focus({preventScroll: true});
     const viewport = window.visualViewport;
     const updateViewport = () => {
@@ -131,8 +127,6 @@ const SearchModal = ({onClose}: {onClose: () => void}) => {
     viewport?.addEventListener('resize', updateViewport);
     viewport?.addEventListener('scroll', updateViewport);
     return () => {
-      document.body.style.overflow = previousOverflow;
-      root.style.scrollbarGutter = previousScrollbarGutter;
       viewport?.removeEventListener('resize', updateViewport);
       viewport?.removeEventListener('scroll', updateViewport);
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({preventScroll: true});
@@ -140,36 +134,34 @@ const SearchModal = ({onClose}: {onClose: () => void}) => {
   }, [previousFocus, inputRef]);
 
   useGlobalKeydown((event) => {
-    const frame = frameRef.current;
-    if (!frame || event.defaultPrevented || event.isComposing) return;
-    const focusOnBody = document.activeElement === document.body;
-    if (!focusOnBody && !frame.contains(document.activeElement)) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      onClose();
-    } else if (focusOnBody && focusRestoringKeys.includes(event.key)) {
+    if (event.defaultPrevented || event.isComposing || document.activeElement !== document.body) return;
+    if (focusRestoringKeys.includes(event.key)) {
       event.preventDefault();
       focusInput();
     }
   });
 
-  return createPortal(<div className={classes.backdrop} onClick={event => {
-    if (event.target === event.currentTarget || event.target === viewportRef.current) onClose();
-  }}>
-    <div ref={viewportRef} className={classes.viewport}>
-      <div ref={frameRef} className={classNames(classes.frame, {[classes.frameWide]: search.filterPanel.open})} role="dialog" aria-modal="true" aria-label="Search" onKeyDown={containSearchFocus}>
-        <div className={classes.dialogFrame}>
-          <div className={classes.filterTabSlot}>
-            {isDesktop && <SearchFilterTab panel={search.filterPanel} className={pageClasses.filterTabModal} />}
-          </div>
-          <div className={classes.dialog}>
-            <SearchLayout search={search} className={pageClasses.modal} autoFocus={false} compact scrollsInside
-              searchBoxEnd={<button type="button" className={pageClasses.closeButton} aria-label="Close search" onClick={onClose}>✕</button>} />
-          </div>
+  return <div ref={viewportRef} className={classes.viewport}>
+    <div className={classNames(classes.frame, {[classes.frameWide]: search.filterPanel.open})} role="dialog" aria-modal="true" aria-label="Search" onKeyDown={containSearchFocus}>
+      <div className={classes.dialogFrame}>
+        <div className={classes.filterTabSlot}>
+          {isDesktop && <SearchFilterTab panel={search.filterPanel} className={pageClasses.filterTabModal} />}
+        </div>
+        <div className={classes.dialog}>
+          <SearchLayout search={search} className={pageClasses.modal} autoFocus={false} compact scrollsInside
+            searchBoxEnd={<button type="button" className={pageClasses.closeButton} aria-label="Close search" onClick={onClose}>✕</button>} />
         </div>
       </div>
     </div>
-  </div>, document.body);
+  </div>;
+};
+
+const SearchModal = ({onClose}: {onClose: () => void}) => {
+  const classes = useStyles(styles);
+  useDisableBodyScroll();
+  return <LWDialog open onClose={onClose} maxWidth={false} paperClassName={classes.paper}>
+    <SearchDialog onClose={onClose} />
+  </LWDialog>;
 };
 
 export default SearchModal;
