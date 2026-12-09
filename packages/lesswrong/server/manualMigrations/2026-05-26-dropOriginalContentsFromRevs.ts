@@ -26,8 +26,25 @@ async function inlineColumnExists(db: SqlClient): Promise<boolean> {
  * dev DB whose mirror doesn't refresh RevisionOriginalContents). Rerun
  * `backfillRevisionOriginalContents` to fix these. Checked in batches, since a
  * single scan of Revisions can exceed the statement timeout.
+ *
+ * Also refuse while two revisions point at the same row. Revisions cloned with
+ * raw SQL have ended up that way with different inline contents, which a
+ * single row can't hold.
  */
 async function assertOriginalContentsBackfilled(db: SqlClient) {
+  const sharedRow = await db.oneOrNone<{ originalContentsId: string }>(`
+    -- dropOriginalContentsFromRevs.assertOriginalContentsBackfilled.sharedRows
+    SELECT "originalContentsId"
+    FROM "Revisions"
+    WHERE "originalContentsId" IS NOT NULL
+    GROUP BY "originalContentsId"
+    HAVING COUNT(*) > 1
+    LIMIT 1
+  `);
+  if (sharedRow) {
+    throw new Error(`More than one revision uses RevisionOriginalContents row ${sharedRow.originalContentsId}; give each its own row, holding its own contents, before dropping the column`);
+  }
+
   let lastId = "";
   // eslint-disable-next-line no-constant-condition
   while (true) {
