@@ -10719,6 +10719,7 @@ interface CreateInputsByCollectionName {
   MailgunValidations: never;
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
+  NarrationEpisodeLegacyGuids: never;
   NarrationEpisodes: never;
   NarrationImageDescriptions: never;
   NarrationRecordingAlignments: never;
@@ -10831,6 +10832,7 @@ interface UpdateInputsByCollectionName {
   MailgunValidations: never;
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
+  NarrationEpisodeLegacyGuids: never;
   NarrationEpisodes: never;
   NarrationImageDescriptions: never;
   NarrationRecordingAlignments: never;

@@ -1,13 +1,15 @@
 import { captureException } from "@/lib/sentryWrapper";
 import { isPostAllowedGeneratedAudio } from "@/lib/collections/posts/helpers";
-import { PostsViews } from "@/lib/collections/posts/views";
+import { splitOutStyleElements } from "@/lib/editor/ellipsize";
+import { htmlToTextDefault } from "@/lib/htmlToText";
 import { loadByIds } from "@/lib/loaders";
 import { DEFAULT_NARRATION_MODEL_ID, narrationVoiceTuning, type NarrationVoiceSettings } from "@/lib/narration/narrationTypes";
+import { truncatise } from "@/lib/truncatise";
 import { asyncFilter, executePromiseQueue } from "@/lib/utils/asyncUtils";
-import { mergeWithDefaultViewSelector } from "@/lib/utils/viewUtils";
 import NarrationEpisodes from "@/server/collections/narrationEpisodes/collection";
 import NarrationSegments from "@/server/collections/narrationSegments/collection";
-import Posts from "@/server/collections/posts/collection";
+import Revisions from "@/server/collections/revisions/collection";
+import { restoreTexInRenderedMath } from "@/server/editor/conversionUtils";
 import { postIsPubliclyVisible } from "@/server/permissions/accessFilters";
 import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
 import { NARRATION_AUDIO_CONTENT_TYPE } from "./elevenLabs";
@@ -27,8 +29,8 @@ import { getDefaultListenerVoiceId } from "./narrationVoices";
  * A post gets a podcast episode when it joins a podcast feed. The cron job
  * that makes episodes only looks this far back for posts that have joined
  * one, which is how long it keeps trying for a post whose episode fails to
- * be made. (The posts that were in Type III Audio's feeds get their episodes
- * from scripts/importType3PodcastEpisodes.ts.)
+ * be made. (Older posts get their episodes from
+ * scripts/backfillPodcastEpisodes.ts.)
  */
 const EPISODE_GENERATION_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 /**
@@ -54,6 +56,8 @@ const EPISODE_ABANDONED_AFTER_MS = 5 * 60 * 1000;
 const SEGMENT_GENERATION_CONCURRENCY = 5;
 /** A post with less text than this (a link with no commentary, say) isn't worth an episode */
 const EPISODE_MIN_WORD_COUNT = 50;
+/** How much of its post's text an episode's excerpt quotes */
+const EPISODE_EXCERPT_MAX_CHARACTERS = 1200;
 
 export interface PodcastFeed {
   /** The last part of the feed's URL */
@@ -63,16 +67,38 @@ export interface PodcastFeed {
   /** The feed's cover art, as a path on this site. It's a file in /public. */
   coverArtPath: string
   /**
-   * The field of a post that says when it joined the feed. A post that has no
-   * date there isn't in the feed.
+   * For a feed that posts join by reaching some amount of karma: the field of
+   * a post that says when it reached it. Null for a feed that karma doesn't
+   * put posts in. (A post that took too long to get there doesn't join; see
+   * NarrationEpisodesRepo for what decides which posts are in a feed, and
+   * since when.)
    */
-  postDateField: "scoreExceeded30Date"|"curatedDate"
+  karmaDateField: "scoreExceeded30Date"|"scoreExceeded125Date"|null
+  /** Whether a post joins the feed when it's curated */
+  includesCurated: boolean
+  /** How many episodes the feed has at most, which are its latest. Null for a feed that has every episode of its posts that there is. */
+  maxEpisodes: number|null
+  /** Whose IDs for episodes the feed keeps: the publisher of the feed that it takes the place of (see NarrationEpisodeLegacyGuids) */
+  legacyGuidSource: DbNarrationEpisodeLegacyGuid["source"]
+  /** The show's ID, which is the feed's podcast:guid */
+  showGuid: string
 }
 
 /**
- * The podcast feeds, which take the place of the two that Type III Audio
- * published for us (feeds.type3.audio/lesswrong--30-karma.rss and
- * lesswrong--curated.rss), with the titles and the cover art that those had.
+ * The podcast feeds. Each takes the place of a feed that Type III Audio
+ * published for us, and has that feed's title and cover art. Two were Type III
+ * Audio's own (feeds.type3.audio/lesswrong--30-karma.rss and
+ * lesswrong--curated.rss), and the third is the one that the podcast
+ * directories list, which it published through Buzzsprout
+ * (rss.buzzsprout.com/2037297.rss).
+ *
+ * A show keeps its ID when its feed moves. The ID is made from the address
+ * that the feed had when the show was first given one: a UUIDv5 of the address
+ * without its scheme, in the namespace ead4c236-bf58-58c6-a2c6-a6b28d128cb6.
+ * Buzzsprout's feed gave the ID below, which is made from an address that it
+ * had earlier (feeds.buzzsprout.com/2037297.rss). Type III Audio's feeds gave
+ * none, and the IDs below are made from their addresses, which is what an app
+ * makes for itself when a feed gives none.
  */
 export const podcastFeeds: PodcastFeed[] = [
   {
@@ -80,14 +106,35 @@ export const podcastFeeds: PodcastFeed[] = [
     title: "LessWrong (30+ Karma)",
     description: "Audio narrations of LessWrong posts that have reached 30 karma.",
     coverArtPath: "/podcast-cover-art/30-karma.jpg",
-    postDateField: "scoreExceeded30Date",
+    karmaDateField: "scoreExceeded30Date",
+    includesCurated: false,
+    // As many as the feed that Type III Audio published had. Posts join this
+    // feed several times a day, so it can't go on listing them all.
+    maxEpisodes: 250,
+    legacyGuidSource: "type3",
+    showGuid: "6778bb22-2e64-5ff2-ab27-e8a94b557717",
   },
   {
     slug: "curated",
     title: "LessWrong Curated",
     description: "Audio narrations of LessWrong's curated posts.",
     coverArtPath: "/podcast-cover-art/curated.jpg",
-    postDateField: "curatedDate",
+    karmaDateField: null,
+    includesCurated: true,
+    maxEpisodes: null,
+    legacyGuidSource: "type3",
+    showGuid: "ce289287-7223-5c00-818d-48689a5ef090",
+  },
+  {
+    slug: "curated-and-popular",
+    title: "LessWrong (Curated & Popular)",
+    description: "Audio narrations of LessWrong posts. Includes all curated posts and all posts with 125+ karma. If you'd like more, subscribe to the “LessWrong (30+ Karma)” feed.",
+    coverArtPath: "/podcast-cover-art/curated-and-popular.jpg",
+    karmaDateField: "scoreExceeded125Date",
+    includesCurated: true,
+    maxEpisodes: null,
+    legacyGuidSource: "buzzsprout",
+    showGuid: "1e944507-5ff3-5f87-aaa2-a1e8c9522ef1",
   },
 ];
 
@@ -108,6 +155,11 @@ export interface PodcastFeedEpisode {
   episode: FinishedNarrationEpisode
   /** When the post joined the feed, which is the date that the feed gives its episode */
   joinedFeedAt: Date
+  /**
+   * What the feed identifies the episode by: the ID that it had in the feed
+   * that this one takes the place of, and its post's ID if it wasn't there.
+   */
+  guid: string
 }
 
 interface NarrationEpisodeKey {
@@ -118,7 +170,7 @@ interface NarrationEpisodeKey {
 }
 
 /** What episodes are read in: the voice and the model that someone listening on the site hears posts in if they haven't chosen otherwise, so that the two share audio */
-function getEpisodeVoiceSettings(): NarrationVoiceSettings {
+export function getEpisodeVoiceSettings(): NarrationVoiceSettings {
   return { voiceId: getDefaultListenerVoiceId(), modelId: DEFAULT_NARRATION_MODEL_ID, ...narrationVoiceTuning };
 }
 
@@ -159,6 +211,7 @@ async function claimEpisode({ post }: NarrationEpisodeKey): Promise<DbNarrationE
     audioUrl: null,
     byteLength: null,
     durationMs: null,
+    excerpt: null,
     type3EpisodeGuid: null,
   }, { quiet: true });
   const claimedEpisode = await NarrationEpisodes.findOne({ _id: episodeId });
@@ -173,14 +226,47 @@ async function fetchSegmentAudioFile(segmentAudio: FinishedNarrationSegmentAudio
   return Buffer.from(await response.arrayBuffer());
 }
 
+/**
+ * The start of a post's text, for a podcast app to show with the post's
+ * episode. It's plain paragraphs with a blank line between them, because apps
+ * display little other markup, and a post's own markup can be many times the
+ * size of its text. Equations, which are drawn with CSS and have no text, are
+ * given as the TeX that they were written in.
+ */
+function getEpisodeExcerpt(postHtml: string): string {
+  const { htmlWithoutStyles } = splitOutStyleElements(restoreTexInRenderedMath(postHtml));
+  const excerptHtml = truncatise(htmlWithoutStyles, {
+    TruncateLength: EPISODE_EXCERPT_MAX_CHARACTERS,
+    TruncateBy: "characters",
+    Strict: false,
+    Suffix: "…",
+  });
+  const paragraphs = htmlToTextDefault(excerptHtml).split(/\n{2,}/).map(paragraph => paragraph.trim());
+  // The ellipsis can come out apart from the text that it follows: after a space, or in a paragraph of its own
+  return paragraphs.filter(paragraph => paragraph).join("\n\n").replace(/\s+…$/, "…");
+}
+
+/** The excerpt of the revision that a script is of, which is the one that an episode made from the script reads */
+export async function getScriptExcerpt(narrationScript: DbNarrationScript): Promise<string> {
+  const revision = await Revisions.findOne({ _id: narrationScript.revisionId }, {}, { html: 1 });
+  if (!revision?.html) {
+    throw new Error(`Revision ${narrationScript.revisionId} has no html`);
+  }
+  return getEpisodeExcerpt(revision.html);
+}
+
 async function joinAndStoreEpisode(
   claimedEpisode: DbNarrationEpisode,
   { post, narrationScript, segmentAudios }: NarrationEpisodeKey,
 ): Promise<FinishedNarrationEpisode|null> {
-  const { audio, durationMs } = concatenateMp3s(await Promise.all(segmentAudios.map(fetchSegmentAudioFile)));
+  const [segmentAudioFiles, excerpt] = await Promise.all([
+    Promise.all(segmentAudios.map(fetchSegmentAudioFile)),
+    getScriptExcerpt(narrationScript),
+  ]);
+  const { audio, durationMs } = concatenateMp3s(segmentAudioFiles);
   const audioUrl = await storeNarrationFile(`narration/episodes/${post._id}.mp3`, audio, NARRATION_AUDIO_CONTENT_TYPE);
 
-  const results = { narrationScriptId: narrationScript._id, audioUrl, byteLength: audio.length, durationMs };
+  const results = { narrationScriptId: narrationScript._id, audioUrl, byteLength: audio.length, durationMs, excerpt };
   const stillClaimed = await NarrationEpisodes.rawUpdateOne({ _id: claimedEpisode._id, audioUrl: null }, { $set: results });
   return stillClaimed ? { ...claimedEpisode, ...results } : null;
 }
@@ -243,29 +329,27 @@ export async function isPostAllowedNarrationEpisode(post: DbPost, context: Resol
 /** The posts that have lately joined a podcast feed and have no episode yet, starting with the one that was posted first */
 async function findPostsAwaitingEpisodes(context: ResolverContext): Promise<DbPost[]> {
   const joinedAfter = new Date(Date.now() - EPISODE_GENERATION_WINDOW_MS);
-  const selector = await mergeWithDefaultViewSelector(
-    PostsViews,
-    { $or: podcastFeeds.map(feed => ({ [feed.postDateField]: { $gt: joinedAfter } })) },
-    context,
-  );
-  const posts = await Posts.find(selector, { sort: { postedAt: 1 } }).fetch();
-  const episodes = await NarrationEpisodes.find({ postId: { $in: posts.map(post => post._id) } }).fetch();
-  const postIdsWithEpisodes = new Set(episodes.filter(isFinishedNarrationEpisode).map(episode => episode.postId));
-  const postsWithoutEpisodes = posts.filter(post => !postIdsWithEpisodes.has(post._id));
+  const postIds = await context.repos.narrationEpisodes.getPostIdsAwaitingEpisodes(podcastFeeds, joinedAfter);
+  const posts = await loadByIds(context, "Posts", postIds);
+  const postsWithoutEpisodes = posts.flatMap(post => post ? [post] : []);
   return await asyncFilter(postsWithoutEpisodes, post => isPostAllowedNarrationEpisode(post, context));
 }
 
 /**
- * A podcast feed's latest episodes, newest first: at most `limit` of them,
- * and fewer if some are of posts that not everyone can read any more.
+ * A podcast feed's latest episodes, newest first: at most `limit` of them if
+ * that isn't null, and fewer if some are of posts that not everyone can read
+ * any more.
  */
-export async function getPodcastFeedEpisodes(podcastFeed: PodcastFeed, limit: number, context: ResolverContext): Promise<PodcastFeedEpisode[]> {
-  const episodes = await context.repos.narrationEpisodes.getLatestByPostDate(podcastFeed.postDateField, limit);
-  const posts = await loadByIds(context, "Posts", episodes.map(episode => episode.postId));
-  const feedEpisodes = episodes.flatMap((episode, episodeIndex) => {
-    const post = posts[episodeIndex];
-    const joinedFeedAt = post?.[podcastFeed.postDateField];
-    return (post && joinedFeedAt && isFinishedNarrationEpisode(episode)) ? [{ post, episode, joinedFeedAt }] : [];
+export async function getPodcastFeedEpisodes(podcastFeed: PodcastFeed, limit: number|null, context: ResolverContext): Promise<PodcastFeedEpisode[]> {
+  const rows = await context.repos.narrationEpisodes.getFeedEpisodes(podcastFeed, limit);
+  const posts = await loadByIds(context, "Posts", rows.map(row => row.postId));
+  const feedEpisodes = rows.flatMap((row, rowIndex) => {
+    const post = posts[rowIndex];
+    if (!post || !isFinishedNarrationEpisode(row)) {
+      return [];
+    }
+    const { joinedFeedAt, legacyGuid, ...episode } = row;
+    return [{ post, episode, joinedFeedAt, guid: legacyGuid ?? post._id }];
   });
   return await asyncFilter(feedEpisodes, ({ post }) => postIsPubliclyVisible(post, context));
 }

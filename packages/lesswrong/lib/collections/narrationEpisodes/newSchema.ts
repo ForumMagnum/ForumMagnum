@@ -49,12 +49,22 @@ const schema = {
     },
   },
   /**
-   * The ID that the episode had in Type III Audio's podcast feeds, for a post
-   * that had an episode there before our feeds took their place. A feed
-   * identifies the episode by this, so that podcast apps that were subscribed
-   * to Type III Audio's feed, and were redirected to ours, don't take it for
-   * a new episode. Null for every other episode, which is identified by its
-   * post's ID.
+   * The start of the post's text, as plain paragraphs with a blank line
+   * between them: what the podcast feeds' show notes quote. It's taken from
+   * the revision that the audio is of. Null while the episode's file is being
+   * put together, and for an episode that was made before these were kept,
+   * until the fillNarrationEpisodeExcerpts migration gives it one.
+   */
+  excerpt: {
+    database: {
+      type: "TEXT",
+      nullable: true,
+    },
+  },
+  /**
+   * Unused, and to be dropped once no deployed code writes it. The IDs that
+   * episodes had in other publishers' feeds are in NarrationEpisodeLegacyGuids,
+   * which these were copied to when that table was made.
    */
   type3EpisodeGuid: {
     database: {
