@@ -1,4 +1,4 @@
-import { findPostByIdOrSlug, isWebLinksRequest, parseBooleanParam } from "@/server/markdownApi/apiUtil";
+import { findPostByIdOrSlug, getMarkdownPurpose, parseBooleanParam } from "@/server/markdownApi/apiUtil";
 import { markdownResponse } from "@/server/markdownApi/markdownResponse";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { runQuery } from "@/server/vulcan-lib/query";
@@ -15,7 +15,7 @@ function compactifyPostMarkdown(markdown: string): string {
 }
 
 const PostMarkdownQuery = `
-  query PostMarkdownApi($_id: String!, $commentsLimit: Int, $sequenceId: String, $webLinks: Boolean!) {
+  query PostMarkdownApi($_id: String!, $commentsLimit: Int, $sequenceId: String, $webLinks: Boolean!, $includeTopComments: Boolean!) {
     post(selector: {_id: $_id}) {
       result {
         _id
@@ -56,7 +56,7 @@ const PostMarkdownQuery = `
         }
       }
     }
-    comments(selector: { postCommentsTop: { postId: $_id } }, limit: $commentsLimit) {
+    comments(selector: { postCommentsTop: { postId: $_id } }, limit: $commentsLimit) @include(if: $includeTopComments) {
       results {
         _id
         parentCommentId
@@ -88,7 +88,8 @@ export async function renderPostMarkdownByIdOrSlug(
     return new Response("No ID or slug provided", { status: 400 });
   }
   const compactMode = parseBooleanParam(req.nextUrl.searchParams.get("compact"));
-  const webLinks = isWebLinksRequest(req);
+  const purpose = getMarkdownPurpose(req);
+  const webLinks = purpose === "forCopying";
   const resolverContext = await getContextFromReqAndRes({ req });
   const rawPost = await findPostByIdOrSlug(idOrSlug, resolverContext);
   if (!rawPost) {
@@ -100,6 +101,7 @@ export async function renderPostMarkdownByIdOrSlug(
     commentsLimit: 50,
     sequenceId: options?.sequenceId,
     webLinks,
+    includeTopComments: purpose === "agent",
   }, resolverContext);
   const post = data?.post?.result;
   const topComments = (data?.comments?.results ?? [])
@@ -127,8 +129,9 @@ export async function renderPostMarkdownByIdOrSlug(
       htmlPathOverride={options?.htmlPathOverride}
       markdownPathOverride={options?.markdownPathOverride}
       commentsMarkdownPathOverride={options?.commentsMarkdownPathOverride}
+      purpose={purpose}
     />,
     resolverContext.forumType,
-    { absoluteLinks: webLinks },
+    { purpose },
   );
 }

@@ -165,6 +165,8 @@ export function getHighlightedMessageTemplateIds(ctx: HighlightContext): Set<str
     jLmxBpT6S5tKZeRje: ORGANIZATION_NAME.test(displayName),
     // Make Username Pronounceable
     QgjTGcAXTubHLFT3T: /\d.*\d.*\d/i.test(displayName) || /[bcdfghjklmnpqrstvwxz]{5,}/i.test(displayName) || /^[^ ]{24,}$/i.test(displayName),
+    // No Anonymous Usernames
+    '6BkycWewLzcy4wGkY': /anon/i.test(displayName) || /anon/i.test(ctx.user.username ?? ''),
     // Politics
     qeA9Nz5wcK5Jf3DNc: contents.some(({ titleAndText }) => countDistinctMatches(titleAndText, POLITICAL_TERMS) >= 2)
       || posts.some(({ titleAndText }) => POLITICAL_PARTY.test(titleAndText) || COUNTRY.test(titleAndText)),

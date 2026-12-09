@@ -1,4 +1,3 @@
-import type { ForumTypeString } from "@/lib/instanceSettings";
 import { captureException } from "@/lib/sentryWrapper";
 import Users from "../../server/collections/users/collection";
 import { randomId } from "../../lib/random";
@@ -15,6 +14,7 @@ import {
 } from "@/lib/fmCrosspost/routes";
 import { makeV2CrossSiteRequest } from "@/server/crossposting/crossSiteRequest";
 import { getLatestContentsRevision } from '../collections/revisions/helpers';
+import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
 import schema from "@/lib/collections/posts/newSchema";
 import Revisions from '../collections/revisions/collection';
 
@@ -28,6 +28,23 @@ const assertPostIsCrosspostable = (post: {
   if (post.shortform) {
     throw new Error("Quick takes cannot be crossposted");
   }
+}
+
+const getContentsToCrosspost = async (
+  post: { contents?: CreateRevisionDataInput | null, contents_latest?: string | null, draft?: boolean | null },
+  context: ResolverContext,
+) => {
+  if (post.contents) {
+    return { originalContents: post.contents.originalContents, draft: post.draft ?? false };
+  }
+  const latestRevision = await getLatestContentsRevision({ contents_latest: post.contents_latest ?? null }, context);
+  if (!latestRevision) {
+    throw new Error("Couldn't find contents for crosspost");
+  }
+  return {
+    originalContents: await getStoredOriginalContentsForRevision(latestRevision, context),
+    draft: latestRevision.draft ?? post.draft ?? false,
+  };
 }
 
 const performCrosspost = async (
@@ -59,16 +76,7 @@ const performCrosspost = async (
     Object.assign(post, {_id: randomId()});
   }
 
-  // Grab the normalized contents from the revision
-  const contents = post.contents
-    ? post.contents
-    : await getLatestContentsRevision(
-      post as { contents_latest: string | null },
-      context,
-    );
-  if (!contents) {
-    throw new Error("Couldn't find contents for crosspost");
-  }
+  const contents = await getContentsToCrosspost(post, context);
 
   const postWithDefaultValues = {
     ...post,
@@ -84,10 +92,7 @@ const performCrosspost = async (
     foreignUserId: user.fmCrosspostUserId,
     postId: (post as unknown as DbPost)._id,
     ...extractDenormalizedData(postWithDefaultValues),
-    contents: {
-      originalContents: contents?.originalContents,
-      draft: (contents as DbRevision)?.draft ?? post.draft ?? false,
-    },
+    contents,
   });
 
   const {postId} = await makeV2CrossSiteRequest(
@@ -102,19 +107,22 @@ const performCrosspost = async (
 }
 
 const updateCrosspost = async (
+  context: ResolverContext,
   foreignPostId: string,
   latestRevisionId: string | null,
   denormalizedData: DenormalizedCrosspostData,
-  forumType: ForumTypeString,
 ) => {
   const revision = latestRevisionId
     ? await Revisions.findOne({_id: latestRevisionId})
+    : null;
+  const originalContents = revision
+    ? await getStoredOriginalContentsForRevision(revision, context)
     : null;
   const token = await updateCrosspostToken.create({
     ...denormalizedData,
     postId: foreignPostId,
     contents: {
-      originalContents: revision?.originalContents,
+      originalContents,
       draft: revision?.draft ?? false,
     },
   });
@@ -122,7 +130,7 @@ const updateCrosspost = async (
     updateCrosspostRoute,
     {token},
     "Failed to update crosspost",
-    forumType,
+    context.forumType,
   );
 }
 
@@ -130,16 +138,16 @@ const updateCrosspost = async (
  * TODO-HACK: We will kick the can down the road on actually removing the
  * crosspost data from the foreign server -- set it as a draft.
  */
-const removeCrosspost = async <T extends Crosspost>(post: T, forumType: ForumTypeString) => {
+const removeCrosspost = async <T extends Crosspost>(context: ResolverContext, post: T) => {
   if (!post.fmCrosspost || !post.fmCrosspost.foreignPostId) {
     // eslint-disable-next-line no-console
     console.warn("Cannot remove crosspost that doesn't exist");
     return;
   }
-  await updateCrosspost(post.fmCrosspost.foreignPostId, post.contents_latest, {
+  await updateCrosspost(context, post.fmCrosspost.foreignPostId, post.contents_latest, {
     ...extractDenormalizedData(post),
     draft: true,
-  }, forumType);
+  });
 }
 
 interface CrosspostUpdateResult {
@@ -162,7 +170,7 @@ export const handleCrosspostUpdate = async (
     (oldDocument.fmCrosspost && data.fmCrosspost === null) ||
     (oldDocument.fmCrosspost?.isCrosspost && data.fmCrosspost?.isCrosspost === false)
   if (shouldRemoveCrosspost) {
-    await removeCrosspost(newDocument, context.forumType);
+    await removeCrosspost(context, newDocument);
   }
   if (!fmCrosspost?.isCrosspost) {
     return { data, crosspostUpdateWarning: null };
@@ -191,7 +199,7 @@ export const handleCrosspostUpdate = async (
       newDocument.contents_latest ??
       oldDocument.contents_latest;
     try {
-      await updateCrosspost(fmCrosspost.foreignPostId, latestRevisionId, denormalizedData, context.forumType);
+      await updateCrosspost(context, fmCrosspost.foreignPostId, latestRevisionId, denormalizedData);
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error("Failed to update crosspost; saving the local edit anyway:", error);

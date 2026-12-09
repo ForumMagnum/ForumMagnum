@@ -9,7 +9,7 @@ import { HIDE_SOLSTICE_GLOBE_COOKIE } from '@/lib/cookies/cookies';
 import { Inkhaven2026Banner, INKHAVEN_RESIDENCY_3_END, INKHAVEN_RESIDENCY_3_START } from '../seasonal/Inkhaven2026Banner';
 import { LessOnline2026Banner } from '../seasonal/LessOnline2026Banner';
 import withErrorBoundary from '@/components/common/withErrorBoundary';
-import { getReviewLibraryPhase, getReviewPhase, reviewResultsPostPath } from '@/lib/reviewUtils';
+import { getReviewPhase, reviewResultsPostPath } from '@/lib/reviewUtils';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
@@ -172,15 +172,13 @@ export const LWBackgroundImage = () => {
   // TODO: clean up related code in FundraisingThermometer when we disable/remove solstice season.
   // let homePageImage = (standaloneNavigation && isHomePage && !hideGlobeCookie) ? <SolsticeSeasonBanner /> : defaultImage
   
-  // Show event banners on homepage during active periods. The Review library (rendered by RouteRootClient) takes precedence over Petrov Day, which takes precedence over LessOnline, which takes precedence over Inkhaven.
+  // Show event banners on homepage during active periods. Petrov Day takes precedence over LessOnline, which takes precedence over Inkhaven.
   let homePageImage = defaultImage;
   const inkhaven2026Active = useIsInkhaven2026Active();
   const lessOnline2026 = useIsLessOnline2026Active();
   const petrovDayRitualActive = useIsPetrovDayRitualActive();
   if (standaloneNavigation && isHomePage) {
-    if (getReviewLibraryPhase(pathname, forumType)) {
-      homePageImage = null;
-    } else if (petrovDayRitualActive) {
+    if (petrovDayRitualActive) {
       homePageImage = <PetrovDayStory variant="sidebar"/>;
     } else if (lessOnline2026.active) {
       homePageImage = <LessOnline2026Banner earlyBirdEndDate={lessOnline2026.earlyBirdEndDate} />;

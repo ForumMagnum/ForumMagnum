@@ -15,6 +15,8 @@ import {
   findNarrationCommentForElement,
   getNextNarrationComment,
   setNarrationFocusedComment,
+  type NarrationCommentEntry,
+  type NarrationCommentPlace,
 } from "./narrationComments";
 import {
   createNarrationHighlighter,
@@ -25,6 +27,7 @@ import {
   updateNarrationHighlight,
   type NarrationHighlighter,
 } from "./narrationHighlighting";
+import { playSilence } from "./narrationSilence";
 
 const PrepareNarrationMutation = gql(`
   mutation PrepareNarrationMutation($postId: String!) {
@@ -83,6 +86,11 @@ const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home"
 
 export type NarrationPhase = "idle" | "loading" | "playing" | "paused" | "ended" | "error";
 
+/** Whether something is being played, or is on its way to being played: between two segments, the audio for the next one is loading */
+export function isNarrationInProgress(phase: NarrationPhase): boolean {
+  return phase === "loading" || phase === "playing";
+}
+
 /**
  * A part of a script that has audio of its own: one of the segments that
  * speech is generated for, or all of it, for a post that's heard from a
@@ -120,12 +128,20 @@ interface FinishedSegmentAudio {
 
 /**
  * Something that's narrated as a unit, with a script and a timeline of its
- * own: the post, or one of its comments. Playback goes from the post into the
- * comments, and then from each comment to the next.
+ * own: the post, or one of its comments, in one of the places that the page
+ * displays it. A comment that's displayed in both places is a separate item
+ * in each, read from the same script. See getNextItem for the order that
+ * playback goes through them in.
  */
 export type NarrationItem =
   | { type: "post", postId: string }
-  | { type: "comment", commentId: string };
+  | { type: "comment", commentId: string, place: NarrationCommentPlace };
+
+/** The post that the page is for. It isn't narrated if it has no text of its own; see useNarrationPlayback. */
+interface NarratedPost {
+  postItem: NarrationItem
+  postHasBody: boolean
+}
 
 /**
  * Where in an item to start playing from: partway through a segment, at the
@@ -176,6 +192,8 @@ interface EngineState {
   /** Highlights what's being read in the item that the player is showing */
   highlighter: NarrationHighlighter|null
   highlighterItemKey: string|null
+  /** Stops the silence that plays for as long as the narration is in progress; see playSilence. Null when there's none playing. */
+  stopSilence: (() => void)|null
   lastUserScrollAt: number
   /**
    * Comments that would be skipped for having no karma, but that the listener
@@ -218,7 +236,7 @@ function getSoundKey({ settings, postRecording }: NarrationSound): string|null {
 }
 
 function getItemKey(item: NarrationItem): string {
-  return item.type === "post" ? `post:${item.postId}` : `comment:${item.commentId}`;
+  return item.type === "post" ? `post:${item.postId}` : `comment:${item.place}:${item.commentId}`;
 }
 
 /** What the listener's settings say to read an item in */
@@ -292,7 +310,9 @@ function getFinishedSegmentAudio(audio: NarrationSegmentAudioFragment): Finished
 }
 
 function getItemRoot(item: NarrationItem): Element|null {
-  return item.type === "post" ? document.getElementById(POST_CONTENT_ELEMENT_ID) : findCommentBodyElement(item.commentId);
+  return item.type === "post"
+    ? document.getElementById(POST_CONTENT_ELEMENT_ID)
+    : findCommentBodyElement(item.place, item.commentId);
 }
 
 const startOfItem: PlaybackPosition = { type: "fraction", segmentIndex: 0, fraction: 0 };
@@ -371,21 +391,58 @@ function locateOnTimeline(segmentDurations: number[], timelineMs: number): { seg
   return { segmentIndex, fraction: Math.min(Math.max(fraction, 0), 1) };
 }
 
+function stopSilence(engine: EngineState) {
+  engine.stopSilence?.();
+  engine.stopSilence = null;
+}
+
 function isPlaybackBlockedError(error: unknown): boolean {
   return error instanceof DOMException && error.name === "NotAllowedError";
 }
 
+function getCommentItem({ comment, place }: NarrationCommentEntry): NarrationItem {
+  return { type: "comment", commentId: comment._id, place };
+}
 
-function getNextItem(item: NarrationItem, unlockedCommentIds: ReadonlySet<string>): NarrationItem|null {
-  const nextComment = getNextNarrationComment(item.type === "comment" ? item.commentId : null, unlockedCommentIds);
-  return nextComment ? { type: "comment", commentId: nextComment.comment._id } : null;
+function getNextCommentItem(
+  place: NarrationCommentPlace,
+  afterCommentId: string|null,
+  unlockedCommentIds: ReadonlySet<string>,
+): NarrationItem|null {
+  const nextComment = getNextNarrationComment(place, afterCommentId, unlockedCommentIds);
+  return nextComment ? getCommentItem(nextComment) : null;
+}
+
+/**
+ * What narration starts with, unless the listener starts it somewhere else by
+ * double-clicking: the post, or the first of the comments below it, if the
+ * post isn't narrated. Null if there's nothing there to read.
+ */
+function getFirstItem({ postItem, postHasBody }: NarratedPost, unlockedCommentIds: ReadonlySet<string>): NarrationItem|null {
+  return postHasBody ? postItem : getNextCommentItem("commentsSection", null, unlockedCommentIds);
+}
+
+/**
+ * What's read after an item. Playback goes down the page: from the post into
+ * the comments section, and from each comment there to the next. The
+ * permalink widget is above the post, so from a comment in it playback goes
+ * to the replies that the widget displays under it, and then to what
+ * narration starts with.
+ */
+function getNextItem(item: NarrationItem, post: NarratedPost, unlockedCommentIds: ReadonlySet<string>): NarrationItem|null {
+  if (item.type === "post") {
+    return getNextCommentItem("commentsSection", null, unlockedCommentIds);
+  }
+  const nextItemInPlace = getNextCommentItem(item.place, item.commentId, unlockedCommentIds);
+  return nextItemInPlace ?? (item.place === "permalinkWidget" ? getFirstItem(post, unlockedCommentIds) : null);
 }
 
 /**
  * What a double-click on an element asks to hear: the post, if it's in the
- * post's body, or the comment whose text it's part of. Choosing a comment
- * also unlocks it and the comments it's nested under, so that it's read even
- * if it would have been skipped for having no karma.
+ * post's body, or the comment whose text it's part of, in the place that it
+ * was double-clicked. Choosing a comment also unlocks it and the comments
+ * it's nested under, so that it's read even if it would have been skipped for
+ * having no karma.
  */
 function findItemForElement(element: Element, postItem: NarrationItem): { item: NarrationItem, unlockedCommentIds: Set<string> }|null {
   if (element.closest(`#${POST_CONTENT_ELEMENT_ID}`)) {
@@ -396,7 +453,7 @@ function findItemForElement(element: Element, postItem: NarrationItem): { item: 
     return null;
   }
   return {
-    item: { type: "comment", commentId: commentEntry.comment._id },
+    item: getCommentItem(commentEntry),
     unlockedCommentIds: new Set([...commentEntry.ancestors, commentEntry.comment].map(comment => comment._id)),
   };
 }
@@ -418,6 +475,10 @@ function findItemForElement(element: Element, postItem: NarrationItem): { item: 
  * A post with no text of its own (`postHasBody` is false; most shortform
  * containers) has no script, and the server won't make one. It's never an
  * item: narration starts with the first comment.
+ *
+ * At a link to a comment, the page shows that comment in a widget above the
+ * post. Narration doesn't start there, but double-clicking a comment in the
+ * widget reads it there, and playback goes on from it to the post.
  */
 export function useNarrationPlayback({ postId, postHasBody, settings, recording, autoScroll, playbackRate }: {
   postId: string
@@ -445,6 +506,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     pendingTarget: null,
     highlighter: null,
     highlighterItemKey: null,
+    stopSilence: null,
     lastUserScrollAt: 0,
     unlockedCommentIds: new Set(),
   });
@@ -592,13 +654,13 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     if (segmentIndex + 1 < preparedNarration.segments.length) {
       return { item, preparedNarration, segmentIndex: segmentIndex + 1 };
     }
-    const nextItem = getNextItem(item, engineRef.current.unlockedCommentIds);
+    const nextItem = getNextItem(item, { postItem, postHasBody }, engineRef.current.unlockedCommentIds);
     const nextPreparedNarration = nextItem ? await ensurePrepared(nextItem, getItemRecording(nextItem, playedSound)) : null;
     if (!nextItem || !nextPreparedNarration || nextPreparedNarration.segments.length === 0) {
       return null;
     }
     return { item: nextItem, preparedNarration: nextPreparedNarration, segmentIndex: 0 };
-  }, [ensurePrepared]);
+  }, [ensurePrepared, postItem, postHasBody]);
 
   /**
    * Requests what will be played after a segment, so that it's ready by then:
@@ -629,7 +691,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       setCurrentSegmentIndex(0);
       setSegmentTimeMs(0);
     }
-    setNarrationFocusedComment(item.type === "comment" ? findNarrationComment(item.commentId) : null);
+    setNarrationFocusedComment(item.type === "comment" ? findNarrationComment(item.place, item.commentId) : null);
   }, []);
 
   const playFrom = useCallback(async (target: PlaybackTarget) => {
@@ -742,7 +804,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       void audioElement.play();
     } else {
       engine.unlockedCommentIds = new Set();
-      const firstItem = postHasBody ? postItem : getNextItem(postItem, engine.unlockedCommentIds);
+      const firstItem = getFirstItem({ postItem, postHasBody }, engine.unlockedCommentIds);
       if (firstItem) {
         void playFrom({ item: firstItem, position: startOfItem });
       } else {
@@ -753,7 +815,14 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
   }, [playFrom, postItem, postHasBody]);
 
   const pause = useCallback(() => {
-    engineRef.current.commandToken++;
+    const engine = engineRef.current;
+    engine.commandToken++;
+    // The silence is stopped first, so that the narration's audio is the last
+    // thing to stop playing. Chrome keeps its media notification, whose play
+    // button (like a headset's) resumes the narration, only for what stopped
+    // last; if that were the silence, which is then unloaded, the
+    // notification would go.
+    stopSilence(engine);
     audioRef.current?.pause();
     setStatusMessage(null);
     setPhase(currentPhase => currentPhase === "idle" ? "idle" : "paused");
@@ -795,7 +864,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
         return;
       }
       const nextSegmentIndex = loadedSegment.segmentIndex + 1;
-      const nextItem = getNextItem(loadedSegment.item, unlockedCommentIds);
+      const nextItem = getNextItem(loadedSegment.item, { postItem, postHasBody }, unlockedCommentIds);
       if (nextSegmentIndex < loadedSegment.segmentCount) {
         void playFrom({ item: loadedSegment.item, position: { type: "fraction", segmentIndex: nextSegmentIndex, fraction: 0 } });
       } else if (nextItem) {
@@ -818,7 +887,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       setPhase("error");
       setErrorMessage("The audio couldn't be loaded");
     },
-  }), [playFrom, updateHighlight]);
+  }), [playFrom, updateHighlight, postItem, postHasBody]);
 
   // The post's script is loaded as soon as the player opens, rather than when
   // play is first pressed, so that the timeline shows the narration's length
@@ -832,6 +901,16 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       setErrorMessage(error instanceof Error ? error.message : String(error));
     });
   }, [ensurePrepared, postItem, postHasBody, recording]);
+
+  const narrationInProgress = isNarrationInProgress(phase);
+  useEffect(() => {
+    if (!narrationInProgress) {
+      return;
+    }
+    const engine = engineRef.current;
+    engine.stopSilence = playSilence();
+    return () => stopSilence(engine);
+  }, [narrationInProgress]);
 
   useEffect(() => {
     const audioElement = audioRef.current;

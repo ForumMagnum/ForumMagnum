@@ -524,6 +524,7 @@ const accessFilters = {
   ModerationTemplates: allowAccess,
   ModeratorActions: allowAccess,
   MultiDocuments: multiDocumentCheckAccess,
+  NarrationEpisodes: denyAll,
   NarrationImageDescriptions: denyAll,
   // Only reached through the post that it's a recording of
   NarrationRecordings: allowAccess,
@@ -562,6 +563,7 @@ const accessFilters = {
   ReviewVotes: reviewVoteCheckAccess,
   ReviewWinnerArts: allowAccess,
   ReviewWinners: allowAccess,
+  RevisionOriginalContents: allowAccess,
   Revisions: revisionCheckAccess,
   RSSFeeds: allowAccess,
   SandboxBaselineSnapshots: denyAll,

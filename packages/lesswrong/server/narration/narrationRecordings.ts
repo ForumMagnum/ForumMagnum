@@ -3,7 +3,7 @@ import NarrationRecordingAlignments from "@/server/collections/narrationRecordin
 import NarrationRecordings from "@/server/collections/narrationRecordings/collection";
 import Posts from "@/server/collections/posts/collection";
 import { NARRATION_AUDIO_CONTENT_TYPE } from "./elevenLabs";
-import { getMp3DurationMs } from "./mp3Duration";
+import { getMp3DurationMs } from "./mp3Frames";
 import { storeNarrationFile } from "./narrationGeneration";
 
 /** Buzzsprout refuses requests that don't say what's making them */

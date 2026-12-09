@@ -815,6 +815,19 @@ interface DbMultiDocument extends DbObject {
   voteCount: number
 }
 
+type NarrationEpisodesCollection = PgCollection<"NarrationEpisodes">;
+
+interface DbNarrationEpisode extends DbObject {
+  __collectionName?: "NarrationEpisodes"
+  audioUrl: string | null
+  byteLength: number | null
+  createdAt: Date
+  durationMs: number | null
+  narrationScriptId: string | null
+  postId: string
+  type3EpisodeGuid: string | null
+}
+
 type NarrationImageDescriptionsCollection = PgCollection<"NarrationImageDescriptions">;
 
 interface DbNarrationImageDescription extends DbObject {
@@ -1479,6 +1492,14 @@ interface DbReviewWinner extends DbObject {
   reviewYear: number
 }
 
+type RevisionOriginalContentsCollection = PgCollection<"RevisionOriginalContents">;
+
+interface DbRevisionOriginalContent extends DbObject {
+  __collectionName?: "RevisionOriginalContents"
+  createdAt: Date
+  originalContents: any
+}
+
 type RevisionsCollection = PgCollection<"Revisions">;
 
 interface DbRevision extends DbObject {
@@ -1505,6 +1526,7 @@ interface DbRevision extends DbObject {
     data: string,
     yjsState: string | null,
   } | null
+  originalContentsId: string | null
   score: number
   skipAttributions: boolean
   updateType: "initial" | "patch" | "minor" | "major" | null
@@ -2573,6 +2595,7 @@ interface CollectionsByName {
   ModerationTemplates: ModerationTemplatesCollection
   ModeratorActions: ModeratorActionsCollection
   MultiDocuments: MultiDocumentsCollection
+  NarrationEpisodes: NarrationEpisodesCollection
   NarrationImageDescriptions: NarrationImageDescriptionsCollection
   NarrationRecordingAlignments: NarrationRecordingAlignmentsCollection
   NarrationRecordings: NarrationRecordingsCollection
@@ -2609,6 +2632,7 @@ interface CollectionsByName {
   ReviewVotes: ReviewVotesCollection
   ReviewWinnerArts: ReviewWinnerArtsCollection
   ReviewWinners: ReviewWinnersCollection
+  RevisionOriginalContents: RevisionOriginalContentsCollection
   Revisions: RevisionsCollection
   SandboxBaselineSnapshots: SandboxBaselineSnapshotsCollection
   Sequences: SequencesCollection
@@ -2684,6 +2708,7 @@ interface ObjectsByCollectionName {
   ModerationTemplates: DbModerationTemplate
   ModeratorActions: DbModeratorAction
   MultiDocuments: DbMultiDocument
+  NarrationEpisodes: DbNarrationEpisode
   NarrationImageDescriptions: DbNarrationImageDescription
   NarrationRecordingAlignments: DbNarrationRecordingAlignment
   NarrationRecordings: DbNarrationRecording
@@ -2720,6 +2745,7 @@ interface ObjectsByCollectionName {
   ReviewVotes: DbReviewVote
   ReviewWinnerArts: DbReviewWinnerArt
   ReviewWinners: DbReviewWinner
+  RevisionOriginalContents: DbRevisionOriginalContent
   Revisions: DbRevision
   SandboxBaselineSnapshots: DbSandboxBaselineSnapshot
   Sequences: DbSequence
@@ -2795,6 +2821,7 @@ interface ObjectsByTypeName {
   ModerationTemplate: DbModerationTemplate
   ModeratorAction: DbModeratorAction
   MultiDocument: DbMultiDocument
+  NarrationEpisode: DbNarrationEpisode
   NarrationImageDescription: DbNarrationImageDescription
   NarrationRecordingAlignment: DbNarrationRecordingAlignment
   NarrationRecording: DbNarrationRecording
@@ -2831,6 +2858,7 @@ interface ObjectsByTypeName {
   ReviewVote: DbReviewVote
   ReviewWinnerArt: DbReviewWinnerArt
   ReviewWinner: DbReviewWinner
+  RevisionOriginalContent: DbRevisionOriginalContent
   Revision: DbRevision
   SandboxBaselineSnapshot: DbSandboxBaselineSnapshot
   Sequence: DbSequence

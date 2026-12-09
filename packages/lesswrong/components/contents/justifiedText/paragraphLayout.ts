@@ -77,6 +77,7 @@ export interface LastLineFill {
 }
 
 export interface BlockLayout {
+  lineCount: number
   /** How to render each leaf that isn't just rendered as its text */
   leafParts: Map<number, LeafPart[]>
   /** The filler at the end of the block's last line, if it needs one */
@@ -438,5 +439,5 @@ export function layOutBlock(measurements: BlockMeasurements): BlockLayout|null {
     ? null
     : { width: lastLineFillWidth, isGeneratedContentMargin: block.endsWithGeneratedContent };
 
-  return { leafParts, lastLineFill, lineBreakFills };
+  return { lineCount: lines.length, leafParts, lastLineFill, lineBreakFills };
 }

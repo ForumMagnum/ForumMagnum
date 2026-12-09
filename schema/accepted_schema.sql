@@ -1289,6 +1289,21 @@ CREATE INDEX IF NOT EXISTS "idx_MultiDocuments_slug" ON "MultiDocuments" USING b
 -- Index "idx_MultiDocuments_oldSlugs"
 CREATE INDEX IF NOT EXISTS "idx_MultiDocuments_oldSlugs" ON "MultiDocuments" USING gin ("oldSlugs");
 
+-- Table "NarrationEpisodes"
+CREATE TABLE "NarrationEpisodes" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "postId" VARCHAR(27) NOT NULL,
+  "narrationScriptId" VARCHAR(27),
+  "audioUrl" TEXT,
+  "byteLength" INTEGER,
+  "durationMs" INTEGER,
+  "type3EpisodeGuid" TEXT
+);
+
+-- Index "idx_NarrationEpisodes_postId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationEpisodes_postId" ON "NarrationEpisodes" USING btree ("postId");
+
 -- Table "NarrationImageDescriptions"
 CREATE TABLE "NarrationImageDescriptions" (
   _id VARCHAR(27) PRIMARY KEY,
@@ -2794,6 +2809,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS "idx_ReviewWinners_curatedOrder_category" ON "
 -- Index "idx_ReviewWinners_reviewYear_reviewRanking"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_ReviewWinners_reviewYear_reviewRanking" ON "ReviewWinners" USING btree ("reviewYear", "reviewRanking");
 
+-- Table "RevisionOriginalContents"
+CREATE TABLE "RevisionOriginalContents" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "originalContents" JSONB NOT NULL
+);
+
 -- Table "Revisions"
 CREATE TABLE "Revisions" (
   _id VARCHAR(27) PRIMARY KEY,
@@ -2811,6 +2833,7 @@ CREATE TABLE "Revisions" (
   "userId" VARCHAR(27),
   "draft" BOOL,
   "originalContents" JSONB,
+  "originalContentsId" VARCHAR(27),
   "html" TEXT,
   "wordCount" DOUBLE PRECISION NOT NULL,
   "changeMetrics" JSONB NOT NULL,

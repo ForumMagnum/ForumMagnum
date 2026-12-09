@@ -1,4 +1,4 @@
-import React, { useEffect, useImperativeHandle, useMemo, useRef, type CSSProperties } from 'react';
+import React, { useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { addNofollowToRel, ContentReplacedSubstringComponentInfo, replacementComponentMap, type ContentItemBodyProps } from './contentBodyUtil';
 import * as htmlparser2 from "htmlparser2";
 import { type ChildNode as DomHandlerChildNode, Element as DomHandlerElement, Text as DomHandlerText } from 'domhandler';
@@ -14,6 +14,7 @@ import { hasCollapsedFootnotes } from '@/lib/betas';
 import { CollapsedFootnotes } from './CollapsedFootnotes';
 import { WrappedStrawPoll } from './WrappedStrawPoll';
 import { HydratedIframeWidget } from './HydratedIframeWidget';
+import { IframeWidgetLinkedStateContext, createIframeWidgetLinkedStateGroup } from '@/components/lexical/embeds/IframeWidgetEmbed/iframeWidgetLinkedState';
 import { validateUrl } from '@/lib/vulcan-lib/utils';
 import { useTracking } from '@/lib/analyticsEvents';
 import { useFilteredCurrentUser } from '../common/withUser';
@@ -303,6 +304,7 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
   const userWantsJustifiedText = useFilteredCurrentUser(user => user?.justifiedText ?? false);
   const justified = !!props.justified && userWantsJustifiedText;
   const bodyRef = useRef<HTMLDivElement|null>(null);
+  const [iframeWidgetLinkedStateGroup] = useState(createIframeWidgetLinkedStateGroup);
   const abstractThemeOptions = useAbstractThemeOptions();
   useStyles(codeHighlightStyles);
   const justifiedTextClasses = useStyles(justifiedTextStyles);
@@ -390,16 +392,18 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
   
   return (
     <ContentItemBodyContext.Provider value={html}>
-      <div className={classNames(className, justified && justifiedTextClasses.root)} lang={justified ? "en" : undefined} ref={bodyRef}>
-        {parsedHtml.childNodes.map((child, i) => (
-          <ContentItemBodyInner
-            key={i}
-            parsedHtml={child}
-            passedThroughProps={passedThroughProps}
-            root={true}
-          />
-        ))}
-      </div>
+      <IframeWidgetLinkedStateContext.Provider value={iframeWidgetLinkedStateGroup}>
+        <div className={classNames(className, justified && justifiedTextClasses.root)} lang={justified ? "en" : undefined} ref={bodyRef}>
+          {parsedHtml.childNodes.map((child, i) => (
+            <ContentItemBodyInner
+              key={i}
+              parsedHtml={child}
+              passedThroughProps={passedThroughProps}
+              root={true}
+            />
+          ))}
+        </div>
+      </IframeWidgetLinkedStateContext.Provider>
     </ContentItemBodyContext.Provider>
   );
 }
@@ -479,16 +483,16 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
         delete attribs.style.whiteSpace;
       }
       const justifiedBlockIndex = justifiedText?.blockIndexes.get(parsedHtml);
-      const isLaidOut = typeof justifiedBlockIndex === "number" && !!justifiedText?.layouts?.lastLineFills.has(justifiedBlockIndex);
-      const lastLineFill = typeof justifiedBlockIndex === "number" ? justifiedText?.layouts?.lastLineFills.get(justifiedBlockIndex) : null;
+      const justifiedLineCount = typeof justifiedBlockIndex === "number" ? justifiedText?.layouts?.lineCounts.get(justifiedBlockIndex) : undefined;
+      const lastLineFill = typeof justifiedBlockIndex === "number" ? justifiedText?.layouts?.lastLineFills.get(justifiedBlockIndex) : undefined;
       if (justifiedBlockIndex !== undefined) {
         attribs[justifiedTextAttribute] = "";
       }
       if (typeof justifiedBlockIndex === "number") {
         attribs[justifiedBlockAttribute] = justifiedBlockIndex;
       }
-      if (isLaidOut) {
-        attribs[justifiedLinesAttribute] = "";
+      if (justifiedLineCount !== undefined) {
+        attribs[justifiedLinesAttribute] = justifiedLineCount;
       }
       if (lastLineFill?.isGeneratedContentMargin) {
         attribs.style = { ...attribs.style, [justifiedLastLineFillProperty]: `${lastLineFill.width}px` };
@@ -612,7 +616,7 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
       if (classNames.includes("iframe-widget")) {
         const widgetId = attribs['data-iframe-widget-id'];
         if (widgetId) {
-          result = <HydratedIframeWidget widgetId={widgetId} attribs={attribs} />;
+          return <HydratedIframeWidget widgetId={widgetId} attribs={attribs} isTopLevel={root} />;
         }
       }
       if (classNames.includes("ck-cta-button")) {
