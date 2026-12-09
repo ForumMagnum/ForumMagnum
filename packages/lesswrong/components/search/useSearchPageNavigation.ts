@@ -71,7 +71,11 @@ export function useSearchPageNavigation({inputRef, resultsRef, searchKey, loadMo
     const rows = getResultRows(resultsRef.current);
     if (!rows.length) return;
     const currentIndex = rows.findIndex(row => row === (focusedRow ?? selected.current));
-    const nextIndex = Math.max(0, Math.min(rows.length - 1, currentIndex + (event.key === 'ArrowDown' ? 1 : -1)));
+    const enteringFromInput = !focusedRow && event.key === 'ArrowDown';
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const nextIndex = enteringFromInput
+      ? Math.max(0, currentIndex)
+      : Math.max(0, Math.min(rows.length - 1, currentIndex + step));
     const next = rows[nextIndex];
     selectResult(selected, next);
     next.scrollIntoView({block: 'nearest'});
