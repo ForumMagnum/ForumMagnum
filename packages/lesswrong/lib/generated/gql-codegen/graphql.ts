@@ -23104,8 +23104,6 @@ export type PostsRSSFeed = (
   & PostsDetails
 );
 
-export type PostsOriginalContents = { __typename?: 'Post', _id: string, contents: { __typename?: 'Revision', _id: string, originalContents: { __typename?: 'ContentType', type: string, data: any } } | null };
-
 export type PostsHTML = { __typename?: 'Post', _id: string, contents: (
     { __typename?: 'Revision' }
     & RevisionHTML
@@ -24166,7 +24164,6 @@ export const HighlightWithHashDoc = _o1(_1,[_708]) as unknown as DocumentNode<Hi
 export const PostWithDialogueMessageDoc = _o1(_1,[_712]) as unknown as DocumentNode<PostWithDialogueMessage, unknown>;
 export const PostsBestOfListDoc = _o1(_1,[_o2(_2,_o3(_3,"PostsBestOfList"),_6,_o5(_7,[_207,_198,_583,_o4(_8,_o3(_3,"firstVideoAttribsForPreview"))])),_23,_135,_62,_144,_154,_180,_188,_194,_199,_203]) as unknown as DocumentNode<PostsBestOfList, unknown>;
 export const PostsRSSFeedDoc = _o1(_1,[_o2(_2,_o3(_3,"PostsRSSFeed"),_6,_o5(_7,[_588,_239,_o4(_8,_o3(_3,"scoreExceeded2Date")),_o4(_8,_o3(_3,"scoreExceeded30Date")),_o4(_8,_o3(_3,"scoreExceeded45Date")),_o4(_8,_o3(_3,"scoreExceeded75Date")),_o4(_8,_o3(_3,"scoreExceeded125Date")),_o4(_8,_o3(_3,"scoreExceeded200Date")),_o4(_8,_o3(_3,"metaDate"))])),_23,_135,_62,_144,_154,_180,_188,_401,_579,_194,_199,_203,_586,_230]) as unknown as DocumentNode<PostsRSSFeed, unknown>;
-export const PostsOriginalContentsDoc = _o1(_1,[_o2(_2,_o3(_3,"PostsOriginalContents"),_6,_o5(_7,[_10,_o6(_8,_36,_o5(_7,[_10,_272]))]))]) as unknown as DocumentNode<PostsOriginalContents, unknown>;
 export const RevisionHTMLDoc = _o1(_1,[_714]) as unknown as DocumentNode<RevisionHTML, unknown>;
 export const PostsHTMLDoc = _o1(_1,[_o2(_2,_o3(_3,"PostsHTML"),_6,_o5(_7,[_10,_o6(_8,_36,_o5(_7,[_o4(_25,_713)]))])),_714]) as unknown as DocumentNode<PostsHTML, unknown>;
 export const SuggestAlignmentPostDoc = _o1(_1,[_716,_23,_135,_62,_144,_154,_180,_188,_194]) as unknown as DocumentNode<SuggestAlignmentPost, unknown>;

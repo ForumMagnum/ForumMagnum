@@ -828,7 +828,6 @@ type Documents = {
     "\n  fragment PostWithDialogueMessage on Post {\n    _id\n    dialogueMessageContents(dialogueMessageId: $dialogueMessageId)\n  }\n": typeof types.PostWithDialogueMessageDoc,
     "\n  fragment PostsBestOfList on Post {\n    ...PostsListWithVotes\n    podcastEpisode {\n      _id\n      title\n      podcast {\n        _id\n        title\n        applePodcastLink\n        spotifyPodcastLink\n      }\n      episodeLink\n      externalEpisodeId\n    }\n    socialPreviewData {\n      _id\n      text\n      imageUrl\n    }\n    firstVideoAttribsForPreview\n  }\n": typeof types.PostsBestOfListDoc,
     "\n  fragment PostsRSSFeed on Post {\n    ...PostsDetails\n    contents {\n      ...RevisionDisplay\n    }\n    scoreExceeded2Date\n    scoreExceeded30Date\n    scoreExceeded45Date\n    scoreExceeded75Date\n    scoreExceeded125Date\n    scoreExceeded200Date\n    metaDate\n  }\n": typeof types.PostsRSSFeedDoc,
-    "\n  fragment PostsOriginalContents on Post {\n    _id\n    contents {\n      _id\n      originalContents {\n        type\n        data\n      }\n    }\n  }\n": typeof types.PostsOriginalContentsDoc,
     "\n  fragment PostsHTML on Post {\n    _id\n    contents {\n      ...RevisionHTML\n    }\n  }\n": typeof types.PostsHTMLDoc,
     "\n  fragment PostsForAutocomplete on Post {\n    _id\n    title\n    userId\n    baseScore\n    extendedScore\n    user {\n      ...UsersMinimumInfo\n    }\n    contents {\n      markdown\n    }\n  }\n": typeof types.PostsForAutocompleteDoc,
     "\n  fragment SuggestAlignmentPost on Post {\n    ...PostsList\n    suggestForAlignmentUsers {\n      _id\n      displayName\n    }\n  }\n": typeof types.SuggestAlignmentPostDoc,
@@ -1777,7 +1776,6 @@ const documents: Documents = {
     "\n  fragment PostWithDialogueMessage on Post {\n    _id\n    dialogueMessageContents(dialogueMessageId: $dialogueMessageId)\n  }\n": types.PostWithDialogueMessageDoc,
     "\n  fragment PostsBestOfList on Post {\n    ...PostsListWithVotes\n    podcastEpisode {\n      _id\n      title\n      podcast {\n        _id\n        title\n        applePodcastLink\n        spotifyPodcastLink\n      }\n      episodeLink\n      externalEpisodeId\n    }\n    socialPreviewData {\n      _id\n      text\n      imageUrl\n    }\n    firstVideoAttribsForPreview\n  }\n": types.PostsBestOfListDoc,
     "\n  fragment PostsRSSFeed on Post {\n    ...PostsDetails\n    contents {\n      ...RevisionDisplay\n    }\n    scoreExceeded2Date\n    scoreExceeded30Date\n    scoreExceeded45Date\n    scoreExceeded75Date\n    scoreExceeded125Date\n    scoreExceeded200Date\n    metaDate\n  }\n": types.PostsRSSFeedDoc,
-    "\n  fragment PostsOriginalContents on Post {\n    _id\n    contents {\n      _id\n      originalContents {\n        type\n        data\n      }\n    }\n  }\n": types.PostsOriginalContentsDoc,
     "\n  fragment PostsHTML on Post {\n    _id\n    contents {\n      ...RevisionHTML\n    }\n  }\n": types.PostsHTMLDoc,
     "\n  fragment PostsForAutocomplete on Post {\n    _id\n    title\n    userId\n    baseScore\n    extendedScore\n    user {\n      ...UsersMinimumInfo\n    }\n    contents {\n      markdown\n    }\n  }\n": types.PostsForAutocompleteDoc,
     "\n  fragment SuggestAlignmentPost on Post {\n    ...PostsList\n    suggestForAlignmentUsers {\n      _id\n      displayName\n    }\n  }\n": types.SuggestAlignmentPostDoc,
@@ -5182,10 +5180,6 @@ export function gql(source: "\n  fragment PostsBestOfList on Post {\n    ...Post
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  fragment PostsRSSFeed on Post {\n    ...PostsDetails\n    contents {\n      ...RevisionDisplay\n    }\n    scoreExceeded2Date\n    scoreExceeded30Date\n    scoreExceeded45Date\n    scoreExceeded75Date\n    scoreExceeded125Date\n    scoreExceeded200Date\n    metaDate\n  }\n"): (typeof documents)["\n  fragment PostsRSSFeed on Post {\n    ...PostsDetails\n    contents {\n      ...RevisionDisplay\n    }\n    scoreExceeded2Date\n    scoreExceeded30Date\n    scoreExceeded45Date\n    scoreExceeded75Date\n    scoreExceeded125Date\n    scoreExceeded200Date\n    metaDate\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n  fragment PostsOriginalContents on Post {\n    _id\n    contents {\n      _id\n      originalContents {\n        type\n        data\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment PostsOriginalContents on Post {\n    _id\n    contents {\n      _id\n      originalContents {\n        type\n        data\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

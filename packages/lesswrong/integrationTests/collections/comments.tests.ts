@@ -259,4 +259,27 @@ describe('Comment contents – ', () => {
     const response = await runQuery(commentContentsQuery(comment._id), {}, {currentUser: user})
     expect(response.data?.comment?.result?.contents?.originalContents).toEqual({type: "markdown", data: "This is a test comment"})
   });
+
+  it("loads originalContents from the comment's revision, not from an outdated copy on the comment", async () => {
+    const user = await createDummyUser()
+    const post = await createDummyPost()
+    const comment = await createDummyComment(user, {postId: post._id})
+    await Comments.rawUpdateOne({_id: comment._id}, {$set: {"contents.originalContents": {type: "markdown", data: "outdated"}}})
+
+    const response = await runQuery(commentContentsQuery(comment._id), {}, {currentUser: user})
+    expect(response.data?.comment?.result?.contents?.originalContents).toEqual({type: "markdown", data: "This is a test comment"})
+  });
+
+  it("falls back to the copy on the comment when there's no revision", async () => {
+    const user = await createDummyUser()
+    const post = await createDummyPost()
+    const comment = await createDummyComment(user, {postId: post._id})
+    await Comments.rawUpdateOne({_id: comment._id}, {$set: {
+      contents_latest: null,
+      "contents.originalContents": {type: "markdown", data: "legacy"},
+    }})
+
+    const response = await runQuery(commentContentsQuery(comment._id), {}, {currentUser: user})
+    expect(response.data?.comment?.result?.contents?.originalContents).toEqual({type: "markdown", data: "legacy"})
+  });
 })

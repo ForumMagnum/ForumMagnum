@@ -62,7 +62,7 @@ async function recomputeSingleRevisionWordCount({
   const revision = await Revisions.findOne(
     { _id: revisionId },
     {},
-    { _id: 1, wordCount: 1, originalContents: 1, originalContentsId: 1 },
+    { _id: 1, wordCount: 1, originalContentsId: 1 },
   );
 
   if (!revision) {
@@ -155,7 +155,6 @@ export async function recomputePublicPostWordCounts({
 
   console.log(`Starting recomputePublicPostWordCounts with dryRun=${dryRun}, batchSize=${batchSize}, concurrency=${concurrency}, maxPosts=${maxPosts ?? "none"}`);
 
-  const context = createAnonymousContext();
   let counts: RecomputeCounts = {
     scannedPosts: 0,
     updatedRevisions: 0,
@@ -184,6 +183,9 @@ export async function recomputePublicPostWordCounts({
     }
 
     counts = mergeCounts(counts, { scannedPosts: rowsToProcess.length });
+    // A new context for each batch, so that its loaders don't accumulate the
+    // contents of every revision
+    const context = createAnonymousContext();
     const queueResults = await executePromiseQueue(
       rowsToProcess.map((row) => async () => {
         return await recomputeSingleRevisionWordCount({

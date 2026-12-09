@@ -26122,12 +26122,6 @@ type PostsRSSFeed = (
   & PostsDetails
 );
 
-type PostsOriginalContents_Post_contents_Revision_originalContents_ContentType = { __typename?: 'ContentType', type: string, data: any };
-
-type PostsOriginalContents_Post_contents_Revision = { __typename?: 'Revision', _id: string, originalContents: PostsOriginalContents_Post_contents_Revision_originalContents_ContentType };
-
-type PostsOriginalContents = { __typename?: 'Post', _id: string, contents: PostsOriginalContents_Post_contents_Revision | null };
-
 type PostsHTML_Post_contents_Revision = (
   { __typename?: 'Revision' }
   & RevisionHTML

@@ -132,7 +132,7 @@ async function updateDenormalizedEditable<N extends CollectionNameString>(docume
         [fieldName]: {
           ...pick(latestRev, [
             "html", "version", "userId", "editedAt", "wordCount",
-            "originalContents", "commitMessage", "googleDocMetadata", "updateType"
+            "commitMessage", "googleDocMetadata", "updateType"
           ])
         }
       }},
