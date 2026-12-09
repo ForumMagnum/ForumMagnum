@@ -3,7 +3,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import FormatDate from '@/components/common/FormatDate';
 import { useCurrentTime } from '@/lib/utils/TimeProvider';
-import type { TeamInboxThread } from './teamInboxThreads';
+import { getTeamInboxConversationUrl, type TeamInboxThread } from './teamInboxThreads';
 
 const styles = defineStyles('TeamInboxThreadItem', (theme: ThemeType) => ({
   root: {
@@ -12,9 +12,13 @@ const styles = defineStyles('TeamInboxThreadItem', (theme: ThemeType) => ({
     padding: '12px 20px',
     borderBottom: theme.palette.border.faint,
     cursor: 'pointer',
+    color: 'inherit',
+    textDecoration: 'none',
     transition: 'background-color 0.1s ease',
     '&:hover': {
       backgroundColor: theme.palette.grey[50],
+      color: 'inherit',
+      textDecoration: 'none',
     },
     ...theme.typography.commentStyle,
     overflow: 'hidden',
@@ -81,8 +85,19 @@ const TeamInboxThreadItem = ({ thread, isDone, isFocused, onFocus }: {
     ? (now.getTime() - new Date(conversation.moderatorReplyWaitingSince).getTime()) / (24 * 60 * 60 * 1000)
     : 0;
 
+  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    // Modified clicks follow the link, e.g. to open the conversation in a new tab
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    onFocus();
+  };
+
   return (
-    <div className={classNames(classes.root, { [classes.focused]: isFocused, [classes.done]: isDone })} onClick={onFocus}>
+    <a
+      href={getTeamInboxConversationUrl(conversation._id)}
+      className={classNames(classes.root, { [classes.focused]: isFocused, [classes.done]: isDone })}
+      onClick={handleClick}
+    >
       <div className={classNames(classes.date, {
         [classes.waitingOverdue]: waitingDays > 4,
       })}>
@@ -98,7 +113,7 @@ const TeamInboxThreadItem = ({ thread, isDone, isFocused, onFocus }: {
       </div>
       {appeal && <span className={classNames(classes.tag, classes.appealTag)}>Appeal {appeal.status}</span>}
       {conversation.awaitingModeratorReply && <span className={classes.tag}>Awaiting reply</span>}
-    </div>
+    </a>
   );
 };
 

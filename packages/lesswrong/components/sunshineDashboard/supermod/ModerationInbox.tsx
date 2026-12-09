@@ -317,7 +317,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const { query, pathname } = useSubscribedLocation();
   const urlUserId = typeof query.user === 'string' && query.user ? query.user : null;
-  const [state, dispatch] = useReducer(inboxStateReducer, { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId }, createInitialInboxState);
+  const urlConversationId = typeof query.conversation === 'string' && query.conversation ? query.conversation : null;
+  const [state, dispatch] = useReducer(inboxStateReducer, { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId, initialConversationId: urlConversationId }, createInitialInboxState);
   const [changesSince] = useState(() => new Date(queueSnapshotTime));
   const concurrentModeratorChanges = useConcurrentModeratorChanges(state.loadedUserIds, state.loadedPostIds, changesSince);
   const detailListPanelWidth = usePersistedPanelWidth('detailList');
@@ -383,6 +384,41 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
       return { ...currentLocation.location, search: search.toString() ? `?${search}` : '' };
     }, { replace: true, skipRouter: true });
   }, [urlUserId, pathname, state.openedUserId, navigate]);
+
+  // The inbox tab's focused conversation goes in the URL too, so every conversation has a link.
+  const linkedConversationId = state.activeTab === 'inbox' ? state.focusedThreadId : null;
+  const syncedConversation = useRef<{
+    urlConversationId: string | null;
+    linkedConversationId: string | null;
+    writtenConversationId?: string | null;
+  }>({ urlConversationId, linkedConversationId });
+
+  useEffect(() => {
+    if (pathname !== '/admin/supermod') return;
+    const previous = syncedConversation.current;
+    syncedConversation.current = { ...previous, urlConversationId, linkedConversationId };
+
+    if (urlConversationId !== previous.urlConversationId) {
+      syncedConversation.current.writtenConversationId = undefined;
+      if (urlConversationId !== previous.writtenConversationId) {
+        if (urlConversationId) dispatch({ type: 'FOCUS_THREAD', conversationId: urlConversationId, fromUrl: true });
+        return;
+      }
+    }
+    if (linkedConversationId === previous.linkedConversationId || linkedConversationId === urlConversationId) return;
+
+    syncedConversation.current.writtenConversationId = linkedConversationId;
+    navigate(currentLocation => {
+      if (currentLocation.pathname !== '/admin/supermod') return currentLocation.location;
+      const search = new URLSearchParams(currentLocation.location.search);
+      if (linkedConversationId) {
+        search.set('conversation', linkedConversationId);
+      } else {
+        search.delete('conversation');
+      }
+      return { ...currentLocation.location, search: search.toString() ? `?${search}` : '' };
+    }, { replace: true, skipRouter: true });
+  }, [urlConversationId, pathname, linkedConversationId, navigate]);
 
   const needsDirectUser = !!state.openedUserId && !state.users.some(user => user._id === state.openedUserId);
   const directUserResult = useQuery(SingleUserSupermodQuery, {
