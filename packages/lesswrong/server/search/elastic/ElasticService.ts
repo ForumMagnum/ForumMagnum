@@ -38,6 +38,8 @@ const extractNamedHighlight = (
   };
 }
 
+const cachedRankingDepth = 1000;
+
 interface Ranking {
   total: HitsOnlySearchResponse["hits"]["total"];
   keys: string[];
@@ -62,6 +64,7 @@ const personLookupCache = new LRU<string, Promise<PersonSearch | undefined>>({
 
 const hitIndexName = (hit: ElasticSearchHit) => hit._index.split("_")[0];
 const hitKey = (hit: ElasticSearchHit) => `${hitIndexName(hit)}:${hit._id}`;
+const hitKeyId = (key: string) => key.slice(key.indexOf(":") + 1);
 
 function stripIndexPrefix(indexName: string): string {
   return algoliaIndexPrefix ? indexName.replace(new RegExp(algoliaIndexPrefix, "g"), "") : indexName;
@@ -105,7 +108,7 @@ class ElasticService {
       postTag: highlightPostTag,
     });
     const result = reading.search === "" && filters.publishedAfter === undefined && filters.publishedBefore === undefined
-      ? await this.searchWithCachedRanking(stringify({indexName, params}), request)
+      ? await this.searchWithCachedRanking(stringify({indexName, filters}), request)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);
   }
@@ -118,25 +121,36 @@ class ElasticService {
   }
 
   private async searchWithCachedRanking(key: string, request: SearchRequest): Promise<HitsOnlySearchResponse> {
-    let computed: HitsOnlySearchResponse | undefined;
-    const ranking = await cachedPromise(emptySearchRankingCache, key, async () => {
-      computed = await this.client.completeSearch<ElasticDocument>(request);
-      return {total: computed.hits.total, keys: computed.hits.hits.map(hitKey)};
-    });
-    if (computed) return computed;
-    if (!ranking.keys.length) return {hits: {total: ranking.total, hits: []}};
-    const ids = ranking.keys.map(key => key.slice(key.indexOf(":") + 1));
+    const from = request.from ?? 0;
+    const size = request.size ?? 10;
+    const ranking = await cachedPromise(emptySearchRankingCache, key, () => this.rank(request));
+    if (from + size > ranking.keys.length && ranking.keys.length === cachedRankingDepth) {
+      return this.client.completeSearch<ElasticDocument>(request);
+    }
+    const keys = ranking.keys.slice(from, from + size);
+    if (!keys.length) return {hits: {total: ranking.total, hits: []}};
     const fresh = await this.client.completeSearch<ElasticDocument>({
       ...request,
       from: 0,
-      size: ids.length,
-      query: {bool: {should: [], filter: [{ids: {values: ids}}], must: request.query ? [request.query] : []}},
+      size: keys.length,
+      query: {bool: {should: [], filter: [{ids: {values: keys.map(hitKeyId)}}], must: request.query ? [request.query] : []}},
     });
     const hitsByKey = new Map(fresh.hits.hits.map(hit => [hitKey(hit), hit]));
     return {hits: {
       total: ranking.total,
-      hits: ranking.keys.flatMap(key => hitsByKey.get(key) ?? []),
+      hits: keys.flatMap(key => hitsByKey.get(key) ?? []),
     }};
+  }
+
+  private async rank(request: SearchRequest): Promise<Ranking> {
+    const response = await this.client.completeSearch<ElasticDocument>({
+      ...request,
+      from: 0,
+      size: cachedRankingDepth,
+      _source: false,
+      highlight: undefined,
+    });
+    return {total: response.hits.total, keys: response.hits.hits.map(hitKey)};
   }
 
   private toSearchResult(

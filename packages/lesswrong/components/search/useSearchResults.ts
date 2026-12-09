@@ -75,7 +75,7 @@ function reduceSearchResults(state: SearchResultsState, msg: SearchResultsMsg): 
         hits: appendNewHits(state.hits, msg.hits),
         nextPage,
         total: msg.total,
-        hasMore: msg.hits.length > 0 && nextPage < msg.pages && nextPage * pageSize < maxResults,
+        hasMore: nextPage < msg.pages && nextPage * pageSize < maxResults,
       };
     }
     case "PageFailed":
