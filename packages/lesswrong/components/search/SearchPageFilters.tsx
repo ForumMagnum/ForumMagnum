@@ -1,9 +1,8 @@
 import React from 'react';
-import classNames from 'classnames';
+import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters, defaultSearchPostTypes, isDefaultSearchPostTypes, searchPostTypeLabels } from '@/lib/search/searchFilters';
 import { SearchPageState } from './searchPageUrl';
-import { searchPageStyles } from './searchPageStyles';
 import type { Search } from './useSearch';
 import SearchFilterRow from './SearchFilterRow';
 import SearchAuthorsBar from './SearchAuthorsBar';
@@ -11,6 +10,11 @@ import SearchWikitagsBar from './SearchWikitagsBar';
 import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
 import SearchPostTypeBar from './SearchPostTypeBar';
 import SearchDatePresetsBar, { searchDatePresetLabels } from './SearchDatePresetsBar';
+import SearchTextButton from './SearchTextButton';
+
+const styles = defineStyles("SearchPageFilters", () => ({
+  postTypes: {flexWrap: "wrap"},
+}));
 
 export const searchFilterPanels = ["time", "authors", "tags", "events", "types"] as const;
 export type SearchFilterPanel = typeof searchFilterPanels[number];
@@ -50,14 +54,14 @@ export function summarizeSearchFilters(state: SearchPageState) {
   return {hasDateFilter, hasPostFilter, hasFilters, dateSummary: summarizeDateRange(dateRange)};
 }
 
-export default function SearchPageFilters({search}: {search: Search}) {
-  const classes = useStyles(searchPageStyles);
+export default function SearchPageFilters({search, className}: {search: Search, className: string}) {
+  const classes = useStyles(styles);
   const {state, setFilters, clearFilters, filterPanel} = search;
   const expanded = (key: SearchFilterPanel) => filterPanel.expanded.includes(key);
   const toggleFilter = filterPanel.toggle;
   const {hasDateFilter, hasPostFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
   return (
-    <aside id={filterPanel.id} className={classes.sidebar} hidden={!filterPanel.open} aria-label="Search options">
+    <aside id={filterPanel.id} className={className} hidden={!filterPanel.open} aria-label="Search options">
       <SearchFilterRow label="Timeframe" summary={dateSummary} active={hasDateFilter} expanded={expanded("time")} onToggle={() => toggleFilter("time")} onReset={() => setFilters({dateRange: allTime})}>
         <SearchDatePresetsBar value={state.filters.dateRange} onChange={(dateRange) => setFilters({dateRange})} />
       </SearchFilterRow>
@@ -73,7 +77,7 @@ export default function SearchPageFilters({search}: {search: Search}) {
       <SearchFilterRow label="Post types" summary={hasPostFilter ? state.filters.postTypes.map(type => searchPostTypeLabels[type]).join(", ") : "All post types"} active={hasPostFilter} expanded={expanded("types")} onToggle={() => toggleFilter("types")} onReset={() => setFilters({postTypes: defaultSearchPostTypes})}>
         <SearchPostTypeBar className={classes.postTypes} selected={state.filters.postTypes} onChange={(postTypes) => setFilters({postTypes})} />
       </SearchFilterRow>
-      {hasFilters && <button type="button" className={classNames(classes.clearFilters, classes.clearFiltersButton)} onClick={clearFilters}>Clear filters</button>}
+      {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}
     </aside>
   );
 }

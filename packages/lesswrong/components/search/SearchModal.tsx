@@ -7,7 +7,6 @@ import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import LWDialog from '../common/LWDialog';
 import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 import { useSearch } from './useSearch';
-import { searchPageStyles } from './searchPageStyles';
 import SearchLayout, { SearchFilterTab } from './SearchLayout';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -58,6 +57,17 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
       },
     },
   },
+  closeButton: {
+    ...theme.typography.body2,
+    border: 'none',
+    background: 'transparent',
+    color: theme.palette.text.normal,
+    cursor: 'pointer',
+    minWidth: 44,
+    minHeight: 44,
+    flexShrink: 0,
+    '&:focus-visible': {outline: `2px solid ${theme.palette.primary.main}`},
+  },
   dialogFrame: {position: 'relative', flex: 1, minHeight: 0, display: 'flex'},
   dialog: {
     flex: 1,
@@ -102,7 +112,6 @@ const focusRestoringKeys = ['Tab', 'ArrowDown', 'ArrowUp'];
 
 const SearchDialog = ({onClose}: {onClose: () => void}) => {
   const classes = useStyles(styles);
-  const pageClasses = useStyles(searchPageStyles);
   const search = useSearch('modal');
   const isDesktop = useIsAboveBreakpoint('md');
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -145,11 +154,11 @@ const SearchDialog = ({onClose}: {onClose: () => void}) => {
     <div className={classNames(classes.frame, {[classes.frameWide]: search.filterPanel.open})} role="dialog" aria-modal="true" aria-label="Search" onKeyDown={containSearchFocus}>
       <div className={classes.dialogFrame}>
         <div className={classes.filterTabSlot}>
-          {isDesktop && <SearchFilterTab panel={search.filterPanel} className={pageClasses.filterTabModal} />}
+          {isDesktop && <SearchFilterTab panel={search.filterPanel} presentation="modal" />}
         </div>
         <div className={classes.dialog}>
-          <SearchLayout search={search} className={pageClasses.modal} autoFocus={false} compact scrollsInside
-            searchBoxEnd={<button type="button" className={pageClasses.closeButton} aria-label="Close search" onClick={onClose}>✕</button>} />
+          <SearchLayout search={search} presentation="modal" autoFocus={false}
+            searchBoxEnd={<button type="button" className={classes.closeButton} aria-label="Close search" onClick={onClose}>✕</button>} />
         </div>
       </div>
     </div>
