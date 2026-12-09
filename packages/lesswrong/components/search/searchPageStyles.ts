@@ -1,5 +1,9 @@
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { HEADER_PINNED_PROPERTY } from '@/components/layout/Header';
+
+// A function, not a constant: Header imports this file through SearchBar and SearchModal
+const shownHeaderHeight = () => `calc(var(${HEADER_PINNED_PROPERTY}, 0) * var(--header-height))`;
 
 export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeType) => ({
   root: {
@@ -151,7 +155,9 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
   },
   topBar: {
     position: "sticky",
-    top: "var(--header-height)",
+    top: shownHeaderHeight(),
+    transition: "top 200ms ease-in-out",
+    '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
     zIndex: 10,
     boxSizing: "border-box",
     padding: "16px 0 12px",
@@ -184,13 +190,15 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
     gridArea: "sidebar",
     "&[hidden]": {display: "none"},
     position: "sticky",
-    top: "calc(var(--header-height) + 16px)",
+    top: `calc(${shownHeaderHeight()} + 16px)`,
+    transition: "top 200ms ease-in-out, max-height 200ms ease-in-out",
+    '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
     marginTop: 16,
     width: "100%",
     maxWidth: 360,
     justifySelf: "end",
     boxSizing: "border-box",
-    maxHeight: "calc(100dvh - var(--header-height) - 32px)",
+    maxHeight: `calc(100dvh - ${shownHeaderHeight()} - 32px)`,
     overflowY: "auto",
     overscrollBehavior: "contain",
     scrollbarGutter: "stable",
