@@ -2,7 +2,6 @@
 import React, { useRef } from 'react';
 import classNames from 'classnames';
 import ChevronDoubleRightIcon from '@heroicons/react/20/solid/ChevronDoubleRightIcon';
-import { usePathname } from 'next/navigation';
 import { isSearchEnabled } from '@/lib/search/searchUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -343,8 +342,6 @@ interface SearchLayoutProps {
 }
 
 export default function SearchLayout({search, presentation, autoFocus, searchBoxStart, searchBoxEnd}: SearchLayoutProps) {
-  // HACK: workaround for cacheComponents' background use of <Activity> breaking search in a lot of situations after navigation.
-  const pathname = usePathname();
   const classes = useStyles(styles);
   const isDesktop = useIsAboveBreakpoint('md');
   const isModal = presentation === 'modal';
@@ -360,7 +357,7 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
 
   const scrollRoot = isModal ? (isDesktop ? layoutRef : rootRef) : null;
 
-  return <div key={pathname} ref={rootRef} className={classNames(classes.root, {[classes.modal]: isModal, [classes.filtersClosed]: !search.filterPanel.open})}>
+  return <div ref={rootRef} className={classNames(classes.root, {[classes.modal]: isModal, [classes.filtersClosed]: !search.filterPanel.open})}>
     <div ref={layoutRef} className={classes.layout}>
       <SearchPageFilters search={search} className={classes.sidebar} />
       <div className={classes.results} {...search.navigation.handlers}>
