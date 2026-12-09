@@ -2,11 +2,11 @@ import React, { useEffect, useRef } from 'react';
 import classNames from 'classnames';
 import { useStyles } from '@/components/hooks/useStyles';
 import { SearchIndexCollectionName } from '@/lib/search/searchUtil';
-import { SearchBarHit } from './useSearchResults';
+import { SearchBarHit, hitKey } from './useSearchResults';
 import type { Search } from './useSearch';
 import { summarizeSearchFilters } from './SearchPageFilters';
 import { allTime } from '@/lib/search/searchFilters';
-import { searchKinds } from './SearchKindBar';
+import { searchKindOfHit } from './SearchKindBar';
 import { searchPageStyles } from './searchPageStyles';
 import ErrorBoundary from '../common/ErrorBoundary';
 import ExpandedUsersSearchHit from './ExpandedUsersSearchHit';
@@ -22,6 +22,32 @@ const hitComponents: Record<SearchIndexCollectionName, React.ComponentType<{hit:
   Tags: ExpandedTagsSearchHit,
   Sequences: ExpandedSequencesSearchHit,
 };
+
+interface SearchResultsRowProps {
+  hit: SearchBarHit;
+  position: number;
+  selected: boolean;
+  compact: boolean;
+  selectHit: Search["selectHit"];
+}
+
+const SearchResultsRow = React.memo(function SearchResultsRow({hit, position, selected, compact, selectHit}: SearchResultsRowProps) {
+  const classes = useStyles(searchPageStyles);
+  const kind = searchKindOfHit(hit);
+  if (!kind) return null;
+  const Component = hitComponents[kind.type];
+  return <ErrorBoundary>
+    <div className={classes.result} data-search-key={hitKey(hit)} data-selected={selected || undefined} onClickCapture={(event) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (event.target instanceof Element && event.target.closest('button')) return;
+      selectHit(kind.type, hit, position);
+    }}>
+      <Component hit={hit} compact={compact} icon={
+        <span className={classes.resultIcon} role="img" aria-label={kind.label}><kind.Icon /></span>
+      } />
+    </div>
+  </ErrorBoundary>;
+});
 
 interface SearchPageResultsProps {
   search: Search;
@@ -56,22 +82,14 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
           <span><strong>{total.toLocaleString()}</strong> result{total === 1 ? '' : 's'}</span>
         </div>}
         <div ref={resultsRef} role="group" aria-label="Search results" aria-busy={state.t === 'Loading'}>
-          {hits.map((hit, position) => {
-            const kind = searchKinds.find(({type}) => type.toLowerCase() === hit._index);
-            if (!kind) return null;
-            const Component = hitComponents[kind.type];
-            return <ErrorBoundary key={`${hit._index}:${hit._id}`}>
-              <div className={classes.result} data-search-result onClickCapture={(event) => {
-                if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-                if (event.target instanceof Element && event.target.closest('button')) return;
-                selectHit(kind.type, hit, position);
-              }}>
-                <Component hit={hit} compact={compact} icon={
-                  <span className={classes.resultIcon} role="img" aria-label={kind.label}><kind.Icon /></span>
-                } />
-              </div>
-            </ErrorBoundary>;
-          })}
+          {hits.map((hit, position) => <SearchResultsRow
+            key={hitKey(hit)}
+            hit={hit}
+            position={position}
+            selected={hitKey(hit) === search.navigation.selectedKey}
+            compact={compact}
+            selectHit={selectHit}
+          />)}
         </div>
         <div ref={sentinel} />
         {state.t === 'Loading' && <div className={classes.status} role="status">Loading results…</div>}

@@ -44,7 +44,7 @@ type PageLoaded = {t: "PageLoaded", search: Search, page: number, hits: SearchBa
 type PageFailed = {t: "PageFailed", search: Search, page: number, reason: string};
 type SearchResultsMsg = Start | LoadMore | PageLoaded | PageFailed;
 
-const hitKey = (hit: SearchBarHit) => `${hit._index}:${hit._id}`;
+export const hitKey = (hit: SearchBarHit) => `${hit._index}:${hit._id}`;
 
 /** A page fetched after the ranking moved (a vote, an index write) can repeat hits already shown */
 function appendNewHits(shown: SearchBarHit[], page: SearchBarHit[]): SearchBarHit[] {

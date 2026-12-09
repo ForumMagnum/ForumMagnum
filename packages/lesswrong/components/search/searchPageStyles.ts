@@ -357,7 +357,7 @@ export const searchPageStyles = defineStyles("SearchPageResults", (theme: ThemeT
     borderBottom: theme.palette.border.itemSeparatorBottom,
     scrollMarginTop: 'calc(var(--header-height) + 160px)',
     scrollMarginBottom: 16,
-    "&:hover, &[data-search-selected]": {
+    "&:hover, &[data-selected]": {
       backgroundColor: theme.palette.panelBackground.postsItemHover,
     },
     "& a:hover": {opacity: 1},

@@ -59,7 +59,7 @@ export default function SearchLayout({search, className, autoFocus, compact, scr
     <InstantSearch indexName={getSearchIndexName("Posts")} searchClient={getSearchClient({emptyStringSearchResults: "empty"})}>
       <div ref={layoutRef} className={classes.layout}>
         <SearchPageFilters search={search} />
-        <div className={classes.results} {...search.navigation}>
+        <div className={classes.results} {...search.navigation.handlers}>
           <div className={classes.topBar}>
             <form className={classes.searchBoxRow} role="search" onSubmit={(event) => {
               event.preventDefault();

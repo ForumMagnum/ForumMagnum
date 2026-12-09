@@ -1,13 +1,13 @@
-import { type RefObject, useEffect, useId, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { SearchIndexCollectionName, getSearchIndexName } from '@/lib/search/searchUtil';
 import { defaultSearchFilters, SearchFilterState } from '@/lib/search/searchFilters';
 import { SetSearchPageState, useSearchPageState } from './useSearchPageState';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { useSearchAnalytics, useCaptureSearchResultSelected } from './useSearchAnalytics';
 import { SearchPageNavigation, useSearchPageNavigation } from './useSearchPageNavigation';
-import { SearchBarHit, SearchResults, useSearchResults } from './useSearchResults';
+import { SearchBarHit, SearchResults, hitKey, useSearchResults } from './useSearchResults';
 import { SearchPageState, searchPageStateToQuery } from './searchPageUrl';
-import { searchKinds } from './SearchKindBar';
+import { searchKindOfHit, searchKinds } from './SearchKindBar';
 import { SearchFilterPanel, searchFilterPanels } from './SearchPageFilters';
 
 const queryDebounceMs = 150;
@@ -84,9 +84,22 @@ export function useSearch(presentation: 'page' | 'modal'): Search {
   const results = useSearchResults(request);
   const searchKey = JSON.stringify(request);
   const analyticsContext = presentation === 'modal' ? "searchBar" : "searchPage";
+  const shownHits = results.state.t === 'Idle' ? [] : results.state.hits;
   const navigation = useSearchPageNavigation({
     inputRef, resultsRef, searchKey, loadMore: results.loadMore, query: debouncedQuery, enterOpensResult: presentation === 'modal',
+    hitKeys: shownHits.filter(hit => searchKindOfHit(hit)).map(hitKey),
   });
+
+  const selectHit = useCallback((type: SearchIndexCollectionName, hit: SearchBarHit, position: number) => {
+    captureResultSelected({
+      query: state.query,
+      resultId: hit._id,
+      resultType: type,
+      position,
+      indexName: getSearchIndexName(type),
+      context: analyticsContext,
+    });
+  }, [captureResultSelected, state.query, analyticsContext]);
 
   useEffect(() => {
     if (state.query) {
@@ -109,16 +122,7 @@ export function useSearch(presentation: 'page' | 'modal'): Search {
       inputRef.current?.focus();
     },
     results,
-    selectHit: (type: SearchIndexCollectionName, hit: SearchBarHit, position: number) => {
-      captureResultSelected({
-        query: state.query,
-        resultId: hit._id,
-        resultType: type,
-        position,
-        indexName: getSearchIndexName(type),
-        context: analyticsContext,
-      });
-    },
+    selectHit,
     inputRef,
     resultsRef,
     navigation,

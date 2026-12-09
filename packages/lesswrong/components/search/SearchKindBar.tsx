@@ -26,6 +26,10 @@ export const searchKinds: SearchKind[] = [
   { type: "Sequences", label: "Sequence", Icon: LocalLibraryIcon },
 ];
 
+export function searchKindOfHit(hit: {_index: string}): SearchKind | undefined {
+  return searchKinds.find(({type}) => type.toLowerCase() === hit._index);
+}
+
 export function toggleSearchKind(kinds: SearchIndexCollectionName[], type: SearchIndexCollectionName): SearchIndexCollectionName[] {
   return kinds.includes(type) ? kinds.filter(kind => kind !== type) : [...kinds, type];
 }
