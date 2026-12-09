@@ -44,7 +44,7 @@ import RSVPs from "./RSVPs";
 import CloudinaryImage2 from "../../common/CloudinaryImage2";
 import ContentStyles from "../../common/ContentStyles";
 import PostBody from "./PostBody";
-import { CommentOnSelectionContentWrapper } from "../../comments/CommentOnSelection";
+import { PostCommentOnSelectionWrapper } from "../../comments/CommentOnSelection";
 import PermanentRedirect from "../../common/PermanentRedirect";
 import DebateBody from "../../comments/DebateBody";
 import PostBottomRecommendations from "../../recommendations/PostBottomRecommendations";
@@ -662,7 +662,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
         <PostBodyPrefix post={post} query={query}/>
         <AnalyticsContext pageSectionContext="postBody">
           <HoveredReactionContextProvider voteProps={voteProps}>
-          <CommentOnSelectionContentWrapper post={post}>
+          <PostCommentOnSelectionWrapper post={post}>
           <div id="postContent">
             {htmlWithAnchors && <>
               <PostBody
@@ -676,7 +676,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
               </p>}
             </>}
           </div>
-          </CommentOnSelectionContentWrapper>
+          </PostCommentOnSelectionWrapper>
           </HoveredReactionContextProvider>
         </AnalyticsContext>
       </ContentStyles>}

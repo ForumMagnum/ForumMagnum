@@ -43,12 +43,13 @@ type SelectedTextToolbarState =
 /**
  * CommentOnSelectionPageWrapper: Wrapper around the entire page (used in
  * Layout) which adds event handlers to text-selection. If the selected range is
- * entirely wrapped in a CommentOnSelectionWrapper (in practice: is a post-body
- * on a post-page), places a floating comment button in the margin to the right.
- * When clicked, takes the selected content (HTML), wraps it in <blockquote>,
- * and calls the onClickComment function that was passed to the
- * CommentOnSelectionWrapper. (That function, defined as part of PostsPage,
- * opens a floating comment editor prepopulated with the blockquote.)
+ * entirely wrapped in a CommentOnSelectionWrapper (in practice: a post-body
+ * on a post-page, or a comment body), places a floating comment button in the
+ * margin to the right. When clicked, takes the selected content (HTML), wraps
+ * it in <blockquote>, and calls the onClickComment function that was passed to
+ * the CommentOnSelectionWrapper. (For posts, that function opens a floating
+ * comment editor prepopulated with the blockquote; for comments, it opens the
+ * comment's reply form.)
  *
  * The CommentOnSelectionWrapper is found by walking up the DOM until we find
  * an HTML element with onClickComment monkeypatched onto it. Placement of the
@@ -89,7 +90,7 @@ export const CommentOnSelectionPageWrapper = ({children}: {
         const container = range.commonAncestorContainer;
         const wrapper = findAncestorElementWithCommentOnSelectionWrapper(container);
         if (commonWrapper) {
-          if (container !== commonWrapper) {
+          if (wrapper !== commonWrapper) {
             hasCommonWrapper = false;
           }
         } else {
@@ -196,25 +197,11 @@ const SelectedTextToolbar = ({onClickComment, x, y}: {
  *
  * See CommentOnSelectionPageWrapper for notes on implementation details.
  */
-export const CommentOnSelectionContentWrapper = ({post, children}: {
-  post: PostsListWithVotes
+export const CommentOnSelectionContentWrapper = ({onClickComment, children}: {
+  onClickComment: (html: string) => void,
   children: React.ReactNode,
 }) => {
-  const { openDialog } = useDialog();
   const wrapperDivRef = useRef<HTMLDivElement|null>(null);
-  
-  const onClickComment = useCallback((html: string) => {
-    openDialog({
-      name: "ReplyCommentDialog",
-      contents: ({onClose}) => {
-        return <ReplyCommentDialog
-          onClose={onClose}
-          post={post}
-          initialHtml={html}
-        />
-      }
-    })
-  }, [openDialog, post]);
 
   useEffect(() => {
     if (wrapperDivRef.current) {
@@ -232,6 +219,30 @@ export const CommentOnSelectionContentWrapper = ({post, children}: {
       {children}
     </CommentOnSelectionContext.Provider>
   </div>
+}
+
+export const PostCommentOnSelectionWrapper = ({post, children}: {
+  post: PostsListWithVotes
+  children: React.ReactNode,
+}) => {
+  const { openDialog } = useDialog();
+  
+  const onClickComment = useCallback((html: string) => {
+    openDialog({
+      name: "ReplyCommentDialog",
+      contents: ({onClose}) => {
+        return <ReplyCommentDialog
+          onClose={onClose}
+          post={post}
+          initialHtml={html}
+        />
+      }
+    })
+  }, [openDialog, post]);
+
+  return <CommentOnSelectionContentWrapper onClickComment={onClickComment}>
+    {children}
+  </CommentOnSelectionContentWrapper>
 }
 
 /**

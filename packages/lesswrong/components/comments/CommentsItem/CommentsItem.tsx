@@ -38,6 +38,8 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useNavigate } from '@/lib/routeUtil';
 import dynamic from 'next/dynamic';
 import { llmRunGetPageUrl } from '@/lib/collections/llmRuns/helpers';
+import { CommentOnSelectionContentWrapper } from '../CommentOnSelection';
+import { getUserDefaultRichTextEditor } from '@/lib/editor/defaultRichTextEditor';
 
 const RejectedReasonDisplay = dynamic(() => import("../../sunshineDashboard/RejectedReasonDisplay"));
 
@@ -209,11 +211,13 @@ export const CommentsItem = ({
   const navigate = useNavigate();
   const commentBodyRef = useRef<ContentItemBodyImperative|null>(null); // passed into CommentsItemBody for use in InlineReactSelectionWrapper
   const [replyFormIsOpen, setReplyFormIsOpen] = useState(false);
+  const [replyQuoteHtml, setReplyQuoteHtml] = useState<string|null>(null);
   const [showEditState, setShowEditState] = useState(treeOptions.initialShowEdit || false);
   const [showParentState, setShowParentState] = useState(showParentDefault);
   const isMinimalist = treeOptions.formStyle === "minimalist"
   const currentUserId = useCurrentUserId();
   const currentUserEligibleToNominate = useFilteredCurrentUser(u => eligibleToNominate(u));
+  const defaultEditorType = useFilteredCurrentUser(getUserDefaultRichTextEditor);
 
   const {
     postPage, tag, post, refetch, hideReviewVoteButtons,
@@ -227,13 +231,21 @@ export const CommentsItem = ({
     setReplyFormIsOpen(true);
   }, []);
 
-  const closeReplyForm = useCallback(() => setReplyFormIsOpen(false), []);
+  const openReplyFormWithQuote = useCallback((html: string) => {
+    setReplyQuoteHtml(html);
+    setReplyFormIsOpen(true);
+  }, []);
+
+  const closeReplyForm = useCallback(() => {
+    setReplyFormIsOpen(false);
+    setReplyQuoteHtml(null);
+  }, []);
 
   const replySuccessCallback = () => {
     if (refetch) {
       refetch()
     }
-    setReplyFormIsOpen(false);
+    closeReplyForm();
   }
 
   const setShowEdit = useCallback(() => {
@@ -282,29 +294,41 @@ export const CommentsItem = ({
         className={classes.excerpt}
       />
     } else {
-      return <CommentBody
+      const commentBody = <CommentBody
         commentBodyRef={commentBodyRef}
         truncated={truncated}
         comment={comment}
         postPage={postPage}
         voteProps={voteProps}
       />
+      const canQuoteInReply = !comment.deleted && !treeOptions.replaceReplyButtonsWith;
+      if (!canQuoteInReply) {
+        return commentBody;
+      }
+      return <CommentOnSelectionContentWrapper onClickComment={openReplyFormWithQuote}>
+        {commentBody}
+      </CommentOnSelectionContentWrapper>
     }
   }
 
   const renderReply = () => {
     const levelClass = (nestingLevel + (treeOptions.switchAlternatingHighlights ? 0 : 1)) % 2 === 0
       ? "comments-node-even" : "comments-node-odd"
+    const quoteContents = replyQuoteHtml !== null
+      ? { contents: { originalContents: { type: defaultEditorType, data: replyQuoteHtml } } }
+      : {};
 
     return (
       <div className={classNames(classes.replyForm, levelClass, isMinimalist && classes.replyFormMinimalist)}>
         <CommentsNewForm
+          key={replyQuoteHtml ?? ""}
           post={treeOptions.post}
           parentComment={comment}
           successCallback={replySuccessCallback}
           cancelCallback={closeReplyForm}
           prefilledProps={{
-            parentAnswerId: parentAnswerId ? parentAnswerId : null
+            parentAnswerId: parentAnswerId ? parentAnswerId : null,
+            ...quoteContents,
           }}
           interactionType="reply"
           enableGuidelines={enableGuidelines}

@@ -23,8 +23,6 @@ type Styling = "comment"|"post"|"tag"|"messageRight"|"messageLeft";
 
 function getButtonOffsetLeft(styling: Styling, contentRef?: React.RefObject<ContentItemBodyImperative | null> | null): number {
   switch (styling) {
-    case "comment":
-      return 12;
     // messageLeft is for messages by the current user, and indicates the inline react button should be to the left of the message item (since the message is right-aligned)
     // messageRight is for messages by other users, and indicates the inline react button should be to the right of the message item (since the message is left-aligned)
     // The messageLeft and messageRight values were chosen empirically to avoid overlap between the button background and the message container.
@@ -33,6 +31,7 @@ function getButtonOffsetLeft(styling: Styling, contentRef?: React.RefObject<Cont
       return anchorElWidth * -1;
     case "messageRight":
       return 0;
+    case "comment":
     case "post":
     case "tag":
       return 30;
@@ -41,10 +40,10 @@ function getButtonOffsetLeft(styling: Styling, contentRef?: React.RefObject<Cont
 
 function getButtonOffsetTop(styling: Styling): number {
   switch (styling) {
-    case "comment":
     case "messageLeft":
     case "messageRight":
       return -10;
+    case "comment":
     case "post":
     case "tag":
       return 0;
