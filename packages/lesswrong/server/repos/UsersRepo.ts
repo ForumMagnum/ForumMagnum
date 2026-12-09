@@ -442,9 +442,9 @@ class UsersRepo extends AbstractRepo<"Users"> {
 
     return userIdRecords.map(({ _id }) => _id);
   }
-  async getAllUserPostIds(userId: string): Promise<string[]> {
+  async getPostIdsCreditingUser(userId: string): Promise<string[]> {
     const results = await this.getRawDb().any(`
-      SELECT "_id" FROM "Posts" WHERE "userId" = $1
+      SELECT "_id" FROM "Posts" WHERE "userId" = $1 OR $1 = ANY("coauthorUserIds")
     `, [userId]);
     return results.map(({_id}) => _id);
   }
@@ -456,9 +456,13 @@ class UsersRepo extends AbstractRepo<"Users"> {
     return results.map(({_id}) => _id);
   }
 
-  async getAllUserSequenceIds(userId: string): Promise<string[]> {
+  async getSequenceIdsCreditingUser(userId: string): Promise<string[]> {
     const results = await this.getRawDb().any(`
       SELECT "_id" FROM "Sequences" WHERE "userId" = $1
+      UNION
+      SELECT c."sequenceId" FROM "Chapters" c
+      JOIN "Posts" p ON p."_id" = ANY(c."postIds")
+      WHERE c."sequenceId" IS NOT NULL AND (p."userId" = $1 OR $1 = ANY(p."coauthorUserIds"))
     `, [userId]);
     return results.map(({_id}) => _id);
   }
