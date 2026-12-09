@@ -815,6 +815,30 @@ interface DbMultiDocument extends DbObject {
   voteCount: number
 }
 
+type NarrationEpisodeLegacyGuidsCollection = PgCollection<"NarrationEpisodeLegacyGuids">;
+
+interface DbNarrationEpisodeLegacyGuid extends DbObject {
+  __collectionName?: "NarrationEpisodeLegacyGuids"
+  createdAt: Date
+  guid: string
+  postId: string
+  source: "type3" | "buzzsprout"
+}
+
+type NarrationEpisodesCollection = PgCollection<"NarrationEpisodes">;
+
+interface DbNarrationEpisode extends DbObject {
+  __collectionName?: "NarrationEpisodes"
+  audioUrl: string | null
+  byteLength: number | null
+  createdAt: Date
+  durationMs: number | null
+  excerpt: string | null
+  narrationScriptId: string | null
+  postId: string
+  type3EpisodeGuid: string | null
+}
+
 type NarrationImageDescriptionsCollection = PgCollection<"NarrationImageDescriptions">;
 
 interface DbNarrationImageDescription extends DbObject {
@@ -2577,6 +2601,8 @@ interface CollectionsByName {
   ModerationTemplates: ModerationTemplatesCollection
   ModeratorActions: ModeratorActionsCollection
   MultiDocuments: MultiDocumentsCollection
+  NarrationEpisodeLegacyGuids: NarrationEpisodeLegacyGuidsCollection
+  NarrationEpisodes: NarrationEpisodesCollection
   NarrationImageDescriptions: NarrationImageDescriptionsCollection
   NarrationRecordingAlignments: NarrationRecordingAlignmentsCollection
   NarrationRecordings: NarrationRecordingsCollection
@@ -2689,6 +2715,8 @@ interface ObjectsByCollectionName {
   ModerationTemplates: DbModerationTemplate
   ModeratorActions: DbModeratorAction
   MultiDocuments: DbMultiDocument
+  NarrationEpisodeLegacyGuids: DbNarrationEpisodeLegacyGuid
+  NarrationEpisodes: DbNarrationEpisode
   NarrationImageDescriptions: DbNarrationImageDescription
   NarrationRecordingAlignments: DbNarrationRecordingAlignment
   NarrationRecordings: DbNarrationRecording
@@ -2801,6 +2829,8 @@ interface ObjectsByTypeName {
   ModerationTemplate: DbModerationTemplate
   ModeratorAction: DbModeratorAction
   MultiDocument: DbMultiDocument
+  NarrationEpisodeLegacyGuid: DbNarrationEpisodeLegacyGuid
+  NarrationEpisode: DbNarrationEpisode
   NarrationImageDescription: DbNarrationImageDescription
   NarrationRecordingAlignment: DbNarrationRecordingAlignment
   NarrationRecording: DbNarrationRecording
