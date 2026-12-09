@@ -12,7 +12,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useGlobalKeydown } from './withGlobalKeydown';
 import SearchModal from '../search/SearchModal';
-import { searchModalOpenParam, useIsSearchModalOpen } from '../search/searchPageUrl';
+import { useIsSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
 import { isCommandPaletteRoute } from '@/lib/routeChecks';
 
 const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
@@ -27,16 +27,8 @@ const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
   },
 }));
 
-function withSearchModalOpen(open: boolean) {
-  return ({location}: RouterLocation) => {
-    const params = new URLSearchParams(location.search);
-    if (open) {
-      params.set(searchModalOpenParam, '1');
-    } else {
-      params.delete(searchModalOpenParam);
-    }
-    return {...location, search: params.toString()};
-  };
+function navigateWithSearchModalOpen(open: boolean) {
+  return ({location}: RouterLocation) => ({...location, search: withSearchModalOpen(location.search, open)});
 }
 
 const SearchBar = ({onSetIsActive}: {
@@ -49,8 +41,8 @@ const SearchBar = ({onSetIsActive}: {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {setMounted(true);}, []);
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
-  const closeSearch = () => navigate(withSearchModalOpen(false), {replace: true, skipRouter: true});
-  const handleSearchTap = () => navigate(withSearchModalOpen(true), {replace: true, skipRouter: true});
+  const closeSearch = () => navigate(navigateWithSearchModalOpen(false), {replace: true, skipRouter: true});
+  const handleSearchTap = () => navigate(navigateWithSearchModalOpen(true), {replace: true, skipRouter: true});
 
   useGlobalKeydown((event) => {
     if (event.defaultPrevented || !isSearchEnabled() || event.isComposing

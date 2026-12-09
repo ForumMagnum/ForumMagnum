@@ -26,10 +26,35 @@ const listParameterNames = new Set(["kinds", "contentType", "tags", "authors", "
 
 const searchParameterNames = ["query", "search", "kinds", "contentType", "tags", "tagMatch", "events", "authors", "types", "past", "from", "to"];
 
-export const searchModalOpenParam = "searchOpen";
+const searchModalOpenParam = "searchOpen";
 
-function isSearchModalOpen(search: string): boolean {
+export function isSearchModalOpen(search: string): boolean {
   return new URLSearchParams(search).get(searchModalOpenParam) === "1";
+}
+
+function searchParamPrefix(presentation: "page" | "modal"): string {
+  return presentation === "modal" ? "search." : "";
+}
+
+function searchPageParamKeys(params: URLSearchParams, presentation: "page" | "modal"): string[] {
+  const prefix = searchParamPrefix(presentation);
+  return [...params.keys()].filter(key => key.startsWith(prefix)
+    && searchParameterNames.includes(key.slice(prefix.length).replace(/\[\d*\]$/, "")));
+}
+
+export function hasSearchPageParams(search: string, presentation: "page" | "modal"): boolean {
+  return searchPageParamKeys(new URLSearchParams(search), presentation).length > 0;
+}
+
+export function withSearchModalOpen(search: string, open: boolean): string {
+  const params = new URLSearchParams(search);
+  if (open) {
+    params.set(searchModalOpenParam, "1");
+  } else {
+    params.delete(searchModalOpenParam);
+    for (const key of searchPageParamKeys(params, "modal")) params.delete(key);
+  }
+  return params.toString();
 }
 
 export function useIsSearchModalOpen(): boolean {
@@ -37,20 +62,16 @@ export function useIsSearchModalOpen(): boolean {
 }
 
 export function mergeSearchPageParams(search: string, state: SearchPageState, presentation: "page" | "modal" = "page"): string {
-  const prefix = presentation === "modal" ? "search." : "";
+  const prefix = searchParamPrefix(presentation);
   const params = new URLSearchParams(search);
-  for (const key of [...params.keys()]) {
-    if (!key.startsWith(prefix)) continue;
-    const name = key.slice(prefix.length).replace(/\[\d*\]$/, "");
-    if (searchParameterNames.includes(name)) params.delete(key);
-  }
+  for (const key of searchPageParamKeys(params, presentation)) params.delete(key);
   const query = searchPageStateToQuery(state);
   for (const [key, value] of Object.entries(query)) params.set(`${prefix}${key}`, value);
   return params.toString();
 }
 
 export function searchPageStateFromSearch(search: string, presentation: "page" | "modal"): SearchPageState {
-  const prefix = presentation === "modal" ? "search." : "";
+  const prefix = searchParamPrefix(presentation);
   const query: Record<string, string> = {};
   for (const [key, value] of new URLSearchParams(search)) {
     if (!key.startsWith(prefix)) continue;
