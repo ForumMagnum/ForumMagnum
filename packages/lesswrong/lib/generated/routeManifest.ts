@@ -1025,6 +1025,12 @@ export const routeTrie = {
         }
       }
     },
+    "llms-full.txt": {
+      "hasRoute": true
+    },
+    "llms.txt": {
+      "hasRoute": true
+    },
     "login": {
       "hasPage": true
     },
@@ -1542,6 +1548,8 @@ export const routeTrie = {
     "llmmodels": "llmModels",
     "llmreplies": "llmReplies",
     "llmruns": "llmRuns",
+    "llms-full.txt": "llms-full.txt",
+    "llms.txt": "llms.txt",
     "login": "login",
     "loginnotice": "loginNotice",
     "logout": "logout",
