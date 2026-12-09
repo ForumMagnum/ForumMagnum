@@ -148,11 +148,10 @@ const TeamInboxList = ({
     groupTeamInboxThreadsByUser([...openThreads, ...(doneThreads ?? [])]),
     ({ threads }) => threads.some(isTeamInboxThreadOpen),
   );
-  const renderUser = (inboxUser: TeamInboxUser, isDone: boolean) => (
+  const renderUser = (inboxUser: TeamInboxUser) => (
     <TeamInboxUserItem
       key={inboxUser.user._id}
       inboxUser={inboxUser}
-      isDone={isDone}
       isFocused={inboxUser.user._id === focusedUserId}
       onOpen={() => onOpenUser(inboxUser.user._id)}
     />
@@ -171,10 +170,10 @@ const TeamInboxList = ({
     </div>
     <div className={classNames(classes.scrollContainer, classes.inboxScrollContainer)}>
       {openUsers.length === 0 && <div className={classes.inboxEmpty}>No conversations waiting on moderators</div>}
-      {openUsers.map(inboxUser => renderUser(inboxUser, false))}
+      {openUsers.map(renderUser)}
       {doneThreads && <>
         <div className={classes.doneDivider}>Done</div>
-        {doneUsers.map(inboxUser => renderUser(inboxUser, true))}
+        {doneUsers.map(renderUser)}
         {doneThreadsLoading && <Loading />}
         {doneThreadsError && <div className={classes.inboxEmpty} role="alert">
           <div>Unable to load done conversations: {doneThreadsError}</div>
