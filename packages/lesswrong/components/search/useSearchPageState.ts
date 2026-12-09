@@ -4,7 +4,7 @@ import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { SearchPageState, hasSearchPageParams, isSearchModalOpen, searchPageStateFromSearch, mergeSearchPageParams } from './searchPageUrl';
 
 // Typing changes the state on every keystroke; Safari throws after 100 replaceState calls in 30 seconds
-const urlWriteDelayMs = 300;
+const urlWriteDelayMs = 500;
 
 interface SyncedState {
   state: SearchPageState;
