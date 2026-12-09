@@ -249,6 +249,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       },
     ],
     tiebreaker: "publicDateMs",
+    // getSearchablePostsSelector (repos/helpers.ts) applies these in SQL too
     filters: [
       {term: {isFuture: false}},
       {term: {draft: false}},

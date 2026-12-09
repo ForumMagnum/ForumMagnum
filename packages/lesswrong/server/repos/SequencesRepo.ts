@@ -1,7 +1,7 @@
 import AbstractRepo from "./AbstractRepo";
 import Sequences from "../../server/collections/sequences/collection";
 import keyBy from "lodash/keyBy";
-import { getCreditedAuthorSelector, getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getSearchablePostsSelector, getUndeletedUserSelector, getViewablePostsSelector } from "./helpers";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import { READ_WORDS_PER_MINUTE } from "@/lib/collections/posts/constants";
 
@@ -34,7 +34,7 @@ class SequencesRepo extends AbstractRepo<"Sequences"> {
         s."contents"->>'html' AS "plaintextDescription",
         NOW() AS "exportedAt"
       FROM "Sequences" s
-      LEFT JOIN "Users" author on s."userId" = author."_id" AND author."deleted" IS NOT TRUE
+      LEFT JOIN "Users" author on s."userId" = author."_id" AND ${getUndeletedUserSelector("author")}
       LEFT JOIN LATERAL (
         SELECT
           ARRAY(
@@ -50,8 +50,7 @@ class SequencesRepo extends AbstractRepo<"Sequences"> {
           FROM "Chapters" c
           JOIN "Posts" p ON p."_id" = ANY(c."postIds")
           WHERE c."sequenceId" = s."_id"
-            AND ${getViewablePostsSelector("p")}
-            AND p."rejected" IS NOT TRUE AND p."baseScore" >= 0
+            AND ${getSearchablePostsSelector("p")}
         ) public_posts
       ) collected ON TRUE
     `;

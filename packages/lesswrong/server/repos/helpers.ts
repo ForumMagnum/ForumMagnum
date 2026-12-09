@@ -2,8 +2,10 @@ import { postStatuses } from "../../lib/collections/posts/constants";
 import { type ClassifiedTagFilters, filterModeToAdditiveKarmaModifier, filterModeToMultiplicativeKarmaModifier } from "@/lib/filterSettings";
 import { getPgPromiseLib } from "@/server/sqlConnection";
 
+export const getUndeletedUserSelector = (usersTableAlias: string) => `${usersTableAlias}."deleted" IS NOT TRUE`;
+
 export const getCreditedAuthorSelector = (usersTableAlias: string, documentTableAlias: string) => `
-  ${usersTableAlias}."deleted" IS NOT TRUE AND ${documentTableAlias}."hideAuthor" IS NOT TRUE
+  ${getUndeletedUserSelector(usersTableAlias)} AND ${documentTableAlias}."hideAuthor" IS NOT TRUE
 `;
 
 /**
@@ -36,6 +38,13 @@ export const getViewablePostsSelector = (
     ${aliasPrefix}"postedAt" IS NOT NULL
   `;
 };
+
+/** Viewable posts that also pass the Posts search index's filters in ElasticConfig */
+export const getSearchablePostsSelector = (postsTableAlias: string) => `
+  ${getViewablePostsSelector(postsTableAlias)} AND
+  ${postsTableAlias}."rejected" IS NOT TRUE AND
+  ${postsTableAlias}."baseScore" >= 0
+`;
 
 export const getViewableEventsSelector = (postsTableAlias?: string) => {
   const aliasPrefix = postsTableAlias ? `${postsTableAlias}.` : "";
