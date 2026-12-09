@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 import sumBy from "lodash/sumBy";
+import { podcastFeeds, type PodcastFeed } from "@/lib/narration/podcastFeeds";
 import NarrationSegmentAudios from "@/server/collections/narrationSegmentAudios/collection";
 import NarrationSegments from "@/server/collections/narrationSegments/collection";
 import Posts from "@/server/collections/posts/collection";
@@ -7,8 +8,6 @@ import {
   getEpisodeVoiceSettings,
   getOrCreateNarrationEpisode,
   isPostAllowedNarrationEpisode,
-  podcastFeeds,
-  type PodcastFeed,
 } from "@/server/narration/narrationEpisodes";
 import {
   getOrCreatePostNarrationScript,

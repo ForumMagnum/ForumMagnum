@@ -1,5 +1,5 @@
 import NarrationEpisodes from "@/server/collections/narrationEpisodes/collection";
-import type { PodcastFeed } from "@/server/narration/narrationEpisodes";
+import type { PodcastFeed } from "@/lib/narration/podcastFeeds";
 import AbstractRepo from "./AbstractRepo";
 import { getViewablePostsSelector } from "./helpers";
 import { recordPerfMetrics } from "./perfMetricWrapper";
