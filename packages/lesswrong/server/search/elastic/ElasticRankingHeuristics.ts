@@ -82,7 +82,6 @@ export interface RelationshipBranch {
   weight: number;
 }
 
-/** One set of branches per confidence, so the query's size doesn't grow with the number of candidates */
 export function relationshipBranches(collectionName: SearchIndexCollectionName, config: IndexConfig, {topic, candidates}: PersonSearch): RelationshipBranch[] {
   const {profile, authored, authoredComment, minorShare, minorProfileKarma} = rankingWeights.relationship;
   return Object.values(groupBy(candidates, candidate => candidate.confidence)).flatMap(group => {
@@ -116,7 +115,6 @@ function hasPhraseWords(search: string): boolean {
   return (search.match(/[\p{L}\p{N}]+/gu)?.length ?? 0) >= 2;
 }
 
-// Shorter fragments ("udt", "cev") continue too many unrelated titles.
 const minTitlePrefixLength = 4;
 const minConceptLength = 3;
 

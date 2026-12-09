@@ -3,12 +3,10 @@ import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { SearchPageState, hasSearchPageParams, isSearchModalOpen, searchPageStateFromSearch, mergeSearchPageParams } from './searchPageUrl';
 
-// Typing changes the state on every keystroke; Safari throws after 100 replaceState calls in 30 seconds
 const urlWriteDelayMs = 500;
 
 interface SyncedState {
   state: SearchPageState;
-  /** The URL search the state was last read from or written to: any other is someone else's navigation */
   syncedSearch: string;
 }
 
@@ -17,7 +15,6 @@ type Msg =
   | {t: "UrlChanged", search: string, state: SearchPageState}
   | {t: "Written", search: string};
 
-// Closing the modal takes its search out of the URL; reopening it restores the last one from here
 let lastModalState: SearchPageState | null = null;
 
 function initialState(search: string, presentation: 'page' | 'modal'): SearchPageState {

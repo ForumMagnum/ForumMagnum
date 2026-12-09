@@ -27,7 +27,6 @@ export const CommentLinkWrapper = ({
   children
 }: UseCommentLinkProps & { children: React.ReactNode }) => {
   const navigate = useNavigate();
-  // Only read on click, so this doesn't rerender every comment date on URL changes
   const currentLocation = useLocation();
   const {captureEvent} = useTracking();
 

@@ -93,8 +93,6 @@ const LocationContextProvider = ({ children }: { children: React.ReactNode }) =>
     navigationContext.current.history = history;
   }
 
-  // subscribeLocationContext is a new object whenever the URL changes, so
-  // useSubscribedLocation can tell a change from a rerender.
   if (!subscribeLocationContext.current ||
     subscribeLocationContext.current.pathname !== location.pathname ||
     JSON.stringify(subscribeLocationContext.current.query) !== JSON.stringify(location.query) ||

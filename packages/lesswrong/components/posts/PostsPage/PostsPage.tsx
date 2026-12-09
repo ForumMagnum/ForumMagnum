@@ -275,9 +275,6 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   const { isAF, forumType } = useForumType();
   const classes = useStyles(styles);
   const post = fullPost ?? postPreload;
-  // Read when navigating; rendering only depends on the parts of the URL in
-  // urlState, so other URL changes (like the search modal's query) don't
-  // rerender the whole post.
   const location = useLocation();
   const urlState = useSubscribedLocation(({ query, params, hash }) => ({
     commentId: query.commentId,

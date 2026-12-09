@@ -39,8 +39,6 @@ export const rankingWeights = {
     typeOffsets: {Posts: 0.0, Comments: 0.0, Tags: 0.0, Sequences: 0.0, Users: -0.5} satisfies PerCollection,
     curated: 0.5,
     event: 1.0,
-    // Elasticsearch rejects negative function scores. Every document receives this
-    // constant so the offsets above never push a script result below zero.
     baseline: 2.0,
   },
 };

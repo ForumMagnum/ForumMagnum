@@ -1,11 +1,6 @@
 import { z } from "zod";
 import { TupleSet, UnionOf } from "../utils/typeGuardUtils";
 
-/**
- * Kinds of non-event posts. Events are selected by the event filter alone: the
- * post-type filter lets every event through, so "Questions" with events
- * included means questions plus all events.
- */
 export const searchPostTypeValues = ["article", "question", "linkpost"] as const;
 export const searchPostTypes = new TupleSet(searchPostTypeValues);
 export type SearchPostType = UnionOf<typeof searchPostTypes>;

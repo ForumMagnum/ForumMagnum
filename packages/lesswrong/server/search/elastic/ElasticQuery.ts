@@ -32,7 +32,6 @@ const tagFilterFields: Partial<Record<SearchIndexCollectionName, string>> = {
   Tags: "objectID",
 };
 
-/** Wikitags have no Alignment Forum flag: all of them show there */
 const alignmentForumFields: Partial<Record<SearchIndexCollectionName, string>> = {
   Posts: "af",
   Comments: "af",
@@ -612,9 +611,6 @@ class ElasticQuery {
     textQuery: QueryDslQueryContainer,
   ): Record<string, SearchHighlightField> {
     const {preTag, postTag} = this.queryData;
-    // The plain highlighter can fail while rewriting filter clauses (notably
-    // negated exists queries in article filters). Highlight only the text query,
-    // retaining the specialized queries used for quoted and advanced searches.
     const highlightConfig = {
       type: "plain",
       pre_tags: [preTag ?? "<em>"],

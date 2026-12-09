@@ -35,7 +35,6 @@ const activeKarma = 100;
 const activeComments = 10;
 const confidenceRank: Record<PersonConfidence, number> = {exact: 3, strong: 2, weak: 1, prefix: 0};
 const minPrefixLength = 2;
-// Two letters of a merely active account match too many ordinary words ("AI").
 const minActivePrefixLength = 3;
 const minInfixLength = 4;
 
@@ -134,7 +133,6 @@ function isActive(candidate: PersonCandidate): boolean {
 }
 
 function isStopwordSpan(tokens: string[], {start, length, confidence}: SpanMatch): boolean {
-  // Whole names and first names stay: "And" can be a display name and "will" a first name.
   if (confidence === "exact" || confidence === "strong") return false;
   return tokens.slice(start, start + length).every(token => englishStopwords.has(token));
 }

@@ -55,11 +55,7 @@ export const useLocation = (): RouterLocation => {
 }
 
 // React Hook which returns the page location, formatted as in useLocation, and
-// triggers a rerender whenever the URL changes. Given a selector, it returns
-// what the selector picks and rerenders only when that changes (compared
-// shallowly), eg `useSubscribedLocation(({query}) => query.commentId)`. Prefer
-// a selector in anything rendered many times per page: the URL can change on
-// every keystroke (the search modal keeps its query there).
+// triggers a rerender whenever navigation occurs.
 export function useSubscribedLocation(): RouterLocation;
 export function useSubscribedLocation<T>(select: (location: RouterLocation) => T): T;
 export function useSubscribedLocation<T>(select?: (location: RouterLocation) => T): RouterLocation|T {

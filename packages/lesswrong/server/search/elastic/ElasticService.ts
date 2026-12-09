@@ -45,11 +45,6 @@ interface Ranking {
   keys: string[];
 }
 
-/**
- * The empty search's ranking is the same for everyone, so it's shared for an
- * hour; its documents are fetched fresh, so one that stopped being public drops
- * out.
- */
 const emptySearchRankingCache = new LRU<string, Promise<Ranking>>({
   maxAge: 1000 * 60 * 60,
   updateAgeOnGet: false,

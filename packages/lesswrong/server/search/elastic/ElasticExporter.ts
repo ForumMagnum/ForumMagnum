@@ -18,12 +18,10 @@ import { getCollection } from "../../collections/allCollections";
 import { sleep } from "@/lib/utils/asyncUtils";
 import partition from "lodash/partition";
 
-// exportedAt comes from the database clock and the export start from this process.
 const exportClockSkewMarginMs = 60 * 1000;
 
 const maxDocumentIdBytes = 512;
 
-/** Elasticsearch rejects an empty `_id` and one longer than 512 bytes; production has a post whose `_id` is '' */
 export function isStorableDocumentId(id: string): boolean {
   return id.length > 0 && Buffer.byteLength(id) <= maxDocumentIdBytes;
 }
@@ -185,9 +183,6 @@ export class ElasticExporter {
    * it, then switching the alias. This will remove any objects that have IDs
    * not present in the postgres DB, eg to clean up search index pollution that
    * was the result of connecting a development DB to a production search index.
-   *
-   * The alias stays on the old index if the new one holds fewer documents than
-   * Postgres had when the export started.
    */
   async recreateIndex(collectionName: SearchIndexCollectionName) {
     const collection = getCollection(collectionName) as SearchIndexedCollection;
@@ -219,12 +214,6 @@ export class ElasticExporter {
     await this.switchAliasAndReexport(collectionName, aliasName, oldIndexName, newIndexName, exportStartedAt);
   }
 
-  /**
-   * Live writes go through the alias, so until the switch they land in the old
-   * index. Every document the old index received since `since` is then
-   * re-exported from Postgres through the alias, and a delete that reached only
-   * the old index is caught by dropping the documents whose rows are gone.
-   */
   private async switchAliasAndReexport(
     collectionName: SearchIndexCollectionName,
     aliasName: string,
@@ -522,7 +511,6 @@ export class ElasticExporter {
     }
   }
 
-  /** Returns how many documents were skipped because Elasticsearch can't store their ids */
   async exportCollection(collectionName: SearchIndexCollectionName, overrideAlias?: string): Promise<number> {
     const collection = getCollection(collectionName) as SearchIndexedCollection;
     const repo = this.getRepoByCollectionName(collectionName);
@@ -541,8 +529,6 @@ export class ElasticExporter {
     const batchSize = 1000;
     const totalBatches = Math.ceil(total / batchSize);
     const totalErrors: OnDropDocument<SearchDocument>[] = [];
-    // Paging by _id rather than by offset, so rows created during the export
-    // can't shift later pages and skip documents.
     let afterId: string | null = null;
     let skippedCount = 0;
     for (let i = 0; ; i++) {

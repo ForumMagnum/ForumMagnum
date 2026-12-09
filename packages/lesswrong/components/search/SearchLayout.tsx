@@ -16,7 +16,6 @@ import SearchPageFilters from './SearchPageFilters';
 import SingleUsersItem from '../form-components/SingleUsersItem';
 import type { Search, SearchFilterPanelState } from './useSearch';
 
-// A function, not a constant: Header imports this file through SearchBar and SearchModal
 const shownHeaderHeight = () => `calc(var(${HEADER_PINNED_PROPERTY}, 0) * var(--header-height))`;
 
 const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
@@ -364,7 +363,6 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
         <div className={classes.topBar}>
           <form className={classes.searchBoxRow} role="search" onSubmit={(event) => {
             event.preventDefault();
-            // Dismiss the on-screen keyboard; with a real keyboard, blurring would strand focus outside the input
             if (window.matchMedia('(pointer: coarse)').matches) inputRef.current?.blur();
           }}>
             {searchBoxStart}

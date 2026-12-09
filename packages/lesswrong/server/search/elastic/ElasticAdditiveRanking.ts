@@ -119,8 +119,6 @@ function compileHighlights(
   advanced?: CompiledQuery,
 ): Record<string, SearchHighlightField> {
   if (advanced) return query.compileHighlightFields(advanced, recall);
-  // User recall queries names on displayName.exact, and require_field_match means
-  // highlighting has to use the field the query actually targets.
   const highlights = search
     ? Object.fromEntries((config.highlight ?? []).map(name => [name === "displayName" ? `${name}.exact` : name, recall]))
     : undefined;
@@ -150,9 +148,6 @@ function compileInterpretation(input: BranchInput, relationships: RelationshipBr
     ...popularityFunctions({collectionName, config, search: matchSearch, person, eventIntent, titleWord: tokenCount === 1}),
   ];
 
-  // The recall union is a FILTER. Its title/name/relationship clauses cannot
-  // increase BM25 or unlock popularity. A zero-score fallback admits recalled
-  // documents lacking topical evidence without inventing text points.
   const inner: QueryDslQueryContainer = {function_score: {
     query: {bool: {
       should: [],

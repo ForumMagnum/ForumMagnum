@@ -20,7 +20,6 @@ export interface SearchResultsRequest {
   filters: SearchFilterState;
 }
 
-/** A relative timeframe counts back from when the search started, so every page has the same cutoff */
 interface Search {
   request: SearchResultsRequest;
   startedAt: number;
@@ -47,13 +46,11 @@ type SearchResultsMsg = Start | LoadMore | PageLoaded | PageFailed;
 
 export const hitKey = (hit: SearchBarHit) => `${hit._index}:${hit._id}`;
 
-/** A page fetched after the ranking moved (a vote, an index write) can repeat hits already shown */
 function appendNewHits(shown: SearchBarHit[], page: SearchBarHit[]): SearchBarHit[] {
   const keys = new Set(shown.map(hitKey));
   return [...shown, ...page.filter(hit => !keys.has(hitKey(hit)))];
 }
 
-/** A response to a superseded search, or to a page already answered, is dropped */
 function answersLoading(state: SearchResultsState, msg: PageLoaded | PageFailed): state is Loading {
   return state.t === "Loading" && state.search === msg.search && state.nextPage === msg.page;
 }
