@@ -44,7 +44,6 @@ export function useSupermodKeyboardCommands({
   useGlobalKeydown(
     useCallback(
       (event: KeyboardEvent) => {
-        // Don't trigger any shortcuts if a dialog or the search modal is open
         if (isDialogOpen || searchModalOpen) {
           return;
         }

@@ -34,13 +34,7 @@ export type IndexConfig = {
    * You never need to include objectID here as that is always checked separately.
    */
   fields: string[],
-  /**
-   * The document's title or name, if it has one.
-   */
   title?: string,
-  /**
-   * The document's main text, if it has one.
-   */
   body?: string,
   /**
    * The name of the field to create a match snippet from.

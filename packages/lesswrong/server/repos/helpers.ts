@@ -39,7 +39,6 @@ export const getViewablePostsSelector = (
   `;
 };
 
-/** Viewable posts that also pass the Posts search index's filters in ElasticConfig */
 export const getSearchablePostsSelector = (postsTableAlias: string) => `
   ${getViewablePostsSelector(postsTableAlias)} AND
   ${postsTableAlias}."rejected" IS NOT TRUE AND
