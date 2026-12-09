@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 import { SearchIndexCollectionName, getSearchIndexName } from '@/lib/search/searchUtil';
 import { defaultSearchFilters, SearchFilterState } from '@/lib/search/searchFilters';
 import { SetSearchPageState, useSearchPageState } from './useSearchPageState';
+import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { useSearchAnalytics, useCaptureSearchResultSelected } from './useSearchAnalytics';
 import { SearchPageNavigation, useSearchPageNavigation } from './useSearchPageNavigation';
 import { SearchBarHit, SearchResults, useSearchResults } from './useSearchResults';
@@ -67,10 +68,13 @@ export function useSearch(presentation: 'page' | 'modal'): Search {
   const filterPanel = useFilterPanel();
   const [debouncedQuery, setDebouncedQuery] = useState(state.query);
 
+  const debounceQuery = useDebouncedCallback<string>(setDebouncedQuery, {
+    rateLimitMs: queryDebounceMs, callOnLeadingEdge: false, onUnmount: "cancelPending", allowExplicitCallAfterUnmount: false,
+  });
+
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(state.query), queryDebounceMs);
-    return () => clearTimeout(timer);
-  }, [state.query]);
+    debounceQuery(state.query);
+  }, [state.query, debounceQuery]);
 
   const request = {
     indexName: indexNameForKinds(state.kinds),
