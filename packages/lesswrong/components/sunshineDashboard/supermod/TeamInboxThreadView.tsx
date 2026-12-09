@@ -47,13 +47,14 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
   actionsSection: {
     paddingBottom: 12,
     borderBottom: theme.palette.border.normal,
+    backgroundColor: theme.palette.background.paper,
     flexShrink: 0,
     overflow: 'auto',
     maxHeight: '50%',
   },
   title: {
-    margin: '6px 0 0',
-    fontSize: 15,
+    margin: '0 0 12px',
+    fontSize: 16,
     fontWeight: 500,
     lineHeight: 1.4,
     overflowWrap: 'anywhere',
@@ -62,12 +63,9 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     ...theme.typography.commentStyle,
     display: 'block',
     width: '100%',
-    marginTop: 6,
+    margin: '6px 0 12px',
     padding: 6,
     fontSize: 14,
-    color: theme.palette.text.normal,
-    backgroundColor: theme.palette.background.paper,
-    border: theme.palette.border.normal,
   },
   appealedContent: {
     display: 'flex',
@@ -94,13 +92,12 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     padding: '6px 12px',
     minWidth: 'auto',
   },
-  // Uses the section's full width and bottom edge, like a chat pane
   conversation: {
     flex: 1,
     minHeight: 0,
     display: 'flex',
     flexDirection: 'column',
-    margin: '0 -12px -12px',
+    backgroundColor: theme.palette.background.paper,
   },
   error: {
     color: theme.palette.error.main,
@@ -114,7 +111,7 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     gap: 6,
-    paddingBottom: 6,
+    padding: '6px 16px 0',
     fontSize: 13,
     color: theme.palette.grey[700],
     cursor: 'pointer',
@@ -286,7 +283,7 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
         </div>
         {error && <div className={classes.error} role="alert">{error}</div>}
       </div>
-      <div className={classes.conversation}>
+      <div className={classes.conversation} key={conversation._id}>
         <ConversationContents
           conversation={conversation}
           currentUserId={currentUser._id}
@@ -306,15 +303,14 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
   );
 };
 
-/** The user's moderator inbox conversations, one at a time, as a section of the moderation sidebar */
 const TeamInboxThreadView = ({ threads, currentUser, dispatch }: {
   threads: TeamInboxThread[];
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
   const classes = useStyles(styles);
-  // Chosen once, because answering a thread moves it behind the user's other open threads
-  const [selectedConversationId, setSelectedConversationId] = useState(() => threads[0].conversation._id);
+  // Kept by id, because answering a thread re-sorts the user's threads
+  const [selectedConversationId, setSelectedConversationId] = useState(threads[0].conversation._id);
   const thread = threads.find(({ conversation }) => conversation._id === selectedConversationId) ?? threads[0];
 
   return (

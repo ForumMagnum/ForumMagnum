@@ -7,7 +7,7 @@ import { compareReviewQueueUsers, REVIEW_GROUPS_IN_PRIORITY_ORDER } from '@/lib/
 import type { GroupEntry } from './ModerationInboxList';
 import type { TabInfo } from './ModerationTabs';
 import { DEFAULT_SIDEBAR_TAB, type SelectedSidebarTab } from './sidebarTabs';
-import { countOpenTeamInboxUsers, getTeamInboxUsers, groupTeamInboxThreadsByUser, isTeamInboxThreadOpen, mergeDoneTeamInboxThreads, sortDoneTeamInboxThreads, sortOpenTeamInboxThreads, updateTeamInboxThreadUser, type TeamInboxThread } from './teamInboxThreads';
+import { groupTeamInboxThreadsByUser, isTeamInboxThreadOpen, mergeDoneTeamInboxThreads, sortDoneTeamInboxThreads, sortOpenTeamInboxThreads, updateTeamInboxThreadUser, type TeamInboxThread } from './teamInboxThreads';
 import type { ModerationQueueSnapshot, UnloadedCounts } from './moderationQueue';
 
 export interface HistoryItem {
@@ -26,7 +26,6 @@ export interface UndoHistoryItem {
   // View context of the action, so undo can return there
   sourceTab: TabId;
   wasDetailView: boolean;
-  // An inbox user may not be in the review queue, and undo shouldn't add them to it
   wasInReviewQueue: boolean;
 };
 
@@ -107,7 +106,7 @@ export function createInitialInboxState({ queue, curationPosts, teamInboxThreads
   const groupedUsers = groupBy(queue.users, user => getUserReviewGroup(user));
   const curationNoticeCount = sumBy(curationPosts, post => post.curationNotices?.length ?? 0);
   // Only loaded items can be selected. Default to curation when it has no notices.
-  const visibleTabs = getVisibleTabsInOrder(groupedUsers, queue.users.length, queue.posts.length, queue.classifiedPosts.length, curationNoticeCount, countOpenTeamInboxUsers(teamInboxThreads), reports.length, tags.length, {});
+  const visibleTabs = getVisibleTabsInOrder(groupedUsers, queue.users.length, queue.posts.length, queue.classifiedPosts.length, curationNoticeCount, groupTeamInboxThreadsByUser(teamInboxThreads).length, reports.length, tags.length, {});
   const firstQueueTab = curationNoticeCount > 0
     ? visibleTabs.find(tab => tab.group !== 'curation' && tab.count > 0)?.group
     : undefined;
@@ -225,34 +224,26 @@ function removeAndRefocus<T extends { _id: string }>(items: T[], removedId: stri
   return { items: remainingItems, focusedId: nextFocusedItem?._id ?? null };
 }
 
-/** The users a tab lists, in order: the review queue's users, or the inbox's */
+export function getVisibleTeamInboxThreads(state: InboxState): TeamInboxThread[] {
+  return state.showDoneTeamInboxThreads
+    ? [...state.teamInboxThreads, ...state.doneTeamInboxThreads]
+    : state.teamInboxThreads;
+}
+
 function getUsersInTab(state: InboxState, tab: TabId): SunshineUsersList[] {
   if (tab === 'inbox') {
-    const { openUsers, doneUsers } = getTeamInboxUsers(state.teamInboxThreads, state.doneTeamInboxThreads);
-    const inboxUsers = state.showDoneTeamInboxThreads ? [...openUsers, ...doneUsers] : openUsers;
-    return inboxUsers.map(({ user }) => user);
+    return groupTeamInboxThreadsByUser(getVisibleTeamInboxThreads(state)).map(({ user }) => user);
   }
   return getFilteredGroups(groupBy(state.users, user => getUserReviewGroup(user)), tab).flatMap(([_, users]) => users);
 }
 
-/**
- * In the inbox tab, once the current user has no open threads left, moves on
- * to the user who took their place in the open list.
- */
+/** In the inbox tab, once the opened user has no open threads left, opens the user who took their place */
 function advancePastFinishedInboxUser(previousState: InboxState, state: InboxState): InboxState {
-  const currentUserId = state.openedUserId ?? state.focusedUserId;
+  const previousIndex = groupTeamInboxThreadsByUser(previousState.teamInboxThreads).findIndex(({ user }) => user._id === state.openedUserId);
   const openUserIds = groupTeamInboxThreadsByUser(state.teamInboxThreads).map(({ user }) => user._id);
-  if (state.activeTab !== 'inbox' || !currentUserId || openUserIds.includes(currentUserId)) return state;
-  const previousIndex = groupTeamInboxThreadsByUser(previousState.teamInboxThreads).findIndex(({ user }) => user._id === currentUserId);
-  if (previousIndex === -1) return state;
+  if (state.activeTab !== 'inbox' || previousIndex === -1 || openUserIds.some(userId => userId === state.openedUserId)) return state;
   const nextUserId = openUserIds[Math.min(previousIndex, openUserIds.length - 1)] ?? null;
-  return {
-    ...state,
-    focusedUserId: nextUserId,
-    openedUserId: state.openedUserId ? nextUserId : null,
-    focusedContentIndex: 0,
-    sidebarTab: DEFAULT_SIDEBAR_TAB,
-  };
+  return { ...state, focusedUserId: nextUserId, openedUserId: nextUserId, focusedContentIndex: 0, sidebarTab: DEFAULT_SIDEBAR_TAB };
 }
 
 export function isUserTab(tab: TabId): boolean {
@@ -276,12 +267,17 @@ export function enterTab(state: InboxState, tab: TabId): InboxState {
       return { ...unfocused, focusedPostId: state.classifiedPosts[0]?._id ?? null };
     case 'curation':
       return { ...unfocused, focusedPostId: state.curationPosts[0]?._id ?? null };
+    case 'inbox':
+      return { ...unfocused, focusedUserId: getUsersInTab(state, tab)[0]?._id ?? null };
     case 'reports':
       return { ...unfocused, focusedReportId: state.reports[0]?._id ?? null };
     case 'tags':
       return { ...unfocused, focusedTagId: state.tags[0]?._id ?? null };
-    default:
-      return { ...unfocused, focusedUserId: getUsersInTab(state, tab)[0]?._id ?? null };
+    default: {
+      const groupedUsers = groupBy(state.users, user => getUserReviewGroup(user));
+      const orderedUsers = getFilteredGroups(groupedUsers, tab).flatMap(([_, users]) => users);
+      return { ...unfocused, focusedUserId: orderedUsers[0]?._id ?? null };
+    }
   }
 }
 
@@ -322,11 +318,10 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
         clearTimeout(item.timeoutId);
       }
 
-      // A direct link may have loaded this user again while the action was pending.
-      const otherUsers = state.users.filter(user => user._id !== item.user._id);
       return {
         ...state,
-        users: item.wasInReviewQueue ? [...otherUsers, item.user] : otherUsers,
+        // A direct link may have loaded this user again while the action was pending.
+        users: [...state.users.filter(user => user._id !== item.user._id), ...(item.wasInReviewQueue ? [item.user] : [])],
         undoQueue: state.undoQueue.filter(item => item.user._id !== action.userId),
         activeTab: item.sourceTab,
         focusedUserId: item.user._id,
@@ -476,14 +471,38 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
       return enterTab(state, action.tab);
     }
 
-    case 'NEXT_USER':
+    case 'NEXT_USER': {
+      const orderedUsers = getUsersInTab(state, state.activeTab);
+
+      if (orderedUsers.length === 0) return state;
+
+      const currentId = state.openedUserId ?? state.focusedUserId;
+      const currentIndex = orderedUsers.findIndex(u => u._id === currentId);
+      const nextIndex = (currentIndex + 1) % orderedUsers.length;
+      const nextUserId = orderedUsers[nextIndex]._id;
+
+      if (state.openedUserId) {
+        return { ...state, openedUserId: nextUserId, focusedContentIndex: 0 };
+      } else {
+        return { ...state, focusedUserId: nextUserId };
+      }
+    }
+
     case 'PREV_USER': {
-      const userIds = getUsersInTab(state, state.activeTab).map(user => user._id);
-      const adjacentUserId = getAdjacentId(userIds, state.openedUserId ?? state.focusedUserId, action.type === 'NEXT_USER' ? 1 : -1);
-      if (!adjacentUserId) return state;
-      return state.openedUserId
-        ? { ...state, openedUserId: adjacentUserId, focusedContentIndex: 0 }
-        : { ...state, focusedUserId: adjacentUserId };
+      const orderedUsers = getUsersInTab(state, state.activeTab);
+
+      if (orderedUsers.length === 0) return state;
+
+      const currentId = state.openedUserId ?? state.focusedUserId;
+      const currentIndex = orderedUsers.findIndex(u => u._id === currentId);
+      const prevIndex = currentIndex <= 0 ? orderedUsers.length - 1 : currentIndex - 1;
+      const prevUserId = orderedUsers[prevIndex]._id;
+
+      if (state.openedUserId) {
+        return { ...state, openedUserId: prevUserId, focusedContentIndex: 0 };
+      } else {
+        return { ...state, focusedUserId: prevUserId };
+      }
     }
 
     case 'NEXT_TAB': {
@@ -491,7 +510,7 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
 
       const groupedUsers = groupBy(state.users, user => getUserReviewGroup(user));
       const curationNoticeCount = sumBy(state.curationPosts, p => p.curationNotices?.length ?? 0);
-      const visibleTabs = getVisibleTabsInOrder(groupedUsers, state.users.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, countOpenTeamInboxUsers(state.teamInboxThreads), state.reports.length, state.tags.length, state.unloadedCounts);
+      const visibleTabs = getVisibleTabsInOrder(groupedUsers, state.users.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, groupTeamInboxThreadsByUser(state.teamInboxThreads).length, state.reports.length, state.tags.length, state.unloadedCounts);
 
       if (visibleTabs.length === 0) return state;
 
@@ -517,7 +536,7 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
 
       const groupedUsers = groupBy(state.users, user => getUserReviewGroup(user));
       const curationNoticeCount = sumBy(state.curationPosts, p => p.curationNotices?.length ?? 0);
-      const visibleTabs = getVisibleTabsInOrder(groupedUsers, state.users.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, countOpenTeamInboxUsers(state.teamInboxThreads), state.reports.length, state.tags.length, state.unloadedCounts);
+      const visibleTabs = getVisibleTabsInOrder(groupedUsers, state.users.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, groupTeamInboxThreadsByUser(state.teamInboxThreads).length, state.reports.length, state.tags.length, state.unloadedCounts);
 
       if (visibleTabs.length === 0) return state;
 
@@ -614,14 +633,7 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
     case 'REMOVE_USER': {
       const newUsers = state.users.filter(u => u._id !== action.userId);
 
-      if (!isUserTab(state.activeTab)) {
-        return {
-          ...state,
-          users: newUsers,
-        };
-      }
-
-      if (newUsers.length === 0) {
+      if (newUsers.length === 0 && isUserTab(state.activeTab)) {
         return {
           ...state,
           users: [],
@@ -629,6 +641,13 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
           focusedUserId: null,
           openedUserId: null,
           focusedContentIndex: 0,
+        };
+      }
+
+      if (!isUserTab(state.activeTab)) {
+        return {
+          ...state,
+          users: newUsers,
         };
       }
 
@@ -732,10 +751,12 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
     }
 
     case 'SET_SHOW_DONE_THREADS': {
-      const updatedState = { ...state, showDoneTeamInboxThreads: action.show };
-      const visibleUserIds = getUsersInTab(updatedState, 'inbox').map(user => user._id);
-      const focusedUserHidden = state.activeTab === 'inbox' && !!state.focusedUserId && !visibleUserIds.includes(state.focusedUserId);
-      return focusedUserHidden ? { ...updatedState, focusedUserId: visibleUserIds[0] ?? null } : updatedState;
+      const visibleUserIds = getUsersInTab({ ...state, showDoneTeamInboxThreads: action.show }, 'inbox').map(user => user._id);
+      return {
+        ...state,
+        showDoneTeamInboxThreads: action.show,
+        focusedUserId: visibleUserIds.some(userId => userId === state.focusedUserId) ? state.focusedUserId : visibleUserIds[0] ?? null,
+      };
     }
 
     case 'FOCUS_REPORT': {

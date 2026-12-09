@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import partition from 'lodash/partition';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ModerationInboxItem from './ModerationInboxItem';
 import ModerationPostItem from './ModerationPostItem';
@@ -6,7 +7,7 @@ import CurationPostItem from './CurationPostItem';
 import TeamInboxUserItem from './TeamInboxUserItem';
 import ModerationReportItem from './ModerationReportItem';
 import ModerationTagItem from './ModerationTagItem';
-import type { TeamInboxUser } from './teamInboxThreads';
+import { groupTeamInboxThreadsByUser, isTeamInboxThreadOpen, type TeamInboxThread, type TeamInboxUser } from './teamInboxThreads';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import Loading from '@/components/vulcan-core/Loading';
@@ -121,8 +122,8 @@ const UnloadedItemsNotice = ({ unloadedCount, itemName, onLoad, loading }: {
 };
 
 const TeamInboxList = ({
-  openUsers,
-  doneUsers,
+  openThreads,
+  doneThreads,
   doneThreadsLoading,
   doneThreadsError,
   hasMoreDoneThreads,
@@ -131,9 +132,9 @@ const TeamInboxList = ({
   onToggleShowDoneThreads,
   onLoadMoreDoneThreads,
 }: {
-  openUsers: TeamInboxUser[];
+  openThreads: TeamInboxThread[];
   /** Null when done conversations aren't shown */
-  doneUsers: TeamInboxUser[] | null;
+  doneThreads: TeamInboxThread[] | null;
   doneThreadsLoading: boolean;
   doneThreadsError?: string;
   hasMoreDoneThreads: boolean;
@@ -143,10 +144,15 @@ const TeamInboxList = ({
   onLoadMoreDoneThreads: () => void;
 }) => {
   const classes = useStyles(styles);
-  const renderUser = (inboxUser: TeamInboxUser) => (
+  const [openUsers, doneUsers] = partition(
+    groupTeamInboxThreadsByUser([...openThreads, ...(doneThreads ?? [])]),
+    ({ threads }) => threads.some(isTeamInboxThreadOpen),
+  );
+  const renderUser = (inboxUser: TeamInboxUser, isDone: boolean) => (
     <TeamInboxUserItem
       key={inboxUser.user._id}
       inboxUser={inboxUser}
+      isDone={isDone}
       isFocused={inboxUser.user._id === focusedUserId}
       onOpen={() => onOpenUser(inboxUser.user._id)}
     />
@@ -156,7 +162,7 @@ const TeamInboxList = ({
       <label className={classes.showDoneLabel}>
         <Checkbox
           className={classes.showDoneCheckbox}
-          checked={!!doneUsers}
+          checked={!!doneThreads}
           onChange={onToggleShowDoneThreads}
           disableRipple
         />
@@ -165,10 +171,10 @@ const TeamInboxList = ({
     </div>
     <div className={classNames(classes.scrollContainer, classes.inboxScrollContainer)}>
       {openUsers.length === 0 && <div className={classes.inboxEmpty}>No conversations waiting on moderators</div>}
-      {openUsers.map(renderUser)}
-      {doneUsers && <>
+      {openUsers.map(inboxUser => renderUser(inboxUser, false))}
+      {doneThreads && <>
         <div className={classes.doneDivider}>Done</div>
-        {doneUsers.map(renderUser)}
+        {doneUsers.map(inboxUser => renderUser(inboxUser, true))}
         {doneThreadsLoading && <Loading />}
         {doneThreadsError && <div className={classes.inboxEmpty} role="alert">
           <div>Unable to load done conversations: {doneThreadsError}</div>
@@ -186,8 +192,8 @@ const ModerationInboxList = ({
   userGroups,
   posts,
   curationPosts,
-  teamInboxUsers,
-  doneTeamInboxUsers,
+  teamInboxThreads,
+  doneTeamInboxThreads,
   doneTeamInboxThreadsLoading,
   doneTeamInboxThreadsError,
   hasMoreDoneTeamInboxThreads,
@@ -212,8 +218,8 @@ const ModerationInboxList = ({
   userGroups: GroupEntry[];
   posts: SunshinePostsList[];
   curationPosts: SunshineCurationPostsListItem[];
-  teamInboxUsers: TeamInboxUser[];
-  doneTeamInboxUsers: TeamInboxUser[] | null;
+  teamInboxThreads: TeamInboxThread[];
+  doneTeamInboxThreads: TeamInboxThread[] | null;
   doneTeamInboxThreadsLoading: boolean;
   doneTeamInboxThreadsError?: string;
   hasMoreDoneTeamInboxThreads: boolean;
@@ -243,8 +249,8 @@ const ModerationInboxList = ({
     <div className={classes.root}>
       {activeTab === 'inbox' ? (
         <TeamInboxList
-          openUsers={teamInboxUsers}
-          doneUsers={doneTeamInboxUsers}
+          openThreads={teamInboxThreads}
+          doneThreads={doneTeamInboxThreads}
           doneThreadsLoading={doneTeamInboxThreadsLoading}
           doneThreadsError={doneTeamInboxThreadsError}
           hasMoreDoneThreads={hasMoreDoneTeamInboxThreads}

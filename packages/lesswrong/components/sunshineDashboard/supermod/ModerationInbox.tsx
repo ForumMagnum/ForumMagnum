@@ -39,7 +39,7 @@ import ModerationReportView from './ModerationReportView';
 import ModerationReportKeyboardHandler from './ModerationReportKeyboardHandler';
 import ModerationTagView from './ModerationTagView';
 import ModerationTagKeyboardHandler from './ModerationTagKeyboardHandler';
-import { countOpenTeamInboxUsers, getTeamInboxThreads, getTeamInboxUsers, groupTeamInboxThreadsByUser, type TeamInboxThread } from './teamInboxThreads';
+import { getTeamInboxThreads, groupTeamInboxThreadsByUser, type TeamInboxThread } from './teamInboxThreads';
 import { hideScrollBars } from '@/themes/styleUtils';
 import { ConcurrentModeratorChangesContext, useConcurrentModeratorChanges } from './useConcurrentModeratorChanges';
 import { breakpoints } from '@/lib/breakpoints';
@@ -356,18 +356,13 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     }, { replace: true, skipRouter: true });
   }, [urlUserId, pathname, state.openedUserId, navigate]);
 
-  const { openUsers: teamInboxUsers, doneUsers: doneTeamInboxUsers } = useMemo(
-    () => getTeamInboxUsers(state.teamInboxThreads, state.doneTeamInboxThreads),
+  const allTeamInboxUsers = useMemo(
+    () => groupTeamInboxThreadsByUser([...state.teamInboxThreads, ...state.doneTeamInboxThreads]),
     [state.teamInboxThreads, state.doneTeamInboxThreads]
   );
-  const allTeamInboxUsers = useMemo(
-    () => [...teamInboxUsers, ...doneTeamInboxUsers].map(({ user }) => user),
-    [teamInboxUsers, doneTeamInboxUsers]
-  );
 
-  const needsDirectUser = !!state.openedUserId
-    && !state.users.some(user => user._id === state.openedUserId)
-    && !allTeamInboxUsers.some(user => user._id === state.openedUserId);
+  const needsDirectUser = !!state.openedUserId && !state.users.some(user => user._id === state.openedUserId)
+    && !allTeamInboxUsers.some(({ user }) => user._id === state.openedUserId);
   const directUserResult = useQuery(SingleUserSupermodQuery, {
     variables: { documentId: state.openedUserId },
     skip: !needsDirectUser,
@@ -398,28 +393,27 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const curationNoticeCount = useMemo(() => sumBy(state.curationPosts, p => p.curationNotices?.length ?? 0), [state.curationPosts]);
 
   const visibleTabs = useMemo(
-    (): TabInfo[] => getVisibleTabsInOrder(groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, countOpenTeamInboxUsers(state.teamInboxThreads), state.reports.length, state.tags.length, state.unloadedCounts),
+    (): TabInfo[] => getVisibleTabsInOrder(groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, groupTeamInboxThreadsByUser(state.teamInboxThreads).length, state.reports.length, state.tags.length, state.unloadedCounts),
     [groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, state.teamInboxThreads, state.reports.length, state.tags.length, state.unloadedCounts]
   );
 
-  // Users in the inbox tab may not be in the review queue
-  const findUser = useCallback((userId: string | null) => {
-    if (!userId) return null;
-    return allOrderedUsers.find(u => u._id === userId) ?? allTeamInboxUsers.find(u => u._id === userId) ?? null;
-  }, [allOrderedUsers, allTeamInboxUsers]);
-
-  const openedUser = useMemo(() => findUser(state.openedUserId), [findUser, state.openedUserId]);
-
-  const sidebarUser = useMemo(
-    () => findUser(state.openedUserId ?? state.focusedUserId),
-    [findUser, state.openedUserId, state.focusedUserId]
+  const selectableUsers = useMemo(
+    () => [...allOrderedUsers, ...allTeamInboxUsers.map(({ user }) => user)],
+    [allOrderedUsers, allTeamInboxUsers]
   );
 
-  // Includes done threads, so a conversation stays shown after a moderator replies
-  const openedUserInboxThreads = useMemo(() => {
-    return groupTeamInboxThreadsByUser([...state.teamInboxThreads, ...state.doneTeamInboxThreads])
-      .find(({ user }) => user._id === state.openedUserId)?.threads ?? [];
-  }, [state.openedUserId, state.teamInboxThreads, state.doneTeamInboxThreads]);
+  const openedUser = useMemo(() => {
+    if (!state.openedUserId) return null;
+    return selectableUsers.find(u => u._id === state.openedUserId) ?? null;
+  }, [state.openedUserId, selectableUsers]);
+
+  const sidebarUser = useMemo(() => {
+    if (state.openedUserId) return openedUser;
+    if (state.focusedUserId) {
+      return selectableUsers.find(u => u._id === state.focusedUserId) ?? null;
+    }
+    return null;
+  }, [openedUser, state.openedUserId, state.focusedUserId, selectableUsers]);
 
   const focusedPost = useMemo(() => {
     if (!state.focusedPostId) return null;
@@ -516,7 +510,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     // Remove the current user (either opened or focused) from the queue and add to undo queue
     const userIdToRemove = state.openedUserId ?? state.focusedUserId;
     if (userIdToRemove) {
-      const user = findUser(userIdToRemove);
+      const user = selectableUsers.find(u => u._id === userIdToRemove);
       if (user) {
         const now = Date.now();
         
@@ -543,7 +537,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         dispatch({ type: 'REMOVE_USER', userId: userIdToRemove });
       }
     }
-  }, [state.openedUserId, state.focusedUserId, state.activeTab, state.users, findUser]);
+  }, [state.openedUserId, state.focusedUserId, state.activeTab, state.users, selectableUsers]);
 
   const isPostsTab = state.activeTab === 'posts' || state.activeTab === 'classifiedPosts';
   const isCurationTab = state.activeTab === 'curation';
@@ -560,7 +554,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const hasFocusedDetailItem = !!tabHasFocusedDetailItem[state.activeTab];
   const showMobileDetail = !!state.openedUserId || (mobileDetailOpen && hasFocusedDetailItem && !isUserTab(state.activeTab));
 
-  const { posts: userPosts, comments: userComments, loading: userContentLoading } = useModeratedUserContents(openedUser?._id ?? '');
+  const { posts: userPosts, comments: userComments } = useModeratedUserContents(openedUser?._id ?? '');
 
   const showDetailPanel = !openedUser && (isPostsTab || isReportsTab || isTagsTab || isCurationTab);
 
@@ -672,8 +666,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               comments={userComments}
               focusedContentIndex={state.focusedContentIndex}
               runningLlmCheckId={state.runningLlmCheckId}
-              contentLoading={userContentLoading}
-              inboxThreads={openedUserInboxThreads}
+              inboxThreads={allTeamInboxUsers.find(({ user }) => user._id === openedUser._id)?.threads ?? []}
               sidebarTab={state.sidebarTab}
               addToUndoQueue={addToUndoQueue}
               dispatch={dispatch}
@@ -698,8 +691,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
                   userGroups={filteredGroups}
                   posts={state.activeTab === 'classifiedPosts' ? state.classifiedPosts : state.posts}
                   curationPosts={state.curationPosts}
-                  teamInboxUsers={teamInboxUsers}
-                  doneTeamInboxUsers={state.showDoneTeamInboxThreads ? doneTeamInboxUsers : null}
+                  teamInboxThreads={state.teamInboxThreads}
+                  doneTeamInboxThreads={state.showDoneTeamInboxThreads ? state.doneTeamInboxThreads : null}
                   doneTeamInboxThreadsLoading={doneThreadsLoading}
                   doneTeamInboxThreadsError={doneThreadsError?.message}
                   hasMoreDoneTeamInboxThreads={hasMoreDoneThreads}

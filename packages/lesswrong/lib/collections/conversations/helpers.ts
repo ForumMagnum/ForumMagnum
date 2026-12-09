@@ -58,7 +58,6 @@ export const userCanStartConversations = (user: DbUser|UsersCurrent) => {
   return true
 }
 
-/** Whether a user answers moderator conversations on the team's behalf, rather than being the person moderators are talking to */
 export const isTeamInboxStaff = (user: PermissionableUser|DbUser|null, teamAccountId: string|null): boolean => {
   return userIsAdminOrMod(user) || (!!user && user._id === teamAccountId);
 }

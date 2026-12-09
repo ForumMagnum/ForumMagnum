@@ -24,8 +24,7 @@ const styles = defineStyles('ModerationSidebar', (theme: ThemeType) => ({
       flex: '1 1 0',
     },
   },
-  // Expanded sections fill space, so this leaves the inbox conversation and
-  // any composer the moderator opens (e.g. the reject composer, with R)
+  // Sections the moderator expands also fill space, so they stay visible
   inboxOnly: {
     [`& ${SECTION_SELECTOR}:not(${FILLS_SPACE_SELECTOR})`]: {
       display: 'none',
