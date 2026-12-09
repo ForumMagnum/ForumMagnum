@@ -2947,8 +2947,7 @@ type Conversation {
   archivedByIds: [String!]!
   archivedBy: [User!]!
   latestMessage: Message
-  rejectedPosts: [Post!]
-  rejectedComments: [Comment!]
+  nonStaffParticipants: [User!]
   rejectionAppeal: RejectionAppeal
   hasUnreadMessages: Boolean
 }

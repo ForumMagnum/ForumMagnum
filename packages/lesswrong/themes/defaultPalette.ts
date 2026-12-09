@@ -205,6 +205,7 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
     error: "#9b5e5e",
     error2: "#E04E4B",
     warning: "light-dark(#832013,#FFF7E6)",
+    amber: "light-dark(#8a5a00,#e0a526)",
     red: "#ff0000",
     alwaysWhite: "#fff",
     alwaysBlack: "#000",

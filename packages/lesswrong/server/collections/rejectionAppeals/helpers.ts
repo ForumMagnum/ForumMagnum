@@ -1,4 +1,5 @@
-import { userIsAdminOrMod, userOwns } from "@/lib/vulcan-users/permissions";
+import { userOwns } from "@/lib/vulcan-users/permissions";
+import { isTeamInboxStaff } from "@/lib/collections/conversations/helpers";
 import { getReasonIdsMatchingRejection } from "@/lib/collections/rejectionAppeals/appealReasons";
 import { makeAbsolute } from "@/lib/vulcan-lib/utils";
 import { isTeamInboxConversation, sendMessageAs } from "@/server/utils/teamInbox";
@@ -58,7 +59,7 @@ export async function sendAppealLinkReplyIfFirstReply(message: DbMessage, contex
   if (!conversation || !await isTeamInboxConversation(conversation, context)) return;
 
   const sender = await loaders.Users.load(message.userId);
-  if (userIsAdminOrMod(sender) || message.userId === await getAdminTeamAccountId(context)) return;
+  if (isTeamInboxStaff(sender, await getAdminTeamAccountId(context))) return;
 
   const senderMessageCount = await Messages.find({ conversationId: conversation._id, userId: message.userId }).count();
   if (senderMessageCount > 1) return;
