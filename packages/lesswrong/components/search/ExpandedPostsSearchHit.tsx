@@ -1,11 +1,10 @@
 import React from 'react';
 import type { Hit } from 'react-instantsearch-core';
-import { Snippet } from 'react-instantsearch-dom';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import FormatDate from "../common/FormatDate";
 import UserNameDeleted from "../users/UserNameDeleted";
 import SearchResultRow from "./SearchResultRow";
-import SearchHighlight from "./SearchHighlight";
+import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
@@ -76,7 +75,7 @@ const ExpandedPostsSearchHit = ({hit, icon, compact}: {
       <FormatDate date={post.postedAt} />
     </div>
     <div className={classes.snippet}>
-      <Snippet className={classes.snippet} attribute="body" hit={post} tagName="mark" />
+      <SearchSnippet className={classes.snippet} attribute="body" hit={hit} />
     </div>
   </SearchResultRow>
 }

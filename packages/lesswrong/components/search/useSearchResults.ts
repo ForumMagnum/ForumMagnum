@@ -3,6 +3,7 @@ import stringify from "json-stringify-deterministic";
 import { getSearchClient } from "@/lib/search/searchUtil";
 import { isAF } from "@/lib/instanceSettings";
 import { SearchFilterState, searchFiltersToParams } from "@/lib/search/searchFilters";
+import { searchHighlightTags } from "./SearchHighlight";
 
 const pageSize = 20;
 const maxResults = 10000;
@@ -95,8 +96,7 @@ async function fetchPage(search: Search, page: number): Promise<PageLoaded | Pag
           query,
           page,
           hitsPerPage: pageSize,
-          highlightPreTag: "<ais-highlight-0000000000>",
-          highlightPostTag: "</ais-highlight-0000000000>",
+          ...searchHighlightTags,
           ...searchFiltersToParams(filters, startedAt, isAF()),
         },
       }]);

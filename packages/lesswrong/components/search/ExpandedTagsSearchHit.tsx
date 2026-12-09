@@ -1,11 +1,10 @@
 import React from 'react';
 import type { Hit } from 'react-instantsearch-core';
-import { Snippet } from 'react-instantsearch-dom';
 import { cloudinaryCloudName } from '@/lib/instanceSettings';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { useThemeColor } from '../themes/useTheme';
 import SearchResultRow from "./SearchResultRow";
-import SearchHighlight from "./SearchHighlight";
+import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
@@ -81,7 +80,7 @@ const ExpandedTagsSearchHit = ({hit, icon, compact}: {
         <span>{tag.postCount ?? 0} post{tag.postCount === 1 ? '' : 's'}</span>
       </div>
       <div className={classes.snippet}>
-        <Snippet className={classes.snippet} attribute="description" hit={tag} tagName="mark" />
+        <SearchSnippet className={classes.snippet} attribute="description" hit={hit} />
       </div>
     </div>
   </SearchResultRow>

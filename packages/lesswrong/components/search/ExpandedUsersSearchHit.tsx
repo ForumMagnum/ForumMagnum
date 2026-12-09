@@ -1,12 +1,11 @@
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
 import React from 'react';
 import type { Hit } from 'react-instantsearch-core';
-import { Snippet } from 'react-instantsearch-dom';
 import LocationIcon from '@/lib/vendor/@material-ui/icons/src/LocationOn'
 import FormatDate from "../common/FormatDate";
 import ForumIcon from "../common/ForumIcon";
 import SearchResultRow from "./SearchResultRow";
-import SearchHighlight from "./SearchHighlight";
+import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -93,7 +92,7 @@ const ExpandedUsersSearchHit = ({hit, icon, compact}: {
           {user.jobTitle} {user.organization ? `@ ${user.organization}` : ''}
         </div>}
         <div className={classes.snippet}>
-          <Snippet className={classes.snippet} attribute="bio" hit={user} tagName="mark" />
+          <SearchSnippet className={classes.snippet} attribute="bio" hit={hit} />
         </div>
       </div>
     </div>

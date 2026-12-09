@@ -3,8 +3,7 @@ import React, { useRef } from 'react';
 import classNames from 'classnames';
 import ChevronDoubleRightIcon from '@heroicons/react/20/solid/ChevronDoubleRightIcon';
 import { usePathname } from 'next/navigation';
-import { InstantSearch } from '@/lib/utils/componentsWithChildren';
-import { getSearchClient, getSearchIndexName, isSearchEnabled } from '@/lib/search/searchUtil';
+import { isSearchEnabled } from '@/lib/search/searchUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
@@ -362,47 +361,45 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
   const scrollRoot = isModal ? (isDesktop ? layoutRef : rootRef) : null;
 
   return <div key={pathname} ref={rootRef} className={classNames(classes.root, {[classes.modal]: isModal, [classes.filtersClosed]: !search.filterPanel.open})}>
-    <InstantSearch indexName={getSearchIndexName("Posts")} searchClient={getSearchClient({emptyStringSearchResults: "empty"})}>
-      <div ref={layoutRef} className={classes.layout}>
-        <SearchPageFilters search={search} className={classes.sidebar} />
-        <div className={classes.results} {...search.navigation.handlers}>
-          <div className={classes.topBar}>
-            <form className={classes.searchBoxRow} role="search" onSubmit={(event) => {
-              event.preventDefault();
-              // Dismiss the on-screen keyboard; with a real keyboard, blurring would strand focus outside the input
-              if (window.matchMedia('(pointer: coarse)').matches) inputRef.current?.blur();
-            }}>
-              {searchBoxStart}
-              <div className={classes.searchInputArea}>
-                <ForumIcon icon="Search" className={classes.searchIcon} />
-                <SearchQueryInput
-                  ref={inputRef}
-                  type="search"
-                  className={classes.input}
-                  aria-label="Search"
-                  placeholder="Search"
-                  autoComplete="off"
-                  autoFocus={autoFocus}
-                  value={state.query}
-                  onChange={(query) => setState(previous => ({...previous, query}))}
-                />
-                {!!state.filters.authorIds.length && <div className={classes.authorPills} role="group" aria-label="Selected authors">
-                  {state.filters.authorIds.map(userId => <SingleUsersItem variant="search" key={userId} userId={userId} removeItem={search.removeAuthor} />)}
-                </div>}
-              </div>
-              {searchBoxEnd}
-            </form>
-            <SearchKindBar
-              className={classes.kinds}
-              enabled={state.kinds}
-              onClear={() => setState(previous => ({...previous, kinds: []}))}
-              onToggle={(type) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}))}
-            />
-            {!isDesktop && <SearchFilterTab panel={search.filterPanel} presentation="page" />}
-          </div>
-          <SearchPageResults search={search} compact={isModal} scrollRoot={scrollRoot} />
+    <div ref={layoutRef} className={classes.layout}>
+      <SearchPageFilters search={search} className={classes.sidebar} />
+      <div className={classes.results} {...search.navigation.handlers}>
+        <div className={classes.topBar}>
+          <form className={classes.searchBoxRow} role="search" onSubmit={(event) => {
+            event.preventDefault();
+            // Dismiss the on-screen keyboard; with a real keyboard, blurring would strand focus outside the input
+            if (window.matchMedia('(pointer: coarse)').matches) inputRef.current?.blur();
+          }}>
+            {searchBoxStart}
+            <div className={classes.searchInputArea}>
+              <ForumIcon icon="Search" className={classes.searchIcon} />
+              <SearchQueryInput
+                ref={inputRef}
+                type="search"
+                className={classes.input}
+                aria-label="Search"
+                placeholder="Search"
+                autoComplete="off"
+                autoFocus={autoFocus}
+                value={state.query}
+                onChange={(query) => setState(previous => ({...previous, query}))}
+              />
+              {!!state.filters.authorIds.length && <div className={classes.authorPills} role="group" aria-label="Selected authors">
+                {state.filters.authorIds.map(userId => <SingleUsersItem variant="search" key={userId} userId={userId} removeItem={search.removeAuthor} />)}
+              </div>}
+            </div>
+            {searchBoxEnd}
+          </form>
+          <SearchKindBar
+            className={classes.kinds}
+            enabled={state.kinds}
+            onClear={() => setState(previous => ({...previous, kinds: []}))}
+            onToggle={(type) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}))}
+          />
+          {!isDesktop && <SearchFilterTab panel={search.filterPanel} presentation="page" />}
         </div>
+        <SearchPageResults search={search} compact={isModal} scrollRoot={scrollRoot} />
       </div>
-    </InstantSearch>
+    </div>
   </div>;
 }

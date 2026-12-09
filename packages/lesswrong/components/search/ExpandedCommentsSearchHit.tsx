@@ -1,13 +1,12 @@
 import React from 'react';
 import type { Hit } from 'react-instantsearch-core';
-import { Snippet } from 'react-instantsearch-dom';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import { tagGetCommentLink } from '../../lib/collections/tags/helpers';
 import TagIcon from '@/lib/vendor/@material-ui/icons/src/LocalOffer';
 import FormatDate from "../common/FormatDate";
 import UserNameDeleted from "../users/UserNameDeleted";
 import SearchResultRow from "./SearchResultRow";
-import SearchHighlight from "./SearchHighlight";
+import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -97,7 +96,7 @@ const ExpandedCommentsSearchHit = ({hit, icon, compact}: {
         <FormatDate date={comment.createdAt} />
       </div>
       <div className={classes.snippet}>
-        <Snippet className={classes.snippet} attribute="body" hit={comment} tagName="mark" />
+        <SearchSnippet className={classes.snippet} attribute="body" hit={hit} />
       </div>
     </div>
   </SearchResultRow>
