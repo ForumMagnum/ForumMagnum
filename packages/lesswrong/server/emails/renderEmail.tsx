@@ -1,4 +1,3 @@
-import { htmlToText } from 'html-to-text';
 import { sendMailgunEmail } from './sendEmail';
 import React from 'react';
 import { getUserEmail, userEmailAddressIsVerified} from '../../lib/collections/users/helpers';
@@ -9,7 +8,7 @@ import { computeContextFromUser } from '../vulcan-lib/apollo-server/context';
 import { emailTokenTypesByName } from '../emails/emailTokens';
 import { captureException } from '@/lib/sentryWrapper';
 import { isE2E } from '../../lib/executionEnvironment';
-import { cheerioParse } from '../utils/htmlUtil';
+import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
 import { getSiteUrl } from '@/lib/vulcan-lib/utils';
 import { createLWEvent } from '../collections/lwevents/mutations';
 import { createAnonymousContext } from '../vulcan-lib/createContexts';
@@ -24,6 +23,8 @@ import { prerenderToNodeStream } from 'react-dom/static';
 import { EmailContextType } from '../emailComponents/emailContext';
 import { generateEmailStylesheet } from '@/lib/styleHelpers';
 import { compileEmailTailwind } from './emailTailwind';
+import { replaceMathWithImages } from './mathImages';
+import { htmlToMarkdown } from '../editor/conversionUtils';
 
 export interface RenderedEmail {
   user: DbUser | null,
@@ -32,10 +33,10 @@ export interface RenderedEmail {
   subject: string,
   html: string,
   text: string,
+  footerRecommendationPostIds: string[],
 }
 
-// How many characters to wrap the plain-text version of the email to
-const plainTextWordWrap = 80;
+type BodyLogSummarizer = (email: RenderedEmail) => Record<string, unknown>;
 
 // Doctype string at the header of HTML emails
 const emailDoctype = '<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">';
@@ -144,7 +145,7 @@ export async function renderToString(component: React.ReactNode) {
 //     limited and inconsistent subset is supported by mail clients
 //
 
-export async function generateEmail({user, to, from, subject, bodyComponent, boilerplateGenerator=addEmailBoilerplate, utmParams, emailContext}: {
+export async function generateEmail({user, to, from, subject, bodyComponent, boilerplateGenerator=addEmailBoilerplate, utmParams, emailContext, mathImageSiteUrl}: {
   user: DbUser | null,
   to: string,
   from?: string,
@@ -153,6 +154,7 @@ export async function generateEmail({user, to, from, subject, bodyComponent, boi
   boilerplateGenerator?: (props: {css: string, title: string, body: string, forumType: ForumTypeString}) => string,
   utmParams?: Partial<Record<UtmParam, string>>;
   emailContext: EmailContextType,
+  mathImageSiteUrl?: string,
 }): Promise<RenderedEmail>
 {
   if (!subject) throw new Error("Missing required argument: subject");
@@ -186,16 +188,14 @@ export async function generateEmail({user, to, from, subject, bodyComponent, boi
   // Find any relative links, and convert them to absolute
   const htmlWithAbsoluteUrls = makeAllUrlsAbsolute(html, getSiteUrl(theme.forumType));
   const htmlWithUtmParams = utmifyForumBacklinks({ html: htmlWithAbsoluteUrls, utmParams, siteUrl: getSiteUrl(theme.forumType) });
+  const htmlWithMathImages = replaceMathWithImages(htmlWithUtmParams, mathImageSiteUrl ?? getSiteUrl(theme.forumType));
   
   // Since emails can't use <style> tags, only inline styles, use the Juice
   // library to convert accordingly.
   const { default: Juice } = await import('juice');
-  const inlinedHTML = Juice(htmlWithUtmParams, { preserveMediaQueries: true });
+  const inlinedHTML = Juice(htmlWithMathImages, { preserveMediaQueries: true });
   
-  // Generate a plain-text representation, based on the React representation
-  const plaintext = htmlToText(htmlWithUtmParams, {
-    wordwrap: plainTextWordWrap
-  });
+  const plaintext = emailHtmlToMarkdown(htmlWithUtmParams);
   
   const fromAddress = from || (process.env.private_defaultEmail ?? "hello@world.com")
   if (!fromAddress) {
@@ -215,10 +215,11 @@ export async function generateEmail({user, to, from, subject, bodyComponent, boi
     subject: taggedSubject,
     html: emailDoctype + inlinedHTML,
     text: plaintext,
+    footerRecommendationPostIds: emailContext.footerRecommendationPostIds,
   }
 }
 
-export async function createEmailContext(user: DbUser|null, forumTypeOrContext: ForumTypeString | ResolverContext) {
+export async function createEmailContext(user: DbUser|null, forumTypeOrContext: ForumTypeString | ResolverContext): Promise<EmailContextType> {
   const resolverContextWithDefault = typeof forumTypeOrContext === "string"
     ? computeContextFromUser({ user, isSSR: false, forumType: forumTypeOrContext })
     : forumTypeOrContext;
@@ -228,6 +229,7 @@ export async function createEmailContext(user: DbUser|null, forumTypeOrContext: 
     resolverContext: resolverContextWithDefault,
     stylesUsed: new Set<StyleDefinition<string, string>>(),
     currentUser: currentUser.data?.currentUser ?? null,
+    footerRecommendationPostIds: [],
   };
 }
 
@@ -241,6 +243,7 @@ export const wrapAndRenderEmail = async ({
   forumType,
   backgroundColor,
   includeUnsubscribeFooter = true,
+  mathImageSiteUrl,
 }: {
   forumType: ForumTypeString;
   user: DbUser | null;
@@ -251,6 +254,7 @@ export const wrapAndRenderEmail = async ({
   utmParams?: Partial<Record<UtmParam, string>>;
   backgroundColor?: string;
   includeUnsubscribeFooter?: boolean;
+  mathImageSiteUrl?: string;
 }): Promise<RenderedEmail> => {
   const emailContext = await createEmailContext(user, forumType);
   const unsubscribeAllLink = user && includeUnsubscribeFooter
@@ -271,7 +275,8 @@ export const wrapAndRenderEmail = async ({
       {body(emailContext)}
     </EmailWrapper>,
     emailContext,
-    utmParams
+    utmParams,
+    mathImageSiteUrl,
   });
 }
 
@@ -286,6 +291,7 @@ export const wrapAndSendEmail = async ({
   forumType,
   backgroundColor,
   includeUnsubscribeFooter,
+  summarizeBodyForLog,
 }: {
   forumType: ForumTypeString;
   user: DbUser | null;
@@ -297,6 +303,11 @@ export const wrapAndSendEmail = async ({
   utmParams?: Partial<Record<UtmParam, string>>;
   backgroundColor?: string;
   includeUnsubscribeFooter?: boolean;
+  /**
+   * The emailSent event stores this in place of the email's html and text. For
+   * high-volume emails whose bodies are too large to store for every recipient.
+   */
+  summarizeBodyForLog?: BodyLogSummarizer;
 }): Promise<boolean> => {
   if (isE2E) {
     return true;
@@ -315,7 +326,7 @@ export const wrapAndSendEmail = async ({
   try {
     const email = await wrapAndRenderEmail({ user, to: destinationAddress, from, subject, body, utmParams, forumType, backgroundColor, includeUnsubscribeFooter });
     const succeeded = await sendEmail(email);
-    backgroundTask(logSentEmail(email, user, {succeeded}, forumType));
+    backgroundTask(logSentEmail(email, user, {succeeded}, forumType, summarizeBodyForLog));
     return succeeded;
   } catch(e) {
     // eslint-disable-next-line no-console
@@ -347,14 +358,14 @@ async function sendEmail(renderedEmail: RenderedEmail): Promise<boolean>
   }
 }
 
-async function logSentEmail(renderedEmail: RenderedEmail, user: DbUser | null, additionalFields: any, forumType: ForumTypeString) {
-  // Remove the html, which is very large and bloats LWEvents
-  // We still have the text content of the email, which is sufficient for email history
-  const { html, ...emailFields } = renderedEmail;
+async function logSentEmail(renderedEmail: RenderedEmail, user: DbUser | null, additionalFields: any, forumType: ForumTypeString, summarizeBodyForLog?: BodyLogSummarizer) {
+  const { html, text, footerRecommendationPostIds, ...emailFields } = renderedEmail;
+  const loggedBody = summarizeBodyForLog ? summarizeBodyForLog(renderedEmail) : { html, text };
 
   // Replace user (object reference) in renderedEmail so we can log it in LWEvents
   const emailJson = {
     ...emailFields,
+    ...loggedBody,
     user: user?._id,
   };
   // Log in LWEvents table
@@ -385,6 +396,22 @@ function reasonUserCantReceiveEmails(user: DbUser): string|null
     return "Setting 'Do not send me any emails' is checked";
   
   return null;
+}
+
+/**
+ * The plain-text part of an email is the markdown of its HTML body, using the
+ * same conversion as the markdown API. Layout tables (marked with
+ * role="presentation") are flattened first, since otherwise they would become
+ * markdown tables with the whole email collapsed into their cells.
+ */
+function emailHtmlToMarkdown(html: string): string {
+  const $ = cheerioParseDocument(html);
+  $('table[role="presentation"]').each((_, table) => {
+    const rows = $(table).children('thead, tbody, tfoot').children('tr').add($(table).children('tr'));
+    const cellBlocks = rows.children('td, th').toArray().flatMap((cell) => $('<div></div>').append($(cell).contents()).toArray());
+    $(table).replaceWith(cellBlocks);
+  });
+  return htmlToMarkdown($('body').html() ?? '');
 }
 
 function makeAllUrlsAbsolute(html: string, relativeTo: string): string {

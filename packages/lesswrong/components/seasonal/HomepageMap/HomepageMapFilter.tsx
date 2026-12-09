@@ -17,6 +17,7 @@ import LWTooltip from "../../common/LWTooltip";
 import SimpleDivider from "../../widgets/SimpleDivider";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('HomepageMapFilter', (theme: ThemeType) => ({
   section: {
@@ -24,7 +25,7 @@ const styles = defineStyles('HomepageMapFilter', (theme: ThemeType) => ({
     alignItems: "center",
     padding: '8px 16px',
     ...theme.typography.body2,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'inline-block',
       flexGrow: 1,
       padding: '8px 22px'

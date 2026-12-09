@@ -219,15 +219,15 @@ export const redirects = [
     permanent: true
   }, {
     source: "/reviewVoting",
-    destination: "/reviewVoting/2024",
+    destination: "/reviewVoting/2025",
     permanent: true
   }, {
     source: "/reviewQuickPage",
-    destination: "/quickReview/2024",
+    destination: "/quickReview/2025",
     permanent: true
   }, {
     source: "/quickReview",
-    destination: "/quickReview/2024",
+    destination: "/quickReview/2025",
     permanent: true
   }, {
     source: "/tagVoting",
@@ -235,7 +235,7 @@ export const redirects = [
     permanent: true
   }, {
     source: "/nominatePosts",
-    destination: "/nominatePosts/2024",
+    destination: "/nominatePosts/2025",
     permanent: true
   }, {
     source: "/tag/create",
@@ -335,15 +335,15 @@ export const redirects = [
     permanent: true
   }, {
     source: "/nominations",
-    destination: "/reviewVoting/2024",
+    destination: "/reviewVoting/2025",
     permanent: true
   }, {
     source: "/reviews",
-    destination: "/reviews/2024",
+    destination: "/reviews/2025",
     permanent: true
   }, {
     source: "/reviewAdmin",
-    destination: "/reviewAdmin/2024",
+    destination: "/reviewAdmin/2025",
     permanent: true
   }, {
     source: "/user/:slug/overview",
@@ -402,7 +402,7 @@ export const redirects = [
     permanent: true
   }, {
     source: "/featured",
-    destination: "/allPosts?filter=curated&view=new&timeframe=allTime",
+    destination: "/allPosts?filter=curated&timeframe=allTime",
     permanent: true
   }, {
     source: "/recentComments",

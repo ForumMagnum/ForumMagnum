@@ -43,6 +43,18 @@ CREATE TABLE "AiDigestIssues" (
 -- Index "idx_AiDigestIssues_recipientId_createdAt"
 CREATE INDEX IF NOT EXISTS "idx_AiDigestIssues_recipientId_createdAt" ON "AiDigestIssues" USING btree ("recipientId", "createdAt");
 
+-- Table "AiDigestItemClicks"
+CREATE TABLE "AiDigestItemClicks" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "issueId" VARCHAR(27) NOT NULL,
+  "sectionKind" TEXT NOT NULL,
+  "itemIndex" INTEGER NOT NULL
+);
+
+-- Index "idx_AiDigestItemClicks_issueId_sectionKind_itemIndex"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_AiDigestItemClicks_issueId_sectionKind_itemIndex" ON "AiDigestItemClicks" USING btree ("issueId", "sectionKind", "itemIndex");
+
 -- Table "AiDigestSchedules"
 CREATE TABLE "AiDigestSchedules" (
   _id VARCHAR(27) PRIMARY KEY,
@@ -1276,6 +1288,120 @@ CREATE INDEX IF NOT EXISTS "idx_MultiDocuments_slug" ON "MultiDocuments" USING b
 
 -- Index "idx_MultiDocuments_oldSlugs"
 CREATE INDEX IF NOT EXISTS "idx_MultiDocuments_oldSlugs" ON "MultiDocuments" USING gin ("oldSlugs");
+
+-- Table "NarrationEpisodes"
+CREATE TABLE "NarrationEpisodes" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "postId" VARCHAR(27) NOT NULL,
+  "narrationScriptId" VARCHAR(27),
+  "audioUrl" TEXT,
+  "byteLength" INTEGER,
+  "durationMs" INTEGER,
+  "type3EpisodeGuid" TEXT
+);
+
+-- Index "idx_NarrationEpisodes_postId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationEpisodes_postId" ON "NarrationEpisodes" USING btree ("postId");
+
+-- Table "NarrationImageDescriptions"
+CREATE TABLE "NarrationImageDescriptions" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "imageUrl" TEXT NOT NULL,
+  "promptVersion" INTEGER NOT NULL,
+  "kind" TEXT NOT NULL,
+  "reading" TEXT NOT NULL
+);
+
+-- Index "idx_NarrationImageDescriptions_imageUrl_promptVersion"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationImageDescriptions_imageUrl_promptVersion" ON "NarrationImageDescriptions" USING btree ("imageUrl", "promptVersion");
+
+-- Table "NarrationRecordingAlignments"
+CREATE TABLE "NarrationRecordingAlignments" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "narrationRecordingId" VARCHAR(27) NOT NULL,
+  "narrationScriptId" VARCHAR(27) NOT NULL,
+  "timingsUrl" TEXT
+);
+
+-- Index "idx_NarrationRecordingAlignments_recording_script"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationRecordingAlignments_recording_script" ON "NarrationRecordingAlignments" USING btree ("narrationRecordingId", "narrationScriptId");
+
+-- Table "NarrationRecordings"
+CREATE TABLE "NarrationRecordings" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "postId" VARCHAR(27) NOT NULL,
+  "audioUrl" TEXT NOT NULL,
+  "durationMs" INTEGER NOT NULL,
+  "sourceUrl" TEXT NOT NULL
+);
+
+-- Index "idx_NarrationRecordings_postId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationRecordings_postId" ON "NarrationRecordings" USING btree ("postId");
+
+-- Table "NarrationScripts"
+CREATE TABLE "NarrationScripts" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "revisionId" VARCHAR(27) NOT NULL,
+  "preprocessorVersion" INTEGER NOT NULL,
+  "introduction" TEXT NOT NULL,
+  "scriptUrl" TEXT
+);
+
+-- Index "idx_NarrationScripts_revisionId_preprocessorVersion_introduction"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationScripts_revisionId_preprocessorVersion_introduction" ON "NarrationScripts" USING btree (
+  "revisionId",
+  "preprocessorVersion",
+  "introduction"
+);
+
+-- Table "NarrationSegmentAudios"
+CREATE TABLE "NarrationSegmentAudios" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "narrationSegmentId" VARCHAR(27) NOT NULL,
+  "userId" VARCHAR(27),
+  "voiceId" TEXT NOT NULL,
+  "modelId" TEXT NOT NULL,
+  "stability" DOUBLE PRECISION NOT NULL,
+  "similarityBoost" DOUBLE PRECISION NOT NULL,
+  "style" DOUBLE PRECISION NOT NULL,
+  "speed" DOUBLE PRECISION NOT NULL,
+  "audioUrl" TEXT,
+  "timingsUrl" TEXT,
+  "durationMs" INTEGER,
+  "billedCharacters" INTEGER,
+  "elevenLabsRequestId" TEXT
+);
+
+-- Index "idx_NarrationSegmentAudios_segment_settings"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationSegmentAudios_segment_settings" ON "NarrationSegmentAudios" USING btree (
+  "narrationSegmentId",
+  "voiceId",
+  "modelId",
+  "stability",
+  "similarityBoost",
+  "style",
+  "speed"
+);
+
+-- Table "NarrationSegments"
+CREATE TABLE "NarrationSegments" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "narrationScriptId" VARCHAR(27) NOT NULL,
+  "segmentIndex" INTEGER NOT NULL,
+  "startBlockIndex" INTEGER NOT NULL,
+  "endBlockIndex" INTEGER NOT NULL,
+  "characterCount" INTEGER NOT NULL
+);
+
+-- Index "idx_NarrationSegments_narrationScriptId_segmentIndex"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationSegments_narrationScriptId_segmentIndex" ON "NarrationSegments" USING btree ("narrationScriptId", "segmentIndex");
 
 -- Table "Notifications"
 CREATE TABLE "Notifications" (
@@ -2683,6 +2809,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS "idx_ReviewWinners_curatedOrder_category" ON "
 -- Index "idx_ReviewWinners_reviewYear_reviewRanking"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_ReviewWinners_reviewYear_reviewRanking" ON "ReviewWinners" USING btree ("reviewYear", "reviewRanking");
 
+-- Table "RevisionOriginalContents"
+CREATE TABLE "RevisionOriginalContents" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "originalContents" JSONB NOT NULL
+);
+
 -- Table "Revisions"
 CREATE TABLE "Revisions" (
   _id VARCHAR(27) PRIMARY KEY,
@@ -2700,6 +2833,7 @@ CREATE TABLE "Revisions" (
   "userId" VARCHAR(27),
   "draft" BOOL,
   "originalContents" JSONB,
+  "originalContentsId" VARCHAR(27),
   "html" TEXT,
   "wordCount" DOUBLE PRECISION NOT NULL,
   "changeMetrics" JSONB NOT NULL,
@@ -3276,6 +3410,8 @@ CREATE TABLE "Users" (
   "noKibitz" BOOL,
   "showHideKarmaOption" BOOL,
   "showPostAuthorCard" BOOL,
+  "narrationVoiceId" TEXT,
+  "narrationNamePronunciation" TEXT NOT NULL DEFAULT '',
   "hideIntercom" BOOL NOT NULL DEFAULT FALSE,
   "hailboxOptIn" BOOL NOT NULL DEFAULT FALSE,
   "markDownPostEditor" BOOL NOT NULL DEFAULT FALSE,
@@ -3284,6 +3420,7 @@ CREATE TABLE "Users" (
   "noSingleLineComments" BOOL NOT NULL DEFAULT FALSE,
   "noCollapseCommentsPosts" BOOL NOT NULL DEFAULT FALSE,
   "noCollapseCommentsFrontpage" BOOL NOT NULL DEFAULT FALSE,
+  "justifiedText" BOOL NOT NULL DEFAULT FALSE,
   "hideCommunitySection" BOOL NOT NULL DEFAULT FALSE,
   "expandedFrontpageSections" JSONB,
   "showCommunityInRecentDiscussion" BOOL NOT NULL DEFAULT FALSE,
@@ -3332,6 +3469,8 @@ CREATE TABLE "Users" (
   "notificationCommentsOnSubscribedPost" JSONB NOT NULL DEFAULT '{"onsite":{"enabled":true,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"},"email":{"enabled":false,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"}}'::JSONB,
   "notificationShortformContent" JSONB NOT NULL DEFAULT '{"onsite":{"enabled":true,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"},"email":{"enabled":false,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"}}'::JSONB,
   "notificationRepliesToMyComments" JSONB NOT NULL DEFAULT '{"onsite":{"enabled":true,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"},"email":{"enabled":true,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"}}'::JSONB,
+  "commentNotificationFilter" TEXT,
+  "hideCommentNotificationFilterSuggestion" BOOL NOT NULL DEFAULT FALSE,
   "notificationRepliesToSubscribedComments" JSONB NOT NULL DEFAULT '{"onsite":{"enabled":true,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"},"email":{"enabled":false,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"}}'::JSONB,
   "notificationSubscribedUserPost" JSONB NOT NULL DEFAULT '{"onsite":{"enabled":true,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"},"email":{"enabled":false,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"}}'::JSONB,
   "notificationSubscribedUserComment" JSONB NOT NULL DEFAULT '{"onsite":{"enabled":true,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"},"email":{"enabled":false,"batchingFrequency":"realtime","timeOfDayGMT":12,"dayOfWeekGMT":"Monday"}}'::JSONB,
@@ -3778,6 +3917,11 @@ WHERE
   "unsubscribeFromAll" IS NOT TRUE AND
   "deleted" IS NOT TRUE AND
   "email" IS NOT NULL;
+
+-- CustomIndex "idx_Users_subscribed_to_aiDigest"
+CREATE INDEX IF NOT EXISTS "idx_Users_subscribed_to_aiDigest" ON "Users" ("_id")
+WHERE
+  "emailSubscribedToAiDigest" IS TRUE;
 
 -- CustomIndex "idx_Users_banned_karma"
 CREATE INDEX IF NOT EXISTS "idx_Users_banned_karma" ON "Users" ("karma" DESC NULLS LAST, "banned")

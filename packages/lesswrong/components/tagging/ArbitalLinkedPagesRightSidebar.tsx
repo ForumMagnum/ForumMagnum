@@ -8,10 +8,11 @@ import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { SideItemsSidebar } from "../contents/SideItems";
 import ContentStyles from "../common/ContentStyles";
 import TagsTooltip from "./TagsTooltip";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("ArbitalLinkedPages", (theme: ThemeType) => ({
   rightColumn: {
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       display: 'none',
     },
     width: 300,
@@ -69,7 +70,7 @@ const styles = defineStyles("ArbitalLinkedPages", (theme: ThemeType) => ({
     // color: theme.palette.primary.main,
   },
   mobileRelationships: {
-    [theme.breakpoints.up('lg')]: {
+    [breakpoints.up('lg')]: {
       display: 'none',
     },
     marginTop: 8,
@@ -100,7 +101,7 @@ const styles = defineStyles("ArbitalLinkedPages", (theme: ThemeType) => ({
     marginRight: 3,
   },
   parentsAndChildrenSmallScreensRoot: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none',
     },
   },

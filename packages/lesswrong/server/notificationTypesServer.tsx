@@ -710,6 +710,10 @@ export const NewCommentOnDraftNotification = createServerNotificationType({
   
   emailSubject: async ({ user, notifications }: {user: DbUser, notifications: DbNotification[]}) => {
     const firstNotification = notifications[0];
+    const uniquePostIds = uniq(notifications.map(n => n.documentId));
+    if (uniquePostIds.length > 1) {
+      return `${notifications.length} comments on ${uniquePostIds.length} of your drafts`;
+    }
     const post = await Posts.findOne({_id: firstNotification.documentId});
     if (notifications.length===1) {
       const { senderUserID, senderDisplayName } = firstNotification.extraData;
@@ -722,21 +726,25 @@ export const NewCommentOnDraftNotification = createServerNotificationType({
     }
   },
   emailBody: async ({ user, notifications, emailContext }: {user: DbUser, notifications: DbNotification[], emailContext: EmailContextType}) => {
-    const firstNotification = notifications[0];
-    if (!firstNotification.documentId) {
-      throw new Error("NewCommentOnDraftNotification documentId is missing");
-    }
-    const post = await Posts.findOne({_id: firstNotification.documentId});
-    const postTitle = post?.title;
-    const postLink = postGetAbsoluteEditUrl(firstNotification.documentId, emailContext.resolverContext.forumType, firstNotification.extraData?.linkSharingKey);
+    const postIds = notifications.map(notification => {
+      if (!notification.documentId) {
+        throw new Error("NewCommentOnDraftNotification documentId is missing");
+      }
+      return notification.documentId;
+    });
+    const posts = await Posts.find({_id: {$in: uniq(postIds)}}).fetch();
+    const postsById = keyBy(posts, post => post._id);
     
     return <div>
-      {notifications.map((notification,i) => <div key={i}>
-        <div><EmailUsernameByID userID={notification.extraData?.senderUserID} fallbackName={notification.extraData?.senderDisplayName} emailContext={emailContext}/> commented on <a href={postLink}>{postTitle}</a>:</div>
-        <div>
-          <blockquote dangerouslySetInnerHTML={{__html: notification.extraData?.commentHtml}}/>
+      {notifications.map((notification,i) => {
+        const postLink = postGetAbsoluteEditUrl(postIds[i], emailContext.resolverContext.forumType, notification.extraData?.linkSharingKey);
+        return <div key={i}>
+          <div><EmailUsernameByID userID={notification.extraData?.senderUserID} fallbackName={notification.extraData?.senderDisplayName} emailContext={emailContext}/> commented on <a href={postLink}>{postsById[postIds[i]]?.title}</a>:</div>
+          <div>
+            <blockquote dangerouslySetInnerHTML={{__html: notification.extraData?.commentHtml}}/>
+          </div>
         </div>
-      </div>)}
+      })}
     </div>
   }
 });

@@ -1,7 +1,7 @@
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import { invalidatePostPageCache } from '@/server/postPageCache/invalidatePostPageCache';
 import schema from "@/lib/collections/comments/newSchema";
-import { getAuthorCommentBanMessage, getAuthorCommentBanReason, userIsAllowedToComment } from "@/lib/collections/users/helpers";
+import { userIsAllowedToComment } from "@/lib/collections/users/helpers";
 import { isElasticEnabled } from "@/lib/instanceSettings";
 import { captureException } from "@/lib/sentryWrapper";
 import { sanitizeRejectionReason } from "@/lib/utils/sanitize";
@@ -10,7 +10,7 @@ import { userCanDo, userOwns } from "@/lib/vulcan-users/permissions";
 import { addReferrerToComment, applyQuickTakeAutoTags, assignPostVersion, commentsAlignmentEdit, commentsAlignmentNew, commentsEditSoftDeleteCallback, commentsNewNotifications, commentsNewOperations, commentsNewUserApprovedStatus, commentsPublishedNotifications, createShortformPost, handleReplyToAnswer, lwCommentsNewUpvoteOwnComment, maybeCreateAutomatedContentEvaluationForComment, moveToAnswers, newCommentsEmptyCheck, commentsRateLimit, newCommentTriggerReview, handleDraftState, setTopLevelCommentId, trackCommentRateLimitHit, updateDescendentCommentCountsOnCreate, updateDescendentCommentCountsOnEdit, updatePostLastCommentPromotedAt, updateUserNotesOnCommentRejection, validateDeleteOperations } from "@/server/callbacks/commentCallbackFunctions";
 import { updateCountOfReferencesOnOtherCollectionsAfterCreate, updateCountOfReferencesOnOtherCollectionsAfterUpdate } from "@/server/callbacks/countOfReferenceCallbacks";
 import { sendAlignmentSubmissionApprovalNotifications } from "@/server/callbacks/sharedCallbackFunctions";
-import { createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, updateRevisionsDocumentIds, notifyUsersOfPingbackMentions } from "@/server/editor/make_editable_callbacks";
+import { getIdForNewDocument, createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, runInitialRevisionCallbacks, notifyUsersOfPingbackMentions } from "@/server/editor/make_editable_callbacks";
 import { logFieldChanges } from "@/server/fieldChanges";
 import { elasticSyncDocument } from "@/server/search/elastic/elasticCallbacks";
 import { backgroundTask } from "@/server/utils/backgroundTask";
@@ -72,14 +72,14 @@ async function newCheck(user: DbUser | null, document: CreateCommentDataInput | 
 
   const author = await context.loaders.Users.load(post.userId);
   const isReply = !!document.parentCommentId;
-  if (!userIsAllowedToComment(user, post, author, isReply)) {
-    const authorBanReason = getAuthorCommentBanReason(user, post, author);
-    if (authorBanReason && !userCanDo(user, `posts.moderate.all`)) {
-      throw new GraphQLError(getAuthorCommentBanMessage(authorBanReason), {
-        extensions: { noSentryCapture: true },
-      });
+  const commentingPermission = userIsAllowedToComment(user, post, author, isReply);
+  if (!commentingPermission.canComment) {
+    if (userCanDo(user, `posts.moderate.all`)) {
+      return true;
     }
-    return userCanDo(user, `posts.moderate.all`)
+    throw new GraphQLError(commentingPermission.reason, {
+      extensions: { code: "FORBIDDEN", noSentryCapture: true },
+    });
   }
 
   return userCanDo(user, 'comments.new')
@@ -90,11 +90,6 @@ async function editCheck(user: DbUser | null, document: DbComment | null, contex
   if (document.draft && !previewDocument.draft) {
     await commentsRateLimit(document.postId, user, context);
   }
-  if (userCanDo(user, 'comments.alignment.move.all') ||
-      userCanDo(user, 'comments.alignment.suggest')) {
-    return true
-  }
-  
   return userOwns(user, document)
     ? !document.rejected && userCanDo(user, 'comments.edit.own')
     : userCanDo(user, `comments.edit.all`)
@@ -102,6 +97,7 @@ async function editCheck(user: DbUser | null, document: DbComment | null, contex
 
 export async function createComment({ data }: CreateCommentInput, context: ResolverContext) {
   const { currentUser } = context;
+  const documentId = getIdForNewDocument(data);
 
   await applyParentCommentContext(data, context, currentUser);
 
@@ -134,6 +130,7 @@ export async function createComment({ data }: CreateCommentInput, context: Resol
   }
 
   data = await createInitialRevisionsForEditableFields({
+    documentId,
     doc: data,
     props: callbackProps,
   });
@@ -141,12 +138,13 @@ export async function createComment({ data }: CreateCommentInput, context: Resol
   data = await commentsNewOperations(data, currentUser, context);
   data = await commentsNewUserApprovedStatus(data, context);
 
-  const afterCreateProperties = await insertAndReturnCreateAfterProps(data, 'Comments', callbackProps);
+  const dataWithId = { ...data, _id: documentId };
+  const afterCreateProperties = await insertAndReturnCreateAfterProps(dataWithId, 'Comments', callbackProps);
   let documentWithId = afterCreateProperties.document;
 
   backgroundTask(updateDescendentCommentCountsOnCreate(documentWithId, afterCreateProperties));
 
-  documentWithId = await updateRevisionsDocumentIds({
+  documentWithId = await runInitialRevisionCallbacks({
     newDoc: documentWithId,
     props: afterCreateProperties,
   });

@@ -13,6 +13,7 @@ import isEqual from 'lodash/isEqual';
 import { NotificationChannel } from "./collections/users/notificationFieldHelpers";
 import keyBy from 'lodash/keyBy';
 import type { NotificationDocument } from '@/server/collections/notifications/constants';
+import type { DebouncerTiming } from '@/server/debouncer';
 import { getCommentParentTitle, getDocument, getDocumentSummary, taggedPostMessage } from './notificationDataHelpers';
 import { getTypoSuggestionNotificationContext } from './collections/typoSuggestions/notificationContext';
 
@@ -112,7 +113,24 @@ export interface NotificationType<Name extends string> {
   }>,
   getLink?: (props: { documentType: string|null, documentId: string|null, extraData: Record<string,any> }) => string
   causesRedBadge?: () => boolean
+  /**
+   * Batching timing to use in place of immediate delivery when the user's
+   * setting for this notification type is "realtime".
+   */
+  realtimeBatchTiming?: DebouncerTiming
+  /**
+   * If set, when a batch of onsite notifications of this type is delivered,
+   * notifications that share a documentId are collapsed into one, with the
+   * extraData of each stored in `extraData.batchedExtraData`.
+   */
+  canCombineOnsite?: boolean
 }
+
+const burstOfCommentsBatchTiming: DebouncerTiming = {
+  type: "delayed",
+  delayMinutes: 2,
+  maxDelayMinutes: 10,
+};
 
 const createNotificationType = <Name extends string>({allowedChannels = ["onsite", "email"], ...otherArgs}: NotificationType<Name>) => {
   const notificationTypeClass = {allowedChannels, ...otherArgs};
@@ -642,6 +660,8 @@ export const NewGroupOrganizerNotification = createNotificationType({
 export const NewCommentOnDraftNotification = createNotificationType({
   name: "newCommentOnDraft",
   userSettingField: "notificationCommentsOnDraft",
+  realtimeBatchTiming: burstOfCommentsBatchTiming,
+  canCombineOnsite: true,
   async getMessage({documentType, documentId, context}: GetMessageProps) {
     const post = await getDocument(documentType, documentId, context) as DbPost;
     return `New comments on your draft ${post.title}`;
@@ -673,6 +693,8 @@ export const NewCommentOnResearchDocNotification = createNotificationType({
   // Onsite-only: agent/collaborator comments on research documents don't
   // warrant emails at the product's current stage.
   allowedChannels: ["onsite"],
+  realtimeBatchTiming: burstOfCommentsBatchTiming,
+  canCombineOnsite: true,
   async getMessage({documentId, context}: GetMessageProps) {
     const doc = documentId ? await context.ResearchDocuments.findOne(documentId) : null;
     return doc?.title

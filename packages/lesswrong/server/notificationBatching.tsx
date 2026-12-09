@@ -9,9 +9,13 @@ import gql from 'graphql-tag';
 import { PostsEmail } from './emailComponents/PostsEmail';
 import { EmailContextType } from './emailComponents/emailContext';
 import toDictionary from '@/lib/utils/toDictionary';
-import { getNotificationTypes } from '@/lib/notificationTypes';
+import { getNotificationTypeByName, getNotificationTypes } from '@/lib/notificationTypes';
+import type { NotificationChannel } from '@/lib/collections/users/notificationFieldHelpers';
+import groupBy from 'lodash/groupBy';
+import partition from 'lodash/partition';
 import { EventDebouncer } from './debouncer';
 import { backgroundTask } from './utils/backgroundTask';
+import { getSiteUrlFromHeaders } from './utils/getSiteUrl';
 
 // string (notification type name) => Debouncer
 export const notificationDebouncers = toDictionary(getNotificationTypes(),
@@ -23,12 +27,36 @@ export const notificationDebouncers = toDictionary(getNotificationTypes(),
         type: "delayed",
         delayMinutes: 15,
       },
-      callback: ({ userId, notificationType }: {userId: string, notificationType: string}, notificationIds: Array<string>, forumType) => {
+      callback: ({ userId, notificationType }: {userId: string, notificationType: string, channel: NotificationChannel}, notificationIds: Array<string>, forumType) => {
         backgroundTask(sendNotificationBatch({userId, notificationIds, notificationType, forumType}));
       }
     });
   }
 );
+
+const combineNotificationGroup = async (notifications: DbNotification[]) => {
+  const keptNotification = notifications[notifications.length - 1];
+  const supersededNotificationIds = notifications.slice(0, -1).map(n => n._id);
+  await Notifications.rawUpdateOne(
+    { _id: keptNotification._id },
+    { $set: {
+      extraData: {
+        ...keptNotification.extraData,
+        batchedExtraData: notifications.map(n => n.extraData),
+      },
+    } },
+  );
+  await Notifications.rawUpdateMany(
+    { _id: {$in: supersededNotificationIds} },
+    { $set: { deleted: true } },
+  );
+}
+
+const combineOnsiteNotificationsByDocument = async (onsiteNotifications: DbNotification[]) => {
+  const groupsToCombine = Object.values(groupBy(onsiteNotifications, n => n.documentId))
+    .filter(group => group.length > 1);
+  await Promise.all(groupsToCombine.map(combineNotificationGroup));
+}
 
 /**
  * Given a list of notifications (by ID) which had their sending delayed by
@@ -49,6 +77,18 @@ const sendNotificationBatch = async ({userId, notificationIds, notificationType,
   if (!user) throw new Error(`Missing user: ID ${userId}`);
   const now = new Date();
 
+  // Fetched before createdAt is reset below, because the original createdAt
+  // is the only record of the order in which the notifications arrived
+  const notifications = await Notifications.find(
+    { _id: {$in: notificationIds}, deleted: false },
+    { sort: {createdAt: 1} },
+  ).fetch();
+  const [notificationsToEmail, onsiteNotifications] = partition(notifications, n => n.emailed);
+
+  if (getNotificationTypeByName(notificationType).canCombineOnsite) {
+    await combineOnsiteNotificationsByDocument(onsiteNotifications);
+  }
+
   await Notifications.rawUpdateMany(
     { _id: {$in: notificationIds} },
     {
@@ -59,10 +99,7 @@ const sendNotificationBatch = async ({userId, notificationIds, notificationType,
     },
     { multi: true }
   );
-  const notificationsToEmail = await Notifications.find(
-    { _id: {$in: notificationIds}, emailed: true }
-  ).fetch();
-  
+
   const context = await computeContextFromUser({ user, isSSR: false, forumType });
   if (notificationsToEmail.length) {
     const emails = await notificationBatchToEmails({
@@ -126,6 +163,7 @@ export const graphqlQueries = {
     if (!userEmail) {
       throw new Error("User has no email address");
     }
+    const mathImageSiteUrl = getSiteUrlFromHeaders(context.headers, context.forumType);
     
     if (notificationIds?.length) {
       const notifications = await Notifications.find(
@@ -141,7 +179,7 @@ export const graphqlQueries = {
         notifications,
         context
       });
-      const renderedEmails = await Promise.all(emails.map(async email => await wrapAndRenderEmail({ ...email, to: email.to ?? userEmail })));
+      const renderedEmails = await Promise.all(emails.map(async email => await wrapAndRenderEmail({ ...email, to: email.to ?? userEmail, mathImageSiteUrl })));
       return renderedEmails;
     } else if (postId) {
       const post = await Posts.findOne(postId)
@@ -153,7 +191,8 @@ export const graphqlQueries = {
         user: currentUser,
         subject: post.title,
         body: (emailContext: EmailContextType) => <PostsEmail postIds={[post._id]} reason='you have the "Email me new posts in Curated" option enabled' emailContext={emailContext} />,
-        to: userEmail
+        to: userEmail,
+        mathImageSiteUrl,
       })
       return [renderedEmail];
     } else {
@@ -165,7 +204,7 @@ export const graphqlQueries = {
 export const graphqlTypeDefs = gql`
   type EmailPreview {
     to: String
-    subject: String
+    subject: String!
     html: String
     text: String
   }

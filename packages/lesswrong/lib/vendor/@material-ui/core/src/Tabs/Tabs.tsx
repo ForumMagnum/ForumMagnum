@@ -14,6 +14,7 @@ import { StandardProps } from '..';
 import { ButtonBaseProps } from '../ButtonBase/ButtonBase';
 import { withTheme } from '@/components/themes/useTheme';
 import { defineStyles, withStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export interface TabsProps
   extends StandardProps<ButtonBaseProps, TabsClassKey, 'onChange' | 'action' | 'component'> {
@@ -82,7 +83,7 @@ export const styles = defineStyles("MuiTabs", theme => ({
   scrollButtons: {},
   /* Styles applied to the `ScrollButtonComponent` component if `scrollButtons="auto"`. */
   scrollButtonsAuto: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none',
     },
   },

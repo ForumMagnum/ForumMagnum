@@ -1,3 +1,5 @@
+import { breakpoints } from "@/lib/breakpoints";
+
 export const miscStyles = (theme: ThemeType) => ({
   "@global": {
     ".editor": {
@@ -107,8 +109,7 @@ export const miscStyles = (theme: ThemeType) => ({
     },
     
     
-    /*legacyBreakpoints.maxSmall*/
-    "@media screen and (max-width: 715px)": {
+    [breakpoints.down('smallish')]: {
       ".primary-form-submit-button": {
         float: "left",
       }

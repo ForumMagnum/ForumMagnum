@@ -2,6 +2,7 @@ import React from 'react';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("Inkhaven2025Banner", (theme: ThemeType) => ({
   root: {
@@ -12,7 +13,7 @@ const styles = defineStyles("Inkhaven2025Banner", (theme: ThemeType) => ({
     zIndex: theme.zIndexes.frontpageSplashImage,
     pointerEvents: 'none',
     height: '100vh',
-    [theme.breakpoints.down(1200)]: {
+    [breakpoints.down(1200)]: {
       display: 'none',
     },
   },
@@ -74,10 +75,10 @@ const styles = defineStyles("Inkhaven2025Banner", (theme: ThemeType) => ({
     textShadow: `0 0 3px ${theme.palette.background.default}, 0 0 3px ${theme.palette.background.default}`,
     textAlign: 'right',
     width: 500,
-    [theme.breakpoints.down(1600)]: {
+    [breakpoints.down(1600)]: {
       width: 300,
     },
-    [theme.breakpoints.down(1380)]: {
+    [breakpoints.down(1380)]: {
       width: 200
     },
     pointerEvents: 'auto',

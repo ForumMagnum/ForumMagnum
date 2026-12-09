@@ -17,6 +17,7 @@ import { MenuItem } from "../common/Menus";
 import Loading from "../vulcan-core/Loading";
 import dynamic from 'next/dynamic';
 import { getYjsStateBase64ForPost } from '../lexical/collaboration';
+import { breakpoints } from '@/lib/breakpoints';
 
 const CKCommentEditor = dynamic(() => import("./CKCommentEditor"));
 const CKPostEditor = dynamic(() => import("./CKPostEditor"));
@@ -89,7 +90,7 @@ export const styles = (theme: ThemeType) => ({
   },
   questionWidth: {
     width: 640,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: '100%'
     }
   },

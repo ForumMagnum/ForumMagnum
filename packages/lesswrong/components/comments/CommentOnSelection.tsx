@@ -4,9 +4,10 @@ import { useOnNavigate } from '../hooks/useOnNavigate';
 import { useTracking, AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useDialog } from '../common/withDialog';
+import LWTooltip from '../common/LWTooltip';
 
 import dynamic from 'next/dynamic';
-const LWTooltip = dynamic(() => import("../common/LWTooltip"), { ssr: false });
+import { breakpoints } from '@/lib/breakpoints';
 const ReplyCommentDialog = dynamic(() => import("./ReplyCommentDialog"), { ssr: false });
 
 export const CommentOnSelectionContext = createContext<((html: string) => void) | null>(null);
@@ -16,7 +17,7 @@ const selectedTextToolbarStyles = defineStyles("CommentOnSelectionContentWrapper
     position: "absolute",
     // Mobile posts use MobilePostSelectionToolbar. Hide the positioned wrapper
     // as well as its contents so it cannot expand the horizontal scroll area.
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },

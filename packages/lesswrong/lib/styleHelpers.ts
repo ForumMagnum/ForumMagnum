@@ -81,7 +81,7 @@ export function replaceCssFunctionCalls(
 }
 
 export function replaceLightDarkWithLightModeColor(stylesheet: string): string {
-  return replaceCssFunctionCalls(stylesheet, "light-dark", lightModeColor => lightModeColor);
+  return replaceCssFunctionCalls(stylesheet, "light-dark", replaceLightDarkWithLightModeColor);
 }
 
 export function generateEmailStylesheet({ stylesUsed, theme }: {

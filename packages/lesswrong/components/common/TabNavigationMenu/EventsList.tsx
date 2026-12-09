@@ -6,7 +6,7 @@ import { SuspenseWrapper } from '../SuspenseWrapper';
 import { useCurrentUser } from '../withUser';
 
 export const EventsList = ({onClick}: {
-  onClick: (e?: React.BaseSyntheticEvent) => void
+  onClick: () => void
 }) => {
   const currentUser = useCurrentUser();
   const {lat, lng, known} = useUserLocation(currentUser, true)

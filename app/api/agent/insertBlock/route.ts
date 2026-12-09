@@ -23,6 +23,7 @@ import {
 } from "lexical";
 import { $wrapSelectionInSuggestionNode } from "@/components/editor/lexicalPlugins/suggestedEdits/Utils";
 import { $createIframeWidgetNode, type IframeWidgetNode } from "@/components/lexical/embeds/IframeWidgetEmbed/IframeWidgetNode";
+import { parseWidgetFenceInfo, type WidgetFenceInfo } from "@/lib/lexical/iframeWidgetLayout";
 import { $isCollapsibleSectionContainerNode } from "@/components/editor/lexicalPlugins/collapsibleSections/CollapsibleSectionContainerNode";
 import { $isCollapsibleSectionContentNode } from "@/components/editor/lexicalPlugins/collapsibleSections/CollapsibleSectionContentNode";
 import { deriveAgentAuthor, waitForProviderFlush, withMainDocEditorSession, authorizeAgentDraftAccess } from "../editorAgentUtil";
@@ -43,9 +44,14 @@ interface InsertBlockResult {
   threadCreationFailed?: boolean
 }
 
-interface WidgetFence {
-  widgetId: string
+interface WidgetFence extends WidgetFenceInfo {
   widgetMarkup: string
+}
+
+/** The widget fences found in some markdown, or why one of them can't be used. */
+interface WidgetFenceReplacement {
+  widgetsByPlaceholder: Map<string, WidgetFence>
+  error?: string
 }
 
 /** The nodes converted from agent markdown, or why it can't be inserted as written. */
@@ -61,14 +67,18 @@ export interface MarkdownConversion {
  * collapsible sections and blockquotes); the placeholders are turned into
  * widget nodes after import. Mutates the tokens.
  */
-function replaceWidgetFencesWithPlaceholders(tokens: Token[]): Map<string, WidgetFence> {
+function replaceWidgetFencesWithPlaceholders(tokens: Token[]): WidgetFenceReplacement {
   const widgetsByPlaceholder = new Map<string, WidgetFence>();
   for (const token of tokens) {
-    const widgetFenceMatch = token.type === "fence" ? /^widget\[(.*)\]$/.exec(token.info.trim()) : null;
-    if (!widgetFenceMatch) continue;
+    const fenceInfo = token.type === "fence" ? parseWidgetFenceInfo(token.info) : null;
+    if (!fenceInfo) continue;
+    if ("error" in fenceInfo) {
+      return { widgetsByPlaceholder, error: `Invalid widget fence \`${token.info.trim()}\`: ${fenceInfo.error}` };
+    }
     const placeholder = `widgetplaceholder${randomId()}`;
     widgetsByPlaceholder.set(placeholder, {
-      widgetId: widgetFenceMatch[1].trim() || randomId(),
+      ...fenceInfo,
+      widgetId: fenceInfo.widgetId || randomId(),
       // A fence's content includes the newline ending its last line.
       widgetMarkup: token.content.replace(/\n$/, ""),
     });
@@ -76,11 +86,11 @@ function replaceWidgetFencesWithPlaceholders(tokens: Token[]): Map<string, Widge
     token.type = "html_block";
     token.content = `<p>${placeholder}</p>\n`;
   }
-  return widgetsByPlaceholder;
+  return { widgetsByPlaceholder };
 }
 
-function $createWidgetNodeFromFence({ widgetId, widgetMarkup }: WidgetFence): IframeWidgetNode {
-  const widgetNode = $createIframeWidgetNode(widgetId);
+function $createWidgetNodeFromFence({ widgetId, layout, apiVersion, widgetMarkup }: WidgetFence): IframeWidgetNode {
+  const widgetNode = $createIframeWidgetNode(widgetId, apiVersion).setLayout(layout);
   widgetNode.append($createTextNode(widgetMarkup));
   return widgetNode;
 }
@@ -199,7 +209,10 @@ export function $postMarkdownToNodes(editor: LexicalEditor, markdown: string): M
   const markdownIt = getMarkdownItForAgentPosts();
   const env = { docId: randomId() };
   const tokens = markdownIt.parse(markdown, env);
-  const pendingWidgets = replaceWidgetFencesWithPlaceholders(tokens);
+  const { widgetsByPlaceholder: pendingWidgets, error: widgetFenceError } = replaceWidgetFencesWithPlaceholders(tokens);
+  if (widgetFenceError) {
+    return { nodes: [], error: widgetFenceError };
+  }
   const html = markdownIt.renderer.render(tokens, markdownIt.options, env);
   const nodes = $replaceWidgetPlaceholders($htmlToNodes(editor, html), pendingWidgets);
   // A placeholder that didn't import as a paragraph is somewhere a widget

@@ -63,8 +63,8 @@ const SpotlightStartOrContinueReadingInner = ({spotlight}: {
 }) => {
   const { postsRead: clientPostsRead } = useItemsRead();
   
-  // This query is separate from the query in DismissibleSpotlightItem because
-  // when the spotlight is a sequence, the spotlight item differs based on the
+  // This query is separate from the one in currentSpotlightCache because when
+  // the spotlight is a sequence, the spotlight item differs based on the
   // read-status of posts in the sequence, so using a cached logged-out version
   // of the query won't work.
   const { data } = useSuspenseQuery(SpotlightStartOrContinueReadingQuery, {

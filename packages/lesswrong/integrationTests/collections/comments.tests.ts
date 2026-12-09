@@ -14,6 +14,7 @@ import {
 } from '../utils';
 import moment from 'moment';
 import { Comments } from "../../server/collections/comments/collection";
+import { runSqlQuery } from "../../server/sql/sqlClient";
 
 const { assert } = chai;
 
@@ -82,6 +83,20 @@ describe('updateComment – ', () => {
         `
       }
     )
+    assertIsPermissionsFlavoredError(graphQLerrors.getErrors());
+  });
+  it("fails when alignmentForum user updates another user's title", async () => {
+    const user = await createDummyUser({groups: ['alignmentForum']})
+    const otherUser = await createDummyUser()
+    const post = await createDummyPost()
+    const comment = await createDummyComment(otherUser, {postId: post._id})
+    await userUpdateFieldFails({
+      user,
+      document: comment,
+      fieldName: 'title',
+      collectionType: 'Comment',
+      newValue: "New title",
+    })
     assertIsPermissionsFlavoredError(graphQLerrors.getErrors());
   });
   it("succeeds when user updates their own body", async () => {
@@ -214,4 +229,34 @@ describe('moderator-applied user comment rate limit', () => {
 
     graphQLerrors.getErrors()[0][0].message.startsWith("Rate limit: You cannot comment for 1d").should.equal(true)
   })
+})
+describe('Comment contents – ', () => {
+  function commentContentsQuery(commentId: string) {
+    return `
+      query {
+        comment(selector: {_id: "${commentId}"}) {
+          result {
+            contents {
+              originalContents {
+                type
+                data
+              }
+            }
+          }
+        }
+      }
+    `;
+  }
+
+  it("loads originalContents from the comment's revision when the copy on the comment is null", async () => {
+    const user = await createDummyUser()
+    const post = await createDummyPost()
+    const comment = await createDummyComment(user, {postId: post._id})
+    await runSqlQuery(`
+      UPDATE "Comments" SET contents = JSONB_SET(contents, '{originalContents}', 'null'::JSONB) WHERE _id = $1
+    `, [comment._id])
+
+    const response = await runQuery(commentContentsQuery(comment._id), {}, {currentUser: user})
+    expect(response.data?.comment?.result?.contents?.originalContents).toEqual({type: "markdown", data: "This is a test comment"})
+  });
 })

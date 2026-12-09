@@ -9,15 +9,14 @@ const styles = defineStyles('PostsCoauthor', (_: ThemeType) => ({
   markers: AUTHOR_MARKER_STYLES,
 }));
 
-const PostsCoauthor = ({coauthor, pageSectionContext}: {
+const PostsCoauthor = ({coauthor}: {
   coauthor: UsersMinimumInfo,
-  pageSectionContext?: string,
 }) => {
   const classes = useStyles(styles);
 
   return (
     <>
-      , <UsersName user={coauthor} pageSectionContext={pageSectionContext} />
+      , <UsersName user={coauthor} />
       <UserCommentMarkers user={coauthor} className={classes.markers} />
     </>
   );

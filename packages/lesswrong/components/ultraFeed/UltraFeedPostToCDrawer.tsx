@@ -5,11 +5,12 @@ import TableOfContentsRow from '../posts/TableOfContents/TableOfContentsRow';
 import LWCommentCount from '../posts/TableOfContents/LWCommentCount';
 import type { ToCData } from '../../lib/tableOfContents';
 import { isRegularClick } from '../posts/TableOfContents/TableOfContentsList';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("UltraFeedPostToCDrawer", (theme: ThemeType) => ({
   drawerPaper: {
     width: 300,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: '80vw',
       maxWidth: 300,
     },

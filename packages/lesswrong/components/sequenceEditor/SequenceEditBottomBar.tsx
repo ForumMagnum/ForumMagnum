@@ -7,6 +7,7 @@ import type { SaveStatus } from "./useSequentialSaveQueue";
 import SequenceSettingsDialog from "./SequenceSettingsDialog";
 import SequenceDeleteDialog from "./SequenceDeleteDialog";
 import { useDoneEditing } from "./SequenceEditHeader";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("SequenceEditBottomBar", (theme: ThemeType) => ({
   root: {
@@ -27,7 +28,7 @@ const styles = defineStyles("SequenceEditBottomBar", (theme: ThemeType) => ({
     borderRadius: 12,
     boxShadow: `0 4px 16px ${theme.palette.boxShadowColor(0.12)}`,
     zIndex: theme.zIndexes.header - 1,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       bottom: 0,
       width: "100%",
       borderRadius: 0,

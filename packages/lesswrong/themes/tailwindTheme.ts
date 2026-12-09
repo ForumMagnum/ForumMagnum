@@ -1,3 +1,5 @@
+import { breakpoints } from "@/lib/breakpoints";
+
 export const TAILWIND_CLASS_PREFIX = "tw:";
 
 export const isTailwindClassName = (className: string) => className.startsWith(TAILWIND_CLASS_PREFIX);
@@ -50,7 +52,7 @@ export function getTailwindPaletteVariables(theme: ThemeType): Record<string, st
 }
 
 function getStaticTokens(theme: ThemeType): Record<string, string> {
-  const { typography, breakpoints, borderRadius } = theme;
+  const { typography, borderRadius } = theme;
   return {
     // Tailwind's default scales are in rem, but <html> has a font size of 13px
     // here (and an unknown one in email clients), so everything is in px.

@@ -5,7 +5,7 @@ import { ckEditorUploadUrlSetting, cloudinaryCloudName, ckEditorUploadUrlOverrid
 import { randomId } from '../../lib/random';
 import type { UploadApiResponse } from 'cloudinary';
 import cheerio, { type CheerioAPI } from 'cheerio';
-import { cheerioParse } from '../utils/htmlUtil';
+import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
 import { URL } from 'url';
 import uniq from 'lodash/uniq';
 import sumBy from 'lodash/sumBy';
@@ -20,6 +20,8 @@ import fs from "node:fs";
 import { sleep } from '@/lib/utils/asyncUtils';
 import SideCommentCaches from '@/server/collections/sideCommentCaches/collection';
 import { createAnonymousContext } from '../vulcan-lib/createContexts';
+import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
+import { createOriginalContentsRow } from '../collections/revisions/mutations';
 
 export type CloudinaryCredentials = {
   cloud_name: string,
@@ -48,6 +50,21 @@ const getCloudinaryCredentials = () => {
   };
   return credentials;
 };
+
+/**
+ * The URL that a mirrored image is served from, with automatic quality and format transformations to save on bandwidth.
+ * `urlAnalytics` is off because the SDK would otherwise append a `?_a=` token (encoding its own version and Node's) to
+ * every URL, and these URLs are stored in the Images table and in post HTML.
+ */
+export function getCloudinaryImageUrl(cloudinary: typeof import('cloudinary'), publicId: string, credentials: CloudinaryCredentials): string {
+  return cloudinary.v2.url(publicId, {
+    ...credentials,
+    quality: "auto",
+    fetch_format: "auto",
+    secure: true,
+    urlAnalytics: false,
+  });
+}
 
 /** If an image has already been re-hosted, return its CDN URL. Otherwise null. */
 export async function findAlreadyMovedImage(identifier: string): Promise<string|null> {
@@ -212,16 +229,10 @@ export async function getOrCreateCloudinaryImage({
   const uploadResponse = await upload(credentials, cloudinary);
   logger(`Result of uploading image: ${uploadResponse.secure_url}`);
 
-  // Serve all images with automatic quality and format transformations to save on bandwidth.
   // Videos are served as the uploaded file, because <source type="video/mp4; codecs=hvc1"> promises
   // a specific encoding, which a format transformation wouldn't preserve.
   const cdnHostedUrl = uploadResponse.resource_type === "image"
-    ? cloudinary.v2.url(uploadResponse.public_id, {
-      ...credentials,
-      quality: "auto",
-      fetch_format: "auto",
-      secure: true,
-    })
+    ? getCloudinaryImageUrl(cloudinary, uploadResponse.public_id, credentials)
     : uploadResponse.secure_url;
 
   await Images.rawInsert({
@@ -326,10 +337,19 @@ function getImageUrlWhitelist() {
   ].concat(localUploadUrl ? [new URL(localUploadUrl).host] : []);
 }
 
+/**
+ * Whether images on this host are left where they are by mirroring. An image
+ * on one of these hosts keeps its URL; an image anywhere else is replaced, in a
+ * later revision, by a copy with a different URL.
+ */
+export function isImageHostExemptFromMirroring(hostname: string): boolean {
+  return getImageUrlWhitelist().includes(hostname);
+}
+
 function urlNeedsMirroring(url: string, filterFn: (url: string) => boolean) {
   try {
     const parsedUrl = new URL(url);
-    if (getImageUrlWhitelist().indexOf(parsedUrl.hostname) !== -1) {
+    if (isImageHostExemptFromMirroring(parsedUrl.hostname)) {
       return false;
     }
     return filterFn(url);
@@ -338,14 +358,12 @@ function urlNeedsMirroring(url: string, filterFn: (url: string) => boolean) {
   }
 }
 
-// Exported to allow use in "npm run repl"
-export async function convertImagesInHTML(
-  html: string,
+async function convertImagesInParsedHTML(
+  parsedHtml: CheerioAPI,
   originDocumentId: string,
-  urlFilterFn: (url: string) => boolean = () => true,
+  urlFilterFn: (url: string) => boolean,
   imageUrlsCache?: Record<string,string>
-): Promise<{count: number, html: string, failedUrls: string[]}> {
-  const parsedHtml = cheerioParse(html);
+): Promise<{count: number, failedUrls: string[]}> {
   const imgTags = parsedHtml("img").toArray();
   const imgUrls: string[] = [];
   const failedUrls: string[] = [];
@@ -406,9 +424,20 @@ export async function convertImagesInHTML(
 
   return {
     count: count + videoResults.count,
-    html: parsedHtml.html(),
     failedUrls: [...failedUrls, ...videoResults.failedUrls],
   };
+}
+
+// Exported to allow use in "npm run repl"
+export async function convertImagesInHTML(
+  html: string,
+  originDocumentId: string,
+  urlFilterFn: (url: string) => boolean = () => true,
+  imageUrlsCache?: Record<string,string>
+): Promise<{count: number, html: string, failedUrls: string[]}> {
+  const parsedHtml = cheerioParse(html);
+  const {count, failedUrls} = await convertImagesInParsedHTML(parsedHtml, originDocumentId, urlFilterFn, imageUrlsCache);
+  return {count, html: parsedHtml.html(), failedUrls};
 }
 
 async function convertImagesInIframeWidget(
@@ -416,9 +445,10 @@ async function convertImagesInIframeWidget(
   originDocumentId: string,
   urlFilterFn: (url: string) => boolean,
 ): Promise<{count: number, failedUrls: string[]}> {
-  const {count, html, failedUrls} = await convertImagesInHTML(widget.html, originDocumentId, urlFilterFn);
+  const parsedHtml = cheerioParseDocument(widget.html);
+  const {count, failedUrls} = await convertImagesInParsedHTML(parsedHtml, originDocumentId, urlFilterFn);
   if (count > 0) {
-    await IframeWidgetSrcdocs.rawUpdateOne({_id: widget._id}, {$set: {html}});
+    await IframeWidgetSrcdocs.rawUpdateOne({_id: widget._id}, {$set: {html: parsedHtml.html()}});
   }
   return {count, failedUrls};
 }
@@ -427,7 +457,7 @@ async function convertImagesInIframeWidget(
  * Widget contents are stored in IframeWidgetSrcdocs rather than in the
  * revision's HTML, which only has a placeholder div for each one.
  */
-async function convertImagesInIframeWidgets(
+export async function convertImagesInIframeWidgets(
   revisionHtml: string,
   originDocumentId: string,
   urlFilterFn: (url: string) => boolean,
@@ -543,9 +573,15 @@ export async function convertImagesInObject<N extends CollectionNameString>(
     } else {
       logger(`Converted ${uploadCount} images`)
 
+      // Give the new revision its own copy of the original contents. If it shared
+      // latestRev's RevisionOriginalContents row, an in-place update of either
+      // revision (eg a ckEditor autosave) would also change the other one.
+      const originalContents = await getStoredOriginalContentsForRevision(latestRev, context);
+      const originalContentsId = await createOriginalContentsRow(originalContents, context);
       const newRevision = {
         ...latestRev,
         _id: randomId(),
+        originalContentsId,
         html: newHtml,
         editedAt: now,
         updateType: "patch" as const,

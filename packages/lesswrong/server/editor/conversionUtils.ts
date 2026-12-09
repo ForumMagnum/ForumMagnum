@@ -4,10 +4,10 @@ import { draftToHTML } from '../draftConvert';
 import { captureException } from '@/lib/sentryWrapper';
 import type TurndownService from 'turndown';
 import { isAnyTest } from '../../lib/executionEnvironment';
-import { cheerioParse } from '../utils/htmlUtil';
+import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
 import { sanitize } from "@/lib/utils/sanitize";
 import { filterWhereFieldsNotNull } from '../../lib/utils/typeGuardUtils';
-import { getMarkdownIt, getMarkdownItNoMathjax } from '@/lib/utils/markdownItPlugins';
+import { getMarkdownIt, getMarkdownItForEditorImport, getMarkdownItNoMathjax } from '@/lib/utils/markdownItPlugins';
 import { formatMathToken } from '@/lib/utils/mathTokens';
 import type { Cheerio, CheerioAPI, Element as CheerioElement } from 'cheerio';
 import type { DataNode } from 'domhandler';
@@ -25,6 +25,7 @@ import { type LiteElement } from 'mathjax-full/js/adaptors/lite/Element';
 // unhandled.
 import 'mathjax-full/js/util/entities/all.js';
 import IframeWidgetSrcdocs from '@/server/collections/iframeWidgetSrcdocs/collection';
+import { formatWidgetFenceInfo, getIframeWidgetApiVersionFromAttributes, getIframeWidgetHtmlAttributes, getIframeWidgetLayoutFromAttributes } from '@/lib/lexical/iframeWidgetLayout';
 import { ServerSafeNode } from '@/lib/domParser';
 import {
   formatMentionToken,
@@ -153,9 +154,14 @@ function isLexicalIframeWidgetElement(node: Node): node is Element {
 }
 
 function iframeWidgetElementToMarkdown(element: Element): string {
-  const widgetId = element.getAttribute('data-widget-id') ?? '';
+  const getAttribute = (name: string) => element.getAttribute(name);
+  const fenceInfo = formatWidgetFenceInfo({
+    widgetId: element.getAttribute('data-widget-id') ?? '',
+    layout: getIframeWidgetLayoutFromAttributes(getAttribute),
+    apiVersion: getIframeWidgetApiVersionFromAttributes(getAttribute),
+  });
   const widgetMarkup = element.getAttribute('srcdoc') ?? '';
-  return `\n\n\`\`\`widget[${widgetId}]\n${widgetMarkup}\n\`\`\`\n\n`;
+  return `\n\n\`\`\`${fenceInfo}\n${widgetMarkup}\n\`\`\`\n\n`;
 }
 
 // Strip the srcdoc attribute from iframe widgets. Iframe-widget srcdocs contain HTML
@@ -951,12 +957,36 @@ function foldNbspInTextNodes(html: string): string {
   return $.html();
 }
 
+/**
+ * Server-rendered MathJax (see renderMathInHtml) draws equations with CSS, so
+ * its elements contain no text, and Turndown would drop them (or, inside a
+ * `math-tex` span, emit the inlined MathJax stylesheet instead). Replace each
+ * equation with its TeX source, which MathJax keeps in the aria-label, in the
+ * delimiters that the `latex-spans` rule converts. Turndown drops <style>
+ * elements anyway, but they have to go first because that rule reads the
+ * span's raw text.
+ */
+export function restoreTexInRenderedMath(html: string): string {
+  if (!html.includes('<mjx-container')) {
+    return html;
+  }
+  const $ = cheerioParse(html);
+  $('style').remove();
+  $('mjx-container[aria-label]').each((_, element) => {
+    const container = $(element);
+    const tex = container.attr('aria-label') ?? '';
+    const delimitedTex = container.attr('display') === 'true' ? `\\[${tex}\\]` : `\\(${tex}\\)`;
+    container.replaceWith($('<span class="math-tex"></span>').text(delimitedTex));
+  });
+  return $.html();
+}
+
 function turndownToMarkdown(html: string): string {
   return resolveBracketPlaceholders(getTurndown().turndown(html))
 }
 
 export function htmlToMarkdown(html: string): string {
-  return turndownToMarkdown(foldNbspInTextNodes(html))
+  return turndownToMarkdown(foldNbspInTextNodes(restoreTexInRenderedMath(html)))
 }
 
 export function ckEditorMarkupToMarkdown(markup: string): string {
@@ -990,6 +1020,11 @@ export function markdownToHtml(markdown: string, options?: {
   } else {
     return renderMathInHtml(html)
   }
+}
+
+function markdownToLexicalHtml(markdown: string): string {
+  const renderedMarkdown = getMarkdownItForEditorImport().render(markdown, {docId: randomId()})
+  return trimLeadingAndTrailingWhiteSpace(renderedMarkdown)
 }
 
 async function ckEditorMarkupToHtml(markup: string, context: ResolverContext, skipMathjax?: boolean): Promise<string> {
@@ -1059,7 +1094,7 @@ export async function extractAndReplaceIframeWidgets(html: string, revisionId: s
     if (!rawSrcdoc) {
       return;
     }
-    const srcdoc = cheerioParse(rawSrcdoc).root().find('del').remove().end().html() ?? '';
+    const srcdoc = cheerioParseDocument(rawSrcdoc).root().find('del').remove().end().html() ?? '';
 
     const srcdocId = randomId();
     srcdocsToInsert.push({
@@ -1070,9 +1105,14 @@ export async function extractAndReplaceIframeWidgets(html: string, revisionId: s
       html: srcdoc,
     });
 
+    const getAttribute = (name: string) => iframe.attr(name);
     const replacementDiv = $('<div></div>')
       .addClass('iframe-widget')
-      .attr('data-iframe-widget-id', srcdocId);
+      .attr('data-iframe-widget-id', srcdocId)
+      .attr(getIframeWidgetHtmlAttributes(
+        getIframeWidgetLayoutFromAttributes(getAttribute),
+        getIframeWidgetApiVersionFromAttributes(getAttribute),
+      ));
     iframe.replaceWith(replacementDiv);
   });
 
@@ -1110,6 +1150,19 @@ export async function dataToHTML(data: AnyBecauseTodo, type: string, context: Re
       return markdownToHtml(data, { skipMathjax: options?.skipMathjax })
     default: throw new Error(`Unrecognized format: ${type}`);
   }
+}
+
+/**
+ * HTML for importing into the Lexical editor. Math is never pre-rendered:
+ * `MathNode.importDOM` reads TeX source from `math-tex` elements, and drops
+ * MathJax's output for math that isn't in one (markdown math, bare delimiters
+ * in HTML).
+ */
+export async function dataToLexicalHtml(data: AnyBecauseTodo, type: string, context: ResolverContext) {
+  if (type === "markdown") {
+    return markdownToLexicalHtml(data)
+  }
+  return dataToHTML(data, type, context, { skipMathjax: true })
 }
 
 export function dataToMarkdown(data: AnyBecauseTodo, type: string) {
@@ -1231,40 +1284,4 @@ export async function dataToWordCount(data: AnyBecauseTodo, type: string, contex
   }
 
   return bestWordCount
-}
-
-export async function buildRevision({ originalContents, currentUser, dataWithDiscardedSuggestions, context }: {
-  originalContents: DbRevision["originalContents"],
-  currentUser: DbUser,
-  dataWithDiscardedSuggestions?: string,
-  context: ResolverContext,
-}) {
-  return await buildRevisionWithUser({
-    originalContents,
-    user: currentUser,
-    isAdmin: currentUser.isAdmin,
-    dataWithDiscardedSuggestions,
-    context,
-  });
-}
-export async function buildRevisionWithUser({ originalContents, user, isAdmin, dataWithDiscardedSuggestions, context }: {
-  originalContents: DbRevision["originalContents"],
-  user: DbUser,
-  isAdmin: boolean,
-  dataWithDiscardedSuggestions?: string,
-  context: ResolverContext,
-}) {
-  if (!originalContents) throw new Error ("Can't build revision without originalContents")
-
-  const { data, type } = originalContents;
-  if (type === "draftJS") throw new Error("Can't build new revisions in draftJS format")
-  const readerVisibleData = dataWithDiscardedSuggestions ?? data
-  const html = await dataToHTML(readerVisibleData, type, context, { sanitize: !isAdmin || originalContents.type !== "html" })
-  const wordCount = await dataToWordCount(readerVisibleData, type, context)
-
-  return {
-    html, wordCount, originalContents,
-    editedAt: new Date(),
-    userId: user._id,
-  };
 }

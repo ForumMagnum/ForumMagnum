@@ -24,6 +24,7 @@ import PostsTagsList from "../tagging/PostsTagsList";
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostsReviewVotingListMultiQuery = gql(`
   query multiPostReviewVotingPageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -55,7 +56,7 @@ const styles = defineStyles('ReviewVotingPage', (theme: ThemeType) => ({
     width: "100%",
     maxWidth: SECTION_WIDTH,
     background: theme.palette.panelBackground.default,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       boxShadow: "unset"
     }
   },

@@ -308,6 +308,9 @@ export const routeTrie = {
             },
             "resolveCommentThread": {
               "hasRoute": true
+            },
+            "setWidgetLayout": {
+              "hasRoute": true
             }
           },
           "lowerCase": {
@@ -322,7 +325,8 @@ export const routeTrie = {
             "replacetext": "replaceText",
             "replacewidget": "replaceWidget",
             "replytocomment": "replyToComment",
-            "resolvecommentthread": "resolveCommentThread"
+            "resolvecommentthread": "resolveCommentThread",
+            "setwidgetlayout": "setWidgetLayout"
           }
         },
         "autocomplete": {
@@ -349,6 +353,9 @@ export const routeTrie = {
               "hasRoute": true
             },
             "every-ten-minutes": {
+              "hasRoute": true
+            },
+            "generate-narration-episodes": {
               "hasRoute": true
             },
             "run-twitter-bot": {
@@ -380,6 +387,7 @@ export const routeTrie = {
             "every-midnight": "every-midnight",
             "every-minute": "every-minute",
             "every-ten-minutes": "every-ten-minutes",
+            "generate-narration-episodes": "generate-narration-episodes",
             "run-twitter-bot": "run-twitter-bot",
             "supermod-status-to-slack": "supermod-status-to-slack",
             "update-analytics-collections": "update-analytics-collections",
@@ -388,9 +396,6 @@ export const routeTrie = {
             "update-review-vote-totals": "update-review-vote-totals",
             "update-user-activities": "update-user-activities"
           }
-        },
-        "dropAndCreatePg": {
-          "hasRoute": true
         },
         "getLlmFeedback": {
           "hasRoute": true
@@ -426,6 +431,9 @@ export const routeTrie = {
             "run": "run"
           }
         },
+        "mathImage": {
+          "hasRoute": true
+        },
         "mcp": {
           "hasRoute": true
         },
@@ -433,9 +441,6 @@ export const routeTrie = {
           "hasRoute": true
         },
         "notificationEvents": {
-          "hasRoute": true
-        },
-        "quit": {
           "hasRoute": true
         },
         "registerClientId": {
@@ -666,16 +671,15 @@ export const routeTrie = {
         "autocomplete": "autocomplete",
         "autocomplete405b": "autocomplete405b",
         "cron": "cron",
-        "dropandcreatepg": "dropAndCreatePg",
         "getllmfeedback": "getLlmFeedback",
         "health": "health",
         "homedesignchat": "homeDesignChat",
         "homedesigns": "homeDesigns",
         "llmruns": "llmRuns",
+        "mathimage": "mathImage",
         "mcp": "mcp",
         "notificationcount": "notificationCount",
         "notificationevents": "notificationEvents",
-        "quit": "quit",
         "registerclientid": "registerClientId",
         "research": "research",
         "search": "search",
@@ -1172,6 +1176,14 @@ export const routeTrie = {
     "petroyDayPoll": {
       "hasPage": true
     },
+    "podcast": {
+      "dynamicChild": {
+        "paramName": "feedSlug",
+        "child": {
+          "hasRoute": true
+        }
+      }
+    },
     "postAnalytics": {
       "hasPage": true
     },
@@ -1550,6 +1562,7 @@ export const routeTrie = {
     "petrov": "petrov",
     "petrovdaypoll": "petrovDayPoll",
     "petroydaypoll": "petroyDayPoll",
+    "podcast": "podcast",
     "postanalytics": "postAnalytics",
     "posts": "posts",
     "postswithapprovedjargon": "postsWithApprovedJargon",

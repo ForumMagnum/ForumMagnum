@@ -2,6 +2,7 @@ import gql from "graphql-tag";
 import { editCheck as sequenceEditCheck, invalidateSequencePostPages } from "@/server/collections/sequences/mutations";
 import { canonizeChapterPostInfo } from "@/server/callbacks/chapterCallbacks";
 import { throwError } from "@/server/vulcan-lib/errors";
+import { hardDeleteRevisions } from "@/server/collections/revisions/mutations";
 
 export const sequencesResolversTypeDefs = gql`
   type SequenceStats {
@@ -58,7 +59,8 @@ async function deleteChapter(root: void, { chapterId }: { chapterId: string }, c
     throw new Error("Cannot delete a sequence's last chapter");
   }
   await context.Chapters.rawRemove({ _id: chapterId });
-  await context.Revisions.rawRemove({ documentId: chapterId, collectionName: "Chapters" });
+  const chapterRevisions = await context.Revisions.find({ documentId: chapterId, collectionName: "Chapters" }, {}, { _id: 1 }).fetch();
+  await hardDeleteRevisions(chapterRevisions.map((revision) => revision._id), context);
   await markSequenceUpdated(sequenceId, context);
   return true;
 }

@@ -5,9 +5,8 @@ import Revisions from '@/server/collections/revisions/collection';
 import Users from '../../server/collections/users/collection';
 import { createNotifications } from '@/server/notificationCallbacksHelpers';
 import { createAdminContext, createAnonymousContext } from '@/server/vulcan-lib/createContexts';
-import { createRevision } from '@/server/collections/revisions/mutations';
-import { buildRevisionWithUser } from '../editor/conversionUtils';
-import { getLatestRev, getNextVersion, htmlToChangeMetrics } from '../editor/utils';
+import { buildAndCreateRevision } from '@/server/collections/revisions/mutations';
+import { getLatestRev, getNextVersion } from '../editor/utils';
 import { constantTimeCompare } from '../../lib/helpers';
 import { escapeHtml } from '@/lib/utils/sanitize';
 import isEqual from 'lodash/isEqual';
@@ -15,6 +14,7 @@ import YjsDocuments from '@/server/collections/yjsDocuments/collection';
 import { captureException } from '@/lib/sentryWrapper';
 import { backgroundTask } from '@/server/utils/backgroundTask';
 import { generateDocumentTitle } from '@/server/research/titleGeneration';
+import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
 
 const COLLAB_AUTOSAVE_COMMIT_MESSAGE = 'Collaborative editor autosave';
 
@@ -130,19 +130,19 @@ async function saveLexicalDocumentRevision(
 
   // Compare only data+type for deduplication (yjsState changes even when
   // text content is identical due to CRDT metadata)
-  const prevContentsForComparison = previousRev?.originalContents
-    ? { data: previousRev.originalContents.data, type: previousRev.originalContents.type }
+  const previousOriginalContents = previousRev
+    ? await getStoredOriginalContentsForRevision(previousRev, context)
+    : null;
+  const prevContentsForComparison = previousOriginalContents
+    ? { data: previousOriginalContents.data, type: previousOriginalContents.type }
     : null;
   const newContentsForComparison = { data: html, type: 'lexical' as const };
 
   if (!prevContentsForComparison || !isEqual(newContentsForComparison, prevContentsForComparison)) {
-    const newRevision: Partial<DbRevision> = {
-      ...(await buildRevisionWithUser({
-        originalContents: newOriginalContents,
-        user,
-        isAdmin,
-        context,
-      })),
+    await buildAndCreateRevision({
+      originalContents: newOriginalContents,
+      user,
+      isAdmin,
       documentId: postId,
       fieldName,
       collectionName: 'Posts',
@@ -150,10 +150,8 @@ async function saveLexicalDocumentRevision(
       draft: true,
       updateType: 'patch',
       commitMessage: COLLAB_AUTOSAVE_COMMIT_MESSAGE,
-      changeMetrics: htmlToChangeMetrics(previousRev?.html || '', html),
-    };
-
-    await createRevision({ data: newRevision }, context);
+      previousHtmlForChangeMetrics: previousRev?.html || '',
+    }, context);
   }
 }
 
@@ -224,11 +222,12 @@ function getHocuspocusHttpUrl(): string | null {
 }
 
 /**
- * Sends a reset-document request to the Hocuspocus admin endpoint.
- * The endpoint does a destructive replacement: it closes all connections,
- * unloads the in-memory Y.Doc, then writes the new Yjs state to the
- * database. When clients auto-reconnect, Hocuspocus loads the new state
- * from the database.
+ * Sends a reset-document request to the Hocuspocus admin endpoint, which
+ * replaces the document's content with the content of `newState`. The
+ * replacement is applied as an ordinary edit to the live document, so
+ * connected clients receive it like any other change, and clients holding
+ * older state (other tabs, offline collaborators) can't undo it when they
+ * sync.
  */
 export async function resetHocuspocusDocument(documentName: string, newState: Uint8Array): Promise<void> {
   const httpUrl = getHocuspocusHttpUrl();
@@ -270,10 +269,6 @@ export async function resetHocuspocusDocument(documentName: string, newState: Ui
  * Restores a collaborative Lexical document to a previous revision by
  * sending the revision's stored Yjs state to the Hocuspocus server.
  *
- * The Hocuspocus server does a destructive replacement: it closes all
- * connections, unloads the in-memory Y.Doc, and writes the new state to
- * the database. When clients reconnect they get the restored state.
- *
  * This function is called from the revertPostToRevision GraphQL mutation
  * (which has already performed permission checks).
  */
@@ -281,6 +276,7 @@ export async function pushRevisionToLexicalCollab(
   collectionName: string,
   documentId: string,
   revisionId: string,
+  context: ResolverContext,
 ): Promise<void> {
   // eslint-disable-next-line no-console
   console.log(`[Hocuspocus] Restoring revision ${revisionId} for ${collectionName} ${documentId}`);
@@ -294,7 +290,8 @@ export async function pushRevisionToLexicalCollab(
     throw new Error(`[Hocuspocus] Revision ${revisionId} does not belong to ${collectionName} ${documentId}`);
   }
 
-  const yjsStateBase64 = revision.originalContents?.yjsState;
+  const originalContents = await getStoredOriginalContentsForRevision(revision, context);
+  const yjsStateBase64 = originalContents?.yjsState;
   if (!yjsStateBase64) {
     throw new Error(
       `[Hocuspocus] Revision ${revisionId} has no yjsState in originalContents — ` +
@@ -304,8 +301,6 @@ export async function pushRevisionToLexicalCollab(
 
   const yjsState = new Uint8Array(Buffer.from(yjsStateBase64, 'base64'));
 
-  // Send the Yjs state to the Hocuspocus server, which handles the
-  // destructive replacement (evict document + write to DB).
   await resetHocuspocusDocument(buildHocuspocusDocumentName(collectionName, documentId), yjsState);
 
   // eslint-disable-next-line no-console

@@ -495,7 +495,7 @@ Tailwind is being introduced alongside JSS, on a few components so far. Don't co
 
 - Every class has a `tw:` prefix, including before variants: `tw:flex tw:hover:bg-grey-100 tw:md:p-4`. Class names have to appear in full in the source; Tailwind can't see one assembled at runtime (`tw:p-${n}`).
 - The theme is in `@/themes/tailwindTheme.ts`, and replaces Tailwind's defaults rather than adding to them. A class that isn't in the theme generates nothing, without an error, so `tw:rounded-lg` and `tw:bg-red-500` do nothing (a unit test checks for this). After changing the theme, run `npm run generate`.
-- Sizes are in px rather than rem: `--spacing` is 4px, so `tw:p-4` is 16px. Breakpoints are the same as `theme.breakpoints`. Use arbitrary values for sizes that aren't on a scale: `tw:text-[14px]`. Font sizes matching `theme.typography` are `tw:text-body1`, `tw:text-body2`, `tw:text-small` and `tw:text-tiny`.
+- Sizes are in px rather than rem: `--spacing` is 4px, so `tw:p-4` is 16px. Breakpoints `sm` to `xl` are the same as in `@/lib/breakpoints`; there are no `tiny` or `smallish` variants. Use arbitrary values for sizes that aren't on a scale: `tw:text-[14px]`. Font sizes matching `theme.typography` are `tw:text-body1`, `tw:text-body2`, `tw:text-small` and `tw:text-tiny`.
 - Colors mirror the palette, and only a subset of it is exposed so far. If you need another color from the palette, add it to `getPaletteTokens` in `tailwindTheme.ts`:
   - `theme.palette.text.dim` is `tw:text-dim`
   - `theme.palette.background.paper` is `tw:bg-paper`

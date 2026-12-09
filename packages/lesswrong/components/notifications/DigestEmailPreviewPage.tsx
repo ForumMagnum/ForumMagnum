@@ -16,10 +16,13 @@ import SingleColumnSection from "@/components/common/SingleColumnSection";
 import { useCurrentUser } from "@/components/common/withUser";
 import UsersSearchAutoComplete from "@/components/search/UsersSearchAutoComplete";
 import Loading from "@/components/vulcan-core/Loading";
-import EmailPreview, {
+import {
+  EmailPreviewBody,
+  EmailPreviewHeaders,
   MOBILE_EMAIL_PREVIEW_WIDTH,
   type EmailPreviewViewport,
 } from "./EmailPreview";
+import { breakpoints } from "@/lib/breakpoints";
 
 const GenerateAiDigestEmailSamplesMutation = gql(`
   mutation GenerateAiDigestEmailSamplesMutation(
@@ -117,7 +120,7 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
   page: {
     maxWidth: 1180,
     width: "calc(100vw - 48px)",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       width: "calc(100vw - 24px)",
     },
   },
@@ -152,10 +155,10 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
     padding: 14,
     border: theme.palette.border.normal,
     background: theme.palette.panelBackground.default,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       gridTemplateColumns: "1fr 1fr",
     },
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       gridTemplateColumns: "1fr",
     },
   },
@@ -196,7 +199,7 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
     margin: "-7px 0 18px",
     color: theme.palette.grey[600],
     fontSize: 11,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       alignItems: "stretch",
       flexDirection: "column",
     },
@@ -263,7 +266,7 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
     gridTemplateColumns: "310px minmax(0, 1fr)",
     gap: 18,
     alignItems: "start",
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       gridTemplateColumns: "1fr",
     },
   },
@@ -272,7 +275,7 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
     top: 72,
     border: theme.palette.border.normal,
     background: theme.palette.panelBackground.default,
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       position: "static",
     },
   },
@@ -294,7 +297,7 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
   sampleList: {
     maxHeight: "calc(100vh - 250px)",
     overflowY: "auto",
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       maxHeight: 300,
     },
   },
@@ -354,7 +357,7 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
     minHeight: 48,
     padding: "0 14px",
     borderBottom: theme.palette.border.normal,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       alignItems: "flex-start",
       flexDirection: "column",
       padding: 12,
@@ -373,7 +376,7 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
     alignItems: "center",
     flexShrink: 0,
     gap: 10,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       alignItems: "flex-start",
       flexDirection: "column",
     },
@@ -389,7 +392,7 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
     gap: 4,
     paddingLeft: 10,
     borderLeft: theme.palette.border.normal,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       paddingLeft: 0,
       borderLeft: "none",
     },
@@ -455,7 +458,7 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
     padding: 8,
     fontSize: 13,
     overflowWrap: "anywhere",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       gridTemplateColumns: "1fr",
       gap: 4,
     },
@@ -896,12 +899,16 @@ export default function DigestEmailPreviewPage() {
                   </div>
                 )}
                 {!selectedSampleLoading && selectedSample && samplePreviewView !== "metadata" && (
-                  <EmailPreview
-                    email={selectedSample}
-                    bodyView={samplePreviewView}
-                    viewport={previewViewport}
-                    fullHeight
-                  />
+                  <>
+                    <EmailPreviewHeaders email={selectedSample} />
+                    <EmailPreviewBody
+                      email={selectedSample}
+                      bodyView={samplePreviewView}
+                      colorMode="light"
+                      viewport={previewViewport}
+                      fullHeight
+                    />
+                  </>
                 )}
                 {selectedSampleSummary && selectedSample && samplePreviewView === "metadata" && (
                   <dl className={classes.metadataGrid}>

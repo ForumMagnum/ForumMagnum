@@ -6,6 +6,8 @@ import { randomId } from '../lib/random';
 import type { PartialDeep } from 'type-fest'
 import { asyncForeachSequential } from '../lib/utils/asyncUtils';
 import { isAnyQueryPending as isAnyPostgresQueryPending } from "@/server/sql/PgCollection";
+import { getSqlClient } from "@/server/sql/sqlClient";
+import { getPgPromiseLib } from "@/server/sqlConnection";
 import { runQuery, setOnGraphQLError } from "../server/vulcan-lib/query";
 import { createPost } from '../server/collections/posts/mutations';
 import { createUser } from '../server/collections/users/mutations';
@@ -15,10 +17,11 @@ import { createMessage } from '../server/collections/messages/mutations';
 import { createLocalgroup } from '../server/collections/localgroups/mutations';
 import { createVote } from '../server/collections/votes/mutations';
 import { createTag } from '../server/collections/tags/mutations';
-import { createRevision } from '../server/collections/revisions/mutations';
+import { createRevision, CreateRevisionOptions } from '../server/collections/revisions/mutations';
 import { createUserRateLimit } from '../server/collections/userRateLimits/mutations';
 import { computeContextFromUser } from '../server/vulcan-lib/apollo-server/context';
 import { createAnonymousContext } from '@/server/vulcan-lib/createContexts';
+import type { RevisionOriginalContentsData } from '@/lib/collections/revisions/revisionSchemaTypes';
 
 // Hooks Vulcan's runGraphQL to handle errors differently. By default, Vulcan
 // would dump errors to stderr; instead, we want to (a) suppress that output,
@@ -125,6 +128,10 @@ const isPermissionsFlavoredError = (error: any): boolean => {
     return true;
   }
 
+  if (error.extensions?.code === "FORBIDDEN") {
+    return true;
+  }
+
   if (!error.message)
     return false;
   if (isPermissionsFlavoredErrorString(error.message))
@@ -145,9 +152,6 @@ const isPermissionsFlavoredError = (error: any): boolean => {
 };
 
 const isPermissionsFlavoredErrorString = (str: any): boolean => {
-  if (typeof str === 'string' && str.toLowerCase().includes("blocked")) {
-    return true;
-  }
   switch (str)
   {
   case 'errors.disallowed_property_detected':
@@ -173,26 +177,24 @@ export const createDefaultUser = async() => {
 // Posts can be created pretty flexibly
 type TestPost = Omit<PartialDeep<DbPost>, 'postedAt'> & {
   postedAt?: Date,
-  contents?: Partial<EditableFieldContents> | null,
+  contents?: { originalContents: RevisionOriginalContentsData } |null,
 }
 
 export const createDummyPost = async (user?: AtLeast<DbUser, '_id'> | null, data?: TestPost) => {
   user ||= await createDefaultUser()
   const postId = data?._id ?? randomId();
   const postContents = data?.contents ?? { originalContents: { type: 'ckEditorMarkup', data: 'This is a test post', yjsState: null } };
-  const revision = await createDummyRevision(user as DbUser, {
-    _id: randomId(),
+  const userContext = await computeContextFromUser({user: user as DbUser, isSSR: false});
+  const revision = await createDummyRevision({
     collectionName: "Posts",
     documentId: postId,
     fieldName: "contents",
-    editedAt: new Date(),
     updateType: "initial",
     version: "1.0.0",
     commitMessage: "",
-    userId: user!._id,
     draft: false,
     ...postContents,
-  });
+  }, userContext);
   const defaultData = {
     _id: postId,
     userId: user!._id,
@@ -202,7 +204,6 @@ export const createDummyPost = async (user?: AtLeast<DbUser, '_id'> | null, data
     createdAt: new Date(),
   }
   const postData = {...defaultData, ...data};
-  const userContext = await computeContextFromUser({user: user as DbUser, isSSR: false});
   const newPost = await createPost({
     data: postData as CreatePostDataInput
   }, userContext);
@@ -354,25 +355,20 @@ export const createDummyTag = async (user: DbUser, data?: Partial<DbInsertion<Db
   return newTag;
 }
 
-export const createDummyRevision = async (user: DbUser, data?: Partial<DbRevision>) => {
-  const defaultData = {
-    _id: randomId(),
-    userId: user._id,
-    editedAt: new Date(Date.now()),
-    version: "1.0.0",
-    wordCount: 0,
-    changeMetrics: {}, // not nullable field
-    originalContents: {
-      type: 'ckEditorMarkup',
-      data: 'This is a test revision',
-      yjsState: null,
-    },
-  };
-  const revisionData = {...defaultData, ...data};
-  const userContext = await computeContextFromUser({user, isSSR: false});
+const defaultContents: ContentTypeInput = {
+  type: 'ckEditorMarkup',
+  data: 'This is a test revision',
+  yjsState: null,
+};
+
+export const createDummyRevision = async (data: CreateRevisionOptions, context: ResolverContext) => {
   const newRevision = await createRevision({
-    data: revisionData
-  }, userContext);
+    data: {
+      version: "1.0.0",
+      ...data,
+      originalContents: data.originalContents ?? defaultContents,
+    }
+  }, context);
   return newRevision;
 }
 
@@ -474,12 +470,53 @@ export const withNoLogs = async (fn: () => Promise<void>) => {
   const {log, warn, error, info} = console;
   //eslint-disable-next-line no-console
   console.log = console.warn = console.error = console.info = () => {}
-  await fn();
-  await waitUntilPgQueriesFinished();
-  console.log = log; //eslint-disable-line no-console
-  console.warn = warn; //eslint-disable-line no-console
-  console.error = error; //eslint-disable-line no-console
-  console.info = info; //eslint-disable-line no-console
+  try {
+    await fn();
+    await waitUntilPgQueriesFinished();
+  } finally {
+    console.log = log; //eslint-disable-line no-console
+    console.warn = warn; //eslint-disable-line no-console
+    console.error = error; //eslint-disable-line no-console
+    console.info = info; //eslint-disable-line no-console
+  }
+}
+
+const STUCK_QUERIES_REPORT_AFTER_MS = 20_000;
+
+/**
+ * A query that never finishes shows up only as a test or hook timeout, which says nothing about why. This
+ * prints what the connection pool and the database server each think is going on, from a connection of its
+ * own in case the pool is the thing that's stuck.
+ */
+async function reportStuckQueries() {
+  const { totalCount, idleCount, waitingCount } = getSqlClient().$pool;
+  // eslint-disable-next-line no-console
+  console.error(
+    `Postgres queries have been pending for ${STUCK_QUERIES_REPORT_AFTER_MS / 1000} seconds. `
+    + `Connection pool: ${totalCount} open, ${idleCount} idle, ${waitingCount} queries waiting for a connection.`
+  );
+  const db = getPgPromiseLib()({ connectionString: process.env.PG_URL, max: 1 });
+  const serverConnections = await db.any(`
+    SELECT
+      pid,
+      state,
+      wait_event_type,
+      wait_event,
+      pg_blocking_pids(pid) AS blocked_by,
+      round(extract(epoch FROM now() - state_change)) AS seconds_in_state,
+      left(regexp_replace(query, '\\s+', ' ', 'g'), 300) AS query
+    FROM pg_stat_activity
+    WHERE datname = current_database() AND pid <> pg_backend_pid()
+    ORDER BY state_change
+  `);
+  await db.$pool.end();
+  // eslint-disable-next-line no-console
+  console.error(`The server's view of this test database's connections:\n${serverConnections.map((row) => JSON.stringify(row)).join("\n")}`);
+}
+
+function logStuckQueriesReportFailure(error: unknown) {
+  // eslint-disable-next-line no-console
+  console.error("Failed to report on stuck Postgres queries", error);
 }
 
 /**
@@ -491,9 +528,15 @@ export const withNoLogs = async (fn: () => Promise<void>) => {
  * background processing to finish before proceeding with the rest of the test.
  */
 export const waitUntilPgQueriesFinished = () => {
+  const startedWaitingAt = Date.now();
+  let reportedStuckQueries = false;
   return new Promise<void>(resolve => {
     function finishOrWait() {
       if (isAnyPostgresQueryPending()) {
+        if (!reportedStuckQueries && Date.now() - startedWaitingAt > STUCK_QUERIES_REPORT_AFTER_MS) {
+          reportedStuckQueries = true;
+          reportStuckQueries().catch(logStuckQueriesReportFailure);
+        }
         setTimeout(finishOrWait, 20);
       } else {
         resolve();

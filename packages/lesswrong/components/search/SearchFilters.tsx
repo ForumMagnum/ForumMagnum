@@ -16,6 +16,7 @@ import { MenuItem } from "../common/Menus";
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SearchFilters", (theme: ThemeType) => ({
   filtersColumn: {
@@ -63,7 +64,7 @@ const styles = defineStyles("SearchFilters", (theme: ThemeType) => ({
     },
   },
   closeIconButton: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none'
     },
   },
