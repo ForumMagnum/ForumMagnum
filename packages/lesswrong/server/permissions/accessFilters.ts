@@ -524,6 +524,7 @@ const accessFilters = {
   ModerationTemplates: allowAccess,
   ModeratorActions: allowAccess,
   MultiDocuments: multiDocumentCheckAccess,
+  NarrationEpisodeLegacyGuids: denyAll,
   NarrationEpisodes: denyAll,
   NarrationImageDescriptions: denyAll,
   // Only reached through the post that it's a recording of

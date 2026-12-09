@@ -1289,6 +1289,18 @@ CREATE INDEX IF NOT EXISTS "idx_MultiDocuments_slug" ON "MultiDocuments" USING b
 -- Index "idx_MultiDocuments_oldSlugs"
 CREATE INDEX IF NOT EXISTS "idx_MultiDocuments_oldSlugs" ON "MultiDocuments" USING gin ("oldSlugs");
 
+-- Table "NarrationEpisodeLegacyGuids"
+CREATE TABLE "NarrationEpisodeLegacyGuids" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "postId" VARCHAR(27) NOT NULL,
+  "source" TEXT NOT NULL,
+  "guid" TEXT NOT NULL
+);
+
+-- Index "idx_NarrationEpisodeLegacyGuids_postId_source"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationEpisodeLegacyGuids_postId_source" ON "NarrationEpisodeLegacyGuids" USING btree ("postId", "source");
+
 -- Table "NarrationEpisodes"
 CREATE TABLE "NarrationEpisodes" (
   _id VARCHAR(27) PRIMARY KEY,
@@ -1298,6 +1310,7 @@ CREATE TABLE "NarrationEpisodes" (
   "audioUrl" TEXT,
   "byteLength" INTEGER,
   "durationMs" INTEGER,
+  "excerpt" TEXT,
   "type3EpisodeGuid" TEXT
 );
 
