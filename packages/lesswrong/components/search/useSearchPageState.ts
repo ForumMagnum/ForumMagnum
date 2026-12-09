@@ -54,7 +54,7 @@ export function useSearchPageState(presentation: 'page' | 'modal'): {state: Sear
   }, [search, pathname, openedPathname, presentation]);
 
   const writeUrl = useDebouncedCallback<SearchPageState>((written) => {
-    if (window.location.pathname !== openedPathname) return;
+    if (pathname !== openedPathname) return;
     if (presentation === 'modal' && !isSearchModalOpen(window.location.search)) return;
     const params = mergeSearchPageParams(window.location.search, written, presentation);
     const search = params ? `?${params}` : "";
