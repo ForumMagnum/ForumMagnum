@@ -93,12 +93,18 @@ const SearchResultsRow = React.memo(function SearchResultsRow({hit, position, se
   const kind = searchKindOfHit(hit);
   if (!kind) return null;
   const Component = hitComponents[kind.type];
+  const recordSelection = (event: React.MouseEvent) => {
+    if (event.target instanceof Element && event.target.closest('button')) return;
+    selectHit(kind.type, hit, position);
+  };
   return <ErrorBoundary>
-    <div className={classes.result} data-search-key={hitKey(hit)} data-selected={selected || undefined} onClickCapture={(event) => {
-      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      if (event.target instanceof Element && event.target.closest('button')) return;
-      selectHit(kind.type, hit, position);
-    }}>
+    <div
+      className={classes.result}
+      data-search-key={hitKey(hit)}
+      data-selected={selected || undefined}
+      onClickCapture={recordSelection}
+      onAuxClickCapture={(event) => event.button === 1 && recordSelection(event)}
+    >
       <Component hit={hit} compact={compact} icon={
         <span className={classNames(classes.resultIcon, {[classes.resultIconCompact]: compact})} role="img" aria-label={kind.label}><kind.Icon /></span>
       } />
