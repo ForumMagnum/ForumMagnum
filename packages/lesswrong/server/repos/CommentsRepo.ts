@@ -273,11 +273,11 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
     `, [id]);
   }
 
-  getSearchDocuments(limit: number, afterId: string): Promise<SearchComment[]> {
+  getSearchDocuments(limit: number, afterId: string | null): Promise<SearchComment[]> {
     return this.getRawDb().any(`
       -- CommentsRepo.getSearchDocuments
       ${this.getSearchDocumentQuery()}
-      WHERE c."_id" > $2
+      WHERE ($2::TEXT IS NULL OR c."_id" > $2)
       ORDER BY c."_id"
       LIMIT $1
     `, [limit, afterId]);

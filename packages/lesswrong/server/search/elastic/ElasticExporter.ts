@@ -16,9 +16,17 @@ import TagsRepo from "../../repos/TagsRepo";
 import UsersRepo from "../../repos/UsersRepo";
 import { getCollection } from "../../collections/allCollections";
 import { sleep } from "@/lib/utils/asyncUtils";
+import partition from "lodash/partition";
 
 // exportedAt comes from the database clock and the export start from this process.
 const exportClockSkewMarginMs = 60 * 1000;
+
+const maxDocumentIdBytes = 512;
+
+/** Elasticsearch rejects an empty `_id` and one longer than 512 bytes; production has a post whose `_id` is '' */
+export function isStorableDocumentId(id: string): boolean {
+  return id.length > 0 && Buffer.byteLength(id) <= maxDocumentIdBytes;
+}
 
 const HTML_FIELDS = [
   "body",
@@ -199,13 +207,13 @@ export class ElasticExporter {
     const exportStartedAt = new Date(Date.now() - exportClockSkewMarginMs);
     const expectedCount = await this.getRepoByCollectionName(collectionName).countSearchDocuments();
     console.log(`Loading data into index: ${collectionName}`);
-    await this.exportCollection(collectionName, newIndexName);
+    const skippedCount = await this.exportCollection(collectionName, newIndexName);
 
     const client = this.client.getClient();
     await client.indices.refresh({index: newIndexName});
     const {count} = await client.count({index: newIndexName});
-    if (count < expectedCount) {
-      throw new Error(`${newIndexName} has ${count} documents but Postgres had ${expectedCount} when the export started, so the alias stays on ${oldIndexName}`);
+    if (count < expectedCount - skippedCount) {
+      throw new Error(`${newIndexName} has ${count} documents but Postgres had ${expectedCount} when the export started (${skippedCount} skipped for their ids), so the alias stays on ${oldIndexName}`);
     }
 
     await this.switchAliasAndReexport(collectionName, aliasName, oldIndexName, newIndexName, exportStartedAt);
@@ -514,7 +522,8 @@ export class ElasticExporter {
     }
   }
 
-  async exportCollection(collectionName: SearchIndexCollectionName, overrideAlias?: string) {
+  /** Returns how many documents were skipped because Elasticsearch can't store their ids */
+  async exportCollection(collectionName: SearchIndexCollectionName, overrideAlias?: string): Promise<number> {
     const collection = getCollection(collectionName) as SearchIndexedCollection;
     const repo = this.getRepoByCollectionName(collectionName);
 
@@ -534,16 +543,22 @@ export class ElasticExporter {
     const totalErrors: OnDropDocument<SearchDocument>[] = [];
     // Paging by _id rather than by offset, so rows created during the export
     // can't shift later pages and skip documents.
-    let afterId = "";
+    let afterId: string | null = null;
+    let skippedCount = 0;
     for (let i = 0; ; i++) {
       // eslint-disable-next-line no-console
       console.log(`...starting ${collectionName} batch ${i} of ${totalBatches}`);
-      const documents = await repo.getSearchDocuments(batchSize, afterId);
+      const documents: SearchDocument[] = await repo.getSearchDocuments(batchSize, afterId);
       if (documents.length < 1) {
         break;
       }
       afterId = documents[documents.length - 1]._id;
-      const erroredDocuments = await this.createDocuments(collection, documents, alias);
+      const [storable, unstorable] = partition(documents, document => isStorableDocumentId(document._id));
+      for (const document of unstorable) {
+        console.warn(`Skipping ${collectionName} document ${JSON.stringify(document._id)}: Elasticsearch can't store its id`);
+      }
+      skippedCount += unstorable.length;
+      const erroredDocuments = await this.createDocuments(collection, storable, alias);
       totalErrors.push.apply(totalErrors, erroredDocuments);
     }
 
@@ -555,6 +570,7 @@ export class ElasticExporter {
       // eslint-disable-next-line no-console
       console.log("No errors found when indexing", collectionName)
     }
+    return skippedCount;
   }
 
   private getIndexName(collection: SearchIndexedCollection) {

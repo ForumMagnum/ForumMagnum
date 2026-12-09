@@ -327,11 +327,11 @@ class UsersRepo extends AbstractRepo<"Users"> {
     `, [id]);
   }
 
-  getSearchDocuments(limit: number, afterId: string): Promise<SearchUser[]> {
+  getSearchDocuments(limit: number, afterId: string | null): Promise<SearchUser[]> {
     return this.getRawDb().any(`
       -- UsersRepo.getSearchDocuments
       ${this.getSearchDocumentQuery()}
-      WHERE u."displayName" IS NOT NULL AND u."_id" > $2
+      WHERE u."displayName" IS NOT NULL AND ($2::TEXT IS NULL OR u."_id" > $2)
       ORDER BY u."_id"
       LIMIT $1
     `, [limit, afterId]);

@@ -502,11 +502,11 @@ class PostsRepo extends AbstractRepo<"Posts"> {
     `, [id]);
   }
 
-  getSearchDocuments(limit: number, afterId: string): Promise<SearchPost[]> {
+  getSearchDocuments(limit: number, afterId: string | null): Promise<SearchPost[]> {
     return this.getRawDb().any(`
       -- PostsRepo.getSearchDocuments
       ${this.getSearchDocumentQuery()}
-      WHERE p."_id" > $2
+      WHERE ($2::TEXT IS NULL OR p."_id" > $2)
       ORDER BY p."_id"
       LIMIT $1
     `, [limit, afterId]);

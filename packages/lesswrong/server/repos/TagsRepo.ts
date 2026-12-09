@@ -46,11 +46,11 @@ class TagsRepo extends AbstractRepo<"Tags"> {
     return result && this.addLensesToDescription(result);
   }
 
-  async getSearchDocuments(limit: number, afterId: string): Promise<SearchTag[]> {
+  async getSearchDocuments(limit: number, afterId: string | null): Promise<SearchTag[]> {
     const results = await this.getRawDb().any(`
       -- TagsRepo.getSearchDocuments
       ${this.getSearchDocumentQuery()}
-      WHERE t."_id" > $2
+      WHERE ($2::TEXT IS NULL OR t."_id" > $2)
       ORDER BY t."_id"
       LIMIT $1
     `, [limit, afterId]);
