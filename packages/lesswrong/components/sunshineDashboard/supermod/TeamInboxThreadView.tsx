@@ -107,14 +107,21 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
   keepOpenLabel: {
     display: 'flex',
     alignItems: 'center',
-    gap: 6,
-    padding: '6px 16px 0',
-    fontSize: 13,
-    color: theme.palette.grey[700],
+    gap: 4,
+    width: 'fit-content',
+    marginTop: 6,
+    fontSize: 12,
+    color: theme.palette.grey[600],
     cursor: 'pointer',
+    userSelect: 'none',
   },
   keepOpenCheckbox: {
     padding: 0,
+    color: theme.palette.grey[500],
+    '& svg': {
+      width: 16,
+      height: 16,
+    },
   },
 }));
 

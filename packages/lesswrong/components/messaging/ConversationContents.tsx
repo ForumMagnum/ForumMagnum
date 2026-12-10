@@ -112,7 +112,7 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
   currentUserId: string;
   sendEmail?: boolean;
   onMessageSent?: (message: messageListFragment) => void;
-  /** Shown above the reply box */
+  /** Shown below the reply box */
   editorAccessory?: React.ReactNode;
   showFullWidthMessages?: boolean;
 }) => {
@@ -223,7 +223,6 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
         {renderMessages()}
       </div>
       <div className={classes.editor} ref={editorRef}>
-        {editorAccessory}
         <MessagesNewForm
           key={`sendMessage-${conversation._id}-${messageSentCount}`}
           conversationId={conversation._id}
@@ -258,6 +257,7 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
             onMessageSent?.(newMessage);
           }}
         />
+        {editorAccessory}
       </div>
     </div>
   );
