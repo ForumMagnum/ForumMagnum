@@ -48,7 +48,7 @@ const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedAct
   user: SunshineUsersList,
   currentUser: UsersCurrent,
   expanded: boolean,
-  // False while another section is expanded
+  // False from the Inbox tab, and while another section is expanded
   showCollapsedActions: boolean,
   onToggle: () => void,
   addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void,

@@ -24,9 +24,12 @@ const styles = defineStyles('ModerationSidebar', (theme: ThemeType) => ({
       flex: '1 1 0',
     },
   },
+  userMessagesSections: {
+    display: 'contents',
+  },
   // Sections the moderator expands also fill space, so they stay visible
   inboxOnly: {
-    [`& ${SECTION_SELECTOR}:not(${FILLS_SPACE_SELECTOR})`]: {
+    [`& $userMessagesSections ${SECTION_SELECTOR}:not(${FILLS_SPACE_SELECTOR})`]: {
       display: 'none',
     },
   },
@@ -69,8 +72,9 @@ const ModerationSidebar = ({
   const rootRef = useRef<HTMLDivElement>(null);
   useBalancedSidebarSectionHeights(rootRef);
   const moderatorActionsExpanded = sidebarTab === 'moderatorActions';
-  // Moderator Actions collapses to a bare header while one of these is expanded
+  // Moderator Actions collapses to a bare header from the Inbox tab, or while one of these is expanded
   const otherActionSectionExpanded = sidebarTab === 'reject' || sidebarTab === 'dm';
+  const showCollapsedModeratorActions = !inboxOnly && !otherActionSectionExpanded;
 
   const handleRejectStart = useCallback((content: ContentItem) => {
     dispatch({ type: 'ADJUST_USER_REJECTED_CONTENT_COUNT', userId: user._id, delta: 1 });
@@ -97,23 +101,25 @@ const ModerationSidebar = ({
         <TeamInboxThreadView key={user._id} threads={inboxThreads} currentUser={currentUser} dispatch={dispatch} />
       )}
       {/* TODO: maybe "expand" should actually open a model with the contents, since expanding a conversation inline is kind of annoying with the "no overflow" thing */}
-      <SunshineUserMessages
-        key={user._id}
-        user={user}
-        currentUser={currentUser}
-        posts={posts}
-        comments={comments}
-        focusedContent={focusedContent}
-        sidebarTab={sidebarTab}
-        setSidebarTab={setSidebarTab}
-        onRejectStart={handleRejectStart}
-        onRejectFailed={handleRejectFailed}
-      />
+      <div className={classes.userMessagesSections}>
+        <SunshineUserMessages
+          key={user._id}
+          user={user}
+          currentUser={currentUser}
+          posts={posts}
+          comments={comments}
+          focusedContent={focusedContent}
+          sidebarTab={sidebarTab}
+          setSidebarTab={setSidebarTab}
+          onRejectStart={handleRejectStart}
+          onRejectFailed={handleRejectFailed}
+        />
+      </div>
       <SupermodModeratorActions
         user={user}
         currentUser={currentUser}
         expanded={moderatorActionsExpanded}
-        showCollapsedActions={!otherActionSectionExpanded}
+        showCollapsedActions={showCollapsedModeratorActions}
         onToggle={() => setSidebarTab(moderatorActionsExpanded ? null : 'moderatorActions')}
         addToUndoQueue={addToUndoQueue}
         dispatch={dispatch}
