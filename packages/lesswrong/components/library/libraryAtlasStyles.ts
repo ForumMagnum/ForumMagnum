@@ -221,8 +221,8 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       display: "flex",
       flexDirection: "column",
       justifyContent: "space-between",
-      borderRight: `1px solid ${white}`,
-      borderBottom: `1px solid ${white}`,
+      borderRight: `2px solid ${white}`,
+      borderBottom: `2px solid ${white}`,
       color: white,
       ...unread,
       transition: "background .5s ease-in-out, backdrop-filter .5s ease-in-out",
@@ -313,7 +313,7 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       "& .group": { background: "color-mix(in srgb, var(--hue) 75%, #1d1914)" },
 
       // A section's title on the page's paper, as the Best of LessWrong sets its section titles; it opens the section in place.
-      "& .ghw": { position: "absolute", left: 0, right: 0, top: 0, height: 30, zIndex: 2, background: theme.palette.background.default, borderRight: `1px solid ${white}` },
+      "& .ghw": { position: "absolute", left: 0, right: 0, top: 0, height: 30, zIndex: 2, background: theme.palette.background.default },
       "& .gh": {
         display: "flex", alignItems: "center", gap: 8, padding: "0 6px", height: 30, whiteSpace: "nowrap", overflow: "hidden", cursor: "pointer",
         color: theme.palette.text.normal, transition: "background .2s ease-in",
@@ -330,16 +330,16 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       "& .group.open .tog": { opacity: 1, transform: "rotate(45deg)", transitionDelay: "0s" },
       // The folded sections: their titles standing on end.
       "& .group.strip": { cursor: "pointer", background: theme.palette.background.default },
-      "& .group.strip .ghw": { height: "100%", borderLeft: `1px solid ${white}` },
+      "& .group.strip .ghw": { height: "100%", borderLeft: `2px solid ${white}` },
       "& .group.strip .gh": { writingMode: "vertical-rl", transform: "rotate(180deg)", height: "100%", width: "100%", padding: "12px 0", justifyContent: "flex-end", lineHeight: 1 },
       "& .group.strip .gn": { fontSize: 24 },
       "& .group.bar": { cursor: "pointer", background: theme.palette.background.default },
-      "& .group.bar .ghw": { borderBottom: `1px solid ${white}` },
+      "& .group.bar .ghw": { borderBottom: `2px solid ${white}` },
 
       // Read and unread as the Best of LessWrong has them: what you haven't read lies grey and dark under its card;
       // what you've started gets its colours back; what you've read is uncovered, with the page's scrim at its foot.
       "& .cell": {
-        ...card, display: "block", cursor: "pointer", zIndex: 1, borderRight: `1px solid ${white}`, borderBottom: `1px solid ${white}`,
+        ...card, display: "block", cursor: "pointer", zIndex: 1, borderRight: `2px solid ${white}`, borderBottom: `2px solid ${white}`,
         background: "none", ...unread, transition: "background .5s ease-in-out, backdrop-filter .5s ease-in-out, opacity .45s",
         "&:hover": { opacity: 1, color: white },
       },

@@ -72,7 +72,7 @@ export const listIdOf = (n: AtlasNode) => n.kind === "post" ? "p:" + n.postId : 
 // A card's least room: two lines of its title, as wide as a Best of LessWrong card nearly. No card is drawn smaller;
 // what doesn't fit folds into "N more".
 const MIN_W = 96, MIN_H = 72;
-const STRIP = 38, HEAD = 30;
+const STRIP = 38, HEAD = 30, SECTION_GAP = 4;
 const PAGE = 25; // an open section or a card shows about a screenful of cards
 const YEAR_W = 2 * 120, YEAR_GAP = 14;
 const LINE = 15; // 13px at line-height normal
@@ -290,8 +290,10 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     if (!open) {
       const out: Placed[] = [];
       gs.forEach((g, i) => {
-        out.push({ node: g, rect: rects[i], role: "group" });
-        if (hasRoom(rects[i])) out.push(...paged(g, g.children!, innerOf(rects[i]), 0).out);
+        // A strip of the page between sections, on the sides that face another one.
+        const r = rects[i], rect = { ...r, w: r.w - (r.x + r.w < W - .5 ? SECTION_GAP : 0), h: r.h - (r.y + r.h < H - .5 ? SECTION_GAP : 0) };
+        out.push({ node: g, rect, role: "group" });
+        if (hasRoom(rect)) out.push(...paged(g, g.children!, innerOf(rect), 0).out);
       });
       return { out, height: H };
     }
