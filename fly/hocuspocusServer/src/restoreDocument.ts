@@ -1,15 +1,23 @@
 import * as Y from 'yjs';
 
-// Must match the root key used by @lexical/yjs.
-const LEXICAL_ROOT_KEY = 'root';
+export const LEXICAL_ROOT_KEY = 'root';
+export const RESTORE_TRANSACTION_ORIGIN = 'restore';
 
-export const RESTORE_TRANSACTION_ORIGIN = Symbol('restore-document');
+type ClonedValue =
+  | Y.XmlText
+  | Y.Text
+  | LexicalXmlElement
+  | Y.Map<ClonedValue>
+  | Y.Array<ClonedValue>
+  | string
+  | number
+  | boolean
+  | object
+  | null;
 
-type ClonedValue = object | string | number | boolean | null;
-
-// Lexical stores non-string attributes (numbers, booleans, objects) on
-// decorator nodes' XmlElements, which yjs's default XmlElement typing
-// (string-valued attributes) doesn't allow.
+// @types/yjs defines Y.XmlElement<KV> as KV extends Record<string, string>,
+// which forbids objects (which Lexical's XML representation uses instead of
+// string-valued attributes) doesn't allow.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type LexicalXmlElement = Y.XmlElement<Record<string, any>>;
 
@@ -18,81 +26,131 @@ interface DeltaOperation {
   attributes?: Record<string, unknown>;
 }
 
-function cloneDelta(delta: DeltaOperation[]): DeltaOperation[] {
-  return delta.map(({ insert, attributes }) => ({
-    insert: cloneYValue(insert),
-    ...(attributes ? { attributes: { ...attributes } } : {}),
-  }));
+interface CopyWork {
+  source: unknown;
+  target: ClonedValue;
 }
 
-function cloneXmlText(source: Y.XmlText): Y.XmlText {
-  const clone = new Y.XmlText();
-  for (const [name, value] of Object.entries(source.getAttributes())) {
-    clone.setAttribute(name, cloneYValue(value));
+function assertSupportedValue(rootValue: unknown): void {
+  const stack: Array<{ value: unknown; xmlChildOnly: boolean }> = [{ value: rootValue, xmlChildOnly: false }];
+  while (stack.length > 0) {
+    const { value, xmlChildOnly } = stack.pop()!;
+    if (xmlChildOnly && !(value instanceof Y.XmlText) && !(value instanceof Y.XmlElement)) {
+      throw new Error('Unsupported Y.XmlHook in restored document');
+    }
+    if (value instanceof Y.XmlText) {
+      for (const attrValue of Object.values(value.getAttributes())) {
+        stack.push({ value: attrValue, xmlChildOnly: false });
+      }
+      for (const op of value.toDelta() as DeltaOperation[]) {
+        stack.push({ value: op.insert, xmlChildOnly: false });
+      }
+    } else if (value instanceof Y.Text) {
+      for (const op of value.toDelta() as DeltaOperation[]) {
+        stack.push({ value: op.insert, xmlChildOnly: false });
+      }
+    } else if (value instanceof Y.XmlElement) {
+      for (const attrValue of Object.values(value.getAttributes())) {
+        stack.push({ value: attrValue, xmlChildOnly: false });
+      }
+      for (const child of value.toArray()) {
+        stack.push({ value: child, xmlChildOnly: true });
+      }
+    } else if (value instanceof Y.XmlHook || value instanceof Y.XmlFragment) {
+      throw new Error(`Unsupported ${value.constructor.name} in restored document`);
+    } else if (value instanceof Y.Map) {
+      value.forEach((entry: unknown) => {
+        stack.push({ value: entry, xmlChildOnly: false });
+      });
+    } else if (value instanceof Y.Array) {
+      for (const item of value.toArray()) {
+        stack.push({ value: item, xmlChildOnly: false });
+      }
+    } else if (value instanceof Y.AbstractType || value instanceof Y.Doc) {
+      throw new Error(`Unsupported ${value.constructor.name} in restored document`);
+    } else if (
+      value !== null &&
+      typeof value !== 'string' &&
+      typeof value !== 'number' &&
+      typeof value !== 'boolean' &&
+      typeof value !== 'object'
+    ) {
+      throw new Error(`Unsupported value of type ${typeof value} in restored document`);
+    }
   }
-  clone.applyDelta(cloneDelta(source.toDelta()), { sanitize: false });
-  return clone;
 }
 
-function cloneXmlChild(source: Y.XmlElement | Y.XmlText | Y.XmlHook): LexicalXmlElement | Y.XmlText {
-  if (source instanceof Y.XmlText) {
-    return cloneXmlText(source);
+function createShallowValue(value: unknown, pending: CopyWork[]): ClonedValue {
+  if (value instanceof Y.XmlText) {
+    const shell = new Y.XmlText();
+    pending.push({ source: value, target: shell });
+    return shell;
   }
-  if (source instanceof Y.XmlElement) {
-    return cloneXmlElement(source);
+  if (value instanceof Y.Text) {
+    const shell = new Y.Text();
+    pending.push({ source: value, target: shell });
+    return shell;
   }
-  throw new Error('Unsupported Y.XmlHook in restored document');
-}
-
-function cloneXmlElement(source: Y.XmlElement): LexicalXmlElement {
-  const clone: LexicalXmlElement = new Y.XmlElement(source.nodeName);
-  for (const [name, value] of Object.entries(source.getAttributes())) {
-    clone.setAttribute(name, cloneYValue(value));
+  if (value instanceof Y.XmlElement) {
+    const shell: LexicalXmlElement = new Y.XmlElement(value.nodeName);
+    pending.push({ source: value, target: shell });
+    return shell;
   }
-  clone.insert(0, source.toArray().map(cloneXmlChild));
-  return clone;
+  if (value instanceof Y.Map) {
+    const shell = new Y.Map<ClonedValue>();
+    pending.push({ source: value, target: shell });
+    return shell;
+  }
+  if (value instanceof Y.Array) {
+    const shell = new Y.Array<ClonedValue>();
+    pending.push({ source: value, target: shell });
+    return shell;
+  }
+  return value as ClonedValue;
 }
 
 /**
- * Deep-copies a value from one Y.Doc into a fresh, unintegrated Yjs type, so
- * it can be inserted into another Y.Doc. The built-in `clone()` methods can't
- * be used: YXmlText.clone() drops attributes (where Lexical stores node
- * properties) and doesn't recursively clone embedded types.
+ * Iteratively deep-copies validated Yjs structures top-down into already-integrated
+ * target containers inside a transaction, keeping Yjs integration depth bounded to
+ * one level per insertion.
  */
-function cloneYValue(value: unknown): ClonedValue {
-  if (value instanceof Y.XmlText) {
-    return cloneXmlText(value);
+function copyIntoIntegrated(initialWork: CopyWork[]): void {
+  const stack: CopyWork[] = [...initialWork];
+  while (stack.length > 0) {
+    const { source, target } = stack.pop()!;
+    if (source instanceof Y.XmlText && target instanceof Y.XmlText) {
+      for (const [name, attrValue] of Object.entries(source.getAttributes())) {
+        target.setAttribute(name, createShallowValue(attrValue, stack));
+      }
+      const shallowDelta = (source.toDelta() as DeltaOperation[]).map(({ insert, attributes }) => ({
+        insert: createShallowValue(insert, stack),
+        ...(attributes ? { attributes: { ...attributes } } : {}),
+      }));
+      target.applyDelta(shallowDelta, { sanitize: false });
+    } else if (source instanceof Y.Text && target instanceof Y.Text) {
+      const shallowDelta = (source.toDelta() as DeltaOperation[]).map(({ insert, attributes }) => ({
+        insert: createShallowValue(insert, stack),
+        ...(attributes ? { attributes: { ...attributes } } : {}),
+      }));
+      target.applyDelta(shallowDelta, { sanitize: false });
+    } else if (source instanceof Y.XmlElement && target instanceof Y.XmlElement) {
+      const targetEl = target as LexicalXmlElement;
+      for (const [name, attrValue] of Object.entries(source.getAttributes())) {
+        targetEl.setAttribute(name, createShallowValue(attrValue, stack));
+      }
+      const shallowChildren = source.toArray().map(
+        (child) => createShallowValue(child, stack) as LexicalXmlElement | Y.XmlText
+      );
+      targetEl.insert(0, shallowChildren);
+    } else if (source instanceof Y.Map && target instanceof Y.Map) {
+      source.forEach((entry: unknown, key: string) => {
+        target.set(key, createShallowValue(entry, stack));
+      });
+    } else if (source instanceof Y.Array && target instanceof Y.Array) {
+      const shallowItems = source.toArray().map((item) => createShallowValue(item, stack));
+      target.push(shallowItems);
+    }
   }
-  if (value instanceof Y.Text) {
-    const clone = new Y.Text();
-    clone.applyDelta(cloneDelta(value.toDelta()), { sanitize: false });
-    return clone;
-  }
-  if (value instanceof Y.XmlElement) {
-    return cloneXmlElement(value);
-  }
-  if (value instanceof Y.XmlHook || value instanceof Y.XmlFragment) {
-    throw new Error(`Unsupported ${value.constructor.name} in restored document`);
-  }
-  if (value instanceof Y.Map) {
-    const clone = new Y.Map<ClonedValue>();
-    value.forEach((entry: unknown, key: string) => {
-      clone.set(key, cloneYValue(entry));
-    });
-    return clone;
-  }
-  if (value instanceof Y.Array) {
-    const clone = new Y.Array<ClonedValue>();
-    clone.push(value.toArray().map(cloneYValue));
-    return clone;
-  }
-  if (value instanceof Y.AbstractType || value instanceof Y.Doc) {
-    throw new Error(`Unsupported ${value.constructor.name} in restored document`);
-  }
-  if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' || typeof value === 'object') {
-    return value;
-  }
-  throw new Error(`Unsupported value of type ${typeof value} in restored document`);
 }
 
 /**
@@ -109,6 +167,8 @@ function cloneYValue(value: unknown): ClonedValue {
 export function replaceLexicalContents(target: Y.Doc, source: Y.Doc): void {
   const targetRoot = target.get(LEXICAL_ROOT_KEY, Y.XmlText);
   const sourceRoot = source.get(LEXICAL_ROOT_KEY, Y.XmlText);
+  assertSupportedValue(sourceRoot);
+
   const sourceAttributes = sourceRoot.getAttributes();
 
   target.transact(() => {
@@ -117,10 +177,16 @@ export function replaceLexicalContents(target: Y.Doc, source: Y.Doc): void {
         targetRoot.removeAttribute(name);
       }
     }
+    const pending: CopyWork[] = [];
     for (const [name, value] of Object.entries(sourceAttributes)) {
-      targetRoot.setAttribute(name, cloneYValue(value));
+      targetRoot.setAttribute(name, createShallowValue(value, pending));
     }
     targetRoot.delete(0, targetRoot.length);
-    targetRoot.applyDelta(cloneDelta(sourceRoot.toDelta()), { sanitize: false });
+    const shallowDelta = (sourceRoot.toDelta() as DeltaOperation[]).map(({ insert, attributes }) => ({
+      insert: createShallowValue(insert, pending),
+      ...(attributes ? { attributes: { ...attributes } } : {}),
+    }));
+    targetRoot.applyDelta(shallowDelta, { sanitize: false });
+    copyIntoIntegrated(pending);
   }, RESTORE_TRANSACTION_ORIGIN);
 }
