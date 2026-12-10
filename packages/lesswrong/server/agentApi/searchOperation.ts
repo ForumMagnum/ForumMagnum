@@ -8,7 +8,7 @@ import { sequenceGetPageUrl } from "@/lib/collections/sequences/helpers";
 import { makeAbsolute } from "@/lib/vulcan-lib/utils";
 import { searchSortValues, type SearchFilterParams, type SearchSort } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
-import ElasticService, { hitIndexName } from "@/server/search/elastic/ElasticService";
+import ElasticService, { extractNamedHighlight, hitIndexName } from "@/server/search/elastic/ElasticService";
 import type { ElasticDocument } from "@/server/search/elastic/ElasticClient";
 import { collectionNameToConfig, indexToCollectionName } from "@/server/search/elastic/ElasticConfig";
 import { postIsPubliclyVisible } from "@/server/permissions/accessFilters";
@@ -40,7 +40,7 @@ const dateString = z.string()
 
 const searchQuerySchema = z.object({
   query: z.string().max(1000).default("")
-    .describe("Search text. Supports \"quoted phrases\", -exclusions, user:name and tag:name. A pasted LessWrong link finds that document. Leave empty to list everything that matches the filters."),
+    .describe("Search text. Supports \"quoted phrases\", -exclusions, user:name and tag:name. A pasted LessWrong link finds that document. Leave empty to list everything that matches the filters. Words here are matched against the text, so put dates in published_after and published_before instead."),
   types: z.array(z.enum(searchTypeValues)).min(1).default([...searchTypeValues])
     .describe("Content types to include. Default: all"),
   authors: z.array(z.string()).max(MAX_FILTER_REFERENCES).optional()
@@ -199,7 +199,7 @@ function totalHits(total: number | SearchTotalHits | undefined): number {
 }
 
 function snippetOf(hit: SearchHit<ElasticDocument>, collectionName: SearchIndexCollectionName): string | null {
-  const snippet = hit.highlight?.[collectionNameToConfig(collectionName).snippet]?.[0];
+  const snippet = extractNamedHighlight(hit.highlight, collectionNameToConfig(collectionName).snippet).value;
   return snippet ? snippet.replace(/\s+/g, " ").trim() : null;
 }
 

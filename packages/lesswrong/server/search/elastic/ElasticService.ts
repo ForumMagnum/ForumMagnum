@@ -48,7 +48,7 @@ type NamedHighlight = {
   matchLevel: "full" | "none",
 }
 
-const extractNamedHighlight = (
+export const extractNamedHighlight = (
   highlight: ElasticSearchHit["highlight"],
   name: string,
 ): NamedHighlight => {
