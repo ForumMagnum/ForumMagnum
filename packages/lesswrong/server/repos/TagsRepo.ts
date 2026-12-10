@@ -3,6 +3,7 @@ import Tags from "../../server/collections/tags/collection";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import { MultiDocuments } from "@/server/collections/multiDocuments/collection";
 import sortBy from "lodash/sortBy";
+import { withSearchDocumentHash } from "./helpers";
 
 class TagsRepo extends AbstractRepo<"Tags"> {
   constructor() {
@@ -31,6 +32,16 @@ class TagsRepo extends AbstractRepo<"Tags"> {
         t."bannerImageId",
         t."parentTagId",
         t."description"->>'html' AS "description",
+        -- Only here for the document's hash, since lenses are added to the
+        -- description outside the query
+        ARRAY(
+          SELECT JSONB_BUILD_ARRAY(md."contents_latest", md."tabTitle", md."tabSubtitle", md."index")
+          FROM "MultiDocuments" md
+          WHERE md."parentDocumentId" = t."_id"
+            AND md."fieldName" = 'description'
+            AND md."deleted" IS NOT TRUE
+          ORDER BY md."index", md."_id"
+        ) AS "lensVersions",
         NOW() AS "exportedAt"
       FROM "Tags" t
     `;
@@ -39,8 +50,10 @@ class TagsRepo extends AbstractRepo<"Tags"> {
   async getSearchDocumentById(id: string): Promise<SearchTag | null> {
     const result = await this.getRawDb().oneOrNone(`
       -- TagsRepo.getSearchDocumentById
-      ${this.getSearchDocumentQuery()}
-      WHERE t."_id" = $1
+      ${withSearchDocumentHash(`
+        ${this.getSearchDocumentQuery()}
+        WHERE t."_id" = $1
+      `)}
     `, [id]);
     
     return result && this.addLensesToDescription(result);
@@ -49,16 +62,41 @@ class TagsRepo extends AbstractRepo<"Tags"> {
   async getSearchDocuments(limit: number, afterId: string | null): Promise<SearchTag[]> {
     const results = await this.getRawDb().any(`
       -- TagsRepo.getSearchDocuments
-      ${this.getSearchDocumentQuery()}
-      WHERE ($2::TEXT IS NULL OR t."_id" > $2)
-      ORDER BY t."_id"
-      LIMIT $1
+      ${withSearchDocumentHash(this.getSearchDocumentPage())}
     `, [limit, afterId]);
     
     return Promise.all(results.map(result => this.addLensesToDescription(result)));
   }
+
+  async getSearchDocumentsByIds(ids: string[]): Promise<SearchTag[]> {
+    const results = await this.getRawDb().any(`
+      -- TagsRepo.getSearchDocumentsByIds
+      ${withSearchDocumentHash(`
+        ${this.getSearchDocumentQuery()}
+        WHERE t."_id" = ANY($1)
+      `)}
+    `, [ids]);
+
+    return Promise.all(results.map(result => this.addLensesToDescription(result)));
+  }
+
+  getSearchDocumentHashes(limit: number, afterId: string | null): Promise<SearchDocumentHash[]> {
+    return this.getRawDb().any(`
+      -- TagsRepo.getSearchDocumentHashes
+      ${withSearchDocumentHash(this.getSearchDocumentPage(), {hashOnly: true})}
+    `, [limit, afterId]);
+  }
+
+  private getSearchDocumentPage(): string {
+    return `
+      ${this.getSearchDocumentQuery()}
+      WHERE ($2::TEXT IS NULL OR t."_id" > $2)
+      ORDER BY t."_id"
+      LIMIT $1
+    `;
+  }
   
-  private async addLensesToDescription(searchResult: SearchTag): Promise<SearchTag> {
+  private async addLensesToDescription({lensVersions: _, ...searchResult}: SearchTag & {lensVersions?: unknown}): Promise<SearchTag> {
     const lenses = await MultiDocuments.find({
       parentDocumentId: searchResult._id,
       fieldName: "description",

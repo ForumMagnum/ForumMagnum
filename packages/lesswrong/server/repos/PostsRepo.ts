@@ -1,6 +1,6 @@
 import Posts from "../../server/collections/posts/collection";
 import AbstractRepo from "./AbstractRepo";
-import { getCreditedAuthorSelector, getTagFilterAdditiveKarmaSql, getTagFilterMultiplierSql, getTagFilterSelector, getViewableEventsSelector, getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getTagFilterAdditiveKarmaSql, getTagFilterMultiplierSql, getTagFilterSelector, getViewableEventsSelector, getViewablePostsSelector, withSearchDocumentHash } from "./helpers";
 import { joinReaderUpvote, readerFollowedAuthorIds, readerSeesLessOf } from "./aiDigestSqlHelpers";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import type { ForumTypeString } from "../../lib/instanceSettings";
@@ -497,19 +497,45 @@ class PostsRepo extends AbstractRepo<"Posts"> {
 
   getSearchDocumentById(id: string): Promise<SearchPost | null> {
     return this.getRawDb().oneOrNone(`
-      ${this.getSearchDocumentQuery()}
-      WHERE p."_id" = $1
+      -- PostsRepo.getSearchDocumentById
+      ${withSearchDocumentHash(`
+        ${this.getSearchDocumentQuery()}
+        WHERE p."_id" = $1
+      `)}
     `, [id]);
   }
 
   getSearchDocuments(limit: number, afterId: string | null): Promise<SearchPost[]> {
     return this.getRawDb().any(`
       -- PostsRepo.getSearchDocuments
+      ${withSearchDocumentHash(this.getSearchDocumentPage())}
+    `, [limit, afterId]);
+  }
+
+  getSearchDocumentsByIds(ids: string[]): Promise<SearchPost[]> {
+    return this.getRawDb().any(`
+      -- PostsRepo.getSearchDocumentsByIds
+      ${withSearchDocumentHash(`
+        ${this.getSearchDocumentQuery()}
+        WHERE p."_id" = ANY($1)
+      `)}
+    `, [ids]);
+  }
+
+  getSearchDocumentHashes(limit: number, afterId: string | null): Promise<SearchDocumentHash[]> {
+    return this.getRawDb().any(`
+      -- PostsRepo.getSearchDocumentHashes
+      ${withSearchDocumentHash(this.getSearchDocumentPage(), {hashOnly: true})}
+    `, [limit, afterId]);
+  }
+
+  private getSearchDocumentPage(): string {
+    return `
       ${this.getSearchDocumentQuery()}
       WHERE ($2::TEXT IS NULL OR p."_id" > $2)
       ORDER BY p."_id"
       LIMIT $1
-    `, [limit, afterId]);
+    `;
   }
 
   async countSearchDocuments(): Promise<number> {
