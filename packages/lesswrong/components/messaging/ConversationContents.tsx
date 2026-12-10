@@ -107,13 +107,14 @@ function keepScrollAnchoredAboveEditor(scrollEl: HTMLElement, editorEl: HTMLElem
   return () => observer.disconnect();
 }
 
-const ConversationContents = ({conversation, currentUserId, sendEmail = true, onMessageSent, editorAccessory}: {
+const ConversationContents = ({conversation, currentUserId, sendEmail = true, onMessageSent, editorAccessory, showFullWidthMessages}: {
   conversation: ConversationsList;
   currentUserId: string;
   sendEmail?: boolean;
   onMessageSent?: (message: messageListFragment) => void;
   /** Shown above the reply box */
   editorAccessory?: React.ReactNode;
+  showFullWidthMessages?: boolean;
 }) => {
   const classes = useStyles(styles);
   const scrollRef = useRef<HTMLDivElement|null>(null);
@@ -202,7 +203,7 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
       <div data-testid="conversation-messages" className={classes.messages}>
         {results.map((message, idx) => (
           <SideItemsContainer key={message._id} hideBlockSideItems>
-            <MessageItem message={message} />
+            <MessageItem message={message} showFullWidth={showFullWidthMessages} />
           </SideItemsContainer>
         ))}
       </div>

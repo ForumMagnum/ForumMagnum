@@ -4,6 +4,7 @@ import { gql } from '@/lib/generated/gql-codegen';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
+import LWTooltip from '@/components/common/LWTooltip';
 import ConversationContents from '@/components/messaging/ConversationContents';
 import RejectionNotice from '@/components/posts/PostsPage/RejectionNotice';
 import { Link } from '@/lib/reactRouterWrapper';
@@ -82,10 +83,6 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     gap: 8,
-  },
-  resolveNote: {
-    fontSize: 12,
-    color: theme.palette.grey[600],
   },
   button: {
     fontSize: 13,
@@ -258,21 +255,24 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
         <div className={classes.buttonRow}>
           {appeal && appeal.status === 'open'
             ? <>
-              <Button
-                className={classes.button}
-                disabled={pending}
-                onClick={() => void resolveAppeal('approved')}
-              >
-                Approve and publish
-              </Button>
-              <Button
-                className={classes.button}
-                disabled={pending}
-                onClick={() => void resolveAppeal('denied')}
-              >
-                Dismiss
-              </Button>
-              <span className={classes.resolveNote}>Approving sends the user an automated message. Dismissing sends nothing.</span>
+              <LWTooltip title="Approving/publishing will send an automated message." placement="top">
+                <Button
+                  className={classes.button}
+                  disabled={pending}
+                  onClick={() => void resolveAppeal('approved')}
+                >
+                  Approve and publish
+                </Button>
+              </LWTooltip>
+              <LWTooltip title="Dismissing will NOT notify the user" placement="top">
+                <Button
+                  className={classes.button}
+                  disabled={pending}
+                  onClick={() => void resolveAppeal('denied')}
+                >
+                  Dismiss
+                </Button>
+              </LWTooltip>
             </>
             : isOpen
               ? <Button className={classes.button} disabled={pending} onClick={() => void setAwaitingModeratorReply(false, true)}>Mark done</Button>
@@ -288,6 +288,7 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
           conversation={conversation}
           currentUserId={currentUser._id}
           onMessageSent={handleMessageSent}
+          showFullWidthMessages
           editorAccessory={<label className={classes.keepOpenLabel}>
             <Checkbox
               className={classes.keepOpenCheckbox}
