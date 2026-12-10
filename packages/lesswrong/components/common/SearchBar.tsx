@@ -15,6 +15,7 @@ import SearchModal from '../search/SearchModal';
 import { useIsSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
 import { isCommandPaletteRoute } from '@/lib/routeChecks';
 import { headerIconButtonStyles } from '../layout/headerButtonStyles';
+import { env } from '@/lib/vendor/ckeditor5-util/env';
 
 const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
   root: {display: 'flex', alignItems: 'center', minWidth: 48, flexShrink: 0},
@@ -28,6 +29,11 @@ const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
 
 function navigateWithSearchModalOpen(open: boolean) {
   return ({location}: RouterLocation) => ({...location, search: withSearchModalOpen(location.search, open)});
+}
+
+// On Apple platforms Ctrl-K deletes to the end of the line in text fields.
+function hasPrimaryModifier(event: KeyboardEvent): boolean {
+  return env.isMac || env.isiOS ? event.metaKey : event.ctrlKey;
 }
 
 const SearchBar = ({onSetIsActive}: {
@@ -45,7 +51,7 @@ const SearchBar = ({onSetIsActive}: {
 
   useGlobalKeydown((event) => {
     if (event.defaultPrevented || !isSearchEnabled() || event.isComposing
-      || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey
+      || !hasPrimaryModifier(event) || event.altKey || event.shiftKey
       || event.key.toLowerCase() !== 'k') {
       return;
     }
