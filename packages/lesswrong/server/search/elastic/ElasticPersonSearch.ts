@@ -81,14 +81,13 @@ function spanConfidence(tokens: string[], start: number, length: number, candida
 export function resolvePersonSearch(search: string, candidates: PersonCandidate[]): PersonSearch | undefined {
   const tokens = words(search);
   for (let length = tokens.length; length > 0; length--) {
-    const spans = Array.from({length: tokens.length - length + 1}, (_, start) => ({start, matches: candidates.flatMap(candidate => {
+    const matches = Array.from({length: tokens.length - length + 1}, (_, start) => candidates.flatMap((candidate, index) => {
       const confidence = spanConfidence(tokens, start, length, candidate);
-      return confidence ? [{userId: candidate.objectID, confidence}] : [];
-    })}));
-    const rank = (matches: PersonSearch["candidates"]) => Math.max(-1, ...matches.map(({confidence}) => confidenceRank[confidence]));
-    const best = maxBy(spans, ({matches}) => rank(matches));
-    if (best && best.matches.length) return {
-      candidates: best.matches,
+      return confidence ? [{start, index, userId: candidate.objectID, confidence}] : [];
+    })).flat();
+    const best = maxBy(matches, ({confidence, index}) => (confidenceRank[confidence] * candidates.length) - index);
+    if (best) return {
+      candidates: matches.filter(({start}) => start === best.start).map(({userId, confidence}) => ({userId, confidence})),
       topic: [...tokens.slice(0, best.start), ...tokens.slice(best.start + length)].join(" "),
     };
   }
