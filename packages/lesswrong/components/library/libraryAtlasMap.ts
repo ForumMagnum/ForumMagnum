@@ -93,7 +93,14 @@ const ON_LIST: Record<ListStage, string> = { queue: "✓ On your list", reading:
 
 interface Placed { node: AtlasNode, rect: Rect, role: "group" | "cell", strip?: boolean, bar?: boolean, open?: boolean }
 interface Slice { el: HTMLElement, r: Rect, box: Rect | null, url: string | null }
-type Layer = HTMLDivElement & { _els?: Map<string, HTMLElement>, _rects?: Map<string, Rect>, _slices?: Slice[], _mt?: ReturnType<typeof setTimeout> };
+type Layer = HTMLDivElement & { _els?: Map<string, HTMLElement>, _rects?: Map<string, Rect>, _slices?: Slice[], _morph?: object };
+
+// Waits on the transitions themselves, not a timer: one that ends a glide early (slowed down in the devtools, or
+// started late after a slow frame) cancels it, and the card jumps to its end.
+function afterTransitions(el: Element, then: () => void) {
+  const running = el.getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition);
+  void Promise.allSettled(running.map(a => a.finished)).then(then);
+}
 
 export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: AtlasElements, cb: AtlasCallbacks): AtlasMapHandle {
   const { map, panel, crumbs, list: listEl } = els;
@@ -439,9 +446,7 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
       if (!target.querySelector(":scope > .art")) target.insertAdjacentHTML("afterbegin", `<div class="art rest"></div><div class="art hov"></div>`);
       setStageArt(target, stageArt(f), pageH, height);
     } else target.querySelectorAll(":scope > .art").forEach(a => a.remove());
-    if (morph) {
-      target.classList.add("morphing"); clearTimeout(target._mt); target._mt = setTimeout(() => target.classList.remove("morphing"), 750);
-    }
+    if (morph) target.classList.add("morphing");
     let i = 0;
     for (const it of items) {
       const { node: n, rect: r } = it;
@@ -480,8 +485,9 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
       }
       old.delete(key); next.set(key, el); i++;
     }
-    for (const el of old.values()) {
-      if (morph) { el.style.opacity = "0"; el.style.pointerEvents = "none"; setTimeout(() => el.remove(), 450); } else el.remove();
+    const leaving = [...old.values()];
+    for (const el of leaving) {
+      if (morph) { el.style.opacity = "0"; el.style.pointerEvents = "none"; } else el.remove();
     }
     target._els = next;
     // Where each card's stage picture lies: the zoomed-in view's, or its section's under the heading (one page tall
@@ -494,6 +500,13 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
       return { el, r, box: gr ? { x: gr.x, y: gr.y + HEAD, w: gr.w, h: grown ? pageH! : gr.h - HEAD } : null, url: gEl?.dataset.art || null };
     });
     sliceArt(target);
+    if (morph) {
+      const run = target._morph = {};
+      afterTransitions(target, () => {
+        leaving.forEach(el => el.remove());
+        if (target._morph === run) target.classList.remove("morphing");
+      });
+    }
   }
 
   // ---------- the Best of LessWrong hover: a stage's art turns into the hovered work's ----------
