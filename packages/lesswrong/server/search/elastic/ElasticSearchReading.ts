@@ -50,7 +50,7 @@ export function parseDocumentUrl(search: string): SearchIdentifier | undefined {
   });
   if (!routePattern) return undefined;
   const collectionName = routeCollections[routePattern];
-  const commentId = [params.commentId, query.commentId, hash.slice(1)].find(id => id && documentIdPattern.test(id));
+  const commentId = [query.commentId, hash.slice(1)].find(id => id && documentIdPattern.test(id)) ?? params.commentId;
   const objectID = params.postId ?? params._id;
   return {collectionName, objectID, slug: objectID ? undefined : params.slug, commentId: collectionName === "Posts" ? commentId : undefined};
 }

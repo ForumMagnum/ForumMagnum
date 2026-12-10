@@ -129,12 +129,17 @@ class ElasticService {
 
   private async compileUnifiedRequest({query, collectionNames, ...rest}: UnifiedSearchRequest, requestTimeoutMs?: number): Promise<CompiledUnifiedRequest> {
     const reading = readSearch(query);
-    const lookup = personSearchApplies(reading, collectionNames) ? compilePersonLookup(reading.search) : undefined;
-    const person = lookup && await cachedPromise(personLookupCache, reading.search, async () => {
-      const candidates = await this.client.completeSearch<PersonCandidate>(lookup, requestTimeoutMs);
-      return resolvePersonSearch(reading.search, candidates.hits.hits.flatMap(hit => hit._source ?? []));
-    });
+    const person = personSearchApplies(reading, collectionNames)
+      ? await cachedPromise(personLookupCache, reading.search, () => this.lookupPerson(reading.search, requestTimeoutMs))
+      : undefined;
     return {reading, request: compileSearchQuery({...rest, collectionNames, reading, person})};
+  }
+
+  private async lookupPerson(search: string, requestTimeoutMs?: number): Promise<PersonSearch | undefined> {
+    const lookup = compilePersonLookup(search);
+    if (!lookup) return undefined;
+    const candidates = await this.client.completeSearch<PersonCandidate>(lookup, requestTimeoutMs);
+    return resolvePersonSearch(search, candidates.hits.hits.flatMap(hit => hit._source ? [hit._source] : []));
   }
 
   private async searchWithCachedRanking(key: string, request: SearchRequest): Promise<HitsOnlySearchResponse> {
