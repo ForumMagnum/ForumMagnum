@@ -24,8 +24,6 @@ const styles = defineStyles("SearchWikitagsBar", (theme: ThemeType) => ({
       border: 'none',
       borderRadius: 3,
       backgroundColor: theme.palette.background.paper,
-      transition: 'background-color 150ms',
-      '&:focus-within': {backgroundColor: theme.palette.greyAlpha(0.04)},
     },
     '& input': {
       minWidth: 0,

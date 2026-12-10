@@ -12,16 +12,17 @@ const styles = defineStyles('SearchResultRow', (theme: ThemeType) => ({
   body: {minWidth: 0},
 }));
 
-export default function SearchResultRow({href, label, icon, compact, className, children}: {
+export default function SearchResultRow({href, label, icon, compact, className, onPointerEnter, children}: {
   href: string;
   label: string;
   icon?: React.ReactNode;
   compact?: boolean;
   className?: string;
+  onPointerEnter?: () => void;
   children: React.ReactNode;
 }) {
   const classes = useStyles(styles);
-  return <div className={classNames(classes.root, {[classes.withIcon]: !!icon, [classes.compact]: !!compact})}>
+  return <div className={classNames(classes.root, {[classes.withIcon]: !!icon, [classes.compact]: !!compact})} onPointerEnter={onPointerEnter}>
     <SearchResultLink href={href} label={label} />
     {icon}
     <div className={classNames(classes.body, className)}>{children}</div>

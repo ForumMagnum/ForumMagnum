@@ -37,6 +37,7 @@ import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProv
 import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
 import { gql } from '@/lib/generated/gql-codegen';
 import { breakpoints } from '@/lib/breakpoints';
+import { headerIconButtonStyles } from './headerButtonStyles';
 
 /** Height of the fundraiser banner */
 export const FUNDRAISER_BANNER_HEIGHT = 34;
@@ -216,6 +217,7 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     }),
   },
   menuButton: {
+    ...headerIconButtonStyles(theme),
     marginLeft: -8,
     marginRight: 8,
   },

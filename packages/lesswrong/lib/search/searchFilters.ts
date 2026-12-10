@@ -50,10 +50,12 @@ export const defaultSearchFilters: SearchFilterState = {
   dateRange: allTime,
 };
 
+const documentIdSchema = z.string().max(64);
+
 export const searchFilterParamsSchema = z.object({
-  tagIds: z.optional(z.array(z.string()).max(maxSearchFilterIds)),
+  tagIds: z.optional(z.array(documentIdSchema).max(maxSearchFilterIds)),
   tagMatch: z.optional(z.enum(["any", "all"])),
-  authorIds: z.optional(z.array(z.string()).max(maxSearchFilterIds)),
+  authorIds: z.optional(z.array(documentIdSchema).max(maxSearchFilterIds)),
   postTypes: z.optional(z.array(z.enum(searchPostTypeValues)).max(searchPostTypeValues.length)),
   events: z.optional(z.enum(["exclude", "only"])),
   publishedAfter: z.optional(z.number().int()),

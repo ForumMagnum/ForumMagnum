@@ -20828,28 +20828,6 @@ export type updateModeratorActionSupermodMutation = { __typename?: 'Mutation', u
       & ModeratorActionDisplay
     ) | null } | null };
 
-export type updateRejectionAppealTeamInboxThreadViewMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateRejectionAppealDataInput;
-}>;
-
-
-export type updateRejectionAppealTeamInboxThreadViewMutation = { __typename?: 'Mutation', updateRejectionAppeal: { __typename?: 'RejectionAppealOutput', data: (
-      { __typename?: 'RejectionAppeal' }
-      & RejectionAppealsModerationInfo
-    ) | null } | null };
-
-export type updateConversationTeamInboxThreadViewMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateConversationDataInput;
-}>;
-
-
-export type updateConversationTeamInboxThreadViewMutation = { __typename?: 'Mutation', updateConversation: { __typename?: 'ConversationOutput', data: (
-      { __typename?: 'Conversation' }
-      & TeamInboxConversation
-    ) | null } | null };
-
 export type SupermodQueueChangesQueryQueryVariables = Exact<{
   userIds: Array<Scalars['String']['input']> | Scalars['String']['input'];
   postIds: Array<Scalars['String']['input']> | Scalars['String']['input'];
@@ -20955,6 +20933,28 @@ export type updateTagTagReviewActionsMutationVariables = Exact<{
 export type updateTagTagReviewActionsMutation = { __typename?: 'Mutation', updateTag: { __typename?: 'TagOutput', data: (
       { __typename?: 'Tag' }
       & SunshineTagFragment
+    ) | null } | null };
+
+export type updateRejectionAppealTeamInboxThreadUpdatesMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateRejectionAppealDataInput;
+}>;
+
+
+export type updateRejectionAppealTeamInboxThreadUpdatesMutation = { __typename?: 'Mutation', updateRejectionAppeal: { __typename?: 'RejectionAppealOutput', data: (
+      { __typename?: 'RejectionAppeal' }
+      & RejectionAppealsModerationInfo
+    ) | null } | null };
+
+export type updateConversationTeamInboxThreadUpdatesMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateConversationDataInput;
+}>;
+
+
+export type updateConversationTeamInboxThreadUpdatesMutation = { __typename?: 'Mutation', updateConversation: { __typename?: 'ConversationOutput', data: (
+      { __typename?: 'Conversation' }
+      & TeamInboxConversation
     ) | null } | null };
 
 export type updateUserContentPermissionsMutationVariables = Exact<{
@@ -24867,8 +24867,6 @@ export const performVoteTagRelModeratorCoreTagsChecklistDocument = _o1(_1,[_o11(
 export const multiModerationTemplateRestrictAndNotifyModalQueryDocument = _o1(_1,[_o11(_1055,_501,_o3(_3,"multiModerationTemplateRestrictAndNotifyModalQuery"),_1551,_1552),_230,_275,_536]) as unknown as DocumentNode<multiModerationTemplateRestrictAndNotifyModalQueryQuery, multiModerationTemplateRestrictAndNotifyModalQueryQueryVariables>;
 export const rejectContentAndRemoveFromQueueRestrictAndNotifyDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"rejectContentAndRemoveFromQueueRestrictAndNotify"),[_1148,_1065,_1913,_1971,_o12(_1057,_1973,_1060)],_o5(_7,[_o10(_8,_1974,[_1191,_1166,_1165,_1975,_o8(_639,_1972,_1973)])]))]) as unknown as DocumentNode<rejectContentAndRemoveFromQueueRestrictAndNotifyMutation, rejectContentAndRemoveFromQueueRestrictAndNotifyMutationVariables>;
 export const updateModeratorActionSupermodDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"updateModeratorActionSupermod"),_1925,_1927),_62,_369]) as unknown as DocumentNode<updateModeratorActionSupermodMutation, updateModeratorActionSupermodMutationVariables>;
-export const updateRejectionAppealTeamInboxThreadViewDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"updateRejectionAppealTeamInboxThreadView"),[_1219,_o12(_1057,_1185,_o13(_1059,_o4(_5,_o3(_3,"UpdateRejectionAppealDataInput"))))],_o5(_7,[_o7(_8,_o3(_3,"updateRejectionAppeal"),_1221,_o5(_7,[_o6(_8,_270,_466)]))])),_408,_23,_135,_62,_144,_154,_180,_188,_421,_230,_369,_424,_434,_440,_452,_213,_454,_355,_360,_364,_375,_399,_403,_464]) as unknown as DocumentNode<updateRejectionAppealTeamInboxThreadViewMutation, updateRejectionAppealTeamInboxThreadViewMutationVariables>;
-export const updateConversationTeamInboxThreadViewDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"updateConversationTeamInboxThreadView"),_1614,_o5(_7,[_o7(_8,_1615,_1221,_o5(_7,[_o6(_8,_270,_463)]))])),_355,_62,_360,_364,_369,_375,_399,_403]) as unknown as DocumentNode<updateConversationTeamInboxThreadViewMutation, updateConversationTeamInboxThreadViewMutationVariables>;
 export const SupermodQueueChangesQueryDocument = _o1(_1,[_o11(_1055,_501,_o3(_3,"SupermodQueueChangesQuery"),[_o12(_1057,_1976,_1177),_o12(_1057,_1254,_1177),_o12(_1057,_1978,_1979)],_o5(_7,[_o7(_8,_o3(_3,"supermodQueueChanges"),[_o8(_639,_946,_1976),_1504,_o8(_639,_1977,_1978)],_o5(_7,[_287,_o4(_8,_o3(_3,"moderatorName")),_o4(_8,_o3(_3,"lastChangedAt"))]))]))]) as unknown as DocumentNode<SupermodQueueChangesQueryQuery, SupermodQueueChangesQueryQueryVariables>;
 export const updateUserModerationKeyboardDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"updateUserModerationKeyboard"),_1272,_1912),_62,_369,_375,_399]) as unknown as DocumentNode<updateUserModerationKeyboardMutation, updateUserModerationKeyboardMutationVariables>;
 export const rejectContentAndRemoveFromQueueModerationKeyboardDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"rejectContentAndRemoveFromQueueModerationKeyboard"),[_1148,_1065,_1913,_1971],_o5(_7,[_o10(_8,_1974,[_1191,_1166,_1165,_1975])]))]) as unknown as DocumentNode<rejectContentAndRemoveFromQueueModerationKeyboardMutation, rejectContentAndRemoveFromQueueModerationKeyboardMutationVariables>;
@@ -24880,6 +24878,8 @@ export const updateCommentReportActionsDocument = _o1(_1,[_o11(_1055,_1056,_o3(_
 export const updatePostReportActionsDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"updatePostReportActions"),_1224,_1226),_23,_135,_62,_144,_154,_180,_188,_194]) as unknown as DocumentNode<updatePostReportActionsMutation, updatePostReportActionsMutationVariables>;
 export const RerunLlmCheckHookDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"RerunLlmCheckHook"),_1914,_o5(_7,[_o7(_8,_o3(_3,"rerunLlmCheck"),_1915,_443)])),_421]) as unknown as DocumentNode<RerunLlmCheckHookMutation, RerunLlmCheckHookMutationVariables>;
 export const updateTagTagReviewActionsDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"updateTagTagReviewActions"),_1340,_1938),_154,_62,_234,_230,_243,_774,_777,_894]) as unknown as DocumentNode<updateTagTagReviewActionsMutation, updateTagTagReviewActionsMutationVariables>;
+export const updateRejectionAppealTeamInboxThreadUpdatesDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"updateRejectionAppealTeamInboxThreadUpdates"),[_1219,_o12(_1057,_1185,_o13(_1059,_o4(_5,_o3(_3,"UpdateRejectionAppealDataInput"))))],_o5(_7,[_o7(_8,_o3(_3,"updateRejectionAppeal"),_1221,_o5(_7,[_o6(_8,_270,_466)]))])),_408,_23,_135,_62,_144,_154,_180,_188,_421,_230,_369,_424,_434,_440,_452,_213,_454,_355,_360,_364,_375,_399,_403,_464]) as unknown as DocumentNode<updateRejectionAppealTeamInboxThreadUpdatesMutation, updateRejectionAppealTeamInboxThreadUpdatesMutationVariables>;
+export const updateConversationTeamInboxThreadUpdatesDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"updateConversationTeamInboxThreadUpdates"),_1614,_o5(_7,[_o7(_8,_1615,_1221,_o5(_7,[_o6(_8,_270,_463)]))])),_355,_62,_360,_364,_369,_375,_399,_403]) as unknown as DocumentNode<updateConversationTeamInboxThreadUpdatesMutation, updateConversationTeamInboxThreadUpdatesMutationVariables>;
 export const updateUserContentPermissionsDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"updateUserContentPermissions"),_1272,_1912),_62,_369,_375,_399]) as unknown as DocumentNode<updateUserContentPermissionsMutation, updateUserContentPermissionsMutationVariables>;
 export const createModeratorActionContentPermissionsDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"createModeratorActionContentPermissions"),_1920,_o5(_7,[_o7(_8,_1919,_1187,_1981)]))]) as unknown as DocumentNode<createModeratorActionContentPermissionsMutation, createModeratorActionContentPermissionsMutationVariables>;
 export const updateModeratorActionContentPermissionsDocument = _o1(_1,[_o11(_1055,_1056,_o3(_3,"updateModeratorActionContentPermissions"),_1925,_o5(_7,[_o7(_8,_1926,_1221,_1981)]))]) as unknown as DocumentNode<updateModeratorActionContentPermissionsMutation, updateModeratorActionContentPermissionsMutationVariables>;

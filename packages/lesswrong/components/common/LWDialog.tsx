@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import ClickAwayListener from '@/lib/vendor/react-click-away-listener';
 import { useGlobalKeydown } from './withGlobalKeydown';
 import { breakpoints } from '@/lib/breakpoints';
+import { useCountAsOpenDialog } from './withDialog';
 
 const styles = defineStyles("LWDialog", theme => ({
   dialogWrapper: {
@@ -77,6 +78,7 @@ const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBac
   const classes = useStyles(styles);
   const [everOpened, setEverOpened] = useState(false);
   const openRecently = useDelayedHide(open, 0.5);
+  useCountAsOpenDialog(open);
 
   useEffect(() => {
     if (open) {

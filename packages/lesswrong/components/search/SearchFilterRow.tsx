@@ -16,7 +16,7 @@ const styles = defineStyles("SearchFilterRow", (theme: ThemeType) => ({
     minHeight: 40, padding: "2px 10px", border: "none", background: "transparent",
     color: theme.palette.text.normal, textAlign: "left", cursor: "pointer",
     borderRadius: 4,
-    "&:focus-visible": {outline: `2px solid ${theme.palette.primary.main}`},
+    "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`},
   },
   chevron: {
     width: 16, height: 16, flexShrink: 0, color: theme.palette.text.dim,
@@ -31,7 +31,7 @@ const styles = defineStyles("SearchFilterRow", (theme: ThemeType) => ({
     ...theme.typography.body2, minHeight: 40, padding: "0 8px", border: "none", flexShrink: 0,
     borderRadius: 4,
     background: "transparent", color: theme.palette.primary.main, cursor: "pointer",
-    "&:focus-visible": {outline: `2px solid ${theme.palette.primary.main}`},
+    "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`},
   },
   controls: {padding: "4px 10px 12px", minWidth: 0, "&[hidden]": {display: "none"}},
 }));

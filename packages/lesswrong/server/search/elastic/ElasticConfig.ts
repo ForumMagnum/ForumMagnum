@@ -269,7 +269,6 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       coauthorIds: keywordMapping,
       title: fullTextMapping,
       authorDisplayName: shingleTextMapping,
-      authorFullName: shingleTextMapping,
       authorSlug: shingleTextMapping,
       body: fullTextMapping,
       feedLink: keywordMapping,

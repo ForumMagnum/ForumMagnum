@@ -5,9 +5,9 @@ import { useStyles } from '@/components/hooks/useStyles';
 import { useDisableBodyScroll } from '@/components/hooks/useDisableBodyScroll';
 import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import LWDialog from '../common/LWDialog';
-import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 import { useSearch } from './useSearch';
-import SearchLayout, { SearchFilterTab } from './SearchLayout';
+import SearchLayout, { searchFilterPanelTransition, searchFilterPanelWidth } from './SearchLayout';
+import { keepsArrowKeys } from './useSearchPageNavigation';
 import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
@@ -30,9 +30,17 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     height: 'var(--search-viewport-height, 100dvh)',
     top: 'var(--search-viewport-top, 0px)',
     pointerEvents: 'none',
+    // Open filters take the room on the left, so the results keep their width from md up.
+    transition: `padding-left ${searchFilterPanelTransition}`,
+    '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
+    [breakpoints.up('md')]: {
+      paddingRight: `clamp(0px, calc(100% - ${600 + searchFilterPanelWidth}px), 12px)`,
+      '&:has($frameWide)': {paddingLeft: 0},
+    },
     [breakpoints.down('sm')]: {
       padding: 'max(8px, env(safe-area-inset-top)) 8px 8px',
       alignItems: 'stretch',
+      '& $frameWide': {maxWidth: 600},
     },
   },
   frame: {
@@ -40,7 +48,7 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     isolation: 'isolate',
     width: '100%',
     maxWidth: 600,
-    transition: 'max-width 320ms cubic-bezier(0.2, 0, 0, 1)',
+    transition: `max-width ${searchFilterPanelTransition}`,
     '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
     height: '100%',
     minHeight: 0,
@@ -48,15 +56,8 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     flexDirection: 'column',
     pointerEvents: 'auto',
   },
-  frameWide: {maxWidth: 1200},
-  filterTabSlot: {
-    position: 'absolute', left: 0, right: 0, top: 0, zIndex: -1,
-    [breakpoints.down('sm')]: {
-      '& button': {
-        '&:hover, &:focus-visible': {transform: 'none'},
-      },
-    },
-  },
+  // Exactly the filter column wider, so the results keep their width while it opens.
+  frameWide: {maxWidth: 600 + searchFilterPanelWidth},
   closeButton: {
     ...theme.typography.body2,
     border: 'none',
@@ -66,20 +67,17 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     minWidth: 44,
     minHeight: 44,
     flexShrink: 0,
-    '&:focus-visible': {outline: `2px solid ${theme.palette.primary.main}`},
+    '&:focus-visible': {outline: `1px solid ${theme.palette.grey[500]}`},
   },
   dialogFrame: {position: 'relative', flex: 1, minHeight: 0, display: 'flex'},
   dialog: {
     flex: 1,
     minHeight: 0,
     overflow: 'hidden',
-    borderRadius: 6,
+    borderRadius: theme.borderRadius.small,
     backgroundColor: theme.palette.background.paper,
     color: theme.palette.text.normal,
     boxShadow: `0 8px 40px ${theme.palette.boxShadowColor(0.3)}`,
-    [breakpoints.down('sm')]: {
-      borderRadius: '6px 6px 0 0',
-    },
   },
 }));
 
@@ -108,12 +106,10 @@ function containSearchFocus(event: React.KeyboardEvent<HTMLDivElement>) {
   }
 }
 
-const focusRestoringKeys = ['Tab', 'ArrowDown', 'ArrowUp'];
 
 const SearchDialog = ({onClose}: {onClose: () => void}) => {
   const classes = useStyles(styles);
   const search = useSearch('modal');
-  const isDesktop = useIsAboveBreakpoint('md');
   const viewportRef = useRef<HTMLDivElement>(null);
   const [previousFocus] = useState(() => document.activeElement);
   const {inputRef} = search;
@@ -143,8 +139,13 @@ const SearchDialog = ({onClose}: {onClose: () => void}) => {
   }, [previousFocus, inputRef]);
 
   useGlobalKeydown((event) => {
-    if (event.defaultPrevented || event.isComposing || document.activeElement !== document.body) return;
-    if (focusRestoringKeys.includes(event.key)) {
+    if (event.defaultPrevented || event.isComposing) return;
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp')
+      && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+      && !keepsArrowKeys(event.target, inputRef.current)) {
+      event.preventDefault();
+      search.navigation.move(event.key === 'ArrowDown' ? 1 : -1);
+    } else if (event.key === 'Tab' && document.activeElement === document.body) {
       event.preventDefault();
       focusInput();
     }
@@ -153,9 +154,6 @@ const SearchDialog = ({onClose}: {onClose: () => void}) => {
   return <div ref={viewportRef} className={classes.viewport}>
     <div className={classNames(classes.frame, {[classes.frameWide]: search.filterPanel.open})} role="dialog" aria-modal="true" aria-label="Search" onKeyDown={containSearchFocus}>
       <div className={classes.dialogFrame}>
-        <div className={classes.filterTabSlot}>
-          {isDesktop && <SearchFilterTab panel={search.filterPanel} presentation="modal" />}
-        </div>
         <div className={classes.dialog}>
           <SearchLayout search={search} presentation="modal" autoFocus={false}
             searchBoxEnd={<button type="button" className={classes.closeButton} aria-label="Close search" onClick={onClose}>✕</button>} />

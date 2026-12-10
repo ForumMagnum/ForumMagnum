@@ -24,27 +24,13 @@ const styles = defineStyles("SearchPageResults", (theme: ThemeType) => ({
       minWidth: 0,
     },
   },
-  resultCount: {
-    ...theme.typography.body2,
-    fontSize: 14,
-    color: theme.palette.text.normal,
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "baseline",
-    gap: "4px 16px",
-    padding: "8px 12px 10px",
-    marginBottom: 0,
-    fontVariantNumeric: "tabular-nums",
-  },
-  resultCountCompact: {padding: '4px 8px', marginBottom: 0, gap: '4px 8px'},
   result: {
     position: "relative",
     display: "block",
     backgroundColor: theme.palette.panelBackground.default,
-    borderBottom: theme.palette.border.itemSeparatorBottom,
     scrollMarginTop: 'calc(var(--header-height) + 160px)',
     scrollMarginBottom: 16,
-    "&:hover, &[data-selected]": {
+    "&[data-selected]": {
       backgroundColor: theme.palette.panelBackground.postsItemHover,
     },
     "& a:hover": {opacity: 1},
@@ -123,7 +109,6 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
   const sentinel = useRef<HTMLDivElement>(null);
   const {state, loadMore} = search.results;
   const hits = state.t === 'Idle' ? [] : state.hits;
-  const total = state.t === 'Idle' ? null : state.total;
   const canLoadMore = state.t === 'Loaded' && state.hasMore;
   const {selectHit, resultsRef, setFilters, clearFilters} = search;
   const {hasDateFilter, hasFilters} = summarizeSearchFilters(search.state);
@@ -141,9 +126,6 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
   return (
     <div className={classes.resultsContent}>
       <ErrorBoundary>
-        {total !== null && <div className={classNames(classes.resultCount, {[classes.resultCountCompact]: compact})} aria-live="polite">
-          <span><strong>{total.toLocaleString()}</strong> result{total === 1 ? '' : 's'}</span>
-        </div>}
         <div ref={resultsRef} role="group" aria-label="Search results" aria-busy={state.t === 'Loading'}>
           {hits.map((hit, position) => <SearchResultsRow
             key={hitKey(hit)}

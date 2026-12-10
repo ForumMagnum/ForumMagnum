@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 assertRouteAttributes("/search", {
-  whiteBackground: true,
+  whiteBackground: false,
   hasLinkPreview: false,
   hasPingbacks: false,
   hasLeftNavigationColumn: false,

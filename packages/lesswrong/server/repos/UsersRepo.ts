@@ -444,7 +444,7 @@ class UsersRepo extends AbstractRepo<"Users"> {
   }
   async getPostIdsCreditingUser(userId: string): Promise<string[]> {
     const results = await this.getRawDb().any(`
-      SELECT "_id" FROM "Posts" WHERE "userId" = $1 OR $1 = ANY("coauthorUserIds")
+      SELECT "_id" FROM "Posts" WHERE "userId" = $1 OR "coauthorUserIds" @> ARRAY[$1]::TEXT[]
     `, [userId]);
     return results.map(({_id}) => _id);
   }
@@ -462,7 +462,7 @@ class UsersRepo extends AbstractRepo<"Users"> {
       UNION
       SELECT c."sequenceId" FROM "Chapters" c
       JOIN "Posts" p ON p."_id" = ANY(c."postIds")
-      WHERE c."sequenceId" IS NOT NULL AND (p."userId" = $1 OR $1 = ANY(p."coauthorUserIds"))
+      WHERE c."sequenceId" IS NOT NULL AND (p."userId" = $1 OR p."coauthorUserIds" @> ARRAY[$1]::TEXT[])
     `, [userId]);
     return results.map(({_id}) => _id);
   }

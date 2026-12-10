@@ -1,9 +1,9 @@
-import React, { useCallback, useContext, useRef, useSyncExternalStore } from 'react';
+import React, { use, useCallback, useContext, useRef, useSyncExternalStore } from 'react';
 import type { RouterLocation, SegmentedUrl } from './routeChecks/parseRoute';
 import { createPath, type LocationDescriptor, parsePath } from 'history';
 import { parseQuery } from './routeChecks/parseRoute';
-import { LocationContext, NavigationContext, SubscribeLocationContext } from './locationContexts';
-import { shallowEqual } from './utils/componentUtils';
+import { LocationContext, NavigationContext, RenderedLocationContext, SubscribeLocationContext } from './locationContexts';
+import isEqual from 'lodash/isEqual';
 
 type MaybeRelativeLocationDescriptor = LocationDescriptor|1|-1;
 
@@ -60,24 +60,23 @@ export function useSubscribedLocation(): RouterLocation;
 export function useSubscribedLocation<T>(select: (location: RouterLocation) => T): T;
 export function useSubscribedLocation<T>(select?: (location: RouterLocation) => T): RouterLocation|T {
   const store = useLocationStore();
+  // Reading the context only while the location changes keeps it from
+  // rerendering every subscriber on every URL change.
+  const renderedLocation = store.isChanging() ? use(RenderedLocationContext) : null;
   const selected = useRef<{ value: T }|null>(null);
   const getSnapshot = () => {
-    const location = store.get();
+    const location = store.isChanging() ? renderedLocation! : store.get();
     if (!select) {
       return location;
     }
     const value = select(location);
-    if (selected.current && selectionsEqual(selected.current.value, value)) {
+    if (selected.current && isEqual(selected.current.value, value)) {
       return selected.current.value;
     }
     selected.current = { value };
     return value;
   };
   return useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
-}
-
-function selectionsEqual(a: unknown, b: unknown): boolean {
-  return Object.is(a, b) || (typeof a === 'object' && typeof b === 'object' && shallowEqual(a, b));
 }
 
 export const useLocationStore = () => {

@@ -482,7 +482,6 @@ class PostsRepo extends AbstractRepo<"Posts"> {
         ) AS "tags",
         author."slug" AS "authorSlug",
         author."displayName" AS "authorDisplayName",
-        author."fullName" AS "authorFullName",
         rss."nickname" AS "feedName",
         p."feedLink",
         revision."html" AS "body",

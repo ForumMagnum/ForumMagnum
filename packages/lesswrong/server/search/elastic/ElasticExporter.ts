@@ -272,8 +272,16 @@ export class ElasticExporter {
     for await (const page of client.helpers.scrollSearch(written)) {
       writtenIds.push(...page.body.hits.hits.map(hit => hit._id));
     }
-    for (const id of writtenIds) await this.updateDocument(collectionName, id);
-    console.log(`Re-exported ${writtenIds.length} documents`);
+    const failedIds: string[] = [];
+    for (const id of writtenIds) {
+      try {
+        await this.updateDocument(collectionName, id);
+      } catch (e) {
+        console.error(`Re-exporting ${collectionName} ${id} failed:`, e);
+        failedIds.push(id);
+      }
+    }
+    console.log(`Re-exported ${writtenIds.length - failedIds.length} of ${writtenIds.length} documents`);
 
     await client.indices.refresh({index: newIndexName});
     const collection = getCollection(collectionName) as SearchIndexedCollection;
@@ -291,6 +299,9 @@ export class ElasticExporter {
       deleted += missingIds.length;
     }
     console.log(`Deleted ${deleted} documents whose rows are gone`);
+    if (failedIds.length) {
+      throw new Error(`Re-exporting these ${collectionName} documents to ${newIndexName} failed; sync them by id: ${failedIds.join(", ")}`);
+    }
   }
 
   async deleteIndex(collectionName: SearchIndexCollectionName) {

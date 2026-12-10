@@ -6,7 +6,7 @@ import { getUserReviewGroup, type TabId } from './groupings';
 import { compareReviewQueueUsers, REVIEW_GROUPS_IN_PRIORITY_ORDER } from '@/lib/collections/users/reviewGroups';
 import type { GroupEntry } from './ModerationInboxList';
 import type { TabInfo } from './ModerationTabs';
-import { DEFAULT_SIDEBAR_TAB, type SelectedSidebarTab } from './sidebarTabs';
+import { getDefaultSidebarTab, type SelectedSidebarTab } from './sidebarTabs';
 import { groupTeamInboxThreadsByUser, isTeamInboxThreadOpen, mergeDoneTeamInboxThreads, sortDoneTeamInboxThreads, sortOpenTeamInboxThreads, updateTeamInboxThreadUser, type TeamInboxThread } from './teamInboxThreads';
 import type { ModerationQueueSnapshot, UnloadedCounts } from './moderationQueue';
 
@@ -76,6 +76,7 @@ interface InitialInboxData {
 }
 
 export function createInitialInboxState({ queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId }: InitialInboxData): InboxState {
+  const initialTab: TabId = 'curation';
   const state: InboxState = {
     ...queue,
     curationPosts,
@@ -84,14 +85,14 @@ export function createInitialInboxState({ queue, curationPosts, teamInboxThreads
     showDoneTeamInboxThreads: false,
     reports,
     tags,
-    activeTab: 'curation',
+    activeTab: initialTab,
     focusedUserId: null,
     openedUserId: null,
     focusedPostId: null,
     focusedReportId: null,
     focusedTagId: null,
     focusedContentIndex: 0,
-    sidebarTab: DEFAULT_SIDEBAR_TAB,
+    sidebarTab: getDefaultSidebarTab(initialTab),
     undoQueue: [],
     history: [],
     runningLlmCheckId: null,
@@ -243,7 +244,7 @@ function advancePastFinishedInboxUser(previousState: InboxState, state: InboxSta
   const openUserIds = groupTeamInboxThreadsByUser(state.teamInboxThreads).map(({ user }) => user._id);
   if (state.activeTab !== 'inbox' || previousIndex === -1 || openUserIds.some(userId => userId === state.openedUserId)) return state;
   const nextUserId = openUserIds[Math.min(previousIndex, openUserIds.length - 1)] ?? null;
-  return { ...state, focusedUserId: nextUserId, openedUserId: nextUserId, focusedContentIndex: 0, sidebarTab: DEFAULT_SIDEBAR_TAB };
+  return { ...state, focusedUserId: nextUserId, openedUserId: nextUserId, focusedContentIndex: 0, sidebarTab: getDefaultSidebarTab(state.activeTab) };
 }
 
 export function isUserTab(tab: TabId): boolean {
@@ -283,7 +284,7 @@ export function enterTab(state: InboxState, tab: TabId): InboxState {
 
 /**
  * Actions that leave a composer or user-specific section return the sidebar to
- * its default User Messages section. Mid-draft actions (permission toggles,
+ * its default section. Mid-draft actions (permission toggles,
  * LLM checks, undo bookkeeping) are deliberately absent, as is OPEN_CONTENT,
  * which sets `sidebarTab` itself.
  */
@@ -298,7 +299,7 @@ export function inboxStateReducer(state: InboxState, action: InboxAction): Inbox
   if (newState === state || !SIDEBAR_TAB_CLEARING_ACTIONS.has(action.type)) {
     return newState;
   }
-  return { ...newState, sidebarTab: DEFAULT_SIDEBAR_TAB };
+  return { ...newState, sidebarTab: getDefaultSidebarTab(newState.activeTab) };
 }
 
 function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
@@ -403,9 +404,9 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
       return {
         ...state,
         focusedContentIndex: action.contentIndex,
-        // Returns to User Messages, unless the caller is opening another section —
+        // Returns to the default section, unless the caller is opening another section —
         // the row's Reject button selects the row and opens Rejections in one action
-        sidebarTab: action.sidebarTab ?? DEFAULT_SIDEBAR_TAB,
+        sidebarTab: action.sidebarTab ?? getDefaultSidebarTab(state.activeTab),
       };
     }
 
