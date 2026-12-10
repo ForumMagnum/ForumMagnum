@@ -77,4 +77,15 @@ describe('Diff attribution tracking', () => {
     const newHtml = "<div>1  Y W</div>"
     attributeEdits(oldHtml, newHtml, "user2", [...Array.from({ length: oldHtml.length }, ()=>"user1")]);
   });
+  it("handles deeply nested HTML in spansToAttributions without stack overflow", () => {
+    const depth = 15000;
+    const html = "<div>".repeat(depth) + '<span class="by_u1">ab</span>' + "</div>".repeat(depth) + '<span class="by_u2">c</span>';
+    chai.assert.deepEqual(spansToAttributions(html), ["u1", "u1", "u2"]);
+  });
+  it("handles deeply nested HTML in attributionsToSpans without stack overflow", () => {
+    const depth = 3000;
+    const html = '<div class="wrap">'.repeat(depth) + "<!-- note -->ab" + "</div>".repeat(depth) + "<div>c</div>";
+    const expected = '<div class="wrap">'.repeat(depth) + '<!-- note --><span><span class="by_x">a</span><span class="by_y">b</span></span>' + "</div>".repeat(depth) + '<div><span class="by_z">c</span></div>';
+    chai.assert.deepEqual(attributionsToSpans(html, ["x", "y", "z"]), expected);
+  });
 });

@@ -202,28 +202,66 @@ export const attributeEdits = (oldHtml: string, newHtml: string, userId: string,
 }
 
 function walkHtmlPreorder<T>(node: Node, props: T, callback: (node: Node, props: T) => T) {
-  const childProps: T = callback(node, props);
-  if (node.type === "tag" || node.type === "root") {
-    for (let child of (node as NodeWithChildren).children) {
-      walkHtmlPreorder(child, childProps, callback);
+  const stack: Array<{ node: Node; props: T }> = [{ node, props }];
+  while (stack.length > 0) {
+    const current = stack.pop()!;
+    const childProps: T = callback(current.node, current.props);
+    if (current.node.type === "tag" || current.node.type === "root") {
+      const children = (current.node as NodeWithChildren).children;
+      for (let i = children.length - 1; i >= 0; i--) {
+        stack.push({ node: children[i], props: childProps });
+      }
     }
   }
 }
 
-function mapHtmlPostorder($: CheerioAPI, node: Node, callback: (node: Cheerio<Node>) => Cheerio<Node>): Cheerio<Node> {
-  if (node.type === "tag" || node.type === "root") {
-    const $copiedNode = $(node).clone();
-    const mappedChildren = ($copiedNode[0] as NodeWithChildren).children.map(c =>
-      mapHtmlPostorder($, c, callback));
-    $copiedNode.empty();
-    for (let mappedChild of mappedChildren)
-      mappedChild.appendTo($copiedNode);
-    return callback($copiedNode);
-  } else {
-    return callback($(node));
-  }
-}
+function mapHtmlPostorder($: CheerioAPI, rootNode: Node, callback: (node: Cheerio<Node>) => Cheerio<Node>): Cheerio<Node> {
+  type Frame = {
+    $node: Cheerio<Node>;
+    children: Node[];
+    nextChildIdx: number;
+    mappedChildren: Cheerio<Node>[];
+  };
 
+  const stack: Frame[] = [];
+  let result: Cheerio<Node> | undefined;
+
+  const enter = (node: Node) => {
+    if (node.type === "tag" || node.type === "root") {
+      const children = [...(node as NodeWithChildren).children];
+      const $node = $(node);
+      $node.empty();
+      stack.push({
+        $node,
+        children,
+        nextChildIdx: 0,
+        mappedChildren: [],
+      });
+    } else {
+      result = callback($(node));
+    }
+  };
+
+  enter(rootNode);
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1];
+    if (result !== undefined) {
+      frame.mappedChildren.push(result);
+      result = undefined;
+    }
+    if (frame.nextChildIdx < frame.children.length) {
+      enter(frame.children[frame.nextChildIdx++]);
+    } else {
+      stack.pop();
+      for (const mappedChild of frame.mappedChildren) {
+        mappedChild.appendTo(frame.$node);
+      }
+      result = callback(frame.$node);
+    }
+  }
+
+  return result!;
+}
 function classesToAuthorId(classes: string|null): string|null {
   if (!classes) return null;
   const singleClasses = classes.split(' ');
