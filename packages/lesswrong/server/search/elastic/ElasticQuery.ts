@@ -435,6 +435,10 @@ class ElasticQuery {
     };
   }
 
+  getSourceExcludes(): string[] {
+    return ["exportedAt", ...this.config.privateFields];
+  }
+
   private compileEmptyQuery(): CompiledQuery {
     return {
       tokens: [],
@@ -555,7 +559,6 @@ class ElasticQuery {
       limit = 10,
       coordinates,
     } = this.queryData;
-    const {privateFields} = this.config;
 
     // When sorting by nearest-geographically we disable custom highlighting as
     // this isn't supported by elastic and causes an exception
@@ -594,7 +597,7 @@ class ElasticQuery {
         },
         sort: this.compileSort(sorting, coordinates),
         _source: {
-          excludes: ["exportedAt", ...privateFields],
+          excludes: this.getSourceExcludes(),
         },
       },
     };

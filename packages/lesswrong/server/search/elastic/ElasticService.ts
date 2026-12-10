@@ -87,11 +87,9 @@ class ElasticService {
     const {query = "", hitsPerPage = 10, page = 0, highlightPreTag, highlightPostTag, ...filters} = params;
     const collectionNames = stripIndexPrefix(indexName).split(",").map(indexToCollectionName);
     const reading = readSearch(query);
-    const lookup = personSearchApplies(reading, collectionNames) ? compilePersonLookup(reading.search) : undefined;
-    const person = lookup && await cachedPromise(personLookupCache, reading.search, async () => {
-      const candidates = await this.client.completeSearch<PersonCandidate>(lookup);
-      return resolvePersonSearch(reading.search, candidates.hits.hits.flatMap(hit => hit._source ?? []));
-    });
+    const person = personSearchApplies(reading, collectionNames)
+      ? await cachedPromise(personLookupCache, reading.search, () => this.lookupPerson(reading.search))
+      : undefined;
     const request = compileSearchQuery({
       collectionNames, reading, filters, person,
       offset: page * hitsPerPage,
@@ -103,6 +101,13 @@ class ElasticService {
       ? await this.searchWithCachedRanking(stringify({indexName, filters}), request)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);
+  }
+
+  private async lookupPerson(search: string): Promise<PersonSearch | undefined> {
+    const lookup = compilePersonLookup(search);
+    if (!lookup) return undefined;
+    const candidates = await this.client.completeSearch<PersonCandidate>(lookup);
+    return resolvePersonSearch(search, candidates.hits.hits.flatMap(hit => hit._source ?? []));
   }
 
   private async searchWithCachedRanking(key: string, request: SearchRequest): Promise<HitsOnlySearchResponse> {
