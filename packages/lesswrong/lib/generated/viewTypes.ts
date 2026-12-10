@@ -48,6 +48,8 @@ type MigrationsViewName = never
 type ModerationTemplatesViewName = "moderationTemplatesList"|"moderationTemplatesPage";
 type ModeratorActionsViewName = "restrictionModerationActions"|"userModeratorActions";
 type MultiDocumentsViewName = "lensBySlug"|"pingbackLensPages"|"summariesByParentId";
+type NarrationEpisodeLegacyGuidsViewName = never
+type NarrationEpisodesViewName = never
 type NarrationImageDescriptionsViewName = never
 type NarrationRecordingAlignmentsViewName = never
 type NarrationRecordingsViewName = never
@@ -159,6 +161,8 @@ interface ViewTermsByCollectionName {
   ModerationTemplates: ModerationTemplatesViewTerms
   ModeratorActions: ModeratorActionsViewTerms
   MultiDocuments: MultiDocumentsViewTerms
+  NarrationEpisodeLegacyGuids: ViewTermsBase
+  NarrationEpisodes: ViewTermsBase
   NarrationImageDescriptions: ViewTermsBase
   NarrationRecordingAlignments: ViewTermsBase
   NarrationRecordings: ViewTermsBase

@@ -26,7 +26,6 @@ export const defaultZIndexes = {
   reviewVotingMenu: 4,
   singleLineCommentHover: 4,
   questionPageWhitescreen: 4,
-  footerNav: 4,
   textbox: 5,
   styledMapPopup: 6,
   nextUnread: 999,

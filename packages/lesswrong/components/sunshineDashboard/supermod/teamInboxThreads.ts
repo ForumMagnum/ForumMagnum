@@ -6,6 +6,11 @@ export interface TeamInboxThread {
   appeal: RejectionAppealsModerationInfo | null;
 }
 
+export interface TeamInboxUser {
+  user: SunshineUsersList;
+  threads: TeamInboxThread[];
+}
+
 /** A thread needs a moderator while the user is waiting on a reply or a rejection review is undecided */
 export function isTeamInboxThreadOpen({ conversation, appeal }: TeamInboxThread): boolean {
   return !!conversation.awaitingModeratorReply || appeal?.status === 'open';
@@ -51,4 +56,31 @@ export function mergeDoneTeamInboxThreads(
   const threads = uniqBy([...loadedThreads, ...existingDoneThreads], thread => thread.conversation._id)
     .filter(thread => !openIds.has(thread.conversation._id));
   return sortDoneTeamInboxThreads(threads);
+}
+
+/** The users moderators are talking with in these threads, in the order of their first thread */
+export function groupTeamInboxThreadsByUser(threads: TeamInboxThread[]): TeamInboxUser[] {
+  const userThreads = threads.flatMap(thread => (thread.conversation.nonStaffParticipants ?? []).map(user => ({ user, thread })));
+  return uniqBy(userThreads.map(({ user }) => user), user => user._id).map(user => ({
+    user,
+    threads: userThreads.filter(userThread => userThread.user._id === user._id).map(({ thread }) => thread),
+  }));
+}
+
+/** The status of each appeal in these threads, by the _id of the post or comment it disputes */
+export function getAppealStatusByContentId(threads: TeamInboxThread[]): Map<string, RejectionAppealStatus> {
+  return new Map(threads.flatMap(({ appeal }): Array<[string, RejectionAppealStatus]> => {
+    const contentId = appeal && (appeal.postId ?? appeal.commentId);
+    return contentId && appeal.status ? [[contentId, appeal.status]] : [];
+  }));
+}
+
+export function updateTeamInboxThreadUser(threads: TeamInboxThread[], userId: string, fields: Partial<SunshineUsersList>): TeamInboxThread[] {
+  return threads.map(thread => ({
+    ...thread,
+    conversation: {
+      ...thread.conversation,
+      nonStaffParticipants: thread.conversation.nonStaffParticipants?.map(user => user._id === userId ? { ...user, ...fields } : user) ?? null,
+    },
+  }));
 }

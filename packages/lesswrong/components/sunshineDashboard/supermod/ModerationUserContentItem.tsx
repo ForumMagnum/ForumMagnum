@@ -107,6 +107,10 @@ const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => (
     backgroundColor: theme.palette.error.light,
     color: theme.palette.error.dark,
   },
+  appealStatus: {
+    backgroundColor: theme.palette.background.warningTranslucent,
+    color: theme.palette.text.amber,
+  },
   rejectedReasonStatus: {
     maxWidth: 100,
     overflow: 'hidden',
@@ -203,6 +207,7 @@ const ModerationUserContentItem = ({
   isRunningLlmCheck,
   onOpen,
   onReject,
+  appealStatus,
   dispatch,
 }: {
   item: ContentItem;
@@ -211,6 +216,7 @@ const ModerationUserContentItem = ({
   onOpen: () => void;
   /** Selects this item and opens the sidebar's reject composer for it. */
   onReject: () => void;
+  appealStatus?: RejectionAppealStatus;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
   const classes = useStyles(styles);
@@ -297,6 +303,12 @@ const ModerationUserContentItem = ({
         )}
         <div className={classes.text}>{truncatedText}</div>
       </div>
+
+      {appealStatus && (
+        <div className={classNames(classes.status, classes.appealStatus)}>
+          Appeal {appealStatus}
+        </div>
+      )}
 
       {item.reviewedByUserId && (
         <div className={classNames(classes.status, classes.reviewed)}>

@@ -10,6 +10,8 @@ import { Link } from '@/lib/reactRouterWrapper';
 import { postGetPageUrl } from '@/lib/collections/posts/helpers';
 import { commentGetPageUrl } from '@/lib/collections/comments/helpers';
 import LLMScoreBadge from './LLMScoreBadge';
+import ModerationSidebarSection from './ModerationSidebarSection';
+import ModerationSectionTitle from './ModerationSectionTitle';
 import type { InboxAction } from './inboxReducer';
 import { isTeamInboxThreadOpen, type TeamInboxThread } from './teamInboxThreads';
 
@@ -36,13 +38,14 @@ const UpdateTeamInboxConversationMutation = gql(`
 const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
   root: {
     ...theme.typography.commentStyle,
+    flex: 1,
+    minHeight: 0,
     display: 'flex',
     flexDirection: 'column',
-    height: '100%',
     overflow: 'hidden',
   },
   actionsSection: {
-    padding: 16,
+    paddingBottom: 12,
     borderBottom: theme.palette.border.normal,
     backgroundColor: theme.palette.background.paper,
     flexShrink: 0,
@@ -55,6 +58,14 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     fontWeight: 500,
     lineHeight: 1.4,
     overflowWrap: 'anywhere',
+  },
+  selector: {
+    ...theme.typography.commentStyle,
+    display: 'block',
+    width: '100%',
+    margin: '6px 0 12px',
+    padding: 6,
+    fontSize: 14,
   },
   appealedContent: {
     display: 'flex',
@@ -107,12 +118,6 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
   },
   keepOpenCheckbox: {
     padding: 0,
-  },
-  empty: {
-    padding: 40,
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-    fontSize: 14,
   },
 }));
 
@@ -173,8 +178,13 @@ const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo })
   </>;
 };
 
-const TeamInboxThreadView = ({ thread, currentUser, dispatch }: {
-  thread: TeamInboxThread | null;
+function getThreadLabel(thread: TeamInboxThread): string {
+  const title = thread.conversation.title ?? 'Untitled conversation';
+  return isTeamInboxThreadOpen(thread) ? title : `${title} (done)`;
+}
+
+const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
+  thread: TeamInboxThread;
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
@@ -184,12 +194,6 @@ const TeamInboxThreadView = ({ thread, currentUser, dispatch }: {
   const [updateAppeal, { loading: resolving }] = useMutation(UpdateRejectionAppealMutation);
   const [updateConversation, { loading: updatingConversation }] = useMutation(UpdateTeamInboxConversationMutation);
   const pending = resolving || updatingConversation;
-
-  if (!thread) {
-    return <div className={classes.root}>
-      <div className={classes.empty}>Select a conversation</div>
-    </div>;
-  }
 
   const { conversation, appeal } = thread;
 
@@ -250,7 +254,6 @@ const TeamInboxThreadView = ({ thread, currentUser, dispatch }: {
   return (
     <div className={classes.root}>
       <div className={classes.actionsSection}>
-        {conversation.title && <h2 className={classes.title}>{conversation.title}</h2>}
         {appeal && <AppealedContent appeal={appeal} />}
         <div className={classes.buttonRow}>
           {appeal && appeal.status === 'open'
@@ -297,6 +300,38 @@ const TeamInboxThreadView = ({ thread, currentUser, dispatch }: {
         />
       </div>
     </div>
+  );
+};
+
+const TeamInboxThreadView = ({ threads, currentUser, dispatch }: {
+  threads: TeamInboxThread[];
+  currentUser: UsersCurrent;
+  dispatch: React.Dispatch<InboxAction>;
+}) => {
+  const classes = useStyles(styles);
+  // Kept by id, because answering a thread re-sorts the user's threads
+  const [selectedConversationId, setSelectedConversationId] = useState(threads[0].conversation._id);
+  const thread = threads.find(({ conversation }) => conversation._id === selectedConversationId) ?? threads[0];
+
+  return (
+    <ModerationSidebarSection
+      fillsAvailableSpace
+      header={<>
+        <ModerationSectionTitle>Moderator Inbox</ModerationSectionTitle>
+        {threads.length > 1
+          ? <select
+            className={classes.selector}
+            aria-label="Select conversation"
+            value={thread.conversation._id}
+            onChange={event => setSelectedConversationId(event.target.value)}
+          >
+            {threads.map(option => <option key={option.conversation._id} value={option.conversation._id}>{getThreadLabel(option)}</option>)}
+          </select>
+          : <h2 className={classes.title}>{getThreadLabel(thread)}</h2>}
+      </>}
+    >
+      <TeamInboxThreadContents key={thread.conversation._id} thread={thread} currentUser={currentUser} dispatch={dispatch} />
+    </ModerationSidebarSection>
   );
 };
 

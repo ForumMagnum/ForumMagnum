@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
+import partition from 'lodash/partition';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ModerationInboxItem from './ModerationInboxItem';
 import ModerationPostItem from './ModerationPostItem';
 import CurationPostItem from './CurationPostItem';
-import TeamInboxThreadItem from './TeamInboxThreadItem';
+import TeamInboxUserItem from './TeamInboxUserItem';
 import ModerationReportItem from './ModerationReportItem';
 import ModerationTagItem from './ModerationTagItem';
-import type { TeamInboxThread } from './teamInboxThreads';
+import { groupTeamInboxThreadsByUser, isTeamInboxThreadOpen, type TeamInboxThread, type TeamInboxUser } from './teamInboxThreads';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import Loading from '@/components/vulcan-core/Loading';
@@ -126,8 +127,8 @@ const TeamInboxList = ({
   doneThreadsLoading,
   doneThreadsError,
   hasMoreDoneThreads,
-  focusedThreadId,
-  onFocusThread,
+  focusedUserId,
+  onOpenUser,
   onToggleShowDoneThreads,
   onLoadMoreDoneThreads,
 }: {
@@ -137,19 +138,22 @@ const TeamInboxList = ({
   doneThreadsLoading: boolean;
   doneThreadsError?: string;
   hasMoreDoneThreads: boolean;
-  focusedThreadId: string | null;
-  onFocusThread: (conversationId: string) => void;
+  focusedUserId: string | null;
+  onOpenUser: (userId: string) => void;
   onToggleShowDoneThreads: () => void;
   onLoadMoreDoneThreads: () => void;
 }) => {
   const classes = useStyles(styles);
-  const renderThread = (thread: TeamInboxThread, isDone: boolean) => (
-    <TeamInboxThreadItem
-      key={thread.conversation._id}
-      thread={thread}
-      isDone={isDone}
-      isFocused={thread.conversation._id === focusedThreadId}
-      onFocus={() => onFocusThread(thread.conversation._id)}
+  const [openUsers, doneUsers] = partition(
+    groupTeamInboxThreadsByUser([...openThreads, ...(doneThreads ?? [])]),
+    ({ threads }) => threads.some(isTeamInboxThreadOpen),
+  );
+  const renderUser = (inboxUser: TeamInboxUser) => (
+    <TeamInboxUserItem
+      key={inboxUser.user._id}
+      inboxUser={inboxUser}
+      isFocused={inboxUser.user._id === focusedUserId}
+      onOpen={() => onOpenUser(inboxUser.user._id)}
     />
   );
   return <>
@@ -165,11 +169,11 @@ const TeamInboxList = ({
       </label>
     </div>
     <div className={classNames(classes.scrollContainer, classes.inboxScrollContainer)}>
-      {openThreads.length === 0 && <div className={classes.inboxEmpty}>No conversations waiting on moderators</div>}
-      {openThreads.map(thread => renderThread(thread, false))}
+      {openUsers.length === 0 && <div className={classes.inboxEmpty}>No conversations waiting on moderators</div>}
+      {openUsers.map(renderUser)}
       {doneThreads && <>
         <div className={classes.doneDivider}>Done</div>
-        {doneThreads.map(thread => renderThread(thread, true))}
+        {doneUsers.map(renderUser)}
         {doneThreadsLoading && <Loading />}
         {doneThreadsError && <div className={classes.inboxEmpty} role="alert">
           <div>Unable to load done conversations: {doneThreadsError}</div>
@@ -198,13 +202,11 @@ const ModerationInboxList = ({
   tags,
   focusedUserId,
   focusedPostId,
-  focusedThreadId,
   focusedReportId,
   focusedTagId,
   onFocusUser,
   onOpenUser,
   onFocusPost,
-  onFocusThread,
   onFocusReport,
   onFocusTag,
   activeTab,
@@ -226,13 +228,11 @@ const ModerationInboxList = ({
   tags: SunshineTagFragment[];
   focusedUserId: string | null;
   focusedPostId: string | null;
-  focusedThreadId: string | null;
   focusedReportId: string | null;
   focusedTagId: string | null;
   onFocusUser: (userId: string) => void;
   onOpenUser: (userId: string) => void;
   onFocusPost: (postId: string) => void;
-  onFocusThread: (conversationId: string) => void;
   onFocusReport: (reportId: string) => void;
   onFocusTag: (tagId: string) => void;
   activeTab: TabId;
@@ -253,8 +253,8 @@ const ModerationInboxList = ({
           doneThreadsLoading={doneTeamInboxThreadsLoading}
           doneThreadsError={doneTeamInboxThreadsError}
           hasMoreDoneThreads={hasMoreDoneTeamInboxThreads}
-          focusedThreadId={focusedThreadId}
-          onFocusThread={onFocusThread}
+          focusedUserId={focusedUserId}
+          onOpenUser={onOpenUser}
           onToggleShowDoneThreads={onToggleShowDoneThreads}
           onLoadMoreDoneThreads={onLoadMoreDoneThreads}
         />
