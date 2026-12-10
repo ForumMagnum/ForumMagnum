@@ -204,6 +204,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       {term: {authorIsUnreviewed: false}},
       {term: {retracted: false}},
       {term: {spam: false}},
+      {bool: {should: [], must_not: [{term: {postIsPubliclyVisible: false}}]}},
     ],
     mappings: {
       body: fullTextMapping,
@@ -213,6 +214,9 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       authorSlug: shingleTextMapping,
       postGroupId: keywordMapping,
       postId: keywordMapping,
+      parentCommentId: keywordMapping,
+      topLevelCommentId: keywordMapping,
+      postIsPubliclyVisible: {type: "boolean"},
       postSlug: keywordMapping,
       userId: keywordMapping,
       tags: keywordMapping,

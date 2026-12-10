@@ -242,6 +242,8 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
         author."displayName" AS "authorDisplayName",
         author."username" AS "authorUserName",
         c."postId",
+        c."parentCommentId",
+        c."topLevelCommentId",
         post."title" AS "postTitle",
         post."slug" AS "postSlug",
         COALESCE(post."isEvent", FALSE) AS "postIsEvent",
@@ -271,6 +273,14 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
       ${this.getSearchDocumentQuery()}
       WHERE c."_id" = $1
     `, [id]);
+  }
+
+  getSearchDocumentsByPostId(postId: string): Promise<SearchComment[]> {
+    return this.getRawDb().any(`
+      -- CommentsRepo.getSearchDocumentsByPostId
+      ${this.getSearchDocumentQuery()}
+      WHERE c."postId" = $1
+    `, [postId]);
   }
 
   getSearchDocuments(limit: number, afterId: string | null): Promise<SearchComment[]> {

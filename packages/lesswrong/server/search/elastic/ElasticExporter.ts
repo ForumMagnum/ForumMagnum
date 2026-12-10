@@ -15,8 +15,12 @@ import SequencesRepo from "../../repos/SequencesRepo";
 import TagsRepo from "../../repos/TagsRepo";
 import UsersRepo from "../../repos/UsersRepo";
 import { getCollection } from "../../collections/allCollections";
+import Comments from "../../collections/comments/collection";
 import { sleep } from "@/lib/utils/asyncUtils";
 import partition from "lodash/partition";
+import uniq from "lodash/uniq";
+import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
+import { postIsPubliclyVisible } from "@/server/permissions/accessFilters";
 
 const exportClockSkewMarginMs = 60 * 1000;
 
@@ -24,6 +28,27 @@ const maxDocumentIdBytes = 512;
 
 export function isStorableDocumentId(id: string): boolean {
   return id.length > 0 && Buffer.byteLength(id) <= maxDocumentIdBytes;
+}
+
+async function getPublicVisibilityByPostId(postIds: string[]): Promise<Map<string, boolean>> {
+  if (!postIds.length) {
+    return new Map();
+  }
+  const context = createAnonymousContext();
+  const posts = await context.Posts.find({_id: {$in: postIds}}).fetch();
+  const entries = await Promise.all(posts.map(async (post): Promise<[string, boolean]> => [post._id, await postIsPubliclyVisible(post, context)]));
+  return new Map(entries);
+}
+
+async function withDerivedFields(collectionName: SearchIndexCollectionName, documents: SearchDocument[]): Promise<SearchDocument[]> {
+  if (collectionName !== "Comments") {
+    return documents;
+  }
+  const postIds = uniq(documents.flatMap(({postId}) => typeof postId === "string" ? [postId] : []));
+  const visibilityByPostId = await getPublicVisibilityByPostId(postIds);
+  return documents.map(document => typeof document.postId === "string"
+    ? {...document, postIsPubliclyVisible: visibilityByPostId.get(document.postId) ?? false}
+    : document);
 }
 
 const HTML_FIELDS = [
@@ -334,10 +359,19 @@ export class ElasticExporter {
       await client.delete({index, id: documentId}, {ignore: [404]});
       return;
     }
+    const [document] = await withDerivedFields(collectionName, [searchDocument]);
     await client.index({
       index,
-      ...this.formatDocument(searchDocument),
+      ...this.formatDocument(document),
     });
+  }
+
+  async updateCommentsOnPost(postId: string): Promise<void> {
+    const documents = await withDerivedFields("Comments", await new CommentsRepo().getSearchDocumentsByPostId(postId));
+    const erroredDocuments = await this.createDocuments(Comments, documents, "comments");
+    if (erroredDocuments.length) {
+      throw new Error(`Indexing the comments on post ${postId} dropped ${erroredDocuments.length} documents`);
+    }
   }
 
   private async getExistingAliasTarget(aliasName: string): Promise<string | null> {
@@ -534,7 +568,7 @@ export class ElasticExporter {
     for (let i = 0; ; i++) {
       // eslint-disable-next-line no-console
       console.log(`...starting ${collectionName} batch ${i} of ${totalBatches}`);
-      const documents: SearchDocument[] = await repo.getSearchDocuments(batchSize, afterId);
+      const documents = await withDerivedFields(collectionName, await repo.getSearchDocuments(batchSize, afterId));
       if (documents.length < 1) {
         break;
       }
