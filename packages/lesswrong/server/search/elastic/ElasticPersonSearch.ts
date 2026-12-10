@@ -1,257 +1,140 @@
 import type { SearchRequest, QueryDslQueryContainer } from "@elastic/elasticsearch/lib/api/types";
 import { englishStopwords } from "./parseQuery";
-import type { TextReading } from "./ElasticSearchReading";
 import maxBy from "lodash/maxBy";
 
 export type PersonConfidence = "exact" | "strong" | "weak" | "prefix";
 
 export interface PersonSearch {
   topic: string;
-  candidates: ResolvedPersonCandidate[];
-}
-
-export interface ResolvedPersonCandidate {
-  userId: string;
-  confidence: PersonConfidence;
+  candidates: {userId: string, confidence: PersonConfidence}[];
 }
 
 export interface PersonCandidate {
   objectID: string;
   displayName: string;
   slug?: string;
-  karma?: number;
   username?: string;
+  karma?: number;
   commentCount?: number;
-}
-
-interface SpanMatch {
-  start: number;
-  length: number;
-  confidence: PersonConfidence;
 }
 
 const prominentKarma = 1000;
 const activeKarma = 100;
 const activeComments = 10;
 const confidenceRank: Record<PersonConfidence, number> = {exact: 3, strong: 2, weak: 1, prefix: 0};
-const minPrefixLength = 2;
-const minActivePrefixLength = 3;
-const minInfixLength = 4;
 
-function words(text: string): string[] {
-  return (text.replace(/[-_]/g, " ").match(/[\p{L}\p{N}]+/gu) ?? []).map(word => word.toLowerCase());
-}
+const words = (text: string) => (text.replace(/[-_]/g, " ").match(/[\p{L}\p{N}]+/gu) ?? []).map(word => word.toLowerCase());
 
 function editDistance(a: string, b: string): number {
-  const previous = Array.from({length: b.length + 1}, (_, index) => index);
+  const row = Array.from({length: b.length + 1}, (_, index) => index);
   for (let i = 1; i <= a.length; i++) {
-    let diagonal = previous[0];
-    previous[0] = i;
+    let diagonal = row[0];
+    row[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      const above = previous[j];
-      previous[j] = Math.min(previous[j] + 1, previous[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      const above = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
       diagonal = above;
     }
   }
-  return previous[b.length];
+  return row[b.length];
 }
 
-function fuzzyWordMatch(token: string, word: string, exactNeighbours: boolean): boolean {
+function fuzzyWordMatch(token: string, word: string, exactNeighbour: boolean): boolean {
   if (token === word) return true;
-  if (token.length < 4 || (token.length < 5 && !exactNeighbours)) return false;
-  const allowed = token.length >= 8 ? 2 : 1;
-  return editDistance(token, word) <= allowed;
-}
-
-function exactSpans(tokens: string[], alternative: string[], confidence: PersonConfidence): SpanMatch[] {
-  const spans: SpanMatch[] = [];
-  if (!alternative.length) return spans;
-  for (let start = 0; start <= tokens.length - alternative.length; start++) {
-    if (alternative.every((word, index) => word === tokens[start + index])) {
-      spans.push({start, length: alternative.length, confidence});
-    }
-  }
-  return spans;
-}
-
-function fuzzySpans(tokens: string[], name: string[]): SpanMatch[] {
-  const spans: SpanMatch[] = [];
-  if (!name.length) return spans;
-  for (let start = 0; start <= tokens.length - name.length; start++) {
-    const span = tokens.slice(start, start + name.length);
-    const exactCount = span.filter((token, index) => token === name[index]).length;
-    if (exactCount === name.length) continue;
-    const matched = span.every((token, index) => {
-      const word = name[index];
-      const trailingPrefix = name.length > 1 && index === name.length - 1 && token.length >= 3 && word.startsWith(token);
-      return trailingPrefix || fuzzyWordMatch(token, word, exactCount > 0);
-    });
-    if (matched) spans.push({start, length: name.length, confidence: "weak"});
-  }
-  return spans;
-}
-
-function prefixSpans(tokens: string[], candidate: PersonCandidate): SpanMatch[] {
-  const targets = [words(candidate.displayName).join(""), ...(candidate.slug ? [words(candidate.slug).join("")] : [])];
-  const spans: SpanMatch[] = [];
-  tokens.forEach((token, start) => {
-    if (token.length >= 4 && targets.some(target => target.length > token.length && target.startsWith(token))) {
-      spans.push({start, length: 1, confidence: "weak"});
-    }
-  });
-  return spans;
-}
-
-function partialWordSpans(tokens: string[], names: string[][], minLength: number): SpanMatch[] {
-  const nameWords = new Set(names.flat());
-  const compactNames = names.map(name => name.join(""));
-  const spans: SpanMatch[] = [];
-  tokens.forEach((token, start) => {
-    if (token.length < minLength) return;
-    if (nameWords.has(token)) {
-      spans.push({start, length: 1, confidence: "weak"});
-      return;
-    }
-    const startsWord = [...nameWords, ...compactNames].some(word => word.startsWith(token));
-    const insideHandle = token.length >= minInfixLength && compactNames.some(name => name.includes(token));
-    if (startsWord || insideHandle) spans.push({start, length: 1, confidence: "prefix"});
-  });
-  return spans;
+  if (token.length < 4 || (token.length < 5 && !exactNeighbour)) return false;
+  return editDistance(token, word) <= (token.length >= 8 ? 2 : 1);
 }
 
 function compactPrefixMatch(query: string, name: string): boolean {
-  if (query.length < 4 || query.slice(0, 4) !== name.slice(0, 4)) return false;
-  if (name.startsWith(query)) return true;
-  for (let skip = 4; skip < query.length; skip++) {
+  if (query.length < 4 || !name.startsWith(query.slice(0, 4))) return false;
+  for (let skip = 4; skip <= query.length; skip++) {
     if ((name.slice(0, skip) + name.slice(skip + 1)).startsWith(query)) return true;
   }
   return false;
 }
 
-function isActive(candidate: PersonCandidate): boolean {
-  return (candidate.karma ?? 0) >= activeKarma || (candidate.commentCount ?? 0) >= activeComments;
+function spanConfidence(tokens: string[], start: number, length: number, candidate: PersonCandidate): PersonConfidence | undefined {
+  const span = tokens.slice(start, start + length);
+  const displayName = words(candidate.displayName);
+  const slug = candidate.slug ? words(candidate.slug) : [];
+  const names = [displayName, slug, candidate.username ? words(candidate.username) : []].filter(name => name.length);
+  if (names.some(name => name.join(" ") === span.join(" "))) return "exact";
+  const karma = candidate.karma ?? 0;
+  if (karma < activeKarma && (candidate.commentCount ?? 0) < activeComments) return undefined;
+  if (span.every(token => englishStopwords.has(token))) return undefined;
+  const prominent = karma >= prominentKarma;
+  const [token] = span;
+  const compact = names.map(name => name.join(""));
+  const single = length === 1 && token.length >= (prominent ? 2 : 3);
+  if (single && prominent && displayName.length > 1 && token.length >= 4 && token === displayName[0]) return "strong";
+  if (single && names.flat().includes(token)) return "weak";
+  const misspelt = prominent && [displayName, slug].some(name => name.length === length && span.some((word, index) => word !== name[index])
+    && span.every((word, index) => (length > 1 && index === length - 1 && word.length >= 3 && name[index].startsWith(word))
+      || fuzzyWordMatch(word, name[index], span.some((other, otherIndex) => other === name[otherIndex]))));
+  const begunWord = length === 1 && token.length >= 4 && [displayName, slug].some(name => name.join("").length > token.length && name.join("").startsWith(token));
+  const begunQuery = start === 0 && length === tokens.length && [displayName, slug].some(name => compactPrefixMatch(span.join(""), name.join("")));
+  if (misspelt || (prominent && (begunWord || begunQuery))) return "weak";
+  if (single && ([...names.flat(), ...compact].some(word => word.startsWith(token)) || (token.length >= 4 && compact.some(name => name.includes(token))))) return "prefix";
+  return undefined;
 }
 
-function isStopwordSpan(tokens: string[], {start, length, confidence}: SpanMatch): boolean {
-  if (confidence === "exact" || confidence === "strong") return false;
-  return tokens.slice(start, start + length).every(token => englishStopwords.has(token));
-}
-
-function candidateSpans(tokens: string[], candidate: PersonCandidate): SpanMatch[] {
-  return allCandidateSpans(tokens, candidate).filter(span => !isStopwordSpan(tokens, span));
-}
-
-function allCandidateSpans(tokens: string[], candidate: PersonCandidate): SpanMatch[] {
-  const names = [words(candidate.displayName)];
-  const handles = [...(candidate.slug ? [words(candidate.slug)] : []), ...(candidate.username ? [words(candidate.username)] : [])];
-  const spans = [...names, ...handles].flatMap(name => exactSpans(tokens, name, "exact"));
-  if (!isActive(candidate)) return spans;
-  const prominent = (candidate.karma ?? 0) >= prominentKarma;
-  spans.push(...partialWordSpans(tokens, [...names, ...handles], prominent ? minPrefixLength : minActivePrefixLength));
-  if (!prominent) return spans;
-  for (const name of names) {
-    if (name.length > 1 && name[0].length >= 4) spans.push(...exactSpans(tokens, [name[0]], "strong"));
-    const surname = name[name.length - 1];
-    if (name.length > 1 && surname.length >= 3) spans.push(...exactSpans(tokens, [surname], "weak"));
-    spans.push(...fuzzySpans(tokens, name));
+export function resolvePersonSearch(search: string, candidates: PersonCandidate[]): PersonSearch | undefined {
+  const tokens = words(search);
+  for (let length = tokens.length; length > 0; length--) {
+    const spans = Array.from({length: tokens.length - length + 1}, (_, start) => ({start, matches: candidates.flatMap(candidate => {
+      const confidence = spanConfidence(tokens, start, length, candidate);
+      return confidence ? [{userId: candidate.objectID, confidence}] : [];
+    })}));
+    const rank = (matches: PersonSearch["candidates"]) => Math.max(-1, ...matches.map(({confidence}) => confidenceRank[confidence]));
+    const best = maxBy(spans, ({matches}) => rank(matches));
+    if (best && best.matches.length) return {
+      candidates: best.matches,
+      topic: [...tokens.slice(0, best.start), ...tokens.slice(best.start + length)].join(" "),
+    };
   }
-  if (candidate.slug) spans.push(...fuzzySpans(tokens, words(candidate.slug)));
-  spans.push(...prefixSpans(tokens, candidate));
-  const compact = tokens.join("");
-  const compactNames = [...names, ...(candidate.slug ? [words(candidate.slug)] : [])];
-  if (compactNames.some(name => compactPrefixMatch(compact, name.join("")))) {
-    spans.push({start: 0, length: tokens.length, confidence: "weak"});
-  }
-  return spans;
+  return undefined;
 }
 
-function betterSpan(candidate: SpanMatch, best: SpanMatch | undefined): boolean {
-  if (!best) return true;
-  if (candidate.length !== best.length) return candidate.length > best.length;
-  return confidenceRank[candidate.confidence] > confidenceRank[best.confidence];
-}
-
-function nameFragmentClauses(token: string): QueryDslQueryContainer[] {
-  return [
-    {prefix: {"displayName.exact": {value: token}}},
-    {prefix: {"slug.sort": {value: token, case_insensitive: true}}},
-    {prefix: {"username.keyword": {value: token, case_insensitive: true}}},
-    ...(token.length >= minInfixLength ? ["displayName.sort", "slug.sort"].map(field => ({
-      wildcard: {[field]: {value: `*${token}*`, case_insensitive: true}},
-    })) : []),
-  ];
-}
-
-export function compilePersonLookup({search}: TextReading): SearchRequest | undefined {
+export function compilePersonLookup(search: string): SearchRequest | undefined {
   const tokens = words(search);
   if (!tokens.length || tokens.length > 8) return undefined;
-  const joined = tokens.join(" ");
   const exactValues = new Set([search.trim()]);
-  const sourceWords = [...search.matchAll(/[\p{L}\p{N}]+/gu)];
   for (let start = 0; start < tokens.length; start++) {
     for (let end = start + 1; end <= tokens.length; end++) {
-      const span = tokens.slice(start, end);
-      const lastWord = sourceWords[end - 1];
-      exactValues.add(search.slice(sourceWords[start].index, lastWord.index + lastWord[0].length));
-      for (const separator of [" ", "_", "-"]) exactValues.add(span.join(separator));
+      for (const separator of [" ", "_", "-"]) exactValues.add(tokens.slice(start, end).join(separator));
     }
   }
-  const exact: QueryDslQueryContainer[] = [...exactValues].flatMap(value => [
-    {term: {"displayName.sort": {value, case_insensitive: true, boost: 100}}},
-    {term: {"slug.sort": {value, case_insensitive: true, boost: 100}}},
-    {term: {"username.keyword": {value, case_insensitive: true, boost: 100}}},
-  ]);
-  const fragmentTokens = tokens.filter(token => !englishStopwords.has(token));
+  const joined = tokens.join(" ");
   const anchor = tokens.join("").slice(0, 4);
-  const partial: QueryDslQueryContainer[] = [
-    ...(anchor.length === 4 ? ["displayName.sort", "slug.sort"].map(field => ({
-      prefix: {[field]: {value: anchor, case_insensitive: true}},
-    })) : []),
-    {match: {"displayName.exact": {query: joined, operator: "or", fuzziness: 0, boost: 10}}},
-    {prefix: {"displayName.sort": {value: joined, case_insensitive: true, boost: 5}}},
-    ...tokens.filter(token => token.length >= 4).flatMap(token => [
+  const fragments = (minLength: number, maxLength = Infinity) => tokens
+    .filter(token => token.length >= minLength && token.length <= maxLength && !englishStopwords.has(token))
+    .flatMap(token => [
+      {prefix: {"displayName.exact": {value: token}}},
       {prefix: {"slug.sort": {value: token, case_insensitive: true}}},
-      {prefix: {"displayName.sort": {value: token, case_insensitive: true}}},
-    ]),
-    {match: {"displayName.exact": {query: joined, operator: "or", fuzziness: "AUTO", prefix_length: 1}}},
-    {match: {"slug.exact": {query: joined, operator: "or", fuzziness: "AUTO", prefix_length: 1}}},
-    ...fragmentTokens.filter(token => token.length >= minPrefixLength && token.length < minActivePrefixLength).flatMap(nameFragmentClauses),
-  ];
-  const fragments = fragmentTokens.filter(token => token.length >= minActivePrefixLength).flatMap(nameFragmentClauses);
-  const active: QueryDslQueryContainer = {bool: {should: [
-    {range: {karma: {gte: activeKarma}}}, {range: {commentCount: {gte: activeComments}}},
-  ], minimum_should_match: 1}};
+      {prefix: {"username.keyword": {value: token, case_insensitive: true}}},
+      ...(token.length >= 4 ? ["displayName.sort", "slug.sort"].map(field => ({wildcard: {[field]: {value: `*${token}*`, case_insensitive: true}}})) : []),
+    ]);
+  const among = (accounts: QueryDslQueryContainer, should: QueryDslQueryContainer[]): QueryDslQueryContainer[] => should.length
+    ? [{constant_score: {filter: {bool: {should, minimum_should_match: 1, filter: [accounts]}}}}] : [];
   return {
     index: "users",
     size: 100,
     query: {bool: {
-      should: [], filter: [{term: {deleted: false}}, {term: {deleteContent: false}}],
-      must: [{bool: {minimum_should_match: 1, should: [
-        ...exact,
-        {constant_score: {boost: 1, filter: {bool: {should: partial, minimum_should_match: 1, filter: [{range: {karma: {gte: prominentKarma}}}]}}}},
-        ...(fragments.length ? [{constant_score: {boost: 1, filter: {bool: {should: fragments, minimum_should_match: 1, filter: [active]}}}}] : []),
-      ]}}],
+      filter: [{term: {deleted: false}}, {term: {deleteContent: false}}],
+      should: [
+        ...[...exactValues].flatMap(value => ["displayName.sort", "slug.sort", "username.keyword"].map(field => ({
+          term: {[field]: {value, case_insensitive: true, boost: 100}},
+        }))),
+        ...among({bool: {should: [{range: {karma: {gte: activeKarma}}}, {range: {commentCount: {gte: activeComments}}}]}}, fragments(3)),
+        ...among({range: {karma: {gte: prominentKarma}}}, [
+          ...(anchor.length === 4 ? ["displayName.sort", "slug.sort"].map(field => ({prefix: {[field]: {value: anchor, case_insensitive: true}}})) : []),
+          ...["displayName.exact", "slug.exact"].map(field => ({match: {[field]: {query: joined, fuzziness: "AUTO", prefix_length: 1}}})),
+          ...fragments(2, 2),
+        ]),
+      ],
+      minimum_should_match: 1,
     }},
     sort: [{_score: {order: "desc"}}, {karma: "desc"}, {objectID: "asc"}],
     _source: ["objectID", "displayName", "slug", "karma", "username", "commentCount"],
-  };
-}
-
-export function resolvePersonSearch({search}: TextReading, candidates: PersonCandidate[]): PersonSearch | undefined {
-  const tokens = words(search);
-  const spansByCandidate = candidates.map(candidate => ({userId: candidate.objectID, spans: candidateSpans(tokens, candidate)}));
-  let best: SpanMatch | undefined;
-  for (const span of spansByCandidate.flatMap(({spans}) => spans)) {
-    if (betterSpan(span, best)) best = span;
-  }
-  if (!best) return undefined;
-  const {start, length} = best;
-  return {
-    candidates: spansByCandidate.flatMap(({userId, spans}) => {
-      const confidences = spans.filter(span => span.start === start && span.length === length).map(span => span.confidence);
-      const confidence = maxBy(confidences, value => confidenceRank[value]);
-      return confidence ? [{userId, confidence}] : [];
-    }),
-    topic: [...tokens.slice(0, start), ...tokens.slice(start + length)].join(" "),
   };
 }

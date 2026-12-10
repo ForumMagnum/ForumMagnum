@@ -1,31 +1,348 @@
 import type {
-  QueryDslQueryContainer,
+  QueryDslFunctionScoreContainer as ScoreFunction,
+  QueryDslQueryContainer as Query,
   SearchHighlightField,
   SearchRequest,
-  SortCombinations,
 } from "@elastic/elasticsearch/lib/api/types";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchFilterParams, SearchPostType } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
-import ElasticQuery, { CompiledQuery, QueryFilter, compileAuthorshipQuery } from "./ElasticQuery";
+import ElasticQuery from "./ElasticQuery";
 import { IndexConfig, collectionNameToConfig } from "./ElasticConfig";
 import { contentTokens } from "./parseQuery";
-import type { PersonSearch } from "./ElasticPersonSearch";
-import { SearchReading, TextReading, matchText } from "./ElasticSearchReading";
-import {
-  RelationshipBranch,
-  compoundTitleQuery,
-  curatedFunctions,
-  identifierQuery,
-  identityFunctions,
-  matchFunctions,
-  popularityFunctions,
-  relationshipBranches,
-  relationshipScore,
-  textFields,
-  titleFunctions,
-  titlePrefixQuery,
-  wantsUpcomingEvents,
-} from "./ElasticRankingHeuristics";
+import type { PersonConfidence, PersonSearch } from "./ElasticPersonSearch";
+import { SearchIdentifier, SearchReading, matchText } from "./ElasticSearchReading";
+
+type PerCollection = Record<SearchIndexCollectionName, number>;
+type PerConfidence = Record<PersonConfidence, number>;
+
+const weights = {
+  bm25: 3.0,
+  matchPivots: {Posts: 8.1, Comments: 7.6, Users: 12.9, Tags: 5.9, Sequences: 3.8} satisfies PerCollection,
+  allTerms: 1.0,
+  titleAll: 1.0,
+  phrase: 1.0,
+  topicalMax: 5.0,
+  identifier: 8.0,
+  exactTitle: [0.0, 2.5, 4.5],
+  concept: {name: 3.0, lead: 1.5, word: 1.0},
+  profile: {exact: 8.0, strong: 6.0, weak: 4.0, prefix: 3.0} satisfies PerConfidence,
+  authored: {exact: 3.0, strong: 3.0, weak: 2.0, prefix: 1.0} satisfies PerConfidence,
+  authoredComment: {exact: 2.0, strong: 2.0, weak: 1.5, prefix: 0.5} satisfies PerConfidence,
+  minorProfileShare: 0.5,
+  minorProfileKarma: 100,
+  popularity: {slope: 0.8, cap: 4.0, userSlope: 2.0, userCap: 10.0, gateFloor: 0.1, titleGate: 1.0},
+  popularityPivots: {Posts: 15, Comments: 4, Tags: 5, Sequences: 15, Users: 3000} satisfies PerCollection,
+  usersOffset: -0.5,
+  curated: 0.5,
+  event: 1.0,
+  baseline: 2.0,
+};
+
+const dayMs = 24 * 60 * 60 * 1000;
+
+const matchScript = "params.bm25 * _score * _score / (_score * _score + params.k * params.k)";
+
+const popularityGate = `
+  double karma = doc.containsKey(params.karmaField) && doc[params.karmaField].size() > 0
+    ? Math.max(0, doc[params.karmaField].value) : 0;
+  double popularity = Math.min((double) params.cap, (double) params.slope * Math.log(1 + karma / (double) params.pivot) / Math.log(2));
+  double normalizedMatch = Math.min(_score, (double) params.matchMax) / (double) params.matchMax;
+  double gate = (double) params.gateFloor + (1 - (double) params.gateFloor) * normalizedMatch * normalizedMatch;
+`;
+
+const popularityScript = `${popularityGate}
+  double context = (double) params.baseline + (double) params.typeOffset;
+  double eventWeight = (double) params.eventWeight;
+  if (eventWeight > 0 && doc.containsKey('startTime') && doc['startTime'].size() > 0
+      && doc.containsKey('isEvent') && doc['isEvent'].size() > 0 && doc['isEvent'].value) {
+    double distance = doc['startTime'].value.toInstant().toEpochMilli() - (double) params.now;
+    double beyondOffset = Math.max(0, distance - (double) params.eventOffsetMs);
+    double scale = (double) params.eventScaleMs;
+    if (distance >= 0) context += eventWeight * Math.exp(-beyondOffset * beyondOffset * Math.log(2) / (scale * scale));
+  }
+  return popularity * gate + context;
+`;
+
+const titleGateScript = `${popularityGate}
+  return popularity * Math.max(0, (double) params.titleGate - gate);
+`;
+
+const searchSort: SearchRequest["sort"] = [{_score: {order: "desc"}}, {publicDateMs: {order: "desc", missing: "_last", unmapped_type: "long"}}, {objectID: "asc"}, {_index: "asc"}];
+
+const tagFilterFields: Partial<Record<SearchIndexCollectionName, string>> = {Posts: "tags._id", Users: "tags._id", Comments: "tags", Tags: "objectID"};
+const creditedAuthorFields: Partial<Record<SearchIndexCollectionName, string>> = {Posts: "coauthorIds", Sequences: "collectedAuthorIds"};
+
+const anyOf = (should: Query[]): Query => ({bool: {should, minimum_should_match: 1}});
+const butNot = (query: Query, ...mustNot: Query[]): Query => ({bool: {should: [], filter: [query], must_not: mustNot}});
+const objectId = (value: string): Query => ({term: {objectID: {value}}});
+const fieldNames = ({fields}: IndexConfig) => fields.map(field => field.split("^")[0]);
+const textFields = ({title, body}: IndexConfig) => [title, body].filter((field): field is string => !!field);
+const singleWord = (search: string) => /^[\p{L}\p{N}]+$/u.test(search.trim()) ? search.trim().toLowerCase() : undefined;
+const hasPhraseWords = (search: string) => (search.match(/[\p{L}\p{N}]+/gu)?.length ?? 0) >= 2;
+const minimumShouldMatch = (search: string) => contentTokens(search).length >= 5 ? "60%" : "2<75%";
+const fuzzy = {fuzziness: 1, prefix_length: 2, max_expansions: 10};
+const orCompound = (query: Query, compound?: Query): Query => compound ? {dis_max: {queries: [query, compound]}} : query;
+
+export const searchIndexName = (collectionName: SearchIndexCollectionName) => collectionName.toLowerCase();
+
+export function compileAuthorshipQuery(collectionName: SearchIndexCollectionName, ids: string[]): Query | undefined {
+  if (collectionName === "Comments") return {terms: {userId: ids}};
+  const credited = creditedAuthorFields[collectionName];
+  return credited ? anyOf([{terms: {userId: ids}}, {terms: {[credited]: ids}}]) : undefined;
+}
+
+function postTypeFilter(types: SearchPostType[]): Query {
+  const typed: Partial<Record<SearchPostType, Query>> = {
+    question: {term: {question: true}},
+    linkpost: butNot({exists: {field: "url"}}, {term: {url: ""}}),
+  };
+  const article = {bool: {should: [], must_not: Object.values(typed)}};
+  return anyOf([...types.map(type => typed[type] ?? article), {term: {isEvent: true}}]);
+}
+
+function filterClauses(collectionName: SearchIndexCollectionName, filters: SearchFilterParams): Query[] {
+  const {tagIds, tagMatch, authorIds, postTypes, events, publishedAfter, publishedBefore, af} = filters;
+  const tagField = tagFilterFields[collectionName];
+  const isEvent: Query = {term: {isEvent: true}};
+  return [
+    ...(!tagIds?.length ? [] : !tagField ? [{match_none: {}}]
+      : tagMatch === "all" ? tagIds.map(id => ({term: {[tagField]: id}})) : [{terms: {[tagField]: tagIds}}]),
+    ...(!authorIds?.length ? [] : [collectionName === "Users"
+      ? {terms: {objectID: authorIds}}
+      : compileAuthorshipQuery(collectionName, authorIds) ?? {match_none: {}}]),
+    ...(postTypes?.length && collectionName === "Posts" ? [postTypeFilter(postTypes)] : []),
+    ...(events === "only" ? [isEvent] : events === "exclude" ? [{bool: {should: [], must_not: [isEvent]}}] : []),
+    ...(publishedAfter !== undefined || publishedBefore !== undefined
+      ? [{range: {publicDateMs: {gte: publishedAfter, lte: publishedBefore}}}] : []),
+    ...(af && collectionName !== "Tags" ? [{term: {af: true}}] : []),
+  ];
+}
+
+function identifierQuery(collectionName: SearchIndexCollectionName, identifier: SearchIdentifier): Query | undefined {
+  if (collectionName === "Comments" && identifier.commentId) return objectId(identifier.commentId);
+  if (identifier.collectionName !== collectionName) return undefined;
+  if (identifier.objectID) return objectId(identifier.objectID);
+  if (!identifier.slug) return undefined;
+  return collectionName === "Users"
+    ? {term: {"slug.sort": {value: identifier.slug, case_insensitive: true}}}
+    : {term: {slug: {value: identifier.slug}}};
+}
+
+function titlePrefixQuery(title: string | undefined, search: string): Query | undefined {
+  if (!title) return undefined;
+  if (hasPhraseWords(search)) return {match_phrase_prefix: {[`${title}.exact`]: {query: search, max_expansions: 50}}};
+  const word = singleWord(search);
+  return word && word.length >= 4 ? {prefix: {[`${title}.exact`]: {value: word}}} : undefined;
+}
+
+function compoundTitleQuery(title: string | undefined, search: string): Query | undefined {
+  const token = search.trim().toLowerCase();
+  if (!title || !/^[a-z]{12,24}$/.test(token)) return undefined;
+  const splits = Array.from({length: token.length - 5}, (_, index) => index + 3);
+  return {dis_max: {queries: splits.map(split => ({span_near: {
+    clauses: [token.slice(0, split), token.slice(split)].map(part => ({span_multi: {match: {
+      fuzzy: {[`${title}.exact`]: {value: part, fuzziness: 1, prefix_length: 2, max_expansions: 5}},
+    }}})),
+    slop: 0, in_order: true,
+  }}))}};
+}
+
+function phraseQuery({title, body}: IndexConfig, search: string): Query {
+  return anyOf([
+    ...(title ? [{match_phrase: {[`${title}.exact`]: {query: search, slop: 1}}}] : []),
+    ...(body ? [{match_phrase: {[`${body}.exact`]: {query: search, slop: 2}}}] : []),
+  ]);
+}
+
+function userNameRecall(search: string, minimumShouldMatch: string): Query {
+  return anyOf([
+    objectId(search),
+    {match: {"displayName.exact": {query: search, fuzziness: "AUTO", prefix_length: 1, minimum_should_match: minimumShouldMatch}}},
+    {match_phrase_prefix: {"displayName.exact": {query: search}}},
+  ]);
+}
+
+function compileRecall(collectionName: SearchIndexCollectionName, config: IndexConfig, search: string): Query {
+  if (!search) return {match_all: {}};
+  const names = fieldNames(config);
+  const msm = minimumShouldMatch(search);
+  if (collectionName === "Users") return anyOf([
+    userNameRecall(search, msm),
+    {multi_match: {query: search, fields: names.filter(name => name !== "displayName"), minimum_should_match: msm}},
+  ]);
+  return anyOf([
+    objectId(search),
+    {multi_match: {query: search, fields: names, type: "best_fields", ...fuzzy, minimum_should_match: msm}},
+    {multi_match: {query: search, fields: names.map(name => `${name}.exact`), type: "phrase", slop: 2}},
+    {match_phrase_prefix: {[`${names[0]}.exact`]: {query: search}}},
+    ...(config.title ? [{match: {[config.title]: {query: search, fuzziness: "AUTO", prefix_length: 1, max_expansions: 10, minimum_should_match: msm}}}] : []),
+  ]);
+}
+
+function matchFunctions(collectionName: SearchIndexCollectionName, config: IndexConfig, search: string, tokenCount: number, isText: boolean): ScoreFunction[] {
+  const fields = textFields(config);
+  const compound = isText ? compoundTitleQuery(config.title, search) : undefined;
+  return [
+    {script_score: {script: {source: matchScript, params: {bm25: weights.bm25, k: weights.matchPivots[collectionName]}}}},
+    ...(tokenCount && fields.length ? [{weight: weights.allTerms, filter: orCompound(
+      {multi_match: {query: search, fields, type: "cross_fields", operator: "and"}}, compound,
+    )}] : []),
+    ...(isText && hasPhraseWords(search) ? [{weight: weights.phrase, filter: phraseQuery(config, search)}] : []),
+  ];
+}
+
+function conceptFunctions(collectionName: SearchIndexCollectionName, search: string, tokenCount: number): ScoreFunction[] {
+  const word = singleWord(search);
+  if (collectionName !== "Tags" || tokenCount !== 1 || !word || word.length < 3) return [];
+  const name: Query = {term: {"name.sort": {value: search.trim(), case_insensitive: true}}};
+  const lead: Query = {span_first: {match: {span_multi: {match: {fuzzy: {"name.exact": {value: word, fuzziness: "AUTO", prefix_length: 1}}}}}, end: 1}};
+  return [
+    {weight: weights.concept.name, filter: name},
+    {weight: weights.concept.lead, filter: butNot(lead, name)},
+    {weight: weights.concept.word, filter: butNot({match: {name: {query: word}}}, name, lead)},
+  ];
+}
+
+function titleFunctions(collectionName: SearchIndexCollectionName, config: IndexConfig, search: string, tokenCount: number): ScoreFunction[] {
+  const {title} = config;
+  if (!title) return [];
+  const prefix = titlePrefixQuery(title, search);
+  const coverage: Query = {match: {[title]: {query: search, operator: "and"}}};
+  const exact: Query = {term: {[`${title}.sort`]: {value: search.trim(), case_insensitive: true}}};
+  const unfinished = prefix && butNot(prefix, {match_phrase: {[`${title}.exact`]: {query: search, slop: 1}}});
+  return [
+    {weight: weights.titleAll * (tokenCount === 1 ? 0.5 : 1), filter: prefix ? anyOf([coverage, prefix]) : coverage},
+    ...(prefix ? [{weight: weights.phrase, filter: butNot(prefix, phraseQuery(config, search))}] : []),
+    {weight: weights.exactTitle[Math.min(tokenCount, weights.exactTitle.length) - 1], filter: unfinished ? anyOf([exact, unfinished]) : exact},
+    ...conceptFunctions(collectionName, search, tokenCount),
+  ];
+}
+
+function wantsUpcomingEvents(search: string, {events, publishedAfter, publishedBefore}: SearchFilterParams): boolean {
+  if (/\b(?:19|20)\d{2}\b/.test(search) || publishedAfter !== undefined || publishedBefore !== undefined) return false;
+  return /\b(?:meetups?|meetings?|events?|upcoming)\b/i.test(search) || events === "only";
+}
+
+function popularityFunctions(collectionName: SearchIndexCollectionName, config: IndexConfig, search: string, titleWord: boolean, profiles: Query | undefined, eventIntent: boolean): ScoreFunction[] {
+  const {popularity} = weights;
+  const isUsers = collectionName === "Users";
+  const params = {
+    karmaField: config.karmaField ?? "baseScore", pivot: weights.popularityPivots[collectionName],
+    cap: isUsers ? popularity.userCap : popularity.cap, slope: isUsers ? popularity.userSlope : popularity.slope,
+    gateFloor: popularity.gateFloor, matchMax: weights.topicalMax, titleGate: popularity.titleGate,
+    baseline: weights.baseline, typeOffset: isUsers ? weights.usersOffset : 0,
+    eventWeight: collectionName === "Posts" && eventIntent ? weights.event : 0,
+    eventScaleMs: 30 * dayMs, eventOffsetMs: 7 * dayMs, now: Date.now(),
+  };
+  const titlePrefix = titleWord ? titlePrefixQuery(config.title, search) : undefined;
+  return [
+    {...(profiles && {filter: {bool: {should: [], must_not: [profiles]}}}), script_score: {script: {source: popularityScript, params}}},
+    ...(titlePrefix && config.title ? [{
+      filter: anyOf([{match: {[config.title]: {query: search}}}, titlePrefix]),
+      script_score: {script: {source: titleGateScript, params}},
+    }] : []),
+    ...(profiles ? [{filter: profiles, script_score: {script: {source: popularityScript, params: {...params, gateFloor: 1, typeOffset: 0}}}}] : []),
+  ];
+}
+
+interface Relationship {
+  query: Query;
+  weight: number;
+}
+
+function relationships(collectionName: SearchIndexCollectionName, config: IndexConfig, {topic, candidates}: PersonSearch): Relationship[] {
+  return (["exact", "strong", "weak", "prefix"] as const).flatMap(confidence => {
+    const userIds = candidates.filter(candidate => candidate.confidence === confidence).map(candidate => candidate.userId);
+    if (!userIds.length) return [];
+    const author = compileAuthorshipQuery(collectionName, userIds);
+    const topicQuery: Query = {multi_match: {
+      query: topic, fields: fieldNames(config).filter(name => !name.startsWith("author")), minimum_should_match: "2<75%",
+    }};
+    const profile = weights.profile[confidence];
+    return [
+      ...(collectionName === "Users" && !topic ? [
+        {query: {bool: {should: [], filter: [{terms: {objectID: userIds}}, {range: {karma: {gte: weights.minorProfileKarma}}}]}}, weight: profile},
+        {query: {bool: {should: [], filter: [{terms: {objectID: userIds}}, {range: {karma: {lt: weights.minorProfileKarma}}}]}}, weight: profile * weights.minorProfileShare},
+      ] : []),
+      ...(author ? [{
+        query: topic ? {bool: {should: [], filter: [author], must: [topicQuery]}} : author,
+        weight: (collectionName === "Comments" ? weights.authoredComment : weights.authored)[confidence],
+      }] : []),
+    ];
+  });
+}
+
+interface BranchInput {
+  collectionName: SearchIndexCollectionName;
+  config: IndexConfig;
+  reading: SearchReading;
+  person?: PersonSearch;
+  recall: Query;
+  eventIntent: boolean;
+}
+
+function compileInterpretation({collectionName, config, reading, person, recall, eventIntent}: BranchInput, related: Relationship[]): Query {
+  const search = matchText(reading);
+  const isText = reading.t === "Text";
+  const tokenCount = isText ? contentTokens(search).length : 0;
+  const identities = [
+    reading.t === "Identifier" ? identifierQuery(collectionName, reading.identifier) : undefined,
+    isText && reading.pastedId ? objectId(reading.pastedId) : undefined,
+  ].flatMap(filter => filter ? [{weight: weights.identifier, filter}] : []);
+  const topical: Query = !search ? {match_none: {}}
+    : collectionName === "Users" ? userNameRecall(search, "2<75%")
+    : orCompound({multi_match: {query: search, fields: textFields(config), ...fuzzy, minimum_should_match: "2<75%"}}, isText ? compoundTitleQuery(config.title, search) : undefined);
+  const profiles: Query | undefined = collectionName === "Users" && person && !person.topic
+    ? {terms: {objectID: person.candidates.map(candidate => candidate.userId)}} : undefined;
+  const inner: Query = {function_score: {
+    query: {bool: {should: [], filter: [recall], must: [{dis_max: {queries: [topical, {match_all: {boost: 0}}]}}]}},
+    functions: matchFunctions(collectionName, config, search, tokenCount, isText),
+    score_mode: "sum", boost_mode: "replace",
+  }};
+  const outer: Query = {function_score: {
+    query: inner,
+    functions: [
+      ...identities,
+      ...(tokenCount ? titleFunctions(collectionName, config, search, tokenCount) : []),
+      ...(collectionName === "Posts" || collectionName === "Sequences" ? [{weight: weights.curated, filter: {term: {curated: true}}}] : []),
+      ...popularityFunctions(collectionName, config, search, tokenCount === 1, profiles, eventIntent),
+    ],
+    score_mode: "sum", boost_mode: "sum",
+  }};
+  return related.length ? {bool: {should: [], must: [outer, {function_score: {
+    query: {match_all: {}},
+    functions: [{weight: 0}, ...related.map(({query, weight}) => ({weight, filter: query}))],
+    score_mode: "max", boost_mode: "replace",
+  }}]}} : outer;
+}
+
+function compileIndexBranch(input: BranchInput, eligibility: Query[]): Query {
+  const {collectionName, config, person, reading, recall} = input;
+  const related = person ? relationships(collectionName, config, person) : [];
+  const titleRecall = reading.t === "Text"
+    ? [compoundTitleQuery(config.title, reading.search), titlePrefixQuery(config.title, reading.search)] : [];
+  const interpretations = [compileInterpretation({
+    ...input,
+    recall: reading.t === "Identifier" ? identifierQuery(collectionName, reading.identifier) ?? {match_none: {}}
+      : anyOf([recall, ...titleRecall.flatMap(query => query ? [query] : []), ...related.map(({query}) => query)]),
+  }, person?.topic ? [] : related)];
+  if (person?.topic && related.length && reading.t === "Text") {
+    interpretations.push(compileInterpretation({
+      ...input,
+      reading: {...reading, search: person.topic},
+      recall: anyOf(related.map(({query}) => query)),
+    }, related));
+  }
+  return {bool: {
+    should: [],
+    filter: [{term: {_index: searchIndexName(collectionName)}}, ...eligibility],
+    must: [{dis_max: {queries: interpretations}}],
+  }};
+}
+
+export function personSearchApplies(reading: SearchReading, collectionNames: SearchIndexCollectionName[]): boolean {
+  return reading.t === "Text" && !!reading.search && collectionNames.some(collectionName => collectionName !== "Tags");
+}
 
 export interface SearchQueryData {
   collectionNames: SearchIndexCollectionName[];
@@ -38,200 +355,29 @@ export interface SearchQueryData {
   person?: PersonSearch;
 }
 
-const searchSort: SortCombinations[] = [
-  {_score: {order: "desc"}},
-  {publicDateMs: {order: "desc", missing: "_last", unmapped_type: "long"}},
-  {objectID: "asc"},
-  {_index: "asc"},
-];
-
-export function searchIndexName(collectionName: SearchIndexCollectionName): string {
-  return collectionName.toLowerCase();
-}
-
-function minimumShouldMatch(search: string): string {
-  return contentTokens(search).length >= 5 ? "60%" : "2<75%";
-}
-
-function textRecall({fields, title}: IndexConfig, search: string): QueryDslQueryContainer {
-  const names = fields.map((field) => field.split("^")[0]);
-  const main = names[0];
-  const should: QueryDslQueryContainer[] = [
-    {term: {objectID: {value: search}}},
-    {multi_match: {
-      query: search,
-      fields: names.map(name => name === title ? `${name}^2` : name),
-      type: "best_fields",
-      fuzziness: 1,
-      prefix_length: 2,
-      max_expansions: 10,
-      minimum_should_match: minimumShouldMatch(search),
-    }},
-    {multi_match: {
-      query: search,
-      fields: names.map((name) => `${name}.exact`),
-      type: "phrase",
-      slop: 2,
-    }},
-    {match_phrase_prefix: {[`${main}.exact`]: {query: search}}},
-  ];
-  if (title) should.push({multi_match: {
-    query: search, fields: [`${title}^2`], fuzziness: "AUTO", prefix_length: 1,
-    max_expansions: 10, minimum_should_match: minimumShouldMatch(search),
-  }});
-  return {bool: {should, minimum_should_match: 1}};
-}
-
-function userNameRecall(search: string, minimumShouldMatch: string): QueryDslQueryContainer {
-  return {bool: {minimum_should_match: 1, should: [
-    {term: {objectID: {value: search}}},
-    {match: {"displayName.exact": {query: search, fuzziness: "AUTO", prefix_length: 1, minimum_should_match: minimumShouldMatch}}},
-    {match_phrase_prefix: {"displayName.exact": {query: search}}},
-  ]}};
-}
-
-function userRecall(config: IndexConfig, search: string): QueryDslQueryContainer {
-  const profileFields = config.fields.map(field => field.split("^")[0]).filter(name => name !== "displayName");
-  return {bool: {minimum_should_match: 1, should: [
-    userNameRecall(search, minimumShouldMatch(search)),
-    {multi_match: {query: search, fields: profileFields, minimum_should_match: minimumShouldMatch(search)}},
-  ]}};
-}
-
-function compileRecall(collectionName: SearchIndexCollectionName, config: IndexConfig, search: string): QueryDslQueryContainer {
-  if (!search) return {match_all: {}};
-  return collectionName === "Users" ? userRecall(config, search) : textRecall(config, search);
-}
-
-function compileTopicalRecall(collectionName: SearchIndexCollectionName, config: IndexConfig, search: string, allowCompound: boolean): QueryDslQueryContainer {
-  if (!search) return {match_none: {}};
-  if (collectionName === "Users") return userNameRecall(search, "2<75%");
-  const ordinary: QueryDslQueryContainer = {multi_match: {query: search, fields: textFields(config), fuzziness: 1, prefix_length: 2, max_expansions: 10, minimum_should_match: "2<75%"}};
-  const compound = allowCompound ? compoundTitleQuery(config.title, search) : undefined;
-  return compound ? {dis_max: {queries: [ordinary, compound], tie_breaker: 0}} : ordinary;
-}
-
-function compileHighlights(
-  query: ElasticQuery,
-  config: IndexConfig,
-  search: string,
-  recall: QueryDslQueryContainer,
-  advanced?: CompiledQuery,
-): Record<string, SearchHighlightField> {
-  if (advanced) return query.compileHighlightFields(advanced, recall);
-  const highlights = search
-    ? Object.fromEntries((config.highlight ?? []).map(name => [name === "displayName" ? `${name}.exact` : name, recall]))
-    : undefined;
-  return query.compileHighlightFields({snippetName: config.snippet, highlights}, recall);
-}
-
-interface BranchInput {
-  collectionName: SearchIndexCollectionName;
-  config: IndexConfig;
-  reading: SearchReading;
-  person?: PersonSearch;
-  recall: QueryDslQueryContainer;
-  eligibility: QueryDslQueryContainer[];
-  eventIntent: boolean;
-}
-
-function compileInterpretation(input: BranchInput, relationships: RelationshipBranch[]): QueryDslQueryContainer {
-  const {collectionName, config, reading, person, recall, eligibility, eventIntent} = input;
-  const matchSearch = matchText(reading);
-  const isText = reading.t === "Text";
-  const tokenCount = isText ? reading.tokenCount : 0;
-  const identity = reading.t === "Identifier" ? identifierQuery(collectionName, reading.identifier) : undefined;
-  const outerFunctions = [
-    ...identityFunctions(identity, isText ? reading.pastedId : undefined),
-    ...(tokenCount ? titleFunctions(collectionName, config, matchSearch, tokenCount) : []),
-    ...curatedFunctions(collectionName),
-    ...popularityFunctions({collectionName, config, search: matchSearch, person, eventIntent, titleWord: tokenCount === 1}),
-  ];
-
-  const inner: QueryDslQueryContainer = {function_score: {
-    query: {bool: {
-      should: [],
-      filter: [...eligibility, recall],
-      must: [{dis_max: {queries: [compileTopicalRecall(collectionName, config, matchSearch, isText), {match_all: {boost: 0}}]}}],
-    }},
-    functions: matchFunctions(collectionName, config, matchSearch, tokenCount, isText),
-    score_mode: "sum", boost_mode: "replace",
-  }};
-  const outer: QueryDslQueryContainer = {function_score: {
-    query: inner, functions: outerFunctions, score_mode: "sum", boost_mode: "sum",
-  }};
-  return relationships.length ? {bool: {should: [], must: [outer, relationshipScore(relationships)]}} : outer;
-}
-
-function compileRecallUnion({collectionName, config, reading, recall}: BranchInput, relationships: RelationshipBranch[]): QueryDslQueryContainer {
-  if (reading.t === "Identifier") return identifierQuery(collectionName, reading.identifier) ?? {match_none: {}};
-  const compound = reading.t === "Text" ? compoundTitleQuery(config.title, reading.search) : undefined;
-  const titlePrefix = reading.t === "Text" ? titlePrefixQuery(config.title, reading.search) : undefined;
-  return {bool: {
-    should: [recall, ...(compound ? [compound] : []), ...(titlePrefix ? [titlePrefix] : []), ...relationships.map(branch => branch.query)], minimum_should_match: 1,
-  }};
-}
-
-function compileIndexBranch(input: BranchInput): QueryDslQueryContainer {
-  const {collectionName, config, person, reading, eligibility} = input;
-  const relationships = person ? relationshipBranches(collectionName, config, person) : [];
-  const interpretations = [compileInterpretation({...input, recall: compileRecallUnion(input, relationships)}, person?.topic ? [] : relationships)];
-  if (person?.topic && relationships.length && reading.t === "Text") {
-    interpretations.push(compileInterpretation({
-      ...input, reading: {...reading, search: person.topic, tokenCount: contentTokens(person.topic).length},
-      recall: {bool: {should: relationships.map(branch => branch.query), minimum_should_match: 1}},
-    }, relationships));
-  }
-  return {bool: {should: [], filter: [{term: {_index: searchIndexName(collectionName)}}, ...eligibility], must: [{dis_max: {queries: interpretations, tie_breaker: 0}}]}};
-}
-
-function compileFilterParams({tagIds, tagMatch, authorIds, postTypes, events, publishedAfter, publishedBefore, af}: SearchFilterParams): QueryFilter[] {
-  const filters: QueryFilter[] = [];
-  if (tagIds?.length) filters.push({type: "tag", field: "tags", value: tagIds, match: tagMatch});
-  if (authorIds?.length) filters.push({type: "author", field: "author", value: authorIds});
-  if (postTypes?.length) filters.push({type: "postType", field: "postType", value: postTypes});
-  if (events) filters.push({type: "facet", field: "isEvent", value: true, negated: events === "exclude"});
-  if (publishedAfter !== undefined || publishedBefore !== undefined) {
-    filters.push({type: "published", field: "publicDateMs", after: publishedAfter, before: publishedBefore});
-  }
-  if (af) filters.push({type: "alignmentForum", field: "af"});
-  return filters;
-}
-
-export function personSearchApplies(reading: SearchReading, collectionNames: SearchIndexCollectionName[]): reading is TextReading {
-  return reading.t === "Text" && !!reading.search
-    && collectionNames.some(collectionName => collectionName === "Users" || !!compileAuthorshipQuery(collectionName, []));
-}
-
 export function compileSearchQuery({collectionNames, reading, offset, limit, filters, preTag, postTag, person}: SearchQueryData): SearchRequest {
   const highlightFields: Record<string, SearchHighlightField> = {};
   const excludes = new Set<string>();
-  const queries: QueryDslQueryContainer[] = [];
   const {search} = reading;
   const tokens = reading.t === "Advanced" ? reading.tokens : [];
   const eventIntent = wantsUpcomingEvents(search, filters);
-  const queryFilters = compileFilterParams(filters);
-  for (const collectionName of collectionNames) {
+  const queries = collectionNames.map(collectionName => {
     const config = collectionNameToConfig(collectionName);
-    const elasticQuery = new ElasticQuery({index: searchIndexName(collectionName), search, filters: queryFilters, preTag, postTag});
-    for (const field of elasticQuery.getSourceExcludes()) excludes.add(field);
+    const elasticQuery = new ElasticQuery({index: searchIndexName(collectionName), search, filters: [], preTag, postTag});
+    ["exportedAt", ...config.privateFields].forEach(field => excludes.add(field));
     const advanced = reading.t === "Advanced" ? elasticQuery.compileAdvancedQuery(tokens, true) : undefined;
     const recall = advanced?.searchQuery ?? compileRecall(collectionName, config, search);
-    for (const [name, highlight] of Object.entries(compileHighlights(elasticQuery, config, search, recall, advanced))) {
-      const highlightQuery = highlight.highlight_query;
+    const highlights = advanced ?? {snippetName: config.snippet, highlights: search
+      ? Object.fromEntries((config.highlight ?? []).map(name => [name === "displayName" ? `${name}.exact` : name, recall]))
+      : undefined};
+    for (const [name, field] of Object.entries(elasticQuery.compileHighlightFields(highlights, recall))) {
       const previous = highlightFields[name]?.highlight_query;
-      highlightFields[name] = {
-        ...highlight,
-        highlight_query: previous && highlightQuery
-          ? {bool: {should: [previous, highlightQuery], minimum_should_match: 1}}
-          : highlightQuery,
-      };
+      const query = field.highlight_query;
+      highlightFields[name] = {...field, highlight_query: previous && query ? anyOf([previous, query]) : query};
     }
-    queries.push(compileIndexBranch({
-      collectionName, config, reading, person,
-      recall, eligibility: elasticQuery.compileFilters(tokens) ?? [], eventIntent,
-    }));
-  }
+    const eligibility = [...elasticQuery.compileFilters(tokens) ?? [], ...filterClauses(collectionName, filters)];
+    return compileIndexBranch({collectionName, config, reading, person, recall, eventIntent}, eligibility);
+  });
   return {
     index: collectionNames.map(searchIndexName),
     search_type: "dfs_query_then_fetch",

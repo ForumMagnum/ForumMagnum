@@ -14,7 +14,6 @@ import {
 } from "./ElasticConfig";
 import { parseQuery, QueryToken } from "./parseQuery";
 import { searchOriginDate } from "@/lib/instanceSettings";
-import type { SearchPostType } from "@/lib/search/searchFilters";
 import { SearchIndexCollectionName } from "../../../lib/search/searchUtil";
 
 /**
@@ -24,20 +23,6 @@ import { SearchIndexCollectionName } from "../../../lib/search/searchUtil";
  * records.
  */
 export const getSearchOriginDate = () => new Date(searchOriginDate);
-
-const tagFilterFields: Partial<Record<SearchIndexCollectionName, string>> = {
-  Posts: "tags._id",
-  Users: "tags._id",
-  Comments: "tags",
-  Tags: "objectID",
-};
-
-const alignmentForumFields: Partial<Record<SearchIndexCollectionName, string>> = {
-  Posts: "af",
-  Comments: "af",
-  Sequences: "af",
-  Users: "af",
-};
 
 export type QueryFilterOperator = "gt" | "gte" | "lt" | "lte" | "eq";
 
@@ -53,22 +38,6 @@ export type QueryFilter = {
   op: QueryFilterOperator,
 } | {
   type: "exists"
-} | {
-  type: "tag",
-  value: string[],
-  match?: "any" | "all",
-} | {
-  type: "author",
-  value: string[],
-} | {
-  type: "postType",
-  value: SearchPostType[],
-} | {
-  type: "published",
-  after?: number,
-  before?: number,
-} | {
-  type: "alignmentForum",
 });
 
 export type QueryData = {
@@ -116,19 +85,6 @@ function compileAdvancedHighlight(fieldName: string, tokens: QueryToken[]): Quer
     }
   }
   return {bool: {should, minimum_should_match: 1}};
-}
-
-export function compileAuthorshipQuery(collectionName: SearchIndexCollectionName, ids: string[]): QueryDslQueryContainer | undefined {
-  switch (collectionName) {
-  case "Posts":
-    return {bool: {should: [{terms: {userId: ids}}, {terms: {coauthorIds: ids}}], minimum_should_match: 1}};
-  case "Comments":
-    return {terms: {userId: ids}};
-  case "Sequences":
-    return {bool: {should: [{terms: {userId: ids}}, {terms: {collectedAuthorIds: ids}}], minimum_should_match: 1}};
-  default:
-    return undefined;
-  }
 }
 
 class ElasticQuery {
@@ -222,31 +178,6 @@ class ElasticQuery {
       : term;
   }
 
-  private compileTagFilter(ids: string[], match: "any" | "all" = "any"): QueryDslQueryContainer {
-    const field = tagFilterFields[this.collectionName];
-    if (!field) return {match_none: {}};
-    return match === "all"
-      ? {bool: {should: [], filter: ids.map(id => ({term: {[field]: id}}))}}
-      : {terms: {[field]: ids}};
-  }
-
-  private compileAuthorFilter(ids: string[]): QueryDslQueryContainer {
-    if (this.collectionName === "Users") return {terms: {objectID: ids}};
-    return compileAuthorshipQuery(this.collectionName, ids) ?? {match_none: {}};
-  }
-
-  private compilePostTypeFilter(types: SearchPostType[]): QueryDslQueryContainer {
-    if (this.collectionName !== "Posts") return {match_all: {}};
-    const typed: Record<Exclude<SearchPostType, "article">, QueryDslQueryContainer> = {
-      question: {term: {question: true}},
-      linkpost: {bool: {should: [], filter: [{exists: {field: "url"}}], must_not: [{term: {url: ""}}]}},
-    };
-    const should = types.map((type) => type === "article"
-      ? {bool: {should: [], must_not: Object.values(typed)}}
-      : typed[type]);
-    return {bool: {should: [...should, {term: {isEvent: true}}], minimum_should_match: 1}};
-  }
-
   private compileFilterTermForField(filter: QueryFilter): QueryDslQueryContainer {
     switch (filter.type) {
     case "facet":
@@ -260,23 +191,6 @@ class ElasticQuery {
           },
         },
       };
-
-    case "tag":
-      return this.compileTagFilter(filter.value, filter.match);
-
-    case "author":
-      return this.compileAuthorFilter(filter.value);
-
-    case "postType":
-      return this.compilePostTypeFilter(filter.value);
-
-    case "published":
-      return {range: {publicDateMs: {gte: filter.after, lte: filter.before}}};
-
-    case "alignmentForum": {
-      const field = alignmentForumFields[this.collectionName];
-      return field ? {term: {[field]: true}} : {match_all: {}};
-    }
 
     case "exists":
       return {
@@ -521,10 +435,6 @@ class ElasticQuery {
     };
   }
 
-  getSourceExcludes(): string[] {
-    return ["exportedAt", ...this.config.privateFields];
-  }
-
   private compileEmptyQuery(): CompiledQuery {
     return {
       tokens: [],
@@ -645,6 +555,7 @@ class ElasticQuery {
       limit = 10,
       coordinates,
     } = this.queryData;
+    const {privateFields} = this.config;
 
     // When sorting by nearest-geographically we disable custom highlighting as
     // this isn't supported by elastic and causes an exception
@@ -683,7 +594,7 @@ class ElasticQuery {
         },
         sort: this.compileSort(sorting, coordinates),
         _source: {
-          excludes: this.getSourceExcludes(),
+          excludes: ["exportedAt", ...privateFields],
         },
       },
     };

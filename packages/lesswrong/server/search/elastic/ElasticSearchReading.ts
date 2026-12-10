@@ -3,7 +3,7 @@ import { parsePath, parseRoute } from "@/lib/routeChecks/parseRoute";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import type { ParamMap } from "../../../../../.next/types/routes";
 import { objectKeys } from "@/lib/utils/typeGuardUtils";
-import { contentTokens, parseQuery, QueryToken } from "./parseQuery";
+import { parseQuery, QueryToken } from "./parseQuery";
 
 export interface SearchIdentifier {
   collectionName: SearchIndexCollectionName;
@@ -15,39 +15,18 @@ export interface SearchIdentifier {
 export type SearchReading =
   | {t: "Identifier", search: string, identifier: SearchIdentifier}
   | {t: "Advanced", search: string, tokens: QueryToken[]}
-  | {t: "Text", search: string, tokenCount: number, pastedId?: string};
-
-export type TextReading = Extract<SearchReading, {t: "Text"}>;
+  | {t: "Text", search: string, pastedId?: string};
 
 const documentIdPattern = /^(?:[A-Za-z0-9]{17}|[0-9a-f]{24})$/;
 
-const post = (objectID: string): SearchIdentifier => ({collectionName: "Posts", objectID});
-const postBySlug = (slug: string): SearchIdentifier => ({collectionName: "Posts", slug});
-const sequence = (objectID: string): SearchIdentifier => ({collectionName: "Sequences", objectID});
-const user = (slug: string): SearchIdentifier => ({collectionName: "Users", slug});
-const tag = (slug: string): SearchIdentifier => ({collectionName: "Tags", slug});
-
-const routeIdentifiers = {
-  '/posts/slug/[slug]': ({slug}) => postBySlug(slug),
-  '/posts/[_id]': ({_id}) => post(_id),
-  '/posts/[_id]/[slug]': ({_id}) => post(_id),
-  '/posts/[_id]/[slug]/comment/[commentId]': ({_id, commentId}) => ({...post(_id), commentId}),
-  '/events/[_id]': ({_id}) => post(_id),
-  '/events/[_id]/[slug]': ({_id}) => post(_id),
-  '/g/[groupId]/p/[_id]': ({_id}) => post(_id),
-  '/s/[_id]/p/[postId]': ({postId}) => post(postId),
-  '/highlights/[slug]': ({slug}) => postBySlug(slug),
-  '/hpmor/[slug]': ({slug}) => postBySlug(slug),
-  '/codex/[slug]': ({slug}) => postBySlug(slug),
-  '/rationality/[slug]': ({slug}) => postBySlug(slug),
-  '/s/[_id]': ({_id}) => sequence(_id),
-  '/sequences/[_id]': ({_id}) => sequence(_id),
-  '/users/[slug]': ({slug}) => user(slug),
-  '/user/[slug]': ({slug}) => user(slug),
-  '/u/[slug]': ({slug}) => user(slug),
-  '/w/[slug]': ({slug}) => tag(slug),
-  '/w/[slug]/discussion': ({slug}) => tag(slug),
-} satisfies Partial<Record<keyof ParamMap, (params: Record<string, string>) => SearchIdentifier>>;
+const routeCollections = {
+  "/posts/slug/[slug]": "Posts", "/posts/[_id]": "Posts", "/posts/[_id]/[slug]": "Posts", "/posts/[_id]/[slug]/comment/[commentId]": "Posts",
+  "/events/[_id]": "Posts", "/events/[_id]/[slug]": "Posts", "/g/[groupId]/p/[_id]": "Posts", "/s/[_id]/p/[postId]": "Posts",
+  "/highlights/[slug]": "Posts", "/hpmor/[slug]": "Posts", "/codex/[slug]": "Posts", "/rationality/[slug]": "Posts",
+  "/s/[_id]": "Sequences", "/sequences/[_id]": "Sequences",
+  "/users/[slug]": "Users", "/user/[slug]": "Users", "/u/[slug]": "Users",
+  "/w/[slug]": "Tags", "/w/[slug]/discussion": "Tags",
+} satisfies Partial<Record<keyof ParamMap, SearchIndexCollectionName>>;
 
 function onsitePath(search: string): string | undefined {
   if (/^\/(?!\/)/.test(search)) return search;
@@ -67,12 +46,13 @@ export function parseDocumentUrl(search: string): SearchIdentifier | undefined {
   const {routePattern, params, query, hash} = parseRoute({
     location: parsePath(path),
     onError: () => {},
-    routePatterns: objectKeys(routeIdentifiers),
+    routePatterns: objectKeys(routeCollections),
   });
   if (!routePattern) return undefined;
-  const identifier: SearchIdentifier = routeIdentifiers[routePattern](params);
-  const commentId = [query.commentId, hash.slice(1)].find(id => id && documentIdPattern.test(id));
-  return commentId && identifier.collectionName === "Posts" ? {...identifier, commentId} : identifier;
+  const collectionName = routeCollections[routePattern];
+  const commentId = [params.commentId, query.commentId, hash.slice(1)].find(id => id && documentIdPattern.test(id));
+  const objectID = params.postId ?? params._id;
+  return {collectionName, objectID, slug: objectID ? undefined : params.slug, commentId: collectionName === "Posts" ? commentId : undefined};
 }
 
 export function readSearch(rawSearch: string): SearchReading {
@@ -81,12 +61,7 @@ export function readSearch(rawSearch: string): SearchReading {
   if (identifier) return {t: "Identifier", search, identifier};
   const {isAdvanced, tokens} = parseQuery(search);
   if (isAdvanced) return {t: "Advanced", search, tokens};
-  return {
-    t: "Text",
-    search,
-    tokenCount: contentTokens(search).length,
-    pastedId: documentIdPattern.test(search) ? search : undefined,
-  };
+  return {t: "Text", search, pastedId: documentIdPattern.test(search) ? search : undefined};
 }
 
 export function matchText(reading: SearchReading): string {
