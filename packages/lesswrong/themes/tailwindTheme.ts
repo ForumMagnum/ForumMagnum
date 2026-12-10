@@ -1,8 +1,39 @@
 import { breakpoints } from "@/lib/breakpoints";
 
-export const TAILWIND_CLASS_PREFIX = "tw:";
+const containerBreakpoints = [breakpoints.values.sm, breakpoints.values.md, breakpoints.values.lg, breakpoints.values.xl];
 
-export const isTailwindClassName = (className: string) => className.startsWith(TAILWIND_CLASS_PREFIX);
+/**
+ * Utilities that Tailwind never generates here under their usual names, because
+ * those are already class names on markup that we don't write. Tailwind's rules
+ * are global, so each of these would restyle that markup: CKEditor wraps tables
+ * in `figure.table`; Excalidraw has a `.container` in one of its dialogs and a
+ * `.static` canvas; `size-full` is on images in posts imported from WordPress;
+ * and `text-justify` is on paragraphs in a few old imported posts. It goes the
+ * other way too: Lexical has a global `.table-cell` rule, which anything using
+ * that utility would pick up.
+ *
+ * Each one is available as an alias with a `tw-` prefix (`tw-table`), which is
+ * defined with the declarations here; they're the same as Tailwind's. A lint
+ * rule points from the usual name to the alias.
+ *
+ * Before using a utility-like class name on markup that doesn't come from our
+ * components (or allowing one in `sanitize`), add it here.
+ */
+const blockedUtilityDeclarations: Record<string, string> = {
+  "table": "display: table;",
+  "table-cell": "display: table-cell;",
+  "container": [
+    "width: 100%;",
+    ...containerBreakpoints.map(width => `@media (width >= ${width}px) { max-width: ${width}px; }`),
+  ].join(" "),
+  "static": "position: static;",
+  "size-full": "width: 100%; height: 100%;",
+  "text-justify": "text-align: justify;",
+};
+
+export const tailwindBlockedUtilities = Object.keys(blockedUtilityDeclarations);
+
+export const getTailwindBlockedUtilityAlias = (utility: string) => `tw-${utility}`;
 
 const camelToKebab = (key: string) => key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
 
@@ -51,8 +82,16 @@ export function getTailwindPaletteVariables(theme: ThemeType): Record<string, st
   );
 }
 
+// Named after their keys in `theme.typography`. Not `text-small` or
+// `text-tiny`, which are CKEditor's font size classes.
+const typographyTextSizes = ["body1", "body2", "smallText", "tinyText"] as const;
+
 function getStaticTokens(theme: ThemeType): Record<string, string> {
   const { typography, borderRadius } = theme;
+  const textSizeTokens = typographyTextSizes.flatMap(key => [
+    [`text-${camelToKebab(key)}`, `${typography[key].fontSize}px`],
+    [`text-${camelToKebab(key)}--line-height`, String(typography[key].lineHeight)],
+  ]);
   return {
     // Tailwind's default scales are in rem, but <html> has a font size of 13px
     // here (and an unknown one in email clients), so everything is in px.
@@ -61,14 +100,7 @@ function getStaticTokens(theme: ThemeType): Record<string, string> {
     "breakpoint-md": `${breakpoints.values.md}px`,
     "breakpoint-lg": `${breakpoints.values.lg}px`,
     "breakpoint-xl": `${breakpoints.values.xl}px`,
-    "text-body1": `${typography.body1.fontSize}px`,
-    "text-body1--line-height": String(typography.body1.lineHeight),
-    "text-body2": `${typography.body2.fontSize}px`,
-    "text-body2--line-height": String(typography.body2.lineHeight),
-    "text-small": `${typography.smallText.fontSize}px`,
-    "text-small--line-height": String(typography.smallText.lineHeight),
-    "text-tiny": `${typography.tinyText.fontSize}px`,
-    "text-tiny--line-height": String(typography.tinyText.lineHeight),
+    ...Object.fromEntries(textSizeTokens),
     "font-weight-normal": "400",
     "font-weight-medium": "500",
     "font-weight-semibold": "600",
@@ -82,7 +114,7 @@ function getStaticTokens(theme: ThemeType): Record<string, string> {
  * between the site's stylesheet, which gets it through a generated file (see
  * themes/tailwind.css), and emails, which compile it when rendering. It doesn't
  * include Tailwind's default theme, so utilities outside of these tokens (like
- * `tw:bg-red-500`) don't generate anything.
+ * `bg-red-500`) don't generate anything.
  */
 export function getTailwindThemeCss(theme: ThemeType): string {
   const paletteDeclarations = Object.keys(getPaletteTokens(theme.palette))
@@ -91,10 +123,14 @@ export function getTailwindThemeCss(theme: ThemeType): string {
     .map(([token, value]) => `  --${token}: ${value};`);
 
   return [
-    "@theme inline prefix(tw) {",
+    "@theme inline {",
     ...staticDeclarations,
     ...paletteDeclarations,
     "}",
+    `@source not inline("${tailwindBlockedUtilities.join(" ")}");`,
+    ...tailwindBlockedUtilities.map(utility =>
+      `@utility ${getTailwindBlockedUtilityAlias(utility)} { ${blockedUtilityDeclarations[utility]} }`
+    ),
     "@custom-variant dark {",
     "  &:where(.theme-dark, .theme-dark *) { @slot; }",
     "  @media (prefers-color-scheme: dark) {",

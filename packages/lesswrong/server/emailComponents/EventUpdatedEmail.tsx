@@ -18,9 +18,9 @@ const PostsBaseQuery = gql(`
   }
 `);
 
-const HEADING_LINK_CLASSES = "tw:text-primary-main tw:no-underline";
-const LABEL_CLASSES = "tw:mb-[3px] tw:text-[14px] tw:text-dim";
-const DATA_CLASSES = "tw:text-[18px]";
+const HEADING_LINK_CLASSES = "text-primary-main no-underline";
+const LABEL_CLASSES = "mb-[3px] text-[14px] text-dim";
+const DATA_CLASSES = "text-[18px]";
 
 export const EventUpdatedEmail = async({postId, emailContext}: {
   postId: string,
@@ -48,12 +48,12 @@ export const EventUpdatedEmail = async({postId, emailContext}: {
     </a> : "Online event"
   }
     
-  return <div className="tw:mb-10">
-    <div className="tw:mb-10 tw:font-[family-name:Arial,sans-serif] tw:text-normal">
-      <h1 className="tw:mb-0 tw:text-[28px] tw:font-normal">
+  return <div className="mb-10">
+    <div className="mb-10 font-[family-name:Arial,sans-serif] text-normal">
+      <h1 className="mb-0 text-[28px] font-normal">
         <a href={link} className={HEADING_LINK_CLASSES}>{post.title}</a> has been updated
       </h1>
-      {post.group && <p className="tw:mt-3 tw:text-[14px] tw:italic">
+      {post.group && <p className="mt-3 text-[14px] italic">
         Posted in <a href={`${getSiteUrl(emailContext.resolverContext.forumType).slice(0,-1)}/groups/${post.group._id}`} className={HEADING_LINK_CLASSES}>{post.group.name}</a>
       </p>}
     </div>

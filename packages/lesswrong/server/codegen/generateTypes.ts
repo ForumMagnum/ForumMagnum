@@ -14,7 +14,8 @@ import graphqlCodegenConfig from '@/../../codegen.ts';
 import { generateRouteManifest } from '../scripts/generateRouteManifest';
 import { writeIfChanged } from './typeGenerationUtils';
 import { doJsonCSE } from './commonSubexpressionEliminateJson';
-import { getTailwindThemeCss } from '@/themes/tailwindTheme';
+import { getTailwindBlockedUtilityAlias, getTailwindThemeCss, tailwindBlockedUtilities } from '@/themes/tailwindTheme';
+import { generateTailwindUtilityFirstWords } from './generateTailwindUtilityFirstWords';
 import { getForumTheme } from '@/themes/forumTheme';
 
 export async function generateTypes(repoRoot?: string) {
@@ -38,7 +39,11 @@ export async function generateTypes(repoRoot?: string) {
     writeIfChanged(generateDbTypes(), `${generatedFilesDir}/databaseTypes.d.ts`);
     writeIfChanged(generateViewTypes(), `${generatedFilesDir}/viewTypes.ts`);
     writeIfChanged(generateRouteManifest(), `${generatedFilesDir}/routeManifest.ts`);
-    writeIfChanged(`/* Generated file - run 'npm run generate' to update. */\n${getTailwindThemeCss(getForumTheme({ name: "default" }, "LessWrong"))}`, `${generatedFilesDir}/tailwindTheme.css`);
+    const tailwindThemeCss = getTailwindThemeCss(getForumTheme({ name: "default" }, "LessWrong"));
+    const tailwindBlockedUtilityAliases = Object.fromEntries(tailwindBlockedUtilities.map(utility => [utility, getTailwindBlockedUtilityAlias(utility)]));
+    writeIfChanged(`/* Generated file - run 'npm run generate' to update. */\n${tailwindThemeCss}`, `${generatedFilesDir}/tailwindTheme.css`);
+    writeIfChanged(await generateTailwindUtilityFirstWords(tailwindThemeCss), `${generatedFilesDir}/tailwindUtilityFirstWords.ts`);
+    writeIfChanged(`${JSON.stringify(tailwindBlockedUtilityAliases, null, 2)}\n`, `${generatedFilesDir}/tailwindBlockedUtilityAliases.json`);
     await generateGraphQLCodegenTypes();
   } catch(e) {
     // eslint-disable-next-line no-console

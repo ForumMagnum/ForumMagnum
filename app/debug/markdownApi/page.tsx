@@ -20,11 +20,11 @@ const DEFAULT_MARKDOWN_URL = "/api/SKILL.md";
 const toDebugUrl = (targetUrl: string): string =>
   `/debug/markdownApi?url=${encodeURIComponent(targetUrl)}`;
 
-const MD_HEADING_CLASSES = "tw:font-bold tw:text-[light-dark(#0f172a,#f8fafc)]";
-const MD_FENCE_CLASSES = "tw:font-semibold tw:text-[light-dark(#7c3aed,#c4b5fd)]";
-const MD_LIST_MARKER_CLASSES = "tw:font-semibold tw:text-[light-dark(#2563eb,#93c5fd)]";
-const MD_BLOCKQUOTE_CLASSES = "tw:italic tw:text-[light-dark(#6b7280,#9ca3af)]";
-const MD_INLINE_CODE_CLASSES = "tw:rounded-sm tw:bg-[light-dark(rgba(251,191,36,0.15),rgba(251,191,36,0.22))] tw:px-0.5 tw:text-[light-dark(#b45309,#fbbf24)]";
+const MD_HEADING_CLASSES = "font-bold text-[light-dark(#0f172a,#f8fafc)]";
+const MD_FENCE_CLASSES = "font-semibold text-[light-dark(#7c3aed,#c4b5fd)]";
+const MD_LIST_MARKER_CLASSES = "font-semibold text-[light-dark(#2563eb,#93c5fd)]";
+const MD_BLOCKQUOTE_CLASSES = "italic text-[light-dark(#6b7280,#9ca3af)]";
+const MD_INLINE_CODE_CLASSES = "rounded-sm bg-[light-dark(rgba(251,191,36,0.15),rgba(251,191,36,0.22))] px-0.5 text-[light-dark(#b45309,#fbbf24)]";
 
 const applyBasicMarkdownSyntaxHighlight = (html: string): string => {
   return html
@@ -112,9 +112,9 @@ export default async function DebugMarkdownApiPage({
         {errorMessage ? <p>Error: {errorMessage}</p> : null}
       </SingleColumnSection>
       <SingleColumnSection>
-        <pre className="tw:max-w-[82ch] tw:leading-[1.45] tw:wrap-anywhere tw:whitespace-pre-wrap">
+        <pre className="max-w-[82ch] leading-[1.45] wrap-anywhere whitespace-pre-wrap">
           <code
-            className="language-markdown tw:block tw:text-[light-dark(#1f2937,#e5e7eb)] tw:[white-space:inherit] tw:[&_a]:text-[light-dark(#1d4ed8,#93c5fd)] tw:[&_a]:underline"
+            className="language-markdown block text-[light-dark(#1f2937,#e5e7eb)] [white-space:inherit] [&_a]:text-[light-dark(#1d4ed8,#93c5fd)] [&_a]:underline"
             dangerouslySetInnerHTML={{ __html: displayedMarkdown }}
           />
         </pre>

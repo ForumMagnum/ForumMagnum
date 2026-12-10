@@ -1,5 +1,6 @@
 import { getForumTheme } from '../themes/forumTheme';
-import { findUnknownTailwindClassNames } from '@/server/emails/emailTailwind';
+import { getTailwindThemeCss } from '@/themes/tailwindTheme';
+import { compile } from 'tailwindcss';
 import { topLevelStyleDefinitions } from '@/components/hooks/defineStyles';
 import type { JssStyles } from '@/lib/jssStyles';
 import fs from "fs";
@@ -172,27 +173,25 @@ describe('JSS', () => {
 });
 
 describe('Tailwind', () => {
-  const siteRoots = ["packages/lesswrong/components", "app"];
-  const emailRoots = ["packages/lesswrong/server/emailComponents"];
-
-  function findTailwindClassNames(roots: string[]): string[] {
-    const classNames = roots
-      .flatMap(enumerateFiles)
-      .filter(file => file.endsWith('.tsx') || file.endsWith('.ts'))
-      .flatMap(file => [...fs.readFileSync(file, 'utf-8').matchAll(/(?<![\w-])tw:[^\s"`]+/g)])
-      .map(([className]) => className.replace(/'$/, ""));
-    return [...new Set(classNames)];
-  }
-
   /**
-   * The Tailwind theme doesn't include Tailwind's default scales, and a class
-   * that doesn't exist generates no CSS, rather than an error. So, without this,
-   * a class like `tw:rounded-lg` silently does nothing on the site.
+   * Tailwind's rules are global and unprefixed, so if one of our other
+   * stylesheets has a rule for a class with the same name as a utility, each
+   * styles the other's elements. (JSS can't collide; its classes are named
+   * Component-key.) Names that are taken go in tailwindBlockedUtilities.
    */
-  it('classes used in source files exist', async () => {
+  it("has no utilities named like classes in our other stylesheets", async () => {
     const theme = getForumTheme({name: "default", siteThemeOverride: {}}, "LessWrong");
-    const classNames = findTailwindClassNames([...siteRoots, ...emailRoots]);
-    expect(await findUnknownTailwindClassNames(classNames, theme)).toEqual([]);
+    const classNamesInOtherStylesheets = ["packages/lesswrong/components", "ckEditor/src", "ckEditor/theme"]
+      .flatMap(enumerateFiles)
+      .filter(file => file.endsWith('.css'))
+      .flatMap(file => [...fs.readFileSync(file, 'utf-8').replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/\.(-?[_a-zA-Z][\w-]*)(?=[^{}]*\{)/g)])
+      .map(([, className]) => className);
+    const compiler = await compile(`${getTailwindThemeCss(theme)}\n@tailwind utilities;`);
+    const tailwindCss = compiler.build([...new Set(classNamesInOtherStylesheets)]);
+    const utilityNames = [...tailwindCss.matchAll(/^\.([\w-]+) \{/gm)].map(([, className]) => className);
+
+    // CKEditor's sidebar is hidden with a `hidden` class, which means the same thing
+    expect(utilityNames).toEqual(["hidden"]);
   });
 
   /**
@@ -201,8 +200,11 @@ describe('Tailwind', () => {
    * look at emails, since they don't have a dark mode.
    */
   it('arbitrary colors change in dark mode', () => {
-    const fixedColorClassNames = findTailwindClassNames(siteRoots)
-      .filter(className => /\[(color:)?(#|rgba?\(|hsla?\()/.test(className));
+    const fixedColorClassNames = ["packages/lesswrong/components", "app"]
+      .flatMap(enumerateFiles)
+      .filter(file => file.endsWith('.tsx') || file.endsWith('.ts'))
+      .flatMap(file => [...fs.readFileSync(file, 'utf-8').matchAll(/(?<![\w-])[a-z][\w:-]*-\[(color:)?(#|rgba?\(|hsla?\()[^\s"`']*/g)])
+      .map(([className]) => className);
     expect(fixedColorClassNames).toEqual([]);
   });
 });

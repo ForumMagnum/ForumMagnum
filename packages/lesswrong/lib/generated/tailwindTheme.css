@@ -1,5 +1,5 @@
 /* Generated file - run 'npm run generate' to update. */
-@theme inline prefix(tw) {
+@theme inline {
   --spacing: 4px;
   --breakpoint-sm: 600px;
   --breakpoint-md: 960px;
@@ -9,10 +9,10 @@
   --text-body1--line-height: 26px;
   --text-body2: 15.08px;
   --text-body2--line-height: 19.8px;
-  --text-small: 13px;
-  --text-small--line-height: 18.2px;
-  --text-tiny: 9.75px;
-  --text-tiny--line-height: 18.2px;
+  --text-small-text: 13px;
+  --text-small-text--line-height: 18.2px;
+  --text-tiny-text: 9.75px;
+  --text-tiny-text--line-height: 18.2px;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
@@ -106,6 +106,13 @@
   --font-serif: var(--lw-font-serif);
   --font-header: var(--lw-font-header);
 }
+@source not inline("table table-cell container static size-full text-justify");
+@utility tw-table { display: table; }
+@utility tw-table-cell { display: table-cell; }
+@utility tw-container { width: 100%; @media (width >= 600px) { max-width: 600px; } @media (width >= 960px) { max-width: 960px; } @media (width >= 1280px) { max-width: 1280px; } @media (width >= 1920px) { max-width: 1920px; } }
+@utility tw-static { position: static; }
+@utility tw-size-full { width: 100%; height: 100%; }
+@utility tw-text-justify { text-align: justify; }
 @custom-variant dark {
   &:where(.theme-dark, .theme-dark *) { @slot; }
   @media (prefers-color-scheme: dark) {

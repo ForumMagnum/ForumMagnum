@@ -27,15 +27,15 @@ const PeopleDirectorySelectOption = ({state, className}: {
     <div
       onClick={onClick}
       className={classNames(
-        "tw:flex tw:cursor-pointer tw:items-center tw:gap-3 tw:px-2 tw:py-1.5 tw:font-sans tw:text-[14px] tw:font-medium tw:select-none tw:hover:bg-grey-100",
+        "flex cursor-pointer items-center gap-3 px-2 py-1.5 font-sans text-[14px] font-medium select-none hover:bg-grey-100",
         className,
       )}
     >
       <div className={classNames(
-        "tw:inline tw:size-4 tw:rounded-sm",
-        selected ? "tw:-mr-px tw:ml-px" : "tw:border tw:border-grey-300",
+        "inline size-4 rounded-sm",
+        selected ? "-mr-px ml-px" : "border border-grey-300",
       )}>
-        {selected && <ForumIcon icon="CheckSmall" className="tw:-ml-px tw:text-primary-main tw:[--icon-size:16px]" />}
+        {selected && <ForumIcon icon="CheckSmall" className="-ml-px text-primary-main [--icon-size:16px]" />}
       </div>
       {label}
     </div>

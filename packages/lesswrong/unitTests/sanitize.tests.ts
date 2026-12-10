@@ -1,4 +1,4 @@
-import { sanitize } from '../lib/utils/sanitize';
+import { sanitize, sanitizeAllowedTags } from '../lib/utils/sanitize';
 
 describe('sanitize iframe handling', () => {
   // ── srcdoc widget iframes ──────────────────────────────────────────
@@ -231,15 +231,18 @@ describe('sanitize MathJax output', () => {
 });
 
 describe('sanitize Tailwind classes', () => {
-  it('removes them from tags that have no class allowlist, keeping other classes', () => {
-    const result = sanitize('<a class="tw:fixed tw:inset-0 custom-link" href="https://example.com">x</a><figure class="table tw:fixed"></figure><section class="tw:fixed"></section>');
-    expect(result).not.toContain('tw:');
-    expect(result).toContain('custom-link');
-    expect(result).toContain('class="table"');
+  it('removes utilities from the tags that accept any class, keeping other classes', () => {
+    const result = sanitize('<a class="fixed inset-0 md:block -mt-1 [position:fixed] tw-size-full custom-link" href="https://example.com">x</a><figure class="fixed table image"></figure><section class="footnotes hidden"></section>');
+    expect(result).toBe('<a class="custom-link" href="https://example.com">x</a><figure class="table image"></figure><section class="footnotes"></section>');
   });
 
-  it('removes them from tags that have a class allowlist', () => {
-    const result = sanitize('<div class="tw:fixed spoilers">x</div>');
-    expect(result).toBe('<div class="spoilers">x</div>');
+  it('keeps allowlisted classes that are named like utilities', () => {
+    const input = '<table><tbody><tr><td class="table-cell">x</td></tr></tbody></table>';
+    expect(sanitize(input)).toBe(input);
+  });
+
+  it('has no tag that lets a utility through', () => {
+    const tagsLettingUtilitiesThrough = sanitizeAllowedTags.filter(tag => sanitize(`<${tag} class="fixed">x</${tag}>`).includes("fixed"));
+    expect(tagsLettingUtilitiesThrough).toEqual([]);
   });
 });

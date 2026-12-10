@@ -1,7 +1,7 @@
 import { compile } from "tailwindcss";
 import postcss, { type AtRule, type Node, type Root } from "postcss";
 import { colorToString, parseColor } from "@/themes/colorUtil";
-import { getTailwindPaletteVariables, getTailwindThemeCss, isTailwindClassName, TAILWIND_CLASS_PREFIX } from "@/themes/tailwindTheme";
+import { getTailwindPaletteVariables, getTailwindThemeCss } from "@/themes/tailwindTheme";
 import { replaceCssFunctionCalls, replaceLightDarkWithLightModeColor } from "@/lib/styleHelpers";
 import { tokenizeHtml } from "../utils/htmlUtil";
 
@@ -22,9 +22,9 @@ const EMAIL_PROPERTY_REPLACEMENTS: Record<string, string[]> = {
 
 /**
  * Gmail drops rules whose selectors contain escaped characters, which Tailwind
- * class names always do because of the prefix (`.tw\:flex`). Only rules that
- * can't be inlined (like media queries) reach the email client, but those are
- * the rules this breaks, so emails use classnames with these replaced.
+ * class names with a variant or an arbitrary value do (`.md\:flex`). Only rules
+ * that can't be inlined (like media queries) reach the email client, but those
+ * are the rules this breaks, so emails use classnames with these replaced.
  */
 const toEmailSafeClassName = (className: string) => className.replace(/[^a-zA-Z0-9_-]/g, "-");
 const toEmailSafeSelector = (selector: string) => selector.replace(/\\./g, "-");
@@ -172,6 +172,11 @@ function lowerTailwindCssForEmail(root: Root, paletteVariables: Record<string, s
   });
   root.walkAtRules("supports", hoistSupportsIntoParentRule);
   root.walkRules(rule => {
+    rule.walkAtRules(nestedAtRule => {
+      throw new Error(`Can't use ${rule.selector} in an email, because of its nested @${nestedAtRule.name}`);
+    });
+  });
+  root.walkRules(rule => {
     if (rule.selector.startsWith(":root") || /\.theme-(dark|auto)\b/.test(rule.selector)) {
       const parent = rule.parent;
       rule.remove();
@@ -202,27 +207,23 @@ function lowerTailwindCssForEmail(root: Root, paletteVariables: Record<string, s
   return root.toString();
 }
 
-async function generateTailwindCss(tailwindClassNames: string[], theme: ThemeType): Promise<Root> {
+async function generateTailwindCss(classNames: string[], theme: ThemeType): Promise<Root> {
   const compiler = await compile(`${getTailwindThemeCss(theme)}\n@tailwind utilities;`);
-  const root = postcss.parse(compiler.build(tailwindClassNames));
+  const root = postcss.parse(compiler.build(classNames));
   root.walkRules(rule => {
     rule.selector = toEmailSafeSelector(rule.selector);
   });
   return root;
 }
 
-function findClassNamesWithoutRules(root: Root, tailwindClassNames: string[]): string[] {
-  const generatedClassNames = new Set<string>();
+function getClassNamesWithRules(root: Root): Set<string> {
+  const classNames = new Set<string>();
   root.walkRules(rule => {
     for (const [, className] of rule.selector.matchAll(/\.([\w-]+)/g)) {
-      generatedClassNames.add(className);
+      classNames.add(className);
     }
   });
-  return tailwindClassNames.filter(className => !generatedClassNames.has(toEmailSafeClassName(className)));
-}
-
-export async function findUnknownTailwindClassNames(tailwindClassNames: string[], theme: ThemeType): Promise<string[]> {
-  return findClassNamesWithoutRules(await generateTailwindCss(tailwindClassNames, theme), tailwindClassNames);
+  return classNames;
 }
 
 const decodeClassAttributeEntities = (classAttribute: string) => classAttribute
@@ -232,68 +233,103 @@ const decodeClassAttributeEntities = (classAttribute: string) => classAttribute
   .replaceAll("&#x27;", "'")
   .replaceAll("&amp;", "&");
 
+interface HtmlPiece {
+  text: string
+  isClassAttribute: boolean
+}
+
 /**
- * Find Tailwind classes in class attributes, and replace them with email-safe
- * classnames. Uses a tokenizer because other approaches would be wrong: matching
- * the text would also match code samples in a post's body, and reserializing
- * with cheerio would drop the <body> tag.
+ * Split HTML into the values of its class attributes and everything in between.
+ * Uses a tokenizer because other approaches would be wrong: matching the text
+ * would also match code samples in a post's body, and reserializing with
+ * cheerio would drop the <body> tag.
  */
-function extractTailwindClasses(html: string): { html: string, tailwindClassNames: string[] } {
-  const tailwindClassNames = new Set<string>();
-  const output: string[] = [];
+function splitAtClassAttributes(html: string): HtmlPiece[] {
+  const pieces: HtmlPiece[] = [];
   let attributeName = "";
-  let classAttribute: string|null = null;
+  let isInClassAttribute = false;
+  let text = "";
 
   for (const [tokenType, tokenText] of tokenizeHtml(html)) {
     if (tokenType === "attributeName") {
       attributeName = tokenText.toLowerCase();
     }
     if (tokenType === "attributeValueStart" && attributeName === "class") {
-      output.push(tokenText);
-      classAttribute = "";
-    } else if (tokenType === "attributeValueEnd" && classAttribute !== null) {
-      const rewrittenClassNames = classAttribute.split(/\s+/).map(className => {
-        const decodedClassName = decodeClassAttributeEntities(className);
-        if (!isTailwindClassName(decodedClassName)) {
-          return className;
-        }
-        tailwindClassNames.add(decodedClassName);
-        return toEmailSafeClassName(decodedClassName);
-      });
-      output.push(rewrittenClassNames.join(" "), tokenText);
-      classAttribute = null;
-    } else if (classAttribute !== null) {
-      classAttribute += tokenText;
+      pieces.push({ text: text + tokenText, isClassAttribute: false });
+      text = "";
+      isInClassAttribute = true;
+    } else if (tokenType === "attributeValueEnd" && isInClassAttribute) {
+      pieces.push({ text, isClassAttribute: true });
+      text = tokenText;
+      isInClassAttribute = false;
     } else {
-      output.push(tokenText);
+      text += tokenText;
     }
   }
 
-  return { html: output.join(""), tailwindClassNames: [...tailwindClassNames] };
+  return [...pieces, { text, isClassAttribute: false }];
+}
+
+const getClassNames = (classAttribute: string) =>
+  classAttribute.split(/\s+/).filter(className => className.length > 0).map(decodeClassAttributeEntities);
+
+function toEmailSafeClassAttribute(classAttribute: string, emailSafeClassNamesWithRules: Set<string>): string {
+  return classAttribute.replace(/\S+/g, className => {
+    const emailSafeClassName = toEmailSafeClassName(decodeClassAttributeEntities(className));
+    return emailSafeClassNamesWithRules.has(emailSafeClassName) ? emailSafeClassName : className;
+  });
+}
+
+const EMBEDDED_HTML_START = "<!--email-embedded-html-start-->";
+const EMBEDDED_HTML_END = "<!--email-embedded-html-end-->";
+
+/**
+ * Mark HTML that an email component is inserting from somewhere else, like the
+ * body of a post, as opposed to markup that the component wrote. Tailwind
+ * classes are only looked for outside of this, so that nothing in a post can
+ * affect, or break, the compiling of an email's styles.
+ */
+export const markEmbeddedHtml = (html: string) => `${EMBEDDED_HTML_START}${html}${EMBEDDED_HTML_END}`;
+
+function splitAtEmbeddedHtml(markedHtml: string): HtmlPiece[] {
+  const [beforeFirstEmbed, ...fromEachEmbedStart] = markedHtml.split(EMBEDDED_HTML_START);
+  return [
+    ...splitAtClassAttributes(beforeFirstEmbed),
+    ...fromEachEmbedStart.flatMap(fromEmbedStart => {
+      const [embeddedHtml, ...afterEmbed] = fromEmbedStart.split(EMBEDDED_HTML_END);
+      return [
+        { text: embeddedHtml, isClassAttribute: false },
+        ...splitAtClassAttributes(afterEmbed.join("")),
+      ];
+    }),
+  ];
 }
 
 /**
- * Generate styles for any Tailwind classes used in the HTML of an email's body.
- * Since this only happens when an email gets rendered, an email using a class
- * that doesn't exist fails here rather than being silently unstyled. It's safe
- * to generate whatever classes are present, including arbitrary values, because
- * `sanitize` removes Tailwind classes from user content.
+ * Generate styles for the Tailwind classes used in the HTML of an email's body.
+ * Only Tailwind knows which class names are its own, so this passes it all of
+ * the ones in our email components' markup. Unlike on the site, where only the
+ * utilities that our components use exist, any utility that's valid gets its
+ * styles, and one that can't be expressed in an email is an error.
  */
-export async function compileEmailTailwind(body: string, theme: ThemeType): Promise<{ body: string, css: string }> {
-  if (!body.includes(TAILWIND_CLASS_PREFIX)) {
+export async function compileEmailTailwind(markedBody: string, theme: ThemeType): Promise<{ body: string, css: string }> {
+  const pieces = splitAtEmbeddedHtml(markedBody);
+  const body = pieces.map(piece => piece.text).join("");
+  const classAttributes = pieces.filter(piece => piece.isClassAttribute);
+  const classNames = [...new Set(classAttributes.flatMap(piece => getClassNames(piece.text)))];
+  if (classNames.length === 0) {
     return { body, css: "" };
   }
 
-  const { html, tailwindClassNames } = extractTailwindClasses(body);
-  if (tailwindClassNames.length === 0) {
+  const root = await generateTailwindCss(classNames, theme);
+  const emailSafeClassNamesWithRules = getClassNamesWithRules(root);
+  if (emailSafeClassNamesWithRules.size === 0) {
     return { body, css: "" };
   }
 
-  const root = await generateTailwindCss(tailwindClassNames, theme);
-  const unknownClassNames = findClassNamesWithoutRules(root, tailwindClassNames);
-  if (unknownClassNames.length > 0) {
-    throw new Error(`Unknown Tailwind classes in email: ${unknownClassNames.join(", ")}`);
-  }
-
-  return { body: html, css: lowerTailwindCssForEmail(root, getTailwindPaletteVariables(theme)) };
+  const emailSafePieces = pieces.map(piece => piece.isClassAttribute
+    ? toEmailSafeClassAttribute(piece.text, emailSafeClassNamesWithRules)
+    : piece.text
+  );
+  return { body: emailSafePieces.join(""), css: lowerTailwindCssForEmail(root, getTailwindPaletteVariables(theme)) };
 }
