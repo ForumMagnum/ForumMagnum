@@ -48,13 +48,13 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     overscrollBehavior: 'contain',
     margin: 0,
     padding: 0,
-    '&::-webkit-scrollbar, & $hits::-webkit-scrollbar': {
+    '&::-webkit-scrollbar, & $hits::-webkit-scrollbar, & $narrowScroll::-webkit-scrollbar': {
       width: 12,
     },
-    '&::-webkit-scrollbar-track, & $hits::-webkit-scrollbar-track': {
+    '&::-webkit-scrollbar-track, & $hits::-webkit-scrollbar-track, & $narrowScroll::-webkit-scrollbar-track': {
       marginBottom: 6,
     },
-    '&::-webkit-scrollbar-thumb, & $hits::-webkit-scrollbar-thumb': {
+    '&::-webkit-scrollbar-thumb, & $hits::-webkit-scrollbar-thumb, & $narrowScroll::-webkit-scrollbar-thumb': {
       backgroundColor: theme.palette.greyAlpha(0.45),
       borderRadius: 6,
       border: '2px solid transparent',
@@ -85,6 +85,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     '& $topBar': {position: 'static', padding: '8px 12px 4px 0', backgroundColor: theme.palette.background.paper},
     '& $searchInputArea': {padding: '2px 10px', gap: '4px 6px'},
     '& $kinds': {margin: 0, padding: '2px 0', gap: 0},
+    '& $kinds > button': {minWidth: 0},
     '& $layout': {
       flex: 1,
       gap: modalColumnGap,
@@ -114,49 +115,35 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     },
     [breakpoints.down('sm')]: {
       margin: 0,
-      padding: '0 max(8px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left))',
-      '& $layout': {
-        height: 'auto',
-        flex: '0 0 auto',
-        minHeight: 0,
-        padding: 0,
-        overflow: 'visible',
-        alignItems: 'start',
-        gridTemplateRows: 'none',
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateAreas: '"controls" "sidebar" "hits"',
-      },
-      '& $results': {display: 'contents'},
-      '& $hits': {display: 'contents'},
+      overflowY: 'hidden',
+      padding: '0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left))',
       '& $topBar': {padding: '8px 0 4px'},
       '& $sidebar': {maxHeight: 'none', marginTop: 0},
+      '& $hits': {flex: 'none', overflow: 'visible', padding: 0},
       '& $searchBoxRow': {gap: 4},
     },
+  },
+  // Below md the filters open above the hits, so both scroll together under the bar.
+  narrowScroll: {
+    flex: 1,
+    minHeight: 0,
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
+    paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
+    '& [data-search-key]': {scrollMarginTop: 8},
   },
   filterTab: {
     ...theme.typography.body2,
     display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start',
-    minHeight: 40, width: 40, padding: '0 10px', gap: 8,
+    width: '100%', minHeight: 44, marginTop: 4, padding: '0 10px', gap: 8,
     overflow: 'hidden', whiteSpace: 'nowrap', flexShrink: 0,
-    border: 'none', borderRadius: '0 4px 4px 0', background: 'transparent',
+    border: 'none', borderRadius: 0, background: 'transparent',
     color: theme.palette.text.dim, cursor: 'pointer',
-    transition: 'width 200ms ease-out, background-color 200ms ease-out',
-    '&:hover, &:focus-visible': {
-      width: 144,
-      backgroundColor: theme.palette.greyAlpha(0.04),
-      '& $filterTabLabel': {opacity: 1},
-    },
-    '&:focus-visible': {outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2},
-    '&[aria-expanded="true"]': {width: 144, '& $filterTabLabel': {opacity: 1}},
-    '@media (hover: none)': {width: 144, '& $filterTabLabel': {opacity: 1}},
-    [breakpoints.down('sm')]: {
-      width: '100%', minHeight: 44, marginTop: 4, borderRadius: 4,
-      backgroundColor: theme.palette.greyAlpha(0.04),
-      '& $filterTabLabel': {opacity: 1},
-      '& $filterTabIcon': {transform: 'rotate(90deg)'},
-      '&:hover, &:focus-visible, &[aria-expanded="true"]': {width: '100%'},
-      '&[aria-expanded="true"] $filterTabIcon': {transform: 'rotate(-90deg)'},
-    },
+    transition: 'color 150ms',
+    '&:hover, &:focus-visible': {color: theme.palette.text.normal},
+    '&:focus-visible': {outline: `1px solid ${theme.palette.grey[500]}`, outlineOffset: -1},
+    '& $filterTabIcon': {transform: 'rotate(90deg)'},
+    '&[aria-expanded="true"] $filterTabIcon': {transform: 'rotate(-90deg)'},
     '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
   },
   filtersButton: {
@@ -171,42 +158,20 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     fontWeight: 500,
     whiteSpace: "nowrap",
     border: "none",
-    borderRadius: 3,
+    borderRadius: 0,
     background: "transparent",
     color: theme.palette.tab.inactive.text,
     cursor: "pointer",
-    "&:hover": {backgroundColor: theme.palette.greyAlpha(0.08), color: theme.palette.tab.inactive.hover.text},
-    "&:focus-visible": {outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2},
-    '&[aria-expanded="true"]': {backgroundColor: theme.palette.greyAlpha(0.08), color: theme.palette.text.normal},
+    "&:hover": {color: theme.palette.tab.inactive.hover.text},
+    "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`, outlineOffset: -1},
+    '&[aria-expanded="true"]': {color: theme.palette.text.normal},
   },
   filtersButtonIcon: {width: 16, height: 16},
-  filterTabModal: {
-    position: 'absolute', right: 'calc(100% - 104px)', top: 8,
-    width: 144, padding: '0 10px', borderRadius: '4px 0 0 4px',
-    backgroundColor: theme.palette.background.paper,
-    boxShadow: `-4px 2px 12px ${theme.palette.boxShadowColor(0.12)}`,
-    transition: 'transform 220ms cubic-bezier(0.2, 0, 0, 1)',
-    '& $filterTabIcon': {transform: 'rotate(180deg)'},
-    '&:hover, &:focus-visible': {
-      transform: 'translateX(-104px)',
-      backgroundColor: theme.palette.background.paper,
-    },
-    '&[aria-expanded="true"]': {
-      '& $filterTabLabel': {opacity: 0},
-      '& $filterTabIcon': {transform: 'rotate(0deg)'},
-      '&:hover $filterTabLabel, &:focus-visible $filterTabLabel': {opacity: 1},
-    },
-    '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
-  },
-  filterTabLabel: {
-    opacity: 0, fontSize: 13, transition: 'opacity 150ms ease-out',
-    '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
-  },
+  filterTabLabel: {fontSize: 13},
   filterTabIcon: {
     width: 20, height: 20, flexShrink: 0, transition: 'transform 200ms ease-out',
     '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
   },
-  filterTabIconOpen: {transform: 'rotate(180deg)'},
   topBar: {
     position: "sticky",
     top: shownHeaderHeight(),
@@ -258,7 +223,6 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     scrollbarGutter: "stable",
     padding: "4px 0 8px",
     backgroundColor: theme.palette.background.paper,
-    borderRadius: 4,
     zIndex: 9,
     [breakpoints.down('sm')]: {
       position: "static",
@@ -317,8 +281,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     gap: "4px 10px",
     padding: "2px 14px",
     boxSizing: "border-box",
-    borderRadius: 3,
-    backgroundColor: theme.palette.greyAlpha(0.04),
+    backgroundColor: theme.palette.background.paper,
   },
   searchIcon: {
     fontSize: 20,
@@ -365,12 +328,8 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     marginTop: 4,
     marginBottom: 4,
     justifyContent: "flex-start",
-    gap: 6,
-    '& > button': {borderRadius: 3, fontWeight: 500},
-    '& > button[aria-checked="false"]': {
-      color: theme.palette.tab.inactive.text,
-      '&:hover': {color: theme.palette.tab.inactive.hover.text},
-    },
+    gap: 8,
+    '& > button': {minWidth: 96},
     [breakpoints.down('sm')]: {
       margin: 0,
       padding: "16px 0",
@@ -379,13 +338,13 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
   },
 }));
 
-export function SearchFilterTab({panel, presentation}: {panel: SearchFilterPanelState, presentation: 'page' | 'modal'}) {
+function SearchFilterTab({panel}: {panel: SearchFilterPanelState}) {
   const classes = useStyles(styles);
   return (
-    <button type="button" className={classNames(classes.filterTab, {[classes.filterTabModal]: presentation === 'modal'})} aria-label="Filter results"
+    <button type="button" className={classes.filterTab} aria-label="Filter results"
       aria-expanded={panel.open} aria-controls={panel.id}
       onClick={panel.toggleOpen}>
-      <ChevronDoubleRightIcon aria-hidden="true" className={classNames(classes.filterTabIcon, {[classes.filterTabIconOpen]: panel.open})} />
+      <ChevronDoubleRightIcon aria-hidden="true" className={classes.filterTabIcon} />
       <span className={classes.filterTabLabel}>filter results</span>
     </button>
   );
@@ -413,7 +372,7 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
   const classes = useStyles(styles);
   const isDesktop = useIsAboveBreakpoint('md');
   const isModal = presentation === 'modal';
-  const rootRef = useRef<HTMLDivElement>(null);
+  const narrowScrollRef = useRef<HTMLDivElement>(null);
   const hitsRef = useRef<HTMLDivElement>(null);
   const {state, setState, inputRef} = search;
 
@@ -423,50 +382,66 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
     </div>;
   }
 
-  const scrollRoot = isModal ? (isDesktop ? hitsRef : rootRef) : null;
+  const isNarrowModal = isModal && !isDesktop;
+  const scrollRoot = isModal ? (isDesktop ? hitsRef : narrowScrollRef) : null;
 
-  return <div ref={rootRef} className={classNames(classes.root, {[classes.modal]: isModal, [classes.filtersClosed]: !search.filterPanel.open})}>
+  const topBar = <div className={classes.topBar}>
+    <form className={classes.searchBoxRow} role="search" onSubmit={(event) => {
+      event.preventDefault();
+      if (window.matchMedia('(pointer: coarse)').matches) inputRef.current?.blur();
+    }}>
+      <div className={classes.searchInputArea}>
+        <ForumIcon icon="Search" className={classes.searchIcon} />
+        <SearchQueryInput
+          ref={inputRef}
+          type="search"
+          className={classes.input}
+          aria-label="Search"
+          placeholder="Search"
+          autoComplete="off"
+          autoFocus={autoFocus}
+          value={state.query}
+          onChange={(query) => setState(previous => ({...previous, query}))}
+        />
+        {!!state.filters.authorIds.length && <div className={classes.authorPills} role="group" aria-label="Selected authors">
+          {state.filters.authorIds.map(userId => <SingleUsersItem variant="search" key={userId} userId={userId} removeItem={search.removeAuthor} />)}
+        </div>}
+      </div>
+      {isDesktop && isModal && <SearchFiltersButton panel={search.filterPanel} />}
+      {searchBoxEnd}
+    </form>
+    <div className={classes.kindsRow}>
+      <SearchKindBar
+        className={classes.kinds}
+        enabled={state.kinds}
+        onClear={() => setState(previous => ({...previous, kinds: []}))}
+        onToggle={(type) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}))}
+      />
+      {isDesktop && !isModal && <SearchFiltersButton panel={search.filterPanel} />}
+    </div>
+    {!isDesktop && <SearchFilterTab panel={search.filterPanel} />}
+  </div>;
+  const filters = <SearchPageFilters search={search} className={classes.sidebar} />;
+  const hits = <div ref={hitsRef} className={classes.hits}>
+    <SearchPageResults search={search} compact={isModal} scrollRoot={scrollRoot} />
+  </div>;
+
+  if (isNarrowModal) {
+    return <div className={classNames(classes.root, classes.modal)}>
+      <div {...search.navigation.handlers}>{topBar}</div>
+      <div ref={narrowScrollRef} className={classes.narrowScroll}>
+        {filters}
+        <div {...search.navigation.handlers}>{hits}</div>
+      </div>
+    </div>;
+  }
+
+  return <div className={classNames(classes.root, {[classes.modal]: isModal, [classes.filtersClosed]: !search.filterPanel.open})}>
     <div className={classes.layout}>
-      <SearchPageFilters search={search} className={classes.sidebar} />
+      {filters}
       <div className={classes.results} {...search.navigation.handlers}>
-        <div className={classes.topBar}>
-          <form className={classes.searchBoxRow} role="search" onSubmit={(event) => {
-            event.preventDefault();
-            if (window.matchMedia('(pointer: coarse)').matches) inputRef.current?.blur();
-          }}>
-            <div className={classes.searchInputArea}>
-              <ForumIcon icon="Search" className={classes.searchIcon} />
-              <SearchQueryInput
-                ref={inputRef}
-                type="search"
-                className={classes.input}
-                aria-label="Search"
-                placeholder="Search"
-                autoComplete="off"
-                autoFocus={autoFocus}
-                value={state.query}
-                onChange={(query) => setState(previous => ({...previous, query}))}
-              />
-              {!!state.filters.authorIds.length && <div className={classes.authorPills} role="group" aria-label="Selected authors">
-                {state.filters.authorIds.map(userId => <SingleUsersItem variant="search" key={userId} userId={userId} removeItem={search.removeAuthor} />)}
-              </div>}
-            </div>
-            {searchBoxEnd}
-          </form>
-          <div className={classes.kindsRow}>
-            <SearchKindBar
-              className={classes.kinds}
-              enabled={state.kinds}
-              onClear={() => setState(previous => ({...previous, kinds: []}))}
-              onToggle={(type) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}))}
-            />
-            {isDesktop && !isModal && <SearchFiltersButton panel={search.filterPanel} />}
-          </div>
-          {!isDesktop && <SearchFilterTab panel={search.filterPanel} presentation="page" />}
-        </div>
-        <div ref={hitsRef} className={classes.hits}>
-          <SearchPageResults search={search} compact={isModal} scrollRoot={scrollRoot} />
-        </div>
+        {topBar}
+        {hits}
       </div>
     </div>
   </div>;

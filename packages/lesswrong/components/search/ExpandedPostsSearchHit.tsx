@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Hit } from 'react-instantsearch-core';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import FormatDate from "../common/FormatDate";
 import UserNameDeleted from "../users/UserNameDeleted";
 import SearchResultRow from "./SearchResultRow";
 import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
+import { SearchAuthorName, SearchPostTitle } from "./SearchHoverLinks";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
@@ -59,17 +60,18 @@ const ExpandedPostsSearchHit = ({hit, icon, compact}: {
 }) => {
   const classes = useStyles(styles);
   const post: SearchPost = hit
+  const [hovered, setHovered] = useState(false);
 
-  return <SearchResultRow href={postGetPageUrl(post)} label={post.title ?? "Post"} icon={icon} compact={compact} className={classes.root}>
+  return <SearchResultRow href={postGetPageUrl(post)} label={post.title ?? "Post"} icon={icon} compact={compact} className={classes.root} onPointerEnter={() => setHovered(true)}>
     <div className={classes.title}>
-      <span>
+      <SearchPostTitle postId={post._id} href={postGetPageUrl(post)}>
         <SearchHighlight hit={hit} attribute="title">{post.title}</SearchHighlight>
-      </span>
+      </SearchPostTitle>
     </div>
     <div className={classes.metaInfoRow}>
-      {post.authorSlug ? <span>
+      {post.authorSlug ? <SearchAuthorName userId={post.userId} slug={post.authorSlug} load={hovered}>
         <SearchHighlight hit={hit} attribute="authorDisplayName">{post.authorDisplayName}</SearchHighlight>
-      </span> : <UserNameDeleted />}
+      </SearchAuthorName> : <UserNameDeleted />}
       <span>{post.baseScore ?? 0} karma</span>
       <span>{post.commentCount ?? 0} comment{post.commentCount === 1 ? "" : "s"}</span>
       <FormatDate date={post.postedAt} />

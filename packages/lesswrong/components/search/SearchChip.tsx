@@ -2,53 +2,50 @@ import React from 'react';
 import classNames from 'classnames';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SearchChip", (theme: ThemeType) => ({
   chip: {
     ...theme.typography.body2,
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
-    padding: "2px 10px",
+    justifyContent: "center",
+    gap: 6,
+    padding: "4px 8px",
     flexShrink: 0,
     whiteSpace: "nowrap",
-    fontSize: 13,
-    color: theme.palette.text.normal,
-    backgroundColor: "transparent",
+    fontSize: 14,
+    fontWeight: 500,
+    lineHeight: "23px",
+    color: theme.palette.tab.inactive.text,
+    backgroundColor: theme.palette.panelBackground.default,
     border: "none",
-    borderRadius: 4,
-    minHeight: 32,
+    borderRadius: 3,
+    minHeight: 31,
     boxSizing: "border-box",
     cursor: "pointer",
+    transition: "background-color 200ms, color 200ms",
+    "@media (prefers-reduced-motion: reduce)": {transition: "none"},
     "@media (pointer: coarse)": {minHeight: 40},
     "&:hover": {
-      backgroundColor: theme.palette.greyAlpha(0.08),
+      color: theme.palette.tab.inactive.hover.text,
     },
     "&:focus-visible": {
-      outline: `2px solid ${theme.palette.primary.main}`,
-      outlineOffset: -2,
-    },
-    [breakpoints.up('sm')]: {
-      fontSize: 14,
-      gap: 6,
-      padding: "2px 12px",
+      outline: `1px solid ${theme.palette.grey[500]}`,
+      outlineOffset: -1,
     },
   },
   selected: {
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.primary.contrastText,
+    backgroundColor: theme.palette.tab.active.background,
+    color: theme.palette.text.alwaysWhite,
     "&:hover": {
-      backgroundColor: theme.palette.primary.dark,
+      color: theme.palette.text.alwaysWhite,
+      backgroundColor: theme.palette.tab.active.hover.background,
     },
   },
   icon: {
-    width: 14,
-    height: 14,
-    [breakpoints.up('sm')]: {
-      width: 16,
-      height: 16,
-    },
+    width: 16,
+    height: 16,
+    flexShrink: 0,
   },
 }));
 

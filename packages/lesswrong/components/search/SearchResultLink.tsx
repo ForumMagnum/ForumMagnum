@@ -5,15 +5,13 @@ import LinkIcon from '@/lib/vendor/@material-ui/icons/src/Link';
 import CheckIcon from '@/lib/vendor/@material-ui/icons/src/Check';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SearchResultLink', (theme: ThemeType) => ({
   link: {
     position: 'absolute',
     inset: 0,
     zIndex: 1,
-    borderRadius: 5,
-    '&:focus-visible': {outline: `2px solid ${theme.palette.grey[600]}`, outlineOffset: 2},
+    '&:focus-visible': {outline: `1px solid ${theme.palette.grey[500]}`, outlineOffset: 2},
   },
   button: {
     position: 'absolute',
@@ -23,23 +21,23 @@ const styles = defineStyles('SearchResultLink', (theme: ThemeType) => ({
     width: 40,
     height: 40,
     display: 'grid',
-    [breakpoints.down('md')]: {display: 'none'},
+    '@media (hover: none)': {display: 'none'},
     placeItems: 'center',
     padding: 0,
     border: 0,
-    borderRadius: 4,
+    borderRadius: theme.borderRadius.small,
     background: 'transparent',
     color: theme.palette.grey[600],
     cursor: 'pointer',
     opacity: 0,
-    '*:focus-within > &, [data-selected] &': {opacity: 1},
+    '[data-selected] &, &:focus-visible': {opacity: 1},
     transition: 'color 150ms ease',
     '&:hover, &:focus-visible': {color: theme.palette.grey[700]},
     '&::before': {
       content: '""',
       position: 'absolute',
       inset: 6,
-      borderRadius: 4,
+      borderRadius: theme.borderRadius.small,
       backgroundColor: theme.palette.background.paper,
       transition: 'background-color 150ms ease',
     },

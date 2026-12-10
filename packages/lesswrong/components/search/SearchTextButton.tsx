@@ -8,14 +8,11 @@ const styles = defineStyles("SearchTextButton", (theme: ThemeType) => ({
     ...theme.typography.body2,
     minHeight: 40, border: "none", background: "transparent",
     color: theme.palette.primary.main, cursor: "pointer", padding: "0 8px",
-    "&:focus-visible": {outline: `2px solid ${theme.palette.primary.main}`},
+    "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`},
   },
   emphasized: {
     fontWeight: 600,
-    backgroundColor: theme.palette.greyAlpha(0.08),
-    borderRadius: 4,
     padding: "0 12px",
-    "&:hover": {backgroundColor: theme.palette.greyAlpha(0.14)},
   },
 }));
 

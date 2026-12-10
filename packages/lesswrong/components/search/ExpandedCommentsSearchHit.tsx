@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Hit } from 'react-instantsearch-core';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import { tagGetCommentLink } from '../../lib/collections/tags/helpers';
@@ -7,6 +7,7 @@ import FormatDate from "../common/FormatDate";
 import UserNameDeleted from "../users/UserNameDeleted";
 import SearchResultRow from "./SearchResultRow";
 import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
+import { SearchAuthorName, SearchPostTitle } from "./SearchHoverLinks";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -66,6 +67,7 @@ const ExpandedCommentsSearchHit = ({hit, icon, compact}: {
 }) => {
   const classes = useStyles(styles);
   const comment: SearchComment = hit
+  const [hovered, setHovered] = useState(false);
   
   let url = "";
   if (comment.postId && comment.postSlug) {
@@ -79,19 +81,19 @@ const ExpandedCommentsSearchHit = ({hit, icon, compact}: {
     url = tagGetCommentLink({tagSlug: comment.tagSlug, commentId: comment._id, tagCommentType: comment.tagCommentType})
   }
 
-  return <SearchResultRow href={url} label={comment.postTitle ?? comment.tagName ?? "Comment"} icon={icon} compact={compact} className={classes.root}>
+  return <SearchResultRow href={url} label={comment.postTitle ?? comment.tagName ?? "Comment"} icon={icon} compact={compact} className={classes.root} onPointerEnter={() => setHovered(true)}>
     <div>
       {comment.postTitle && <div className={classes.title}>
-        {comment.postTitle}
+        {comment.postId ? <SearchPostTitle postId={comment.postId} href={url}>{comment.postTitle}</SearchPostTitle> : comment.postTitle}
       </div>}
       {!comment.postTitle && comment.tagName && <div className={classes.title}>
         <TagIcon className={classes.tagIcon} />
         {comment.tagName}
       </div>}
       <div className={classes.authorRow}>
-        {comment.authorSlug ? <span>
+        {comment.authorSlug ? <SearchAuthorName userId={comment.userId} slug={comment.authorSlug} load={hovered}>
           <SearchHighlight hit={hit} attribute="authorDisplayName">{comment.authorDisplayName}</SearchHighlight>
-        </span> : <UserNameDeleted />}
+        </SearchAuthorName> : <UserNameDeleted />}
         <span>{comment.baseScore ?? 0} karma</span>
         <FormatDate date={comment.createdAt} />
       </div>

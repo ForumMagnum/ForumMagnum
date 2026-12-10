@@ -28,7 +28,6 @@ const styles = defineStyles("SearchPageResults", (theme: ThemeType) => ({
     position: "relative",
     display: "block",
     backgroundColor: theme.palette.panelBackground.default,
-    borderBottom: theme.palette.border.itemSeparatorBottom,
     scrollMarginTop: 'calc(var(--header-height) + 160px)',
     scrollMarginBottom: 16,
     "&[data-selected]": {
