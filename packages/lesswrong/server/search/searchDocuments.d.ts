@@ -107,7 +107,6 @@ interface SearchPost extends SearchBase {
   tags: {_id: string, slug: string, name: string}[] | null,
   authorSlug?: string | null,
   authorDisplayName?: string | null,
-  authorFullName?: string | null,
   feedName?: string,
   feedLink?: string | null,
   body: string,
