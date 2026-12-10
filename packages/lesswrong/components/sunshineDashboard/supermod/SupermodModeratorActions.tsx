@@ -7,6 +7,8 @@ import ModeratorActionItem from '../ModeratorUserInfo/ModeratorActionItem';
 import { persistentDisplayedModeratorActions } from '@/lib/collections/moderatorActions/constants';
 import { getHighlightedModeratorActions, type HighlightedModeratorActions } from './highlightRules';
 import type { InboxAction } from './inboxReducer';
+import type { TeamInboxThread } from './teamInboxThreads';
+import TeamInboxThreadActions from './TeamInboxThreadActions';
 import UserRateLimitItem from '../UserRateLimitItem';
 import classNames from 'classnames';
 import ModerationSidebarSection from './ModerationSidebarSection';
@@ -44,12 +46,12 @@ const styles = defineStyles('SupermodModeratorActions', (theme: ThemeType) => ({
 
 const NO_HIGHLIGHTED_ACTIONS: HighlightedModeratorActions = new Map();
 
-const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedActions, onToggle, addToUndoQueue, dispatch}: {
+const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedActions, inboxThread, onToggle, addToUndoQueue, dispatch}: {
   user: SunshineUsersList,
   currentUser: UsersCurrent,
   expanded: boolean,
-  // False while another section is expanded
   showCollapsedActions: boolean,
+  inboxThread: TeamInboxThread | undefined,
   onToggle: () => void,
   addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void,
   dispatch: React.ActionDispatch<[action: InboxAction]>,
@@ -75,6 +77,7 @@ const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedAct
         onToggle={onToggle}
       />}
     >
+      {inboxThread && <TeamInboxThreadActions key={inboxThread.conversation._id} thread={inboxThread} dispatch={dispatch} />}
       {!expanded && showCollapsedActions && highlightedActions.size > 0 && (
         <ModerationActionButtons user={user} currentUser={currentUser} addToUndoQueue={addToUndoQueue} dispatch={dispatch} highlightedActions={highlightedActions} collapsed />
       )}

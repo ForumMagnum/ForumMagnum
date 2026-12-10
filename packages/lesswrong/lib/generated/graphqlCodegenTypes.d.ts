@@ -22517,42 +22517,6 @@ type updateModeratorActionSupermodMutationVariables = Exact<{
 
 type updateModeratorActionSupermodMutation = updateModeratorActionSupermodMutation_Mutation;
 
-type updateRejectionAppealTeamInboxThreadViewMutation_updateRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal = (
-  { __typename?: 'RejectionAppeal' }
-  & RejectionAppealsModerationInfo
-);
-
-type updateRejectionAppealTeamInboxThreadViewMutation_updateRejectionAppeal_RejectionAppealOutput = { __typename?: 'RejectionAppealOutput', data: updateRejectionAppealTeamInboxThreadViewMutation_updateRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal | null };
-
-type updateRejectionAppealTeamInboxThreadViewMutation_Mutation = { __typename?: 'Mutation', updateRejectionAppeal: updateRejectionAppealTeamInboxThreadViewMutation_updateRejectionAppeal_RejectionAppealOutput | null };
-
-
-type updateRejectionAppealTeamInboxThreadViewMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateRejectionAppealDataInput;
-}>;
-
-
-type updateRejectionAppealTeamInboxThreadViewMutation = updateRejectionAppealTeamInboxThreadViewMutation_Mutation;
-
-type updateConversationTeamInboxThreadViewMutation_updateConversation_ConversationOutput_data_Conversation = (
-  { __typename?: 'Conversation' }
-  & TeamInboxConversation
-);
-
-type updateConversationTeamInboxThreadViewMutation_updateConversation_ConversationOutput = { __typename?: 'ConversationOutput', data: updateConversationTeamInboxThreadViewMutation_updateConversation_ConversationOutput_data_Conversation | null };
-
-type updateConversationTeamInboxThreadViewMutation_Mutation = { __typename?: 'Mutation', updateConversation: updateConversationTeamInboxThreadViewMutation_updateConversation_ConversationOutput | null };
-
-
-type updateConversationTeamInboxThreadViewMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateConversationDataInput;
-}>;
-
-
-type updateConversationTeamInboxThreadViewMutation = updateConversationTeamInboxThreadViewMutation_Mutation;
-
 type SupermodQueueChangesQueryQuery_supermodQueueChanges_SupermodQueueChange = { __typename?: 'SupermodQueueChange', documentId: string, moderatorName: string, lastChangedAt: string };
 
 type SupermodQueueChangesQueryQuery_Query = { __typename?: 'Query', supermodQueueChanges: Array<SupermodQueueChangesQueryQuery_supermodQueueChanges_SupermodQueueChange> };
@@ -22724,6 +22688,42 @@ type updateTagTagReviewActionsMutationVariables = Exact<{
 
 
 type updateTagTagReviewActionsMutation = updateTagTagReviewActionsMutation_Mutation;
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal = (
+  { __typename?: 'RejectionAppeal' }
+  & RejectionAppealsModerationInfo
+);
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput = { __typename?: 'RejectionAppealOutput', data: updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal | null };
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation_Mutation = { __typename?: 'Mutation', updateRejectionAppeal: updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput | null };
+
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateRejectionAppealDataInput;
+}>;
+
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation = updateRejectionAppealTeamInboxThreadUpdatesMutation_Mutation;
+
+type updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput_data_Conversation = (
+  { __typename?: 'Conversation' }
+  & TeamInboxConversation
+);
+
+type updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput = { __typename?: 'ConversationOutput', data: updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput_data_Conversation | null };
+
+type updateConversationTeamInboxThreadUpdatesMutation_Mutation = { __typename?: 'Mutation', updateConversation: updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput | null };
+
+
+type updateConversationTeamInboxThreadUpdatesMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateConversationDataInput;
+}>;
+
+
+type updateConversationTeamInboxThreadUpdatesMutation = updateConversationTeamInboxThreadUpdatesMutation_Mutation;
 
 type updateUserContentPermissionsMutation_updateUser_UserOutput_data_User = (
   { __typename?: 'User' }

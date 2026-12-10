@@ -1,11 +1,10 @@
-import React, { useCallback, useRef } from 'react';
-import classNames from 'classnames';
+import React, { useCallback, useRef, useState } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import SunshineUserMessages from '../SunshineUserMessages';
 import SupermodModeratorActions from './SupermodModeratorActions';
 import TeamInboxThreadView from './TeamInboxThreadView';
 import { useBalancedSidebarSectionHeights } from './useBalancedSidebarSectionHeights';
-import { FILLS_SPACE_SELECTOR, SECTION_SELECTOR, SHARES_SPACE_SELECTOR } from './ModerationSidebarSection';
+import { FILLS_SPACE_SELECTOR, SHARES_SPACE_SELECTOR } from './ModerationSidebarSection';
 import type { InboxAction } from './inboxReducer';
 import type { ContentItem } from './helpers';
 import type { SelectedSidebarTab } from './sidebarTabs';
@@ -22,12 +21,6 @@ const styles = defineStyles('ModerationSidebar', (theme: ThemeType) => ({
     // the free height evenly.
     [`&:not(:has(${FILLS_SPACE_SELECTOR})) ${SHARES_SPACE_SELECTOR}`]: {
       flex: '1 1 0',
-    },
-  },
-  // Sections the moderator expands also fill space, so they stay visible
-  inboxOnly: {
-    [`& ${SECTION_SELECTOR}:not(${FILLS_SPACE_SELECTOR})`]: {
-      display: 'none',
     },
   },
   empty: {
@@ -68,9 +61,12 @@ const ModerationSidebar = ({
   const classes = useStyles(styles);
   const rootRef = useRef<HTMLDivElement>(null);
   useBalancedSidebarSectionHeights(rootRef);
+  // Kept by id, because answering a thread re-sorts the user's threads
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+  const selectedInboxThread = inboxThreads.find(({ conversation }) => conversation._id === selectedConversationId) ?? inboxThreads.at(0);
   const moderatorActionsExpanded = sidebarTab === 'moderatorActions';
-  // Moderator Actions collapses to a bare header while one of these is expanded
   const otherActionSectionExpanded = sidebarTab === 'reject' || sidebarTab === 'dm';
+  const showCollapsedModeratorActions = !inboxOnly && !otherActionSectionExpanded;
 
   const handleRejectStart = useCallback((content: ContentItem) => {
     dispatch({ type: 'ADJUST_USER_REJECTED_CONTENT_COUNT', userId: user._id, delta: 1 });
@@ -92,10 +88,7 @@ const ModerationSidebar = ({
   }
 
   return (
-    <div className={classNames(classes.root, { [classes.inboxOnly]: inboxOnly })} ref={rootRef}>
-      {inboxThreads.length > 0 && (
-        <TeamInboxThreadView key={user._id} threads={inboxThreads} currentUser={currentUser} dispatch={dispatch} />
-      )}
+    <div className={classes.root} ref={rootRef}>
       {/* TODO: maybe "expand" should actually open a model with the contents, since expanding a conversation inline is kind of annoying with the "no overflow" thing */}
       <SunshineUserMessages
         key={user._id}
@@ -108,12 +101,24 @@ const ModerationSidebar = ({
         setSidebarTab={setSidebarTab}
         onRejectStart={handleRejectStart}
         onRejectFailed={handleRejectFailed}
+        inboxViewConversationId={inboxOnly ? selectedInboxThread?.conversation._id : undefined}
       />
+      {selectedInboxThread && (
+        <TeamInboxThreadView
+          key={user._id}
+          threads={inboxThreads}
+          thread={selectedInboxThread}
+          onSelectThread={setSelectedConversationId}
+          currentUser={currentUser}
+          dispatch={dispatch}
+        />
+      )}
       <SupermodModeratorActions
         user={user}
         currentUser={currentUser}
         expanded={moderatorActionsExpanded}
-        showCollapsedActions={!otherActionSectionExpanded}
+        showCollapsedActions={showCollapsedModeratorActions}
+        inboxThread={selectedInboxThread}
         onToggle={() => setSidebarTab(moderatorActionsExpanded ? null : 'moderatorActions')}
         addToUndoQueue={addToUndoQueue}
         dispatch={dispatch}
