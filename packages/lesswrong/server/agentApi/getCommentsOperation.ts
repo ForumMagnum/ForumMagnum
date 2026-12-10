@@ -67,6 +67,7 @@ type GetCommentsResult =
     post: { id: string, title: string, url: string }
     sort: GetCommentsInput["sort"]
     totalComments: number
+    siteCommentCount: number
     offset: number
     nextOffset: number | null
     comments: ThreadedComment[]
@@ -141,6 +142,7 @@ async function getComments(input: GetCommentsInput, context: ResolverContext): P
     post: { id: post._id, title: post.title, url: postGetAbsolutePageUrl(post, forumType) },
     sort: input.sort,
     totalComments: readableComments.length,
+    siteCommentCount: post.commentCount,
     offset: input.offset,
     nextOffset: pageEnd < threadOrder.length ? pageEnd : null,
     comments,
@@ -170,10 +172,11 @@ function renderGetComments(result: GetCommentsResult): string {
   if (result.status === "unavailable") {
     return `## ${result.input}\nUnavailable: ${result.reason}`;
   }
-  const { post, comments, offset, nextOffset, totalComments } = result;
+  const { post, comments, offset, nextOffset, totalComments, siteCommentCount } = result;
+  const siteCount = siteCommentCount === totalComments ? "" : ` (the site, which counts by slightly different rules, shows ${siteCommentCount})`;
   const summary = comments.length
-    ? `${totalComments} comments; showing ${comments.length} from offset ${offset}, in thread order (sort: ${result.sort}).`
-    : `No comments at offset ${offset}; the post has ${totalComments}.`;
+    ? `${totalComments} readable comments${siteCount}; showing ${comments.length} from offset ${offset}, in thread order (sort: ${result.sort}).`
+    : `No comments at offset ${offset}; the post has ${totalComments} readable comments${siteCount}.`;
   const more = nextOffset !== null ? ` For more, call get_comments with offset ${nextOffset}.` : "";
   return [
     `## Comments on "${post.title}"`,
