@@ -18,8 +18,10 @@ import SingleUsersItem from '../form-components/SingleUsersItem';
 import type { Search, SearchFilterPanelState } from './useSearch';
 
 const modalSidebarWidth = 340;
+const modalColumnGap = 4;
 const modalSidebarDuration = '320ms';
-const modalSidebarTransition = `${modalSidebarDuration} cubic-bezier(0.2, 0, 0, 1)`;
+export const searchFilterPanelTransition = `${modalSidebarDuration} cubic-bezier(0.2, 0, 0, 1)`;
+export const searchFilterPanelWidth = modalSidebarWidth + modalColumnGap;
 
 const shownHeaderHeight = () => `calc(var(${HEADER_PINNED_PROPERTY}, 0) * var(--header-height))`;
 
@@ -85,14 +87,14 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     '& $kinds': {margin: 0, padding: '2px 0', gap: 0},
     '& $layout': {
       flex: 1,
-      gap: 4,
+      gap: modalColumnGap,
       minHeight: 200,
       padding: '0 0 0 12px',
       overflow: 'hidden',
       alignItems: 'stretch',
       gridTemplateRows: 'minmax(0, 1fr)',
       gridTemplateColumns: `${modalSidebarWidth}px minmax(0, 1fr)`,
-      transition: `grid-template-columns ${modalSidebarTransition}`,
+      transition: `grid-template-columns ${searchFilterPanelTransition}, column-gap ${searchFilterPanelTransition}`,
       '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
       gridTemplateAreas: '"sidebar results"',
     },
@@ -271,8 +273,9 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     '&$modal $layout': {
       gridTemplateColumns: '0px minmax(0, 1fr)',
       gridTemplateAreas: '"sidebar results"',
-      gap: 0,
+      columnGap: 0,
       [breakpoints.down('sm')]: {
+        rowGap: 0,
         gridTemplateColumns: 'minmax(0, 1fr)',
         gridTemplateAreas: '"controls" "hits"',
       },

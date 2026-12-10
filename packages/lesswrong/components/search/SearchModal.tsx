@@ -7,7 +7,8 @@ import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import LWDialog from '../common/LWDialog';
 import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 import { useSearch } from './useSearch';
-import SearchLayout, { SearchFilterTab } from './SearchLayout';
+import SearchLayout, { SearchFilterTab, searchFilterPanelTransition, searchFilterPanelWidth } from './SearchLayout';
+import { keepsArrowKeys } from './useSearchPageNavigation';
 import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
@@ -40,7 +41,7 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     isolation: 'isolate',
     width: '100%',
     maxWidth: 600,
-    transition: 'max-width 320ms cubic-bezier(0.2, 0, 0, 1)',
+    transition: `max-width ${searchFilterPanelTransition}`,
     '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
     height: '100%',
     minHeight: 0,
@@ -48,7 +49,8 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     flexDirection: 'column',
     pointerEvents: 'auto',
   },
-  frameWide: {maxWidth: 1200},
+  // Exactly the filter column wider, so the results keep their width while it opens.
+  frameWide: {maxWidth: 600 + searchFilterPanelWidth},
   filterTabSlot: {
     position: 'absolute', left: 0, right: 0, top: 0, zIndex: -1,
     [breakpoints.down('sm')]: {
@@ -114,7 +116,6 @@ function containSearchFocus(event: React.KeyboardEvent<HTMLDivElement>) {
   }
 }
 
-const focusRestoringKeys = ['Tab', 'ArrowDown', 'ArrowUp'];
 
 const SearchDialog = ({onClose}: {onClose: () => void}) => {
   const classes = useStyles(styles);
@@ -149,8 +150,15 @@ const SearchDialog = ({onClose}: {onClose: () => void}) => {
   }, [previousFocus, inputRef]);
 
   useGlobalKeydown((event) => {
-    if (event.defaultPrevented || event.isComposing || document.activeElement !== document.body) return;
-    if (focusRestoringKeys.includes(event.key)) {
+    if (event.defaultPrevented || event.isComposing) return;
+    const atBody = document.activeElement === document.body;
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp')
+      && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+      && !keepsArrowKeys(event.target, inputRef.current)) {
+      event.preventDefault();
+      search.navigation.move(event.key === 'ArrowDown' ? 1 : -1);
+      if (atBody) focusInput();
+    } else if (event.key === 'Tab' && atBody) {
       event.preventDefault();
       focusInput();
     }
