@@ -1,7 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { EventProps, useTracking } from "../../lib/analyticsEvents";
 import { isMobile } from '../../lib/utils/isMobile'
-import { isClient } from '../../lib/executionEnvironment';
 import { useOnNavigateOrHide } from '../hooks/useOnNavigateOrHide';
 
 function datesDifference(a: Date, b: Date): number {
@@ -45,24 +44,6 @@ function getSegmentAnchor(el: HTMLElement, clientX: number, clientY: number): Ho
   return el;
 }
 
-let lastPointerType: string | null = null;
-if (isClient) {
-  const record = (ev: PointerEvent) => { lastPointerType = ev.pointerType };
-  document.addEventListener('pointerover', record, {capture: true, passive: true});
-  document.addEventListener('pointerdown', record, {capture: true, passive: true});
-}
-
-/**
- * On a touch screen a tap sends a mouseover just before its click. On a link
- * that tap means "follow it", so a hover it opened would either stay open
- * behind the reader or, on iOS, swallow the tap.
- */
-function isTapOnLink(event: MouseEvent|React.MouseEvent): boolean {
-  return lastPointerType === 'touch'
-    && event.target instanceof Element
-    && !!event.target.closest('a[href]');
-}
-
 export interface UseHoverEventHandlers {
   onMouseOver: (ev: MouseEvent|React.MouseEvent) => void,
   onMouseLeave: (ev: MouseEvent|React.MouseEvent) => void,
@@ -93,12 +74,6 @@ export const useHover = (options?: {
    * passing getIsEnabled={() => !isMobile()}.
    */
   disabledOnMobile?: boolean,
-  /**
-   * Open also when a tap on a link starts the hover (see isTapOnLink), for
-   * triggers whose tap on a touch screen opens the hover instead of
-   * following the link.
-   */
-  openOnLinkTap?: boolean,
 }): {
   eventHandlers: UseHoverEventHandlers,
   hover: boolean,
@@ -106,7 +81,7 @@ export const useHover = (options?: {
   anchorEl: HoverAnchor | null,
   forceUnHover: () => void,
 } => {
-  const {eventProps, onEnter, onLeave, disabledOnMobile, getIsEnabled, openOnLinkTap} = options ?? {};
+  const {eventProps, onEnter, onLeave, disabledOnMobile, getIsEnabled} = options ?? {};
   const [hover, setHover] = useState(false)
   const [everHovered, setEverHovered] = useState(false)
   const [anchorEl, setAnchorEl] = useState<HoverAnchor | null>(null)
@@ -128,7 +103,7 @@ export const useHover = (options?: {
   const handleMouseOver = useCallback((event: MouseEvent|React.MouseEvent) => {
     const target = event.currentTarget;
     if (!(target instanceof HTMLElement)) return;
-    if ((disabledOnMobile && isMobile()) || (getIsEnabled && !getIsEnabled()) || (!openOnLinkTap && isTapOnLink(event))) {
+    if ((disabledOnMobile && isMobile()) || (getIsEnabled && !getIsEnabled())) {
       return;
     }
 
@@ -148,7 +123,7 @@ export const useHover = (options?: {
     mouseOverStart.current = new Date()
     if (delayTimer.current) clearTimeout(delayTimer.current)
     delayTimer.current = setTimeout(captureHoverEvent,500)
-  }, [captureHoverEvent, onEnter, disabledOnMobile, getIsEnabled, openOnLinkTap])
+  }, [captureHoverEvent, onEnter, disabledOnMobile, getIsEnabled])
 
   /**
    * Simulate un-hovering, making this effectively not-hovered until the mouse

@@ -170,7 +170,6 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
   const classes = useStyles(styles);
   const { hover, anchorEl, eventHandlers } = useHover({
     eventProps: {tagId, label, mode},
-    openOnLinkTap: true,
   });
 
   const currentUser = useCurrentUser()

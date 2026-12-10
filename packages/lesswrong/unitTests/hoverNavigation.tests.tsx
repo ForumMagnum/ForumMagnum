@@ -151,4 +151,22 @@ describe('hover navigation', () => {
     fireEvent.click(screen.getByRole('button'));
     expect(screen.getByRole('tooltip')).toBeTruthy();
   });
+
+  it.each([
+    ['leaving the page', () => window.dispatchEvent(new Event('pagehide'))],
+    ['a restore from the back-forward cache', () => window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))],
+    ['hiding the page', () => {
+      jest.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+    }],
+  ])('unhovers on %s', (_, hidePage) => {
+    render(<Page><HoverTarget/></Page>);
+    const target = screen.getByRole('button');
+    fireEvent.mouseOver(target);
+    expect(target.getAttribute('data-hovered')).toBe('true');
+
+    act(hidePage);
+    expect(target.getAttribute('data-hovered')).toBe('false');
+    jest.restoreAllMocks();
+  });
 });
