@@ -40,12 +40,13 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     overflowY: 'auto',
     overscrollBehavior: 'contain',
     margin: 0,
-    padding: '0 12px 12px',
+    padding: 0,
     '&::-webkit-scrollbar, & $layout::-webkit-scrollbar': {
       width: 12,
     },
     '&::-webkit-scrollbar-track, & $layout::-webkit-scrollbar-track': {
       marginTop: 64,
+      marginBottom: 6,
     },
     '&::-webkit-scrollbar-thumb, & $layout::-webkit-scrollbar-thumb': {
       backgroundColor: theme.palette.greyAlpha(0.45),
@@ -74,6 +75,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       flex: 1,
       gap: 4,
       minHeight: 200,
+      padding: '0 12px 12px',
       overflowY: 'auto',
       overscrollBehavior: 'contain',
       gridTemplateColumns: '340px minmax(0, 1fr)',
@@ -92,6 +94,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
         height: 'auto',
         flex: '0 0 auto',
         minHeight: 0,
+        padding: 0,
         overflow: 'visible',
         gridTemplateColumns: 'minmax(0, 1fr)',
         gridTemplateAreas: '"controls" "sidebar" "hits"',
