@@ -66,6 +66,12 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     minWidth: 44,
     minHeight: 44,
     flexShrink: 0,
+    borderRadius: 4,
+    '&:hover, &:active': {backgroundColor: theme.palette.greyAlpha(0.08)},
+    '@media (hover: none)': {
+      '&:hover': {backgroundColor: 'transparent'},
+      '&:active': {backgroundColor: theme.palette.greyAlpha(0.08)},
+    },
     '&:focus-visible': {outline: `2px solid ${theme.palette.primary.main}`},
   },
   dialogFrame: {position: 'relative', flex: 1, minHeight: 0, display: 'flex'},
