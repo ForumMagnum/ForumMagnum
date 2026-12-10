@@ -57,7 +57,8 @@ const searchQuerySchema = z.object({
     .describe("Only content with at least this karma"),
   alignment_forum: z.boolean().default(false)
     .describe("Only Alignment Forum content"),
-  sort: z.enum(searchSortValues).default("relevance"),
+  sort: z.enum(searchSortValues).default("relevance")
+    .describe("relevance also matches near-spellings of the search words; karma, newest and oldest match only the words as written"),
   limit: z.number().int().min(1).max(MAX_RESULTS_PER_QUERY).default(10)
     .describe("Results per page"),
   cursor: z.string().optional()
