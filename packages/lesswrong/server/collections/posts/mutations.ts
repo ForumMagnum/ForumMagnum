@@ -17,7 +17,7 @@ import { maybeAutoFrontpagePost } from "@/server/frontpageClassifier/predictions
 import { logFieldChanges } from "@/server/fieldChanges";
 import { handleCrosspostUpdate } from "@/server/fmCrosspost/crosspost";
 import { rehostPostMetaImages } from "@/server/scripts/convertImagesToCloudinary";
-import { elasticSyncDocument } from "@/server/search/elastic/elasticCallbacks";
+import { elasticSyncDocument, elasticSyncPostAndItsSequences } from "@/server/search/elastic/elasticCallbacks";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { runSlugCreateBeforeCallback, runSlugUpdateBeforeCallback } from "@/server/utils/slugUtil";
 import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
@@ -173,7 +173,7 @@ export async function createPost({ data }: { data: CreatePostDataInput & { _id?:
   await triggerReviewForNewPostIfNeeded(asyncProperties);
 
   if (isElasticEnabled()) {
-    backgroundTask(elasticSyncDocument('Posts', documentWithId._id, {includeSequences: true}));
+    backgroundTask(elasticSyncDocument('Posts', documentWithId._id));
   }
 
   // former newAsync callbacks
@@ -312,7 +312,10 @@ async function updatePostWithCrosspostWarning({ selector, data }: UpdatePostArgs
   });
 
   if (isElasticEnabled()) {
-    backgroundTask(elasticSyncDocument('Posts', updatedDocument._id, {includeSequences: true}));
+    backgroundTask(elasticSyncPostAndItsSequences(updatedDocument._id));
+    if (!!oldDocument.hideAuthor !== !!updatedDocument.hideAuthor && updatedDocument.userId) {
+      backgroundTask(elasticSyncDocument('Users', updatedDocument.userId));
+    }
   }
 
   backgroundTask(logFieldChanges({ currentUser, collection: Posts, oldDocument, data: origData }));
