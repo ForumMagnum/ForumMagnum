@@ -11,6 +11,7 @@ import { AiDigestIssueGenerations } from './aiDigestIssueGenerations/collection'
 import { AiDigestIssues } from './aiDigestIssues/collection';
 import { AiDigestItemClicks } from './aiDigestItemClicks/collection';
 import { AiDigestSchedules } from './aiDigestSchedules/collection';
+import { ApiRateLimitBuckets } from './apiRateLimitBuckets/collection';
 import { ArbitalCaches } from './arbitalCache/collection';
 import { ArbitalTagContentRels } from './arbitalTagContentRels/collection';
 import { AutomatedContentEvaluations } from './automatedContentEvaluations/collection';
@@ -136,18 +137,18 @@ function getTestCollectionsByTypeName() {
 
 // TODO: maybe put this behind a proxy like `getAllRepos` for performance?
 const allCollections = {
-  AiDigestIssueGenerations, AiDigestIssues, AiDigestItemClicks, AiDigestSchedules, ArbitalCaches, ArbitalTagContentRels, AutomatedContentEvaluations, Bans, Bookmarks, Books,
-  Chapters, CkEditorUserSessions, ClientIds, Collections, CommentEmbeddings, CommentModeratorActions, Comments, Conversations, CronHistories, CurationEmails,
-  CurationNotices, DatabaseMetadata, DebouncerEvents, DialogueChecks, DialogueMatchPreferences, ElicitQuestionPredictions, ElicitQuestions, EmailTokens, FieldChanges, GoogleServiceAccountSessions,
-  HomePageDesigns, IframeWidgetSrcdocs, Images, JargonTerms, LWEvents, LegacyData, LinkPreviewCaches, LlmConversations, LlmMessages, LlmRunTranscriptEntries,
-  LlmRuns, Localgroups, LoginTokens, MailgunValidations, ManifoldProbabilitiesCaches, Messages, Migrations, ModerationTemplates, ModeratorActions, MultiDocuments,
-  NarrationEpisodeLegacyGuids, NarrationEpisodes, NarrationImageDescriptions, NarrationRecordingAlignments, NarrationRecordings, NarrationScripts, NarrationSegmentAudios, NarrationSegments, Notifications, OAuthAccessTokens,
-  OAuthAuthorizationCodes, OAuthClients, PetrovDayActions, PetrovDayLaunchs, PodcastEpisodes, Podcasts, PostEmbeddings, PostPreviews, PostRecommendations, PostRelations,
-  PostSummaries, PostViewTimes, PostViews, Posts, RSSFeeds, ReadStatuses, RecommendationsCaches, RejectionAppeals, Reports, ResearchConversationEvents,
-  ResearchConversations, ResearchDocuments, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents, Revisions,
-  SandboxBaselineSnapshots, Sequences, Sessions, SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels, Tags,
-  Tweets, TypingIndicators, TypoSuggestions, UltraFeedEvents, UserActivities, UserMostValuablePosts, UserRateLimits, UserTagRels, Users, Votes,
-  YjsDocuments
+  AiDigestIssueGenerations, AiDigestIssues, AiDigestItemClicks, AiDigestSchedules, ApiRateLimitBuckets, ArbitalCaches, ArbitalTagContentRels, AutomatedContentEvaluations, Bans, Bookmarks,
+  Books, Chapters, CkEditorUserSessions, ClientIds, Collections, CommentEmbeddings, CommentModeratorActions, Comments, Conversations, CronHistories,
+  CurationEmails, CurationNotices, DatabaseMetadata, DebouncerEvents, DialogueChecks, DialogueMatchPreferences, ElicitQuestionPredictions, ElicitQuestions, EmailTokens, FieldChanges,
+  GoogleServiceAccountSessions, HomePageDesigns, IframeWidgetSrcdocs, Images, JargonTerms, LWEvents, LegacyData, LinkPreviewCaches, LlmConversations, LlmMessages,
+  LlmRunTranscriptEntries, LlmRuns, Localgroups, LoginTokens, MailgunValidations, ManifoldProbabilitiesCaches, Messages, Migrations, ModerationTemplates, ModeratorActions,
+  MultiDocuments, NarrationEpisodeLegacyGuids, NarrationEpisodes, NarrationImageDescriptions, NarrationRecordingAlignments, NarrationRecordings, NarrationScripts, NarrationSegmentAudios, NarrationSegments, Notifications,
+  OAuthAccessTokens, OAuthAuthorizationCodes, OAuthClients, PetrovDayActions, PetrovDayLaunchs, PodcastEpisodes, Podcasts, PostEmbeddings, PostPreviews, PostRecommendations,
+  PostRelations, PostSummaries, PostViewTimes, PostViews, Posts, RSSFeeds, ReadStatuses, RecommendationsCaches, RejectionAppeals, Reports,
+  ResearchConversationEvents, ResearchConversations, ResearchDocuments, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents,
+  Revisions, SandboxBaselineSnapshots, Sequences, Sessions, SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels,
+  Tags, Tweets, TypingIndicators, TypoSuggestions, UltraFeedEvents, UserActivities, UserMostValuablePosts, UserRateLimits, UserTagRels, Users,
+  Votes, YjsDocuments
 } satisfies Record<CollectionNameString, CollectionBase<CollectionNameString>>;
 
 const collectionsByLowercaseName = Object.fromEntries(

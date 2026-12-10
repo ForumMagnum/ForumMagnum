@@ -1612,6 +1612,11 @@ interface MultiAiDigestIssueOutput {
   totalCount: number | null;
 }
 
+interface ApiRateLimitBucket {
+  _id: string;
+  createdAt: Date;
+}
+
 interface ArbitalCaches {
   _id: string;
   schemaVersion: number;
@@ -9849,6 +9854,7 @@ interface GraphQLTypeMap {
   AiDigestIssuesRecipientIssuesInput: AiDigestIssuesRecipientIssuesInput;
   AiDigestIssueSelector: AiDigestIssueSelector;
   MultiAiDigestIssueOutput: MultiAiDigestIssueOutput;
+  ApiRateLimitBucket: ApiRateLimitBucket;
   ArbitalCaches: ArbitalCaches;
   ArbitalTagContentRel: ArbitalTagContentRel;
   SingleArbitalTagContentRelInput: SingleArbitalTagContentRelInput;
@@ -10687,6 +10693,7 @@ interface CreateInputsByCollectionName {
   AiDigestIssues: never;
   AiDigestItemClicks: never;
   AiDigestSchedules: never;
+  ApiRateLimitBuckets: never;
   ArbitalCaches: never;
   ArbitalTagContentRels: never;
   AutomatedContentEvaluations: never;
@@ -10800,6 +10807,7 @@ interface UpdateInputsByCollectionName {
   AiDigestIssues: never;
   AiDigestItemClicks: never;
   AiDigestSchedules: never;
+  ApiRateLimitBuckets: never;
   ArbitalCaches: never;
   ArbitalTagContentRels: never;
   AutomatedContentEvaluations: never;

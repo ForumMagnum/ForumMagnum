@@ -200,6 +200,12 @@ type AnswerResearchQuestionOutput = {
   ok: Scalars['Boolean']['output'];
 };
 
+type ApiRateLimitBucket = {
+  __typename?: 'ApiRateLimitBucket';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+};
+
 type ArbitalCaches = {
   __typename?: 'ArbitalCaches';
   _id: Scalars['String']['output'];
@@ -27099,6 +27105,137 @@ type FeedSubscriptionSuggestionsFragment_FeedSubscriptionSuggestions_suggestedUs
 type FeedSubscriptionSuggestionsFragment = { __typename?: 'FeedSubscriptionSuggestions', _id: string, suggestedUsers: Array<FeedSubscriptionSuggestionsFragment_FeedSubscriptionSuggestions_suggestedUsers_User> };
 
 type FeedMarkerFragment = { __typename?: 'FeedMarker', _id: string, markerType: string, timestamp: string };
+
+type AgentApiFetchPostsQuery_posts_MultiPostOutput_results_Post_user_User = { __typename?: 'User', displayName: string };
+
+type AgentApiFetchPostsQuery_posts_MultiPostOutput_results_Post_coauthors_User = { __typename?: 'User', displayName: string };
+
+type AgentApiFetchPostsQuery_posts_MultiPostOutput_results_Post_tags_Tag = { __typename?: 'Tag', name: string };
+
+type AgentApiFetchPostsQuery_posts_MultiPostOutput_results_Post_contents_Revision = { __typename?: 'Revision', markdown: string | null, wordCount: number };
+
+type AgentApiFetchPostsQuery_posts_MultiPostOutput_results_Post = { __typename?: 'Post', _id: string, slug: string, title: string, postedAt: string, baseScore: number, commentCount: number, af: boolean, isEvent: boolean, groupId: string | null, user: AgentApiFetchPostsQuery_posts_MultiPostOutput_results_Post_user_User | null, coauthors: Array<AgentApiFetchPostsQuery_posts_MultiPostOutput_results_Post_coauthors_User> | null, tags: Array<AgentApiFetchPostsQuery_posts_MultiPostOutput_results_Post_tags_Tag>, contents?: AgentApiFetchPostsQuery_posts_MultiPostOutput_results_Post_contents_Revision | null };
+
+type AgentApiFetchPostsQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<AgentApiFetchPostsQuery_posts_MultiPostOutput_results_Post> };
+
+type AgentApiFetchPostsQuery_Query = { __typename?: 'Query', posts: AgentApiFetchPostsQuery_posts_MultiPostOutput | null };
+
+
+type AgentApiFetchPostsQueryVariables = Exact<{
+  postIds: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  withContent: Scalars['Boolean']['input'];
+}>;
+
+
+type AgentApiFetchPostsQuery = AgentApiFetchPostsQuery_Query;
+
+type AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_user_User = { __typename?: 'User', displayName: string };
+
+type AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_post_Post = { __typename?: 'Post', _id: string, slug: string, title: string };
+
+type AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision = { __typename?: 'Revision', markdown: string | null };
+
+type AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string, postId: string | null, parentCommentId: string | null, postedAt: string, baseScore: number | null, extendedScore: any | null, user: AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_user_User | null, post: AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_post_Post | null, contents?: AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision | null };
+
+type AgentApiFetchCommentsQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment> };
+
+type AgentApiFetchCommentsQuery_Query = { __typename?: 'Query', comments: AgentApiFetchCommentsQuery_comments_MultiCommentOutput | null };
+
+
+type AgentApiFetchCommentsQueryVariables = Exact<{
+  commentIds: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  withContent: Scalars['Boolean']['input'];
+}>;
+
+
+type AgentApiFetchCommentsQuery = AgentApiFetchCommentsQuery_Query;
+
+type AgentApiCommentsContentQuery_comments_MultiCommentOutput_results_Comment_user_User = { __typename?: 'User', displayName: string };
+
+type AgentApiCommentsContentQuery_comments_MultiCommentOutput_results_Comment_contents_Revision = { __typename?: 'Revision', markdown: string | null };
+
+type AgentApiCommentsContentQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string, user: AgentApiCommentsContentQuery_comments_MultiCommentOutput_results_Comment_user_User | null, contents: AgentApiCommentsContentQuery_comments_MultiCommentOutput_results_Comment_contents_Revision | null };
+
+type AgentApiCommentsContentQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<AgentApiCommentsContentQuery_comments_MultiCommentOutput_results_Comment> };
+
+type AgentApiCommentsContentQuery_Query = { __typename?: 'Query', comments: AgentApiCommentsContentQuery_comments_MultiCommentOutput | null };
+
+
+type AgentApiCommentsContentQueryVariables = Exact<{
+  commentIds: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+type AgentApiCommentsContentQuery = AgentApiCommentsContentQuery_Query;
+
+type AgentApiTagQuery_tags_MultiTagOutput_results_Tag_parentTag_Tag = { __typename?: 'Tag', name: string, slug: string };
+
+type AgentApiTagQuery_tags_MultiTagOutput_results_Tag_subTags_Tag = { __typename?: 'Tag', name: string, slug: string };
+
+type AgentApiTagQuery_tags_MultiTagOutput_results_Tag_description_Revision = { __typename?: 'Revision', markdown: string | null };
+
+type AgentApiTagQuery_tags_MultiTagOutput_results_Tag = { __typename?: 'Tag', _id: string, name: string, slug: string, postCount: number, parentTag: AgentApiTagQuery_tags_MultiTagOutput_results_Tag_parentTag_Tag | null, subTags: Array<AgentApiTagQuery_tags_MultiTagOutput_results_Tag_subTags_Tag>, description: AgentApiTagQuery_tags_MultiTagOutput_results_Tag_description_Revision | null };
+
+type AgentApiTagQuery_tags_MultiTagOutput = { __typename?: 'MultiTagOutput', results: Array<AgentApiTagQuery_tags_MultiTagOutput_results_Tag> };
+
+type AgentApiTagQuery_Query = { __typename?: 'Query', tags: AgentApiTagQuery_tags_MultiTagOutput | null };
+
+
+type AgentApiTagQueryVariables = Exact<{
+  selector: InputMaybe<TagSelector>;
+}>;
+
+
+type AgentApiTagQuery = AgentApiTagQuery_Query;
+
+type AgentApiTagPostsQuery_posts_MultiPostOutput_results_Post_user_User = { __typename?: 'User', displayName: string };
+
+type AgentApiTagPostsQuery_posts_MultiPostOutput_results_Post = { __typename?: 'Post', _id: string, slug: string, title: string, postedAt: string, baseScore: number, commentCount: number, isEvent: boolean, groupId: string | null, user: AgentApiTagPostsQuery_posts_MultiPostOutput_results_Post_user_User | null };
+
+type AgentApiTagPostsQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<AgentApiTagPostsQuery_posts_MultiPostOutput_results_Post> };
+
+type AgentApiTagPostsQuery_Query = { __typename?: 'Query', posts: AgentApiTagPostsQuery_posts_MultiPostOutput | null };
+
+
+type AgentApiTagPostsQueryVariables = Exact<{
+  selector: InputMaybe<PostSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+type AgentApiTagPostsQuery = AgentApiTagPostsQuery_Query;
+
+type AgentApiUserQuery_users_MultiUserOutput_results_User = { __typename?: 'User', _id: string, slug: string, displayName: string, deleted: boolean, bio: string | null, karma: number, afKarma: number, postCount: number, commentCount: number, createdAt: string };
+
+type AgentApiUserQuery_users_MultiUserOutput = { __typename?: 'MultiUserOutput', results: Array<AgentApiUserQuery_users_MultiUserOutput_results_User> };
+
+type AgentApiUserQuery_Query = { __typename?: 'Query', users: AgentApiUserQuery_users_MultiUserOutput | null };
+
+
+type AgentApiUserQueryVariables = Exact<{
+  selector: InputMaybe<UserSelector>;
+}>;
+
+
+type AgentApiUserQuery = AgentApiUserQuery_Query;
+
+type AgentApiUserTopPostsQuery_posts_MultiPostOutput_results_Post = { __typename?: 'Post', _id: string, slug: string, title: string, postedAt: string, baseScore: number, commentCount: number, isEvent: boolean, groupId: string | null };
+
+type AgentApiUserTopPostsQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<AgentApiUserTopPostsQuery_posts_MultiPostOutput_results_Post> };
+
+type AgentApiUserTopPostsQuery_Query = { __typename?: 'Query', posts: AgentApiUserTopPostsQuery_posts_MultiPostOutput | null };
+
+
+type AgentApiUserTopPostsQueryVariables = Exact<{
+  userId: Scalars['String']['input'];
+  limit: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+type AgentApiUserTopPostsQuery = AgentApiUserTopPostsQuery_Query;
 
 type multiPostsForAutocompleteQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
