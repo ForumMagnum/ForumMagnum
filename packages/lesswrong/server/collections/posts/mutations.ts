@@ -173,7 +173,7 @@ export async function createPost({ data }: { data: CreatePostDataInput & { _id?:
   await triggerReviewForNewPostIfNeeded(asyncProperties);
 
   if (isElasticEnabled()) {
-    backgroundTask(elasticSyncDocument('Posts', documentWithId._id));
+    backgroundTask(elasticSyncDocument('Posts', documentWithId._id, {includeSequences: true}));
   }
 
   // former newAsync callbacks
@@ -312,7 +312,7 @@ async function updatePostWithCrosspostWarning({ selector, data }: UpdatePostArgs
   });
 
   if (isElasticEnabled()) {
-    backgroundTask(elasticSyncDocument('Posts', updatedDocument._id));
+    backgroundTask(elasticSyncDocument('Posts', updatedDocument._id, {includeSequences: true}));
   }
 
   backgroundTask(logFieldChanges({ currentUser, collection: Posts, oldDocument, data: origData }));

@@ -1,5 +1,5 @@
 import { parseDocumentFromString } from '@/lib/domParser';
-import { classifyHost } from '@/lib/routeUtil';
+import { classifyHost } from '@/lib/classifyLink';
 
 export function isOffsiteLink(href: string | null | undefined): boolean {
   if (!href) return false;

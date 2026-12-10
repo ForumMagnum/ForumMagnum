@@ -1,4 +1,4 @@
-import { queryRequestSchema, type SearchOptions, type SearchQuery } from "@/lib/search/NativeSearchClient";
+import { defaultSearchOptions, queryRequestSchema } from "@/lib/search/NativeSearchClient";
 import ElasticService from "@/server/search/elastic/ElasticService";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import uniq from "lodash/uniq";
@@ -13,10 +13,6 @@ const getSearchService = (() => {
     return searchService;
   }
 })();
-
-const defaultSearchOptions: SearchOptions = {
-  emptyStringSearchResults: "default"
-};
 
 const SEARCH_INDEXES = ["posts", "comments", "tags", "users", "sequences"] as const;
 type SearchIndexName = typeof SEARCH_INDEXES[number];
@@ -231,27 +227,16 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  let searchOptions: SearchOptions;
-  let queries: SearchQuery[] = [];
-  
-  const parsedBody = queryRequestSchema.safeParse(body);
+  const parsedBody = queryRequestSchema.safeParse(await req.json());
   if (!parsedBody.success) {
     return new Response("Expected an array of queries or an object with options", { status: 400 });
   }
 
-  const parsedRequest = parsedBody.data;
-  
-  if (Array.isArray(parsedRequest)) {
-    searchOptions = defaultSearchOptions;
-    queries = body;
-  } else if ('queries' in parsedRequest) {
-    searchOptions = body.options ?? defaultSearchOptions;
-    queries = body.queries;
-  }
-
+  const request = parsedBody.data;
   try {
-    const results = await Promise.all(queries.map(q => getSearchService().runQuery(q, searchOptions)));
+    const results = await Promise.all(request.t === "Unified"
+      ? request.queries.map(q => getSearchService().runUnifiedQuery(q))
+      : request.queries.map(q => getSearchService().runQuery(q, request.options)));
     for (const result of results) {
       const resultIds = result.hits.map(r=>r._id);
       if (uniq(resultIds).length !== resultIds.length) {

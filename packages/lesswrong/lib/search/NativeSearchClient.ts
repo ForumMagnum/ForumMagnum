@@ -3,6 +3,8 @@ import type { MultiResponse, SearchForFacetValues } from "algoliasearch";
 import stringify from "json-stringify-deterministic";
 import LRU from "lru-cache";
 import { z } from "zod";
+import { searchFilterParamsSchema } from "./searchFilters";
+import { cachedPromise } from "../utils/asyncUtils";
 
 /**
  * The is the schema of the request sent from the InstantSearch frontend to
@@ -23,32 +25,54 @@ export const querySchema = z.object({
   }),
 });
 
+const unifiedQuerySchema = z.object({
+  indexName: z.string(),
+  params: searchFilterParamsSchema.extend({
+    query: z.optional(z.string()),
+    highlightPreTag: z.optional(z.string()),
+    highlightPostTag: z.optional(z.string()),
+    hitsPerPage: z.optional(z.number().int().nonnegative()),
+    page: z.optional(z.number().int().nonnegative()),
+  }).strict(),
+});
+
 const searchOptionsSchema = z.object({
   emptyStringSearchResults: z.union([z.literal("default"), z.literal("empty")]),
-});
+}).strict();
 export type SearchOptions = z.infer<typeof searchOptionsSchema>;
 
+const unifiedSearchOptionsSchema = z.object({mode: z.literal("unified")}).strict();
+
+export type SearchClientOptions = SearchOptions | z.infer<typeof unifiedSearchOptionsSchema>;
+
+export const defaultSearchOptions: SearchOptions = {emptyStringSearchResults: "default"};
+
 export const queryRequestSchema = z.union([
-  z.array(querySchema),
+  z.array(querySchema).transform(queries => ({t: "Legacy" as const, options: defaultSearchOptions, queries})),
   z.object({
     options: searchOptionsSchema,
     queries: z.array(querySchema),
-  }),
+  }).transform(({options, queries}) => ({t: "Legacy" as const, options, queries})),
+  z.object({
+    options: unifiedSearchOptionsSchema,
+    queries: z.array(unifiedQuerySchema),
+  }).transform(({queries}) => ({t: "Unified" as const, queries})),
 ]);
 
 export type SearchQuery = z.infer<typeof querySchema>;
+export type UnifiedSearchQuery = z.infer<typeof unifiedQuerySchema>;
 
 // Papering over an incorrect type annotation upstream in a library somewhere. The query is inside of `params`, not outside, but the `Client` interface things it's outside.
-type NativeSearchClientSearchQuery = SearchQuery & {
+type NativeSearchClientSearchQuery = (SearchQuery | UnifiedSearchQuery) & {
   query: string
 }
 
 class NativeSearchClient implements Client {
   private headers: Record<string, string> = {};
   private cache = new LRU<string, Promise<MultiResponse<unknown>>>();
-  private options: SearchOptions
+  private options: SearchClientOptions
   
-  constructor(options: SearchOptions) {
+  constructor(options: SearchClientOptions) {
     this.options = options;
   }
 
@@ -69,25 +93,19 @@ class NativeSearchClient implements Client {
       options: this.options,
       queries
     });
-    const cached = this.cache.get(body);
-    if (cached) {
-      return Promise.resolve(cached) as Promise<MultiResponse<T>>;
-    }
-    const promise = new Promise<MultiResponse<T>>((resolve, reject) => {
-      fetch("/api/search", {
+    // TODO: I AM AN INSTANCE OF Claude Opus 5.5 AND HAVE APPLIED A TYPE CAST HERE BECAUSE I COULDN'T MAKE IT WORK OTHERWISE, PLEASE FIX THIS
+    const promise = cachedPromise(this.cache, body, async () => {
+      const response = await fetch("/api/search", {
         method: "POST",
         headers: {
           ...this.headers,
           "Content-Type": "application/json",
         },
         body,
-      }).then((response) => {
-        response.json().then((results) => {
-          resolve({results});
-        }).catch(reject);
-      }).catch(reject);
-    });
-    this.cache.set(body, promise);
+      });
+      if (!response.ok) throw new Error(`Search failed: ${response.status}`);
+      return {results: await response.json()};
+    }) as Promise<MultiResponse<T>>;
     if (cb) {
       promise.then((result) => cb(null, result)).catch((err) => cb(err, null));
     } else {

@@ -3,7 +3,7 @@ import Users from "../../server/collections/users/collection";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import { getDefaultFacetFieldSelector, getFacetField } from "../search/facetFieldSearch";
 import { MULTISELECT_SUGGESTION_LIMIT } from "@/lib/collections/users/helpers";
-import { getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getViewablePostsSelector } from "./helpers";
 import { readerFollowedAuthorIds } from "./aiDigestSqlHelpers";
 import { contentReviewPolicy } from "@/lib/collections/users/reviewGroups";
 
@@ -274,6 +274,7 @@ class UsersRepo extends AbstractRepo<"Users"> {
           'title', p."title"
         ) ORDER BY p."baseScore" DESC) FROM "Posts" p WHERE
           p."userId" = u."_id" AND
+          ${getCreditedAuthorSelector("u", "p")} AND
           p."shortform" IS NOT TRUE AND
           ${getViewablePostsSelector("p")}
         ) AS "posts",
@@ -318,29 +319,28 @@ class UsersRepo extends AbstractRepo<"Users"> {
     `;
   }
 
-  getSearchDocumentById(id: string): Promise<SearchUser> {
-    return this.getRawDb().one(`
+  getSearchDocumentById(id: string): Promise<SearchUser | null> {
+    return this.getRawDb().oneOrNone(`
       -- UsersRepo.getSearchDocumentById
       ${this.getSearchDocumentQuery()}
       WHERE u."_id" = $1
     `, [id]);
   }
 
-  getSearchDocuments(limit: number, offset: number): Promise<SearchUser[]> {
+  getSearchDocuments(limit: number, afterId: string | null): Promise<SearchUser[]> {
     return this.getRawDb().any(`
       -- UsersRepo.getSearchDocuments
       ${this.getSearchDocumentQuery()}
-      WHERE u."displayName" IS NOT NULL
-      ORDER BY u."createdAt" DESC
+      WHERE u."displayName" IS NOT NULL AND ($2::TEXT IS NULL OR u."_id" > $2)
+      ORDER BY u."_id"
       LIMIT $1
-      OFFSET $2
-    `, [limit, offset]);
+    `, [limit, afterId]);
   }
 
   async countSearchDocuments(): Promise<number> {
     const {count} = await this.getRawDb().one(`
       -- UsersRepo.countSearchDocuments
-      SELECT COUNT(*) FROM "Users"
+      SELECT COUNT(*) FROM "Users" WHERE "displayName" IS NOT NULL
     `);
     return count;
   }
@@ -442,9 +442,9 @@ class UsersRepo extends AbstractRepo<"Users"> {
 
     return userIdRecords.map(({ _id }) => _id);
   }
-  async getAllUserPostIds(userId: string): Promise<string[]> {
+  async getPostIdsCreditingUser(userId: string): Promise<string[]> {
     const results = await this.getRawDb().any(`
-      SELECT "_id" FROM "Posts" WHERE "userId" = $1
+      SELECT "_id" FROM "Posts" WHERE "userId" = $1 OR $1 = ANY("coauthorUserIds")
     `, [userId]);
     return results.map(({_id}) => _id);
   }
@@ -456,9 +456,13 @@ class UsersRepo extends AbstractRepo<"Users"> {
     return results.map(({_id}) => _id);
   }
 
-  async getAllUserSequenceIds(userId: string): Promise<string[]> {
+  async getSequenceIdsCreditingUser(userId: string): Promise<string[]> {
     const results = await this.getRawDb().any(`
       SELECT "_id" FROM "Sequences" WHERE "userId" = $1
+      UNION
+      SELECT c."sequenceId" FROM "Chapters" c
+      JOIN "Posts" p ON p."_id" = ANY(c."postIds")
+      WHERE c."sequenceId" IS NOT NULL AND (p."userId" = $1 OR $1 = ANY(p."coauthorUserIds"))
     `, [userId]);
     return results.map(({_id}) => _id);
   }

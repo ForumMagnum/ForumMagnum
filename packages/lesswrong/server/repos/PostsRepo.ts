@@ -1,6 +1,6 @@
 import Posts from "../../server/collections/posts/collection";
 import AbstractRepo from "./AbstractRepo";
-import { getTagFilterAdditiveKarmaSql, getTagFilterMultiplierSql, getTagFilterSelector, getViewableEventsSelector, getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getTagFilterAdditiveKarmaSql, getTagFilterMultiplierSql, getTagFilterSelector, getViewableEventsSelector, getViewablePostsSelector } from "./helpers";
 import { joinReaderUpvote, readerFollowedAuthorIds, readerSeesLessOf } from "./aiDigestSqlHelpers";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import type { ForumTypeString } from "../../lib/instanceSettings";
@@ -442,7 +442,13 @@ class PostsRepo extends AbstractRepo<"Posts"> {
       SELECT
         p."_id",
         p."_id" AS "objectID",
-        p."userId",
+        author."_id" AS "userId",
+        ARRAY(
+          SELECT coauthor."_id"
+          FROM "Users" coauthor
+          WHERE coauthor."_id" = ANY(p."coauthorUserIds")
+            AND ${getCreditedAuthorSelector("coauthor", "p")}
+        ) AS "coauthorIds",
         p."url",
         p."title",
         p."slug",
@@ -456,6 +462,9 @@ class PostsRepo extends AbstractRepo<"Posts"> {
         EXTRACT(EPOCH FROM p."postedAt") * 1000 AS "publicDateMs",
         COALESCE(p."isFuture", FALSE) AS "isFuture",
         COALESCE(p."isEvent", FALSE) AS "isEvent",
+        COALESCE(p."question", FALSE) AS "question",
+        COALESCE(p."shortform", FALSE) AS "shortform",
+        p."startTime",
         COALESCE(p."rejected", FALSE) AS "rejected",
         COALESCE(p."authorIsUnreviewed", FALSE) AS "authorIsUnreviewed",
         COALESCE(p."unlisted", FALSE) AS "unlisted",
@@ -471,18 +480,9 @@ class PostsRepo extends AbstractRepo<"Posts"> {
           t."_id" = ANY(fm_post_tag_ids(p."_id")) AND
           t."deleted" IS NOT TRUE
         ) AS "tags",
-        CASE
-          WHEN author."deleted" THEN NULL
-          ELSE author."slug"
-        END AS "authorSlug",
-        CASE
-          WHEN author."deleted" THEN NULL
-          ELSE author."displayName"
-        END AS "authorDisplayName",
-        CASE
-          WHEN author."deleted" THEN NULL
-          ELSE author."fullName"
-        END AS "authorFullName",
+        author."slug" AS "authorSlug",
+        author."displayName" AS "authorDisplayName",
+        author."fullName" AS "authorFullName",
         rss."nickname" AS "feedName",
         p."feedLink",
         revision."html" AS "body",
@@ -490,25 +490,26 @@ class PostsRepo extends AbstractRepo<"Posts"> {
       FROM "Posts" p
       LEFT JOIN "Revisions" revision ON p."contents_latest" = revision."_id"
       LEFT JOIN "Users" author ON p."userId" = author."_id"
+        AND ${getCreditedAuthorSelector("author", "p")}
       LEFT JOIN "RSSFeeds" rss ON p."feedId" = rss."_id"
     `;
   }
 
-  getSearchDocumentById(id: string): Promise<SearchPost> {
-    return this.getRawDb().one(`
+  getSearchDocumentById(id: string): Promise<SearchPost | null> {
+    return this.getRawDb().oneOrNone(`
       ${this.getSearchDocumentQuery()}
       WHERE p."_id" = $1
     `, [id]);
   }
 
-  getSearchDocuments(limit: number, offset: number): Promise<SearchPost[]> {
+  getSearchDocuments(limit: number, afterId: string | null): Promise<SearchPost[]> {
     return this.getRawDb().any(`
       -- PostsRepo.getSearchDocuments
       ${this.getSearchDocumentQuery()}
-      ORDER BY p."createdAt" DESC
+      WHERE ($2::TEXT IS NULL OR p."_id" > $2)
+      ORDER BY p."_id"
       LIMIT $1
-      OFFSET $2
-    `, [limit, offset]);
+    `, [limit, afterId]);
   }
 
   async countSearchDocuments(): Promise<number> {

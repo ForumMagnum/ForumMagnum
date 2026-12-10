@@ -85,7 +85,7 @@ const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBac
   }, [open]);
   
   useGlobalKeydown(ev => {
-    if (ev.key === 'Escape' && !disableEscapeKeyDown) {
+    if (ev.key === 'Escape' && !ev.isComposing && !disableEscapeKeyDown) {
       onClose?.();
     }
   });

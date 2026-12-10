@@ -597,9 +597,9 @@ export async function reindexDeletedUserContent(newUser: DbUser, oldUser: DbUser
       commentIds,
       sequenceIds,
     ] = await Promise.all([
-      repos.users.getAllUserPostIds(newUser._id),
+      repos.users.getPostIdsCreditingUser(newUser._id),
       repos.users.getAllUserCommentIds(newUser._id),
-      repos.users.getAllUserSequenceIds(newUser._id),
+      repos.users.getSequenceIdsCreditingUser(newUser._id),
     ]);
 
     const client = new ElasticClient();

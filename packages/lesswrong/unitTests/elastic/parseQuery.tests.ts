@@ -56,4 +56,14 @@ describe("elastic - parseQuery", () => {
       isAdvanced: true,
     });
   });
+  it("reads a typographic dash before a word as a separator, not a negation", () => {
+    const result = parseQuery("alignment \u2014deception");
+    expect(result).toStrictEqual({
+      tokens: [
+        {type: "should", "token": "alignment"},
+        {type: "should", "token": "deception"},
+      ],
+      isAdvanced: false,
+    });
+  });
 });
