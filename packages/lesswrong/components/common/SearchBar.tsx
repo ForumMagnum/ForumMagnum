@@ -14,16 +14,15 @@ import { useGlobalKeydown } from './withGlobalKeydown';
 import SearchModal from '../search/SearchModal';
 import { useIsSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
 import { isCommandPaletteRoute } from '@/lib/routeChecks';
+import { headerIconButtonStyles } from '../layout/headerButtonStyles';
 
 const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
-  root: {display: 'flex', alignItems: 'center', minWidth: 48, flexShrink: 0, marginTop: 5},
+  root: {display: 'flex', alignItems: 'center', minWidth: 48, flexShrink: 0},
   searchIcon: {'--icon-size': '24px'},
   searchIconButton: {
+    ...headerIconButtonStyles(theme),
     color: theme.palette.header.text,
     flexShrink: 0,
-    borderRadius: 4,
-    height: 36,
-    padding: '6px 12px',
   },
 }));
 

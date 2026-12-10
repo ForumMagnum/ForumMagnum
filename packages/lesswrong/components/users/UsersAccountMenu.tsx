@@ -7,11 +7,10 @@ import LoginForm from "./LoginForm";
 import { Paper } from '../widgets/Paper';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { isBlackBarTitle } from '../seasonal/petrovDay/petrov-day-story/petrovConsts';
+import { headerButtonStyles } from '../layout/headerButtonStyles';
 
 const styles = defineStyles('UsersAccountMenu', (theme: ThemeType) => ({
-  root: {
-    marginTop: 5,
-  },
+  loginButton: headerButtonStyles(theme),
   userButton: {
     fontSize: '14px',
     fontWeight: 400,
@@ -38,8 +37,8 @@ export const LWUsersAccountMenu = () => {
     setOpen(false);
   }, [captureEvent]);
   return (
-    <div className={classes.root}>
-      <Button data-testid="user-signup-button" onClick={handleClick}>
+    <div>
+      <Button data-testid="user-signup-button" onClick={handleClick} className={classes.loginButton}>
         <span className={classes.userButton}>
           Login
         </span>
