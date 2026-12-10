@@ -1,19 +1,19 @@
 import { useEffect, useReducer, useState } from 'react';
 import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
-import { SearchPageState, hasSearchPageParams, isSearchModalOpen, searchPageStateFromSearch, mergeSearchPageParams } from './searchPageUrl';
+import { SearchPageState, hasSearchPageParams, isSearchModalOpen, searchPageParamsKey, searchPageStateFromSearch, mergeSearchPageParams } from './searchPageUrl';
 
 const urlWriteDelayMs = 500;
 
 interface SyncedState {
   state: SearchPageState;
-  syncedSearch: string;
+  syncedParams: string;
 }
 
 type Msg =
   | {t: "Edit", update: (previous: SearchPageState) => SearchPageState}
-  | {t: "UrlChanged", search: string, state: SearchPageState}
-  | {t: "Written", search: string};
+  | {t: "UrlChanged", params: string, state: SearchPageState}
+  | {t: "Written", params: string};
 
 let lastModalState: SearchPageState | null = null;
 
@@ -28,9 +28,9 @@ function reduce(synced: SyncedState, msg: Msg): SyncedState {
     case "Edit":
       return {...synced, state: msg.update(synced.state)};
     case "UrlChanged":
-      return msg.search === synced.syncedSearch ? synced : {state: msg.state, syncedSearch: msg.search};
+      return msg.params === synced.syncedParams ? synced : {state: msg.state, syncedParams: msg.params};
     case "Written":
-      return {...synced, syncedSearch: msg.search};
+      return {...synced, syncedParams: msg.params};
   }
 }
 
@@ -42,12 +42,12 @@ export function useSearchPageState(presentation: 'page' | 'modal'): {state: Sear
   const [openedPathname] = useState(pathname);
   const [{state}, dispatch] = useReducer(reduce, null, () => ({
     state: initialState(search, presentation),
-    syncedSearch: search,
+    syncedParams: searchPageParamsKey(search, presentation),
   }));
 
   useEffect(() => {
     if (presentation === 'modal' && pathname !== openedPathname) return;
-    dispatch({t: "UrlChanged", search, state: searchPageStateFromSearch(search, presentation)});
+    dispatch({t: "UrlChanged", params: searchPageParamsKey(search, presentation), state: searchPageStateFromSearch(search, presentation)});
   }, [search, pathname, openedPathname, presentation]);
 
   const writeUrl = useDebouncedCallback<SearchPageState>((written) => {
@@ -56,7 +56,7 @@ export function useSearchPageState(presentation: 'page' | 'modal'): {state: Sear
     const params = mergeSearchPageParams(window.location.search, written, presentation);
     const search = params ? `?${params}` : "";
     if (search === window.location.search) return;
-    dispatch({t: "Written", search});
+    dispatch({t: "Written", params: searchPageParamsKey(search, presentation)});
     navigate(({pathname, hash}) => ({pathname, hash, search: params}), {replace: true, skipRouter: true});
   }, {rateLimitMs: urlWriteDelayMs, callOnLeadingEdge: false, onUnmount: "cancelPending", allowExplicitCallAfterUnmount: false});
 

@@ -14,6 +14,7 @@ import {
   searchEventFilters,
   searchPostTypes,
 } from "@/lib/search/searchFilters";
+import mapKeys from "lodash/mapKeys";
 import pickBy from "lodash/pickBy";
 
 export interface SearchPageState {
@@ -64,10 +65,16 @@ export function useIsSearchModalOpen(): boolean {
 export function mergeSearchPageParams(search: string, state: SearchPageState, presentation: "page" | "modal" = "page"): string {
   const prefix = searchParamPrefix(presentation);
   const params = new URLSearchParams(search);
-  for (const key of searchPageParamKeys(params, presentation)) params.delete(key);
-  const query = searchPageStateToQuery(state);
-  for (const [key, value] of Object.entries(query)) params.set(`${prefix}${key}`, value);
+  const written = mapKeys(searchPageStateToQuery(state), (_value, key) => `${prefix}${key}`);
+  for (const key of searchPageParamKeys(params, presentation)) {
+    if (!(key in written)) params.delete(key);
+  }
+  for (const [key, value] of Object.entries(written)) params.set(key, value);
   return params.toString();
+}
+
+export function searchPageParamsKey(search: string, presentation: "page" | "modal"): string {
+  return new URLSearchParams(searchPageStateToQuery(searchPageStateFromSearch(search, presentation))).toString();
 }
 
 export function searchPageStateFromSearch(search: string, presentation: "page" | "modal"): SearchPageState {
