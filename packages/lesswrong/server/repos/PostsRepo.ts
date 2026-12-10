@@ -1523,8 +1523,7 @@ class PostsRepo extends AbstractRepo<"Posts"> {
         ) AS "tagIds"
       FROM "Posts" p
       LEFT JOIN "Revisions" r ON r."_id" = p."contents_latest"
-      -- getViewablePostsSelector lets rejected posts through; the Posts default view doesn't
-      WHERE ${getViewablePostsSelector("p")} AND p."rejected" IS NOT TRUE AND ${whereSql}
+      WHERE ${getViewablePostsSelector("p")} AND ${whereSql}
       ORDER BY p."postedAt" DESC
     `, args);
   }
