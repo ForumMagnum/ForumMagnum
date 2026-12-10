@@ -15,11 +15,11 @@ const responseSortOrder = {
 
 type ValidResponse = keyof typeof responseSortOrder;
 const isValidResponse = (response: string): response is ValidResponse => {
-  return response in responseSortOrder;
+  return Object.prototype.hasOwnProperty.call(responseSortOrder, response);
 }
 
 const sortRsvps = (rsvps: RSVPType[]) => sortBy(rsvps, [
-  rsvp => responseSortOrder[rsvp.response] || 0,
+  rsvp => Object.prototype.hasOwnProperty.call(responseSortOrder, rsvp.response) ? responseSortOrder[rsvp.response] : 0,
   rsvp => new Date(rsvp.createdAt).getTime(),
 ]);
 
