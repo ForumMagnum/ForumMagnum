@@ -51,7 +51,7 @@ const TOOL_REQUIRED_SCOPES: Record<string, string[]> = {
 
 /** Tools that act as the signed-in user. Every other tool reads public content and needs no sign-in. */
 function toolRequiresSignIn(toolName: string): boolean {
-  return toolName in TOOL_REQUIRED_SCOPES;
+  return Object.hasOwn(TOOL_REQUIRED_SCOPES, toolName);
 }
 
 const publicReadAnnotations = {

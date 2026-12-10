@@ -77,13 +77,9 @@ function getRateLimitBucket(caller: AgentApiCaller): RateLimitBucket {
   return { key: getAnonymousBucketKey(caller.ip), policy: anonymousPerIpPolicy };
 }
 
-export async function takeRateLimitTokens(
-  caller: AgentApiCaller,
-  requested: number,
-  context: ResolverContext,
-): Promise<RateLimitDecision> {
+export async function takeRateLimitTokens(caller: AgentApiCaller, requested: number): Promise<RateLimitDecision> {
   const { key, policy } = getRateLimitBucket(caller);
-  const { granted, tokensLeft } = await context.repos.apiRateLimitBuckets.takeTokens(key, policy, requested);
+  const { granted, tokensLeft } = await new ApiRateLimitBucketsRepo().takeTokens(key, policy, requested);
   if (granted === requested) {
     return { granted, retryAfterSeconds: null };
   }

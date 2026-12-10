@@ -88,7 +88,7 @@ async function executeOperation<Schema extends z.ZodObject, Result>(
     itemCount,
   };
 
-  const { granted, retryAfterSeconds } = await takeRateLimitTokens(caller, itemCount, context);
+  const { granted, retryAfterSeconds } = await takeRateLimitTokens(caller, itemCount);
   if (granted === 0 && retryAfterSeconds !== null) {
     captureAgentToolCall({ ...callDescription, grantedItems: 0, latencyMs: Date.now() - startTime, status: "rate_limited" });
     return { status: "rate_limited", text: `Rate limit reached. Retry in ${formatRetryAfter(retryAfterSeconds)}.` };
