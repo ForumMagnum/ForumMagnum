@@ -10,6 +10,7 @@ import { useCurrentUserId } from '../common/withUser';
 import { useItemsRead } from '../hooks/useRecordPostView';
 import SectionTitle from '../common/SectionTitle';
 import TabButton from '../common/TabButton';
+import ForumIcon from '../common/ForumIcon';
 import Loading from '../vulcan-core/Loading';
 import ContentStyles from '../common/ContentStyles';
 import type { LibraryData, LibraryViewGroup, LibraryViewItem } from '@/lib/library/libraryTypes';
@@ -48,6 +49,14 @@ function viewFromQuery(query: Record<string, string | undefined>): AtlasViewStat
   v.grow = v.expanded ? Math.max(0, parseInt(query.more ?? "") || 0) : 0;
   return v;
 }
+
+const CustomizeLabel = ({ open }: { open: boolean }) => {
+  const classes = useStyles(libraryAtlasStyles);
+  return <>
+    <ForumIcon icon="ThickChevronRight" className={classNames(classes.chevron, open && classes.chevronOpen)} />
+    <span>customize</span>
+  </>;
+};
 
 async function fetchJson<T>(url: string): Promise<T> {
   const r = await fetch(url);
@@ -248,40 +257,51 @@ const LibraryAtlasPage = () => {
       </ContentStyles>}
       <nav className={classes.crumbs} ref={crumbsRef} aria-label="Where you are" hidden />
 
-      <div className={classes.toolbar}>
-        <div className={classes.tabs} role="tablist" aria-label="Views">
-          {PRESETS.map(p => <TabButton
-            key={p.key}
-            label={p.name}
-            isActive={preset === p}
-            onClick={() => choosePreset(p)}
-            className={classes.tab}
-          />)}
-        </div>
+      <div className={classes.tabs} role="tablist" aria-label="Views">
+        {PRESETS.map(p => <TabButton
+          key={p.key}
+          label={p.name}
+          isActive={preset === p}
+          onClick={() => choosePreset(p)}
+          className={classes.tab}
+        />)}
+      </div>
+      {/* As Links' filter drawer: the toggle holds the row's top-left corner, the controls fold open after it and
+          wrap back to the left edge; a ghost of the toggle leads the row so they flow on beside it. */}
+      <div className={classes.customRow}>
         <button
-          className={classNames(classes.customize, (customizing || !preset) && classes.customizeOn)}
+          className={classNames(classes.customToggle, (customizing || !preset) && classes.customToggleOn)}
           onClick={() => setCustomizing(!customizing)}
           aria-expanded={customizing}
-        >Customize {customizing ? "▴" : "▾"}</button>
+          aria-controls="library-customize"
+        ><CustomizeLabel open={customizing} /></button>
+        <div id="library-customize" className={classNames(classes.drawer, customizing && classes.drawerOpen)} inert={!customizing}>
+          <div className={classes.drawerInner}>
+            <div className={classes.custom}>
+              <span className={classNames(classes.customToggle, classes.toggleGhost)} aria-hidden><CustomizeLabel open={false} /></span>
+              <div className={classes.controlGroup} role="group" aria-label="Show">
+                <span className={classes.controlLabel}>Show</span>
+                {SOURCES.map(s => <TabButton key={s.key} label={s.name} description={s.note} isActive={view.sources.has(s.key)}
+                  onClick={() => toggleSource(s.key)} className={classes.tab} />)}
+              </div>
+              <div className={classes.controlGroup} role="group" aria-label="Group by">
+                <span className={classes.controlLabel}>Group</span>
+                {Object.entries(GROUPS).map(([k, g]) => <TabButton key={k} label={g.label} isActive={view.group === k}
+                  onClick={() => view.group !== k && apply({ group: k as GroupKey })} className={classes.tab} showTooltip={false} />)}
+              </div>
+              <div className={classes.controlGroup} role="group" aria-label="Sort by">
+                <span className={classes.controlLabel}>Sort</span>
+                {Object.entries(SORTS).filter(([k]) => k !== "rank" || view.sources.has("bolw")).map(([k, s]) =>
+                  <TabButton key={k} label={view.sort === k ? `${s.label} ${view.dir === "up" ? "↑" : "↓"}` : s.label} isActive={view.sort === k}
+                    onClick={() => chooseSort(k as SortKey)} className={classes.tab} showTooltip={false} />)}
+              </div>
+            </div>
+          </div>
+        </div>
+        {!customizing && <div className={classes.customClosed}>
+          <span className={classNames(classes.customToggle, classes.toggleGhost)} aria-hidden><CustomizeLabel open={false} /></span>
+        </div>}
       </div>
-      {customizing && <div className={classes.custom}>
-        <div className={classes.controlGroup} role="group" aria-label="Show">
-          <span className={classes.controlLabel}>Show</span>
-          {SOURCES.map(s => <TabButton key={s.key} label={s.name} description={s.note} isActive={view.sources.has(s.key)}
-            onClick={() => toggleSource(s.key)} className={classes.tab} />)}
-        </div>
-        <div className={classes.controlGroup} role="group" aria-label="Group by">
-          <span className={classes.controlLabel}>Group</span>
-          {Object.entries(GROUPS).map(([k, g]) => <TabButton key={k} label={g.label} isActive={view.group === k}
-            onClick={() => view.group !== k && apply({ group: k as GroupKey })} className={classes.tab} showTooltip={false} />)}
-        </div>
-        <div className={classes.controlGroup} role="group" aria-label="Sort by">
-          <span className={classes.controlLabel}>Sort</span>
-          {Object.entries(SORTS).filter(([k]) => k !== "rank" || view.sources.has("bolw")).map(([k, s]) =>
-            <TabButton key={k} label={view.sort === k ? `${s.label} ${view.dir === "up" ? "↑" : "↓"}` : s.label} isActive={view.sort === k}
-              onClick={() => chooseSort(k as SortKey)} className={classes.tab} showTooltip={false} />)}
-        </div>
-      </div>}
 
       <div className={classes.atlas}>
         <div className={classes.map} ref={mapRef} tabIndex={0} aria-label="The Library, as a map">

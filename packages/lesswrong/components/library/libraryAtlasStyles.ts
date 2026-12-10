@@ -2,6 +2,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
 const CURVE = "cubic-bezier(.3,.7,.2,1)";
+const DRAWER_EASE = "cubic-bezier(.2,0,0,1)";
 
 // The map's cells, groups and card are drawn by libraryAtlasMap.ts, so their styles hang off the map's root by
 // plain class names. Cells are the Best of LessWrong's cards: white seams, a scrim at the foot, a white title in a black glow.
@@ -77,29 +78,17 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       "50%": { opacity: .45 },
     },
     // The views, as LessWrong's frontpage tabs.
-    // The views, then Customize at their end; on a small screen the views scroll sideways and Customize stands below them.
-    toolbar: {
-      display: "flex",
-      alignItems: "center",
-      columnGap: 8,
-      rowGap: 4,
-      flexWrap: "wrap",
-      marginBottom: 12,
-      [breakpoints.down('sm')]: {
-        flexDirection: "column",
-        alignItems: "flex-start",
-      },
-    },
+    // The views, as LessWrong's frontpage tabs; on a small screen they scroll sideways.
     tabs: {
       display: "flex",
       gap: 8,
       flexWrap: "wrap",
+      marginBottom: 6,
       [breakpoints.down('sm')]: {
         flexWrap: "nowrap",
-        alignSelf: "stretch",
         overflowX: "auto",
         scrollbarWidth: "none",
-        margin: "0 -8px",
+        margin: "0 -8px 6px",
         padding: "0 8px",
       },
     },
@@ -110,34 +99,67 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
         padding: "4px 12px",
       },
     },
-    customize: {
+    customRow: {
+      position: "relative",
+      marginBottom: 10,
+    },
+    toggleGhost: {
+      visibility: "hidden",
+    },
+    customToggle: {
       ...theme.typography.commentStyle,
-      flex: "none",
-      fontSize: 14,
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 2,
+      fontSize: 13,
+      // a tab's height, so the toggle stands level with the controls beside it
+      lineHeight: "31px",
+      padding: "0 6px 0 0",
       border: "none",
       background: "none",
-      padding: "4px 8px",
-      marginLeft: 4,
+      color: theme.palette.text.dim45,
       cursor: "pointer",
-      [breakpoints.down('sm')]: {
-        marginLeft: 0,
-        paddingLeft: 12,
-      },
-      color: theme.palette.text.dim,
-      "&:hover": {
-        color: theme.palette.text.normal,
-      },
+      transition: "color .15s ease-out",
+      "&:hover": { color: theme.palette.primary.dark },
+      // the toggle sits over the row's top-left corner, wherever the drawer is
+      "&:not($toggleGhost)": { position: "absolute", left: 0, top: 0, zIndex: 1 },
     },
-    customizeOn: {
+    customToggleOn: {
       color: theme.palette.text.normal,
+    },
+    chevron: {
+      width: 12,
+      height: 12,
+      transition: `transform .3s ${DRAWER_EASE}`,
+    },
+    chevronOpen: {
+      transform: "rotate(90deg)",
+    },
+    // The fold: rows animate between 0fr and 1fr, so the height follows the content.
+    drawer: {
+      display: "grid",
+      gridTemplateRows: "0fr",
+      opacity: 0,
+      transition: `grid-template-rows .3s ${DRAWER_EASE}, opacity .3s ${DRAWER_EASE}`,
+    },
+    drawerOpen: {
+      gridTemplateRows: "1fr",
+      opacity: 1,
+    },
+    drawerInner: {
+      minHeight: 0,
+      overflow: "hidden",
+    },
+    customClosed: {
+      display: "flex",
     },
     custom: {
       display: "flex",
       flexWrap: "wrap",
       alignItems: "center",
-      columnGap: 24,
-      rowGap: 10,
-      margin: "-2px 0 14px",
+      columnGap: 20,
+      rowGap: 8,
+      paddingBottom: 2,
     },
     controlGroup: {
       display: "flex",
