@@ -10,6 +10,7 @@ import { useHover } from '@/components/common/withHover';
 import qs from 'qs';
 import type { LibraryExhibit } from './reviewLibraryExhibits';
 import { ReviewLibraryExplore } from './ReviewLibraryExplore';
+import { bestOfLessWrongLibraryUrl } from '@/lib/library/libraryUrls';
 
 const hoverHighlight = 'var(--review-library-hover-highlight, 1)';
 
@@ -83,7 +84,7 @@ const styles = defineStyles('ReviewLibraryExhibitLink', (theme: ThemeType) => {
 
 function yearDestination(year: number) {
   if (publishedReviewYears.has(year)) {
-    return { href: `/bestoflesswrong?year=${year}&category=all#year-category-section`, label: `Best of LessWrong ${year}` };
+    return { href: bestOfLessWrongLibraryUrl(String(year)), label: `Best of LessWrong ${year}` };
   }
   const allPostsQuery = {
     after: `${year}-01-01`, before: `${year + 1}-01-01`, timeframe: 'allTime', filter: 'all', sortedBy: 'topAdjusted',

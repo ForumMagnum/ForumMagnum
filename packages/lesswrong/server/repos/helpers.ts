@@ -1,4 +1,4 @@
-import { postStatuses } from "../../lib/collections/posts/constants";
+import { postStatuses, READ_WORDS_PER_MINUTE } from "../../lib/collections/posts/constants";
 import { type ClassifiedTagFilters, filterModeToAdditiveKarmaModifier, filterModeToMultiplicativeKarmaModifier } from "@/lib/filterSettings";
 import { getPgPromiseLib } from "@/server/sqlConnection";
 
@@ -32,6 +32,17 @@ export const getViewablePostsSelector = (
     ${aliasPrefix}"postedAt" IS NOT NULL
   `;
 };
+
+/**
+ * The read time a post shows: its override if set, else from the word count of
+ * its latest contents revision (joined as `revisionsTableAlias`); at least one minute.
+ */
+export const getPostReadTimeMinutesSql = (postsTableAlias: string, revisionsTableAlias: string) => `
+  GREATEST(1, ROUND(COALESCE(
+    ${postsTableAlias}."readTimeMinutesOverride",
+    ${revisionsTableAlias}."wordCount" / ${READ_WORDS_PER_MINUTE}
+  )))
+`;
 
 export const getViewableEventsSelector = (postsTableAlias?: string) => {
   const aliasPrefix = postsTableAlias ? `${postsTableAlias}.` : "";

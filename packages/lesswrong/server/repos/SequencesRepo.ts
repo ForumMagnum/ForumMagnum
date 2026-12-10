@@ -1,9 +1,8 @@
 import AbstractRepo from "./AbstractRepo";
 import Sequences from "../../server/collections/sequences/collection";
 import keyBy from "lodash/keyBy";
-import { getViewablePostsSelector } from "./helpers";
+import { getPostReadTimeMinutesSql, getViewablePostsSelector } from "./helpers";
 import { recordPerfMetrics } from "./perfMetricWrapper";
-import { READ_WORDS_PER_MINUTE } from "@/lib/collections/posts/constants";
 
 class SequencesRepo extends AbstractRepo<"Sequences"> {
   constructor() {
@@ -130,12 +129,7 @@ class SequencesRepo extends AbstractRepo<"Sequences"> {
       -- SequencesRepo.getSequenceWordCountAndReadTime
       SELECT
         COALESCE(SUM(r."wordCount"), 0) as "totalWordCount",
-        COALESCE(SUM(
-          CASE
-            WHEN p."readTimeMinutesOverride" IS NOT NULL THEN GREATEST(1, ROUND(p."readTimeMinutesOverride"))
-            ELSE GREATEST(1, ROUND(COALESCE(r."wordCount", 0) / $(readWordsPerMinute)))
-          END
-        ), 0) as "totalReadTime"
+        COALESCE(SUM(${getPostReadTimeMinutesSql("p", "r")}), 0) as "totalReadTime"
       FROM "Sequences" s
       JOIN "Chapters" c ON c."sequenceId" = s."_id"
       CROSS JOIN UNNEST(c."postIds") AS post_id
@@ -143,10 +137,7 @@ class SequencesRepo extends AbstractRepo<"Sequences"> {
       JOIN "Revisions" r ON r."_id" = p."contents_latest"
       WHERE s."_id" = $(sequenceId)
       AND ${getViewablePostsSelector("p")}
-    `, {
-      sequenceId,
-      readWordsPerMinute: READ_WORDS_PER_MINUTE,
-    });
+    `, { sequenceId });
 
     return {
       totalWordCount: result?.totalWordCount ?? 0,

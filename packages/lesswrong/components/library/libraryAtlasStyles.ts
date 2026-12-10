@@ -1,0 +1,465 @@
+import { defineStyles } from '@/components/hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
+
+const CURVE = "cubic-bezier(.3,.7,.2,1)";
+
+// The map's cells, groups and card are drawn by libraryAtlasMap.ts, so their styles hang off the map's root by
+// plain class names. Cells are cards of the Best of LessWrong page (TopPostsPage's ImageGridPost).
+export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: ThemeType) => {
+  const white = theme.palette.text.alwaysWhite;
+  const black = theme.palette.text.alwaysBlack;
+  const card = {
+    ...theme.typography.commentStyle,
+    fontSize: 13,
+    lineHeight: "normal",
+    color: white,
+    textWrap: "balance",
+  };
+  const title = {
+    padding: "0 4px 4px",
+    textShadow: `0 0 3px ${black}, 0 0 5px ${black}, 0 0 8px ${black}`,
+    textOverflow: "ellipsis",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 6,
+    overflow: "hidden",
+    transition: "opacity .2s ease-in",
+  };
+  const author = {
+    opacity: 0,
+    textAlign: "right",
+    padding: "2px 6px 0 12px",
+    fontWeight: 600,
+    transition: "opacity .2s ease-in",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  };
+  const unread = { backdropFilter: "grayscale(.75) brightness(.6)", WebkitBackdropFilter: "grayscale(.75) brightness(.6)" };
+  const started = { backdropFilter: "grayscale(0) brightness(.6)", WebkitBackdropFilter: "grayscale(0) brightness(.6)" };
+  const uncovered = { backdropFilter: "none", WebkitBackdropFilter: "none" };
+  const scrim = `linear-gradient(0deg, ${theme.palette.greyAlpha(.36)}, transparent 60%)`;
+  return {
+    root: {
+      maxWidth: 1680,
+      margin: "0 auto",
+      padding: "8px 24px 40px",
+      [breakpoints.down('sm')]: {
+        padding: "4px 8px 40px",
+      },
+    },
+    head: {
+      display: "flex",
+      alignItems: "baseline",
+      flexWrap: "wrap",
+      columnGap: 20,
+      marginBottom: 12,
+    },
+    // As the Best of LessWrong page sets its title.
+    title: {
+      fontSize: "4.0rem",
+      fontWeight: 500,
+      [breakpoints.down('xs')]: {
+        fontSize: "3.0rem",
+      },
+    },
+    lede: {
+      maxWidth: 700,
+      marginTop: -4,
+      marginBottom: 16,
+    },
+    loading: {
+      ...theme.typography.commentStyle,
+      color: theme.palette.text.dim,
+      animation: "$pulse 1.2s ease-in-out infinite",
+    },
+    "@keyframes pulse": {
+      "50%": { opacity: .45 },
+    },
+    // The views, as LessWrong's frontpage tabs.
+    toolbar: {
+      display: "flex",
+      alignItems: "center",
+      columnGap: 8,
+      rowGap: 8,
+      flexWrap: "wrap",
+      marginBottom: 12,
+      [breakpoints.down('xs')]: {
+        flexWrap: "nowrap",
+        overflowX: "auto",
+        scrollbarWidth: "none",
+        margin: "0 -8px 12px",
+        padding: "0 8px",
+      },
+    },
+    tab: {
+      "&&": {
+        minWidth: 0,
+        flex: "none",
+        padding: "4px 12px",
+      },
+    },
+    customize: {
+      ...theme.typography.commentStyle,
+      flex: "none",
+      fontSize: 14,
+      border: "none",
+      background: "none",
+      padding: "4px 8px",
+      marginLeft: 4,
+      cursor: "pointer",
+      color: theme.palette.text.dim,
+      "&:hover": {
+        color: theme.palette.text.normal,
+      },
+    },
+    customizeOn: {
+      color: theme.palette.text.normal,
+    },
+    custom: {
+      display: "flex",
+      flexWrap: "wrap",
+      alignItems: "center",
+      columnGap: 24,
+      rowGap: 10,
+      margin: "-2px 0 14px",
+    },
+    controlGroup: {
+      display: "flex",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: 6,
+    },
+    controlLabel: {
+      ...theme.typography.commentStyle,
+      fontSize: 12,
+      fontVariant: "all-small-caps",
+      letterSpacing: ".06em",
+      color: theme.palette.text.dim45,
+      marginRight: 2,
+    },
+    crumbs: {
+      ...theme.typography.commentStyle,
+      display: "flex",
+      alignItems: "baseline",
+      flexWrap: "wrap",
+      gap: 2,
+      fontSize: 15,
+      margin: "-4px 0 12px",
+      "&[hidden]": { display: "none" },
+      "& button": {
+        border: 0,
+        background: "none",
+        padding: "2px 4px",
+        cursor: "pointer",
+        color: theme.palette.text.dim,
+        borderRadius: 3,
+        font: "inherit",
+        "&:hover": { color: theme.palette.text.normal, background: theme.palette.panelBackground.hoverHighlightGrey },
+      },
+      "& .up": { marginRight: 6 },
+      "& .sep": { color: theme.palette.text.dim40, padding: "0 1px" },
+      "& .here": {
+        color: theme.palette.text.normal,
+        padding: "2px 4px",
+        maxWidth: "46ch",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+      },
+    },
+
+    // ---------- the reading list: one row of Best of LessWrong cards ----------
+    readingList: {
+      marginBottom: 20,
+    },
+    readingListTitle: {
+      fontSize: "1.8rem",
+    },
+    readingListMeta: {
+      ...theme.typography.commentStyle,
+      display: "flex",
+      alignItems: "baseline",
+      gap: 12,
+      fontSize: 14,
+      color: theme.palette.text.dim,
+      fontVariantNumeric: "tabular-nums",
+    },
+    readToggle: {
+      ...theme.typography.commentStyle,
+      border: 0,
+      background: "none",
+      padding: 0,
+      cursor: "pointer",
+      fontSize: 14,
+      color: theme.palette.text.dim,
+      "&:hover": { color: theme.palette.text.normal },
+    },
+    readToggleOn: {
+      color: theme.palette.text.normal,
+    },
+    cards: {
+      display: "flex",
+      overflowX: "auto",
+      scrollbarWidth: "thin",
+    },
+    listCard: {
+      ...card,
+      position: "relative",
+      flex: "none",
+      width: 120,
+      height: 120,
+      background: "center / cover no-repeat",
+      cursor: "grab",
+      "&:hover $listCardBody": { background: theme.palette.leastwrong.highlightedPost, ...uncovered },
+      "&:hover $listCardAuthor": { opacity: 1 },
+      "&:hover $listCardActions, &:focus-within $listCardActions": { opacity: 1 },
+    },
+    listCardBody: {
+      position: "absolute",
+      inset: 0,
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "space-between",
+      borderRight: `1px solid ${white}`,
+      borderBottom: `1px solid ${white}`,
+      color: white,
+      ...unread,
+      transition: "background .5s ease-in-out, backdrop-filter .5s ease-in-out",
+      "&:hover": { opacity: 1, color: white },
+    },
+    listCardReading: {
+      "& $listCardBody": started,
+      // What you're reading: a bar of green along its top.
+      "&::before": { content: '""', position: "absolute", left: 0, right: 1, top: 0, height: 3, background: theme.palette.primary.main, zIndex: 2 },
+    },
+    listCardRead: {
+      "& $listCardBody": { ...uncovered, background: scrim },
+    },
+    listCardDragging: {
+      opacity: .4,
+    },
+    listCardAuthor: author,
+    listCardTitle: { ...title, WebkitLineClamp: 4 },
+    listCardActions: {
+      position: "absolute",
+      left: 0,
+      right: 1,
+      top: "38%",
+      display: "flex",
+      justifyContent: "center",
+      gap: 4,
+      zIndex: 3,
+      opacity: 0,
+      transition: "opacity .15s",
+      "& button": {
+        ...theme.typography.commentStyle,
+        fontSize: 12,
+        lineHeight: 1.5,
+        border: "1px solid rgba(255,255,255,.6)",
+        background: "rgba(0,0,0,.35)",
+        color: white,
+        borderRadius: 3,
+        padding: "1px 8px",
+        cursor: "pointer",
+        backdropFilter: "blur(3px)",
+        "&:hover": { background: "rgba(0,0,0,.6)" },
+        "&:active": { transform: "scale(.96)" },
+      },
+      [breakpoints.down('sm')]: { opacity: 1 },
+    },
+    ghost: {
+      position: "fixed",
+      zIndex: 100,
+      pointerEvents: "none",
+      transformOrigin: "0 0",
+      boxShadow: theme.palette.boxShadow.notificationsDrawer,
+    },
+
+    // ---------- the map, full width; the card floats over it ----------
+    atlas: {
+      position: "relative",
+    },
+    map: {
+      position: "relative",
+      height: "clamp(540px, calc(100vh - 150px), 860px)",
+      overflow: "hidden",
+      overflowX: "auto",
+      scrollbarWidth: "thin",
+      background: theme.palette.background.default,
+      outline: "none",
+      touchAction: "manipulation",
+      userSelect: "none",
+      [breakpoints.down('sm')]: {
+        height: "max(380px, calc(100svh - 240px))",
+      },
+
+      "& .layer": { position: "absolute", inset: 0, transformOrigin: "0 0", willChange: "transform, opacity" },
+      "& .layer.fresh .lab, & .layer.fresh .gh > *": { opacity: 0 },
+      "& .layer .lab, & .layer .gh > *": { transition: "opacity .25s ease .05s" },
+
+      "& .cell, & .group": { position: "absolute", overflow: "hidden", boxSizing: "border-box", transition: "opacity .45s ease" },
+      "& .morphing .cell, & .morphing .group": {
+        transition: `left .65s ${CURVE}, top .65s ${CURVE}, width .65s ${CURVE}, height .65s ${CURVE}, opacity .45s`,
+      },
+
+      // A section's picture, and the hovered work's fading in over it, as on the Best of LessWrong page.
+      "& .art": { position: "absolute", inset: 0, background: "center / cover no-repeat", pointerEvents: "none", transition: "opacity .55s ease" },
+      "& .art.hov": { opacity: 0 },
+      "& .stage.hovering > .art.hov": { opacity: 1 },
+      "& .stage.hovering > .art.rest, & .stage.hovering > .art.echo": { opacity: 0 },
+      "& .art.echo": { bottom: "auto" },
+      "& .group > .art": { top: 30 },
+      "& .group": { background: "color-mix(in srgb, var(--hue) 75%, #1d1914)" },
+
+      // A section's title on the page's paper, as the Best of LessWrong sets its section titles; it opens the section in place.
+      "& .ghw": { position: "absolute", left: 0, right: 0, top: 0, height: 30, zIndex: 2, background: theme.palette.background.default, borderRight: `1px solid ${white}` },
+      "& .gh": {
+        display: "flex", alignItems: "center", gap: 8, padding: "0 6px", height: 30, whiteSpace: "nowrap", overflow: "hidden", cursor: "pointer",
+        color: theme.palette.text.normal, transition: "background .2s ease-in",
+      },
+      "& .gh:hover, & .group.hot .gh": { background: theme.palette.leastwrong.imageGridHeader },
+      "& .group.open .gh": { background: theme.palette.leastwrong.imageGridHeaderHighlighted },
+      "& .gn": { ...theme.typography.headerStyle, fontSize: 20, lineHeight: 1, overflow: "hidden", textOverflow: "ellipsis" },
+      // The Best of LessWrong's toggle: a + while the section is under the pointer, turned to × while it is open.
+      "& .tog": {
+        ...theme.typography.commentStyle, marginLeft: "auto", flex: "none", fontSize: 24, lineHeight: 1, opacity: 0, padding: "0 4px",
+        transform: "rotate(0deg)", transition: "opacity .2s, transform .2s ease-in .5s",
+      },
+      "& .gh:hover .tog, & .group.hot .tog": { opacity: 1 },
+      "& .group.open .tog": { opacity: 1, transform: "rotate(45deg)", transitionDelay: "0s" },
+      // The folded sections: their titles standing on end.
+      "& .group.strip": { cursor: "pointer", background: theme.palette.background.default },
+      "& .group.strip .ghw": { height: "100%", borderLeft: `1px solid ${white}` },
+      "& .group.strip .gh": { writingMode: "vertical-rl", transform: "rotate(180deg)", height: "100%", width: "100%", padding: "12px 0", justifyContent: "flex-end", lineHeight: 1 },
+      "& .group.strip .gn": { fontSize: 24 },
+      "& .group.bar": { cursor: "pointer", background: theme.palette.background.default },
+      "& .group.bar .ghw": { borderBottom: `1px solid ${white}` },
+
+      // Read and unread as the Best of LessWrong has them: what you haven't read lies grey and dark under its card;
+      // what you've started gets its colours back; what you've read is uncovered, with the page's scrim at its foot.
+      "& .cell": {
+        ...card, display: "block", cursor: "pointer", zIndex: 1, borderRight: `1px solid ${white}`, borderBottom: `1px solid ${white}`,
+        background: "none", ...unread, transition: "background .5s ease-in-out, backdrop-filter .5s ease-in-out, opacity .45s",
+        "&:hover": { opacity: 1, color: white },
+      },
+      "& .cell.reading": started,
+      "& .cell.read": { ...uncovered, background: scrim },
+      "& .cell .lab": { position: "relative", zIndex: 1, pointerEvents: "none", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between" },
+      "& .cell .t": title,
+      "& .cell .au": author,
+      "& .cell:hover .au": { opacity: 1 },
+      "& .cell.dim:not(.read)": started,
+      "& .cell:hover, & .cell.sel, & .cell.hl": { background: theme.palette.leastwrong.highlightedPost, ...uncovered },
+      "& .cell.hl": { boxShadow: `inset 0 0 0 2px ${white}` },
+      // "N more": the Best of LessWrong's Show All square.
+      "& .cell.k-more": { background: theme.palette.greyAlpha(.5) },
+      "& .cell.k-more:hover": { background: theme.palette.greyAlpha(.6) },
+      "& .cell .lab.more": { justifyContent: "center", alignItems: "center", textAlign: "center", padding: 4 },
+
+      // + on a card: glass in its top left corner, shown on hover.
+      "& .add": {
+        position: "absolute", top: 4, left: 4, zIndex: 3, width: 22, height: 22, borderRadius: "50%", padding: 0, display: "grid", placeItems: "center",
+        cursor: "pointer", ...theme.typography.commentStyle, fontSize: 16, lineHeight: 1, opacity: 0, color: white,
+        background: "rgba(0,0,0,.25)", border: "1px solid rgba(255,255,255,.6)", backdropFilter: "blur(3px)",
+        transition: "opacity .15s, background .15s",
+        // a 40px hit area around the 22px glass
+        "&::after": { content: '""', position: "absolute", inset: -9 },
+      },
+      "& .add:hover": { background: "rgba(0,0,0,.5)" },
+      "& .add.on": { fontSize: 12 },
+      "& .cell:hover .add, & .add.on": { opacity: 1 },
+      "& .add.on:not(:hover)": { opacity: .75 },
+      // On touch, a tap opens the card with its "+ Reading list"; only the ✓ of what is listed stays on the map.
+      "@media (hover: none)": { "& .add:not(.on)": { display: "none" } },
+    },
+
+    // ---------- the card: what's under the pointer ----------
+    panel: {
+      position: "fixed", left: 0, top: 0, width: 300, zIndex: theme.zIndexes.lwPopper, background: theme.palette.panelBackground.default,
+      borderRadius: 2, boxShadow: theme.palette.boxShadow.lwCard, overflow: "hidden", pointerEvents: "none", opacity: 0, transition: "opacity .15s",
+      "&.show": { opacity: 1 },
+      "&.sel": { pointerEvents: "auto" },
+      "& .grab": { display: "none" },
+      "& .p-img": { width: "100%", aspectRatio: "16 / 8", background: `${theme.palette.grey[200]} center / cover` },
+      "& .p-body": { padding: "12px 16px 16px" },
+      "& .p-kind": {
+        ...theme.typography.commentStyle, fontSize: 12, lineHeight: 1.2, fontVariant: "all-small-caps", letterSpacing: ".06em",
+        color: theme.palette.text.dim, marginBottom: 4,
+      },
+      "& .p-title": { ...theme.typography.headerStyle, fontSize: 23, lineHeight: 1.15, fontWeight: 400, margin: "0 0 6px", textWrap: "balance" },
+      "& .p-au": { ...theme.typography.commentStyle, fontSize: 15, lineHeight: 1.35, marginBottom: 3 },
+      "& .p-by": { ...theme.typography.commentStyle, fontSize: 14, lineHeight: 1.35, color: theme.palette.text.dim, fontVariantNumeric: "tabular-nums" },
+      "& .p-desc": {
+        ...theme.typography.postStyle, fontSize: 15, lineHeight: 1.45, margin: "10px 0 0", display: "-webkit-box", WebkitBoxOrient: "vertical",
+        WebkitLineClamp: 4, overflow: "hidden", textWrap: "pretty",
+      },
+      "& .p-actions": { display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 },
+      "& .btn": {
+        ...theme.typography.commentStyle, fontSize: 14, lineHeight: 1, padding: "9px 13px", borderRadius: 3, border: "none",
+        background: theme.palette.panelBackground.hoverHighlightGrey, cursor: "pointer", color: theme.palette.text.normal,
+        display: "inline-flex", gap: 6, alignItems: "center", transition: "background .15s",
+        "&:hover": { opacity: 1, background: theme.palette.greyAlpha(.15) },
+        "&:active": { transform: "scale(.96)" },
+      },
+      "& .btn.primary": { background: theme.palette.primary.main, color: theme.palette.text.alwaysWhite, "&:hover": { background: theme.palette.primary.dark } },
+      "& .btn.qbtn.on": { color: theme.palette.primary.dark },
+      [breakpoints.down('sm')]: {
+        // the card is a sheet from the bottom, for what was tapped
+        left: 0, right: 0, bottom: 0, top: "auto", width: "auto", maxHeight: "62svh", overflow: "auto", borderRadius: "10px 10px 0 0",
+        transform: "translateY(105%)", opacity: 1, transition: `transform .3s ${CURVE}`,
+        "&.show.sel": { transform: "none" },
+        "& .grab": { display: "block", width: "100%", height: 22, border: 0, background: "none", cursor: "pointer", position: "sticky", top: 0, zIndex: 1 },
+        "& .grab::before": { content: '""', display: "block", width: 38, height: 4, borderRadius: 2, background: theme.palette.greyAlpha(.18), margin: "8px auto" },
+        "& .p-img": { aspectRatio: "16 / 6" },
+      },
+    },
+
+    // ---------- the list under the map: rows as LessWrong's post and sequence lists have them ----------
+    list: {
+      marginTop: 28,
+      maxWidth: 900,
+      "& .lgroup + .lgroup": { marginTop: 26 },
+      "& .lh": { display: "flex", alignItems: "baseline", gap: 10, margin: "0 0 8px", fontWeight: 400 },
+      "& .lh button, & .lh-name": {
+        ...theme.typography.headerStyle, fontSize: 24, lineHeight: 1.2, border: 0, background: "none", padding: 0,
+        color: theme.palette.text.normal, cursor: "pointer", textAlign: "left",
+      },
+      "& .lh button:hover": { textDecoration: "underline", textUnderlineOffset: "4px", textDecorationThickness: "1px" },
+      "& .lh span:last-child": { ...theme.typography.commentStyle, fontSize: 14, color: theme.palette.text.dim },
+      "& .lrows": { background: theme.palette.panelBackground.default, boxShadow: theme.palette.boxShadow.default, borderRadius: 2 },
+      "& .li": {
+        display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "8px 12px", border: 0,
+        borderBottom: `2px solid ${theme.palette.greyAlpha(.05)}`, background: "none", textAlign: "left", cursor: "pointer",
+        color: theme.palette.text.normal, font: "inherit",
+      },
+      "& .li:last-child": { borderBottom: 0 },
+      "& .li:hover": { background: theme.palette.panelBackground.postsItemHover, opacity: 1 },
+      "& .li-karma": { ...theme.typography.commentStyle, flex: "none", width: 34, textAlign: "center", fontSize: 15, color: theme.palette.text.dim, fontVariantNumeric: "tabular-nums" },
+      "& .li-title": { ...theme.typography.postStyle, flex: 1, minWidth: 0, fontSize: 17, lineHeight: 1.3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+      "& .li-star": { color: theme.palette.review.winner, marginRight: 5, fontSize: 14 },
+      "& .li-meta": {
+        ...theme.typography.commentStyle, flex: "none", maxWidth: "45%", fontSize: 14, lineHeight: 1.3, color: theme.palette.text.dim,
+        whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+      },
+      "& .li-work": { padding: "8px 12px 8px 8px" },
+      "& .li-img": {
+        flex: "none", width: 96, height: 54, borderRadius: 2, background: `${theme.palette.grey[200]} center / cover`,
+        outline: `1px solid ${theme.palette.greyAlpha(.08)}`, outlineOffset: -1,
+      },
+      "& .li-main": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 },
+      "& .li-work .li-title": { ...theme.typography.headerStyle, fontSize: 19, lineHeight: 1.2 },
+      "& .li-work .li-meta": { maxWidth: "none" },
+      "& .lmore": {
+        ...theme.typography.commentStyle, marginTop: 8, border: 0, background: "none", padding: "4px 0", fontSize: 14,
+        color: theme.palette.primary.dark, cursor: "pointer",
+        "&:hover": { textDecoration: "underline", textUnderlineOffset: "3px" },
+      },
+      [breakpoints.down('sm')]: {
+        "& .li-meta": { display: "none" },
+        "& .li-work .li-meta": { display: "block", whiteSpace: "normal" },
+        "& .li-img": { width: 72, height: 44 },
+      },
+    },
+  };
+});

@@ -421,6 +421,21 @@ export const routeTrie = {
           },
           "hasRoute": true
         },
+        "library": {
+          "staticChildren": {
+            "posts": {
+              "hasRoute": true
+            },
+            "read": {
+              "hasRoute": true
+            }
+          },
+          "lowerCase": {
+            "posts": "posts",
+            "read": "read"
+          },
+          "hasRoute": true
+        },
         "llmRuns": {
           "staticChildren": {
             "run": {
@@ -675,6 +690,7 @@ export const routeTrie = {
         "health": "health",
         "homedesignchat": "homeDesignChat",
         "homedesigns": "homeDesigns",
+        "library": "library",
         "llmruns": "llmRuns",
         "mathimage": "mathImage",
         "mcp": "mcp",

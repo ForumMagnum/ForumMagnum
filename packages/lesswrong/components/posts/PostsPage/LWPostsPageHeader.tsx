@@ -36,6 +36,7 @@ import { getNarrationPlayerMediaQueries } from '@/components/narration/narration
 import { NARRATION_PLAYER_FLOATING_MARGIN } from '@/components/narration/narrationPlayerStyles';
 import type { NarrationPlayerPeekButtonHandlers } from '@/components/narration/useNarrationPlayerPeek';
 import { breakpoints } from '@/lib/breakpoints';
+import { bestOfLessWrongLibraryUrl } from '@/lib/library/libraryUrls';
 
 export const LW_POST_PAGE_PADDING = 110;
 
@@ -304,7 +305,7 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
         <PostsTopSequencesNav post={post} blackText={showSplashPageHeader}/>
       </div>}
     </AnalyticsContext>
-    {showSplashPageHeader && !('sequence' in post && !!post.sequence) && <Link to={`/bestoflesswrong?year=${reviewYear}&category=all`} className={classes.bestOfLessWrong}>
+    {showSplashPageHeader && !('sequence' in post && !!post.sequence) && <Link to={bestOfLessWrongLibraryUrl(String(reviewYear))} className={classes.bestOfLessWrong}>
       Best of LessWrong {reviewYear}
     </Link>}
     <div>

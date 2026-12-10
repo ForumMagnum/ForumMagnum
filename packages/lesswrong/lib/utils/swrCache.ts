@@ -40,9 +40,12 @@ export class SwrCache<T, Args extends any[]> {
       return this.value!;
     } else {
       this.pendingValue = this.generate(...args);
-      this.value = await this.pendingValue;
+      try {
+        this.value = await this.pendingValue;
+      } finally {
+        this.pendingValue = null;
+      }
     }
-    this.pendingValue = null;
     this.lastUpdatedAt = new Date().getTime();
   }
 }
