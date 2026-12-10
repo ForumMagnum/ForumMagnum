@@ -60,6 +60,15 @@ export interface AtlasMapHandle {
   destroy: () => void
 }
 
+/**
+ * A Cloudinary picture as an unread card shows it: mostly grey and darkened (CSS's grayscale(.75) brightness(.6)), made
+ * by Cloudinary, so no card needs a filter of its own (a hundred backdrop filters, recomputed on every frame of a move or
+ * a hover, made the map stutter). Elsewhere: null, and the picture takes a CSS filter instead.
+ */
+const unreadArt = (url: string) => url.includes("/image/upload/")
+  ? url.replace("/image/upload/", "/image/upload/e_saturation:-75/e_colorize:40,co_black/") : null;
+const naturalSizes = new Map<string, { w: number, h: number } | "loading">();
+
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const hrs = (min: number) => min < 60 ? `${Math.round(min)} min` : min < 600 ? `${(min / 60).toFixed(1)} h` : `${Math.round(min / 60).toLocaleString("en")} h`;
 const plural = (n: number, w: string) => `${n.toLocaleString("en")} ${w}${n === 1 ? "" : "s"}`;
@@ -83,7 +92,8 @@ const LIST_STEP = 40, LIST_TOP = 6;
 const ON_LIST: Record<ListStage, string> = { queue: "✓ On your list", reading: "✓ Reading", read: "✓ Read" };
 
 interface Placed { node: AtlasNode, rect: Rect, role: "group" | "cell", strip?: boolean, bar?: boolean, open?: boolean }
-type Layer = HTMLDivElement & { _els?: Map<string, HTMLElement>, _rects?: Map<string, Rect>, _mt?: ReturnType<typeof setTimeout> };
+interface Slice { el: HTMLElement, r: Rect, box: Rect | null, url: string | null }
+type Layer = HTMLDivElement & { _els?: Map<string, HTMLElement>, _rects?: Map<string, Rect>, _slices?: Slice[], _mt?: ReturnType<typeof setTimeout> };
 
 export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: AtlasElements, cb: AtlasCallbacks): AtlasMapHandle {
   const { map, panel, crumbs, list: listEl } = els;
@@ -365,8 +375,11 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   // the Best of LessWrong's grids repeat theirs; so the picture behind the first page never moves.
   function setStageArt(el: HTMLElement, url: string | null, pageH = 0, total = 0) {
     const a = el.querySelector<HTMLElement>(":scope > .art.rest");
-    const want = url ? `url("${url}")` : "";
+    el.dataset.art = url ?? "";
+    const unread = url ? unreadArt(url) : null;
+    const want = url ? `url("${unread ?? url}")` : "";
     if (a && a.style.backgroundImage !== want) a.style.backgroundImage = want;
+    a?.classList.toggle("filtered", !!url && !unread);
     el.querySelectorAll(":scope > .art.echo").forEach(e => e.remove());
     if (!a) return;
     const grown = !!url && pageH > 0 && total > pageH + 1;
@@ -374,10 +387,38 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     if (!grown) return;
     const top = a.offsetTop;
     for (let k = 1; k * pageH < total; k++)
-      a.insertAdjacentHTML("afterend", `<div class="art echo" style="top:${top + (k * pageH)}px;height:${pageH}px;background-image:${want.replace(/"/g, "'")}${k % 2 ? ";transform:scaleY(-1)" : ""}"></div>`);
+      a.insertAdjacentHTML("afterend", `<div class="art echo${unread ? "" : " filtered"}" style="top:${top + (k * pageH)}px;height:${pageH}px;background-image:${want.replace(/"/g, "'")}${k % 2 ? ";transform:scaleY(-1)" : ""}"></div>`);
   }
 
   let layer: Layer | null = null, busy = false;
+
+  // A read card shows its own piece of its section's bright picture, placed so it lines up with the dark one under the
+  // other cards (the picture is laid out as `cover`, so its natural size says where each piece lies).
+  function sliceArt(target: Layer) {
+    for (const { el, r, box, url } of target._slices ?? []) {
+      const size = url ? naturalOf(url, () => sliceArt(target)) : null;
+      if (!size || !box || !url) {
+        el.style.removeProperty("--art");
+        continue;
+      }
+      const k = Math.max(box.w / size.w, box.h / size.h), w = size.w * k, h = size.h * k;
+      el.style.setProperty("--art", `url("${url}")`);
+      el.style.setProperty("--art-size", `${w}px ${h}px`);
+      el.style.setProperty("--art-pos", `${box.x + ((box.w - w) / 2) - r.x}px ${box.y + ((box.h - h) / 2) - r.y}px`);
+    }
+  }
+  function naturalOf(url: string, then: () => void) {
+    const known = naturalSizes.get(url);
+    if (known && known !== "loading") return known;
+    if (!known) {
+      naturalSizes.set(url, "loading");
+      const img = new Image();
+      img.onload = () => { naturalSizes.set(url, { w: img.naturalWidth, h: img.naturalHeight }); if (!destroyed) then(); };
+      img.onerror = () => naturalSizes.delete(url);
+      img.src = url;
+    }
+    return null;
+  }
   function paint(target: Layer, f: AtlasNode, { morph = false, enter = false } = {}) {
     vals = new Map();
     const W = map.clientWidth;
@@ -398,7 +439,9 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
       if (!target.querySelector(":scope > .art")) target.insertAdjacentHTML("afterbegin", `<div class="art rest"></div><div class="art hov"></div>`);
       setStageArt(target, stageArt(f), pageH, height);
     } else target.querySelectorAll(":scope > .art").forEach(a => a.remove());
-    if (morph) { target.classList.add("morphing"); clearTimeout(target._mt); target._mt = setTimeout(() => target.classList.remove("morphing"), 750); }
+    if (morph) {
+      target.classList.add("morphing"); clearTimeout(target._mt); target._mt = setTimeout(() => target.classList.remove("morphing"), 750);
+    }
     let i = 0;
     for (const it of items) {
       const { node: n, rect: r } = it;
@@ -441,6 +484,16 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
       if (morph) { el.style.opacity = "0"; el.style.pointerEvents = "none"; setTimeout(() => el.remove(), 450); } else el.remove();
     }
     target._els = next;
+    // Where each card's stage picture lies: the zoomed-in view's, or its section's under the heading (one page tall
+    // when pages have grown below it).
+    target._slices = items.filter(it => it.role === "cell").map(it => {
+      const el = next.get("cell:" + it.node.id)!, r = it.rect;
+      if (staged) return { el, r, box: { x: 0, y: 0, w: W, h: pageH && height > pageH + 1 ? pageH : height }, url: target.dataset.art || null };
+      const g = groupOf(it.node), gr = g && target._rects!.get(g.id), gEl = g && next.get("group:" + g.id);
+      const grown = !!g && g.id === state.expanded && !!pageH && gr && gr.h - HEAD > pageH + 1;
+      return { el, r, box: gr ? { x: gr.x, y: gr.y + HEAD, w: gr.w, h: grown ? pageH! : gr.h - HEAD } : null, url: gEl?.dataset.art || null };
+    });
+    sliceArt(target);
   }
 
   // ---------- the Best of LessWrong hover: a stage's art turns into the hovered work's ----------
@@ -455,7 +508,8 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     if (hovStage && hovStage !== stage) hovStage.classList.remove("hovering");
     hovStage = stage;
     if (!stage || !n) return;
-    const url = ownArt(n), hov = stage.querySelector<HTMLElement>(":scope > .art.hov");
+    // The card's own picture, or else its section's, bright: the section lights up under the pointer either way.
+    const url = ownArt(n) || stage.dataset.art || null, hov = stage.querySelector<HTMLElement>(":scope > .art.hov");
     if (!url || !hov) { stage.classList.remove("hovering"); return; }
     const want = `url("${url}")`;
     if (hov.style.backgroundImage === want) { stage.classList.add("hovering"); return; }

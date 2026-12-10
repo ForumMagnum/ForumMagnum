@@ -40,6 +40,8 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
   const started = { backdropFilter: "grayscale(0) brightness(.6)", WebkitBackdropFilter: "grayscale(0) brightness(.6)" };
   const uncovered = { backdropFilter: "none", WebkitBackdropFilter: "none" };
   const scrim = `linear-gradient(0deg, ${theme.palette.greyAlpha(.36)}, transparent 60%)`;
+  // brightness(.6), as a layer of black
+  const darken = "rgba(0,0,0,.4)";
   return {
     root: {
       maxWidth: 1680,
@@ -337,7 +339,7 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
 
       "& .cell, & .group": { position: "absolute", overflow: "hidden", boxSizing: "border-box", transition: "opacity .45s ease" },
       "& .morphing .cell, & .morphing .group": {
-        transition: `left .65s ${CURVE}, top .65s ${CURVE}, width .65s ${CURVE}, height .65s ${CURVE}, opacity .45s`,
+        transition: `left .65s ${CURVE}, top .65s ${CURVE}, width .65s ${CURVE}, height .65s ${CURVE}, background-position .65s ${CURVE}, opacity .45s`,
       },
 
       // A section's picture, and the hovered work's fading in over it, as on the Best of LessWrong page.
@@ -346,6 +348,8 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       "& .stage.hovering > .art.hov": { opacity: 1 },
       "& .stage.hovering > .art.rest, & .stage.hovering > .art.echo": { opacity: 0 },
       "& .art.echo": { bottom: "auto" },
+      // A picture Cloudinary can't darken (libraryAtlasMap's unreadArt) is darkened here.
+      "& .art.filtered": { filter: "grayscale(.75) brightness(.6)" },
       "& .group > .art": { top: 30 },
       "& .group": { background: "color-mix(in srgb, var(--hue) 75%, #1d1914)" },
 
@@ -373,25 +377,39 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       "& .group.bar": { cursor: "pointer", background: theme.palette.background.default },
       "& .group.bar .ghw": { borderBottom: `2px solid ${white}` },
 
-      // Read and unread as the Best of LessWrong has them: what you haven't read lies grey and dark under its card;
-      // what you've started gets its colours back; what you've read is uncovered, with the page's scrim at its foot.
+      // Read and unread as the Best of LessWrong has them: what you haven't read lies grey and dark under its card (the
+      // section's darkened picture shows through); what you've started gets its colours back, still dark; what you've
+      // read is bright, with the page's scrim at its foot. Those two show their own piece of the bright picture (--art,
+      // set by libraryAtlasMap's sliceArt). No filters: only colours and opacity change, which stays smooth.
       "& .cell": {
         ...card, display: "block", cursor: "pointer", zIndex: 1, borderRight: `2px solid ${white}`, borderBottom: `2px solid ${white}`,
-        background: "none", ...unread, transition: "background .5s ease-in-out, backdrop-filter .5s ease-in-out, opacity .45s",
+        backgroundColor: "transparent", backgroundRepeat: "no-repeat",
+        transition: "background-color .5s ease-in-out, opacity .45s",
         "&:hover": { opacity: 1, color: white },
       },
-      "& .cell.reading": started,
-      "& .cell.read": { ...uncovered, background: scrim },
+      "& .cell.reading": {
+        backgroundImage: `linear-gradient(${darken}, ${darken}), var(--art, none)`,
+        backgroundSize: "auto, var(--art-size, auto)",
+        backgroundPosition: "0 0, var(--art-pos, 0 0)",
+      },
+      "& .cell.read": {
+        backgroundImage: `${scrim}, var(--art, none)`,
+        backgroundSize: "auto, var(--art-size, auto)",
+        backgroundPosition: "0 0, var(--art-pos, 0 0)",
+      },
       "& .cell .lab": { position: "relative", zIndex: 1, pointerEvents: "none", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between" },
       "& .cell .t": title,
       "& .cell .au": author,
       "& .cell:hover .au": { opacity: 1 },
-      "& .cell.dim:not(.read)": started,
-      "& .cell:hover, & .cell.sel, & .cell.hl": { background: theme.palette.leastwrong.highlightedPost, ...uncovered },
+      // A section under the pointer shows its bright picture: its other cards darken over it, keeping their colours, and
+      // the read ones show it through, with their scrim.
+      "& .cell.dim:not(.read)": { backgroundImage: "none", backgroundColor: darken },
+      "& .cell.dim.read": { backgroundImage: scrim },
+      "& .cell:hover, & .cell.sel, & .cell.hl": { backgroundImage: "none", backgroundColor: theme.palette.leastwrong.highlightedPost },
       "& .cell.hl": { boxShadow: `inset 0 0 0 2px ${white}` },
       // "N more": the Best of LessWrong's Show All square.
-      "& .cell.k-more": { background: theme.palette.greyAlpha(.5) },
-      "& .cell.k-more:hover": { background: theme.palette.greyAlpha(.6) },
+      "& .cell.k-more": { backgroundColor: theme.palette.greyAlpha(.5) },
+      "& .cell.k-more:hover": { backgroundColor: theme.palette.greyAlpha(.6) },
       "& .cell .lab.more": { justifyContent: "center", alignItems: "center", textAlign: "center", padding: 4 },
 
       // + on a card: glass in its top left corner, shown on hover.
