@@ -56,9 +56,9 @@ const emailGlobalCss = (forumType: ForumTypeString) => `
   .yshortcuts a {border-bottom: none !important;}
 
   /* Constrain email width for small screens. Gmail and Outlook.com ignore
-     attribute selectors like table[class="container"], so these use classes. */
+     attribute selectors like table[class="email-container"], so these use classes. */
   @media screen and (max-width: 600px) {
-    .container {
+    .email-container {
       width: 95% !important;
     }
     .wrapper{
