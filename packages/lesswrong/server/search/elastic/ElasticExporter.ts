@@ -169,7 +169,7 @@ export class ElasticExporter {
         const {completed, error, response} = await client.tasks.get({task_id: String(taskId)});
         const failures = response?.failures ?? [];
         if (error || failures.length) {
-          throw new Error(`Reindex into ${newIndexName} failed: ${JSON.stringify(error ?? failures.slice(0, 10))}`);
+          throw new Error(`Reindex task ${taskId} into ${newIndexName} failed with ${failures.length} failures: ${JSON.stringify(error ?? failures.slice(0, 10))}`);
         }
         if (completed) break;
         await sleep(5000);
@@ -250,9 +250,9 @@ export class ElasticExporter {
     for (const id of writtenIds) await this.updateDocument(collectionName, id);
     console.log(`Re-exported ${writtenIds.length} documents`);
 
-    console.log(`Deleting documents whose rows are gone`);
     await client.indices.refresh({index: newIndexName});
     const collection = getCollection(collectionName) as SearchIndexedCollection;
+    let deleted = 0;
     for await (const page of client.helpers.scrollSearch({index: newIndexName, _source: false, size: 1000, query: {match_all: {}}})) {
       const documentIds = page.body.hits.hits.map(hit => hit._id);
       const rowIds = new Set((await collection.find({_id: {$in: documentIds}}, {}, {_id: 1}).fetch()).map(row => row._id));
@@ -263,7 +263,9 @@ export class ElasticExporter {
         const failed = items.filter(item => item.delete?.error).slice(0, 10);
         throw new Error(`Deleting documents without rows from ${newIndexName} failed: ${JSON.stringify(failed)}`);
       }
+      deleted += missingIds.length;
     }
+    console.log(`Deleted ${deleted} documents whose rows are gone`);
   }
 
   async deleteIndex(collectionName: SearchIndexCollectionName) {

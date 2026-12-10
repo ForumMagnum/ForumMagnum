@@ -107,7 +107,7 @@ class ElasticService {
     const lookup = compilePersonLookup(search);
     if (!lookup) return undefined;
     const candidates = await this.client.completeSearch<PersonCandidate>(lookup);
-    return resolvePersonSearch(search, candidates.hits.hits.flatMap(hit => hit._source ?? []));
+    return resolvePersonSearch(search, candidates.hits.hits.flatMap(hit => hit._source ? [hit._source] : []));
   }
 
   private async searchWithCachedRanking(key: string, request: SearchRequest): Promise<HitsOnlySearchResponse> {

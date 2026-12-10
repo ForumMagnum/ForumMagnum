@@ -66,7 +66,7 @@ interface NamedCandidate {
 
 interface SpanMatch {
   start: number;
-  index: number;
+  candidateRank: number;
   userId: string;
   confidence: PersonConfidence;
   rule: number;
@@ -78,6 +78,7 @@ function candidateNames({displayName, slug, username}: PersonCandidate): Candida
 }
 
 const isActive = ({karma, commentCount}: PersonCandidate) => (karma ?? 0) >= activeKarma || (commentCount ?? 0) >= activeComments;
+const activeAccounts: QueryDslQueryContainer = {bool: {should: [{range: {karma: {gte: activeKarma}}}, {range: {commentCount: {gte: activeComments}}}]}};
 const isStrongFirstName = (span: string[], {displayName}: CandidateNames) =>
   span.length === 1 && span[0].length >= 4 && displayName.length > 1 && span[0] === displayName[0];
 const isNameWord = (token: string, {all}: CandidateNames) => all.flat().includes(token);
@@ -125,9 +126,9 @@ function spanConfidence(span: string[], wholeQuery: boolean, {candidate, names}:
 
 function spanMatches(tokens: string[], start: number, length: number, named: NamedCandidate[]): SpanMatch[] {
   const span = tokens.slice(start, start + length);
-  return named.flatMap((candidate, index) => {
+  return named.flatMap((candidate, candidateRank) => {
     const match = spanConfidence(span, length === tokens.length, candidate);
-    return match ? [{start, index, userId: candidate.candidate.objectID, ...match}] : [];
+    return match ? [{start, candidateRank, userId: candidate.candidate.objectID, ...match}] : [];
   });
 }
 
@@ -136,7 +137,7 @@ export function resolvePersonSearch(search: string, candidates: PersonCandidate[
   const named = candidates.map(candidate => ({candidate, names: candidateNames(candidate)}));
   for (let length = tokens.length; length > 0; length--) {
     const matches = Array.from({length: tokens.length - length + 1}, (_, start) => spanMatches(tokens, start, length, named)).flat();
-    const [best] = orderBy(matches, [({confidence}) => confidenceRank[confidence], "index", "rule", "start"], ["desc", "asc", "asc", "asc"]);
+    const [best] = orderBy(matches, [({confidence}) => confidenceRank[confidence], "candidateRank", "rule", "start"], ["desc", "asc", "asc", "asc"]);
     if (best) return {
       candidates: matches.filter(({start}) => start === best.start).map(({userId, confidence}) => ({userId, confidence})),
       topic: [...tokens.slice(0, best.start), ...tokens.slice(best.start + length)].join(" "),
@@ -188,10 +189,7 @@ export function compilePersonLookup(search: string): SearchRequest | undefined {
         ...[...exactLookupValues(search, tokens)].flatMap(value => ["displayName.sort", "slug.sort", "username.keyword"].map(field => ({
           term: {[field]: {value, case_insensitive: true, boost: 100}},
         }))),
-        ...amongAccounts(
-          {bool: {should: [{range: {karma: {gte: activeKarma}}}, {range: {commentCount: {gte: activeComments}}}]}},
-          fragmentTokens.filter(token => token.length >= 3).flatMap(nameFragmentClauses),
-        ),
+        ...amongAccounts(activeAccounts, fragmentTokens.filter(token => token.length >= 3).flatMap(nameFragmentClauses)),
         ...amongAccounts({range: {karma: {gte: prominentKarma}}}, [
           ...(anchor.length === 4 ? namePrefixes(anchor) : []),
           ...tokens.filter(token => token.length >= 4).flatMap(namePrefixes),

@@ -86,7 +86,7 @@ const minimumShouldMatch = (search: string) => contentTokens(search).length >= 5
 const fuzzy = {fuzziness: 1, prefix_length: 2, max_expansions: 10};
 const orCompound = (query: Query, compound?: Query): Query => compound ? {dis_max: {queries: [query, compound]}} : query;
 
-export const searchIndexName = (collectionName: SearchIndexCollectionName) => collectionName.toLowerCase();
+const searchIndexName = (collectionName: SearchIndexCollectionName) => collectionName.toLowerCase();
 
 function compileAuthorshipQuery(collectionName: SearchIndexCollectionName, ids: string[]): Query | undefined {
   if (collectionName === "Comments") return {terms: {userId: ids}};
@@ -240,7 +240,16 @@ function wantsUpcomingEvents(search: string, {events, publishedAfter, publishedB
   return /\b(?:meetups?|meetings?|events?|upcoming)\b/i.test(search) || events === "only";
 }
 
-function popularityFunctions(collectionName: SearchIndexCollectionName, config: IndexConfig, search: string, titleWord: boolean, profiles: Query | undefined, eventIntent: boolean): ScoreFunction[] {
+interface PopularityInput {
+  collectionName: SearchIndexCollectionName;
+  config: IndexConfig;
+  search: string;
+  titleWord: boolean;
+  profiles?: Query;
+  eventIntent: boolean;
+}
+
+function popularityFunctions({collectionName, config, search, titleWord, profiles, eventIntent}: PopularityInput): ScoreFunction[] {
   const {popularity} = weights;
   const isUsers = collectionName === "Users";
   const params = {
@@ -327,7 +336,7 @@ function compileInterpretation({collectionName, config, reading, person, recall,
       ...identities,
       ...(tokenCount ? titleFunctions(collectionName, config, search, tokenCount) : []),
       ...(collectionName === "Posts" || collectionName === "Sequences" ? [{weight: weights.curated, filter: {term: {curated: true}}}] : []),
-      ...popularityFunctions(collectionName, config, search, tokenCount === 1, profiles, eventIntent),
+      ...popularityFunctions({collectionName, config, search, titleWord: tokenCount === 1, profiles, eventIntent}),
     ],
     score_mode: "sum", boost_mode: "sum",
   }};
@@ -370,7 +379,7 @@ export function personSearchApplies(reading: SearchReading, collectionNames: Sea
     && collectionNames.some(collectionName => collectionName === "Users" || !!compileAuthorshipQuery(collectionName, []));
 }
 
-export interface SearchQueryData {
+interface SearchQueryData {
   collectionNames: SearchIndexCollectionName[];
   reading: SearchReading;
   offset: number;
@@ -379,6 +388,10 @@ export interface SearchQueryData {
   preTag?: string;
   postTag?: string;
   person?: PersonSearch;
+}
+
+function fieldHighlights({highlight = []}: IndexConfig, search: string, recall: Query): Record<string, Query> | undefined {
+  return search ? Object.fromEntries(highlight.map(name => [name === "displayName" ? `${name}.exact` : name, recall])) : undefined;
 }
 
 interface CompiledCollection {
@@ -394,13 +407,10 @@ function compileCollection(collectionName: SearchIndexCollectionName, {reading, 
   const elasticQuery = new ElasticQuery({index: searchIndexName(collectionName), search, filters: [], preTag, postTag});
   const advanced = reading.t === "Advanced" ? elasticQuery.compileAdvancedQuery(tokens, true) : undefined;
   const recall = advanced?.searchQuery ?? compileRecall(collectionName, config, search);
-  const fieldHighlights = search
-    ? Object.fromEntries((config.highlight ?? []).map(name => [name === "displayName" ? `${name}.exact` : name, recall]))
-    : undefined;
   const eligibility = [...elasticQuery.compileFilters(tokens) ?? [], ...filterClauses(collectionName, filters)];
   return {
     branch: compileIndexBranch({collectionName, config, reading, person, recall, eventIntent}, eligibility),
-    highlightFields: elasticQuery.compileHighlightFields(advanced ?? {snippetName: config.snippet, highlights: fieldHighlights}, recall),
+    highlightFields: elasticQuery.compileHighlightFields(advanced ?? {snippetName: config.snippet, highlights: fieldHighlights(config, search, recall)}, recall),
     excludes: elasticQuery.getSourceExcludes(),
   };
 }
