@@ -480,7 +480,7 @@ function findItemForElement(element: Element, postItem: NarrationItem): { item: 
  * post. Narration doesn't start there, but double-clicking a comment in the
  * widget reads it there, and playback goes on from it to the post.
  */
-export function useNarrationPlayback({ postId, postHasBody, settings, recording, autoScroll, playbackRate }: {
+export function useNarrationPlayback({ postId, postHasBody, settings, recording, autoScroll, playbackRate, seeksOnDoubleClick }: {
   postId: string
   postHasBody: boolean
   /** What to read things in. Null until the settings to use are known; no generated speech can be played before then. */
@@ -489,6 +489,8 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
   recording: NarrationRecordingFragment|null
   autoScroll: boolean
   playbackRate: number
+  /** Whether double-clicking something narrated on the page plays from there */
+  seeksOnDoubleClick: boolean
 }): NarrationPlayback {
   const apolloClient = useApolloClient();
   const [preparePostNarration] = useMutation(PrepareNarrationMutation);
@@ -989,6 +991,9 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
   }, [prepared, currentItem]);
 
   useEffect(() => {
+    if (!seeksOnDoubleClick) {
+      return;
+    }
     const engine = engineRef.current;
     const jumpToDoubleClickedPlace = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target : null;
@@ -1017,7 +1022,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     };
     document.addEventListener("dblclick", jumpToDoubleClickedPlace);
     return () => document.removeEventListener("dblclick", jumpToDoubleClickedPlace);
-  }, [playFrom, postItem]);
+  }, [seeksOnDoubleClick, playFrom, postItem]);
 
   useEffect(() => {
     if (phase !== "playing") {

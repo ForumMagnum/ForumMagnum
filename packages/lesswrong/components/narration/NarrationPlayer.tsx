@@ -120,7 +120,7 @@ function resolveSettings(storedSettings: NarrationListenerSettings|null, options
   };
 }
 
-const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onClose, peekHandlers }: {
+const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, openedHere, onPin, onClose, peekHandlers }: {
   postId: string
   /** Whether the post has any text of its own. A shortform container usually doesn't, and then narration is of its comments only. */
   postHasBody: boolean
@@ -128,6 +128,12 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
   recording: NarrationRecordingFragment|null
   /** Whether the player stays open. If not, it's only showing while the pointer is on it or on its button (see useNarrationPlayerPeek). */
   isPinned: boolean
+  /**
+   * Whether the player was opened on this page, rather than already being open
+   * because it was left open elsewhere. Until it's opened or used here,
+   * double-clicking the page (to select text, say) doesn't start narration.
+   */
+  openedHere: boolean
   onPin: () => void
   onClose: () => void
   peekHandlers: NarrationPlayerPeekPlayerHandlers
@@ -166,6 +172,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
   const [autoScroll, setAutoScroll] = useState(true);
   const [hearsRecording, setHearsRecording] = useState(true);
   const [scrubPositionMs, setScrubPositionMs] = useState<number|null>(null);
+  const [usedHere, setUsedHere] = useState(false);
 
   const { playbackRate, setPlaybackRate } = useNarrationPlaybackRate();
 
@@ -176,6 +183,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
     recording: hearsRecording ? recording : null,
     autoScroll,
     playbackRate,
+    seeksOnDoubleClick: openedHere || usedHere,
   });
   const { phase, positionMs, durationMs } = playback;
   const nowReadingLabel = getNowReadingLabel(playback.currentItem);
@@ -211,6 +219,8 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
     role="region"
     aria-label="Post narration"
     {...peekHandlers}
+    onPointerDownCapture={() => setUsedHere(true)}
+    onKeyDownCapture={() => setUsedHere(true)}
   >
     <audio ref={playback.audioRef} preload="auto" {...playback.audioEventHandlers} />
 

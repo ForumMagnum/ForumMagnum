@@ -310,7 +310,12 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   const narrationPlayerPeek = useNarrationPlayerPeek();
   const stopPeekingAtNarrationPlayer = narrationPlayerPeek.stopPeeking;
 
+  const [narrationPlayerOpenedHere, setNarrationPlayerOpenedHere] = useState(false);
+
   const toggleEmbeddedPlayer = useCallback(() => {
+    if (!showEmbeddedPlayer) {
+      setNarrationPlayerOpenedHere(true);
+    }
     setEmbeddedPlayerShown(!showEmbeddedPlayer);
     stopPeekingAtNarrationPlayer();
   }, [showEmbeddedPlayer, setEmbeddedPlayerShown, stopPeekingAtNarrationPlayer]);
@@ -609,6 +614,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
               postHasBody={!!htmlWithAnchors}
               recording={narrationRecording}
               isPinned={showEmbeddedPlayer}
+              openedHere={narrationPlayerOpenedHere}
               onPin={pinNarrationPlayer}
               onClose={closeNarrationPlayer}
               peekHandlers={narrationPlayerPeek.playerHandlers}
