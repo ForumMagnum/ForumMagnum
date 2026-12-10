@@ -16,6 +16,10 @@ import SearchPageFilters from './SearchPageFilters';
 import SingleUsersItem from '../form-components/SingleUsersItem';
 import type { Search, SearchFilterPanelState } from './useSearch';
 
+const modalSidebarWidth = 340;
+const modalSidebarDuration = '320ms';
+const modalSidebarTransition = `${modalSidebarDuration} cubic-bezier(0.2, 0, 0, 1)`;
+
 const shownHeaderHeight = () => `calc(var(${HEADER_PINNED_PROPERTY}, 0) * var(--header-height))`;
 
 const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
@@ -54,12 +58,20 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       border: '2px solid transparent',
       backgroundClip: 'padding-box',
     },
+    // While the sidebar's column grows or shrinks, its rows keep their full
+    // width and get clipped, instead of being laid out again at every width.
+    // On close they stay visible until the column has shrunk.
     '& $sidebar': {
       minWidth: 0,
+      overflowX: 'hidden',
+      transition: 'visibility 0s',
+      '& > *': {minWidth: modalSidebarWidth - 16},
       '&[hidden]': {
         display: 'block', visibility: 'hidden',
+        transition: `visibility 0s ${modalSidebarDuration}`,
         [breakpoints.down('sm')]: {display: 'none'},
       },
+      '@media (prefers-reduced-motion: reduce)': {transition: 'none', '&[hidden]': {transition: 'none'}},
       maxHeight: 'calc(var(--search-viewport-height, 100dvh) - 56px)',
       top: 8,
       marginTop: 8,
@@ -78,8 +90,8 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       padding: '0 12px 12px',
       overflowY: 'auto',
       overscrollBehavior: 'contain',
-      gridTemplateColumns: '340px minmax(0, 1fr)',
-      transition: 'grid-template-columns 320ms cubic-bezier(0.2, 0, 0, 1)',
+      gridTemplateColumns: `${modalSidebarWidth}px minmax(0, 1fr)`,
+      transition: `grid-template-columns ${modalSidebarTransition}`,
       '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
       gridTemplateAreas: '"sidebar results"',
     },
