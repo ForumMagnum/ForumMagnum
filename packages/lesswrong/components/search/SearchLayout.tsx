@@ -46,14 +46,13 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     overscrollBehavior: 'contain',
     margin: 0,
     padding: 0,
-    '&::-webkit-scrollbar, & $layout::-webkit-scrollbar': {
+    '&::-webkit-scrollbar, & $hits::-webkit-scrollbar': {
       width: 12,
     },
-    '&::-webkit-scrollbar-track, & $layout::-webkit-scrollbar-track': {
-      marginTop: 64,
+    '&::-webkit-scrollbar-track, & $hits::-webkit-scrollbar-track': {
       marginBottom: 6,
     },
-    '&::-webkit-scrollbar-thumb, & $layout::-webkit-scrollbar-thumb': {
+    '&::-webkit-scrollbar-thumb, & $hits::-webkit-scrollbar-thumb': {
       backgroundColor: theme.palette.greyAlpha(0.45),
       borderRadius: 6,
       border: '2px solid transparent',
@@ -73,27 +72,39 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
         [breakpoints.down('sm')]: {display: 'none'},
       },
       '@media (prefers-reduced-motion: reduce)': {transition: 'none', '&[hidden]': {transition: 'none'}},
-      maxHeight: 'calc(var(--search-viewport-height, 100dvh) - 56px)',
-      top: 8,
+      position: 'static',
+      alignSelf: 'start',
+      maxHeight: 'calc(100% - 8px)',
       marginTop: 8,
       padding: '0 0 4px',
       scrollbarGutter: 'auto',
     },
     '& $searchBoxRow': {gap: 8, marginBottom: 4},
-    '& $topBar': {padding: '8px 0 4px', backgroundColor: theme.palette.background.paper},
+    '& $topBar': {position: 'static', padding: '8px 12px 4px 0', backgroundColor: theme.palette.background.paper},
     '& $searchInputArea': {padding: '2px 10px', gap: '4px 6px'},
     '& $kinds': {margin: 0, padding: '2px 0', gap: 0},
     '& $layout': {
       flex: 1,
       gap: 4,
       minHeight: 200,
-      padding: '0 12px 12px',
-      overflowY: 'auto',
-      overscrollBehavior: 'contain',
+      padding: '0 0 0 12px',
+      overflow: 'hidden',
+      alignItems: 'stretch',
+      gridTemplateRows: 'minmax(0, 1fr)',
       gridTemplateColumns: `${modalSidebarWidth}px minmax(0, 1fr)`,
       transition: `grid-template-columns ${modalSidebarTransition}`,
       '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
       gridTemplateAreas: '"sidebar results"',
+    },
+    // Only the hits scroll, so the search bar stays put above them.
+    '& $results': {display: 'flex', flexDirection: 'column', minHeight: 0},
+    '& $hits': {
+      flex: 1,
+      minHeight: 0,
+      overflowY: 'auto',
+      overscrollBehavior: 'contain',
+      padding: '0 12px 12px 0',
+      '& [data-search-key]': {scrollMarginTop: 8},
     },
     [breakpoints.up('md')]: {
       '& $kinds': {gap: 4},
@@ -108,9 +119,14 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
         minHeight: 0,
         padding: 0,
         overflow: 'visible',
+        alignItems: 'start',
+        gridTemplateRows: 'none',
         gridTemplateColumns: 'minmax(0, 1fr)',
         gridTemplateAreas: '"controls" "sidebar" "hits"',
       },
+      '& $results': {display: 'contents'},
+      '& $hits': {display: 'contents'},
+      '& $topBar': {padding: '8px 0 4px'},
       '& $sidebar': {maxHeight: 'none', marginTop: 0},
       '& $searchBoxRow': {gap: 4},
     },
@@ -271,6 +287,9 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       },
     },
   },
+  hits: {
+    [breakpoints.down('sm')]: {display: "contents"},
+  },
   results: {
     gridArea: "results",
     minWidth: 0,
@@ -392,7 +411,7 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
   const isDesktop = useIsAboveBreakpoint('md');
   const isModal = presentation === 'modal';
   const rootRef = useRef<HTMLDivElement>(null);
-  const layoutRef = useRef<HTMLDivElement>(null);
+  const hitsRef = useRef<HTMLDivElement>(null);
   const {state, setState, inputRef} = search;
 
   if (!isSearchEnabled()) {
@@ -401,10 +420,10 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
     </div>;
   }
 
-  const scrollRoot = isModal ? (isDesktop ? layoutRef : rootRef) : null;
+  const scrollRoot = isModal ? (isDesktop ? hitsRef : rootRef) : null;
 
   return <div ref={rootRef} className={classNames(classes.root, {[classes.modal]: isModal, [classes.filtersClosed]: !search.filterPanel.open})}>
-    <div ref={layoutRef} className={classes.layout}>
+    <div className={classes.layout}>
       <SearchPageFilters search={search} className={classes.sidebar} />
       <div className={classes.results} {...search.navigation.handlers}>
         <div className={classes.topBar}>
@@ -442,7 +461,9 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
           </div>
           {!isDesktop && <SearchFilterTab panel={search.filterPanel} presentation="page" />}
         </div>
-        <SearchPageResults search={search} compact={isModal} scrollRoot={scrollRoot} />
+        <div ref={hitsRef} className={classes.hits}>
+          <SearchPageResults search={search} compact={isModal} scrollRoot={scrollRoot} />
+        </div>
       </div>
     </div>
   </div>;
