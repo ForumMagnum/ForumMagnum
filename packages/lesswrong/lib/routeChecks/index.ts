@@ -45,7 +45,6 @@ const routesWithLeftNavigationColumn = [
   "/questions",
   "/quicktakes",
   "/collections/[_id]",
-  "/library",
 ] as const satisfies readonly NextExistingRoute[];
 
 export type LeftNavigationRoutePattern = typeof routesWithLeftNavigationColumn[number];

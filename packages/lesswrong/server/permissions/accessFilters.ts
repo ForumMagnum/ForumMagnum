@@ -209,6 +209,10 @@ const researchSandboxSessionCheckAccess: CheckAccessFunction<'ResearchSandboxSes
   return userOwns(currentUser, conversation);
 };
 
+const libraryReadingListItemCheckAccess: CheckAccessFunction<'LibraryReadingListItems'> = async (currentUser, document, context): Promise<boolean> => {
+  return userIsAdmin(currentUser) || userOwns(currentUser, document);
+};
+
 const llmMessageCheckAccess: CheckAccessFunction<'LlmMessages'> = async (currentUser, document, context): Promise<boolean> => {
   return userIsAdmin(currentUser) || userOwns(currentUser, document);
 };
@@ -508,6 +512,7 @@ const accessFilters = {
   Images: allowAccess,
   JargonTerms: jargonTermCheckAccess,
   LegacyData: allowAccess,
+  LibraryReadingListItems: libraryReadingListItemCheckAccess,
   LinkPreviewCaches: denyAll,
   LlmConversations: llmConversationCheckAccess,
   LlmMessages: llmMessageCheckAccess,

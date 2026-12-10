@@ -2,34 +2,16 @@ import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD, DEFAULT_LEGACY_DATA_FIELD, 
 import { accessFilterSingle, generateIdResolverSingle } from "../../utils/schemaUtils";
 import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField } from "@/lib/make_voteable";
 import { parseDocumentFromString } from "@/lib/domParser";
-import { highlightFromHTML, truncate } from "@/lib/editor/ellipsize";
+import { highlightFromHTML } from "@/lib/editor/ellipsize";
 import { extractTableOfContents } from "@/lib/tableOfContents";
 import { dataToMarkdown } from "@/server/editor/conversionUtils";
 import { htmlStartingAtHash } from "@/server/extractHighlights";
 import { htmlContainsFootnotes } from "@/server/utils/htmlUtil";
-import { PLAINTEXT_HTML_TRUNCATION_LENGTH, PLAINTEXT_DESCRIPTION_LENGTH } from "./revisionConstants";
 import { ContentType } from "./revisionSchemaTypes";
-import { compile as compileHtmlToText } from "html-to-text";
 import { getOriginalContents, getStoredOriginalContentsForRevision } from "./helpers";
 import { rewritePostLinksForAgentMarkdown } from "@/server/markdownApi/markdownLinks";
 import { truncateMarkdown } from "@/server/markdownApi/markdownTruncation";
-import { getPlaintextMainText } from "./mainTextFilter";
-
-// I _think_ this is a server-side only library, but it doesn't seem to be causing problems living at the top level (yet)
-// TODO: consider moving it to a server-side helper file with a stub, if so
-// Use html-to-text's compile() wrapper (baking in options) to make it faster when called repeatedly
-const htmlToTextPlaintextDescription = compileHtmlToText({
-  wordwrap: false,
-  selectors: [
-    { selector: "img", format: "skip" },
-    { selector: "a", options: { ignoreHref: true } },
-    { selector: "p", options: { leadingLineBreaks: 1 } },
-    { selector: "h1", options: { trailingLineBreaks: 1, uppercase: false } },
-    { selector: "h2", options: { trailingLineBreaks: 1, uppercase: false } },
-    { selector: "h3", options: { trailingLineBreaks: 1, uppercase: false } },
-  ]
-});
-
+import { getPlaintextDescription, getPlaintextMainText } from "./mainTextFilter";
 
 const schema = {
   _id: DEFAULT_ID_FIELD,
@@ -348,11 +330,7 @@ const schema = {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
-      resolver: ({ html }) => {
-        if (!html) return "";
-        const truncatedHtml = truncate(html, PLAINTEXT_HTML_TRUNCATION_LENGTH);
-        return htmlToTextPlaintextDescription(truncatedHtml).substring(0, PLAINTEXT_DESCRIPTION_LENGTH);
-      },
+      resolver: ({ html }) => getPlaintextDescription(html),
     },
   },
   plaintextMainText: {

@@ -421,6 +421,21 @@ export const routeTrie = {
           },
           "hasRoute": true
         },
+        "library": {
+          "staticChildren": {
+            "read": {
+              "hasRoute": true
+            },
+            "view": {
+              "hasRoute": true
+            }
+          },
+          "lowerCase": {
+            "read": "read",
+            "view": "view"
+          },
+          "hasRoute": true
+        },
         "llmRuns": {
           "staticChildren": {
             "run": {
@@ -675,6 +690,7 @@ export const routeTrie = {
         "health": "health",
         "homedesignchat": "homeDesignChat",
         "homedesigns": "homeDesigns",
+        "library": "library",
         "llmruns": "llmRuns",
         "mathimage": "mathImage",
         "mcp": "mcp",
@@ -745,12 +761,12 @@ export const routeTrie = {
           "dynamicChild": {
             "paramName": "topic",
             "child": {
-              "hasPage": true
+              "hasRoute": true
             }
           }
         }
       },
-      "hasPage": true
+      "hasRoute": true
     },
     "bestoflesswrongadmin": {
       "dynamicChild": {

@@ -835,10 +835,11 @@ const schema = {
           on: {
             _id: field("contents_latest"),
           },
+          // The override is in minutes already; only the word count is divided.
           resolver: (revisionsField) => `GREATEST(1, ROUND(COALESCE(
         ${field("readTimeMinutesOverride")},
-        ${revisionsField("wordCount")}
-      ) / ${READ_WORDS_PER_MINUTE}))`,
+        ${revisionsField("wordCount")}::float / ${READ_WORDS_PER_MINUTE}
+      )))`,
         }),
     },
   },

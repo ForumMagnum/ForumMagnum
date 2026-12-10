@@ -1,6 +1,6 @@
 import Posts from "../../server/collections/posts/collection";
 import AbstractRepo from "./AbstractRepo";
-import { getTagFilterAdditiveKarmaSql, getTagFilterMultiplierSql, getTagFilterSelector, getViewableEventsSelector, getViewablePostsSelector } from "./helpers";
+import { getPostReadTimeMinutesSql, getTagFilterAdditiveKarmaSql, getTagFilterMultiplierSql, getTagFilterSelector, getViewableEventsSelector, getViewablePostsSelector, getViewableTagsSelector } from "./helpers";
 import { joinReaderUpvote, readerFollowedAuthorIds, readerSeesLessOf } from "./aiDigestSqlHelpers";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import type { ForumTypeString } from "../../lib/instanceSettings";
@@ -11,6 +11,18 @@ import { TIME_DECAY_FACTOR, SCORE_BIAS } from "@/lib/scoring";
 import { accessFilterMultiple } from "@/lib/utils/schemaUtils";
 
 type DbPostWithContents = DbPost & {contents?: DbRevision | null};
+
+export interface LibraryPostRow {
+  _id: string;
+  slug: string;
+  title: string;
+  baseScore: number;
+  readTimeMinutes: number;
+  postedAt: Date | null;
+  curatedDate: Date | null;
+  userId: string | null;
+  tagIds: string[];
+}
 
 type MeanPostKarma = {
   _id: number,
@@ -1487,6 +1499,49 @@ class PostsRepo extends AbstractRepo<"Posts"> {
       LIMIT 1
     `);
     return row?.curatedDate ?? null;
+  }
+
+  private getLibraryPosts(queryName: string, whereSql: string, args: SqlQueryArgs): Promise<LibraryPostRow[]> {
+    return this.getRawDb().any<LibraryPostRow>(`
+      -- PostsRepo.${queryName}
+      SELECT
+        p."_id",
+        p."slug",
+        p."title",
+        p."baseScore",
+        ${getPostReadTimeMinutesSql("p", "r")} AS "readTimeMinutes",
+        p."postedAt",
+        p."curatedDate",
+        CASE WHEN p."hideAuthor" THEN NULL ELSE p."userId" END AS "userId",
+        ARRAY(
+          SELECT tr."key"
+          FROM JSONB_EACH_TEXT(p."tagRelevance") tr
+          JOIN "Tags" t ON t."_id" = tr."key"
+          WHERE tr."value"::DOUBLE PRECISION > 0 AND ${getViewableTagsSelector("t")}
+          ORDER BY tr."value"::DOUBLE PRECISION DESC, tr."key"
+          LIMIT $(maxTagsPerPost)
+        ) AS "tagIds"
+      FROM "Posts" p
+      LEFT JOIN "Revisions" r ON r."_id" = p."contents_latest"
+      WHERE ${getViewablePostsSelector("p")} AND ${whereSql}
+      ORDER BY p."postedAt" DESC
+    `, args);
+  }
+
+  getLibraryPostsByIds(postIds: string[], maxTagsPerPost: number): Promise<LibraryPostRow[]> {
+    return this.getLibraryPosts(
+      "getLibraryPostsByIds",
+      `p."_id" = ANY($(postIds))`,
+      { postIds, maxTagsPerPost },
+    );
+  }
+
+  getLibraryKarmaOrCuratedPosts(minKarma: number, maxTagsPerPost: number): Promise<LibraryPostRow[]> {
+    return this.getLibraryPosts(
+      "getLibraryKarmaOrCuratedPosts",
+      `(p."baseScore" >= $(minKarma) OR p."curatedDate" IS NOT NULL)`,
+      { minKarma, maxTagsPerPost },
+    );
   }
 }
 

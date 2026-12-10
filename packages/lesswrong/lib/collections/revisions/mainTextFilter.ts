@@ -4,6 +4,22 @@ import { htmlToTextDefault } from "@/lib/htmlToText";
 import { PLAINTEXT_HTML_TRUNCATION_LENGTH, PLAINTEXT_DESCRIPTION_LENGTH } from "./revisionConstants";
 import { truncate } from "@/lib/editor/ellipsize";
 import sanitizeHtml from "sanitize-html";
+import { compile as compileHtmlToText } from "html-to-text";
+
+// I _think_ this is a server-side only library, but it doesn't seem to be causing problems living at the top level (yet)
+// TODO: consider moving it to a server-side helper file with a stub, if so
+// Use html-to-text's compile() wrapper (baking in options) to make it faster when called repeatedly
+const htmlToTextPlaintextDescription = compileHtmlToText({
+  wordwrap: false,
+  selectors: [
+    { selector: "img", format: "skip" },
+    { selector: "a", options: { ignoreHref: true } },
+    { selector: "p", options: { leadingLineBreaks: 1 } },
+    { selector: "h1", options: { trailingLineBreaks: 1, uppercase: false } },
+    { selector: "h2", options: { trailingLineBreaks: 1, uppercase: false } },
+    { selector: "h3", options: { trailingLineBreaks: 1, uppercase: false } },
+  ]
+});
 
 const PLAINTEXT_PREVIEW_BLOCKQUOTE_PLACEHOLDER = "[...]";
 const PLAINTEXT_PREVIEW_HIDDEN_CLASSES = new Set(["spoilers", "spoiler", "spoiler-v2"]);
@@ -130,4 +146,10 @@ export function getPlaintextMainText(html: string): string {
   });
   const truncatedHtml = truncate(mainTextHtml, PLAINTEXT_HTML_TRUNCATION_LENGTH);
   return htmlToTextDefault(truncatedHtml, { fallbackToImageText: true }).substring(0, PLAINTEXT_DESCRIPTION_LENGTH);
+}
+
+export function getPlaintextDescription(html: string | null | undefined): string {
+  if (!html) return "";
+  const truncatedHtml = truncate(html, PLAINTEXT_HTML_TRUNCATION_LENGTH);
+  return htmlToTextPlaintextDescription(truncatedHtml).substring(0, PLAINTEXT_DESCRIPTION_LENGTH);
 }

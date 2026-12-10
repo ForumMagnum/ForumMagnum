@@ -14,7 +14,7 @@ assertRouteAttributes("/library", {
   whiteBackground: false,
   hasLinkPreview: false,
   hasPingbacks: false,
-  hasLeftNavigationColumn: true,
+  hasLeftNavigationColumn: false,
   hasMarkdownVersion: false,
 });
 

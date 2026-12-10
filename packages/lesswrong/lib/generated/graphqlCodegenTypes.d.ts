@@ -1429,6 +1429,23 @@ type CreateLWEventInput = {
   data: CreateLWEventDataInput;
 };
 
+type CreateLibraryReadingListItemDataInput = {
+  author?: InputMaybe<Scalars['String']['input']>;
+  hue: Scalars['String']['input'];
+  img?: InputMaybe<Scalars['String']['input']>;
+  itemId: Scalars['String']['input'];
+  kind: Scalars['String']['input'];
+  minutes: Scalars['Int']['input'];
+  order: Scalars['Float']['input'];
+  stage: Scalars['String']['input'];
+  title: Scalars['String']['input'];
+  url: Scalars['String']['input'];
+};
+
+type CreateLibraryReadingListItemInput = {
+  data: CreateLibraryReadingListItemDataInput;
+};
+
 type CreateLocalgroupDataInput = {
   bannerImageId?: InputMaybe<Scalars['String']['input']>;
   categories?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -2730,6 +2747,33 @@ type LegacyData = {
   schemaVersion: Scalars['Float']['output'];
 };
 
+type LibraryReadingListItem = {
+  __typename?: 'LibraryReadingListItem';
+  _id: Scalars['String']['output'];
+  author?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['Date']['output'];
+  deleted?: Maybe<Scalars['Boolean']['output']>;
+  hue?: Maybe<Scalars['String']['output']>;
+  img?: Maybe<Scalars['String']['output']>;
+  itemId?: Maybe<Scalars['String']['output']>;
+  kind?: Maybe<Scalars['String']['output']>;
+  minutes?: Maybe<Scalars['Int']['output']>;
+  order?: Maybe<Scalars['Float']['output']>;
+  stage?: Maybe<Scalars['String']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  userId?: Maybe<Scalars['String']['output']>;
+};
+
+type LibraryReadingListItemOutput = {
+  __typename?: 'LibraryReadingListItemOutput';
+  data?: Maybe<LibraryReadingListItem>;
+};
+
+type LibraryReadingListItemSelector = {
+  myLibraryReadingList?: InputMaybe<EmptyViewInput>;
+};
+
 type LlmConversation = {
   __typename?: 'LlmConversation';
   _id: Scalars['String']['output'];
@@ -3572,6 +3616,19 @@ type MultiLWEventOutput = {
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
 
+type MultiLibraryReadingListItemInput = {
+  enableCache?: InputMaybe<Scalars['Boolean']['input']>;
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  terms?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+type MultiLibraryReadingListItemOutput = {
+  __typename?: 'MultiLibraryReadingListItemOutput';
+  results: Array<LibraryReadingListItem>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+};
+
 type MultiLlmConversationInput = {
   enableCache?: InputMaybe<Scalars['Boolean']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
@@ -4131,6 +4188,7 @@ type Mutation = {
   createElicitQuestion?: Maybe<ElicitQuestionOutput>;
   createJargonTerm?: Maybe<JargonTermOutput>;
   createLWEvent?: Maybe<LWEventOutput>;
+  createLibraryReadingListItem?: Maybe<LibraryReadingListItemOutput>;
   createLocalgroup?: Maybe<LocalgroupOutput>;
   createMessage?: Maybe<MessageOutput>;
   createModerationTemplate?: Maybe<ModerationTemplateOutput>;
@@ -4242,6 +4300,7 @@ type Mutation = {
   updateCurationNotice?: Maybe<CurationNoticeOutput>;
   updateElicitQuestion?: Maybe<ElicitQuestionOutput>;
   updateJargonTerm?: Maybe<JargonTermOutput>;
+  updateLibraryReadingListItem?: Maybe<LibraryReadingListItemOutput>;
   updateLlmConversation?: Maybe<LlmConversationOutput>;
   updateLocalgroup?: Maybe<LocalgroupOutput>;
   updateMessage?: Maybe<MessageOutput>;
@@ -4526,6 +4585,11 @@ type MutationcreateJargonTermArgs = {
 
 type MutationcreateLWEventArgs = {
   data: CreateLWEventDataInput;
+};
+
+
+type MutationcreateLibraryReadingListItemArgs = {
+  data: CreateLibraryReadingListItemDataInput;
 };
 
 
@@ -5164,6 +5228,12 @@ type MutationupdateElicitQuestionArgs = {
 
 type MutationupdateJargonTermArgs = {
   data: UpdateJargonTermDataInput;
+  selector: SelectorInput;
+};
+
+
+type MutationupdateLibraryReadingListItemArgs = {
+  data: UpdateLibraryReadingListItemDataInput;
   selector: SelectorInput;
 };
 
@@ -7825,6 +7895,8 @@ type Query = {
   lWEvents?: Maybe<MultiLWEventOutput>;
   latestDialogueMessages?: Maybe<Array<Scalars['String']['output']>>;
   latestGoogleDocMetadata?: Maybe<Scalars['JSON']['output']>;
+  libraryReadingListItem?: Maybe<SingleLibraryReadingListItemOutput>;
+  libraryReadingListItems?: Maybe<MultiLibraryReadingListItemOutput>;
   llmConversation?: Maybe<SingleLlmConversationOutput>;
   llmConversations?: Maybe<MultiLlmConversationOutput>;
   llmRun?: Maybe<SingleLlmRunOutput>;
@@ -8646,6 +8718,19 @@ type QuerylatestDialogueMessagesArgs = {
 type QuerylatestGoogleDocMetadataArgs = {
   postId: Scalars['String']['input'];
   version?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type QuerylibraryReadingListItemArgs = {
+  selector?: InputMaybe<SelectorInput>;
+};
+
+
+type QuerylibraryReadingListItemsArgs = {
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  selector?: InputMaybe<LibraryReadingListItemSelector>;
 };
 
 
@@ -10333,6 +10418,16 @@ type SingleLWEventOutput = {
   result?: Maybe<LWEvent>;
 };
 
+type SingleLibraryReadingListItemInput = {
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  selector?: InputMaybe<SelectorInput>;
+};
+
+type SingleLibraryReadingListItemOutput = {
+  __typename?: 'SingleLibraryReadingListItemOutput';
+  result?: Maybe<LibraryReadingListItem>;
+};
+
 type SingleLlmConversationInput = {
   resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
   selector?: InputMaybe<SelectorInput>;
@@ -11659,6 +11754,17 @@ type UpdateJargonTermDataInput = {
 
 type UpdateJargonTermInput = {
   data: UpdateJargonTermDataInput;
+  selector: SelectorInput;
+};
+
+type UpdateLibraryReadingListItemDataInput = {
+  deleted?: InputMaybe<Scalars['Boolean']['input']>;
+  order?: InputMaybe<Scalars['Float']['input']>;
+  stage?: InputMaybe<Scalars['String']['input']>;
+};
+
+type UpdateLibraryReadingListItemInput = {
+  data: UpdateLibraryReadingListItemDataInput;
   selector: SelectorInput;
 };
 
@@ -16881,6 +16987,56 @@ type GetReviewResultsTableDataQueryVariables = Exact<{
 
 type GetReviewResultsTableDataQuery = GetReviewResultsTableDataQuery_Query;
 
+type LibraryReadingListQuery_libraryReadingListItems_MultiLibraryReadingListItemOutput_results_LibraryReadingListItem = (
+  { __typename?: 'LibraryReadingListItem' }
+  & LibraryReadingListItemsFragment
+);
+
+type LibraryReadingListQuery_libraryReadingListItems_MultiLibraryReadingListItemOutput = { __typename?: 'MultiLibraryReadingListItemOutput', results: Array<LibraryReadingListQuery_libraryReadingListItems_MultiLibraryReadingListItemOutput_results_LibraryReadingListItem> };
+
+type LibraryReadingListQuery_Query = { __typename?: 'Query', libraryReadingListItems: LibraryReadingListQuery_libraryReadingListItems_MultiLibraryReadingListItemOutput | null };
+
+
+type LibraryReadingListQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type LibraryReadingListQuery = LibraryReadingListQuery_Query;
+
+type createLibraryReadingListItemMutation_createLibraryReadingListItem_LibraryReadingListItemOutput_data_LibraryReadingListItem = (
+  { __typename?: 'LibraryReadingListItem' }
+  & LibraryReadingListItemsFragment
+);
+
+type createLibraryReadingListItemMutation_createLibraryReadingListItem_LibraryReadingListItemOutput = { __typename?: 'LibraryReadingListItemOutput', data: createLibraryReadingListItemMutation_createLibraryReadingListItem_LibraryReadingListItemOutput_data_LibraryReadingListItem | null };
+
+type createLibraryReadingListItemMutation_Mutation = { __typename?: 'Mutation', createLibraryReadingListItem: createLibraryReadingListItemMutation_createLibraryReadingListItem_LibraryReadingListItemOutput | null };
+
+
+type createLibraryReadingListItemMutationVariables = Exact<{
+  data: CreateLibraryReadingListItemDataInput;
+}>;
+
+
+type createLibraryReadingListItemMutation = createLibraryReadingListItemMutation_Mutation;
+
+type updateLibraryReadingListItemMutation_updateLibraryReadingListItem_LibraryReadingListItemOutput_data_LibraryReadingListItem = (
+  { __typename?: 'LibraryReadingListItem' }
+  & LibraryReadingListItemsFragment
+);
+
+type updateLibraryReadingListItemMutation_updateLibraryReadingListItem_LibraryReadingListItemOutput = { __typename?: 'LibraryReadingListItemOutput', data: updateLibraryReadingListItemMutation_updateLibraryReadingListItem_LibraryReadingListItemOutput_data_LibraryReadingListItem | null };
+
+type updateLibraryReadingListItemMutation_Mutation = { __typename?: 'Mutation', updateLibraryReadingListItem: updateLibraryReadingListItemMutation_updateLibraryReadingListItem_LibraryReadingListItemOutput | null };
+
+
+type updateLibraryReadingListItemMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateLibraryReadingListItemDataInput;
+}>;
+
+
+type updateLibraryReadingListItemMutation = updateLibraryReadingListItemMutation_Mutation;
+
 type CrossSiteLinkPreviewWithImageDimensionsQueryQuery_crossSiteLinkPreview_CrossSiteLinkPreviewData = { __typename?: 'CrossSiteLinkPreviewData', title: string | null, imageUrl: string | null, imageWidth: number | null, imageHeight: number | null, html: string | null, error: string | null, status: string | null, fetchedAt: string | null, nextRefreshAt: string | null };
 
 type CrossSiteLinkPreviewWithImageDimensionsQueryQuery_Query = { __typename?: 'Query', crossSiteLinkPreview: CrossSiteLinkPreviewWithImageDimensionsQueryQuery_crossSiteLinkPreview_CrossSiteLinkPreviewData | null };
@@ -20982,48 +21138,6 @@ type SequenceSummaryFragment_Sequence_user_User = (
 type SequenceSummaryFragment_Sequence_contents_Revision = { __typename?: 'Revision', htmlHighlight: string, wordCount: number };
 
 type SequenceSummaryFragment = { __typename?: 'Sequence', _id: string, title: string, postsCount: number, canonicalCollectionSlug: string | null, user: SequenceSummaryFragment_Sequence_user_User | null, contents: SequenceSummaryFragment_Sequence_contents_Revision | null };
-
-type GetAllReviewWinnersQuery_GetAllReviewWinners_Post = (
-  { __typename?: 'Post' }
-  & PostsTopItemInfo
-);
-
-type GetAllReviewWinnersQuery_Query = { __typename?: 'Query', GetAllReviewWinners: Array<GetAllReviewWinnersQuery_GetAllReviewWinners_Post> };
-
-
-type GetAllReviewWinnersQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-type GetAllReviewWinnersQuery = GetAllReviewWinnersQuery_Query;
-
-type GetReviewWinnerSpotlightsQuery_posts_MultiPostOutput_results_Post_reviewWinner_ReviewWinner = (
-  { __typename?: 'ReviewWinner' }
-  & ReviewWinnerTopPostsPage
-);
-
-type GetReviewWinnerSpotlightsQuery_posts_MultiPostOutput_results_Post_spotlight_Spotlight = (
-  { __typename?: 'Spotlight' }
-  & SpotlightDisplay
-);
-
-type GetReviewWinnerSpotlightsQuery_posts_MultiPostOutput_results_Post = (
-  { __typename?: 'Post', reviewWinner: GetReviewWinnerSpotlightsQuery_posts_MultiPostOutput_results_Post_reviewWinner_ReviewWinner | null, spotlight: GetReviewWinnerSpotlightsQuery_posts_MultiPostOutput_results_Post_spotlight_Spotlight | null }
-  & PostsBase
-);
-
-type GetReviewWinnerSpotlightsQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<GetReviewWinnerSpotlightsQuery_posts_MultiPostOutput_results_Post> };
-
-type GetReviewWinnerSpotlightsQuery_Query = { __typename?: 'Query', posts: GetReviewWinnerSpotlightsQuery_posts_MultiPostOutput | null };
-
-
-type GetReviewWinnerSpotlightsQueryVariables = Exact<{
-  selector: InputMaybe<PostSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type GetReviewWinnerSpotlightsQuery = GetReviewWinnerSpotlightsQuery_Query;
 
 type CollectionsPageQuery_collection_SingleCollectionOutput_result_Collection = (
   { __typename?: 'Collection' }
@@ -25432,6 +25546,8 @@ type JargonTermsPost_JargonTerm_contents_Revision = (
 );
 
 type JargonTermsPost = { __typename?: 'JargonTerm', _id: string, term: string, humansAndOrAIEdited: string | null, approved: boolean, deleted: boolean, altTerms: Array<string>, contents: JargonTermsPost_JargonTerm_contents_Revision | null };
+
+type LibraryReadingListItemsFragment = { __typename?: 'LibraryReadingListItem', _id: string, itemId: string | null, stage: string | null, order: number | null, deleted: boolean | null, kind: string | null, title: string | null, url: string | null, minutes: number | null, author: string | null, img: string | null, hue: string | null };
 
 type LlmConversationsFragment = { __typename?: 'LlmConversation', _id: string, userId: string | null, title: string | null, createdAt: string, lastUpdatedAt: string | null, deleted: boolean | null };
 

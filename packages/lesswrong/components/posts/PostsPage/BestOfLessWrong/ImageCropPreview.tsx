@@ -2,7 +2,7 @@ import React, { useState, useCallback, RefObject } from 'react';
 import { useImageContext, ReviewWinnerImageInfo } from '../ImageContext';
 import { useEventListener } from '../../../hooks/useEventListener';
 import { useWindowSize } from '../../../hooks/useScreenWidth';
-import { COORDINATE_POSITIONS_TO_BOOK_OFFSETS, CoordinatePosition } from '../../../sequences/TopPostsPage';
+import { COORDINATE_POSITIONS_TO_BOOK_OFFSETS, type CoordinatePosition } from '@/lib/reviewWinnerSections';
 import classNames from 'classnames';
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";

@@ -16,6 +16,7 @@ import EventsList from './EventsList';
 import TabNavigationDivider from './TabNavigationDivider';
 import TabNavigationItem from './TabNavigationItem';
 import { useTabNavigationMenuContext } from './TabNavigationMenuContext';
+import { bestOfLessWrongLibraryUrl } from '@/lib/library/libraryUrls';
 
 const LessWrongMenuItems = () => {
   const { variant, onClickItem } = useTabNavigationMenuContext();
@@ -56,7 +57,7 @@ const LessWrongMenuItems = () => {
       subItem
       id="bestoflesswrong"
       title="Best of LessWrong"
-      link="/bestoflesswrong"
+      link={bestOfLessWrongLibraryUrl()}
       tooltip={"Top posts from the Annual Review (2018 through " + REVIEW_YEAR + ")"}
     />
     <TabNavigationItem

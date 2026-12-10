@@ -955,6 +955,27 @@ CREATE TABLE "LegacyData" (
 -- Index "idx_LegacyData_objectId"
 CREATE INDEX IF NOT EXISTS "idx_LegacyData_objectId" ON "LegacyData" USING btree ("objectId");
 
+-- Table "LibraryReadingListItems"
+CREATE TABLE "LibraryReadingListItems" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "userId" VARCHAR(27) NOT NULL,
+  "itemId" TEXT NOT NULL,
+  "stage" TEXT NOT NULL,
+  "order" DOUBLE PRECISION NOT NULL,
+  "deleted" BOOL NOT NULL DEFAULT FALSE,
+  "kind" TEXT NOT NULL,
+  "title" TEXT NOT NULL,
+  "url" TEXT NOT NULL,
+  "minutes" INTEGER NOT NULL,
+  "author" TEXT,
+  "img" TEXT,
+  "hue" TEXT NOT NULL
+);
+
+-- Index "idx_LibraryReadingListItems_userId_itemId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_LibraryReadingListItems_userId_itemId" ON "LibraryReadingListItems" USING btree ("userId", "itemId");
+
 -- Table "LinkPreviewCaches"
 CREATE TABLE "LinkPreviewCaches" (
   _id VARCHAR(27) PRIMARY KEY,

@@ -9,6 +9,7 @@ import SingleColumnSection from "../../../common/SingleColumnSection";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { breakpoints } from "@/lib/breakpoints";
+import { bestOfLessWrongLibraryUrl } from '@/lib/library/libraryUrls';
 
 const ReviewWinnerAnnouncementMultiQuery = gql(`
   query multiReviewWinnerBestOfLessWrongAnnouncementQuery($selector: ReviewWinnerSelector, $limit: Int, $enableTotal: Boolean) {
@@ -304,7 +305,7 @@ const BestOfLessWrongAnnouncement = () => {
           <Link to={`/posts/sHvByGZRCsFuxtTKr/voting-results-for-the-2023-review`} className={classes.title}>
             Best of LessWrong {REVIEW_YEAR}
           </Link>
-          <Link to={`/bestoflesswrong`} className={classes.viewAllLink}> 
+          <Link to={bestOfLessWrongLibraryUrl()} className={classes.viewAllLink}> 
             View All 
           </Link>
         </div>
@@ -313,7 +314,7 @@ const BestOfLessWrongAnnouncement = () => {
             const section = sections[category as keyof typeof sections];
             return <div className={classes.category} key={category}>
               <div className={classes.categoryImageContainer}>
-                <Link to={`/bestoflesswrong?category=${category.toLowerCase()}#year-category-section`} className={classes.mobileLink}/>
+                <Link to={bestOfLessWrongLibraryUrl(undefined, category.toLowerCase())} className={classes.mobileLink}/>
                 <img src={section.img} className={classes.categoryImage}/>
                 <div className={classes.winnersContainer}> 
                   {section.topThree?.map(({post, _id}, index) => {

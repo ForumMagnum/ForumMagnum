@@ -563,6 +563,25 @@ interface DbLegacyData extends DbObject {
   objectId: string
 }
 
+type LibraryReadingListItemsCollection = PgCollection<"LibraryReadingListItems">;
+
+interface DbLibraryReadingListItem extends DbObject {
+  __collectionName?: "LibraryReadingListItems"
+  author: string | null
+  createdAt: Date
+  deleted: boolean
+  hue: string
+  img: string | null
+  itemId: string
+  kind: string
+  minutes: number
+  order: number
+  stage: "queue" | "reading" | "read"
+  title: string
+  url: string
+  userId: string
+}
+
 type LinkPreviewCachesCollection = PgCollection<"LinkPreviewCaches">;
 
 interface DbLinkPreviewCaches extends DbObject {
@@ -2592,6 +2611,7 @@ interface CollectionsByName {
   JargonTerms: JargonTermsCollection
   LWEvents: LWEventsCollection
   LegacyData: LegacyDataCollection
+  LibraryReadingListItems: LibraryReadingListItemsCollection
   LinkPreviewCaches: LinkPreviewCachesCollection
   LlmConversations: LlmConversationsCollection
   LlmMessages: LlmMessagesCollection
@@ -2706,6 +2726,7 @@ interface ObjectsByCollectionName {
   JargonTerms: DbJargonTerm
   LWEvents: DbLWEvent
   LegacyData: DbLegacyData
+  LibraryReadingListItems: DbLibraryReadingListItem
   LinkPreviewCaches: DbLinkPreviewCaches
   LlmConversations: DbLlmConversation
   LlmMessages: DbLlmMessage
@@ -2820,6 +2841,7 @@ interface ObjectsByTypeName {
   JargonTerm: DbJargonTerm
   LWEvent: DbLWEvent
   LegacyData: DbLegacyData
+  LibraryReadingListItem: DbLibraryReadingListItem
   LinkPreviewCaches: DbLinkPreviewCaches
   LlmConversation: DbLlmConversation
   LlmMessage: DbLlmMessage

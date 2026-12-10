@@ -18,6 +18,15 @@ export type CoordinateInfo = {
   rightHeightPct?: number;
 };
 
+/** Which third of a section's art a book of the Best of LessWrong's grids shows, by its place in a row. */
+export type CoordinatePosition = 'left' | 'middle' | 'right';
+
+export const COORDINATE_POSITIONS_TO_BOOK_OFFSETS: Record<CoordinatePosition, number> = {
+  left: 0,
+  middle: 1,
+  right: 2,
+};
+
 export interface ReviewSectionInfo {
   title?: string;
   imgUrl: string;
