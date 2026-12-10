@@ -104,7 +104,7 @@ const UsersMenu = () => {
   const { isAF, forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
-  const {eventHandlers, hover, forceUnHover, anchorEl} = useHover();
+  const {eventHandlers, hover, forceUnHover, anchorEl} = useHover({openOnLinkTap: true});
   const {openDialog} = useDialog();
   const {disableNoKibitz, setDisableNoKibitz} = useContext(DisableNoKibitzContext );
   const {toggleOn, toggleOff} = useAdminToggle();
