@@ -480,7 +480,11 @@ export const sanitize = function(s: string): string {
         // Keep it so published HTML renders the same whitespace.
         'white-space': [/^pre-wrap$/],
       },
-    }
+    },
+    // Code that processes sanitized HTML (cheerio, turndown, attributeEdits)
+    // recurses per nesting level and overflows the stack on HTML that is
+    // thousands of levels deep.
+    nestingLimit: 100,
   });
 };
 
