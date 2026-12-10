@@ -154,7 +154,7 @@ export class ElasticExporter {
       console.log(`Reindexing index: ${collectionName}`);
       await this.createIndex(newIndexName, collectionName, await this.getExistingSynonyms());
       const reindexStartedAt = new Date(Date.now() - exportClockSkewMarginMs);
-      const {task: taskId} = await client.reindex({
+      const {task} = await client.reindex({
         refresh: true,
         wait_for_completion: false,
         body: {
@@ -162,14 +162,10 @@ export class ElasticExporter {
           dest: {index: newIndexName},
         },
       });
-      let task;
-      do {
-        await sleep(5000);
-        task = await client.tasks.get({task_id: String(taskId)});
-      } while (!task.completed);
-      if (task.error || task.response?.failures?.length) {
-        throw new Error(`Reindex into ${newIndexName} failed: ${JSON.stringify(task.error ?? task.response?.failures?.slice(0, 10))}`);
+      if (task === undefined) {
+        throw new Error(`Reindex of ${oldIndexName} into ${newIndexName} did not return a task`);
       }
+      await this.waitForTask(String(task));
       await this.switchAliasAndReexport(collectionName, aliasName, oldIndexName, newIndexName, reindexStartedAt);
     } else {
       // eslint-disable-next-line no-console
@@ -238,22 +234,59 @@ export class ElasticExporter {
 
     console.log(`Re-exporting documents written since ${since.toISOString()}`);
     await client.indices.refresh({index: oldIndexName});
-    const written = {index: oldIndexName, _source: false, size: 1000, query: {range: {exportedAt: {gte: since.toISOString()}}}};
-    for await (const page of client.helpers.scrollSearch(written)) {
-      for (const hit of page.body.hits.hits) await this.updateDocument(collectionName, hit._id);
+    const scroll = client.helpers.scrollSearch({
+      index: oldIndexName,
+      _source: false,
+      size: 1000,
+      query: {range: {exportedAt: {gte: since.toISOString()}}},
+    });
+    const documentIds: string[] = [];
+    for await (const page of scroll) {
+      documentIds.push(...page.body.hits.hits.map(hit => hit._id));
     }
+    for (const documentId of documentIds) {
+      await this.updateDocument(collectionName, documentId);
+    }
+    console.log(`Re-exported ${documentIds.length} documents`);
+    await this.deleteDocumentsWithoutRows(collectionName, newIndexName);
+  }
 
-    console.log(`Deleting documents whose rows are gone`);
-    await client.indices.refresh({index: newIndexName});
+  private async deleteDocumentsWithoutRows(collectionName: SearchIndexCollectionName, indexName: string): Promise<void> {
+    const client = this.client.getClient();
     const collection = getCollection(collectionName) as SearchIndexedCollection;
-    for await (const page of client.helpers.scrollSearch({index: newIndexName, _source: false, size: 1000, query: {match_all: {}}})) {
+    await client.indices.refresh({index: indexName});
+    const scroll = client.helpers.scrollSearch({index: indexName, _source: false, size: 1000, query: {match_all: {}}});
+    let deleted = 0;
+    for await (const page of scroll) {
       const documentIds = page.body.hits.hits.map(hit => hit._id);
-      const rowIds = new Set((await collection.find({_id: {$in: documentIds}}, {}, {_id: 1}).fetch()).map(row => row._id));
+      const rows = await collection.find({_id: {$in: documentIds}}, {}, {_id: 1}).fetch();
+      const rowIds = new Set(rows.map(row => row._id));
       const missingIds = documentIds.filter(id => !rowIds.has(id));
-      const {errors, items} = missingIds.length
-        ? await client.bulk({operations: missingIds.map(id => ({delete: {_index: newIndexName, _id: id}}))})
-        : {errors: false, items: []};
-      if (errors) throw new Error(`Deleting documents without rows failed: ${JSON.stringify(items.slice(0, 10))}`);
+      if (missingIds.length) {
+        const {errors, items} = await client.bulk({operations: missingIds.map(id => ({delete: {_index: indexName, _id: id}}))});
+        if (errors) {
+          throw new Error(`Deleting documents without rows from ${indexName} failed: ${JSON.stringify(items.filter(item => item.delete?.error).slice(0, 10))}`);
+        }
+      }
+      deleted += missingIds.length;
+    }
+    console.log(`Deleted ${deleted} documents whose rows are gone`);
+  }
+
+  private async waitForTask(taskId: string): Promise<void> {
+    for (;;) {
+      const {completed, response, error} = await this.client.getClient().tasks.get({task_id: taskId});
+      if (error) {
+        throw new Error(`Task ${taskId} failed: ${JSON.stringify(error)}`);
+      }
+      const failures = response?.failures ?? [];
+      if (failures.length) {
+        throw new Error(`Task ${taskId} had ${failures.length} failures: ${JSON.stringify(failures.slice(0, 10))}`);
+      }
+      if (completed) {
+        return;
+      }
+      await sleep(5000);
     }
   }
 
