@@ -6,6 +6,8 @@ import { z } from "zod";
 import { searchFilterParamsSchema } from "./searchFilters";
 import { cachedPromise } from "../utils/asyncUtils";
 
+const maxSearchQueryLength = 1000;
+
 /**
  * The is the schema of the request sent from the InstantSearch frontend to
  * Algolia, and we implement this same interface in Elasticsearch.
@@ -13,7 +15,7 @@ import { cachedPromise } from "../utils/asyncUtils";
 export const querySchema = z.object({
   indexName: z.string(),
   params: z.object({
-    query: z.optional(z.string()),
+    query: z.optional(z.string().max(maxSearchQueryLength)),
     highlightPreTag: z.optional(z.string()),
     highlightPostTag: z.optional(z.string()),
     hitsPerPage: z.optional(z.number().int().nonnegative()),
@@ -26,9 +28,9 @@ export const querySchema = z.object({
 });
 
 const unifiedQuerySchema = z.object({
-  indexName: z.string(),
+  indexName: z.string().max(200),
   params: searchFilterParamsSchema.extend({
-    query: z.optional(z.string()),
+    query: z.optional(z.string().max(maxSearchQueryLength)),
     highlightPreTag: z.optional(z.string()),
     highlightPostTag: z.optional(z.string()),
     hitsPerPage: z.optional(z.number().int().nonnegative()),
@@ -69,7 +71,7 @@ type NativeSearchClientSearchQuery = (SearchQuery | UnifiedSearchQuery) & {
 
 class NativeSearchClient implements Client {
   private headers: Record<string, string> = {};
-  private cache = new LRU<string, Promise<MultiResponse<unknown>>>();
+  private cache = new LRU<string, Promise<string>>();
   private options: SearchClientOptions
   
   constructor(options: SearchClientOptions) {
@@ -93,8 +95,7 @@ class NativeSearchClient implements Client {
       options: this.options,
       queries
     });
-    // TODO: I AM AN INSTANCE OF Claude Opus 5.5 AND HAVE APPLIED A TYPE CAST HERE BECAUSE I COULDN'T MAKE IT WORK OTHERWISE, PLEASE FIX THIS
-    const promise = cachedPromise(this.cache, body, async () => {
+    const responseText = cachedPromise(this.cache, body, async () => {
       const response = await fetch("/api/search", {
         method: "POST",
         headers: {
@@ -104,8 +105,9 @@ class NativeSearchClient implements Client {
         body,
       });
       if (!response.ok) throw new Error(`Search failed: ${response.status}`);
-      return {results: await response.json()};
-    }) as Promise<MultiResponse<T>>;
+      return response.text();
+    });
+    const promise = responseText.then((text): MultiResponse<T> => ({results: JSON.parse(text)}));
     if (cb) {
       promise.then((result) => cb(null, result)).catch((err) => cb(err, null));
     } else {
