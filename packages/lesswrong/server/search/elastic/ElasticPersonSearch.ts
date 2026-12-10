@@ -1,6 +1,6 @@
 import type { SearchRequest, QueryDslQueryContainer } from "@elastic/elasticsearch/lib/api/types";
 import { englishStopwords } from "./parseQuery";
-import maxBy from "lodash/maxBy";
+import orderBy from "lodash/orderBy";
 
 export type PersonConfidence = "exact" | "strong" | "weak" | "prefix";
 
@@ -69,6 +69,7 @@ interface SpanMatch {
   index: number;
   userId: string;
   confidence: PersonConfidence;
+  rule: number;
 }
 
 function candidateNames({displayName, slug, username}: PersonCandidate): CandidateNames {
@@ -77,7 +78,6 @@ function candidateNames({displayName, slug, username}: PersonCandidate): Candida
 }
 
 const isActive = ({karma, commentCount}: PersonCandidate) => (karma ?? 0) >= activeKarma || (commentCount ?? 0) >= activeComments;
-const isExactName = (span: string[], {all}: CandidateNames) => all.some(name => name.join(" ") === span.join(" "));
 const isStrongFirstName = (span: string[], {displayName}: CandidateNames) =>
   span.length === 1 && span[0].length >= 4 && displayName.length > 1 && span[0] === displayName[0];
 const isNameWord = (token: string, {all}: CandidateNames) => all.flat().includes(token);
@@ -96,32 +96,38 @@ function isMisspeltName(span: string[], name: string[]): boolean {
   return span.every((word, index) => isTrailingPrefix(span, index, name[index]) || fuzzyWordMatch(word, name[index], exactNeighbour));
 }
 
-function isBegunName(span: string[], wholeQuery: boolean, name: string[]): boolean {
-  const compactName = name.join("");
-  const [token] = span;
-  const begunWord = span.length === 1 && token.length >= 4 && compactName.length > token.length && compactName.startsWith(token);
-  return begunWord || (wholeQuery && compactPrefixMatch(span.join(""), compactName));
-}
+const isBegunWord = ([token, ...rest]: string[], compactName: string) =>
+  !rest.length && token.length >= 4 && compactName.length > token.length && compactName.startsWith(token);
 
-function spanConfidence(span: string[], wholeQuery: boolean, {candidate, names}: NamedCandidate): PersonConfidence | undefined {
-  if (isExactName(span, names)) return "exact";
+type SpanRule = Pick<SpanMatch, "confidence" | "rule">;
+
+// Of an account's spans with the same confidence, the one found by the earliest rule wins
+function spanConfidence(span: string[], wholeQuery: boolean, {candidate, names}: NamedCandidate): SpanRule | undefined {
+  const exactRule = names.all.findIndex(name => name.join(" ") === span.join(" "));
+  if (exactRule >= 0) return {confidence: "exact", rule: exactRule};
   if (!isActive(candidate)) return undefined;
   const prominent = (candidate.karma ?? 0) >= prominentKarma;
-  if (prominent && isStrongFirstName(span, names)) return "strong";
+  if (prominent && isStrongFirstName(span, names)) return {confidence: "strong", rule: 0};
   if (span.every(token => englishStopwords.has(token))) return undefined;
   const single = span.length === 1 && span[0].length >= (prominent ? 2 : 3);
-  if (single && isNameWord(span[0], names)) return "weak";
   const looseNames = prominent ? [names.displayName, names.slug] : [];
-  if (looseNames.some(name => isMisspeltName(span, name) || isBegunName(span, wholeQuery, name))) return "weak";
-  if (single && isNamePrefix(span[0], names)) return "prefix";
+  const weakRule = [
+    single && isNameWord(span[0], names),
+    isMisspeltName(span, looseNames[0] ?? []),
+    isMisspeltName(span, looseNames[1] ?? []),
+    looseNames.some(name => isBegunWord(span, name.join(""))),
+    wholeQuery && looseNames.some(name => compactPrefixMatch(span.join(""), name.join(""))),
+  ].indexOf(true);
+  if (weakRule >= 0) return {confidence: "weak", rule: weakRule};
+  if (single && isNamePrefix(span[0], names)) return {confidence: "prefix", rule: 0};
   return undefined;
 }
 
 function spanMatches(tokens: string[], start: number, length: number, named: NamedCandidate[]): SpanMatch[] {
   const span = tokens.slice(start, start + length);
   return named.flatMap((candidate, index) => {
-    const confidence = spanConfidence(span, length === tokens.length, candidate);
-    return confidence ? [{start, index, userId: candidate.candidate.objectID, confidence}] : [];
+    const match = spanConfidence(span, length === tokens.length, candidate);
+    return match ? [{start, index, userId: candidate.candidate.objectID, ...match}] : [];
   });
 }
 
@@ -130,7 +136,7 @@ export function resolvePersonSearch(search: string, candidates: PersonCandidate[
   const named = candidates.map(candidate => ({candidate, names: candidateNames(candidate)}));
   for (let length = tokens.length; length > 0; length--) {
     const matches = Array.from({length: tokens.length - length + 1}, (_, start) => spanMatches(tokens, start, length, named)).flat();
-    const best = maxBy(matches, ({confidence, index}) => (confidenceRank[confidence] * candidates.length) - index);
+    const [best] = orderBy(matches, [({confidence}) => confidenceRank[confidence], "index", "rule", "start"], ["desc", "asc", "asc", "asc"]);
     if (best) return {
       candidates: matches.filter(({start}) => start === best.start).map(({userId, confidence}) => ({userId, confidence})),
       topic: [...tokens.slice(0, best.start), ...tokens.slice(best.start + length)].join(" "),

@@ -17,6 +17,14 @@ describe("resolvePersonSearch", () => {
     const result = resolvePersonSearch("alice bob", [user("b", "Bob", 2000), user("a", "Alice", 1000)]);
     expect(result).toEqual({candidates: [{userId: "b", confidence: "exact"}], topic: "alice"});
   });
+
+  it("breaks ties within an account by the rule that matched, not by position", () => {
+    const raemon = {objectID: "r", displayName: "Raemon", username: "raymond_arnold", karma: 5000};
+    expect(resolvePersonSearch("raemo raymond", [raemon])).toEqual({candidates: [{userId: "r", confidence: "weak"}], topic: "raemo"});
+    const alexandr = {objectID: "a", displayName: "Alexandr", username: "gwern", karma: 50};
+    const gwern = {objectID: "g", displayName: "Gwern Branwen", slug: "gwern", karma: 30000};
+    expect(resolvePersonSearch("gwern alexandr", [alexandr, gwern])).toEqual({candidates: [{userId: "a", confidence: "exact"}], topic: "gwern"});
+  });
 });
 
 describe("compilePersonLookup", () => {
