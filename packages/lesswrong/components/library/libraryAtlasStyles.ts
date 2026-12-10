@@ -77,18 +77,29 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       "50%": { opacity: .45 },
     },
     // The views, as LessWrong's frontpage tabs.
+    // The views, then Customize at their end; on a small screen the views scroll sideways and Customize stands below them.
     toolbar: {
       display: "flex",
       alignItems: "center",
       columnGap: 8,
-      rowGap: 8,
+      rowGap: 4,
       flexWrap: "wrap",
       marginBottom: 12,
-      [breakpoints.down('xs')]: {
+      [breakpoints.down('sm')]: {
+        flexDirection: "column",
+        alignItems: "flex-start",
+      },
+    },
+    tabs: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      [breakpoints.down('sm')]: {
         flexWrap: "nowrap",
+        alignSelf: "stretch",
         overflowX: "auto",
         scrollbarWidth: "none",
-        margin: "0 -8px 12px",
+        margin: "0 -8px",
         padding: "0 8px",
       },
     },
@@ -108,6 +119,10 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       padding: "4px 8px",
       marginLeft: 4,
       cursor: "pointer",
+      [breakpoints.down('sm')]: {
+        marginLeft: 0,
+        paddingLeft: 12,
+      },
       color: theme.palette.text.dim,
       "&:hover": {
         color: theme.palette.text.normal,

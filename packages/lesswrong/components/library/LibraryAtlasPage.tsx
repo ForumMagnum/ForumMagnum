@@ -248,14 +248,16 @@ const LibraryAtlasPage = () => {
       </ContentStyles>}
       <nav className={classes.crumbs} ref={crumbsRef} aria-label="Where you are" hidden />
 
-      <div className={classes.toolbar} role="tablist" aria-label="Views">
-        {PRESETS.map(p => <TabButton
-          key={p.key}
-          label={p.name}
-          isActive={preset === p}
-          onClick={() => choosePreset(p)}
-          className={classes.tab}
-        />)}
+      <div className={classes.toolbar}>
+        <div className={classes.tabs} role="tablist" aria-label="Views">
+          {PRESETS.map(p => <TabButton
+            key={p.key}
+            label={p.name}
+            isActive={preset === p}
+            onClick={() => choosePreset(p)}
+            className={classes.tab}
+          />)}
+        </div>
         <button
           className={classNames(classes.customize, (customizing || !preset) && classes.customizeOn)}
           onClick={() => setCustomizing(!customizing)}
