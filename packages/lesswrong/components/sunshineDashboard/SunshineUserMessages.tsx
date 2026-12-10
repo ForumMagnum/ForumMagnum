@@ -247,11 +247,12 @@ interface SunshineUserMessagesProps {
   setSidebarTab: (tab: SelectedSidebarTab) => void;
   onRejectStart?: (content: ContentItem) => void;
   onRejectFailed?: (content: ContentItem) => void;
+  hideCollapsedSections?: boolean;
 }
 
 type EmptySection = 'userMessages' | 'reject';
 
-const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedContent, sidebarTab, setSidebarTab, onRejectStart, onRejectFailed}: SunshineUserMessagesProps) => {
+const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedContent, sidebarTab, setSidebarTab, onRejectStart, onRejectFailed, hideCollapsedSections = false}: SunshineUserMessagesProps) => {
   const classes = useStyles(styles);
 
   const highlightedMessageTemplateIds = useMemo(() => {
@@ -576,6 +577,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
 
   return <div className={classes.root}>
     <ModerationSidebarSection
+      hidden={hideCollapsedSections && !userMessagesActive}
       header={<CollapsibleSectionHeader
         title="User Messages"
         expanded={userMessagesActive}
@@ -637,6 +639,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     <ModerationSidebarSection
       fillsAvailableSpace={rejectTabActive}
       sharesAvailableSpace
+      hidden={hideCollapsedSections && !rejectTabActive}
       header={<CollapsibleSectionHeader
         title="Rejections"
         keystroke="R"
@@ -665,6 +668,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     <ModerationSidebarSection
       fillsAvailableSpace={dmTabActive}
       sharesAvailableSpace
+      hidden={hideCollapsedSections && !dmTabActive}
       header={<CollapsibleSectionHeader
         title="Send Message"
         keystroke="Shift+M"
