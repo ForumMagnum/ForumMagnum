@@ -2,6 +2,7 @@
 import React, { useRef } from 'react';
 import classNames from 'classnames';
 import ChevronDoubleRightIcon from '@heroicons/react/20/solid/ChevronDoubleRightIcon';
+import AdjustmentsHorizontalIcon from '@heroicons/react/20/solid/AdjustmentsHorizontalIcon';
 import { isSearchEnabled } from '@/lib/search/searchUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -80,9 +81,8 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     },
     '& $searchBoxRow': {gap: 8, marginBottom: 4},
     '& $topBar': {padding: '8px 0 4px', backgroundColor: theme.palette.background.paper},
-    '& $searchInputArea': {padding: '2px 10px', gap: '4px 6px', boxShadow: 'none', backgroundColor: theme.palette.greyAlpha(0.04)},
+    '& $searchInputArea': {padding: '2px 10px', gap: '4px 6px'},
     '& $kinds': {margin: 0, padding: '2px 0', gap: 0},
-    '& $kinds > button[aria-checked="false"]': {backgroundColor: 'transparent', boxShadow: 'none'},
     '& $layout': {
       flex: 1,
       gap: 4,
@@ -141,6 +141,27 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     },
     '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
   },
+  filtersButton: {
+    ...theme.typography.body2,
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 32,
+    padding: "2px 12px",
+    flexShrink: 0,
+    fontSize: 14,
+    fontWeight: 500,
+    whiteSpace: "nowrap",
+    border: "none",
+    borderRadius: 3,
+    background: "transparent",
+    color: theme.palette.tab.inactive.text,
+    cursor: "pointer",
+    "&:hover": {backgroundColor: theme.palette.greyAlpha(0.08), color: theme.palette.tab.inactive.hover.text},
+    "&:focus-visible": {outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2},
+    '&[aria-expanded="true"]': {backgroundColor: theme.palette.greyAlpha(0.08), color: theme.palette.text.normal},
+  },
+  filtersButtonIcon: {width: 16, height: 16},
   filterTabModal: {
     position: 'absolute', right: 'calc(100% - 104px)', top: 8,
     width: 144, padding: '0 10px', borderRadius: '4px 0 0 4px',
@@ -180,7 +201,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       gridArea: "controls",
       position: "static",
     },
-    backgroundColor: theme.palette.background.default,
+    backgroundColor: `var(--page-background, ${theme.palette.background.default})`,
   },
   layout: {
     display: "grid",
@@ -275,12 +296,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     padding: "2px 14px",
     boxSizing: "border-box",
     borderRadius: 3,
-    backgroundColor: theme.palette.panelBackground.default,
-    boxShadow: theme.palette.boxShadow.default,
-    transition: "box-shadow 150ms",
-    "&:focus-within": {
-      boxShadow: theme.palette.boxShadow.moreFocused,
-    },
+    backgroundColor: theme.palette.greyAlpha(0.04),
   },
   searchIcon: {
     fontSize: 20,
@@ -316,16 +332,22 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     maxWidth: "100%",
     minWidth: 0,
   },
+  kindsRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+  },
   kinds: {
+    flex: "1 1 auto",
+    minWidth: 0,
     marginTop: 4,
     marginBottom: 4,
     justifyContent: "flex-start",
     gap: 6,
     '& > button': {borderRadius: 3, fontWeight: 500},
     '& > button[aria-checked="false"]': {
-      backgroundColor: theme.palette.panelBackground.default,
       color: theme.palette.tab.inactive.text,
-      '&:hover': {backgroundColor: theme.palette.panelBackground.default, color: theme.palette.tab.inactive.hover.text},
+      '&:hover': {color: theme.palette.tab.inactive.hover.text},
     },
     [breakpoints.down('sm')]: {
       margin: 0,
@@ -347,15 +369,25 @@ export function SearchFilterTab({panel, presentation}: {panel: SearchFilterPanel
   );
 }
 
+function SearchFiltersButton({panel}: {panel: SearchFilterPanelState}) {
+  const classes = useStyles(styles);
+  return (
+    <button type="button" className={classes.filtersButton} aria-expanded={panel.open} aria-controls={panel.id}
+      onClick={panel.toggleOpen}>
+      <AdjustmentsHorizontalIcon aria-hidden="true" className={classes.filtersButtonIcon} />
+      Filters
+    </button>
+  );
+}
+
 interface SearchLayoutProps {
   search: Search,
   presentation: 'page' | 'modal',
   autoFocus: boolean,
-  searchBoxStart?: React.ReactNode,
   searchBoxEnd?: React.ReactNode,
 }
 
-export default function SearchLayout({search, presentation, autoFocus, searchBoxStart, searchBoxEnd}: SearchLayoutProps) {
+export default function SearchLayout({search, presentation, autoFocus, searchBoxEnd}: SearchLayoutProps) {
   const classes = useStyles(styles);
   const isDesktop = useIsAboveBreakpoint('md');
   const isModal = presentation === 'modal';
@@ -380,7 +412,6 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
             event.preventDefault();
             if (window.matchMedia('(pointer: coarse)').matches) inputRef.current?.blur();
           }}>
-            {searchBoxStart}
             <div className={classes.searchInputArea}>
               <ForumIcon icon="Search" className={classes.searchIcon} />
               <SearchQueryInput
@@ -400,12 +431,15 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
             </div>
             {searchBoxEnd}
           </form>
-          <SearchKindBar
-            className={classes.kinds}
-            enabled={state.kinds}
-            onClear={() => setState(previous => ({...previous, kinds: []}))}
-            onToggle={(type) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}))}
-          />
+          <div className={classes.kindsRow}>
+            <SearchKindBar
+              className={classes.kinds}
+              enabled={state.kinds}
+              onClear={() => setState(previous => ({...previous, kinds: []}))}
+              onToggle={(type) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}))}
+            />
+            {isDesktop && !isModal && <SearchFiltersButton panel={search.filterPanel} />}
+          </div>
           {!isDesktop && <SearchFilterTab panel={search.filterPanel} presentation="page" />}
         </div>
         <SearchPageResults search={search} compact={isModal} scrollRoot={scrollRoot} />
