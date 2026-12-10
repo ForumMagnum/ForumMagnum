@@ -151,14 +151,12 @@ const SearchDialog = ({onClose}: {onClose: () => void}) => {
 
   useGlobalKeydown((event) => {
     if (event.defaultPrevented || event.isComposing) return;
-    const atBody = document.activeElement === document.body;
     if ((event.key === 'ArrowDown' || event.key === 'ArrowUp')
       && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
       && !keepsArrowKeys(event.target, inputRef.current)) {
       event.preventDefault();
       search.navigation.move(event.key === 'ArrowDown' ? 1 : -1);
-      if (atBody) focusInput();
-    } else if (event.key === 'Tab' && atBody) {
+    } else if (event.key === 'Tab' && document.activeElement === document.body) {
       event.preventDefault();
       focusInput();
     }

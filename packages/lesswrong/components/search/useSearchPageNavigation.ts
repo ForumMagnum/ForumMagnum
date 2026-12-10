@@ -42,8 +42,9 @@ export interface SearchPageNavigation {
 
 /**
  * One highlighted result, as in Links: ↑/↓ step from it, a real mouse move
- * takes it, and Enter in the search box opens it. Keyboard focus stays where
- * it is; if it is on a result, it follows the highlight.
+ * takes it, and Enter in the search box opens it. ↑/↓ bring keyboard focus
+ * back to the search box, so no focus ring sits on a chip or a result while
+ * the highlight moves; a result that has focus otherwise follows the highlight.
  */
 export function useSearchPageNavigation({inputRef, resultsRef, searchKey, hitKeys, loadMore, query, enterOpensResult}: SearchPageNavigationOptions): SearchPageNavigation {
   const [chosen, setChosen] = useState<{searchKey: string, key: string, byKeys: boolean} | null>(null);
@@ -66,6 +67,7 @@ export function useSearchPageNavigation({inputRef, resultsRef, searchKey, hitKey
     const nextIndex = Math.max(0, Math.min(hitKeys.length - 1, index + step));
     const nextKey = hitKeys[nextIndex];
     select(nextKey, true);
+    inputRef.current?.focus({preventScroll: true});
     resultRow(resultsRef.current, nextKey)?.scrollIntoView({block: 'nearest'});
     if (nextIndex === hitKeys.length - 1) loadMore();
   };
