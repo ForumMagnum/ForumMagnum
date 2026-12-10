@@ -59,9 +59,14 @@ export const searchFilterParamsSchema = z.object({
   publishedAfter: z.optional(z.number().int()),
   publishedBefore: z.optional(z.number().int()),
   af: z.optional(z.literal(true)),
+  minKarma: z.optional(z.number().int()),
+  postId: z.optional(z.string()),
 });
 
 export type SearchFilterParams = z.infer<typeof searchFilterParamsSchema>;
+
+export const searchSortValues = ["relevance", "karma", "newest", "oldest"] as const;
+export type SearchSort = typeof searchSortValues[number];
 
 export function isDefaultSearchPostTypes(types: SearchPostType[]): boolean {
   return types.length === defaultSearchPostTypes.length && types.every(type => defaultSearchPostTypes.includes(type));

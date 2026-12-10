@@ -1,5 +1,5 @@
 import type { ForumTypeString } from "@/lib/instanceSettings";
-import { classifyHost } from "@/lib/routeUtil";
+import { classifyHost } from "@/lib/classifyLink";
 import { matchPath } from "@/lib/vendor/react-router/matchPath";
 import { getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { commentIsPubliclyVisible, postIsPubliclyVisible } from "@/server/permissions/accessFilters";

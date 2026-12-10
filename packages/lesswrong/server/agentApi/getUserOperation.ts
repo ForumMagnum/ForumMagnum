@@ -95,7 +95,7 @@ async function findUsersByDisplayName(displayName: string, context: ResolverCont
   ).fetch();
 }
 
-async function resolveUser(rawInput: string, context: ResolverContext) {
+export async function resolveUser(rawInput: string, context: ResolverContext) {
   const reference = parseItemReference(rawInput, context.forumType);
   if (reference.kind === "user") {
     return { user: await findUserBySelector({ usersProfile: { slug: reference.slug } }, context), otherMatches: [] };

@@ -89,7 +89,7 @@ async function findTagBySelector(selector: TagSelector, context: ResolverContext
   return data?.tags?.results?.[0] ?? null;
 }
 
-async function resolveTag(rawInput: string, context: ResolverContext) {
+export async function resolveTag(rawInput: string, context: ResolverContext) {
   const reference = parseItemReference(rawInput, context.forumType);
   if (reference.kind === "tag") {
     return await findTagBySelector({ tagBySlug: { slug: reference.slug } }, context);

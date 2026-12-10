@@ -1,12 +1,14 @@
 import type {
+  FieldValue,
   QueryDslFunctionScoreContainer as ScoreFunction,
   QueryDslQueryContainer as Query,
   SearchHighlightField,
   SearchRequest,
+  SortCombinations,
 } from "@elastic/elasticsearch/lib/api/types";
-import type { SearchFilterParams, SearchPostType } from "@/lib/search/searchFilters";
+import type { SearchFilterParams, SearchPostType, SearchSort } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
-import ElasticQuery from "./ElasticQuery";
+import ElasticQuery, { type SearchAudience } from "./ElasticQuery";
 import { IndexConfig, collectionNameToConfig } from "./ElasticConfig";
 import { contentTokens } from "./parseQuery";
 import type { PersonConfidence, PersonSearch } from "./ElasticPersonSearch";
@@ -67,7 +69,19 @@ const titleGateScript = `${popularityGate}
   return popularity * Math.max(0, (double) params.titleGate - gate);
 `;
 
-const searchSort: SearchRequest["sort"] = [{_score: {order: "desc"}}, {publicDateMs: {order: "desc", missing: "_last", unmapped_type: "long"}}, {objectID: "asc"}, {_index: "asc"}];
+const newestFirst: SortCombinations = {publicDateMs: {order: "desc", missing: "_last", unmapped_type: "long"}};
+const tiebreaks: SortCombinations[] = [{objectID: "asc"}, {_index: "asc"}];
+const searchSorts: Record<SearchSort, SortCombinations[]> = {
+  relevance: [{_score: {order: "desc"}}, newestFirst, ...tiebreaks],
+  karma: [
+    {baseScore: {order: "desc", missing: "_last", unmapped_type: "double"}},
+    {karma: {order: "desc", missing: "_last", unmapped_type: "double"}},
+    newestFirst,
+    ...tiebreaks,
+  ],
+  newest: [newestFirst, ...tiebreaks],
+  oldest: [{publicDateMs: {order: "asc", missing: "_last", unmapped_type: "long"}}, ...tiebreaks],
+};
 
 const tagFilterFields: Partial<Record<SearchIndexCollectionName, string>> = {Posts: "tags._id", Users: "tags._id", Comments: "tags", Tags: "objectID"};
 const creditedAuthorFields: Partial<Record<SearchIndexCollectionName, string>> = {Posts: "coauthorIds", Sequences: "collectedAuthorIds"};
@@ -100,8 +114,16 @@ function postTypeFilter(types: SearchPostType[]): Query {
   return anyOf([...types.map(type => typed[type] ?? article), {term: {isEvent: true}}]);
 }
 
-function filterClauses(collectionName: SearchIndexCollectionName, filters: SearchFilterParams): Query[] {
-  const {tagIds, tagMatch, authorIds, postTypes, events, publishedAfter, publishedBefore, af} = filters;
+function postFilter(collectionName: SearchIndexCollectionName, postId: string): Query {
+  switch (collectionName) {
+    case "Comments": return {term: {postId}};
+    case "Posts": return objectId(postId);
+    default: return {match_none: {}};
+  }
+}
+
+function filterClauses(collectionName: SearchIndexCollectionName, config: IndexConfig, filters: SearchFilterParams): Query[] {
+  const {tagIds, tagMatch, authorIds, postTypes, events, publishedAfter, publishedBefore, af, minKarma, postId} = filters;
   const tagField = tagFilterFields[collectionName];
   const isEvent: Query = {term: {isEvent: true}};
   return [
@@ -115,6 +137,8 @@ function filterClauses(collectionName: SearchIndexCollectionName, filters: Searc
     ...(publishedAfter !== undefined || publishedBefore !== undefined
       ? [{range: {publicDateMs: {gte: publishedAfter, lte: publishedBefore}}}] : []),
     ...(af && collectionName !== "Tags" ? [{term: {af: true}}] : []),
+    ...(minKarma !== undefined ? [{range: {[config.karmaField ?? "baseScore"]: {gte: minKarma}}}] : []),
+    ...(postId !== undefined ? [postFilter(collectionName, postId)] : []),
   ];
 }
 
@@ -347,15 +371,18 @@ export function personSearchApplies(reading: SearchReading, collectionNames: Sea
 export interface SearchQueryData {
   collectionNames: SearchIndexCollectionName[];
   reading: SearchReading;
+  audience: SearchAudience;
+  sort: SearchSort;
   offset: number;
   limit: number;
+  searchAfter?: FieldValue[];
   filters: SearchFilterParams;
   preTag?: string;
   postTag?: string;
   person?: PersonSearch;
 }
 
-export function compileSearchQuery({collectionNames, reading, offset, limit, filters, preTag, postTag, person}: SearchQueryData): SearchRequest {
+export function compileSearchQuery({collectionNames, reading, audience, sort, offset, limit, searchAfter, filters, preTag, postTag, person}: SearchQueryData): SearchRequest {
   const highlightFields: Record<string, SearchHighlightField> = {};
   const excludes = new Set<string>();
   const {search} = reading;
@@ -375,7 +402,7 @@ export function compileSearchQuery({collectionNames, reading, offset, limit, fil
       const query = field.highlight_query;
       highlightFields[name] = {...field, highlight_query: previous && query ? anyOf([previous, query]) : query};
     }
-    const eligibility = [...elasticQuery.compileFilters(tokens) ?? [], ...filterClauses(collectionName, filters)];
+    const eligibility = [...elasticQuery.compileFilters(tokens, audience) ?? [], ...filterClauses(collectionName, config, filters)];
     return compileIndexBranch({collectionName, config, reading, person, recall, eventIntent}, eligibility);
   });
   return {
@@ -383,9 +410,10 @@ export function compileSearchQuery({collectionNames, reading, offset, limit, fil
     search_type: "dfs_query_then_fetch",
     from: offset,
     size: limit,
+    ...(searchAfter && {search_after: searchAfter}),
     track_total_hits: true,
     query: {dis_max: {queries}},
-    sort: searchSort,
+    sort: searchSorts[sort],
     highlight: {fields: highlightFields, number_of_fragments: 1, fragment_size: 140, no_match_size: 140},
     _source: {excludes: [...excludes]},
   };

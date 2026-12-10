@@ -72,8 +72,8 @@ class ElasticClient {
     return this.client.search(request);
   }
 
-  async completeSearch<TDocument>(request: SearchRequest): Promise<SearchResponse<TDocument>> {
-    const response = await this.client.search<TDocument>({...request, allow_partial_search_results: false});
+  async completeSearch<TDocument>(request: SearchRequest, requestTimeoutMs?: number): Promise<SearchResponse<TDocument>> {
+    const response = await this.client.search<TDocument>({...request, allow_partial_search_results: false}, requestTimeoutMs === undefined ? undefined : {requestTimeout: requestTimeoutMs});
     if (response.timed_out) throw new Error("Search timed out before producing complete results");
     const failed = response._shards?.failed ?? 0;
     if (failed > 0) {
