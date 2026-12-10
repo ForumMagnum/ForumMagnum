@@ -32,7 +32,7 @@ const styles = defineStyles('SearchResultLink', (theme: ThemeType) => ({
     color: theme.palette.grey[600],
     cursor: 'pointer',
     opacity: 0,
-    '*:hover > &, *:focus-within > &, [data-selected] &': {opacity: 1},
+    '*:focus-within > &, [data-selected] &': {opacity: 1},
     transition: 'color 150ms ease',
     '&:hover, &:focus-visible': {color: theme.palette.grey[700]},
     '&::before': {

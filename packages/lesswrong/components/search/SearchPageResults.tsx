@@ -31,7 +31,7 @@ const styles = defineStyles("SearchPageResults", (theme: ThemeType) => ({
     borderBottom: theme.palette.border.itemSeparatorBottom,
     scrollMarginTop: 'calc(var(--header-height) + 160px)',
     scrollMarginBottom: 16,
-    "&:hover, &[data-selected]": {
+    "&[data-selected]": {
       backgroundColor: theme.palette.panelBackground.postsItemHover,
     },
     "& a:hover": {opacity: 1},
