@@ -1,7 +1,7 @@
 import { startTransition, useCallback, useEffect, useEffectEvent, useReducer } from "react";
 import stringify from "json-stringify-deterministic";
 import { getSearchClient } from "@/lib/search/searchUtil";
-import { isAF } from "@/lib/instanceSettings";
+import { useForumType } from "@/components/hooks/useForumType";
 import { SearchFilterState, searchFiltersToParams } from "@/lib/search/searchFilters";
 import { searchHighlightTags } from "./SearchHighlight";
 
@@ -54,9 +54,14 @@ function answersLoading(state: SearchResultsState, msg: PageLoaded | PageFailed)
   return state.t === "Loading" && state.search === msg.search && state.nextPage === msg.page;
 }
 
+function isSameRequest(a: Search, b: Search): boolean {
+  return stringify(a.request) === stringify(b.request);
+}
+
 function reduceSearchResults(state: SearchResultsState, msg: SearchResultsMsg): SearchResultsState {
   switch (msg.t) {
     case "Start":
+      if ((state.t === "Loading" || state.t === "Loaded") && isSameRequest(state.search, msg.search)) return state;
       return {t: "Loading", search: msg.search, hits: [], nextPage: 0};
     case "LoadMore":
       if (state.t === "Failed" || (state.t === "Loaded" && state.hasMore)) {
@@ -80,7 +85,7 @@ function reduceSearchResults(state: SearchResultsState, msg: SearchResultsMsg): 
   }
 }
 
-async function fetchPage(search: Search, page: number): Promise<PageLoaded | PageFailed> {
+async function fetchPage(search: Search, page: number, isAF: boolean): Promise<PageLoaded | PageFailed> {
   const {request: {indexName, query, filters}, startedAt} = search;
   try {
     const {results} = await getSearchClient({mode: "unified"})
@@ -92,7 +97,7 @@ async function fetchPage(search: Search, page: number): Promise<PageLoaded | Pag
           page,
           hitsPerPage: pageSize,
           ...searchHighlightTags,
-          ...searchFiltersToParams(filters, startedAt, isAF()),
+          ...searchFiltersToParams(filters, startedAt, isAF),
         },
       }]);
     const result = results[0];
@@ -112,6 +117,7 @@ export interface SearchResults {
 
 export function useSearchResults(request: SearchResultsRequest): SearchResults {
   const [state, dispatch] = useReducer(reduceSearchResults, {t: "Idle"});
+  const {isAF} = useForumType();
   const requestKey = stringify(request);
   const start = useEffectEvent(() => dispatch({t: "Start", search: {request, startedAt: Date.now()}}));
 
@@ -119,8 +125,8 @@ export function useSearchResults(request: SearchResultsRequest): SearchResults {
 
   useEffect(() => {
     if (state.t !== "Loading") return;
-    void fetchPage(state.search, state.nextPage).then(msg => startTransition(() => dispatch(msg)));
-  }, [state]);
+    void fetchPage(state.search, state.nextPage, isAF).then(msg => startTransition(() => dispatch(msg)));
+  }, [state, isAF]);
 
   const loadMore = useCallback(() => dispatch({t: "LoadMore"}), []);
   return {state, loadMore};
