@@ -67,30 +67,21 @@ export function useDebouncedCallback<T>(fn: (args: T) => void, options: Debounce
     state.isMounted = true;
 
     return () => {
-      if (state.isMounted) {
-        state.isMounted = false;
-        if (state.callIsPending) {
-          switch(onUnmount) {
-            case "callIfScheduled":
-              state.callIsPending = false;
-              refStabilizedFn(state.pendingArgs!);
-              if (state.timerId) {
-                clearTimeout(state.timerId);
-                state.timerId = null;
-                state.pendingArgs = null;
-              }
-              break;
-            case "stillFollowSchedule":
-              break;
-            case "cancelPending":
-              if (state.timerId) {
-                clearTimeout(state.timerId);
-                state.timerId = null;
-                state.pendingArgs = null;
-              }
-              break;
-          }
+      if (!state.isMounted) return;
+      state.isMounted = false;
+      if (!state.callIsPending) return;
+      switch(onUnmount) {
+        case "callIfScheduled": {
+          const argsToCall = state.pendingArgs!;
+          clearPendingCall(state);
+          refStabilizedFn(argsToCall);
+          break;
         }
+        case "stillFollowSchedule":
+          break;
+        case "cancelPending":
+          clearPendingCall(state);
+          break;
       }
     };
   //eslint-disable-next-line react-hooks/exhaustive-deps
@@ -110,14 +101,13 @@ export function useDebouncedCallback<T>(fn: (args: T) => void, options: Debounce
           : rateLimitMs;
         _state.current.callIsPending = true;
         _state.current.pendingArgs = args;
-        setTimeout(() => {
+        _state.current.timerId = window.setTimeout(() => {
+          const argsToCall = _state.current.pendingArgs!;
+          clearPendingCall(_state.current);
+          _state.current.nextCallAtTime = null;
           if (!_state.current.isMounted && !allowExplicitCallAfterUnmount) {
             return;
           }
-          _state.current.callIsPending = false;
-          const argsToCall = _state.current.pendingArgs!
-          _state.current.pendingArgs = null;
-          _state.current.nextCallAtTime = null;
           refStabilizedFn(argsToCall);
         }, delay);
       } else {
@@ -127,6 +117,15 @@ export function useDebouncedCallback<T>(fn: (args: T) => void, options: Debounce
     }
   //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+}
+
+function clearPendingCall<T>(state: DebouncedCallbackState<T>) {
+  if (state.timerId !== null) {
+    clearTimeout(state.timerId);
+  }
+  state.timerId = null;
+  state.callIsPending = false;
+  state.pendingArgs = null;
 }
 
 export function useStabilizedCallback<T, O>(fn: (args: T) => O): (args: T) => O {
