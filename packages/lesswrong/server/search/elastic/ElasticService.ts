@@ -71,6 +71,10 @@ class ElasticService {
   ) {}
 
   async runQuery({indexName, params}: SearchQuery, options: SearchOptions): Promise<SearchResult> {
+    if (stripIndexPrefix(indexName).includes(",")) {
+      const {query, hitsPerPage, page} = params;
+      return this.runUnifiedQuery({indexName, params: {query, hitsPerPage, page}});
+    }
     const start = Date.now();
 
     const {index, sorting} = this.sanitizeIndexName(indexName);
