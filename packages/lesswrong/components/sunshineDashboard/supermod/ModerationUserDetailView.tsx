@@ -11,7 +11,7 @@ import ModerationUndoHistory from './ModerationUndoHistory';
 import ModerationUserInfoColumn from './ModerationUserInfoColumn';
 import { prettyScrollbars } from '@/themes/styleUtils';
 import type { SelectedSidebarTab } from './sidebarTabs';
-import { getModerationContentItems, getNextUnapprovedContentIndex, isMapPin, type ContentItem } from './helpers';
+import { getModerationContentItems, getNextUnapprovedContentIndex, isMapPin, type ContentItem, type ModerationContentItem } from './helpers';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
 import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
@@ -19,6 +19,7 @@ import { getDisplayedReasonForGroupAssignment } from './groupings';
 import { breakpoints } from '@/lib/breakpoints';
 import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth } from './ModerationPanelDivider';
 import { getAppealStatusByContentId, type TeamInboxThread } from './teamInboxThreads';
+import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 
 const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   root: {
@@ -142,6 +143,12 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   }
 }));
 
+function getInitialContentIndex(allContent: ModerationContentItem[], linkedDocumentId: string | null, appealStatusByContentId: Map<string, RejectionAppealStatus>) {
+  const linkedContentIndex = linkedDocumentId ? allContent.findIndex(item => item._id === linkedDocumentId) : -1;
+  if (linkedContentIndex !== -1) return linkedContentIndex;
+  return allContent.findIndex(item => appealStatusByContentId.get(item._id) === 'open');
+}
+
 const ModerationUserDetailView = ({ 
   user,
   posts,
@@ -199,22 +206,41 @@ const ModerationUserDetailView = ({
 
   const appealStatusByContentId = useMemo(() => getAppealStatusByContentId(inboxThreads), [inboxThreads]);
 
-  // Selects the content an open appeal disputes, once per user, after their content has loaded
-  const appealSelectedUserIdRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (contentLoading || appealSelectedUserIdRef.current === user._id) return;
-    appealSelectedUserIdRef.current = user._id;
-    const appealedContentIndex = allContent.findIndex(item => appealStatusByContentId.get(item._id) === 'open');
-    if (appealedContentIndex !== -1) {
-      dispatch({ type: 'OPEN_CONTENT', contentIndex: appealedContentIndex });
-    }
-  }, [contentLoading, user._id, allContent, appealStatusByContentId, dispatch]);
-
   const focusedItem = useMemo(() =>
     allContent[focusedContentIndex] || null,
     [allContent, focusedContentIndex]
   );
   const focusedContent = focusedItem && !isMapPin(focusedItem) ? focusedItem : null;
+  const focusedDocumentId = focusedContent?._id ?? null;
+
+  const { query } = useSubscribedLocation();
+  const navigate = useNavigate();
+  const urlDocumentId = typeof query.documentId === 'string' && query.documentId ? query.documentId : null;
+
+  // Once per user, after their content has loaded, selects the linked content or else the appealed content; afterwards the URL follows the selection
+  const initialSelectionUserIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (contentLoading) return;
+    if (initialSelectionUserIdRef.current !== user._id) {
+      initialSelectionUserIdRef.current = user._id;
+      const initialContentIndex = getInitialContentIndex(allContent, urlDocumentId, appealStatusByContentId);
+      if (initialContentIndex !== -1 && initialContentIndex !== focusedContentIndex) {
+        dispatch({ type: 'OPEN_CONTENT', contentIndex: initialContentIndex });
+        return;
+      }
+    }
+    if (focusedDocumentId === urlDocumentId) return;
+    navigate(currentLocation => {
+      if (currentLocation.pathname !== '/admin/supermod') return currentLocation.location;
+      const search = new URLSearchParams(currentLocation.location.search);
+      if (focusedDocumentId) {
+        search.set('documentId', focusedDocumentId);
+      } else {
+        search.delete('documentId');
+      }
+      return { ...currentLocation.location, search: search.toString() ? `?${search}` : '' };
+    }, { replace: true, skipRouter: true });
+  }, [contentLoading, user._id, allContent, appealStatusByContentId, urlDocumentId, focusedContentIndex, focusedDocumentId, dispatch, navigate]);
 
   const handleContentRejectStart = useCallback((content: ContentItem) => {
     const nextContentIndex = getNextUnapprovedContentIndex(allContent, content._id);

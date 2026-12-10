@@ -347,6 +347,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     navigate(currentLocation => {
       if (currentLocation.pathname !== '/admin/supermod') return currentLocation.location;
       const search = new URLSearchParams(currentLocation.location.search);
+      search.delete('documentId');
       if (state.openedUserId) {
         search.set('user', state.openedUserId);
       } else {
