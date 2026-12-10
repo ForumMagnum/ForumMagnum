@@ -4,6 +4,7 @@ import { getMarkdownPathname } from './packages/lesswrong/lib/routeChecks/markdo
 import { STATUS_CODE_LOOPBACK_HEADER, findStatusCodeInStream, fixLoopbackUrl } from './packages/lesswrong/lib/routeChecks/statusCodeLoopback';
 import { buildCachedPostPath, getCacheablePostPagePath } from './packages/lesswrong/lib/postPageCache/cachedPostRoute';
 import { postPageCacheConfig } from './packages/lesswrong/lib/postPageCache/config';
+import { getLegacyWikiRedirectUrl } from './packages/lesswrong/lib/routeChecks/legacyWikiRedirects';
 
 // These need to be defined here instead of imported from @/lib/cookies/cookies
 // because that import chain contains a transitive import of lodash, which
@@ -32,6 +33,11 @@ function urlIsAbsolute(url: string): boolean {
  * possible amount of loading).
  */
 export async function middleware(request: NextRequest) {
+  const legacyWikiRedirectUrl = getLegacyWikiRedirectUrl(request);
+  if (legacyWikiRedirectUrl) {
+    return NextResponse.redirect(legacyWikiRedirectUrl, 301);
+  }
+
   const clientIdCookie = request.cookies.get(CLIENT_ID_COOKIE);
   const addedClientId = clientIdCookie ? null : randomId();
   const requestPathHasMarkdownVersion = !!getMarkdownPathname(request.nextUrl.pathname);
@@ -364,6 +370,14 @@ export const config: MiddlewareConfig = {
         { type: 'header', key: 'next-router-state-tree' },
         { type: 'header', key: 'rsc' },
       ],
-    }
+    },
+    // Every path on the legacy wiki's domain, including the ones excluded
+    // above, so that none of this site is served there (see
+    // getLegacyWikiRedirectUrl). The hostname is LEGACY_WIKI_HOSTNAME, written
+    // out because Next reads the matcher without evaluating the file.
+    {
+      source: "/:path*",
+      has: [{ type: 'host', value: 'wiki.lesswrong.com' }],
+    },
   ]
 }

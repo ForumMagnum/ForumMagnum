@@ -1,10 +1,11 @@
 import type { CommentTreeOptions } from './commentTree';
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import CommentsItem from "./CommentsItem/CommentsItem";
 import Loading from "../vulcan-core/Loading";
+import { useTracking } from "@/lib/analyticsEvents";
 
 const CommentsListWithParentMetadataQuery = gql(`
   query ParentCommentSingle($documentId: String) {
@@ -31,13 +32,25 @@ const ParentCommentSingle = ({
   truncated?: boolean,
   treeOptions?: CommentTreeOptions
 }) => {
+  const { captureEvent } = useTracking();
+  const [isTruncated, setIsTruncated] = useState(!!truncated);
   const { loading, data } = useQuery(CommentsListWithParentMetadataQuery, {
     variables: { documentId: documentId },
   });
   const document = data?.comment?.result;
+
+  const expand = useCallback((event: React.MouseEvent) => {
+    if (!isTruncated) {
+      return;
+    }
+    event.stopPropagation();
+    captureEvent("commentExpanded", { postId: document?.postId, commentId: documentId });
+    setIsTruncated(false);
+  }, [isTruncated, captureEvent, document?.postId, documentId]);
+
   if (document && !loading) {
     return (
-      <div className={classNames(
+      <div onClick={expand} className={classNames(
         'comments-node',
         'recent-comments-node',
         {
@@ -51,7 +64,7 @@ const ParentCommentSingle = ({
           isParentComment
           comment={document}
           nestingLevel={nestingLevel}
-          truncated={!!truncated}
+          truncated={isTruncated}
         />
       </div>
     )
