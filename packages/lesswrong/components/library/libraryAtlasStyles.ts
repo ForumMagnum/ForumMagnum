@@ -4,7 +4,7 @@ import { breakpoints } from '@/lib/breakpoints';
 const CURVE = "cubic-bezier(.3,.7,.2,1)";
 
 // The map's cells, groups and card are drawn by libraryAtlasMap.ts, so their styles hang off the map's root by
-// plain class names. Cells are cards of the Best of LessWrong page (TopPostsPage's ImageGridPost).
+// plain class names. Cells are the Best of LessWrong's cards: white seams, a scrim at the foot, a white title in a black glow.
 export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: ThemeType) => {
   const white = theme.palette.text.alwaysWhite;
   const black = theme.palette.text.alwaysBlack;
@@ -320,7 +320,7 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       },
       "& .gh:hover, & .group.hot .gh": { background: theme.palette.leastwrong.imageGridHeader },
       "& .group.open .gh": { background: theme.palette.leastwrong.imageGridHeaderHighlighted },
-      "& .gn": { ...theme.typography.headerStyle, fontSize: 20, lineHeight: 1, overflow: "hidden", textOverflow: "ellipsis" },
+      "& .gn": { ...theme.typography.headerStyle, fontSize: 20, lineHeight: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" },
       // The Best of LessWrong's toggle: a + while the section is under the pointer, turned to × while it is open.
       "& .tog": {
         ...theme.typography.commentStyle, marginLeft: "auto", flex: "none", fontSize: 24, lineHeight: 1, opacity: 0, padding: "0 4px",

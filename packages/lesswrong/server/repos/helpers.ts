@@ -23,6 +23,7 @@ export const getViewablePostsSelector = (
   return `
     ${aliasPrefix}"status" = ${postStatuses.STATUS_APPROVED} AND
     ${aliasPrefix}"draft" = FALSE AND
+    ${aliasPrefix}"rejected" = FALSE AND
     ${aliasPrefix}"isFuture" = FALSE AND
     ${aliasPrefix}"unlisted" = FALSE AND
     ${includeShortform ? "" : `${aliasPrefix}"shortform" = FALSE AND`}
@@ -40,7 +41,7 @@ export const getViewablePostsSelector = (
 export const getPostReadTimeMinutesSql = (postsTableAlias: string, revisionsTableAlias: string) => `
   GREATEST(1, ROUND(COALESCE(
     ${postsTableAlias}."readTimeMinutesOverride",
-    ${revisionsTableAlias}."wordCount" / ${READ_WORDS_PER_MINUTE}
+    ${revisionsTableAlias}."wordCount"::float / ${READ_WORDS_PER_MINUTE}
   )))
 `;
 
@@ -53,7 +54,7 @@ export const getViewableEventsSelector = (postsTableAlias?: string) => {
     ${aliasPrefix}"isFuture" IS FALSE AND
     ${aliasPrefix}"unlisted" IS FALSE AND
     ${aliasPrefix}"shortform" IS FALSE AND
-    ${aliasPrefix}"rejected" IS NOT TRUE AND
+    ${aliasPrefix}"rejected" = FALSE AND
     ${aliasPrefix}"authorIsUnreviewed" IS FALSE AND
     ${aliasPrefix}"hiddenRelatedQuestion" IS FALSE AND
     ${aliasPrefix}"postedAt" IS NOT NULL
@@ -74,7 +75,7 @@ export const getViewableTagsSelector = (tagsTableAlias?: string) => {
 export const getViewableCommentsSelector = (commentsTableAlias?: string) => {
   const aliasPrefix = commentsTableAlias ? `${commentsTableAlias}.` : "";
   return `
-    ${aliasPrefix}"rejected" IS NOT TRUE AND
+    ${aliasPrefix}"rejected" = FALSE AND
     ${aliasPrefix}"draft" IS NOT TRUE AND
     ${aliasPrefix}"debateResponse" IS NOT TRUE AND
     ${aliasPrefix}"authorIsUnreviewed" IS NOT TRUE

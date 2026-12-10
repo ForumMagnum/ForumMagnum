@@ -423,16 +423,16 @@ export const routeTrie = {
         },
         "library": {
           "staticChildren": {
-            "posts": {
+            "read": {
               "hasRoute": true
             },
-            "read": {
+            "view": {
               "hasRoute": true
             }
           },
           "lowerCase": {
-            "posts": "posts",
-            "read": "read"
+            "read": "read",
+            "view": "view"
           },
           "hasRoute": true
         },
@@ -761,12 +761,12 @@ export const routeTrie = {
           "dynamicChild": {
             "paramName": "topic",
             "child": {
-              "hasPage": true
+              "hasRoute": true
             }
           }
         }
       },
-      "hasPage": true
+      "hasRoute": true
     },
     "bestoflesswrongadmin": {
       "dynamicChild": {

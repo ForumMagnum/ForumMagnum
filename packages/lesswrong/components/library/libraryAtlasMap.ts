@@ -1,11 +1,12 @@
 // The Library's map: a treemap of the selection, drawn and animated imperatively (its cells glide between
 // layouts and a card grows to fill the map when opened, which React's render cycle can't express well).
 // The page around it (views, reading list) is React; they talk through AtlasCallbacks and the returned handle.
-import type { LibraryAllPosts, LibraryData } from '@/lib/library/libraryTypes';
+import type { LibraryData, LibraryViewGroup, LibraryViewItem } from '@/lib/library/libraryTypes';
+import type { LibraryReadingListStage } from '@/lib/collections/libraryReadingListItems/constants';
 import {
-  AREAS, GROUPS, buildPool, group, select, squarify, topicByKey,
+  AREAS, GROUPS, buildPool, fromViewItem, group, needsAllPosts, select, squarify, topicByKey,
   type AreaKey, type AtlasNode, type GroupKey, type Rect, type SortDir, type SortKey, type SourceKey,
-} from './libraryModel';
+} from '@/lib/library/libraryModel';
 
 export interface AtlasViewState {
   sources: Set<SourceKey>
@@ -18,7 +19,7 @@ export interface AtlasViewState {
   grow: number
 }
 
-export type ListStage = "queue" | "reading" | "read";
+export type ListStage = LibraryReadingListStage;
 
 export interface ListEntryDraft {
   id: string
@@ -38,7 +39,10 @@ export interface AtlasCallbacks {
   isPostRead: (postId: string) => boolean
   toggleList: (entry: ListEntryDraft, from: DOMRect | null) => void
   navigate: (url: string) => void
-  loadAllPosts: () => Promise<LibraryAllPosts>
+  /** A view with all posts in it, as the server lays it out: its groups with their first items. */
+  loadView: (view: AtlasViewState) => Promise<LibraryViewGroup[]>
+  /** More of a group's items in that view. */
+  loadGroupItems: (view: AtlasViewState, groupId: string, offset: number, limit: number) => Promise<LibraryViewItem[]>
   onViewChange: (view: AtlasViewState, loading: boolean) => void
 }
 
@@ -70,7 +74,6 @@ export const listIdOf = (n: AtlasNode) => n.kind === "post" ? "p:" + n.postId : 
 const MIN_W = 96, MIN_H = 72;
 const STRIP = 38, HEAD = 30;
 const PAGE = 25; // an open section or a card shows about a screenful of cards
-const COLUMN = 64;
 const YEAR_W = 2 * 120, YEAR_GAP = 14;
 const LINE = 15; // 13px at line-height normal
 const EASE = "cubic-bezier(.35,.05,.2,1)", DUR = 520;
@@ -84,8 +87,9 @@ type Layer = HTMLDivElement & { _els?: Map<string, HTMLElement>, _rects?: Map<st
 
 export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: AtlasElements, cb: AtlasCallbacks): AtlasMapHandle {
   const { map, panel, crumbs, list: listEl } = els;
-  let all: LibraryAllPosts | null = null, loadingAll: Promise<void> | null = null;
-  let pool = buildPool(data, null);
+  // The page's own pool: every work and the Best of LessWrong. Views with all posts in them come from the server.
+  const pool = buildPool(data, null);
+  let loading = 0, applied = 0;
   const state = {
     ...initial, sources: new Set(initial.sources),
     focus: null as AtlasNode | null, hover: null as AtlasNode | null, selected: null as AtlasNode | null,
@@ -94,14 +98,36 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
 
   // ---------- the tree: root → groups → items (→ chapters → posts); "more" nodes are made by the layout ----------
   let root: AtlasNode, nodes = new Map<string, AtlasNode>(), parents = new Map<string, AtlasNode>();
-  function rebuild() {
-    const groups = group(select(pool, state.sources), state.group, state.sort, state.sources, state.area, state.dir);
+  function rebuild(served: LibraryViewGroup[] | null) {
+    const groups = served ? served.map(g => ({ id: g.id, kind: "group" as const, title: g.title, hue: g.hue ?? undefined, art: g.art,
+      topic: (g.topic ?? undefined) as AtlasNode["topic"], groupYear: g.groupYear ?? undefined, total: g.total, areaTotal: g.areaTotal,
+      children: g.items.map(item => fromViewItem(item, pool)).filter((n): n is AtlasNode => !!n) }))
+      : group(select(pool, state.sources), state.group, state.sort, state.sources, state.area, state.dir);
     root = { id: "root", kind: "root", title: "All", children: groups };
     nodes = new Map(); parents = new Map();
-    (function walk(n: AtlasNode, parent: AtlasNode | null) {
-      nodes.set(n.id, n); if (parent) parents.set(n.id, parent);
-      n.children?.forEach(c => walk(c, n));
-    })(root, null);
+    walk(root, null);
+  }
+  function walk(n: AtlasNode, parent: AtlasNode | null) {
+    nodes.set(n.id, n); if (parent) parents.set(n.id, parent);
+    n.children?.forEach(c => walk(c, n));
+  }
+  /** How many items a node holds, also those the server hasn't sent yet. */
+  const totalOf = (n: AtlasNode) => n.total ?? n.children!.length;
+  /** Loads a group the server sent in part up to its first `upTo` items. */
+  async function ensureLoaded(g: AtlasNode | null | undefined, upTo: number) {
+    if (!g || g.total === undefined) return;
+    const want = Math.min(upTo, g.total), have = g.children!.length;
+    if (have >= want) return;
+    loading++; saveState();
+    try {
+      const items = await cb.loadGroupItems(view(), g.id, have, Math.max(want - have, 60));
+      for (const item of items) {
+        const n = fromViewItem(item, pool);
+        if (n && !nodes.has(n.id)) { g.children!.push(n); walk(n, g); }
+      }
+    } finally {
+      loading--; saveState();
+    }
   }
   const parentOf = (n: AtlasNode) => n.kind === "more" ? n.parent ?? null : parents.get(n.id) ?? null;
   const groupOf = (n: AtlasNode) => n.kind === "more" ? n.parent : parents.get(n.id);
@@ -110,7 +136,7 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   function val(n: AtlasNode): number {
     let v = vals.get(n);
     if (v === undefined) {
-      v = n.kind === "more" ? n.tile! : SUMMED.has(n.kind) ? n.children!.reduce((a, c) => a + val(c), 0) : AREAS[state.area].of(n);
+      v = n.kind === "more" ? n.tile! : n.areaTotal ?? (SUMMED.has(n.kind) ? n.children!.reduce((a, c) => a + val(c), 0) : AREAS[state.area].of(n));
       vals.set(n, v);
     }
     return v;
@@ -136,10 +162,32 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
 
   // ---------- layout ----------
   const minCell = () => state.area === "equal" ? 105 * 105 : MIN_W * MIN_H;
+  // A section's least room: a card and its heading.
+  const minGroupW = () => state.area === "equal" ? 105 : MIN_W, minGroupH = () => (state.area === "equal" ? 105 : MIN_H) + HEAD;
+  // The sections as a squarified treemap, each with at least a card's room: those that come out too narrow or too
+  // short are made larger and the map is laid out again (where the map is too small for all, some stay smaller).
+  function groupRects(gs: AtlasNode[], full: Rect): Rect[] {
+    let v = floored(gs.map(val), Math.min(1 / gs.length, minGroupW() * minGroupH() / (full.w * full.h)));
+    for (let k = 0; k < 8; k++) {
+      const rs = squarify(v, full);
+      const short = rs.map(r => Math.max(1, minGroupW() / Math.max(1, r.w), minGroupH() / Math.max(1, r.h)));
+      if (short.every(f => f < 1.001)) return rs;
+      v = v.map((x, i) => x * Math.min(3, short[i] * 1.05));
+    }
+    return squarify(v, full);
+  }
+  /** Values raised so each one's share of the whole is at least `least`. */
+  function floored(raw: number[], least: number): number[] {
+    let v = raw;
+    for (let k = 0; k < 5; k++) { const floor = least * v.reduce((a, b) => a + b, 0); v = raw.map(x => Math.max(x, floor)); }
+    return v;
+  }
   // "N more" is one tile the size of a typical one shown (the Best of LessWrong's "show all"), not the true size of
   // what it holds, or it would squeeze the rest into slivers.
-  function moreOf(parent: AtlasNode, rest: AtlasNode[], shown: AtlasNode[]): AtlasNode {
-    const more: AtlasNode = { id: "more:" + parent.id, kind: "more", title: `${rest.length.toLocaleString("en")} more`, children: rest, parent,
+  function moreOf(parent: AtlasNode, count: number, shown: AtlasNode[], all = false): AtlasNode {
+    // Standing for all of a section's items (none shown before or beside it), it says how many there are.
+    const title = all ? plural(count, "item") : `${count.toLocaleString("en")} more`;
+    const more: AtlasNode = { id: "more:" + parent.id, kind: "more", title, count, parent,
       hue: parent.hue, topic: parent.topic, tile: shown.map(val).sort((a, b) => a - b)[Math.floor(shown.length / 2)] || 1 };
     nodes.set(more.id, more);
     return more;
@@ -147,9 +195,7 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   // Cards in a rect (a squarified treemap): each card's area is its measure, floored at a card's least room; laid out
   // largest first, which keeps them near square, and "N more" last, so it takes the corner.
   function tiles(cells: AtlasNode[], rect: Rect): Rect[] {
-    const area = rect.w * rect.h, raw = cells.map(val), least = Math.min(1 / cells.length, minCell() / area);
-    let v = raw;
-    for (let k = 0; k < 5; k++) { const floor = least * v.reduce((a, b) => a + b, 0); v = raw.map(x => Math.max(x, floor)); }
+    const v = floored(cells.map(val), Math.min(1 / cells.length, minCell() / (rect.w * rect.h)));
     const order = v.map((_, i) => i).sort((a, b) => Number(cells[a].kind === "more") - Number(cells[b].kind === "more") || v[b] - v[a] || a - b);
     const rs = squarify(order.map(i => v[i]), rect), out: Rect[] = new Array(cells.length);
     order.forEach((i, k) => { out[i] = rs[k]; });
@@ -157,29 +203,33 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   }
   const roomy = (r: Rect) => r.w >= MIN_W - .5 && r.h >= MIN_H - .5;
   // One page of a parent's items from the i-th on: as many as fit with every card at least a card's least room,
-  // the rest in "N more" when it is the last page shown.
+  // the rest in "N more" when it is the last page shown. Only the items there are can be shown; "more" counts them all.
   function page(parent: AtlasNode, kids: AtlasNode[], i: number, rect: Rect, most: number, last: boolean) {
-    const left = kids.length - i;
-    if (rect.w < MIN_W - .5 || rect.h < MIN_H - .5) return { cells: [] as AtlasNode[], rs: [] as Rect[], used: 0 };
+    const loaded = kids.length - i, left = Math.max(loaded, totalOf(parent) - i);
+    if (rect.w < MIN_W - .5 || rect.h < MIN_H - .5) {
+      // No room for a card: the whole room is one "N items" card, which opens the section.
+      if (left <= 0 || rect.w < 1 || rect.h < 1) return { cells: [] as AtlasNode[], rs: [] as Rect[], used: 0 };
+      return { cells: [moreOf(parent, left, [], i === 0)], rs: [rect], used: loaded };
+    }
     // Equal cards stand in a grid of near-squares, as on the Best of LessWrong page, "N more" in its last square; the
     // grid is cut to the number of cards, so it fills the room.
     if (state.area === "equal") {
       const SQ = 105, maxC = Math.max(1, Math.floor(rect.w / SQ)), maxR = Math.max(1, Math.floor(rect.h / SQ));
-      let n = Math.min(most, left, maxC * maxR);
+      let n = Math.min(most, loaded, maxC * maxR);
       let cols = Math.min(maxC, Math.max(1, Math.round(Math.sqrt(n * rect.w / rect.h)))), rows = Math.ceil(n / cols);
       if (rows > maxR) { rows = maxR; cols = Math.min(maxC, Math.ceil(n / rows)); }
-      if (left > n) n = Math.min(left, cols * rows);
+      if (left > n) n = Math.min(loaded, cols * rows);
       let shown = kids.slice(i, i + n), more: AtlasNode | null = null;
-      if (last && left > n) { shown = kids.slice(i, i + n - 1); more = moreOf(parent, kids.slice(i + n - 1), shown); }
+      if (last && left > n) { shown = kids.slice(i, i + n - 1); more = moreOf(parent, left - shown.length, shown, i === 0 && !shown.length); }
       const cells = more ? [...shown, more] : shown, ch = rect.h / Math.ceil(cells.length / cols);
       return { cells, used: shown.length, rs: cells.map((_, k) => {
         const row = Math.floor(k / cols), inRow = Math.min(cols, cells.length - (row * cols)), cw = rect.w / inRow;
         return { x: rect.x + ((k % cols) * cw), y: rect.y + (row * ch), w: cw, h: ch };
       }) };
     }
-    for (let fits = Math.max(1, Math.min(most, left, Math.floor(rect.w * rect.h / minCell()))); ; fits--) {
+    for (let fits = Math.max(1, Math.min(most, loaded, Math.floor(rect.w * rect.h / minCell()))); ; fits--) {
       let shown = kids.slice(i, i + fits), more: AtlasNode | null = null;
-      if (last && left > fits) { shown = kids.slice(i, i + fits - 1); more = moreOf(parent, kids.slice(i + fits - 1), shown); }
+      if (last && left > fits) { shown = kids.slice(i, i + fits - 1); more = moreOf(parent, left - shown.length, shown, i === 0 && !shown.length); }
       const cells = more ? [...shown, more] : shown, rs = tiles(cells, rect);
       if (fits === 1 || rs.every(roomy)) return { cells, rs, used: shown.length };
     }
@@ -207,11 +257,9 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     return kids;
   }
   const innerOf = (r: Rect) => ({ x: r.x, y: r.y + HEAD, w: r.w, h: r.h - HEAD });
-  const hasCells = (r: Rect) => r.w >= 30 && r.h >= HEAD + 14;
+  const hasRoom = (r: Rect) => r.w >= 1 && r.h >= HEAD + 1;
   function columns(gs: AtlasNode[], { x, y, w, h }: Rect): Rect[] {
-    const raw = gs.map(val), least = Math.min(1 / gs.length, COLUMN / w);
-    let v = raw;
-    for (let k = 0; k < 5; k++) { const floor = least * v.reduce((a, b) => a + b, 0); v = raw.map(r => Math.max(r, floor)); }
+    const v = floored(gs.map(val), Math.min(1 / gs.length, MIN_W / w));
     const t = v.reduce((a, b) => a + b, 0);
     let xx = x;
     return v.map(r => { const cw = w * r / t, rect = { x: xx, y, w: cw, h }; xx += cw; return rect; });
@@ -238,12 +286,12 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
       });
       return { out, height: H, width: rects[rects.length - 1].x + rects[rects.length - 1].w };
     }
-    const rects = state.group === "year" ? columns(gs, full) : squarify(gs.map(val), full);
+    const rects = state.group === "year" ? columns(gs, full) : groupRects(gs, full);
     if (!open) {
       const out: Placed[] = [];
       gs.forEach((g, i) => {
         out.push({ node: g, rect: rects[i], role: "group" });
-        if (hasCells(rects[i])) out.push(...paged(g, g.children!, innerOf(rects[i]), 0).out);
+        if (hasRoom(rects[i])) out.push(...paged(g, g.children!, innerOf(rects[i]), 0).out);
       });
       return { out, height: H };
     }
@@ -306,9 +354,8 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   }
   function groupHead(n: AtlasNode, r: Rect, { strip = false, open = false } = {}) {
     if (strip) return `<div class="gh" data-id="${esc(n.id)}"><span class="gn">${esc(n.title)}</span></div>`;
-    // The title at its size, or smaller where the section is narrow; none where even that doesn't fit.
-    const fs = [20, 16, 13].find(f => r.w >= (n.title.length * f * .5) + 14 + (open ? 30 : 0));
-    if (!fs) return `<div class="gh" data-id="${esc(n.id)}"></div>`;
+    // The title at its size, or smaller where the section is narrow; cut short with "…" where even that doesn't fit.
+    const fs = [20, 16, 13].find(f => r.w >= (n.title.length * f * .5) + 14 + (open ? 30 : 0)) ?? 13;
     return `<div class="gh" data-id="${esc(n.id)}"><span class="gn"${fs < 20 ? ` style="font-size:${fs}px"` : ""}>${esc(n.title)}</span>`
       + (r.w >= (n.title.length * fs * .5) + 50 || open ? `<span class="tog" aria-hidden="true">+</span>` : "") + `</div>`;
   }
@@ -463,23 +510,28 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   const zoomOut = () => { const p = parentOf(focus()); if (p) setFocus(p); };
   function activate(n: AtlasNode) {
     if (n.kind === "post") { if (n.url) cb.navigate(n.url); return; }
-    if (n.kind === "group" && focus() === root) return expand(n.id === state.expanded ? null : n.id);
+    if (n.kind === "group" && focus() === root) { void expand(n.id === state.expanded ? null : n.id); return; }
     if (n.kind === "more") {
       // At the top, "N more" opens its section in place; in an open section or a work, it adds the next page below.
-      if (focus() === root && state.expanded !== n.parent!.id) return expand(n.parent!.id);
-      return growMore();
+      if (focus() === root && state.expanded !== n.parent!.id) void expand(n.parent!.id);
+      else void growMore();
+      return;
     }
     if (n !== focus()) setFocus(n);
   }
-  function expand(id: string | null) {
+  async function expand(id: string | null) {
     state.expanded = id; state.grow = 0; state.hover = null; hovStage = null;
+    await ensureLoaded(id ? nodes.get(id) : null, PAGE);
+    if (destroyed || state.expanded !== id) return;
     saveState();
     if (layer) paint(layer, focus(), { morph: true });
     renderPanel(); renderList();
   }
-  function growMore() {
+  async function growMore() {
     const before = map.clientHeight;
     state.grow++; state.hover = null; hovStage = null;
+    await ensureLoaded(focus() === root && state.expanded ? nodes.get(state.expanded) : null, PAGE * (state.grow + 1));
+    if (destroyed) return;
     saveState();
     if (layer) paint(layer, focus(), { morph: true });
     renderPanel(); renderList();
@@ -524,7 +576,7 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     if (lastPointer === "touch" || lastPointer === "pen") { if (state.selected === n) activate(n); else select1(n); return; }
     activate(n);
   };
-  const back = () => state.expanded && focus() === root ? expand(null) : zoomOut();
+  const back = () => { if (state.expanded && focus() === root) void expand(null); else zoomOut(); };
   const onMapKey = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); back(); } };
   const onDocKey = (e: KeyboardEvent) => { if (e.key === "Escape" && document.activeElement === document.body) back(); };
   function select1(n: AtlasNode) {
@@ -604,7 +656,8 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     const work = n.kind === "sequence" || n.kind === "collection";
     const meta = n.kind === "post" ? [date, `${n.score!.toLocaleString("en")} karma`, `${n.minutes} min`]
       : work ? [years(n), plural(n.posts!, "post"), hrs(n.minutes!), `${n.karma!.toLocaleString("en")} karma`]
-      : [plural(n.children!.length, "item"), hrs(minutesOf(n))];
+      : n.kind === "more" ? [plural(n.count!, "item")]
+      : [plural(totalOf(n), "item"), n.total === undefined ? hrs(minutesOf(n)) : null];
     const by = (n.kind === "post" || work) && n.author?.displayName ? `<div class="p-au">by ${esc(n.author.displayName)}</div>` : "";
     const actions: string[] = [];
     if (buttons) {
@@ -652,24 +705,28 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     if (!root) return;
     const n = listSubject();
     if (n !== listOf) { listOf = n; listShown = LIST_STEP; }
-    const count = (c: AtlasNode) => plural(c.children!.length, c.children!.every(k => k.kind === "post") ? "post"
+    const count = (c: AtlasNode) => plural(totalOf(c), c.children!.every(k => k.kind === "post") ? "post"
       : c.children!.every(k => k.kind === "sequence" || k.kind === "collection") ? "sequence" : c.children!.every(k => k.kind === "chapter") ? "chapter" : "item");
     if (n === root) {
       listEl.innerHTML = root.children!.map(g => `<div class="lgroup"><h3 class="lh"><button data-open="${esc(g.id)}">${esc(g.title)}</button><span>${count(g)}</span></h3>
         <div class="lrows">${g.children!.slice(0, LIST_TOP).map(rowHTML).join("")}</div>
-        ${g.children!.length > LIST_TOP ? `<button class="lmore" data-open="${esc(g.id)}">All ${g.children!.length.toLocaleString("en")} in ${esc(g.title)}</button>` : ""}</div>`).join("");
+        ${totalOf(g) > LIST_TOP ? `<button class="lmore" data-open="${esc(g.id)}">All ${totalOf(g).toLocaleString("en")} in ${esc(g.title)}</button>` : ""}</div>`).join("");
       return;
     }
-    const kids = ordered(n);
+    const kids = ordered(n), total = Math.max(kids.length, totalOf(n));
     listEl.innerHTML = `<div class="lgroup"><h3 class="lh"><span class="lh-name">${esc(n.title)}</span><span>${count(n)}</span></h3>
       <div class="lrows">${kids.slice(0, listShown).map(rowHTML).join("")}</div>
-      ${kids.length > listShown ? `<button class="lmore" data-list-more>Show ${Math.min(LIST_STEP, kids.length - listShown)} more of ${kids.length.toLocaleString("en")}</button>` : ""}</div>`;
+      ${total > listShown ? `<button class="lmore" data-list-more>Show ${Math.min(LIST_STEP, total - listShown)} more of ${total.toLocaleString("en")}</button>` : ""}</div>`;
   }
   const onListClick = (e: MouseEvent) => {
     const t = e.target as Element;
     const o = t.closest<HTMLElement>("[data-open]");
-    if (o) { expand(o.dataset.open!); map.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-    if (t.closest("[data-list-more]")) { listShown += LIST_STEP; renderList(); return; }
+    if (o) { void expand(o.dataset.open!); map.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (t.closest("[data-list-more]")) {
+      listShown += LIST_STEP;
+      void ensureLoaded(listSubject(), listShown).then(renderList);
+      return;
+    }
     const nav = t.closest<HTMLAnchorElement>("a[data-nav]");
     if (nav && plainClick(e)) { e.preventDefault(); cb.navigate(nav.getAttribute("href")!); return; }
     const row = t.closest<HTMLElement>(".li-work");
@@ -693,7 +750,7 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     if (state.expanded) u.set("x", state.expanded);
     if (state.expanded && state.grow && focus() === root) u.set("more", String(state.grow));
     history.replaceState(history.state, "", "?" + u + location.hash);
-    cb.onViewChange(view(), !!loadingAll);
+    cb.onViewChange(view(), loading > 0);
   }
   function renderAll() { renderCrumbs(); renderPanel(); renderList(); }
 
@@ -702,16 +759,24 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     Object.assign(state, rest);
     if (!state.sources.has("bolw") && state.sort === "rank") state.sort = "karma";
     if (resetFocus && state.focus && state.focus !== root) { history.replaceState(history.state, "", location.search); state.focus = null; }
-    if ((state.sources.has("everything") || state.sources.has("curatedPosts")) && !all) {
-      loadingAll ??= cb.loadAllPosts().then(d => { all = d; pool = buildPool(data, all); }).finally(() => { loadingAll = null; });
-      saveState();
-      await loadingAll;
-      if (destroyed) return;
+    // A newer view may be asked for while the server lays this one out: only the latest is shown.
+    const ticket = ++applied;
+    let served: LibraryViewGroup[] | null = null;
+    if (needsAllPosts(state.sources)) {
+      loading++; saveState();
+      try {
+        served = await cb.loadView(view());
+      } finally {
+        loading--;
+      }
+      if (destroyed || ticket !== applied) return;
     }
     const chain: string[] = [];
     for (let a: AtlasNode | null = state.focus; a; a = parentOf(a)) chain.push(a.id);
-    rebuild();
+    rebuild(served);
     if (state.expanded && !root.children!.some(g => g.id === state.expanded)) { state.expanded = null; state.grow = 0; }
+    await ensureLoaded(state.expanded ? nodes.get(state.expanded) : null, PAGE * (state.grow + 1));
+    if (destroyed || ticket !== applied) return;
     saveState();
     const keep = chain.map(id => nodes.get(id)).find(Boolean) ?? root;
     if (!layer) return setFocus(keep, { push: false, enter: true });

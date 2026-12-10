@@ -90,3 +90,39 @@ export interface LibraryAllPosts {
 }
 
 export const LIBRARY_MIN_KARMA = 25;
+
+/** A card as /api/library/view sends it: a post in full; a sequence or collection by id (the page has those). */
+export type LibraryViewItem =
+  | { kind: "sequence" | "collection", id: string }
+  | {
+    kind: "post"
+    id: string
+    postId: string
+    title: string
+    url: string
+    author: LibraryAuthor | null
+    minutes: number
+    karma: number
+    score: number
+    date: string | null
+    year: number | null
+    topic: string
+    winner: { year: number, category: string, ranking: number, order: number | null, art: string | null } | null
+    curatedAt: string | null
+    img: string | null
+    sources: string[]
+  };
+
+export interface LibraryViewGroup {
+  id: string
+  title: string
+  hue: string | null
+  art: string | null
+  topic: string | null
+  groupYear: number | string | null
+  /** How many items the group holds, and the sum of their areas. */
+  total: number
+  areaTotal: number
+  /** The group's first items, in the view's order. */
+  items: LibraryViewItem[]
+}

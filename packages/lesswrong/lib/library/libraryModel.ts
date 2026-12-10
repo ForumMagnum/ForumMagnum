@@ -1,9 +1,9 @@
 // The Library's model: every work it knows (sequences, core collections) and every post worth showing
 // (Best of LessWrong, curated posts, all posts with 25+ karma) in one pool of items; a view picks some
 // by source, groups, sorts and sizes them.
-import type { LibraryAllPosts, LibraryAuthor, LibraryData, LibraryPost, LibrarySequence, LibraryTag } from '@/lib/library/libraryTypes';
+import type { LibraryAllPosts, LibraryAuthor, LibraryData, LibraryPost, LibrarySequence, LibraryTag, LibraryViewItem } from '@/lib/library/libraryTypes';
 import { reviewWinnerSectionsInfo, reviewWinnerYearGroupsInfo, type CoordinateInfo } from '@/lib/reviewWinnerSections';
-import { makeCloudinaryImageUrl } from '../common/cloudinaryHelpers';
+import { cloudinaryCloudName } from '@/lib/instanceSettings';
 
 export type TopicKey = "rationality" | "optimization" | "modeling" | "practical" | "ai strategy" | "ai safety" | "other";
 export type SourceKey = "curatedSeq" | "communitySeq" | "core" | "bolw" | "curatedPosts" | "everything";
@@ -52,9 +52,14 @@ export interface AtlasNode {
   hue?: string
   art?: string | null
   groupYear?: number | string
+  /** A group the server sent in part: how many items it holds, and the sum of their areas. */
+  total?: number
+  areaTotal?: number
   // "more"
   parent?: AtlasNode
   tile?: number
+  /** How many items a "more" stands for. */
+  count?: number
 }
 
 /** The core collections shown as works, with what the old Core Reading section said about them. */
@@ -174,6 +179,7 @@ function sequenceTopic(title: string, posts: LibraryPost[], tagOf: (id: string) 
   return FALLBACK_TOPICS.find(([re]) => re.test(tagText))?.[1] ?? "modeling";
 }
 
+const cloudinaryImage = (publicId: string, transforms: string) => `https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/${transforms}/${publicId}`;
 const median = (xs: number[]) => { if (!xs.length) return 0; const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 export const flatPosts = (ns: AtlasNode[]): AtlasNode[] => ns.flatMap(n => n.children ? flatPosts(n.children) : [n]);
 
@@ -261,8 +267,8 @@ export function buildPool(data: LibraryData, all: LibraryAllPosts | null): Map<s
     if (!chapters.some(c => c.posts.length)) continue;
     work({ id: "s:" + s._id, kind: "sequence", title: s.title, url: `/s/${s._id}`, author: userOf(s.userId),
       topic: sequenceTopic(s.title, chapters.flatMap(c => c.posts), tagOf),
-      img: s.gridImageId ? makeCloudinaryImageUrl(s.gridImageId, { c: "fill", g: "auto", dpr: "2", w: "600", h: "380", q: "auto", f: "auto" }) : null,
-      banner: s.bannerImageId ? makeCloudinaryImageUrl(s.bannerImageId, { c: "fill", g: "auto", w: "1200", h: "500", q: "auto", f: "auto" }) : null,
+      img: s.gridImageId ? cloudinaryImage(s.gridImageId, "c_fill,g_auto,dpr_2,w_600,h_380,q_auto,f_auto") : null,
+      banner: s.bannerImageId ? cloudinaryImage(s.bannerImageId, "c_fill,g_auto,w_1200,h_500,q_auto,f_auto") : null,
       description: s.description, sources: new Set([s.kind === "curated" ? "curatedSeq" : "communitySeq"]) }, chapters);
   }
   return items;
@@ -379,4 +385,45 @@ export function squarify(values: number[], { x, y, w, h }: Rect): Rect[] {
     i = j;
   }
   return out;
+}
+
+// ---------- views the server lays out ----------
+// With all posts in it ("Everything", "Curated posts"), a view is grouped and sorted on the server, which sends each
+// group's first items and loads more as they are shown.
+
+export interface LibraryView {
+  sources: Set<SourceKey>
+  group: GroupKey
+  sort: SortKey
+  dir: SortDir
+  area: AreaKey
+}
+
+export const needsAllPosts = (sources: Set<SourceKey>) => sources.has("everything") || sources.has("curatedPosts");
+
+export function libraryViewQuery(v: LibraryView): string {
+  const q = new URLSearchParams({ s: [...v.sources].sort().join(","), g: v.group, o: v.sort, d: v.dir, a: v.area });
+  return q.toString();
+}
+
+export function parseLibraryViewQuery(q: URLSearchParams): LibraryView | null {
+  const sources = (q.get("s") ?? "").split(",").filter((k): k is SourceKey => SOURCES.some(s => s.key === k));
+  const g = q.get("g"), o = q.get("o"), a = q.get("a");
+  if (!sources.length || !g || !(g in GROUPS) || !o || !(o in SORTS) || !a || !(a in AREAS)) return null;
+  return { sources: new Set(sources), group: g as GroupKey, sort: o as SortKey, dir: q.get("d") === "up" ? "up" : "down", area: a as AreaKey };
+}
+
+export function toViewItem(n: AtlasNode): LibraryViewItem {
+  if (n.kind === "sequence" || n.kind === "collection") return { kind: n.kind, id: n.id };
+  return { kind: "post", id: n.id, postId: n.postId!, title: n.title, url: n.url!, author: n.author ?? null, minutes: n.minutes!,
+    karma: n.karma!, score: n.score!, date: n.date ?? null, year: n.year ?? null, topic: n.topic!,
+    winner: n.winner ? { ...n.winner, order: Number.isFinite(n.winner.order) ? n.winner.order : null } : null,
+    curatedAt: n.curatedAt ?? null, img: n.img ?? null, sources: [...n.sources ?? []] };
+}
+
+/** A card the server sent, as a node: a post made from what came; a work, the page's own (it has their contents). */
+export function fromViewItem(item: LibraryViewItem, works: Map<string, AtlasNode>): AtlasNode | null {
+  if (item.kind !== "post") return works.get(item.id) ?? null;
+  return { ...item, topic: item.topic as TopicKey, sources: new Set(item.sources as SourceKey[]),
+    winner: item.winner ? { ...item.winner, order: item.winner.order ?? Infinity } : null };
 }

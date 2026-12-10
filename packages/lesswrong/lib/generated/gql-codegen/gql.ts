@@ -232,6 +232,9 @@ type Documents = {
     "\n  mutation updateUserLayout($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersCurrent\n      }\n    }\n  }\n": typeof types.updateUserLayoutDocument,
     "\n  query HocuspocusAuthQuery($collectionName: String, $documentId: String, $linkSharingKey: String) {\n    HocuspocusAuth(collectionName: $collectionName, documentId: $documentId, linkSharingKey: $linkSharingKey) {\n      token\n    }\n  }\n": typeof types.HocuspocusAuthQueryDocument,
     "\n  query GetReviewResultsTableData($year: Int!) {\n    ReviewResultsTableData(year: $year) {\n      year\n      results {\n        rank\n        title\n        postUrl\n        authorName\n        coauthorNames\n        votes\n      }\n    }\n  }\n": typeof types.GetReviewResultsTableDataDocument,
+    "\n  query LibraryReadingList {\n    libraryReadingListItems(selector: { myLibraryReadingList: {} }) {\n      results {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n": typeof types.LibraryReadingListDocument,
+    "\n  mutation createLibraryReadingListItem($data: CreateLibraryReadingListItemDataInput!) {\n    createLibraryReadingListItem(data: $data) {\n      data {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n": typeof types.createLibraryReadingListItemDocument,
+    "\n  mutation updateLibraryReadingListItem($selector: SelectorInput!, $data: UpdateLibraryReadingListItemDataInput!) {\n    updateLibraryReadingListItem(selector: $selector, data: $data) {\n      data {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n": typeof types.updateLibraryReadingListItemDocument,
     "\n  query CrossSiteLinkPreviewWithImageDimensionsQuery($url: String!, $forceRefetch: Boolean) {\n    crossSiteLinkPreview(url: $url, forceRefetch: $forceRefetch, includeDebug: false) {\n      title\n      imageUrl\n      imageWidth\n      imageHeight\n      html\n      error\n      status\n      fetchedAt\n      nextRefreshAt\n    }\n  }\n": typeof types.CrossSiteLinkPreviewWithImageDimensionsQueryDocument,
     "\n  query CrossSiteLinkPreviewDebugQuery($url: String!, $forceRefetch: Boolean) {\n    crossSiteLinkPreview(url: $url, forceRefetch: $forceRefetch, includeDebug: true) {\n      title\n      imageUrl\n      imageWidth\n      imageHeight\n      html\n      error\n      status\n      fetchedAt\n      nextRefreshAt\n      debugTitleSource\n      debugImageSource\n      debugHtmlSource\n    }\n  }\n": typeof types.CrossSiteLinkPreviewDebugQueryDocument,
     "\n  query SequencePreview($documentId: String, $allowNull: Boolean) {\n    sequence(input: { selector: { documentId: $documentId }, allowNull: $allowNull }) {\n      result {\n        ...SequenceSummaryFragment\n      }\n    }\n  }\n": typeof types.SequencePreviewDocument,
@@ -481,8 +484,6 @@ type Documents = {
     "\n  query SequencesEdit($documentId: String) {\n    sequence(input: { selector: { documentId: $documentId } }, allowNull: true) {\n      result {\n        ...SequencesEdit\n      }\n    }\n  }\n": typeof types.SequencesEditDocument,
     "\n  query multiChapterSequencesSummaryQuery($selector: ChapterSelector, $limit: Int, $enableTotal: Boolean) {\n    chapters(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...ChaptersFragment\n      }\n      totalCount\n    }\n  }\n": typeof types.multiChapterSequencesSummaryQueryDocument,
     "\n  fragment SequenceSummaryFragment on Sequence {\n    _id title postsCount canonicalCollectionSlug\n    user { ...UsersMinimumInfo }\n    contents { htmlHighlight wordCount }\n  }\n": typeof types.SequenceSummaryFragmentDoc,
-    "\n    query GetAllReviewWinners {\n      GetAllReviewWinners {\n        ...PostsTopItemInfo\n      }\n    }\n  ": typeof types.GetAllReviewWinnersDocument,
-    "\n    query GetReviewWinnerSpotlights($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {\n      posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n        results {\n          ...PostsBase\n          reviewWinner {\n            ...ReviewWinnerTopPostsPage\n          }\n          spotlight {\n            ...SpotlightDisplay\n          }\n        }\n      }\n    }\n  ": typeof types.GetReviewWinnerSpotlightsDocument,
     "\n  query CollectionsPage($documentId: String) {\n    collection(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CollectionsPageFragment\n      }\n    }\n  }\n": typeof types.CollectionsPageDocument,
     "\n  query PostsSequenceMetadataQuery($selector: PostSelector!) {\n    posts(selector: $selector) {\n      results {\n        ...PostsList\n      }\n    }\n  }\n": typeof types.PostsSequenceMetadataQueryDocument,
     "\n    mutation updateContinueReading($sequenceId: String!, $postId: String!) {\n      updateContinueReading(sequenceId: $sequenceId, postId: $postId)\n    }\n  ": typeof types.updateContinueReadingDocument,
@@ -753,6 +754,7 @@ type Documents = {
     "\n  fragment GoogleServiceAccountSessionAdminInfo on GoogleServiceAccountSession {\n    _id\n    email\n    estimatedExpiry\n  }\n": typeof types.GoogleServiceAccountSessionAdminInfoDoc,
     "\n  fragment JargonTerms on JargonTerm {\n    _id\n    postId\n    term\n    contents {\n      ...RevisionEdit\n    }\n    humansAndOrAIEdited\n    approved\n    deleted\n    altTerms\n  }\n": typeof types.JargonTermsDoc,
     "\n  fragment JargonTermsPost on JargonTerm {\n    _id\n    term\n    humansAndOrAIEdited\n    approved\n    deleted\n    altTerms\n    contents {\n      ...RevisionDisplay\n    }\n  }\n": typeof types.JargonTermsPostDoc,
+    "\n  fragment LibraryReadingListItemsFragment on LibraryReadingListItem {\n    _id\n    itemId\n    stage\n    order\n    deleted\n    kind\n    title\n    url\n    minutes\n    author\n    img\n    hue\n  }\n": typeof types.LibraryReadingListItemsFragmentDoc,
     "\n  fragment LlmConversationsFragment on LlmConversation {\n    _id\n    userId\n    title\n    createdAt\n    lastUpdatedAt\n    deleted\n  }\n": typeof types.LlmConversationsFragmentDoc,
     "\n  fragment LlmConversationsViewingPageFragment on LlmConversation {\n    ...LlmConversationsFragment\n    totalCharacterCount\n    user {\n      ...UsersMinimumInfo\n    }\n  }\n": typeof types.LlmConversationsViewingPageFragmentDoc,
     "\n  fragment LlmConversationsWithMessagesFragment on LlmConversation {\n    ...LlmConversationsFragment\n    messages {\n      ...LlmMessagesFragment\n    }\n  }\n": typeof types.LlmConversationsWithMessagesFragmentDoc,
@@ -1180,6 +1182,9 @@ const documents: Documents = {
     "\n  mutation updateUserLayout($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersCurrent\n      }\n    }\n  }\n": types.updateUserLayoutDocument,
     "\n  query HocuspocusAuthQuery($collectionName: String, $documentId: String, $linkSharingKey: String) {\n    HocuspocusAuth(collectionName: $collectionName, documentId: $documentId, linkSharingKey: $linkSharingKey) {\n      token\n    }\n  }\n": types.HocuspocusAuthQueryDocument,
     "\n  query GetReviewResultsTableData($year: Int!) {\n    ReviewResultsTableData(year: $year) {\n      year\n      results {\n        rank\n        title\n        postUrl\n        authorName\n        coauthorNames\n        votes\n      }\n    }\n  }\n": types.GetReviewResultsTableDataDocument,
+    "\n  query LibraryReadingList {\n    libraryReadingListItems(selector: { myLibraryReadingList: {} }) {\n      results {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n": types.LibraryReadingListDocument,
+    "\n  mutation createLibraryReadingListItem($data: CreateLibraryReadingListItemDataInput!) {\n    createLibraryReadingListItem(data: $data) {\n      data {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n": types.createLibraryReadingListItemDocument,
+    "\n  mutation updateLibraryReadingListItem($selector: SelectorInput!, $data: UpdateLibraryReadingListItemDataInput!) {\n    updateLibraryReadingListItem(selector: $selector, data: $data) {\n      data {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n": types.updateLibraryReadingListItemDocument,
     "\n  query CrossSiteLinkPreviewWithImageDimensionsQuery($url: String!, $forceRefetch: Boolean) {\n    crossSiteLinkPreview(url: $url, forceRefetch: $forceRefetch, includeDebug: false) {\n      title\n      imageUrl\n      imageWidth\n      imageHeight\n      html\n      error\n      status\n      fetchedAt\n      nextRefreshAt\n    }\n  }\n": types.CrossSiteLinkPreviewWithImageDimensionsQueryDocument,
     "\n  query CrossSiteLinkPreviewDebugQuery($url: String!, $forceRefetch: Boolean) {\n    crossSiteLinkPreview(url: $url, forceRefetch: $forceRefetch, includeDebug: true) {\n      title\n      imageUrl\n      imageWidth\n      imageHeight\n      html\n      error\n      status\n      fetchedAt\n      nextRefreshAt\n      debugTitleSource\n      debugImageSource\n      debugHtmlSource\n    }\n  }\n": types.CrossSiteLinkPreviewDebugQueryDocument,
     "\n  query SequencePreview($documentId: String, $allowNull: Boolean) {\n    sequence(input: { selector: { documentId: $documentId }, allowNull: $allowNull }) {\n      result {\n        ...SequenceSummaryFragment\n      }\n    }\n  }\n": types.SequencePreviewDocument,
@@ -1429,8 +1434,6 @@ const documents: Documents = {
     "\n  query SequencesEdit($documentId: String) {\n    sequence(input: { selector: { documentId: $documentId } }, allowNull: true) {\n      result {\n        ...SequencesEdit\n      }\n    }\n  }\n": types.SequencesEditDocument,
     "\n  query multiChapterSequencesSummaryQuery($selector: ChapterSelector, $limit: Int, $enableTotal: Boolean) {\n    chapters(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...ChaptersFragment\n      }\n      totalCount\n    }\n  }\n": types.multiChapterSequencesSummaryQueryDocument,
     "\n  fragment SequenceSummaryFragment on Sequence {\n    _id title postsCount canonicalCollectionSlug\n    user { ...UsersMinimumInfo }\n    contents { htmlHighlight wordCount }\n  }\n": types.SequenceSummaryFragmentDoc,
-    "\n    query GetAllReviewWinners {\n      GetAllReviewWinners {\n        ...PostsTopItemInfo\n      }\n    }\n  ": types.GetAllReviewWinnersDocument,
-    "\n    query GetReviewWinnerSpotlights($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {\n      posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n        results {\n          ...PostsBase\n          reviewWinner {\n            ...ReviewWinnerTopPostsPage\n          }\n          spotlight {\n            ...SpotlightDisplay\n          }\n        }\n      }\n    }\n  ": types.GetReviewWinnerSpotlightsDocument,
     "\n  query CollectionsPage($documentId: String) {\n    collection(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CollectionsPageFragment\n      }\n    }\n  }\n": types.CollectionsPageDocument,
     "\n  query PostsSequenceMetadataQuery($selector: PostSelector!) {\n    posts(selector: $selector) {\n      results {\n        ...PostsList\n      }\n    }\n  }\n": types.PostsSequenceMetadataQueryDocument,
     "\n    mutation updateContinueReading($sequenceId: String!, $postId: String!) {\n      updateContinueReading(sequenceId: $sequenceId, postId: $postId)\n    }\n  ": types.updateContinueReadingDocument,
@@ -1701,6 +1704,7 @@ const documents: Documents = {
     "\n  fragment GoogleServiceAccountSessionAdminInfo on GoogleServiceAccountSession {\n    _id\n    email\n    estimatedExpiry\n  }\n": types.GoogleServiceAccountSessionAdminInfoDoc,
     "\n  fragment JargonTerms on JargonTerm {\n    _id\n    postId\n    term\n    contents {\n      ...RevisionEdit\n    }\n    humansAndOrAIEdited\n    approved\n    deleted\n    altTerms\n  }\n": types.JargonTermsDoc,
     "\n  fragment JargonTermsPost on JargonTerm {\n    _id\n    term\n    humansAndOrAIEdited\n    approved\n    deleted\n    altTerms\n    contents {\n      ...RevisionDisplay\n    }\n  }\n": types.JargonTermsPostDoc,
+    "\n  fragment LibraryReadingListItemsFragment on LibraryReadingListItem {\n    _id\n    itemId\n    stage\n    order\n    deleted\n    kind\n    title\n    url\n    minutes\n    author\n    img\n    hue\n  }\n": types.LibraryReadingListItemsFragmentDoc,
     "\n  fragment LlmConversationsFragment on LlmConversation {\n    _id\n    userId\n    title\n    createdAt\n    lastUpdatedAt\n    deleted\n  }\n": types.LlmConversationsFragmentDoc,
     "\n  fragment LlmConversationsViewingPageFragment on LlmConversation {\n    ...LlmConversationsFragment\n    totalCharacterCount\n    user {\n      ...UsersMinimumInfo\n    }\n  }\n": types.LlmConversationsViewingPageFragmentDoc,
     "\n  fragment LlmConversationsWithMessagesFragment on LlmConversation {\n    ...LlmConversationsFragment\n    messages {\n      ...LlmMessagesFragment\n    }\n  }\n": types.LlmConversationsWithMessagesFragmentDoc,
@@ -2799,6 +2803,18 @@ export function gql(source: "\n  query GetReviewResultsTableData($year: Int!) {\
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function gql(source: "\n  query LibraryReadingList {\n    libraryReadingListItems(selector: { myLibraryReadingList: {} }) {\n      results {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n"): (typeof documents)["\n  query LibraryReadingList {\n    libraryReadingListItems(selector: { myLibraryReadingList: {} }) {\n      results {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createLibraryReadingListItem($data: CreateLibraryReadingListItemDataInput!) {\n    createLibraryReadingListItem(data: $data) {\n      data {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation createLibraryReadingListItem($data: CreateLibraryReadingListItemDataInput!) {\n    createLibraryReadingListItem(data: $data) {\n      data {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation updateLibraryReadingListItem($selector: SelectorInput!, $data: UpdateLibraryReadingListItemDataInput!) {\n    updateLibraryReadingListItem(selector: $selector, data: $data) {\n      data {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation updateLibraryReadingListItem($selector: SelectorInput!, $data: UpdateLibraryReadingListItemDataInput!) {\n    updateLibraryReadingListItem(selector: $selector, data: $data) {\n      data {\n        ...LibraryReadingListItemsFragment\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function gql(source: "\n  query CrossSiteLinkPreviewWithImageDimensionsQuery($url: String!, $forceRefetch: Boolean) {\n    crossSiteLinkPreview(url: $url, forceRefetch: $forceRefetch, includeDebug: false) {\n      title\n      imageUrl\n      imageWidth\n      imageHeight\n      html\n      error\n      status\n      fetchedAt\n      nextRefreshAt\n    }\n  }\n"): (typeof documents)["\n  query CrossSiteLinkPreviewWithImageDimensionsQuery($url: String!, $forceRefetch: Boolean) {\n    crossSiteLinkPreview(url: $url, forceRefetch: $forceRefetch, includeDebug: false) {\n      title\n      imageUrl\n      imageWidth\n      imageHeight\n      html\n      error\n      status\n      fetchedAt\n      nextRefreshAt\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -3792,14 +3808,6 @@ export function gql(source: "\n  query multiChapterSequencesSummaryQuery($select
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  fragment SequenceSummaryFragment on Sequence {\n    _id title postsCount canonicalCollectionSlug\n    user { ...UsersMinimumInfo }\n    contents { htmlHighlight wordCount }\n  }\n"): (typeof documents)["\n  fragment SequenceSummaryFragment on Sequence {\n    _id title postsCount canonicalCollectionSlug\n    user { ...UsersMinimumInfo }\n    contents { htmlHighlight wordCount }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n    query GetAllReviewWinners {\n      GetAllReviewWinners {\n        ...PostsTopItemInfo\n      }\n    }\n  "): (typeof documents)["\n    query GetAllReviewWinners {\n      GetAllReviewWinners {\n        ...PostsTopItemInfo\n      }\n    }\n  "];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n    query GetReviewWinnerSpotlights($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {\n      posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n        results {\n          ...PostsBase\n          reviewWinner {\n            ...ReviewWinnerTopPostsPage\n          }\n          spotlight {\n            ...SpotlightDisplay\n          }\n        }\n      }\n    }\n  "): (typeof documents)["\n    query GetReviewWinnerSpotlights($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {\n      posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n        results {\n          ...PostsBase\n          reviewWinner {\n            ...ReviewWinnerTopPostsPage\n          }\n          spotlight {\n            ...SpotlightDisplay\n          }\n        }\n      }\n    }\n  "];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -4880,6 +4888,10 @@ export function gql(source: "\n  fragment JargonTerms on JargonTerm {\n    _id\n
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  fragment JargonTermsPost on JargonTerm {\n    _id\n    term\n    humansAndOrAIEdited\n    approved\n    deleted\n    altTerms\n    contents {\n      ...RevisionDisplay\n    }\n  }\n"): (typeof documents)["\n  fragment JargonTermsPost on JargonTerm {\n    _id\n    term\n    humansAndOrAIEdited\n    approved\n    deleted\n    altTerms\n    contents {\n      ...RevisionDisplay\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  fragment LibraryReadingListItemsFragment on LibraryReadingListItem {\n    _id\n    itemId\n    stage\n    order\n    deleted\n    kind\n    title\n    url\n    minutes\n    author\n    img\n    hue\n  }\n"): (typeof documents)["\n  fragment LibraryReadingListItemsFragment on LibraryReadingListItem {\n    _id\n    itemId\n    stage\n    order\n    deleted\n    kind\n    title\n    url\n    minutes\n    author\n    img\n    hue\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

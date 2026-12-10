@@ -21,6 +21,7 @@ import { GoogleServiceAccountSessionsViews } from '../collections/googleServiceA
 import { HomePageDesignsViews } from '../collections/homePageDesigns/views';
 import { IframeWidgetSrcdocsViews } from '../collections/iframeWidgetSrcdocs/views';
 import { JargonTermsViews } from '../collections/jargonTerms/views';
+import { LibraryReadingListItemsViews } from '../collections/libraryReadingListItems/views';
 import { LlmConversationsViews } from '../collections/llmConversations/views';
 import { LlmRunsViews } from '../collections/llmRuns/views';
 import { LocalgroupsViews } from '../collections/localgroups/views';
@@ -102,6 +103,7 @@ export const allViews = {
   Images: new CollectionViewSet('Images', {}),
   JargonTerms: JargonTermsViews,
   LegacyData: new CollectionViewSet('LegacyData', {}),
+  LibraryReadingListItems: LibraryReadingListItemsViews,
   LinkPreviewCaches: new CollectionViewSet('LinkPreviewCaches', {}),
   LlmConversations: LlmConversationsViews,
   LlmMessages: new CollectionViewSet('LlmMessages', {}),

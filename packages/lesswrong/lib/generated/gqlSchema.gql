@@ -3434,6 +3434,53 @@ extend type Query {
   adminHomePageDesigns: [AdminHomePageDesign!]!
 }
 
+type LibraryReadingListItem {
+  _id: String!
+  createdAt: Date!
+  userId: String
+  itemId: String
+  stage: String
+  order: Float
+  deleted: Boolean
+  kind: String
+  title: String
+  url: String
+  minutes: Int
+  author: String
+  img: String
+  hue: String
+}
+
+input SingleLibraryReadingListItemInput {
+  selector: SelectorInput
+  resolverArgs: JSON
+}
+
+type SingleLibraryReadingListItemOutput {
+  result: LibraryReadingListItem
+}
+
+input LibraryReadingListItemSelector {
+  myLibraryReadingList: EmptyViewInput
+}
+
+input MultiLibraryReadingListItemInput {
+  terms: JSON
+  resolverArgs: JSON
+  enableTotal: Boolean
+  enableCache: Boolean
+}
+
+type MultiLibraryReadingListItemOutput {
+  results: [LibraryReadingListItem!]!
+  totalCount: Int
+}
+
+extend type Query {
+  libraryReadingListItem(selector: SelectorInput): SingleLibraryReadingListItemOutput
+  libraryReadingListItems(selector: LibraryReadingListItemSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiLibraryReadingListItemOutput
+}
+
 type LlmRunTranscriptEntry {
   _id: String!
   createdAt: Date!
@@ -8967,6 +9014,43 @@ type LWEventOutput {
 
 extend type Mutation {
   createLWEvent(data: CreateLWEventDataInput!): LWEventOutput
+}
+
+input CreateLibraryReadingListItemDataInput {
+  itemId: String!
+  stage: String!
+  order: Float!
+  kind: String!
+  title: String!
+  url: String!
+  minutes: Int!
+  author: String
+  img: String
+  hue: String!
+}
+
+input CreateLibraryReadingListItemInput {
+  data: CreateLibraryReadingListItemDataInput!
+}
+
+input UpdateLibraryReadingListItemDataInput {
+  stage: String
+  order: Float
+  deleted: Boolean
+}
+
+input UpdateLibraryReadingListItemInput {
+  selector: SelectorInput!
+  data: UpdateLibraryReadingListItemDataInput!
+}
+
+type LibraryReadingListItemOutput {
+  data: LibraryReadingListItem
+}
+
+extend type Mutation {
+  createLibraryReadingListItem(data: CreateLibraryReadingListItemDataInput!): LibraryReadingListItemOutput
+  updateLibraryReadingListItem(selector: SelectorInput!, data: UpdateLibraryReadingListItemDataInput!): LibraryReadingListItemOutput
 }
 
 input UpdateLlmConversationDataInput {

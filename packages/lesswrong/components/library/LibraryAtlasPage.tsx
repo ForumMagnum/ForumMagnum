@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { useLocation, useNavigate } from '@/lib/routeUtil';
@@ -12,9 +12,10 @@ import SectionTitle from '../common/SectionTitle';
 import TabButton from '../common/TabButton';
 import Loading from '../vulcan-core/Loading';
 import ContentStyles from '../common/ContentStyles';
-import type { LibraryAllPosts, LibraryData } from '@/lib/library/libraryTypes';
-import { GROUPS, SORTS, SOURCES, type AreaKey, type GroupKey, type SortKey, type SourceKey } from './libraryModel';
-import { createAtlasMap, hoursOf, type AtlasMapHandle, type AtlasViewState, type ListEntryDraft, type ListStage } from './libraryAtlasMap';
+import type { LibraryData, LibraryViewGroup, LibraryViewItem } from '@/lib/library/libraryTypes';
+import { GROUPS, SORTS, SOURCES, libraryViewQuery, type AreaKey, type GroupKey, type SortKey, type SourceKey } from '@/lib/library/libraryModel';
+import { createAtlasMap, hoursOf, type AtlasMapHandle, type AtlasViewState, type ListStage } from './libraryAtlasMap';
+import { useLibraryReadingList } from './useLibraryReadingList';
 import { libraryAtlasStyles } from './libraryAtlasStyles';
 
 interface Preset { key: string, name: string, s: SourceKey[], g: GroupKey, o: SortKey, a: AreaKey }
@@ -48,8 +49,13 @@ function viewFromQuery(query: Record<string, string | undefined>): AtlasViewStat
   return v;
 }
 
-interface ListEntry extends ListEntryDraft { stage: ListStage }
-const LIST_KEY = "library:readingList", SHOW_READ_KEY = "library:showRead";
+async function fetchJson<T>(url: string): Promise<T> {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  return r.json();
+}
+
+const SHOW_READ_KEY = "library:showRead";
 // A card of the list is a card of the Best of LessWrong page too, square, with its moves on hover.
 const MOVES: Record<ListStage, [ListStage, string][]> = {
   queue: [["reading", "Start"]],
@@ -69,7 +75,7 @@ const LibraryAtlasPage = () => {
   const [data, setData] = useState<LibraryData | null>(null);
   const [failed, setFailed] = useState(false);
   const [customizing, setCustomizing] = useState(false);
-  const [list, setList] = useState<ListEntry[]>([]);
+  const { list, saveList } = useLibraryReadingList();
   const [showRead, setShowRead] = useState(false);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
 
@@ -104,14 +110,7 @@ const LibraryAtlasPage = () => {
   }, [currentUserId]);
 
   useEffect(() => {
-    try {
-      setList(JSON.parse(localStorage.getItem(LIST_KEY) ?? "[]"));
-      setShowRead(localStorage.getItem(SHOW_READ_KEY) === "1");
-    } catch { /* a list that doesn't parse starts empty */ }
-  }, []);
-  const saveList = useCallback((next: ListEntry[]) => {
-    setList(next);
-    localStorage.setItem(LIST_KEY, JSON.stringify(next));
+    setShowRead(localStorage.getItem(SHOW_READ_KEY) === "1");
   }, []);
 
   useEffect(() => {
@@ -131,7 +130,10 @@ const LibraryAtlasPage = () => {
         }
       },
       navigate: url => navigate(url),
-      loadAllPosts: () => fetch("/api/library/posts").then(r => r.json() as Promise<LibraryAllPosts>),
+      loadView: v => fetchJson<{ groups: LibraryViewGroup[] }>(`/api/library/view?${libraryViewQuery(v)}`).then(r => r.groups),
+      loadGroupItems: (v, groupId, offset, limit) => fetchJson<{ items: LibraryViewItem[] }>(
+        `/api/library/view?${libraryViewQuery(v)}&${new URLSearchParams({ group: groupId, offset: String(offset), limit: String(limit) })}`,
+      ).then(r => r.items),
       onViewChange: (v, loading) => { setView(v); setLoadingAll(loading); },
     });
     atlas.current = handle;
@@ -237,7 +239,7 @@ const LibraryAtlasPage = () => {
 
       <div className={classes.head}>
         <SectionTitle title="The Library" titleClassName={classes.title} noTopMargin />
-        {loadingAll && <span className={classes.loading}>Loading 19,000 posts…</span>}
+        {loadingAll && <span className={classes.loading}>Loading…</span>}
       </div>
       {bestOf && <ContentStyles contentType="post" className={classes.lede}>
         When posts turn more than a year old, the LessWrong community reviews and votes on how well they have stood the test of time.

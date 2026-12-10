@@ -109,6 +109,7 @@ import { graphqlHomePageDesignQueryTypeDefs, homePageDesignGqlQueryHandlers, hom
 import { graphqlIframeWidgetSrcdocQueryTypeDefs, iframeWidgetSrcdocGqlQueryHandlers, iframeWidgetSrcdocGqlFieldResolvers } from "@/server/collections/iframeWidgetSrcdocs/queries";
 import { graphqlImagesQueryTypeDefs, imagesGqlFieldResolvers } from "@/server/collections/images/queries";
 import { graphqlJargonTermQueryTypeDefs, jargonTermGqlQueryHandlers, jargonTermGqlFieldResolvers } from "@/server/collections/jargonTerms/queries";
+import { graphqlLibraryReadingListItemQueryTypeDefs, libraryReadingListItemGqlQueryHandlers, libraryReadingListItemGqlFieldResolvers } from "@/server/collections/libraryReadingListItems/queries";
 import { graphqlLlmRunTranscriptEntryQueryTypeDefs, llmRunTranscriptEntryGqlFieldResolvers } from "@/server/collections/llmRunTranscriptEntries/queries";
 import { graphqlLweventQueryTypeDefs, lweventGqlQueryHandlers, lweventGqlFieldResolvers } from "@/server/collections/lwevents/queries";
 import { graphqlLegacyDataQueryTypeDefs, legacyDataGqlFieldResolvers } from "@/server/collections/legacyData/queries";
@@ -186,6 +187,7 @@ import { graphqlTypoSuggestionQueryTypeDefs, typoSuggestionGqlQueryHandlers, typ
 import { graphqlTypoSuggestionMutationTypeDefs, typoSuggestionGqlMutations } from "@/server/resolvers/typoSuggestionResolvers";
 import { createJargonTermGqlMutation, updateJargonTermGqlMutation, graphqlJargonTermTypeDefs } from "@/server/collections/jargonTerms/mutations";
 import { createLWEventGqlMutation, graphqlLWEventTypeDefs } from "@/server/collections/lwevents/mutations";
+import { createLibraryReadingListItemGqlMutation, updateLibraryReadingListItemGqlMutation, graphqlLibraryReadingListItemTypeDefs } from "@/server/collections/libraryReadingListItems/mutations";
 import { graphqlYjsDocumentQueryTypeDefs, yjsDocumentGqlFieldResolvers } from "@/server/collections/yjsDocuments/queries";
 import { updateLlmConversationGqlMutation, graphqlLlmConversationTypeDefs } from "@/server/collections/llmConversations/mutations";
 import { createLocalgroupGqlMutation, updateLocalgroupGqlMutation, graphqlLocalgroupTypeDefs } from "@/server/collections/localgroups/mutations";
@@ -368,6 +370,7 @@ export const getTypeDefs = () => gql`
   ${graphqlFieldChangeQueryTypeDefs}
   ${graphqlGoogleServiceAccountSessionQueryTypeDefs}
   ${graphqlHomePageDesignQueryTypeDefs}
+  ${graphqlLibraryReadingListItemQueryTypeDefs}
   ${graphqlLlmRunTranscriptEntryQueryTypeDefs}
   ${graphqlNarrationImageDescriptionQueryTypeDefs}
   ${graphqlNarrationRecordingAlignmentQueryTypeDefs}
@@ -449,6 +452,7 @@ export const getTypeDefs = () => gql`
   ${graphqlTypoSuggestionMutationTypeDefs}
   ${graphqlJargonTermTypeDefs}
   ${graphqlLWEventTypeDefs}
+  ${graphqlLibraryReadingListItemTypeDefs}
   ${graphqlLlmConversationTypeDefs}
   ${graphqlLocalgroupTypeDefs}
   ${graphqlMessageTypeDefs}
@@ -557,6 +561,7 @@ const getResolvers = () => ({
     ...iframeWidgetSrcdocGqlQueryHandlers,
     ...jargonTermGqlQueryHandlers,
     ...lweventGqlQueryHandlers,
+    ...libraryReadingListItemGqlQueryHandlers,
     ...llmConversationGqlQueryHandlers,
     ...llmRunGqlQueryHandlers,
     ...localgroupGqlQueryHandlers,
@@ -668,6 +673,8 @@ const getResolvers = () => ({
     createJargonTerm: createJargonTermGqlMutation,
     updateJargonTerm: updateJargonTermGqlMutation,
     createLWEvent: createLWEventGqlMutation,
+    createLibraryReadingListItem: createLibraryReadingListItemGqlMutation,
+    updateLibraryReadingListItem: updateLibraryReadingListItemGqlMutation,
     updateLlmConversation: updateLlmConversationGqlMutation,
     createLocalgroup: createLocalgroupGqlMutation,
     updateLocalgroup: updateLocalgroupGqlMutation,
@@ -749,6 +756,7 @@ const getResolvers = () => ({
   ...fieldChangeGqlFieldResolvers,
   ...googleServiceAccountSessionGqlFieldResolvers,
   ...homePageDesignGqlFieldResolvers,
+  ...libraryReadingListItemGqlFieldResolvers,
   ...llmRunTranscriptEntryGqlFieldResolvers,
   ...narrationImageDescriptionGqlFieldResolvers,
   ...narrationRecordingAlignmentGqlFieldResolvers,

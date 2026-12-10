@@ -141,6 +141,8 @@ interface Query {
   myHomePageDesignSummaries: Array<HomePageDesignSummary>;
   marketplaceHomePageDesigns: Array<MarketplaceHomePageDesign>;
   adminHomePageDesigns: Array<AdminHomePageDesign>;
+  libraryReadingListItem: SingleLibraryReadingListItemOutput | null;
+  libraryReadingListItems: MultiLibraryReadingListItemOutput | null;
   rejectionAppeal: SingleRejectionAppealOutput | null;
   rejectionAppeals: MultiRejectionAppealOutput | null;
   typoSuggestion: SingleTypoSuggestionOutput | null;
@@ -365,6 +367,8 @@ interface Mutation {
   createJargonTerm: JargonTermOutput | null;
   updateJargonTerm: JargonTermOutput | null;
   createLWEvent: LWEventOutput | null;
+  createLibraryReadingListItem: LibraryReadingListItemOutput | null;
+  updateLibraryReadingListItem: LibraryReadingListItemOutput | null;
   updateLlmConversation: LlmConversationOutput | null;
   createLocalgroup: LocalgroupOutput | null;
   updateLocalgroup: LocalgroupOutput | null;
@@ -3096,6 +3100,48 @@ interface AdminHomePageDesign {
   commentId: string | null;
   ownerDisplayName: string;
   ownerSlug: string;
+}
+
+interface LibraryReadingListItem {
+  _id: string;
+  createdAt: Date;
+  userId: string | null;
+  itemId: string | null;
+  stage: string | null;
+  order: number | null;
+  deleted: boolean | null;
+  kind: string | null;
+  title: string | null;
+  url: string | null;
+  minutes: number | null;
+  author: string | null;
+  img: string | null;
+  hue: string | null;
+}
+
+interface SingleLibraryReadingListItemInput {
+  selector?: SelectorInput | null;
+  resolverArgs?: any;
+}
+
+interface SingleLibraryReadingListItemOutput {
+  result: LibraryReadingListItem | null;
+}
+
+interface LibraryReadingListItemSelector {
+  myLibraryReadingList: EmptyViewInput | null;
+}
+
+interface MultiLibraryReadingListItemInput {
+  terms?: any;
+  resolverArgs?: any;
+  enableTotal?: boolean | null;
+  enableCache?: boolean | null;
+}
+
+interface MultiLibraryReadingListItemOutput {
+  results: Array<LibraryReadingListItem>;
+  totalCount: number | null;
 }
 
 interface LlmRunTranscriptEntry {
@@ -8205,6 +8251,38 @@ interface LWEventOutput {
   data: LWEvent | null;
 }
 
+interface CreateLibraryReadingListItemDataInput {
+  itemId: string;
+  stage: string;
+  order: number;
+  kind: string;
+  title: string;
+  url: string;
+  minutes: number;
+  author?: string | null;
+  img?: string | null;
+  hue: string;
+}
+
+interface CreateLibraryReadingListItemInput {
+  data: CreateLibraryReadingListItemDataInput;
+}
+
+interface UpdateLibraryReadingListItemDataInput {
+  stage?: string | null;
+  order?: number | null;
+  deleted?: boolean | null;
+}
+
+interface UpdateLibraryReadingListItemInput {
+  selector: SelectorInput;
+  data: UpdateLibraryReadingListItemDataInput;
+}
+
+interface LibraryReadingListItemOutput {
+  data: LibraryReadingListItem | null;
+}
+
 interface UpdateLlmConversationDataInput {
   legacyData?: any;
   userId?: string | null;
@@ -10033,6 +10111,12 @@ interface GraphQLTypeMap {
   HomePageDesignSummary: HomePageDesignSummary;
   MarketplaceHomePageDesign: MarketplaceHomePageDesign;
   AdminHomePageDesign: AdminHomePageDesign;
+  LibraryReadingListItem: LibraryReadingListItem;
+  SingleLibraryReadingListItemInput: SingleLibraryReadingListItemInput;
+  SingleLibraryReadingListItemOutput: SingleLibraryReadingListItemOutput;
+  LibraryReadingListItemSelector: LibraryReadingListItemSelector;
+  MultiLibraryReadingListItemInput: MultiLibraryReadingListItemInput;
+  MultiLibraryReadingListItemOutput: MultiLibraryReadingListItemOutput;
   LlmRunTranscriptEntry: LlmRunTranscriptEntry;
   NarrationImageDescription: NarrationImageDescription;
   NarrationRecordingAlignment: NarrationRecordingAlignment;
@@ -10518,6 +10602,11 @@ interface GraphQLTypeMap {
   CreateLWEventDataInput: CreateLWEventDataInput;
   CreateLWEventInput: CreateLWEventInput;
   LWEventOutput: LWEventOutput;
+  CreateLibraryReadingListItemDataInput: CreateLibraryReadingListItemDataInput;
+  CreateLibraryReadingListItemInput: CreateLibraryReadingListItemInput;
+  UpdateLibraryReadingListItemDataInput: UpdateLibraryReadingListItemDataInput;
+  UpdateLibraryReadingListItemInput: UpdateLibraryReadingListItemInput;
+  LibraryReadingListItemOutput: LibraryReadingListItemOutput;
   UpdateLlmConversationDataInput: UpdateLlmConversationDataInput;
   UpdateLlmConversationInput: UpdateLlmConversationInput;
   LlmConversationOutput: LlmConversationOutput;
@@ -10659,6 +10748,7 @@ interface CreateInputsByCollectionName {
   ElicitQuestions: CreateElicitQuestionInput;
   JargonTerms: CreateJargonTermInput;
   LWEvents: CreateLWEventInput;
+  LibraryReadingListItems: CreateLibraryReadingListItemInput;
   Localgroups: CreateLocalgroupInput;
   Messages: CreateMessageInput;
   ModerationTemplates: CreateModerationTemplateInput;
@@ -10772,6 +10862,7 @@ interface UpdateInputsByCollectionName {
   CurationNotices: UpdateCurationNoticeInput;
   ElicitQuestions: UpdateElicitQuestionInput;
   JargonTerms: UpdateJargonTermInput;
+  LibraryReadingListItems: UpdateLibraryReadingListItemInput;
   LlmConversations: UpdateLlmConversationInput;
   Localgroups: UpdateLocalgroupInput;
   Messages: UpdateMessageInput;
