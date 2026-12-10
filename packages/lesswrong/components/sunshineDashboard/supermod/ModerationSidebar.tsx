@@ -89,16 +89,6 @@ const ModerationSidebar = ({
 
   return (
     <div className={classes.root} ref={rootRef}>
-      {selectedInboxThread && (
-        <TeamInboxThreadView
-          key={user._id}
-          threads={inboxThreads}
-          thread={selectedInboxThread}
-          onSelectThread={setSelectedConversationId}
-          currentUser={currentUser}
-          dispatch={dispatch}
-        />
-      )}
       {/* TODO: maybe "expand" should actually open a model with the contents, since expanding a conversation inline is kind of annoying with the "no overflow" thing */}
       <SunshineUserMessages
         key={user._id}
@@ -111,8 +101,18 @@ const ModerationSidebar = ({
         setSidebarTab={setSidebarTab}
         onRejectStart={handleRejectStart}
         onRejectFailed={handleRejectFailed}
-        hideCollapsedSections={inboxOnly}
+        inboxViewConversationId={inboxOnly ? selectedInboxThread?.conversation._id : undefined}
       />
+      {selectedInboxThread && (
+        <TeamInboxThreadView
+          key={user._id}
+          threads={inboxThreads}
+          thread={selectedInboxThread}
+          onSelectThread={setSelectedConversationId}
+          currentUser={currentUser}
+          dispatch={dispatch}
+        />
+      )}
       <SupermodModeratorActions
         user={user}
         currentUser={currentUser}

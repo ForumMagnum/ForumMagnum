@@ -247,12 +247,13 @@ interface SunshineUserMessagesProps {
   setSidebarTab: (tab: SelectedSidebarTab) => void;
   onRejectStart?: (content: ContentItem) => void;
   onRejectFailed?: (content: ContentItem) => void;
-  hideCollapsedSections?: boolean;
+  /** Set in the Inbox view, to the conversation the Moderator Inbox is showing */
+  inboxViewConversationId?: string;
 }
 
 type EmptySection = 'userMessages' | 'reject';
 
-const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedContent, sidebarTab, setSidebarTab, onRejectStart, onRejectFailed, hideCollapsedSections = false}: SunshineUserMessagesProps) => {
+const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedContent, sidebarTab, setSidebarTab, onRejectStart, onRejectFailed, inboxViewConversationId}: SunshineUserMessagesProps) => {
   const classes = useStyles(styles);
 
   const highlightedMessageTemplateIds = useMemo(() => {
@@ -326,6 +327,8 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     ? displayedConversations
     : displayedConversations.slice(0, COLLAPSED_CONVERSATION_COUNT);
   const hiddenConversationCount = displayedConversations.length - visibleConversations.length;
+  const inInboxView = inboxViewConversationId !== undefined;
+  const hasConversationBesidesInbox = displayedConversations.some(({ conversation }) => conversation._id !== inboxViewConversationId);
 
   useEffect(() => {
     if (!userMessagesActive) {
@@ -577,9 +580,9 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
 
   return <div className={classes.root}>
     <ModerationSidebarSection
-      hidden={hideCollapsedSections && !userMessagesActive}
+      hidden={inInboxView && !hasConversationBesidesInbox}
       header={<CollapsibleSectionHeader
-        title="User Messages"
+        title="Conversations"
         expanded={userMessagesActive}
         minimal={userMessagesEmpty && !userMessagesActive}
         onToggle={() => toggleSection('userMessages', userMessagesActive, userMessagesEmpty)}
@@ -639,7 +642,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     <ModerationSidebarSection
       fillsAvailableSpace={rejectTabActive}
       sharesAvailableSpace
-      hidden={hideCollapsedSections && !rejectTabActive}
+      hidden={inInboxView && !rejectTabActive}
       header={<CollapsibleSectionHeader
         title="Rejections"
         keystroke="R"
@@ -668,7 +671,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     <ModerationSidebarSection
       fillsAvailableSpace={dmTabActive}
       sharesAvailableSpace
-      hidden={hideCollapsedSections && !dmTabActive}
+      hidden={inInboxView && !dmTabActive}
       header={<CollapsibleSectionHeader
         title="Send Message"
         keystroke="Shift+M"
