@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -6,10 +6,10 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import LWTooltip from '@/components/common/LWTooltip';
 import ConversationContents from '@/components/messaging/ConversationContents';
-import RejectionNotice from '@/components/posts/PostsPage/RejectionNotice';
 import { Link } from '@/lib/reactRouterWrapper';
 import { postGetPageUrl } from '@/lib/collections/posts/helpers';
 import { commentGetPageUrl } from '@/lib/collections/comments/helpers';
+import { extractRejectionReasonSummary } from '@/lib/rejectionReasonSummary';
 import LLMScoreBadge from './LLMScoreBadge';
 import ModerationSidebarSection from './ModerationSidebarSection';
 import ModerationSectionTitle from './ModerationSectionTitle';
@@ -157,11 +157,19 @@ function getAppealedContentInfo({ post, comment }: RejectionAppealsModerationInf
 const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo }) => {
   const classes = useStyles(styles);
   const content = getAppealedContentInfo(appeal);
+  const rejectedReason = content?.rejectedReason;
+  const reasonSummary = useMemo(
+    () => rejectedReason ? extractRejectionReasonSummary(rejectedReason)[0] : undefined,
+    [rejectedReason]
+  );
   if (!content) return null;
+
+  const isRejected = appeal.status !== 'approved';
+  const label = isRejected ? `Rejected ${content.label}` : content.label;
 
   return <>
     <div className={classes.appealedContent}>
-      <Link to={content.url}>{content.label}</Link>
+      <Link to={content.url}>{label}</Link>
       <LLMScoreBadge
         documentId={content._id}
         automatedContentEvaluations={content.evaluations}
@@ -170,7 +178,7 @@ const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo })
         showWhenEmpty
       />
     </div>
-    {appeal.status !== 'approved' && <RejectionNotice rejectedReason={content.rejectedReason} />}
+    {isRejected && reasonSummary && <div><strong>{reasonSummary}</strong></div>}
     <div className={classes.explanation}><strong>Appeal:</strong> {appeal.explanation}</div>
   </>;
 };
@@ -328,7 +336,7 @@ const TeamInboxThreadView = ({ threads, currentUser, dispatch }: {
           >
             {threads.map(option => <option key={option.conversation._id} value={option.conversation._id}>{getThreadLabel(option)}</option>)}
           </select>
-          : <h2 className={classes.title}>{getThreadLabel(thread)}</h2>}
+          : !thread.appeal && <h2 className={classes.title}>{getThreadLabel(thread)}</h2>}
       </>}
     >
       <TeamInboxThreadContents key={thread.conversation._id} thread={thread} currentUser={currentUser} dispatch={dispatch} />
