@@ -1,5 +1,6 @@
 import type { SearchRequest, QueryDslQueryContainer } from "@elastic/elasticsearch/lib/api/types";
 import { englishStopwords } from "./parseQuery";
+import { collectionNameToConfig } from "./ElasticConfig";
 import orderBy from "lodash/orderBy";
 
 export type PersonConfidence = "exact" | "strong" | "weak" | "prefix";
@@ -184,7 +185,7 @@ export function compilePersonLookup(search: string): SearchRequest | undefined {
     index: "users",
     size: 100,
     query: {bool: {
-      filter: [{term: {deleted: false}}, {term: {deleteContent: false}}],
+      filter: [...collectionNameToConfig("Users").filters ?? [], {term: {isReviewed: true}}],
       should: [
         ...[...exactLookupValues(search, tokens)].flatMap(value => ["displayName.sort", "slug.sort", "username.keyword"].map(field => ({
           term: {[field]: {value, case_insensitive: true, boost: 100}},
