@@ -339,7 +339,7 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
 
       "& .cell, & .group": { position: "absolute", overflow: "hidden", boxSizing: "border-box", transition: "opacity .45s ease" },
       "& .morphing .cell, & .morphing .group": {
-        transition: `left .65s ${CURVE}, top .65s ${CURVE}, width .65s ${CURVE}, height .65s ${CURVE}, background-position .65s ${CURVE}, opacity .45s`,
+        transition: `left .65s ${CURVE}, top .65s ${CURVE}, width .65s ${CURVE}, height .65s ${CURVE}, background-position .65s ${CURVE}, background-color .45s, opacity .45s`,
       },
 
       // A section's picture, and the hovered work's fading in over it, as on the Best of LessWrong page.
@@ -371,7 +371,11 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       "& .group.open .tog": { opacity: 1, transform: "rotate(45deg)", transitionDelay: "0s" },
       // The folded sections: their titles standing on end.
       "& .group.strip": { cursor: "pointer", background: theme.palette.background.default },
-      "& .group.strip .ghw": { height: "100%", borderLeft: `2px solid ${white}` },
+      // Paper only on its title row: below it the strip is its group, whose picture fades out under the cards leaving it.
+      "& .group.strip .ghw": {
+        height: "100%", borderLeft: `2px solid ${white}`,
+        background: `linear-gradient(${theme.palette.background.default}, ${theme.palette.background.default}) top / 100% 30px no-repeat`,
+      },
       "& .group.strip .gh": { writingMode: "vertical-rl", transform: "rotate(180deg)", height: "100%", width: "100%", padding: "12px 0", justifyContent: "flex-end", lineHeight: 1 },
       "& .group.strip .gn": { fontSize: 24 },
       "& .group.bar": { cursor: "pointer", background: theme.palette.background.default },

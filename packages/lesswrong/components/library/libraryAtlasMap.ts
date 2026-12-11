@@ -380,9 +380,13 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   }
   // Grown below its first page, a stage's picture keeps its size and repeats below, mirrored every other time, as
   // the Best of LessWrong's grids repeat theirs; so the picture behind the first page never moves.
-  function setStageArt(el: HTMLElement, url: string | null, pageH = 0, total = 0) {
+  function setStageArt(el: HTMLElement, url: string | null, pageH = 0, total = 0, fade = false) {
     const a = el.querySelector<HTMLElement>(":scope > .art.rest");
     el.dataset.art = url ?? "";
+    // A section folding away in a morph fades its picture out: its leaving cards are see-through, and cut at once it
+    // left them as bare outlines on the paper while they faded.
+    if (a) a.style.opacity = !url && fade && a.style.backgroundImage ? "0" : "";
+    if (a?.style.opacity) { el.querySelectorAll<HTMLElement>(":scope > .art.echo").forEach(e => { e.style.opacity = "0"; }); return; }
     const unread = url ? unreadArt(url) : null;
     const want = url ? `url("${unread ?? url}")` : "";
     if (a && a.style.backgroundImage !== want) a.style.backgroundImage = want;
@@ -466,7 +470,7 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
         el.className = `group stage${pic ? "" : " bare"}${it.strip ? " strip" : ""}${it.bar ? " bar" : ""}${it.open ? " open" : ""}`;
         el.style.setProperty("--hue", hueOf(n));
         if (fresh) el.innerHTML = `<div class="art rest"></div><div class="art hov"></div><div class="ghw"></div>`;
-        setStageArt(el, pic, it.open ? pageH : 0, r.h - HEAD);
+        setStageArt(el, pic, it.open ? pageH : 0, r.h - HEAD, morph);
         el.querySelector(".ghw")!.innerHTML = groupHead(n, r, it);
       } else {
         const look = readLook(n);
