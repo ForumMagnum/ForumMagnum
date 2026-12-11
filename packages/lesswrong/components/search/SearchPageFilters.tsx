@@ -1,4 +1,5 @@
 import React, { RefObject, useLayoutEffect, useRef } from 'react';
+import UserGroupIcon from '@heroicons/react/24/outline/UserGroupIcon';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters, defaultSearchPostTypes, isDefaultSearchPostTypes } from '@/lib/search/searchFilters';
@@ -7,7 +8,7 @@ import type { Search } from './useSearch';
 import SearchFilterRow from './SearchFilterRow';
 import SearchAuthorsBar from './SearchAuthorsBar';
 import SearchWikitagsBar from './SearchWikitagsBar';
-import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
+import SearchSegmentedControl, { SearchSegment, foldSegmentsBelow } from './SearchSegmentedControl';
 import SearchPostTypeBar from './SearchPostTypeBar';
 import SearchDatePresetsBar from './SearchDatePresetsBar';
 import SearchTextButton from './SearchTextButton';
@@ -15,6 +16,8 @@ import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 
 const styles = defineStyles("SearchPageFilters", () => ({
   postTypes: {flexWrap: "wrap"},
+  // The three event choices measure 255px side by side in Safari.
+  events: foldSegmentsBelow(264),
 }));
 
 const eventSegments: SearchSegment<SearchEventFilter>[] = [
@@ -82,7 +85,8 @@ export default function SearchPageFilters({search, className}: {search: Search, 
           <SearchWikitagsBar match={state.filters.tagMatch} onMatchChange={(tagMatch) => setFilters({tagMatch})} tagIds={state.filters.tagIds} onChange={(tagIds) => setFilters({tagIds})} />
         </SearchFilterRow>
         <SearchFilterRow label="Events" active={state.filters.events !== defaultSearchFilters.events} onReset={() => setFilters({events: defaultSearchFilters.events})}>
-          <SearchSegmentedControl label="Events" segments={eventSegments} value={state.filters.events} onChange={(events) => setFilters({events})} fullWidth />
+          <SearchSegmentedControl label="Events" segments={eventSegments} value={state.filters.events} onChange={(events) => setFilters({events})} fullWidth
+            folded={{Icon: UserGroupIcon, className: classes.events}} />
         </SearchFilterRow>
         <SearchFilterRow label="Post types" active={hasPostFilter} onReset={() => setFilters({postTypes: defaultSearchPostTypes})}>
           <SearchPostTypeBar className={classes.postTypes} selected={state.filters.postTypes} onChange={(postTypes) => setFilters({postTypes})} />

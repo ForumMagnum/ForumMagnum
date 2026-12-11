@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import classNames from 'classnames';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import SearchDropdown from './SearchDropdown';
 
 const styles = defineStyles("SearchSegmentedControl", (theme: ThemeType) => ({
   root: {
@@ -51,18 +52,32 @@ const styles = defineStyles("SearchSegmentedControl", (theme: ThemeType) => ({
   },
 }));
 
+/**
+ * The style of the element around a control with `folded`: narrower than
+ * `width`, its segments' width side by side, the segments give way to a menu.
+ */
+export function foldSegmentsBelow(width: number) {
+  return {
+    containerType: "inline-size",
+    [`@container (width < ${width}px)`]: {'& > [role="radiogroup"]': {display: "none"}},
+    [`@container (width >= ${width}px)`]: {'& > :not([role="radiogroup"])': {display: "none"}},
+  };
+}
+
 export interface SearchSegment<T extends string> {
   value: T,
   label: string,
   ariaLabel?: string,
 }
 
-const SearchSegmentedControl = <T extends string>({label, segments, value, onChange, fullWidth, className}: {
+const SearchSegmentedControl = <T extends string>({label, segments, value, onChange, fullWidth, folded, className}: {
   label: string,
   segments: SearchSegment<T>[],
   value: T | undefined,
   onChange: (value: T) => void,
   fullWidth?: boolean,
+  /** The menu the segments fold into, and the class of the element around both, styled with foldSegmentsBelow. */
+  folded?: {Icon: React.ComponentType<{className?: string}>, uncheckedLabel?: string, className: string},
   className?: string,
 }) => {
   const classes = useStyles(styles);
@@ -90,7 +105,7 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
     select(target);
   };
 
-  return <div role="radiogroup" aria-label={label} className={classNames(classes.root, {[classes.fullWidth]: fullWidth}, className)}>
+  const segmentsGroup = <div role="radiogroup" aria-label={label} className={classNames(classes.root, {[classes.fullWidth]: fullWidth}, className)}>
     {segments.map((segment, index) => <button
       key={segment.value}
       ref={(element) => { buttons.current[index] = element; }}
@@ -105,6 +120,17 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
     >
       {segment.label}
     </button>)}
+  </div>;
+
+  if (!folded) return segmentsGroup;
+  return <div className={folded.className}>
+    {segmentsGroup}
+    <SearchDropdown
+      label={label}
+      buttonLabel={segments[checkedIndex]?.label ?? folded.uncheckedLabel ?? ""}
+      ButtonIcon={folded.Icon}
+      options={segments.map((segment) => ({key: segment.value, label: segment.label, checked: segment.value === value, onSelect: () => onChange(segment.value)}))}
+    />
   </div>;
 };
 

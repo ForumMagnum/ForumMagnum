@@ -3,20 +3,11 @@ import CalendarDaysIcon from '@heroicons/react/24/outline/CalendarDaysIcon';
 import { SearchDatePeriod, SearchDateRange, allTime, searchDatePeriods } from '@/lib/search/searchFilters';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
-import SearchDropdown from './SearchDropdown';
-
-// Narrower than the five presets side by side (361px), they fold into a menu, as the kind chips do.
-const oneRowMinWidth = 364;
+import SearchSegmentedControl, { SearchSegment, foldSegmentsBelow } from './SearchSegmentedControl';
 
 const styles = defineStyles("SearchDatePresetsBar", () => ({
-  root: {
-    containerType: "inline-size",
-    [`@container (width < ${oneRowMinWidth}px)`]: {'& $segments': {display: "none"}},
-    [`@container (width >= ${oneRowMinWidth}px)`]: {'& $menu': {display: "none"}},
-  },
-  segments: {},
-  menu: {},
+  // The five presets measure 363px side by side in Safari.
+  root: foldSegmentsBelow(368),
 }));
 
 const searchDatePresetLabels: Record<SearchDatePeriod, string> = {
@@ -51,23 +42,14 @@ const SearchDatePresetsBar = ({value, onChange}: {
   const classes = useStyles(styles);
   const choice = dateChoice(value);
   const choose = (next: SearchDateChoice) => onChange(next === "all" ? allTime : {t: "Past", period: next});
-  return <div className={classes.root}>
-    <SearchSegmentedControl
-      className={classes.segments}
-      label="Timeframe"
-      segments={dateSegments}
-      value={choice}
-      onChange={choose}
-      fullWidth
-    />
-    <SearchDropdown
-      className={classes.menu}
-      label="Timeframe"
-      buttonLabel={dateSegments.find(segment => segment.value === choice)?.label ?? "Custom range"}
-      ButtonIcon={CalendarDaysIcon}
-      options={dateSegments.map(({value, label}) => ({key: value, label, checked: value === choice, onSelect: () => choose(value)}))}
-    />
-  </div>;
+  return <SearchSegmentedControl
+    label="Timeframe"
+    segments={dateSegments}
+    value={choice}
+    onChange={choose}
+    fullWidth
+    folded={{Icon: CalendarDaysIcon, uncheckedLabel: "Custom range", className: classes.root}}
+  />;
 };
 
 export default SearchDatePresetsBar;
