@@ -1,19 +1,22 @@
 import React from 'react';
+import CalendarDaysIcon from '@heroicons/react/24/outline/CalendarDaysIcon';
 import { SearchDatePeriod, SearchDateRange, allTime, searchDatePeriods } from '@/lib/search/searchFilters';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
+import SearchDropdown from './SearchDropdown';
 
-// Where the five presets don't fit on one row, they line up in three columns.
-const oneRowMinWidth = 340;
+// Narrower than the five presets side by side (361px), they fold into a menu, as the kind chips do.
+const oneRowMinWidth = 364;
 
 const styles = defineStyles("SearchDatePresetsBar", () => ({
   root: {
     containerType: "inline-size",
-    [`@container (width < ${oneRowMinWidth}px)`]: {
-      '& > [role="radiogroup"]': {display: "grid", gridTemplateColumns: "repeat(3, 1fr)"},
-    },
+    [`@container (width < ${oneRowMinWidth}px)`]: {'& $segments': {display: "none"}},
+    [`@container (width >= ${oneRowMinWidth}px)`]: {'& $menu': {display: "none"}},
   },
+  segments: {},
+  menu: {},
 }));
 
 const searchDatePresetLabels: Record<SearchDatePeriod, string> = {
@@ -46,13 +49,23 @@ const SearchDatePresetsBar = ({value, onChange}: {
   onChange: (value: SearchDateRange) => void,
 }) => {
   const classes = useStyles(styles);
+  const choice = dateChoice(value);
+  const choose = (next: SearchDateChoice) => onChange(next === "all" ? allTime : {t: "Past", period: next});
   return <div className={classes.root}>
     <SearchSegmentedControl
+      className={classes.segments}
       label="Timeframe"
       segments={dateSegments}
-      value={dateChoice(value)}
-      onChange={(next) => onChange(next === "all" ? allTime : {t: "Past", period: next})}
+      value={choice}
+      onChange={choose}
       fullWidth
+    />
+    <SearchDropdown
+      className={classes.menu}
+      label="Timeframe"
+      buttonLabel={dateSegments.find(segment => segment.value === choice)?.label ?? "Custom range"}
+      ButtonIcon={CalendarDaysIcon}
+      options={dateSegments.map(({value, label}) => ({key: value, label, checked: value === choice, onSelect: () => choose(value)}))}
     />
   </div>;
 };
