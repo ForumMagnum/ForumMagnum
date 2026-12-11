@@ -758,9 +758,10 @@ export async function sendRejectionPM({ post, currentUser, context }: {post: DbP
 
   const rejectedContentLink = `<span>post, <a href="https://lesswrong.com/posts/${post._id}/${post.slug}">${escapeHtml(post.title)}</a></span>`
 
-  let messageContents = getRejectionMessage(rejectedContentLink, post.rejectedReason)
+  const authorIsApproved = userIsApproved(postUser)
+  const messageContents = getRejectionMessage(rejectedContentLink, post.rejectedReason, authorIsApproved)
 
-  const noEmail = !userIsApproved(postUser)
+  const noEmail = !authorIsApproved
   const conversation = await startTeamInboxConversation({
     recipientId: post.userId,
     author: currentUser ?? null,

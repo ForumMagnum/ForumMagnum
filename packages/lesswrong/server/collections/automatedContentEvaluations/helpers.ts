@@ -18,6 +18,7 @@ import {
   type PangramModel,
 } from "@/lib/collections/automatedContentEvaluations/constants";
 import { sleep } from "@/lib/utils/asyncUtils";
+import { userIsApproved } from "@/lib/collections/users/helpers";
 
 const saplingResponseSchema = z.object({
   score: z.number(),
@@ -297,19 +298,39 @@ export async function getSaplingEvaluation(revision: DbRevision) {
 
 const NO_LLM_AUTOREJECT_TEMPLATE = "No LLM (autoreject)";
 
-async function rejectContentForLLM(
-  documentId: string,
+const LLM_POLICY_URL = "https://www.lesswrong.com/posts/nQWavk9mnwcv6ScMR/new-lesswrong-editor-also-an-update-to-our-llm-policy#Policy_on_LLM_Use";
+
+function getApprovedUserLlmAutorejectHtml(contentType: "post" | "comment") {
+  return `<p><strong>This is an automated rejection. No LLM generated, assisted/co-written, or edited work.</strong> An LLM-detection service flagged your ${contentType} as likely to have been substantially written or edited by an LLM. See <a href="${LLM_POLICY_URL}">our policy on LLM-generated content</a>.</p>
+<p>If you want to include LLM-written text, for example because you're quoting or studying LLM output, put it in LLM-content blocks (which you can create using the / menu). These are excluded from automated detection.</p>
+<p>If you think the detector got this wrong, reply to the rejection message we sent you and a moderator will take a look.</p>`;
+}
+
+async function getLlmAutorejectReason(
   collectionName: "Posts" | "Comments",
-  context: ResolverContext
-) {
+  author: DbUser | null,
+): Promise<string | null> {
+  if (userIsApproved(author)) {
+    return getApprovedUserLlmAutorejectHtml(collectionName === "Posts" ? "post" : "comment");
+  }
+
   const moderationTemplate = await ModerationTemplates.findOne({ name: NO_LLM_AUTOREJECT_TEMPLATE });
   if (!moderationTemplate) {
     // eslint-disable-next-line no-console
     console.error("Moderation template not found");
-    return;
+    return null;
   }
+  return moderationTemplate.contents?.html ?? "";
+}
 
-  const rejectedReason = moderationTemplate.contents?.html ?? "";
+async function rejectContentForLLM(
+  documentId: string,
+  collectionName: "Posts" | "Comments",
+  author: DbUser | null,
+  context: ResolverContext
+) {
+  const rejectedReason = await getLlmAutorejectReason(collectionName, author);
+  if (rejectedReason === null) return;
 
   // Rejections are attributed to the LW account, since we don't want a human account to front auto-llm-rejections
   const lwAccount = await getAdminTeamAccount(context);
@@ -392,12 +413,13 @@ export async function createAutomatedContentEvaluation(
   if (autoreject && (pangramEvaluation.pangramScore ?? 0) > PANGRAM_AUTOREJECT_THRESHOLD) {
     const collectionName = revision.collectionName;
     if (collectionName === "Posts" || collectionName === "Comments") {
-      await rejectContentForLLM(documentId, collectionName, context);
       const document = collectionName === "Posts"
         ? await Posts.findOne({ _id: documentId }, {}, { userId: 1 })
         : await Comments.findOne({ _id: documentId }, {}, { userId: 1 });
-      if (document?.userId) {
-        await maybeRunLlmRejectionTriage(document.userId, context);
+      const author = document?.userId ? await context.Users.findOne({ _id: document.userId }) : null;
+      await rejectContentForLLM(documentId, collectionName, author, context);
+      if (author) {
+        await maybeRunLlmRejectionTriage(author._id, context);
       }
     }
   }

@@ -402,10 +402,11 @@ const utils = {
   
     const commentUser = await loaders.Users.load(comment.userId)
   
-    let messageContents = getRejectionMessage(rejectedContentLink, comment.rejectedReason)
+    const authorIsApproved = userIsApproved(commentUser)
+    const messageContents = getRejectionMessage(rejectedContentLink, comment.rejectedReason, authorIsApproved)
     
     // Only email approved users who are not snoozed, to avoid drawing unapproved users back to the site.
-    const noEmail = !userIsApproved(commentUser)
+    const noEmail = !authorIsApproved
   
     const conversation = await startTeamInboxConversation({
       recipientId: comment.userId,

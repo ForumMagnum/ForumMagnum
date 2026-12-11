@@ -19,7 +19,8 @@ import {
   type LlmRejectionTriageVerdict,
 } from "./classifier";
 
-// The "No LLM (autoreject)" moderation template's text, which `rejectContentForLLM` copies into rejectedReason.
+// Appears in every rejectedReason written by `rejectContentForLLM`: both the "No LLM (autoreject)"
+// moderation template and the message for approved users.
 const AUTOMATED_REJECTION_MARKER = "This is an automated rejection";
 
 const MAX_ITEMS_PER_COLLECTION = 200;
