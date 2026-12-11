@@ -130,7 +130,9 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       minHeight: 0,
       overflowY: 'auto',
       overscrollBehavior: 'contain',
-      padding: '0 12px 12px 0',
+      // The scrollbar's room is kept when the hits fit, so they don't widen when it goes away.
+      scrollbarGutter: 'stable',
+      padding: '0 0 12px 0',
       '& [data-search-key]': {scrollMarginTop: 8},
     },
     [breakpoints.up('md')]: {
