@@ -17,7 +17,7 @@ import { maybeAutoFrontpagePost } from "@/server/frontpageClassifier/predictions
 import { logFieldChanges } from "@/server/fieldChanges";
 import { handleCrosspostUpdate } from "@/server/fmCrosspost/crosspost";
 import { rehostPostMetaImages } from "@/server/scripts/convertImagesToCloudinary";
-import { elasticSyncDocument, elasticSyncPostAndItsSequences } from "@/server/search/elastic/elasticCallbacks";
+import { elasticSyncCommentsOnPostVisibilityChange, elasticSyncDocument, elasticSyncPostAndItsSequences } from "@/server/search/elastic/elasticCallbacks";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { runSlugCreateBeforeCallback, runSlugUpdateBeforeCallback } from "@/server/utils/slugUtil";
 import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
@@ -316,6 +316,7 @@ async function updatePostWithCrosspostWarning({ selector, data }: UpdatePostArgs
     if (!!oldDocument.hideAuthor !== !!updatedDocument.hideAuthor && updatedDocument.userId) {
       backgroundTask(elasticSyncDocument('Users', updatedDocument.userId));
     }
+    backgroundTask(elasticSyncCommentsOnPostVisibilityChange(updatedDocument, oldDocument));
   }
 
   backgroundTask(logFieldChanges({ currentUser, collection: Posts, oldDocument, data: origData }));

@@ -937,6 +937,10 @@ export const ckEditorStyles = (theme: ThemeType) => {
         '--ck-content-word-break': 'initial',
         '--ck-content-overflow-wrap': 'initial',
 
+        // As of v49, the editable's padding comes from this variable, which
+        // defaults to 1em on all sides. The left padding is cancelled out by
+        // the negative marginLeft.
+        '--ck-editor-editable-padding': '0 8px',
         marginLeft: -8,
         '--ck-focus-outer-shadow-geometry': "none",
         '--ck-focus-ring': theme.palette.border.transparent,

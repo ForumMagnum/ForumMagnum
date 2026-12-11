@@ -1,25 +1,45 @@
 import { getForumTypeForRequest } from "@/server/utils/requestUtil";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { createMcpServer } from "./mcpServer";
+import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
+import { z } from "zod";
+import { createMcpServer, toolRequiresSignIn } from "./mcpServer";
 import { validateAccessToken, OAuthError } from "@/server/oauth/oauthProvider";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
+import { getClientIP } from "@/server/utils/getClientIP";
+
+const toolCallSchema = z.object({
+  method: z.literal("tools/call"),
+  params: z.object({ name: z.string() }),
+});
+
+interface McpAuth {
+  userId: string
+  authInfo: AuthInfo
+}
 
 function unauthorized(req: NextRequest, description: string): Response {
   const siteUrl = getSiteUrlFromReq(req);
-  return NextResponse.json({ error: "unauthorized", error_description: description }, {
+  const resourceMetadataUrl = `${siteUrl}/.well-known/oauth-protected-resource/api/mcp`;
+  return NextResponse.json({ error: "invalid_token", error_description: description }, {
     status: 401,
     headers: {
-      "WWW-Authenticate": `Bearer resource="${siteUrl}/api/mcp"`,
+      "WWW-Authenticate": `Bearer error="invalid_token", error_description="${description}", resource_metadata="${resourceMetadataUrl}", scope="lesswrong:access"`,
     },
   });
 }
 
-async function handleMcpRequest(req: NextRequest): Promise<Response> {
-  // Extract and validate bearer token
+/**
+ * Validates the bearer token, if there is one. Returns a 401 response for a
+ * token that is invalid, expired, or issued for another resource.
+ */
+async function authenticate(req: NextRequest): Promise<McpAuth | null | Response> {
   const authHeader = req.headers.get("authorization");
-  if (!authHeader?.startsWith("Bearer ")) {
-    return unauthorized(req, "Missing bearer token");
+  if (!authHeader) {
+    return null;
+  }
+  if (!authHeader.startsWith("Bearer ")) {
+    return unauthorized(req, "Unsupported authorization scheme");
   }
 
   const bearerToken = authHeader.slice("Bearer ".length);
@@ -43,8 +63,62 @@ async function handleMcpRequest(req: NextRequest): Promise<Response> {
     }
   }
 
+  return {
+    userId: tokenInfo.userId,
+    authInfo: {
+      token: bearerToken,
+      clientId: tokenInfo.clientId,
+      scopes: tokenInfo.scope.split(" ").filter(Boolean),
+    },
+  };
+}
+
+async function readJsonBody(req: NextRequest): Promise<unknown> {
+  if (req.method !== "POST") {
+    return undefined;
+  }
+  try {
+    return await req.clone().json();
+  } catch {
+    return undefined;
+  }
+}
+
+function callsToolRequiringSignIn(body: unknown): boolean {
+  const messages = Array.isArray(body) ? body : [body];
+  return messages.some(message => {
+    const toolCall = toolCallSchema.safeParse(message);
+    return toolCall.success && toolRequiresSignIn(toolCall.data.params.name);
+  });
+}
+
+function getCallerIp(req: NextRequest): string {
+  const ip = getClientIP(req.headers);
+  if (!ip) {
+    throw new Error("MCP request has no client IP address");
+  }
+  return ip;
+}
+
+/**
+ * Searching and reading need no sign-in, so initialize, tools/list and calls to
+ * public tools are served without a token. A call to a tool that acts as the
+ * user gets a 401 here, before the MCP SDK runs: clients only start sign-in on
+ * an HTTP 401, which a tool handler can't send.
+ */
+async function handleMcpRequest(req: NextRequest): Promise<Response> {
+  const auth = await authenticate(req);
+  if (auth instanceof Response) {
+    return auth;
+  }
+
+  const body = await readJsonBody(req);
+  if (!auth && callsToolRequiringSignIn(body)) {
+    return unauthorized(req, "Sign in to LessWrong to use this tool");
+  }
+
   // Create a fresh server + transport per request
-  const server = createMcpServer(getForumTypeForRequest(req));
+  const server = createMcpServer(getForumTypeForRequest(req), { userId: auth?.userId ?? null, ip: getCallerIp(req) });
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
@@ -52,16 +126,10 @@ async function handleMcpRequest(req: NextRequest): Promise<Response> {
 
   await server.connect(transport);
 
-  // Handle the request, passing auth info
-  const response = await transport.handleRequest(req, {
-    authInfo: {
-      token: bearerToken,
-      clientId: tokenInfo.clientId,
-      scopes: tokenInfo.scope.split(" ").filter(Boolean),
-    },
+  return await transport.handleRequest(req, {
+    parsedBody: body,
+    authInfo: auth?.authInfo,
   });
-
-  return response;
 }
 
 export async function GET(req: NextRequest) {

@@ -24,6 +24,8 @@ import { SearchIndexCollectionName } from "../../../lib/search/searchUtil";
  */
 export const getSearchOriginDate = () => new Date(searchOriginDate);
 
+export type SearchAudience = "site" | "agent";
+
 export type QueryFilterOperator = "gt" | "gte" | "lt" | "lte" | "eq";
 
 export type QueryFilter = {
@@ -209,14 +211,15 @@ class ElasticQuery {
     }
   }
 
-  compileFilters(tokens: QueryToken[]) {
+  compileFilters(tokens: QueryToken[], audience: SearchAudience) {
     const filtersByField: Record<string, QueryFilter[]> = {};
     for (const filter of this.queryData.filters) {
       filtersByField[filter.field] ??= [];
       filtersByField[filter.field].push(filter);
     }
 
-    const terms = [...(this.config.filters ?? [])];
+    const siteFilters = audience === "site" ? this.config.siteFilters ?? [] : [];
+    const terms = [...(this.config.filters ?? []), ...siteFilters];
 
     for (const filterField in filtersByField) {
       const filters = filtersByField[filterField];
@@ -587,7 +590,7 @@ class ElasticQuery {
               bool: {
                 must: searchQuery,
                 should: [],
-                filter: this.compileFilters(tokens),
+                filter: this.compileFilters(tokens, "site"),
               },
             },
             script: {

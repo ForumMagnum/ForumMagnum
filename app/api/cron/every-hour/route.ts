@@ -7,6 +7,7 @@ import { uniquePostUpvotersView } from "@/server/postgresView";
 import { clearLoggedOutServedSessionsWithNoViews, clearOldUltraFeedServedEvents } from '@/server/ultraFeed/cron';
 import { getSqlClientOrThrow } from '@/server/sql/sqlClient';
 import { sendScheduledAiDigestEmails } from '@/server/aiDigest/aiDigestScheduledEmails';
+import { deleteIdleRateLimitBuckets } from '@/server/agentApi/rateLimit';
 
 export async function GET(request: NextRequest) {
   const authError = checkCronRequestAuthorization(request);
@@ -22,6 +23,8 @@ export async function GET(request: NextRequest) {
 
   // Permanently delete users
   tasks.push(permanentlyDeleteUsers(getForumTypeForRequest(request)));
+
+  tasks.push(deleteIdleRateLimitBuckets());
 
   await Promise.all(tasks);
 

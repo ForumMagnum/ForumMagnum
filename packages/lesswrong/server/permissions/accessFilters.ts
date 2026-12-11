@@ -477,6 +477,7 @@ const accessFilters = {
   AiDigestIssues: aiDigestIssueCheckAccess,
   AiDigestItemClicks: adminOnly,
   AiDigestSchedules: adminOnly,
+  ApiRateLimitBuckets: denyAll,
   ArbitalCaches: allowAccess,
   ArbitalTagContentRels: allowAccess,
   AutomatedContentEvaluations: automatedContentEvaluationCheckAccess,

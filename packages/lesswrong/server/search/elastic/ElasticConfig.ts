@@ -59,6 +59,11 @@ export type IndexConfig = {
    */
   filters?: QueryDslQueryContainer[],
   /**
+   * Filters that site search applies on top of `filters` and agent search does
+   * not, because agents see everything a logged-out reader can open.
+   */
+  siteFilters?: QueryDslQueryContainer[],
+  /**
    * Mappings define the schema of the table. In general, elasticsearch infers the
    * type of data when it is inserted so we do not need to keep a complete schema
    * here with all the fields listed (see the serach export queries in the repos for
@@ -199,6 +204,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       {term: {authorIsUnreviewed: false}},
       {term: {retracted: false}},
       {term: {spam: false}},
+      {bool: {should: [], must_not: [{term: {postIsPubliclyVisible: false}}]}},
     ],
     mappings: {
       body: fullTextMapping,
@@ -207,6 +213,10 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       authorUserName: shingleTextMapping,
       authorSlug: shingleTextMapping,
       postGroupId: keywordMapping,
+      postId: keywordMapping,
+      parentCommentId: keywordMapping,
+      topLevelCommentId: keywordMapping,
+      postIsPubliclyVisible: {type: "boolean"},
       postSlug: keywordMapping,
       userId: keywordMapping,
       tags: keywordMapping,
@@ -250,8 +260,10 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       {term: {authorIsUnreviewed: false}},
       {term: {unlisted: false}},
       {term: {status: postStatuses.STATUS_APPROVED}},
-      {range: {baseScore: {gte: 0}}},
       {bool: {should: [], must_not: [{term: {shortform: true}}]}},
+    ],
+    siteFilters: [
+      {range: {baseScore: {gte: 0}}},
     ],
     mappings: {
       coauthorIds: keywordMapping,
