@@ -23,7 +23,7 @@ const styles = defineStyles("SearchWikitagsBar", (theme: ThemeType) => ({
       padding: '0 12px',
       border: 'none',
       borderRadius: 3,
-      backgroundColor: theme.palette.background.paper,
+      backgroundColor: theme.palette.greyAlpha(0.05),
     },
     '& input': {
       minWidth: 0,

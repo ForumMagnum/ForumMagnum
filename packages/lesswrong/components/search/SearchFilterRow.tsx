@@ -2,13 +2,20 @@ import classNames from 'classnames';
 import React, { useId } from 'react';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SearchFilterRow", (theme: ThemeType) => ({
-  root: {marginBottom: 36, "&:last-child": {marginBottom: 8}},
+  root: {
+    marginBottom: 36,
+    "&:last-child": {marginBottom: 8},
+    // In the narrow panel above the hits a label sits close to its control, and sections half as far apart as in the sidebar.
+    [breakpoints.down('sm')]: {marginBottom: 20},
+  },
   header: {
     ...theme.typography.body2,
     display: "flex", alignItems: "center", gap: 8, minWidth: 0,
     minHeight: 32, padding: "0 10px",
+    [breakpoints.down('sm')]: {minHeight: 24},
   },
   label: {minWidth: 82, fontWeight: 500, fontSize: 13, color: theme.palette.text.normal},
   summary: {flex: "0 1 auto", minWidth: 0, fontSize: 13, color: theme.palette.text.dim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"},

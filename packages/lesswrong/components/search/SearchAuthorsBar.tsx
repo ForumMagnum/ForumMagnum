@@ -40,7 +40,7 @@ const styles = defineStyles("SearchAuthorsBar", (theme: ThemeType) => ({
       boxSizing: 'border-box',
       border: 'none',
       borderRadius: 3,
-      backgroundColor: theme.palette.background.paper,
+      backgroundColor: theme.palette.greyAlpha(0.05),
     },
     '& .MuiInputAdornment-root': {
       marginRight: 8,
