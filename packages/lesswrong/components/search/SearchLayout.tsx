@@ -376,6 +376,24 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
   kindMenu: {margin: "4px 0", [breakpoints.down('sm')]: {margin: 0}},
 }));
 
+function canScrollFurther(from: Element, panel: Element, deltaY: number): boolean {
+  for (let element: Element | null = from; element; element = element.parentElement) {
+    const room = deltaY > 0 ? element.scrollHeight - element.clientHeight - element.scrollTop > 1 : element.scrollTop > 0;
+    if (room && /auto|scroll/.test(getComputedStyle(element).overflowY)) return true;
+    if (element === panel) return false;
+  }
+  return false;
+}
+
+// The filter column beside the results scrolls on its own and keeps the wheel
+// from chaining; once it can't scroll further, the wheel scrolls the results.
+function forwardWheelToResults(event: React.WheelEvent<HTMLElement>, results: HTMLElement | Window | null) {
+  if (!results || !event.deltaY || canScrollFurther(event.target as Element, event.currentTarget, event.deltaY)) return;
+  const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+    : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? event.currentTarget.clientHeight : 1;
+  results.scrollBy({top: event.deltaY * unit});
+}
+
 function SearchFiltersButton({panel}: {panel: SearchFilterPanelState}) {
   const classes = useStyles(styles);
   return (
@@ -446,7 +464,8 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
       {!(isDesktop && isModal) && <SearchFiltersButton panel={search.filterPanel} />}
     </div>
   </div>;
-  const filters = <SearchPageFilters search={search} className={classes.sidebar} />;
+  const filters = <SearchPageFilters search={search} className={classes.sidebar}
+    onWheel={isDesktop ? (event) => forwardWheelToResults(event, isModal ? hitsRef.current : window) : undefined} />;
   const hits = <div ref={hitsRef} className={classes.hits}>
     <SearchPageResults search={search} compact={isModal} scrollRoot={scrollRoot} />
   </div>;

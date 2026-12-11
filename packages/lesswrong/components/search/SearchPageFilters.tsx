@@ -65,7 +65,7 @@ function useFoldAnimation(ref: RefObject<HTMLElement | null>, open: boolean, ena
   }, [ref, open, enabled]);
 }
 
-export default function SearchPageFilters({search, className}: {search: Search, className: string}) {
+export default function SearchPageFilters({search, className, onWheel}: {search: Search, className: string, onWheel?: React.WheelEventHandler<HTMLElement>}) {
   const classes = useStyles(styles);
   const {state, setFilters, clearFilters, filterPanel} = search;
   const {hasDateFilter, hasPostFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
@@ -73,7 +73,7 @@ export default function SearchPageFilters({search, className}: {search: Search, 
   const asideRef = useRef<HTMLElement>(null);
   useFoldAnimation(asideRef, filterPanel.open, !isDesktop);
   return (
-    <aside ref={asideRef} id={filterPanel.id} className={className} hidden={!filterPanel.open} aria-label="Search options">
+    <aside ref={asideRef} id={filterPanel.id} className={className} hidden={!filterPanel.open} aria-label="Search options" onWheel={onWheel}>
       <div>
         <SearchFilterRow label="Timeframe" summary={dateSummary} active={hasDateFilter} onReset={() => setFilters({dateRange: allTime})}>
           <SearchDatePresetsBar value={state.filters.dateRange} onChange={(dateRange) => setFilters({dateRange})} />
