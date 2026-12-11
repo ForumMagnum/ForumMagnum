@@ -9,7 +9,9 @@ import LocalOfferOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/LocalOff
 import { SearchFilterPills, SearchWikitagPill, searchPickerFieldStyles } from './SearchFilterPills';
 
 const styles = defineStyles("SearchWikitagsBar", (theme: ThemeType) => ({
-  root: {display: "flex", flexDirection: "column", gap: 6, minWidth: 0},
+  root: {display: "flex", alignItems: "flex-start", gap: 8, minWidth: 0},
+  picker: {flex: 1, display: "flex", flexDirection: "column", gap: 6, minWidth: 0},
+  match: {flexDirection: "column", flexShrink: 0},
   field: {...searchPickerFieldStyles(theme), display: "flex", alignItems: "flex-start", gap: 8},
   fieldIcon: {width: 18, height: 18, marginTop: 11, flexShrink: 0, color: theme.palette.text.dim},
   autoComplete: {flex: 1, minWidth: 0},
@@ -32,18 +34,20 @@ const SearchWikitagsBar = ({tagIds, onChange, match, onMatchChange}: {
   };
   const remove = (tagId: string) => onChange(tagIds.filter(id => id !== tagId));
   return <div className={classes.root} role="group" aria-label="Wikitags">
-    {tagIds.length > 1 && <SearchSegmentedControl label="Match wikitags" segments={tagMatchSegments} value={match} onChange={onMatchChange} />}
-    {!!tagIds.length && <SearchFilterPills label="Selected wikitags">
-      {tagIds.map(tagId => <SearchWikitagPill key={tagId} tagId={tagId} onRemove={remove} />)}
-    </SearchFilterPills>}
-    {tagIds.length < maxSearchFilterIds && <ErrorBoundary>
-      <div className={classes.field}>
-        <LocalOfferOutlinedIcon aria-hidden="true" className={classes.fieldIcon} />
-        <div className={classes.autoComplete}>
-          <TagsSearchAutoComplete clickAction={add} placeholder="Filter by wikitags" hidePostCount facetFilters={{wikiOnly: false}} />
+    <div className={classes.picker}>
+      {!!tagIds.length && <SearchFilterPills label="Selected wikitags">
+        {tagIds.map(tagId => <SearchWikitagPill key={tagId} tagId={tagId} onRemove={remove} />)}
+      </SearchFilterPills>}
+      {tagIds.length < maxSearchFilterIds && <ErrorBoundary>
+        <div className={classes.field}>
+          <LocalOfferOutlinedIcon aria-hidden="true" className={classes.fieldIcon} />
+          <div className={classes.autoComplete}>
+            <TagsSearchAutoComplete clickAction={add} placeholder="Filter by wikitags" hidePostCount facetFilters={{wikiOnly: false}} />
+          </div>
         </div>
-      </div>
-    </ErrorBoundary>}
+      </ErrorBoundary>}
+    </div>
+    {tagIds.length > 1 && <SearchSegmentedControl className={classes.match} label="Match wikitags" segments={tagMatchSegments} value={match} onChange={onMatchChange} />}
   </div>;
 };
 
