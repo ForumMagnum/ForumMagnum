@@ -181,17 +181,20 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     "&:hover": {color: theme.palette.tab.inactive.hover.text},
     "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`, outlineOffset: -1},
     '&[aria-expanded="true"]': {color: theme.palette.text.normal},
-    '&:hover $filtersActiveDot, &[aria-expanded="true"] $filtersActiveDot': {opacity: 1},
+    '&:hover $filtersActiveDot, &[aria-expanded="true"] $filtersActiveDot': {backgroundColor: theme.palette.primary.main},
+    transition: "color 200ms",
+    '@media (prefers-reduced-motion: reduce)': {transition: "none", '& $filtersActiveDot': {transition: "none"}},
   },
   filtersButtonIconWrap: {position: "relative", display: "inline-flex"},
   filtersButtonIcon: {width: 16, height: 16},
   filtersActiveDot: {
     position: "absolute", top: -1, right: -2,
     width: 6, height: 6, borderRadius: "50%",
-    backgroundColor: theme.palette.primary.main,
+    // As faint as the label until the button is hovered or open: a paler green, not
+    // transparency, so the ring around it stays solid.
+    backgroundColor: `color-mix(in srgb, ${theme.palette.primary.main} 60%, ${theme.palette.background.paper})`,
     boxShadow: `0 0 0 1.5px ${theme.palette.background.paper}`,
-    // As faint as the label until the button is hovered or open.
-    opacity: 0.6,
+    transition: "background-color 200ms",
   },
   topBar: {
     position: "sticky",
