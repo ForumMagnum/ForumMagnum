@@ -181,14 +181,17 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     "&:hover": {color: theme.palette.tab.inactive.hover.text},
     "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`, outlineOffset: -1},
     '&[aria-expanded="true"]': {color: theme.palette.text.normal},
+    '&:hover $filtersActiveDot, &[aria-expanded="true"] $filtersActiveDot': {opacity: 1},
   },
   filtersButtonIconWrap: {position: "relative", display: "inline-flex"},
   filtersButtonIcon: {width: 16, height: 16},
   filtersActiveDot: {
-    position: "absolute", top: -2, right: -3,
-    width: 7, height: 7, borderRadius: "50%",
+    position: "absolute", top: -1, right: -2,
+    width: 6, height: 6, borderRadius: "50%",
     backgroundColor: theme.palette.primary.main,
     boxShadow: `0 0 0 1.5px ${theme.palette.background.paper}`,
+    // As faint as the label until the button is hovered or open.
+    opacity: 0.6,
   },
   topBar: {
     position: "sticky",
