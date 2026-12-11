@@ -5,6 +5,7 @@ import LinkIcon from '@/lib/vendor/@material-ui/icons/src/Link';
 import CheckIcon from '@/lib/vendor/@material-ui/icons/src/Check';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SearchResultLink', (theme: ThemeType) => ({
   link: {
@@ -22,6 +23,7 @@ const styles = defineStyles('SearchResultLink', (theme: ThemeType) => ({
     height: 40,
     display: 'grid',
     '@media (hover: none)': {display: 'none'},
+    [breakpoints.down('sm')]: {display: 'none'},
     placeItems: 'center',
     padding: 0,
     border: 0,
