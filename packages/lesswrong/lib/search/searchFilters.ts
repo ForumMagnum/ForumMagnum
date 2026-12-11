@@ -6,7 +6,7 @@ export const searchPostTypes = new TupleSet(searchPostTypeValues);
 export type SearchPostType = UnionOf<typeof searchPostTypes>;
 
 export const searchPostTypeLabels: Record<SearchPostType, string> = {
-  article: "Articles",
+  article: "Regular posts",
   question: "Questions",
   linkpost: "Link posts",
 };

@@ -19,16 +19,16 @@ const styles = defineStyles("SearchSegmentedControl", (theme: ThemeType) => ({
     ...theme.typography.body2,
     flex: "1 1 auto",
     minWidth: 0,
-    minHeight: 31,
-    padding: "4px 8px",
+    minHeight: 26,
+    padding: "3px 8px",
     boxSizing: "border-box",
     border: "none",
     borderRadius: 3,
     backgroundColor: theme.palette.panelBackground.default,
     color: theme.palette.tab.inactive.text,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: 500,
-    lineHeight: "23px",
+    lineHeight: "20px",
     whiteSpace: "nowrap",
     cursor: "pointer",
     transition: "background-color 200ms, color 200ms",
@@ -77,7 +77,7 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
   onChange: (value: T) => void,
   fullWidth?: boolean,
   /** The menu the segments fold into, and the class of the element around both, styled with foldSegmentsBelow. */
-  folded?: {Icon: React.ComponentType<{className?: string}>, uncheckedLabel?: string, className: string},
+  folded?: {Icon: React.ComponentType<{className?: string}>, className: string},
   className?: string,
 }) => {
   const classes = useStyles(styles);
@@ -127,7 +127,7 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
     {segmentsGroup}
     <SearchDropdown
       label={label}
-      buttonLabel={segments[checkedIndex]?.label ?? folded.uncheckedLabel ?? ""}
+      buttonLabel={segments[checkedIndex]?.label ?? ""}
       ButtonIcon={folded.Icon}
       options={segments.map((segment) => ({key: segment.value, label: segment.label, checked: segment.value === value, onSelect: () => onChange(segment.value)}))}
     />

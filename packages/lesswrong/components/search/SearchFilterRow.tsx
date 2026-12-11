@@ -6,9 +6,9 @@ import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SearchFilterRow", (theme: ThemeType) => ({
   root: {
-    marginBottom: 36,
+    marginBottom: 20,
     "&:last-child": {marginBottom: 8},
-    // In the narrow panel above the hits a label sits close to its control, and sections a third as far apart as in the sidebar.
+    // In the narrow panel above the hits a label sits close to its control, and sections closer still.
     [breakpoints.down('sm')]: {marginBottom: 12},
   },
   header: {

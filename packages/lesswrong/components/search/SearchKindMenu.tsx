@@ -17,11 +17,11 @@ const SearchKindMenu = ({enabled, onToggle, onClear, className}: {
   return <SearchDropdown
     className={className}
     label="Search content kinds"
-    buttonLabel={isAll ? "All" : selected.map(kind => kind.label).join(", ")}
+    buttonLabel={isAll ? "All content types" : selected.map(kind => kind.label).join(", ")}
     ButtonIcon={ButtonIcon}
     multiple
     options={[
-      {key: "all", label: "All", Icon: GlobeAltIcon, checked: isAll, onSelect: onClear},
+      {key: "all", label: "All content types", Icon: GlobeAltIcon, checked: isAll, onSelect: onClear},
       ...searchKinds.map(({type, label, Icon}) => ({
         key: type, label, Icon, checked: enabled.includes(type), onSelect: () => onToggle(type),
       })),

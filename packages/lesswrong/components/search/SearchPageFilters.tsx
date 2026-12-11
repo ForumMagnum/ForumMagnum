@@ -16,7 +16,7 @@ import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 
 const styles = defineStyles("SearchPageFilters", () => ({
   postTypes: {flexWrap: "wrap"},
-  // The three event choices measure 255px side by side in Safari.
+  // The three event choices measure about 250px side by side.
   events: foldSegmentsBelow(264),
 }));
 
@@ -30,7 +30,7 @@ function formatDateBound(ms: number | undefined, fallback: string): string {
   return ms === undefined ? fallback : new Date(ms).toISOString().slice(0, 10);
 }
 
-// A custom range (from a URL) has no segment of its own, so it is spelled out.
+// A custom range is spelled out beside the label.
 function summarizeDateRange(dateRange: SearchDateRange): string | undefined {
   return dateRange.t === "Range"
     ? `${formatDateBound(dateRange.start, "Beginning")} – ${formatDateBound(dateRange.end, "Today")}`

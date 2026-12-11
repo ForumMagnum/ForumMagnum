@@ -27,7 +27,7 @@ const modalKindChipGap = 4;
 const modalKindChipsWidth = ((searchKinds.length + 1) * (modalKindChipMinWidth + modalKindChipGap)) - modalKindChipGap;
 const modalColumnGap = 4;
 const searchInputMinHeight = 44;
-const searchBoxEndSize = 44;
+const searchBoxEndSize = 56;
 const modalSidebarDuration = `${searchFilterPanelDurationMs}ms`;
 export const searchFilterPanelTransition = `${modalSidebarDuration} ${searchFilterPanelEasing}`;
 export const searchFilterPanelWidth = modalSidebarWidth + modalColumnGap;
@@ -152,7 +152,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       '& $withSearchBoxEnd': {paddingRight: searchBoxEndSize + 4},
     },
   },
-  // Below md the filters open above the hits and stay put with the bar; only the hits scroll.
+  // Below md the filters open above the hits as a section that scrolls away with them; only the bar stays put.
   narrowScroll: {
     flex: 1,
     minHeight: 0,
@@ -454,8 +454,8 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
   if (isNarrowModal) {
     return <div className={classNames(classes.root, classes.modal)}>
       <div {...search.navigation.handlers}>{topBar}</div>
-      {filters}
       <div ref={narrowScrollRef} className={classes.narrowScroll}>
+        {filters}
         <div {...search.navigation.handlers}>{hits}</div>
       </div>
     </div>;

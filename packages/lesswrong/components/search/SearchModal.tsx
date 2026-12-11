@@ -64,8 +64,8 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     background: 'transparent',
     color: theme.palette.text.normal,
     cursor: 'pointer',
-    minWidth: 44,
     minHeight: 44,
+    padding: '0 8px',
     flexShrink: 0,
     '&:focus-visible': {outline: `1px solid ${theme.palette.grey[500]}`},
   },
@@ -156,7 +156,7 @@ const SearchDialog = ({onClose}: {onClose: () => void}) => {
       <div className={classes.dialogFrame}>
         <div className={classes.dialog}>
           <SearchLayout search={search} presentation="modal" autoFocus={false}
-            searchBoxEnd={<button type="button" className={classes.closeButton} aria-label="Close search" onClick={onClose}>✕</button>} />
+            searchBoxEnd={<button type="button" className={classes.closeButton} aria-label="Close search" onClick={onClose}>Close</button>} />
         </div>
       </div>
     </div>
