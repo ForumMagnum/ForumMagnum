@@ -34,6 +34,7 @@
   --text-color-always-black: var(--lw-text-color-always-black);
   --text-color-inverted-background-text: var(--lw-text-color-inverted-background-text);
   --text-color-warning: var(--lw-text-color-warning);
+  --text-color-banner-ad-overlay: var(--lw-text-color-banner-ad-overlay);
   --background-color-default: var(--lw-background-color-default);
   --background-color-paper: var(--lw-background-color-paper);
   --background-color-page-active-area-background: var(--lw-background-color-page-active-area-background);
@@ -113,6 +114,7 @@
 @utility tw-static { position: static; }
 @utility tw-size-full { width: 100%; height: 100%; }
 @utility tw-text-justify { text-align: justify; }
+@custom-variant hover (&:hover);
 @custom-variant dark {
   &:where(.theme-dark, .theme-dark *) { @slot; }
   @media (prefers-color-scheme: dark) {

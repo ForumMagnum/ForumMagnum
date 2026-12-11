@@ -9,8 +9,8 @@ const inlineStyles = (css: string, body: string) =>
 
 describe('compileEmailTailwind', () => {
   it("doesn't lose rules that come after a stacked variant", async () => {
-    const { css, body } = await compileEmailTailwind(`<div class="md:hover:underline [&amp;_a]:underline"><a href="x">link</a></div>`, theme);
-    expect(css).toContain("@media (min-width: 960px) and (hover: hover)");
+    const { css, body } = await compileEmailTailwind(`<div class="md:motion-safe:underline [&amp;_a]:underline"><a href="x">link</a></div>`, theme);
+    expect(css).toContain("@media (min-width: 960px) and (prefers-reduced-motion: no-preference)");
     expect(inlineStyles(css, body)).toContain(`<a href="x" style="text-decoration: underline;">`);
   });
 

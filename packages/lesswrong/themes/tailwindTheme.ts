@@ -46,6 +46,7 @@ function getPaletteTokens(palette: ThemePalette): Record<string, string> {
     ...paletteTokens("text-color-", palette.text, [
       "normal", "primary", "secondary", "dim", "dim2", "dim3", "dim4", "dim40", "dim55", "dim60",
       "slightlyDim2", "maxIntensity", "alwaysWhite", "alwaysBlack", "invertedBackgroundText", "warning",
+      "bannerAdOverlay",
     ]),
     ...paletteTokens("background-color-", palette.background, [
       "default", "paper", "pageActiveAreaBackground", "translucentBackground", "primaryTranslucent",
@@ -131,6 +132,7 @@ export function getTailwindThemeCss(theme: ThemeType): string {
     ...tailwindBlockedUtilities.map(utility =>
       `@utility ${getTailwindBlockedUtilityAlias(utility)} { ${blockedUtilityDeclarations[utility]} }`
     ),
+    "@custom-variant hover (&:hover);",
     "@custom-variant dark {",
     "  &:where(.theme-dark, .theme-dark *) { @slot; }",
     "  @media (prefers-color-scheme: dark) {",
