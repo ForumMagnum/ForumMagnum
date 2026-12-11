@@ -25,6 +25,8 @@ const styles = defineStyles("SearchFilterRow", (theme: ThemeType) => ({
     borderRadius: 4,
     background: "transparent", color: theme.palette.primary.main, cursor: "pointer",
     "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`},
+    // Its tap target reaches past the narrow header instead of growing it when it appears.
+    [breakpoints.down('sm')]: {margin: "-6px 0"},
   },
   controls: {padding: "4px 10px 0", minWidth: 0, [breakpoints.down('sm')]: {paddingTop: 2}},
 }));

@@ -109,7 +109,7 @@ export interface SearchDropdownOption {
 const SearchDropdown = ({label, buttonLabel, ButtonIcon, options, multiple, className}: {
   label: string,
   buttonLabel: string,
-  ButtonIcon?: IconComponent,
+  ButtonIcon: IconComponent,
   options: SearchDropdownOption[],
   multiple?: boolean,
   className?: string,
@@ -145,7 +145,7 @@ const SearchDropdown = ({label, buttonLabel, ButtonIcon, options, multiple, clas
       aria-expanded={open} aria-controls={menuId}
       aria-label={`${label}: ${buttonLabel}`}
       onClick={() => setOpen(!open)}>
-      {ButtonIcon && <ButtonIcon aria-hidden="true" className={classes.icon} />}
+      <ButtonIcon aria-hidden="true" className={classes.icon} />
       <span className={classes.label}>{buttonLabel}</span>
       <ChevronDownIcon aria-hidden="true" className={classNames(classes.chevron, {[classes.chevronOpen]: open})} />
     </button>
