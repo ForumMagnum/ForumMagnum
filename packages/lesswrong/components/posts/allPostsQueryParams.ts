@@ -2,6 +2,7 @@ import moment from '@/lib/moment-timezone';
 import isEqual from 'lodash/isEqual';
 import mapValues from 'lodash/mapValues';
 import omit from 'lodash/omit';
+import sortBy from 'lodash/sortBy';
 import { filters } from '@/lib/collections/posts/constants';
 import { DEFAULT_LOW_KARMA_THRESHOLD, MAX_LOW_KARMA_THRESHOLD, POST_SORTING_MODES } from '@/lib/collections/posts/views';
 import { timeframeSettings } from './timeframeUtils';
@@ -142,12 +143,15 @@ export function normalizeAllPostsQuery(query: Record<string, unknown>, savedSett
 
 /**
  * If the query parameters of a request for /allPosts aren't in canonical form,
- * returns the URL to redirect to. Returns null if they are.
+ * returns the URL to redirect to. Returns null if they are. Parameter order is
+ * ignored: when middleware redirects to the same path, Vercel puts the
+ * redirect target's parameters back into the request's order, so a redirect
+ * that only reorders them would redirect to itself forever.
  */
 export function getAllPostsRedirectUrl(searchParams: Record<string, string|string[]|undefined>, savedSettings: AllPostsSavedSettings|null): string|null {
   const requestedEntries = Object.entries(searchParams).flatMap(([name, value]) => [value].flat().map((singleValue) => [name, singleValue]));
   const normalizedQuery = normalizeAllPostsQuery(searchParams, savedSettings);
-  if (isEqual(requestedEntries, Object.entries(normalizedQuery))) {
+  if (isEqual(sortBy(requestedEntries, ([name]) => name), Object.entries(normalizedQuery))) {
     return null;
   }
   const normalizedSearch = new URLSearchParams(normalizedQuery).toString();
