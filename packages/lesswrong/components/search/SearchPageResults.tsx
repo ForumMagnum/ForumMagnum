@@ -142,9 +142,9 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
           Could not load results. <button type="button" onClick={loadMore}>Try again</button>
         </div>}
         {state.t === 'Loaded' && !hits.length && <div className={classes.status}>
-          <div>No results found. Try a broader query or clear the advanced search.</div>
+          <div>No results found. Try a broader query or remove a filter.</div>
           {hasDateFilter && <SearchTextButton onClick={() => setFilters({dateRange: allTime})}>Remove timeframe</SearchTextButton>}
-          {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear advanced search</SearchTextButton>}
+          {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}
         </div>}
       </ErrorBoundary>
     </div>

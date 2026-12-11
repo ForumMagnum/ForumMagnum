@@ -73,7 +73,7 @@ export default function SearchPageFilters({search, className}: {search: Search, 
   const asideRef = useRef<HTMLElement>(null);
   useFoldAnimation(asideRef, filterPanel.open, !isDesktop);
   return (
-    <aside ref={asideRef} id={filterPanel.id} className={className} hidden={!filterPanel.open} aria-label="Advanced search">
+    <aside ref={asideRef} id={filterPanel.id} className={className} hidden={!filterPanel.open} aria-label="Search options">
       <div>
         <SearchFilterRow label="Timeframe" summary={dateSummary} active={hasDateFilter} onReset={() => setFilters({dateRange: allTime})}>
           <SearchDatePresetsBar value={state.filters.dateRange} onChange={(dateRange) => setFilters({dateRange})} />
@@ -91,7 +91,7 @@ export default function SearchPageFilters({search, className}: {search: Search, 
         <SearchFilterRow label="Post types" active={hasPostFilter} onReset={() => setFilters({postTypes: defaultSearchPostTypes})}>
           <SearchPostTypeBar className={classes.postTypes} selected={state.filters.postTypes} onChange={(postTypes) => setFilters({postTypes})} />
         </SearchFilterRow>
-        {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear advanced search</SearchTextButton>}
+        {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}
       </div>
     </aside>
   );

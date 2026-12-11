@@ -382,7 +382,7 @@ function SearchFiltersButton({panel}: {panel: SearchFilterPanelState}) {
     <button type="button" className={classes.filtersButton} aria-expanded={panel.open} aria-controls={panel.id}
       onClick={panel.toggleOpen}>
       <AdjustmentsHorizontalIcon aria-hidden="true" className={classes.filtersButtonIcon} />
-      Advanced search
+      Filters
     </button>
   );
 }
