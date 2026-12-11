@@ -113,3 +113,14 @@ export const getTagFilterMultiplierSql = (tagFilters: ClassifiedTagFilters, post
   );
   return factors.length > 0 ? `(${factors.join(' * ')})` : '1';
 }
+
+/**
+ * Adds "sourceHash" to the documents of a search document query: a hash of the
+ * whole document except its export time. ElasticExporter.syncIndex compares it
+ * with the hash stored in the index to find the documents to export again.
+ */
+export const withSearchDocumentHash = (documentQuery: string, {hashOnly = false}: {hashOnly?: boolean} = {}) => `
+  SELECT ${hashOnly ? `doc."_id"` : "doc.*"}, MD5((TO_JSONB(doc) - 'exportedAt')::TEXT) AS "sourceHash"
+  FROM (${documentQuery}) doc
+  ORDER BY doc."_id"
+`;

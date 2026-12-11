@@ -17,10 +17,14 @@ import UsersRepo from "../../repos/UsersRepo";
 import { getCollection } from "../../collections/allCollections";
 import { sleep } from "@/lib/utils/asyncUtils";
 import partition from "lodash/partition";
+import chunk from "lodash/chunk";
+import type { MappingProperty } from "@elastic/elasticsearch/lib/api/types";
 
 const exportClockSkewMarginMs = 60 * 1000;
 
 const maxDocumentIdBytes = 512;
+
+const sourceHashMapping: MappingProperty = {type: "keyword", index: false, doc_values: false};
 
 export function isStorableDocumentId(id: string): boolean {
   return id.length > 0 && Buffer.byteLength(id) <= maxDocumentIdBytes;
@@ -265,17 +269,93 @@ export class ElasticExporter {
       const documentIds = page.body.hits.hits.map(hit => hit._id);
       const rowIds = new Set((await collection.find({_id: {$in: documentIds}}, {}, {_id: 1}).fetch()).map(row => row._id));
       const missingIds = documentIds.filter(id => !rowIds.has(id));
-      if (!missingIds.length) continue;
-      const {errors, items} = await client.bulk({operations: missingIds.map(id => ({delete: {_index: newIndexName, _id: id}}))});
-      if (errors) {
-        const failed = items.filter(item => item.delete?.error).slice(0, 10);
-        throw new Error(`Deleting documents without rows from ${newIndexName} failed: ${JSON.stringify(failed)}`);
-      }
+      await this.deleteDocuments(newIndexName, missingIds);
       deleted += missingIds.length;
     }
     console.log(`Deleted ${deleted} documents whose rows are gone`);
     if (failedIds.length) {
       throw new Error(`Re-exporting these ${collectionName} documents to ${newIndexName} failed; sync them by id: ${failedIds.join(", ")}`);
+    }
+  }
+
+  async syncIndexes() {
+    for (const collectionName of searchIndexedCollectionNames) {
+      await this.syncIndex(collectionName);
+    }
+  }
+
+  /**
+   * Bring an index in line with Postgres without exporting everything again:
+   * export the rows whose document is missing from the index or differs from
+   * the one exported (by its sourceHash), and delete the documents whose row is
+   * gone. Postgres still builds every document to hash it, but only the hashes
+   * and the changed documents leave the database. The first run on an index
+   * exported before sourceHash existed exports everything.
+   */
+  async syncIndex(collectionName: SearchIndexCollectionName) {
+    const client = this.client.getClient();
+    const collection = getCollection(collectionName) as SearchIndexedCollection;
+    const repo = this.getRepoByCollectionName(collectionName);
+    const indexName = await this.getExistingAliasTarget(this.getIndexName(collection));
+    if (!indexName) {
+      throw new Error("Alias is not configured - run `elasticConfigureIndexes`");
+    }
+    await this.ensureSourceHashMapping(indexName);
+    await client.indices.refresh({index: indexName});
+
+    console.log(`Reading the hashes of ${indexName}`);
+    const indexedHashes = new Map<string, string | undefined>();
+    const indexed = {index: indexName, _source: ["sourceHash"], size: 10000, query: {match_all: {}}};
+    for await (const page of client.helpers.scrollSearch<{sourceHash?: string}>(indexed)) {
+      for (const hit of page.body.hits.hits) {
+        indexedHashes.set(hit._id, hit._source?.sourceHash);
+      }
+    }
+
+    console.log(`Comparing them with the ${collectionName} in Postgres`);
+    const staleIds: string[] = [];
+    for (let afterId: string | null = null; ;) {
+      const rows: SearchDocumentHash[] = await repo.getSearchDocumentHashes(5000, afterId);
+      if (!rows.length) break;
+      for (const {_id, sourceHash} of rows) {
+        if (isStorableDocumentId(_id) && indexedHashes.get(_id) !== sourceHash) {
+          staleIds.push(_id);
+        }
+        indexedHashes.delete(_id);
+      }
+      afterId = rows[rows.length - 1]._id;
+    }
+    const goneIds = [...indexedHashes.keys()];
+
+    console.log(`Exporting ${staleIds.length} documents and deleting ${goneIds.length} from ${indexName}`);
+    const totalErrors: OnDropDocument<SearchDocument>[] = [];
+    for (const ids of chunk(staleIds, 1000)) {
+      const documents: SearchDocument[] = await repo.getSearchDocumentsByIds(ids);
+      totalErrors.push(...await this.createDocuments(collection, documents, indexName));
+    }
+    for (const ids of chunk(goneIds, 1000)) {
+      await this.deleteDocuments(indexName, ids);
+    }
+    if (totalErrors.length) {
+      console.error(`${collectionName} indexing errors:`, totalErrors);
+      throw new Error(`Sync of ${collectionName} dropped ${totalErrors.length} documents`);
+    }
+  }
+
+  private async ensureSourceHashMapping(indexName: string) {
+    const client = this.client.getClient();
+    const mappings = await client.indices.getMapping({index: indexName});
+    if (!mappings[indexName]?.mappings.properties?.sourceHash) {
+      await client.indices.putMapping({index: indexName, properties: {sourceHash: sourceHashMapping}});
+    }
+  }
+
+  private async deleteDocuments(indexName: string, ids: string[]) {
+    if (!ids.length) return;
+    const {errors, items} = await this.client.getClient().bulk({operations: ids.map(id => ({delete: {_index: indexName, _id: id}}))});
+    if (errors) {
+      const failed = items.filter(item => item.delete?.error).slice(0, 10);
+      throw new Error(`Deleting documents from ${indexName} failed: ${JSON.stringify(failed)}`);
     }
   }
 
@@ -478,6 +558,7 @@ export class ElasticExporter {
     const result: Mappings = {
       objectID: {type: "keyword"},
       publicDateMs: {type: "long"},
+      sourceHash: sourceHashMapping,
       ...config.mappings,
     };
     return result;
