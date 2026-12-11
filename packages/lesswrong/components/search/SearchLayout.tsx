@@ -26,6 +26,8 @@ const modalKindChipMinWidth = 88;
 const modalKindChipGap = 4;
 const modalKindChipsWidth = ((searchKinds.length + 1) * (modalKindChipMinWidth + modalKindChipGap)) - modalKindChipGap;
 const modalColumnGap = 4;
+const searchInputMinHeight = 44;
+const searchBoxEndSize = 44;
 const modalSidebarDuration = `${searchFilterPanelDurationMs}ms`;
 export const searchFilterPanelTransition = `${modalSidebarDuration} ${searchFilterPanelEasing}`;
 export const searchFilterPanelWidth = modalSidebarWidth + modalColumnGap;
@@ -104,6 +106,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       scrollbarGutter: 'auto',
     },
     '& $searchBoxRow': {gap: 8, marginBottom: 4},
+    '& $withSearchBoxEnd': {paddingRight: searchBoxEndSize + 8},
     '& $topBar': {position: 'static', padding: '8px 12px 4px 0', backgroundColor: theme.palette.background.paper},
     '& $searchInputArea': {padding: '2px 10px', gap: '4px 6px'},
     '& $kinds': {margin: 0, padding: '2px 0', gap: 0},
@@ -146,6 +149,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       '& $sidebar': {maxHeight: 'none', marginTop: 0, ...narrowSidebarFold, '& > *': {minWidth: 0, padding: '0 0 4px'}},
       '& $hits': {flex: 'none', overflow: 'visible', padding: 0},
       '& $searchBoxRow': {gap: 4},
+      '& $withSearchBoxEnd': {paddingRight: searchBoxEndSize + 4},
     },
   },
   // Below md the filters open above the hits, so both scroll together under the bar.
@@ -281,18 +285,32 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     },
   },
   searchBoxRow: {
+    position: "relative",
     width: "100%",
     display: "flex",
     alignItems: "center",
     gap: 12,
     marginBottom: 10,
+    // Author pills wrap the field onto more lines; the buttons beside it stay level with its first line.
+    '& > $filtersButton': {alignSelf: "flex-start", marginTop: (searchInputMinHeight - 32) / 2},
+  },
+  withSearchBoxEnd: {paddingRight: searchBoxEndSize + 12},
+  searchBoxEnd: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: searchBoxEndSize,
+    height: searchInputMinHeight,
   },
   searchInputArea: {
     minWidth: 0,
     flex: 1,
     display: "flex",
     alignItems: "center",
-    minHeight: 44,
+    minHeight: searchInputMinHeight,
     flexWrap: "wrap",
     gap: "4px 10px",
     padding: "2px 14px",
@@ -395,7 +413,7 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
   const toggleKind = (type: SearchIndexCollectionName) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}));
 
   const topBar = <div className={classes.topBar}>
-    <form className={classes.searchBoxRow} role="search" onSubmit={(event) => {
+    <form className={classNames(classes.searchBoxRow, {[classes.withSearchBoxEnd]: !!searchBoxEnd})} role="search" onSubmit={(event) => {
       event.preventDefault();
       if (window.matchMedia('(pointer: coarse)').matches) inputRef.current?.blur();
     }}>
@@ -417,7 +435,7 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
         </div>}
       </div>
       {isDesktop && isModal && <SearchFiltersButton panel={search.filterPanel} />}
-      {searchBoxEnd}
+      {searchBoxEnd && <div className={classes.searchBoxEnd}>{searchBoxEnd}</div>}
     </form>
     <div className={classes.kindsRow}>
       <div className={classes.kindsArea}>
