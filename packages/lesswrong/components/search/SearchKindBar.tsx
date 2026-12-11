@@ -10,7 +10,6 @@ import DescriptionIcon from '@/lib/vendor/@material-ui/icons/src/Description';
 import LocalOfferOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/LocalOfferOutlined';
 import ChatBubbleOutlineIcon from '@/lib/vendor/@material-ui/icons/src/ChatBubbleOutline';
 import LocalLibraryIcon from '@/lib/vendor/@material-ui/icons/src/LocalLibrary';
-import { breakpoints } from '@/lib/breakpoints';
 
 export interface SearchKind {
   type: SearchIndexCollectionName;
@@ -34,21 +33,13 @@ export function toggleSearchKind(kinds: SearchIndexCollectionName[], type: Searc
   return kinds.includes(type) ? kinds.filter(kind => kind !== type) : [...kinds, type];
 }
 
-const styles = defineStyles("SearchKindBar", (theme: ThemeType) => ({
+const styles = defineStyles("SearchKindBar", () => ({
   root: {
     display: "flex",
     justifyContent: "space-between",
     gap: 4,
     padding: 4,
     overflowX: "auto",
-    [breakpoints.down('xs')]: {
-      gap: 0,
-      padding: "4px 0",
-      "& > button": {
-        padding: "2px 6px",
-        gap: 1,
-      },
-    },
   },
 }));
 

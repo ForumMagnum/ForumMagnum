@@ -1,9 +1,8 @@
 "use client";
 import React, { useRef } from 'react';
 import classNames from 'classnames';
-import ChevronDoubleRightIcon from '@heroicons/react/20/solid/ChevronDoubleRightIcon';
 import AdjustmentsHorizontalIcon from '@heroicons/react/20/solid/AdjustmentsHorizontalIcon';
-import { isSearchEnabled } from '@/lib/search/searchUtil';
+import { isSearchEnabled, SearchIndexCollectionName } from '@/lib/search/searchUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
@@ -12,12 +11,20 @@ import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 import SearchPageResults from './SearchPageResults';
 import SearchQueryInput from './SearchQueryInput';
 import ForumIcon from '../common/ForumIcon';
-import SearchKindBar, { toggleSearchKind } from './SearchKindBar';
+import SearchKindBar, { searchKinds, toggleSearchKind } from './SearchKindBar';
+import SearchKindMenu from './SearchKindMenu';
 import SearchPageFilters from './SearchPageFilters';
 import SingleUsersItem from '../form-components/SingleUsersItem';
 import type { Search, SearchFilterPanelState } from './useSearch';
 
 const modalSidebarWidth = 340;
+const kindChipMinWidth = 96;
+const kindChipGap = 8;
+// Below these widths the kind chips would squish, so they fold into one menu button.
+const kindChipsWidth = ((searchKinds.length + 1) * (kindChipMinWidth + kindChipGap)) - kindChipGap;
+const modalKindChipMinWidth = 88;
+const modalKindChipGap = 4;
+const modalKindChipsWidth = ((searchKinds.length + 1) * (modalKindChipMinWidth + modalKindChipGap)) - modalKindChipGap;
 const modalColumnGap = 4;
 const modalSidebarDuration = '320ms';
 export const searchFilterPanelTransition = `${modalSidebarDuration} cubic-bezier(0.2, 0, 0, 1)`;
@@ -110,8 +117,11 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       '& [data-search-key]': {scrollMarginTop: 8},
     },
     [breakpoints.up('md')]: {
-      '& $kinds': {gap: 4},
-      '& $kinds > button': {flex: '1 1 0', justifyContent: 'center', maxWidth: 160},
+      '& $kinds': {gap: modalKindChipGap},
+      '& $kinds > button': {flex: '1 1 0', justifyContent: 'center', maxWidth: 160, padding: '4px 6px'},
+      '& $kindsArea': {
+        [`@container (width >= ${modalKindChipsWidth}px)`]: {'& $kinds': {display: 'flex'}, '& $kindMenu': {display: 'none'}},
+      },
     },
     [breakpoints.down('sm')]: {
       margin: 0,
@@ -131,20 +141,6 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     overscrollBehavior: 'contain',
     paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
     '& [data-search-key]': {scrollMarginTop: 8},
-  },
-  filterTab: {
-    ...theme.typography.body2,
-    display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start',
-    width: '100%', minHeight: 44, marginTop: 4, padding: '0 10px', gap: 8,
-    overflow: 'hidden', whiteSpace: 'nowrap', flexShrink: 0,
-    border: 'none', borderRadius: 0, background: 'transparent',
-    color: theme.palette.text.dim, cursor: 'pointer',
-    transition: 'color 150ms',
-    '&:hover, &:focus-visible': {color: theme.palette.text.normal},
-    '&:focus-visible': {outline: `1px solid ${theme.palette.grey[500]}`, outlineOffset: -1},
-    '& $filterTabIcon': {transform: 'rotate(90deg)'},
-    '&[aria-expanded="true"] $filterTabIcon': {transform: 'rotate(-90deg)'},
-    '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
   },
   filtersButton: {
     ...theme.typography.body2,
@@ -167,11 +163,6 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     '&[aria-expanded="true"]': {color: theme.palette.text.normal},
   },
   filtersButtonIcon: {width: 16, height: 16},
-  filterTabLabel: {fontSize: 13},
-  filterTabIcon: {
-    width: 20, height: 20, flexShrink: 0, transition: 'transform 200ms ease-out',
-    '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
-  },
   topBar: {
     position: "sticky",
     top: shownHeaderHeight(),
@@ -321,34 +312,24 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     gap: 8,
+    [breakpoints.down('sm')]: {padding: "8px 0"},
   },
-  kinds: {
+  kindsArea: {
     flex: "1 1 auto",
     minWidth: 0,
+    containerType: "inline-size",
+    [`@container (width < ${kindChipsWidth}px)`]: {'& $kinds': {display: "none"}},
+    [`@container (width >= ${kindChipsWidth}px)`]: {'& $kindMenu': {display: "none"}},
+  },
+  kinds: {
     marginTop: 4,
     marginBottom: 4,
     justifyContent: "flex-start",
-    gap: 8,
-    '& > button': {minWidth: 96},
-    [breakpoints.down('sm')]: {
-      margin: 0,
-      padding: "16px 0",
-      gap: 4,
-    },
+    gap: kindChipGap,
+    '& > button': {minWidth: kindChipMinWidth},
   },
+  kindMenu: {margin: "4px 0"},
 }));
-
-function SearchFilterTab({panel}: {panel: SearchFilterPanelState}) {
-  const classes = useStyles(styles);
-  return (
-    <button type="button" className={classes.filterTab} aria-label="Filter results"
-      aria-expanded={panel.open} aria-controls={panel.id}
-      onClick={panel.toggleOpen}>
-      <ChevronDoubleRightIcon aria-hidden="true" className={classes.filterTabIcon} />
-      <span className={classes.filterTabLabel}>filter results</span>
-    </button>
-  );
-}
 
 function SearchFiltersButton({panel}: {panel: SearchFilterPanelState}) {
   const classes = useStyles(styles);
@@ -384,6 +365,8 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
 
   const isNarrowModal = isModal && !isDesktop;
   const scrollRoot = isModal ? (isDesktop ? hitsRef : narrowScrollRef) : null;
+  const clearKinds = () => setState(previous => ({...previous, kinds: []}));
+  const toggleKind = (type: SearchIndexCollectionName) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}));
 
   const topBar = <div className={classes.topBar}>
     <form className={classes.searchBoxRow} role="search" onSubmit={(event) => {
@@ -411,15 +394,12 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
       {searchBoxEnd}
     </form>
     <div className={classes.kindsRow}>
-      <SearchKindBar
-        className={classes.kinds}
-        enabled={state.kinds}
-        onClear={() => setState(previous => ({...previous, kinds: []}))}
-        onToggle={(type) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}))}
-      />
-      {isDesktop && !isModal && <SearchFiltersButton panel={search.filterPanel} />}
+      <div className={classes.kindsArea}>
+        <SearchKindBar className={classes.kinds} enabled={state.kinds} onClear={clearKinds} onToggle={toggleKind} />
+        <SearchKindMenu className={classes.kindMenu} enabled={state.kinds} onClear={clearKinds} onToggle={toggleKind} />
+      </div>
+      {!(isDesktop && isModal) && <SearchFiltersButton panel={search.filterPanel} />}
     </div>
-    {!isDesktop && <SearchFilterTab panel={search.filterPanel} />}
   </div>;
   const filters = <SearchPageFilters search={search} className={classes.sidebar} />;
   const hits = <div ref={hitsRef} className={classes.hits}>
