@@ -404,7 +404,7 @@ function SearchFiltersButton({panel, active}: {panel: SearchFilterPanelState, ac
         <AdjustmentsHorizontalIcon aria-hidden="true" className={classes.filtersButtonIcon} />
         {active && <span aria-hidden="true" className={classes.filtersActiveDot} />}
       </span>
-      Filters
+      <span>Filters</span>
     </button>
   );
 }
