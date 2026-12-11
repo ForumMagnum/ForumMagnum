@@ -10,12 +10,12 @@ import { useCurrentUserId } from '../common/withUser';
 import { useItemsRead } from '../hooks/useRecordPostView';
 import SectionTitle from '../common/SectionTitle';
 import TabButton from '../common/TabButton';
-import ForumIcon from '../common/ForumIcon';
+import AdjustmentsHorizontalIcon from '@heroicons/react/20/solid/AdjustmentsHorizontalIcon';
 import Loading from '../vulcan-core/Loading';
 import ContentStyles from '../common/ContentStyles';
 import type { LibraryData, LibraryViewGroup, LibraryViewItem } from '@/lib/library/libraryTypes';
 import { GROUPS, SORTS, SOURCES, libraryViewQuery, type AreaKey, type GroupKey, type SortKey, type SourceKey } from '@/lib/library/libraryModel';
-import { createAtlasMap, hoursOf, type AtlasMapHandle, type AtlasViewState, type ListStage } from './libraryAtlasMap';
+import { createAtlasMap, hoursOf, type AtlasMapHandle, type AtlasViewState, type ListInfo, type ListStage } from './libraryAtlasMap';
 import { useLibraryReadingList } from './useLibraryReadingList';
 import { libraryAtlasStyles } from './libraryAtlasStyles';
 
@@ -50,11 +50,12 @@ function viewFromQuery(query: Record<string, string | undefined>): AtlasViewStat
   return v;
 }
 
-const CustomizeLabel = ({ open }: { open: boolean }) => {
+// As the search page's Filters button.
+const CustomizeLabel = () => {
   const classes = useStyles(libraryAtlasStyles);
   return <>
-    <ForumIcon icon="ThickChevronRight" className={classNames(classes.chevron, open && classes.chevronOpen)} />
-    <span>customize</span>
+    <AdjustmentsHorizontalIcon aria-hidden="true" className={classes.customIcon} />
+    <span>Customize</span>
   </>;
 };
 
@@ -65,6 +66,14 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 const SHOW_READ_KEY = "library:showRead";
+// A work's length as read of all, "23/56 h" and "100/230"; a post's, as its reading time.
+const lengthOf = (info: ListInfo | null, minutes: number) => {
+  if (!info || info.posts <= 1) return hoursOf(info?.minutes ?? minutes);
+  const time = info.minutes >= 60
+    ? `${Math.round(info.readMinutes / 60)}/${Math.round(info.minutes / 60)} h`
+    : `${Math.round(info.readMinutes)}/${Math.round(info.minutes)} min`;
+  return `${time} · ${info.readPosts}/${info.posts}`;
+};
 // A card of the list is a card of the Best of LessWrong page too, square, with its moves on hover.
 const MOVES: Record<ListStage, [ListStage, string][]> = {
   queue: [["reading", "Start"]],
@@ -87,6 +96,8 @@ const LibraryAtlasPage = () => {
   const { list, saveList } = useLibraryReadingList();
   const [showRead, setShowRead] = useState(false);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  // The list's lengths come from the map's pool: drawn again once it is there.
+  const [atlasReady, setAtlasReady] = useState(false);
 
   const mapRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -95,8 +106,8 @@ const LibraryAtlasPage = () => {
   const cardsRef = useRef<HTMLDivElement>(null);
   const atlas = useRef<AtlasMapHandle | null>(null);
   // The map's callbacks read these, so they see the latest without the map being made anew.
-  const latest = useRef({ list, readIds, postsRead });
-  latest.current = { list, readIds, postsRead };
+  const latest = useRef({ list, readIds, postsRead, currentUserId });
+  latest.current = { list, readIds, postsRead, currentUserId };
   const flying = useRef<{ id: string, from: DOMRect | null } | null>(null);
 
   useEffect(() => {
@@ -129,6 +140,7 @@ const LibraryAtlasPage = () => {
     }, {
       stageOf: id => latest.current.list.find(e => e.id === id)?.stage,
       isPostRead: id => latest.current.postsRead[id] ?? latest.current.readIds.has(id),
+      signedIn: () => !!latest.current.currentUserId,
       toggleList: (entry, from) => {
         const cur = latest.current.list;
         if (cur.some(e => e.id === entry.id)) {
@@ -146,7 +158,8 @@ const LibraryAtlasPage = () => {
       onViewChange: (v, loading) => { setView(v); setLoadingAll(loading); },
     });
     atlas.current = handle;
-    return () => { handle.destroy(); atlas.current = null; };
+    setAtlasReady(true);
+    return () => { handle.destroy(); atlas.current = null; setAtlasReady(false); };
     // The map is made once, when the data is there; it keeps its own view from then on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
@@ -205,6 +218,13 @@ const LibraryAtlasPage = () => {
   const ahead = [...list.filter(e => e.stage === "reading"), ...list.filter(e => e.stage === "queue")];
   const done = list.filter(e => e.stage === "read");
   const shownCards = [...ahead, ...(showRead ? done : [])];
+  const infoOf = (id: string) => atlasReady ? atlas.current?.listInfo(id) ?? null : null;
+  // What is left to read, a part of a work that is on the list too counted once, in its work.
+  const minutesLeft = ahead.reduce((a, e) => {
+    const i = infoOf(e.id);
+    if (i?.partOf && ahead.some(x => x.id === i.partOf!.id)) return a;
+    return a + (i ? i.minutes - i.readMinutes : e.minutes || 0);
+  }, 0);
   const bestOf = view.sources.size === 1 && view.sources.has("bolw");
 
   return <AnalyticsContext pageContext="sequencesHome">
@@ -213,7 +233,7 @@ const LibraryAtlasPage = () => {
         <SectionTitle title="Reading list" titleClassName={classes.readingListTitle} noTopMargin>
           <div className={classes.readingListMeta}>
             {ahead.length > 0
-              ? <><span>{ahead.length} to read</span><span>{hoursOf(ahead.reduce((a, e) => a + (e.minutes || 0), 0))}</span></>
+              ? <><span>{ahead.length} to read</span><span>{hoursOf(minutesLeft)}</span></>
               : <span>All read</span>}
             {done.length > 0 && <button
               className={classNames(classes.readToggle, showRead && classes.readToggleOn)}
@@ -223,7 +243,7 @@ const LibraryAtlasPage = () => {
           </div>
         </SectionTitle>
         <div className={classes.cards} ref={cardsRef}>
-          {shownCards.map(e => <div
+          {shownCards.map(e => { const info = infoOf(e.id); return <div
             key={e.id}
             data-qid={e.id}
             className={classNames(classes.listCard, e.stage === "reading" && classes.listCardReading, e.stage === "read" && classes.listCardRead)}
@@ -235,14 +255,21 @@ const LibraryAtlasPage = () => {
             onDrop={ev => { ev.preventDefault(); onDrop(e.id); }}
           >
             <Link className={classes.listCardBody} to={e.url}>
-              <span className={classes.listCardAuthor}>{e.author}</span>
-              <span className={classes.listCardTitle}>{e.title}</span>
+              {info?.partOf
+                ? <span className={classNames(classes.listCardAuthor, classes.listCardPartOf)}>in {info.partOf.title}</span>
+                : <span className={classes.listCardAuthor}>{e.author}</span>}
+              <span>
+                <span className={classes.listCardLength}>{lengthOf(info, e.minutes)}</span>
+                <span className={classes.listCardTitle}>{e.title}</span>
+              </span>
             </Link>
             <div className={classes.listCardActions}>
               {MOVES[e.stage].map(([stage, label]) => <button key={stage} onClick={() => moveTo(e.id, stage)}>{label}</button>)}
-              <button aria-label="Remove" onClick={() => saveList(list.filter(x => x.id !== e.id))}>×</button>
+              <button aria-label="Remove" className={classes.listCardRemove} onClick={() => saveList(list.filter(x => x.id !== e.id))}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9" /></svg>
+              </button>
             </div>
-          </div>)}
+          </div>; })}
         </div>
       </section>}
 
@@ -274,15 +301,16 @@ const LibraryAtlasPage = () => {
           onClick={() => setCustomizing(!customizing)}
           aria-expanded={customizing}
           aria-controls="library-customize"
-        ><CustomizeLabel open={customizing} /></button>
+        ><CustomizeLabel /></button>
         <div id="library-customize" className={classNames(classes.drawer, customizing && classes.drawerOpen)} inert={!customizing}>
           <div className={classes.drawerInner}>
             <div className={classes.custom}>
-              <span className={classNames(classes.customToggle, classes.toggleGhost)} aria-hidden><CustomizeLabel open={false} /></span>
+              <span className={classNames(classes.customToggle, classes.toggleGhost)} aria-hidden><CustomizeLabel /></span>
               <div className={classes.controlGroup} role="group" aria-label="Show">
                 <span className={classes.controlLabel}>Show</span>
                 {SOURCES.map(s => <TabButton key={s.key} label={s.name} description={s.note} isActive={view.sources.has(s.key)}
-                  onClick={() => toggleSource(s.key)} className={classes.tab} />)}
+                  onClick={() => toggleSource(s.key)}
+                  className={classNames(classes.tab, classes.showTab, view.sources.has(s.key) && classes.showTabOn)} />)}
               </div>
               <div className={classes.controlGroup} role="group" aria-label="Group by">
                 <span className={classes.controlLabel}>Group</span>
@@ -298,13 +326,10 @@ const LibraryAtlasPage = () => {
             </div>
           </div>
         </div>
-        {!customizing && <div className={classes.customClosed}>
-          <span className={classNames(classes.customToggle, classes.toggleGhost)} aria-hidden><CustomizeLabel open={false} /></span>
-        </div>}
       </div>
 
       <div className={classes.atlas}>
-        <div className={classes.map} ref={mapRef} tabIndex={0} aria-label="The Library, as a map">
+        <div className={classNames(classes.map, !currentUserId && classes.mapSignedOut)} ref={mapRef} tabIndex={0} aria-label="The Library, as a map">
           {!data && !failed && <Loading />}
           {failed && <div className={classes.loading}>The Library couldn't be loaded. Reload the page to try again.</div>}
         </div>

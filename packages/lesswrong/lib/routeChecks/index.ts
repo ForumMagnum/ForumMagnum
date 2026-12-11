@@ -45,11 +45,19 @@ const routesWithLeftNavigationColumn = [
   "/questions",
   "/quicktakes",
   "/collections/[_id]",
+  "/library",
 ] as const satisfies readonly NextExistingRoute[];
 
 export type LeftNavigationRoutePattern = typeof routesWithLeftNavigationColumn[number];
 
 export const isRouteWithLeftNavigationColumn = (pathname: string) => pathnameMatchesAnyOf(pathname, [...routesWithLeftNavigationColumn]);
+
+// Left-navigation routes whose main column spans to the right edge, without the background picture's column.
+const routesWithWideMainColumn = [
+  "/library",
+] as const satisfies readonly LeftNavigationRoutePattern[];
+
+export const isRouteWithWideMainColumn = (pathname: string) => pathnameMatchesAnyOf(pathname, [...routesWithWideMainColumn]);
 
 export const isPostsSingleRoute = (pathname: string) => {
   const match = matchPath<{ _id: string }>(pathname, {

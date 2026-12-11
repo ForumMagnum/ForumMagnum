@@ -7,7 +7,7 @@ import { DelayedLoading } from '../common/DelayedLoading';
 import ErrorBoundary from '../common/ErrorBoundary';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { PopperPortalProvider } from '../common/LWPopper';
-import { isFullscreenRoute, isRouteWithLeftNavigationColumn, isSunshineSidebarRoute } from '@/lib/routeChecks';
+import { isFullscreenRoute, isRouteWithLeftNavigationColumn, isRouteWithWideMainColumn, isSunshineSidebarRoute } from '@/lib/routeChecks';
 import DeferRender from '../common/DeferRender';
 import NavigationStandalone from '../common/TabNavigationMenu/NavigationStandalone';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
@@ -46,6 +46,10 @@ const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
       paddingLeft: 8,
       paddingRight: 8,
     },
+  },
+  wideCentralColumn: {
+    gridColumn: "navSidebar-end / imageGap-end",
+    width: "100%",
   },
   fullscreen: {
     height: "100%",
@@ -107,6 +111,7 @@ export const RouteRootClient = ({fullscreen, children}: {
       }
     >
       <div className={classNames(classes.centralColumn, {
+        [classes.wideCentralColumn]: standaloneNavigation && isRouteWithWideMainColumn(pathname),
         [classes.fullscreen]: fullscreen,
       })}>
         <ErrorBoundary>

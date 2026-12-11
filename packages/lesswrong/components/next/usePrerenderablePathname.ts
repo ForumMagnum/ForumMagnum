@@ -17,8 +17,10 @@ import { useContext } from 'react';
 export function usePrerenderablePathname() {
   const layoutRouterContext = useContext(LayoutRouterContext);
   if (layoutRouterContext) {
-    const pathname = layoutRouterContext.url;
-    return removeQueryFrom(pathname);
+    const pathname = removeQueryFrom(layoutRouterContext.url);
+    // The client's router url carries next.config's basePath (none in production); the server's doesn't.
+    const basePath = process.env.__NEXT_ROUTER_BASEPATH ?? "";
+    return basePath && pathname.startsWith(basePath) ? pathname.slice(basePath.length) || "/" : pathname;
   } else {
     throw new Error("No LayoutRouterContext");
   }

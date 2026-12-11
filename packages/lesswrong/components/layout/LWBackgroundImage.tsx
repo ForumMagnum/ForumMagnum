@@ -3,7 +3,7 @@ import React from 'react';
 import { registerComponent } from '@/lib/vulcan-lib/components';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import CloudinaryImage2 from "@/components/common/CloudinaryImage2";
-import { isHomeRoute, isRouteWithLeftNavigationColumn } from '@/lib/routeChecks';
+import { isHomeRoute, isRouteWithLeftNavigationColumn, isRouteWithWideMainColumn } from '@/lib/routeChecks';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_SOLSTICE_GLOBE_COOKIE } from '@/lib/cookies/cookies';
 import { Inkhaven2026Banner, INKHAVEN_RESIDENCY_3_END, INKHAVEN_RESIDENCY_3_START } from '../seasonal/Inkhaven2026Banner';
@@ -156,7 +156,7 @@ export const LWBackgroundImage = () => {
   const hideGlobeCookie = cookies[HIDE_SOLSTICE_GLOBE_COOKIE] === "true";
 
   const standaloneNavigation = isRouteWithLeftNavigationColumn(pathname);
-  const defaultImage = standaloneNavigation ? <div className={classes.imageColumn}> 
+  const defaultImage = standaloneNavigation && !isRouteWithWideMainColumn(pathname) ? <div className={classes.imageColumn}> 
     {/* Background image shown in the top-right corner of LW. The
     * loading="lazy" prevents downloading the image if the
     * screen-size is such that the image will be hidden by a

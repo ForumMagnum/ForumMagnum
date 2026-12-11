@@ -42,6 +42,19 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
   const scrim = `linear-gradient(0deg, ${theme.palette.greyAlpha(.36)}, transparent 60%)`;
   // brightness(.6), as a layer of black
   const darken = "rgba(0,0,0,.4)";
+  // The seams between cards: the page's paper, so dark mode has no white grid.
+  const seam = theme.palette.background.default;
+  // Glass discs and pills over the pictures: the + and ✓ on the map, the reading list's moves.
+  const glass = {
+    background: "rgba(18,18,18,.42)",
+    boxShadow: "inset 0 0 0 1px rgba(255,255,255,.24), 0 1px 3px rgba(0,0,0,.28)",
+    backdropFilter: "blur(8px) saturate(1.4)",
+    WebkitBackdropFilter: "blur(8px) saturate(1.4)",
+    color: white,
+    border: 0,
+    cursor: "pointer",
+  };
+  const glassHover = "rgba(18,18,18,.62)";
   return {
     root: {
       maxWidth: 1680,
@@ -58,13 +71,14 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       columnGap: 20,
       marginBottom: 12,
     },
-    // As the Best of LessWrong page sets its title.
+    // As the old Library page set its title.
     title: {
-      fontSize: "4.0rem",
-      fontWeight: 500,
-      [breakpoints.down('xs')]: {
-        fontSize: "3.0rem",
-      },
+      fontSize: "3rem",
+      fontWeight: "bold",
+      textTransform: "uppercase",
+      lineHeight: 1,
+      borderTop: "4px solid",
+      paddingTop: 10,
     },
     lede: {
       maxWidth: 700,
@@ -108,34 +122,35 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
     toggleGhost: {
       visibility: "hidden",
     },
+    // As the search page's Filters button.
     customToggle: {
-      ...theme.typography.commentStyle,
+      ...theme.typography.body2,
       display: "inline-flex",
       alignItems: "center",
-      gap: 2,
-      fontSize: 13,
+      gap: 6,
+      fontSize: 14,
+      fontWeight: 500,
+      whiteSpace: "nowrap",
       // a tab's height, so the toggle stands level with the controls beside it
       lineHeight: "31px",
-      padding: "0 6px 0 0",
+      padding: "0 12px 0 0",
       border: "none",
       background: "none",
-      color: theme.palette.text.dim45,
+      color: theme.palette.tab.inactive.text,
       cursor: "pointer",
       transition: "color .15s ease-out",
-      "&:hover": { color: theme.palette.primary.dark },
+      "&:hover": { color: theme.palette.tab.inactive.hover.text },
+      "&:focus-visible": { outline: `1px solid ${theme.palette.grey[500]}`, outlineOffset: -1 },
       // the toggle sits over the row's top-left corner, wherever the drawer is
       "&:not($toggleGhost)": { position: "absolute", left: 0, top: 0, zIndex: 1 },
     },
     customToggleOn: {
       color: theme.palette.text.normal,
     },
-    chevron: {
-      width: 12,
-      height: 12,
-      transition: `transform .3s ${DRAWER_EASE}`,
-    },
-    chevronOpen: {
-      transform: "rotate(90deg)",
+    customIcon: {
+      width: 16,
+      height: 16,
+      flexShrink: 0,
     },
     // The fold: rows animate between 0fr and 1fr, so the height follows the content.
     drawer: {
@@ -148,12 +163,10 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       gridTemplateRows: "1fr",
       opacity: 1,
     },
+    // Folded, it keeps the toggle's line, so the map below moves one way only as it opens or closes.
     drawerInner: {
-      minHeight: 0,
+      minHeight: 31,
       overflow: "hidden",
-    },
-    customClosed: {
-      display: "flex",
     },
     custom: {
       display: "flex",
@@ -171,11 +184,16 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
     },
     controlLabel: {
       ...theme.typography.commentStyle,
-      fontSize: 12,
-      fontVariant: "all-small-caps",
-      letterSpacing: ".06em",
-      color: theme.palette.text.dim45,
-      marginRight: 2,
+      fontSize: 13,
+      color: theme.palette.text.dim,
+      marginRight: 4,
+    },
+    // Show takes several: a ✓ on those chosen, a faint + on the others.
+    showTab: {
+      "&::before": { content: '"+"', marginRight: 6, opacity: .55 },
+    },
+    showTabOn: {
+      "&::before": { content: '"✓"', opacity: 1 },
     },
     crumbs: {
       ...theme.typography.commentStyle,
@@ -240,6 +258,8 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
     cards: {
       display: "flex",
       overflowX: "auto",
+      // a sideways scroller would scroll vertically too, for the hit areas round the buttons
+      overflowY: "hidden",
       scrollbarWidth: "thin",
     },
     listCard: {
@@ -260,8 +280,8 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       display: "flex",
       flexDirection: "column",
       justifyContent: "space-between",
-      borderRight: `2px solid ${white}`,
-      borderBottom: `2px solid ${white}`,
+      borderRight: `2px solid ${seam}`,
+      borderBottom: `2px solid ${seam}`,
       color: white,
       ...unread,
       transition: "background .5s ease-in-out, backdrop-filter .5s ease-in-out",
@@ -278,34 +298,69 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
     listCardDragging: {
       opacity: .4,
     },
-    listCardAuthor: author,
+    // clear of the remove disc
+    listCardAuthor: { ...author, paddingLeft: 32 },
     listCardTitle: { ...title, WebkitLineClamp: 4 },
+    // a part says which work it is from, always, where the author shows on hover
+    listCardPartOf: { opacity: 1, whiteSpace: "normal", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2 },
+    listCardLength: {
+      display: "block",
+      padding: "0 4px 1px",
+      fontSize: 11,
+      opacity: .9,
+      fontVariantNumeric: "tabular-nums",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      textShadow: title.textShadow,
+    },
+    // The moves: pills in the card's middle that fade in where they stand, the step forward solid white.
     listCardActions: {
       position: "absolute",
       left: 0,
       right: 1,
-      top: "38%",
+      top: 0,
+      bottom: 2,
       display: "flex",
+      alignItems: "center",
       justifyContent: "center",
-      gap: 4,
+      gap: 5,
+      paddingBottom: 10,
       zIndex: 3,
       opacity: 0,
-      transition: "opacity .15s",
+      pointerEvents: "none",
+      transition: `opacity .18s ${DRAWER_EASE}`,
       "& button": {
         ...theme.typography.commentStyle,
+        ...glass,
+        pointerEvents: "auto",
+        position: "relative",
+        height: 24,
+        padding: "0 10px",
+        borderRadius: 12,
         fontSize: 12,
-        lineHeight: 1.5,
-        border: "1px solid rgba(255,255,255,.6)",
-        background: "rgba(0,0,0,.35)",
-        color: white,
-        borderRadius: 3,
-        padding: "1px 8px",
-        cursor: "pointer",
-        backdropFilter: "blur(3px)",
-        "&:hover": { background: "rgba(0,0,0,.6)" },
+        fontWeight: 500,
+        lineHeight: "24px",
+        letterSpacing: ".01em",
+        transition: "background-color .15s ease-out, transform .15s ease-out",
+        "&:hover": { background: glassHover },
         "&:active": { transform: "scale(.96)" },
+        // 40px hit areas
+        "&::after": { content: '""', position: "absolute", inset: "-8px -2px" },
+      },
+      "& button:first-child": {
+        background: white, color: "#1d1d1d", boxShadow: "0 1px 3px rgba(0,0,0,.3)",
+        "&:hover": { background: "#ececec" },
       },
       [breakpoints.down('sm')]: { opacity: 1 },
+    },
+    // Remove: a disc in the card's corner, where + sits on the map.
+    listCardRemove: {
+      "&&": {
+        position: "absolute", top: 6, left: 6, width: 22, height: 22, padding: 0, borderRadius: "50%", display: "grid", placeItems: "center",
+        "& svg": { width: 14, height: 14 },
+        "&::after": { inset: "-9px -9px -5px" },
+      },
     },
     ghost: {
       position: "fixed",
@@ -331,6 +386,8 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       userSelect: "none",
       [breakpoints.down('sm')]: {
         height: "max(380px, calc(100svh - 240px))",
+        // one size for every section's title (libraryAtlasMap's groupHead steps sizes only above this)
+        "& .gn, & .group.strip .gn": { fontSize: 16 },
       },
 
       "& .layer": { position: "absolute", inset: 0, transformOrigin: "0 0", willChange: "transform, opacity" },
@@ -351,7 +408,7 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       // A picture Cloudinary can't darken (libraryAtlasMap's unreadArt) is darkened here.
       "& .art.filtered": { filter: "grayscale(.75) brightness(.6)" },
       "& .group > .art": { top: 30 },
-      "& .group": { background: "color-mix(in srgb, var(--hue) 75%, #1d1914)" },
+      "& .group": { background: "color-mix(in srgb, var(--hue) 30%, #3a3631)" },
 
       // A section's title on the page's paper, as the Best of LessWrong sets its section titles; it opens the section in place.
       "& .ghw": { position: "absolute", left: 0, right: 0, top: 0, height: 30, zIndex: 2, background: theme.palette.background.default },
@@ -373,20 +430,20 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       "& .group.strip": { cursor: "pointer", background: theme.palette.background.default },
       // Paper only on its title row: below it the strip is its group, whose picture fades out under the cards leaving it.
       "& .group.strip .ghw": {
-        height: "100%", borderLeft: `2px solid ${white}`,
+        height: "100%", borderLeft: `2px solid ${seam}`,
         background: `linear-gradient(${theme.palette.background.default}, ${theme.palette.background.default}) top / 100% 30px no-repeat`,
       },
       "& .group.strip .gh": { writingMode: "vertical-rl", transform: "rotate(180deg)", height: "100%", width: "100%", padding: "12px 0", justifyContent: "flex-end", lineHeight: 1 },
       "& .group.strip .gn": { fontSize: 24 },
       "& .group.bar": { cursor: "pointer", background: theme.palette.background.default },
-      "& .group.bar .ghw": { borderBottom: `2px solid ${white}` },
+      "& .group.bar .ghw": { borderBottom: `2px solid ${seam}` },
 
       // Read and unread as the Best of LessWrong has them: what you haven't read lies grey and dark under its card (the
       // section's darkened picture shows through); what you've started gets its colours back, still dark; what you've
       // read is bright, with the page's scrim at its foot. Those two show their own piece of the bright picture (--art,
       // set by libraryAtlasMap's sliceArt). No filters: only colours and opacity change, which stays smooth.
       "& .cell": {
-        ...card, display: "block", cursor: "pointer", zIndex: 1, borderRight: `2px solid ${white}`, borderBottom: `2px solid ${white}`,
+        ...card, display: "block", cursor: "pointer", zIndex: 1, borderRight: `2px solid ${seam}`, borderBottom: `2px solid ${seam}`,
         backgroundColor: "transparent", backgroundRepeat: "no-repeat",
         transition: "background-color .5s ease-in-out, opacity .45s",
         "&:hover": { opacity: 1, color: white },
@@ -413,27 +470,46 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       "& .cell.dim:not(.read)": { backgroundImage: "none", backgroundColor: darken },
       "& .cell.dim.read": { backgroundImage: scrim },
       "& .cell:hover, & .cell.sel, & .cell.hl": { backgroundImage: "none", backgroundColor: theme.palette.leastwrong.highlightedPost },
-      "& .cell.hl": { boxShadow: `inset 0 0 0 2px ${white}` },
-      // "N more": the Best of LessWrong's Show All square.
-      "& .cell.k-more": { backgroundColor: theme.palette.greyAlpha(.5) },
-      "& .cell.k-more:hover": { backgroundColor: theme.palette.greyAlpha(.6) },
+      "& .cell.hl": { boxShadow: `inset 0 0 0 2px ${seam}` },
+      // "N more": the Best of LessWrong's Show All square, dark in both themes under its white text.
+      "& .cell.k-more": { backgroundColor: "rgba(0,0,0,.5)" },
+      "& .cell.k-more:hover": { backgroundColor: "rgba(0,0,0,.6)" },
       "& .cell .lab.more": { justifyContent: "center", alignItems: "center", textAlign: "center", padding: 4 },
 
-      // + on a card: glass in its top left corner, shown on hover.
+      // + on a card: a glass disc in its top left corner, scaling in with the card's hover; ✓ once listed, filled green.
       "& .add": {
-        position: "absolute", top: 4, left: 4, zIndex: 3, width: 22, height: 22, borderRadius: "50%", padding: 0, display: "grid", placeItems: "center",
-        cursor: "pointer", ...theme.typography.commentStyle, fontSize: 16, lineHeight: 1, opacity: 0, color: white,
-        background: "rgba(0,0,0,.25)", border: "1px solid rgba(255,255,255,.6)", backdropFilter: "blur(3px)",
-        transition: "opacity .15s, background .15s",
-        // a 40px hit area around the 22px glass
-        "&::after": { content: '""', position: "absolute", inset: -9 },
+        ...glass, position: "absolute", top: 6, left: 6, zIndex: 3, width: 26, height: 26, borderRadius: "50%", padding: 0,
+        display: "grid", placeItems: "center", opacity: 0, transform: "scale(.85)",
+        transition: `opacity .18s ${DRAWER_EASE}, transform .18s ${DRAWER_EASE}, background-color .18s ${DRAWER_EASE}`,
+        "& svg": { width: 18, height: 18 },
+        // a 40px hit area around the disc
+        "&::after": { content: '""', position: "absolute", inset: -7 },
       },
-      "& .add:hover": { background: "rgba(0,0,0,.5)" },
-      "& .add.on": { fontSize: 12 },
-      "& .cell:hover .add, & .add.on": { opacity: 1 },
-      "& .add.on:not(:hover)": { opacity: .75 },
+      "& .add:hover": { background: glassHover },
+      "& .add:active": { transform: "scale(.96)" },
+      "& .cell:hover .add, & .add.on, & .add:focus-visible": { opacity: 1, transform: "none" },
+      "& .add.on": { background: theme.palette.primary.main, boxShadow: "inset 0 0 0 1px rgba(255,255,255,.3), 0 1px 3px rgba(0,0,0,.3)" },
+      "& .add.on:hover": { background: theme.palette.primary.dark },
+      // the author, top right on hover, clears the disc
+      "& .cell:has(.add) .au": { paddingLeft: 38 },
+      // the tip over + and ✓, as LessWrong's tooltips
+      "& .tip": {
+        ...theme.typography.commentStyle, ...theme.typography.body2, fontSize: "1rem",
+        position: "fixed", left: 0, top: 0, zIndex: theme.zIndexes.lwPopperTooltip, pointerEvents: "none",
+        display: "flex", flexDirection: "column", gap: 2, padding: 8, borderRadius: 3, whiteSpace: "nowrap",
+        background: theme.palette.panelBackground.tooltipBackground, color: theme.palette.text.tooltipText,
+        opacity: 0, transition: "opacity .15s",
+        "& b": { fontWeight: 600 },
+        "& span": { color: theme.palette.text.tooltipTextDim },
+      },
+      "& .tip.show": { opacity: 1 },
       // On touch, a tap opens the card with its "+ Reading list"; only the ✓ of what is listed stays on the map.
       "@media (hover: none)": { "& .add:not(.on)": { display: "none" } },
+    },
+
+    // Signed out, nothing is read: the pictures stay bright, the page's scrim at the cards' foot, as on the Best of LessWrong.
+    mapSignedOut: {
+      "& .cell, & .cell.dim:not(.read)": { backgroundImage: scrim, backgroundColor: "transparent" },
     },
 
     // ---------- the card: what's under the pointer ----------

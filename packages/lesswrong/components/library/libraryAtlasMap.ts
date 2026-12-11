@@ -37,6 +37,8 @@ export interface AtlasCallbacks {
   stageOf: (listId: string) => ListStage | undefined
   /** Whether the reader has read a post (their read statuses). */
   isPostRead: (postId: string) => boolean
+  /** Whether a reader is signed in: only then is what they haven't read grey, as on the Best of LessWrong. */
+  signedIn: () => boolean
   toggleList: (entry: ListEntryDraft, from: DOMRect | null) => void
   navigate: (url: string) => void
   /** A view with all posts in it, as the server lays it out: its groups with their first items. */
@@ -53,10 +55,15 @@ export interface AtlasElements {
   list: HTMLElement
 }
 
+/** A reading-list item's length and how much of it is read; `partOf`: the work a part (a post or chapter) is from. */
+export interface ListInfo { partOf: { id: string, title: string } | null, posts: number, readPosts: number, minutes: number, readMinutes: number }
+
 export interface AtlasMapHandle {
   apply: (changes: Partial<AtlasViewState> & { resetFocus?: boolean }) => Promise<void>
   /** After the reading list or the read statuses change: the + buttons and the read looks of the cells. */
   syncMarks: () => void
+  /** What the page's pool knows of a reading-list item (null for posts it doesn't hold). */
+  listInfo: (listId: string) => ListInfo | null
   destroy: () => void
 }
 
@@ -69,6 +76,9 @@ const unreadArt = (url: string) => url.includes("/image/upload/")
   ? url.replace("/image/upload/", "/image/upload/e_saturation:-75/e_colorize:40,co_black/") : null;
 const naturalSizes = new Map<string, { w: number, h: number } | "loading">();
 
+// The + and ✓ of a card's reading-list button, drawn in its text colour.
+const PLUS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6.5v11M6.5 12h11"/></svg>`;
+const CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6 7.4-8.2"/></svg>`;
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const hrs = (min: number) => min < 60 ? `${Math.round(min)} min` : min < 600 ? `${(min / 60).toFixed(1)} h` : `${Math.round(min / 60).toLocaleString("en")} h`;
 const plural = (n: number, w: string) => `${n.toLocaleString("en")} ${w}${n === 1 ? "" : "s"}`;
@@ -202,8 +212,8 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   // "N more" is one tile the size of a typical one shown (the Best of LessWrong's "show all"), not the true size of
   // what it holds, or it would squeeze the rest into slivers.
   function moreOf(parent: AtlasNode, count: number, shown: AtlasNode[], all = false): AtlasNode {
-    // Standing for all of a section's items (none shown before or beside it), it says how many there are.
-    const title = all ? plural(count, "item") : `${count.toLocaleString("en")} more`;
+    // Standing for all of a section's items (none shown before or beside it), it says how many there are, as the list's "All N in …".
+    const title = `${all ? "All" : ""} ${count.toLocaleString("en")} ${all ? "" : "more"}`.trim();
     const more: AtlasNode = { id: "more:" + parent.id, kind: "more", title, count, parent,
       hue: parent.hue, topic: parent.topic, tile: shown.map(val).sort((a, b) => a - b)[Math.floor(shown.length / 2)] || 1 };
     nodes.set(more.id, more);
@@ -362,8 +372,8 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     const { w, h } = r;
     if (n.kind === "more") return w < 40 || h < 20 ? "" : `<div class="lab more">${esc(n.title)}</div>`;
     const q = !!stageOfNode(n);
-    const add = n.kind !== "chapter" && w > 50 && h > 46
-      ? `<button class="add${q ? " on" : ""}" data-add="${esc(n.id)}" aria-label="${q ? "On your reading list" : "Add to reading list"}">${q ? "✓" : "+"}</button>` : "";
+    const add = w > 50 && h > 46
+      ? `<button class="add${q ? " on" : ""}" data-add="${esc(n.id)}" aria-label="${q ? "On your reading list" : "Add to reading list"}">${q ? CHECK : PLUS}</button>` : "";
     // A card too small for a few words of its title shows none: the card above tells what it is.
     if (w < 76 || h < (2 * LINE) + 6) return add;
     const name = n.author?.displayName;
@@ -374,7 +384,9 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   function groupHead(n: AtlasNode, r: Rect, { strip = false, open = false } = {}) {
     if (strip) return `<div class="gh" data-id="${esc(n.id)}"><span class="gn">${esc(n.title)}</span></div>`;
     // The title at its size, or smaller where the section is narrow; cut short with "…" where even that doesn't fit.
-    const fs = [20, 16, 13].find(f => r.w >= (n.title.length * f * .5) + 14 + (open ? 30 : 0)) ?? 13;
+    // Below libraryAtlasStyles' breakpoints.down('sm') every title is 16px.
+    const fs = matchMedia("(max-width: 959.95px)").matches ? 16
+      : [20, 16, 13].find(f => r.w >= (n.title.length * f * .5) + 14 + (open ? 30 : 0)) ?? 13;
     return `<div class="gh" data-id="${esc(n.id)}"><span class="gn"${fs < 20 ? ` style="font-size:${fs}px"` : ""}>${esc(n.title)}</span>`
       + (r.w >= (n.title.length * fs * .5) + 50 || open ? `<span class="tog" aria-hidden="true">+</span>` : "") + `</div>`;
   }
@@ -387,10 +399,10 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     // left them as bare outlines on the paper while they faded.
     if (a) a.style.opacity = !url && fade && a.style.backgroundImage ? "0" : "";
     if (a?.style.opacity) { el.querySelectorAll<HTMLElement>(":scope > .art.echo").forEach(e => { e.style.opacity = "0"; }); return; }
-    const unread = url ? unreadArt(url) : null;
+    const greyed = cb.signedIn(), unread = url && greyed ? unreadArt(url) : null;
     const want = url ? `url("${unread ?? url}")` : "";
     if (a && a.style.backgroundImage !== want) a.style.backgroundImage = want;
-    a?.classList.toggle("filtered", !!url && !unread);
+    a?.classList.toggle("filtered", !!url && greyed && !unread);
     el.querySelectorAll(":scope > .art.echo").forEach(e => e.remove());
     if (!a) return;
     const grown = !!url && pageH > 0 && total > pageH + 1;
@@ -398,7 +410,7 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     if (!grown) return;
     const top = a.offsetTop;
     for (let k = 1; k * pageH < total; k++)
-      a.insertAdjacentHTML("afterend", `<div class="art echo${unread ? "" : " filtered"}" style="top:${top + (k * pageH)}px;height:${pageH}px;background-image:${want.replace(/"/g, "'")}${k % 2 ? ";transform:scaleY(-1)" : ""}"></div>`);
+      a.insertAdjacentHTML("afterend", `<div class="art echo${unread || !greyed ? "" : " filtered"}" style="top:${top + (k * pageH)}px;height:${pageH}px;background-image:${want.replace(/"/g, "'")}${k % 2 ? ";transform:scaleY(-1)" : ""}"></div>`);
   }
 
   let layer: Layer | null = null, busy = false;
@@ -618,12 +630,15 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   const onPointerDown = (e: PointerEvent) => { lastPointer = e.pointerType; lastX = e.clientX; lastY = e.clientY; };
   const onPointerMove = (e: PointerEvent) => {
     lastX = e.clientX; lastY = e.clientY;
-    if (e.pointerType !== "mouse" || busy) return;
+    if (e.pointerType !== "mouse") return;
+    const b = busy ? null : (e.target as Element).closest?.<HTMLElement>(".add") ?? null;
+    if (b !== tipFor) showTip(b);
+    if (busy) return;
     placeCard();
     const el = (e.target as Element).closest?.<HTMLElement>(".cell") ?? null, n = el ? nodes.get(el.dataset.id!) ?? null : nodeAt(e.target);
     if (n !== state.hover) { state.hover = n; stageHover(el, n); dim(n); renderPanel(); }
   };
-  const onPointerLeave = () => { state.hover = null; stageHover(null, null); dim(null); renderPanel(); };
+  const onPointerLeave = () => { showTip(null); state.hover = null; stageHover(null, null); dim(null); renderPanel(); };
   // As on the Best of LessWrong page: while one card is hovered, the other cards of its section darken.
   function dim(n: AtlasNode | null) {
     const top = focus().kind === "root";
@@ -663,7 +678,8 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   function toggle(n: AtlasNode | undefined, from: Element) {
     if (!n) return;
     const g = groupOf(n);
-    cb.toggleList({ id: listIdOf(n), kind: n.kind, title: n.title, url: n.url ?? "", minutes: n.minutes ?? 0,
+    // A chapter has no page of its own: it opens at its first post.
+    cb.toggleList({ id: listIdOf(n), kind: n.kind, title: n.title, url: n.url ?? leavesOf(n)[0]?.url ?? "", minutes: minutesOf(n),
       author: n.author?.displayName ?? null, img: ownArt(n) ?? stageArt(g ?? n), hue: hueOf(n) },
       (from.closest(".cell, .panel") ?? from).getBoundingClientRect());
   }
@@ -680,8 +696,46 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
       if (!m) continue;
       const s = stageOfNode(m);
       b.classList.toggle("on", !!s);
-      b.textContent = b.classList.contains("qbtn") ? (s ? ON_LIST[s] : "+ Reading list") : s ? "✓" : "+";
+      if (b.classList.contains("qbtn")) b.textContent = s ? ON_LIST[s] : "+ Reading list";
+      else b.innerHTML = s ? CHECK : PLUS;
     }
+    if (tipFor) showTip(tipFor.isConnected ? tipFor : null);
+  }
+
+  // The tip over a card's + or ✓, as LessWrong's tooltips; fixed in the map, so no card's edge cuts it.
+  const tip = document.createElement("div");
+  tip.className = "tip";
+  tip.setAttribute("role", "tooltip");
+  map.appendChild(tip);
+  let tipFor: HTMLElement | null = null;
+  function showTip(b: HTMLElement | null) {
+    tipFor = b;
+    if (!b) { tip.classList.remove("show"); return; }
+    tip.innerHTML = b.classList.contains("on") ? "<b>Saved to reading list</b><span>Click to remove from reading list</span>" : "<b>Add to reading list</b>";
+    const r = b.getBoundingClientRect();
+    tip.style.transform = `translate(${Math.round(r.left + (r.width / 2) - (tip.offsetWidth / 2))}px, ${Math.round(r.top - tip.offsetHeight - 6)}px)`;
+    tip.classList.add("show");
+  }
+
+  // ---------- the reading list's lengths ----------
+  // Every item of the pool by its list id, with the work it is part of: a post on its own (the Best of LessWrong) comes
+  // first, so it is no part; one only in works is a part of the first (a collection before the sequences in it).
+  let listIndex: Map<string, { node: AtlasNode, work: AtlasNode | null }> | null = null;
+  function listInfo(id: string): ListInfo | null {
+    if (!listIndex) {
+      const ix = new Map<string, { node: AtlasNode, work: AtlasNode | null }>();
+      const visit = (n: AtlasNode, work: AtlasNode | null) => {
+        if (!ix.has(listIdOf(n))) ix.set(listIdOf(n), { node: n, work });
+        n.children?.forEach(c => visit(c, n.kind === "sequence" || n.kind === "collection" ? n : work));
+      };
+      pool.forEach(n => visit(n, null));
+      listIndex = ix;
+    }
+    const hit = listIndex.get(id);
+    if (!hit) return null;
+    const posts = leavesOf(hit.node).filter(p => p.kind === "post"), read = posts.filter(p => p.postId && cb.isPostRead(p.postId));
+    return { partOf: hit.work ? { id: listIdOf(hit.work), title: hit.work.title } : null, posts: posts.length, readPosts: read.length, minutes: minutesOf(hit.node),
+      readMinutes: read.reduce((a, p) => a + (p.minutes ?? 0), 0) };
   }
 
   // ---------- crumbs, the card ----------
@@ -714,10 +768,22 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
     else showTimer = setTimeout(() => panel.classList.add("show"), 250);
   }
   function placeCard() {
-    if (innerWidth <= 800) { panel.style.transform = ""; return; }
+    // Below libraryAtlasStyles' breakpoints.down('sm') the card is a sheet from the bottom, placed by its CSS.
+    if (matchMedia("(max-width: 959.95px)").matches) { panel.style.transform = ""; return; }
     const w = panel.offsetWidth, h = panel.offsetHeight, gap = 18;
-    const x = lastX + gap + w > innerWidth - 8 ? lastX - gap - w : lastX + gap;
-    const y = Math.max(72, Math.min(lastY + gap, innerHeight - 8 - h));
+    let x = lastX + gap + w > innerWidth - 8 ? lastX - gap - w : lastX + gap;
+    let y = Math.max(72, Math.min(lastY + gap, innerHeight - 8 - h));
+    // Beside the card it tells of, as LessWrong's previews stand beside their link, never over it; beside the pointer
+    // only for a card too wide to stand beside.
+    const n = state.selected || state.hover;
+    const r = n ? layer?._els?.get("cell:" + n.id)?.getBoundingClientRect() : undefined;
+    if (r && r.width < innerWidth / 3) {
+      const right = r.right + 8, left = r.left - 8 - w;
+      if (right + w <= innerWidth - 8 || left >= 8) {
+        x = right + w <= innerWidth - 8 ? right : left;
+        y = Math.max(72, Math.min(r.top, innerHeight - 8 - h));
+      }
+    }
     panel.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
   function cardFor(n: AtlasNode, buttons: boolean) {
@@ -737,7 +803,7 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
       if (n.kind === "post") actions.push(`<a class="btn primary" href="${esc(n.url)}" data-nav>Read</a>`);
       if (work) actions.push(`<a class="btn" href="${esc(n.url)}" data-nav>Open</a>`);
       if (n.children) actions.push(`<button class="btn${work ? "" : " primary"}" data-act="zoom" data-id="${esc(n.id)}">Look inside</button>`);
-      if (n.kind === "post" || work) {
+      if (n.kind === "post" || n.kind === "chapter" || work) {
         const s = stageOfNode(n);
         actions.push(`<button class="btn qbtn${s ? " on" : ""}" data-add="${esc(n.id)}">${s ? ON_LIST[s] : "+ Reading list"}</button>`);
       }
@@ -891,6 +957,7 @@ export function createAtlasMap(data: LibraryData, initial: AtlasViewState, els: 
   return {
     apply: changes => apply(changes),
     syncMarks,
+    listInfo,
     destroy() {
       destroyed = true;
       resize.disconnect(); clearTimeout(rt); clearTimeout(showTimer);
