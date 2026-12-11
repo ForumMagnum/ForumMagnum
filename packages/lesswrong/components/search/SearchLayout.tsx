@@ -92,7 +92,6 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       minWidth: 0,
       overflowX: 'hidden',
       transition: 'visibility 0s',
-      '& > *': {minWidth: modalSidebarWidth - 16},
       '&[hidden]': {
         display: 'block', visibility: 'hidden',
         transition: `visibility 0s ${modalSidebarDuration}`,
@@ -135,6 +134,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       '& [data-search-key]': {scrollMarginTop: 8},
     },
     [breakpoints.up('md')]: {
+      '& $sidebar > *': {minWidth: modalSidebarWidth - 16},
       '& $kinds': {gap: modalKindChipGap},
       '& $kinds > button': {flex: '1 1 0', justifyContent: 'center', maxWidth: 160, padding: '4px 6px'},
       '& $kindsArea': {
@@ -146,7 +146,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       overflowY: 'hidden',
       padding: '0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left))',
       '& $topBar': {padding: '8px 0'},
-      '& $sidebar': {maxHeight: 'none', marginTop: 0, ...narrowSidebarFold, '& > *': {minWidth: 0, padding: '0 0 4px'}},
+      '& $sidebar': {maxHeight: 'none', marginTop: 0, ...narrowSidebarFold, '& > *': {padding: '0 0 4px'}},
       '& $hits': {flex: 'none', overflow: 'visible', padding: 0},
       '& $searchBoxRow': {gap: 4, marginBottom: 8},
       '& $withSearchBoxEnd': {paddingRight: searchBoxEndSize + 4},
