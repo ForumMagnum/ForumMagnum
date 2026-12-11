@@ -59,6 +59,8 @@ const SearchDatePresetsBar = ({value, onChange}: {
       value={choice}
       onChange={choose}
       fullWidth
+      foldedIcon={CalendarDaysIcon}
+      foldedLabel="Custom range"
     />
     <SearchDropdown
       className={classes.menu}

@@ -2,6 +2,8 @@ import React, { useRef } from 'react';
 import classNames from 'classnames';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
+import SearchDropdown from './SearchDropdown';
 
 const styles = defineStyles("SearchSegmentedControl", (theme: ThemeType) => ({
   root: {
@@ -14,6 +16,9 @@ const styles = defineStyles("SearchSegmentedControl", (theme: ThemeType) => ({
     display: "flex",
     width: "100%",
   },
+  // Below md a full-width control folds into a menu, under its row's label.
+  wideOnly: {[breakpoints.down('sm')]: {display: "none"}},
+  narrowOnly: {[breakpoints.up('md')]: {'&&': {display: "none"}}},
   segment: {
     ...theme.typography.body2,
     flex: "1 1 auto",
@@ -57,12 +62,15 @@ export interface SearchSegment<T extends string> {
   ariaLabel?: string,
 }
 
-const SearchSegmentedControl = <T extends string>({label, segments, value, onChange, fullWidth, className}: {
+const SearchSegmentedControl = <T extends string>({label, segments, value, onChange, fullWidth, foldedIcon, foldedLabel, className}: {
   label: string,
   segments: SearchSegment<T>[],
   value: T | undefined,
   onChange: (value: T) => void,
   fullWidth?: boolean,
+  foldedIcon?: React.ComponentType<{className?: string}>,
+  /** The folded button's text when no segment is checked. */
+  foldedLabel?: string,
   className?: string,
 }) => {
   const classes = useStyles(styles);
@@ -90,7 +98,7 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
     select(target);
   };
 
-  return <div role="radiogroup" aria-label={label} className={classNames(classes.root, {[classes.fullWidth]: fullWidth}, className)}>
+  const segmentsGroup = <div role="radiogroup" aria-label={label} className={classNames(classes.root, {[classes.fullWidth]: fullWidth, [classes.wideOnly]: fullWidth}, className)}>
     {segments.map((segment, index) => <button
       key={segment.value}
       ref={(element) => { buttons.current[index] = element; }}
@@ -106,6 +114,18 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
       {segment.label}
     </button>)}
   </div>;
+
+  if (!fullWidth) return segmentsGroup;
+  return <>
+    {segmentsGroup}
+    <SearchDropdown
+      className={classNames(classes.narrowOnly, className)}
+      label={label}
+      buttonLabel={segments[checkedIndex]?.label ?? foldedLabel ?? ""}
+      ButtonIcon={foldedIcon}
+      options={segments.map((segment) => ({key: segment.value, label: segment.label, checked: segment.value === value, onSelect: () => onChange(segment.value)}))}
+    />
+  </>;
 };
 
 export default SearchSegmentedControl;

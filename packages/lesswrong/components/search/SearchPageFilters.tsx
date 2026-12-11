@@ -18,8 +18,8 @@ const styles = defineStyles("SearchPageFilters", () => ({
 }));
 
 const eventSegments: SearchSegment<SearchEventFilter>[] = [
-  {value: "exclude", label: "Exclude", ariaLabel: "Exclude events"},
-  {value: "include", label: "Include", ariaLabel: "Include events"},
+  {value: "exclude", label: "No events"},
+  {value: "include", label: "With events"},
   {value: "only", label: "Only events"},
 ];
 
@@ -70,7 +70,7 @@ export default function SearchPageFilters({search, className}: {search: Search, 
   const asideRef = useRef<HTMLElement>(null);
   useFoldAnimation(asideRef, filterPanel.open, !isDesktop);
   return (
-    <aside ref={asideRef} id={filterPanel.id} className={className} hidden={!filterPanel.open} aria-label="Search options">
+    <aside ref={asideRef} id={filterPanel.id} className={className} hidden={!filterPanel.open} aria-label="Advanced search">
       <div>
         <SearchFilterRow label="Timeframe" summary={dateSummary} active={hasDateFilter} onReset={() => setFilters({dateRange: allTime})}>
           <SearchDatePresetsBar value={state.filters.dateRange} onChange={(dateRange) => setFilters({dateRange})} />
@@ -87,7 +87,7 @@ export default function SearchPageFilters({search, className}: {search: Search, 
         <SearchFilterRow label="Post types" active={hasPostFilter} onReset={() => setFilters({postTypes: defaultSearchPostTypes})}>
           <SearchPostTypeBar className={classes.postTypes} selected={state.filters.postTypes} onChange={(postTypes) => setFilters({postTypes})} />
         </SearchFilterRow>
-        {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}
+        {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear advanced search</SearchTextButton>}
       </div>
     </aside>
   );

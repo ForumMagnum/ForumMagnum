@@ -145,14 +145,14 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       margin: 0,
       overflowY: 'hidden',
       padding: '0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left))',
-      '& $topBar': {padding: '8px 0 4px'},
+      '& $topBar': {padding: '8px 0'},
       '& $sidebar': {maxHeight: 'none', marginTop: 0, ...narrowSidebarFold, '& > *': {minWidth: 0, padding: '0 0 4px'}},
       '& $hits': {flex: 'none', overflow: 'visible', padding: 0},
-      '& $searchBoxRow': {gap: 4},
+      '& $searchBoxRow': {gap: 4, marginBottom: 8},
       '& $withSearchBoxEnd': {paddingRight: searchBoxEndSize + 4},
     },
   },
-  // Below md the filters open above the hits, so both scroll together under the bar.
+  // Below md the filters open above the hits and stay put with the bar; only the hits scroll.
   narrowScroll: {
     flex: 1,
     minHeight: 0,
@@ -193,7 +193,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     [breakpoints.down('sm')]: {
       gridArea: "controls",
       position: "static",
-      paddingBottom: 20,
+      paddingBottom: 8,
     },
     backgroundColor: `var(--page-background, ${theme.palette.background.default})`,
   },
@@ -291,6 +291,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     alignItems: "center",
     gap: 12,
     marginBottom: 10,
+    [breakpoints.down('sm')]: {marginBottom: 8},
     // Author pills wrap the field onto more lines; the buttons beside it stay level with its first line.
     '& > $filtersButton': {alignSelf: "flex-start", marginTop: (searchInputMinHeight - 32) / 2},
   },
@@ -355,7 +356,6 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     gap: 8,
-    [breakpoints.down('sm')]: {padding: "8px 0"},
   },
   kindsArea: {
     flex: "1 1 auto",
@@ -367,12 +367,13 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
   kinds: {
     marginTop: 4,
     marginBottom: 4,
+    [breakpoints.down('sm')]: {margin: 0},
     justifyContent: "flex-start",
     gap: kindChipGap,
     // Just above the fold width the chips give up a few pixels rather than scroll.
     '& > button': {flex: `0 1 ${kindChipWidth}px`, minWidth: 'min-content'},
   },
-  kindMenu: {margin: "4px 0"},
+  kindMenu: {margin: "4px 0", [breakpoints.down('sm')]: {margin: 0}},
 }));
 
 function SearchFiltersButton({panel}: {panel: SearchFilterPanelState}) {
@@ -381,7 +382,7 @@ function SearchFiltersButton({panel}: {panel: SearchFilterPanelState}) {
     <button type="button" className={classes.filtersButton} aria-expanded={panel.open} aria-controls={panel.id}
       onClick={panel.toggleOpen}>
       <AdjustmentsHorizontalIcon aria-hidden="true" className={classes.filtersButtonIcon} />
-      Filters
+      Advanced search
     </button>
   );
 }
@@ -453,8 +454,8 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
   if (isNarrowModal) {
     return <div className={classNames(classes.root, classes.modal)}>
       <div {...search.navigation.handlers}>{topBar}</div>
+      {filters}
       <div ref={narrowScrollRef} className={classes.narrowScroll}>
-        {filters}
         <div {...search.navigation.handlers}>{hits}</div>
       </div>
     </div>;

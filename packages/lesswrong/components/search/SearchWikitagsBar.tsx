@@ -38,8 +38,8 @@ const styles = defineStyles("SearchWikitagsBar", (theme: ThemeType) => ({
 }));
 
 const tagMatchSegments: SearchSegment<SearchTagMatch>[] = [
-  {value: "any", label: "Any", ariaLabel: "Match any wikitag"},
-  {value: "all", label: "All", ariaLabel: "Match all wikitags"},
+  {value: "any", label: "Any tag", ariaLabel: "Match any wikitag"},
+  {value: "all", label: "All tags", ariaLabel: "Match all wikitags"},
 ];
 
 const SearchWikitagsBar = ({tagIds, onChange, match, onMatchChange}: {
@@ -60,7 +60,7 @@ const SearchWikitagsBar = ({tagIds, onChange, match, onMatchChange}: {
         maxCount={maxSearchFilterIds}
       />
     </div>
-    <SearchSegmentedControl label="Match wikitags" segments={tagMatchSegments} value={match} onChange={onMatchChange} />
+    {tagIds.length > 1 && <SearchSegmentedControl label="Match wikitags" segments={tagMatchSegments} value={match} onChange={onMatchChange} />}
   </div>;
 };
 
