@@ -146,7 +146,8 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       overflowY: 'hidden',
       padding: '0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left))',
       '& $topBar': {padding: '8px 0'},
-      '& $sidebar': {maxHeight: 'none', marginTop: 0, ...narrowSidebarFold, '& > *': {padding: '0 0 4px'}},
+      // Not a scroller of its own, so the wheel over the filters scrolls them away with the hits.
+      '& $sidebar': {maxHeight: 'none', marginTop: 0, overflow: 'visible', ...narrowSidebarFold, '& > *': {padding: '0 0 4px'}},
       '& $hits': {flex: 'none', overflow: 'visible', padding: 0},
       '& $searchBoxRow': {gap: 4, marginBottom: 8},
       '& $withSearchBoxEnd': {paddingRight: searchBoxEndSize + 4},
