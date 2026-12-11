@@ -18,10 +18,10 @@ import SingleUsersItem from '../form-components/SingleUsersItem';
 import type { Search, SearchFilterPanelState } from './useSearch';
 
 const modalSidebarWidth = 340;
-const kindChipMinWidth = 96;
+const kindChipWidth = 96;
 const kindChipGap = 8;
 // Below these widths the kind chips would squish, so they fold into one menu button.
-const kindChipsWidth = ((searchKinds.length + 1) * (kindChipMinWidth + kindChipGap)) - kindChipGap;
+const kindChipsWidth = ((searchKinds.length + 1) * (kindChipWidth + kindChipGap)) - kindChipGap;
 const modalKindChipMinWidth = 88;
 const modalKindChipGap = 4;
 const modalKindChipsWidth = ((searchKinds.length + 1) * (modalKindChipMinWidth + modalKindChipGap)) - modalKindChipGap;
@@ -351,7 +351,8 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     marginBottom: 4,
     justifyContent: "flex-start",
     gap: kindChipGap,
-    '& > button': {minWidth: kindChipMinWidth},
+    // Just above the fold width the chips give up a few pixels rather than scroll.
+    '& > button': {flex: `0 1 ${kindChipWidth}px`, minWidth: 'min-content'},
   },
   kindMenu: {margin: "4px 0"},
 }));
