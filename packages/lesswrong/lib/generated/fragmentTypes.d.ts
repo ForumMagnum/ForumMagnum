@@ -35,7 +35,6 @@ interface FragmentTypes {
   CommentsList: CommentsList
   CommentsListWithParentMetadata: CommentsListWithParentMetadata
   CommentsListWithTopLevelComment: CommentsListWithTopLevelComment
-  CommentsMarkdownFragment: CommentsMarkdownFragment
   ConceptItemFragment: ConceptItemFragment
   ConversationsList: ConversationsList
   ConversationsListWithReadStatus: ConversationsListWithReadStatus
@@ -244,7 +243,7 @@ interface FragmentTypesByCollection {
   CkEditorUserSessions: "CkEditorUserSessionInfo"
   ClientIds: "ModeratorClientIDInfo"
   Collections: "CollectionContinueReadingFragment"|"CollectionsEditFragment"|"CollectionsPageFragment"
-  Comments: "AiDigestEmailComment"|"CommentEdit"|"CommentWithRepliesFragment"|"CommentsForAutocomplete"|"CommentsForAutocompleteWithParents"|"CommentsList"|"CommentsListWithParentMetadata"|"CommentsListWithTopLevelComment"|"CommentsMarkdownFragment"|"DeletedCommentsMetaData"|"DraftComments"|"FrontpageShortformComments"|"ShortformComments"|"SuggestAlignmentComment"|"SunshineCommentsList"|"UltraFeedComment"|"WithVoteComment"
+  Comments: "AiDigestEmailComment"|"CommentEdit"|"CommentWithRepliesFragment"|"CommentsForAutocomplete"|"CommentsForAutocompleteWithParents"|"CommentsList"|"CommentsListWithParentMetadata"|"CommentsListWithTopLevelComment"|"DeletedCommentsMetaData"|"DraftComments"|"FrontpageShortformComments"|"ShortformComments"|"SuggestAlignmentComment"|"SunshineCommentsList"|"UltraFeedComment"|"WithVoteComment"
   Conversations: "ConversationsList"|"ConversationsListWithReadStatus"|"ConversationsMinimumInfo"|"DoneTeamInboxConversation"|"TeamInboxConversation"
   CurationNotices: "CurationNoticesFragment"
   ElicitQuestions: "ElicitQuestionFragment"
@@ -324,7 +323,6 @@ interface CollectionNamesByFragmentName {
   CommentsList: "Comments"
   CommentsListWithParentMetadata: "Comments"
   CommentsListWithTopLevelComment: "Comments"
-  CommentsMarkdownFragment: "Comments"
   ConceptItemFragment: "Tags"
   ConversationsList: "Conversations"
   ConversationsListWithReadStatus: "Conversations"

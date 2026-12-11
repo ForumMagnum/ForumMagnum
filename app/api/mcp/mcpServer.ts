@@ -4,6 +4,8 @@ import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { z } from "zod";
 import { validateAccessToken, OAuthError } from "@/server/oauth/oauthProvider";
 import { computeContextFromUser } from "@/server/vulcan-lib/apollo-server/context";
+import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
+import { combineUrls, getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { runQuery } from "@/server/vulcan-lib/query";
 import Users from "@/server/collections/users/collection";
 import { insertCollabCommentThread } from "../agent/collabCommentThreads";
@@ -94,6 +96,11 @@ function toolError(message: string) {
   };
 }
 
+function serverInstructions(forumType: ForumTypeString): string {
+  const siteUrl = getSiteUrl(forumType);
+  return `Front page and latest posts, sequences and collections aren't tools yet: read them as markdown from the API documented at ${combineUrls(siteUrl, "/api/SKILL.md")}.`;
+}
+
 /**
  * Creates a fresh McpServer instance with all tools registered.
  * A new instance is needed per-request because McpServer.connect()
@@ -109,6 +116,7 @@ function createMcpServer(forumType: ForumTypeString, caller: AgentApiCaller): Mc
       capabilities: {
         tools: {},
       },
+      instructions: serverInstructions(forumType),
     },
   );
 
@@ -122,10 +130,10 @@ function createMcpServer(forumType: ForumTypeString, caller: AgentApiCaller): Mc
         annotations: publicReadAnnotations,
       },
       async (args) => {
-        const outcome = await operation.execute(args, { caller, forumType, transport: "mcp" });
+        const outcome = await operation.execute(args, { caller, context: createAnonymousContext({ forumType }), transport: "mcp" });
         return {
           content: [{ type: "text" as const, text: outcome.text }],
-          isError: outcome.status === "rate_limited",
+          isError: outcome.status === "rate_limited" || outcome.status === "error",
         };
       },
     );

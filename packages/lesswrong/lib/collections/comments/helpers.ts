@@ -108,7 +108,7 @@ export const commentGetDefaultView = (post: PostsDetails|PostsList|DbPost|null, 
     || fallback;
 }
 
-export const commentGetKarma = (comment: CommentsList|DbComment, forumType: ForumTypeString): number => {
+export const commentGetKarma = (comment: { baseScore: number | null, afBaseScore: number | null }, forumType: ForumTypeString): number => {
   const baseScore = forumType === 'AlignmentForum' ? comment.afBaseScore : comment.baseScore
   return baseScore || 0
 }

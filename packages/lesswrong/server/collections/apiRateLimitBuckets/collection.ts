@@ -10,7 +10,6 @@ export const ApiRateLimitBuckets: ApiRateLimitBucketsCollection = createCollecti
   getIndexes: () => {
     const indexSet = new DatabaseIndexSet();
     indexSet.addIndex("ApiRateLimitBuckets", { key: 1 }, { unique: true });
-    indexSet.addIndex("ApiRateLimitBuckets", { updatedAt: 1 });
     return indexSet;
   },
 });

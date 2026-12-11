@@ -1,10 +1,14 @@
 import { BlockList, isIPv4, isIPv6 } from "node:net";
 import ApiRateLimitBucketsRepo, { type TokenBucketPolicy } from "@/server/repos/ApiRateLimitBucketsRepo";
 
-export interface AgentApiCaller {
-  userId: string | null
-  ip: string
-}
+/**
+ * Who is calling. External callers (MCP clients, markdown page requests) are
+ * rate limited; the on-site model is our own server reading on behalf of a
+ * comment thread, and is not.
+ */
+export type AgentApiCaller =
+  | { kind: "external", userId: string | null, ip: string }
+  | { kind: "onSiteModel" };
 
 export type IpRange = "anthropic" | "other";
 
@@ -67,18 +71,21 @@ function getAnonymousBucketKey(ip: string): string {
   throw new Error(`Not an IP address: ${ip}`);
 }
 
-function getRateLimitBucket(caller: AgentApiCaller): RateLimitBucket {
-  if (caller.userId) {
-    return { key: `user:${caller.userId}`, policy: signedInPolicy };
+function getRateLimitBucket(userId: string | null, ip: string): RateLimitBucket {
+  if (userId) {
+    return { key: `user:${userId}`, policy: signedInPolicy };
   }
-  if (getIpRange(caller.ip) === "anthropic") {
+  if (getIpRange(ip) === "anthropic") {
     return { key: "anthropic", policy: anthropicSharedPolicy };
   }
-  return { key: getAnonymousBucketKey(caller.ip), policy: anonymousPerIpPolicy };
+  return { key: getAnonymousBucketKey(ip), policy: anonymousPerIpPolicy };
 }
 
 export async function takeRateLimitTokens(caller: AgentApiCaller, requested: number): Promise<RateLimitDecision> {
-  const { key, policy } = getRateLimitBucket(caller);
+  if (caller.kind === "onSiteModel") {
+    return { granted: requested, retryAfterSeconds: null };
+  }
+  const { key, policy } = getRateLimitBucket(caller.userId, caller.ip);
   const { granted, tokensLeft } = await new ApiRateLimitBucketsRepo().takeTokens(key, policy, requested);
   if (granted === requested) {
     return { granted, retryAfterSeconds: null };

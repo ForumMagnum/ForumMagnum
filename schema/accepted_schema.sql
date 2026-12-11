@@ -80,9 +80,6 @@ CREATE TABLE "ApiRateLimitBuckets" (
 -- Index "idx_ApiRateLimitBuckets_key"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_ApiRateLimitBuckets_key" ON "ApiRateLimitBuckets" USING btree ("key");
 
--- Index "idx_ApiRateLimitBuckets_updatedAt"
-CREATE INDEX IF NOT EXISTS "idx_ApiRateLimitBuckets_updatedAt" ON "ApiRateLimitBuckets" USING btree ("updatedAt");
-
 -- Table "ArbitalCaches"
 CREATE TABLE "ArbitalCaches" (
   _id VARCHAR(27) PRIMARY KEY,

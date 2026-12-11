@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { gql } from "@/lib/generated/gql-codegen";
-import { postGetAbsolutePageUrl } from "@/lib/collections/posts/helpers";
-import { tagGetUrl } from "@/lib/collections/tags/helpers";
+import { postGetAbsolutePageUrl, postGetCommentCount, postGetKarma } from "@/lib/collections/posts/helpers";
+import { tagGetDiscussionUrl, tagGetUrl } from "@/lib/collections/tags/helpers";
 import { makeAbsolute } from "@/lib/vulcan-lib/utils";
 import { runQuery } from "@/server/vulcan-lib/query";
 import { defineAgentApiOperation } from "./operation";
@@ -15,7 +15,6 @@ import {
   type ContentSlice,
 } from "./rendering";
 
-const DESCRIPTION_MAX_CHARS = 20_000;
 const MAX_TOP_POSTS = 50;
 
 const AgentApiTagQuery = gql(`
@@ -25,6 +24,8 @@ const AgentApiTagQuery = gql(`
         _id
         name
         slug
+        subtitle
+        wikiOnly
         postCount
         parentTag { name slug }
         subTags { name slug }
@@ -43,7 +44,9 @@ const AgentApiTagPostsQuery = gql(`
         title
         postedAt
         baseScore
+        afBaseScore
         commentCount
+        afCommentCount
         isEvent
         groupId
         user { displayName }
@@ -76,7 +79,10 @@ type GetTagResult =
     status: "ok"
     id: string
     name: string
+    subtitle: string | null
     url: string
+    discussionUrl: string
+    wikiOnly: boolean
     postCount: number
     parentTag: { name: string, url: string } | null
     subTags: Array<{ name: string, url: string }>
@@ -111,7 +117,7 @@ function tagLink(tag: { name: string, slug: string }, context: ResolverContext) 
   return { name: tag.name, url: makeAbsolute(tagGetUrl(tag), context.forumType) };
 }
 
-async function getTag(input: GetTagInput, context: ResolverContext): Promise<GetTagResult> {
+async function getTag(input: GetTagInput, context: ResolverContext, charBudget: number | null): Promise<GetTagResult> {
   const { forumType } = context;
   const tag = await resolveTag(input.tag, context);
   if (!tag) {
@@ -123,7 +129,7 @@ async function getTag(input: GetTagInput, context: ResolverContext): Promise<Get
       filterSettings: { tags: [{ tagId: tag._id, tagName: tag.name, filterMode: "Required" }] },
     },
   };
-  const { data } = input.top_posts > 0
+  const { data } = input.top_posts > 0 && !tag.wikiOnly
     ? await runQuery(AgentApiTagPostsQuery, { selector: postsSelector, limit: input.top_posts }, context)
     : { data: null };
   const topPosts = (data?.posts?.results ?? []).map((post): TagPostSummary => ({
@@ -132,8 +138,8 @@ async function getTag(input: GetTagInput, context: ResolverContext): Promise<Get
     url: postGetAbsolutePageUrl(post, forumType),
     author: displayNameOrAnonymous(post.user),
     postedAt: formatDate(post.postedAt),
-    karma: post.baseScore,
-    commentCount: post.commentCount,
+    karma: postGetKarma(post, forumType),
+    commentCount: postGetCommentCount(post, forumType),
   }));
   const description = tag.description?.markdown?.trim();
 
@@ -141,12 +147,15 @@ async function getTag(input: GetTagInput, context: ResolverContext): Promise<Get
     status: "ok",
     id: tag._id,
     name: tag.name,
+    subtitle: tag.subtitle ?? null,
     url: makeAbsolute(tagGetUrl(tag), forumType),
+    discussionUrl: makeAbsolute(tagGetDiscussionUrl(tag), forumType),
+    wikiOnly: tag.wikiOnly,
     postCount: tag.postCount,
     parentTag: tag.parentTag ? tagLink(tag.parentTag, context) : null,
     subTags: tag.subTags.map(subTag => tagLink(subTag, context)),
     description: description
-      ? sliceMarkdown(description, forumType, { mode: "full", excerptChars: DESCRIPTION_MAX_CHARS, maxChars: DESCRIPTION_MAX_CHARS, offset: input.offset })
+      ? sliceMarkdown(description, forumType, { mode: "full", excerptChars: 0, maxChars: charBudget, offset: input.offset })
       : null,
     topPosts,
   };
@@ -164,17 +173,18 @@ function renderGetTag(result: GetTagResult): string {
     `${post.commentCount} comments`,
     `id ${post.id}`,
   ])}`);
-  const continuation = `To continue, call get_tag with offset ${result.description?.end}.`;
   return [
     `## Tag: ${result.name}`,
+    result.subtitle,
     result.url,
+    `Discussion: ${result.discussionUrl}`,
     joinMetadata([
       `id ${result.id}`,
       `${result.postCount} posts`,
       result.parentTag && `parent tag [${result.parentTag.name}](${result.parentTag.url})`,
     ]),
     result.subTags.length > 0 && `Subtags: ${result.subTags.map(subTag => `[${subTag.name}](${subTag.url})`).join(", ")}`,
-    result.description ? `### Wiki text\n${renderContentSlice(result.description, continuation)}` : "This tag has no wiki text.",
+    result.description ? `### Wiki text\n${renderContentSlice(result.description)}` : "This tag has no wiki text.",
     topPosts.length > 0 && `### Most relevant posts\n${topPosts.join("\n")}`,
   ].filter(Boolean).join("\n");
 }
@@ -185,6 +195,7 @@ export const getTagOperation = defineAgentApiOperation({
   description: "Gets a LessWrong tag or wiki page: its wiki text as markdown, parent and subtags, and its most relevant posts. Each result includes its LessWrong link.",
   inputSchema,
   countItems: () => 1,
-  run: (input, { context }) => getTag(input, context),
+  run: (input, { context, charBudget }) => getTag(input, context, charBudget),
+  isUnavailable: (result) => result.status === "unavailable",
   render: renderGetTag,
 });

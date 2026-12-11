@@ -25,29 +25,28 @@ class ApiRateLimitBucketsRepo extends AbstractRepo<"ApiRateLimitBuckets"> {
    * full.
    */
   async takeTokens(key: string, policy: TokenBucketPolicy, requested: number): Promise<TokenBucketGrant> {
-    return await this.getRawDb().tx(async (tx) => {
-      const bucket = await tx.one<{ tokens: number, updatedAt: Date, now: Date }>(`
-        -- ApiRateLimitBucketsRepo.takeTokens
-        INSERT INTO "ApiRateLimitBuckets" AS b ("_id", "createdAt", "key", "tokens", "updatedAt")
-        VALUES ($(_id), NOW(), $(key), $(capacity), CLOCK_TIMESTAMP())
-        ON CONFLICT ("key") DO UPDATE SET "tokens" = b."tokens"
-        RETURNING b."tokens", b."updatedAt", CLOCK_TIMESTAMP() AS "now"
-      `, { _id: randomId(), key, capacity: policy.capacity });
-
-      const elapsedSeconds = Math.max(0, (bucket.now.getTime() - bucket.updatedAt.getTime()) / 1000);
-      const available = Math.min(policy.capacity, bucket.tokens + (elapsedSeconds * policy.refillPerSecond));
-      const granted = Math.min(requested, Math.floor(available));
-      const tokensLeft = available - granted;
-
-      await tx.none(`
-        -- ApiRateLimitBucketsRepo.takeTokens
-        UPDATE "ApiRateLimitBuckets"
-        SET "tokens" = $(tokensLeft), "updatedAt" = $(now)
-        WHERE "key" = $(key)
-      `, { key, tokensLeft, now: bucket.now });
-
-      return { granted, tokensLeft };
-    });
+    return await this.getRawDb().one<TokenBucketGrant>(`
+      -- ApiRateLimitBucketsRepo.takeTokens
+      WITH clock AS (
+        SELECT CLOCK_TIMESTAMP() AS "now"
+      ), previous AS (
+        SELECT "tokens", "updatedAt" FROM "ApiRateLimitBuckets" WHERE "key" = $(key) FOR UPDATE
+      ), available AS (
+        SELECT
+          clock."now",
+          COALESCE(
+            LEAST($(capacity), previous."tokens" + GREATEST(0, EXTRACT(EPOCH FROM clock."now" - previous."updatedAt")) * $(refillPerSecond)),
+            $(capacity)
+          ) AS "tokens"
+        FROM clock LEFT JOIN previous ON TRUE
+      ), taken AS (
+        SELECT "now", LEAST($(requested), FLOOR("tokens"))::INTEGER AS "granted", "tokens" FROM available
+      )
+      INSERT INTO "ApiRateLimitBuckets" AS b ("_id", "createdAt", "key", "tokens", "updatedAt")
+      SELECT $(_id), NOW(), $(key), "tokens" - "granted", "now" FROM taken
+      ON CONFLICT ("key") DO UPDATE SET "tokens" = EXCLUDED."tokens", "updatedAt" = EXCLUDED."updatedAt"
+      RETURNING (SELECT "granted" FROM taken) AS "granted", b."tokens" AS "tokensLeft"
+    `, { _id: randomId(), key, requested, ...policy });
   }
 
   async deleteBucketsUnusedSince(cutoff: Date): Promise<void> {

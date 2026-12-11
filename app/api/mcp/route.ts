@@ -74,9 +74,6 @@ async function authenticate(req: NextRequest): Promise<McpAuth | null | Response
 }
 
 async function readJsonBody(req: NextRequest): Promise<unknown> {
-  if (req.method !== "POST") {
-    return undefined;
-  }
   try {
     return await req.clone().json();
   } catch {
@@ -118,7 +115,7 @@ async function handleMcpRequest(req: NextRequest): Promise<Response> {
   }
 
   // Create a fresh server + transport per request
-  const server = createMcpServer(getForumTypeForRequest(req), { userId: auth?.userId ?? null, ip: getCallerIp(req) });
+  const server = createMcpServer(getForumTypeForRequest(req), { kind: "external", userId: auth?.userId ?? null, ip: getCallerIp(req) });
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
@@ -132,14 +129,22 @@ async function handleMcpRequest(req: NextRequest): Promise<Response> {
   });
 }
 
-export async function GET(req: NextRequest) {
-  return handleMcpRequest(req);
+/**
+ * The server is stateless and never sends server-initiated messages, so it
+ * offers no GET stream and no sessions to DELETE. Clients accept a 405 for both.
+ */
+function methodNotAllowed(): Response {
+  return new Response(null, { status: 405, headers: { Allow: "POST" } });
+}
+
+export async function GET() {
+  return methodNotAllowed();
 }
 
 export async function POST(req: NextRequest) {
   return handleMcpRequest(req);
 }
 
-export async function DELETE(req: NextRequest) {
-  return handleMcpRequest(req);
+export async function DELETE() {
+  return methodNotAllowed();
 }
