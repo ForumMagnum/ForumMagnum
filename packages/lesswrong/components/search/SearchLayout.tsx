@@ -14,7 +14,7 @@ import ForumIcon from '../common/ForumIcon';
 import SearchKindBar, { searchKinds, toggleSearchKind } from './SearchKindBar';
 import SearchKindMenu from './SearchKindMenu';
 import SearchPageFilters, { searchFilterPanelDurationMs, searchFilterPanelEasing } from './SearchPageFilters';
-import SingleUsersItem from '../form-components/SingleUsersItem';
+import { SearchAuthorPill, SearchFilterPills } from './SearchFilterPills';
 import type { Search, SearchFilterPanelState } from './useSearch';
 
 const modalSidebarWidth = 340;
@@ -346,13 +346,6 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     },
     "-webkit-appearance": "none",
   },
-  authorPills: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: 6,
-    maxWidth: "100%",
-    minWidth: 0,
-  },
   kindsRow: {
     display: "flex",
     alignItems: "center",
@@ -450,9 +443,9 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
           value={state.query}
           onChange={(query) => setState(previous => ({...previous, query}))}
         />
-        {!!state.filters.authorIds.length && <div className={classes.authorPills} role="group" aria-label="Selected authors">
-          {state.filters.authorIds.map(userId => <SingleUsersItem variant="search" key={userId} userId={userId} removeItem={search.removeAuthor} />)}
-        </div>}
+        {!!state.filters.authorIds.length && <SearchFilterPills label="Selected authors">
+          {state.filters.authorIds.map(userId => <SearchAuthorPill key={userId} userId={userId} onRemove={search.removeAuthor} />)}
+        </SearchFilterPills>}
       </div>
       {isDesktop && isModal && <SearchFiltersButton panel={search.filterPanel} />}
       {searchBoxEnd && <div className={classes.searchBoxEnd}>{searchBoxEnd}</div>}

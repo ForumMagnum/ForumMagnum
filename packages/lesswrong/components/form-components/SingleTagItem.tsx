@@ -8,7 +8,7 @@ import ForumIcon from "../common/ForumIcon";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
-const TagBasicInfoQuery = gql(`
+export const TagBasicInfoQuery = gql(`
   query SingleTagItem($documentId: String) {
     tag(input: { selector: { documentId: $documentId } }) {
       result {

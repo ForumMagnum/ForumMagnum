@@ -1,5 +1,4 @@
 import React from 'react';
-import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { Chip } from '@/components/widgets/Chip';
@@ -7,7 +6,7 @@ import Loading from "../vulcan-core/Loading";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
-const UsersProfileQuery = gql(`
+export const UsersProfileQuery = gql(`
   query SingleUsersItem($documentId: String) {
     user(input: { selector: { documentId: $documentId } }) {
       result {
@@ -32,23 +31,13 @@ const styles = defineStyles('SingleUsersItem', (theme: ThemeType) => ({
       paddingBottom: 3,
     },
   },
-  searchChip: {
-    margin: 0,
-    minHeight: 32,
-    borderRadius: 4,
-    backgroundColor: theme.palette.greyAlpha(0.06),
-    '@media (pointer: coarse)': {minHeight: 40},
-    '&:focus-visible': {outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2},
-  },
-  searchItem: {minWidth: 0, maxWidth: '100%'},
   wrapper: {
     display: 'flex',
     flexWrap: 'wrap',
   },
 }), { stylePriority: 1 });
 
-const SingleUsersItem = ({userId, removeItem, variant}: {
-  variant?: "search",
+const SingleUsersItem = ({userId, removeItem}: {
   userId: string,
   removeItem: (id: string) => void,
 }) => {
@@ -59,10 +48,10 @@ const SingleUsersItem = ({userId, removeItem, variant}: {
   const document = data?.user?.result;
 
   if (document && !loading) {
-    return <span className={classNames("search-results-users-item users-item", {[classes.searchItem]: variant === "search"})}>
+    return <span className="search-results-users-item users-item">
       <Chip
         onDelete={() => removeItem(document._id)}
-        className={classNames(classes.chip, {[classes.searchChip]: variant === "search"})}
+        className={classes.chip}
         label={document.displayName}
       />
     </span>

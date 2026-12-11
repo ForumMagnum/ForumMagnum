@@ -71,7 +71,7 @@ const styles = defineStyles('TagMultiselect', (theme: ThemeType) => ({
   },
 }));
 
-const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWithBorder=false, isVotingContext, updateCurrentValues, variant, maxCount}: {
+const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWithBorder=false, isVotingContext, updateCurrentValues, variant}: {
   value: Array<string>,
   label?: React.ReactNode,
   placeholder?: string,
@@ -80,7 +80,6 @@ const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWi
   isVotingContext?: boolean,
   updateCurrentValues(values: Array<string>): void,
   variant?: "default" | "grey",
-  maxCount?: number,
 }) => {
   const classes = useStyles(styles);
   const [focused, setFocused] = useState(startWithBorder)
@@ -88,15 +87,12 @@ const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWi
   const onFocus = useCallback(() => setFocused(true), []);
 
   const addTag = useCallback((id: string, tag: SearchTag | null) => {
-    const newIds = [...(tag?.parentTagId ? [tag.parentTagId] : []), id].filter(id => !value.includes(id))
-    const room = maxCount === undefined ? newIds.length : maxCount - value.length
-    const ids = newIds.slice(Math.max(0, newIds.length - room))
+    const ids = [...(tag?.parentTagId ? [tag.parentTagId] : []), id].filter(id => !value.includes(id))
     if (ids.length) {
       const newValue = value.concat(ids)
       updateCurrentValues(newValue)
     }
-  }, [value, updateCurrentValues, maxCount]);
-  const isFull = maxCount !== undefined && value.length >= maxCount;
+  }, [value, updateCurrentValues]);
 
   const removeTag = useCallback((id: string) => {
     if (value.includes(id)) {
@@ -124,7 +120,7 @@ const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWi
             })}
           </div>
         </div>
-        {!isFull && <ErrorBoundary>
+        <ErrorBoundary>
           <div onClick={onFocus} className={classNames(classes.inputContainer, {
             [classes.inputGrey]: isGrey,
             [classes.focused]: focused && !isGrey,
@@ -137,7 +133,7 @@ const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWi
               isVotingContext={isVotingContext}
             />
           </div>
-        </ErrorBoundary>}
+        </ErrorBoundary>
       </div>
     </div>
   )
