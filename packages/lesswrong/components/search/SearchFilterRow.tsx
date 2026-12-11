@@ -24,7 +24,7 @@ const styles = defineStyles("SearchFilterRow", (theme: ThemeType) => ({
 
 interface SearchFilterRowProps {
   label: string;
-  summary: string;
+  summary?: string;
   active: boolean;
   onReset: () => void;
   children?: React.ReactNode;
@@ -36,7 +36,7 @@ export default function SearchFilterRow({label, summary, active, onReset, childr
   return <div className={classes.root} role="group" aria-labelledby={labelId}>
     <div className={classes.header}>
       <span id={labelId} className={classes.label}>{label}</span>
-      <span className={classNames(classes.summary, {[classes.active]: active})}>{summary}</span>
+      {summary && <span className={classNames(classes.summary, {[classes.active]: active})}>{summary}</span>}
       {active && <button type="button" className={classes.reset} aria-label={`Reset ${label.toLowerCase()}`} onClick={onReset}>Reset</button>}
     </div>
     {children !== undefined && <div className={classes.controls}>{children}</div>}

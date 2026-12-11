@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { RefObject, useLayoutEffect, useRef } from 'react';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters, defaultSearchPostTypes, isDefaultSearchPostTypes, searchPostTypeLabels } from '@/lib/search/searchFilters';
+import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters, defaultSearchPostTypes, isDefaultSearchPostTypes } from '@/lib/search/searchFilters';
 import { SearchPageState } from './searchPageUrl';
 import type { Search } from './useSearch';
 import SearchFilterRow from './SearchFilterRow';
@@ -9,18 +9,13 @@ import SearchAuthorsBar from './SearchAuthorsBar';
 import SearchWikitagsBar from './SearchWikitagsBar';
 import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
 import SearchPostTypeBar from './SearchPostTypeBar';
-import SearchDatePresetsBar, { searchDatePresetLabels } from './SearchDatePresetsBar';
+import SearchDatePresetsBar from './SearchDatePresetsBar';
 import SearchTextButton from './SearchTextButton';
+import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 
 const styles = defineStyles("SearchPageFilters", () => ({
   postTypes: {flexWrap: "wrap"},
 }));
-
-const eventFilterSummaries: Record<SearchEventFilter, string> = {
-  include: "Included",
-  exclude: "Excluded (default)",
-  only: "Only events",
-};
 
 const eventSegments: SearchSegment<SearchEventFilter>[] = [
   {value: "exclude", label: "Exclude", ariaLabel: "Exclude events"},
@@ -32,15 +27,11 @@ function formatDateBound(ms: number | undefined, fallback: string): string {
   return ms === undefined ? fallback : new Date(ms).toISOString().slice(0, 10);
 }
 
-function summarizeDateRange(dateRange: SearchDateRange): string {
-  switch (dateRange.t) {
-    case "All":
-      return "All time";
-    case "Past":
-      return searchDatePresetLabels[dateRange.period].label;
-    case "Range":
-      return `${formatDateBound(dateRange.start, "Beginning")} – ${formatDateBound(dateRange.end, "Today")}`;
-  }
+// A custom range (from a URL) has no segment of its own, so it is spelled out.
+function summarizeDateRange(dateRange: SearchDateRange): string | undefined {
+  return dateRange.t === "Range"
+    ? `${formatDateBound(dateRange.start, "Beginning")} – ${formatDateBound(dateRange.end, "Today")}`
+    : undefined;
 }
 
 export function summarizeSearchFilters(state: SearchPageState) {
@@ -51,28 +42,53 @@ export function summarizeSearchFilters(state: SearchPageState) {
   return {hasDateFilter, hasPostFilter, hasFilters, dateSummary: summarizeDateRange(dateRange)};
 }
 
+export const searchFilterPanelDurationMs = 320;
+export const searchFilterPanelEasing = 'cubic-bezier(0.2, 0, 0, 1)';
+
+/** Folds the panel open and shut where it opens above the hits instead of beside them. */
+function useFoldAnimation(ref: RefObject<HTMLElement | null>, open: boolean, enabled: boolean) {
+  const wasOpen = useRef(open);
+  useLayoutEffect(() => {
+    if (wasOpen.current === open) return;
+    wasOpen.current = open;
+    const element = ref.current;
+    if (!element || !enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const height = `${element.scrollHeight}px`;
+    const animation = element.animate(
+      {height: open ? ['0px', height] : [height, '0px'], overflow: ['hidden', 'hidden']},
+      {duration: searchFilterPanelDurationMs, easing: searchFilterPanelEasing},
+    );
+    return () => animation.cancel();
+  }, [ref, open, enabled]);
+}
+
 export default function SearchPageFilters({search, className}: {search: Search, className: string}) {
   const classes = useStyles(styles);
   const {state, setFilters, clearFilters, filterPanel} = search;
   const {hasDateFilter, hasPostFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
+  const isDesktop = useIsAboveBreakpoint('md');
+  const asideRef = useRef<HTMLElement>(null);
+  useFoldAnimation(asideRef, filterPanel.open, !isDesktop);
   return (
-    <aside id={filterPanel.id} className={className} hidden={!filterPanel.open} aria-label="Search options">
-      <SearchFilterRow label="Timeframe" summary={dateSummary} active={hasDateFilter} onReset={() => setFilters({dateRange: allTime})}>
-        <SearchDatePresetsBar value={state.filters.dateRange} onChange={(dateRange) => setFilters({dateRange})} />
-      </SearchFilterRow>
-      <SearchFilterRow label="Author" summary={state.filters.authorIds.length ? `${state.filters.authorIds.length} selected` : "Anyone"} active={!!state.filters.authorIds.length} onReset={() => setFilters({authorIds: []})}>
-        <SearchAuthorsBar authorIds={state.filters.authorIds} onChange={(authorIds) => setFilters({authorIds})} />
-      </SearchFilterRow>
-      <SearchFilterRow label="Wikitags" summary={state.filters.tagIds.length ? `${state.filters.tagIds.length} selected · match ${state.filters.tagMatch}` : "Any wikitag"} active={!!state.filters.tagIds.length} onReset={() => setFilters({tagIds: [], tagMatch: "any"})}>
-        <SearchWikitagsBar match={state.filters.tagMatch} onMatchChange={(tagMatch) => setFilters({tagMatch})} tagIds={state.filters.tagIds} onChange={(tagIds) => setFilters({tagIds})} />
-      </SearchFilterRow>
-      <SearchFilterRow label="Events" summary={eventFilterSummaries[state.filters.events]} active={state.filters.events !== defaultSearchFilters.events} onReset={() => setFilters({events: defaultSearchFilters.events})}>
-        <SearchSegmentedControl label="Events" segments={eventSegments} value={state.filters.events} onChange={(events) => setFilters({events})} fullWidth />
-      </SearchFilterRow>
-      <SearchFilterRow label="Post types" summary={hasPostFilter ? state.filters.postTypes.map(type => searchPostTypeLabels[type]).join(", ") : "All post types"} active={hasPostFilter} onReset={() => setFilters({postTypes: defaultSearchPostTypes})}>
-        <SearchPostTypeBar className={classes.postTypes} selected={state.filters.postTypes} onChange={(postTypes) => setFilters({postTypes})} />
-      </SearchFilterRow>
-      {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}
+    <aside ref={asideRef} id={filterPanel.id} className={className} hidden={!filterPanel.open} aria-label="Search options">
+      <div>
+        <SearchFilterRow label="Timeframe" summary={dateSummary} active={hasDateFilter} onReset={() => setFilters({dateRange: allTime})}>
+          <SearchDatePresetsBar value={state.filters.dateRange} onChange={(dateRange) => setFilters({dateRange})} />
+        </SearchFilterRow>
+        <SearchFilterRow label="Author" active={!!state.filters.authorIds.length} onReset={() => setFilters({authorIds: []})}>
+          <SearchAuthorsBar authorIds={state.filters.authorIds} onChange={(authorIds) => setFilters({authorIds})} />
+        </SearchFilterRow>
+        <SearchFilterRow label="Wikitags" active={!!state.filters.tagIds.length} onReset={() => setFilters({tagIds: [], tagMatch: "any"})}>
+          <SearchWikitagsBar match={state.filters.tagMatch} onMatchChange={(tagMatch) => setFilters({tagMatch})} tagIds={state.filters.tagIds} onChange={(tagIds) => setFilters({tagIds})} />
+        </SearchFilterRow>
+        <SearchFilterRow label="Events" active={state.filters.events !== defaultSearchFilters.events} onReset={() => setFilters({events: defaultSearchFilters.events})}>
+          <SearchSegmentedControl label="Events" segments={eventSegments} value={state.filters.events} onChange={(events) => setFilters({events})} fullWidth />
+        </SearchFilterRow>
+        <SearchFilterRow label="Post types" active={hasPostFilter} onReset={() => setFilters({postTypes: defaultSearchPostTypes})}>
+          <SearchPostTypeBar className={classes.postTypes} selected={state.filters.postTypes} onChange={(postTypes) => setFilters({postTypes})} />
+        </SearchFilterRow>
+        {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}
+      </div>
     </aside>
   );
 }

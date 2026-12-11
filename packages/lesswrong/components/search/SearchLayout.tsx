@@ -13,7 +13,7 @@ import SearchQueryInput from './SearchQueryInput';
 import ForumIcon from '../common/ForumIcon';
 import SearchKindBar, { searchKinds, toggleSearchKind } from './SearchKindBar';
 import SearchKindMenu from './SearchKindMenu';
-import SearchPageFilters from './SearchPageFilters';
+import SearchPageFilters, { searchFilterPanelDurationMs, searchFilterPanelEasing } from './SearchPageFilters';
 import SingleUsersItem from '../form-components/SingleUsersItem';
 import type { Search, SearchFilterPanelState } from './useSearch';
 
@@ -26,9 +26,25 @@ const modalKindChipMinWidth = 88;
 const modalKindChipGap = 4;
 const modalKindChipsWidth = ((searchKinds.length + 1) * (modalKindChipMinWidth + modalKindChipGap)) - modalKindChipGap;
 const modalColumnGap = 4;
-const modalSidebarDuration = '320ms';
-export const searchFilterPanelTransition = `${modalSidebarDuration} cubic-bezier(0.2, 0, 0, 1)`;
+const modalSidebarDuration = `${searchFilterPanelDurationMs}ms`;
+export const searchFilterPanelTransition = `${modalSidebarDuration} ${searchFilterPanelEasing}`;
 export const searchFilterPanelWidth = modalSidebarWidth + modalColumnGap;
+
+// Below md the filters open above the hits, and SearchPageFilters animates
+// their height. A closed panel is laid out at height 0, so it can be measured,
+// and stays visible until it has folded away.
+const narrowSidebarFold = {
+  padding: 0,
+  transition: 'visibility 0s',
+  '&[hidden]': {
+    display: 'block',
+    height: 0,
+    overflow: 'hidden',
+    visibility: 'hidden',
+    transition: `visibility 0s ${modalSidebarDuration}`,
+  },
+  '@media (prefers-reduced-motion: reduce)': {'&[hidden]': {transition: 'none'}},
+};
 
 const shownHeaderHeight = () => `calc(var(${HEADER_PINNED_PROPERTY}, 0) * var(--header-height))`;
 
@@ -78,7 +94,6 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       '&[hidden]': {
         display: 'block', visibility: 'hidden',
         transition: `visibility 0s ${modalSidebarDuration}`,
-        [breakpoints.down('sm')]: {display: 'none'},
       },
       '@media (prefers-reduced-motion: reduce)': {transition: 'none', '&[hidden]': {transition: 'none'}},
       position: 'static',
@@ -128,7 +143,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       overflowY: 'hidden',
       padding: '0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left))',
       '& $topBar': {padding: '8px 0 4px'},
-      '& $sidebar': {maxHeight: 'none', marginTop: 0},
+      '& $sidebar': {maxHeight: 'none', marginTop: 0, ...narrowSidebarFold, '& > *': {minWidth: 0, padding: '0 0 4px'}},
       '& $hits': {flex: 'none', overflow: 'visible', padding: 0},
       '& $searchBoxRow': {gap: 4},
     },
@@ -174,6 +189,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     [breakpoints.down('sm')]: {
       gridArea: "controls",
       position: "static",
+      paddingBottom: 20,
     },
     backgroundColor: `var(--page-background, ${theme.palette.background.default})`,
   },
@@ -193,7 +209,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       gridTemplateAreas: '"controls" "sidebar" "hits"',
       gridAutoRows: "max-content",
       alignContent: "start",
-      gap: 8,
+      gap: 0,
     },
   },
   sidebar: {
@@ -222,6 +238,15 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       overflow: "visible",
       scrollbarGutter: "auto",
       marginTop: 0,
+      backgroundColor: "transparent",
+      ...narrowSidebarFold,
+      // The gap below the panel is a transparent border inside it, so it folds away with it.
+      '& > *': {
+        padding: "4px 0 8px",
+        borderBottom: "8px solid transparent",
+        backgroundColor: theme.palette.background.paper,
+        backgroundClip: "padding-box",
+      },
     },
   },
   filtersClosed: {
@@ -241,7 +266,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       justifyContent: 'center',
       [breakpoints.down('sm')]: {
         gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateAreas: '"controls" "hits"',
+        gridTemplateAreas: '"controls" "sidebar" "hits"',
       },
     },
   },
