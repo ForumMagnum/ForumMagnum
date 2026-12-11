@@ -11,7 +11,7 @@ import { SearchFilterPills, SearchWikitagPill, searchPickerFieldStyles } from '.
 const styles = defineStyles("SearchWikitagsBar", (theme: ThemeType) => ({
   root: {display: "flex", alignItems: "flex-start", gap: 8, minWidth: 0},
   picker: {flex: 1, display: "flex", flexDirection: "column", gap: 6, minWidth: 0},
-  match: {flexDirection: "column", flexShrink: 0},
+  match: {flexDirection: "column", justifyContent: "space-around", alignSelf: "stretch", flexShrink: 0, "& > button": {flex: "none"}},
   field: {...searchPickerFieldStyles(theme), display: "flex", alignItems: "flex-start", gap: 8},
   fieldIcon: {width: 18, height: 18, marginTop: 11, flexShrink: 0, color: theme.palette.text.dim},
   autoComplete: {flex: 1, minWidth: 0},
