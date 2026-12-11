@@ -41,8 +41,9 @@ export function summarizeSearchFilters(state: SearchPageState) {
   const {dateRange} = state.filters;
   const hasDateFilter = dateRange.t !== "All";
   const hasPostFilter = state.filters.postTypes.length > 0 && !isDefaultSearchPostTypes(state.filters.postTypes);
-  const hasFilters = hasDateFilter || hasPostFilter || state.filters.events !== defaultSearchFilters.events || !!state.filters.tagIds.length || !!state.filters.authorIds.length || !!state.kinds.length;
-  return {hasDateFilter, hasPostFilter, hasFilters, dateSummary: summarizeDateRange(dateRange)};
+  const hasPanelFilters = hasDateFilter || hasPostFilter || state.filters.events !== defaultSearchFilters.events || !!state.filters.tagIds.length || !!state.filters.authorIds.length;
+  const hasFilters = hasPanelFilters || !!state.kinds.length;
+  return {hasDateFilter, hasPostFilter, hasPanelFilters, hasFilters, dateSummary: summarizeDateRange(dateRange)};
 }
 
 export const searchFilterPanelDurationMs = 320;

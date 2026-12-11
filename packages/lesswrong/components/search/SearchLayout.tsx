@@ -13,8 +13,8 @@ import SearchQueryInput from './SearchQueryInput';
 import ForumIcon from '../common/ForumIcon';
 import SearchKindBar, { searchKinds, toggleSearchKind } from './SearchKindBar';
 import SearchKindMenu from './SearchKindMenu';
-import SearchPageFilters, { searchFilterPanelDurationMs, searchFilterPanelEasing } from './SearchPageFilters';
-import { SearchAuthorPill, SearchFilterPills } from './SearchFilterPills';
+import SearchPageFilters, { searchFilterPanelDurationMs, searchFilterPanelEasing, summarizeSearchFilters } from './SearchPageFilters';
+import { SearchAuthorPill, SearchFilterPills, SearchWikitagPill } from './SearchFilterPills';
 import type { Search, SearchFilterPanelState } from './useSearch';
 
 const modalSidebarWidth = 340;
@@ -182,7 +182,14 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`, outlineOffset: -1},
     '&[aria-expanded="true"]': {color: theme.palette.text.normal},
   },
+  filtersButtonIconWrap: {position: "relative", display: "inline-flex"},
   filtersButtonIcon: {width: 16, height: 16},
+  filtersActiveDot: {
+    position: "absolute", top: -2, right: -3,
+    width: 7, height: 7, borderRadius: "50%",
+    backgroundColor: theme.palette.primary.main,
+    boxShadow: `0 0 0 1.5px ${theme.palette.background.paper}`,
+  },
   topBar: {
     position: "sticky",
     top: shownHeaderHeight(),
@@ -388,12 +395,15 @@ function forwardWheelToResults(event: React.WheelEvent<HTMLElement>, results: HT
   results.scrollBy({top: event.deltaY * unit});
 }
 
-function SearchFiltersButton({panel}: {panel: SearchFilterPanelState}) {
+function SearchFiltersButton({panel, active}: {panel: SearchFilterPanelState, active: boolean}) {
   const classes = useStyles(styles);
   return (
     <button type="button" className={classes.filtersButton} aria-expanded={panel.open} aria-controls={panel.id}
-      onClick={panel.toggleOpen}>
-      <AdjustmentsHorizontalIcon aria-hidden="true" className={classes.filtersButtonIcon} />
+      aria-label={active ? "Filters, some set" : undefined} onClick={panel.toggleOpen}>
+      <span className={classes.filtersButtonIconWrap}>
+        <AdjustmentsHorizontalIcon aria-hidden="true" className={classes.filtersButtonIcon} />
+        {active && <span aria-hidden="true" className={classes.filtersActiveDot} />}
+      </span>
       Filters
     </button>
   );
@@ -422,6 +432,7 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
 
   const isNarrowModal = isModal && !isDesktop;
   const scrollRoot = isModal ? (isDesktop ? hitsRef : narrowScrollRef) : null;
+  const {hasPanelFilters} = summarizeSearchFilters(state);
   const clearKinds = () => setState(previous => ({...previous, kinds: []}));
   const toggleKind = (type: SearchIndexCollectionName) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}));
 
@@ -443,11 +454,12 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
           value={state.query}
           onChange={(query) => setState(previous => ({...previous, query}))}
         />
-        {!!state.filters.authorIds.length && <SearchFilterPills label="Selected authors">
+        {!!(state.filters.authorIds.length || state.filters.tagIds.length) && <SearchFilterPills label="Selected authors and wikitags">
           {state.filters.authorIds.map(userId => <SearchAuthorPill key={userId} userId={userId} onRemove={search.removeAuthor} />)}
+          {state.filters.tagIds.map(tagId => <SearchWikitagPill key={tagId} tagId={tagId} onRemove={search.removeTag} />)}
         </SearchFilterPills>}
       </div>
-      {isDesktop && isModal && <SearchFiltersButton panel={search.filterPanel} />}
+      {isDesktop && isModal && <SearchFiltersButton panel={search.filterPanel} active={hasPanelFilters} />}
       {searchBoxEnd && <div className={classes.searchBoxEnd}>{searchBoxEnd}</div>}
     </form>
     <div className={classes.kindsRow}>
@@ -455,7 +467,7 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
         <SearchKindBar className={classes.kinds} enabled={state.kinds} onClear={clearKinds} onToggle={toggleKind} />
         <SearchKindMenu className={classes.kindMenu} enabled={state.kinds} onClear={clearKinds} onToggle={toggleKind} />
       </div>
-      {!(isDesktop && isModal) && <SearchFiltersButton panel={search.filterPanel} />}
+      {!(isDesktop && isModal) && <SearchFiltersButton panel={search.filterPanel} active={hasPanelFilters} />}
     </div>
   </div>;
   const filters = <SearchPageFilters search={search} className={classes.sidebar}

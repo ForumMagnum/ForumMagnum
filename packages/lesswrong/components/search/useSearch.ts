@@ -30,6 +30,7 @@ export interface Search {
   setFilters: (patch: Partial<SearchFilterState>) => void;
   clearFilters: () => void;
   removeAuthor: (userId: string) => void;
+  removeTag: (tagId: string) => void;
   results: SearchResults;
   selectHit: (type: SearchIndexCollectionName, hit: SearchBarHit, position: number) => void;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -104,6 +105,10 @@ export function useSearch(presentation: 'page' | 'modal'): Search {
     clearFilters: () => setState(previous => ({...previous, kinds: [], filters: defaultSearchFilters})),
     removeAuthor: (userId: string) => {
       setFilters({authorIds: state.filters.authorIds.filter(id => id !== userId)});
+      inputRef.current?.focus();
+    },
+    removeTag: (tagId: string) => {
+      setFilters({tagIds: state.filters.tagIds.filter(id => id !== tagId)});
       inputRef.current?.focus();
     },
     results,
