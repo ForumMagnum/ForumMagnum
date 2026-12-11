@@ -403,6 +403,9 @@ export const libraryAtlasStyles = defineStyles("LibraryAtlasPage", (theme: Theme
       },
       "& .cell .lab": { position: "relative", zIndex: 1, pointerEvents: "none", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between" },
       "& .cell .t": title,
+      // The triple glow repainted on every frame drops the glide to 20–30 fps; while the cards move, two glows (one per
+      // blur) reach about as far at 60.
+      "& .morphing .cell .t": { textShadow: `0 0 3px ${black}, 0 0 8px ${black}` },
       "& .cell .au": author,
       "& .cell:hover .au": { opacity: 1 },
       // A section under the pointer shows its bright picture: its other cards darken over it, keeping their colours, and
