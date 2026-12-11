@@ -8,7 +8,6 @@ import { SearchPageNavigation, useSearchPageNavigation } from './useSearchPageNa
 import { SearchBarHit, SearchResults, hitKey, useSearchResults } from './useSearchResults';
 import { SearchPageState, searchPageStateToQuery } from './searchPageUrl';
 import { searchKindOfHit, searchKinds } from './SearchKindBar';
-import { SearchFilterPanel, searchFilterPanels } from './SearchPageFilters';
 
 const queryDebounceMs = 150;
 
@@ -22,9 +21,7 @@ function indexNameForKinds(kinds: SearchIndexCollectionName[]): string {
 export interface SearchFilterPanelState {
   id: string;
   open: boolean;
-  expanded: SearchFilterPanel[];
   toggleOpen: () => void;
-  toggle: (key: SearchFilterPanel) => void;
 }
 
 export interface Search {
@@ -44,19 +41,7 @@ export interface Search {
 function useFilterPanel(): SearchFilterPanelState {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [expanded, setExpanded] = useState<SearchFilterPanel[]>([...searchFilterPanels]);
-  return {
-    id,
-    open,
-    expanded,
-    toggleOpen: () => {
-      if (!open) setExpanded([...searchFilterPanels]);
-      setOpen(!open);
-    },
-    toggle: (key: SearchFilterPanel) => setExpanded(previous => previous.includes(key)
-      ? previous.filter(item => item !== key)
-      : [...previous, key]),
-  };
+  return {id, open, toggleOpen: () => setOpen(!open)};
 }
 
 export function useSearch(presentation: 'page' | 'modal'): Search {
