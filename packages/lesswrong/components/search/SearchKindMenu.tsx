@@ -77,8 +77,30 @@ const styles = defineStyles("SearchKindMenu", (theme: ThemeType) => ({
   },
   itemIcon: {width: 16, height: 16, flexShrink: 0, color: theme.palette.text.dim},
   itemLabel: {flex: 1},
-  check: {width: 16, height: 16, flexShrink: 0, color: theme.palette.primary.main},
+  checkbox: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: 14,
+    height: 14,
+    flexShrink: 0,
+    boxSizing: "border-box",
+    border: `1.5px solid ${theme.palette.greyAlpha(0.45)}`,
+    borderRadius: 2,
+  },
+  checkboxChecked: {
+    borderColor: theme.palette.primary.main,
+    backgroundColor: theme.palette.primary.main,
+  },
+  check: {width: 12, height: 12, color: theme.palette.text.alwaysWhite},
 }));
+
+const MenuCheckbox = ({checked}: {checked: boolean}) => {
+  const classes = useStyles(styles);
+  return <span aria-hidden="true" className={classNames(classes.checkbox, {[classes.checkboxChecked]: checked})}>
+    {checked && <CheckIcon className={classes.check} />}
+  </span>;
+};
 
 /** The kind chips folded into one button, for widths where the chips don't fit. */
 const SearchKindMenu = ({enabled, onToggle, onClear, className}: {
@@ -124,15 +146,15 @@ const SearchKindMenu = ({enabled, onToggle, onClear, className}: {
     </button>
     {open && <div id={menuId} className={classes.menu} role="group" aria-label="Search content kinds">
       <button type="button" role="checkbox" aria-checked={isAll} className={classes.item} onClick={onClear}>
+        <MenuCheckbox checked={isAll} />
         <GlobeAltIcon aria-hidden="true" className={classes.itemIcon} />
         <span className={classes.itemLabel}>All</span>
-        {isAll && <CheckIcon aria-hidden="true" className={classes.check} />}
       </button>
       {searchKinds.map(({type, label, Icon}) => <button key={type} type="button" role="checkbox"
         aria-checked={enabled.includes(type)} className={classes.item} onClick={() => onToggle(type)}>
+        <MenuCheckbox checked={enabled.includes(type)} />
         <Icon className={classes.itemIcon} />
         <span className={classes.itemLabel}>{label}</span>
-        {enabled.includes(type) && <CheckIcon aria-hidden="true" className={classes.check} />}
       </button>)}
     </div>}
   </div>;
