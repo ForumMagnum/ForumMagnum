@@ -85,3 +85,9 @@ export async function runGptZeroCheck(evaluationId: string, context: ResolverCon
     throw error;
   }
 }
+
+export async function runGptZeroCheckOnLatestEvaluation(documentId: string, context: ResolverContext) {
+  const [evaluation] = await context.repos.automatedContentEvaluations.getLatestEvaluationsForDocuments([documentId]);
+  if (!evaluation) return;
+  await runGptZeroCheck(evaluation._id, context);
+}

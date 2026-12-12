@@ -17,9 +17,11 @@ export interface AppealReason {
   commonMisunderstandings: CommonMisunderstanding[];
 }
 
+export const LLM_WRITTEN_REASON_ID = "llmWritten";
+
 export const APPEAL_REASONS: AppealReason[] = [
   {
-    id: "llmWritten",
+    id: LLM_WRITTEN_REASON_ID,
     label: "LLM-written or LLM-edited content",
     moderationTemplateNames: ["No LLM", "No LLM (autoreject)", "Potentially / Partially LLM"],
     policyLink: {

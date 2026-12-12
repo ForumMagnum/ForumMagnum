@@ -17,7 +17,7 @@ import { RevisionStorageType } from "../revisions/revisionSchemaTypes";
 import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField, getAllVotes, getCurrentUserVotes } from "@/lib/make_voteable";
 import { customBaseScoreReadAccess } from "./voting";
 import { CommentsViews } from "./views";
-import { getWithLoader } from "../../loaders";
+import { getWithCustomLoader, getWithLoader } from "../../loaders";
 import { getLlmFamilyBySlug } from "@/lib/languageModels/llmRegistry";
 
 function isCommentOnPost(data: Partial<DbComment> | CreateCommentDataInput | UpdateCommentDataInput) {
@@ -1376,19 +1376,9 @@ const schema = {
       outputType: "AutomatedContentEvaluation",
       canRead: ["sunshineRegiment", "admins"],
       resolver: async (comment, args, context) => {
-        const { AutomatedContentEvaluations, Revisions } = context;
-        const revisionIds = (await Revisions.find({
-          documentId: comment._id,
-          fieldName: "contents",
-        }, {
-          sort: { editedAt: -1 },
-        }, { _id: 1 }).fetch()).map(r => r._id);
-
-        return AutomatedContentEvaluations.findOne({
-          revisionId: { $in: revisionIds },
-        }, {
-          sort: { createdAt: -1 },
-        });
+        return await getWithCustomLoader(context, "latestAutomatedContentEvaluations", comment._id, (commentIds) =>
+          context.repos.automatedContentEvaluations.getLatestEvaluationsForDocuments(commentIds)
+        );
       }
     }
   },
