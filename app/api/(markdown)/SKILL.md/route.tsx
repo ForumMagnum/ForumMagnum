@@ -57,15 +57,24 @@ Reading posts:
  * /api/about
  * /api/faq
  * /api/contact
- * Add ?compact=1 on post route to omit some heavy media/math/table content
+ * Post and comment routes support ?content=full|excerpt|summary, and
+   ?max_chars=n with ?offset=n to read a long post in parts
 Post comments:
  * /api/post/[id]/comments
  * /api/post/[id]/comments/[commentId]
- * comments route supports ?sort=top|new|old, ?limit=n, ?includeReactionUsers=1
+ * comments route supports ?sort=top|new|old, ?limit=n (max 200), ?offset=n
+   (to page through threads) and ?content=full|excerpt
 Reading tags:
  * /api/tag/[slug]
+ * supports ?top_posts=n, and ?offset=n to continue long wiki text
 Reading users:
  * /api/user/[slug]
+ * supports ?top_posts=n, ?recent_posts=n and ?recent_comments=n
+Links inside posts, comments, users and tags point at the site's normal page
+URLs; fetch them with the Accept header or ?format=markdown described above.
+The same reading is also available as MCP tools at
+${urlPrefix}/api/mcp?agent=[a name for your agent], which needs no sign-in
+for reading.
 Reading sequences:
  * /api/sequence/[id]
  * /api/sequence/[id]/post/[postId]

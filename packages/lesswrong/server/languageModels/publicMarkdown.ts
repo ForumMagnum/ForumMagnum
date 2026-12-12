@@ -1,20 +1,32 @@
+import type { ForumTypeString } from "@/lib/instanceSettings";
 import { siteUrlSetting } from "@/lib/instanceSettings";
 import { getMarkdownPathname } from "@/lib/routeChecks/markdownVersionRoutes";
-import { combineUrls } from "@/lib/vulcan-lib/utils";
+import { classifyHost } from "@/lib/routeUtil";
+import { combineUrls, getSiteUrl } from "@/lib/vulcan-lib/utils";
 
 const MAX_PAGE_CHARACTERS = 60_000;
-const FORUM_HOSTNAMES = ["lesswrong.com", "alignmentforum.org"];
 
-export function getPublicMarkdownPath(urlOrPath: string): string | null {
-  const siteUrl = new URL(siteUrlSetting.get("LessWrong"));
-  let url: URL;
+function parseOurUrl(urlOrPath: string, forumType: ForumTypeString): URL | null {
+  const siteUrl = new URL(getSiteUrl(forumType));
+  const hasScheme = /^[a-z]+:\/\//i.test(urlOrPath);
+  const withScheme = hasScheme || urlOrPath.startsWith("/") ? urlOrPath : `https://${urlOrPath}`;
   try {
-    url = new URL(urlOrPath, siteUrl);
+    const url = new URL(withScheme, siteUrl);
+    const isOurs = url.host === siteUrl.host || classifyHost(url.host) !== "offsite";
+    return isOurs ? url : null;
   } catch {
     return null;
   }
-  const isForumHostname = FORUM_HOSTNAMES.some(hostname => url.hostname === hostname || url.hostname.endsWith(`.${hostname}`));
-  if (url.hostname !== siteUrl.hostname && !isForumHostname) {
+}
+
+/**
+ * The markdown API path for a LessWrong, Alignment Forum or mirror URL (with or
+ * without its scheme), or for a site-relative path. Null if the URL is
+ * someone else's or has no markdown version.
+ */
+export function getPublicMarkdownPath(urlOrPath: string, forumType: ForumTypeString): string | null {
+  const url = parseOurUrl(urlOrPath.trim(), forumType);
+  if (!url) {
     return null;
   }
   if (url.pathname.startsWith("/api/")) {

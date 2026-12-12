@@ -1,5 +1,6 @@
 import { gateway, tool, type ToolSet } from "ai";
 import { z } from "zod";
+import type { ForumTypeString } from "@/lib/instanceSettings";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 import { asyncFilter } from "@/lib/utils/asyncUtils";
@@ -7,9 +8,20 @@ import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { getEmbeddingsFromApi as getPostSearchEmbeddings } from "@/server/embeddings";
 import { getEmbeddingsFromApi as getCommentSearchEmbeddings } from "@/server/voyage/client";
 import { commentIsPubliclyVisible, postIsPubliclyVisible } from "@/server/permissions/accessFilters";
+import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
+import type { AgentApiInvocation, AgentApiOperation } from "@/server/agentApi/operation";
+import { parseItemReference } from "@/server/agentApi/itemReferences";
+import { fetchOperation } from "@/server/agentApi/fetchOperation";
+import { getCommentsOperation } from "@/server/agentApi/getCommentsOperation";
+import { getUserOperation } from "@/server/agentApi/getUserOperation";
+import { getTagOperation } from "@/server/agentApi/getTagOperation";
 import { fetchPublicMarkdown, getPublicMarkdownPath } from "./publicMarkdown";
 
 const SEMANTIC_SEARCH_RESULT_LIMIT = 10;
+const POST_TOP_COMMENTS = 20;
+/** The most characters one read gives the model. A post's top comments take their share out of it. */
+const READ_CHARS = 60_000;
+const POST_TOP_COMMENTS_CHARS = 15_000;
 const COMMENT_SNIPPET_CHARACTERS = 300;
 
 const searchLessWrongInputSchema = z.object({
@@ -44,7 +56,7 @@ export function getLlmTools(context: ResolverContext): ToolSet {
     readLessWrong: tool({
       description: "Read a LessWrong page as Markdown: a post, comment, wiki page or sequence. Takes a LessWrong URL or path. Use this rather than browserbase_fetch for LessWrong pages.",
       inputSchema: readLessWrongInputSchema,
-      execute: readLessWrong,
+      execute: (input) => readLessWrong(input, context.forumType),
     }),
   };
 }
@@ -65,12 +77,47 @@ async function semanticSearchLessWrong({ query, type }: z.infer<typeof semanticS
   return await semanticSearchComments(query, context);
 }
 
-async function readLessWrong({ url }: z.infer<typeof readLessWrongInputSchema>): Promise<string> {
-  const markdownPath = getPublicMarkdownPath(url);
-  if (!markdownPath) {
-    throw new Error(`There is no Markdown version of ${url}`);
+async function readWithOperation(operation: AgentApiOperation, input: Record<string, unknown>, charBudget: number, forumType: ForumTypeString): Promise<string> {
+  const invocation: AgentApiInvocation = {
+    context: createAnonymousContext({ forumType }),
+    charBudget,
+    transport: "onSiteModel",
+    signedIn: false,
+    agentId: null,
+  };
+  const outcome = await operation.execute(input, invocation);
+  if (outcome.status === "error") {
+    throw new Error(outcome.text);
   }
-  return await fetchPublicMarkdown(markdownPath);
+  return outcome.text;
+}
+
+/** Pages that the agent API's tools don't cover yet are read through the markdown API. */
+async function readLessWrong({ url }: z.infer<typeof readLessWrongInputSchema>, forumType: ForumTypeString): Promise<string> {
+  const reference = parseItemReference(url, forumType);
+  switch (reference.kind) {
+    case "post": {
+      const [post, topComments] = await Promise.all([
+        readWithOperation(fetchOperation, { items: [url], content: "full" }, READ_CHARS - POST_TOP_COMMENTS_CHARS, forumType),
+        readWithOperation(getCommentsOperation, { post: url, sort: "top", limit: POST_TOP_COMMENTS, content: "excerpt" }, POST_TOP_COMMENTS_CHARS, forumType),
+      ]);
+      return `${post}\n\n${topComments}`;
+    }
+    case "comment":
+    case "postOrComment":
+      return await readWithOperation(fetchOperation, { items: [url], content: "full" }, READ_CHARS, forumType);
+    case "user":
+      return await readWithOperation(getUserOperation, { user: url }, READ_CHARS, forumType);
+    case "tag":
+      return await readWithOperation(getTagOperation, { tag: url }, READ_CHARS, forumType);
+    case "invalid": {
+      const markdownPath = getPublicMarkdownPath(url, forumType);
+      if (!markdownPath) {
+        throw new Error(`There is no Markdown version of ${url}`);
+      }
+      return await fetchPublicMarkdown(markdownPath);
+    }
+  }
 }
 
 async function semanticSearchPosts(query: string, context: ResolverContext): Promise<string> {

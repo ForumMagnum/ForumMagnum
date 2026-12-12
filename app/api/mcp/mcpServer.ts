@@ -4,6 +4,8 @@ import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { z } from "zod";
 import { validateAccessToken, OAuthError } from "@/server/oauth/oauthProvider";
 import { computeContextFromUser } from "@/server/vulcan-lib/apollo-server/context";
+import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
+import { combineUrls, getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { runQuery } from "@/server/vulcan-lib/query";
 import Users from "@/server/collections/users/collection";
 import { insertCollabCommentThread } from "../agent/collabCommentThreads";
@@ -15,6 +17,7 @@ import { getLiveDraftMarkdown } from "../(markdown)/editorMarkdownUtils";
 import { getHocuspocusToken } from "../agent/getHocuspocusToken";
 import { deriveAgentAuthor } from "../agent/editorAgentUtil";
 import { gql } from "@/lib/generated/gql-codegen";
+import { agentApiOperations } from "@/server/agentApi/operations";
 import {
   commentOnDraftToolSchema,
   deleteBlockToolSchema,
@@ -45,6 +48,25 @@ const TOOL_REQUIRED_SCOPES: Record<string, string[]> = {
   replace_widget: [REQUIRED_SCOPE],
   delete_block: [REQUIRED_SCOPE],
   insert_block: [REQUIRED_SCOPE],
+};
+
+/** Tools that act as the signed-in user. Every other tool reads public content and needs no sign-in. */
+function toolRequiresSignIn(toolName: string): boolean {
+  return Object.hasOwn(TOOL_REQUIRED_SCOPES, toolName);
+}
+
+/** MCP clients reject or truncate large tool results. */
+const MCP_RESPONSE_CHARS = 100_000;
+
+interface McpCaller {
+  signedIn: boolean
+  agentId: string
+}
+
+const publicReadAnnotations = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  openWorldHint: false,
 };
 
 function getBearerToken(authInfo: AuthInfo | undefined): string {
@@ -81,12 +103,17 @@ function toolError(message: string) {
   };
 }
 
+function serverInstructions(forumType: ForumTypeString): string {
+  const siteUrl = getSiteUrl(forumType);
+  return `Front page and latest posts, sequences and collections aren't tools yet: read them as markdown from the API documented at ${combineUrls(siteUrl, "/api/SKILL.md")}.`;
+}
+
 /**
  * Creates a fresh McpServer instance with all tools registered.
  * A new instance is needed per-request because McpServer.connect()
  * takes ownership of the transport and replaces its callbacks.
  */
-function createMcpServer(forumType: ForumTypeString): McpServer {
+function createMcpServer(forumType: ForumTypeString, caller: McpCaller): McpServer {
   const server = new McpServer(
     {
       name: "LessWrong",
@@ -96,12 +123,38 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
       capabilities: {
         tools: {},
       },
+      instructions: serverInstructions(forumType),
     },
   );
+
+  for (const operation of agentApiOperations) {
+    server.registerTool(
+      operation.name,
+      {
+        title: operation.title,
+        description: operation.description,
+        inputSchema: operation.inputSchema,
+        annotations: publicReadAnnotations,
+      },
+      async (args) => {
+        const outcome = await operation.execute(args, {
+          context: createAnonymousContext({ forumType }),
+          charBudget: MCP_RESPONSE_CHARS,
+          transport: "mcp",
+          ...caller,
+        });
+        return {
+          content: [{ type: "text" as const, text: outcome.text }],
+          isError: outcome.status === "error",
+        };
+      },
+    );
+  }
 
   server.registerTool(
     "read_post",
     {
+      title: "Read your post draft",
       description: "Read the content of a LessWrong post draft in markdown format. Returns the post title and body as agent-friendly markdown.",
       inputSchema: {
         postId: z.string().describe("The ID of the post to read"),
@@ -109,8 +162,9 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
         version: z.string().optional().describe("Content version to load, defaults to 'draft'"),
       },
       annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
         openWorldHint: false,
-        readOnlyHint: true
       },
     },
     async (args, extra) => {
@@ -151,11 +205,13 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
   server.registerTool(
     "comment_on_draft",
     {
+      title: "Comment on your post draft",
       description: "Add a Google Docs-style comment to a post draft. If a quote is provided, the comment will be attached to the matching quoted text. If no quote is provided, the comment will be top-level. Both the quote and comment should be in markdown.",
       inputSchema: commentOnDraftToolSchema.shape,
       annotations: {
-        openWorldHint: false,
+        readOnlyHint: false,
         destructiveHint: false,
+        openWorldHint: false,
       },
     },
     async (args, extra) => {
@@ -186,11 +242,13 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
   server.registerTool(
     "replace_text",
     {
+      title: "Replace text in your post draft",
       description: "Replace text inside a post draft. The quote and replacement should be in markdown. Mode 'suggest' creates a tracked suggestion visible in the editor; mode 'edit' applies immediately.",
       inputSchema: replaceTextToolSchema.shape,
       annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
         openWorldHint: false,
-        destructiveHint: false,
       },
     },
     async (args, extra) => {
@@ -219,11 +277,13 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
   server.registerTool(
     "replace_widget",
     {
+      title: "Replace a widget in your post draft",
       description: "Replace the HTML/JS content of an existing widget block in a post draft by widget ID. You can provide either full replacement content or a unified diff patch.",
       inputSchema: replaceWidgetToolSchema.shape,
       annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
         openWorldHint: false,
-        destructiveHint: false,
       },
     },
     async (args, extra) => {
@@ -258,11 +318,13 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
   server.registerTool(
     "delete_block",
     {
+      title: "Delete a block from your post draft",
       description: "Delete a block from a post draft by matching the start of its markdown. Mode 'suggest' creates a deletion suggestion; mode 'edit' deletes immediately.",
       inputSchema: deleteBlockToolSchema.shape,
       annotations: {
-        openWorldHint: false,
+        readOnlyHint: false,
         destructiveHint: true,
+        openWorldHint: false,
       },
     },
     async (args, extra) => {
@@ -288,11 +350,13 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
   server.registerTool(
     "insert_block",
     {
+      title: "Insert blocks into your post draft",
       description: "Insert new blocks of text into a post draft. The location specifies where to insert relative to existing content. The markdown parameter is the content to insert.",
       inputSchema: insertBlockToolSchema.shape,
       annotations: {
-        openWorldHint: false,
+        readOnlyHint: false,
         destructiveHint: false,
+        openWorldHint: false,
       },
     },
     async (args, extra) => {
@@ -321,4 +385,4 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
   return server;
 }
 
-export { createMcpServer };
+export { createMcpServer, toolRequiresSignIn };

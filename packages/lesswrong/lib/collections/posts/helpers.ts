@@ -405,7 +405,7 @@ export const postCanDelete = (currentUser: UsersCurrent|null, post: PostsBase): 
   return (userOwns(currentUser, post) || isPostGroupOrganizer) && !!post.draft
 }
 
-export const postGetKarma = (post: PostsBase|DbPost, forumType: ForumTypeString): number => {
+export const postGetKarma = (post: { baseScore: number, afBaseScore: number | null }, forumType: ForumTypeString): number => {
   const baseScore = forumType === 'AlignmentForum' ? post.afBaseScore : post.baseScore
   return baseScore || 0
 }
