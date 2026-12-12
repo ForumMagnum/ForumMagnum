@@ -30,6 +30,7 @@ import { PrivateMessagesEmail } from './emailComponents/PrivateMessagesEmail';
 import { EventUpdatedEmail } from './emailComponents/EventUpdatedEmail';
 import { EmailUsernameByID } from './emailComponents/EmailUsernameByID';
 import { EmailContextType } from './emailComponents/emailContext';
+import { markEmbeddedHtml } from './emails/emailTailwind';
 
 interface ServerNotificationType {
   name: string,
@@ -741,7 +742,7 @@ export const NewCommentOnDraftNotification = createServerNotificationType({
         return <div key={i}>
           <div><EmailUsernameByID userID={notification.extraData?.senderUserID} fallbackName={notification.extraData?.senderDisplayName} emailContext={emailContext}/> commented on <a href={postLink}>{postsById[postIds[i]]?.title}</a>:</div>
           <div>
-            <blockquote dangerouslySetInnerHTML={{__html: notification.extraData?.commentHtml}}/>
+            <blockquote dangerouslySetInnerHTML={{__html: markEmbeddedHtml(notification.extraData?.commentHtml ?? "")}}/>
           </div>
         </div>
       })}

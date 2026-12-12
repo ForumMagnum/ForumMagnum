@@ -1,4 +1,5 @@
 import "@/components/momentjs";
+import "@/themes/tailwind.css";
 
 import React, { Suspense } from "react";
 import ClientAppGenerator from "@/components/layout/ClientAppGenerator";
