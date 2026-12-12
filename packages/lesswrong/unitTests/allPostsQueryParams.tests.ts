@@ -104,8 +104,12 @@ describe('getAllPostsRedirectUrl', () => {
     expect(getAllPostsRedirectUrl({ after: "2018-01-01", before: "2019-01-01", limit: "100", timeframe: "allTime" }, null)).toBeNull();
   });
 
+  it('does not redirect just to reorder the parameters', () => {
+    expect(getAllPostsRedirectUrl({ timeframe: "allTime", sortedBy: "new" }, null)).toBeNull();
+  });
+
   it('redirects to the canonical form', () => {
-    expect(getAllPostsRedirectUrl({ timeframe: "allTime", filter: "curated" }, null)).toBe("/allPosts?filter=curated&timeframe=allTime");
+    expect(getAllPostsRedirectUrl({ timeframe: "allTime", filter: "all", sortedBy: "new" }, null)).toBe("/allPosts?sortedBy=new&timeframe=allTime");
     expect(getAllPostsRedirectUrl({ filter: "all" }, null)).toBe("/allPosts");
     expect(getAllPostsRedirectUrl({ filter: "asdf", sortedBy: "top" }, null)).toBe("/allPosts?sortedBy=top");
     expect(getAllPostsRedirectUrl({ sortedBy: ["top", "new"] }, null)).toBe("/allPosts");
