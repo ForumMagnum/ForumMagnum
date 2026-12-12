@@ -6,7 +6,7 @@ import { recomputeDenormalizedValues } from '../scripts/recomputeDenormalized';
 // comment rows that no longer exist (2022) and an older top-level count bug
 // (until 2025-05), and afCommentCount was never recounted.
 //
-// npm run repl -- dev "packages/lesswrong/server/manualMigrations/migrationUtils.ts" 'runMigration("recountPostCommentCounts")'
+// npm run repl -- dev lw "packages/lesswrong/server/manualMigrations/2026-12-10-recountPostCommentCounts.ts"
 export default registerMigration({
   name: "recountPostCommentCounts",
   dateWritten: "2026-12-10",

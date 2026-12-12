@@ -3,8 +3,8 @@
 // and are named "YYYY-MM-DD-migrationDescription.js", with the date when the
 // script was written.
 
-// To run a migration, run:
-//   npm run repl -- dev "packages/lesswrong/server/manualMigrations/migrationUtils.ts" 'runMigration("migrationName")'
+// To run a migration, run its file, whose default export is the runner:
+//   npm run repl -- dev lw "packages/lesswrong/server/manualMigrations/YYYY-MM-DD-migrationName.ts"
 // Replace "dev" with the environment (dev, prod, local) you want to migrate.
 // You do not need to have a server running.
 
