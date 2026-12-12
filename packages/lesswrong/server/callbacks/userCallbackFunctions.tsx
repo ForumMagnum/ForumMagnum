@@ -2,8 +2,9 @@ import type { ForumTypeString } from '@/lib/instanceSettings';
 import React from "react";
 import Users from "@/server/collections/users/collection";
 import { isAnyTest } from "@/lib/executionEnvironment";
-import { forumTitleSetting, recombeeEnabledSetting } from '@/lib/instanceSettings';
-import { encodeIntlError } from "@/lib/vulcan-lib/utils";
+import { forumTitleSetting, recombeeEnabledSetting, siteThemeSetting } from '@/lib/instanceSettings';
+import { encodeIntlError, getSiteUrl } from "@/lib/vulcan-lib/utils";
+import { ConfirmEmailBody } from "../osai/ConfirmEmailBody";
 import { userIsAdminOrMod, userOwns } from "@/lib/vulcan-users/permissions";
 import { userFindOneByEmail } from "../commonQueries";
 import { changesAllowedSetting, forumTeamUserId, sinceDaysAgoSetting, welcomeEmailPostId } from "../databaseSettings";
@@ -125,6 +126,16 @@ export const welcomeMessageDelayer = new EventDebouncer({
 
 async function sendVerificationEmail(user: DbUser, forumType: ForumTypeString) {
   const verifyEmailLink = await emailTokenTypesByName.verifyEmail.generateLink(user._id, forumType);
+  if (siteThemeSetting.get(forumType) === 'osai') {
+    await wrapAndSendEmail({
+      forumType,
+      user,
+      force: true,
+      subject: "Confirm your email",
+      body: () => <ConfirmEmailBody confirmUrl={verifyEmailLink} siteUrl={getSiteUrl(forumType)} />,
+    });
+    return;
+  }
   await wrapAndSendEmail({
     forumType,
     user,

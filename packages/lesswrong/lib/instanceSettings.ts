@@ -314,6 +314,8 @@ export const homeIntroSetting = new PublicInstanceSetting<{
 } | null>('homeIntro', null, "optional");
 // The organisation's main website, without a trailing slash. Adds its links to
 // the OSAI header and its bills and action links beside the home page posts.
+// The post where new members introduce themselves (components/osai/EmailVerified.tsx).
+export const welcomePostPathSetting = new PublicInstanceSetting<string | null>('welcomePostPath', null, "optional");
 export const mainSiteUrlSetting = new PublicInstanceSetting<string | null>('mainSiteUrl', null, "optional");
 // Audio narration of posts (ElevenLabs voices, podcast feeds) and its
 // settings. Off where no narration service is set up.
