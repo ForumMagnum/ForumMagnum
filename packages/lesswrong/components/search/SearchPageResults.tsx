@@ -137,7 +137,7 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
           />)}
         </div>
         <div ref={sentinel} />
-        {state.t === 'Loading' && <div className={classes.status} role="status">Loading results…</div>}
+        {state.t === 'Loading' && !state.quiet && <div className={classes.status} role="status">Loading results…</div>}
         {state.t === 'Failed' && <div className={classes.status} role="status">
           Could not load results. <button type="button" onClick={loadMore}>Try again</button>
         </div>}

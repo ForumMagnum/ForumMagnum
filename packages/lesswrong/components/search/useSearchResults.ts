@@ -32,7 +32,8 @@ interface Shown {
 }
 
 type Idle = {t: "Idle"};
-type Loading = {t: "Loading"} & Shown;
+/** quiet: the search the page opens with on an empty field, shown without "Loading results…". */
+type Loading = {t: "Loading", quiet: boolean} & Shown;
 type Loaded = {t: "Loaded", hasMore: boolean} & Shown;
 type Failed = {t: "Failed", reason: string} & Shown;
 export type SearchResultsState = Idle | Loading | Loaded | Failed;
@@ -62,10 +63,10 @@ function reduceSearchResults(state: SearchResultsState, msg: SearchResultsMsg): 
   switch (msg.t) {
     case "Start":
       if ((state.t === "Loading" || state.t === "Loaded") && isSameRequest(state.search, msg.search)) return state;
-      return {t: "Loading", search: msg.search, hits: [], nextPage: 0};
+      return {t: "Loading", quiet: state.t === "Idle" && !msg.search.request.query, search: msg.search, hits: [], nextPage: 0};
     case "LoadMore":
       if (state.t === "Failed" || (state.t === "Loaded" && state.hasMore)) {
-        return {t: "Loading", search: state.search, hits: state.hits, nextPage: state.nextPage};
+        return {t: "Loading", quiet: false, search: state.search, hits: state.hits, nextPage: state.nextPage};
       }
       return state;
     case "PageLoaded": {
