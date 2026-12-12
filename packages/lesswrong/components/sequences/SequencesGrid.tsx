@@ -1,5 +1,5 @@
 import React from 'react';
-import { legacyBreakpoints } from '../../lib/utils/theme';
+import { breakpoints } from '@/lib/breakpoints';
 import SequencesGridItem from "./SequencesGridItem";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
@@ -13,7 +13,7 @@ export const styles = defineStyles("SequencesGrid", (theme: ThemeType) => ({
     gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
     gap: "10px",
 
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       gridTemplateColumns: "1fr",
       maxWidth: "max-content",
       margin: "0 auto",

@@ -15,7 +15,7 @@ const schema = {
       canRead: ["guests"],
     },
   },
-  /** Whose request it was that the audio was generated for. Null if they weren't logged in. */
+  /** Whose request it was that the audio was generated for. Null if they weren't logged in, and for audio that was generated for a podcast episode. */
   userId: {
     database: {
       type: "VARCHAR(27)",

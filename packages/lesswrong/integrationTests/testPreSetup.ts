@@ -1,5 +1,5 @@
 import 'regenerator-runtime/runtime';
-import { filterConsoleLogSpam } from '../lib/consoleFilters';
+import { filterConsoleLogSpam, removeNodeLocalStorageGlobal } from '../lib/consoleFilters';
 import { AbortSignal } from "node-abort-controller";
 
 function ensurePgUrlIsTemporaryTestServer(): void {
@@ -13,7 +13,10 @@ function ensurePgUrlIsTemporaryTestServer(): void {
 global.AbortSignal = AbortSignal as AnyBecauseHard;
 
 process.env.BROWSERSLIST_IGNORE_OLD_DATA = "1";
+// Has @vercel/functions use its in-memory cache without warning that Vercel's Runtime Cache is unavailable.
+process.env.RUNTIME_CACHE_DISABLE_BUILD_CACHE = "true";
 
 ensurePgUrlIsTemporaryTestServer();
 
 filterConsoleLogSpam();
+removeNodeLocalStorageGlobal();

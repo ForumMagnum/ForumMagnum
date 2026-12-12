@@ -16,6 +16,7 @@ import ReadHistoryTab from "./ReadHistoryTab";
 import VoteHistoryTab from "./VoteHistoryTab";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 type TabType = 'bookmarks' | 'readhistory' | 'votehistory';
 
@@ -25,7 +26,7 @@ const styles = defineStyles("BookmarksPage", (theme: ThemeType) => ({
     fontFamily: theme.palette.fonts.serifStack,
     marginTop: 0,
     marginBottom: 20,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 20,
       marginBottom: 10,
     }
@@ -35,7 +36,7 @@ const styles = defineStyles("BookmarksPage", (theme: ThemeType) => ({
   },
   tab: {
     fontSize: 14,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: 13,
     }
   }

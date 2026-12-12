@@ -524,9 +524,15 @@ const accessFilters = {
   ModerationTemplates: allowAccess,
   ModeratorActions: allowAccess,
   MultiDocuments: multiDocumentCheckAccess,
+  NarrationEpisodeChapters: denyAll,
+  NarrationEpisodeLegacyGuids: denyAll,
+  NarrationEpisodes: denyAll,
   NarrationImageDescriptions: denyAll,
+  // Only reached through the post that it's a recording of
+  NarrationRecordings: allowAccess,
   // These are only reached through the narration resolvers, which check that
   // what's narrated is something that the current user can have narrated
+  NarrationRecordingAlignments: allowAccess,
   NarrationScripts: allowAccess,
   NarrationSegmentAudios: allowAccess,
   NarrationSegments: allowAccess,
@@ -559,6 +565,7 @@ const accessFilters = {
   ReviewVotes: reviewVoteCheckAccess,
   ReviewWinnerArts: allowAccess,
   ReviewWinners: allowAccess,
+  RevisionOriginalContents: allowAccess,
   Revisions: revisionCheckAccess,
   RSSFeeds: allowAccess,
   SandboxBaselineSnapshots: denyAll,

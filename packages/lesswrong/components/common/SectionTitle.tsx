@@ -5,6 +5,7 @@ import { slugify } from '@/lib/utils/slugify';
 import { Typography } from "./Typography";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const sectionTitleStyle = (theme: ThemeType) => ({
   margin: 0,
@@ -29,7 +30,7 @@ const styles = defineStyles('SectionTitle', (theme: ThemeType) => ({
   title: sectionTitleStyle(theme),
   children: {
     ...theme.typography.commentStyle,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginRight: 8,
       marginLeft: 16,
     },

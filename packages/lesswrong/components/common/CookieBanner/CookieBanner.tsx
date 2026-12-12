@@ -8,6 +8,7 @@ import CookieDialog from "./CookieDialog";
 import { Typography } from "../Typography";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("CookieBanner", (theme: ThemeType) => ({
   bannerContainer: {
@@ -22,10 +23,10 @@ const styles = defineStyles("CookieBanner", (theme: ThemeType) => ({
     flexDirection: "row",
     justifyContent: "center",
     padding: "16px",
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       padding: "16px",
     },
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       padding: 14,
       flexDirection: "column",
       display: "grid",
@@ -49,7 +50,7 @@ const styles = defineStyles("CookieBanner", (theme: ThemeType) => ({
     marginTop: 0,
     alignItems: "flex-end",
     marginLeft: 24,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       marginTop: 12,
       marginLeft: 0,
     },
@@ -61,7 +62,7 @@ const styles = defineStyles("CookieBanner", (theme: ThemeType) => ({
     fontSize: 14,
     marginRight: 6,
     boxShadow: "none",
-    [theme.breakpoints.up("sm")]: {
+    [breakpoints.up("sm")]: {
       marginBottom: 0,
     },
   },

@@ -25,6 +25,7 @@ import { ReplyConfig } from "./UltraFeedCommentItem";
 import { UltraFeedEventCreateMutation } from "./ultraFeedMutations";
 import UltraFeedScoreBreakdown from "./UltraFeedScoreBreakdown";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
   root: {
@@ -41,7 +42,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
       textDecoration: "none",
       color: `${theme.palette.linkHover.dim} !important`,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...theme.typography.ultraFeedMobileStyle,
     },
   },
@@ -51,7 +52,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     alignItems: "center",
     marginLeft: -5,
     columnGap: 14,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       columnGap: 18,
     },
   },
@@ -84,7 +85,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
       width: 17,
       position: "relative",
       top: 1,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         height: 20,
         width: 20,
       },
@@ -113,7 +114,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     color: theme.palette.grey[1000],
   },
   replyCount: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: 17,
     },
   },
@@ -205,14 +206,14 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     margin: '0 7px !important',
     lineHeight: '24px !important',
     verticalAlign: 'middle !important',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: '17px !important',
       margin: '0 7px !important',
       lineHeight: '24px !important',
     }
   },
   hideSecondaryScoreOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none !important',
     }
   },
@@ -221,7 +222,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     margin: '0 7px !important',
     lineHeight: '24px !important',
     verticalAlign: 'middle !important',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: '17px !important',
       margin: '0 7px !important',
       lineHeight: '24px !important',

@@ -111,6 +111,7 @@ const CommentBody = ({comment, commentBodyRef, collapsed, truncated, postPage, v
       nofollow={(comment.user?.karma || 0) < nofollowKarmaThreshold.get(forumType)}
       replacedSubstrings={highlights}
       contentStyleType={contentType}
+      justified
     />
   </ContentStyles>
 

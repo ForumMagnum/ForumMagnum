@@ -2,6 +2,7 @@ import React from 'react';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import FeedItemWrapper from './FeedItemWrapper';
 import SuggestedFeedSubscriptions from '../subscriptions/SuggestedFeedSubscriptions';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('UltraFeedSuggestedUsersItem', (theme: ThemeType) => ({
   root: {
@@ -25,7 +26,7 @@ const styles = defineStyles('UltraFeedSuggestedUsersItem', (theme: ThemeType) =>
       lineHeight: '16px',
       color: theme.palette.grey[600],
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       borderTop: 'none',
       paddingLeft: 12,
       paddingRight: 12,

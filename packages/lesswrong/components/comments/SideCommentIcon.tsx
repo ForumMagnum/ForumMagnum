@@ -19,6 +19,7 @@ import LWPopper from "../common/LWPopper";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import CommentWithReplies from "./CommentWithReplies";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SideCommentIcon", (theme: ThemeType) => ({
   sideCommentIconWrapper: {
@@ -75,7 +76,7 @@ const styles = defineStyles("SideCommentIcon", (theme: ThemeType) => ({
   },
   desktopIcon: {
     display: "none",
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: "block",
     },
   },

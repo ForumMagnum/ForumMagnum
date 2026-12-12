@@ -12,6 +12,7 @@ import { SideItem } from "../contents/SideItems";
 import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const lowOpacity = .4;
 const highOpacity = .85;
@@ -45,7 +46,7 @@ const styles = defineStyles("GlossarySidebar", (theme: ThemeType) => ({
     textTransform: 'capitalize',
   },
   glossaryContainer: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
     padding: 12,
@@ -86,7 +87,7 @@ const styles = defineStyles("GlossarySidebar", (theme: ThemeType) => ({
     height: 'var(--sidebar-column-remaining-height)',
   },
   displayedHeightGlossaryContainer: {
-    [sidenotesHiddenBreakpoint(theme)]: {
+    [sidenotesHiddenBreakpoint]: {
       display: "none",
     },
     paddingTop: 30,

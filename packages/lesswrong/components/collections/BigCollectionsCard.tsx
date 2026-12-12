@@ -7,13 +7,14 @@ import UsersName from "../users/UsersName";
 import { Typography } from "../common/Typography";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("BigCollectionsCard", (theme: ThemeType) => ({
   root: {
     width:"100%",
     background: theme.palette.panelBackground.default,
     marginBottom: 12,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       maxWidth: 347,
       marginRight: 12,
     },
@@ -27,7 +28,7 @@ const styles = defineStyles("BigCollectionsCard", (theme: ThemeType) => ({
     height:318,
     flexWrap: "wrap",
     justifyContent: "space-between",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       height: "auto",
     },
   },
@@ -38,7 +39,7 @@ const styles = defineStyles("BigCollectionsCard", (theme: ThemeType) => ({
     maxWidth: 307,
     borderTop: `solid 4px ${theme.palette.text.maxIntensity}`, // This color gets overwritten by a content-specific color from the database
     paddingTop: 8,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: 0,
     }
   },
@@ -52,7 +53,7 @@ const styles = defineStyles("BigCollectionsCard", (theme: ThemeType) => ({
   media: {
     height:271,
     width:326,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%",
       maxWidth: 326,
       height: 90,
@@ -61,7 +62,7 @@ const styles = defineStyles("BigCollectionsCard", (theme: ThemeType) => ({
     },
     '& img': {
       width:326,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         width: "100%",
         maxWidth: 326,
       }

@@ -7,6 +7,7 @@ import { useTracking } from "../../lib/analyticsEvents";
 import BookAnimation from "./BookAnimation";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const contentMaxWidth = "1050px"
 const lw = () => {return (<span style={{fontVariant: "small-caps"}}>LessWrong</span>)}
@@ -32,7 +33,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
     marginLeft: 'auto',
     marginRight: 'auto',
     '--book-animation-left-offset': '75px',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       width: '100%',
       maxWidth: '675px',
       marginBottom: 75
@@ -129,7 +130,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
       opacity: 0.8
     },
     
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: 175,
     },
   },
@@ -233,7 +234,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
     marginRight: 16,
     color: theme.palette.text.dim60,
   },
-  [theme.breakpoints.down('xs')]: {
+  [breakpoints.down('xs')]: {
     bookContentContainer: {
       display: 'none'
     },
@@ -301,7 +302,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
     }
   },
 
-  [theme.breakpoints.down('md')]: {
+  [breakpoints.down('md')]: {
   },
 }), { allowNonThemeColors: true })
 

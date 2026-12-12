@@ -8,6 +8,7 @@ import ForumDropdown from "../common/ForumDropdown";
 import { useCurrentTime } from "@/lib/utils/timeUtil";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PostsListViewToggle", (theme: ThemeType) => ({
   root: {
@@ -26,7 +27,7 @@ const styles = defineStyles("PostsListViewToggle", (theme: ThemeType) => ({
     fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 11,
     fontWeight: 600,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },

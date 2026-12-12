@@ -37,6 +37,9 @@ const styles = defineStyles('ModerationSidebarSection', (theme: ThemeType) => ({
   fillsAvailableSpace: {
     flex: '1 1 0',
   },
+  hidden: {
+    display: 'none',
+  },
 }));
 
 const ModerationSidebarSection = ({
@@ -45,12 +48,14 @@ const ModerationSidebarSection = ({
   fillsAvailableSpace = false,
   sharesAvailableSpace = false,
   withDivider = true,
+  hidden = false,
 }: {
   header: React.ReactNode;
   children?: React.ReactNode;
   fillsAvailableSpace?: boolean;
   sharesAvailableSpace?: boolean;
   withDivider?: boolean;
+  hidden?: boolean;
 }) => {
   const classes = useStyles(styles);
 
@@ -59,6 +64,7 @@ const ModerationSidebarSection = ({
       className={classNames(classes.root, {
         [classes.withDivider]: withDivider,
         [classes.fillsAvailableSpace]: fillsAvailableSpace,
+        [classes.hidden]: hidden,
       })}
       data-moderation-sidebar-section="true"
       data-moderation-sidebar-fills-space={fillsAvailableSpace ? 'true' : undefined}

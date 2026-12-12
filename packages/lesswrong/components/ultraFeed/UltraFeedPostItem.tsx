@@ -34,6 +34,7 @@ import TruncatedAuthorsList from "../posts/TruncatedAuthorsList";
 import { RecombeeRecommendationsContextWrapper } from "../recommendations/RecombeeRecommendationsContextWrapper";
 import { useUltraFeedContext } from "./UltraFeedContextProvider";
 import { Link } from "@/lib/reactRouterWrapper";
+import { breakpoints } from "@/lib/breakpoints";
 
 const localPostQuery = gql(`
   query LocalPostQuery($documentId: String!) {
@@ -65,7 +66,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       backgroundColor: theme.palette.ultraFeed.readBackgroundMobile,
       borderTop: theme.palette.border.itemSeparatorBottom,
       borderBottom: theme.palette.border.itemSeparatorBottom,
@@ -124,7 +125,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
       textDecoration: 'none',
       cursor: 'pointer',
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: '1.7rem',
     },
   },
@@ -165,7 +166,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     alignItems: 'center',
     gap: '4px',
     marginLeft: 8,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -203,7 +204,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     color: theme.palette.text.normal,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -211,7 +212,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     minWidth: 0,
     display: 'none',
     color: theme.palette.text.normal,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block',
     },
   },
@@ -234,7 +235,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       opacity: theme.palette.ultraFeed.readOpacity.contentMobile,
     },
   },

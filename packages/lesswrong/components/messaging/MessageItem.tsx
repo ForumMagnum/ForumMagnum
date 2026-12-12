@@ -23,6 +23,7 @@ import { commentBodyStyles, postBodyStyles } from '@/themes/stylePiping';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { invertHexColor } from '@/themes/colorUtil';
+import { breakpoints } from '@/lib/breakpoints';
 
 // The current user's messages set the opposite color-scheme from the page, and
 // light-dark() resolves against the element's own color-scheme. So these
@@ -44,14 +45,14 @@ const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
     columnGap: 10,
     gridTemplateColumns: `${PROFILE_IMG_DIAMETER}px minmax(100px, 100%)`,
     gridTemplateAreas: '"image message"',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       gridTemplateColumns: `${PROFILE_IMG_DIAMETER_MOBILE}px minmax(100px, 100%)`,
     }
   },
   rootWithoutImages: {
     maxWidth: '60%',
     width: 'fit-content',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: "80%",
     },
   },

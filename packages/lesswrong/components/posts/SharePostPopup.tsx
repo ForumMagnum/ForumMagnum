@@ -16,6 +16,7 @@ import ForumIcon from "../common/ForumIcon";
 import SocialMediaIcon from "../icons/SocialMediaIcon";
 import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const ANIMATION_DURATION = 300;
 
@@ -30,7 +31,7 @@ const styles = defineStyles("SharePostPopup", (theme: ThemeType) => ({
     '& .MuiPaper-elevation2': {
       boxShadow: "none",
     },
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       display: "none",
     },
   },

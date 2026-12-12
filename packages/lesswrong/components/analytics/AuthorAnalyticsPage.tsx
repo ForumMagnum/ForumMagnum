@@ -21,6 +21,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const UsersMinimumInfoMultiQuery = gql(`
   query multiUserAuthorAnalyticsPageQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -47,7 +48,7 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
     width: 800,
     maxWidth: "100%",
     fontFamily: theme.palette.fonts.sansSerifStack,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       // Add the top padding back in for mobile
       paddingTop: theme.spacing.mainLayoutPaddingTop,
     }
@@ -58,18 +59,18 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
     marginBottom: 24,
     borderRadius: theme.borderRadius.default,
     fontFamily: theme.palette.fonts.sansSerifStack,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       padding: "16px 8px",
     },
   },
   postsSection: {
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       marginRight: GRAPH_LEFT_MARGIN,
     },
   },
   pageHeader: {
     margin: "24px 36px",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       marginLeft: GRAPH_LEFT_MARGIN,
     },
   },
@@ -103,10 +104,10 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
     display: "grid",
     gridTemplateColumns: gridColumns(mdTitleWidth),
     alignItems: "center",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       gridTemplateColumns: gridColumns(smTitleWidth),
     },
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       gridTemplateColumns: gridColumns(xsTitleWidth),
     },
   },
@@ -116,7 +117,7 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
     padding: "12px 4px 12px 0",
     fontWeight: 500,
     marginLeft: GRAPH_LEFT_MARGIN,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       fontSize: 11,
     },
   },
@@ -141,7 +142,7 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
     marginLeft: GRAPH_LEFT_MARGIN,
     display: "flex",
     alignItems: "center",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       marginLeft: 0,
     },
   },
@@ -155,7 +156,7 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
     marginLeft: 2,
     // flip vertically
     transform: "scaleY(-1)",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       marginLeft: 0,
     },
   },
@@ -165,7 +166,7 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
   hide: {
     // Set opacity: 0 rather than display: none to avoid layout shift
     opacity: 0,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       // On mobile: accept some layout shift in return for having more space
       display: "none",
     },

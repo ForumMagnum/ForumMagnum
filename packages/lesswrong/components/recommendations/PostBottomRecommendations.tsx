@@ -13,13 +13,14 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { RecommendationsAlgorithm } from "@/lib/collections/users/recommendationSettings";
 import { defineStyles, useStyles } from "../hooks/useStyles";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("PostBottomRecommendations", (theme: ThemeType) => ({
   root: {
     background: 'transparent',
     padding: "60px 0 80px 0",
     marginTop: 60,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       // make the background flush with the sides of the screen on mobile
       paddingLeft: 8,
       paddingRight: 8,

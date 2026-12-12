@@ -21,6 +21,7 @@ import TagPreview from "./TagPreview";
 import ContentStyles from "../common/ContentStyles";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const TagPreviewFragmentQuery = gql(`
   query FilterMode($documentId: String) {
@@ -42,7 +43,7 @@ export const filteringStyles = (theme: ThemeType) => ({
   width: 500,
   marginBottom: 0,
   ...theme.typography.commentStyle,
-  [theme.breakpoints.down('xs')]: {
+  [breakpoints.down('xs')]: {
     width: "calc(100% - 32px)",
   }
 })
@@ -57,7 +58,7 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
       backgroundColor: theme.palette.tab.inactive.bannerAdBackground,
       backdropFilter: theme.palette.filters.bannerAdBlurMedium,
     }),
-    border: theme.dark ? theme.palette.greyBorder("1px", 0.07) : theme.palette.tag.border,
+    border: `1px solid light-dark(${theme.palette.grey[200]},${theme.palette.greyAlpha(0.07)})`,
     borderRadius: 3,
     ...theme.typography.commentStyle,
     display: "inline-block",
@@ -145,12 +146,12 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     paddingBottom: 4
   },
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none",
     },
   },
   hideOnDesktop: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none",
     },
   },

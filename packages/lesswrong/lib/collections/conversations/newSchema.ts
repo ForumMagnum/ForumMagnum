@@ -4,8 +4,9 @@ import {
   getDenormalizedCountOfReferencesGetValue
 } from "../../utils/schemaUtils";
 import difference from "lodash/difference";
-import { getWithCustomLoader, getWithLoader } from "../../loaders";
+import { getWithCustomLoader, getWithLoader, loadByIds } from "../../loaders";
 import { adminAccountSetting } from "@/lib/instanceSettings";
+import { isTeamInboxStaff } from "./helpers";
 
 const schema = {
   _id: DEFAULT_ID_FIELD,
@@ -238,24 +239,15 @@ const schema = {
         }),
     },
   },
-  rejectedPosts: {
+  nonStaffParticipants: {
     graphql: {
-      outputType: "[Post!]",
+      outputType: "[User!]",
       canRead: ["admins", "sunshineRegiment"],
       resolver: async (conversation, _args, context) => {
-        // Keep resolved rejections visible when reviewing a completed thread.
-        const posts = await context.Posts.find({ rejectionConversationId: conversation._id }, { sort: { createdAt: -1 } }).fetch();
-        return accessFilterMultiple(context.currentUser, "Posts", posts, context);
-      },
-    },
-  },
-  rejectedComments: {
-    graphql: {
-      outputType: "[Comment!]",
-      canRead: ["admins", "sunshineRegiment"],
-      resolver: async (conversation, _args, context) => {
-        const comments = await context.Comments.find({ rejectionConversationId: conversation._id }, { sort: { createdAt: -1 } }).fetch();
-        return accessFilterMultiple(context.currentUser, "Comments", comments, context);
+        const teamAccountId = adminAccountSetting.get(context)?._id ?? null;
+        const participants = await loadByIds(context, "Users", conversation.participantIds);
+        const nonStaffParticipants = participants.filter(user => !!user && !isTeamInboxStaff(user, teamAccountId));
+        return accessFilterMultiple(context.currentUser, "Users", nonStaffParticipants, context);
       },
     },
   },

@@ -19,6 +19,7 @@ import SmallSideVote from "../votes/SmallSideVote";
 import CommentBody from "./CommentsItem/CommentBody";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
   root: {
@@ -37,7 +38,7 @@ const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
     ...theme.typography.commentStyle,
   },
   wrap: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexWrap: "wrap",
     },
     rowGap: "6px",
@@ -45,7 +46,7 @@ const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
   postTitle: {
     flexGrow: 1,
     display: "inline-block",
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       textAlign: "right",
       marginLeft: 8,
     },

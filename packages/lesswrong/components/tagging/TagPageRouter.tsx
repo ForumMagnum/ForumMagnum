@@ -1,7 +1,8 @@
 "use client";
 import React from "react";
-import { useLocation } from "../../lib/routeUtil";
+import { removeUrlParameters, useLocation } from "../../lib/routeUtil";
 import LWTagPage from "./LWTagPage";
+import PermanentRedirect from "../common/PermanentRedirect";
 
 /**
  * Build structured data for a tag to help with SEO.
@@ -31,7 +32,11 @@ export const getTagStructuredData = (tag: TagPageFragment | TagPageWithRevisionF
  * Wrapper component for routing to either the subforum page or the ordinary tag page.
  */
 const TagPageRouter = ({slug}: {slug: string}) => {
-  const { query } = useLocation();
+  const { query, url } = useLocation();
+
+  if (query.edit === "false") {
+    return <PermanentRedirect url={removeUrlParameters(url, ["edit"])}/>;
+  }
 
   return <LWTagPage slug={slug}/>;
 }

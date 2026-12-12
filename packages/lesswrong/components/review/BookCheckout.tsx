@@ -5,6 +5,7 @@ import { useTracking } from "../../lib/analyticsEvents";
 import classNames from 'classnames';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 // const stripePublicKeySetting = new DatabasePublicSetting<null|string>('stripe.publicKey', null)
 
@@ -12,7 +13,7 @@ const styles = defineStyles('BookCheckout', (theme: ThemeType) => ({
   root: {
     ...theme.typography.commentStyle,
     
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: 200,
     },
   },
@@ -35,7 +36,7 @@ const styles = defineStyles('BookCheckout', (theme: ThemeType) => ({
       opacity: 0.8
     },
     
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: 175,
     },
   },
@@ -49,7 +50,7 @@ const styles = defineStyles('BookCheckout', (theme: ThemeType) => ({
     color: theme.palette.grey[710],
     border: `1px solid ${theme.palette.greyAlpha(.75)}`,
     
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginLeft: 0,
     },
   },

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import type { StandardProps } from '..';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export interface CardContentProps
   extends StandardProps<React.HTMLAttributes<HTMLDivElement>, CardContentClassKey> {
@@ -20,7 +21,7 @@ export const styles = defineStyles("MuiCardContent", theme => ({
     '&:last-child': {
       paddingBottom: 24,
     },
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       paddingLeft: 24,
       paddingRight: 24,
     },

@@ -41,6 +41,7 @@ import { VOTING_DISABLED } from "../moderatorActions/constants";
 import { isActionActive } from "../moderatorActions/helpers";
 import { getModeratorActionsForUser, getPendingContentStats, getLastRemovedFromReviewQueueAt, getRejectedContentCount, getReviewGroupForUser } from "@/server/users/reviewQueue";
 import { validateFrontpageFilterSettings } from "@/server/users/validateFrontpageFilterSettings";
+import { getRevisionOriginalContentsByRevisionId } from "../revisions/helpers";
 
 const getCoauthoredPostCount = async (user: DbUser) => {
   const db = getSqlClientOrThrow();
@@ -957,6 +958,25 @@ const schema = {
     },
   },
   noCollapseCommentsFrontpage: {
+    database: {
+      type: "BOOL",
+      defaultValue: false,
+      canAutofillDefault: true,
+      nullable: false,
+    },
+    graphql: {
+      outputType: "Boolean!",
+      inputType: "Boolean",
+      canRead: ["guests"],
+      canUpdate: [userOwns, "sunshineRegiment", "admins"],
+      canCreate: ["members"],
+      validation: {
+        optional: true,
+      },
+    },
+  },
+  /** Whether posts and comments are shown as justified text. */
+  justifiedText: {
     database: {
       type: "BOOL",
       defaultValue: false,
@@ -3701,10 +3721,17 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: (user, args, { Users }) => {
-        const bio = user.biography?.originalContents;
-        if (!bio) return "";
-        return dataToMarkdown(bio.data, bio.type);
+      resolver: async (user, _, context) => {
+        const bioRevisionOriginalContents = user.biography_latest
+          ? await getRevisionOriginalContentsByRevisionId(user.biography_latest, context)
+          : null;
+        if (bioRevisionOriginalContents) {
+          return dataToMarkdown(bioRevisionOriginalContents.data, bioRevisionOriginalContents.type);
+        }
+        // Some legacy users have a denormalized biography but no biography
+        // revision (see the 2022-05-20 ckEditorBioField migration)
+        const bioHtml = user.biography?.html;
+        return bioHtml ? dataToMarkdown(bioHtml, "html") : "";
       },
     },
   },

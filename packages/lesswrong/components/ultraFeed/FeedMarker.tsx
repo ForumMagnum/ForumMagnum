@@ -3,6 +3,7 @@ import moment from 'moment';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWTooltip from '../common/LWTooltip';
 import { ExpandedDate } from '../common/FormatDate';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('FeedMarker', (theme: ThemeType) => ({
   root: {
@@ -18,7 +19,7 @@ const styles = defineStyles('FeedMarker', (theme: ThemeType) => ({
       height: 1,
       backgroundColor: theme.palette.greyAlpha(0.15),
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: 14,
       paddingBottom: 14,
       paddingLeft: 20,

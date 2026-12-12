@@ -1,12 +1,13 @@
 import React from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '../../components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('FeedItemWrapper', (theme: ThemeType) => ({
   wrapper: {
     '&:not(:empty)': {
       marginBottom: 16,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         marginBottom: 0,
         borderBottom: theme.palette.ultraFeed.cardSeparator,
       }

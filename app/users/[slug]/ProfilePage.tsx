@@ -20,6 +20,7 @@ import { StatusCodeSetter } from "@/components/next/StatusCodeSetter";
 import { UserProfileTopPostsSection } from "./UserProfileTopPostsSection";
 import { ProfilePageTabbedSection } from "./ProfilePageTabbedSection";
 import { ProfilePageMobileBio, ProfilePageSidebar } from "./ProfilePageSidebar";
+import { breakpoints } from "@/lib/breakpoints";
 
 const profilePageUnsharedStyles = defineStyles("ProfilePageUnshared", (theme: ThemeType) => ({
   page: {
@@ -36,10 +37,10 @@ const profilePageUnsharedStyles = defineStyles("ProfilePageUnshared", (theme: Th
     "& *": {
       boxSizing: "border-box" as const,
     },
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       marginTop: -10,
     },
   },

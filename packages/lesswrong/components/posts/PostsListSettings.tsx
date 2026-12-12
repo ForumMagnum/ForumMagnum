@@ -17,6 +17,7 @@ import MetaInfo from "../common/MetaInfo";
 import SettingsColumn from "../common/SettingsColumn";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 type Filters = 'all'|'questions'|'meta'|'frontpage'|'curated'|'events'|'linkpost';
 
@@ -109,7 +110,7 @@ const styles = defineStyles('PostsListSettings', (theme: ThemeType) => ({
     background: theme.palette.panelBackground.default,
     padding: "12px 24px 8px 12px",
     borderRadius: theme.borderRadius.default,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: "column",
       flexWrap: "nowrap",
     },
@@ -124,7 +125,7 @@ const styles = defineStyles('PostsListSettings', (theme: ThemeType) => ({
   checkboxGroup: {
     display: "flex",
     alignItems: "center",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginBottom: 16,
       flex: `1 0 100%`,
       order: 0

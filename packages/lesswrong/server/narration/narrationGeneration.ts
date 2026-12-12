@@ -3,10 +3,11 @@ import { loadByIds } from "@/lib/loaders";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { isCommentNarratable } from "@/lib/narration/narratableComments";
 import type { NarrationScript, NarrationVoiceSettings } from "@/lib/narration/narrationTypes";
+import NarrationRecordingAlignments from "@/server/collections/narrationRecordingAlignments/collection";
 import NarrationScripts from "@/server/collections/narrationScripts/collection";
 import NarrationSegments from "@/server/collections/narrationSegments/collection";
 import NarrationSegmentAudios from "@/server/collections/narrationSegmentAudios/collection";
-import { NARRATION_AUDIO_CONTENT_TYPE, synthesizeSpeechWithTimestamps } from "./elevenLabs";
+import { alignRecordingWithText, NARRATION_AUDIO_CONTENT_TYPE, synthesizeSpeechWithTimestamps } from "./elevenLabs";
 import { getOrGenerate, type ClaimedGeneration } from "./generationClaims";
 import { getSpokenUserName } from "./namePronunciation";
 import {
@@ -17,16 +18,18 @@ import {
   NARRATION_PREPROCESSOR_VERSION,
   type NarrationDocumentInfo,
 } from "./narrationScript";
-import { buildSegmentTimings } from "./narrationTimings";
+import { buildRecordingTimings, buildSegmentTimings } from "./narrationTimings";
 import { getDefaultListenerVoiceId, getUserNarrationVoiceId } from "./narrationVoices";
 
 /** How much of the text before and after a segment the speech model is given as context */
 const CONTEXT_CHARACTERS = 1000;
 /** What's said in place of the name of an author who isn't shown */
-const ANONYMOUS_AUTHOR_NAME = "an anonymous user";
+export const ANONYMOUS_AUTHOR_NAME = "an anonymous user";
 /** Building a script can mean describing dozens of images and reading out hundreds of equations */
 const SCRIPT_ABANDONED_AFTER_MS = 5 * 60 * 1000;
 const SEGMENT_AUDIO_ABANDONED_AFTER_MS = 2 * 60 * 1000;
+/** A recording can be hours long, and all of it is sent to be aligned */
+const RECORDING_ALIGNMENT_ABANDONED_AFTER_MS = 10 * 60 * 1000;
 
 export interface FinishedNarrationScript extends DbNarrationScript {
   scriptUrl: string
@@ -36,6 +39,10 @@ export interface FinishedNarrationSegmentAudio extends DbNarrationSegmentAudio {
   audioUrl: string
   timingsUrl: string
   durationMs: number
+}
+
+export interface FinishedNarrationRecordingAlignment extends DbNarrationRecordingAlignment {
+  timingsUrl: string
 }
 
 interface NarrationScriptKey {
@@ -48,20 +55,30 @@ interface SegmentAudioKey {
   segment: DbNarrationSegment
   narrationScript: FinishedNarrationScript
   settings: NarrationVoiceSettings
-  /** Whose request this is. Null if they aren't logged in. */
+  /** Whose request this is. Null if they aren't logged in, or it's for a podcast episode. */
   currentUser: DbUser|null
 }
 
-async function storeNarrationFile(pathname: string, body: string|Buffer, contentType: string): Promise<string> {
+interface RecordingAlignmentKey {
+  recording: DbNarrationRecording
+  narrationScript: FinishedNarrationScript
+}
+
+export async function storeNarrationFile(pathname: string, body: string|Buffer, contentType: string): Promise<string> {
   const { url } = await put(pathname, body, { access: "public", contentType, addRandomSuffix: true });
   return url;
 }
 
-async function fetchNarrationScript(scriptUrl: string): Promise<NarrationScript> {
-  const response = await fetch(scriptUrl);
+export async function fetchNarrationFile(url: string): Promise<Response> {
+  const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Fetching narration script ${scriptUrl} failed with status ${response.status}`);
+    throw new Error(`Fetching narration file ${url} failed with status ${response.status}`);
   }
+  return response;
+}
+
+async function fetchNarrationScript(scriptUrl: string): Promise<NarrationScript> {
+  const response = await fetchNarrationFile(scriptUrl);
   const script: NarrationScript = await response.json();
   return script;
 }
@@ -93,21 +110,23 @@ function getSpokenAuthorName(shownAuthor: DbUser|null, context: ResolverContext)
 }
 
 /**
- * The names in a post's byline, as its page shows it to anyone: the author,
- * and then the coauthors whose accounts are visible.
+ * A post's byline, as its page shows it to anyone: the author (null if the
+ * page doesn't show who that is), and then the coauthors whose accounts are
+ * visible.
  */
-async function getPublicBylineNames(post: DbPost, context: ResolverContext): Promise<string[]> {
+export async function getPublicByline(post: DbPost, context: ResolverContext): Promise<Array<DbUser|null>> {
   const coauthors = await loadByIds(context, "Users", post.coauthorUserIds);
   const shownCoauthors = await Promise.all(coauthors.map(coauthor => getPubliclyVisibleUser(coauthor, context)));
   return [
-    getSpokenAuthorName(await getShownAuthor(post, context), context),
-    ...shownCoauthors.flatMap(coauthor => coauthor ? [getSpokenUserName(coauthor, context.forumType)] : []),
+    await getShownAuthor(post, context),
+    ...shownCoauthors.flatMap(coauthor => coauthor ? [coauthor] : []),
   ];
 }
 
 async function getPostDocumentInfo(post: DbPost, context: ResolverContext): Promise<NarrationDocumentInfo> {
+  const byline = await getPublicByline(post, context);
   return {
-    introduction: getPostIntroduction(post.title, await getPublicBylineNames(post, context)),
+    introduction: getPostIntroduction(post.title, byline.map(author => getSpokenAuthorName(author, context))),
     postTitle: post.title,
   };
 }
@@ -338,4 +357,80 @@ export function getOrCreateNarrationSegmentAudio(
   currentUser: DbUser|null,
 ): Promise<FinishedNarrationSegmentAudio> {
   return getOrGenerate(segmentAudioGeneration, { segment, narrationScript, settings, currentUser });
+}
+
+function getRecordingAlignmentSelector({ recording, narrationScript }: RecordingAlignmentKey) {
+  return { narrationRecordingId: recording._id, narrationScriptId: narrationScript._id };
+}
+
+export function isFinishedNarrationRecordingAlignment(
+  alignment: DbNarrationRecordingAlignment,
+): alignment is FinishedNarrationRecordingAlignment {
+  return alignment.timingsUrl !== null;
+}
+
+async function claimRecordingAlignment(key: RecordingAlignmentKey): Promise<DbNarrationRecordingAlignment> {
+  const alignmentId = await NarrationRecordingAlignments.rawInsert(
+    { ...getRecordingAlignmentSelector(key), timingsUrl: null },
+    { quiet: true },
+  );
+  const claimedAlignment = await NarrationRecordingAlignments.findOne({ _id: alignmentId });
+  if (!claimedAlignment) {
+    throw new Error(`Narration recording alignment ${alignmentId} is missing after being created`);
+  }
+  return claimedAlignment;
+}
+
+async function alignAndStoreRecordingTimings(
+  claimedAlignment: DbNarrationRecordingAlignment,
+  { recording, narrationScript }: RecordingAlignmentKey,
+): Promise<FinishedNarrationRecordingAlignment|null> {
+  const [{ blocks }, audioResponse] = await Promise.all([
+    fetchNarrationScript(narrationScript.scriptUrl),
+    fetchNarrationFile(recording.audioUrl),
+  ]);
+  const scriptText = getNarrationSegmentText(blocks);
+  const recordingAlignment = await alignRecordingWithText({ audio: await audioResponse.arrayBuffer(), text: scriptText });
+  const timings = buildRecordingTimings(blocks, scriptText, recordingAlignment);
+  const timingsUrl = await storeNarrationFile(
+    `narration/${narrationScript.revisionId}/recording-${recording._id}-timings.json`,
+    JSON.stringify(timings),
+    "application/json",
+  );
+  const stillClaimed = await NarrationRecordingAlignments.rawUpdateOne(
+    { _id: claimedAlignment._id, timingsUrl: null },
+    { $set: { timingsUrl } },
+  );
+  return stillClaimed ? { ...claimedAlignment, timingsUrl } : null;
+}
+
+async function abandonRecordingAlignment(alignment: DbNarrationRecordingAlignment) {
+  await NarrationRecordingAlignments.rawRemove({ _id: alignment._id, timingsUrl: null });
+}
+
+const recordingAlignmentGeneration: ClaimedGeneration<
+  RecordingAlignmentKey,
+  DbNarrationRecordingAlignment,
+  FinishedNarrationRecordingAlignment
+> = {
+  findEntry: key => NarrationRecordingAlignments.findOne(getRecordingAlignmentSelector(key)),
+  isFinished: isFinishedNarrationRecordingAlignment,
+  claimEntry: claimRecordingAlignment,
+  finishEntry: alignAndStoreRecordingTimings,
+  abandonEntry: abandonRecordingAlignment,
+  abandonedAfterMs: RECORDING_ALIGNMENT_ABANDONED_AFTER_MS,
+};
+
+/**
+ * Gets when each block of a script is said in a recording of someone reading
+ * the post that the script is of, having the recording aligned with the
+ * script's text if it hasn't been. The timings are in the form that a
+ * segment's are, as if the whole script were one segment and the recording
+ * its audio.
+ */
+export function getOrCreateNarrationRecordingAlignment(
+  recording: DbNarrationRecording,
+  narrationScript: FinishedNarrationScript,
+): Promise<FinishedNarrationRecordingAlignment> {
+  return getOrGenerate(recordingAlignmentGeneration, { recording, narrationScript });
 }

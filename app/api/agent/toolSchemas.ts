@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_IFRAME_WIDGET_LAYOUT, IFRAME_WIDGET_SIDES, IFRAME_WIDGET_WIDTHS, parseIframeWidgetWidth, type IframeWidgetWidth } from "@/lib/lexical/iframeWidgetLayout";
 
 export const replaceModeSchema = z.enum(["edit", "suggest"]);
 export type ReplaceMode = z.infer<typeof replaceModeSchema>;
@@ -81,12 +82,31 @@ export const insertLLMBlockToolSchema = z.object({
   location: insertLocationSchema,
 });
 
+export const widgetLayoutSchema = z.object({
+  width: z.number()
+    .refine((width): width is IframeWidgetWidth => parseIframeWidgetWidth(String(width)) !== null, { message: `width must be one of ${IFRAME_WIDGET_WIDTHS.join(", ")}` })
+    .default(DEFAULT_IFRAME_WIDGET_LAYOUT.width)
+    .describe("The widget's width, as a percentage of the text column. 100 is full width; a narrower widget is floated, with the text after it wrapping around it."),
+  side: z.enum(IFRAME_WIDGET_SIDES)
+    .default(DEFAULT_IFRAME_WIDGET_LAYOUT.side)
+    .describe("Which side of the text column a widget narrower than it is floated to."),
+}).describe("Where the widget sits in the text column: { width?: 100|50|38|33|25, side?: 'left'|'right' }");
+
 export const insertWidgetToolSchema = z.object({
   postId: z.string().describe("The ID of the post"),
   key: z.string().optional().describe("Optional link-sharing key for collaborative draft access"),
   agentName: z.string().optional().describe("Name to attribute the widget insertion to"),
   content: z.string().describe("The raw HTML/JS content for the widget"),
   location: insertLocationSchema,
+  layout: widgetLayoutSchema.default(DEFAULT_IFRAME_WIDGET_LAYOUT),
+});
+
+export const setWidgetLayoutToolSchema = z.object({
+  postId: z.string().describe("The ID of the post"),
+  key: z.string().optional().describe("Optional link-sharing key for collaborative draft access"),
+  agentName: z.string().optional().describe("Name of the agent changing the layout"),
+  widgetId: z.string().describe("The widget ID to update"),
+  layout: widgetLayoutSchema,
 });
 
 export const replyToCommentToolSchema = z.object({

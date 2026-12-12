@@ -36,7 +36,7 @@ const styles = defineStyles("TagFilterSettings", (theme: ThemeType) => ({
     fontWeight: 700,
     marginBottom: 4,
     cursor: "pointer",
-    border: theme.dark ? theme.palette.greyBorder("1px", 0.07) : theme.palette.tag.border
+    border: `1px solid light-dark(${theme.palette.grey[200]},${theme.palette.greyAlpha(0.07)})`,
   },
   flexWrapEndGrow: {
     flexGrow: 9999999,

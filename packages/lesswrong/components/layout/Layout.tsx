@@ -50,6 +50,7 @@ import { PopperPortalProvider } from '../common/LWPopper';
 import { HideNavigationSidebarContextProvider } from './HideNavigationSidebarContextProvider';
 import { getHomeDesignActiveSnapshot, subscribeToHomeDesignActive } from '../common/HomeDesignChatContext';
 import { usePathname } from 'next/navigation';
+import { breakpoints } from '@/lib/breakpoints';
 
 const LanguageModelLauncherButton = dynamic(() => import("../languageModels/LanguageModelLauncherButton"), { ssr: false });
 const SidebarLanguageModelChat = dynamic(() => import("../languageModels/SidebarLanguageModelChat"), { ssr: false });
@@ -62,7 +63,7 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     position: 'absolute',
     top: '-57px',
     right: '-334px',
-    [theme.breakpoints.down('lg')]: {
+    [breakpoints.down('lg')]: {
       display: 'none',
     }
   },
@@ -164,7 +165,7 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
   },
   // enable during ACX Everywhere
   hideHomepageMapOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },

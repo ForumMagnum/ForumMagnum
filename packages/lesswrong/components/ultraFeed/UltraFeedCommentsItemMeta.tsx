@@ -18,6 +18,7 @@ import { useUltraFeedContext } from "./UltraFeedContextProvider";
 import { Link } from "@/lib/reactRouterWrapper";
 import { metaNoticeStyles } from "../comments/CommentsItem/metaNoticeStyles";
 import { getReviewLink } from "@/lib/reviewUtils";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => ({
   root: {
@@ -76,7 +77,7 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
   date: {
     marginRight: 12,
     fontSize: theme.typography.body2.fontSize,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...theme.typography.ultraFeedMobileStyle,
     },
   },

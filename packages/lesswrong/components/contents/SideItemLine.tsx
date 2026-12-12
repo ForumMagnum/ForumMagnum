@@ -2,11 +2,12 @@ import classNames from 'classnames';
 import React from 'react';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SideItemLine", (theme: ThemeType) => ({
   sidebarInlineReactMobile: {
     display: "none",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "block",
     },
     width: 13,

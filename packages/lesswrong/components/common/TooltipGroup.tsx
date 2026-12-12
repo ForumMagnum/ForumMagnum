@@ -36,7 +36,7 @@ interface TooltipGroupContextType {
   anchorRef: RefObject<HTMLElement|null>,
   slotElements: Record<string, HTMLElement>,
   setSlotElement: (name: string, element: HTMLElement|null) => void,
-  addOpenSlotTooltip: () => () => void,
+  addOpenSlotTooltip: (hideOnTouchScreens: boolean) => () => void,
 }
 
 export const TooltipGroupContext = createContext<TooltipGroupContextType|null>(null);
@@ -82,6 +82,7 @@ export const TooltipGroup = ({anchorRef, tray, children}: {
   const classes = useStyles(styles);
   const [slotElements, setSlotElements] = useState<Record<string, HTMLElement>>({});
   const [openSlotTooltipCount, setOpenSlotTooltipCount] = useState(0);
+  const [openTouchVisibleSlotTooltipCount, setOpenTouchVisibleSlotTooltipCount] = useState(0);
 
   const setSlotElement = useCallback((name: string, element: HTMLElement|null) => {
     setSlotElements((previous) => element
@@ -90,9 +91,14 @@ export const TooltipGroup = ({anchorRef, tray, children}: {
     );
   }, []);
 
-  const addOpenSlotTooltip = useCallback(() => {
+  const addOpenSlotTooltip = useCallback((hideOnTouchScreens: boolean) => {
+    const countIncrement = hideOnTouchScreens ? 0 : 1;
     setOpenSlotTooltipCount((count) => count + 1);
-    return () => setOpenSlotTooltipCount((count) => count - 1);
+    setOpenTouchVisibleSlotTooltipCount((count) => count + countIncrement);
+    return () => {
+      setOpenSlotTooltipCount((count) => count - 1);
+      setOpenTouchVisibleSlotTooltipCount((count) => count - countIncrement);
+    };
   }, []);
 
   const group = useMemo(
@@ -109,6 +115,7 @@ export const TooltipGroup = ({anchorRef, tray, children}: {
       allowOverflow
       matchAnchorWidth
       clickable={false}
+      hideOnTouchScreens={openTouchVisibleSlotTooltipCount === 0}
     >
       <div className={classes.tray}>{tray}</div>
     </LWPopper>
@@ -146,8 +153,8 @@ export const TooltipSlotContent = ({slot, open, tooltip, hideOnTouchScreens, cla
 
   useLayoutEffect(() => {
     if (!open) return;
-    return addOpenSlotTooltip();
-  }, [open, addOpenSlotTooltip]);
+    return addOpenSlotTooltip(hideOnTouchScreens);
+  }, [open, hideOnTouchScreens, addOpenSlotTooltip]);
 
   if (!open) {
     return null;

@@ -19,6 +19,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import AnimatedExpansion from '../common/AnimatedExpansion';
 import classNames from 'classnames';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const POSTED_AT_WIDTH = 38
 
@@ -70,7 +71,7 @@ const styles = defineStyles('SingleLineTagUpdates', (theme: ThemeType) => ({
       fontWeight: 300,
       fontSize: "1rem",
       color: theme.palette.text.slightlyIntense2,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width: "auto",
       }
     }
@@ -93,7 +94,7 @@ const styles = defineStyles('SingleLineTagUpdates', (theme: ThemeType) => ({
     overflow: "hidden",
     textOverflow: "ellipsis",
     textAlign: "right",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: 160
     },
   },

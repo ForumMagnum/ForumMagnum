@@ -5,8 +5,6 @@ import { userGetDisplayName, userIsSharedOn, type SharableDocument } from '../us
 import { postStatuses, postStatusLabels } from './constants';
 import maxBy from "lodash/maxBy";
 import { TupleSet, UnionOf } from '../../utils/typeGuardUtils';
-import { ReviewYear, REVIEW_YEAR, getReviewPeriodStart, getReviewPeriodEnd } from '@/lib/reviewUtils';
-import moment from 'moment';
 import { isServer } from '@/lib/executionEnvironment';
 import { getUrlClass } from '@/server/utils/getUrlClass';
 import { captureException } from '@/lib/sentryWrapper';
@@ -168,23 +166,50 @@ ${postGetAbsoluteLink(post, forumType)}
 
 const cloudinaryUploadUrlPrefix = `https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/`;
 
-// Select the social preview image for the post.
-// For events, we use their event image if that is set.
-// For other posts, we use the manually-set cloudinary image if available,
-// or the auto-set from the post contents. If neither of those are available,
-// it will return null.
-export const getSocialPreviewImage = (post: DbPost, forumType: ForumTypeString): string => {
+/**
+ * Selects the image that stands for a post. For events, we use their event
+ * image if that is set. For other posts, we use the manually-set cloudinary
+ * image if available, or the one auto-set from the post contents. If neither
+ * of those are available, this returns an empty string.
+ *
+ * The transformations say how Cloudinary should size the image: one for a
+ * manually-set image, and one for an auto-set image, which only applies if
+ * it's on Cloudinary. An auto-set image that's somewhere else comes as it is.
+ */
+const getPostPreviewImage = (post: DbPost, manualImageTransformation: string, autoImageTransformation: string): string => {
   // Note: in case of bugs due to failed migration of socialPreviewImageId -> socialPreview.imageId,
   // edit this to support the old field "socialPreviewImageId", which still has the old data
   const manualId = (post.isEvent && post.eventImageId) ? post.eventImageId : post.socialPreview?.imageId
   if (manualId) {
-    return `${cloudinaryUploadUrlPrefix}c_fill,ar_1.91,g_auto,w_1200,q_auto,f_jpg/${manualId}`;
+    return `${cloudinaryUploadUrlPrefix}${manualImageTransformation}/${manualId}`;
   }
   const autoUrl = post.socialPreviewImageAutoUrl
   if (autoUrl?.startsWith(cloudinaryUploadUrlPrefix)) {
-    return autoUrl.replace(cloudinaryUploadUrlPrefix, `${cloudinaryUploadUrlPrefix}c_limit,w_1200,q_auto,f_jpg/`);
+    return autoUrl.replace(cloudinaryUploadUrlPrefix, `${cloudinaryUploadUrlPrefix}${autoImageTransformation}/`);
   }
   return autoUrl || ''
+}
+
+// Select the social preview image for the post.
+export const getSocialPreviewImage = (post: DbPost, forumType: ForumTypeString): string => {
+  return getPostPreviewImage(post, "c_fill,ar_1.91,g_auto,w_1200,q_auto,f_jpg", "c_limit,w_1200,q_auto,f_jpg");
+}
+
+/**
+ * Podcast apps take an episode's image to be square, and at least 1400 pixels
+ * a side. The whole image is kept, with bars above and below it or beside it,
+ * in a colour that's taken from the image.
+ */
+const podcastEpisodeImageTransformation = "c_pad,ar_1,w_1400,h_1400,b_auto,q_auto,f_jpg";
+
+/**
+ * The image for a post's podcast episode: the one that's its social preview
+ * image, made square. Null if the post has none, or has one that Cloudinary
+ * can't make square for us because it's somewhere else.
+ */
+export const getPodcastEpisodeImage = (post: DbPost): string|null => {
+  const imageUrl = getPostPreviewImage(post, podcastEpisodeImageTransformation, podcastEpisodeImageTransformation);
+  return imageUrl.startsWith(cloudinaryUploadUrlPrefix) ? imageUrl : null;
 }
 
 // The set of fields required for calling postGetPageUrl. Could be supplied by
@@ -469,17 +494,41 @@ const isShortformAllowedNarration = (post: PostWithAudioEligibility, forumType: 
   allowTypeIIIPlayerSetting.get(forumType) && post.shortform && isPostPublishedForEveryone(post);
 
 /**
- * Whether a post's page has narration by ElevenLabs for this user: instead of
- * Type III Audio's, for a post that's allowed generated audio, and as the only
- * audio there is for a shortform container. The post's page goes by this to
- * choose which player the audio button opens, and the server to decide whose
- * requests for narration to serve.
+ * Whether a post that someone has been recorded reading can be narrated. The
+ * narration player plays the recording, and it's also what makes the post one
+ * that can be heard in generated speech: neither the post's age nor having a
+ * podcast episode counts against it, as they do for Type III Audio's.
+ */
+const isRecordedPostAllowedNarration = (post: PostWithAudioEligibility, forumType: ForumTypeString): boolean =>
+  allowTypeIIIPlayerSetting.get(forumType) && isPostPublishedForEveryone(post);
+
+/**
+ * The recording of someone reading a post, if it has one. Only the fragments
+ * that a post's own page loads say; for any other, this is null.
+ */
+export const postGetNarrationRecording = (
+  post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
+): NarrationRecordingFragment|null => ('narrationRecording' in post) ? post.narrationRecording : null;
+
+/**
+ * Whether a post's page has the narration player for this user: instead of
+ * Type III Audio's, for a post that's allowed generated audio; as the only
+ * audio there is for a shortform container; and instead of the podcast
+ * episode's player, if there is one, for a post with a recording
+ * (`hasRecording`: whether it has a NarrationRecording). The post's page goes
+ * by this to choose which player the audio button opens, and the server to
+ * decide whose requests for narration to serve.
  */
 export const userCanListenToNarration = (
   user: UsersCurrent|DbUser|null,
   post: PostWithAudioEligibility,
+  hasRecording: boolean,
   forumType: ForumTypeString,
-): boolean => userHasNarration(user) && (isPostAllowedGeneratedAudio(post, forumType) || isShortformAllowedNarration(post, forumType));
+): boolean => userHasNarration(user) && (
+  isPostAllowedGeneratedAudio(post, forumType)
+  || isShortformAllowedNarration(post, forumType)
+  || (hasRecording && isRecordedPostAllowedNarration(post, forumType))
+);
 
 /**
  * Given a url like https://docs.google.com/document/d/1G4SNqovdoEHaHca20TPJA6D4Ck7Yo8ocvKdwdZdL5qA/edit#heading=h.82kaw9idgbpe
@@ -559,9 +608,15 @@ export interface RSVPType {
   email: string;
   nonPublic: boolean;
   response: "yes" | "maybe" | "no";
-  userId: string;
+  userId: string | null;
   createdAt: Date;
 }
+
+export const userCanCancelRsvp = (
+  user: UsersMinimumInfo | DbUser | null,
+  post: { userId: string | null },
+  rsvp: Pick<RSVPType, "userId">,
+): boolean => !!user && (user._id === post.userId || user._id === rsvp.userId);
 
 /**
  * Structured this way to ensure lazy evaluation of `crosspostKarmaThreshold` each time we check for a given user, rather than once on server start
@@ -590,8 +645,6 @@ export function isCollaborative(post: Pick<DbPost | PostsBase, '_id' | 'shareWit
 
 export const defaultVotingSystem = "namesAttachedReactions";
 
-export const dateStr = (startDate?: Date) => startDate ? moment(startDate).format('YYYY-MM-DD') : '';
-
 export function postGetRejectionReviewUrl(postId: string) {
   return `/rejection-review?postId=${postId}`;
 }
@@ -609,9 +662,3 @@ export function getDraftLabel(post: { draft?: boolean | null } | null) {
   if (!post.draft) return "Move to Drafts";
   return "Save Draft";
 }
-
-export const allPostsParams = (reviewYear: ReviewYear = REVIEW_YEAR) => {
-  const startDate = getReviewPeriodStart(reviewYear).toDate();
-  const endDate = getReviewPeriodEnd(reviewYear).toDate();
-  return { after: dateStr(startDate), before: dateStr(endDate), sortedBy: 'top', timeframe: 'yearly', frontpage: 'true', unnominated: 'true', limit: "100" };
-};

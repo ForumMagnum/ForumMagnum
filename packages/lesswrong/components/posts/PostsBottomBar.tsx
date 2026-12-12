@@ -10,6 +10,7 @@ import { usePostsPageContext } from './PostsPage/PostsPageContext';
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import isNumber from 'lodash/isNumber';
 import { NARRATION_PLAYER_DOCKED_CLASS } from '../narration/narrationPlayerLayout';
+import { breakpoints } from '@/lib/breakpoints';
 
 /**
  * A custom property that's 1 on the body while the bottom bar is on screen,
@@ -21,7 +22,7 @@ export const POSTS_BOTTOM_BAR_SHOWN_PROPERTY = "--posts-bottom-bar-shown";
 
 const styles = defineStyles("PostsBottomBar", (theme: ThemeType) => ({
   headroom: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       "body:has(& .headroom--pinned)": {
         [POSTS_BOTTOM_BAR_SHOWN_PROPERTY]: "1",
       },
@@ -63,7 +64,7 @@ const styles = defineStyles("PostsBottomBar", (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-around',
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: 'none',
     },
     '@media print': {

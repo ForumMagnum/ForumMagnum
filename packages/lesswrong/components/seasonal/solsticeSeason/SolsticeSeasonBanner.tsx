@@ -12,6 +12,7 @@ import { GlobePopup } from './GlobePopup';
 import { HIDE_SOLSTICE_GLOBE_COOKIE } from '@/lib/cookies/cookies';
 import { useCookiesWithConsent } from '@/components/hooks/useCookiesWithConsent';
 import { isClient } from '@/lib/executionEnvironment';
+import { breakpoints } from '@/lib/breakpoints';
 
 const mediumBreakpoint = 1525
 const smallBreakpoint = 1200
@@ -29,7 +30,7 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     width: '50vw',
     height: '100%',
     display: 'none',
-    [theme.breakpoints.up(minBannerWidth)]: {
+    [breakpoints.up(minBannerWidth)]: {
       display: 'block',
     },
   },
@@ -91,10 +92,10 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
   title: {
     fontSize: 53,
     fontWeight: 500,
-    [theme.breakpoints.down(mediumBreakpoint)]: {
+    [breakpoints.down(mediumBreakpoint)]: {
       fontSize: 43,
     },
-    [theme.breakpoints.down(smallBreakpoint)]: {
+    [breakpoints.down(smallBreakpoint)]: {
       fontSize: 33,
     },
     fontFamily: theme.typography.headerStyle.fontFamily,
@@ -113,16 +114,16 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     paddingBottom: 20,
     textShadow: `0 0 5px ${theme.palette.text.alwaysBlack}, 0 0 15px ${theme.palette.text.alwaysBlack}, 0 0 50px ${theme.palette.text.alwaysBlack}`,
     left: '63.5%',
-    [theme.breakpoints.up(smallBreakpoint)]: {
+    [breakpoints.up(smallBreakpoint)]: {
       left: '55%',
       width: mediumTextWidth,
     },
-    [theme.breakpoints.up(mediumBreakpoint)]: {
+    [breakpoints.up(mediumBreakpoint)]: {
       left: '50%',
       width: largeTextWidth,
       marginRight: 0,
     },
-    [theme.breakpoints.up(1620)]: {
+    [breakpoints.up(1620)]: {
       left: '40%',
     },
     transform: 'translateX(-50%)',
@@ -136,7 +137,7 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
   },
   subtitle: {
     fontSize: 16,
-    [theme.breakpoints.up(mediumBreakpoint)]: {
+    [breakpoints.up(mediumBreakpoint)]: {
       fontSize: 20,
     },
     '& a': {
@@ -159,12 +160,12 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     },
   },
   hideOnSmallishScreens: {
-    [theme.breakpoints.down(smallBreakpoint)]: {
+    [breakpoints.down(smallBreakpoint)]: {
       display: 'none',
     },
   },
   hideOnMediumScreens: {
-    [theme.breakpoints.down(mediumBreakpoint)]: {
+    [breakpoints.down(mediumBreakpoint)]: {
       display: 'none',
     },
   },
@@ -174,17 +175,17 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     right: 0,
     width: 'calc(100vw - 360px)',
     background: `linear-gradient(to left, transparent 20%, ${theme.palette.background.default} 90%)`,
-    [theme.breakpoints.up(1400)]: {
+    [breakpoints.up(1400)]: {
       width: 'calc(100vw - 460px)',
       background: `linear-gradient(to left, transparent 40%, ${theme.palette.background.default} 90%)`,
     },
     height: '100%',
     
-    [theme.breakpoints.up(1620)]: {
+    [breakpoints.up(1620)]: {
       width: 'calc(100vw - 560px)',
       background: `linear-gradient(to left, transparent 60%, ${theme.palette.background.default} 90%)`,
     },
-    [theme.breakpoints.up(2000)]: {
+    [breakpoints.up(2000)]: {
 
       width: 'calc(75vw - 200px)',
     },
@@ -209,11 +210,11 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     flexDirection: 'column',
     gap: 8,
     marginTop: 16,
-    [theme.breakpoints.up(smallBreakpoint)]: {
+    [breakpoints.up(smallBreakpoint)]: {
       width: mediumTextWidth,
       flexDirection: 'row',
     },
-    [theme.breakpoints.up(mediumBreakpoint)]: {
+    [breakpoints.up(mediumBreakpoint)]: {
       width: largeTextWidth,
       flexDirection: 'row',
     },
@@ -237,10 +238,10 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     padding: 8,
     paddingLeft: 10,
     paddingRight: 10,
-    [theme.breakpoints.up(smallBreakpoint)]: {
+    [breakpoints.up(smallBreakpoint)]: {
       width: 'calc(50% - 5px)',
     },
-    [theme.breakpoints.up(mediumBreakpoint)]: {
+    [breakpoints.up(mediumBreakpoint)]: {
       padding: 8,
       paddingLeft: 12,
       paddingRight: 12,
@@ -276,22 +277,22 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     height: '100%',
     width: 800,
     right: "calc(100% - 315px)",
-    [theme.breakpoints.up(1200)]: {
+    [breakpoints.up(1200)]: {
       right: "calc(100% - 300px)",
     },
-    [theme.breakpoints.up(1300)]: {
+    [breakpoints.up(1300)]: {
       right: "calc(100% - 240px)",
     },
-    [theme.breakpoints.up(1424)]: {
+    [breakpoints.up(1424)]: {
       right: "calc(100% - 350px)",
     },
-    [theme.breakpoints.up(1500)]: {
+    [breakpoints.up(1500)]: {
       right: "calc(100% - 324px)",
     },
-    [theme.breakpoints.up(1700)]: {
+    [breakpoints.up(1700)]: {
       right: "calc(100% - 250px)"
     },
-    [theme.breakpoints.up(1800)]: {
+    [breakpoints.up(1800)]: {
       right: "calc(100% - 200px)"
     },
 

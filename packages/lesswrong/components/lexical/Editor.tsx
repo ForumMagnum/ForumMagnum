@@ -233,6 +233,7 @@ const styles = defineStyles('LexicalEditor', (theme: ThemeType) => ({
       padding: '0 !important',
       minHeight: '0 !important',
       border: 'none !important',
+      backgroundColor: 'transparent !important',
       // The collapsed block still contains the full syntax-highlighted code
       // DOM (thousands of token spans on big widgets). Skip its rendering
       // work (style/layout/paint) entirely — the element keeps its explicit
@@ -987,7 +988,6 @@ export default function Editor({
               hasNestedTables={hasNestedTables}
             />
             <TablesPlugin />
-            <TableCellResizer />
             <TableScrollShadowPlugin />
             <ImagesPlugin />
             <LinkPlugin hasLinkAttributes={hasLinkAttributes} />
@@ -1032,6 +1032,7 @@ export default function Editor({
             {children}
             {floatingAnchorElem && (
               <>
+                {!isSuggestionMode && <TableCellResizer anchorElem={floatingAnchorElem} />}
                 <FloatingLinkEditorPlugin
                   anchorElem={floatingAnchorElem}
                   isLinkEditMode={isLinkEditMode}

@@ -34,6 +34,7 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListMultiQuery = gql(`
   query multiPostLocalGroupPageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -59,25 +60,25 @@ const localGroupsHomeFragmentQuery = gql(`
 const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
   root: {},
   topSection: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     }
   },
   topSectionMap: {
     height: 250,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: -8,
       marginRight: -8,
     },
   },
   imageContainer: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: -8,
       marginRight: -8,
     },
@@ -94,7 +95,7 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
     alignItems: 'baseline',
     columnGap: 20,
     marginTop: 24,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'block',
     },
   },
@@ -105,13 +106,13 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
   notifyMe: {
     justifyContent: 'flex-end',
     margin: '8px 4px 20px',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       justifyContent: 'flex-start',
       marginTop: 30
     }
   },
   organizerActions: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       justifyContent: 'flex-start !important'
     }
   },
@@ -156,7 +157,7 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
   groupDescription: {
     marginTop: 24,
     marginBottom: 20,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginLeft: 0
     }
   },
@@ -168,7 +169,7 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
     justifyContent: 'space-between',
     columnGap: '40px',
     marginTop: 40,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'block'
     },
   },
@@ -241,7 +242,7 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
     marginTop: 0,
     marginLeft: 0,
     marginRight: 0,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       height: 200,
       maxWidth: 'none'
     },

@@ -20,6 +20,7 @@ import EventNotificationsDialog from "./EventNotificationsDialog";
 import SimpleDivider from "../widgets/SimpleDivider";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const availableFilters = groupTypes.map(t => t.shortName);
 
@@ -73,7 +74,7 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     padding: '8px 16px',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'inline-block',
       flexGrow: 1,
       padding: '8px 22px'
@@ -81,7 +82,7 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
   },
   actions: {
     marginBottom: 8,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'flex'
     }
   },
@@ -92,7 +93,7 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
   buttonText: {
     marginLeft: 10,
     ...theme.typography.body2,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     }
   },
@@ -121,7 +122,7 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
     cursor: "pointer",
   },
   addIcon: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     }
   },
@@ -130,7 +131,7 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
   },
   actionContainer: {
     marginLeft: 'auto',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     }
   },
@@ -144,7 +145,7 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
   subscribeSection: {
     cursor: "pointer",
     marginBottom: 8,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     }
   },
@@ -153,13 +154,13 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
     top: 0
   },
   desktopFilter: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     }
   },
   mobileFilter: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block'
     },
   },
@@ -167,7 +168,7 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
     opacity: 0.3
   },
   bottomDivider: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     }
   }

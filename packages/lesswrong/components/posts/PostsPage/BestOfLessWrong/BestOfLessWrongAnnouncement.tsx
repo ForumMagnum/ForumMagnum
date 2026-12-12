@@ -8,6 +8,7 @@ import { postGetPageUrl } from '@/lib/collections/posts/helpers';
 import SingleColumnSection from "../../../common/SingleColumnSection";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
+import { breakpoints } from "@/lib/breakpoints";
 
 const ReviewWinnerAnnouncementMultiQuery = gql(`
   query multiReviewWinnerBestOfLessWrongAnnouncementQuery($selector: ReviewWinnerSelector, $limit: Int, $enableTotal: Boolean) {
@@ -34,10 +35,10 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     marginTop: 12,
     marginBottom: 16,
     display: 'block',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: 40,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: 32,
       marginTop: 8,
       marginBottom: 10,
@@ -51,7 +52,7 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     color: "#616161",
     position: 'relative',
     top: 2,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     },
   },
@@ -61,37 +62,37 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     justifyContent: "space-between",
     flexWrap: "wrap",
     '&:hover $categoryTitle': {
-      [theme.breakpoints.up('md')]: {
+      [breakpoints.up('md')]: {
         opacity: 0,
       },
     },
     '&:hover $categoryImage': {
-      [theme.breakpoints.up('md')]: {
+      [breakpoints.up('md')]: {
         filter: "brightness(0.5) saturate(.5)",
       },
     },
     '&:hover $winnerItem': {
-      [theme.breakpoints.up('md')]: {
+      [breakpoints.up('md')]: {
         opacity: 1,
         borderBottom: `1px solid #eee`,
       },
     },
     '&:hover $winnerItem:last-child': {
-      [theme.breakpoints.up('md')]: {
+      [breakpoints.up('md')]: {
         borderBottom: 'none',
       },
     },
     '&:hover $winnerTitle': {
-      [theme.breakpoints.up('md')]: {
+      [breakpoints.up('md')]: {
         opacity: 1,
       },
     },
     '&:hover $winnerCategoryRank': {
-      [theme.breakpoints.up('md')]: {
+      [breakpoints.up('md')]: {
         opacity: 1,
       },
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginBottom: -16
     },
   },
@@ -104,7 +105,7 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     '&:hover': {
       opacity: 1
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "calc(33.3% - 3px)",
     },
   },
@@ -116,7 +117,7 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     borderRadius: 2,
     filter: "brightness(0.85) saturate(1)",
     transition: "opacity 0.2s ease-in-out",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       height: 180,
     },
   },
@@ -125,7 +126,7 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     width: "100%",
     overflow: "hidden",
     position: "relative",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       height: 180,
     },
   },
@@ -157,7 +158,7 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     position: "absolute",
     top: 0,
     left: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -227,7 +228,7 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     left: 8,
     opacity: 0,
     textShadow: `0 0 4px rgba(0,0,0,0.8)`,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -248,7 +249,7 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     width: "100%",
     height: "100%",
     zIndex: 1,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none"
     }
   },

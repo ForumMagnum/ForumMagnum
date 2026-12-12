@@ -12,8 +12,6 @@ export default async () => ({
   setupFiles: [
     `<rootDir>/${base}/testPreSetup.ts`,
   ],
-  // Each worker holds up to about nine database connections; see POSTGRES_MAX_CONNECTIONS in minipgDatabase.ts.
-  maxWorkers: 3,
   coverageDirectory: "<rootDir>/integration-coverage/",
   coveragePathIgnorePatterns: [
     ...(await config()).coveragePathIgnorePatterns ?? [],

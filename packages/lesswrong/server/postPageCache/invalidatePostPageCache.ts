@@ -2,6 +2,7 @@ import { dangerouslyDeleteByTag, getCache, invalidateByTag } from '@vercel/funct
 import chunk from 'lodash/chunk';
 import uniq from 'lodash/uniq';
 import { postCacheTag } from '@/lib/postPageCache/config';
+import { isAnyTest } from '@/lib/executionEnvironment';
 import { captureException } from '@/lib/sentryWrapper';
 import { sleep } from '@/lib/utils/asyncUtils';
 import { backgroundTask, isInRequestContext } from '../utils/backgroundTask';
@@ -76,7 +77,7 @@ async function purgeCacheTags(tags: readonly string[], mode: PurgeMode): Promise
     } else {
       // Local development: the SDK's cache is an in-process fallback, which
       // `expireTag` clears directly.
-      if (!warnedNoPurgeTransport) {
+      if (!warnedNoPurgeTransport && !isAnyTest) {
         warnedNoPurgeTransport = true;
         // eslint-disable-next-line no-console
         console.warn('VERCEL_CACHE_PURGE_TOKEN is not set; post page cache purges only affect this process\'s in-memory cache');

@@ -15,7 +15,20 @@ if (!isAnyTest) {
   }
 }
 
+let reCaptchaRequested = false;
 let reCaptchaInitialized = false;
+
+/**
+ * Load ReCaptcha, but only once a component that needs a token (ie the signup
+ * form) has asked for it. ReCaptcha's client keeps scheduler queues that are
+ * fed by page activity but drained by timers borrowed from a hidden iframe; if
+ * that iframe is ever detached, the queues grow without bound, which leaked
+ * gigabytes in long-lived tabs (GitHub issue #13337).
+ */
+export async function requestReCaptcha() {
+  reCaptchaRequested = true;
+  await initReCaptcha();
+}
 
 /**
  * Check for cookie preferences and initialize ReCaptcha if analytics cookies are allowed.
@@ -23,7 +36,7 @@ let reCaptchaInitialized = false;
  * but it will still work outside GDPR countries at least.
  */
 export async function initReCaptcha() {
-  if (isServer || reCaptchaInitialized) {
+  if (isServer || !reCaptchaRequested || reCaptchaInitialized) {
     return;
   }
 

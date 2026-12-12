@@ -11,7 +11,7 @@ import { z } from "zod";
 import { AI_DIGEST_MODEL_ID, aiDigestGatewayProviderOptions } from "./aiDigestModelCalls";
 import { loadAiDigestPostHtml, type AiDigestPostTextTarget } from "./aiDigestPostText";
 
-const PROMPT_VERSION = "ai-digest-post-preview-v1";
+const PROMPT_VERSION = "ai-digest-post-preview-v2";
 const PREVIEW_MAX_HTML_LENGTH = 4000;
 /**
  * A preamble that swallowed more than this share of the post's text would mean
@@ -22,11 +22,13 @@ const PROMPT_BLOCK_COUNT = 12;
 const PROMPT_BLOCK_MAX_CHARS = 400;
 /**
  * Blocks whose whole-block HTML reads well in a tight card. Everything else
- * (tables, lists, headings, figures, embeds, rules, code) is dropped, so a post
- * that opens with a table gets the same treatment as one that opens with an
- * epistemic-status note.
+ * (tables, headings, figures, embeds, rules, code) is dropped, so a post that
+ * opens with a table gets the same treatment as one that opens with an
+ * epistemic-status note. Lists are kept because the surrounding prose often
+ * introduces them ("for two reasons:"), and the excerpt reads as garbled when
+ * they're cut out of the middle.
  */
-const PROSE_TAGS = new Set(["p", "blockquote"]);
+const PROSE_TAGS = new Set(["p", "blockquote", "ol", "ul"]);
 
 const previewOutputSchema = z.object({
   startBlockIndex: z.number().int().min(0),

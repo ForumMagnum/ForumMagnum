@@ -21,6 +21,7 @@ import ToCColumn from "../posts/TableOfContents/ToCColumn";
 import { CollectionsPageFragmentQuery } from './queries';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const CollectionsEditFragmentQuery = gql(`
   query CollectionsEdit($documentId: String) {
@@ -39,7 +40,7 @@ const styles = defineStyles('CollectionsPage', (theme: ThemeType) => ({
   root: {
     padding: 32,
     position: "relative",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: 70,
       marginTop: -50,
       marginLeft: -8,

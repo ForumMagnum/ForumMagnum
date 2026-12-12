@@ -18,6 +18,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import withErrorBoundary from '../common/withErrorBoundary';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListMultiQuery = gql(`
   query multiPostTabNavigationEventsListQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -79,7 +80,7 @@ const styles = defineStyles("TabNavigationEventsList", (theme: ThemeType) => ({
     marginTop: 8,
     marginBottom: 16,
     fontSize: "1.1rem",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     },
     '& img': {

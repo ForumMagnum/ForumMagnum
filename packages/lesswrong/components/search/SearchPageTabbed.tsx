@@ -36,6 +36,7 @@ import ForumIcon from "../common/ForumIcon";
 import LWDialog from '../common/LWDialog';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { usePathname } from 'next/navigation';
+import { breakpoints } from '@/lib/breakpoints';
 
 const hitsPerPage = 10
 
@@ -86,13 +87,13 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
     columnGap: 40,
     padding: '0 10px',
     margin: "auto",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block',
       paddingTop: 24,
     }
   },
   filtersColumnWrapper: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     },
   },
@@ -120,12 +121,12 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
     alignItems: "center",
     marginBottom: 15,
     gap: '16px',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginBottom: 12,
     },
   },
   funnelIconButton: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none'
     },
   },
@@ -168,7 +169,7 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
     },
   },
   searchHelp: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none",
     },
   },
@@ -180,7 +181,7 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
     margin: '0 auto 20px',
     '& .MuiTab-root': {
       minWidth: 110,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         minWidth: 50
       }
     },

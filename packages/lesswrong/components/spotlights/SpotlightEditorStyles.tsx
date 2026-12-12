@@ -2,10 +2,11 @@ import React, { ReactNode } from 'react';
 import { descriptionStyles } from './SpotlightDescriptionStyles';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SpotlightEditorStyles', (theme: ThemeType) => ({
   root: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       '& .form-section-default > div': {
         display: "flex",
         flexWrap: "wrap",

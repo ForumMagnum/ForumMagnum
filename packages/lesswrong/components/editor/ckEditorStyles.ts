@@ -1,4 +1,5 @@
 import { defineStyles } from "../hooks/useStyles"
+import { breakpoints } from "@/lib/breakpoints"
 
 // Shared between post- and comment editors
 export const ckEditorPluginStyles = defineStyles("CKEditor", (theme: ThemeType) => ({
@@ -19,12 +20,12 @@ export const ckEditorPluginStyles = defineStyles("CKEditor", (theme: ThemeType) 
     position: 'absolute',
     right: -350,
     width: 300,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       position: 'absolute',
       right: -100,
       width: 50
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       right: 0
     }
   },

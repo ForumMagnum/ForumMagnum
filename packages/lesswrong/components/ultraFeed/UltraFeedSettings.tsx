@@ -48,6 +48,7 @@ import {
   MiscSettingsProps
 } from "./settingsComponents/UltraFeedSettingsComponents";
 import { parseNumericInputAsZeroOrNumber, customNullishCoalesceProperties, processNumericFieldInput, processIntegerFieldInput } from './ultraFeedSettingsUtils';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('UltraFeedSettings', (theme: ThemeType) => ({
   root: {
@@ -119,7 +120,7 @@ const styles = defineStyles('UltraFeedSettings', (theme: ThemeType) => ({
       color: theme.palette.ultraFeed.dim,
       backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: 12,
       marginRight: 4,
     },
@@ -184,7 +185,7 @@ const styles = defineStyles('UltraFeedSettings', (theme: ThemeType) => ({
     flexDirection: 'column',
     alignItems: 'center',
     gap: "6px",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gap: "4px",
     },
   },

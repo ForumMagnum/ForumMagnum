@@ -10,12 +10,13 @@ import { TooltipRef, TooltipSpan } from '../common/FMTooltip';
 import CommentsNewForm from "../comments/CommentsNewForm";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('NewAnswerCommentQuestionForm', (theme: ThemeType) => ({
   root: {
     borderTop: theme.palette.border.intense,
     maxWidth:650 + (32),
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       marginLeft: "auto",
       marginRight: "auto"
     }

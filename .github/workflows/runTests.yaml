@@ -240,9 +240,8 @@ jobs:
       run: |
         npm install --global vercel@latest
         vercel env pull --yes --environment=development --token=${{ secrets.VERCEL_ACCESS_TOKEN }}
-    # minipg runs Postgres under KVM if it can open /dev/kvm, and otherwise on a fallback engine. In the minipg
-    # version we pin, that fallback predates several upstream fixes for lost wakeups, and we saw a query hang
-    # forever on it. Hosted runners have /dev/kvm, but only root can open it.
+    # minipg runs Postgres under KVM if it can open /dev/kvm, and otherwise on an emulator that is several times
+    # slower. Hosted runners have /dev/kvm, but only root can open it.
     - name: Let the runner open /dev/kvm
       run: |
         echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules

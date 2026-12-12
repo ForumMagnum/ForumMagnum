@@ -11,6 +11,7 @@ import TimeTag from "../common/TimeTag";
 import type { TooltipPlacement } from "../common/TooltipGroup";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const POSTED_AT_WIDTH = 38
 export const START_TIME_WIDTH = 72
@@ -28,7 +29,7 @@ const styles = defineStyles("PostsItemDate", (theme: ThemeType) => ({
       width: POSTED_AT_WIDTH,
       fontSize: "1rem",
       ...customStyles(theme),
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width: "auto",
       }
     }
@@ -44,7 +45,7 @@ const styles = defineStyles("PostsItemDate", (theme: ThemeType) => ({
       width: START_TIME_WIDTH,
       fontSize: "1rem",
       ...customStyles(theme),
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width: "auto",
       }
     }
@@ -54,7 +55,7 @@ const styles = defineStyles("PostsItemDate", (theme: ThemeType) => ({
     ...theme.typography.italic,
   },
   xsHide: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },

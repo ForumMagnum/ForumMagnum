@@ -3,6 +3,7 @@ import React, { Component } from 'react'
 import PropTypes from 'prop-types'
 import { reCaptchaSiteKey } from '@/lib/instanceSettings';
 import { isClient } from '../../lib/executionEnvironment';
+import { requestReCaptcha } from '@/client/reCaptcha';
 
 const propTypes = {
   elementID: PropTypes.string,
@@ -50,6 +51,7 @@ class ReCaptchaInner extends Component<ReCaptchaInnerProps,ReCaptchaState> {
   }
 
   componentDidMount () {
+    void requestReCaptcha()
     if (this.state.ready) {
       this.execute()
     }

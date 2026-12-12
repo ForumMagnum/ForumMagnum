@@ -258,6 +258,7 @@ interface Mutation {
   prepareNarration: NarrationScript;
   prepareCommentNarration: NarrationScript;
   generateNarrationSegmentAudio: NarrationSegmentAudio;
+  alignNarrationRecording: NarrationRecordingAlignment;
   previewNarrationNamePronunciation: string;
   PetrovDayLaunchMissile: PetrovDayLaunchMissileData | null;
   submitReviewVote: Post | null;
@@ -320,6 +321,7 @@ interface Mutation {
   getNewJargonTerms: Array<JargonTerm | null> | null;
   RSVPToEvent: Post | null;
   CancelRSVPToEvent: Post | null;
+  RestoreRSVPToEvent: Post | null;
   addOrUpvoteTag: TagRel | null;
   addTags: boolean | null;
   analyticsEvent: boolean | null;
@@ -378,7 +380,7 @@ interface Mutation {
   createPetrovDayAction: PetrovDayActionOutput | null;
   createPodcastEpisode: PodcastEpisodeOutput | null;
   createPost: PostOutput | null;
-  updatePost: PostOutput | null;
+  updatePost: UpdatePostOutput | null;
   createRSSFeed: RSSFeedOutput | null;
   updateRSSFeed: RSSFeedOutput | null;
   createRejectionAppeal: RejectionAppealOutput | null;
@@ -1398,6 +1400,15 @@ interface RssPostChangeInfo {
   isChanged: boolean;
   newHtml: string;
   htmlDiff: string;
+}
+
+interface RSVPInput {
+  name: string;
+  email?: string | null;
+  nonPublic?: boolean | null;
+  response: string;
+  userId?: string | null;
+  createdAt: Date;
 }
 
 interface ReviewResultsPostEntry {
@@ -2648,8 +2659,7 @@ interface Conversation {
   archivedByIds: Array<string>;
   archivedBy: Array<User>;
   latestMessage: Message | null;
-  rejectedPosts: Array<Post> | null;
-  rejectedComments: Array<Comment> | null;
+  nonStaffParticipants: Array<User> | null;
   rejectionAppeal: RejectionAppeal | null;
   hasUnreadMessages: boolean | null;
 }
@@ -3107,6 +3117,22 @@ interface LlmRunTranscriptEntry {
 interface NarrationImageDescription {
   _id: string;
   createdAt: Date;
+}
+
+interface NarrationRecordingAlignment {
+  _id: string;
+  createdAt: Date;
+  narrationRecordingId: string;
+  narrationScriptId: string;
+  timingsUrl: string | null;
+}
+
+interface NarrationRecording {
+  _id: string;
+  createdAt: Date;
+  postId: string;
+  audioUrl: string;
+  durationMs: number;
 }
 
 interface NarrationScript {
@@ -4210,6 +4236,7 @@ interface Post {
   myEditorAccess: string;
   podcastEpisodeId: string | null;
   podcastEpisode: PodcastEpisode | null;
+  narrationRecording: NarrationRecording | null;
   forceAllowType3Audio: boolean;
   legacy: boolean;
   legacyId: string | null;
@@ -6429,6 +6456,12 @@ interface MultiReviewWinnerOutput {
   totalCount: number | null;
 }
 
+interface RevisionOriginalContent {
+  _id: string;
+  createdAt: Date;
+  originalContents: any;
+}
+
 interface Revision {
   _id: string;
   schemaVersion: number;
@@ -6445,6 +6478,7 @@ interface Revision {
   user: User | null;
   draft: boolean | null;
   originalContents: ContentType;
+  originalContentsId: string | null;
   html: string | null;
   markdown: string | null;
   agentMarkdown: string | null;
@@ -7417,6 +7451,7 @@ interface User {
   noSingleLineComments: boolean;
   noCollapseCommentsPosts: boolean;
   noCollapseCommentsFrontpage: boolean;
+  justifiedText: boolean;
   hideCommunitySection: boolean;
   expandedFrontpageSections: ExpandedFrontpageSectionsSettingsOutput | null;
   showCommunityInRecentDiscussion: boolean;
@@ -8645,6 +8680,11 @@ interface PostOutput {
   data: Post | null;
 }
 
+interface UpdatePostOutput {
+  data: Post | null;
+  crosspostUpdateWarning: string | null;
+}
+
 interface CreateRSSFeedDataInput {
   legacyData?: any;
   userId?: string | null;
@@ -9281,6 +9321,7 @@ interface CreateUserDataInput {
   noSingleLineComments?: boolean | null;
   noCollapseCommentsPosts?: boolean | null;
   noCollapseCommentsFrontpage?: boolean | null;
+  justifiedText?: boolean | null;
   hideCommunitySection?: boolean | null;
   expandedFrontpageSections?: ExpandedFrontpageSectionsSettingsInput | null;
   showCommunityInRecentDiscussion?: boolean | null;
@@ -9450,6 +9491,7 @@ interface UpdateUserDataInput {
   noSingleLineComments?: boolean | null;
   noCollapseCommentsPosts?: boolean | null;
   noCollapseCommentsFrontpage?: boolean | null;
+  justifiedText?: boolean | null;
   hideCommunitySection?: boolean | null;
   expandedFrontpageSections?: ExpandedFrontpageSectionsSettingsInput | null;
   showCommunityInRecentDiscussion?: boolean | null;
@@ -9777,6 +9819,7 @@ interface GraphQLTypeMap {
   ToggleBookmarkOutput: ToggleBookmarkOutput;
   SetIsBookmarkedOutput: SetIsBookmarkedOutput;
   RssPostChangeInfo: RssPostChangeInfo;
+  RSVPInput: RSVPInput;
   ReviewResultsPostEntry: ReviewResultsPostEntry;
   ReviewResultsTableData: ReviewResultsTableData;
   FeedSpotlightMetaInfo: FeedSpotlightMetaInfo;
@@ -9992,6 +10035,8 @@ interface GraphQLTypeMap {
   AdminHomePageDesign: AdminHomePageDesign;
   LlmRunTranscriptEntry: LlmRunTranscriptEntry;
   NarrationImageDescription: NarrationImageDescription;
+  NarrationRecordingAlignment: NarrationRecordingAlignment;
+  NarrationRecording: NarrationRecording;
   NarrationScript: NarrationScript;
   NarrationSegmentAudio: NarrationSegmentAudio;
   NarrationSegment: NarrationSegment;
@@ -10279,6 +10324,7 @@ interface GraphQLTypeMap {
   ReviewWinnerSelector: ReviewWinnerSelector;
   MultiReviewWinnerInput: MultiReviewWinnerInput;
   MultiReviewWinnerOutput: MultiReviewWinnerOutput;
+  RevisionOriginalContent: RevisionOriginalContent;
   Revision: Revision;
   SingleRevisionInput: SingleRevisionInput;
   SingleRevisionOutput: SingleRevisionOutput;
@@ -10514,6 +10560,7 @@ interface GraphQLTypeMap {
   UpdatePostDataInput: UpdatePostDataInput;
   UpdatePostInput: UpdatePostInput;
   PostOutput: PostOutput;
+  UpdatePostOutput: UpdatePostOutput;
   CreateRSSFeedDataInput: CreateRSSFeedDataInput;
   CreateRSSFeedInput: CreateRSSFeedInput;
   UpdateRSSFeedDataInput: UpdateRSSFeedDataInput;
@@ -10671,7 +10718,12 @@ interface CreateInputsByCollectionName {
   MailgunValidations: never;
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
+  NarrationEpisodeChapters: never;
+  NarrationEpisodeLegacyGuids: never;
+  NarrationEpisodes: never;
   NarrationImageDescriptions: never;
+  NarrationRecordingAlignments: never;
+  NarrationRecordings: never;
   NarrationScripts: never;
   NarrationSegmentAudios: never;
   NarrationSegments: never;
@@ -10697,6 +10749,7 @@ interface CreateInputsByCollectionName {
   ReviewVotes: never;
   ReviewWinnerArts: never;
   ReviewWinners: never;
+  RevisionOriginalContents: never;
   Revisions: never;
   SandboxBaselineSnapshots: never;
   Sessions: never;
@@ -10779,7 +10832,12 @@ interface UpdateInputsByCollectionName {
   MailgunValidations: never;
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
+  NarrationEpisodeChapters: never;
+  NarrationEpisodeLegacyGuids: never;
+  NarrationEpisodes: never;
   NarrationImageDescriptions: never;
+  NarrationRecordingAlignments: never;
+  NarrationRecordings: never;
   NarrationScripts: never;
   NarrationSegmentAudios: never;
   NarrationSegments: never;
@@ -10804,6 +10862,7 @@ interface UpdateInputsByCollectionName {
   ReviewVotes: never;
   ReviewWinnerArts: never;
   ReviewWinners: never;
+  RevisionOriginalContents: never;
   SandboxBaselineSnapshots: never;
   Sessions: never;
   SideCommentCaches: never;

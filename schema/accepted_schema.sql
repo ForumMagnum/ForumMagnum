@@ -1289,6 +1289,46 @@ CREATE INDEX IF NOT EXISTS "idx_MultiDocuments_slug" ON "MultiDocuments" USING b
 -- Index "idx_MultiDocuments_oldSlugs"
 CREATE INDEX IF NOT EXISTS "idx_MultiDocuments_oldSlugs" ON "MultiDocuments" USING gin ("oldSlugs");
 
+-- Table "NarrationEpisodeChapters"
+CREATE TABLE "NarrationEpisodeChapters" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "narrationEpisodeId" VARCHAR(27) NOT NULL,
+  "startMs" INTEGER NOT NULL,
+  "title" TEXT NOT NULL
+);
+
+-- Index "idx_NarrationEpisodeChapters_narrationEpisodeId_startMs"
+CREATE INDEX IF NOT EXISTS "idx_NarrationEpisodeChapters_narrationEpisodeId_startMs" ON "NarrationEpisodeChapters" USING btree ("narrationEpisodeId", "startMs");
+
+-- Table "NarrationEpisodeLegacyGuids"
+CREATE TABLE "NarrationEpisodeLegacyGuids" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "postId" VARCHAR(27) NOT NULL,
+  "source" TEXT NOT NULL,
+  "guid" TEXT NOT NULL
+);
+
+-- Index "idx_NarrationEpisodeLegacyGuids_postId_source"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationEpisodeLegacyGuids_postId_source" ON "NarrationEpisodeLegacyGuids" USING btree ("postId", "source");
+
+-- Table "NarrationEpisodes"
+CREATE TABLE "NarrationEpisodes" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "postId" VARCHAR(27) NOT NULL,
+  "narrationScriptId" VARCHAR(27),
+  "audioUrl" TEXT,
+  "byteLength" INTEGER,
+  "durationMs" INTEGER,
+  "excerpt" TEXT,
+  "type3EpisodeGuid" TEXT
+);
+
+-- Index "idx_NarrationEpisodes_postId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationEpisodes_postId" ON "NarrationEpisodes" USING btree ("postId");
+
 -- Table "NarrationImageDescriptions"
 CREATE TABLE "NarrationImageDescriptions" (
   _id VARCHAR(27) PRIMARY KEY,
@@ -1301,6 +1341,31 @@ CREATE TABLE "NarrationImageDescriptions" (
 
 -- Index "idx_NarrationImageDescriptions_imageUrl_promptVersion"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationImageDescriptions_imageUrl_promptVersion" ON "NarrationImageDescriptions" USING btree ("imageUrl", "promptVersion");
+
+-- Table "NarrationRecordingAlignments"
+CREATE TABLE "NarrationRecordingAlignments" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "narrationRecordingId" VARCHAR(27) NOT NULL,
+  "narrationScriptId" VARCHAR(27) NOT NULL,
+  "timingsUrl" TEXT
+);
+
+-- Index "idx_NarrationRecordingAlignments_recording_script"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationRecordingAlignments_recording_script" ON "NarrationRecordingAlignments" USING btree ("narrationRecordingId", "narrationScriptId");
+
+-- Table "NarrationRecordings"
+CREATE TABLE "NarrationRecordings" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "postId" VARCHAR(27) NOT NULL,
+  "audioUrl" TEXT NOT NULL,
+  "durationMs" INTEGER NOT NULL,
+  "sourceUrl" TEXT NOT NULL
+);
+
+-- Index "idx_NarrationRecordings_postId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_NarrationRecordings_postId" ON "NarrationRecordings" USING btree ("postId");
 
 -- Table "NarrationScripts"
 CREATE TABLE "NarrationScripts" (
@@ -2769,6 +2834,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS "idx_ReviewWinners_curatedOrder_category" ON "
 -- Index "idx_ReviewWinners_reviewYear_reviewRanking"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_ReviewWinners_reviewYear_reviewRanking" ON "ReviewWinners" USING btree ("reviewYear", "reviewRanking");
 
+-- Table "RevisionOriginalContents"
+CREATE TABLE "RevisionOriginalContents" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "originalContents" JSONB NOT NULL
+);
+
 -- Table "Revisions"
 CREATE TABLE "Revisions" (
   _id VARCHAR(27) PRIMARY KEY,
@@ -2786,6 +2858,7 @@ CREATE TABLE "Revisions" (
   "userId" VARCHAR(27),
   "draft" BOOL,
   "originalContents" JSONB,
+  "originalContentsId" VARCHAR(27),
   "html" TEXT,
   "wordCount" DOUBLE PRECISION NOT NULL,
   "changeMetrics" JSONB NOT NULL,
@@ -3372,6 +3445,7 @@ CREATE TABLE "Users" (
   "noSingleLineComments" BOOL NOT NULL DEFAULT FALSE,
   "noCollapseCommentsPosts" BOOL NOT NULL DEFAULT FALSE,
   "noCollapseCommentsFrontpage" BOOL NOT NULL DEFAULT FALSE,
+  "justifiedText" BOOL NOT NULL DEFAULT FALSE,
   "hideCommunitySection" BOOL NOT NULL DEFAULT FALSE,
   "expandedFrontpageSections" JSONB,
   "showCommunityInRecentDiscussion" BOOL NOT NULL DEFAULT FALSE,

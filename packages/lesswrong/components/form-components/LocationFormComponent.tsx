@@ -14,6 +14,7 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { styles as muiTextFieldStyles } from './MuiTextField';
 import Loading from "../vulcan-core/Loading";
 import SectionTitle from "../common/SectionTitle";
+import { breakpoints } from "@/lib/breakpoints";
 
 // Recommended styling for React-geosuggest: https://github.com/ubilabs/react-geosuggest/blob/master/src/geosuggest.css
 const geoSuggestDropdownStyles = (theme: ThemeType) => ({
@@ -79,7 +80,7 @@ export const geoSuggestStyles = (theme: ThemeType) => ({
     width: 350,
     fontSize: 13,
     color: theme.palette.primary.main,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%"
     },
   },

@@ -7,6 +7,7 @@ import { DynamicTableOfContentsContext } from '@/components/common/sharedContext
 import type { ToCData, ToCSection } from '@/lib/tableOfContents';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
+import { breakpoints } from '@/lib/breakpoints';
 
 
 
@@ -39,7 +40,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
         0px
       `,
       // At md breakpoint, collapse the sidebar column (same as sidenotes)
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         gridTemplateColumns: `
           0px
           minmax(200px, 270px)
@@ -51,7 +52,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
           0px
         `,
       },
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         gridTemplateColumns: `
           0px
           0px
@@ -68,7 +69,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
       justifySelf: 'end',
       width: '100%',
       maxWidth: 320,
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         display: 'none',
       },
     },
@@ -85,7 +86,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
       height: 'calc(100vh - 12px)',
       transition: 'top 0.2s ease-in-out, height 0.2s ease-in-out',
       // Account for the fixed mobile bottom bar (56px) below lg
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         height: 'calc(100vh - 56px - 12px)',
       },
     },
@@ -99,7 +100,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
     [`& .${EDITOR_TOC_SCROLLER_CLASS_NAME}`]: {
       top: 0,
       height: 'calc(100vh - 12px)',
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         height: 'calc(100vh - 56px - 12px)',
       },
     },
@@ -108,7 +109,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
     [`body:has(.headroom--pinned) .${EDITOR_TOC_SCROLLER_CLASS_NAME}, body:has(.headroom--unfixed) .${EDITOR_TOC_SCROLLER_CLASS_NAME}`]: {
       top: 'var(--header-height)',
       height: 'calc(100vh - var(--header-height) - 12px)',
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         height: 'calc(100vh - var(--header-height) - 56px - 12px)',
       },
     },

@@ -11,6 +11,7 @@ import MagnifyingGlassMinusIcon from '@heroicons/react/24/solid/MagnifyingGlassM
 import { Link } from '@/lib/reactRouterWrapper';
 import classNames from 'classnames';
 import { safeForDarkMode } from '@/components/hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const smallBreakpoint = 1525
 
@@ -98,7 +99,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
         opacity: 1,
       },
     },
-    [theme.breakpoints.down(1425)]: {
+    [breakpoints.down(1425)]: {
       display: 'none',
     },
   },
@@ -116,7 +117,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
   minorTitle: {
     fontSize: 38,
     fontWeight: 500,
-    [theme.breakpoints.down(smallBreakpoint)]: {
+    [breakpoints.down(smallBreakpoint)]: {
       fontSize: 34,
     },
     fontFamily: theme.typography.headerStyle.fontFamily,
@@ -130,7 +131,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
   textContainer: {
     width: 320,
     marginRight: 20,
-    [theme.breakpoints.up(smallBreakpoint)]: {
+    [breakpoints.up(smallBreakpoint)]: {
       width: 370,
       marginRight: 0,
     },
@@ -151,12 +152,12 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
   subtitle: {
     fontSize: 15,
     height: 90,
-    [theme.breakpoints.up(smallBreakpoint)]: {
+    [breakpoints.up(smallBreakpoint)]: {
       fontSize: 18,
       height: 120,
     },
     '& a': {
-      color: theme.dark ? theme.palette.primary.light : theme.palette.primary.main,
+      color: `light-dark(${theme.palette.primary.main},${theme.palette.primary.light})`,
     },
     fontWeight: 500,
     marginTop: 12,
@@ -181,7 +182,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     justifyContent: 'flex-start',
     width: 320,
     marginRight: 20,
-    [theme.breakpoints.up(smallBreakpoint)]: {
+    [breakpoints.up(smallBreakpoint)]: {
       width: 370,
       marginRight: 0,
     },
@@ -259,7 +260,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     width: '100%',
     height: '100%',
     background: `linear-gradient(to left, transparent 35%, ${theme.palette.background.default} 70%)`,
-    [theme.breakpoints.up(1620)]: {
+    [breakpoints.up(1620)]: {
       background: `linear-gradient(to left, transparent 40%, ${theme.palette.background.default} 100%)`,
     },
     zIndex: 1,
@@ -284,7 +285,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     alignItems: "center",
     justifyContent: "center",
     width: 'calc(100% - 400px)',
-    [theme.breakpoints.up(smallBreakpoint)]: {
+    [breakpoints.up(smallBreakpoint)]: {
       width: 'calc(100% - 300px)',
     },
   },
@@ -302,7 +303,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     '&&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       top: 24
     },
     marginBottom: "auto",
@@ -312,7 +313,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     height: 30,
     opacity: .3,
     '& svg': {
-      fill: theme.dark ? theme.palette.grey[0] : theme.palette.grey[400],
+      fill: `light-dark(${theme.palette.grey[400]},${theme.palette.grey[0]})`,
     },
     '&:hover': {
       opacity: 1,
@@ -321,7 +322,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
   },
   contentContainer: {
     width: 'calc(100% - 400px)',
-    [theme.breakpoints.up(smallBreakpoint)]: {
+    [breakpoints.up(smallBreakpoint)]: {
       width: 'calc(100% - 300px)',
     },
     paddingTop: 120,
@@ -345,7 +346,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
   },
   createEventButton: {
     ...theme.typography.commentStyle,
-    color: theme.dark ? theme.palette.primary.light : theme.palette.primary.main,
+    color: `light-dark(${theme.palette.primary.main},${theme.palette.primary.light})`,
     paddingTop: 10,
     fontSize: 15,
     display: 'inline-block',
@@ -376,13 +377,13 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
   },
   buttonText: {
     display: 'inline-block',
-    [theme.breakpoints.down(smallBreakpoint)]: {
+    [breakpoints.down(smallBreakpoint)]: {
       display: 'none',
     },
   },
   shortButtonText: {
     display: 'none',
-    [theme.breakpoints.down(smallBreakpoint)]: {
+    [breakpoints.down(smallBreakpoint)]: {
       display: 'inline-block',
     },
   },

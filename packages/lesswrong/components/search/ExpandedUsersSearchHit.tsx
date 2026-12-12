@@ -72,7 +72,7 @@ const ExpandedUsersSearchHit = ({hit}: {
   const user = hit as SearchUser;
 
   return <div className={classes.root}>
-    <Link to={`${userGetProfileUrl(user)}?from=search_page`} className={classes.link}>
+    <Link to={userGetProfileUrl(user)} className={classes.link}>
       <div>
         <div className={classes.displayNameRow}>
           <span className={classes.displayName}>

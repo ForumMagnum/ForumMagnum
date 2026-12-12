@@ -3,12 +3,13 @@ import TextField, { TextFieldProps } from '@/lib/vendor/@material-ui/core/src/Te
 import classnames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const styles = defineStyles('MuiTextField', (theme: ThemeType) => ({
   textField: {
     fontSize: "15px",
     width: 350,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "calc(100% - 30px)", // leaving 30px so that the "clear" button for select forms has room
     },
   },

@@ -8,6 +8,7 @@ import ClickAwayListener from '@/lib/vendor/react-click-away-listener';
 import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 /** Vertical gap between the bottom of the footnote anchor and the top of the dialog */
 const ANCHORED_DIALOG_GAP = 8;
@@ -36,7 +37,7 @@ const styles = defineStyles("FootnoteDialog", (theme: ThemeType) => ({
   },
   anchoredPaper: {
     width: "100%",
-    maxWidth: theme.breakpoints.values.sm,
+    maxWidth: breakpoints.values.sm,
     maxHeight: "calc(100vh - 96px)",
     overflowY: "auto",
     pointerEvents: "auto",

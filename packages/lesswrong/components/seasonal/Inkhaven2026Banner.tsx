@@ -2,6 +2,7 @@ import React from 'react';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
+import { breakpoints } from "@/lib/breakpoints";
 
 // Frontpage campaign: originally 10 days from 2026-08-28; currently through EOD 2026-10-10 PT.
 export const INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID = 'SbqCm443KuNuxoZKt';
@@ -20,7 +21,7 @@ const styles = defineStyles("Inkhaven2026Banner", (theme: ThemeType) => ({
     zIndex: theme.zIndexes.frontpageSplashImage,
     pointerEvents: 'none',
     height: '100vh',
-    [theme.breakpoints.down(1200)]: {
+    [breakpoints.down(1200)]: {
       display: 'none',
     },
   },
@@ -42,7 +43,7 @@ const styles = defineStyles("Inkhaven2026Banner", (theme: ThemeType) => ({
     right: 0,
     height: '100vh',
     width: '560px',
-    [theme.breakpoints.down(1200)]: {
+    [breakpoints.down(1200)]: {
       display: 'none'
     },
   },
@@ -55,13 +56,13 @@ const styles = defineStyles("Inkhaven2026Banner", (theme: ThemeType) => ({
     textShadow: `0 0 3px ${theme.palette.background.default}, 0 0 3px ${theme.palette.background.default}`,
     textAlign: 'right',
     width: 500,
-    [theme.breakpoints.down(1600)]: {
+    [breakpoints.down(1600)]: {
       width: 400,
     },
-    [theme.breakpoints.down(1380)]: {
+    [breakpoints.down(1380)]: {
       width: 360
     },
-    [theme.breakpoints.down(1280)]: {
+    [breakpoints.down(1280)]: {
       width: 320,
     },
     pointerEvents: 'auto',
@@ -107,10 +108,10 @@ const styles = defineStyles("Inkhaven2026Banner", (theme: ThemeType) => ({
     fontStyle: 'normal',
     marginBottom: '16px !important',
     maxWidth: 365,
-    [theme.breakpoints.down(1380)]: {
+    [breakpoints.down(1380)]: {
       maxWidth: 320,
     },
-    [theme.breakpoints.down(1280)]: {
+    [breakpoints.down(1280)]: {
       maxWidth: 280,
     },
     marginLeft: 'auto',
