@@ -37,6 +37,7 @@ export const prodOsai = {
     enabled: false,
   },
   mainSiteUrl: "https://osaidefense.org",
+  welcomePostPath: "/posts/dqh27eYqBw7REdYfS/welcome-to-the-osai-defense-forum",
   homeIntro: {
     title: "Join the debate over open models",
     text: "Anyone can read. Create a free account to post, reply and vote.",

@@ -9,6 +9,7 @@ import gql from 'graphql-tag';
 import { updateEmailToken } from '../collections/emailTokens/mutations';
 import { updateUser } from '../collections/users/mutations';
 import type { EmailTokenResult } from '@/components/users/EmailTokenResult';
+import type { EmailVerified } from '@/components/osai/EmailVerified';
 import { userEmailAddressIsVerified } from '@/lib/collections/users/helpers';
 import UsersRepo from '../repos/UsersRepo';
 import { createPasswordHash, validatePassword } from '../vulcan-lib/apollo-server/passwordHelpers';
@@ -17,6 +18,7 @@ import { sendRequestedOsaiUpdates } from '../osaiUpdates';
 
 type emailTokenResultComponents = {
   EmailTokenResult: typeof EmailTokenResult,
+  EmailVerified: typeof EmailVerified,
 };
 
 export type EmailTokenResultComponentName = keyof emailTokenResultComponents;
@@ -209,7 +211,7 @@ export const emailTokenTypesByName = {
       await sendRequestedOsaiUpdates(user);
       return {message: "Your email has been verified" };
     },
-    resultComponentName: "EmailTokenResult"
+    resultComponentName: "EmailVerified"
   }),
   
   resetPassword: new EmailTokenType({
