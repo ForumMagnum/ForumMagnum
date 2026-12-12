@@ -12,6 +12,12 @@ const FLOATING_WIDTH = RIGHT_COLUMN_WIDTH_WITH_SIDENOTES - (2 * NARRATION_PLAYER
 const SCRUBBER_HEIGHT = 20;
 /** The diameter of the scrubber's thumb */
 export const NARRATION_SCRUBBER_THUMB_SIZE = 12;
+/**
+ * Docked, the row of buttons has room for the switch between a recording and
+ * generated speech, as well as the rest, on screens that are at least this
+ * wide. (In Chrome they come to 393px with the widest of the speeds chosen.)
+ */
+const DOCKED_ROW_FITS_SOURCE_FROM = 400;
 
 function shadowColor(lightModeAlpha: number, darkModeAlpha: number): string {
   return `light-dark(rgba(0,0,0,${lightModeAlpha}),rgba(0,0,0,${darkModeAlpha}))`;
@@ -23,8 +29,32 @@ const scrubberTrack = {
   border: "none",
 };
 
+const extrasRow = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 10,
+};
+
+/** The button that offers the podcast feeds as it is where there's room for its label: in a row of extras */
+const subscribeButtonWithLabel = {
+  gap: 5,
+  width: "auto",
+  height: "auto",
+  padding: "4px 10px",
+  fontSize: 12,
+  fontWeight: 600,
+  borderRadius: 999,
+};
+
+const subscribeIconWithLabel = {
+  width: 14,
+  height: 14,
+};
+
 export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: ThemeType) => {
   const { docked, bottomRight, topRight, floating } = getNarrationPlayerMediaQueries();
+  const dockedWithoutRoomForSource = `@media (max-width: ${DOCKED_ROW_FITS_SOURCE_FROM - 0.05}px)`;
 
   // The scrubber is a range input with the browser's own drawing of it turned
   // off, on top of a rail that's drawn separately. Only its thumb is visible.
@@ -105,7 +135,8 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
     },
     // The timeline has a row to itself, above the buttons. Floating, the play
     // button is in the middle of the row below, with the speed at one side of
-    // it and the settings and close buttons at the other.
+    // it and the settings and close buttons at the other, and what there's no
+    // room for in that row is in a third.
     controls: {
       display: "flex",
       flexWrap: "wrap",
@@ -116,16 +147,9 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       [floating]: {
         display: "grid",
         gridTemplateColumns: "1fr auto 1fr",
-        gridTemplateAreas: `"timeline timeline timeline" "speed transport tools"`,
+        gridTemplateAreas: `"timeline timeline timeline" "speed transport tools" "extras extras extras"`,
         rowGap: 4,
-        padding: "12px 12px 10px",
-      },
-    },
-    // A post that someone has been recorded reading has a switch between that
-    // recording and generated speech. Floating, it has a row to itself.
-    controlsWithSource: {
-      [floating]: {
-        gridTemplateAreas: `"timeline timeline timeline" "speed transport tools" "source source source"`,
+        padding: "12px 12px 8px",
       },
     },
     transport: {
@@ -137,17 +161,37 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         gap: 8,
       },
     },
+    // The button that offers the podcast feeds, and for a post that someone
+    // has been recorded reading, the switch between that recording and
+    // generated speech. Floating, they have a row to themselves. Docked,
+    // they're in the row of buttons if they fit there.
+    extras: {
+      [docked]: {
+        display: "contents",
+      },
+      [floating]: {
+        ...extrasRow,
+        gridArea: "extras",
+      },
+    },
+    extrasWithSource: {
+      [dockedWithoutRoomForSource]: {
+        ...extrasRow,
+        order: 1,
+        flexBasis: "100%",
+        "& $subscribeButton$iconButton": subscribeButtonWithLabel,
+        "& $subscribeButton$iconButton svg": subscribeIconWithLabel,
+        "& $subscribeLabel": {
+          display: "inline",
+        },
+      },
+    },
     sourceToggle: {
       display: "flex",
       flexShrink: 0,
       padding: 2,
       background: theme.palette.greyAlpha(0.06),
       borderRadius: 999,
-      [floating]: {
-        gridArea: "source",
-        justifySelf: "center",
-        marginTop: 2,
-      },
     },
     sourceOption: {
       padding: "3px 10px",
@@ -230,6 +274,18 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       "&$iconButton svg": {
         width: 24,
         height: 24,
+      },
+    },
+    // In the row of buttons, it's only its icon
+    subscribeButton: {
+      [floating]: {
+        "&$iconButton": subscribeButtonWithLabel,
+        "&$iconButton svg": subscribeIconWithLabel,
+      },
+    },
+    subscribeLabel: {
+      [docked]: {
+        display: "none",
       },
     },
     playButton: {

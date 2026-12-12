@@ -6,6 +6,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { useStyles } from "@/components/hooks/useStyles";
 import { useLocalStorageState } from "@/components/hooks/useLocalStorageState";
 import ForumIcon from "@/components/common/ForumIcon";
+import { useDialog } from "@/components/common/withDialog";
 import Loading from "@/components/vulcan-core/Loading";
 import {
   AUTHOR_NARRATION_VOICE,
@@ -21,6 +22,7 @@ import { isNarrationInProgress, useNarrationPlayback, type NarrationItem } from 
 import { formatNarrationPlaybackRate, narrationPlaybackRates, useNarrationPlaybackRate } from "./useNarrationPlaybackRate";
 import NarrationSettingsPanel, { type NarrationOptions } from "./NarrationSettingsPanel";
 import NarrationSkipIcon from "./NarrationSkipIcon";
+import NarrationSubscribeDialog from "./NarrationSubscribeDialog";
 
 const NarrationOptionsQuery = gql(`
   query NarrationOptionsQuery {
@@ -168,6 +170,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
   const [scrubPositionMs, setScrubPositionMs] = useState<number|null>(null);
 
   const { playbackRate, setPlaybackRate } = useNarrationPlaybackRate();
+  const { openDialog } = useDialog();
 
   const playback = useNarrationPlayback({
     postId,
@@ -195,6 +198,11 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
       setScrubPositionMs(null);
     }
   };
+
+  const openSubscribeDialog = () => openDialog({
+    name: "NarrationSubscribeDialog",
+    contents: ({ onClose: onCloseDialog }) => <NarrationSubscribeDialog onClose={onCloseDialog} />,
+  });
 
   const shownPositionMs = scrubPositionMs ?? Math.min(positionMs, durationMs ?? positionMs);
   const durationLabel = durationMs === null
@@ -224,7 +232,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
     />}
 
     {nowReadingLabel && <div className={classes.nowReading}>{nowReadingLabel}</div>}
-    <div className={classNames(classes.controls, { [classes.controlsWithSource]: !!recording })}>
+    <div className={classes.controls}>
       <div className={classes.transport}>
         <button
           type="button"
@@ -286,26 +294,38 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         <span className={classNames(classes.time, classes.duration)}>{durationLabel}</span>
       </div>
 
-      {recording && <div className={classes.sourceToggle} role="group" aria-label="What to hear the post in">
+      <div className={classNames(classes.extras, { [classes.extrasWithSource]: !!recording })}>
+        {recording && <div className={classes.sourceToggle} role="group" aria-label="What to hear the post in">
+          <button
+            type="button"
+            className={classNames(classes.sourceOption, { [classes.sourceOptionChosen]: hearsRecording })}
+            onClick={() => setHearsRecording(true)}
+            aria-pressed={hearsRecording}
+            title="A recording of a person reading this post"
+          >
+            Human
+          </button>
+          <button
+            type="button"
+            className={classNames(classes.sourceOption, { [classes.sourceOptionChosen]: !hearsRecording })}
+            onClick={() => setHearsRecording(false)}
+            aria-pressed={!hearsRecording}
+            title="Generated speech"
+          >
+            AI
+          </button>
+        </div>}
         <button
           type="button"
-          className={classNames(classes.sourceOption, { [classes.sourceOptionChosen]: hearsRecording })}
-          onClick={() => setHearsRecording(true)}
-          aria-pressed={hearsRecording}
-          title="A recording of a person reading this post"
+          className={classNames(classes.iconButton, classes.subscribeButton)}
+          onClick={openSubscribeDialog}
+          aria-label="Subscribe to the podcast"
+          title="Subscribe to the podcast"
         >
-          Human
+          <ForumIcon icon="Rss" />
+          <span className={classes.subscribeLabel}>Subscribe</span>
         </button>
-        <button
-          type="button"
-          className={classNames(classes.sourceOption, { [classes.sourceOptionChosen]: !hearsRecording })}
-          onClick={() => setHearsRecording(false)}
-          aria-pressed={!hearsRecording}
-          title="Generated speech"
-        >
-          AI
-        </button>
-      </div>}
+      </div>
       <select
         className={classes.rateSelect}
         value={playbackRate}
