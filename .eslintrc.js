@@ -29,6 +29,8 @@ const emailComponentRestrictedImportPaths = [
   { name: "@/components/hooks/useStyles", message: "Don't import defineStyles from @/components/hooks/useStyles; use @/components/hooks/defineStyles instead" },
 ];
 
+const tailwindBlockedUtilityAliases = require("./packages/lesswrong/lib/generated/tailwindBlockedUtilityAliases.json");
+
 const BANNED_TOP_LEVEL_FUNCTIONS = ['isLW', 'isAF', 'isEAForum', 'isLWorAF', 'forumSelect'];
 
 module.exports = {
@@ -202,6 +204,10 @@ module.exports = {
           message: "Don't import openai at top level unless the turbopack bundler bug has been fixed",
         },
       ]
+    }],
+
+    "local/no-blocked-tailwind-utilities": ["error", {
+      aliases: tailwindBlockedUtilityAliases,
     }],
 
     "local/no-top-level-indirect-calls-to": ["error", {

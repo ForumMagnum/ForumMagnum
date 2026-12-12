@@ -1,0 +1,123 @@
+/* Generated file - run 'npm run generate' to update. */
+@theme inline {
+  --spacing: 4px;
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 960px;
+  --breakpoint-lg: 1280px;
+  --breakpoint-xl: 1920px;
+  --text-body1: 18.2px;
+  --text-body1--line-height: 26px;
+  --text-body2: 15.08px;
+  --text-body2--line-height: 19.8px;
+  --text-small-text: 13px;
+  --text-small-text--line-height: 18.2px;
+  --text-tiny-text: 9.75px;
+  --text-tiny-text--line-height: 18.2px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --radius-sm: 3px;
+  --text-color-normal: var(--lw-text-color-normal);
+  --text-color-primary: var(--lw-text-color-primary);
+  --text-color-secondary: var(--lw-text-color-secondary);
+  --text-color-dim: var(--lw-text-color-dim);
+  --text-color-dim2: var(--lw-text-color-dim2);
+  --text-color-dim3: var(--lw-text-color-dim3);
+  --text-color-dim4: var(--lw-text-color-dim4);
+  --text-color-dim40: var(--lw-text-color-dim40);
+  --text-color-dim55: var(--lw-text-color-dim55);
+  --text-color-dim60: var(--lw-text-color-dim60);
+  --text-color-slightly-dim2: var(--lw-text-color-slightly-dim2);
+  --text-color-max-intensity: var(--lw-text-color-max-intensity);
+  --text-color-always-white: var(--lw-text-color-always-white);
+  --text-color-always-black: var(--lw-text-color-always-black);
+  --text-color-inverted-background-text: var(--lw-text-color-inverted-background-text);
+  --text-color-warning: var(--lw-text-color-warning);
+  --text-color-banner-ad-overlay: var(--lw-text-color-banner-ad-overlay);
+  --background-color-default: var(--lw-background-color-default);
+  --background-color-paper: var(--lw-background-color-paper);
+  --background-color-page-active-area-background: var(--lw-background-color-page-active-area-background);
+  --background-color-translucent-background: var(--lw-background-color-translucent-background);
+  --background-color-primary-translucent: var(--lw-background-color-primary-translucent);
+  --background-color-warning-translucent: var(--lw-background-color-warning-translucent);
+  --background-color-diff-inserted: var(--lw-background-color-diff-inserted);
+  --background-color-diff-deleted: var(--lw-background-color-diff-deleted);
+  --background-color-hover: var(--lw-background-color-hover);
+  --background-color-panel-default: var(--lw-background-color-panel-default);
+  --background-color-panel-hover-highlight-grey: var(--lw-background-color-panel-hover-highlight-grey);
+  --background-color-panel-darken02: var(--lw-background-color-panel-darken02);
+  --background-color-panel-darken04: var(--lw-background-color-panel-darken04);
+  --background-color-panel-darken05: var(--lw-background-color-panel-darken05);
+  --background-color-panel-darken08: var(--lw-background-color-panel-darken08);
+  --background-color-panel-darken10: var(--lw-background-color-panel-darken10);
+  --background-color-panel-translucent: var(--lw-background-color-panel-translucent);
+  --color-primary-main: var(--lw-color-primary-main);
+  --color-primary-dark: var(--lw-color-primary-dark);
+  --color-primary-light: var(--lw-color-primary-light);
+  --color-error-main: var(--lw-color-error-main);
+  --color-error-dark: var(--lw-color-error-dark);
+  --color-error-light: var(--lw-color-error-light);
+  --color-lw-tertiary-main: var(--lw-color-lw-tertiary-main);
+  --color-lw-tertiary-dark: var(--lw-color-lw-tertiary-dark);
+  --color-link-color: var(--lw-color-link-color);
+  --color-link-visited: var(--lw-color-link-visited);
+  --color-link-dim: var(--lw-color-link-dim);
+  --color-grey-0: var(--lw-color-grey-0);
+  --color-grey-10: var(--lw-color-grey-10);
+  --color-grey-20: var(--lw-color-grey-20);
+  --color-grey-25: var(--lw-color-grey-25);
+  --color-grey-30: var(--lw-color-grey-30);
+  --color-grey-50: var(--lw-color-grey-50);
+  --color-grey-55: var(--lw-color-grey-55);
+  --color-grey-60: var(--lw-color-grey-60);
+  --color-grey-100: var(--lw-color-grey-100);
+  --color-grey-110: var(--lw-color-grey-110);
+  --color-grey-120: var(--lw-color-grey-120);
+  --color-grey-140: var(--lw-color-grey-140);
+  --color-grey-200: var(--lw-color-grey-200);
+  --color-grey-250: var(--lw-color-grey-250);
+  --color-grey-300: var(--lw-color-grey-300);
+  --color-grey-310: var(--lw-color-grey-310);
+  --color-grey-315: var(--lw-color-grey-315);
+  --color-grey-320: var(--lw-color-grey-320);
+  --color-grey-340: var(--lw-color-grey-340);
+  --color-grey-400: var(--lw-color-grey-400);
+  --color-grey-405: var(--lw-color-grey-405);
+  --color-grey-410: var(--lw-color-grey-410);
+  --color-grey-500: var(--lw-color-grey-500);
+  --color-grey-550: var(--lw-color-grey-550);
+  --color-grey-600: var(--lw-color-grey-600);
+  --color-grey-620: var(--lw-color-grey-620);
+  --color-grey-650: var(--lw-color-grey-650);
+  --color-grey-680: var(--lw-color-grey-680);
+  --color-grey-700: var(--lw-color-grey-700);
+  --color-grey-710: var(--lw-color-grey-710);
+  --color-grey-750: var(--lw-color-grey-750);
+  --color-grey-800: var(--lw-color-grey-800);
+  --color-grey-900: var(--lw-color-grey-900);
+  --color-grey-1000: var(--lw-color-grey-1000);
+  --color-grey-A100: var(--lw-color-grey-A100);
+  --color-grey-A200: var(--lw-color-grey-A200);
+  --color-grey-A400: var(--lw-color-grey-A400);
+  --color-grey-A700: var(--lw-color-grey-A700);
+  --color-grey-alpha: var(--lw-color-grey-alpha);
+  --color-inverse-grey-alpha: var(--lw-color-inverse-grey-alpha);
+  --font-sans: var(--lw-font-sans);
+  --font-serif: var(--lw-font-serif);
+  --font-header: var(--lw-font-header);
+}
+@source not inline("table table-cell container static size-full text-justify");
+@utility tw-table { display: table; }
+@utility tw-table-cell { display: table-cell; }
+@utility tw-container { width: 100%; @media (width >= 600px) { max-width: 600px; } @media (width >= 960px) { max-width: 960px; } @media (width >= 1280px) { max-width: 1280px; } @media (width >= 1920px) { max-width: 1920px; } }
+@utility tw-static { position: static; }
+@utility tw-size-full { width: 100%; height: 100%; }
+@utility tw-text-justify { text-align: justify; }
+@custom-variant hover (&:hover);
+@custom-variant dark {
+  &:where(.theme-dark, .theme-dark *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(.theme-auto, .theme-auto *) { @slot; }
+  }
+}

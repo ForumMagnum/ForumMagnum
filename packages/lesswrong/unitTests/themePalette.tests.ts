@@ -1,4 +1,6 @@
 import { getForumTheme } from '../themes/forumTheme';
+import { getTailwindThemeCss } from '@/themes/tailwindTheme';
+import { compile } from 'tailwindcss';
 import { topLevelStyleDefinitions } from '@/components/hooks/defineStyles';
 import type { JssStyles } from '@/lib/jssStyles';
 import fs from "fs";
@@ -167,6 +169,43 @@ describe('JSS', () => {
       console.error(`Broken cross-component CSS class references (these selectors will silently fail to match):\n${brokenRefs.join("\n")}`);
       brokenRefs.length.should.equal(0);
     }
+  });
+});
+
+describe('Tailwind', () => {
+  /**
+   * Tailwind's rules are global and unprefixed, so if one of our other
+   * stylesheets has a rule for a class with the same name as a utility, each
+   * styles the other's elements. (JSS can't collide; its classes are named
+   * Component-key.) Names that are taken go in tailwindBlockedUtilities.
+   */
+  it("has no utilities named like classes in our other stylesheets", async () => {
+    const theme = getForumTheme({name: "default", siteThemeOverride: {}}, "LessWrong");
+    const classNamesInOtherStylesheets = ["packages/lesswrong/components", "ckEditor/src", "ckEditor/theme"]
+      .flatMap(enumerateFiles)
+      .filter(file => file.endsWith('.css'))
+      .flatMap(file => [...fs.readFileSync(file, 'utf-8').replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/\.(-?[_a-zA-Z][\w-]*)(?=[^{}]*\{)/g)])
+      .map(([, className]) => className);
+    const compiler = await compile(`${getTailwindThemeCss(theme)}\n@tailwind utilities;`);
+    const tailwindCss = compiler.build([...new Set(classNamesInOtherStylesheets)]);
+    const utilityNames = [...tailwindCss.matchAll(/^\.([\w-]+) \{/gm)].map(([, className]) => className);
+
+    // CKEditor's sidebar is hidden with a `hidden` class, which means the same thing
+    expect(utilityNames).toEqual(["hidden"]);
+  });
+
+  /**
+   * The Tailwind counterpart of the check for JSS colors above. Colors from the
+   * theme are always fine, so the risk is colors in arbitrary values. This doesn't
+   * look at emails, since they don't have a dark mode.
+   */
+  it('arbitrary colors change in dark mode', () => {
+    const fixedColorClassNames = ["packages/lesswrong/components", "app"]
+      .flatMap(enumerateFiles)
+      .filter(file => file.endsWith('.tsx') || file.endsWith('.ts'))
+      .flatMap(file => [...fs.readFileSync(file, 'utf-8').matchAll(/(?<![\w-])[a-z][\w:-]*-\[(color:)?(#|rgba?\(|hsla?\()[^\s"`']*/g)])
+      .map(([className]) => className);
+    expect(fixedColorClassNames).toEqual([]);
   });
 });
 

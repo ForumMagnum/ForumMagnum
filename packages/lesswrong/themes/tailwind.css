@@ -1,0 +1,14 @@
+/*
+ * Tailwind entry point. While this coexists with JSS:
+ *
+ *  - Utilities are not in a cascade layer. JSS styles are unlayered, and
+ *    unlayered styles beat layered ones regardless of specificity, so if these
+ *    were layered then even a global `a { color: ... }` would beat `text-dim`.
+ *  - Preflight (Tailwind's CSS reset) is not imported, because it would restyle
+ *    every JSS component on the site.
+ */
+@import "../lib/generated/tailwindTheme.css";
+@import "tailwindcss/utilities.css" source(none);
+
+@source "../components";
+@source "../../../app";
