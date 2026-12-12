@@ -1,4 +1,5 @@
 import React from 'react';
+import { markEmbeddedHtml } from '../emails/emailTailwind';
 
 // The body of a content-item (post, comment etc), starting from HTML and
 // rendered with whatever enhancements we can apply to emails. (In a browser,
@@ -7,7 +8,8 @@ import React from 'react';
 // future.)
 export const EmailContentItemBody = ({className, dangerouslySetInnerHTML}: {
   className?: string,
-  dangerouslySetInnerHTML: any
+  dangerouslySetInnerHTML: { __html: string|null|undefined }
 }) => {
-  return <div className={className} dangerouslySetInnerHTML={dangerouslySetInnerHTML}/>
+  const html = markEmbeddedHtml(dangerouslySetInnerHTML.__html ?? "");
+  return <div className={className} dangerouslySetInnerHTML={{ __html: html }}/>
 }

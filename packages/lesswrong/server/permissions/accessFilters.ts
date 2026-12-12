@@ -525,6 +525,7 @@ const accessFilters = {
   ModerationTemplates: allowAccess,
   ModeratorActions: allowAccess,
   MultiDocuments: multiDocumentCheckAccess,
+  NarrationEpisodeChapters: denyAll,
   NarrationEpisodeLegacyGuids: denyAll,
   NarrationEpisodes: denyAll,
   NarrationImageDescriptions: denyAll,
