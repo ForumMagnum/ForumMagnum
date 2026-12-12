@@ -7,17 +7,17 @@ class AutomatedContentEvaluationsRepo extends AbstractRepo<"AutomatedContentEval
     super(AutomatedContentEvaluations);
   }
 
-  async getLatestEvaluationsForPosts(postIds: string[]): Promise<(DbAutomatedContentEvaluation | null)[]> {
-    const rows = await this.getRawDb().any<DbAutomatedContentEvaluation & { postId: string }>(`
-      -- AutomatedContentEvaluationsRepo.getLatestEvaluationsForPosts
-      SELECT DISTINCT ON (r."documentId") r."documentId" AS "postId", ace.*
+  async getLatestEvaluationsForDocuments(documentIds: string[]): Promise<(DbAutomatedContentEvaluation | null)[]> {
+    const rows = await this.getRawDb().any<DbAutomatedContentEvaluation & { documentId: string }>(`
+      -- AutomatedContentEvaluationsRepo.getLatestEvaluationsForDocuments
+      SELECT DISTINCT ON (r."documentId") r."documentId", ace.*
       FROM "Revisions" r
       JOIN "AutomatedContentEvaluations" ace ON ace."revisionId" = r._id
       WHERE r."documentId" = ANY($1::text[]) AND r."fieldName" = 'contents'
       ORDER BY r."documentId", ace."createdAt" DESC
-    `, [postIds]);
-    const evaluationsByPostId = new Map(rows.map((row) => [row.postId, row]));
-    return postIds.map((postId) => evaluationsByPostId.get(postId) ?? null);
+    `, [documentIds]);
+    const evaluationsByDocumentId = new Map(rows.map((row) => [row.documentId, row]));
+    return documentIds.map((documentId) => evaluationsByDocumentId.get(documentId) ?? null);
   }
 
   // Mirrors the publish-time check's conditions. Every moderator action on a user

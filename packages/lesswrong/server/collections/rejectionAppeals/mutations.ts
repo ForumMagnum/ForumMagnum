@@ -11,6 +11,9 @@ import { sendMessageAs } from "@/server/utils/teamInbox";
 import { getAdminTeamAccount } from "@/server/utils/adminTeamAccount";
 import { updateConversation } from "@/server/collections/conversations/mutations";
 import { getRejectionReview, type AppealTarget } from "./helpers";
+import { LLM_WRITTEN_REASON_ID } from "@/lib/collections/rejectionAppeals/appealReasons";
+import { runGptZeroCheckOnLatestEvaluation } from "@/server/collections/automatedContentEvaluations/gptZero";
+import { backgroundTask } from "@/server/utils/backgroundTask";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
 import { commentGetPageUrlFromDB } from "@/lib/collections/comments/helpers";
 import { makeAbsolute } from "@/lib/vulcan-lib/utils";
@@ -91,6 +94,10 @@ export async function createRejectionAppeal({ data }: CreateRejectionAppealInput
     resolvedByUserId: null,
     resolvedAt: null,
   }, 'RejectionAppeals', context);
+
+  if (appeal.reasonIds.includes(LLM_WRITTEN_REASON_ID)) {
+    backgroundTask(runGptZeroCheckOnLatestEvaluation(document._id, context));
+  }
 
   await sendMessageAs({
     author: currentUser,

@@ -1,5 +1,8 @@
 import React, { useCallback } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { useFragment } from '@apollo/client/react';
+import { AutomatedContentEvaluationsFragment as evaluationFragment } from '@/lib/collections/automatedContentEvaluations/fragments';
+import { formatGptZeroPrediction } from '../helpers';
 import HoverOver from '@/components/common/HoverOver';
 import { useDialog } from '@/components/common/withDialog';
 import LLMScoreDialog from '../LLMScoreDialog';
@@ -25,7 +28,7 @@ const styles = defineStyles('LLMScoreBadge', (theme: ThemeType) => ({
 
 const LLMScoreBadge = ({
   documentId,
-  automatedContentEvaluations,
+  automatedContentEvaluations: initialEvaluation,
   contentHtml,
   contentType,
   showWhenEmpty = false,
@@ -45,6 +48,9 @@ const LLMScoreBadge = ({
   const classes = useStyles(styles);
   const { openDialog } = useDialog();
 
+  const cached = useFragment({ fragment: evaluationFragment, from: initialEvaluation ?? null });
+  const automatedContentEvaluations = cached.complete ? cached.data : initialEvaluation;
+  const gptZeroPrediction = automatedContentEvaluations?.gptZeroPrediction;
   const apiVersion = automatedContentEvaluations?.pangramApiVersion;
   const hasFractionScores = automatedContentEvaluations?.pangramApiVersion === 'v3'
     || automatedContentEvaluations?.pangramApiVersion === 'pangram-4';
@@ -87,6 +93,7 @@ const LLMScoreBadge = ({
     >
       <span className={classNames(classes.badge, className)} onClick={handleClick}>
         LLM: {hasScore ? score.toFixed(2) : '—'}
+        {gptZeroPrediction && <> · GPTZero {formatGptZeroPrediction(gptZeroPrediction)}</>}
       </span>
     </HoverOver>
   );

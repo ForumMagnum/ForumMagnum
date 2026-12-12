@@ -118,7 +118,13 @@ CREATE TABLE "AutomatedContentEvaluations" (
   "pangramFractionAiAssisted" DOUBLE PRECISION,
   "pangramFractionHuman" DOUBLE PRECISION,
   "pangramPrediction" TEXT,
-  "pangramWindowScores" JSONB
+  "pangramWindowScores" JSONB,
+  "gptZeroStartedAt" TIMESTAMPTZ,
+  "gptZeroModelVersion" TEXT,
+  "gptZeroPrediction" TEXT,
+  "gptZeroHumanProbability" DOUBLE PRECISION,
+  "gptZeroMixedProbability" DOUBLE PRECISION,
+  "gptZeroAiProbability" DOUBLE PRECISION
 );
 
 -- Index "idx_AutomatedContentEvaluations_revisionId"

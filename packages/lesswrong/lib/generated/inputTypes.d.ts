@@ -305,6 +305,7 @@ interface Mutation {
   approveUserCurrentContentOnly: boolean;
   rerunLlmCheck: AutomatedContentEvaluation;
   runLlmCheckForDocument: AutomatedContentEvaluation;
+  runGptZeroCheck: AutomatedContentEvaluation;
   runPangramOnText: PangramTextEvaluationResult;
   unlistLlmPost: boolean;
   addModeratorNote: User | null;
@@ -1675,6 +1676,11 @@ interface AutomatedContentEvaluation {
   pangramFractionHuman: number | null;
   pangramPrediction: string | null;
   pangramWindowScores: Array<PangramWindowScore> | null;
+  gptZeroModelVersion: string | null;
+  gptZeroPrediction: string | null;
+  gptZeroHumanProbability: number | null;
+  gptZeroMixedProbability: number | null;
+  gptZeroAiProbability: number | null;
 }
 
 interface SentenceScore {

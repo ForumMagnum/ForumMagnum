@@ -513,3 +513,8 @@ export function highlightHtmlWithPangramWindowScores(
 
   return root.innerHTML;
 }
+
+export function formatGptZeroPrediction(prediction: string): string {
+  if (prediction === 'ai') return 'AI';
+  return prediction.charAt(0).toUpperCase() + prediction.slice(1);
+}

@@ -23,6 +23,7 @@ import { appendToSunshineNotes } from '../users/sunshineNotes';
 import { accessFilterMultiple, accessFilterSingle } from '../../lib/utils/schemaUtils';
 import { approveUnreviewedSubmissions } from '../callbacks/userCallbackFunctions';
 import { createAutomatedContentEvaluation, getPangramEvaluationForText, rerunLlmCheck } from '../collections/automatedContentEvaluations/helpers';
+import { runGptZeroCheck } from '../collections/automatedContentEvaluations/gptZero';
 import type { PangramModel } from '../../lib/collections/automatedContentEvaluations/constants';
 import { sanitize } from '@/lib/utils/sanitize';
 
@@ -111,6 +112,7 @@ export const moderationGqlTypeDefs = gql`
     approveUserCurrentContentOnly(userId: String!): Boolean!
     rerunLlmCheck(documentId: String!, collectionName: ContentCollectionName!): AutomatedContentEvaluation!
     runLlmCheckForDocument(documentId: String!, collectionName: ContentCollectionName!): AutomatedContentEvaluation!
+    runGptZeroCheck(evaluationId: String!): AutomatedContentEvaluation!
     runPangramOnText(text: String!, model: PangramModel): PangramTextEvaluationResult!
     unlistLlmPost(postId: String!, modCommentHtml: String!): Boolean!
     addModeratorNote(userId: String!, note: String!): User
@@ -304,6 +306,13 @@ export const moderationGqlMutations = {
     }
 
     return ace;
+  },
+  async runGptZeroCheck(_root: void, { evaluationId }: { evaluationId: string }, context: ResolverContext) {
+    if (!userIsAdminOrMod(context.currentUser)) {
+      throw new Error("Only admins and moderators can request a GPTZero check");
+    }
+    const evaluation = await runGptZeroCheck(evaluationId, context);
+    return accessFilterSingle(context.currentUser, "AutomatedContentEvaluations", evaluation, context);
   },
   async runPangramOnText(_root: void, args: { text: string, model?: PangramModel | null }, context: ResolverContext) {
     const { currentUser } = context;

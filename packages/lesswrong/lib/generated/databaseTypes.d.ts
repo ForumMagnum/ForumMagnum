@@ -85,6 +85,12 @@ interface DbAutomatedContentEvaluation extends DbObject {
   aiCoT: string | null
   aiReasoning: string | null
   createdAt: Date
+  gptZeroAiProbability: number | null
+  gptZeroHumanProbability: number | null
+  gptZeroMixedProbability: number | null
+  gptZeroModelVersion: string | null
+  gptZeroPrediction: "human" | "mixed" | "ai" | null
+  gptZeroStartedAt: Date | null
   pangramApiVersion: string | null
   pangramFractionAi: number | null
   pangramFractionAiAssisted: number | null

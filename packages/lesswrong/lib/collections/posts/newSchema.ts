@@ -4327,7 +4327,7 @@ const schema = {
       canRead: ["sunshineRegiment", "admins"],
       resolver: async (post, args, context) => {
         return await getWithCustomLoader(context, "latestAutomatedContentEvaluations", post._id, (postIds) =>
-          context.repos.automatedContentEvaluations.getLatestEvaluationsForPosts(postIds)
+          context.repos.automatedContentEvaluations.getLatestEvaluationsForDocuments(postIds)
         );
       }
     }
