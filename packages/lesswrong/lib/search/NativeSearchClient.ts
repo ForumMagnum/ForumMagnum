@@ -61,8 +61,13 @@ export const queryRequestSchema = z.union([
   }).transform(({queries}) => ({t: "Unified" as const, queries})),
 ]);
 
+export type QueryRequest = z.infer<typeof queryRequestSchema>;
 export type SearchQuery = z.infer<typeof querySchema>;
 export type UnifiedSearchQuery = z.infer<typeof unifiedQuerySchema>;
+
+/** An empty unified search is the same for everyone, so it goes through the CDN (app/api/search/empty). */
+export const isEmptySearch = (queries: {params: Pick<UnifiedSearchQuery["params"], "query" | "publishedAfter" | "publishedBefore">}[]) =>
+  queries.every(({params}) => !params.query?.trim() && params.publishedAfter === undefined && params.publishedBefore === undefined);
 
 // Papering over an incorrect type annotation upstream in a library somewhere. The query is inside of `params`, not outside, but the `Client` interface things it's outside.
 type NativeSearchClientSearchQuery = (SearchQuery | UnifiedSearchQuery) & {
@@ -95,15 +100,18 @@ class NativeSearchClient implements Client {
       options: this.options,
       queries
     });
+    const empty = "mode" in this.options && isEmptySearch(queries);
     const responseText = cachedPromise(this.cache, body, async () => {
-      const response = await fetch("/api/search", {
-        method: "POST",
-        headers: {
-          ...this.headers,
-          "Content-Type": "application/json",
-        },
-        body,
-      });
+      const response = empty
+        ? await fetch(`/api/search/empty?request=${encodeURIComponent(body)}`, {headers: this.headers})
+        : await fetch("/api/search", {
+          method: "POST",
+          headers: {
+            ...this.headers,
+            "Content-Type": "application/json",
+          },
+          body,
+        });
       if (!response.ok) throw new Error(`Search failed: ${response.status}`);
       return response.text();
     });

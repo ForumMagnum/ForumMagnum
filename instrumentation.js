@@ -22,8 +22,21 @@ function installUnhandledRejectionEventHandler() {
   }
 }
 
+// Fills the empty search's ranking cache when an instance starts, so that the
+// search page's first load doesn't wait on the ranking query.
+function warmEmptySearch() {
+  if (process.env.NEXT_RUNTIME !== 'nodejs' || process.env.private_elasticsearch_disableElastic === 'true') {
+    return;
+  }
+  void import('./packages/lesswrong/server/search/searchRequest')
+    .then(({ getSearchService }) => getSearchService().warmEmptySearch())
+    // eslint-disable-next-line no-console
+    .catch((e) => console.error("Warming the empty search failed:", e));
+}
+
 export async function register() {
   installUnhandledRejectionEventHandler();
+  warmEmptySearch();
 
   if (process.env.NODE_ENV !== "production") {
     return;

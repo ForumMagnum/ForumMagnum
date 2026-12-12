@@ -1,18 +1,7 @@
 import { defaultSearchOptions, queryRequestSchema } from "@/lib/search/NativeSearchClient";
-import ElasticService from "@/server/search/elastic/ElasticService";
+import { getSearchService, runSearchRequest } from "@/server/search/searchRequest";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
-import uniq from "lodash/uniq";
 import type { NextRequest } from "next/server";
-
-const getSearchService = (() => {
-  let searchService: ElasticService | null = null;
-  return () => {
-    if (!searchService) {
-      searchService = new ElasticService();
-    }
-    return searchService;
-  }
-})();
 
 const SEARCH_INDEXES = ["posts", "comments", "tags", "users", "sequences"] as const;
 type SearchIndexName = typeof SEARCH_INDEXES[number];
@@ -232,22 +221,5 @@ export async function POST(req: NextRequest) {
     return new Response("Expected an array of queries or an object with options", { status: 400 });
   }
 
-  const request = parsedBody.data;
-  try {
-    const results = await Promise.all(request.t === "Unified"
-      ? request.queries.map(q => getSearchService().runUnifiedQuery(q))
-      : request.queries.map(q => getSearchService().runQuery(q, request.options)));
-    for (const result of results) {
-      const resultIds = result.hits.map(r=>r._id);
-      if (uniq(resultIds).length !== resultIds.length) {
-        // eslint-disable-next-line no-console
-        console.error(`Search result set contained duplicate entries`);
-      }
-    }
-    return new Response(JSON.stringify(results), { status: 200 });
-  } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error("Search error:", e, JSON.stringify(e, null, 2));
-    return new Response(e.message ?? "An error occurred", { status: 400 });
-  }
+  return await runSearchRequest(parsedBody.data);
 }
