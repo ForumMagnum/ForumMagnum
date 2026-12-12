@@ -1,5 +1,4 @@
 import AiDigestItemClicksRepo from "./AiDigestItemClicksRepo";
-import ApiRateLimitBucketsRepo from "./ApiRateLimitBucketsRepo";
 import AutomatedContentEvaluationsRepo from "./AutomatedContentEvaluationsRepo";
 import BookmarksRepo from "./BookmarksRepo";
 import BooksRepo from "./BooksRepo";
@@ -53,7 +52,6 @@ declare global {
 
 const allRepos = {
   aiDigestItemClicks: AiDigestItemClicksRepo,
-  apiRateLimitBuckets: ApiRateLimitBucketsRepo,
   automatedContentEvaluations: AutomatedContentEvaluationsRepo,
   bookmarks: BookmarksRepo,
   books: BooksRepo,

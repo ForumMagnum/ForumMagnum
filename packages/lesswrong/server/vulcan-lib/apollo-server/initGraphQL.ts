@@ -79,7 +79,6 @@ import { aiDigestGraphQLMutations, aiDigestGraphQLQueries, aiDigestGraphQLTypeDe
 
 // Collection imports
 import { graphqlAiDigestIssueQueryTypeDefs, aiDigestIssueGqlQueryHandlers, aiDigestIssueGqlFieldResolvers } from "@/server/collections/aiDigestIssues/queries";
-import { graphqlApiRateLimitBucketQueryTypeDefs, apiRateLimitBucketGqlFieldResolvers } from "@/server/collections/apiRateLimitBuckets/queries";
 import { graphqlArbitalCachesQueryTypeDefs, arbitalCachesGqlFieldResolvers } from "@/server/collections/arbitalCache/queries";
 import { graphqlArbitalTagContentRelQueryTypeDefs, arbitalTagContentRelGqlQueryHandlers, arbitalTagContentRelGqlFieldResolvers } from "@/server/collections/arbitalTagContentRels/queries";
 import { graphqlAutomatedContentEvaluationQueryTypeDefs, automatedContentEvaluationGqlFieldResolvers } from "@/server/collections/automatedContentEvaluations/queries";
@@ -342,7 +341,6 @@ export const getTypeDefs = () => gql`
   ${aiDigestGraphQLTypeDefs}
   ## CRUD Query typedefs
   ${graphqlAiDigestIssueQueryTypeDefs}
-  ${graphqlApiRateLimitBucketQueryTypeDefs}
   ${graphqlArbitalCachesQueryTypeDefs}
   ${graphqlArbitalTagContentRelQueryTypeDefs}
   ${graphqlAutomatedContentEvaluationQueryTypeDefs}
@@ -724,7 +722,6 @@ const getResolvers = () => ({
   ...elicitPredictionsGraphQLFieldResolvers,
   // Collection Field Resolvers
   ...aiDigestIssueGqlFieldResolvers,
-  ...apiRateLimitBucketGqlFieldResolvers,
   ...arbitalCachesGqlFieldResolvers,
   ...arbitalTagContentRelGqlFieldResolvers,
   ...automatedContentEvaluationGqlFieldResolvers,

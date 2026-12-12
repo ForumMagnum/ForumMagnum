@@ -68,18 +68,6 @@ CREATE TABLE "AiDigestSchedules" (
 -- Index "idx_AiDigestSchedules_userId"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_AiDigestSchedules_userId" ON "AiDigestSchedules" USING btree ("userId");
 
--- Table "ApiRateLimitBuckets"
-CREATE TABLE "ApiRateLimitBuckets" (
-  _id VARCHAR(27) PRIMARY KEY,
-  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
-  "key" TEXT NOT NULL,
-  "tokens" DOUBLE PRECISION NOT NULL,
-  "updatedAt" TIMESTAMPTZ NOT NULL
-);
-
--- Index "idx_ApiRateLimitBuckets_key"
-CREATE UNIQUE INDEX IF NOT EXISTS "idx_ApiRateLimitBuckets_key" ON "ApiRateLimitBuckets" USING btree ("key");
-
 -- Table "ArbitalCaches"
 CREATE TABLE "ArbitalCaches" (
   _id VARCHAR(27) PRIMARY KEY,

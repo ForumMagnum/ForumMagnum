@@ -72,8 +72,9 @@ Reading users:
  * supports ?top_posts=n, ?recent_posts=n and ?recent_comments=n
 Links inside posts, comments, users and tags point at the site's normal page
 URLs; fetch them with the Accept header or ?format=markdown described above.
-The same reading is also available as MCP tools at ${urlPrefix}/api/mcp,
-which needs no sign-in for reading.
+The same reading is also available as MCP tools at
+${urlPrefix}/api/mcp?agent=[a name for your agent], which needs no sign-in
+for reading.
 Reading sequences:
  * /api/sequence/[id]
  * /api/sequence/[id]/post/[postId]

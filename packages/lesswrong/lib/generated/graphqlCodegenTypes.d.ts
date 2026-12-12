@@ -200,12 +200,6 @@ type AnswerResearchQuestionOutput = {
   ok: Scalars['Boolean']['output'];
 };
 
-type ApiRateLimitBucket = {
-  __typename?: 'ApiRateLimitBucket';
-  _id: Scalars['String']['output'];
-  createdAt: Scalars['Date']['output'];
-};
-
 type ArbitalCaches = {
   __typename?: 'ArbitalCaches';
   _id: Scalars['String']['output'];
@@ -26951,7 +26945,7 @@ type AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_post
 
 type AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision = { __typename?: 'Revision', markdown: string | null };
 
-type AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string, postId: string | null, parentCommentId: string | null, postedAt: string, baseScore: number | null, afBaseScore: number | null, retracted: boolean, extendedScore: any | null, user: AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_user_User | null, post: AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_post_Post | null, contents?: AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision | null };
+type AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string, postId: string | null, parentCommentId: string | null, postedAt: string, baseScore: number | null, afBaseScore: number | null, deleted: boolean, retracted: boolean, extendedScore: any | null, user: AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_user_User | null, post: AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_post_Post | null, contents?: AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision | null };
 
 type AgentApiFetchCommentsQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<AgentApiFetchCommentsQuery_comments_MultiCommentOutput_results_Comment> };
 
@@ -27057,7 +27051,7 @@ type AgentApiUserRecentCommentsQuery_comments_MultiCommentOutput_results_Comment
 
 type AgentApiUserRecentCommentsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision = { __typename?: 'Revision', markdown: string | null };
 
-type AgentApiUserRecentCommentsQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string, postedAt: string, baseScore: number | null, afBaseScore: number | null, retracted: boolean, post: AgentApiUserRecentCommentsQuery_comments_MultiCommentOutput_results_Comment_post_Post | null, contents: AgentApiUserRecentCommentsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision | null };
+type AgentApiUserRecentCommentsQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string, postedAt: string, baseScore: number | null, afBaseScore: number | null, postId: string | null, deleted: boolean, retracted: boolean, post: AgentApiUserRecentCommentsQuery_comments_MultiCommentOutput_results_Comment_post_Post | null, contents: AgentApiUserRecentCommentsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision | null };
 
 type AgentApiUserRecentCommentsQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<AgentApiUserRecentCommentsQuery_comments_MultiCommentOutput_results_Comment> };
 

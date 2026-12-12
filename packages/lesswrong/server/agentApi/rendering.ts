@@ -6,7 +6,7 @@ import { truncateMarkdown } from "@/server/markdownApi/markdownTruncation";
 export const EXCERPT_CHARS = 1000;
 export const ITEM_SEPARATOR = "\n\n---\n\n";
 
-export interface ContentSlice {
+interface ContentSlice {
   markdown: string
   start: number
   end: number
@@ -45,6 +45,63 @@ export function remainingBudget(budget: number | null, used: number): number | n
   return budget === null ? null : Math.max(0, budget - used);
 }
 
+/**
+ * Renders items in order until the next one doesn't fit in the response's
+ * character budget, and returns the ones that fit. `render` is told what is
+ * left of the budget, so it can cut an item's content to fit; it returns null
+ * for an item it can't usefully cut that far. Each item counts at its full
+ * rendered length plus `separator`.
+ */
+export function renderWithinBudget<Item>(
+  items: Item[],
+  budget: number | null,
+  separator: string,
+  render: (item: Item, budgetLeft: number | null) => string | null,
+): string[] {
+  const rendered: string[] = [];
+  let used = 0;
+  for (const item of items) {
+    const budgetLeft = remainingBudget(budget, used);
+    const text = render(item, budgetLeft);
+    if (text === null || (budgetLeft !== null && text.length > budgetLeft)) {
+      break;
+    }
+    rendered.push(text);
+    used += text.length + separator.length;
+  }
+  if (items.length > 0 && rendered.length === 0) {
+    throw new Error(`A response budget of ${budget} characters is too small for one item`);
+  }
+  return rendered;
+}
+
+interface ListSection {
+  title: string
+  entries: string[]
+}
+
+/**
+ * The share of a response's budget that one long text (a bio, a wiki page)
+ * may take, so that the lists after it always have room.
+ */
+export function longTextBudget(budget: number | null): number | null {
+  return budget === null ? null : Math.floor(budget / 2);
+}
+
+/** Titled lists, cut short where the response's character budget runs out. */
+export function renderListSections(sections: ListSection[], budget: number | null): string[] {
+  const entries = sections.flatMap(({ title, entries: [first, ...rest] }) => first ? [`### ${title}\n${first}`, ...rest] : []);
+  const listed = renderWithinBudget(entries, budget, "\n", entry => entry);
+  const leftOut = entries.length - listed.length;
+  return leftOut > 0
+    ? [...listed, `[The response is full: the last ${leftOut} list entries were left out. Ask for fewer.]`]
+    : listed;
+}
+
+export function renderUnavailable(input: string, reason: string): string {
+  return `## ${input}\nUnavailable: ${reason}`;
+}
+
 export function renderContentSlice(slice: ContentSlice): string {
   if (slice.start === 0 && slice.end >= slice.total) {
     return slice.markdown;
@@ -77,7 +134,7 @@ export function agreementScore(extendedScore: unknown): number | null {
   return typeof extendedScore.agreement === "number" ? extendedScore.agreement : null;
 }
 
-export interface ReactionCount {
+interface ReactionCount {
   name: string
   count: number
   quote: string | null

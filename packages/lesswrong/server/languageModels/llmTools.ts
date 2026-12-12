@@ -19,6 +19,9 @@ import { fetchPublicMarkdown, getPublicMarkdownPath } from "./publicMarkdown";
 
 const SEMANTIC_SEARCH_RESULT_LIMIT = 10;
 const POST_TOP_COMMENTS = 20;
+/** The most characters one read gives the model. A post's top comments take their share out of it. */
+const READ_CHARS = 60_000;
+const POST_TOP_COMMENTS_CHARS = 15_000;
 const COMMENT_SNIPPET_CHARACTERS = 300;
 
 const searchLessWrongInputSchema = z.object({
@@ -74,11 +77,13 @@ async function semanticSearchLessWrong({ query, type }: z.infer<typeof semanticS
   return await semanticSearchComments(query, context);
 }
 
-async function readWithOperation(operation: AgentApiOperation, input: Record<string, unknown>, forumType: ForumTypeString): Promise<string> {
+async function readWithOperation(operation: AgentApiOperation, input: Record<string, unknown>, charBudget: number, forumType: ForumTypeString): Promise<string> {
   const invocation: AgentApiInvocation = {
-    caller: { kind: "onSiteModel" },
     context: createAnonymousContext({ forumType }),
+    charBudget,
     transport: "onSiteModel",
+    signedIn: false,
+    agentId: null,
   };
   const outcome = await operation.execute(input, invocation);
   if (outcome.status === "error") {
@@ -93,18 +98,18 @@ async function readLessWrong({ url }: z.infer<typeof readLessWrongInputSchema>, 
   switch (reference.kind) {
     case "post": {
       const [post, topComments] = await Promise.all([
-        readWithOperation(fetchOperation, { items: [url], content: "full" }, forumType),
-        readWithOperation(getCommentsOperation, { post: url, sort: "top", limit: POST_TOP_COMMENTS, content: "excerpt" }, forumType),
+        readWithOperation(fetchOperation, { items: [url], content: "full" }, READ_CHARS - POST_TOP_COMMENTS_CHARS, forumType),
+        readWithOperation(getCommentsOperation, { post: url, sort: "top", limit: POST_TOP_COMMENTS, content: "excerpt" }, POST_TOP_COMMENTS_CHARS, forumType),
       ]);
       return `${post}\n\n${topComments}`;
     }
     case "comment":
     case "postOrComment":
-      return await readWithOperation(fetchOperation, { items: [url], content: "full" }, forumType);
+      return await readWithOperation(fetchOperation, { items: [url], content: "full" }, READ_CHARS, forumType);
     case "user":
-      return await readWithOperation(getUserOperation, { user: url }, forumType);
+      return await readWithOperation(getUserOperation, { user: url }, READ_CHARS, forumType);
     case "tag":
-      return await readWithOperation(getTagOperation, { tag: url }, forumType);
+      return await readWithOperation(getTagOperation, { tag: url }, READ_CHARS, forumType);
     case "invalid": {
       const markdownPath = getPublicMarkdownPath(url, forumType);
       if (!markdownPath) {

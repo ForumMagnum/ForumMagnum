@@ -1,54 +1,45 @@
 import type { z } from "zod";
 import { captureException } from "@/lib/sentryWrapper";
 import { serverCaptureEvent } from "@/server/analytics/serverAnalyticsWriter";
-import { getIpRange, takeRateLimitTokens, type AgentApiCaller, type IpRange } from "./rateLimit";
 
-export type AgentApiTransport = "mcp" | "markdown" | "onSiteModel";
+type AgentApiTransport = "mcp" | "markdown" | "onSiteModel";
 
-/**
- * The most characters of content one call returns. MCP clients reject or
- * truncate large tool results, and the on-site model's context is limited;
- * markdown pages are fetched whole, as they always were.
- */
-const responseCharBudgets: Record<AgentApiTransport, number | null> = {
-  mcp: 100_000,
-  onSiteModel: 60_000,
-  markdown: null,
-};
+export interface OperationResult {
+  status: "ok" | "unavailable"
+  text: string
+}
 
 export interface OperationRunContext {
   context: ResolverContext
-  allowedItems: number
-  retryAfterSeconds: number | null
   charBudget: number | null
 }
 
-interface AgentApiOperationSpec<Schema extends z.ZodObject, Result> {
+interface AgentApiOperationSpec<Schema extends z.ZodObject> {
   name: string
   title: string
   description: string
   inputSchema: Schema
-  countItems: (input: z.infer<Schema>) => number
-  run: (input: z.infer<Schema>, runContext: OperationRunContext) => Promise<Result>
-  isUnavailable: (result: Result) => boolean
-  render: (result: Result) => string
+  run: (input: z.infer<Schema>, runContext: OperationRunContext) => Promise<OperationResult>
 }
 
-/**
- * `context` decides what the caller may read: MCP and the on-site model read as
- * a logged-out visitor, markdown pages as whoever requested them.
- */
 export interface AgentApiInvocation {
-  caller: AgentApiCaller
+  /**
+   * Decides what may be read: MCP and the on-site model read as a logged-out
+   * visitor, markdown pages as whoever requested them.
+   */
   context: ResolverContext
+  /**
+   * The most characters of items the response may carry, or null for no
+   * limit. The response's own heading and notes, a few hundred characters,
+   * come on top.
+   */
+  charBudget: number | null
   transport: AgentApiTransport
+  signedIn: boolean
+  agentId: string | null
 }
 
-export type AgentApiOutcome =
-  | { status: "ok", text: string }
-  | { status: "unavailable", text: string }
-  | { status: "rate_limited", text: string, retryAfterSeconds: number }
-  | { status: "error", text: string };
+export type AgentApiOutcome = OperationResult | { status: "error", text: string };
 
 export interface AgentApiOperation {
   name: string
@@ -58,30 +49,7 @@ export interface AgentApiOperation {
   execute: (rawInput: unknown, invocation: AgentApiInvocation) => Promise<AgentApiOutcome>
 }
 
-type AgentToolCallStatus = AgentApiOutcome["status"];
-
-interface AgentToolCallEvent {
-  tool: string
-  transport: AgentApiTransport
-  signedIn: boolean
-  ipRange: IpRange | null
-  itemCount: number
-  grantedItems: number
-  latencyMs: number
-  status: AgentToolCallStatus
-}
-
-function captureAgentToolCall(event: AgentToolCallEvent) {
-  serverCaptureEvent("agentToolCall", { ...event });
-}
-
-export function formatRetryAfter(seconds: number): string {
-  return seconds === 1 ? "1 second" : `${seconds} seconds`;
-}
-
-export function defineAgentApiOperation<Schema extends z.ZodObject, Result>(
-  spec: AgentApiOperationSpec<Schema, Result>,
-): AgentApiOperation {
+export function defineAgentApiOperation<Schema extends z.ZodObject>(spec: AgentApiOperationSpec<Schema>): AgentApiOperation {
   return {
     name: spec.name,
     title: spec.title,
@@ -91,42 +59,32 @@ export function defineAgentApiOperation<Schema extends z.ZodObject, Result>(
   };
 }
 
-async function executeOperation<Schema extends z.ZodObject, Result>(
-  spec: AgentApiOperationSpec<Schema, Result>,
+async function executeOperation<Schema extends z.ZodObject>(
+  spec: AgentApiOperationSpec<Schema>,
   rawInput: unknown,
-  { caller, context, transport }: AgentApiInvocation,
+  { context, charBudget, transport, signedIn, agentId }: AgentApiInvocation,
 ): Promise<AgentApiOutcome> {
   const startTime = Date.now();
   const input = spec.inputSchema.parse(rawInput);
-  const itemCount = spec.countItems(input);
-  const callDescription = {
+  const outcome = await runOperation(spec, input, { context, charBudget });
+  serverCaptureEvent("agentToolCall", {
     tool: spec.name,
     transport,
-    signedIn: !!context.currentUser,
-    ipRange: caller.kind === "external" ? getIpRange(caller.ip) : null,
-    itemCount,
-  };
-
-  const { granted, retryAfterSeconds } = await takeRateLimitTokens(caller, itemCount);
-  if (granted === 0 && retryAfterSeconds !== null) {
-    captureAgentToolCall({ ...callDescription, grantedItems: 0, latencyMs: Date.now() - startTime, status: "rate_limited" });
-    return { status: "rate_limited", text: `Rate limit reached. Retry in ${formatRetryAfter(retryAfterSeconds)}.`, retryAfterSeconds };
-  }
-
-  const outcome = await runAndRender(spec, input, { context, allowedItems: granted, retryAfterSeconds, charBudget: responseCharBudgets[transport] });
-  captureAgentToolCall({ ...callDescription, grantedItems: granted, latencyMs: Date.now() - startTime, status: outcome.status });
+    signedIn,
+    agentId,
+    latencyMs: Date.now() - startTime,
+    status: outcome.status,
+  });
   return outcome;
 }
 
-async function runAndRender<Schema extends z.ZodObject, Result>(
-  spec: AgentApiOperationSpec<Schema, Result>,
+async function runOperation<Schema extends z.ZodObject>(
+  spec: AgentApiOperationSpec<Schema>,
   input: z.infer<Schema>,
   runContext: OperationRunContext,
 ): Promise<AgentApiOutcome> {
   try {
-    const result = await spec.run(input, runContext);
-    const text = spec.render(result);
-    return spec.isUnavailable(result) ? { status: "unavailable", text } : { status: "ok", text };
+    return await spec.run(input, runContext);
   } catch (e) {
     captureException(e);
     return { status: "error", text: `${spec.name} failed with an internal error. It has been reported to the LessWrong team.` };

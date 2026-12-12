@@ -1,4 +1,5 @@
 import type { ForumTypeString } from "@/lib/instanceSettings";
+import { asyncFilter } from "@/lib/utils/asyncUtils";
 import { matchPath } from "@/lib/vendor/react-router/matchPath";
 import { getCollectionAccessFilter, postIsPubliclyVisible } from "@/server/permissions/accessFilters";
 import { findPostByIdOrSlug } from "@/server/markdownApi/apiUtil";
@@ -67,7 +68,7 @@ export function parseItemReference(rawInput: string, forumType: ForumTypeString)
  * content a model writes about must pass; a signed-in reader of the markdown
  * pages gets what the site shows them.
  */
-export async function postIsReadable(post: DbPost, context: ResolverContext): Promise<boolean> {
+async function postIsReadable(post: DbPost, context: ResolverContext): Promise<boolean> {
   if (context.forumType === "AlignmentForum" && !post.af) {
     return false;
   }
@@ -75,6 +76,41 @@ export async function postIsReadable(post: DbPost, context: ResolverContext): Pr
   return currentUser
     ? await getCollectionAccessFilter("Posts")(currentUser, post, context)
     : await postIsPubliclyVisible(post, context);
+}
+
+/** The posts among `posts` that the reader in `context` may read. */
+export async function filterReadablePosts<Post extends { _id: string }>(posts: Post[], context: ResolverContext): Promise<Post[]> {
+  return await asyncFilter(posts, async ({ _id }) => {
+    const post = await context.loaders.Posts.load(_id);
+    return !!post && await postIsReadable(post, context);
+  });
+}
+
+interface CommentVisibilityFields {
+  deleted: boolean
+  retracted: boolean
+}
+
+/**
+ * The tools leave out deleted and retracted comments, on top of what the
+ * site's comment views hide from the reader.
+ */
+export function commentIsShown(comment: CommentVisibilityFields): boolean {
+  return !comment.deleted && !comment.retracted;
+}
+
+/**
+ * Whether the reader in `context` may read this comment. `comment` has come
+ * from one of the site's comment views, which decide what of a post's
+ * comments this reader sees; this adds the tools' own exclusions and the
+ * check on the comment's post.
+ */
+export async function commentIsReadable(comment: CommentVisibilityFields & { postId: string | null }, context: ResolverContext): Promise<boolean> {
+  if (!commentIsShown(comment) || !comment.postId) {
+    return false;
+  }
+  const post = await context.loaders.Posts.load(comment.postId);
+  return !!post && await postIsReadable(post, context);
 }
 
 export type ResolvedReference =

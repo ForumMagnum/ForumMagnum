@@ -6,7 +6,6 @@ import { CollectionViewSet } from './collectionViewSet';
 import { AiDigestIssuesViews } from '../collections/aiDigestIssues/views';
 
 // Collection imports
-import { ApiRateLimitBucketsViews } from '../collections/apiRateLimitBuckets/views';
 import { BookmarksViews } from '../collections/bookmarks/views';
 import { ChaptersViews } from '../collections/chapters/views';
 import { ClientIdsViews } from '../collections/clientIds/views';
@@ -72,7 +71,6 @@ export const allViews = {
   AiDigestIssues: AiDigestIssuesViews,
   AiDigestItemClicks: new CollectionViewSet('AiDigestItemClicks', {}),
   AiDigestSchedules: new CollectionViewSet('AiDigestSchedules', {}),
-  ApiRateLimitBuckets: ApiRateLimitBucketsViews,
   ArbitalCaches: new CollectionViewSet('ArbitalCaches', {}),
   ArbitalTagContentRels: new CollectionViewSet('ArbitalTagContentRels', {}),
   AutomatedContentEvaluations: new CollectionViewSet('AutomatedContentEvaluations', {}),

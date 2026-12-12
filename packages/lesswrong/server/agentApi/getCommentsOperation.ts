@@ -8,21 +8,19 @@ import { CommentsViews } from "@/lib/collections/comments/views";
 import { unflattenComments, type CommentTreeNode } from "@/lib/utils/unflatten";
 import { mergeWithDefaultViewSelector } from "@/lib/utils/viewUtils";
 import { runQuery } from "@/server/vulcan-lib/query";
-import { defineAgentApiOperation } from "./operation";
-import { notFoundReason, parseItemReference, resolvePostOrComment } from "./itemReferences";
+import { defineAgentApiOperation, type OperationResult, type OperationRunContext } from "./operation";
+import { commentIsShown, notFoundReason, parseItemReference, resolvePostOrComment } from "./itemReferences";
 import {
   agreementScore,
   countReactions,
   displayNameOrAnonymous,
   formatDate,
   joinMetadata,
-  minLimit,
-  remainingBudget,
   renderExcerpt,
   renderReactions,
+  renderUnavailable,
+  renderWithinBudget,
   sliceMarkdown,
-  type ContentSlice,
-  type ReactionCount,
 } from "./rendering";
 
 const COMMENT_EXCERPT_CHARS = 500;
@@ -54,41 +52,13 @@ const inputSchema = z.object({
 
 type GetCommentsInput = z.infer<typeof inputSchema>;
 
-interface ThreadedComment {
-  id: string
-  url: string
-  depth: number
-  parentCommentId: string | null
-  parentUnavailable: boolean
-  isAnswer: boolean
-  deleted: boolean
-  author: string
-  postedAt: string
-  karma: number
-  agreement: number | null
-  reactions: ReactionCount[]
-  content: ContentSlice
-}
-
-type GetCommentsResult =
-  | { status: "unavailable", input: string, reason: string }
-  | {
-    status: "ok"
-    post: { id: string, title: string, url: string }
-    sort: GetCommentsInput["sort"]
-    totalComments: number
-    storedCommentCount: number
-    offset: number
-    nextOffset: number | null
-    comments: ThreadedComment[]
-  };
-
 const threadProjection = {
   _id: 1, parentCommentId: 1, postedAt: 1, baseScore: 1, afBaseScore: 1,
   answer: 1, retracted: 1, deleted: 1,
 } as const;
 
 type ThreadComment = Pick<DbComment, keyof typeof threadProjection>;
+type CommentDisplayFields = NonNullable<AgentApiCommentsContentQuery["comments"]>["results"][number];
 
 function compareComments(sort: GetCommentsInput["sort"], forumType: ForumTypeString) {
   return (a: ThreadComment, b: ThreadComment): number => {
@@ -110,90 +80,20 @@ function flattenThreads(nodes: CommentTreeNode<ThreadComment>[], depth = 0): Fla
 
 /**
  * The post's comments as the site's default comment view shows them to this
- * reader, minus retracted comments. The page's content is then loaded through
- * the same view, so the two can't disagree. Only the fields needed to build
- * threads are loaded here.
+ * reader, minus the ones the tools leave out. The page's content is then
+ * loaded through the same view, so the two can't disagree. Only the fields
+ * needed to build threads are loaded here.
  */
 async function loadThreadComments(postId: string, context: ResolverContext): Promise<ThreadComment[]> {
   const selector = await mergeWithDefaultViewSelector(CommentsViews, { postId }, context);
   const comments = await context.Comments.find(selector, {}, threadProjection).fetch();
-  return comments.filter(comment => !comment.retracted);
+  return comments.filter(commentIsShown);
 }
 
-async function loadDisplayFields(commentIds: string[], context: ResolverContext) {
+async function loadDisplayFields(commentIds: string[], context: ResolverContext): Promise<Record<string, CommentDisplayFields>> {
   if (!commentIds.length) return {};
   const { data } = await runQuery(AgentApiCommentsContentQuery, { commentIds, limit: commentIds.length }, context);
   return keyBy(data?.comments?.results ?? [], comment => comment._id);
-}
-
-interface PageSoFar {
-  used: number
-  comments: ThreadedComment[]
-}
-
-async function getComments(input: GetCommentsInput, context: ResolverContext, charBudget: number | null): Promise<GetCommentsResult> {
-  const { forumType } = context;
-  const reference = parseItemReference(input.post, forumType);
-  if (reference.kind === "comment") {
-    return { status: "unavailable", input: input.post, reason: "This is a comment; get_comments takes its post." };
-  }
-  const resolved = await resolvePostOrComment(reference, context);
-  if (resolved.kind !== "post") {
-    const reason = resolved.kind === "comment" ? notFoundReason : resolved.reason;
-    return { status: "unavailable", input: input.post, reason };
-  }
-  const post = await context.loaders.Posts.load(resolved.postId);
-
-  const threadComments = await loadThreadComments(post._id, context);
-  const listedIds = new Set(threadComments.map(comment => comment._id));
-  const threadOrder = flattenThreads(unflattenComments([...threadComments].sort(compareComments(input.sort, forumType))));
-  const candidates = threadOrder.slice(input.offset, input.offset + input.limit);
-  const displayFieldsById = await loadDisplayFields(candidates.map(({ comment }) => comment._id), context);
-
-  const { comments } = candidates.reduce<PageSoFar>((page, { comment, depth }) => {
-    const budgetLeft = remainingBudget(charBudget, page.used);
-    if (budgetLeft === 0) {
-      return page;
-    }
-    const displayFields = displayFieldsById[comment._id];
-    if (!displayFields) {
-      throw new Error(`Comment ${comment._id} is in the thread view but not in the comments query`);
-    }
-    const content = sliceMarkdown(displayFields.contents?.markdown ?? "", forumType, {
-      mode: input.content,
-      excerptChars: COMMENT_EXCERPT_CHARS,
-      maxChars: minLimit(COMMENT_FULL_MAX_CHARS, budgetLeft),
-      offset: 0,
-    });
-    const threaded: ThreadedComment = {
-      id: comment._id,
-      url: commentGetAbsolutePageUrlFromIds({ postId: post._id, postSlug: post.slug, commentId: comment._id }, forumType),
-      depth,
-      parentCommentId: comment.parentCommentId,
-      parentUnavailable: !!comment.parentCommentId && !listedIds.has(comment.parentCommentId),
-      isAnswer: comment.answer,
-      deleted: comment.deleted,
-      author: displayNameOrAnonymous(displayFields.user),
-      postedAt: formatDate(comment.postedAt),
-      karma: commentGetKarma(comment, forumType),
-      agreement: agreementScore(displayFields.extendedScore),
-      reactions: countReactions(displayFields.extendedScore),
-      content,
-    };
-    return { used: page.used + content.markdown.length, comments: [...page.comments, threaded] };
-  }, { used: 0, comments: [] });
-
-  const pageEnd = input.offset + comments.length;
-  return {
-    status: "ok",
-    post: { id: post._id, title: post.title, url: postGetAbsolutePageUrl(post, forumType) },
-    sort: input.sort,
-    totalComments: threadOrder.length,
-    storedCommentCount: postGetCommentCount(post, forumType),
-    offset: input.offset,
-    nextOffset: pageEnd < threadOrder.length ? pageEnd : null,
-    comments,
-  };
 }
 
 function indent(text: string, depth: number): string {
@@ -201,38 +101,84 @@ function indent(text: string, depth: number): string {
   return text.split("\n").map(line => line ? `${prefix}${line}` : line).join("\n");
 }
 
-function renderComment(comment: ThreadedComment): string {
-  const header = joinMetadata([
-    comment.isAnswer ? `Answer by ${comment.author}` : comment.author,
-    comment.postedAt,
-    `${comment.karma} karma`,
-    comment.agreement !== null && `${comment.agreement} agreement`,
-    `id ${comment.id}`,
-    comment.parentUnavailable && `reply to comment ${comment.parentCommentId}, which isn't available`,
-    comment.url,
-  ]);
-  const body = comment.deleted ? "[This comment was deleted.]" : renderExcerpt(comment.content);
-  const lines = [renderReactions(comment.reactions), body].filter(Boolean).join("\n");
-  return `${"  ".repeat(comment.depth)}- ${header}\n${indent(lines, comment.depth)}`;
+interface CommentsPage {
+  post: DbPost
+  listedIds: Set<string>
+  displayFieldsById: Record<string, CommentDisplayFields>
+  content: GetCommentsInput["content"]
+  forumType: ForumTypeString
 }
 
-function renderGetComments(result: GetCommentsResult): string {
-  if (result.status === "unavailable") {
-    return `## ${result.input}\nUnavailable: ${result.reason}`;
+function renderComment({ comment, depth }: FlattenedNode, { post, listedIds, displayFieldsById, content, forumType }: CommentsPage): string {
+  const displayFields = displayFieldsById[comment._id];
+  if (!displayFields) {
+    throw new Error(`Comment ${comment._id} is in the thread view but not in the comments query`);
   }
-  const { post, comments, offset, nextOffset, totalComments, storedCommentCount } = result;
+  const author = displayNameOrAnonymous(displayFields.user);
+  const agreement = agreementScore(displayFields.extendedScore);
+  const parentUnavailable = !!comment.parentCommentId && !listedIds.has(comment.parentCommentId);
+  const header = joinMetadata([
+    comment.answer ? `Answer by ${author}` : author,
+    formatDate(comment.postedAt),
+    `${commentGetKarma(comment, forumType)} karma`,
+    agreement !== null && `${agreement} agreement`,
+    `id ${comment._id}`,
+    parentUnavailable && `reply to comment ${comment.parentCommentId}, which isn't available`,
+    commentGetAbsolutePageUrlFromIds({ postId: post._id, postSlug: post.slug, commentId: comment._id }, forumType),
+  ]);
+  const body = sliceMarkdown(displayFields.contents?.markdown ?? "", forumType, {
+    mode: content,
+    excerptChars: COMMENT_EXCERPT_CHARS,
+    maxChars: COMMENT_FULL_MAX_CHARS,
+    offset: 0,
+  });
+  const lines = [renderReactions(countReactions(displayFields.extendedScore)), renderExcerpt(body)].filter(Boolean).join("\n");
+  return `${"  ".repeat(depth)}- ${header}\n${indent(lines, depth)}`;
+}
+
+async function getComments(input: GetCommentsInput, { context, charBudget }: OperationRunContext): Promise<OperationResult> {
+  const { forumType } = context;
+  const reference = parseItemReference(input.post, forumType);
+  if (reference.kind === "comment") {
+    return { status: "unavailable", text: renderUnavailable(input.post, "This is a comment; get_comments takes its post.") };
+  }
+  const resolved = await resolvePostOrComment(reference, context);
+  if (resolved.kind !== "post") {
+    const reason = resolved.kind === "comment" ? notFoundReason : resolved.reason;
+    return { status: "unavailable", text: renderUnavailable(input.post, reason) };
+  }
+  const post = await context.loaders.Posts.load(resolved.postId);
+
+  const threadComments = await loadThreadComments(post._id, context);
+  const threadOrder = flattenThreads(unflattenComments([...threadComments].sort(compareComments(input.sort, forumType))));
+  const candidates = threadOrder.slice(input.offset, input.offset + input.limit);
+  const page: CommentsPage = {
+    post,
+    listedIds: new Set(threadComments.map(comment => comment._id)),
+    displayFieldsById: await loadDisplayFields(candidates.map(({ comment }) => comment._id), context),
+    content: input.content,
+    forumType,
+  };
+  const comments = renderWithinBudget(candidates, charBudget, "\n", node => renderComment(node, page));
+
+  const totalComments = threadOrder.length;
+  const storedCommentCount = postGetCommentCount(post, forumType);
   const storedCount = storedCommentCount === totalComments ? "" : ` (the post's stored comment count is ${storedCommentCount})`;
   const summary = comments.length
-    ? `${totalComments} comments${storedCount}; showing ${comments.length} from offset ${offset}, in thread order (sort: ${result.sort}).`
-    : `No comments at offset ${offset}; the post has ${totalComments} comments${storedCount}.`;
-  const more = nextOffset !== null ? ` More from offset ${nextOffset}.` : "";
-  return [
-    `## Comments on "${post.title}"`,
-    post.url,
-    `${summary}${more}`,
-    "",
-    ...comments.map(renderComment),
-  ].join("\n");
+    ? `${totalComments} comments${storedCount}; showing ${comments.length} from offset ${input.offset}, in thread order (sort: ${input.sort}).`
+    : `No comments at offset ${input.offset}; the post has ${totalComments} comments${storedCount}.`;
+  const pageEnd = input.offset + comments.length;
+  const more = pageEnd < totalComments ? ` More from offset ${pageEnd}.` : "";
+  return {
+    status: "ok",
+    text: [
+      `## Comments on "${post.title}"`,
+      postGetAbsolutePageUrl(post, forumType),
+      `${summary}${more}`,
+      "",
+      ...comments,
+    ].join("\n"),
+  };
 }
 
 export const getCommentsOperation = defineAgentApiOperation({
@@ -240,8 +186,5 @@ export const getCommentsOperation = defineAgentApiOperation({
   title: "Get a post's comments",
   description: "Gets the comment threads on a LessWrong post, with authors, dates, karma, agreement and reactions, sorted and paged. Each comment includes its LessWrong link.",
   inputSchema,
-  countItems: () => 1,
-  run: (input, { context, charBudget }) => getComments(input, context, charBudget),
-  isUnavailable: (result) => result.status === "unavailable",
-  render: renderGetComments,
+  run: getComments,
 });

@@ -18,7 +18,6 @@ import { getHocuspocusToken } from "../agent/getHocuspocusToken";
 import { deriveAgentAuthor } from "../agent/editorAgentUtil";
 import { gql } from "@/lib/generated/gql-codegen";
 import { agentApiOperations } from "@/server/agentApi/operations";
-import type { AgentApiCaller } from "@/server/agentApi/rateLimit";
 import {
   commentOnDraftToolSchema,
   deleteBlockToolSchema,
@@ -54,6 +53,14 @@ const TOOL_REQUIRED_SCOPES: Record<string, string[]> = {
 /** Tools that act as the signed-in user. Every other tool reads public content and needs no sign-in. */
 function toolRequiresSignIn(toolName: string): boolean {
   return Object.hasOwn(TOOL_REQUIRED_SCOPES, toolName);
+}
+
+/** MCP clients reject or truncate large tool results. */
+const MCP_RESPONSE_CHARS = 100_000;
+
+interface McpCaller {
+  signedIn: boolean
+  agentId: string
 }
 
 const publicReadAnnotations = {
@@ -106,7 +113,7 @@ function serverInstructions(forumType: ForumTypeString): string {
  * A new instance is needed per-request because McpServer.connect()
  * takes ownership of the transport and replaces its callbacks.
  */
-function createMcpServer(forumType: ForumTypeString, caller: AgentApiCaller): McpServer {
+function createMcpServer(forumType: ForumTypeString, caller: McpCaller): McpServer {
   const server = new McpServer(
     {
       name: "LessWrong",
@@ -130,10 +137,15 @@ function createMcpServer(forumType: ForumTypeString, caller: AgentApiCaller): Mc
         annotations: publicReadAnnotations,
       },
       async (args) => {
-        const outcome = await operation.execute(args, { caller, context: createAnonymousContext({ forumType }), transport: "mcp" });
+        const outcome = await operation.execute(args, {
+          context: createAnonymousContext({ forumType }),
+          charBudget: MCP_RESPONSE_CHARS,
+          transport: "mcp",
+          ...caller,
+        });
         return {
           content: [{ type: "text" as const, text: outcome.text }],
-          isError: outcome.status === "rate_limited" || outcome.status === "error",
+          isError: outcome.status === "error",
         };
       },
     );

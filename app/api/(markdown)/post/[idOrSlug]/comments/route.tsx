@@ -4,6 +4,6 @@ import { agentApiMarkdownResponse, inputFromQuery } from "@/server/agentApi/mark
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ idOrSlug: string }> }) {
   const { idOrSlug } = await params;
-  const input = inputFromQuery(req, { post: `/api/post/${idOrSlug}`, content: "full" }, ["sort", "limit", "offset", "content"]);
+  const input = { ...inputFromQuery(req, getCommentsOperation, { content: "full" }), post: `/api/post/${idOrSlug}` };
   return await agentApiMarkdownResponse(req, [{ operation: getCommentsOperation, input }]);
 }

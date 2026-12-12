@@ -2298,12 +2298,6 @@ export type AnswerResearchQuestionOutput = {
   ok: Scalars['Boolean']['output'];
 };
 
-export type ApiRateLimitBucket = {
-  __typename?: 'ApiRateLimitBucket';
-  _id: Scalars['String']['output'];
-  createdAt: Scalars['Date']['output'];
-};
-
 export type ArbitalCaches = {
   __typename?: 'ArbitalCaches';
   _id: Scalars['String']['output'];
@@ -23677,7 +23671,7 @@ export type AgentApiFetchCommentsQueryVariables = Exact<{
 }>;
 
 
-export type AgentApiFetchCommentsQuery = { __typename?: 'Query', comments: { __typename?: 'MultiCommentOutput', results: Array<{ __typename?: 'Comment', _id: string, postId: string | null, parentCommentId: string | null, postedAt: string, baseScore: number | null, afBaseScore: number | null, retracted: boolean, extendedScore: any | null, user: { __typename?: 'User', displayName: string } | null, post: { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null } | null, contents?: { __typename?: 'Revision', markdown: string | null } | null }> } | null };
+export type AgentApiFetchCommentsQuery = { __typename?: 'Query', comments: { __typename?: 'MultiCommentOutput', results: Array<{ __typename?: 'Comment', _id: string, postId: string | null, parentCommentId: string | null, postedAt: string, baseScore: number | null, afBaseScore: number | null, deleted: boolean, retracted: boolean, extendedScore: any | null, user: { __typename?: 'User', displayName: string } | null, post: { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null } | null, contents?: { __typename?: 'Revision', markdown: string | null } | null }> } | null };
 
 export type AgentApiCommentsContentQueryVariables = Exact<{
   commentIds?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
@@ -23724,7 +23718,7 @@ export type AgentApiUserRecentCommentsQueryVariables = Exact<{
 }>;
 
 
-export type AgentApiUserRecentCommentsQuery = { __typename?: 'Query', comments: { __typename?: 'MultiCommentOutput', results: Array<{ __typename?: 'Comment', _id: string, postedAt: string, baseScore: number | null, afBaseScore: number | null, retracted: boolean, post: { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null } | null, contents: { __typename?: 'Revision', markdown: string | null } | null }> } | null };
+export type AgentApiUserRecentCommentsQuery = { __typename?: 'Query', comments: { __typename?: 'MultiCommentOutput', results: Array<{ __typename?: 'Comment', _id: string, postedAt: string, baseScore: number | null, afBaseScore: number | null, postId: string | null, deleted: boolean, retracted: boolean, post: { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null } | null, contents: { __typename?: 'Revision', markdown: string | null } | null }> } | null };
 
 export type multiPostsForAutocompleteQueryQueryVariables = Exact<{
   input?: InputMaybe<MultiPostInput>;
@@ -24896,13 +24890,13 @@ export const createLWEventwithNewEventsDocument = _o1(_1,[_o11(_1052,_1053,_o3(_
 export const Lightcone2024FundraiserStripeAmountsDocument = _o1(_1,[_o17(_1052,_497,_2059,_o5(_7,[_o4(_8,_2059)]))]) as unknown as DocumentNode<Lightcone2024FundraiserStripeAmountsQuery, Lightcone2024FundraiserStripeAmountsQueryVariables>;
 export const Lightcone2025FundraiserAirtableAmountsDocument = _o1(_1,[_o17(_1052,_497,_2060,_o5(_7,[_o4(_8,_2060)]))]) as unknown as DocumentNode<Lightcone2025FundraiserAirtableAmountsQuery, Lightcone2025FundraiserAirtableAmountsQueryVariables>;
 export const AgentApiFetchPostsDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"AgentApiFetchPosts"),[_1219,_1111,_2062,_1667],_o5(_7,[_o7(_8,_255,[_1221,_1114],_o5(_7,[_o6(_8,_1090,_o5(_7,[_10,_12,_14,_28,_27,_124,_58,_60,_18,_113,_117,_100,_89,_87,_101,_107,_108,_2064,_o6(_8,_34,_2063),_o6(_8,_188,_o5(_7,[_131])),_o7(_8,_659,_662,_233),_o7(_8,_663,_662,_2065),_o7(_8,_667,_662,_2065),_o19(_8,_36,_2066,_o5(_7,[_274,_71]))]))]))]))]) as unknown as DocumentNode<AgentApiFetchPostsQuery, AgentApiFetchPostsQueryVariables>;
-export const AgentApiFetchCommentsDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"AgentApiFetchComments"),[_1220,_1111,_2062],_o5(_7,[_o7(_8,_934,_2067,_o5(_7,[_o6(_8,_1090,_o5(_7,[_10,_158,_168,_28,_27,_124,_177,_94,_2064,_2068,_o19(_8,_36,_2066,_330)]))]))]))]) as unknown as DocumentNode<AgentApiFetchCommentsQuery, AgentApiFetchCommentsQueryVariables>;
+export const AgentApiFetchCommentsDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"AgentApiFetchComments"),[_1220,_1111,_2062],_o5(_7,[_o7(_8,_934,_2067,_o5(_7,[_o6(_8,_1090,_o5(_7,[_10,_158,_168,_28,_27,_124,_55,_177,_94,_2064,_2068,_o19(_8,_36,_2066,_330)]))]))]))]) as unknown as DocumentNode<AgentApiFetchCommentsQuery, AgentApiFetchCommentsQueryVariables>;
 export const AgentApiCommentsContentDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"AgentApiCommentsContent"),[_1220,_1111],_o5(_7,[_o7(_8,_934,_2067,_o5(_7,[_o6(_8,_1090,_o5(_7,[_10,_94,_2064,_331]))]))]))]) as unknown as DocumentNode<AgentApiCommentsContentQuery, AgentApiCommentsContentQueryVariables>;
 export const AgentApiTagDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"AgentApiTag"),[_1494],_o5(_7,[_o7(_8,_188,_2069,_o5(_7,[_o6(_8,_1090,_o5(_7,[_10,_131,_12,_249,_149,_57,_o6(_8,_422,_2070),_o6(_8,_424,_2070),_o6(_8,_426,_330)]))]))]))]) as unknown as DocumentNode<AgentApiTagQuery, AgentApiTagQueryVariables>;
 export const AgentApiTagPostsDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"AgentApiTagPosts"),_1112,_o5(_7,[_o7(_8,_255,_1115,_o5(_7,[_o6(_8,_1090,_o5(_7,[_10,_12,_14,_28,_27,_124,_58,_60,_113,_117,_2064]))]))]))]) as unknown as DocumentNode<AgentApiTagPostsQuery, AgentApiTagPostsQueryVariables>;
 export const AgentApiUserDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"AgentApiUser"),[_1158],_o5(_7,[_o7(_8,_293,_2069,_o5(_7,[_o6(_8,_1090,_o5(_7,[_10,_12,_31,_55,_o4(_8,_o3(_3,"bio")),_52,_53,_57,_58,_48]))]))]))]) as unknown as DocumentNode<AgentApiUserQuery, AgentApiUserQueryVariables>;
 export const AgentApiUserPostsDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"AgentApiUserPosts"),[_1151,_o12(_1054,_2041,_1057),_1111],_o5(_7,[_o7(_8,_255,[_o8(_635,_1068,_o14(_1066,[_o8(_1067,_1704,_o14(_1066,[_1487,_2042,_o8(_1067,_o3(_3,"excludeEvents"),_1568)]))])),_1114],_o5(_7,[_o6(_8,_1090,_o5(_7,[_10,_12,_14,_28,_27,_124,_58,_60,_113,_117]))]))]))]) as unknown as DocumentNode<AgentApiUserPostsQuery, AgentApiUserPostsQueryVariables>;
-export const AgentApiUserRecentCommentsDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"AgentApiUserRecentComments"),_1226,_o5(_7,[_o7(_8,_934,[_o8(_635,_1068,_o14(_1066,[_o8(_1067,_2043,_o14(_1066,[_1487,_o8(_1067,_1391,_1706)]))])),_1114],_o5(_7,[_o6(_8,_1090,_o5(_7,[_10,_28,_27,_124,_177,_2068,_331]))]))]))]) as unknown as DocumentNode<AgentApiUserRecentCommentsQuery, AgentApiUserRecentCommentsQueryVariables>;
+export const AgentApiUserRecentCommentsDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"AgentApiUserRecentComments"),_1226,_o5(_7,[_o7(_8,_934,[_o8(_635,_1068,_o14(_1066,[_o8(_1067,_2043,_o14(_1066,[_1487,_o8(_1067,_1391,_1706)]))])),_1114],_o5(_7,[_o6(_8,_1090,_o5(_7,[_10,_28,_27,_124,_158,_55,_177,_2068,_331]))]))]))]) as unknown as DocumentNode<AgentApiUserRecentCommentsQuery, AgentApiUserRecentCommentsQueryVariables>;
 export const multiPostsForAutocompleteQueryDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"multiPostsForAutocompleteQuery"),_2071,_o5(_7,[_o7(_8,_255,_1197,_o5(_7,[_o6(_8,_1090,_334)]))])),_62,_332]) as unknown as DocumentNode<multiPostsForAutocompleteQueryQuery, multiPostsForAutocompleteQueryQueryVariables>;
 export const multiCommentsForAutocompleteQueryDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"multiCommentsForAutocompleteQuery"),_2072,_o5(_7,[_o7(_8,_934,_1197,_o5(_7,[_o6(_8,_1090,_338)]))])),_62,_332,_335]) as unknown as DocumentNode<multiCommentsForAutocompleteQueryQuery, multiCommentsForAutocompleteQueryQueryVariables>;
 export const multiCommentsForAutocompleteWithParentsQueryDocument = _o1(_1,[_o11(_1052,_497,_o3(_3,"multiCommentsForAutocompleteWithParentsQuery"),_2072,_o5(_7,[_o7(_8,_934,_1197,_o5(_7,[_o6(_8,_1090,_o5(_7,[_o4(_25,_336)]))]))])),_62,_332,_335,_339]) as unknown as DocumentNode<multiCommentsForAutocompleteWithParentsQueryQuery, multiCommentsForAutocompleteWithParentsQueryQueryVariables>;

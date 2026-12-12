@@ -6,7 +6,7 @@ import { agentApiMarkdownResponse, inputFromQuery, type AgentApiCall } from "@/s
 const POST_PAGE_TOP_COMMENTS = 20;
 
 function fetchCall(req: NextRequest, reference: string): AgentApiCall {
-  return { operation: fetchOperation, input: inputFromQuery(req, { items: [reference], content: "full" }, ["content", "max_chars", "offset"]) };
+  return { operation: fetchOperation, input: { ...inputFromQuery(req, fetchOperation, { content: "full" }), items: [reference] } };
 }
 
 /** `reference` is the markdown API path naming the comment. */

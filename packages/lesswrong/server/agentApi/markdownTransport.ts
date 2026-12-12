@@ -1,31 +1,29 @@
 import type { NextRequest } from "next/server";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 import type { ForumTypeString } from "@/lib/instanceSettings";
 import { combineUrls, getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { getMarkdownPurpose } from "@/server/markdownApi/apiUtil";
-import { getClientIP } from "@/server/utils/getClientIP";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import type { AgentApiInvocation, AgentApiOperation, AgentApiOutcome } from "./operation";
 
 const statusCodes: Record<AgentApiOutcome["status"], number> = {
   ok: 200,
   unavailable: 404,
-  rate_limited: 429,
   error: 500,
 };
 
-/** Query parameters are the tool's own input names; these are the numeric ones. */
-const numericParams = new Set(["offset", "max_chars", "limit", "top_posts", "recent_posts", "recent_comments"]);
-
 /**
- * The tool input given by the request's query parameters, over the route's
- * own defaults. Only parameters the route lists in `allowedParams` are read.
+ * The operation's inputs that the request gives as query parameters, which
+ * have the inputs' own names, over the route's defaults. The route adds the
+ * input that its path names.
  */
-export function inputFromQuery(req: NextRequest, defaults: Record<string, unknown>, allowedParams: string[]): Record<string, unknown> {
-  const fromQuery = allowedParams.flatMap(name => {
+export function inputFromQuery(req: NextRequest, operation: AgentApiOperation, defaults: Record<string, unknown>): Record<string, unknown> {
+  const { properties = {} } = z.toJSONSchema(operation.inputSchema);
+  const fromQuery = Object.entries(properties).flatMap(([name, property]) => {
     const value = req.nextUrl.searchParams.get(name);
     if (value === null) return [];
-    return [[name, numericParams.has(name) ? Number(value) : value] as const];
+    const isNumber = typeof property === "object" && (property.type === "integer" || property.type === "number");
+    return [[name, isNumber ? Number(value) : value] as const];
   });
   return { ...defaults, ...Object.fromEntries(fromQuery) };
 }
@@ -40,8 +38,8 @@ function navigationFooter(forumType: ForumTypeString): string {
   ].join("\n");
 }
 
-function markdownTextResponse(text: string, status: number, headers: Record<string, string> = {}): Response {
-  return new Response(text, { status, headers: { "content-type": "text/markdown; charset=utf-8", ...headers } });
+function markdownTextResponse(text: string, status: number): Response {
+  return new Response(text, { status, headers: { "content-type": "text/markdown; charset=utf-8" } });
 }
 
 export interface AgentApiCall {
@@ -68,24 +66,21 @@ async function executeCall({ operation, input }: AgentApiCall, invocation: Agent
  */
 export async function agentApiMarkdownResponse(req: NextRequest, [mainCall, ...extraCalls]: [AgentApiCall, ...AgentApiCall[]]): Promise<Response> {
   const context = await getContextFromReqAndRes({ req });
-  const ip = getClientIP(req.headers);
-  if (!ip) {
-    throw new Error("Markdown API request has no client IP address");
-  }
   const invocation: AgentApiInvocation = {
-    caller: { kind: "external", userId: context.currentUser?._id ?? null, ip },
     context,
+    charBudget: null,
     transport: "markdown",
+    signedIn: !!context.currentUser,
+    agentId: null,
   };
   const outcome = await executeCall(mainCall, invocation);
   if (outcome instanceof Response) {
     return outcome;
   }
   const forAgent = getMarkdownPurpose(req) === "agent";
-  const retryAfter: Record<string, string> = outcome.status === "rate_limited" ? { "Retry-After": `${outcome.retryAfterSeconds}` } : {};
   if (outcome.status !== "ok" || !forAgent) {
     const footer = forAgent ? navigationFooter(context.forumType) : "";
-    return markdownTextResponse(`${outcome.text}\n${footer}`, statusCodes[outcome.status], retryAfter);
+    return markdownTextResponse(`${outcome.text}\n${footer}`, statusCodes[outcome.status]);
   }
   const extraOutcomes = await Promise.all(extraCalls.map(call => executeCall(call, invocation)));
   const extraTexts = extraOutcomes.map(extra => extra instanceof Response ? "" : extra.text);

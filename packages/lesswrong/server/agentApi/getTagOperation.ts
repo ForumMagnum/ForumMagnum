@@ -4,15 +4,19 @@ import { postGetAbsolutePageUrl, postGetCommentCount, postGetKarma } from "@/lib
 import { tagGetDiscussionUrl, tagGetUrl } from "@/lib/collections/tags/helpers";
 import { makeAbsolute } from "@/lib/vulcan-lib/utils";
 import { runQuery } from "@/server/vulcan-lib/query";
-import { defineAgentApiOperation } from "./operation";
-import { parseItemReference } from "./itemReferences";
+import type { ForumTypeString } from "@/lib/instanceSettings";
+import { defineAgentApiOperation, type OperationResult, type OperationRunContext } from "./operation";
+import { filterReadablePosts, parseItemReference } from "./itemReferences";
 import {
   displayNameOrAnonymous,
   formatDate,
   joinMetadata,
+  longTextBudget,
+  remainingBudget,
   renderContentSlice,
+  renderListSections,
+  renderUnavailable,
   sliceMarkdown,
-  type ContentSlice,
 } from "./rendering";
 
 const MAX_TOP_POSTS = 50;
@@ -63,32 +67,8 @@ const inputSchema = z.object({
 
 type GetTagInput = z.infer<typeof inputSchema>;
 
-interface TagPostSummary {
-  id: string
-  title: string
-  url: string
-  author: string
-  postedAt: string
-  karma: number
-  commentCount: number
-}
-
-type GetTagResult =
-  | { status: "unavailable", input: string, reason: string }
-  | {
-    status: "ok"
-    id: string
-    name: string
-    subtitle: string | null
-    url: string
-    discussionUrl: string
-    wikiOnly: boolean
-    postCount: number
-    parentTag: { name: string, url: string } | null
-    subTags: Array<{ name: string, url: string }>
-    description: ContentSlice | null
-    topPosts: TagPostSummary[]
-  };
+type TagResult = NonNullable<AgentApiTagQuery["tags"]>["results"][number];
+type TagPost = NonNullable<AgentApiTagPostsQuery["posts"]>["results"][number];
 
 async function findTagBySelector(selector: TagSelector, context: ResolverContext) {
   const { data } = await runQuery(AgentApiTagQuery, { selector }, context);
@@ -113,80 +93,68 @@ async function resolveTag(rawInput: string, context: ResolverContext) {
   return byName ? await findTagBySelector({ tagBySlug: { slug: byName.slug } }, context) : null;
 }
 
-function tagLink(tag: { name: string, slug: string }, context: ResolverContext) {
-  return { name: tag.name, url: makeAbsolute(tagGetUrl(tag), context.forumType) };
-}
-
-async function getTag(input: GetTagInput, context: ResolverContext, charBudget: number | null): Promise<GetTagResult> {
-  const { forumType } = context;
-  const tag = await resolveTag(input.tag, context);
-  if (!tag) {
-    return { status: "unavailable", input: input.tag, reason: "No tag or wiki page found with that URL, slug, ID or name." };
-  }
-  const postsSelector: PostSelector = {
+async function listTagPosts(tag: TagResult, limit: number, context: ResolverContext): Promise<TagPost[]> {
+  if (limit === 0 || tag.wikiOnly) return [];
+  const selector: PostSelector = {
     tagRelevance: {
       tagId: tag._id,
       filterSettings: { tags: [{ tagId: tag._id, tagName: tag.name, filterMode: "Required" }] },
     },
   };
-  const { data } = input.top_posts > 0 && !tag.wikiOnly
-    ? await runQuery(AgentApiTagPostsQuery, { selector: postsSelector, limit: input.top_posts }, context)
-    : { data: null };
-  const topPosts = (data?.posts?.results ?? []).map((post): TagPostSummary => ({
-    id: post._id,
-    title: post.title,
-    url: postGetAbsolutePageUrl(post, forumType),
-    author: displayNameOrAnonymous(post.user),
-    postedAt: formatDate(post.postedAt),
-    karma: postGetKarma(post, forumType),
-    commentCount: postGetCommentCount(post, forumType),
-  }));
-  const description = tag.description?.markdown?.trim();
-
-  return {
-    status: "ok",
-    id: tag._id,
-    name: tag.name,
-    subtitle: tag.subtitle ?? null,
-    url: makeAbsolute(tagGetUrl(tag), forumType),
-    discussionUrl: makeAbsolute(tagGetDiscussionUrl(tag), forumType),
-    wikiOnly: tag.wikiOnly,
-    postCount: tag.postCount,
-    parentTag: tag.parentTag ? tagLink(tag.parentTag, context) : null,
-    subTags: tag.subTags.map(subTag => tagLink(subTag, context)),
-    description: description
-      ? sliceMarkdown(description, forumType, { mode: "full", excerptChars: 0, maxChars: charBudget, offset: input.offset })
-      : null,
-    topPosts,
-  };
+  const { data } = await runQuery(AgentApiTagPostsQuery, { selector, limit }, context);
+  return await filterReadablePosts(data?.posts?.results ?? [], context);
 }
 
-function renderGetTag(result: GetTagResult): string {
-  if (result.status === "unavailable") {
-    return `## ${result.input}\nUnavailable: ${result.reason}`;
+function renderTagLink(tag: { name: string, slug: string }, forumType: ForumTypeString): string {
+  return `[${tag.name}](${makeAbsolute(tagGetUrl(tag), forumType)})`;
+}
+
+function renderPostEntry(post: TagPost, forumType: ForumTypeString): string {
+  return `- ${joinMetadata([
+    `[${post.title}](${postGetAbsolutePageUrl(post, forumType)})`,
+    `by ${displayNameOrAnonymous(post.user)}`,
+    formatDate(post.postedAt),
+    `${postGetKarma(post, forumType)} karma`,
+    `${postGetCommentCount(post, forumType)} comments`,
+    `id ${post._id}`,
+  ])}`;
+}
+
+function renderWikiText(tag: TagResult, input: GetTagInput, charBudget: number | null, forumType: ForumTypeString): string {
+  const description = tag.description?.markdown?.trim();
+  if (!description) {
+    return "This tag has no wiki text.";
   }
-  const topPosts = result.topPosts.map(post => `- ${joinMetadata([
-    `[${post.title}](${post.url})`,
-    `by ${post.author}`,
-    post.postedAt,
-    `${post.karma} karma`,
-    `${post.commentCount} comments`,
-    `id ${post.id}`,
-  ])}`);
-  return [
-    `## Tag: ${result.name}`,
-    result.subtitle,
-    result.url,
-    `Discussion: ${result.discussionUrl}`,
+  const wikiText = sliceMarkdown(description, forumType, { mode: "full", excerptChars: 0, maxChars: longTextBudget(charBudget), offset: input.offset });
+  return `### Wiki text\n${renderContentSlice(wikiText)}`;
+}
+
+async function getTag(input: GetTagInput, { context, charBudget }: OperationRunContext): Promise<OperationResult> {
+  const { forumType } = context;
+  const tag = await resolveTag(input.tag, context);
+  if (!tag) {
+    return { status: "unavailable", text: renderUnavailable(input.tag, "No tag or wiki page found with that URL, slug, ID or name.") };
+  }
+  const topPosts = await listTagPosts(tag, input.top_posts, context);
+
+  const page = [
+    `## Tag: ${tag.name}`,
+    tag.subtitle,
+    makeAbsolute(tagGetUrl(tag), forumType),
+    `Discussion: ${makeAbsolute(tagGetDiscussionUrl(tag), forumType)}`,
     joinMetadata([
-      `id ${result.id}`,
-      `${result.postCount} posts`,
-      result.parentTag && `parent tag [${result.parentTag.name}](${result.parentTag.url})`,
+      `id ${tag._id}`,
+      `${tag.postCount} posts`,
+      tag.parentTag && `parent tag ${renderTagLink(tag.parentTag, forumType)}`,
     ]),
-    result.subTags.length > 0 && `Subtags: ${result.subTags.map(subTag => `[${subTag.name}](${subTag.url})`).join(", ")}`,
-    result.description ? `### Wiki text\n${renderContentSlice(result.description)}` : "This tag has no wiki text.",
-    topPosts.length > 0 && `### Most relevant posts\n${topPosts.join("\n")}`,
+    tag.subTags.length > 0 && `Subtags: ${tag.subTags.map(subTag => renderTagLink(subTag, forumType)).join(", ")}`,
+    renderWikiText(tag, input, charBudget, forumType),
   ].filter(Boolean).join("\n");
+  const lists = renderListSections(
+    [{ title: "Most relevant posts", entries: topPosts.map(post => renderPostEntry(post, forumType)) }],
+    remainingBudget(charBudget, page.length),
+  );
+  return { status: "ok", text: [page, ...lists].join("\n") };
 }
 
 export const getTagOperation = defineAgentApiOperation({
@@ -194,8 +162,5 @@ export const getTagOperation = defineAgentApiOperation({
   title: "Get a LessWrong tag or wiki page",
   description: "Gets a LessWrong tag or wiki page: its wiki text as markdown, parent and subtags, and its most relevant posts. Each result includes its LessWrong link.",
   inputSchema,
-  countItems: () => 1,
-  run: (input, { context, charBudget }) => getTag(input, context, charBudget),
-  isUnavailable: (result) => result.status === "unavailable",
-  render: renderGetTag,
+  run: getTag,
 });

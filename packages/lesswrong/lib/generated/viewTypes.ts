@@ -2,7 +2,6 @@ type AiDigestIssueGenerationsViewName = never
 type AiDigestIssuesViewName = "recipientIssues";
 type AiDigestItemClicksViewName = never
 type AiDigestSchedulesViewName = never
-type ApiRateLimitBucketsViewName = never
 type ArbitalCachesViewName = never
 type ArbitalTagContentRelsViewName = never
 type AutomatedContentEvaluationsViewName = never
@@ -117,7 +116,6 @@ interface ViewTermsByCollectionName {
   AiDigestIssues: AiDigestIssuesViewTerms
   AiDigestItemClicks: ViewTermsBase
   AiDigestSchedules: ViewTermsBase
-  ApiRateLimitBuckets: ViewTermsBase
   ArbitalCaches: ViewTermsBase
   ArbitalTagContentRels: ViewTermsBase
   AutomatedContentEvaluations: ViewTermsBase

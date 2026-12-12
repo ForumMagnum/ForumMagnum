@@ -50,16 +50,6 @@ interface DbAiDigestSchedule extends DbObject {
   userId: string
 }
 
-type ApiRateLimitBucketsCollection = PgCollection<"ApiRateLimitBuckets">;
-
-interface DbApiRateLimitBucket extends DbObject {
-  __collectionName?: "ApiRateLimitBuckets"
-  createdAt: Date
-  key: string
-  tokens: number
-  updatedAt: Date
-}
-
 type ArbitalCachesCollection = PgCollection<"ArbitalCaches">;
 
 interface DbArbitalCaches extends DbObject {
@@ -2580,7 +2570,6 @@ interface CollectionsByName {
   AiDigestIssues: AiDigestIssuesCollection
   AiDigestItemClicks: AiDigestItemClicksCollection
   AiDigestSchedules: AiDigestSchedulesCollection
-  ApiRateLimitBuckets: ApiRateLimitBucketsCollection
   ArbitalCaches: ArbitalCachesCollection
   ArbitalTagContentRels: ArbitalTagContentRelsCollection
   AutomatedContentEvaluations: AutomatedContentEvaluationsCollection
@@ -2696,7 +2685,6 @@ interface ObjectsByCollectionName {
   AiDigestIssues: DbAiDigestIssue
   AiDigestItemClicks: DbAiDigestItemClick
   AiDigestSchedules: DbAiDigestSchedule
-  ApiRateLimitBuckets: DbApiRateLimitBucket
   ArbitalCaches: DbArbitalCaches
   ArbitalTagContentRels: DbArbitalTagContentRel
   AutomatedContentEvaluations: DbAutomatedContentEvaluation
@@ -2812,7 +2800,6 @@ interface ObjectsByTypeName {
   AiDigestIssue: DbAiDigestIssue
   AiDigestItemClick: DbAiDigestItemClick
   AiDigestSchedule: DbAiDigestSchedule
-  ApiRateLimitBucket: DbApiRateLimitBucket
   ArbitalCaches: DbArbitalCaches
   ArbitalTagContentRel: DbArbitalTagContentRel
   AutomatedContentEvaluation: DbAutomatedContentEvaluation
