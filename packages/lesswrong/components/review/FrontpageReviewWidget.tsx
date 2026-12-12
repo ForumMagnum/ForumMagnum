@@ -318,6 +318,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
   </div>
 
 
+  const currentUserIsEligible = eligibleToNominate(currentUser)
   const nominatePostsLink = `/nominatePosts/${reviewYear}`
   const nominationPhaseButtons = <div className={classes.actionButtonRow}>
     {currentUser && currentUser.karma >= 1000 && <span className={classes.reviewProgressBar}>
@@ -327,22 +328,22 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
       <div>{nominationEndDate.fromNow()} remaining to cast nomination votes</div>
       <div>(posts need two votes to proceed)</div>
     </span>}
-    <LWTooltip className={classes.buttonWrapper} title={`Look over your favorite posts from ${reviewYear}, and nominate the ones that stand the tests of time.`}>
+    {currentUserIsEligible && <LWTooltip className={classes.buttonWrapper} title={`Look over your favorite posts from ${reviewYear}, and nominate the ones that stand the tests of time.`}>
       <Link to={nominatePostsLink} className={classes.actionButton}>
         Nominate Posts
       </Link>
-    </LWTooltip>
+    </LWTooltip>}
 
     {showFrontpageItems && <LWTooltip className={classes.buttonWrapper} title={<div>
       <p>Reviews Dashboard</p>
       <ul>
         <li>View all posts with at least one nomination vote.</li>
-        <li>Cast additional votes, to help prioritize posts during the Review Phase.</li>
+        {currentUserIsEligible && <li>Cast additional votes, to help prioritize posts during the Review Phase.</li>}
         <li>Start writing reviews.</li>
       </ul>
       </div>}>
       <Link to={"/reviewVoting"} className={classes.actionButtonCTA}>
-        Vote on <span className={classes.hideOnMobile}>nominated</span> posts
+        {currentUserIsEligible ? "Vote on" : "Review"} <span className={classes.hideOnMobile}>nominated</span> posts
       </Link>
     </LWTooltip>}
   </div>
@@ -395,11 +396,11 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
       }}
       alwaysShowLoadMore
     >
-      {activeRange === "NOMINATIONS" && showFrontpageItems && eligibleToNominate(currentUser) && nominationPhaseButtons}  
+      {activeRange === "NOMINATIONS" && showFrontpageItems && nominationPhaseButtons}  
 
       {activeRange === "REVIEWS" && showFrontpageItems && reviewPhaseButtons}
 
-      {activeRange === "VOTING" && showFrontpageItems && eligibleToNominate(currentUser) && votingPhaseButtons}
+      {activeRange === "VOTING" && showFrontpageItems && currentUserIsEligible && votingPhaseButtons}
     </PostsList2>
   </AnalyticsContext>
 
