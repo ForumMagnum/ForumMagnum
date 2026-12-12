@@ -351,6 +351,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         search.set('user', state.openedUserId);
       } else {
         search.delete('user');
+        search.delete('documentId');
       }
       return { ...currentLocation.location, search: search.toString() ? `?${search}` : '' };
     }, { replace: true, skipRouter: true });
