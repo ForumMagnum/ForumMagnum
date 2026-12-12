@@ -3,8 +3,8 @@
 // and are named "YYYY-MM-DD-migrationDescription.js", with the date when the
 // script was written.
 
-// To run a migration, run:
-//   npm run repl -- dev "packages/lesswrong/server/manualMigrations/migrationUtils.ts" 'runMigration("migrationName")'
+// To run a migration, run its file, whose default export is the runner:
+//   npm run repl -- dev lw "packages/lesswrong/server/manualMigrations/YYYY-MM-DD-migrationName.ts"
 // Replace "dev" with the environment (dev, prod, local) you want to migrate.
 // You do not need to have a server running.
 
@@ -155,3 +155,4 @@ import './2025-08-19-importACXmeetups.ts';
 import './2026-03-30-importACXmeetups.ts';
 import './2026-04-24-backfillRevisionOriginalContents';
 import './2026-11-02-recomputeLinkOnlyChangeMetrics.ts';
+import './2026-12-10-recountPostCommentCounts';
