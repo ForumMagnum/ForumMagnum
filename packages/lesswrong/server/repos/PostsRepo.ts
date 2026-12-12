@@ -462,7 +462,6 @@ class PostsRepo extends AbstractRepo<"Posts"> {
         EXTRACT(EPOCH FROM p."postedAt") * 1000 AS "publicDateMs",
         COALESCE(p."isFuture", FALSE) AS "isFuture",
         COALESCE(p."isEvent", FALSE) AS "isEvent",
-        COALESCE(p."question", FALSE) AS "question",
         COALESCE(p."shortform", FALSE) AS "shortform",
         p."startTime",
         COALESCE(p."rejected", FALSE) AS "rejected",

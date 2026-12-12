@@ -1,21 +1,9 @@
 import { z } from "zod";
 import { TupleSet, UnionOf } from "../utils/typeGuardUtils";
 
-export const searchPostTypeValues = ["article", "question", "linkpost"] as const;
-export const searchPostTypes = new TupleSet(searchPostTypeValues);
-export type SearchPostType = UnionOf<typeof searchPostTypes>;
-
-export const searchPostTypeLabels: Record<SearchPostType, string> = {
-  article: "Regular posts",
-  question: "Questions",
-  linkpost: "Link posts",
-};
-
 export const searchEventFilters = new TupleSet(["include", "exclude", "only"] as const);
 export type SearchEventFilter = UnionOf<typeof searchEventFilters>;
 export type SearchTagMatch = "any" | "all";
-
-export const defaultSearchPostTypes: SearchPostType[] = [...searchPostTypeValues];
 
 export const maxSearchFilterIds = 50;
 
@@ -37,7 +25,6 @@ export interface SearchFilterState {
   tagMatch: SearchTagMatch;
   events: SearchEventFilter;
   authorIds: string[];
-  postTypes: SearchPostType[];
   dateRange: SearchDateRange;
 }
 
@@ -46,7 +33,6 @@ export const defaultSearchFilters: SearchFilterState = {
   tagMatch: "any",
   events: "exclude",
   authorIds: [],
-  postTypes: defaultSearchPostTypes,
   dateRange: allTime,
 };
 
@@ -56,7 +42,6 @@ export const searchFilterParamsSchema = z.object({
   tagIds: z.optional(z.array(documentIdSchema).max(maxSearchFilterIds)),
   tagMatch: z.optional(z.enum(["any", "all"])),
   authorIds: z.optional(z.array(documentIdSchema).max(maxSearchFilterIds)),
-  postTypes: z.optional(z.array(z.enum(searchPostTypeValues)).max(searchPostTypeValues.length)),
   events: z.optional(z.enum(["exclude", "only"])),
   publishedAfter: z.optional(z.number().int()),
   publishedBefore: z.optional(z.number().int()),
@@ -64,10 +49,6 @@ export const searchFilterParamsSchema = z.object({
 });
 
 export type SearchFilterParams = z.infer<typeof searchFilterParamsSchema>;
-
-export function isDefaultSearchPostTypes(types: SearchPostType[]): boolean {
-  return types.length === defaultSearchPostTypes.length && types.every(type => defaultSearchPostTypes.includes(type));
-}
 
 function publishedBounds(dateRange: SearchDateRange, now: number): Pick<SearchFilterParams, "publishedAfter" | "publishedBefore"> {
   switch (dateRange.t) {
@@ -81,12 +62,11 @@ function publishedBounds(dateRange: SearchDateRange, now: number): Pick<SearchFi
 }
 
 export function searchFiltersToParams(filters: SearchFilterState, now: number, af: boolean): SearchFilterParams {
-  const {tagIds, tagMatch, events, authorIds, postTypes, dateRange} = filters;
+  const {tagIds, tagMatch, events, authorIds, dateRange} = filters;
   return {
     tagIds: tagIds.length ? tagIds : undefined,
     tagMatch: tagIds.length ? tagMatch : undefined,
     authorIds: authorIds.length ? authorIds : undefined,
-    postTypes: postTypes.length && !isDefaultSearchPostTypes(postTypes) ? postTypes : undefined,
     events: events === "include" ? undefined : events,
     ...publishedBounds(dateRange, now),
     af: af ? true : undefined,

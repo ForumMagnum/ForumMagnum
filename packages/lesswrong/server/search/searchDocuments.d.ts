@@ -97,7 +97,6 @@ interface SearchPost extends SearchBase {
   postedAt: string,
   isFuture: boolean,
   isEvent: boolean,
-  question: boolean,
   shortform: boolean,
   startTime: string | null,
   viewCount: number,

@@ -2,20 +2,18 @@ import React, { RefObject, useLayoutEffect, useRef } from 'react';
 import UserGroupIcon from '@heroicons/react/24/outline/UserGroupIcon';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters, defaultSearchPostTypes, isDefaultSearchPostTypes } from '@/lib/search/searchFilters';
+import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters } from '@/lib/search/searchFilters';
 import { SearchPageState } from './searchPageUrl';
 import type { Search } from './useSearch';
 import SearchFilterRow from './SearchFilterRow';
 import SearchAuthorsBar from './SearchAuthorsBar';
 import SearchWikitagsBar from './SearchWikitagsBar';
 import SearchSegmentedControl, { SearchSegment, foldSegmentsBelow } from './SearchSegmentedControl';
-import SearchPostTypeBar from './SearchPostTypeBar';
 import SearchDatePresetsBar from './SearchDatePresetsBar';
 import SearchTextButton from './SearchTextButton';
 import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 
 const styles = defineStyles("SearchPageFilters", () => ({
-  postTypes: {flexWrap: "wrap"},
   // The three event choices measure about 250px side by side.
   events: foldSegmentsBelow(264),
 }));
@@ -40,10 +38,9 @@ function summarizeDateRange(dateRange: SearchDateRange): string | undefined {
 export function summarizeSearchFilters(state: SearchPageState) {
   const {dateRange} = state.filters;
   const hasDateFilter = dateRange.t !== "All";
-  const hasPostFilter = state.filters.postTypes.length > 0 && !isDefaultSearchPostTypes(state.filters.postTypes);
-  const hasPanelFilters = hasDateFilter || hasPostFilter || state.filters.events !== defaultSearchFilters.events || !!state.filters.tagIds.length || !!state.filters.authorIds.length;
+  const hasPanelFilters = hasDateFilter || state.filters.events !== defaultSearchFilters.events || !!state.filters.tagIds.length || !!state.filters.authorIds.length;
   const hasFilters = hasPanelFilters || !!state.kinds.length;
-  return {hasDateFilter, hasPostFilter, hasPanelFilters, hasFilters, dateSummary: summarizeDateRange(dateRange)};
+  return {hasDateFilter, hasPanelFilters, hasFilters, dateSummary: summarizeDateRange(dateRange)};
 }
 
 export const searchFilterPanelDurationMs = 320;
@@ -69,7 +66,7 @@ function useFoldAnimation(ref: RefObject<HTMLElement | null>, open: boolean, ena
 export default function SearchPageFilters({search, className, onWheel}: {search: Search, className: string, onWheel?: React.WheelEventHandler<HTMLElement>}) {
   const classes = useStyles(styles);
   const {state, setFilters, clearFilters, filterPanel} = search;
-  const {hasDateFilter, hasPostFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
+  const {hasDateFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
   const isDesktop = useIsAboveBreakpoint('md');
   const asideRef = useRef<HTMLElement>(null);
   useFoldAnimation(asideRef, filterPanel.open, !isDesktop);
@@ -88,9 +85,6 @@ export default function SearchPageFilters({search, className, onWheel}: {search:
         <SearchFilterRow label="Events" active={state.filters.events !== defaultSearchFilters.events} onReset={() => setFilters({events: defaultSearchFilters.events})}>
           <SearchSegmentedControl label="Events" segments={eventSegments} value={state.filters.events} onChange={(events) => setFilters({events})} fullWidth
             folded={{Icon: UserGroupIcon, className: classes.events}} />
-        </SearchFilterRow>
-        <SearchFilterRow label="Post types" active={hasPostFilter} onReset={() => setFilters({postTypes: defaultSearchPostTypes})}>
-          <SearchPostTypeBar className={classes.postTypes} selected={state.filters.postTypes} onChange={(postTypes) => setFilters({postTypes})} />
         </SearchFilterRow>
         {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}
       </div>

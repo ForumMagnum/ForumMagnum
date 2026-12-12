@@ -6,13 +6,9 @@ import {
   allTime,
   searchDatePeriods,
   SearchEventFilter,
-  SearchPostType,
   defaultSearchFilters,
-  defaultSearchPostTypes,
-  isDefaultSearchPostTypes,
   maxSearchFilterIds,
   searchEventFilters,
-  searchPostTypes,
 } from "@/lib/search/searchFilters";
 import mapKeys from "lodash/mapKeys";
 import pickBy from "lodash/pickBy";
@@ -129,7 +125,6 @@ function parseEventFilter(value: string | undefined): SearchEventFilter {
 
 function searchPageStateFromQuery(query: Record<string, string | undefined>): SearchPageState {
   const kinds = splitList(query.kinds ?? query.contentType).filter(collectionIsSearchIndexed);
-  const postTypes = splitList(query.types).filter((type): type is SearchPostType => searchPostTypes.has(type));
   return {
     query: query.query ?? query.search ?? "",
     kinds,
@@ -138,7 +133,6 @@ function searchPageStateFromQuery(query: Record<string, string | undefined>): Se
       tagMatch: query.tagMatch === "all" ? "all" : "any",
       events: parseEventFilter(query.events),
       authorIds: readIdList(query, "authors"),
-      postTypes: postTypes.length ? postTypes : defaultSearchPostTypes,
       dateRange: parseDateRange(query.past, query.from, query.to),
     },
   };
@@ -153,7 +147,6 @@ export function searchPageStateToQuery(state: SearchPageState): Record<string, s
     tagMatch: filters.tagMatch === "all" ? "all" : undefined,
     events: filters.events === defaultSearchFilters.events ? undefined : filters.events,
     authors: filters.authorIds.join(","),
-    types: isDefaultSearchPostTypes(filters.postTypes) ? undefined : filters.postTypes.join(","),
     ...dateRangeToQuery(filters.dateRange),
   }, (value): value is string => !!value);
 }

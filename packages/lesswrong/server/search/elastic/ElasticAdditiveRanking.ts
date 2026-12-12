@@ -4,7 +4,7 @@ import type {
   SearchHighlightField,
   SearchRequest,
 } from "@elastic/elasticsearch/lib/api/types";
-import type { SearchFilterParams, SearchPostType } from "@/lib/search/searchFilters";
+import type { SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import ElasticQuery from "./ElasticQuery";
 import { IndexConfig, collectionNameToConfig } from "./ElasticConfig";
@@ -94,15 +94,6 @@ function compileAuthorshipQuery(collectionName: SearchIndexCollectionName, ids: 
   return credited ? anyOf([{terms: {userId: ids}}, {terms: {[credited]: ids}}]) : undefined;
 }
 
-function postTypeFilter(types: SearchPostType[]): Query {
-  const typed: Record<Exclude<SearchPostType, "article">, Query> = {
-    question: {term: {question: true}},
-    linkpost: butNot({exists: {field: "url"}}, {term: {url: ""}}),
-  };
-  const article = {bool: {should: [], must_not: Object.values(typed)}};
-  return anyOf([...types.map(type => type === "article" ? article : typed[type]), {term: {isEvent: true}}]);
-}
-
 function tagClauses(collectionName: SearchIndexCollectionName, {tagIds, tagMatch}: SearchFilterParams): Query[] {
   if (!tagIds?.length) return [];
   const field = tagFilterFields[collectionName];
@@ -123,12 +114,11 @@ function eventClauses(events: SearchFilterParams["events"]): Query[] {
 }
 
 function filterClauses(collectionName: SearchIndexCollectionName, filters: SearchFilterParams): Query[] {
-  const {authorIds, postTypes, events, publishedAfter, publishedBefore, af} = filters;
+  const {authorIds, events, publishedAfter, publishedBefore, af} = filters;
   const published = publishedAfter !== undefined || publishedBefore !== undefined;
   return [
     ...tagClauses(collectionName, filters),
     ...(authorIds?.length ? [authorClause(collectionName, authorIds)] : []),
-    ...(postTypes?.length && collectionName === "Posts" ? [postTypeFilter(postTypes)] : []),
     ...eventClauses(events),
     ...(published ? [{range: {publicDateMs: {gte: publishedAfter, lte: publishedBefore}}}] : []),
     ...(af && collectionName !== "Tags" ? [{term: {af: true}}] : []),

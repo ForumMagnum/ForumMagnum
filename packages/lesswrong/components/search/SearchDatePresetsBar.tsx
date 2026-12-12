@@ -4,7 +4,7 @@ import { SearchDatePeriod, SearchDateRange, allTime, searchDatePeriods } from '@
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import SearchSegmentedControl, { SearchSegment, foldSegmentsBelow } from './SearchSegmentedControl';
-import SearchTextButton from './SearchTextButton';
+import Button from '@/lib/vendor/@material-ui/core/src/Button';
 
 const styles = defineStyles("SearchDatePresetsBar", (theme: ThemeType) => ({
   root: {position: "relative"},
@@ -18,7 +18,7 @@ const styles = defineStyles("SearchDatePresetsBar", (theme: ThemeType) => ({
     width: "100%",
     maxWidth: 320,
     boxSizing: "border-box",
-    padding: "12px 12px 4px",
+    padding: "12px 12px 8px",
     display: "flex",
     flexDirection: "column",
     gap: 8,
@@ -129,8 +129,8 @@ function SearchDateRangePopup({value, onApply, onClose}: {
         onChange={(event) => setTo(event.currentTarget.value)} />
     </label>
     <div className={classes.actions}>
-      <SearchTextButton onClick={onClose}>Cancel</SearchTextButton>
-      <SearchTextButton emphasized onClick={apply}>Apply</SearchTextButton>
+      <Button onClick={onClose}>Cancel</Button>
+      <Button color="primary" onClick={apply}>Apply</Button>
     </div>
   </div>;
 }
