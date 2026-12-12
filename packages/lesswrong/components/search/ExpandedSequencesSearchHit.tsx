@@ -1,13 +1,10 @@
 import React from 'react';
 import type { Hit } from 'react-instantsearch-core';
-import { Snippet } from 'react-instantsearch-dom';
 import { cloudinaryCloudName } from '@/lib/instanceSettings';
-import { userGetProfileUrlFromSlug } from '../../lib/collections/users/helpers';
-import { useThemeColor } from '../themes/useTheme';
-import { Link } from "../../lib/reactRouterWrapper";
-import { useNavigate } from "../../lib/routeUtil";
 import FormatDate from "../common/FormatDate";
 import UserNameDeleted from "../users/UserNameDeleted";
+import SearchResultRow from "./SearchResultRow";
+import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
@@ -15,25 +12,31 @@ import { breakpoints } from '@/lib/breakpoints';
 const styles = defineStyles("ExpandedSequencesSearchHit", (theme: ThemeType) => ({
   root: {
     maxWidth: 700,
+    paddingRight: 44,
     paddingTop: 2,
     paddingBottom: 2,
-    marginBottom: 18
   },
   body: {
+    position: 'relative',
     display: 'block',
     maxWidth: 600,
     cursor: 'pointer',
-    '&:hover': {
-      opacity: 0.5
-    },
     [breakpoints.down('sm')]: {
       maxWidth: '80%',
     }
   },
-  link: {
-    '&:hover': {
-      opacity: 1
-    }
+  banner: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 140,
+    maxWidth: '30%',
+    height: '100%',
+    objectFit: 'cover',
+    objectPosition: 'right center',
+    pointerEvents: 'none',
+    maskImage: `linear-gradient(to right, transparent, ${theme.palette.text.alwaysBlack})`,
+    WebkitMaskImage: `linear-gradient(to right, transparent, ${theme.palette.text.alwaysBlack})`,
   },
   titleRow: {
     display: "flex",
@@ -42,7 +45,7 @@ const styles = defineStyles("ExpandedSequencesSearchHit", (theme: ThemeType) => 
     columnGap: 16,
     rowGap: '3px',
     color: theme.palette.grey[600],
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: theme.typography.fontFamily,
   },
   metaInfo: {
@@ -51,15 +54,15 @@ const styles = defineStyles("ExpandedSequencesSearchHit", (theme: ThemeType) => 
     columnGap: 3
   },
   title: {
-    fontSize: 18,
+    fontSize: theme.typography.postsItemTitle.fontSize,
     lineHeight: '24px',
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[800],
-    fontWeight: 600,
+    fontFamily: theme.typography.postStyle.fontFamily,
+    color: theme.palette.text.normal,
+    fontWeight: 400,
   },
   snippet: {
     overflowWrap: "break-word",
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: theme.typography.postStyle.fontFamily,
     wordBreak: "break-word",
     fontSize: 14,
     lineHeight: '21px',
@@ -68,42 +71,37 @@ const styles = defineStyles("ExpandedSequencesSearchHit", (theme: ThemeType) => 
   }
 }))
 
-const ExpandedSequencesSearchHit = ({hit}: {
+const ExpandedSequencesSearchHit = ({hit, icon, compact}: {
   hit: Hit<any>,
+  icon?: React.ReactNode,
+  compact?: boolean,
 }) => {
   const classes = useStyles(styles);
-  const navigate = useNavigate();
   const sequence: SearchSequence = hit
-  const translucentBackground = useThemeColor(theme => theme.palette.panelBackground.translucent3);
-  const greyBackground = useThemeColor(theme => theme.palette.grey[0]);
 
-  const handleClick = () => {
-    navigate(`/sequences/${sequence._id}`)
-  }
-  
-  const style = sequence.bannerImageId ? {
-    background: `linear-gradient(to left, transparent, ${translucentBackground} 70px, ${greyBackground} 140px), no-repeat right url(https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/c_crop,g_custom/c_fill,h_115,w_140,q_auto,f_auto/${sequence.bannerImageId})`
-  } : {}
-
-  return <div className={classes.root} style={style}>
-    <div className={classes.body} onClick={handleClick}>
+  return <SearchResultRow href={`/sequences/${sequence._id}`} label={sequence.title ?? "Sequence"} icon={icon} compact={compact} className={classes.root}>
+    {sequence.bannerImageId && <img
+      className={classes.banner}
+      src={`https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/c_crop,g_custom/c_fill,h_115,w_140,q_auto,f_auto/${sequence.bannerImageId}`}
+      alt=""
+    />}
+    <div className={classes.body}>
       <div className={classes.titleRow}>
         <span className={classes.title}>
-          <Link to={`/sequences/${sequence._id}`} className={classes.link} onClick={(e) => e.stopPropagation()}>
-            {sequence.title}
-          </Link>
+          <span>
+            <SearchHighlight hit={hit} attribute="title">{sequence.title}</SearchHighlight>
+          </span>
         </span>
-        {sequence.authorSlug ? <Link to={userGetProfileUrlFromSlug(sequence.authorSlug)} onClick={(e) => e.stopPropagation()}>
-          {sequence.authorDisplayName}
-        </Link> : <UserNameDeleted />}
+        {sequence.authorSlug ? <span>
+          <SearchHighlight hit={hit} attribute="authorDisplayName">{sequence.authorDisplayName}</SearchHighlight>
+        </span> : <UserNameDeleted />}
         <FormatDate date={sequence.createdAt} />
       </div>
       <div className={classes.snippet}>
-        <Snippet className={classes.snippet} attribute="plaintextDescription" hit={sequence} tagName="mark" />
+        <SearchSnippet className={classes.snippet} attribute="plaintextDescription" hit={hit} />
       </div>
     </div>
-  </div>
+  </SearchResultRow>
 }
 
 export default ExpandedSequencesSearchHit;
-

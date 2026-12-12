@@ -1,37 +1,30 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Hit } from 'react-instantsearch-core';
-import { Snippet } from 'react-instantsearch-dom';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
-import { userGetProfileUrlFromSlug } from '../../lib/collections/users/helpers';
-import { Link } from "../../lib/reactRouterWrapper";
-import { useNavigate } from "../../lib/routeUtil";
 import FormatDate from "../common/FormatDate";
 import UserNameDeleted from "../users/UserNameDeleted";
+import SearchResultRow from "./SearchResultRow";
+import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
+import { SearchAuthorName, SearchPostTitle } from "./SearchHoverLinks";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("ExpandedPostsSearchHit", (theme: ThemeType) => ({
   root: {
     maxWidth: 600,
+    paddingRight: 44,
+    [breakpoints.down('sm')]: {paddingRight: 0},
     paddingTop: 2,
     paddingBottom: 2,
-    marginBottom: 18,
     cursor: 'pointer',
-    '&:hover': {
-      opacity: 0.5
-    }
-  },
-  link: {
-    '&:hover': {
-      opacity: 1
-    }
   },
   title: {
-    fontSize: 18,
+    fontSize: theme.typography.postsItemTitle.fontSize,
     lineHeight: '24px',
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[800],
-    fontWeight: 600,
+    fontFamily: theme.typography.postStyle.fontFamily,
+    color: theme.palette.text.normal,
+    fontWeight: 400,
     marginBottom: 2
   },
   metaInfoRow: {
@@ -41,7 +34,7 @@ const styles = defineStyles("ExpandedPostsSearchHit", (theme: ThemeType) => ({
     columnGap: 16,
     rowGap: '3px',
     color: theme.palette.grey[600],
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: theme.typography.fontFamily,
   },
   metaInfo: {
@@ -56,41 +49,39 @@ const styles = defineStyles("ExpandedPostsSearchHit", (theme: ThemeType) => ({
     fontSize: 14,
     lineHeight: '22px',
     color: theme.palette.grey[700],
-    marginTop: 7
+    marginTop: 4
   }
 }))
 
-const ExpandedPostsSearchHit = ({hit}: {
+const ExpandedPostsSearchHit = ({hit, icon, compact}: {
   hit: Hit<any>,
+  icon?: React.ReactNode,
+  compact?: boolean,
 }) => {
   const classes = useStyles(styles);
-  const navigate = useNavigate();
   const post: SearchPost = hit
-  
-  const handleClick = () => {
-    navigate(postGetPageUrl(post))
-  }
+  const [hovered, setHovered] = useState(false);
 
-  return <div className={classes.root} onClick={handleClick}>
+  return <SearchResultRow href={postGetPageUrl(post)} label={post.title ?? "Post"} icon={icon} compact={compact} className={classes.root} onPointerEnter={() => setHovered(true)}>
     <div className={classes.title}>
-      <Link to={postGetPageUrl(post)} className={classes.link} onClick={(e) => e.stopPropagation()}>
-        {post.title}
-      </Link>
+      <SearchPostTitle postId={post._id} href={postGetPageUrl(post)}>
+        <SearchHighlight hit={hit} attribute="title">{post.title}</SearchHighlight>
+      </SearchPostTitle>
     </div>
     <div className={classes.metaInfoRow}>
-      {post.authorSlug ? <Link to={userGetProfileUrlFromSlug(post.authorSlug)} onClick={(e) => e.stopPropagation()}>
-        {post.authorDisplayName}
-      </Link> : <UserNameDeleted />}
+      {post.authorSlug ? <SearchAuthorName userId={post.userId} slug={post.authorSlug} load={hovered}>
+        <SearchHighlight hit={hit} attribute="authorDisplayName">{post.authorDisplayName}</SearchHighlight>
+      </SearchAuthorName> : <UserNameDeleted />}
       <span>{post.baseScore ?? 0} karma</span>
+      <span>{post.commentCount ?? 0} comment{post.commentCount === 1 ? "" : "s"}</span>
       <FormatDate date={post.postedAt} />
     </div>
     <div className={classes.snippet}>
-      <Snippet className={classes.snippet} attribute="body" hit={post} tagName="mark" />
+      <SearchSnippet className={classes.snippet} attribute="body" hit={hit} />
     </div>
-  </div>
+  </SearchResultRow>
 }
 
 export default ExpandedPostsSearchHit;
-
 
 

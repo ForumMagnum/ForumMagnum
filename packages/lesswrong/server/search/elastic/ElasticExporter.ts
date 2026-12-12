@@ -15,6 +15,16 @@ import SequencesRepo from "../../repos/SequencesRepo";
 import TagsRepo from "../../repos/TagsRepo";
 import UsersRepo from "../../repos/UsersRepo";
 import { getCollection } from "../../collections/allCollections";
+import { sleep } from "@/lib/utils/asyncUtils";
+import partition from "lodash/partition";
+
+const exportClockSkewMarginMs = 60 * 1000;
+
+const maxDocumentIdBytes = 512;
+
+export function isStorableDocumentId(id: string): boolean {
+  return id.length > 0 && Buffer.byteLength(id) <= maxDocumentIdBytes;
+}
 
 const HTML_FIELDS = [
   "body",
@@ -121,20 +131,15 @@ export class ElasticExporter {
    * alias for the actual name pointing to the underlining index.
    *
    * To change the schema, we then:
-   *  (1) Make the old index read-only
-   *  (2) Reindex all of the existing data into a new index with the new schema
-   *  (3) Mark the new index as writable
-   *  (4) Update the alias to point to the new index
+   *  (1) Reindex all of the existing data into a new index with the new schema,
+   *      waiting for the reindex to finish
+   *  (2) Update the alias to point to the new index
+   *  (3) Re-export the documents the old index received during the reindex
    *
    * For a populated index, expect this to take ~a couple of minutes. Note that,
    * for the sake of data safety, the old index is _not_ automatically deleted.
-   * You should wait a couple of minutes for the reindexing to complete, check
-   * that the document count on the new index is >= the document count on the old
-   * index, then run `Globals.elasticDeleteOrphanedIndexes()`.
-   *
-   * Whilst exporting, there'll be a short period during copying where search
-   * will continue to work but not all the documents are available - this is
-   * currently ~45 seconds for EA forum prod as of 2023-06-22.
+   * Check that the document count on the new index is >= the document count on
+   * the old index, then run `Globals.elasticDeleteOrphanedIndexes()`.
    */
   async configureIndex(collectionName: SearchIndexCollectionName) {
     const client = this.client.getClient();
@@ -147,16 +152,9 @@ export class ElasticExporter {
     if (oldIndexName) {
       // eslint-disable-next-line no-console
       console.log(`Reindexing index: ${collectionName}`);
-      const synonyms = await this.getExistingSynonyms();
-      await client.indices.putSettings({
-        index: oldIndexName,
-        body: {
-          "index.blocks.write": true,
-        },
-      });
-      await this.createIndex(newIndexName, collectionName);
-      await this.updateSynonymsForIndex(newIndexName, synonyms);
-      await client.reindex({
+      await this.createIndex(newIndexName, collectionName, await this.getExistingSynonyms());
+      const reindexStartedAt = new Date(Date.now() - exportClockSkewMarginMs);
+      const {task: taskId} = await client.reindex({
         refresh: true,
         wait_for_completion: false,
         body: {
@@ -164,24 +162,23 @@ export class ElasticExporter {
           dest: {index: newIndexName},
         },
       });
-      await client.indices.putSettings({
-        index: newIndexName,
-        body: {
-          "index.blocks.write": false,
-        },
-      });
-      await client.indices.putAlias({
-        index: newIndexName,
-        name: aliasName,
-      });
-      await client.indices.deleteAlias({
-        index: oldIndexName,
-        name: aliasName,
-      });
+      if (taskId === undefined) {
+        throw new Error(`Reindex of ${oldIndexName} into ${newIndexName} did not return a task`);
+      }
+      for (;;) {
+        const {completed, error, response} = await client.tasks.get({task_id: String(taskId)});
+        const failures = response?.failures ?? [];
+        if (error || failures.length) {
+          throw new Error(`Reindex task ${taskId} into ${newIndexName} failed with ${failures.length} failures: ${JSON.stringify(error ?? failures.slice(0, 10))}`);
+        }
+        if (completed) break;
+        await sleep(5000);
+      }
+      await this.switchAliasAndReexport(collectionName, aliasName, oldIndexName, newIndexName, reindexStartedAt);
     } else {
       // eslint-disable-next-line no-console
       console.log(`Creating index: ${collectionName}`);
-      await this.createIndex(newIndexName, collectionName);
+      await this.createIndex(newIndexName, collectionName, []);
       await client.indices.putAlias({
         index: newIndexName,
         name: aliasName,
@@ -196,7 +193,6 @@ export class ElasticExporter {
    * was the result of connecting a development DB to a production search index.
    */
   async recreateIndex(collectionName: SearchIndexCollectionName) {
-    const client = this.client.getClient();
     const collection = getCollection(collectionName) as SearchIndexedCollection;
 
     const aliasName = this.getIndexName(collection);
@@ -209,20 +205,78 @@ export class ElasticExporter {
     
     // eslint-disable-next-line no-console
     console.log(`Creating index: ${collectionName}`);
-    await this.createIndex(newIndexName, collectionName);
-    
-    console.log(`Loading data into index: ${collectionName}`);
-    await this.exportCollection(collectionName, newIndexName);
+    await this.createIndex(newIndexName, collectionName, await this.getExistingSynonyms());
 
+    const exportStartedAt = new Date(Date.now() - exportClockSkewMarginMs);
+    const expectedCount = await this.getRepoByCollectionName(collectionName).countSearchDocuments();
+    console.log(`Loading data into index: ${collectionName}`);
+    const skippedCount = await this.exportCollection(collectionName, newIndexName);
+
+    const client = this.client.getClient();
+    await client.indices.refresh({index: newIndexName});
+    const {count} = await client.count({index: newIndexName});
+    if (count < expectedCount - skippedCount) {
+      throw new Error(`${newIndexName} has ${count} documents but Postgres had ${expectedCount} when the export started (${skippedCount} skipped for their ids), so the alias stays on ${oldIndexName}`);
+    }
+
+    await this.switchAliasAndReexport(collectionName, aliasName, oldIndexName, newIndexName, exportStartedAt);
+  }
+
+  private async switchAliasAndReexport(
+    collectionName: SearchIndexCollectionName,
+    aliasName: string,
+    oldIndexName: string,
+    newIndexName: string,
+    since: Date,
+  ): Promise<void> {
+    const client = this.client.getClient();
     console.log(`Switching alias`);
-    await client.indices.putAlias({
-      index: newIndexName,
-      name: aliasName,
+    await client.indices.updateAliases({
+      body: {
+        actions: [
+          {add: {index: newIndexName, alias: aliasName}},
+          {remove: {index: oldIndexName, alias: aliasName}},
+        ],
+      },
     });
-    await client.indices.deleteAlias({
-      index: oldIndexName,
-      name: aliasName,
-    });
+
+    console.log(`Re-exporting documents written since ${since.toISOString()}`);
+    await client.indices.refresh({index: oldIndexName});
+    const written = {index: oldIndexName, _source: false, size: 1000, query: {range: {exportedAt: {gte: since.toISOString()}}}};
+    const writtenIds: string[] = [];
+    for await (const page of client.helpers.scrollSearch(written)) {
+      writtenIds.push(...page.body.hits.hits.map(hit => hit._id));
+    }
+    const failedIds: string[] = [];
+    for (const id of writtenIds) {
+      try {
+        await this.updateDocument(collectionName, id);
+      } catch (e) {
+        console.error(`Re-exporting ${collectionName} ${id} failed:`, e);
+        failedIds.push(id);
+      }
+    }
+    console.log(`Re-exported ${writtenIds.length - failedIds.length} of ${writtenIds.length} documents`);
+
+    await client.indices.refresh({index: newIndexName});
+    const collection = getCollection(collectionName) as SearchIndexedCollection;
+    let deleted = 0;
+    for await (const page of client.helpers.scrollSearch({index: newIndexName, _source: false, size: 1000, query: {match_all: {}}})) {
+      const documentIds = page.body.hits.hits.map(hit => hit._id);
+      const rowIds = new Set((await collection.find({_id: {$in: documentIds}}, {}, {_id: 1}).fetch()).map(row => row._id));
+      const missingIds = documentIds.filter(id => !rowIds.has(id));
+      if (!missingIds.length) continue;
+      const {errors, items} = await client.bulk({operations: missingIds.map(id => ({delete: {_index: newIndexName, _id: id}}))});
+      if (errors) {
+        const failed = items.filter(item => item.delete?.error).slice(0, 10);
+        throw new Error(`Deleting documents without rows from ${newIndexName} failed: ${JSON.stringify(failed)}`);
+      }
+      deleted += missingIds.length;
+    }
+    console.log(`Deleted ${deleted} documents whose rows are gone`);
+    if (failedIds.length) {
+      throw new Error(`Re-exporting these ${collectionName} documents to ${newIndexName} failed; sync them by id: ${failedIds.join(", ")}`);
+    }
   }
 
   async deleteIndex(collectionName: SearchIndexCollectionName) {
@@ -264,7 +318,12 @@ export class ElasticExporter {
     const index = collectionName.toLowerCase();
     const repo = this.getRepoByCollectionName(collectionName);
     const searchDocument = await repo.getSearchDocumentById(documentId);
-    await this.client.getClient().index({
+    const client = this.client.getClient();
+    if (!searchDocument) {
+      await client.delete({index, id: documentId}, {ignore: [404]});
+      return;
+    }
+    await client.index({
       index,
       ...this.formatDocument(searchDocument),
     });
@@ -284,6 +343,7 @@ export class ElasticExporter {
   private async createIndex(
     indexName: string,
     collectionName: SearchIndexCollectionName,
+    synonyms: string[],
   ): Promise<void> {
     const client = this.client.getClient();
     const mappings = this.getCollectionMappings(collectionName);
@@ -305,7 +365,7 @@ export class ElasticExporter {
                 },
                 fm_synonym_filter: {
                   type: "synonym",
-                  synonyms: [],
+                  synonyms,
                 },
                 fm_shingle_filter: {
                   type: "shingle",
@@ -440,7 +500,7 @@ export class ElasticExporter {
     }
   }
 
-  async exportCollection(collectionName: SearchIndexCollectionName, overrideAlias?: string) {
+  async exportCollection(collectionName: SearchIndexCollectionName, overrideAlias?: string): Promise<number> {
     const collection = getCollection(collectionName) as SearchIndexedCollection;
     const repo = this.getRepoByCollectionName(collectionName);
 
@@ -458,25 +518,34 @@ export class ElasticExporter {
     const batchSize = 1000;
     const totalBatches = Math.ceil(total / batchSize);
     const totalErrors: OnDropDocument<SearchDocument>[] = [];
+    let afterId: string | null = null;
+    let skippedCount = 0;
     for (let i = 0; ; i++) {
-      const offset = batchSize * i;
       // eslint-disable-next-line no-console
       console.log(`...starting ${collectionName} batch ${i} of ${totalBatches}`);
-      const documents = await repo.getSearchDocuments(batchSize, offset);
+      const documents: SearchDocument[] = await repo.getSearchDocuments(batchSize, afterId);
       if (documents.length < 1) {
         break;
       }
-      const erroredDocuments = await this.createDocuments(collection, documents, alias);
+      afterId = documents[documents.length - 1]._id;
+      const [storable, unstorable] = partition(documents, document => isStorableDocumentId(document._id));
+      for (const document of unstorable) {
+        console.warn(`Skipping ${collectionName} document ${JSON.stringify(document._id)}: Elasticsearch can't store its id`);
+      }
+      skippedCount += unstorable.length;
+      const erroredDocuments = await this.createDocuments(collection, storable, alias);
       totalErrors.push.apply(totalErrors, erroredDocuments);
     }
 
     if (totalErrors.length) {
       // eslint-disable-next-line no-console
       console.error(`${collectionName} indexing errors:`, totalErrors);
+      throw new Error(`Export of ${collectionName} dropped ${totalErrors.length} documents`);
     } else {
       // eslint-disable-next-line no-console
       console.log("No errors found when indexing", collectionName)
     }
+    return skippedCount;
   }
 
   private getIndexName(collection: SearchIndexedCollection) {

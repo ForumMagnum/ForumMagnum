@@ -34,14 +34,13 @@ export type IndexConfig = {
    * You never need to include objectID here as that is always checked separately.
    */
   fields: string[],
+  title?: string,
+  body?: string,
   /**
    * The name of the field to create a match snippet from.
    */
   snippet: string,
-  /**
-   * The name of the field to create a match highlight from.
-   */
-  highlight?: string,
+  highlight?: string[],
   /**
    * An array of ranking specifications to manually tune the relevancy of results.
    * Ordering does not matter.
@@ -161,6 +160,10 @@ const keywordMapping: MappingProperty = {
   type: "keyword",
 };
 
+const dateMapping: MappingProperty = {
+  type: "date",
+};
+
 const objectMapping = (
   properties: Record<string, MappingProperty>,
 ): MappingProperty => ({properties});
@@ -171,8 +174,9 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "body",
       "authorDisplayName^11",
     ],
+    body: "body",
     snippet: "body",
-    highlight: "authorDisplayName",
+    highlight: ["authorDisplayName"],
     ranking: [
       {
         field: "baseScore",
@@ -226,8 +230,10 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "authorDisplayName^4",
       "body",
     ],
+    title: "title",
+    body: "body",
     snippet: "body",
-    highlight: "title",
+    highlight: ["title", "authorDisplayName"],
     ranking: [
       {
         field: "baseScore",
@@ -245,15 +251,17 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       {term: {unlisted: false}},
       {term: {status: postStatuses.STATUS_APPROVED}},
       {range: {baseScore: {gte: 0}}},
+      {bool: {should: [], must_not: [{term: {shortform: true}}]}},
     ],
     mappings: {
+      coauthorIds: keywordMapping,
       title: fullTextMapping,
       authorDisplayName: shingleTextMapping,
-      authorFullName: shingleTextMapping,
       authorSlug: shingleTextMapping,
       body: fullTextMapping,
       feedLink: keywordMapping,
       slug: keywordMapping,
+      startTime: dateMapping,
       tags: objectMapping({
         _id: keywordMapping,
         slug: keywordMapping,
@@ -271,6 +279,8 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "rejected",
       "status",
       "viewCount",
+      "coauthorIds",
+      "shortform",
     ],
   },
   Users: {
@@ -284,6 +294,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "howOthersCanHelpMe",
     ],
     snippet: "bio",
+    highlight: ["displayName"],
     ranking: [
       {
         field: "karma",
@@ -357,7 +368,10 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "plaintextDescription",
       "authorDisplayName",
     ],
+    title: "title",
+    body: "plaintextDescription",
     snippet: "plaintextDescription",
+    highlight: ["title", "authorDisplayName"],
     tiebreaker: "publicDateMs",
     filters: [
       {term: {isDeleted: false}},
@@ -366,6 +380,9 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
     ],
     mappings: {
       body: fullTextMapping,
+      title: fullTextMapping,
+      collectedAuthorIds: keywordMapping,
+      baseScore: {type: "double"},
       plaintextDescription: fullTextMapping,
       authorDisplayName: shingleTextMapping,
       userId: keywordMapping,
@@ -376,6 +393,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "draft",
       "hidden",
       "isDeleted",
+      "collectedAuthorIds",
     ],
   },
   Tags: {
@@ -383,7 +401,10 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "name^30",
       "description",
     ],
+    title: "name",
+    body: "description",
     snippet: "description",
+    highlight: ["name"],
     ranking: [
       {
         field: "core",
