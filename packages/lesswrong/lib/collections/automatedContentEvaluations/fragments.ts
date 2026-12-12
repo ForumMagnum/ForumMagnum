@@ -18,6 +18,11 @@ export const AutomatedContentEvaluationsFragment = gql(`
     pangramFractionHuman
     pangramMaxScore
     pangramPrediction
+    gptZeroModelVersion
+    gptZeroPrediction
+    gptZeroHumanProbability
+    gptZeroMixedProbability
+    gptZeroAiProbability
     pangramWindowScores {
       text
       score

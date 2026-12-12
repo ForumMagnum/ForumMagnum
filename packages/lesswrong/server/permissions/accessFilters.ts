@@ -28,7 +28,7 @@ const aiDigestIssueCheckAccess: CheckAccessFunction<'AiDigestIssues'> = async (c
 
 const automatedContentEvaluationCheckAccess: CheckAccessFunction<'AutomatedContentEvaluations'> = async (currentUser, document, context): Promise<boolean> => {
   if (!currentUser || !document) return false;
-  return userIsAdmin(currentUser)
+  return userIsAdminOrMod(currentUser);
 };
 
 

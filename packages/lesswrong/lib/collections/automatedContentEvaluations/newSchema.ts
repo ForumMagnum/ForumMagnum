@@ -1,5 +1,16 @@
 import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD } from "@/lib/collections/helpers/sharedFieldConstants";
 
+const gptZeroProbability = {
+  database: {
+    type: "DOUBLE PRECISION",
+    nullable: true,
+  },
+  graphql: {
+    outputType: "Float",
+    canRead: ["sunshineRegiment", "admins"],
+  },
+} satisfies CollectionFieldSpecification<"AutomatedContentEvaluations">;
+
 const schema = {
   _id: DEFAULT_ID_FIELD,
   createdAt: DEFAULT_CREATED_AT_FIELD,
@@ -169,6 +180,42 @@ const schema = {
       canRead: ["sunshineRegiment", "admins"],
     },
   },
+
+  gptZeroStartedAt: {
+    database: {
+      type: "TIMESTAMPTZ",
+      nullable: true,
+    },
+  },
+
+  gptZeroModelVersion: {
+    database: {
+      type: "TEXT",
+      nullable: true,
+    },
+    graphql: {
+      outputType: "String",
+      canRead: ["sunshineRegiment", "admins"],
+    },
+  },
+
+  gptZeroPrediction: {
+    database: {
+      type: "TEXT",
+      nullable: true,
+    },
+    graphql: {
+      outputType: "String",
+      canRead: ["sunshineRegiment", "admins"],
+      validation: {
+        allowedValues: ["human", "mixed", "ai"],
+      },
+    },
+  },
+
+  gptZeroHumanProbability: gptZeroProbability,
+  gptZeroMixedProbability: gptZeroProbability,
+  gptZeroAiProbability: gptZeroProbability,
 } satisfies Record<string, CollectionFieldSpecification<"AutomatedContentEvaluations">>;
 
 export default schema;

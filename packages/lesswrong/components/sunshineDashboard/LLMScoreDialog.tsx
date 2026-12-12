@@ -2,13 +2,23 @@
 import React, { useState, useCallback } from 'react';
 import LWDialog from '@/components/common/LWDialog';
 import { DialogContent } from '@/components/widgets/DialogContent';
-import { highlightHtmlWithPangramWindowScores } from './helpers';
+import { formatGptZeroPrediction, highlightHtmlWithPangramWindowScores } from './helpers';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useMessages } from '@/components/common/withMessages';
 
 const styles = defineStyles('LLMScoreDialog', (theme: ThemeType) => ({
+  secondOpinion: {
+    borderTop: theme.palette.greyBorder('1px', 0.15),
+    borderBottom: theme.palette.greyBorder('1px', 0.15),
+    padding: '12px 0',
+  },
+  detail: {
+    fontSize: 14,
+    color: theme.palette.text.dim,
+    marginTop: 4,
+  },
   contentContainer: {
     // Constrain images to prevent horizontal scrolling
     '& img': {
@@ -56,6 +66,14 @@ const RUN_LLM_CHECK_MUTATION = gql(`
   }
 `);
 
+const RUN_GPT_ZERO_CHECK_MUTATION = gql(`
+  mutation RunGptZeroCheck($evaluationId: String!) {
+    runGptZeroCheck(evaluationId: $evaluationId) {
+      ...AutomatedContentEvaluationsFragment
+    }
+  }
+`);
+
 type LLMScoreDialogProps = {
   onClose: () => void;
   /** Required when automatedContentEvaluations is null, to allow running the check */
@@ -96,6 +114,13 @@ function LLMScoreDialog({
     },
   });
 
+  const [runGptZeroCheck, { loading: checkingGptZero, error: gptZeroError }] = useMutation(RUN_GPT_ZERO_CHECK_MUTATION, {
+    onCompleted: ({ runGptZeroCheck }) => {
+      setAceData(runGptZeroCheck);
+      onLlmCheckComplete?.();
+    },
+  });
+
   const handleRunCheck = useCallback(() => {
     if (!documentId) return;
     void runLlmCheck({ variables: { documentId, collectionName: contentType === 'Post' ? 'Posts' : 'Comments' } });
@@ -132,6 +157,32 @@ function LLMScoreDialog({
             {aceData.pangramPrediction && (
               <p>Prediction: <strong>{aceData.pangramPrediction}</strong></p>
             )}
+            {score != null && <div className={classes.secondOpinion} aria-live="polite">
+              {aceData.gptZeroPrediction ? (
+                <>
+                  <strong>GPTZero</strong> · {formatGptZeroPrediction(aceData.gptZeroPrediction)}
+                  {' '}({aceData.gptZeroModelVersion})
+                  <div className={classes.detail}>
+                    Class probabilities · Human {aceData.gptZeroHumanProbability?.toFixed(2)}
+                    {' · '}Mixed {aceData.gptZeroMixedProbability?.toFixed(2)}
+                    {' · '}AI {aceData.gptZeroAiProbability?.toFixed(2)}
+                  </div>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className={classes.runCheckButton}
+                  disabled={checkingGptZero}
+                  onClick={() => void runGptZeroCheck({ variables: { evaluationId: aceData._id } })}
+                >
+                  {checkingGptZero ? 'Checking with GPTZero…' : 'Get GPTZero second opinion'}
+                </button>
+              )}
+              <div className={classes.detail}>
+                GPTZero checks the same revision as Pangram and doesn’t affect automatic rejection.
+              </div>
+              {gptZeroError && <p role="alert">{gptZeroError.message}</p>}
+            </div>}
             <p>{contentType} with highlighted windows:</p>
             <div dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
           </div>

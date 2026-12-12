@@ -259,6 +259,11 @@ type AutomatedContentEvaluation = {
   aiCoT?: Maybe<Scalars['String']['output']>;
   aiReasoning?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['Date']['output'];
+  gptZeroAiProbability?: Maybe<Scalars['Float']['output']>;
+  gptZeroHumanProbability?: Maybe<Scalars['Float']['output']>;
+  gptZeroMixedProbability?: Maybe<Scalars['Float']['output']>;
+  gptZeroModelVersion?: Maybe<Scalars['String']['output']>;
+  gptZeroPrediction?: Maybe<Scalars['String']['output']>;
   pangramApiVersion?: Maybe<Scalars['String']['output']>;
   pangramFractionAi?: Maybe<Scalars['Float']['output']>;
   pangramFractionAiAssisted?: Maybe<Scalars['Float']['output']>;
@@ -4206,6 +4211,7 @@ type Mutation = {
   revertTagToRevision?: Maybe<Tag>;
   reviewCommentForAlignment?: Maybe<Comment>;
   reviewPostForAlignment?: Maybe<Post>;
+  runGptZeroCheck: AutomatedContentEvaluation;
   runLlmCheckForDocument: AutomatedContentEvaluation;
   runPangramOnText: PangramTextEvaluationResult;
   saveResearchEnvironment?: Maybe<SaveResearchEnvironmentOutput>;
@@ -4942,6 +4948,11 @@ type MutationreviewCommentForAlignmentArgs = {
 type MutationreviewPostForAlignmentArgs = {
   approved: Scalars['Boolean']['input'];
   postId: Scalars['String']['input'];
+};
+
+
+type MutationrunGptZeroCheckArgs = {
+  evaluationId: Scalars['String']['input'];
 };
 
 
@@ -21534,6 +21545,21 @@ type RunLlmCheckForDocumentMutationVariables = Exact<{
 
 type RunLlmCheckForDocumentMutation = RunLlmCheckForDocumentMutation_Mutation;
 
+type RunGptZeroCheckMutation_runGptZeroCheck_AutomatedContentEvaluation = (
+  { __typename?: 'AutomatedContentEvaluation' }
+  & AutomatedContentEvaluationsFragment
+);
+
+type RunGptZeroCheckMutation_Mutation = { __typename?: 'Mutation', runGptZeroCheck: RunGptZeroCheckMutation_runGptZeroCheck_AutomatedContentEvaluation };
+
+
+type RunGptZeroCheckMutationVariables = Exact<{
+  evaluationId: Scalars['String']['input'];
+}>;
+
+
+type RunGptZeroCheckMutation = RunGptZeroCheckMutation_Mutation;
+
 type multiClientIdModerationAltAccountsQueryQuery_clientIds_MultiClientIdOutput_results_ClientId = (
   { __typename?: 'ClientId' }
   & ModeratorClientIDInfo
@@ -24976,7 +25002,7 @@ type AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_sentenceScor
 
 type AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_pangramWindowScores_PangramWindowScore = { __typename?: 'PangramWindowScore', text: string, score: number, startIndex: number, endIndex: number, label: string | null, confidence: string | null, wordCount: number | null };
 
-type AutomatedContentEvaluationsFragment = { __typename?: 'AutomatedContentEvaluation', _id: string, score: number | null, aiChoice: string | null, aiReasoning: string | null, aiCoT: string | null, pangramApiVersion: string | null, pangramScore: number | null, pangramFractionAi: number | null, pangramFractionAiAssisted: number | null, pangramFractionHuman: number | null, pangramMaxScore: number | null, pangramPrediction: string | null, sentenceScores: Array<AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_sentenceScores_SentenceScore> | null, pangramWindowScores: Array<AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_pangramWindowScores_PangramWindowScore> | null };
+type AutomatedContentEvaluationsFragment = { __typename?: 'AutomatedContentEvaluation', _id: string, score: number | null, aiChoice: string | null, aiReasoning: string | null, aiCoT: string | null, pangramApiVersion: string | null, pangramScore: number | null, pangramFractionAi: number | null, pangramFractionAiAssisted: number | null, pangramFractionHuman: number | null, pangramMaxScore: number | null, pangramPrediction: string | null, gptZeroModelVersion: string | null, gptZeroPrediction: string | null, gptZeroHumanProbability: number | null, gptZeroMixedProbability: number | null, gptZeroAiProbability: number | null, sentenceScores: Array<AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_sentenceScores_SentenceScore> | null, pangramWindowScores: Array<AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_pangramWindowScores_PangramWindowScore> | null };
 
 type BookmarksMinimumInfoFragment = { __typename?: 'Bookmark', _id: string, active: boolean };
 

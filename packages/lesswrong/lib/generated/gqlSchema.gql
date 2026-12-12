@@ -1396,6 +1396,7 @@ extend type Mutation {
   approveUserCurrentContentOnly(userId: String!): Boolean!
   rerunLlmCheck(documentId: String!, collectionName: ContentCollectionName!): AutomatedContentEvaluation!
   runLlmCheckForDocument(documentId: String!, collectionName: ContentCollectionName!): AutomatedContentEvaluation!
+  runGptZeroCheck(evaluationId: String!): AutomatedContentEvaluation!
   runPangramOnText(text: String!, model: PangramModel): PangramTextEvaluationResult!
   unlistLlmPost(postId: String!, modCommentHtml: String!): Boolean!
   addModeratorNote(userId: String!, note: String!): User
@@ -1901,6 +1902,11 @@ type AutomatedContentEvaluation {
   pangramFractionHuman: Float
   pangramPrediction: String
   pangramWindowScores: [PangramWindowScore!]
+  gptZeroModelVersion: String
+  gptZeroPrediction: String
+  gptZeroHumanProbability: Float
+  gptZeroMixedProbability: Float
+  gptZeroAiProbability: Float
 }
 
 type SentenceScore {

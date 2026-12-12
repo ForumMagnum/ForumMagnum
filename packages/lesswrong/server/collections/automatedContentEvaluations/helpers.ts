@@ -9,7 +9,9 @@ import { updateComment } from "@/server/collections/comments/mutations";
 import { updatePost } from "@/server/collections/posts/mutations";
 import { getAdminTeamAccount } from "@/server/utils/adminTeamAccount";
 import { computeContextFromUser } from "@/server/vulcan-lib/apollo-server/context";
-import { stripExcludedContentForAIDetection } from "./preprocessing";
+import { getAIDetectionText } from "./preprocessing";
+import { runGptZeroCheck } from "./gptZero";
+import { backgroundTask } from "@/server/utils/backgroundTask";
 import { maybeRunLlmRejectionTriage } from "@/server/llmRejectionTriage/triage";
 import {
   DEFAULT_PANGRAM_MODEL,
@@ -243,9 +245,7 @@ export async function getPangramEvaluationForText(
 }
 
 export async function getPangramEvaluation(revision: DbRevision): Promise<PangramEvaluationResult> {
-  const htmlWithoutExcludedContent = stripExcludedContentForAIDetection(revision.html ?? '');
-  const markdown = dataToMarkdown(htmlWithoutExcludedContent, "html");
-  return await getPangramEvaluationForText(markdown);
+  return await getPangramEvaluationForText(getAIDetectionText(revision));
 }
 
 export async function getSaplingEvaluation(revision: DbRevision) {
@@ -341,6 +341,44 @@ export function rejectionWasReversedByModerator(document: DbPost | DbComment) {
   return !!document.rejectionConversationId && !document.rejected;
 }
 
+const GPTZERO_PANGRAM_MARGIN = 0.05;
+
+async function savePangramEvaluation(
+  revision: DbRevision,
+  { analyzedText, ...fields }: PangramEvaluationResult,
+  context: ResolverContext,
+  existingAce?: DbAutomatedContentEvaluation | null,
+) {
+  let aceId: string;
+  if (existingAce) {
+    aceId = existingAce._id;
+    await AutomatedContentEvaluations.rawUpdateOne({ _id: aceId }, { $set: fields });
+  } else {
+    aceId = await AutomatedContentEvaluations.rawInsert({
+      createdAt: new Date(),
+      revisionId: revision._id,
+      score: null,
+      sentenceScores: null,
+      aiChoice: null,
+      aiReasoning: null,
+      aiCoT: null,
+      gptZeroStartedAt: null,
+      gptZeroModelVersion: null,
+      gptZeroPrediction: null,
+      gptZeroHumanProbability: null,
+      gptZeroMixedProbability: null,
+      gptZeroAiProbability: null,
+      ...fields,
+    });
+  }
+
+  const nearCutoff = Math.abs(fields.pangramScore - PANGRAM_AUTOREJECT_THRESHOLD) <= GPTZERO_PANGRAM_MARGIN;
+  if (revision.collectionName === "Posts" && !revision.draft && nearCutoff && !existingAce?.gptZeroPrediction) {
+    backgroundTask(runGptZeroCheck(aceId, context));
+  }
+  return aceId;
+}
+
 interface CreateAutomatedContentEvaluationOptions {
   /** Whether to auto-reject content that fails the Pangram AI detection check. */
   autoreject?: boolean;
@@ -371,23 +409,7 @@ export async function createAutomatedContentEvaluation(
     return;
   }
 
-  const aceId = await AutomatedContentEvaluations.rawInsert({
-    createdAt: new Date(),
-    revisionId: revision._id,
-    score: null,
-    sentenceScores: null,
-    aiChoice: null,
-    aiReasoning: null,
-    aiCoT: null,
-    pangramApiVersion: pangramEvaluation.pangramApiVersion,
-    pangramScore: pangramEvaluation.pangramScore,
-    pangramFractionAi: pangramEvaluation.pangramFractionAi,
-    pangramFractionAiAssisted: pangramEvaluation.pangramFractionAiAssisted,
-    pangramFractionHuman: pangramEvaluation.pangramFractionHuman,
-    pangramMaxScore: pangramEvaluation.pangramMaxScore,
-    pangramPrediction: pangramEvaluation.pangramPrediction,
-    pangramWindowScores: pangramEvaluation.pangramWindowScores,
-  });
+  const aceId = await savePangramEvaluation(revision, pangramEvaluation, context);
 
   if (autoreject && (pangramEvaluation.pangramScore ?? 0) > PANGRAM_AUTOREJECT_THRESHOLD) {
     const collectionName = revision.collectionName;
@@ -448,54 +470,8 @@ export async function rerunLlmCheck(
   // Check if there's an existing ACE record for this revision
   const existingAce = await AutomatedContentEvaluations.findOne({ revisionId: revision._id });
 
-  if (existingAce) {
-    // Update the existing record with the new Pangram results
-    await AutomatedContentEvaluations.rawUpdateOne(
-      { _id: existingAce._id },
-      {
-        $set: {
-          pangramApiVersion: pangramResult.pangramApiVersion,
-          pangramScore: pangramResult.pangramScore,
-          pangramFractionAi: pangramResult.pangramFractionAi,
-          pangramFractionAiAssisted: pangramResult.pangramFractionAiAssisted,
-          pangramFractionHuman: pangramResult.pangramFractionHuman,
-          pangramMaxScore: pangramResult.pangramMaxScore,
-          pangramPrediction: pangramResult.pangramPrediction,
-          pangramWindowScores: pangramResult.pangramWindowScores,
-        },
-      }
-    );
-    
-    // Return the updated record
-    const updatedAce = await AutomatedContentEvaluations.findOne({ _id: existingAce._id });
-    if (!updatedAce) {
-      throw new Error("Failed to fetch updated ACE record");
-    }
-    return updatedAce;
-  } else {
-    // Create a new ACE record with just the Pangram results
-    const newAceId = await AutomatedContentEvaluations.rawInsert({
-      createdAt: new Date(),
-      revisionId: revision._id,
-      score: null,
-      sentenceScores: null,
-      aiChoice: null,
-      aiReasoning: null,
-      aiCoT: null,
-      pangramApiVersion: pangramResult.pangramApiVersion,
-      pangramScore: pangramResult.pangramScore,
-      pangramFractionAi: pangramResult.pangramFractionAi,
-      pangramFractionAiAssisted: pangramResult.pangramFractionAiAssisted,
-      pangramFractionHuman: pangramResult.pangramFractionHuman,
-      pangramMaxScore: pangramResult.pangramMaxScore,
-      pangramPrediction: pangramResult.pangramPrediction,
-      pangramWindowScores: pangramResult.pangramWindowScores,
-    });
-
-    const newAce = await AutomatedContentEvaluations.findOne({ _id: newAceId });
-    if (!newAce) {
-      throw new Error("Failed to fetch created ACE record");
-    }
-    return newAce;
-  }
+  const aceId = await savePangramEvaluation(revision, pangramResult, context, existingAce);
+  const updatedAce = await AutomatedContentEvaluations.findOne({ _id: aceId });
+  if (!updatedAce) throw new Error("Failed to fetch saved evaluation");
+  return updatedAce;
 }
