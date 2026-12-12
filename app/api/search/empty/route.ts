@@ -2,11 +2,6 @@ import { isEmptySearch, queryRequestSchema } from "@/lib/search/NativeSearchClie
 import { runSearchRequest } from "@/server/search/searchRequest";
 import type { NextRequest } from "next/server";
 
-/**
- * The search page's empty searches (no query, no date bounds) as a GET, so
- * that Vercel's CDN caches them: the same for every visitor, and they are
- * what the search page and the search modal open with.
- */
 export async function GET(req: NextRequest) {
   let body: unknown;
   try {
@@ -19,6 +14,7 @@ export async function GET(req: NextRequest) {
     return new Response("Expected a unified search without a query or dates", { status: 400 });
   }
   return await runSearchRequest(parsed.data, {
-    "Cache-Control": "public, s-maxage=60, stale-while-revalidate=3600",
+    "Cache-Control": "private, max-age=0, must-revalidate",
+    "Vercel-CDN-Cache-Control": "max-age=60, stale-while-revalidate=3600",
   });
 }

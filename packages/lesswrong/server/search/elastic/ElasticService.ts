@@ -11,9 +11,9 @@ import {
 import moment from "moment";
 import LRU from "lru-cache";
 import stringify from "json-stringify-deterministic";
-import type { SearchOptions, SearchQuery, UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
-import { cachedPromise } from "@/lib/utils/asyncUtils";
-import { getSearchIndexName, searchIndexedCollectionNames } from "@/lib/search/searchUtil";
+import { isEmptyUnifiedQuery, type SearchOptions, type SearchQuery, type UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
+import { cachedPromise, revalidatingPromise, RevalidatingEntry, RevalidationTimes } from "@/lib/utils/asyncUtils";
+import { backgroundTask } from "@/server/utils/backgroundTask";
 import { compileSearchQuery, personSearchApplies } from "./ElasticAdditiveRanking";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
 import { readSearch } from "./ElasticSearchReading";
@@ -40,15 +40,14 @@ const extractNamedHighlight = (
 }
 
 const cachedRankingDepth = 1000;
-const rankingRefreshMs = 10 * 60 * 1000;
-const rankingMaxAgeMs = 60 * 60 * 1000;
+const emptySearchRankingTimes: RevalidationTimes = {refreshAfterMs: 10 * 60 * 1000, maxAgeMs: 60 * 60 * 1000};
 
-type EmptySearchRanking = {total: HitsOnlySearchResponse["hits"]["total"], keys: string[]};
-type CachedRanking = {ranking?: EmptySearchRanking, fetchedAt: number, pending?: Promise<EmptySearchRanking>};
+interface EmptySearchRanking {
+  total: HitsOnlySearchResponse["hits"]["total"];
+  keys: string[];
+}
 
-// On globalThis because instrumentation.js warms it from a separate bundle.
-const rankingsGlobal = globalThis as typeof globalThis & {emptySearchRankings?: LRU<string, CachedRanking>};
-const emptySearchRankings = rankingsGlobal.emptySearchRankings ??= new LRU<string, CachedRanking>({max: 100});
+const emptySearchRankings = new LRU<string, RevalidatingEntry<EmptySearchRanking>>({max: 100});
 const personLookupCache = new LRU<string, Promise<PersonSearch | undefined>>({maxAge: 60 * 1000, max: 1000});
 
 const hitIndexName = (hit: ElasticSearchHit) => hit._index.split("_")[0];
@@ -106,7 +105,7 @@ class ElasticService {
       preTag: highlightPreTag,
       postTag: highlightPostTag,
     });
-    const result = reading.search === "" && filters.publishedAfter === undefined && filters.publishedBefore === undefined
+    const result = isEmptyUnifiedQuery(params)
       ? await this.searchWithCachedRanking(stringify({collectionNames: [...collectionNames].sort(), filters}), request)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);
@@ -119,41 +118,20 @@ class ElasticService {
     return resolvePersonSearch(search, candidates.hits.hits.flatMap(hit => hit._source ? [hit._source] : []));
   }
 
-  /** Loads the search page's default view (every kind, no query) into the ranking cache. */
-  async warmEmptySearch(): Promise<void> {
-    await this.runUnifiedQuery({
-      indexName: searchIndexedCollectionNames.map(getSearchIndexName).join(","),
-      params: {query: "", events: "exclude"},
-    });
-  }
-
-  /**
-   * The ranking is refetched in the background once it is rankingRefreshMs
-   * old, and served meanwhile unless it is older than rankingMaxAgeMs.
-   */
-  private emptySearchRanking(key: string, request: SearchRequest): Promise<EmptySearchRanking> {
-    const entry = emptySearchRankings.get(key) ?? {fetchedAt: 0};
-    const age = Date.now() - entry.fetchedAt;
-    if (entry.ranking && age < rankingRefreshMs) return Promise.resolve(entry.ranking);
-    entry.pending ??= this.client.completeSearch<ElasticDocument>({...request, from: 0, size: cachedRankingDepth, _source: false, highlight: undefined})
-      .then(response => {
-        const ranking = {total: response.hits.total, keys: response.hits.hits.map(hitKey)};
-        entry.ranking = ranking;
-        entry.fetchedAt = Date.now();
-        return ranking;
-      })
-      .finally(() => { entry.pending = undefined; });
-    emptySearchRankings.set(key, entry);
-    if (entry.ranking && age < rankingMaxAgeMs) {
-      void entry.pending.catch(() => {});
-      return Promise.resolve(entry.ranking);
-    }
-    return entry.pending;
+  private async fetchEmptySearchRanking(request: SearchRequest): Promise<EmptySearchRanking> {
+    const response = await this.client.completeSearch<ElasticDocument>({...request, from: 0, size: cachedRankingDepth, _source: false, highlight: undefined});
+    return {total: response.hits.total, keys: response.hits.hits.map(hitKey)};
   }
 
   private async searchWithCachedRanking(key: string, request: SearchRequest): Promise<HitsOnlySearchResponse> {
     const {from = 0, size = 10} = request;
-    const {total, keys} = await this.emptySearchRanking(key, request);
+    const {total, keys} = await revalidatingPromise(
+      emptySearchRankings,
+      key,
+      () => this.fetchEmptySearchRanking(request),
+      emptySearchRankingTimes,
+      backgroundTask,
+    );
     if (from + size > keys.length && keys.length === cachedRankingDepth) {
       return this.client.completeSearch<ElasticDocument>(request);
     }

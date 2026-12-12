@@ -32,7 +32,6 @@ interface Shown {
 }
 
 type Idle = {t: "Idle"};
-/** quiet: the search the page opens with on an empty field, shown without "Loading results…". */
 type Loading = {t: "Loading", quiet: boolean} & Shown;
 type Loaded = {t: "Loaded", hasMore: boolean} & Shown;
 type Failed = {t: "Failed", reason: string} & Shown;

@@ -21,7 +21,7 @@ export async function runSearchRequest(request: QueryRequest, headers: Record<st
         console.error(`Search result set contained duplicate entries`);
       }
     }
-    return new Response(JSON.stringify(results), { status: 200, headers });
+    return Response.json(results, { headers });
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error("Search error:", e, JSON.stringify(e, null, 2));

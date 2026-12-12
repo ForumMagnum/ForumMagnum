@@ -132,3 +132,52 @@ export function cachedPromise<T>(cache: LRU<string, Promise<T>>, key: string, co
   void result.catch(() => cache.del(key));
   return result;
 }
+
+export interface RevalidatingEntry<T> {
+  latest?: {value: T, fetchedAt: number};
+  pending?: Promise<T>;
+}
+
+export interface RevalidationTimes {
+  refreshAfterMs: number;
+  maxAgeMs: number;
+}
+
+function revalidate<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, compute: () => Promise<T>): Promise<T> {
+  return compute().then(
+    value => {
+      cache.set(key, {latest: {value, fetchedAt: Date.now()}});
+      return value;
+    },
+    error => {
+      const latest = cache.get(key)?.latest;
+      if (latest) cache.set(key, {latest});
+      else cache.del(key);
+      throw error;
+    },
+  );
+}
+
+/**
+ * Like cachedPromise, but a value older than refreshAfterMs is recomputed
+ * while the old one is served (the recomputation handed to runInBackground),
+ * and one older than maxAgeMs is waited for.
+ */
+export function revalidatingPromise<T>(
+  cache: LRU<string, RevalidatingEntry<T>>,
+  key: string,
+  compute: () => Promise<T>,
+  {refreshAfterMs, maxAgeMs}: RevalidationTimes,
+  runInBackground: (promise: Promise<T>) => void,
+): Promise<T> {
+  const entry = cache.get(key) ?? {};
+  const age = entry.latest ? Date.now() - entry.latest.fetchedAt : Infinity;
+  if (entry.latest && age < refreshAfterMs) return Promise.resolve(entry.latest.value);
+  const pending = entry.pending ?? revalidate(cache, key, compute);
+  const servesStale = !!entry.latest && age < maxAgeMs;
+  if (!entry.pending) {
+    cache.set(key, {...entry, pending});
+    if (servesStale) runInBackground(pending);
+  }
+  return servesStale && entry.latest ? Promise.resolve(entry.latest.value) : pending;
+}
