@@ -401,7 +401,7 @@ function compileCollection(collectionName: SearchIndexCollectionName, {reading, 
   return {
     branch: compileIndexBranch({collectionName, config, reading, person, recall, eventIntent}, eligibility),
     highlightFields: elasticQuery.compileHighlightFields(advanced ?? {snippetName: config.snippet, highlights: fieldHighlights(config, search, recall)}, recall),
-    excludes: elasticQuery.getSourceExcludes(),
+    excludes: [...elasticQuery.getSourceExcludes(), config.snippet],
   };
 }
 
