@@ -18,14 +18,22 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
 - Email goes through Resend when `RESEND_API_KEY` is set
   (`packages/lesswrong/server/emails/sendEmail.ts` and
   `packages/lesswrong/server/mailgun/mailgunSend.ts`).
-- The post editor falls back to Markdown when `HOCUSPOCUS_URL` is unset at
-  build time (`packages/lesswrong/components/editor/Editor.tsx`).
+- Post collaboration is off when `HOCUSPOCUS_URL` is unset at build time.
+  The post editor is then Lexical without collaboration
+  (`packages/lesswrong/lib/editor/postCollaboration.ts`).
 - CI: `.github/workflows/osaiChecks.yaml` runs lint and typecheck. Upstream's
   three workflows are disabled in the repository's Actions settings, because
   they need LessWrong's secrets and one deploys LessWrong.
 
 Keep edits to upstream files to one or two lines, and put new code in new
 files. That keeps upstream merges small.
+
+## Dependencies
+
+`DEPENDENCIES.md` lists every library, its role, the duplicates and the known
+problems. Read it before you change a dependency or bring in code from
+another project, such as `OSAIDefense/www`. Update it in the same pull
+request as the dependency change.
 
 ## Merge upstream
 

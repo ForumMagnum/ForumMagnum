@@ -353,6 +353,8 @@ We use npm. Arguments starting with `-` must come after a `--` separator (e.g. `
 
 Every package with its own `package.json` and lockfile needs its own `.npmrc` with `legacy-peer-deps=true`. The root's setting is inherited through the environment by the installs that `scripts/postinstall.sh` runs, so a package without one resolves peers differently depending on how it's installed, and `npm ci` can fail when run directly.
 
+Before you add, upgrade, remove or replace a library, read `DEPENDENCIES.md`: what each library does, the duplicates to avoid, and the known problems.
+
 ---
 
 ## Code Generation
