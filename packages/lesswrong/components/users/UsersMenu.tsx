@@ -31,6 +31,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE } from '@/lib/cookies/cookies';
+import { adminPowersToggleSetting } from '@/lib/instanceSettings';
 
 const NewDialogueDialog = dynamic(() => import("../posts/NewDialogueDialog"), { ssr: false });
 const AFApplicationForm = dynamic(() => import("../alignment-forum/AFApplicationForm"), { ssr: false });
@@ -287,7 +288,7 @@ const UsersMenu = () => {
               If you're an admin, you can disable your admin + moderator
               powers and take them back.
             */}
-            {currentUser.isAdmin && <div className={classes.adminToggleItem}>
+            {currentUser.isAdmin && adminPowersToggleSetting.get(forumType) && <div className={classes.adminToggleItem}>
               <DropdownItem
                 title={"Disable Admin Powers"}
                 onClick={toggleOff}

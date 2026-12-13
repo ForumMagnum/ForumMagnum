@@ -333,6 +333,9 @@ export const newcomerRateLimitsSetting = new PublicInstanceSetting<boolean>('new
 // Whether "Subscribe to Curated posts" starts ticked on the sign-up form.
 // Some countries don't count a pre-ticked box as consent.
 export const curatedSignupDefaultSetting = new PublicInstanceSetting<boolean>('curatedSignupDefault', true, "optional");
+// Show "Disable Admin Powers" in the user menu. Off: admins can't drop their
+// powers by a stray click. "Re-enable Admin Powers" shows either way.
+export const adminPowersToggleSetting = new PublicInstanceSetting<boolean>('adminPowersToggle', true, "optional");
 // Offer OSAI Defense's mailing list on the sign-up form (server/osaiUpdates.ts).
 export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('osaiUpdatesCheckbox', false, "optional");
 // Sign-in providers shown on the login form. Each needs its oAuth.* server
