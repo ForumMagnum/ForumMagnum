@@ -74,6 +74,13 @@ export const prodOsai = {
   // The forum's own About and FAQ posts, by the OSAIDefense account, behind /about and /faq.
   aboutPostId: "FoCwmT5yWmnqGMjfh",
   faqPostId: "meMHPPb5yG85LZ5Rx",
+  // The team account: sends moderation messages and system DMs, and the
+  // moderation sidebar's auto-classified list needs it. The email is public.
+  adminAccount: {
+    _id: "vXCm7vgSf3GDaDWWT",
+    username: "OSAIDefense",
+    email: "superphly+osai@gmail.com",
+  },
   // "Coming soon" placeholders until the real pages are written (#12).
   contactPostId: "cYEQxat2obAdbwE9m",
   termsPostId: "DaHS7tzGMKv5HMAZ6",
