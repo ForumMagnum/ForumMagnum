@@ -10,6 +10,8 @@ export interface WikiLabels {
   /** What an author applies to a post. */
   tag: string,
   tags: string,
+  /** Heading for wiki changes in post lists. */
+  edits: string,
 }
 
 const lessWrongLabels: WikiLabels = {
@@ -18,6 +20,7 @@ const lessWrongLabels: WikiLabels = {
   pages: "Wikitags",
   tag: "Wikitag",
   tags: "Wikitags",
+  edits: "Wikitag Page Edits and Discussion",
 };
 
 export function getWikiLabels(forumType: ForumTypeString): WikiLabels {

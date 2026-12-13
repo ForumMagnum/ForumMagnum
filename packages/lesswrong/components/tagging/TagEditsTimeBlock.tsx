@@ -10,6 +10,7 @@ import { withDateFields } from '@/lib/utils/dateUtils';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { postsItemBackgroundStyles } from '../posts/LWPostsItem';
+import { useWikiLabels } from '../hooks/useWikiLabels';
 
 const INITIAL_LIMIT = 5
 
@@ -40,6 +41,7 @@ const TagEditsTimeBlock = ({before, after, reportEmpty}: {
   reportEmpty: () => void,
 }) => {
   const classes = useStyles(styles);
+  const wikiLabels = useWikiLabels();
 
   const windowHours = (before.getTime() - after.getTime()) / (60 * 60 * 1000);
   const windowTooWide = windowHours > MAX_TAG_UPDATES_WINDOW_HOURS;
@@ -111,7 +113,7 @@ const TagEditsTimeBlock = ({before, after, reportEmpty}: {
     <div className={classes.subtitle}>
       <ContentType
         type="tags"
-        label={"Wikitag Page Edits and Discussion"}
+        label={wikiLabels.edits}
       />
     </div>
     {tagUpdatesInTimeBlock.map(tagUpdates => <SingleLineTagUpdates
