@@ -327,12 +327,28 @@ export const turnstileSiteKeySetting = new PublicInstanceSetting<string | null>(
 // everyone starts near 0 karma they throttle everyone. Limits driven by
 // downvotes stay on either way.
 export const newcomerRateLimitsSetting = new PublicInstanceSetting<boolean>('newcomerRateLimits', true, "optional");
+// Whether "Subscribe to Curated posts" starts ticked on the sign-up form.
+// Some countries don't count a pre-ticked box as consent.
+export const curatedSignupDefaultSetting = new PublicInstanceSetting<boolean>('curatedSignupDefault', true, "optional");
 // Offer OSAI Defense's mailing list on the sign-up form (server/osaiUpdates.ts).
 export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('osaiUpdatesCheckbox', false, "optional");
 // Sign-in providers shown on the login form. Each needs its oAuth.* server
 // credentials; an empty list hides the "continue with" block.
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
 export const lessWrongCommunityContentSetting = new PublicInstanceSetting<boolean>('lessWrongCommunityContent', true, "optional");
+// Put every published post on the frontpage, unless its author unticks
+// "Moderators may promote to Frontpage" (lib/collections/posts/frontpageEveryPost.ts).
+// Off: moderators promote posts by hand, as on LessWrong.
+export const frontpageEveryPostSetting = new PublicInstanceSetting<boolean>('frontpageEveryPost', false, "optional");
+// Visitor-facing names for the wiki and its tags (lib/wikiLabels.ts). Null
+// keeps LessWrong's "Concepts" and "Wikitag".
+export const wikiLabelsSetting = new PublicInstanceSetting<{
+  section: string,
+  page: string,
+  pages: string,
+  tag: string,
+  tags: string,
+} | null>('wikiLabels', null, "optional");
 
 // these are deprecated, but preserved for now in case we want to revert
 // export const annualReviewStart = new PublicInstanceSetting('annualReview.start', "2021-11-30", "optional")

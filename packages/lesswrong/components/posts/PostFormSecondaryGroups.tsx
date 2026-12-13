@@ -24,6 +24,7 @@ import LWTooltip from "../common/LWTooltip";
 import { userCanCommentLock } from "@/lib/collections/users/helpers";
 import { TypedReactFormApi } from "../tanstack-form-components/BaseAppForm";
 import { breakpoints } from "@/lib/breakpoints";
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
   root: {
@@ -151,6 +152,7 @@ const PostFormSecondaryGroups = ({
   addOnSubmitCallbackModerationGuidelines: AddOnSubmitCallback<PostsEditMutationFragment>
   addOnSuccessCallbackModerationGuidelines: AddOnSuccessCallback<PostsEditMutationFragment>;
 }) => {
+  const wiki = useWikiLabels();
   const { forumType } = useForumType();
   const classes = useStyles(styles);
 
@@ -220,7 +222,7 @@ const PostFormSecondaryGroups = ({
       </div>
       <div>
         {expandedFormGroup === 'Tags' &&  <div className={classes.formGroup}>  
-          <h3 className={classes.formGroupTitle}>Apply Wikitags</h3>
+          <h3 className={classes.formGroupTitle}>Apply {wiki.tags}</h3>
           <form.Field name="tagRelevance">
             {() => (<FooterTagList
               post={getFooterTagListPostInfo(initialData)}

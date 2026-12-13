@@ -37,6 +37,7 @@ import LWDialog from '../common/LWDialog';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { usePathname } from 'next/navigation';
 import { breakpoints } from '@/lib/breakpoints';
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 const hitsPerPage = 10
 
@@ -274,6 +275,7 @@ const CustomScrollTo = connectScrollTo(ScrollTo);
 
 const SearchPageTabbed = () => {
   // HACK: workaround for cacheComponents' background use of <Activity> breaking search in a lot of situations after navigation.
+  const wiki = useWikiLabels();
   const pathname = usePathname();
   const classes = useStyles(styles);
   const scrollToRef = useRef<HTMLDivElement>(null);
@@ -465,7 +467,7 @@ const SearchPageTabbed = () => {
         >
           <Tab label="Posts" value="Posts" />
           <Tab label="Comments" value="Comments" />
-          <Tab label="Wikitags" value="Tags" />
+          <Tab label={wiki.pages} value="Tags" />
           <Tab label="Sequences" value="Sequences" />
           <Tab label="Users" value="Users" />
         </Tabs>

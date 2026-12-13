@@ -4,13 +4,15 @@ import { Link } from '../../lib/reactRouterWrapper';
 import { headerSubtitleStyles } from '../common/HeaderSubtitle';
 import { getAllTagsPath } from '@/lib/pathConstants';
 import { useStyles } from '../hooks/useStyles';
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 export const TagPageSubtitle = ({siteName}: {
   siteName: string
 }) => {
   const classes = useStyles(headerSubtitleStyles);
+  const wiki = useWikiLabels();
   
   return (<span className={classes.subtitle}>
-    <Link to={getAllTagsPath()}>Wikitags</Link>
+    <Link to={getAllTagsPath()}>{wiki.section}</Link>
   </span>);
 }

@@ -17,6 +17,7 @@ import { useTracking } from "../../lib/analyticsEvents";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
   root: {
@@ -80,6 +81,7 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
   expandAllThreads?: boolean
   tagCommentType?: TagCommentType,
 }) => {
+  const wiki = useWikiLabels();
   const classes = useStyles(styles);
   const [truncated, setTruncated] = useState(true);
   const [expandAllThreads, setExpandAllThreads] = useState(false);
@@ -120,7 +122,7 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
     condensed: true,
   }
   
-  const metadataWording = tag.wikiOnly ? "Wiki page" : `Wikitag page - ${tag.postCount} posts`;
+  const metadataWording = tag.wikiOnly ? "Wiki page" : `${wiki.tag} page - ${tag.postCount} posts`;
   
   return (
     <div ref={viewTrackingRef} className={classes.root}>

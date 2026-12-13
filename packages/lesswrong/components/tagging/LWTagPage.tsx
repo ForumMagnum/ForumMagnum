@@ -65,6 +65,7 @@ import { withDateFields } from "@/lib/utils/dateUtils";
 import type { TagBySlugQueryOptions } from "./useTag";
 import { StatusCodeSetter } from "../next/StatusCodeSetter";
 import { breakpoints } from "@/lib/breakpoints";
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 const TagWithFlagsFragmentMultiQuery = gql(`
   query multiTagLWTagPageQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -524,6 +525,7 @@ function getTagQueryOptions(
 }
 
 const LWTagPage = ({slug}: {slug: string}) => {
+  const wiki = useWikiLabels();
   const { forumType } = useForumType();
   const classes = useStyles(styles);
 
@@ -747,13 +749,13 @@ const LWTagPage = ({slug}: {slug: string}) => {
     ? (
       <div className={classNames(classes.subHeading,classes.centralColumn)}>
         <div className={classes.subHeadingInner}>
-          {tag.parentTag && <div className={classes.relatedTag}>Parent Wikitag: <Link className={classes.relatedTagLink} to={tagGetUrl(tag.parentTag)}>{tag.parentTag.name}</Link></div>}
+          {tag.parentTag && <div className={classes.relatedTag}>Parent {wiki.tag}: <Link className={classes.relatedTagLink} to={tagGetUrl(tag.parentTag)}>{tag.parentTag.name}</Link></div>}
           {/* For subtags it would be better to:
               - put them at the bottom of the page
               - truncate the list
               for our first use case we only need a small number of subtags though, so I'm leaving it for now
           */}
-          {tag.subTags.length ? <div className={classes.relatedTag}><span>Sub-{tag.subTags.length > 1 ? "Wikitags" : "Wikitag"}:&nbsp;{
+          {tag.subTags.length ? <div className={classes.relatedTag}><span>Sub-{tag.subTags.length > 1 ? wiki.tags : wiki.tag}:&nbsp;{
               tag.subTags.map((subTag, idx) => {
               return <Fragment key={idx}>
                 <Link className={classes.relatedTagLink} to={tagGetUrl(subTag)}>{subTag.name}</Link>

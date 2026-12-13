@@ -1,4 +1,5 @@
 import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD, DEFAULT_LATEST_REVISION_ID_FIELD, DEFAULT_LEGACY_DATA_FIELD, DEFAULT_SCHEMA_VERSION_FIELD } from "@/lib/collections/helpers/sharedFieldConstants";
+import { frontpageDateOnCreate, frontpageDateOnUpdate } from './frontpageEveryPost';
 import { getDomain } from "../../vulcan-lib/utils";
 import moment from "moment";
 import {
@@ -2218,12 +2219,8 @@ const schema = {
       canRead: ["guests"],
       canUpdate: ["sunshineRegiment", "admins"],
       canCreate: ["members"],
-      onCreate: ({ document: { isEvent, submitToFrontpage, draft } }) => {
-        return undefined;
-      },
-      onUpdate: ({ data, oldDocument }) => {
-        return undefined;
-      },
+      onCreate: ({ document, context }) => frontpageDateOnCreate(document, context),
+      onUpdate: ({ oldDocument, newDocument, context }) => frontpageDateOnUpdate(oldDocument, newDocument, context),
       validation: {
         optional: true,
       },

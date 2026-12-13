@@ -49,6 +49,7 @@ import { ToggleSwitch } from "../common/ToggleSwitch";
 import { ClaudeSparkIcon } from "../icons/claudeSparkIcon";
 import ClaudeOnboardingModal from "./ClaudeOnboardingModal";
 import { breakpoints } from "@/lib/breakpoints";
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
   root: {
@@ -1341,6 +1342,7 @@ const EditorSettingsSidebar = ({
   isMajorUpdate,
   setIsMajorUpdate,
 }: EditorSettingsSidebarProps) => {
+  const wiki = useWikiLabels();
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const { openDialog } = useDialog();
@@ -1455,7 +1457,7 @@ const EditorSettingsSidebar = ({
 
       {mode === "settings" && <div className={classes.panel}>
         {canSeeTags && (
-          <AccordionSection title="Wikitags" defaultOpen contentClassName={classes.tagSection}>
+          <AccordionSection title={wiki.tags} defaultOpen contentClassName={classes.tagSection}>
             <form.Field name="tagRelevance">
               {() => (
                 <FooterTagList

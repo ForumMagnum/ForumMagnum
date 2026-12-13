@@ -1,6 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback, useRef, useState } from 'react';
-import { oAuthLoginProvidersSetting, osaiUpdatesCheckboxSetting, reCaptchaSiteKey } from '../../lib/instanceSettings';
+import { curatedSignupDefaultSetting, oAuthLoginProvidersSetting, osaiUpdatesCheckboxSetting, reCaptchaSiteKey } from '../../lib/instanceSettings';
 import { useMutation } from "@apollo/client/react";
 import { gql } from '@/lib/generated/gql-codegen';
 import { useMessages } from '../common/withMessages';
@@ -141,7 +141,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
   const [email, setEmail] = useState<string>("")
   const { flash } = useMessages();
   const [currentAction, setCurrentAction] = useState<possibleActions>(startingState)
-  const [subscribeToCurated, setSubscribeToCurated] = useState<boolean>(hasSubscribeToCuratedCheckbox)
+  const [subscribeToCurated, setSubscribeToCurated] = useState<boolean>(hasSubscribeToCuratedCheckbox && curatedSignupDefaultSetting.get(forumType))
   // Starts unticked: joining the mailing list should be a choice.
   const [osaiUpdates, setOsaiUpdates] = useState(false);
 

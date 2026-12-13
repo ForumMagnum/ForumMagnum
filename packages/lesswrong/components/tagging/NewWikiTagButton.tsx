@@ -14,6 +14,7 @@ import LWPopper from "../common/LWPopper";
 import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
 import DropdownDivider from "../dropdowns/DropdownDivider";
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 const styles = defineStyles("NewWikiTagButton", (theme: ThemeType) => ({
   addTagButton: {
@@ -44,6 +45,7 @@ const NewWikiTagButton = ({ hideLabel=false, className }: {
   className?: string
 }) => {
   const { forumType } = useForumType();
+  const wiki = useWikiLabels();
   const classes = useStyles(styles);
   const { eventHandlers, hover, forceUnHover, anchorEl } = useHover();
   const currentUser = useCurrentUser();
@@ -65,7 +67,7 @@ const NewWikiTagButton = ({ hideLabel=false, className }: {
           <SectionButton onClick={handleLogin}>
             <div className={classes.addTagButton}>
               <AddBoxIcon />
-              {!hideLabel && <span>New Wikitag</span>}
+              {!hideLabel && <span>New {wiki.page}</span>}
             </div>
           </SectionButton>
         </div>
@@ -83,7 +85,7 @@ const NewWikiTagButton = ({ hideLabel=false, className }: {
         <SectionButton>
           <div className={classes.addTagButton} style={{ cursor: "pointer" }}>
             <AddBoxIcon />
-            {!hideLabel && <span>New Wikitag</span>}
+            {!hideLabel && <span>New {wiki.page}</span>}
           </div>
           <LWPopper
             open={hover}

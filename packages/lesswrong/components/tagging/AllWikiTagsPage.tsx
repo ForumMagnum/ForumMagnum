@@ -16,6 +16,7 @@ import Loading from "../vulcan-core/Loading";
 import WikiTagGroup from "./WikiTagGroup";
 import NewWikiTagButton from "./NewWikiTagButton";
 import HoverPreviewLink from '../linkPreview/HoverPreviewLink';
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 
 const styles = defineStyles("AllWikiTagsPage", (theme: ThemeType) => ({
@@ -253,6 +254,7 @@ const TagsQuery = gql(`
 `)
 
 const AllWikiTagsPage = () => {
+  const wiki = useWikiLabels();
   const classes = useStyles(styles);
   const { captureEvent } = useTracking();
   const captureSearchState = useCaptureSearchStateChange('allWikiTagsPage', 'Tags', getSearchIndexName('Tags'));
@@ -345,7 +347,7 @@ const AllWikiTagsPage = () => {
         <div className={classes.root}>
           <div className={classes.topSection}>
             <div className={classes.titleSection}>
-              <div className={classes.titleClass}>Concepts</div>
+              <div className={classes.titleClass}>{wiki.section}</div>
             </div>
 
             <div className={classes.searchContainer}>

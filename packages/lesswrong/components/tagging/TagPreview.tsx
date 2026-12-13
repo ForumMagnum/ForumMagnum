@@ -12,6 +12,7 @@ import Loading from "../vulcan-core/Loading";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { breakpoints } from "@/lib/breakpoints";
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 const PostsListMultiQuery = gql(`
   query multiPostTagPreviewQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -175,6 +176,7 @@ const TagPreview = ({
   autoApplied?: boolean,
   setForceOpen?: (forceOpen: boolean) => void,
 }) => {
+  const wiki = useWikiLabels();
   const classes = useStyles(styles);
 
   const [activeTab, setActiveTab] = useState<number>(0);
@@ -228,8 +230,8 @@ const TagPreview = ({
   const hasFooter = showCount || autoApplied;
   const subTagName = "Sub-" + (
     tag.subTags.length > 1
-      ? "Wikitags"
-      : "Wikitag"
+      ? wiki.tags
+      : wiki.tag
   );
 
   const hasDescription = !!getTagDescriptionHtml(tag) && !hideDescription;

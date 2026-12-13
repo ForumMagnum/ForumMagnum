@@ -11,6 +11,8 @@ import SequencesGridWrapper from "./SequencesGridWrapper";
 import { Typography } from "../common/Typography";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { useForumType } from '@/components/hooks/useForumType';
+import { lessWrongCommunityContentSetting } from '@/lib/instanceSettings';
 
 const styles = defineStyles('LibraryPage', (theme: ThemeType) => ({
   pageTitle: {
@@ -27,16 +29,18 @@ const styles = defineStyles('LibraryPage', (theme: ThemeType) => ({
 
 const LibraryPage = () => {
   const classes = useStyles(styles);
+  const { forumType } = useForumType();
+  const showCoreReading = lessWrongCommunityContentSetting.get(forumType);
 
   return <React.Fragment>
     <AnalyticsContext pageContext="sequencesHome">
       <SingleColumnSection>
         <Typography variant="display3" className={classes.pageTitle}>The Library</Typography>
       </SingleColumnSection>
-      <SingleColumnSection>
+      {showCoreReading && <><SingleColumnSection>
         <LWCoreReading />
       </SingleColumnSection>
-      <Divider />
+      <Divider /></>}
       <SingleColumnSection>
         <SectionTitle title="Curated Sequences" />
         <div>

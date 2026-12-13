@@ -7,6 +7,7 @@ import type { SearchHitComponentProps } from './types';
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 const styles = defineStyles("TagsSearchHit", (theme: ThemeType) => ({
   root: {
@@ -39,11 +40,12 @@ const isLeftClick = (event: React.MouseEvent): boolean => {
 const TagsSearchHit = ({hit, clickAction, showIcon=false}: SearchHitComponentProps) => {
   const classes = useStyles(styles);
   const tag = hit as SearchTag;
+  const wiki = useWikiLabels();
 
   const showSnippet = hit._snippetResult?.body?.matchLevel !== "none"
 
   return <div className={classes.root}>
-    {showIcon && <LWTooltip title="Wikitag">
+    {showIcon && <LWTooltip title={wiki.page}>
       <LocalOfferOutlinedIcon className={classes.icon}/>
     </LWTooltip>}
     <Link to={tagGetUrl(tag)} onClick={(event: React.MouseEvent) => isLeftClick(event) && clickAction && clickAction()}>

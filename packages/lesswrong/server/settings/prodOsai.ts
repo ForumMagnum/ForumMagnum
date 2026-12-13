@@ -52,12 +52,27 @@ export const prodOsai = {
   lessWrongCommunityContent: false,
   // Everyone starts near 0 karma here; keep only downvote-driven rate limits.
   newcomerRateLimits: false,
+  // Email subscriptions start unticked: a pre-ticked box isn't consent everywhere.
+  curatedSignupDefault: false,
   // No ElevenLabs key: hide the narration voice settings and players.
   narrationEnabled: false,
   // Sign-up spam check. Off unless both keys are set.
   turnstileSiteKey: (process.env.TURNSTILE_SECRET_KEY && process.env.TURNSTILE_SITE_KEY) || null,
-  // Show personal blogposts on the home page; nobody promotes to frontpage daily yet.
+  // Every published post goes on the frontpage; moderators only pick Curated.
+  frontpageEveryPost: true,
+  // Posts whose authors opt out of the frontpage still show on the home page.
   personalBlogDefaultFilterMode: "Default",
+  // One name for the wiki, matching "community wiki" on osaidefense.org.
+  wikiLabels: {
+    section: "Wiki",
+    page: "Wiki page",
+    pages: "Wiki pages",
+    tag: "Tag",
+    tags: "Tags",
+  },
+  // The forum's own About and FAQ posts, by the OSAIDefense account, behind /about and /faq.
+  aboutPostId: "FoCwmT5yWmnqGMjfh",
+  faqPostId: "meMHPPb5yG85LZ5Rx",
   // Empty: the default is LessWrong's Intercom workspace, which would receive
   // our users' names and email addresses.
   intercomAppId: "",

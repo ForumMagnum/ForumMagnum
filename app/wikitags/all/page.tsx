@@ -5,9 +5,11 @@ import type { Metadata } from "next";
 import merge from "lodash/merge";
 import RouteRoot from "@/components/layout/RouteRoot";
 import { assertRouteAttributes } from "@/lib/routeChecks/assertRouteAttributes";
+import { getForumTypeForPage } from "@/server/utils/pageUtil";
+import { getWikiLabels } from "@/lib/wikiLabels";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return merge({}, await getDefaultMetadata(), await getPageTitleFields('Concepts Portal'));
+  return merge({}, await getDefaultMetadata(), await getPageTitleFields(`${getWikiLabels(await getForumTypeForPage()).section} Portal`));
 }
 
 assertRouteAttributes("/wikitags/all", {

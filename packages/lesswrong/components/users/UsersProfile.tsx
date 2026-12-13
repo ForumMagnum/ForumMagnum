@@ -60,6 +60,7 @@ import CommentsDraftList from '../comments/CommentsDraftList';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 const UsersProfileMultiQuery = gql(`
   query multiUserUsersProfileQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -164,6 +165,7 @@ const UsersProfileFn = ({terms, slug}: {
   terms: UsersViewTerms,
   slug: string,
 }) => {
+  const wiki = useWikiLabels();
   const { isAF, forumType } = useForumType();
   const classes = useStyles(styles);
   const [showSettings, setShowSettings] = useState(false);
@@ -442,7 +444,7 @@ const UsersProfileFn = ({terms, slug}: {
           }
           {/* Wiki Section */}
           <SingleColumnSection>
-            <SectionTitle title="Wikitag Contributions" />
+            <SectionTitle title={`${wiki.page} Contributions`} />
             <AnalyticsContext listContext={"userPageWiki"}>
               <TagEditsByUser
                 userId={user._id}
