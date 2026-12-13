@@ -2,6 +2,8 @@ import React from 'react';
 import { compassIcon } from '../icons/compassIcon';
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
+import { useForumType } from '../hooks/useForumType';
+import { lessWrongCommunityContentSetting } from '@/lib/instanceSettings';
 
 const styles = defineStyles("Divider", (theme: ThemeType) => ({
   root: {
@@ -21,6 +23,10 @@ const styles = defineStyles("Divider", (theme: ThemeType) => ({
     display: "inline-block",
     opacity: .5
   },
+  plain: {
+    width: 120,
+    borderTop: theme.palette.border.normal,
+  },
   compass: {
     height: 35,
     width: 35,
@@ -36,6 +42,14 @@ const Divider = ({ wings=true, margin=24 }: {
   margin?: number
 }) => {
   const classes = useStyles(styles);
+  const { forumType } = useForumType();
+
+  // The compass is LessWrong's emblem
+  if (!lessWrongCommunityContentSetting.get(forumType)) {
+    return <div className={classes.root} style={{ marginTop: margin, marginBottom: margin }}>
+      <div className={classes.plain} />
+    </div>;
+  }
 
   return <div className={classes.root} style={{ marginTop: margin, marginBottom: margin }}>
     {wings && <div className={classes.divider}>
