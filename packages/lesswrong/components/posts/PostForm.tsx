@@ -37,6 +37,7 @@ import UsersNameWrapper from "../users/UsersNameWrapper";
 import ErrorBoundary from "../common/ErrorBoundary";
 import { InlineCommentsPanelContext, EditorUserModeContext } from "../common/sharedContexts";
 import { useAutoSavePostFields } from "./useAutoSavePostFields";
+import { useAutoSaveDraftContents } from "./useAutoSaveDraftContents";
 import { getDefaultEditorUserMode, getAvailableEditorModes, editorModeLabels, editorModeIcons, type EditorUserModeType } from "../editor/lexicalPlugins/suggestions/EditorUserMode";
 import { useEventListener } from "../hooks/useEventListener";
 import { accessLevelCan, type CollaborativeEditingAccessLevel } from "@/lib/collections/posts/collabEditingPermissions";
@@ -582,6 +583,7 @@ const PostForm = ({
   // Disable auto-save for collaborators who can't edit metadata — their content
   // changes go through the collaborative editing protocol, not the form mutation.
   const { isSaving, awaitPendingSaves } = useAutoSavePostFields(form, canEditMetadata ? initialData?._id : undefined, mutate);
+  useAutoSaveDraftContents(form, canEditMetadata ? initialData?._id : undefined, mutate);
 
   useEffect(() => {
     if (sidebarPanel) {

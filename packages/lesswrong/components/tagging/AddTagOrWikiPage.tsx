@@ -12,6 +12,7 @@ import TagSearchHit from "./TagSearchHit";
 import DropdownDivider from "../dropdowns/DropdownDivider";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { useWikiLabels } from '../hooks/useWikiLabels';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { useCaptureSearchStateChange, useCaptureSearchResultSelected } from '../search/useSearchAnalytics';
 
@@ -49,6 +50,7 @@ const AddTagOrWikiPage = ({onTagSelected, isVotingContext, onlyTags, numSuggesti
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const wikiLabels = useWikiLabels();
   const currentUser = useCurrentUser()
   const [searchOpen, setSearchOpen] = React.useState(false);
   const indexName = getSearchIndexName("Tags");
@@ -140,14 +142,14 @@ const AddTagOrWikiPage = ({onTagSelected, isVotingContext, onlyTags, numSuggesti
     {showAllTagsAndCreateTags && <>
       <DropdownDivider />
       <Link target="_blank" to={getAllTagsPath()} className={classes.newTag}>
-        All Wikitags
+        All {wikiLabels.tags}
       </Link>
       {tagUserHasSufficientKarma(currentUser, "new", forumType) && <Link
         target="_blank"
         to={getTagCreateUrl()}
         className={classes.newTag}
       >
-        Create Wikitag
+        Create {wikiLabels.tag}
       </Link>}
     </>}
   </div>

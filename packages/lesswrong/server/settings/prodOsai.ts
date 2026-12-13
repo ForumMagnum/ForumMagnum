@@ -87,6 +87,7 @@ export const prodOsai = {
   contactPostId: "cYEQxat2obAdbwE9m",
   termsPostId: "DaHS7tzGMKv5HMAZ6",
   privacyPostId: "bp26TwyFcZqgfs4JF",
+  editorClaudeButtons: false,
   // Empty: the default is LessWrong's Intercom workspace, which would receive
   // our users' names and email addresses.
   intercomAppId: "",

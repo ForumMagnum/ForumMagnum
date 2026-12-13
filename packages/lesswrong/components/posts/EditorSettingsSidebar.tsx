@@ -5,7 +5,7 @@ import classNames from "classnames";
 import { EditablePost, PostSubmitMeta, extractGoogleDocId, googleDocIdToUrl, postGetEditUrl, postGetAbsoluteEditUrl, userCanEditPostSharingSettings } from "@/lib/collections/posts/helpers";
 import { postStatusLabels, MODERATION_GUIDELINES_OPTIONS } from "@/lib/collections/posts/constants";
 import { getDefaultEditorPlaceholder } from "@/lib/editor/defaultEditorPlaceholder";
-import { hasGoogleDocImportSetting, lessWrongCommunityContentSetting, siteNameWithArticleSetting } from "@/lib/instanceSettings";
+import { editorClaudeButtonsSetting, hasGoogleDocImportSetting, lessWrongCommunityContentSetting, siteNameWithArticleSetting } from "@/lib/instanceSettings";
 import { getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { getVotingSystems } from "@/lib/voting/getVotingSystem";
 import { userIsAdmin, userIsAdminOrMod, userIsMemberOf } from "@/lib/vulcan-users/permissions";
@@ -916,6 +916,7 @@ function ShareWithClaudeButton({ form, postId, currentUser, canEditSharingSettin
   const linkSharingKey = form.state.values.linkSharingKey ?? undefined;
   const claudeUrl = `https://www.claude.ai/new?q=${encodeURIComponent(getFeedbackQuery(postId, linkSharingKey, forumType))}`;
   const tooltip = isConnected ? CLAUDE_BUTTON_TOOLTIP_ENABLED : CLAUDE_BUTTON_TOOLTIP_DISABLED;
+  if (!editorClaudeButtonsSetting.get(forumType)) return null;
 
   const inner = (
     <LWTooltip className={classes.openInClaudeButtonTooltip} title={tooltip}>
@@ -958,7 +959,9 @@ function ClaudeConnectionStatus({ currentUser, postId }: { currentUser: UsersCur
   const classes = useStyles(styles);
   const { openDialog } = useDialog();
   const { captureEvent } = useTracking();
+  const { forumType } = useForumType();
   const isConnected = !!currentUser?.claudeLinkedAt;
+  if (!editorClaudeButtonsSetting.get(forumType)) return null;
 
   if (isConnected) {
     return (
