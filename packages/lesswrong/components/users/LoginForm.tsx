@@ -45,7 +45,8 @@ const styles = defineStyles('LoginForm', (theme: ThemeType) => ({
     height: 40,
     marginTop: 16,
     cursor: 'pointer',
-    fontSize: '1rem'
+    fontSize: '1rem',
+    '&:disabled': { opacity: 0.6, cursor: 'default' },
   }, 
   error: {
     padding: 8,
@@ -175,6 +176,9 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
   `), { errorPolicy: 'all' })
 
   const [displayedError, setDisplayedError] = useState<string|null>(null);
+  // A second click while a request runs made sign-up fail with "Email address is already taken"
+  const submitting = useRef(false);
+  const [busy, setBusy] = useState(false);
   const clientId = useClientId();
 
   const showError = (error: ErrorLike) => {
@@ -191,6 +195,22 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
 
   const submitFunction = async (e: AnyBecauseTodo) => {
     e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    let navigating = false;
+    try {
+      navigating = await submitOnce();
+    } finally {
+      if (!navigating) {
+        submitting.current = false;
+        setBusy(false);
+      }
+    }
+  }
+
+  // Returns true when the page is about to navigate away
+  const submitOnce = async (): Promise<boolean> => {
     const signupAbTestKey = getUserABTestKey({clientId});
 
     if (currentAction === 'login') {
@@ -202,6 +222,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
       }
       if (data?.login?.token) {
         loginSuccess();
+        return true;
       }
     } else if (currentAction === 'signup') {
       const { data, error } = await signupMutation({
@@ -222,6 +243,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
       if (data?.signup?.token) {
         if (osaiUpdates) await requestOsaiUpdates();
         loginSuccess();
+        return true;
       }
     } else if (currentAction === 'pwReset') {
       const { data, error } = await pwResetMutation({
@@ -234,6 +256,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
         flash(data?.resetPassword)
       }
     }
+    return false;
   }
 
   const oAuthProviders = oAuthLoginProvidersSetting.get(forumType);
@@ -272,7 +295,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
       {currentAction === "signup" && osaiUpdatesCheckboxSetting.get(forumType) &&
         <SignupOsaiUpdates checked={osaiUpdates} onChange={setOsaiUpdates} />
       }
-      <input type="submit" className={classes.submit} value={currentActionToButtonText[currentAction]} />
+      <input type="submit" className={classes.submit} value={currentActionToButtonText[currentAction]} disabled={busy} />
       <div className={classes.options}>
         {currentAction !== "login" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("login")}>Log In</button>}
         {currentAction !== "signup" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("signup")}>Sign Up</button>}
