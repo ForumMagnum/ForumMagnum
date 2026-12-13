@@ -108,6 +108,7 @@ const VoteAgreementIcon = ({
         !enabled && classes.disabled,
       )}
       type="button"
+      aria-label={upOrDown === "Downvote" ? "Disagree" : "Agree"}
       {...(enabled ? eventHandlers : {})}
     >
     <span className={sharedClasses.inner}>
