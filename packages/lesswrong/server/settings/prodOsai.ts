@@ -69,10 +69,15 @@ export const prodOsai = {
     pages: "Wiki pages",
     tag: "Tag",
     tags: "Tags",
+    edits: "Wiki Edits and Discussion",
   },
   // The forum's own About and FAQ posts, by the OSAIDefense account, behind /about and /faq.
   aboutPostId: "FoCwmT5yWmnqGMjfh",
   faqPostId: "meMHPPb5yG85LZ5Rx",
+  // "Coming soon" placeholders until the real pages are written (#12).
+  contactPostId: "cYEQxat2obAdbwE9m",
+  termsPostId: "DaHS7tzGMKv5HMAZ6",
+  privacyPostId: "bp26TwyFcZqgfs4JF",
   // Empty: the default is LessWrong's Intercom workspace, which would receive
   // our users' names and email addresses.
   intercomAppId: "",

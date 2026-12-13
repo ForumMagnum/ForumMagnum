@@ -13,6 +13,7 @@ import type { NextRequest } from "next/server";
 const CRAWLABLE_HOSTS = new Set([
   'www.lesswrong.com',
   'www.alignmentforum.org',
+  'forum.osaidefense.org',
 ]);
 
 const CRAWLABLE_HEADERS = [
