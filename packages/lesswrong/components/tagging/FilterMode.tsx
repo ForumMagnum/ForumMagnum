@@ -68,7 +68,6 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     color: theme.palette.primary.main,
     boxShadow: theme.palette.boxShadow.default,
     maxWidth: 180,
-    whiteSpace: "nowrap",
   },
   description: {
     marginTop: 20
@@ -78,9 +77,10 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     alignItems: 'center',
     justifyContent: 'center',
     fontWeight: theme.typography.body1.fontWeight,
-    overflow: 'hidden',
+    overflowWrap: 'anywhere',
   },
   filterScore: {
+    whiteSpace: 'nowrap',
     color: theme.palette.primary.main,
     lineHeight: '8px',
     marginLeft: 7,
