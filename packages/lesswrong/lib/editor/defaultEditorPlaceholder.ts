@@ -3,11 +3,7 @@ import type { EditorTypeString } from '@/components/editor/Editor';
 // Relative, so the link stays on whichever site this is.
 const newEditorHint = `If you want to use our new editor, go to /account?tab=preferences and disable "Use Markdown editor".`;
 
-// The new editor needs the collaboration server. Without one, Markdown is the
-// only post editor, so there is nothing to switch to.
-const markdownPlaceholder = () => process.env.NEXT_PUBLIC_HOCUSPOCUS_URL
-  ? `Markdown editor enabled.  ${newEditorHint}`
-  : 'Write in Markdown.';
+const markdownPlaceholder = () => `Markdown editor enabled.  ${newEditorHint}`;
 
 
 export const getDefaultEditorPlaceholder = (editorType: EditorTypeString = 'lexical') => {

@@ -18,7 +18,7 @@ import SingleColumnSection from "../common/SingleColumnSection";
 import { Typography } from "../common/Typography";
 import Loading from "../vulcan-core/Loading";
 import { getMeetupMonthInfo } from '../seasonal/meetupMonth/meetupMonthEventUtils';
-import { getUserDefaultPostEditor } from '../editor/Editor';
+import { getUserDefaultEditor } from '../editor/Editor';
 import { getUserDefaultRichTextEditor } from '@/lib/editor/defaultRichTextEditor';
 import { usePathname } from 'next/navigation';
 
@@ -209,7 +209,7 @@ const PostsNewFormInner = () => {
   
   const defaultContents = meetupMonthData
     ? { originalContents: { type: getUserDefaultRichTextEditor(currentUser), data: meetupMonthData } }
-    : { originalContents: { type: getUserDefaultPostEditor(currentUser), data: "" }};
+    : { originalContents: { type: getUserDefaultEditor(currentUser), data: "" }};
 
   let prefilledProps: PrefilledPost = templateDocument ? prefillFromTemplate(templateDocument) : {
     isEvent: query && !!query.eventForm,

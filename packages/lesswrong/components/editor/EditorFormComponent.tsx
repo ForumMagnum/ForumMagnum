@@ -4,6 +4,7 @@ import { getLSHandlers, getLSKeyPrefix } from '../editor/localStorageHandlers';
 import { userCanCreateCommitMessages } from '../../lib/betas';
 import { useCurrentUser } from '../common/withUser';
 import { Editor, EditorChangeEvent, getUserDefaultEditor, getInitialEditorContents, getBlankEditorContents, EditorContents, isBlank, EditorTypeString, styles, shouldSubmitContents, isValidEditorType, autosaveInterval, type LegacyEditorTypeString } from './Editor';
+import { isPostCollaborationAvailable } from '@/lib/editor/postCollaboration';
 import { isCollaborative, PostCategory } from '../../lib/collections/posts/helpers';
 import { DynamicTableOfContentsContext } from '../common/sharedContexts';
 import { AppendToEditorContext } from './AppendToEditorContext';
@@ -206,6 +207,7 @@ function InnerEditorFormComponent<S, R>({
     && fieldName === 'contents'
     && currentEditorType === 'lexical'
     && !!document?._id
+    && isPostCollaborationAvailable()
   );
   const suppressLocalStorageRestore = isCollabEditor || isLexicalCollaborativeDocument;
 

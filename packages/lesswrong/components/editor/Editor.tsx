@@ -174,18 +174,8 @@ export const editorTypeToDisplayMap: Record<LegacyEditorTypeString,{name: string
 const defaultEditors: EditorTypeString[] = ['lexical', 'ckEditorMarkup']
 const adminEditors: EditorTypeString[] = ['html', 'ckEditorMarkup', 'markdown', 'lexical']
 
-/**
- * Lexical posts sync through the Hocuspocus collaboration server, whose URL is
- * inlined at build time. Without one, a Lexical post editor cannot open.
- */
-const isPostCollaborationAvailable = (): boolean => !!process.env.NEXT_PUBLIC_HOCUSPOCUS_URL;
-
-/** Returns the list of post editors available to the given user. */
+/** Returns the list of editors available to the given user. */
 export function getEditorsForUser(user: UsersCurrent | DbUser | null): EditorTypeString[] {
-  if (!isPostCollaborationAvailable()) {
-    const editors: EditorTypeString[] = user && userIsAdmin(user) ? adminEditors : ['markdown', ...defaultEditors];
-    return editors.filter(editorType => editorType !== 'lexical');
-  }
   if (user && userIsAdmin(user)) {
     return adminEditors;
   }
@@ -193,11 +183,6 @@ export function getEditorsForUser(user: UsersCurrent | DbUser | null): EditorTyp
     return ['markdown', ...defaultEditors];
   }
   return defaultEditors;
-}
-
-/** The editor a new post starts in: Markdown when there is no collaboration server. */
-export const getUserDefaultPostEditor = (user: UsersCurrent|null): EditorTypeString => {
-  return isPostCollaborationAvailable() ? getUserDefaultEditor(user) : "markdown";
 }
 
 export const getUserDefaultEditor = (user: UsersCurrent|null): EditorTypeString => {
