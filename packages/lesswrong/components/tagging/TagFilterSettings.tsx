@@ -11,6 +11,7 @@ import { type QueryRef } from '@apollo/client/react';
 import { type ResultOf } from '@graphql-typed-document-node/core';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useReadSuggestedTags, type TagBasicInfoMultiQuery } from '../hooks/useFilterSettings';
+import { useWikiLabels } from '../hooks/useWikiLabels';
 
 const styles = defineStyles("TagFilterSettings", (theme: ThemeType) => ({
   root: {
@@ -68,6 +69,7 @@ const TagFilterSettingsInner = ({
 }) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser()
+  const wikiLabels = useWikiLabels();
 
   const {
     name: personalBlogpostName,
@@ -101,7 +103,7 @@ const TagFilterSettingsInner = ({
           }}
         />}
   
-        {<LWTooltip title={`Add Wikitag Filter`}>
+        {<LWTooltip title={`Add ${wikiLabels.tag} Filter`}>
             <AddTagButton hasTooltip={false} onTagSelected={({tagId,tagName}: {tagId: string, tagName: string}) => {
               if (!filterSettings.tags.some(t=>t.tagId===tagId)) {
                 const defaultFilterMode = userHasNewTagSubscriptions(currentUser) ? 25 : "Default"

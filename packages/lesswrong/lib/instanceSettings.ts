@@ -233,6 +233,8 @@ export const allowTypeIIIPlayerSetting = new PublicInstanceSetting<boolean>('all
 export const faqPostIdSetting = new PublicInstanceSetting<string>('faqPostId', '2rWKkWuPrgTMpLRbp', "warning"); // Post ID for the /faq route
 export const contactPostIdSetting = new PublicInstanceSetting<string>('contactPostId', "ehcYkvyz7dh9L7Wt8", "warning");
 // Posts for /terms and /privacy (app/terms, app/privacy). Null: those routes 404.
+// The editor's "Claude" and "Connect Claude" buttons (posts/EditorSettingsSidebar).
+export const editorClaudeButtonsSetting = new PublicInstanceSetting<boolean>('editorClaudeButtons', true, "optional");
 export const termsPostIdSetting = new PublicInstanceSetting<string | null>('termsPostId', null, "optional");
 export const privacyPostIdSetting = new PublicInstanceSetting<string | null>('privacyPostId', null, "optional");
 export const introPostIdSetting = new PublicInstanceSetting<string | null>('introPostId', null, "optional");

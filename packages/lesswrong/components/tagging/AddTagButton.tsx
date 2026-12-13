@@ -9,6 +9,7 @@ import LWClickAwayListener from "../common/LWClickAwayListener";
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { useWikiLabels } from '@/components/hooks/useWikiLabels';
 
 const styles = defineStyles("AddTagButton", (theme: ThemeType) => ({
   addTagButton: {
@@ -34,6 +35,7 @@ const AddTagButton = ({onTagSelected, menuPlacement="bottom-start", isVotingCont
   const [isOpen, setIsOpen] = useState(false);
   const anchorEl = useRef<HTMLAnchorElement|null>(null);
   const currentUser = useCurrentUser();
+  const wikiLabels = useWikiLabels();
   const { captureEvent } = useTracking()
 
   const button = <a onClick={() => {
@@ -46,7 +48,7 @@ const AddTagButton = ({onTagSelected, menuPlacement="bottom-start", isVotingCont
       {children
         ? children
         : <span className={classes.defaultButton}>
-          + {`Add Wikitag`}
+          + {`Add ${wikiLabels.tag}`}
         </span>
       }
         <LWPopper
