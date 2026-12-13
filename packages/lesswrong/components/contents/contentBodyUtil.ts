@@ -3,9 +3,10 @@ import type { ContentStyleType } from '../common/ContentStylesValues';
 import JargonTooltip from '../jargon/JargonTooltip';
 import InlineReactHoverableHighlight from '../votes/lwReactions/InlineReactHoverableHighlight';
 
+// Read these imports at render time because the tooltip itself renders post content.
 export const replacementComponentMap = {
-  JargonTooltip,
-  InlineReactHoverableHighlight,
+  get JargonTooltip() { return JargonTooltip; },
+  get InlineReactHoverableHighlight() { return InlineReactHoverableHighlight; },
 };
 
 export interface ContentItemBodyProps {

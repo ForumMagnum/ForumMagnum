@@ -85,7 +85,8 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
     maxWidth: 1200,
     display: 'flex',
     columnGap: 40,
-    padding: '0 10px',
+    padding: '0 12px',
+    boxSizing: 'border-box',
     margin: "auto",
     [breakpoints.down('sm')]: {
       display: 'block',
@@ -106,12 +107,15 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
     maxWidth: "max-content",
     background: theme.palette.grey[0],
     borderRadius: theme.borderRadius.default,
-    padding: '20px',
+    padding: 16,
+    maxHeight: 'calc(100dvh - 32px)',
+    boxSizing: 'border-box',
     overflowY: 'auto',
     zIndex: 10001
   },
   resultsColumn: {
     flex: '1 1 0',
+    minWidth: 0,
   },
   searchIcon: {
     marginLeft: 12
@@ -119,7 +123,7 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
   searchBoxRow: {
     display: "flex",
     alignItems: "center",
-    marginBottom: 15,
+    marginBottom: 16,
     gap: '16px',
     [breakpoints.down('xs')]: {
       marginBottom: 12,
@@ -135,13 +139,18 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     maxWidth: 625,
+    minWidth: 0,
+    '&:focus-within': {
+      borderColor: theme.palette.primary.main,
+    },
     height: 48,
     border: theme.palette.border.slightlyIntense2,
     borderRadius: 3,
     "& .ais-SearchBox": {
       display: 'inline-block',
       position: 'relative',
-      width: '100%',
+      flex: 1,
+      minWidth: 0,
       marginLeft: 12,
       height: 46,
       whiteSpace: 'nowrap',
@@ -166,6 +175,7 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
       "-webkit-appearance": "none",
       cursor: "text",
       ...theme.typography.body2,
+      fontSize: 16,
     },
   },
   searchHelp: {
@@ -178,7 +188,7 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
     fill: theme.palette.grey[800],
   },
   tabs: {
-    margin: '0 auto 20px',
+    margin: '0 auto 16px',
     '& .MuiTab-root': {
       minWidth: 110,
       [breakpoints.down('xs')]: {
@@ -186,7 +196,11 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
       }
     },
     '& .MuiTab-labelContainer': {
-      fontSize: '1rem'
+      fontSize: 14,
+      [breakpoints.down('xs')]: {
+        padding: '0 6px',
+        fontSize: 12,
+      }
     }
   },
   resultCount: {
@@ -194,7 +208,7 @@ const styles = defineStyles("SearchPageTabbed", (theme: ThemeType) => ({
     fontWeight: 400,
     fontSize: 14,
     color: theme.palette.grey[700],
-    marginBottom: 20
+    marginBottom: 16,
   },
   pagination: {
     ...theme.typography.commentStyle,

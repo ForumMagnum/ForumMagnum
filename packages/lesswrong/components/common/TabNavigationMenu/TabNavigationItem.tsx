@@ -39,7 +39,7 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
     color: theme.palette.grey[800],
     ...(theme.forumType === "LessWrong"
       ? {
-        paddingTop: 7,
+        paddingTop: 8,
         paddingBottom: 8,
         paddingLeft: 16,
         paddingRight: 16,
@@ -62,12 +62,17 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
     }
   },
   icon: {
-    opacity: .3,
+    opacity: .5,
     width: iconWidth,
-    height: 28,
+    height: 24,
     marginRight: 16,
-    display: "inline",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
     "& svg": {
+      width: iconWidth,
+      height: iconWidth,
       fill: "currentColor",
       color: theme.palette.icon.navigationSidebarIcon,
       transform: getIconTransform(theme.forumType),
@@ -75,10 +80,6 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
   },
   iconOnlyIcon: {
     marginRight: 0,
-    marginLeft: 17,
-    width: "100%",
-    display: "flex",
-    justifyContent: "center",
   },
   iconOnlyMode: {
     width: "100%",
@@ -91,15 +92,11 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
     paddingLeft: 0,
     paddingRight: 0,
     flexDirection: "column",
-    gap: 3,
+    gap: 4,
     textAlign: "center",
     '&:hover': {
       backgroundColor: 'transparent',
     }
-  },
-  selectedIcon: {
-    "& svg": {
-},
   },
   navText: {
     ...theme.typography.body2,
@@ -110,21 +107,12 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
     textTransform: "none !important",
   },
   iconOnlyNavText: {
-    fontSize: 10,
+    fontSize: 11,
+    lineHeight: "16px",
     color: theme.palette.grey[600],
-    marginBottom: 8,
-    marginLeft: 17,
+    marginBottom: 4,
     textAlign: "center",
   },
-  homeIcon: {
-    '& svg': {
-      height: 29,
-      position: "relative",
-      top: -1,
-    }
-  },
-  tooltip: {
-},
 }));
 
 interface TabNavigationItemProps {
@@ -177,7 +165,6 @@ const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tool
   return <LWTooltip
     placement='right-start'
     title={tooltip || navTitle}
-    className={classes.tooltip}
   >
     <MenuItemLink
       onClick={handleClick}
@@ -195,8 +182,6 @@ const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tool
     >
       {displayedIcon && <span className={classNames(classes.icon, {
         [classes.iconOnlyIcon]: iconOnlyMode,
-        [classes.selectedIcon]: isSelected,
-        [classes.homeIcon]: id === 'home',
       })}>
         {displayedIcon}
       </span>}

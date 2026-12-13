@@ -29,12 +29,12 @@ const styles = defineStyles('ShortformPage', (theme: ThemeType) => ({
   settingsButton: {
     background: 'none',
     border: 'none',
-    padding: 0,
+    padding: '4px 0',
   },
   settings: {
     background: theme.palette.panelBackground.default,
     borderRadius: theme.borderRadius.default,
-    padding: '12px 24px 8px 12px',
+    padding: '12px 16px',
     marginBottom: 16,
   },
 }))

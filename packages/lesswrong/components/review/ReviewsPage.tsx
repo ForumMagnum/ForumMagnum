@@ -12,21 +12,23 @@ const styles = defineStyles("ReviewsPage", (theme: ThemeType) => ({
   yearLinks: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 14,
-    padding: 16,
+    gap: 4,
+    padding: "8px 0",
     backgroundColor: theme.palette.background.translucentBackground
   },
   yearLink: {
     ...theme.typography.body2,
-    fontSize: theme.typography.body1.fontSize,
-    color: theme.palette.grey[500],
-    marginRight: 14,
+    fontSize: 14,
+    padding: "8px 6px",
+    color: theme.palette.grey[700],
     '&:hover': {
       opacity: .5
     }
   },
   selected: {
-    color: theme.palette.grey[900]
+    color: theme.palette.primary.main,
+    fontWeight: 600,
+    borderBottom: `2px solid ${theme.palette.primary.main}`,
   }
 }));
 

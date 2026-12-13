@@ -11,6 +11,8 @@ import { breakpoints } from '@/lib/breakpoints';
 const styles = defineStyles("SettingsColumn", (theme: ThemeType) => ({
   selectionList: {
     marginRight: 16,
+    minWidth: 0,
+    "& > a": {display: "block"},
     [breakpoints.down('xs')]: {
       marginTop: 8,
       flex: `1 0 calc(50% - ${32}px)`,
@@ -21,7 +23,7 @@ const styles = defineStyles("SettingsColumn", (theme: ThemeType) => ({
     '&&': {
       // Increase specifity to remove import-order conflict with MetaInfo
       display: "block",
-      fontStyle: "italic",
+      lineHeight: "20px",
       fontWeight: 600,
       marginBottom: 4
     },
@@ -31,18 +33,23 @@ const styles = defineStyles("SettingsColumn", (theme: ThemeType) => ({
       // Increase specifity to remove import-order conflict with MetaInfo
       display: "block",
       cursor: "pointer",
-      color: theme.palette.grey[500],
-      marginLeft: 12,
-      whiteSpace: "nowrap",
+      color: theme.palette.grey[600],
+      marginRight: 0,
+      padding: "4px 8px",
+      lineHeight: "20px",
+      whiteSpace: "normal",
+      borderRadius: 4,
       '&:hover': {
-        color: theme.palette.grey[600],
+        color: theme.palette.text.normal,
+        backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
       },
     },
   },
   selected: {
     // Increase specifity to remove import-order conflict with MetaInfo
     '&&': {
-      color: theme.palette.grey[900],
+      fontWeight: 600,
+      color: theme.palette.lwTertiary.main,
       '&:hover': {
         color: theme.palette.grey[900],
       },

@@ -58,7 +58,7 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     }
   },
   reviewPhaseTitle: {
-    fontSize: "3rem",
+    fontSize: "clamp(28px, 9vw, 3rem)",
     marginTop: -4,
     marginBottom: 0
   },
@@ -73,40 +73,53 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
   reviewTimeline: {
     ...theme.typography.commentStyle,
     display: 'flex',
-    marginBottom: 6,
-    marginTop: -8
+    marginBottom: 12,
+    gap: 8,
+    [breakpoints.down('xs')]: {
+      fontSize: 13,
+    },
   },
-  nominationBlock: {flexGrow: 1, marginRight: 2, flexBasis: 0},
-  reviewBlock: {flexGrow: 2, marginRight: 2, flexBasis: 0},
-  votingBlock: {flexGrow: 1, flexBasis: 0},
+  nominationBlock: {flex: 1},
+  reviewBlock: {flex: 2},
+  votingBlock: {flex: 1},
   blockText: {
-    color: theme.palette.text.invertedBackgroundText,
-    zIndex: 1,
+    color: theme.palette.grey[600],
     whiteSpace: "nowrap",
   },
   blockLabel: {
-    marginRight: 10,
+    color: theme.palette.text.normal,
   },
   progress: {
     position: 'relative',
-    marginBottom: 2,
-    padding: 4,
-    backgroundColor: theme.palette.greyAlpha(.14),
+    paddingBottom: 8,
     display: 'flex',
+    gap: 8,
     justifyContent: 'space-between',
-    '&:hover': {
-      boxShadow: `0px 0px 10px ${theme.palette.boxShadowColor(0.1)}`,
-      opacity: 0.9
-    }
+    '&:after': {
+      content: '""',
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      height: 3,
+      backgroundColor: theme.palette.greyAlpha(.14),
+    },
   },
   activeProgress: {
-    backgroundColor: theme.palette.review.activeProgress,
+    '& $blockLabel': {
+      color: theme.palette.lwTertiary.main,
+      fontWeight: 600,
+    },
+    '&:after': {
+      backgroundColor: theme.palette.review.activeProgress,
+    },
   },
   coloredProgress: {
     position: 'absolute',
-    top: 0,
+    bottom: 0,
     left: 0,
-    height: '100%',
+    height: 3,
+    maxWidth: "100%",
     backgroundColor: theme.palette.review.progressBar,
   },
   nominationDate: {},

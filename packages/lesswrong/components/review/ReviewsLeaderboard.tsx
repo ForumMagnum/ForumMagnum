@@ -23,26 +23,42 @@ const styles = defineStyles('ReviewsLeaderboard', (theme: ThemeType) => ({
     marginBottom: 16
   },
   username: {
-    width: 160,
+    overflowWrap: "anywhere",
   },
   karma: {
-    width: 45,
+    textAlign: "right",
+    fontVariantNumeric: "tabular-nums",
+    color: theme.palette.text.normal,
   },
   card: {
     width: 400,
     maxHeight: 400
   },
   showAll: {
+    background: "none",
+    padding: 0,
+    border: 0,
+    cursor: "pointer",
     color: theme.palette.primary.main,
     marginTop: 12,
     marginBottom: 12,
     display: "block"
   },
   reviews: {
-    width: 510 
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "4px 8px",
+    "& a span": { marginRight: 0 },
+    "@media (max-width: 600px)": { gridColumn: "1 / -1" },
   },
   row: {
-    marginTop: 4
+    display: "grid",
+    alignItems: "baseline",
+    gridTemplateColumns: "minmax(100px, 1fr) 54px 3fr",
+    gap: "4px 16px",
+    padding: "8px 0",
+    borderTop: theme.palette.border.faint,
+    "@media (max-width: 600px)": { gridTemplateColumns: "1fr auto" },
   },
   currentUser: {
     fontWeight: 600,
@@ -97,7 +113,6 @@ export const ReviewsLeaderboard = ({reviews, reviewYear}: {
       return null
     }
     return <div className={classes.row} key={reviewUser.user?._id} >
-      <Row justifyContent="flex-start">
         <div className={classNames(classes.username, {
           [classes.currentUser]: reviewUser.user?._id === currentUser?._id
         })}>
@@ -114,7 +129,6 @@ export const ReviewsLeaderboard = ({reviews, reviewYear}: {
             </a>
           </LWTooltip>
           })}</div>
-      </Row>
     </div>
   }
 
@@ -132,7 +146,7 @@ export const ReviewsLeaderboard = ({reviews, reviewYear}: {
     {truncatedRows.map(reviewUser => {
       return reviewUser && reviewLeaderboardRow(reviewUser)
     })}
-    {sortedUserRows.length > NUM_DEFAULT_REVIEWS && <a className={classes.showAll} onClick={() => setTruncated(!truncated)}>{truncated ? <>Show All Reviewers ({NUM_DEFAULT_REVIEWS}/{sortedUserRows.length})</> : "Show Fewer"}</a>}
+    {sortedUserRows.length > NUM_DEFAULT_REVIEWS && <button type="button" aria-expanded={!truncated} className={classes.showAll} onClick={() => setTruncated(!truncated)}>{truncated ? <>Show All Reviewers ({NUM_DEFAULT_REVIEWS}/{sortedUserRows.length})</> : "Show Fewer"}</button>}
     {currentUserRow}
   </div>
 }

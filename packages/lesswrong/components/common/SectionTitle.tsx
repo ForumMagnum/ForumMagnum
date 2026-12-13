@@ -5,7 +5,6 @@ import { slugify } from '@/lib/utils/slugify';
 import { Typography } from "./Typography";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 export const sectionTitleStyle = (theme: ThemeType) => ({
   margin: 0,
@@ -18,6 +17,8 @@ const styles = defineStyles('SectionTitle', (theme: ThemeType) => ({
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
+    flexWrap: "wrap",
+    gap: "4px 12px",
     marginTop: 24,
     paddingBottom: 8,
   },
@@ -27,12 +28,15 @@ const styles = defineStyles('SectionTitle', (theme: ThemeType) => ({
   noBottomPadding: {
     paddingBottom: 0
   },
-  title: sectionTitleStyle(theme),
+  title: {
+    ...sectionTitleStyle(theme),
+    overflowWrap: "anywhere",
+  },
   children: {
     ...theme.typography.commentStyle,
-    [breakpoints.down('sm')]: {
-      marginRight: 8,
-      marginLeft: 16,
+    maxWidth: "100%",
+    "&:empty": {
+      display: "none",
     },
   }
 }), { stylePriority: -1 })

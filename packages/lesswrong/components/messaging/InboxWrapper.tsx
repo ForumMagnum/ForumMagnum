@@ -1,5 +1,6 @@
 "use client";
 
+import { LoginPrompt } from "../common/ErrorAccessDenied";
 import React from 'react';
 import { useLocation } from '../../lib/routeUtil';
 import { useCurrentUser } from '../common/withUser';
@@ -20,7 +21,7 @@ const InboxWrapper = () => {
   const currentUser = useCurrentUser();
   const { query } = useLocation();
   if (!currentUser) {
-    return <div>Log in to access private messages.</div>
+    return <LoginPrompt>Log in to access private messages.</LoginPrompt>
   }
 
   const conversationId = query.conversation;

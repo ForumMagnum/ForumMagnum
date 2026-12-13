@@ -9,7 +9,8 @@ const styles = defineStyles('SettingsButton', (theme: ThemeType) => ({
   icon: {
     cursor: "pointer",
     color: theme.palette.grey[600],
-    fontSize: 18
+    flexShrink: 0,
+    "--icon-size": "16px",
   },
   iconWithLabelGroup: {
     display: "flex",
@@ -17,12 +18,13 @@ const styles = defineStyles('SettingsButton', (theme: ThemeType) => ({
     cursor: "pointer",
   },
   iconWithLabel: {
-    marginRight: 4,
-    marginLeft: 4,
+    marginRight: 6,
   },
   label: {
     ...theme.typography.body2,
     fontSize: 14,
+    lineHeight: "20px",
+    textAlign: "left",
     color: theme.palette.grey[600]
   },
   blackLabel: {

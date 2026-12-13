@@ -14,7 +14,7 @@ const styles = defineStyles("TabNavigationMenu", (theme: ThemeType) => ({
       display: "flex",
       flexDirection: "column",
       maxWidth: TAB_NAVIGATION_MENU_WIDTH,
-      paddingTop: 15,
+      paddingTop: 16,
       justifyContent: "space-around",
     },
     iconOnlyRoot: {

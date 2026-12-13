@@ -10,6 +10,11 @@ const styles = defineStyles("InlineSelect", (theme: ThemeType) => ({
   },
   link: {
     color: theme.palette.lwTertiary.main,
+    background: "none",
+    border: "none",
+    font: "inherit",
+    cursor: "pointer",
+    padding: 0,
   },
 }));
 
@@ -35,9 +40,9 @@ function InlineSelect({options, selected, handleSelect}: {
 
   return (
     <div className={classes.root}>
-      <a className={classes.link} onClick={handleClick}>
+      <button type="button" aria-haspopup="menu" aria-expanded={Boolean(anchorEl)} className={classes.link} onClick={handleClick}>
         {selected.label}
-      </a>
+      </button>
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
         {options.map((option: Option) => {
           return (

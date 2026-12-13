@@ -16,7 +16,16 @@ const styles = defineStyles('AllComments', theme => ({
   settings: {
     background: theme.palette.panelBackground.default,
     padding: 16,
-    marginBottom: 32,
+    marginBottom: 12,
+    display: "grid",
+    gap: 12,
+    "& > div": {
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      alignItems: "center",
+      maxWidth: 340,
+      gap: 8,
+    },
     ...theme.typography.body2,
   },
 }));
@@ -41,8 +50,9 @@ const AllCommentsSettings = ({ expanded, settings, setSettings }: {
   if (!expanded) return null;
   return <div className={classes.settings}>
     {<div>
-      Sort By: {' '}
+      Sort by
       <Select
+        inputProps={{"aria-label": "Sort by"}}
         value={settings.sortBy}
         onChange={ev => {
           setSettings({
@@ -56,9 +66,10 @@ const AllCommentsSettings = ({ expanded, settings, setSettings }: {
       </Select>
     </div>}
     <div>
-      Minimum Karma:{' '}
+      Minimum karma
       <Input
         type='number'
+        inputProps={{"aria-label": "Minimum karma"}}
         value={ settings.minimumKarma }
         onChange={ev => setSettings({...settings, minimumKarma: parseInt(ev.target.value)})}
         ></Input>

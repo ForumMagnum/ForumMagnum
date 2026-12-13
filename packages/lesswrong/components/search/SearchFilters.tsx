@@ -22,22 +22,29 @@ const styles = defineStyles("SearchFilters", (theme: ThemeType) => ({
   filtersColumn: {
     flex: 'none',
     width: 250,
+    maxWidth: "100%",
+    "& input": { accentColor: theme.palette.primary.main },
+    "& input[type=checkbox], & input[type=radio]": {
+      width: 16, height: 16, margin: 0,
+    },
     maxHeight: "max-content",
     fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[800],
     '& .ais-NumericMenu': {
-      marginBottom: 26
+      marginBottom: 16
     },
     '& .ais-NumericMenu-item': {
       marginTop: 5
     },
     '& .ais-NumericMenu-label': {
       display: 'flex',
-      columnGap: 3
+      alignItems: "center",
+      minHeight: 26,
+      columnGap: 8
     },
     '& .ais-ToggleRefinement-label': {
       display: 'flex',
-      columnGap: 6,
+      columnGap: 8,
       alignItems: 'center',
       marginTop: 12
     },
@@ -60,7 +67,7 @@ const styles = defineStyles("SearchFilters", (theme: ThemeType) => ({
     fontWeight: 500,
     fontFamily: theme.palette.fonts.sansSerifStack,
     "&:not(:first-child)": {
-      marginTop: 35,
+      marginTop: 20,
     },
   },
   closeIconButton: {

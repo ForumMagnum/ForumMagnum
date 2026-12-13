@@ -36,9 +36,10 @@ const TagFlagFragmentQuery = gql(`
 const styles = defineStyles('TagFlagItem', (theme: ThemeType) => ({
   root: {
     ...theme.typography.commentStyle,
-    padding: 4,
-    margin: 4,
-    borderRadius: 5,
+    padding: "4px 8px",
+    margin: 2,
+    borderRadius: 4,
+    lineHeight: "20px",
     backgroundColor: theme.palette.greyAlpha(.1),
     display: 'inline-block'
   },
@@ -52,7 +53,7 @@ const styles = defineStyles('TagFlagItem', (theme: ThemeType) => ({
     color: theme.palette.text.dim60,
   },
   hoverCard: {
-    maxWidth: 350,
+    maxWidth: "min(350px, calc(100vw - 32px))",
     padding: 8,
   }
 }))

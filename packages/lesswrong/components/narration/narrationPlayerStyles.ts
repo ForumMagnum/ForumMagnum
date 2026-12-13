@@ -1,6 +1,6 @@
 import { defineStyles } from "@/components/hooks/useStyles";
 import { HEADER_PINNED_PROPERTY } from "@/components/layout/Header";
-import { POSTS_BOTTOM_BAR_SHOWN_PROPERTY } from "@/components/posts/PostsBottomBar";
+import { POSTS_BOTTOM_BAR_HEIGHT, POSTS_BOTTOM_BAR_SHOWN_PROPERTY } from "@/components/posts/PostsBottomBar";
 import { RIGHT_COLUMN_WIDTH_WITH_SIDENOTES } from "@/components/posts/PostsPage/constants";
 import { getNarrationPlayerMediaQueries, narrationDockHeight, NARRATION_PLAYER_DOCKED_CLASS } from "./narrationPlayerLayout";
 
@@ -99,7 +99,7 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
         bottom: 0,
         background: theme.palette.background.pageActiveAreaBackground,
         boxShadow: `0 -2px 8px ${theme.palette.greyAlpha(0.1)}`,
-        transform: `translateY(calc(-1 * var(${POSTS_BOTTOM_BAR_SHOWN_PROPERTY}, 0) * var(--header-height)))`,
+        transform: `translateY(calc(-1 * var(${POSTS_BOTTOM_BAR_SHOWN_PROPERTY}, 0) * ${POSTS_BOTTOM_BAR_HEIGHT}px))`,
         transition: "transform 200ms ease-in-out",
       },
     },

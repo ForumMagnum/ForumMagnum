@@ -23,10 +23,19 @@ const SunshineTagFragmentMultiQuery = gql(`
 const styles = defineStyles("NewTagsList", (theme: ThemeType) => ({
   root: {
     ...theme.typography.commentStyle,
-    marginBottom: 24,
+    marginBottom: 16,
     background: theme.palette.panelBackground.default,
     padding: 12,
     paddingTop: 2,
+    "& table": {
+      borderCollapse: "collapse",
+      "@media (max-width: 600px)": { width: "100%" },
+    },
+    "& td": { padding: "8px 4px", borderTop: theme.palette.border.faint, overflowWrap: "anywhere" },
+    "& td:last-child": {
+      whiteSpace: "nowrap",
+      "@media (max-width: 600px)": { textAlign: "right" },
+    },
     boxShadow: theme.palette.boxShadow.default,
   },
   date: {
@@ -65,11 +74,11 @@ const NewTagsList = ({showHeaders = true}: {
     <table>
       <tbody>
         {results?.map(tag => <tr key={tag._id}>
-          {tag.user && <td className={classes.user}>
-            <MetaInfo>
+          <td className={classes.user}>
+            {tag.user && <MetaInfo>
               <UsersNameDisplay user={tag.user}/>
-            </MetaInfo>
-          </td>}
+            </MetaInfo>}
+          </td>
           <td>
             <TagsListItem tag={tag}/>
           </td>

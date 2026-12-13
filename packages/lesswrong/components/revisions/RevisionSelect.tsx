@@ -1,3 +1,4 @@
+import { breakpoints } from '@/lib/breakpoints';
 import React, { useCallback, useState } from 'react'
 import { Link } from '../../lib/reactRouterWrapper';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
@@ -12,10 +13,30 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('RevisionSelect', (theme: ThemeType) => ({
+  table: {
+    [breakpoints.down("xs")]: {
+      display: "block",
+      "& tbody": { display: "block" },
+    },
+  },
   revisionRow: {
     ...theme.typography.commentStyle,
     color: theme.palette.grey[600],
-    marginBottom: 6
+    "& td": {
+      paddingTop: 4,
+      paddingBottom: 4,
+      borderBottom: theme.palette.border.faint,
+      overflowWrap: "anywhere",
+    },
+    [breakpoints.down("xs")]: {
+      display: "grid",
+      gridTemplateColumns: "28px 28px minmax(0, 1fr) auto",
+      alignItems: "center",
+      borderBottom: theme.palette.border.faint,
+      padding: "6px 0",
+      "& td": { borderBottom: 0, padding: 0 },
+      "& td:last-child": { gridColumn: "3 / -1" },
+    },
   },
   radio: {
     padding: 4,
@@ -38,16 +59,21 @@ const styles = defineStyles('RevisionSelect', (theme: ThemeType) => ({
   },
   username: {
     color: theme.palette.text.normal,
-    paddingRight: 10,
+    paddingRight: 8,
     paddingLeft: 4
   },
   link: {
     paddingRight: 8,
-    whiteSpace: 'nowrap'
+    [breakpoints.down('xs')]: {
+      textAlign: "right",
+    },
   },
   version: {
     display: "inline-block",
-    width: 50
+    minWidth: 48,
+    marginRight: 8,
+    fontVariantNumeric: "tabular-nums",
+
   }
 }));
 
@@ -72,7 +98,7 @@ const RevisionSelect = ({revisions, getRevisionUrl, onPairSelected, loadMoreProp
   }, [beforeRevisionIndex, afterRevisionIndex, onPairSelected, revisions]);
 
   return <React.Fragment>
-    <table>
+    <table className={classes.table}>
       <tbody>
       {revisions.map((rev,i) => {
         const beforeDisabled = i<=afterRevisionIndex;

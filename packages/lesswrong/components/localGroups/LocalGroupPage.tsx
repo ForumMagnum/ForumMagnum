@@ -168,7 +168,7 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
     display: 'flex',
     justifyContent: 'space-between',
     columnGap: '40px',
-    marginTop: 40,
+    marginTop: 20,
     [breakpoints.down('xs')]: {
       display: 'block'
     },
@@ -177,12 +177,17 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
     flex: 'none',
   },
   externalLinkBtnRow: {
-    marginBottom: 16
+    marginBottom: 8
   },
   externalLinkBtn: {
     textTransform: 'none',
     fontSize: 13,
     paddingLeft: 14,
+    [breakpoints.down('xs')]: {
+      width: "100%",
+      minHeight: 40,
+      justifyContent: "flex-start",
+    },
     boxShadow: 'none',
     '& svg': {
       width: 17,

@@ -12,14 +12,17 @@ import { useStyles } from '@/components/hooks/useStyles';
 const styles = defineStyles('NewLongformReviewForm', (theme: ThemeType) => ({
   text: {
     ...theme.typography.body2,
-    width: 680,
-    margin: "auto",
-    marginBottom: 60,
-    border: theme.palette.border.faint,
-    borderRadius: 5,
-    paddingTop: 10,
-    padding: 30,
-    paddingBottom: 10
+    maxWidth: 680,
+    margin: "16px auto 24px",
+    backgroundColor: theme.palette.panelBackground.default,
+    borderRadius: theme.borderRadius.default,
+    padding: 16,
+    "& h2": {
+      marginTop: 0,
+    },
+    "& ul": {
+      paddingLeft: 20,
+    },
   }
 }));
 
@@ -39,7 +42,7 @@ export const NewLongformReviewForm = () => {
       <p>Write a broader review, as a top-level post. This can cover a wide variety of "review shaped" thoughts, like:</p>
       <ul>
         <li>An in-depth response to a single post.</li>
-        <li>Examine what high level themes seemed sigificant among {REVIEW_YEAR} posts.</li>
+        <li>Examine what high level themes seemed significant among {REVIEW_YEAR} posts.</li>
         <li>What important updates did you make in {REVIEW_YEAR}? How could you have made them faster?</li>
         <li>Any other meta-reflection on LessWrong, or how your thought processes have evolved in the past 2 years.</li>
       </ul>

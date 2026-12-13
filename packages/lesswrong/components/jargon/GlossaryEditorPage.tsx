@@ -63,12 +63,13 @@ export const GlossaryEditorPage = () => {
       enableTotal: false,
     },
     itemsPerPage: 50,
+    skip: !currentUser,
   });
 
   const posts = data?.posts?.results ?? [];
 
   if (!currentUser) {
-    return <SingleColumnSection><ErrorAccessDenied/></SingleColumnSection>;
+    return <ErrorAccessDenied />;
   }
   if (!userCanPassivelyGenerateJargonTerms(currentUser, forumType)) {
     return <SingleColumnSection>

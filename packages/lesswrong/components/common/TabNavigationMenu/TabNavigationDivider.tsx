@@ -9,8 +9,8 @@ const styles = defineStyles("TabNavigationDivider", (theme: ThemeType) => ({
     width: 50,
     borderBottom: theme.palette.border.normal,
     background: `light-dark(transparent,${theme.palette.text.bannerAdOverlay})`,
-    marginBottom: 20,
-    marginLeft: 16 + (iconWidth + 16) - 2,
+    marginBottom: 12,
+    marginLeft: 16 + iconWidth + 16,
     marginTop: 12,
   },
   compressed: {

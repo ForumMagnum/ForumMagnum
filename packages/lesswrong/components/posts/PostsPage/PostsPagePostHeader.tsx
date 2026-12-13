@@ -19,7 +19,7 @@ import PostsPageEventData from "./PostsPageEventData";
 import FooterTagList from "../../tagging/FooterTagList";
 import AddToCalendarButton from "../AddToCalendar/AddToCalendarButton";
 import BookmarkButton from "../BookmarkButton";
-import ForumIcon from "../../common/ForumIcon";
+import CommentIcon from "@/lib/vendor/@material-ui/icons/src/ModeComment";
 import GroupLinks from "../../localGroups/GroupLinks";
 import SharePostButton from "../SharePostButton";
 import AudioToggle from "./AudioToggle";
@@ -29,7 +29,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
-const SECONDARY_SPACING = 20;
+const SECONDARY_SPACING = 16;
 
 const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
   header: {
@@ -40,6 +40,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
     marginBottom: 16,
   },
   headerLeft: {
+    minWidth: 0,
     width: "100%"
   },
   headerVote: {
@@ -70,7 +71,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
     justifyContent: 'space-between',
     alignItems: 'baseline',
     columnGap: SECONDARY_SPACING,
-    rowGap: '10px',
+    rowGap: 8,
     flexWrap: 'wrap',
     [breakpoints.down("sm")]: {
       justifyContent: 'flex-start'
@@ -80,6 +81,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'baseline',
     columnGap: SECONDARY_SPACING,
+    rowGap: 4,
     flexWrap: 'wrap'
   },
   secondaryInfoRight: {
@@ -122,9 +124,11 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
     borderLeft: 'transparent'
   },
   commentIcon: {
-    fontSize: "1.4em",
-    marginRight: 1,
-    transform: "translateY(5px)",
+    width: 18,
+    height: 18,
+    marginRight: 4,
+    verticalAlign: "middle",
+    opacity: 0.7,
   },
   bookmarkButton: {
     marginBottom: -5,
@@ -218,7 +222,7 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
         {!post.shortform &&
           <LWTooltip title={postGetCommentCountStr(post, forumType, commentCount)}>
             <CommentsLink anchor="#comments" className={classes.secondaryInfoLink}>
-              <ForumIcon icon="Comment" className={classes.commentIcon} /> {commentCount}
+              <CommentIcon className={classes.commentIcon} />{commentCount}
             </CommentsLink>
           </LWTooltip>
         }

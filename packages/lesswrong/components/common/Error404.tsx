@@ -6,11 +6,17 @@ import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import { canonicalizePath } from '@/lib/generated/routeManifest';
 import PermanentRedirect from './PermanentRedirect';
 import { useLocation } from '@/lib/routeUtil';
+import { Link } from '../../lib/reactRouterWrapper';
+import SectionTitle from './SectionTitle';
 import qs from 'qs';
 
 const styles = defineStyles('Error404', (theme: ThemeType) => ({
   root: {
-    fontFamily: theme.palette.fonts.serifStack,
+    ...theme.typography.body1,
+    padding: "16px 0",
+    "& a": {
+      color: theme.palette.lwTertiary.main,
+    },
   },
 }));
 
@@ -34,8 +40,8 @@ const Error404 = () => {
   return (
     <SingleColumnSection className={classes.root}>
       <StatusCodeSetter status={404}/>
-      <h2>404 Not Found</h2>
-      <h3>Sorry, we couldn't find what you were looking for.</h3>
+      <SectionTitle title="Page not found" />
+      <p>We couldn’t find that page. Try <Link to="/search">searching</Link> or return to the <Link to="/">front page</Link>.</p>
     </SingleColumnSection>
   );
 };

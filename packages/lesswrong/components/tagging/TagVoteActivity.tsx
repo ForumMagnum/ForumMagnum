@@ -64,6 +64,10 @@ const styles = defineStyles("TagVoteActivity", (theme: ThemeType) => ({
     background: theme.palette.panelBackground.default,
     padding: 12,
     paddingTop: 2,
+    overflowX: "auto",
+    "& table": { width: "100%", borderCollapse: "collapse" },
+    "& td, & th": { padding: "8px 6px", borderTop: theme.palette.border.faint },
+    "& th": { textAlign: "left", whiteSpace: "nowrap" },
     ...theme.typography.commentStyle,
     boxShadow: theme.palette.boxShadow.default,
   }
@@ -136,19 +140,19 @@ const TagVoteActivity = ({showHeaders = true, showNewTags = true, limit = 200, i
     {showNewTags && <NewTagsList />}
     <div className={classes.tagVotingTable}>
       {showHeaders && <h2>Wikitag Voting</h2>}
-      <table>
+      {votes?.length === 0 ? <p>No recent votes.</p> : <table>
         <tbody>
           <tr>
-            <td className={classes.headerCell}> User </td>
-            <td className={classes.headerCell}> Post Title </td>
-            <td className={classes.headerCell}> Wikitag </td>
-            <td className={classes.headerCell}> Pow </td>
-            <td className={classes.headerCell}> When </td>
-            <td className={classes.headerCell}> Vote </td>
+            <th scope="col" className={classes.headerCell}> User </th>
+            <th scope="col" className={classes.headerCell}> Post Title </th>
+            <th scope="col" className={classes.headerCell}> Wikitag </th>
+            <th scope="col" className={classes.headerCell}> Power </th>
+            <th scope="col" className={classes.headerCell}> When </th>
+            <th scope="col" className={classes.headerCell}> Vote </th>
           </tr>
           {votes?.map(vote => <TagVoteActivityRow key={vote._id} vote={vote}/>)}
         </tbody>
-      </table>
+      </table>}
       <LoadMore {...loadMoreProps} />
     </div>
   </SingleColumnSection>

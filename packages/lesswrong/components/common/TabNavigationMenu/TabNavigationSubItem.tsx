@@ -11,7 +11,9 @@ const styles = defineStyles("TabNavigationSubItem", (theme: ThemeType) => ({
   root: {
     ...theme.typography.body2,
     display: "block",
-    paddingBottom: 8,
+    paddingBottom: 4,
+    paddingTop: 4,
+    lineHeight: "20px",
     // padding reflects how large an icon+padding is
     paddingLeft: 16 + iconPadding(theme),
     color: `light-dark(${theme.palette.grey[700]},${theme.palette.text.bannerAdOverlay})`,
@@ -22,6 +24,7 @@ const styles = defineStyles("TabNavigationSubItem", (theme: ThemeType) => ({
     fontSize: "1rem",
     whiteSpace: "nowrap",
     overflow: "hidden",
+    textOverflow: "ellipsis",
     '&:hover': {
       opacity: 0.6
     },

@@ -64,10 +64,7 @@ const styles = defineStyles("TaggingDashboard", (theme: ThemeType) => ({
     maxWidth: SECTION_WIDTH,
     marginLeft: "auto",
     marginRight: "auto",
-    [breakpoints.up('md')]: {
-      width: SECTION_WIDTH // TODO: replace this hacky solution with a more comprehensive refactoring of SingleColumnSection. 
-      // (SingleColumnLayout should probably be replaced by grid-css in Layout.tsx)
-    }
+    width: "100%",
   },
   flagList: {
     marginBottom: 8
@@ -97,22 +94,16 @@ const styles = defineStyles("TaggingDashboard", (theme: ThemeType) => ({
     marginTop: 0,
   },
   navigationLinks: {
-    ...theme.typography.commentStyle,
-    display: "block",
-    paddingBottom: 3,
-    opacity: 1,
-    color: theme.palette.icon.maxIntensity,
-    lineHeight: "0.9em",
-    fontWeight: 300,
-    fontSize: "1.5rem"
-  },
-  navigationLinksDivider: {
-    display: "block",
-    width: "260px",
+    ...theme.typography.body2,
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "8px 20px",
+    padding: "16px 0",
     borderBottom: theme.palette.border.faint,
-    marginRight: "auto",
-    marginBottom: "4px",
-    // paddingBottom: "8px"
+    color: theme.palette.lwTertiary.main,
+    [breakpoints.down("xs")]: {
+      flexDirection: "column",
+    },
   },
   sectionPositioning: {
     paddingBottom: "10px"
@@ -175,12 +166,10 @@ const TaggingDashboard = () => {
   return <div>
     <div className={classes.root}>
       <div className={classes.navigationLinks}>
-        <div className={classes.navigationLinksDivider}/>
-        <p><a href="#Pages_in_need_of_work">{dashboardTagsNameAlt} in Need of Work</a></p>
-        <p><a href="#Newest_tags">Newest Wikitag</a></p>
-        <p><a href="#Tag_voting_activity">Wikitag Voting Activity</a></p>
-        <p><a href="#Tag_activity_feed">Combined {dashboardTagsNameAlt} Activity Feed</a></p>
-        <div className={classes.navigationLinksDivider}/>
+        <a href="#Pages_in_need_of_work">{dashboardTagsNameAlt} in Need of Work</a>
+        <a href="#Newest_tags">Newest Wikitags</a>
+        <a href="#Tag_voting_activity">Wikitag Voting Activity</a>
+        <a href="#Tag_activity_feed">Combined {dashboardTagsNameAlt} Activity Feed</a>
       </div>
       <div id="Pages_in_need_of_work">
         <SectionTitle title={`${dashboardTagsNameAlt} in Need of Work`}>

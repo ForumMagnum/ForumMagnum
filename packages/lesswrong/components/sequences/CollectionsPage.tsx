@@ -45,6 +45,9 @@ const styles = defineStyles('CollectionsPage', (theme: ThemeType) => ({
       marginTop: -50,
       marginLeft: -8,
       marginRight: -8
+    },
+    [breakpoints.down('xs')]: {
+      padding: "66px 8px 16px",
     }
   },
   section: {
@@ -52,6 +55,10 @@ const styles = defineStyles('CollectionsPage', (theme: ThemeType) => ({
     background: theme.palette.background.pageActiveAreaBackground,
     borderRadius: theme.borderRadius.default,
     padding: PADDING,
+    [breakpoints.down('xs')]: {
+      padding: 20,
+      marginBottom: 24,
+    },
     maxWidth: COLLECTION_WIDTH,
     marginLeft: "auto",
     marginRight: "auto",
@@ -80,14 +87,19 @@ const styles = defineStyles('CollectionsPage', (theme: ThemeType) => ({
     textTransform: "uppercase",
     borderTopStyle: "solid",
     borderTopWidth: 4,
-    paddingTop: 10,
+    paddingTop: 12,
+    [breakpoints.down('xs')]: {
+      fontSize: "clamp(24px, 7vw, 32px)",
+      lineHeight: 1.1,
+      textWrap: "balance",
+    },
     lineHeight: 1,
     marginTop: 0,
   },
   description: {
-    marginTop: 30,
-    marginBottom: 25,
-    lineHeight: 1.25,
+    marginTop: 24,
+    marginBottom: 24,
+    lineHeight: 1.45,
     maxWidth: 700,
   },
   tocWrapper: {

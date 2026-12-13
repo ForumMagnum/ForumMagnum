@@ -13,10 +13,10 @@ import { defineStyles } from '../hooks/defineStyles';
 const styles = defineStyles("TagDiscussionPage", (theme: ThemeType) => ({
   title: {
     ...theme.typography.display3,
-    ...theme.typography.commentStyle,
-    marginTop: 0,
-    fontWeight: 600,
-    ...theme.typography.smallCaps,
+    fontSize: "clamp(26px, 5vw, 34px)",
+    lineHeight: 1.2,
+    margin: "20px 0 12px",
+    fontWeight: 400,
   },
   description: {
     marginBottom: 18,
@@ -30,8 +30,7 @@ const TagDiscussionPage = ({slug}: {slug: string}) => {
     <SingleColumnSection>
       { tag && <Link to={tagGetUrl(tag)}><h1 className={classes.title}>{tag.name}</h1></Link>}
       <ContentStyles contentType="comment" className={classes.description}>
-        Discuss the wikitag on this page.
-        Here is the place to ask questions and propose changes.
+        Ask questions or suggest changes to this wikitag.
       </ContentStyles>
       {tag && <TagDiscussionSection
         tag={tag}

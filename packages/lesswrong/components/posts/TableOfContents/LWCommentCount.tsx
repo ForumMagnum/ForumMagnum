@@ -2,7 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import { HOVER_CLASSNAME } from './MultiToCLayout';
 import { CommentsLink } from '../PostsPage/CommentsLink';
-import ForumIcon from "../../common/ForumIcon";
+import CommentIcon from "@/lib/vendor/@material-ui/icons/src/ModeComment";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("LWCommentCount", (theme: ThemeType) => ({
@@ -20,11 +20,10 @@ const styles = defineStyles("LWCommentCount", (theme: ThemeType) => ({
     marginRight: 16,
   },
   commentsIcon: {
-    fontSize: 20,
-    marginRight: 8,
-    color: theme.palette.grey[500],
-    position: 'relative',
-    top: 1
+    width: 18,
+    height: 18,
+    marginRight: 4,
+    opacity: 0.7,
   },
   '@font-face': {
     fontFamily: "ETBookBold",
@@ -61,7 +60,7 @@ export const LWCommentCount = ({answerCount, commentCount, label=true}: {
       {answerCount}
     </CommentsLink>}
     <CommentsLink anchor="#comments" className={classNames(classes.comments, classes.wideClickTarget)}>
-      <ForumIcon icon="Comment" className={classes.commentsIcon} />
+      <CommentIcon className={classes.commentsIcon} />
       {commentCount}
       {typeof answerCount !== 'number' && label && <span className={classNames(classes.commentsLabel, HOVER_CLASSNAME, classes.rowOpacity)}>Comments</span>}
     </CommentsLink>

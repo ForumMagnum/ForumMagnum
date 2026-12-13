@@ -29,7 +29,7 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
   pageContainer: {
     maxWidth: 1200,
     margin: "0 auto",
-    padding: `${theme.spacing.mainLayoutPaddingTop}px 8px`,
+    padding: "24px 8px",
     display: "flex",
     flexDirection: "column",
     [breakpoints.down("xs")]: {
@@ -44,26 +44,35 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
   header: {
     fontFamily: theme.palette.fonts.sansSerifStack,
     textAlign: "left",
+    margin: 0,
   },
   subTitle: {
     ...theme.typography.body1,
     color: theme.palette.grey[600],
     marginBottom: 16,
-    marginTop: -16,
+    marginTop: 8,
   },
   headerRow: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    marginTop: 24,
-    marginBottom: 16,
+    marginTop: 16,
+    marginBottom: 12,
+    minHeight: 36,
+    flexWrap: "wrap",
+    gap: 12,
   },
   toggleGroup: {
     display: "flex",
-    marginRight: 16,
+    gap: 4,
+    flexShrink: 0,
   },
   toggleButton: {
-    padding: "8px 16px",
+    ...theme.typography.body2,
+    whiteSpace: "nowrap",
+    color: theme.palette.text.normal,
+    background: "transparent",
+    padding: "8px 12px",
     cursor: "pointer",
     display: "flex",
     alignItems: "center",
@@ -74,11 +83,13 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
     },
   },
   activeToggle: {
-    fontWeight: "bold",
+    backgroundColor: theme.palette.panelBackground.default,
+    borderColor: theme.palette.grey[500],
+    fontWeight: 600,
   },
   columnsContainer: {
     display: "flex",
-    gap: '4px',
+    gap: 24,
     justifyContent: "space-between",
     [breakpoints.down("md")]: {
       flexDirection: "column",
@@ -86,6 +97,12 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
   },
   column: {
     flex: 1,
+    minWidth: 0,
+    [breakpoints.down("md")]: {
+      width: "100%",
+      maxWidth: 600,
+      margin: "0 auto",
+    },
   },
   // Simplified table styles
   table: {
@@ -93,6 +110,9 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
     maxWidth: 600,
     margin: "0 auto",
     borderCollapse: "collapse",
+    backgroundColor: theme.palette.panelBackground.default,
+    fontVariantNumeric: "tabular-nums",
+    overflowWrap: "anywhere",
     border: `1px solid ${theme.palette.grey[300]}`,
     "& th": {
       fontFamily: theme.palette.fonts.sansSerifStack,
@@ -109,12 +129,15 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
     },
     "& th:nth-child(1), & td:nth-child(1)": {
       width: "10%",
+      whiteSpace: "nowrap",
     },
     "& th:nth-child(2), & td:nth-child(2)": {
       width: "60%",
     },
     "& th:nth-child(3), & td:nth-child(3)": {
       width: "30%",
+      whiteSpace: "nowrap",
+      textAlign: "right",
     },
   },
 }));
@@ -233,11 +256,13 @@ const Leaderboard = () => {
           <div className={classes.column}>
             <div className={classes.headerRow}>
               <h2 className={classes.header}>
-                {timeframe === "allTime" ? "Top Karma Users (All Time)" : "Top Karma Gains (30 Days)"}
+                {timeframe === "allTime" ? "Top Karma Users" : "Top Karma Gains"}
               </h2>
               <div className={classes.toggleGroup}>
                 {["allTime", "30days"].map((period) => (
-                  <div
+                  <button
+                    type="button"
+                    aria-pressed={timeframe === period}
                     key={period}
                     className={classNames(classes.toggleButton, {
                       [classes.activeToggle]: timeframe === period,
@@ -245,7 +270,7 @@ const Leaderboard = () => {
                     onClick={() => setTimeframe(period as "allTime" | "30days")}
                   >
                     {period === "allTime" ? "All Time" : "30 Days"}
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>

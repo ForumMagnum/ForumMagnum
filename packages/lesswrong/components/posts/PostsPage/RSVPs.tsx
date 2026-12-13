@@ -81,7 +81,16 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
   },
   buttons: {
     [breakpoints.down('xs')]: {
-      display: "block"
+      display: "grid",
+      gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+      gap: 6,
+      "& button": {
+        margin: 0,
+        minHeight: 40,
+        textTransform: "none",
+        padding: "6px 2px",
+        fontSize: 13,
+      },
     },
   },
   button: {},

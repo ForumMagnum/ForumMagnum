@@ -111,8 +111,12 @@ const styles = defineStyles('PostsListSettings', (theme: ThemeType) => ({
     padding: "12px 24px 8px 12px",
     borderRadius: theme.borderRadius.default,
     [breakpoints.down('xs')]: {
-      flexDirection: "column",
-      flexWrap: "nowrap",
+      display: "grid",
+      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+      padding: 12,
+      gap: 12,
+      "& > div": { margin: 0 },
+      "& > div:last-child": { order: 2, alignSelf: "center" },
     },
   },
   hidden: {
@@ -126,7 +130,7 @@ const styles = defineStyles('PostsListSettings', (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     [breakpoints.down('xs')]: {
-      marginBottom: 16,
+      marginBottom: 8,
       flex: `1 0 100%`,
       order: 0
     }

@@ -19,8 +19,8 @@ export const styles = defineStyles("MenuItem", theme => ({
     ...(theme.isLW && {
       fontFamily: theme.palette.fonts.sansSerifStack,
       color: theme.palette.grey[800],
-      fontSize: 14.3,
-      lineHeight: "1.1em",
+      fontSize: 14,
+      lineHeight: "20px",
     })
   },
   /* Styles applied to the (normally root) `component` element. May be wrapped by a `container`. */
@@ -34,6 +34,10 @@ export const styles = defineStyles("MenuItem", theme => ({
     paddingTop: 12,
     paddingBottom: 12,
     transition: 'background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
+    '&:focus-visible': {
+      outline: `2px solid ${theme.palette.primary.main}`,
+      outlineOffset: -2,
+    },
     '&:hover': {
       textDecoration: 'none',
       backgroundColor: theme.palette.greyAlpha(0.1),

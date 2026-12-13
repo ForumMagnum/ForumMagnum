@@ -73,6 +73,7 @@ export const sequencesImageScrim = (theme: ThemeType) => ({
 const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
   root: {
     paddingTop: 380,
+    [breakpoints.down('xs')]: { paddingTop: "50vw" },
   },
   deletedText: {
     paddingTop: 20,
@@ -126,11 +127,18 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     },
     "& img": {
       width: "100vw",
+      objectFit: "cover",
+    },
+    [breakpoints.down('xs')]: {
+      height: "50vw",
+      overflow: "hidden",
+      "& img": { height: "50vw" },
     },
   },
   bannerWrapper: {
     position: "relative",
     height: 380,
+    [breakpoints.down('xs')]: { height: "50vw" },
     backgroundColor: theme.palette.panelBackground.sequencesBanner,
   },
   meta: {
@@ -152,7 +160,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     },
     [breakpoints.down('xs')]: {
       marginTop: 8,
-      padding: 8
+      padding: 16
     },
   },
   leftAction: {

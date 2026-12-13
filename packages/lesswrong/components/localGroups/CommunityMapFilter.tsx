@@ -37,6 +37,8 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
     overflow: 'hidden',
   },
   filter: {
+    background: "none",
+    border: 0,
     padding: 8,
     paddingLeft: 10,
     paddingRight: 10,
@@ -77,7 +79,8 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
     [breakpoints.down('sm')]: {
       display: 'inline-block',
       flexGrow: 1,
-      padding: '8px 22px'
+      padding: 0,
+      textAlign: "center"
     }
   },
   actions: {
@@ -159,13 +162,23 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
     }
   },
   mobileFilter: {
+    background: "none",
+    border: 0,
     display: 'none',
     [breakpoints.down('sm')]: {
-      display: 'block'
+      display: 'flex',
+      width: "100%",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 4,
+      fontSize: 12,
+      padding: "8px 4px",
+      color: theme.palette.grey[800],
     },
   },
   mobileFilterActive: {
-    opacity: 0.3
+    opacity: 0.55
   },
   bottomDivider: {
     [breakpoints.down('sm')]: {
@@ -258,7 +271,7 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
         {availableFilters.map((value, i) => {
           const checked = filters.includes(value)
           return (
-            <span
+            <button type="button" aria-pressed={checked}
               className={classNames(classes.filter, {
                 [classes.filterChecked]: checked,
                 [classes.firstFilter]: i === 0,
@@ -274,7 +287,7 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
               >
                 {value}
               </span>
-            </span>
+            </button>
           );
         })}
       </div>
@@ -286,9 +299,10 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
           <span className={classes.desktopFilter}>
             {groupIcon}
           </span>
-          <span className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showGroups})} onClick={toggleGroups}>
+          <button type="button" aria-pressed={showGroups} className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showGroups})} onClick={toggleGroups}>
             {groupIcon}
-          </span>
+            Groups
+          </button>
           <span className={classes.buttonText}>Groups</span>
           <span className={classes.actionContainer}>
             <TooltipSpan title="Create New Group">
@@ -314,9 +328,10 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
           <span className={classes.desktopFilter}>
             {eventIcon}
           </span>
-          <span className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showEvents})} onClick={toggleEvents}>
+          <button type="button" aria-pressed={showEvents} className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showEvents})} onClick={toggleEvents}>
             {eventIcon}
-          </span>
+            Events
+          </button>
           <span className={classes.buttonText}> Events </span>
           <span className={classes.actionContainer}>
             {currentUser && <TooltipSpan title="Create New Event">
@@ -339,9 +354,10 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
           <span className={classes.desktopFilter}>
             {personIcon}
           </span>
-          <span className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showIndividuals})} onClick={toggleIndividuals}>
+          <button type="button" aria-pressed={showIndividuals} className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showIndividuals})} onClick={toggleIndividuals}>
             {personIcon}
-          </span>
+            People
+          </button>
           <span className={classes.buttonText}> Individuals </span>
           <span className={classes.actionContainer}>
             <TooltipSpan title="Add your location to the map">

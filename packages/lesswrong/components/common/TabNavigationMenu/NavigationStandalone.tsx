@@ -1,12 +1,11 @@
 import React from 'react';
 import { useLocation } from '../../../lib/routeUtil';
 import classNames from 'classnames';
-import TabNavigationMenu, { TAB_NAVIGATION_MENU_WIDTH } from './TabNavigationMenu';
+import TabNavigationMenu, { TAB_NAVIGATION_MENU_WIDTH, TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH } from './TabNavigationMenu';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getCommunityPath } from '@/lib/pathConstants';
 import { breakpoints } from '@/lib/breakpoints';
 
-const ICON_ONLY_NAVIGATION_WIDTH = 64;
 export const ICON_ONLY_NAVIGATION_BREAKPOINT = 1424;
 
 const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
@@ -18,7 +17,7 @@ const styles = defineStyles("NavigationStandalone", (theme: ThemeType) => ({
   },
   iconOnlySidebar: {
     [`@media (max-width: ${ICON_ONLY_NAVIGATION_BREAKPOINT}px)`]: {
-      width: ICON_ONLY_NAVIGATION_WIDTH,
+      width: TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH,
     },
   },
   navSidebarTransparent: {

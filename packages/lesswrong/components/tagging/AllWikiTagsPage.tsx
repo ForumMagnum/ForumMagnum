@@ -30,19 +30,16 @@ const styles = defineStyles("AllWikiTagsPage", (theme: ThemeType) => ({
     marginBottom: 20,
     display: "flex",
     flexDirection: "column",
-    gap: "32px",
+    gap: "16px",
   },
   titleSection: {
     display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
     flexShrink: 0,
   },
-  addTagSection: {
-    position: 'absolute',
-    top: 78,
-    right: 20,
-  },
+
   addTagButton: {
     marginBottom: -10,
     display: 'flex',
@@ -57,8 +54,10 @@ const styles = defineStyles("AllWikiTagsPage", (theme: ThemeType) => ({
     }
   },
   titleClass: {
-    fontSize: "4rem",
-    fontWeight: 300,
+    ...theme.typography.display3,
+    fontSize: "clamp(30px, 5vw, 40px)",
+    fontWeight: 400,
+    marginTop: 16,
     marginBottom: 0,
   },
   searchContainer: {
@@ -115,10 +114,12 @@ const styles = defineStyles("AllWikiTagsPage", (theme: ThemeType) => ({
       borderStyle: "none",
       boxShadow: "none",
       backgroundColor: theme.palette.panelBackground.default,
-      fontSize: '1.4rem',
+      fontSize: 16,
       "-webkit-appearance": "none",
       cursor: "text",
-      borderRadius: 12,
+      borderRadius: 4,
+      border: theme.palette.border.commentBorder,
+      "&:focus": { outline: `1px solid ${theme.palette.primary.main}` },
     },
   },
   searchIcon: {
@@ -336,13 +337,11 @@ const AllWikiTagsPage = () => {
   return (
     <AnalyticsContext pageContext="allWikiTagsPage">
       <div>
-        <div className={classes.addTagSection}>
-          <NewWikiTagButton />
-        </div>
         <div className={classes.root}>
           <div className={classes.topSection}>
             <div className={classes.titleSection}>
-              <div className={classes.titleClass}>Concepts</div>
+              <h1 className={classes.titleClass}>Concepts</h1>
+              <NewWikiTagButton />
             </div>
 
             <div className={classes.searchContainer}>
@@ -355,7 +354,7 @@ const AllWikiTagsPage = () => {
                   <Configure hitsPerPage={200} />
                   <SearchIcon className={classes.searchIcon} />
                   <SearchBox 
-                    translations={{ placeholder: 'What would you like to read about?' }}
+                    translations={{ placeholder: 'Search concepts' }}
                   />
                 </div>
                 {isArbitalRedirect && showArbitalRedirectNotice && (

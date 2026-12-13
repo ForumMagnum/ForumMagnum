@@ -45,7 +45,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     marginBottom: 96,
     [breakpoints.down('xs')]: {
       paddingTop: 16,
-      marginBottom: 38
+      marginBottom: 32
     },
   },
   rootWithAudioPlayer: {
@@ -62,7 +62,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   authorAndSecondaryInfo: {
     display: 'flex',
     alignItems: 'baseline',
-    columnGap: 20,
+    columnGap: 16,
     ...theme.typography.commentStyle,
     fontSize: 16,
     flexWrap: 'wrap',
@@ -121,7 +121,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
       position: 'relative',
       justifyContent: 'flex-end',
       marginLeft: 8,
-      marginRight: -64,
+      marginRight: 0,
     },
     [breakpoints.down('xs')]: {
       justifyContent: 'flex-start',
@@ -140,6 +140,8 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     justifyContent: 'space-between'
   },
   title: {
+    minWidth: 0,
+    overflowWrap: "anywhere",
     [breakpoints.down('sm')]: {
       marginBottom: 10
     }
@@ -159,6 +161,8 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   },
   mobileButtons: {
     display: 'flex',
+    flexWrap: 'wrap',
+    rowGap: 8,
     alignItems: 'center',
     [breakpoints.up('sm')]: {
       display: 'none'
@@ -173,7 +177,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     },
   },
   readTime: {
-    marginRight: 20,
+    marginRight: 16,
   },
   bestOfLessWrong: {
     ...titleStyles(theme),

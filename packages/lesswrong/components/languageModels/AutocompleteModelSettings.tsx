@@ -1,5 +1,6 @@
 "use client";
 
+import { breakpoints } from '@/lib/breakpoints';
 import React, { useState, useEffect, useMemo } from "react";
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { useCurrentUser } from "../common/withUser";
@@ -65,7 +66,7 @@ const styles = defineStyles("AutocompleteModelSettings", (theme: ThemeType) => (
   content: {
     marginLeft: 16,
     flex: 1,
-    width: "400px",
+    minWidth: 0,
   },
   button: {
     marginTop: 16,
@@ -112,21 +113,44 @@ const styles = defineStyles("AutocompleteModelSettings", (theme: ThemeType) => (
     borderRadius: 4,
   },
   authorHeader: {
-    display: "flex",
-    justifyContent: "space-between",
+    display: "grid",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
     alignItems: "center",
-    padding: 8,
-    backgroundColor: theme.palette.grey[100],
+    gap: 16,
+    padding: 12,
+    backgroundColor: theme.palette.panelBackground.default,
+    borderRadius: 4,
+    [breakpoints.down("xs")]: {
+      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+      rowGap: 8,
+    },
+  },
+  authorToggle: {
+    ...theme.typography.body2,
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    textAlign: "left",
     cursor: "pointer",
+    color: theme.palette.text.normal,
+    overflowWrap: "anywhere",
+    background: "none",
+    border: "none",
+    padding: 0,
+    fontWeight: 600,
+    [breakpoints.down("xs")]: {
+      gridColumn: "1 / -1",
+    },
   },
   authorContent: {
     padding: 16,
   },
   sliderContainer: {
-    marginBottom: 16,
-  },
-  sliderLabel: {
-    marginBottom: 8,
+    "& input": {
+      width: "100%",
+      margin: 0,
+      accentColor: theme.palette.primary.main,
+    },
   },
   postItem: {
     display: "flex",
@@ -134,6 +158,9 @@ const styles = defineStyles("AutocompleteModelSettings", (theme: ThemeType) => (
     marginBottom: 8,
   },
   tokenCount: {
+    ...theme.typography.body2,
+    gap: 4,
+    flexWrap: "wrap",
     display: "flex",
     justifyContent: "space-between",
     marginBottom: 8,
@@ -301,16 +328,17 @@ const AuthorSection = ({
   return (
     <div className={classes.authorSection}>
       <div className={classes.authorHeader}>
-        <div onClick={() => setExpanded(!expanded)}>
+        <button type="button" className={classes.authorToggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? <ForumIcon icon="ExpandLess" /> : <ForumIcon icon="ExpandMore" />}
-          <h4>{author.name}</h4>
-        </div>
+          {author.name}
+        </button>
         <div className={classes.sliderContainer}>
           <div className={classes.tokenCount}>
-            <span>Posts Tokens:</span>
+            <span>Post tokens</span>
             <span>{Math.round(postsTokens)}</span>
           </div>
           <input
+            aria-label={`Post tokens for ${author.name}`}
             type="range"
             min="0"
             max={MAX_AUTHOR_TOKENS}
@@ -320,13 +348,14 @@ const AuthorSection = ({
         </div>
         <div className={classes.sliderContainer}>
           <div className={classes.tokenCount}>
-            <span>Comments Tokens:</span>
+            <span>Comment tokens</span>
             <span>{Math.round(commentsTokens)}</span>
           </div>
           <input
             type="range"
             min="0"
             max={MAX_AUTHOR_TOKENS}
+            aria-label={`Comment tokens for ${author.name}`}
             value={commentsTokens}
             onChange={(e) => handleTokenChange("comments", Number(e.target.value))}
           />

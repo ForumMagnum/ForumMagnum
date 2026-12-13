@@ -11,7 +11,7 @@ const styles = defineStyles("LoginPage", (theme: ThemeType) => ({
     display: "flex",
     justifyContent: "center",
     alignItems: "flex-start",
-    height: "100vh",
+    padding: "32px 0",
   },
 }));
 

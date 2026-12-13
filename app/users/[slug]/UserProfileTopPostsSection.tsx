@@ -134,6 +134,11 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
   topPostTitle: {
     fontSize: 44,
     lineHeight: 1.1,
+    "@media (max-width: 750px)": {
+      fontSize: 30,
+      lineHeight: 1.12,
+      letterSpacing: 0,
+    },
   },
   postSummaryWrapper: {
     flex: "1 1 0",
@@ -183,6 +188,8 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
     },
     "@media (max-width: 750px)": {
       maxHeight: "none",
+      fontSize: 16,
+      lineHeight: 1.42,
       display: "-webkit-box",
       WebkitBoxOrient: "vertical",
       WebkitLineClamp: 4,

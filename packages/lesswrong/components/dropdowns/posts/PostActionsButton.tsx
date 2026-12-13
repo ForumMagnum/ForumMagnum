@@ -37,17 +37,19 @@ interface PostActionsComponentProps {
   postMetaInfo?: FeedPostMetaInfo;
 }
 
-const PostActionsButton = ({post, vertical, popperGap, autoPlace, flip, includeBookmark=true, onSeeLess, isSeeLessMode, className, iconClassName, ActionsComponent, postMetaInfo}: {
+const PostActionsButton = ({post, vertical, popperGap, autoPlace, placement, flip, includeBookmark=true, onSeeLess, isSeeLessMode, className, iconClassName, renderTrigger, ActionsComponent, postMetaInfo}: {
   post: PostsList|SunshinePostsList,
   vertical?: boolean,
   popperGap?: number,
   autoPlace?: boolean,
+  placement?: PopperPlacementType,
   flip?: boolean,
   includeBookmark?: boolean,
   onSeeLess?: () => void;
   isSeeLessMode?: boolean;
   className?: string,
   iconClassName?: string,
+  renderTrigger?: (open: boolean, toggle: () => void) => React.ReactNode,
   ActionsComponent?: React.ComponentType<PostActionsComponentProps>,
   postMetaInfo?: FeedPostMetaInfo,
 }) => {
@@ -60,16 +62,20 @@ const PostActionsButton = ({post, vertical, popperGap, autoPlace, flip, includeB
   // interaction
   const isDesktopWatched = useIsAboveBreakpoint('xl');
 
-  const popperPlacement: PopperPlacementType = isDesktopWatched || !autoPlace
-    ? 'right-start'
-    : 'left-start';
+  const popperPlacement: PopperPlacementType = placement ?? (isDesktopWatched || !autoPlace ? 'right-start' : 'left-start');
   let gapStyle: CSSProperties | undefined
   if (popperGap) {
-    switch (popperPlacement) {
-      case 'right-start':
+    switch (popperPlacement.split('-')[0]) {
+      case 'top':
+        gapStyle = {marginBottom: popperGap}
+        break;
+      case 'bottom':
+        gapStyle = {marginTop: popperGap}
+        break;
+      case 'right':
         gapStyle = {marginLeft: popperGap}
         break;
-      case 'left-start':
+      case 'left':
         gapStyle = {marginRight: popperGap}
         break;
     }
@@ -80,17 +86,20 @@ const PostActionsButton = ({post, vertical, popperGap, autoPlace, flip, includeB
     setIsOpen(open);
   }
 
+  const toggle = () => handleSetOpen(!isOpen);
   const Icon = vertical ? MoreVertIcon : MoreHorizIcon
   const MenuComponent = ActionsComponent ?? PostActions;
   return <div className={classNames(classes.root, className)}>
     <div ref={anchorEl}>
-      <Icon className={classNames(classes.icon, iconClassName)} onClick={(ev: React.MouseEvent) => handleSetOpen(!isOpen)}/>
+      {renderTrigger
+        ? renderTrigger(isOpen, toggle)
+        : <Icon className={classNames(classes.icon, iconClassName)} onClick={toggle}/>}
     </div>
     <PopperCard
       open={isOpen}
       anchorEl={anchorEl.current}
       placement={popperPlacement}
-      allowOverflow
+      allowOverflow={!placement}
       flip={flip}
       style={gapStyle}
     >

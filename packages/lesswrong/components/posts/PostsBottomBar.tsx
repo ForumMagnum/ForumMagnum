@@ -1,22 +1,19 @@
 import React from 'react';
-import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
-import ForumIcon from '../common/ForumIcon';
 import { AnalyticsContext, useTracking } from '@/lib/analyticsEvents';
 import LWTooltip from '../common/LWTooltip';
 import Headroom from '@/lib/react-headroom';
 import PostActionsButton from '../dropdowns/posts/PostActionsButton';
 import { usePostsPageContext } from './PostsPage/PostsPageContext';
-import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
-import isNumber from 'lodash/isNumber';
 import { NARRATION_PLAYER_DOCKED_CLASS } from '../narration/narrationPlayerLayout';
 import { breakpoints } from '@/lib/breakpoints';
+
+export const POSTS_BOTTOM_BAR_HEIGHT = 44;
 
 /**
  * A custom property that's 1 on the body while the bottom bar is on screen,
  * and otherwise unset. Something that sits on top of the bottom bar uses it to
- * move up and down as the bar slides in and out. (The bar's height is
- * `--header-height`.)
+ * move up and down as the bar slides in and out.
  */
 export const POSTS_BOTTOM_BAR_SHOWN_PROPERTY = "--posts-bottom-bar-shown";
 
@@ -57,81 +54,60 @@ const styles = defineStyles("PostsBottomBar", (theme: ThemeType) => ({
     },
   },
   root: {
-    height: "var(--header-height)",
-    opacity: 0.95,
+    display: 'grid',
+    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    boxShadow: `0 -2px 8px ${theme.palette.greyAlpha(0.1)}`,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-around',
+    boxShadow: `0 -0.5px 0 ${theme.palette.greyAlpha(0.16)}`,
+    color: theme.palette.text.normal,
     [breakpoints.up('sm')]: {
       display: 'none',
+    },
+    [`body.${NARRATION_PLAYER_DOCKED_CLASS} &`]: {
+      boxShadow: 'none',
     },
     '@media print': {
       display: 'none',
     },
-    // The narration player sits on top of the bar, as part of the same panel.
-    // The bar's shadow would draw a line between them, and the player isn't
-    // see-through, because it has text in it.
-    [`body.${NARRATION_PLAYER_DOCKED_CLASS} &`]: {
-      boxShadow: 'none',
-      opacity: 1,
-    },
   },
   button: {
     display: 'flex',
-    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: '4px 10px',
+    gap: 5,
+    width: '100%',
+    height: POSTS_BOTTOM_BAR_HEIGHT,
+    padding: 0,
+    border: 0,
+    background: 'none',
+    color: 'inherit',
     cursor: 'pointer',
-    borderRadius: 4,
-    transition: 'background-color 0.2s ease-in-out',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200],
+    '& svg': {
+      width: 23,
+      height: 23,
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: 1.85,
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
+    },
+    '&:focus-visible': {
+      outline: '2px solid currentColor',
+      outlineOffset: -3,
     },
   },
-  icon: {
-    width: 28,
-    height: 28,
-    color: theme.palette.grey[400],
-  },
-  backArrow: {
-    transform: 'rotate(180deg)',
-  },
-  upArrow: {
-    transform: 'rotate(-90deg)',
-  },
-  commentsButton: {
-    position: 'relative',
-    top: 2,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  commentIcon: {
-    width: 34,
-    height: 34,
-    color: theme.palette.grey[400],
+  comments: {
+    '& svg': {
+      width: 21,
+      height: 21,
+      transform: 'translateY(1px)',
+    },
   },
   commentCount: {
-    position: 'absolute',
-    right: '50%',
-    top: '40%',
-    transform: 'translate(50%, -50%)',
-    color: theme.palette.text.alwaysWhite,
+    fontFamily: theme.typography.fontFamily,
+    fontSize: 15,
+    lineHeight: 1,
     fontVariantNumeric: 'lining-nums',
-    ...theme.typography.commentStyle,
-    fontSize: 16,
-  },
-  actionsButton: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionsIcon: {
-    fontSize: 36,
-    color: theme.palette.grey[400],
+    color: theme.palette.text.slightlyDim2,
   },
 }));
 
@@ -165,42 +141,53 @@ const PostsBottomBar = () => {
         disableInlineStyles
         downTolerance={1}
         upTolerance={1}
-        height={56}
+        height={POSTS_BOTTOM_BAR_HEIGHT}
         className={classes.headroom}
         pinStart={-999999} // In contrast to the header where we want to switch postion from fixed to relative, doing this for the bottom bar would make it disappear since it is no longer fixed to the viewport. -999999 prevents this.
       >
-        <div className={classes.root}>
+        <nav className={classes.root} aria-label="Post navigation">
           <LWTooltip title="Back" placement="top" disabledOnMobile>
-            <div className={classes.button} onClick={handleBackClick}>
-              <ForumIcon icon="ArrowForward" className={classNames(classes.icon, classes.backArrow)} />
-            </div>
+            <button type="button" className={classes.button} aria-label="Back" onClick={handleBackClick}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 12h-17m7.2-7.2L3.5 12l7.2 7.2" />
+              </svg>
+            </button>
           </LWTooltip>
-
           <LWTooltip title="Scroll to top" placement="top" disabledOnMobile>
-            <div className={classes.button} onClick={handleScrollToTop}>
-              <ForumIcon icon="ArrowForward" className={classNames(classes.icon, classes.upArrow)} />
-            </div>
+            <button type="button" className={classes.button} aria-label="Scroll to top" onClick={handleScrollToTop}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 3.5h16M12 21V8m-6 6 6-6 6 6" />
+              </svg>
+            </button>
           </LWTooltip>
-
           <LWTooltip title="Comments" placement="top" disabledOnMobile>
-            <div className={classes.button} onClick={handleCommentsClick}>
-              <div className={classes.commentsButton}>
-                <CommentIcon className={classes.commentIcon} />
-                {isNumber(post?.commentCount) && (
-                  <div className={classes.commentCount}>
-                    {post.commentCount}
-                  </div>
-                )}
-              </div>
-            </div>
+            <button
+              type="button"
+              className={`${classes.button} ${classes.comments}`}
+              aria-label={post?.commentCount == null ? 'Comments' : `Comments (${post.commentCount})`}
+              onClick={handleCommentsClick}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3.5h12a3.7 3.7 0 0 1 3.7 3.7v7.1A3.7 3.7 0 0 1 18 18h-1v3.5L12 18H6a3.7 3.7 0 0 1-3.7-3.7V7.2A3.7 3.7 0 0 1 6 3.5Z" />
+              </svg>
+              {post?.commentCount != null && <span className={classes.commentCount}>{post.commentCount}</span>}
+            </button>
           </LWTooltip>
-
           {post && (
-            <div className={classes.actionsButton}>
-              <PostActionsButton post={post} flip={true} autoPlace={true} iconClassName={classes.actionsIcon} />
-            </div>
+            <PostActionsButton post={post} placement="top-end" renderTrigger={(open, toggle) => (
+              <button type="button" className={classes.button} aria-label="More post actions" aria-expanded={open} onClick={toggle}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.5" />
+                  <g stroke="none" fill="currentColor">
+                    <circle cx="7.4" cy="12" r="1.22" />
+                    <circle cx="12" cy="12" r="1.22" />
+                    <circle cx="16.6" cy="12" r="1.22" />
+                  </g>
+                </svg>
+              </button>
+            )} />
           )}
-        </div>
+        </nav>
       </Headroom>
     </AnalyticsContext>
   );

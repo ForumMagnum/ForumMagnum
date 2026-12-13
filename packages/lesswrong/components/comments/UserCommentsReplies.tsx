@@ -37,7 +37,16 @@ const UsersProfileMultiQuery = gql(`
 `);
 
 const styles = defineStyles("UserCommentsReplies", (theme: ThemeType) =>  ({
+  title: {
+    "&&": {
+      fontSize: 24,
+      lineHeight: 1.2,
+    },
+  },
   root: {
+    "& .comments-node": {
+      border: "none",
+    },
     [breakpoints.up('sm')]: {
       marginRight: 32,
     }
@@ -81,7 +90,7 @@ const UserCommentsReplies = ({slug}: {
 
   return (
     <SingleColumnSection>
-      <SectionTitle title={`All of ${user.displayName}'s Comments + Replies`}/>
+      <SectionTitle titleClassName={classes.title} title={`All of ${user.displayName}'s Comments + Replies`}/>
       <div className={classes.root}>
         {results.map(comment =>
           <div key={comment._id}>

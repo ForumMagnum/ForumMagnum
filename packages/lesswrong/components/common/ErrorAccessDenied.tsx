@@ -8,8 +8,24 @@ import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 
 const styles = defineStyles("ErrorAccessDenied", (theme: ThemeType) => ({
-  root: {},
+  root: {
+    padding: "24px 16px 4px",
+    textAlign: "center",
+  },
+  login: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+  },
 }));
+
+export const LoginPrompt = ({children}: {children: React.ReactNode}) => {
+  const classes = useStyles(styles);
+  return <SingleColumnSection className={classes.login}>
+    <Typography variant="body1" className={classes.root}>{children}</Typography>
+    <LoginForm />
+  </SingleColumnSection>
+}
 
 /**
  * Show a simple "you don't have access" message if the user is logged in,
@@ -41,12 +57,7 @@ const ErrorAccessDenied = ({explanation, skipLoginPrompt}: {
   } else {
     return <>
       <StatusCodeSetter status={401}/>
-      <SingleColumnSection>
-        <Typography variant='body1' className={classes.root}>
-          Please log in to access this page.
-        </Typography>
-        <LoginForm startingState='login'/>
-      </SingleColumnSection>
+      <LoginPrompt>Please log in to access this page.</LoginPrompt>
     </>
   }
 }
