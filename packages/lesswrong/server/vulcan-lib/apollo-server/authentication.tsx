@@ -84,6 +84,10 @@ function validateUsername(username: string): {validUsername: true} | {validUsern
   if (username.trim() !== username) {
     return { validUsername: false, reason: "Your username can't start or end with whitespace" };
   }
+  // Usernames are public, and people do type their email address here
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(username)) {
+    return { validUsername: false, reason: "Your username is shown publicly, so it can't be an email address" };
+  }
   for (let i=0; i<username.length-1; i++) {
     if (username.substring(i, i+2).trim() === '') {
       return { validUsername: false, reason: "Your username can't contain consecutive whitespace characters" };
