@@ -10,6 +10,9 @@ import AdminMetadata from "./AdminMetadata";
 import Loading from "../vulcan-core/Loading";
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
+import { useForumType } from '../hooks/useForumType';
+import { lessWrongCommunityContentSetting } from '@/lib/instanceSettings';
+import OsaiAdminHome from '../osai/OsaiAdminHome';
 
 const styles = defineStyles("AdminHome", (theme: ThemeType) => ({
   adminHomeOrModerationLogPage: {
@@ -42,12 +45,14 @@ const AdminHome = () => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const {refreshDbSettings, isRefreshingDbSettings} = useRefreshDbSettings();
+  const { forumType } = useForumType();
   
   if (!userIsAdmin(currentUser)) {
     return <SingleColumnSection>
       <p>Sorry, you do not have permission to do this at this time.</p>
     </SingleColumnSection>
   }
+  if (!lessWrongCommunityContentSetting.get(forumType)) return <OsaiAdminHome />;
   
   return <SingleColumnSection>
     <div className={classes.adminHomeOrModerationLogPage}>
