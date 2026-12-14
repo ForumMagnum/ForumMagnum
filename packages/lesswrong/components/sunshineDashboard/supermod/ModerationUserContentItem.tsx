@@ -103,6 +103,10 @@ const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => (
     backgroundColor: theme.palette.primary.light,
     color: theme.palette.primary.dark,
   },
+  coauthored: {
+    backgroundColor: theme.palette.grey[200],
+    color: theme.palette.grey[700],
+  },
   rejectedStatus: {
     backgroundColor: theme.palette.error.light,
     color: theme.palette.error.dark,
@@ -204,6 +208,7 @@ const isPost = (item: ContentItem): item is SunshinePostsList => {
 const ModerationUserContentItem = ({
   item,
   isFocused,
+  isCoauthored,
   isRunningLlmCheck,
   onOpen,
   onReject,
@@ -212,6 +217,7 @@ const ModerationUserContentItem = ({
 }: {
   item: ContentItem;
   isFocused: boolean;
+  isCoauthored: boolean;
   isRunningLlmCheck: boolean;
   onOpen: () => void;
   /** Selects this item and opens the sidebar's reject composer for it. */
@@ -303,6 +309,12 @@ const ModerationUserContentItem = ({
         )}
         <div className={classes.text}>{truncatedText}</div>
       </div>
+
+      {isCoauthored && (
+        <div className={classNames(classes.status, classes.coauthored)}>
+          Coauthor
+        </div>
+      )}
 
       {appealStatus && (
         <div className={classNames(classes.status, classes.appealStatus)}>

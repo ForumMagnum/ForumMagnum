@@ -35,9 +35,9 @@ const ApproveCurrentContentOnlyMutation = gql(`
   }
 `);
 
-function getMostRecentUnapprovedContent(posts: SunshinePostsList[], comments: CommentsListWithParentMetadata[]) {
+function getMostRecentUnapprovedContent(userId: string, posts: SunshinePostsList[], comments: CommentsListWithParentMetadata[]) {
   const unapprovedContent = [
-    ...posts.filter(post => isAwaitingReview(post, 'Posts')).map(post => ({ _id: post._id, postedAt: post.postedAt, collectionName: 'Posts' as const })),
+    ...posts.filter(post => post.userId === userId && isAwaitingReview(post, 'Posts')).map(post => ({ _id: post._id, postedAt: post.postedAt, collectionName: 'Posts' as const })),
     ...comments.filter(comment => isAwaitingReview(comment, 'Comments')).map(comment => ({ _id: comment._id, postedAt: comment.postedAt, collectionName: 'Comments' as const }))
   ];
 
@@ -196,7 +196,7 @@ export function useModerationUserActions({
     if (!selectedUser) return;
     
     // Find the most recent unapproved post or comment
-    const mostRecentUnapproved = getMostRecentUnapprovedContent(posts, comments);
+    const mostRecentUnapproved = getMostRecentUnapprovedContent(selectedUser._id, posts, comments);
     if (!mostRecentUnapproved) {
       alert('No unapproved content found for this user');
       return;
@@ -242,7 +242,7 @@ export function useModerationUserActions({
   const handleRejectContentAndRemove = useCallback(() => {
     if (!selectedUser) return;
     
-    const mostRecentUnapproved = getMostRecentUnapprovedContent(posts, comments);
+    const mostRecentUnapproved = getMostRecentUnapprovedContent(selectedUser._id, posts, comments);
     if (!mostRecentUnapproved) {
       alert('No unapproved content found for this user');
       return;

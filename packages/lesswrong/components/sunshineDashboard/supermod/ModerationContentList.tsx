@@ -45,6 +45,7 @@ const styles = defineStyles('ModerationContentList', (theme: ThemeType) => ({
 }));
 
 const ModerationContentList = ({
+  userId,
   items,
   title,
   focusedItemId,
@@ -52,6 +53,7 @@ const ModerationContentList = ({
   appealStatusByContentId,
   dispatch,
 }: {
+  userId: string;
   items: ModerationContentItem[];
   title: string;
   focusedItemId: string | null;
@@ -87,6 +89,7 @@ const ModerationContentList = ({
                 key={item._id}
                 item={item}
                 isFocused={item._id === focusedItemId}
+                isCoauthored={item.userId !== userId}
                 isRunningLlmCheck={item._id === runningLlmCheckId}
                 onOpen={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx })}
                 onReject={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx, sidebarTab: 'reject' })}

@@ -394,6 +394,8 @@ function filterSettingsToParams(filterSettings: FilterSettings, terms: PostsView
   };
 }
 
+const authoredOrCoauthoredBy = (userId: string | undefined) => [{userId}, {coauthorUserIds: userId}];
+
 // Define standalone view functions
 function userPosts(terms: PostsViewTerms) {
   const sortOverride = terms.sortedBy ? {} : {sort: {postedAt: -1}}
@@ -410,7 +412,7 @@ function userPosts(terms: PostsViewTerms) {
       hiddenRelatedQuestion: viewFieldAllowAny,
       shortform: viewFieldAllowAny,
       groupId: null, // TODO: fix vulcan so it doesn't do deep merges on viewFieldAllowAny
-      $or: [{userId: terms.userId}, {coauthorUserIds: terms.userId}],
+      $or: authoredOrCoauthoredBy(terms.userId),
       rejected: null,
       ...filter,
     },
@@ -640,9 +642,8 @@ function drafts(terms: PostsViewTerms) {
     selector: {
       userId: viewFieldAllowAny,
       $or: [
-        {userId: terms.userId},
+        ...authoredOrCoauthoredBy(terms.userId),
         {shareWithUsers: terms.userId},
-        {coauthorUserIds: terms.userId},
       ],
       // Include rejected drafts, and scheduled posts (which wouldn't otherwise
       // show up in any list). Drafts can also have isFuture set if they were
@@ -1091,17 +1092,20 @@ function sunshineNewUsersPosts(terms: PostsViewTerms) {
   return {
     selector: {
       status: null, // allow sunshines to see posts marked as spam
-      userId: terms.userId,
+      userId: viewFieldAllowAny,
       authorIsUnreviewed: null,
       groupId: null,
       rejected: null,
       // Override default view's draft: false to allow viewing redrafted posts
       draft: viewFieldAllowAny,
       unlisted: viewFieldAllowAny,
-      $or: [
-        { wasEverUndrafted: true },
-        { draft: false }
-      ]
+      $and: [
+        { $or: authoredOrCoauthoredBy(terms.userId) },
+        { $or: [
+          { wasEverUndrafted: true },
+          { draft: false }
+        ] },
+      ],
     },
     options: {
       sort: {
@@ -1133,10 +1137,7 @@ function sunshineCuratedSuggestions(terms: PostsViewTerms) {
 function hasEverDialogued(terms: PostsViewTerms) {
   return {
     selector: {
-      $or: [
-        {userId: terms.userId},
-        {coauthorUserIds: terms.userId}
-      ],
+      $or: authoredOrCoauthoredBy(terms.userId),
       collabEditorDialogue: true,
     },
   }

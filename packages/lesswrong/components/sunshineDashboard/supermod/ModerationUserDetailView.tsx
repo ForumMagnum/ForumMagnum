@@ -250,6 +250,7 @@ const ModerationUserDetailView = ({
         <ModerationPanelDivider panelWidth={userColumnWidth} resizes="previous" />
         <div className={classes.contentListColumn}>
           <ModerationContentList
+            userId={user._id}
             items={allContent}
             title="Content"
             focusedItemId={allContent[focusedContentIndex]?._id ?? null}
