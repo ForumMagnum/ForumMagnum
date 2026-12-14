@@ -102,16 +102,19 @@ function createMockReport(id: string): UnclaimedReportsList {
   };
 }
 
-type QueueTabFields = 'reports' | 'tags' | 'focusedReportId' | 'focusedTagId';
+type DefaultedFields = 'reports' | 'tags' | 'focusedReportId' | 'focusedTagId' | 'userSort';
 
-function createState(state: Omit<InboxState, 'loadedUserIds' | 'loadedPostIds' | QueueTabFields> & Partial<Pick<InboxState, QueueTabFields>>): InboxState {
+function createState(state: Omit<InboxState, 'loadedUserIds' | 'loadedPostIds' | 'loadedRejectedContentCounts' | DefaultedFields> & Partial<Pick<InboxState, DefaultedFields>>): InboxState {
+  const loadedUsers = [...state.users, ...state.undoQueue.map(item => item.user), ...state.history.map(item => item.user)];
   return {
     reports: [],
     tags: [],
     focusedReportId: null,
     focusedTagId: null,
+    userSort: 'reviewQueue',
     ...state,
-    loadedUserIds: [...new Set([...state.users, ...state.undoQueue.map(item => item.user), ...state.history.map(item => item.user)].map(user => user._id))],
+    loadedUserIds: [...new Set(loadedUsers.map(user => user._id))],
+    loadedRejectedContentCounts: Object.fromEntries(loadedUsers.map(user => [user._id, user.rejectedContentCount ?? 0])),
     loadedPostIds: [...new Set([...state.posts, ...state.classifiedPosts].map(post => post._id))],
   };
 }

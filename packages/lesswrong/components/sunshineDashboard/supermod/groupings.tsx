@@ -33,15 +33,19 @@ export function getUserReviewGroup(user: SunshineUsersList): ReviewGroup {
   return user.reviewGroup ?? 'unknown';
 }
 
-export function getDisplayedReasonForGroupAssignment(user: SunshineUsersList): React.ReactNode {
+export function getGroupAssignmentActionType(user: SunshineUsersList): ModeratorActionType | undefined {
   const reviewGroup = getUserReviewGroup(user);
   const { fresh } = partitionModeratorActions(user);
-  const actionForGroup = fresh.find(action => getModeratorActionGroup(action.type) === reviewGroup);
-  if (!actionForGroup) {
+  return fresh.find(action => getModeratorActionGroup(action.type) === reviewGroup)?.type;
+}
+
+export function getDisplayedReasonForGroupAssignment(user: SunshineUsersList): React.ReactNode {
+  const actionType = getGroupAssignmentActionType(user);
+  if (!actionType) {
     return undefined;
   }
 
-  return getPrimaryDisplayedModeratorAction(actionForGroup.type);
+  return getPrimaryDisplayedModeratorAction(actionType);
 }
 
 const styles = defineStyles('BadgeIcon', (theme: ThemeType) => ({
