@@ -134,7 +134,6 @@ const TeamInboxDoneQuery = gql(`
 const DONE_THREADS_PAGE_SIZE = 50;
 const REVIEW_QUEUE_LIMIT = 1000;
 const initialQueueLimits = { userLimit: 200, postLimit: 100, reviewQueueLimit: REVIEW_QUEUE_LIMIT };
-const allUsersQueueLimits = { ...initialQueueLimits, userLimit: REVIEW_QUEUE_LIMIT };
 const fullQueueLimits = { userLimit: REVIEW_QUEUE_LIMIT, postLimit: REVIEW_QUEUE_LIMIT, reviewQueueLimit: REVIEW_QUEUE_LIMIT };
 
 const SingleUserSupermodQuery = gql(`
@@ -276,7 +275,7 @@ function getPanelFlexStyle(variableName: `--${string}`, width: number | null) {
   return getPanelWidthStyle(variableName, width, px => `0 0 ${px}`);
 }
 
-const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports, tags, lastCuratedDate, queueSnapshotTime, reviewQueueUsers, initialUserSort, currentUser }: {
+const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports, tags, lastCuratedDate, queueSnapshotTime, reviewQueueUsers, currentUser }: {
   queue: ModerationQueueSnapshot;
   curationPosts: SunshineCurationPostsListItem[];
   teamInboxThreads: TeamInboxThread[];
@@ -285,17 +284,21 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   lastCuratedDate: string | null;
   queueSnapshotTime: string;
   reviewQueueUsers: { _id: string; reviewGroup?: ReviewGroup | null }[];
-  initialUserSort: UserListSort;
   currentUser: UsersCurrent;
 }) => {
   const classes = useStyles(styles);
   const apolloClient = useApolloClient();
   const { flash } = useMessages();
   const [loadingRemaining, setLoadingRemaining] = useState(false);
+  const loadingRemainingRef = useRef(false);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const { query, pathname } = useSubscribedLocation();
   const urlUserId = typeof query.user === 'string' && query.user ? query.user : null;
-  const [state, dispatch] = useReducer(inboxStateReducer, { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId, userSort: initialUserSort }, createInitialInboxState);
+  const [state, dispatch] = useReducer(
+    inboxStateReducer,
+    { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId },
+    initialData => createInitialInboxState({ ...initialData, userSort: getStoredUserListSort() }),
+  );
   const [changesSince] = useState(() => new Date(queueSnapshotTime));
   const concurrentModeratorChanges = useConcurrentModeratorChanges(state.loadedUserIds, state.loadedPostIds, changesSince);
   const detailListPanelWidth = usePersistedPanelWidth('detailList');
@@ -305,7 +308,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   useHydrateModerationPostCache(state.classifiedPosts);
 
   const handleLoadRemaining = useCallback(async () => {
-    if (loadingRemaining) return;
+    if (loadingRemainingRef.current) return;
+    loadingRemainingRef.current = true;
     setLoadingRemaining(true);
     try {
       // Keep bulk-load errors out of the initial Suspense query, preserving the inbox and undo state.
@@ -319,9 +323,17 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     } catch (error) {
       flash({ messageString: `Failed to load remaining queue items: ${error instanceof Error ? error.message : String(error)}`, type: 'error' });
     } finally {
+      loadingRemainingRef.current = false;
       setLoadingRemaining(false);
     }
-  }, [apolloClient, flash, loadingRemaining]);
+  }, [apolloClient, flash]);
+
+  // The rejections sort can rank any queued user first, so it needs all of them.
+  // handleLoadRemaining is stable, so a failed load isn't retried in a loop.
+  const needsUnloadedUsers = state.userSort === 'rejections' && (state.unloadedCounts.all ?? 0) > 0;
+  useEffect(() => {
+    if (needsUnloadedUsers) void handleLoadRemaining();
+  }, [needsUnloadedUsers, handleLoadRemaining]);
 
   const navigate = useNavigate();
   const syncedSelection = useRef<{
@@ -514,14 +526,10 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const handlePrevTab = useCallback(() => dispatch({ type: 'PREV_TAB' }), []);
 
-  const unloadedUserCount = state.unloadedCounts.all ?? 0;
-  const handleUserSortChange = useCallback(async (newSort: UserListSort) => {
+  const handleUserSortChange = useCallback((newSort: UserListSort) => {
     storeUserListSort(newSort);
-    if (newSort === 'rejections' && unloadedUserCount > 0) {
-      await handleLoadRemaining();
-    }
     dispatch({ type: 'SET_USER_SORT', userSort: newSort });
-  }, [unloadedUserCount, handleLoadRemaining]);
+  }, []);
 
   const addToUndoQueue = useCallback((actionLabel: string, executeAction: () => Promise<void>) => {
     // Remove the current user (either opened or focused) from the queue and add to undo queue
@@ -701,7 +709,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
                   className={classNames(classes.undoQueueSection, { [classes.emptyUndoQueueSection]: state.undoQueue.length === 0 })}
                   style={getPanelFlexStyle('--supermod-undo-queue-flex', undoQueuePanelWidth.width)}
                 >
-                  {isUserTab(state.activeTab) && <ModerationUserSortSelect userSort={userSort} onChange={handleUserSortChange} disabled={loadingRemaining} />}
+                  {isUserTab(state.activeTab) && <ModerationUserSortSelect userSort={userSort} onChange={handleUserSortChange} />}
                   <ModerationUndoHistory
                     undoQueue={state.undoQueue}
                     dispatch={dispatch}
@@ -786,13 +794,12 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
 // Mount only once the initial queries have succeeded, so reducer initialization
 // never runs against an incomplete queue.
-const ModerationInboxReady = ({ currentUser, data, curationData, teamInboxData, reportsAndTagsData, initialUserSort }: {
+const ModerationInboxReady = ({ currentUser, data, curationData, teamInboxData, reportsAndTagsData }: {
   currentUser: UsersCurrent;
   data: ModerationInboxQueueQueryQuery;
   curationData: ModerationInboxCurationQueryQuery;
   teamInboxData: ModerationInboxTeamInboxQueryQuery;
   reportsAndTagsData: ModerationInboxReportsAndTagsQueryQuery;
-  initialUserSort: UserListSort;
 }) => {
   const queue = useMemo(() => getModerationQueueSnapshot(data), [data]);
   const teamInboxThreads = useMemo(() => getTeamInboxThreads(
@@ -812,7 +819,6 @@ const ModerationInboxReady = ({ currentUser, data, curationData, teamInboxData, 
     lastCuratedDate={curationData.LastCuratedDate.lastCuratedDate}
     queueSnapshotTime={data.supermodQueueSnapshotTime}
     reviewQueueUsers={data.reviewQueueUsers?.results ?? []}
-    initialUserSort={initialUserSort}
     currentUser={currentUser}
   />;
 };
@@ -820,13 +826,11 @@ const ModerationInboxReady = ({ currentUser, data, curationData, teamInboxData, 
 const ModerationInboxLoader = ({ currentUser }: { currentUser: UsersCurrent }) => {
   const classes = useStyles(styles);
   const { flash } = useMessages();
-  const [initialUserSort] = useState(getStoredUserListSort);
 
   // This interactive inbox loads its queries in parallel on the client. Regular
   // queries expose refresh errors without throwing away the mounted inbox.
   const queueResult = useQuery(ModerationInboxQueueQuery, {
-    // The rejections sort can rank any queued user first, so it needs all of them
-    variables: initialUserSort === 'rejections' ? allUsersQueueLimits : initialQueueLimits,
+    variables: initialQueueLimits,
     fetchPolicy: 'cache-and-network',
     ssr: false,
   });
@@ -876,7 +880,7 @@ const ModerationInboxLoader = ({ currentUser }: { currentUser: UsersCurrent }) =
     </div>;
   }
 
-  return <ModerationInboxReady currentUser={currentUser} data={data} curationData={curationData} teamInboxData={teamInboxData} reportsAndTagsData={reportsAndTagsData} initialUserSort={initialUserSort} />;
+  return <ModerationInboxReady currentUser={currentUser} data={data} curationData={curationData} teamInboxData={teamInboxData} reportsAndTagsData={reportsAndTagsData} />;
 };
 
 const ModerationInbox = () => {

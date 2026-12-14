@@ -436,6 +436,9 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
 
       const firstUserInTab = getFilteredGroups(groupBy(users, user => getUserReviewGroup(user)), state.activeTab, { ...state, loadedRejectedContentCounts })
         .flatMap(([_, groupUsers]) => groupUsers)[0];
+      // Under the rejections sort, newly loaded users can rank above whoever was first
+      const isAtTopOfUserList = isUserTab(state.activeTab) && !state.openedUserId
+        && (!state.focusedUserId || state.focusedUserId === getUsersInTab(state, state.activeTab)[0]?._id);
       const firstPostInTab = state.activeTab === 'posts' ? posts[0] : state.activeTab === 'classifiedPosts' ? classifiedPosts[0] : undefined;
 
       return {
@@ -447,7 +450,7 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
         loadedPostIds: [...new Set([...state.loadedPostIds, ...snapshot.loadedPostIds])],
         loadedRejectedContentCounts,
         unloadedCounts: snapshot.unloadedCounts,
-        focusedUserId: state.focusedUserId ?? (isUserTab(state.activeTab) && !state.openedUserId ? firstUserInTab?._id ?? null : null),
+        focusedUserId: isAtTopOfUserList ? firstUserInTab?._id ?? null : state.focusedUserId,
         focusedPostId: state.focusedPostId ?? firstPostInTab?._id ?? null,
       };
     }
