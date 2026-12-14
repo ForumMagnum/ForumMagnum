@@ -102,14 +102,15 @@ function createMockReport(id: string): UnclaimedReportsList {
   };
 }
 
-type QueueTabFields = 'reports' | 'tags' | 'focusedReportId' | 'focusedTagId';
+type DefaultedFields = 'reports' | 'tags' | 'focusedReportId' | 'focusedTagId' | 'userSort';
 
-function createState(state: Omit<InboxState, 'loadedUserIds' | 'loadedPostIds' | QueueTabFields> & Partial<Pick<InboxState, QueueTabFields>>): InboxState {
+function createState(state: Omit<InboxState, 'loadedUserIds' | 'loadedPostIds' | DefaultedFields> & Partial<Pick<InboxState, DefaultedFields>>): InboxState {
   return {
     reports: [],
     tags: [],
     focusedReportId: null,
     focusedTagId: null,
+    userSort: 'reviewQueue',
     ...state,
     loadedUserIds: [...new Set([...state.users, ...state.undoQueue.map(item => item.user), ...state.history.map(item => item.user)].map(user => user._id))],
     loadedPostIds: [...new Set([...state.posts, ...state.classifiedPosts].map(post => post._id))],

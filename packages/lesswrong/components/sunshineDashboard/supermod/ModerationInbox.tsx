@@ -44,6 +44,8 @@ import { hideScrollBars } from '@/themes/styleUtils';
 import { ConcurrentModeratorChangesContext, useConcurrentModeratorChanges } from './useConcurrentModeratorChanges';
 import { breakpoints } from '@/lib/breakpoints';
 import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth } from './ModerationPanelDivider';
+import ModerationUserSortSelect from './ModerationUserSortSelect';
+import { getStoredUserListSort, storeUserListSort, type UserListSort } from './userListSort';
 
 const ModerationInboxQueueQuery = gql(`
   query ModerationInboxQueueQuery($userLimit: Int!, $reviewQueueLimit: Int!, $postLimit: Int!) {
@@ -291,7 +293,11 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const { query, pathname } = useSubscribedLocation();
   const urlUserId = typeof query.user === 'string' && query.user ? query.user : null;
-  const [state, dispatch] = useReducer(inboxStateReducer, { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId }, createInitialInboxState);
+  const [state, dispatch] = useReducer(
+    inboxStateReducer,
+    { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId },
+    initialData => createInitialInboxState({ ...initialData, userSort: getStoredUserListSort() }),
+  );
   const [changesSince] = useState(() => new Date(queueSnapshotTime));
   const concurrentModeratorChanges = useConcurrentModeratorChanges(state.loadedUserIds, state.loadedPostIds, changesSince);
   const detailListPanelWidth = usePersistedPanelWidth('detailList');
@@ -377,7 +383,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const groupedUsers = useMemo(() => groupBy(state.users, user => getUserReviewGroup(user)), [state.users]);
 
-  const orderedGroups = useMemo(() => getOrderedGroups(groupedUsers), [groupedUsers]);
+  const orderedGroups = useMemo(() => getOrderedGroups(groupedUsers, state.userSort), [groupedUsers, state.userSort]);
 
   const allOrderedUsers = useMemo(() => orderedGroups.map(([_, users]) => users).flat(), [orderedGroups]);
 
@@ -505,6 +511,11 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const handleNextTab = useCallback(() => dispatch({ type: 'NEXT_TAB' }), []);
 
   const handlePrevTab = useCallback(() => dispatch({ type: 'PREV_TAB' }), []);
+
+  const handleUserSortChange = useCallback((userSort: UserListSort) => {
+    storeUserListSort(userSort);
+    dispatch({ type: 'SET_USER_SORT', userSort });
+  }, []);
 
   const addToUndoQueue = useCallback((actionLabel: string, executeAction: () => Promise<void>) => {
     // Remove the current user (either opened or focused) from the queue and add to undo queue
@@ -684,6 +695,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
                   className={classNames(classes.undoQueueSection, { [classes.emptyUndoQueueSection]: state.undoQueue.length === 0 })}
                   style={getPanelFlexStyle('--supermod-undo-queue-flex', undoQueuePanelWidth.width)}
                 >
+                  {isUserTab(state.activeTab) && <ModerationUserSortSelect userSort={state.userSort} onChange={handleUserSortChange} />}
                   <ModerationUndoHistory
                     undoQueue={state.undoQueue}
                     dispatch={dispatch}
