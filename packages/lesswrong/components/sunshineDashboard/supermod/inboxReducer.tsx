@@ -9,7 +9,7 @@ import type { TabInfo } from './ModerationTabs';
 import { getDefaultSidebarTab, type SelectedSidebarTab } from './sidebarTabs';
 import { groupTeamInboxThreadsByUser, isTeamInboxThreadOpen, mergeDoneTeamInboxThreads, sortDoneTeamInboxThreads, sortOpenTeamInboxThreads, updateTeamInboxThreadUser, type TeamInboxThread } from './teamInboxThreads';
 import type { ModerationQueueSnapshot, UnloadedCounts } from './moderationQueue';
-import { sortUsers, type UserListSort } from './userListSort';
+import { sortUsers, type UserListOrdering, type UserListSort } from './userListSort';
 
 export interface HistoryItem {
   user: SunshineUsersList;
@@ -158,19 +158,19 @@ export type InboxAction =
   | { type: 'SET_LLM_CHECK_RUNNING'; documentId: string | null; }
   | { type: 'ADD_LOADED_ITEMS'; snapshot: ModerationQueueSnapshot; };
 
-export function getOrderedGroups(groupedUsers: Partial<Record<ReviewGroup, SunshineUsersList[]>>, userSort: UserListSort): GroupEntry[] {
+export function getOrderedGroups(groupedUsers: Partial<Record<ReviewGroup, SunshineUsersList[]>>, ordering: UserListOrdering): GroupEntry[] {
   return REVIEW_GROUPS_IN_PRIORITY_ORDER.flatMap<GroupEntry>(group => {
     const users = groupedUsers[group];
-    return users ? [[group, sortUsers(users, userSort)]] : [];
+    return users ? [[group, sortUsers(users, ordering)]] : [];
   });
 }
 
 export function getFilteredGroups(
   groupedUsers: Partial<Record<ReviewGroup, SunshineUsersList[]>>,
   activeTab: TabId,
-  userSort: UserListSort,
+  ordering: UserListOrdering,
 ): GroupEntry[] {
-  const orderedGroups = getOrderedGroups(groupedUsers, userSort);
+  const orderedGroups = getOrderedGroups(groupedUsers, ordering);
   
   if (activeTab === 'all') {
     return orderedGroups;
@@ -242,7 +242,7 @@ function getUsersInTab(state: InboxState, tab: TabId): SunshineUsersList[] {
   if (tab === 'inbox') {
     return groupTeamInboxThreadsByUser(getVisibleTeamInboxThreads(state)).map(({ user }) => user);
   }
-  return getFilteredGroups(groupBy(state.users, user => getUserReviewGroup(user)), tab, state.userSort).flatMap(([_, users]) => users);
+  return getFilteredGroups(groupBy(state.users, user => getUserReviewGroup(user)), tab, state).flatMap(([_, users]) => users);
 }
 
 /** In the inbox tab, once the opened user has no open threads left, opens the user who took their place */
@@ -283,7 +283,7 @@ export function enterTab(state: InboxState, tab: TabId): InboxState {
       return { ...unfocused, focusedTagId: state.tags[0]?._id ?? null };
     default: {
       const groupedUsers = groupBy(state.users, user => getUserReviewGroup(user));
-      const orderedUsers = getFilteredGroups(groupedUsers, tab, state.userSort).flatMap(([_, users]) => users);
+      const orderedUsers = getFilteredGroups(groupedUsers, tab, state).flatMap(([_, users]) => users);
       return { ...unfocused, focusedUserId: orderedUsers[0]?._id ?? null };
     }
   }
@@ -369,6 +369,7 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
         ...state,
         users: [user, ...state.users],
         loadedUserIds: [...new Set([...state.loadedUserIds, user._id])],
+        loadedRejectedContentCounts: { ...state.loadedRejectedContentCounts, [user._id]: user.rejectedContentCount ?? 0 },
         unloadedCounts: wasUnloaded ? {
           ...state.unloadedCounts,
           all: Math.max(0, (state.unloadedCounts.all ?? 0) - 1),
@@ -431,8 +432,9 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
       const users = [...state.users, ...snapshot.users.filter(user => !knownUserIds.has(user._id))];
       const posts = [...state.posts, ...snapshot.posts.filter(post => !knownPostIds.has(post._id))];
       const classifiedPosts = [...state.classifiedPosts, ...snapshot.classifiedPosts.filter(post => !knownPostIds.has(post._id))];
+      const loadedRejectedContentCounts = { ...snapshot.loadedRejectedContentCounts, ...state.loadedRejectedContentCounts };
 
-      const firstUserInTab = getFilteredGroups(groupBy(users, user => getUserReviewGroup(user)), state.activeTab, state.userSort)
+      const firstUserInTab = getFilteredGroups(groupBy(users, user => getUserReviewGroup(user)), state.activeTab, { ...state, loadedRejectedContentCounts })
         .flatMap(([_, groupUsers]) => groupUsers)[0];
       const firstPostInTab = state.activeTab === 'posts' ? posts[0] : state.activeTab === 'classifiedPosts' ? classifiedPosts[0] : undefined;
 
@@ -443,6 +445,7 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
         classifiedPosts,
         loadedUserIds: [...new Set([...state.loadedUserIds, ...snapshot.loadedUserIds])],
         loadedPostIds: [...new Set([...state.loadedPostIds, ...snapshot.loadedPostIds])],
+        loadedRejectedContentCounts,
         unloadedCounts: snapshot.unloadedCounts,
         focusedUserId: state.focusedUserId ?? (isUserTab(state.activeTab) && !state.openedUserId ? firstUserInTab?._id ?? null : null),
         focusedPostId: state.focusedPostId ?? firstPostInTab?._id ?? null,
@@ -665,14 +668,14 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
 
       // Recalculate groups and tabs
       const groupedUsers = groupBy(newUsers, user => getUserReviewGroup(user));
-      const filteredGroups = getFilteredGroups(groupedUsers, state.activeTab, state.userSort);
+      const filteredGroups = getFilteredGroups(groupedUsers, state.activeTab, state);
       const orderedUsers = filteredGroups.flatMap(([_, users]) => users);
 
       // If current tab still has users
       if (orderedUsers.length > 0) {
         // Find where we were in the list
         const oldGroupedUsers = groupBy(state.users, user => getUserReviewGroup(user));
-        const oldFilteredGroups = getFilteredGroups(oldGroupedUsers, state.activeTab, state.userSort);
+        const oldFilteredGroups = getFilteredGroups(oldGroupedUsers, state.activeTab, state);
         const oldOrderedUsers = oldFilteredGroups.flatMap(([_, users]) => users);
 
         const currentId = state.openedUserId ?? state.focusedUserId;
@@ -712,7 +715,7 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
         }
       }
 
-      const nextFilteredGroups = getFilteredGroups(groupedUsers, nextTab, state.userSort);
+      const nextFilteredGroups = getFilteredGroups(groupedUsers, nextTab, state);
       const nextOrderedUsers = nextFilteredGroups.flatMap(([_, users]) => users);
 
       if (nextOrderedUsers.length > 0) {

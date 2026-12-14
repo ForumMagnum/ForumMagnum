@@ -13,6 +13,17 @@ export const USER_LIST_SORT_LABELS: Record<UserListSort, string> = {
   rejections: 'Rejections / content',
 };
 
+export interface UserListOrdering {
+  userSort: UserListSort;
+  loadedRejectedContentCounts: Record<string, number>;
+}
+
+interface RejectionsSortEntry {
+  user: SunshineUsersList;
+  tier: number;
+  rejectedContentCount: number;
+}
+
 const STORAGE_KEY = 'supermod.userListSort';
 
 export function isUserListSort(value: string): value is UserListSort {
@@ -28,8 +39,8 @@ export function storeUserListSort(userSort: UserListSort) {
   safeStorageSetItem(getBrowserLocalStorage(), STORAGE_KEY, userSort);
 }
 
-function getUnrejectedContentTriggerRank(user: SunshineUsersList): number {
-  if (user.rejectedContentCount) return 2;
+function getRejectionsSortTier(user: SunshineUsersList, rejectedContentCount: number): number {
+  if (rejectedContentCount > 0) return 2;
   switch (getGroupAssignmentActionType(user)) {
     case UNREVIEWED_FIRST_POST:
     case UNREVIEWED_FIRST_COMMENT:
@@ -42,12 +53,17 @@ function getUnrejectedContentTriggerRank(user: SunshineUsersList): number {
   }
 }
 
-function getRejectedContentCount(user: SunshineUsersList): number {
-  return user.rejectedContentCount ?? 0;
+function getRejectionsSortEntry(user: SunshineUsersList, loadedRejectedContentCounts: Record<string, number>): RejectionsSortEntry {
+  const rejectedContentCount = loadedRejectedContentCounts[user._id];
+  if (rejectedContentCount === undefined) {
+    throw new Error(`User ${user._id} is in the moderation queue without a loaded rejected content count`);
+  }
+  return { user, tier: getRejectionsSortTier(user, rejectedContentCount), rejectedContentCount };
 }
 
-export function sortUsers(users: SunshineUsersList[], userSort: UserListSort): SunshineUsersList[] {
+export function sortUsers(users: SunshineUsersList[], { userSort, loadedRejectedContentCounts }: UserListOrdering): SunshineUsersList[] {
   const reviewQueueOrder = [...users].sort(compareReviewQueueUsers);
   if (userSort === 'reviewQueue') return reviewQueueOrder;
-  return sortBy(reviewQueueOrder, [getUnrejectedContentTriggerRank, getRejectedContentCount]);
+  const entries = reviewQueueOrder.map(user => getRejectionsSortEntry(user, loadedRejectedContentCounts));
+  return sortBy(entries, ['tier', 'rejectedContentCount']).map(({ user }) => user);
 }

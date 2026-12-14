@@ -104,7 +104,8 @@ function createMockReport(id: string): UnclaimedReportsList {
 
 type DefaultedFields = 'reports' | 'tags' | 'focusedReportId' | 'focusedTagId' | 'userSort';
 
-function createState(state: Omit<InboxState, 'loadedUserIds' | 'loadedPostIds' | DefaultedFields> & Partial<Pick<InboxState, DefaultedFields>>): InboxState {
+function createState(state: Omit<InboxState, 'loadedUserIds' | 'loadedPostIds' | 'loadedRejectedContentCounts' | DefaultedFields> & Partial<Pick<InboxState, DefaultedFields>>): InboxState {
+  const loadedUsers = [...state.users, ...state.undoQueue.map(item => item.user), ...state.history.map(item => item.user)];
   return {
     reports: [],
     tags: [],
@@ -112,7 +113,8 @@ function createState(state: Omit<InboxState, 'loadedUserIds' | 'loadedPostIds' |
     focusedTagId: null,
     userSort: 'reviewQueue',
     ...state,
-    loadedUserIds: [...new Set([...state.users, ...state.undoQueue.map(item => item.user), ...state.history.map(item => item.user)].map(user => user._id))],
+    loadedUserIds: [...new Set(loadedUsers.map(user => user._id))],
+    loadedRejectedContentCounts: Object.fromEntries(loadedUsers.map(user => [user._id, user.rejectedContentCount ?? 0])),
     loadedPostIds: [...new Set([...state.posts, ...state.classifiedPosts].map(post => post._id))],
   };
 }
@@ -516,6 +518,43 @@ describe('Moderation Inbox Reducer', () => {
       expect(state.focusedUserId).toBe(null);
       expect(state.openedUserId).toBe(null);
       expect(state.users.length).toBe(0);
+    });
+  });
+
+  describe('Rejections sort', () => {
+    test('rejecting the open user\'s content does not change which user opens after them', () => {
+      const users = [
+        createMockUser('user1', 'newContent', { oldestPendingContentAt: '2026-01-01T00:00:00.000Z' }),
+        createMockUser('user2', 'newContent', { oldestPendingContentAt: '2026-01-02T00:00:00.000Z' }),
+        createMockUser('user3', 'newContent', { oldestPendingContentAt: '2026-01-03T00:00:00.000Z', rejectedContentCount: 1 }),
+        createMockUser('user4', 'newContent', { oldestPendingContentAt: '2026-01-04T00:00:00.000Z', rejectedContentCount: 2 }),
+      ];
+
+      let state: InboxState = createState({
+        users,
+        posts: [],
+        classifiedPosts: [],
+        curationPosts: [],
+        teamInboxThreads: [],
+        doneTeamInboxThreads: [],
+        showDoneTeamInboxThreads: false,
+        activeTab: 'newContent',
+        userSort: 'rejections',
+        focusedUserId: null,
+        openedUserId: 'user1',
+        focusedPostId: null,
+        focusedContentIndex: 0,
+        sidebarTab: null,
+        undoQueue: [],
+        history: [],
+        runningLlmCheckId: null,
+        unloadedCounts: {},
+      });
+
+      state = inboxStateReducer(state, { type: 'ADJUST_USER_REJECTED_CONTENT_COUNT', userId: 'user1', delta: 1 });
+      state = inboxStateReducer(state, { type: 'REMOVE_USER', userId: 'user1' });
+
+      expect(state.openedUserId).toBe('user2');
     });
   });
 
