@@ -1,8 +1,8 @@
 import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import ForumDropdown from '@/components/common/ForumDropdown';
 import ModerationSectionTitle from './ModerationSectionTitle';
-import { isUserListSort, USER_LIST_SORT_LABELS, type UserListSort } from './userListSort';
-import { objectKeys } from '@/lib/utils/typeGuardUtils';
+import { isUserListSort, USER_LIST_SORT_OPTIONS, type UserListSort } from './userListSort';
 
 const styles = defineStyles('ModerationUserSortSelect', (theme: ThemeType) => ({
   root: {
@@ -12,13 +12,6 @@ const styles = defineStyles('ModerationUserSortSelect', (theme: ThemeType) => ({
     gap: 12,
     padding: '16px 20px',
   },
-  select: {
-    ...theme.typography.commentStyle,
-    flex: 1,
-    minWidth: 0,
-    padding: 4,
-    fontSize: 13,
-  },
 }));
 
 const ModerationUserSortSelect = ({ userSort, onChange }: {
@@ -27,8 +20,7 @@ const ModerationUserSortSelect = ({ userSort, onChange }: {
 }) => {
   const classes = useStyles(styles);
 
-  const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const newSort = event.target.value;
+  const handleSelect = (newSort: string) => {
     if (!isUserListSort(newSort)) {
       throw new Error(`Unknown user list sort: ${newSort}`);
     }
@@ -38,9 +30,7 @@ const ModerationUserSortSelect = ({ userSort, onChange }: {
   return (
     <div className={classes.root}>
       <ModerationSectionTitle>Sort</ModerationSectionTitle>
-      <select className={classes.select} aria-label="Sort users" value={userSort} onChange={handleChange}>
-        {objectKeys(USER_LIST_SORT_LABELS).map(sort => <option key={sort} value={sort}>{USER_LIST_SORT_LABELS[sort]}</option>)}
-      </select>
+      <ForumDropdown value={userSort} options={USER_LIST_SORT_OPTIONS} onSelect={handleSelect} />
     </div>
   );
 };
