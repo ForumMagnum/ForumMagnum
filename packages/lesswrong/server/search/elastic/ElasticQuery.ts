@@ -436,7 +436,7 @@ class ElasticQuery {
   }
 
   getSourceExcludes(): string[] {
-    return ["exportedAt", ...this.config.privateFields];
+    return ["exportedAt", "sourceHash", ...this.config.privateFields];
   }
 
   private compileEmptyQuery(): CompiledQuery {

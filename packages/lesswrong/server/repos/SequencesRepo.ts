@@ -1,7 +1,7 @@
 import AbstractRepo from "./AbstractRepo";
 import Sequences from "../../server/collections/sequences/collection";
 import keyBy from "lodash/keyBy";
-import { getCreditedAuthorSelector, getSearchablePostsSelector, getUndeletedUserSelector, getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getSearchablePostsSelector, getUndeletedUserSelector, getViewablePostsSelector, withSearchDocumentHash } from "./helpers";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import { READ_WORDS_PER_MINUTE } from "@/lib/collections/posts/constants";
 
@@ -59,19 +59,44 @@ class SequencesRepo extends AbstractRepo<"Sequences"> {
   getSearchDocumentById(id: string): Promise<SearchSequence | null> {
     return this.getRawDb().oneOrNone(`
       -- SequencesRepo.getSearchDocumentById
-      ${this.getSearchDocumentQuery()}
-      WHERE s."_id" = $1
+      ${withSearchDocumentHash(`
+        ${this.getSearchDocumentQuery()}
+        WHERE s."_id" = $1
+      `)}
     `, [id]);
   }
 
   getSearchDocuments(limit: number, afterId: string | null): Promise<SearchSequence[]> {
     return this.getRawDb().any(`
       -- SequencesRepo.getSearchDocuments
+      ${withSearchDocumentHash(this.getSearchDocumentPage())}
+    `, [limit, afterId]);
+  }
+
+  getSearchDocumentsByIds(ids: string[]): Promise<SearchSequence[]> {
+    return this.getRawDb().any(`
+      -- SequencesRepo.getSearchDocumentsByIds
+      ${withSearchDocumentHash(`
+        ${this.getSearchDocumentQuery()}
+        WHERE s."_id" = ANY($1)
+      `)}
+    `, [ids]);
+  }
+
+  getSearchDocumentHashes(limit: number, afterId: string | null): Promise<SearchDocumentHash[]> {
+    return this.getRawDb().any(`
+      -- SequencesRepo.getSearchDocumentHashes
+      ${withSearchDocumentHash(this.getSearchDocumentPage(), {hashOnly: true})}
+    `, [limit, afterId]);
+  }
+
+  private getSearchDocumentPage(): string {
+    return `
       ${this.getSearchDocumentQuery()}
       WHERE ($2::TEXT IS NULL OR s."_id" > $2)
       ORDER BY s."_id"
       LIMIT $1
-    `, [limit, afterId]);
+    `;
   }
 
   async countSearchDocuments(): Promise<number> {

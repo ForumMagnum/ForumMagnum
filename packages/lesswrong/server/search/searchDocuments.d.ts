@@ -2,6 +2,12 @@ interface SearchBase {
   objectID: string,
   _id: string,
   publicDateMs: number,
+  sourceHash: string,
+}
+
+interface SearchDocumentHash {
+  _id: string,
+  sourceHash: string,
 }
 
 interface SearchComment extends SearchBase {

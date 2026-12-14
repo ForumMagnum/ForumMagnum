@@ -3,7 +3,7 @@ import Users from "../../server/collections/users/collection";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import { getDefaultFacetFieldSelector, getFacetField } from "../search/facetFieldSearch";
 import { MULTISELECT_SUGGESTION_LIMIT } from "@/lib/collections/users/helpers";
-import { getCreditedAuthorSelector, getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getViewablePostsSelector, withSearchDocumentHash } from "./helpers";
 import { readerFollowedAuthorIds } from "./aiDigestSqlHelpers";
 import { contentReviewPolicy } from "@/lib/collections/users/reviewGroups";
 
@@ -322,19 +322,44 @@ class UsersRepo extends AbstractRepo<"Users"> {
   getSearchDocumentById(id: string): Promise<SearchUser | null> {
     return this.getRawDb().oneOrNone(`
       -- UsersRepo.getSearchDocumentById
-      ${this.getSearchDocumentQuery()}
-      WHERE u."_id" = $1
+      ${withSearchDocumentHash(`
+        ${this.getSearchDocumentQuery()}
+        WHERE u."_id" = $1
+      `)}
     `, [id]);
   }
 
   getSearchDocuments(limit: number, afterId: string | null): Promise<SearchUser[]> {
     return this.getRawDb().any(`
       -- UsersRepo.getSearchDocuments
+      ${withSearchDocumentHash(this.getSearchDocumentPage())}
+    `, [limit, afterId]);
+  }
+
+  getSearchDocumentsByIds(ids: string[]): Promise<SearchUser[]> {
+    return this.getRawDb().any(`
+      -- UsersRepo.getSearchDocumentsByIds
+      ${withSearchDocumentHash(`
+        ${this.getSearchDocumentQuery()}
+        WHERE u."displayName" IS NOT NULL AND u."_id" = ANY($1)
+      `)}
+    `, [ids]);
+  }
+
+  getSearchDocumentHashes(limit: number, afterId: string | null): Promise<SearchDocumentHash[]> {
+    return this.getRawDb().any(`
+      -- UsersRepo.getSearchDocumentHashes
+      ${withSearchDocumentHash(this.getSearchDocumentPage(), {hashOnly: true})}
+    `, [limit, afterId]);
+  }
+
+  private getSearchDocumentPage(): string {
+    return `
       ${this.getSearchDocumentQuery()}
       WHERE u."displayName" IS NOT NULL AND ($2::TEXT IS NULL OR u."_id" > $2)
       ORDER BY u."_id"
       LIMIT $1
-    `, [limit, afterId]);
+    `;
   }
 
   async countSearchDocuments(): Promise<number> {

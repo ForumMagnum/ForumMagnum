@@ -32,3 +32,11 @@ export function deleteOrphanedIndexes() {
 export function recreateIndex(collectionName: SearchIndexCollectionName) {
   return new ElasticExporter().recreateIndex(collectionName);
 }
+
+export function syncIndex(collectionName: SearchIndexCollectionName) {
+  return new ElasticExporter().syncIndex(collectionName);
+}
+
+export function syncIndexes() {
+  return new ElasticExporter().syncIndexes();
+}
