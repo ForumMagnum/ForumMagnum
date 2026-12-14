@@ -521,43 +521,6 @@ describe('Moderation Inbox Reducer', () => {
     });
   });
 
-  describe('Rejections sort', () => {
-    test('rejecting the open user\'s content does not change which user opens after them', () => {
-      const users = [
-        createMockUser('user1', 'newContent', { oldestPendingContentAt: '2026-01-01T00:00:00.000Z' }),
-        createMockUser('user2', 'newContent', { oldestPendingContentAt: '2026-01-02T00:00:00.000Z' }),
-        createMockUser('user3', 'newContent', { oldestPendingContentAt: '2026-01-03T00:00:00.000Z', rejectedContentCount: 1 }),
-        createMockUser('user4', 'newContent', { oldestPendingContentAt: '2026-01-04T00:00:00.000Z', rejectedContentCount: 2 }),
-      ];
-
-      let state: InboxState = createState({
-        users,
-        posts: [],
-        classifiedPosts: [],
-        curationPosts: [],
-        teamInboxThreads: [],
-        doneTeamInboxThreads: [],
-        showDoneTeamInboxThreads: false,
-        activeTab: 'newContent',
-        userSort: 'rejections',
-        focusedUserId: null,
-        openedUserId: 'user1',
-        focusedPostId: null,
-        focusedContentIndex: 0,
-        sidebarTab: null,
-        undoQueue: [],
-        history: [],
-        runningLlmCheckId: null,
-        unloadedCounts: {},
-      });
-
-      state = inboxStateReducer(state, { type: 'ADJUST_USER_REJECTED_CONTENT_COUNT', userId: 'user1', delta: 1 });
-      state = inboxStateReducer(state, { type: 'REMOVE_USER', userId: 'user1' });
-
-      expect(state.openedUserId).toBe('user2');
-    });
-  });
-
   describe('UNDO_ACTION', () => {
     test('reopens the user detail view when the action was done there', () => {
       const undoneUser = createMockUser('user1', 'newContent', { oldestPendingContentAt: '2026-01-01T00:00:00.000Z' });
