@@ -38,6 +38,7 @@ import { SideItemsSidebar, SideItemsContainer } from "../../contents/SideItems";
 import MultiToCLayout from "../TableOfContents/MultiToCLayout";
 import PostsPagePostFooter from "./PostsPagePostFooter";
 import PostBodyPrefix from "./PostBodyPrefix";
+import { CommentsLink } from "./CommentsLink";
 import CommentPermalink from "../../comments/CommentPermalink";
 import TableOfContents from "../TableOfContents/TableOfContents";
 import RSVPs from "./RSVPs";
@@ -109,6 +110,15 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
     },
   },
   postContent: {
+  },
+  negativeKarmaNotice: {
+    ...theme.typography.contentNotice,
+    ...theme.typography.body1,
+    ...theme.typography.postStyle,
+    color: `light-dark(${theme.palette.error.main},${theme.palette.text.negativeKarmaRed})`,
+    '& a': {
+      textDecoration: 'underline',
+    },
   },
   betweenPostAndComments: {
     minHeight: 24,
@@ -653,6 +663,10 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
       !showEmbeddedPlayer && classes.audioPlayerHidden
     )}>
       {header}
+      {voteProps.baseScore <= -10 && <div className={classes.negativeKarmaNotice}>
+        This post has negative karma ({voteProps.baseScore}), meaning that it has received a negative reception from users of the site.
+        There may be more specific criticism in the <CommentsLink anchor="#comments">comments</CommentsLink>.
+      </div>}
       {/* Body */}
       {fullPost && post.isEvent && fullPost.activateRSVPs &&  <RSVPs post={fullPost} />}
       {!post.debate && <ContentStyles
