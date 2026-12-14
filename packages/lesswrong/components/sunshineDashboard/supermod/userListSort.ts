@@ -3,14 +3,21 @@ import { UNREVIEWED_COMMENT, UNREVIEWED_FIRST_COMMENT, UNREVIEWED_FIRST_POST, UN
 import { compareReviewQueueUsers } from '@/lib/collections/users/reviewGroups';
 import { TupleSet, type UnionOf } from '@/lib/utils/typeGuardUtils';
 import { getBrowserLocalStorage, safeStorageGetItem, safeStorageSetItem } from '@/components/editor/localStorageHandlers';
+import type { SettingsOption } from '@/lib/collections/posts/dropdownOptions';
 import { getGroupAssignmentActionType } from './groupings';
 
 const userListSorts = new TupleSet(['reviewQueue', 'rejections'] as const);
 export type UserListSort = UnionOf<typeof userListSorts>;
 
-export const USER_LIST_SORT_LABELS: Record<UserListSort, string> = {
-  reviewQueue: 'Default',
-  rejections: 'Rejections / content',
+export const USER_LIST_SORT_OPTIONS: Record<UserListSort, SettingsOption> = {
+  reviewQueue: {
+    label: 'Oldest first',
+    tooltip: 'Flagged users first, then those with pending comments, then longest-waiting',
+  },
+  rejections: {
+    label: 'Fewest rejections',
+    tooltip: 'Fewest rejected posts and comments first. Among users with none, first-timers come first',
+  },
 };
 
 export interface UserListOrdering {
