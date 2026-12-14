@@ -4,7 +4,8 @@ import { useMutation } from '@apollo/client/react';
 import { NetworkStatus } from '@apollo/client';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from '@/lib/generated/gql-codegen';
-import { useCurrentUserId } from '../common/withUser';
+import { useCurrentUserId, useFilteredCurrentUser } from '../common/withUser';
+import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import { useTracking } from "../../lib/analyticsEvents";
 import { getContentTypes } from '../posts/PostsPage/ContentType';
 import FooterTag, { tagStyle, smallTagTextStyle } from './FooterTag';
@@ -170,6 +171,7 @@ const FooterTagList = ({
   const [displayShowAllButton, setDisplayShowAllButton] = useState(false);
 
   const currentUserId = useCurrentUserId();
+  const currentUserIsAdmin = useFilteredCurrentUser(userIsAdmin);
   const { captureEvent } = useTracking()
   const { flash } = useMessages();
 
@@ -296,7 +298,7 @@ const FooterTagList = ({
   // Post type is either Curated, Frontpage, Personal, or uncategorized (in which case
   // we don't show any indicator). It's uncategorized if it's not frontpaged and doesn't
   // have reviewedByUserId set to anything.
-  const showAutoClassifiedIcon = !post.curatedDate && !!post.reviewedByUserId && post.reviewedByUserId === adminAccountSetting.get(forumType)?._id;
+  const showAutoClassifiedIcon = currentUserIsAdmin && !post.curatedDate && !!post.reviewedByUserId && post.reviewedByUserId === adminAccountSetting.get(forumType)?._id;
 
   let postType = post.curatedDate
     ? <MaybeLink to={contentTypeInfo.curated.linkTarget} className={classes.postTypeLink}>
