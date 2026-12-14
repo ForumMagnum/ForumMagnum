@@ -153,7 +153,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
       display: 'none'
     }
   },
-  date: {
+  metadataItem: {
     marginTop: 8,
     marginBottom: 8
   },
@@ -250,8 +250,9 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
 
 /// LWPostsPageHeader: The metadata block at the top of a post page, with
 /// title, author, voting, an actions menu, etc.
-const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audioTogglePeekHandlers, narrationPlayer, dialogueResponses, answerCount, annualReviewMarketInfo, showSplashPageHeader}: {
+const LWPostsPageHeader = ({post, karma, showEmbeddedPlayer, toggleEmbeddedPlayer, audioTogglePeekHandlers, narrationPlayer, dialogueResponses, answerCount, annualReviewMarketInfo, showSplashPageHeader}: {
   post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
+  karma: number,
   showEmbeddedPlayer?: boolean,
   toggleEmbeddedPlayer?: () => void,
   /** Given if the pointer being over the audio button shows the narration player */
@@ -325,9 +326,10 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
             <PostsAuthors post={post} />
           </div>
           {crosspostNode}
-          {!post.isEvent && <div className={classes.date}>
+          {!post.isEvent && <div className={classes.metadataItem}>
             <PostsPageDate post={post} hasMajorRevision={hasMajorRevision} />
           </div>}
+          {karma < 0 && <div className={classes.metadataItem}>{karma} karma</div>}
           {rssFeedSource && rssFeedSource.user &&
             <LWTooltip title={`Crossposted from ${feedLinkDomain}`} className={classes.feedName}>
               <a href={feedLink}>{rssFeedSource.nickname}</a>
