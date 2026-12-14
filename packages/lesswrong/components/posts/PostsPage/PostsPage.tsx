@@ -597,6 +597,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
             />
           </div>}
           <LWPostsPageHeader
+            karma={voteProps.baseScore}
             post={post}
             showEmbeddedPlayer={showEmbeddedPlayer}
             dialogueResponses={debateResponses}
