@@ -40,7 +40,8 @@ const MENTIONS_AI = new RegExp(String.raw`\b(${AI_TERMS})\b`, 'i');
 const MENTIONS_AI_OR_AGENTS = new RegExp(String.raw`\b(${AI_TERMS}|agent)\b`, 'i');
 const MENTIONS_RESEARCH = /\b(research|projects?|experiments?|experimental|methodology|architectures?|train(?:ed|ing)?|fine[- ]tun(?:e|ed|ing)|evaluat(?:e|ed|ion)|results?|benchmarks?|datasets?)\b/i;
 const ORGANIZATION_NAME = /\b(team|labs?|institute|foundation|research|official|inc|llc|ltd|ventures?|solutions|technologies|capital|group|systems|collective)\b/i;
-const POLITICAL_TERMS = /\b(trump|biden|obama|kamala|democrats?|republicans?|left-wing|right-wing|elections?|presidential|congress|senate|immigration|abortion|transgender|woke|israel|gaza|palestine|palestinians?|culture war)\b/gi;
+const POLITICAL_TERMS = /\b(trump|biden|obama|kamala|democrats?|republicans?|left-wing|right-wing|elections?|presidential|congress|senate|immigration|abortion|transgender|woke|israel|gaza|palestine|palestinians?|culture war|putin|xi jinping|netanyahu|zelenskyy?|oppress\w*|authoritarian\w*|dictatorships?|tyranny|imperialis[mt]s?|colonialis[mt]s?|nationalis[mt]s?|fascis[mt]s?|communis[mt]s?|socialis[mt]s?|marxis[mt]s?|genocide|propaganda|geopolitic\w*|sanctions|tariffs?|partisan|far-left|far-right)\b/gi;
+const GEOPOLITICAL_TERMS = /\b(?:US|USA|America|Americans?|China|Chinese|Russia|Russians?|Ukraine|Ukrainians?|Iran|Iranians?|Taiwan|North Korea|Washington|White House|Pentagon|Beijing|CCP|Moscow|Kremlin|European Union|EU|NATO)\b|U\.S\./g;
 const POLITICAL_PARTY = /\b(?:Democratic Party|Democrats?|Republican Party|Republicans?|GOP|MAGA|Labour Party|Conservative Party|Tories|Tory|Liberal Democrats|Lib Dems|Reform UK|SNP|Liberal Party|NDP|Australian Labor Party|CDU|CSU|SPD|AfD|FDP|Die Linke|National Rally|Front National|La France Insoumise|BJP|Bharatiya Janata|Aam Aadmi|Likud|Fidesz|Law and Justice|United Russia|Chinese Communist Party|CCP|Liberal Democratic Party|Communist Party)\b/;
 const COUNTRY = /(?:\b(?:United States|USA|US|America|United Kingdom|UK|Britain|Great Britain|England|Scotland|Wales|Ireland|Canada|Mexico|Brazil|Argentina|Venezuela|Colombia|Chile|Cuba|Haiti|France|Germany|Italy|Spain|Portugal|Netherlands|Belgium|Switzerland|Austria|Sweden|Norway|Denmark|Finland|Poland|Hungary|Czechia|Greece|Romania|Serbia|Croatia|Ukraine|Russia|Belarus|Turkey|Israel|Palestine|Gaza|Lebanon|Syria|Iraq|Iran|Saudi Arabia|Yemen|Egypt|Libya|Sudan|Ethiopia|Somalia|Nigeria|Kenya|South Africa|Rwanda|Morocco|Algeria|Tunisia|Afghanistan|Pakistan|India|Bangladesh|Sri Lanka|Myanmar|Thailand|Vietnam|Cambodia|Indonesia|Malaysia|Singapore|Philippines|China|Taiwan|Hong Kong|Japan|South Korea|North Korea|Korea|Australia|New Zealand)\b|U\.S\.A?\.?|U\.K\.)/;
 const LOWERCASE_SENTENCE_START = /(?:^|(?<!\b(?:e\.g|i\.e|etc|vs|cf))[.!?]\s+)[a-z]/;
@@ -116,6 +117,12 @@ function summarizeUser({ user, posts, comments }: HighlightContext) {
   };
 }
 
+function mentionsPolitics({ content, titleAndText }: ContentDetails): boolean {
+  const politicalTermCount = countDistinctMatches(titleAndText, POLITICAL_TERMS) + countDistinctMatches(titleAndText, GEOPOLITICAL_TERMS);
+  return politicalTermCount >= 2
+    || (isPost(content) && (POLITICAL_PARTY.test(titleAndText) || COUNTRY.test(titleAndText)));
+}
+
 const hasOverlongParagraph = ({ paragraphs }: ContentDetails) =>
   paragraphs.some(paragraph => paragraph.length > MAX_PARAGRAPH_LENGTH);
 
@@ -168,8 +175,7 @@ export function getHighlightedMessageTemplateIds(ctx: HighlightContext): Set<str
     // No Anonymous Usernames
     '6BkycWewLzcy4wGkY': /anon/i.test(displayName) || /anon/i.test(ctx.user.username ?? ''),
     // Politics
-    qeA9Nz5wcK5Jf3DNc: contents.some(({ titleAndText }) => countDistinctMatches(titleAndText, POLITICAL_TERMS) >= 2)
-      || posts.some(({ titleAndText }) => POLITICAL_PARTY.test(titleAndText) || COUNTRY.test(titleAndText)),
+    qeA9Nz5wcK5Jf3DNc: contents.some(mentionsPolitics),
     // Formatting / Grammar
     kjngfezNkPWoJKXaR: contents.some(hasFormattingProblems),
     // Lotsa DMs
@@ -234,8 +240,7 @@ export function getHighlightedRejectionTemplateIds(focusedContent: ContentItem, 
     // No, we won't answer followup questions
     '92jk7orNzXeXsBwhn': hasPriorRejection && MENTIONS_MODERATION.test(titleAndText),
     // Political norm
-    znkq9eFiHSGapPxuY: countDistinctMatches(titleAndText, POLITICAL_TERMS) >= 2
-      || (focusedIsPost && (POLITICAL_PARTY.test(titleAndText) || COUNTRY.test(titleAndText))),
+    znkq9eFiHSGapPxuY: mentionsPolitics(details),
     // No LLM Case Studies
     bNowHrpefEixoSqep: LLM_CONVERSATION.test(titleAndText) && llmMysticismTermCount >= 1,
     // LLM sycophancy trap
