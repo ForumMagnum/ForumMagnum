@@ -3,7 +3,7 @@ import { getForumTypeForRequest } from "./utils/requestUtil";
 import RSS from 'rss';
 import { Comments } from '../server/collections/comments/collection';
 import { commentGetAbsolutePageUrlFromDB } from '../lib/collections/comments/helpers';
-import { postGetAbsolutePageUrl } from '../lib/collections/posts/helpers';
+import { getPodcastEpisodeImage, postGetAbsolutePageUrl } from '../lib/collections/posts/helpers';
 import { forumTitleSetting, siteUrlSetting, taglineSetting } from '../lib/instanceSettings';
 import { rssTermsToUrl, RSSTerms } from '../lib/rss_urls';
 import { accessFilterMultiple } from '../lib/utils/schemaUtils';
@@ -174,16 +174,33 @@ function getTitleByline(authorNames: string[]): string {
   return bylineFormat.format([...namedAuthors, `${authorNames.length - namedAuthors.length} others`]);
 }
 
+function padToTwoDigits(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+/** How far into an episode something is, in the form that podcast apps recognise in show notes and make into a link to that moment */
+function formatEpisodeTimestamp(positionMs: number): string {
+  const totalSeconds = Math.floor(positionMs / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutesAndSeconds = `${padToTwoDigits(Math.floor((totalSeconds % 3600) / 60))}:${padToTwoDigits(totalSeconds % 60)}`;
+  return hours > 0 ? `${hours}:${minutesAndSeconds}` : minutesAndSeconds;
+}
+
 /**
- * What a podcast app shows about an episode: the start of the post, when it
- * was posted (the episode's own date is when the post joined the feed, which
- * can be weeks later), a link to it, and that it's read by an AI.
+ * What a podcast app shows about an episode: where the post links to, if
+ * it's a linkpost; the start of the post; when each of its sections begins
+ * in the episode; when it was posted (the episode's own date is when the post
+ * joined the feed, which can be weeks later), with a link to it; and that
+ * it's read by an AI.
  */
-function getEpisodeShowNotes(excerpt: string|null, post: DbPost, postUrl: string): string {
-  const paragraphs = excerpt ? excerpt.split("\n\n") : [];
-  const paragraphElements = paragraphs.map(paragraph => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br/>")}</p>`);
+function getEpisodeShowNotes({ post, episode, chapters }: PodcastFeedEpisode, postUrl: string): string {
+  const linkpostUrl = post.url && escapeHtml(post.url);
+  const excerptParagraphs = episode.excerpt ? episode.excerpt.split("\n\n") : [];
+  const outlineLines = chapters.map(({ startMs, title }) => `(${formatEpisodeTimestamp(startMs)}) ${escapeHtml(title)}`);
   return [
-    ...paragraphElements,
+    ...(linkpostUrl ? [`<p>This is a linkpost for <a href="${linkpostUrl}">${linkpostUrl}</a></p>`] : []),
+    ...excerptParagraphs.map(paragraph => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br/>")}</p>`),
+    ...(outlineLines.length > 0 ? [`<p>Outline:<br/>${outlineLines.join("<br/>")}</p>`] : []),
     `<p>First published on ${longDateFormat.format(post.postedAt)}. <a href="${postUrl}">Read this post on LessWrong</a>.</p>`,
     "<p>This is an AI narration.</p>",
   ].join("");
@@ -199,17 +216,23 @@ interface PodcastFeedItem {
 }
 
 async function getPodcastFeedItem(feedEpisode: PodcastFeedEpisode, context: ResolverContext): Promise<PodcastFeedItem> {
-  const { post, episode } = feedEpisode;
+  const { post } = feedEpisode;
   const byline = await getPublicByline(post, context);
   const authorNames = byline.map(author => userGetDisplayName(author, context.forumType) || ANONYMOUS_AUTHOR_NAME);
   const postUrl = postGetAbsolutePageUrl(post, context.forumType);
   return {
     title: `“${post.title.trim()}” by ${getTitleByline(authorNames)}`,
-    showNotes: getEpisodeShowNotes(episode.excerpt, post, postUrl),
+    showNotes: getEpisodeShowNotes(feedEpisode, postUrl),
     authorNames: bylineFormat.format(authorNames),
     postUrl,
     feedEpisode,
   };
+}
+
+/** The element that gives an episode an image of its own. An episode whose post has none is shown with the feed's cover art. */
+function getEpisodeImageElements(post: DbPost) {
+  const imageUrl = getPodcastEpisodeImage(post);
+  return imageUrl ? [{ "itunes:image": { _attr: { href: imageUrl } } }] : [];
 }
 
 interface PodcastFeedContents {
@@ -279,7 +302,7 @@ export const servePodcastRSS = async (podcastFeed: PodcastFeed): Promise<string>
     ],
   });
 
-  items.forEach(({ title, showNotes, authorNames, postUrl, feedEpisode: { episode, joinedFeedAt, guid } }) => feed.item({
+  items.forEach(({ title, showNotes, authorNames, postUrl, feedEpisode: { post, episode, joinedFeedAt, guid } }) => feed.item({
     title,
     description: showNotes,
     author: authorNames,
@@ -291,6 +314,7 @@ export const servePodcastRSS = async (podcastFeed: PodcastFeed): Promise<string>
       { "itunes:author": authorNames },
       { "itunes:duration": Math.round(episode.durationMs / 1000) },
       { "itunes:episodeType": "full" },
+      ...getEpisodeImageElements(post),
     ],
   }));
 

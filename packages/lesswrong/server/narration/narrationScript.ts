@@ -159,7 +159,8 @@ function isImageBlock(block: NarrationDomBlock): block is NarrationImageBlock {
   return block.type === "image";
 }
 
-function getBlockElement(block: NarrationDomBlock): Element {
+/** The element that a block of a post is: what holds its text, for a block of text */
+export function getBlockElement(block: NarrationDomBlock): Element {
   return block.type === "text" ? block.container : block.element;
 }
 

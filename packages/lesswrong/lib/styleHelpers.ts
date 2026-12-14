@@ -25,25 +25,36 @@ function stylesToStylesheet(allStyles: Record<string,StyleDefinition>, theme: Th
   return sheetsRegistry.toString();
 }
 
-function replaceLightDarkWithLightModeColor(stylesheet: string): string {
-  const lightDarkStart = "light-dark(";
-  let css = "";
+/**
+ * Replace each call to the CSS function `functionName`, using a parser that
+ * handles nested parentheses, which a regex wouldn't. The replacer is given the
+ * call's first argument and the text of the remaining arguments, if any. Only
+ * the outermost calls are visited; a replacer that may be given a nested call
+ * has to recurse.
+ */
+export function replaceCssFunctionCalls(
+  css: string,
+  functionName: string,
+  replacer: (firstArgument: string, remainingArguments: string|null) => string,
+): string {
+  const callStart = `${functionName}(`;
+  let result = "";
   let startIndex = 0;
 
   while (true) {
-    const matchIndex = stylesheet.indexOf(lightDarkStart, startIndex);
+    const matchIndex = css.indexOf(callStart, startIndex);
     if (matchIndex === -1) {
-      return css + stylesheet.slice(startIndex);
+      return result + css.slice(startIndex);
     }
 
-    css += stylesheet.slice(startIndex, matchIndex);
+    result += css.slice(startIndex, matchIndex);
 
     let depth = 1;
     let firstArgumentEnd = -1;
-    let endIndex = matchIndex + lightDarkStart.length;
+    let endIndex = matchIndex + callStart.length;
 
-    for (; endIndex < stylesheet.length; endIndex++) {
-      const character = stylesheet[endIndex];
+    for (; endIndex < css.length; endIndex++) {
+      const character = css[endIndex];
 
       if (character === "(") {
         depth += 1;
@@ -57,16 +68,20 @@ function replaceLightDarkWithLightModeColor(stylesheet: string): string {
       }
     }
 
-    if (depth !== 0 || firstArgumentEnd === -1) {
-      return css + stylesheet.slice(matchIndex);
+    if (depth !== 0) {
+      return result + css.slice(matchIndex);
     }
 
-    const lightModeColor = stylesheet
-      .slice(matchIndex + lightDarkStart.length, firstArgumentEnd)
-      .trim();
-    css += replaceLightDarkWithLightModeColor(lightModeColor);
+    const argumentsStart = matchIndex + callStart.length;
+    const firstArgument = css.slice(argumentsStart, firstArgumentEnd === -1 ? endIndex : firstArgumentEnd).trim();
+    const remainingArguments = firstArgumentEnd === -1 ? null : css.slice(firstArgumentEnd + 1, endIndex).trim();
+    result += replacer(firstArgument, remainingArguments);
     startIndex = endIndex + 1;
   }
+}
+
+export function replaceLightDarkWithLightModeColor(stylesheet: string): string {
+  return replaceCssFunctionCalls(stylesheet, "light-dark", replaceLightDarkWithLightModeColor);
 }
 
 export function generateEmailStylesheet({ stylesUsed, theme }: {

@@ -489,6 +489,28 @@ If you for some reason need to use a color that does not come from the palette, 
 
 `theme.spacing.unit` is deprecated and has the value 8.
 
+### Tailwind
+
+Tailwind is being introduced alongside JSS, on a few components so far. Don't convert other components unless asked. Unlike `useStyles`, it needs no hook, so it works in server components and in emails as well as in client components.
+
+- Classes are written the standard way, with no prefix: `flex hover:bg-grey-100 md:p-4`. Class names have to appear in full in the source; Tailwind can't see one assembled at runtime (`p-${n}`).
+- Tailwind's rules are global, so a utility restyles anything on the page that has a class of the same name, including markup we don't write: stored post HTML, CKEditor, Lexical's theme classes, Excalidraw and other libraries. (JSS classes are safe; `Component-key` is never a utility name.) The names known to be taken are in `tailwindTheme.ts`, and Tailwind never generates them: `table`, `table-cell`, `container`, `static`, `size-full` and `text-justify`. Each has an alias with a `tw-` prefix that does work (`tw-table`, `md:tw-static`); a lint rule flags the plain name and `--fix` rewrites it. Don't give markup that isn't styled by Tailwind a class name that's also a utility, and when adding a theme token, check that the utility it creates isn't already something's class name (`text-small` and `text-tiny` are CKEditor's).
+- The theme is in `@/themes/tailwindTheme.ts`, and replaces Tailwind's defaults rather than adding to them. A class that isn't in the theme generates nothing, without an error, so `rounded-lg` and `bg-red-500` do nothing. After changing the theme, run `npm run generate`.
+- Sizes are in px rather than rem: `--spacing` is 4px, so `p-4` is 16px. Breakpoints `sm` to `xl` are the same as in `@/lib/breakpoints`; there are no `tiny` or `smallish` variants. Use arbitrary values for sizes that aren't on a scale: `text-[14px]`. Font sizes are named after their keys in `theme.typography`: `text-body1`, `text-body2`, `text-small-text` and `text-tiny-text`.
+- Colors mirror the palette, and only a subset of it is exposed so far. If you need another color from the palette, add it to `getPaletteTokens` in `tailwindTheme.ts`:
+  - `theme.palette.text.dim` is `text-dim`
+  - `theme.palette.background.paper` is `bg-paper`
+  - `theme.palette.panelBackground.default` is `bg-panel-default`
+  - `theme.palette.primary.main` is `primary-main`, as in `text-primary-main` or `border-primary-main`. Note that `text-primary` is `theme.palette.text.primary`, which isn't the same thing.
+  - `theme.palette.grey[600]` is `grey-600`
+  - `theme.palette.greyAlpha(0.1)` is `grey-alpha/10`, as in `bg-grey-alpha/10`
+- Like in JSS, a color that's not from the palette has to work in dark mode, so write it with `light-dark`: `text-[light-dark(#123,#edf)]`. Use `dark:` for anything else that changes in dark mode, in place of `theme.dark ? ... : ...`, including a switch to a different palette color (`text-lw-tertiary-main dark:text-banner-ad-overlay`). It follows the user's theme setting, not just their OS. Where part of a page sets its own `color-scheme` (a message bubble, the email preview), palette colors follow that, but `dark:` and a `light-dark` written in a class go by the page's theme.
+- `hover:` means the same as `'&:hover'` in JSS: it also applies on touch devices, where an element stays hovered after it's tapped. (Tailwind's default is to leave touch devices out.) Links are dimmed on hover by a global rule that works this way, so `hover:opacity-100` has to as well in order to cancel it.
+- When a JSS class and a Tailwind class with the same specificity set the same property, **JSS wins**, because its styles come later in the page. A parent component's JSS `className` can still override a child that's been converted. In the other direction, a Tailwind class passed to a JSS component may be ignored; prefer setting a variable the component already uses (like `[--icon-size:16px]` on `ForumIcon`), or use the important modifier (`p-4!`). Use it as well for a Tailwind class passed to a converted component: there's no `stylePriority` between two utilities, and which one wins is decided by Tailwind's own ordering rather than by which component is the parent (a parent's `hidden` loses to the child's `inline-block`). JSS selectors reaching into a component by class name (`& .ToggleSwitch-handle`) stop working when it's converted, so check for those first.
+- There's no Preflight (Tailwind's CSS reset), since it would restyle every JSS component. Don't assume the defaults it would've set, like `display: block` on images.
+- In emails, the classes in an email component's markup are compiled when the email is rendered, into static CSS that gets inlined. A class that can't be expressed that way (eg `calc` mixing units) throws when rendering. Email clients still only support a limited subset of CSS, like with JSS. HTML from the database (a post's body, a comment) has to go in through `EmailContentItemBody` or `markEmbeddedHtml`, so that its classes aren't compiled.
+- User content must not be able to use utilities. Most tags in `sanitize` have a class allowlist; on the ones that accept any class (`a`, `figure`, `section`), it strips class names shaped like a utility, including the `tw-` aliases. Don't add a utility's name to an allowlist.
+
 ---
 
 ## Paths and Navigation

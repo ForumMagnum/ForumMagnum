@@ -1,0 +1,8 @@
+{
+  "table": "tw-table",
+  "table-cell": "tw-table-cell",
+  "container": "tw-container",
+  "static": "tw-static",
+  "size-full": "tw-size-full",
+  "text-justify": "tw-text-justify"
+}

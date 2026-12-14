@@ -1,5 +1,6 @@
 import type { JssStyles } from "@/lib/jssStyles";
 import { miscStyles } from "./miscStyles";
+import { getTailwindPaletteVariables } from "../tailwindTheme";
 import { breakpoints } from "@/lib/breakpoints";
 
 export const commentsNodeRootMarginBottom = 17
@@ -376,6 +377,7 @@ const audioPlayerStyles = (theme: ThemeType) => ({
 })
 
 export const globalStyles = (theme: ThemeType) => ({
+  ":root": getTailwindPaletteVariables(theme),
   ...clearStyle(theme),
   ...globalStyle(theme),
   ...commentsStyle(theme),
