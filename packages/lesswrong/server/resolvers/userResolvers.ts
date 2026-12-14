@@ -11,6 +11,7 @@ import { createPaginatedResolver } from './paginatedResolver';
 import { getUnusedSlugByCollectionName } from '../utils/slugUtil';
 import gql from 'graphql-tag';
 import { updateUser } from '../collections/users/mutations';
+import { eraseUserContent } from '../users/eraseUserContent';
 import { accessFilterSingle, accessFilterMultiple } from '@/lib/utils/schemaUtils';
 import { backgroundTask } from '../utils/backgroundTask';
 import { invalidateLoginTokensFor } from '../vulcan-lib/apollo-server/authentication';
@@ -112,6 +113,7 @@ export const graphqlTypeDefs = gql`
     UserUpdateSubforumMembership(tagId: String!, member: Boolean!): User
     karmaChangesChecked(startDate: Date, endDate: Date): Boolean!
     SoftDeleteUser(userId: String!): Boolean!
+    EraseUserContent(userId: String!): Boolean!
     MergeAccounts(sourceUserId: String!, targetUserId: String!, dryRun: Boolean!): MergeAccountsResult!
   }
 
@@ -286,6 +288,19 @@ export const graphqlMutations = {
     // The slug callback preserves old slugs for redirects; clear them so the old username isn't discoverable
     await Users.rawUpdateOne({ _id: userId }, { $set: { oldSlugs: [] } });
     backgroundTask(invalidateLoginTokensFor(userId));
+    return true;
+  },
+  async EraseUserContent(_root: void, { userId }: { userId: string }, context: ResolverContext) {
+    const { currentUser } = context;
+    if (!userIsAdmin(currentUser)) {
+      throw new Error("Only admins can erase a user's content");
+    }
+    const targetUser = await Users.findOne({ _id: userId });
+    if (!targetUser) {
+      throw new Error(`User not found: ${userId}`);
+    }
+    await eraseUserContent(userId, context);
+    await updateUser({ selector: { _id: userId }, data: { deleteContent: true } }, context);
     return true;
   },
   async MergeAccounts(

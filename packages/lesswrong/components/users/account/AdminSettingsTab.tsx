@@ -1,4 +1,7 @@
 import React from 'react';
+import { useMutation } from '@apollo/client/react';
+import { gql } from '@/lib/generated/gql-codegen';
+import { useMessages } from '@/components/common/withMessages';
 import { getAllUserGroups, userIsAdmin, userIsAdminOrMod, userIsMemberOf } from '@/lib/vulcan-users/permissions';
 import { FormComponentCheckboxGroup } from '@/components/form-components/FormComponentCheckboxGroup';
 import ExplicitSaveDateSetting from './ExplicitSaveDateSetting';
@@ -9,6 +12,12 @@ import SoftDeleteUserSection from './SoftDeleteUserSection';
 import MergeAccountsSection from './MergeAccountsSection';
 import type { SettingsTabProps } from './settingsTabTypes';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+
+const EraseUserContentMutation = gql(`
+  mutation EraseUserContent($userId: String!) {
+    EraseUserContent(userId: $userId)
+  }
+`);
 
 const GROUP_OPTIONS = Object.keys(getAllUserGroups())
   .filter(group => group !== "guests" && group !== "members" && group !== "admins")
@@ -54,6 +63,11 @@ const AdminSettingsTab = ({
   fieldWrapperClass,
 }: SettingsTabProps) => {
   const classes = useStyles(styles);
+  const { flash } = useMessages();
+  const [eraseUserContent, { data: eraseResult, loading: erasingContent }] = useMutation(EraseUserContentMutation, {
+    onError: (error) => flash({ messageString: error.message, type: 'error' }),
+  });
+  const contentDeleted = settings.deleteContent || eraseResult?.EraseUserContent;
 
   const groupsBinding = {
     state: { value: settings.groups },
@@ -76,8 +90,8 @@ const AdminSettingsTab = ({
   };
 
   const onDeleteContent = () => {
-    if (!window.confirm("Delete all of this user's content? This cannot be undone from here.")) return;
-    void updateSettings({ deleteContent: true });
+    if (!window.confirm("Permanently erase the titles and text of all of this user's posts, comments and sequences, and hide them? Their edit history is erased too. This cannot be undone.")) return;
+    void eraseUserContent({ variables: { userId: settings._id } });
   };
 
   const onToggleAdmin = (value: boolean) => {
@@ -231,9 +245,9 @@ const AdminSettingsTab = ({
         </div>
 
         <div className={classes.dangerAction}>
-          {settings.deleteContent && <div className={classes.dangerDone}>This user's content has been deleted.</div>}
-          <button type="button" className={classes.dangerButton} onClick={onDeleteContent}>
-            {settings.deleteContent ? "Delete all user content again" : "Delete all user content"}
+          {contentDeleted && <div className={classes.dangerDone}>This user's content has been deleted.</div>}
+          <button type="button" className={classes.dangerButton} onClick={onDeleteContent} disabled={erasingContent}>
+            {contentDeleted ? "Delete all user content again" : "Delete all user content"}
           </button>
         </div>
 
