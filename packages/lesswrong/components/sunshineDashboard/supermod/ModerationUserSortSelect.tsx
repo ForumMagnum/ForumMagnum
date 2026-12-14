@@ -21,10 +21,9 @@ const styles = defineStyles('ModerationUserSortSelect', (theme: ThemeType) => ({
   },
 }));
 
-const ModerationUserSortSelect = ({ userSort, onChange, disabled }: {
+const ModerationUserSortSelect = ({ userSort, onChange }: {
   userSort: UserListSort;
-  onChange: (userSort: UserListSort) => Promise<void>;
-  disabled: boolean;
+  onChange: (userSort: UserListSort) => void;
 }) => {
   const classes = useStyles(styles);
 
@@ -33,13 +32,13 @@ const ModerationUserSortSelect = ({ userSort, onChange, disabled }: {
     if (!isUserListSort(newSort)) {
       throw new Error(`Unknown user list sort: ${newSort}`);
     }
-    void onChange(newSort);
+    onChange(newSort);
   };
 
   return (
     <div className={classes.root}>
       <ModerationSectionTitle>Sort</ModerationSectionTitle>
-      <select className={classes.select} aria-label="Sort users" value={userSort} onChange={handleChange} disabled={disabled}>
+      <select className={classes.select} aria-label="Sort users" value={userSort} onChange={handleChange}>
         {objectKeys(USER_LIST_SORT_LABELS).map(sort => <option key={sort} value={sort}>{USER_LIST_SORT_LABELS[sort]}</option>)}
       </select>
     </div>
