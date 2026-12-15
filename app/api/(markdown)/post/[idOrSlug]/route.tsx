@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
-import { renderPostMarkdownByIdOrSlug } from "../postMarkdownUtils";
+import { postMarkdownResponse } from "../postMarkdownUtils";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ idOrSlug: string }> }) {
   const { idOrSlug } = await params;
-  return await renderPostMarkdownByIdOrSlug(req, idOrSlug);
+  return await postMarkdownResponse(req, `/api/post/${idOrSlug}`);
 }

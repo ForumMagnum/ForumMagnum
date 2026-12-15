@@ -2,12 +2,11 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { runQuery } from "@/server/vulcan-lib/query";
 import { NextRequest } from "next/server";
-import { renderPostMarkdownByIdOrSlug } from "../post/postMarkdownUtils";
+import { postMarkdownResponse } from "../post/postMarkdownUtils";
 
 export interface MarkdownCollectionPostRouteConfig {
   documentId: string
   htmlPrefix: "/rationality" | "/codex" | "/hpmor"
-  markdownPrefix: "/api/rationality" | "/api/codex" | "/api/hpmor"
 }
 
 const COLLECTION_POSTS_QUERY = gql(`
@@ -94,9 +93,8 @@ export async function renderCollectionPostMarkdownBySlug(
     });
   }
 
-  return await renderPostMarkdownByIdOrSlug(req, matchedPost.postId, {
-    sequenceId: matchedPost.sequenceId,
-    htmlPathOverride: `${config.htmlPrefix}/${slug}`,
-    markdownPathOverride: `${config.markdownPrefix}/${slug}`,
-  });
+  const reference = matchedPost.sequenceId
+    ? `/api/sequence/${matchedPost.sequenceId}/post/${matchedPost.postId}`
+    : `/api/post/${matchedPost.postId}`;
+  return await postMarkdownResponse(req, reference);
 }

@@ -8,6 +8,5 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   return await renderCollectionPostMarkdownBySlug(req, slug, {
     documentId: RATIONALITY_COLLECTION_DOCUMENT_ID,
     htmlPrefix: "/rationality",
-    markdownPrefix: "/api/rationality",
   });
 }
