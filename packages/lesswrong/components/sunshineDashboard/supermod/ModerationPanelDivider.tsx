@@ -3,7 +3,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getBrowserLocalStorage, safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from '@/components/editor/localStorageHandlers';
 import { breakpoints } from '@/lib/breakpoints';
 
-const MIN_PANEL_WIDTH = 150;
+export const MIN_PANEL_WIDTH = 150;
 
 const styles = defineStyles('ModerationPanelDivider', (theme: ThemeType) => ({
   root: {

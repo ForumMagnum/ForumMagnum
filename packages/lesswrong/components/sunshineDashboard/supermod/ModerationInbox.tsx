@@ -43,7 +43,7 @@ import { getTeamInboxThreads, groupTeamInboxThreadsByUser, type TeamInboxThread 
 import { hideScrollBars } from '@/themes/styleUtils';
 import { ConcurrentModeratorChangesContext, useConcurrentModeratorChanges } from './useConcurrentModeratorChanges';
 import { breakpoints } from '@/lib/breakpoints';
-import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth } from './ModerationPanelDivider';
+import ModerationPanelDivider, { getPanelWidthStyle, MIN_PANEL_WIDTH, usePersistedPanelWidth } from './ModerationPanelDivider';
 import ModerationUserSortSelect from './ModerationUserSortSelect';
 import { getStoredUserListSort, storeUserListSort, type UserListSort } from './userListSort';
 
@@ -167,12 +167,14 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     },
   },
   fullscreen: {
+    left: 0,
     top: 0,
     '& $leftPanel': {
       containerType: 'inline-size',
       containerName: 'classifiedQueue',
       [breakpoints.up('md')]: {
         flex: 'var(--supermod-list-panel-flex, 0 0 calc(100% / 3))',
+        maxWidth: `calc(100% - ${MIN_PANEL_WIDTH}px)`,
       },
     },
     '& .LLMScoreBadge-prefix': { display: 'none' },
@@ -607,7 +609,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     tags: !!focusedTag,
   };
   const hasFocusedDetailItem = !!tabHasFocusedDetailItem[state.activeTab];
-  const showMobileDetail = !!state.openedUserId || (mobileDetailOpen && hasFocusedDetailItem && !isUserTab(state.activeTab));
+  const showMobileDetail = reading || !!state.openedUserId ||
+    (mobileDetailOpen && hasFocusedDetailItem && !isUserTab(state.activeTab));
 
   const { posts: userPosts, comments: userComments, loading: userContentLoading } = useModeratedUserContents(openedUser?._id ?? '');
   const openedUserInboxThreads = useMemo(
@@ -780,7 +783,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             </>
           )}
         </div>
-        {showDetailPanel && <ModerationPanelDivider panelWidth={listPanelWidth} resizes="previous" />}
+        {showDetailPanel && <ModerationPanelDivider key={reading ? "reader" : "normal"} panelWidth={listPanelWidth} resizes="previous" />}
         {isPostsTab && !openedUser && (
           <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
             <ModerationPostSidebar
