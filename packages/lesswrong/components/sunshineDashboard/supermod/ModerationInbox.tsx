@@ -17,7 +17,6 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import ArrowBackIcon from '@/lib/vendor/@material-ui/icons/src/ArrowBack';
 import ModerationInboxList from './ModerationInboxList';
 import ModerationUserDetailView from './ModerationUserDetailView';
-import { useModeratedUserContents } from '@/components/hooks/useModeratedUserContents';
 import ModerationUserKeyboardHandler from './ModerationUserKeyboardHandler';
 import ModerationPostKeyboardHandler from './ModerationPostKeyboardHandler';
 import Loading from '@/components/vulcan-core/Loading';
@@ -579,7 +578,6 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const hasFocusedDetailItem = !!tabHasFocusedDetailItem[state.activeTab];
   const showMobileDetail = !!state.openedUserId || (mobileDetailOpen && hasFocusedDetailItem && !isUserTab(state.activeTab));
 
-  const { posts: userPosts, comments: userComments, loading: userContentLoading } = useModeratedUserContents(openedUser?._id ?? '');
   const openedUserInboxThreads = useMemo(
     () => allTeamInboxUsers.find(({ user }) => user._id === state.openedUserId)?.threads ?? [],
     [allTeamInboxUsers, state.openedUserId]
@@ -691,11 +689,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             <ModerationUserDetailView 
               currentUser={currentUser}
               user={openedUser}
-              posts={userPosts}
-              comments={userComments}
               focusedContentIndex={state.focusedContentIndex}
               runningLlmCheckId={state.runningLlmCheckId}
-              contentLoading={userContentLoading}
               inboxThreads={openedUserInboxThreads}
               sidebarTab={state.sidebarTab}
               addToUndoQueue={addToUndoQueue}

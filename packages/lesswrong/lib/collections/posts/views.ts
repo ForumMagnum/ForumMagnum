@@ -6,6 +6,7 @@ import { adminAccountSetting, openThreadTagIdSetting, startHerePostIdSetting } f
 import { getFrontpageTimeDecayParams, getStandardTimeDecayParams, postScoreModifiers, timeDecayExpr, type ScoreTerm, type TimeDecayParams } from '../../scoring';
 import { viewFieldAllowAny, viewFieldNullOrMissing, jsonArrayContainsSelector } from '@/lib/utils/viewConstants';
 import { filters, postStatuses } from './constants';
+import { authoredOrCoauthoredBy } from './helpers';
 import { getPositiveVoteThreshold, QUICK_REVIEW_SCORE_THRESHOLD, reviewExcludedPostIds, ReviewPhase, REVIEW_AND_VOTING_PHASE_VOTECOUNT_THRESHOLD, VOTING_PHASE_REVIEW_THRESHOLD, longformReviewTagId } from '../../reviewUtils';
 import isEmpty from 'lodash/isEmpty';
 import pick from 'lodash/pick';
@@ -393,8 +394,6 @@ function filterSettingsToParams(filterSettings: FilterSettings, terms: PostsView
     },
   };
 }
-
-const authoredOrCoauthoredBy = (userId: string | undefined) => [{userId}, {coauthorUserIds: userId}];
 
 // Define standalone view functions
 function userPosts(terms: PostsViewTerms) {
@@ -1101,10 +1100,7 @@ function sunshineNewUsersPosts(terms: PostsViewTerms) {
       unlisted: viewFieldAllowAny,
       $and: [
         { $or: authoredOrCoauthoredBy(terms.userId) },
-        { $or: [
-          { wasEverUndrafted: true },
-          { draft: false }
-        ] },
+        { $or: [{ wasEverUndrafted: true }, { draft: false }] },
       ],
     },
     options: {
@@ -1137,6 +1133,7 @@ function sunshineCuratedSuggestions(terms: PostsViewTerms) {
 function hasEverDialogued(terms: PostsViewTerms) {
   return {
     selector: {
+      userId: viewFieldAllowAny,
       $or: authoredOrCoauthoredBy(terms.userId),
       collabEditorDialogue: true,
     },

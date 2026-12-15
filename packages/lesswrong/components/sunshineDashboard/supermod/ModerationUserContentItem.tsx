@@ -15,7 +15,7 @@ import { useRerunLlmCheck } from './useRerunLlmCheck';
 import LLMScoreBadge from './LLMScoreBadge';
 import { extractRejectionReasonSummary } from '@/lib/rejectionReasonSummary';
 import { PANGRAM_AUTOREJECT_THRESHOLD } from '@/lib/collections/automatedContentEvaluations/constants';
-import { isAwaitingReview } from '@/lib/collections/users/reviewGroups';
+import { isAwaitingReview, isPost, type ContentItem } from './helpers';
 
 const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => ({
   root: {
@@ -102,10 +102,6 @@ const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => (
   reviewed: {
     backgroundColor: theme.palette.primary.light,
     color: theme.palette.primary.dark,
-  },
-  coauthored: {
-    backgroundColor: theme.palette.grey[200],
-    color: theme.palette.grey[700],
   },
   rejectedStatus: {
     backgroundColor: theme.palette.error.light,
@@ -198,12 +194,6 @@ const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => (
     to: { transform: 'rotate(360deg)' },
   },
 }));
-
-type ContentItem = SunshinePostsList | SunshineCommentsList;
-
-const isPost = (item: ContentItem): item is SunshinePostsList => {
-  return !('postId' in item);
-};
 
 const ModerationUserContentItem = ({
   item,
@@ -311,7 +301,7 @@ const ModerationUserContentItem = ({
       </div>
 
       {isCoauthored && (
-        <div className={classNames(classes.status, classes.coauthored)}>
+        <div className={classNames(classes.status, "bg-grey-100 text-grey-600")}>
           Coauthor
         </div>
       )}
@@ -370,7 +360,7 @@ const ModerationUserContentItem = ({
         </button>
       )}
 
-      {isAwaitingReview(item, itemIsPost ? 'Posts' : 'Comments') && (
+      {!isCoauthored && isAwaitingReview(item) && (
         <div className={classes.rejectButtonContainer} onClick={(e) => e.stopPropagation()}>
           <RejectContentButton contentWrapper={contentWrapper} onReject={onReject} />
           <KeystrokeDisplay keystroke="R" />

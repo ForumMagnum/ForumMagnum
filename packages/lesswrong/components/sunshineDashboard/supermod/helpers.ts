@@ -77,15 +77,18 @@ export function getUnreviewedMapPin(user: MapPinUserFields): ModerationMapPinIte
   };
 }
 
+interface ModerationUserContents {
+  posts: SunshinePostsList[];
+  coauthoredPosts: SunshinePostsList[];
+  comments: SunshineCommentsList[];
+}
+
 export function getModerationContentItems(
   user: MapPinUserFields,
-  posts: SunshinePostsList[],
-  comments: SunshineCommentsList[],
+  { posts, coauthoredPosts, comments }: ModerationUserContents,
 ): ModerationContentItem[] {
   const mapPin = getUnreviewedMapPin(user);
-  const items: ModerationContentItem[] = mapPin
-    ? [...posts, ...comments, mapPin]
-    : [...posts, ...comments];
+  const items: ModerationContentItem[] = [...posts, ...coauthoredPosts, ...comments, ...(mapPin ? [mapPin] : [])];
 
   return items.sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
 }
@@ -94,27 +97,35 @@ export function isAwaitingReview(item: ContentItem) {
   return isDocumentAwaitingReview(item, isPost(item) ? 'Posts' : 'Comments');
 }
 
-export function canRejectContent(item: ContentItem | null | undefined) {
-  return !!item && !item.rejected;
+/** Actions in a user's view run as that user, so posts they only coauthored are view-only */
+export function isOwnContent(item: { userId?: string | null }, userId: string) {
+  return item.userId === userId;
+}
+
+export function canRejectContent(item: ContentItem | null | undefined, userId: string) {
+  return !!item && !item.rejected && isOwnContent(item, userId);
 }
 
 export interface IndexedRejectableContent {
   _id: string;
+  userId?: string | null;
   rejected?: boolean | null;
   authorIsUnreviewed?: boolean | null;
 }
 
 /**
- * Finds the next unapproved item after `currentContentId`, wrapping around the
+ * Finds the user's next unapproved item after `currentContentId`, wrapping around the
  * list once. The current item is never returned, even before its optimistic
  * rejection has reached the Apollo cache.
  */
-export function getNextUnapprovedContentIndex(items: IndexedRejectableContent[], currentContentId: string) {
+export function getNextUnapprovedContentIndex(items: IndexedRejectableContent[], currentContentId: string, userId: string) {
+  const isNextToReview = (item: IndexedRejectableContent) =>
+    item._id !== currentContentId && isOwnContent(item, userId) && !item.rejected && !!item.authorIsUnreviewed;
+
   const currentIndex = items.findIndex(item => item._id === currentContentId);
   for (let offset = 1; offset <= items.length; offset++) {
     const candidateIndex = (currentIndex + offset) % items.length;
-    const candidate = items[candidateIndex];
-    if (candidate._id !== currentContentId && !candidate.rejected && !!candidate.authorIsUnreviewed) {
+    if (isNextToReview(items[candidateIndex])) {
       return candidateIndex;
     }
   }

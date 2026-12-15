@@ -2,10 +2,11 @@ import { getNextUnapprovedContentIndex, type IndexedRejectableContent } from '@/
 
 function createContent(
   id: string,
-  overrides: Partial<Pick<IndexedRejectableContent, 'rejected' | 'authorIsUnreviewed'>> = {}
+  overrides: Partial<Pick<IndexedRejectableContent, 'userId' | 'rejected' | 'authorIsUnreviewed'>> = {}
 ): IndexedRejectableContent {
   return {
     _id: id,
+    userId: 'user',
     rejected: false,
     authorIsUnreviewed: true,
     ...overrides,
@@ -21,7 +22,7 @@ describe('getNextUnapprovedContentIndex', () => {
       createContent('next'),
     ];
 
-    expect(getNextUnapprovedContentIndex(items, 'current')).toBe(3);
+    expect(getNextUnapprovedContentIndex(items, 'current', 'user')).toBe(3);
   });
 
   test('wraps to an earlier unapproved item', () => {
@@ -31,7 +32,17 @@ describe('getNextUnapprovedContentIndex', () => {
       createContent('current'),
     ];
 
-    expect(getNextUnapprovedContentIndex(items, 'current')).toBe(0);
+    expect(getNextUnapprovedContentIndex(items, 'current', 'user')).toBe(0);
+  });
+
+  test('skips posts the user only coauthored', () => {
+    const items = [
+      createContent('current'),
+      createContent('coauthored', { userId: 'primaryAuthor' }),
+      createContent('next'),
+    ];
+
+    expect(getNextUnapprovedContentIndex(items, 'current', 'user')).toBe(2);
   });
 
   test('does not select the rejected item when no other content is unapproved', () => {
@@ -40,6 +51,6 @@ describe('getNextUnapprovedContentIndex', () => {
       createContent('approved', { authorIsUnreviewed: false }),
     ];
 
-    expect(getNextUnapprovedContentIndex(items, 'current')).toBeNull();
+    expect(getNextUnapprovedContentIndex(items, 'current', 'user')).toBeNull();
   });
 });

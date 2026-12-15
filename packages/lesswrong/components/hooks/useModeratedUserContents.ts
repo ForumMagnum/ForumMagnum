@@ -16,8 +16,9 @@ const SunshineCommentsListMultiQuery = gql(`
 `);
 
 export function useModeratedUserContents(userId: string, contentLimit = 20) {
-  const { posts: loadedPosts } = usePublishedPosts(userId, contentLimit, false);
+  const { posts: loadedPosts, coauthoredPosts } = usePublishedPosts(userId, contentLimit, false);
   const posts = useMemo(() => loadedPosts ?? [], [loadedPosts]);
+
   const { data: commentsData, loading: commentsLoading } = useQuery(SunshineCommentsListMultiQuery, {
     variables: {
       selector: { sunshineNewUsersComments: { userId } },
@@ -32,9 +33,11 @@ export function useModeratedUserContents(userId: string, contentLimit = 20) {
   // In ModerationContentDetail, we embed a post page wrapper into the moderation detail view.
   // Hydrating the apollo cache here lets us avoid a loading spinner when going through a user's posts that way.
   useHydrateModerationPostCache(posts);
+  useHydrateModerationPostCache(coauthoredPosts);
 
   return {
     posts,
+    coauthoredPosts,
     comments,
     loading: !loadedPosts || (commentsLoading && !commentsData),
   };

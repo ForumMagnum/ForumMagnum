@@ -4,6 +4,7 @@ import { Posts } from '../collections/posts/collection';
 import { Comments } from '../collections/comments/collection';
 import { Revisions } from '../collections/revisions/collection';
 import { viewFieldNullOrMissing } from '@/lib/utils/viewConstants';
+import { authoredOrCoauthoredBy } from '@/lib/collections/posts/helpers';
 
 export const userContentFeedGraphQLTypeDefs = gql`
   type UserContentFeedQueryResults {
@@ -69,7 +70,7 @@ export const userContentFeedGraphQLQueries = {
             shortform: null,
             groupId: null,
             rejected: null,
-            $or: [{userId}, {coauthorUserIds: userId}],
+            $or: authoredOrCoauthoredBy(userId),
           },
         }) : null,
 
