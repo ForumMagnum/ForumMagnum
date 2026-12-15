@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 
 import { OnDropDocument } from "@elastic/elasticsearch/lib/helpers";
+import type { BulkOperationContainer } from "@elastic/elasticsearch/lib/api/types";
 import { htmlToTextDefault } from "../../../lib/htmlToText";
 import ElasticClient from "./ElasticClient";
 import { collectionNameToConfig, Mappings } from "./ElasticConfig";
@@ -15,12 +16,18 @@ import SequencesRepo from "../../repos/SequencesRepo";
 import TagsRepo from "../../repos/TagsRepo";
 import UsersRepo from "../../repos/UsersRepo";
 import { getCollection } from "../../collections/allCollections";
-import { sleep } from "@/lib/utils/asyncUtils";
+import { executePromiseQueue, sleep } from "@/lib/utils/asyncUtils";
 import partition from "lodash/partition";
 
 const exportClockSkewMarginMs = 60 * 1000;
 
 const maxDocumentIdBytes = 512;
+
+const copyBatchSize = 500;
+const copyConcurrency = 16;
+
+/** When an index started receiving its documents, and when it stopped being the alias's target */
+type IndexMeta = {exportStartedAt?: string, unaliasedAt?: string};
 
 export function isStorableDocumentId(id: string): boolean {
   return id.length > 0 && Buffer.byteLength(id) <= maxDocumentIdBytes;
@@ -130,11 +137,9 @@ export class ElasticExporter {
    * creation (so posts might actually be called posts_1683033972316) and then add an
    * alias for the actual name pointing to the underlining index.
    *
-   * To change the schema, we then:
-   *  (1) Reindex all of the existing data into a new index with the new schema,
-   *      waiting for the reindex to finish
-   *  (2) Update the alias to point to the new index
-   *  (3) Re-export the documents the old index received during the reindex
+   * To change the schema, we then reindex all of the existing data into a new
+   * index with the new schema, waiting for the reindex to finish, and switch to
+   * it with `switchIndex`.
    *
    * For a populated index, expect this to take ~a couple of minutes. Note that,
    * for the sake of data safety, the old index is _not_ automatically deleted.
@@ -152,8 +157,8 @@ export class ElasticExporter {
     if (oldIndexName) {
       // eslint-disable-next-line no-console
       console.log(`Reindexing index: ${collectionName}`);
-      await this.createIndex(newIndexName, collectionName, await this.getExistingSynonyms());
       const reindexStartedAt = new Date(Date.now() - exportClockSkewMarginMs);
+      await this.createIndex(newIndexName, collectionName, await this.getExistingSynonyms(), {exportStartedAt: reindexStartedAt.toISOString()});
       const {task: taskId} = await client.reindex({
         refresh: true,
         wait_for_completion: false,
@@ -174,7 +179,7 @@ export class ElasticExporter {
         if (completed) break;
         await sleep(5000);
       }
-      await this.switchAliasAndReexport(collectionName, aliasName, oldIndexName, newIndexName, reindexStartedAt);
+      await this.switchIndex(collectionName, newIndexName);
     } else {
       // eslint-disable-next-line no-console
       console.log(`Creating index: ${collectionName}`);
@@ -193,21 +198,27 @@ export class ElasticExporter {
    * was the result of connecting a development DB to a production search index.
    */
   async recreateIndex(collectionName: SearchIndexCollectionName) {
+    await this.switchIndex(collectionName, await this.buildIndex(collectionName));
+  }
+
+  /**
+   * Export a collection from Postgres into a new backing index without pointing
+   * the alias at it, so it can be checked, and a deploy that needs its mappings
+   * can go out, before `switchIndex` makes it live. Returns the new index's name.
+   */
+  async buildIndex(collectionName: SearchIndexCollectionName): Promise<string> {
     const collection = getCollection(collectionName) as SearchIndexedCollection;
 
     const aliasName = this.getIndexName(collection);
     const newIndexName = `${aliasName}_${Date.now()}`;
-    const oldIndexName = await this.getExistingAliasTarget(aliasName);
-
-    if (!oldIndexName) {
+    if (!await this.getExistingAliasTarget(aliasName)) {
       throw new Error("Index did not already exist");
     }
-    
-    // eslint-disable-next-line no-console
-    console.log(`Creating index: ${collectionName}`);
-    await this.createIndex(newIndexName, collectionName, await this.getExistingSynonyms());
 
     const exportStartedAt = new Date(Date.now() - exportClockSkewMarginMs);
+    console.log(`Creating index: ${newIndexName}`);
+    await this.createIndex(newIndexName, collectionName, await this.getExistingSynonyms(), {exportStartedAt: exportStartedAt.toISOString()});
+
     const expectedCount = await this.getRepoByCollectionName(collectionName).countSearchDocuments();
     console.log(`Loading data into index: ${collectionName}`);
     const skippedCount = await this.exportCollection(collectionName, newIndexName);
@@ -216,67 +227,133 @@ export class ElasticExporter {
     await client.indices.refresh({index: newIndexName});
     const {count} = await client.count({index: newIndexName});
     if (count < expectedCount - skippedCount) {
-      throw new Error(`${newIndexName} has ${count} documents but Postgres had ${expectedCount} when the export started (${skippedCount} skipped for their ids), so the alias stays on ${oldIndexName}`);
+      throw new Error(`${newIndexName} has ${count} documents but Postgres had ${expectedCount} when the export started (${skippedCount} skipped for their ids); don't switch to it`);
     }
-
-    await this.switchAliasAndReexport(collectionName, aliasName, oldIndexName, newIndexName, exportStartedAt);
+    console.log(`Built ${newIndexName} with ${count} documents; make it live with switchIndex("${collectionName}", "${newIndexName}")`);
+    return newIndexName;
   }
 
-  private async switchAliasAndReexport(
+  /**
+   * Point a collection's alias at another backing index: one made by
+   * `buildIndex`, or the one it pointed at before, to roll back. The documents
+   * the current index received since the target last did (since its export
+   * started, or since it was switched away from) are copied into the target
+   * from Postgres twice: before the switch, so it goes live caught up, and
+   * after, for what was written during the first copy. `since` overrides that
+   * start, for an index without it in its `_meta`.
+   */
+  async switchIndex(
     collectionName: SearchIndexCollectionName,
-    aliasName: string,
-    oldIndexName: string,
-    newIndexName: string,
-    since: Date,
+    targetIndexName: string,
+    since?: string,
   ): Promise<void> {
+    const collection = getCollection(collectionName) as SearchIndexedCollection;
+    const aliasName = this.getIndexName(collection);
+    const currentIndexName = await this.getExistingAliasTarget(aliasName);
+    if (!currentIndexName) {
+      throw new Error(`The ${aliasName} alias doesn't point at an index`);
+    }
+    if (currentIndexName === targetIndexName) {
+      throw new Error(`The ${aliasName} alias already points at ${targetIndexName}`);
+    }
+    const meta = await this.getIndexMeta(targetIndexName);
+    const catchUpStart = since ?? meta.unaliasedAt ?? meta.exportStartedAt;
+    if (!catchUpStart) {
+      throw new Error(`${targetIndexName} doesn't record when it last received writes; pass since`);
+    }
+
+    const secondCopyStart = new Date(Date.now() - exportClockSkewMarginMs);
+    await this.copyWrittenDocuments(collectionName, currentIndexName, targetIndexName, catchUpStart);
+
+    console.log(`Switching ${aliasName} from ${currentIndexName} to ${targetIndexName}`);
     const client = this.client.getClient();
-    console.log(`Switching alias`);
+    const switchedAt = new Date(Date.now() - exportClockSkewMarginMs);
     await client.indices.updateAliases({
       body: {
         actions: [
-          {add: {index: newIndexName, alias: aliasName}},
-          {remove: {index: oldIndexName, alias: aliasName}},
+          {add: {index: targetIndexName, alias: aliasName}},
+          {remove: {index: currentIndexName, alias: aliasName}},
         ],
       },
     });
+    await this.putIndexMeta(currentIndexName, {unaliasedAt: switchedAt.toISOString()});
 
-    console.log(`Re-exporting documents written since ${since.toISOString()}`);
-    await client.indices.refresh({index: oldIndexName});
-    const written = {index: oldIndexName, _source: false, size: 1000, query: {range: {exportedAt: {gte: since.toISOString()}}}};
+    await this.copyWrittenDocuments(collectionName, currentIndexName, targetIndexName, secondCopyStart.toISOString());
+    await this.deleteDocumentsWithoutRows(collectionName, targetIndexName);
+  }
+
+  /**
+   * Write the current Postgres version of every document `fromIndexName`
+   * received since `since` into `toIndexName`, or delete it there if its row
+   * is gone.
+   */
+  async copyWrittenDocuments(
+    collectionName: SearchIndexCollectionName,
+    fromIndexName: string,
+    toIndexName: string,
+    since: string,
+  ): Promise<void> {
+    const client = this.client.getClient();
+    await client.indices.refresh({index: fromIndexName});
+    const written = {index: fromIndexName, _source: false, size: 1000, query: {range: {exportedAt: {gte: since}}}};
     const writtenIds: string[] = [];
     for await (const page of client.helpers.scrollSearch(written)) {
       writtenIds.push(...page.body.hits.hits.map(hit => hit._id));
     }
-    const failedIds: string[] = [];
-    for (const id of writtenIds) {
-      try {
-        await this.updateDocument(collectionName, id);
-      } catch (e) {
-        console.error(`Re-exporting ${collectionName} ${id} failed:`, e);
-        failedIds.push(id);
+    console.log(`Copying ${writtenIds.length} ${collectionName} documents written to ${fromIndexName} since ${since} into ${toIndexName}`);
+
+    const repo = this.getRepoByCollectionName(collectionName);
+    for (let i = 0; i < writtenIds.length; i += copyBatchSize) {
+      const ids = writtenIds.slice(i, i + copyBatchSize);
+      const documents = await executePromiseQueue<SearchDocument | null>(
+        ids.map(id => () => repo.getSearchDocumentById(id)),
+        copyConcurrency,
+      );
+      const operations = ids.flatMap((id, j): BulkOperationContainer[] | [BulkOperationContainer, SearchDocument] => {
+        const document = documents[j];
+        return document
+          ? [{index: {_index: toIndexName, _id: id}}, this.formatDocument(document).document]
+          : [{delete: {_index: toIndexName, _id: id}}];
+      });
+      const {errors, items} = await client.bulk({operations});
+      if (errors) {
+        const failed = items.filter(item => (item.index ?? item.delete)?.error).slice(0, 10);
+        throw new Error(`Copying ${collectionName} documents into ${toIndexName} failed; run copyWrittenDocuments("${collectionName}", "${fromIndexName}", "${toIndexName}", "${since}") again: ${JSON.stringify(failed)}`);
       }
     }
-    console.log(`Re-exported ${writtenIds.length - failedIds.length} of ${writtenIds.length} documents`);
+  }
 
-    await client.indices.refresh({index: newIndexName});
+  private async deleteDocumentsWithoutRows(
+    collectionName: SearchIndexCollectionName,
+    indexName: string,
+  ): Promise<void> {
+    const client = this.client.getClient();
+    await client.indices.refresh({index: indexName});
     const collection = getCollection(collectionName) as SearchIndexedCollection;
     let deleted = 0;
-    for await (const page of client.helpers.scrollSearch({index: newIndexName, _source: false, size: 1000, query: {match_all: {}}})) {
+    for await (const page of client.helpers.scrollSearch({index: indexName, _source: false, size: 1000, query: {match_all: {}}})) {
       const documentIds = page.body.hits.hits.map(hit => hit._id);
       const rowIds = new Set((await collection.find({_id: {$in: documentIds}}, {}, {_id: 1}).fetch()).map(row => row._id));
       const missingIds = documentIds.filter(id => !rowIds.has(id));
       if (!missingIds.length) continue;
-      const {errors, items} = await client.bulk({operations: missingIds.map(id => ({delete: {_index: newIndexName, _id: id}}))});
+      const {errors, items} = await client.bulk({operations: missingIds.map(id => ({delete: {_index: indexName, _id: id}}))});
       if (errors) {
         const failed = items.filter(item => item.delete?.error).slice(0, 10);
-        throw new Error(`Deleting documents without rows from ${newIndexName} failed: ${JSON.stringify(failed)}`);
+        throw new Error(`Deleting documents without rows from ${indexName} failed: ${JSON.stringify(failed)}`);
       }
       deleted += missingIds.length;
     }
     console.log(`Deleted ${deleted} documents whose rows are gone`);
-    if (failedIds.length) {
-      throw new Error(`Re-exporting these ${collectionName} documents to ${newIndexName} failed; sync them by id: ${failedIds.join(", ")}`);
-    }
+  }
+
+  private async getIndexMeta(indexName: string): Promise<IndexMeta> {
+    const mappings = await this.client.getClient().indices.getMapping({index: indexName});
+    return (mappings[indexName]?.mappings?._meta ?? {}) as IndexMeta;
+  }
+
+  private async putIndexMeta(indexName: string, meta: IndexMeta): Promise<void> {
+    const existing = await this.getIndexMeta(indexName);
+    await this.client.getClient().indices.putMapping({index: indexName, _meta: {...existing, ...meta}});
   }
 
   async deleteIndex(collectionName: SearchIndexCollectionName) {
@@ -344,6 +421,7 @@ export class ElasticExporter {
     indexName: string,
     collectionName: SearchIndexCollectionName,
     synonyms: string[],
+    meta: IndexMeta = {},
   ): Promise<void> {
     const client = this.client.getClient();
     const mappings = this.getCollectionMappings(collectionName);
@@ -465,6 +543,7 @@ export class ElasticExporter {
           },
         },
         mappings: {
+          _meta: meta,
           properties: mappings,
         },
       },
