@@ -77,7 +77,11 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     alignItems: 'center',
     justifyContent: 'center',
     fontWeight: theme.typography.body1.fontWeight,
-    overflowWrap: 'anywhere',
+  },
+  tagName: {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   filterScore: {
     whiteSpace: 'nowrap',
@@ -194,7 +198,7 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
 
   const tagLabel =
     <span className={classes.tagLabel}>
-      {label}
+      <span className={classes.tagName}>{label}</span>
       {filterMode !== '' &&
         <span className={classes.filterScore}>
           {filterModeLabel}
