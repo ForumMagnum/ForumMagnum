@@ -342,9 +342,9 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
   
   useEffect(() => {
     if (bodyRef.current) {
-      onContentReady?.(bodyRef.current);
+      return onContentReady?.(bodyRef.current);
     }
-  }, [onContentReady]);
+  }, [html, onContentReady]);
 
   // Put the TeX source of rendered equations into copied plaintext
   useEffect(() => {

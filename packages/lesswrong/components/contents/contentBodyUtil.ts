@@ -61,7 +61,7 @@ export interface ContentItemBodyProps {
    * A callback function that is called when all of the content substitutions
    * have been applied.
    */
-  onContentReady?: (content: HTMLDivElement) => void;
+  onContentReady?: (content: HTMLDivElement) => void | (() => void);
 
   /**
    * If passed, will change the content style used in HoverPreviewLink.
