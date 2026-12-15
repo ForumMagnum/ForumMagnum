@@ -4088,6 +4088,7 @@ type Mutation = {
   AddGivingSeasonHeart: Array<GivingSeasonHeart>;
   CancelRSVPToEvent?: Maybe<Post>;
   ClearAiDigestRecommendationHistory: Scalars['Int']['output'];
+  EraseUserContent: Scalars['Boolean']['output'];
   GenerateAiDigestIssues: Array<Scalars['String']['output']>;
   ImportGoogleDoc?: Maybe<Post>;
   MakeElicitPrediction?: Maybe<ElicitBlockData>;
@@ -4290,6 +4291,11 @@ type MutationCancelRSVPToEventArgs = {
 type MutationClearAiDigestRecommendationHistoryArgs = {
   days: Scalars['Int']['input'];
   userSlug?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type MutationEraseUserContentArgs = {
+  userId: Scalars['String']['input'];
 };
 
 
@@ -24461,6 +24467,16 @@ type multiUserUsersProfileQueryQueryVariables = Exact<{
 
 
 type multiUserUsersProfileQueryQuery = multiUserUsersProfileQueryQuery_Query;
+
+type EraseUserContentMutation_Mutation = { __typename?: 'Mutation', EraseUserContent: boolean };
+
+
+type EraseUserContentMutationVariables = Exact<{
+  userId: Scalars['String']['input'];
+}>;
+
+
+type EraseUserContentMutation = EraseUserContentMutation_Mutation;
 
 type CommentNotificationFilterSettingsHistoryQuery_commentNotificationFilterHistory_CommentNotificationFilterFacts = { __typename?: 'CommentNotificationFilterFacts', commentKarma: number, commenterKarma: number, commenterIsFollowed: boolean, topLevelOnMyPost: boolean, downthreadOnMyPost: boolean, replyToMyComment: boolean };
 

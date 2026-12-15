@@ -273,6 +273,7 @@ extend type Mutation {
   UserUpdateSubforumMembership(tagId: String!, member: Boolean!): User
   karmaChangesChecked(startDate: Date, endDate: Date): Boolean!
   SoftDeleteUser(userId: String!): Boolean!
+  EraseUserContent(userId: String!): Boolean!
   MergeAccounts(sourceUserId: String!, targetUserId: String!, dryRun: Boolean!): MergeAccountsResult!
 }
 

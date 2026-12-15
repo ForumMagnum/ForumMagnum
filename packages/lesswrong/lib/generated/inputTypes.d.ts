@@ -236,6 +236,7 @@ interface Mutation {
   UserUpdateSubforumMembership: User | null;
   karmaChangesChecked: boolean;
   SoftDeleteUser: boolean;
+  EraseUserContent: boolean;
   MergeAccounts: MergeAccountsResult;
   setVotePost: Post | null;
   performVotePost: VoteResultPost | null;
