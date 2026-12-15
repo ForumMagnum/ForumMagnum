@@ -19,6 +19,7 @@ import { getDisplayedReasonForGroupAssignment } from './groupings';
 import { breakpoints } from '@/lib/breakpoints';
 import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth } from './ModerationPanelDivider';
 import { getAppealStatusByContentId, type TeamInboxThread } from './teamInboxThreads';
+import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 
 const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   root: {
@@ -197,24 +198,39 @@ const ModerationUserDetailView = ({
     [user, posts, comments],
   );
 
+  const { query } = useSubscribedLocation();
+  const navigate = useNavigate();
   const appealStatusByContentId = useMemo(() => getAppealStatusByContentId(inboxThreads), [inboxThreads]);
 
-  // Selects the content an open appeal disputes, once per user, after their content has loaded
-  const appealSelectedUserIdRef = useRef<string | null>(null);
+  // Selects the linked content, or else the content an open appeal disputes, once per user, after their content has loaded
+  const initialSelectionUserIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (contentLoading || appealSelectedUserIdRef.current === user._id) return;
-    appealSelectedUserIdRef.current = user._id;
-    const appealedContentIndex = allContent.findIndex(item => appealStatusByContentId.get(item._id) === 'open');
-    if (appealedContentIndex !== -1) {
-      dispatch({ type: 'OPEN_CONTENT', contentIndex: appealedContentIndex });
+    if (contentLoading || initialSelectionUserIdRef.current === user._id) return;
+    initialSelectionUserIdRef.current = user._id;
+    const linkedContentIndex = allContent.findIndex(item => item._id === query.documentId);
+    const initialContentIndex = linkedContentIndex !== -1
+      ? linkedContentIndex
+      : allContent.findIndex(item => appealStatusByContentId.get(item._id) === 'open');
+    if (initialContentIndex !== -1) {
+      dispatch({ type: 'OPEN_CONTENT', contentIndex: initialContentIndex });
     }
-  }, [contentLoading, user._id, allContent, appealStatusByContentId, dispatch]);
+  }, [contentLoading, user._id, allContent, appealStatusByContentId, query.documentId, dispatch]);
 
   const focusedItem = useMemo(() =>
     allContent[focusedContentIndex] || null,
     [allContent, focusedContentIndex]
   );
   const focusedContent = focusedItem && !isMapPin(focusedItem) ? focusedItem : null;
+  const focusedItemId = focusedItem?._id;
+
+  useEffect(() => {
+    if (!focusedItemId || initialSelectionUserIdRef.current !== user._id) return;
+    navigate(({ location }) => {
+      const search = new URLSearchParams(location.search);
+      search.set('documentId', focusedItemId);
+      return { ...location, search: `?${search}` };
+    }, { replace: true, skipRouter: true });
+  }, [focusedItemId, user._id, navigate]);
 
   const handleContentRejectStart = useCallback((content: ContentItem) => {
     const nextContentIndex = getNextUnapprovedContentIndex(allContent, content._id);
