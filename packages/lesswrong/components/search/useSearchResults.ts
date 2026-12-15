@@ -62,7 +62,7 @@ function reduceSearchResults(state: SearchResultsState, msg: SearchResultsMsg): 
   switch (msg.t) {
     case "Start":
       if ((state.t === "Loading" || state.t === "Loaded") && isSameRequest(state.search, msg.search)) return state;
-      return {t: "Loading", quiet: state.t === "Idle" && !msg.search.request.query, search: msg.search, hits: [], nextPage: 0};
+      return {t: "Loading", quiet: state.t === "Idle" && !msg.search.request.query, search: msg.search, hits: state.t === "Idle" ? [] : state.hits, nextPage: 0};
     case "LoadMore":
       if (state.t === "Failed" || (state.t === "Loaded" && state.hasMore)) {
         return {t: "Loading", quiet: false, search: state.search, hits: state.hits, nextPage: state.nextPage};
@@ -74,7 +74,7 @@ function reduceSearchResults(state: SearchResultsState, msg: SearchResultsMsg): 
       return {
         t: "Loaded",
         search: state.search,
-        hits: appendNewHits(state.hits, msg.hits),
+        hits: msg.page === 0 ? msg.hits : appendNewHits(state.hits, msg.hits),
         nextPage,
         hasMore: nextPage < msg.pages && nextPage * pageSize < maxResults,
       };
