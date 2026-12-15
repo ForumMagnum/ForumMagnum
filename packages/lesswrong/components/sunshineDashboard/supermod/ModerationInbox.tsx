@@ -24,7 +24,7 @@ import Loading from '@/components/vulcan-core/Loading';
 import groupBy from 'lodash/groupBy';
 import sumBy from 'lodash/sumBy';
 import { getUserReviewGroup, type TabId } from './groupings';
-import { createInitialInboxState, getOrderedGroups, getVisibleTabsInOrder, inboxStateReducer, isUserTab } from './inboxReducer';
+import { createInitialInboxState, enterTab, getOrderedGroups, getVisibleTabsInOrder, inboxStateReducer, isUserTab } from './inboxReducer';
 import { getModerationQueueSnapshot, type ModerationQueueSnapshot } from './moderationQueue';
 import ModerationTabs, { type TabInfo } from './ModerationTabs';
 import { UNDO_QUEUE_DURATION } from './constants';
@@ -166,6 +166,18 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
       ...hideScrollBars,
     },
   },
+  fullscreen: {
+    top: 0,
+    '& $leftPanel': {
+      containerType: 'inline-size',
+      containerName: 'classifiedQueue',
+      [breakpoints.up('md')]: {
+        flex: 'var(--supermod-list-panel-flex, 0 0 calc(100% / 3))',
+      },
+    },
+    '& .LLMScoreBadge-prefix': { display: 'none' },
+    'html:has(&) .Header-root': { display: 'none' },
+  },
   mainContent: {
     flex: 1,
     display: 'flex',
@@ -291,13 +303,16 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const { flash } = useMessages();
   const [loadingRemaining, setLoadingRemaining] = useState(false);
   const loadingRemainingRef = useRef(false);
-  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const { query, pathname } = useSubscribedLocation();
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(query.tab === 'classifiedPosts');
   const urlUserId = typeof query.user === 'string' && query.user ? query.user : null;
   const [state, dispatch] = useReducer(
     inboxStateReducer,
     { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId },
-    initialData => createInitialInboxState({ ...initialData, userSort: getStoredUserListSort() }),
+    initialData => {
+      const initial = createInitialInboxState({ ...initialData, userSort: getStoredUserListSort() });
+      return query.tab === 'classifiedPosts' && !urlUserId ? enterTab(initial, 'classifiedPosts') : initial;
+    },
   );
   const [changesSince] = useState(() => new Date(queueSnapshotTime));
   const concurrentModeratorChanges = useConcurrentModeratorChanges(state.loadedUserIds, state.loadedPostIds, changesSince);
@@ -514,7 +529,10 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     setMobileDetailOpen(false);
   }, []);
 
+  const [fullscreen, setFullscreen] = useState(false);
+  const [readerListWidth, setReaderListWidth] = useState<number | null>(null);
   const handleMobileBack = useCallback(() => {
+    setFullscreen(false);
     if (state.openedUserId) {
       dispatch({ type: 'CLOSE_DETAIL' });
     } else {
@@ -564,7 +582,19 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     }
   }, [state.openedUserId, state.focusedUserId, state.activeTab, state.users, selectableUsers]);
 
-  const isPostsTab = state.activeTab === 'posts' || state.activeTab === 'classifiedPosts';
+  const isClassifiedTab = state.activeTab === 'classifiedPosts';
+  const isPostsTab = state.activeTab === 'posts' || isClassifiedTab;
+  const reading = fullscreen && isClassifiedTab && !!focusedPost && !openedUser;
+  const exitFullscreen = useCallback(() => setFullscreen(false), []);
+  useEffect(() => {
+    if (!reading) {
+      setFullscreen(false);
+      setReaderListWidth(null);
+    }
+  }, [reading]);
+  const listPanelWidth = reading
+    ? { width: readerListWidth, setWidth: setReaderListWidth, persistWidth: setReaderListWidth }
+    : detailListPanelWidth;
   const isCurationTab = state.activeTab === 'curation';
   const isInboxTab = state.activeTab === 'inbox';
   const isReportsTab = state.activeTab === 'reports';
@@ -590,7 +620,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   return (
     <ConcurrentModeratorChangesContext.Provider value={concurrentModeratorChanges}>
     <CoreTagsKeyboardProvider>
-    <div className={classes.root}>
+    <div className={classNames(classes.root, { [classes.fullscreen]: reading })}>
       {isReportsTab ? (
         <ModerationReportKeyboardHandler
           onNextReport={handleNextReport}
@@ -620,6 +650,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         />
       ) : isPostsTab ? (
         <ModerationPostKeyboardHandler
+          onExitFullscreen={reading ? exitFullscreen : undefined}
           onNextPost={handleNextPost}
           onPrevPost={handlePrevPost}
           onNextTab={handleNextTab}
@@ -658,7 +689,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           Back to queue
         </div>
       )}
-      {!state.openedUserId && (
+      {!state.openedUserId && !reading && (
         <ModerationTabs
           tabs={visibleTabs}
           activeTab={state.activeTab}
@@ -672,7 +703,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
       })}>
         <div
           className={classes.leftPanel}
-          style={showDetailPanel ? getPanelFlexStyle('--supermod-list-panel-flex', detailListPanelWidth.width) : undefined}
+          style={showDetailPanel ? getPanelFlexStyle('--supermod-list-panel-flex', listPanelWidth.width) : undefined}
         >
           {needsDirectUser ? (
             <div className={classes.loading}>
@@ -749,11 +780,13 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             </>
           )}
         </div>
-        {showDetailPanel && <ModerationPanelDivider panelWidth={detailListPanelWidth} resizes="previous" />}
+        {showDetailPanel && <ModerationPanelDivider panelWidth={listPanelWidth} resizes="previous" />}
         {isPostsTab && !openedUser && (
           <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
             <ModerationPostSidebar
               post={focusedPost}
+              fullscreen={reading}
+              onToggleFullscreen={isClassifiedTab ? () => setFullscreen(!reading) : undefined}
               currentUser={currentUser}
               dispatch={dispatch}
             />

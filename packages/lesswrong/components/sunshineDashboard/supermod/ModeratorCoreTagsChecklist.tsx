@@ -1,3 +1,5 @@
+import PlusCircleIcon from '@heroicons/react/24/outline/PlusCircleIcon';
+import classNames from 'classnames';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
@@ -18,6 +20,27 @@ const styles = defineStyles('ModeratorCoreTagsChecklist', (theme: ThemeType) => 
     justifyContent: 'flex-start',
     alignItems: 'center',
   },
+  compact: {
+    '& .TagsChecklist-finalTag': { marginRight: 0 },
+    flexWrap: 'nowrap',
+    gap: 3,
+    '& .TagsChecklist-tag, & .TagsChecklist-selectedTag': { padding: '4px 5px' },
+    '& > *': { flexShrink: 0 },
+    '& $addTagButton': {
+      position: 'sticky',
+      right: 0,
+      backgroundColor: theme.palette.background.paper,
+    },
+  },
+  plus: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: 2,
+    background: 'transparent',
+    color: theme.palette.grey[500],
+    cursor: 'pointer',
+    '& svg': { width: 20, height: 20 },
+  },
   addTagButton: {
     display: 'inline-block',
   },
@@ -25,9 +48,11 @@ const styles = defineStyles('ModeratorCoreTagsChecklist', (theme: ThemeType) => 
 
 const ModeratorCoreTagsChecklist = ({
   post,
+  compact,
   dispatch,
 }: {
   post: SunshinePostsList;
+  compact: boolean;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
   const classes = useStyles(styles);
@@ -181,17 +206,25 @@ const ModeratorCoreTagsChecklist = ({
   }, [onTagSelected, existingTagIds]);
 
   return (
-    <div className={classes.root}>
+    <div className={classNames(classes.root, { [classes.compact]: compact })}>
       <TagsChecklist
-        tags={coreTags}
+        tags={compact ? coreTags.map(tag => tag.name === 'World Optimization'
+          ? { ...tag, shortName: 'World Optim…' }
+          : { ...tag, shortName: tag.name }) : coreTags}
         selectedTagIds={existingTagIds}
         onTagSelected={onTagSelected}
         onTagRemoved={onTagRemoved}
+        smallText={compact}
+        shortNames={compact}
         keyboardShortcuts={keyboardShortcuts}
         displaySelected="highlight"
       />
       <div className={classes.addTagButton}>
-        <AddTagButton onTagSelected={handleAddTag} isVotingContext />
+        <AddTagButton onTagSelected={handleAddTag} isVotingContext>
+          {compact && <button type="button" aria-label="Add Wikitag" className={classes.plus}>
+            <PlusCircleIcon />
+          </button>}
+        </AddTagButton>
       </div>
     </div>
   );
