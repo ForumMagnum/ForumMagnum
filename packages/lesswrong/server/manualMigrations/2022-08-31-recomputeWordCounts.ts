@@ -16,12 +16,13 @@ export default registerMigration({
   dateWritten: "2022-08-31",
   idempotent: true,
   action: async () => {
-    const context = createAnonymousContext();
-
     await forEachDocumentBatchInCollection({
       collection: Revisions,
       batchSize: 1000,
       callback: async (documents: DbRevision[]) => {
+        // A new context for each batch, so that its loaders don't accumulate
+        // the contents of every revision
+        const context = createAnonymousContext();
         const updates: Array<any> = [];
         for (const doc of documents) {
           const originalContents = await getStoredOriginalContentsForRevision(doc, context);
@@ -55,9 +56,12 @@ export default registerMigration({
           collection,
           batchSize: 1000,
           callback: async (documents: AnyBecauseTodo[]) => {
+            const context = createAnonymousContext();
             const updates: Array<any> = [];
             for (const doc of documents) {
-              if (doc[fieldName]) {
+              // Only documents written before RevisionOriginalContents still
+              // have a copy of the contents
+              if (doc[fieldName]?.originalContents) {
                 const { data, type } = doc[fieldName].originalContents;
                 const wordCount = await dataToWordCount(data, type, context);
                 if (wordCount !== doc[fieldName].wordCount) {

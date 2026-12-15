@@ -229,7 +229,6 @@ export const createNewRevision = async ({
       "collectionName",
       "documentId",
       "fieldName",
-      "originalContents",
       "originalContentsId",
       "html",
       "wordCount",
@@ -238,14 +237,13 @@ export const createNewRevision = async ({
       "updateType",
       "version",
       "draft"
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, FALSE)
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, FALSE)
   `, [
     _id,
     userId,
     collectionName,
     documentId,
     fieldName,
-    originalContents,
     originalContentsId,
     html,
     wordCount,

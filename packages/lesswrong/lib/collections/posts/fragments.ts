@@ -847,19 +847,6 @@ export const PostsRSSFeed = gql(`
   }
 `)
 
-export const PostsOriginalContents = gql(`
-  fragment PostsOriginalContents on Post {
-    _id
-    contents {
-      _id
-      originalContents {
-        type
-        data
-      }
-    }
-  }
-`)
-
 export const PostsHTML = gql(`
   fragment PostsHTML on Post {
     _id
