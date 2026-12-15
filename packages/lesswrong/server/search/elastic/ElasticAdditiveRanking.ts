@@ -387,8 +387,6 @@ function fieldHighlights({highlight = []}: IndexConfig, search: string): Record<
   return Object.fromEntries(highlight.map(name => name === "displayName" ? `${name}.exact` : name).map(name => [name, highlightQuery(name, search)]));
 }
 
-const unifiedSourceExcludes: Partial<Record<SearchIndexCollectionName, string[]>> = {Users: ["posts"]};
-
 interface CompiledCollection {
   branch: Query;
   highlightFields: Record<string, SearchHighlightField>;
@@ -410,7 +408,7 @@ function compileCollection(collectionName: SearchIndexCollectionName, {reading, 
       snippetQuery: search ? highlightQuery(config.snippet, search) : undefined,
       highlights: fieldHighlights(config, search),
     }, recall),
-    excludes: [...elasticQuery.getSourceExcludes(), config.snippet, ...unifiedSourceExcludes[collectionName] ?? []],
+    excludes: [...elasticQuery.getSourceExcludes(), config.snippet],
   };
 }
 

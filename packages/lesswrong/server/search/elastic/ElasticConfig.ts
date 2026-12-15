@@ -358,6 +358,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "deleted",
       "isAdmin",
       "hideFromPeopleDirectory",
+      "posts",
     ],
     karmaField: "karma",
     locationField: "_geoloc",
