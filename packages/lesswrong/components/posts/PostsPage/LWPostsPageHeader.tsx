@@ -82,7 +82,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
       display: "none"
     }
   },
-  linkpost: {
+  desktopLinkpost: {
     [breakpoints.down('xs')]: {
       display: 'none',
     },
@@ -93,14 +93,13 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     },
   },
   mobileLinkpost: {
-    display: 'none',
-    [breakpoints.down('xs')]: {
-      display: 'block',
-      marginTop: 32,
-      ...theme.typography.postStyle,
-      fontSize: 16,
-      fontStyle: 'italic',
-      color: theme.palette.text.dim3,
+    marginTop: 32,
+    ...theme.typography.postStyle,
+    fontSize: 16,
+    fontStyle: 'italic',
+    color: theme.palette.text.dim3,
+    [breakpoints.up('sm')]: {
+      display: 'none',
     },
   },
   topRight: {
@@ -305,14 +304,10 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
   // us as a draft, display a notice and a link to the collaborative editor.
 
   const { isLinkpost, linkpostDomain } = detectLinkpost(post, feedLinkDomain);
-  const linkpostTooltip = <div>View the original at:<br/>{post.url}</div>;
   const shouldShowLinkpostText = isLinkpost && linkpostDomain && (post.contents?.wordCount ?? 0) >= BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD;
   const linkpostLink = <a href={postGetLink(post)} target={postGetLinkTarget(post)}>
     Linkpost for {linkpostDomain}
   </a>;
-  const linkpostNode = shouldShowLinkpostText ? <LWTooltip title={linkpostTooltip} className={classes.linkpost}>
-    {linkpostLink}
-  </LWTooltip> : null;
 
   const splashPageTitleClass = post.title.length > 60 ? classes.splashPageTitleLong : classes.splashPageTitle;
 
@@ -354,7 +349,9 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
             </LWTooltip>
           }
           <AlignmentCrosspostLink post={post} />
-          {linkpostNode}
+          {shouldShowLinkpostText && <LWTooltip title={<div>View the original at:<br/>{post.url}</div>} className={classes.desktopLinkpost}>
+            {linkpostLink}
+          </LWTooltip>}
           {post.isEvent && <GroupLinks document={post} noMargin />}
           <AddToCalendarButton post={post} label="Add to calendar" hideTooltip />
           <div className={classes.mobileButtons}>
