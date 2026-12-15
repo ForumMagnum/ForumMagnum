@@ -1,5 +1,5 @@
 import { createHash } from "crypto";
-import { podcastFeeds } from "@/server/narration/narrationEpisodes";
+import { podcastFeeds } from "@/lib/narration/podcastFeeds";
 import { servePodcastFeedPage, servePodcastRSS } from "@/server/rss";
 import type { NextRequest } from "next/server";
 

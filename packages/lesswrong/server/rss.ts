@@ -19,7 +19,8 @@ import { camelCaseify, combineUrls } from '@/lib/vulcan-lib/utils';
 import { userGetDisplayName } from '@/lib/collections/users/helpers';
 import { escapeHtml } from '@/lib/utils/sanitize';
 import { NARRATION_AUDIO_CONTENT_TYPE } from './narration/elevenLabs';
-import { getPodcastFeedEpisodes, getPodcastFeedPath, type PodcastFeed, type PodcastFeedEpisode } from './narration/narrationEpisodes';
+import { getPodcastFeedUrl, type PodcastFeed } from '@/lib/narration/podcastFeeds';
+import { getPodcastFeedEpisodes, type PodcastFeedEpisode } from './narration/narrationEpisodes';
 import { ANONYMOUS_AUTHOR_NAME, getPublicByline } from './narration/narrationGeneration';
 import type { NextRequest } from 'next/server';
 
@@ -249,7 +250,7 @@ async function getPodcastFeedContents(podcastFeed: PodcastFeed, maxEpisodes: num
   const siteUrl = siteUrlSetting.get(context);
   const episodes = await getPodcastFeedEpisodes(podcastFeed, maxEpisodes, context);
   return {
-    feedUrl: combineUrls(siteUrl, getPodcastFeedPath(podcastFeed)),
+    feedUrl: getPodcastFeedUrl(podcastFeed),
     coverArtUrl: combineUrls(siteUrl, podcastFeed.coverArtPath),
     siteUrl,
     items: await Promise.all(episodes.map(episode => getPodcastFeedItem(episode, context))),

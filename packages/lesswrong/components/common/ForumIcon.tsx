@@ -10,6 +10,7 @@ import PlayIcon from "@heroicons/react/24/solid/PlayIcon";
 import PauseIcon from "@heroicons/react/24/solid/PauseIcon";
 import StopIcon from "@heroicons/react/24/solid/StopIcon";
 import SlidersIcon from "@heroicons/react/24/outline/AdjustmentsHorizontalIcon";
+import RssIcon from "@heroicons/react/24/outline/RssIcon";
 import UserOutlineIcon from "@heroicons/react/24/outline/UserIcon";
 import UserCircleIcon from "@heroicons/react/24/outline/UserCircleIcon";
 import UsersOutlineIcon from "@heroicons/react/24/outline/UsersIcon";
@@ -297,6 +298,7 @@ export type ForumIconName =
   "Play" |
   "Pause" |
   "Sliders" |
+  "Rss" |
   "Stop" |
   "PlusOne" |
   "Undo" |
@@ -451,6 +453,7 @@ const icons: Record<ForumIconName, IconComponent> = {
   Play: PlayIcon,
   Pause: PauseIcon,
   Sliders: SlidersIcon,
+  Rss: RssIcon,
   Stop: StopIcon,
   PlusOne: PlusOneIcon,
   Undo: UndoIcon,
