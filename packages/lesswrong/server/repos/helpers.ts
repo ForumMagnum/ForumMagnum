@@ -2,6 +2,12 @@ import { postStatuses } from "../../lib/collections/posts/constants";
 import { type ClassifiedTagFilters, filterModeToAdditiveKarmaModifier, filterModeToMultiplicativeKarmaModifier } from "@/lib/filterSettings";
 import { getPgPromiseLib } from "@/server/sqlConnection";
 
+export const getUndeletedUserSelector = (usersTableAlias: string) => `${usersTableAlias}."deleted" IS NOT TRUE`;
+
+export const getCreditedAuthorSelector = (usersTableAlias: string, documentTableAlias: string) => `
+  ${getUndeletedUserSelector(usersTableAlias)} AND ${documentTableAlias}."hideAuthor" IS NOT TRUE
+`;
+
 /**
  * When changing this, also update the default view.
  */
@@ -32,6 +38,12 @@ export const getViewablePostsSelector = (
     ${aliasPrefix}"postedAt" IS NOT NULL
   `;
 };
+
+export const getSearchablePostsSelector = (postsTableAlias: string) => `
+  ${getViewablePostsSelector(postsTableAlias)} AND
+  ${postsTableAlias}."rejected" IS NOT TRUE AND
+  ${postsTableAlias}."baseScore" >= 0
+`;
 
 export const getViewableEventsSelector = (postsTableAlias?: string) => {
   const aliasPrefix = postsTableAlias ? `${postsTableAlias}.` : "";

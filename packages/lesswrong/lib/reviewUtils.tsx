@@ -259,6 +259,9 @@ const getLabelFromCost = (cost: number) => {
 
 export type VoteIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
+export const isValidQualitativeScore = (score: number): score is VoteIndex =>
+  Number.isInteger(score) && score >= 0 && score <= 7;
+
 interface CostData {
   value: number | null;
   cost: number;

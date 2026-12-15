@@ -6,7 +6,7 @@ import Loading from "../vulcan-core/Loading";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
-const UsersProfileQuery = gql(`
+export const UsersProfileQuery = gql(`
   query SingleUsersItem($documentId: String) {
     user(input: { selector: { documentId: $documentId } }) {
       result {

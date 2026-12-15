@@ -3,6 +3,10 @@ import { getFreshReviewTriggerActions, isAwaitingReview as isDocumentAwaitingRev
 
 export type ContentItem = SunshinePostsList | SunshineCommentsList;
 
+export function getPostTagIds(tagRels: SunshinePostsList['tagRels'] | undefined) {
+  return (tagRels ?? []).flatMap(rel => rel.baseScore > 0 && rel.tag ? [rel.tag._id] : []);
+}
+
 export interface ModerationMapPinItem {
   contentType: 'mapPin';
   _id: string;

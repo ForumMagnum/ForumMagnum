@@ -9,11 +9,17 @@ import { useEffect } from 'react';
  */
 export const useDisableBodyScroll = () => {
   useEffect(() => {
+    const root = document.documentElement;
     const originalOverflow = document.body.style.overflow;
+    const originalScrollbarGutter = root.style.scrollbarGutter;
+    if (window.innerWidth > root.clientWidth && !getComputedStyle(root).scrollbarGutter?.includes('stable')) {
+      root.style.scrollbarGutter = 'stable';
+    }
     document.body.style.overflow = 'hidden';
     
     return () => {
       document.body.style.overflow = originalOverflow;
+      root.style.scrollbarGutter = originalScrollbarGutter;
     };
   }, []);
 }; 

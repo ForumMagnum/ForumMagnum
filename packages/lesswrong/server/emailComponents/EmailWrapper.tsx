@@ -75,7 +75,7 @@ export const EmailWrapper = ({unsubscribeAllLink, emailContext, backgroundColor,
                 <br/>
 
                 {/* 600px container */}
-                <table className="container" {...innerTableProps}>
+                <table className="email-container" {...innerTableProps}>
                   <tbody>
                     <tr>
                       <td className="container-padding" {...innerTdProps}>

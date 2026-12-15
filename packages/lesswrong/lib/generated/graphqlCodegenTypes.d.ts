@@ -1204,10 +1204,9 @@ type Conversation = {
   messageCount: Scalars['Float']['output'];
   moderator?: Maybe<Scalars['Boolean']['output']>;
   moderatorReplyWaitingSince?: Maybe<Scalars['Date']['output']>;
+  nonStaffParticipants?: Maybe<Array<User>>;
   participantIds?: Maybe<Array<Scalars['String']['output']>>;
   participants?: Maybe<Array<User>>;
-  rejectedComments?: Maybe<Array<Comment>>;
-  rejectedPosts?: Maybe<Array<Post>>;
   rejectionAppeal?: Maybe<RejectionAppeal>;
   schemaVersion: Scalars['Float']['output'];
   title?: Maybe<Scalars['String']['output']>;
@@ -22518,66 +22517,6 @@ type updateModeratorActionSupermodMutationVariables = Exact<{
 
 type updateModeratorActionSupermodMutation = updateModeratorActionSupermodMutation_Mutation;
 
-type TeamInboxRejectedContentQuery_conversation_SingleConversationOutput_result_Conversation_rejectedPosts_Post = (
-  { __typename?: 'Post' }
-  & SunshinePostsList
-);
-
-type TeamInboxRejectedContentQuery_conversation_SingleConversationOutput_result_Conversation_rejectedComments_Comment = (
-  { __typename?: 'Comment' }
-  & SunshineCommentsList
-);
-
-type TeamInboxRejectedContentQuery_conversation_SingleConversationOutput_result_Conversation = { __typename?: 'Conversation', _id: string, rejectedPosts: Array<TeamInboxRejectedContentQuery_conversation_SingleConversationOutput_result_Conversation_rejectedPosts_Post> | null, rejectedComments: Array<TeamInboxRejectedContentQuery_conversation_SingleConversationOutput_result_Conversation_rejectedComments_Comment> | null };
-
-type TeamInboxRejectedContentQuery_conversation_SingleConversationOutput = { __typename?: 'SingleConversationOutput', result: TeamInboxRejectedContentQuery_conversation_SingleConversationOutput_result_Conversation | null };
-
-type TeamInboxRejectedContentQuery_Query = { __typename?: 'Query', conversation: TeamInboxRejectedContentQuery_conversation_SingleConversationOutput | null };
-
-
-type TeamInboxRejectedContentQueryVariables = Exact<{
-  conversationId: Scalars['String']['input'];
-}>;
-
-
-type TeamInboxRejectedContentQuery = TeamInboxRejectedContentQuery_Query;
-
-type updateRejectionAppealTeamInboxThreadViewMutation_updateRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal = (
-  { __typename?: 'RejectionAppeal' }
-  & RejectionAppealsModerationInfo
-);
-
-type updateRejectionAppealTeamInboxThreadViewMutation_updateRejectionAppeal_RejectionAppealOutput = { __typename?: 'RejectionAppealOutput', data: updateRejectionAppealTeamInboxThreadViewMutation_updateRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal | null };
-
-type updateRejectionAppealTeamInboxThreadViewMutation_Mutation = { __typename?: 'Mutation', updateRejectionAppeal: updateRejectionAppealTeamInboxThreadViewMutation_updateRejectionAppeal_RejectionAppealOutput | null };
-
-
-type updateRejectionAppealTeamInboxThreadViewMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateRejectionAppealDataInput;
-}>;
-
-
-type updateRejectionAppealTeamInboxThreadViewMutation = updateRejectionAppealTeamInboxThreadViewMutation_Mutation;
-
-type updateConversationTeamInboxThreadViewMutation_updateConversation_ConversationOutput_data_Conversation = (
-  { __typename?: 'Conversation' }
-  & TeamInboxConversation
-);
-
-type updateConversationTeamInboxThreadViewMutation_updateConversation_ConversationOutput = { __typename?: 'ConversationOutput', data: updateConversationTeamInboxThreadViewMutation_updateConversation_ConversationOutput_data_Conversation | null };
-
-type updateConversationTeamInboxThreadViewMutation_Mutation = { __typename?: 'Mutation', updateConversation: updateConversationTeamInboxThreadViewMutation_updateConversation_ConversationOutput | null };
-
-
-type updateConversationTeamInboxThreadViewMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateConversationDataInput;
-}>;
-
-
-type updateConversationTeamInboxThreadViewMutation = updateConversationTeamInboxThreadViewMutation_Mutation;
-
 type SupermodQueueChangesQueryQuery_supermodQueueChanges_SupermodQueueChange = { __typename?: 'SupermodQueueChange', documentId: string, moderatorName: string, lastChangedAt: string };
 
 type SupermodQueueChangesQueryQuery_Query = { __typename?: 'Query', supermodQueueChanges: Array<SupermodQueueChangesQueryQuery_supermodQueueChanges_SupermodQueueChange> };
@@ -22749,6 +22688,42 @@ type updateTagTagReviewActionsMutationVariables = Exact<{
 
 
 type updateTagTagReviewActionsMutation = updateTagTagReviewActionsMutation_Mutation;
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal = (
+  { __typename?: 'RejectionAppeal' }
+  & RejectionAppealsModerationInfo
+);
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput = { __typename?: 'RejectionAppealOutput', data: updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal | null };
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation_Mutation = { __typename?: 'Mutation', updateRejectionAppeal: updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput | null };
+
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateRejectionAppealDataInput;
+}>;
+
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation = updateRejectionAppealTeamInboxThreadUpdatesMutation_Mutation;
+
+type updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput_data_Conversation = (
+  { __typename?: 'Conversation' }
+  & TeamInboxConversation
+);
+
+type updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput = { __typename?: 'ConversationOutput', data: updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput_data_Conversation | null };
+
+type updateConversationTeamInboxThreadUpdatesMutation_Mutation = { __typename?: 'Mutation', updateConversation: updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput | null };
+
+
+type updateConversationTeamInboxThreadUpdatesMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateConversationDataInput;
+}>;
+
+
+type updateConversationTeamInboxThreadUpdatesMutation = updateConversationTeamInboxThreadUpdatesMutation_Mutation;
 
 type updateUserContentPermissionsMutation_updateUser_UserOutput_data_User = (
   { __typename?: 'User' }
@@ -25396,8 +25371,13 @@ type ConversationsListWithReadStatus = (
   & ConversationsList
 );
 
+type TeamInboxConversation_Conversation_nonStaffParticipants_User = (
+  { __typename?: 'User' }
+  & SunshineUsersList
+);
+
 type TeamInboxConversation = (
-  { __typename?: 'Conversation', awaitingModeratorReply: boolean | null, moderatorReplyWaitingSince: string | null }
+  { __typename?: 'Conversation', awaitingModeratorReply: boolean | null, moderatorReplyWaitingSince: string | null, nonStaffParticipants: Array<TeamInboxConversation_Conversation_nonStaffParticipants_User> | null }
   & ConversationsList
 );
 

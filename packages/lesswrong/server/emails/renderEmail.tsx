@@ -22,6 +22,7 @@ import type { StyleDefinition } from '../styleGeneration';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { EmailContextType } from '../emailComponents/emailContext';
 import { generateEmailStylesheet } from '@/lib/styleHelpers';
+import { compileEmailTailwind } from './emailTailwind';
 import { replaceMathWithImages } from './mathImages';
 import { htmlToMarkdown } from '../editor/conversionUtils';
 
@@ -55,9 +56,9 @@ const emailGlobalCss = (forumType: ForumTypeString) => `
   .yshortcuts a {border-bottom: none !important;}
 
   /* Constrain email width for small screens. Gmail and Outlook.com ignore
-     attribute selectors like table[class="container"], so these use classes. */
+     attribute selectors like table[class="email-container"], so these use classes. */
   @media screen and (max-width: 600px) {
-    .container {
+    .email-container {
       width: 95% !important;
     }
     .wrapper{
@@ -172,15 +173,17 @@ export async function generateEmail({user, to, from, subject, bodyComponent, boi
   const theme = getForumTheme(themeOptions, emailContext.resolverContext.forumType);
   
   // Render the REACT tree to an HTML string
-  const body = await renderToString(bodyComponent);
-  
+  const renderedBody = await renderToString(bodyComponent);
+  const { body, css: tailwindCss } = await compileEmailTailwind(renderedBody, theme);
+
   // Get JSS styles, which were added to emailContext as a byproduct of
-  // renderToString.
-  const css = generateEmailStylesheet({
+  // renderToString. These go after Tailwind's styles to match the site, where
+  // JSS wins over Tailwind between selectors of equal specificity.
+  const jssCss = generateEmailStylesheet({
     stylesUsed: emailContext.stylesUsed,
     theme,
   });
-  const html = boilerplateGenerator({ css, body, title:subject, forumType: emailContext.resolverContext.forumType })
+  const html = boilerplateGenerator({ css: tailwindCss + jssCss, body, title:subject, forumType: emailContext.resolverContext.forumType })
   
   // Find any relative links, and convert them to absolute
   const htmlWithAbsoluteUrls = makeAllUrlsAbsolute(html, getSiteUrl(theme.forumType));

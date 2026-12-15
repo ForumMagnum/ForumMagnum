@@ -2659,8 +2659,7 @@ interface Conversation {
   archivedByIds: Array<string>;
   archivedBy: Array<User>;
   latestMessage: Message | null;
-  rejectedPosts: Array<Post> | null;
-  rejectedComments: Array<Comment> | null;
+  nonStaffParticipants: Array<User> | null;
   rejectionAppeal: RejectionAppeal | null;
   hasUnreadMessages: boolean | null;
 }
@@ -10719,6 +10718,7 @@ interface CreateInputsByCollectionName {
   MailgunValidations: never;
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
+  NarrationEpisodeChapters: never;
   NarrationEpisodeLegacyGuids: never;
   NarrationEpisodes: never;
   NarrationImageDescriptions: never;
@@ -10832,6 +10832,7 @@ interface UpdateInputsByCollectionName {
   MailgunValidations: never;
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
+  NarrationEpisodeChapters: never;
   NarrationEpisodeLegacyGuids: never;
   NarrationEpisodes: never;
   NarrationImageDescriptions: never;

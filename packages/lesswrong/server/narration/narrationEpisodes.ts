@@ -1,4 +1,5 @@
 import { captureException } from "@/lib/sentryWrapper";
+import groupBy from "lodash/groupBy";
 import { isPostAllowedGeneratedAudio } from "@/lib/collections/posts/helpers";
 import { splitOutStyleElements } from "@/lib/editor/ellipsize";
 import { htmlToTextDefault } from "@/lib/htmlToText";
@@ -6,6 +7,7 @@ import { loadByIds } from "@/lib/loaders";
 import { DEFAULT_NARRATION_MODEL_ID, narrationVoiceTuning, type NarrationVoiceSettings } from "@/lib/narration/narrationTypes";
 import { truncatise } from "@/lib/truncatise";
 import { asyncFilter, executePromiseQueue } from "@/lib/utils/asyncUtils";
+import NarrationEpisodeChapters from "@/server/collections/narrationEpisodeChapters/collection";
 import NarrationEpisodes from "@/server/collections/narrationEpisodes/collection";
 import NarrationSegments from "@/server/collections/narrationSegments/collection";
 import Revisions from "@/server/collections/revisions/collection";
@@ -15,6 +17,7 @@ import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
 import { NARRATION_AUDIO_CONTENT_TYPE } from "./elevenLabs";
 import { getOrGenerate, type ClaimedGeneration } from "./generationClaims";
 import { concatenateMp3s } from "./mp3Frames";
+import { getEpisodeChapters, type EpisodeChapter } from "./narrationChapters";
 import {
   fetchNarrationFile,
   getOrCreateNarrationSegmentAudio,
@@ -160,6 +163,8 @@ export interface PodcastFeedEpisode {
    * that this one takes the place of, and its post's ID if it wasn't there.
    */
   guid: string
+  /** Where the sections of the post begin in the episode, in order */
+  chapters: DbNarrationEpisodeChapter[]
 }
 
 interface NarrationEpisodeKey {
@@ -246,33 +251,67 @@ function getEpisodeExcerpt(postHtml: string): string {
   return paragraphs.filter(paragraph => paragraph).join("\n\n").replace(/\s+…$/, "…");
 }
 
-/** The excerpt of the revision that a script is of, which is the one that an episode made from the script reads */
-export async function getScriptExcerpt(narrationScript: DbNarrationScript): Promise<string> {
+/** The HTML that a script was made from: that of the revision that it's of, which is what an episode made from the script reads */
+async function fetchNarratedHtml(narrationScript: DbNarrationScript): Promise<string> {
   const revision = await Revisions.findOne({ _id: narrationScript.revisionId }, {}, { html: 1 });
   if (!revision?.html) {
     throw new Error(`Revision ${narrationScript.revisionId} has no html`);
   }
-  return getEpisodeExcerpt(revision.html);
+  return revision.html;
+}
+
+/** The excerpt that an episode made from a script has */
+export async function getScriptExcerpt(narrationScript: DbNarrationScript): Promise<string> {
+  return getEpisodeExcerpt(await fetchNarratedHtml(narrationScript));
+}
+
+/** The chapters of an episode that's made from a script, given the audio of the script's segments that the episode is joined from */
+export async function getScriptChapters(narrationScript: FinishedNarrationScript, segmentAudios: FinishedNarrationSegmentAudio[]): Promise<EpisodeChapter[]> {
+  return await getEpisodeChapters(await fetchNarratedHtml(narrationScript), narrationScript, segmentAudios);
+}
+
+/** Stores an episode's chapters, in place of any that it has */
+export async function storeEpisodeChapters(episode: DbNarrationEpisode, chapters: EpisodeChapter[]) {
+  await NarrationEpisodeChapters.rawRemove({ narrationEpisodeId: episode._id });
+  await NarrationEpisodeChapters.rawInsertMany(chapters.map(chapter => ({ narrationEpisodeId: episode._id, ...chapter })));
 }
 
 async function joinAndStoreEpisode(
   claimedEpisode: DbNarrationEpisode,
   { post, narrationScript, segmentAudios }: NarrationEpisodeKey,
 ): Promise<FinishedNarrationEpisode|null> {
-  const [segmentAudioFiles, excerpt] = await Promise.all([
+  const [segmentAudioFiles, narratedHtml] = await Promise.all([
     Promise.all(segmentAudios.map(fetchSegmentAudioFile)),
-    getScriptExcerpt(narrationScript),
+    fetchNarratedHtml(narrationScript),
   ]);
+  const chapters = await getEpisodeChapters(narratedHtml, narrationScript, segmentAudios);
   const { audio, durationMs } = concatenateMp3s(segmentAudioFiles);
   const audioUrl = await storeNarrationFile(`narration/episodes/${post._id}.mp3`, audio, NARRATION_AUDIO_CONTENT_TYPE);
+  await storeEpisodeChapters(claimedEpisode, chapters);
 
-  const results = { narrationScriptId: narrationScript._id, audioUrl, byteLength: audio.length, durationMs, excerpt };
+  // Setting the URL is what finishes the episode, and it's done last, so
+  // that a finished episode always has its chapters.
+  const results = {
+    narrationScriptId: narrationScript._id,
+    audioUrl,
+    byteLength: audio.length,
+    durationMs,
+    excerpt: getEpisodeExcerpt(narratedHtml),
+  };
   const stillClaimed = await NarrationEpisodes.rawUpdateOne({ _id: claimedEpisode._id, audioUrl: null }, { $set: results });
-  return stillClaimed ? { ...claimedEpisode, ...results } : null;
+  if (!stillClaimed) {
+    await NarrationEpisodeChapters.rawRemove({ narrationEpisodeId: claimedEpisode._id });
+    return null;
+  }
+  return { ...claimedEpisode, ...results };
 }
 
 async function abandonEpisode(episode: DbNarrationEpisode) {
   await NarrationEpisodes.rawRemove({ _id: episode._id, audioUrl: null });
+  const finishedInTheMeantime = await NarrationEpisodes.findOne({ _id: episode._id });
+  if (!finishedInTheMeantime) {
+    await NarrationEpisodeChapters.rawRemove({ narrationEpisodeId: episode._id });
+  }
 }
 
 const episodeGeneration: ClaimedGeneration<NarrationEpisodeKey, DbNarrationEpisode, FinishedNarrationEpisode> = {
@@ -342,14 +381,18 @@ async function findPostsAwaitingEpisodes(context: ResolverContext): Promise<DbPo
  */
 export async function getPodcastFeedEpisodes(podcastFeed: PodcastFeed, limit: number|null, context: ResolverContext): Promise<PodcastFeedEpisode[]> {
   const rows = await context.repos.narrationEpisodes.getFeedEpisodes(podcastFeed, limit);
-  const posts = await loadByIds(context, "Posts", rows.map(row => row.postId));
+  const [posts, chapters] = await Promise.all([
+    loadByIds(context, "Posts", rows.map(row => row.postId)),
+    NarrationEpisodeChapters.find({ narrationEpisodeId: { $in: rows.map(row => row._id) } }, { sort: { startMs: 1 } }).fetch(),
+  ]);
+  const chaptersByEpisodeId = groupBy(chapters, chapter => chapter.narrationEpisodeId);
   const feedEpisodes = rows.flatMap((row, rowIndex) => {
     const post = posts[rowIndex];
     if (!post || !isFinishedNarrationEpisode(row)) {
       return [];
     }
     const { joinedFeedAt, legacyGuid, ...episode } = row;
-    return [{ post, episode, joinedFeedAt, guid: legacyGuid ?? post._id }];
+    return [{ post, episode, joinedFeedAt, guid: legacyGuid ?? post._id, chapters: chaptersByEpisodeId[episode._id] ?? [] }];
   });
   return await asyncFilter(feedEpisodes, ({ post }) => postIsPubliclyVisible(post, context));
 }

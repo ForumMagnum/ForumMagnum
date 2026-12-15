@@ -1,6 +1,6 @@
 import React from 'react';
 import { useCurrentUser } from './withUser';
-import LoginForm from "../users/LoginForm";
+import CenteredLoginForm from "../users/CenteredLoginForm";
 import SingleColumnSection from "./SingleColumnSection";
 import { Typography } from "./Typography";
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
@@ -41,12 +41,11 @@ const ErrorAccessDenied = ({explanation, skipLoginPrompt}: {
   } else {
     return <>
       <StatusCodeSetter status={401}/>
-      <SingleColumnSection>
+      <CenteredLoginForm message={
         <Typography variant='body1' className={classes.root}>
           Please log in to access this page.
         </Typography>
-        <LoginForm startingState='login'/>
-      </SingleColumnSection>
+      }/>
     </>
   }
 }

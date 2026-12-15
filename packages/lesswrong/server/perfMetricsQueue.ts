@@ -9,6 +9,10 @@ const queuedPerfMetrics = new Map<ForumTypeString, PerfMetric[]>();
 
 export function queuePerfMetric(perfMetric: PerfMetric, forumType: ForumTypeString) {
   let queue = queuedPerfMetrics.get(forumType);
+  if (!getAnalyticsConnection()) {
+    queue?.splice(0);
+    return;
+  }
   if (!queue) {
     queue = [];
     queuedPerfMetrics.set(forumType, queue);
@@ -20,10 +24,13 @@ export function queuePerfMetric(perfMetric: PerfMetric, forumType: ForumTypeStri
 async function flushPerfMetrics(queue: PerfMetric[], forumType: ForumTypeString) {
   const batchSize = performanceMetricLoggingBatchSize.get(forumType)
 
-  if (queue.length < batchSize) return;
-
   const connection = getAnalyticsConnection();
-  if (!connection) return;
+  if (!connection) {
+    queue.splice(0);
+    return;
+  }
+
+  if (queue.length < batchSize) return;
 
   // I really needed to break an import cycle involving `analyticsEvents.tsx` and `Table.ts`
   // This seemed like the least-bad place to do it.

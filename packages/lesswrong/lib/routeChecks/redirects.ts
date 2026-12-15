@@ -1,5 +1,10 @@
 import type { Redirect } from "next/dist/lib/load-custom-routes";
 
+// The domain handled by getLegacyWikiRedirectUrl. These redirects are applied
+// before the middleware that calls it, so one whose source is also a path on
+// that domain has to exclude it.
+export const LEGACY_WIKI_HOSTNAME = "wiki.lesswrong.com";
+
 /**
  * Redirects table. This is used for hover previews, pingbacks, and in
  * next.config.js (which performs the redirects themselves). Because this is
@@ -259,6 +264,10 @@ export const redirects = [
     permanent: true
   }, {
     source: "/wiki",
+    missing: [{
+      type: "host",
+      value: LEGACY_WIKI_HOSTNAME,
+    }],
     destination: "/wikitags/all",
     permanent: true
   }, {

@@ -11,6 +11,8 @@ export interface ModerationQueueSnapshot {
   // Retained by the reducer after moderation removes items from the visible lists.
   loadedUserIds: string[];
   loadedPostIds: string[];
+  // Not updated by local rejections, so the rejections sort doesn't move a user while they're being moderated.
+  loadedRejectedContentCounts: Record<string, number>;
   unloadedCounts: UnloadedCounts;
 }
 
@@ -36,6 +38,7 @@ export function getModerationQueueSnapshot(
     // Keep fetched IDs even when an item was moderated while this request was running.
     loadedUserIds: [...loadedUserIds],
     loadedPostIds: [...new Set([...fetchedPosts, ...classifiedPosts].map(post => post._id))],
+    loadedRejectedContentCounts: Object.fromEntries(users.map(user => [user._id, user.rejectedContentCount ?? 0])),
     unloadedCounts: {
       ...countBy(unloadedUsers, user => user.reviewGroup ?? 'unknown'),
       all: unloadedUsers.length,

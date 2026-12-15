@@ -68,7 +68,6 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     color: theme.palette.primary.main,
     boxShadow: theme.palette.boxShadow.default,
     maxWidth: 180,
-    whiteSpace: "nowrap",
   },
   description: {
     marginTop: 20
@@ -78,9 +77,14 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     alignItems: 'center',
     justifyContent: 'center',
     fontWeight: theme.typography.body1.fontWeight,
+  },
+  tagName: {
     overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   filterScore: {
+    whiteSpace: 'nowrap',
     color: theme.palette.primary.main,
     lineHeight: '8px',
     marginLeft: 7,
@@ -194,7 +198,7 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
 
   const tagLabel =
     <span className={classes.tagLabel}>
-      {label}
+      <span className={classes.tagName}>{label}</span>
       {filterMode !== '' &&
         <span className={classes.filterScore}>
           {filterModeLabel}

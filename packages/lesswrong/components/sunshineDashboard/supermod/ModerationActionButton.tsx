@@ -61,7 +61,7 @@ const styles = defineStyles('ModerationActionButton', (theme: ThemeType) => ({
 
 const ModerationActionButton = ({label, keystroke, tooltip, onClick, active=false, highlightStyle=null}: {
   label: string;
-  keystroke: string;
+  keystroke?: string;
   tooltip: string;
   onClick: () => void;
   active?: boolean;
@@ -78,7 +78,7 @@ const ModerationActionButton = ({label, keystroke, tooltip, onClick, active=fals
         )}
         onClick={onClick}
       >
-        <KeystrokeDisplay keystroke={keystroke} activeContext={active} />
+        {keystroke && <KeystrokeDisplay keystroke={keystroke} activeContext={active} />}
         <span>{label}</span>
       </div>
     </LWTooltip>

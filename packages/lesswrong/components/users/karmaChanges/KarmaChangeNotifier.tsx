@@ -21,6 +21,7 @@ import { canonicalizePath } from '@/lib/generated/routeManifest';
 import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
 import { isIfAnyoneBuildsItFrontPage } from '@/components/seasonal/styles';
 import { usePageVisibility } from '@/components/hooks/usePageVisibility';
+import { headerIconButtonStyles } from '../../layout/headerButtonStyles';
 
 const styles = defineStyles("KarmaChangeNotifier", (theme: ThemeType) => ({
   root: {
@@ -28,7 +29,7 @@ const styles = defineStyles("KarmaChangeNotifier", (theme: ThemeType) => ({
     alignItems: 'center',
   },
   placeholder: {},
-  karmaNotifierButton: {},
+  karmaNotifierButton: headerIconButtonStyles(theme),
   karmaNotifierPaper: {},
   karmaNotifierPopper: {
     zIndex: theme.zIndexes.karmaChangeNotifier,

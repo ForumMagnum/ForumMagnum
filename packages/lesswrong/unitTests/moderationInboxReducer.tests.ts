@@ -1,5 +1,5 @@
 import { inboxStateReducer, type InboxState, type UndoHistoryItem } from '@/components/sunshineDashboard/supermod/inboxReducer';
-import { DEFAULT_SIDEBAR_TAB } from '@/components/sunshineDashboard/supermod/sidebarTabs';
+import { getDefaultSidebarTab } from '@/components/sunshineDashboard/supermod/sidebarTabs';
 import {
   UNREVIEWED_FIRST_POST,
   MANUAL_FLAG_ALERT,
@@ -75,6 +75,7 @@ function createUndoItem(
     executeAction: async () => {},
     sourceTab: 'all',
     wasDetailView: false,
+    wasInReviewQueue: true,
     ...overrides,
   };
 }
@@ -101,16 +102,19 @@ function createMockReport(id: string): UnclaimedReportsList {
   };
 }
 
-type QueueTabFields = 'reports' | 'tags' | 'focusedReportId' | 'focusedTagId';
+type DefaultedFields = 'reports' | 'tags' | 'focusedReportId' | 'focusedTagId' | 'userSort';
 
-function createState(state: Omit<InboxState, 'loadedUserIds' | 'loadedPostIds' | QueueTabFields> & Partial<Pick<InboxState, QueueTabFields>>): InboxState {
+function createState(state: Omit<InboxState, 'loadedUserIds' | 'loadedPostIds' | 'loadedRejectedContentCounts' | DefaultedFields> & Partial<Pick<InboxState, DefaultedFields>>): InboxState {
+  const loadedUsers = [...state.users, ...state.undoQueue.map(item => item.user), ...state.history.map(item => item.user)];
   return {
     reports: [],
     tags: [],
     focusedReportId: null,
     focusedTagId: null,
+    userSort: 'reviewQueue',
     ...state,
-    loadedUserIds: [...new Set([...state.users, ...state.undoQueue.map(item => item.user), ...state.history.map(item => item.user)].map(user => user._id))],
+    loadedUserIds: [...new Set(loadedUsers.map(user => user._id))],
+    loadedRejectedContentCounts: Object.fromEntries(loadedUsers.map(user => [user._id, user.rejectedContentCount ?? 0])),
     loadedPostIds: [...new Set([...state.posts, ...state.classifiedPosts].map(post => post._id))],
   };
 }
@@ -136,7 +140,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: null,
         openedUserId: 'user2',
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -173,7 +176,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: 'user3',
         openedUserId: null,
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -206,7 +208,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: 'user1',
         openedUserId: null,
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -241,7 +242,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: 'user2',
         openedUserId: null,
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -288,7 +288,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: 'user2',
         openedUserId: null,
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -331,7 +330,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: 'user2',
         openedUserId: null,
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -367,7 +365,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: 'user1',
         openedUserId: null,
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -401,7 +398,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: 'user1',
         openedUserId: null,
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -439,7 +435,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: null,
         openedUserId: 'user2',
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -475,7 +470,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: null,
         openedUserId: 'user1',
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -510,7 +504,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: null,
         openedUserId: 'user1',
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -548,7 +541,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: null,
         openedUserId: 'user2',
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 3,
         sidebarTab: null,
         undoQueue: [createUndoItem(undoneUser, { sourceTab: 'newContent', wasDetailView: true })],
@@ -586,7 +578,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: null,
         openedUserId: 'user3',
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 1,
         sidebarTab: null,
         undoQueue: [createUndoItem(undoneUser, { sourceTab: 'newContent', wasDetailView: false })],
@@ -617,7 +608,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: 'user2',
         openedUserId: null,
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -651,7 +641,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: null,
         openedUserId: 'user1',
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab: null,
         undoQueue: [],
@@ -682,7 +671,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: null,
         openedUserId: 'user1',
         focusedPostId: null,
-        focusedThreadId: null,
         focusedContentIndex: 0,
         sidebarTab,
         undoQueue: [],
@@ -692,8 +680,9 @@ describe('Moderation Inbox Reducer', () => {
       });
     }
 
-    test('User Messages is expanded by default', () => {
-      expect(stateWithSidebarTab(DEFAULT_SIDEBAR_TAB).sidebarTab).toBe('userMessages');
+    test('Conversations is expanded by default, except in the Inbox tab', () => {
+      expect(getDefaultSidebarTab('newContent')).toBe('userMessages');
+      expect(getDefaultSidebarTab('inbox')).toBeNull();
     });
 
     test('SET_SIDEBAR_TAB selects exactly one section', () => {
@@ -707,12 +696,12 @@ describe('Moderation Inbox Reducer', () => {
       ['NEXT_USER', { type: 'NEXT_USER' }],
       ['OPEN_USER', { type: 'OPEN_USER', userId: 'user2' }],
       ['CLOSE_DETAIL', { type: 'CLOSE_DETAIL' }],
-    ] as const)('%s closes the composer and restores User Messages', (_label, action) => {
+    ] as const)('%s closes the composer and restores Conversations', (_label, action) => {
       const state = inboxStateReducer(stateWithSidebarTab('reject'), action);
       expect(state.sidebarTab).toBe('userMessages');
     });
 
-    test('selecting a content item closes the composer and restores User Messages', () => {
+    test('selecting a content item closes the composer and restores Conversations', () => {
       const state = inboxStateReducer(stateWithSidebarTab('dm'), { type: 'OPEN_CONTENT', contentIndex: 2 });
       expect(state.sidebarTab).toBe('userMessages');
       expect(state.focusedContentIndex).toBe(2);
@@ -748,7 +737,6 @@ describe('Moderation Inbox Reducer', () => {
         focusedUserId: null,
         openedUserId: null,
         focusedPostId: null,
-        focusedThreadId: null,
         focusedReportId,
         focusedContentIndex: 0,
         sidebarTab: null,
