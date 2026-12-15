@@ -96,7 +96,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     display: 'none',
     [breakpoints.down('xs')]: {
       display: 'block',
-      marginTop: 20,
+      marginTop: 32,
       ...theme.typography.postStyle,
       fontSize: 16,
       fontStyle: 'italic',
