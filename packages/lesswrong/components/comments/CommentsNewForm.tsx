@@ -27,6 +27,7 @@ import { useLocation } from '@/lib/routeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import CantCommentExplanation from './CantCommentExplanation';
+import Button from '@/lib/vendor/@material-ui/core/src/Button';
 
 const UsersCurrentCommentRateLimitQuery = gql(`
   query CommentsNewForm($documentId: String, $postId: String) {
@@ -83,6 +84,9 @@ const styles = defineStyles('CommentsNewForm', (theme: ThemeType) => ({
   modNote: {
     paddingTop: '4px',
     color: theme.palette.text.dim2,
+  },
+  overrideWarning: {
+    padding: getCommentsNewFormPadding(theme),
   },
   moderationGuidelinesWrapper: {
     backgroundColor: theme.palette.greyAlpha(.07),
@@ -174,6 +178,7 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   const [loading, setLoading] = useState(false)
   const [commentFormInstance, setCommentFormInstance] = useState(0)
   const [_,setForceRefreshState] = useState(0);
+  const [overrideAcknowledged, setOverrideAcknowledged] = useState(false);
 
   const { openDialog } = useDialog();
   
@@ -299,8 +304,16 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   
   const permissionPost = post ?? prefilledProps;
   const commentingPermission = userIsAllowedToComment(currentUser, permissionPost, post?.user ?? null, !!parentComment);
-  if (currentUser && !userCanDo(currentUser, `posts.moderate.all`) && !commentingPermission.canComment) {
-    return <CantCommentExplanation reason={commentingPermission.reason} />
+  if (currentUser && !commentingPermission.canComment) {
+    if (!userCanDo(currentUser, `posts.moderate.all`)) {
+      return <CantCommentExplanation reason={commentingPermission.reason} />
+    }
+    if (!overrideAcknowledged) {
+      return <div className={classes.overrideWarning}>
+        {commentingPermission.reason} You can override this as a moderator.
+        <Button color="primary" onClick={() => setOverrideAcknowledged(true)}>Comment anyway</Button>
+      </div>
+    }
   }
   return (
     <div className={classNames(
