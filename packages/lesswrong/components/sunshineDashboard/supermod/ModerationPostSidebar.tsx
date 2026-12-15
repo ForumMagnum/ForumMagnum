@@ -6,7 +6,6 @@ import PersonIcon from '@/lib/vendor/@material-ui/icons/src/Person';
 import HomeIcon from '@/lib/vendor/@material-ui/icons/src/Home';
 import ClearIcon from '@/lib/vendor/@material-ui/icons/src/Clear';
 import VisibilityOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/VisibilityOutlined';
-import { MANUAL_FLAG_ALERT } from '@/lib/collections/moderatorActions/constants';
 import classNames from 'classnames';
 import PostsPageWrapper from '@/components/posts/PostsPage/PostsPageWrapper';
 import KeystrokeDisplay from './KeystrokeDisplay';
@@ -83,7 +82,7 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
       '& $button': { padding: '5px 8px', fontSize: 11 },
       '& .TagsChecklist-tag, & .TagsChecklist-selectedTag': { padding: '4px 3px', fontSize: 11 },
     },
-    '& $predictionBadge': { margin: 0, padding: '3px 5px', fontSize: 11 },
+    '& $predictionFrontpage, & $predictionPersonal': { margin: 0, padding: '3px 5px', fontSize: 11 },
     '& $llmScoreBadge, & $buttonRow .KeystrokeDisplay-root': {
       display: 'inline-flex',
       alignItems: 'center',
@@ -107,7 +106,8 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     backgroundColor: theme.palette.background.paper,
     flexShrink: 0,
   },
-  predictionBadge: {
+  llmScoreBadge: {},
+  badge: {
     display: 'inline-block',
     padding: '4px 10px',
     borderRadius: 4,
@@ -157,18 +157,6 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     width: 14,
     marginRight: 4,
   },
-  robotIcon: {
-    width: 14,
-    marginLeft: 4,
-  },
-  llmScoreBadge: {
-    display: 'inline-block',
-    padding: '4px 10px',
-    borderRadius: 4,
-    fontSize: '0.85em',
-    fontWeight: 500,
-    marginBottom: 12,
-  },
   postWrapper: {
     flex: 1,
     overflow: 'auto',
@@ -205,7 +193,8 @@ const ModerationPostSidebar = ({
 }) => {
   const classes = useStyles(styles);
 
-  const { markAsPersonal, markAsFrontpage, moveToDraft, flagUser } = usePostReviewActions(post, currentUser, dispatch);
+  const { markAsPersonal, markAsFrontpage, moveToDraft, flagUser, isUserAlreadyFlagged } =
+    usePostReviewActions(post, currentUser, dispatch);
 
   if (!post) {
     return (
@@ -223,11 +212,6 @@ const ModerationPostSidebar = ({
   const predictionAbbreviation = prediction?.isFrontpage ? 'FP' : 'P';
   const isFrontpaged = !!post.frontpageDate;
 
-  const lastManualUserFlag = post.user?.moderatorActions?.find(
-    action => action.type === MANUAL_FLAG_ALERT
-  );
-  const isUserAlreadyFlagged = post.user?.needsReview || lastManualUserFlag?.active;
-
   return (
     <div className={classes.root}>
       <ConcurrentModeratorChangeIndicator documentId={post._id} variant="banner" />
@@ -244,13 +228,7 @@ const ModerationPostSidebar = ({
 
           {prediction && (
             <div
-              className={classNames(
-                classes.predictionBadge,
-                {
-                  [classes.predictionFrontpage]: prediction.isFrontpage,
-                  [classes.predictionPersonal]: !prediction.isFrontpage,
-                }
-              )}
+              className={classNames(classes.badge, prediction.isFrontpage ? classes.predictionFrontpage : classes.predictionPersonal)}
             >
               {fullscreen ? predictionAbbreviation : `Predicted: ${predictionName}`}
               <span className={classes.predictionConfidence}>
@@ -265,7 +243,7 @@ const ModerationPostSidebar = ({
             contentHtml={post.contents?.html ?? ''}
             contentType="Post"
             showWhenEmpty
-            className={classes.llmScoreBadge}
+            className={classNames(classes.badge, classes.llmScoreBadge)}
           />
 
           <div className={classes.buttonRow}>

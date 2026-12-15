@@ -9,6 +9,7 @@ import { useCoreTagsKeyboard } from '@/components/tagging/CoreTagsKeyboardContex
 import { useMessages } from '@/components/common/withMessages';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { randomId } from '@/lib/random';
+import { getPostTagIds } from './helpers';
 import { InboxAction } from './inboxReducer';
 import TagsChecklist from '@/components/tagging/TagsChecklist';
 
@@ -63,13 +64,7 @@ const ModeratorCoreTagsChecklist = ({
   const coreTags = useMemo(() => data?.tags?.results ?? [], [data?.tags?.results]);
   const tagRels = useMemo(() => post.tagRels ?? [], [post.tagRels]);
 
-  const existingTagIds = useMemo(() => (
-    tagRels
-      .filter(tr => tr.baseScore > 0)
-      .map(tr => tr.tag)
-      .filter(t => !!t)
-      .map(t => t._id)
-  ), [tagRels]);
+  const existingTagIds = useMemo(() => getPostTagIds(tagRels), [tagRels]);
 
   const [addOrUpvoteTag] = useMutation(gql(`
     mutation addOrUpvoteTagModeratorCoreTagsChecklist($tagId: String, $postId: String) {
@@ -183,13 +178,9 @@ const ModeratorCoreTagsChecklist = ({
     }));
   }, [data?.tags?.results]);
 
-  const keyboardShortcuts = useMemo(() => {
-    const shortcuts: Record<string, string> = {};
-    coreTagsWithShortcuts.forEach(({ tagId, shortcut }) => {
-      shortcuts[tagId] = shortcut;
-    });
-    return shortcuts;
-  }, [coreTagsWithShortcuts]);
+  const keyboardShortcuts = useMemo(() => Object.fromEntries(
+    coreTagsWithShortcuts.map(({ tagId, shortcut }) => [tagId, shortcut])
+  ), [coreTagsWithShortcuts]);
 
   useEffect(() => {
     if (context && coreTagsWithShortcuts.length > 0) {
@@ -215,7 +206,6 @@ const ModeratorCoreTagsChecklist = ({
         onTagSelected={onTagSelected}
         onTagRemoved={onTagRemoved}
         smallText={compact}
-        shortNames={compact}
         keyboardShortcuts={keyboardShortcuts}
         displaySelected="highlight"
       />
