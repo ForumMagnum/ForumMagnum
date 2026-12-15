@@ -380,8 +380,13 @@ interface SearchQueryData {
   person?: PersonSearch;
 }
 
-function fieldHighlights({highlight = []}: IndexConfig, search: string, recall: Query): Record<string, Query> | undefined {
-  return search ? Object.fromEntries(highlight.map(name => [name === "displayName" ? `${name}.exact` : name, recall])) : undefined;
+const highlightQuery = (field: string, search: string): Query => ({match: {[field]: {query: search}}});
+
+function fieldHighlights({highlight = []}: IndexConfig, search: string): Record<string, Query> | undefined {
+  if (!search) return undefined;
+  return Object.fromEntries(highlight.map(name => name === "displayName"
+    ? ["displayName.exact", {match_bool_prefix: {"displayName.exact": {query: search}}}]
+    : [name, highlightQuery(name, search)]));
 }
 
 interface CompiledCollection {
@@ -400,7 +405,11 @@ function compileCollection(collectionName: SearchIndexCollectionName, {reading, 
   const eligibility = [...elasticQuery.compileFilters(tokens) ?? [], ...filterClauses(collectionName, filters)];
   return {
     branch: compileIndexBranch({collectionName, config, reading, person, recall, eventIntent}, eligibility),
-    highlightFields: elasticQuery.compileHighlightFields(advanced ?? {snippetName: config.snippet, highlights: fieldHighlights(config, search, recall)}, recall),
+    highlightFields: elasticQuery.compileHighlightFields(advanced ?? {
+      snippetName: config.snippet,
+      snippetQuery: search ? highlightQuery(config.snippet, search) : undefined,
+      highlights: fieldHighlights(config, search),
+    }, recall),
     excludes: [...elasticQuery.getSourceExcludes(), config.snippet],
   };
 }
