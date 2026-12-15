@@ -32,19 +32,22 @@ const styles = defineStyles("Backdrop", (theme: ThemeType) => ({
  * Full-viewport darkening/blur overlay for modals. The opacity fades in when
  * mounted with `visible`, and fades out when `visible` becomes false; the
  * parent is responsible for keeping it mounted for the duration of the
- * fade-out. `fadeDurationMs` overrides the default 300ms fade.
+ * fade-out. `fadeDurationMs` overrides the default 300ms fade. With
+ * `fade={false}` it is painted at full opacity in the same frame as the modal
+ * and goes with it (client-only modals that open and close instantly).
  */
-export const Backdrop = ({visible, style="darken", fadeDurationMs}: {
+export const Backdrop = ({visible, style="darken", fadeDurationMs, fade=true}: {
   visible: boolean
   style?: "darken"|"blur"
   fadeDurationMs?: number
+  fade?: boolean
 }) => {
   const classes = useStyles(styles);
   const nodeRef = useRef<HTMLDivElement|null>(null);
   // `ready` gates mounting the portal; `fadedIn` is set one commit later so
   // the element is first painted at opacity 0 and then transitions to visible.
-  const [ready,setReady] = useState(false);
-  const [fadedIn,setFadedIn] = useState(false);
+  const [ready,setReady] = useState(!fade);
+  const [fadedIn,setFadedIn] = useState(!fade);
   
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -54,7 +57,7 @@ export const Backdrop = ({visible, style="darken", fadeDurationMs}: {
   }, []);
 
   useLayoutEffect(() => {
-    if (!ready || !nodeRef.current) return;
+    if (!fade || !ready || !nodeRef.current) return;
     // Force a style computation while the backdrop is still at opacity 0, so
     // that adding the visible class starts the CSS transition instead of the
     // element appearing at full opacity.
@@ -73,7 +76,7 @@ export const Backdrop = ({visible, style="darken", fadeDurationMs}: {
         [classes.visible]: visible && fadedIn,
         [classes.blur]: style==="blur" && fadedIn,
       })}
-      style={fadeDurationMs !== undefined ? {transitionDuration: `${fadeDurationMs}ms`} : undefined}
+      style={!fade ? {transition: 'none'} : fadeDurationMs !== undefined ? {transitionDuration: `${fadeDurationMs}ms`} : undefined}
     />, document.body
   )}</>;
 }

@@ -60,7 +60,7 @@ const styles = defineStyles("LWDialog", theme => ({
 // providing that breaks the toolbar in CkEditor and DraftJS. Also provides a
 // centralized place to fix it if we discover other issues with MUI Dialog, or
 // want to write it ourselves.
-const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBackdropClick, disableEscapeKeyDown, className, paperClassName, onClose, keepMounted, backdrop="darken", children}: {
+const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBackdropClick, disableEscapeKeyDown, className, paperClassName, onClose, keepMounted, backdrop="darken", backdropFade=true, children}: {
   open: boolean,
   fullScreen?: boolean,
   title?: string,
@@ -73,6 +73,7 @@ const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBac
   onClose?: () => void,
   keepMounted?: boolean,
   backdrop?: "none"|"darken"|"blur",
+  backdropFade?: boolean,
   children: React.ReactNode,
 }) => {
   const classes = useStyles(styles);
@@ -93,7 +94,8 @@ const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBac
   });
   
   return <>
-    {backdrop!=="none" && openRecently && <Backdrop visible={open} style={backdrop}/>}
+    {/* Without a fade the backdrop waits for the dialog, so both paint in the same frame. */}
+    {backdrop!=="none" && openRecently && (backdropFade || everOpened) && <Backdrop visible={open} style={backdrop} fade={backdropFade}/>}
     {everOpened && (open || keepMounted) && createPortal(
       <div>
         <ClickAwayListener

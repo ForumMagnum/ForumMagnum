@@ -166,7 +166,7 @@ const SearchDialog = ({onClose}: {onClose: () => void}) => {
 const SearchModal = ({onClose}: {onClose: () => void}) => {
   const classes = useStyles(styles);
   useDisableBodyScroll();
-  return <LWDialog open onClose={onClose} maxWidth={false} paperClassName={classes.paper}>
+  return <LWDialog open onClose={onClose} maxWidth={false} paperClassName={classes.paper} backdropFade={false}>
     <SearchDialog onClose={onClose} />
   </LWDialog>;
 };
