@@ -6,6 +6,7 @@ import { usePostReviewActions } from './usePostReviewActions';
 import { useCoreTagsKeyboard } from '@/components/tagging/CoreTagsKeyboardContext';
 
 const ModerationPostKeyboardHandler = ({
+  onExitFullscreen,
   onNextPost,
   onPrevPost,
   onNextTab,
@@ -14,6 +15,7 @@ const ModerationPostKeyboardHandler = ({
   currentUser,
   dispatch,
 }: {
+  onExitFullscreen?: () => void;
   onNextPost: () => void;
   onPrevPost: () => void;
   onNextTab: () => void;
@@ -128,6 +130,12 @@ const ModerationPostKeyboardHandler = ({
     nextTabCommand,
     previousTabCommand,
     ...coreTagCommands,
+    ...onExitFullscreen ? [{
+      label: 'Exit fullscreen',
+      keystroke: 'Escape',
+      isDisabled: () => false,
+      execute: onExitFullscreen,
+    }] : [],
   ], [
     markAsPersonalCommand,
     markAsFrontpageCommand,
@@ -138,6 +146,7 @@ const ModerationPostKeyboardHandler = ({
     nextTabCommand,
     previousTabCommand,
     coreTagCommands,
+    onExitFullscreen,
   ]);
 
   useSupermodKeyboardCommands({

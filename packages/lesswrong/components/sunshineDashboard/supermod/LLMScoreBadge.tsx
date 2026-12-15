@@ -6,6 +6,7 @@ import LLMScoreDialog from '../LLMScoreDialog';
 import classNames from 'classnames';
 
 const styles = defineStyles('LLMScoreBadge', (theme: ThemeType) => ({
+  prefix: {},
   badge: {
     fontSize: 11,
     padding: '2px 6px',
@@ -70,6 +71,8 @@ const LLMScoreBadge = ({
   }, [automatedContentEvaluations, documentId, contentHtml, contentType, stopPropagation, onLlmCheckComplete, openDialog]);
 
   if (!hasScore && !showWhenEmpty) return null;
+  const formattedScore = hasScore ? score.toFixed(2) : '—';
+  const leadingZero = formattedScore.startsWith('0.');
 
   return (
     <HoverOver
@@ -86,7 +89,8 @@ const LLMScoreBadge = ({
         : <div>No LLM evaluation — click to run check</div>}
     >
       <span className={classNames(classes.badge, className)} onClick={handleClick}>
-        LLM: {hasScore ? score.toFixed(2) : '—'}
+        <span className={classes.prefix}>LLM: {leadingZero ? '0' : ''}</span>
+        {leadingZero ? formattedScore.slice(1) : formattedScore}
       </span>
     </HoverOver>
   );
