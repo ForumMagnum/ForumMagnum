@@ -84,9 +84,23 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   },
   linkpost: {
     [breakpoints.down('xs')]: {
-      order: 1,
-      width: '100%',
-      marginTop: 12,
+      display: 'none',
+    },
+  },
+  rootWithMobileLinkpost: {
+    [breakpoints.down('xs')]: {
+      marginBottom: 20,
+    },
+  },
+  mobileLinkpost: {
+    display: 'none',
+    [breakpoints.down('xs')]: {
+      display: 'block',
+      marginTop: 20,
+      ...theme.typography.postStyle,
+      fontSize: 16,
+      fontStyle: 'italic',
+      color: theme.palette.text.dim3,
     },
   },
   topRight: {
@@ -293,17 +307,18 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
   const { isLinkpost, linkpostDomain } = detectLinkpost(post, feedLinkDomain);
   const linkpostTooltip = <div>View the original at:<br/>{post.url}</div>;
   const shouldShowLinkpostText = isLinkpost && linkpostDomain && (post.contents?.wordCount ?? 0) >= BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD;
+  const linkpostLink = <a href={postGetLink(post)} target={postGetLinkTarget(post)}>
+    Linkpost for {linkpostDomain}
+  </a>;
   const linkpostNode = shouldShowLinkpostText ? <LWTooltip title={linkpostTooltip} className={classes.linkpost}>
-    <a href={postGetLink(post)} target={postGetLinkTarget(post)}>
-      Linkpost for {linkpostDomain}
-    </a>
+    {linkpostLink}
   </LWTooltip> : null;
 
   const splashPageTitleClass = post.title.length > 60 ? classes.splashPageTitleLong : classes.splashPageTitle;
 
   const reviewYear = 'reviewWinner' in post && post.reviewWinner?.reviewYear;
 
-  return <div className={classNames(classes.root, {[classes.eventHeader]: post.isEvent, [classes.rootWithAudioPlayer]: !!showEmbeddedPlayer && !hasNarrationPlayer}, {[classes.rootWithSplashPageHeader]: showSplashPageHeader})}>
+  return <div className={classNames(classes.root, {[classes.eventHeader]: post.isEvent, [classes.rootWithAudioPlayer]: !!showEmbeddedPlayer && !hasNarrationPlayer}, {[classes.rootWithSplashPageHeader]: showSplashPageHeader, [classes.rootWithMobileLinkpost]: shouldShowLinkpostText})}>
     {post.group && <PostsGroupDetails post={post} documentId={post.group._id} />}
     <AnalyticsContext pageSectionContext="topSequenceNavigation">
       {('sequence' in post) && !!post.sequence && <div className={classes.sequenceNav}>
@@ -364,6 +379,9 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
     <SuspenseWrapper name="ReviewPillContainer">
       <ReviewPillContainer postId={post._id} />
     </SuspenseWrapper>
+    {shouldShowLinkpostText && <div className={classes.mobileLinkpost}>
+      {linkpostLink}
+    </div>}
   </div>
 }
 
