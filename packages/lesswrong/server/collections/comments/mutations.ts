@@ -1,7 +1,7 @@
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import { invalidatePostPageCache } from '@/server/postPageCache/invalidatePostPageCache';
 import schema from "@/lib/collections/comments/newSchema";
-import { userIsAllowedToComment } from "@/lib/collections/users/helpers";
+import { userCanOverrideCommentingRestrictions, userIsAllowedToComment } from "@/lib/collections/users/helpers";
 import { isElasticEnabled } from "@/lib/instanceSettings";
 import { captureException } from "@/lib/sentryWrapper";
 import { sanitizeRejectionReason } from "@/lib/utils/sanitize";
@@ -74,7 +74,7 @@ async function newCheck(user: DbUser | null, document: CreateCommentDataInput | 
   const isReply = !!document.parentCommentId;
   const commentingPermission = userIsAllowedToComment(user, post, author, isReply);
   if (!commentingPermission.canComment) {
-    if (userCanDo(user, `posts.moderate.all`)) {
+    if (userCanOverrideCommentingRestrictions(user)) {
       return true;
     }
     throw new GraphQLError(commentingPermission.reason, {

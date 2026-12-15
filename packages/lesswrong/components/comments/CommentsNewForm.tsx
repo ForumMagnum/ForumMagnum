@@ -5,8 +5,7 @@ import { useCurrentUser } from '../common/withUser'
 import withErrorBoundary from '../common/withErrorBoundary'
 import { useDialog } from '../common/withDialog';
 import { hideUnreviewedAuthorCommentsSettings, type ForumTypeString } from '@/lib/instanceSettings';
-import { userCanDo } from '../../lib/vulcan-users/permissions';
-import { PermissionsPostMinimumInfo, requireNewUserGuidelinesAck, userIsAllowedToComment } from '../../lib/collections/users/helpers';
+import { PermissionsPostMinimumInfo, requireNewUserGuidelinesAck, userCanOverrideCommentingRestrictions, userIsAllowedToComment } from '../../lib/collections/users/helpers';
 import { useMessages } from '../common/withMessages';
 import { afNonMemberDisplayInitialPopup, useAfNonMemberSuccessHandling } from "../../lib/alignment-forum/displayAFNonMemberPopups";
 import { TagCommentType } from '../../lib/collections/comments/types';
@@ -305,7 +304,7 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   const permissionPost = post ?? prefilledProps;
   const commentingPermission = userIsAllowedToComment(currentUser, permissionPost, post?.user ?? null, !!parentComment);
   if (currentUser && !commentingPermission.canComment) {
-    if (!userCanDo(currentUser, `posts.moderate.all`)) {
+    if (!userCanOverrideCommentingRestrictions(currentUser)) {
       return <CantCommentExplanation reason={commentingPermission.reason} />
     }
     if (!overrideAcknowledged) {

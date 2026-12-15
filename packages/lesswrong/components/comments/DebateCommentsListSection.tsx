@@ -1,5 +1,5 @@
 import React from 'react';
-import { userIsAllowedToComment } from '../../lib/collections/users/helpers';
+import { userCanOverrideCommentingRestrictions, userIsAllowedToComment } from '../../lib/collections/users/helpers';
 import { useCurrentUser } from '../common/withUser';
 import { unflattenComments } from '../../lib/utils/unflatten';
 import classNames from 'classnames';
@@ -75,6 +75,7 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
   const highlightDate = post?.lastVisitedAt ? new Date(post.lastVisitedAt) : undefined;
 
   const postAuthor = post.user;
+  const canOverrideRestrictions = userCanOverrideCommentingRestrictions(currentUser);
   const commentingPermission = userIsAllowedToComment(currentUser, post, postAuthor, false);
 
   const userIsDebateParticipant =
@@ -87,7 +88,7 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
       <div id="comments"/>
 
       {newForm
-        && (!currentUser || !post || commentingPermission.canComment)
+        && (!currentUser || !post || commentingPermission.canComment || canOverrideRestrictions)
         && (!post?.draft || userIsDebateParticipant || userIsAdmin(currentUser))
         && (
         <div id={`posts-debate-thread-new-comment`} className={classes.newComment}>
@@ -99,7 +100,7 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
           />
         </div>
       )}
-      {currentUser && post && !commentingPermission.canComment &&
+      {currentUser && post && !commentingPermission.canComment && !canOverrideRestrictions &&
         <CantCommentExplanation reason={commentingPermission.reason}/>
       }
       <div className={classes.debateCommentsList}>
