@@ -25,7 +25,6 @@ const styles = defineStyles('ModerationInboxList', (theme: ThemeType) => ({
   scrollContainer: {
     flex: 1,
     minHeight: 0, // Required for flex child to shrink below content height
-    maxHeight: 'calc(100vh - 109px)',
     overflowY: 'scroll',
   },
   empty: {
@@ -56,9 +55,6 @@ const styles = defineStyles('ModerationInboxList', (theme: ThemeType) => ({
   },
   showDoneCheckbox: {
     padding: 0,
-  },
-  inboxScrollContainer: {
-    maxHeight: 'calc(100vh - 145px)',
   },
   inboxEmpty: {
     padding: '24px 20px',
@@ -168,7 +164,7 @@ const TeamInboxList = ({
         Show done
       </label>
     </div>
-    <div className={classNames(classes.scrollContainer, classes.inboxScrollContainer)}>
+    <div className={classes.scrollContainer}>
       {openUsers.length === 0 && <div className={classes.inboxEmpty}>No conversations waiting on moderators</div>}
       {openUsers.map(renderUser)}
       {doneThreads && <>
