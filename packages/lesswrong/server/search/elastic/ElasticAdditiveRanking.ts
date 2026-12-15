@@ -384,7 +384,9 @@ const highlightQuery = (field: string, search: string): Query => ({match: {[fiel
 
 function fieldHighlights({highlight = []}: IndexConfig, search: string): Record<string, Query> | undefined {
   if (!search) return undefined;
-  return Object.fromEntries(highlight.map(name => name === "displayName" ? `${name}.exact` : name).map(name => [name, highlightQuery(name, search)]));
+  return Object.fromEntries(highlight.map(name => name === "displayName"
+    ? ["displayName.exact", {match_bool_prefix: {"displayName.exact": {query: search}}}]
+    : [name, highlightQuery(name, search)]));
 }
 
 interface CompiledCollection {
