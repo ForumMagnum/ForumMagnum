@@ -7,7 +7,7 @@ import orderBy from 'lodash/orderBy';
 import { filterWhereFieldsNotNull } from "../../lib/utils/typeGuardUtils";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import type { ForumTypeString } from "../../lib/instanceSettings";
-import { getTagFilterMultiplierSql, getTagFilterSelector, getViewableCommentsSelector, getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getTagFilterMultiplierSql, getTagFilterSelector, getViewableCommentsSelector, getViewablePostsSelector } from "./helpers";
 import type { ClassifiedTagFilters } from "@/lib/filterSettings";
 import { joinReaderUpvote, readerFollowedAuthorIds, readerSeesLessOf } from "./aiDigestSqlHelpers";
 import { FeedCommentFromDb, ThreadEngagementStats } from "../../components/ultraFeed/ultraFeedTypes";
@@ -225,7 +225,7 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
       SELECT
         c."_id",
         c."_id" AS "objectID",
-        c."userId",
+        author."_id" AS "userId",
         COALESCE(c."baseScore", 0) AS "baseScore",
         COALESCE(c."deleted", FALSE) AS "deleted",
         COALESCE(c."draft", FALSE) AS "draft",
@@ -238,18 +238,9 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
         c."postedAt",
         EXTRACT(EPOCH FROM c."postedAt") * 1000 AS "publicDateMs",
         COALESCE(c."af", FALSE) AS "af",
-        CASE
-          WHEN author."deleted" THEN NULL
-          ELSE author."slug"
-        END AS "authorSlug",
-        CASE
-          WHEN author."deleted" THEN NULL
-          ELSE author."displayName"
-        END AS "authorDisplayName",
-        CASE
-          WHEN author."deleted" THEN NULL
-          ELSE author."username"
-        END AS "authorUserName",
+        author."slug" AS "authorSlug",
+        author."displayName" AS "authorDisplayName",
+        author."username" AS "authorUserName",
         c."postId",
         post."title" AS "postTitle",
         post."slug" AS "postSlug",
@@ -268,27 +259,28 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
         NOW() AS "exportedAt"
       FROM "Comments" c
       LEFT JOIN "Users" author ON c."userId" = author."_id"
+        AND ${getCreditedAuthorSelector("author", "c")}
       LEFT JOIN "Posts" post on c."postId" = post."_id"
       LEFT JOIN "Tags" tag on c."tagId" = tag."_id"
     `;
   }
 
-  getSearchDocumentById(id: string): Promise<SearchComment> {
-    return this.getRawDb().one(`
+  getSearchDocumentById(id: string): Promise<SearchComment | null> {
+    return this.getRawDb().oneOrNone(`
       -- CommentsRepo.getSearchDocumentById
       ${this.getSearchDocumentQuery()}
       WHERE c."_id" = $1
     `, [id]);
   }
 
-  getSearchDocuments(limit: number, offset: number): Promise<SearchComment[]> {
+  getSearchDocuments(limit: number, afterId: string | null): Promise<SearchComment[]> {
     return this.getRawDb().any(`
       -- CommentsRepo.getSearchDocuments
       ${this.getSearchDocumentQuery()}
-      ORDER BY c."createdAt" DESC
+      WHERE ($2::TEXT IS NULL OR c."_id" > $2)
+      ORDER BY c."_id"
       LIMIT $1
-      OFFSET $2
-    `, [limit, offset]);
+    `, [limit, afterId]);
   }
 
   async countSearchDocuments(): Promise<number> {

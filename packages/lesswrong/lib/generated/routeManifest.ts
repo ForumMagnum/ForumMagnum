@@ -589,11 +589,15 @@ export const routeTrie = {
         },
         "search": {
           "staticChildren": {
+            "empty": {
+              "hasRoute": true
+            },
             "userFacets": {
               "hasRoute": true
             }
           },
           "lowerCase": {
+            "empty": "empty",
             "userfacets": "userFacets"
           },
           "hasRoute": true

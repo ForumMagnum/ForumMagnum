@@ -1,6 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { MouseEvent, useContext } from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
+import { headerButtonStyles } from '../layout/headerButtonStyles';
 import { userCanDo, userCanQuickTake, userIsMemberOf } from '../../lib/vulcan-users/permissions';
 import { userGetDisplayName, userGetProfileUrl, userCanPost } from '../../lib/collections/users/helpers';
 
@@ -37,11 +38,14 @@ const AFApplicationForm = dynamic(() => import("../alignment-forum/AFApplication
 
 const styles = defineStyles('UsersMenu', (theme: ThemeType) => ({
   root: {
-    marginTop: 5,
     wordBreak: 'break-all',
     position: "relative"
   },
+  userButtonLink: {
+    "&:hover": {opacity: 1},
+  },
   userButtonRoot: {
+    ...headerButtonStyles(theme),
     // Mui default is 16px, so we're halving it to bring it into line with the
     // rest of the header components
     paddingLeft: 8,
@@ -154,7 +158,7 @@ const UsersMenu = () => {
 
   return (
     <div className={classes.root} {...eventHandlers}>
-      <Link to="/account">
+      <Link to="/account" className={classes.userButtonLink}>
         <Button
           classes={{root: classes.userButtonRoot}}
           onClick={menuButtonOnClick}

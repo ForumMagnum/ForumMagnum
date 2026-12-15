@@ -1,4 +1,5 @@
 import { defineStyles } from '../hooks/useStyles';
+import { headerIconButtonStyles } from '../layout/headerButtonStyles';
 
 export const styles = defineStyles("NotificationsMenuButton", (theme: ThemeType) => ({
   badgeContainer: {
@@ -21,10 +22,15 @@ export const styles = defineStyles("NotificationsMenuButton", (theme: ThemeType)
   badge1Char: {},
   badge2Chars: {},
   buttonOpen: {
+    ...headerIconButtonStyles(theme),
     backgroundColor: theme.palette.greyAlpha(0.4),
     color: theme.palette.grey[0],
+    "&:hover": {
+      backgroundColor: theme.palette.greyAlpha(0.4),
+    },
   },
   buttonClosed: {
+    ...headerIconButtonStyles(theme),
     backgroundColor: "transparent",
     color: theme.palette.header.text,
   },
