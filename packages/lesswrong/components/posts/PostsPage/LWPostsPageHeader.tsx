@@ -82,6 +82,13 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
       display: "none"
     }
   },
+  linkpost: {
+    [breakpoints.down('xs')]: {
+      order: 1,
+      width: '100%',
+      marginTop: 12,
+    },
+  },
   topRight: {
     position: 'absolute',
     right: 8, 
@@ -286,7 +293,7 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
   const { isLinkpost, linkpostDomain } = detectLinkpost(post, feedLinkDomain);
   const linkpostTooltip = <div>View the original at:<br/>{post.url}</div>;
   const shouldShowLinkpostText = isLinkpost && linkpostDomain && (post.contents?.wordCount ?? 0) >= BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD;
-  const linkpostNode = shouldShowLinkpostText ? <LWTooltip title={linkpostTooltip}>
+  const linkpostNode = shouldShowLinkpostText ? <LWTooltip title={linkpostTooltip} className={classes.linkpost}>
     <a href={postGetLink(post)} target={postGetLinkTarget(post)}>
       Linkpost for {linkpostDomain}
     </a>
