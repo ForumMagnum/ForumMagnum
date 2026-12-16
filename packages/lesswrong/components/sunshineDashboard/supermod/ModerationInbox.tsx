@@ -686,7 +686,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           dispatch={dispatch}
         />
       )}
-      {showMobileDetail && (
+      {showMobileDetail && !reading && (
         <div className={classes.mobileBackBar} onClick={handleMobileBack}>
           <ArrowBackIcon className={classes.mobileBackIcon} />
           Back to queue
