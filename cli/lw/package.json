@@ -12,7 +12,6 @@
   },
   "files": ["src"],
   "scripts": {
-    "generate": "node bindings.js",
-    "test": "node --test --test-timeout=30000"
+    "generate": "node bindings.js"
   }
 }

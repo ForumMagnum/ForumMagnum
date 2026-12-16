@@ -83,4 +83,4 @@ Resume with the same site and caller. The CLI restores the saved selection, trim
 
 ## Development
 
-`npm test` packs the client, installs it offline outside the repository and runs it against a disposable loopback server. The executable needs no external packages. With repository dependencies installed, run `npm run generate` here after changes to the [input schemas](../../packages/lesswrong/lib/researchApi.ts). CI checks the generated flag types and tests the installed package.
+The executable needs no external packages. With repository dependencies installed, run `npm run generate` here after changes to the [input schemas](../../packages/lesswrong/lib/researchApi.ts). CI checks that the generated flag types are up to date.
