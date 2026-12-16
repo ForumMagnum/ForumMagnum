@@ -1,110 +1,83 @@
+import { randomUUID } from "node:crypto";
 import { gateway, tool, type ToolSet } from "ai";
 import { z } from "zod";
-import { userGetDisplayName } from "@/lib/collections/users/helpers";
-import { htmlToTextDefault } from "@/lib/htmlToText";
-import { asyncFilter } from "@/lib/utils/asyncUtils";
-import { filterNonnull } from "@/lib/utils/typeGuardUtils";
-import { getEmbeddingsFromApi as getPostSearchEmbeddings } from "@/server/embeddings";
-import { getEmbeddingsFromApi as getCommentSearchEmbeddings } from "@/server/voyage/client";
-import { commentIsPubliclyVisible, postIsPubliclyVisible } from "@/server/permissions/accessFilters";
-import { fetchPublicMarkdown, getPublicMarkdownPath } from "./publicMarkdown";
+import type { ForumTypeString } from "@/lib/instanceSettings";
+import { parseDocumentUrl } from "@/lib/routeChecks/documentUrl";
+import { getSiteUrl } from "@/lib/vulcan-lib/utils";
+import { runResearchBatch } from "@/server/reading/http";
 
-const SEMANTIC_SEARCH_RESULT_LIMIT = 10;
-const COMMENT_SNIPPET_CHARACTERS = 300;
-
+const cursor = z.string().min(1).max(2048).optional().describe("Continue the same request with the returned nextCursor");
+const searchTypes = z.enum(["posts", "comments", "tags", "users", "sequences"]);
 const searchLessWrongInputSchema = z.object({
   query: z.string(),
-  type: z.enum(["posts", "comments", "tags", "users", "sequences"]).optional()
-    .describe("Only return this kind of result"),
-});
+  type: searchTypes.optional().describe("Limit to one type. For continuation, pass the result key as type."),
+  cursor,
+}).refine(input => !input.cursor || input.type, "Choose the type whose results to continue");
 
 const semanticSearchLessWrongInputSchema = z.object({
   query: z.string(),
   type: z.enum(["posts", "comments"]),
+  cursor,
 });
 
 const readLessWrongInputSchema = z.object({
-  url: z.string(),
-});
+  url: z.string().optional().describe("LessWrong URL or path"),
+  ref: z.string().optional().describe("Document reference, e.g. post:ID or comment:ID"),
+  comments: z.boolean().optional().describe("List discussion excerpts and references below a post or comment"),
+  cursor,
+}).refine(input => (input.url === undefined) !== (input.ref === undefined), "Supply a URL or a reference");
 
-export function getLlmTools(context: ResolverContext): ToolSet {
+interface ModelCaller {
+  forumType: ForumTypeString
+  runId: string
+}
+
+function modelRequest(caller: ModelCaller, signal?: AbortSignal) {
+  return {...caller, requestId: randomUUID(), agent: "onsite-model", transport: "model", signal} as const;
+}
+
+async function readLessWrong(input: z.infer<typeof readLessWrongInputSchema>, caller: ModelCaller, signal?: AbortSignal) {
+  const ref = input.ref ?? input.url;
+  if (!ref) throw new Error("Supply a URL or a reference");
+  const url = parseDocumentUrl(ref, "read", getSiteUrl(caller.forumType));
+  const request = modelRequest(caller, signal);
+  const item = {ref, cursor: input.cursor};
+  if (input.comments || url?.commentsList) {
+    const fields = ["url", "byline", "postedAt", "karma", "parentRef", "replyCount", "excerpt"];
+    const [page] = await runResearchBatch("get_comments", [{...item, fields}], request);
+    return JSON.stringify(page);
+  }
+  const [page] = await runResearchBatch("fetch", [item], request);
+  return JSON.stringify(page);
+}
+
+export function getLlmTools(forumType: ForumTypeString, runId: string) {
+  const caller = {forumType, runId};
   return {
     parallel_search: gateway.tools.parallelSearch(),
     browserbase_fetch: gateway.tools.browserbaseFetch({ format: "markdown" }),
     searchLessWrong: tool({
-      description: "Keyword search over LessWrong posts, comments, wiki pages, users and sequences. Returns Markdown with links you can open with readLessWrong.",
+      description: "Keyword search of public LessWrong writing, wiki pages, users and sequences. Open a result with readLessWrong. Continue one type at a time.",
       inputSchema: searchLessWrongInputSchema,
-      execute: searchLessWrong,
+      execute: async ({query, type, cursor}, {abortSignal}) => {
+        const types = type ? [type] : searchTypes.options;
+        const items = types.map(key => ({key, query, mode: "keyword", types: [key], cursor}));
+        return JSON.stringify(await runResearchBatch("search", items, modelRequest(caller, abortSignal)));
+      },
     }),
     semanticSearchLessWrong: tool({
-      description: "Search LessWrong posts or comments by meaning rather than exact words. Comment coverage is partial, mostly comments from 2023 onward.",
+      description: "Search public LessWrong posts or comments by meaning. Check incomplete for coverage gaps.",
       inputSchema: semanticSearchLessWrongInputSchema,
-      execute: (input) => semanticSearchLessWrong(input, context),
+      execute: async ({query, type, cursor}, {abortSignal}) => {
+        const item = {query, mode: "semantic", types: [type], cursor};
+        const [page] = await runResearchBatch("search", [item], modelRequest(caller, abortSignal));
+        return JSON.stringify(page);
+      },
     }),
     readLessWrong: tool({
-      description: "Read a LessWrong page as Markdown: a post, comment, wiki page or sequence. Takes a LessWrong URL or path. Use this rather than browserbase_fetch for LessWrong pages.",
+      description: "Read a public LessWrong post, comment, profile, wiki page or sequence as Markdown, or list a discussion. Pass url or ref. Repeat the same input with cursor set to nextCursor for more. Open any excerpt by ref. Use this for LessWrong pages.",
       inputSchema: readLessWrongInputSchema,
-      execute: readLessWrong,
+      execute: (input, {abortSignal}) => readLessWrong(input, caller, abortSignal),
     }),
-  };
-}
-
-async function searchLessWrong({ query, type }: z.infer<typeof searchLessWrongInputSchema>): Promise<string> {
-  const params = new URLSearchParams({
-    search: query,
-    limit: "10",
-    ...(type ? { type } : {}),
-  });
-  return await fetchPublicMarkdown(`/api/search?${params}`);
-}
-
-async function semanticSearchLessWrong({ query, type }: z.infer<typeof semanticSearchLessWrongInputSchema>, context: ResolverContext): Promise<string> {
-  if (type === "posts") {
-    return await semanticSearchPosts(query, context);
-  }
-  return await semanticSearchComments(query, context);
-}
-
-async function readLessWrong({ url }: z.infer<typeof readLessWrongInputSchema>): Promise<string> {
-  const markdownPath = getPublicMarkdownPath(url);
-  if (!markdownPath) {
-    throw new Error(`There is no Markdown version of ${url}`);
-  }
-  return await fetchPublicMarkdown(markdownPath);
-}
-
-async function semanticSearchPosts(query: string, context: ResolverContext): Promise<string> {
-  const { embeddings } = await getPostSearchEmbeddings(query);
-  const postIds = await context.repos.postEmbeddings.getNearestPostIdsWeightedByQuality(embeddings, SEMANTIC_SEARCH_RESULT_LIMIT);
-  const posts = filterNonnull(await Promise.all(postIds.map((postId) => context.loaders.Posts.load(postId))));
-  const visiblePosts = await asyncFilter(posts, (post) => postIsPubliclyVisible(post, context));
-  if (!visiblePosts.length) {
-    return "No results.";
-  }
-
-  const lines = await Promise.all(visiblePosts.map(async (post) => {
-    const author = await context.loaders.Users.load(post.userId);
-    return `- [${post.title}](/posts/${post._id}/${post.slug}) by ${userGetDisplayName(author, context.forumType)}, ${post.postedAt.toISOString().slice(0, 10)}, ${post.baseScore} karma`;
-  }));
-  return lines.join("\n");
-}
-
-async function semanticSearchComments(query: string, context: ResolverContext): Promise<string> {
-  const { embeddings } = await getCommentSearchEmbeddings(query, "query");
-  const comments = await context.repos.commentEmbeddings.searchCommentsByEmbedding(embeddings, { scoreBias: 0 });
-  const visibleComments = (await asyncFilter(comments, (comment) => commentIsPubliclyVisible(comment, context)))
-    .slice(0, SEMANTIC_SEARCH_RESULT_LIMIT);
-  if (!visibleComments.length) {
-    return "No results.";
-  }
-
-  const lines = await Promise.all(visibleComments.map(async (comment) => {
-    const [author, post] = await Promise.all([
-      context.loaders.Users.load(comment.userId),
-      comment.postId ? context.loaders.Posts.load(comment.postId) : null,
-    ]);
-    const snippet = htmlToTextDefault(comment.contents?.html ?? "").slice(0, COMMENT_SNIPPET_CHARACTERS);
-    return `- [Comment by ${userGetDisplayName(author, context.forumType)} on "${post?.title}"](/posts/${comment.postId}/${post?.slug}/comment/${comment._id}), ${comment.baseScore} karma: ${snippet}`;
-  }));
-  return lines.join("\n");
+  } satisfies ToolSet;
 }
