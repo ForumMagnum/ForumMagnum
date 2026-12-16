@@ -1,3 +1,5 @@
+import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
+import { serverCaptureEvent } from "@/server/analytics/serverAnalyticsWriter";
 import { captureException } from "@/lib/sentryWrapper";
 import { exchangeCodeForToken, OAuthError } from "@/server/oauth/oauthProvider";
 import { NextResponse, type NextRequest } from "next/server";
@@ -44,29 +46,29 @@ export async function POST(req: NextRequest) {
     } else if (contentType.includes("application/json")) {
       params = await req.json();
     } else {
-      // eslint-disable-next-line no-console
-      console.error("oauth/token: Invalid content type", contentType);
-      captureException(new Error(`oauth/token: Invalid content type ${contentType}`));
-      return NextResponse.json({ error: "invalid_request", error_description: "Unsupported content type" }, { status: 400 });
+      throw new OAuthError("invalid_request", "Unsupported content type");
     }
 
-    const grantType = params.grant_type;
-    if (grantType !== "authorization_code") {
-      // eslint-disable-next-line no-console
-      console.error("oauth/token: Unsupported grant type", grantType);
-      captureException(new Error(`oauth/token: Unsupported grant type ${grantType}`));
-      return NextResponse.json({ error: "unsupported_grant_type" }, { status: 400 });
+    if (params.grant_type !== "authorization_code") {
+      throw new OAuthError("unsupported_grant_type", "Expected an authorization code");
     }
 
-    const basicAuthCredentials = parseBasicAuthorizationHeader(req.headers.get("authorization"));
+    const authorization = req.headers.get("authorization");
+    const basicAuthCredentials = parseBasicAuthorizationHeader(authorization);
+    if (authorization !== null && (!basicAuthCredentials ||
+      (params.client_id && params.client_id !== basicAuthCredentials.clientId) ||
+      (params.client_secret && params.client_secret !== basicAuthCredentials.clientSecret))) {
+      throw new OAuthError("invalid_client", "Invalid client credentials");
+    }
 
     const result = await exchangeCodeForToken({
       code: params.code ?? "",
-      clientId: params.client_id ?? basicAuthCredentials?.clientId ?? "",
-      clientSecret: params.client_secret ?? basicAuthCredentials?.clientSecret ?? "",
+      clientId: basicAuthCredentials?.clientId ?? params.client_id ?? "",
+      clientSecret: basicAuthCredentials?.clientSecret ?? params.client_secret ?? "",
       redirectUri: params.redirect_uri ?? "",
       codeVerifier: params.code_verifier ?? "",
       resource: params.resource,
+      defaultMcpResource: `${getSiteUrlFromReq(req)}/api/mcp`,
     });
 
     return NextResponse.json(result, {
@@ -78,13 +80,9 @@ export async function POST(req: NextRequest) {
     });
   } catch (e) {
     if (e instanceof OAuthError) {
-      // eslint-disable-next-line no-console
-      console.error("oauth/token: OAuth error", e);
-      captureException(e);
+      serverCaptureEvent("mcpStage", {stage: "oauth_token", outcome: e.code});
       return NextResponse.json(e.toJSON(), { status: 400 });
     }
-    // eslint-disable-next-line no-console
-    console.error("OAuth token error:", e);
     captureException(e);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }

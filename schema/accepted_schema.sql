@@ -1514,7 +1514,7 @@ CREATE INDEX IF NOT EXISTS "idx_OAuthAuthorizationCodes_expiresAt" ON "OAuthAuth
 CREATE TABLE "OAuthClients" (
   _id VARCHAR(27) PRIMARY KEY,
   "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
-  "hashedSecret" TEXT NOT NULL,
+  "hashedSecret" TEXT,
   "clientName" TEXT NOT NULL,
   "redirectUris" TEXT[] NOT NULL,
   "grantTypes" TEXT[] NOT NULL,
