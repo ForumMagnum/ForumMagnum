@@ -147,8 +147,6 @@ For a series of calls, you can supply a nonsecret `X-Run-Id` using the same char
 
 ## Local verification and rollout
 
-Run `npm run integration -- --runInBand reading/` for temporary Postgres with pgvector and deterministic test embeddings. To include the lexical and hybrid tests set `TEST_RESEARCH_ELASTIC_PORT` to the port of an empty, disposable Elasticsearch node on loopback. The tests create and remove their own indexes.
-
 ### Research embeddings
 
 The migration creates an empty private pgvector table. Existing recommendation tables are unchanged. The [indexer](../../../packages/lesswrong/server/search/researchEmbeddings.ts) sends body text to Voyage without adding bylines or parent titles. Submitted posts and comments can be embedded while awaiting review or after rejection. Private drafts, scheduled posts before publication, unlisted posts, posts restricted to logged-in or established accounts and replies on those posts are excluded. Search applies current guest access and moderation rules before ranking vector matches and checks the source again before returning it. Approval reuses any existing embedding. If a submitted post still points to a revision marked as a draft, indexing waits for the site to publish that revision.

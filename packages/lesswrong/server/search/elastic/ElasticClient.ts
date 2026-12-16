@@ -27,11 +27,7 @@ let globalClient: Client | null = null;
 class ElasticClient {
   private client: Client;
 
-  constructor(client?: Client) {
-    if (client) {
-      this.client = client;
-      return;
-    }
+  constructor() {
     if (!isElasticEnabled()) {
       throw new Error("Elasticsearch is not enabled");
     }
