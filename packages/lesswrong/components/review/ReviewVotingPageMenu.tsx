@@ -179,6 +179,13 @@ export const ReviewVotingPageMenu = ({reviewPhase, loading, sortedPosts, costTot
     navigate({...location.location, search: `?${qs.stringify(newQuery)}`})
   }
 
+  const toggleSortReversed = () => {
+    const newSortReversed = !sortReversed
+    setSortReversed(newSortReversed)
+    const newQuery = {...location.query, reversed: newSortReversed ? "true" : undefined}
+    navigate({...location.location, search: `?${qs.stringify(newQuery)}`})
+  }
+
   const reviewedPostCount = <LWTooltip title="Posts need at least 1 review to enter the Final Voting Phase">
     {reviewedPosts?.length || 0} Reviewed Posts
   </LWTooltip> 
@@ -210,9 +217,7 @@ export const ReviewVotingPageMenu = ({reviewPhase, loading, sortedPosts, costTot
           
           <div className={classes.sortingOptions}>
             <LWTooltip title={`Sorted by ${sortReversed ? "Ascending" : "Descending"}`}>
-              <div onClick={() => { 
-                setSortReversed(!sortReversed); 
-              }}>
+              <div onClick={toggleSortReversed}>
                 {sortReversed ? <ArrowUpwardIcon className={classes.sortArrow} />
                   : <ArrowDownwardIcon className={classes.sortArrow}  />
                 }
