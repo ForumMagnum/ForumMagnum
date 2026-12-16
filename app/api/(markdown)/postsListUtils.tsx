@@ -1,22 +1,11 @@
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { markdownClasses, markdownResponse } from "@/server/markdownApi/markdownResponse";
 import { MarkdownPostsList } from "@/server/markdownComponents/MarkdownPostsList";
-import { runQuery } from "@/server/vulcan-lib/query";
+import { viewerPosts } from "@/server/reading/viewerPosts";
 import { NextRequest } from "next/server";
-import { gql } from "@/lib/generated/gql-codegen";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 100;
-
-const POSTS_LIST_QUERY = gql(`
-  query MarkdownLatestPosts($selector: PostSelector, $limit: Int) {
-    posts(selector: $selector, limit: $limit) {
-      results {
-        ...MarkdownPostsList
-      }
-    }
-  }
-`);
 
 const parseLimit = (limitParam: string | null): number => {
   if (!limitParam) return DEFAULT_LIMIT;
@@ -35,12 +24,7 @@ export async function renderPostsListResponse(req: NextRequest, options: {
 }) {
   const resolverContext = await getContextFromReqAndRes({ req });
   const limit = getPostsListLimit(req);
-  const { data } = await runQuery(POSTS_LIST_QUERY, {
-    selector: options.selector,
-    limit,
-  }, resolverContext);
-
-  const posts = data?.posts?.results ?? [];
+  const posts = await viewerPosts(options.selector, limit, resolverContext, true);
 
   return await markdownResponse(
     <div>

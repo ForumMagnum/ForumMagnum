@@ -1,5 +1,4 @@
-
-const buildTagLinks = (tags: TagBasicInfo[]): React.ReactNode[] => {
+const buildTagLinks = (tags: NonNullable<MarkdownPostsList["tags"]>): React.ReactNode[] => {
   const nodes: React.ReactNode[] = [];
   for (let i = 0; i < tags.length; i += 1) {
     if (i > 0) {
@@ -15,7 +14,7 @@ const buildTagLinks = (tags: TagBasicInfo[]): React.ReactNode[] => {
   return nodes;
 };
 
-export function MarkdownPostTagsList({ post }: { post: MarkdownPostsList }) {
+export function MarkdownPostTagsList({ post }: { post: Pick<MarkdownPostsList, "tags" | "frontpageDate"> }) {
   const frontpageLabel = post.frontpageDate ? "Frontpage" : "Personal Blog";
   const tags = post.tags ?? [];
 

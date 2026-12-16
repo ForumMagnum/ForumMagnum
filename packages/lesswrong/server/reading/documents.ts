@@ -80,10 +80,14 @@ export function researchReviewCutoff(db: ResolverContext) {
   return date && Number.isFinite(Date.parse(date)) ? date : null;
 }
 
-export function commentIsReadable(comment: CommentMetadata, db: ResolverContext) {
-  return !comment.retracted && !comment.deletedPublic && !comment.spam && !!comment.postedAt &&
+export function commentIsPublished(comment: CommentMetadata, db: ResolverContext) {
+  return !comment.deletedPublic && !comment.spam && !!comment.postedAt &&
     comment.postedAt <= new Date() && (!comment.authorIsUnreviewed || !!researchReviewCutoff(db)) &&
     !commentIsNotPublicForAnyReason(comment, db.forumType);
+}
+
+export function commentIsReadable(comment: CommentMetadata, db: ResolverContext) {
+  return !comment.retracted && commentIsPublished(comment, db);
 }
 
 export async function publicComment(id: string, context: ReadingContext) {
@@ -104,12 +108,12 @@ function credits(users: Array<DbUser | null>, forumType: ForumTypeString) {
   };
 }
 
-function visibleScore(fields: {baseScore?: number, afBaseScore?: number | null}, forumType: ForumTypeString) {
+export function visibleScore(fields: {baseScore?: number | null, afBaseScore?: number | null}, forumType: ForumTypeString) {
   return (forumType === "AlignmentForum" ? fields.afBaseScore : fields.baseScore) ?? null;
 }
 
-export function visibleCommentScore(comment: CommentMetadata, db: ResolverContext) {
-  return customBaseScoreReadAccess(null, comment) ? visibleScore(comment, db.forumType) : null;
+export function visibleCommentScore(comment: CommentMetadata, db: ResolverContext, viewer: DbUser | null = null) {
+  return customBaseScoreReadAccess(viewer, comment) ? visibleScore(comment, db.forumType) : null;
 }
 
 export async function readPost(id: string, {db}: ReadingContext): Promise<PublicDocument | null> {

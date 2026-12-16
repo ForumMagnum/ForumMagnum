@@ -1,7 +1,9 @@
-import { findPostByIdOrSlug, getMarkdownPurpose, parseBooleanParam } from "@/server/markdownApi/apiUtil";
+import { getMarkdownPurpose, parseBooleanParam } from "@/server/markdownApi/apiUtil";
 import { markdownResponse } from "@/server/markdownApi/markdownResponse";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
-import { runQuery } from "@/server/vulcan-lib/query";
+import { viewerPost } from "@/server/reading/viewerPosts";
+import { viewerPostComments } from "@/server/reading/viewerComments";
+import { renderCommentMarkdown } from "./commentMarkdownUtils";
 import { NextRequest } from "next/server";
 import { MarkdownPostDetail } from "@/server/markdownComponents/MarkdownPostDetail";
 
@@ -14,65 +16,8 @@ function compactifyPostMarkdown(markdown: string): string {
     .trim();
 }
 
-const PostMarkdownQuery = `
-  query PostMarkdownApi($_id: String!, $commentsLimit: Int, $sequenceId: String, $webLinks: Boolean!, $includeTopComments: Boolean!) {
-    post(selector: {_id: $_id}) {
-      result {
-        _id
-        slug
-        commentCount
-        baseScore
-        postedAt
-        draft
-        curatedDate
-        frontpageDate
-        postCategory
-        url
-        isEvent
-        location
-        startTime
-        endTime
-        user { slug displayName }
-        coauthors { slug displayName }
-        tags { _id name slug }
-        title
-        contents {
-          agentMarkdown @skip(if: $webLinks)
-          markdown @include(if: $webLinks)
-        }
-        sequence(sequenceId: $sequenceId) {
-          _id
-          title
-        }
-        prevPost(sequenceId: $sequenceId) {
-          _id
-          slug
-          title
-        }
-        nextPost(sequenceId: $sequenceId) {
-          _id
-          slug
-          title
-        }
-      }
-    }
-    comments(selector: { postCommentsTop: { postId: $_id } }, limit: $commentsLimit) @include(if: $includeTopComments) {
-      results {
-        _id
-        parentCommentId
-        postedAt
-        baseScore
-        voteCount
-        votingSystem
-        extendedScore
-        user { slug displayName }
-        contents { agentMarkdown plaintextMainText }
-      }
-    }
-  }
-`;
-
 interface RenderPostMarkdownOptions {
+  resolverContext?: ResolverContext
   sequenceId?: string
   htmlPathOverride?: string
   markdownPathOverride?: string
@@ -87,35 +32,18 @@ export async function renderPostMarkdownByIdOrSlug(
   if (!idOrSlug) {
     return new Response("No ID or slug provided", { status: 400 });
   }
+  if (req.nextUrl.searchParams.has("commentId")) return renderCommentMarkdown(req, idOrSlug);
   const compactMode = parseBooleanParam(req.nextUrl.searchParams.get("compact"));
   const purpose = getMarkdownPurpose(req);
-  const webLinks = purpose === "forCopying";
-  const resolverContext = await getContextFromReqAndRes({ req });
-  const rawPost = await findPostByIdOrSlug(idOrSlug, resolverContext);
-  if (!rawPost) {
-    return new Response("No post found with ID or slug: " + idOrSlug, { status: 404 });
-  }
-
-  const { data } = await runQuery(PostMarkdownQuery, {
-    _id: rawPost._id,
-    commentsLimit: 50,
-    sequenceId: options?.sequenceId,
-    webLinks,
-    includeTopComments: purpose === "agent",
-  }, resolverContext);
-  const post = data?.post?.result;
-  const topComments = (data?.comments?.results ?? [])
-    .filter((comment: { parentCommentId?: string | null }) => !comment.parentCommentId)
-    .slice(0, compactMode ? 3 : 5);
-
+  const resolverContext = options?.resolverContext ?? await getContextFromReqAndRes({ req });
+  const post = await viewerPost(idOrSlug, options?.sequenceId, purpose === "forCopying", resolverContext);
   if (!post) {
     return new Response("No post found with ID or slug: " + idOrSlug, { status: 404 });
   }
-
-  const rawBodyMarkdown = (webLinks ? post.contents?.markdown : post.contents?.agentMarkdown) ?? "";
-  const bodyMarkdown = compactMode
-    ? compactifyPostMarkdown(rawBodyMarkdown)
-    : rawBodyMarkdown;
+  const topComments = purpose === "agent"
+    ? await viewerPostComments(post._id, {topLevelIndex: true, limit: compactMode ? 3 : 5}, resolverContext)
+    : [];
+  const bodyMarkdown = compactMode ? compactifyPostMarkdown(post.body) : post.body;
 
   return await markdownResponse(
     <MarkdownPostDetail

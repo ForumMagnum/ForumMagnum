@@ -4,15 +4,13 @@ import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_A
 import { parseDocumentFromString } from "@/lib/domParser";
 import { highlightFromHTML, truncate } from "@/lib/editor/ellipsize";
 import { extractTableOfContents } from "@/lib/tableOfContents";
-import { getRevisionMarkdown } from "@/server/editor/revisionMarkdown";
+import { getAgentMarkdown, getRevisionMarkdown } from "@/server/editor/revisionMarkdown";
 import { htmlStartingAtHash } from "@/server/extractHighlights";
 import { htmlContainsFootnotes } from "@/server/utils/htmlUtil";
 import { PLAINTEXT_HTML_TRUNCATION_LENGTH, PLAINTEXT_DESCRIPTION_LENGTH } from "./revisionConstants";
 import { ContentType } from "./revisionSchemaTypes";
 import { compile as compileHtmlToText } from "html-to-text";
 import { getOriginalContents, getStoredOriginalContentsForRevision } from "./helpers";
-import { rewritePostLinksForAgentMarkdown } from "@/server/markdownApi/markdownLinks";
-import { truncateMarkdown } from "@/server/markdownApi/markdownTruncation";
 import { getPlaintextMainText } from "./mainTextFilter";
 
 // I _think_ this is a server-side only library, but it doesn't seem to be causing problems living at the top level (yet)
@@ -262,9 +260,7 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: async (revision, args, context) => {
-        const markdown = await getRevisionMarkdown(revision, context);
-        if (markdown === null) return null;
-        return rewritePostLinksForAgentMarkdown(markdown, context);
+        return getAgentMarkdown(revision, context);
       },
     },
   },
@@ -273,10 +269,7 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: async (revision, args, context) => {
-        const markdown = await getRevisionMarkdown(revision, context);
-        if (markdown === null) return null;
-        const truncatedMarkdown = truncateMarkdown(markdown, 1000);
-        return await rewritePostLinksForAgentMarkdown(truncatedMarkdown, context);
+        return getAgentMarkdown(revision, context, true);
       }
     },
   },

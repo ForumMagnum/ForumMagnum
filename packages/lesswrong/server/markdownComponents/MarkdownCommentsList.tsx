@@ -1,8 +1,9 @@
 import React from "react";
+import type { ViewerComment } from "@/server/reading/viewerComments";
+import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { MarkdownDate } from "./MarkdownDate";
 import { MarkdownNode } from "./MarkdownNode";
 import { MarkdownUserLink } from "./MarkdownUserLink";
-import type { NamesAttachedReactionsScore } from "@/lib/voting/namesAttachedReactions";
 import type { MarkdownPurpose } from "@/server/markdownApi/apiUtil";
 
 interface AggregatedReactionInfo {
@@ -23,14 +24,13 @@ const truncateForDisplay = (text: string, maxLength: number): string => {
   return `${text.slice(0, maxLength).trimEnd()}...`;
 };
 
-const aggregateCommentReactions = (comment: CommentsMarkdownFragment): {
+const aggregateCommentReactions = (comment: ViewerComment): {
   wholeCommentReactions: Record<string, AggregatedReactionInfo>
   quoteReactions: Record<string, Record<string, AggregatedReactionInfo>>
 } => {
   const wholeCommentReactions: Record<string, AggregatedReactionInfo> = {};
   const quoteReactions: Record<string, Record<string, AggregatedReactionInfo>> = {};
-  const extendedScore: NamesAttachedReactionsScore = comment.extendedScore;
-  const reacts = extendedScore?.reacts ?? {};
+  const reacts = comment.extendedScore?.reacts ?? {};
 
   for (const [reactionName, reactions] of Object.entries(reacts)) {
     for (const reaction of reactions ?? []) {
@@ -88,28 +88,9 @@ const renderReactionSummary = (
   );
 };
 
-const truncatePlaintext = (text: string, maxLength: number): string => {
-  if (text.length <= maxLength) {
-    return text;
-  }
-  return `${text.slice(0, maxLength).trimEnd()}...`;
-};
-
-const getCommentBodyMarkdown = (comment: CommentsMarkdownFragment): string => {
-  const markdown = comment.contents?.agentMarkdown?.trim();
-  if (markdown) {
-    return markdown;
-  }
-  const plaintext = comment.contents?.plaintextMainText?.trim() ?? "";
-  if (!plaintext) {
-    return "_[No comment body available]_";
-  }
-  return truncatePlaintext(plaintext, 600);
-};
-
 const computeDepth = (
-  comment: CommentsMarkdownFragment,
-  commentsById: Map<string, CommentsMarkdownFragment>,
+  comment: ViewerComment,
+  commentsById: Map<string, ViewerComment>,
   memoizedDepth: Map<string, number>
 ): number => {
   const memoized = memoizedDepth.get(comment._id);
@@ -126,6 +107,7 @@ const computeDepth = (
     memoizedDepth.set(comment._id, 0);
     return 0;
   }
+  memoizedDepth.set(comment._id, 0);
   const depth = Math.min(computeDepth(parent, commentsById, memoizedDepth) + 1, 6);
   memoizedDepth.set(comment._id, depth);
   return depth;
@@ -136,16 +118,15 @@ export const MarkdownCommentsList = ({
   includeBodies = true,
   includeReactionUsers = false,
   purpose = "agent",
-  markdownRouteBase,
-  htmlRouteBase,
+  post,
 }: {
-  comments: CommentsMarkdownFragment[]
+  comments: ViewerComment[]
   includeBodies?: boolean
   includeReactionUsers?: boolean
   purpose?: MarkdownPurpose
-  markdownRouteBase: string
-  htmlRouteBase: string
+  post: {_id: string, slug: string}
 }) => {
+  const markdownRouteBase = `/api/post/${post._id}/comments`;
   const commentsById = new Map(comments.map((comment) => [comment._id, comment]));
   const memoizedDepth = new Map<string, number>();
 
@@ -163,16 +144,16 @@ export const MarkdownCommentsList = ({
           return a[0].localeCompare(b[0]);
         });
         const approvalVoteCount = comment.extendedScore?.approvalVoteCount;
-        const htmlPermalink = `${htmlRouteBase}/${comment._id}`;
+        const htmlPermalink = commentGetPageUrlFromIds({postId: post._id, postSlug: post.slug, commentId: comment._id});
         const bodyIndentLevel = purpose === "forCopying" ? 0 : Math.min(depth + 1, 6);
         return (
           <div key={comment._id}>
             <h3 id={`comment-${comment._id}`}>
-              Comment by <MarkdownUserLink user={comment.user} />
+              {comment.draft && "[Draft] "}{comment.retracted && "[Retracted] "}Comment by <MarkdownUserLink user={comment.user} />
             </h3>
             <ul>
               <li><MarkdownDate date={comment.postedAt} /></li>
-              <li>Karma: {comment.baseScore ?? 0}</li>
+              {comment.karma !== null && <li>Karma: {comment.karma}</li>}
               {purpose === "forCopying" && <li><a href={htmlPermalink}>Permalink</a></li>}
               {purpose === "agent" && <>
                 {comment.votingSystem ? <li>Voting system: {comment.votingSystem}</li> : null}
@@ -215,7 +196,7 @@ export const MarkdownCommentsList = ({
               </div>
             ) : null}
             {includeBodies ? (
-              <MarkdownNode markdown={getCommentBodyMarkdown(comment)} indentLevel={bodyIndentLevel} />
+              <MarkdownNode markdown={comment.body ?? "_[No comment body available]_"} indentLevel={bodyIndentLevel} />
             ) : null}
           </div>
         );

@@ -29,12 +29,12 @@ export const routeMarkdownMapping = defineMarkdownRouteMapping({
   "/w/[slug]": ({ slug }) => `/api/tag/${slug}`,
   "/events/[_id]": ({ _id }) => `/api/events/${_id}`,
   "/events/[_id]/[slug]": ({ _id, slug }) => `/api/events/${_id}/${slug}`,
+  "/posts/slug/[slug]": ({ slug }) => `/api/post/${slug}`,
   "/posts/[_id]": ({ _id }) => `/api/post/${_id}`,
   // Prefer canonical _id when present to avoid stale/mismatched slugs rewriting to the wrong post.
   "/posts/[_id]/[slug]": ({ _id }) => `/api/post/${_id}`,
   "/posts/[_id]/[slug]/comment": ({ _id }) => `/api/post/${_id}/comments`,
   "/posts/[_id]/[slug]/comment/[commentId]": ({ _id, commentId }) => `/api/post/${_id}/comments/${commentId}`,
-  "/posts/slug/[slug]": ({ slug }) => `/api/post/${slug}`,
   "/s/[_id]": ({ _id }) => `/api/sequence/${_id}`,
   "/s/[_id]/p/[postId]": ({ _id, postId }) => `/api/sequence/${_id}/post/${postId}`,
   "/editPost": () => "/api/editPost",

@@ -21,7 +21,7 @@ export async function markdownResponse(reactTree: React.ReactNode, forumType: Fo
   purpose?: MarkdownPurpose
 }): Promise<Response> {
   const markdown = await renderReactToMarkdown(reactTree, forumType, options?.purpose);
-  return new NextResponse(markdown, { status: 200 });
+  return new NextResponse(markdown, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function renderReactToMarkdown(

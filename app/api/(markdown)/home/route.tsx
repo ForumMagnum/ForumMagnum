@@ -4,10 +4,11 @@ import { markdownClasses, markdownResponse } from "@/server/markdownApi/markdown
 import { MarkdownPostsList } from "@/server/markdownComponents/MarkdownPostsList";
 import { runQuery } from "@/server/vulcan-lib/query";
 import { NextRequest } from "next/server";
+import { publishedViewerPost, viewerPosts } from "@/server/reading/viewerPosts";
 import { getPostsListLimit } from "../postsListUtils";
 
 const FRONT_PAGE_QUERY = gql(`
-  query MarkdownFrontPage($recentLimit: Int, $latestLimit: Int) {
+  query MarkdownFrontPage {
     currentSpotlight {
       _id
       customTitle
@@ -16,6 +17,8 @@ const FRONT_PAGE_QUERY = gql(`
         _id
         slug
         title
+        draft
+        onlyVisibleToEstablishedAccounts
       }
       sequence {
         _id
@@ -27,40 +30,27 @@ const FRONT_PAGE_QUERY = gql(`
         slug
       }
     }
-    curated: posts(selector: { curated: {} }, limit: 3) {
-      results {
-        ...MarkdownPostsList
-      }
-    }
-    recent: posts(selector: { magic: {} }, limit: $recentLimit) {
-      results {
-        ...MarkdownPostsList
-      }
-    }
-    latest: posts(selector: { new: {} }, limit: $latestLimit) {
-      results {
-        ...MarkdownPostsList
-      }
-    }
   }
 `);
 
 export async function GET(req: NextRequest) {
   const resolverContext = await getContextFromReqAndRes({ req });
   const limit = Math.min(getPostsListLimit(req), 6);
-  const { data } = await runQuery(FRONT_PAGE_QUERY, {
-    recentLimit: limit,
-    latestLimit: limit
-  }, resolverContext);
-  const curatedPosts = data?.curated?.results ?? [];
+  const [{data}, curatedPosts, recent, latest] = await Promise.all([
+    runQuery(FRONT_PAGE_QUERY, {}, resolverContext),
+    viewerPosts({curated: {}}, 3, resolverContext),
+    viewerPosts({magic: {}}, limit, resolverContext),
+    viewerPosts({new: {}}, limit, resolverContext),
+  ]);
   const curatedPostIds = new Set(curatedPosts.map((post) => post._id));
-  const recentPosts = (data?.recent?.results ?? []).filter((post) => !curatedPostIds.has(post._id));
+  const recentPosts = recent.filter((post) => !curatedPostIds.has(post._id));
   const recentPostIds = new Set(recentPosts.map((post) => post._id));
-  const latestPosts = (data?.latest?.results ?? []).filter(
+  const latestPosts = latest.filter(
     (post) => !curatedPostIds.has(post._id) && !recentPostIds.has(post._id)
   );
 
-  const spotlight = data?.currentSpotlight;
+  const current = data?.currentSpotlight;
+  const spotlight = current?.post && !publishedViewerPost(current.post, resolverContext) ? null : current;
   const spotlightTitle =
     spotlight?.customTitle ??
     spotlight?.post?.title ??
@@ -77,7 +67,7 @@ export async function GET(req: NextRequest) {
           : null;
 
   const spotlightApiUrl = spotlight?.post
-    ? `/api/post/${spotlight.post.slug || spotlight.post._id}`
+    ? `/api/post/${spotlight.post._id}`
     : null;
 
   return await markdownResponse(

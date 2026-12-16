@@ -1,25 +1,12 @@
-import React from "react";
+import type { ViewerComment } from "@/server/reading/viewerComments";
+import type { ViewerPostSummary } from "@/server/reading/viewerPosts";
+import { postGetPageUrl } from "@/lib/collections/posts/helpers";
 import { markdownClasses } from "@/server/markdownApi/markdownResponse";
 import type { MarkdownPurpose } from "@/server/markdownApi/apiUtil";
 import { MarkdownNode } from "./MarkdownNode";
-import { MarkdownUserLink } from "./MarkdownUserLink";
+import { MarkdownByline } from "./MarkdownUserLink";
 import { MarkdownDate } from "./MarkdownDate";
 import { MarkdownCommentsList } from "./MarkdownCommentsList";
-
-interface MarkdownPostTag {
-  _id: string
-  name: string
-  slug: string
-}
-
-interface MarkdownPostUser {
-  slug: string
-  displayName: string
-}
-
-interface MarkdownPostContents {
-  agentMarkdown?: string | null
-}
 
 interface MarkdownSequenceSummary {
   _id: string
@@ -28,30 +15,16 @@ interface MarkdownSequenceSummary {
 
 interface MarkdownSequenceNeighborPost {
   _id: string
-  slug: string
+  sequence?: {_id: string} | null
   title: string
 }
 
-export interface MarkdownPostDetailData {
-  _id: string
-  slug: string
-  title: string
-  postedAt: string | Date
-  baseScore?: number | null
-  draft?: boolean | null
-  curatedDate?: string | Date | null
-  frontpageDate?: string | Date | null
-  postCategory?: string | null
-  url?: string | null
-  isEvent?: boolean | null
-  location?: string | null
-  startTime?: string | Date | null
-  endTime?: string | Date | null
-  user: MarkdownPostUser | null
-  coauthors?: MarkdownPostUser[] | null
-  tags?: MarkdownPostTag[] | null
-  contents?: MarkdownPostContents | null
-  commentCount?: number | null
+interface MarkdownPostDetailData extends Omit<ViewerPostSummary, "contents"> {
+  isEvent: boolean
+  location: string | null
+  startTime: string | Date | null
+  endTime: string | Date | null
+  commentCount: number
 }
 
 export function MarkdownPostDetail({
@@ -68,9 +41,9 @@ export function MarkdownPostDetail({
   purpose = "agent",
 }: {
   post: MarkdownPostDetailData
-  topComments?: CommentsMarkdownFragment[]
+  topComments?: ViewerComment[]
   compactMode?: boolean
-  bodyMarkdown?: string
+  bodyMarkdown: string
   sequence?: MarkdownSequenceSummary | null
   prevPost?: MarkdownSequenceNeighborPost | null
   nextPost?: MarkdownSequenceNeighborPost | null
@@ -83,15 +56,15 @@ export function MarkdownPostDetail({
   const frontpageLabel = post.frontpageDate ? "Frontpage" : "Personal Blog";
   const isLinkpost = post.postCategory === "linkpost";
   const isEvent = !!post.isEvent;
-  const htmlPath = htmlPathOverride ?? `/posts/${post._id}/${post.slug}`;
-  const markdownPath = markdownPathOverride ?? `/api/post/${post.slug}`;
-  const commentsMarkdownPath = commentsMarkdownPathOverride ?? `/api/post/${post.slug}/comments`;
+  const htmlPath = htmlPathOverride ?? postGetPageUrl(post);
+  const markdownPath = markdownPathOverride ?? `/api/post/${post._id}`;
+  const commentsMarkdownPath = commentsMarkdownPathOverride ?? `/api/post/${post._id}/comments`;
   const compactPath = markdownPath.includes("?") ? `${markdownPath}&compact=1` : `${markdownPath}?compact=1`;
 
-  const prevHtmlPath = sequence && prevPost ? `/s/${sequence._id}/p/${prevPost._id}` : null;
-  const prevMarkdownPath = sequence && prevPost ? `/api/sequence/${sequence._id}/post/${prevPost._id}` : null;
-  const nextHtmlPath = sequence && nextPost ? `/s/${sequence._id}/p/${nextPost._id}` : null;
-  const nextMarkdownPath = sequence && nextPost ? `/api/sequence/${sequence._id}/post/${nextPost._id}` : null;
+  const prevHtmlPath = sequence && prevPost ? `/s/${prevPost.sequence?._id ?? sequence._id}/p/${prevPost._id}` : null;
+  const prevMarkdownPath = sequence && prevPost ? `/api/sequence/${prevPost.sequence?._id ?? sequence._id}/post/${prevPost._id}` : null;
+  const nextHtmlPath = sequence && nextPost ? `/s/${nextPost.sequence?._id ?? sequence._id}/p/${nextPost._id}` : null;
+  const nextMarkdownPath = sequence && nextPost ? `/api/sequence/${nextPost.sequence?._id ?? sequence._id}/post/${nextPost._id}` : null;
 
   return (
     <div>
@@ -100,17 +73,9 @@ export function MarkdownPostDetail({
         {post.title}
       </div>
       <ul>
-        <li>
-          By <MarkdownUserLink user={post.user} />
-          {post.coauthors?.map((coauthor, index) => (
-            <React.Fragment key={coauthor.slug ?? index}>
-              {", "}
-              <MarkdownUserLink user={coauthor} />
-            </React.Fragment>
-          ))}
-        </li>
+        <li><MarkdownByline authors={post.authors} /></li>
         <li><MarkdownDate date={post.postedAt} /></li>
-        <li>{post.baseScore ?? 0} points</li>
+        {post.karma !== null && <li>{post.karma} points</li>}
         {isEvent && post.location ? <li>Location: {post.location}</li> : null}
         {isEvent && post.startTime ? <li>Starts: <MarkdownDate date={post.startTime} /></li> : null}
         {isEvent && post.endTime ? <li>Ends: <MarkdownDate date={post.endTime} /></li> : null}
@@ -168,7 +133,7 @@ export function MarkdownPostDetail({
         ) : null}
         {compactMode ? <li>Mode: compact</li> : null}
       </ul>
-      <MarkdownNode markdown={bodyMarkdown ?? post.contents?.agentMarkdown ?? ""} />
+      <MarkdownNode markdown={bodyMarkdown} />
       {topComments.length > 0 ? (
         <>
           <h2>Top Comments Index</h2>
@@ -176,8 +141,7 @@ export function MarkdownPostDetail({
             comments={topComments}
             includeBodies={false}
             purpose={purpose}
-            markdownRouteBase={`/api/post/${post.slug}/comments`}
-            htmlRouteBase={`/posts/${post._id}/${post.slug}/comment`}
+            post={post}
           />
         </>
       ) : null}

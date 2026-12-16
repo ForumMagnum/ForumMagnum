@@ -493,6 +493,14 @@ function daily(terms: PostsViewTerms) {
   }
 }
 
+export const tagPostTerms = (tag: Pick<TagBasicInfo, "_id"|"name">): PostsViewTerms => {
+  return ({
+    filterSettings: {tags:[{tagId: tag._id, tagName: tag.name, filterMode: "Required"}]},
+    view: "tagRelevance",
+    tagId: tag._id,
+  })
+}
+
 function tagRelevance({ sortedBy, tagId }: PostsViewTerms) {
   return {
     // note: this relies on the selector filtering done in the default view

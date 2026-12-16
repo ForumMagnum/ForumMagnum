@@ -1,6 +1,7 @@
 import { gql } from "@/lib/generated/gql-codegen";
 import { markdownClasses, markdownResponse } from "@/server/markdownApi/markdownResponse";
 import { MarkdownDate } from "@/server/markdownComponents/MarkdownDate";
+import { publishedViewerPost, viewerByline } from "@/server/reading/viewerPosts";
 import { MarkdownUserLink } from "@/server/markdownComponents/MarkdownUserLink";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { runQuery } from "@/server/vulcan-lib/query";
@@ -20,28 +21,12 @@ const COMMUNITY_MARKDOWN_QUERY = gql(`
   ) {
     upcomingInPerson: posts(selector: { events: { onlineEvent: false, globalEvent: false } }, limit: $defaultLimit) {
       results {
-        _id
-        slug
-        title
-        location
-        startTime
-        endTime
-        onlineEvent
-        globalEvent
-        user { slug displayName }
+        ...MarkdownEvent
       }
     }
     globalEvents: posts(selector: { globalEvents: {} }, limit: $defaultLimit) {
       results {
-        _id
-        slug
-        title
-        location
-        startTime
-        endTime
-        onlineEvent
-        globalEvent
-        user { slug displayName }
+        ...MarkdownEvent
       }
     }
     nearbyInPerson: posts(
@@ -49,15 +34,7 @@ const COMMUNITY_MARKDOWN_QUERY = gql(`
       limit: $nearbyLimit
     ) @include(if: $hasCoordinates) {
       results {
-        _id
-        slug
-        title
-        location
-        startTime
-        endTime
-        onlineEvent
-        globalEvent
-        user { slug displayName }
+        ...MarkdownEvent
       }
     }
   }
@@ -78,22 +55,12 @@ function parseNearbyLimit(rawValue: string | null): number {
   return Math.min(parsed, MAX_NEARBY_LIMIT);
 }
 
-interface MarkdownCommunityEvent {
-  _id: string
-  slug?: string | null
-  title: string
-  location?: string | null
-  startTime?: Date | string | null
-  endTime?: Date | string | null
-  onlineEvent?: boolean | null
-  globalEvent?: boolean | null
-  user?: {
-    slug: string
-    displayName: string
-  } | null
+async function eventList(events: MarkdownEvent[], db: ResolverContext) {
+  const visible = events.filter(event => publishedViewerPost(event, db));
+  return Promise.all(visible.map(async event => ({...event, user: (await viewerByline(event, db))[0]})));
 }
 
-function EventList({ events }: { events: MarkdownCommunityEvent[] }) {
+function EventList({ events }: { events: Array<MarkdownEvent & {user: {slug: string, displayName: string} | null}> }) {
   if (events.length === 0) {
     return <div>_No events found._</div>;
   }
@@ -149,9 +116,11 @@ export async function GET(req: NextRequest) {
     hasCoordinates,
   }, resolverContext);
 
-  const upcomingInPerson = data?.upcomingInPerson?.results ?? [];
-  const globalEvents = data?.globalEvents?.results ?? [];
-  const nearbyInPerson = data?.nearbyInPerson?.results ?? [];
+  const [upcomingInPerson, globalEvents, nearbyInPerson] = await Promise.all([
+    eventList(data?.upcomingInPerson?.results ?? [], resolverContext),
+    eventList(data?.globalEvents?.results ?? [], resolverContext),
+    eventList(data?.nearbyInPerson?.results ?? [], resolverContext),
+  ]);
 
   return await markdownResponse(
     <div>

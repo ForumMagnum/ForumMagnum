@@ -1,36 +1,9 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { classifyHost } from '@/lib/classifyLink';
-import { parseRoute, parsePath } from '@/lib/routeChecks/parseRoute';
+import { parseDocumentUrl } from '@/lib/routeChecks/documentUrl';
 import { getMarkdownPathname } from '@/lib/routeChecks/markdownVersionRoutes';
 import { getUrlClass } from '../utils/getUrlClass';
 import { getSiteUrl, makeAbsolute } from '@/lib/vulcan-lib/utils';
-
-type UrlRewriter = (urlParams: Record<string,string>) => string
-
-export const routeUrlMapping: Record<string,UrlRewriter> = {
-  // Prefer canonical _id for post links to avoid stale/mismatched slugs.
-  '/posts/:_id/:slug?': ({_id, slug}) => `/api/post/${_id || slug}`,
-  '/posts/slug/:slug?': ({slug}) => `/api/post/${slug}`,
-  '/events/:_id/:slug?': ({_id}) => `/api/events/${_id}`,
-  '/s/:_id': ({_id}) => `/api/sequence/${_id}`,
-  '/s/:_id/p/:postId': ({_id, postId}) => `/api/sequence/${_id}/post/${postId}`,
-  '/rationality': () => '/api/rationality',
-  '/rationality/:slug': ({slug}) => `/api/rationality/${slug}`,
-  '/codex': () => '/api/codex',
-  '/codex/:slug': ({slug}) => `/api/codex/${slug}`,
-  '/hpmor': () => '/api/hpmor',
-  '/hpmor/:slug': ({slug}) => `/api/hpmor/${slug}`,
-  '/search': () => '/api/search',
-  '/community': () => '/api/community',
-}
-
-export const parseRouteWithErrors = <const T extends string[] | [] = []>(onsiteUrl: string) => {
-  return parseRoute<((keyof typeof routeUrlMapping) | T[number])[]>({
-    location: parsePath(onsiteUrl),
-    routePatterns: Object.keys(routeUrlMapping)
-  });
-};
-
 
 function tryParseUrl(link: string, base: string) {
   const URLClass = getUrlClass();
@@ -42,14 +15,26 @@ function tryParseUrl(link: string, base: string) {
 }
 
 export function linkToMarkdownApiLink(link: string, forumType: ForumTypeString): string {
-  const linkTargetAbsolute = tryParseUrl(link, getSiteUrl(forumType));
+  if (link.startsWith("#") || link.startsWith("?")) return link;
+  const site = getSiteUrl(forumType);
+  const linkTargetAbsolute = tryParseUrl(link, site);
   // Malformed links (eg an empty `https://` href) can't be rewritten; leave
   // them as-is rather than failing the whole document.
   if (!linkTargetAbsolute) return link;
-  const hostType = classifyHost(linkTargetAbsolute.host)
-  if (hostType!=="onsite") return link;
+  if (linkTargetAbsolute.username || linkTargetAbsolute.password || !["http:", "https:"].includes(linkTargetAbsolute.protocol)) return link;
+  if (classifyHost(linkTargetAbsolute.host) === "offsite" && linkTargetAbsolute.origin !== new URL(site).origin) return link;
 
   const onsiteUrl = linkTargetAbsolute.pathname + linkTargetAbsolute.search + linkTargetAbsolute.hash;
+  const doc = parseDocumentUrl(onsiteUrl);
+  if (doc?.commentId && doc.collectionName === "Posts") {
+    const post = doc.objectID ?? doc.idOrSlug ?? doc.slug;
+    if (post) {
+      const params = linkTargetAbsolute.searchParams;
+      params.delete("commentId");
+      const fragment = linkTargetAbsolute.hash === `#${doc.commentId}` ? "" : linkTargetAbsolute.hash;
+      return `/api/post/${post}/comments/${doc.commentId}${linkTargetAbsolute.search}${fragment}`;
+    }
+  }
   const markdownPath = getMarkdownPathname(linkTargetAbsolute.pathname);
   if (markdownPath) {
     return `${markdownPath}${linkTargetAbsolute.search}${linkTargetAbsolute.hash}`;
@@ -58,7 +43,7 @@ export function linkToMarkdownApiLink(link: string, forumType: ForumTypeString):
   return onsiteUrl;
 }
 
-const MARKDOWN_INLINE_LINK_REGEX = /\]\(\s*<?([^\s)]+)>?(?:\s+"[^"]*")?\s*\)/g;
+const MARKDOWN_INLINE_LINK_REGEX = /\]\(\s*<?([^\s)>]+)>?(?:\s+"[^"]*")?\s*\)/g;
 const MARKDOWN_REFERENCE_LINK_REGEX = /^\s*\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+["'(].*)?$/gm;
 const MARKDOWN_AUTOLINK_REGEX = /<((?:https?:\/\/)[^>]+)>/g;
 

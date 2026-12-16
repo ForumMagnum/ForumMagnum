@@ -1,20 +1,8 @@
-import React from "react";
+import type { ViewerPostSummary } from "@/server/reading/viewerPosts";
 import { MarkdownDate } from "./MarkdownDate";
-import { MarkdownUserLink } from "./MarkdownUserLink";
+import { MarkdownByline } from "./MarkdownUserLink";
 import { MarkdownNode } from "./MarkdownNode";
 import { MarkdownPostTagsList } from "./MarkdownPostTagsList";
-
-const buildUserLinkList = (users: UsersMinimumInfo[]): React.ReactNode[] => {
-  const nodes: React.ReactNode[] = [];
-  for (let i = 0; i < users.length; i += 1) {
-    if (i > 0) {
-      nodes.push(", ");
-    }
-    const user = users[i];
-    nodes.push(<MarkdownUserLink key={user.slug} user={user} />);
-  }
-  return nodes;
-};
 
 const sanitizeExcerptForAgents = (excerpt: string): string => {
   return excerpt
@@ -30,29 +18,30 @@ const sanitizeExcerptForAgents = (excerpt: string): string => {
 export function MarkdownPostListItem({
   post,
   includeExcerpt = true,
+  sequenceId,
 }: {
-  post: MarkdownPostsList
+  post: ViewerPostSummary
   includeExcerpt?: boolean
+  sequenceId?: string
 }) {
+  const markdownPath = sequenceId ? `/api/sequence/${sequenceId}/post/${post._id}` : `/api/post/${post._id}`;
   const isCurated = !!post.curatedDate;
   const isLinkpost = post.postCategory === "linkpost";
-  const coauthors = post.coauthors ?? [];
   const rawExcerpt = post.contents?.agentMarkdownExcerpt ?? null;
   const excerpt = rawExcerpt ? sanitizeExcerptForAgents(rawExcerpt) : null;
 
   return (
     <div>
       <h3>
-        <a href={`/api/post/${post.slug}`}>{post.title}</a>
+        <a href={markdownPath}>{post.title}</a>
       </h3>
       <div>
-        By <MarkdownUserLink user={post.user} />
-        {coauthors.length > 0 ? <> with {buildUserLinkList(coauthors)}</> : null}
+        <MarkdownByline authors={post.authors} />
         <br />
         <MarkdownDate date={post.postedAt} />
       </div>
       <ul>
-        <li>Karma: {post.baseScore ?? 0}</li>
+        {post.karma !== null && <li>Karma: {post.karma}</li>}
         {isCurated ? <li>Curated</li> : null}
         {isLinkpost ? (
           <li>
@@ -64,7 +53,7 @@ export function MarkdownPostListItem({
         </li>
       </ul>
       {includeExcerpt && excerpt && <MarkdownNode markdown={excerpt} indentLevel={1} />}
-      <div>Read more: <a href={`/api/post/${post.slug}`}>{`/api/post/${post.slug}`}</a></div>
+      <div>Read more: <a href={markdownPath}>{markdownPath}</a></div>
     </div>
   );
 }

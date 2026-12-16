@@ -23,13 +23,10 @@ export function getMarkdownPurpose(req: NextRequest): MarkdownPurpose {
   return parseBooleanParam(req.nextUrl.searchParams.get("webLinks")) ? "forCopying" : "agent";
 }
 
-export async function findPostByIdOrSlug(idOrSlug: string, resolverContext: ResolverContext): Promise<DbPost> {
-  const [byId, bySlug] = await Promise.all([
-    resolverContext.loaders.Posts.load(idOrSlug),
-    resolverContext.Posts.findOne({slug: idOrSlug}),
-  ]);
-  if (bySlug) {
-    resolverContext.loaders.Posts.prime(idOrSlug, bySlug);
-  }
-  return byId ?? bySlug;
+export async function findPostByIdOrSlug(idOrSlug: string, db: ResolverContext): Promise<DbPost | null> {
+  const byId = await db.loaders.Posts.load(idOrSlug);
+  if (byId) return byId;
+  const bySlug = await db.Posts.findOne({slug: idOrSlug});
+  if (bySlug) db.loaders.Posts.prime(bySlug._id, bySlug);
+  return bySlug;
 }
