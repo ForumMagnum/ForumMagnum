@@ -1269,13 +1269,15 @@ function nominatablePostsByVote(terms: PostsViewTerms, _: ApolloClient, context?
 
 // Nominations for the (≤)2020 review are determined by the number of votes
 function reviewVoting(terms: PostsViewTerms) {
+  const hasLongformReviewTag = {[`tagRelevance.${longformReviewTagId}`]: {$gte: 1}}
+  const hasEnoughNominationVotes = {positiveReviewVoteCount: { $gte: getPositiveVoteThreshold(terms.reviewPhase) }}
+  const hasReview = {reviewCount: { $gte: 1 }}
+  const inclusionCriteria = terms.reviewPhase === "NOMINATIONS"
+    ? [hasLongformReviewTag, hasEnoughNominationVotes, hasReview]
+    : [hasLongformReviewTag, hasEnoughNominationVotes]
   return {
     selector: {
-      $or: [
-        {[`tagRelevance.${longformReviewTagId}`]: {$gte: 1}},
-        {positiveReviewVoteCount: { $gte: getPositiveVoteThreshold(terms.reviewPhase) }},
-        ...(terms.reviewPhase === "NOMINATIONS" ? [{reviewCount: { $gte: 1 }}] : []),
-      ],
+      $or: inclusionCriteria,
       _id: { $nin: reviewExcludedPostIds }
     },
     options: {
