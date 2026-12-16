@@ -23,6 +23,15 @@ export type React = {
   reactionType?: string, // should this be a specific reaction type?
 }
 
+interface VoteOnAuthorInWindow {
+  votedAt: Date,
+  voteType: DbVote["voteType"],
+  collectionName: DbVote["collectionName"],
+  cancelled: boolean,
+  contentPostedAt: Date | null,
+  postId: string | null,
+}
+
 export type LongtermScoreResult = {
   longtermSeniorDownvoterCount: number,
   longtermScore: number,
@@ -580,6 +589,74 @@ class VotesRepo extends AbstractRepo<"Votes"> {
       -- VotesRepo.lockVotesOnDocument
       SELECT pg_advisory_xact_lock(hashtextextended($1, 0))
     `, [documentId]);
+  }
+
+  async getMostDownvotedAuthorInWindow({ voterId, after, before }: {
+    voterId: string,
+    after: Date,
+    before: Date,
+  }): Promise<string | null> {
+    const result = await this.getRawDb().oneOrNone<{ authorId: string }>(`
+      -- VotesRepo.getMostDownvotedAuthorInWindow
+      SELECT author_id AS "authorId"
+      FROM (
+        SELECT UNNEST("authorIds") AS author_id
+        FROM "Votes"
+        WHERE "userId" = $(voterId)
+          AND "isUnvote" IS NOT TRUE
+          AND "voteType" IN ('smallDownvote', 'bigDownvote')
+          AND "votedAt" BETWEEN $(after) AND $(before)
+      ) downvotes
+      WHERE author_id <> $(voterId)
+      GROUP BY author_id
+      ORDER BY COUNT(*) DESC
+      LIMIT 1
+    `, { voterId, after, before });
+    return result?.authorId ?? null;
+  }
+
+  async getVotesByUserOnAuthorInWindow({ voterId, authorId, after, before }: {
+    voterId: string,
+    authorId: string,
+    after: Date,
+    before: Date,
+  }): Promise<VoteOnAuthorInWindow[]> {
+    return this.getRawDb().any<VoteOnAuthorInWindow>(`
+      -- VotesRepo.getVotesByUserOnAuthorInWindow
+      SELECT
+        v."votedAt",
+        v."voteType",
+        v."collectionName",
+        v."cancelled",
+        COALESCE(p."postedAt", c."postedAt") AS "contentPostedAt",
+        COALESCE(p._id, c."postId") AS "postId"
+      FROM "Votes" v
+      LEFT JOIN "Posts" p ON v."collectionName" = 'Posts' AND p._id = v."documentId"
+      LEFT JOIN "Comments" c ON v."collectionName" = 'Comments' AND c._id = v."documentId"
+      WHERE v."userId" = $(voterId)
+        AND v."authorIds" @> ARRAY[$(authorId)::CHARACTER VARYING]
+        AND v."isUnvote" IS NOT TRUE
+        AND v."voteType" <> 'neutral'
+        AND v."votedAt" BETWEEN $(after) AND $(before)
+      ORDER BY v."votedAt"
+    `, { voterId, authorId, after, before });
+  }
+
+  async getLifetimeVoteCountsByUserOnAuthor({ voterId, authorId }: {
+    voterId: string,
+    authorId: string,
+  }): Promise<{ upvoteCount: number, downvoteCount: number }> {
+    return this.getRawDb().one(`
+      -- VotesRepo.getLifetimeVoteCountsByUserOnAuthor
+      SELECT
+        COUNT(*) FILTER (WHERE "voteType" IN ('smallUpvote', 'bigUpvote'))::INTEGER AS "upvoteCount",
+        COUNT(*) FILTER (WHERE "voteType" IN ('smallDownvote', 'bigDownvote'))::INTEGER AS "downvoteCount"
+      FROM "Votes"
+      WHERE "userId" = $(voterId)
+        AND "authorIds" @> ARRAY[$(authorId)::CHARACTER VARYING]
+        AND "cancelled" IS NOT TRUE
+        AND "isUnvote" IS NOT TRUE
+    `, { voterId, authorId });
   }
 
   async getNetKarmaChangesForAuthorsOverPeriod(days: number, limit: number): Promise<Array<{ userId: string; netKarma: number }>> {

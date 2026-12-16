@@ -25,8 +25,11 @@ import { approveUnreviewedSubmissions } from '../callbacks/userCallbackFunctions
 import { createAutomatedContentEvaluation, getPangramEvaluationForText, rerunLlmCheck } from '../collections/automatedContentEvaluations/helpers';
 import type { PangramModel } from '../../lib/collections/automatedContentEvaluations/constants';
 import { sanitize } from '@/lib/utils/sanitize';
+import { POTENTIAL_TARGETED_DOWNVOTING } from '@/lib/collections/moderatorActions/constants';
 
 const MODERATION_TEMPLATE_USAGE_WINDOW_DAYS = 90;
+const TARGETED_DOWNVOTING_BURST_LOOKBACK_MINUTES = 5;
+const TARGETED_DOWNVOTING_CONTEXT_HOURS = 24;
 
 export const moderationGqlTypeDefs = gql`
   type ModeratorIPAddressInfo {
@@ -64,8 +67,25 @@ export const moderationGqlTypeDefs = gql`
     count: Int!
   }
 
+  type TargetedDownvotingVote {
+    votedAt: Date!
+    voteType: String!
+    collectionName: String!
+    retracted: Boolean!
+    contentAgeDays: Int
+  }
+
+  type TargetedDownvotingSummary {
+    flaggedAt: Date!
+    votes: [TargetedDownvotingVote!]!
+    distinctPostCount: Int!
+    lifetimeUpvoteCount: Int!
+    lifetimeDownvoteCount: Int!
+  }
+
   extend type Query {
     moderatorViewIPAddress(ipAddress: String!): ModeratorIPAddressInfo
+    targetedDownvotingSummary(moderatorActionId: String!): TargetedDownvotingSummary
     supermodQueueChanges(userIds: [String!]!, postIds: [String!]!, since: Date!): [SupermodQueueChange!]!
     supermodQueueSnapshotTime: Date!
     supermodQueueUsers(limit: Int!, offset: Int = 0): MultiUserOutput!
@@ -474,6 +494,49 @@ export const moderationGqlQueries = {
         lastChangedAt: latest.createdAt,
       };
     });
+  },
+  async targetedDownvotingSummary(_root: void, { moderatorActionId }: { moderatorActionId: string }, context: ResolverContext) {
+    if (!userIsAdminOrMod(context.currentUser)) {
+      throw new Error("Only admins and moderators can see targeted downvoting summaries");
+    }
+    const moderatorAction = await context.ModeratorActions.findOne({ _id: moderatorActionId });
+    if (!moderatorAction) throw new Error("Moderator action not found");
+    if (moderatorAction.type !== POTENTIAL_TARGETED_DOWNVOTING) {
+      throw new Error("Moderator action is not a targeted downvoting flag");
+    }
+
+    const flaggedAt = moderatorAction.createdAt;
+    const voterId = moderatorAction.userId;
+    const authorId = await context.repos.votes.getMostDownvotedAuthorInWindow({
+      voterId,
+      after: moment(flaggedAt).subtract(TARGETED_DOWNVOTING_BURST_LOOKBACK_MINUTES, 'minutes').toDate(),
+      before: moment(flaggedAt).add(1, 'minute').toDate(),
+    });
+    if (!authorId) return null;
+
+    const [votes, { upvoteCount, downvoteCount }] = await Promise.all([
+      context.repos.votes.getVotesByUserOnAuthorInWindow({
+        voterId,
+        authorId,
+        after: moment(flaggedAt).subtract(TARGETED_DOWNVOTING_CONTEXT_HOURS, 'hours').toDate(),
+        before: moment(flaggedAt).add(TARGETED_DOWNVOTING_CONTEXT_HOURS, 'hours').toDate(),
+      }),
+      context.repos.votes.getLifetimeVoteCountsByUserOnAuthor({ voterId, authorId }),
+    ]);
+
+    return {
+      flaggedAt,
+      votes: votes.map(vote => ({
+        votedAt: vote.votedAt,
+        voteType: vote.voteType,
+        collectionName: vote.collectionName,
+        retracted: vote.cancelled,
+        contentAgeDays: vote.contentPostedAt && moment(vote.votedAt).diff(vote.contentPostedAt, 'days'),
+      })),
+      distinctPostCount: uniq(votes.flatMap(vote => vote.postId ? [vote.postId] : [])).length,
+      lifetimeUpvoteCount: upvoteCount,
+      lifetimeDownvoteCount: downvoteCount,
+    };
   },
   supermodQueueSnapshotTime() {
     return new Date();

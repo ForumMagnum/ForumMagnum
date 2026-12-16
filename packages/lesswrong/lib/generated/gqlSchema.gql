@@ -1349,8 +1349,25 @@ type ModerationTemplateUsageCount {
   count: Int!
 }
 
+type TargetedDownvotingVote {
+  votedAt: Date!
+  voteType: String!
+  collectionName: String!
+  retracted: Boolean!
+  contentAgeDays: Int
+}
+
+type TargetedDownvotingSummary {
+  flaggedAt: Date!
+  votes: [TargetedDownvotingVote!]!
+  distinctPostCount: Int!
+  lifetimeUpvoteCount: Int!
+  lifetimeDownvoteCount: Int!
+}
+
 extend type Query {
   moderatorViewIPAddress(ipAddress: String!): ModeratorIPAddressInfo
+  targetedDownvotingSummary(moderatorActionId: String!): TargetedDownvotingSummary
   supermodQueueChanges(userIds: [String!]!, postIds: [String!]!, since: Date!): [SupermodQueueChange!]!
   supermodQueueSnapshotTime: Date!
   supermodQueueUsers(limit: Int!, offset: Int = 0): MultiUserOutput!
