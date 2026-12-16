@@ -21,6 +21,7 @@ export const narrationVoiceTuning: Omit<NarrationVoiceSettings, "voiceId"|"model
 
 /** The speech model that everything is read with, unless an admin chooses another (Eleven v4 Turbo) */
 export const DEFAULT_NARRATION_MODEL_ID = "eleven_v4_turbo";
+export const FINLEY_VOICE_ID = "fnYMz3F5gMEDGMWcH1ex";
 
 /**
  * Takes the place of a voice's ID, to mean the voice of whoever wrote what's

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import ModerationPostAudio from './ModerationPostAudio';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import ArrowBackIcon from '@/lib/vendor/@material-ui/icons/src/ArrowBack';
@@ -67,7 +68,11 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     '& $button': { padding: '5px 10px', minHeight: 36, gap: 2, fontSize: 12 },
     '& $primaryButton': { padding: '7px 15px', marginRight: 4 },
     '& $buttonIcon': { display: 'none' },
-    '& $predictionFrontpage, & $predictionPersonal': { margin: 0, padding: '3px 5px', fontSize: 11 },
+    '& $predictionFrontpage, & $predictionPersonal': {
+      margin: 0, padding: 0, fontSize: 10, background: 'transparent', fontWeight: 600,
+    },
+    '& $predictionFrontpage': { color: theme.palette.primary.dark },
+    '& $predictionPersonal': { color: theme.palette.grey[600] },
     '& $llmScoreBadge, & $buttonRow .KeystrokeDisplay-root': {
       display: 'inline-flex',
       alignItems: 'center',
@@ -84,33 +89,47 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     '& $tagsSection .KeystrokeDisplay-root': {
       minWidth: 0, marginLeft: 3, fontSize: 9, background: 'none', border: 'none', padding: 0, height: 'auto',
     },
-    '@container (width < 610px)': {
+    '@container (width < 650px)': {
       '& $reviewRow, & $buttonRow': { gap: 2 },
       '& $button': { padding: '4px 6px', minHeight: 40 },
       '& $primaryButton': { padding: '6px 10px', marginRight: 4 },
       '& .KeystrokeDisplay-root, & $buttonRow .KeystrokeDisplay-root': { display: 'none' },
       '& $tagsSection .TagsChecklist-tag, & $tagsSection .TagsChecklist-selectedTag': { padding: '8px 5px', fontSize: 12 },
     },
-    '@container (width < 480px)': {
+    '@container (width < 510px)': {
       '& $secondaryLabel': { display: 'none' },
       '& $secondaryIcon': { display: 'block', width: 18, margin: 0, color: theme.palette.grey[500] },
     },
-    '@container (240px <= width < 450px)': {
+    '@container (240px <= width < 480px)': {
       '& $tagsSection': { marginRight: 84 },
       '& $llmScoreBadge': { position: 'absolute', top: 15, right: 58 },
     },
-    '@container (width < 400px)': {
+    '@container (width < 435px)': {
       '& $button': { padding: '4px', fontSize: 11 },
       '& $primaryButton': { padding: '6px 9px' },
     },
-    '@container (240px <= width < 395px)': {
-      '& $tagsSection': { marginRight: 140 },
-      '& $predictionFrontpage, & $predictionPersonal': { position: 'absolute', top: 12, right: 84 },
+    '@container (240px <= width < 410px)': {
+      '& $tagsSection': { marginRight: 148 },
+      '& $draft, & $flag': { position: 'absolute', top: 2, width: 32 },
+      '& $draft': { right: 116 },
+      '& $flag': { right: 84 },
     },
     '@container (width < 345px)': {
       '& $primaryButton': { padding: '6px', marginRight: 2 },
       '& $buttonRow': { gap: 0 },
     },
+  },
+  draft: {},
+  flag: {},
+  headphones: {
+    width: 32,
+    height: 40,
+    display: 'grid',
+    placeItems: 'center',
+    cursor: 'pointer',
+    color: theme.palette.grey[600],
+    background: 'transparent',
+    '&[aria-pressed=true], &:hover': { color: theme.palette.primary.dark },
   },
   primaryButton: {},
   secondaryLabel: {},
@@ -241,6 +260,12 @@ const ModerationPostSidebar = ({
 }) => {
   const classes = useStyles(styles);
 
+  const [audioPostId, setAudioPostId] = useState<string|null>(null);
+  const audioOpen = fullscreen && !!post && audioPostId === post._id;
+  useEffect(() => {
+    if (!audioOpen) setAudioPostId(null);
+  }, [audioOpen]);
+
   const { markAsPersonal, markAsFrontpage, moveToDraft, flagUser, isUserAlreadyFlagged } =
     usePostReviewActions(post, currentUser, dispatch);
 
@@ -279,7 +304,7 @@ const ModerationPostSidebar = ({
                 className={classNames(classes.badge, prediction.isFrontpage ? classes.predictionFrontpage : classes.predictionPersonal)}
               >
                 {fullscreen ? (
-                  <span title={predictionName}>{prediction.isFrontpage ? 'FP' : 'P'} {displayPredictionPercent(prediction)}%</span>
+                  <span title={predictionName}>{prediction.isFrontpage ? 'F' : 'P'} {displayPredictionPercent(prediction)}%</span>
                 ) : (
                   <>
                     Predicted: {predictionName}
@@ -289,6 +314,14 @@ const ModerationPostSidebar = ({
               </div>
             )}
 
+            {fullscreen && <button type="button" className={classes.headphones} aria-label="Article audio"
+              aria-pressed={audioOpen} onClick={() => setAudioPostId(audioOpen ? null : post._id)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M3 16v-4a9 9 0 0 1 18 0v4" />
+                <rect x="3" y="13" width="5" height="8" rx="2" />
+                <rect x="16" y="13" width="5" height="8" rx="2" />
+              </svg>
+            </button>}
             <LLMScoreBadge
               documentId={post._id}
               automatedContentEvaluations={post.automatedContentEvaluations}
@@ -317,7 +350,7 @@ const ModerationPostSidebar = ({
                   <KeystrokeDisplay keystroke="F" withMargin />
                 </Button>
               )}
-              <Button onClick={moveToDraft} aria-label="Draft" title="Move to drafts" className={classes.button}>
+              <Button onClick={moveToDraft} aria-label="Draft" title="Move to drafts" className={classNames(classes.button, classes.draft)}>
                 {fullscreen ? <EditOutlinedIcon className={classNames(classes.buttonIcon, classes.secondaryIcon)} /> : <ClearIcon className={classes.buttonIcon} />}
                 <span className={classes.secondaryLabel}>Draft</span>
                 <KeystrokeDisplay keystroke="D" withMargin />
@@ -327,7 +360,7 @@ const ModerationPostSidebar = ({
                 aria-label="Flag User"
                 title="Flag User"
                 disabled={isUserAlreadyFlagged}
-                className={classes.button}
+                className={classNames(classes.button, classes.flag)}
               >
                 <VisibilityOutlinedIcon className={classNames(classes.buttonIcon, classes.secondaryIcon)} />
                 <span className={classes.secondaryLabel}>Flag User</span>
@@ -347,6 +380,7 @@ const ModerationPostSidebar = ({
             )}
           </div>
         </div>
+        {audioOpen && <ModerationPostAudio key={post._id} postId={post._id} />}
       </div>
       <div className={classNames(classes.postWrapper, { [classes.fullscreenPost]: fullscreen })} key={post._id}>
         {/* Paging through posts to moderate them is not reading them: don't mark them read for the moderator. */}

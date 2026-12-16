@@ -1,3 +1,4 @@
+import { FINLEY_VOICE_ID } from "@/lib/narration/narrationTypes";
 import { generateText } from "ai";
 import sample from "lodash/sample";
 import { z } from "zod";
@@ -155,7 +156,7 @@ const defaultVoices: DefaultVoice[] = [
     gender: "male",
   },
   {
-    voiceId: "fnYMz3F5gMEDGMWcH1ex",
+    voiceId: FINLEY_VOICE_ID,
     name: "Finley",
     description: "Articulate Anchor",
     gender: "male",

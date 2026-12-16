@@ -480,7 +480,8 @@ function findItemForElement(element: Element, postItem: NarrationItem): { item: 
  * post. Narration doesn't start there, but double-clicking a comment in the
  * widget reads it there, and playback goes on from it to the post.
  */
-export function useNarrationPlayback({ postId, postHasBody, settings, recording, autoScroll, playbackRate }: {
+export function useNarrationPlayback({ postId, postHasBody, settings, recording, autoScroll, playbackRate, postOnly = false }: {
+  postOnly?: boolean
   postId: string
   postHasBody: boolean
   /** What to read things in. Null until the settings to use are known; no generated speech can be played before then. */
@@ -654,13 +655,13 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     if (segmentIndex + 1 < preparedNarration.segments.length) {
       return { item, preparedNarration, segmentIndex: segmentIndex + 1 };
     }
-    const nextItem = getNextItem(item, { postItem, postHasBody }, engineRef.current.unlockedCommentIds);
+    const nextItem = postOnly ? null : getNextItem(item, { postItem, postHasBody }, engineRef.current.unlockedCommentIds);
     const nextPreparedNarration = nextItem ? await ensurePrepared(nextItem, getItemRecording(nextItem, playedSound)) : null;
     if (!nextItem || !nextPreparedNarration || nextPreparedNarration.segments.length === 0) {
       return null;
     }
     return { item: nextItem, preparedNarration: nextPreparedNarration, segmentIndex: 0 };
-  }, [ensurePrepared, postItem, postHasBody]);
+  }, [ensurePrepared, postItem, postHasBody, postOnly]);
 
   /**
    * Requests what will be played after a segment, so that it's ready by then:
@@ -864,7 +865,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
         return;
       }
       const nextSegmentIndex = loadedSegment.segmentIndex + 1;
-      const nextItem = getNextItem(loadedSegment.item, { postItem, postHasBody }, unlockedCommentIds);
+      const nextItem = postOnly ? null : getNextItem(loadedSegment.item, { postItem, postHasBody }, unlockedCommentIds);
       if (nextSegmentIndex < loadedSegment.segmentCount) {
         void playFrom({ item: loadedSegment.item, position: { type: "fraction", segmentIndex: nextSegmentIndex, fraction: 0 } });
       } else if (nextItem) {
@@ -887,7 +888,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       setPhase("error");
       setErrorMessage("The audio couldn't be loaded");
     },
-  }), [playFrom, updateHighlight, postItem, postHasBody]);
+  }), [playFrom, updateHighlight, postItem, postHasBody, postOnly]);
 
   // The post's script is loaded as soon as the player opens, rather than when
   // play is first pressed, so that the timeline shows the narration's length
@@ -990,6 +991,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
 
   useEffect(() => {
     const engine = engineRef.current;
+    if (postOnly) return;
     const jumpToDoubleClickedPlace = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       const clickedItem = target ? findItemForElement(target, postItem) : null;
@@ -1017,7 +1019,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     };
     document.addEventListener("dblclick", jumpToDoubleClickedPlace);
     return () => document.removeEventListener("dblclick", jumpToDoubleClickedPlace);
-  }, [playFrom, postItem]);
+  }, [playFrom, postItem, postOnly]);
 
   useEffect(() => {
     if (phase !== "playing") {
