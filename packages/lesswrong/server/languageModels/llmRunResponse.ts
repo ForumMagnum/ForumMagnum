@@ -141,7 +141,7 @@ function getToolCallEntry(toolCallId: string, toolName: string, input: unknown, 
     toolCallId,
     toolName,
     query: getString(query) ?? getString(objective),
-    url: getString(url),
+    url: getString(url) ?? (toolName === "readLessWrong" ? getString(otherInput.ref) : null),
     extra: getExtra({ ...otherInput, ...callExtra }),
   });
 }

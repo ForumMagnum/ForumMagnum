@@ -7,7 +7,7 @@ import { randomId } from "@/lib/random";
 import { createComment } from "@/server/collections/comments/mutations";
 import LlmRuns from "@/server/collections/llmRuns/collection";
 import { dataToHTML } from "@/server/editor/conversionUtils";
-import { commentIsPubliclyVisible, postIsPubliclyVisible } from "@/server/permissions/accessFilters";
+import { commentIsReadable, publicPost } from "@/server/reading/documents";
 import { requestLlmRun } from "@/server/languageModels/requestLlmRun";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { computeContextFromUser } from "@/server/vulcan-lib/apollo-server/context";
@@ -75,7 +75,7 @@ export async function startLlmReplyForComment(comment: DbComment, context: Resol
     return;
   }
   const llm = getFirstMentionedLlm(comment.contents?.html ?? "", forumType);
-  if (!llm || !(await commentIsPubliclyVisible(comment, context))) {
+  if (!llm || !commentIsReadable(comment, context)) {
     return;
   }
   const check = await checkLlmSummon(currentUser, postId, llm, context);
@@ -102,8 +102,7 @@ async function checkLlmSummon(currentUser: DbUser, postId: string | null, llm: L
       return { allowed: false, reason: `You've reached your limit of ${replyLimit} LLM replies per 24 hours.` };
     }
   }
-  const post = await context.loaders.Posts.load(postId);
-  if (!post || !(await postIsPubliclyVisible(post, context))) {
+  if (!await publicPost(postId, context)) {
     return { allowed: false, reason: `${modelName} only replies on posts that anyone can read.` };
   }
   const modelUser = await context.Users.findOne({ slug: llm.family.accountSlug });

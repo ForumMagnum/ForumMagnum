@@ -1,12 +1,7 @@
 import uniq from "lodash/uniq";
-import { userGetDisplayName } from "@/lib/collections/users/helpers";
-import { postGetPageUrl } from "@/lib/collections/posts/helpers";
-import { siteUrlSetting, type ForumTypeString } from "@/lib/instanceSettings";
-import { combineUrls } from "@/lib/vulcan-lib/utils";
-import { htmlToMarkdown } from "@/server/editor/conversionUtils";
-import { getCommentAncestorIds } from "@/server/utils/commentTreeUtils";
-import { getLatestContentsRevision } from "@/server/collections/revisions/helpers";
-import { commentIsPubliclyVisible } from "@/server/permissions/accessFilters";
+import { getRevisionMarkdown } from "@/server/editor/revisionMarkdown";
+import type { PublicDocument, ReadingContext } from "@/server/reading/documents";
+import { documentRevision, resolveDocument } from "@/server/reading/references";
 import { loadLlmContextImages, MAX_LLM_CONTEXT_IMAGES, type LlmContextImage } from "@/server/languageModels/llmContextImages";
 import { cheerioParse } from "@/server/utils/htmlUtil";
 
@@ -15,29 +10,35 @@ interface ThreadContext {
   contextImages: LlmContextImage[],
 }
 
-interface ThreadCommentSection {
-  markdown: string,
-  imageUrls: string[],
+async function readSection(doc: PublicDocument, context: ReadingContext) {
+  const revision = await documentRevision(doc, context);
+  const markdown = revision && await getRevisionMarkdown(revision, context.db);
+  if (markdown === null) throw new Error("The thread text is no longer available");
+  return {markdown, imageUrls: getImageUrls(revision?.html ?? "")};
 }
 
-export async function buildThreadContext(post: DbPost, triggerComment: DbComment, context: ResolverContext): Promise<ThreadContext> {
-  const { forumType } = context;
-  const [postAuthor, postRevision] = await Promise.all([
-    loadUser(post.userId, context),
-    getLatestContentsRevision(post, context),
-  ]);
-  if (post.contents_latest && !postRevision) {
-    throw new Error(`Revision ${post.contents_latest} of post ${post._id} doesn't exist`);
+async function readThread(trigger: PublicDocument, context: ReadingContext) {
+  const comments = [trigger];
+  const seen = new Set([trigger.ref]);
+  let parent = trigger.parentRef;
+  while (parent && parent !== "unavailable") {
+    if (seen.has(parent)) throw new Error("Cycle in comment thread");
+    seen.add(parent);
+    const comment = await resolveDocument(parent, context);
+    if (!comment) break;
+    comments.push(comment);
+    parent = comment.parentRef;
   }
-  const postUrl = combineUrls(siteUrlSetting.get(forumType), postGetPageUrl(post));
-  const postHtml = postRevision?.html ?? "";
+  return {comments: comments.reverse(), missingParent: !!parent};
+}
 
-  const ancestorIds = (await getCommentAncestorIds(triggerComment)).reverse();
-  const ancestors = await Promise.all(ancestorIds.map((commentId) => loadComment(commentId, context)));
-  const ancestorSections = await Promise.all(ancestors.map((comment) => formatThreadComment(comment, context)));
-  const commentSections = [...ancestorSections, await formatThreadComment(triggerComment, context, "the comment that mentioned you")];
+export async function buildThreadContext(trigger: PublicDocument, context: ReadingContext): Promise<ThreadContext> {
+  const post = trigger.postRef && await resolveDocument(trigger.postRef, context);
+  if (!post) throw new Error("The post is no longer publicly visible");
+  const {comments, missingParent} = await readThread(trigger, context);
+  const [postSection, ...commentSections] = await Promise.all([post, ...comments].map(doc => readSection(doc, context)));
 
-  const sectionImageUrls = [getImageUrls(postHtml), ...commentSections.map(({ imageUrls }) => imageUrls)];
+  const sectionImageUrls = [postSection.imageUrls, ...commentSections.map(({ imageUrls }) => imageUrls)];
   const imageUrls = uniq(sectionImageUrls.flat());
   const imageUrlsByPriority = uniq([...sectionImageUrls].reverse().flat());
   const includedImageUrls = new Set(imageUrlsByPriority.slice(0, MAX_LLM_CONTEXT_IMAGES));
@@ -48,30 +49,22 @@ export async function buildThreadContext(post: DbPost, triggerComment: DbComment
 
   const contextMessage = [
     `# Post: ${post.title}`,
-    `By ${formatAuthor(postAuthor, forumType)}, ${formatDate(post.postedAt)}. ${postUrl}`,
+    `By ${post.byline ?? "[Anonymous]"}, ${formatDate(post.postedAt)}. ${post.url}`,
     "",
-    htmlToMarkdown(postHtml),
+    postSection.markdown,
     "",
     "# Thread",
-    ...commentSections.map(({ markdown }) => markdown),
+    ...(missingParent ? ["## [comment not publicly visible]\n"] : []),
+    ...comments.map((comment, index) => formatThreadComment(comment, commentSections[index].markdown, comment === trigger)),
     ...imageCapNote,
   ].join("\n");
   return { contextMessage, contextImages };
 }
 
-async function formatThreadComment(comment: DbComment, context: ResolverContext, label?: string): Promise<ThreadCommentSection> {
-  if (!(await commentIsPubliclyVisible(comment, context))) {
-    return { markdown: "## [comment not publicly visible]\n", imageUrls: [] };
-  }
-  const author = await loadUser(comment.userId, context);
-  const heading = `## ${formatAuthor(author, context.forumType)}, ${formatDate(comment.postedAt)}, ${comment.baseScore} karma`;
-  const html = comment.contents?.html ?? "";
-  const markdown = [
-    label ? `${heading}: ${label}` : heading,
-    htmlToMarkdown(html),
-    "",
-  ].join("\n");
-  return { markdown, imageUrls: getImageUrls(html) };
+function formatThreadComment(comment: PublicDocument, markdown: string, isTrigger: boolean) {
+  const score = comment.karma === null ? "" : `, ${comment.karma} karma`;
+  const label = isTrigger ? ": the comment that mentioned you" : "";
+  return `## ${comment.byline ?? "[Anonymous]"}, ${formatDate(comment.postedAt)}${score}${label}\n${markdown}\n`;
 }
 
 function getImageUrls(html: string): string[] {
@@ -79,26 +72,6 @@ function getImageUrls(html: string): string[] {
   return $("img").toArray()
     .flatMap((img) => $(img).attr("src") ?? [])
     .filter((src) => /^https?:\/\//i.test(src));
-}
-
-async function loadComment(commentId: string, context: ResolverContext): Promise<DbComment> {
-  const comment = await context.loaders.Comments.load(commentId);
-  if (!comment) {
-    throw new Error(`Comment ${commentId} in the thread doesn't exist`);
-  }
-  return comment;
-}
-
-async function loadUser(userId: string, context: ResolverContext): Promise<DbUser> {
-  const user = await context.loaders.Users.load(userId);
-  if (!user) {
-    throw new Error(`User ${userId} doesn't exist`);
-  }
-  return user;
-}
-
-function formatAuthor(user: DbUser, forumType: ForumTypeString): string {
-  return `${userGetDisplayName(user, forumType)} (user slug: ${user.slug})`;
 }
 
 function formatDate(date: Date): string {

@@ -4,11 +4,10 @@ import { llmReplyFailedMarkdown } from "@/lib/llmReplies/helpers";
 import { sendNewCommentNotifications } from "@/server/callbacks/commentCallbackFunctions";
 import Comments from "@/server/collections/comments/collection";
 import { updateComment } from "@/server/collections/comments/mutations";
-import Posts from "@/server/collections/posts/collection";
 import Users from "@/server/collections/users/collection";
 import { generateLlmRunResponse } from "@/server/languageModels/llmRunResponse";
 import { getLlmTools } from "@/server/languageModels/llmTools";
-import { commentIsPubliclyVisible } from "@/server/permissions/accessFilters";
+import { createReadingContext, readComment } from "@/server/reading/documents";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { computeContextFromUser } from "@/server/vulcan-lib/apollo-server/context";
 import { getLlmReplyHtml } from "./llmReplyHtml";
@@ -20,15 +19,16 @@ export async function runCommentReply(run: DbLlmRun): Promise<void> {
     return;
   }
   const context = await getModelAccountContext(replyComment);
-  const { triggerComment, post } = await getTriggerCommentAndPost(run);
-  if (!(await commentIsPubliclyVisible(triggerComment, context))) {
+  const reader = createReadingContext(context.forumType);
+  const trigger = run.triggerCommentId && await readComment(run.triggerCommentId, reader);
+  if (!trigger || trigger.postRef !== `post:${replyComment.postId}`) {
     throw new Error("The comment that mentioned the model is no longer publicly visible");
   }
 
   const response = run.response ?? await generateLlmRunResponse(run, {
     model: getLlmReplyModel(run.gatewayModelId),
-    ...await buildThreadContext(post, triggerComment, context),
-    tools: getLlmTools(context),
+    ...await buildThreadContext(trigger, reader),
+    tools: getLlmTools(context.forumType, run._id),
   });
   if (!await context.LlmRuns.findOne({ _id: run._id, status: "running", attemptCount: run.attemptCount })) {
     return;
@@ -70,18 +70,6 @@ async function getReplyComment(run: DbLlmRun): Promise<DbComment> {
     throw new Error(`Run ${run._id} has no reply comment`);
   }
   return replyComment;
-}
-
-async function getTriggerCommentAndPost(run: DbLlmRun): Promise<{ triggerComment: DbComment, post: DbPost }> {
-  const triggerComment = run.triggerCommentId ? await Comments.findOne({ _id: run.triggerCommentId }) : null;
-  if (!triggerComment?.postId) {
-    throw new Error(`Run ${run._id} has no trigger comment on a post`);
-  }
-  const post = await Posts.findOne({ _id: triggerComment.postId });
-  if (!post) {
-    throw new Error(`Post ${triggerComment.postId} doesn't exist`);
-  }
-  return { triggerComment, post };
 }
 
 async function getModelAccountContext(replyComment: DbComment): Promise<ResolverContext> {
