@@ -23,7 +23,7 @@ const styles = defineStyles("TabNavigationSubItem", (theme: ThemeType) => ({
     whiteSpace: "nowrap",
     overflow: "hidden",
     '&:hover': {
-      opacity: 0.6
+      color: theme.palette.grey[900],
     },
     boxSizing: "content-box"
   }
