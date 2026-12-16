@@ -10,44 +10,29 @@ export function jsonApiGuide(origin: string) {
 Search and read with JSON
 =========================
 
-POST a JSON array of 1–50 items to ${origin}/api/v1/{operation}?agent=atlas-review.
-GET the same URL for its input schema. Every request needs one agent label.
-Replace atlas-review with a stable, nonsecret project name of 2–64 ASCII letters,
-digits, dots, underscores or dashes starting with a letter or digit. All reads
-use guest access. The response array preserves item order and echoes optional key.
+POST a JSON array of 1–50 items. Results follow input order and use guest
+access. GET that URL for its input schema.
 
-    POST /api/v1/search?agent=atlas-review
-    [{"query":"deceptive alignment","mode":"keyword","limit":3,"fields":["ref","match"]}]
+    POST ${origin}/api/v1/search?agent=atlas-review
+    [{"query":"deceptive alignment","limit":3}]
 
-On status "ok", each entry in hits has a ref and may include match.excerpt.
-Replace post:ID below with a hit's ref, including its post: or comment: prefix.
-The optional fields list selects what to return. Omit it to fetch the Markdown
-body and metadata together.
+Every request requires one stable, nonsecret agent label. Replace atlas-review
+with 2–64 ASCII letters, digits, dots, underscores or dashes, starting with
+a letter or digit.
 
-    POST /api/v1/fetch?agent=atlas-review
-    [{"ref":"post:ID","fields":["url","body"]}]
-    POST /api/v1/get_comments?agent=atlas-review
-    [{"ref":"post:ID","direction":"replies","depth":1,"fields":["excerpt","replyCount"]}]
+Replace search in the URL with fetch for Markdown or get_comments for replies.
+Use a hit's ref or a site URL as ref.
 
-Omit depth to follow all replies. From a comment, use direction "ancestors"
-to walk up the thread. Fetch also accepts a site URL as ref or a type and
-exact name such as {"type":"user","name":"John Wentworth"}.
+Text searches over posts and comments default to hybrid. Keyword search sorts
+all indexed matches. Hybrid and semantic search sort only the topK most
+relevant documents (default 100).
 
-Search defaults to posts and comments. Filter with authors or tags arrays of
-names or refs. Omit query for a newest-first listing. Keyword search sorts
-all indexed matches. Hybrid (the text default) and semantic search first
-select the topK most relevant documents (default 100, maximum 2000), then
-apply sort ("relevance", "newest", "oldest" or "karma") within that set.
-Use seedRef instead of query for documents similar to a post or comment.
+For per-page counts on listings or keyword searches, set result to "counts".
+Sum count across pages and group counts by value. Check incomplete even on
+empty pages.
 
-For listings or mode "keyword", set result to "counts" without fields, sort
-or topK. Sum count across pages and, if using groupBy, sum each group's
-count by value. Follow nextCursor until absent. Indexes can lag or skip matches.
-Check incomplete even on an empty page. For profiles, wiki pages or sequences,
-search by name with types ["users","tags","sequences"].
-
-Repeat an item with nextCursor in cursor. Join successive fetch bodies without
-separators. Restart on changed or invalid_cursor. Retry only deferred items after
-retryAfter seconds and back off for retryable errors. Save X-Request-Id for reports.
+Repeat the item with nextCursor as cursor until absent. Join fetch bodies
+without separators. Restart on changed or invalid_cursor. Retry deferred items
+after retryAfter seconds. Back off for retryable errors.
 `;
 }
