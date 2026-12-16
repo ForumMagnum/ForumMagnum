@@ -6,7 +6,7 @@ import { adminAccountSetting, openThreadTagIdSetting, startHerePostIdSetting } f
 import { getFrontpageTimeDecayParams, getStandardTimeDecayParams, postScoreModifiers, timeDecayExpr, type ScoreTerm, type TimeDecayParams } from '../../scoring';
 import { viewFieldAllowAny, viewFieldNullOrMissing, jsonArrayContainsSelector } from '@/lib/utils/viewConstants';
 import { filters, postStatuses } from './constants';
-import { getPositiveVoteThreshold, QUICK_REVIEW_SCORE_THRESHOLD, reviewExcludedPostIds, ReviewPhase, REVIEW_AND_VOTING_PHASE_VOTECOUNT_THRESHOLD, VOTING_PHASE_REVIEW_THRESHOLD, longformReviewTagId } from '../../reviewUtils';
+import { getPositiveVoteThreshold, getReviewPhase, QUICK_REVIEW_SCORE_THRESHOLD, reviewExcludedPostIds, ReviewPhase, REVIEW_AND_VOTING_PHASE_VOTECOUNT_THRESHOLD, VOTING_PHASE_REVIEW_THRESHOLD, longformReviewTagId } from '../../reviewUtils';
 import isEmpty from 'lodash/isEmpty';
 import pick from 'lodash/pick';
 import { visitorGetsDynamicFrontpage } from '../../betas';
@@ -1269,12 +1269,14 @@ function nominatablePostsByVote(terms: PostsViewTerms, _: ApolloClient, context?
 
 // Nominations for the (≤)2020 review are determined by the number of votes
 function reviewVoting(terms: PostsViewTerms) {
+  const isNominationsPhase = (terms.reviewPhase ?? getReviewPhase()) === "NOMINATIONS"
+  const reviewedFilter = isNominationsPhase ? [{reviewCount: { $gte: 1 }}] : []
   return {
     selector: {
       $or: [
         {[`tagRelevance.${longformReviewTagId}`]: {$gte: 1}},
         {positiveReviewVoteCount: { $gte: getPositiveVoteThreshold(terms.reviewPhase) }},
-        {reviewCount: { $gte: 1 }},
+        ...reviewedFilter,
       ],
       _id: { $nin: reviewExcludedPostIds }
     },
