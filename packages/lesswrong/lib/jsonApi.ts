@@ -106,14 +106,6 @@ export const commentsItemSchema = z.strictObject({
   .refine(item => item.direction !== "ancestors" || (!item.order && !item.siblingOrder),
     "Ancestors are returned nearest first");
 
-export const linksItemSchema = z.strictObject({
-  ...common,
-  ref: reference,
-  direction: z.enum(["inbound", "outbound"]).default("outbound"),
-  limit,
-});
-
 export type CommentsItem = z.infer<typeof commentsItemSchema>;
-export type LinksItem = z.infer<typeof linksItemSchema>;
 export type FetchItem = z.infer<typeof fetchItemSchema>;
 export type SearchItem = z.infer<typeof searchFields>;

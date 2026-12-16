@@ -616,9 +616,6 @@ export const routeTrie = {
             "get_comments": {
               "hasRoute": true
             },
-            "get_links": {
-              "hasRoute": true
-            },
             "search": {
               "hasRoute": true
             }
@@ -626,7 +623,6 @@ export const routeTrie = {
           "lowerCase": {
             "fetch": "fetch",
             "get_comments": "get_comments",
-            "get_links": "get_links",
             "search": "search"
           }
         },

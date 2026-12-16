@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { ForumTypeString } from "@/lib/instanceSettings";
 import {
-  agentNameSchema, commentsItemSchema, fetchItemSchema, linksItemSchema, searchItemSchema, searchMode,
+  agentNameSchema, commentsItemSchema, fetchItemSchema, searchItemSchema, searchMode,
 } from "@/lib/jsonApi";
 import { executePromiseQueue } from "@/lib/utils/asyncUtils";
 import { serverCaptureEvent } from "@/server/analytics/serverAnalyticsWriter";
@@ -9,7 +9,6 @@ import { asyncLocalStorage, type BackendWork } from "@/server/perfMetrics";
 import { getComments } from "./comments";
 import { createReadingContext, type ReadingContext } from "./documents";
 import { fetchDocument } from "./fetch";
-import { getLinks } from "./links";
 import { searchDocuments } from "./search";
 
 const responseLimit = 3 * 1024 * 1024;
@@ -62,7 +61,6 @@ export const operations = {
   search: operation(searchItemSchema, searchDocuments, searchMode),
   fetch: operation(fetchItemSchema, fetchDocument),
   get_comments: operation(commentsItemSchema, getComments),
-  get_links: operation(linksItemSchema, getLinks),
 };
 
 export type Operation = keyof typeof operations;
@@ -87,7 +85,7 @@ export function jsonSize(value: unknown) {
 function resultCount(result: Outcome) {
   if (result.status !== "ok") return 0;
   if (typeof result.count === "number") return result.count;
-  const rows = result.hits ?? result.comments ?? result.links;
+  const rows = result.hits ?? result.comments;
   return Array.isArray(rows) ? rows.length : 1;
 }
 

@@ -3890,9 +3890,6 @@ WHERE
   "deleted" IS TRUE AND
   "deletedPublic" IS TRUE;
 
--- CustomIndex "idx_comments_pingbacks"
-CREATE INDEX IF NOT EXISTS idx_comments_pingbacks ON "Comments" USING gin (pingbacks);
-
 -- CustomIndex "idx_posts_pingbacks"
 CREATE INDEX IF NOT EXISTS idx_posts_pingbacks ON "Posts" USING gin (pingbacks);
 

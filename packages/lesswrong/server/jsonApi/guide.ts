@@ -28,13 +28,10 @@ body and metadata together.
     [{"ref":"post:ID","fields":["url","body"]}]
     POST /api/v1/get_comments?agent=atlas-review
     [{"ref":"post:ID","direction":"replies","depth":1,"fields":["excerpt","replyCount"]}]
-    POST /api/v1/get_links?agent=atlas-review
-    [{"ref":"post:ID","direction":"inbound"}]
 
 Omit depth to follow all replies. From a comment, use direction "ancestors"
-to walk up the thread. Inbound links cite the chosen source. The default
-"outbound" follows its citations. Fetch also accepts a site URL as ref or
-a type and exact name such as {"type":"user","name":"John Wentworth"}.
+to walk up the thread. Fetch also accepts a site URL as ref or a type and
+exact name such as {"type":"user","name":"John Wentworth"}.
 
 Search defaults to posts and comments. Filter with authors or tags arrays of
 names or refs. Omit query for a newest-first listing. Keyword search sorts

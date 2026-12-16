@@ -5,31 +5,13 @@ import { getSiteUrl } from '../lib/vulcan-lib/utils';
 import { classifyHost } from '../lib/classifyLink';
 import { getUrlClass } from './utils/getUrlClass';
 import { forEachDocumentBatchInCollection } from './manualMigrations/migrationUtils';
-import isEqual from 'lodash/isEqual';
+import { getEditableFieldsByCollection } from '@/server/editor/editableSchemaFieldHelpers';
 import { getCollection } from '@/server/collections/allCollections';
+import { getLatestRev } from './editor/utils';
 import { createAnonymousContext } from '@/server/vulcan-lib/createContexts';
-import { objectKeys } from "@/lib/utils/typeGuardUtils";
 import { routePingbackMapping } from '@/lib/routeChecks/pingbackRoutes';
 
 type PingbacksIndex = Partial<Record<CollectionNameString, string[]>>
-
-export function onsiteLinks(html: string, forumType: ForumTypeString) {
-  const URLClass = getUrlClass();
-  const base = new URLClass(getSiteUrl(forumType));
-  const links = new Set<string>();
-  for (const href of extractLinks(html)) {
-    let url;
-    try {
-      url = new URLClass(href, base);
-    } catch {
-      continue;
-    }
-    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) continue;
-    if (classifyHost(url.host) === "offsite" && url.origin !== base.origin) continue;
-    links.add(url.pathname + url.search + url.hash);
-  }
-  return links;
-}
 
 // Given an HTML document, extract the links from it and convert them to a set
 // of pingbacks, formatted as a dictionary from collection name -> array of
@@ -38,21 +20,53 @@ export function onsiteLinks(html: string, forumType: ForumTypeString) {
 //   exclusions: An array of documents (as
 //     {collectionName,documentId}) to exclude. Used for excluding self-links.
 export const htmlToPingbacks = async (html: string, exclusions: Array<{collectionName: string, documentId: string}>|null, forumType: ForumTypeString): Promise<PingbacksIndex> => {
-  const pingbacks: PingbacksIndex = {};
+  const URLClass = getUrlClass()
+  const links = extractLinks(html);
+  
+  // collection name => array of distinct referenced document IDs in that
+  // collection, in order of first appearance.
+  const pingbacks: Partial<Record<CollectionNameString, Array<string>>> = {};
+
   const context = createAnonymousContext({forumType});
-  const routePatterns = objectKeys(routePingbackMapping).reverse();
-  for (const link of onsiteLinks(html, forumType)) {
+  
+  for (let link of links)
+  {
     try {
-      const parsedUrl = parseRoute({location: parsePath(link), onError: () => {}, routePatterns});
-      if (!parsedUrl.routePattern) continue;
-      const pingback = await routePingbackMapping[parsedUrl.routePattern](parsedUrl, context);
-      if (!pingback || exclusions?.some(exclusion =>
-        exclusion.documentId === pingback.documentId && exclusion.collectionName === pingback.collectionName)) continue;
-      const ids = pingbacks[pingback.collectionName] ??= [];
-      if (!ids.includes(pingback.documentId)) ids.push(pingback.documentId);
+      // HACK: Parse URLs as though relative to example.com because they have to
+      // be the builtin URL parser needs them to be relative to something with a
+      // domain, and the domain doesn't matter at all except in whether or not
+      // it's in the domain whitelist (which it will only be if it's overridden
+      // by an absolute link).
+      const linkTargetAbsolute = new URLClass(link, getSiteUrl(context.forumType));
+      
+      const hostType = classifyHost(linkTargetAbsolute.host)
+      if (hostType==="onsite" || hostType==="mirrorOfUs") {
+        const onsiteUrl = linkTargetAbsolute.pathname + linkTargetAbsolute.search + linkTargetAbsolute.hash;
+        const parsedUrl = parseRoute({
+          location: parsePath(onsiteUrl),
+          onError: (pathname) => {},
+          routePatterns: Object.keys(routePingbackMapping).reverse() as (keyof typeof routePingbackMapping)[]
+        });
+        if (parsedUrl.routePattern && routePingbackMapping[parsedUrl.routePattern]) {
+          const getPingback = routePingbackMapping[parsedUrl.routePattern];
+          const pingback = await getPingback(parsedUrl, context);
+          if (pingback) {
+            if (exclusions && exclusions.find(
+              exclusion => exclusion.documentId===pingback.documentId && exclusion.collectionName===pingback.collectionName))
+            {
+              // Pingback is excluded
+            } else {
+              if (!(pingback.collectionName in pingbacks))
+                pingbacks[pingback.collectionName] = [];
+              if (!pingbacks[pingback.collectionName]!.includes(pingback.documentId))
+                pingbacks[pingback.collectionName]!.push(pingback.documentId);
+            }
+          }
+        }
+      }
     } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error("Failed to create pingback", err);
+      console.error("failed to create pingback for link:", link) // eslint-disable-line
+      console.error(err) // eslint-disable-line
     }
   }
   return pingbacks;
@@ -69,50 +83,60 @@ export const extractLinks = (html: string): Array<string> => {
   return targets;
 }
 
-async function currentPingbacks(collectionName: CollectionNameWithPingbacks, doc: ObjectsByCollectionName[CollectionNameWithPingbacks], context: ResolverContext) {
-  const exclusions = [{collectionName, documentId: doc._id}];
-  if ("description_latest" in doc) {
-    const pingbacks = await htmlToPingbacks(doc.description?.html ?? "", exclusions, context.forumType);
-    return {pingbacks, guard: {description_latest: doc.description_latest}};
-  }
-  const guard = {contents_latest: doc.contents_latest};
-  if ("contents" in doc) {
-    const pingbacks = await htmlToPingbacks(doc.contents?.html ?? "", exclusions, context.forumType);
-    return {pingbacks, guard};
-  }
-
-  // A newer edit can be a draft. Follow the same pointer as the document reader.
-  const revision = doc.contents_latest && await context.loaders.Revisions.load(doc.contents_latest);
-  if (!revision || revision.documentId !== doc._id || revision.collectionName !== collectionName || revision.fieldName !== "contents") return null;
-  const pingbacks = await htmlToPingbacks(revision.html ?? "", exclusions, context.forumType);
-  return {pingbacks, guard};
-}
-
 // Exported to allow running from "npm run repl"
 export async function recomputePingbacks<N extends CollectionNameWithPingbacks>(collectionName: N, forumType: ForumTypeString) {
+  type T = ObjectsByCollectionName[N];
   const collection = getCollection(collectionName);
+  const context = createAnonymousContext({forumType});
+
   await forEachDocumentBatchInCollection({
     collection,
-    batchSize: 50,
     callback: async (batch) => {
-      const context = createAnonymousContext({forumType});
-      await Promise.all(batch.map(async doc => {
-        const current = await currentPingbacks(collectionName, doc, context);
-        if (!current || isEqual(doc.pingbacks, current.pingbacks)) return;
-        await collection.rawUpdateOne(
-          {_id: doc._id, ...current.guard},
-          {$set: {pingbacks: current.pingbacks}}
-        );
+      await Promise.all(batch.map(async (doc: ObjectsByCollectionName[N]) => {
+        const editableFields = getEditableFieldsByCollection()[collectionName];
+        if (!editableFields) return;
+
+        for (const [fieldName, editableField] of Object.entries(editableFields)) {
+          const editableFieldOptions = editableField.graphql.editableFieldOptions;
+          if (!editableFieldOptions.pingbacks) continue;
+          const fieldContents = editableFieldOptions.normalized
+            ? await getLatestRev(doc._id, fieldName, context)
+            : doc[fieldName as keyof T] as AnyBecauseHard;
+          const html = fieldContents?.html ?? "";
+          const pingbacks = await htmlToPingbacks(html, [{
+            collectionName, documentId: doc._id
+          }], forumType);
+          
+          if (JSON.stringify(doc.pingbacks) !== JSON.stringify(pingbacks)) {
+            await collection.rawUpdateOne(
+              {_id: doc._id},
+              {$set: {pingbacks}}
+            );
+          }
+        }
       }));
     },
   });
 }
 
 // Exported to allow running from "npm run repl"
-export async function showPingbacksFrom(collectionName: CollectionNameWithPingbacks, _id: string, forumType: ForumTypeString) {
-  const doc = await getCollection(collectionName).findOne({_id});
+export const showPingbacksFrom = async <N extends CollectionNameWithPingbacks>(collectionName: N, _id: string, forumType: ForumTypeString) => {
+  type T = ObjectsByCollectionName[N];
+  const collection = getCollection(collectionName);
+  const doc = await collection.findOne({_id});
   if (!doc) return;
-  const current = await currentPingbacks(collectionName, doc, createAnonymousContext({forumType}));
-  // eslint-disable-next-line no-console
-  console.log(current?.pingbacks);
+
+  const editableFields = getEditableFieldsByCollection()[collectionName];
+  if (!editableFields) return;
+  
+  for (const [fieldName, editableField] of Object.entries(editableFields)) {
+    if (!editableField.graphql.editableFieldOptions.pingbacks) continue;
+    const fieldContents = doc[fieldName as keyof T] as AnyBecauseHard;
+    const html = fieldContents?.html ?? "";
+    const pingbacks = await htmlToPingbacks(html, [{
+      collectionName, documentId: doc._id
+    }], forumType);
+    // eslint-disable-next-line no-console
+    console.log(pingbacks);
+  }
 }

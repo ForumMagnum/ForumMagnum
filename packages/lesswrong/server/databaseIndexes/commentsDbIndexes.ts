@@ -162,7 +162,5 @@ export function getDbIndexesOnComments() {
     WHERE "deleted" IS TRUE AND "deletedPublic" IS TRUE;
   `);
 
-  indexSet.addCustomPgIndex(`CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_comments_pingbacks ON "Comments" USING gin(pingbacks);`);
-
   return indexSet;
 }

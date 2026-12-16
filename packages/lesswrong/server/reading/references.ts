@@ -1,7 +1,7 @@
 import type { FetchItem } from "@/lib/jsonApi";
 import { getDenormalizedEditableResolver } from "@/lib/editor/make_editable";
 import { getSiteUrl } from "@/lib/vulcan-lib/utils";
-import { parseDocumentUrl, type SearchIdentifier } from "@/lib/routeChecks/documentUrl";
+import { parseDocumentUrl } from "@/lib/routeChecks/documentUrl";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { readDirectoryEntry } from "./directory";
 import { resolveNames } from "./filters";
@@ -40,20 +40,11 @@ export async function resolveReference(ref: string, context: ReadingContext) {
   }
   const url = parseDocumentUrl(ref, "read", getSiteUrl(context.db));
   if (!url) return null;
-  if (url.collectionName === "Sequences" && url.objectID) return readDirectoryEntry("sequence", url.objectID, context.db);
-  if (!url.commentId && url.slug && (url.collectionName === "Users" || url.collectionName === "Tags")) {
-    return namedDocument({type: url.collectionName === "Users" ? "user" : "tag", slug: url.slug}, context);
-  }
-  return resolveDocumentUrl(url, context);
-}
-
-export async function resolveDocument(ref: string, context: ReadingContext): Promise<PublicDocument | null> {
-  const result = await resolveReference(ref, context);
-  return result && "postedAt" in result ? result : null;
-}
-
-export async function resolveDocumentUrl(url: SearchIdentifier, context: ReadingContext): Promise<PublicDocument | null> {
   const {commentId, objectID, slug, collectionName, idOrSlug} = url;
+  if (collectionName === "Sequences" && objectID) return readDirectoryEntry("sequence", objectID, context.db);
+  if (!commentId && slug && (collectionName === "Users" || collectionName === "Tags")) {
+    return namedDocument({type: collectionName === "Users" ? "user" : "tag", slug}, context);
+  }
   if (collectionName === "Tags" && slug && commentId) {
     const comment = await readComment(commentId, context);
     if (!comment?.tagRef) return null;
@@ -72,6 +63,11 @@ export async function resolveDocumentUrl(url: SearchIdentifier, context: Reading
   if (!commentId) return readPost(postId, context);
   const comment = await readComment(commentId, context);
   return comment?.postRef === `post:${postId}` ? comment : null;
+}
+
+export async function resolveDocument(ref: string, context: ReadingContext): Promise<PublicDocument | null> {
+  const result = await resolveReference(ref, context);
+  return result && "postedAt" in result ? result : null;
 }
 
 export async function documentRevision(doc: PublicDocument, {db}: ReadingContext) {
