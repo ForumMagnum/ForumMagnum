@@ -35,5 +35,8 @@ search by name with types ["users","tags","sequences"].
 Repeat an item with nextCursor in cursor. Join successive fetch bodies without
 separators. Restart on changed or invalid_cursor. Retry only deferred items after
 retryAfter seconds and back off for retryable errors. Save X-Request-Id for reports.
+
+MCP clients can connect to ${origin}/api/mcp?agent=atlas-review with their own
+label. Public tools need no sign-in. The separate read_post tool reads authorized drafts.
 `;
 }
