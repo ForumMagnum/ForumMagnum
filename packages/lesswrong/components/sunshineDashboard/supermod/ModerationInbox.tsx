@@ -337,6 +337,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
       });
       if (!data) throw new Error('Moderation queue data failed to load');
       dispatch({ type: 'ADD_LOADED_ITEMS', snapshot: getModerationQueueSnapshot(data) });
+      return true;
     } catch (error) {
       flash({ messageString: `Failed to load remaining queue items: ${error instanceof Error ? error.message : String(error)}`, type: 'error' });
     } finally {
@@ -587,10 +588,21 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const isClassifiedTab = state.activeTab === 'classifiedPosts';
   const isPostsTab = state.activeTab === 'posts' || isClassifiedTab;
   const reading = fullscreen && isClassifiedTab && !!focusedPost && !openedUser;
-  const postsRemaining = reading
-    ? state.classifiedPosts.length - 1 - state.classifiedPosts.findIndex(post => post._id === state.focusedPostId)
-      + (state.unloadedCounts.classifiedPosts ?? 0)
-    : 0;
+  const postIndex = reading ? state.classifiedPosts.findIndex(post => post._id === state.focusedPostId) : -1;
+  const queueSize = state.classifiedPosts.length;
+  const unloaded = Math.min(state.unloadedCounts.classifiedPosts ?? 0, Math.max(0, REVIEW_QUEUE_LIMIT - queueSize));
+  const navigateReader = async (type: 'NEXT_POST' | 'PREV_POST') => {
+    const wouldWrap = type === 'NEXT_POST' ? postIndex === queueSize - 1 : postIndex === 0;
+    if (wouldWrap && unloaded && focusedPost) {
+      if (await handleLoadRemaining()) {
+        dispatch({ type: 'NAVIGATE_AFTER_LOAD', direction: type, fromId: focusedPost._id });
+      }
+    } else {
+      dispatch({ type });
+    }
+  };
+  const nextReaderPost = () => void navigateReader('NEXT_POST');
+  const previousReaderPost = () => void navigateReader('PREV_POST');
   const exitFullscreen = useCallback(() => setFullscreen(false), []);
   useEffect(() => {
     if (!reading) {
@@ -658,8 +670,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
       ) : isPostsTab ? (
         <ModerationPostKeyboardHandler
           onExitFullscreen={reading ? exitFullscreen : undefined}
-          onNextPost={handleNextPost}
-          onPrevPost={handlePrevPost}
+          onNextPost={reading ? nextReaderPost : handleNextPost}
+          onPrevPost={reading ? previousReaderPost : handlePrevPost}
           onNextTab={handleNextTab}
           onPrevTab={handlePrevTab}
           selectedPost={focusedPost}
@@ -793,7 +805,9 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             <ModerationPostSidebar
               post={focusedPost}
               fullscreen={reading}
-              postsRemaining={postsRemaining}
+              postsRemaining={queueSize + unloaded - postIndex - 1}
+              onNextPost={nextReaderPost}
+              onPrevPost={previousReaderPost}
               onToggleFullscreen={isClassifiedTab ? () => setFullscreen(!reading) : undefined}
               currentUser={currentUser}
               dispatch={dispatch}

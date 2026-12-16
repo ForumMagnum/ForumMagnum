@@ -127,6 +127,7 @@ export type InboxAction =
   | { type: 'SET_USER_SORT'; userSort: UserListSort; }
   | { type: 'NEXT_USER'; }
   | { type: 'PREV_USER'; }
+  | { type: 'NAVIGATE_AFTER_LOAD'; direction: 'NEXT_POST' | 'PREV_POST'; fromId: string; }
   | { type: 'NEXT_POST'; }
   | { type: 'PREV_POST'; }
   | { type: 'FOCUS_POST'; postId: string; }
@@ -587,6 +588,11 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
         classifiedPosts: updatedClassifiedPosts,
       };
     }
+
+    case 'NAVIGATE_AFTER_LOAD':
+      // The moderator may have moved to another post or tab during the request.
+      if (state.activeTab !== 'classifiedPosts' || state.focusedPostId !== action.fromId) return state;
+      return inboxStateReducer(state, { type: action.direction });
 
     case 'NEXT_POST': {
       const currentPosts = state.activeTab === 'curation' ? state.curationPosts : state.activeTab === 'classifiedPosts' ? state.classifiedPosts : state.posts;

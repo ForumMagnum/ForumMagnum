@@ -95,7 +95,7 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
       '& $secondaryLabel': { display: 'none' },
       '& $secondaryIcon': { display: 'block', width: 18, margin: 0, color: theme.palette.grey[500] },
     },
-    '@container (width < 450px)': {
+    '@container (240px <= width < 450px)': {
       '& $tagsSection': { marginRight: 84 },
       '& $llmScoreBadge': { position: 'absolute', top: 15, right: 58 },
     },
@@ -103,7 +103,7 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
       '& $button': { padding: '4px', fontSize: 11 },
       '& $primaryButton': { padding: '6px 9px' },
     },
-    '@container (width < 395px)': {
+    '@container (240px <= width < 395px)': {
       '& $tagsSection': { marginRight: 140 },
       '& $predictionFrontpage, & $predictionPersonal': { position: 'absolute', top: 12, right: 84 },
     },
@@ -224,6 +224,8 @@ const ModerationPostSidebar = ({
   post,
   fullscreen,
   postsRemaining,
+  onNextPost,
+  onPrevPost,
   onToggleFullscreen,
   currentUser,
   dispatch,
@@ -231,6 +233,8 @@ const ModerationPostSidebar = ({
   post: SunshinePostsList | null;
   fullscreen: boolean;
   postsRemaining: number;
+  onNextPost: () => void;
+  onPrevPost: () => void;
   onToggleFullscreen?: () => void;
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
@@ -332,11 +336,11 @@ const ModerationPostSidebar = ({
             </div>
             {fullscreen && (
               <div className={classes.navigation}>
-                <button type="button" aria-label="Previous post" onClick={() => dispatch({ type: 'PREV_POST' })}>
+                <button type="button" aria-label="Previous post" onClick={onPrevPost}>
                   <ArrowBackIcon />
                 </button>
                 <span className={classes.remaining} aria-label={`${postsRemaining} posts remaining`}>{postsRemaining}</span>
-                <button type="button" aria-label="Next post" onClick={() => dispatch({ type: 'NEXT_POST' })}>
+                <button type="button" aria-label="Next post" onClick={onNextPost}>
                   <ArrowForwardIcon />
                 </button>
               </div>
