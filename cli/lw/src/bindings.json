@@ -1,0 +1,42 @@
+{
+  "agentPattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{1,63}$",
+  "maxItems": 50,
+  "search": {
+    "key": "string",
+    "cursor": "string",
+    "mode": "string",
+    "types": "array",
+    "authors": "array",
+    "tags": "array",
+    "tagMatch": "string",
+    "publishedAfter": "string",
+    "publishedBefore": "string",
+    "karmaAbove": "number",
+    "af": "boolean",
+    "sort": "string",
+    "fields": "array",
+    "topK": "integer",
+    "limit": "integer"
+  },
+  "fetch": {
+    "key": "string",
+    "cursor": "string",
+    "fields": "array"
+  },
+  "get_comments": {
+    "key": "string",
+    "cursor": "string",
+    "direction": "string",
+    "depth": "integer",
+    "order": "string",
+    "siblingOrder": "string",
+    "fields": "array",
+    "limit": "integer"
+  },
+  "get_links": {
+    "key": "string",
+    "cursor": "string",
+    "direction": "string",
+    "limit": "integer"
+  }
+}

@@ -215,6 +215,12 @@ jobs:
       uses: actions/checkout@v4
     - name: Setup Environment
       uses: ./.github/actions/setupEnvironment
+    - name: Verify LessWrong CLI bindings and installed package
+      working-directory: cli/lw
+      run: |
+        npm run generate
+        git diff --exit-code -- src/bindings.json
+        npm test
     - run: npm run unit-ci
     - uses: actions/upload-artifact@v4
       if: failure()
