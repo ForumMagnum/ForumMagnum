@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
-import { tagPostTerms } from './TagPageUtils';
+import { tagPostTerms } from "@/lib/collections/posts/views";
 import { getTagDescriptionHtml } from '../common/excerpts/TagExcerpt';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';

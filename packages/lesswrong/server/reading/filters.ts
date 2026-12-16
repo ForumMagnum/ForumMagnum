@@ -20,7 +20,7 @@ function lookupReference(value: string, kind: "user" | "tag", db: ResolverContex
   return {name: value, slug: value, id: value};
 }
 
-async function lookupRows(lookups: Lookup[], kind: "user" | "tag", db: ResolverContext) {
+export async function lookupDirectoryRows(lookups: Lookup[], kind: "user" | "tag", db: ResolverContext) {
   const names = lookups.flatMap(value => value.name ?? []);
   const ids = lookups.flatMap(value => value.id ?? []);
   const slugs = lookups.flatMap(value => value.slug ?? []);
@@ -38,7 +38,7 @@ async function lookupRows(lookups: Lookup[], kind: "user" | "tag", db: ResolverC
 
 export async function resolveNames(values: Array<string | Lookup>, kind: "user" | "tag", db: ResolverContext) {
   const lookups = values.map(value => typeof value === "string" ? lookupReference(value, kind, db) : value);
-  const rows = await lookupRows(lookups, kind, db);
+  const rows = await lookupDirectoryRows(lookups, kind, db);
   if (rows.length > 100) return {status: "invalid", message: "Narrow the list or use IDs"} as const;
   const visible = await Promise.all(rows.map(row => readDirectoryEntry(kind, row._id, db)));
   const result: string[] = [];

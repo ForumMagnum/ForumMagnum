@@ -1,55 +1,17 @@
-import { gql } from "@/lib/generated/gql-codegen";
+import { viewerTag } from "@/server/reading/viewerDirectory";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { markdownClasses, markdownResponse, renderReactToMarkdown } from "@/server/markdownApi/markdownResponse";
 import { MarkdownPostsList } from "@/server/markdownComponents/MarkdownPostsList";
-import { runQuery } from "@/server/vulcan-lib/query";
 import { MarkdownNode } from "@/server/markdownComponents/MarkdownNode";
 import { NextRequest } from "next/server";
+import { tagPostTerms } from "@/lib/collections/posts/views";
+import { viewerPosts } from "@/server/reading/viewerPosts";
 import { getPostsListLimit } from "../../postsListUtils";
-
-const TAG_QUERY = gql(`
-  query MarkdownTagBySlug($slug: String!) {
-    tags(selector: { tagBySlug: { slug: $slug } }, limit: 1) {
-      results {
-        _id
-        name
-        slug
-        subtitle
-        wikiOnly
-        parentTag {
-          _id
-          name
-          slug
-        }
-        subTags {
-          _id
-          name
-          slug
-        }
-        description {
-          _id
-          agentMarkdown
-        }
-      }
-    }
-  }
-`);
-
-const TAG_POSTS_QUERY = gql(`
-  query MarkdownTagPosts($tagId: String!, $limit: Int) {
-    posts(selector: { tagRelevance: { tagId: $tagId } }, limit: $limit) {
-      results {
-        ...MarkdownPostsList
-      }
-    }
-  }
-`);
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const resolverContext = await getContextFromReqAndRes({ req });
-  const { data } = await runQuery(TAG_QUERY, { slug }, resolverContext);
-  const tag = data?.tags?.results?.[0];
+  const tag = await viewerTag(slug, resolverContext);
 
   if (!tag) {
     const markdown = await renderReactToMarkdown(
@@ -66,8 +28,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   }
 
   const limit = Math.min(getPostsListLimit(req), 12);
-  const { data: postData } = await runQuery(TAG_POSTS_QUERY, { tagId: tag._id, limit }, resolverContext);
-  const taggedPosts = postData?.posts?.results ?? [];
+  const {tagId, filterSettings} = tagPostTerms(tag);
+  const taggedPosts = tag.wikiOnly ? [] : await viewerPosts({tagRelevance: {tagId, filterSettings}}, limit, resolverContext);
 
   return await markdownResponse(
     <div>

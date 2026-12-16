@@ -338,19 +338,42 @@ export const PostsList = gql(`
   }
 `)
 
+export const MarkdownEvent = gql(`
+  fragment MarkdownEvent on Post {
+    _id
+    slug
+    title
+    location
+    startTime
+    endTime
+    onlineEvent
+    globalEvent
+    userId
+    coauthorUserIds
+    hideAuthor
+    draft
+    onlyVisibleToEstablishedAccounts
+  }
+`);
+
 export const MarkdownPostsList = gql(`
   fragment MarkdownPostsList on Post {
-    ...PostsListBase
-    contents {
-      _id
-      agentMarkdownExcerpt
-    }
-    isBookmarked
-    fmCrosspost {
-      isCrosspost
-      hostedHere
-      foreignPostId
-    }
+    _id
+    title
+    slug
+    postedAt
+    userId
+    coauthorUserIds
+    hideAuthor
+    draft
+    onlyVisibleToEstablishedAccounts
+    baseScore
+    afBaseScore
+    frontpageDate
+    curatedDate
+    postCategory
+    url
+    tags { _id name slug }
   }
 `)
 

@@ -1,7 +1,6 @@
-import { gql } from "@/lib/generated/gql-codegen";
+import { viewerSequence } from "@/server/reading/viewerDirectory";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { markdownClasses, markdownResponse, renderReactToMarkdown } from "@/server/markdownApi/markdownResponse";
-import { runQuery } from "@/server/vulcan-lib/query";
 import { NextRequest } from "next/server";
 import { MarkdownDate } from "@/server/markdownComponents/MarkdownDate";
 import { MarkdownNode } from "@/server/markdownComponents/MarkdownNode";
@@ -18,37 +17,6 @@ const parseLimit = (value: string | null): number => {
   return Math.min(parsed, MAX_CHAPTER_LIMIT);
 };
 
-const SEQUENCE_QUERY = gql(`
-  query MarkdownSequenceById($id: String!, $chapterLimit: Int) {
-    sequence(selector: { _id: $id }) {
-      result {
-        _id
-        title
-        createdAt
-        postsCount
-        user {
-          slug
-          displayName
-        }
-        contents {
-          agentMarkdown
-          plaintextDescription
-        }
-      }
-    }
-    chapters(selector: { SequenceChapters: { sequenceId: $id } }, limit: $chapterLimit) {
-      results {
-        _id
-        title
-        number
-        posts {
-          ...MarkdownPostsList
-        }
-      }
-    }
-  }
-`);
-
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!id) {
@@ -57,29 +25,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
   const resolverContext = await getContextFromReqAndRes({ req });
   const chapterLimit = parseLimit(req.nextUrl.searchParams.get("limit"));
-  let data;
-  try {
-    const queryResult = await runQuery(SEQUENCE_QUERY, {
-      id,
-      chapterLimit,
-    }, resolverContext);
-    data = queryResult.data;
-  } catch {
-    const markdown = await renderReactToMarkdown(
-      <div>
-        <div className={markdownClasses.title}>Sequence Not Found</div>
-        <div>No sequence found with id: {id}</div>
-      </div>,
-      resolverContext.forumType
-    );
-    return new Response(markdown, {
-      status: 404,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    });
-  }
-
-  const sequence = data?.sequence?.result;
-  const chapters = data?.chapters?.results ?? [];
+  const sequence = await viewerSequence(id, chapterLimit, resolverContext);
 
   if (!sequence) {
     const markdown = await renderReactToMarkdown(
@@ -95,9 +41,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     });
   }
 
+  const {chapters} = sequence;
   return await markdownResponse(
     <div>
-      <div className={markdownClasses.title}>Sequence: {sequence.title}</div>
+      <div className={markdownClasses.title}>{sequence.draft && "[Draft] "}Sequence: {sequence.title}</div>
       <div>
         Sequence URL (HTML): <a href={`/s/${sequence._id}`}>{`/s/${sequence._id}`}</a>
       </div>
@@ -130,7 +77,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
                 {chapter.number !== undefined && chapter.number !== null ? `Chapter ${chapter.number}` : "Chapter"}
                 {chapter.title ? `: ${chapter.title}` : ""}
               </h3>
-              <MarkdownPostsList posts={chapter.posts ?? []} includeExcerpt={false} />
+              <MarkdownPostsList posts={chapter.posts} sequenceId={sequence._id} includeExcerpt={false} />
             </div>
           ))}
         </div>

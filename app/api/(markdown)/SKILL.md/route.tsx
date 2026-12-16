@@ -38,7 +38,10 @@ query parameter ?format=markdown, eg:
 The Markdown versions of pages are designed to be more AI-agent-friendly than
 the HTML versions. If your "Accept" header is "text/markdown", you will only
 get Markdown pages (pages that don't have a markdown version will return a 406
-status code with a message.) If your "Accept" header is "*/*",
+status code with a message.) An Accept header of "*/*" keeps the HTML version.
+Markdown pages use the permissions of the signed-in viewer. Omit session
+credentials for a guest read. On posts and comments, ?webLinks=1 returns
+copyable Markdown with absolute web links and omits API navigation.
 
 Finding content to read:
  * /api/home
@@ -47,9 +50,9 @@ Finding content to read:
  * /api/curated
  * /api/search (docs when no query, results with ?search=...)
  * /api/community (?lat=..&lng=.. for nearby in-person events)
- * Add ?limit=n to list routes (max 100)
+ * Use ?limit=n on latest, recent and curated (default 10, maximum 100)
 Reading posts:
- * /api/post/[id]
+ * /api/post/[idOrSlug]
  * /api/events/[id]
  * /api/events/[id]/[slug]
  * /api/rationality/[slug]
@@ -60,15 +63,16 @@ Reading posts:
  * /api/contact
  * Add ?compact=1 on post route to omit some heavy media/math/table content
 Post comments:
- * /api/post/[id]/comments
- * /api/post/[id]/comments/[commentId]
- * comments route supports ?sort=top|new|old, ?limit=n, ?includeReactionUsers=1
+ * /api/post/[idOrSlug]/comments
+ * /api/post/[idOrSlug]/comments/[commentId]
+ * Use /posts/[id]/[slug]?commentId=[commentId]&format=markdown to read a reply over HTTP. URL fragments stay in the client.
+ * The comments list accepts ?sort=top|new|old, ?limit=n (default 200, maximum 2000) and ?includeReactionUsers=1.
 Reading tags:
- * /api/tag/[slug]
+ * /api/tag/[idOrSlug] includes wiki-only pages. Tagged posts have a limit of 12.
 Reading users:
- * /api/user/[slug]
+ * /api/user/[idOrSlug] includes recent posts (maximum 20) and recent comments.
 Reading sequences:
- * /api/sequence/[id]
+ * /api/sequence/[id] accepts ?limit=n for chapters (default 200, maximum 500).
  * /api/sequence/[id]/post/[postId]
 Reading collections:
  * /api/rationality

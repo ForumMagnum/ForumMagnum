@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
-import { tagPostTerms } from './TagPageUtils';
+import { tagPostTerms } from "@/lib/collections/posts/views";
 import { truncate } from '../../lib/editor/ellipsize';
 import { useTracking } from "../../lib/analyticsEvents";
 import UsersName from "../users/UsersName";
