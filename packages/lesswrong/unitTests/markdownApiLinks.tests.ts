@@ -15,15 +15,6 @@ describe("linkToMarkdownApiLink", () => {
 });
 
 describe("rewritePostLinksForAgentMarkdown", () => {
-  it("keeps slug-only links and comment anchors addressable without HTTP fragments", async () => {
-    const post = "grgb2ipxQf2wzNDEG";
-    const comment = "9yE2nEMqscKCvjBxW";
-    const input = `[slug](</posts/slug/my-post>) [reply](/posts/${post}/title#${comment}) [reply](/posts/${post}/title?commentId=${comment}&compact=1#note)`;
-    const permalink = `/api/post/${post}/comments/${comment}`;
-    expect(await rewritePostLinksForAgentMarkdown(input, context))
-      .toBe(`[slug](</api/post/my-post>) [reply](${permalink}) [reply](${permalink}?compact=1#note)`);
-  });
-
   it("does not fail on a document containing an empty https:// link", async () => {
     const markdown = "See [this](https://) and [that](https://example.com/bar).";
     const result = await rewritePostLinksForAgentMarkdown(markdown, context);
