@@ -7,6 +7,7 @@ import ModeratorActionItem from '../ModeratorUserInfo/ModeratorActionItem';
 import { persistentDisplayedModeratorActions } from '@/lib/collections/moderatorActions/constants';
 import { getHighlightedModeratorActions, type HighlightedModeratorActions } from './highlightRules';
 import type { InboxAction } from './inboxReducer';
+import { isAnyContentPermissionDisabled } from './helpers';
 import type { TeamInboxThread } from './teamInboxThreads';
 import TeamInboxThreadActions from './TeamInboxThreadActions';
 import UserRateLimitItem from '../UserRateLimitItem';
@@ -78,7 +79,7 @@ const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedAct
       />}
     >
       {inboxThread && <TeamInboxThreadActions key={inboxThread.conversation._id} thread={inboxThread} dispatch={dispatch} />}
-      {!expanded && showCollapsedActions && highlightedActions.size > 0 && (
+      {!expanded && showCollapsedActions && (highlightedActions.size > 0 || isAnyContentPermissionDisabled(user)) && (
         <ModerationActionButtons user={user} currentUser={currentUser} addToUndoQueue={addToUndoQueue} dispatch={dispatch} highlightedActions={highlightedActions} collapsed />
       )}
       {expanded && <>
