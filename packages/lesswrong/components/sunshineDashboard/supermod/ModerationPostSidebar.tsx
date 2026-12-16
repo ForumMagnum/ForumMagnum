@@ -7,6 +7,7 @@ import EditOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/EditOutlined';
 import FullscreenIcon from '@/lib/vendor/@material-ui/icons/src/Fullscreen';
 import PersonIcon from '@/lib/vendor/@material-ui/icons/src/Person';
 import HomeIcon from '@/lib/vendor/@material-ui/icons/src/Home';
+import CheckIcon from '@/lib/vendor/@material-ui/icons/src/Check';
 import ClearIcon from '@/lib/vendor/@material-ui/icons/src/Clear';
 import VisibilityOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/VisibilityOutlined';
 import classNames from 'classnames';
@@ -14,7 +15,7 @@ import PostsPageWrapper from '@/components/posts/PostsPage/PostsPageWrapper';
 import KeystrokeDisplay from './KeystrokeDisplay';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
 import type { InboxAction } from './inboxReducer';
-import { usePostReviewActions } from './usePostReviewActions';
+import type { PostReviewActions } from './usePostReviewActions';
 import ModeratorCoreTagsChecklist from './ModeratorCoreTagsChecklist';
 import LLMScoreBadge from './LLMScoreBadge';
 
@@ -118,7 +119,21 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
       '& $buttonRow': { gap: 0 },
     },
   },
-  primaryButton: {},
+  primaryButton: {
+    '&[data-review]': {
+      backgroundColor: theme.palette.primary.light,
+      color: theme.palette.primary.contrastText,
+    },
+  },
+  saved: {
+    position: 'absolute',
+    inset: 0,
+    display: 'grid',
+    placeItems: 'center',
+    borderRadius: 'inherit',
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.primary.contrastText,
+  },
   secondaryLabel: {},
   secondaryIcon: {},
   reviewRow: { display: 'contents' },
@@ -217,7 +232,7 @@ const ModerationPostSidebar = ({
   onNextPost,
   onPrevPost,
   onToggleFullscreen,
-  currentUser,
+  actions,
   dispatch,
 }: {
   post: SunshinePostsList | null;
@@ -226,13 +241,12 @@ const ModerationPostSidebar = ({
   onNextPost: () => void;
   onPrevPost: () => void;
   onToggleFullscreen?: () => void;
-  currentUser: UsersCurrent;
+  actions: PostReviewActions;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
   const classes = useStyles(styles);
 
-  const { markAsPersonal, markAsFrontpage, moveToDraft, flagUser, isUserAlreadyFlagged } =
-    usePostReviewActions(post, currentUser, dispatch);
+  const { markAsPersonal, markAsFrontpage, moveToDraft, flagUser, isUserAlreadyFlagged, feedback } = actions;
 
   if (!post) {
     return (
@@ -244,6 +258,9 @@ const ModerationPostSidebar = ({
     );
   }
 
+  const personalStatus = feedback?.choice === 'personal' ? feedback.status : undefined;
+  const frontpageStatus = feedback?.choice === 'frontpage' ? feedback.status : undefined;
+  const checkmark = <span className={classes.saved}><CheckIcon /></span>;
   const toggleLabel = fullscreen ? 'Exit fullscreen' : 'Enter fullscreen';
   const prediction = post.frontpageClassification;
   const predictionName = prediction?.isFrontpage ? 'Frontpage' : 'Personal';
@@ -293,23 +310,29 @@ const ModerationPostSidebar = ({
           <div className={classes.buttonRow}>
             <Button
               onClick={markAsPersonal}
+              aria-disabled={actions.reviewing}
+              data-review={personalStatus}
               className={classNames(classes.button, classes.primaryButton, { [classes.buttonActive]: !isFrontpaged })}
             >
               <PersonIcon className={classes.buttonIcon} />
               Personal
               <KeystrokeDisplay keystroke="P" withMargin />
+              {personalStatus === 'saved' && checkmark}
             </Button>
             {post.submitToFrontpage && (
               <Button
                 onClick={markAsFrontpage}
+                aria-disabled={actions.reviewing}
+                data-review={frontpageStatus}
                 className={classNames(classes.button, classes.primaryButton, { [classes.buttonActive]: isFrontpaged })}
               >
                 <HomeIcon className={classes.buttonIcon} />
                 Frontpage
                 <KeystrokeDisplay keystroke="F" withMargin />
+                {frontpageStatus === 'saved' && checkmark}
               </Button>
             )}
-            <Button onClick={moveToDraft} aria-label="Draft" title="Move to drafts" className={classes.button}>
+            <Button onClick={moveToDraft} disabled={actions.reviewing} aria-label="Draft" title="Move to drafts" className={classes.button}>
               <DraftIcon className={secondaryIcon} />
               <span className={classes.secondaryLabel}>Draft</span>
               <KeystrokeDisplay keystroke="D" withMargin />

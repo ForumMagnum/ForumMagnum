@@ -32,6 +32,7 @@ import { useHydrateModerationPostCache } from '@/components/hooks/useHydrateMode
 import { useCoreTags } from '@/components/tagging/useCoreTags';
 import { CoreTagsKeyboardProvider } from '@/components/tagging/CoreTagsKeyboardContext';
 import ModerationPostSidebar from './ModerationPostSidebar';
+import { usePostReviewActions } from './usePostReviewActions';
 import CurationPostView from './CurationView';
 import CurationKeyboardHandler from './CurationKeyboardHandler';
 import ModerationUndoHistory from './ModerationUndoHistory';
@@ -582,6 +583,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const isPostsTab = state.activeTab === 'posts' || isClassifiedTab;
   const reading = fullscreen && isClassifiedTab && !!focusedPost && !openedUser;
+  const postActions = usePostReviewActions(focusedPost, currentUser, dispatch, reading);
   const unloadedPosts = Math.min(state.unloadedCounts.classifiedPosts ?? 0, Math.max(0, REVIEW_QUEUE_LIMIT - posts.length));
   const navigatePost = async (step: 1 | -1) => {
     const wouldWrap = step === 1 ? postIndex === posts.length - 1 : postIndex === 0;
@@ -663,8 +665,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           onNextTab={handleNextTab}
           onPrevTab={handlePrevTab}
           selectedPost={focusedPost}
-          currentUser={currentUser}
-          dispatch={dispatch}
+          actions={postActions}
         />
       ) : (
         <ModerationUserKeyboardHandler
@@ -797,7 +798,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               onNextPost={handleNextPost}
               onPrevPost={handlePrevPost}
               onToggleFullscreen={isClassifiedTab ? () => setFullscreen(!reading) : undefined}
-              currentUser={currentUser}
+              actions={postActions}
               dispatch={dispatch}
             />
           </div>

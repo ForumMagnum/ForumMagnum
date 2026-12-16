@@ -1,8 +1,7 @@
 import type { CommandPaletteItem } from '@/components/common/CommandPalette';
 import { useSupermodKeyboardCommands } from '@/components/hooks/useSupermodKeyboardCommands';
-import type { InboxAction } from './inboxReducer';
 import { getPostTagIds } from './helpers';
-import { usePostReviewActions } from './usePostReviewActions';
+import type { PostReviewActions } from './usePostReviewActions';
 import { useCoreTagsKeyboard } from '@/components/tagging/CoreTagsKeyboardContext';
 
 const ModerationPostKeyboardHandler = ({
@@ -12,8 +11,7 @@ const ModerationPostKeyboardHandler = ({
   onNextTab,
   onPrevTab,
   selectedPost,
-  currentUser,
-  dispatch,
+  actions,
 }: {
   onExitFullscreen?: () => void;
   onNextPost: () => void;
@@ -21,18 +19,16 @@ const ModerationPostKeyboardHandler = ({
   onNextTab: () => void;
   onPrevTab: () => void;
   selectedPost: SunshinePostsList | null;
-  currentUser: UsersCurrent;
-  dispatch: React.Dispatch<InboxAction>;
+  actions: PostReviewActions;
 }) => {
-  const { markAsPersonal, markAsFrontpage, moveToDraft, flagUser, isUserAlreadyFlagged } =
-    usePostReviewActions(selectedPost, currentUser, dispatch);
+  const { markAsPersonal, markAsFrontpage, moveToDraft, flagUser, isUserAlreadyFlagged } = actions;
   const coreTags = useCoreTagsKeyboard();
   const existingTagIds = getPostTagIds(selectedPost?.tagRels);
 
   const commands: CommandPaletteItem[] = [
-    { label: 'Mark as Personal', keystroke: 'P', isDisabled: () => !selectedPost, execute: markAsPersonal },
-    { label: 'Mark as Frontpage', keystroke: 'F', isDisabled: () => !selectedPost?.submitToFrontpage, execute: markAsFrontpage },
-    { label: 'Move to Draft', keystroke: 'D', isDisabled: () => !selectedPost, execute: moveToDraft },
+    { label: 'Mark as Personal', keystroke: 'P', isDisabled: () => actions.reviewing || !selectedPost, execute: markAsPersonal },
+    { label: 'Mark as Frontpage', keystroke: 'F', isDisabled: () => actions.reviewing || !selectedPost?.submitToFrontpage, execute: markAsFrontpage },
+    { label: 'Move to Draft', keystroke: 'D', isDisabled: () => actions.reviewing || !selectedPost, execute: moveToDraft },
     { label: 'Flag User', keystroke: 'U', isDisabled: () => !selectedPost?.user || isUserAlreadyFlagged, execute: flagUser },
     { label: 'Next Post', keystroke: 'ArrowDown', isDisabled: () => false, execute: onNextPost },
     { label: 'Previous Post', keystroke: 'ArrowUp', isDisabled: () => false, execute: onPrevPost },

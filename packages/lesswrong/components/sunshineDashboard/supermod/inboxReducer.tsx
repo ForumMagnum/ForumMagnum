@@ -614,6 +614,11 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
       const currentPosts = state.activeTab === 'classifiedPosts' ? state.classifiedPosts : state.posts;
       const newCurrentPosts = state.activeTab === 'classifiedPosts' ? newClassifiedPosts : newPosts;
 
+      // A fullscreen save can finish after the moderator has moved on.
+      if (state.focusedPostId !== action.postId) {
+        return { ...state, posts: newPosts, classifiedPosts: newClassifiedPosts };
+      }
+
       if (newCurrentPosts.length === 0) {
         return {
           ...state,
