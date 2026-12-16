@@ -54,9 +54,10 @@ describe("Public research similarity search", () => {
     }])).toBe(1);
     const item = {mode: "semantic", query: "What if we stop supervising?", authors: [`user:${user._id}`],
       publishedBefore: "2018-01-01", topK: 2, limit: 1};
-    const [ranked, oldest, selected, all] = await query([
+    const [ranked, oldest, selected, all, above] = await query([
       item, {...item, sort: "oldest"}, {...item, sort: "oldest", topK: 1},
       {...item, publishedBefore: undefined, fields: ["ref"], limit: 10},
+      {...item, karmaAbove: -10, fields: ["ref", "karma"], limit: 2},
     ]);
     expect(ranked).toMatchObject({status: "ok", mode: "semantic", coverage: "top_k", hits: [
       {ref: bestRef, match: {method: "semantic", excerpt: expect.stringContaining("oversight")}},
@@ -64,6 +65,7 @@ describe("Public research similarity search", () => {
     expect(oldest.hits[0]).toMatchObject({ref: firstRef, karma: -10});
     expect(selected.hits[0].ref).toBe(bestRef);
     expect(all.hits).toEqual([{ref: `comment:${newer._id}`}, {ref: bestRef}]);
+    expect(above.hits).toEqual([{ref: bestRef, karma: 2}]);
     const [next, invalid] = await query([
       {...item, cursor: ranked.nextCursor, fields: ["ref"], limit: 2},
       {...item, cursor: ranked.nextCursor, sort: "oldest"},

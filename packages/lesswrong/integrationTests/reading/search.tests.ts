@@ -42,9 +42,9 @@ jest.mock("@/server/search/searchRequest", () => ({getSearchService: () => mockS
 const port = process.env.TEST_RESEARCH_ELASTIC_PORT;
 const withElastic = port ? describe : describe.skip;
 
-function request(items: unknown[]) {
-  return new NextRequest("https://www.lesswrong.com/api/v1/search?agent=integration", {
-    method: "POST", body: JSON.stringify(items),
+function request(items: unknown[], host = "www.lesswrong.com") {
+  return new NextRequest(`https://${host}/api/v1/search?agent=integration`, {
+    method: "POST", headers: {host}, body: JSON.stringify(items),
   });
 }
 
@@ -186,7 +186,7 @@ withElastic("Research search with a disposable local Elasticsearch node", () => 
     expect([...first.groups, ...next.groups]).toEqual(years.groups);
     expect(different.status).toBe("invalid_cursor");
 
-    await db.Comments.rawUpdateOne({_id: comment._id}, {$set: {hideAuthor: true, hideKarma: true}});
+    await db.Comments.rawUpdateOne({_id: comment._id}, {$set: {hideAuthor: true, baseScore: 0}});
     const [masked, filtered, high] = await (await search(request([
       {...item, groupBy: "author", types: ["comments"]}, {...item, authors: [user.displayName]},
       {...item, karmaAbove: 50},
@@ -266,7 +266,7 @@ withElastic("Research search with a disposable local Elasticsearch node", () => 
     expect(await indexResearchDocuments("comment", [comment._id])).toMatchObject({written: 1});
     const [hybrid] = await (await search(request([{query: "synthetic discovery", fields: ["ref"]}]))).json();
     expect(hybrid).toMatchObject({status: "ok", mode: "hybrid", coverage: "top_k", hits: [{ref}, {ref: postRef}]});
-    await Comments.rawUpdateOne({_id: comment._id}, {$set: {hideKarma: true, hideAuthor: true}});
+    await Comments.rawUpdateOne({_id: comment._id}, {$set: {baseScore: 0, hideAuthor: true}});
     const [stale, privateByline] = await (await search(request([
       {...query, types: ["comments"], karmaAbove: 0}, {...query, types: ["comments"], authors: [user.displayName]},
     ]))).json();
@@ -274,10 +274,10 @@ withElastic("Research search with a disposable local Elasticsearch node", () => 
     expect(privateByline.hits).toEqual([]);
     await exporter.updateDocument("Comments", comment._id);
     await client.indices.refresh({index: "comments"});
-    const [masked, above] = await (await search(request([
-      {...query, types: ["comments"], sort: "karma"}, {...query, types: ["comments"], karmaAbove: -1},
+    const [anonymous, above] = await (await search(request([
+      {...query, types: ["comments"], sort: "karma"}, {...query, types: ["comments"], karmaAbove: 0},
     ]))).json();
-    expect(masked.hits[0]).toMatchObject({ref, karma: null, byline: null});
+    expect(anonymous.hits[0]).toMatchObject({ref, karma: 0, byline: null});
     expect(above.hits).toEqual([]);
     await Posts.rawUpdateOne({_id: post._id}, {$set: {draft: true}});
     const [hidden] = await (await search(request([query]))).json();
@@ -326,41 +326,43 @@ withElastic("Research search with a disposable local Elasticsearch node", () => 
     }
   }, 30000);
 
-  it("keeps hidden karma out of native results and rankings without losing real zeroes", async () => {
+  it("keeps native scores and pages past missing Alignment Forum scores", async () => {
     const user = await createDummyUser();
     const post = await createDummyPost(user);
-    const {Comments} = createAnonymousContext();
+    const {Comments, Posts} = createAnonymousContext();
+    await Posts.rawUpdateOne({_id: post._id}, {$set: {af: true}});
     const ids = [];
     for (const baseScore of [42, -17, 0]) {
       const comment = await createDummyComment(user, {postId: post._id, contents: {
-        originalContents: {type: "markdown", data: "Confidentiality fixture"},
+        originalContents: {type: "markdown", data: "Crossforum fixture"},
       }});
       ids.push(comment._id);
-      await Comments.rawUpdateOne({_id: comment._id}, {$set: {baseScore, hideKarma: baseScore !== 0, hideAuthor: true}});
+      await Comments.rawUpdateOne({_id: comment._id}, {$set: {
+        baseScore, af: true, afBaseScore: baseScore === 0 ? 0 : null, hideAuthor: true,
+      }});
       await exporter.updateDocument("Comments", comment._id);
     }
     await exporter.updateDocument("Users", user._id);
     await client.indices.refresh({index: ["comments", "users"]});
-    const query = {indexName: "comments", params: {query: "confidentiality"}};
+    const query = {indexName: "comments", params: {query: "crossforum"}};
     const results = await Promise.all([
       mockSearchService.runQuery(query, defaultSearchOptions),
       mockSearchService.runUnifiedQuery(query),
     ]);
-    const site = await siteSearch(new NextRequest("https://www.lesswrong.com/api/search?type=comments&search=confidentiality"));
+    const site = await siteSearch(new NextRequest("https://www.lesswrong.com/api/search?type=comments&search=crossforum"));
     expect(site.status).toBe(200);
     const markdown = await site.text();
-    expect(markdown).toContain("Confidentiality fixture");
+    expect(markdown).toContain("Crossforum fixture");
     expect(markdown).not.toContain("<em>");
-    const byKarma = {mode: "keyword", query: "confidentiality", types: ["comments"], sort: "karma", limit: 2};
-    const [first] = await (await search(request([byKarma]))).json();
-    expect(first.hits).toMatchObject([{karma: 0}, {karma: null}]);
-    const [last] = await (await search(request([{...byKarma, cursor: first.nextCursor}]))).json();
+    const byKarma = {mode: "keyword", query: "crossforum", types: ["comments"], sort: "karma", limit: 2};
+    const [first] = await (await search(request([byKarma], "www.alignmentforum.org"))).json();
+    expect(first.hits).toMatchObject([{ref: `comment:${ids[2]}`, karma: 0}, {karma: null}]);
+    const [last] = await (await search(request([{...byKarma, cursor: first.nextCursor}], "www.alignmentforum.org"))).json();
     expect(last).toMatchObject({status: "ok", hits: [{karma: null}]});
     expect(last.hits[0].ref).not.toBe(first.hits[1].ref);
     for (const result of results) {
       const hits = ids.map(id => result.hits.find(hit => hit._id === id));
-      expect(hits.map(hit => hit?.baseScore)).toEqual([null, null, 0]);
-      expect(hits[0]?._score).toEqual(hits[1]?._score);
+      expect(hits.map(hit => hit?.baseScore)).toEqual([42, -17, 0]);
       for (const hit of hits) {
         expect(hit?.userId).toBeNull();
         expect(hit).not.toHaveProperty("contentsRevision");

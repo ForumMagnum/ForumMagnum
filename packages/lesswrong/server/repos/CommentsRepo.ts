@@ -7,7 +7,7 @@ import orderBy from 'lodash/orderBy';
 import { filterWhereFieldsNotNull } from "../../lib/utils/typeGuardUtils";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import type { ForumTypeString } from "../../lib/instanceSettings";
-import { getCreditedAuthorSelector, getTagFilterMultiplierSql, getTagFilterSelector, getViewableCommentsSelector, getViewablePostsSelector, publicCommentScoreSql } from "./helpers";
+import { getCreditedAuthorSelector, getTagFilterMultiplierSql, getTagFilterSelector, getViewableCommentsSelector, getViewablePostsSelector } from "./helpers";
 import type { ClassifiedTagFilters } from "@/lib/filterSettings";
 import { joinReaderUpvote, readerFollowedAuthorIds, readerSeesLessOf } from "./aiDigestSqlHelpers";
 import { FeedCommentFromDb, ThreadEngagementStats } from "../../components/ultraFeed/ultraFeedTypes";
@@ -226,9 +226,9 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
         c."_id",
         c."_id" AS "objectID",
         c."contents_latest" AS "contentsRevision",
-        ${publicCommentScoreSql("c", "baseScore")} AS "baseScore",
-        ${publicCommentScoreSql("c", "afBaseScore")} AS "publicAfKarma",
+        c."afBaseScore" AS "publicAfKarma",
         author."_id" AS "userId",
+        COALESCE(c."baseScore", 0) AS "baseScore",
         COALESCE(c."deleted", FALSE) AS "deleted",
         COALESCE(c."draft", FALSE) AS "draft",
         COALESCE(c."rejected", FALSE) AS "rejected",

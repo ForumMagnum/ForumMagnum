@@ -39,7 +39,7 @@ async function checkWriting(candidate: KeywordCandidate, input: WritingSearch, c
       (candidate.collection === "Posts" && doc.title !== candidate.title) ||
       candidate.postedAt === undefined || doc.postedAt.getTime() !== Math.floor(candidate.postedAt) ||
       ((input.sort === "karma" || input.karmaAbove !== undefined) && (candidate.karma ?? null) !== doc.karma) ||
-      !await matchesFilters(doc, input.filters, context.db)) return null;
+      !await matchesFilters(doc, input, context.db)) return null;
   return {doc, excerpt: candidate.excerpt};
 }
 
@@ -133,7 +133,7 @@ async function semanticMatches(input: WritingSearch, context: ReadingContext, se
     for (const [i, doc] of docs.entries()) {
       const candidate = group[i];
       if (candidate.ref === seed?.ref) continue;
-      if (!doc || doc.revision !== candidate.revision || !await matchesFilters(doc, input.filters, context.db)) {
+      if (!doc || doc.revision !== candidate.revision || !await matchesFilters(doc, input, context.db)) {
         incomplete = true;
         continue;
       }

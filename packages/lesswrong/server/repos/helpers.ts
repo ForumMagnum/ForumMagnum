@@ -4,9 +4,6 @@ import { getPgPromiseLib } from "@/server/sqlConnection";
 
 export const getUndeletedUserSelector = (usersTableAlias: string) => `${usersTableAlias}."deleted" IS NOT TRUE`;
 
-export const publicCommentScoreSql = (alias: string, field: "baseScore" | "afBaseScore") =>
-  `CASE WHEN ${alias}."hideKarma" IS NOT TRUE THEN ${alias}."${field}" END`;
-
 export const getCreditedAuthorSelector = (usersTableAlias: string, documentTableAlias: string) => `
   ${getUndeletedUserSelector(usersTableAlias)} AND ${documentTableAlias}."hideAuthor" IS NOT TRUE
 `;

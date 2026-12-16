@@ -1,5 +1,5 @@
 import type { SearchItem } from "@/lib/researchApi";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchFilterParams, WritingPopulation } from "@/lib/search/searchFilters";
 import { getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { parseDocumentUrl } from "@/lib/routeChecks/documentUrl";
 import { readDirectoryEntry } from "./directory";
@@ -86,8 +86,9 @@ async function documentTagIds(doc: PublicDocument, db: ResolverContext) {
   return Object.keys(relevance).filter(id => relevance[id] >= 1);
 }
 
-export async function matchesFilters(doc: PublicDocument, filters: SearchFilterParams, db: ResolverContext) {
+export async function matchesFilters(doc: PublicDocument, {filters, karmaAbove}: WritingPopulation, db: ResolverContext) {
   if (filters.af && !doc.af) return false;
+  if (karmaAbove !== undefined && (doc.karma === null || doc.karma <= karmaAbove)) return false;
   if (filters.authorIds && !filters.authorIds.some(id => doc.authorRefs.includes(`user:${id}`))) return false;
   if (!filters.tagIds) return true;
   const tags = await documentTagIds(doc, db);

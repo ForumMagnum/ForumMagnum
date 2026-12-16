@@ -4,7 +4,7 @@ import { postStatuses } from "@/lib/collections/posts/constants";
 import { researchVectorSize } from "@/lib/collections/researchEmbeddings/newSchema";
 import ResearchEmbeddings from "@/server/collections/researchEmbeddings/collection";
 import AbstractRepo from "./AbstractRepo";
-import { getViewableTagsSelector, postHasTagSql, publicCommentScoreSql } from "./helpers";
+import { getViewableTagsSelector, postHasTagSql } from "./helpers";
 
 const searchTimeoutMs = 3000;
 
@@ -100,8 +100,7 @@ function populationQuery(type: "posts" | "comments", input: WritingPopulation, b
   }
   if (input.karmaAbove !== undefined) {
     const field = input.karmaField === "baseScore" ? "baseScore" : "afBaseScore";
-    const score = post ? `p."${field}"` : publicCommentScoreSql("c", field);
-    clauses.push(`${score} > $(karmaAbove)`);
+    clauses.push(`${source}."${field}" > $(karmaAbove)`);
   }
   return `SELECT '${kind}:' || ${source}._id AS ref, ${source}.contents_latest AS revision
     FROM ${sourceTables[kind]} WHERE ${clauses.join(" AND ")}`;

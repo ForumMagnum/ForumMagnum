@@ -208,7 +208,6 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
     siteFilters: [{term: {authorIsUnreviewed: false}}],
     mappings: {
       ...writingFields,
-      baseScore: {type: "double"},
       body: fullTextMapping,
       postTitle: fullTextMapping,
       authorDisplayName: shingleTextMapping,
@@ -264,7 +263,6 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
     siteFilters: [{range: {baseScore: {gte: 0}}}],
     mappings: {
       ...writingFields,
-      baseScore: {type: "double"},
       coauthorIds: keywordMapping,
       title: fullTextMapping,
       authorDisplayName: shingleTextMapping,
@@ -341,7 +339,6 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       //{term: {isReviewed: true}},
     ],
     mappings: {
-      karma: {type: "double"},
       displayName: nameTextMapping,
       bio: fullTextMapping,
       mapLocationAddress: fullTextMapping,

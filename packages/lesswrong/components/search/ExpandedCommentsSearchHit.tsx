@@ -94,7 +94,7 @@ const ExpandedCommentsSearchHit = ({hit, icon, compact}: {
         {comment.authorSlug ? <SearchAuthorName userId={comment.userId} slug={comment.authorSlug} load={hovered}>
           <SearchHighlight hit={hit} attribute="authorDisplayName">{comment.authorDisplayName}</SearchHighlight>
         </SearchAuthorName> : <UserNameDeleted />}
-        {comment.baseScore != null && <span>{comment.baseScore} karma</span>}
+        <span>{comment.baseScore ?? 0} karma</span>
         <FormatDate date={comment.createdAt} />
       </div>
       <div className={classes.snippet}>

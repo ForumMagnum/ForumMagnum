@@ -12,7 +12,7 @@ interface SearchWriting extends SearchBase {
 interface SearchComment extends SearchWriting {
   _index: "comments",
   userId: string | null,
-  baseScore: number | null,
+  baseScore: number,
   isDeleted: boolean,
   retracted: boolean,
   deleted: boolean,
