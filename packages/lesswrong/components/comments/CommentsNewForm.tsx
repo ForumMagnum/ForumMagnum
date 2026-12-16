@@ -87,6 +87,10 @@ const styles = defineStyles('CommentsNewForm', (theme: ThemeType) => ({
   overrideWarning: {
     padding: getCommentsNewFormPadding(theme),
   },
+  overrideButtonRow: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+  },
   moderationGuidelinesWrapper: {
     backgroundColor: theme.palette.greyAlpha(.07),
   }
@@ -310,7 +314,9 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
     if (!overrideAcknowledged) {
       return <div className={classes.overrideWarning}>
         {commentingPermission.reason} You can override this as a moderator.
-        <Button color="primary" onClick={() => setOverrideAcknowledged(true)}>Comment anyway</Button>
+        <div className={classes.overrideButtonRow}>
+          <Button color="primary" onClick={() => setOverrideAcknowledged(true)}>Comment anyway</Button>
+        </div>
       </div>
     }
   }
