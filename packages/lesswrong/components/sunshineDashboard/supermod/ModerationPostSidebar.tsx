@@ -29,33 +29,39 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
   toolbar: {
     position: 'relative',
     flexShrink: 0,
+    padding: 16,
+    borderBottom: theme.palette.border.normal,
     backgroundColor: theme.palette.background.paper,
   },
-  fullscreenButton: {
-    position: 'absolute',
-    right: 12,
-    top: 2,
+  iconButton: {
     width: 44,
     height: 44,
     display: 'grid',
     placeItems: 'center',
     background: 'transparent',
     cursor: 'pointer',
-    color: theme.palette.grey[500],
+    color: theme.palette.grey[700],
     '&:hover': { backgroundColor: theme.palette.grey[200] },
+  },
+  fullscreenButton: {
+    position: 'absolute',
+    right: 12,
+    top: 2,
+    color: theme.palette.grey[500],
   },
   fullscreenToolbar: {
     containerType: 'inline-size',
+    padding: 0,
     '& $fullscreenButton': { top: 0 },
-    '& $actionsSection': { padding: '0 0 0 6px' },
     '& $tagsSection': {
       display: 'flex',
       alignItems: 'center',
-      margin: '0 56px 0 0',
+      margin: '0 56px 0 6px',
       minHeight: 44,
       overflowX: 'auto',
     },
     '& $reviewRow': {
+      marginLeft: 6,
       display: 'flex',
       alignItems: 'center',
       gap: 6,
@@ -87,7 +93,7 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     '@container (width < 610px)': {
       '& $reviewRow, & $buttonRow': { gap: 2 },
       '& $button': { padding: '4px 6px', minHeight: 40 },
-      '& $primaryButton': { padding: '6px 10px', marginRight: 4 },
+      '& $primaryButton': { padding: '6px 10px' },
       '& .KeystrokeDisplay-root, & $buttonRow .KeystrokeDisplay-root': { display: 'none' },
       '& $tagsSection .TagsChecklist-tag, & $tagsSection .TagsChecklist-selectedTag': { padding: '8px 5px', fontSize: 12 },
     },
@@ -127,22 +133,6 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
   navigation: {
     display: 'flex',
     marginLeft: 'auto',
-    '& button': {
-      display: 'grid',
-      placeItems: 'center',
-      width: 44,
-      height: 44,
-      background: 'transparent',
-      color: theme.palette.grey[700],
-      cursor: 'pointer',
-      '&:hover': { backgroundColor: theme.palette.grey[200] },
-    },
-  },
-  actionsSection: {
-    padding: 16,
-    borderBottom: theme.palette.border.normal,
-    backgroundColor: theme.palette.background.paper,
-    flexShrink: 0,
   },
   llmScoreBadge: {},
   badge: {
@@ -257,6 +247,9 @@ const ModerationPostSidebar = ({
   const toggleLabel = fullscreen ? 'Exit fullscreen' : 'Enter fullscreen';
   const prediction = post.frontpageClassification;
   const predictionName = prediction?.isFrontpage ? 'Frontpage' : 'Personal';
+  const confidence = prediction && `${displayPredictionPercent(prediction)}%`;
+  const DraftIcon = fullscreen ? EditOutlinedIcon : ClearIcon;
+  const secondaryIcon = classNames(classes.buttonIcon, classes.secondaryIcon);
   const isFrontpaged = !!post.frontpageDate;
 
   return (
@@ -264,88 +257,86 @@ const ModerationPostSidebar = ({
       <ConcurrentModeratorChangeIndicator documentId={post._id} variant="banner" />
       <div className={classNames(classes.toolbar, { [classes.fullscreenToolbar]: fullscreen })}>
         {onToggleFullscreen && (
-          <button type="button" title={toggleLabel} aria-label={toggleLabel} className={classes.fullscreenButton} onClick={onToggleFullscreen}>
+          <button type="button" title={toggleLabel} aria-label={toggleLabel} className={classNames(classes.iconButton, classes.fullscreenButton)} onClick={onToggleFullscreen}>
             {fullscreen ? <ClearIcon /> : <FullscreenIcon />}
           </button>
         )}
-        <div className={classes.actionsSection}>
-          <div className={classNames(classes.tagsSection, { [classes.withFullscreenButton]: !!onToggleFullscreen })}>
-            <ModeratorCoreTagsChecklist compact={fullscreen} post={post} dispatch={dispatch} />
-          </div>
+        <div className={classNames(classes.tagsSection, { [classes.withFullscreenButton]: !!onToggleFullscreen })}>
+          <ModeratorCoreTagsChecklist compact={fullscreen} post={post} dispatch={dispatch} />
+        </div>
 
-          <div className={classes.reviewRow}>
-            {prediction && (
-              <div
-                className={classNames(classes.badge, prediction.isFrontpage ? classes.predictionFrontpage : classes.predictionPersonal)}
-              >
-                {fullscreen ? (
-                  <span title={predictionName}>{prediction.isFrontpage ? 'FP' : 'P'} {displayPredictionPercent(prediction)}%</span>
-                ) : (
-                  <>
-                    Predicted: {predictionName}
-                    <span className={classes.predictionConfidence}>({displayPredictionPercent(prediction)}%)</span>
-                  </>
-                )}
-              </div>
-            )}
-
-            <LLMScoreBadge
-              documentId={post._id}
-              automatedContentEvaluations={post.automatedContentEvaluations}
-              contentHtml={post.contents?.html ?? ''}
-              contentType="Post"
-              showWhenEmpty
-              className={classNames(classes.badge, classes.llmScoreBadge)}
-            />
-
-            <div className={classes.buttonRow}>
-              <Button
-                onClick={markAsPersonal}
-                className={classNames(classes.button, classes.primaryButton, { [classes.buttonActive]: !isFrontpaged })}
-              >
-                <PersonIcon className={classes.buttonIcon} />
-                Personal
-                <KeystrokeDisplay keystroke="P" withMargin />
-              </Button>
-              {post.submitToFrontpage && (
-                <Button
-                  onClick={markAsFrontpage}
-                  className={classNames(classes.button, classes.primaryButton, { [classes.buttonActive]: isFrontpaged })}
-                >
-                  <HomeIcon className={classes.buttonIcon} />
-                  Frontpage
-                  <KeystrokeDisplay keystroke="F" withMargin />
-                </Button>
+        <div className={classes.reviewRow}>
+          {prediction && (
+            <div
+              className={classNames(classes.badge, prediction.isFrontpage ? classes.predictionFrontpage : classes.predictionPersonal)}
+            >
+              {fullscreen ? (
+                <span title={predictionName}>{prediction.isFrontpage ? 'FP' : 'P'} {confidence}</span>
+              ) : (
+                <>
+                  Predicted: {predictionName}
+                  <span className={classes.predictionConfidence}>({confidence})</span>
+                </>
               )}
-              <Button onClick={moveToDraft} aria-label="Draft" title="Move to drafts" className={classes.button}>
-                {fullscreen ? <EditOutlinedIcon className={classNames(classes.buttonIcon, classes.secondaryIcon)} /> : <ClearIcon className={classes.buttonIcon} />}
-                <span className={classes.secondaryLabel}>Draft</span>
-                <KeystrokeDisplay keystroke="D" withMargin />
-              </Button>
-              <Button
-                onClick={flagUser}
-                aria-label="Flag User"
-                title="Flag User"
-                disabled={isUserAlreadyFlagged}
-                className={classes.button}
-              >
-                <VisibilityOutlinedIcon className={classNames(classes.buttonIcon, classes.secondaryIcon)} />
-                <span className={classes.secondaryLabel}>Flag User</span>
-                <KeystrokeDisplay keystroke="U" withMargin />
-              </Button>
             </div>
-            {fullscreen && (
-              <div className={classes.navigation}>
-                <button type="button" aria-label="Previous post" onClick={onPrevPost}>
-                  <ArrowBackIcon />
-                </button>
-                <span className={classes.remaining} aria-label={`${postsRemaining} posts remaining`}>{postsRemaining}</span>
-                <button type="button" aria-label="Next post" onClick={onNextPost}>
-                  <ArrowForwardIcon />
-                </button>
-              </div>
+          )}
+
+          <LLMScoreBadge
+            documentId={post._id}
+            automatedContentEvaluations={post.automatedContentEvaluations}
+            contentHtml={post.contents?.html ?? ''}
+            contentType="Post"
+            showWhenEmpty
+            className={classNames(classes.badge, classes.llmScoreBadge)}
+          />
+
+          <div className={classes.buttonRow}>
+            <Button
+              onClick={markAsPersonal}
+              className={classNames(classes.button, classes.primaryButton, { [classes.buttonActive]: !isFrontpaged })}
+            >
+              <PersonIcon className={classes.buttonIcon} />
+              Personal
+              <KeystrokeDisplay keystroke="P" withMargin />
+            </Button>
+            {post.submitToFrontpage && (
+              <Button
+                onClick={markAsFrontpage}
+                className={classNames(classes.button, classes.primaryButton, { [classes.buttonActive]: isFrontpaged })}
+              >
+                <HomeIcon className={classes.buttonIcon} />
+                Frontpage
+                <KeystrokeDisplay keystroke="F" withMargin />
+              </Button>
             )}
+            <Button onClick={moveToDraft} aria-label="Draft" title="Move to drafts" className={classes.button}>
+              <DraftIcon className={secondaryIcon} />
+              <span className={classes.secondaryLabel}>Draft</span>
+              <KeystrokeDisplay keystroke="D" withMargin />
+            </Button>
+            <Button
+              onClick={flagUser}
+              aria-label="Flag User"
+              title="Flag User"
+              disabled={isUserAlreadyFlagged}
+              className={classes.button}
+            >
+              <VisibilityOutlinedIcon className={secondaryIcon} />
+              <span className={classes.secondaryLabel}>Flag User</span>
+              <KeystrokeDisplay keystroke="U" withMargin />
+            </Button>
           </div>
+          {fullscreen && (
+            <div className={classes.navigation}>
+              <button type="button" className={classes.iconButton} aria-label="Previous post" onClick={onPrevPost}>
+                <ArrowBackIcon />
+              </button>
+              <span className={classes.remaining} aria-label={`${postsRemaining} posts remaining`}>{postsRemaining}</span>
+              <button type="button" className={classes.iconButton} aria-label="Next post" onClick={onNextPost}>
+                <ArrowForwardIcon />
+              </button>
+            </div>
+          )}
         </div>
       </div>
       <div className={classNames(classes.postWrapper, { [classes.fullscreenPost]: fullscreen })} key={post._id}>
