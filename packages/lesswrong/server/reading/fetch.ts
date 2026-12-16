@@ -37,12 +37,12 @@ export async function fetchDocument(item: FetchItem, context: ReadingContext) {
   return {...metadata, ...contents, ...Object.fromEntries(included)};
 }
 
-async function writingMarkdown(doc: PublicDocument, context: ReadingContext) {
-  const contents = await documentRevision(doc, context);
-  return contents && getRevisionMarkdown(contents, context.db);
-}
-
-async function directoryMarkdown(doc: DirectoryEntry, {db}: ReadingContext) {
+async function documentMarkdown(doc: PublicDocument | DirectoryEntry, context: ReadingContext) {
+  const {db} = context;
+  if ("postedAt" in doc) {
+    const contents = await documentRevision(doc, context);
+    return contents && getRevisionMarkdown(contents, db);
+  }
   const contents = await directoryRevision(doc, db);
   if (!contents) return "";
   if (doc.revision) {
@@ -58,7 +58,7 @@ export async function readBody(doc: PublicDocument | DirectoryEntry, context: Re
   const query = fingerprint([doc.ref, context.db.forumType, "markdown"]);
   const position = cursor ? readCursor(cursor, query, bodyPosition) : undefined;
   if (position === null) return {status: "invalid_cursor"} as const;
-  const markdown = "postedAt" in doc ? await writingMarkdown(doc, context) : await directoryMarkdown(doc, context);
+  const markdown = await documentMarkdown(doc, context);
   if (markdown === null) return {status: "unavailable"} as const;
   const revision = fingerprint([doc.revision, markdown]);
   if (position && position.revision !== revision) return {status: "changed"} as const;

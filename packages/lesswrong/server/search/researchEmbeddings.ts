@@ -4,10 +4,9 @@ import { getEmbeddingsFromApi, VOYAGE_MODEL } from "@/server/voyage/client";
 import { fingerprint } from "@/server/reading/cursor";
 import ResearchEmbeddingsRepo, { type ResearchSource, type ResearchSourceType } from "@/server/repos/ResearchEmbeddingsRepo";
 import { backgroundTask } from "@/server/utils/backgroundTask";
-import type { PublicDocument, ReadingContext } from "@/server/reading/documents";
-import { documentRevision } from "@/server/reading/references";
 
-function embeddingChunks(text: string) {
+export function embeddingChunks(html: string | null | undefined) {
+  const text = htmlToTextDefault(html ?? "");
   const chunks: string[] = [];
   let start = 0;
   while (start < text.length) {
@@ -26,19 +25,8 @@ function embeddingChunks(text: string) {
   return chunks;
 }
 
-async function sourceText(doc: PublicDocument, context: ReadingContext) {
-  const revision = await documentRevision(doc, context);
-  return revision?.html ? htmlToTextDefault(revision.html) : null;
-}
-
-export async function semanticExcerpt(doc: PublicDocument, part: number, context: ReadingContext) {
-  const text = await sourceText(doc, context);
-  if (!text) return;
-  return embeddingChunks(text)[part]?.slice(0, 600);
-}
-
 function prepareSource(source: ResearchSource) {
-  const parts = embeddingChunks(htmlToTextDefault(source.html ?? ""));
+  const parts = embeddingChunks(source.html);
   const hash = fingerprint(parts);
   return {id: source.id, revision: source.revision, hash, parts: hash === source.previousHash ? null : parts};
 }

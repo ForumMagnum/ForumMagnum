@@ -13,7 +13,7 @@ import { resolveDocument } from "./references";
 const discussionLimit = 10000;
 type Node = CommentTreeNode<CommentMetadata>;
 
-async function discussion(root: PublicDocument, context: ReadingContext) {
+async function discussion(root: PublicDocument, context: ReadingContext, sort: NonNullable<CommentsItem["siblingOrder"]>) {
   const [kind, id] = root.ref.split(":");
   const comment = kind === "comment" ? await context.comments.load(id) : null;
   const threadId = comment?.topLevelCommentId ?? comment?._id;
@@ -23,14 +23,11 @@ async function discussion(root: PublicDocument, context: ReadingContext) {
     ...(threadId ? {$or: [{_id: threadId}, {topLevelCommentId: threadId}]} : {}),
   }, {limit: discussionLimit + 1}, commentFields).fetch();
   if (rows.length > discussionLimit) return null;
-  return rows.filter(row => commentIsReadable(row, context.db));
-}
-
-function ordered(rows: CommentMetadata[], order: CommentsItem["order"], db: ResolverContext) {
-  if (order === "top") {
-    return orderBy(rows, [row => visibleCommentScore(row, db) ?? -Infinity, "postedAt", "_id"], ["desc", "desc", "asc"]);
+  const visible = rows.filter(row => commentIsReadable(row, context.db));
+  if (sort === "top") {
+    return orderBy(visible, [row => visibleCommentScore(row, context.db) ?? -Infinity, "postedAt", "_id"], ["desc", "desc", "asc"]);
   }
-  return orderBy(rows, ["postedAt", "_id"], [order === "new" ? "desc" : "asc", "asc"]);
+  return orderBy(visible, ["postedAt", "_id"], [sort === "new" ? "desc" : "asc", "asc"]);
 }
 
 function selectBranch(rows: CommentMetadata[], rootId: string | null, item: CommentsItem) {
@@ -106,9 +103,9 @@ export async function getComments(item: CommentsItem, context: ReadingContext) {
   const key = fingerprint(["comments", context.db.forumType, root.ref, item.direction, item.depth, order, sort]);
   const offset = item.cursor ? readCursor(item.cursor, key, z.int().positive().max(discussionLimit)) : 0;
   if (offset === null) return {status: "invalid_cursor"};
-  const rows = await discussion(root, context);
+  const rows = await discussion(root, context, sort);
   if (!rows) return {status: "too_large", message: "Request a smaller discussion by comment reference"};
-  const selected = selectBranch(ordered(rows, sort, context.db), rootId, item);
+  const selected = selectBranch(rows, rootId, item);
   if (!selected) return {status: "unavailable"};
   const end = offset + item.limit;
   const page = await Promise.all(selected.slice(offset, end).map(node => presentComment(node, item, context)));

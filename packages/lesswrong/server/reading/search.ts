@@ -8,12 +8,12 @@ import { measureBackend } from "@/server/perfMetrics";
 import { getSearchService } from "@/server/search/searchRequest";
 import type { KeywordCandidate } from "@/server/search/elastic/ElasticService";
 import type { DirectorySearch, KeywordSearch, WritingSearch } from "@/server/search/elastic/ElasticAdditiveRanking";
-import { semanticExcerpt } from "@/server/search/researchEmbeddings";
+import { embeddingChunks } from "@/server/search/researchEmbeddings";
 import { getEmbeddingsFromApi, VOYAGE_MODEL } from "@/server/voyage/client";
 import { fingerprint, makeCursor, readCursor } from "./cursor";
 import { documentCounts, matchesFilters, resolveFilters } from "./filters";
 import { projectEntry, readDirectoryEntry } from "./directory";
-import { resolveDocument } from "./references";
+import { documentRevision, resolveDocument } from "./references";
 import { projectDocument, researchReviewCutoff, type PublicDocument, type ReadingContext } from "./documents";
 
 // Elasticsearch returns the string "-Infinity" for missing scores on a descending double sort.
@@ -30,7 +30,8 @@ async function present(hit: Match, item: SearchItem, context: ReadingContext) {
   if (item.fields && !item.fields.includes("match")) return metadata;
   if (hit.excerpt) return {...metadata, match: {method: "keyword", excerpt: hit.excerpt}};
   if (hit.chunk === undefined) return metadata;
-  const excerpt = await semanticExcerpt(hit.doc, hit.chunk, context);
+  const revision = await documentRevision(hit.doc, context);
+  const excerpt = embeddingChunks(revision?.html)[hit.chunk]?.slice(0, 600);
   return {...metadata, match: excerpt ? {method: "semantic", excerpt} : undefined};
 }
 
@@ -128,21 +129,20 @@ async function cacheCandidates(key: string, candidates: Candidates) {
   }
 }
 
-async function queryVector(text: string | undefined, context: ReadingContext, seed: SearchSeed | null) {
-  if (text) return measureBackend("embedding", abortSignal =>
-    getEmbeddingsFromApi(text, "query", {timeoutInSeconds: 4, maxRetries: 0, abortSignal}));
-  if (!seed) throw new Error("Missing semantic search input");
-  const embeddings = await measureBackend("vector", () =>
-    context.db.repos.researchEmbeddings.sourceVector(seed.ref, seed.revision, VOYAGE_MODEL));
-  return embeddings && {model: VOYAGE_MODEL, embeddings};
-}
-
 async function nearestCandidates(input: WritingSearch, context: ReadingContext, seed: SearchSeed | null) {
-  const query = await queryVector(input.query, context, seed);
-  if (!query) return null;
-  const {model, embeddings} = query;
-  return measureBackend("vector", () =>
-    context.db.repos.researchEmbeddings.nearest(input, model, embeddings, input.limit + 50));
+  const repo = context.db.repos.researchEmbeddings;
+  const text = input.query;
+  let vector: {model: string, embeddings: number[]};
+  if (text) {
+    vector = await measureBackend("embedding", abortSignal =>
+      getEmbeddingsFromApi(text, "query", {timeoutInSeconds: 4, maxRetries: 0, abortSignal}));
+  } else {
+    if (!seed) throw new Error("Missing semantic search input");
+    const embeddings = await measureBackend("vector", () => repo.sourceVector(seed.ref, seed.revision, VOYAGE_MODEL));
+    if (!embeddings) return null;
+    vector = {model: VOYAGE_MODEL, embeddings};
+  }
+  return measureBackend("vector", () => repo.nearest(input, vector.model, vector.embeddings, input.limit + 50));
 }
 
 async function semanticMatches(input: WritingSearch, context: ReadingContext, seed: SearchSeed | null, cached?: Candidates) {

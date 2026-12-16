@@ -51,7 +51,9 @@ const getVoyageClient = () => {
   return new VoyageAIClient({ apiKey });
 };
 
-const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>>(inputs: T, inputType: 'document' | 'query', options?: VoyageAIClient.RequestOptions): Promise<{
+export const getEmbeddingsFromApi = async <T extends string | Record<string, string>>(
+  inputs: T, inputType: 'document' | 'query' = 'document', options?: VoyageAIClient.RequestOptions,
+): Promise<{
   embeddings: T extends string ? number[] : Record<string, number[]>,
   model: string
 }> => {
@@ -106,13 +108,6 @@ const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>
   }
 };
 
-export const getEmbeddingsFromApi = async <T extends string | Record<string, string>>(inputs: T, inputType: 'document' | 'query' = 'document', options?: VoyageAIClient.RequestOptions): Promise<{
-  embeddings: T extends string ? number[] : Record<string, number[]>,
-  model: string
-}> => {
-  return getEmbeddingsFromVoyage(inputs, inputType, options);
-};
-
 const enrichCommentDocumentForEmbedding = (comment: EmbeddingCommentInfo, forumType: ForumTypeString) => {
   const text = htmlToTextDefault(comment.contents?.html ?? "");
   const { user, post } = comment;
@@ -124,7 +119,7 @@ const enrichCommentDocumentForEmbedding = (comment: EmbeddingCommentInfo, forumT
 
 const getEmbeddingsForComment = async (comment: EmbeddingCommentInfo, forumType: ForumTypeString): Promise<EmbeddingsResult> => {
   const enrichedComment = enrichCommentDocumentForEmbedding(comment, forumType);
-  const { embeddings, model } = await getEmbeddingsFromVoyage(enrichedComment, 'document');
+  const { embeddings, model } = await getEmbeddingsFromApi(enrichedComment);
   return { embeddings: embeddings, model };
 };
 
@@ -143,7 +138,7 @@ const getEmbeddingsForComments = async (
     return {};
   }
   
-  const { embeddings, model } = await getEmbeddingsFromVoyage(textMappings, 'document');
+  const { embeddings, model } = await getEmbeddingsFromApi(textMappings);
   
   return mapValues(embeddings, (commentEmbeddings, commentId) => ({
     embeddings: commentEmbeddings,
