@@ -43,6 +43,7 @@ const styles = defineStyles("TabNavigationEventsList", (theme: ThemeType) => ({
     paddingLeft: 0,
     paddingRight: 0,
     '&:hover': {
+      opacity: 1,
       backgroundColor: 'transparent' // Prevent MUI default behavior of rendering solid background on hover
     }
   },
@@ -205,7 +206,7 @@ const TabNavigationEventTwoLinesInner = ({event, onClick}: {
       <span>{event.title}</span>
       <div/>
       <span>
-        {event.startTime && <FormatDate className={classes.date} date={event.startTime} format={"ddd MMM D"} />}
+        {event.startTime && <FormatDate className={classes.date} date={event.startTime} format={"ddd MMM D"} tooltip={false} />}
         {cityName && <>
           <span className={classes.dot}>{"•"}</span>
           <span className={classes.city}>{cityName}</span>
