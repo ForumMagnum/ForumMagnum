@@ -104,7 +104,12 @@ const toleranceWithHyphenation = 200;
 /** If neither of those works, lines are treated as having this much extra stretch */
 const emergencyStretchEm = 3;
 
-const hyphenPenalty = 50;
+/**
+ * Four times TeX's default, so that a hyphen costs about as much as a line
+ * that's as loose as `toleranceWithHyphenation` allows. Raising it further
+ * changes little: words are then only hyphenated where nothing else fits.
+ */
+const hyphenPenalty = 200;
 const explicitHyphenPenalty = 50;
 
 /**
