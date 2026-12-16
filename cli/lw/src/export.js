@@ -18,18 +18,14 @@ function applyPage(state, page) {
   for (const {ref} of page.failures) state.seen.add(ref);
   state.failed += page.failures.length;
   state.incomplete ||= page.incomplete;
-  state.offset = page.offset;
-  state.cursor = page.cursor;
-  state.done = page.done;
-  state.coverage = page.coverage;
-  state.topK = page.topK;
+  state.page = page;
 }
 
 async function initialize(client, selection, output, journal, resume) {
   const {dev, ino, size} = await output.stat();
   const identity = {origin: client.origin, agent: client.agent, dev, ino};
   const state = {
-    selection, offset: 0, journalOffset: 0, seen: new Set(), failed: 0, incomplete: false, done: false,
+    selection, page: {offset: 0}, journalOffset: 0, seen: new Set(), failed: 0, incomplete: false,
   };
   if (!resume) {
     const header = JSON.stringify({identity, selection});
@@ -54,10 +50,10 @@ async function initialize(client, selection, output, journal, resume) {
     }
     state.journalOffset = end;
   }
-  if (!state.journalOffset || state.offset > size) throw new Error("Truncated export or checkpoint");
+  if (!state.journalOffset || state.page.offset > size) throw new Error("Truncated export or checkpoint");
   // A crash between syncing the output and syncing its page entry leaves an uncommitted tail.
   if (state.journalOffset < journalSize) await journal.truncate(state.journalOffset);
-  if (state.offset < size) await output.truncate(state.offset);
+  if (state.page.offset < size) await output.truncate(state.page.offset);
   return state;
 }
 
@@ -71,7 +67,7 @@ async function fetchPage(client, state, hits, output) {
   }
 
   const results = await request(client, "fetch", items);
-  let offset = state.offset;
+  let offset = state.page.offset;
   const completed = [];
   const failures = [];
   for (const [index, item] of items.entries()) {
@@ -93,34 +89,37 @@ async function fetchPage(client, state, hits, output) {
 async function download(client, output, journal, state) {
   const selection = {limit: 50, ...state.selection, fields: ["ref"]};
   let restarted = false;
-  while (!state.done) {
-    const [result] = await request(client, "search", [{...selection, cursor: state.cursor}]);
-    if (result.status === "invalid_cursor" && state.cursor && !restarted) {
-      console.error("Search cursor expired. Restarting and skipping checkpointed references.");
-      state.cursor = undefined;
-      restarted = true;
-      continue;
+  while (!state.page.done) {
+    let {pending: hits, cursor, incomplete, coverage, topK} = state.page;
+    if (!hits?.length) {
+      const [result] = await request(client, "search", [{...selection, cursor}]);
+      if (result.status === "invalid_cursor" && cursor && !restarted) {
+        console.error("Search cursor expired. Restarting and skipping checkpointed references.");
+        state.page.cursor = undefined;
+        restarted = true;
+        continue;
+      }
+      if (result.status !== "ok") return result;
+      if (result.nextCursor && result.nextCursor === cursor) throw new Error("Repeated export cursor");
+      ({hits, nextCursor: cursor, incomplete, coverage, topK} = result);
     }
-    if (result.status !== "ok") return result;
-    if (result.nextCursor && result.nextCursor === state.cursor) throw new Error("Repeated export cursor");
 
-    const {offset, completed, failures} = await fetchPage(client, state, result.hits, output);
-    const blocked = failures.some(failure => failure.status !== "unavailable");
+    const {offset, completed, failures} = await fetchPage(client, state, hits, output);
+    const pending = failures.filter(failure => failure.status !== "unavailable");
     const page = {
-      offset, completed, cursor: blocked ? state.cursor : result.nextCursor, done: !blocked && !result.nextCursor,
+      offset, completed, cursor, incomplete, coverage, topK, pending, done: !pending.length && !cursor,
       failures: failures.filter(failure => failure.status === "unavailable"),
-      incomplete: result.incomplete, coverage: result.coverage, topK: result.topK,
     };
     state.journalOffset = await append(journal, state.journalOffset, JSON.stringify(page) + "\n");
     await journal.sync();
     applyPage(state, page);
-    if (blocked) throw new Error("Fetch failed. Resume this export to retry unfinished records");
+    if (pending.length) return {status: "error", pending, message: "Resume this export to retry unfinished records"};
     if (client.verbose) console.error(`Processed ${state.seen.size} references (${state.failed} unavailable)`);
   }
   return {
     status: state.failed || state.incomplete ? "partial" : "ok",
     written: state.seen.size - state.failed, failed: state.failed, incomplete: state.incomplete,
-    coverage: state.coverage, topK: state.topK,
+    coverage: state.page.coverage, topK: state.page.topK,
   };
 }
 

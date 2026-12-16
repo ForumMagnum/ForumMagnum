@@ -77,7 +77,9 @@ lw export --output writing.jsonl --resume
 
 Omit filters for a broad export. For a text query over all indexed matches, pass `--mode keyword`. The CLI searches for references and fetches the current documents in batches. `--fields` controls the saved fields. Each success occupies one line and keeps its reference and revision. Stdout carries a summary. A `partial` summary and nonzero exit report unavailable records or incomplete search coverage.
 
-The first run requires new files. Keep the output and its `.checkpoint.jsonl` sidecar together, with one writer and no manual edits. The sidecar stores the selection, site, caller, output identity, committed byte offsets, cursors, completed references and revisions, and unavailable references. On resume, use the same site and caller. The CLI restores the saved selection, trims uncommitted tails, retries unfinished work and skips completed references. An expired search cursor restarts the listing once. Unavailable records stay recorded as gaps. The corpus can change during a run. Start a new export to refresh earlier revisions.
+The first run requires new files. Keep the output and its `.checkpoint.jsonl` sidecar together, with one writer and no manual edits. The sidecar stores the selection, site, caller, output identity, committed byte offsets, cursors, completed references and revisions, and failed references.
+
+Resume with the same site and caller. The CLI restores the saved selection, trims uncommitted tails and skips completed references. If a fetch fails partway through a page, the error summary lists the `pending` references. Resume retries those directly before following the next search cursor. An expired search cursor restarts the listing once. Unavailable records stay recorded as gaps. The corpus can change during a run. Start a new export to refresh earlier revisions or change invalid options.
 
 ## Development
 

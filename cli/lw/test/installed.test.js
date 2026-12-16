@@ -201,17 +201,18 @@ test("no mixed revisions, completed siblings survive a failed continuation", asy
   const page = [{status: "ok", hits: [{ref: doc.ref}, {ref: edited.ref}], incomplete: true}];
   const {calls, run} = await fixture(t, [
     page, [doc, {...edited, revision: "r1", body: "old", nextCursor: "next"}], [{status: "changed"}],
-    page, [edited],
+    [edited],
   ]);
   const path = join(directory, "edits.jsonl");
   const args = ["export", "--output", path];
   const start = await run([...args, "--fields", "body"]);
   assert.equal(start.code, 1);
   assert.match(start.stderr, /changed/);
+  assert.deepEqual(JSON.parse(start.stdout).pending, [{ref: edited.ref, status: "changed"}]);
   assert.deepEqual(lines(await readFile(path, "utf8")), [doc]);
   const resumed = await run([...args, "--resume"]);
   assert.deepEqual(JSON.parse(resumed.stdout), {status: "partial", written: 2, failed: 0, incomplete: true});
-  assert.deepEqual(calls[4].items, [{ref: edited.ref, fields: ["body", "revision"]}]);
+  assert.deepEqual(calls[3].items, [{ref: edited.ref, fields: ["body", "revision"]}]);
   assert.deepEqual(lines(await readFile(path, "utf8")), [doc, edited]);
 });
 
