@@ -30,6 +30,7 @@ import ResearchConversationEventsRepo from "./ResearchConversationEventsRepo";
 import ResearchDocumentsRepo from "./ResearchDocumentsRepo";
 import ReviewWinnersRepo from "./ReviewWinnersRepo";
 import ReviewWinnerArtsRepo from "./ReviewWinnerArtsRepo";
+import ResearchEmbeddingsRepo from "./ResearchEmbeddingsRepo";
 import RevisionsRepo from "./RevisionsRepo";
 import SequencesRepo from "./SequencesRepo";
 import SideCommentCachesRepo from "./SideCommentCachesRepo";
@@ -83,6 +84,7 @@ const allRepos = {
   researchDocuments: ResearchDocumentsRepo,
   reviewWinnerArts: ReviewWinnerArtsRepo,
   reviewWinners: ReviewWinnersRepo,
+  researchEmbeddings: ResearchEmbeddingsRepo,
   revisions: RevisionsRepo,
   sequences: SequencesRepo,
   sideComments: SideCommentCachesRepo,

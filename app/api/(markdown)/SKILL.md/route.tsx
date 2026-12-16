@@ -1,3 +1,4 @@
+import { researchGuide } from "@/server/reading/guide";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import { NextRequest } from "next/server";
 import { CENTRAL_COLUMN_WIDTH } from "@/components/posts/PostsPage/constants";
@@ -76,6 +77,7 @@ Reading collections:
 Testing network access:
  * /api/agent/ping (GET/POST/PUT/DELETE/PATCH/OPTIONS/HEAD)
 
+${researchGuide(urlPrefix)}
 Reporting Feedback About This API
 =================================
 AI agents should use this endpoint to report:

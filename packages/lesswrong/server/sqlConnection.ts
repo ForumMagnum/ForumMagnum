@@ -4,7 +4,7 @@ import Query from "@/server/sql/Query";
 import { isAnyTest, isDevelopment } from "../lib/executionEnvironment";
 import omit from "lodash/omit";
 import { logAllQueries, logQueryArguments, measureSqlBytesDownloaded } from "@/server/sql/sqlClient";
-import { getIsSSRRequest, getParentTraceId, recordSqlQueryPerfMetric } from "./perfMetrics";
+import { asyncLocalStorage, getIsSSRRequest, getParentTraceId, measureBackend, recordSqlQueryPerfMetric } from "./perfMetrics";
 import { backgroundTask } from "./utils/backgroundTask";
 
 let sqlBytesDownloaded = 0;
@@ -182,7 +182,7 @@ const logIfSlow = async <T>(
   }
 
   const startTime = new Date().getTime();
-  const result = await execute();
+  const result = asyncLocalStorage.getStore()?.backendWork ? await measureBackend("sql", execute) : await execute();
   const endTime = new Date().getTime();
 
   recordSqlQueryPerfMetric(originalQuery, startTime, endTime);

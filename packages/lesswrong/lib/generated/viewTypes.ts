@@ -81,6 +81,7 @@ type ReportsViewName = "adminClaimedReports"|"allReports"|"claimedReports"|"clos
 type ResearchConversationEventsViewName = never
 type ResearchConversationsViewName = "byProject"|"byProjectArchived";
 type ResearchDocumentsViewName = "byProject"|"byProjectArchived";
+type ResearchEmbeddingsViewName = never
 type ResearchEnvironmentsViewName = "byProject"|"byProjectArchived";
 type ResearchProjectsViewName = never
 type ResearchSandboxSessionsViewName = never
@@ -195,6 +196,7 @@ interface ViewTermsByCollectionName {
   ResearchConversationEvents: ViewTermsBase
   ResearchConversations: ResearchConversationsViewTerms
   ResearchDocuments: ResearchDocumentsViewTerms
+  ResearchEmbeddings: ViewTermsBase
   ResearchEnvironments: ResearchEnvironmentsViewTerms
   ResearchProjects: ViewTermsBase
   ResearchSandboxSessions: ViewTermsBase

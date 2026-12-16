@@ -62,7 +62,10 @@ export async function handleAnalyticsEventWriteRequest(events: AnyBecauseTodo, c
   // server instead.
   const serverTime = new Date();
   
-  let augmentedEvents = events.map((event: AnyBecauseTodo) => {
+  const clientEvents = events.filter((event: {type: unknown}) =>
+    typeof event.type === "string" && event.type !== "researchApiCall" && event.type !== "mcpStage");
+  if (!clientEvents.length) return true;
+  const augmentedEvents = clientEvents.map((event: AnyBecauseTodo) => {
     const eventTime = new Date(event.timestamp);
     const age = clientTime.valueOf() - eventTime.valueOf();
     const adjustedTimestamp = isValidEventAge(age) ? new Date(serverTime.valueOf()-age.valueOf()) : serverTime;

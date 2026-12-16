@@ -87,6 +87,7 @@ import { RejectionAppeals } from './rejectionAppeals/collection';
 import { ResearchConversationEvents } from './researchConversationEvents/collection';
 import { ResearchConversations } from './researchConversations/collection';
 import { ResearchDocuments } from './researchDocuments/collection';
+import { ResearchEmbeddings } from './researchEmbeddings/collection';
 import { ResearchEnvironments } from './researchEnvironments/collection';
 import { ResearchProjects } from './researchProjects/collection';
 import { ResearchSandboxSessions } from './researchSandboxSessions/collection';
@@ -145,7 +146,7 @@ const allCollections = {
   NarrationEpisodeChapters, NarrationEpisodeLegacyGuids, NarrationEpisodes, NarrationImageDescriptions, NarrationRecordingAlignments, NarrationRecordings, NarrationScripts, NarrationSegmentAudios, NarrationSegments, Notifications,
   OAuthAccessTokens, OAuthAuthorizationCodes, OAuthClients, PetrovDayActions, PetrovDayLaunchs, PodcastEpisodes, Podcasts, PostEmbeddings, PostPreviews, PostRecommendations,
   PostRelations, PostSummaries, PostViewTimes, PostViews, Posts, RSSFeeds, ReadStatuses, RecommendationsCaches, RejectionAppeals, Reports,
-  ResearchConversationEvents, ResearchConversations, ResearchDocuments, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents,
+  ResearchConversationEvents, ResearchConversations, ResearchDocuments, ResearchEmbeddings, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents,
   Revisions, SandboxBaselineSnapshots, Sequences, Sessions, SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels,
   Tags, Tweets, TypingIndicators, TypoSuggestions, UltraFeedEvents, UserActivities, UserMostValuablePosts, UserRateLimits, UserTagRels, Users,
   Votes, YjsDocuments

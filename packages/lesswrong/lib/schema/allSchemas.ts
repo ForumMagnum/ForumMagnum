@@ -85,6 +85,7 @@ import { default as RejectionAppeals } from '../collections/rejectionAppeals/new
 import { default as ResearchConversationEvents } from '../collections/researchConversationEvents/newSchema';
 import { default as ResearchConversations } from '../collections/researchConversations/newSchema';
 import { default as ResearchDocuments } from '../collections/researchDocuments/newSchema';
+import { default as ResearchEmbeddings } from '../collections/researchEmbeddings/newSchema';
 import { default as ResearchEnvironments } from '../collections/researchEnvironments/newSchema';
 import { default as ResearchProjects } from '../collections/researchProjects/newSchema';
 import { default as ResearchSandboxSessions } from '../collections/researchSandboxSessions/newSchema';
@@ -136,7 +137,7 @@ export const allSchemas = {
   NarrationEpisodeChapters, NarrationEpisodeLegacyGuids, NarrationEpisodes, NarrationImageDescriptions, NarrationRecordingAlignments, NarrationRecordings, NarrationScripts, NarrationSegmentAudios, NarrationSegments, Notifications,
   OAuthAccessTokens, OAuthAuthorizationCodes, OAuthClients, PetrovDayActions, PetrovDayLaunchs, PodcastEpisodes, Podcasts, PostEmbeddings, PostPreviews, PostRecommendations,
   PostRelations, PostSummaries, PostViewTimes, PostViews, Posts, RSSFeeds, ReadStatuses, RecommendationsCaches, RejectionAppeals, Reports,
-  ResearchConversationEvents, ResearchConversations, ResearchDocuments, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents,
+  ResearchConversationEvents, ResearchConversations, ResearchDocuments, ResearchEmbeddings, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents,
   Revisions, SandboxBaselineSnapshots, Sequences, Sessions, SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels,
   Tags, Tweets, TypingIndicators, TypoSuggestions, UltraFeedEvents, UserActivities,
   UserMostValuablePosts, UserRateLimits, UserTagRels, Users, Votes, YjsDocuments, ...testSchemas,

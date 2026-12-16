@@ -559,6 +559,7 @@ const accessFilters = {
   ResearchConversationEvents: researchConversationEventCheckAccess,
   ResearchConversations: researchConversationCheckAccess,
   ResearchDocuments: researchDocumentCheckAccess,
+  ResearchEmbeddings: denyAll,
   ResearchEnvironments: researchEnvironmentCheckAccess,
   ResearchProjects: researchProjectCheckAccess,
   ResearchSandboxSessions: researchSandboxSessionCheckAccess,

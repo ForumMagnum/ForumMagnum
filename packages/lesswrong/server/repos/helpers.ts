@@ -4,6 +4,9 @@ import { getPgPromiseLib } from "@/server/sqlConnection";
 
 export const getUndeletedUserSelector = (usersTableAlias: string) => `${usersTableAlias}."deleted" IS NOT TRUE`;
 
+export const publicCommentScoreSql = (alias: string, field: "baseScore" | "afBaseScore") =>
+  `CASE WHEN ${alias}."hideKarma" IS NOT TRUE THEN ${alias}."${field}" END`;
+
 export const getCreditedAuthorSelector = (usersTableAlias: string, documentTableAlias: string) => `
   ${getUndeletedUserSelector(usersTableAlias)} AND ${documentTableAlias}."hideAuthor" IS NOT TRUE
 `;
@@ -86,7 +89,7 @@ export const sqlValue = (value: string): string => {
   return `'${getPgPromiseLib().as.value(value)}'`;
 }
 
-const postHasTagSql = (tagId: string, postsTableAlias: string) =>
+export const postHasTagSql = (tagId: string, postsTableAlias: string) =>
   `COALESCE((${postsTableAlias}."tagRelevance"->${sqlValue(tagId)})::INTEGER, 0) > 0`;
 
 /**

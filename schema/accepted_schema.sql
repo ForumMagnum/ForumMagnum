@@ -2726,6 +2726,21 @@ CREATE INDEX IF NOT EXISTS "idx_ResearchDocuments_projectId_createdAt" ON "Resea
 -- Index "idx_ResearchDocuments_userId_createdAt"
 CREATE INDEX IF NOT EXISTS "idx_ResearchDocuments_userId_createdAt" ON "ResearchDocuments" USING btree ("userId", "createdAt");
 
+-- Table "ResearchEmbeddings"
+CREATE TABLE "ResearchEmbeddings" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "sourceRef" TEXT NOT NULL,
+  "inputHash" TEXT NOT NULL,
+  "revisionId" VARCHAR(27) NOT NULL,
+  "model" TEXT NOT NULL,
+  "chunk" INTEGER NOT NULL,
+  "embedding" VECTOR (1024)
+);
+
+-- Index "idx_ResearchEmbeddings_sourceRef_chunk"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_ResearchEmbeddings_sourceRef_chunk" ON "ResearchEmbeddings" USING btree ("sourceRef", "chunk");
+
 -- Table "ResearchEnvironments"
 CREATE TABLE "ResearchEnvironments" (
   _id VARCHAR(27) PRIMARY KEY,
@@ -3874,6 +3889,9 @@ CREATE INDEX IF NOT EXISTS "idx_Comments_deletedPublic_deletedDate" ON "Comments
 WHERE
   "deleted" IS TRUE AND
   "deletedPublic" IS TRUE;
+
+-- CustomIndex "idx_comments_pingbacks"
+CREATE INDEX IF NOT EXISTS idx_comments_pingbacks ON "Comments" USING gin (pingbacks);
 
 -- CustomIndex "idx_posts_pingbacks"
 CREATE INDEX IF NOT EXISTS idx_posts_pingbacks ON "Posts" USING gin (pingbacks);

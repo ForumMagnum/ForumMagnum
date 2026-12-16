@@ -1,4 +1,5 @@
 import { getUserPingbackBySlug, getPostPingbackById, getPostPingbackBySlug, getTagPingbackBySlug, getPostPingbackByLegacyId } from '@/lib/pingback';
+import { findPostByIdOrSlug } from "@/server/markdownApi/apiUtil";
 import { aboutPostIdSetting, faqPostIdSetting, contactPostIdSetting } from '@/lib/instanceSettings';
 import type { RouterLocation } from './parseRoute';
 import type { ParamMap } from '../../../../.next/types/routes';
@@ -36,7 +37,15 @@ const getTagPingbackByTagCatchAll = (parsedUrl: RouterLocation, context: Resolve
 
 type NextExistingRoute = keyof ParamMap;
 
+async function markdownPostPingback(parsedUrl: RouterLocation, context: ResolverContext) {
+  const post = await findPostByIdOrSlug(parsedUrl.params.idOrSlug, context);
+  return post ? getPostPingbackById(parsedUrl, post._id) : null;
+}
+
 export const routePingbackMapping = {
+  '/api/post/[idOrSlug]': markdownPostPingback,
+  '/api/post/[idOrSlug]/comments/[commentId]': markdownPostPingback,
+  '/posts/[_id]/[slug]/comment/[commentId]': (parsedUrl) => getPostPingbackById(parsedUrl, parsedUrl.params._id),
   '/users/[slug]': getUserPingbackBySlug,
   '/s/[_id]/p/[postId]': (parsedUrl) => getPostPingbackById(parsedUrl, parsedUrl.params.postId),
   '/highlights/[slug]': (parsedUrl, context) => getPostPingbackBySlug(parsedUrl, parsedUrl.params.slug, context),

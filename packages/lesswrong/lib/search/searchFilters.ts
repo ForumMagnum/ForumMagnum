@@ -50,6 +50,14 @@ export const searchFilterParamsSchema = z.object({
 
 export type SearchFilterParams = z.infer<typeof searchFilterParamsSchema>;
 
+export interface WritingPopulation {
+  types: Array<"posts" | "comments">
+  filters: SearchFilterParams
+  hideUnreviewedSince: string | null
+  karmaAbove?: number
+  karmaField: "baseScore" | "publicAfKarma"
+}
+
 function publishedBounds(dateRange: SearchDateRange, now: number): Pick<SearchFilterParams, "publishedAfter" | "publishedBefore"> {
   switch (dateRange.t) {
     case "All":

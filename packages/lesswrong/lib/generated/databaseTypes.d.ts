@@ -1435,6 +1435,19 @@ interface DbResearchDocument extends DbObject {
   userId: string
 }
 
+type ResearchEmbeddingsCollection = PgCollection<"ResearchEmbeddings">;
+
+interface DbResearchEmbedding extends DbObject {
+  __collectionName?: "ResearchEmbeddings"
+  chunk: number
+  createdAt: Date
+  embedding: Array<number> | null
+  inputHash: string
+  model: string
+  revisionId: string
+  sourceRef: string
+}
+
 type ResearchEnvironmentsCollection = PgCollection<"ResearchEnvironments">;
 
 interface DbResearchEnvironment extends DbObject {
@@ -2644,6 +2657,7 @@ interface CollectionsByName {
   ResearchConversationEvents: ResearchConversationEventsCollection
   ResearchConversations: ResearchConversationsCollection
   ResearchDocuments: ResearchDocumentsCollection
+  ResearchEmbeddings: ResearchEmbeddingsCollection
   ResearchEnvironments: ResearchEnvironmentsCollection
   ResearchProjects: ResearchProjectsCollection
   ResearchSandboxSessions: ResearchSandboxSessionsCollection
@@ -2759,6 +2773,7 @@ interface ObjectsByCollectionName {
   ResearchConversationEvents: DbResearchConversationEvent
   ResearchConversations: DbResearchConversation
   ResearchDocuments: DbResearchDocument
+  ResearchEmbeddings: DbResearchEmbedding
   ResearchEnvironments: DbResearchEnvironment
   ResearchProjects: DbResearchProject
   ResearchSandboxSessions: DbResearchSandboxSession
@@ -2874,6 +2889,7 @@ interface ObjectsByTypeName {
   ResearchConversationEvent: DbResearchConversationEvent
   ResearchConversation: DbResearchConversation
   ResearchDocument: DbResearchDocument
+  ResearchEmbedding: DbResearchEmbedding
   ResearchEnvironment: DbResearchEnvironment
   ResearchProject: DbResearchProject
   ResearchSandboxSession: DbResearchSandboxSession

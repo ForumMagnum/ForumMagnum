@@ -9,7 +9,7 @@ export const generateMetadata = getPostPageMetadataFunction<{ _id: string }>(({ 
 assertRouteAttributes("/posts/[_id]/[slug]/comment/[commentId]", {
   whiteBackground: false,
   hasLinkPreview: true,
-  hasPingbacks: false,
+  hasPingbacks: true,
   hasLeftNavigationColumn: false,
   hasMarkdownVersion: true,
 });

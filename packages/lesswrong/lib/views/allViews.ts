@@ -149,6 +149,7 @@ export const allViews = {
   ResearchConversationEvents: ResearchConversationEventsViews,
   ResearchConversations: ResearchConversationsViews,
   ResearchDocuments: ResearchDocumentsViews,
+  ResearchEmbeddings: new CollectionViewSet('ResearchEmbeddings', {}),
   ResearchEnvironments: ResearchEnvironmentsViews,
   ResearchProjects: ResearchProjectsViews,
   ResearchSandboxSessions: ResearchSandboxSessionsViews,

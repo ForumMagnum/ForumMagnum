@@ -58,6 +58,7 @@ export type IndexConfig = {
    * relevancy to the query. This is often used to remove deleted data.
    */
   filters?: QueryDslQueryContainer[],
+  siteFilters?: QueryDslQueryContainer[],
   /**
    * Mappings define the schema of the table. In general, elasticsearch infers the
    * type of data when it is inserted so we do not need to keep a complete schema
@@ -168,6 +169,11 @@ const objectMapping = (
   properties: Record<string, MappingProperty>,
 ): MappingProperty => ({properties});
 
+const writingFields = {
+  contentsRevision: keywordMapping,
+  publicAfKarma: {type: "double"},
+} satisfies Mappings;
+
 const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> = () => ({
   Comments: {
     fields: [
@@ -196,11 +202,13 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       {term: {deleted: false}},
       {term: {draft: false}},
       {term: {rejected: false}},
-      {term: {authorIsUnreviewed: false}},
       {term: {retracted: false}},
       {term: {spam: false}},
     ],
+    siteFilters: [{term: {authorIsUnreviewed: false}}],
     mappings: {
+      ...writingFields,
+      baseScore: {type: "double"},
       body: fullTextMapping,
       postTitle: fullTextMapping,
       authorDisplayName: shingleTextMapping,
@@ -215,6 +223,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       tagCommentType: keywordMapping,
     },
     privateFields: [
+      ...Object.keys(writingFields),
       "authorIsUnreviewed",
       "deleted",
       "draft",
@@ -250,10 +259,12 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       {term: {authorIsUnreviewed: false}},
       {term: {unlisted: false}},
       {term: {status: postStatuses.STATUS_APPROVED}},
-      {range: {baseScore: {gte: 0}}},
       {bool: {should: [], must_not: [{term: {shortform: true}}]}},
     ],
+    siteFilters: [{range: {baseScore: {gte: 0}}}],
     mappings: {
+      ...writingFields,
+      baseScore: {type: "double"},
       coauthorIds: keywordMapping,
       title: fullTextMapping,
       authorDisplayName: shingleTextMapping,
@@ -271,6 +282,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       userId: keywordMapping,
     },
     privateFields: [
+      ...Object.keys(writingFields),
       "authorIsUnreviewed",
       "unlisted",
       "draft",
@@ -329,6 +341,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       //{term: {isReviewed: true}},
     ],
     mappings: {
+      karma: {type: "double"},
       displayName: nameTextMapping,
       bio: fullTextMapping,
       mapLocationAddress: fullTextMapping,

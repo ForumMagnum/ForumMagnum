@@ -4,10 +4,15 @@ interface SearchBase {
   publicDateMs: number,
 }
 
-interface SearchComment extends SearchBase {
+interface SearchWriting extends SearchBase {
+  contentsRevision: string | null,
+  publicAfKarma: number | null,
+}
+
+interface SearchComment extends SearchWriting {
   _index: "comments",
   userId: string | null,
-  baseScore: number,
+  baseScore: number | null,
   isDeleted: boolean,
   retracted: boolean,
   deleted: boolean,
@@ -80,7 +85,7 @@ interface SearchUser extends SearchBase {
   profileUpdatedAt: Date,
 }
 
-interface SearchPost extends SearchBase {
+interface SearchPost extends SearchWriting {
   _index: "posts",
   coauthorIds?: string[],
   userId: string | null,

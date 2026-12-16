@@ -608,6 +608,28 @@ export const routeTrie = {
         "streamGraphql": {
           "hasRoute": true
         },
+        "v1": {
+          "staticChildren": {
+            "fetch": {
+              "hasRoute": true
+            },
+            "get_comments": {
+              "hasRoute": true
+            },
+            "get_links": {
+              "hasRoute": true
+            },
+            "search": {
+              "hasRoute": true
+            }
+          },
+          "lowerCase": {
+            "fetch": "fetch",
+            "get_comments": "get_comments",
+            "get_links": "get_links",
+            "search": "search"
+          }
+        },
         "v2": {
           "staticChildren": {
             "crosspost": {
@@ -689,6 +711,7 @@ export const routeTrie = {
         "search": "search",
         "sendllmchat": "sendLlmChat",
         "streamgraphql": "streamGraphql",
+        "v1": "v1",
         "v2": "v2"
       },
       "catchAll": {

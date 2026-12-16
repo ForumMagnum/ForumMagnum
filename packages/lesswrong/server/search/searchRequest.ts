@@ -11,9 +11,7 @@ export const getSearchService = () => {
 
 export async function runSearchRequest(request: QueryRequest, headers: Record<string, string> = {}): Promise<Response> {
   try {
-    const results = await Promise.all(request.t === "Unified"
-      ? request.queries.map(q => getSearchService().runUnifiedQuery(q))
-      : request.queries.map(q => getSearchService().runQuery(q, request.options)));
+    const results = await getSearchService().runQueries(request);
     for (const result of results) {
       const resultIds = result.hits.map(r=>r._id);
       if (uniq(resultIds).length !== resultIds.length) {

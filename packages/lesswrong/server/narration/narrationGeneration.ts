@@ -1,6 +1,5 @@
 import { put } from "@vercel/blob";
-import { loadByIds } from "@/lib/loaders";
-import { accessFilterSingle } from "@/lib/utils/schemaUtils";
+import { getPublicByline, getShownAuthor, getPubliclyVisibleUser } from "@/server/permissions/publicAuthors";
 import { isCommentNarratable } from "@/lib/narration/narratableComments";
 import type { NarrationScript, NarrationVoiceSettings } from "@/lib/narration/narrationTypes";
 import NarrationRecordingAlignments from "@/server/collections/narrationRecordingAlignments/collection";
@@ -83,44 +82,9 @@ async function fetchNarrationScript(scriptUrl: string): Promise<NarrationScript>
   return script;
 }
 
-/**
- * A user, if anyone may see whose account it is. (A deleted account is hidden
- * from most.) Narration is shared by everyone who listens, so it only gives
- * away who someone is, by their name or by their voice, if every listener
- * could see that on the page.
- */
-async function getPubliclyVisibleUser(user: DbUser|null, context: ResolverContext): Promise<DbUser|null> {
-  const userAsSeenByAnyone = await accessFilterSingle(null, "Users", user, context);
-  return userAsSeenByAnyone ? user : null;
-}
-
-/**
- * The author that the page says a post or a comment is by (see PostsAuthors
- * and CommentUserName). Null if it hides its author, or the author's account
- * isn't visible.
- */
-async function getShownAuthor(document: Pick<DbPost|DbComment, "userId"|"hideAuthor">, context: ResolverContext): Promise<DbUser|null> {
-  const author = document.hideAuthor ? null : await context.loaders.Users.load(document.userId);
-  return await getPubliclyVisibleUser(author, context);
-}
-
 /** What a script calls an author: their name, or if the page doesn't show who they are (`shownAuthor` is null), nobody in particular */
 function getSpokenAuthorName(shownAuthor: DbUser|null, context: ResolverContext): string {
   return shownAuthor ? getSpokenUserName(shownAuthor, context.forumType) : ANONYMOUS_AUTHOR_NAME;
-}
-
-/**
- * A post's byline, as its page shows it to anyone: the author (null if the
- * page doesn't show who that is), and then the coauthors whose accounts are
- * visible.
- */
-export async function getPublicByline(post: DbPost, context: ResolverContext): Promise<Array<DbUser|null>> {
-  const coauthors = await loadByIds(context, "Users", post.coauthorUserIds);
-  const shownCoauthors = await Promise.all(coauthors.map(coauthor => getPubliclyVisibleUser(coauthor, context)));
-  return [
-    await getShownAuthor(post, context),
-    ...shownCoauthors.flatMap(coauthor => coauthor ? [coauthor] : []),
-  ];
 }
 
 async function getPostDocumentInfo(post: DbPost, context: ResolverContext): Promise<NarrationDocumentInfo> {
