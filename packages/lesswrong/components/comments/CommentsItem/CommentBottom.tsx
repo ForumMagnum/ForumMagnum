@@ -9,7 +9,7 @@ import type { VotingProps } from '../../votes/votingProps';
 import type { CommentTreeOptions } from '../commentTree';
 import type { VotingSystem } from '@/lib/voting/votingSystemTypes';
 import type { ContentItemBodyImperative } from '../../contents/contentBodyUtil';
-import { userIsAllowedToComment } from '../../../lib/collections/users/helpers';
+import { userCanOverrideCommentingRestrictions, userIsAllowedToComment } from '../../../lib/collections/users/helpers';
 import CommentBottomCaveats from "./CommentBottomCaveats";
 import { commentGetPageUrlFromIds } from '@/lib/collections/comments/helpers';
 import { Link } from '@/lib/reactRouterWrapper';
@@ -68,7 +68,7 @@ const CommentBottom = ({comment, treeOptions, votingSystem, voteProps, commentBo
   // here. We should do something more complicated to give client-side feedback
   // if you're banned.
   // @ts-ignore
-  const userCanCommentOrLoggedOut = useFilteredCurrentUser(u => !u || userIsAllowedToComment(u, treeOptions.post ?? null, null, true).canComment);
+  const userCanCommentOrLoggedOut = useFilteredCurrentUser(u => !u || userCanOverrideCommentingRestrictions(u) || userIsAllowedToComment(u, treeOptions.post ?? null, null, true).canComment);
 
   const now = useCurrentTime();
   const votingSystemName = votingSystem.name;
