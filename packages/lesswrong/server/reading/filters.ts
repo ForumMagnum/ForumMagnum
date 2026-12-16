@@ -87,9 +87,16 @@ async function documentTagIds(doc: PublicDocument, db: ResolverContext) {
 }
 
 export async function matchesFilters(doc: PublicDocument, {filters, karmaAbove}: WritingPopulation, db: ResolverContext) {
+  if (filters.publishedAfter !== undefined && doc.postedAt.getTime() < filters.publishedAfter) return false;
+  if (filters.publishedBefore !== undefined && doc.postedAt.getTime() >= filters.publishedBefore) return false;
   if (filters.af && !doc.af) return false;
   if (karmaAbove !== undefined && (doc.karma === null || doc.karma <= karmaAbove)) return false;
   if (filters.authorIds && !filters.authorIds.some(id => doc.authorRefs.includes(`user:${id}`))) return false;
+  const postRef = doc.postRef ?? (doc.ref.startsWith("post:") ? doc.ref : null);
+  if (postRef) {
+    const post = await db.loaders.Posts.load(postRef.slice("post:".length));
+    if (!post || post.deletedDraft || (!doc.postRef && post.shortform)) return false;
+  }
   if (!filters.tagIds) return true;
   const tags = await documentTagIds(doc, db);
   const matches = filters.tagIds.map(id => tags.includes(id));

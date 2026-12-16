@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { getCache } from "@vercel/functions";
 import chunk from "lodash/chunk";
 import { z } from "zod";
 import type { WritingPopulation } from "@/lib/search/searchFilters";
@@ -103,29 +105,49 @@ async function searchDirectory(item: SearchItem, types: DirectorySearch["types"]
 interface SearchSeed {
   ref: string
   revision: string
-  embeddings: number[]
-  model: string
 }
 
-async function readSeed(ref: string, context: ReadingContext): Promise<SearchSeed | null> {
-  const doc = await resolveDocument(ref, context);
-  const revision = doc?.revision;
-  if (!revision) return null;
+const candidateCache = getCache({namespace: "lw-semantic-pages", keyHashFunction: key => key});
+const vectorCandidates = z.array(z.object({ref: z.string(), revision: z.string(), chunk: z.int().nonnegative()}));
+type Candidates = z.infer<typeof vectorCandidates>;
+
+async function cachedCandidates(key: string) {
+  try {
+    return vectorCandidates.safeParse(await candidateCache.get(key)).data;
+  } catch {
+    return undefined;
+  }
+}
+
+async function cacheCandidates(key: string, candidates: Candidates) {
+  const rows = candidates.map(({ref, revision, chunk}) => ({ref, revision, chunk}));
+  try {
+    await candidateCache.set(key, rows, {ttl: 3600});
+  } catch {
+    // The cursor can still be served by rerunning the search.
+  }
+}
+
+async function queryVector(text: string | undefined, context: ReadingContext, seed: SearchSeed | null) {
+  if (text) return measureBackend("embedding", abortSignal =>
+    getEmbeddingsFromApi(text, "query", {timeoutInSeconds: 4, maxRetries: 0, abortSignal}));
+  if (!seed) throw new Error("Missing semantic search input");
   const embeddings = await measureBackend("vector", () =>
-    context.db.repos.researchEmbeddings.sourceVector(doc.ref, revision, VOYAGE_MODEL));
-  return embeddings && {ref: doc.ref, revision, embeddings, model: VOYAGE_MODEL};
+    context.db.repos.researchEmbeddings.sourceVector(seed.ref, seed.revision, VOYAGE_MODEL));
+  return embeddings && {model: VOYAGE_MODEL, embeddings};
 }
 
-async function semanticMatches(input: WritingSearch, context: ReadingContext, seed: SearchSeed | null) {
-  const text = input.query;
-  const query = text
-    ? await measureBackend("embedding", abortSignal =>
-      getEmbeddingsFromApi(text, "query", {timeoutInSeconds: 4, maxRetries: 0, abortSignal}))
-    : seed;
-  if (!query) throw new Error("Missing semantic search input");
+async function nearestCandidates(input: WritingSearch, context: ReadingContext, seed: SearchSeed | null) {
+  const query = await queryVector(input.query, context, seed);
+  if (!query) return null;
   const {model, embeddings} = query;
-  const candidates = await measureBackend("vector", () =>
+  return measureBackend("vector", () =>
     context.db.repos.researchEmbeddings.nearest(input, model, embeddings, input.limit + 50));
+}
+
+async function semanticMatches(input: WritingSearch, context: ReadingContext, seed: SearchSeed | null, cached?: Candidates) {
+  const candidates = cached ?? await nearestCandidates(input, context, seed);
+  if (!candidates) return null;
   const hits: Match[] = [];
   let incomplete = false;
   for (const group of chunk(candidates, 50)) {
@@ -138,10 +160,15 @@ async function semanticMatches(input: WritingSearch, context: ReadingContext, se
         continue;
       }
       hits.push({doc, chunk: candidate.chunk});
-      if (hits.length === input.limit) return {hits, incomplete};
+      if (hits.length === input.limit) return {hits, incomplete, candidates};
     }
   }
-  return {hits, incomplete};
+  return {hits, incomplete, candidates};
+}
+
+// A withdrawal or reordering before the offset would silently skip a result.
+function prefixHash(matches: Match[], end: number) {
+  return fingerprint(matches.slice(0, end).map(hit => hit.doc.ref));
 }
 
 function combineRanks(lists: Match[][]) {
@@ -197,27 +224,43 @@ export async function searchDocuments(item: SearchItem, context: ReadingContext)
   }
 
   const topK = item.topK ?? 100;
-  const seed = item.seedRef ? await readSeed(item.seedRef, context) : null;
+  const source = item.seedRef ? await resolveDocument(item.seedRef, context) : null;
+  const seed = source?.revision ? {ref: source.ref, revision: source.revision} : null;
   if (item.seedRef && !seed) return {status: "unavailable"};
   const key = fingerprint([mode, search, sort, topK, VOYAGE_MODEL, context.db.forumType, seed?.ref, seed?.revision]);
-  const offset = item.cursor ? readCursor(item.cursor, key, z.int().positive().max(topK)) : 0;
-  if (offset === null) return {status: "invalid_cursor"};
-  const indexed = seed || await context.db.ResearchEmbeddings.findOne({model: VOYAGE_MODEL, embedding: {$ne: null}}, {}, {_id: 1});
-  if (!indexed) return {status: "unavailable", mode, message: "Semantic index unavailable. Use keyword search."};
+  const cursor = item.cursor ? readCursor(item.cursor, key, z.object({
+    offset: z.int().positive().max(topK), scan: z.uuid(), prefix: z.string(),
+  })) : undefined;
+  if (cursor === null) return {status: "invalid_cursor"};
+  const scan = cursor?.scan ?? randomUUID();
+  const cacheKey = fingerprint([key, scan]);
+  const cached = cursor && await cachedCandidates(cacheKey);
+  if (!seed || cached) {
+    const indexed = await context.db.ResearchEmbeddings.findOne({
+      model: VOYAGE_MODEL, embedding: {$ne: null}, ...(seed && {sourceRef: seed.ref, revisionId: seed.revision}),
+    }, {}, {_id: 1});
+    if (!indexed) return seed ? {status: "unavailable"}
+      : {status: "unavailable", mode, message: "Semantic index unavailable. Use keyword search."};
+  }
   const input: WritingSearch = {...search, sort: "relevance", excerpts, limit: topK};
   const [vectorResult, keywordResult] = await Promise.allSettled([
-    semanticMatches(input, context, seed),
+    semanticMatches(input, context, seed, cached),
     mode === "hybrid" ? keywordMatches(input, context, checkWriting) : undefined,
   ]);
   if (vectorResult.status === "rejected") throw vectorResult.reason;
   if (keywordResult.status === "rejected") throw keywordResult.reason;
   const semantic = vectorResult.value;
+  if (!semantic) return {status: "unavailable"};
   const lexical = keywordResult.value;
   const selected = lexical ? combineRanks([lexical.hits, semantic.hits]).slice(0, topK) : semantic.hits;
+  const ordered = orderMatches(selected, sort);
+  const offset = cursor?.offset ?? 0;
+  if (cursor && cursor.prefix !== prefixHash(ordered, offset)) return {status: "changed"};
   const end = offset + pageSize(item);
-  const page = orderMatches(selected, sort).slice(offset, end);
+  const page = ordered.slice(offset, end);
   const hits = await Promise.all(page.map(hit => present(hit, item, context)));
-  const nextCursor = end < selected.length ? makeCursor(key, end) : undefined;
+  const nextCursor = end < ordered.length ? makeCursor(key, {offset: end, scan, prefix: prefixHash(ordered, end)}) : undefined;
+  if (nextCursor && !cached) await cacheCandidates(cacheKey, semantic.candidates);
   const incomplete = process.env.RESEARCH_EMBEDDINGS_READY !== "true" || semantic.incomplete || !!lexical?.incomplete;
   return {status: "ok", mode, coverage: "top_k", topK, hits, incomplete, nextCursor};
 }
