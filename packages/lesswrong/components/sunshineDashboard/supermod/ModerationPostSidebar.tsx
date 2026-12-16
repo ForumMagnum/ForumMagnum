@@ -33,10 +33,10 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
   },
   fullscreenButton: {
     position: 'absolute',
-    right: 4,
-    top: 8,
-    width: 32,
-    height: 32,
+    right: 12,
+    top: 2,
+    width: 44,
+    height: 44,
     display: 'grid',
     placeItems: 'center',
     background: 'transparent',
@@ -46,12 +46,12 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
   },
   fullscreenToolbar: {
     containerType: 'inline-size',
-    '& $fullscreenButton': { top: 0, right: 0, width: 44, height: 44 },
+    '& $fullscreenButton': { top: 0 },
     '& $actionsSection': { padding: '0 0 0 6px' },
     '& $tagsSection': {
       display: 'flex',
       alignItems: 'center',
-      margin: '0 44px 0 0',
+      margin: '0 56px 0 0',
       minHeight: 44,
       overflowX: 'auto',
     },
@@ -65,6 +65,7 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     },
     '& $buttonRow': { order: -1, flexWrap: 'nowrap', gap: 4 },
     '& $button': { padding: '5px 10px', minHeight: 36, gap: 2, fontSize: 12 },
+    '& $primaryButton': { padding: '7px 15px', marginRight: 4 },
     '& $buttonIcon': { display: 'none' },
     '& $predictionFrontpage, & $predictionPersonal': { margin: 0, padding: '3px 5px', fontSize: 11 },
     '& $llmScoreBadge, & $buttonRow .KeystrokeDisplay-root': {
@@ -83,26 +84,46 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     '& $tagsSection .KeystrokeDisplay-root': {
       minWidth: 0, marginLeft: 3, fontSize: 9, background: 'none', border: 'none', padding: 0, height: 'auto',
     },
-    '@container (width < 560px)': {
+    '@container (width < 610px)': {
       '& $reviewRow, & $buttonRow': { gap: 2 },
       '& $button': { padding: '4px 6px', minHeight: 40 },
+      '& $primaryButton': { padding: '6px 10px', marginRight: 4 },
       '& .KeystrokeDisplay-root, & $buttonRow .KeystrokeDisplay-root': { display: 'none' },
       '& $tagsSection .TagsChecklist-tag, & $tagsSection .TagsChecklist-selectedTag': { padding: '8px 5px', fontSize: 12 },
     },
-    '@container (width < 450px)': {
+    '@container (width < 480px)': {
       '& $secondaryLabel': { display: 'none' },
-      '& $secondaryIcon': { display: 'block', width: 18, margin: 0 },
+      '& $secondaryIcon': { display: 'block', width: 18, margin: 0, color: theme.palette.grey[500] },
     },
-    '@container (width < 380px)': {
-      '& $button': { padding: '4px 3px', fontSize: 11 },
-      '& $tagsSection': { marginRight: 70 },
-      '& $llmScoreBadge': { position: 'absolute', top: 15, right: 46 },
-      '& $predictionFrontpage, & $predictionPersonal': { padding: '3px 2px' },
+    '@container (width < 450px)': {
+      '& $tagsSection': { marginRight: 84 },
+      '& $llmScoreBadge': { position: 'absolute', top: 15, right: 58 },
+    },
+    '@container (width < 400px)': {
+      '& $button': { padding: '4px', fontSize: 11 },
+      '& $primaryButton': { padding: '6px 9px' },
+    },
+    '@container (width < 395px)': {
+      '& $tagsSection': { marginRight: 140 },
+      '& $predictionFrontpage, & $predictionPersonal': { position: 'absolute', top: 12, right: 84 },
+    },
+    '@container (width < 345px)': {
+      '& $primaryButton': { padding: '6px', marginRight: 2 },
+      '& $buttonRow': { gap: 0 },
     },
   },
+  primaryButton: {},
   secondaryLabel: {},
   secondaryIcon: {},
   reviewRow: { display: 'contents' },
+  remaining: {
+    alignSelf: 'center',
+    color: theme.palette.grey[500],
+    fontSize: 11,
+    fontVariantNumeric: 'tabular-nums',
+    minWidth: '2ch',
+    textAlign: 'center',
+  },
   navigation: {
     display: 'flex',
     marginLeft: 'auto',
@@ -149,7 +170,7 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     minHeight: 64,
   },
   withFullscreenButton: {
-    marginRight: 28,
+    marginRight: 40,
   },
   buttonRow: {
     display: 'flex',
@@ -173,6 +194,10 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
   buttonIcon: {
     width: 14,
     marginRight: 4,
+  },
+  fullscreenPost: {
+    paddingInline: 16,
+    backgroundColor: theme.palette.background.paper,
   },
   postWrapper: {
     flex: 1,
@@ -198,12 +223,14 @@ const displayPredictionPercent = (prediction: FrontpageClassification): number =
 const ModerationPostSidebar = ({
   post,
   fullscreen,
+  postsRemaining,
   onToggleFullscreen,
   currentUser,
   dispatch,
 }: {
   post: SunshinePostsList | null;
   fullscreen: boolean;
+  postsRemaining: number;
   onToggleFullscreen?: () => void;
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
@@ -248,7 +275,7 @@ const ModerationPostSidebar = ({
                 className={classNames(classes.badge, prediction.isFrontpage ? classes.predictionFrontpage : classes.predictionPersonal)}
               >
                 {fullscreen ? (
-                  <span title="Frontpage probability">{Math.round(prediction.probability * 100)}%</span>
+                  <span title={predictionName}>{prediction.isFrontpage ? 'FP' : 'P'} {displayPredictionPercent(prediction)}%</span>
                 ) : (
                   <>
                     Predicted: {predictionName}
@@ -270,7 +297,7 @@ const ModerationPostSidebar = ({
             <div className={classes.buttonRow}>
               <Button
                 onClick={markAsPersonal}
-                className={classNames(classes.button, { [classes.buttonActive]: !isFrontpaged })}
+                className={classNames(classes.button, classes.primaryButton, { [classes.buttonActive]: !isFrontpaged })}
               >
                 <PersonIcon className={classes.buttonIcon} />
                 Personal
@@ -279,7 +306,7 @@ const ModerationPostSidebar = ({
               {post.submitToFrontpage && (
                 <Button
                   onClick={markAsFrontpage}
-                  className={classNames(classes.button, { [classes.buttonActive]: isFrontpaged })}
+                  className={classNames(classes.button, classes.primaryButton, { [classes.buttonActive]: isFrontpaged })}
                 >
                   <HomeIcon className={classes.buttonIcon} />
                   Frontpage
@@ -308,6 +335,7 @@ const ModerationPostSidebar = ({
                 <button type="button" aria-label="Previous post" onClick={() => dispatch({ type: 'PREV_POST' })}>
                   <ArrowBackIcon />
                 </button>
+                <span className={classes.remaining} aria-label={`${postsRemaining} posts remaining`}>{postsRemaining}</span>
                 <button type="button" aria-label="Next post" onClick={() => dispatch({ type: 'NEXT_POST' })}>
                   <ArrowForwardIcon />
                 </button>
@@ -316,7 +344,7 @@ const ModerationPostSidebar = ({
           </div>
         </div>
       </div>
-      <div className={classes.postWrapper} key={post._id}>
+      <div className={classNames(classes.postWrapper, { [classes.fullscreenPost]: fullscreen })} key={post._id}>
         {/* Paging through posts to moderate them is not reading them: don't mark them read for the moderator. */}
         <PostsPageWrapper documentId={post._id} sequenceId={null} embedded recordView={false} />
       </div>

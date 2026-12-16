@@ -587,6 +587,10 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const isClassifiedTab = state.activeTab === 'classifiedPosts';
   const isPostsTab = state.activeTab === 'posts' || isClassifiedTab;
   const reading = fullscreen && isClassifiedTab && !!focusedPost && !openedUser;
+  const postsRemaining = reading
+    ? state.classifiedPosts.length - 1 - state.classifiedPosts.findIndex(post => post._id === state.focusedPostId)
+      + (state.unloadedCounts.classifiedPosts ?? 0)
+    : 0;
   const exitFullscreen = useCallback(() => setFullscreen(false), []);
   useEffect(() => {
     if (!reading) {
@@ -789,6 +793,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             <ModerationPostSidebar
               post={focusedPost}
               fullscreen={reading}
+              postsRemaining={postsRemaining}
               onToggleFullscreen={isClassifiedTab ? () => setFullscreen(!reading) : undefined}
               currentUser={currentUser}
               dispatch={dispatch}
