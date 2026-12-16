@@ -32,6 +32,9 @@ result "counts" with mode "keyword" to count them. Sum counts over pages.
 Check incomplete even on an empty page. For profiles, wiki pages or sequences,
 search by name with types ["users","tags","sequences"].
 
+For local JSON Lines downloads use lw export. See the
+[CLI installation instructions](https://github.com/ForumMagnum/ForumMagnum/blob/master/cli/lw/README.md#run-locally).
+
 Repeat an item with nextCursor in cursor. Join successive fetch bodies without
 separators. Restart on changed or invalid_cursor. Retry only deferred items after
 retryAfter seconds and back off for retryable errors. Save X-Request-Id for reports.

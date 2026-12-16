@@ -1,0 +1,17 @@
+{
+  "name": "lesswrong-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Command-line client for the public LessWrong research API",
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "bin": {
+    "lw": "src/lw.js"
+  },
+  "files": ["src"],
+  "scripts": {
+    "generate": "node bindings.js"
+  }
+}
