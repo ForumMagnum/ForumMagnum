@@ -7909,6 +7909,7 @@ type Query = {
   tagRel?: Maybe<SingleTagRelOutput>;
   tagRels?: Maybe<MultiTagRelOutput>;
   tags?: Maybe<MultiTagOutput>;
+  targetedDownvotingSummary?: Maybe<TargetedDownvotingSummary>;
   typingIndicator?: Maybe<SingleTypingIndicatorOutput>;
   typingIndicators?: Maybe<MultiTypingIndicatorOutput>;
   typoSuggestion?: Maybe<SingleTypoSuggestionOutput>;
@@ -9190,6 +9191,11 @@ type QuerytagsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<TagSelector>;
+};
+
+
+type QuerytargetedDownvotingSummaryArgs = {
+  moderatorActionId: Scalars['String']['input'];
 };
 
 
@@ -11349,6 +11355,24 @@ type TagsUnreviewedTagsInput = {
 type TagsUserTagsInput = {
   excludedTagIds?: InputMaybe<Array<Scalars['String']['input']>>;
   userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type TargetedDownvotingSummary = {
+  __typename?: 'TargetedDownvotingSummary';
+  distinctPostCount: Scalars['Int']['output'];
+  flaggedAt: Scalars['Date']['output'];
+  lifetimeDownvoteCount: Scalars['Int']['output'];
+  lifetimeUpvoteCount: Scalars['Int']['output'];
+  votes: Array<TargetedDownvotingVote>;
+};
+
+type TargetedDownvotingVote = {
+  __typename?: 'TargetedDownvotingVote';
+  collectionName: Scalars['String']['output'];
+  contentAgeDays?: Maybe<Scalars['Int']['output']>;
+  retracted: Scalars['Boolean']['output'];
+  voteType: Scalars['String']['output'];
+  votedAt: Scalars['Date']['output'];
 };
 
 type ToggleBookmarkInput = {
@@ -22516,6 +22540,20 @@ type updateModeratorActionSupermodMutationVariables = Exact<{
 
 
 type updateModeratorActionSupermodMutation = updateModeratorActionSupermodMutation_Mutation;
+
+type TargetedDownvotingSummaryQuery_targetedDownvotingSummary_TargetedDownvotingSummary_votes_TargetedDownvotingVote = { __typename?: 'TargetedDownvotingVote', votedAt: string, voteType: string, collectionName: string, retracted: boolean, contentAgeDays: number | null };
+
+type TargetedDownvotingSummaryQuery_targetedDownvotingSummary_TargetedDownvotingSummary = { __typename?: 'TargetedDownvotingSummary', flaggedAt: string, distinctPostCount: number, lifetimeUpvoteCount: number, lifetimeDownvoteCount: number, votes: Array<TargetedDownvotingSummaryQuery_targetedDownvotingSummary_TargetedDownvotingSummary_votes_TargetedDownvotingVote> };
+
+type TargetedDownvotingSummaryQuery_Query = { __typename?: 'Query', targetedDownvotingSummary: TargetedDownvotingSummaryQuery_targetedDownvotingSummary_TargetedDownvotingSummary | null };
+
+
+type TargetedDownvotingSummaryQueryVariables = Exact<{
+  moderatorActionId: Scalars['String']['input'];
+}>;
+
+
+type TargetedDownvotingSummaryQuery = TargetedDownvotingSummaryQuery_Query;
 
 type SupermodQueueChangesQueryQuery_supermodQueueChanges_SupermodQueueChange = { __typename?: 'SupermodQueueChange', documentId: string, moderatorName: string, lastChangedAt: string };
 

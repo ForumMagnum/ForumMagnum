@@ -9,6 +9,8 @@ import ModeratorNotes from './ModeratorNotes';
 import { getPrimaryDisplayedModeratorAction, partitionModeratorActions } from './groupings';
 import UserAutoRateLimitsDisplay from '../ModeratorUserInfo/UserAutoRateLimitsDisplay';
 import type { InboxAction } from './inboxReducer';
+import TargetedDownvotingSummary from './TargetedDownvotingSummary';
+import { POTENTIAL_TARGETED_DOWNVOTING } from '@/lib/collections/moderatorActions/constants';
 
 const styles = defineStyles('ModerationUserInfoColumn', (theme: ThemeType) => ({
   header: {
@@ -48,6 +50,7 @@ const ModerationUserInfoColumn = ({
   const classes = useStyles(styles);
   const { fresh: freshModeratorActions } = partitionModeratorActions(user);
   const likelyReviewTrigger = [...new Set(freshModeratorActions.map(action => getPrimaryDisplayedModeratorAction(action.type)))].reverse().at(0);
+  const targetedDownvotingAction = freshModeratorActions.find(action => action.type === POTENTIAL_TARGETED_DOWNVOTING);
 
   return (
     <div className={classes.header}>
@@ -55,6 +58,7 @@ const ModerationUserInfoColumn = ({
       <ModeratorNotes user={user} currentUser={currentUser} dispatch={dispatch} />
 
       <ModerationUserStatsColumn user={user} posts={posts} comments={comments} />
+      {targetedDownvotingAction && <TargetedDownvotingSummary moderatorActionId={targetedDownvotingAction._id} />}
       <UserAutoRateLimitsDisplay user={user} showKarmaMeta={true} />
       <ModerationUserBioColumn user={user} />
     </div>

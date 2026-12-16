@@ -78,6 +78,7 @@ interface Query {
   convertDocument: any;
   latestGoogleDocMetadata: any;
   moderatorViewIPAddress: ModeratorIPAddressInfo | null;
+  targetedDownvotingSummary: TargetedDownvotingSummary | null;
   supermodQueueChanges: Array<SupermodQueueChange>;
   supermodQueueSnapshotTime: Date;
   supermodQueueUsers: MultiUserOutput;
@@ -1336,6 +1337,22 @@ interface SupermodQueueChange {
 interface ModerationTemplateUsageCount {
   templateId: string;
   count: number;
+}
+
+interface TargetedDownvotingVote {
+  votedAt: Date;
+  voteType: string;
+  collectionName: string;
+  retracted: boolean;
+  contentAgeDays: number | null;
+}
+
+interface TargetedDownvotingSummary {
+  flaggedAt: Date;
+  votes: Array<TargetedDownvotingVote>;
+  distinctPostCount: number;
+  lifetimeUpvoteCount: number;
+  lifetimeDownvoteCount: number;
 }
 
 interface ModerationContentRejectionInput {
@@ -9809,6 +9826,8 @@ interface GraphQLTypeMap {
   PangramTextEvaluationResult: PangramTextEvaluationResult;
   SupermodQueueChange: SupermodQueueChange;
   ModerationTemplateUsageCount: ModerationTemplateUsageCount;
+  TargetedDownvotingVote: TargetedDownvotingVote;
+  TargetedDownvotingSummary: TargetedDownvotingSummary;
   ModerationContentRejectionInput: ModerationContentRejectionInput;
   ModerationMessageInput: ModerationMessageInput;
   CompleteUserModerationInput: CompleteUserModerationInput;
