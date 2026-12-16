@@ -2,6 +2,8 @@
 
 Use `search` and `fetch` to read public LessWrong posts, comments, profiles, wiki pages and sequences. Follow conversations and citations on posts and comments with `get_comments` and `get_links`. Send a JSON array of 1–50 items to `POST /api/v1/{operation}?agent=atlas-review`. Supply one stable, nonsecret `agent` label on every request, including retries. Use 2–64 ASCII letters, digits, dots, underscores or dashes, starting with a letter or digit. Choose a name that helps an operator identify the project. The label is self-reported. Reads always use guest access.
 
+Use GET on the same named URL for its JSON input schema, for example `GET /api/v1/search?agent=atlas-review`. See `/api/SKILL.md` or `/api/` for the site guide. The schema describes fields and ranges. The combinations below are checked separately for each item.
+
 ## Search and open a result
 
 Run this against a local server with populated development indexes. The client chooses how to combine results.
@@ -141,6 +143,8 @@ A `too_large` item exceeded the response size, the 10,000-row discussion scan or
 
 The handler starts up to five items at a time and stops scheduling after 15 seconds or about 3 MiB of results. Retry only `deferred` items after `retryAfter` seconds. Use bounded backoff for retryable `timeout` and `error` results. Retain `X-Request-Id` when reporting a problem.
 
+For a series of calls, you can supply a nonsecret `X-Run-Id` using the same character and length rules as `agent`. Reuse it for retries. Send `X-Retry-Attempt: 1` on the first retry and increment for each subsequent attempt. Avoid putting user data in either identifier.
+
 ## Local verification and rollout
 
 Run `npm run integration -- --runInBand reading/` for temporary Postgres with pgvector and deterministic test embeddings. To include the lexical and hybrid tests set `TEST_RESEARCH_ELASTIC_PORT` to the port of an empty, disposable Elasticsearch node on loopback. The tests create and remove their own indexes.
@@ -162,6 +166,24 @@ Set `ENABLE_RESEARCH_INDEXING=true` to update on creation, edits and scheduled p
 
 ### Rollout checks
 
+Apply the research table and pingback migrations before starting writers. On an isolated preview, verify the provider model, missing and stale revision counts, and representative searches before and after editing, hiding and deleting a source. Check the database has room for table, indexes, WAL and rollback. Check provider capacity separately.
+
 The comment pingback migration adds a GIN index. Before relying on historical inbound links, run `recomputePingbacks` for posts and comments on development data and verify the results. The rebuild checks that the source revision is still current before writing.
 
-Production builds keep all four routes off unless `ENABLE_RESEARCH_API=true`. Rebuild the posts and comments search indexes with the new projection before use. Verify that the users, tags and sequences indexes are populated for discovery. Semantic and hybrid results report incomplete coverage until `RESEARCH_EMBEDDINGS_READY=true`. Verify coverage and ongoing updates first. The current pgvector query uses exact distances as a correctness baseline. Check representative load, caller diagnostics and existing firewall rules before opening the endpoints. Request bounds apply independently to each batch. Shared rate limiting across API instances is deferred.
+For each existing Elasticsearch alias, record its backing index. Use [buildIndex](../../../packages/lesswrong/server/scripts/elastic.ts) with `"Posts"` and `"Comments"` to export from Postgres. Reindexing the old documents alone preserves old scores and lacks revision IDs. With a fresh cluster, use `configureIndex` first to create the empty alias, then populate it. Check counts and samples, including hidden and negative scores, on the replacement indexes. Verify all five collections. Coordinate compatible website readers, writers and `switchIndex(collection, target)` before enabling research. Check both catch-up passes and compare post-switch updates and removals with Postgres.
+
+Production builds keep all four routes off unless `ENABLE_RESEARCH_API=true`. Semantic and hybrid results report incomplete coverage until `RESEARCH_EMBEDDINGS_READY=true`. Verify coverage and ongoing updates first. The current pgvector query uses exact distances as a correctness baseline. Check representative load, caller diagnostics and existing firewall rules before opening the endpoints. Request bounds apply independently to each batch. Shared rate limiting across API instances is deferred.
+
+Keep the previous application, index targets and vector data available for recovery. If visibility regresses, stop affected reads immediately. The public route flag leaves the website and in-process readers active. Pause indexing and any manual jobs independently. Restore compatible readers, writers and aliases, recheck access and catch-up, and bump `cursorVersion` in [cursor.ts](../../../packages/lesswrong/server/reading/cursor.ts) when changing incompatible ranking or paging semantics. Wait to remove old data until rollback is no longer needed.
+
+### Staff diagnostics
+
+Use a staff read-only analytics connection and [usage.sql](usage.sql) for a bounded UTC interval.
+
+```sh
+psql -v ON_ERROR_STOP=1 -v detail=caller \
+  -v start_at='2026-12-15T00:00:00Z' -v end_at='2026-12-16T00:00:00Z' \
+  -f app/api/v1/usage.sql
+```
+
+Use `detail=run` or `detail=request` to investigate a spike. Labels and run IDs are self-reported. Verified user and OAuth client IDs are separate, and anonymous calls can have neither. Backend milliseconds sum work across concurrent operations and can exceed elapsed time. Bytes measure the result array before transport framing. Retry counts depend on the client header. Inspect the `researchApiCall` event for individual outcomes and backend call counts. It contains no item keys, query text, document bodies or credentials. Analytics can drop events under load. Check edge logs for requests that never reached the handler.

@@ -14,7 +14,8 @@ import { projectEntry, readDirectoryEntry } from "./directory";
 import { resolveDocument } from "./references";
 import { projectDocument, researchReviewCutoff, type PublicDocument, type ReadingContext } from "./documents";
 
-const position = z.tuple([z.number().nullable(), z.string().max(512), z.string().max(256)]);
+// Elasticsearch returns the string "-Infinity" for missing scores on a descending double sort.
+const position = z.tuple([z.union([z.number(), z.literal("-Infinity")]).nullable(), z.string().max(512), z.string().max(256)]);
 
 interface Match {
   doc: PublicDocument
@@ -36,7 +37,7 @@ async function checkWriting(candidate: KeywordCandidate, input: WritingSearch, c
   const doc = await resolveDocument(ref, context);
   if (!doc || !candidate.revision || doc.revision !== candidate.revision ||
       (candidate.collection === "Posts" && doc.title !== candidate.title) ||
-      doc.postedAt.getTime() !== candidate.postedAt ||
+      candidate.postedAt === undefined || doc.postedAt.getTime() !== Math.floor(candidate.postedAt) ||
       ((input.sort === "karma" || input.karmaAbove !== undefined) && (candidate.karma ?? null) !== doc.karma) ||
       !await matchesFilters(doc, input.filters, context.db)) return null;
   return {doc, excerpt: candidate.excerpt};

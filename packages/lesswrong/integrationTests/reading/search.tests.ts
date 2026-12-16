@@ -14,6 +14,7 @@ import { createDummyComment, createDummyPost, createDummyTag, createDummyUser } 
 import { createSequence } from "@/server/collections/sequences/mutations";
 import { updateComment } from "@/server/collections/comments/mutations";
 import { createAdminContext, createAnonymousContext } from "@/server/vulcan-lib/createContexts";
+import { getSqlClient } from "@/server/sql/sqlClient";
 import ElasticClient from "@/server/search/elastic/ElasticClient";
 import ElasticService from "@/server/search/elastic/ElasticService";
 import ElasticExporter from "@/server/search/elastic/ElasticExporter";
@@ -234,6 +235,9 @@ withElastic("Research search with a disposable local Elasticsearch node", () => 
       originalContents: {type: "markdown", data: `Here is an example of synthetic discovery. [Source](/posts/${cited._id}/example)`},
     }});
     await Comments.rawUpdateOne({_id: comment._id}, {$set: {baseScore: 51, postedAt: new Date("2020-01-01")}});
+    await getSqlClient().none(`
+      UPDATE "Comments" SET "postedAt" = "postedAt" + interval '123 microseconds' WHERE _id = $(id)
+    `, {id: comment._id});
     await exporter.updateDocument("Posts", post._id);
     await exporter.updateDocument("Comments", comment._id);
     await client.indices.refresh({index: ["posts", "comments"]});
@@ -347,6 +351,12 @@ withElastic("Research search with a disposable local Elasticsearch node", () => 
     const markdown = await site.text();
     expect(markdown).toContain("Confidentiality fixture");
     expect(markdown).not.toContain("<em>");
+    const byKarma = {mode: "keyword", query: "confidentiality", types: ["comments"], sort: "karma", limit: 2};
+    const [first] = await (await search(request([byKarma]))).json();
+    expect(first.hits).toMatchObject([{karma: 0}, {karma: null}]);
+    const [last] = await (await search(request([{...byKarma, cursor: first.nextCursor}]))).json();
+    expect(last).toMatchObject({status: "ok", hits: [{karma: null}]});
+    expect(last.hits[0].ref).not.toBe(first.hits[1].ref);
     for (const result of results) {
       const hits = ids.map(id => result.hits.find(hit => hit._id === id));
       expect(hits.map(hit => hit?.baseScore)).toEqual([null, null, 0]);
