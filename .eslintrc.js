@@ -396,7 +396,7 @@ module.exports = {
       },
     },
     {
-      "files": ["app/api/mcp/**/*.ts"],
+      "files": ["app/api/mcp/**/*.ts", "packages/lesswrong/integrationTests/reading/mcp.tests.ts"],
       "settings": {
         "import/resolver": {
           typescript: {

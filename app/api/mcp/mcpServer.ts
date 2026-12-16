@@ -1,8 +1,10 @@
-import type { ForumTypeString } from "@/lib/instanceSettings";
+import { researchApiEnabled } from "@/server/reading/guide";
+import { registerResearchTools, researchInstructions, type McpRequest } from "./researchTools";
+import { serverCaptureEvent } from "@/server/analytics/serverAnalyticsWriter";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { z } from "zod";
-import { validateAccessToken, OAuthError } from "@/server/oauth/oauthProvider";
+import { mcpScope, OAuthError } from "@/server/oauth/oauthProvider";
 import { computeContextFromUser } from "@/server/vulcan-lib/apollo-server/context";
 import { runQuery } from "@/server/vulcan-lib/query";
 import Users from "@/server/collections/users/collection";
@@ -36,42 +38,25 @@ const PostMetadataQuery = gql(`
   }
 `);
 
-const REQUIRED_SCOPE = "lesswrong:access";
+const editorTools = new Set(["read_post", "comment_on_draft", "replace_text", "replace_widget", "delete_block", "insert_block"]);
 
-const TOOL_REQUIRED_SCOPES: Record<string, string[]> = {
-  read_post: [REQUIRED_SCOPE],
-  comment_on_draft: [REQUIRED_SCOPE],
-  replace_text: [REQUIRED_SCOPE],
-  replace_widget: [REQUIRED_SCOPE],
-  delete_block: [REQUIRED_SCOPE],
-  insert_block: [REQUIRED_SCOPE],
-};
-
-function getBearerToken(authInfo: AuthInfo | undefined): string {
-  if (!authInfo?.token) {
-    throw new OAuthError("invalid_token", "No access token provided");
-  }
-  return authInfo.token;
+export function isEditorTool(name: string) {
+  return editorTools.has(name);
 }
 
-function assertToolScopes(toolName: string, authInfo: AuthInfo | undefined): void {
-  const required = TOOL_REQUIRED_SCOPES[toolName];
-  if (!required || required.length === 0) {
-    return;
+async function contextFromAuth(authInfo: AuthInfo | undefined, request: McpRequest): Promise<ResolverContext> {
+  if (!authInfo?.scopes.includes(mcpScope) || !request.userId) {
+    throw new OAuthError("insufficient_scope", "Sign in to use the draft editor");
   }
-  const granted = authInfo?.scopes ?? [];
-  for (const scope of required) {
-    if (!granted.includes(scope)) {
-      throw new OAuthError("insufficient_scope", `Token lacks required scope: ${scope}`);
-    }
-  }
+  const user = await Users.findOne({ _id: request.userId });
+  if (!user) throw new OAuthError("invalid_token", "User unavailable");
+  return computeContextFromUser({ user, isSSR: false, forumType: request.forumType });
 }
 
-async function contextFromAuth(authInfo: AuthInfo | undefined, forumType: ForumTypeString): Promise<ResolverContext> {
-  const bearerToken = getBearerToken(authInfo);
-  const { userId } = await validateAccessToken(bearerToken);
-  const user = await Users.findOne({ _id: userId });
-  return computeContextFromUser({ user: user ?? null, isSSR: false, forumType });
+function editorSuccess(request: McpRequest, text: string) {
+  const {forumType, requestId, agent, clientId, userId} = request;
+  serverCaptureEvent("mcpStage", {forumType, requestId, agent, clientId, userId, stage: "editor", outcome: "ok"});
+  return {content: [{type: "text" as const, text}]};
 }
 
 function toolError(message: string) {
@@ -86,23 +71,27 @@ function toolError(message: string) {
  * A new instance is needed per-request because McpServer.connect()
  * takes ownership of the transport and replaces its callbacks.
  */
-function createMcpServer(forumType: ForumTypeString): McpServer {
+function createMcpServer(request: McpRequest): McpServer {
+  const research = researchApiEnabled();
   const server = new McpServer(
     {
       name: "LessWrong",
       version: "1.0.0",
     },
     {
+      instructions: research ? researchInstructions : "Sign in to read and edit live LessWrong drafts.",
       capabilities: {
         tools: {},
       },
     },
   );
 
+  if (research) registerResearchTools(server, request);
+
   server.registerTool(
     "read_post",
     {
-      description: "Read the content of a LessWrong post draft in markdown format. Returns the post title and body as agent-friendly markdown.",
+      description: "Sign in to read the live collaborative draft of a LessWrong post in Markdown.",
       inputSchema: {
         postId: z.string().describe("The ID of the post to read"),
         key: z.string().optional().describe("Optional link-sharing key for collaborative draft access"),
@@ -114,8 +103,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
       },
     },
     async (args, extra) => {
-      assertToolScopes("read_post", extra.authInfo);
-      const context = await contextFromAuth(extra.authInfo, forumType);
+      const context = await contextFromAuth(extra.authInfo, request);
       if (args.version && args.version !== "draft") {
         return {
           content: [{
@@ -139,12 +127,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
       }
 
       const markdown = await getLiveDraftMarkdown({ postId: args.postId, token, operationLabel: "McpReadPostDraft" });
-      return {
-        content: [{
-          type: "text" as const,
-          text: `# ${post.title}\n\npostId: ${post._id}\ndraft: ${post.draft}\n\n${markdown}`,
-        }],
-      };
+      return editorSuccess(request, `# ${post.title}\n\npostId: ${post._id}\ndraft: ${post.draft}\n\n${markdown}`);
     },
   );
 
@@ -159,8 +142,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
       },
     },
     async (args, extra) => {
-      assertToolScopes("comment_on_draft", extra.authInfo);
-      const context = await contextFromAuth(extra.authInfo, forumType);
+      const context = await contextFromAuth(extra.authInfo, request);
       const token = await getHocuspocusToken(context, args.postId, args.key);
       if (!token) {
         return toolError("Unauthorized to access this post's draft");
@@ -179,7 +161,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
         authorId,
       });
 
-      return { content: [{ type: "text" as const, text: JSON.stringify(result) }] };
+      return editorSuccess(request, JSON.stringify(result));
     },
   );
 
@@ -194,8 +176,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
       },
     },
     async (args, extra) => {
-      assertToolScopes("replace_text", extra.authInfo);
-      const context = await contextFromAuth(extra.authInfo, forumType);
+      const context = await contextFromAuth(extra.authInfo, request);
       const token = await getHocuspocusToken(context, args.postId, args.key);
       if (!token) {
         return toolError("Unauthorized to access this post's draft");
@@ -212,7 +193,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
         authorId,
       });
 
-      return { content: [{ type: "text" as const, text: JSON.stringify(result) }] };
+      return editorSuccess(request, JSON.stringify(result));
     },
   );
 
@@ -227,8 +208,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
       },
     },
     async (args, extra) => {
-      assertToolScopes("replace_widget", extra.authInfo);
-      const context = await contextFromAuth(extra.authInfo, forumType);
+      const context = await contextFromAuth(extra.authInfo, request);
       const token = await getHocuspocusToken(context, args.postId, args.key);
       if (!token) {
         return toolError("Unauthorized to access this post's draft");
@@ -251,7 +231,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
         authorId,
       });
 
-      return { content: [{ type: "text" as const, text: JSON.stringify(result) }] };
+      return editorSuccess(request, JSON.stringify(result));
     },
   );
 
@@ -266,8 +246,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
       },
     },
     async (args, extra) => {
-      assertToolScopes("delete_block", extra.authInfo);
-      const context = await contextFromAuth(extra.authInfo, forumType);
+      const context = await contextFromAuth(extra.authInfo, request);
       const token = await getHocuspocusToken(context, args.postId, args.key);
       if (!token) {
         return toolError("Unauthorized to access this post's draft");
@@ -281,7 +260,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
         authorId,
       });
 
-      return { content: [{ type: "text" as const, text: JSON.stringify(result) }] };
+      return editorSuccess(request, JSON.stringify(result));
     },
   );
 
@@ -296,8 +275,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
       },
     },
     async (args, extra) => {
-      assertToolScopes("insert_block", extra.authInfo);
-      const context = await contextFromAuth(extra.authInfo, forumType);
+      const context = await contextFromAuth(extra.authInfo, request);
       const token = await getHocuspocusToken(context, args.postId, args.key);
       if (!token) {
         return toolError("Unauthorized to access this post's draft");
@@ -314,7 +292,7 @@ function createMcpServer(forumType: ForumTypeString): McpServer {
         authorId,
       });
 
-      return { content: [{ type: "text" as const, text: JSON.stringify(result) }] };
+      return editorSuccess(request, JSON.stringify(result));
     },
   );
 
