@@ -71,7 +71,7 @@ export function useModerationUserActions({
   const [approveCurrentContentOnly] = useMutation(ApproveCurrentContentOnlyMutation);
   const addModeratorNote = useAddModeratorNote();
 
-  const { posts, comments } = useModeratedUserContents(selectedUser?._id ?? '', 20);
+  const { posts, comments, sequences } = useModeratedUserContents(selectedUser?._id ?? '', 20);
 
   const { rejectionTemplates } = useRejectContent();
 
@@ -288,5 +288,6 @@ export function useModerationUserActions({
     updateUserWithNote,
     posts,
     comments,
+    sequences,
   };
 }

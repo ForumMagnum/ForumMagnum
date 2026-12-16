@@ -8,75 +8,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { htmlToTextDefault } from '@/lib/htmlToText';
 import { truncate } from '@/lib/editor/ellipsize';
 import type { ModerationMapPinItem } from './helpers';
-
-const listItemStyles = defineStyles('ModerationMapPinListItem', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '12px 20px',
-    borderBottom: theme.palette.border.faint,
-    cursor: 'pointer',
-    transition: 'background-color 0.1s ease',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[50],
-    },
-    ...theme.typography.commentStyle,
-    overflow: 'hidden',
-    minWidth: 0,
-  },
-  focused: {
-    borderLeft: `3px solid ${theme.palette.primary.main}`,
-    paddingLeft: 17,
-    backgroundColor: theme.palette.grey[100],
-  },
-  icon: {
-    height: 14,
-    width: 14,
-    color: theme.palette.grey[500],
-    flexShrink: 0,
-    marginRight: 12,
-  },
-  postedAt: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    marginRight: 8,
-    minWidth: 24,
-    flexShrink: 0,
-  },
-  preview: {
-    flex: 1,
-    minWidth: 100,
-    overflow: 'hidden',
-  },
-  title: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[900],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    marginBottom: 2,
-  },
-  text: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  status: {
-    fontSize: 11,
-    padding: '2px 6px',
-    borderRadius: 3,
-    marginLeft: 8,
-    textTransform: 'uppercase',
-    fontWeight: 600,
-    flexShrink: 0,
-    whiteSpace: 'nowrap',
-    backgroundColor: theme.palette.grey[200],
-    color: theme.palette.grey[700],
-  },
-}));
+import ModerationContentListRow from './ModerationContentListRow';
 
 const detailStyles = defineStyles('ModerationMapPinDetail', (theme: ThemeType) => ({
   root: {
@@ -145,17 +77,15 @@ export const ModerationMapPinListItem = ({ item, isFocused, onOpen }: {
   isFocused: boolean;
   onOpen: () => void;
 }) => {
-  const classes = useStyles(listItemStyles);
-
-  return <div className={classNames(classes.root, { [classes.focused]: isFocused })} onClick={onOpen}>
-    <ForumIcon icon="MapPin" className={classes.icon} />
-    <div className={classes.postedAt}><FormatDate date={item.postedAt} /></div>
-    <div className={classes.preview}>
-      <div className={classes.title}>Unreviewed map pin</div>
-      <div className={classes.text}>{getMapPinPreview(item)}</div>
-    </div>
-    <div className={classes.status}>Unreviewed</div>
-  </div>;
+  return <ModerationContentListRow
+    icon="MapPin"
+    date={item.postedAt}
+    title="Unreviewed map pin"
+    text={getMapPinPreview(item)}
+    status="Unreviewed"
+    isFocused={isFocused}
+    onOpen={onOpen}
+  />;
 };
 
 export const ModerationMapPinDetail = ({ item }: { item: ModerationMapPinItem }) => {

@@ -11,7 +11,7 @@ import ModerationUndoHistory from './ModerationUndoHistory';
 import ModerationUserInfoColumn from './ModerationUserInfoColumn';
 import { prettyScrollbars } from '@/themes/styleUtils';
 import type { SelectedSidebarTab } from './sidebarTabs';
-import { getModerationContentItems, getNextUnapprovedContentIndex, isMapPin, type ContentItem } from './helpers';
+import { getModerationContentItems, getNextUnapprovedContentIndex, isPostOrComment, type ContentItem } from './helpers';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
 import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
@@ -146,6 +146,7 @@ const ModerationUserDetailView = ({
   user,
   posts,
   comments,
+  sequences,
   contentLoading,
   inboxThreads,
   focusedContentIndex,
@@ -159,6 +160,7 @@ const ModerationUserDetailView = ({
   user: SunshineUsersList;
   posts: SunshinePostsList[];
   comments: SunshineCommentsList[];
+  sequences: SunshineSequencesList[];
   contentLoading: boolean;
   inboxThreads: TeamInboxThread[];
   focusedContentIndex: number;
@@ -193,8 +195,8 @@ const ModerationUserDetailView = ({
   );
 
   const allContent = useMemo(
-    () => getModerationContentItems(user, posts, comments),
-    [user, posts, comments],
+    () => getModerationContentItems(user, posts, comments, sequences),
+    [user, posts, comments, sequences],
   );
 
   const appealStatusByContentId = useMemo(() => getAppealStatusByContentId(inboxThreads), [inboxThreads]);
@@ -214,7 +216,7 @@ const ModerationUserDetailView = ({
     allContent[focusedContentIndex] || null,
     [allContent, focusedContentIndex]
   );
-  const focusedContent = focusedItem && !isMapPin(focusedItem) ? focusedItem : null;
+  const focusedContent = focusedItem && isPostOrComment(focusedItem) ? focusedItem : null;
 
   const handleContentRejectStart = useCallback((content: ContentItem) => {
     const nextContentIndex = getNextUnapprovedContentIndex(allContent, content._id);

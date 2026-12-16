@@ -157,6 +157,7 @@ interface FragmentTypes {
   SunshineCurationPostsList: SunshineCurationPostsList
   SunshineCurationPostsListItem: SunshineCurationPostsListItem
   SunshinePostsList: SunshinePostsList
+  SunshineSequencesList: SunshineSequencesList
   SunshineTagFragment: SunshineTagFragment
   SunshineUsersList: SunshineUsersList
   TagBasicInfo: TagBasicInfo
@@ -281,7 +282,7 @@ interface FragmentTypesByCollection {
   ReviewWinnerArts: "ReviewWinnerArtImages"
   ReviewWinners: "ReviewWinnerAll"|"ReviewWinnerAnnouncement"|"ReviewWinnerTopPostsPage"
   Revisions: "RecentDiscussionRevisionTagFragment"|"RevisionDisplay"|"RevisionEdit"|"RevisionHTML"|"RevisionHistoryEntry"|"RevisionHistorySummaryEdit"|"RevisionMetadata"|"RevisionMetadataWithChangeMetrics"|"RevisionTagFragment"|"WithVoteRevision"
-  Sequences: "SequenceContinueReadingFragment"|"SequenceSummaryFragment"|"SequencesEdit"|"SequencesPageFragment"|"SequencesPageTitleFragment"|"SequencesPageWithChaptersFragment"
+  Sequences: "SequenceContinueReadingFragment"|"SequenceSummaryFragment"|"SequencesEdit"|"SequencesPageFragment"|"SequencesPageTitleFragment"|"SequencesPageWithChaptersFragment"|"SunshineSequencesList"
   SplashArtCoordinates: "SplashArtCoordinates"|"SplashArtCoordinatesEdit"
   Spotlights: "SpotlightDisplay"|"SpotlightEditQueryFragment"|"SpotlightHeaderEventSubtitle"|"SpotlightMinimumInfo"
   Subscriptions: "MembersOfGroupFragment"|"SubscriptionState"
@@ -445,6 +446,7 @@ interface CollectionNamesByFragmentName {
   SunshineCurationPostsList: "Posts"
   SunshineCurationPostsListItem: "Posts"
   SunshinePostsList: "Posts"
+  SunshineSequencesList: "Sequences"
   SunshineTagFragment: "Tags"
   SunshineUsersList: "Users"
   TagBasicInfo: "Tags"

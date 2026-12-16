@@ -1,5 +1,5 @@
 import React from 'react';
-import { AUTO_BLOCKED_FROM_SENDING_DMS, FLAGGED_FOR_N_DMS, MANUAL_FLAG_ALERT, MANUAL_NEEDS_REVIEW, MANUAL_RATE_LIMIT_EXPIRED, POTENTIAL_TARGETED_DOWNVOTING, RECEIVED_VOTING_PATTERN_WARNING, reviewTriggerModeratorActions, SNOOZE_EXPIRED, STRICTER_COMMENT_AUTOMOD_RATE_LIMIT, STRICTER_POST_AUTOMOD_RATE_LIMIT, UNREVIEWED_BIO_UPDATE, UNREVIEWED_COMMENT, UNREVIEWED_FIRST_COMMENT, UNREVIEWED_FIRST_POST, UNREVIEWED_MAP_LOCATION_UPDATE, UNREVIEWED_POST, UNREVIEWED_PROFILE_IMAGE_UPDATE } from "@/lib/collections/moderatorActions/constants";
+import { AUTO_BLOCKED_FROM_SENDING_DMS, FLAGGED_FOR_N_DMS, MANUAL_FLAG_ALERT, MANUAL_NEEDS_REVIEW, MANUAL_RATE_LIMIT_EXPIRED, POTENTIAL_TARGETED_DOWNVOTING, RECEIVED_VOTING_PATTERN_WARNING, reviewTriggerModeratorActions, SNOOZE_EXPIRED, STRICTER_COMMENT_AUTOMOD_RATE_LIMIT, STRICTER_POST_AUTOMOD_RATE_LIMIT, UNREVIEWED_BIO_UPDATE, UNREVIEWED_COMMENT, UNREVIEWED_FIRST_COMMENT, UNREVIEWED_FIRST_POST, UNREVIEWED_MAP_LOCATION_UPDATE, UNREVIEWED_POST, UNREVIEWED_PROFILE_IMAGE_UPDATE, UNREVIEWED_SEQUENCE } from "@/lib/collections/moderatorActions/constants";
 import partition from 'lodash/partition';
 import ForumIcon, { ForumIconName } from '@/components/common/ForumIcon'
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -93,6 +93,8 @@ export function getPrimaryDisplayedModeratorAction(moderatorActionType: Moderato
       return <BadgeIcon icon="Post" prefix="Unreviewed" />;
     case UNREVIEWED_COMMENT:
       return <BadgeIcon icon="ModDashboardComment" prefix="Unreviewed" />;
+    case UNREVIEWED_SEQUENCE:
+      return 'New Sequence';
     case SNOOZE_EXPIRED:
       return <BadgeIcon icon="Snooze" suffix="Expired" />;
     case STRICTER_COMMENT_AUTOMOD_RATE_LIMIT:

@@ -18,7 +18,7 @@ export interface ModerationMapPinItem {
   htmlMapMarkerText: string | null;
 }
 
-export type ModerationContentItem = ContentItem | ModerationMapPinItem;
+export type ModerationContentItem = ContentItem | ModerationMapPinItem | SunshineSequencesList;
 
 type MapPinUserFields = Pick<
   SunshineUsersList,
@@ -46,6 +46,14 @@ export function isPost(item: ContentItem): item is SunshinePostsList {
 
 export function isMapPin(item: ModerationContentItem): item is ModerationMapPinItem {
   return 'contentType' in item && item.contentType === 'mapPin';
+}
+
+export function isSequence(item: ModerationContentItem): item is SunshineSequencesList {
+  return '__typename' in item && item.__typename === 'Sequence';
+}
+
+export function isPostOrComment(item: ModerationContentItem): item is ContentItem {
+  return !isMapPin(item) && !isSequence(item);
 }
 
 export function getUnreviewedMapPin(user: MapPinUserFields): ModerationMapPinItem | null {
@@ -81,17 +89,22 @@ export function getUnreviewedMapPin(user: MapPinUserFields): ModerationMapPinIte
   };
 }
 
+function getContentItemTime(item: ModerationContentItem): number {
+  return new Date(isSequence(item) ? item.createdAt : item.postedAt).getTime();
+}
+
 export function getModerationContentItems(
   user: MapPinUserFields,
   posts: SunshinePostsList[],
   comments: SunshineCommentsList[],
+  sequences: SunshineSequencesList[],
 ): ModerationContentItem[] {
   const mapPin = getUnreviewedMapPin(user);
   const items: ModerationContentItem[] = mapPin
-    ? [...posts, ...comments, mapPin]
-    : [...posts, ...comments];
+    ? [...posts, ...comments, ...sequences, mapPin]
+    : [...posts, ...comments, ...sequences];
 
-  return items.sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
+  return items.sort((a, b) => getContentItemTime(b) - getContentItemTime(a));
 }
 
 export function isAwaitingReview(item: ContentItem) {

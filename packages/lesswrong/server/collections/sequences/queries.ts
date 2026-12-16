@@ -37,6 +37,11 @@ export const graphqlSequenceQueryTypeDefs = gql`
     userId: String
   }
   
+  input SequencesSunshineNewUsersSequencesInput {
+    sequenceIds: [String!]
+    userId: String
+  }
+  
   input SequencesCuratedSequencesInput {
     sequenceIds: [String!]
     userId: String
@@ -52,6 +57,7 @@ export const graphqlSequenceQueryTypeDefs = gql`
     userProfile: SequencesUserProfileInput
     userProfilePrivate: SequencesUserProfilePrivateInput
     userProfileAll: SequencesUserProfileAllInput
+    sunshineNewUsersSequences: SequencesSunshineNewUsersSequencesInput
     curatedSequences: SequencesCuratedSequencesInput
     communitySequences: SequencesCommunitySequencesInput
   }

@@ -15,6 +15,17 @@ const SunshineCommentsListMultiQuery = gql(`
   }
 `);
 
+const SunshineSequencesListMultiQuery = gql(`
+  query multiSequenceModerationSidebarQuery($selector: SequenceSelector, $limit: Int, $enableTotal: Boolean) {
+    sequences(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
+      results {
+        ...SunshineSequencesList
+      }
+      totalCount
+    }
+  }
+`);
+
 export function useModeratedUserContents(userId: string, contentLimit = 20) {
   const { posts: loadedPosts } = usePublishedPosts(userId, contentLimit, false);
   const posts = useMemo(() => loadedPosts ?? [], [loadedPosts]);
@@ -27,7 +38,17 @@ export function useModeratedUserContents(userId: string, contentLimit = 20) {
     ssr: false,
   });
 
+  const { data: sequencesData, loading: sequencesLoading } = useQuery(SunshineSequencesListMultiQuery, {
+    variables: {
+      selector: { sunshineNewUsersSequences: { userId } },
+      limit: contentLimit,
+      enableTotal: false,
+    },
+    ssr: false,
+  });
+
   const comments = useMemo(() => [...(commentsData?.comments?.results ?? [])], [commentsData]);
+  const sequences = useMemo(() => [...(sequencesData?.sequences?.results ?? [])], [sequencesData]);
 
   // In ModerationContentDetail, we embed a post page wrapper into the moderation detail view.
   // Hydrating the apollo cache here lets us avoid a loading spinner when going through a user's posts that way.
@@ -36,6 +57,7 @@ export function useModeratedUserContents(userId: string, contentLimit = 20) {
   return {
     posts,
     comments,
-    loading: !loadedPosts || (commentsLoading && !commentsData),
+    sequences,
+    loading: !loadedPosts || (commentsLoading && !commentsData) || (sequencesLoading && !sequencesData),
   };
 }
