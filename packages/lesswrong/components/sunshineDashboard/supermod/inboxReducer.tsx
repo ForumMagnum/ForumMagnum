@@ -127,8 +127,7 @@ export type InboxAction =
   | { type: 'SET_USER_SORT'; userSort: UserListSort; }
   | { type: 'NEXT_USER'; }
   | { type: 'PREV_USER'; }
-  | { type: 'NEXT_POST'; }
-  | { type: 'PREV_POST'; }
+  | { type: 'MOVE_POST'; step: 1 | -1; fromClassifiedPost?: string; }
   | { type: 'FOCUS_POST'; postId: string; }
   | { type: 'UPDATE_THREAD'; thread: TeamInboxThread; advanceFocus: boolean; }
   | { type: 'SET_DONE_THREADS'; conversations: DoneTeamInboxConversation[]; }
@@ -588,26 +587,17 @@ function reduceInboxAction(state: InboxState, action: InboxAction): InboxState {
       };
     }
 
-    case 'NEXT_POST': {
-      const currentPosts = state.activeTab === 'curation' ? state.curationPosts : state.activeTab === 'classifiedPosts' ? state.classifiedPosts : state.posts;
-      if (currentPosts.length === 0) return state;
+    case 'MOVE_POST': {
+      // Ignore a delayed move if the moderator changed posts or tabs during the load.
+      if (action.fromClassifiedPost && (state.activeTab !== 'classifiedPosts' || state.focusedPostId !== action.fromClassifiedPost)) return state;
+      const posts = state.activeTab === 'curation' ? state.curationPosts : state.activeTab === 'classifiedPosts' ? state.classifiedPosts : state.posts;
+      if (!posts.length) return state;
 
-      const currentIndex = currentPosts.findIndex(p => p._id === state.focusedPostId);
-      const nextIndex = (currentIndex + 1) % currentPosts.length;
-      const nextPostId = currentPosts[nextIndex]._id;
-
-      return { ...state, focusedPostId: nextPostId };
-    }
-
-    case 'PREV_POST': {
-      const currentPosts = state.activeTab === 'curation' ? state.curationPosts : state.activeTab === 'classifiedPosts' ? state.classifiedPosts : state.posts;
-      if (currentPosts.length === 0) return state;
-
-      const currentIndex = currentPosts.findIndex(p => p._id === state.focusedPostId);
-      const prevIndex = currentIndex <= 0 ? currentPosts.length - 1 : currentIndex - 1;
-      const prevPostId = currentPosts[prevIndex]._id;
-
-      return { ...state, focusedPostId: prevPostId };
+      const index = posts.findIndex(post => post._id === state.focusedPostId);
+      const next = action.step === 1
+        ? (index + 1) % posts.length
+        : (index <= 0 ? posts.length - 1 : index - 1);
+      return { ...state, focusedPostId: posts[next]._id };
     }
 
     case 'FOCUS_POST': {

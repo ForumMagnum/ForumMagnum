@@ -1,6 +1,9 @@
 import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
+import ArrowBackIcon from '@/lib/vendor/@material-ui/icons/src/ArrowBack';
+import ArrowForwardIcon from '@/lib/vendor/@material-ui/icons/src/ArrowForward';
+import EditOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/EditOutlined';
 import FullscreenIcon from '@/lib/vendor/@material-ui/icons/src/Fullscreen';
 import PersonIcon from '@/lib/vendor/@material-ui/icons/src/Person';
 import HomeIcon from '@/lib/vendor/@material-ui/icons/src/Home';
@@ -26,62 +29,50 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
   toolbar: {
     position: 'relative',
     flexShrink: 0,
+    padding: 16,
+    borderBottom: theme.palette.border.normal,
     backgroundColor: theme.palette.background.paper,
   },
-  fullscreenButton: {
-    position: 'absolute',
-    right: 4,
-    top: 8,
-    width: 32,
-    height: 32,
+  iconButton: {
+    width: 44,
+    height: 44,
     display: 'grid',
     placeItems: 'center',
     background: 'transparent',
     cursor: 'pointer',
-    color: theme.palette.grey[500],
+    color: theme.palette.grey[700],
     '&:hover': { backgroundColor: theme.palette.grey[200] },
+  },
+  fullscreenButton: {
+    position: 'absolute',
+    right: 12,
+    top: 2,
+    color: theme.palette.grey[500],
   },
   fullscreenToolbar: {
     containerType: 'inline-size',
-    display: 'flex',
-    alignItems: 'center',
-    height: 44,
-    borderBottom: theme.palette.border.normal,
-    '& $fullscreenButton': {
-      position: 'static',
-      flexShrink: 0,
-      order: 1,
-      marginRight: 4,
-      '@container (width < 925px)': { order: -1 },
-    },
-    '& $actionsSection': {
+    padding: 0,
+    '& $fullscreenButton': { top: 0 },
+    '& $tagsSection': {
       display: 'flex',
       alignItems: 'center',
-      whiteSpace: 'nowrap',
+      margin: '0 56px 0 6px',
+      minHeight: 44,
+      overflowX: 'auto',
+    },
+    '& $reviewRow': {
+      marginLeft: 6,
+      display: 'flex',
+      alignItems: 'center',
       gap: 6,
+      whiteSpace: 'nowrap',
       overflowX: 'auto',
-      flex: 1,
-      minWidth: 0,
-      height: '100%',
-      padding: '0 0 0 8px',
-      border: 'none',
-      '& > *:not($tagsSection)': { flexShrink: 0 },
+      '& > *': { flexShrink: 0 },
     },
-    '& $tagsSection': {
-      order: 1,
-      margin: '0 0 0 auto',
-      minHeight: 0,
-      minWidth: 100,
-      flexShrink: 1,
-      overflowX: 'auto',
-    },
-    '& $buttonRow': { order: -1, flexWrap: 'nowrap', gap: 10 },
-    '& $button': { padding: '5px 11px', gap: 2, fontSize: 12 },
+    '& $buttonRow': { order: -1, flexWrap: 'nowrap', gap: 4 },
+    '& $button': { padding: '5px 10px', minHeight: 36, gap: 2, fontSize: 12 },
+    '& $primaryButton': { padding: '7px 15px', marginRight: 4 },
     '& $buttonIcon': { display: 'none' },
-    '@container (width < 1000px)': {
-      '& $button': { padding: '5px 8px', fontSize: 11 },
-      '& .TagsChecklist-tag, & .TagsChecklist-selectedTag': { padding: '4px 3px', fontSize: 11 },
-    },
     '& $predictionFrontpage, & $predictionPersonal': { margin: 0, padding: '3px 5px', fontSize: 11 },
     '& $llmScoreBadge, & $buttonRow .KeystrokeDisplay-root': {
       display: 'inline-flex',
@@ -99,12 +90,49 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     '& $tagsSection .KeystrokeDisplay-root': {
       minWidth: 0, marginLeft: 3, fontSize: 9, background: 'none', border: 'none', padding: 0, height: 'auto',
     },
+    '@container (width < 610px)': {
+      '& $reviewRow, & $buttonRow': { gap: 2 },
+      '& $button': { padding: '4px 6px', minHeight: 40 },
+      '& $primaryButton': { padding: '6px 10px' },
+      '& .KeystrokeDisplay-root, & $buttonRow .KeystrokeDisplay-root': { display: 'none' },
+      '& $tagsSection .TagsChecklist-tag, & $tagsSection .TagsChecklist-selectedTag': { padding: '8px 5px', fontSize: 12 },
+    },
+    '@container (width < 480px)': {
+      '& $secondaryLabel': { display: 'none' },
+      '& $secondaryIcon': { display: 'block', width: 18, margin: 0, color: theme.palette.grey[500] },
+    },
+    '@container (240px <= width < 450px)': {
+      '& $tagsSection': { marginRight: 84 },
+      '& $llmScoreBadge': { position: 'absolute', top: 15, right: 58 },
+    },
+    '@container (width < 400px)': {
+      '& $button': { padding: '4px', fontSize: 11 },
+      '& $primaryButton': { padding: '6px 9px' },
+    },
+    '@container (240px <= width < 395px)': {
+      '& $tagsSection': { marginRight: 140 },
+      '& $predictionFrontpage, & $predictionPersonal': { position: 'absolute', top: 12, right: 84 },
+    },
+    '@container (width < 345px)': {
+      '& $primaryButton': { padding: '6px', marginRight: 2 },
+      '& $buttonRow': { gap: 0 },
+    },
   },
-  actionsSection: {
-    padding: 16,
-    borderBottom: theme.palette.border.normal,
-    backgroundColor: theme.palette.background.paper,
-    flexShrink: 0,
+  primaryButton: {},
+  secondaryLabel: {},
+  secondaryIcon: {},
+  reviewRow: { display: 'contents' },
+  remaining: {
+    alignSelf: 'center',
+    color: theme.palette.grey[500],
+    fontSize: 11,
+    fontVariantNumeric: 'tabular-nums',
+    minWidth: '2ch',
+    textAlign: 'center',
+  },
+  navigation: {
+    display: 'flex',
+    marginLeft: 'auto',
   },
   llmScoreBadge: {},
   badge: {
@@ -132,7 +160,7 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     minHeight: 64,
   },
   withFullscreenButton: {
-    marginRight: 28,
+    marginRight: 40,
   },
   buttonRow: {
     display: 'flex',
@@ -156,6 +184,10 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
   buttonIcon: {
     width: 14,
     marginRight: 4,
+  },
+  fullscreenPost: {
+    paddingInline: 16,
+    backgroundColor: theme.palette.background.paper,
   },
   postWrapper: {
     flex: 1,
@@ -181,12 +213,18 @@ const displayPredictionPercent = (prediction: FrontpageClassification): number =
 const ModerationPostSidebar = ({
   post,
   fullscreen,
+  postsRemaining,
+  onNextPost,
+  onPrevPost,
   onToggleFullscreen,
   currentUser,
   dispatch,
 }: {
   post: SunshinePostsList | null;
   fullscreen: boolean;
+  postsRemaining: number;
+  onNextPost: () => void;
+  onPrevPost: () => void;
   onToggleFullscreen?: () => void;
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
@@ -209,7 +247,9 @@ const ModerationPostSidebar = ({
   const toggleLabel = fullscreen ? 'Exit fullscreen' : 'Enter fullscreen';
   const prediction = post.frontpageClassification;
   const predictionName = prediction?.isFrontpage ? 'Frontpage' : 'Personal';
-  const predictionAbbreviation = prediction?.isFrontpage ? 'FP' : 'P';
+  const confidence = prediction && `${displayPredictionPercent(prediction)}%`;
+  const DraftIcon = fullscreen ? EditOutlinedIcon : ClearIcon;
+  const secondaryIcon = classNames(classes.buttonIcon, classes.secondaryIcon);
   const isFrontpaged = !!post.frontpageDate;
 
   return (
@@ -217,23 +257,27 @@ const ModerationPostSidebar = ({
       <ConcurrentModeratorChangeIndicator documentId={post._id} variant="banner" />
       <div className={classNames(classes.toolbar, { [classes.fullscreenToolbar]: fullscreen })}>
         {onToggleFullscreen && (
-          <button type="button" title={toggleLabel} aria-label={toggleLabel} className={classes.fullscreenButton} onClick={onToggleFullscreen}>
+          <button type="button" title={toggleLabel} aria-label={toggleLabel} className={classNames(classes.iconButton, classes.fullscreenButton)} onClick={onToggleFullscreen}>
             {fullscreen ? <ClearIcon /> : <FullscreenIcon />}
           </button>
         )}
-        <div className={classes.actionsSection}>
-          <div className={classNames(classes.tagsSection, { [classes.withFullscreenButton]: !!onToggleFullscreen })}>
-            <ModeratorCoreTagsChecklist compact={fullscreen} post={post} dispatch={dispatch} />
-          </div>
+        <div className={classNames(classes.tagsSection, { [classes.withFullscreenButton]: !!onToggleFullscreen })}>
+          <ModeratorCoreTagsChecklist compact={fullscreen} post={post} dispatch={dispatch} />
+        </div>
 
+        <div className={classes.reviewRow}>
           {prediction && (
             <div
               className={classNames(classes.badge, prediction.isFrontpage ? classes.predictionFrontpage : classes.predictionPersonal)}
             >
-              {fullscreen ? predictionAbbreviation : `Predicted: ${predictionName}`}
-              <span className={classes.predictionConfidence}>
-                ({displayPredictionPercent(prediction)}%)
-              </span>
+              {fullscreen ? (
+                <span title={predictionName}>{prediction.isFrontpage ? 'FP' : 'P'} {confidence}</span>
+              ) : (
+                <>
+                  Predicted: {predictionName}
+                  <span className={classes.predictionConfidence}>({confidence})</span>
+                </>
+              )}
             </div>
           )}
 
@@ -249,7 +293,7 @@ const ModerationPostSidebar = ({
           <div className={classes.buttonRow}>
             <Button
               onClick={markAsPersonal}
-              className={classNames(classes.button, { [classes.buttonActive]: !isFrontpaged })}
+              className={classNames(classes.button, classes.primaryButton, { [classes.buttonActive]: !isFrontpaged })}
             >
               <PersonIcon className={classes.buttonIcon} />
               Personal
@@ -258,31 +302,44 @@ const ModerationPostSidebar = ({
             {post.submitToFrontpage && (
               <Button
                 onClick={markAsFrontpage}
-                className={classNames(classes.button, { [classes.buttonActive]: isFrontpaged })}
+                className={classNames(classes.button, classes.primaryButton, { [classes.buttonActive]: isFrontpaged })}
               >
                 <HomeIcon className={classes.buttonIcon} />
                 Frontpage
                 <KeystrokeDisplay keystroke="F" withMargin />
               </Button>
             )}
-            <Button onClick={moveToDraft} className={classes.button}>
-              <ClearIcon className={classes.buttonIcon} />
-              Draft
+            <Button onClick={moveToDraft} aria-label="Draft" title="Move to drafts" className={classes.button}>
+              <DraftIcon className={secondaryIcon} />
+              <span className={classes.secondaryLabel}>Draft</span>
               <KeystrokeDisplay keystroke="D" withMargin />
             </Button>
             <Button
               onClick={flagUser}
+              aria-label="Flag User"
+              title="Flag User"
               disabled={isUserAlreadyFlagged}
               className={classes.button}
             >
-              <VisibilityOutlinedIcon className={classes.buttonIcon} />
-              Flag User
+              <VisibilityOutlinedIcon className={secondaryIcon} />
+              <span className={classes.secondaryLabel}>Flag User</span>
               <KeystrokeDisplay keystroke="U" withMargin />
             </Button>
           </div>
+          {fullscreen && (
+            <div className={classes.navigation}>
+              <button type="button" className={classes.iconButton} aria-label="Previous post" onClick={onPrevPost}>
+                <ArrowBackIcon />
+              </button>
+              <span className={classes.remaining} aria-label={`${postsRemaining} posts remaining`}>{postsRemaining}</span>
+              <button type="button" className={classes.iconButton} aria-label="Next post" onClick={onNextPost}>
+                <ArrowForwardIcon />
+              </button>
+            </div>
+          )}
         </div>
       </div>
-      <div className={classes.postWrapper} key={post._id}>
+      <div className={classNames(classes.postWrapper, { [classes.fullscreenPost]: fullscreen })} key={post._id}>
         {/* Paging through posts to moderate them is not reading them: don't mark them read for the moderator. */}
         <PostsPageWrapper documentId={post._id} sequenceId={null} embedded recordView={false} />
       </div>

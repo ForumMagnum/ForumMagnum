@@ -337,6 +337,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
       });
       if (!data) throw new Error('Moderation queue data failed to load');
       dispatch({ type: 'ADD_LOADED_ITEMS', snapshot: getModerationQueueSnapshot(data) });
+      return true;
     } catch (error) {
       flash({ messageString: `Failed to load remaining queue items: ${error instanceof Error ? error.message : String(error)}`, type: 'error' });
     } finally {
@@ -452,11 +453,10 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     return null;
   }, [openedUser, state.openedUserId, state.focusedUserId, selectableUsers]);
 
-  const focusedPost = useMemo(() => {
-    if (!state.focusedPostId) return null;
-    const allPosts = [...state.posts, ...state.classifiedPosts];
-    return allPosts.find(p => p._id === state.focusedPostId) ?? null;
-  }, [state.focusedPostId, state.posts, state.classifiedPosts]);
+  const isClassifiedTab = state.activeTab === 'classifiedPosts';
+  const posts = isClassifiedTab ? state.classifiedPosts : state.posts;
+  const postIndex = state.focusedPostId ? posts.findIndex(post => post._id === state.focusedPostId) : -1;
+  const focusedPost = posts[postIndex] ?? null;
 
   const focusedCurationPost = useMemo(() => {
     if (!state.focusedPostId || state.activeTab !== 'curation') return null;
@@ -503,10 +503,6 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const handleNextUser = useCallback(() => dispatch({ type: 'NEXT_USER' }), []);
 
   const handlePrevUser = useCallback(() => dispatch({ type: 'PREV_USER' }), []);
-
-  const handleNextPost = useCallback(() => dispatch({ type: 'NEXT_POST' }), []);
-
-  const handlePrevPost = useCallback(() => dispatch({ type: 'PREV_POST' }), []);
 
   const handleFocusReport = useCallback((reportId: string) => {
     dispatch({ type: 'FOCUS_REPORT', reportId });
@@ -584,9 +580,17 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     }
   }, [state.openedUserId, state.focusedUserId, state.activeTab, state.users, selectableUsers]);
 
-  const isClassifiedTab = state.activeTab === 'classifiedPosts';
   const isPostsTab = state.activeTab === 'posts' || isClassifiedTab;
   const reading = fullscreen && isClassifiedTab && !!focusedPost && !openedUser;
+  const unloadedPosts = Math.min(state.unloadedCounts.classifiedPosts ?? 0, Math.max(0, REVIEW_QUEUE_LIMIT - posts.length));
+  const navigatePost = async (step: 1 | -1) => {
+    const wouldWrap = step === 1 ? postIndex === posts.length - 1 : postIndex === 0;
+    const loadFirst = reading && wouldWrap && unloadedPosts > 0;
+    if (loadFirst && !await handleLoadRemaining()) return;
+    dispatch({ type: 'MOVE_POST', step, fromClassifiedPost: loadFirst ? focusedPost._id : undefined });
+  };
+  const handleNextPost = () => void navigatePost(1);
+  const handlePrevPost = () => void navigatePost(-1);
   const exitFullscreen = useCallback(() => setFullscreen(false), []);
   useEffect(() => {
     if (!reading) {
@@ -686,7 +690,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           dispatch={dispatch}
         />
       )}
-      {showMobileDetail && (
+      {showMobileDetail && !reading && (
         <div className={classes.mobileBackBar} onClick={handleMobileBack}>
           <ArrowBackIcon className={classes.mobileBackIcon} />
           Back to queue
@@ -754,7 +758,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               <div className={classes.inboxListContainer}>
                 <ModerationInboxList
                   userGroups={filteredGroups}
-                  posts={state.activeTab === 'classifiedPosts' ? state.classifiedPosts : state.posts}
+                  posts={posts}
                   curationPosts={state.curationPosts}
                   teamInboxThreads={state.teamInboxThreads}
                   doneTeamInboxThreads={state.showDoneTeamInboxThreads ? state.doneTeamInboxThreads : null}
@@ -789,6 +793,9 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             <ModerationPostSidebar
               post={focusedPost}
               fullscreen={reading}
+              postsRemaining={posts.length - postIndex - 1 + unloadedPosts}
+              onNextPost={handleNextPost}
+              onPrevPost={handlePrevPost}
               onToggleFullscreen={isClassifiedTab ? () => setFullscreen(!reading) : undefined}
               currentUser={currentUser}
               dispatch={dispatch}
