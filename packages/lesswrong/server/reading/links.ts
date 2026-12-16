@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { LinksItem } from "@/lib/researchApi";
+import type { LinksItem } from "@/lib/jsonApi";
 import { getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { parseDocumentUrl, type SearchIdentifier } from "@/lib/routeChecks/documentUrl";
 import { executePromiseQueue } from "@/lib/utils/asyncUtils";

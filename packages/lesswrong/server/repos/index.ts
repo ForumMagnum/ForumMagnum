@@ -6,6 +6,7 @@ import CollectionsRepo from "./CollectionsRepo";
 import ClientIdsRepo from "./ClientIdsRepo";
 import CommentsRepo from "./CommentsRepo";
 import CommentEmbeddingsRepo from "./CommentEmbeddingsRepo";
+import ContentEmbeddingsRepo from "./ContentEmbeddingsRepo";
 import ConversationsRepo from "./ConversationsRepo";
 import CurationEmailsRepo from "./CurationEmailsRepo";
 import DatabaseMetadataRepo from "./DatabaseMetadataRepo";
@@ -30,7 +31,6 @@ import ResearchConversationEventsRepo from "./ResearchConversationEventsRepo";
 import ResearchDocumentsRepo from "./ResearchDocumentsRepo";
 import ReviewWinnersRepo from "./ReviewWinnersRepo";
 import ReviewWinnerArtsRepo from "./ReviewWinnerArtsRepo";
-import ResearchEmbeddingsRepo from "./ResearchEmbeddingsRepo";
 import RevisionsRepo from "./RevisionsRepo";
 import SequencesRepo from "./SequencesRepo";
 import SideCommentCachesRepo from "./SideCommentCachesRepo";
@@ -60,6 +60,7 @@ const allRepos = {
   collections: CollectionsRepo,
   comments: CommentsRepo,
   commentEmbeddings: CommentEmbeddingsRepo,
+  contentEmbeddings: ContentEmbeddingsRepo,
   conversations: ConversationsRepo,
   curationEmails: CurationEmailsRepo,
   databaseMetadata: DatabaseMetadataRepo,
@@ -84,7 +85,6 @@ const allRepos = {
   researchDocuments: ResearchDocumentsRepo,
   reviewWinnerArts: ReviewWinnerArtsRepo,
   reviewWinners: ReviewWinnersRepo,
-  researchEmbeddings: ResearchEmbeddingsRepo,
   revisions: RevisionsRepo,
   sequences: SequencesRepo,
   sideComments: SideCommentCachesRepo,

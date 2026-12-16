@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { validDocumentFields, type FetchItem } from "@/lib/researchApi";
+import { validDocumentFields, type FetchItem } from "@/lib/jsonApi";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { htmlToMarkdown } from "@/server/editor/conversionUtils";
 import { getRevisionMarkdown } from "@/server/editor/revisionMarkdown";

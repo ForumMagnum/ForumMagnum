@@ -1,4 +1,4 @@
-import type { FetchItem } from "@/lib/researchApi";
+import type { FetchItem } from "@/lib/jsonApi";
 import { getDenormalizedEditableResolver } from "@/lib/editor/make_editable";
 import { getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { parseDocumentUrl, type SearchIdentifier } from "@/lib/routeChecks/documentUrl";

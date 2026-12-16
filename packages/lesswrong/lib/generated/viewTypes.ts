@@ -15,6 +15,7 @@ type CollectionsViewName = never
 type CommentEmbeddingsViewName = never
 type CommentModeratorActionsViewName = "activeCommentModeratorActions";
 type CommentsViewName = "afPostCommentsTop"|"afRecentDiscussionThread"|"afSubmissions"|"alignmentSuggestedComments"|"allCommentsDeleted"|"allRecentComments"|"answersAndReplies"|"commentReplies"|"debateResponses"|"defaultModeratorResponses"|"draftComments"|"legacyIdComment"|"llmReplies"|"moderatorComments"|"nominations2018"|"nominations2019"|"postCommentsBest"|"postCommentsDeleted"|"postCommentsMagic"|"postCommentsNew"|"postCommentsOld"|"postCommentsRecentReplies"|"postCommentsTop"|"postLWComments"|"postsItemComments"|"profileComments"|"profileRecentComments"|"questionAnswers"|"recentComments"|"recentDebateResponses"|"recentDiscussionThread"|"rejected"|"repliesToAnswer"|"repliesToCommentThread"|"repliesToCommentThreadIncludingRoot"|"reviews"|"reviews2018"|"reviews2019"|"rss"|"shortform"|"shortformFrontpage"|"shortformLatestChildren"|"sunshineNewCommentsList"|"sunshineNewUsersComments"|"tagDiscussionComments"|"topShortform";
+type ContentEmbeddingsViewName = never
 type ConversationsViewName = "moderatorConversations"|"teamInboxAwaitingReply"|"teamInboxDone"|"userConversations"|"userConversationsAll"|"userGroupUntitledConversations";
 type CronHistoriesViewName = never
 type CurationEmailsViewName = never
@@ -81,7 +82,6 @@ type ReportsViewName = "adminClaimedReports"|"allReports"|"claimedReports"|"clos
 type ResearchConversationEventsViewName = never
 type ResearchConversationsViewName = "byProject"|"byProjectArchived";
 type ResearchDocumentsViewName = "byProject"|"byProjectArchived";
-type ResearchEmbeddingsViewName = never
 type ResearchEnvironmentsViewName = "byProject"|"byProjectArchived";
 type ResearchProjectsViewName = never
 type ResearchSandboxSessionsViewName = never
@@ -130,6 +130,7 @@ interface ViewTermsByCollectionName {
   CommentEmbeddings: ViewTermsBase
   CommentModeratorActions: CommentModeratorActionsViewTerms
   Comments: CommentsViewTerms
+  ContentEmbeddings: ViewTermsBase
   Conversations: ConversationsViewTerms
   CronHistories: ViewTermsBase
   CurationEmails: ViewTermsBase
@@ -196,7 +197,6 @@ interface ViewTermsByCollectionName {
   ResearchConversationEvents: ViewTermsBase
   ResearchConversations: ResearchConversationsViewTerms
   ResearchDocuments: ResearchDocumentsViewTerms
-  ResearchEmbeddings: ViewTermsBase
   ResearchEnvironments: ResearchEnvironmentsViewTerms
   ResearchProjects: ViewTermsBase
   ResearchSandboxSessions: ViewTermsBase

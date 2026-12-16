@@ -10695,6 +10695,7 @@ interface CreateInputsByCollectionName {
   CkEditorUserSessions: never;
   ClientIds: never;
   CommentEmbeddings: never;
+  ContentEmbeddings: never;
   CronHistories: never;
   CurationEmails: never;
   DatabaseMetadata: never;
@@ -10744,7 +10745,6 @@ interface CreateInputsByCollectionName {
   RecommendationsCaches: never;
   ResearchConversationEvents: never;
   ResearchConversations: never;
-  ResearchEmbeddings: never;
   ResearchEnvironments: never;
   ResearchSandboxSessions: never;
   ReviewVotes: never;
@@ -10810,6 +10810,7 @@ interface UpdateInputsByCollectionName {
   CkEditorUserSessions: never;
   ClientIds: never;
   CommentEmbeddings: never;
+  ContentEmbeddings: never;
   CronHistories: never;
   CurationEmails: never;
   DatabaseMetadata: never;
@@ -10859,7 +10860,6 @@ interface UpdateInputsByCollectionName {
   ReadStatuses: never;
   RecommendationsCaches: never;
   ResearchConversationEvents: never;
-  ResearchEmbeddings: never;
   ResearchSandboxSessions: never;
   ReviewVotes: never;
   ReviewWinnerArts: never;

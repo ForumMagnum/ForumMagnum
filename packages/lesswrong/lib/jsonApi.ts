@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const agentNameSchema = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,63}$/);
-export const researchBatchSchema = z.array(z.unknown()).min(1).max(50);
+export const batchSchema = z.array(z.unknown()).min(1).max(50);
 
 const reference = z.string().trim().min(1).max(2048);
 const sharedFields = ["ref", "url", "title", "revision"] as const;

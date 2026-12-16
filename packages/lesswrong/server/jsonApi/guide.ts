@@ -1,11 +1,11 @@
 import { isProduction } from "@/lib/executionEnvironment";
 
-export function researchApiEnabled() {
-  return !isProduction || process.env.ENABLE_RESEARCH_API === "true";
+export function jsonApiEnabled() {
+  return !isProduction || process.env.ENABLE_JSON_API === "true";
 }
 
-export function researchGuide(origin: string) {
-  if (!researchApiEnabled()) return "";
+export function jsonApiGuide(origin: string) {
+  if (!jsonApiEnabled()) return "";
   return `
 Search and read with JSON
 =========================

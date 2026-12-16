@@ -63,7 +63,7 @@ export async function handleAnalyticsEventWriteRequest(events: AnyBecauseTodo, c
   const serverTime = new Date();
   
   const clientEvents = events.filter((event: {type: unknown}) =>
-    typeof event.type === "string" && event.type !== "researchApiCall" && event.type !== "mcpStage");
+    typeof event.type === "string" && event.type !== "jsonApiCall" && event.type !== "mcpStage");
   if (!clientEvents.length) return true;
   const augmentedEvents = clientEvents.map((event: AnyBecauseTodo) => {
     const eventTime = new Date(event.timestamp);

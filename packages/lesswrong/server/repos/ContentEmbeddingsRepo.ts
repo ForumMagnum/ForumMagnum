@@ -1,14 +1,14 @@
 import { randomId } from "@/lib/random";
 import type { WritingPopulation } from "@/lib/search/searchFilters";
 import { postStatuses } from "@/lib/collections/posts/constants";
-import { researchVectorSize } from "@/lib/collections/researchEmbeddings/newSchema";
-import ResearchEmbeddings from "@/server/collections/researchEmbeddings/collection";
+import { contentEmbeddingDimensions } from "@/lib/collections/contentEmbeddings/newSchema";
+import ContentEmbeddings from "@/server/collections/contentEmbeddings/collection";
 import AbstractRepo from "./AbstractRepo";
 import { getViewableTagsSelector, postHasTagSql } from "./helpers";
 
 const searchTimeoutMs = 3000;
 
-interface ResearchReplacement {
+interface EmbeddingReplacement {
   id: string
   revision: string
   hash: string
@@ -22,9 +22,9 @@ interface VectorMatch {
   distance: number
 }
 
-export type ResearchSourceType = "post" | "comment";
+export type EmbeddingSourceType = "post" | "comment";
 
-export interface ResearchSource {
+export interface EmbeddingSource {
   id: string
   revision: string
   html: string | null
@@ -113,7 +113,7 @@ function nearestInPrefix(input: WritingPopulation) {
   return `
     WITH chunks AS (
       SELECT e."sourceRef" AS ref, e."revisionId" AS revision, e.chunk, e.embedding <=> $(vector)::vector AS distance
-      FROM "ResearchEmbeddings" e
+      FROM "ContentEmbeddings" e
       WHERE e.model = $(model) AND e.embedding IS NOT NULL ${restrictType}
       ORDER BY distance, ref, chunk LIMIT $(chunkLimit)
     ), best AS (
@@ -137,7 +137,7 @@ function nearestSources(input: WritingPopulation) {
   return `
     WITH ${taggedPosts} eligible AS (${population}), best AS (
       SELECT DISTINCT ON (d.ref) d.ref, d.revision, e.chunk, e.embedding <=> $(vector)::vector AS distance
-      FROM eligible d JOIN "ResearchEmbeddings" e ON e."sourceRef" = d.ref AND e."revisionId" = d.revision
+      FROM eligible d JOIN "ContentEmbeddings" e ON e."sourceRef" = d.ref AND e."revisionId" = d.revision
       WHERE e.model = $(model) AND e.embedding IS NOT NULL
       ORDER BY d.ref, distance, e.chunk
     )
@@ -146,35 +146,35 @@ function nearestSources(input: WritingPopulation) {
 }
 
 function vectorValue(vector: number[]) {
-  if (vector.length !== researchVectorSize || !vector.every(Number.isFinite) || !vector.some(Boolean)) {
-    throw new Error("Invalid research embedding");
+  if (vector.length !== contentEmbeddingDimensions || !vector.every(Number.isFinite) || !vector.some(Boolean)) {
+    throw new Error("Invalid content embedding");
   }
   return JSON.stringify(vector);
 }
 
-class ResearchEmbeddingsRepo extends AbstractRepo<"ResearchEmbeddings"> {
+class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddings"> {
   constructor() {
-    super(ResearchEmbeddings);
+    super(ContentEmbeddings);
   }
 
   async sourceVector(ref: string, revision: string, model: string) {
     const {embedding} = await this.getRawDb().one<{embedding: number[] | null}>(`
       SELECT AVG(embedding) AS embedding
-      FROM "ResearchEmbeddings"
+      FROM "ContentEmbeddings"
       WHERE "sourceRef" = $(ref) AND "revisionId" = $(revision) AND model = $(model)
     `, {ref, revision, model});
     return embedding?.some(Boolean) ? embedding : null;
   }
 
-  async pending(kind: ResearchSourceType, model: string, scope: {ids: string[]} | {after: string, limit: number}) {
+  async pending(kind: EmbeddingSourceType, model: string, scope: {ids: string[]} | {after: string, limit: number}) {
     const alias = kind === "post" ? "p" : "c";
     const contents = kind === "post" ? 'r.html' : "c.contents->>'html'";
     const filter = "ids" in scope ? `${alias}._id = ANY($(ids)::text[])` : `${alias}._id > $(after)`;
-    return this.getRawDb().any<ResearchSource>(`
+    return this.getRawDb().any<EmbeddingSource>(`
       SELECT ${alias}._id AS id, ${alias}.contents_latest AS revision, ${contents} AS html,
         CASE WHEN e.model = $(model) THEN e."inputHash" END AS "previousHash"
       FROM ${indexTables[kind]}
-      LEFT JOIN "ResearchEmbeddings" e ON e."sourceRef" = '${kind}:' || ${alias}._id AND e.chunk = 0
+      LEFT JOIN "ContentEmbeddings" e ON e."sourceRef" = '${kind}:' || ${alias}._id AND e.chunk = 0
       WHERE ${submitted[kind]} AND ${filter} AND ${alias}.contents_latest IS NOT NULL
         AND (e."revisionId" IS DISTINCT FROM ${alias}.contents_latest OR e.model IS DISTINCT FROM $(model))
       ORDER BY ${alias}._id
@@ -182,7 +182,7 @@ class ResearchEmbeddingsRepo extends AbstractRepo<"ResearchEmbeddings"> {
     `, {model, ...scope, limit: "ids" in scope ? scope.ids.length : scope.limit});
   }
 
-  async replace(kind: ResearchSourceType, model: string, documents: ResearchReplacement[]) {
+  async replace(kind: EmbeddingSourceType, model: string, documents: EmbeddingReplacement[]) {
     if (!documents.length) return 0;
     const alias = kind === "post" ? "p" : "c";
     const byId = new Map(documents.map(doc => [doc.id, doc]));
@@ -201,11 +201,11 @@ class ResearchEmbeddingsRepo extends AbstractRepo<"ResearchEmbeddings"> {
       let reused = 0;
       for (const {id} of current) {
         const doc = byId.get(id);
-        if (!doc) throw new Error("Unexpected research source");
+        if (!doc) throw new Error("Unexpected embedding source");
         const ref = `${kind}:${id}`;
         if (doc.vectors === "reuse") {
           const updated = await tx.result(`
-            UPDATE "ResearchEmbeddings" SET "revisionId" = $(revision)
+            UPDATE "ContentEmbeddings" SET "revisionId" = $(revision)
             WHERE "sourceRef" = $(ref) AND model = $(model) AND "inputHash" = $(hash)
           `, {ref, model, revision: doc.revision, hash: doc.hash});
           if (updated.rowCount) reused++;
@@ -218,9 +218,9 @@ class ResearchEmbeddingsRepo extends AbstractRepo<"ResearchEmbeddings"> {
         }
       }
       if (rows.length) {
-        await tx.none('DELETE FROM "ResearchEmbeddings" WHERE "sourceRef" = ANY($(refs)::text[])', {refs});
+        await tx.none('DELETE FROM "ContentEmbeddings" WHERE "sourceRef" = ANY($(refs)::text[])', {refs});
         await tx.none(`
-          INSERT INTO "ResearchEmbeddings" (_id, "sourceRef", "revisionId", model, "inputHash", chunk, embedding)
+          INSERT INTO "ContentEmbeddings" (_id, "sourceRef", "revisionId", model, "inputHash", chunk, embedding)
           SELECT id, ref, revision, $(model), hash, chunk, value::vector
           FROM unnest($(ids)::text[], $(refs)::text[], $(revisions)::text[], $(hashes)::text[],
             $(chunks)::integer[], $(values)::text[]) AS v(id, ref, revision, hash, chunk, value)
@@ -261,4 +261,4 @@ class ResearchEmbeddingsRepo extends AbstractRepo<"ResearchEmbeddings"> {
   }
 }
 
-export default ResearchEmbeddingsRepo;
+export default ContentEmbeddingsRepo;

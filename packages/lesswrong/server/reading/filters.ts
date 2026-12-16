@@ -1,4 +1,4 @@
-import type { SearchItem } from "@/lib/researchApi";
+import type { SearchItem } from "@/lib/jsonApi";
 import type { SearchFilterParams, WritingPopulation } from "@/lib/search/searchFilters";
 import { getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { parseDocumentUrl } from "@/lib/routeChecks/documentUrl";

@@ -22,6 +22,7 @@ import { default as Collections } from '../collections/collections/newSchema';
 import { default as CommentEmbeddings } from '../collections/commentEmbeddings/newSchema';
 import { default as CommentModeratorActions } from '../collections/commentModeratorActions/newSchema';
 import { default as Comments } from '../collections/comments/newSchema';
+import { default as ContentEmbeddings } from '../collections/contentEmbeddings/newSchema';
 import { default as Conversations } from '../collections/conversations/newSchema';
 import { default as CronHistories } from '../collections/cronHistories/newSchema';
 import { default as CurationEmails } from '../collections/curationEmails/newSchema';
@@ -85,7 +86,6 @@ import { default as RejectionAppeals } from '../collections/rejectionAppeals/new
 import { default as ResearchConversationEvents } from '../collections/researchConversationEvents/newSchema';
 import { default as ResearchConversations } from '../collections/researchConversations/newSchema';
 import { default as ResearchDocuments } from '../collections/researchDocuments/newSchema';
-import { default as ResearchEmbeddings } from '../collections/researchEmbeddings/newSchema';
 import { default as ResearchEnvironments } from '../collections/researchEnvironments/newSchema';
 import { default as ResearchProjects } from '../collections/researchProjects/newSchema';
 import { default as ResearchSandboxSessions } from '../collections/researchSandboxSessions/newSchema';
@@ -130,14 +130,14 @@ if (isAnyTest || bundleIsCodegen) {
 
 export const allSchemas = {
   AiDigestIssueGenerations, AiDigestIssues, AiDigestItemClicks, AiDigestSchedules, ArbitalCaches, ArbitalTagContentRels, AutomatedContentEvaluations, Bans, Bookmarks, Books,
-  Chapters, CkEditorUserSessions, ClientIds, Collections, CommentEmbeddings, CommentModeratorActions, Comments, Conversations, CronHistories, CurationEmails,
+  Chapters, CkEditorUserSessions, ClientIds, Collections, CommentEmbeddings, CommentModeratorActions, Comments, ContentEmbeddings, Conversations, CronHistories, CurationEmails,
   CurationNotices, DatabaseMetadata, DebouncerEvents, DialogueChecks, DialogueMatchPreferences, ElicitQuestionPredictions, ElicitQuestions, EmailTokens, FieldChanges, GoogleServiceAccountSessions,
   HomePageDesigns, IframeWidgetSrcdocs, Images, JargonTerms, LWEvents, LegacyData, LinkPreviewCaches, LlmConversations, LlmMessages, LlmRunTranscriptEntries,
   LlmRuns, Localgroups, LoginTokens, MailgunValidations, ManifoldProbabilitiesCaches, Messages, Migrations, ModerationTemplates, ModeratorActions, MultiDocuments,
   NarrationEpisodeChapters, NarrationEpisodeLegacyGuids, NarrationEpisodes, NarrationImageDescriptions, NarrationRecordingAlignments, NarrationRecordings, NarrationScripts, NarrationSegmentAudios, NarrationSegments, Notifications,
   OAuthAccessTokens, OAuthAuthorizationCodes, OAuthClients, PetrovDayActions, PetrovDayLaunchs, PodcastEpisodes, Podcasts, PostEmbeddings, PostPreviews, PostRecommendations,
   PostRelations, PostSummaries, PostViewTimes, PostViews, Posts, RSSFeeds, ReadStatuses, RecommendationsCaches, RejectionAppeals, Reports,
-  ResearchConversationEvents, ResearchConversations, ResearchDocuments, ResearchEmbeddings, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents,
+  ResearchConversationEvents, ResearchConversations, ResearchDocuments, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents,
   Revisions, SandboxBaselineSnapshots, Sequences, Sessions, SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels,
   Tags, Tweets, TypingIndicators, TypoSuggestions, UltraFeedEvents, UserActivities,
   UserMostValuablePosts, UserRateLimits, UserTagRels, Users, Votes, YjsDocuments, ...testSchemas,

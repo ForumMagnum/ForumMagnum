@@ -1,49 +1,19 @@
-import { randomUUID } from "node:crypto";
-import type { NextRequest } from "next/server";
 import { z } from "zod";
 import type { ForumTypeString } from "@/lib/instanceSettings";
 import {
-  agentNameSchema, commentsItemSchema, fetchItemSchema, linksItemSchema, researchBatchSchema, searchItemSchema, searchMode,
-} from "@/lib/researchApi";
+  agentNameSchema, commentsItemSchema, fetchItemSchema, linksItemSchema, searchItemSchema, searchMode,
+} from "@/lib/jsonApi";
 import { executePromiseQueue } from "@/lib/utils/asyncUtils";
 import { serverCaptureEvent } from "@/server/analytics/serverAnalyticsWriter";
 import { asyncLocalStorage, type BackendWork } from "@/server/perfMetrics";
-import { getUserFromReq } from "@/server/vulcan-lib/apollo-server/getUserFromReq";
-import { getForumTypeFromRequestData } from "@/server/utils/requestUtil";
 import { getComments } from "./comments";
 import { createReadingContext, type ReadingContext } from "./documents";
 import { fetchDocument } from "./fetch";
-import { researchApiEnabled } from "./guide";
 import { getLinks } from "./links";
 import { searchDocuments } from "./search";
 
-const batchLimit = 256 * 1024;
 const responseLimit = 3 * 1024 * 1024;
 const keyedItem = z.object({key: z.string().max(128)});
-
-export async function readResearchJson(req: Request): Promise<unknown> {
-  if (!req.body || Number(req.headers.get("content-length")) > batchLimit) return null;
-  const reader = req.body.getReader();
-  let size = 0;
-  const chunks: Uint8Array[] = [];
-  try {
-    for (;;) {
-      const {value, done} = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > batchLimit) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    return null;
-  } finally {
-    reader.releaseLock();
-  }
-}
 
 interface BatchOptions {
   forumType: ForumTypeString
@@ -88,14 +58,14 @@ function operation<T extends {key?: string}>(
   return {schema, execute};
 }
 
-const operations = {
+export const operations = {
   search: operation(searchItemSchema, searchDocuments, searchMode),
   fetch: operation(fetchItemSchema, fetchDocument),
   get_comments: operation(commentsItemSchema, getComments),
   get_links: operation(linksItemSchema, getLinks),
 };
 
-type Operation = keyof typeof operations;
+export type Operation = keyof typeof operations;
 
 async function runItem(raw: unknown, name: Operation, batch: Batch, requestId: string): Promise<Outcome> {
   try {
@@ -103,14 +73,14 @@ async function runItem(raw: unknown, name: Operation, batch: Batch, requestId: s
   } catch (error) {
     const reason = error instanceof Error ? error.name : "UnknownError";
     // eslint-disable-next-line no-console
-    console.error("Research request failed", {requestId, operation: name, reason});
+    console.error("JSON API request failed", {requestId, operation: name, reason});
     const timeout = asyncLocalStorage.getStore()?.signal?.aborted || reason === "TimeoutError" ||
       (error instanceof Error && "code" in error && error.code === "57014");
     return {status: timeout ? "timeout" : "error", retryable: true};
   }
 }
 
-function jsonSize(value: unknown) {
+export function jsonSize(value: unknown) {
   return Buffer.byteLength(JSON.stringify(value));
 }
 
@@ -144,7 +114,7 @@ async function executeBatch(name: Operation, items: unknown[], options: BatchOpt
     return output;
   }), 5);
   const {forumType, transport, agent, requestId, userId, clientId, retryAttempt} = options;
-  serverCaptureEvent("researchApiCall", {
+  serverCaptureEvent("jsonApiCall", {
     forumType, transport, agent, requestId, userId: userId ?? null, clientId,
     runId: agentNameSchema.safeParse(options.runId).data, retryAttempt,
     operation: name, modes: batch.modes, elapsedMs: Date.now() - started, backendWork,
@@ -155,7 +125,7 @@ async function executeBatch(name: Operation, items: unknown[], options: BatchOpt
   return results;
 }
 
-export async function runResearchBatch(name: Operation, items: unknown[], options: BatchOptions) {
+export async function runBatch(name: Operation, items: unknown[], options: BatchOptions) {
   const backendWork = {
     sql: {calls: 0, ms: 0}, vector: {calls: 0, ms: 0},
     elastic: {calls: 0, ms: 0}, embedding: {calls: 0, ms: 0},
@@ -173,41 +143,4 @@ export async function runResearchBatch(name: Operation, items: unknown[], option
     clearTimeout(timer);
     options.signal?.removeEventListener("abort", abort);
   }
-}
-
-export async function researchRequest(req: NextRequest, name: Operation) {
-  if (!researchApiEnabled()) return new Response(null, {status: 404});
-  const requestId = randomUUID();
-  const headers = {"X-Request-Id": requestId, "Cache-Control": "private, no-store"};
-  const forumType = getForumTypeFromRequestData(req.headers, undefined);
-  const agents = req.nextUrl.searchParams.getAll("agent");
-  const agent = agents.length === 1 ? agentNameSchema.safeParse(agents[0]).data : undefined;
-  if (agent && req.method === "GET") {
-    const schema = {
-      ...z.toJSONSchema(researchBatchSchema, {io: "input"}),
-      items: z.toJSONSchema(operations[name].schema, {io: "input"}),
-    };
-    serverCaptureEvent("researchApiCall", {
-      forumType, requestId, operation: "schema", schema: name, transport: "http", agent,
-      items: 1, completed: 1, outcomes: ["ok"], bytes: jsonSize(schema),
-    });
-    return Response.json(schema, {headers});
-  }
-  const items = agent ? researchBatchSchema.safeParse(await readResearchJson(req)).data : undefined;
-  if (!agent || !items) {
-    const error = agent ? "Expected a JSON array of 1–50 items up to 256 KiB" : "Supply one caller name, for example ?agent=atlas-review";
-    serverCaptureEvent("researchApiCall", {
-      forumType, requestId, operation: name, transport: "http", agent, userId: null,
-      items: 0, completed: 0, outcomes: [agent ? "invalid_batch" : "invalid_agent"], bytes: jsonSize({error}),
-    });
-    return Response.json({error}, {status: 400, headers});
-  }
-  const user = await getUserFromReq(req);
-  const attempt = req.headers.get("X-Retry-Attempt");
-  const results = await runResearchBatch(name, items, {
-    forumType, agent, requestId, signal: req.signal, transport: "http", userId: user?._id,
-    runId: req.headers.get("X-Run-Id") ?? undefined,
-    retryAttempt: attempt && /^[1-9]\d{0,5}$/.test(attempt) ? Number(attempt) : undefined,
-  });
-  return Response.json(results, {headers});
 }

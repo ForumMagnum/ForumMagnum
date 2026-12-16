@@ -1,8 +1,8 @@
+import { createHash } from "node:crypto";
 import chunk from "lodash/chunk";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 import { getEmbeddingsFromApi, VOYAGE_MODEL } from "@/server/voyage/client";
-import { fingerprint } from "@/server/reading/cursor";
-import ResearchEmbeddingsRepo, { type ResearchSource, type ResearchSourceType } from "@/server/repos/ResearchEmbeddingsRepo";
+import ContentEmbeddingsRepo, { type EmbeddingSource, type EmbeddingSourceType } from "@/server/repos/ContentEmbeddingsRepo";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 
 export function embeddingChunks(html: string | null | undefined) {
@@ -25,9 +25,9 @@ export function embeddingChunks(html: string | null | undefined) {
   return chunks;
 }
 
-function prepareSource(source: ResearchSource) {
+function prepareSource(source: EmbeddingSource) {
   const parts = embeddingChunks(source.html);
-  const hash = fingerprint(parts);
+  const hash = createHash("sha256").update(JSON.stringify(parts)).digest("base64url");
   return {id: source.id, revision: source.revision, hash, parts: hash === source.previousHash ? null : parts};
 }
 
@@ -45,7 +45,7 @@ async function embedParts(inputs: string[], backfill: boolean) {
   return vectors;
 }
 
-async function processSources(repo: ResearchEmbeddingsRepo, kind: ResearchSourceType, sources: ResearchSource[], mode: "preview" | "backfill" | "update") {
+async function processSources(repo: ContentEmbeddingsRepo, kind: EmbeddingSourceType, sources: EmbeddingSource[], mode: "preview" | "backfill" | "update") {
   const documents = sources.map(prepareSource);
   const inputs = documents.flatMap(doc => doc.parts ?? []);
   const totals = {
@@ -66,24 +66,24 @@ async function processSources(repo: ResearchEmbeddingsRepo, kind: ResearchSource
   return totals;
 }
 
-export async function indexResearchDocuments(kind: ResearchSourceType, ids: string[]) {
-  const repo = new ResearchEmbeddingsRepo();
+export async function embedDocuments(kind: EmbeddingSourceType, ids: string[]) {
+  const repo = new ContentEmbeddingsRepo();
   const sources = await repo.pending(kind, VOYAGE_MODEL, {ids});
   return processSources(repo, kind, sources, "update");
 }
 
-export function updateResearchEmbeddings(kind: ResearchSourceType, docs: Array<Pick<DbPost | DbComment, "_id" | "draft">>) {
-  if (process.env.ENABLE_RESEARCH_INDEXING !== "true") return;
+export function updateContentEmbeddings(kind: EmbeddingSourceType, docs: Array<Pick<DbPost | DbComment, "_id" | "draft">>) {
+  if (process.env.ENABLE_CONTENT_EMBEDDING_UPDATES !== "true") return;
   const ids = docs.filter(doc => !doc.draft).map(doc => doc._id);
-  if (ids.length) backgroundTask(indexResearchDocuments(kind, ids));
+  if (ids.length) backgroundTask(embedDocuments(kind, ids));
 }
 
-export async function backfillResearchEmbeddings(kind: ResearchSourceType, {dryRun = true, limit = Infinity, concurrency = 1} = {}) {
+export async function backfillContentEmbeddings(kind: EmbeddingSourceType, {dryRun = true, limit = Infinity, concurrency = 1} = {}) {
   if (kind !== "post" && kind !== "comment") throw new Error("Choose post or comment");
   if (typeof dryRun !== "boolean") throw new Error("Expected dryRun to be a boolean");
   if (limit !== Infinity && (!Number.isSafeInteger(limit) || limit < 1)) throw new Error("Expected a positive limit");
   if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error("Expected positive concurrency");
-  const repo = new ResearchEmbeddingsRepo();
+  const repo = new ContentEmbeddingsRepo();
   const batchSize = kind === "post" ? 64 : 256;
   const total = {documents: 0, chunks: 0, characters: 0, reused: 0, written: 0};
   let after = "";
@@ -103,7 +103,7 @@ export async function backfillResearchEmbeddings(kind: ResearchSourceType, {dryR
     }
     if (!dryRun && limit === Infinity) {
       // eslint-disable-next-line no-console
-      console.log("Research embeddings", kind, JSON.stringify(total));
+      console.log("Content embeddings", kind, JSON.stringify(total));
     }
     if (sources.length < size) break;
     after = sources[sources.length - 1].id;

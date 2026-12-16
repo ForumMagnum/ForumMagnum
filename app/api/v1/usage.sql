@@ -8,7 +8,7 @@ WITH calls AS (
          (event#>>'{backendWork,sql,ms}')::int AS sql_ms, (event#>>'{backendWork,vector,ms}')::int AS vector_ms,
          (event#>>'{backendWork,elastic,ms}')::int AS elastic_ms, (event#>>'{backendWork,embedding,ms}')::int AS embedding_ms
   FROM raw
-  WHERE event_type = 'researchApiCall' AND timestamp >= :'start_at'::timestamptz AND timestamp < :'end_at'::timestamptz
+  WHERE event_type = 'jsonApiCall' AND timestamp >= :'start_at'::timestamptz AND timestamp < :'end_at'::timestamptz
 )
 SELECT environment, site, transport, label, verified_user, oauth_client, operation,
        CASE WHEN :'detail' IN ('run', 'request') THEN run END AS run_id,

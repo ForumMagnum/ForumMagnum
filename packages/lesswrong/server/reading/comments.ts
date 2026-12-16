@@ -1,6 +1,6 @@
 import orderBy from "lodash/orderBy";
 import { z } from "zod";
-import type { CommentsItem } from "@/lib/researchApi";
+import type { CommentsItem } from "@/lib/jsonApi";
 import { unflattenComments, type CommentTreeNode } from "@/lib/utils/unflatten";
 import { fingerprint, makeCursor, readCursor } from "./cursor";
 import {

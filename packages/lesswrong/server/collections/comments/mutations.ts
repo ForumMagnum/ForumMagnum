@@ -13,7 +13,7 @@ import { sendAlignmentSubmissionApprovalNotifications } from "@/server/callbacks
 import { getIdForNewDocument, createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, runInitialRevisionCallbacks, notifyUsersOfPingbackMentions } from "@/server/editor/make_editable_callbacks";
 import { logFieldChanges } from "@/server/fieldChanges";
 import { elasticSyncDocument } from "@/server/search/elastic/elasticCallbacks";
-import { updateResearchEmbeddings } from "@/server/search/researchEmbeddings";
+import { updateContentEmbeddings } from "@/server/contentEmbeddings";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { updateCommentEmbeddings } from "@/server/voyage/client";
 import { assertLlmMentionAllowed, assertSubmittedLlmMentionAllowed, startLlmReplyForComment } from "@/server/llmReplies/startLlmReplies";
@@ -183,7 +183,7 @@ export async function createComment({ data }: CreateCommentInput, context: Resol
   });
 
   if (!documentWithId.draft) {
-    updateResearchEmbeddings("comment", [documentWithId]);
+    updateContentEmbeddings("comment", [documentWithId]);
     backgroundTask(updateCommentEmbeddings(documentWithId._id, context.forumType));
     backgroundTask(applyQuickTakeAutoTags(documentWithId, context));
   }
@@ -271,7 +271,7 @@ export async function updateComment({ selector, data }: UpdateCommentInput, cont
   }
 
   if (!updatedDocument.draft) {
-    updateResearchEmbeddings("comment", [updatedDocument]);
+    updateContentEmbeddings("comment", [updatedDocument]);
     backgroundTask(updateCommentEmbeddings(updatedDocument._id, context.forumType));
   }
 

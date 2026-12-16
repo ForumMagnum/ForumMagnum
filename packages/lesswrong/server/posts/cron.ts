@@ -1,4 +1,4 @@
-import { updateResearchEmbeddings } from "@/server/search/researchEmbeddings";
+import { updateContentEmbeddings } from "@/server/contentEmbeddings";
 import { invalidatePostPageCache } from '../postPageCache/invalidatePostPageCache';
 import { Posts } from '../../server/collections/posts/collection';
 
@@ -14,7 +14,7 @@ export async function checkScheduledPosts() {
     const postsIds = postsToUpdate.map(post => post._id);
     await Posts.rawUpdateMany({_id: {$in: postsIds}}, {$set: {isFuture: false}}, {multi: true});
     await invalidatePostPageCache(postsIds);
-    updateResearchEmbeddings("post", postsToUpdate);
+    updateContentEmbeddings("post", postsToUpdate);
 
     // log the action
     console.log('// Scheduled posts approved:', postsIds); // eslint-disable-line

@@ -1,6 +1,6 @@
 import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD } from "@/lib/collections/helpers/sharedFieldConstants";
 
-export const researchVectorSize = 1024;
+export const contentEmbeddingDimensions = 1024;
 
 const schema = {
   _id: DEFAULT_ID_FIELD,
@@ -10,7 +10,7 @@ const schema = {
   revisionId: {database: {type: "VARCHAR(27)", nullable: false}},
   model: {database: {type: "TEXT", nullable: false}},
   chunk: {database: {type: "INTEGER", nullable: false}},
-  embedding: {database: {type: `VECTOR(${researchVectorSize})`, nullable: true}},
-} satisfies Record<string, CollectionFieldSpecification<"ResearchEmbeddings">>;
+  embedding: {database: {type: `VECTOR(${contentEmbeddingDimensions})`, nullable: true}},
+} satisfies Record<string, CollectionFieldSpecification<"ContentEmbeddings">>;
 
 export default schema;

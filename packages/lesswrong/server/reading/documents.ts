@@ -75,14 +75,14 @@ export async function publicTag(id: string, db: ResolverContext) {
   return tag;
 }
 
-export function researchReviewCutoff(db: ResolverContext) {
+export function hideUnreviewedCommentsSince(db: ResolverContext) {
   const date = hideUnreviewedAuthorCommentsSettings.get(db.forumType);
   return date && Number.isFinite(Date.parse(date)) ? date : null;
 }
 
 export function commentIsReadable(comment: CommentMetadata, db: ResolverContext) {
   return !comment.retracted && !comment.deletedPublic && !comment.spam && !!comment.postedAt &&
-    comment.postedAt <= new Date() && (!comment.authorIsUnreviewed || !!researchReviewCutoff(db)) &&
+    comment.postedAt <= new Date() && (!comment.authorIsUnreviewed || !!hideUnreviewedCommentsSince(db)) &&
     !commentIsNotPublicForAnyReason(comment, db.forumType);
 }
 

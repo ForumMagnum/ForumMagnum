@@ -307,6 +307,19 @@ interface DbComment extends DbObject {
   voteCount: number
 }
 
+type ContentEmbeddingsCollection = PgCollection<"ContentEmbeddings">;
+
+interface DbContentEmbedding extends DbObject {
+  __collectionName?: "ContentEmbeddings"
+  chunk: number
+  createdAt: Date
+  embedding: Array<number> | null
+  inputHash: string
+  model: string
+  revisionId: string
+  sourceRef: string
+}
+
 type ConversationsCollection = PgCollection<"Conversations">;
 
 interface DbConversation extends DbObject {
@@ -1433,19 +1446,6 @@ interface DbResearchDocument extends DbObject {
   sortOrder: number | null
   title: string | null
   userId: string
-}
-
-type ResearchEmbeddingsCollection = PgCollection<"ResearchEmbeddings">;
-
-interface DbResearchEmbedding extends DbObject {
-  __collectionName?: "ResearchEmbeddings"
-  chunk: number
-  createdAt: Date
-  embedding: Array<number> | null
-  inputHash: string
-  model: string
-  revisionId: string
-  sourceRef: string
 }
 
 type ResearchEnvironmentsCollection = PgCollection<"ResearchEnvironments">;
@@ -2591,6 +2591,7 @@ interface CollectionsByName {
   CommentEmbeddings: CommentEmbeddingsCollection
   CommentModeratorActions: CommentModeratorActionsCollection
   Comments: CommentsCollection
+  ContentEmbeddings: ContentEmbeddingsCollection
   Conversations: ConversationsCollection
   CronHistories: CronHistoriesCollection
   CurationEmails: CurationEmailsCollection
@@ -2657,7 +2658,6 @@ interface CollectionsByName {
   ResearchConversationEvents: ResearchConversationEventsCollection
   ResearchConversations: ResearchConversationsCollection
   ResearchDocuments: ResearchDocumentsCollection
-  ResearchEmbeddings: ResearchEmbeddingsCollection
   ResearchEnvironments: ResearchEnvironmentsCollection
   ResearchProjects: ResearchProjectsCollection
   ResearchSandboxSessions: ResearchSandboxSessionsCollection
@@ -2707,6 +2707,7 @@ interface ObjectsByCollectionName {
   CommentEmbeddings: DbCommentEmbedding
   CommentModeratorActions: DbCommentModeratorAction
   Comments: DbComment
+  ContentEmbeddings: DbContentEmbedding
   Conversations: DbConversation
   CronHistories: DbCronHistory
   CurationEmails: DbCurationEmail
@@ -2773,7 +2774,6 @@ interface ObjectsByCollectionName {
   ResearchConversationEvents: DbResearchConversationEvent
   ResearchConversations: DbResearchConversation
   ResearchDocuments: DbResearchDocument
-  ResearchEmbeddings: DbResearchEmbedding
   ResearchEnvironments: DbResearchEnvironment
   ResearchProjects: DbResearchProject
   ResearchSandboxSessions: DbResearchSandboxSession
@@ -2823,6 +2823,7 @@ interface ObjectsByTypeName {
   CommentEmbedding: DbCommentEmbedding
   CommentModeratorAction: DbCommentModeratorAction
   Comment: DbComment
+  ContentEmbedding: DbContentEmbedding
   Conversation: DbConversation
   CronHistory: DbCronHistory
   CurationEmail: DbCurationEmail
@@ -2889,7 +2890,6 @@ interface ObjectsByTypeName {
   ResearchConversationEvent: DbResearchConversationEvent
   ResearchConversation: DbResearchConversation
   ResearchDocument: DbResearchDocument
-  ResearchEmbedding: DbResearchEmbedding
   ResearchEnvironment: DbResearchEnvironment
   ResearchProject: DbResearchProject
   ResearchSandboxSession: DbResearchSandboxSession

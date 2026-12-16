@@ -3,18 +3,18 @@ import { getCache } from "@vercel/functions";
 import chunk from "lodash/chunk";
 import { z } from "zod";
 import type { WritingPopulation } from "@/lib/search/searchFilters";
-import { searchMode, type SearchItem } from "@/lib/researchApi";
+import { searchMode, type SearchItem } from "@/lib/jsonApi";
 import { measureBackend } from "@/server/perfMetrics";
 import { getSearchService } from "@/server/search/searchRequest";
 import type { KeywordCandidate } from "@/server/search/elastic/ElasticService";
 import type { DirectorySearch, KeywordSearch, WritingSearch } from "@/server/search/elastic/ElasticAdditiveRanking";
-import { embeddingChunks } from "@/server/search/researchEmbeddings";
+import { embeddingChunks } from "@/server/contentEmbeddings";
 import { getEmbeddingsFromApi, VOYAGE_MODEL } from "@/server/voyage/client";
 import { fingerprint, makeCursor, readCursor } from "./cursor";
 import { documentCounts, matchesFilters, resolveFilters } from "./filters";
 import { projectEntry, readDirectoryEntry } from "./directory";
 import { documentRevision, resolveDocument } from "./references";
-import { projectDocument, researchReviewCutoff, type PublicDocument, type ReadingContext } from "./documents";
+import { projectDocument, hideUnreviewedCommentsSince, type PublicDocument, type ReadingContext } from "./documents";
 
 // Elasticsearch returns the string "-Infinity" for missing scores on a descending double sort.
 const position = z.tuple([z.union([z.number(), z.literal("-Infinity")]).nullable(), z.string().max(512), z.string().max(256)]);
@@ -130,7 +130,7 @@ async function cacheCandidates(key: string, candidates: Candidates) {
 }
 
 async function nearestCandidates(input: WritingSearch, context: ReadingContext, seed: SearchSeed | null) {
-  const repo = context.db.repos.researchEmbeddings;
+  const repo = context.db.repos.contentEmbeddings;
   const text = input.query;
   let vector: {model: string, embeddings: number[]};
   if (text) {
@@ -205,7 +205,7 @@ export async function searchDocuments(item: SearchItem, context: ReadingContext)
   const sort = item.sort ?? (item.query || item.seedRef ? "relevance" : "newest");
   const population: WritingPopulation = {
     types: types.filter(type => type === "posts" || type === "comments"), filters: selection.filters,
-    hideUnreviewedSince: researchReviewCutoff(context.db),
+    hideUnreviewedSince: hideUnreviewedCommentsSince(context.db),
     karmaField: context.db.forumType === "AlignmentForum" ? "publicAfKarma" : "baseScore",
     karmaAbove: item.karmaAbove,
   };
@@ -236,7 +236,7 @@ export async function searchDocuments(item: SearchItem, context: ReadingContext)
   const cacheKey = fingerprint([key, scan]);
   const cached = cursor && await cachedCandidates(cacheKey);
   if (!seed || cached) {
-    const indexed = await context.db.ResearchEmbeddings.findOne({
+    const indexed = await context.db.ContentEmbeddings.findOne({
       model: VOYAGE_MODEL, embedding: {$ne: null}, ...(seed && {sourceRef: seed.ref, revisionId: seed.revision}),
     }, {}, {_id: 1});
     if (!indexed) return seed ? {status: "unavailable"}
@@ -261,6 +261,6 @@ export async function searchDocuments(item: SearchItem, context: ReadingContext)
   const hits = await Promise.all(page.map(hit => present(hit, item, context)));
   const nextCursor = end < ordered.length ? makeCursor(key, {offset: end, scan, prefix: prefixHash(ordered, end)}) : undefined;
   if (nextCursor && !cached) await cacheCandidates(cacheKey, semantic.candidates);
-  const incomplete = process.env.RESEARCH_EMBEDDINGS_READY !== "true" || semantic.incomplete || !!lexical?.incomplete;
+  const incomplete = process.env.CONTENT_EMBEDDINGS_READY !== "true" || semantic.incomplete || !!lexical?.incomplete;
   return {status: "ok", mode, coverage: "top_k", topK, hits, incomplete, nextCursor};
 }
