@@ -64,7 +64,7 @@ async function runBatch(page?: { afterId: string, size: number, dryRun: boolean 
         AND c.draft IS FALSE AND c."postedAt" <= NOW()
         AND c.deleted IS NOT TRUE AND c."deletedPublic" IS NOT TRUE
         AND c.rejected IS NOT TRUE AND c.spam IS NOT TRUE AND c.retracted IS NOT TRUE
-        AND (c."authorIsUnreviewed" IS NOT TRUE OR c."postedAt" <= $(hideSince))
+        ${hideSince ? `AND (c."authorIsUnreviewed" IS NOT TRUE OR c."postedAt" <= $(hideSince))` : ""}
         AND (c."postId" IS NOT NULL OR c."tagId" IS NOT NULL)
         AND (c."postId" IS NULL OR (
           p.status = $(approved) AND p.draft IS FALSE AND p."deletedDraft" IS NOT TRUE
@@ -81,7 +81,7 @@ async function runBatch(page?: { afterId: string, size: number, dryRun: boolean 
         SELECT _id, "editedAt", version, html, "originalContentsId"
         FROM "Revisions"
         WHERE "documentId" = b._id AND "collectionName" = 'Comments' AND "fieldName" = 'contents'
-          AND draft IS FALSE
+          AND draft IS NOT TRUE
         ORDER BY "editedAt" DESC FETCH FIRST ROW WITH TIES
       ) r
       JOIN "RevisionOriginalContents" o ON o._id = r."originalContentsId"
