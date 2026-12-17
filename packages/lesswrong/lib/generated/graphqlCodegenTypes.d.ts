@@ -3187,6 +3187,7 @@ type ModeratorActionType =
   | 'unreviewedMapLocationUpdate'
   | 'unreviewedPost'
   | 'unreviewedProfileImageUpdate'
+  | 'unreviewedSequence'
   | 'votingDisabled'
   | 'votingPatternWarningDelivered';
 
@@ -10049,6 +10050,7 @@ type SequenceSelector = {
   communitySequences?: InputMaybe<SequencesCommunitySequencesInput>;
   curatedSequences?: InputMaybe<SequencesCuratedSequencesInput>;
   default?: InputMaybe<SequenceDefaultViewInput>;
+  sunshineNewUsersSequences?: InputMaybe<SequencesSunshineNewUsersSequencesInput>;
   userProfile?: InputMaybe<SequencesUserProfileInput>;
   userProfileAll?: InputMaybe<SequencesUserProfileAllInput>;
   userProfilePrivate?: InputMaybe<SequencesUserProfilePrivateInput>;
@@ -10066,6 +10068,11 @@ type SequencesCommunitySequencesInput = {
 };
 
 type SequencesCuratedSequencesInput = {
+  sequenceIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type SequencesSunshineNewUsersSequencesInput = {
   sequenceIds?: InputMaybe<Array<Scalars['String']['input']>>;
   userId?: InputMaybe<Scalars['String']['input']>;
 };
@@ -16249,6 +16256,25 @@ type multiCommentModerationSidebarQueryQueryVariables = Exact<{
 
 
 type multiCommentModerationSidebarQueryQuery = multiCommentModerationSidebarQueryQuery_Query;
+
+type multiSequenceModerationSidebarQueryQuery_sequences_MultiSequenceOutput_results_Sequence = (
+  { __typename?: 'Sequence' }
+  & SunshineSequencesList
+);
+
+type multiSequenceModerationSidebarQueryQuery_sequences_MultiSequenceOutput = { __typename?: 'MultiSequenceOutput', totalCount: number | null, results: Array<multiSequenceModerationSidebarQueryQuery_sequences_MultiSequenceOutput_results_Sequence> };
+
+type multiSequenceModerationSidebarQueryQuery_Query = { __typename?: 'Query', sequences: multiSequenceModerationSidebarQueryQuery_sequences_MultiSequenceOutput | null };
+
+
+type multiSequenceModerationSidebarQueryQueryVariables = Exact<{
+  selector: InputMaybe<SequenceSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type multiSequenceModerationSidebarQueryQuery = multiSequenceModerationSidebarQueryQuery_Query;
 
 type multiSubscriptionuseNotifyMeQueryQuery_subscriptions_MultiSubscriptionOutput_results_Subscription = (
   { __typename?: 'Subscription' }
@@ -26349,6 +26375,17 @@ type SequencesEdit = (
   { __typename?: 'Sequence', contents: SequencesEdit_Sequence_contents_Revision | null }
   & SequencesPageFragment
 );
+
+type SunshineSequencesList_Sequence_contents_Revision = (
+  { __typename?: 'Revision' }
+  & RevisionDisplay
+);
+
+type SunshineSequencesList_Sequence_chapters_Chapter_posts_Post = { __typename?: 'Post', _id: string, title: string, slug: string };
+
+type SunshineSequencesList_Sequence_chapters_Chapter = { __typename?: 'Chapter', _id: string, title: string | null, posts: Array<SunshineSequencesList_Sequence_chapters_Chapter_posts_Post> };
+
+type SunshineSequencesList = { __typename?: 'Sequence', _id: string, title: string, createdAt: string, userId: string, hidden: boolean, hideFromAuthorPage: boolean, contents: SunshineSequencesList_Sequence_contents_Revision | null, chapters: Array<SunshineSequencesList_Sequence_chapters_Chapter> };
 
 type SplashArtCoordinates = { __typename?: 'SplashArtCoordinate', _id: string, reviewWinnerArtId: string | null, leftXPct: number, leftYPct: number, leftHeightPct: number, leftWidthPct: number, leftFlipped: boolean, middleXPct: number, middleYPct: number, middleHeightPct: number, middleWidthPct: number, middleFlipped: boolean, rightXPct: number, rightYPct: number, rightHeightPct: number, rightWidthPct: number, rightFlipped: boolean };
 

@@ -1,5 +1,6 @@
 import type { ApolloClient } from '@apollo/client';
 import { CollectionViewSet } from '../../../lib/views/collectionViewSet';
+import { viewFieldAllowAny } from '@/lib/utils/viewConstants';
 
 declare global {
   interface SequencesViewTerms extends ViewTermsBase {
@@ -117,10 +118,27 @@ function communitySequences(terms: SequencesViewTerms) {
   };
 }
 
+function sunshineNewUsersSequences(terms: SequencesViewTerms) {
+  return {
+    selector: {
+      userId: terms.userId,
+      isDeleted: false,
+      draft: false,
+      hidden: viewFieldAllowAny,
+    },
+    options: {
+      sort: {
+        createdAt: -1,
+      }
+    },
+  };
+}
+
 export const SequencesViews = new CollectionViewSet('Sequences', {
   userProfile,
   userProfilePrivate,
   userProfileAll,
+  sunshineNewUsersSequences,
   curatedSequences,
   communitySequences
 }, defaultView);

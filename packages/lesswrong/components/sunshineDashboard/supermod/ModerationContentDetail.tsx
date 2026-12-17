@@ -1,7 +1,7 @@
 import React, { useCallback, useRef } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import CommentsNode from '@/components/comments/CommentsNode';
-import { isMapPin, isPost, type ModerationContentItem } from './helpers';
+import { isMapPin, isPost, isSequence, type ModerationContentItem } from './helpers';
 import ForumIcon from '@/components/common/ForumIcon';
 import { Link } from '@/lib/reactRouterWrapper';
 import { postGetPageUrl } from '@/lib/collections/posts/helpers';
@@ -10,6 +10,7 @@ import ContentStyles from '@/components/common/ContentStyles';
 import { ContentItemBody } from '@/components/contents/ContentItemBody';
 import PostActionsButton from '@/components/dropdowns/posts/PostActionsButton';
 import { ModerationMapPinDetail } from './ModerationMapPin';
+import { ModerationSequenceDetail } from './ModerationSequence';
 import UsersName from '@/components/users/UsersName';
 import ModerationCommentPostContext from './ModerationCommentPostContext';
 
@@ -137,6 +138,14 @@ const ModerationContentDetail = ({
     return <div className={classes.root}>
       <div className={classes.contentWrapper} ref={contentWrapperRef}>
         <ModerationMapPinDetail item={item} />
+      </div>
+    </div>;
+  }
+
+  if (isSequence(item)) {
+    return <div className={classes.root}>
+      <div className={classes.contentWrapper} ref={contentWrapperRef}>
+        <ModerationSequenceDetail sequence={item} />
       </div>
     </div>;
   }

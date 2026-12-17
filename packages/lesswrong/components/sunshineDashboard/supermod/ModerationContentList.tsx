@@ -2,8 +2,9 @@ import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ModerationUserContentItem from './ModerationUserContentItem';
 import type { InboxAction } from './inboxReducer';
-import { isMapPin, type ModerationContentItem } from './helpers';
+import { isMapPin, isSequence, type ModerationContentItem } from './helpers';
 import { ModerationMapPinListItem } from './ModerationMapPin';
+import { ModerationSequenceListItem } from './ModerationSequence';
 
 const styles = defineStyles('ModerationContentList', (theme: ThemeType) => ({
   root: {
@@ -44,6 +45,32 @@ const styles = defineStyles('ModerationContentList', (theme: ThemeType) => ({
   },
 }));
 
+const ModerationContentListItem = ({ item, isFocused, isRunningLlmCheck, onOpen, onReject, appealStatus, dispatch }: {
+  item: ModerationContentItem;
+  isFocused: boolean;
+  isRunningLlmCheck: boolean;
+  onOpen: () => void;
+  onReject: () => void;
+  appealStatus?: RejectionAppealStatus;
+  dispatch: React.ActionDispatch<[action: InboxAction]>;
+}) => {
+  if (isMapPin(item)) {
+    return <ModerationMapPinListItem item={item} isFocused={isFocused} onOpen={onOpen} />;
+  }
+  if (isSequence(item)) {
+    return <ModerationSequenceListItem sequence={item} isFocused={isFocused} onOpen={onOpen} />;
+  }
+  return <ModerationUserContentItem
+    item={item}
+    isFocused={isFocused}
+    isRunningLlmCheck={isRunningLlmCheck}
+    onOpen={onOpen}
+    onReject={onReject}
+    appealStatus={appealStatus}
+    dispatch={dispatch}
+  />;
+};
+
 const ModerationContentList = ({
   items,
   title,
@@ -75,25 +102,16 @@ const ModerationContentList = ({
         </div>
       ) : (
         <div className={classes.list}>
-          {items.map((item, idx) => (
-            isMapPin(item)
-              ? <ModerationMapPinListItem
-                key={item._id}
-                item={item}
-                isFocused={item._id === focusedItemId}
-                onOpen={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx })}
-              />
-              : <ModerationUserContentItem
-                key={item._id}
-                item={item}
-                isFocused={item._id === focusedItemId}
-                isRunningLlmCheck={item._id === runningLlmCheckId}
-                onOpen={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx })}
-                onReject={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx, sidebarTab: 'reject' })}
-                appealStatus={appealStatusByContentId.get(item._id)}
-                dispatch={dispatch}
-              />
-          ))}
+          {items.map((item, idx) => <ModerationContentListItem
+            key={item._id}
+            item={item}
+            isFocused={item._id === focusedItemId}
+            isRunningLlmCheck={item._id === runningLlmCheckId}
+            onOpen={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx })}
+            onReject={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx, sidebarTab: 'reject' })}
+            appealStatus={appealStatusByContentId.get(item._id)}
+            dispatch={dispatch}
+          />)}
         </div>
       )}
     </div>

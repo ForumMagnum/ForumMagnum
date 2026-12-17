@@ -9,14 +9,14 @@ import { createModeratorAction, updateModeratorAction } from "../collections/mod
 import { createCommentModeratorAction } from "../collections/commentModeratorActions/mutations";
 import { backgroundTask } from "../utils/backgroundTask";
 
-export type ReasonReviewIsNeeded = "mapLocation" | "firstPost" | "firstComment" | "unreviewedPost" | "unreviewedComment" | "biography" | "profileImageId" | "newContent";
+export type ReasonReviewIsNeeded = "mapLocation" | "firstPost" | "firstComment" | "unreviewedPost" | "unreviewedComment" | "sequence" | "biography" | "profileImageId" | "newContent";
 
 async function createModeratorActionForReview(userId: string, reason: ReasonReviewIsNeeded, context: ResolverContext) {
   const moderatorActionType = REVIEW_REASON_TO_MODERATOR_ACTION[reason];
   await createModeratorAction({ data: { userId, type: moderatorActionType } }, context);
 }
 
-type ReviewCheckTrigger = 'newComment' | 'updatedComment' | 'publishedPost' | 'mapLocation' | 'biography' | 'profileImageId';
+type ReviewCheckTrigger = 'newComment' | 'updatedComment' | 'publishedPost' | 'publishedSequence' | 'mapLocation' | 'biography' | 'profileImageId';
 
 /** 
  * This function contains all logic for determining whether a given user needs review in the moderation sidebar.
@@ -33,6 +33,7 @@ export async function triggerReviewIfNeeded(userId: string, trigger: ReviewCheck
 
     switch (trigger) {
       case 'publishedPost':
+      case 'publishedSequence':
       case 'newComment':
       case 'updatedComment':
         return await createModeratorActionForReview(userId, 'newContent', context);
@@ -59,6 +60,8 @@ export async function triggerReviewIfNeeded(userId: string, trigger: ReviewCheck
       return await createModeratorActionForReview(userId, user.reviewedAt ? 'unreviewedComment' : 'firstComment', context);
     case 'publishedPost':
       return await createModeratorActionForReview(userId, user.reviewedAt ? 'unreviewedPost' : 'firstPost', context);
+    case 'publishedSequence':
+      return await createModeratorActionForReview(userId, 'sequence', context);
     case 'mapLocation':
     case 'biography':
     case 'profileImageId':

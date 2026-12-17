@@ -6,7 +6,7 @@ import type { InboxAction, UndoHistoryItem } from './inboxReducer';
 import { useUserContentPermissions } from './useUserContentPermissions';
 import { useRejectContent } from '@/components/hooks/useRejectContent';
 import { useModerationUserActions } from './useModerationUserActions';
-import { areAllContentPermissionsDisabled, canRejectContent, getModerationContentItems, isMapPin, isPost, type ContentItem } from './helpers';
+import { areAllContentPermissionsDisabled, canRejectContent, getModerationContentItems, isPost, isPostOrComment, type ContentItem } from './helpers';
 import { useMessages } from '@/components/common/withMessages';
 import { useRerunLlmCheck } from './useRerunLlmCheck';
 
@@ -67,6 +67,7 @@ const ModerationUserKeyboardHandler = ({
     updateUserWithNote,
     posts,
     comments,
+    sequences,
   } = useModerationUserActions({ selectedUser, currentUser, addToUndoQueue, dispatch });
 
   const {
@@ -78,13 +79,13 @@ const ModerationUserKeyboardHandler = ({
   } = useUserContentPermissions(selectedUser, dispatch);
   
   const allContent = useMemo(
-    () => selectedUser ? getModerationContentItems(selectedUser, posts, comments) : [],
-    [selectedUser, posts, comments],
+    () => selectedUser ? getModerationContentItems(selectedUser, posts, comments, sequences) : [],
+    [selectedUser, posts, comments, sequences],
   );
 
   const selectedContent = useMemo<ContentItem | undefined>(() => {
     const selectedItem = allContent[selectedContentIndex];
-    return selectedItem && !isMapPin(selectedItem) ? selectedItem : undefined;
+    return selectedItem && isPostOrComment(selectedItem) ? selectedItem : undefined;
   }, [allContent, selectedContentIndex]);
 
   const selectedContentId = selectedContent?._id ?? null;

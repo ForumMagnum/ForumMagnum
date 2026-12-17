@@ -4164,6 +4164,7 @@ enum ModeratorActionType {
   unreviewedFirstComment
   unreviewedPost
   unreviewedComment
+  unreviewedSequence
   snoozeExpired
   stricterCommentAutomodRateLimit
   stricterPostAutomodRateLimit
@@ -7159,6 +7160,11 @@ input SequencesUserProfileAllInput {
   userId: String
 }
 
+input SequencesSunshineNewUsersSequencesInput {
+  sequenceIds: [String!]
+  userId: String
+}
+
 input SequencesCuratedSequencesInput {
   sequenceIds: [String!]
   userId: String
@@ -7174,6 +7180,7 @@ input SequenceSelector {
   userProfile: SequencesUserProfileInput
   userProfilePrivate: SequencesUserProfilePrivateInput
   userProfileAll: SequencesUserProfileAllInput
+  sunshineNewUsersSequences: SequencesSunshineNewUsersSequencesInput
   curatedSequences: SequencesCuratedSequencesInput
   communitySequences: SequencesCommunitySequencesInput
 }

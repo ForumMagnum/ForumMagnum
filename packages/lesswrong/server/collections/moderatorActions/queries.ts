@@ -38,6 +38,7 @@ export const graphqlModeratorActionQueryTypeDefs = gql`
     unreviewedFirstComment
     unreviewedPost
     unreviewedComment
+    unreviewedSequence
     snoozeExpired
     stricterCommentAutomodRateLimit
     stricterPostAutomodRateLimit

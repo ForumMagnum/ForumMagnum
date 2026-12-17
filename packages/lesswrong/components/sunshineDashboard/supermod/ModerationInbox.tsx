@@ -616,7 +616,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const showMobileDetail = reading || !!state.openedUserId ||
     (mobileDetailOpen && hasFocusedDetailItem && !isUserTab(state.activeTab));
 
-  const { posts: userPosts, comments: userComments, loading: userContentLoading } = useModeratedUserContents(openedUser?._id ?? '');
+  const { posts: userPosts, comments: userComments, sequences: userSequences, loading: userContentLoading } = useModeratedUserContents(openedUser?._id ?? '');
   const openedUserInboxThreads = useMemo(
     () => allTeamInboxUsers.find(({ user }) => user._id === state.openedUserId)?.threads ?? [],
     [allTeamInboxUsers, state.openedUserId]
@@ -731,6 +731,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               user={openedUser}
               posts={userPosts}
               comments={userComments}
+              sequences={userSequences}
               focusedContentIndex={state.focusedContentIndex}
               runningLlmCheckId={state.runningLlmCheckId}
               contentLoading={userContentLoading}

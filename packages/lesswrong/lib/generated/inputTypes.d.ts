@@ -6610,6 +6610,11 @@ interface SequencesUserProfileAllInput {
   userId?: string | null;
 }
 
+interface SequencesSunshineNewUsersSequencesInput {
+  sequenceIds?: Array<string> | null;
+  userId?: string | null;
+}
+
 interface SequencesCuratedSequencesInput {
   sequenceIds?: Array<string> | null;
   userId?: string | null;
@@ -6625,6 +6630,7 @@ interface SequenceSelector {
   userProfile: SequencesUserProfileInput | null;
   userProfilePrivate: SequencesUserProfilePrivateInput | null;
   userProfileAll: SequencesUserProfileAllInput | null;
+  sunshineNewUsersSequences: SequencesSunshineNewUsersSequencesInput | null;
   curatedSequences: SequencesCuratedSequencesInput | null;
   communitySequences: SequencesCommunitySequencesInput | null;
 }
@@ -10341,6 +10347,7 @@ interface GraphQLTypeMap {
   SequencesUserProfileInput: SequencesUserProfileInput;
   SequencesUserProfilePrivateInput: SequencesUserProfilePrivateInput;
   SequencesUserProfileAllInput: SequencesUserProfileAllInput;
+  SequencesSunshineNewUsersSequencesInput: SequencesSunshineNewUsersSequencesInput;
   SequencesCuratedSequencesInput: SequencesCuratedSequencesInput;
   SequencesCommunitySequencesInput: SequencesCommunitySequencesInput;
   SequenceSelector: SequenceSelector;

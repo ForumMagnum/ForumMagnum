@@ -65,3 +65,26 @@ export const SequencesEdit = gql(`
     }
   }
 `)
+
+export const SunshineSequencesList = gql(`
+  fragment SunshineSequencesList on Sequence {
+    _id
+    title
+    createdAt
+    userId
+    hidden
+    hideFromAuthorPage
+    contents {
+      ...RevisionDisplay
+    }
+    chapters {
+      _id
+      title
+      posts {
+        _id
+        title
+        slug
+      }
+    }
+  }
+`)

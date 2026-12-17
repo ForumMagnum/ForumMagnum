@@ -31,6 +31,7 @@ export const UNREVIEWED_FIRST_POST = "unreviewedFirstPost";
 export const UNREVIEWED_FIRST_COMMENT = "unreviewedFirstComment";
 export const UNREVIEWED_POST = "unreviewedPost";
 export const UNREVIEWED_COMMENT = "unreviewedComment";
+export const UNREVIEWED_SEQUENCE = "unreviewedSequence";
 export const SNOOZE_EXPIRED = "snoozeExpired";
 export const STRICTER_COMMENT_AUTOMOD_RATE_LIMIT = "stricterCommentAutomodRateLimit";
 export const STRICTER_POST_AUTOMOD_RATE_LIMIT = "stricterPostAutomodRateLimit";
@@ -78,6 +79,7 @@ export const reviewTriggerModeratorActions = new TupleSet([
   UNREVIEWED_FIRST_COMMENT,
   UNREVIEWED_POST,
   UNREVIEWED_COMMENT,
+  UNREVIEWED_SEQUENCE,
   SNOOZE_EXPIRED,
   STRICTER_COMMENT_AUTOMOD_RATE_LIMIT,
   STRICTER_POST_AUTOMOD_RATE_LIMIT,
@@ -121,6 +123,7 @@ export const MODERATOR_ACTION_TYPES = {
   [UNREVIEWED_FIRST_COMMENT]: "Unreviewed first comment",
   [UNREVIEWED_POST]: "Unreviewed post",
   [UNREVIEWED_COMMENT]: "Unreviewed comment",
+  [UNREVIEWED_SEQUENCE]: "Unreviewed sequence",
   [SNOOZE_EXPIRED]: "Snooze expired",
   [STRICTER_COMMENT_AUTOMOD_RATE_LIMIT]: "Stricter comment automod rate limit",
   [STRICTER_POST_AUTOMOD_RATE_LIMIT]: "Stricter post automod rate limit",
@@ -145,5 +148,6 @@ export const REVIEW_REASON_TO_MODERATOR_ACTION = {
   firstComment: UNREVIEWED_FIRST_COMMENT,
   unreviewedPost: UNREVIEWED_POST,
   unreviewedComment: UNREVIEWED_COMMENT,
+  sequence: UNREVIEWED_SEQUENCE,
   newContent: SNOOZE_EXPIRED,
 } satisfies Record<ReasonReviewIsNeeded, DbModeratorAction['type']>;
