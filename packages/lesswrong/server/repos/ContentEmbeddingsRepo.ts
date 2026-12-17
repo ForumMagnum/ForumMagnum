@@ -141,11 +141,15 @@ function nearestSources(input: WritingPopulation) {
   `;
 }
 
-function vectorValue(vector: number[]) {
-  if (vector.length !== contentEmbeddingDimensions || !vector.every(Number.isFinite) || !vector.some(Boolean)) {
+export function checkedEmbedding(vector: number[] | undefined) {
+  if (!Array.isArray(vector) || vector.length !== contentEmbeddingDimensions || !vector.every(Number.isFinite) || !vector.some(Boolean)) {
     throw new Error("Invalid content embedding");
   }
-  return JSON.stringify(vector);
+  return vector;
+}
+
+function vectorValue(vector: number[]) {
+  return JSON.stringify(checkedEmbedding(vector));
 }
 
 class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddings"> {

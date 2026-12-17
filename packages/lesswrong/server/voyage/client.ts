@@ -16,7 +16,7 @@ type EmbeddingsResult = {
   model: string,
 }
 
-export const VOYAGE_MODEL = "voyage-3-large" as const;
+const VOYAGE_MODEL = "voyage-3-large" as const;
 
 const commentsForEmbeddingsQuery = gql(`
   query CommentsForEmbeddings($selector: CommentSelector) {
@@ -45,13 +45,13 @@ const commentsForEmbeddingsQuery = gql(`
 
 type EmbeddingCommentInfo = CommentsForEmbeddingsQuery_comments_MultiCommentOutput_results_Comment;
 
-const getVoyageClient = () => {
+export const getVoyageClient = () => {
   const apiKey = process.env.VOYAGE_API_KEY;
-  if (!apiKey) return null;
+  if (!apiKey || isAnyTest) return null;
   return new VoyageAIClient({ apiKey });
 };
 
-const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>>(inputs: T, inputType: 'document' | 'query', options?: VoyageAIClient.RequestOptions): Promise<{
+const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>>(inputs: T, inputType: 'document' | 'query'): Promise<{
   embeddings: T extends string ? number[] : Record<string, number[]>,
   model: string
 }> => {
@@ -76,7 +76,7 @@ const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>
       input: isBatch ? Object.values(inputs) : inputs,
       inputType,
       model: VOYAGE_MODEL,
-    }, options);
+    });
 
     if (isBatch) {
       const embeddings = result.data;
@@ -105,11 +105,11 @@ const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>
   }
 };
 
-export const getEmbeddingsFromApi = async <T extends string | Record<string, string>>(inputs: T, inputType: 'document' | 'query' = 'document', options?: VoyageAIClient.RequestOptions): Promise<{
+export const getEmbeddingsFromApi = async <T extends string | Record<string, string>>(inputs: T, inputType: 'document' | 'query' = 'document'): Promise<{
   embeddings: T extends string ? number[] : Record<string, number[]>,
   model: string
 }> => {
-  return getEmbeddingsFromVoyage(inputs, inputType, options);
+  return getEmbeddingsFromVoyage(inputs, inputType);
 };
 
 const enrichCommentDocumentForEmbedding = (comment: EmbeddingCommentInfo, forumType: ForumTypeString) => {
