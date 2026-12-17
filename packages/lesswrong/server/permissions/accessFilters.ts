@@ -8,7 +8,7 @@ import { extractVersionsFromSemver } from "@/lib/editor/utils";
 import { constantTimeCompare } from "@/lib/helpers";
 import { userCanDo, userIsAdmin, userIsAdminOrMod, userOwns } from "@/lib/vulcan-users/permissions";
 import { userCanAccessTypoSuggestion } from "@/lib/collections/typoSuggestions/helpers";
-import { commentIsNotPublicForAnyReason } from "@/lib/collections/comments/helpers";
+import { commentIsHiddenPendingReview, commentIsNotPublicForAnyReason } from "@/lib/collections/comments/helpers";
 
 
 const denyAll: CheckAccessFunction<CollectionNameString> = async () => false;
@@ -54,11 +54,13 @@ const clientIdCheckAccess: CheckAccessFunction<'ClientIds'> = async (currentUser
 }
 
 const commentCheckAccess: CheckAccessFunction<'Comments'> = async (currentUser, document, context): Promise<boolean> => {
-  if (!document.draft) {
-    return true;
-  }
+  if (document.draft) return userIsAdmin(currentUser) || userOwns(currentUser, document);
 
-  return userIsAdmin(currentUser) || userOwns(currentUser, document);
+  // An ID resolver can follow a parent link without applying the comments view.
+  if (document.authorIsUnreviewed && commentIsHiddenPendingReview(document, context.forumType)) {
+    return userIsAdminOrMod(currentUser) || userOwns(currentUser, document);
+  }
+  return true;
 }
 
 const conversationCheckAccess: CheckAccessFunction<'Conversations'> = async (currentUser, document, context): Promise<boolean> => {
