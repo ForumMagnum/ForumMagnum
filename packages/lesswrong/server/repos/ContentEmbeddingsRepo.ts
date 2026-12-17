@@ -11,7 +11,7 @@ interface WritingPopulation {
   filters: SearchFilterParams
 }
 
-// Bound the combined work of the prefix query and its exact fallback.
+// Safety bound for database work, including any expansion of the candidate set.
 const searchTimeoutMs = 3000;
 
 interface EmbeddingReplacement {
@@ -100,6 +100,8 @@ function populationQuery(type: "posts" | "comments", input: WritingPopulation, b
     FROM ${sourceTables[kind]} WHERE ${clauses.join(" AND ")}`;
 }
 
+// Keep only the cosine operator in the inner ORDER BY for the HNSW index.
+// Deduplicate chunks and break ties after retrieving approximate neighbors.
 function nearestInPrefix(input: WritingPopulation) {
   const population = input.types.map(type => populationQuery(type, input, true)).join(" UNION ALL ");
   const kind = input.types[0] === "posts" ? "post" : "comment";
@@ -109,7 +111,7 @@ function nearestInPrefix(input: WritingPopulation) {
       SELECT e."sourceRef" AS ref, e."revisionId" AS revision, e.chunk, e.embedding <=> $(vector)::vector AS distance
       FROM "ContentEmbeddings" e
       WHERE e.model = $(model) AND e.embedding IS NOT NULL ${restrictType}
-      ORDER BY distance, ref, chunk LIMIT $(chunkLimit)
+      ORDER BY distance LIMIT $(chunkLimit)
     ), best AS (
       SELECT DISTINCT ON (ref, revision) * FROM chunks
       ORDER BY ref, revision, distance, chunk
@@ -200,7 +202,12 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddings"> {
         }
         refs.push(ref);
         const values = doc.vectors.length ? doc.vectors.map(vectorValue) : [null];
+        // Identical neighbors can swamp an HNSW scan. Preserve the original
+        // chunk number for snippets, keeping the first copy of each vector.
+        const seen = new Set<string | null>();
         for (const [chunk, value] of values.entries()) {
+          if (seen.has(value)) continue;
+          seen.add(value);
           rows.push({ref, revision: doc.revision, hash: doc.hash, chunk, value});
         }
       }
@@ -230,19 +237,30 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddings"> {
       after: publishedAfter === undefined ? null : new Date(publishedAfter),
       before: publishedBefore === undefined ? null : new Date(publishedBefore),
     };
-    const filtered = Object.values(input.filters).some(value => value !== undefined);
+    // Open-ended or wide date ranges can still scan the entire vector table.
+    // Keep narrow windows exact, including e.g. one calendar month.
+    const dateSpan = (publishedBefore ?? Date.now()) - (publishedAfter ?? 0);
+    const selective = authorIds?.length || tagIds?.length || input.filters.af || dateSpan <= 90 * 86400000;
     return this.getRawDb().tx(async tx => {
       await tx.none("SET LOCAL statement_timeout = $(ms)", {ms: searchTimeoutMs});
-      if (!filtered) {
-        const deadline = performance.now() + searchTimeoutMs;
-        // Limit the sort before visibility checks. An unseen chunk can't displace
-        // a full page, but stale, private or repeated chunks can leave it short.
-        const sources = await tx.any<VectorMatch>(nearestInPrefix(input), {...args, chunkLimit: limit * 8});
-        if (sources.length === limit) return sources;
+      if (selective) return tx.any<VectorMatch>(nearestSources(input), args);
 
-        await tx.none("SET LOCAL statement_timeout = $(ms)", {ms: Math.max(1, Math.floor(deadline - performance.now()))});
-      }
-      return tx.any<VectorMatch>(nearestSources(input), args);
+      const deadline = performance.now() + searchTimeoutMs;
+      // Avoid a sequential scan even when the planner underestimates the
+      // cost of reading the out-of-line vectors. Only affect this transaction.
+      await tx.none(`
+        SET LOCAL enable_seqscan = off;
+        SET LOCAL hnsw.iterative_scan = strict_order;
+        SET LOCAL hnsw.ef_search = 100;
+      `);
+      const sql = nearestInPrefix(input);
+      const matches = await tx.any<VectorMatch>(sql, {...args, chunkLimit: 400});
+      if (matches.length === limit) return matches;
+
+      // A long source, stale revisions or privacy changes can crowd out hits.
+      // Expand once, never fall back to an exhaustive scan of the whole archive.
+      await tx.none("SET LOCAL statement_timeout = $(ms)", {ms: Math.max(1, Math.floor(deadline - performance.now()))});
+      return tx.any<VectorMatch>(sql, {...args, chunkLimit: 3200});
     });
   }
 }
