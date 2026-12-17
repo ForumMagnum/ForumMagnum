@@ -5,6 +5,7 @@ import {
   type beforeUnloadDocumentPayload,
 } from '@hocuspocus/server';
 import * as Y from 'yjs';
+import { POSTGRES_TRANSACTION_ORIGIN } from './postgres';
 
 /**
  * How long to wait after the last DB save before sending a revision webhook.
@@ -208,7 +209,8 @@ export class RevisionSyncExtension implements Extension {
     this.collectCommentIds(commentsArray, knownIds);
     this.knownCommentIds.set(documentName, knownIds);
 
-    const observer = (events: Array<Y.YEvent<Y.AbstractType<unknown>>>) => {
+    const observer = (events: Array<Y.YEvent<Y.AbstractType<unknown>>>, transaction: Y.Transaction) => {
+      if (transaction.origin === POSTGRES_TRANSACTION_ORIGIN) return;
       void this.handleCommentChanges(documentName, commentsArray, events);
     };
 

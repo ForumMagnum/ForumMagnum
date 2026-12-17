@@ -1,6 +1,6 @@
 import { Server, type Extension } from '@hocuspocus/server';
 import { Logger } from '@hocuspocus/extension-logger';
-import { PostgresExtension } from './extensions/postgres';
+import { PostgresExtension, POSTGRES_TRANSACTION_ORIGIN } from './extensions/postgres';
 import { RevisionSyncExtension } from './extensions/revisionSync';
 import { verifyAuthToken } from './auth';
 import { documentNamePrefixForCollection } from './documentNames';
@@ -59,7 +59,7 @@ const server = new Server({
   
   extensions,
   
-  async onAuthenticate({ token, documentName }) {
+  async onAuthenticate({ token, documentName, instance }) {
     if (!token) {
       throw new Error('Authentication required');
     }
@@ -81,6 +81,11 @@ const server = new Server({
       throw new Error(`Access denied: token for ${collectionName} ${documentId} cannot access document ${documentName}`);
     }
 
+    const activeDocument = instance.documents.get(documentName);
+    if (activeDocument) {
+      await postgresExtension.refreshDocuments([activeDocument]);
+    }
+
     return {
       user: {
         id: userId,
@@ -96,7 +101,7 @@ const server = new Server({
   
   // Enforce read-only for non-editors.
   async onChange({ context, transactionOrigin }) {
-    if (transactionOrigin === RESTORE_TRANSACTION_ORIGIN) {
+    if (transactionOrigin === RESTORE_TRANSACTION_ORIGIN || transactionOrigin === POSTGRES_TRANSACTION_ORIGIN) {
       return;
     }
     if (!context.user?.canEdit) {
