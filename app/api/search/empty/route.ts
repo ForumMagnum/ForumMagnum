@@ -15,6 +15,6 @@ export async function GET(req: NextRequest) {
   }
   return await runSearchRequest(parsed.data, {
     "Cache-Control": "private, max-age=0, must-revalidate",
-    "Vercel-CDN-Cache-Control": "max-age=60, stale-while-revalidate=3600",
+    "Vercel-CDN-Cache-Control": "max-age=3600, stale-while-revalidate=86400",
   });
 }
