@@ -4,12 +4,11 @@ import { htmlToTextDefault } from "@/lib/htmlToText";
 import { searchFilterParamsSchema, type SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
-import { embeddingChunks } from "@/server/contentEmbeddings";
+import { embeddingChunks, embedSearchQuery } from "@/server/contentEmbeddings";
 import { indexToCollectionName } from "@/server/search/elastic/ElasticConfig";
 import { contentTokens } from "@/server/search/elastic/parseQuery";
 import { getSearchService } from "@/server/search/searchRequest";
 import { publicHtml, publicResult, type PublicResult } from "@/server/search/publicSearchResults";
-import { getEmbeddingsFromApi } from "@/server/voyage/client";
 
 export const searchTypeDefs = gql`
   enum SearchType { Posts Comments Tags Users Sequences }
@@ -78,7 +77,7 @@ async function vectorResults({query, types}: SearchArgs, filters: SearchFilterPa
   if (types.includes("Comments")) writing.push("comments");
   if (!writing.length) throw new Error("Vector search requires Posts or Comments");
   if (process.env.CONTENT_EMBEDDINGS_READY !== "true") throw new Error("Vector search unavailable");
-  const {embeddings, model} = await getEmbeddingsFromApi(query, "query", {timeoutInSeconds: 5, maxRetries: 0})
+  const {embeddings, model} = await embedSearchQuery(query)
     .catch(cause => { throw new Error("Vector search unavailable", {cause}); });
   const matches = await context.repos.contentEmbeddings.nearest({types: writing, filters}, model, embeddings, depth);
   return filterNonnull(await Promise.all(matches.map(({ref, revision, chunk}) => {
