@@ -1,5 +1,5 @@
-import { test, expect, BrowserContext, Page } from "@playwright/test";
-import { createNewPost, expectVisible, getUserKarma, loginNewUser, logout, publishPostFromPostEditPage, setPostContent, uniqueId } from "./playwrightUtils";
+import { test, expect } from "@playwright/test";
+import { createNewPost, getUserKarma, loginNewUser, logout, publishPostFromPostEditPage, setPostContent, uniqueId } from "./playwrightUtils";
 
 test("create and edit post", async ({page, context}) => {
   await page.goto("/");
@@ -36,6 +36,32 @@ test("create and edit post", async ({page, context}) => {
   //title has .first() because the title is both a title element and in a flash message
   await expect(page.getByText(newTitle).first()).toBeVisible();
   await expect(page.getByText(newBody)).toBeVisible();
+});
+
+test("logged-out readers see a rendered Markdown draft through a share link", async ({page, context}) => {
+  await loginNewUser(context);
+  const response = await context.request.post("/graphql", {
+    data: {
+      query: `mutation CreateSharedDraft($data: CreatePostDataInput!) {
+        createPost(data: $data) { data { _id linkSharingKey } }
+      }`,
+      variables: {
+        data: {
+          title: `Shared draft ${uniqueId.get()}`,
+          draft: true,
+          contents: { originalContents: { type: "markdown", data: "A **formatted** draft." } },
+          sharingSettings: { anyoneWithLinkCan: "edit", explicitlySharedUsersCan: "comment" },
+        },
+      },
+    },
+  });
+  const { data, errors } = await response.json();
+  expect(errors).toBeUndefined();
+  const { _id, linkSharingKey } = data.createPost.data;
+
+  await logout(context);
+  await page.goto(`/editPost?postId=${_id}&key=${linkSharingKey}`);
+  await expect(page.locator("#postContent strong", { hasText: "formatted" })).toBeVisible();
 });
 
 test("can create 2 posts per day, but not 3", async ({page, context}) => {
