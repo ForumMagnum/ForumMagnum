@@ -8,8 +8,13 @@ import type { ToCData, ToCSection } from '@/lib/tableOfContents';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { LexicalContentEditableStyles } from '@/components/lexical/ui/ContentEditable';
+import type { ToCColumnStyles } from '@/components/posts/TableOfContents/ToCColumn';
 
-
+const tocGapClass = getClassName<ToCColumnStyles>("ToCColumn", "gap1");
+const tocClass = getClassName<ToCColumnStyles>("ToCColumn", "toc");
+const tocScrollerClass = getClassName<ToCColumnStyles>("ToCColumn", "stickyBlockScroller");
 
 const TOC_REFRESH_DEBOUNCE_MS = 300;
 
@@ -23,12 +28,12 @@ const EDITOR_TOC_SCROLLER_CLASS_NAME = 'EditorToCStickyBlockScroller';
 const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) => ({
   editorLayout: {
     // Hover-to-reveal ToC — match published page behavior (MultiToCLayout.root)
-    [`&:has(.ToCColumn-gap1:hover) .${HOVER_CLASSNAME}, &:has(.ToCColumn-toc:hover) .${HOVER_CLASSNAME}`]: {
+    [`&:has(.${tocGapClass}:hover) .${HOVER_CLASSNAME}, &:has(.${tocClass}:hover) .${HOVER_CLASSNAME}`]: {
       opacity: 1,
     },
     // Match the published post page grid (MultiToCLayout) centering,
     // using the sidenote column space for the editor settings sidebar
-    '& .ToCColumn-tocActivated': {
+    [`& .${getClassName<ToCColumnStyles>("ToCColumn", "tocActivated")}`]: {
       gridTemplateColumns: `
         0px
         minmax(200px, 270px)
@@ -65,7 +70,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
         `,
       },
     },
-    '& .ToCColumn-rhs': {
+    [`& .${getClassName<ToCColumnStyles>("ToCColumn", "rhs")}`]: {
       justifySelf: 'end',
       width: '100%',
       maxWidth: 320,
@@ -73,7 +78,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
         display: 'none',
       },
     },
-    '& .ToCColumn-toc': {
+    [`& .${tocClass}`]: {
       marginTop: -50,
     },
     '& #editor-settings-portal': {
@@ -81,7 +86,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
       maxWidth: 320,
       minHeight: 1,
     },
-    '& .ToCColumn-stickyBlockScroller': {
+    [`& .${tocScrollerClass}`]: {
       top: 0,
       height: 'calc(100vh - 12px)',
       transition: 'top 0.2s ease-in-out, height 0.2s ease-in-out',
@@ -90,7 +95,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
         height: 'calc(100vh - 56px - 12px)',
       },
     },
-    '& .ToCColumn-stickyBlock': {
+    [`& .${getClassName<ToCColumnStyles>("ToCColumn", "stickyBlock")}`]: {
       height: '100%',
       display: 'flex',
       flexDirection: 'column',
@@ -133,7 +138,7 @@ function isTocEligibleHeading(heading: Element): boolean {
 function syncHeadingIdsToEditorDom(sections: ToCSection[]) {
   const editorContent = (
     document.querySelector('#postContent .ck-editor__editable')
-    ?? document.querySelector('#postContent .LexicalContentEditable-root')
+    ?? document.querySelector(`#postContent .${getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "root")}`)
     ?? document.querySelector('#postContent [contenteditable="true"]')
   );
   if (!editorContent) return;
@@ -157,7 +162,7 @@ export const DynamicTableOfContents = ({title, rightColumnChildren, children}: {
   const classes = useStyles(editorStyles);
   const [latestHtml, setLatestHtml] = useState<string | null>(null);
   useEffect(() => {
-    const scroller = document.querySelector<HTMLElement>('.ToCColumn-stickyBlockScroller');
+    const scroller = document.querySelector<HTMLElement>(`.${tocScrollerClass}`);
     if (!scroller) return;
     scroller.classList.add(EDITOR_TOC_SCROLLER_CLASS_NAME);
     return () => scroller.classList.remove(EDITOR_TOC_SCROLLER_CLASS_NAME);

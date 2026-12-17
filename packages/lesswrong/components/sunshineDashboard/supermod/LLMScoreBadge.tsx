@@ -24,6 +24,8 @@ const styles = defineStyles('LLMScoreBadge', (theme: ThemeType) => ({
   },
 }));
 
+export type LLMScoreBadgeStyles = typeof styles;
+
 const LLMScoreBadge = ({
   documentId,
   automatedContentEvaluations,

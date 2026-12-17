@@ -50,6 +50,8 @@ const styles = defineStyles("PostsItemTrailingButtons", (theme: ThemeType) => ({
   },
 }));
 
+export type PostsItemTrailingButtonsStyles = typeof styles;
+
 type PostsItemTrailingButtonsProps = Pick<
   UsePostsItem,
   "post" |

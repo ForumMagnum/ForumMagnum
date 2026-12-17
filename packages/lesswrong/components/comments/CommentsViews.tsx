@@ -8,6 +8,8 @@ import isEmpty from 'lodash/isEmpty';
 import InlineSelect, { Option } from '../common/InlineSelect';
 import { getCommentViewOptions } from '../../lib/commentViewOptions';
 import { useLocation, useNavigate } from "../../lib/routeUtil";
+import { getClassName } from '@/lib/jssStyles';
+import type { CommentPermalinkStyles } from '@/components/comments/CommentPermalink';
 
 const CommentsViews = ({post, setRestoreScrollPos}: {post?: PostsDetails, setRestoreScrollPos?: (pos: number) => void}) => {
   const { forumType } = useForumType();
@@ -24,8 +26,8 @@ const CommentsViews = ({post, setRestoreScrollPos}: {post?: PostsDetails, setRes
   // because we're on Waking Up, which doesn't put permalinked comments at the top, this function
   // returns zero.)
   const permalinkedCommentHeight = () => {
-    const commentHeight = document.querySelector('.CommentPermalink-root')?.scrollHeight || 0;
-    const dividerEl = document.querySelector('.CommentPermalink-dividerMargins');
+    const commentHeight = document.querySelector(`.${getClassName<CommentPermalinkStyles>("CommentPermalink", "root")}`)?.scrollHeight || 0;
+    const dividerEl = document.querySelector(`.${getClassName<CommentPermalinkStyles>("CommentPermalink", "dividerMargins")}`);
     const dividerMarginBottom = dividerEl ? parseInt(getComputedStyle(dividerEl).marginBottom) : 0;
     return commentHeight + dividerMarginBottom;
   }

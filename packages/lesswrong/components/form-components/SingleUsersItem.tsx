@@ -1,10 +1,11 @@
 import React from 'react';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { Chip } from '@/components/widgets/Chip';
+import { Chip, type ChipStyles } from '@/components/widgets/Chip';
 import Loading from "../vulcan-core/Loading";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
 
 export const UsersProfileQuery = gql(`
   query SingleUsersItem($documentId: String) {
@@ -24,7 +25,7 @@ const styles = defineStyles('SingleUsersItem', (theme: ThemeType) => ({
     maxWidth: '100%',
     height: 'auto',
     backgroundColor: theme.palette.greyAlpha(.05),
-    '& .Chip-label': {
+    [`& .${getClassName<ChipStyles>("Chip", "label")}`]: {
       whiteSpace: 'normal',
       overflowWrap: 'anywhere',
       paddingTop: 3,
@@ -36,6 +37,8 @@ const styles = defineStyles('SingleUsersItem', (theme: ThemeType) => ({
     flexWrap: 'wrap',
   },
 }), { stylePriority: 1 });
+
+export type SingleUsersItemStyles = typeof styles;
 
 const SingleUsersItem = ({userId, removeItem}: {
   userId: string,

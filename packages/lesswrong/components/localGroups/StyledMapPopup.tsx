@@ -61,6 +61,8 @@ const styles = defineStyles("StyledMapPopup", (theme: ThemeType) => ({
   },
 }));
 
+export type StyledMapPopupStyles = typeof styles;
+
 export const StyledMapPopupContent = ({
   children, link, title,
   metaInfo, cornerLinks, hideBottomLinks

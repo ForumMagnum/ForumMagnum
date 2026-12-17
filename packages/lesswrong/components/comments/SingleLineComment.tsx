@@ -153,6 +153,8 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
   }
 }))
 
+export type SingleLineCommentStyles = typeof styles;
+
 const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId, hideKarma, showDescendentCount, displayTagIcon=false }: {
   treeOptions: CommentTreeOptions,
   comment: CommentsList,

@@ -119,6 +119,8 @@ export const styles = defineStyles("Chip", theme => {
   };
 });
 
+export type ChipStyles = typeof styles;
+
 /**
  * Derived from material-UI's Chip component (with a bunch of unused stuff
  * deleted).

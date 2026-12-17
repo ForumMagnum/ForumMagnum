@@ -12,12 +12,13 @@ import { isFriendlyUI } from '@/themes/forumTheme';
 import { useRecentDiscussionThread } from './useRecentDiscussionThread';
 import { useRecentDiscussionViewTracking } from './useRecentDiscussionViewTracking';
 import PostsGroupDetails from "../posts/PostsGroupDetails";
-import PostsItemMeta from "../posts/PostsItemMeta";
+import PostsItemMeta, { type PostsItemMetaStyles } from "../posts/PostsItemMeta";
 import CommentsNode from "../comments/CommentsNode";
 import PostsHighlight from "../posts/PostsHighlight";
-import PostActionsButton from "../dropdowns/posts/PostActionsButton";
+import PostActionsButton, { type PostActionsButtonStyles } from "../dropdowns/posts/PostActionsButton";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
   root: {
@@ -64,7 +65,7 @@ const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
     },
   },
   smallerMeta: {
-    '& .PostsItemMeta-info': {
+    [`& .${getClassName<PostsItemMetaStyles>("PostsItemMeta", "info")}`]: {
       fontSize: '1rem'
     }
   },
@@ -128,7 +129,7 @@ const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
     lineHeight: '1.5em'
   },
   actions: {
-    "& .PostActionsButton-icon": {
+    [`& .${getClassName<PostActionsButtonStyles>("PostActionsButton", "icon")}`]: {
       fontSize: "1.5em",
     },
     opacity: 0.2,

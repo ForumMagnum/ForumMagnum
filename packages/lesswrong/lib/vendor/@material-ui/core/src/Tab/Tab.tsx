@@ -127,6 +127,8 @@ const styles = defineStyles("MuiTab", theme => ({
   },
 }), {stylePriority: -10});
 
+export type MuiTabStyles = typeof styles;
+
 class Tab extends React.Component<TabProps & WithStylesProps<typeof styles>> {
   labelRef: AnyBecauseTodo
   state = {

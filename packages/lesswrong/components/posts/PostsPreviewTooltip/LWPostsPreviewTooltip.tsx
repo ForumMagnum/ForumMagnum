@@ -186,6 +186,8 @@ const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
   },
 }))
 
+export type LWPostsPreviewTooltipStyles = typeof styles;
+
 const PostIndicatorLabels = ({post, trailingSeparator}: {
   post: PostsBase,
   trailingSeparator: boolean,

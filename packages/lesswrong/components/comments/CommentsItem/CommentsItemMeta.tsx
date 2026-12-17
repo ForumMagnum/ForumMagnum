@@ -131,6 +131,8 @@ const styles = defineStyles("CommentsItemMeta", (theme: ThemeType) => ({
   }
 }));
 
+export type CommentsItemMetaStyles = typeof styles;
+
 export const CommentsItemMeta = ({
   treeOptions,
   comment,

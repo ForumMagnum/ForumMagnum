@@ -40,6 +40,8 @@ const styles = defineStyles('PostsItemMeta', (theme: ThemeType) => ({
   }
 }))
 
+export type PostsItemMetaStyles = typeof styles;
+
 export const DateWithoutTime: FC<{date: Date}> = ({date}) => {
   return <FormatDate date={date} granularity='date' format={"MMM Do"} />
 }

@@ -37,6 +37,7 @@ import {
   QUERY_INPUT_BASE_ENVIRONMENT_ATTR,
   QUERY_INPUT_RUNTIME_ATTR,
 } from '@/components/research/lexical/QueryInputNode';
+import { ckEditorClasses } from './ckEditorClasses';
 
 function escapeMarkerAttr(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
@@ -884,7 +885,7 @@ export const handleDialogueHtml = async (html: string, context: ResolverContext)
     const userId = $(element).attr('user-id');
     if (userId && userDisplayNamesById[userId]) {
       $(element)
-        .prepend(`<section class="dialogue-message-header CommentUserName-author UsersNameDisplay-noColor"><b></b></section>`)
+        .prepend(`<section class="${ckEditorClasses.dialogueHeader}"><b></b></section>`)
         .find('.dialogue-message-header b')
         .text(userDisplayNamesById[userId])
     }

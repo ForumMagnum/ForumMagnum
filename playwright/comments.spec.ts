@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { createNewPost, loginNewUser, logout } from "./playwrightUtils";
+import { getClassName } from "@/lib/jssStyles";
+import type { CommentsItemStyles } from "@/components/comments/CommentsItem/CommentsItem";
+import type { CommentsItemMetaStyles } from "@/components/comments/CommentsItem/CommentsItemMeta";
+import type { MultiToCLayoutStyles } from "@/components/posts/TableOfContents/MultiToCLayout";
 
 test("create and edit comment", async ({page, context}) => {
   // Create and visit a new post
@@ -9,7 +13,7 @@ test("create and edit comment", async ({page, context}) => {
   await page.goto(post.postPageUrl);
 
   // There should be no comments on this post yet
-  const noCommentsPlaceholder = page.locator(".MultiToCLayout-tocFooter");
+  const noCommentsPlaceholder = page.locator(`.${getClassName<MultiToCLayoutStyles>("MultiToCLayout", "tocFooter")}`);
   // The text is "0\nComments" when fetched by innerText, but "0Comments" after playwright normalizes it
   await expect(noCommentsPlaceholder).toContainText("0Comments");
 
@@ -19,12 +23,12 @@ test("create and edit comment", async ({page, context}) => {
   await page.getByRole("button", {name: "Submit"}).click();
 
   // Check that the comment is displayed
-  const commentItem = page.locator(".CommentsItem-root");
+  const commentItem = page.locator(`.${getClassName<CommentsItemStyles>("CommentsItem", "root")}`);
   await expect(commentItem).toBeVisible();
   await expect(commentItem.getByText(contents)).toBeVisible();
 
   // Switch the comment to edit mode
-  await commentItem.locator(".CommentsItemMeta-menu").click();
+  await commentItem.locator(`.${getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "menu")}`).click();
   await page.getByText("Edit", {exact: true}).click();
 
   // Enter and save the new comment contents

@@ -40,6 +40,8 @@ const styles = defineStyles("ImageUpload2", (theme: ThemeType) => ({
   },
 }));
 
+export type ImageUpload2Styles = typeof styles;
+
 /**
  * An image upload control shown on the image itself: the current image (or
  * `placeholderUrl`) as the background of a box in the image type's preview

@@ -3,8 +3,9 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import FormatDate from '@/components/common/FormatDate';
 import { htmlToTextDefault } from '@/lib/htmlToText';
-import LLMScoreBadge from './LLMScoreBadge';
+import LLMScoreBadge, { type LLMScoreBadgeStyles } from './LLMScoreBadge';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles('ModerationPostItem', (theme: ThemeType) => ({
   root: {
@@ -27,7 +28,7 @@ const styles = defineStyles('ModerationPostItem', (theme: ThemeType) => ({
       '& $karma': { minWidth: 24, marginRight: 6 },
       '& $postedAt': { width: 28, marginRight: 6, whiteSpace: 'nowrap' },
       '& $contentInfo': { marginRight: 6 },
-      '& .LLMScoreBadge-badge': { fontVariantNumeric: 'tabular-nums' },
+      [`& .${getClassName<LLMScoreBadgeStyles>("LLMScoreBadge", "badge")}`]: { fontVariantNumeric: 'tabular-nums' },
     },
   },
   focused: {

@@ -15,7 +15,7 @@ import { useMutation } from '@apollo/client/react';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import { defineStyles, useStyles } from '../hooks/useStyles';
-import { CHECKBOX_SIZE, ModerationTemplateSunshineItem } from './ModerationTemplateSunshineItem';
+import { CHECKBOX_SIZE, ModerationTemplateSunshineItem, type ModerationTemplateSunshineItemStyles } from './ModerationTemplateSunshineItem';
 import { ModerationTemplatesForm } from '../moderationTemplates/ModerationTemplateForm';
 import ForumIcon from '../common/ForumIcon';
 import LWTooltip from '../common/LWTooltip';
@@ -25,6 +25,7 @@ import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import { isInTextInput } from './supermod/helpers';
 import { KEYSTROKE_GUTTER } from './supermod/constants';
 import type { TemplateType } from '@/lib/collections/moderationTemplates/constants';
+import { getClassName } from '@/lib/jssStyles';
 
 const ModerationTemplatesListQuery = gql(`
   query multiModerationTemplateGroupedTemplateListQuery($selector: ModerationTemplateSelector, $limit: Int, $enableTotal: Boolean) {
@@ -147,11 +148,11 @@ const styles = defineStyles('GroupedModerationTemplateList', (theme: ThemeType) 
   onlyHighlightedList: {
     marginTop: 0,
     opacity: 1,
-    '& .ModerationTemplateSunshineItem-templateItem': {
+    [`& .${getClassName<ModerationTemplateSunshineItemStyles>("ModerationTemplateSunshineItem", "templateItem")}`]: {
       paddingLeft: 0,
       gap: 8,
     },
-    '& .ModerationTemplateSunshineItem-checkbox': {
+    [`& .${getClassName<ModerationTemplateSunshineItemStyles>("ModerationTemplateSunshineItem", "checkbox")}`]: {
       marginLeft: (KEYSTROKE_GUTTER - CHECKBOX_SIZE) / 2,
       marginRight: (KEYSTROKE_GUTTER - CHECKBOX_SIZE) / 2,
     },

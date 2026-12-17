@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import { useForumType } from '@/components/hooks/useForumType';
 
 const styles = defineStyles("MuiPaper", (theme: ThemeType) => {
-  const elevations: Record<string,AnyBecauseHard> = {};
+  const elevations: Record<`elevation${number}`, CSSProperties> = {};
   theme.shadows.forEach((shadow, index) => {
     elevations[`elevation${index}`] = {
       boxShadow: shadow,
@@ -15,7 +15,7 @@ const styles = defineStyles("MuiPaper", (theme: ThemeType) => {
     };
   });
 
-  return {
+  return Object.assign({
     /* Styles applied to the root element. */
     root: {
       backgroundColor: theme.palette.background.paper,
@@ -23,9 +23,10 @@ const styles = defineStyles("MuiPaper", (theme: ThemeType) => {
     rounded: {
       borderRadius: 4,
     },
-    ...elevations,
-  };
+  }, elevations);
 }, {stylePriority: -1})
+
+export type MuiPaperStyles = typeof styles;
 
 /**
  * A card with a border and a drop shadow. Based on the material-UI <Paper>
@@ -44,7 +45,7 @@ export const Paper = ({elevation=2, square=false, className, nodeRef, style, chi
     className={classNames(
       classes.root,
       !square && classes.rounded,
-      (classes as any)[`elevation${elevation}`],
+      classes[`elevation${elevation}`],
       className,
     )} style={style}
     ref={nodeRef}

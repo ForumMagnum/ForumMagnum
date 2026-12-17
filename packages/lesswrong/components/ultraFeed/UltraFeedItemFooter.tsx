@@ -26,6 +26,8 @@ import { UltraFeedEventCreateMutation } from "./ultraFeedMutations";
 import UltraFeedScoreBreakdown from "./UltraFeedScoreBreakdown";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
 import { breakpoints } from "@/lib/breakpoints";
+import { getClassName } from '@/lib/jssStyles';
+import type { VoteArrowIconSolidStyles } from '@/components/votes/VoteArrowIconSolid';
 
 const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
   root: {
@@ -209,7 +211,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     alignItems: 'center',
     verticalAlign: 'middle',
     height: 24,
-    "& .VoteArrowIconSolid-root": {
+    [`& .${getClassName<VoteArrowIconSolidStyles>("VoteArrowIconSolid", "root")}`]: {
     },
     [breakpoints.down('sm')]: {
       bottom: 0,
@@ -257,6 +259,8 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
   },
 
 }));
+
+export type UltraFeedItemFooterStyles = typeof styles;
 
 interface BookmarkProps {
   documentId: string;

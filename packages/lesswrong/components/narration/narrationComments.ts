@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 import { isCommentNarratable } from "@/lib/narration/narratableComments";
 import type { CommentTreeNode } from "@/lib/utils/unflatten";
+import { getClassName } from '@/lib/jssStyles';
+import type { AnswerStyles } from '@/components/questions/Answer';
+import type { CommentBodyStyles } from '@/components/comments/CommentsItem/CommentBody';
+import type { CommentPermalinkStyles } from '@/components/comments/CommentPermalink';
 
 /**
  * What the narration player and a post page's comments know about each other.
@@ -34,9 +38,9 @@ export interface NarrationCommentEntry {
 export type NarrationCommentFocus = "self"|"descendant";
 
 /** The element that has a comment's ID: a CommentsNode, or the top part of an Answer */
-const COMMENT_ELEMENT_SELECTOR = ".comments-node, .Answer-answer";
-const COMMENT_BODY_SELECTOR = ".CommentBody-root";
-const PERMALINK_WIDGET_SELECTOR = ".CommentPermalink-root";
+const COMMENT_ELEMENT_SELECTOR = `.comments-node, .${getClassName<AnswerStyles>("Answer", "answer")}`;
+const COMMENT_BODY_SELECTOR = `.${getClassName<CommentBodyStyles>("CommentBody", "root")}`;
+const PERMALINK_WIDGET_SELECTOR = `.${getClassName<CommentPermalinkStyles>("CommentPermalink", "root")}`;
 /**
  * The permalink widget's comments don't have their IDs as element IDs, because
  * the comments section's copies of them do, so they're found by this

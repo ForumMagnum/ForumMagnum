@@ -16,7 +16,7 @@ import { excalidrawFontFaces } from '@/lib/lexical/excalidrawFontFaces';
 import { DisableNoKibitzContextProvider } from '@/components/common/sharedContexts';
 // enable during ACX Everywhere
 // import { HIDE_MAP_COOKIE } from '@/lib/cookies/cookies';
-import Header, { HeaderHeightProvider } from '@/components/layout/Header';
+import Header, { HeaderHeightProvider, type HeaderStyles } from '@/components/layout/Header';
 import { useCookiePreferences, useCookiesWithConsent } from '@/components/hooks/useCookiesWithConsent';
 import { UnreadNotificationsContextProvider } from '@/components/hooks/useUnreadNotifications';
 import DeferRender from '@/components/common/DeferRender';
@@ -51,6 +51,11 @@ import { HideNavigationSidebarContextProvider } from './HideNavigationSidebarCon
 import { getHomeDesignActiveSnapshot, subscribeToHomeDesignActive } from '../common/HomeDesignChatContext';
 import { usePathname } from 'next/navigation';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { RouteRootClientStyles } from '@/components/layout/RouteRootClient';
+
+const headerRootClass = getClassName<HeaderStyles>("Header", "root");
+const centralColumnClass = getClassName<RouteRootClientStyles>("RouteRootClient", "centralColumn");
 
 const LanguageModelLauncherButton = dynamic(() => import("../languageModels/LanguageModelLauncherButton"), { ssr: false });
 const SidebarLanguageModelChat = dynamic(() => import("../languageModels/SidebarLanguageModelChat"), { ssr: false });
@@ -115,13 +120,13 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     // toggled in PageBackgroundWrapper which lives above the Activity
     // boundary, so it correctly reflects the current route even when
     // cacheComponents keeps old page trees in the DOM.
-    '.home-design-active .Header-root': {
+    [`.home-design-active .${headerRootClass}`]: {
       display: 'none !important',
     },
-    '.home-design-active .Header-headerHeight': {
+    [`.home-design-active .${getClassName<HeaderStyles>("Header", "headerHeight")}`]: {
       '--header-height': '0px',
     },
-    '.home-design-active .RouteRootClient-centralColumn': {
+    [`.home-design-active .${centralColumnClass}`]: {
       paddingTop: '0 !important',
     },
     '.home-design-active .home-design-hide-llm-chat': {
@@ -134,7 +139,7 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     'body:has(.home-design-active) #intercom-outer-frame, body:has(.home-design-active) #intercom-container, body:has(.home-design-active) .intercom-lightweight-app, body:has(.home-design-active) #hailbox-outer-frame': {
       display: 'none !important',
     },
-    '.research-active .Header-root': {
+    [`.research-active .${headerRootClass}`]: {
       display: 'none !important',
     },
     // Zero out the header-height custom property for the whole research
@@ -149,7 +154,7 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     '.research-active': {
       '--header-height': '0px',
     },
-    '.research-active .RouteRootClient-centralColumn': {
+    [`.research-active .${centralColumnClass}`]: {
       paddingTop: '0 !important',
     },
     'body:has(.research-active)': {

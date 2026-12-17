@@ -19,6 +19,8 @@ const styles = defineStyles('EditableUsersList', theme => ({
   },
 }));
 
+export type EditableUsersListStyles = typeof styles;
+
 const SortableList = makeSortableListComponent({
   RenderItem: ({contents, removeItem}) => {
     const classes = useStyles(styles);

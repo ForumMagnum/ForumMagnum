@@ -2,7 +2,7 @@ import React, { useCallback, useRef } from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import FollowUserButton from "../users/FollowUserButton";
-import UserMetaInfo from "../users/UserMetaInfo";
+import UserMetaInfo, { type UserMetaInfoStyles } from "../users/UserMetaInfo";
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
 import ContentStyles from "../common/ContentStyles";
 import { commentBodyStyles } from '@/themes/stylePiping';
@@ -13,6 +13,7 @@ import TagSmallPostLink from '../tagging/TagSmallPostLink';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
 import { useCurrentUserId } from '../common/withUser';
 import { useNavigate } from '../../lib/routeUtil';
+import { getClassName } from '@/lib/jssStyles';
 
 const UserRecentPostsQuery = gql(`
   query UserRecentPostsForCompactCard($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -81,7 +82,7 @@ const styles = defineStyles("UltraFeedSuggestedUserCard", (theme: ThemeType) => 
     fontSize: "0.9rem",
     marginBottom: 8,
     color: theme.palette.grey[600],
-    '& .UserMetaInfo-info': {
+    [`& .${getClassName<UserMetaInfoStyles>("UserMetaInfo", "info")}`]: {
       marginRight: 12,
     },
   },

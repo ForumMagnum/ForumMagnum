@@ -21,7 +21,7 @@ import PostsAuthors from "../posts/PostsPage/PostsAuthors";
 import PostsPageDate from "../posts/PostsPage/PostsPageDate";
 import ReadTime from "../posts/PostsPage/ReadTime";
 import { FeedPostMetaInfo } from "./ultraFeedTypes";
-import FixedPositionToC from "../posts/TableOfContents/FixedPositionToC";
+import FixedPositionToC, { type FixedPositionToCStyles } from "../posts/TableOfContents/FixedPositionToC";
 import { useDynamicTableOfContents } from "../hooks/useDynamicTableOfContents";
 import PostFixedPositionToCHeading from '../posts/TableOfContents/PostFixedPositionToCHeading';
 import LWCommentCount from '../posts/TableOfContents/LWCommentCount';
@@ -57,6 +57,12 @@ import { ItemsReadContextWrapper } from '../hooks/useRecordPostView';
 import Divider from '../common/Divider';
 import CommentOnPostWithReplies from '../comments/CommentOnPostWithReplies';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { PostsPagePostFooterStyles } from '@/components/posts/PostsPage/PostsPagePostFooter';
+import type { PostsVoteDefaultStyles } from '@/components/votes/PostsVoteDefault';
+
+const tocHeadingOpacityClass = getClassName<FixedPositionToCStyles>("FixedPositionToC", "headingOpacity");
+const tocRowOpacityClass = getClassName<FixedPositionToCStyles>("FixedPositionToC", "rowOpacity");
 
 const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
   dialogContent: {
@@ -278,10 +284,10 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
       width: 0,
     },
 
-    '& .FixedPositionToC-root': {
+    [`& .${getClassName<FixedPositionToCStyles>("FixedPositionToC", "root")}`]: {
       maxHeight: 'calc(100vh - 24px - 64px - 50px)', // Account for modal margins and header height
     },
-    '& .FixedPositionToC-rowOpacity, & .FixedPositionToC-headingOpacity': {
+    [`& .${tocRowOpacityClass}, & .${tocHeadingOpacityClass}`]: {
       opacity: 1,
     },
     '& .ToCRowHover': {
@@ -360,11 +366,11 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
   scrolledHighlightFading: {
     transition: 'background-color 3s ease-out',
   },
-  '& .PostsPagePostFooter-voteBottom': {
-    '&.PostsPagePostFooter-lwVote': {
+  [`& .${getClassName<PostsPagePostFooterStyles>("PostsPagePostFooter", "voteBottom")}`]: {
+    [`&.${getClassName<PostsPagePostFooterStyles>("PostsPagePostFooter", "lwVote")}`]: {
       marginTop: '0 !important',
       marginBottom: '0 !important',
-      '& .PostsVoteDefault-voteScores': {
+      [`& .${getClassName<PostsVoteDefaultStyles>("PostsVoteDefault", "voteScores")}`]: {
         padding: '40% 15% 30% 15% !important'
       }
     }

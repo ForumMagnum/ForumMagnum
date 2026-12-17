@@ -10,15 +10,16 @@ import { commentIdToLandmark, getCurrentSectionMark, getLandmarkY } from '@/lib/
 import { useLocation, useNavigate } from "../../lib/routeUtil";
 import TableOfContentsDivider from "../posts/TableOfContents/TableOfContentsDivider";
 import UsersNameDisplay from "../users/UsersNameDisplay";
-import TableOfContentsRow from "../posts/TableOfContents/TableOfContentsRow";
+import TableOfContentsRow, { type TableOfContentsRowStyles } from "../posts/TableOfContents/TableOfContentsRow";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
 const COMMENTS_TITLE_CLASS_NAME = 'CommentsTableOfContentsTitle';
 
 const styles = defineStyles("CommentsTableOfContents", (theme: ThemeType) => ({
   root: {
     color: theme.palette.text.dim,
     //Override bottom border of title row for FixedToC but not in other uses of TableOfContentsRow
-    '& .TableOfContentsRow-title': {
+    [`& .${getClassName<TableOfContentsRowStyles>("TableOfContentsRow", "title")}`]: {
       borderBottom: "none",
     },
   },

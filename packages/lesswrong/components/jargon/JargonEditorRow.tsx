@@ -10,6 +10,9 @@ import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
+import { getClassName } from '@/lib/jssStyles';
+import type { ContentStylesDefinition } from '@/components/common/ContentStylesValues';
+import type { MuiTextFieldStyles } from '@/components/form-components/MuiTextField';
 
 const JargonTermsUpdateMutation = gql(`
   mutation updateJargonTermJargonEditorRow($selector: SelectorInput!, $data: UpdateJargonTermDataInput!) {
@@ -26,7 +29,7 @@ export const formStyles = {
     display: "flex",
     flexWrap: "wrap",
   },
-  '& .ContentStyles-commentBody': {
+  [`& .${getClassName<ContentStylesDefinition>("ContentStyles", "commentBody")}`]: {
     fontSize: '1.1rem',
   },
   '& .form-component-EditorFormComponent': {
@@ -34,7 +37,7 @@ export const formStyles = {
     marginTop: 0,
     width: '100%',
   },
-  '& .form-component-default, & .MuiTextField-textField': {
+  [`& .form-component-default, & .${getClassName<MuiTextFieldStyles>("MuiTextField", "textField")}`]: {
     marginBottom: 0,
     marginTop: 0,
     width: 150,

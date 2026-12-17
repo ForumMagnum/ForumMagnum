@@ -11,7 +11,7 @@ import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { cloudinaryCloudName } from '@/lib/instanceSettings';
 import { getReviewPhase, postEligibleForReview, postPassedNomination, REVIEW_YEAR } from '../../lib/reviewUtils';
 import { PostsItemConfig, usePostsItem } from './usePostsItem';
-import PostsItemTrailingButtons, { MENU_WIDTH, DismissButton } from './PostsItemTrailingButtons';
+import PostsItemTrailingButtons, { MENU_WIDTH, DismissButton, type PostsItemTrailingButtonsStyles } from './PostsItemTrailingButtons';
 import DebateIcon from '@/lib/vendor/@material-ui/icons/src/Forum';
 import { highlightMarket } from '@/lib/collections/posts/annualReviewMarkets';
 import PostsItemTagRelevance from "../tagging/PostsItemTagRelevance";
@@ -45,6 +45,7 @@ import { InteractionWrapper, useClickableCell } from '../common/useClickableCell
 import { TooltipGroup } from '../common/TooltipGroup';
 import PostsItemTooltipTray, { postsItemTooltipPlacements } from './PostsItemTooltipTray';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
 
 export const KARMA_WIDTH = 32;
 
@@ -86,10 +87,10 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     [breakpoints.down('xs')]: {
       width: "100%"
     },
-    '&:hover .PostsItemTrailingButtons-actions': {
+    [`&:hover .${getClassName<PostsItemTrailingButtonsStyles>("PostsItemTrailingButtons", "actions")}`]: {
       opacity: .2,
     },
-    '&:hover .PostsItemTrailingButtons-archiveButton': {
+    [`&:hover .${getClassName<PostsItemTrailingButtonsStyles>("PostsItemTrailingButtons", "archiveButton")}`]: {
       opacity: .2,
     }
   },

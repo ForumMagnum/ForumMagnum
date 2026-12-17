@@ -3,10 +3,11 @@ import { CENTRAL_COLUMN_WIDTH } from '@/components/posts/PostsPage/constants';
 import { useDialog } from "../withDialog";
 import { CookiesTable } from "../../../lib/cookies/utils";
 import CookieDialog from "./CookieDialog";
-import { Typography } from "../Typography";
-import CookieTable from "./CookieTable";
+import { Typography, type TypographyStyles } from "../Typography";
+import CookieTable, { type CookieTableStyles } from "./CookieTable";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
 
 const PADDING = 15;
 
@@ -16,7 +17,7 @@ const styles = defineStyles("CookiePolicy", (theme: ThemeType) => ({
     marginLeft: "auto",
     marginRight: "auto",
     marginBottom: 24,
-    "& .Typography-body1": {
+    [`& .${getClassName<TypographyStyles>("Typography", "body1")}`]: {
       paddingBottom: PADDING,
       "& a": {
         color: theme.palette.primary.main,
@@ -56,7 +57,7 @@ const styles = defineStyles("CookiePolicy", (theme: ThemeType) => ({
     paddingBottom: "0px !important",
   },
   cookieTable: {
-    "& .CookieTable-heading": {
+    [`& .${getClassName<CookieTableStyles>("CookieTable", "heading")}`]: {
       paddingBottom: "0 !important",
       marginTop: 10,
       marginBottom: 10,

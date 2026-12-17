@@ -29,6 +29,8 @@ const getPostPlaceholder = (post: PostsBase) => {
 
 const definedStyles = defineStyles('EditorFormComponent', styles);
 
+export type EditorFormComponentStyles = typeof definedStyles;
+
 type EditorSubmitCallback = () => Promise<void>;
 type EditorSuccessCallback<R> = (result: R, submitOptions?: { redirectToEditor?: boolean; noReload?: boolean }) => void;
 

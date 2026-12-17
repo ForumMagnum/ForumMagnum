@@ -14,6 +14,8 @@ import { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm
 import UsersProfileImage from "../users/UsersProfileImage";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
 import ImageUploadDefaultsDialog from "./ImageUploadDefaultsDialog";
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiButtonStyles } from '@/lib/vendor/@material-ui/core/src/Button/Button';
 
 
 const UsersMinimumInfoQuery = gql(`
@@ -88,7 +90,7 @@ const styles = defineStyles('ImageUpload', (theme: ThemeType) => ({
       color: theme.palette.primary.dark,
       background: "transparent",
     },
-    "& .MuiButton-label": {
+    [`& .${getClassName<typeof muiButtonStyles>("MuiButton", "label")}`]: {
       alignItems: "flex-start",
     },
   },

@@ -47,6 +47,8 @@ export const styles = defineStyles('PostSubmit', (theme: ThemeType) => ({
   },
 }));
 
+export type PostSubmitStyles = typeof styles;
+
 export type PostSubmitProps = {
   formApi: TypedFormApi<EditablePost, PostSubmitMeta>,
   disabled: boolean;

@@ -54,6 +54,8 @@ const styles = defineStyles("LocalStorageCheck", (theme: ThemeType) => ({
   }
 }));
 
+export type LocalStorageCheckStyles = typeof styles;
+
 type RestorableState = {
   savedDocument: EditorContents,
 }

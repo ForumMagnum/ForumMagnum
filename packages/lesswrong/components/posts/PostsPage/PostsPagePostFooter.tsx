@@ -80,6 +80,8 @@ const styles = defineStyles("PostsPagePostFooter", (theme: ThemeType) => ({
   }
 }));
 
+export type PostsPagePostFooterStyles = typeof styles;
+
 const PostsPagePostFooter = ({post, sequenceId}: {
   post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
   sequenceId: string|null,

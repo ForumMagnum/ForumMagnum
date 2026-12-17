@@ -79,6 +79,8 @@ const styles = defineStyles("VoteArrowIconSolid", (theme: ThemeType) => ({
   },
 }));
 
+export type VoteArrowIconSolidStyles = typeof styles;
+
 const VoteArrowIconSolid = ({
   orientation,
   enabled = true,

@@ -18,7 +18,7 @@ import { ReviewWinnerCategory, reviewWinnerCategories, BEST_OF_LESSWRONG_PUBLISH
 import SectionTitle from "../common/SectionTitle";
 import ContentStyles from "../common/ContentStyles";
 import Loading from "../vulcan-core/Loading";
-import { SpotlightItem } from "../spotlights/SpotlightItem";
+import { SpotlightItem, type SpotlightItemStyles } from "../spotlights/SpotlightItem";
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
@@ -27,6 +27,7 @@ import PredictedTopPostsList from "../review/PredictedTopPostsList";
 import { useItemsRead } from '../hooks/useRecordPostView';
 import Divider from '../common/Divider';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
 
 /** In theory, we can get back posts which don't have review winner info, but given we're explicitly querying for review winners... */
 export type GetAllReviewWinnersQueryResult = (PostsTopItemInfo & { reviewWinner: Exclude<PostsTopItemInfo['reviewWinner'], null> })[]
@@ -545,7 +546,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     marginBottom: 20,
     display: 'flex',
     alignItems: 'center',
-    '& .SpotlightItem-root': {
+    [`& .${getClassName<SpotlightItemStyles>("SpotlightItem", "root")}`]: {
       [breakpoints.down('sm')]: {
         width: 'calc(100vw - 16px)'
       },

@@ -179,6 +179,8 @@ const styles = defineStyles('ReactionsPalette', (theme: ThemeType) => ({
   }
 }));
 
+export type ReactionsPaletteStyles = typeof styles;
+
 const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
   getCurrentUserReactionVote: (name: EmojiReactName, quote: QuoteLocator|null) => VoteOnReactionType|null,
   toggleReaction: (reactionName: string, quote: QuoteLocator|null) => void,

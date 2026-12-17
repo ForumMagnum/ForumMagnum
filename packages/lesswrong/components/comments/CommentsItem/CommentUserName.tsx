@@ -37,6 +37,8 @@ const styles = defineStyles("CommentUserName", (theme: ThemeType) => ({
   },
 }), {stylePriority: 100});
 
+export type CommentUserNameStyles = typeof styles;
+
 const CommentUserName = ({
   comment,
   simple = false,

@@ -7,7 +7,7 @@ import classNames from "classnames";
 import React, { useMemo, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCurrentUser } from "../common/withUser";
-import { EditTitle } from "../editor/EditTitle";
+import { EditTitle, type EditTitleStyles } from "../editor/EditTitle";
 import { SelectLocalgroup } from "../form-components/SelectLocalgroup";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { useDebouncedFalse } from "../hooks/useDebouncedFalse";
@@ -46,6 +46,10 @@ import { gql } from "@/lib/generated/gql-codegen";
 import type { EditorTypeString } from "../editor/Editor";
 import { breakpoints } from "@/lib/breakpoints";
 import { useMessages } from "../common/withMessages";
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiInputBaseStyles } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
+import type { MuiSvgIconStyles } from '@/components/icons/SvgIcon';
+import type { UsersSearchInputStyles } from '@/components/search/UsersSearchInput';
 
 const PostsEditMutationFragmentUpdateMutation = gql(`
   mutation updatePostPostForm($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -374,15 +378,15 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     marginBottom: 24,
     maxWidth: 300,
     ...theme.typography.commentStyle,
-    "& .UsersSearchInput-input": {
+    [`& .${getClassName<UsersSearchInputStyles>("UsersSearchInput", "input")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
-      "& .MuiSvgIcon-root": {
+      [`& .${getClassName<MuiSvgIconStyles>("MuiSvgIcon", "root")}`]: {
         fontSize: 18,
         color: theme.palette.greyAlpha(0.35),
       },
     },
-    "& .MuiInputBase-input": {
+    [`& .${getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
     },
@@ -392,7 +396,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
   // by keeping marginTop on EditTitle and zeroing out marginBottom
   // (the metadata row provides spacing below instead).
   titleWithMetadata: {
-    "& .EditTitle-root": {
+    [`& .${getClassName<EditTitleStyles>("EditTitle", "root")}`]: {
       marginBottom: 0,
     },
   },
@@ -421,6 +425,8 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     },
   },
 }));
+
+export type PostFormStyles = typeof formStyles;
 
 const ON_SUBMIT_META: PostSubmitMeta = {};
 

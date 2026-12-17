@@ -191,6 +191,8 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
   }
 }));
 
+export type MultiToCLayoutStyles = typeof styles;
+
 export type ToCLayoutSegment = {
   toc?: React.ReactNode,
   centralColumn: React.ReactNode,

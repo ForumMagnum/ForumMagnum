@@ -52,6 +52,8 @@ const styles = defineStyles('SubmitToFrontpageCheckbox', (theme: ThemeType) => (
   },
 }));
 
+export type SubmitToFrontpageCheckboxStyles = typeof styles;
+
 const DefaultTooltip = () => {
   const classes = useStyles(styles);
   

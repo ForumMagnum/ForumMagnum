@@ -17,20 +17,20 @@ import { defaultSharingSettings, type SharingSettings, type CollaborativeEditing
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { TypedReactFormApi, TypedFieldApi } from "../tanstack-form-components/BaseAppForm";
 import { AddOnSubmitCallback, AddOnSuccessCallback, EditorFormComponent } from "../editor/EditorFormComponent";
-import { CoauthorsListEditor } from "../form-components/CoauthorsListEditor";
-import { SocialPreviewUpload } from "../form-components/SocialPreviewUpload";
-import { FormComponentDatePicker } from "../form-components/FormComponentDateTime";
+import { CoauthorsListEditor, type CoauthorsListEditorStyles } from "../form-components/CoauthorsListEditor";
+import { SocialPreviewUpload, type SocialPreviewUploadStyles } from "../form-components/SocialPreviewUpload";
+import { FormComponentDatePicker, type DatePickerStyles } from "../form-components/FormComponentDateTime";
 import { FormComponentSelect } from "../form-components/FormComponentSelect";
-import { MuiTextField } from "../form-components/MuiTextField";
+import { MuiTextField, type MuiTextFieldStyles } from "../form-components/MuiTextField";
 import { PodcastEpisodeInput } from "../form-components/PodcastEpisodeInput";
-import { EditableUsersList } from "../editor/EditableUsersList";
+import { EditableUsersList, type EditableUsersListStyles } from "../editor/EditableUsersList";
 import { MenuItem } from "../common/Menus";
 import Select from "@/lib/vendor/@material-ui/core/src/Select";
 import { CopyToClipboard } from "react-copy-to-clipboard";
 import FooterTagList from "../tagging/FooterTagList";
 import LWTooltip from "../common/LWTooltip";
-import { PostSubmit } from "./PostSubmit";
-import { SubmitToFrontpageCheckbox } from "./SubmitToFrontpageCheckbox";
+import { PostSubmit, type PostSubmitStyles } from "./PostSubmit";
+import { SubmitToFrontpageCheckbox, type SubmitToFrontpageCheckboxStyles } from "./SubmitToFrontpageCheckbox";
 import { DialogueSubmit } from "./dialogues/DialogueSubmit";
 import { Link } from "../../lib/reactRouterWrapper";
 import ForumIcon from "../common/ForumIcon";
@@ -48,6 +48,33 @@ import { ToggleSwitch } from "../common/ToggleSwitch";
 import { ClaudeSparkIcon } from "../icons/claudeSparkIcon";
 import ClaudeOnboardingModal from "./ClaudeOnboardingModal";
 import { breakpoints } from "@/lib/breakpoints";
+import { getClassName } from '@/lib/jssStyles';
+import type { ClearInputStyles } from '@/components/form-components/ClearInput';
+import type { ImageUpload2Styles } from '@/components/form-components/ImageUpload2';
+import type { LexicalContentEditableStyles } from '@/components/lexical/ui/ContentEditable';
+import type { styles as muiCheckboxStyles } from '@/lib/vendor/@material-ui/core/src/Checkbox/Checkbox';
+import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
+import type { styles as muiInputBaseStyles } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
+import type { styles as muiInputLabelStyles } from '@/lib/vendor/@material-ui/core/src/InputLabel/InputLabel';
+import type { styles as muiSelectStyles } from '@/lib/vendor/@material-ui/core/src/Select/Select';
+import type { MuiSvgIconStyles } from '@/components/icons/SvgIcon';
+import type { SingleUsersItemStyles } from '@/components/form-components/SingleUsersItem';
+import type { UsersSearchInputStyles } from '@/components/search/UsersSearchInput';
+
+const muiCheckboxRootClass = getClassName<typeof muiCheckboxStyles>("MuiCheckbox", "root");
+const muiSvgIconRootClass = getClassName<MuiSvgIconStyles>("MuiSvgIcon", "root");
+const muiTextFieldClass = getClassName<MuiTextFieldStyles>("MuiTextField", "textField");
+const muiInputBaseInputClass = getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input");
+const muiInputUnderlineClass = getClassName<typeof muiInputStyles>("MuiInput", "underline");
+const muiSelectClass = getClassName<typeof muiSelectStyles>("MuiSelect", "select");
+const clearInputClass = getClassName<ClearInputStyles>("ClearInput", "formComponentClear");
+const usersSearchInputClass = getClassName<UsersSearchInputStyles>("UsersSearchInput", "input");
+const singleUsersItemChipClass = getClassName<SingleUsersItemStyles>("SingleUsersItem", "chip");
+const editableUsersListEditorClass = getClassName<EditableUsersListStyles>("EditableUsersList", "listEditor");
+const coauthorsEditorClass = getClassName<CoauthorsListEditorStyles>("CoauthorsListEditor", "root");
+const editableUsersListClass = getClassName<EditableUsersListStyles>("EditableUsersList", "list");
+const coauthorsListClass = getClassName<CoauthorsListEditorStyles>("CoauthorsListEditor", "list");
+const muiSelectIconClass = getClassName<typeof muiSelectStyles>("MuiSelect", "icon");
 
 const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
   root: {
@@ -76,14 +103,14 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     display: "flex",
     flexDirection: "column",
     gap: 10,
-    "& .PostSubmit-submitButtons": {
+    [`& .${getClassName<PostSubmitStyles>("PostSubmit", "submitButtons")}`]: {
       marginLeft: 0,
       display: "flex",
       flexDirection: "column",
       gap: 8,
       width: "100%",
     },
-    "& .PostSubmit-formButton": {
+    [`& .${getClassName<PostSubmitStyles>("PostSubmit", "formButton")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
       fontWeight: 500,
@@ -96,7 +123,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       boxShadow: "none",
       letterSpacing: 0,
     },
-    "& .PostSubmit-submitButton": {
+    [`& .${getClassName<PostSubmitStyles>("PostSubmit", "submitButton")}`]: {
       background: theme.palette.buttons.alwaysPrimary,
       color: theme.palette.text.alwaysWhite,
       "&:hover": {
@@ -104,7 +131,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
         boxShadow: "none",
       },
     },
-    "& .PostSubmit-secondaryButton": {
+    [`& .${getClassName<PostSubmitStyles>("PostSubmit", "secondaryButton")}`]: {
       color: theme.palette.greyAlpha(0.68),
       background: "transparent",
       border: theme.palette.greyBorder("1px", 0.14),
@@ -112,21 +139,21 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
         background: theme.palette.greyAlpha(0.04),
       },
     },
-    "& .PostSubmit-feedbackRow": {
+    [`& .${getClassName<PostSubmitStyles>("PostSubmit", "feedbackRow")}`]: {
       order: 1,
       "& > *": {
         width: "50%",
       },
     },
-    "& .SubmitToFrontpageCheckbox-checkboxLabel": {
+    [`& .${getClassName<SubmitToFrontpageCheckboxStyles>("SubmitToFrontpageCheckbox", "checkboxLabel")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
       color: theme.palette.greyAlpha(0.68),
     },
-    "& .MuiCheckbox-root": {
+    [`& .${muiCheckboxRootClass}`]: {
       padding: 4,
     },
-    "& .MuiCheckbox-root .MuiSvgIcon-root": {
+    [`& .${muiCheckboxRootClass} .${muiSvgIconRootClass}`]: {
       fontSize: 18,
     },
   },
@@ -178,31 +205,31 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
     // ── Global sidebar form-element overrides ──
     // Text fields
-    "& .MuiTextField-textField": {
+    [`& .${muiTextFieldClass}`]: {
       width: "100%",
     },
-    "& .MuiInputBase-input": {
+    [`& .${muiInputBaseInputClass}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
     },
-    "& .MuiInput-underline:before": {
+    [`& .${muiInputUnderlineClass}:before`]: {
       borderBottomColor: theme.palette.greyAlpha(0.15),
     },
-    "& .MuiInput-underline:after": {
+    [`& .${muiInputUnderlineClass}:after`]: {
       borderBottomColor: theme.palette.primary.main,
     },
-    "& .MuiInputLabel-root": {
+    [`& .${getClassName<typeof muiInputLabelStyles>("MuiInputLabel", "root")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
       color: theme.palette.greyAlpha(0.5),
     },
     // Select dropdowns
-    "& .MuiSelect-select": {
+    [`& .${muiSelectClass}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
     },
     // ClearInput (the × button next to selects)
-    "& .ClearInput-formComponentClear": {
+    [`& .${clearInputClass}`]: {
       display: "inline-flex",
       alignItems: "center",
       "& span": {
@@ -219,16 +246,16 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       },
     },
     // Date picker labels
-    "& .DatePicker-label": {
+    [`& .${getClassName<DatePickerStyles>("DatePicker", "label")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
       color: theme.palette.greyAlpha(0.5),
     },
-    "& .DatePicker-input": {
+    [`& .${getClassName<DatePickerStyles>("DatePicker", "input")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
     },
-    "& .DatePicker-timezone": {
+    [`& .${getClassName<DatePickerStyles>("DatePicker", "timezone")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 11,
       color: theme.palette.greyAlpha(0.4),
@@ -239,36 +266,36 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
         minHeight: 60,
         maxHeight: 200,
       },
-      "& .LexicalContentEditable-root": {
+      [`& .${getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "root")}`]: {
         maxHeight: 200,
         overflowY: "auto",
       },
-      "& .LexicalContentEditable-rootComment": {
+      [`& .${getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "rootComment")}`]: {
         "--lexical-comment-min-height": "50px",
       },
     },
     // User search inputs (coauthors, sharing)
-    "& .UsersSearchInput-input": {
+    [`& .${usersSearchInputClass}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
-      "& .MuiSvgIcon-root": {
+      [`& .${muiSvgIconRootClass}`]: {
         fontSize: 18,
         color: theme.palette.greyAlpha(0.35),
       },
     },
     // User chips
-    "& .SingleUsersItem-chip": {
+    [`& .${singleUsersItemChipClass}`]: {
       minHeight: 24,
       height: "auto",
       ...theme.typography.commentStyle,
       fontSize: 12,
     },
     // Sortable user lists
-    "& .CoauthorsListEditor-root, & .EditableUsersList-listEditor": {
+    [`& .${coauthorsEditorClass}, & .${editableUsersListEditorClass}`]: {
       flexDirection: "column",
       gap: 4,
     },
-    "& .CoauthorsListEditor-list, & .EditableUsersList-list": {
+    [`& .${coauthorsListClass}, & .${editableUsersListClass}`]: {
       gap: 4,
     },
   },
@@ -320,11 +347,11 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
   selectFieldWrapper: {
     display: "flex",
     alignItems: "flex-end",
-    "& .MuiTextField-textField": {
+    [`& .${muiTextFieldClass}`]: {
       flex: 1,
       minWidth: 0,
     },
-    "& .ClearInput-formComponentClear": {
+    [`& .${clearInputClass}`]: {
       marginBottom: 6,
     },
   },
@@ -385,32 +412,32 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     padding: "14px 12px 12px",
     marginBottom: 14,
     // User list layout
-    "& .CoauthorsListEditor-root, & .EditableUsersList-listEditor": {
+    [`& .${coauthorsEditorClass}, & .${editableUsersListEditorClass}`]: {
       flexDirection: "column",
     },
     // User search inputs
-    "& .UsersSearchInput-input": {
+    [`& .${usersSearchInputClass}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
-      "& .MuiSvgIcon-root": {
+      [`& .${muiSvgIconRootClass}`]: {
         fontSize: 18,
         color: theme.palette.greyAlpha(0.35),
       },
       padding: 0,
     },
-    "& .MuiInputBase-input": {
+    [`& .${muiInputBaseInputClass}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
       padding: 0,
     },
-    "& .UsersSearchInput-input.MuiInput-underline:before": {
+    [`& .${usersSearchInputClass}.${muiInputUnderlineClass}:before`]: {
       borderBottom: "none !important",
     },
-    "& .MuiInput-underline:after": {
+    [`& .${muiInputUnderlineClass}:after`]: {
       transform: "scaleX(0)",
     },
     // User chips
-    "& .SingleUsersItem-chip": {
+    [`& .${singleUsersItemChipClass}`]: {
       minHeight: 24,
       height: "auto",
       ...theme.typography.commentStyle,
@@ -423,7 +450,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     alignItems: "end",
     justifyContent: "space-between",
     gap: 8,
-    "& .EditableUsersList-listEditor": {
+    [`& .${editableUsersListEditorClass}`]: {
       minWidth: 0,
     },
   },
@@ -596,19 +623,19 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     ...theme.typography.commentStyle,
     fontSize: 13,
     minWidth: 90,
-    "& .MuiSelect-select": {
+    [`& .${muiSelectClass}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
       padding: "2px 24px 2px 6px",
     },
-    "& .MuiSelect-icon": {
+    [`& .${muiSelectIconClass}`]: {
       fontSize: 18,
       color: theme.palette.greyAlpha(0.4),
     },
-    "& .MuiInput-underline:before": {
+    [`& .${muiInputUnderlineClass}:before`]: {
       borderBottomColor: theme.palette.greyAlpha(0.12),
     },
-    "& .MuiInput-underline:after": {
+    [`& .${muiInputUnderlineClass}:after`]: {
       borderBottomColor: theme.palette.primary.main,
     },
   },
@@ -643,7 +670,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     fontSize: 13,
     flex: 1,
     minWidth: 0,
-    "& .MuiSelect-select": {
+    [`& .${muiSelectClass}`]: {
       ...theme.typography.commentStyle,
       fontSize: 12,
       padding: "4px 24px 4px 6px",
@@ -651,14 +678,14 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       overflow: "hidden",
       textOverflow: "ellipsis",
     },
-    "& .MuiSelect-icon": {
+    [`& .${muiSelectIconClass}`]: {
       fontSize: 18,
       color: theme.palette.greyAlpha(0.4),
     },
-    "& .MuiInput-underline:before": {
+    [`& .${muiInputUnderlineClass}:before`]: {
       borderBottomColor: theme.palette.greyAlpha(0.12),
     },
-    "& .MuiInput-underline:after": {
+    [`& .${muiInputUnderlineClass}:after`]: {
       borderBottomColor: theme.palette.primary.main,
     },
   },
@@ -671,27 +698,27 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
   socialPreviewCard: {
     marginBottom: 10,
     // Card title text
-    "& .SocialPreviewUpload-cardTitle": {
+    [`& .${getClassName<SocialPreviewUploadStyles>("SocialPreviewUpload", "cardTitle")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,
       fontWeight: 700,
     },
     // Description editor
-    "& .SocialPreviewUpload-descriptionWrapper": {
+    [`& .${getClassName<SocialPreviewUploadStyles>("SocialPreviewUpload", "descriptionWrapper")}`]: {
       minHeight: 40,
     },
-    "& .SocialPreviewUpload-description": {
+    [`& .${getClassName<SocialPreviewUploadStyles>("SocialPreviewUpload", "description")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 12,
       maxHeight: 56,
     },
     // Revert button
-    "& .SocialPreviewUpload-revertButton": {
+    [`& .${getClassName<SocialPreviewUploadStyles>("SocialPreviewUpload", "revertButton")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 11,
     },
     // Image upload button
-    "& .ImageUpload2-button": {
+    [`& .${getClassName<ImageUpload2Styles>("ImageUpload2", "button")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 12,
       padding: "4px 10px",
@@ -784,6 +811,8 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     marginTop: -8,
   },
 }));
+
+export type EditorSettingsSidebarStyles = typeof styles;
 
 function getFooterTagListPostInfo(post: EditablePost) {
   const {

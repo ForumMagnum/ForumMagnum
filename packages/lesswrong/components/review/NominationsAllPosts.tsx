@@ -12,17 +12,18 @@ import AnimatedCollapse from '../common/AnimatedCollapse';
 import SectionTitle from '../common/SectionTitle';
 import SettingsButton from '../icons/SettingsButton';
 import PostsListSettings from '../posts/PostsListSettings';
-import PostsTimeBlock from '../posts/PostsTimeBlock';
+import PostsTimeBlock, { type PostsTimeBlockStyles } from '../posts/PostsTimeBlock';
 import { getTimeBlockTitle } from '../posts/PostsTimeframeList';
 import { getDateRange, timeframeToRange, timeframeToTimeBlock } from '../posts/timeframeUtils';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles("NominationsAllPosts", () => ({
   root: {
     // Keeps the lists' margins inside the background that the tab is shown on
     display: 'flow-root',
-    '& .PostsTimeBlock-timeBlockTitle': {
+    [`& .${getClassName<PostsTimeBlockStyles>("PostsTimeBlock", "timeBlockTitle")}`]: {
       paddingLeft: 12,
     },
   },

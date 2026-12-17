@@ -3,6 +3,8 @@ import type { FormGroupLayoutProps } from "./FormGroupLayout";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiFormControlStyles } from '@/lib/vendor/@material-ui/core/src/FormControl/FormControl';
 
 const GAP = 12;
 
@@ -13,7 +15,7 @@ const styles = defineStyles("FormGroupFriendlyUserProfile", (theme: ThemeType) =
     gap: `${GAP}px`,
     rowGap: "0px",
     marginBottom: 32,
-    "& .MuiFormControl-root": {
+    [`& .${getClassName<typeof muiFormControlStyles>("MuiFormControl", "root")}`]: {
       width: "100%",
       "& > *": {
         width: "100%",

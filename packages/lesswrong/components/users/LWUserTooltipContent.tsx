@@ -143,6 +143,8 @@ const styles = defineStyles('LWUserTooltipContent', (theme: ThemeType) => ({
   },
 }));
 
+export type LWUserTooltipContentStyles = typeof styles;
+
 export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
   hideFollowButton?: boolean,
   user: UsersMinimumInfo,

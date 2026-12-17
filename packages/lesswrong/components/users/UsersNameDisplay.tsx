@@ -26,6 +26,8 @@ const styles = defineStyles("UsersNameDisplay", (theme: ThemeType) => ({
   },
 }));
 
+export type UsersNameDisplayStyles = typeof styles;
+
 /**
  * Given a user (which may not be null), render the user name as a link with a
  * tooltip. This should not be used directly; use UsersName instead.

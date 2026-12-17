@@ -22,6 +22,8 @@ export const headerSubtitleStyles = defineStyles("HeaderSubtitle", (theme: Theme
   },
 }));
 
+export type HeaderSubtitleStyles = typeof headerSubtitleStyles;
+
 const HeaderSubtitle = () => {
   const { containerRef, hasSubtitleContent } = useSubtitlePortal();
   const classes = useStyles(headerSubtitleStyles);

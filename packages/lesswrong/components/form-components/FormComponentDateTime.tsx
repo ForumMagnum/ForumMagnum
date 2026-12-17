@@ -8,6 +8,9 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { darken, fade, lighten } from '@/lib/vendor/@material-ui/core/src/styles/colorManipulator';
 import { FieldValueBinding } from '@/components/tanstack-form-components/BaseAppForm';
 import { invertIfDarkMode, invertIfDarkModePreservingHue } from '@/themes/colorUtil';
+import { getClassName } from '@/lib/jssStyles';
+
+const datePickerInputClass: string = getClassName<typeof styles>("DatePicker", "input");
 
 const styles = defineStyles("DatePicker", (theme: ThemeType) => {
   // Shades made with lighten/darken are computed from these light-mode colors
@@ -97,7 +100,7 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
       },
     },
     wrapperBelow: {
-      "& .rdtOpen .DatePicker-input": {
+      [`& .rdtOpen .${datePickerInputClass}`]: {
         borderBottom: `solid 1px ${theme.palette.grey[550]}`,
       },
     },
@@ -796,6 +799,8 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
     },
   };
 });
+
+export type DatePickerStyles = typeof styles;
 
 /**
  * A wrapper around the react-datepicker library, making a UI element for picking

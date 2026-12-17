@@ -89,6 +89,8 @@ const styles = defineStyles('JargonTooltip', (theme: ThemeType) => ({
   }
 }));
 
+export type JargonTooltipStyles = typeof styles;
+
 
 function convertGlossaryItemToTextReplacement(glossaryItem: JargonTermsPost): ContentReplacedSubstringComponentInfo {
   // Create an array of all terms (original + alternates) to search for

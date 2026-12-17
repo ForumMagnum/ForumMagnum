@@ -19,6 +19,8 @@ import { TAB_NAVIGATION_MENU_WIDTH, TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH } from '
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { EAButtonStyles } from '@/components/ea-forum/EAButton';
 
 const reviewVoteFragmentMultiQuery = gql(`
   query multiReviewVoteReviewVotingCanvasQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {
@@ -166,7 +168,7 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
     gap: "10px",
     zIndex: 4,
     marginTop: 6,
-    "& .EAButton-variantContained": {
+    [`& .${getClassName<EAButtonStyles>("EAButton", "variantContained")}`]: {
       background: theme.palette.text.alwaysWhite,
       fontWeight: 600,
       height: 36,

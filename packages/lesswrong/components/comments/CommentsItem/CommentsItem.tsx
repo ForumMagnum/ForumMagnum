@@ -11,7 +11,7 @@ import { commentAllowTitle as commentAllowTitle, commentGetPageUrlFromIds } from
 import { eligibleToNominate, getReviewNameInSitu, shouldShowReviewVotePrompt } from '../../../lib/reviewUtils';
 import startCase from 'lodash/startCase';
 import FlagIcon from '@/lib/vendor/@material-ui/icons/src/Flag';
-import CommentsItemMeta from './CommentsItemMeta';
+import CommentsItemMeta, { type CommentsItemMetaStyles } from './CommentsItemMeta';
 import { metaNoticeStyles } from "./metaNoticeStyles";
 import { getVotingSystemByName } from '../../../lib/voting/getVotingSystem';
 import { useVote } from '../../votes/withVote';
@@ -20,11 +20,11 @@ import type { TagCommentType } from '@/lib/collections/comments/types';
 import type { ContentItemBodyImperative } from '../../contents/contentBodyUtil';
 import CommentsEditForm from "../CommentsEditForm";
 import CommentExcerpt from "../../common/excerpts/CommentExcerpt";
-import CommentBody from "./CommentBody";
+import CommentBody, { type CommentBodyStyles } from "./CommentBody";
 import CommentsNewForm from "../CommentsNewForm";
 import ParentCommentSingle from "../ParentCommentSingle";
 import AnimatedExpansion from "../../common/AnimatedExpansion";
-import AnimatedCollapse from "../../common/AnimatedCollapse";
+import AnimatedCollapse, { type AnimatedCollapseStyles } from "../../common/AnimatedCollapse";
 import ForumIcon from "../../common/ForumIcon";
 import CommentDiscussionIcon from "./CommentDiscussionIcon";
 import LWTooltip from "../../common/LWTooltip";
@@ -38,6 +38,13 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useNavigate } from '@/lib/routeUtil';
 import dynamic from 'next/dynamic';
 import { llmRunGetPageUrl } from '@/lib/collections/llmRuns/helpers';
+import { getClassName } from '@/lib/jssStyles';
+import type { ContentStylesDefinition } from '@/components/common/ContentStylesValues';
+
+const commentBodyContentClass = getClassName<ContentStylesDefinition>("ContentStyles", "commentBody");
+const commentBodyRootClass = getClassName<CommentBodyStyles>("CommentBody", "root");
+const animatedCollapseClass = getClassName<AnimatedCollapseStyles>("AnimatedCollapse", "root");
+const commentMetaClass = getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "root");
 
 const RejectedReasonDisplay = dynamic(() => import("../../sunshineDashboard/RejectedReasonDisplay"));
 
@@ -46,7 +53,7 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
     paddingLeft: 12,
     paddingRight: 12,
     position: "relative",
-    "&:hover .CommentsItemMeta-menu": {
+    [`&:hover .${getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "menu")}`]: {
       opacity:1
     }
   },
@@ -65,7 +72,7 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
     borderStyle: "none",
     padding: 0,
     ...theme.typography.commentStyle,
-    '& > .CommentsItemMeta-root + .AnimatedCollapse-root .CommentBody-root.ContentStyles-commentBody': {
+    [`& > .${commentMetaClass} + .${animatedCollapseClass} .${commentBodyRootClass}.${commentBodyContentClass}`]: {
       // The animation wrapper prevents these margins from collapsing. The metadata
       // already supplies 8px, so retain only any excess from the body's .5em margin.
       marginTop: 'max(0px, calc(0.5em - 8px))',
@@ -160,6 +167,8 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
 }), {
   stylePriority: -1,
 });
+
+export type CommentsItemStyles = typeof styles;
 
 /**
  * CommentsItem: A single comment, not including any recursion for child comments

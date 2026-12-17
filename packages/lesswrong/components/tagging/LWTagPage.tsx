@@ -65,6 +65,8 @@ import { withDateFields } from "@/lib/utils/dateUtils";
 import type { TagBySlugQueryOptions } from "./useTag";
 import { StatusCodeSetter } from "../next/StatusCodeSetter";
 import { breakpoints } from "@/lib/breakpoints";
+import { getClassName } from '@/lib/jssStyles';
+import type { T3AudioPlayerStyles } from '@/components/posts/PostsPage/T3AudioPlayer';
 
 const TagWithFlagsFragmentMultiQuery = gql(`
   query multiTagLWTagPageQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -313,7 +315,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     justifyContent: 'flex-start',
     display: 'flex',
     width: AUDIO_PLAYER_WIDTH,
-    '& .T3AudioPlayer-embeddedPlayer': {
+    [`& .${getClassName<T3AudioPlayerStyles>("T3AudioPlayer", "embeddedPlayer")}`]: {
       marginBottom: 8,
     },
     [breakpoints.up('md')]: {

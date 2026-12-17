@@ -37,6 +37,8 @@ const styles = defineStyles('EditTitle', (theme: ThemeType) => ({
   }
 }));
 
+export type EditTitleStyles = typeof styles;
+
 const placeholders: Record<PostCategory|"event", string> = {
   "post": "Post title",
   "event": "Event name",

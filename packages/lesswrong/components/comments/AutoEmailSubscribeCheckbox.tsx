@@ -6,8 +6,9 @@ import LoginPopup from "../users/LoginPopup";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { NotificationTypeSettings } from "@/lib/collections/users/notificationFieldHelpers";
 import LWTooltip from "../common/LWTooltip";
-import ToggleSwitch from "../common/ToggleSwitch";
+import ToggleSwitch, { type ToggleSwitchStyles } from "../common/ToggleSwitch";
 import { breakpoints } from "@/lib/breakpoints";
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles("AutoEmailSubscribeCheckbox", (theme) => ({
   root: {
@@ -21,19 +22,19 @@ const styles = defineStyles("AutoEmailSubscribeCheckbox", (theme) => ({
     lineHeight: `18px`,
     display: "flex",
     alignItems: "center",
-    "& .ToggleSwitch-root": {
+    [`& .${getClassName<ToggleSwitchStyles>("ToggleSwitch", "root")}`]: {
       width: `26px !important`,
       height: `16px !important`,
       minWidth: `26px !important`,
     },
-    "& .ToggleSwitch-switchOn": {
+    [`& .${getClassName<ToggleSwitchStyles>("ToggleSwitch", "switchOn")}`]: {
       left: -4,
     }
   },
   switch: {
     marginRight: 8,
     opacity: 0.75,
-    "& .ToggleSwitch-handle": {
+    [`& .${getClassName<ToggleSwitchStyles>("ToggleSwitch", "handle")}`]: {
       width: 12,
       height: 12,
     },

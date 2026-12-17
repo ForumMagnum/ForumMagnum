@@ -11,6 +11,8 @@ const styles = defineStyles('ClearInput', (theme: ThemeType) => ({
   },
 }));
 
+export type ClearInputStyles = typeof styles;
+
 export const ClearInput = ({ clearField }: { clearField: () => void }) => {
   const classes = useStyles(styles);
   return (

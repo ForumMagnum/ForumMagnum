@@ -37,6 +37,8 @@ const styles = defineStyles('SectionTitle', (theme: ThemeType) => ({
   }
 }), { stylePriority: -1 })
 
+export type SectionTitleStyles = typeof styles;
+
 // TODO: figure out what to do when title isn't a string. It currently returns
 // undefined, which prevents anchor links from working 
 export const getAnchorId = (anchor: string|undefined, title: React.ReactNode) => {

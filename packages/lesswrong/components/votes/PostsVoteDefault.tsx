@@ -93,6 +93,8 @@ const styles = defineStyles("PostsVoteDefault", (theme: ThemeType) => ({
   },
 }));
 
+export type PostsVoteDefaultStyles = typeof styles;
+
 const PostsVoteDefault = ({
   post,
   useHorizontalLayout,

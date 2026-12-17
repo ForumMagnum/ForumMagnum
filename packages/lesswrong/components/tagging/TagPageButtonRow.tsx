@@ -25,6 +25,8 @@ import { TagPageActionsMenuButton } from "./TagPageActionsMenu";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiListItemIconStyles } from '@/lib/vendor/@material-ui/core/src/ListItemIcon/ListItemIcon';
 
 const PODCAST_ICON_SIZE = 20;
 const PODCAST_ICON_PADDING = 3;
@@ -85,7 +87,7 @@ const styles = defineStyles("TagPageButtonRow", (theme: ThemeType) => ({
     display: "flex !important",
     marginLeft: -2,
     marginRight: -5,
-    '& .MuiListItemIcon-root': {
+    [`& .${getClassName<typeof muiListItemIconStyles>("MuiListItemIcon", "root")}`]: {
       marginRight: "unset !important",
     },
   },

@@ -9,7 +9,7 @@ import { getUpdatedFieldValues } from '@/components/tanstack-form-components/hel
 import { MuiTextField } from '@/components/form-components/MuiTextField';
 import { cancelButtonStyles, submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
-import { FormComponentDatePicker } from '../form-components/FormComponentDateTime';
+import { FormComponentDatePicker, type DatePickerStyles } from '../form-components/FormComponentDateTime';
 import { FormComponentSelect } from '@/components/form-components/FormComponentSelect';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import Error404 from "../common/Error404";
@@ -22,6 +22,7 @@ import { useMutation } from "@apollo/client/react";
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from "@/lib/generated/gql-codegen";
 import { breakpoints } from "@/lib/breakpoints";
+import { getClassName } from '@/lib/jssStyles';
 
 const UserRateLimitDisplayMultiQuery = gql(`
   query multiUserRateLimitUserRateLimitItemQuery($selector: UserRateLimitSelector, $limit: Int, $enableTotal: Boolean) {
@@ -99,7 +100,7 @@ const styles = defineStyles('UserRateLimitItem', (theme: ThemeType) => ({
         // width: "calc(33% - 12px)",
         marginRight: 12
       },
-      '& .input-endedAt .DatePicker-wrapper': {
+      [`& .input-endedAt .${getClassName<DatePickerStyles>("DatePicker", "wrapper")}`]: {
         marginTop: 5
         // lineHeight: '1.1875em'
       },

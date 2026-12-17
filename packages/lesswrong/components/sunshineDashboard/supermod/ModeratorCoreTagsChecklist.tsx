@@ -11,7 +11,11 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { randomId } from '@/lib/random';
 import { getPostTagIds } from './helpers';
 import { InboxAction } from './inboxReducer';
-import TagsChecklist from '@/components/tagging/TagsChecklist';
+import TagsChecklist, { type TagsChecklistStyles } from '@/components/tagging/TagsChecklist';
+import { getClassName } from '@/lib/jssStyles';
+
+const checklistSelectedTagClass = getClassName<TagsChecklistStyles>("TagsChecklist", "selectedTag");
+const checklistTagClass = getClassName<TagsChecklistStyles>("TagsChecklist", "tag");
 
 const styles = defineStyles('ModeratorCoreTagsChecklist', (theme: ThemeType) => ({
   root: {
@@ -22,10 +26,10 @@ const styles = defineStyles('ModeratorCoreTagsChecklist', (theme: ThemeType) => 
     alignItems: 'center',
   },
   compact: {
-    '& .TagsChecklist-finalTag': { marginRight: 0 },
+    [`& .${getClassName<TagsChecklistStyles>("TagsChecklist", "finalTag")}`]: { marginRight: 0 },
     flexWrap: 'nowrap',
     gap: 3,
-    '& .TagsChecklist-tag, & .TagsChecklist-selectedTag': { padding: '4px 5px' },
+    [`& .${checklistTagClass}, & .${checklistSelectedTagClass}`]: { padding: '4px 5px' },
     '& > *': { flexShrink: 0 },
     '& $addTagButton': {
       position: 'sticky',

@@ -4,7 +4,7 @@ import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import classNames from 'classnames';
 import { sidenotesHiddenBreakpoint } from '../posts/PostsPage/constants';
 import { useJargonCounts } from '@/components/hooks/useJargonCounts';
-import JargonTooltip, { jargonTermsToTextReplacements } from './JargonTooltip';
+import JargonTooltip, { jargonTermsToTextReplacements, type JargonTooltipStyles } from './JargonTooltip';
 import { useTracking } from '@/lib/analyticsEvents';
 import { useGlossaryPinnedState } from '../hooks/useUpdateGlossaryPinnedState';
 import { useHover } from '../common/withHover';
@@ -13,6 +13,7 @@ import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
 
 const lowOpacity = .4;
 const highOpacity = .85;
@@ -20,7 +21,7 @@ const hoverOpacity = .7;
 const pinnedOpacity = .5;
 
 export const removeJargonDot = { 
-  '& .JargonTooltip-jargonWord:after': {
+  [`& .${getClassName<JargonTooltipStyles>("JargonTooltip", "jargonWord")}:after`]: {
     display: 'none'
   }
 }

@@ -104,6 +104,8 @@ const styles = defineStyles('UsersMenu', (theme: ThemeType) => ({
   },
 }))
 
+export type UsersMenuStyles = typeof styles;
+
 const UsersMenu = () => {
   const { isAF, forumType } = useForumType();
   const classes = useStyles(styles);

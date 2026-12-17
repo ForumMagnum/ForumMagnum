@@ -5,7 +5,8 @@ import { useCurrentUser } from './withUser';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { ULTRA_FEED_ENABLED_COOKIE, ULTRA_FEED_PAGE_VISITED_COOKIE } from '../../lib/cookies/cookies';
 import { ultraFeedEnabledSetting } from '../../lib/instanceSettings';
-import SectionFooterCheckbox from "../form-components/SectionFooterCheckbox";
+import SectionFooterCheckbox, { type SectionFooterCheckboxStyles } from "../form-components/SectionFooterCheckbox";
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles("FeedSelectorCheckbox", (theme: ThemeType) => ({
   container: {
@@ -21,7 +22,7 @@ const styles = defineStyles("FeedSelectorCheckbox", (theme: ThemeType) => ({
     flexDirection: 'column',
     alignItems: 'center',
     // Override the SectionFooterCheckbox's mobile flex behavior to maintain inline layout
-    '& .SectionFooterCheckbox-root': {
+    [`& .${getClassName<SectionFooterCheckboxStyles>("SectionFooterCheckbox", "root")}`]: {
       flex: 'none',
     }
   },

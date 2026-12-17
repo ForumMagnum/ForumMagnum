@@ -23,6 +23,8 @@ const styles = defineStyles("Typography", (theme: ThemeType) => ({
   },
 }), {stylePriority: -2});
 
+export type TypographyStyles = typeof styles;
+
 type VariantString = "display4"|"display3"|"display2"|"display1"|"headline"|"title"|"subheading"|"body2"|"body1"
 
 const variantToDefaultComponent: Record<VariantString, string> = {

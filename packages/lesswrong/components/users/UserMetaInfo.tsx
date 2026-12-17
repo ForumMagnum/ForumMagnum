@@ -50,6 +50,8 @@ const styles = defineStyles('UserMetaInfo', (theme: ThemeType) => ({
   }
 }));
 
+export type UserMetaInfoStyles = typeof styles;
+
 export const UserMetaInfo = ({user, hideAfKarma, hideWikiContribution, hidePostCount, hideCommentCount, omegaAlignment = "legacy", hideInfoOnSmallScreen, infoClassName, className}: {
   user: UsersMinimumInfo & { voteReceivedCount?: number | null },
   hideAfKarma?: boolean,

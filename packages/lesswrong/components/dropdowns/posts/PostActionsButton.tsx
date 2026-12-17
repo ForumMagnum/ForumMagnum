@@ -28,6 +28,8 @@ const styles = defineStyles("PostActionsButton", (theme: ThemeType) => ({
   },
 }));
 
+export type PostActionsButtonStyles = typeof styles;
+
 interface PostActionsComponentProps {
   post: PostsList | SunshinePostsList;
   closeMenu: () => void;

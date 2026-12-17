@@ -247,13 +247,6 @@ function getStyleDefinitionForRegisterComponent(
   return styles;
 }
 
-export function getClassName<T extends StyleDefinition>(
-  stylesName: T["name"],
-  className: keyof ReturnType<T["styles"]> & string
-) {
-  return `${stylesName}-${className}`;
-}
-
 export const withAddClasses = (
   styles: RegisterComponentStyles,
   name: string,

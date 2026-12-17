@@ -45,6 +45,8 @@ const styles = defineStyles("KarmaChangeNotifier", (theme: ThemeType) => ({
   },
 }), { stylePriority: -1 });
 
+export type KarmaChangeNotifierStyles = typeof styles;
+
 export const UserKarmaChangesQuery = gql(`
   query KarmaChangeNotifier($documentId: String) {
     user(input: { selector: { documentId: $documentId } }) {

@@ -58,3 +58,5 @@ export const styles = defineStyles("NotificationsMenuButton", (theme: ThemeType)
     transform: "translateY(5px)",
   },
 }), { stylePriority: -1 });
+
+export type NotificationsMenuButtonStyles = typeof styles;

@@ -18,6 +18,8 @@ export const styles = defineStyles("MuiDialogActions", (theme) => ({
   },
 }), {stylePriority: -1});
 
+export type MuiDialogActionsStyles = typeof styles;
+
 export function DialogActions(props: {
   className?: string
   disableActionSpacing?: boolean;

@@ -12,13 +12,14 @@ import { useMapStyle } from '../hooks/useMapStyle';
 import CommunityMapFilter from "./CommunityMapFilter";
 import LocalEventMarker from "./LocalEventMarker";
 import LocalGroupMarker from "./LocalGroupMarker";
-import StyledMapPopup from "./StyledMapPopup";
+import StyledMapPopup, { type StyledMapPopupStyles } from "./StyledMapPopup";
 import { MapboxViewport, WrappedReactMapGL } from '../community/WrappedReactMapGL';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
 
 const UsersMapEntryMultiQuery = gql(`
   query multiUserCommunityMapQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -71,7 +72,7 @@ const styles = defineStyles("CommunityMap", (theme: ThemeType) => ({
     "& .mapboxgl-popup-content": {
       background: theme.palette.panelBackground.default,
     },
-    "& .StyledMapPopup-markerPageLink": {
+    [`& .${getClassName<StyledMapPopupStyles>("StyledMapPopup", "markerPageLink")}`]: {
       color: theme.palette.text.normal,
     },
   },

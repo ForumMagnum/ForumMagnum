@@ -43,6 +43,8 @@ const styles = defineStyles("SectionFooterCheckbox", (theme: ThemeType) => ({
   }
 }))
 
+export type SectionFooterCheckboxStyles = typeof styles;
+
 const SectionFooterCheckbox = ({label, onClick, value, disabled, tooltip, tooltipPlacement="bottom-start", labelClassName}: {
   label: string|React.ReactNode,
   onClick: (ev: React.MouseEvent) => void,

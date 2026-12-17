@@ -23,6 +23,8 @@ const coauthorsListEditorStyles = defineStyles('CoauthorsListEditor', (theme: Th
   },
 }));
 
+export type CoauthorsListEditorStyles = typeof coauthorsListEditorStyles;
+
 const SortableList = makeSortableListComponent({
   RenderItem: ({contents, removeItem}) => {
     const classes = useStyles(coauthorsListEditorStyles);

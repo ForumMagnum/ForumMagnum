@@ -5,6 +5,8 @@ import { DialogContentText } from "@/components/widgets/DialogContentText";
 import { DialogTitle } from "@/components/widgets/DialogTitle";
 import { LensForm } from './LensForm';
 import LWDialog from "../../common/LWDialog";
+import { getClassName } from '@/lib/jssStyles';
+import type { MuiTextFieldStyles } from '@/components/form-components/MuiTextField';
 
 const styles = defineStyles("NewLensDialog", (theme: ThemeType) => ({
   dialog: {
@@ -24,7 +26,7 @@ const styles = defineStyles("NewLensDialog", (theme: ThemeType) => ({
       display: 'inline-block',
       width: 120,
       marginRight: 20,
-      '& .MuiTextField-textField': {
+      [`& .${getClassName<MuiTextFieldStyles>("MuiTextField", "textField")}`]: {
         width: '100%',
       },
     },

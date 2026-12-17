@@ -4,19 +4,22 @@ import React, { useCallback, useRef } from "react";
 import { EditablePost, isPostCategory } from "../../lib/collections/posts/helpers";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { TypedFieldApi } from "@/components/tanstack-form-components/BaseAppForm";
+import { getClassName } from '@/lib/jssStyles';
+import type { MuiTabStyles } from '@/lib/vendor/@material-ui/core/src/Tab/Tab';
+import type { styles as muiTabsStyles } from '@/lib/vendor/@material-ui/core/src/Tabs/Tabs';
 
 const styles = defineStyles('EditPostCategory', (theme: ThemeType) => ({
   tabs: {
     width: "100%",
-    "& .MuiTab-root": {
+    [`& .${getClassName<MuiTabStyles>("MuiTab", "root")}`]: {
       fontSize: 14,
       fontWeight: 600,
       minWidth: "unset",
     },
-    "& .MuiTab-labelContainer": {
+    [`& .${getClassName<MuiTabStyles>("MuiTab", "labelContainer")}`]: {
       padding: "6px 0px",
     },
-    "& .MuiTabs-flexContainer": {
+    [`& .${getClassName<typeof muiTabsStyles>("MuiTabs", "flexContainer")}`]: {
       gap: "24px",
     },
   },

@@ -125,6 +125,8 @@ const customSubmitButtonStyles = defineStyles('CommentSubmit', (theme: ThemeType
   },
 }), { stylePriority: 1 });
 
+export type CommentSubmitStyles = typeof customSubmitButtonStyles;
+
 export type CommentInteractionType = "comment" | "reply";
 
 interface CommentSubmitProps {

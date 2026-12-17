@@ -150,6 +150,8 @@ export const userContentFeedStyles = defineStyles("UserContentFeed", (theme: The
   }
 }));
 
+export type UserContentFeedStyles = typeof userContentFeedStyles;
+
 // Renders a comment in the feed by fetching its full thread context and displaying
 // the ancestry chain with the focused comment expanded.
 function PrefetchedThreadItem({ comment, index, feedSettings }: {

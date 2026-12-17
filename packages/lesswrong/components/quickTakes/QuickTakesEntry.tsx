@@ -10,6 +10,13 @@ import { useNavigate } from "@/lib/routeUtil";
 import LoginPopup from "../users/LoginPopup";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
+import type { CommentSubmitStyles } from '@/components/comments/CommentForm';
+import type { EditorFormComponentStyles } from '@/components/editor/EditorFormComponent';
+import type { EditorTypeSelectStyles } from '@/components/editor/EditorTypeSelect';
+import type { LocalStorageCheckStyles } from '@/components/editor/LocalStorageCheck';
+
+const commentEditorHeightClass = getClassName<EditorFormComponentStyles>("EditorFormComponent", "commentEditorHeight");
 
 const COLLAPSED_HEIGHT = 40;
 
@@ -45,7 +52,7 @@ const styles = defineStyles("QuickTakesEntry", (theme: ThemeType) => ({
     '& [contenteditable="true"]': {
       border: "none",
     },
-    '& .EditorTypeSelect-select': {
+    [`& .${getClassName<EditorTypeSelectStyles>("EditorTypeSelect", "select")}`]: {
       display: 'none',
     },
   },
@@ -55,27 +62,27 @@ const styles = defineStyles("QuickTakesEntry", (theme: ThemeType) => ({
       overflow: 'hidden',
       borderRadius: theme.borderRadius.quickTakesEntry,
     },
-    '& .EditorFormComponent-commentEditorHeight': {
+    [`& .${commentEditorHeightClass}`]: {
       minHeight: 'unset'
     },
-    '& .EditorFormComponent-commentEditorHeight .ck.ck-content': {
+    [`& .${commentEditorHeightClass} .ck.ck-content`]: {
       minHeight: 'unset'
     },
     '--lexical-comment-min-height': `${COLLAPSED_HEIGHT}px`,
     '--lexical-comment-placeholder-top': '25%',
     '--lexical-comment-placeholder-transform': 'translateY(-50%)',
-    '& .EditorFormComponent-commentEditorHeight [contenteditable="true"]': {
+    [`& .${commentEditorHeightClass} [contenteditable="true"]`]: {
       minHeight: COLLAPSED_HEIGHT,
       maxHeight: COLLAPSED_HEIGHT,
       overflow: 'hidden',
     },
-    '& .LocalStorageCheck-root': {
+    [`& .${getClassName<LocalStorageCheckStyles>("LocalStorageCheck", "root")}`]: {
       display: 'none',
     },
     '& .ck .ck-placeholder': {
       position: 'unset'
     },
-    '& .CommentSubmit-submit': {
+    [`& .${getClassName<CommentSubmitStyles>("CommentSubmit", "submit")}`]: {
       display: 'none'
     }
   },

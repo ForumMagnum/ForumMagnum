@@ -24,6 +24,8 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { invertHexColor } from '@/themes/colorUtil';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { LWTooltipStyles } from '@/components/common/LWTooltip';
 
 // The current user's messages set the opposite color-scheme from the page, and
 // light-dark() resolves against the element's own color-scheme. So these
@@ -108,7 +110,7 @@ const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
       maxWidth: '100%',
     },
     // Workaround to make sure links don't overflow the message box
-    '& .LWTooltip-root': {
+    [`& .${getClassName<LWTooltipStyles>("LWTooltip", "root")}`]: {
       display: 'inline',
     },
   },

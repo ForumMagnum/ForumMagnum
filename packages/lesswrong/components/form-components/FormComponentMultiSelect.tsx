@@ -13,6 +13,8 @@ import { MenuItem } from "../common/Menus";
 import { Typography } from "../common/Typography";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiOutlinedInputStyles } from '@/lib/vendor/@material-ui/core/src/OutlinedInput/OutlinedInput';
 
 const styles = defineStyles("MultiSelect", (theme: ThemeType) => ({
   greyDropdownRoot: {
@@ -49,7 +51,7 @@ const styles = defineStyles("MultiSelect", (theme: ThemeType) => ({
     marginBottom: 8
   },
   select: {
-    '& .MuiOutlinedInput-input': {
+    [`& .${getClassName<typeof muiOutlinedInputStyles>("MuiOutlinedInput", "input")}`]: {
       whiteSpace: 'pre-wrap',
       lineHeight: '1.8rem',
       paddingRight: 30,

@@ -10,7 +10,7 @@ import { useUltraFeedObserver } from './UltraFeedObserver';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import FeedContentBody from "./FeedContentBody";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
-import UltraFeedItemFooter from './UltraFeedItemFooter';
+import UltraFeedItemFooter, { type UltraFeedItemFooterStyles } from './UltraFeedItemFooter';
 import ForumIcon from '../common/ForumIcon';
 import LWTooltip from '../common/LWTooltip';
 import { SHOW_ALL_BREAKPOINT_VALUE } from './ultraFeedSettingsTypes';
@@ -18,6 +18,9 @@ import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { FeedPostMetaInfo, FeedSpotlightMetaInfo } from './ultraFeedTypes';
 import UsersNameWithModal from './UsersNameWithModal';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+
+const footerBookmarkButtonClass = getClassName<UltraFeedItemFooterStyles>("UltraFeedItemFooter", "bookmarkButton");
 
 const SIDE_MARGIN = 150;
 
@@ -318,7 +321,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       marginBottom: 12,
       position: 'relative',
       zIndex: 1,
-      '& .UltraFeedItemFooter-bookmarkButton': {
+      [`& .${footerBookmarkButtonClass}`]: {
         filter: `
             drop-shadow(0px 0px 2px ${theme.palette.background.default})
             drop-shadow(0px 0px 4px ${theme.palette.background.default})
@@ -351,7 +354,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
         paddingRight: 16,
         paddingBottom: 12,
         order: 5,
-        '& .UltraFeedItemFooter-bookmarkButton': {
+        [`& .${footerBookmarkButtonClass}`]: {
           filter: 'none',
         },
         '& .SeeLessButton-root svg': {

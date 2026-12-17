@@ -13,6 +13,8 @@ const styles = defineStyles("EditorTypeSelect", (theme: ThemeType) => ({
   },
 }));
 
+export type EditorTypeSelectStyles = typeof styles;
+
 const EditorTypeSelect = ({value, setValue, isCollaborative}: {
   value: EditorContents,
   setValue: (change: EditorChangeEvent) => void,

@@ -12,7 +12,7 @@ import { isFriendlyUI } from '../../themes/forumTheme';
 import DeferRender from '../common/DeferRender';
 import { TooltipRef } from '../common/FMTooltip';
 import SingleColumnSection from "../common/SingleColumnSection";
-import SectionTitle from "../common/SectionTitle";
+import SectionTitle, { type SectionTitleStyles } from "../common/SectionTitle";
 import SortButton from "../icons/SortButton";
 import SettingsButton from "../icons/SettingsButton";
 import PostsListSettings from "./PostsListSettings";
@@ -21,11 +21,12 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { getAllPostsDefaults } from './allPostsQueryParams';
 import { returnIfValidNumber } from '@/lib/utils/typeGuardUtils';
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles("AllPostsPage", (theme: ThemeType) => ({
   title: {
     cursor: "pointer",
-    "& .SectionTitle-title": {},
+    [`& .${getClassName<SectionTitleStyles>("SectionTitle", "title")}`]: {},
   },
   divider: {
     border: "none",

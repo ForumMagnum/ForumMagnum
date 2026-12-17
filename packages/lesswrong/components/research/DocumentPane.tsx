@@ -27,6 +27,10 @@ import {
   ResearchCommentsMarginHostProvider,
   type ResearchCommentsMarginHost,
 } from './lexical/researchCommentsMarginContext';
+import { getClassName } from '@/lib/jssStyles';
+import type { LexicalContentEditableStyles } from '@/components/lexical/ui/ContentEditable';
+
+const lexicalCommentRootClass = getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "rootComment");
 
 interface DocumentPaneProps {
   projectId: string;
@@ -108,7 +112,7 @@ const styles = defineStyles('DocumentPane', (theme: ThemeType) => ({
     // The rootComment guard keeps this off the margin-card reply composers,
     // which portal inside this wrap and render exactly when threads are open;
     // :where() for the same specificity-tie reason as in ContentStylesValues.
-    '& [contenteditable="true"]:not(.research-query-input-content):not(.research-chat-composer *):not(:where(.LexicalContentEditable-rootComment))': {
+    [`& [contenteditable="true"]:not(.research-query-input-content):not(.research-chat-composer *):not(:where(.${lexicalCommentRootClass}))`]: {
       marginRight: COMMENTS_MARGIN_WIDTH + COMMENTS_MARGIN_RIGHT + 24,
       // Pin the left edge at the centered no-comments offset.
       marginLeft: `max(0px, calc((100% - ${RESEARCH_DOC_EDITOR_MAX_WIDTH}px) / 2))`,

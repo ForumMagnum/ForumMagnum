@@ -7,6 +7,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from "@/components/hooks/useStyles";
 import { emailUseQuery } from "@/server/vulcan-lib/query";
 import { EmailContextType, emailUseStyles } from "@/server/emailComponents/emailContext";
+import { getClassName } from '@/lib/jssStyles';
 
 const emailDoctype = '<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">';
 
@@ -83,7 +84,8 @@ describe('renderEmail', () => {
       emailContext,
     });
     
-    (email.html as any).should.equal(emailDoctype+'<div>Hello, <div class="StyledComponent-underlined" style="text-decoration: underline;">World</div></div>');
+    const underlinedClass = getClassName<typeof styles>("StyledComponent", "underlined");
+    expect(email.html).toBe(emailDoctype+`<div>Hello, <div class="${underlinedClass}" style="text-decoration: underline;">World</div></div>`);
   });
   
   it("Can use emailUseQuery", async () => {

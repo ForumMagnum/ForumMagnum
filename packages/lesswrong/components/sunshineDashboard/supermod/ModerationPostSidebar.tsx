@@ -8,12 +8,18 @@ import ClearIcon from '@/lib/vendor/@material-ui/icons/src/Clear';
 import VisibilityOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/VisibilityOutlined';
 import classNames from 'classnames';
 import PostsPageWrapper from '@/components/posts/PostsPage/PostsPageWrapper';
-import KeystrokeDisplay from './KeystrokeDisplay';
+import KeystrokeDisplay, { type KeystrokeDisplayStyles } from './KeystrokeDisplay';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
 import type { InboxAction } from './inboxReducer';
 import { usePostReviewActions } from './usePostReviewActions';
 import ModeratorCoreTagsChecklist from './ModeratorCoreTagsChecklist';
 import LLMScoreBadge from './LLMScoreBadge';
+import { getClassName } from '@/lib/jssStyles';
+import type { TagsChecklistStyles } from '@/components/tagging/TagsChecklist';
+
+const checklistSelectedTagClass = getClassName<TagsChecklistStyles>("TagsChecklist", "selectedTag");
+const checklistTagClass = getClassName<TagsChecklistStyles>("TagsChecklist", "tag");
+const keystrokeDisplayRootClass = getClassName<KeystrokeDisplayStyles>("KeystrokeDisplay", "root");
 
 const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
   root: {
@@ -80,10 +86,10 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
     '& $buttonIcon': { display: 'none' },
     '@container (width < 1000px)': {
       '& $button': { padding: '5px 8px', fontSize: 11 },
-      '& .TagsChecklist-tag, & .TagsChecklist-selectedTag': { padding: '4px 3px', fontSize: 11 },
+      [`& .${checklistTagClass}, & .${checklistSelectedTagClass}`]: { padding: '4px 3px', fontSize: 11 },
     },
     '& $predictionFrontpage, & $predictionPersonal': { margin: 0, padding: '3px 5px', fontSize: 11 },
-    '& $llmScoreBadge, & $buttonRow .KeystrokeDisplay-root': {
+    [`& $llmScoreBadge, & $buttonRow .${keystrokeDisplayRootClass}`]: {
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -95,8 +101,8 @@ const styles = defineStyles('ModerationPostSidebar', (theme: ThemeType) => ({
       margin: 0,
       borderRadius: 3,
     },
-    '& $buttonRow .KeystrokeDisplay-root': { marginLeft: 3 },
-    '& $tagsSection .KeystrokeDisplay-root': {
+    [`& $buttonRow .${keystrokeDisplayRootClass}`]: { marginLeft: 3 },
+    [`& $tagsSection .${keystrokeDisplayRootClass}`]: {
       minWidth: 0, marginLeft: 3, fontSize: 9, background: 'none', border: 'none', padding: 0, height: 'auto',
     },
   },

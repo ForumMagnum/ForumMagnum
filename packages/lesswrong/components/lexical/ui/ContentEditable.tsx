@@ -74,6 +74,8 @@ const styles = defineStyles('LexicalContentEditable',(theme: ThemeType) => ({
   },
 }));
 
+export type LexicalContentEditableStyles = typeof styles;
+
 type Props = {
   className?: string;
   placeholderClassName?: string;

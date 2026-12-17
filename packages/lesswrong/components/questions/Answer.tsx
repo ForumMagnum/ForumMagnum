@@ -142,6 +142,8 @@ const styles = defineStyles('Answer', (theme: ThemeType) => ({
   },
 }))
 
+export type AnswerStyles = typeof styles;
+
 const Answer = ({comment, post, childComments}: {
   comment: CommentsList,
   post: PostsList,

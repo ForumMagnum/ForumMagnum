@@ -15,8 +15,9 @@ import { HOVER_CLASSNAME } from './MultiToCLayout';
 import { getOffsetChainTop } from '@/lib/utils/domUtil';
 import { ScrollHighlightLandmark } from '@/lib/scrollUtils';
 import { useLocation, useNavigate } from "../../../lib/routeUtil";
-import { getClassName, useStyles } from '@/components/hooks/useStyles';
-import TableOfContentsRow, { TableOfContentsRowStyles } from './TableOfContentsRow';
+import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
+import TableOfContentsRow, { type TableOfContentsRowStyles } from './TableOfContentsRow';
 import type { TableOfContentsDividerStyles } from './TableOfContentsDivider';
 import AnswerTocRow from "./AnswerTocRow";
 import { useTocProgressLine } from './useTocProgressLine';
@@ -231,6 +232,8 @@ const styles = defineStyles("FixedPositionToC", (theme: ThemeType) => ({
     },
   },
 }));
+
+export type FixedPositionToCStyles = typeof styles;
 
 function getNewSearchParams(query: Record<string, string>) {
   const { commentId, ...restQuery } = query;

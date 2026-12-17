@@ -19,6 +19,8 @@ export const styles = defineStyles("MuiSvgIcon", (theme: any) => ({
   },
 }), {stylePriority: -10});
 
+export type MuiSvgIconStyles = typeof styles;
+
 function SvgIcon(props: {
   className?: string
   viewBox?: string

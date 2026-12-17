@@ -8,12 +8,13 @@ import { commentBodyStyles } from "../../themes/stylePiping";
 import ForumIcon from "../common/ForumIcon";
 import LWPopper from "../common/LWPopper";
 import CommentsNode from "../comments/CommentsNode";
-import CommentsItemMeta from "../comments/CommentsItem/CommentsItemMeta";
+import CommentsItemMeta, { type CommentsItemMetaStyles } from "../comments/CommentsItem/CommentsItemMeta";
 import CommentBottomCaveats from "../comments/CommentsItem/CommentBottomCaveats";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) => ({
   root: {
@@ -25,7 +26,7 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
     paddingLeft: 12,
     paddingRight: 12,
     paddingBottom: 10,
-    "&:hover .CommentsItemMeta-menu": {
+    [`&:hover .${getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "menu")}`]: {
       opacity: 1
     },
     ...theme.typography.commentStyle,

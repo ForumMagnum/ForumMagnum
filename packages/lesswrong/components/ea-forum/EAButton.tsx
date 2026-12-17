@@ -4,6 +4,8 @@ import classNames from 'classnames';
 import { useTracking } from '../../lib/analyticsEvents';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
+import type { LoadingStyles } from '@/components/vulcan-core/Loading';
 
 const styles = defineStyles("EAButton", (theme: ThemeType) => ({
   root: {
@@ -20,7 +22,7 @@ const styles = defineStyles("EAButton", (theme: ThemeType) => ({
     // It's common to put a loading spinner inside a button whilst some work is
     // being done. By default, the spinner is vertically misaligned, which we
     // fix here by unsetting `height`.
-    "& .Loading-spinner": {
+    [`& .${getClassName<LoadingStyles>("Loading", "spinner")}`]: {
       height: "unset",
     },
   },
@@ -54,6 +56,8 @@ const styles = defineStyles("EAButton", (theme: ThemeType) => ({
 }), {
   stylePriority: -2,
 });
+
+export type EAButtonStyles = typeof styles;
 
 /**
  * Button component with the standard EA Forum styling

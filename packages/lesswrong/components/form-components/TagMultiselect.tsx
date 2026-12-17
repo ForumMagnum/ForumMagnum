@@ -9,6 +9,8 @@ import SectionTitle from "../common/SectionTitle";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { SearchAutoCompleteStyles } from '@/components/search/SearchAutoComplete';
 
 const styles = defineStyles('TagMultiselect', (theme: ThemeType) => ({
   label: {
@@ -47,7 +49,7 @@ const styles = defineStyles('TagMultiselect', (theme: ThemeType) => ({
     maxWidth: 350,
     border: "none",
     marginBottom: 8,
-    '& .SearchAutoComplete-autoComplete input': {
+    [`& .${getClassName<SearchAutoCompleteStyles>("SearchAutoComplete", "autoComplete")} input`]: {
       fontSize: 13
     },
     '& input': {

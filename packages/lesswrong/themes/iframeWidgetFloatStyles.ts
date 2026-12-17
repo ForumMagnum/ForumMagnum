@@ -10,6 +10,8 @@ import {
   type IframeWidgetFloatWidth,
   type IframeWidgetSide,
 } from '@/lib/lexical/iframeWidgetLayout';
+import { getClassName } from '@/lib/jssStyles';
+import type { SpoilerBlockStyles } from '@/components/contents/SpoilerBlock';
 
 /**
  * Layout for iframe widgets that are narrower than the text column, and for
@@ -92,7 +94,7 @@ const readerView: WidgetFloatView = {
   fractionalWidgetInColumn: `.iframe-widget[${IFRAME_WIDGET_WIDTH_ATTRIBUTE}]`,
   separatorAfterWidget: null,
   clearingBlocks: ['h1', 'h2', 'hr', '.footnotes', 'figure.media', ...EMBED_CLASSES.map((embedClass) => `.${embedClass}`)],
-  boxBlocks: ['.SpoilerBlock-root'],
+  boxBlocks: [`.${getClassName<SpoilerBlockStyles>("SpoilerBlock", "root")}`],
   leftDecoratedBlocks: ['blockquote', '.detailsBlock'],
   listItems: ':is(ul, ol) li',
   unsqueezableBlocks: [

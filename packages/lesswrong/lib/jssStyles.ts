@@ -14,6 +14,13 @@ export type JssStyles<ClassKey extends string = string> = Record<ClassKey, AnyBe
 
 export type JssStylesCallback<ClassKey extends string = string> = (theme: ThemeType) => JssStyles<ClassKey>;
 
+export function getClassName<T extends StyleDefinition = never>(
+  stylesName: T["name"],
+  className: keyof NonNullable<T["nameProxy"]> & string,
+): string {
+  return `${stylesName}-${className}`;
+}
+
 export function getJss() {
   return jssCreate({
     plugins: [

@@ -3,17 +3,18 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React from "react";
 import classNames from "classnames";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
-import UserContentFeed from "@/components/users/UserContentFeed";
+import UserContentFeed, { type UserContentFeedStyles } from "@/components/users/UserContentFeed";
 import { UltraFeedContextProvider } from "@/components/ultraFeed/UltraFeedContextProvider";
 import { UltraFeedObserverProvider } from "@/components/ultraFeed/UltraFeedObserver";
 import { OverflowNavObserverProvider } from "@/components/ultraFeed/OverflowNavObserverContext";
 import { profileStyles, TabPanel } from "./profileStyles";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 import { z } from "zod";
+import { getClassName } from '@/lib/jssStyles';
 
 const profilePageFeedTabUnsharedStyles = defineStyles("ProfilePageFeedTabUnshared", () => ({
   feedList: {
-    "& .UserContentFeed-feedContent": {
+    [`& .${getClassName<UserContentFeedStyles>("UserContentFeed", "feedContent")}`]: {
       marginLeft: 0,
       marginRight: 0,
     },

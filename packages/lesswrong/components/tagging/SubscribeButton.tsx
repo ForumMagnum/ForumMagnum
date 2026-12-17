@@ -14,7 +14,7 @@ import { userIsDefaultSubscribed } from '../../lib/subscriptionUtil';
 import LoginPopup from "../users/LoginPopup";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import LWPopper from "../common/LWPopper";
-import { Typography } from "../common/Typography";
+import { Typography, type TypographyStyles } from "../common/Typography";
 import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
 import { useMutation } from "@apollo/client/react";
@@ -22,6 +22,8 @@ import { useQuery } from "@/lib/crud/useQuery"
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiButtonBaseStyles } from '@/lib/vendor/@material-ui/core/src/ButtonBase/ButtonBase';
 
 const SubscriptionStateMultiQuery = gql(`
   query multiSubscriptionSubscribeButtonQuery($selector: SubscriptionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -92,10 +94,10 @@ const styles = defineStyles('SubscribeButton', (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     marginRight: 24,
-    "& .MuiButtonBase-root": {
+    [`& .${getClassName<typeof muiButtonBaseStyles>("MuiButtonBase", "root")}`]: {
       padding: 6,
     },
-    "& .Typography-root": {
+    [`& .${getClassName<TypographyStyles>("Typography", "root")}`]: {
       cursor: "default",
     },
   },

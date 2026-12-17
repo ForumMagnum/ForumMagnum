@@ -52,6 +52,8 @@ const styles = defineStyles("Loading", (theme: ThemeType) => ({
   }
 }));
 
+export type LoadingStyles = typeof styles;
+
 const Loading = ({className, white}: {
   className?: string,
   white?: boolean

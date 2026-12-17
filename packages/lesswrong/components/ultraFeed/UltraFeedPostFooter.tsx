@@ -6,6 +6,8 @@ import classNames from 'classnames';
 import PostsVote from "../votes/PostsVote";
 import PingbacksList from "../posts/PingbacksList";
 import FooterTagList from "../tagging/FooterTagList";
+import { getClassName } from '@/lib/jssStyles';
+import type { PostsVoteDefaultStyles } from '@/components/votes/PostsVoteDefault';
 
 const styles = defineStyles("UltraFeedPostFooter", (theme: ThemeType) => ({
   footerSection: {
@@ -37,10 +39,10 @@ const styles = defineStyles("UltraFeedPostFooter", (theme: ThemeType) => ({
     fontSize: 42,
     textAlign: 'center',
     display: 'inline-block',
-    '& .PostsVoteDefault-voteScore': {
+    [`& .${getClassName<PostsVoteDefaultStyles>("PostsVoteDefault", "voteScore")}`]: {
       fontFamily: theme.palette.fonts.sansSerifStack,
     },
-    '& .PostsVoteDefault-voteBlock': {
+    [`& .${getClassName<PostsVoteDefaultStyles>("PostsVoteDefault", "voteBlock")}`]: {
       display: 'flex',
       alignItems: 'center',
     },

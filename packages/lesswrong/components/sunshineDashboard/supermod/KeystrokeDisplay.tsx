@@ -32,6 +32,8 @@ const styles = defineStyles('KeystrokeDisplay', (theme: ThemeType) => ({
   },
 }));
 
+export type KeystrokeDisplayStyles = typeof styles;
+
 const KeystrokeDisplay = ({
   keystroke,
   withMargin = false,

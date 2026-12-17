@@ -13,14 +13,14 @@ import { AnalyticsContext, useTracking } from '../../lib/analyticsEvents';
 import { forumHeaderTitleSetting, forumShortTitleSetting } from '@/lib/instanceSettings';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { useLocation } from '../../lib/routeUtil';
-import SearchBar from "@/components/common/SearchBar";
-import UsersMenu from "../users/UsersMenu";
-import { LWUsersAccountMenu } from "../users/UsersAccountMenu";
+import SearchBar, { type SearchBarStyles } from "@/components/common/SearchBar";
+import UsersMenu, { type UsersMenuStyles } from "../users/UsersMenu";
+import { LWUsersAccountMenu, type UsersAccountMenuStyles } from "../users/UsersAccountMenu";
 import NotificationsMenuButton from "../notifications/NotificationsMenuButton";
 import { ICON_ONLY_NAVIGATION_BREAKPOINT } from "@/components/common/TabNavigationMenu/NavigationStandalone";
 import NavigationDrawer from "@/components/common/TabNavigationMenu/NavigationDrawer";
-import { KarmaChangeNotifier } from "../users/karmaChanges/KarmaChangeNotifier";
-import HeaderSubtitle from "@/components/common/HeaderSubtitle";
+import { KarmaChangeNotifier, type KarmaChangeNotifierStyles } from "../users/karmaChanges/KarmaChangeNotifier";
+import HeaderSubtitle, { type HeaderSubtitleStyles } from "@/components/common/HeaderSubtitle";
 import { Typography } from "@/components/common/Typography";
 import ForumIcon from "@/components/common/ForumIcon";
 import { isHomeRoute } from '@/lib/routeChecks';
@@ -38,6 +38,12 @@ import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
 import { gql } from '@/lib/generated/gql-codegen';
 import { breakpoints } from '@/lib/breakpoints';
 import { headerIconButtonStyles } from './headerButtonStyles';
+import { getClassName } from '@/lib/jssStyles';
+import type { ColoredNumberStyles } from '@/components/users/karmaChanges/ColoredNumber';
+import type { EAButtonStyles } from '@/components/ea-forum/EAButton';
+import type { NotificationsMenuButtonStyles } from '@/components/notifications/notificationsMenuButtonStyles';
+
+const headerTitleLinkClass: string = getClassName<typeof styles>("Header", "titleLink");
 
 /** Height of the fundraiser banner */
 export const FUNDRAISER_BANNER_HEIGHT = 34;
@@ -68,13 +74,13 @@ const textColorOverrideStyles = ({
 }) => ({
   color,
   boxShadow: 'none',
-  "& .Header-titleLink": {
+  [`& .${headerTitleLinkClass}`]: {
     color,
   },
-  "& .HeaderSubtitle-subtitle": {
+  [`& .${getClassName<HeaderSubtitleStyles>("HeaderSubtitle", "subtitle")}`]: {
     color,
   },
-  "& .SearchBar-searchIcon": {
+  [`& .${getClassName<SearchBarStyles>("SearchBar", "searchIcon")}`]: {
     color,
   },
   "& .ais-SearchBox-input": {
@@ -83,38 +89,38 @@ const textColorOverrideStyles = ({
   "& .ais-SearchBox-input::placeholder": {
     color,
   },
-  "& .KarmaChangeNotifier-starIcon": {
+  [`& .${getClassName<KarmaChangeNotifierStyles>("KarmaChangeNotifier", "starIcon")}`]: {
     color,
   },
-  "& .ColoredNumber-gainedPoints": {
+  [`& .${getClassName<ColoredNumberStyles>("ColoredNumber", "gainedPoints")}`]: {
     color,
   },
-  "& .NotificationsMenuButton-badge": {
+  [`& .${getClassName<NotificationsMenuButtonStyles>("NotificationsMenuButton", "badge")}`]: {
     color,
   },
-  "& .NotificationsMenuButton-buttonClosed": {
+  [`& .${getClassName<NotificationsMenuButtonStyles>("NotificationsMenuButton", "buttonClosed")}`]: {
     color,
   },
   "& .MessagesMenuButton-buttonClosed": {
     color,
   },
-  "& .UsersMenu-arrowIcon": {
+  [`& .${getClassName<UsersMenuStyles>("UsersMenu", "arrowIcon")}`]: {
     color,
   },
-  "& .UsersMenu-userButtonContents": {
+  [`& .${getClassName<UsersMenuStyles>("UsersMenu", "userButtonContents")}`]: {
     color,
   },
-  "& .UsersAccountMenu-userButton": {
+  [`& .${getClassName<UsersAccountMenuStyles>("UsersAccountMenu", "userButton")}`]: {
     color,
   },
-  "& .EAButton-variantContained": {
+  [`& .${getClassName<EAButtonStyles>("EAButton", "variantContained")}`]: {
     backgroundColor: color,
     color: contrastColor,
     "&:hover": {
       backgroundColor: `color-mix(in oklab, ${color} 90%, ${contrastColor})`,
     },
   },
-  "& .EAButton-greyContained": {
+  [`& .${getClassName<EAButtonStyles>("EAButton", "greyContained")}`]: {
     backgroundColor: `color-mix(in oklab, ${color} 15%, ${contrastColor})`,
     color: color,
     "&:hover": {
@@ -331,6 +337,8 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     },
   },
 }));
+
+export type HeaderStyles = typeof styles;
 
 const UsersCurrentUpdateMutation = gql(`
   mutation updateUserLayout($selector: SelectorInput!, $data: UpdateUserDataInput!) {

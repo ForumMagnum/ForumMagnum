@@ -15,8 +15,9 @@ import { sanitize } from "@/lib/utils/sanitize";
 import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
 import type { EditablePost } from '../../lib/collections/posts/helpers';
 import { defineStyles, useStyles } from '../hooks/useStyles';
-import ImageUpload2 from "./ImageUpload2";
+import ImageUpload2, { type ImageUpload2Styles } from "./ImageUpload2";
 import { getMarkdownIt, getMarkdownItNoMathjax } from "@/lib/utils/markdownItPlugins";
+import { getClassName } from '@/lib/jssStyles';
 
 const DESCRIPTION_HEIGHT = 56; // 3 lines
 
@@ -33,7 +34,7 @@ const styles = defineStyles('SocialPreviewUpload', (theme: ThemeType) => ({
     border: theme.palette.greyBorder("1px", 0.15),
     overflow: "hidden",
     // Force image to always fill the card width at 16:9
-    "& .ImageUpload2-imageBackground": {
+    [`& .${getClassName<ImageUpload2Styles>("ImageUpload2", "imageBackground")}`]: {
       width: "100%",
       aspectRatio: "16 / 9",
     },
@@ -91,6 +92,8 @@ const styles = defineStyles('SocialPreviewUpload', (theme: ThemeType) => ({
     },
   },
 }));
+
+export type SocialPreviewUploadStyles = typeof styles;
 
 /**
  * Build the preview description and extract the first image in the document to use as a fallback. This is duplicating

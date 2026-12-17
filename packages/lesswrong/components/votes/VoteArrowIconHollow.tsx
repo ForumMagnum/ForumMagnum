@@ -44,6 +44,8 @@ const styles = defineStyles("VoteArrowIconHollow", (theme: ThemeType) => ({
   },
 }));
 
+export type VoteArrowIconHollowStyles = typeof styles;
+
 const UpArrowIcon = ({className}: {className: string}) =>
   <svg
     className={className}

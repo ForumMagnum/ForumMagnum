@@ -50,6 +50,8 @@ const styles = defineStyles('CommentBody', (theme: ThemeType) => ({
   },
 }))
 
+export type CommentBodyStyles = typeof styles;
+
 const CommentBody = ({comment, commentBodyRef, collapsed, truncated, postPage, voteProps, className}: {
   comment: CommentsList,
   commentBodyRef?: React.RefObject<ContentItemBodyImperative|null>|null,

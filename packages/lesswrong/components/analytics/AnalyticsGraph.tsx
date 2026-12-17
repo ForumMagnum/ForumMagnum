@@ -17,6 +17,8 @@ import { defineStyles } from "../hooks/defineStyles";
 import { useStyles } from "../hooks/useStyles";
 import { useCurrentTime } from "@/lib/utils/timeUtil";
 import { breakpoints } from "@/lib/breakpoints";
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiButtonStyles } from '@/lib/vendor/@material-ui/core/src/Button/Button';
 
 const CONTROLS_BREAKPOINT = 650;
 
@@ -134,7 +136,7 @@ export const styles = defineStyles("AnalyticsGraph", (theme: ThemeType) => ({
     marginLeft: 4,
     marginBottom: 16,
     color: theme.palette.grey[1000],
-    "& .MuiButton-label": {
+    [`& .${getClassName<typeof muiButtonStyles>("MuiButton", "label")}`]: {
       fontSize: 18,
       fontWeight: 600,
     },

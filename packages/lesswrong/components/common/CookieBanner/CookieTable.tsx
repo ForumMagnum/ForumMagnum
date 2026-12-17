@@ -52,6 +52,8 @@ const styles = defineStyles("CookieTable", (theme: ThemeType) => ({
   },
 }));
 
+export type CookieTableStyles = typeof styles;
+
 const CookieTable = ({
   type,
   thirdPartyName,

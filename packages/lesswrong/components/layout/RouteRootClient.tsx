@@ -62,6 +62,8 @@ const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
   },
 }))
 
+export type RouteRootClientStyles = typeof styles;
+
 export const RouteRootClient = ({fullscreen, children}: {
   fullscreen: boolean
   children: React.ReactNode

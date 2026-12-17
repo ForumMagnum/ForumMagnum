@@ -12,7 +12,8 @@ import { DefinitionNode, DocumentNode, FragmentDefinitionNode, Kind, print, visi
 import { resetCaches as resetGraphqlTagCaches } from 'graphql-tag';
 import graphqlCodegenConfig from '@/../../codegen.ts';
 import { generateRouteManifest } from '../scripts/generateRouteManifest';
-import { writeIfChanged } from './typeGenerationUtils';
+import { generatedFileHeader, writeIfChanged } from './typeGenerationUtils';
+import { ckEditorClasses } from '../editor/ckEditorClasses';
 import { doJsonCSE } from './commonSubexpressionEliminateJson';
 import { getTailwindBlockedUtilityAlias, getTailwindThemeCss, tailwindBlockedUtilities } from '@/themes/tailwindTheme';
 import { generateTailwindUtilityFirstWords } from './generateTailwindUtilityFirstWords';
@@ -39,6 +40,10 @@ export async function generateTypes(repoRoot?: string) {
     writeIfChanged(generateDbTypes(), `${generatedFilesDir}/databaseTypes.d.ts`);
     writeIfChanged(generateViewTypes(), `${generatedFilesDir}/viewTypes.ts`);
     writeIfChanged(generateRouteManifest(), `${generatedFilesDir}/routeManifest.ts`);
+    writeIfChanged(
+      `${generatedFileHeader}\nexport const ckEditorClasses = ${JSON.stringify(ckEditorClasses, null, 2)};\n`,
+      `${generatedFilesDir}/ckEditorClasses.ts`,
+    );
     const tailwindThemeCss = getTailwindThemeCss(getForumTheme({ name: "default" }, "LessWrong"));
     const tailwindBlockedUtilityAliases = Object.fromEntries(tailwindBlockedUtilities.map(utility => [utility, getTailwindBlockedUtilityAlias(utility)]));
     writeIfChanged(`/* Generated file - run 'npm run generate' to update. */\n${tailwindThemeCss}`, `${generatedFilesDir}/tailwindTheme.css`);

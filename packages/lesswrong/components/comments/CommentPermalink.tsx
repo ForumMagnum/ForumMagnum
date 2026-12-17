@@ -50,6 +50,8 @@ const styles = defineStyles("CommentPermalink", (theme: ThemeType) => ({
   },
 }))
 
+export type CommentPermalinkStyles = typeof styles;
+
 const CommentPermalink = ({
   documentId,
   post,

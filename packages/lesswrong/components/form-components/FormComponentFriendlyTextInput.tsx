@@ -4,6 +4,8 @@ import TextField from "@/lib/vendor/@material-ui/core/src/TextField";
 import classNames from "classnames";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import SectionTitle from "../common/SectionTitle";
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiInputBaseStyles } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
 
 const styles = defineStyles('FormComponentFriendlyTextInput', (theme: ThemeType) => ({
   label: {
@@ -11,7 +13,7 @@ const styles = defineStyles('FormComponentFriendlyTextInput', (theme: ThemeType)
   },
   textField: {
     ...friendlyInputStyles(theme),
-    "& .MuiInputBase-input": {
+    [`& .${getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input")}`]: {
       padding: 0,
       fontSize: 14,
       color: theme.palette.grey[1000],

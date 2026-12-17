@@ -46,6 +46,9 @@ import { breakpoints } from '@/lib/breakpoints';
 import ModerationPanelDivider, { getPanelWidthStyle, MIN_PANEL_WIDTH, usePersistedPanelWidth } from './ModerationPanelDivider';
 import ModerationUserSortSelect from './ModerationUserSortSelect';
 import { getStoredUserListSort, storeUserListSort, type UserListSort } from './userListSort';
+import { getClassName } from '@/lib/jssStyles';
+import type { HeaderStyles } from '@/components/layout/Header';
+import type { LLMScoreBadgeStyles } from '@/components/sunshineDashboard/supermod/LLMScoreBadge';
 
 const ModerationInboxQueueQuery = gql(`
   query ModerationInboxQueueQuery($userLimit: Int!, $reviewQueueLimit: Int!, $postLimit: Int!) {
@@ -177,8 +180,8 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
         maxWidth: `calc(100% - ${MIN_PANEL_WIDTH}px)`,
       },
     },
-    '& .LLMScoreBadge-prefix': { display: 'none' },
-    'html:has(&) .Header-root': { display: 'none' },
+    [`& .${getClassName<LLMScoreBadgeStyles>("LLMScoreBadge", "prefix")}`]: { display: 'none' },
+    [`html:has(&) .${getClassName<HeaderStyles>("Header", "root")}`]: { display: 'none' },
   },
   mainContent: {
     flex: 1,

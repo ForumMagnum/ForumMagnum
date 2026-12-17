@@ -1,8 +1,13 @@
 import React from 'react';
 import { TooltipSlot, type TooltipPlacement } from '../common/TooltipGroup';
-import { USER_TOOLTIP_WIDTH } from '../users/LWUserTooltipContent';
+import { USER_TOOLTIP_WIDTH, type LWUserTooltipContentStyles } from '../users/LWUserTooltipContent';
 import { getPostPreviewWidth } from './PostsPreviewTooltip/helpers';
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
+import type { LWPostsPreviewTooltipStyles } from '@/components/posts/PostsPreviewTooltip/LWPostsPreviewTooltip';
+
+const lwPostsPreviewTooltipRootClass = getClassName<LWPostsPreviewTooltipStyles>("LWPostsPreviewTooltip", "root");
+const lwUserTooltipContentRootClass = getClassName<LWUserTooltipContentStyles>("LWUserTooltipContent", "root");
 
 const USER_CARD_OFFSET = 8;
 const MIN_GAP_BETWEEN_CARDS = 6;
@@ -49,7 +54,7 @@ const styles = defineStyles("PostsItemTooltipTray", (theme: ThemeType) => {
         gridArea: "cards",
         background: theme.palette.panelBackground.default,
         boxShadow: theme.palette.boxShadow.lwCard,
-        "& .LWUserTooltipContent-root, & .LWPostsPreviewTooltip-root": {
+        [`& .${lwUserTooltipContentRootClass}, & .${lwPostsPreviewTooltipRootClass}`]: {
           width: "auto",
           boxShadow: "none",
         },
@@ -59,7 +64,7 @@ const styles = defineStyles("PostsItemTooltipTray", (theme: ThemeType) => {
       gridArea: "user",
       [cardsSideBySide]: {
         marginLeft: USER_CARD_OFFSET,
-        "& .LWUserTooltipContent-root": {
+        [`& .${lwUserTooltipContentRootClass}`]: {
           boxShadow: theme.palette.boxShadow.lwCard,
         },
       },

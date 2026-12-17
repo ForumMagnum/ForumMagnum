@@ -10,12 +10,13 @@ import classNames from 'classnames';
 import { componentWithChildren } from '../../../lib/utils/componentsWithChildren';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import StyledMapPopup from "../../localGroups/StyledMapPopup";
+import StyledMapPopup, { type StyledMapPopupStyles } from "../../localGroups/StyledMapPopup";
 import GroupLinks from "../../localGroups/GroupLinks";
 import HomepageMapFilter from "./HomepageMapFilter";
 import { MapboxViewport, WrappedReactMapGL } from '@/components/community/WrappedReactMapGL';
 import { defineStyles, useStyles } from '../../hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
 
 const Popup = componentWithChildren(BadlyTypedPopup);
 
@@ -45,7 +46,7 @@ const styles = defineStyles("HomepageCommunityMap", (theme: ThemeType) => ({
     "& .mapboxgl-popup-content": {
       background: theme.palette.panelBackground.default,
     },
-    "& .StyledMapPopup-markerPageLink": {
+    [`& .${getClassName<StyledMapPopupStyles>("StyledMapPopup", "markerPageLink")}`]: {
       color: theme.palette.text.normal,
     },
   },

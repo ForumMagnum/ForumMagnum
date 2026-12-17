@@ -162,6 +162,8 @@ import { QuestionMarkIcon } from "../icons/QuestionMarkIcon";
 import MuiArrowForwardIcon from "@/lib/vendor/@material-ui/icons/src/ArrowForward";
 import MuiVolumeUpIcon from "@/lib/vendor/@material-ui/icons/src/VolumeUp";
 import { defineStyles, useStyles } from "../hooks/useStyles";
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiListItemIconStyles } from '@/lib/vendor/@material-ui/core/src/ListItemIcon/ListItemIcon';
 
 /**
  * This exists to allow us to easily use different icon sets on different
@@ -497,7 +499,7 @@ const styles = defineStyles("ForumIcon", (_: ThemeType) => ({
   },
   linkRotation: {
     transform: "rotate(-45deg)",
-    '&.MuiListItemIcon-root': {
+    [`&.${getClassName<typeof muiListItemIconStyles>("MuiListItemIcon", "root")}`]: {
       marginRight: 12
     }
   },

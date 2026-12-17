@@ -7,6 +7,9 @@ import ForumIcon from "../common/ForumIcon";
 import KeystrokeDisplay from "@/components/sunshineDashboard/supermod/KeystrokeDisplay";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
+
+const removeTagClass: string = getClassName<typeof styles>("TagsChecklist", "removeTag");
 
 const styles = defineStyles("TagsChecklist", (theme: ThemeType) => ({
   root: {
@@ -46,7 +49,7 @@ const styles = defineStyles("TagsChecklist", (theme: ThemeType) => ({
   },
   smallTag: {
     ...smallTagTextStyle(theme),
-    "& .TagsChecklist-removeTag svg": {
+    [`& .${removeTagClass} svg`]: {
       top: 2
     },
   },
@@ -85,6 +88,8 @@ const styles = defineStyles("TagsChecklist", (theme: ThemeType) => ({
     },
   },
 }));
+
+export type TagsChecklistStyles = typeof styles;
 
 export interface ChecklistTag {
   _id: string;

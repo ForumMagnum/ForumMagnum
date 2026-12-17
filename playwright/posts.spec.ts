@@ -1,5 +1,8 @@
 import { test, expect, BrowserContext, Page } from "@playwright/test";
-import { createNewPost, expectVisible, getUserKarma, loginNewUser, logout, publishPostFromPostEditPage, setPostContent, uniqueId } from "./playwrightUtils";
+import { createNewPost, expectVisible, getUserKarma, loginNewUser, logout, publishPostFromPostEditPage, setPostContent, uniqueId, postActionsButtonSelector } from "./playwrightUtils";
+import { getClassName } from "@/lib/jssStyles";
+import type { LWPostsPageTopHeaderVoteStyles } from "@/components/votes/LWPostsPageTopHeaderVote";
+import type { VoteArrowIconHollowStyles } from "@/components/votes/VoteArrowIconHollow";
 
 test("create and edit post", async ({page, context}) => {
   await page.goto("/");
@@ -20,7 +23,7 @@ test("create and edit post", async ({page, context}) => {
   await expect(page.getByText(body)).toBeVisible();
 
   // Click the edit button
-  await page.locator(".PostActionsButton-root").first().click();
+  await page.locator(postActionsButtonSelector).first().click();
   await page.getByText("Edit", {exact: true}).click();
   await page.waitForURL("/editPost**");
 
@@ -66,11 +69,11 @@ test("voting on a post gives karma", async ({page, context}) => {
 
   // Post should start with 1 karma from the author
   await page.goto(post.postPageUrl);
-  const karmaDisplay = page.locator(".LWPostsPageTopHeaderVote-voteScore");
+  const karmaDisplay = page.locator(`.${getClassName<LWPostsPageTopHeaderVoteStyles>("LWPostsPageTopHeaderVote", "voteScore")}`);
   await expect(karmaDisplay).toContainText("0");
 
   // Click the upvote button and give time for the page to update
-  await page.locator(".VoteArrowIconHollow-up").nth(1).click();
+  await page.locator(`.${getClassName<VoteArrowIconHollowStyles>("VoteArrowIconHollow", "up")}`).nth(1).click();
   await page.waitForTimeout(1000);
 
   // Post should now display  2 karma
@@ -92,7 +95,7 @@ test("admins can move posts to draft", async ({page, context}) => {
   await page.goto("/");
   await loginNewUser(context, {isAdmin: true});
   await page.goto(post.postPageUrl);
-  await page.locator(".PostActionsButton-root").first().click();
+  await page.locator(postActionsButtonSelector).first().click();
   await page.getByText("Move to draft").click();
   await expect(page.getByText("[Draft]")).toBeVisible();
 

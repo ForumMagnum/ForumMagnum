@@ -14,6 +14,8 @@ const styles = defineStyles("UsersSearchInput", (theme: ThemeType) => ({
   }
 }))
 
+export type UsersSearchInputStyles = typeof styles;
+
 const UsersSearchInput = ({inputProps, disableUnderline}: {
   inputProps: InputBaseComponentProps;
   disableUnderline?: boolean;

@@ -77,6 +77,8 @@ const styles = defineStyles('PostsTimeBlock', (theme: ThemeType) => ({
   }
 }));
 
+export type PostsTimeBlockStyles = typeof styles;
+
 interface PostTypeOptions {
   name: ContentTypeString
   postIsType: (post: PostsBase) => boolean

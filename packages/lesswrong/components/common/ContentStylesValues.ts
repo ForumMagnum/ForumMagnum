@@ -3,6 +3,12 @@ import { postBodyStyles, smallPostStyles, commentBodyStyles } from '../../themes
 import classNames from 'classnames';
 import { researchAccentTint } from '../research/researchStyleUtils';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { LexicalContentEditableStyles } from '@/components/lexical/ui/ContentEditable';
+
+const lexicalCommentRootClass = getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "rootComment");
+const lexicalCommentPlaceholderClass = getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "placeholderComment");
+const lexicalPlaceholderClass = getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "placeholder");
 
 /**
  * Research-document editor styling. Inherits the full postBodyStyles surface
@@ -32,7 +38,7 @@ export const RESEARCH_DOC_EDITOR_MAX_WIDTH = 760 + (2 * 32);
 
 const researchDocumentBodyStyles = (theme: ThemeType) => ({
   ...postBodyStyles(theme),
-  '& [contenteditable="true"]:not(.research-query-input-content):not(.research-chat-composer *):not(:where(.LexicalContentEditable-rootComment))': {
+  [`& [contenteditable="true"]:not(.research-query-input-content):not(.research-chat-composer *):not(:where(.${lexicalCommentRootClass}))`]: {
     minHeight: 'calc(100vh - var(--header-height, 0px))',
     boxSizing: 'border-box',
     fontSize: 18,
@@ -44,7 +50,7 @@ const researchDocumentBodyStyles = (theme: ThemeType) => ({
     padding: '44px 32px 160px',
   },
   // Collapsible sections share the paragraph rule so they can't drift from it.
-  '& [contenteditable="true"] p:not(.research-agent-block *):not(:where(.LexicalContentEditable-rootComment *)), & [contenteditable="true"] .detailsBlock:not(.research-agent-block *)': {
+  [`& [contenteditable="true"] p:not(.research-agent-block *):not(:where(.${lexicalCommentRootClass} *)), & [contenteditable="true"] .detailsBlock:not(.research-agent-block *)`]: {
     margin: '0 0 0.7em',
   },
   '& [contenteditable="true"] h1:not(.research-agent-block *)': {
@@ -104,7 +110,7 @@ const researchDocumentBodyStyles = (theme: ThemeType) => ({
   },
   // Placeholder is a sibling of the contenteditable, absolutely positioned
   // at the top-left of the editor shell, so it doesn't pick up the
-  '& .LexicalContentEditable-placeholder:not(.research-chat-composer *):not(:where(.LexicalContentEditable-placeholderComment))': {
+  [`& .${lexicalPlaceholderClass}:not(.research-chat-composer *):not(:where(.${lexicalCommentPlaceholderClass}))`]: {
     top: 44,
     left: 0,
     right: 0,
@@ -243,6 +249,8 @@ export const styles = defineStyles("ContentStyles", (theme: ThemeType) => ({
     },
   },
 }), { stylePriority: -1 });
+
+export type ContentStylesDefinition = typeof styles;
 
 // The research-document editor's styles, in their own sheet so that pages
 // without the editor don't ship them (about 27 KB). The name sorts directly

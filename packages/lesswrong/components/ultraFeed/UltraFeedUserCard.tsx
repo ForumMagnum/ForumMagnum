@@ -3,13 +3,14 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useCurrentUserId } from '../common/withUser';
 import FollowUserButton from "../users/FollowUserButton";
-import UserMetaInfo from "../users/UserMetaInfo";
+import UserMetaInfo, { type UserMetaInfoStyles } from "../users/UserMetaInfo";
 import UserContentFeed from "../users/UserContentFeed";
 import { Link } from '../../lib/reactRouterWrapper';
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
 import UserActionsButton from "../dropdowns/users/UserActionsButton";
 import FeedContentBody from "./FeedContentBody";
 import { SHOW_ALL_BREAKPOINT_VALUE } from './ultraFeedSettingsTypes';
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles("UltraFeedUserCard", (theme: ThemeType) => ({
   root: {
@@ -110,7 +111,7 @@ const styles = defineStyles("UltraFeedUserCard", (theme: ThemeType) => ({
     alignItems: "center",
     color: theme.palette.grey[600],
     fontSize: "1.1rem",
-    '& .UserMetaInfo-info': {
+    [`& .${getClassName<UserMetaInfoStyles>("UserMetaInfo", "info")}`]: {
       marginRight: 16,
     },
   },

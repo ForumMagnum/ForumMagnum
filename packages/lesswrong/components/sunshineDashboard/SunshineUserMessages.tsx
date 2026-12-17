@@ -30,6 +30,10 @@ import { canRejectContent, getContentTitle, isInTextInput, type ContentItem } fr
 import type { SelectedSidebarTab } from './supermod/sidebarTabs';
 import { focusLexicalEditorAtEnd, focusLexicalEditorWhenReady } from '../editor/focusLexicalEditor';
 import ModerationSidebarSection from './supermod/ModerationSidebarSection';
+import { getClassName } from '@/lib/jssStyles';
+import type { EditorFormComponentStyles } from '@/components/editor/EditorFormComponent';
+
+const commentEditorHeightClass = getClassName<EditorFormComponentStyles>("EditorFormComponent", "commentEditorHeight");
 
 const ConversationsListMultiQuery = gql(`
   query multiConversationSunshineUserMessagesQuery($selector: ConversationSelector, $limit: Int, $enableTotal: Boolean) {
@@ -186,10 +190,10 @@ const styles = defineStyles('SunshineUserMessages', (theme: ThemeType) => ({
     marginBottom: 16,
     paddingBottom: 8,
     // Undo the editor wrapper's 100px min-height so the composer starts one line tall
-    '& .EditorFormComponent-commentEditorHeight': {
+    [`& .${commentEditorHeightClass}`]: {
       minHeight: 'unset',
     },
-    '& .EditorFormComponent-commentEditorHeight .ck.ck-content': {
+    [`& .${commentEditorHeightClass} .ck.ck-content`]: {
       minHeight: 'unset',
     },
   },

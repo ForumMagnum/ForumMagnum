@@ -1,6 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useRef, useEffect, useCallback, useState } from "react";
-import { Paper }from '@/components/widgets/Paper';
+import { Paper, type MuiPaperStyles } from '@/components/widgets/Paper';
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { useRerenderOnce } from "../hooks/useFirstRender";
 import { postGetAbsolutePageUrl } from "../../lib/collections/posts/helpers";
@@ -17,6 +17,7 @@ import SocialMediaIcon from "../icons/SocialMediaIcon";
 import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
 
 const ANIMATION_DURATION = 300;
 
@@ -28,7 +29,7 @@ const styles = defineStyles("SharePostPopup", (theme: ThemeType) => ({
     // means we can't apply the animation to it. Remove the box
     // shadow so it isn't visible during the animation.
     boxShadow: 'none',
-    '& .MuiPaper-elevation2': {
+    [`& .${getClassName<MuiPaperStyles>("MuiPaper", "elevation2")}`]: {
       boxShadow: "none",
     },
     [breakpoints.down("md")]: {

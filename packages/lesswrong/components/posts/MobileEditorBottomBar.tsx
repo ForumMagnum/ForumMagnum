@@ -2,7 +2,7 @@ import React, { useState, useContext, useRef, useEffect } from "react";
 import classNames from "classnames";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import ForumIcon from "../common/ForumIcon";
-import EditorSettingsSidebar from "./EditorSettingsSidebar";
+import EditorSettingsSidebar, { type EditorSettingsSidebarStyles } from "./EditorSettingsSidebar";
 import UnanchoredCommentsBadge from "./UnanchoredCommentsBadge";
 import { getDraftLabel, postGetRejectionReviewUrl, shouldPublishGoToRejectionReview, type EditablePost, type PostSubmitMeta } from "@/lib/collections/posts/helpers";
 import type { TypedReactFormApi } from "../tanstack-form-components/BaseAppForm";
@@ -12,6 +12,7 @@ import { getAvailableEditorModes, editorModeLabels } from "../editor/lexicalPlug
 import { useRapidPostingConfirmation } from "./useRapidPostingConfirmation";
 import { useNavigate } from "@/lib/routeUtil";
 import { breakpoints } from "@/lib/breakpoints";
+import { getClassName } from '@/lib/jssStyles';
 
 type SidebarMode = "publish" | "settings" | "sharing";
 
@@ -243,7 +244,7 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     padding: "12px 0 24px",
 
     // ── Override sidebar root: flat, full-width, proper padding ──
-    "& .EditorSettingsSidebar-root": {
+    [`& .${getClassName<EditorSettingsSidebarStyles>("EditorSettingsSidebar", "root")}`]: {
       position: "static",
       width: "100%",
       maxHeight: "none",
@@ -259,19 +260,19 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     },
 
     // ── Flatten all inner card containers (no nested bubbles) ──
-    "& .EditorSettingsSidebar-panel": {
+    [`& .${getClassName<EditorSettingsSidebarStyles>("EditorSettingsSidebar", "panel")}`]: {
       border: "none",
       borderRadius: 0,
       padding: 0,
       background: "none",
     },
-    "& .EditorSettingsSidebar-socialPreviewCard": {
+    [`& .${getClassName<EditorSettingsSidebarStyles>("EditorSettingsSidebar", "socialPreviewCard")}`]: {
       border: "none",
       borderRadius: 0,
       padding: 0,
       marginBottom: 0,
     },
-    "& .EditorSettingsSidebar-sharingPanel": {
+    [`& .${getClassName<EditorSettingsSidebarStyles>("EditorSettingsSidebar", "sharingPanel")}`]: {
       border: "none",
       borderRadius: 0,
       padding: 0,
@@ -279,16 +280,18 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     },
 
     // ── Submit area: tighter spacing ──
-    "& .EditorSettingsSidebar-submitArea": {
+    [`& .${getClassName<EditorSettingsSidebarStyles>("EditorSettingsSidebar", "submitArea")}`]: {
       marginBottom: 10,
     },
 
     // ── Social preview: compact for mobile ──
-    "& .EditorSettingsSidebar-socialPreviewCardTitle": {
+    [`& .${getClassName<EditorSettingsSidebarStyles>("EditorSettingsSidebar", "socialPreviewCardTitle")}`]: {
       marginTop: 4,
     },
   },
 }));
+
+export type MobileEditorBottomBarStyles = typeof styles;
 
 const TABS: { key: SidebarMode; label: string }[] = [
   { key: "publish", label: "Publish" },

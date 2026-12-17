@@ -8,9 +8,10 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import LWPopper from '@/components/common/LWPopper';
 import LWClickAwayListener from '@/components/common/LWClickAwayListener';
-import ReactionsPalette from '../ReactionsPalette';
+import ReactionsPalette, { type ReactionsPaletteStyles } from '../ReactionsPalette';
 import { VotingProps } from '../votingProps';
 import { useNamesAttachedReactionsVoting } from './NamesAttachedReactionsVoteOnComment';
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles('MobilePostSelectionToolbar', (theme: ThemeType) => ({
   toolbar: {
@@ -50,7 +51,7 @@ const styles = defineStyles('MobilePostSelectionToolbar', (theme: ThemeType) => 
     background: theme.palette.background.pageActiveAreaBackground,
     boxShadow: theme.shadows[2],
     fontFamily: theme.typography.commentStyle.fontFamily,
-    '& .ReactionsPalette-reactionPaletteScrollRegion': {
+    [`& .${getClassName<ReactionsPaletteStyles>("ReactionsPalette", "reactionPaletteScrollRegion")}`]: {
       maxWidth: '100%',
     },
   },

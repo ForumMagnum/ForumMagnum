@@ -27,6 +27,8 @@ const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
   },
 }));
 
+export type SearchBarStyles = typeof styles;
+
 function navigateWithSearchModalOpen(open: boolean) {
   return ({location}: RouterLocation) => ({...location, search: withSearchModalOpen(location.search, open)});
 }

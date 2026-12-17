@@ -8,6 +8,10 @@ import OverallVoteButton from "./OverallVoteButton";
 import { Typography } from "../common/Typography";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
+import type { VoteArrowIconSolidStyles } from '@/components/votes/VoteArrowIconSolid';
+
+const voteArrowIconSolidRootClass = getClassName<VoteArrowIconSolidStyles>("VoteArrowIconSolid", "root");
 
 const styles = defineStyles("LWPostsPageTopHeaderVote", (theme: ThemeType) => ({
   voteBlockHorizontal: {
@@ -20,12 +24,12 @@ const styles = defineStyles("LWPostsPageTopHeaderVote", (theme: ThemeType) => ({
   },
   upvoteHorizontal: {
     marginBottom: 2,
-    '& .VoteArrowIconSolid-root': {
+    [`& .${voteArrowIconSolidRootClass}`]: {
       color: theme.palette.grey[800]
     },
   },
   downvoteHorizontal: {
-    '& .VoteArrowIconSolid-root': {
+    [`& .${voteArrowIconSolidRootClass}`]: {
       color: theme.palette.grey[800]
     },
   },
@@ -48,6 +52,8 @@ const styles = defineStyles("LWPostsPageTopHeaderVote", (theme: ThemeType) => ({
     marginLeft: 0,
   },
 }));
+
+export type LWPostsPageTopHeaderVoteStyles = typeof styles;
 
 const LWPostsPageTopHeaderVote = ({post, votingSystem}: {
   post: PostsWithVotes,

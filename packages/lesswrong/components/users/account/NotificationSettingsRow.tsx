@@ -14,6 +14,11 @@ import { getNotificationTypeByUserSetting } from '@/lib/notificationTypes';
 import BatchTimePicker, { PickedTime } from '@/components/common/BatchTimePicker';
 import type { EditableUser } from '@/lib/collections/users/helpers';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
+import type { styles as muiSelectStyles } from '@/lib/vendor/@material-ui/core/src/Select/Select';
+
+const muiInputUnderlineClass = getClassName<typeof muiInputStyles>("MuiInput", "underline");
 
 const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
   root: {
@@ -136,17 +141,17 @@ const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
     fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[500],
     // Style the MUI Selects rendered by BatchTimePicker
-    '& .MuiInput-underline:before, & .MuiInput-underline:after': {
+    [`& .${muiInputUnderlineClass}:before, & .${muiInputUnderlineClass}:after`]: {
       display: 'none',
     },
-    '& .MuiSelect-root': {
+    [`& .${getClassName<typeof muiSelectStyles>("MuiSelect", "root")}`]: {
       fontSize: 12,
       fontFamily: theme.typography.fontFamily,
       padding: '2px 20px 2px 4px',
       border: `1px solid ${theme.palette.greyAlpha(0.12)}`,
       borderRadius: 4,
     },
-    '& .MuiSelect-icon': {
+    [`& .${getClassName<typeof muiSelectStyles>("MuiSelect", "icon")}`]: {
       right: 2,
       fontSize: 16,
       color: theme.palette.grey[400],

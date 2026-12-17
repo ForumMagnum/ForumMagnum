@@ -5,13 +5,14 @@ import { LocalEventMapMarkerWrappersInner } from '../HomepageMap/HomepageCommuni
 import { useQuery } from "@/lib/crud/useQuery";
 import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 import { gql } from '@/lib/generated/gql-codegen';
-import { JssStyles } from '@/lib/jssStyles';
+import { getClassName, type JssStyles } from '@/lib/jssStyles';
 import MagnifyingGlassPlusIcon from '@heroicons/react/24/solid/MagnifyingGlassPlusIcon';
 import MagnifyingGlassMinusIcon from '@heroicons/react/24/solid/MagnifyingGlassMinusIcon';
 import { Link } from '@/lib/reactRouterWrapper';
 import classNames from 'classnames';
 import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import type { StyledMapPopupStyles } from '@/components/localGroups/StyledMapPopup';
 
 const smallBreakpoint = 1525
 
@@ -75,7 +76,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     "& .mapboxgl-popup-content": {
       background: theme.palette.panelBackground.default,
     },
-    "& .StyledMapPopup-markerPageLink": {
+    [`& .${getClassName<StyledMapPopupStyles>("StyledMapPopup", "markerPageLink")}`]: {
       color: theme.palette.text.normal,
     },
     '& .mapboxgl-canvas': { 

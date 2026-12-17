@@ -82,6 +82,8 @@ const styles = defineStyles("FriendlyConversationItem", (theme: ThemeType) => ({
   },
 }));
 
+export type FriendlyConversationItemStyles = typeof styles;
+
 const FriendlyConversationItem = ({conversation, currentUserId, selectedConversationId, setSelectedConversationId}: {
   conversation: ConversationsListWithReadStatus;
   currentUserId: string;

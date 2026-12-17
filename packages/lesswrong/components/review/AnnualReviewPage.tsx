@@ -19,6 +19,9 @@ import QuickReviewPage from "./QuickReviewPage";
 import { useStyles } from '@/components/hooks/useStyles';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { MuiTabStyles } from '@/lib/vendor/@material-ui/core/src/Tab/Tab';
+import type { styles as muiTabsStyles } from '@/lib/vendor/@material-ui/core/src/Tabs/Tabs';
 
 const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
   root: {
@@ -78,7 +81,7 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
   tabs: {
     marginTop: 12,
     width: '100%',
-    '& .MuiTabs-indicator': {
+    [`& .${getClassName<typeof muiTabsStyles>("MuiTabs", "indicator")}`]: {
       height: "100%",
       backgroundColor: 'unset'
     }
@@ -99,14 +102,14 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
     '&:last-child': {
       marginRight: 0,
     },
-    '& .MuiTab-wrapper': {
+    [`& .${getClassName<MuiTabStyles>("MuiTab", "wrapper")}`]: {
     },
     color: theme.palette.grey[900],
     backgroundColor: theme.palette.grey[300],
     '&$selected': {
       backgroundColor: theme.palette.background.translucentBackground,
     },
-    '&.MuiTab-selected': {
+    [`&.${getClassName<MuiTabStyles>("MuiTab", "selected")}`]: {
       backgroundColor: theme.palette.background.translucentBackground,
       margin: 0,
       borderRight: `1px solid ${theme.palette.greyAlpha(0.08)}`,

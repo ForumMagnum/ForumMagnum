@@ -15,6 +15,8 @@ const styles = defineStyles('T3AudioPlayer', (theme: ThemeType) => ({
   }
 }));
 
+export type T3AudioPlayerStyles = typeof styles;
+
 const useType3EmbedScript = () => useExternalScript("https://embed.type3.audio/player.js", {
   defer: "true",
   type: "module",

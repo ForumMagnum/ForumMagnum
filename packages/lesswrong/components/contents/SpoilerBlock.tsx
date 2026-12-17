@@ -64,6 +64,8 @@ const styles = defineStyles("SpoilerBlock", (theme: ThemeType) => ({
   },
 }));
 
+export type SpoilerBlockStyles = typeof styles;
+
 const interactiveElementSelector = 'a, button, input, select, textarea, summary, [role="button"]';
 
 function isTouchPointer(ev: React.PointerEvent): boolean {

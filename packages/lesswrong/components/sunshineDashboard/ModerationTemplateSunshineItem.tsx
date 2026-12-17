@@ -9,6 +9,10 @@ import { useLocation } from '../../lib/routeUtil';
 import ContentStyles from '../common/ContentStyles';
 import ForumIcon from '../common/ForumIcon';
 import type { DragHandleProps } from '../form-components/sortableList';
+import { getClassName } from '@/lib/jssStyles';
+
+const actionIconClass: string = getClassName<typeof styles>("ModerationTemplateSunshineItem", "actionIcon");
+const dragHandleClass: string = getClassName<typeof styles>("ModerationTemplateSunshineItem", "dragHandle");
 
 export const CHECKBOX_SIZE = 12;
 
@@ -26,10 +30,10 @@ const styles = defineStyles('ModerationTemplateSunshineItem', (theme: ThemeType)
     "&:hover": {
       backgroundColor: theme.palette.greyAlpha(0.1),
     },
-    '&:hover .ModerationTemplateSunshineItem-actionIcon': {
+    [`&:hover .${actionIconClass}`]: {
       opacity: .5,
     },
-    '&:hover .ModerationTemplateSunshineItem-dragHandle': {
+    [`&:hover .${dragHandleClass}`]: {
       opacity: .5,
     },
   },
@@ -139,6 +143,8 @@ const styles = defineStyles('ModerationTemplateSunshineItem', (theme: ThemeType)
     },
   },
 }));
+
+export type ModerationTemplateSunshineItemStyles = typeof styles;
 
 export const ModerationTemplateSunshineItem = ({template, onTemplateClick, highlighted, selected, checked, dragHandleProps, onHide, onUnhide}: {
   template: ModerationTemplateFragment,

@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { loginNewUser } from "./playwrightUtils";
+import { getClassName } from "@/lib/jssStyles";
+import type { FriendlyConversationItemStyles } from "@/components/messaging/FriendlyConversationItem";
 
 test("can send and receive messages", async ({browser}) => {
   // Create two separate browser windows and login a different user in each
@@ -31,7 +33,7 @@ test("can send and receive messages", async ({browser}) => {
   // User B navigates to the conversation in their inbox
   await pageB.goto("/inbox");
   await expect(pageB.getByText(userA.displayName).first()).toBeVisible();
-  await pageB.locator(".FriendlyConversationItem-title").getByText(userA.displayName).click();
+  await pageB.locator(`.${getClassName<FriendlyConversationItemStyles>("FriendlyConversationItem", "title")}`).getByText(userA.displayName).click();
 
   // User B can see the message that user A sent
   const messagesB = pageB.getByTestId("conversation-messages");

@@ -1,10 +1,13 @@
 import React from 'react';
 import { useQuery } from "@/lib/crud/useQuery";
-import { Chip } from '@/components/widgets/Chip';
+import { Chip, type ChipStyles } from '@/components/widgets/Chip';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { UsersProfileQuery } from '../form-components/SingleUsersItem';
 import { TagBasicInfoQuery } from '../form-components/SingleTagItem';
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
+import type { styles as muiInputAdornmentStyles } from '@/lib/vendor/@material-ui/core/src/InputAdornment/InputAdornment';
 
 const styles = defineStyles("SearchFilterPills", (theme: ThemeType) => ({
   pills: {
@@ -23,7 +26,7 @@ const styles = defineStyles("SearchFilterPills", (theme: ThemeType) => ({
     backgroundColor: theme.palette.greyAlpha(0.06),
     "@media (pointer: coarse)": {minHeight: 40},
     "&:focus-visible": {outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2},
-    "& .Chip-label": {whiteSpace: "normal", overflowWrap: "anywhere", paddingTop: 3, paddingBottom: 3},
+    [`& .${getClassName<ChipStyles>("Chip", "label")}`]: {whiteSpace: "normal", overflowWrap: "anywhere", paddingTop: 3, paddingBottom: 3},
   },
 }), { stylePriority: 1 });
 
@@ -53,7 +56,7 @@ export const searchPickerFieldStyles = (theme: ThemeType) => ({
   padding: "0 12px",
   borderRadius: 3,
   backgroundColor: theme.palette.greyAlpha(0.05),
-  "& .MuiInput-root": {width: "100%", minHeight: 40, padding: 0, border: "none", background: "transparent", fontSize: 14},
+  [`& .${getClassName<typeof muiInputStyles>("MuiInput", "root")}`]: {width: "100%", minHeight: 40, padding: 0, border: "none", background: "transparent", fontSize: 14},
   // Beats SearchAutoComplete's own input style, which comes later.
   "& input, & .react-autosuggest__input": {
     ...theme.typography.body2,
@@ -70,7 +73,7 @@ export const searchPickerFieldStyles = (theme: ThemeType) => ({
     "&::placeholder": {color: theme.palette.text.dim, opacity: 1},
     "@media (pointer: coarse)": {fontSize: 16},
   },
-  "& .MuiInputAdornment-root": {
+  [`& .${getClassName<typeof muiInputAdornmentStyles>("MuiInputAdornment", "root")}`]: {
     marginRight: 8,
     color: theme.palette.text.dim,
     "& svg": {width: 18, height: 18},

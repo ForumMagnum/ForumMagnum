@@ -31,12 +31,16 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import range from 'lodash/range';
 import { CommentByIdSuspense } from '../comments/CommentById';
-import { SingleLineCommentPlaceholder } from '../comments/SingleLineComment';
+import { SingleLineCommentPlaceholder, type SingleLineCommentStyles } from '../comments/SingleLineComment';
 import { descriptionStyles } from './SpotlightDescriptionStyles';
 import { INKHAVEN_RESIDENCY_3_EARLY_BIRD_DESCRIPTION_HTML, INKHAVEN_RESIDENCY_3_EARLY_BIRD_LINE, INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID } from '../seasonal/Inkhaven2026Banner';
 
 import dynamic from 'next/dynamic';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { CommentFrameStyles } from '@/components/comments/CommentFrame';
+import type { CommentsItemStyles } from '@/components/comments/CommentsItem/CommentsItem';
+import type { EditorFormComponentStyles } from '@/components/editor/EditorFormComponent';
 const SpotlightForm = dynamic(() => import('./SpotlightForm').then(mod => ({ default: mod.SpotlightForm })), { ssr: false });
 
 const SpotlightDisplayUpdateMutation = gql(`
@@ -268,7 +272,7 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     '& .ck.ck-content.ck-editor__editable': {
       ...descriptionStyles(theme) 
     },
-    '& .EditorFormComponent-ckEditorStyles .ck.ck-content': {
+    [`& .${getClassName<EditorFormComponentStyles>("EditorFormComponent", "ckEditorStyles")} .ck.ck-content`]: {
       marginLeft: 0,
     },
     '& .ck.ck-editor__editable_inline': {
@@ -339,16 +343,16 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     }
   },
   review: {
-    '&& .CommentFrame-node': {
+    [`&& .${getClassName<CommentFrameStyles>("CommentFrame", "node")}`]: {
       border: "none",
       margin: 0,
     },
-    '& .SingleLineComment-commentInfo': {
+    [`& .${getClassName<SingleLineCommentStyles>("SingleLineComment", "commentInfo")}`]: {
       paddingLeft: 13,
       backgroundColor: theme.palette.background.translucentBackgroundHeavy,
       borderRadius: 0
     },
-    '& .CommentsItem-root': {
+    [`& .${getClassName<CommentsItemStyles>("CommentsItem", "root")}`]: {
       borderBottom: theme.palette.border.extraFaint,
       backgroundColor: theme.palette.background.pageActiveAreaBackground,
       '&:last-child': {
@@ -362,6 +366,8 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
 }), {
   stylePriority: -1
 });
+
+export type SpotlightItemStyles = typeof styles;
 
 export function getSpotlightDisplayTitle(spotlight: SpotlightDisplay): string {
   const { customTitle, post, sequence, tag } = spotlight;

@@ -33,6 +33,8 @@ const styles = defineStyles('AnimatedCollapse', () => ({
   },
 }));
 
+export type AnimatedCollapseStyles = typeof styles;
+
 /** Keep content mounted during collapse, and release clipping once expanded. */
 const AnimatedCollapse = ({ expanded, children }: {
   expanded: boolean,

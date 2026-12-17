@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
-import { DialogActions } from '../widgets/DialogActions';
+import { DialogActions, type MuiDialogActionsStyles } from '../widgets/DialogActions';
 import { useMessages } from '../common/withMessages';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import { useNavigate } from '../../lib/routeUtil';
@@ -13,6 +13,7 @@ import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
 
 const PostsEditMutation = gql(`
   mutation createPostNewDialogueDialog($data: CreatePostDataInput!) {
@@ -30,7 +31,7 @@ const styles = defineStyles('NewDialogueDialog', (theme: ThemeType) => ({
     paddingBottom: 12,
     fontFamily: theme.typography.fontFamily,
     color: theme.palette.text.normal,
-    "& .MuiDialogActions-root": {
+    [`& .${getClassName<MuiDialogActionsStyles>("MuiDialogActions", "root")}`]: {
     },
   },
   inputRow: {

@@ -15,6 +15,8 @@ import {
 } from 'lexical';
 import { $generateHtmlFromNodes } from '@lexical/html';
 import { mergeRegister } from '@lexical/utils';
+import { getClassName } from '@/lib/jssStyles';
+import type { UsersMenuStyles } from '@/components/users/UsersMenu';
 
 export const TRIGGER_AUTOCOMPLETE_COMMAND: LexicalCommand<void> = createCommand('TRIGGER_AUTOCOMPLETE_COMMAND');
 export const TRIGGER_AUTOCOMPLETE_405B_COMMAND: LexicalCommand<void> = createCommand('TRIGGER_AUTOCOMPLETE_405B_COMMAND');
@@ -81,7 +83,7 @@ function getPostTitle(): string | null {
  * Get the current user's name from the page if available
  */
 function getUserName(): string | null {
-  const userElement = document.querySelector('.UsersMenu-userButtonContents');
+  const userElement = document.querySelector(`.${getClassName<UsersMenuStyles>("UsersMenu", "userButtonContents")}`);
   return userElement?.textContent ?? null;
 }
 

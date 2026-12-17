@@ -50,6 +50,8 @@ const styles = defineStyles("ToggleSwitch", (theme: ThemeType) => ({
   },
 }), { stylePriority: -1 });
 
+export type ToggleSwitchStyles = typeof styles;
+
 export const ToggleSwitch = ({value, setValue, smallVersion, className}: {
   value: boolean,
   setValue?: (value: boolean) => void,

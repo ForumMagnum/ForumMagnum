@@ -19,6 +19,8 @@ const styles = defineStyles('UsersAccountMenu', (theme: ThemeType) => ({
   },
 }));
 
+export type UsersAccountMenuStyles = typeof styles;
+
 export const LWUsersAccountMenu = () => {
   const classes = useStyles(styles);
   const {captureEvent} = useTracking();

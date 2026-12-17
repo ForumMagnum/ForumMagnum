@@ -10,6 +10,8 @@ const styles = defineStyles("ColoredNumber", (theme: ThemeType) => ({
   lostPoints: {},
 }));
 
+export type ColoredNumberStyles = typeof styles;
+
 // Given a number, return a span of it as a string, with a plus sign if it's
 // positive, and green, red, or black coloring for positive, negative, and
 // zero, respectively.

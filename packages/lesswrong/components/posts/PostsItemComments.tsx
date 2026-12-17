@@ -3,6 +3,8 @@ import classNames from 'classnames'
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { getClassName } from '@/lib/jssStyles';
+import type { MuiSvgIconStyles } from '@/components/icons/SvgIcon';
 
 const styles = defineStyles('PostsItemComments', (theme: ThemeType) => ({
   commentsIconSmall: {
@@ -13,7 +15,7 @@ const styles = defineStyles('PostsItemComments', (theme: ThemeType) => ({
     position: "relative",
     flexShrink: 0,
     
-    "& .MuiSvgIcon-root": {
+    [`& .${getClassName<MuiSvgIconStyles>("MuiSvgIcon", "root")}`]: {
       height: "100%",
     },
     '& div': {

@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { createNewPost, loginNewUser, loginUser } from "./playwrightUtils";
+import { getClassName } from "@/lib/jssStyles";
+import type { DatePickerStyles } from "@/components/form-components/FormComponentDateTime";
 
 test("admins can ban users and remove their content", async ({page, context}) => {
   const post = await createNewPost();
@@ -19,7 +21,7 @@ test("admins can ban users and remove their content", async ({page, context}) =>
   await page.getByRole("navigation").getByText("Admin").click();
   await page.getByText("Delete all user content").click();
   const banFieldContainer = await page.getByText("Ban user until").locator("..");
-  await banFieldContainer.locator(".DatePicker-wrapper input").click(); // Select ban date
+  await banFieldContainer.locator(`.${getClassName<DatePickerStyles>("DatePicker", "wrapper")} input`).click(); // Select ban date
   await banFieldContainer.locator(".react-datepicker__navigation--next").click(); // Jump to next month
   await banFieldContainer.locator(".react-datepicker__day--001:not(.react-datepicker__day--outside-month)").click(); // Select 1st
   await page.getByText("Save Changes").click();

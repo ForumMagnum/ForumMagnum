@@ -131,6 +131,8 @@ export const styles = defineStyles("ToCColumn", (theme: ThemeType) => ({
   },
 }));
 
+export type ToCColumnStyles = typeof styles;
+
 const shouldHideToggleContentsButton = () => {
   if (!isClient) {
     return false;

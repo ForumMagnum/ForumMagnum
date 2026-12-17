@@ -9,7 +9,8 @@ import OverallVoteButton from './OverallVoteButton';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import UsersName from "../users/UsersName";
-import LWTooltip from "../common/LWTooltip";
+import LWTooltip, { type LWTooltipStyles } from "../common/LWTooltip";
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles('OverallVoteAxis', theme => ({
   overallSection: {
@@ -59,7 +60,7 @@ const styles = defineStyles('OverallVoteAxis', theme => ({
     transform: "translateY(-3px)",
   },
   verticalArrows: {
-    "& .LWTooltip-root": {},
+    [`& .${getClassName<LWTooltipStyles>("LWTooltip", "root")}`]: {},
     "& $voteScore": {
       display: "block",
     },

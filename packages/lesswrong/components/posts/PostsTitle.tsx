@@ -18,6 +18,7 @@ import { useIsOnGrayBackground } from '../hooks/useIsOnGrayBackground';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
   root: {
@@ -95,7 +96,7 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
 }));
 
 export const undimReadTitleOnHover = (theme: ThemeType) => ({
-  '&:hover .PostsTitle-read': {
+  [`&:hover .${getClassName<typeof styles>("PostsTitle", "read")}`]: {
     color: theme.palette.text.normal,
   },
 });

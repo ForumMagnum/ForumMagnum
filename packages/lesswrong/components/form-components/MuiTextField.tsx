@@ -18,6 +18,8 @@ export const styles = defineStyles('MuiTextField', (theme: ThemeType) => ({
   }
 }));
 
+export type MuiTextFieldStyles = typeof styles;
+
 function getUpdatedNumericValue(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
   const value = 'valueAsNumber' in event.target ? event.target.valueAsNumber : parseFloat(event.target.value);
   return isNaN(value) ? null : value;

@@ -107,6 +107,8 @@ const styles = defineStyles("CommentFrame", (theme: ThemeType) => ({
   stylePriority: -1,
 });
 
+export type CommentFrameStyles = typeof styles;
+
 const CommentFrame = ({
   comment,
   treeOptions,

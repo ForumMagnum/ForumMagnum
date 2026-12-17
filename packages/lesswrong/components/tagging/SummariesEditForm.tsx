@@ -13,6 +13,12 @@ import ContentStyles from "../common/ContentStyles";
 import ForumIcon from "../common/ForumIcon";
 import Loading from "../vulcan-core/Loading";
 import { withDateFields } from "@/lib/utils/dateUtils";
+import { getClassName } from '@/lib/jssStyles';
+import type { ContentStylesDefinition } from '@/components/common/ContentStylesValues';
+import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
+import type { styles as muiInputBaseStyles } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
+import type { styles as muiInputLabelStyles } from '@/lib/vendor/@material-ui/core/src/InputLabel/InputLabel';
+import type { MuiTextFieldStyles } from '@/components/form-components/MuiTextField';
 
 const MultiDocumentContentDisplayMultiQuery = gql(`
   query multiMultiDocumentSummariesEditFormQuery($selector: MultiDocumentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -44,7 +50,7 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
       display: "flex",
       flexWrap: "wrap",
     },
-    '& .ContentStyles-commentBody': {
+    [`& .${getClassName<ContentStylesDefinition>("ContentStyles", "commentBody")}`]: {
       fontSize: 14.3,
     },
     '& .form-component-EditorFormComponent': {
@@ -52,7 +58,7 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
       marginTop: 0,
       width: '100%',
     },
-    '& .input-tabTitle, & .MuiTextField-textField': {
+    [`& .input-tabTitle, & .${getClassName<MuiTextFieldStyles>("MuiTextField", "textField")}`]: {
       marginBottom: 0,
       marginTop: 0,
       width: 150,
@@ -62,14 +68,14 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
       marginBottom: 0,
       marginTop: 0,
     },
-    '& .MuiInputLabel-formControl': {
+    [`& .${getClassName<typeof muiInputLabelStyles>("MuiInputLabel", "formControl")}`]: {
       marginTop: -16,
     },
-    '& label + .MuiInput-formControl': {
+    [`& label + .${getClassName<typeof muiInputStyles>("MuiInput", "formControl")}`]: {
       ...theme.typography.body2,
       marginTop: 0,
     },
-    '& .MuiInputBase-input': {
+    [`& .${getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input")}`]: {
       paddingTop: 0,
     }
   },
@@ -81,7 +87,7 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
       color: theme.palette.grey[900],
     },
     // When editing, hide the summary title label
-    '& .MuiInputLabel-shrink': {
+    [`& .${getClassName<typeof muiInputLabelStyles>("MuiInputLabel", "shrink")}`]: {
       display: 'none',
     },
   },

@@ -13,6 +13,8 @@ import SectionTitle from "../common/SectionTitle";
 import Loading from "../vulcan-core/Loading";
 import { defineStyles } from "@/components/hooks/defineStyles";
 import { useStyles } from "@/components/hooks/useStyles";
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiButtonStyles } from '@/lib/vendor/@material-ui/core/src/Button/Button';
 
 const styles = defineStyles("AdminSynonymsPage", (theme: ThemeType) => ({
   root: {
@@ -24,7 +26,7 @@ const styles = defineStyles("AdminSynonymsPage", (theme: ThemeType) => ({
   buttons: {
     display: "flex",
     gap: "6px",
-    "& MuiButton-root": {
+    [`& ${getClassName<typeof muiButtonStyles>("MuiButton", "root")}`]: {
       textTransform: "none",
     },
   },

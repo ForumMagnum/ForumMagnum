@@ -7,6 +7,9 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { postsItemBackgroundStyles } from '../posts/LWPostsItem';
+import { getClassName } from '@/lib/jssStyles';
+import type { CommentFrameStyles } from '@/components/comments/CommentFrame';
+import type { SingleLineCommentStyles } from '@/components/comments/SingleLineComment';
 
 const ShortformCommentsMultiQuery = gql(`
   query multiCommentShortformTimeBlockQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -31,12 +34,12 @@ const styles = defineStyles('ShortformTimeBlock', (theme: ThemeType) => ({
     marginTop: 6
   },
   shortformItem: {
-    "&.CommentFrame-isSingleLine": {
+    [`&.${getClassName<CommentFrameStyles>("CommentFrame", "isSingleLine")}`]: {
       ...postsItemBackgroundStyles(theme),
       ...(theme.dark && {
         border: "none",
       }),
-      "& .SingleLineComment-odd:not(:hover)": {
+      [`& .${getClassName<SingleLineCommentStyles>("SingleLineComment", "odd")}:not(:hover)`]: {
         backgroundColor: "transparent",
       },
     },
