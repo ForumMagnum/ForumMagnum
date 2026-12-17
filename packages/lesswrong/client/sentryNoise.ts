@@ -62,9 +62,14 @@ export function isAutomatedBrowser(): boolean {
 // address to app:///<path> before beforeSend sees it, other sites' too.
 const isOurs = (frame: StackFrame) => !!frame.filename?.includes('/_next/');
 
-// Eval'd code and built-ins (JSON.parse) have no file of their own; the
-// frame below them says whose call it was.
-const hasFile = (frame: StackFrame) => !!frame.filename && !/^(<anonymous>|\[native code\]|native)$/.test(frame.filename);
+// A built-in (JSON.parse, Safari's [native code], Firefox's self-hosted code)
+// isn't where an error comes from: the frame below it says whose call it was.
+// Code without a file but with a line number was eval'd into the page, which
+// isn't ours either; seen through the SDK's wrapper of a timer or listener,
+// it would otherwise pass for the wrapper in our bundle.
+const isBuiltIn = (frame: StackFrame) =>
+  /^(\[native code\]|native|self-hosted)$/.test(frame.filename ?? '')
+  || ((!frame.filename || frame.filename === '<anonymous>') && !frame.lineno);
 
 export function browserErrorKind(event: ErrorEvent): BrowserErrorKind {
   // Without findLast or at(), which the oldest browsers we still see lack
@@ -77,7 +82,7 @@ export function browserErrorKind(event: ErrorEvent): BrowserErrorKind {
     return 'network';
   }
   const frames = exception.stacktrace?.frames ?? [];
-  const thrownIn = frames.filter(hasFile).pop();
+  const thrownIn = frames.filter((frame) => !isBuiltIn(frame)).pop();
   if (!thrownIn) {
     return 'unknown';
   }
