@@ -4,7 +4,7 @@ import { postStatuses } from "@/lib/collections/posts/constants";
 import { contentEmbeddingDimensions } from "@/lib/collections/contentEmbeddings/newSchema";
 import ContentEmbeddings from "@/server/collections/contentEmbeddings/collection";
 import AbstractRepo from "./AbstractRepo";
-import { getViewableTagsSelector, postHasTagSql } from "./helpers";
+import { getUndeletedUserSelector, getViewableTagsSelector, postHasTagSql } from "./helpers";
 
 interface WritingPopulation {
   types: Array<"posts" | "comments">
@@ -37,9 +37,15 @@ export interface EmbeddingSource {
   previousHash: string | null
 }
 
+// Account deletion and author visibility do not remove published work.
+// A content purge can still be in progress before the individual rows change.
+const contentRetained = (source: "p" | "c") => `NOT EXISTS (
+  SELECT 1 FROM "Users" u WHERE u._id = ${source}."userId" AND u."deleteContent" IS TRUE
+)`;
+
 const publicPost = `p.draft IS FALSE AND p."deletedDraft" IS NOT TRUE
   AND p.status = ${postStatuses.STATUS_APPROVED} AND p.rejected IS NOT TRUE
-  AND p."authorIsUnreviewed" IS NOT TRUE AND p."hideAuthor" IS NOT TRUE AND p."postedAt" <= NOW()
+  AND p."authorIsUnreviewed" IS NOT TRUE AND ${contentRetained("p")} AND p."postedAt" <= NOW()
   AND p."isFuture" IS NOT TRUE AND p.unlisted IS NOT TRUE AND p."onlyVisibleToLoggedIn" IS NOT TRUE
   AND p."onlyVisibleToEstablishedAccounts" IS NOT TRUE AND p."hiddenRelatedQuestion" IS NOT TRUE`;
 
@@ -67,7 +73,7 @@ const eligible = {
   post: `${publicPost} AND p.shortform IS NOT TRUE AND p."baseScore" >= 0`,
   comment: `c.draft IS FALSE AND c."postedAt" <= NOW() AND c.deleted IS NOT TRUE AND c."deletedPublic" IS NOT TRUE
     AND c.rejected IS NOT TRUE AND c.spam IS NOT TRUE AND c.retracted IS NOT TRUE
-    AND c."authorIsUnreviewed" IS NOT TRUE AND c."hideAuthor" IS NOT TRUE AND c."debateResponse" IS NOT TRUE
+    AND c."authorIsUnreviewed" IS NOT TRUE AND ${contentRetained("c")} AND c."debateResponse" IS NOT TRUE
     AND (c."postId" IS NOT NULL OR c."tagId" IS NOT NULL)
     AND (c."postId" IS NULL OR (${publicPost}))
     AND (c."tagId" IS NULL OR (${getViewableTagsSelector("t")} AND t."isPlaceholderPage" IS NOT TRUE))`,
@@ -86,8 +92,10 @@ function populationQuery(type: "posts" | "comments", input: WritingPopulation, b
   if (publishedAfter !== undefined) clauses.push(`${source}."postedAt" >= $(after)`);
   if (publishedBefore !== undefined) clauses.push(`${source}."postedAt" <= $(before)`);
   if (authorIds?.length) {
-    const primary = `${source}."userId" = ANY($(authorIds)::text[])`;
-    clauses.push(post ? `(${primary} OR p."coauthorUserIds" && $(authorIds)::text[])` : primary);
+    const creditedIds = `ARRAY(SELECT u._id::text FROM "Users" u WHERE u._id = ANY($(authorIds)::text[])
+      AND ${getUndeletedUserSelector("u")} AND u."deleteContent" IS NOT TRUE)`;
+    const primary = `${source}."userId" = ANY(${creditedIds})`;
+    clauses.push(`${source}."hideAuthor" IS NOT TRUE`, post ? `(${primary} OR p."coauthorUserIds" && ${creditedIds})` : primary);
   }
   if (tagIds?.length) {
     // An array lets Postgres combine the postId and tagId indexes. IN (SELECT ...)
@@ -167,8 +175,7 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddings"> {
       FROM ${indexTables[kind]}
       LEFT JOIN "ContentEmbeddings" e ON e."sourceRef" = '${kind}:' || ${alias}._id AND e.chunk = 0
       WHERE ${eligible[kind]} AND ${filter}
-        AND EXISTS (SELECT 1 FROM "Users" u WHERE u._id = ${alias}."userId"
-          AND u.deleted IS NOT TRUE AND u."deleteContent" IS NOT TRUE) AND ${alias}.contents_latest IS NOT NULL
+        AND ${alias}.contents_latest IS NOT NULL
         AND (e."revisionId" IS DISTINCT FROM ${alias}.contents_latest OR e.model IS DISTINCT FROM $(model))
       ORDER BY ${alias}._id
       LIMIT $(limit)
