@@ -71,6 +71,25 @@ export function usePersistedPanelWidth(panelName: string): PersistedPanelWidth {
   return { width, setWidth, persistWidth };
 }
 
+export function parseStoredPanelOpen(storedValue: string | null, defaultOpen: boolean): boolean {
+  if (storedValue === 'true') return true;
+  if (storedValue === 'false') return false;
+  return defaultOpen;
+}
+
+/** Whether a collapsible panel is open, remembered per browser like the panel widths. */
+export function usePersistedPanelOpen(panelName: string, defaultOpen: boolean): [boolean, (open: boolean) => void] {
+  const storageKey = `supermod.panelOpen.${panelName}`;
+  const [open, setOpen] = useState(() => parseStoredPanelOpen(safeStorageGetItem(getBrowserLocalStorage(), storageKey), defaultOpen));
+
+  const persistOpen = (newOpen: boolean) => {
+    setOpen(newOpen);
+    safeStorageSetItem(getBrowserLocalStorage(), storageKey, String(newOpen));
+  };
+
+  return [open, persistOpen];
+}
+
 export function getPanelWidthStyle(variableName: `--${string}`, width: number | null, toCssValue = (px: string) => px): React.CSSProperties {
   return width === null ? {} : { [variableName]: toCssValue(`${width}px`) };
 }

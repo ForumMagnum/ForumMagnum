@@ -17,8 +17,11 @@ import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
 import { getDisplayedReasonForGroupAssignment } from './groupings';
 import { breakpoints } from '@/lib/breakpoints';
-import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth } from './ModerationPanelDivider';
+import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelOpen, usePersistedPanelWidth } from './ModerationPanelDivider';
+import ForumIcon from '@/components/common/ForumIcon';
 import { getAppealStatusByContentId, type TeamInboxThread } from './teamInboxThreads';
+
+const COLLAPSED_USER_HEADER_HEIGHT = 36;
 
 const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   root: {
@@ -38,25 +41,84 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
       gridTemplateColumns: 'minmax(0, 1fr)',
     },
   },
-  mobileUserHeader: {
-    display: 'none',
-    [breakpoints.down('sm')]: {
-      ...theme.typography.commentStyle,
-      display: 'flex',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      gap: 8,
-      padding: '10px 12px',
-      fontSize: 13,
-      color: theme.palette.grey[600],
-      backgroundColor: theme.palette.grey[50],
-      borderBottom: theme.palette.border.normal,
+  // With the user column closed, its track and divider are gone and the
+  // one-line user header above the grid takes that height from the columns.
+  userPanelClosed: {
+    [breakpoints.up('md')]: {
+      gridTemplateColumns: 'var(--supermod-content-list-column-width, minmax(0, 1fr)) 0 minmax(0, 1fr) 0 var(--supermod-sidebar-column-width, 400px)',
+      '& $userColumn': {
+        display: 'none',
+      },
+      '& $contentListColumn, & $sidebarColumn': {
+        height: `calc(100vh - 64px - ${COLLAPSED_USER_HEADER_HEIGHT}px)`,
+      },
     },
   },
-  mobileUserName: {
+  // Names the user on small screens, and on wide ones while the user column is closed
+  userHeader: {
+    ...theme.typography.commentStyle,
+    display: 'none',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    padding: '10px 12px',
+    fontSize: 13,
+    color: theme.palette.grey[600],
+    backgroundColor: theme.palette.grey[50],
+    borderBottom: theme.palette.border.normal,
+    [breakpoints.down('sm')]: {
+      display: 'flex',
+    },
+  },
+  userHeaderPanelClosed: {
+    [breakpoints.up('md')]: {
+      display: 'flex',
+      flexWrap: 'nowrap',
+      flexShrink: 0,
+      boxSizing: 'border-box',
+      height: COLLAPSED_USER_HEADER_HEIGHT,
+      padding: '0 12px',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+    },
+  },
+  userHeaderName: {
     fontSize: 16,
     fontWeight: 600,
     color: theme.palette.grey[900],
+  },
+  userPanelToggle: {
+    ...theme.typography.commentStyle,
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 4,
+    flexShrink: 0,
+    padding: '2px 8px',
+    border: theme.palette.border.normal,
+    borderRadius: 3,
+    background: 'none',
+    fontSize: 12,
+    color: theme.palette.grey[700],
+    cursor: 'pointer',
+    '&:hover': {
+      backgroundColor: theme.palette.greyAlpha(0.08),
+    },
+    // Small screens stack every panel, so there is nothing to close
+    [breakpoints.down('sm')]: {
+      display: 'none',
+    },
+  },
+  userPanelToggleIcon: {
+    fontSize: 11,
+  },
+  userColumnHeader: {
+    flexShrink: 0,
+    padding: '6px 14px',
+    backgroundColor: theme.palette.grey[50],
+    borderBottom: theme.palette.border.normal,
+    [breakpoints.down('sm')]: {
+      display: 'none',
+    },
   },
   userColumn: {
     borderRight: theme.palette.border.normal,
@@ -174,6 +236,7 @@ const ModerationUserDetailView = ({
   const mobileSidebarOpen = mobileSidebarUserId === user._id;
   const likelyReviewTrigger = getDisplayedReasonForGroupAssignment(user);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [userPanelOpen, setUserPanelOpen] = usePersistedPanelOpen('userColumn', false);
   const userColumnWidth = usePersistedPanelWidth('userColumn');
   const contentListColumnWidth = usePersistedPanelWidth('contentListColumn');
   const sidebarColumnWidth = usePersistedPanelWidth('sidebarColumn');
@@ -225,14 +288,35 @@ const ModerationUserDetailView = ({
 
   return (
     <div className={classes.root} ref={rootRef}>
-      <div className={classes.mobileUserHeader}>
-        <span className={classes.mobileUserName}><UsersName user={user} /></span>
+      <div className={classNames(classes.userHeader, { [classes.userHeaderPanelClosed]: !userPanelOpen })}>
+        {!userPanelOpen && <button
+          type="button"
+          className={classes.userPanelToggle}
+          onClick={() => setUserPanelOpen(true)}
+          aria-expanded={false}
+          title="Show the user's notes, stats and bio"
+        >
+          <ForumIcon icon="ThickChevronRight" className={classes.userPanelToggleIcon} />
+          User details
+        </button>}
+        <span className={classes.userHeaderName}><UsersName user={user} /></span>
         {likelyReviewTrigger && <ReviewTriggerBadge badge={likelyReviewTrigger} />}
         <span>{user.karma} karma</span>
         <FormatDate date={user.createdAt} />
       </div>
-      <div className={classes.contentSection} style={columnWidthStyle}>
+      <div className={classNames(classes.contentSection, { [classes.userPanelClosed]: !userPanelOpen })} style={columnWidthStyle}>
         <div className={classes.userColumn}>
+          <div className={classes.userColumnHeader}>
+            <button
+              type="button"
+              className={classes.userPanelToggle}
+              onClick={() => setUserPanelOpen(false)}
+              aria-expanded={true}
+            >
+              <ForumIcon icon="ThickChevronLeft" className={classes.userPanelToggleIcon} />
+              Hide user details
+            </button>
+          </div>
           <ModerationUserInfoColumn
             user={user}
             posts={posts}
@@ -247,7 +331,7 @@ const ModerationUserDetailView = ({
             />
           </div>
         </div>
-        <ModerationPanelDivider panelWidth={userColumnWidth} resizes="previous" />
+        {userPanelOpen && <ModerationPanelDivider panelWidth={userColumnWidth} resizes="previous" />}
         <div className={classes.contentListColumn}>
           <ModerationContentList
             items={allContent}

@@ -37,10 +37,22 @@ const styles = defineStyles('CollapsibleSectionHeader', (theme: ThemeType) => ({
   chevron: {
     fontSize: 16,
   },
+  titleWithCount: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: 6,
+  },
+  count: {
+    ...theme.typography.commentStyle,
+    fontSize: 12,
+    color: theme.palette.grey[600],
+  },
 }));
 
-const CollapsibleSectionHeader = ({ title, keystroke, expanded, minimal = false, onToggle }: {
+const CollapsibleSectionHeader = ({ title, count, keystroke, expanded, minimal = false, onToggle }: {
   title: string,
+  /** How many items the section holds, shown beside the title so a closed section still says what is in it. */
+  count?: number,
   keystroke?: string,
   expanded: boolean,
   minimal?: boolean,
@@ -49,7 +61,10 @@ const CollapsibleSectionHeader = ({ title, keystroke, expanded, minimal = false,
   const classes = useStyles(styles);
 
   return <div className={classNames(classes.root, { [classes.minimal]: minimal })}>
-    <ModerationSectionTitle>{title}</ModerationSectionTitle>
+    <div className={classes.titleWithCount}>
+      <ModerationSectionTitle>{title}</ModerationSectionTitle>
+      {count !== undefined && <span className={classes.count}>{count}</span>}
+    </div>
     <div className={classes.controls}>
       {keystroke && <KeystrokeDisplay keystroke={keystroke} />}
       <button
