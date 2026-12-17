@@ -16,7 +16,7 @@ type EmbeddingsResult = {
   model: string,
 }
 
-const VOYAGE_MODEL = "voyage-3-large" as const;
+export const VOYAGE_MODEL = "voyage-3-large" as const;
 
 const commentsForEmbeddingsQuery = gql(`
   query CommentsForEmbeddings($selector: CommentSelector) {
@@ -51,7 +51,7 @@ const getVoyageClient = () => {
   return new VoyageAIClient({ apiKey });
 };
 
-const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>>(inputs: T, inputType: 'document' | 'query'): Promise<{
+const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>>(inputs: T, inputType: 'document' | 'query', options?: VoyageAIClient.RequestOptions): Promise<{
   embeddings: T extends string ? number[] : Record<string, number[]>,
   model: string
 }> => {
@@ -76,7 +76,7 @@ const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>
       input: isBatch ? Object.values(inputs) : inputs,
       inputType,
       model: VOYAGE_MODEL,
-    });
+    }, options);
 
     if (isBatch) {
       const embeddings = result.data;
@@ -105,11 +105,11 @@ const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>
   }
 };
 
-export const getEmbeddingsFromApi = async <T extends string | Record<string, string>>(inputs: T, inputType: 'document' | 'query' = 'document'): Promise<{
+export const getEmbeddingsFromApi = async <T extends string | Record<string, string>>(inputs: T, inputType: 'document' | 'query' = 'document', options?: VoyageAIClient.RequestOptions): Promise<{
   embeddings: T extends string ? number[] : Record<string, number[]>,
   model: string
 }> => {
-  return getEmbeddingsFromVoyage(inputs, inputType);
+  return getEmbeddingsFromVoyage(inputs, inputType, options);
 };
 
 const enrichCommentDocumentForEmbedding = (comment: EmbeddingCommentInfo, forumType: ForumTypeString) => {

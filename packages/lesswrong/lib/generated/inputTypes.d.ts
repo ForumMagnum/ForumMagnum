@@ -10695,6 +10695,7 @@ interface CreateInputsByCollectionName {
   CkEditorUserSessions: never;
   ClientIds: never;
   CommentEmbeddings: never;
+  ContentEmbeddings: never;
   CronHistories: never;
   CurationEmails: never;
   DatabaseMetadata: never;
@@ -10809,6 +10810,7 @@ interface UpdateInputsByCollectionName {
   CkEditorUserSessions: never;
   ClientIds: never;
   CommentEmbeddings: never;
+  ContentEmbeddings: never;
   CronHistories: never;
   CurationEmails: never;
   DatabaseMetadata: never;
