@@ -613,6 +613,42 @@ extend type Query {
   Lightcone2025FundraiserAirtableAmounts: Int!
 }
 
+enum SearchType {
+  Posts
+  Comments
+  Tags
+  Users
+  Sequences
+}
+
+"""
+Exactly one document field is populated. Rank starts at one within each list.
+"""
+type SearchHit {
+  rank: Int!
+  snippet: String
+  post: Post
+  comment: Comment
+  user: User
+  tag: Tag
+  sequence: Sequence
+}
+
+type SearchResults {
+  keyword: [SearchHit!]
+  """Search posts and comments by meaning. Sends the query text to Voyage."""
+  vector: [SearchHit!]
+  """Fuse keyword and vector ranks. Sends the query text to Voyage."""
+  combined: [SearchHit!]
+}
+
+extend type Query {
+  """
+  Search public content. Each ID list matches any of its values. Dates are inclusive.
+  """
+  search(query: String!, types: [SearchType!]! = [Posts, Comments, Tags, Users, Sequences], authorIds: [String!], tagIds: [String!], publishedAfter: Date, publishedBefore: Date, limit: Int! = 10, offset: Int! = 0): SearchResults
+}
+
 extend type Query {
   LlmModelOptions: [String!]!
 }

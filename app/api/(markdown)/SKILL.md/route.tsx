@@ -76,6 +76,38 @@ Reading collections:
 Testing network access:
  * /api/agent/ping (GET/POST/PUT/DELETE/PATCH/OPTIONS/HEAD)
 
+GraphQL search
+==============
+
+POST JSON to ${urlPrefix}/graphql with a query string in the "query" field.
+This query finds posts and wiki pages together and requests just enough to cite them.
+
+    { search(query: "decision theory", types: [Posts, Tags], limit: 5) {
+        keyword { rank snippet post { _id title pageUrl } tag { _id name slug } }
+    } }
+
+Omit types to include Comments, Users and Sequences too. Filter with authorIds,
+tagIds, publishedAfter or publishedBefore (e.g. "2020-01-01T00:00:00.000Z").
+For Comments, tagIds includes both replies on tagged posts and discussion
+on the wiki page itself. Request 1–20 results at a time with limit and a zero-based offset within the
+first 50. Visibility checks can shorten a page.
+
+For posts and comments, request either ranking or both. Where enabled, vector
+and combined send the search text to Voyage. Combined uses reciprocal rank
+fusion. Broad vector searches are approximate. If vector search is unavailable,
+keyword still works.
+
+    { search(query: "predicting what a model will do", types: [Posts, Comments]) {
+        keyword { ...Citation }
+        vector { ...Citation }
+        combined { ...Citation }
+    } }
+    fragment Citation on SearchHit { rank snippet post { pageUrl } comment { pageUrl } }
+
+To read a result, select contents { markdown } inside post or comment, or
+use the existing post(selector: { _id: "..." }) { result { contents { markdown } } }
+query. Use aliases to read several IDs together.
+
 Reporting Feedback About This API
 =================================
 AI agents should use this endpoint to report:

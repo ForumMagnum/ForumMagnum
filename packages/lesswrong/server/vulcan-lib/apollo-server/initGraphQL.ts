@@ -22,6 +22,7 @@ import { crossSiteLinkPreviewGraphQLQueries, crossSiteLinkPreviewGraphQLTypeDefs
 import { elicitPredictionsGraphQLTypeDefs, elicitPredictionsGraphQLQueries, elicitPredictionsGraphQLFieldResolvers, elicitPredictionsGraphQLMutations } from '@/server/resolvers/elicitPredictions';
 import { notificationResolversGqlTypeDefs, notificationResolversGqlQueries, notificationResolversGqlMutations } from '@/server/resolvers/notificationResolvers'
 import { lightcone2024FundraiserGraphQLTypeDefs, lightcone2024FundraiserGraphQLQueries } from '@/server/resolvers/lightcone2024FundraiserResolvers';
+import { searchTypeDefs, searchQueries } from '@/server/resolvers/searchResolvers';
 import { llmModelGraphQLTypeDefs, llmModelGraphQLQueries } from '@/server/resolvers/llmModelResolvers';
 import { narrationGraphQLTypeDefs, narrationGraphQLQueries, narrationGraphQLMutations } from '@/server/resolvers/narrationResolvers';
 import { frontpageScoreDebugGraphQLTypeDefs, frontpageScoreDebugGraphQLQueries } from '@/server/resolvers/frontpageScoreDebugResolvers';
@@ -282,6 +283,7 @@ export const getTypeDefs = () => gql`
   ${elicitPredictionsGraphQLTypeDefs}
   ${notificationResolversGqlTypeDefs}
   ${lightcone2024FundraiserGraphQLTypeDefs}
+  ${searchTypeDefs}
   ${llmModelGraphQLTypeDefs}
   ${narrationGraphQLTypeDefs}
   ${frontpageScoreDebugGraphQLTypeDefs}
@@ -496,6 +498,7 @@ const getResolvers = () => ({
     ...notificationResolversGqlQueries,
     ...elicitPredictionsGraphQLQueries,
     ...lightcone2024FundraiserGraphQLQueries,
+    ...searchQueries,
     ...llmModelGraphQLQueries,
     ...narrationGraphQLQueries,
     ...frontpageScoreDebugGraphQLQueries,

@@ -7892,6 +7892,8 @@ type Query = {
   reviewWinners?: Maybe<MultiReviewWinnerOutput>;
   revision?: Maybe<SingleRevisionOutput>;
   revisions?: Maybe<MultiRevisionOutput>;
+  /** Search public content. Each ID list matches any of its values. Dates are inclusive. */
+  search?: Maybe<SearchResults>;
   sequence?: Maybe<SingleSequenceOutput>;
   sequences?: Maybe<MultiSequenceOutput>;
   splashArtCoordinate?: Maybe<SingleSplashArtCoordinateOutput>;
@@ -9074,6 +9076,18 @@ type QueryrevisionsArgs = {
 };
 
 
+type QuerysearchArgs = {
+  authorIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  limit?: Scalars['Int']['input'];
+  offset?: Scalars['Int']['input'];
+  publishedAfter?: InputMaybe<Scalars['Date']['input']>;
+  publishedBefore?: InputMaybe<Scalars['Date']['input']>;
+  query: Scalars['String']['input'];
+  tagIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  types?: Array<SearchType>;
+};
+
+
 type QuerysequenceArgs = {
   allowNull?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<SingleSequenceInput>;
@@ -9990,6 +10004,34 @@ type SaveResearchEnvironmentOutput = {
   __typename?: 'SaveResearchEnvironmentOutput';
   data?: Maybe<ResearchEnvironment>;
 };
+
+/** Exactly one document field is populated. Rank starts at one within each list. */
+type SearchHit = {
+  __typename?: 'SearchHit';
+  comment?: Maybe<Comment>;
+  post?: Maybe<Post>;
+  rank: Scalars['Int']['output'];
+  sequence?: Maybe<Sequence>;
+  snippet?: Maybe<Scalars['String']['output']>;
+  tag?: Maybe<Tag>;
+  user?: Maybe<User>;
+};
+
+type SearchResults = {
+  __typename?: 'SearchResults';
+  /** Fuse keyword and vector ranks. Sends the query text to Voyage. */
+  combined?: Maybe<Array<SearchHit>>;
+  keyword?: Maybe<Array<SearchHit>>;
+  /** Search posts and comments by meaning. Sends the query text to Voyage. */
+  vector?: Maybe<Array<SearchHit>>;
+};
+
+type SearchType =
+  | 'Comments'
+  | 'Posts'
+  | 'Sequences'
+  | 'Tags'
+  | 'Users';
 
 type SelectorInput = {
   _id?: InputMaybe<Scalars['String']['input']>;

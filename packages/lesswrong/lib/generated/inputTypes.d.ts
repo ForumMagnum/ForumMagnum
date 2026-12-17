@@ -25,6 +25,7 @@ interface Query {
   commentNotificationFilterHistory: Array<CommentNotificationFilterFacts>;
   Lightcone2024FundraiserStripeAmounts: Array<number> | null;
   Lightcone2025FundraiserAirtableAmounts: number;
+  search: SearchResults | null;
   LlmModelOptions: Array<string>;
   narrationOptions: NarrationOptions;
   narrationSelectableVoices: Array<NarrationVoice>;
@@ -888,6 +889,22 @@ interface CommentNotificationFilterFacts {
   topLevelOnMyPost: boolean;
   downthreadOnMyPost: boolean;
   replyToMyComment: boolean;
+}
+
+interface SearchHit {
+  rank: number;
+  snippet: string | null;
+  post: Post | null;
+  comment: Comment | null;
+  user: User | null;
+  tag: Tag | null;
+  sequence: Sequence | null;
+}
+
+interface SearchResults {
+  keyword: Array<SearchHit> | null;
+  vector: Array<SearchHit> | null;
+  combined: Array<SearchHit> | null;
 }
 
 interface NarrationVoice {
@@ -9733,6 +9750,8 @@ interface GraphQLTypeMap {
   ElicitBlockData: ElicitBlockData;
   NotificationCounts: NotificationCounts;
   CommentNotificationFilterFacts: CommentNotificationFilterFacts;
+  SearchHit: SearchHit;
+  SearchResults: SearchResults;
   NarrationVoice: NarrationVoice;
   NarrationModel: NarrationModel;
   NarrationAdminOptions: NarrationAdminOptions;
