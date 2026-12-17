@@ -5,6 +5,7 @@
 
 
 const { getSentry } = require('@/lib/sentryWrapper');
+const { isAutomatedBrowser, keepBrowserError } = require('@/client/sentryNoise');
 
 const Sentry = getSentry();
 
@@ -33,7 +34,7 @@ Sentry?.init({
       return null;
     }
 
-    return event;
+    return keepBrowserError(event) ? event : null;
   },
 
   denyUrls: [/recaptcha/],
@@ -41,5 +42,5 @@ Sentry?.init({
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
   debug: false,
 
-  enabled: true,
+  enabled: !isAutomatedBrowser(),
 });
