@@ -1,7 +1,3 @@
-import { postStatuses } from "@/lib/collections/posts/constants";
-import { forumTypeSetting } from "@/lib/forumTypeUtils";
-import { hideUnreviewedAuthorCommentsSettings } from "@/lib/instanceSettings";
-import { getViewableTagsSelector } from "@/server/repos/helpers";
 import { getSqlClientOrThrow } from "@/server/sql/sqlClient";
 
 interface BatchResult {
@@ -52,28 +48,13 @@ export async function checkRemainingCommentRevisionIds() {
 
 async function runBatch(page?: { afterId: string, size: number, dryRun: boolean }) {
   const db = getSqlClientOrThrow();
-  const hideSince = hideUnreviewedAuthorCommentsSettings.get(forumTypeSetting.get());
   const write = page?.dryRun === false;
   return db.one<BatchResult>(`
     WITH batch AS MATERIALIZED (
       SELECT c._id, c.contents
       FROM "Comments" c
-      LEFT JOIN "Posts" p ON p._id = c."postId"
-      LEFT JOIN "Tags" t ON t._id = c."tagId"
-      WHERE ${page ? "c._id > $(afterId) AND " : ""}c.contents_latest IS NULL AND c.contents->>'html' <> ''
-        AND c.draft IS FALSE AND c."postedAt" <= NOW()
-        AND c.deleted IS NOT TRUE AND c."deletedPublic" IS NOT TRUE
-        AND c.rejected IS NOT TRUE AND c.spam IS NOT TRUE AND c.retracted IS NOT TRUE
-        ${hideSince ? `AND (c."authorIsUnreviewed" IS NOT TRUE OR c."postedAt" <= $(hideSince))` : ""}
-        AND (c."postId" IS NOT NULL OR c."tagId" IS NOT NULL)
-        AND (c."postId" IS NULL OR (
-          p.status = $(approved) AND p.draft IS FALSE AND p."deletedDraft" IS NOT TRUE
-          AND p."postedAt" <= NOW() AND p."isFuture" IS NOT TRUE AND p.unlisted IS NOT TRUE
-          AND p."onlyVisibleToLoggedIn" IS NOT TRUE AND p."onlyVisibleToEstablishedAccounts" IS NOT TRUE
-          AND p."hiddenRelatedQuestion" IS NOT TRUE AND p.rejected IS NOT TRUE AND p."authorIsUnreviewed" IS NOT TRUE
-        ))
-        AND (c."tagId" IS NULL OR (${getViewableTagsSelector("t")} AND t."isPlaceholderPage" IS NOT TRUE))
-      ${page ? "ORDER BY c._id LIMIT $(size)" : ""}
+      WHERE c.contents_latest IS NULL AND c.contents IS NOT NULL
+      ${page ? "AND c._id > $(afterId) ORDER BY c._id LIMIT $(size)" : ""}
     ), matches AS (
       SELECT b._id, MIN(r._id) AS revision
       FROM batch b
@@ -81,7 +62,6 @@ async function runBatch(page?: { afterId: string, size: number, dryRun: boolean 
         SELECT _id, "editedAt", version, html, "originalContentsId"
         FROM "Revisions"
         WHERE "documentId" = b._id AND "collectionName" = 'Comments' AND "fieldName" = 'contents'
-          AND draft IS NOT TRUE
         ORDER BY "editedAt" DESC FETCH FIRST ROW WITH TIES
       ) r
       JOIN "RevisionOriginalContents" o ON o._id = r."originalContentsId"
@@ -95,5 +75,5 @@ async function runBatch(page?: { afterId: string, size: number, dryRun: boolean 
       (SELECT COUNT(*)::int FROM matches) AS matched,
       ${write ? "(SELECT COUNT(*)::int FROM repaired)" : "0"} AS repaired
     FROM batch
-  `, { afterId: page?.afterId, size: page?.size, hideSince, approved: postStatuses.STATUS_APPROVED });
+  `, { afterId: page?.afterId, size: page?.size });
 }
