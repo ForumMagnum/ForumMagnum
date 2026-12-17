@@ -89,8 +89,12 @@ This query finds posts and wiki pages together and requests just enough to cite 
 Omit types to include Comments, Users and Sequences too. Filter with authorIds,
 tagIds, publishedAfter or publishedBefore (e.g. "2020-01-01T00:00:00.000Z").
 For Comments, tagIds includes both replies on tagged posts and discussion
-on the wiki page itself. Request 1–20 results at a time with limit and a zero-based offset within the
-first 50. Visibility checks can shorten a page.
+on the wiki page itself. Request 1–20 results at a time with limit and a
+zero-based offset within the first 50. Visibility checks can shorten a page.
+
+A public post or comment can appear without its author. Search omits hidden
+and deleted authors from authorIds matches and co-author lists. In that case
+user is null and the required Comment.userId is an empty string.
 
 For posts and comments, request either ranking or both. Where enabled, vector
 and combined send the search text to Voyage. Combined uses reciprocal rank

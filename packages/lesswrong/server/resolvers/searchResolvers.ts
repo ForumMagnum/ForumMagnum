@@ -8,7 +8,7 @@ import { embeddingChunks, embedSearchQuery } from "@/server/contentEmbeddings";
 import { indexToCollectionName } from "@/server/search/elastic/ElasticConfig";
 import { contentTokens } from "@/server/search/elastic/parseQuery";
 import { getSearchService } from "@/server/search/searchRequest";
-import { publicHtml, publicResult, type PublicResult } from "@/server/search/publicSearchResults";
+import { publicHtml, publicResult, visibleAuthorIds, type PublicResult } from "@/server/search/publicSearchResults";
 
 export const searchTypeDefs = gql`
   enum SearchType { Posts Comments Tags Users Sequences }
@@ -120,7 +120,7 @@ async function page(results: Promise<PublicResult[]>, {offset, limit, query}: Se
 }
 
 export const searchQueries = {
-  search(_: void, args: SearchArgs, context: ResolverContext) {
+  async search(_: void, args: SearchArgs, context: ResolverContext) {
     const {query, types, authorIds, tagIds, publishedAfter, publishedBefore, limit, offset} = args;
     if (!query.trim() || query.length > 1000) throw new Error("Expected 1–1000 characters of search text");
     if (limit < 1 || limit > 20 || offset < 0 || offset + limit > depth) throw new Error("Request 1–20 of the first 50 results");
@@ -132,6 +132,11 @@ export const searchQueries = {
       publishedBefore: publishedBefore?.getTime(),
       af: context.forumType === "AlignmentForum" ? true : undefined,
     });
+
+    if (filters.authorIds?.length) {
+      filters.authorIds = await visibleAuthorIds(filters.authorIds, context);
+      if (!filters.authorIds.length) return {keyword: [], vector: [], combined: []};
+    }
 
     // GraphQL invokes only selected fields. Share promises across siblings and aliases.
     const keyword = once(() => keywordResults(args, filters, context));

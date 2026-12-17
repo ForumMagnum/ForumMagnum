@@ -22,6 +22,7 @@ import { crossSiteLinkPreviewGraphQLQueries, crossSiteLinkPreviewGraphQLTypeDefs
 import { elicitPredictionsGraphQLTypeDefs, elicitPredictionsGraphQLQueries, elicitPredictionsGraphQLFieldResolvers, elicitPredictionsGraphQLMutations } from '@/server/resolvers/elicitPredictions';
 import { notificationResolversGqlTypeDefs, notificationResolversGqlQueries, notificationResolversGqlMutations } from '@/server/resolvers/notificationResolvers'
 import { lightcone2024FundraiserGraphQLTypeDefs, lightcone2024FundraiserGraphQLQueries } from '@/server/resolvers/lightcone2024FundraiserResolvers';
+import { withSearchAuthorFields } from '@/server/search/publicSearchResults';
 import { searchTypeDefs, searchQueries } from '@/server/resolvers/searchResolvers';
 import { llmModelGraphQLTypeDefs, llmModelGraphQLQueries } from '@/server/resolvers/llmModelResolvers';
 import { narrationGraphQLTypeDefs, narrationGraphQLQueries, narrationGraphQLMutations } from '@/server/resolvers/narrationResolvers';
@@ -737,7 +738,7 @@ const getResolvers = () => ({
   ...collectionGqlFieldResolvers,
   ...commentEmbeddingGqlFieldResolvers,
   ...commentModeratorActionGqlFieldResolvers,
-  ...commentGqlFieldResolvers,
+  ...withSearchAuthorFields("Comment", commentGqlFieldResolvers),
   ...conversationGqlFieldResolvers,
   ...cronHistoryGqlFieldResolvers,
   ...curationEmailGqlFieldResolvers,
@@ -786,7 +787,7 @@ const getResolvers = () => ({
   ...podcastGqlFieldResolvers,
   ...postRecommendationGqlFieldResolvers,
   ...postRelationGqlFieldResolvers,
-  ...postGqlFieldResolvers,
+  ...withSearchAuthorFields("Post", postGqlFieldResolvers),
   ...rssfeedGqlFieldResolvers,
   ...readStatusGqlFieldResolvers,
   ...recommendationsCacheGqlFieldResolvers,
@@ -800,7 +801,7 @@ const getResolvers = () => ({
   ...reviewWinnerArtGqlFieldResolvers,
   ...reviewWinnerGqlFieldResolvers,
   ...revisionOriginalContentsGqlFieldResolvers,
-  ...revisionGqlFieldResolvers,
+  ...withSearchAuthorFields("Revision", revisionGqlFieldResolvers),
   ...sequenceGqlFieldResolvers,
   ...sessionGqlFieldResolvers,
   ...sideCommentCacheGqlFieldResolvers,
