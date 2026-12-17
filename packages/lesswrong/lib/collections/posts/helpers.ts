@@ -632,6 +632,11 @@ export const userPassesCrosspostingKarmaThreshold = (user: DbUser | UsersMinimum
     userOverNKarmaFunc(currentKarmaThreshold - 1)(user);
 };
 
+/**
+ * Whether a post is shared for collaborative editing. This doesn't mean its
+ * editor has a collaboration channel: a shared Markdown or HTML post is still
+ * only saved by submitting the form. See `editorTypeHasCollaboration`.
+ */
 export function isCollaborative(post: Pick<DbPost | PostsBase, '_id' | 'shareWithUsers' | 'sharingSettings' | 'collabEditorDialogue'>, fieldName: string): boolean {
   if (!post) return false;
   if (!post._id) return false;
@@ -641,6 +646,10 @@ export function isCollaborative(post: Pick<DbPost | PostsBase, '_id' | 'shareWit
     return true;
   if (post.collabEditorDialogue) return true;
   return false;
+}
+
+export function editorTypeHasCollaboration(editorType: string): boolean {
+  return editorType === 'ckEditorMarkup' || editorType === 'lexical';
 }
 
 export const defaultVotingSystem = "namesAttachedReactions";
