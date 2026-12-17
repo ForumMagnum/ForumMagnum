@@ -11,7 +11,7 @@ import { GraphQLError, GraphQLFormattedError } from 'graphql';
 import { inspect } from 'util';
 import { formatError } from 'apollo-errors';
 import { crosspostOptionsHandler, setCorsHeaders, setSandboxedIframeCorsHeaders } from "@/server/crossposting/cors";
-import { NOISY_GRAPHQL_ERROR_MESSAGES, captureGraphQLErrorInSentry, type InvalidGraphQLOperation } from '@/server/utils/graphqlErrorUtil';
+import { NOISY_GRAPHQL_ERROR_MESSAGES, captureGraphQLErrorInSentry, requestIsFromOurClient, type InvalidGraphQLOperation } from '@/server/utils/graphqlErrorUtil';
 import { getForumTypeForRequest } from '@/server/utils/requestUtil';
 
 // The research conversation mutations (`fireResearchConversation` /
@@ -57,8 +57,9 @@ class ApolloServerLogging implements ApolloServerPlugin<ResolverContext> {
         // This is called before formatError is called on the same errors.
         if (!requestContext.operation) {
           const { query, operationName } = requestContext.request;
+          const fromOurClient = requestIsFromOurClient(requestContext.contextValue);
           for (const error of requestContext.errors) {
-            invalidOperationsByError.set(error, { query, operationName });
+            invalidOperationsByError.set(error, { query, operationName, fromOurClient });
           }
         }
       },

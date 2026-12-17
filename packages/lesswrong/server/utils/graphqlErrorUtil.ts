@@ -14,6 +14,16 @@ const MAX_QUERY_LENGTH_IN_SENTRY = 100_000;
 export interface InvalidGraphQLOperation {
   query?: string | null
   operationName?: string | null
+  fromOurClient: boolean
+}
+
+/**
+ * Whether a request came from our own pages, whose Apollo client sends
+ * request-origin-path, or from server-side rendering, rather than from a
+ * script, an API user or another reader like GreaterWrong.
+ */
+export function requestIsFromOurClient(context: ResolverContext): boolean {
+  return context.isSSR || !!context.headers?.get('request-origin-path');
 }
 
 /**
@@ -43,6 +53,11 @@ function truncateQueryForSentry(query: string | null | undefined) {
  */
 export function captureGraphQLErrorInSentry(error: unknown, invalidOperation?: InvalidGraphQLOperation) {
   if (!shouldCaptureGraphQLErrorInSentry(error)) {
+    return;
+  }
+  // An invalid operation from another client is a stale or mistyped query in
+  // someone's script, theirs to fix
+  if (invalidOperation && !invalidOperation.fromOurClient) {
     return;
   }
   if (!invalidOperation) {

@@ -12,7 +12,7 @@ import { getClientIP } from "@/server/utils/getClientIP";
 import { fmCrosspostBaseUrlSetting, performanceMetricLoggingEnabled } from "@/lib/instanceSettings";
 import { crosspostOptionsHandler, setCorsHeaders } from "@/server/crossposting/cors";
 import { createGraphqlDeduplicatedObjectStore, extractToObjectStoreAndSubstitute } from "@/lib/apollo/graphqlDeduplicatedObjectStore";
-import { NOISY_GRAPHQL_ERROR_MESSAGES, captureGraphQLErrorInSentry, type InvalidGraphQLOperation } from "@/server/utils/graphqlErrorUtil";
+import { NOISY_GRAPHQL_ERROR_MESSAGES, captureGraphQLErrorInSentry, requestIsFromOurClient, type InvalidGraphQLOperation } from "@/server/utils/graphqlErrorUtil";
 
 type GraphqlHttpRequestBody = {
   operationName?: string | null;
@@ -100,7 +100,9 @@ async function executeGraphqlOperation({ op, context }: {
   if (result.errors?.length) {
     // If there's no data, the operation failed before execution started (eg a
     // syntax error, a query for fields that don't exist, or invalid variables)
-    const invalidOperation = result.data === undefined ? op : undefined;
+    const invalidOperation: InvalidGraphQLOperation | undefined = result.data === undefined
+      ? { query: op.query, operationName: op.operationName, fromOurClient: requestIsFromOurClient(context) }
+      : undefined;
     return {
       ...result,
       errors: result.errors.map((err) => formatGraphQLError(err, invalidOperation)),
