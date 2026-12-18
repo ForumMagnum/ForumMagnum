@@ -16,6 +16,7 @@ import { getCollectionAccessFilter } from "../permissions/accessFilters";
 import { getSqlClientOrThrow } from "../sql/sqlClient";
 import { CollectionViewSet } from "@/lib/views/collectionViewSet";
 import { enableCustomSqlResolvers } from "../sql/ProjectionContext";
+import { getCursorSelector } from "./cursorSelector";
 import { getWhereSelector, type WhereInput } from "./whereSelector";
 
 
@@ -96,14 +97,15 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
       where?: WhereInput,
       limit?: number,
       offset?: number,
+      cursor?: string,
       enableTotal?: boolean,
       [resolverArgKeys: string]: unknown
     },
     context: ResolverContext,
     info: GraphQLResolveInfo,
-  ): Promise<{ results: Partial<T>[]; totalCount?: number }> => {
+  ): Promise<{ results: Partial<T>[]; totalCount?: number; nextCursor?: string }> => {
     const collection = context[collectionName] as unknown as PgCollection<N>;
-    const { input, selector, where, limit, offset, enableTotal } = args ?? { input: {} };
+    const { input, selector, where, limit, offset, cursor, enableTotal } = args ?? { input: {} };
 
     if (where && (selector || input)) {
       throwError({
@@ -127,7 +129,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     logger('multi resolver()')
     logger('multi terms', terms)
 
-    const { input: _input, selector: _selector, where: _where, limit: _limit, offset: _offset, enableTotal: _enableTotal, ...otherQueryVariables } = info.variableValues;
+    const { input: _input, selector: _selector, where: _where, limit: _limit, offset: _offset, cursor: _cursor, enableTotal: _enableTotal, ...otherQueryVariables } = info.variableValues;
 
     // Terms and resolverArgs are both passed into the `SelectFragmentQuery` in the same place,
     // so if we have any overlapping keys, they need to have the same value or we're probably doing something wrong by having one clobber the other.
@@ -172,6 +174,13 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
       });
     }
 
+    if (cursor && terms.offset) {
+      throwError({
+        id: "cursor can't be combined with offset",
+        noSentryCapture: true,
+      });
+    }
+
     // get currentUser and Users collection from context
     const { currentUser }: {currentUser: DbUser|null} = context;
 
@@ -179,9 +188,11 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     // Downcasts terms because there are collection-specific terms but this function isn't collection-specific
     // Also downcast the generic to avoid a very expensive but useless type inference that indexes over all view terms by collection
     const viewParameters = await viewTermsToQuery<CollectionNameString>(viewSet, terms, {}, context);
+    const matchingSelector = mergeSelectors(viewParameters.selector, where && await getWhereSelector(collectionName, where, context));
+    const cursorSelector = cursor ? await getCursorSelector(collection, matchingSelector, viewParameters.options.sort, cursor) : undefined;
     const parameters = {
       ...viewParameters,
-      selector: mergeSelectors(viewParameters.selector, where && await getWhereSelector(collectionName, where, context)),
+      selector: mergeSelectors(matchingSelector, cursorSelector),
     };
 
     // get fragment from GraphQL AST
@@ -232,13 +243,16 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     // take the remaining documents and remove any fields that shouldn't be accessible
     const restrictedDocs = await restrictViewableFieldsMultiple(currentUser, collection, viewableDocs);
 
-    const data: { results: Partial<T>[]; totalCount?: number } = { results: restrictedDocs };
+    const data: { results: Partial<T>[]; totalCount?: number; nextCursor?: string } = {
+      results: restrictedDocs,
+      nextCursor: saturated ? docs[docs.length - 1]._id : undefined,
+    };
 
     if (enableTotal) {
       // get total count of documents matching the selector
       // TODO: Make this handle synthetic fields
-      if (saturated) {
-        data.totalCount = await collection.find(parameters.selector).count();
+      if (saturated || cursor) {
+        data.totalCount = await collection.find(matchingSelector).count();
       } else {
         data.totalCount = viewableDocs.length;
       }

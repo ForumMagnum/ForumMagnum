@@ -117,6 +117,7 @@ export const graphqlUserQueryTypeDefs = gql`
   type MultiUserOutput {
     results: [User!]!
     totalCount: Int
+    nextCursor: String
   }
   
   extend type Query {
@@ -130,6 +131,7 @@ export const graphqlUserQueryTypeDefs = gql`
       where: UserWhereInput,
       limit: Int,
       offset: Int,
+      cursor: String,
       enableTotal: Boolean
     ): MultiUserOutput
   }

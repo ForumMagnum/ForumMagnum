@@ -515,6 +515,7 @@ export const graphqlCommentQueryTypeDefs = gql`
   type MultiCommentOutput {
     results: [Comment!]!
     totalCount: Int
+    nextCursor: String
   }
   
   extend type Query {
@@ -529,6 +530,7 @@ export const graphqlCommentQueryTypeDefs = gql`
       where: CommentWhereInput,
       limit: Int,
       offset: Int,
+      cursor: String,
       enableTotal: Boolean
     ): MultiCommentOutput
   }

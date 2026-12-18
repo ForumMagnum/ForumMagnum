@@ -5476,6 +5476,7 @@ export type MultiCommentModeratorActionOutput = {
 
 export type MultiCommentOutput = {
   __typename?: 'MultiCommentOutput';
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<Comment>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -5867,6 +5868,7 @@ export type MultiPostInput = {
 
 export type MultiPostOutput = {
   __typename?: 'MultiPostOutput';
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<Post>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -6107,6 +6109,7 @@ export type MultiTagInput = {
 
 export type MultiTagOutput = {
   __typename?: 'MultiTagOutput';
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<Tag>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -6120,6 +6123,7 @@ export type MultiTagRelInput = {
 
 export type MultiTagRelOutput = {
   __typename?: 'MultiTagRelOutput';
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<TagRel>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -6184,6 +6188,7 @@ export type MultiUserMostValuablePostOutput = {
 
 export type MultiUserOutput = {
   __typename?: 'MultiUserOutput';
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<User>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -10583,6 +10588,7 @@ export type QuerycommentNotificationFilterHistoryArgs = {
 
 
 export type QuerycommentsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiCommentInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -11009,6 +11015,7 @@ export type QuerypostRelationsArgs = {
 
 
 export type QuerypostsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiPostInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -11334,6 +11341,7 @@ export type QuerytagRelArgs = {
 
 
 export type QuerytagRelsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiTagRelInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -11344,6 +11352,7 @@ export type QuerytagRelsArgs = {
 
 
 export type QuerytagsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiTagInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -11450,6 +11459,7 @@ export type QueryuserTagRelsArgs = {
 
 
 export type QueryusersArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiUserInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;

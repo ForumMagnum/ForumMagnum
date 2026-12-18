@@ -1589,6 +1589,7 @@ export const graphqlPostQueryTypeDefs = gql`
   type MultiPostOutput {
     results: [Post!]!
     totalCount: Int
+    nextCursor: String
   }
   
   extend type Query {
@@ -1603,6 +1604,7 @@ export const graphqlPostQueryTypeDefs = gql`
       where: PostWhereInput,
       limit: Int,
       offset: Int,
+      cursor: String,
       enableTotal: Boolean
     ): MultiPostOutput
   }

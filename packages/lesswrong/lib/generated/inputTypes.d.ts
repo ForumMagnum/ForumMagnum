@@ -2693,6 +2693,7 @@ interface MultiCommentInput {
 interface MultiCommentOutput {
   results: Array<Comment>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Conversation {
@@ -6016,6 +6017,7 @@ interface MultiPostInput {
 interface MultiPostOutput {
   results: Array<Post>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface RSSFeed {
@@ -7021,6 +7023,7 @@ interface MultiTagRelInput {
 interface MultiTagRelOutput {
   results: Array<TagRel>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Tag {
@@ -7259,6 +7262,7 @@ interface MultiTagInput {
 interface MultiTagOutput {
   results: Array<Tag>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Tweet {
@@ -7827,6 +7831,7 @@ interface MultiUserInput {
 interface MultiUserOutput {
   results: Array<User>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Vote {

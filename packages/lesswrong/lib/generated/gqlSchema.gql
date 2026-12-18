@@ -2976,11 +2976,12 @@ input MultiCommentInput {
 type MultiCommentOutput {
   results: [Comment!]!
   totalCount: Int
+  nextCursor: String
 }
 
 extend type Query {
   comment(input: SingleCommentInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput, allowNull: Boolean): SingleCommentOutput
-  comments(input: MultiCommentInput @deprecated(reason: "Use the selector field instead"), selector: CommentSelector, where: CommentWhereInput, limit: Int, offset: Int, enableTotal: Boolean): MultiCommentOutput
+  comments(input: MultiCommentInput @deprecated(reason: "Use the selector field instead"), selector: CommentSelector, where: CommentWhereInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiCommentOutput
 }
 
 type Conversation {
@@ -6505,11 +6506,12 @@ input MultiPostInput {
 type MultiPostOutput {
   results: [Post!]!
   totalCount: Int
+  nextCursor: String
 }
 
 extend type Query {
   post(input: SinglePostInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput, allowNull: Boolean): SinglePostOutput
-  posts(input: MultiPostInput @deprecated(reason: "Use the selector field instead"), selector: PostSelector, where: PostWhereInput, limit: Int, offset: Int, enableTotal: Boolean): MultiPostOutput
+  posts(input: MultiPostInput @deprecated(reason: "Use the selector field instead"), selector: PostSelector, where: PostWhereInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiPostOutput
 }
 
 type RSSFeed {
@@ -7601,11 +7603,12 @@ input MultiTagRelInput {
 type MultiTagRelOutput {
   results: [TagRel!]!
   totalCount: Int
+  nextCursor: String
 }
 
 extend type Query {
   tagRel(input: SingleTagRelInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput): SingleTagRelOutput
-  tagRels(input: MultiTagRelInput @deprecated(reason: "Use the selector field instead"), selector: TagRelSelector, where: TagRelWhereInput, limit: Int, offset: Int, enableTotal: Boolean): MultiTagRelOutput
+  tagRels(input: MultiTagRelInput @deprecated(reason: "Use the selector field instead"), selector: TagRelSelector, where: TagRelWhereInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiTagRelOutput
 }
 
 type Tag {
@@ -7844,11 +7847,12 @@ input MultiTagInput {
 type MultiTagOutput {
   results: [Tag!]!
   totalCount: Int
+  nextCursor: String
 }
 
 extend type Query {
   tag(input: SingleTagInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput): SingleTagOutput
-  tags(input: MultiTagInput @deprecated(reason: "Use the selector field instead"), selector: TagSelector, where: TagWhereInput, limit: Int, offset: Int, enableTotal: Boolean): MultiTagOutput
+  tags(input: MultiTagInput @deprecated(reason: "Use the selector field instead"), selector: TagSelector, where: TagWhereInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiTagOutput
 }
 
 type Tweet {
@@ -8509,11 +8513,12 @@ input MultiUserInput {
 type MultiUserOutput {
   results: [User!]!
   totalCount: Int
+  nextCursor: String
 }
 
 extend type Query {
   user(input: SingleUserInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput): SingleUserOutput
-  users(input: MultiUserInput @deprecated(reason: "Use the selector field instead"), selector: UserSelector, where: UserWhereInput, limit: Int, offset: Int, enableTotal: Boolean): MultiUserOutput
+  users(input: MultiUserInput @deprecated(reason: "Use the selector field instead"), selector: UserSelector, where: UserWhereInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiUserOutput
 }
 
 type Vote {

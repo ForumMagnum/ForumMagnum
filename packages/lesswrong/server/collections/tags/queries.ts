@@ -144,6 +144,7 @@ export const graphqlTagQueryTypeDefs = gql`
   type MultiTagOutput {
     results: [Tag!]!
     totalCount: Int
+    nextCursor: String
   }
   
   extend type Query {
@@ -157,6 +158,7 @@ export const graphqlTagQueryTypeDefs = gql`
       where: TagWhereInput,
       limit: Int,
       offset: Int,
+      cursor: String,
       enableTotal: Boolean
     ): MultiTagOutput
   }
