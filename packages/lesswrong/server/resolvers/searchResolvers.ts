@@ -151,10 +151,10 @@ function rankedHit({offset, query}: SearchArgs, context: ResolverContext, hit: P
 }
 
 async function page(
-  args: SearchArgs, context: ResolverContext,
-  first: () => Promise<PublicResult[]>, second?: () => Promise<PublicResult[]>,
+  args: SearchArgs, context: ResolverContext, rankings: Array<() => Promise<PublicResult[]>>,
 ) {
-  const results = second ? combineRanks(await Promise.all([first(), second()])) : await first();
+  const lists = await Promise.all(rankings.map(getResults => getResults()));
+  const results = lists.length === 1 ? lists[0] : combineRanks(lists);
   return results.slice(args.offset, args.offset + args.limit).map(rankedHit.bind(null, args, context));
 }
 
@@ -175,9 +175,9 @@ export const searchQueries = {
     const keyword = once(keywordResults.bind(null, args, filters, context));
     const vector = once(vectorResults.bind(null, args, filters, context));
     return {
-      keyword: once(page.bind(null, args, context, keyword)),
-      vector: once(page.bind(null, args, context, vector)),
-      combined: once(page.bind(null, args, context, keyword, vector)),
+      keyword: once(page.bind(null, args, context, [keyword])),
+      vector: once(page.bind(null, args, context, [vector])),
+      combined: once(page.bind(null, args, context, [keyword, vector])),
     };
   },
 };

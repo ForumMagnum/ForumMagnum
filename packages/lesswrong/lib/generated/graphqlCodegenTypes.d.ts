@@ -675,6 +675,20 @@ type CommentOutput = {
   data?: Maybe<Comment>;
 };
 
+type CommentSearchResult = {
+  __typename?: 'CommentSearchResult';
+  _id: Scalars['String']['output'];
+  author?: Maybe<Scalars['String']['output']>;
+  baseScore?: Maybe<Scalars['Float']['output']>;
+  contents?: Maybe<SearchContents>;
+  pageUrl?: Maybe<Scalars['String']['output']>;
+  postId?: Maybe<Scalars['String']['output']>;
+  postedAt: Scalars['Date']['output'];
+  tagId?: Maybe<Scalars['String']['output']>;
+  user?: Maybe<UserSearchResult>;
+  userId?: Maybe<Scalars['String']['output']>;
+};
+
 type CommentSelector = {
   afPostCommentsTop?: InputMaybe<CommentsAfPostCommentsTopInput>;
   afRecentDiscussionThread?: InputMaybe<CommentsAfRecentDiscussionThreadInput>;
@@ -6111,6 +6125,23 @@ type PostReviewSort = {
   karma?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+type PostSearchResult = {
+  __typename?: 'PostSearchResult';
+  _id: Scalars['String']['output'];
+  author?: Maybe<Scalars['String']['output']>;
+  baseScore?: Maybe<Scalars['Float']['output']>;
+  coauthorUserIds: Array<Scalars['String']['output']>;
+  coauthors: Array<UserSearchResult>;
+  commentCount?: Maybe<Scalars['Float']['output']>;
+  contents?: Maybe<SearchContents>;
+  pageUrl: Scalars['String']['output'];
+  postedAt: Scalars['Date']['output'];
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  user?: Maybe<UserSearchResult>;
+  userId?: Maybe<Scalars['String']['output']>;
+};
+
 type PostSelector = {
   afRecentDiscussionThreadsList?: InputMaybe<PostsAfRecentDiscussionThreadsListInput>;
   alignmentSuggestedPosts?: InputMaybe<PostsAlignmentSuggestedPostsInput>;
@@ -10005,16 +10036,21 @@ type SaveResearchEnvironmentOutput = {
   data?: Maybe<ResearchEnvironment>;
 };
 
+type SearchContents = {
+  __typename?: 'SearchContents';
+  markdown?: Maybe<Scalars['String']['output']>;
+};
+
 /** Exactly one document field is populated. Rank starts at one within each list. */
 type SearchHit = {
   __typename?: 'SearchHit';
-  comment?: Maybe<Comment>;
-  post?: Maybe<Post>;
+  comment?: Maybe<CommentSearchResult>;
+  post?: Maybe<PostSearchResult>;
   rank: Scalars['Int']['output'];
-  sequence?: Maybe<Sequence>;
+  sequence?: Maybe<SequenceSearchResult>;
   snippet?: Maybe<Scalars['String']['output']>;
-  tag?: Maybe<Tag>;
-  user?: Maybe<User>;
+  tag?: Maybe<TagSearchResult>;
+  user?: Maybe<UserSearchResult>;
 };
 
 type SearchResults = {
@@ -10085,6 +10121,12 @@ type SequenceDefaultViewInput = {
 type SequenceOutput = {
   __typename?: 'SequenceOutput';
   data?: Maybe<Sequence>;
+};
+
+type SequenceSearchResult = {
+  __typename?: 'SequenceSearchResult';
+  _id: Scalars['String']['output'];
+  title: Scalars['String']['output'];
 };
 
 type SequenceSelector = {
@@ -11260,6 +11302,13 @@ type TagRelsPostsWithTagInput = {
 
 type TagRelsTagsOnPostInput = {
   postId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type TagSearchResult = {
+  __typename?: 'TagSearchResult';
+  _id: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
 };
 
 type TagSelector = {
@@ -12891,6 +12940,14 @@ type UserRateLimitsUserRateLimitsInput = {
 type UserReadHistoryResult = {
   __typename?: 'UserReadHistoryResult';
   posts?: Maybe<Array<Post>>;
+};
+
+type UserSearchResult = {
+  __typename?: 'UserSearchResult';
+  _id: Scalars['String']['output'];
+  displayName?: Maybe<Scalars['String']['output']>;
+  pageUrl?: Maybe<Scalars['String']['output']>;
+  slug?: Maybe<Scalars['String']['output']>;
 };
 
 type UserSelector = {

@@ -621,17 +621,68 @@ enum SearchType {
   Sequences
 }
 
+type SearchContents {
+  markdown: String
+}
+
+type UserSearchResult {
+  _id: String!
+  displayName: String
+  slug: String
+  pageUrl: String
+}
+
+type TagSearchResult {
+  _id: String!
+  name: String!
+  slug: String!
+}
+
+type SequenceSearchResult {
+  _id: String!
+  title: String!
+}
+
+type PostSearchResult {
+  _id: String!
+  title: String!
+  slug: String!
+  pageUrl: String!
+  postedAt: Date!
+  baseScore: Float
+  commentCount: Float
+  userId: String
+  author: String
+  user: UserSearchResult
+  coauthorUserIds: [String!]!
+  coauthors: [UserSearchResult!]!
+  contents: SearchContents
+}
+
+type CommentSearchResult {
+  _id: String!
+  postId: String
+  tagId: String
+  pageUrl: String
+  postedAt: Date!
+  baseScore: Float
+  userId: String
+  author: String
+  user: UserSearchResult
+  contents: SearchContents
+}
+
 """
 Exactly one document field is populated. Rank starts at one within each list.
 """
 type SearchHit {
   rank: Int!
   snippet: String
-  post: Post
-  comment: Comment
-  user: User
-  tag: Tag
-  sequence: Sequence
+  post: PostSearchResult
+  comment: CommentSearchResult
+  user: UserSearchResult
+  tag: TagSearchResult
+  sequence: SequenceSearchResult
 }
 
 type SearchResults {

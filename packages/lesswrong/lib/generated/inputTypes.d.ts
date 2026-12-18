@@ -891,14 +891,65 @@ interface CommentNotificationFilterFacts {
   replyToMyComment: boolean;
 }
 
+interface SearchContents {
+  markdown: string | null;
+}
+
+interface UserSearchResult {
+  _id: string;
+  displayName: string | null;
+  slug: string | null;
+  pageUrl: string | null;
+}
+
+interface TagSearchResult {
+  _id: string;
+  name: string;
+  slug: string;
+}
+
+interface SequenceSearchResult {
+  _id: string;
+  title: string;
+}
+
+interface PostSearchResult {
+  _id: string;
+  title: string;
+  slug: string;
+  pageUrl: string;
+  postedAt: Date;
+  baseScore: number | null;
+  commentCount: number | null;
+  userId: string | null;
+  author: string | null;
+  user: UserSearchResult | null;
+  coauthorUserIds: Array<string>;
+  coauthors: Array<UserSearchResult>;
+  contents: SearchContents | null;
+}
+
+interface CommentSearchResult {
+  _id: string;
+  postId: string | null;
+  tagId: string | null;
+  pageUrl: string | null;
+  postedAt: Date;
+  baseScore: number | null;
+  userId: string | null;
+  author: string | null;
+  user: UserSearchResult | null;
+  contents: SearchContents | null;
+}
+
 interface SearchHit {
   rank: number;
   snippet: string | null;
-  post: Post | null;
-  comment: Comment | null;
-  user: User | null;
-  tag: Tag | null;
-  sequence: Sequence | null;
+  post: PostSearchResult | null;
+  comment: CommentSearchResult | null;
+  user: UserSearchResult | null;
+  tag: TagSearchResult | null;
+  sequence: SequenceSearchResult | null;
 }
 
 interface SearchResults {
@@ -9750,6 +9801,12 @@ interface GraphQLTypeMap {
   ElicitBlockData: ElicitBlockData;
   NotificationCounts: NotificationCounts;
   CommentNotificationFilterFacts: CommentNotificationFilterFacts;
+  SearchContents: SearchContents;
+  UserSearchResult: UserSearchResult;
+  TagSearchResult: TagSearchResult;
+  SequenceSearchResult: SequenceSearchResult;
+  PostSearchResult: PostSearchResult;
+  CommentSearchResult: CommentSearchResult;
   SearchHit: SearchHit;
   SearchResults: SearchResults;
   NarrationVoice: NarrationVoice;

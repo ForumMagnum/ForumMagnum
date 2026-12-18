@@ -6,7 +6,7 @@ import type { SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
-import { getSearchableWriting, type SearchableWriting } from "@/server/repos/searchableWriting";
+import type { SearchableWriting } from "@/server/repos/searchableWriting";
 
 interface Candidate {
   collection: SearchIndexCollectionName
@@ -73,7 +73,7 @@ async function publicResult(
 }
 
 export async function publicResults(candidates: Candidate[], filters: SearchFilterParams, context: ResolverContext) {
-  const writing = await getSearchableWriting({
+  const writing = await context.repos.contentEmbeddings.getSearchableWriting({
     postIds: candidates.filter(hit => hit.collection === "Posts").map(hit => hit.id),
     commentIds: candidates.filter(hit => hit.collection === "Comments").map(hit => hit.id),
   }, filters);
