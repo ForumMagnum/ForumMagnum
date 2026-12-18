@@ -626,16 +626,26 @@ CREATE INDEX IF NOT EXISTS "idx_comments_llmRunId" ON "Comments" USING btree ("l
 WHERE
   "llmRunId" IS NOT NULL;
 
--- Table "ContentEmbeddings"
-CREATE TABLE "ContentEmbeddings" (
+-- Table "ContentEmbeddingSources"
+CREATE TABLE "ContentEmbeddingSources" (
   _id VARCHAR(27) PRIMARY KEY,
   "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
   "sourceRef" TEXT NOT NULL,
   "inputHash" TEXT NOT NULL,
   "revisionId" VARCHAR(27) NOT NULL,
-  "model" TEXT NOT NULL,
+  "model" TEXT NOT NULL
+);
+
+-- Index "idx_ContentEmbeddingSources_sourceRef"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_ContentEmbeddingSources_sourceRef" ON "ContentEmbeddingSources" USING btree ("sourceRef");
+
+-- Table "ContentEmbeddings"
+CREATE TABLE "ContentEmbeddings" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "sourceRef" TEXT NOT NULL,
   "chunk" INTEGER NOT NULL,
-  "embedding" VECTOR (1024)
+  "embedding" VECTOR (1024) NOT NULL
 );
 
 -- Index "idx_ContentEmbeddings_sourceRef_chunk"

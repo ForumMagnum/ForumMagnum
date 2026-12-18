@@ -85,6 +85,7 @@ export const allViews = {
   Comments: CommentsViews,
   CommentModeratorActions: CommentModeratorActionsViews,
   ContentEmbeddings: new CollectionViewSet('ContentEmbeddings', {}),
+  ContentEmbeddingSources: new CollectionViewSet('ContentEmbeddingSources', {}),
   Conversations: ConversationsViews,
   CronHistories: new CollectionViewSet('CronHistories', {}),
   CurationEmails: new CollectionViewSet('CurationEmails', {}),

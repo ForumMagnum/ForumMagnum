@@ -489,6 +489,7 @@ const accessFilters = {
   Collections: allowAccess,
   CommentEmbeddings: denyAll,
   ContentEmbeddings: denyAll,
+  ContentEmbeddingSources: denyAll,
   Comments: commentCheckAccess,
   CommentModeratorActions: allowAccess,
   Conversations: conversationCheckAccess,

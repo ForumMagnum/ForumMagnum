@@ -18,7 +18,7 @@ import { logFieldChanges } from "@/server/fieldChanges";
 import { handleCrosspostUpdate } from "@/server/fmCrosspost/crosspost";
 import { rehostPostMetaImages } from "@/server/scripts/convertImagesToCloudinary";
 import { elasticSyncDocument, elasticSyncPostAndItsSequences } from "@/server/search/elastic/elasticCallbacks";
-import { updateContentEmbeddings } from "@/server/contentEmbeddings";
+import { scheduleContentEmbeddingUpdate } from "@/server/contentEmbeddings";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { runSlugCreateBeforeCallback, runSlugUpdateBeforeCallback } from "@/server/utils/slugUtil";
 import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
@@ -179,7 +179,7 @@ export async function createPost({ data }: { data: CreatePostDataInput & { _id?:
 
   // former newAsync callbacks
   await sendUsersSharedOnPostNotifications(documentWithId, context);
-  updateContentEmbeddings("post", [documentWithId]);
+  scheduleContentEmbeddingUpdate("post", [documentWithId]);
   if (hasEmbeddingsForRecommendations()) {
     await updatePostEmbeddingsOnChange(documentWithId, context);
 
@@ -283,7 +283,7 @@ async function updatePostWithCrosspostWarning({ selector, data }: UpdatePostArgs
   await notifyUsersAddedAsCoauthors(updateCallbackProperties);
   await updatePostEmbeddingsOnChange(updatedDocument, context, updateCallbackProperties.oldDocument);
   await updatedPostMaybeTriggerReview(updateCallbackProperties);
-  updateContentEmbeddings("post", [updatedDocument]);
+  scheduleContentEmbeddingUpdate("post", [updatedDocument]);
   await maybeSendRejectionPM(updateCallbackProperties);
   await updateUserNotesOnPostDraft(updateCallbackProperties);
   await updateUserNotesOnPostRejection(updateCallbackProperties);

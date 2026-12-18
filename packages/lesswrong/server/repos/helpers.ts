@@ -4,8 +4,10 @@ import { getPgPromiseLib } from "@/server/sqlConnection";
 
 export const getUndeletedUserSelector = (usersTableAlias: string) => `${usersTableAlias}."deleted" IS NOT TRUE`;
 
+export const getAuthorShownSelector = (alias: string) => `${alias}."hideAuthor" IS NOT TRUE`;
+
 export const getCreditedAuthorSelector = (usersTableAlias: string, documentTableAlias: string) => `
-  ${getUndeletedUserSelector(usersTableAlias)} AND ${documentTableAlias}."hideAuthor" IS NOT TRUE
+  ${getUndeletedUserSelector(usersTableAlias)} AND ${getAuthorShownSelector(documentTableAlias)}
 `;
 
 /**
@@ -21,43 +23,51 @@ export const getViewableSequencesSelector = (sequencesTableAlias?: string) => {
 /**
  * When changing this, also update the default view.
  */
+function publishedPost(p: string) {
+  return `
+    ${p}"status" = ${postStatuses.STATUS_APPROVED} AND
+    ${p}"draft" = FALSE AND
+    ${p}"isFuture" = FALSE AND
+    ${p}"unlisted" = FALSE AND
+    ${p}"authorIsUnreviewed" = FALSE AND
+    ${p}"hiddenRelatedQuestion" = FALSE AND
+    ${p}"postedAt" IS NOT NULL
+  `;
+}
+
 export const getViewablePostsSelector = (
   postsTableAlias?: string,
   { includeShortform = false }: { includeShortform?: boolean } = {},
 ) => {
-  const aliasPrefix = postsTableAlias ? `${postsTableAlias}.` : "";
+  const p = postsTableAlias ? `${postsTableAlias}.` : "";
   return `
-    ${aliasPrefix}"status" = ${postStatuses.STATUS_APPROVED} AND
-    ${aliasPrefix}"draft" = FALSE AND
-    ${aliasPrefix}"isFuture" = FALSE AND
-    ${aliasPrefix}"unlisted" = FALSE AND
-    ${includeShortform ? "" : `${aliasPrefix}"shortform" = FALSE AND`}
-    ${aliasPrefix}"authorIsUnreviewed" = FALSE AND
-    ${aliasPrefix}"hiddenRelatedQuestion" = FALSE AND
-    ${aliasPrefix}"isEvent" = FALSE AND
-    ${aliasPrefix}"postedAt" IS NOT NULL
+    ${publishedPost(p)} AND
+    ${includeShortform ? "" : `${p}"shortform" = FALSE AND`}
+    ${p}"isEvent" = FALSE
   `;
 };
 
-export const getSearchablePostsSelector = (postsTableAlias: string) => `
-  ${getViewablePostsSelector(postsTableAlias)} AND
-  ${postsTableAlias}."rejected" IS NOT TRUE AND
-  ${postsTableAlias}."baseScore" >= 0
+export const getPublishedDiscussionSelector = (alias?: string) => {
+  const p = alias ? `${alias}.` : "";
+  return `${publishedPost(p)} AND ${p}"rejected" IS NOT TRUE`;
+};
+
+export const getSearchablePostsAndEventsSelector = (alias: string) => `
+  ${getPublishedDiscussionSelector(alias)} AND
+  ${alias}."shortform" = FALSE AND
+  ${alias}."baseScore" >= 0
 `;
 
-export const getViewableEventsSelector = (postsTableAlias?: string) => {
-  const aliasPrefix = postsTableAlias ? `${postsTableAlias}.` : "";
+export const getSearchablePostsSelector = (alias: string) => `
+  ${getSearchablePostsAndEventsSelector(alias)} AND ${alias}."isEvent" = FALSE
+`;
+
+export const getViewableEventsSelector = (alias?: string) => {
+  const p = alias ? `${alias}.` : "";
   return `
-    ${aliasPrefix}"isEvent" IS TRUE AND
-    ${aliasPrefix}"status" = ${postStatuses.STATUS_APPROVED} AND
-    ${aliasPrefix}"draft" IS FALSE AND
-    ${aliasPrefix}"isFuture" IS FALSE AND
-    ${aliasPrefix}"unlisted" IS FALSE AND
-    ${aliasPrefix}"shortform" IS FALSE AND
-    ${aliasPrefix}"rejected" IS NOT TRUE AND
-    ${aliasPrefix}"authorIsUnreviewed" IS FALSE AND
-    ${aliasPrefix}"hiddenRelatedQuestion" IS FALSE AND
-    ${aliasPrefix}"postedAt" IS NOT NULL
+    ${getPublishedDiscussionSelector(alias)} AND
+    ${p}"isEvent" IS TRUE AND
+    ${p}"shortform" IS FALSE
   `;
 };
 
@@ -86,8 +96,14 @@ export const sqlValue = (value: string): string => {
   return `'${getPgPromiseLib().as.value(value)}'`;
 }
 
-export const postHasTagSql = (tagId: string, postsTableAlias: string) =>
-  `COALESCE((${postsTableAlias}."tagRelevance"->${sqlValue(tagId)})::INTEGER, 0) > 0`;
+const postHasTagExpression = (tagExpression: string, postsTableAlias: string) =>
+  `COALESCE((${postsTableAlias}."tagRelevance"->${tagExpression})::INTEGER, 0) > 0`;
+
+const postHasTagSql = (tagId: string, postsTableAlias: string) =>
+  postHasTagExpression(sqlValue(tagId), postsTableAlias);
+
+export const postHasTagParameter = (index: number, postsTableAlias: string) =>
+  postHasTagExpression(`$(tag${index})`, postsTableAlias);
 
 /**
  * When changing this, also update filterSettingsToParams in the posts views.
