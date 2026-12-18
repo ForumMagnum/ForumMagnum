@@ -88,7 +88,11 @@ const ModeratorNotes = ({
 }) => {
   const classes = useStyles(styles);
   const now = useCurrentTime();
-  const [draft, setDraft] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const draft = drafts[user._id] ?? '';
+  const setDraft = useCallback((text: string) => {
+    setDrafts(previous => ({ ...previous, [user._id]: text }));
+  }, [user._id]);
 
   const addModeratorNote = useAddModeratorNote();
 
@@ -105,7 +109,7 @@ const ModeratorNotes = ({
         dispatch({ type: 'UPDATE_USER', userId: user._id, fields: { sunshineNotes: updatedUser.sunshineNotes } });
       }
     });
-  }, [draft, currentUser.displayName, user._id, user.sunshineNotes, dispatch, addModeratorNote]);
+  }, [draft, setDraft, currentUser.displayName, user._id, user.sunshineNotes, dispatch, addModeratorNote]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     // A bare Escape blurs the composer, rather than closing the whole detail view and losing the draft

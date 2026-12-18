@@ -17,11 +17,17 @@ import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
 import { getDisplayedReasonForGroupAssignment } from './groupings';
 import { breakpoints } from '@/lib/breakpoints';
-import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelOpen, usePersistedPanelWidth } from './ModerationPanelDivider';
+import ModerationPanelDivider, { getPanelWidthStyle, MIN_PANEL_WIDTH, usePersistedPanelWidth } from './ModerationPanelDivider';
+import { getBrowserLocalStorage, safeStorageGetItem, safeStorageSetItem } from '@/components/editor/localStorageHandlers';
 import ForumIcon from '@/components/common/ForumIcon';
 import { getAppealStatusByContentId, type TeamInboxThread } from './teamInboxThreads';
 
-const COLLAPSED_USER_HEADER_HEIGHT = 36;
+const USER_PANEL_KEY = 'supermod.panelOpen.userColumn';
+const contentColumns = [
+  `minmax(${MIN_PANEL_WIDTH}px, var(--supermod-content-list-column-width, 1fr))`,
+  `minmax(${MIN_PANEL_WIDTH}px, 1fr)`,
+  `minmax(${MIN_PANEL_WIDTH}px, var(--supermod-sidebar-column-width, 400px))`,
+].join(' 0 ');
 
 const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   root: {
@@ -30,31 +36,29 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     flexDirection: 'column',
     height: '100%',
     width: '100%',
+    minWidth: 0,
     [breakpoints.down('sm')]: {
       overflowY: 'auto',
     },
   },
   contentSection: {
     display: 'grid',
-    gridTemplateColumns: 'var(--supermod-user-column-width, 300px) 0 var(--supermod-content-list-column-width, minmax(0, 1fr)) 0 minmax(0, 1fr) 0 var(--supermod-sidebar-column-width, 400px)',
-    [breakpoints.down('sm')]: {
-      gridTemplateColumns: 'minmax(0, 1fr)',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    [breakpoints.up('md')]: {
+      flex: 1,
+      minHeight: 0,
+      gridTemplateRows: 'minmax(0, 1fr)',
+      gridTemplateColumns: `minmax(${MIN_PANEL_WIDTH}px, var(--supermod-user-column-width, 300px)) 0 ${contentColumns}`,
     },
   },
-  // With the user column closed, its track and divider are gone and the
-  // one-line user header above the grid takes that height from the columns.
   userPanelClosed: {
     [breakpoints.up('md')]: {
-      gridTemplateColumns: 'var(--supermod-content-list-column-width, minmax(0, 1fr)) 0 minmax(0, 1fr) 0 var(--supermod-sidebar-column-width, 400px)',
+      gridTemplateColumns: contentColumns,
       '& $userColumn': {
         display: 'none',
       },
-      '& $contentListColumn, & $sidebarColumn': {
-        height: `calc(100vh - 64px - ${COLLAPSED_USER_HEADER_HEIGHT}px)`,
-      },
     },
   },
-  // Names the user on small screens, and on wide ones while the user column is closed
   userHeader: {
     ...theme.typography.commentStyle,
     display: 'none',
@@ -76,7 +80,7 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
       flexWrap: 'nowrap',
       flexShrink: 0,
       boxSizing: 'border-box',
-      height: COLLAPSED_USER_HEADER_HEIGHT,
+      height: 36,
       padding: '0 12px',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
@@ -103,7 +107,6 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     '&:hover': {
       backgroundColor: theme.palette.greyAlpha(0.08),
     },
-    // Small screens stack every panel, so there is nothing to close
     [breakpoints.down('sm')]: {
       display: 'none',
     },
@@ -124,10 +127,8 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     borderRight: theme.palette.border.normal,
     display: 'flex',
     flexDirection: 'column',
-    height: 'calc(100vh - 64px)',
     [breakpoints.down('sm')]: {
       order: 1,
-      height: 'auto',
       borderRight: 'none',
       borderBottom: theme.palette.border.normal,
     },
@@ -135,16 +136,13 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   contentListColumn: {
     minWidth: 0,
     borderRight: theme.palette.border.normal,
-    height: 'calc(100vh - 64px)',
     ...prettyScrollbars(theme),
     [breakpoints.down('sm')]: {
-      height: 'auto',
       borderRight: 'none',
       borderBottom: theme.palette.border.normal,
     },
   },
   sidebarColumn: {
-    height: 'calc(100vh - 64px)',
     display: 'flex',
     flexDirection: 'column',
     [breakpoints.down('sm')]: {
@@ -159,7 +157,6 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
       bottom: 0,
       left: 0,
       right: 0,
-      height: 'auto',
       zIndex: 3,
       backgroundColor: theme.palette.background.paper,
     },
@@ -236,7 +233,12 @@ const ModerationUserDetailView = ({
   const mobileSidebarOpen = mobileSidebarUserId === user._id;
   const likelyReviewTrigger = getDisplayedReasonForGroupAssignment(user);
   const rootRef = useRef<HTMLDivElement>(null);
-  const [userPanelOpen, setUserPanelOpen] = usePersistedPanelOpen('userColumn', false);
+  const [userPanelOpen, setUserPanelOpen] = useState(() => safeStorageGetItem(getBrowserLocalStorage(), USER_PANEL_KEY) === 'true');
+  const toggleUserPanel = () => {
+    setUserPanelOpen(!userPanelOpen);
+    safeStorageSetItem(getBrowserLocalStorage(), USER_PANEL_KEY, String(!userPanelOpen));
+  };
+
   const userColumnWidth = usePersistedPanelWidth('userColumn');
   const contentListColumnWidth = usePersistedPanelWidth('contentListColumn');
   const sidebarColumnWidth = usePersistedPanelWidth('sidebarColumn');
@@ -292,7 +294,7 @@ const ModerationUserDetailView = ({
         {!userPanelOpen && <button
           type="button"
           className={classes.userPanelToggle}
-          onClick={() => setUserPanelOpen(true)}
+          onClick={toggleUserPanel}
           aria-expanded={false}
           title="Show the user's notes, stats and bio"
         >
@@ -310,7 +312,7 @@ const ModerationUserDetailView = ({
             <button
               type="button"
               className={classes.userPanelToggle}
-              onClick={() => setUserPanelOpen(false)}
+              onClick={toggleUserPanel}
               aria-expanded={true}
             >
               <ForumIcon icon="ThickChevronLeft" className={classes.userPanelToggleIcon} />

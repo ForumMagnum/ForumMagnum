@@ -52,7 +52,6 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     fontSize: 14,
     marginBottom: 6,
   },
-  // The appellant's own words lead the section, ahead of the content they dispute
   appealMessage: {
     marginBottom: 12,
     padding: '8px 10px',
