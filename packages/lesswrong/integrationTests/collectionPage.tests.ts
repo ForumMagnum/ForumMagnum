@@ -17,8 +17,8 @@ describe("Collection pages", () => {
   const errors = catchGraphQLErrors();
 
   beforeAll(async () => {
-    // With limit 1 the first batch is all logged-in-only posts. There are also
-    // inaccessible posts between the two public posts and after the last one.
+    // More than 120 logged-in-only posts come before the first public result.
+    // There are also inaccessible posts between the two public posts and after the last one.
     await getSqlClientOrThrow().none(`
       INSERT INTO "Posts" (_id, slug, title, "postedAt", "lastCommentedAt", status, "isFuture", "userId",
         "maxBaseScore", "userAgent", "onlyVisibleToLoggedIn", draft, "tagRelevance", af)
@@ -29,13 +29,22 @@ describe("Collection pages", () => {
         (10, 'draft'), (9, 'members'), (8, 'members'),
         (7, 'public'), (6, 'members'), (5, 'members'), (4, 'members'), (3, 'members'),
         (2, 'public'), (1, 'members')
+        UNION ALL SELECT n, 'members' FROM generate_series(11, 130) n
       ) AS posts(n, visibility)
     `);
   });
 
-  it("refills after access checks and exposes only visible boundaries", async () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("refills in batches after access checks and exposes only visible boundaries", async () => {
     const where = { userIds: ["author"], tagId: "topic" };
+    const queries = jest.spyOn(getSqlClientOrThrow(), "any");
     const first = await runQuery(postsQuery, { where, limit: 1 });
+    // Refilling two posts at a time would take over 60 queries.
+    expect(queries).toHaveBeenCalled();
+    expect(queries.mock.calls.length).toBeLessThan(10);
     const cursor = first.data?.posts.nextCursor;
     expect(first.data?.posts).toEqual({
       results: [{ _id: "post7", userAgent: null }], nextCursor: expect.any(String), totalCount: null,

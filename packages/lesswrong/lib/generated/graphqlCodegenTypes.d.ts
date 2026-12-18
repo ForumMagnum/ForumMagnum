@@ -6205,6 +6205,7 @@ type PostWhereInput = {
   postedAt?: InputMaybe<DateRangeInput>;
   slugs?: InputMaybe<Array<Scalars['String']['input']>>;
   tagId?: InputMaybe<Scalars['String']['input']>;
+  /** Match the post's primary author (userId) only. Coauthors are listed separately in coauthorUserIds. */
   userIds?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 

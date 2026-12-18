@@ -1579,6 +1579,7 @@ export const graphqlPostQueryTypeDefs = gql`
   
   input PostWhereInput {
     ids: [String!]
+    "Match the post's primary author (userId) only. Coauthors are listed separately in coauthorUserIds."
     userIds: [String!]
     slugs: [String!]
     tagId: String
