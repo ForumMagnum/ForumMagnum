@@ -12,7 +12,7 @@ import {
   indexToCollectionName,
   collectionNameToConfig,
 } from "./ElasticConfig";
-import { contentTokens, parseQuery, QueryToken } from "./parseQuery";
+import { distinctContentWords, parseQuery, QueryToken } from "./parseQuery";
 import { matchText, readSearch } from "./ElasticSearchReading";
 import { searchOriginDate } from "@/lib/instanceSettings";
 import { SearchIndexCollectionName } from "../../../lib/search/searchUtil";
@@ -269,7 +269,7 @@ class ElasticQuery {
   private compileFiltersUnlessTitleMatches(): QueryDslQueryContainer[] {
     const {title, filtersUnlessTitleMatches = []} = this.config;
     const search = matchText(readSearch(this.queryData.search));
-    if (!title || contentTokens(search).length < 2) {
+    if (!title || distinctContentWords(search).length < 2) {
       return filtersUnlessTitleMatches;
     }
     const titleMatch: QueryDslQueryContainer = {match: {[title]: {query: search, operator: "and"}}};

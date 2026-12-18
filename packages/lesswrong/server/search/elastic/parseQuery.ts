@@ -73,3 +73,14 @@ export function contentTokens(search: string): string[] {
   const tokens = search.toLowerCase().replace(wordSeparators, " ").match(/[\p{L}\p{N}]+/gu) ?? [];
   return tokens.filter(token => !englishStopwords.has(token));
 }
+
+/**
+ * The distinct words the full-text analyzer makes of a search: one per run of
+ * non-whitespace, cut at an apostrophe, so "AI's", "3.5" and "ai ai" are one.
+ */
+export function distinctContentWords(search: string): string[] {
+  const words = search.toLowerCase().replace(wordSeparators, " ").split(/\s+/)
+    .map(word => word.replace(/['\u2019].*$/u, "").replace(/[^\p{L}\p{N}]/gu, ""))
+    .filter(word => word && !englishStopwords.has(word));
+  return [...new Set(words)];
+}
