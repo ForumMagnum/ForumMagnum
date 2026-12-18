@@ -17,14 +17,19 @@ describe("Collection pages", () => {
   const errors = catchGraphQLErrors();
 
   beforeAll(async () => {
-    // For guests only 7 and 2 are readable. With limit 1 the first batch and
-    // an entire intermediate batch are rejected, as is the trailing row.
+    // With limit 1 the first batch is all logged-in-only posts. There are also
+    // inaccessible posts between the two public posts and after the last one.
     await getSqlClientOrThrow().none(`
       INSERT INTO "Posts" (_id, slug, title, "postedAt", "lastCommentedAt", status, "isFuture", "userId",
         "maxBaseScore", "userAgent", "onlyVisibleToLoggedIn", draft, "tagRelevance", af)
       SELECT 'post' || n, 'slug' || n, 'Test', '2025-01-01'::timestamptz + n * interval '1 day',
-        now(), 2, false, 'author', 0, 'private', n NOT IN (2, 7, 10), n = 10, '{"topic": 1, "zero": 0}', n = 2
-      FROM generate_series(1, 10) n
+        now(), 2, false, 'author', 0, 'private', visibility = 'members', visibility = 'draft',
+        '{"topic": 1, "zero": 0}', n = 2
+      FROM (VALUES
+        (10, 'draft'), (9, 'members'), (8, 'members'),
+        (7, 'public'), (6, 'members'), (5, 'members'), (4, 'members'), (3, 'members'),
+        (2, 'public'), (1, 'members')
+      ) AS posts(n, visibility)
     `);
   });
 

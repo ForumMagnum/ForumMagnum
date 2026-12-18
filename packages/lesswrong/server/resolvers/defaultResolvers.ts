@@ -1,6 +1,7 @@
 import { getMultiResolverName, getSingleResolverName } from "@/lib/crud/utils";
 import { collectionNameToTypeName } from "@/lib/generated/collectionTypeNames";
 import { maxAllowedApiSkip } from "@/lib/instanceSettings";
+import { primeLoader } from "@/lib/loaders";
 import { asyncFilter } from "@/lib/utils/asyncUtils";
 import { logGroupConstructor, loggerConstructor } from "@/lib/utils/logging";
 import { describeTerms, viewTermsToQuery } from "@/lib/utils/viewUtils";
@@ -64,17 +65,18 @@ const getFragmentInfo = ({ fieldName, fieldNodes, fragments }: GraphQLResolveInf
   };
 };
 
-const stripNonDbFields = <N extends CollectionNameString>(doc: ObjectsByCollectionName[N], collectionName: N, context: ResolverContext) => {
-  const schema = context[collectionName].schema;
-  return Object.fromEntries(Object.entries(doc).filter(([fieldName]) => !!schema[fieldName]?.database));
-};
+interface MultiResolverResult<T> {
+  results: Partial<T>[];
+  totalCount?: number;
+  nextCursor?: string | null;
+}
 
 type DefaultSingleResolverHandler<N extends CollectionNameString> = {
   [k in N as `${CamelCaseify<typeof collectionNameToTypeName[k]>}`]: (_root: void, { input }: { input: AnyBecauseTodo; }, context: ResolverContext, info: GraphQLResolveInfo) => Promise<{ result: Partial<ObjectsByCollectionName[N]> | null; }>
 };
 
 type DefaultMultiResolverHandler<N extends CollectionNameString> = {
-  [k in N as `${CamelCaseify<Pluralize<typeof collectionNameToTypeName[k]>>}`]: (_root: void, { input }: { input: AnyBecauseTodo; }, context: ResolverContext, info: GraphQLResolveInfo) => Promise<{ results: Partial<ObjectsByCollectionName[N]>[]; totalCount: number; }>
+  [k in N as `${CamelCaseify<Pluralize<typeof collectionNameToTypeName[k]>>}`]: (_root: void, { input }: { input: AnyBecauseTodo; }, context: ResolverContext, info: GraphQLResolveInfo) => Promise<MultiResolverResult<ObjectsByCollectionName[N]>>
 };
 
 export const getDefaultResolvers = <N extends CollectionNameString>(
@@ -102,7 +104,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     },
     context: ResolverContext,
     info: GraphQLResolveInfo,
-  ): Promise<{ results: Partial<T>[]; totalCount?: number }> => {
+  ): Promise<MultiResolverResult<T>> => {
     const collection = context[collectionName] as unknown as PgCollection<N>;
     const { input, selector, where, cursor, limit, offset, enableTotal } = args ?? { input: {} };
 
@@ -215,9 +217,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     }
     let docs = await fetchDocs();
     
-    // strip out any non-db fields from the docs so we can prime the loader cache with them
-    const sanitizedDocs = docs.map(doc => stripNonDbFields(doc, collectionName, context));
-    sanitizedDocs.forEach((doc: AnyBecauseTodo) => context.loaders[collectionName].prime(doc._id, doc));
+    docs.forEach(doc => primeLoader(context, collectionName, doc));
 
     // Were there enough results to reach the limit specified in the query?
     const saturated = parameters.options.limit && docs.length>=parameters.options.limit;
@@ -231,7 +231,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     // take the remaining documents and remove any fields that shouldn't be accessible
     const restrictedDocs = await restrictViewableFieldsMultiple(currentUser, collection, viewableDocs);
 
-    const data: { results: Partial<T>[]; totalCount?: number } = { results: restrictedDocs };
+    const data: MultiResolverResult<T> = { results: restrictedDocs };
 
     if (enableTotal) {
       // get total count of documents matching the selector

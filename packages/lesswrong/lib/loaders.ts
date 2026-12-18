@@ -61,6 +61,20 @@ export async function getWithCustomLoader<T, ID>(context: ResolverContext, loade
   return await context.extraLoaders[loaderName].load(id);
 }
 
+// A query can include extra fields specific to that query. Only cache the database fields.
+export function primeLoader<N extends CollectionNameString>(
+  context: ResolverContext,
+  collectionName: N,
+  doc: ObjectsByCollectionName[N],
+) {
+  const { schema } = context[collectionName];
+  const cachedDoc = { ...doc };
+  for (const field in cachedDoc) {
+    if (!schema[field]?.database) delete cachedDoc[field];
+  }
+  context.loaders[collectionName].prime(doc._id, cachedDoc);
+}
+
 /**
  * Given an array of IDs, load the corresponding objects and return them in an
  * array of the same length, with nulls for any IDs that don't exist.

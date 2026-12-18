@@ -1,8 +1,9 @@
 import { PostsViews } from "@/lib/collections/posts/views";
-import { loadByIds } from "@/lib/loaders";
+import { loadByIds, primeLoader } from "@/lib/loaders";
 import { accessFilterMultiple, accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { viewTermsToQuery } from "@/lib/utils/viewUtils";
 import type { CollectionViewSet } from "@/lib/views/collectionViewSet";
+import { postgresIdentifier } from "@/server/sql/Query";
 import SelectQuery from "@/server/sql/SelectQuery";
 import { getSqlClientOrThrow } from "@/server/sql/sqlClient";
 import { createHash } from "crypto";
@@ -22,11 +23,11 @@ function decodeCursor(cursor: string, key: string) {
   }
 }
 
-async function getPageQuery<N extends CollectionNameString>(
+async function getPageFilter<N extends CollectionNameString>(
   viewSet: CollectionViewSet<N, Record<string, ViewFunction<N>>>,
   where: CollectionWhere,
-  args: SqlQueryArg[],
   context: ResolverContext,
+  argOffset: number,
   limit?: number,
 ) {
   const { selector, options } = await viewTermsToQuery<CollectionNameString>(viewSet, { limit }, undefined, context);
@@ -45,15 +46,18 @@ async function getPageQuery<N extends CollectionNameString>(
     }),
   };
   const combined = Object.keys(filters).length ? { $and: [selector, filters] } : selector;
-  const query = new SelectQuery<DbObject>(context[viewSet.collectionName].getTable(), combined).compile(args.length);
-  args.push(...query.args);
-  let sql = query.sql;
-  if (tagId != null) {
-    // Pass tagId as a parameter so it's always a single JSON key, even if it contains a dot.
-    const tagParam = args.push(tagId);
-    sql = `SELECT * FROM (${sql}) p WHERE ("tagRelevance" -> $${tagParam}::text)::integer >= 1`;
-  }
-  return { sql, limit: options.limit };
+  const query = new SelectQuery<DbObject>(context[viewSet.collectionName].getTable());
+  const { sql, args } = query.compileAtoms(query.compileSelector(combined), argOffset);
+  const whereClause = sql || "TRUE";
+  if (tagId == null) return { sql: whereClause, args, limit: options.limit };
+
+  // Pass tagId as a parameter so it's always a single JSON key, even if it contains a dot.
+  const tagIdParam = argOffset + args.length + 1;
+  return {
+    sql: `${whereClause} AND ("tagRelevance" -> $${tagIdParam}::text)::integer >= 1`,
+    args: [...args, tagId],
+    limit: options.limit,
+  };
 }
 
 export async function getCollectionPage<N extends CollectionNameString>(
@@ -63,33 +67,31 @@ export async function getCollectionPage<N extends CollectionNameString>(
 ) {
   type Doc = ObjectsByCollectionName[N];
   const { collectionName } = viewSet;
+  const table = postgresIdentifier(context[collectionName].getTable().getName());
   const date = collectionName === "Posts" || collectionName === "Comments" ? '"postedAt"' : '"createdAt"';
   const key = createHash("sha256").update(JSON.stringify([context.forumType, collectionName, where])).digest("base64url");
   let after = cursor == null ? null : decodeCursor(cursor, key);
-  const args: SqlQueryArg[] = [null, null, null];
-  const { sql, limit } = await getPageQuery(viewSet, where, args, context, requestedLimit ?? 100);
-  let source = sql;
-  args[0] = limit + 1;
-  if (where.post) {
-    const posts = await getPageQuery(PostsViews, where.post, args, context);
-    source = `SELECT * FROM (${source}) c WHERE "postId" IN (SELECT _id FROM (${posts.sql}) p)`;
-  }
+
+  // The first three parameters are the batch size, timestamp and _id.
+  const { sql: filterWhereClause, args: filterArgs, limit } = await getPageFilter(viewSet, where, context, 3, requestedLimit ?? 100);
+  const postFilter = where.post && await getPageFilter(PostsViews, where.post, context, 3 + filterArgs.length);
   const results: Partial<Doc>[] = [];
   let nextCursor: string | null = null;
+  let batchSize = limit + 1;
 
-  // The SQL boundary must retain microseconds, which pg's JavaScript Date conversion loses.
-  // Continue through rejected rows until we see a visible lookahead or exhaust the query.
+  // Keep the timestamp as a string for the cursor. Converting to a JS Date loses microseconds.
   while (true) {
-    args[1] = after?.time;
-    args[2] = after?.id;
     const rows = await getSqlClientOrThrow().any<Doc & { cursorTime: string, postId?: string | null }>(`
       -- getCollectionPage
-      SELECT d.*, to_char(${date} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "cursorTime"
-      FROM (${source}) d
-      WHERE $2::timestamptz IS NULL OR (${date}, "_id") < ($2::timestamptz, $3)
+      SELECT *, to_char(${date} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "cursorTime"
+      FROM ${table}
+      WHERE ${filterWhereClause}
+        AND ($2::timestamptz IS NULL OR (${date}, "_id") < ($2::timestamptz, $3))
+        ${postFilter ? `AND "postId" IN (SELECT _id FROM "Posts" WHERE ${postFilter.sql})` : ""}
       ORDER BY ${date} DESC, "_id" DESC
       LIMIT $1
-    `, args);
+    `, [batchSize, after?.time, after?.id, ...filterArgs, ...(postFilter?.args ?? [])]);
+
     // A comment can be readable even when its post isn't (e.g. a logged-in-only post).
     // The subquery applies the posts view, but we still need the document access check.
     let candidates = rows;
@@ -103,14 +105,18 @@ export async function getCollectionPage<N extends CollectionNameString>(
     const visible = await Promise.all(candidates.map(row => accessFilterSingle(context.currentUser, collectionName, row, context)));
     for (const [index, doc] of visible.entries()) {
       if (!doc) continue;
+      // Only return a cursor if there's another result the reader can see.
       if (results.length === limit) return { results, nextCursor };
+      primeLoader(context, collectionName, candidates[index]);
       results.push(doc);
       if (results.length === limit) {
         nextCursor = Buffer.from(JSON.stringify([key, candidates[index].cursorTime, doc._id])).toString("base64url");
       }
     }
-    if (rows.length <= limit) return { results, nextCursor: null };
+    if (rows.length < batchSize) return { results, nextCursor: null };
     const last = rows[rows.length - 1];
     after = { time: last.cursorTime, id: last._id };
+    // Fetch what's still missing, in batches of at least 50 in case many rows aren't readable.
+    batchSize = Math.max(50, limit + 1 - results.length);
   }
 }
