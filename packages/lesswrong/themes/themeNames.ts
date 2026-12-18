@@ -3,7 +3,6 @@ import { TupleSet } from '../lib/utils/typeGuardUtils';
 
 export const userThemeNames = new TupleSet(["default", "dark"] as const);
 export const userThemeSettings = new TupleSet([...userThemeNames, "auto"] as const);
-export const muiThemeNames = new TupleSet(["light", "dark"] as const);
 
 export type ThemeOptions = {
   name: UserThemeName,
@@ -63,13 +62,6 @@ export function isValidSerializedThemeOptions(options: string|object): options i
 
 export const isValidUserThemeSetting = (name: string): name is UserThemeSetting =>
   userThemeSettings.has(name);
-
-export const resolveThemeName = (
-  theme: UserThemeSetting,
-  prefersDarkMode: boolean,
-): UserThemeName =>  theme === "auto"
-  ? (prefersDarkMode ? "dark" : "default")
-  : theme;
 
 export const abstractThemeToConcrete = (
   theme: AbstractThemeOptions,

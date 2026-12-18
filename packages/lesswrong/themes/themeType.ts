@@ -1,7 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import type { Color as MuiColorShades } from '@/lib/vendor/@material-ui/core/src';
 import type { Transitions as MuiTransitions } from '@/lib/vendor/@material-ui/core/src/styles/transitions';
-import type { PartialDeep } from 'type-fest'
 import type { ForumTypeString } from '../lib/instanceSettings';
 import type { UnionOf } from '../lib/utils/typeGuardUtils';
 import type { ZIndexMap } from './zIndexes';
@@ -21,8 +20,6 @@ type DeepWiden<T> =
   T extends object ? { [K in keyof T]: DeepWiden<WidenLiteral<T[K]>> } :
   WidenLiteral<T>;
 
-type InferredThemeComponentPalette = ReturnType<typeof defaultComponentPalette>;
-type ThemeComponentPalette = DeepWiden<InferredThemeComponentPalette>;
 type ThemeBorderRadius = DeepWiden<ReturnType<typeof defaultBorderRadius>>;
 type ThemeTypography = DeepWiden<ReturnType<typeof defaultTypography>>;
 
@@ -77,7 +74,7 @@ declare global {
     680: ColorString,
     710: ColorString,
   }
-  type ThemePalette = ThemeComponentPalette
+  type ThemePalette = DeepWiden<ReturnType<typeof defaultComponentPalette>>;
   
   type ForumTypeFlags = {
     isLW: boolean,
@@ -104,20 +101,4 @@ declare global {
     
     transitions: MuiTransitions,
   } & ForumTypeFlags;
-
-  type NativeThemeType = Omit<ThemeType,"palette"|"forumType"|"themeOptions">;
-  
-  type BaseThemeSpecification = {
-    componentPalette: (dark: boolean, forumType: ForumTypeString) => ThemeComponentPalette,
-    make: (palette: ThemePalette, forumType: ForumTypeString) => NativeThemeType
-  };
-  type SiteThemeSpecification = {
-    componentPalette?: (dark: boolean) => PartialDeep<ThemeComponentPalette>,
-    make?: (palette: ThemePalette) => PartialDeep<NativeThemeType>
-  };
-  type UserThemeSpecification = {
-    dark?: boolean,
-    componentPalette?: (dark: boolean) => PartialDeep<ThemeComponentPalette>,
-    make?: (palette: ThemePalette) => PartialDeep<NativeThemeType>
-  };
 }

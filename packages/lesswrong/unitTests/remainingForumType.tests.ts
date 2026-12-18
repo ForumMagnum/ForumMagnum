@@ -32,6 +32,7 @@ describe('remaining forum-specific behavior', () => {
     expect(lw.palette.fonts.serifStack).not.toBe(af.palette.fonts.serifStack);
     expect(af.typography.postStyle.fontVariantNumeric).toBe('lining-nums');
     expect(lw.typography.postStyle.fontVariantNumeric).toBeUndefined();
+    expect(af.typography.headerStyle.fontFamily).toBe(af.palette.fonts.sansSerifStack);
     expect(getForumTheme({ name: 'default' }, 'LessWrong')).toBe(lw);
 
     const lwCss = styleDefinitionToCSS({ name: 'default' }, styles, 'LessWrong');

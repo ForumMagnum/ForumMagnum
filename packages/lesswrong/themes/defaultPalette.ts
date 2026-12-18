@@ -1,11 +1,11 @@
 //
 // All About the Themes, the Theme Palette and Colors
 // ==================================================
-// There are two themes active at a time: the user theme and the site theme. The
-// user theme is a user-configurable preference representing whether to use
-// light mode, dark mode, etc. The site theme represents the styling differences
-// between LessWrong, EA Forum, Alignment Forum, Progress Studies Forum, and
-// whatever other sites share the codebase.
+// A theme is determined by two things: the user theme and the site. The user
+// theme is a user-configurable preference for light mode or dark mode. The
+// site is LessWrong or the Alignment Forum. Both are arguments to `buildTheme`
+// (in `createThemeDefaults.ts`), and the differences between them are written
+// inline where they apply, as conditionals on `dark` and `isAF`.
 //
 // Helper color functions are defined in `colorUtil.ts`.
 //
@@ -88,7 +88,7 @@
 import { grey, greyAlpha, inverseGreyAlpha, primaryAlpha, boxShadowColor, greyBorder, invertIfDarkModePreservingHue } from "./colorUtil";
 import { isBlackBarTitle } from '../components/seasonal/petrovDay/petrov-day-story/petrovConsts';
 
-export const sansSerifStack = [
+const sansSerifStack = [
   'GreekFallback', // Ensures that greek letters render consistently
   'Calibri',
   'gill-sans-nova',
@@ -137,8 +137,8 @@ const serifStackBody = [
   'serif'
 ]
 
-export const serifStack = serifStackBody.join(',')
-export const headerStack = ["ETBookRoman", ...serifStackBody].join(',')
+const serifStack = serifStackBody.join(',')
+const headerStack = ["ETBookRoman", ...serifStackBody].join(',')
 
 export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
   type: dark ? "dark" : "light",
@@ -152,21 +152,6 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
     sansSerifStack: isAF ? afSansSerifStack : sansSerifStack,
     serifStack: isAF ? afSansSerifStack : serifStack,
     headerStack: isAF ? afSansSerifStack : headerStack,
-  },
-  typography: {
-    postStyle: {
-      fontVariantNumeric: isAF ? "lining-nums" : undefined,
-    },
-    commentStyle: {
-      fontVariantNumeric: isAF ? "lining-nums" : undefined,
-      '& b, & strong': isAF ? undefined : { fontWeight: 600 },
-    },
-    display2: {
-      fontWeight: isAF ? 500 : 400,
-    },
-    display3: {
-      fontWeight: isAF ? 500 : 400,
-    },
   },
   text: {
     primary: greyAlpha(.87),
@@ -723,7 +708,7 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
     cardSeparator: dark
       ? `12px solid ${greyAlpha(0.15)}`
       : `12px solid ${greyAlpha(0.005)}`,
-    readBackground: isAF ? (dark ? grey[200] : grey[300]) : (dark ? grey[200] : '#ffffffb3'),
+    readBackground: dark ? grey[200] : (isAF ? grey[300] : '#ffffffb3'),
     readBackgroundMobile: grey[100],
     readOpacity: {
       root: dark ? 1 : 0.7,
