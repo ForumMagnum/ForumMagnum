@@ -7,6 +7,9 @@ import { viewFieldAllowAny, viewFieldNullOrMissing } from '@/lib/utils/viewConst
 import { CollectionViewSet } from '../../../lib/views/collectionViewSet';
 import type { ApolloClient } from '@apollo/client';
 import { classifyTagFilters, filterModeToMultiplicativeKarmaModifier, type FilterSettings } from '@/lib/filterSettings';
+import { getRequestVisitorActivity } from '@/lib/collections/posts/views';
+import { getFrontpageTimeDecayParams, timeDecayExpr } from '@/lib/scoring';
+import { visitorGetsDynamicFrontpage } from '@/lib/betas';
 
 /**
  * Comment sorting mode, a string which gets translated into a mongodb sort
@@ -544,7 +547,7 @@ function shortform(terms: CommentsViewTerms) {
   };
 }
 
-function shortformFrontpage(terms: CommentsViewTerms, _: ApolloClient, context: ResolverContext) {
+async function shortformFrontpage(terms: CommentsViewTerms, _: ApolloClient, context: ResolverContext) {
   const twoHoursAgo = moment().subtract(2, 'hours').toDate();
   const maxAgeDays = terms.maxAgeDays ?? 5;
   const currentUserId = context.currentUser?._id;
@@ -554,6 +557,9 @@ function shortformFrontpage(terms: CommentsViewTerms, _: ApolloClient, context: 
     then: filterModeToMultiplicativeKarmaModifier(tag.filterMode),
     else: 1,
   }}));
+  const visitorActivity = await getRequestVisitorActivity(context);
+  const decayedScore = {$divide: ["$baseScore", timeDecayExpr(getFrontpageTimeDecayParams({}, visitorActivity))]};
+  const score = visitorGetsDynamicFrontpage(context.currentUser, context.forumType) ? decayedScore : "$score";
   return {
     selector: {
       shortform: true,
@@ -588,11 +594,12 @@ function shortformFrontpage(terms: CommentsViewTerms, _: ApolloClient, context: 
     syntheticFields: {
       // score is negative for quick takes with negative karma, and multiplying
       // it would invert the effect of the tag multipliers
-      filteredScore: {$cond: {
-        if: {$gt: ["$score", 0]},
-        then: {$multiply: ["$score", ...tagMultipliers]},
-        else: "$score",
-      }},
+      filteredScore: {$multiply: [score, {$cond: {
+        if: {$gt: ["$baseScore", 0]},
+        // The 1 goes last: $cond casts both branches to the type of the first literal it finds in each
+        then: {$multiply: [...tagMultipliers, 1]},
+        else: 1,
+      }}]},
     },
     options: {sort: {filteredScore: -1, lastSubthreadActivity: -1, postedAt: -1}}
   };
