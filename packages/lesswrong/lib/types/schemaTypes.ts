@@ -146,6 +146,7 @@ interface GraphQLWriteableFieldSpecification<N extends CollectionNameString> {
   canRead: FieldPermissions,
   canUpdate?: FieldUpdatePermissions,
   canCreate?: FieldCreatePermissions,
+  filterable?: boolean,
   /** @deprecated Prefer to avoid using onCreate callbacks on fields for new collections. */
   onCreate?: (args: {
     currentUser: DbUser|null,
@@ -181,6 +182,7 @@ interface GraphQLResolverOnlyFieldSpecification<N extends CollectionNameString> 
   canRead: FieldPermissions,
   canUpdate?: undefined,
   canCreate?: undefined,
+  filterable?: undefined,
   arguments?: string|null,
   resolver: (root: ObjectsByCollectionName[N], args: any, context: ResolverContext) => any,
   sqlResolver?: SqlResolver<N>,

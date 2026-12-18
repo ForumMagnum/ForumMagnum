@@ -2839,6 +2839,18 @@ export type CommentSortingMode =
   | 'recentDiscussion'
   | 'top';
 
+export type CommentWhereInput = {
+  _id?: InputMaybe<StringFilterInput>;
+  af?: InputMaybe<Scalars['Boolean']['input']>;
+  baseScore?: InputMaybe<FloatFilterInput>;
+  parentCommentId?: InputMaybe<StringFilterInput>;
+  postId?: InputMaybe<StringFilterInput>;
+  postedAt?: InputMaybe<DateFilterInput>;
+  tagId?: InputMaybe<StringFilterInput>;
+  topLevelCommentId?: InputMaybe<StringFilterInput>;
+  userId?: InputMaybe<StringFilterInput>;
+};
+
 export type CommentsAfPostCommentsTopInput = {
   authorIsUnreviewed?: InputMaybe<Scalars['Boolean']['input']>;
   commentIds?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -4282,6 +4294,13 @@ export type DatabaseMetadata = {
   schemaVersion: Scalars['Float']['output'];
 };
 
+export type DateFilterInput = {
+  gt?: InputMaybe<Scalars['Date']['input']>;
+  gte?: InputMaybe<Scalars['Date']['input']>;
+  lt?: InputMaybe<Scalars['Date']['input']>;
+  lte?: InputMaybe<Scalars['Date']['input']>;
+};
+
 export type DebouncerEvents = {
   __typename?: 'DebouncerEvents';
   _id: Scalars['String']['output'];
@@ -4586,6 +4605,14 @@ export type FireResearchConversationInput = {
   runtime?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type FloatFilterInput = {
+  eq?: InputMaybe<Scalars['Float']['input']>;
+  gt?: InputMaybe<Scalars['Float']['input']>;
+  gte?: InputMaybe<Scalars['Float']['input']>;
+  lt?: InputMaybe<Scalars['Float']['input']>;
+  lte?: InputMaybe<Scalars['Float']['input']>;
+};
+
 export type FrontpageClassification = {
   __typename?: 'FrontpageClassification';
   isFrontpage: Scalars['Boolean']['output'];
@@ -4706,6 +4733,14 @@ export type Images = {
   createdAt: Scalars['Date']['output'];
   legacyData: Maybe<Scalars['JSON']['output']>;
   schemaVersion: Scalars['Float']['output'];
+};
+
+export type IntFilterInput = {
+  eq?: InputMaybe<Scalars['Int']['input']>;
+  gt?: InputMaybe<Scalars['Int']['input']>;
+  gte?: InputMaybe<Scalars['Int']['input']>;
+  lt?: InputMaybe<Scalars['Int']['input']>;
+  lte?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type JargonTerm = {
@@ -8278,6 +8313,16 @@ export type PostSelector = {
   voting2019?: InputMaybe<PostsVoting2019Input>;
 };
 
+export type PostWhereInput = {
+  _id?: InputMaybe<StringFilterInput>;
+  af?: InputMaybe<Scalars['Boolean']['input']>;
+  baseScore?: InputMaybe<FloatFilterInput>;
+  coauthorUserIds?: InputMaybe<StringArrayFilterInput>;
+  postedAt?: InputMaybe<DateFilterInput>;
+  slug?: InputMaybe<StringFilterInput>;
+  userId?: InputMaybe<StringFilterInput>;
+};
+
 export type PostWithApprovedJargon = {
   __typename?: 'PostWithApprovedJargon';
   jargonTerms: Array<JargonTerm>;
@@ -10533,6 +10578,7 @@ export type QuerycommentsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<CommentSelector>;
+  where?: InputMaybe<CommentWhereInput>;
 };
 
 
@@ -10958,6 +11004,7 @@ export type QuerypostsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<PostSelector>;
+  where?: InputMaybe<PostWhereInput>;
 };
 
 
@@ -11291,6 +11338,7 @@ export type QuerytagsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<TagSelector>;
+  where?: InputMaybe<TagWhereInput>;
 };
 
 
@@ -11396,6 +11444,7 @@ export type QueryusersArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<UserSelector>;
+  where?: InputMaybe<UserWhereInput>;
 };
 
 
@@ -12964,6 +13013,15 @@ export type SpotlightsSpotlightsPageInput = {
   limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
+export type StringArrayFilterInput = {
+  hasAny?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+export type StringFilterInput = {
+  eq?: InputMaybe<Scalars['String']['input']>;
+  in?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
 export type SubforumPreferredLayout =
   | 'card'
   | 'list';
@@ -13357,6 +13415,16 @@ export type TagUpdates = {
   revisionIds: Array<Scalars['String']['output']>;
   tag: Tag;
   users: Array<User>;
+};
+
+export type TagWhereInput = {
+  _id?: InputMaybe<StringFilterInput>;
+  baseScore?: InputMaybe<FloatFilterInput>;
+  core?: InputMaybe<Scalars['Boolean']['input']>;
+  createdAt?: InputMaybe<DateFilterInput>;
+  name?: InputMaybe<StringFilterInput>;
+  postCount?: InputMaybe<FloatFilterInput>;
+  slug?: InputMaybe<StringFilterInput>;
 };
 
 export type TagWithTotalCount = {
@@ -15004,6 +15072,14 @@ export type UserTagRelSelector = {
 export type UserTagRelsSingleInput = {
   tagId?: InputMaybe<Scalars['String']['input']>;
   userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UserWhereInput = {
+  _id?: InputMaybe<StringFilterInput>;
+  createdAt?: InputMaybe<DateFilterInput>;
+  displayName?: InputMaybe<StringFilterInput>;
+  karma?: InputMaybe<FloatFilterInput>;
+  slug?: InputMaybe<StringFilterInput>;
 };
 
 export type UsersUsersByUserIdsInput = {

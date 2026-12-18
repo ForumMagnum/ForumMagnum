@@ -1,6 +1,6 @@
 import schema from "@/lib/collections/comments/newSchema";
 import { getDefaultResolvers } from "@/server/resolvers/defaultResolvers";
-import { getAllGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
+import { getAllGraphQLFields, getFilterableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { getFieldGqlResolvers } from "@/server/vulcan-lib/apollo-server/helpers";
 import gql from "graphql-tag";
 import { CommentsViews } from "@/lib/collections/comments/views";
@@ -503,6 +503,8 @@ export const graphqlCommentQueryTypeDefs = gql`
     draftComments: CommentsDraftCommentsInput
   }
   
+  input CommentWhereInput ${ getFilterableGraphQLFields(schema) }
+  
   input MultiCommentInput {
     terms: JSON
     resolverArgs: JSON
@@ -524,6 +526,7 @@ export const graphqlCommentQueryTypeDefs = gql`
     comments(
       input: MultiCommentInput @deprecated(reason: "Use the selector field instead"),
       selector: CommentSelector,
+      where: CommentWhereInput,
       limit: Int,
       offset: Int,
       enableTotal: Boolean

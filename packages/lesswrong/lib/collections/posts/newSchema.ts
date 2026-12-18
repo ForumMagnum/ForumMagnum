@@ -329,6 +329,7 @@ const schema = {
       outputType: "String!",
       inputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["admins"],
       canUpdate: ["admins"],
       slugCallbackOptions: {
@@ -352,6 +353,7 @@ const schema = {
       outputType: "Date!",
       inputType: "Date",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["admins"],
       canCreate: ["admins"],
       onCreate: ({ document: post, currentUser }) => {
@@ -678,6 +680,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: [documentIsNotDeleted],
+      filterable: true,
       canUpdate: ["admins"],
       canCreate: ["admins"],
       validation: {
@@ -2284,6 +2287,7 @@ const schema = {
       outputType: "[String!]!",
       inputType: "[String!]",
       canRead: ['guests'],
+      filterable: true,
       canUpdate: ["members", "sunshineRegiment", "admins"],
       canCreate: ["members"],
       validation: {
@@ -4112,6 +4116,7 @@ const schema = {
       outputType: "Boolean!",
       inputType: "Boolean",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["alignmentForum"],
       canCreate: ["alignmentForum"],
       validation: {

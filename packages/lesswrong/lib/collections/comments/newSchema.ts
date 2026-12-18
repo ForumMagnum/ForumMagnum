@@ -114,6 +114,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["members"],
       validation: {
         optional: true,
@@ -136,6 +137,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["members"],
       validation: {
         optional: true,
@@ -157,6 +159,7 @@ const schema = {
     graphql: {
       outputType: "Date!",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["admins"],
       onCreate: () => new Date(),
       validation: {
@@ -215,6 +218,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["members"],
       canUpdate: ["admins"],
       validation: {
@@ -237,6 +241,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["members"],
       canUpdate: ["admins"],
       validation: {
@@ -279,6 +284,7 @@ const schema = {
       outputType: "String!",
       inputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["sunshineRegiment", "admins"],
       validation: {
         optional: true,
@@ -1196,6 +1202,7 @@ const schema = {
       outputType: "Boolean!",
       inputType: "Boolean",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["alignmentForum", "admins"],
       canCreate: ["alignmentForum", "admins"],
       validation: {

@@ -120,3 +120,33 @@ export function getUpdatableGraphQLFieldsWithoutBraces(schema: SchemaType<Collec
   }
   return convertToGraphQL(fieldDescriptions, padding);
 }
+
+const filterInputTypes: Record<string, string> = {
+  'VARCHAR': 'StringFilterInput',
+  'TEXT': 'StringFilterInput',
+  'VARCHAR[]': 'StringArrayFilterInput',
+  'TEXT[]': 'StringArrayFilterInput',
+  'INTEGER': 'IntFilterInput',
+  'DOUBLE PRECISION': 'FloatFilterInput',
+  'TIMESTAMPTZ': 'DateFilterInput',
+  'BOOL': 'Boolean',
+};
+
+function getFilterInputType(fieldName: string, { database, graphql }: CollectionFieldSpecification<CollectionNameString>) {
+  const filterInputType = database && filterInputTypes[database.type.replace(/\(\d+\)/, '')];
+  if (!filterInputType || graphql?.resolver) {
+    throw new Error(`${fieldName} can't be filterable: it has to be a database column of a supported type, without a resolver`);
+  }
+  return filterInputType;
+}
+
+export function getFilterableGraphQLFields(schema: SchemaType<CollectionNameString>, padding = '    ') {
+  const fieldDescriptions = Object.entries(schema)
+    .filter(([_fieldName, fieldSpec]) => fieldSpec.graphql?.filterable)
+    .map(([fieldName, fieldSpec]) => ({
+      name: fieldName,
+      type: getFilterInputType(fieldName, fieldSpec),
+    }));
+
+  return `{\n${convertToGraphQL(fieldDescriptions, padding)}\n}`;
+}
