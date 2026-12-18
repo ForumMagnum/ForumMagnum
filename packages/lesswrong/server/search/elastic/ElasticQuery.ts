@@ -12,7 +12,8 @@ import {
   indexToCollectionName,
   collectionNameToConfig,
 } from "./ElasticConfig";
-import { parseQuery, QueryToken } from "./parseQuery";
+import { contentTokens, parseQuery, QueryToken } from "./parseQuery";
+import { matchText, readSearch } from "./ElasticSearchReading";
 import { searchOriginDate } from "@/lib/instanceSettings";
 import { SearchIndexCollectionName } from "../../../lib/search/searchUtil";
 
@@ -216,7 +217,7 @@ class ElasticQuery {
       filtersByField[filter.field].push(filter);
     }
 
-    const terms = [...(this.config.filters ?? [])];
+    const terms = [...(this.config.filters ?? []), ...this.compileFiltersUnlessTitleMatches()];
 
     for (const filterField in filtersByField) {
       const filters = filtersByField[filterField];
@@ -263,6 +264,18 @@ class ElasticQuery {
     }
 
     return terms.length ? terms : undefined;
+  }
+
+  private compileFiltersUnlessTitleMatches(): QueryDslQueryContainer[] {
+    const {title, filtersUnlessTitleMatches = []} = this.config;
+    const search = matchText(readSearch(this.queryData.search));
+    if (!title || contentTokens(search).length < 2) {
+      return filtersUnlessTitleMatches;
+    }
+    const titleMatch: QueryDslQueryContainer = {match: {[title]: {query: search, operator: "and"}}};
+    return filtersUnlessTitleMatches.map((filter) => ({
+      bool: {should: [filter, titleMatch], minimum_should_match: 1},
+    }));
   }
 
   private getDefaultQuery(

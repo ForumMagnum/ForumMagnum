@@ -59,6 +59,11 @@ export type IndexConfig = {
    */
   filters?: QueryDslQueryContainer[],
   /**
+   * Filters that an entry passes anyway when its title contains every word of
+   * a search of two or more words.
+   */
+  filtersUnlessTitleMatches?: QueryDslQueryContainer[],
+  /**
    * Mappings define the schema of the table. In general, elasticsearch infers the
    * type of data when it is inserted so we do not need to keep a complete schema
    * here with all the fields listed (see the serach export queries in the repos for
@@ -250,8 +255,10 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       {term: {authorIsUnreviewed: false}},
       {term: {unlisted: false}},
       {term: {status: postStatuses.STATUS_APPROVED}},
-      {range: {baseScore: {gte: 0}}},
       {bool: {should: [], must_not: [{term: {shortform: true}}]}},
+    ],
+    filtersUnlessTitleMatches: [
+      {range: {baseScore: {gte: 0}}},
     ],
     mappings: {
       coauthorIds: keywordMapping,
