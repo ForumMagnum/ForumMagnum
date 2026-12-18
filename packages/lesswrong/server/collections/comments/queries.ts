@@ -503,7 +503,7 @@ export const graphqlCommentQueryTypeDefs = gql`
     draftComments: CommentsDraftCommentsInput
   }
   
-  input CommentWhereInput ${ getFilterableGraphQLFields(schema) }
+  input CommentWhereInput ${ getFilterableGraphQLFields("Comments") }
   
   input MultiCommentInput {
     terms: JSON

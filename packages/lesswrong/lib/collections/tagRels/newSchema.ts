@@ -26,7 +26,7 @@ const schema = {
     graphql: {
       outputType: "Tag",
       canRead: ["guests"],
-      filterable: { collection: "Tags", localField: "tagId", foreignField: "_id" },
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Tags", fieldName: "tagId" }),
     },
   },

@@ -132,7 +132,7 @@ export const graphqlTagQueryTypeDefs = gql`
     pingbackWikiPages: TagsPingbackWikiPagesInput
   }
   
-  input TagWhereInput ${ getFilterableGraphQLFields(schema) }
+  input TagWhereInput ${ getFilterableGraphQLFields("Tags") }
   
   input MultiTagInput {
     terms: JSON

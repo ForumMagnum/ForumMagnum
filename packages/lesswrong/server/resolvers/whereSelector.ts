@@ -2,6 +2,7 @@ import { mergeWithDefaultViewSelector } from "@/lib/utils/viewUtils";
 import { allViews } from "@/lib/views/allViews";
 import type { CollectionViewSet } from "@/lib/views/collectionViewSet";
 import SelectQuery from "@/server/sql/SelectQuery";
+import { getFilterableRelation, type FilterableRelation } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { throwError } from "@/server/vulcan-lib/errors";
 
 export type WhereInput = Record<string, unknown>;
@@ -54,9 +55,9 @@ async function getFieldConditions(
   if (!isWhereInput(filter)) {
     throwError({ id: `where.${fieldName} can't be null`, noSentryCapture: true });
   }
-  const filterable = context[collectionName].schema[fieldName].graphql?.filterable;
-  if (typeof filterable === "object") {
-    return [await getRelationCondition(filterable, filter, context)];
+  const relation = getFilterableRelation(collectionName, fieldName);
+  if (relation) {
+    return [await getRelationCondition(relation, filter, context)];
   }
   return Object.entries(filter).map(([operator, operand]) => getCondition(fieldName, operator, operand));
 }

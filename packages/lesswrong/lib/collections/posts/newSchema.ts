@@ -692,7 +692,7 @@ const schema = {
     graphql: {
       outputType: "User",
       canRead: [documentIsNotDeleted],
-      filterable: { collection: "Users", localField: "userId", foreignField: "_id" },
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Users", fieldName: "userId" }),
     },
   },
@@ -1617,7 +1617,7 @@ const schema = {
     graphql: {
       outputType: "[TagRel!]!",
       canRead: ["guests"],
-      filterable: { collection: "TagRels", localField: "_id", foreignField: "postId" },
+      filterable: { foreignCollectionName: "TagRels", foreignFieldName: "postId" },
       resolver: async (post, args, context) => {
         const { currentUser, TagRels } = context;
         const tagRels = await getWithLoader(context, TagRels, "tagRelsByPost", { postId: post._id }, "postId", post._id);

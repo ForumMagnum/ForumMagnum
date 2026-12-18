@@ -105,7 +105,7 @@ export const graphqlUserQueryTypeDefs = gql`
     usersTopKarma: EmptyViewInput
   }
   
-  input UserWhereInput ${ getFilterableGraphQLFields(schema) }
+  input UserWhereInput ${ getFilterableGraphQLFields("Users") }
   
   input MultiUserInput {
     terms: JSON

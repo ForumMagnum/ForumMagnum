@@ -31,7 +31,7 @@ export const graphqlTagRelQueryTypeDefs = gql`
     tagsOnPost: TagRelsTagsOnPostInput
   }
   
-  input TagRelWhereInput ${ getFilterableGraphQLFields(schema) }
+  input TagRelWhereInput ${ getFilterableGraphQLFields("TagRels") }
   
   input MultiTagRelInput {
     terms: JSON

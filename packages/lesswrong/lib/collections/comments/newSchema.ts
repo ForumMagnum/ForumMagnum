@@ -125,7 +125,7 @@ const schema = {
     graphql: {
       outputType: "Comment",
       canRead: ["guests"],
-      filterable: { collection: "Comments", localField: "parentCommentId", foreignField: "_id" },
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Comments", fieldName: "parentCommentId" }),
     },
   },
@@ -149,7 +149,7 @@ const schema = {
     graphql: {
       outputType: "Comment",
       canRead: ["guests"],
-      filterable: { collection: "Comments", localField: "topLevelCommentId", foreignField: "_id" },
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Comments", fieldName: "topLevelCommentId" }),
     },
   },
@@ -232,7 +232,7 @@ const schema = {
     graphql: {
       outputType: "Post",
       canRead: ["guests"],
-      filterable: { collection: "Posts", localField: "postId", foreignField: "_id" },
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Posts", fieldName: "postId" }),
     },
   },
@@ -256,7 +256,7 @@ const schema = {
     graphql: {
       outputType: "Tag",
       canRead: ["guests"],
-      filterable: { collection: "Tags", localField: "tagId", foreignField: "_id" },
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Tags", fieldName: "tagId" }),
     },
   },
@@ -299,7 +299,7 @@ const schema = {
     graphql: {
       outputType: "User",
       canRead: ["guests"],
-      filterable: { collection: "Users", localField: "userId", foreignField: "_id" },
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Users", fieldName: "userId" }),
     },
   },

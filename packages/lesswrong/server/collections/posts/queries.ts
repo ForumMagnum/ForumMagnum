@@ -1577,7 +1577,7 @@ export const graphqlPostQueryTypeDefs = gql`
     currentOpenThread: PostsCurrentOpenThreadInput
   }
   
-  input PostWhereInput ${ getFilterableGraphQLFields(schema) }
+  input PostWhereInput ${ getFilterableGraphQLFields("Posts") }
   
   input MultiPostInput {
     terms: JSON

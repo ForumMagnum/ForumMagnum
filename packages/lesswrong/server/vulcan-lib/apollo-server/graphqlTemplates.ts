@@ -1,5 +1,7 @@
 import type { SchemaGraphQLFieldDescription, SchemaGraphQLFieldArgument } from './initGraphQL';
 import { collectionNameToTypeName } from '@/lib/generated/collectionTypeNames';
+import { getSchema } from '@/lib/schema/allSchemas';
+import { isIdResolverSingle } from '@/lib/utils/schemaUtils';
 
 // version that does not make any fields required
 const fieldTemplate = ({ name, type, args, directive, description, required }: SchemaGraphQLFieldDescription, indentation = '') =>
@@ -133,24 +135,51 @@ const filterInputTypes: Record<string, string> = {
   'BOOL': 'Boolean',
 };
 
-function getFilterInputType(fieldName: string, { database, graphql }: CollectionFieldSpecification<CollectionNameString>) {
-  const filterable = graphql?.filterable;
-  if (typeof filterable === 'object') {
-    return `${collectionNameToTypeName[filterable.collection]}WhereInput`;
+export interface FilterableRelation {
+  collection: CollectionNameString,
+  localField: string,
+  foreignField: string,
+}
+
+function getReferenceRelation(collectionName: CollectionNameString, fieldName: string, { foreignCollectionName, foreignFieldName }: FilterableReference): FilterableRelation {
+  if (getSchema(foreignCollectionName)[foreignFieldName]?.database?.foreignKey !== collectionName) {
+    throw new Error(`${collectionName}.${fieldName} can't be filterable: ${foreignCollectionName}.${foreignFieldName} isn't a foreign key to ${collectionName}`);
+  }
+  return { collection: foreignCollectionName, localField: '_id', foreignField: foreignFieldName };
+}
+
+export function getFilterableRelation(collectionName: CollectionNameString, fieldName: string): FilterableRelation | undefined {
+  const { graphql } = getSchema(collectionName)[fieldName];
+  if (!graphql?.resolver) {
+    return undefined;
+  }
+  if (typeof graphql.filterable === 'object') {
+    return getReferenceRelation(collectionName, fieldName, graphql.filterable);
+  }
+  if (isIdResolverSingle(graphql.resolver)) {
+    return { collection: graphql.resolver.foreignCollectionName, localField: graphql.resolver.fieldName, foreignField: '_id' };
+  }
+  throw new Error(`${collectionName}.${fieldName} can't be filterable: its resolver has to come from generateIdResolverSingle, or it has to name the field that refers to ${collectionName}`);
+}
+
+function getFilterInputType(collectionName: CollectionNameString, fieldName: string, { database }: CollectionFieldSpecification<CollectionNameString>) {
+  const relation = getFilterableRelation(collectionName, fieldName);
+  if (relation) {
+    return `${collectionNameToTypeName[relation.collection]}WhereInput`;
   }
   const filterInputType = database && filterInputTypes[database.type.replace(/\(\d+\)/, '')];
-  if (!filterInputType || graphql?.resolver) {
-    throw new Error(`${fieldName} can't be filterable: it has to be a database column of a supported type, without a resolver`);
+  if (!filterInputType) {
+    throw new Error(`${collectionName}.${fieldName} can't be filterable: it has to be a database column of a supported type`);
   }
   return filterInputType;
 }
 
-export function getFilterableGraphQLFields(schema: SchemaType<CollectionNameString>, padding = '    ') {
-  const fieldDescriptions = Object.entries(schema)
+export function getFilterableGraphQLFields(collectionName: CollectionNameString, padding = '    ') {
+  const fieldDescriptions = Object.entries(getSchema(collectionName))
     .filter(([_fieldName, fieldSpec]) => fieldSpec.graphql?.filterable)
     .map(([fieldName, fieldSpec]) => ({
       name: fieldName,
-      type: getFilterInputType(fieldName, fieldSpec),
+      type: getFilterInputType(collectionName, fieldName, fieldSpec),
     }));
 
   return `{\n${convertToGraphQL(fieldDescriptions, padding)}\n}`;
