@@ -43,6 +43,12 @@ type TimeDecayExprProps = {
   overrideActivityFactor?: number
 }
 
+export const FRONTPAGE_STARTING_AGE_HOURS_OPTIONS = [1, 3, 6, 12] as const;
+export type FrontpageStartingAgeHours = typeof FRONTPAGE_STARTING_AGE_HOURS_OPTIONS[number];
+
+export const isFrontpageStartingAgeHoursOption = (hours: number): hours is FrontpageStartingAgeHours =>
+  FRONTPAGE_STARTING_AGE_HOURS_OPTIONS.some(option => option === hours);
+
 export interface TimeDecayParams {
   ageOffsetHours: number
   exponent: number

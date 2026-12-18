@@ -1963,6 +1963,7 @@ interface DbUser extends DbObject {
   frontpageFilterSettings: any | null
   frontpagePostCount: number
   frontpageSelectedTab: string | null
+  frontpageStartingAgeHours: number | null
   fullName: string | null
   generateJargonForDrafts: boolean
   generateJargonForPublishedPosts: boolean

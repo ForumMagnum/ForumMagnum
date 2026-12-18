@@ -39,6 +39,7 @@ const FIELD_TO_TAB: Record<string, SettingsTabId> = {
   commentSorting: 'preferences',
   sortDraftsBy: 'preferences',
   hideFrontpageMap: 'preferences',
+  frontpageStartingAgeHours: 'preferences',
   hideFrontpageBook2020Ad: 'preferences',
   noKibitz: 'preferences',
   showHideKarmaOption: 'preferences',

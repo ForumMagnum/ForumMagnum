@@ -345,7 +345,7 @@ export function getFilteredScoreFormula(filterSettings: FilterSettings, terms: P
       }},
     })),
     timeDecay: useSlowerFrontpage ? getFrontpageTimeDecayParams({
-      startingAgeHours: terms.algoStartingAgeHours,
+      startingAgeHours: terms.algoStartingAgeHours ?? context.currentUser?.frontpageStartingAgeHours ?? undefined,
       decayFactorSlowest: terms.algoDecayFactorSlowest,
       decayFactorFastest: terms.algoDecayFactorFastest,
       activityHalfLifeHours: terms.algoActivityHalfLifeHours,

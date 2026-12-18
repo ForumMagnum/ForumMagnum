@@ -2737,6 +2737,19 @@ const schema = {
       },
     },
   },
+  frontpageStartingAgeHours: {
+    database: {
+      type: "DOUBLE PRECISION",
+    },
+    graphql: {
+      outputType: "Float",
+      canRead: [userOwns, "admins"],
+      canUpdate: [userOwns, "admins"],
+      validation: {
+        optional: true,
+      },
+    },
+  },
   hideFrontpageMap: {
     database: {
       type: "BOOL",

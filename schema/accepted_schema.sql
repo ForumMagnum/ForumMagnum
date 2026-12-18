@@ -3553,6 +3553,7 @@ CREATE TABLE "Users" (
   "nearbyEventsNotificationsMongoLocation" JSONB,
   "nearbyEventsNotificationsRadius" DOUBLE PRECISION,
   "nearbyPeopleNotificationThreshold" DOUBLE PRECISION,
+  "frontpageStartingAgeHours" DOUBLE PRECISION,
   "hideFrontpageMap" BOOL,
   "hideTaggingProgressBar" BOOL,
   "hideFrontpageBookAd" BOOL,

@@ -1,6 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useRef } from 'react';
-import { hasEventsSetting, isEAForum } from '@/lib/instanceSettings';
+import { defaultStartingAgeHours, hasEventsSetting, isEAForum } from '@/lib/instanceSettings';
+import { FRONTPAGE_STARTING_AGE_HOURS_OPTIONS, isFrontpageStartingAgeHoursOption, type FrontpageStartingAgeHours } from '@/lib/scoring';
 import { getCommentViewOptions } from '@/lib/commentViewOptions';
 import { LocationFormComponent } from '@/components/form-components/LocationFormComponent';
 import { userIsAdminOrMod, userIsMemberOf } from '@/lib/vulcan-users/permissions';
@@ -16,6 +17,32 @@ const SORT_DRAFTS_BY_OPTIONS = [
   { value: "modifiedAt", label: "Last Modified" },
 ];
 
+interface StartingAgeHoursOptionText {
+  label: string;
+  outranksPostsOlderThan: string;
+}
+
+const STARTING_AGE_HOURS_OPTION_TEXT: Record<FrontpageStartingAgeHours, StartingAgeHoursOptionText> = {
+  1: { label: "Strong · 1h", outranksPostsOlderThan: "17 hours" },
+  3: { label: "Moderate · 3h", outranksPostsOlderThan: "40 hours" },
+  6: { label: "Mild · 6h · default until Dec 2026", outranksPostsOlderThan: "3 days" },
+  12: { label: "Weak · 12h", outranksPostsOlderThan: "6 days" },
+};
+
+const STARTING_AGE_HOURS_SELECT_OPTIONS = FRONTPAGE_STARTING_AGE_HOURS_OPTIONS.map((hours) => {
+  const { label } = STARTING_AGE_HOURS_OPTION_TEXT[hours];
+  const defaultSuffix = hours === defaultStartingAgeHours ? " · default" : "";
+  return { value: hours, label: `${label}${defaultSuffix}` };
+});
+
+function getStartingAgeHoursDescription(hours: number) {
+  if (!isFrontpageStartingAgeHoursOption(hours)) {
+    throw new Error(`No settings option for a frontpage starting age of ${hours} hours`);
+  }
+  const { outranksPostsOlderThan } = STARTING_AGE_HOURS_OPTION_TEXT[hours];
+  return `How much Latest Posts favors posts in their first few hours. If you visit daily, a new 5-karma post starts above 100-karma posts older than ~${outranksPostsOlderThan}.`;
+}
+
 const PreferencesSettingsTab = ({
   settings,
   updateSettings,
@@ -25,6 +52,7 @@ const PreferencesSettingsTab = ({
   fieldWrapperClass,
 }: SettingsTabProps) => {
   const { isAF, isLW, forumType } = useForumType();
+  const startingAgeHours = settings.frontpageStartingAgeHours ?? defaultStartingAgeHours;
   // googleLocation has a companion plain-string field ("location") that
   // LocationFormComponent sets through form.setFieldValue just before it
   // calls handleChange; stash it so both fields save in one mutation.
@@ -118,6 +146,19 @@ const PreferencesSettingsTab = ({
       </SettingsSection>
 
       <SettingsSection title="Frontpage">
+        {isLW && (
+          <SettingsSelectRow
+            value={startingAgeHours}
+            onChange={(value) => {
+              const hours = Number(value);
+              void updateSettings({ frontpageStartingAgeHours: hours === defaultStartingAgeHours ? null : hours });
+            }}
+            options={STARTING_AGE_HOURS_SELECT_OPTIONS}
+            label="Boost for new posts"
+            description={getStartingAgeHoursDescription(startingAgeHours)}
+          />
+        )}
+
         {isLW && (
           <SettingsToggleRow
             value={settings.hideFrontpageMap}
