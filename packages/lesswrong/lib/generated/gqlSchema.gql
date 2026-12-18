@@ -696,8 +696,22 @@ type SearchResults {
 extend type Query {
   """
   Search public content. Each ID list matches any of its values. Dates are inclusive.
+  Each ranking returns up to 100 results per page within the first 300. The final page can be shorter.
+  For example, get the second page of 50 vector results with
+  { search(query: "decision theory", types: [Posts, Comments], limit: 50, offset: 50) { vector { rank post { pageUrl } comment { pageUrl } } } }
   """
-  search(query: String!, types: [SearchType!]! = [Posts, Comments, Tags, Users, Sequences], authorIds: [String!], tagIds: [String!], publishedAfter: Date, publishedBefore: Date, limit: Int! = 10, offset: Int! = 0): SearchResults
+  search(
+    query: String!
+    types: [SearchType!]! = [Posts, Comments, Tags, Users, Sequences]
+    authorIds: [String!]
+    tagIds: [String!]
+    publishedAfter: Date
+    publishedBefore: Date
+    """Number of results requested per ranking (1–100, default 10)."""
+    limit: Int! = 10
+    """Number of visible results to skip in each ranking (0–299)."""
+    offset: Int! = 0
+  ): SearchResults
 }
 
 extend type Query {

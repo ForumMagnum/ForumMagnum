@@ -89,8 +89,11 @@ This query finds posts and wiki pages together and requests just enough to cite 
 Omit types to include Comments, Users and Sequences too. Filter with authorIds,
 tagIds, publishedAfter or publishedBefore (e.g. "2020-01-01T00:00:00.000Z").
 For Comments, tagIds includes both replies on tagged posts and discussion
-on the wiki page itself. Request 1–20 results at a time with limit and a
-zero-based offset within the first 50. Visibility checks can shorten a page.
+on the wiki page itself.
+
+Each ranking supports limit (1–100, default 10) and a zero-based offset
+(0–299, default 0). Only the first 300 results per ranking are available.
+The final page can be shorter, including after visibility checks.
 
 Search returns a limited set of public fields. When an author is hidden or
 their account was deleted, userId, author and user are null. Search omits
@@ -107,6 +110,13 @@ keyword still works.
         combined { ...Citation }
     } }
     fragment Citation on SearchHit { rank snippet post { pageUrl } comment { pageUrl } }
+
+To get the second page of 50 vector results, skip the first 50. Ranks start
+at 51 on this page.
+
+    { search(query: "decision theory", types: [Posts, Comments], limit: 50, offset: 50) {
+        vector { rank post { pageUrl } comment { pageUrl } }
+    } }
 
 To read a result, select contents { markdown } inside post or comment, or
 use the existing post(selector: { _id: "..." }) { result { contents { markdown } } }

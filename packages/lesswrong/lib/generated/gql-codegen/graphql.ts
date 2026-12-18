@@ -10024,7 +10024,12 @@ export type Query = {
   reviewWinners: Maybe<MultiReviewWinnerOutput>;
   revision: Maybe<SingleRevisionOutput>;
   revisions: Maybe<MultiRevisionOutput>;
-  /** Search public content. Each ID list matches any of its values. Dates are inclusive. */
+  /**
+   * Search public content. Each ID list matches any of its values. Dates are inclusive.
+   * Each ranking returns up to 100 results per page within the first 300. The final page can be shorter.
+   * For example, get the second page of 50 vector results with
+   * { search(query: "decision theory", types: [Posts, Comments], limit: 50, offset: 50) { vector { rank post { pageUrl } comment { pageUrl } } } }
+   */
   search: Maybe<SearchResults>;
   sequence: Maybe<SingleSequenceOutput>;
   sequences: Maybe<MultiSequenceOutput>;

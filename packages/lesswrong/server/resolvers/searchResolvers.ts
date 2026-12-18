@@ -7,7 +7,7 @@ import { embeddingChunks, embedSearchQuery } from "@/server/contentEmbeddings";
 import { indexToCollectionName } from "@/server/search/elastic/ElasticConfig";
 import { contentTokens } from "@/server/search/elastic/parseQuery";
 import { getSearchService } from "@/server/search/searchRequest";
-import { publicHtml, publicResults, type PublicResult } from "@/server/search/publicSearchResults";
+import { publicHtml, publicResultBatches, type PublicResult } from "@/server/search/publicSearchResults";
 
 export const searchTypeDefs = gql`
   enum SearchType { Posts Comments Tags Users Sequences }
@@ -66,7 +66,12 @@ export const searchTypeDefs = gql`
   }
 
   extend type Query {
-    """Search public content. Each ID list matches any of its values. Dates are inclusive."""
+    """
+    Search public content. Each ID list matches any of its values. Dates are inclusive.
+    Each ranking returns up to 100 results per page within the first 300. The final page can be shorter.
+    For example, get the second page of 50 vector results with
+    { search(query: "decision theory", types: [Posts, Comments], limit: 50, offset: 50) { vector { rank post { pageUrl } comment { pageUrl } } } }
+    """
     search(
       query: String!
       types: [SearchType!]! = [Posts, Comments, Tags, Users, Sequences]
@@ -74,7 +79,9 @@ export const searchTypeDefs = gql`
       tagIds: [String!]
       publishedAfter: Date
       publishedBefore: Date
+      """Number of results requested per ranking (1–100, default 10)."""
       limit: Int! = 10
+      """Number of visible results to skip in each ranking (0–299)."""
       offset: Int! = 0
     ): SearchResults
   }
@@ -91,14 +98,14 @@ interface SearchArgs {
   offset: number
 }
 
-const depth = 50;
+const depth = 300;
 
 async function keywordResults({query, types}: SearchArgs, filters: SearchFilterParams, context: ResolverContext) {
   const {hits} = await getSearchService().runUnifiedQuery({
     indexName: types.join(",").toLowerCase(),
     params: {query, ...filters, hitsPerPage: depth},
   }, {idsOnly: true});
-  return publicResults(hits.map(hit => ({
+  return publicResultBatches(hits.map(hit => ({
     collection: indexToCollectionName(hit._index), id: hit._id,
   })), filters, context);
 }
@@ -112,7 +119,7 @@ async function vectorResults({query, types}: SearchArgs, filters: SearchFilterPa
   const {embeddings, model} = await embedSearchQuery(query)
     .catch(cause => { throw new Error("Vector search unavailable", {cause}); });
   const matches = await context.repos.contentEmbeddings.nearest({types: documentTypes, filters}, model, embeddings, depth);
-  return publicResults(matches.map(({documentRef, revisionId, chunk}) => {
+  return publicResultBatches(matches.map(({documentRef, revisionId, chunk}) => {
     const [kind, id] = documentRef.split(":");
     if (kind !== "post" && kind !== "comment") throw new Error("Invalid search document reference");
     return {collection: kind === "post" ? "Posts" : "Comments", id, revisionId, chunk};
@@ -150,19 +157,33 @@ function rankedHit({offset, query}: SearchArgs, context: ResolverContext, hit: P
   return {...hit, rank: offset + index + 1, snippet: once(snippet.bind(null, hit, query, context))};
 }
 
-async function page(
-  args: SearchArgs, context: ResolverContext, rankings: Array<() => Promise<PublicResult[]>>,
-) {
-  const lists = await Promise.all(rankings.map(getResults => getResults()));
+type ResultBatch = () => Promise<PublicResult[]>;
+type Ranking = () => Promise<ResultBatch[]>;
+
+async function loadRanking(end: number, getBatches: Ranking) {
+  const batches = await getBatches();
+  if (end === depth) return (await Promise.all(batches.map(load => load()))).flat();
+  const results: PublicResult[] = [];
+  for (const load of batches) {
+    results.push(...await load());
+    if (results.length >= end) break;
+  }
+  return results;
+}
+
+async function page(args: SearchArgs, context: ResolverContext, rankings: Ranking[]) {
+  const end = Math.min(args.offset + args.limit, depth);
+  const required = rankings.length === 1 ? end : depth;
+  const lists = await Promise.all(rankings.map(loadRanking.bind(null, required)));
   const results = lists.length === 1 ? lists[0] : combineRanks(lists);
-  return results.slice(args.offset, args.offset + args.limit).map(rankedHit.bind(null, args, context));
+  return results.slice(args.offset, end).map(rankedHit.bind(null, args, context));
 }
 
 export const searchQueries = {
   search(_: void, args: SearchArgs, context: ResolverContext) {
     const {query, types, authorIds, tagIds, publishedAfter, publishedBefore, limit, offset} = args;
     if (!query.trim() || query.length > 1000) throw new Error("Expected 1–1000 characters of search text");
-    if (limit < 1 || limit > 20 || offset < 0 || offset + limit > depth) throw new Error("Request 1–20 of the first 50 results");
+    if (limit < 1 || limit > 100 || offset < 0 || offset >= depth) throw new Error("Expected limit 1–100 and offset 0–299");
     if (!types.length || types.length !== new Set(types).size) throw new Error("Expected distinct search types");
     const filters = searchFilterParamsSchema.parse({
       authorIds: authorIds?.length ? authorIds : undefined,

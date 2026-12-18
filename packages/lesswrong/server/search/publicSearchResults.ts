@@ -1,3 +1,5 @@
+import chunk from "lodash/chunk";
+import once from "lodash/once";
 import commentSchema from "@/lib/collections/comments/newSchema";
 import postSchema from "@/lib/collections/posts/newSchema";
 import revisionSchema from "@/lib/collections/revisions/newSchema";
@@ -77,7 +79,11 @@ async function publicResult(
   }
 }
 
-export async function publicResults(candidates: Candidate[], filters: SearchFilterParams, context: ResolverContext) {
+async function loadBatch(resolve: (hit: Candidate) => Promise<PublicResult | null>, batch: Candidate[]) {
+  return filterNonnull(await Promise.all(batch.map(resolve)));
+}
+
+export async function publicResultBatches(candidates: Candidate[], filters: SearchFilterParams, context: ResolverContext) {
   const ids = {
     postIds: candidates.filter(hit => hit.collection === "Posts").map(hit => hit.id),
     commentIds: candidates.filter(hit => hit.collection === "Comments").map(hit => hit.id),
@@ -90,7 +96,11 @@ export async function publicResults(candidates: Candidate[], filters: SearchFilt
       : null,
   ]);
   const resolve = publicResult.bind(null, context, filters, metadataByDocumentRef, matchingSequences);
-  return filterNonnull(await Promise.all(candidates.map(resolve)));
+  const batches = [];
+  for (const batch of chunk(candidates, 50)) {
+    batches.push(once(loadBatch.bind(null, resolve, batch)));
+  }
+  return batches;
 }
 
 async function postContents(post: Partial<Pick<DbPost, "_id" | "contents_latest">>, _: unknown, context: ResolverContext) {
