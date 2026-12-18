@@ -1408,6 +1408,64 @@ extend type Mutation {
   recordModerationTemplatesUsed(templateIds: [String!]!, documentId: String!, collectionName: ContentCollectionName!): Boolean!
 }
 
+enum SearchType {
+  Posts
+  Comments
+  Tags
+  Users
+  Sequences
+}
+
+enum SearchTagMatch {
+  any
+  all
+}
+
+enum SearchEvents {
+  include
+  exclude
+  only
+}
+
+union SearchResult = Post | Comment | Tag | User | Sequence
+
+type SearchPage {
+  results: [SearchResult!]!
+  """
+  Pass this as page with the same limit until nextPage is null. A page can be empty if all its hits were removed or are inaccessible.
+  """
+  nextPage: Int
+}
+
+extend type Query {
+  """
+  Keyword search in relevance order. Pages are zero-based, within the first 10,000 indexed hits.
+  """
+  search(
+    query: String!
+    types: [SearchType!]! = [Posts, Comments, Tags, Users, Sequences]
+    """Restrict to these document IDs (up to 1,000)."""
+    ids: [String!]
+    """
+    Up to 50 author IDs. Matches their profiles, posts (including coauthored posts), comments and sequences they created or contributed to.
+    """
+    authorIds: [String!]
+    """
+    Match up to 50 tags. Comments use the parent post's tags or the wiki page being discussed.
+    """
+    tagIds: [String!]
+    tagMatch: SearchTagMatch! = any
+    events: SearchEvents! = include
+    """
+    Filter postedAt for posts and comments, createdAt otherwise. Start inclusive, end exclusive.
+    """
+    date: DateRangeInput
+    """Number of indexed hits per page, from 1 to 100."""
+    limit: Int! = 10
+    page: Int! = 0
+  ): SearchPage
+}
+
 type RejectionReview {
   post: Post
   comment: Comment

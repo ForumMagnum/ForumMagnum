@@ -82,6 +82,7 @@ interface Query {
   supermodQueueSnapshotTime: Date;
   supermodQueueUsers: MultiUserOutput;
   moderationTemplateUsageCounts: Array<ModerationTemplateUsageCount>;
+  search: SearchPage | null;
   rejectionReview: RejectionReview;
   currentSpotlight: Spotlight | null;
   RssPostChanges: RssPostChangeInfo;
@@ -1372,6 +1373,11 @@ interface CompleteUserModerationResult {
   rejectedPosts: Array<Post>;
   rejectedComments: Array<Comment>;
   message: Message | null;
+}
+
+interface SearchPage {
+  results: Array<SearchResult>;
+  nextPage: number | null;
 }
 
 interface RejectionReview {
@@ -9852,6 +9858,7 @@ interface GraphQLTypeMap {
   ModerationMessageInput: ModerationMessageInput;
   CompleteUserModerationInput: CompleteUserModerationInput;
   CompleteUserModerationResult: CompleteUserModerationResult;
+  SearchPage: SearchPage;
   RejectionReview: RejectionReview;
   ToggleBookmarkInput: ToggleBookmarkInput;
   SetIsBookmarkedInput: SetIsBookmarkedInput;

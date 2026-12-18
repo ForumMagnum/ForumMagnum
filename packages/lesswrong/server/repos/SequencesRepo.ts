@@ -56,6 +56,18 @@ class SequencesRepo extends AbstractRepo<"Sequences"> {
     `;
   }
 
+  async getSearchIdsByAuthor(sequenceIds: string[], authorIds: string[]): Promise<Set<string>> {
+    const matches = await this.getRawDb().any<{_id: string}>(`
+      -- SequencesRepo.getSearchIdsByAuthor
+      SELECT _id FROM (
+        ${this.getSearchDocumentQuery()}
+        WHERE s._id = ANY($(sequenceIds)::text[])
+      ) seq
+      WHERE seq."userId" = ANY($(authorIds)::text[]) OR seq."collectedAuthorIds"::text[] && $(authorIds)::text[]
+    `, {sequenceIds, authorIds});
+    return new Set(matches.map(row => row._id));
+  }
+
   getSearchDocumentById(id: string): Promise<SearchSequence | null> {
     return this.getRawDb().oneOrNone(`
       -- SequencesRepo.getSearchDocumentById

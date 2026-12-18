@@ -7,6 +7,7 @@ import { searchFilterParamsSchema } from "./searchFilters";
 import { cachedPromise } from "../utils/asyncUtils";
 
 const maxSearchQueryLength = 1000;
+export const maxSearchResults = 10000;
 
 /**
  * The is the schema of the request sent from the InstantSearch frontend to
@@ -27,7 +28,7 @@ export const querySchema = z.object({
   }),
 });
 
-const unifiedQuerySchema = z.object({
+export const unifiedQuerySchema = z.object({
   indexName: z.string().max(200),
   params: searchFilterParamsSchema.extend({
     query: z.optional(z.string().max(maxSearchQueryLength)),
