@@ -139,6 +139,7 @@ const omittedKindByClass = new Map<string, NarrationOmittedKind>([
   ["viewpoints-preview", "embed"],
   ["calendly-preview", "embed"],
   ["lwartifacts-preview", "embed"],
+  ["callcongress-preview", "embed"],
 ]);
 
 const ZERO_WIDTH_SPACE = String.fromCharCode(0x200b);

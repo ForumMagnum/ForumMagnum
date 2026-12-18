@@ -51,6 +51,7 @@ import {EstimakerNode} from '../embeds/EstimakerEmbed/EstimakerNode';
 import {ViewpointsNode} from '../embeds/ViewpointsEmbed/ViewpointsNode';
 import {CalendlyNode} from '../embeds/CalendlyEmbed/CalendlyNode';
 import {LWArtifactsNode} from '../embeds/LWArtifactsEmbed/LWArtifactsNode';
+import {CallCongressNode} from '../embeds/CallCongressEmbed/CallCongressNode';
 import { SpoilerNode } from '@/components/editor/lexicalPlugins/spoilers/SpoilerNode';
 import { ClaimNode } from '../embeds/ElicitEmbed/ClaimNode';
 import { FootnoteBackLinkNode } from '@/components/editor/lexicalPlugins/footnotes/FootnoteBackLinkNode';
@@ -119,6 +120,7 @@ const PlaygroundNodes: Array<LexicalNodeConfig> = validateLexicalNodes({
   ViewpointsNode,
   CalendlyNode,
   LWArtifactsNode,
+  CallCongressNode,
   FigmaNode,
   MarkNode,
   CollapsibleSectionContainerNode,

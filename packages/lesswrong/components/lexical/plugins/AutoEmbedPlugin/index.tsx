@@ -37,6 +37,8 @@ import {INSERT_ESTIMAKER_COMMAND} from '../../embeds/EstimakerEmbed/EstimakerPlu
 import {INSERT_VIEWPOINTS_COMMAND} from '../../embeds/ViewpointsEmbed/ViewpointsPlugin';
 import {INSERT_CALENDLY_COMMAND} from '../../embeds/CalendlyEmbed/CalendlyPlugin';
 import {INSERT_LWARTIFACTS_COMMAND} from '../../embeds/LWArtifactsEmbed/LWArtifactsPlugin';
+import {INSERT_CALLCONGRESS_COMMAND} from '../../embeds/CallCongressEmbed/CallCongressPlugin';
+import {CALLCONGRESS_EMBED_URL} from '../../embeds/CallCongressEmbed/CallCongressFrame';
 import { YoutubeIcon } from '../../icons/YoutubeIcon';
 // import { XIcon } from '../../icons/XIcon';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -460,6 +462,33 @@ export const LWArtifactsEmbedConfig: PlaygroundEmbedConfig = {
   type: 'lwartifacts',
 };
 
+export const CallCongressEmbedConfig: PlaygroundEmbedConfig = {
+  contentName: 'Call Congress',
+
+  exampleUrl: 'https://callcongress.ai',
+
+  insertNode: (editor: LexicalEditor) => {
+    editor.dispatchCommand(INSERT_CALLCONGRESS_COMMAND, undefined);
+  },
+
+  keywords: ['callcongress', 'call congress', 'congress'],
+
+  parseUrl: (text: string) => {
+    const match = /^https?:\/\/(www\.)?callcongress\.ai(\/\S*)?$/.exec(text);
+
+    if (match != null) {
+      return {
+        id: CALLCONGRESS_EMBED_URL,
+        url: match[0],
+      };
+    }
+
+    return null;
+  },
+
+  type: 'callcongress',
+};
+
 // export const FigmaEmbedConfig: PlaygroundEmbedConfig = {
 //   contentName: 'Figma Document',
 
@@ -507,6 +536,7 @@ export const EmbedConfigs = [
   ViewpointsEmbedConfig,
   CalendlyEmbedConfig,
   LWArtifactsEmbedConfig,
+  CallCongressEmbedConfig,
   // FigmaEmbedConfig,
 ];
 

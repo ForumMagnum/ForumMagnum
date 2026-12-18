@@ -367,7 +367,8 @@ export const sanitize = function(s: string): string {
       'viewpoints.xyz',
       'calendly.com',
       'neuronpedia.org',
-      'lwartifacts.vercel.app'
+      'lwartifacts.vercel.app',
+      'callcongress.ai',
     ],
     allowedSchemesByTag: {
       // Embedded raster images in SVGs; see sanitizeSvgTag
@@ -438,6 +439,7 @@ export const sanitize = function(s: string): string {
         'detailsBlockContent',
         'calendly-preview',
         'lwartifacts-preview',
+        'callcongress-preview',
         'youtube-preview',
         'review-results-table',
         'conditionallyVisibleBlock',

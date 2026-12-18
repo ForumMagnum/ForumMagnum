@@ -13,6 +13,7 @@ import { ReviewResultsTableDisplay, type ReviewResultsEntry } from './ReviewResu
 import { hasCollapsedFootnotes } from '@/lib/betas';
 import { CollapsedFootnotes } from './CollapsedFootnotes';
 import { WrappedStrawPoll } from './WrappedStrawPoll';
+import { CallCongressFrame } from '../lexical/embeds/CallCongressEmbed/CallCongressFrame';
 import { HydratedIframeWidget } from './HydratedIframeWidget';
 import { IframeWidgetLinkedStateContext, createIframeWidgetLinkedStateGroup } from '@/components/lexical/embeds/IframeWidgetEmbed/iframeWidgetLinkedState';
 import { validateUrl } from '@/lib/vulcan-lib/utils';
@@ -612,6 +613,9 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
         result = <WrappedStrawPoll>
           {result}
         </WrappedStrawPoll>
+      }
+      if (classNames.includes("callcongress-preview")) {
+        return <CallCongressFrame />;
       }
       if (classNames.includes("iframe-widget")) {
         const widgetId = attribs['data-iframe-widget-id'];

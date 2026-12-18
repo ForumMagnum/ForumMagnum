@@ -82,7 +82,7 @@ interface UnsqueezableBlock {
 const EMBED_CLASSES = [
   'youtube-preview', 'metaculus-preview', 'manifold-preview', 'neuronpedia-preview',
   'calendly-preview', 'strawpoll-embed', 'metaforecast-preview', 'owid-preview',
-  'estimaker-preview', 'viewpoints-preview', 'lwartifacts-preview', 'thoughtSaverFrameWrapper',
+  'estimaker-preview', 'viewpoints-preview', 'lwartifacts-preview', 'callcongress-preview', 'thoughtSaverFrameWrapper',
   'elicit-binary-prediction',
 ];
 

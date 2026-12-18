@@ -110,6 +110,7 @@ import EstimakerPlugin from './embeds/EstimakerEmbed/EstimakerPlugin';
 import ViewpointsPlugin from './embeds/ViewpointsEmbed/ViewpointsPlugin';
 import CalendlyPlugin from './embeds/CalendlyEmbed/CalendlyPlugin';
 import LWArtifactsPlugin from './embeds/LWArtifactsEmbed/LWArtifactsPlugin';
+import CallCongressPlugin from './embeds/CallCongressEmbed/CallCongressPlugin';
 import ContentEditable from './ui/ContentEditable';
 import { FootnotesPlugin } from '../editor/lexicalPlugins/footnotes/FootnotesPlugin';
 import { FootnoteSidenotesPlugin } from '../editor/lexicalPlugins/footnotes/FootnoteSidenotesPlugin';
@@ -1005,6 +1006,7 @@ export default function Editor({
             <ViewpointsPlugin />
             <CalendlyPlugin />
             <LWArtifactsPlugin />
+            <CallCongressPlugin />
             <FigmaPlugin />
             <ClickableLinkPlugin disabled={isEditable} />
             <HorizontalRulePlugin />
