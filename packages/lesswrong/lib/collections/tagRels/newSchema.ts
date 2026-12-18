@@ -18,6 +18,7 @@ const schema = {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["members"],
     },
   },
@@ -25,6 +26,7 @@ const schema = {
     graphql: {
       outputType: "Tag",
       canRead: ["guests"],
+      filterable: { collection: "Tags", localField: "tagId", foreignField: "_id" },
       resolver: generateIdResolverSingle({ foreignCollectionName: "Tags", fieldName: "tagId" }),
     },
   },
@@ -37,6 +39,7 @@ const schema = {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["members"],
     },
   },

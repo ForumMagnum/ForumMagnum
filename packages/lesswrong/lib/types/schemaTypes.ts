@@ -141,6 +141,12 @@ interface DatabaseFieldSpecification<N extends CollectionNameString> {
   nullable?: boolean,
 }
 
+interface FilterableRelation {
+  collection: CollectionNameString,
+  localField: string,
+  foreignField: string,
+}
+
 interface GraphQLWriteableFieldSpecification<N extends CollectionNameString> {
   inputType?: string,
   canRead: FieldPermissions,
@@ -182,7 +188,7 @@ interface GraphQLResolverOnlyFieldSpecification<N extends CollectionNameString> 
   canRead: FieldPermissions,
   canUpdate?: undefined,
   canCreate?: undefined,
-  filterable?: undefined,
+  filterable?: FilterableRelation,
   arguments?: string|null,
   resolver: (root: ObjectsByCollectionName[N], args: any, context: ResolverContext) => any,
   sqlResolver?: SqlResolver<N>,

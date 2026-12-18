@@ -2843,11 +2843,16 @@ export type CommentWhereInput = {
   _id?: InputMaybe<StringFilterInput>;
   af?: InputMaybe<Scalars['Boolean']['input']>;
   baseScore?: InputMaybe<FloatFilterInput>;
+  parentComment?: InputMaybe<CommentWhereInput>;
   parentCommentId?: InputMaybe<StringFilterInput>;
+  post?: InputMaybe<PostWhereInput>;
   postId?: InputMaybe<StringFilterInput>;
   postedAt?: InputMaybe<DateFilterInput>;
+  tag?: InputMaybe<TagWhereInput>;
   tagId?: InputMaybe<StringFilterInput>;
+  topLevelComment?: InputMaybe<CommentWhereInput>;
   topLevelCommentId?: InputMaybe<StringFilterInput>;
+  user?: InputMaybe<UserWhereInput>;
   userId?: InputMaybe<StringFilterInput>;
 };
 
@@ -4297,6 +4302,7 @@ export type DatabaseMetadata = {
 export type DateFilterInput = {
   gt?: InputMaybe<Scalars['Date']['input']>;
   gte?: InputMaybe<Scalars['Date']['input']>;
+  isNull?: InputMaybe<Scalars['Boolean']['input']>;
   lt?: InputMaybe<Scalars['Date']['input']>;
   lte?: InputMaybe<Scalars['Date']['input']>;
 };
@@ -4609,6 +4615,7 @@ export type FloatFilterInput = {
   eq?: InputMaybe<Scalars['Float']['input']>;
   gt?: InputMaybe<Scalars['Float']['input']>;
   gte?: InputMaybe<Scalars['Float']['input']>;
+  isNull?: InputMaybe<Scalars['Boolean']['input']>;
   lt?: InputMaybe<Scalars['Float']['input']>;
   lte?: InputMaybe<Scalars['Float']['input']>;
 };
@@ -4739,6 +4746,7 @@ export type IntFilterInput = {
   eq?: InputMaybe<Scalars['Int']['input']>;
   gt?: InputMaybe<Scalars['Int']['input']>;
   gte?: InputMaybe<Scalars['Int']['input']>;
+  isNull?: InputMaybe<Scalars['Boolean']['input']>;
   lt?: InputMaybe<Scalars['Int']['input']>;
   lte?: InputMaybe<Scalars['Int']['input']>;
 };
@@ -8320,6 +8328,8 @@ export type PostWhereInput = {
   coauthorUserIds?: InputMaybe<StringArrayFilterInput>;
   postedAt?: InputMaybe<DateFilterInput>;
   slug?: InputMaybe<StringFilterInput>;
+  tagRels?: InputMaybe<TagRelWhereInput>;
+  user?: InputMaybe<UserWhereInput>;
   userId?: InputMaybe<StringFilterInput>;
 };
 
@@ -11329,6 +11339,7 @@ export type QuerytagRelsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<TagRelSelector>;
+  where?: InputMaybe<TagRelWhereInput>;
 };
 
 
@@ -13020,6 +13031,7 @@ export type StringArrayFilterInput = {
 export type StringFilterInput = {
   eq?: InputMaybe<Scalars['String']['input']>;
   in?: InputMaybe<Array<Scalars['String']['input']>>;
+  isNull?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type SubforumPreferredLayout =
@@ -13370,6 +13382,14 @@ export type TagRelVoteGroup =
   | 'trustLevel1'
   | 'userOwns'
   | 'userOwnsOnlyUpvote';
+
+export type TagRelWhereInput = {
+  _id?: InputMaybe<StringFilterInput>;
+  baseScore?: InputMaybe<FloatFilterInput>;
+  postId?: InputMaybe<StringFilterInput>;
+  tag?: InputMaybe<TagWhereInput>;
+  tagId?: InputMaybe<StringFilterInput>;
+};
 
 export type TagRelsPostsWithTagInput = {
   tagId?: InputMaybe<Scalars['String']['input']>;

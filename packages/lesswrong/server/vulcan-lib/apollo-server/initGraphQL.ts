@@ -229,6 +229,7 @@ const filterInputs = gql`
   input StringFilterInput {
     eq: String
     in: [String!]
+    isNull: Boolean
   }
 
   input StringArrayFilterInput {
@@ -241,6 +242,7 @@ const filterInputs = gql`
     gte: Int
     lt: Int
     lte: Int
+    isNull: Boolean
   }
 
   input FloatFilterInput {
@@ -249,6 +251,7 @@ const filterInputs = gql`
     gte: Float
     lt: Float
     lte: Float
+    isNull: Boolean
   }
 
   input DateFilterInput {
@@ -256,6 +259,7 @@ const filterInputs = gql`
     gte: Date
     lt: Date
     lte: Date
+    isNull: Boolean
   }
 `;
 

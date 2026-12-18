@@ -475,6 +475,9 @@ abstract class Query<T extends DbObject> {
 
         case "$in":
         case "$all":
+          if (comparer === "$in" && value[comparer] instanceof Query) {
+            return [field, "IN (", ...value[comparer].atoms, ")"];
+          }
           if (!Array.isArray(value[comparer])) {
             throw new Error(`${comparer} expects an array`);
           }

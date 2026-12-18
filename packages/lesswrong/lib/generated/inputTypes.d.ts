@@ -434,6 +434,7 @@ interface EmptyViewInput {
 interface StringFilterInput {
   eq?: string | null;
   in?: Array<string> | null;
+  isNull?: boolean | null;
 }
 
 interface StringArrayFilterInput {
@@ -446,6 +447,7 @@ interface IntFilterInput {
   gte?: number | null;
   lt?: number | null;
   lte?: number | null;
+  isNull?: boolean | null;
 }
 
 interface FloatFilterInput {
@@ -454,6 +456,7 @@ interface FloatFilterInput {
   gte?: number | null;
   lt?: number | null;
   lte?: number | null;
+  isNull?: boolean | null;
 }
 
 interface DateFilterInput {
@@ -461,6 +464,7 @@ interface DateFilterInput {
   gte?: Date | null;
   lt?: Date | null;
   lte?: Date | null;
+  isNull?: boolean | null;
 }
 
 interface EmailPreview {
@@ -2665,11 +2669,16 @@ interface CommentSelector {
 interface CommentWhereInput {
   _id?: StringFilterInput | null;
   parentCommentId?: StringFilterInput | null;
+  parentComment?: CommentWhereInput | null;
   topLevelCommentId?: StringFilterInput | null;
+  topLevelComment?: CommentWhereInput | null;
   postedAt?: DateFilterInput | null;
   postId?: StringFilterInput | null;
+  post?: PostWhereInput | null;
   tagId?: StringFilterInput | null;
+  tag?: TagWhereInput | null;
   userId?: StringFilterInput | null;
+  user?: UserWhereInput | null;
   af?: boolean | null;
   baseScore?: FloatFilterInput | null;
 }
@@ -5990,6 +5999,8 @@ interface PostWhereInput {
   slug?: StringFilterInput | null;
   postedAt?: DateFilterInput | null;
   userId?: StringFilterInput | null;
+  user?: UserWhereInput | null;
+  tagRels?: TagRelWhereInput | null;
   coauthorUserIds?: StringArrayFilterInput | null;
   af?: boolean | null;
   baseScore?: FloatFilterInput | null;
@@ -6990,6 +7001,14 @@ interface TagRelSelector {
   default: EmptyViewInput | null;
   postsWithTag: TagRelsPostsWithTagInput | null;
   tagsOnPost: TagRelsTagsOnPostInput | null;
+}
+
+interface TagRelWhereInput {
+  _id?: StringFilterInput | null;
+  tagId?: StringFilterInput | null;
+  tag?: TagWhereInput | null;
+  postId?: StringFilterInput | null;
+  baseScore?: FloatFilterInput | null;
 }
 
 interface MultiTagRelInput {
@@ -10465,6 +10484,7 @@ interface GraphQLTypeMap {
   TagRelsPostsWithTagInput: TagRelsPostsWithTagInput;
   TagRelsTagsOnPostInput: TagRelsTagsOnPostInput;
   TagRelSelector: TagRelSelector;
+  TagRelWhereInput: TagRelWhereInput;
   MultiTagRelInput: MultiTagRelInput;
   MultiTagRelOutput: MultiTagRelOutput;
   Tag: Tag;

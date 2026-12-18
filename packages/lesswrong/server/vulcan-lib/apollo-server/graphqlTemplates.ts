@@ -1,4 +1,5 @@
 import type { SchemaGraphQLFieldDescription, SchemaGraphQLFieldArgument } from './initGraphQL';
+import { collectionNameToTypeName } from '@/lib/generated/collectionTypeNames';
 
 // version that does not make any fields required
 const fieldTemplate = ({ name, type, args, directive, description, required }: SchemaGraphQLFieldDescription, indentation = '') =>
@@ -133,6 +134,10 @@ const filterInputTypes: Record<string, string> = {
 };
 
 function getFilterInputType(fieldName: string, { database, graphql }: CollectionFieldSpecification<CollectionNameString>) {
+  const filterable = graphql?.filterable;
+  if (typeof filterable === 'object') {
+    return `${collectionNameToTypeName[filterable.collection]}WhereInput`;
+  }
   const filterInputType = database && filterInputTypes[database.type.replace(/\(\d+\)/, '')];
   if (!filterInputType || graphql?.resolver) {
     throw new Error(`${fieldName} can't be filterable: it has to be a database column of a supported type, without a resolver`);

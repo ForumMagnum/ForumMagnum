@@ -181,7 +181,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     const viewParameters = await viewTermsToQuery<CollectionNameString>(viewSet, terms, {}, context);
     const parameters = {
       ...viewParameters,
-      selector: mergeSelectors(viewParameters.selector, where && getWhereSelector(where)),
+      selector: mergeSelectors(viewParameters.selector, where && await getWhereSelector(collectionName, where, context)),
     };
 
     // get fragment from GraphQL AST
