@@ -52,7 +52,8 @@ import { RecombeeRecommendationsContextWrapper } from '../recommendations/Recomb
 import { Helmet } from '@/components/layout/Helmet';
 import AnalyticsInViewTracker from "../common/AnalyticsInViewTracker";
 import AttributionInViewTracker from "../common/AttributionInViewTracker";
-import { commentIsHiddenPendingReview } from '../../lib/collections/comments/helpers';
+import { commentIsHiddenPendingReviewFromUser } from '../../lib/collections/comments/helpers';
+import { useCurrentUser } from '../common/withUser';
 import { ItemsReadContextWrapper } from '../hooks/useRecordPostView';
 import Divider from '../common/Divider';
 import CommentOnPostWithReplies from '../comments/CommentOnPostWithReplies';
@@ -440,10 +441,11 @@ const CommentPermalinkSection = ({
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const currentUser = useCurrentUser();
   
   if (!targetComment) return null;
   
-  if (commentIsHiddenPendingReview(targetComment, forumType) && !targetComment.rejected) {
+  if (commentIsHiddenPendingReviewFromUser(targetComment, currentUser, forumType)) {
     return (
       <>
         <div className={classes.permalinkLabel}>
