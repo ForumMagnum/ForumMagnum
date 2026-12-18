@@ -7,6 +7,7 @@ import type {
 } from "@elastic/elasticsearch/lib/api/types";
 import ElasticQuery, { QueryData } from "./ElasticQuery";
 import { isElasticEnabled } from "../../../lib/instanceSettings";
+import { measureBackend } from "@/server/perfMetrics";
 
 export type ElasticDocument = Exclude<SearchDocument, "_id">;
 export type ElasticSearchHit = SearchHit<ElasticDocument>;
@@ -72,9 +73,11 @@ class ElasticClient {
     return this.client.search(request);
   }
 
-  async completeSearch<TDocument>(request: SearchRequest): Promise<SearchResponse<TDocument>> {
-    const response = await this.client.search<TDocument>({...request, allow_partial_search_results: false});
-    if (response.timed_out) throw new Error("Search timed out before producing complete results");
+  async completeSearch<TDocument>(request: SearchRequest, timeoutMs?: number): Promise<SearchResponse<TDocument>> {
+    const response = await measureBackend("elastic", signal =>
+      this.client.search<TDocument>({...request, allow_partial_search_results: false},
+        timeoutMs ? {requestTimeout: timeoutMs, maxRetries: 0, signal} : undefined));
+    if (response.timed_out) throw new DOMException("Search timed out before producing complete results", "TimeoutError");
     const failed = response._shards?.failed ?? 0;
     if (failed > 0) {
       const reasons = (response._shards.failures ?? []).map(failure => failure.reason?.reason ?? failure.reason?.type ?? "unknown").join("; ");

@@ -225,6 +225,8 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
       SELECT
         c."_id",
         c."_id" AS "objectID",
+        c."contents_latest" AS "contentsRevision",
+        c."afBaseScore" AS "publicAfKarma",
         author."_id" AS "userId",
         COALESCE(c."baseScore", 0) AS "baseScore",
         COALESCE(c."deleted", FALSE) AS "deleted",

@@ -307,6 +307,19 @@ interface DbComment extends DbObject {
   voteCount: number
 }
 
+type ContentEmbeddingsCollection = PgCollection<"ContentEmbeddings">;
+
+interface DbContentEmbedding extends DbObject {
+  __collectionName?: "ContentEmbeddings"
+  chunk: number
+  createdAt: Date
+  embedding: Array<number> | null
+  inputHash: string
+  model: string
+  revisionId: string
+  sourceRef: string
+}
+
 type ConversationsCollection = PgCollection<"Conversations">;
 
 interface DbConversation extends DbObject {
@@ -2578,6 +2591,7 @@ interface CollectionsByName {
   CommentEmbeddings: CommentEmbeddingsCollection
   CommentModeratorActions: CommentModeratorActionsCollection
   Comments: CommentsCollection
+  ContentEmbeddings: ContentEmbeddingsCollection
   Conversations: ConversationsCollection
   CronHistories: CronHistoriesCollection
   CurationEmails: CurationEmailsCollection
@@ -2693,6 +2707,7 @@ interface ObjectsByCollectionName {
   CommentEmbeddings: DbCommentEmbedding
   CommentModeratorActions: DbCommentModeratorAction
   Comments: DbComment
+  ContentEmbeddings: DbContentEmbedding
   Conversations: DbConversation
   CronHistories: DbCronHistory
   CurationEmails: DbCurationEmail
@@ -2808,6 +2823,7 @@ interface ObjectsByTypeName {
   CommentEmbedding: DbCommentEmbedding
   CommentModeratorAction: DbCommentModeratorAction
   Comment: DbComment
+  ContentEmbedding: DbContentEmbedding
   Conversation: DbConversation
   CronHistory: DbCronHistory
   CurationEmail: DbCurationEmail

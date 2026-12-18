@@ -1,5 +1,6 @@
-import type { SearchRequest } from "@elastic/elasticsearch/lib/api/types";
+import type { SearchRequest, SortResults } from "@elastic/elasticsearch/lib/api/types";
 import ElasticClient, { ElasticDocument, ElasticSearchHit, HitsOnlySearchResponse } from "./ElasticClient";
+import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import type { SearchResult } from "./SearchResult";
 import { algoliaIndexPrefix } from '@/lib/instanceSettings';
 import { indexNameToConfig, indexToCollectionName } from "./ElasticConfig";
@@ -11,10 +12,10 @@ import {
 import moment from "moment";
 import LRU from "lru-cache";
 import stringify from "json-stringify-deterministic";
-import { isEmptyUnifiedQuery, type SearchOptions, type SearchQuery, type UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
+import { isEmptyUnifiedQuery, type QueryRequest, type SearchOptions, type SearchQuery, type UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
 import { cachedPromise, revalidatingPromise, RevalidatingEntry, RevalidationTimes } from "@/lib/utils/asyncUtils";
 import { backgroundTask } from "@/server/utils/backgroundTask";
-import { compileSearchQuery, personSearchApplies } from "./ElasticAdditiveRanking";
+import { compileSearchQuery, compileKeywordSearch, personSearchApplies, type KeywordSearch } from "./ElasticAdditiveRanking";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
 import { readSearch } from "./ElasticSearchReading";
 
@@ -54,10 +55,27 @@ const hitIndexName = (hit: ElasticSearchHit) => hit._index.split("_")[0];
 const hitKey = (hit: ElasticSearchHit) => `${hitIndexName(hit)}:${hit._id}`;
 const stripIndexPrefix = (indexName: string) => algoliaIndexPrefix ? indexName.replace(new RegExp(algoliaIndexPrefix, "g"), "") : indexName;
 
+export interface KeywordCandidate {
+  id: string
+  collection: SearchIndexCollectionName
+  position: SortResults
+  revision?: string | null
+  postedAt?: number
+  karma?: number | null
+  title?: string | null
+  excerpt?: string
+}
+
 class ElasticService {
   constructor(
     private client = new ElasticClient(),
   ) {}
+
+  async runQueries(request: QueryRequest) {
+    return Promise.all(request.t === "Unified"
+      ? request.queries.map(q => this.runUnifiedQuery(q))
+      : request.queries.map(q => this.runQuery(q, request.options)));
+  }
 
   async runQuery({indexName, params}: SearchQuery, options: SearchOptions): Promise<SearchResult> {
     if (stripIndexPrefix(indexName).includes(",")) {
@@ -88,6 +106,25 @@ class ElasticService {
         coordinates: this.parseLatLng(params.aroundLatLng),
       });
     return this.toSearchResult(indexName, params, result, start);
+  }
+
+  async searchKeyword(search: KeywordSearch): Promise<KeywordCandidate[]> {
+    type Fields = Pick<SearchPost, "contentsRevision" | "publicDateMs" | "baseScore" | "publicAfKarma" | "title">
+      & Pick<SearchUser, "displayName"> & Pick<SearchTag, "name">;
+    const result = await this.client.completeSearch<Partial<Fields>>(compileKeywordSearch(search), 4000);
+    return result.hits.hits.map(hit => {
+      if (!hit._id || !hit.sort || !hit._source) throw new Error("Incomplete search hit");
+      return {
+        id: hit._id,
+        collection: indexToCollectionName(hit._index.split("_")[0]),
+        position: hit.sort,
+        revision: hit._source.contentsRevision,
+        postedAt: hit._source.publicDateMs,
+        karma: "karmaField" in search ? hit._source[search.karmaField] : undefined,
+        title: hit._source.title ?? hit._source.name ?? hit._source.displayName,
+        excerpt: (hit.highlight?.["body.exact"] ?? hit.highlight?.["title.exact"])?.[0]?.slice(0, 600),
+      };
+    });
   }
 
   async runUnifiedQuery({indexName, params}: UnifiedSearchQuery): Promise<SearchResult> {

@@ -118,14 +118,14 @@ export const commentAllowTitle = (comment: {tagCommentType?: TagCommentType, par
 /**
  * If the site is currently hiding comments by unreviewed authors, check if we need to hide this comment.
  */
-export const commentIsHiddenPendingReview = (comment: CommentsList|DbComment, forumType: ForumTypeString) => {
+export const commentIsHiddenPendingReview = (comment: CommentsList | Pick<DbComment, "postedAt" | "authorIsUnreviewed">, forumType: ForumTypeString) => {
   const hideSince = hideUnreviewedAuthorCommentsSettings.get(forumType)
   const postedAfterGrandfatherDate = hideSince && new Date(hideSince) < new Date(comment.postedAt) 
   // hide unreviewed comments which were posted after we implmemented a "all comments need to be reviewed" date
   return postedAfterGrandfatherDate && comment.authorIsUnreviewed
 }
 
-export const commentIsNotPublicForAnyReason = (comment: CommentsList|DbComment, forumType: ForumTypeString) => {
+export const commentIsNotPublicForAnyReason = (comment: CommentsList | Pick<DbComment, "postedAt" | "authorIsUnreviewed" | "draft" | "deleted" | "rejected">, forumType: ForumTypeString) => {
   if (comment.draft || comment.deleted || comment.rejected) {
     return true;
   }

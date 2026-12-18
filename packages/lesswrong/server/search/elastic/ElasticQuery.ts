@@ -216,7 +216,7 @@ class ElasticQuery {
       filtersByField[filter.field].push(filter);
     }
 
-    const terms = [...(this.config.filters ?? [])];
+    const terms = [...(this.config.filters ?? []), ...(this.config.siteFilters ?? [])];
 
     for (const filterField in filtersByField) {
       const filters = filtersByField[filterField];
