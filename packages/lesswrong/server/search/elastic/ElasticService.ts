@@ -12,7 +12,7 @@ import moment from "moment";
 import LRU from "lru-cache";
 import stringify from "json-stringify-deterministic";
 import { isEmptyUnifiedQuery, type SearchOptions, type SearchQuery, type UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
-import { cachedPromise, revalidatingPromise, RevalidatingEntry, RevalidationTimes } from "@/lib/utils/asyncUtils";
+import { cachedPromise, needsRevalidation, offerRevalidated, revalidatingPromise, RevalidatingEntry, RevalidationTimes } from "@/lib/utils/asyncUtils";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { compileSearchQuery, personSearchApplies } from "./ElasticAdditiveRanking";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
@@ -51,6 +51,8 @@ interface EmptySearchRanking {
 interface StoredSearchRanking extends EmptySearchRanking {
   computedAt: number;
 }
+
+const storedRankingName = (key: string) => `emptySearchRanking:${key}`;
 
 const emptySearchRankings = new LRU<string, RevalidatingEntry<EmptySearchRanking>>({max: 100});
 const personLookupCache = new LRU<string, Promise<PersonSearch | undefined>>({maxAge: 60 * 1000, max: 1000});
@@ -135,24 +137,26 @@ class ElasticService {
    * share the ranking through DatabaseMetadata instead of each computing it.
    * Rankings filtered by tags or authors aren't stored, to keep the rows bounded.
    */
-  private async fetchStoredSearchRanking(key: string, request: SearchRequest): Promise<EmptySearchRanking> {
-    const repo = new DatabaseMetadataRepo();
-    const name = `emptySearchRanking:${key}`;
-    const [row] = await repo.getByNames([name]);
+  private async adoptStoredSearchRanking(key: string): Promise<void> {
+    if (!needsRevalidation(emptySearchRankings.get(key), emptySearchRankingTimes)) return;
+    const [row] = await new DatabaseMetadataRepo().getByNames([storedRankingName(key)]);
     const stored: StoredSearchRanking | undefined = row?.value;
-    const age = stored ? Date.now() - stored.computedAt : Infinity;
-    if (stored && age < emptySearchRankingTimes.refreshAfterMs) return stored;
-    const fresh = this.fetchEmptySearchRanking(request);
-    backgroundTask(fresh.then(ranking => repo.upsertValue(name, {...ranking, computedAt: Date.now()})));
-    return stored && age < emptySearchRankingTimes.maxAgeMs ? stored : fresh;
+    if (stored) offerRevalidated(emptySearchRankings, key, {value: stored, fetchedAt: stored.computedAt});
+  }
+
+  private async fetchAndStoreSearchRanking(key: string, request: SearchRequest): Promise<EmptySearchRanking> {
+    const ranking = await this.fetchEmptySearchRanking(request);
+    backgroundTask(new DatabaseMetadataRepo().upsertValue(storedRankingName(key), {...ranking, computedAt: Date.now()}));
+    return ranking;
   }
 
   private async searchWithCachedRanking(key: string, request: SearchRequest, shared: boolean): Promise<HitsOnlySearchResponse> {
     const {from = 0, size = 10} = request;
+    if (shared) await this.adoptStoredSearchRanking(key);
     const {total, keys} = await revalidatingPromise(
       emptySearchRankings,
       key,
-      () => shared ? this.fetchStoredSearchRanking(key, request) : this.fetchEmptySearchRanking(request),
+      () => shared ? this.fetchAndStoreSearchRanking(key, request) : this.fetchEmptySearchRanking(request),
       emptySearchRankingTimes,
       backgroundTask,
     );

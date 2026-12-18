@@ -159,6 +159,18 @@ function revalidate<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, co
 }
 
 /**
+ * Gives the cache a value fetched elsewhere, which it keeps if it is newer
+ * than its own.
+ */
+export function offerRevalidated<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, latest: {value: T, fetchedAt: number}): void {
+  const entry = cache.get(key) ?? {};
+  if (latest.fetchedAt > (entry.latest?.fetchedAt ?? 0)) cache.set(key, {...entry, latest});
+}
+
+export const needsRevalidation = <T>(entry: RevalidatingEntry<T> | undefined, {refreshAfterMs}: RevalidationTimes): boolean =>
+  !entry?.pending && (!entry?.latest || Date.now() - entry.latest.fetchedAt >= refreshAfterMs);
+
+/**
  * Like cachedPromise, but a value older than refreshAfterMs is recomputed
  * while the old one is served (the recomputation handed to runInBackground),
  * and one older than maxAgeMs is waited for.
