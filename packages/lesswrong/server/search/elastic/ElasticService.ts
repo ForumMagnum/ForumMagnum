@@ -17,6 +17,7 @@ import { backgroundTask } from "@/server/utils/backgroundTask";
 import { compileSearchQuery, personSearchApplies } from "./ElasticAdditiveRanking";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
 import { readSearch } from "./ElasticSearchReading";
+import DatabaseMetadataRepo from "@/server/repos/DatabaseMetadataRepo";
 
 type SanitizedIndexName = {
   index: string,
@@ -43,8 +44,12 @@ const cachedRankingDepth = 1000;
 const emptySearchRankingTimes: RevalidationTimes = {refreshAfterMs: 10 * 60 * 1000, maxAgeMs: 60 * 60 * 1000};
 
 interface EmptySearchRanking {
-  total: HitsOnlySearchResponse["hits"]["total"];
+  total: number;
   keys: string[];
+}
+
+interface StoredSearchRanking extends EmptySearchRanking {
+  computedAt: number;
 }
 
 const emptySearchRankings = new LRU<string, RevalidatingEntry<EmptySearchRanking>>({max: 100});
@@ -105,8 +110,9 @@ class ElasticService {
       preTag: highlightPreTag,
       postTag: highlightPostTag,
     });
+    const shareRanking = !filters.tagIds?.length && !filters.authorIds?.length;
     const result = isEmptyUnifiedQuery(params)
-      ? await this.searchWithCachedRanking(stringify({collectionNames: [...collectionNames].sort(), filters}), request)
+      ? await this.searchWithCachedRanking(stringify({collectionNames: [...collectionNames].sort(), filters}), request, shareRanking)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);
   }
@@ -120,15 +126,33 @@ class ElasticService {
 
   private async fetchEmptySearchRanking(request: SearchRequest): Promise<EmptySearchRanking> {
     const response = await this.client.completeSearch<ElasticDocument>({...request, from: 0, size: cachedRankingDepth, _source: false, highlight: undefined});
-    return {total: response.hits.total, keys: response.hits.hits.map(hitKey)};
+    const {total} = response.hits;
+    return {total: typeof total === "number" ? total : total?.value ?? 0, keys: response.hits.hits.map(hitKey)};
   }
 
-  private async searchWithCachedRanking(key: string, request: SearchRequest): Promise<HitsOnlySearchResponse> {
+  /**
+   * The empty search ranks whole indexes (~2s on our cluster), so instances
+   * share the ranking through DatabaseMetadata instead of each computing it.
+   * Rankings filtered by tags or authors aren't stored, to keep the rows bounded.
+   */
+  private async fetchStoredSearchRanking(key: string, request: SearchRequest): Promise<EmptySearchRanking> {
+    const repo = new DatabaseMetadataRepo();
+    const name = `emptySearchRanking:${key}`;
+    const [row] = await repo.getByNames([name]);
+    const stored: StoredSearchRanking | undefined = row?.value;
+    const age = stored ? Date.now() - stored.computedAt : Infinity;
+    if (stored && age < emptySearchRankingTimes.refreshAfterMs) return stored;
+    const fresh = this.fetchEmptySearchRanking(request);
+    backgroundTask(fresh.then(ranking => repo.upsertValue(name, {...ranking, computedAt: Date.now()})));
+    return stored && age < emptySearchRankingTimes.maxAgeMs ? stored : fresh;
+  }
+
+  private async searchWithCachedRanking(key: string, request: SearchRequest, shared: boolean): Promise<HitsOnlySearchResponse> {
     const {from = 0, size = 10} = request;
     const {total, keys} = await revalidatingPromise(
       emptySearchRankings,
       key,
-      () => this.fetchEmptySearchRanking(request),
+      () => shared ? this.fetchStoredSearchRanking(key, request) : this.fetchEmptySearchRanking(request),
       emptySearchRankingTimes,
       backgroundTask,
     );
