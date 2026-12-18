@@ -3,10 +3,10 @@ import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD } from "@/lib/collections/he
 const schema = {
   _id: DEFAULT_ID_FIELD,
   createdAt: DEFAULT_CREATED_AT_FIELD,
-  sourceRef: {database: {type: "TEXT", nullable: false}},
+  documentRef: {database: {type: "TEXT", nullable: false}},
   inputHash: {database: {type: "TEXT", nullable: false}},
   revisionId: {database: {type: "VARCHAR(27)", nullable: false, foreignKey: "Revisions"}},
   model: {database: {type: "TEXT", nullable: false}},
-} satisfies Record<string, CollectionFieldSpecification<"ContentEmbeddingSources">>;
+} satisfies Record<string, CollectionFieldSpecification<"ContentEmbeddingDocuments">>;
 
 export default schema;

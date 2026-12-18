@@ -1,17 +1,17 @@
 import { createHash } from "node:crypto";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 import { VoyageAIError } from "voyageai";
-import { contentEmbeddingDimensions } from "@/lib/collections/contentEmbeddings/newSchema";
+import { contentEmbeddingDimensions } from "@/lib/collections/contentEmbeddingChunks/newSchema";
 import { getVoyageClient } from "@/server/voyage/client";
 import ContentEmbeddingsRepo, {
-  checkedEmbedding, type EmbeddingReplacement, type EmbeddingSource, type EmbeddingSourceType,
+  checkedEmbedding, type EmbeddingReplacement, type PendingEmbeddingDocument, type EmbeddingDocumentType,
 } from "@/server/repos/ContentEmbeddingsRepo";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 
 export const contentEmbeddingModel = "voyage-context-4";
 
 export function embeddingChunks(html: string | null | undefined) {
-  if (html && html.length > 16_777_216) throw new Error("Embedding source exceeds HTML conversion limit");
+  if (html && html.length > 16_777_216) throw new Error("Embedding document exceeds HTML conversion limit");
   const text = htmlToTextDefault(html ?? "");
   const chunks: string[] = [];
   let start = 0;
@@ -31,10 +31,10 @@ export function embeddingChunks(html: string | null | undefined) {
   return chunks;
 }
 
-function prepareSource(source: EmbeddingSource) {
-  const parts = embeddingChunks(source.html);
+function prepareDocument(doc: PendingEmbeddingDocument) {
+  const parts = embeddingChunks(doc.html);
   const hash = createHash("sha256").update(JSON.stringify(parts)).digest("base64url");
-  return {id: source.id, revision: source.revision, hash, parts: hash === source.previousHash ? null : parts};
+  return {id: doc.id, revisionId: doc.revisionId, hash, parts: hash === doc.previousHash ? null : parts};
 }
 
 function inInputOrder<T extends {index?: number}>(items: T[] | undefined, count: number) {
@@ -80,8 +80,6 @@ async function contextualEmbeddings(inputs: string[][], inputType: "query" | "do
   } catch (error) {
     if (!isTokenLimit(error) || inputType === "query") throw error;
 
-    // Split between documents first. Only split a single rejected document
-    // between contiguous chunks. Joining in order preserves snippet offsets.
     const oneDocument = inputs.length === 1;
     const middle = Math.floor((oneDocument ? inputs[0].length : inputs.length) / 2);
     if (!middle) throw error;
@@ -113,8 +111,10 @@ function* documentBatches(documents: string[][]) {
   if (batch.length) yield batch;
 }
 
-export async function processSources(repo: ContentEmbeddingsRepo, kind: EmbeddingSourceType, sources: EmbeddingSource[], dryRun: boolean) {
-  const documents = sources.map(prepareSource);
+export async function processEmbeddingDocuments(
+  repo: ContentEmbeddingsRepo, kind: EmbeddingDocumentType, pendingDocuments: PendingEmbeddingDocument[], dryRun: boolean,
+) {
+  const documents = pendingDocuments.map(prepareDocument);
   const inputs = documents.flatMap(doc => doc.parts?.length ? [doc.parts] : []);
   const parts = inputs.flat();
   const totals = {
@@ -132,24 +132,24 @@ export async function processSources(repo: ContentEmbeddingsRepo, kind: Embeddin
   }
   let offset = 0;
   const replacements: EmbeddingReplacement[] = [];
-  for (const {id, revision, hash, parts} of documents) {
+  for (const {id, revisionId, hash, parts} of documents) {
     if (parts === null) {
-      replacements.push({id, revision, hash, vectors: "reuse"});
+      replacements.push({id, revisionId, hash, vectors: "reuse"});
     } else {
-      replacements.push({id, revision, hash, vectors: parts.length ? vectors[offset++] : []});
+      replacements.push({id, revisionId, hash, vectors: parts.length ? vectors[offset++] : []});
     }
   }
   totals.written = await repo.replace(kind, contentEmbeddingModel, replacements);
   return totals;
 }
 
-async function embedDocuments(kind: EmbeddingSourceType, ids: string[]) {
+async function embedDocuments(kind: EmbeddingDocumentType, ids: string[]) {
   const repo = new ContentEmbeddingsRepo();
-  const sources = await repo.pending(kind, contentEmbeddingModel, {ids});
-  return processSources(repo, kind, sources, false);
+  const pendingDocuments = await repo.pending(kind, contentEmbeddingModel, {ids});
+  return processEmbeddingDocuments(repo, kind, pendingDocuments, false);
 }
 
-export function scheduleContentEmbeddingUpdate(kind: EmbeddingSourceType, docs: Array<Pick<DbPost | DbComment, "_id" | "draft">>) {
+export function scheduleContentEmbeddingUpdate(kind: EmbeddingDocumentType, docs: Array<Pick<DbPost | DbComment, "_id" | "draft">>) {
   if (process.env.ENABLE_CONTENT_EMBEDDING_UPDATES !== "true") return;
   const ids = docs.filter(doc => !doc.draft).map(doc => doc._id);
   if (ids.length) backgroundTask(embedDocuments(kind, ids));

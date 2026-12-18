@@ -5,9 +5,9 @@ export const contentEmbeddingDimensions = 1024;
 const schema = {
   _id: DEFAULT_ID_FIELD,
   createdAt: DEFAULT_CREATED_AT_FIELD,
-  sourceRef: {database: {type: "TEXT", nullable: false}},
+  documentRef: {database: {type: "TEXT", nullable: false}},
   chunk: {database: {type: "INTEGER", nullable: false}},
   embedding: {database: {type: `VECTOR(${contentEmbeddingDimensions})`, nullable: false}},
-} satisfies Record<string, CollectionFieldSpecification<"ContentEmbeddings">>;
+} satisfies Record<string, CollectionFieldSpecification<"ContentEmbeddingChunks">>;
 
 export default schema;
