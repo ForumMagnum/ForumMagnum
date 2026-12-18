@@ -2776,6 +2776,20 @@ export type CommentOutput = {
   data: Maybe<Comment>;
 };
 
+export type CommentSearchResult = {
+  __typename?: 'CommentSearchResult';
+  _id: Scalars['String']['output'];
+  author: Maybe<Scalars['String']['output']>;
+  baseScore: Maybe<Scalars['Float']['output']>;
+  contents: Maybe<SearchContents>;
+  pageUrl: Maybe<Scalars['String']['output']>;
+  postId: Maybe<Scalars['String']['output']>;
+  postedAt: Scalars['Date']['output'];
+  tagId: Maybe<Scalars['String']['output']>;
+  user: Maybe<UserSearchResult>;
+  userId: Maybe<Scalars['String']['output']>;
+};
+
 export type CommentSelector = {
   afPostCommentsTop?: InputMaybe<CommentsAfPostCommentsTopInput>;
   afRecentDiscussionThread?: InputMaybe<CommentsAfRecentDiscussionThreadInput>;
@@ -8212,6 +8226,23 @@ export type PostReviewSort = {
   karma?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+export type PostSearchResult = {
+  __typename?: 'PostSearchResult';
+  _id: Scalars['String']['output'];
+  author: Maybe<Scalars['String']['output']>;
+  baseScore: Maybe<Scalars['Float']['output']>;
+  coauthorUserIds: Array<Scalars['String']['output']>;
+  coauthors: Array<UserSearchResult>;
+  commentCount: Maybe<Scalars['Float']['output']>;
+  contents: Maybe<SearchContents>;
+  pageUrl: Scalars['String']['output'];
+  postedAt: Scalars['Date']['output'];
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  user: Maybe<UserSearchResult>;
+  userId: Maybe<Scalars['String']['output']>;
+};
+
 export type PostSelector = {
   afRecentDiscussionThreadsList?: InputMaybe<PostsAfRecentDiscussionThreadsListInput>;
   alignmentSuggestedPosts?: InputMaybe<PostsAlignmentSuggestedPostsInput>;
@@ -9993,6 +10024,13 @@ export type Query = {
   reviewWinners: Maybe<MultiReviewWinnerOutput>;
   revision: Maybe<SingleRevisionOutput>;
   revisions: Maybe<MultiRevisionOutput>;
+  /**
+   * Search public content. Each ID list matches any of its values. Dates are inclusive.
+   * Each ranking returns up to 100 results per page within the first 300. The final page can be shorter.
+   * For example, get the second page of 50 vector results with
+   * { search(query: "decision theory", types: [Posts, Comments], limit: 50, offset: 50) { vector { rank post { pageUrl } comment { pageUrl } } } }
+   */
+  search: Maybe<SearchResults>;
   sequence: Maybe<SingleSequenceOutput>;
   sequences: Maybe<MultiSequenceOutput>;
   splashArtCoordinate: Maybe<SingleSplashArtCoordinateOutput>;
@@ -11175,6 +11213,18 @@ export type QueryrevisionsArgs = {
 };
 
 
+export type QuerysearchArgs = {
+  authorIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  limit: Scalars['Int']['input'];
+  offset: Scalars['Int']['input'];
+  publishedAfter?: InputMaybe<Scalars['Date']['input']>;
+  publishedBefore?: InputMaybe<Scalars['Date']['input']>;
+  query: Scalars['String']['input'];
+  tagIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  types: Array<SearchType>;
+};
+
+
 export type QuerysequenceArgs = {
   allowNull?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<SingleSequenceInput>;
@@ -12092,6 +12142,39 @@ export type SaveResearchEnvironmentOutput = {
   data: Maybe<ResearchEnvironment>;
 };
 
+export type SearchContents = {
+  __typename?: 'SearchContents';
+  markdown: Maybe<Scalars['String']['output']>;
+};
+
+/** Exactly one document field is populated. Rank starts at one within each list. */
+export type SearchHit = {
+  __typename?: 'SearchHit';
+  comment: Maybe<CommentSearchResult>;
+  post: Maybe<PostSearchResult>;
+  rank: Scalars['Int']['output'];
+  sequence: Maybe<SequenceSearchResult>;
+  snippet: Maybe<Scalars['String']['output']>;
+  tag: Maybe<TagSearchResult>;
+  user: Maybe<UserSearchResult>;
+};
+
+export type SearchResults = {
+  __typename?: 'SearchResults';
+  /** Fuse keyword and vector ranks. Sends the query text to Voyage. */
+  combined: Maybe<Array<SearchHit>>;
+  keyword: Maybe<Array<SearchHit>>;
+  /** Search posts and comments by meaning. Sends the query text to Voyage. */
+  vector: Maybe<Array<SearchHit>>;
+};
+
+export type SearchType =
+  | 'Comments'
+  | 'Posts'
+  | 'Sequences'
+  | 'Tags'
+  | 'Users';
+
 export type SelectorInput = {
   _id?: InputMaybe<Scalars['String']['input']>;
   documentId?: InputMaybe<Scalars['String']['input']>;
@@ -12144,6 +12227,12 @@ export type SequenceDefaultViewInput = {
 export type SequenceOutput = {
   __typename?: 'SequenceOutput';
   data: Maybe<Sequence>;
+};
+
+export type SequenceSearchResult = {
+  __typename?: 'SequenceSearchResult';
+  _id: Scalars['String']['output'];
+  title: Scalars['String']['output'];
 };
 
 export type SequenceSelector = {
@@ -13319,6 +13408,13 @@ export type TagRelsPostsWithTagInput = {
 
 export type TagRelsTagsOnPostInput = {
   postId?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type TagSearchResult = {
+  __typename?: 'TagSearchResult';
+  _id: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
 };
 
 export type TagSelector = {
@@ -14950,6 +15046,14 @@ export type UserRateLimitsUserRateLimitsInput = {
 export type UserReadHistoryResult = {
   __typename?: 'UserReadHistoryResult';
   posts: Maybe<Array<Post>>;
+};
+
+export type UserSearchResult = {
+  __typename?: 'UserSearchResult';
+  _id: Scalars['String']['output'];
+  displayName: Maybe<Scalars['String']['output']>;
+  pageUrl: Maybe<Scalars['String']['output']>;
+  slug: Maybe<Scalars['String']['output']>;
 };
 
 export type UserSelector = {

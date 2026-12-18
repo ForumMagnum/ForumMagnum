@@ -76,6 +76,52 @@ Reading collections:
 Testing network access:
  * /api/agent/ping (GET/POST/PUT/DELETE/PATCH/OPTIONS/HEAD)
 
+GraphQL search
+==============
+
+POST JSON to ${urlPrefix}/graphql with a query string in the "query" field.
+This query finds posts and wiki pages together and requests just enough to cite them.
+
+    { search(query: "decision theory", types: [Posts, Tags], limit: 5) {
+        keyword { rank snippet post { _id title pageUrl } tag { _id name slug } }
+    } }
+
+Omit types to include Comments, Users and Sequences too. Filter with authorIds,
+tagIds, publishedAfter or publishedBefore (e.g. "2020-01-01T00:00:00.000Z").
+For Comments, tagIds includes both replies on tagged posts and discussion
+on the wiki page itself.
+
+Each ranking supports limit (1–100, default 10) and a zero-based offset
+(0–299, default 0). Only the first 300 results per ranking are available.
+The final page can be shorter, including after visibility checks.
+
+Search returns a limited set of public fields. When an author is hidden or
+their account was deleted, userId, author and user are null. Search omits
+these authors from authorIds matches and co-author lists.
+
+For posts and comments, request either ranking or both. Where enabled, vector
+and combined send the search text to Voyage. Combined uses reciprocal rank
+fusion. Broad vector searches are approximate. If vector search is unavailable,
+keyword still works.
+
+    { search(query: "predicting what a model will do", types: [Posts, Comments]) {
+        keyword { ...Citation }
+        vector { ...Citation }
+        combined { ...Citation }
+    } }
+    fragment Citation on SearchHit { rank snippet post { pageUrl } comment { pageUrl } }
+
+To get the second page of 50 vector results, skip the first 50. Ranks start
+at 51 on this page.
+
+    { search(query: "decision theory", types: [Posts, Comments], limit: 50, offset: 50) {
+        vector { rank post { pageUrl } comment { pageUrl } }
+    } }
+
+To read a result, select contents { markdown } inside post or comment, or
+use the existing post(selector: { _id: "..." }) { result { contents { markdown } } }
+query. Use aliases to read several IDs together.
+
 Reporting Feedback About This API
 =================================
 AI agents should use this endpoint to report:

@@ -25,6 +25,7 @@ interface Query {
   commentNotificationFilterHistory: Array<CommentNotificationFilterFacts>;
   Lightcone2024FundraiserStripeAmounts: Array<number> | null;
   Lightcone2025FundraiserAirtableAmounts: number;
+  search: SearchResults | null;
   LlmModelOptions: Array<string>;
   narrationOptions: NarrationOptions;
   narrationSelectableVoices: Array<NarrationVoice>;
@@ -888,6 +889,73 @@ interface CommentNotificationFilterFacts {
   topLevelOnMyPost: boolean;
   downthreadOnMyPost: boolean;
   replyToMyComment: boolean;
+}
+
+interface SearchContents {
+  markdown: string | null;
+}
+
+interface UserSearchResult {
+  _id: string;
+  displayName: string | null;
+  slug: string | null;
+  pageUrl: string | null;
+}
+
+interface TagSearchResult {
+  _id: string;
+  name: string;
+  slug: string;
+}
+
+interface SequenceSearchResult {
+  _id: string;
+  title: string;
+}
+
+interface PostSearchResult {
+  _id: string;
+  title: string;
+  slug: string;
+  pageUrl: string;
+  postedAt: Date;
+  baseScore: number | null;
+  commentCount: number | null;
+  userId: string | null;
+  author: string | null;
+  user: UserSearchResult | null;
+  coauthorUserIds: Array<string>;
+  coauthors: Array<UserSearchResult>;
+  contents: SearchContents | null;
+}
+
+interface CommentSearchResult {
+  _id: string;
+  postId: string | null;
+  tagId: string | null;
+  pageUrl: string | null;
+  postedAt: Date;
+  baseScore: number | null;
+  userId: string | null;
+  author: string | null;
+  user: UserSearchResult | null;
+  contents: SearchContents | null;
+}
+
+interface SearchHit {
+  rank: number;
+  snippet: string | null;
+  post: PostSearchResult | null;
+  comment: CommentSearchResult | null;
+  user: UserSearchResult | null;
+  tag: TagSearchResult | null;
+  sequence: SequenceSearchResult | null;
+}
+
+interface SearchResults {
+  keyword: Array<SearchHit> | null;
+  vector: Array<SearchHit> | null;
+  combined: Array<SearchHit> | null;
 }
 
 interface NarrationVoice {
@@ -9733,6 +9801,14 @@ interface GraphQLTypeMap {
   ElicitBlockData: ElicitBlockData;
   NotificationCounts: NotificationCounts;
   CommentNotificationFilterFacts: CommentNotificationFilterFacts;
+  SearchContents: SearchContents;
+  UserSearchResult: UserSearchResult;
+  TagSearchResult: TagSearchResult;
+  SequenceSearchResult: SequenceSearchResult;
+  PostSearchResult: PostSearchResult;
+  CommentSearchResult: CommentSearchResult;
+  SearchHit: SearchHit;
+  SearchResults: SearchResults;
   NarrationVoice: NarrationVoice;
   NarrationModel: NarrationModel;
   NarrationAdminOptions: NarrationAdminOptions;

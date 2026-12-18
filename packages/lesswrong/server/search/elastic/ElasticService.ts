@@ -90,7 +90,7 @@ class ElasticService {
     return this.toSearchResult(indexName, params, result, start);
   }
 
-  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery): Promise<SearchResult> {
+  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery, {idsOnly = false} = {}): Promise<SearchResult> {
     const start = Date.now();
     const {query = "", hitsPerPage = 10, page = 0, highlightPreTag, highlightPostTag, ...filters} = params;
     const collectionNames = stripIndexPrefix(indexName).split(",").map(indexToCollectionName);
@@ -105,6 +105,10 @@ class ElasticService {
       preTag: highlightPreTag,
       postTag: highlightPostTag,
     });
+    if (idsOnly) {
+      request._source = false;
+      request.highlight = undefined;
+    }
     const result = isEmptyUnifiedQuery(params)
       ? await this.searchWithCachedRanking(stringify({collectionNames: [...collectionNames].sort(), filters}), request)
       : await this.client.completeSearch<ElasticDocument>(request);

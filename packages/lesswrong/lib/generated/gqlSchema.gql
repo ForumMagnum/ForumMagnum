@@ -613,6 +613,107 @@ extend type Query {
   Lightcone2025FundraiserAirtableAmounts: Int!
 }
 
+enum SearchType {
+  Posts
+  Comments
+  Tags
+  Users
+  Sequences
+}
+
+type SearchContents {
+  markdown: String
+}
+
+type UserSearchResult {
+  _id: String!
+  displayName: String
+  slug: String
+  pageUrl: String
+}
+
+type TagSearchResult {
+  _id: String!
+  name: String!
+  slug: String!
+}
+
+type SequenceSearchResult {
+  _id: String!
+  title: String!
+}
+
+type PostSearchResult {
+  _id: String!
+  title: String!
+  slug: String!
+  pageUrl: String!
+  postedAt: Date!
+  baseScore: Float
+  commentCount: Float
+  userId: String
+  author: String
+  user: UserSearchResult
+  coauthorUserIds: [String!]!
+  coauthors: [UserSearchResult!]!
+  contents: SearchContents
+}
+
+type CommentSearchResult {
+  _id: String!
+  postId: String
+  tagId: String
+  pageUrl: String
+  postedAt: Date!
+  baseScore: Float
+  userId: String
+  author: String
+  user: UserSearchResult
+  contents: SearchContents
+}
+
+"""
+Exactly one document field is populated. Rank starts at one within each list.
+"""
+type SearchHit {
+  rank: Int!
+  snippet: String
+  post: PostSearchResult
+  comment: CommentSearchResult
+  user: UserSearchResult
+  tag: TagSearchResult
+  sequence: SequenceSearchResult
+}
+
+type SearchResults {
+  keyword: [SearchHit!]
+  """Search posts and comments by meaning. Sends the query text to Voyage."""
+  vector: [SearchHit!]
+  """Fuse keyword and vector ranks. Sends the query text to Voyage."""
+  combined: [SearchHit!]
+}
+
+extend type Query {
+  """
+  Search public content. Each ID list matches any of its values. Dates are inclusive.
+  Each ranking returns up to 100 results per page within the first 300. The final page can be shorter.
+  For example, get the second page of 50 vector results with
+  { search(query: "decision theory", types: [Posts, Comments], limit: 50, offset: 50) { vector { rank post { pageUrl } comment { pageUrl } } } }
+  """
+  search(
+    query: String!
+    types: [SearchType!]! = [Posts, Comments, Tags, Users, Sequences]
+    authorIds: [String!]
+    tagIds: [String!]
+    publishedAfter: Date
+    publishedBefore: Date
+    """Number of results requested per ranking (1–100, default 10)."""
+    limit: Int! = 10
+    """Number of visible results to skip in each ranking (0–299)."""
+    offset: Int! = 0
+  ): SearchResults
+}
+
 extend type Query {
   LlmModelOptions: [String!]!
 }
