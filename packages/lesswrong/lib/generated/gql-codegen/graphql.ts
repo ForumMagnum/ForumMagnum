@@ -2841,6 +2841,8 @@ export type CommentSortingMode =
 
 export type CommentWhereInput = {
   ids?: InputMaybe<Array<Scalars['String']['input']>>;
+  /** Require a readable post matching these filters in the default posts view. */
+  post?: InputMaybe<PostWhereInput>;
   postIds?: InputMaybe<Array<Scalars['String']['input']>>;
   postedAt?: InputMaybe<DateRangeInput>;
   userIds?: InputMaybe<Array<Scalars['String']['input']>>;

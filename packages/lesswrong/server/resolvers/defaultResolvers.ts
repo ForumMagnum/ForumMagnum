@@ -112,8 +112,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
         throw new Error("where cannot be combined with selector, input, offset or enableTotal");
       }
       if (limit != null && limit < 1) throw new Error("limit must be positive");
-      const parameters = await viewTermsToQuery<CollectionNameString>(viewSet, { limit: limit ?? 100 }, {}, context);
-      return getCollectionPage(collection, parameters, where, cursor, context);
+      return getCollectionPage(viewSet, { where, cursor, limit }, context);
     }
 
     // We used to handle selector terms just using a generic "terms" object, but now we use a more structured approach

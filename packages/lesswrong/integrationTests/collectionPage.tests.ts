@@ -86,6 +86,37 @@ describe("Collection pages", () => {
     expect(variables.cursor).toBeNull();
   });
 
+  it("applies the posts view and post access checks before paginating comments", async () => {
+    await getSqlClientOrThrow().none(`
+      INSERT INTO "Comments" (_id, "postId", "userId", "postedAt", contents)
+      SELECT 'reply' || n, 'post' || n, 'reviewer', '2025-03-01T00:00:00Z'::timestamptz + n * interval '1 day',
+        '{"originalContents":{"type":"markdown","data":"Reply"}}'
+      FROM unnest(ARRAY[2, 7, 8, 9, 10]) n
+    `);
+    const query = `
+      query TaggedComments($post: PostWhereInput, $cursor: String) {
+        comments(where: {post: $post, userIds: ["reviewer"], postedAt: {gte: "2025-03-01T00:00:00.000Z"}},
+                 cursor: $cursor, limit: 1) {
+          results { _id contents { markdown } }
+          nextCursor
+        }
+      }
+    `;
+    // A guest can read the comment on post9, but can't learn whether that post matches a tag.
+    const direct = await runQuery('{ comments(where: {postIds: ["post9"]}) { results { _id } } }');
+    expect(direct.data?.comments.results).toEqual([{ _id: "reply9" }]);
+    const post = { tagId: "topic", userIds: ["author"] };
+    const first = await runQuery(query, { post });
+    expect(first.data?.comments.results).toEqual([{ _id: "reply7", contents: { markdown: "Reply" } }]);
+    const last = await runQuery(query, { post, cursor: first.data?.comments.nextCursor });
+    expect(last.data?.comments.results[0]._id).toBe("reply2");
+    expect(last.data?.comments.nextCursor).toBeNull();
+    const missing = await runQuery(query, { post: { tagId: "zero" } });
+    expect(missing.data?.comments).toEqual({ results: [], nextCursor: null });
+    const member = await runQuery(query, { post }, { currentUser: await createDummyUser() });
+    expect(member.data?.comments.results[0]._id).toBe("reply9");
+  });
+
   it("returns ordinary user and tag fields with their usual permissions", async () => {
     const user = await createDummyUser();
     const tag = await createDummyTag(user);

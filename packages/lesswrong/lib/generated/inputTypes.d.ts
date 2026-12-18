@@ -2639,6 +2639,7 @@ interface CommentWhereInput {
   ids?: Array<string> | null;
   userIds?: Array<string> | null;
   postIds?: Array<string> | null;
+  post?: PostWhereInput | null;
   postedAt?: DateRangeInput | null;
 }
 

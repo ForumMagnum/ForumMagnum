@@ -507,6 +507,8 @@ export const graphqlCommentQueryTypeDefs = gql`
     ids: [String!]
     userIds: [String!]
     postIds: [String!]
+    "Require a readable post matching these filters in the default posts view."
+    post: PostWhereInput
     postedAt: DateRangeInput
   }
 
