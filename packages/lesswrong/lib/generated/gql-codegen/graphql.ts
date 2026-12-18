@@ -9993,6 +9993,8 @@ export type Query = {
   reviewWinners: Maybe<MultiReviewWinnerOutput>;
   revision: Maybe<SingleRevisionOutput>;
   revisions: Maybe<MultiRevisionOutput>;
+  /** Keyword search in relevance order. Pages are zero-based, within the first 10,000 indexed hits. */
+  search: Maybe<SearchPage>;
   sequence: Maybe<SingleSequenceOutput>;
   sequences: Maybe<MultiSequenceOutput>;
   splashArtCoordinate: Maybe<SingleSplashArtCoordinateOutput>;
@@ -11175,6 +11177,20 @@ export type QueryrevisionsArgs = {
 };
 
 
+export type QuerysearchArgs = {
+  authorIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  date?: InputMaybe<SearchDateRangeInput>;
+  events: SearchEvents;
+  ids?: InputMaybe<Array<Scalars['String']['input']>>;
+  limit: Scalars['Int']['input'];
+  page: Scalars['Int']['input'];
+  query: Scalars['String']['input'];
+  tagIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  tagMatch: SearchTagMatch;
+  types: Array<SearchType>;
+};
+
+
 export type QuerysequenceArgs = {
   allowNull?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<SingleSequenceInput>;
@@ -12091,6 +12107,36 @@ export type SaveResearchEnvironmentOutput = {
   __typename?: 'SaveResearchEnvironmentOutput';
   data: Maybe<ResearchEnvironment>;
 };
+
+export type SearchDateRangeInput = {
+  gte?: InputMaybe<Scalars['Date']['input']>;
+  lt?: InputMaybe<Scalars['Date']['input']>;
+};
+
+export type SearchEvents =
+  | 'exclude'
+  | 'include'
+  | 'only';
+
+export type SearchPage = {
+  __typename?: 'SearchPage';
+  /** Pass this as page with the same limit until nextPage is null. A page can be empty if all its hits were removed or are inaccessible. */
+  nextPage: Maybe<Scalars['Int']['output']>;
+  results: Array<SearchResult>;
+};
+
+export type SearchResult = Comment | Post | Sequence | Tag | User;
+
+export type SearchTagMatch =
+  | 'all'
+  | 'any';
+
+export type SearchType =
+  | 'Comments'
+  | 'Posts'
+  | 'Sequences'
+  | 'Tags'
+  | 'Users';
 
 export type SelectorInput = {
   _id?: InputMaybe<Scalars['String']['input']>;

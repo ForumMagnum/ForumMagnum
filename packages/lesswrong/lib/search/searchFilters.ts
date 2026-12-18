@@ -39,6 +39,7 @@ export const defaultSearchFilters: SearchFilterState = {
 const documentIdSchema = z.string().max(64);
 
 export const searchFilterParamsSchema = z.object({
+  ids: z.optional(z.array(documentIdSchema).max(1000)),
   tagIds: z.optional(z.array(documentIdSchema).max(maxSearchFilterIds)),
   tagMatch: z.optional(z.enum(["any", "all"])),
   authorIds: z.optional(z.array(documentIdSchema).max(maxSearchFilterIds)),

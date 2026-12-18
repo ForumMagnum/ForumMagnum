@@ -11,7 +11,7 @@ import {
 import moment from "moment";
 import LRU from "lru-cache";
 import stringify from "json-stringify-deterministic";
-import { isEmptyUnifiedQuery, type SearchOptions, type SearchQuery, type UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
+import { isEmptyUnifiedQuery, maxSearchResults, type SearchOptions, type SearchQuery, type UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
 import { cachedPromise, revalidatingPromise, RevalidatingEntry, RevalidationTimes } from "@/lib/utils/asyncUtils";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { compileSearchQuery, personSearchApplies } from "./ElasticAdditiveRanking";
@@ -90,9 +90,11 @@ class ElasticService {
     return this.toSearchResult(indexName, params, result, start);
   }
 
-  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery): Promise<SearchResult> {
+  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery, {idsOnly = false} = {}): Promise<SearchResult> {
     const start = Date.now();
     const {query = "", hitsPerPage = 10, page = 0, highlightPreTag, highlightPostTag, ...filters} = params;
+    const offset = page * hitsPerPage;
+    if (offset >= maxSearchResults) throw new Error(`Search is limited to the first ${maxSearchResults} hits`);
     const collectionNames = stripIndexPrefix(indexName).split(",").map(indexToCollectionName);
     const reading = readSearch(query);
     const person = personSearchApplies(reading, collectionNames)
@@ -100,11 +102,15 @@ class ElasticService {
       : undefined;
     const request = compileSearchQuery({
       collectionNames, reading, filters, person,
-      offset: page * hitsPerPage,
-      limit: hitsPerPage,
+      offset,
+      limit: Math.min(hitsPerPage, maxSearchResults - offset),
       preTag: highlightPreTag,
       postTag: highlightPostTag,
     });
+    if (idsOnly) {
+      request._source = false;
+      request.highlight = undefined;
+    }
     const result = isEmptyUnifiedQuery(params)
       ? await this.searchWithCachedRanking(stringify({collectionNames: [...collectionNames].sort(), filters}), request)
       : await this.client.completeSearch<ElasticDocument>(request);

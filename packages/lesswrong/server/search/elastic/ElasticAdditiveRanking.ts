@@ -117,6 +117,7 @@ function filterClauses(collectionName: SearchIndexCollectionName, filters: Searc
   const {authorIds, events, publishedAfter, publishedBefore, af} = filters;
   const published = publishedAfter !== undefined || publishedBefore !== undefined;
   return [
+    ...(filters.ids ? [{ids: {values: filters.ids}}] : []),
     ...tagClauses(collectionName, filters),
     ...(authorIds?.length ? [authorClause(collectionName, authorIds)] : []),
     ...eventClauses(events),

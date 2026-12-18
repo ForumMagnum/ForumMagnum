@@ -1,12 +1,12 @@
 import { startTransition, useCallback, useEffect, useEffectEvent, useReducer } from "react";
 import stringify from "json-stringify-deterministic";
+import { maxSearchResults } from "@/lib/search/NativeSearchClient";
 import { getSearchClient } from "@/lib/search/searchUtil";
 import { useForumType } from "@/components/hooks/useForumType";
 import { SearchFilterState, searchFiltersToParams } from "@/lib/search/searchFilters";
 import { searchHighlightTags } from "./SearchHighlight";
 
 const pageSize = 20;
-const maxResults = 10000;
 
 export interface SearchBarHit extends SearchDocument {
   objectID: string;
@@ -76,7 +76,7 @@ function reduceSearchResults(state: SearchResultsState, msg: SearchResultsMsg): 
         search: state.search,
         hits: appendNewHits(state.hits, msg.hits),
         nextPage,
-        hasMore: nextPage < msg.pages && nextPage * pageSize < maxResults,
+        hasMore: nextPage < msg.pages && nextPage * pageSize < maxSearchResults,
       };
     }
     case "PageFailed":
