@@ -6,12 +6,12 @@ import type { SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
-import type { SearchableWriting } from "@/server/repos/searchableWriting";
+import type { SearchDocumentMetadata } from "@/server/repos/postAndCommentSearch";
 
 interface Candidate {
   collection: SearchIndexCollectionName
   id: string
-  revision?: string
+  revisionId?: string
   chunk?: number
 }
 
@@ -25,31 +25,34 @@ export interface PublicResult {
   chunk?: number
 }
 
-async function publicWriting<N extends "Posts" | "Comments">(
+async function getPublicPostOrComment<N extends "Posts" | "Comments">(
   collection: N, raw: ObjectsByCollectionName[N] | null, context: ResolverContext,
-  credit: SearchableWriting | undefined, revision?: string,
+  metadata: SearchDocumentMetadata | undefined, revisionId?: string,
 ) {
-  if (!raw || !credit) return null;
-  if (revision !== undefined && (revision !== credit.revision || revision !== raw.contents_latest)) return null;
+  if (!raw || !metadata) return null;
+  if (revisionId !== undefined && (revisionId !== metadata.revisionId || revisionId !== raw.contents_latest)) return null;
   const doc = await accessFilterSingle(null, collection, raw, context);
   if (!doc) return null;
-  const {userId, coauthorUserIds} = credit;
+  const {userId, coauthorUserIds} = metadata;
   return {...doc, userId, author: userId ? doc.author : null, coauthorUserIds};
 }
 
 async function publicResult(
-  context: ResolverContext, filters: SearchFilterParams, writing: Map<string, SearchableWriting>,
+  context: ResolverContext, filters: SearchFilterParams,
+  metadataByDocumentRef: Map<string, SearchDocumentMetadata>,
   matchingSequences: Set<string> | null,
-  {collection, id, revision, chunk}: Candidate,
+  {collection, id, revisionId, chunk}: Candidate,
 ): Promise<PublicResult | null> {
   const key = `${collection}:${id}`;
   switch (collection) {
     case "Posts": {
-      const post = await publicWriting("Posts", await context.loaders.Posts.load(id), context, writing.get(`post:${id}`), revision);
+      const metadata = metadataByDocumentRef.get(`post:${id}`);
+      const post = await getPublicPostOrComment("Posts", await context.loaders.Posts.load(id), context, metadata, revisionId);
       return post && {key, post, chunk};
     }
     case "Comments": {
-      const comment = await publicWriting("Comments", await context.loaders.Comments.load(id), context, writing.get(`comment:${id}`), revision);
+      const metadata = metadataByDocumentRef.get(`comment:${id}`);
+      const comment = await getPublicPostOrComment("Comments", await context.loaders.Comments.load(id), context, metadata, revisionId);
       return comment && {key, comment, chunk};
     }
     case "Tags": {
@@ -80,13 +83,13 @@ export async function publicResults(candidates: Candidate[], filters: SearchFilt
     commentIds: candidates.filter(hit => hit.collection === "Comments").map(hit => hit.id),
   };
   const sequenceIds = candidates.filter(hit => hit.collection === "Sequences").map(hit => hit.id);
-  const [writing, matchingSequences] = await Promise.all([
-    context.repos.contentEmbeddings.getSearchableWriting(ids, filters),
+  const [metadataByDocumentRef, matchingSequences] = await Promise.all([
+    context.repos.contentEmbeddings.getSearchDocumentMetadata(ids, filters),
     sequenceIds.length && filters.authorIds?.length
       ? context.repos.sequences.getSearchIdsByAuthor(sequenceIds, filters.authorIds)
       : null,
   ]);
-  const resolve = publicResult.bind(null, context, filters, writing, matchingSequences);
+  const resolve = publicResult.bind(null, context, filters, metadataByDocumentRef, matchingSequences);
   return filterNonnull(await Promise.all(candidates.map(resolve)));
 }
 

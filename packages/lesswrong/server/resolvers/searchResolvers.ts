@@ -104,18 +104,18 @@ async function keywordResults({query, types}: SearchArgs, filters: SearchFilterP
 }
 
 async function vectorResults({query, types}: SearchArgs, filters: SearchFilterParams, context: ResolverContext) {
-  const writing: Array<"posts" | "comments"> = [];
-  if (types.includes("Posts")) writing.push("posts");
-  if (types.includes("Comments")) writing.push("comments");
-  if (!writing.length) throw new Error("Vector search requires Posts or Comments");
+  const documentTypes: Array<"posts" | "comments"> = [];
+  if (types.includes("Posts")) documentTypes.push("posts");
+  if (types.includes("Comments")) documentTypes.push("comments");
+  if (!documentTypes.length) throw new Error("Vector search requires Posts or Comments");
   if (process.env.CONTENT_EMBEDDINGS_READY !== "true") throw new Error("Vector search unavailable");
   const {embeddings, model} = await embedSearchQuery(query)
     .catch(cause => { throw new Error("Vector search unavailable", {cause}); });
-  const matches = await context.repos.contentEmbeddings.nearest({types: writing, filters}, model, embeddings, depth);
-  return publicResults(matches.map(({ref, revision, chunk}) => {
-    const [kind, id] = ref.split(":");
-    if (kind !== "post" && kind !== "comment") throw new Error("Invalid search source");
-    return {collection: kind === "post" ? "Posts" : "Comments", id, revision, chunk};
+  const matches = await context.repos.contentEmbeddings.nearest({types: documentTypes, filters}, model, embeddings, depth);
+  return publicResults(matches.map(({documentRef, revisionId, chunk}) => {
+    const [kind, id] = documentRef.split(":");
+    if (kind !== "post" && kind !== "comment") throw new Error("Invalid search document reference");
+    return {collection: kind === "post" ? "Posts" : "Comments", id, revisionId, chunk};
   }), filters, context);
 }
 
