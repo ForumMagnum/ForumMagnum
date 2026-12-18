@@ -46,6 +46,8 @@ import { gql } from "@/lib/generated/gql-codegen";
 import type { EditorTypeString } from "../editor/Editor";
 import { breakpoints } from "@/lib/breakpoints";
 import { useMessages } from "../common/withMessages";
+import ContentStyles from "../common/ContentStyles";
+import { ContentItemBody } from "../contents/ContentItemBody";
 
 const PostsEditMutationFragmentUpdateMutation = gql(`
   mutation updatePostPostForm($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -464,6 +466,10 @@ const PostForm = ({
     ...initialData,
     userId: initialData.userId ?? null,
   });
+  // Markdown saves through the post form, so collaborative editor access alone can't save edits.
+  const markdownPreview = !canEditMetadata && initialData.contents?.originalContents.type === "markdown"
+    ? initialData.contents
+    : null;
   const [userMode, setUserMode] = useState<EditorUserModeType>(() => getDefaultEditorUserMode(canEdit, canComment));
   const [isBrowserOnline, setIsBrowserOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : true);
   // Debounce the "disconnected" state so that the initial WS connection
@@ -732,7 +738,7 @@ const PostForm = ({
             {initialData.title}
           </div>
         )}
-        {!canEditMetadata && <CollabEditorPermissionsNotices post={initialData} />}
+        {!canEditMetadata && !markdownPreview && <CollabEditorPermissionsNotices post={initialData} />}
       </LegacyFormGroupLayout>
 
       {showMetadataRow && (
@@ -935,7 +941,15 @@ const PostForm = ({
       >
         <div className={classNames('form-input', 'input-contents', 'form-component-EditorFormComponent', classes.fieldWrapper)}>
           <form.Field name="contents">
-            {(field) => (
+            {(field) => markdownPreview ? (
+              <ContentStyles contentType="post">
+                <ContentItemBody
+                  dangerouslySetInnerHTML={{ __html: markdownPreview.html ?? "" }}
+                  description={`post ${initialData._id}`}
+                  justified
+                />
+              </ContentStyles>
+            ) : (
               <EditorFormComponent
                 field={field}
                 name="contents"
