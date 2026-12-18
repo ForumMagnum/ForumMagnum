@@ -1,5 +1,4 @@
 import type { SearchFilterParams } from "@/lib/search/searchFilters";
-import { getSqlClientOrThrow } from "@/server/sql/sqlClient";
 import {
   getAuthorShownSelector, getPublishedDiscussionSelector, getSearchablePostsAndEventsSelector, getUndeletedUserSelector,
   getViewableCommentsSelector, getViewableTagsSelector, postHasTagParameter,
@@ -8,11 +7,6 @@ import {
 export interface WritingPopulation {
   types: Array<"posts" | "comments">
   filters: SearchFilterParams
-}
-
-interface WritingIds {
-  postIds: string[]
-  commentIds: string[]
 }
 
 export interface SearchableWriting {
@@ -98,14 +92,4 @@ export function writingQuery({types, filters}: WritingPopulation, scope: Writing
   const sql = queries.join(" UNION ALL ");
   if (!tags || scope !== "all") return sql;
   return `WITH tagged_posts AS MATERIALIZED (SELECT p._id FROM "Posts" p WHERE ${tags}) ${sql}`;
-}
-
-export async function getSearchableWriting(ids: WritingIds, filters: SearchFilterParams) {
-  const types: WritingPopulation["types"] = [];
-  if (ids.postIds.length) types.push("posts");
-  if (ids.commentIds.length) types.push("comments");
-  if (!types.length) return new Map<string, SearchableWriting>();
-  const sql = writingQuery({types, filters}, "candidates");
-  const rows = await getSqlClientOrThrow().any<SearchableWriting>(sql, {...ids, ...writingParams(filters)});
-  return new Map(rows.map(row => [row.ref, row]));
 }
