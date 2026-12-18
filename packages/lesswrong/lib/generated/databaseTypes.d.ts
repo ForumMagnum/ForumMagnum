@@ -982,7 +982,7 @@ interface DbOAuthClient extends DbObject {
   clientName: string
   createdAt: Date
   grantTypes: Array<string>
-  hashedSecret: string
+  hashedSecret: string | null
   redirectUris: Array<string>
   responseTypes: Array<string>
 }

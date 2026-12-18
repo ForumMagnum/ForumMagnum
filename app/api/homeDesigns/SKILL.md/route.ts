@@ -60,9 +60,7 @@ accepted as redirect URIs.
 PKCE is required. Generate a random \`code_verifier\` (43-128 characters), then
 compute \`code_challenge = base64url(sha256(code_verifier))\`.
 
-**Important:** The authorization redirect uses HTTP 307, which preserves the
-original POST method. Your local callback server must handle both GET and POST
-requests on the callback endpoint, or it will fail with a 501 error.
+After consent the browser follows an HTTP 303 redirect and sends a GET to your callback URL.
 
 ### Step 4: Exchange code for token
 
@@ -109,11 +107,11 @@ reg = json.loads(urllib.request.urlopen(reg_req).read())
 client_id = reg["client_id"]
 client_secret = reg["client_secret"]
 
-# --- Callback server (must handle both GET and POST due to 307 redirect) ---
+# --- Callback server ---
 auth_code = None
 
 class CallbackHandler(BaseHTTPRequestHandler):
-    def _handle(self):
+    def do_GET(self):
         global auth_code
         parsed = urllib.parse.urlparse(self.path)
         if not parsed.path.startswith("/callback"):
@@ -121,9 +119,6 @@ class CallbackHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         params = urllib.parse.parse_qs(parsed.query)
-        if self.command == "POST":
-            body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
-            params.update(urllib.parse.parse_qs(body))
         auth_code = params.get("code", [None])[0]
         self.send_response(200)
         self.send_header("Content-Type", "text/html")
@@ -131,8 +126,6 @@ class CallbackHandler(BaseHTTPRequestHandler):
         self.wfile.write(b"<h1>Authorized! You can close this tab.</h1>")
         threading.Thread(target=self.server.shutdown).start()
 
-    do_GET = _handle
-    do_POST = _handle
     def log_message(self, *a): pass
 
 server = HTTPServer(("localhost", CALLBACK_PORT), CallbackHandler)
@@ -174,8 +167,6 @@ print(f"Access token: {access_token}")
 
 **Key implementation notes:**
 - The script uses only Python standard library modules (no \`pip install\` needed).
-- The callback server must handle both GET and POST requests because the
-  authorization redirect uses HTTP 307, which preserves the original method.
 - PKCE \`code_verifier\` should be 43-128 URL-safe characters. The
   \`code_challenge\` is its SHA-256 hash, base64url-encoded with padding
   stripped.

@@ -4,17 +4,16 @@ import OAuthClients from "@/server/collections/oAuthClients/collection";
 import OAuthAuthorizationCodes from "@/server/collections/oAuthAuthorizationCodes/collection";
 import OAuthAccessTokens from "@/server/collections/oAuthAccessTokens/collection";
 import OAuthAuthorizationCodesRepo from "@/server/repos/OAuthAuthorizationCodesRepo";
-import { captureException } from "@/lib/sentryWrapper";
+import { serverCaptureEvent } from "@/server/analytics/serverAnalyticsWriter";
 
 const AUTHORIZATION_CODE_LIFETIME_MS = 10 * 60 * 1000; // 10 minutes
 const ACCESS_TOKEN_LIFETIME_MS = 90 * 24 * 60 * 60 * 1000; // 90 days
 
-function handleErrorAndThrow(error: Error, message: string): never {
-  // eslint-disable-next-line no-console
-  console.error(error, message);
-  captureException(error);
-  throw error;
-}
+const PUBLIC_CLIENT_AUTH_METHOD = "none";
+const DEFAULT_TOKEN_ENDPOINT_AUTH_METHOD = "client_secret_basic";
+const TOKEN_ENDPOINT_AUTH_METHODS = ["client_secret_post", DEFAULT_TOKEN_ENDPOINT_AUTH_METHOD, PUBLIC_CLIENT_AUTH_METHOD];
+
+export const mcpScope = "lesswrong:access";
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("base64");
@@ -34,11 +33,13 @@ interface RegisterClientArgs {
   redirectUris: string[];
   grantTypes?: string[];
   responseTypes?: string[];
+  tokenEndpointAuthMethod?: string;
 }
 
 interface RegisterClientResult {
   client_id: string;
-  client_secret: string;
+  client_secret?: string;
+  token_endpoint_auth_method: string;
   client_name: string;
   redirect_uris: string[];
   grant_types: string[];
@@ -47,14 +48,18 @@ interface RegisterClientResult {
 
 async function registerClient(args: RegisterClientArgs): Promise<RegisterClientResult> {
   const { clientName, redirectUris, grantTypes, responseTypes } = args;
+  const tokenEndpointAuthMethod = args.tokenEndpointAuthMethod ?? DEFAULT_TOKEN_ENDPOINT_AUTH_METHOD;
 
   if (!redirectUris || redirectUris.length === 0) {
-    const error = new OAuthError("invalid_client_metadata", "At least one redirect_uri is required");
-    handleErrorAndThrow(error, `registerClient: At least one redirect_uri is required`);
+    throw new OAuthError("invalid_client_metadata", "At least one redirect_uri is required");
+  }
+
+  if (!TOKEN_ENDPOINT_AUTH_METHODS.includes(tokenEndpointAuthMethod)) {
+    throw new OAuthError("invalid_client_metadata", "Unsupported token_endpoint_auth_method");
   }
 
   const clientId = randomId();
-  const clientSecret = randomBytes(32).toString("hex");
+  const clientSecret = tokenEndpointAuthMethod === PUBLIC_CLIENT_AUTH_METHOD ? undefined : randomBytes(32).toString("hex");
 
   const resolvedGrantTypes = grantTypes ?? ["authorization_code"];
   const resolvedResponseTypes = responseTypes ?? ["code"];
@@ -62,16 +67,18 @@ async function registerClient(args: RegisterClientArgs): Promise<RegisterClientR
   await OAuthClients.rawInsert({
     _id: clientId,
     createdAt: new Date(),
-    hashedSecret: hashToken(clientSecret),
+    hashedSecret: clientSecret ? hashToken(clientSecret) : null,
     clientName,
     redirectUris,
     grantTypes: resolvedGrantTypes,
     responseTypes: resolvedResponseTypes,
   });
 
+  serverCaptureEvent("mcpStage", {stage: "oauth_register", outcome: "ok", clientId, tokenEndpointAuthMethod});
   return {
     client_id: clientId,
     client_secret: clientSecret,
+    token_endpoint_auth_method: tokenEndpointAuthMethod,
     client_name: clientName,
     redirect_uris: redirectUris,
     grant_types: resolvedGrantTypes,
@@ -110,7 +117,7 @@ async function createAuthorizationCode(args: CreateAuthorizationCodeArgs): Promi
     codeChallengeMethod,
     expiresAt: new Date(Date.now() + AUTHORIZATION_CODE_LIFETIME_MS),
     used: false,
-    resource: resource ?? null,
+    resource: resource || null,
   });
 
   return { code };
@@ -123,6 +130,7 @@ async function exchangeCodeForToken(args: {
   redirectUri: string;
   codeVerifier: string;
   resource?: string;
+  defaultMcpResource: string;
 }): Promise<{
   access_token: string;
   token_type: "Bearer";
@@ -131,50 +139,30 @@ async function exchangeCodeForToken(args: {
 }> {
   const { code, clientId, clientSecret, redirectUri, codeVerifier, resource } = args;
 
-  // Verify client credentials
   const client = await OAuthClients.findOne({ _id: clientId });
   if (!client) {
-    const error = new OAuthError("invalid_client", "Unknown client");
-    handleErrorAndThrow(error, `exchangeCodeForToken: Unknown client ${clientId}`);
+    throw new OAuthError("invalid_client", "Unknown client");
   }
-  if (!constantTimeHashEquals(hashToken(clientSecret), client.hashedSecret)) {
-    const error = new OAuthError("invalid_client", "Invalid client credentials");
-    handleErrorAndThrow(error, `exchangeCodeForToken: Invalid client credentials ${clientId}`);
+  const validCredentials = client.hashedSecret === null
+    ? clientSecret === ""
+    : constantTimeHashEquals(hashToken(clientSecret), client.hashedSecret);
+  if (!validCredentials) {
+    throw new OAuthError("invalid_client", "Invalid client credentials");
   }
 
-  // Atomically look up and mark the authorization code as used
   const hashedCode = hashToken(code);
-  const repo = new OAuthAuthorizationCodesRepo();
-  const authCode = await repo.markCodeAsUsed(hashedCode);
-
+  const authCode = await OAuthAuthorizationCodes.findOne({ hashedCode });
   if (!authCode) {
-    // The atomic update returned no rows. Check if the code exists but was already used.
-    const existingCode = await OAuthAuthorizationCodes.findOne({ hashedCode });
-    if (existingCode?.used) {
-      // Revoke any tokens issued for this client+user combination (RFC 6819 Section 4.4.1.1)
-      await OAuthAccessTokens.rawUpdateMany(
-        { clientId: existingCode.clientId, userId: existingCode.userId, revokedAt: null },
-        { $set: { revokedAt: new Date() } },
-      );
-      const error = new OAuthError("invalid_grant", "Authorization code already used");
-      handleErrorAndThrow(error, `exchangeCodeForToken: Authorization code already used ${code.slice(0, 5)}...`);
-    }
-    const error = new OAuthError("invalid_grant", "Invalid authorization code");
-    handleErrorAndThrow(error, `exchangeCodeForToken: Invalid authorization code ${code.slice(0, 5)}...`);
+    throw new OAuthError("invalid_grant", "Invalid authorization code");
   }
-
-  // Validate the code
   if (authCode.expiresAt < new Date()) {
-    const error = new OAuthError("invalid_grant", "Authorization code expired");
-    handleErrorAndThrow(error, `exchangeCodeForToken: Authorization code expired ${code.slice(0, 5)}...`);
+    throw new OAuthError("invalid_grant", "Authorization code expired");
   }
   if (authCode.clientId !== clientId) {
-    const error = new OAuthError("invalid_grant", "Client mismatch");
-    handleErrorAndThrow(error, `exchangeCodeForToken: Client mismatch ${code.slice(0, 5)}...`);
+    throw new OAuthError("invalid_grant", "Client mismatch");
   }
   if (authCode.redirectUri !== redirectUri) {
-    const error = new OAuthError("invalid_grant", "Redirect URI mismatch");
-    handleErrorAndThrow(error, `exchangeCodeForToken: Redirect URI mismatch ${code.slice(0, 5)}...`);
+    throw new OAuthError("invalid_grant", "Redirect URI mismatch");
   }
 
   // Verify PKCE
@@ -184,18 +172,25 @@ async function exchangeCodeForToken(args: {
   // If the authorization code was issued with a resource, the token request must provide the same resource
   if (authCode.resource) {
     if (!resource) {
-      const error = new OAuthError("invalid_grant", "Resource parameter required");
-      handleErrorAndThrow(error, `exchangeCodeForToken: Resource parameter required but not provided`);
+      throw new OAuthError("invalid_grant", "Resource parameter required");
     }
     if (resource !== authCode.resource) {
-      const error = new OAuthError("invalid_grant", "Resource mismatch");
-      handleErrorAndThrow(error, `exchangeCodeForToken: Resource mismatch: expected ${authCode.resource}, got ${resource}`);
+      throw new OAuthError("invalid_grant", "Resource mismatch");
     }
   }
 
-  // Determine the resource to bind to the token: use the authorization code's resource if present,
-  // otherwise use the resource from the token request (if any)
-  const tokenResource = authCode.resource ?? resource ?? null;
+  // Public clients have no secret. Verify the grant before consuming it or revoking tokens on replay.
+  const repo = new OAuthAuthorizationCodesRepo();
+  if (!await repo.markCodeAsUsed(hashedCode)) {
+    await OAuthAccessTokens.rawUpdateMany(
+      { clientId, userId: authCode.userId, revokedAt: null },
+      { $set: { revokedAt: new Date() } },
+    );
+    throw new OAuthError("invalid_grant", "Authorization code already used");
+  }
+
+  const defaultResource = authCode.scope.split(" ").includes(mcpScope) ? args.defaultMcpResource : null;
+  const tokenResource = authCode.resource || resource || defaultResource;
 
   // Generate access token
   const accessToken = randomBytes(32).toString("hex");
@@ -213,6 +208,7 @@ async function exchangeCodeForToken(args: {
     resource: tokenResource,
   });
 
+  serverCaptureEvent("mcpStage", {stage: "oauth_token", outcome: "ok", clientId, userId: authCode.userId});
   return {
     access_token: accessToken,
     token_type: "Bearer",
@@ -223,8 +219,11 @@ async function exchangeCodeForToken(args: {
 
 function verifyCodeChallenge(codeVerifier: string, codeChallenge: string, codeChallengeMethod: string): void {
   if (codeChallengeMethod !== "S256") {
-    const error = new OAuthError("invalid_request", "Unsupported code_challenge_method");
-    handleErrorAndThrow(error, `verifyCodeChallenge: Unsupported code_challenge_method ${codeChallengeMethod}`);
+    throw new OAuthError("invalid_request", "Unsupported code_challenge_method");
+  }
+
+  if (typeof codeVerifier !== "string" || !/^[a-zA-Z0-9._~-]{43,128}$/.test(codeVerifier)) {
+    throw new OAuthError("invalid_grant", "Invalid PKCE verifier");
   }
 
   const expectedChallenge = createHash("sha256")
@@ -232,8 +231,7 @@ function verifyCodeChallenge(codeVerifier: string, codeChallenge: string, codeCh
     .digest("base64url");
 
   if (!constantTimeHashEquals(expectedChallenge, codeChallenge)) {
-    const error = new OAuthError("invalid_grant", "PKCE verification failed");
-    handleErrorAndThrow(error, `verifyCodeChallenge: PKCE verification failed ${codeVerifier.slice(0, 5)}...`);
+    throw new OAuthError("invalid_grant", "PKCE verification failed");
   }
 }
 
@@ -249,16 +247,13 @@ async function validateAccessToken(bearerToken: string): Promise<ValidatedToken>
   const token = await OAuthAccessTokens.findOne({ hashedToken });
 
   if (!token) {
-    const error = new OAuthError("invalid_token", "Unknown token");
-    handleErrorAndThrow(error, `validateAccessToken: Unknown token ${bearerToken.slice(0, 5)}...`);
+    throw new OAuthError("invalid_token", "Unknown token");
   }
   if (token.revokedAt) {
-    const error = new OAuthError("invalid_token", "Token revoked");
-    handleErrorAndThrow(error, `validateAccessToken: Token revoked ${bearerToken.slice(0, 5)}...`);
+    throw new OAuthError("invalid_token", "Token revoked");
   }
   if (token.expiresAt < new Date()) {
-    const error = new OAuthError("invalid_token", "Token expired");
-    handleErrorAndThrow(error, `validateAccessToken: Token expired ${bearerToken.slice(0, 5)}...`);
+    throw new OAuthError("invalid_token", "Token expired");
   }
 
   return {
@@ -282,23 +277,19 @@ async function validateAuthorizationRequest(args: ValidateAuthorizationRequestAr
 
   const client = await OAuthClients.findOne({ _id: clientId });
   if (!client) {
-    const error = new OAuthError("invalid_client", "Unknown client");
-    handleErrorAndThrow(error, `validateAuthorizationRequest: Unknown client ${clientId}`);
+    throw new OAuthError("invalid_client", "Unknown client");
   }
 
   if (!client.redirectUris.includes(redirectUri)) {
-    const error = new OAuthError("invalid_request", "Invalid redirect_uri");
-    handleErrorAndThrow(error, `validateAuthorizationRequest: Invalid redirect_uri ${redirectUri}`);
+    throw new OAuthError("invalid_request", "Invalid redirect_uri");
   }
 
   if (responseType !== "code") {
-    const error = new OAuthError("unsupported_response_type", "Only 'code' is supported");
-    handleErrorAndThrow(error, `validateAuthorizationRequest: Unsupported response type ${responseType}`);
+    throw new OAuthError("unsupported_response_type", "Only 'code' is supported");
   }
 
-  if (!codeChallenge || codeChallengeMethod !== "S256") {
-    const error = new OAuthError("invalid_request", "PKCE with S256 is required");
-    handleErrorAndThrow(error, `validateAuthorizationRequest: PKCE with S256 is required ${codeChallenge} ${codeChallengeMethod}`);
+  if (!codeChallenge || !/^[a-zA-Z0-9_-]{43}$/.test(codeChallenge) || codeChallengeMethod !== "S256") {
+    throw new OAuthError("invalid_request", "PKCE with S256 is required");
   }
 
   return client;
@@ -321,6 +312,7 @@ class OAuthError extends Error {
 }
 
 export {
+  TOKEN_ENDPOINT_AUTH_METHODS,
   hashToken,
   registerClient,
   createAuthorizationCode,
