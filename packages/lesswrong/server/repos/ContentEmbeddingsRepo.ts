@@ -1,9 +1,12 @@
 import { randomId } from "@/lib/random";
 import type { ITask } from "pg-promise";
+import type { SearchFilterParams } from "@/lib/search/searchFilters";
 import { contentEmbeddingDimensions } from "@/lib/collections/contentEmbeddings/newSchema";
 import ContentEmbeddings from "@/server/collections/contentEmbeddings/collection";
 import AbstractRepo from "./AbstractRepo";
-import { eligibleWriting, sourceTables, writingParams, writingQuery, type WritingPopulation } from "./searchableWriting";
+import {
+  eligibleWriting, sourceTables, writingParams, writingQuery, type SearchableWriting, type WritingPopulation,
+} from "./searchableWriting";
 
 const searchTimeoutMs = 3000;
 
@@ -12,6 +15,11 @@ export interface EmbeddingReplacement {
   revision: string
   hash: string
   vectors: number[][] | "reuse"
+}
+
+interface WritingIds {
+  postIds: string[]
+  commentIds: string[]
 }
 
 interface VectorMatch {
@@ -196,6 +204,16 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddings"> {
   async replace(kind: EmbeddingSourceType, model: string, documents: EmbeddingReplacement[]) {
     if (!documents.length) return 0;
     return this.getRawDb().tx(replaceCurrent.bind(null, kind, model, documents));
+  }
+
+  async getSearchableWriting(ids: WritingIds, filters: SearchFilterParams) {
+    const types: WritingPopulation["types"] = [];
+    if (ids.postIds.length) types.push("posts");
+    if (ids.commentIds.length) types.push("comments");
+    if (!types.length) return new Map<string, SearchableWriting>();
+    const sql = writingQuery({types, filters}, "candidates");
+    const rows = await this.getRawDb().any<SearchableWriting>(sql, {...ids, ...writingParams(filters)});
+    return new Map(rows.map(row => [row.ref, row]));
   }
 
   async nearest(input: WritingPopulation, model: string, vector: number[], limit: number) {
