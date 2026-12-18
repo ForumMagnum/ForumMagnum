@@ -6,11 +6,8 @@ const schema = {
   _id: DEFAULT_ID_FIELD,
   createdAt: DEFAULT_CREATED_AT_FIELD,
   sourceRef: {database: {type: "TEXT", nullable: false}},
-  inputHash: {database: {type: "TEXT", nullable: false}},
-  revisionId: {database: {type: "VARCHAR(27)", nullable: false}},
-  model: {database: {type: "TEXT", nullable: false}},
   chunk: {database: {type: "INTEGER", nullable: false}},
-  embedding: {database: {type: `VECTOR(${contentEmbeddingDimensions})`, nullable: true}},
+  embedding: {database: {type: `VECTOR(${contentEmbeddingDimensions})`, nullable: false}},
 } satisfies Record<string, CollectionFieldSpecification<"ContentEmbeddings">>;
 
 export default schema;

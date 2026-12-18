@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
-import chunk from "lodash/chunk";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 import { VoyageAIError } from "voyageai";
 import { contentEmbeddingDimensions } from "@/lib/collections/contentEmbeddings/newSchema";
 import { getVoyageClient } from "@/server/voyage/client";
-import ContentEmbeddingsRepo, { checkedEmbedding, type EmbeddingSource, type EmbeddingSourceType } from "@/server/repos/ContentEmbeddingsRepo";
+import ContentEmbeddingsRepo, {
+  checkedEmbedding, type EmbeddingReplacement, type EmbeddingSource, type EmbeddingSourceType,
+} from "@/server/repos/ContentEmbeddingsRepo";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 
-const contentEmbeddingModel = "voyage-context-4";
+export const contentEmbeddingModel = "voyage-context-4";
 
 export function embeddingChunks(html: string | null | undefined) {
-  // html-to-text would truncate larger inputs at its default limit.
   if (html && html.length > 16_777_216) throw new Error("Embedding source exceeds HTML conversion limit");
   const text = htmlToTextDefault(html ?? "");
   const chunks: string[] = [];
@@ -40,11 +40,13 @@ function prepareSource(source: EmbeddingSource) {
 function inInputOrder<T extends {index?: number}>(items: T[] | undefined, count: number) {
   if (!Array.isArray(items) || items.length !== count) throw new Error("Unexpected Voyage result count");
   const byIndex = new Map(items.map(item => [item.index, item]));
-  return Array.from({length: count}, (_, index) => {
+  const ordered: T[] = [];
+  for (let index = 0; index < count; index++) {
     const item = byIndex.get(index);
     if (!item) throw new Error("Invalid Voyage result index");
-    return item;
-  });
+    ordered.push(item);
+  }
+  return ordered;
 }
 
 interface EmbeddingBatch {
@@ -70,9 +72,10 @@ async function contextualEmbeddings(inputs: string[][], inputType: "query" | "do
       maxRetries: 0,
     });
     if (result.model !== contentEmbeddingModel) throw new Error("Unexpected Voyage model");
-    const vectors = inInputOrder(result.data, inputs.length).map((doc, i) =>
-      inInputOrder(doc.data, inputs[i].length).map(item => checkedEmbedding(item.embedding))
-    );
+    const vectors = [];
+    for (const [i, doc] of inInputOrder(result.data, inputs.length).entries()) {
+      vectors.push(inInputOrder(doc.data, inputs[i].length).map(item => checkedEmbedding(item.embedding)));
+    }
     return {vectors, tokens: result.usage?.totalTokens ?? 0};
   } catch (error) {
     if (!isTokenLimit(error) || inputType === "query") throw error;
@@ -94,10 +97,6 @@ export async function embedSearchQuery(query: string) {
   return {model: contentEmbeddingModel, embeddings: vectors[0][0]};
 }
 
-// Pre-chunked requests have a 32k token budget. Pack small documents by
-// conservative UTF-8 size, leaving room for prompts. Send larger documents
-// alone so Voyage can enforce its actual tokenizer limit before we split.
-// https://docs.voyageai.com/docs/contextualized-chunk-embeddings
 function* documentBatches(documents: string[][]) {
   let batch: string[][] = [];
   let bytes = 0;
@@ -114,7 +113,7 @@ function* documentBatches(documents: string[][]) {
   if (batch.length) yield batch;
 }
 
-async function processSources(repo: ContentEmbeddingsRepo, kind: EmbeddingSourceType, sources: EmbeddingSource[], dryRun: boolean) {
+export async function processSources(repo: ContentEmbeddingsRepo, kind: EmbeddingSourceType, sources: EmbeddingSource[], dryRun: boolean) {
   const documents = sources.map(prepareSource);
   const inputs = documents.flatMap(doc => doc.parts?.length ? [doc.parts] : []);
   const parts = inputs.flat();
@@ -132,56 +131,26 @@ async function processSources(repo: ContentEmbeddingsRepo, kind: EmbeddingSource
     vectors.push(...result.vectors);
   }
   let offset = 0;
-  const replacements = [];
+  const replacements: EmbeddingReplacement[] = [];
   for (const {id, revision, hash, parts} of documents) {
-    const replacement: number[][] | "reuse" = !parts ? "reuse" : parts.length ? vectors[offset++] : [];
-    replacements.push({id, revision, hash, vectors: replacement});
+    if (parts === null) {
+      replacements.push({id, revision, hash, vectors: "reuse"});
+    } else {
+      replacements.push({id, revision, hash, vectors: parts.length ? vectors[offset++] : []});
+    }
   }
   totals.written = await repo.replace(kind, contentEmbeddingModel, replacements);
   return totals;
 }
 
-export async function embedDocuments(kind: EmbeddingSourceType, ids: string[]) {
+async function embedDocuments(kind: EmbeddingSourceType, ids: string[]) {
   const repo = new ContentEmbeddingsRepo();
   const sources = await repo.pending(kind, contentEmbeddingModel, {ids});
   return processSources(repo, kind, sources, false);
 }
 
-export function updateContentEmbeddings(kind: EmbeddingSourceType, docs: Array<Pick<DbPost | DbComment, "_id" | "draft">>) {
+export function scheduleContentEmbeddingUpdate(kind: EmbeddingSourceType, docs: Array<Pick<DbPost | DbComment, "_id" | "draft">>) {
   if (process.env.ENABLE_CONTENT_EMBEDDING_UPDATES !== "true") return;
   const ids = docs.filter(doc => !doc.draft).map(doc => doc._id);
   if (ids.length) backgroundTask(embedDocuments(kind, ids));
-}
-
-export async function backfillContentEmbeddings(kind: EmbeddingSourceType, {dryRun = true, limit = Infinity, concurrency = 1, afterId = ""} = {}) {
-  if (kind !== "post" && kind !== "comment") throw new Error("Choose post or comment");
-  if (typeof dryRun !== "boolean") throw new Error("Expected dryRun to be a boolean");
-  if (limit !== Infinity && (!Number.isSafeInteger(limit) || limit < 1)) throw new Error("Expected a positive limit");
-  if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error("Expected positive concurrency");
-  const repo = new ContentEmbeddingsRepo();
-  const batchSize = kind === "post" ? 64 : 256;
-  const total = {documents: 0, chunks: 0, characters: 0, reused: 0, written: 0, tokens: 0, lastId: afterId};
-  while (total.documents < limit) {
-    const size = Math.min(batchSize * concurrency, limit - total.documents);
-    const sources = await repo.pending(kind, contentEmbeddingModel, {after: total.lastId, limit: size});
-    if (!sources.length) break;
-    const batches = await Promise.all(chunk(sources, batchSize).map(group =>
-      processSources(repo, kind, group, dryRun)
-    ));
-    for (const batch of batches) {
-      total.documents += batch.documents;
-      total.chunks += batch.chunks;
-      total.characters += batch.characters;
-      total.reused += batch.reused;
-      total.written += batch.written;
-      total.tokens += batch.tokens;
-    }
-    total.lastId = sources[sources.length - 1].id;
-    if (!dryRun && limit === Infinity) {
-      // eslint-disable-next-line no-console
-      console.log("Content embeddings", kind, JSON.stringify(total));
-    }
-    if (sources.length < size) break;
-  }
-  return total;
 }

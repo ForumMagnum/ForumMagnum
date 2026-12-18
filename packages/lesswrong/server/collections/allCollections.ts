@@ -25,6 +25,7 @@ import { CommentEmbeddings } from './commentEmbeddings/collection';
 import { CommentModeratorActions } from './commentModeratorActions/collection';
 import { Comments } from './comments/collection';
 import { ContentEmbeddings } from './contentEmbeddings/collection';
+import { ContentEmbeddingSources } from './contentEmbeddingSources/collection';
 import { Conversations } from './conversations/collection';
 import { CronHistories } from './cronHistories/collection';
 import { CurationEmails } from './curationEmails/collection';
@@ -139,7 +140,7 @@ function getTestCollectionsByTypeName() {
 // TODO: maybe put this behind a proxy like `getAllRepos` for performance?
 const allCollections = {
   AiDigestIssueGenerations, AiDigestIssues, AiDigestItemClicks, AiDigestSchedules, ArbitalCaches, ArbitalTagContentRels, AutomatedContentEvaluations, Bans, Bookmarks, Books,
-  Chapters, CkEditorUserSessions, ClientIds, Collections, CommentEmbeddings, CommentModeratorActions, Comments, ContentEmbeddings, Conversations, CronHistories, CurationEmails,
+  Chapters, CkEditorUserSessions, ClientIds, Collections, CommentEmbeddings, CommentModeratorActions, Comments, ContentEmbeddings, ContentEmbeddingSources, Conversations, CronHistories, CurationEmails,
   CurationNotices, DatabaseMetadata, DebouncerEvents, DialogueChecks, DialogueMatchPreferences, ElicitQuestionPredictions, ElicitQuestions, EmailTokens, FieldChanges, GoogleServiceAccountSessions,
   HomePageDesigns, IframeWidgetSrcdocs, Images, JargonTerms, LWEvents, LegacyData, LinkPreviewCaches, LlmConversations, LlmMessages, LlmRunTranscriptEntries,
   LlmRuns, Localgroups, LoginTokens, MailgunValidations, ManifoldProbabilitiesCaches, Messages, Migrations, ModerationTemplates, ModeratorActions, MultiDocuments,
