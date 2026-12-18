@@ -39,6 +39,7 @@ async function publicWriting<N extends "Posts" | "Comments">(
 
 async function publicResult(
   context: ResolverContext, filters: SearchFilterParams, writing: Map<string, SearchableWriting>,
+  matchingSequences: Set<string> | null,
   {collection, id, revision, chunk}: Candidate,
 ): Promise<PublicResult | null> {
   const key = `${collection}:${id}`;
@@ -64,6 +65,7 @@ async function publicResult(
       return user && {key, user};
     }
     case "Sequences": {
+      if (matchingSequences && !matchingSequences.has(id)) return null;
       const doc = await context.loaders.Sequences.load(id);
       if (!doc || doc.hidden || (filters.af && !doc.af)) return null;
       const sequence = await accessFilterSingle(null, "Sequences", doc, context);
@@ -73,11 +75,19 @@ async function publicResult(
 }
 
 export async function publicResults(candidates: Candidate[], filters: SearchFilterParams, context: ResolverContext) {
-  const writing = await context.repos.contentEmbeddings.getSearchableWriting({
+  const ids = {
     postIds: candidates.filter(hit => hit.collection === "Posts").map(hit => hit.id),
     commentIds: candidates.filter(hit => hit.collection === "Comments").map(hit => hit.id),
-  }, filters);
-  return filterNonnull(await Promise.all(candidates.map(publicResult.bind(null, context, filters, writing))));
+  };
+  const sequenceIds = candidates.filter(hit => hit.collection === "Sequences").map(hit => hit.id);
+  const [writing, matchingSequences] = await Promise.all([
+    context.repos.contentEmbeddings.getSearchableWriting(ids, filters),
+    sequenceIds.length && filters.authorIds?.length
+      ? context.repos.sequences.getSearchIdsByAuthor(sequenceIds, filters.authorIds)
+      : null,
+  ]);
+  const resolve = publicResult.bind(null, context, filters, writing, matchingSequences);
+  return filterNonnull(await Promise.all(candidates.map(resolve)));
 }
 
 async function postContents(post: Partial<Pick<DbPost, "_id" | "contents_latest">>, _: unknown, context: ResolverContext) {
