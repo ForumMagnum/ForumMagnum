@@ -416,6 +416,11 @@ interface Mutation {
   updateUser: UserOutput | null;
 }
 
+interface DateRangeInput {
+  gte?: Date | null;
+  lt?: Date | null;
+}
+
 interface ContentType {
   type: string;
   data: ContentTypeData;
@@ -2630,6 +2635,13 @@ interface CommentSelector {
   draftComments: CommentsDraftCommentsInput | null;
 }
 
+interface CommentWhereInput {
+  ids?: Array<string> | null;
+  userIds?: Array<string> | null;
+  postIds?: Array<string> | null;
+  postedAt?: DateRangeInput | null;
+}
+
 interface MultiCommentInput {
   terms?: any;
   resolverArgs?: any;
@@ -2640,6 +2652,7 @@ interface MultiCommentInput {
 interface MultiCommentOutput {
   results: Array<Comment>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Conversation {
@@ -5941,6 +5954,14 @@ interface PostSelector {
   currentOpenThread: PostsCurrentOpenThreadInput | null;
 }
 
+interface PostWhereInput {
+  ids?: Array<string> | null;
+  userIds?: Array<string> | null;
+  slugs?: Array<string> | null;
+  tagId?: string | null;
+  postedAt?: DateRangeInput | null;
+}
+
 interface MultiPostInput {
   terms?: any;
   resolverArgs?: any;
@@ -5951,6 +5972,7 @@ interface MultiPostInput {
 interface MultiPostOutput {
   results: Array<Post>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface RSSFeed {
@@ -7166,6 +7188,13 @@ interface TagSelector {
   pingbackWikiPages: TagsPingbackWikiPagesInput | null;
 }
 
+interface TagWhereInput {
+  ids?: Array<string> | null;
+  slugs?: Array<string> | null;
+  userIds?: Array<string> | null;
+  createdAt?: DateRangeInput | null;
+}
+
 interface MultiTagInput {
   terms?: any;
   resolverArgs?: any;
@@ -7176,6 +7205,7 @@ interface MultiTagInput {
 interface MultiTagOutput {
   results: Array<Tag>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Tweet {
@@ -7726,6 +7756,12 @@ interface UserSelector {
   usersTopKarma: EmptyViewInput | null;
 }
 
+interface UserWhereInput {
+  ids?: Array<string> | null;
+  slugs?: Array<string> | null;
+  createdAt?: DateRangeInput | null;
+}
+
 interface MultiUserInput {
   terms?: any;
   resolverArgs?: any;
@@ -7736,6 +7772,7 @@ interface MultiUserInput {
 interface MultiUserOutput {
   results: Array<User>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Vote {
@@ -9667,6 +9704,7 @@ interface UserOutput {
 interface GraphQLTypeMap {
   Query: Query;
   Mutation: Mutation;
+  DateRangeInput: DateRangeInput;
   ContentType: ContentType;
   SelectorInput: SelectorInput;
   EmptyViewInput: EmptyViewInput;
@@ -9966,6 +10004,7 @@ interface GraphQLTypeMap {
   CommentsRssInput: CommentsRssInput;
   CommentsDraftCommentsInput: CommentsDraftCommentsInput;
   CommentSelector: CommentSelector;
+  CommentWhereInput: CommentWhereInput;
   MultiCommentInput: MultiCommentInput;
   MultiCommentOutput: MultiCommentOutput;
   Conversation: Conversation;
@@ -10246,6 +10285,7 @@ interface GraphQLTypeMap {
   PostsAlignmentSuggestedPostsInput: PostsAlignmentSuggestedPostsInput;
   PostsCurrentOpenThreadInput: PostsCurrentOpenThreadInput;
   PostSelector: PostSelector;
+  PostWhereInput: PostWhereInput;
   MultiPostInput: MultiPostInput;
   MultiPostOutput: MultiPostOutput;
   RSSFeed: RSSFeed;
@@ -10413,6 +10453,7 @@ interface GraphQLTypeMap {
   TagsAllArbitalTagsInput: TagsAllArbitalTagsInput;
   TagsPingbackWikiPagesInput: TagsPingbackWikiPagesInput;
   TagSelector: TagSelector;
+  TagWhereInput: TagWhereInput;
   MultiTagInput: MultiTagInput;
   MultiTagOutput: MultiTagOutput;
   Tweet: Tweet;
@@ -10457,6 +10498,7 @@ interface GraphQLTypeMap {
   UsersUsersByUserIdsInput: UsersUsersByUserIdsInput;
   UsersUsersProfileInput: UsersUsersProfileInput;
   UserSelector: UserSelector;
+  UserWhereInput: UserWhereInput;
   MultiUserInput: MultiUserInput;
   MultiUserOutput: MultiUserOutput;
   Vote: Vote;

@@ -132,6 +132,13 @@ export const graphqlTagQueryTypeDefs = gql`
     pingbackWikiPages: TagsPingbackWikiPagesInput
   }
   
+  input TagWhereInput {
+    ids: [String!]
+    slugs: [String!]
+    userIds: [String!]
+    createdAt: DateRangeInput
+  }
+
   input MultiTagInput {
     terms: JSON
     resolverArgs: JSON
@@ -142,6 +149,8 @@ export const graphqlTagQueryTypeDefs = gql`
   type MultiTagOutput {
     results: [Tag!]!
     totalCount: Int
+    "Pass back with the same where filters. Null at the end of the visible results."
+    nextCursor: String
   }
   
   extend type Query {
@@ -152,6 +161,9 @@ export const graphqlTagQueryTypeDefs = gql`
     tags(
       input: MultiTagInput @deprecated(reason: "Use the selector field instead"),
       selector: TagSelector,
+      "Filter the default view, newest createdAt first. Use {} for all. Incompatible with selector, input, offset and enableTotal."
+      where: TagWhereInput,
+      cursor: String,
       limit: Int,
       offset: Int,
       enableTotal: Boolean

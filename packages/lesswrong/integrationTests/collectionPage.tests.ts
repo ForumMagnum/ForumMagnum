@@ -1,0 +1,113 @@
+import "./integrationTestSetup";
+import { getSqlClientOrThrow } from "@/server/sql/sqlClient";
+import { runQuery } from "@/server/vulcan-lib/query";
+import { catchGraphQLErrors, createDummyTag, createDummyUser } from "./utils";
+
+const postsQuery = `
+  query Page($where: PostWhereInput!, $cursor: String, $limit: Int) {
+    posts(where: $where, cursor: $cursor, limit: $limit) {
+      results { _id userAgent }
+      nextCursor
+      totalCount
+    }
+  }
+`;
+
+describe("Collection pages", () => {
+  const errors = catchGraphQLErrors();
+
+  beforeAll(async () => {
+    // For guests only 7 and 2 are readable. With limit 1 the first batch and
+    // an entire intermediate batch are rejected, as is the trailing row.
+    await getSqlClientOrThrow().none(`
+      INSERT INTO "Posts" (_id, slug, title, "postedAt", "lastCommentedAt", status, "isFuture", "userId",
+        "maxBaseScore", "userAgent", "onlyVisibleToLoggedIn", draft, "tagRelevance", af)
+      SELECT 'post' || n, 'slug' || n, 'Test', '2025-01-01'::timestamptz + n * interval '1 day',
+        now(), 2, false, 'author', 0, 'private', n NOT IN (2, 7, 10), n = 10, '{"topic": 1, "zero": 0}', n = 2
+      FROM generate_series(1, 10) n
+    `);
+  });
+
+  it("refills after access checks and exposes only visible boundaries", async () => {
+    const where = { userIds: ["author"], tagId: "topic" };
+    const first = await runQuery(postsQuery, { where, limit: 1 });
+    const cursor = first.data?.posts.nextCursor;
+    expect(first.data?.posts).toEqual({
+      results: [{ _id: "post7", userAgent: null }], nextCursor: expect.any(String), totalCount: null,
+    });
+    expect(Buffer.from(cursor, "base64url").toString()).toContain('"post7"');
+    const last = await runQuery(postsQuery, { where, limit: 1, cursor });
+    expect(last.data?.posts).toEqual({ results: [{ _id: "post2", userAgent: null }], nextCursor: null, totalCount: null });
+    await expect(runQuery(postsQuery, { where: {}, cursor })).rejects.toThrow("Invalid cursor");
+    await expect(runQuery(postsQuery, { where, cursor }, { forumType: "AlignmentForum" })).rejects.toThrow("Invalid cursor");
+    errors.getErrors();
+  });
+
+  it("intersects filters with the site's default view and preserves existing callers", async () => {
+    const { data } = await runQuery(`{
+      old: posts(selector: {default: {postIds: ["post2", "post7"]}}, limit: 1, offset: 1) { results { _id } nextCursor }
+      legacy: posts(input: {terms: {postIds: ["post2"]}}) { results { _id } }
+      filtered: posts(where: {ids: ["post2", "post7"], slugs: ["slug2"]}) { results { _id } }
+      empty: posts(where: {ids: []}) { results { _id } nextCursor }
+      untagged: posts(where: {tagId: "zero"}) { results { _id } }
+    }`);
+    expect(data?.old).toEqual({ results: [{ _id: "post2" }], nextCursor: null });
+    expect(data?.legacy.results).toEqual([{ _id: "post2" }]);
+    expect(data?.filtered.results).toEqual([{ _id: "post2" }]);
+    expect(data?.empty).toEqual({ results: [], nextCursor: null });
+    expect(data?.untagged.results).toEqual([]);
+    const af = await runQuery(postsQuery, { where: {} }, { forumType: "AlignmentForum" });
+    expect(af.data?.posts.results).toEqual([{ _id: "post2", userAgent: null }]);
+  });
+
+  it("walks date ties and microseconds exactly, with inclusive gte and exclusive lt", async () => {
+    await getSqlClientOrThrow().none(`
+      INSERT INTO "Comments" (_id, "postId", "userId", "postedAt", rejected)
+      SELECT 'c' || n, 'post2', 'reader', '2025-01-01T00:00:00Z'::timestamptz + us * interval '1 microsecond', n = 4
+      FROM (VALUES (1, 0), (2, 111), (3, 111), (4, 222), (5, 999), (6, 1000)) AS dates(n, us)
+    `);
+    const ids = [];
+    const variables: { cursor: string | null } = { cursor: null };
+    do {
+      const { data } = await runQuery(`
+        query Comments($cursor: String) {
+          comments(where: {postIds: ["post2"], userIds: ["reader"], postedAt: {
+            gte: "2025-01-01T00:00:00.000Z", lt: "2025-01-01T00:00:00.001Z"
+          }}, cursor: $cursor, limit: 1) {
+            results { _id }
+            nextCursor
+          }
+        }
+      `, variables);
+      ids.push(data?.comments.results[0]._id);
+      variables.cursor = data?.comments.nextCursor;
+    } while (variables.cursor && ids.length < 6);
+    expect(ids).toEqual(["c5", "c3", "c2", "c1"]);
+    expect(variables.cursor).toBeNull();
+  });
+
+  it("returns ordinary user and tag fields with their usual permissions", async () => {
+    const user = await createDummyUser();
+    const tag = await createDummyTag(user);
+    const { data } = await runQuery(`
+      query BySlug($user: String!, $tag: String!, $id: String!) {
+        named: users(selector: {usersByUserIds: {userIds: [$id]}}) { results { _id } }
+        users(where: {slugs: [$user], createdAt: {gte: "2000-01-01T00:00:00.000Z"}}) { results { _id email } }
+        tags(where: {slugs: [$tag]}) { results { _id } nextCursor }
+      }
+    `, { user: user.slug, tag: tag.slug, id: user._id });
+    expect(data?.named.results).toEqual([{ _id: user._id }]);
+    expect(data?.users.results).toEqual([{ _id: user._id, email: null }]);
+    expect(data?.tags).toEqual({ results: [{ _id: tag._id }], nextCursor: null });
+  });
+
+  it("rejects mixed pagination modes, invalid limits and malformed cursors", async () => {
+    for (const args of ["selector: {default: {}}", "input: {}", "offset: 0", "enableTotal: true"]) {
+      await expect(runQuery(`{ posts(where: {}, ${args}) { nextCursor } }`)).rejects.toThrow("where cannot be combined");
+    }
+    await expect(runQuery('{ posts(cursor: "x") { nextCursor } }')).rejects.toThrow("cursor requires where");
+    await expect(runQuery(postsQuery, { where: {}, cursor: "invalid" })).rejects.toThrow("Invalid cursor");
+    await expect(runQuery(postsQuery, { where: {}, limit: 0 })).rejects.toThrow("limit must be positive");
+    errors.getErrors();
+  });
+});

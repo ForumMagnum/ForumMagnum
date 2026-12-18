@@ -503,6 +503,13 @@ export const graphqlCommentQueryTypeDefs = gql`
     draftComments: CommentsDraftCommentsInput
   }
   
+  input CommentWhereInput {
+    ids: [String!]
+    userIds: [String!]
+    postIds: [String!]
+    postedAt: DateRangeInput
+  }
+
   input MultiCommentInput {
     terms: JSON
     resolverArgs: JSON
@@ -513,6 +520,8 @@ export const graphqlCommentQueryTypeDefs = gql`
   type MultiCommentOutput {
     results: [Comment!]!
     totalCount: Int
+    "Pass back with the same where filters. Null at the end of the visible results."
+    nextCursor: String
   }
   
   extend type Query {
@@ -524,6 +533,9 @@ export const graphqlCommentQueryTypeDefs = gql`
     comments(
       input: MultiCommentInput @deprecated(reason: "Use the selector field instead"),
       selector: CommentSelector,
+      "Filter the default view, newest postedAt first. Use {} for all. Incompatible with selector, input, offset and enableTotal."
+      where: CommentWhereInput,
+      cursor: String,
       limit: Int,
       offset: Int,
       enableTotal: Boolean

@@ -8,6 +8,12 @@ scalar JSON
 
 scalar Date
 
+"Half-open interval with an inclusive lower bound and exclusive upper bound."
+input DateRangeInput {
+  gte: Date
+  lt: Date
+}
+
 scalar ContentTypeData
 
 type ContentType {
@@ -2913,6 +2919,13 @@ input CommentSelector {
   draftComments: CommentsDraftCommentsInput
 }
 
+input CommentWhereInput {
+  ids: [String!]
+  userIds: [String!]
+  postIds: [String!]
+  postedAt: DateRangeInput
+}
+
 input MultiCommentInput {
   terms: JSON
   resolverArgs: JSON
@@ -2923,11 +2936,22 @@ input MultiCommentInput {
 type MultiCommentOutput {
   results: [Comment!]!
   totalCount: Int
+  "Pass back with the same where filters. Null at the end of the visible results."
+  nextCursor: String
 }
 
 extend type Query {
   comment(input: SingleCommentInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput, allowNull: Boolean): SingleCommentOutput
-  comments(input: MultiCommentInput @deprecated(reason: "Use the selector field instead"), selector: CommentSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiCommentOutput
+  comments(
+    input: MultiCommentInput @deprecated(reason: "Use the selector field instead")
+    selector: CommentSelector
+    "Filter the default view, newest postedAt first. Use {} for all. Incompatible with selector, input, offset and enableTotal."
+    where: CommentWhereInput
+    cursor: String
+    limit: Int
+    offset: Int
+    enableTotal: Boolean
+  ): MultiCommentOutput
 }
 
 type Conversation {
@@ -6430,6 +6454,14 @@ input PostSelector {
   currentOpenThread: PostsCurrentOpenThreadInput
 }
 
+input PostWhereInput {
+  ids: [String!]
+  userIds: [String!]
+  slugs: [String!]
+  tagId: String
+  postedAt: DateRangeInput
+}
+
 input MultiPostInput {
   terms: JSON
   resolverArgs: JSON
@@ -6440,11 +6472,22 @@ input MultiPostInput {
 type MultiPostOutput {
   results: [Post!]!
   totalCount: Int
+  "Pass back with the same where filters. Null at the end of the visible results."
+  nextCursor: String
 }
 
 extend type Query {
   post(input: SinglePostInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput, allowNull: Boolean): SinglePostOutput
-  posts(input: MultiPostInput @deprecated(reason: "Use the selector field instead"), selector: PostSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiPostOutput
+  posts(
+    input: MultiPostInput @deprecated(reason: "Use the selector field instead")
+    selector: PostSelector
+    "Filter the default view, newest postedAt first. Use {} for all. Incompatible with selector, input, offset and enableTotal."
+    where: PostWhereInput
+    cursor: String
+    limit: Int
+    offset: Int
+    enableTotal: Boolean
+  ): MultiPostOutput
 }
 
 type RSSFeed {
@@ -7751,6 +7794,13 @@ input TagSelector {
   pingbackWikiPages: TagsPingbackWikiPagesInput
 }
 
+input TagWhereInput {
+  ids: [String!]
+  slugs: [String!]
+  userIds: [String!]
+  createdAt: DateRangeInput
+}
+
 input MultiTagInput {
   terms: JSON
   resolverArgs: JSON
@@ -7761,11 +7811,22 @@ input MultiTagInput {
 type MultiTagOutput {
   results: [Tag!]!
   totalCount: Int
+  "Pass back with the same where filters. Null at the end of the visible results."
+  nextCursor: String
 }
 
 extend type Query {
   tag(input: SingleTagInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput): SingleTagOutput
-  tags(input: MultiTagInput @deprecated(reason: "Use the selector field instead"), selector: TagSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiTagOutput
+  tags(
+    input: MultiTagInput @deprecated(reason: "Use the selector field instead")
+    selector: TagSelector
+    "Filter the default view, newest createdAt first. Use {} for all. Incompatible with selector, input, offset and enableTotal."
+    where: TagWhereInput
+    cursor: String
+    limit: Int
+    offset: Int
+    enableTotal: Boolean
+  ): MultiTagOutput
 }
 
 type Tweet {
@@ -8408,6 +8469,12 @@ input UserSelector {
   usersTopKarma: EmptyViewInput
 }
 
+input UserWhereInput {
+  ids: [String!]
+  slugs: [String!]
+  createdAt: DateRangeInput
+}
+
 input MultiUserInput {
   terms: JSON
   resolverArgs: JSON
@@ -8418,11 +8485,22 @@ input MultiUserInput {
 type MultiUserOutput {
   results: [User!]!
   totalCount: Int
+  "Pass back with the same where filters. Null at the end of the visible results."
+  nextCursor: String
 }
 
 extend type Query {
   user(input: SingleUserInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput): SingleUserOutput
-  users(input: MultiUserInput @deprecated(reason: "Use the selector field instead"), selector: UserSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiUserOutput
+  users(
+    input: MultiUserInput @deprecated(reason: "Use the selector field instead")
+    selector: UserSelector
+    "Filter the default view, newest createdAt first. Use {} for all. Incompatible with selector, input, offset and enableTotal."
+    where: UserWhereInput
+    cursor: String
+    limit: Int
+    offset: Int
+    enableTotal: Boolean
+  ): MultiUserOutput
 }
 
 type Vote {

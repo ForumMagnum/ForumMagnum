@@ -15,6 +15,7 @@ import isEqual from "lodash/isEqual";
 import { getCollectionAccessFilter } from "../permissions/accessFilters";
 import { getSqlClientOrThrow } from "../sql/sqlClient";
 import { CollectionViewSet } from "@/lib/views/collectionViewSet";
+import { getCollectionPage, type CollectionWhere } from "./collectionPage";
 import { enableCustomSqlResolvers } from "../sql/ProjectionContext";
 
 
@@ -92,6 +93,8 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
         resolverArgs?: Record<string, unknown>,
       },
       selector?: Record<string, Omit<ViewTermsBase, 'view'> & Record<string, unknown>>,
+      where?: CollectionWhere,
+      cursor?: string,
       limit?: number,
       offset?: number,
       enableTotal?: boolean,
@@ -101,7 +104,17 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     info: GraphQLResolveInfo,
   ): Promise<{ results: Partial<T>[]; totalCount?: number }> => {
     const collection = context[collectionName] as unknown as PgCollection<N>;
-    const { input, selector, limit, offset, enableTotal } = args ?? { input: {} };
+    const { input, selector, where, cursor, limit, offset, enableTotal } = args ?? { input: {} };
+
+    if (where != null || cursor != null) {
+      if (where == null) throw new Error("cursor requires where (use {} for all results)");
+      if (selector != null || input != null || offset != null || enableTotal) {
+        throw new Error("where cannot be combined with selector, input, offset or enableTotal");
+      }
+      if (limit != null && limit < 1) throw new Error("limit must be positive");
+      const parameters = await viewTermsToQuery<CollectionNameString>(viewSet, { limit: limit ?? 100 }, {}, context);
+      return getCollectionPage(collection, parameters, where, cursor, context);
+    }
 
     // We used to handle selector terms just using a generic "terms" object, but now we use a more structured approach
     // with multiple named views. This translates this new input format into the old one.

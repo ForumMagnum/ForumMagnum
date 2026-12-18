@@ -2839,6 +2839,13 @@ export type CommentSortingMode =
   | 'recentDiscussion'
   | 'top';
 
+export type CommentWhereInput = {
+  ids?: InputMaybe<Array<Scalars['String']['input']>>;
+  postIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  postedAt?: InputMaybe<DateRangeInput>;
+  userIds?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
 export type CommentsAfPostCommentsTopInput = {
   authorIsUnreviewed?: InputMaybe<Scalars['Boolean']['input']>;
   commentIds?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -4282,6 +4289,12 @@ export type DatabaseMetadata = {
   schemaVersion: Scalars['Float']['output'];
 };
 
+/** Half-open interval with an inclusive lower bound and exclusive upper bound. */
+export type DateRangeInput = {
+  gte?: InputMaybe<Scalars['Date']['input']>;
+  lt?: InputMaybe<Scalars['Date']['input']>;
+};
+
 export type DebouncerEvents = {
   __typename?: 'DebouncerEvents';
   _id: Scalars['String']['output'];
@@ -5433,6 +5446,8 @@ export type MultiCommentModeratorActionOutput = {
 
 export type MultiCommentOutput = {
   __typename?: 'MultiCommentOutput';
+  /** Pass back with the same where filters. Null at the end of the visible results. */
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<Comment>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -5824,6 +5839,8 @@ export type MultiPostInput = {
 
 export type MultiPostOutput = {
   __typename?: 'MultiPostOutput';
+  /** Pass back with the same where filters. Null at the end of the visible results. */
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<Post>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -6064,6 +6081,8 @@ export type MultiTagInput = {
 
 export type MultiTagOutput = {
   __typename?: 'MultiTagOutput';
+  /** Pass back with the same where filters. Null at the end of the visible results. */
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<Tag>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -6141,6 +6160,8 @@ export type MultiUserMostValuablePostOutput = {
 
 export type MultiUserOutput = {
   __typename?: 'MultiUserOutput';
+  /** Pass back with the same where filters. Null at the end of the visible results. */
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<User>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -8276,6 +8297,14 @@ export type PostSelector = {
   userAFSubmissions?: InputMaybe<PostsUserAFSubmissionsInput>;
   userPosts?: InputMaybe<PostsUserPostsInput>;
   voting2019?: InputMaybe<PostsVoting2019Input>;
+};
+
+export type PostWhereInput = {
+  ids?: InputMaybe<Array<Scalars['String']['input']>>;
+  postedAt?: InputMaybe<DateRangeInput>;
+  slugs?: InputMaybe<Array<Scalars['String']['input']>>;
+  tagId?: InputMaybe<Scalars['String']['input']>;
+  userIds?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 export type PostWithApprovedJargon = {
@@ -10528,11 +10557,13 @@ export type QuerycommentNotificationFilterHistoryArgs = {
 
 
 export type QuerycommentsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiCommentInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<CommentSelector>;
+  where?: InputMaybe<CommentWhereInput>;
 };
 
 
@@ -10953,11 +10984,13 @@ export type QuerypostRelationsArgs = {
 
 
 export type QuerypostsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiPostInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<PostSelector>;
+  where?: InputMaybe<PostWhereInput>;
 };
 
 
@@ -11286,11 +11319,13 @@ export type QuerytagRelsArgs = {
 
 
 export type QuerytagsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiTagInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<TagSelector>;
+  where?: InputMaybe<TagWhereInput>;
 };
 
 
@@ -11391,11 +11426,13 @@ export type QueryuserTagRelsArgs = {
 
 
 export type QueryusersArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiUserInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<UserSelector>;
+  where?: InputMaybe<UserWhereInput>;
 };
 
 
@@ -13359,6 +13396,13 @@ export type TagUpdates = {
   users: Array<User>;
 };
 
+export type TagWhereInput = {
+  createdAt?: InputMaybe<DateRangeInput>;
+  ids?: InputMaybe<Array<Scalars['String']['input']>>;
+  slugs?: InputMaybe<Array<Scalars['String']['input']>>;
+  userIds?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
 export type TagWithTotalCount = {
   __typename?: 'TagWithTotalCount';
   tags: Array<Tag>;
@@ -15004,6 +15048,12 @@ export type UserTagRelSelector = {
 export type UserTagRelsSingleInput = {
   tagId?: InputMaybe<Scalars['String']['input']>;
   userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UserWhereInput = {
+  createdAt?: InputMaybe<DateRangeInput>;
+  ids?: InputMaybe<Array<Scalars['String']['input']>>;
+  slugs?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 export type UsersUsersByUserIdsInput = {

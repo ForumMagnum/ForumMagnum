@@ -244,6 +244,12 @@ export const getTypeDefs = () => gql`
   type Mutation
   scalar JSON
   scalar Date
+
+  "Half-open interval with an inclusive lower bound and exclusive upper bound."
+  input DateRangeInput {
+    gte: Date
+    lt: Date
+  }
   
   # Graphql doesn't allow union types that include scalars, which is necessary
   # to accurately represent the data field the ContentType simple schema.
