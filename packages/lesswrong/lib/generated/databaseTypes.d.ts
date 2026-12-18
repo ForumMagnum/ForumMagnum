@@ -307,25 +307,25 @@ interface DbComment extends DbObject {
   voteCount: number
 }
 
-type ContentEmbeddingSourcesCollection = PgCollection<"ContentEmbeddingSources">;
+type ContentEmbeddingChunksCollection = PgCollection<"ContentEmbeddingChunks">;
 
-interface DbContentEmbeddingSource extends DbObject {
-  __collectionName?: "ContentEmbeddingSources"
+interface DbContentEmbeddingChunk extends DbObject {
+  __collectionName?: "ContentEmbeddingChunks"
+  chunk: number
   createdAt: Date
+  documentRef: string
+  embedding: Array<number>
+}
+
+type ContentEmbeddingDocumentsCollection = PgCollection<"ContentEmbeddingDocuments">;
+
+interface DbContentEmbeddingDocument extends DbObject {
+  __collectionName?: "ContentEmbeddingDocuments"
+  createdAt: Date
+  documentRef: string
   inputHash: string
   model: string
   revisionId: string
-  sourceRef: string
-}
-
-type ContentEmbeddingsCollection = PgCollection<"ContentEmbeddings">;
-
-interface DbContentEmbedding extends DbObject {
-  __collectionName?: "ContentEmbeddings"
-  chunk: number
-  createdAt: Date
-  embedding: Array<number>
-  sourceRef: string
 }
 
 type ConversationsCollection = PgCollection<"Conversations">;
@@ -2599,8 +2599,8 @@ interface CollectionsByName {
   CommentEmbeddings: CommentEmbeddingsCollection
   CommentModeratorActions: CommentModeratorActionsCollection
   Comments: CommentsCollection
-  ContentEmbeddingSources: ContentEmbeddingSourcesCollection
-  ContentEmbeddings: ContentEmbeddingsCollection
+  ContentEmbeddingChunks: ContentEmbeddingChunksCollection
+  ContentEmbeddingDocuments: ContentEmbeddingDocumentsCollection
   Conversations: ConversationsCollection
   CronHistories: CronHistoriesCollection
   CurationEmails: CurationEmailsCollection
@@ -2716,8 +2716,8 @@ interface ObjectsByCollectionName {
   CommentEmbeddings: DbCommentEmbedding
   CommentModeratorActions: DbCommentModeratorAction
   Comments: DbComment
-  ContentEmbeddingSources: DbContentEmbeddingSource
-  ContentEmbeddings: DbContentEmbedding
+  ContentEmbeddingChunks: DbContentEmbeddingChunk
+  ContentEmbeddingDocuments: DbContentEmbeddingDocument
   Conversations: DbConversation
   CronHistories: DbCronHistory
   CurationEmails: DbCurationEmail
@@ -2833,8 +2833,8 @@ interface ObjectsByTypeName {
   CommentEmbedding: DbCommentEmbedding
   CommentModeratorAction: DbCommentModeratorAction
   Comment: DbComment
-  ContentEmbeddingSource: DbContentEmbeddingSource
-  ContentEmbedding: DbContentEmbedding
+  ContentEmbeddingChunk: DbContentEmbeddingChunk
+  ContentEmbeddingDocument: DbContentEmbeddingDocument
   Conversation: DbConversation
   CronHistory: DbCronHistory
   CurationEmail: DbCurationEmail

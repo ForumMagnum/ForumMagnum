@@ -23,7 +23,7 @@ export const getViewableSequencesSelector = (sequencesTableAlias?: string) => {
 /**
  * When changing this, also update the default view.
  */
-function publishedPost(p: string) {
+function publishedPostConditions(p: string) {
   return `
     ${p}"status" = ${postStatuses.STATUS_APPROVED} AND
     ${p}"draft" = FALSE AND
@@ -41,19 +41,19 @@ export const getViewablePostsSelector = (
 ) => {
   const p = postsTableAlias ? `${postsTableAlias}.` : "";
   return `
-    ${publishedPost(p)} AND
+    ${publishedPostConditions(p)} AND
     ${includeShortform ? "" : `${p}"shortform" = FALSE AND`}
     ${p}"isEvent" = FALSE
   `;
 };
 
-export const getPublishedDiscussionSelector = (alias?: string) => {
+export const getPublishedPostSelector = (alias?: string) => {
   const p = alias ? `${alias}.` : "";
-  return `${publishedPost(p)} AND ${p}"rejected" IS NOT TRUE`;
+  return `${publishedPostConditions(p)} AND ${p}"rejected" IS NOT TRUE`;
 };
 
 export const getSearchablePostsAndEventsSelector = (alias: string) => `
-  ${getPublishedDiscussionSelector(alias)} AND
+  ${getPublishedPostSelector(alias)} AND
   ${alias}."shortform" = FALSE AND
   ${alias}."baseScore" >= 0
 `;
@@ -65,7 +65,7 @@ export const getSearchablePostsSelector = (alias: string) => `
 export const getViewableEventsSelector = (alias?: string) => {
   const p = alias ? `${alias}.` : "";
   return `
-    ${getPublishedDiscussionSelector(alias)} AND
+    ${getPublishedPostSelector(alias)} AND
     ${p}"isEvent" IS TRUE AND
     ${p}"shortform" IS FALSE
   `;
