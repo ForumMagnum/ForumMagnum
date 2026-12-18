@@ -8,8 +8,6 @@ import { persistentDisplayedModeratorActions } from '@/lib/collections/moderator
 import { getHighlightedModeratorActions, type HighlightedModeratorActions } from './highlightRules';
 import type { InboxAction } from './inboxReducer';
 import { isAnyContentPermissionDisabled } from './helpers';
-import type { TeamInboxThread } from './teamInboxThreads';
-import TeamInboxThreadActions from './TeamInboxThreadActions';
 import UserRateLimitItem from '../UserRateLimitItem';
 import classNames from 'classnames';
 import ModerationSidebarSection from './ModerationSidebarSection';
@@ -47,12 +45,13 @@ const styles = defineStyles('SupermodModeratorActions', (theme: ThemeType) => ({
 
 const NO_HIGHLIGHTED_ACTIONS: HighlightedModeratorActions = new Map();
 
-const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedActions, inboxThread, onToggle, addToUndoQueue, dispatch}: {
+const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedActions, inboxThreadShown, onToggle, addToUndoQueue, dispatch}: {
   user: SunshineUsersList,
   currentUser: UsersCurrent,
   expanded: boolean,
   showCollapsedActions: boolean,
-  inboxThread: TeamInboxThread | undefined,
+  /** The sidebar is showing a Moderator Inbox thread, which gets the column's height */
+  inboxThreadShown: boolean,
   onToggle: () => void,
   addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void,
   dispatch: React.ActionDispatch<[action: InboxAction]>,
@@ -72,7 +71,7 @@ const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedAct
     ...(highlightedActions.size > 0 ? [`${highlightedActions.size} suggested`] : []),
     ...(isAnyContentPermissionDisabled(user) ? ['restrictions active'] : []),
   ];
-  const title = inboxThread && !expanded && closedSectionNotes.length > 0
+  const title = inboxThreadShown && !expanded && closedSectionNotes.length > 0
     ? `Moderator Actions (${closedSectionNotes.join(', ')})`
     : "Moderator Actions";
 
@@ -80,6 +79,7 @@ const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedAct
     <ModerationSidebarSection
       fillsAvailableSpace={expanded}
       withDivider={false}
+      compact={inboxThreadShown && !expanded}
       header={<CollapsibleSectionHeader
         title={title}
         expanded={expanded}
@@ -87,7 +87,6 @@ const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedAct
         onToggle={onToggle}
       />}
     >
-      {inboxThread && <TeamInboxThreadActions key={inboxThread.conversation._id} thread={inboxThread} dispatch={dispatch} />}
       {!expanded && showCollapsedActions && (highlightedActions.size > 0 || isAnyContentPermissionDisabled(user)) && (
         <ModerationActionButtons user={user} currentUser={currentUser} addToUndoQueue={addToUndoQueue} dispatch={dispatch} highlightedActions={highlightedActions} collapsed />
       )}

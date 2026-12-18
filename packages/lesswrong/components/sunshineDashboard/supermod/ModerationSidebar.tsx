@@ -66,7 +66,7 @@ const ModerationSidebar = ({
   const selectedInboxThread = inboxThreads.find(({ conversation }) => conversation._id === selectedConversationId) ?? inboxThreads.at(0);
   const moderatorActionsExpanded = sidebarTab === 'moderatorActions';
   const otherActionSectionExpanded = sidebarTab === 'reject' || sidebarTab === 'dm';
-  // A displayed thread needs the column's height, so suggestions wait behind their section toggles
+  // A displayed thread gets the column's height, so every other section waits behind its toggle
   const inboxThreadShown = !!selectedInboxThread;
   const showCollapsedModeratorActions = !inboxThreadShown && !otherActionSectionExpanded;
 
@@ -103,8 +103,8 @@ const ModerationSidebar = ({
         setSidebarTab={setSidebarTab}
         onRejectStart={handleRejectStart}
         onRejectFailed={handleRejectFailed}
-        inboxViewConversationId={inboxOnly ? selectedInboxThread?.conversation._id : undefined}
-        inboxThreadShown={inboxThreadShown}
+        inboxViewConversationId={selectedInboxThread?.conversation._id}
+        inboxOnly={inboxOnly}
       />
       {selectedInboxThread && (
         <TeamInboxThreadView
@@ -121,7 +121,7 @@ const ModerationSidebar = ({
         currentUser={currentUser}
         expanded={moderatorActionsExpanded}
         showCollapsedActions={showCollapsedModeratorActions}
-        inboxThread={selectedInboxThread}
+        inboxThreadShown={inboxThreadShown}
         onToggle={() => setSidebarTab(moderatorActionsExpanded ? null : 'moderatorActions')}
         addToUndoQueue={addToUndoQueue}
         dispatch={dispatch}
