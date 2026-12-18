@@ -22,7 +22,7 @@ import { crossSiteLinkPreviewGraphQLQueries, crossSiteLinkPreviewGraphQLTypeDefs
 import { elicitPredictionsGraphQLTypeDefs, elicitPredictionsGraphQLQueries, elicitPredictionsGraphQLFieldResolvers, elicitPredictionsGraphQLMutations } from '@/server/resolvers/elicitPredictions';
 import { notificationResolversGqlTypeDefs, notificationResolversGqlQueries, notificationResolversGqlMutations } from '@/server/resolvers/notificationResolvers'
 import { lightcone2024FundraiserGraphQLTypeDefs, lightcone2024FundraiserGraphQLQueries } from '@/server/resolvers/lightcone2024FundraiserResolvers';
-import { withSearchAuthorFields } from '@/server/search/publicSearchResults';
+import { searchFieldResolvers } from '@/server/search/publicSearchResults';
 import { searchTypeDefs, searchQueries } from '@/server/resolvers/searchResolvers';
 import { llmModelGraphQLTypeDefs, llmModelGraphQLQueries } from '@/server/resolvers/llmModelResolvers';
 import { narrationGraphQLTypeDefs, narrationGraphQLQueries, narrationGraphQLMutations } from '@/server/resolvers/narrationResolvers';
@@ -738,7 +738,7 @@ const getResolvers = () => ({
   ...collectionGqlFieldResolvers,
   ...commentEmbeddingGqlFieldResolvers,
   ...commentModeratorActionGqlFieldResolvers,
-  ...withSearchAuthorFields("Comment", commentGqlFieldResolvers),
+  ...commentGqlFieldResolvers,
   ...conversationGqlFieldResolvers,
   ...cronHistoryGqlFieldResolvers,
   ...curationEmailGqlFieldResolvers,
@@ -787,7 +787,7 @@ const getResolvers = () => ({
   ...podcastGqlFieldResolvers,
   ...postRecommendationGqlFieldResolvers,
   ...postRelationGqlFieldResolvers,
-  ...withSearchAuthorFields("Post", postGqlFieldResolvers),
+  ...postGqlFieldResolvers,
   ...rssfeedGqlFieldResolvers,
   ...readStatusGqlFieldResolvers,
   ...recommendationsCacheGqlFieldResolvers,
@@ -801,7 +801,7 @@ const getResolvers = () => ({
   ...reviewWinnerArtGqlFieldResolvers,
   ...reviewWinnerGqlFieldResolvers,
   ...revisionOriginalContentsGqlFieldResolvers,
-  ...withSearchAuthorFields("Revision", revisionGqlFieldResolvers),
+  ...revisionGqlFieldResolvers,
   ...sequenceGqlFieldResolvers,
   ...sessionGqlFieldResolvers,
   ...sideCommentCacheGqlFieldResolvers,
@@ -821,6 +821,7 @@ const getResolvers = () => ({
   ...userGqlFieldResolvers,
   ...voteGqlFieldResolvers,
   ...yjsDocumentGqlFieldResolvers,
+  ...searchFieldResolvers,
 } satisfies {
   JSON: typeof GraphQLJSON,
   Date: typeof GraphQLDate,

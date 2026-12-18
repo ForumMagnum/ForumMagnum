@@ -92,9 +92,9 @@ For Comments, tagIds includes both replies on tagged posts and discussion
 on the wiki page itself. Request 1–20 results at a time with limit and a
 zero-based offset within the first 50. Visibility checks can shorten a page.
 
-A public post or comment can appear without its author. Search omits hidden
-and deleted authors from authorIds matches and co-author lists. In that case
-user is null and the required Comment.userId is an empty string.
+Search returns a limited set of public fields. When an author is hidden or
+their account was deleted, userId, author and user are null. Search omits
+these authors from authorIds matches and co-author lists.
 
 For posts and comments, request either ranking or both. Where enabled, vector
 and combined send the search text to Voyage. Combined uses reciprocal rank

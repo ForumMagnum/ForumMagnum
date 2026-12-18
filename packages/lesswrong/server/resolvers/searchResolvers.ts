@@ -3,25 +3,58 @@ import once from "lodash/once";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 import { searchFilterParamsSchema, type SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
-import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { embeddingChunks, embedSearchQuery } from "@/server/contentEmbeddings";
 import { indexToCollectionName } from "@/server/search/elastic/ElasticConfig";
 import { contentTokens } from "@/server/search/elastic/parseQuery";
 import { getSearchService } from "@/server/search/searchRequest";
-import { publicHtml, publicResult, visibleAuthorIds, type PublicResult } from "@/server/search/publicSearchResults";
+import { publicHtml, publicResults, type PublicResult } from "@/server/search/publicSearchResults";
 
 export const searchTypeDefs = gql`
   enum SearchType { Posts Comments Tags Users Sequences }
+
+  type SearchContents { markdown: String }
+  type UserSearchResult { _id: String!, displayName: String, slug: String, pageUrl: String }
+  type TagSearchResult { _id: String!, name: String!, slug: String! }
+  type SequenceSearchResult { _id: String!, title: String! }
+
+  type PostSearchResult {
+    _id: String!
+    title: String!
+    slug: String!
+    pageUrl: String!
+    postedAt: Date!
+    baseScore: Float
+    commentCount: Float
+    userId: String
+    author: String
+    user: UserSearchResult
+    coauthorUserIds: [String!]!
+    coauthors: [UserSearchResult!]!
+    contents: SearchContents
+  }
+
+  type CommentSearchResult {
+    _id: String!
+    postId: String
+    tagId: String
+    pageUrl: String
+    postedAt: Date!
+    baseScore: Float
+    userId: String
+    author: String
+    user: UserSearchResult
+    contents: SearchContents
+  }
 
   """Exactly one document field is populated. Rank starts at one within each list."""
   type SearchHit {
     rank: Int!
     snippet: String
-    post: Post
-    comment: Comment
-    user: User
-    tag: Tag
-    sequence: Sequence
+    post: PostSearchResult
+    comment: CommentSearchResult
+    user: UserSearchResult
+    tag: TagSearchResult
+    sequence: SequenceSearchResult
   }
 
   type SearchResults {
@@ -58,7 +91,6 @@ interface SearchArgs {
   offset: number
 }
 
-// Rank a fixed window before slicing so page size doesn't change fusion.
 const depth = 50;
 
 async function keywordResults({query, types}: SearchArgs, filters: SearchFilterParams, context: ResolverContext) {
@@ -66,9 +98,9 @@ async function keywordResults({query, types}: SearchArgs, filters: SearchFilterP
     indexName: types.join(",").toLowerCase(),
     params: {query, ...filters, hitsPerPage: depth},
   }, {idsOnly: true});
-  return filterNonnull(await Promise.all(hits.map(hit =>
-    publicResult({collection: indexToCollectionName(hit._index), id: hit._id}, context, filters)
-  )));
+  return publicResults(hits.map(hit => ({
+    collection: indexToCollectionName(hit._index), id: hit._id,
+  })), filters, context);
 }
 
 async function vectorResults({query, types}: SearchArgs, filters: SearchFilterParams, context: ResolverContext) {
@@ -80,10 +112,11 @@ async function vectorResults({query, types}: SearchArgs, filters: SearchFilterPa
   const {embeddings, model} = await embedSearchQuery(query)
     .catch(cause => { throw new Error("Vector search unavailable", {cause}); });
   const matches = await context.repos.contentEmbeddings.nearest({types: writing, filters}, model, embeddings, depth);
-  return filterNonnull(await Promise.all(matches.map(({ref, revision, chunk}) => {
+  return publicResults(matches.map(({ref, revision, chunk}) => {
     const [kind, id] = ref.split(":");
-    return publicResult({collection: kind === "post" ? "Posts" : "Comments", id, revision, chunk}, context, filters);
-  })));
+    if (kind !== "post" && kind !== "comment") throw new Error("Invalid search source");
+    return {collection: kind === "post" ? "Posts" : "Comments", id, revision, chunk};
+  }), filters, context);
 }
 
 function combineRanks(lists: PublicResult[][]) {
@@ -113,14 +146,20 @@ async function snippet(hit: PublicResult, query: string, context: ResolverContex
   return null;
 }
 
-async function page(results: Promise<PublicResult[]>, {offset, limit, query}: SearchArgs, context: ResolverContext) {
-  return (await results).slice(offset, offset + limit).map((hit, index) => ({
-    ...hit, rank: offset + index + 1, snippet: once(() => snippet(hit, query, context)),
-  }));
+function rankedHit({offset, query}: SearchArgs, context: ResolverContext, hit: PublicResult, index: number) {
+  return {...hit, rank: offset + index + 1, snippet: once(snippet.bind(null, hit, query, context))};
+}
+
+async function page(
+  args: SearchArgs, context: ResolverContext,
+  first: () => Promise<PublicResult[]>, second?: () => Promise<PublicResult[]>,
+) {
+  const results = second ? combineRanks(await Promise.all([first(), second()])) : await first();
+  return results.slice(args.offset, args.offset + args.limit).map(rankedHit.bind(null, args, context));
 }
 
 export const searchQueries = {
-  async search(_: void, args: SearchArgs, context: ResolverContext) {
+  search(_: void, args: SearchArgs, context: ResolverContext) {
     const {query, types, authorIds, tagIds, publishedAfter, publishedBefore, limit, offset} = args;
     if (!query.trim() || query.length > 1000) throw new Error("Expected 1–1000 characters of search text");
     if (limit < 1 || limit > 20 || offset < 0 || offset + limit > depth) throw new Error("Request 1–20 of the first 50 results");
@@ -133,18 +172,12 @@ export const searchQueries = {
       af: context.forumType === "AlignmentForum" ? true : undefined,
     });
 
-    if (filters.authorIds?.length) {
-      filters.authorIds = await visibleAuthorIds(filters.authorIds, context);
-      if (!filters.authorIds.length) return {keyword: [], vector: [], combined: []};
-    }
-
-    // GraphQL invokes only selected fields. Share promises across siblings and aliases.
-    const keyword = once(() => keywordResults(args, filters, context));
-    const vector = once(() => vectorResults(args, filters, context));
+    const keyword = once(keywordResults.bind(null, args, filters, context));
+    const vector = once(vectorResults.bind(null, args, filters, context));
     return {
-      keyword: once(() => page(keyword(), args, context)),
-      vector: once(() => page(vector(), args, context)),
-      combined: once(() => page(Promise.all([keyword(), vector()]).then(combineRanks), args, context)),
+      keyword: once(page.bind(null, args, context, keyword)),
+      vector: once(page.bind(null, args, context, vector)),
+      combined: once(page.bind(null, args, context, keyword, vector)),
     };
   },
 };
