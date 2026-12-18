@@ -67,12 +67,21 @@ const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedAct
     ? NO_HIGHLIGHTED_ACTIONS
     : getHighlightedModeratorActions({ user, posts, comments }), [user, posts, comments, contentsLoading]);
 
+  // Beside an inbox thread the suggested actions are closed, so the header says what is waiting behind it
+  const closedSectionNotes = [
+    ...(highlightedActions.size > 0 ? [`${highlightedActions.size} suggested`] : []),
+    ...(isAnyContentPermissionDisabled(user) ? ['restrictions active'] : []),
+  ];
+  const title = inboxThread && !expanded && closedSectionNotes.length > 0
+    ? `Moderator Actions (${closedSectionNotes.join(', ')})`
+    : "Moderator Actions";
+
   return (
     <ModerationSidebarSection
       fillsAvailableSpace={expanded}
       withDivider={false}
       header={<CollapsibleSectionHeader
-        title="Moderator Actions"
+        title={title}
         expanded={expanded}
         minimal
         onToggle={onToggle}

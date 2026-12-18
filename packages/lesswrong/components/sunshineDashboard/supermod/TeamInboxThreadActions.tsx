@@ -42,16 +42,17 @@ const TeamInboxThreadActions = ({ thread, dispatch }: {
   return (
     <div className={classes.root}>
       <div className={classes.buttonRow}>
+        {/* Approve & Publish is never first: the first slot is where Mark Done sits on other threads, and a misplaced click there must not publish anything */}
         {appealIsOpen && <>
-          <ModerationActionButton
-            label="Approve & Publish"
-            tooltip="Approving/publishing will send an automated message."
-            onClick={() => runUnlessPending(() => resolveAppeal('approved'))}
-          />
           <ModerationActionButton
             label="Dismiss"
             tooltip="Dismissing will NOT notify the user"
             onClick={() => runUnlessPending(() => resolveAppeal('denied'))}
+          />
+          <ModerationActionButton
+            label="Approve & Publish"
+            tooltip="Approving/publishing will send an automated message."
+            onClick={() => runUnlessPending(() => resolveAppeal('approved'))}
           />
         </>}
         {threadIsOpen && !appealIsOpen && <ModerationActionButton
