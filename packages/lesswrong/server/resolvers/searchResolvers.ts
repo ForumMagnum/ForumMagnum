@@ -1,7 +1,7 @@
 import gql from "graphql-tag";
 import { commentIsNotPublicForAnyReason } from "@/lib/collections/comments/helpers";
 import { collectionNameToTypeName } from "@/lib/generated/collectionTypeNames";
-import type { QuerysearchArgs } from "@/lib/generated/gql-codegen/graphql";
+import type { QuerysearchArgs as SearchArgs } from "@/lib/generated/gql-codegen/graphql";
 import { maxSearchResults, unifiedQuerySchema } from "@/lib/search/NativeSearchClient";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
@@ -45,41 +45,66 @@ export const searchTypeDefs = gql`
   }
 `;
 
+function userIsSearchable(user: DbUser | null): user is DbUser {
+  return !!user && !user.deleted && !user.deleteContent;
+}
+
+async function authorContentIsDeleted(userId: string, context: ResolverContext): Promise<boolean> {
+  const author = await context.loaders.Users.load(userId);
+  return !!author?.deleteContent;
+}
+
+function matchesAuthorFilter(document: DbPost | DbComment, authorIds?: string[]): boolean {
+  if (!authorIds) return true;
+  if (document.hideAuthor) return false;
+  if (authorIds.includes(document.userId)) return true;
+  return "coauthorUserIds" in document && document.coauthorUserIds.some(id => authorIds.includes(id));
+}
+
 async function postIsSearchable(post: DbPost | null, context: ResolverContext): Promise<boolean> {
   if (!post || post.unlisted || post.deletedDraft || post.hiddenRelatedQuestion || post.onlyVisibleToEstablishedAccounts) return false;
   if (context.forumType === "AlignmentForum" && !post.af) return false;
   if (!await postIsPubliclyVisible(post, context)) return false;
-  const author = await context.loaders.Users.load(post.userId);
-  return !author?.deleteContent;
+  return !await authorContentIsDeleted(post.userId, context);
 }
 
 function tagIsSearchable(tag: DbTag | null): boolean {
   return !!tag && !tag.deleted && !tag.adminOnly && !tag.isPlaceholderPage;
 }
 
-async function loadSearchDocument(collectionName: SearchIndexCollectionName, id: string, authorIds: string[] | undefined, context: ResolverContext) {
+async function commentIsSearchable(comment: DbComment, context: ResolverContext): Promise<boolean> {
+  const { loaders, forumType } = context;
+  if (commentIsNotPublicForAnyReason(comment, forumType)) return false;
+  if (comment.authorIsUnreviewed || comment.debateResponse || comment.deletedPublic || comment.spam || comment.retracted) return false;
+  if (forumType === "AlignmentForum" && !comment.af) return false;
+  if (!comment.postId && !comment.tagId) return false;
+  if (comment.postId) {
+    const post = await loaders.Posts.load(comment.postId);
+    if (!await postIsSearchable(post, context)) return false;
+  }
+  if (comment.tagId && !tagIsSearchable(await loaders.Tags.load(comment.tagId))) return false;
+  return !await authorContentIsDeleted(comment.userId, context);
+}
+
+async function loadSearchDocument(
+  collectionName: SearchIndexCollectionName,
+  id: string,
+  authorIds: string[] | undefined,
+  context: ResolverContext,
+) {
   const { loaders, forumType } = context;
   const isAF = forumType === "AlignmentForum";
   switch (collectionName) {
     case "Posts": {
       const post = await loaders.Posts.load(id);
       if (!post || post.shortform || post.baseScore < 0) return null;
-      if (authorIds && (post.hideAuthor || !authorIds.some(id => id === post.userId || post.coauthorUserIds.includes(id)))) return null;
+      if (!matchesAuthorFilter(post, authorIds)) return null;
       return await postIsSearchable(post, context) ? post : null;
     }
     case "Comments": {
       const comment = await loaders.Comments.load(id);
-      if (!comment || commentIsNotPublicForAnyReason(comment, forumType)) return null;
-      if (comment.authorIsUnreviewed || comment.debateResponse || comment.deletedPublic || comment.spam || comment.retracted) return null;
-      if (authorIds && (comment.hideAuthor || !authorIds.includes(comment.userId))) return null;
-      if ((isAF && !comment.af) || (!comment.postId && !comment.tagId)) return null;
-      if (comment.postId) {
-        const post = await loaders.Posts.load(comment.postId);
-        if (!await postIsSearchable(post, context)) return null;
-      }
-      if (comment.tagId && !tagIsSearchable(await loaders.Tags.load(comment.tagId))) return null;
-      const author = await loaders.Users.load(comment.userId);
-      return author?.deleteContent ? null : comment;
+      if (!comment || !matchesAuthorFilter(comment, authorIds)) return null;
+      return await commentIsSearchable(comment, context) ? comment : null;
     }
     case "Tags": {
       const tag = await loaders.Tags.load(id);
@@ -87,7 +112,7 @@ async function loadSearchDocument(collectionName: SearchIndexCollectionName, id:
     }
     case "Users": {
       const user = await loaders.Users.load(id);
-      if (!user || user.deleted || user.deleteContent || (isAF && !user.groups?.includes("alignmentForum"))) return null;
+      if (!userIsSearchable(user) || (isAF && !user.groups?.includes("alignmentForum"))) return null;
       return user;
     }
     case "Sequences": {
@@ -98,7 +123,7 @@ async function loadSearchDocument(collectionName: SearchIndexCollectionName, id:
   }
 }
 
-async function getSearchResult(hit: SearchDocument, authorIds: string[] | undefined, context: ResolverContext) {
+async function resolveSearchHit(hit: SearchDocument, authorIds: string[] | undefined, context: ResolverContext) {
   const collectionName = indexToCollectionName(hit._index);
   const document = await loadSearchDocument(collectionName, hit._id, authorIds, context);
   const filtered = await accessFilterSingle(context.currentUser, collectionName, document, context);
@@ -113,14 +138,14 @@ async function filterSequencesByAuthor(hits: SearchDocument[], authorIds: string
 }
 
 export const searchQueries = {
-  async search(_root: void, args: QuerysearchArgs, context: ResolverContext) {
+  async search(_root: void, args: SearchArgs, context: ResolverContext) {
     const { query, types, ids, authorIds, tagIds, tagMatch, events, date, limit, page } = args;
     if (!query.trim()) throw new Error("Expected non-empty search text");
     if (limit < 1 || limit > 100) throw new Error("Expected a search limit from 1 to 100");
     if (types.length !== new Set(types).size) throw new Error("Expected distinct search types");
     if (date?.gte && date.lt && date.gte >= date.lt) throw new Error("Expected date.gte before date.lt");
 
-    const request = unifiedQuerySchema.parse({
+    const { indexName, params } = unifiedQuerySchema.parse({
       indexName: types.join(",").toLowerCase(),
       params: {
         query,
@@ -136,18 +161,19 @@ export const searchQueries = {
         af: context.forumType === "AlignmentForum" ? true : undefined,
       },
     });
-    if (authorIds) {
-      const authors = await Promise.all(authorIds.map(id => context.loaders.Users.load(id)));
-      request.params.authorIds = authors.flatMap(user => user && !user.deleted && !user.deleteContent ? [user._id] : []);
-    }
-    const currentAuthorIds = request.params.authorIds;
+
+    const authors = authorIds && await Promise.all(authorIds.map(id => context.loaders.Users.load(id)));
+    const currentAuthorIds = authors?.filter(userIsSearchable).map(user => user._id);
     if (!types.length || ids?.length === 0 || currentAuthorIds?.length === 0 || tagIds?.length === 0) {
       return { results: [], nextPage: null };
     }
 
-    const { hits, nbPages } = await getSearchService().runUnifiedQuery(request, { idsOnly: true });
+    const { hits, nbPages } = await getSearchService().runUnifiedQuery({
+      indexName,
+      params: { ...params, authorIds: currentAuthorIds },
+    }, { idsOnly: true });
     const matches = currentAuthorIds ? await filterSequencesByAuthor(hits, currentAuthorIds, context) : hits;
-    const results = await Promise.all(matches.map(hit => getSearchResult(hit, currentAuthorIds, context)));
+    const results = await Promise.all(matches.map(hit => resolveSearchHit(hit, currentAuthorIds, context)));
     const nextPage = page + 1;
     const hasMore = nextPage < nbPages && nextPage * limit < maxSearchResults;
     return { results: filterNonnull(results), nextPage: hasMore ? nextPage : null };
