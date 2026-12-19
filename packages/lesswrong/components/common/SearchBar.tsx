@@ -53,11 +53,6 @@ const SearchBar = ({onSetIsActive}: {
   const classes = useStyles(styles);
   const navigate = useNavigate();
   const pathname = useSubscribedLocation(({pathname}) => pathname);
-  // The modal opens and closes from local state, in the render of the click
-  // or keypress itself: a URL change reaches React only after the router has
-  // rerendered the page in a transition. The URL mirrors the state (for
-  // reloads and shared links) and the state follows the URL when something
-  // else changes it: another page, back and forward, a link to this page.
   const urlOpen = useIsSearchModalOpen();
   const [inputOpen, setInputOpen] = useStateResetOn(urlOpen, pathname);
   const pendingUrlWrite = useRef<(() => void)|null>(null);
@@ -69,7 +64,6 @@ const SearchBar = ({onSetIsActive}: {
     setInputOpen(open);
     dropUrlWrite();
     if (isSearchModalOpen(window.location.search) === open) return;
-    // After the paint: scripts that listen for history changes (analytics) run inside replaceState.
     pendingUrlWrite.current = afterPaint(() => {
       pendingUrlWrite.current = null;
       navigate(navigateWithSearchModalOpen(open), {replace: true, skipRouter: true});
@@ -90,9 +84,6 @@ const SearchBar = ({onSetIsActive}: {
   useEffect(() => {setMounted(true);}, []);
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
   const closeSearch = () => setSearchOpen(false);
-  // A link to this page changes no pathname, and the router may not have
-  // reported the open yet, so nothing else would close the modal. The
-  // navigation replaces the URL: writing it here would cancel the navigation.
   const closeForLinkToThisPage = () => {
     dropUrlWrite();
     setInputOpen(false);

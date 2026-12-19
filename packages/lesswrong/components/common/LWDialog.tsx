@@ -78,7 +78,6 @@ const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBac
   children: React.ReactNode,
 }) => {
   const classes = useStyles(styles);
-  // A dialog that starts open mounts in its first render, except where that render has to match the server's, which has no document to portal into.
   const matchSSR = useMatchSSR();
   const [everOpened, setEverOpened] = useState(open && !matchSSR);
   const openRecently = useDelayedHide(open, 0.5);

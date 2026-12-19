@@ -18,8 +18,6 @@ export interface OpenDialogContextType {
   registerOpenDialog: () => () => void,
 }
 export const OpenDialogContext = React.createContext<OpenDialogContextType|null>(null);
-// Its own context, so that a dialog opening rerenders only the components that
-// ask whether one is open, not everything that can open one.
 const IsDialogOpenContext = React.createContext(false);
 
 
