@@ -6,14 +6,15 @@ import { cloudinaryCloudName } from "@/lib/instanceSettings";
 import { Images } from "@/server/collections/images/collection";
 
 import { cheerioParse } from "@/server/utils/htmlUtil";
-import type { CheerioAPI } from 'cheerio';
+import type { Cheerio, CheerioAPI, Element } from 'cheerio';
 import { getSqlClientOrThrow } from "@/server/sql/sqlClient";
 import { randomId } from "@/lib/random";
+import { getXStatusId } from "@/lib/classifyLink";
 import { fetchPublicUrl, isPublicHttpUrl, parsePublicHttpUrl } from "@/server/utils/fetchPublicUrl";
 import { getCloudinaryImageUrl } from "@/server/scripts/convertImagesToCloudinary";
 
 const LINK_PREVIEW_CACHE_VERSION = 3;
-const X_PREVIEW_CACHE_VERSION = 4;
+const X_PREVIEW_CACHE_VERSION = 5;
 const LINK_PREVIEW_REQUEST_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const LINK_PREVIEW_FETCH_TIMEOUT_MS = 8000;
 const LINK_PREVIEW_IMAGE_FETCH_TIMEOUT_MS = 8000;
@@ -145,12 +146,9 @@ function getPreviewTarget(url: string): PreviewTarget {
     throw new Error("URL is empty");
   }
   const parsed = parsePublicHttpUrl(trimmed);
-  if (/^(?:(?:www|mobile|m)\.)?(?:twitter|x)\.com$/.test(parsed.hostname)) {
-    const match = /^\/(?:\w+|i\/web)\/status(?:es)?\/(\d{1,20})(?:\/(?:photo|video)\/\d+)?\/?$/i.exec(parsed.pathname);
-    if (match) {
-      const xStatusId = match[1];
-      return { url: `https://x.com/i/status/${xStatusId}`, xStatusId, cacheVersion: X_PREVIEW_CACHE_VERSION };
-    }
+  const xStatusId = getXStatusId(parsed);
+  if (xStatusId) {
+    return { url: `https://x.com/i/status/${xStatusId}`, xStatusId, cacheVersion: X_PREVIEW_CACHE_VERSION };
   }
   parsed.hash = "";
   return { url: parsed.toString(), cacheVersion: LINK_PREVIEW_CACHE_VERSION };
@@ -739,12 +737,7 @@ async function resolvePreviewImage(rawImageUrl: string | null): Promise<Resolved
     };
   }
 
-  let mirroredImageUrl: string | null = null;
-  try {
-    mirroredImageUrl = await mirrorImageToCloudinary(rawImageUrl);
-  } catch {
-    mirroredImageUrl = null;
-  }
+  const mirroredImageUrl = await mirrorImageToCloudinary(rawImageUrl).catch(() => null);
 
   const imageUrl = mirroredImageUrl ?? rawImageUrl;
   const dimensions = await fetchImageDimensions(imageUrl) ?? await fetchImageDimensions(rawImageUrl);
@@ -974,41 +967,69 @@ const xOEmbedSchema = z.object({
   html: z.string(),
 });
 
-const xMediaSchema = z.object({
+const xStatusSchema = z.object({
   status: z.object({
     id: z.string(),
-    possibly_sensitive: z.literal(false),
+    author: z.object({
+      screen_name: z.string(),
+      avatar_url: z.string().nullish(),
+    }),
+    possibly_sensitive: z.boolean().optional(),
     media: z.object({
       all: z.array(z.object({
         type: z.string(),
         url: z.string(),
         thumbnail_url: z.string().optional(),
-      })),
-    }),
+      })).optional(),
+    }).optional(),
   }),
 });
 
-async function fetchXMediaImage(statusId: string): Promise<string | null> {
-  try {
-    const source = await fetchPreviewSource(`https://api.fxtwitter.com/2/status/${statusId}`, "json", 2500);
-    const { status } = xMediaSchema.parse(JSON.parse(source));
-    const media = status.media.all[0];
-    if (status.id !== statusId || !media) {
-      return null;
-    }
-    const imageUrl = media.type === "photo" ? media.url : media.thumbnail_url;
-    if (!imageUrl) {
-      return null;
-    }
-    const image = parsePublicHttpUrl(imageUrl);
-    if (image.origin !== "https://pbs.twimg.com") {
-      return null;
-    }
-    image.searchParams.set("name", "small");
-    return image.toString();
-  } catch {
+function getXImageUrl(url: string | null | undefined): URL | null {
+  if (!url || !isPublicHttpUrl(url)) {
     return null;
   }
+  const image = new URL(url);
+  return image.origin === "https://pbs.twimg.com" ? image : null;
+}
+
+async function fetchXImages(statusId: string, handle: string, hasMedia: boolean) {
+  const source = await fetchPreviewSource(`https://api.fxtwitter.com/2/status/${statusId}`, "json", 2500);
+  const { status } = xStatusSchema.parse(JSON.parse(source));
+  if (status.id !== statusId || status.author.screen_name.toLowerCase() !== handle.toLowerCase()) {
+    throw new Error("Mismatched X post");
+  }
+
+  const avatar = getXImageUrl(status.author.avatar_url);
+  const avatarUrl = avatar?.pathname.startsWith("/profile_images/") ? avatar.href : null;
+  const media = status.media?.all?.[0];
+  if (!hasMedia || status.possibly_sensitive !== false || !media) {
+    return { avatarUrl, imageUrl: null };
+  }
+  const image = getXImageUrl(media.type === "photo" ? media.url : media.thumbnail_url);
+  image?.searchParams.set("name", "small");
+  return { avatarUrl, imageUrl: image?.href };
+}
+
+function getXPostBody($: CheerioAPI, paragraph: Cheerio<Element>): string {
+  return paragraph.contents().toArray().map(node => {
+    const part = $(node);
+    if (part.is("br")) {
+      return "<br>";
+    }
+    if (node.type === "text") {
+      return escapeHtml(part.text());
+    }
+    if (!part.is("a")) {
+      return "";
+    }
+    const text = escapeHtml(part.text());
+    const href = part.attr("href");
+    if (href && /^https:\/\/(?:x\.com|twitter\.com|t\.co)\//i.test(href)) {
+      return `<a href="${escapeHtml(href)}" rel="nofollow noreferrer">${text}</a>`;
+    }
+    return text;
+  }).join("").trim();
 }
 
 async function fetchXPreview(url: string, statusId: string): Promise<ParsedPreview> {
@@ -1025,22 +1046,32 @@ async function fetchXPreview(url: string, statusId: string): Promise<ParsedPrevi
 
   const debugHtmlSource = truncate($.html(paragraph));
   const mediaLink = paragraph.find("a").filter((_, link) => /^pic\.(?:twitter|x)\.com\//i.test($(link).text()));
-  const imageUrl = mediaLink.length ? await fetchXMediaImage(statusId) : null;
   mediaLink.remove();
-  paragraph.find("br").replaceWith("\n");
-  const text = paragraph.text().trim();
+  const images = await fetchXImages(statusId, handle, mediaLink.length > 0).catch(() => null);
+  const imageUrl = images?.imageUrl ?? null;
+  const text = paragraph.text().trim() && getXPostBody($, paragraph);
   if (!text && !imageUrl) {
     throw new Error("No previewable X post text or image");
   }
 
+  const avatarUrl = images?.avatarUrl;
+  const mirroredAvatar = avatarUrl && await mirrorImageToCloudinary(avatarUrl).catch(() => null);
+  const avatar = avatarUrl ? `<img src="${escapeHtml(mirroredAvatar ?? avatarUrl)}" alt="">` : "";
+  const profile = `https://x.com/${handle}`;
+  const author = `<a class="x-post-author" href="${profile}" rel="nofollow noreferrer">
+    <span>${handle[0].toUpperCase()}${avatar}</span>
+    <span><strong>${escapeHtml(embed.author_name)}</strong>@${handle}</span>
+  </a>`;
+  const body = text ? `<p>${text}</p>` : "";
   const date = tweet.children("a").last().text().trim();
-  const body = text ? `<p>${escapeHtml(text).replaceAll("\n", "<br>")}</p>` : "";
-  const footer = date ? `<div>${escapeHtml(date)} · View on X</div>` : "";
+  const footer = `<a class="x-post-link" href="${profile}/status/${statusId}" rel="nofollow noreferrer">
+    <strong>View on X</strong>${escapeHtml(date)}
+  </a>`;
   return {
     remoteHtml: embed.html,
     title: `${embed.author_name} (@${handle}) on X`,
     imageUrl,
-    sanitizedHtml: sanitize(body + footer),
+    sanitizedHtml: sanitize(author + body + footer),
     debugTitleSource: JSON.stringify({ author_name: embed.author_name, author_url: embed.author_url }),
     debugImageSource: imageUrl,
     debugHtmlSource,

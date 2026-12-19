@@ -53,3 +53,10 @@ export const classifyLink = (href: string): "onsite"|"offsite"|"mirrorOfUs" => {
     return "onsite";
   }
 }
+
+export function getXStatusId(url: URL): string | undefined {
+  if (!/^(?:(?:www|mobile|m)\.)?(?:twitter|x)\.com$/.test(url.hostname)) {
+    return undefined;
+  }
+  return /^\/(?:\w+|i\/web)\/status(?:es)?\/(\d{1,20})(?:\/(?:photo|video)\/\d+)?\/?$/i.exec(url.pathname)?.[1];
+}
