@@ -98,6 +98,7 @@ interface SearchPost extends SearchBase {
   isFuture: boolean,
   isEvent: boolean,
   shortform: boolean,
+  onlyVisibleToLoggedIn: boolean,
   startTime: string | null,
   viewCount: number,
   lastCommentedAt: string | null,
