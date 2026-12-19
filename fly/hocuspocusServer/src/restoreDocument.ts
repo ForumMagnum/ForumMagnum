@@ -110,6 +110,13 @@ export function replaceLexicalContents(target: Y.Doc, source: Y.Doc): void {
   const targetRoot = target.get(LEXICAL_ROOT_KEY, Y.XmlText);
   const sourceRoot = source.get(LEXICAL_ROOT_KEY, Y.XmlText);
   const sourceAttributes = sourceRoot.getAttributes();
+  // Clone before touching the target. Yjs commits a transaction even when its
+  // callback throws, so a source rejected inside it would leave the target
+  // half-replaced (typically empty).
+  const clonedAttributes = Object.entries(sourceAttributes).map(
+    ([name, value]): [string, ClonedValue] => [name, cloneYValue(value)],
+  );
+  const clonedDelta = cloneDelta(sourceRoot.toDelta());
 
   target.transact(() => {
     for (const name of Object.keys(targetRoot.getAttributes())) {
@@ -117,10 +124,10 @@ export function replaceLexicalContents(target: Y.Doc, source: Y.Doc): void {
         targetRoot.removeAttribute(name);
       }
     }
-    for (const [name, value] of Object.entries(sourceAttributes)) {
-      targetRoot.setAttribute(name, cloneYValue(value));
+    for (const [name, value] of clonedAttributes) {
+      targetRoot.setAttribute(name, value);
     }
     targetRoot.delete(0, targetRoot.length);
-    targetRoot.applyDelta(cloneDelta(sourceRoot.toDelta()), { sanitize: false });
+    targetRoot.applyDelta(clonedDelta, { sanitize: false });
   }, RESTORE_TRANSACTION_ORIGIN);
 }
