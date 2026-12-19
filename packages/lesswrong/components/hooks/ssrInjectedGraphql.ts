@@ -1,3 +1,28 @@
+import groupBy from "lodash/groupBy";
+import type { JsonObject, JsonValue } from "@/lib/apollo/graphqlDeduplicatedObjectStore";
+
+export interface SsrObjectTable {
+  firstKey: string;
+  first: JsonObject;
+  fields: string[];
+  rows: [string, ...JsonValue[]][];
+}
+
+function packObjectTable([[firstKey, first], ...rest]: [string, JsonObject][]): SsrObjectTable {
+  const fields = Object.keys(first).filter(field => rest.some(([, obj]) => obj[field] !== first[field]));
+  return {
+    firstKey,
+    first,
+    fields,
+    rows: rest.map(([key, obj]) => [key, ...fields.map(field => obj[field])]),
+  };
+}
+
+export function packSsrObjectStoreDelta(delta: Record<string, JsonObject>): SsrObjectTable[] {
+  const groups = groupBy(Object.entries(delta), ([, obj]) => JSON.stringify(Object.keys(obj)));
+  return Object.values(groups).map(packObjectTable);
+}
+
 export function getSsrInjectedGraphqlLoaderScript() {
   // This script sets up a small global API for SSR-injected GraphQL results.
   //
@@ -59,12 +84,19 @@ export function getSsrInjectedGraphqlLoaderScript() {
           if (subs.size === 0) subscribersByKey.delete(key);
         };
       },
-      inject(key, payload, storeDelta) {
+      inject(key, payload, tables) {
         // Apply dedupe-store changes first.
-        if (storeDelta && typeof storeDelta === "object") {
+        if (tables.length) {
           const m = ensureStoreMap();
-          for (const k in storeDelta) {
-            m.set(k, storeDelta[k]);
+          for (const {firstKey, first, fields, rows} of tables) {
+            m.set(firstKey, first);
+            for (const [key, ...values] of rows) {
+              const obj = {...first};
+              for (let i = 0; i < fields.length; i++) {
+                obj[fields[i]] = values[i];
+              }
+              m.set(key, obj);
+            }
           }
         }
         ensureInjectedStore()[key] = payload;
