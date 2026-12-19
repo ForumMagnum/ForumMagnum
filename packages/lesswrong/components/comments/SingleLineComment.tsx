@@ -153,12 +153,11 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
   }
 }))
 
-const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId, hideKarma, showDescendentCount, displayTagIcon=false }: {
+const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId, showDescendentCount, displayTagIcon=false }: {
   treeOptions: CommentTreeOptions,
   comment: CommentsList,
   nestingLevel: number,
   parentCommentId?: string,
-  hideKarma?: boolean,
   showDescendentCount?: boolean,
   displayTagIcon?: boolean,
 }) => {
@@ -203,7 +202,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
         {!hideParentCommentToggle && parentCommentId!=comment.parentCommentId && <span className={classes.parentComment}>
           <ShowParentComment comment={comment} />
         </span>}
-        {!hideKarma && !comment.draft && <span className={classes.leadingInfo}>
+        {!comment.draft && <span className={classes.leadingInfo}>
           {commentGetKarma(comment, forumType)}
         </span>}
         {comment.draft && <span className={classes.leadingInfo}>

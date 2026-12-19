@@ -358,7 +358,6 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
                   comment={comment}
                   nestingLevel={updatedNestingLevel}
                   parentCommentId={parentCommentId}
-                  hideKarma={post?.hideCommentKarma}
                   showDescendentCount={loadChildrenSeparately}
                   displayTagIcon={displayTagIcon}
                 />
