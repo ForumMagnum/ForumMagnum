@@ -8,6 +8,7 @@ import ClickAwayListener from '@/lib/vendor/react-click-away-listener';
 import { useGlobalKeydown } from './withGlobalKeydown';
 import { breakpoints } from '@/lib/breakpoints';
 import { useCountAsOpenDialog } from './withDialog';
+import { isServer } from '@/lib/executionEnvironment';
 
 const styles = defineStyles("LWDialog", theme => ({
   dialogWrapper: {
@@ -76,7 +77,8 @@ const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBac
   children: React.ReactNode,
 }) => {
   const classes = useStyles(styles);
-  const [everOpened, setEverOpened] = useState(false);
+  // A dialog that starts open mounts in its first render; the server has no document to portal into.
+  const [everOpened, setEverOpened] = useState(open && !isServer);
   const openRecently = useDelayedHide(open, 0.5);
   useCountAsOpenDialog(open);
 

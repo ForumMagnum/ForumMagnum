@@ -42,12 +42,26 @@ const SearchBar = ({onSetIsActive}: {
   const classes = useStyles(styles);
   const navigate = useNavigate();
   const pathname = useSubscribedLocation(({pathname}) => pathname);
-  const inputOpen = useIsSearchModalOpen();
+  // The modal opens and closes from local state, in the render of the click
+  // or keypress itself. The URL only mirrors it (for reloads and shared
+  // links): a URL change reaches React after the router has rerendered the
+  // page in a transition, too late to open on.
+  const urlOpen = useIsSearchModalOpen();
+  const [inputOpen, setInputOpen] = useState(urlOpen);
+  const [followedUrlOpen, setFollowedUrlOpen] = useState(urlOpen);
+  if (urlOpen !== followedUrlOpen) {
+    setFollowedUrlOpen(urlOpen);
+    setInputOpen(urlOpen);
+  }
   const [mounted, setMounted] = useState(false);
   useEffect(() => {setMounted(true);}, []);
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
-  const closeSearch = () => navigate(navigateWithSearchModalOpen(false), {replace: true, skipRouter: true});
-  const handleSearchTap = () => navigate(navigateWithSearchModalOpen(true), {replace: true, skipRouter: true});
+  const setSearchOpen = (open: boolean) => {
+    setInputOpen(open);
+    navigate(navigateWithSearchModalOpen(open), {replace: true, skipRouter: true});
+  };
+  const closeSearch = () => setSearchOpen(false);
+  const handleSearchTap = () => setSearchOpen(true);
 
   useGlobalKeydown((event) => {
     if (event.defaultPrevented || !isSearchEnabled() || event.isComposing
