@@ -67,6 +67,8 @@ const titleGateScript = `${popularityGate}
   return popularity * Math.max(0, (double) params.titleGate - gate);
 `;
 
+const rescoreWindow = 1000;
+
 const searchSort: SearchRequest["sort"] = [{_score: {order: "desc"}}, {publicDateMs: {order: "desc", missing: "_last", unmapped_type: "long"}}, {objectID: "asc"}, {_index: "asc"}];
 
 const tagFilterFields: Partial<Record<SearchIndexCollectionName, string>> = {Posts: "tags._id", Users: "tags._id", Comments: "tags", Tags: "objectID"};
@@ -343,25 +345,32 @@ function branchRecall(collectionName: SearchIndexCollectionName, config: IndexCo
   return anyOf([recall, ...titleRecall.flatMap(query => query ? [query] : []), ...related.map(({query}) => query)]);
 }
 
-function compileIndexBranch(input: BranchInput, eligibility: Query[]): Query {
+interface IndexBranch {
+  branch: Query;
+  recall: Query;
+  rescore: Query;
+}
+
+function compileIndexBranch(input: BranchInput, eligibility: Query[]): IndexBranch {
   const {collectionName, config, person, reading, recall} = input;
   const related = person ? relationships(collectionName, config, person) : [];
-  const interpretations = [compileInterpretation({
-    ...input,
-    recall: branchRecall(collectionName, config, reading, recall, related),
-  }, person?.topic ? [] : related)];
-  if (person?.topic && related.length && reading.t === "Text") {
-    interpretations.push(compileInterpretation({
+  const index: Query = {term: {_index: searchIndexName(collectionName)}};
+  const fullRecall = branchRecall(collectionName, config, reading, recall, related);
+  const interpretations = (first: Query): Query => ({dis_max: {queries: [
+    compileInterpretation({...input, recall: first}, person?.topic ? [] : related),
+    ...(person?.topic && related.length && reading.t === "Text" ? [compileInterpretation({
       ...input,
       reading: {...reading, search: person.topic},
       recall: anyOf(related.map(({query}) => query)),
-    }, related));
-  }
-  return {bool: {
-    should: [],
-    filter: [{term: {_index: searchIndexName(collectionName)}}, ...eligibility],
-    must: [{dis_max: {queries: interpretations}}],
-  }};
+    }, related)] : []),
+  ]}});
+  const branch = (filter: Query[], must: Query): Query => ({bool: {should: [], filter, must: [must]}});
+  return {
+    branch: branch([index, ...eligibility], interpretations(fullRecall)),
+    recall: branch([index, ...eligibility], fullRecall),
+    // Rescored hits have already passed the recall and the eligibility filters
+    rescore: branch([index], interpretations({match_all: {}})),
+  };
 }
 
 export function personSearchApplies(reading: SearchReading, collectionNames: SearchIndexCollectionName[]): boolean {
@@ -389,8 +398,7 @@ function fieldHighlights({highlight = []}: IndexConfig, search: string): Record<
     : [name, highlightQuery(name, search)]));
 }
 
-interface CompiledCollection {
-  branch: Query;
+interface CompiledCollection extends IndexBranch {
   highlightFields: Record<string, SearchHighlightField>;
   excludes: string[];
 }
@@ -404,7 +412,7 @@ function compileCollection(collectionName: SearchIndexCollectionName, {reading, 
   const recall = advanced?.searchQuery ?? compileRecall(collectionName, config, search);
   const eligibility = [...elasticQuery.compileFilters(tokens) ?? [], ...filterClauses(collectionName, filters)];
   return {
-    branch: compileIndexBranch({collectionName, config, reading, person, recall, eventIntent}, eligibility),
+    ...compileIndexBranch({collectionName, config, reading, person, recall, eventIntent}, eligibility),
     highlightFields: elasticQuery.compileHighlightFields(advanced ?? {
       snippetName: config.snippet,
       snippetQuery: search ? highlightQuery(config.snippet, search) : undefined,
@@ -433,9 +441,19 @@ export function compileSearchQuery(data: SearchQueryData): SearchRequest {
     search_type: "dfs_query_then_fetch",
     from: offset,
     size: limit,
-    track_total_hits: true,
-    query: {dis_max: {queries: compiled.map(({branch}) => branch)}},
-    sort: searchSort,
+    // The ranking scripts are too slow to run on every match of a common word, so a search
+    // ranks by the recall query's BM25 first and runs the full ranking on each index's top hits
+    ...(reading.search ? {
+      track_total_hits: rescoreWindow,
+      query: {dis_max: {queries: compiled.map(({recall}) => recall)}},
+      rescore: {window_size: Math.max(rescoreWindow, offset + limit), query: {
+        rescore_query: {dis_max: {queries: compiled.map(({rescore}) => rescore)}}, query_weight: 0, rescore_query_weight: 1,
+      }},
+    } : {
+      track_total_hits: true,
+      query: {dis_max: {queries: compiled.map(({branch}) => branch)}},
+      sort: searchSort,
+    }),
     highlight: {fields: mergeHighlightFields(compiled), number_of_fragments: 1, fragment_size: 140, no_match_size: 140},
     _source: {excludes: [...new Set(compiled.flatMap(({excludes}) => excludes))]},
   };
