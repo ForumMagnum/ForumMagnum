@@ -2,7 +2,7 @@ import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ModerationUserContentItem from './ModerationUserContentItem';
 import type { InboxAction } from './inboxReducer';
-import { isMapPin, type ModerationContentItem } from './helpers';
+import { isMapPin, isOwnContent, type ModerationContentItem } from './helpers';
 import { ModerationMapPinListItem } from './ModerationMapPin';
 
 const styles = defineStyles('ModerationContentList', (theme: ThemeType) => ({
@@ -45,6 +45,7 @@ const styles = defineStyles('ModerationContentList', (theme: ThemeType) => ({
 }));
 
 const ModerationContentList = ({
+  userId,
   items,
   title,
   focusedItemId,
@@ -52,6 +53,7 @@ const ModerationContentList = ({
   appealStatusByContentId,
   dispatch,
 }: {
+  userId: string;
   items: ModerationContentItem[];
   title: string;
   focusedItemId: string | null;
@@ -87,6 +89,7 @@ const ModerationContentList = ({
                 key={item._id}
                 item={item}
                 isFocused={item._id === focusedItemId}
+                isCoauthored={!isOwnContent(item, userId)}
                 isRunningLlmCheck={item._id === runningLlmCheckId}
                 onOpen={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx })}
                 onReject={() => dispatch({ type: 'OPEN_CONTENT', contentIndex: idx, sidebarTab: 'reject' })}

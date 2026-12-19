@@ -286,7 +286,5 @@ export function useModerationUserActions({
     handlePurge,
     handleFlag,
     updateUserWithNote,
-    posts,
-    comments,
   };
 }
