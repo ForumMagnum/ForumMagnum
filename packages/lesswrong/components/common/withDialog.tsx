@@ -1,6 +1,7 @@
 import React, { useMemo, useCallback, useEffect, useState } from 'react';
 import { useTracking } from '../../lib/analyticsEvents';
 import { useOnNavigate } from '../hooks/useOnNavigate';
+import { useStabilizedCallback } from '../hooks/useDebouncedCallback';
 import { useMessages } from './withMessages';
 import ErrorBoundary from './ErrorBoundary';
 
@@ -32,11 +33,11 @@ export const DialogManager = ({children}: {
   const {captureEvent} = useTracking();
   const {flash} = useMessages();
   
-  const closeDialog = useCallback(() => {
+  const closeDialog = useStabilizedCallback<void, void>(() => {
     captureEvent("dialogBox", {open: false, dialogName})
     setDialogName(null);
     setDialogContents(null);
-  }, [captureEvent, dialogName]);
+  });
 
   const registerOpenDialog = useCallback(() => {
     setOtherOpenDialogs(count => count + 1);

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 import type { RouterLocation } from '@/lib/routeChecks/parseRoute';
@@ -12,7 +12,9 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useGlobalKeydown } from './withGlobalKeydown';
 import SearchModal from '../search/SearchModal';
-import { useIsSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
+import { isSearchModalOpen, useIsSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
+import { useStateResetOn } from '../hooks/useStateResetOn';
+import { useEventListener } from '../hooks/useEventListener';
 import { isCommandPaletteRoute } from '@/lib/routeChecks';
 import { headerIconButtonStyles } from '../layout/headerButtonStyles';
 import { env } from '@/lib/vendor/ckeditor5-util/env';
@@ -31,6 +33,15 @@ function navigateWithSearchModalOpen(open: boolean) {
   return ({location}: RouterLocation) => ({...location, search: withSearchModalOpen(location.search, open)});
 }
 
+function afterPaint(run: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout>|undefined;
+  const frame = requestAnimationFrame(() => {timer = setTimeout(run);});
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+  };
+}
+
 // On Apple platforms Ctrl-K deletes to the end of the line in text fields.
 function hasPrimaryModifier(event: KeyboardEvent): boolean {
   return env.isMac || env.isiOS ? event.metaKey : event.ctrlKey;
@@ -43,26 +54,41 @@ const SearchBar = ({onSetIsActive}: {
   const navigate = useNavigate();
   const pathname = useSubscribedLocation(({pathname}) => pathname);
   // The modal opens and closes from local state, in the render of the click
-  // or keypress itself. The URL only mirrors it (for reloads and shared
-  // links): a URL change reaches React after the router has rerendered the
-  // page in a transition, too late to open on.
+  // or keypress itself: a URL change reaches React only after the router has
+  // rerendered the page in a transition. The URL mirrors the state (for
+  // reloads and shared links) and the state follows the URL when something
+  // else changes it: another page, back and forward, a link to this page.
   const urlOpen = useIsSearchModalOpen();
-  const [inputOpen, setInputOpen] = useState(urlOpen);
-  const [followedUrlOpen, setFollowedUrlOpen] = useState(urlOpen);
-  if (urlOpen !== followedUrlOpen) {
-    setFollowedUrlOpen(urlOpen);
-    setInputOpen(urlOpen);
-  }
+  const [inputOpen, setInputOpen] = useStateResetOn(urlOpen, pathname);
+  const pendingUrlWrite = useRef<(() => void)|null>(null);
+  const dropUrlWrite = () => {
+    pendingUrlWrite.current?.();
+    pendingUrlWrite.current = null;
+  };
+  const setSearchOpen = (open: boolean) => {
+    setInputOpen(open);
+    dropUrlWrite();
+    if (isSearchModalOpen(window.location.search) === open) return;
+    // After the paint: scripts that listen for history changes (analytics) run inside replaceState.
+    pendingUrlWrite.current = afterPaint(() => {
+      pendingUrlWrite.current = null;
+      navigate(navigateWithSearchModalOpen(open), {replace: true, skipRouter: true});
+    });
+  };
+  useEventListener('popstate', () => {
+    dropUrlWrite();
+    setInputOpen(isSearchModalOpen(window.location.search));
+  });
+  useEffect(() => {
+    if (!pendingUrlWrite.current) setInputOpen(isSearchModalOpen(window.location.search));
+  }, [urlOpen, setInputOpen]);
+  useEffect(() => () => {
+    pendingUrlWrite.current?.();
+    pendingUrlWrite.current = null;
+  }, [pathname]);
   const [mounted, setMounted] = useState(false);
   useEffect(() => {setMounted(true);}, []);
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
-  const setSearchOpen = (open: boolean) => {
-    setInputOpen(open);
-    // After the paint: scripts that listen for history changes (analytics) run inside replaceState.
-    requestAnimationFrame(() => setTimeout(() => {
-      navigate(navigateWithSearchModalOpen(open), {replace: true, skipRouter: true});
-    }));
-  };
   const closeSearch = () => setSearchOpen(false);
   const handleSearchTap = () => setSearchOpen(true);
 
