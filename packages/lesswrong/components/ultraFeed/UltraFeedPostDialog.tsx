@@ -52,8 +52,9 @@ import { RecombeeRecommendationsContextWrapper } from '../recommendations/Recomb
 import { Helmet } from '@/components/layout/Helmet';
 import AnalyticsInViewTracker from "../common/AnalyticsInViewTracker";
 import AttributionInViewTracker from "../common/AttributionInViewTracker";
-import { commentIsHiddenPendingReviewFromUser } from '../../lib/collections/comments/helpers';
-import { useCurrentUser } from '../common/withUser';
+import { commentIsHiddenPendingReview } from '../../lib/collections/comments/helpers';
+import { useFilteredCurrentUser } from '../common/withUser';
+import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { ItemsReadContextWrapper } from '../hooks/useRecordPostView';
 import Divider from '../common/Divider';
 import CommentOnPostWithReplies from '../comments/CommentOnPostWithReplies';
@@ -441,11 +442,11 @@ const CommentPermalinkSection = ({
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
-  const currentUser = useCurrentUser();
+  const currentUserIsAdminOrMod = useFilteredCurrentUser(userIsAdminOrMod);
   
   if (!targetComment) return null;
   
-  if (commentIsHiddenPendingReviewFromUser(targetComment, currentUser, forumType)) {
+  if (commentIsHiddenPendingReview(targetComment, forumType) && !targetComment.rejected && !currentUserIsAdminOrMod) {
     return (
       <>
         <div className={classes.permalinkLabel}>

@@ -125,17 +125,6 @@ export const commentIsHiddenPendingReview = (comment: CommentsList|DbComment, fo
   return postedAfterGrandfatherDate && comment.authorIsUnreviewed
 }
 
-export const commentIsHiddenPendingReviewFromUser = (
-  comment: CommentsList,
-  user: PermissionableUser|null,
-  forumType: ForumTypeString,
-) => (
-  commentIsHiddenPendingReview(comment, forumType)
-  && !comment.rejected
-  && !userOwns(user, comment)
-  && !userIsAdminOrMod(user)
-);
-
 export const commentIsNotPublicForAnyReason = (comment: CommentsList|DbComment, forumType: ForumTypeString) => {
   if (comment.draft || comment.deleted || comment.rejected) {
     return true;

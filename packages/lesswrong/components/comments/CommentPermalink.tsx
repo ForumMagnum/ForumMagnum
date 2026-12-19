@@ -1,6 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
-import { commentIsHiddenPendingReviewFromUser } from '../../lib/collections/comments/helpers';
+import { commentIsHiddenPendingReview } from '../../lib/collections/comments/helpers';
 import { commentPermalinkStyleSetting } from '@/lib/instanceSettings';
 import { scrollFocusOnElement } from '@/lib/scrollUtils';
 import { useQuery } from "@/lib/crud/useQuery";
@@ -11,7 +11,8 @@ import CommentOnPostWithReplies from "./CommentOnPostWithReplies";
 import CommentWithReplies from "./CommentWithReplies";
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
-import { useCurrentUser } from '../common/withUser';
+import { useCurrentUserId, useFilteredCurrentUser } from '../common/withUser';
+import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { breakpoints } from '@/lib/breakpoints';
 import { NarrationCommentPlaceContext, usePublishedPermalinkNarrationComments } from '../narration/narrationComments';
 
@@ -61,7 +62,8 @@ const CommentPermalink = ({
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
-  const currentUser = useCurrentUser();
+  const currentUserId = useCurrentUserId();
+  const currentUserIsAdminOrMod = useFilteredCurrentUser(userIsAdminOrMod);
   const hasInContextComments = commentPermalinkStyleSetting.get(forumType) === 'in-context'
 
   const { data, loading, error, refetch } = useQuery(CommentWithRepliesFragmentQuery, {
@@ -80,7 +82,11 @@ const CommentPermalink = ({
 
   if (!comment || !documentId) return null
   
-  if (commentIsHiddenPendingReviewFromUser(comment, currentUser, forumType)) return <div className={classes.root}>
+  const hiddenPendingReview = commentIsHiddenPendingReview(comment, forumType) && !comment.rejected;
+  const isOwnUnreviewedComment = hiddenPendingReview && currentUserId === comment.userId;
+
+  // if the site is currently hiding comments by unreviewed authors, check if we need to hide this comment
+  if (hiddenPendingReview && !isOwnUnreviewedComment && !currentUserIsAdminOrMod) return <div className={classes.root}>
     <div className={classes.permalinkLabel}>
       Comment Permalink 
       <p>Error: Sorry, this comment is hidden</p>
