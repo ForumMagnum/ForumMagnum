@@ -746,6 +746,8 @@ function renderMath(html: string, sanitizeOutput: boolean): string {
       OutputJax: chtml,
     });
 
+    // The shared renderer otherwise includes CSS for equations from earlier documents.
+    chtml.clearCache();
     doc.render();
 
     for (const item of doc.math) {
