@@ -1,7 +1,7 @@
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import React from 'react';
 import { useCurrentUser } from '../common/withUser'
-import { userIsAllowedToComment } from '../../lib/collections/users/helpers';
+import { userCanOverrideCommentingRestrictions, userIsAllowedToComment } from '../../lib/collections/users/helpers';
 import withErrorBoundary from '../common/withErrorBoundary';
 import { CommentTreeNode } from '../../lib/utils/unflatten';
 import AnswersList from "./AnswersList";
@@ -21,11 +21,12 @@ const PostsPageQuestionContent = ({post, answersTree, refetch}: {
   refetch: () => void,
 }) => {
   const currentUser = useCurrentUser();
+  const canOverrideRestrictions = userCanOverrideCommentingRestrictions(currentUser);
   const commentingPermission = userIsAllowedToComment(currentUser, post, post.user, false);
   return (
     <div>
-      {(!currentUser || commentingPermission.canComment) && !post.draft && <NewAnswerCommentQuestionForm post={post} />}
-      {currentUser && !commentingPermission.canComment &&
+      {(!currentUser || commentingPermission.canComment || canOverrideRestrictions) && !post.draft && <NewAnswerCommentQuestionForm post={post} />}
+      {currentUser && !commentingPermission.canComment && !canOverrideRestrictions &&
         <CantCommentExplanation reason={commentingPermission.reason}/>
       }
       <AnswersList post={post} answersTree={answersTree} />
