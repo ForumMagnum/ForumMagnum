@@ -58,7 +58,10 @@ const SearchBar = ({onSetIsActive}: {
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
   const setSearchOpen = (open: boolean) => {
     setInputOpen(open);
-    navigate(navigateWithSearchModalOpen(open), {replace: true, skipRouter: true});
+    // After the paint: scripts that listen for history changes (analytics) run inside replaceState.
+    requestAnimationFrame(() => setTimeout(() => {
+      navigate(navigateWithSearchModalOpen(open), {replace: true, skipRouter: true});
+    }));
   };
   const closeSearch = () => setSearchOpen(false);
   const handleSearchTap = () => setSearchOpen(true);

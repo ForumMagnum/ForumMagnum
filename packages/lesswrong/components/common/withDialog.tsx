@@ -13,11 +13,13 @@ export interface OpenDialogContextType {
     closeOnNavigate?: boolean,
   }) => void,
   closeDialog: () => void,
-  isDialogOpen: boolean,
   /** Counts a dialog not opened with openDialog as open until the returned function is called. */
   registerOpenDialog: () => () => void,
 }
 export const OpenDialogContext = React.createContext<OpenDialogContextType|null>(null);
+// Its own context, so that a dialog opening rerenders only the components that
+// ask whether one is open, not everything that can open one.
+const IsDialogOpenContext = React.createContext(false);
 
 
 export const DialogManager = ({children}: {
@@ -49,9 +51,8 @@ export const DialogManager = ({children}: {
       setCloseOnNavigate(closeOnNavigate || false)
     },
     closeDialog: closeDialog,
-    isDialogOpen: dialogName !== null || otherOpenDialogs > 0,
     registerOpenDialog,
-  }), [captureEvent, closeDialog, dialogName, otherOpenDialogs, registerOpenDialog]);
+  }), [captureEvent, closeDialog, registerOpenDialog]);
   
   useOnNavigate(() => {
     if (closeOnNavigate) closeDialog()
@@ -64,12 +65,14 @@ export const DialogManager = ({children}: {
 
   return (
     <OpenDialogContext.Provider value={providedContext}>
-      {children}
-      {dialogContents && <ErrorBoundary hideMessage onError={onDialogError}>
-        <span>
-          {dialogContents({onClose: closeDialog})}
-        </span>
-      </ErrorBoundary>}
+      <IsDialogOpenContext.Provider value={dialogName !== null || otherOpenDialogs > 0}>
+        {children}
+        {dialogContents && <ErrorBoundary hideMessage onError={onDialogError}>
+          <span>
+            {dialogContents({onClose: closeDialog})}
+          </span>
+        </ErrorBoundary>}
+      </IsDialogOpenContext.Provider>
     </OpenDialogContext.Provider>
   );
 }
@@ -79,6 +82,8 @@ export const useDialog = (): OpenDialogContextType => {
   if (!result) throw new Error("useDialog called but not a descendent of DialogManagerComponent");
   return result;
 }
+
+export const useIsDialogOpen = (): boolean => React.useContext(IsDialogOpenContext);
 
 export const useCountAsOpenDialog = (open: boolean) => {
   const { registerOpenDialog } = useDialog();
