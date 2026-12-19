@@ -72,7 +72,7 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
       gridArea: "unset"
     },
   },
-  tabsContainer: {
+  panelShadow: {
     boxShadow: `0px 4px 4px ${theme.palette.greyAlpha(0.1)}`,
   },
   tabs: {
@@ -226,7 +226,7 @@ export const AnnualReviewPage = ({year}: {year: string}) => {
               className={classes.tab}
             />}
         </Tabs>
-        <div className={classes.tabsContainer}>
+        <div className={activeTab === "reviews" ? undefined : classes.panelShadow}>
           {activeTab === 'nominatePosts' && <NominationsPage reviewYear={reviewYear}/>}
           {activeTab === 'reviewVoting' && <ReviewVotingPage reviewYear={reviewYear} expandedPost={expandedPost} setExpandedPost={setExpandedPost}/>}
           {activeTab === 'reviews' && <ReviewsPage reviewYear={reviewYear} />}

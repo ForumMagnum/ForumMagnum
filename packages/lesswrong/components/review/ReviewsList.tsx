@@ -25,11 +25,10 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ReviewsList', (theme: ThemeType) => ({
+const styles = defineStyles('ReviewsList', () => ({
   root: {
     padding: 16,
     paddingTop: 0,
-    backgroundColor: theme.palette.background.translucentBackground
   }
 }))
 
