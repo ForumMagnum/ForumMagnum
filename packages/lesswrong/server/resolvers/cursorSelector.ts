@@ -23,9 +23,14 @@ function getConditionAfter<N extends CollectionNameString>(
 
 /**
  * Matches the documents that come after the document with `_id` `cursor` in
- * the given sort order. Each sort field gets a bound that isn't strictly
- * needed (`isNotBefore`): without it postgres has no place to start in an
- * index on the sort field, and reads every document before the cursor.
+ * the given sort order.
+ *
+ * For a sort by `postedAt` then `_id`, both descending, that is
+ * `postedAt < X OR (postedAt = X AND _id < Y)`. This builds
+ * `postedAt <= X AND (postedAt < X OR _id < Y)` instead. It matches the same
+ * documents, but postgres can only start partway into an index on `postedAt`
+ * for the second form. For the first it reads every document before the
+ * cursor.
  *
  * The cursor has to be a document that `matchingSelector` matches. Otherwise
  * the results would show where a document that the query can't return (eg a
