@@ -43,7 +43,7 @@ const FrontpageNominationPhase = ({settings}: {
     <div>(Currently this section shows a karma-weighted sample of posts from 2018)</div>
   </div>
 
-  const review2018TopUrl = "/allPosts?after=2018-01-01&before=2019-01-01&limit=100&timeframe=allTime"
+  const review2018TopUrl = "/allPosts?after=2018-01-01&before=2019-01-01&limit=100&timeframe=yearly"
   const review2018MonthlyUrl = "/allPosts?after=2018-01-01&before=2019-01-01&limit=14&timeframe=monthly&includeShortform=false&reverse=true"
 
   if (settings.hideReview) return null

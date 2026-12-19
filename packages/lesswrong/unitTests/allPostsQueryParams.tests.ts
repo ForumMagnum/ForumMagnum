@@ -9,7 +9,7 @@ const noSavedSettings = {
 };
 
 describe('normalizeAllPostsQuery', () => {
-  it('keeps valid settings, in alphabetical order', () => {
+  it('narrows a longer range to one week and keeps settings in alphabetical order', () => {
     const normalizedQuery = normalizeAllPostsQuery({
       timeframe: "weekly",
       sortedBy: "top",
@@ -22,7 +22,7 @@ describe('normalizeAllPostsQuery', () => {
     }, null);
     expect(Object.entries(normalizedQuery)).toEqual([
       ["after", "2026-01-18"],
-      ["before", "2026-02-18"],
+      ["before", "2026-01-25"],
       ["filter", "linkpost"],
       ["includeEvents", "true"],
       ["karmaThreshold", "-1000"],
@@ -68,15 +68,37 @@ describe('normalizeAllPostsQuery', () => {
   });
 
   it('reformats dates, and drops malformed ones', () => {
-    expect(normalizeAllPostsQuery({ after: "2026-1-5", before: "2026-02-18T08:00:00.000Z" }, null))
-      .toEqual({ after: "2026-01-05", before: "2026-02-18" });
+    expect(normalizeAllPostsQuery({ after: "2026-1-5" }, null))
+      .toEqual({ after: "2026-01-05", before: "2026-01-06" });
+    expect(normalizeAllPostsQuery({ before: "2026-02-18T08:00:00.000Z" }, null))
+      .toEqual({ after: "2026-02-17", before: "2026-02-18" });
     expect(normalizeAllPostsQuery({ after: "2026-13-01", before: "yesterday" }, null)).toEqual({});
   });
 
-  it('drops a date range that ends before it starts', () => {
+  it('drops reversed ranges and expands an empty range to a full day', () => {
     expect(normalizeAllPostsQuery({ after: "2026-02-01", before: "2026-01-01", sortedBy: "top" }, null)).toEqual({ sortedBy: "top" });
     expect(normalizeAllPostsQuery({ after: "2026-01-01", before: "2026-01-01" }, null))
-      .toEqual({ after: "2026-01-01", before: "2026-01-01" });
+      .toEqual({ after: "2026-01-01", before: "2026-01-02" });
+  });
+
+  it('selects the calendar period containing after when switching timeframes', () => {
+    const dates = { after: "2024-02-29", before: "2024-03-01" };
+    expect(normalizeAllPostsQuery({ ...dates, timeframe: "weekly" }, null))
+      .toEqual({ after: "2024-02-25", before: "2024-03-03", timeframe: "weekly" });
+    expect(normalizeAllPostsQuery({ ...dates, timeframe: "monthly" }, null))
+      .toEqual({ after: "2024-02-01", before: "2024-03-01", timeframe: "monthly" });
+    expect(normalizeAllPostsQuery({ ...dates, timeframe: "yearly" }, null))
+      .toEqual({ after: "2024-01-01", before: "2025-01-01", timeframe: "yearly" });
+    expect(normalizeAllPostsQuery({ ...dates, timeframe: "exponential" }, null))
+      .toEqual({ timeframe: "exponential" });
+  });
+
+  it('uses the saved timeframe only when the URL omits it, treating before as exclusive', () => {
+    const savedSettings = { ...noSavedSettings, allPostsTimeframe: "yearly" };
+    expect(normalizeAllPostsQuery({ before: "2025-01-01" }, savedSettings))
+      .toEqual({ after: "2024-01-01", before: "2025-01-01" });
+    expect(normalizeAllPostsQuery({ before: "2025-01-01", timeframe: "daily" }, savedSettings))
+      .toEqual({ after: "2024-12-31", before: "2025-01-01", timeframe: "daily" });
   });
 
   it('accepts the numbers and booleans that links are built from', () => {
@@ -101,7 +123,7 @@ describe('getAllPostsRedirectUrl', () => {
   it('returns null for canonical queries', () => {
     expect(getAllPostsRedirectUrl({}, null)).toBeNull();
     expect(getAllPostsRedirectUrl({ filter: "curated", sortedBy: "new", timeframe: "allTime" }, null)).toBeNull();
-    expect(getAllPostsRedirectUrl({ after: "2018-01-01", before: "2019-01-01", limit: "100", timeframe: "allTime" }, null)).toBeNull();
+    expect(getAllPostsRedirectUrl({ after: "2018-01-01", before: "2019-01-01", limit: "100", timeframe: "yearly" }, null)).toBeNull();
   });
 
   it('does not redirect just to reorder the parameters', () => {
@@ -113,6 +135,8 @@ describe('getAllPostsRedirectUrl', () => {
     expect(getAllPostsRedirectUrl({ filter: "all" }, null)).toBe("/allPosts");
     expect(getAllPostsRedirectUrl({ filter: "asdf", sortedBy: "top" }, null)).toBe("/allPosts?sortedBy=top");
     expect(getAllPostsRedirectUrl({ sortedBy: ["top", "new"] }, null)).toBe("/allPosts");
-    expect(getAllPostsRedirectUrl({ after: "2026-1-5", revision: "1.0.0" }, null)).toBe("/allPosts?after=2026-01-05");
+    expect(getAllPostsRedirectUrl({ after: "2026-1-5", revision: "1.0.0" }, null)).toBe("/allPosts?after=2026-01-05&before=2026-01-06");
+    expect(getAllPostsRedirectUrl({ after: "2018-01-01", before: "2019-01-01", limit: "100", timeframe: "allTime" }, null))
+      .toBe("/allPosts?limit=100&timeframe=allTime");
   });
 });
