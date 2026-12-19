@@ -90,6 +90,13 @@ const SearchBar = ({onSetIsActive}: {
   useEffect(() => {setMounted(true);}, []);
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
   const closeSearch = () => setSearchOpen(false);
+  // A link to this page changes no pathname, and the router may not have
+  // reported the open yet, so nothing else would close the modal. The
+  // navigation replaces the URL: writing it here would cancel the navigation.
+  const closeForLinkToThisPage = () => {
+    dropUrlWrite();
+    setInputOpen(false);
+  };
   const handleSearchTap = () => setSearchOpen(true);
 
   useGlobalKeydown((event) => {
@@ -121,7 +128,7 @@ const SearchBar = ({onSetIsActive}: {
       onClick={handleSearchTap} className={classes.searchIconButton}>
       <ForumIcon icon="Search" className={classes.searchIcon} />
     </IconButton>
-    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} />}
+    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} onFollowLinkToThisPage={closeForLinkToThisPage} />}
   </div>;
 };
 
