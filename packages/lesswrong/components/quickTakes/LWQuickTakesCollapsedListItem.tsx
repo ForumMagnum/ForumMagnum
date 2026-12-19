@@ -191,7 +191,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
   const body = (
     <div className={classes.bodyWrapper} onClick={expand} {...eventHandlers}>
       <div className={classes.body} style={{WebkitLineClamp: linesToDisplay}}>
-        {quickTake.contents?.plaintextMainText}
+        {quickTake.contents?.multiLinePreview}
       </div>
     </div>
   );

@@ -7040,7 +7040,7 @@ type Revision {
   htmlHighlight: String!
   htmlHighlightStartingAtHash(hash: String): String!
   plaintextDescription: String!
-  plaintextMainText: String!
+  plaintextMainText(maxLength: Int): String!
   hasFootnotes: Boolean
   changeMetrics: JSON!
   googleDocMetadata: JSON
