@@ -2,6 +2,7 @@ import type { SchemaGraphQLFieldDescription, SchemaGraphQLFieldArgument } from '
 import { collectionNameToTypeName } from '@/lib/generated/collectionTypeNames';
 import { getSchema } from '@/lib/schema/allSchemas';
 import { isIdResolverSingle } from '@/lib/utils/schemaUtils';
+import { userCanReadFieldOnAllDocuments } from '@/lib/vulcan-users/permissions';
 
 // version that does not make any fields required
 const fieldTemplate = ({ name, type, args, directive, description, required }: SchemaGraphQLFieldDescription, indentation = '') =>
@@ -183,4 +184,22 @@ export function getFilterableGraphQLFields(collectionName: CollectionNameString,
     }));
 
   return `{\n${convertToGraphQL(fieldDescriptions, padding)}\n}`;
+}
+
+function isSortableField(collectionName: CollectionNameString, fieldName: string, { database, graphql }: CollectionFieldSpecification<CollectionNameString>) {
+  if (!graphql?.sortable) {
+    return false;
+  }
+  if (database?.nullable !== false || !userCanReadFieldOnAllDocuments(null, graphql.canRead)) {
+    throw new Error(`${collectionName}.${fieldName} can't be sortable: it has to be a non-null database column that guests can read on every document`);
+  }
+  return true;
+}
+
+export function getSortableGraphQLFields(collectionName: CollectionNameString, padding = '    ') {
+  const fieldNames = Object.entries(getSchema(collectionName))
+    .filter(([fieldName, fieldSpec]) => isSortableField(collectionName, fieldName, fieldSpec))
+    .map(([fieldName]) => `${padding}${fieldName}`);
+
+  return `{\n${fieldNames.join('\n')}\n}`;
 }

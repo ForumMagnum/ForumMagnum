@@ -152,6 +152,12 @@ interface GraphQLWriteableFieldSpecification<N extends CollectionNameString> {
   canUpdate?: FieldUpdatePermissions,
   canCreate?: FieldCreatePermissions,
   filterable?: boolean,
+  /**
+   * Lets API clients sort by this field. Only mark a field that has an index
+   * which returns the default view's documents in this order: nothing checks
+   * that, and without one every page reads and sorts all the matching documents.
+   */
+  sortable?: boolean,
   /** @deprecated Prefer to avoid using onCreate callbacks on fields for new collections. */
   onCreate?: (args: {
     currentUser: DbUser|null,
@@ -188,6 +194,7 @@ interface GraphQLResolverOnlyFieldSpecification<N extends CollectionNameString> 
   canUpdate?: undefined,
   canCreate?: undefined,
   filterable?: boolean | FilterableReference,
+  sortable?: undefined,
   arguments?: string|null,
   resolver: (root: ObjectsByCollectionName[N], args: any, context: ResolverContext) => any,
   sqlResolver?: SqlResolver<N>,

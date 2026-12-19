@@ -1,6 +1,6 @@
 import schema from "@/lib/collections/comments/newSchema";
 import { getDefaultResolvers } from "@/server/resolvers/defaultResolvers";
-import { getAllGraphQLFields, getFilterableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
+import { getAllGraphQLFields, getFilterableGraphQLFields, getSortableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { getFieldGqlResolvers } from "@/server/vulcan-lib/apollo-server/helpers";
 import gql from "graphql-tag";
 import { CommentsViews } from "@/lib/collections/comments/views";
@@ -504,6 +504,13 @@ export const graphqlCommentQueryTypeDefs = gql`
   }
   
   input CommentWhereInput ${ getFilterableGraphQLFields("Comments") }
+
+  enum CommentSortField ${ getSortableGraphQLFields("Comments") }
+
+  input CommentSortInput {
+    field: CommentSortField!
+    direction: SortDirection!
+  }
   
   input MultiCommentInput {
     terms: JSON
@@ -528,6 +535,7 @@ export const graphqlCommentQueryTypeDefs = gql`
       input: MultiCommentInput @deprecated(reason: "Use the selector field instead"),
       selector: CommentSelector,
       where: CommentWhereInput,
+      sort: CommentSortInput,
       limit: Int,
       offset: Int,
       cursor: String,

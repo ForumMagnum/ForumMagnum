@@ -2683,6 +2683,11 @@ interface CommentWhereInput {
   baseScore?: FloatFilterInput | null;
 }
 
+interface CommentSortInput {
+  field: CommentSortField;
+  direction: SortDirection;
+}
+
 interface MultiCommentInput {
   terms?: any;
   resolverArgs?: any;
@@ -6007,6 +6012,11 @@ interface PostWhereInput {
   baseScore?: FloatFilterInput | null;
 }
 
+interface PostSortInput {
+  field: PostSortField;
+  direction: SortDirection;
+}
+
 interface MultiPostInput {
   terms?: any;
   resolverArgs?: any;
@@ -7252,6 +7262,11 @@ interface TagWhereInput {
   baseScore?: FloatFilterInput | null;
 }
 
+interface TagSortInput {
+  field: TagSortField;
+  direction: SortDirection;
+}
+
 interface MultiTagInput {
   terms?: any;
   resolverArgs?: any;
@@ -7819,6 +7834,11 @@ interface UserWhereInput {
   slug?: StringFilterInput | null;
   displayName?: StringFilterInput | null;
   karma?: FloatFilterInput | null;
+}
+
+interface UserSortInput {
+  field: UserSortField;
+  direction: SortDirection;
 }
 
 interface MultiUserInput {
@@ -10068,6 +10088,7 @@ interface GraphQLTypeMap {
   CommentsDraftCommentsInput: CommentsDraftCommentsInput;
   CommentSelector: CommentSelector;
   CommentWhereInput: CommentWhereInput;
+  CommentSortInput: CommentSortInput;
   MultiCommentInput: MultiCommentInput;
   MultiCommentOutput: MultiCommentOutput;
   Conversation: Conversation;
@@ -10349,6 +10370,7 @@ interface GraphQLTypeMap {
   PostsCurrentOpenThreadInput: PostsCurrentOpenThreadInput;
   PostSelector: PostSelector;
   PostWhereInput: PostWhereInput;
+  PostSortInput: PostSortInput;
   MultiPostInput: MultiPostInput;
   MultiPostOutput: MultiPostOutput;
   RSSFeed: RSSFeed;
@@ -10518,6 +10540,7 @@ interface GraphQLTypeMap {
   TagsPingbackWikiPagesInput: TagsPingbackWikiPagesInput;
   TagSelector: TagSelector;
   TagWhereInput: TagWhereInput;
+  TagSortInput: TagSortInput;
   MultiTagInput: MultiTagInput;
   MultiTagOutput: MultiTagOutput;
   Tweet: Tweet;
@@ -10563,6 +10586,7 @@ interface GraphQLTypeMap {
   UsersUsersProfileInput: UsersUsersProfileInput;
   UserSelector: UserSelector;
   UserWhereInput: UserWhereInput;
+  UserSortInput: UserSortInput;
   MultiUserInput: MultiUserInput;
   MultiUserOutput: MultiUserOutput;
   Vote: Vote;

@@ -1,6 +1,6 @@
 import schema from "@/lib/collections/posts/newSchema";
 import { getDefaultResolvers } from "@/server/resolvers/defaultResolvers";
-import { getAllGraphQLFields, getFilterableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
+import { getAllGraphQLFields, getFilterableGraphQLFields, getSortableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { getFieldGqlResolvers } from "@/server/vulcan-lib/apollo-server/helpers";
 import gql from "graphql-tag";
 import { PostsViews } from "@/lib/collections/posts/views";
@@ -1578,6 +1578,13 @@ export const graphqlPostQueryTypeDefs = gql`
   }
   
   input PostWhereInput ${ getFilterableGraphQLFields("Posts") }
+
+  enum PostSortField ${ getSortableGraphQLFields("Posts") }
+
+  input PostSortInput {
+    field: PostSortField!
+    direction: SortDirection!
+  }
   
   input MultiPostInput {
     terms: JSON
@@ -1602,6 +1609,7 @@ export const graphqlPostQueryTypeDefs = gql`
       input: MultiPostInput @deprecated(reason: "Use the selector field instead"),
       selector: PostSelector,
       where: PostWhereInput,
+      sort: PostSortInput,
       limit: Int,
       offset: Int,
       cursor: String,

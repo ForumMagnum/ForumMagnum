@@ -61,6 +61,11 @@ input DateFilterInput {
   isNull: Boolean
 }
 
+enum SortDirection {
+  asc
+  desc
+}
+
 type EmailPreview {
   to: String
   subject: String!
@@ -2966,6 +2971,15 @@ input CommentWhereInput {
   baseScore: FloatFilterInput
 }
 
+enum CommentSortField {
+  postedAt
+}
+
+input CommentSortInput {
+  field: CommentSortField!
+  direction: SortDirection!
+}
+
 input MultiCommentInput {
   terms: JSON
   resolverArgs: JSON
@@ -2981,7 +2995,7 @@ type MultiCommentOutput {
 
 extend type Query {
   comment(input: SingleCommentInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput, allowNull: Boolean): SingleCommentOutput
-  comments(input: MultiCommentInput @deprecated(reason: "Use the selector field instead"), selector: CommentSelector, where: CommentWhereInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiCommentOutput
+  comments(input: MultiCommentInput @deprecated(reason: "Use the selector field instead"), selector: CommentSelector, where: CommentWhereInput, sort: CommentSortInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiCommentOutput
 }
 
 type Conversation {
@@ -6496,6 +6510,15 @@ input PostWhereInput {
   baseScore: FloatFilterInput
 }
 
+enum PostSortField {
+  postedAt
+}
+
+input PostSortInput {
+  field: PostSortField!
+  direction: SortDirection!
+}
+
 input MultiPostInput {
   terms: JSON
   resolverArgs: JSON
@@ -6511,7 +6534,7 @@ type MultiPostOutput {
 
 extend type Query {
   post(input: SinglePostInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput, allowNull: Boolean): SinglePostOutput
-  posts(input: MultiPostInput @deprecated(reason: "Use the selector field instead"), selector: PostSelector, where: PostWhereInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiPostOutput
+  posts(input: MultiPostInput @deprecated(reason: "Use the selector field instead"), selector: PostSelector, where: PostWhereInput, sort: PostSortInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiPostOutput
 }
 
 type RSSFeed {
@@ -7837,6 +7860,16 @@ input TagWhereInput {
   baseScore: FloatFilterInput
 }
 
+enum TagSortField {
+  createdAt
+  name
+}
+
+input TagSortInput {
+  field: TagSortField!
+  direction: SortDirection!
+}
+
 input MultiTagInput {
   terms: JSON
   resolverArgs: JSON
@@ -7852,7 +7885,7 @@ type MultiTagOutput {
 
 extend type Query {
   tag(input: SingleTagInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput): SingleTagOutput
-  tags(input: MultiTagInput @deprecated(reason: "Use the selector field instead"), selector: TagSelector, where: TagWhereInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiTagOutput
+  tags(input: MultiTagInput @deprecated(reason: "Use the selector field instead"), selector: TagSelector, where: TagWhereInput, sort: TagSortInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiTagOutput
 }
 
 type Tweet {
@@ -8503,6 +8536,16 @@ input UserWhereInput {
   karma: FloatFilterInput
 }
 
+enum UserSortField {
+  createdAt
+  karma
+}
+
+input UserSortInput {
+  field: UserSortField!
+  direction: SortDirection!
+}
+
 input MultiUserInput {
   terms: JSON
   resolverArgs: JSON
@@ -8518,7 +8561,7 @@ type MultiUserOutput {
 
 extend type Query {
   user(input: SingleUserInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput): SingleUserOutput
-  users(input: MultiUserInput @deprecated(reason: "Use the selector field instead"), selector: UserSelector, where: UserWhereInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiUserOutput
+  users(input: MultiUserInput @deprecated(reason: "Use the selector field instead"), selector: UserSelector, where: UserWhereInput, sort: UserSortInput, limit: Int, offset: Int, cursor: String, enableTotal: Boolean): MultiUserOutput
 }
 
 type Vote {

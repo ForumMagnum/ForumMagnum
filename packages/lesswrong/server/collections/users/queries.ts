@@ -1,6 +1,6 @@
 import schema from "@/lib/collections/users/newSchema";
 import { getDefaultResolvers } from "@/server/resolvers/defaultResolvers";
-import { getAllGraphQLFields, getFilterableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
+import { getAllGraphQLFields, getFilterableGraphQLFields, getSortableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { getFieldGqlResolvers } from "@/server/vulcan-lib/apollo-server/helpers";
 import gql from "graphql-tag";
 import { UsersViews } from "@/lib/collections/users/views";
@@ -106,6 +106,13 @@ export const graphqlUserQueryTypeDefs = gql`
   }
   
   input UserWhereInput ${ getFilterableGraphQLFields("Users") }
+
+  enum UserSortField ${ getSortableGraphQLFields("Users") }
+
+  input UserSortInput {
+    field: UserSortField!
+    direction: SortDirection!
+  }
   
   input MultiUserInput {
     terms: JSON
@@ -129,6 +136,7 @@ export const graphqlUserQueryTypeDefs = gql`
       input: MultiUserInput @deprecated(reason: "Use the selector field instead"),
       selector: UserSelector,
       where: UserWhereInput,
+      sort: UserSortInput,
       limit: Int,
       offset: Int,
       cursor: String,

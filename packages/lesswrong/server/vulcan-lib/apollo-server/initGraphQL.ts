@@ -225,6 +225,13 @@ const selectorInput = gql`
   }
 `;
 
+const sortDirection = gql`
+  enum SortDirection {
+    asc
+    desc
+  }
+`;
+
 const filterInputs = gql`
   input StringFilterInput {
     eq: String
@@ -297,6 +304,7 @@ export const getTypeDefs = () => gql`
   ${selectorInput}
   ${emptyViewInput}
   ${filterInputs}
+  ${sortDirection}
   ${notificationTypeDefs}
   ${arbitalLinkedPagesTypeDefs}
   ${additionalPostsTypeDefs}

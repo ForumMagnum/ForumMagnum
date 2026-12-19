@@ -1,6 +1,6 @@
 import schema from "@/lib/collections/tags/newSchema";
 import { getDefaultResolvers } from "@/server/resolvers/defaultResolvers";
-import { getAllGraphQLFields, getFilterableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
+import { getAllGraphQLFields, getFilterableGraphQLFields, getSortableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { getFieldGqlResolvers } from "@/server/vulcan-lib/apollo-server/helpers";
 import gql from "graphql-tag";
 import { TagsViews } from "@/lib/collections/tags/views";
@@ -133,6 +133,13 @@ export const graphqlTagQueryTypeDefs = gql`
   }
   
   input TagWhereInput ${ getFilterableGraphQLFields("Tags") }
+
+  enum TagSortField ${ getSortableGraphQLFields("Tags") }
+
+  input TagSortInput {
+    field: TagSortField!
+    direction: SortDirection!
+  }
   
   input MultiTagInput {
     terms: JSON
@@ -156,6 +163,7 @@ export const graphqlTagQueryTypeDefs = gql`
       input: MultiTagInput @deprecated(reason: "Use the selector field instead"),
       selector: TagSelector,
       where: TagWhereInput,
+      sort: TagSortInput,
       limit: Int,
       offset: Int,
       cursor: String,

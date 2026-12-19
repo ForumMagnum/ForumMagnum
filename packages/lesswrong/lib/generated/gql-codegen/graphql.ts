@@ -2828,6 +2828,14 @@ export type CommentSelector = {
   topShortform?: InputMaybe<CommentsTopShortformInput>;
 };
 
+export type CommentSortField =
+  | 'postedAt';
+
+export type CommentSortInput = {
+  direction: SortDirection;
+  field: CommentSortField;
+};
+
 export type CommentSortingMode =
   | 'groupByPost'
   | 'magic'
@@ -8326,6 +8334,14 @@ export type PostSelector = {
   voting2019?: InputMaybe<PostsVoting2019Input>;
 };
 
+export type PostSortField =
+  | 'postedAt';
+
+export type PostSortInput = {
+  direction: SortDirection;
+  field: PostSortField;
+};
+
 export type PostWhereInput = {
   _id?: InputMaybe<StringFilterInput>;
   af?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10594,6 +10610,7 @@ export type QuerycommentsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<CommentSelector>;
+  sort?: InputMaybe<CommentSortInput>;
   where?: InputMaybe<CommentWhereInput>;
 };
 
@@ -11021,6 +11038,7 @@ export type QuerypostsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<PostSelector>;
+  sort?: InputMaybe<PostSortInput>;
   where?: InputMaybe<PostWhereInput>;
 };
 
@@ -11358,6 +11376,7 @@ export type QuerytagsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<TagSelector>;
+  sort?: InputMaybe<TagSortInput>;
   where?: InputMaybe<TagWhereInput>;
 };
 
@@ -11465,6 +11484,7 @@ export type QueryusersArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<UserSelector>;
+  sort?: InputMaybe<UserSortInput>;
   where?: InputMaybe<UserWhereInput>;
 };
 
@@ -12922,6 +12942,10 @@ export type SocialPreviewType = {
   text: Maybe<Scalars['String']['output']>;
 };
 
+export type SortDirection =
+  | 'asc'
+  | 'desc';
+
 export type SplashArtCoordinate = {
   __typename?: 'SplashArtCoordinate';
   _id: Scalars['String']['output'];
@@ -13431,6 +13455,15 @@ export type TagSelector = {
   unprocessedLWWikiTags?: InputMaybe<TagsUnprocessedLWWikiTagsInput>;
   unreviewedTags?: InputMaybe<TagsUnreviewedTagsInput>;
   userTags?: InputMaybe<TagsUserTagsInput>;
+};
+
+export type TagSortField =
+  | 'createdAt'
+  | 'name';
+
+export type TagSortInput = {
+  direction: SortDirection;
+  field: TagSortField;
 };
 
 export type TagUpdates = {
@@ -15072,6 +15105,15 @@ export type UserSelectorUniqueInput = {
   _id?: InputMaybe<Scalars['String']['input']>;
   documentId?: InputMaybe<Scalars['String']['input']>;
   slug?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UserSortField =
+  | 'createdAt'
+  | 'karma';
+
+export type UserSortInput = {
+  direction: SortDirection;
+  field: UserSortField;
 };
 
 export type UserTagRel = {

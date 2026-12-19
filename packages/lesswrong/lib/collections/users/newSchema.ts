@@ -213,6 +213,7 @@ const schema = {
     graphql: {
       ...DEFAULT_CREATED_AT_FIELD.graphql,
       filterable: true,
+      sortable: true,
     },
   },
   legacyData: DEFAULT_LEGACY_DATA_FIELD,
@@ -1423,6 +1424,7 @@ const schema = {
       inputType: "Float",
       canRead: ["guests"],
       filterable: true,
+      sortable: true,
       validation: {
         optional: true,
       },

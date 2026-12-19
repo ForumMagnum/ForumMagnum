@@ -44,6 +44,7 @@ const schema = {
     graphql: {
       ...DEFAULT_CREATED_AT_FIELD.graphql,
       filterable: true,
+      sortable: true,
     },
   },
   legacyData: {
@@ -185,6 +186,7 @@ const schema = {
       outputType: "String!",
       canRead: ["guests"],
       filterable: true,
+      sortable: true,
       canUpdate: ["sunshineRegiment", "admins", userCanRenameTag],
       canCreate: ["members"],
     },
