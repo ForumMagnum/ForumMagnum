@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 import type { RouterLocation } from '@/lib/routeChecks/parseRoute';
@@ -12,7 +12,9 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useGlobalKeydown } from './withGlobalKeydown';
 import SearchModal from '../search/SearchModal';
-import { useIsSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
+import { isSearchModalOpen, useIsSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
+import { useStateResetOn } from '../hooks/useStateResetOn';
+import { useEventListener } from '../hooks/useEventListener';
 import { isCommandPaletteRoute } from '@/lib/routeChecks';
 import { headerIconButtonStyles } from '../layout/headerButtonStyles';
 import { env } from '@/lib/vendor/ckeditor5-util/env';
@@ -31,6 +33,15 @@ function navigateWithSearchModalOpen(open: boolean) {
   return ({location}: RouterLocation) => ({...location, search: withSearchModalOpen(location.search, open)});
 }
 
+function afterPaint(run: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout>|undefined;
+  const frame = requestAnimationFrame(() => {timer = setTimeout(run);});
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+  };
+}
+
 // On Apple platforms Ctrl-K deletes to the end of the line in text fields.
 function hasPrimaryModifier(event: KeyboardEvent): boolean {
   return env.isMac || env.isiOS ? event.metaKey : event.ctrlKey;
@@ -42,12 +53,42 @@ const SearchBar = ({onSetIsActive}: {
   const classes = useStyles(styles);
   const navigate = useNavigate();
   const pathname = useSubscribedLocation(({pathname}) => pathname);
-  const inputOpen = useIsSearchModalOpen();
+  const urlOpen = useIsSearchModalOpen();
+  const [inputOpen, setInputOpen] = useStateResetOn(urlOpen, pathname);
+  const pendingUrlWrite = useRef<(() => void)|null>(null);
+  const dropUrlWrite = () => {
+    pendingUrlWrite.current?.();
+    pendingUrlWrite.current = null;
+  };
+  const setSearchOpen = (open: boolean) => {
+    setInputOpen(open);
+    dropUrlWrite();
+    if (isSearchModalOpen(window.location.search) === open) return;
+    pendingUrlWrite.current = afterPaint(() => {
+      pendingUrlWrite.current = null;
+      navigate(navigateWithSearchModalOpen(open), {replace: true, skipRouter: true});
+    });
+  };
+  useEventListener('popstate', () => {
+    dropUrlWrite();
+    setInputOpen(isSearchModalOpen(window.location.search));
+  });
+  useEffect(() => {
+    if (!pendingUrlWrite.current) setInputOpen(isSearchModalOpen(window.location.search));
+  }, [urlOpen, setInputOpen]);
+  useEffect(() => () => {
+    pendingUrlWrite.current?.();
+    pendingUrlWrite.current = null;
+  }, [pathname]);
   const [mounted, setMounted] = useState(false);
   useEffect(() => {setMounted(true);}, []);
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
-  const closeSearch = () => navigate(navigateWithSearchModalOpen(false), {replace: true, skipRouter: true});
-  const handleSearchTap = () => navigate(navigateWithSearchModalOpen(true), {replace: true, skipRouter: true});
+  const closeSearch = () => setSearchOpen(false);
+  const closeForLinkToThisPage = () => {
+    dropUrlWrite();
+    setInputOpen(false);
+  };
+  const handleSearchTap = () => setSearchOpen(true);
 
   useGlobalKeydown((event) => {
     if (event.defaultPrevented || !isSearchEnabled() || event.isComposing
@@ -78,7 +119,7 @@ const SearchBar = ({onSetIsActive}: {
       onClick={handleSearchTap} className={classes.searchIconButton}>
       <ForumIcon icon="Search" className={classes.searchIcon} />
     </IconButton>
-    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} />}
+    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} onFollowLinkToThisPage={closeForLinkToThisPage} />}
   </div>;
 };
 

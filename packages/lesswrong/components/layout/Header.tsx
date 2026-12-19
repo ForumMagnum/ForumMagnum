@@ -298,9 +298,6 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     "body:has(& .headroom--unpinned)": {
       [HEADER_PINNED_PROPERTY]: "1",
     },
-    "& header": {
-      backdropFilter: "none",
-    },
     "& .headroom": {
       transform: "none !important",
     },
