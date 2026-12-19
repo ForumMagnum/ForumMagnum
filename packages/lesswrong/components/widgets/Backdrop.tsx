@@ -23,6 +23,9 @@ const styles = defineStyles("Backdrop", (theme: ThemeType) => ({
   blur: {
     backdropFilter: "blur(4px)",
   },
+  dim: {
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+  },
 }), {
   // in dark mode, the darkening is still darkening, not flipped to lightening
   allowNonThemeColors: true,
@@ -36,7 +39,7 @@ const styles = defineStyles("Backdrop", (theme: ThemeType) => ({
  */
 export const Backdrop = ({visible, style="darken", fadeDurationMs}: {
   visible: boolean
-  style?: "darken"|"blur"
+  style?: "darken"|"blur"|"dim"
   fadeDurationMs?: number
 }) => {
   const classes = useStyles(styles);
@@ -72,6 +75,7 @@ export const Backdrop = ({visible, style="darken", fadeDurationMs}: {
       className={classNames(classes.root, {
         [classes.visible]: visible && fadedIn,
         [classes.blur]: style==="blur" && fadedIn,
+        [classes.dim]: style==="dim",
       })}
       style={fadeDurationMs !== undefined ? {transitionDuration: `${fadeDurationMs}ms`} : undefined}
     />, document.body
