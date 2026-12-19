@@ -72,7 +72,7 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
       gridArea: "unset"
     },
   },
-  panelShadow: {
+  tabsContainer: {
     boxShadow: `0px 4px 4px ${theme.palette.greyAlpha(0.1)}`,
   },
   tabs: {
@@ -85,6 +85,23 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
       height: "100%",
       backgroundColor: 'unset'
     }
+  },
+  reviewsActive: {
+    position: 'relative',
+    overflow: 'visible',
+    '& .MuiTab-root.MuiTab-selected': {
+      borderRight: 'none',
+    },
+    // Extend the panel shadow up the right edge without casting a shadow over the year links.
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      pointerEvents: 'none',
+      inset: 0,
+      borderTopRightRadius: 8,
+      boxShadow: `0px 4px 4px ${theme.palette.greyAlpha(0.1)}`,
+      clipPath: 'inset(0 -8px -8px 100%)',
+    },
   },
   tab: {
     fontSize: '1rem',
@@ -203,7 +220,7 @@ export const AnnualReviewPage = ({year}: {year: string}) => {
             value={activeTab}
             onChange={handleChangeTab}
             fullWidth
-            className={classes.tabs}
+            className={classNames(classes.tabs, activeTab === 'reviews' && classes.reviewsActive)}
           >
             {reviewPhase === 'REVIEWS' && <Tab
               label="Quick Review"
@@ -226,7 +243,7 @@ export const AnnualReviewPage = ({year}: {year: string}) => {
               className={classes.tab}
             />}
         </Tabs>
-        <div className={activeTab === "reviews" ? undefined : classes.panelShadow}>
+        <div className={classes.tabsContainer}>
           {activeTab === 'nominatePosts' && <NominationsPage reviewYear={reviewYear}/>}
           {activeTab === 'reviewVoting' && <ReviewVotingPage reviewYear={reviewYear} expandedPost={expandedPost} setExpandedPost={setExpandedPost}/>}
           {activeTab === 'reviews' && <ReviewsPage reviewYear={reviewYear} />}

@@ -12,14 +12,13 @@ const styles = defineStyles("ReviewsPage", (theme: ThemeType) => ({
   root: {
     width: "100%",
     boxSizing: "border-box",
-    borderInline: theme.palette.greyBorder("1px", 0.08),
-    backgroundColor: theme.palette.background.translucentBackground,
   },
   yearLinks: {
     display: 'flex',
     flexWrap: 'wrap',
     gap: 14,
     padding: 16,
+    backgroundColor: theme.palette.background.translucentBackground
   },
   yearLink: {
     ...theme.typography.body2,
