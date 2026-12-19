@@ -505,7 +505,9 @@ abstract class Query<T extends DbObject> {
            * As far as I can tell this case is only used for meetup types and we should avoid doing this elsewhere (and just hand-write some SQL)
            */
           if (fieldType?.isArray()) {
-            return [field, originalFieldTypeHint, "&& ARRAY[", ...args, "]"]
+            return value[comparer].length
+              ? [field, originalFieldTypeHint, "&& ARRAY[", ...args, "]"]
+              : ["1=0"];
           }
 
           /**

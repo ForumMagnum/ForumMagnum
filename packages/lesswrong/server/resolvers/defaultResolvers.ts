@@ -16,7 +16,7 @@ import { getCollectionAccessFilter } from "../permissions/accessFilters";
 import { getSqlClientOrThrow } from "../sql/sqlClient";
 import { CollectionViewSet } from "@/lib/views/collectionViewSet";
 import { enableCustomSqlResolvers } from "../sql/ProjectionContext";
-import { getWhereSelector, type WhereInput } from "./whereSelector";
+import { getWhereSelector, runWhereQuery, type WhereInput } from "./whereSelector";
 
 
 const getFragmentInfo = ({ fieldName, fieldNodes, fragments }: GraphQLResolveInfo, resultFieldName: string, typeName: string) => {
@@ -179,9 +179,10 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     // Downcasts terms because there are collection-specific terms but this function isn't collection-specific
     // Also downcast the generic to avoid a very expensive but useless type inference that indexes over all view terms by collection
     const viewParameters = await viewTermsToQuery<CollectionNameString>(viewSet, terms, {}, context);
+    const whereSelector = where ? await getWhereSelector(collectionName, where, context) : undefined;
     const parameters = {
       ...viewParameters,
-      selector: mergeSelectors(viewParameters.selector, where && await getWhereSelector(collectionName, where, context)),
+      selector: mergeSelectors(viewParameters.selector, whereSelector),
     };
 
     // get fragment from GraphQL AST
@@ -214,7 +215,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
         parameters,
       );
     }
-    let docs = await fetchDocs();
+    let docs = await (where ? runWhereQuery(fetchDocs) : fetchDocs());
     
     // strip out any non-db fields from the docs so we can prime the loader cache with them
     const sanitizedDocs = docs.map(doc => stripNonDbFields(doc, collectionName, context));
@@ -238,7 +239,8 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
       // get total count of documents matching the selector
       // TODO: Make this handle synthetic fields
       if (saturated) {
-        data.totalCount = await collection.find(parameters.selector).count();
+        const countDocs = () => collection.find(parameters.selector).count();
+        data.totalCount = await (where ? runWhereQuery(countDocs) : countDocs());
       } else {
         data.totalCount = viewableDocs.length;
       }

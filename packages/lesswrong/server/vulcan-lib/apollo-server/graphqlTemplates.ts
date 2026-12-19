@@ -1,7 +1,8 @@
 import type { SchemaGraphQLFieldDescription, SchemaGraphQLFieldArgument } from './initGraphQL';
 import { collectionNameToTypeName } from '@/lib/generated/collectionTypeNames';
 import { getSchema } from '@/lib/schema/allSchemas';
-import { isIdResolverSingle } from '@/lib/utils/schemaUtils';
+import { getFilterableRelation } from '@/lib/schema/filterableRelations';
+import { isArrayTypeString, isVarcharTypeString } from '@/server/sql/Type';
 
 // version that does not make any fields required
 const fieldTemplate = ({ name, type, args, directive, description, required }: SchemaGraphQLFieldDescription, indentation = '') =>
@@ -124,42 +125,19 @@ export function getUpdatableGraphQLFieldsWithoutBraces(schema: SchemaType<Collec
   return convertToGraphQL(fieldDescriptions, padding);
 }
 
-const filterInputTypes: Record<string, string> = {
-  'VARCHAR': 'StringFilterInput',
+const scalarFilterInputTypes: Partial<Record<DatabaseBaseType, string>> = {
   'TEXT': 'StringFilterInput',
-  'VARCHAR[]': 'StringArrayFilterInput',
-  'TEXT[]': 'StringArrayFilterInput',
   'INTEGER': 'IntFilterInput',
   'DOUBLE PRECISION': 'FloatFilterInput',
   'TIMESTAMPTZ': 'DateFilterInput',
   'BOOL': 'Boolean',
 };
 
-export interface FilterableRelation {
-  collection: CollectionNameString,
-  localField: string,
-  foreignField: string,
-}
-
-function getReferenceRelation(collectionName: CollectionNameString, fieldName: string, { foreignCollectionName, foreignFieldName }: FilterableReference): FilterableRelation {
-  if (getSchema(foreignCollectionName)[foreignFieldName]?.database?.foreignKey !== collectionName) {
-    throw new Error(`${collectionName}.${fieldName} can't be filterable: ${foreignCollectionName}.${foreignFieldName} isn't a foreign key to ${collectionName}`);
+function getColumnFilterInputType(type: DatabaseFieldSpecification<CollectionNameString>['type']) {
+  if (isArrayTypeString(type)) {
+    return type === 'TEXT[]' || type.startsWith('VARCHAR(') ? 'StringArrayFilterInput' : undefined;
   }
-  return { collection: foreignCollectionName, localField: '_id', foreignField: foreignFieldName };
-}
-
-export function getFilterableRelation(collectionName: CollectionNameString, fieldName: string): FilterableRelation | undefined {
-  const { graphql } = getSchema(collectionName)[fieldName];
-  if (!graphql?.resolver) {
-    return undefined;
-  }
-  if (typeof graphql.filterable === 'object') {
-    return getReferenceRelation(collectionName, fieldName, graphql.filterable);
-  }
-  if (isIdResolverSingle(graphql.resolver)) {
-    return { collection: graphql.resolver.foreignCollectionName, localField: graphql.resolver.fieldName, foreignField: '_id' };
-  }
-  throw new Error(`${collectionName}.${fieldName} can't be filterable: its resolver has to come from generateIdResolverSingle, or it has to name the field that refers to ${collectionName}`);
+  return isVarcharTypeString(type) ? 'StringFilterInput' : scalarFilterInputTypes[type];
 }
 
 function getFilterInputType(collectionName: CollectionNameString, fieldName: string, { database }: CollectionFieldSpecification<CollectionNameString>) {
@@ -167,7 +145,7 @@ function getFilterInputType(collectionName: CollectionNameString, fieldName: str
   if (relation) {
     return `${collectionNameToTypeName[relation.collection]}WhereInput`;
   }
-  const filterInputType = database && filterInputTypes[database.type.replace(/\(\d+\)/, '')];
+  const filterInputType = database && getColumnFilterInputType(database.type);
   if (!filterInputType) {
     throw new Error(`${collectionName}.${fieldName} can't be filterable: it has to be a database column of a supported type`);
   }

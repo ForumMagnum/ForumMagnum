@@ -1,11 +1,17 @@
+import { getFilterableRelation, type FilterableRelation } from "@/lib/schema/filterableRelations";
 import { mergeWithDefaultViewSelector } from "@/lib/utils/viewUtils";
 import { allViews } from "@/lib/views/allViews";
 import type { CollectionViewSet } from "@/lib/views/collectionViewSet";
 import SelectQuery from "@/server/sql/SelectQuery";
-import { getFilterableRelation, type FilterableRelation } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
+import { runWithStatementTimeout } from "@/server/sqlConnection";
 import { throwError } from "@/server/vulcan-lib/errors";
+import sum from "lodash/sum";
 
 export type WhereInput = Record<string, unknown>;
+
+const MAX_WHERE_RELATIONS = 10;
+const WHERE_STATEMENT_TIMEOUT_SECONDS = 30;
+const STATEMENT_TIMEOUT_ERROR_CODE = "57014";
 
 const filterOperators: Record<string, string> = {
   eq: "$eq",
@@ -36,7 +42,7 @@ async function getRelationCondition(
   where: WhereInput,
   context: ResolverContext,
 ): Promise<MongoSelector<DbObject>> {
-  const whereSelector = await getWhereSelector(collection, where, context);
+  const whereSelector = await getSelector(collection, where, context);
   const viewSet: CollectionViewSet<CollectionNameString, any> = allViews[collection];
   const selector = await mergeWithDefaultViewSelector(viewSet, whereSelector, context);
   const relatedDocuments = new SelectQuery(context[collection].getTable(), selector, { projection: { _id: 0, [foreignField]: 1 } });
@@ -62,13 +68,43 @@ async function getFieldConditions(
   return Object.entries(filter).map(([operator, operand]) => getCondition(fieldName, operator, operand));
 }
 
+async function getSelector(
+  collectionName: CollectionNameString,
+  where: WhereInput,
+  context: ResolverContext,
+): Promise<MongoSelector<DbObject>> {
+  const fieldConditions = await Promise.all(
+    Object.entries(where).map(([fieldName, filter]) => getFieldConditions(collectionName, fieldName, filter, context))
+  );
+  const conditions = fieldConditions.flat();
+  return conditions.length ? { $and: conditions } : {};
+}
+
+function countRelations(collectionName: CollectionNameString, where: WhereInput): number {
+  return sum(Object.entries(where).map(([fieldName, filter]) => {
+    const relation = getFilterableRelation(collectionName, fieldName);
+    return relation && isWhereInput(filter) ? 1 + countRelations(relation.collection, filter) : 0;
+  }));
+}
+
 export async function getWhereSelector(
   collectionName: CollectionNameString,
   where: WhereInput,
   context: ResolverContext,
 ): Promise<MongoSelector<DbObject>> {
-  const conditions = await Promise.all(
-    Object.entries(where).map(([fieldName, filter]) => getFieldConditions(collectionName, fieldName, filter, context))
-  );
-  return conditions.length ? { $and: conditions.flat() } : {};
+  if (countRelations(collectionName, where) > MAX_WHERE_RELATIONS) {
+    throwError({ id: `where can't filter through more than ${MAX_WHERE_RELATIONS} relations`, noSentryCapture: true });
+  }
+  return getSelector(collectionName, where, context);
+}
+
+export async function runWhereQuery<T>(runQuery: () => Promise<T>): Promise<T> {
+  try {
+    return await runWithStatementTimeout(WHERE_STATEMENT_TIMEOUT_SECONDS * 1000, runQuery);
+  } catch (error) {
+    if (error.code === STATEMENT_TIMEOUT_ERROR_CODE) {
+      throwError({ id: `where query took longer than ${WHERE_STATEMENT_TIMEOUT_SECONDS} seconds`, noSentryCapture: true });
+    }
+    throw error;
+  }
 }

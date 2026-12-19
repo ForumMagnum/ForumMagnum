@@ -242,6 +242,17 @@ export const runInTransaction = <T>(fn: () => Promise<T>): Promise<T> => {
     : createSqlConnection().tx((transaction) => runInTransactionScope(transaction, fn));
 }
 
+/**
+ * Runs `fn` like `runInTransaction` does, with Postgres cancelling any query in
+ * it that takes longer than `timeoutMs`.
+ */
+export const runWithStatementTimeout = <T>(timeoutMs: number, fn: () => Promise<T>): Promise<T> => {
+  return runInTransaction(async () => {
+    await createSqlConnection().none("SET LOCAL statement_timeout = $1", [timeoutMs]);
+    return fn();
+  });
+}
+
 type QueryMethod<T> = (query: string, values?: SqlQueryArgs) => Promise<T>;
 
 const wrapQueryMethod = <T>(
