@@ -66,7 +66,9 @@ const ModerationSidebar = ({
   const selectedInboxThread = inboxThreads.find(({ conversation }) => conversation._id === selectedConversationId) ?? inboxThreads.at(0);
   const moderatorActionsExpanded = sidebarTab === 'moderatorActions';
   const otherActionSectionExpanded = sidebarTab === 'reject' || sidebarTab === 'dm';
-  const showCollapsedModeratorActions = !inboxOnly && !otherActionSectionExpanded;
+  // A displayed thread gets the column's height, so every other section waits behind its toggle
+  const inboxThreadShown = !!selectedInboxThread;
+  const showCollapsedModeratorActions = !inboxThreadShown && !otherActionSectionExpanded;
 
   const handleRejectStart = useCallback((content: ContentItem) => {
     dispatch({ type: 'ADJUST_USER_REJECTED_CONTENT_COUNT', userId: user._id, delta: 1 });
@@ -101,7 +103,8 @@ const ModerationSidebar = ({
         setSidebarTab={setSidebarTab}
         onRejectStart={handleRejectStart}
         onRejectFailed={handleRejectFailed}
-        inboxViewConversationId={inboxOnly ? selectedInboxThread?.conversation._id : undefined}
+        inboxViewConversationId={selectedInboxThread?.conversation._id}
+        inboxOnly={inboxOnly}
       />
       {selectedInboxThread && (
         <TeamInboxThreadView
@@ -118,7 +121,7 @@ const ModerationSidebar = ({
         currentUser={currentUser}
         expanded={moderatorActionsExpanded}
         showCollapsedActions={showCollapsedModeratorActions}
-        inboxThread={selectedInboxThread}
+        inboxThreadShown={inboxThreadShown}
         onToggle={() => setSidebarTab(moderatorActionsExpanded ? null : 'moderatorActions')}
         addToUndoQueue={addToUndoQueue}
         dispatch={dispatch}
