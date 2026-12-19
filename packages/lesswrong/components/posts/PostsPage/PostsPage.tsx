@@ -474,15 +474,14 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     //eslint-disable-next-line react-hooks/exhaustive-deps
   }, [post._id]);
   
-  const isOldVersion = !!(urlState.revision && post.contents);
-  
   const sequenceId = getSequenceId();
+  const previewHtml = fullPost ? null : postPreload.contents?.htmlHighlight;
   const sectionData = useDynamicTableOfContents({
-    html: (post as PostsWithNavigationAndRevision)?.contents?.html ?? post?.contents?.htmlHighlight ?? "",
+    html: previewHtml ?? null,
     post,
     answers,
   });
-  const htmlWithAnchors = sectionData?.html || fullPost?.contents?.html || postPreload?.contents?.htmlHighlight || "";
+  const htmlWithAnchors = sectionData?.html ?? previewHtml ?? "";
 
   const { linkedCommentId: globalLinkedCommentId } = useCommentLinkState();
   const linkedCommentId = globalLinkedCommentId || urlState.commentIdParam
@@ -681,7 +680,6 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
               <PostBody
                 post={post}
                 html={htmlWithAnchors}
-                isOldVersion={isOldVersion}
                 voteProps={voteProps}
               />
               {post.isEvent && <p className={classes.dateAtBottom}>

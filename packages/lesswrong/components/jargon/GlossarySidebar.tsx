@@ -229,7 +229,7 @@ const GlossarySidebarInner = ({post, showAllTerms, setShowAllTerms, approvedTerm
     }
   });
 
-  const { sortedTerms } = useJargonCounts(post, post.glossary);
+  const { sortedTerms } = useJargonCounts(post.pageContent?.html, post.glossary);
   const { hover: unapprovedTermsHover, eventHandlers: unapprovedHoverHandlers } = useHover();
 
   const approvedTerms = sortedTerms.filter(term => term.approved);
