@@ -995,24 +995,6 @@ export async function updatePostShortform(newPost: DbPost, oldPost: DbPost, cont
   }
 }
 
-// If an admin changes the "hideCommentKarma" setting of a post after it
-// already has comments, update those comments' hideKarma field to have the new
-// setting. This should almost never be used, as we really don't want to
-// surprise users by revealing their supposedly hidden karma.
-export async function updateCommentHideKarma(newPost: DbPost, oldPost: DbPost, context: ResolverContext) {
-  const { Comments } = context;
-
-  if (newPost.hideCommentKarma === oldPost.hideCommentKarma) return
-
-  const comments = await Comments.find({postId: newPost._id}).fetch();
-  if (!comments.length) return
-  const commentIds = comments.map(c=>c._id);
-  await Comments.rawUpdateMany(
-    {_id: {$in: commentIds}},
-    {$set: {hideKarma: newPost.hideCommentKarma}}
-  );
-}
-
 // For posts without comments, update lastCommentedAt to match postedAt
 //
 // When the post is created, lastCommentedAt was set to the current date. If an

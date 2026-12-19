@@ -8,7 +8,6 @@ import type { VotingSystemName } from './votingSystemNames';
 export type VotingPropsDocument = CommentsList | PostsWithVotes | RevisionMetadataWithChangeMetrics | MultiDocumentMinimumInfo | messageListFragment; 
 export type CommentVotingComponentProps<T extends VotingPropsDocument = VotingPropsDocument> = {
   document: T;
-  hideKarma?: boolean;
   collectionName: VoteableCollectionName;
   votingSystem: VotingSystem;
   commentBodyRef?: React.RefObject<ContentItemBodyImperative | null> | null;

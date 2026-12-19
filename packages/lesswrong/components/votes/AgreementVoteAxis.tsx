@@ -31,9 +31,8 @@ const styles = defineStyles('AgreementVoteAxis', (theme: ThemeType) => ({
   },
 }));
 
-const AgreementVoteAxis = ({ document, hideKarma=false, voteProps, agreementScoreClassName, }: {
+const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
   document: VoteableTypeClient,
-  hideKarma?: boolean,
   voteProps: VotingProps<VoteableTypeClient>,
   agreementScoreClassName?: string,
 }) => {
@@ -51,10 +50,9 @@ const AgreementVoteAxis = ({ document, hideKarma=false, voteProps, agreementScor
     documentTypeName = "revision";
   }
   
-  const karmaTooltipTitle = React.useMemo(() => hideKarma
-    ? 'This post has disabled karma visibility'
-    : <div>This {documentTypeName} has {karma} <b>agreement</b> karma ({voteCount} {voteCount === 1 ? "Vote" : "Votes"})</div>
-  , [hideKarma, documentTypeName, karma, voteCount])
+  const karmaTooltipTitle = React.useMemo(() =>
+    <div>This {documentTypeName} has {karma} <b>agreement</b> karma ({voteCount} {voteCount === 1 ? "Vote" : "Votes"})</div>
+  , [documentTypeName, karma, voteCount])
 
   const TooltipIfDisabled = React.useMemo(() => canVote
     ? ({children}: {children: React.ReactNode}) => <>{children}</>
@@ -98,12 +96,9 @@ const AgreementVoteAxis = ({ document, hideKarma=false, voteProps, agreementScor
 
       <span className={classNames(classes.agreementScore, agreementScoreClassName)}>
         <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement}>
-          {hideKarma
-            ? <span>{' '}</span>
-            : <span>
-                {karma}
-              </span>
-          }
+          <span>
+            {karma}
+          </span>
         </TooltipIfEnabled>
       </span>
 

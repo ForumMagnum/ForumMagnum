@@ -70,7 +70,6 @@ const getKarmaQuestion = () => 'How much do you like this overall?'
 
 const OverallVoteAxis = ({
   document,
-  hideKarma = false,
   voteProps,
   showBox = false,
   verticalArrows,
@@ -81,7 +80,6 @@ const OverallVoteAxis = ({
   secondaryScoreClassName,
 }: {
   document: VoteableTypeClient,
-  hideKarma?: boolean,
   voteProps: VotingProps<VoteableTypeClient>,
   showBox?: boolean,
   verticalArrows?: boolean,
@@ -113,10 +111,9 @@ const OverallVoteAxis = ({
   const af = (document as any).af;
   const afBaseScore = voteProps.document.afBaseScore;
 
-  const karmaTooltipTitle = React.useMemo(() =>  hideKarma
-    ? 'This post has disabled karma visibility'
-    : <div>This {documentTypeName} has {karma} <b>overall</b> karma ({voteCount} {voteCount === 1 ? "Vote" : "Votes"})</div>
-  , [hideKarma, documentTypeName, karma, voteCount])
+  const karmaTooltipTitle = React.useMemo(() =>
+    <div>This {documentTypeName} has {karma} <b>overall</b> karma ({voteCount} {voteCount === 1 ? "Vote" : "Votes"})</div>
+  , [documentTypeName, karma, voteCount])
 
   const TooltipIfDisabled = React.useMemo(() => canVote
     ? ({children}: {children: React.ReactNode}) => <>{children}</>
@@ -199,12 +196,9 @@ const OverallVoteAxis = ({
             />
           </TooltipIfEnabled>
           <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement}>
-            {hideKarma
-              ? <span>{' '}</span>
-              : <span className={classNames(classes.voteScore, voteScoreClassName)}>
-                  {karma}
-                </span>
-            }
+            <span className={classNames(classes.voteScore, voteScoreClassName)}>
+              {karma}
+            </span>
           </TooltipIfEnabled>
           <TooltipIfEnabled
             title={<div><b>Overall Karma: Upvote</b><br />{getKarmaQuestion()}<br /><em>For strong upvote, click-and-hold<br />(Click twice on mobile)</em></div>}

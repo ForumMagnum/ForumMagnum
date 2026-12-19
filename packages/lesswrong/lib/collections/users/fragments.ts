@@ -162,7 +162,6 @@ export const UsersCurrent = gql(`
     bannedPersonalUserIds
     moderationStyle
     noKibitz
-    showHideKarmaOption
     markDownPostEditor
     hideElicitPredictions
     hideAFNonMemberInitialWarning
@@ -493,7 +492,6 @@ export const UsersEdit = gql(`
     bannedUserIds
     bannedPersonalUserIds
     noKibitz
-    showHideKarmaOption
 
     # Ban & Purge
     nullifyVotes
