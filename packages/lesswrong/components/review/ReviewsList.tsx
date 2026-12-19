@@ -29,7 +29,6 @@ const styles = defineStyles('ReviewsList', (theme: ThemeType) => ({
   root: {
     padding: 16,
     paddingTop: 0,
-    marginTop: -24,
     backgroundColor: theme.palette.background.translucentBackground
   }
 }))
@@ -61,7 +60,8 @@ export const ReviewsList = ({title, defaultSort, reviewYear}: {
   })
   
   return <div className={classes.root}>
-        <SectionTitle title={title}>
+        {reviews && <ReviewsLeaderboard reviews={reviews} reviewYear={reviewYear} />}
+        <SectionTitle title={title} noTopMargin>
           <Select
             value={sortReviews}
             onChange={(e)=>setSortReviews(e.target.value)}
@@ -71,7 +71,6 @@ export const ReviewsList = ({title, defaultSort, reviewYear}: {
             <MenuItem value={'new'}>Sorted by New</MenuItem>
           </Select>
         </SectionTitle>
-        {reviews && <ReviewsLeaderboard reviews={reviews} reviewYear={reviewYear} />}
       {!loading && reviews && !reviews.length && <Typography variant="body2">   
         No Reviews Found
       </Typography>}
