@@ -12,11 +12,12 @@ import moment from "moment";
 import LRU from "lru-cache";
 import stringify from "json-stringify-deterministic";
 import { isEmptyUnifiedQuery, type SearchOptions, type SearchQuery, type UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
-import { cachedPromise, revalidatingPromise, RevalidatingEntry, RevalidationTimes } from "@/lib/utils/asyncUtils";
+import { cachedPromise, needsRevalidation, offerRevalidated, revalidatingPromise, RevalidatingEntry, RevalidationTimes } from "@/lib/utils/asyncUtils";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { compileSearchQuery, personSearchApplies } from "./ElasticAdditiveRanking";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
 import { readSearch } from "./ElasticSearchReading";
+import DatabaseMetadataRepo from "@/server/repos/DatabaseMetadataRepo";
 
 type SanitizedIndexName = {
   index: string,
@@ -43,9 +44,15 @@ const cachedRankingDepth = 1000;
 const emptySearchRankingTimes: RevalidationTimes = {refreshAfterMs: 10 * 60 * 1000, maxAgeMs: 60 * 60 * 1000};
 
 interface EmptySearchRanking {
-  total: HitsOnlySearchResponse["hits"]["total"];
+  total: number;
   keys: string[];
 }
+
+interface StoredSearchRanking extends EmptySearchRanking {
+  computedAt: number;
+}
+
+const storedRankingName = (key: string) => `emptySearchRanking:${key}`;
 
 const emptySearchRankings = new LRU<string, RevalidatingEntry<EmptySearchRanking>>({max: 100});
 const personLookupCache = new LRU<string, Promise<PersonSearch | undefined>>({maxAge: 60 * 1000, max: 1000});
@@ -105,8 +112,9 @@ class ElasticService {
       preTag: highlightPreTag,
       postTag: highlightPostTag,
     });
+    const shareRanking = !filters.tagIds?.length && !filters.authorIds?.length;
     const result = isEmptyUnifiedQuery(params)
-      ? await this.searchWithCachedRanking(stringify({collectionNames: [...collectionNames].sort(), filters}), request)
+      ? await this.searchWithCachedRanking(stringify({collectionNames: [...collectionNames].sort(), filters}), request, shareRanking)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);
   }
@@ -120,15 +128,35 @@ class ElasticService {
 
   private async fetchEmptySearchRanking(request: SearchRequest): Promise<EmptySearchRanking> {
     const response = await this.client.completeSearch<ElasticDocument>({...request, from: 0, size: cachedRankingDepth, _source: false, highlight: undefined});
-    return {total: response.hits.total, keys: response.hits.hits.map(hitKey)};
+    const {total} = response.hits;
+    return {total: typeof total === "number" ? total : total?.value ?? 0, keys: response.hits.hits.map(hitKey)};
   }
 
-  private async searchWithCachedRanking(key: string, request: SearchRequest): Promise<HitsOnlySearchResponse> {
+  /**
+   * The empty search ranks whole indexes (~2s on our cluster), so instances
+   * share the ranking through DatabaseMetadata instead of each computing it.
+   * Rankings filtered by tags or authors aren't stored, to keep the rows bounded.
+   */
+  private async adoptStoredSearchRanking(key: string): Promise<void> {
+    if (!needsRevalidation(emptySearchRankings.get(key), emptySearchRankingTimes)) return;
+    const [row] = await new DatabaseMetadataRepo().getByNames([storedRankingName(key)]);
+    const stored: StoredSearchRanking | undefined = row?.value;
+    if (stored) offerRevalidated(emptySearchRankings, key, {value: stored, fetchedAt: stored.computedAt});
+  }
+
+  private async fetchAndStoreSearchRanking(key: string, request: SearchRequest): Promise<EmptySearchRanking> {
+    const ranking = await this.fetchEmptySearchRanking(request);
+    backgroundTask(new DatabaseMetadataRepo().upsertValue(storedRankingName(key), {...ranking, computedAt: Date.now()}));
+    return ranking;
+  }
+
+  private async searchWithCachedRanking(key: string, request: SearchRequest, shared: boolean): Promise<HitsOnlySearchResponse> {
     const {from = 0, size = 10} = request;
+    if (shared) await this.adoptStoredSearchRanking(key);
     const {total, keys} = await revalidatingPromise(
       emptySearchRankings,
       key,
-      () => this.fetchEmptySearchRanking(request),
+      () => shared ? this.fetchAndStoreSearchRanking(key, request) : this.fetchEmptySearchRanking(request),
       emptySearchRankingTimes,
       backgroundTask,
     );

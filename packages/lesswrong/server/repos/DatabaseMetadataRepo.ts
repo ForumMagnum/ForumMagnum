@@ -78,7 +78,12 @@ export default class DatabaseMetadataRepo extends AbstractRepo<"DatabaseMetadata
   }
 
   upsertKarmaInflationSeries(karmaInflationSeries: TimeSeries): Promise<null> {
+    return this.upsertValue("karmaInflationSeries", {...karmaInflationSeries});
+  }
+
+  upsertValue(name: string, value: Json): Promise<null> {
     return this.none(`
+      -- DatabaseMetadataRepo.upsertValue
       INSERT INTO "DatabaseMetadata" (
         "_id",
         "name",
@@ -94,8 +99,8 @@ export default class DatabaseMetadataRepo extends AbstractRepo<"DatabaseMetadata
         "value" = $(value)
       `, {
       _id: randomId(),
-      name: "karmaInflationSeries",
-      value: {...karmaInflationSeries},
+      name,
+      value,
       schemaVersion: 1,
       createdAt: new Date(),
     });
