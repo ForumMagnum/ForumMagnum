@@ -9,6 +9,7 @@ import { useSearch } from './useSearch';
 import SearchLayout, { searchFilterPanelTransition, searchFilterPanelWidth } from './SearchLayout';
 import { keepsArrowKeys } from './useSearchPageNavigation';
 import { breakpoints } from '@/lib/breakpoints';
+import { isSpecialClick } from '@/lib/utils/eventUtils';
 
 const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
   paper: {
@@ -107,14 +108,15 @@ function containSearchFocus(event: React.KeyboardEvent<HTMLDivElement>) {
 }
 
 
-function followsLinkToThisPage(event: React.MouseEvent<HTMLDivElement>): boolean {
-  if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
+function followsInAppLink(event: React.MouseEvent<HTMLDivElement>): boolean {
+  if (isSpecialClick(event)) return false;
   const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-  return link instanceof HTMLAnchorElement && !link.target
-    && link.origin === window.location.origin && link.pathname === window.location.pathname;
+  if (!(link instanceof HTMLAnchorElement) || link.target || link.origin !== window.location.origin) return false;
+  const onlyChangesFragment = link.pathname === window.location.pathname && link.search === window.location.search;
+  return !onlyChangesFragment;
 }
 
-const SearchDialog = ({onClose, onFollowLinkToThisPage}: {onClose: () => void, onFollowLinkToThisPage: () => void}) => {
+const SearchDialog = ({onClose, onFollowLink}: {onClose: () => void, onFollowLink: () => void}) => {
   const classes = useStyles(styles);
   const search = useSearch('modal');
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -160,7 +162,7 @@ const SearchDialog = ({onClose, onFollowLinkToThisPage}: {onClose: () => void, o
 
   return <div ref={viewportRef} className={classes.viewport}>
     <div className={classNames(classes.frame, {[classes.frameWide]: search.filterPanel.open})} role="dialog" aria-modal="true" aria-label="Search" onKeyDown={containSearchFocus}
-      onClick={(event) => followsLinkToThisPage(event) && onFollowLinkToThisPage()}>
+      onClick={(event) => followsInAppLink(event) && onFollowLink()}>
       <div className={classes.dialogFrame}>
         <div className={classes.dialog}>
           <SearchLayout search={search} presentation="modal" autoFocus={false}
@@ -171,11 +173,11 @@ const SearchDialog = ({onClose, onFollowLinkToThisPage}: {onClose: () => void, o
   </div>;
 };
 
-const SearchModal = ({onClose, onFollowLinkToThisPage}: {onClose: () => void, onFollowLinkToThisPage: () => void}) => {
+const SearchModal = ({onClose, onFollowLink}: {onClose: () => void, onFollowLink: () => void}) => {
   const classes = useStyles(styles);
   useDisableBodyScroll();
   return <LWDialog open onClose={onClose} maxWidth={false} paperClassName={classes.paper} backdrop="dim" backdropFadeDurationMs={150}>
-    <SearchDialog onClose={onClose} onFollowLinkToThisPage={onFollowLinkToThisPage} />
+    <SearchDialog onClose={onClose} onFollowLink={onFollowLink} />
   </LWDialog>;
 };
 

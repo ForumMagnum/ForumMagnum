@@ -60,19 +60,19 @@ const SearchBar = ({onSetIsActive}: {
     pendingUrlWrite.current?.();
     pendingUrlWrite.current = null;
   };
-  const setSearchOpen = (open: boolean) => {
-    setInputOpen(open);
+  const showSearchOpen = (open: boolean) => {
     dropUrlWrite();
+    setInputOpen(open);
+  };
+  const setSearchOpen = (open: boolean) => {
+    showSearchOpen(open);
     if (isSearchModalOpen(window.location.search) === open) return;
     pendingUrlWrite.current = afterPaint(() => {
       pendingUrlWrite.current = null;
       navigate(navigateWithSearchModalOpen(open), {replace: true, skipRouter: true});
     });
   };
-  useEventListener('popstate', () => {
-    dropUrlWrite();
-    setInputOpen(isSearchModalOpen(window.location.search));
-  });
+  useEventListener('popstate', () => showSearchOpen(isSearchModalOpen(window.location.search)));
   useEffect(() => {
     if (!pendingUrlWrite.current) setInputOpen(isSearchModalOpen(window.location.search));
   }, [urlOpen, setInputOpen]);
@@ -84,10 +84,6 @@ const SearchBar = ({onSetIsActive}: {
   useEffect(() => {setMounted(true);}, []);
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
   const closeSearch = () => setSearchOpen(false);
-  const closeForLinkToThisPage = () => {
-    dropUrlWrite();
-    setInputOpen(false);
-  };
   const handleSearchTap = () => setSearchOpen(true);
 
   useGlobalKeydown((event) => {
@@ -119,7 +115,7 @@ const SearchBar = ({onSetIsActive}: {
       onClick={handleSearchTap} className={classes.searchIconButton}>
       <ForumIcon icon="Search" className={classes.searchIcon} />
     </IconButton>
-    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} onFollowLinkToThisPage={closeForLinkToThisPage} />}
+    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} onFollowLink={() => showSearchOpen(false)} />}
   </div>;
 };
 
