@@ -16,6 +16,7 @@ import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/v
 import { makeGqlCreateMutation, makeGqlUpdateMutation } from "@/server/vulcan-lib/apollo-server/helpers";
 import { getLegacyCreateCallbackProps, getLegacyUpdateCallbackProps, insertAndReturnCreateAfterProps, runFieldOnCreateCallbacks, runFieldOnUpdateCallbacks, updateAndReturnDocument, dataToModifier, modifierToData } from '@/server/vulcan-lib/mutators';
 import gql from "graphql-tag";
+import { isFrontpageStartingAgeHoursOption } from "@/lib/scoring";
 import cloneDeep from "lodash/cloneDeep";
 
 function newCheck() {
@@ -26,6 +27,13 @@ function validateCommentNotificationFilter(filter: string | null | undefined) {
   if (filter === null || filter === undefined) return;
   const result = parseCommentNotificationFilter(filter);
   if (!result.valid) throw new Error(result.error);
+}
+
+function validateFrontpageStartingAgeHours(hours: number | null | undefined) {
+  if (hours === null || hours === undefined) return;
+  if (!isFrontpageStartingAgeHoursOption(hours)) {
+    throw new Error(`Invalid frontpageStartingAgeHours: ${hours}`);
+  }
 }
 
 function editCheck(user: DbUser | null, document: DbUser) {
@@ -122,6 +130,7 @@ export async function updateUser({ selector, data }: { data: UpdateUserDataInput
   const { oldDocument } = updateCallbackProperties;
 
   validateCommentNotificationFilter(data.commentNotificationFilter);
+  validateFrontpageStartingAgeHours(data.frontpageStartingAgeHours);
   await changeDisplayNameRateLimit(updateCallbackProperties);
   validateNarrationSettings(updateCallbackProperties);
 

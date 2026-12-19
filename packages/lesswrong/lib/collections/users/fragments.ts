@@ -558,6 +558,7 @@ export const UsersEdit = gql(`
     notificationDialogueMessages
     notificationPublishedDialogueMessages
 
+    frontpageStartingAgeHours
     hideFrontpageMap
     hideTaggingProgressBar
     hideFrontpageBookAd

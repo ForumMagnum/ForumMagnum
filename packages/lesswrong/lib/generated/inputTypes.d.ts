@@ -7567,6 +7567,7 @@ interface User {
   nearbyEventsNotificationsMongoLocation: any;
   nearbyEventsNotificationsRadius: number | null;
   nearbyPeopleNotificationThreshold: number | null;
+  frontpageStartingAgeHours: number | null;
   hideFrontpageMap: boolean | null;
   hideTaggingProgressBar: boolean | null;
   hideFrontpageBookAd: boolean | null;
@@ -9590,6 +9591,7 @@ interface UpdateUserDataInput {
   nearbyEventsNotificationsLocation?: any;
   nearbyEventsNotificationsRadius?: number | null;
   nearbyPeopleNotificationThreshold?: number | null;
+  frontpageStartingAgeHours?: number | null;
   hideFrontpageMap?: boolean | null;
   hideTaggingProgressBar?: boolean | null;
   hideFrontpageBookAd?: boolean | null;
