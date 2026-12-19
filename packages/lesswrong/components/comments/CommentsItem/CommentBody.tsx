@@ -5,6 +5,7 @@ import { commentExcerptFromHTML } from '../../../lib/editor/ellipsize'
 import { getLlmReplyHtml } from '@/lib/llmReplies/helpers';
 import { useLocation } from '@/lib/routeUtil';
 import { useFilteredCurrentUser } from '../../common/withUser'
+import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { nofollowKarmaThreshold } from '@/lib/instanceSettings';
 import ContentStyles from '../../common/ContentStyles';
 import { VotingProps } from '../../votes/votingProps';
@@ -62,6 +63,7 @@ const CommentBody = ({comment, commentBodyRef, collapsed, truncated, postPage, v
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const { pathname } = useLocation();
+  const currentUserIsAdminOrMod = useFilteredCurrentUser(userIsAdminOrMod);
 
   // Do not truncate for users who have disabled it in their user settings
   const truncationDisabledByUserConfig = useFilteredCurrentUser((u) => u && (postPage ? u.noCollapseCommentsPosts : u.noCollapseCommentsFrontpage));
@@ -74,7 +76,8 @@ const CommentBody = ({comment, commentBodyRef, collapsed, truncated, postPage, v
     comment.retracted && classes.retracted,
   );
 
-  if (comment.deleted) { return <CommentDeletedMetadata documentId={comment._id}/> }
+  const showDeletedContents = comment.deleted && !collapsed && currentUserIsAdminOrMod;
+  if (comment.deleted && !showDeletedContents) { return <CommentDeletedMetadata documentId={comment._id}/> }
   if (collapsed) { return null }
 
   const showExcerpt = !!truncated && !truncationDisabledByUserConfig;
@@ -115,7 +118,12 @@ const CommentBody = ({comment, commentBodyRef, collapsed, truncated, postPage, v
     />
   </ContentStyles>
 
-  if (votingSystem.hasInlineReacts && voteProps) {
+  if (showDeletedContents) {
+    return <>
+      <CommentDeletedMetadata documentId={comment._id}/>
+      {contentBody}
+    </>
+  } else if (votingSystem.hasInlineReacts && voteProps) {
     return <InlineReactSelectionWrapper contentRef={commentBodyRef} voteProps={voteProps} styling="comment" >
       {contentBody}
     </InlineReactSelectionWrapper>
