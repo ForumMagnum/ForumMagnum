@@ -1,6 +1,6 @@
 import schema from "@/lib/collections/users/newSchema";
 import { getDefaultResolvers } from "@/server/resolvers/defaultResolvers";
-import { getAllGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
+import { getAllGraphQLFields, getFilterableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { getFieldGqlResolvers } from "@/server/vulcan-lib/apollo-server/helpers";
 import gql from "graphql-tag";
 import { UsersViews } from "@/lib/collections/users/views";
@@ -105,6 +105,8 @@ export const graphqlUserQueryTypeDefs = gql`
     usersTopKarma: EmptyViewInput
   }
   
+  input UserWhereInput ${ getFilterableGraphQLFields("Users") }
+  
   input MultiUserInput {
     terms: JSON
     resolverArgs: JSON
@@ -125,6 +127,7 @@ export const graphqlUserQueryTypeDefs = gql`
     users(
       input: MultiUserInput @deprecated(reason: "Use the selector field instead"),
       selector: UserSelector,
+      where: UserWhereInput,
       limit: Int,
       offset: Int,
       enableTotal: Boolean

@@ -225,6 +225,44 @@ const selectorInput = gql`
   }
 `;
 
+const filterInputs = gql`
+  input StringFilterInput {
+    eq: String
+    in: [String!]
+    isNull: Boolean
+  }
+
+  input StringArrayFilterInput {
+    hasAny: [String!]
+  }
+
+  input IntFilterInput {
+    eq: Int
+    gt: Int
+    gte: Int
+    lt: Int
+    lte: Int
+    isNull: Boolean
+  }
+
+  input FloatFilterInput {
+    eq: Float
+    gt: Float
+    gte: Float
+    lt: Float
+    lte: Float
+    isNull: Boolean
+  }
+
+  input DateFilterInput {
+    gt: Date
+    gte: Date
+    lt: Date
+    lte: Date
+    isNull: Boolean
+  }
+`;
+
 const emptyViewInput = gql`
   input EmptyViewInput {
     _: Boolean @deprecated(reason: "GraphQL doesn't support empty input types, so we need to provide a field.  Don't pass anything in, it doesn't do anything.")
@@ -258,6 +296,7 @@ export const getTypeDefs = () => gql`
 
   ${selectorInput}
   ${emptyViewInput}
+  ${filterInputs}
   ${notificationTypeDefs}
   ${arbitalLinkedPagesTypeDefs}
   ${additionalPostsTypeDefs}

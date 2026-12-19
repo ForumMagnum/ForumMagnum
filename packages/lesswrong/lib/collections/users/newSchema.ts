@@ -208,7 +208,13 @@ function convertNearbyEventsNotificationsToMongoLocation(user: DbUser) {
 const schema = {
   _id: DEFAULT_ID_FIELD,
   schemaVersion: DEFAULT_SCHEMA_VERSION_FIELD,
-  createdAt: DEFAULT_CREATED_AT_FIELD,
+  createdAt: {
+    ...DEFAULT_CREATED_AT_FIELD,
+    graphql: {
+      ...DEFAULT_CREATED_AT_FIELD.graphql,
+      filterable: true,
+    },
+  },
   legacyData: DEFAULT_LEGACY_DATA_FIELD,
   moderationGuidelines: {
     database: {
@@ -290,6 +296,7 @@ const schema = {
       outputType: "String!",
       inputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["admins"],
       canUpdate: ["admins"],
       slugCallbackOptions: {
@@ -507,6 +514,7 @@ const schema = {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
+      filterable: true,
       // On the EA Forum name changing is rate limited in rateLimitCallbacks
       canUpdate: ["sunshineRegiment", "admins", canUpdateName],
       canCreate: ["sunshineRegiment", "admins"],
@@ -1414,6 +1422,7 @@ const schema = {
       outputType: "Float!",
       inputType: "Float",
       canRead: ["guests"],
+      filterable: true,
       validation: {
         optional: true,
       },

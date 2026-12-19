@@ -12,6 +12,7 @@ function defaultView(terms: TagRelsViewTerms) {
   return {
     selector: {
       deleted: false,
+      baseScore: {$gt: 0},
     },
     options: {
       sort: {baseScore: -1},
@@ -23,7 +24,6 @@ function postsWithTag(terms: TagRelsViewTerms) {
   return {
     selector: {
       tagId: terms.tagId,
-      baseScore: {$gt: 0},
     },
   }
 }
@@ -32,7 +32,6 @@ function tagsOnPost(terms: TagRelsViewTerms) {
   return {
     selector: {
       postId: terms.postId,
-      baseScore: {$gt: 0},
     },
   }
 }

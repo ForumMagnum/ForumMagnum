@@ -431,6 +431,42 @@ interface EmptyViewInput {
   _?: boolean | null;
 }
 
+interface StringFilterInput {
+  eq?: string | null;
+  in?: Array<string> | null;
+  isNull?: boolean | null;
+}
+
+interface StringArrayFilterInput {
+  hasAny?: Array<string> | null;
+}
+
+interface IntFilterInput {
+  eq?: number | null;
+  gt?: number | null;
+  gte?: number | null;
+  lt?: number | null;
+  lte?: number | null;
+  isNull?: boolean | null;
+}
+
+interface FloatFilterInput {
+  eq?: number | null;
+  gt?: number | null;
+  gte?: number | null;
+  lt?: number | null;
+  lte?: number | null;
+  isNull?: boolean | null;
+}
+
+interface DateFilterInput {
+  gt?: Date | null;
+  gte?: Date | null;
+  lt?: Date | null;
+  lte?: Date | null;
+  isNull?: boolean | null;
+}
+
 interface EmailPreview {
   to: string | null;
   subject: string;
@@ -2628,6 +2664,23 @@ interface CommentSelector {
   alignmentSuggestedComments: CommentsAlignmentSuggestedCommentsInput | null;
   rss: CommentsRssInput | null;
   draftComments: CommentsDraftCommentsInput | null;
+}
+
+interface CommentWhereInput {
+  _id?: StringFilterInput | null;
+  parentCommentId?: StringFilterInput | null;
+  parentComment?: CommentWhereInput | null;
+  topLevelCommentId?: StringFilterInput | null;
+  topLevelComment?: CommentWhereInput | null;
+  postedAt?: DateFilterInput | null;
+  postId?: StringFilterInput | null;
+  post?: PostWhereInput | null;
+  tagId?: StringFilterInput | null;
+  tag?: TagWhereInput | null;
+  userId?: StringFilterInput | null;
+  user?: UserWhereInput | null;
+  af?: boolean | null;
+  baseScore?: FloatFilterInput | null;
 }
 
 interface MultiCommentInput {
@@ -5941,6 +5994,18 @@ interface PostSelector {
   currentOpenThread: PostsCurrentOpenThreadInput | null;
 }
 
+interface PostWhereInput {
+  _id?: StringFilterInput | null;
+  slug?: StringFilterInput | null;
+  postedAt?: DateFilterInput | null;
+  userId?: StringFilterInput | null;
+  user?: UserWhereInput | null;
+  tagRels?: TagRelWhereInput | null;
+  coauthorUserIds?: StringArrayFilterInput | null;
+  af?: boolean | null;
+  baseScore?: FloatFilterInput | null;
+}
+
 interface MultiPostInput {
   terms?: any;
   resolverArgs?: any;
@@ -6938,6 +7003,14 @@ interface TagRelSelector {
   tagsOnPost: TagRelsTagsOnPostInput | null;
 }
 
+interface TagRelWhereInput {
+  _id?: StringFilterInput | null;
+  tagId?: StringFilterInput | null;
+  tag?: TagWhereInput | null;
+  postId?: StringFilterInput | null;
+  baseScore?: FloatFilterInput | null;
+}
+
 interface MultiTagRelInput {
   terms?: any;
   resolverArgs?: any;
@@ -7164,6 +7237,16 @@ interface TagSelector {
   allPublicTags: TagsAllPublicTagsInput | null;
   allArbitalTags: TagsAllArbitalTagsInput | null;
   pingbackWikiPages: TagsPingbackWikiPagesInput | null;
+}
+
+interface TagWhereInput {
+  _id?: StringFilterInput | null;
+  createdAt?: DateFilterInput | null;
+  slug?: StringFilterInput | null;
+  name?: StringFilterInput | null;
+  core?: boolean | null;
+  postCount?: FloatFilterInput | null;
+  baseScore?: FloatFilterInput | null;
 }
 
 interface MultiTagInput {
@@ -7724,6 +7807,14 @@ interface UserSelector {
   usersWithOptedInToDialogueFacilitation: EmptyViewInput | null;
   alignmentSuggestedUsers: EmptyViewInput | null;
   usersTopKarma: EmptyViewInput | null;
+}
+
+interface UserWhereInput {
+  _id?: StringFilterInput | null;
+  createdAt?: DateFilterInput | null;
+  slug?: StringFilterInput | null;
+  displayName?: StringFilterInput | null;
+  karma?: FloatFilterInput | null;
 }
 
 interface MultiUserInput {
@@ -9670,6 +9761,11 @@ interface GraphQLTypeMap {
   ContentType: ContentType;
   SelectorInput: SelectorInput;
   EmptyViewInput: EmptyViewInput;
+  StringFilterInput: StringFilterInput;
+  StringArrayFilterInput: StringArrayFilterInput;
+  IntFilterInput: IntFilterInput;
+  FloatFilterInput: FloatFilterInput;
+  DateFilterInput: DateFilterInput;
   EmailPreview: EmailPreview;
   ArbitalLinkedPage: ArbitalLinkedPage;
   ArbitalLinkedPages: ArbitalLinkedPages;
@@ -9966,6 +10062,7 @@ interface GraphQLTypeMap {
   CommentsRssInput: CommentsRssInput;
   CommentsDraftCommentsInput: CommentsDraftCommentsInput;
   CommentSelector: CommentSelector;
+  CommentWhereInput: CommentWhereInput;
   MultiCommentInput: MultiCommentInput;
   MultiCommentOutput: MultiCommentOutput;
   Conversation: Conversation;
@@ -10246,6 +10343,7 @@ interface GraphQLTypeMap {
   PostsAlignmentSuggestedPostsInput: PostsAlignmentSuggestedPostsInput;
   PostsCurrentOpenThreadInput: PostsCurrentOpenThreadInput;
   PostSelector: PostSelector;
+  PostWhereInput: PostWhereInput;
   MultiPostInput: MultiPostInput;
   MultiPostOutput: MultiPostOutput;
   RSSFeed: RSSFeed;
@@ -10386,6 +10484,7 @@ interface GraphQLTypeMap {
   TagRelsPostsWithTagInput: TagRelsPostsWithTagInput;
   TagRelsTagsOnPostInput: TagRelsTagsOnPostInput;
   TagRelSelector: TagRelSelector;
+  TagRelWhereInput: TagRelWhereInput;
   MultiTagRelInput: MultiTagRelInput;
   MultiTagRelOutput: MultiTagRelOutput;
   Tag: Tag;
@@ -10413,6 +10512,7 @@ interface GraphQLTypeMap {
   TagsAllArbitalTagsInput: TagsAllArbitalTagsInput;
   TagsPingbackWikiPagesInput: TagsPingbackWikiPagesInput;
   TagSelector: TagSelector;
+  TagWhereInput: TagWhereInput;
   MultiTagInput: MultiTagInput;
   MultiTagOutput: MultiTagOutput;
   Tweet: Tweet;
@@ -10457,6 +10557,7 @@ interface GraphQLTypeMap {
   UsersUsersByUserIdsInput: UsersUsersByUserIdsInput;
   UsersUsersProfileInput: UsersUsersProfileInput;
   UserSelector: UserSelector;
+  UserWhereInput: UserWhereInput;
   MultiUserInput: MultiUserInput;
   MultiUserOutput: MultiUserOutput;
   Vote: Vote;

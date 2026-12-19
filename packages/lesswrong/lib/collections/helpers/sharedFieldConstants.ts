@@ -6,6 +6,7 @@ export const DEFAULT_ID_FIELD = {
   graphql: {
     outputType: "String!",
     canRead: ["guests"],
+    filterable: true,
     validation: {
       optional: true,
     },
