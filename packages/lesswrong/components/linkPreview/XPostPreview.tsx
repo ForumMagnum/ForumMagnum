@@ -13,8 +13,6 @@ const styles = defineStyles("XPostPreview", (theme: ThemeType) => ({
     maxHeight: "85vh",
     boxSizing: "border-box",
     padding: 16,
-    border: theme.palette.greyBorder("1px", 0.16),
-    borderRadius: 14,
     fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 14,
     lineHeight: 1.3,
@@ -107,7 +105,7 @@ const styles = defineStyles("XPostPreview", (theme: ThemeType) => ({
     alignSelf: "center",
     maxWidth: "100%",
     maxHeight: "min(220px, 27vh)",
-    borderRadius: 10,
+    borderRadius: theme.borderRadius.default,
     objectFit: "contain",
   },
   logo: {
