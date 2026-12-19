@@ -13,6 +13,7 @@ import { sendAlignmentSubmissionApprovalNotifications } from "@/server/callbacks
 import { getIdForNewDocument, createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, runInitialRevisionCallbacks, notifyUsersOfPingbackMentions } from "@/server/editor/make_editable_callbacks";
 import { logFieldChanges } from "@/server/fieldChanges";
 import { elasticSyncDocument } from "@/server/search/elastic/elasticCallbacks";
+import { scheduleContentEmbeddingUpdate } from "@/server/contentEmbeddings";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { updateCommentEmbeddings } from "@/server/voyage/client";
 import { assertLlmMentionAllowed, assertSubmittedLlmMentionAllowed, startLlmReplyForComment } from "@/server/llmReplies/startLlmReplies";
@@ -182,6 +183,7 @@ export async function createComment({ data }: CreateCommentInput, context: Resol
   });
 
   if (!documentWithId.draft) {
+    scheduleContentEmbeddingUpdate("comment", [documentWithId]);
     backgroundTask(updateCommentEmbeddings(documentWithId._id, context.forumType));
     backgroundTask(applyQuickTakeAutoTags(documentWithId, context));
   }
@@ -269,6 +271,7 @@ export async function updateComment({ selector, data }: UpdateCommentInput, cont
   }
 
   if (!updatedDocument.draft) {
+    scheduleContentEmbeddingUpdate("comment", [updatedDocument]);
     backgroundTask(updateCommentEmbeddings(updatedDocument._id, context.forumType));
   }
 

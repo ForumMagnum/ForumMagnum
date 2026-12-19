@@ -488,6 +488,8 @@ const accessFilters = {
   ClientIds: clientIdCheckAccess,
   Collections: allowAccess,
   CommentEmbeddings: denyAll,
+  ContentEmbeddingChunks: denyAll,
+  ContentEmbeddingDocuments: denyAll,
   Comments: commentCheckAccess,
   CommentModeratorActions: allowAccess,
   Conversations: conversationCheckAccess,

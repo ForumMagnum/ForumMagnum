@@ -45,9 +45,9 @@ const commentsForEmbeddingsQuery = gql(`
 
 type EmbeddingCommentInfo = CommentsForEmbeddingsQuery_comments_MultiCommentOutput_results_Comment;
 
-const getVoyageClient = () => {
+export const getVoyageClient = () => {
   const apiKey = process.env.VOYAGE_API_KEY;
-  if (!apiKey) return null;
+  if (!apiKey || isAnyTest) return null;
   return new VoyageAIClient({ apiKey });
 };
 

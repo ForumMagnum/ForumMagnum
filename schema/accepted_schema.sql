@@ -626,6 +626,31 @@ CREATE INDEX IF NOT EXISTS "idx_comments_llmRunId" ON "Comments" USING btree ("l
 WHERE
   "llmRunId" IS NOT NULL;
 
+-- Table "ContentEmbeddingChunks"
+CREATE TABLE "ContentEmbeddingChunks" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "documentRef" TEXT NOT NULL,
+  "chunk" INTEGER NOT NULL,
+  "embedding" VECTOR (1024) NOT NULL
+);
+
+-- Index "idx_ContentEmbeddingChunks_documentRef_chunk"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_ContentEmbeddingChunks_documentRef_chunk" ON "ContentEmbeddingChunks" USING btree ("documentRef", "chunk");
+
+-- Table "ContentEmbeddingDocuments"
+CREATE TABLE "ContentEmbeddingDocuments" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "documentRef" TEXT NOT NULL,
+  "inputHash" TEXT NOT NULL,
+  "revisionId" VARCHAR(27) NOT NULL,
+  "model" TEXT NOT NULL
+);
+
+-- Index "idx_ContentEmbeddingDocuments_documentRef"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_ContentEmbeddingDocuments_documentRef" ON "ContentEmbeddingDocuments" USING btree ("documentRef");
+
 -- Table "Conversations"
 CREATE TABLE "Conversations" (
   _id VARCHAR(27) PRIMARY KEY,
@@ -3992,6 +4017,9 @@ WHERE
 
 -- CustomIndex "idx_CommentEmbeddings_embedding_cosine_distance"
 CREATE INDEX IF NOT EXISTS "idx_CommentEmbeddings_embedding_cosine_distance" ON "CommentEmbeddings" USING hnsw (embeddings vector_cosine_ops);
+
+-- CustomIndex "idx_ContentEmbeddingChunks_cosine"
+CREATE INDEX IF NOT EXISTS "idx_ContentEmbeddingChunks_cosine" ON "ContentEmbeddingChunks" USING hnsw (embedding vector_cosine_ops);
 
 -- CustomIndex "idx_DatabaseMetadata_name"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_DatabaseMetadata_name" ON public."DatabaseMetadata" USING btree (name);
