@@ -30,7 +30,7 @@ const ForeignCrosspostEditForm = ({post}: {
     ...post,
     podcastEpisode: null,
     narrationRecording: null,
-    tableOfContents: null,
+    pageContent: null,
     sequence: null,
     prevPost: null,
     nextPost: null,
