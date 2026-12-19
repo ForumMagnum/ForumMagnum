@@ -12,6 +12,7 @@ import { reCaptchaSecretSetting } from "../../databaseSettings";
 import {userFindOneByEmail} from "../../commonQueries";
 import UsersRepo from '../../repos/UsersRepo';
 import gql from 'graphql-tag';
+import { GraphQLError } from 'graphql';
 import { createLWEvent } from '@/server/collections/lwevents/mutations';
 import { computeContextFromUser } from './context';
 import { createUser } from '@/server/collections/users/mutations';
@@ -141,16 +142,21 @@ export const loginDataGraphQLTypeDefs = gql`
   }
 `
 
+/** A login, signup or reset the user got wrong: they're told why, and it isn't ours to fix. */
+function userError(message: string) {
+  return new GraphQLError(message, { extensions: { noSentryCapture: true } });
+}
+
 export const loginDataGraphQLMutations = {
   async login(root: void, { username, password }: {username: string, password: string}, { headers, forumType }: ResolverContext) {
     const result = await authenticateWithPassword(username, password);
     if (!result.success) {
-      throw new Error(result.message);
+      throw userError(result.message);
     }
 
     const { user } = result;
     if (userIsBanned(user)) {
-      throw new Error("This user is banned");
+      throw userError("This user is banned");
     }
 
     const token = await createAndSetToken(headers, user, forumType);
@@ -175,18 +181,18 @@ export const loginDataGraphQLMutations = {
   async signup(root: void, args: AnyBecauseTodo, context: ResolverContext) {
     const { email, username, password, subscribeToCurated, reCaptchaToken, abTestKey } = args;
     
-    if (!email || !username || !password) throw Error("Email, Username and Password are all required for signup")
-    if (!SimpleSchema.RegEx.Email.test(email)) throw Error("Invalid email address")
+    if (!email || !username || !password) throw userError("Email, Username and Password are all required for signup")
+    if (!SimpleSchema.RegEx.Email.test(email)) throw userError("Invalid email address")
     const validatePasswordResponse = validatePassword(password)
-    if (!validatePasswordResponse.validPassword) throw Error(validatePasswordResponse.reason)
+    if (!validatePasswordResponse.validPassword) throw userError(validatePasswordResponse.reason)
     const validateUsernameResponse = validateUsername(username);
-    if (!validateUsernameResponse.validUsername) throw Error(validateUsernameResponse.reason)
+    if (!validateUsernameResponse.validUsername) throw userError(validateUsernameResponse.reason)
     
     if (await userFindOneByEmail(email)) {
-      throw Error("Email address is already taken");
+      throw userError("Email address is already taken");
     }
     if (await context.Users.findOne({ username })) {
-      throw Error("Username is already taken");
+      throw userError("Username is already taken");
     }
 
     const reCaptchaResponse = await getCaptchaRating(reCaptchaToken, context)
@@ -245,9 +251,9 @@ export const loginDataGraphQLMutations = {
     }
   },
   async resetPassword(root: void, { email }: {email: string}, context: ResolverContext) {
-    if (!email) throw Error("Email is required for resetting passwords")
+    if (!email) throw userError("Email is required for resetting passwords")
     const user = await userFindOneByEmail(email)
-    if (!user) throw Error("Can't find user with given email address")
+    if (!user) throw userError("Can't find user with given email address")
     const { emailTokenTypesByName } = await import("@/server/emails/emailTokens");
 
     const tokenLink = await emailTokenTypesByName.resetPassword.generateLink(user._id, context.forumType)

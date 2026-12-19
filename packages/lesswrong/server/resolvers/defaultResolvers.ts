@@ -10,6 +10,7 @@ import { restrictViewableFieldsMultiple, restrictViewableFieldsSingle } from '@/
 import SelectFragmentQuery from "@/server/sql/SelectFragmentQuery";
 import { throwError } from "@/server/vulcan-lib/errors";
 import { captureException } from "@/lib/sentryWrapper";
+import { requestIsFromOurClient } from "@/server/utils/graphqlErrorUtil";
 import { Kind, type FieldNode, type FragmentDefinitionNode, type GraphQLResolveInfo } from "graphql";
 import isEqual from "lodash/isEqual";
 import { getCollectionAccessFilter } from "../permissions/accessFilters";
@@ -159,7 +160,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     ) {
       throwError({
         id: "Exceeded maximum value for skip",
-        noSentryCapture: context.isGreaterWrong,
+        noSentryCapture: !requestIsFromOurClient(context),
       });
     }
 
@@ -332,7 +333,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
         if (reasonDenied.reason) {
           throwError({
             id: reasonDenied.reason,
-            noSentryCapture: context.isGreaterWrong,
+            noSentryCapture: !requestIsFromOurClient(context),
           });
         } else {
           throwError({
