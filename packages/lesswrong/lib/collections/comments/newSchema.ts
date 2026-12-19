@@ -162,6 +162,7 @@ const schema = {
       outputType: "Date!",
       canRead: ["guests"],
       filterable: true,
+      sortable: true,
       canUpdate: ["admins"],
       onCreate: () => new Date(),
       validation: {

@@ -727,6 +727,14 @@ type CommentSelector = {
   topShortform?: InputMaybe<CommentsTopShortformInput>;
 };
 
+type CommentSortField =
+  | 'postedAt';
+
+type CommentSortInput = {
+  direction: SortDirection;
+  field: CommentSortField;
+};
+
 type CommentSortingMode =
   | 'groupByPost'
   | 'magic'
@@ -3375,6 +3383,7 @@ type MultiCommentModeratorActionOutput = {
 
 type MultiCommentOutput = {
   __typename?: 'MultiCommentOutput';
+  nextCursor?: Maybe<Scalars['String']['output']>;
   results: Array<Comment>;
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
@@ -3766,6 +3775,7 @@ type MultiPostInput = {
 
 type MultiPostOutput = {
   __typename?: 'MultiPostOutput';
+  nextCursor?: Maybe<Scalars['String']['output']>;
   results: Array<Post>;
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
@@ -4006,6 +4016,7 @@ type MultiTagInput = {
 
 type MultiTagOutput = {
   __typename?: 'MultiTagOutput';
+  nextCursor?: Maybe<Scalars['String']['output']>;
   results: Array<Tag>;
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
@@ -4019,6 +4030,7 @@ type MultiTagRelInput = {
 
 type MultiTagRelOutput = {
   __typename?: 'MultiTagRelOutput';
+  nextCursor?: Maybe<Scalars['String']['output']>;
   results: Array<TagRel>;
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
@@ -4083,6 +4095,7 @@ type MultiUserMostValuablePostOutput = {
 
 type MultiUserOutput = {
   __typename?: 'MultiUserOutput';
+  nextCursor?: Maybe<Scalars['String']['output']>;
   results: Array<User>;
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
@@ -6218,6 +6231,14 @@ type PostSelector = {
   userAFSubmissions?: InputMaybe<PostsUserAFSubmissionsInput>;
   userPosts?: InputMaybe<PostsUserPostsInput>;
   voting2019?: InputMaybe<PostsVoting2019Input>;
+};
+
+type PostSortField =
+  | 'postedAt';
+
+type PostSortInput = {
+  direction: SortDirection;
+  field: PostSortField;
 };
 
 type PostWhereInput = {
@@ -8482,11 +8503,13 @@ type QuerycommentNotificationFilterHistoryArgs = {
 
 
 type QuerycommentsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiCommentInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<CommentSelector>;
+  sort?: InputMaybe<CommentSortInput>;
   where?: InputMaybe<CommentWhereInput>;
 };
 
@@ -8908,11 +8931,13 @@ type QuerypostRelationsArgs = {
 
 
 type QuerypostsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiPostInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<PostSelector>;
+  sort?: InputMaybe<PostSortInput>;
   where?: InputMaybe<PostWhereInput>;
 };
 
@@ -9233,6 +9258,7 @@ type QuerytagRelArgs = {
 
 
 type QuerytagRelsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiTagRelInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -9243,11 +9269,13 @@ type QuerytagRelsArgs = {
 
 
 type QuerytagsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiTagInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<TagSelector>;
+  sort?: InputMaybe<TagSortInput>;
   where?: InputMaybe<TagWhereInput>;
 };
 
@@ -9349,11 +9377,13 @@ type QueryuserTagRelsArgs = {
 
 
 type QueryusersArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiUserInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<UserSelector>;
+  sort?: InputMaybe<UserSortInput>;
   where?: InputMaybe<UserWhereInput>;
 };
 
@@ -10811,6 +10841,10 @@ type SocialPreviewType = {
   text?: Maybe<Scalars['String']['output']>;
 };
 
+type SortDirection =
+  | 'asc'
+  | 'desc';
+
 type SplashArtCoordinate = {
   __typename?: 'SplashArtCoordinate';
   _id: Scalars['String']['output'];
@@ -11320,6 +11354,15 @@ type TagSelector = {
   unprocessedLWWikiTags?: InputMaybe<TagsUnprocessedLWWikiTagsInput>;
   unreviewedTags?: InputMaybe<TagsUnreviewedTagsInput>;
   userTags?: InputMaybe<TagsUserTagsInput>;
+};
+
+type TagSortField =
+  | 'createdAt'
+  | 'name';
+
+type TagSortInput = {
+  direction: SortDirection;
+  field: TagSortField;
 };
 
 type TagUpdates = {
@@ -12961,6 +13004,15 @@ type UserSelectorUniqueInput = {
   _id?: InputMaybe<Scalars['String']['input']>;
   documentId?: InputMaybe<Scalars['String']['input']>;
   slug?: InputMaybe<Scalars['String']['input']>;
+};
+
+type UserSortField =
+  | 'createdAt'
+  | 'karma';
+
+type UserSortInput = {
+  direction: SortDirection;
+  field: UserSortField;
 };
 
 type UserTagRel = {

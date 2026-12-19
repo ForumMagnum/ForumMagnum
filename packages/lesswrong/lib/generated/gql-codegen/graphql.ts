@@ -2828,6 +2828,14 @@ export type CommentSelector = {
   topShortform?: InputMaybe<CommentsTopShortformInput>;
 };
 
+export type CommentSortField =
+  | 'postedAt';
+
+export type CommentSortInput = {
+  direction: SortDirection;
+  field: CommentSortField;
+};
+
 export type CommentSortingMode =
   | 'groupByPost'
   | 'magic'
@@ -5476,6 +5484,7 @@ export type MultiCommentModeratorActionOutput = {
 
 export type MultiCommentOutput = {
   __typename?: 'MultiCommentOutput';
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<Comment>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -5867,6 +5876,7 @@ export type MultiPostInput = {
 
 export type MultiPostOutput = {
   __typename?: 'MultiPostOutput';
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<Post>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -6107,6 +6117,7 @@ export type MultiTagInput = {
 
 export type MultiTagOutput = {
   __typename?: 'MultiTagOutput';
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<Tag>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -6120,6 +6131,7 @@ export type MultiTagRelInput = {
 
 export type MultiTagRelOutput = {
   __typename?: 'MultiTagRelOutput';
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<TagRel>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -6184,6 +6196,7 @@ export type MultiUserMostValuablePostOutput = {
 
 export type MultiUserOutput = {
   __typename?: 'MultiUserOutput';
+  nextCursor: Maybe<Scalars['String']['output']>;
   results: Array<User>;
   totalCount: Maybe<Scalars['Int']['output']>;
 };
@@ -8319,6 +8332,14 @@ export type PostSelector = {
   userAFSubmissions?: InputMaybe<PostsUserAFSubmissionsInput>;
   userPosts?: InputMaybe<PostsUserPostsInput>;
   voting2019?: InputMaybe<PostsVoting2019Input>;
+};
+
+export type PostSortField =
+  | 'postedAt';
+
+export type PostSortInput = {
+  direction: SortDirection;
+  field: PostSortField;
 };
 
 export type PostWhereInput = {
@@ -10583,11 +10604,13 @@ export type QuerycommentNotificationFilterHistoryArgs = {
 
 
 export type QuerycommentsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiCommentInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<CommentSelector>;
+  sort?: InputMaybe<CommentSortInput>;
   where?: InputMaybe<CommentWhereInput>;
 };
 
@@ -11009,11 +11032,13 @@ export type QuerypostRelationsArgs = {
 
 
 export type QuerypostsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiPostInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<PostSelector>;
+  sort?: InputMaybe<PostSortInput>;
   where?: InputMaybe<PostWhereInput>;
 };
 
@@ -11334,6 +11359,7 @@ export type QuerytagRelArgs = {
 
 
 export type QuerytagRelsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiTagRelInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -11344,11 +11370,13 @@ export type QuerytagRelsArgs = {
 
 
 export type QuerytagsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiTagInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<TagSelector>;
+  sort?: InputMaybe<TagSortInput>;
   where?: InputMaybe<TagWhereInput>;
 };
 
@@ -11450,11 +11478,13 @@ export type QueryuserTagRelsArgs = {
 
 
 export type QueryusersArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<MultiUserInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<UserSelector>;
+  sort?: InputMaybe<UserSortInput>;
   where?: InputMaybe<UserWhereInput>;
 };
 
@@ -12912,6 +12942,10 @@ export type SocialPreviewType = {
   text: Maybe<Scalars['String']['output']>;
 };
 
+export type SortDirection =
+  | 'asc'
+  | 'desc';
+
 export type SplashArtCoordinate = {
   __typename?: 'SplashArtCoordinate';
   _id: Scalars['String']['output'];
@@ -13421,6 +13455,15 @@ export type TagSelector = {
   unprocessedLWWikiTags?: InputMaybe<TagsUnprocessedLWWikiTagsInput>;
   unreviewedTags?: InputMaybe<TagsUnreviewedTagsInput>;
   userTags?: InputMaybe<TagsUserTagsInput>;
+};
+
+export type TagSortField =
+  | 'createdAt'
+  | 'name';
+
+export type TagSortInput = {
+  direction: SortDirection;
+  field: TagSortField;
 };
 
 export type TagUpdates = {
@@ -15062,6 +15105,15 @@ export type UserSelectorUniqueInput = {
   _id?: InputMaybe<Scalars['String']['input']>;
   documentId?: InputMaybe<Scalars['String']['input']>;
   slug?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UserSortField =
+  | 'createdAt'
+  | 'karma';
+
+export type UserSortInput = {
+  direction: SortDirection;
+  field: UserSortField;
 };
 
 export type UserTagRel = {

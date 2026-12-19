@@ -354,6 +354,7 @@ const schema = {
       inputType: "Date",
       canRead: ["guests"],
       filterable: true,
+      sortable: true,
       canUpdate: ["admins"],
       canCreate: ["admins"],
       onCreate: ({ document: post, currentUser }) => {

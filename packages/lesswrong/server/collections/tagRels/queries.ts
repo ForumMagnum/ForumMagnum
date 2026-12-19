@@ -43,6 +43,7 @@ export const graphqlTagRelQueryTypeDefs = gql`
   type MultiTagRelOutput {
     results: [TagRel!]!
     totalCount: Int
+    nextCursor: String
   }
   
   extend type Query {
@@ -56,6 +57,7 @@ export const graphqlTagRelQueryTypeDefs = gql`
       where: TagRelWhereInput,
       limit: Int,
       offset: Int,
+      cursor: String,
       enableTotal: Boolean
     ): MultiTagRelOutput
   }

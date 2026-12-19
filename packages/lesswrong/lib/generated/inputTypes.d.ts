@@ -2683,6 +2683,11 @@ interface CommentWhereInput {
   baseScore?: FloatFilterInput | null;
 }
 
+interface CommentSortInput {
+  field: CommentSortField;
+  direction: SortDirection;
+}
+
 interface MultiCommentInput {
   terms?: any;
   resolverArgs?: any;
@@ -2693,6 +2698,7 @@ interface MultiCommentInput {
 interface MultiCommentOutput {
   results: Array<Comment>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Conversation {
@@ -6006,6 +6012,11 @@ interface PostWhereInput {
   baseScore?: FloatFilterInput | null;
 }
 
+interface PostSortInput {
+  field: PostSortField;
+  direction: SortDirection;
+}
+
 interface MultiPostInput {
   terms?: any;
   resolverArgs?: any;
@@ -6016,6 +6027,7 @@ interface MultiPostInput {
 interface MultiPostOutput {
   results: Array<Post>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface RSSFeed {
@@ -7021,6 +7033,7 @@ interface MultiTagRelInput {
 interface MultiTagRelOutput {
   results: Array<TagRel>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Tag {
@@ -7249,6 +7262,11 @@ interface TagWhereInput {
   baseScore?: FloatFilterInput | null;
 }
 
+interface TagSortInput {
+  field: TagSortField;
+  direction: SortDirection;
+}
+
 interface MultiTagInput {
   terms?: any;
   resolverArgs?: any;
@@ -7259,6 +7277,7 @@ interface MultiTagInput {
 interface MultiTagOutput {
   results: Array<Tag>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Tweet {
@@ -7817,6 +7836,11 @@ interface UserWhereInput {
   karma?: FloatFilterInput | null;
 }
 
+interface UserSortInput {
+  field: UserSortField;
+  direction: SortDirection;
+}
+
 interface MultiUserInput {
   terms?: any;
   resolverArgs?: any;
@@ -7827,6 +7851,7 @@ interface MultiUserInput {
 interface MultiUserOutput {
   results: Array<User>;
   totalCount: number | null;
+  nextCursor: string | null;
 }
 
 interface Vote {
@@ -10063,6 +10088,7 @@ interface GraphQLTypeMap {
   CommentsDraftCommentsInput: CommentsDraftCommentsInput;
   CommentSelector: CommentSelector;
   CommentWhereInput: CommentWhereInput;
+  CommentSortInput: CommentSortInput;
   MultiCommentInput: MultiCommentInput;
   MultiCommentOutput: MultiCommentOutput;
   Conversation: Conversation;
@@ -10344,6 +10370,7 @@ interface GraphQLTypeMap {
   PostsCurrentOpenThreadInput: PostsCurrentOpenThreadInput;
   PostSelector: PostSelector;
   PostWhereInput: PostWhereInput;
+  PostSortInput: PostSortInput;
   MultiPostInput: MultiPostInput;
   MultiPostOutput: MultiPostOutput;
   RSSFeed: RSSFeed;
@@ -10513,6 +10540,7 @@ interface GraphQLTypeMap {
   TagsPingbackWikiPagesInput: TagsPingbackWikiPagesInput;
   TagSelector: TagSelector;
   TagWhereInput: TagWhereInput;
+  TagSortInput: TagSortInput;
   MultiTagInput: MultiTagInput;
   MultiTagOutput: MultiTagOutput;
   Tweet: Tweet;
@@ -10558,6 +10586,7 @@ interface GraphQLTypeMap {
   UsersUsersProfileInput: UsersUsersProfileInput;
   UserSelector: UserSelector;
   UserWhereInput: UserWhereInput;
+  UserSortInput: UserSortInput;
   MultiUserInput: MultiUserInput;
   MultiUserOutput: MultiUserOutput;
   Vote: Vote;
