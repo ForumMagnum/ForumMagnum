@@ -1607,5 +1607,7 @@ export const graphqlPostQueryTypeDefs = gql`
     ): MultiPostOutput
   }
 `;
-export const postGqlQueryHandlers = getDefaultResolvers('Posts', PostsViews);
+// The posts default view has no sort, so without this a where query would be in
+// createdAt order, which only admins can read and which no index serves.
+export const postGqlQueryHandlers = getDefaultResolvers('Posts', PostsViews, { whereOrderBy: { postedAt: -1 } });
 export const postGqlFieldResolvers = getFieldGqlResolvers('Posts', schema);

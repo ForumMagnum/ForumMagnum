@@ -77,9 +77,14 @@ type DefaultMultiResolverHandler<N extends CollectionNameString> = {
   [k in N as `${CamelCaseify<Pluralize<typeof collectionNameToTypeName[k]>>}`]: (_root: void, { input }: { input: AnyBecauseTodo; }, context: ResolverContext, info: GraphQLResolveInfo) => Promise<{ results: Partial<ObjectsByCollectionName[N]>[]; totalCount: number; }>
 };
 
+interface DefaultResolverOptions<N extends CollectionNameString> {
+  whereOrderBy?: MongoSort<ObjectsByCollectionName[N]>,
+}
+
 export const getDefaultResolvers = <N extends CollectionNameString>(
   collectionName: N,
   viewSet: CollectionViewSet<N, Record<string, ViewFunction<N>>>,
+  { whereOrderBy }: DefaultResolverOptions<N> = {},
 ): DefaultSingleResolverHandler<N> & DefaultMultiResolverHandler<N> => {
   type T = ObjectsByCollectionName[N];
   const typeName = collectionNameToTypeName[collectionName];
@@ -122,6 +127,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     const terms = input?.terms ?? { ...selectorTerms,
       limit: selectorTerms.limit ?? limit,
       offset: selectorTerms.offset ?? offset,
+      ...(where && { orderBy: whereOrderBy }),
     };
     const logger = loggerConstructor(`views-${collectionName.toLowerCase()}-${terms.view?.toLowerCase() ?? 'default'}`)
     logger('multi resolver()')
