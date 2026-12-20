@@ -133,8 +133,13 @@ export function cachedPromise<T>(cache: LRU<string, Promise<T>>, key: string, co
   return result;
 }
 
+export interface Dated<T> {
+  value: T;
+  fetchedAt: number;
+}
+
 export interface RevalidatingEntry<T> {
-  latest?: {value: T, fetchedAt: number};
+  latest?: Dated<T>;
   pending?: Promise<T>;
 }
 
@@ -143,11 +148,11 @@ export interface RevalidationTimes {
   maxAgeMs: number;
 }
 
-function revalidate<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, compute: () => Promise<T>): Promise<T> {
+function revalidate<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, compute: () => Promise<Dated<T>>): Promise<T> {
   return compute().then(
-    value => {
-      cache.set(key, {latest: {value, fetchedAt: Date.now()}});
-      return value;
+    latest => {
+      cache.set(key, {latest});
+      return latest.value;
     },
     error => {
       const latest = cache.get(key)?.latest;
@@ -159,18 +164,6 @@ function revalidate<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, co
 }
 
 /**
- * Gives the cache a value fetched elsewhere, which it keeps if it is newer
- * than its own.
- */
-export function offerRevalidated<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, latest: {value: T, fetchedAt: number}): void {
-  const entry = cache.get(key) ?? {};
-  if (latest.fetchedAt > (entry.latest?.fetchedAt ?? 0)) cache.set(key, {...entry, latest});
-}
-
-export const needsRevalidation = <T>(entry: RevalidatingEntry<T> | undefined, {refreshAfterMs}: RevalidationTimes): boolean =>
-  !entry?.pending && (!entry?.latest || Date.now() - entry.latest.fetchedAt >= refreshAfterMs);
-
-/**
  * Like cachedPromise, but a value older than refreshAfterMs is recomputed
  * while the old one is served (the recomputation handed to runInBackground),
  * and one older than maxAgeMs is waited for.
@@ -178,7 +171,7 @@ export const needsRevalidation = <T>(entry: RevalidatingEntry<T> | undefined, {r
 export function revalidatingPromise<T>(
   cache: LRU<string, RevalidatingEntry<T>>,
   key: string,
-  compute: () => Promise<T>,
+  compute: () => Promise<Dated<T>>,
   {refreshAfterMs, maxAgeMs}: RevalidationTimes,
   runInBackground: (promise: Promise<T>) => void,
 ): Promise<T> {
