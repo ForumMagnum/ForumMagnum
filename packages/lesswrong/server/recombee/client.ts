@@ -406,7 +406,7 @@ const helpers = {
       offset: loadMoreCount ? loadMoreCount * fixedArmCount : undefined,
       excludedPostIds,
       scoringOverrides: hybridArgs.scoringOverrides,
-      filterSettings: context.currentUser?.frontpageFilterSettings ?? getDefaultFilterSettings(context.forumType),
+      filterSettings: helpers.getFilterSettings(hybridArgs, context),
     }, context);
   },
 

@@ -152,7 +152,7 @@ const scoringParamFields: ScoringParamField[] = [
   {
     name: "reservedRecentSlots",
     label: "Reserved recent slots",
-    description: "Of the newest N posts, place any that are unread at random positions on the first page of Recent.",
+    description: "Of the newest N posts, randomly place unread posts with positive karma on the first page of Recent. Posts reduced or hidden by personal blog or tag filters don't get a reserved slot.",
     step: 1,
   },
   {

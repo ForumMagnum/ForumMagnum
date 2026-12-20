@@ -2,8 +2,8 @@ import difference from 'lodash/difference';
 import uniq from 'lodash/uniq';
 import uniqBy from 'lodash/uniqBy';
 import { PostsViews } from '@/lib/collections/posts/views';
-import { FilterSettings, getDefaultFilterSettings } from '@/lib/filterSettings';
-import { aboutPostIdSetting, frontpageDaysAgoCutoffSetting } from '@/lib/instanceSettings';
+import { classifyTagFilters, filterModeIsReduced, getDefaultFilterSettings, type FilterSettings } from '@/lib/filterSettings';
+import { aboutPostIdSetting, frontpageDaysAgoCutoffSetting, type ForumTypeString } from '@/lib/instanceSettings';
 import { loadByIds } from '@/lib/loaders';
 import type { NativeRecommendedPost } from '@/lib/recombee/types';
 import { resolveFrontpageScoring, usesReadStatusForScore, type FrontpageScoringOverrides } from '@/lib/scoring';
@@ -49,6 +49,18 @@ const NO_TOP_OF_LIST: ClassicTopOfList = { postIds: [], curatedPostIds: [], read
 const getUserHiddenPostIds = (context: ResolverContext): string[] =>
   context.currentUser?.hiddenPostsMetadata?.map(metadata => metadata.postId) ?? [];
 
+function getReservedRecentPosts(newest: DbPost[], readPostIds: string[], filterSettings: FilterSettings, forumType: ForumTypeString) {
+  const { softFiltered } = classifyTagFilters(filterSettings.tags ?? [], forumType);
+  const reducedTags = softFiltered.filter(tag => filterModeIsReduced(tag.filterMode));
+  const reducePersonalBlogs = filterModeIsReduced(filterSettings.personalBlog);
+  return newest.filter(post =>
+    post.baseScore > 0 &&
+    !readPostIds.includes(post._id) &&
+    (!reducePersonalBlogs || post.frontpageDate) &&
+    !reducedTags.some(tag => post.tagRelevance?.[tag.tagId] > 0)
+  );
+}
+
 export async function getFrontpageCandidates({ limit, firstPage, offset, excludedPostIds, filterSettings, scoringOverrides }: LatestFrontpagePostsArgs, context: ResolverContext): Promise<FrontpageCandidates> {
   const notPostIds = [...excludedPostIds, ...getUserHiddenPostIds(context)];
   const cutoffDate = new Date(Date.now() - (frontpageDaysAgoCutoffSetting.get(context) * DAY_IN_MS));
@@ -87,7 +99,7 @@ export async function getFrontpageCandidates({ limit, firstPage, offset, exclude
   ]);
   return {
     ranked: [...ranked, ...unread],
-    reserved: newest?.filter(post => !readPostIds.includes(post._id)) ?? [],
+    reserved: newest ? getReservedRecentPosts(newest, readPostIds, filterSettings, context.forumType) : [],
     readPostIds,
     readPostsCap,
   };
