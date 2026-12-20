@@ -42,8 +42,7 @@ const extractNamedHighlight = (
 
 const cachedRankingDepth = 1000;
 const emptySearchRankingTimes: RevalidationTimes = {refreshAfterMs: 10 * 60 * 1000, maxAgeMs: 60 * 60 * 1000};
-// Shared rankings outlive deployments: bump this when EmptySearchRanking or hitKey changes shape
-const emptySearchRankingVersion = "1";
+const emptySearchRankingShapeVersion = "1";
 
 interface EmptySearchRanking {
   total: HitsOnlySearchResponse["hits"]["total"];
@@ -130,7 +129,7 @@ class ElasticService {
   private async fetchSharedSearchRanking(key: string, request: SearchRequest): Promise<Dated<EmptySearchRanking>> {
     const shared = await unstable_cache(
       () => this.fetchEmptySearchRanking(request),
-      ["emptySearchRanking", emptySearchRankingVersion, key],
+      ["emptySearchRanking", emptySearchRankingShapeVersion, key],
       {revalidate: emptySearchRankingTimes.refreshAfterMs / 1000},
     )();
     return Date.now() - shared.fetchedAt < emptySearchRankingTimes.maxAgeMs ? shared : this.fetchEmptySearchRanking(request);
