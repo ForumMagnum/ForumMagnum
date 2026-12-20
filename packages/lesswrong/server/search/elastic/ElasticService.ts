@@ -10,6 +10,9 @@ import {
 } from "./ElasticQuery";
 import moment from "moment";
 import uniq from "lodash/uniq";
+import isEmpty from "lodash/isEmpty";
+import isUndefined from "lodash/isUndefined";
+import omitBy from "lodash/omitBy";
 import LRU from "lru-cache";
 import { unstable_cache } from "next/cache";
 import stringify from "json-stringify-deterministic";
@@ -51,17 +54,31 @@ interface EmptySearchRanking {
   keys: string[];
 }
 
+interface EmptySearchRankingKey {
+  key: string;
+  shared: boolean;
+}
+
 const emptySearchRankings = new LRU<string, RevalidatingEntry<EmptySearchRanking>>({max: 100});
+const emptySearchRankingsInFlight = new LRU<string, Promise<Dated<EmptySearchRanking>>>({maxAge: 10 * 1000, max: 100});
 const personLookupCache = new LRU<string, Promise<PersonSearch | undefined>>({maxAge: 60 * 1000, max: 1000});
 
 const hitIndexName = (hit: ElasticSearchHit) => hit._index.split("_")[0];
 const hitKey = (hit: ElasticSearchHit) => `${hitIndexName(hit)}:${hit._id}`;
-const emptySearchRankingKey = (collectionNames: string[], {tagIds, tagMatch, authorIds, ...filters}: SearchFilterParams) => stringify({
-  collectionNames: [...collectionNames].sort(),
-  ...filters,
-  ...(tagIds?.length ? {tagIds, tagMatch: tagMatch ?? "any"} : {}),
-  ...(authorIds?.length ? {authorIds} : {}),
-});
+function emptySearchRankingKey(collectionNames: string[], {tagIds, tagMatch, authorIds, events, af, ...otherFilters}: SearchFilterParams): EmptySearchRankingKey {
+  const tags = uniq(tagIds).sort();
+  const authors = uniq(authorIds).sort();
+  const unboundedFilters = omitBy({
+    ...otherFilters,
+    tagIds: tags.length ? tags : undefined,
+    tagMatch: tags.length > 1 ? tagMatch ?? "any" : undefined,
+    authorIds: authors.length ? authors : undefined,
+  }, isUndefined);
+  return {
+    key: stringify({collectionNames: [...collectionNames].sort(), events, af, ...unboundedFilters}),
+    shared: isEmpty(unboundedFilters),
+  };
+}
 const stripIndexPrefix = (indexName: string) => algoliaIndexPrefix ? indexName.replace(new RegExp(algoliaIndexPrefix, "g"), "") : indexName;
 
 class ElasticService {
@@ -115,9 +132,8 @@ class ElasticService {
       preTag: highlightPreTag,
       postTag: highlightPostTag,
     });
-    const shareRanking = !filters.tagIds?.length && !filters.authorIds?.length;
     const result = isEmptyUnifiedQuery(params)
-      ? await this.searchWithCachedRanking(emptySearchRankingKey(collectionNames, filters), request, shareRanking)
+      ? await this.searchWithCachedRanking(emptySearchRankingKey(collectionNames, filters), request)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);
   }
@@ -129,26 +145,24 @@ class ElasticService {
     return resolvePersonSearch(search, candidates.hits.hits.flatMap(hit => hit._source ? [hit._source] : []));
   }
 
-  private async fetchEmptySearchRanking(request: SearchRequest): Promise<Dated<EmptySearchRanking>> {
+  private async rankEmptySearch(request: SearchRequest): Promise<Dated<EmptySearchRanking>> {
     const response = await this.client.completeSearch<ElasticDocument>({...request, from: 0, size: cachedRankingDepth, _source: false, highlight: undefined});
     return {value: {total: response.hits.total, keys: response.hits.hits.map(hitKey)}, fetchedAt: Date.now()};
   }
 
-  private async fetchSharedSearchRanking(key: string, request: SearchRequest): Promise<Dated<EmptySearchRanking>> {
-    const shared = await unstable_cache(
-      () => this.fetchEmptySearchRanking(request),
-      ["emptySearchRanking", emptySearchRankingShapeVersion, key],
-      {revalidate: emptySearchRankingTimes.refreshAfterMs / 1000},
-    )();
-    return Date.now() - shared.fetchedAt < emptySearchRankingTimes.maxAgeMs ? shared : this.fetchEmptySearchRanking(request);
+  private async fetchEmptySearchRanking({key, shared}: EmptySearchRankingKey, request: SearchRequest): Promise<Dated<EmptySearchRanking>> {
+    const rank = () => cachedPromise(emptySearchRankingsInFlight, key, () => this.rankEmptySearch(request));
+    if (!shared) return rank();
+    const ranking = await unstable_cache(rank, ["emptySearchRanking", emptySearchRankingShapeVersion, key], {revalidate: emptySearchRankingTimes.refreshAfterMs / 1000})();
+    return Date.now() - ranking.fetchedAt < emptySearchRankingTimes.maxAgeMs ? ranking : rank();
   }
 
-  private async searchWithCachedRanking(key: string, request: SearchRequest, shareRanking: boolean): Promise<HitsOnlySearchResponse> {
+  private async searchWithCachedRanking(rankingKey: EmptySearchRankingKey, request: SearchRequest): Promise<HitsOnlySearchResponse> {
     const {from = 0, size = 10} = request;
     const {total, keys} = await revalidatingPromise(
       emptySearchRankings,
-      key,
-      () => shareRanking ? this.fetchSharedSearchRanking(key, request) : this.fetchEmptySearchRanking(request),
+      rankingKey.key,
+      () => this.fetchEmptySearchRanking(rankingKey, request),
       emptySearchRankingTimes,
       backgroundTask,
     );
