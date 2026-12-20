@@ -143,7 +143,7 @@ export const styles = defineStyles("MuiButton", theme => ({
   },
   /* Styles applied to the root element if `variant="[contained | fab]"`. */
   contained: {
-    color: theme.dark ? theme.palette.greyAlpha(1.0) : theme.palette.greyAlpha(0.87),
+    color: `light-dark(${theme.palette.greyAlpha(0.87)},${theme.palette.greyAlpha(1.0)})`,
     backgroundColor: theme.palette.grey[300],
     boxShadow: theme.shadows[2],
     '&$focusVisible': {

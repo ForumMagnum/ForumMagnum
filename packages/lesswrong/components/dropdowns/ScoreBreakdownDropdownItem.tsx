@@ -8,11 +8,12 @@ import ForumIcon from '../common/ForumIcon';
 import { PostScoreBreakdownContent, ThreadScoreBreakdownContent } from '../ultraFeed/ScoreBreakdownContent';
 import { useCurrentUser } from '../common/withUser';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('ScoreBreakdownDropdownItem', (theme: ThemeType) => ({
   tooltipWrapper: {
     display: 'block',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },

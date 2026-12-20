@@ -3,9 +3,10 @@ import React, { ReactNode } from 'react';
 import { useLocation } from '../../lib/routeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
-const collapsedStyles = (theme: ThemeType) => ({
-  [theme.breakpoints.up('lg')]: {
+const collapsedStyles = () => ({
+  [breakpoints.up('lg')]: {
     '& .book-container': {
       left: 'calc(var(--book-animation-left-offset, -100px) + var(--collapsed-position))',
     },
@@ -29,7 +30,7 @@ const collapsedStyles = (theme: ThemeType) => ({
 const styles = defineStyles('Book2019Animation', (theme: ThemeType) => ({
   success: {
     '& .parent-container': {
-      ...collapsedStyles(theme)
+      ...collapsedStyles()
     }
   },
   root: {
@@ -63,7 +64,7 @@ const styles = defineStyles('Book2019Animation', (theme: ThemeType) => ({
       transition: 'transform 1s ease'
     },
     '& .parent-container:hover': {
-      ...collapsedStyles(theme)
+      ...collapsedStyles()
     },
     '& .parent-container::after': {
       content: '""',
@@ -79,7 +80,7 @@ const styles = defineStyles('Book2019Animation', (theme: ThemeType) => ({
       transition: 'opacity 1s ease',
       opacity: 0
     },
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       '& .book': {
         'transform': 'rotateY(90deg)'
       },
@@ -103,7 +104,7 @@ const styles = defineStyles('Book2019Animation', (theme: ThemeType) => ({
         minHeight: 375
       }
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       '& .parent-container': {
         paddingLeft: 0,
         paddingTop: 15,
@@ -206,7 +207,7 @@ const styles = defineStyles('Book2019Animation', (theme: ThemeType) => ({
     position: 'relative',
     opacity: 0,
     transition: 'opacity 0.5s ease',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       opacity: 1
     }
   }

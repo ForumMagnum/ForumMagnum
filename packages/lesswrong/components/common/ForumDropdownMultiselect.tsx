@@ -7,6 +7,7 @@ import classNames from 'classnames';
 import { SettingsOption } from '../../lib/collections/posts/dropdownOptions';
 import { MenuItem } from "./Menus";
 import ForumIcon from "./ForumIcon";
+import LWTooltip from "./LWTooltip";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 
@@ -120,19 +121,20 @@ const ForumDropdownMultiselect = ({
       </Button>
       <Menu open={Boolean(anchorEl)} anchorEl={anchorEl} onClose={() => setAnchorEl(null)} placement={menuPlacement} className={classNames(classes.menu, {[classes.menuNoQueryParam]: !queryParam})}>
         {Object.keys(options).map((option) => {
-          const {icon, label} = options[option];
-          const menuItem = <MenuItem
-            key={option}
-            value={option}
-            onClick={() => {
-              setAnchorEl(null);
-              onSelect?.(option);
-            }}
-            className={classes.menuItem}
-          >
-            {icon && <ForumIcon icon={icon} className={classes.optionIcon} />}
-            {label}
-          </MenuItem>
+          const {icon, label, tooltip} = options[option];
+          const menuItem = <LWTooltip key={option} title={tooltip} placement="right" As="div" inlineBlock={false}>
+            <MenuItem
+              value={option}
+              onClick={() => {
+                setAnchorEl(null);
+                onSelect?.(option);
+              }}
+              className={classes.menuItem}
+            >
+              {icon && <ForumIcon icon={icon} className={classes.optionIcon} />}
+              {label}
+            </MenuItem>
+          </LWTooltip>
 
           if (queryParam) {
             return <QueryLink key={option} query={{ [queryParam]: option }} merge>

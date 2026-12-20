@@ -17,24 +17,25 @@ import { SHOW_ALL_BREAKPOINT_VALUE } from './ultraFeedSettingsTypes';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { FeedPostMetaInfo, FeedSpotlightMetaInfo } from './ultraFeedTypes';
 import UsersNameWithModal from './UsersNameWithModal';
+import { breakpoints } from '@/lib/breakpoints';
 
 const SIDE_MARGIN = 150;
 
-const buildFadeMask = (breakpoints: string[]) => {
-  const mask = `linear-gradient(to right, ${breakpoints.join(",")})`;
+const buildFadeMask = (colorStops: string[]) => {
+  const mask = `linear-gradient(to right, ${colorStops.join(",")})`;
   return {mask};
 }
 
-const buildVerticalFadeMask = (breakpoints: string[]) => {
-  const mask = `linear-gradient(to bottom, ${breakpoints.join(",")})`;
+const buildVerticalFadeMask = (colorStops: string[]) => {
+  const mask = `linear-gradient(to bottom, ${colorStops.join(",")})`;
   return {mask};
 }
 
 const generateVerticalFade = (theme: ThemeType, stops: Array<[number, number]>) => {
-  const breakpoints = stops.map(([opacity, position]) => 
+  const colorStops = stops.map(([opacity, position]) => 
     `${theme.palette.inverseGreyAlpha(opacity)} ${position * 100}%`
   );
-  return buildVerticalFadeMask(breakpoints);
+  return buildVerticalFadeMask(colorStops);
 }
 
 const useUltraFeedSpotlightItemStyles = defineStyles(
@@ -52,7 +53,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       '&:hover': {
         boxShadow: theme.palette.boxShadow.sequencesGridItemHover,
       },
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         width: 'auto',
         marginBottom: 0,
         boxShadow: 'none',
@@ -68,7 +69,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       },
     },
     rootWithFooter: {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         paddingBottom: 0,
       },
     },
@@ -76,7 +77,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       position: "relative",
       borderRadius: theme.borderRadius.default,
       overflow: "hidden",
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         overflow: "visible",
         borderRadius: 0,
       },
@@ -87,7 +88,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       position: "relative",
       overflow: "hidden",
       background: theme.palette.panelBackground.default,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         overflow: "visible",
         background: 'transparent',
       },
@@ -105,7 +106,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       paddingLeft: 16,
       paddingRight: 16,
       minHeight: 100,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         padding: 0,
         minHeight: 'auto',
         display: 'flex',
@@ -114,7 +115,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
     },
     contentWithPaddingBottom: {
       paddingBottom: 12,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         paddingBottom: 16,
       },
     },
@@ -126,7 +127,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       marginBottom: 4,
       position: 'relative',
       zIndex: 1,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         maxWidth: '100%',
         gap: '4px',
         position: 'relative',
@@ -151,7 +152,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       },
       fontSize: '1.3rem',
       whiteSpace: 'normal',
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
       },
     },
     metaRow: {
@@ -165,7 +166,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       marginBottom: '12px',
       position: 'relative',
       zIndex: 1,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         columnGap: '8px',
         rowGap: '0px',
         flexWrap: 'wrap',
@@ -209,7 +210,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       width: "100%",
       height: "100%",
       margin: 0,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         position: "relative",
         width: 'auto',
         height: 'auto',
@@ -220,7 +221,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       },
     },
     imageContainerWithAuthor: {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         marginTop: -12,
       },
     },
@@ -232,7 +233,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       right: 0,
       borderTopRightRadius: theme.borderRadius.default,
       borderBottomRightRadius: theme.borderRadius.default,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         position: 'relative',
         width: "100%",
         height: "auto",
@@ -246,7 +247,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       },
     },
     imageVerticalFade: {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         ...generateVerticalFade(theme, [
           [0, 0],
           [0.1, 0.05],
@@ -262,7 +263,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       },
     },
     imageFade: {
-      [theme.breakpoints.up('md')]: {
+      [breakpoints.up('md')]: {
         ...buildFadeMask([
           "transparent 0",
           `${theme.palette.text.alwaysWhite} 80%`,
@@ -271,7 +272,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       },
     },
     imageFadeCustom: {
-      [theme.breakpoints.up('md')]: {
+      [breakpoints.up('md')]: {
         ...buildFadeMask([
           "transparent 0",
           "transparent 30%",
@@ -286,7 +287,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       flexDirection: "column",
       gap: '8px',
       maxWidth: `calc(100% - ${SIDE_MARGIN}px)`,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         maxWidth: '100%',
         position: 'relative',
         marginTop: 12,
@@ -300,7 +301,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       ...descriptionStyles(theme),
       opacity: 0.9,
       position: "relative",
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         fontSize: "1.3rem",
         position: 'static',
       },
@@ -308,7 +309,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
     splashImage: {
       filter: "brightness(1.2)",
       transform: "translateX(13%) scale(1.15)",
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         transform: 'none',
       },
     },
@@ -341,7 +342,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
         opacity: 1,
         color: `${theme.palette.grey[1000]} !important`,
       },
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         marginTop: 12,
         marginBottom: 0,
         marginLeft: -16,

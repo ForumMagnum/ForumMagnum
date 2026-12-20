@@ -1,44 +1,33 @@
-import React from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import SunshineUserMessages from '../SunshineUserMessages';
 import SupermodModeratorActions from './SupermodModeratorActions';
-import { ModerationUserClientInfo } from './ModerationUserIdentityColumn';
-import ModerationUserBioColumn from './ModerationUserBioColumn';
-import ModerationSidebarComposers from './ModerationSidebarComposers';
+import TeamInboxThreadView from './TeamInboxThreadView';
+import { useBalancedSidebarSectionHeights } from './useBalancedSidebarSectionHeights';
+import { FILLS_SPACE_SELECTOR, SHARES_SPACE_SELECTOR } from './ModerationSidebarSection';
 import type { InboxAction } from './inboxReducer';
 import type { ContentItem } from './helpers';
 import type { SelectedSidebarTab } from './sidebarTabs';
+import type { TeamInboxThread } from './teamInboxThreads';
 
 const styles = defineStyles('ModerationSidebar', (theme: ThemeType) => ({
   root: {
     ...theme.typography.commentStyle,
     display: 'flex',
     flexDirection: 'column',
-    overflow: 'auto',
     height: '100%',
+    overflow: 'hidden',
+    // Without another section filling the column, space-sharing sections divide
+    // the free height evenly.
+    [`&:not(:has(${FILLS_SPACE_SELECTOR})) ${SHARES_SPACE_SELECTOR}`]: {
+      flex: '1 1 0',
+    },
   },
   empty: {
     color: theme.palette.grey[600],
     fontSize: 14,
     textAlign: 'center',
     marginTop: 40,
-  },
-  section: {
-    backgroundColor: theme.palette.background.paper,
-    padding: 12,
-    flexShrink: 0,
-    borderBottom: theme.palette.border.normal,
-    '&:empty': {
-      display: 'none',
-    },
-  },
-  bio: {
-    padding: '0 12px 12px',
-  },
-  moderatorActions: {
-    marginTop: 'auto',
-    padding: 12,
-    flexShrink: 0,
-    borderTop: theme.palette.border.normal,
   },
 }));
 
@@ -48,28 +37,49 @@ const ModerationSidebar = ({
   posts,
   comments,
   focusedContent,
+  inboxThreads,
+  inboxOnly,
   sidebarTab,
-  rejectComposerFocusToken,
   setSidebarTab,
   addToUndoQueue,
   dispatch,
+  onContentRejectStart,
 }: {
   user: SunshineUsersList;
   currentUser: UsersCurrent;
   posts: SunshinePostsList[];
   comments: SunshineCommentsList[];
   focusedContent: ContentItem | null;
+  inboxThreads: TeamInboxThread[];
+  inboxOnly: boolean;
   sidebarTab: SelectedSidebarTab;
-  rejectComposerFocusToken: number;
   setSidebarTab: (tab: SelectedSidebarTab) => void;
   addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void;
   dispatch: React.ActionDispatch<[action: InboxAction]>;
+  onContentRejectStart: (content: ContentItem) => void;
 }) => {
   const classes = useStyles(styles);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useBalancedSidebarSectionHeights(rootRef);
+  // Kept by id, because answering a thread re-sorts the user's threads
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+  const selectedInboxThread = inboxThreads.find(({ conversation }) => conversation._id === selectedConversationId) ?? inboxThreads.at(0);
+  const moderatorActionsExpanded = sidebarTab === 'moderatorActions';
+  const otherActionSectionExpanded = sidebarTab === 'reject' || sidebarTab === 'dm';
+  const showCollapsedModeratorActions = !inboxOnly && !otherActionSectionExpanded;
+
+  const handleRejectStart = useCallback((content: ContentItem) => {
+    dispatch({ type: 'ADJUST_USER_REJECTED_CONTENT_COUNT', userId: user._id, delta: 1 });
+    onContentRejectStart(content);
+  }, [dispatch, user._id, onContentRejectStart]);
+
+  const handleRejectFailed = useCallback(() => {
+    dispatch({ type: 'ADJUST_USER_REJECTED_CONTENT_COUNT', userId: user._id, delta: -1 });
+  }, [dispatch, user._id]);
 
   if (!user) {
     return (
-      <div className={classes.root}>
+      <div className={classes.root} ref={rootRef}>
         <div className={classes.empty}>
           Select a user to review
         </div>
@@ -78,30 +88,41 @@ const ModerationSidebar = ({
   }
 
   return (
-    <div className={classes.root}>
-      <div className={classes.section}>
-        <ModerationSidebarComposers
+    <div className={classes.root} ref={rootRef}>
+      {/* TODO: maybe "expand" should actually open a model with the contents, since expanding a conversation inline is kind of annoying with the "no overflow" thing */}
+      <SunshineUserMessages
+        key={user._id}
+        user={user}
+        currentUser={currentUser}
+        posts={posts}
+        comments={comments}
+        focusedContent={focusedContent}
+        sidebarTab={sidebarTab}
+        setSidebarTab={setSidebarTab}
+        onRejectStart={handleRejectStart}
+        onRejectFailed={handleRejectFailed}
+        inboxViewConversationId={inboxOnly ? selectedInboxThread?.conversation._id : undefined}
+      />
+      {selectedInboxThread && (
+        <TeamInboxThreadView
           key={user._id}
-          user={user}
+          threads={inboxThreads}
+          thread={selectedInboxThread}
+          onSelectThread={setSelectedConversationId}
           currentUser={currentUser}
-          posts={posts}
-          comments={comments}
-          focusedContent={focusedContent}
-          sidebarTab={sidebarTab}
-          rejectComposerFocusToken={rejectComposerFocusToken}
-          setSidebarTab={setSidebarTab}
           dispatch={dispatch}
         />
-      </div>
-      <div className={classes.section}>
-        <ModerationUserClientInfo user={user} />
-      </div>
-      <div className={classes.bio}>
-        <ModerationUserBioColumn user={user} />
-      </div>
-      <div className={classes.moderatorActions}>
-        <SupermodModeratorActions user={user} currentUser={currentUser} addToUndoQueue={addToUndoQueue} dispatch={dispatch} />
-      </div>
+      )}
+      <SupermodModeratorActions
+        user={user}
+        currentUser={currentUser}
+        expanded={moderatorActionsExpanded}
+        showCollapsedActions={showCollapsedModeratorActions}
+        inboxThread={selectedInboxThread}
+        onToggle={() => setSidebarTab(moderatorActionsExpanded ? null : 'moderatorActions')}
+        addToUndoQueue={addToUndoQueue}
+        dispatch={dispatch}
+      />
     </div>
   );
 };

@@ -1260,7 +1260,11 @@ function nominatablePostsByVote(terms: PostsViewTerms, _: ApolloClient, context?
 function reviewVoting(terms: PostsViewTerms) {
   return {
     selector: {
-      $or: [{[`tagRelevance.${longformReviewTagId}`]: {$gte: 1}}, {positiveReviewVoteCount: { $gte: getPositiveVoteThreshold(terms.reviewPhase) }}],
+      $or: [
+        {[`tagRelevance.${longformReviewTagId}`]: {$gte: 1}},
+        {positiveReviewVoteCount: { $gte: getPositiveVoteThreshold(terms.reviewPhase) }},
+        ...(terms.reviewPhase === "NOMINATIONS" ? [{reviewCount: { $gte: 1 }}] : []),
+      ],
       _id: { $nin: reviewExcludedPostIds }
     },
     options: {

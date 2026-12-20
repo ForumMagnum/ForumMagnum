@@ -1,5 +1,6 @@
 import React from "react";
 import { markdownClasses } from "@/server/markdownApi/markdownResponse";
+import type { MarkdownPurpose } from "@/server/markdownApi/apiUtil";
 import { MarkdownNode } from "./MarkdownNode";
 import { MarkdownUserLink } from "./MarkdownUserLink";
 import { MarkdownDate } from "./MarkdownDate";
@@ -64,6 +65,7 @@ export function MarkdownPostDetail({
   htmlPathOverride,
   markdownPathOverride,
   commentsMarkdownPathOverride,
+  purpose = "agent",
 }: {
   post: MarkdownPostDetailData
   topComments?: CommentsMarkdownFragment[]
@@ -75,6 +77,7 @@ export function MarkdownPostDetail({
   htmlPathOverride?: string
   markdownPathOverride?: string
   commentsMarkdownPathOverride?: string
+  purpose?: MarkdownPurpose
 }) {
   const isCurated = !!post.curatedDate;
   const frontpageLabel = post.frontpageDate ? "Frontpage" : "Personal Blog";
@@ -126,38 +129,41 @@ export function MarkdownPostDetail({
           : null}
         <li>{frontpageLabel}</li>
         <li>Comments: {post.commentCount ?? 0}</li>
-        <li>
-          Post URL (HTML):{" "}
-          <a href={htmlPath}>{htmlPath}</a>
-        </li>
-        <li>
-          Post URL (Markdown):{" "}
-          <a href={markdownPath}>{markdownPath}</a>
-        </li>
-        <li>
-          Comments URL (Markdown):{" "}
-          <a href={commentsMarkdownPath}>{commentsMarkdownPath}</a>
-        </li>
-        <li>
-          Post URL (Markdown, compact):{" "}
-          <a href={compactPath}>{compactPath}</a>
-        </li>
+        {purpose === "forCopying" && <li><a href={htmlPath}>Permalink</a></li>}
+        {purpose === "agent" && <>
+          <li>
+            Post URL (HTML):{" "}
+            <a href={htmlPath}>{htmlPath}</a>
+          </li>
+          <li>
+            Post URL (Markdown):{" "}
+            <a href={markdownPath}>{markdownPath}</a>
+          </li>
+          <li>
+            Comments URL (Markdown):{" "}
+            <a href={commentsMarkdownPath}>{commentsMarkdownPath}</a>
+          </li>
+          <li>
+            Post URL (Markdown, compact):{" "}
+            <a href={compactPath}>{compactPath}</a>
+          </li>
+        </>}
         {sequence ? (
           <li>
-            Sequence: <a href={`/s/${sequence._id}`}>{sequence.title ?? sequence._id}</a>{" "}
-            (<a href={`/api/sequence/${sequence._id}`}>Markdown</a>)
+            Sequence: <a href={`/s/${sequence._id}`}>{sequence.title ?? sequence._id}</a>
+            {purpose === "agent" && <>{" "}(<a href={`/api/sequence/${sequence._id}`}>Markdown</a>)</>}
           </li>
         ) : null}
         {prevPost && prevHtmlPath && prevMarkdownPath ? (
           <li>
-            Previous in sequence: <a href={prevHtmlPath}>{prevPost.title}</a>{" "}
-            (<a href={prevMarkdownPath}>Markdown</a>)
+            Previous in sequence: <a href={prevHtmlPath}>{prevPost.title}</a>
+            {purpose === "agent" && <>{" "}(<a href={prevMarkdownPath}>Markdown</a>)</>}
           </li>
         ) : null}
         {nextPost && nextHtmlPath && nextMarkdownPath ? (
           <li>
-            Next in sequence: <a href={nextHtmlPath}>{nextPost.title}</a>{" "}
-            (<a href={nextMarkdownPath}>Markdown</a>)
+            Next in sequence: <a href={nextHtmlPath}>{nextPost.title}</a>
+            {purpose === "agent" && <>{" "}(<a href={nextMarkdownPath}>Markdown</a>)</>}
           </li>
         ) : null}
         {compactMode ? <li>Mode: compact</li> : null}
@@ -169,6 +175,7 @@ export function MarkdownPostDetail({
           <MarkdownCommentsList
             comments={topComments}
             includeBodies={false}
+            purpose={purpose}
             markdownRouteBase={`/api/post/${post.slug}/comments`}
             htmlRouteBase={`/posts/${post._id}/${post.slug}/comment`}
           />

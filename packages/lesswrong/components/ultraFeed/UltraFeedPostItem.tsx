@@ -35,6 +35,7 @@ import ForumIcon from "../common/ForumIcon";
 import { RecombeeRecommendationsContextWrapper } from "../recommendations/RecombeeRecommendationsContextWrapper";
 import { useUltraFeedContext } from "./UltraFeedContextProvider";
 import { Link } from "@/lib/reactRouterWrapper";
+import { breakpoints } from "@/lib/breakpoints";
 
 const localPostQuery = gql(`
   query LocalPostQuery($documentId: String!) {
@@ -59,7 +60,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     display: 'flex',
     flexDirection: 'row',
     transition: 'background-color 1.0s ease-out',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: 16,
       paddingLeft: 20,
       paddingRight: 20,
@@ -71,7 +72,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       backgroundColor: theme.palette.ultraFeed.readBackgroundMobile,
       borderTop: theme.palette.border.itemSeparatorBottom,
       borderBottom: theme.palette.border.itemSeparatorBottom,
@@ -102,7 +103,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
       fontSize: 18,
       cursor: "pointer",
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       position: 'absolute',
       right: 16,
       top: 12,
@@ -119,7 +120,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     justifyContent: 'space-between',
     alignItems: 'baseline',
     gap: 16,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginRight: 0,
       position: 'relative',
       flexDirection: 'column',
@@ -132,7 +133,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     alignItems: 'baseline',
     flexGrow: 1,
     minWidth: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: '100%',
       paddingRight: '30px', // To leave space for the absolutely positioned triple-dot menu
     },
@@ -151,7 +152,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     },
     fontSize: '1.6rem',
     whiteSpace: 'normal',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: '100%',
       flexGrow: 1,
       paddingRight: 8,
@@ -168,7 +169,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     flexShrink: 0,
     flexWrap: 'nowrap',
     columnGap: '8px',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexWrap: "nowrap",
       alignItems: "baseline",
       rowGap: "6px",
@@ -187,7 +188,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
   },
   metaDateContainer: {
     order: 3,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       order: 2,
       flexShrink: 0,
     },
@@ -218,7 +219,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     display: 'block',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -226,7 +227,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     order: 1,
     minWidth: 0,
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block',
     },
   },
@@ -249,7 +250,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     alignItems: 'center',
     order: 1,
     gap: '4px',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       order: 3,
       flexShrink: 0,
     },
@@ -257,13 +258,13 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
   desktopTripleDotWrapper: {
     display: 'block',
     order: 4,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
   mobileTripleDotWrapper: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block',
       position: 'absolute',
       right: -10,
@@ -277,7 +278,7 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       opacity: theme.palette.ultraFeed.readOpacity.contentMobile,
     },
   },

@@ -5,13 +5,14 @@ import { defineStyles, useStyles } from '../../components/hooks/useStyles';
 import { useNavigate } from '../../lib/routeUtil';
 import ContentStyles from "../common/ContentStyles";
 import { ContentItemBody } from "../contents/ContentItemBody";
+import { breakpoints } from "@/lib/breakpoints";
 
-const limitImageHeightClass = (theme: ThemeType) => ({
+const limitImageHeightClass = () => ({
   maxHeight: 250,
   objectFit: 'contain',
   display: 'block',
   margin: '0 auto',
-  [theme.breakpoints.down('sm')]: {
+  [breakpoints.down('sm')]: {
     maxHeight: 'none',
   },
 });
@@ -27,20 +28,20 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
       marginLeft: 0,
     },
     '& .read-suffix-desktop': {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         display: 'none',
       },
     },
     '& .read-suffix-mobile': {
       display: 'none',
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         display: 'inline',
       },
     },
   },
   readActionButton: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'inline-block',
       position: 'absolute',
       right: 8,
@@ -60,7 +61,7 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
   },
   fadeOverlay: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block',
       position: 'absolute',
       bottom: 0,
@@ -112,7 +113,7 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
     '& p:last-child': {
       marginBottom: '0 !important',
     },
-    '& img': limitImageHeightClass(theme),
+    '& img': limitImageHeightClass(),
   },
   lineClamp1: {
     WebkitLineClamp: '1 !important',
@@ -139,7 +140,7 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
     WebkitLineClamp: '10 !important',
   },
   levelZero: {
-    '& img': limitImageHeightClass(theme),
+    '& img': limitImageHeightClass(),
   },
 }));
 
@@ -163,8 +164,6 @@ export interface FeedContentBodyProps {
   serifStyle?: boolean;
   /** If true, item has been read - apply style changes and text to "read again" */
   isRead?: boolean;
-  /** If true, only clicking the "(read more)" suffix expands; clicks elsewhere in the content are left alone */
-  expandOnlyFromSuffix?: boolean;
 }
 
 const FeedContentBody = ({
@@ -181,7 +180,6 @@ const FeedContentBody = ({
   resetSignal,
   serifStyle = false,
   isRead = false,
-  expandOnlyFromSuffix = false,
 }: FeedContentBodyProps) => {
 
   const classes = useStyles(styles);
@@ -305,10 +303,6 @@ const FeedContentBody = ({
     if (!wasTruncated || isExpanded || wordCount === undefined) {
       return;
     }
-
-    if (expandOnlyFromSuffix && !target.closest('.read-more-suffix')) {
-      return;
-    }
     
     e.preventDefault();
     
@@ -317,7 +311,7 @@ const FeedContentBody = ({
     } else {
       handleExpand();
     }
-  }, [handleExpand, wasTruncated, isExpanded, wordCount, maxWordCount, continueReadingUrl, navigate, expandOnlyFromSuffix]);
+  }, [handleExpand, wasTruncated, isExpanded, wordCount, maxWordCount, continueReadingUrl, navigate]);
 
   const getLineClampClass = () => {
     if (!applyLineClamp || !clampOverride) return "";
@@ -364,7 +358,7 @@ const FeedContentBody = ({
           <div 
             onClick={handleContentClick}
             className={classNames({
-              [classes.clickableContent]: wasTruncated && !isExpanded && !expandOnlyFromSuffix,
+              [classes.clickableContent]: wasTruncated && !isExpanded,
             })}
           >
             <ContentItemBody

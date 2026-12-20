@@ -7,6 +7,13 @@ export function getSsrInjectedGraphqlLoaderScript() {
   // - We want hooks to be able to "wait for injection" during hydration, and
   //   we want injection to notify those waiters.
   //
+  // - A component can also render on the client before its query result has
+  //   even been sent: if a Suspense boundary is updated while the server is
+  //   still streaming its content, React gives up on hydrating it and renders
+  //   it from scratch. The server announces each query when it starts it
+  //   (`expect`), so that hooks can tell a result is on its way and wait for
+  //   it rather than fetching it a second time.
+  //
   // Also:
   // - Dedupe-store deltas must be applied before query payloads that can
   //   reference them.
@@ -14,6 +21,7 @@ export function getSsrInjectedGraphqlLoaderScript() {
     if (window.__lwSsrGql) return;
 
     const subscribersByKey = new Map();
+    const expectedKeys = new Set();
     function ensureInjectedStore() {
       return (window.__LW_SSR_GQL__ ??= {});
     }
@@ -32,6 +40,12 @@ export function getSsrInjectedGraphqlLoaderScript() {
       get(key) {
         const store = window.__LW_SSR_GQL__;
         return store ? store[key] : undefined;
+      },
+      expect(key) {
+        expectedKeys.add(key);
+      },
+      isExpected(key) {
+        return expectedKeys.has(key);
       },
       subscribe(key, cb) {
         let subs = subscribersByKey.get(key);

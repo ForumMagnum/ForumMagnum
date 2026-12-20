@@ -14,10 +14,7 @@ const styles = defineStyles("TabNavigationSubItem", (theme: ThemeType) => ({
     paddingBottom: 8,
     // padding reflects how large an icon+padding is
     paddingLeft: 16 + iconPadding(theme),
-    color: theme.palette.grey[700],
-    ...(theme.dark && {
-      color: theme.palette.text.bannerAdOverlay,
-    }),
+    color: `light-dark(${theme.palette.grey[700]},${theme.palette.text.bannerAdOverlay})`,
     width:
       TAB_NAVIGATION_MENU_WIDTH - // base width
       (16 + (iconWidth + 16)) - // paddingLeft,
@@ -26,7 +23,7 @@ const styles = defineStyles("TabNavigationSubItem", (theme: ThemeType) => ({
     whiteSpace: "nowrap",
     overflow: "hidden",
     '&:hover': {
-      opacity: 0.6
+      color: theme.palette.grey[900],
     },
     boxSizing: "content-box"
   }

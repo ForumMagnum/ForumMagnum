@@ -1,6 +1,93 @@
 import cheerio from 'cheerio';
 import { cheerioParse, cheerioParseAndMarkOffsets, tokenizeHtml } from './utils/htmlUtil';
 import groupBy from 'lodash/groupBy';
+import keyBy from 'lodash/keyBy';
+import { CommentsViews } from '@/lib/collections/comments/views';
+import { sideCommentAlwaysExcludeKarma, sideCommentCacheVersion, sideCommentFilterMinKarma } from '@/lib/collections/posts/constants';
+import { isNotHostedHere } from '@/lib/collections/posts/helpers';
+import { getDefaultViewSelector } from '@/lib/utils/viewUtils';
+import { captureException } from '@/lib/sentryWrapper';
+import { getPostHeadings, getPostTocSections } from './tableOfContents';
+import { backgroundTask } from './utils/backgroundTask';
+
+export async function getPostPageContent(post: DbPost, args: {version?: string}, context: ResolverContext) {
+  const headings = await getPostHeadings(post, args, context);
+  if (!headings) return null;
+  if (!headings.sections) return {html: headings.html, sections: []};
+
+  const [sections, sideComments] = await Promise.all([
+    getPostTocSections(post, headings.sections, context),
+    !args.version && headings.html
+      ? getPostSideComments(post, context, headings.html).catch(error => {
+          captureException(error);
+          return null;
+        })
+      : null,
+  ]);
+  return {sections, ...(sideComments ?? {html: headings.html})};
+}
+
+export async function getPostSideComments(post: DbPost, context: ResolverContext, htmlWithAnchors?: string) {
+  if (isNotHostedHere(post)) return null;
+
+  const cache = await context.SideCommentCaches.findOne({
+    postId: post._id,
+    version: sideCommentCacheVersion,
+  });
+  const cacheIsValid = cache
+    && (!post.lastCommentedAt || cache.createdAt > post.lastCommentedAt)
+    && (!post.modifiedAt || cache.createdAt > post.modifiedAt);
+
+  type CommentForSideComments = Pick<DbComment, "_id" | "userId" | "baseScore"> & Partial<Pick<DbComment, "contents">>;
+  const comments: CommentForSideComments[] = await context.Comments.find({
+    ...await getDefaultViewSelector(CommentsViews, context),
+    postId: post._id,
+    ...(cacheIsValid && { _id: { $in: Object.values(cache.commentsByBlock).flat() } }),
+  }, {}, {
+    userId: 1,
+    baseScore: 1,
+    contents: cacheIsValid ? 0 : 1,
+  }).fetch();
+
+  let html: string;
+  let matches: Record<string, string[]>;
+  if (cacheIsValid) {
+    html = cache.annotatedHtml;
+    matches = cache.commentsByBlock;
+  } else {
+    if (htmlWithAnchors === undefined) {
+      const headings = await getPostHeadings(post, {}, context);
+      if (!headings?.sections) return null;
+      htmlWithAnchors = headings.html;
+    }
+    const result = matchSideComments({
+      html: htmlWithAnchors,
+      comments: comments.map(comment => ({_id: comment._id, html: comment.contents?.html ?? ""})),
+    });
+    html = result.html;
+    matches = result.sideCommentsByBlock;
+    backgroundTask(context.repos.sideComments.saveSideCommentCache(post._id, html, matches));
+  }
+
+  const authors = new Set([post.userId, ...post.coauthorUserIds]);
+  const commentsById = keyBy(comments, "_id");
+  const commentsByBlock: Record<string, string[]> = {};
+  const highKarmaCommentsByBlock: Record<string, string[]> = {};
+  for (const [blockId, ids] of Object.entries(matches)) {
+    for (const id of ids) {
+      const comment = commentsById[id];
+      if (!comment) continue;
+      const byAuthor = authors.has(comment.userId);
+      if (byAuthor || comment.baseScore > sideCommentAlwaysExcludeKarma) {
+        (commentsByBlock[blockId] ??= []).push(id);
+      }
+      if (byAuthor || comment.baseScore >= sideCommentFilterMinKarma) {
+        (highKarmaCommentsByBlock[blockId] ??= []).push(id);
+      }
+    }
+  }
+  return {html, commentsByBlock, highKarmaCommentsByBlock};
+}
 
 export interface QuoteShardSettings {
   minLength: number

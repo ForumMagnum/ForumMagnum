@@ -3,7 +3,7 @@ import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { userCanDo } from '../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../common/withUser';
-import { legacyBreakpoints } from '../../lib/utils/theme';
+import { breakpoints } from '@/lib/breakpoints';
 import AddIcon from '@/lib/vendor/@material-ui/icons/src/Add';
 import { reviewIsActive, REVIEW_YEAR } from '../../lib/reviewUtils';
 import SingleColumnSection from "../common/SingleColumnSection";
@@ -19,7 +19,7 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("AlignmentForumHome", (theme: ThemeType) => ({
   frontpageSequencesGridList: {
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       marginTop: 40,
     }
   }

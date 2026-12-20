@@ -5,6 +5,8 @@ import { getCollection } from "../collections/allCollections";
 import groupBy from 'lodash/groupBy';
 import sortBy from 'lodash/sortBy';
 import last from 'lodash/last';
+import { createAdminContext } from '../vulcan-lib/createContexts';
+import { getStoredOriginalContentsForRevision, originalContentsAreEqual } from '@/lib/collections/revisions/helpers';
 
 // Check that the denormalized contents field of objects with make_editable match
 // the newest revision in the revisions table. This is important because we're
@@ -30,6 +32,9 @@ export const validateMakeEditableDenormalization = async () => {
       await forEachDocumentBatchInCollection({
         collection: collection, batchSize: 100,
         callback: async (documents: Array<any>) => {
+          // A new context for each batch, so that its loaders don't accumulate
+          // the contents of every revision
+          const context = createAdminContext();
           const documentIds = documents.map(d=>d._id);
           const revs = await Revisions.find({
             documentId: {$in: documentIds},
@@ -48,9 +53,16 @@ export const validateMakeEditableDenormalization = async () => {
             }
             const latestRev: DbRevision|undefined = last(sortBy(revsByDocument[doc._id], r=>r.version));
             
+            // Only documents written before RevisionOriginalContents have a
+            // copy of the contents (see dropOriginalContentsFromRevs)
             const denormalizedContents = doc[editableField].originalContents;
-            const revContents = latestRev?.originalContents;
-            if (JSON.stringify(denormalizedContents) !== JSON.stringify(revContents)) {
+            if (!denormalizedContents) {
+              continue;
+            }
+            const revContents = latestRev
+              ? await getStoredOriginalContentsForRevision(latestRev, context)
+              : null;
+            if (!originalContentsAreEqual(denormalizedContents, revContents)) {
               recordError(`Document ${doc._id} denormalized contents don't match latest rev contents`);
             }
           }

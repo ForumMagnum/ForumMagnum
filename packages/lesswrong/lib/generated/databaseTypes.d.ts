@@ -29,6 +29,16 @@ interface DbAiDigestIssue extends DbObject {
   trigger: "adminSample" | "userPreview" | "scheduled"
 }
 
+type AiDigestItemClicksCollection = PgCollection<"AiDigestItemClicks">;
+
+interface DbAiDigestItemClick extends DbObject {
+  __collectionName?: "AiDigestItemClicks"
+  createdAt: Date
+  issueId: string
+  itemIndex: number
+  sectionKind: AiDigestSectionKind
+}
+
 type AiDigestSchedulesCollection = PgCollection<"AiDigestSchedules">;
 
 interface DbAiDigestSchedule extends DbObject {
@@ -618,7 +628,7 @@ interface DbLlmRunTranscriptEntry extends DbObject {
   title: string | null
   toolCallId: string | null
   toolName: string | null
-  type: "reasoning" | "text" | "toolCall" | "toolResult" | "toolError" | "source" | "resultLink"
+  type: "image" | "reasoning" | "text" | "toolCall" | "toolResult" | "toolError" | "source" | "resultLink"
   url: string | null
 }
 
@@ -803,6 +813,115 @@ interface DbMultiDocument extends DbObject {
   title: string | null
   userId: string
   voteCount: number
+}
+
+type NarrationEpisodeChaptersCollection = PgCollection<"NarrationEpisodeChapters">;
+
+interface DbNarrationEpisodeChapter extends DbObject {
+  __collectionName?: "NarrationEpisodeChapters"
+  createdAt: Date
+  narrationEpisodeId: string
+  startMs: number
+  title: string
+}
+
+type NarrationEpisodeLegacyGuidsCollection = PgCollection<"NarrationEpisodeLegacyGuids">;
+
+interface DbNarrationEpisodeLegacyGuid extends DbObject {
+  __collectionName?: "NarrationEpisodeLegacyGuids"
+  createdAt: Date
+  guid: string
+  postId: string
+  source: "type3" | "buzzsprout"
+}
+
+type NarrationEpisodesCollection = PgCollection<"NarrationEpisodes">;
+
+interface DbNarrationEpisode extends DbObject {
+  __collectionName?: "NarrationEpisodes"
+  audioUrl: string | null
+  byteLength: number | null
+  createdAt: Date
+  durationMs: number | null
+  excerpt: string | null
+  narrationScriptId: string | null
+  postId: string
+  type3EpisodeGuid: string | null
+}
+
+type NarrationImageDescriptionsCollection = PgCollection<"NarrationImageDescriptions">;
+
+interface DbNarrationImageDescription extends DbObject {
+  __collectionName?: "NarrationImageDescriptions"
+  createdAt: Date
+  imageUrl: string
+  kind: string
+  promptVersion: number
+  reading: string
+}
+
+type NarrationRecordingAlignmentsCollection = PgCollection<"NarrationRecordingAlignments">;
+
+interface DbNarrationRecordingAlignment extends DbObject {
+  __collectionName?: "NarrationRecordingAlignments"
+  createdAt: Date
+  narrationRecordingId: string
+  narrationScriptId: string
+  timingsUrl: string | null
+}
+
+type NarrationRecordingsCollection = PgCollection<"NarrationRecordings">;
+
+interface DbNarrationRecording extends DbObject {
+  __collectionName?: "NarrationRecordings"
+  audioUrl: string
+  createdAt: Date
+  durationMs: number
+  postId: string
+  sourceUrl: string
+}
+
+type NarrationScriptsCollection = PgCollection<"NarrationScripts">;
+
+interface DbNarrationScript extends DbObject {
+  __collectionName?: "NarrationScripts"
+  createdAt: Date
+  introduction: string
+  preprocessorVersion: number
+  revisionId: string
+  scriptUrl: string | null
+}
+
+type NarrationSegmentAudiosCollection = PgCollection<"NarrationSegmentAudios">;
+
+interface DbNarrationSegmentAudio extends DbObject {
+  __collectionName?: "NarrationSegmentAudios"
+  audioUrl: string | null
+  billedCharacters: number | null
+  createdAt: Date
+  durationMs: number | null
+  elevenLabsRequestId: string | null
+  modelId: string
+  narrationSegmentId: string
+  similarityBoost: number
+  speed: number
+  stability: number
+  style: number
+  timingsUrl: string | null
+  userId: string | null
+  voiceId: string
+}
+
+type NarrationSegmentsCollection = PgCollection<"NarrationSegments">;
+
+interface DbNarrationSegment extends DbObject {
+  __collectionName?: "NarrationSegments"
+  characterCount: number
+  createdAt: Date
+  endBlockIndex: number
+  narrationScriptId: string
+  segmentIndex: number
+  startBlockIndex: number
 }
 
 type NotificationsCollection = PgCollection<"Notifications">;
@@ -1394,6 +1513,14 @@ interface DbReviewWinner extends DbObject {
   reviewYear: number
 }
 
+type RevisionOriginalContentsCollection = PgCollection<"RevisionOriginalContents">;
+
+interface DbRevisionOriginalContent extends DbObject {
+  __collectionName?: "RevisionOriginalContents"
+  createdAt: Date
+  originalContents: any
+}
+
 type RevisionsCollection = PgCollection<"Revisions">;
 
 interface DbRevision extends DbObject {
@@ -1415,11 +1542,7 @@ interface DbRevision extends DbObject {
   googleDocMetadata: any | null
   html: string | null
   legacyData: any | null
-  originalContents: {
-    type: string,
-    data: string,
-    yjsState: string | null,
-  } | null
+  originalContentsId: string | null
   score: number
   skipAttributions: boolean
   updateType: "initial" | "patch" | "minor" | "major" | null
@@ -1813,6 +1936,7 @@ interface DbUser extends DbObject {
   coauthoredPostCount: number
   collapseModerationGuidelines: boolean | null
   commentCount: number
+  commentNotificationFilter: string | null
   commentSorting: string | null
   commentingOnOtherUsersDisabled: boolean | null
   conversationsDisabled: boolean | null
@@ -1850,6 +1974,7 @@ interface DbUser extends DbObject {
   hiddenPostsMetadata: Array<PostMetadataInput!>
   hideAFNonMemberInitialWarning: boolean
   hideActiveDialogueUsers: boolean
+  hideCommentNotificationFilterSuggestion: boolean
   hideCommunitySection: boolean
   hideDialogueFacilitation: boolean
   hideElicitPredictions: boolean
@@ -1876,6 +2001,7 @@ interface DbUser extends DbObject {
   htmlMapMarkerText: string | null
   isAdmin: boolean
   jobTitle: string | null
+  justifiedText: boolean
   karma: number
   karmaChangeBatchStart: Date | null
   karmaChangeLastOpened: Date | null
@@ -1904,6 +2030,8 @@ interface DbUser extends DbObject {
   moderationStyle: string | null
   moderatorAssistance: boolean | null
   mongoLocation: any | null
+  narrationNamePronunciation: string
+  narrationVoiceId: string | null
   nearbyEventsNotifications: boolean
   nearbyEventsNotificationsLocation: any | null
   nearbyEventsNotificationsMongoLocation: any | null
@@ -2435,6 +2563,7 @@ interface DbYjsDocument extends DbObject {
 interface CollectionsByName {
   AiDigestIssueGenerations: AiDigestIssueGenerationsCollection
   AiDigestIssues: AiDigestIssuesCollection
+  AiDigestItemClicks: AiDigestItemClicksCollection
   AiDigestSchedules: AiDigestSchedulesCollection
   ArbitalCaches: ArbitalCachesCollection
   ArbitalTagContentRels: ArbitalTagContentRelsCollection
@@ -2482,6 +2611,15 @@ interface CollectionsByName {
   ModerationTemplates: ModerationTemplatesCollection
   ModeratorActions: ModeratorActionsCollection
   MultiDocuments: MultiDocumentsCollection
+  NarrationEpisodeChapters: NarrationEpisodeChaptersCollection
+  NarrationEpisodeLegacyGuids: NarrationEpisodeLegacyGuidsCollection
+  NarrationEpisodes: NarrationEpisodesCollection
+  NarrationImageDescriptions: NarrationImageDescriptionsCollection
+  NarrationRecordingAlignments: NarrationRecordingAlignmentsCollection
+  NarrationRecordings: NarrationRecordingsCollection
+  NarrationScripts: NarrationScriptsCollection
+  NarrationSegmentAudios: NarrationSegmentAudiosCollection
+  NarrationSegments: NarrationSegmentsCollection
   Notifications: NotificationsCollection
   OAuthAccessTokens: OAuthAccessTokensCollection
   OAuthAuthorizationCodes: OAuthAuthorizationCodesCollection
@@ -2512,6 +2650,7 @@ interface CollectionsByName {
   ReviewVotes: ReviewVotesCollection
   ReviewWinnerArts: ReviewWinnerArtsCollection
   ReviewWinners: ReviewWinnersCollection
+  RevisionOriginalContents: RevisionOriginalContentsCollection
   Revisions: RevisionsCollection
   SandboxBaselineSnapshots: SandboxBaselineSnapshotsCollection
   Sequences: SequencesCollection
@@ -2539,6 +2678,7 @@ interface CollectionsByName {
 interface ObjectsByCollectionName {
   AiDigestIssueGenerations: DbAiDigestIssueGeneration
   AiDigestIssues: DbAiDigestIssue
+  AiDigestItemClicks: DbAiDigestItemClick
   AiDigestSchedules: DbAiDigestSchedule
   ArbitalCaches: DbArbitalCaches
   ArbitalTagContentRels: DbArbitalTagContentRel
@@ -2586,6 +2726,15 @@ interface ObjectsByCollectionName {
   ModerationTemplates: DbModerationTemplate
   ModeratorActions: DbModeratorAction
   MultiDocuments: DbMultiDocument
+  NarrationEpisodeChapters: DbNarrationEpisodeChapter
+  NarrationEpisodeLegacyGuids: DbNarrationEpisodeLegacyGuid
+  NarrationEpisodes: DbNarrationEpisode
+  NarrationImageDescriptions: DbNarrationImageDescription
+  NarrationRecordingAlignments: DbNarrationRecordingAlignment
+  NarrationRecordings: DbNarrationRecording
+  NarrationScripts: DbNarrationScript
+  NarrationSegmentAudios: DbNarrationSegmentAudio
+  NarrationSegments: DbNarrationSegment
   Notifications: DbNotification
   OAuthAccessTokens: DbOAuthAccessToken
   OAuthAuthorizationCodes: DbOAuthAuthorizationCode
@@ -2616,6 +2765,7 @@ interface ObjectsByCollectionName {
   ReviewVotes: DbReviewVote
   ReviewWinnerArts: DbReviewWinnerArt
   ReviewWinners: DbReviewWinner
+  RevisionOriginalContents: DbRevisionOriginalContent
   Revisions: DbRevision
   SandboxBaselineSnapshots: DbSandboxBaselineSnapshot
   Sequences: DbSequence
@@ -2643,6 +2793,7 @@ interface ObjectsByCollectionName {
 interface ObjectsByTypeName {
   AiDigestIssueGeneration: DbAiDigestIssueGeneration
   AiDigestIssue: DbAiDigestIssue
+  AiDigestItemClick: DbAiDigestItemClick
   AiDigestSchedule: DbAiDigestSchedule
   ArbitalCaches: DbArbitalCaches
   ArbitalTagContentRel: DbArbitalTagContentRel
@@ -2690,6 +2841,15 @@ interface ObjectsByTypeName {
   ModerationTemplate: DbModerationTemplate
   ModeratorAction: DbModeratorAction
   MultiDocument: DbMultiDocument
+  NarrationEpisodeChapter: DbNarrationEpisodeChapter
+  NarrationEpisodeLegacyGuid: DbNarrationEpisodeLegacyGuid
+  NarrationEpisode: DbNarrationEpisode
+  NarrationImageDescription: DbNarrationImageDescription
+  NarrationRecordingAlignment: DbNarrationRecordingAlignment
+  NarrationRecording: DbNarrationRecording
+  NarrationScript: DbNarrationScript
+  NarrationSegmentAudio: DbNarrationSegmentAudio
+  NarrationSegment: DbNarrationSegment
   Notification: DbNotification
   OAuthAccessToken: DbOAuthAccessToken
   OAuthAuthorizationCode: DbOAuthAuthorizationCode
@@ -2720,6 +2880,7 @@ interface ObjectsByTypeName {
   ReviewVote: DbReviewVote
   ReviewWinnerArt: DbReviewWinnerArt
   ReviewWinner: DbReviewWinner
+  RevisionOriginalContent: DbRevisionOriginalContent
   Revision: DbRevision
   SandboxBaselineSnapshot: DbSandboxBaselineSnapshot
   Sequence: DbSequence

@@ -15,6 +15,7 @@ import Loading from "../vulcan-core/Loading";
 import EmailPreview from "./EmailPreview";
 import ErrorAccessDenied from '../common/ErrorAccessDenied';
 import PostsSearchAutoComplete from '../search/PostsSearchAutoComplete';
+import { EmailPreviewQuery } from './EmailPreviewQuery';
 
 const SendEmailPreviewToSelfMutation = gql(`
   mutation SendEmailPreviewToSelf($input: AdminSendTestEmailInput!) {
@@ -69,11 +70,7 @@ const NotificationEmailPreviewPage = () => {
   const navigate = useNavigate();
   const notificationIds = parseIds(query?.notificationIds);
   const postId = query?.postId;
-  const { data, loading } = useQuery(gql(`
-      query EmailPreviewQuery($notificationIds: [String], $postId: String) {
-        EmailPreview(notificationIds: $notificationIds, postId: $postId) { to subject html text }
-      }
-  `), {
+  const { data, loading } = useQuery(EmailPreviewQuery, {
     variables: {notificationIds, postId},
     ssr: false
   });

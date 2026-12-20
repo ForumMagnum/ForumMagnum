@@ -16,6 +16,7 @@ import AnalyticsDisclaimers from "./AnalyticsDisclaimers";
 import { defineStyles } from "../hooks/defineStyles";
 import { useStyles } from "../hooks/useStyles";
 import { useCurrentTime } from "@/lib/utils/timeUtil";
+import { breakpoints } from "@/lib/breakpoints";
 
 const CONTROLS_BREAKPOINT = 650;
 
@@ -49,7 +50,7 @@ export const styles = defineStyles("AnalyticsGraph", (theme: ThemeType) => ({
     fontWeight: 500,
     // stick to bottom
     alignSelf: "flex-end",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       alignSelf: "flex-start",
       marginBottom: 'auto',
     }

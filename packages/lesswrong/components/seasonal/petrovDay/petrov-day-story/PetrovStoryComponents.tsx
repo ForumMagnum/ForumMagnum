@@ -1,13 +1,14 @@
 import React, { useContext } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PetrovStoryComponents", (theme: ThemeType) => ({
   storySectionDivider: {
     marginTop: 200,
     marginBottom: 200,
     marginRight: 80,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 100,
       marginBottom: 100,
       marginRight: 0,
@@ -23,10 +24,10 @@ const styles = defineStyles("PetrovStoryComponents", (theme: ThemeType) => ({
   },
   storySectionDividerPage: {
     marginRight: 260,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       marginRight: 130,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginRight: 0,
     },
   },

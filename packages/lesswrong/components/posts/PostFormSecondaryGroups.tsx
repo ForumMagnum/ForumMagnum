@@ -23,6 +23,7 @@ import { commentBodyStyles } from "@/themes/stylePiping";
 import LWTooltip from "../common/LWTooltip";
 import { userCanCommentLock } from "@/lib/collections/users/helpers";
 import { TypedReactFormApi } from "../tanstack-form-components/BaseAppForm";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
   root: {
@@ -34,7 +35,7 @@ const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
     flexWrap: "wrap",
     width: "100%",
     gap: 4,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       gap: 4,
     },
   },
@@ -47,7 +48,7 @@ const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
     flexGrow: 1,
     textAlign: "center",
     border: theme.palette.border.grey300,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: 6,
     },
     borderRadius: 2,
@@ -72,7 +73,7 @@ const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
     width: "100%",
     ...commentBodyStyles(theme),
     marginTop: 4,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 4,
     },
   },

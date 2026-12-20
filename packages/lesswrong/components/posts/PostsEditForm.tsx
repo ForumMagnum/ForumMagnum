@@ -28,6 +28,7 @@ import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import { usePathname } from 'next/navigation';
 import { SideItemsContainer, SideItemsSidebar } from '../contents/SideItems';
 import { CENTRAL_COLUMN_WIDTH, RIGHT_COLUMN_WIDTH_WITH_SIDENOTES, RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES, RIGHT_COLUMN_WIDTH_XS, sidenotesHiddenBreakpoint } from './PostsPage/constants';
+import { breakpoints } from '@/lib/breakpoints';
 
 const UsersCurrentPostRateLimitQuery = gql(`
   query PostsEditFormUser($documentId: String, $eventForm: Boolean) {
@@ -53,20 +54,20 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
     maxWidth: CENTRAL_COLUMN_WIDTH,
     margin: "0 auto",
 
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
     },
 
     "& .vulcan-form .input-draft, & .vulcan-form .input-frontpage": {
       margin: 0,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width:125,
       },
 
       "& .checkbox": {
         width: 150,
         margin: "0 0 6px 0",
-        [theme.breakpoints.down('xs')]: {
+        [breakpoints.down('xs')]: {
           width: 150,
         }
       }
@@ -81,7 +82,7 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
     "& .vulcan-form .input-draft": {
       right:115,
       width:125,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         bottom: 50,
         right: 0,
         width: 100,
@@ -95,7 +96,7 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
     "& .vulcan-form .input-frontpage": {
       right: 255,
       width: 150,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         bottom: 50,
         right: 150,
         width: 100,
@@ -128,9 +129,9 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
   },
   reserveSpaceForSidenotes: {
     width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    [sidenotesHiddenBreakpoint(theme)]: {
+    [sidenotesHiddenBreakpoint]: {
       width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width: RIGHT_COLUMN_WIDTH_XS,
       },
     },
@@ -139,7 +140,7 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
     color:  theme.palette.secondary.main
   },
   modNote: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 20,
     },
     paddingLeft: 20,

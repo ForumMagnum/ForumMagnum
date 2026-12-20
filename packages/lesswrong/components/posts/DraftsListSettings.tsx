@@ -11,6 +11,7 @@ import MetaInfo from "../common/MetaInfo";
 import SettingsColumn from "../common/SettingsColumn";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('DraftsListSettings', (theme: ThemeType) => ({
   root: {
@@ -32,7 +33,7 @@ const styles = defineStyles('DraftsListSettings', (theme: ThemeType) => ({
   checkboxGroup: {
     display: "flex",
     alignItems: "center",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginBottom: 16,
       flex: `1 0 100%`,
       order: 0

@@ -25,6 +25,7 @@ import DashboardGroupsTab from './DashboardGroupsTab';
 import { hasEventsSetting } from '@/lib/instanceSettings';
 import { defineStyles, useStyles } from '../../hooks/useStyles';
 import classNames from 'classnames';
+import { breakpoints } from '@/lib/breakpoints';
 
 const TargetUserBySlugQuery = gql(`
   query UsersAccountTargetUser($slug: String!) {
@@ -40,7 +41,7 @@ const styles = defineStyles('UsersAccount', (theme: ThemeType) => ({
     maxWidth: 960,
     margin: 'auto',
     marginBottom: 100,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
       paddingLeft: 16,
       paddingRight: 16,
@@ -49,7 +50,7 @@ const styles = defineStyles('UsersAccount', (theme: ThemeType) => ({
   header: {
     paddingTop: 48,
     paddingBottom: 32,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 28,
       paddingBottom: 20,
     },
@@ -75,7 +76,7 @@ const styles = defineStyles('UsersAccount', (theme: ThemeType) => ({
   layout: {
     display: 'flex',
     gap: 40,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: 'column',
       gap: 16,
     },

@@ -2,21 +2,10 @@
 import React, { useEffect } from 'react';
 import { useCurrentUser } from '../common/withUser';
 import { useNavigate } from '../../lib/routeUtil';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import LoginForm from "./LoginForm";
+import CenteredLoginForm from "./CenteredLoginForm";
 import { sanitizeLoginReturnTo } from '@/lib/auth/loginNotices';
 
-const styles = defineStyles("LoginPage", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "flex-start",
-    height: "100vh",
-  },
-}));
-
 const LoginPage = ({ returnTo }: { returnTo?: string }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const navigate = useNavigate();
 
@@ -37,9 +26,7 @@ const LoginPage = ({ returnTo }: { returnTo?: string }) => {
     // `componentWillMount`.
     return <div />;
   } else {
-    return <div className={classes.root}>
-      <LoginForm returnTo={returnTo} />
-    </div>;
+    return <CenteredLoginForm returnTo={returnTo} />;
   }
 }
 

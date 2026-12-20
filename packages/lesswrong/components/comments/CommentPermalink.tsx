@@ -11,7 +11,10 @@ import CommentOnPostWithReplies from "./CommentOnPostWithReplies";
 import CommentWithReplies from "./CommentWithReplies";
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
-import { useCurrentUserId } from '../common/withUser';
+import { useCurrentUserId, useFilteredCurrentUser } from '../common/withUser';
+import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
+import { breakpoints } from '@/lib/breakpoints';
+import { NarrationCommentPlaceContext, usePublishedPermalinkNarrationComments } from '../narration/narrationComments';
 
 const CommentWithRepliesFragmentQuery = gql(`
   query CommentPermalink($documentId: String) {
@@ -37,7 +40,7 @@ const styles = defineStyles("CommentPermalink", (theme: ThemeType) => ({
     color: theme.palette.grey[600],
     marginBottom: 16,
     marginLeft: 10,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       marginTop: 16
     }
   },
@@ -60,12 +63,14 @@ const CommentPermalink = ({
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUserId = useCurrentUserId();
+  const currentUserIsAdminOrMod = useFilteredCurrentUser(userIsAdminOrMod);
   const hasInContextComments = commentPermalinkStyleSetting.get(forumType) === 'in-context'
 
   const { data, loading, error, refetch } = useQuery(CommentWithRepliesFragmentQuery, {
     variables: { documentId: documentId },
   });
   const comment = data?.comment?.result;
+  usePublishedPermalinkNarrationComments(comment);
 
   if (silentLoading && !comment) return null;
 
@@ -81,7 +86,7 @@ const CommentPermalink = ({
   const isOwnUnreviewedComment = hiddenPendingReview && currentUserId === comment.userId;
 
   // if the site is currently hiding comments by unreviewed authors, check if we need to hide this comment
-  if (hiddenPendingReview && !isOwnUnreviewedComment) return <div className={classes.root}>
+  if (hiddenPendingReview && !isOwnUnreviewedComment && !currentUserIsAdminOrMod) return <div className={classes.root}>
     <div className={classes.permalinkLabel}>
       Comment Permalink 
       <p>Error: Sorry, this comment is hidden</p>
@@ -115,21 +120,23 @@ const CommentPermalink = ({
     <div className={classes.root}>
       <div className={classes.permalinkLabel}>Comment Permalink</div>
       <div>
-        {post ? (
-          <CommentOnPostWithReplies
-            key={comment._id}
-            post={post}
-            comment={comment}
-            commentNodeProps={commentNodeProps}
-          />
-        ) : (
-          <CommentWithReplies
-            key={comment._id}
-            comment={comment}
-            commentNodeProps={commentNodeProps}
-            initialMaxChildren={5}
-          />
-        )}
+        <NarrationCommentPlaceContext value="permalinkWidget">
+          {post ? (
+            <CommentOnPostWithReplies
+              key={comment._id}
+              post={post}
+              comment={comment}
+              commentNodeProps={commentNodeProps}
+            />
+          ) : (
+            <CommentWithReplies
+              key={comment._id}
+              comment={comment}
+              commentNodeProps={commentNodeProps}
+              initialMaxChildren={5}
+            />
+          )}
+        </NarrationCommentPlaceContext>
         <div className={classes.seeInContext}>
           <a href={`#${documentId}`} onClick={(e) => {
             if (!hasInContextComments) return;

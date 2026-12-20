@@ -1,8 +1,7 @@
 import type { JssStyles } from "@/lib/jssStyles";
 import { miscStyles } from "./miscStyles";
-
-export const maxSmallish = "@media screen and (max-width: 715px)";
-export const maxTiny = "@media screen and (max-width: 400px)";
+import { getTailwindPaletteVariables } from "../tailwindTheme";
+import { breakpoints } from "@/lib/breakpoints";
 
 export const commentsNodeRootMarginBottom = 17
 
@@ -140,10 +139,10 @@ const commentsStyle = (theme: ThemeType) => ({
   ".comments-node-root": {
     marginBottom: commentsNodeRootMarginBottom,
   
-    [maxSmallish]: {
+    [breakpoints.down('smallish')]: {
       marginBottom: 10,
     },
-    [maxTiny]: {
+    [breakpoints.down('tiny')]: {
       marginBottom: 8,
       paddingTop: 5,
     },
@@ -152,7 +151,7 @@ const commentsStyle = (theme: ThemeType) => ({
     backdropFilter: theme.palette.filters.bannerAdBlurHeavy,
   },
   ".comments-node .comments-node": {
-    [maxTiny]: {
+    [breakpoints.down('tiny')]: {
       marginLeft: 5,
       marginBottom: 5,
     }
@@ -378,6 +377,7 @@ const audioPlayerStyles = (theme: ThemeType) => ({
 })
 
 export const globalStyles = (theme: ThemeType) => ({
+  ":root": getTailwindPaletteVariables(theme),
   ...clearStyle(theme),
   ...globalStyle(theme),
   ...commentsStyle(theme),

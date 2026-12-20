@@ -13,6 +13,7 @@ import CommentBottomCaveats from "../comments/CommentsItem/CommentBottomCaveats"
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) => ({
   root: {
@@ -37,7 +38,7 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
     "& svg": {
       height: 16,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none',
     },
   },
@@ -61,6 +62,7 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
   hoverOver: {
     width: 400,
     background: theme.palette.panelBackground.bannerAdTranslucentDeep,
+    boxShadow: theme.palette.boxShadow.lwCard,
   },
   commentCountText: {
     fontSize: 13,
@@ -76,7 +78,7 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
   commenters: {
     color: theme.palette.grey[500],
     marginBottom: 2,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none",
     }
   },
@@ -176,7 +178,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
           comment={quickTake}
           treeOptions={{
             post: quickTake.post || undefined,
-            showCollapseButtons: true,
+            hideActionsMenu: true,
             hideReply: true,
             forceSingleLine: false,
             forceNotSingleLine: true,

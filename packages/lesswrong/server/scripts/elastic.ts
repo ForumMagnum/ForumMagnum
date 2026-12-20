@@ -28,3 +28,19 @@ export function deleteIndexByName(indexName: string) {
 export function deleteOrphanedIndexes() {
   return new ElasticExporter().deleteOrphanedIndexes();
 }
+
+export function recreateIndex(collectionName: SearchIndexCollectionName) {
+  return new ElasticExporter().recreateIndex(collectionName);
+}
+
+export function buildIndex(collectionName: SearchIndexCollectionName) {
+  return new ElasticExporter().buildIndex(collectionName);
+}
+
+export function switchIndex(collectionName: SearchIndexCollectionName, indexName: string, since?: string) {
+  return new ElasticExporter().switchIndex(collectionName, indexName, since);
+}
+
+export function copyWrittenDocuments(collectionName: SearchIndexCollectionName, fromIndexName: string, toIndexName: string, since: string) {
+  return new ElasticExporter().copyWrittenDocuments(collectionName, fromIndexName, toIndexName, since);
+}

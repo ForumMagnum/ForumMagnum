@@ -21,6 +21,7 @@ import { Link } from "@/lib/reactRouterWrapper";
 import { metaNoticeStyles } from "../comments/CommentsItem/metaNoticeStyles";
 import { getReviewLink } from "@/lib/reviewUtils";
 import { useCurrentTime } from "@/lib/utils/timeUtil";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => ({
   root: {
@@ -48,7 +49,7 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
     position: 'relative',
     width: '100%',
     paddingRight: 16,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingRight: 20,
     }
   },
@@ -59,7 +60,7 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
     top: -2,
     zIndex: 10,
     padding: '4px 10px 4px 4px',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginRight: 0,
       right: -8,
       padding: '4px'
@@ -74,7 +75,7 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
     },
   },
   commentShortformIcon: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       bottom: 10
     },
     cursor: "pointer",
@@ -129,7 +130,7 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
   date: {
     marginRight: 12,
     fontSize: theme.typography.body2.fontSize,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...theme.typography.ultraFeedMobileStyle,
     },
   },
@@ -148,7 +149,7 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
     transition: 'background-color 1.5s ease-out',
     padding: '2px 8px',
     borderRadius: 4,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginRight: 20,
     }
   },
@@ -186,12 +187,12 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
   },
   hideOnDesktop: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'unset',
     },
   },
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },

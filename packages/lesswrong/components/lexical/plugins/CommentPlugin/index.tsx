@@ -70,6 +70,7 @@ import { SUGGESTION_SUMMARY_KIND } from '@/components/editor/lexicalPlugins/sugg
 import { useCurrentCollaboratorId } from '@/components/lexical/collaboration';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
+import { breakpoints } from '@/lib/breakpoints';
 
 /**
  * Replacement for @lexical/selection's createRectsFromDOMRange.
@@ -114,6 +115,26 @@ function createRectsFromDOMRange(range: Range): DOMRect[] {
     prevRect = selectionRect;
   }
   return selectionRects;
+}
+
+/**
+ * A collapsed range whose line has no rendered box (e.g. an empty paragraph
+ * in an LLM content block, whose <br> is display:none) has an all-zero
+ * bounding rect, which would put the comment box at the top-left of the page.
+ * In that case, use a zero-width rect at the left edge of the containing element.
+ */
+function getRangeAnchorRect(range: Range): DOMRect {
+  const rangeRect = range.getBoundingClientRect();
+  if (rangeRect.width > 0 || rangeRect.height > 0) {
+    return rangeRect;
+  }
+  const {startContainer} = range;
+  const containingElement = startContainer instanceof Element ? startContainer : startContainer.parentElement;
+  if (!containingElement) {
+    return rangeRect;
+  }
+  const {left, top, height} = containingElement.getBoundingClientRect();
+  return new DOMRect(left, top, 0, height);
 }
 
 
@@ -225,11 +246,11 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
     position: 'fixed',
     right: 86,
     width: 'min(480px, calc(100vw - 112px))',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       right: 66,
       width: 'min(420px, calc(100vw - 92px))',
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       right: 6,
       width: 'calc(100vw - 12px)',
     },
@@ -627,7 +648,7 @@ function CommentInputBox({
         );
         const boxElem = boxRef.current;
         if (range !== null && boxElem !== null) {
-          const {left, bottom, width} = range.getBoundingClientRect();
+          const {left, bottom, width} = getRangeAnchorRect(range);
           const selectionRects = createRectsFromDOMRange(range);
           let correctedLeft =
             selectionRects.length === 1 ? left + (width / 2) - 125 : left - 125;

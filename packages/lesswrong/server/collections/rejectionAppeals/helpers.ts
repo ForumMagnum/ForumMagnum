@@ -1,4 +1,5 @@
-import { userIsAdminOrMod, userOwns } from "@/lib/vulcan-users/permissions";
+import { userOwns } from "@/lib/vulcan-users/permissions";
+import { isTeamInboxStaff } from "@/lib/collections/conversations/helpers";
 import { getReasonIdsMatchingRejection } from "@/lib/collections/rejectionAppeals/appealReasons";
 import { makeAbsolute } from "@/lib/vulcan-lib/utils";
 import { isTeamInboxConversation, sendMessageAs } from "@/server/utils/teamInbox";
@@ -33,7 +34,7 @@ export async function getRejectionReview({ postId, commentId }: AppealTarget, co
 }
 
 function getAppealLinkReplyHtml(appealUrl: string) {
-  return `<p>Thanks for your message. If you'd like us to take a second look at this rejection, please use our <a href="${appealUrl}">rejection review form</a>. We aim to complete reviews within 72 hours. If you have a question about a separate matter, please use Intercom (bottom right button on LessWrong pages) or email team@lesswrong.com</p>`;
+  return `<p>Thanks for your message. If you'd like us to take a second look at this rejection, please use our <a href="${appealUrl}">rejection review form</a>. If you have a question about a separate matter, we also attempt to respond to that.</p>`;
 }
 
 async function getUnappealedRejectedContent(conversationId: string, userId: string, context: ResolverContext) {
@@ -58,7 +59,7 @@ export async function sendAppealLinkReplyIfFirstReply(message: DbMessage, contex
   if (!conversation || !await isTeamInboxConversation(conversation, context)) return;
 
   const sender = await loaders.Users.load(message.userId);
-  if (userIsAdminOrMod(sender) || message.userId === await getAdminTeamAccountId(context)) return;
+  if (isTeamInboxStaff(sender, await getAdminTeamAccountId(context))) return;
 
   const senderMessageCount = await Messages.find({ conversationId: conversation._id, userId: message.userId }).count();
   if (senderMessageCount > 1) return;

@@ -6,8 +6,8 @@ import LLMScoreDialog from '../LLMScoreDialog';
 import classNames from 'classnames';
 
 const styles = defineStyles('LLMScoreBadge', (theme: ThemeType) => ({
+  prefix: {},
   badge: {
-    ...theme.typography.commentStyle,
     fontSize: 11,
     padding: '2px 6px',
     borderRadius: 3,
@@ -22,16 +22,7 @@ const styles = defineStyles('LLMScoreBadge', (theme: ThemeType) => ({
       backgroundColor: theme.palette.grey[300],
     },
   },
-  highScore: {
-    color: theme.palette.error.main,
-    backgroundColor: 'light-dark(rgba(191,54,12,0.1),rgba(191,54,12,0.25))',
-    '&:hover': {
-      backgroundColor: 'light-dark(rgba(191,54,12,0.18),rgba(191,54,12,0.35))',
-    },
-  },
 }));
-
-const HIGH_SCORE_THRESHOLD = 0.2;
 
 const LLMScoreBadge = ({
   documentId,
@@ -80,6 +71,8 @@ const LLMScoreBadge = ({
   }, [automatedContentEvaluations, documentId, contentHtml, contentType, stopPropagation, onLlmCheckComplete, openDialog]);
 
   if (!hasScore && !showWhenEmpty) return null;
+  const formattedScore = hasScore ? score.toFixed(2) : '—';
+  const leadingZero = formattedScore.startsWith('0.');
 
   return (
     <HoverOver
@@ -95,8 +88,9 @@ const LLMScoreBadge = ({
           : <div>Average: {score.toFixed(2)}, Max: {maxScore?.toFixed(2) ?? 'N/A'}</div>
         : <div>No LLM evaluation — click to run check</div>}
     >
-      <span className={classNames(classes.badge, hasScore && score > HIGH_SCORE_THRESHOLD && classes.highScore, className)} onClick={handleClick}>
-        LLM: {hasScore ? score.toFixed(2) : '—'}
+      <span className={classNames(classes.badge, className)} onClick={handleClick}>
+        <span className={classes.prefix}>LLM: {leadingZero ? '0' : ''}</span>
+        {leadingZero ? formattedScore.slice(1) : formattedScore}
       </span>
     </HoverOver>
   );

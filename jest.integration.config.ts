@@ -7,6 +7,8 @@ export default async () => ({
   testMatch: [
     `<rootDir>/${base}/**/?(*.)+(spec|test|tests).[tj]s?(x)`,
   ],
+  globalSetup: `<rootDir>/${base}/globalSetup.ts`,
+  globalTeardown: `<rootDir>/${base}/globalTeardown.ts`,
   setupFiles: [
     `<rootDir>/${base}/testPreSetup.ts`,
   ],

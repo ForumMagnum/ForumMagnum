@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, forwardRef, useContext, useLayoutEffect } from "react";
+import React, { createContext, forwardRef, useContext, useInsertionEffect } from "react";
 import type { ClassNameProxy, StyleDefinition, StyleOptions } from "@/server/styleGeneration";
 import type { JssStyles } from "@/lib/jssStyles";
 import { create as jssCreate, SheetsRegistry } from 'jss';
@@ -142,8 +142,13 @@ export const useStyles = <T extends string>(styles: StyleDefinition<T>, override
       }
     }
   } else {
+    // An insertion effect rather than a layout effect, so that the styles
+    // are in place by the time any component's layout effect measures
+    // something. Layout effects run in children before their parents, so
+    // otherwise a component would be measuring itself before the styles of
+    // its ancestors had been inserted.
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    useLayoutEffect(() => {
+    useInsertionEffect(() => {
       if (stylesContext) {
         addStyleUsage(stylesContext, theme, styles);
         return () => removeStyleUsage(stylesContext, styles);

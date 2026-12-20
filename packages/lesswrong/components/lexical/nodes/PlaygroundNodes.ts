@@ -27,7 +27,7 @@ import {AutocompleteNode} from './AutocompleteNode';
 import {DateTimeNode} from './DateTimeNode/DateTimeNode';
 import {EmojiNode} from './EmojiNode';
 import { MathNode } from '@/components/editor/lexicalPlugins/math/MathNode';
-import {ExcalidrawNode} from './ExcalidrawNode';
+import {CaptionedExcalidrawNode, ExcalidrawNode} from './ExcalidrawNode';
 import {FigmaNode} from './FigmaNode';
 import {ImageCaptionNode, ImageNode, ImageRenderNode} from './ImageNode';
 import {KeywordNode} from './KeywordNode';
@@ -61,6 +61,7 @@ import { FootnoteSectionNode } from '@/components/editor/lexicalPlugins/footnote
 import { ProtonNode } from '@/components/editor/lexicalPlugins/suggestedEdits/ProtonNode';
 import { ReviewResultsTableNode } from '../embeds/ReviewResultsEmbed/ReviewResultsTableNode';
 import { IframeWidgetNode } from '../embeds/IframeWidgetEmbed/IframeWidgetNode';
+import { IframeWidgetClearNode } from '../embeds/IframeWidgetEmbed/IframeWidgetClearNode';
 import { SentinelParagraphNode } from '@/components/editor/lexicalPlugins/blockCursorNavigation/SentinelParagraphNode';
 import { LLMContentBlockNode } from '@/components/editor/lexicalPlugins/llmContentOutput/LLMContentBlockNode';
 import { LLMContentBlockHeaderNode } from '@/components/editor/lexicalPlugins/llmContentOutput/LLMContentBlockHeaderNode';
@@ -100,6 +101,7 @@ const PlaygroundNodes: Array<LexicalNodeConfig> = validateLexicalNodes({
   MentionNode,
   EmojiNode,
   ExcalidrawNode,
+  CaptionedExcalidrawNode,
   MathNode,
   AutocompleteNode,
   KeywordNode,
@@ -140,6 +142,7 @@ const PlaygroundNodes: Array<LexicalNodeConfig> = validateLexicalNodes({
   SentinelParagraphNode,
   ReviewResultsTableNode,
   IframeWidgetNode,
+  IframeWidgetClearNode,
   LLMContentBlockNode,
   LLMContentBlockHeaderNode,
   LLMContentBlockContentNode,

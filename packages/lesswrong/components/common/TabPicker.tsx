@@ -6,6 +6,7 @@ import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
 import TabButton from "./TabButton";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const rightFadeStyle = (theme: ThemeType) => ({
   '&:after': {
@@ -76,7 +77,7 @@ const styles = defineStyles("TabPicker", (theme: ThemeType) => ({
     ...rightFadeStyle(theme),
   },
   rightFadeMobile: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       ...rightFadeStyle(theme),
     },
   },
@@ -113,7 +114,7 @@ const styles = defineStyles("TabPicker", (theme: ThemeType) => ({
     '&:hover': {
       color: theme.palette.grey[700],
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none',
     },
   },

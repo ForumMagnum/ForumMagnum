@@ -18,6 +18,7 @@ import { ICON_ONLY_NAVIGATION_BREAKPOINT } from '../common/TabNavigationMenu/Nav
 import { TAB_NAVIGATION_MENU_WIDTH, TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH } from '../common/TabNavigationMenu/TabNavigationMenu';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const reviewVoteFragmentMultiQuery = gql(`
   query multiReviewVoteReviewVotingCanvasQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {
@@ -48,7 +49,7 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
     pointerEvents: 'none',
     overflow: 'hidden',
     zIndex: 2,
-    [theme.breakpoints.down(1225)]: {
+    [breakpoints.down(1225)]: {
       display: 'none',
     },
   },
@@ -59,7 +60,7 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
     width: '57vw',
     height: '100%',
     pointerEvents: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     },
   },
@@ -68,19 +69,19 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
     width: '100%',
     top: -70,
     right: '-334px',
-    [theme.breakpoints.down(1800)]: {
+    [breakpoints.down(1800)]: {
       right: 'calc(((100vw - 1800px) * 0.1) - 334px)'
     },
-    [theme.breakpoints.down(ICON_ONLY_NAVIGATION_BREAKPOINT + 1)]: {
+    [breakpoints.down(ICON_ONLY_NAVIGATION_BREAKPOINT + 1)]: {
       right: '-334px',
     },
     '-webkit-mask-image': `radial-gradient(ellipse at center top, ${theme.palette.text.alwaysBlack} 55%, transparent 70%)`,
     height: 'auto',
     marginLeft: '-22px',
-    // [theme.breakpoints.down(1450)]: {
+    // [breakpoints.down(1450)]: {
     //   width: '50vw',
     // },
-    // [theme.breakpoints.up(2000)]: {
+    // [breakpoints.up(2000)]: {
     //   right: '0px',
     // }
   },
@@ -93,7 +94,7 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
     right: 0,
     height: '100%',
     width: 'calc(100vw - 1100px)',
-    [theme.breakpoints.down(ICON_ONLY_NAVIGATION_BREAKPOINT + 1)]: {
+    [breakpoints.down(ICON_ONLY_NAVIGATION_BREAKPOINT + 1)]: {
       width: `calc(100vw - ${1100 - (TAB_NAVIGATION_MENU_WIDTH - TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH)}px)`,
     },
     pointerEvents: 'auto',
@@ -126,7 +127,7 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
     right: 0,
     top: 8,
     zIndex: 4,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       top: 4,
     }
   },
@@ -142,7 +143,7 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
     justifyContent: "center",
     gap: "6px",
     height: "100%",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },
@@ -181,11 +182,11 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
     position: "relative",
     height: '100vh',
     width: 'calc(100vw - 1100px)',
-    [theme.breakpoints.down(ICON_ONLY_NAVIGATION_BREAKPOINT + 1)]: {
+    [breakpoints.down(ICON_ONLY_NAVIGATION_BREAKPOINT + 1)]: {
       width: `calc(100vw - ${1100 - (TAB_NAVIGATION_MENU_WIDTH - TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH)}px)`,
     },
     zIndex: 1,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },
@@ -235,33 +236,33 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
     top: 300,
     right: 'calc(500px - (260px - (100vw - 1800px)) * 0.5)',
 
-    [theme.breakpoints.down(1800)]: {
+    [breakpoints.down(1800)]: {
       top: 270,
       right: 260,
     },
-    [theme.breakpoints.down(1700)]: {
+    [breakpoints.down(1700)]: {
       right: 220,
       fontSize: 28,
     },
-    [theme.breakpoints.down(1600)]: {
+    [breakpoints.down(1600)]: {
       right: 200,
       width: 250,
     },
-    [theme.breakpoints.down(1550)]: {
+    [breakpoints.down(1550)]: {
       right: 200,
       width: 240,
       top: 225,
     },
-    [theme.breakpoints.down(1520)]: {
+    [breakpoints.down(1520)]: {
       width:175,
       top: 225
     },
-    [theme.breakpoints.down(1475)]: {
+    [breakpoints.down(1475)]: {
       right: 100,
       width: 250,
       fontSize: 26
     },
-    [theme.breakpoints.down(1350)]: {
+    [breakpoints.down(1350)]: {
       fontSize: 26,
       width: 225,
       top: 625

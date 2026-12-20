@@ -20,6 +20,7 @@ import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { conversationGetPageUrl } from "@/lib/collections/conversations/helpers";
 import uniqBy from "lodash/uniqBy";
 import { APPEAL_REASONS, type AppealReason, type CommonMisunderstanding } from "@/lib/collections/rejectionAppeals/appealReasons";
+import { breakpoints } from "@/lib/breakpoints";
 
 const RejectionReviewQuery = gql(`
   query RejectionAppealPageQuery($postId: String, $commentId: String) {
@@ -67,7 +68,7 @@ const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
     border: theme.palette.border.faint,
     borderRadius: 6,
     padding: "24px 32px 28px",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       padding: "20px 16px 24px",
     },
   },
@@ -101,7 +102,7 @@ const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
   },
   stepBody: {
     marginLeft: 46,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       marginLeft: 0,
     },
   },
@@ -447,9 +448,8 @@ const SubmittedState = ({ item, reasons, explanation, conversationId }: {
   return <div className={classes.endState}>
     <h2 className={classes.endStateHeading}>Your review request has been submitted</h2>
     <p className={classes.endStateMessage}>
-      Thanks for taking the time to explain. A moderator will look at your request, usually within 72 hours. We've
-      added a summary of it to your conversation with us, and we'll message you there once we've made a decision.
-      You can add anything else there in the meantime.
+      Your request has been filed. Moderators make a best effort attempt to review messages quickly. If the decision
+      is reconsidered, we will notify you.
     </p>
     {conversationId && <ViewConversationButton conversationId={conversationId} />}
     <div className={classes.submittedSummary}>
@@ -473,8 +473,8 @@ const AlreadyAppealedState = ({ appeal }: { appeal: RejectionAppealsUserInfo }) 
       {appeal.status && <>Status: {APPEAL_STATUS_LABELS[appeal.status]}</>}
       {appeal.status === "open" && <>
         <br />
-        We aim to complete reviews within 72 hours. We'll message you in your conversation with us once we've made
-        a decision.
+        Moderators make a best effort attempt to review messages quickly. If the decision is reconsidered, we will
+        notify you.
       </>}
     </p>
     {appeal.conversationId && <ViewConversationButton conversationId={appeal.conversationId} />}
@@ -589,8 +589,8 @@ const RejectionAppealPage = () => {
         {error && <div className={classes.error}>{error}</div>}
         <div className={classes.submitRow}>
           <span className={classes.submitNote}>
-            If you do request a review, a moderator will look at it, usually within 72 hours, and reply in your
-            conversation with us.
+            Moderators make a best effort attempt to review messages quickly. If the decision is reconsidered, we will
+            notify you.
           </span>
           <button
             className={classNames(classes.button, classes.primaryButton)}

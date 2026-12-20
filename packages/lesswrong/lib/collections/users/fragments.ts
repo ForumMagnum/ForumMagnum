@@ -157,6 +157,7 @@ export const UsersCurrent = gql(`
     draftsListShowArchived
     draftsListShowShared
     lastNotificationsCheck
+    hideCommentNotificationFilterSuggestion
     bannedUserIds
     bannedPersonalUserIds
     moderationStyle
@@ -188,6 +189,7 @@ export const UsersCurrent = gql(`
     noCollapseCommentsFrontpage
     noCollapseCommentsPosts
     noSingleLineComments
+    justifiedText
     showCommunityInRecentDiscussion
     karmaChangeNotifierSettings
     karmaChangeLastOpened
@@ -470,10 +472,13 @@ export const UsersEdit = gql(`
     noCollapseCommentsPosts
     noCollapseCommentsFrontpage
     noSingleLineComments
+    justifiedText
     hideCommunitySection
     showCommunityInRecentDiscussion
     beta
     theme
+    narrationVoiceId
+    narrationNamePronunciation
 
     # Emails
     email
@@ -530,6 +535,7 @@ export const UsersEdit = gql(`
     notificationShortformContent
     notificationCommentsOnSubscribedPost
     notificationRepliesToMyComments
+    commentNotificationFilter
     notificationRepliesToSubscribedComments
     notificationSubscribedUserPost
     notificationSubscribedUserComment

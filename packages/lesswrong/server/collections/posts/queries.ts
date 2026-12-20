@@ -8,6 +8,13 @@ import { PostsViews } from "@/lib/collections/posts/views";
 export const graphqlPostQueryTypeDefs = gql`
   type Post ${ getAllGraphQLFields(schema) }
 
+  type PostPageContent {
+    html: String!
+    sections: JSON!
+    commentsByBlock: JSON
+    highKarmaCommentsByBlock: JSON
+  }
+
   type FrontpageClassification {
     isFrontpage: Boolean!
     probability: Float!

@@ -55,16 +55,23 @@ describe("AI digest post preview block splitting", () => {
     expect(previewHtml).not.toContain("Crossposted");
   });
 
-  it("drops a leading table or list the same way as a preamble", () => {
+  it("drops a leading table or heading the same way as a preamble", () => {
     const html = "<table><tbody><tr><td>Model</td></tr></tbody></table>"
-      + "<ul><li>A bullet</li></ul>"
       + "<h2>A heading</h2>"
       + FIRST_CONTENT_PARAGRAPH;
     const previewHtml = buildAiDigestPostPreviewHtml(splitPostHtmlIntoBlocks(html), 0);
     expect(previewHtml).toContain("Newcomb's problem is usually presented");
     expect(previewHtml).not.toContain("<table");
-    expect(previewHtml).not.toContain("<ul");
     expect(previewHtml).not.toContain("<h2");
+  });
+
+  it("keeps a list that the surrounding prose introduces", () => {
+    const html = "<p>AIs may seek ambient score for two reasons:</p>"
+      + "<ol><li>The first reason.</li><li>The second reason.</li></ol>"
+      + CLOSING_PARAGRAPH;
+    const previewHtml = buildAiDigestPostPreviewHtml(splitPostHtmlIntoBlocks(html), 0);
+    expect(previewHtml).toContain("<ol><li>The first reason.</li><li>The second reason.</li></ol>");
+    expect(previewHtml).toContain("So the two-boxer and the one-boxer");
   });
 
   it("yields no preview when the post has no prose to show", () => {

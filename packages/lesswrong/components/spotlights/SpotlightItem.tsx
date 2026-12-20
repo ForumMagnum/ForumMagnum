@@ -36,6 +36,7 @@ import { descriptionStyles } from './SpotlightDescriptionStyles';
 import { INKHAVEN_RESIDENCY_3_EARLY_BIRD_DESCRIPTION_HTML, INKHAVEN_RESIDENCY_3_EARLY_BIRD_LINE, INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID } from '../seasonal/Inkhaven2026Banner';
 
 import dynamic from 'next/dynamic';
+import { breakpoints } from '@/lib/breakpoints';
 const SpotlightForm = dynamic(() => import('./SpotlightForm').then(mod => ({ default: mod.SpotlightForm })), { ssr: false });
 
 const SpotlightDisplayUpdateMutation = gql(`
@@ -60,8 +61,8 @@ const SpotlightEditQueryFragmentQuery = gql(`
 
 const TEXT_WIDTH = 350;
 
-const buildFadeMask = (breakpoints: string[]) => {
-  const mask = `linear-gradient(to right, ${breakpoints.join(",")})`;
+const buildFadeMask = (colorStops: string[]) => {
+  const mask = `linear-gradient(to right, ${colorStops.join(",")})`;
   return {mask, "-webkit-mask-image": mask};
 }
 
@@ -72,7 +73,7 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     maxWidth: SECTION_WIDTH,
     marginLeft: "auto",
     marginRight: "auto",
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       width: SECTION_WIDTH // TODO: replace this hacky solution with a more comprehensive refactoring of SingleColumnSection.
       // (SingleColumnLayout should probably be replaced by grid-css in Layout.tsx)
     }
@@ -138,14 +139,14 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
       0px 0px 10px ${theme.palette.background.default},
       0px 0px 20px ${theme.palette.background.default}
     `,
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       minHeight: 100
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginRight: 50
     },
     '& br': {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         display: "none"
       }
     }
@@ -158,7 +159,7 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     marginBottom: 10,
     ...descriptionStyles(theme),
     position: "relative",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     },
   },
@@ -205,36 +206,36 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     color: theme.palette.primary.main,
   },
   editAllButton: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       position: "absolute",
       top: 6,
       right: -28,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       position: "absolute",
       top: 4,
       right: 8
     },
   },
   draftButton: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       position: "absolute",
       top: 35,
       right: -28,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       position: "absolute",
       top: 33,
       right: 8
     },
   },
   deleteButton: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       position: "absolute",
       bottom: 0,
       right: -28,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       position: "absolute",
       bottom: 0,
       right: 8
@@ -248,7 +249,7 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     opacity: 0,
     cursor: "pointer",
     zIndex: theme.zIndexes.spotlightItemCloseButton,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       color: theme.palette.background.pageActiveAreaBackground,
       width: 16,
       opacity:.2
@@ -307,7 +308,7 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
   splashImageFlush: {
     transform: "none",
     filter: "none",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       // Mobile cards drop the body, so the splash is otherwise a thin strip.
       // Zoom into the typewriter (lower-right of this splash).
       height: "240%",
@@ -324,9 +325,6 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     width: "100%",
     height: "100%",
     overflow: "hidden",
-    [theme.breakpoints.down('xs')]: {
-      height: "100% !important",
-    }
   },
   reverseIcon: {
     transform: "rotate(180deg)",
@@ -336,7 +334,7 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     maxWidth: SECTION_WIDTH,
     borderTop: theme.palette.border.extraFaint,
     background: theme.palette.panelBackground.default,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     }
   },
@@ -547,8 +545,7 @@ export const SpotlightItem = ({
                 <SpotlightStartOrContinueReading spotlight={spotlight}/>
               </SuspenseWrapper>}
             </div>
-            {/* note: if the height of SingleLineComment ends up changing, this will need to be updated */}
-            {spotlight.spotlightSplashImageUrl && <div className={classes.splashImageContainer} style={{height: `calc(100% + ${(spotlightReviews.length ?? 0) * 30}px)`}}>
+            {spotlight.spotlightSplashImageUrl && <div className={classes.splashImageContainer}>
               <img src={spotlight.spotlightSplashImageUrl} className={classNames(classes.image, classes.imageFade, classes.splashImage, {
                 [classes.splashImageFlush]: spotlight._id === INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID,
               })}/>

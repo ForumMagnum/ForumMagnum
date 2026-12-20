@@ -85,7 +85,7 @@
 //
 //
 
-import { grey, greyAlpha, inverseGreyAlpha, primaryAlpha, boxShadowColor, greyBorder, invertIfDarkMode } from "./colorUtil";
+import { grey, greyAlpha, inverseGreyAlpha, primaryAlpha, boxShadowColor, greyBorder, invertIfDarkModePreservingHue } from "./colorUtil";
 import { isBlackBarTitle } from '../components/seasonal/petrovDay/petrov-day-story/petrovConsts';
 
 export const sansSerifStack = [
@@ -148,7 +148,6 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
   primaryAlpha,
   boxShadowColor,
   greyBorder,
-  invertIfDarkMode,
   fonts: {
     sansSerifStack: isAF ? afSansSerifStack : sansSerifStack,
     serifStack: isAF ? afSansSerifStack : serifStack,
@@ -196,8 +195,8 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
     tooltipText: "#fff",
     tooltipTextDim: "#c2c2c2",
     negativeKarmaRed: "#ff8a80",
-    charsAdded: "#008800",
-    charsRemoved: "#880000",
+    charsAdded: invertIfDarkModePreservingHue("#008800"),
+    charsRemoved: invertIfDarkModePreservingHue("#880000"),
     invertedBackgroundText: inverseGreyAlpha(1),
     invertedBackgroundText2: inverseGreyAlpha(0.7),
     invertedBackgroundText3: inverseGreyAlpha(0.5),
@@ -206,6 +205,7 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
     error: "#9b5e5e",
     error2: "#E04E4B",
     warning: "light-dark(#832013,#FFF7E6)",
+    amber: "light-dark(#8a5a00,#e0a526)",
     red: "#ff0000",
     alwaysWhite: "#fff",
     alwaysBlack: "#000",
@@ -393,7 +393,6 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
     sunshineAutomodGroup: "light-dark(linear-gradient(135deg, rgba(120,120,0,.20) 0%, rgba(120,120,0,0) 100%),linear-gradient(135deg, rgba(120,120,0,.50) 0%, rgba(120,120,0,0) 100%))",
     sunshineSnoozeExpiredGroup: "light-dark(linear-gradient(135deg, rgba(120,120,0,.20) 0%, rgba(120,120,0,0) 100%),linear-gradient(135deg, rgba(120,120,0,.50) 0%, rgba(120,120,0,0) 100%))",
     sunshineUnknownGroup: "light-dark(linear-gradient(135deg, rgba(120,120,120,.20) 0%, rgba(120,120,120,0) 100%),linear-gradient(135deg, rgba(120,120,120,.50) 0%, rgba(120,120,120,0) 100%))",
-    mobileNavFooter: grey[0],
     singleLineComment: dark ? 'unset' : grey[140],
     singleLineCommentHovered: grey[300],
     singleLineCommentOddHovered: grey[110],
@@ -434,7 +433,6 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
     sunshineSendMessage: `0 0 10px ${boxShadowColor(.5)}`,
     lwCard: `0 0 10px ${boxShadowColor(.2)}`,
     eaCard: `0 4px 8px ${boxShadowColor(0.12)}`,
-    searchResults: `0 0 20px ${boxShadowColor(.2)}`,
     recentDiscussionMeetupsPoke: `5px 5px 5px ${boxShadowColor(.2)}`,
     graphTooltip: dark ? "none" : `0 4px 8px ${boxShadowColor(0.12)}`,
     lwTagHoverOver: `0 1px 3px 0 ${boxShadowColor(0.2)},0 1px 1px 0 ${boxShadowColor(0.14)},0 2px 1px -1px ${boxShadowColor(0.12)}`,
@@ -691,8 +689,12 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
     contrastText: grey[0],
   },
   lwTertiary: {
-    main: isAF ? (dark ? "#7799a4" : "#607e88") : "#69886e",
-    dark: isAF ? (dark ? "#7799a4" : "#607e88") : "#21672b",
+    main: isAF
+      ? "light-dark(#607e88, #7799a4)"
+      : "light-dark(#69886e, #869f8a)",
+    dark: isAF
+      ? "light-dark(#607e88, #7799a4)"
+      : "light-dark(#21672b, #869f8a)",
   },
   action: {
     active: "light-dark(rgba(0, 0, 0, 0.54),#fff)",

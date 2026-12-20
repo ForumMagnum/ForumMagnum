@@ -2,18 +2,13 @@ import React from 'react';
 import { useCurrentUser } from '../common/withUser';
 import { userGetAnalyticsUrl } from '../../lib/collections/users/helpers';
 import PermanentRedirect from "../common/PermanentRedirect";
-import SingleColumnSection from "../common/SingleColumnSection";
-import LoginForm from "../users/LoginForm";
+import CenteredLoginForm from "../users/CenteredLoginForm";
 
 const MyAnalyticsPage = () => {
   const currentUser = useCurrentUser();
 
   if (!currentUser) {
-    return (
-      <SingleColumnSection>
-        <LoginForm />
-      </SingleColumnSection>
-    );
+    return <CenteredLoginForm />;
   }
 
   return <PermanentRedirect status={302} url={userGetAnalyticsUrl(currentUser)}/>

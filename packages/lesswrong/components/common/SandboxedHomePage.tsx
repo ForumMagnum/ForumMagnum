@@ -17,6 +17,7 @@ import { NotificationsListMultiQuery } from '../notifications/NotificationsListM
 import { SuspenseWrapper } from './SuspenseWrapper';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HOME_DESIGN_DEFAULT_BUILT_IN_VALUE, HOME_DESIGN_DEFAULT_CLASSIC_VALUE, HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE } from '@/lib/cookies/cookies';
+import { breakpoints } from '@/lib/breakpoints';
 
 const homePageDesignByPublicIdQuery = gql(`
   query HomePageDesignByPublicId($publicId: String!) {
@@ -153,7 +154,7 @@ const styles = defineStyles('SandboxedHomePage', (theme: ThemeType) => ({
     overflow: 'hidden',
     overscrollBehavior: 'none',
     background: theme.palette.background.default,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       flexDirection: 'column',
     },
   },
@@ -183,7 +184,7 @@ const styles = defineStyles('SandboxedHomePage', (theme: ThemeType) => ({
   panelSpacer: {
     width: 'clamp(360px, 30vw, 470px)',
     flexShrink: 0,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       width: '100%',
       height: 'min(48dvh, 460px)',
     },
@@ -212,7 +213,7 @@ const styles = defineStyles('SandboxedHomePage', (theme: ThemeType) => ({
       borderColor: '#5f9b65',
       color: '#2d5331',
     },
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       position: 'fixed',
       bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
       right: 'calc(16px + env(safe-area-inset-right, 0px))',

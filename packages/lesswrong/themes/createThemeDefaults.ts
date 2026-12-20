@@ -180,7 +180,7 @@ export const defaultTypography = (palette: ThemePalette, forumType: ForumTypeStr
   blockquote: {
     fontWeight: 400,
     paddingTop: 16,
-    paddingRight: 16,
+    paddingRight: 0,
     paddingBottom: 16,
     paddingLeft: 16,
     borderLeft: `solid 3px ${palette.grey[300]}`,
@@ -189,7 +189,7 @@ export const defaultTypography = (palette: ThemePalette, forumType: ForumTypeStr
   commentBlockquote: {
     fontWeight: 400,
     paddingTop: 8,
-    paddingRight: 24,
+    paddingRight: 0,
     paddingBottom: 8,
     paddingLeft: 16,
     borderLeft: `solid 3px ${palette.grey[300]}`,
@@ -250,15 +250,6 @@ export const baseTheme: BaseThemeSpecification = {
   componentPalette: (dark: boolean, forumType: ForumTypeString) => defaultComponentPalette(dark, forumType === 'AlignmentForum'),
   make: (palette: ThemePalette, forumType: ForumTypeString): NativeThemeType => ({
       dark: false,
-      breakpoints: {
-        values: {
-          xs: 0,
-          sm: 600,
-          md: 960,
-          lg: 1280,
-          xl: 1400,
-        },
-      },
       spacing: {
         mainLayoutPaddingTop: 50
       },

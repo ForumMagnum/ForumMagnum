@@ -6,11 +6,12 @@ import { TooltipSpan } from './FMTooltip';
 import MetaInfo from "./MetaInfo";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SettingsColumn", (theme: ThemeType) => ({
   selectionList: {
     marginRight: 16,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 8,
       flex: `1 0 calc(50% - ${32}px)`,
       order: 1

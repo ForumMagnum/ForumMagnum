@@ -477,7 +477,7 @@ export const tagResolversGraphQLMutations = {
         description: {
           ...pick(latestLensRevision, [
             "html", "version", "userId", "editedAt", "wordCount",
-            "originalContents", "commitMessage", "googleDocMetadata", "updateType"
+            "commitMessage", "googleDocMetadata", "updateType"
           ])
         }
       }},
@@ -727,7 +727,7 @@ export const recomputeDenormalizedContentsFor = async (tagSlug: string) => {
       description: {
         ...pick(latestRev, [
           "html", "version", "userId", "editedAt", "wordCount",
-          "originalContents", "commitMessage", "googleDocMetadata", "updateType"
+          "commitMessage", "googleDocMetadata", "updateType"
         ])
       }
     }},

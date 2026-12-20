@@ -14,6 +14,7 @@ import type { ModerationInboxQueueQueryQuery, ModerationInboxCurationQueryQuery,
 import ErrorMessage from '@/components/common/ErrorMessage';
 import { isMissingDocumentError } from '@/lib/utils/errorUtil';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
+import ArrowBackIcon from '@/lib/vendor/@material-ui/icons/src/ArrowBack';
 import ModerationInboxList from './ModerationInboxList';
 import ModerationUserDetailView from './ModerationUserDetailView';
 import { useModeratedUserContents } from '@/components/hooks/useModeratedUserContents';
@@ -23,7 +24,7 @@ import Loading from '@/components/vulcan-core/Loading';
 import groupBy from 'lodash/groupBy';
 import sumBy from 'lodash/sumBy';
 import { getUserReviewGroup, type TabId } from './groupings';
-import { createInitialInboxState, getOrderedGroups, getVisibleTabsInOrder, inboxStateReducer, isUserTab } from './inboxReducer';
+import { createInitialInboxState, enterTab, getOrderedGroups, getVisibleTabsInOrder, inboxStateReducer, isUserTab } from './inboxReducer';
 import { getModerationQueueSnapshot, type ModerationQueueSnapshot } from './moderationQueue';
 import ModerationTabs, { type TabInfo } from './ModerationTabs';
 import { UNDO_QUEUE_DURATION } from './constants';
@@ -34,15 +35,17 @@ import ModerationPostSidebar from './ModerationPostSidebar';
 import CurationPostView from './CurationView';
 import CurationKeyboardHandler from './CurationKeyboardHandler';
 import ModerationUndoHistory from './ModerationUndoHistory';
-import TeamInboxThreadView from './TeamInboxThreadView';
-import TeamInboxContentPane from './TeamInboxContentPane';
 import ModerationReportView from './ModerationReportView';
 import ModerationReportKeyboardHandler from './ModerationReportKeyboardHandler';
 import ModerationTagView from './ModerationTagView';
 import ModerationTagKeyboardHandler from './ModerationTagKeyboardHandler';
-import { getTeamInboxThreads, type TeamInboxThread } from './teamInboxThreads';
+import { getTeamInboxThreads, groupTeamInboxThreadsByUser, type TeamInboxThread } from './teamInboxThreads';
 import { hideScrollBars } from '@/themes/styleUtils';
 import { ConcurrentModeratorChangesContext, useConcurrentModeratorChanges } from './useConcurrentModeratorChanges';
+import { breakpoints } from '@/lib/breakpoints';
+import ModerationPanelDivider, { getPanelWidthStyle, MIN_PANEL_WIDTH, usePersistedPanelWidth } from './ModerationPanelDivider';
+import ModerationUserSortSelect from './ModerationUserSortSelect';
+import { getStoredUserListSort, storeUserListSort, type UserListSort } from './userListSort';
 
 const ModerationInboxQueueQuery = gql(`
   query ModerationInboxQueueQuery($userLimit: Int!, $reviewQueueLimit: Int!, $postLimit: Int!) {
@@ -158,53 +161,119 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     'html:has(&)': {
       ...hideScrollBars,
     },
+    // Includes portaled popovers, which render outside the inbox root
+    'html:has(&) *': {
+      ...hideScrollBars,
+    },
+  },
+  fullscreen: {
+    left: 0,
+    top: 0,
+    '& $leftPanel': {
+      containerType: 'inline-size',
+      containerName: 'classifiedQueue',
+      [breakpoints.up('md')]: {
+        flex: 'var(--supermod-list-panel-flex, 0 0 calc(100% / 3))',
+        maxWidth: `calc(100% - ${MIN_PANEL_WIDTH}px)`,
+      },
+    },
+    '& .LLMScoreBadge-prefix': { display: 'none' },
+    'html:has(&) .Header-root': { display: 'none' },
   },
   mainContent: {
     flex: 1,
     display: 'flex',
     overflow: 'hidden',
     minHeight: 0,
-  },
-  teamInboxLayout: {
-    overflowX: 'auto',
-    '& > $leftPanel': {
-      flex: '0 0 360px',
+    [breakpoints.down('sm')]: {
+      flexDirection: 'column',
+      overflowY: 'auto',
     },
   },
-  teamInboxThreadPanel: {
-    flex: 1,
-    minWidth: 360,
-    overflow: 'hidden',
-    borderRight: theme.palette.border.normal,
-  },
-  teamInboxContentPanel: {
-    flex: 1,
-    minWidth: 400,
-    display: 'flex',
-    overflow: 'hidden',
-  },
   leftPanel: {
-    flex: 1,
+    flex: 'var(--supermod-list-panel-flex, 1)',
     overflow: 'hidden',
     borderRight: theme.palette.border.normal,
     display: 'flex',
     flexDirection: 'row',
+    [breakpoints.down('sm')]: {
+      flex: '0 0 100%',
+      flexDirection: 'column',
+      borderRight: 'none',
+    },
   },
   undoQueueSection: {
-    width: 300,
-    flexShrink: 0,
+    flex: 'var(--supermod-undo-queue-flex, 0 0 300px)',
     borderRight: theme.palette.border.normal,
     height: '100%',
     overflow: 'auto',
+    [breakpoints.down('sm')]: {
+      order: 1,
+      flex: '0 0 auto',
+      height: 'auto',
+      maxHeight: '35%',
+      borderRight: 'none',
+    },
+  },
+  emptyUndoQueueSection: {
+    [breakpoints.down('sm')]: {
+      display: 'none',
+    },
   },
   inboxListContainer: {
     flex: 1,
     overflow: 'hidden',
     minWidth: 0,
+    minHeight: 0,
   },
   postDetailPanel: {
     flex: 1,
     overflow: 'hidden',
+  },
+  detailPanel: {
+    [breakpoints.down('sm')]: {
+      flex: '0 0 100%',
+      minWidth: 0,
+      borderRight: 'none',
+      borderBottom: theme.palette.border.normal,
+    },
+  },
+  mobileListMode: {
+    [breakpoints.down('sm')]: {
+      overflowY: 'hidden',
+    },
+    '& > $detailPanel': {
+      [breakpoints.down('sm')]: {
+        display: 'none',
+      },
+    },
+  },
+  mobileDetailMode: {
+    '& > $leftPanel': {
+      [breakpoints.down('sm')]: {
+        display: 'none',
+      },
+    },
+  },
+  mobileBackBar: {
+    display: 'none',
+    [breakpoints.down('sm')]: {
+      ...theme.typography.commentStyle,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      flexShrink: 0,
+      padding: '10px 12px',
+      fontSize: 14,
+      color: theme.palette.grey[800],
+      backgroundColor: theme.palette.background.paper,
+      borderBottom: theme.palette.border.normal,
+      cursor: 'pointer',
+    },
+  },
+  mobileBackIcon: {
+    height: 18,
+    width: 18,
   },
   loading: {
     display: 'flex',
@@ -215,6 +284,10 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     height: '100vh',
   },
 }));
+
+function getPanelFlexStyle(variableName: `--${string}`, width: number | null) {
+  return getPanelWidthStyle(variableName, width, px => `0 0 ${px}`);
+}
 
 const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports, tags, lastCuratedDate, queueSnapshotTime, reviewQueueUsers, currentUser }: {
   queue: ModerationQueueSnapshot;
@@ -231,17 +304,29 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const apolloClient = useApolloClient();
   const { flash } = useMessages();
   const [loadingRemaining, setLoadingRemaining] = useState(false);
+  const loadingRemainingRef = useRef(false);
   const { query, pathname } = useSubscribedLocation();
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(query.tab === 'classifiedPosts');
   const urlUserId = typeof query.user === 'string' && query.user ? query.user : null;
-  const [state, dispatch] = useReducer(inboxStateReducer, { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId }, createInitialInboxState);
+  const [state, dispatch] = useReducer(
+    inboxStateReducer,
+    { queue, curationPosts, teamInboxThreads, reports, tags, initialOpenedUserId: urlUserId },
+    initialData => {
+      const initial = createInitialInboxState({ ...initialData, userSort: getStoredUserListSort() });
+      return query.tab === 'classifiedPosts' && !urlUserId ? enterTab(initial, 'classifiedPosts') : initial;
+    },
+  );
   const [changesSince] = useState(() => new Date(queueSnapshotTime));
   const concurrentModeratorChanges = useConcurrentModeratorChanges(state.loadedUserIds, state.loadedPostIds, changesSince);
+  const detailListPanelWidth = usePersistedPanelWidth('detailList');
+  const undoQueuePanelWidth = usePersistedPanelWidth('undoQueue');
 
   useHydrateModerationPostCache(state.posts);
   useHydrateModerationPostCache(state.classifiedPosts);
 
   const handleLoadRemaining = useCallback(async () => {
-    if (loadingRemaining) return;
+    if (loadingRemainingRef.current) return;
+    loadingRemainingRef.current = true;
     setLoadingRemaining(true);
     try {
       // Keep bulk-load errors out of the initial Suspense query, preserving the inbox and undo state.
@@ -252,12 +337,21 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
       });
       if (!data) throw new Error('Moderation queue data failed to load');
       dispatch({ type: 'ADD_LOADED_ITEMS', snapshot: getModerationQueueSnapshot(data) });
+      return true;
     } catch (error) {
       flash({ messageString: `Failed to load remaining queue items: ${error instanceof Error ? error.message : String(error)}`, type: 'error' });
     } finally {
+      loadingRemainingRef.current = false;
       setLoadingRemaining(false);
     }
-  }, [apolloClient, flash, loadingRemaining]);
+  }, [apolloClient, flash]);
+
+  // The rejections sort can rank any queued user first, so it needs all of them.
+  // handleLoadRemaining is stable, so a failed load isn't retried in a loop.
+  const needsUnloadedUsers = state.userSort === 'rejections' && (state.unloadedCounts.all ?? 0) > 0;
+  useEffect(() => {
+    if (needsUnloadedUsers) void handleLoadRemaining();
+  }, [needsUnloadedUsers, handleLoadRemaining]);
 
   const navigate = useNavigate();
   const syncedSelection = useRef<{
@@ -296,7 +390,13 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
     }, { replace: true, skipRouter: true });
   }, [urlUserId, pathname, state.openedUserId, navigate]);
 
-  const needsDirectUser = !!state.openedUserId && !state.users.some(user => user._id === state.openedUserId);
+  const allTeamInboxUsers = useMemo(
+    () => groupTeamInboxThreadsByUser([...state.teamInboxThreads, ...state.doneTeamInboxThreads]),
+    [state.teamInboxThreads, state.doneTeamInboxThreads]
+  );
+
+  const needsDirectUser = !!state.openedUserId && !state.users.some(user => user._id === state.openedUserId)
+    && !allTeamInboxUsers.some(({ user }) => user._id === state.openedUserId);
   const directUserResult = useQuery(SingleUserSupermodQuery, {
     variables: { documentId: state.openedUserId },
     skip: !needsDirectUser,
@@ -311,7 +411,11 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const groupedUsers = useMemo(() => groupBy(state.users, user => getUserReviewGroup(user)), [state.users]);
 
-  const orderedGroups = useMemo(() => getOrderedGroups(groupedUsers), [groupedUsers]);
+  const { userSort, loadedRejectedContentCounts } = state;
+  const orderedGroups = useMemo(
+    () => getOrderedGroups(groupedUsers, { userSort, loadedRejectedContentCounts }),
+    [groupedUsers, userSort, loadedRejectedContentCounts]
+  );
 
   const allOrderedUsers = useMemo(() => orderedGroups.map(([_, users]) => users).flat(), [orderedGroups]);
 
@@ -327,38 +431,37 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
   const curationNoticeCount = useMemo(() => sumBy(state.curationPosts, p => p.curationNotices?.length ?? 0), [state.curationPosts]);
 
   const visibleTabs = useMemo(
-    (): TabInfo[] => getVisibleTabsInOrder(groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, state.teamInboxThreads.length, state.reports.length, state.tags.length, state.unloadedCounts),
-    [groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, state.teamInboxThreads.length, state.reports.length, state.tags.length, state.unloadedCounts]
+    (): TabInfo[] => getVisibleTabsInOrder(groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, groupTeamInboxThreadsByUser(state.teamInboxThreads).length, state.reports.length, state.tags.length, state.unloadedCounts),
+    [groupedUsers, allOrderedUsers.length, state.posts.length, state.classifiedPosts.length, curationNoticeCount, state.teamInboxThreads, state.reports.length, state.tags.length, state.unloadedCounts]
+  );
+
+  const selectableUsers = useMemo(
+    () => [...allOrderedUsers, ...allTeamInboxUsers.map(({ user }) => user)],
+    [allOrderedUsers, allTeamInboxUsers]
   );
 
   const openedUser = useMemo(() => {
     if (!state.openedUserId) return null;
-    return allOrderedUsers.find(u => u._id === state.openedUserId) ?? null;
-  }, [state.openedUserId, allOrderedUsers]);
+    return selectableUsers.find(u => u._id === state.openedUserId) ?? null;
+  }, [state.openedUserId, selectableUsers]);
 
   const sidebarUser = useMemo(() => {
     if (state.openedUserId) return openedUser;
     if (state.focusedUserId) {
-      return allOrderedUsers.find(u => u._id === state.focusedUserId) ?? null;
+      return selectableUsers.find(u => u._id === state.focusedUserId) ?? null;
     }
     return null;
-  }, [openedUser, state.openedUserId, state.focusedUserId, allOrderedUsers]);
+  }, [openedUser, state.openedUserId, state.focusedUserId, selectableUsers]);
 
-  const focusedPost = useMemo(() => {
-    if (!state.focusedPostId) return null;
-    const allPosts = [...state.posts, ...state.classifiedPosts];
-    return allPosts.find(p => p._id === state.focusedPostId) ?? null;
-  }, [state.focusedPostId, state.posts, state.classifiedPosts]);
+  const isClassifiedTab = state.activeTab === 'classifiedPosts';
+  const posts = isClassifiedTab ? state.classifiedPosts : state.posts;
+  const postIndex = state.focusedPostId ? posts.findIndex(post => post._id === state.focusedPostId) : -1;
+  const focusedPost = posts[postIndex] ?? null;
 
   const focusedCurationPost = useMemo(() => {
     if (!state.focusedPostId || state.activeTab !== 'curation') return null;
     return state.curationPosts.find(p => p._id === state.focusedPostId) ?? null;
   }, [state.focusedPostId, state.activeTab, state.curationPosts]);
-
-  const focusedThread = useMemo(() => {
-    return [...state.teamInboxThreads, ...state.doneTeamInboxThreads]
-      .find(thread => thread.conversation._id === state.focusedThreadId) ?? null;
-  }, [state.focusedThreadId, state.teamInboxThreads, state.doneTeamInboxThreads]);
 
   const focusedReport = useMemo(() => {
     return state.reports.find(report => report._id === state.focusedReportId) ?? null;
@@ -390,7 +493,10 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const handleOpenUser = useCallback((userId: string) => dispatch({ type: 'OPEN_USER', userId }), []);
 
-  const handleFocusPost = useCallback((postId: string) => dispatch({ type: 'FOCUS_POST', postId }), []);
+  const handleFocusPost = useCallback((postId: string) => {
+    dispatch({ type: 'FOCUS_POST', postId });
+    setMobileDetailOpen(true);
+  }, []);
 
   const handleCloseDetail = useCallback(() => dispatch({ type: 'CLOSE_DETAIL' }), []);
 
@@ -398,23 +504,19 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const handlePrevUser = useCallback(() => dispatch({ type: 'PREV_USER' }), []);
 
-  const handleNextPost = useCallback(() => dispatch({ type: 'NEXT_POST' }), []);
-
-  const handlePrevPost = useCallback(() => dispatch({ type: 'PREV_POST' }), []);
-
-  const handleFocusThread = useCallback((conversationId: string) => dispatch({ type: 'FOCUS_THREAD', conversationId }), []);
-
-  const handleNextThread = useCallback(() => dispatch({ type: 'NEXT_THREAD' }), []);
-
-  const handlePrevThread = useCallback(() => dispatch({ type: 'PREV_THREAD' }), []);
-
-  const handleFocusReport = useCallback((reportId: string) => dispatch({ type: 'FOCUS_REPORT', reportId }), []);
+  const handleFocusReport = useCallback((reportId: string) => {
+    dispatch({ type: 'FOCUS_REPORT', reportId });
+    setMobileDetailOpen(true);
+  }, []);
 
   const handleNextReport = useCallback(() => dispatch({ type: 'NEXT_REPORT' }), []);
 
   const handlePrevReport = useCallback(() => dispatch({ type: 'PREV_REPORT' }), []);
 
-  const handleFocusTag = useCallback((tagId: string) => dispatch({ type: 'FOCUS_TAG', tagId }), []);
+  const handleFocusTag = useCallback((tagId: string) => {
+    dispatch({ type: 'FOCUS_TAG', tagId });
+    setMobileDetailOpen(true);
+  }, []);
 
   const handleNextTag = useCallback(() => dispatch({ type: 'NEXT_TAG' }), []);
 
@@ -422,17 +524,34 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
 
   const handleTabChange = useCallback((newTab: TabId) => {
     dispatch({ type: 'CHANGE_TAB', tab: newTab });
+    setMobileDetailOpen(false);
   }, []);
+
+  const [fullscreen, setFullscreen] = useState(false);
+  const [readerListWidth, setReaderListWidth] = useState<number | null>(null);
+  const handleMobileBack = useCallback(() => {
+    setFullscreen(false);
+    if (state.openedUserId) {
+      dispatch({ type: 'CLOSE_DETAIL' });
+    } else {
+      setMobileDetailOpen(false);
+    }
+  }, [state.openedUserId]);
 
   const handleNextTab = useCallback(() => dispatch({ type: 'NEXT_TAB' }), []);
 
   const handlePrevTab = useCallback(() => dispatch({ type: 'PREV_TAB' }), []);
 
+  const handleUserSortChange = useCallback((newSort: UserListSort) => {
+    storeUserListSort(newSort);
+    dispatch({ type: 'SET_USER_SORT', userSort: newSort });
+  }, []);
+
   const addToUndoQueue = useCallback((actionLabel: string, executeAction: () => Promise<void>) => {
     // Remove the current user (either opened or focused) from the queue and add to undo queue
     const userIdToRemove = state.openedUserId ?? state.focusedUserId;
     if (userIdToRemove) {
-      const user = allOrderedUsers.find(u => u._id === userIdToRemove);
+      const user = selectableUsers.find(u => u._id === userIdToRemove);
       if (user) {
         const now = Date.now();
         
@@ -453,33 +572,63 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             executeAction,
             sourceTab: state.activeTab,
             wasDetailView: !!state.openedUserId,
+            wasInReviewQueue: state.users.some(u => u._id === user._id),
           },
         });
         dispatch({ type: 'REMOVE_USER', userId: userIdToRemove });
       }
     }
-  }, [state.openedUserId, state.focusedUserId, state.activeTab, allOrderedUsers]);
+  }, [state.openedUserId, state.focusedUserId, state.activeTab, state.users, selectableUsers]);
 
-  const isPostsTab = state.activeTab === 'posts' || state.activeTab === 'classifiedPosts';
+  const isPostsTab = state.activeTab === 'posts' || isClassifiedTab;
+  const reading = fullscreen && isClassifiedTab && !!focusedPost && !openedUser;
+  const unloadedPosts = Math.min(state.unloadedCounts.classifiedPosts ?? 0, Math.max(0, REVIEW_QUEUE_LIMIT - posts.length));
+  const navigatePost = async (step: 1 | -1) => {
+    const wouldWrap = step === 1 ? postIndex === posts.length - 1 : postIndex === 0;
+    const loadFirst = reading && wouldWrap && unloadedPosts > 0;
+    if (loadFirst && !await handleLoadRemaining()) return;
+    dispatch({ type: 'MOVE_POST', step, fromClassifiedPost: loadFirst ? focusedPost._id : undefined });
+  };
+  const handleNextPost = () => void navigatePost(1);
+  const handlePrevPost = () => void navigatePost(-1);
+  const exitFullscreen = useCallback(() => setFullscreen(false), []);
+  useEffect(() => {
+    if (!reading) {
+      setFullscreen(false);
+      setReaderListWidth(null);
+    }
+  }, [reading]);
+  const listPanelWidth = reading
+    ? { width: readerListWidth, setWidth: setReaderListWidth, persistWidth: setReaderListWidth }
+    : detailListPanelWidth;
   const isCurationTab = state.activeTab === 'curation';
   const isInboxTab = state.activeTab === 'inbox';
   const isReportsTab = state.activeTab === 'reports';
   const isTagsTab = state.activeTab === 'tags';
+  const tabHasFocusedDetailItem: Partial<Record<TabId, boolean>> = {
+    posts: !!focusedPost,
+    classifiedPosts: !!focusedPost,
+    curation: !!focusedCurationPost,
+    reports: !!focusedReport,
+    tags: !!focusedTag,
+  };
+  const hasFocusedDetailItem = !!tabHasFocusedDetailItem[state.activeTab];
+  const showMobileDetail = reading || !!state.openedUserId ||
+    (mobileDetailOpen && hasFocusedDetailItem && !isUserTab(state.activeTab));
 
-  const { posts: userPosts, comments: userComments } = useModeratedUserContents(openedUser?._id ?? '');
+  const { posts: userPosts, comments: userComments, loading: userContentLoading } = useModeratedUserContents(openedUser?._id ?? '');
+  const openedUserInboxThreads = useMemo(
+    () => allTeamInboxUsers.find(({ user }) => user._id === state.openedUserId)?.threads ?? [],
+    [allTeamInboxUsers, state.openedUserId]
+  );
+
+  const showDetailPanel = !openedUser && (isPostsTab || isReportsTab || isTagsTab || isCurationTab);
 
   return (
     <ConcurrentModeratorChangesContext.Provider value={concurrentModeratorChanges}>
     <CoreTagsKeyboardProvider>
-    <div className={classes.root}>
-      {isInboxTab ? (
-        <CurationKeyboardHandler
-          onNextPost={handleNextThread}
-          onPrevPost={handlePrevThread}
-          onNextTab={handleNextTab}
-          onPrevTab={handlePrevTab}
-        />
-      ) : isReportsTab ? (
+    <div className={classNames(classes.root, { [classes.fullscreen]: reading })}>
+      {isReportsTab ? (
         <ModerationReportKeyboardHandler
           onNextReport={handleNextReport}
           onPrevReport={handlePrevReport}
@@ -508,6 +657,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         />
       ) : isPostsTab ? (
         <ModerationPostKeyboardHandler
+          onExitFullscreen={reading ? exitFullscreen : undefined}
           onNextPost={handleNextPost}
           onPrevPost={handlePrevPost}
           onNextTab={handleNextTab}
@@ -540,7 +690,13 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           dispatch={dispatch}
         />
       )}
-      {!state.openedUserId && (
+      {showMobileDetail && !reading && (
+        <div className={classes.mobileBackBar} onClick={handleMobileBack}>
+          <ArrowBackIcon className={classes.mobileBackIcon} />
+          Back to queue
+        </div>
+      )}
+      {!state.openedUserId && !reading && (
         <ModerationTabs
           tabs={visibleTabs}
           activeTab={state.activeTab}
@@ -548,8 +704,14 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           lastCuratedDate={lastCuratedDate}
         />
       )}
-      <div className={classNames(classes.mainContent, { [classes.teamInboxLayout]: isInboxTab && !state.openedUserId })}>
-        <div className={classes.leftPanel}>
+      <div className={classNames(classes.mainContent, {
+        [classes.mobileListMode]: !showMobileDetail,
+        [classes.mobileDetailMode]: showMobileDetail && !state.openedUserId,
+      })}>
+        <div
+          className={classes.leftPanel}
+          style={showDetailPanel ? getPanelFlexStyle('--supermod-list-panel-flex', listPanelWidth.width) : undefined}
+        >
           {needsDirectUser ? (
             <div className={classes.loading}>
               {directUserResult.loading || (directUser?._id === state.openedUserId) ? <Loading /> : <>
@@ -571,6 +733,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               comments={userComments}
               focusedContentIndex={state.focusedContentIndex}
               runningLlmCheckId={state.runningLlmCheckId}
+              contentLoading={userContentLoading}
+              inboxThreads={openedUserInboxThreads}
               sidebarTab={state.sidebarTab}
               addToUndoQueue={addToUndoQueue}
               dispatch={dispatch}
@@ -578,18 +742,23 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             />
           ) : (
             <>
-              {isUserTab(state.activeTab) && (
-                <div className={classes.undoQueueSection}>
+              {(isUserTab(state.activeTab) || isInboxTab) && <>
+                <div
+                  className={classNames(classes.undoQueueSection, { [classes.emptyUndoQueueSection]: state.undoQueue.length === 0 })}
+                  style={getPanelFlexStyle('--supermod-undo-queue-flex', undoQueuePanelWidth.width)}
+                >
+                  {isUserTab(state.activeTab) && <ModerationUserSortSelect userSort={userSort} onChange={handleUserSortChange} />}
                   <ModerationUndoHistory
                     undoQueue={state.undoQueue}
                     dispatch={dispatch}
                   />
                 </div>
-              )}
+                <ModerationPanelDivider panelWidth={undoQueuePanelWidth} resizes="previous" />
+              </>}
               <div className={classes.inboxListContainer}>
                 <ModerationInboxList
                   userGroups={filteredGroups}
-                  posts={state.activeTab === 'classifiedPosts' ? state.classifiedPosts : state.posts}
+                  posts={posts}
                   curationPosts={state.curationPosts}
                   teamInboxThreads={state.teamInboxThreads}
                   doneTeamInboxThreads={state.showDoneTeamInboxThreads ? state.doneTeamInboxThreads : null}
@@ -602,13 +771,11 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
                   tags={state.tags}
                   focusedUserId={state.focusedUserId}
                   focusedPostId={state.focusedPostId}
-                  focusedThreadId={state.focusedThreadId}
                   focusedReportId={state.focusedReportId}
                   focusedTagId={state.focusedTagId}
                   onFocusUser={handleOpenUser}
                   onOpenUser={handleOpenUser}
                   onFocusPost={handleFocusPost}
-                  onFocusThread={handleFocusThread}
                   onFocusReport={handleFocusReport}
                   onFocusTag={handleFocusTag}
                   activeTab={state.activeTab}
@@ -620,32 +787,23 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             </>
           )}
         </div>
+        {showDetailPanel && <ModerationPanelDivider key={reading ? "reader" : "normal"} panelWidth={listPanelWidth} resizes="previous" />}
         {isPostsTab && !openedUser && (
-          <div className={classes.postDetailPanel}>
+          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
             <ModerationPostSidebar
               post={focusedPost}
+              fullscreen={reading}
+              postsRemaining={posts.length - postIndex - 1 + unloadedPosts}
+              onNextPost={handleNextPost}
+              onPrevPost={handlePrevPost}
+              onToggleFullscreen={isClassifiedTab ? () => setFullscreen(!reading) : undefined}
               currentUser={currentUser}
               dispatch={dispatch}
             />
           </div>
         )}
-        {isInboxTab && !state.openedUserId && (
-          <>
-            <div className={classes.teamInboxThreadPanel}>
-              <TeamInboxThreadView
-                key={focusedThread?.conversation._id}
-                thread={focusedThread}
-                currentUser={currentUser}
-                dispatch={dispatch}
-              />
-            </div>
-            <div className={classes.teamInboxContentPanel}>
-              <TeamInboxContentPane key={focusedThread?.conversation._id} thread={focusedThread} />
-            </div>
-          </>
-        )}
         {isReportsTab && !openedUser && (
-          <div className={classes.postDetailPanel}>
+          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
             <ModerationReportView
               report={focusedReport}
               currentUser={currentUser}
@@ -654,7 +812,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           </div>
         )}
         {isTagsTab && !openedUser && (
-          <div className={classes.postDetailPanel}>
+          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
             <ModerationTagView
               tag={focusedTag}
               currentUser={currentUser}
@@ -663,7 +821,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           </div>
         )}
         {isCurationTab && !openedUser && (
-          <div className={classes.postDetailPanel}>
+          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
             <CurationPostView
               post={focusedCurationPost}
               currentUser={currentUser}

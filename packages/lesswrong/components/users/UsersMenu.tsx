@@ -1,6 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { MouseEvent, useContext } from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
+import { headerButtonStyles } from '../layout/headerButtonStyles';
 import { userCanDo, userCanQuickTake, userIsMemberOf } from '../../lib/vulcan-users/permissions';
 import { userGetDisplayName, userGetProfileUrl, userCanPost } from '../../lib/collections/users/helpers';
 
@@ -33,16 +34,18 @@ import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE } from '@/lib/cookies/cookies';
 
 const NewDialogueDialog = dynamic(() => import("../posts/NewDialogueDialog"), { ssr: false });
-const NewShortformDialog = dynamic(() => import("../shortform/NewShortformDialog"), { ssr: false });
 const AFApplicationForm = dynamic(() => import("../alignment-forum/AFApplicationForm"), { ssr: false });
 
 const styles = defineStyles('UsersMenu', (theme: ThemeType) => ({
   root: {
-    marginTop: 5,
     wordBreak: 'break-all',
     position: "relative"
   },
+  userButtonLink: {
+    "&:hover": {opacity: 1},
+  },
   userButtonRoot: {
+    ...headerButtonStyles(theme),
     // Mui default is 16px, so we're halving it to bring it into line with the
     // rest of the header components
     paddingLeft: 8,
@@ -155,7 +158,7 @@ const UsersMenu = () => {
 
   return (
     <div className={classes.root} {...eventHandlers}>
-      <Link to="/account">
+      <Link to="/account" className={classes.userButtonLink}>
         <Button
           classes={{root: classes.userButtonRoot}}
           onClick={menuButtonOnClick}
@@ -187,12 +190,7 @@ const UsersMenu = () => {
                 */}
               {(showNewButtons && userCanQuickTake(currentUser)) ? <DropdownItem
                 title="New Quick Take"
-                onClick={() => {
-                  openDialog({
-                    name:"NewShortformDialog",
-                    contents: ({onClose}) => <NewShortformDialog onClose={onClose}/>
-                  });
-                }}
+                to="/quicktakes"
               /> : null}
 
               {userCanPost(currentUser) ? <DropdownItem

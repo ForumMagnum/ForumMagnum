@@ -29,6 +29,7 @@ import { canPublishHomeDesign, MARKETPLACE_POST_ID } from '@/lib/collections/hom
 import { useNavigate } from '@/lib/routeUtil';
 import { getSiteUrl } from '@/lib/vulcan-lib/utils';
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
+import { breakpoints } from '@/lib/breakpoints';
 
 const myHomePageDesignSummariesQuery = gql(`
   query MyHomePageDesignSummaries {
@@ -118,7 +119,7 @@ const styles = defineStyles('HomeDesignChatPanel', (theme: ThemeType) => ({
     borderLeft: '1px solid rgba(23, 20, 17, 0.18)',
     boxShadow: 'inset 1px 0 0 rgba(255,255,255,0.35)',
     overflow: 'hidden',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       width: '100%',
       height: 'min(48dvh, 460px)',
       borderLeft: 'none',

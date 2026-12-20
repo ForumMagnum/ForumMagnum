@@ -22,16 +22,16 @@ import {
   postGetFacebookShareUrl,
   postGetDefaultStatus,
   getSocialPreviewImage,
-  isNotHostedHere,
   isDialogueParticipant,
   MINIMUM_COAUTHOR_KARMA,
   DEFAULT_QUALITATIVE_VOTE,
   userPassesCrosspostingKarmaThreshold,
   defaultVotingSystem,
   type RSVPType,
+  userCanCancelRsvp,
   postGetAbsolutePageUrl,
 } from "./helpers";
-import { postStatuses, READ_WORDS_PER_MINUTE, sideCommentAlwaysExcludeKarma, sideCommentFilterMinKarma } from "./constants";
+import { postStatuses, READ_WORDS_PER_MINUTE, sideCommentCacheVersion } from "./constants";
 import { userGetDisplayNameById } from "../../vulcan-users/helpers";
 import { loadByIds, getWithLoader, getWithCustomLoader } from "../../loaders";
 import SimpleSchema from "@/lib/utils/simpleSchema";
@@ -66,16 +66,13 @@ import { getLatestRev } from "@/server/editor/utils";
 import { getLocalTime } from "@/server/mapsUtils";
 import { getDefaultPostLocationFields, getDialogueMessageTimestamps, getPostHTML, getDialogueResponseIds } from "@/server/posts/utils";
 import { getPostReviewWinnerInfo } from "@/server/review/reviewWinnersCache";
-import { matchSideComments } from "@/server/sideComments";
+import { getPostPageContent, getPostSideComments } from "@/server/sideComments";
 import { getToCforPost } from "@/server/tableOfContents";
 import { cheerioParse } from "@/server/utils/htmlUtil";
-import { captureException } from "@/lib/sentryWrapper";
-import keyBy from "lodash/keyBy";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { CommentsViews } from "../comments/views";
 import { commentIncludedInCounts } from "../comments/helpers";
 import { votingSystemNames } from "@/lib/voting/votingSystemNames";
-import { backgroundTask } from "@/server/utils/backgroundTask";
 import { classifyPosts } from "@/server/frontpageClassifier/predictions";
 import { getCollectionBySlug } from "../sequences/helpers";
 
@@ -111,8 +108,8 @@ function sanitizeRsvpForPublic(rsvp: RSVPType) {
   return publicRsvp;
 }
 
-function userCanViewRsvpEmails(user: DbUser | null, post: DbPost) {
-  return userIsAdmin(user) || userOwns(user, post);
+function userCanViewRsvpEmail(user: DbUser | null, post: DbPost, rsvp: RSVPType) {
+  return userIsAdmin(user) || userCanCancelRsvp(user, post, rsvp);
 }
 
 export async function getLastReadStatus(post: DbPost, context: ResolverContext) {
@@ -145,19 +142,6 @@ async function getIsBookmarked(documentId: string, context: ResolverContext): Pr
   );
 
   return bookmarks.length > 0;
-}
-
-export const sideCommentCacheVersion = 2;
-export interface SideCommentsCache {
-  version: number;
-  createdAt: Date;
-  annotatedHtml: string;
-  commentsByBlock: Record<string, string[]>;
-}
-export interface SideCommentsResolverResult {
-  html: string;
-  commentsByBlock: Record<string, string[]>;
-  highKarmaCommentsByBlock: Record<string, string[]>;
 }
 
 const fmCrosspostOnCreate = getFillIfMissing({ isCrosspost: false });
@@ -1709,8 +1693,7 @@ const schema = {
       canRead: ["guests"],
       resolver: (post, args, context) => {
         if (!post.rsvps) return post.rsvps;
-        if (userCanViewRsvpEmails(context.currentUser, post)) return post.rsvps;
-        return post.rsvps.map(sanitizeRsvpForPublic);
+        return post.rsvps.map((rsvp) => userCanViewRsvpEmail(context.currentUser, post, rsvp) ? rsvp : sanitizeRsvpForPublic(rsvp));
       },
       validation: {
         simpleSchema: [rsvpType],
@@ -1960,6 +1943,26 @@ const schema = {
         nullable: true,
         idFieldName: "podcastEpisodeId",
       }),
+    },
+  },
+  narrationRecording: {
+    graphql: {
+      outputType: "NarrationRecording",
+      canRead: ["guests"],
+      resolver: async (post, args, context) => {
+        const { currentUser, NarrationRecordings } = context;
+        const recordings = await getWithLoader(context, NarrationRecordings, "postNarrationRecording", {}, "postId", post._id);
+        return accessFilterSingle(currentUser, "NarrationRecordings", recordings[0], context);
+      },
+      sqlResolver: ({ field, join }) =>
+        join({
+          table: "NarrationRecordings",
+          type: "left",
+          on: {
+            postId: field("_id"),
+          },
+          resolver: (recordingsField) => recordingsField("*"),
+        }),
     },
   },
   // Forces allowing the type 3 audio player even if the post is not new or high karma enough. Note
@@ -3452,22 +3455,19 @@ const schema = {
       },
     },
   },
+  pageContent: {
+    graphql: {
+      outputType: "PostPageContent",
+      canRead: ["guests"],
+      arguments: "version: String",
+      resolver: getPostPageContent,
+    },
+  },
   tableOfContents: {
     graphql: {
       outputType: "JSON",
       canRead: ["guests"],
-      resolver: async (document, args, context) => {
-        try {
-          return await getToCforPost({
-            document,
-            version: null,
-            context,
-          });
-        } catch (e) {
-          captureException(e);
-          return null;
-        }
-      },
+      resolver: getToCforPost,
     },
   },
   tableOfContentsRevision: {
@@ -3475,153 +3475,14 @@ const schema = {
       outputType: "JSON",
       canRead: ["guests"],
       arguments: "version: String",
-      resolver: async (document, args, context) => {
-        const { version = null } = args;
-        try {
-          return await getToCforPost({
-            document,
-            version,
-            context,
-          });
-        } catch (e) {
-          captureException(e);
-          return null;
-        }
-      },
+      resolver: getToCforPost,
     },
   },
   sideComments: {
     graphql: {
       outputType: "JSON",
       canRead: ["guests"],
-      resolver: async (post, _args, context) => {
-        const { SideCommentCaches, Comments } = context;
-        if (isNotHostedHere(post)) {
-          return null;
-        }
-        const cache = await SideCommentCaches.findOne({
-          postId: post._id,
-          version: sideCommentCacheVersion,
-        })
-
-        const cachedAt = new Date(cache?.createdAt ?? 0);
-        const editedAt = new Date(post.modifiedAt ?? 0);
-
-        const cacheIsValid = cache
-          && (!post.lastCommentedAt || cachedAt > post.lastCommentedAt)
-          && cachedAt > editedAt;
-
-        // Here we fetch the comments for the post. For the sake of speed, we
-        // project as few fields as possible. If the cache is invalid then we
-        // need to fetch _all_ of the comments on the post complete with contents.
-        // If the cache is valid then we only need the comments referenced in
-        // the cache, and we don't need the contents.
-        type CommentForSideComments =
-          Pick<DbComment, "_id" | "userId" | "baseScore"> &
-          Partial<Pick<DbComment, "contents">>;
-
-        const comments: CommentForSideComments[] = await Comments.find({
-          ...await getDefaultViewSelector(CommentsViews, context),
-          postId: post._id,
-          ...(cacheIsValid && {
-            _id: {
-              $in: Object.values(cache.commentsByBlock).flat(),
-            },
-          }),
-        }, {}, {
-          userId: 1,
-          baseScore: 1,
-          contents: cacheIsValid ? 0 : 1,
-        }).fetch();
-
-        let unfilteredResult: {
-          annotatedHtml: string,
-          commentsByBlock: Record<string, string[]>
-        } | null = null;
-
-        if (cacheIsValid) {
-          unfilteredResult = {
-            // We know that annotatedHtml is not null, it just looks that way cos of GraphQL-based perms
-            // TODO: rip out the GraphQL stuff for sideCommentsCache
-            annotatedHtml: cache.annotatedHtml!,
-            commentsByBlock: cache.commentsByBlock,
-          };
-        } else {
-          const toc = await getToCforPost({
-            document: post,
-            version: null,
-            context,
-          });
-          const html = toc?.html || (await getPostHTML(post, context));
-          const sideCommentMatches = matchSideComments({
-            html: html ?? "",
-            comments: comments.map((comment) => ({
-              _id: comment._id,
-              html: comment.contents?.html ?? "",
-            })),
-          });
-
-          backgroundTask(context.repos.sideComments.saveSideCommentCache(
-            post._id,
-            sideCommentMatches.html,
-            sideCommentMatches.sideCommentsByBlock
-          ));
-
-          unfilteredResult = {
-            annotatedHtml: sideCommentMatches.html,
-            commentsByBlock: sideCommentMatches.sideCommentsByBlock,
-          };
-        }
-
-        const alwaysShownIds = new Set<string>([]);
-        alwaysShownIds.add(post.userId);
-        for (const userId of post.coauthorUserIds) {
-          alwaysShownIds.add(userId);
-        }
-
-        const commentsById = keyBy(comments, (comment) => comment._id);
-        let highKarmaCommentsByBlock: Record<string, string[]> = {};
-        let nonnegativeKarmaCommentsByBlock: Record<string, string[]> = {};
-
-        for (let blockID of Object.keys(unfilteredResult.commentsByBlock)) {
-          const commentIdsHere = unfilteredResult.commentsByBlock[blockID];
-          const highKarmaCommentIdsHere = commentIdsHere.filter((commentId) => {
-            const comment = commentsById[commentId];
-            if (!comment)
-                return false;
-            else if (comment.baseScore >= sideCommentFilterMinKarma)
-              return true;
-            else if (alwaysShownIds.has(comment.userId))
-              return true;
-            else
-              return false;
-          });
-          if (highKarmaCommentIdsHere.length > 0) {
-            highKarmaCommentsByBlock[blockID] = highKarmaCommentIdsHere;
-          }
-
-          const nonnegativeKarmaCommentIdsHere = commentIdsHere.filter((commentId) => {
-            const comment = commentsById[commentId];
-            if (!comment)
-              return false;
-            else if (alwaysShownIds.has(comment.userId))
-              return true;
-            else if (comment.baseScore <= sideCommentAlwaysExcludeKarma)
-              return false;
-            else
-              return true;
-          });
-          if (nonnegativeKarmaCommentIdsHere.length > 0) {
-            nonnegativeKarmaCommentsByBlock[blockID] = nonnegativeKarmaCommentIdsHere;
-          }
-        }
-
-        return {
-          html: unfilteredResult.annotatedHtml,
-          commentsByBlock: nonnegativeKarmaCommentsByBlock,
-          highKarmaCommentsByBlock: highKarmaCommentsByBlock,
-        };
-      },
+      resolver: (post, _args, context) => getPostSideComments(post, context),
     },
   },
   /**

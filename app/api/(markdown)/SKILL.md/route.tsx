@@ -1,5 +1,21 @@
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import { NextRequest } from "next/server";
+import { CENTRAL_COLUMN_WIDTH } from "@/components/posts/PostsPage/constants";
+import {
+  IFRAME_WIDGET_FLOAT_WIDTHS,
+  IFRAME_WIDGET_WIDTHS,
+  getFloatedWidgetWidthInWideColumn,
+  getMinColumnWidthToFloat,
+} from "@/lib/lexical/iframeWidgetLayout";
+
+const widgetWidths = IFRAME_WIDGET_WIDTHS.join("|");
+const floatWidths = IFRAME_WIDGET_FLOAT_WIDTHS.join(", ").replace(/, (\d+)$/, " or $1");
+const floatThresholds = IFRAME_WIDGET_FLOAT_WIDTHS
+  .map((width) => `width ${width}: a column of ${getMinColumnWidthToFloat(width)}px or more`)
+  .join("; ");
+const floatDesktopWidths = IFRAME_WIDGET_FLOAT_WIDTHS
+  .map((width) => `width ${width}: ${getFloatedWidgetWidthInWideColumn(width)}px`)
+  .join("; ");
 
 export const markdownApiDocumentationMarkdown = (urlPrefix: string) => `---
 name: lesswrong
@@ -362,25 +378,73 @@ Deleting a widget:
 To insert a new custom widget (sandboxed HTML/JS) into the draft, make a POST
 request to:
     POST /api/agent/insertWidget
-    with JSON body: { postId, key, agentName?, content, location }
+    with JSON body: {
+      postId, key, agentName?, content, location,
+      layout?: { width?: ${widgetWidths}, side?: "left"|"right" }
+    }
 The content is raw HTML/JS — do not wrap it in markdown fences. The location
-works the same as insertBlock. A unique widgetId is generated automatically
-and returned in the response as { widgetId }, so you can later modify the
-widget with replaceWidget.
+works the same as insertBlock. The layout says how wide the widget is and,
+if it is narrower than the text, which side of the text it is on (see
+"Widget layout" below); a widget is full width unless you say otherwise. A
+unique widgetId is generated automatically and returned in the response as
+{ widgetId }, so you can later modify the widget with replaceWidget or
+setWidgetLayout.
 
 Custom widgets are represented in markdown with fenced code blocks using:
     \`\`\`widget[widgetId]
     ... html/js content ...
     \`\`\`
-Newly inserted widgets will have a unique widgetId in the bracket.
+Newly inserted widgets will have a unique widgetId in the bracket. A widget
+that isn't full width has its layout after the bracket, and a widget made
+before the current version of the widget API has its API version there:
+    \`\`\`widget[widgetId] width=38 side=right apiVersion=1
+A widget fence in markdown given to insertBlock can have the same settings.
 
-Widget layout. Widget iframes always render at 100% of the post-content
-column, whose width varies from ~340px on mobile up to ~700px on desktop.
-Strongly prefer responsive layouts (width: 100%, height: auto, flexbox or
-grid that adapts) over hard-coded pixel widths — a fixed pixel layout that
-fits one viewport almost certainly breaks the other.
+To change the layout of an existing widget, make a POST request to:
+    POST /api/agent/setWidgetLayout
+    with JSON body: {
+      postId, key, agentName?, widgetId,
+      layout: { width?: ${widgetWidths}, side?: "left"|"right" }
+    }
+The change is applied immediately; layout changes can't be suggestions.
 
-The iframe's height is auto-derived from \`document.body.offsetHeight\`
+Widget layout. A widget is either as wide as the post's text column (width
+100) or a fraction of it: ${floatWidths} percent. A widget with a
+fractional width is floated to the left or right side of the column, with
+its top level with the top of the block that follows it, and the text
+after it wraps around it. So to put a widget beside a paragraph, insert it
+before that paragraph.
+ * The text column is ${CENTRAL_COLUMN_WIDTH}px wide on desktop and about 340px on phones. A
+   widget is only floated where the column is wide enough for the widget
+   and readable text to sit side by side:
+       ${floatThresholds}
+   In a narrower column it is centered on a row of its own, at most as
+   wide as it is on desktop. So a fractional widget is shown at about its
+   desktop width nearly everywhere. Design it for that width:
+       ${floatDesktopWidths}
+ * Section headings (H1 and H2), dividers, embeds, footnotes and other
+   widgets always start below a floated widget; two widgets are never side
+   by side. Paragraphs, smaller headings, lists and quotes go beside it.
+   Code blocks and tables go beside it only if they fit there without
+   being squeezed, and otherwise start below it.
+ * A widget inside another block, such as a collapsible section, is always
+   as wide as that block.
+ * Use full width for a widget that is the subject of the text around it,
+   and a narrower one for a figure that supports a paragraph or two.
+ * Whatever its width, strongly prefer responsive layouts (width: 100%,
+   height: auto, flexbox or grid that adapts) over hard-coded pixel widths.
+   A widget's viewport is its own frame, so its media queries and viewport
+   units follow the widget's width, not the window's.
+
+Content wider than the widget's frame is scaled down to fit it, rather
+than the frame scrolling sideways. That keeps a fixed-width layout whole,
+but its text shrinks with it: a 600px layout in a quarter-width widget is
+shown at under a third of its size. The editor warns the author when text
+in a widget is shown very small. (A widget that sets \`overflow\` on its
+\`html\` or \`body\` element is left to handle its own overflow, and isn't
+scaled.)
+
+The iframe's height is auto-derived from the height of \`document.body\`
 plus body's vertical margins and re-measured on every layout change via a
 ResizeObserver the editor injects (you do not need to add one yourself).
 Reported height is clamped to 50–5000px and starts at 400px until the
@@ -396,12 +460,152 @@ In practice every layout-driven height we've seen is expressible with body
 CSS, so this is a backstop rather than a default tool — reach for it only
 when the auto-measurement is genuinely wrong for your widget.
 
-Note that the auto-measurement adds body's vertical margins to
-\`offsetHeight\`, so the browser's default ~8px body margin appears as
-narrow strips of the iframe's background above and below your content.
-If your widget has contrasting body styling (colored background, rounded
-card, etc.) and you want it edge-to-edge, reset \`html, body { margin: 0 }\`
-in the widget's CSS.
+Widget defaults. The page gives every widget these CSS variables:
+    --lw-font-serif        the font of the post's text
+    --lw-font-sans         the font of the site's interface and comments
+    --lw-primary-color     the site's highlight color (LessWrong's green)
+    --lw-secondary-color   a muted red that goes with it
+It also gives the widget's document these defaults:
+    :root { font-family: var(--lw-font-serif); accent-color: var(--lw-primary-color); }
+    body { margin: 0; }
+ * The defaults are in a cascade layer, so any rule of your own for the
+   same property overrides them, wherever in the widget it is.
+ * A widget whose fence says apiVersion=1 was made before these defaults
+   existed and isn't given them: it has the browser's own (a Times-like
+   font and an 8px body margin). It does have the variables. A widget's
+   API version is set when it's created and can't be changed; to move one
+   to the current version, delete it and insert it again.
+ * The color variables may hold \`light-dark()\` values. That works wherever
+   CSS takes a color. To get a color for a canvas, give an element
+   \`color: var(--lw-primary-color)\` and read its computed \`color\`.
+
+Widget style. A widget should read as part of the post, not as a card
+placed on top of it.
+ * Leave the background transparent, and don't draw a border or shadow
+   around the whole widget.
+ * Use the default serif font for text that reads as part of the post,
+   and \`var(--lw-font-sans)\` for labels, axes and controls.
+ * Use \`var(--lw-primary-color)\` as the first highlight color and
+   \`var(--lw-secondary-color)\` as the second. Keep everything else to the
+   text color and greys.
+ * Keep the text in a widget short: labels, numbers, a caption.
+   Explanation belongs in the post, where it can be read, quoted and
+   commented on.
+ * A widget shouldn't have scrollbars. Let it grow to the height of its
+   content, and only make a region scroll when scrolling is the point of
+   it (a long log, say).
+ * For the look to aim for, see the charts and interactive figures of
+   AI 2027 (https://ai-2027.com) if you're able to: few colors, thin
+   lines, plain shapes, and type that matches the page around it.
+
+Light and dark themes. The reader may be using the site's light theme or
+its dark one. The page sets \`color-scheme\` on the widget's root element to
+\`light\` or \`dark\` to match, when the widget loads and whenever the theme
+changes. A widget that sets no colors of its own then just works: the
+iframe is transparent, so the page's background shows through, and the
+browser's default text color, form controls and scrollbars follow the
+theme.
+ * For colors of your own, use \`light-dark()\`, which follows the root's
+   color scheme: \`color: light-dark(#333, #ddd)\`.
+ * Don't use \`@media (prefers-color-scheme: dark)\` for this. In most
+   browsers it reports the operating system's setting, which can differ
+   from the theme the reader chose on the site.
+ * If you hard-code colors instead, set the background and the text color
+   together. Setting only one leaves the other to follow the theme, which
+   ends in dark text on the dark page, or white text on a white card.
+
+For colors picked in script (a canvas, a charting library), the page also
+posts the color scheme to the widget:
+    window.addEventListener('message', (event) => {
+      if (event.data?.type !== 'iframe-widget-color-scheme') return;
+      draw(event.data.colorScheme); // 'light' or 'dark'
+    });
+ * Use the value from the message. Colors read back from CSS inside this
+   listener may still be the old scheme's, because the root element is
+   updated just after it runs.
+ * Until the first message arrives the widget is in the light scheme, and
+   where no page is listening it stays there, so draw for light by default.
+
+Linked widgets. Widgets in the same post can share state, so that (for
+example) a slider in one widget drives charts in several others. The page
+holds a set of named JSON values for each post. A widget changes values by
+posting them to its parent, and is told when another widget changes them:
+    const state = { growthRate: 2.4 };
+    window.addEventListener('message', (event) => {
+      if (event.data?.type !== 'iframe-widget-state') return;
+      Object.assign(state, event.data.values);
+      render();
+    });
+    slider.addEventListener('input', () => {
+      state.growthRate = Number(slider.value);
+      render();
+      parent.postMessage({
+        type: 'iframe-widget-state-set',
+        values: { growthRate: state.growthRate },
+      }, '*');
+    });
+ * An iframe-widget-state message holds only the keys that changed. The
+   first one a widget receives holds every value set so far (possibly none)
+   and means the page is now listening.
+ * A widget isn't normally sent its own changes, so apply them locally
+   before posting, as above. When another widget has just changed the same
+   key, the page does send the value back, to settle which change won, so
+   always apply what you receive.
+ * A key has no shared value until some widget sets it, so give every
+   widget that uses a key the same default for it.
+ * If widgets publish values computed from other shared values, have one
+   widget own each computed key. Two widgets that each republish a
+   different value for the same key will loop forever.
+ * Attach the message listener in a script that runs while the widget
+   loads, not after awaiting a fetch or a dynamic import; the first message
+   can arrive as soon as the widget has loaded.
+ * Anything posted before that first message may be dropped. That rarely
+   matters for changes the reader makes, but a widget that publishes values
+   on startup (the output of a computation, say) should post them in
+   response to the first message instead.
+ * Every widget must still work alone. Excerpts, feeds and other sites may
+   show only some of a post's widgets, or have no page listening.
+ * Values must be plain JSON, and all of a post's values together are
+   limited to about 250KB. Keys starting with "lw." are reserved. A write
+   that breaks these rules is ignored, with a warning in the console.
+ * The state lasts for one page view: it isn't saved, and isn't shared
+   between readers or tabs. While a draft stays open in the editor it also
+   outlives changes to a widget's code, so when you change what a key
+   means, give the key a new name.
+
+Theater mode. A widget can ask to be expanded to fill most of the browser
+tab, for content that needs more room than the post column. (This is not
+the browser's fullscreen mode, which widgets can't use.) The page dims
+everything else and adds its own close button; the reader can also leave
+with the Escape key or by clicking outside the widget.
+    window.addEventListener('message', (event) => {
+      if (event.data?.type !== 'iframe-widget-theater') return;
+      expandButton.hidden = false;
+      document.body.classList.toggle('theater', event.data.active);
+    });
+    expandButton.addEventListener('click', () => {
+      parent.postMessage({
+        type: 'iframe-widget-theater-set',
+        active: true,
+      }, '*');
+    });
+ * The page sends iframe-widget-theater when the widget loads and whenever
+   the mode changes, including when the reader closes it. Keep the expand
+   button hidden until the first one arrives: where nothing sends it (other
+   sites, older browsers), theater mode isn't available.
+ * A request to enter is only honored when it is posted from a click or
+   key press inside the widget; otherwise it is ignored, with a warning in
+   the console. Posting { active: false } leaves, and needs no gesture.
+ * It is the same document in both modes, so nothing is reloaded and the
+   widget keeps its state.
+ * In theater mode the frame is sized by the page, not by the widget's
+   content. Lay the widget out against its viewport (100vh, or
+   window.innerHeight and the resize event) and scroll inside it if the
+   content is taller. The frame can be anywhere from phone-sized to much
+   wider than the post column.
+ * If the widget uses the Escape key itself (to close a menu, say), call
+   event.preventDefault() in its keydown handler and the page won't treat
+   that key press as a request to leave.
 
 To replace the HTML/JS contents of a widget, make a POST request to:
     POST /api/agent/replaceWidget

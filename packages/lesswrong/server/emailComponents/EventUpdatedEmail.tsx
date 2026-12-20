@@ -2,8 +2,7 @@
 import React from 'react';
 import { postGetAbsolutePageUrl } from '../../lib/collections/posts/helpers';
 import { getSiteUrl } from "../../lib/vulcan-lib/utils";
-import { defineStyles } from "@/components/hooks/defineStyles";
-import { EmailContextType, emailUseStyles } from "./emailContext";
+import { EmailContextType } from "./emailContext";
 import { gql } from "@/lib/generated/gql-codegen";
 import PrettyEventDateTime from '@/components/events/modules/PrettyEventDateTime';
 import { emailUseRecipientTimezone } from './useEmailRecipientTimezone';
@@ -19,45 +18,14 @@ const PostsBaseQuery = gql(`
   }
 `);
 
-const styles = defineStyles("EventUpdatedEmail", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 40
-  },
-  headingSection: {
-    fontFamily: "Arial, sans-serif",
-    color: theme.palette.text.normal,
-    marginBottom: 40
-  },
-  heading: {
-    fontSize: 28,
-    fontWeight: "normal",
-    marginBottom: 0
-  },
-  headingLink: {
-    color: theme.palette.primary.main,
-    textDecoration: "none",
-  },
-  groupName: {
-    fontSize: 14,
-    fontStyle: "italic",
-    marginTop: 12,
-  },
-  label: {
-    color: theme.palette.text.dim,
-    fontSize: 14,
-    marginBottom: 3
-  },
-  data: {
-    fontSize: 18,
-  },
-  onlineEventLocation: {},
-}));
+const HEADING_LINK_CLASSES = "text-primary-main no-underline";
+const LABEL_CLASSES = "mb-[3px] text-[14px] text-dim";
+const DATA_CLASSES = "text-[18px]";
 
 export const EventUpdatedEmail = async({postId, emailContext}: {
   postId: string,
   emailContext: EmailContextType
 }) => {
-  const classes = emailUseStyles(styles, emailContext);
   const now = new Date();
   const { data } = await emailUseQuery(PostsBaseQuery, {
     variables: { documentId: postId },
@@ -74,31 +42,30 @@ export const EventUpdatedEmail = async({postId, emailContext}: {
   let eventLocation: string|React.JSX.Element = post.location ?? ""
   if (post.onlineEvent) {
     eventLocation = post.joinEventLink ? <a
-      className={classes.onlineEventLocation}
       href={post.joinEventLink}
       target="_blank" rel="noopener noreferrer">
         {post.joinEventLink}
     </a> : "Online event"
   }
     
-  return <div className={classes.root}>
-    <div className={classes.headingSection}>
-      <h1 className={classes.heading}>
-        <a href={link} className={classes.headingLink}>{post.title}</a> has been updated
+  return <div className="mb-10">
+    <div className="mb-10 font-[family-name:Arial,sans-serif] text-normal">
+      <h1 className="mb-0 text-[28px] font-normal">
+        <a href={link} className={HEADING_LINK_CLASSES}>{post.title}</a> has been updated
       </h1>
-      {post.group && <p className={classes.groupName}>
-        Posted in <a href={`${getSiteUrl(emailContext.resolverContext.forumType).slice(0,-1)}/groups/${post.group._id}`} className={classes.headingLink}>{post.group.name}</a>
+      {post.group && <p className="mt-3 text-[14px] italic">
+        Posted in <a href={`${getSiteUrl(emailContext.resolverContext.forumType).slice(0,-1)}/groups/${post.group._id}`} className={HEADING_LINK_CLASSES}>{post.group.name}</a>
       </p>}
     </div>
     <p>
-      <div className={classes.label}>Date and Time</div>
-      <div className={classes.data}>
+      <div className={LABEL_CLASSES}>Date and Time</div>
+      <div className={DATA_CLASSES}>
         <PrettyEventDateTime now={now} post={post} timezone={timezoneIsKnown ? timezone : undefined} />
       </div>
     </p>
     <p>
-      <div className={classes.label}>Location</div>
-      <div className={classes.data}>{eventLocation}</div>
+      <div className={LABEL_CLASSES}>Location</div>
+      <div className={DATA_CLASSES}>{eventLocation}</div>
     </p>
   </div>
 }

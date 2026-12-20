@@ -13,7 +13,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { userIsMemberOf } from '@/lib/vulcan-users/permissions';
 import { sanitizeEditableFieldValues } from '../tanstack-form-components/helpers';
 import ErrorMessage from "../common/ErrorMessage";
-import LoginForm from "../users/LoginForm";
+import CenteredLoginForm from "../users/CenteredLoginForm";
 import SingleColumnSection from "../common/SingleColumnSection";
 import { Typography } from "../common/Typography";
 import Loading from "../vulcan-core/Loading";
@@ -290,7 +290,7 @@ const PostsNewFormInner = () => {
   }, [currentUser, currentUserWithModGuidelines, templateLoading, createPost, navigate, JSON.stringify(prefilledProps)]);
 
   if (!currentUser) {
-    return (<LoginForm />);
+    return <CenteredLoginForm />;
   }
   if (!currentUserWithModGuidelines) {
     return <Loading/>

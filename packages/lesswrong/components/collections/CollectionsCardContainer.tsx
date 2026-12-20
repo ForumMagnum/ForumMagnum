@@ -1,12 +1,13 @@
 import React, { ReactNode } from 'react';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("CollectionsCardContainer", (theme: ThemeType) => ({
   root: {
     display:"flex",
     flexWrap: "wrap",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexDirection: "column",
       alignItems: "center",
       padding: 0,

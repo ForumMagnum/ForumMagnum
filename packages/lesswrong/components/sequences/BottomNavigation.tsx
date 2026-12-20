@@ -1,6 +1,6 @@
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import React from 'react';
-import { legacyBreakpoints } from '../../lib/utils/theme';
+import { breakpoints } from '@/lib/breakpoints';
 import withErrorBoundary from '../common/withErrorBoundary'
 import classnames from 'classnames';
 import { useCurrentUser } from '../common/withUser';
@@ -19,13 +19,13 @@ const styles = defineStyles('BottomNavigation', (theme: ThemeType) => ({
     marginTop: -15,
     paddingBottom: 55,
 
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       width: "100%",
       textAlign: "left",
       paddingLeft: 25,
       paddingBottom: 10,
     },
-    [legacyBreakpoints.maxTiny]: {
+    [breakpoints.down('tiny')]: {
       paddingLeft: 5,
     }
   },
@@ -36,7 +36,7 @@ const styles = defineStyles('BottomNavigation', (theme: ThemeType) => ({
   nextPost: {
     float: "right",
 
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       paddingBottom: 50
     }
   },
@@ -55,7 +55,7 @@ const styles = defineStyles('BottomNavigation', (theme: ThemeType) => ({
     right: 0,
     top: 0,
 
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       display: "none"
     }
   },

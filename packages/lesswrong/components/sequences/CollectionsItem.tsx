@@ -16,6 +16,7 @@ import { ContentItemBody } from "../contents/ContentItemBody";
 import PostsTooltip from "../posts/PostsPreviewTooltip/PostsTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('CollectionsItem', (theme: ThemeType) => ({
   root: {
@@ -76,18 +77,18 @@ const styles = defineStyles('CollectionsItem', (theme: ThemeType) => ({
   },
   image: {
     objectFit: "cover",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: 96
     }
   },
   small: {
     width: 'calc(50% - 8px)',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%"
     }
   },
   hideOnMobile: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     }
   },

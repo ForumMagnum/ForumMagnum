@@ -178,6 +178,14 @@ export const PostPodcastEpisode = gql(`
   }
 `);
 
+export const PostNarrationRecording = gql(`
+  fragment PostNarrationRecording on Post {
+    narrationRecording {
+      ...NarrationRecordingFragment
+    }
+  }
+`);
+
 export const PostsListWithVotes = gql(`
   fragment PostsListWithVotes on Post {
     ...PostsList
@@ -314,11 +322,7 @@ export const PostsList = gql(`
     ...PostsListBase
     deletedDraft
     contents {
-      _id
-      htmlHighlight
-      plaintextDescription
-      wordCount
-      version
+      ...RevisionPreview
     }
     isBookmarked
     fmCrosspost {
@@ -521,20 +525,17 @@ export const PostsRevision = gql(`
   }
 `)
 
-export const PostsWithNavigationAndRevision = gql(`
-  fragment PostsWithNavigationAndRevision on Post {
-    ...PostsRevision
+export const PostsWithNavigationBase = gql(`
+  fragment PostsWithNavigationBase on Post {
+    ...PostsDetails
     ...PostSequenceNavigation
-    customHighlight {
-      ...RevisionDisplay
-    }
-    
-    tableOfContentsRevision(version: $version)
+    version
     reviewWinner {
       ...ReviewWinnerAll
     }
     
     ...PostPodcastEpisode
+    ...PostNarrationRecording
 
     glossary {
       ...JargonTermsPost
@@ -542,20 +543,37 @@ export const PostsWithNavigationAndRevision = gql(`
   }
 `)
 
+export const PostsWithNavigationAndRevision = gql(`
+  fragment PostsWithNavigationAndRevision on Post {
+    ...PostsWithNavigationBase
+    contents(version: $version) {
+      ...RevisionPreview
+    }
+    pageContent(version: $version) {
+      html
+      sections
+    }
+    revisions {
+      ...RevisionMetadata
+    }
+    customHighlight {
+      ...RevisionDisplay
+    }
+  }
+`)
+
 export const PostsWithNavigation = gql(`
   fragment PostsWithNavigation on Post {
-    ...PostsPage
-    ...PostSequenceNavigation
-    
-    tableOfContents
-    reviewWinner {
-      ...ReviewWinnerAll
+    ...PostsWithNavigationBase
+    myEditorAccess
+    contents {
+      ...RevisionPreview
     }
-
-    ...PostPodcastEpisode
-
-    glossary {
-      ...JargonTermsPost
+    pageContent {
+      html
+      sections
+      commentsByBlock
+      highKarmaCommentsByBlock
     }
   }
 `)
@@ -589,7 +607,6 @@ export const PostsPage = gql(`
     contents {
       ...RevisionDisplay
     }
-    sideComments
     myEditorAccess
   }
 `)
@@ -597,7 +614,6 @@ export const PostsPage = gql(`
 export const PostsEdit = gql(`
   fragment PostsEdit on Post {
     ...PostsDetails
-    sideComments
     myEditorAccess
     version
     coauthorUserIds
@@ -615,7 +631,6 @@ export const PostsEdit = gql(`
     customHighlight {
       ...RevisionEdit
     }
-    tableOfContents
     subforumTagId
     socialPreviewImageId
     socialPreview {
@@ -834,19 +849,6 @@ export const PostsRSSFeed = gql(`
     scoreExceeded125Date
     scoreExceeded200Date
     metaDate
-  }
-`)
-
-export const PostsOriginalContents = gql(`
-  fragment PostsOriginalContents on Post {
-    _id
-    contents {
-      _id
-      originalContents {
-        type
-        data
-      }
-    }
   }
 `)
 

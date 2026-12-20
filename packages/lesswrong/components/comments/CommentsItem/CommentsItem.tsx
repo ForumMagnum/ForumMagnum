@@ -285,6 +285,7 @@ export const CommentsItem = ({
       return <CommentBody
         commentBodyRef={commentBodyRef}
         truncated={truncated}
+        collapsed={comment.deleted && collapsed}
         comment={comment}
         postPage={postPage}
         voteProps={voteProps}
@@ -458,7 +459,7 @@ const CommentTitleRow = ({comment, treeOptions, isChild, showPinnedOnProfile}: {
     </div>}
     {moderatedCommentId === comment._id && <FlagIcon className={classes.flagIcon} />}
     {showPostTitle && !isChild && hasPostField(comment) && comment.postId && comment.post && <PostsTooltip inlineBlock postId={comment.postId}>
-        <Link className={classes.postTitle} to={commentGetPageUrlFromIds({postId: comment.postId, commentId: comment._id, postSlug: ""})}>
+        <Link className={classes.postTitle} to={commentGetPageUrlFromIds({postId: comment.postId, commentId: comment._id, postSlug: comment.post.slug})}>
           {comment.post.draft && "[Draft] "}
           {comment.post.title}
         </Link>

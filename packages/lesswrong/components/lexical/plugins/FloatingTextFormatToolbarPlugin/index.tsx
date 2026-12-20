@@ -62,6 +62,7 @@ import {
   WRAP_SELECTION_IN_COLLAPSIBLE_SECTION_COMMAND,
 } from '@/components/editor/lexicalPlugins/collapsibleSections/CollapsibleSectionsPlugin';
 import { SHORTCUTS } from '../ShortcutsPlugin/shortcuts';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('LexicalFloatingTextFormatToolbar', (theme: ThemeType) => ({
   popup: {
@@ -186,7 +187,7 @@ const styles = defineStyles('LexicalFloatingTextFormatToolbar', (theme: ThemeTyp
     color: theme.palette.grey[600],
     fontSize: 12,
     marginLeft: 4,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -194,7 +195,7 @@ const styles = defineStyles('LexicalFloatingTextFormatToolbar', (theme: ThemeTyp
     color: theme.palette.grey[400],
     fontSize: 12,
     marginLeft: 4,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       display: 'none',
     },
   },

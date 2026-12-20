@@ -93,6 +93,13 @@ const PreferencesSettingsTab = ({
           label="Sort drafts by"
         />
 
+        <SettingsToggleRow
+          value={settings.justifiedText}
+          onChange={(value) => void updateSettings({ justifiedText: value })}
+          label="Justify text"
+          description="Line up both edges of the text in posts and comments, hyphenating words where it helps"
+        />
+
         {userCanViewJargonTerms(settings, forumType) && (
           <SettingsToggleRow
             value={settings.postGlossariesPinned}

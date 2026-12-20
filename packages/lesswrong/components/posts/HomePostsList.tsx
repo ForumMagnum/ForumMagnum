@@ -26,11 +26,11 @@ import { useListPages, type ListPage } from '../hooks/useListPages';
 import SlidingPages from '../common/SlidingPages';
 import PrevNextNavigation, { type PrevNextNavigationProps } from '../common/PrevNextNavigation';
 import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
-import { useTheme } from '../themes/useTheme';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { isClient } from '@/lib/executionEnvironment';
 import LWPlaceholderPostsItem from './LWPlaceholderPostsItem';
 import range from 'lodash/range';
+import { breakpoints } from '@/lib/breakpoints';
 
 type LoadMoreSettings = {
   loadMore: (RecombeeConfiguration | HybridRecombeeConfiguration)['loadMore'];
@@ -45,14 +45,14 @@ type LoadMoreSettings = {
 
 const styles = defineStyles("HomePostsList", (theme: ThemeType) => ({
   hiddenOnPhones: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       '&&': {
         display: "none",
       },
     },
   },
   phonesOnly: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       '&&': {
         display: "none",
       },
@@ -419,7 +419,6 @@ const HomePostsListLoaded = ({ algorithm, settings, limit, paged, children }: Ho
 }
 
 const HomePostsListWrapper = ({ algorithm, settings, limit = 15, children }: HomePostsListProps) => {
-  const theme = useTheme();
   const paginationGroup = useABTest(frontpagePostsPagingABTest);
   const wideEnoughForPaging = useIsAboveBreakpoint(PAGING_MIN_BREAKPOINT);
   const paged = paginationGroup === "paged" && wideEnoughForPaging;
@@ -429,7 +428,7 @@ const HomePostsListWrapper = ({ algorithm, settings, limit = 15, children }: Hom
   // still the server's guess, which events fired on mount would be labelled
   // with, so this reads the width itself. It mustn't affect what's rendered.
   const inPagingTest = isClient
-    ? window.innerWidth >= theme.breakpoints.values[PAGING_MIN_BREAKPOINT]
+    ? window.innerWidth >= breakpoints.values[PAGING_MIN_BREAKPOINT]
     : wideEnoughForPaging;
 
   return <AnalyticsContext postsFeedPagination={inPagingTest ? paginationGroup : undefined}>

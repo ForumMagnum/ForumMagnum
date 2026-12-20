@@ -1,5 +1,6 @@
 import { SENT_MODERATOR_MESSAGE } from "@/lib/collections/moderatorActions/constants";
-import { userIsAdmin, userIsAdminOrMod } from '../../lib/vulcan-users/permissions';
+import { userIsAdmin } from '../../lib/vulcan-users/permissions';
+import { isTeamInboxStaff } from '@/lib/collections/conversations/helpers';
 import { loadByIds } from '../../lib/loaders';
 import type { AfterCreateCallbackProperties } from '../mutationCallbacks';
 import { createNotifications } from '../notificationCallbacksHelpers';
@@ -101,7 +102,7 @@ export async function updateConversationActivity(message: DbMessage, context: Re
   // moderator inbox. Staff replies, including automated appeal-link replies from
   // the team account, mark it done. A later user message reopens it.
   const teamInboxFields = conversation.moderator
-    ? { awaitingModeratorReply: !userIsAdminOrMod(user) && message.userId !== await getAdminTeamAccountId(context) }
+    ? { awaitingModeratorReply: !isTeamInboxStaff(user, await getAdminTeamAccountId(context)) }
     : {};
 
   const userContext = await computeContextFromUser({ user: user, isSSR: false, forumType: context.forumType });

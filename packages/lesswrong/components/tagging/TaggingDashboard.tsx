@@ -22,6 +22,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const TagFlagFragmentMultiQuery = gql(`
   query multiTagFlagTaggingDashboardQuery($selector: TagFlagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -63,7 +64,7 @@ const styles = defineStyles("TaggingDashboard", (theme: ThemeType) => ({
     maxWidth: SECTION_WIDTH,
     marginLeft: "auto",
     marginRight: "auto",
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       width: SECTION_WIDTH // TODO: replace this hacky solution with a more comprehensive refactoring of SingleColumnSection. 
       // (SingleColumnLayout should probably be replaced by grid-css in Layout.tsx)
     }

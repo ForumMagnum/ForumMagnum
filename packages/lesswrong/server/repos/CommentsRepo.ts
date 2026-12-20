@@ -7,7 +7,7 @@ import orderBy from 'lodash/orderBy';
 import { filterWhereFieldsNotNull } from "../../lib/utils/typeGuardUtils";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import type { ForumTypeString } from "../../lib/instanceSettings";
-import { getTagFilterMultiplierSql, getTagFilterSelector, getViewableCommentsSelector, getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getTagFilterMultiplierSql, getTagFilterSelector, getViewableCommentsSelector, getViewablePostsSelector } from "./helpers";
 import type { ClassifiedTagFilters } from "@/lib/filterSettings";
 import { joinReaderUpvote, readerFollowedAuthorIds, readerSeesLessOf } from "./aiDigestSqlHelpers";
 import { FeedCommentFromDb, ThreadEngagementStats } from "../../components/ultraFeed/ultraFeedTypes";
@@ -55,6 +55,15 @@ export interface AiDigestThreadCommentRow {
   seenInFeed: boolean;
   seesLess: boolean;
   anchorIneligible: "readerAuthored" | "onReaderPost" | "replyToReader" | null;
+}
+
+interface CommentInUsersDiscussionRow {
+  _id: string;
+  userId: string;
+  parentCommentId: string | null;
+  baseScore: number;
+  commenterKarma: number;
+  postAuthorIds: string[];
 }
 
 const aiDigestVisibleCommentConditions = (alias: string) => `
@@ -216,7 +225,7 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
       SELECT
         c."_id",
         c."_id" AS "objectID",
-        c."userId",
+        author."_id" AS "userId",
         COALESCE(c."baseScore", 0) AS "baseScore",
         COALESCE(c."deleted", FALSE) AS "deleted",
         COALESCE(c."draft", FALSE) AS "draft",
@@ -229,18 +238,9 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
         c."postedAt",
         EXTRACT(EPOCH FROM c."postedAt") * 1000 AS "publicDateMs",
         COALESCE(c."af", FALSE) AS "af",
-        CASE
-          WHEN author."deleted" THEN NULL
-          ELSE author."slug"
-        END AS "authorSlug",
-        CASE
-          WHEN author."deleted" THEN NULL
-          ELSE author."displayName"
-        END AS "authorDisplayName",
-        CASE
-          WHEN author."deleted" THEN NULL
-          ELSE author."username"
-        END AS "authorUserName",
+        author."slug" AS "authorSlug",
+        author."displayName" AS "authorDisplayName",
+        author."username" AS "authorUserName",
         c."postId",
         post."title" AS "postTitle",
         post."slug" AS "postSlug",
@@ -259,27 +259,28 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
         NOW() AS "exportedAt"
       FROM "Comments" c
       LEFT JOIN "Users" author ON c."userId" = author."_id"
+        AND ${getCreditedAuthorSelector("author", "c")}
       LEFT JOIN "Posts" post on c."postId" = post."_id"
       LEFT JOIN "Tags" tag on c."tagId" = tag."_id"
     `;
   }
 
-  getSearchDocumentById(id: string): Promise<SearchComment> {
-    return this.getRawDb().one(`
+  getSearchDocumentById(id: string): Promise<SearchComment | null> {
+    return this.getRawDb().oneOrNone(`
       -- CommentsRepo.getSearchDocumentById
       ${this.getSearchDocumentQuery()}
       WHERE c."_id" = $1
     `, [id]);
   }
 
-  getSearchDocuments(limit: number, offset: number): Promise<SearchComment[]> {
+  getSearchDocuments(limit: number, afterId: string | null): Promise<SearchComment[]> {
     return this.getRawDb().any(`
       -- CommentsRepo.getSearchDocuments
       ${this.getSearchDocumentQuery()}
-      ORDER BY c."createdAt" DESC
+      WHERE ($2::TEXT IS NULL OR c."_id" > $2)
+      ORDER BY c."_id"
       LIMIT $1
-      OFFSET $2
-    `, [limit, offset]);
+    `, [limit, afterId]);
   }
 
   async countSearchDocuments(): Promise<number> {
@@ -429,48 +430,101 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
   }
 
   /**
-   * Return an array of { commentId: string; userId: string }, where the `commentId`s correspond to
-   * the parents of the given comment, starting with the most recent (and not including the comment given)
+   * For each of the given comments, return its parents as { replyCommentId, commentId, userId },
+   * starting with the most recent (and not including the comment given). `limit` is per comment.
    */
   async getParentCommentIds({
-    commentId,
+    commentIds,
     limit = 20,
   }: {
-    commentId: string;
+    commentIds: string[];
     limit?: number;
-  }): Promise<Array<{ commentId: string; userId: string }>> {
-    return this.getRawDb().any<{ commentId: string; userId: string }>(
+  }): Promise<Array<{ replyCommentId: string; commentId: string; userId: string }>> {
+    return this.getRawDb().any<{ replyCommentId: string; commentId: string; userId: string }>(
       `
-      -- CommentsRepo.getParentCommentIdsAndUserIds
+      -- CommentsRepo.getParentCommentIds
       WITH RECURSIVE parent_comments AS (
         SELECT
+          "_id" AS "replyCommentId",
           "parentCommentId"
         FROM
           "Comments"
         WHERE
-          "_id" = $1
+          "_id" IN ($(commentIds:csv))
         UNION
         SELECT
+          pc."replyCommentId",
           c."parentCommentId"
         FROM
           "Comments" c
           INNER JOIN parent_comments pc ON c."_id" = pc."parentCommentId"
+      ),
+      ranked_parent_comments AS (
+        SELECT
+          pc."replyCommentId",
+          pc."parentCommentId" AS "commentId",
+          c."userId",
+          ROW_NUMBER() OVER (PARTITION BY pc."replyCommentId" ORDER BY c."postedAt" DESC) AS "rank"
+        FROM
+          parent_comments pc
+        LEFT JOIN "Comments" c ON c._id = pc."parentCommentId"
+        WHERE
+          pc."parentCommentId" IS NOT NULL
+          AND c.deleted IS NOT TRUE
+          AND c."deletedPublic" IS NOT TRUE
       )
       SELECT
-        pc."parentCommentId" AS "commentId",
-        c."userId"
+        "replyCommentId",
+        "commentId",
+        "userId"
       FROM
-        parent_comments pc
-      LEFT JOIN "Comments" c ON c._id = pc."parentCommentId"
+        ranked_parent_comments
       WHERE
-        pc."parentCommentId" IS NOT NULL
-        AND c.deleted IS NOT TRUE
-        AND c."deletedPublic" IS NOT TRUE
+        "rank" <= $(limit)
       ORDER BY
-        c."postedAt" DESC LIMIT $2;
+        "replyCommentId",
+        "rank";
     `,
-      [commentId, limit]
+      { commentIds, limit }
     );
+  }
+
+  /**
+   * Visible comments by other users on the user's posts or in threads they've
+   * commented in. A superset of the replies to them: a comment in one of those
+   * threads may be on a branch that doesn't include any of their comments.
+   */
+  async getCommentsInUsersDiscussionsSince({ userId, since }: {
+    userId: string;
+    since: Date;
+  }): Promise<CommentInUsersDiscussionRow[]> {
+    return this.getRawDb().any<CommentInUsersDiscussionRow>(`
+      -- CommentsRepo.getCommentsInUsersDiscussionsSince
+      SELECT
+        c._id,
+        c."userId",
+        c."parentCommentId",
+        c."baseScore",
+        u.karma AS "commenterKarma",
+        ARRAY_REMOVE(ARRAY[p."userId"] || p."coauthorUserIds", NULL) AS "postAuthorIds"
+      FROM "Comments" c
+      JOIN "Users" u ON u._id = c."userId"
+      LEFT JOIN "Posts" p ON p._id = c."postId"
+      WHERE
+        c."postedAt" > $(since)
+        AND c."userId" <> $(userId)
+        AND c.deleted IS NOT TRUE
+        AND ${getViewableCommentsSelector("c")}
+        AND (
+          p."userId" = $(userId)
+          OR $(userId) = ANY(p."coauthorUserIds")
+          OR c."topLevelCommentId" IN (
+            SELECT COALESCE(mine."topLevelCommentId", mine._id)
+            FROM "Comments" mine
+            WHERE mine."userId" = $(userId)
+          )
+        )
+    `, { userId, since });
   }
 
   async getPostReviews(postIds: string[], reviewsPerPost: number, minScore: number): Promise<DbComment[][]> {

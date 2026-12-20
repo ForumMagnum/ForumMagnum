@@ -12,7 +12,7 @@ import { defaultSequenceBannerIdSetting, nofollowKarmaThreshold } from '@/lib/in
 import { isFriendlyUI } from '../../themes/forumTheme';
 import { allowSubscribeToSequencePosts } from '../../lib/betas';
 import { Link } from '../../lib/reactRouterWrapper';
-import { useNavigate, useSubscribedLocation } from '../../lib/routeUtil';
+import { useLocation, useNavigate, useSubscribedLocation } from '../../lib/routeUtil';
 import DeferRender from '../common/DeferRender';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -39,6 +39,7 @@ import NotifyMeButton from "../notifications/NotifyMeButton";
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const SequencesPageFragmentQuery = gql(`
   query SequencesPage($documentId: String) {
@@ -75,7 +76,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
   },
   deletedText: {
     paddingTop: 20,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 30
     },
   },
@@ -86,7 +87,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     display: 'flex',
     justifyContent: 'space-between',
     columnGap: 16,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'block'
     },
   },
@@ -96,7 +97,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
   notifyCol: {
     flex: 'none',
     paddingTop: 3,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 0
     },
   },
@@ -120,7 +121,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     width: "100vw",
     height: 380,
     zIndex: theme.zIndexes.sequenceBanner,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: "var(--header-height)",
     },
     "& img": {
@@ -146,16 +147,16 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     borderRadius: theme.borderRadius.default,
     marginTop: -127,
     zIndex: theme.zIndexes.sequencesPageContent,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: -100,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 8,
       padding: 8
     },
   },
   leftAction: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       textAlign: 'left'
     }
   },
@@ -201,7 +202,8 @@ const SequencesPage = ({documentId}: {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
-  const { query } = useSubscribedLocation();
+  const editParam = useSubscribedLocation(({ query }) => query.edit);
+  const location = useLocation();
   const navigate = useNavigate();
 
   const { loading, data } = useQuery(SequencesPageFragmentQuery, {
@@ -210,7 +212,7 @@ const SequencesPage = ({documentId}: {
   const document = data?.sequence?.result;
 
   const canEdit = !!document && (userCanDo(currentUser, 'sequences.edit.all') || (userCanDo(currentUser, 'sequences.edit.own') && userOwns(currentUser, document)));
-  const editRequested = canEdit && query.edit === "true";
+  const editRequested = canEdit && editParam === "true";
 
   const { data: editDocument, error: editError } = useQuery(SequencesEditQuery, {
     variables: { documentId: documentId },
@@ -225,6 +227,7 @@ const SequencesPage = ({documentId}: {
   }, [editing]);
 
   const setEditing = (edit: boolean) => {
+    const { query } = location;
     const newQuery = edit ? { ...query, edit: "true" } : omit(query, "edit");
     navigate({ search: isEmpty(newQuery) ? "" : `?${qs.stringify(newQuery)}` }, { replace: true, scroll: false });
   };

@@ -9,6 +9,7 @@ import ContentStyles from "../common/ContentStyles";
 import LWTooltip from "../common/LWTooltip";
 import ReviewProgressVoting from "./ReviewProgressVoting";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('ReviewPhaseInformation', (theme: ThemeType) => ({
   root: {
@@ -18,7 +19,7 @@ const styles = defineStyles('ReviewPhaseInformation', (theme: ThemeType) => ({
     ...commentBodyStyles(theme),
     background: theme.palette.panelBackground.default,
     boxShadow: theme.palette.boxShadow.default,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     },
     '& p': {
