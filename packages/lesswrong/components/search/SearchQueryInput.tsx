@@ -1,4 +1,5 @@
-import React, { startTransition, useState } from 'react';
+import React, { startTransition } from 'react';
+import { useStateResetOn } from '../hooks/useStateResetOn';
 
 interface SearchQueryInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> {
   ref?: React.Ref<HTMLInputElement>;
@@ -7,12 +8,7 @@ interface SearchQueryInputProps extends Omit<React.InputHTMLAttributes<HTMLInput
 }
 
 export default function SearchQueryInput({value, onChange, ...props}: SearchQueryInputProps) {
-  const [draft, setDraft] = useState(value);
-  const [previousValue, setPreviousValue] = useState(value);
-  if (value !== previousValue) {
-    setPreviousValue(value);
-    setDraft(value);
-  }
+  const [draft, setDraft] = useStateResetOn(value, value);
 
   return <input {...props} value={draft} onChange={event => {
     const query = event.currentTarget.value;
