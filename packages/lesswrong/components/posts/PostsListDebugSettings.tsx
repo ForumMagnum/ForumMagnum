@@ -122,14 +122,20 @@ const scoringParamFields: ScoringParamField[] = [
   {
     name: "karmaExponentUnread",
     label: "Unread karma exponent",
-    description: "The power applied to unread posts' karma before bonuses. Values below 1 narrow the gap between high and low karma.",
+    description: "The power applied to unread posts' karma above the offset, before bonuses. Values below 1 narrow the gap between high and low karma.",
     step: 0.05,
   },
   {
     name: "karmaExponentRead",
     label: "Read karma exponent",
-    description: "The power applied to read posts' karma before bonuses.",
+    description: "The power applied to read posts' karma above the offset, before bonuses.",
     step: 0.05,
+  },
+  {
+    name: "karmaExponentOffset",
+    label: "Karma exponent offset",
+    description: "The amount of karma that counts linearly for both read and unread posts. With an offset of 40 and an exponent of 0.9, 60 karma counts as 40 + 20^0.9.",
+    step: 1,
   },
   {
     name: "readPenalty",
@@ -278,7 +284,10 @@ const ScoringParamsForm = ({ paramOverrides, onParamOverridesChange }: {
       </a>}
     </div>
     <div className={classes.formula}>
-      score = (karma ^ karma exponent + comments × comment weight + bonuses) × tag multipliers × read penalty ÷ (age + starting age) ^ decay
+      adjusted karma = karma below the offset, otherwise offset + (karma − offset) ^ karma exponent
+    </div>
+    <div className={classes.formula}>
+      score = (adjusted karma + comments × comment weight + bonuses) × tag multipliers × read penalty ÷ (age + starting age) ^ decay
     </div>
     <div className={classes.formula}>
       decay = min(slowest decay × (1 + activity weight × activity factor), fastest decay)

@@ -40,6 +40,7 @@ export const recalculateScore = (item: VoteableType) => {
 export interface FrontpageScoringParams {
   karmaExponentUnread: number
   karmaExponentRead: number
+  karmaExponentOffset: number
   readPenalty: number
   readPostsCap: number
   reservedRecentSlots: number
@@ -80,6 +81,7 @@ interface ScoringParamSpec extends NumericRange {
 export const frontpageScoringParamSpecs: Record<keyof FrontpageScoringParams, ScoringParamSpec> = {
   karmaExponentUnread: { defaultValue: 1, min: 0, max: 10, requiresLogin: true },
   karmaExponentRead: { defaultValue: 1, min: 0, max: 10, requiresLogin: true },
+  karmaExponentOffset: { defaultValue: 0, min: 0, max: 10000, requiresLogin: true },
   readPenalty: { defaultValue: 1, min: 0, max: 10, requiresLogin: true },
   readPostsCap: { defaultValue: 1, min: 0, max: 1, requiresLogin: true },
   reservedRecentSlots: { defaultValue: 0, min: 0, max: DEFAULT_FRONTPAGE_PAGE_SIZE, integer: true, requiresLogin: true },
@@ -172,32 +174,32 @@ export const timeDecayExpr = ({ ageOffsetHours, exponent }: TimeDecayParams) => 
   $pow: [{ $add: [postAgeInHoursExpr(), ageOffsetHours] }, exponent],
 });
 
-// Postgres raises an error for a negative base with a fractional exponent, so
-// the exponent is applied to the magnitude and the sign is put back afterwards.
-const signedPowExpr = (field: string, exponent: number | MongoExpression<DbPost>) => ({
-  $multiply: [
-    { $cond: { if: { $lt: [field, 0] }, then: -1, else: 1 } },
-    { $pow: [{ $abs: field }, exponent] },
-  ],
+const karmaExpr = (offset: number, exponent: number | MongoExpression<DbPost>) => ({
+  $cond: {
+    if: { $lt: ["$baseScore", offset] },
+    then: "$baseScore",
+    else: { $add: [offset, { $pow: [{ $subtract: ["$baseScore", offset] }, exponent] }] },
+  },
 });
+
+const karmaLabel = (offset: number, exponent: number) =>
+  exponent === 1 ? "Karma" : `Karma (linear to ${offset}, then ^ ${exponent})`;
 
 export function usesReadStatusForScore({ karmaExponentRead, karmaExponentUnread, readPenalty }: FrontpageScoringParams) {
   return karmaExponentRead !== karmaExponentUnread || readPenalty !== 1;
 }
 
 export function getPostScoreTerms(scoring: FrontpageScoringParams, readPostIds: string[]) {
-  const { karmaExponentRead, karmaExponentUnread, readPenalty, commentWeight } = scoring;
+  const { karmaExponentRead, karmaExponentUnread, karmaExponentOffset, readPenalty, commentWeight } = scoring;
   const isRead = { _id: { $in: readPostIds } };
   const exponent = karmaExponentRead !== karmaExponentUnread
     ? { $cond: { if: isRead, then: karmaExponentRead, else: karmaExponentUnread } }
     : karmaExponentUnread;
-  const karma = exponent === 1
-    ? { label: "Karma", expr: "$baseScore" }
-    : {
-      label: `Karma ^ ${karmaExponentUnread}`,
-      readLabel: `Karma ^ ${karmaExponentRead}`,
-      expr: signedPowExpr("$baseScore", exponent),
-    };
+  const karma = {
+    label: karmaLabel(karmaExponentOffset, karmaExponentUnread),
+    readLabel: karmaLabel(karmaExponentOffset, karmaExponentRead),
+    expr: exponent === 1 ? "$baseScore" : karmaExpr(karmaExponentOffset, exponent),
+  };
 
   return {
     additiveTerms: [
