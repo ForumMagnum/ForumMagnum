@@ -9,6 +9,7 @@ import {
   getSearchOriginDate,
 } from "./ElasticQuery";
 import moment from "moment";
+import uniq from "lodash/uniq";
 import LRU from "lru-cache";
 import { unstable_cache } from "next/cache";
 import stringify from "json-stringify-deterministic";
@@ -18,6 +19,7 @@ import { backgroundTask } from "@/server/utils/backgroundTask";
 import { compileSearchQuery, personSearchApplies } from "./ElasticAdditiveRanking";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
 import { readSearch } from "./ElasticSearchReading";
+import type { SearchFilterParams } from "@/lib/search/searchFilters";
 
 type SanitizedIndexName = {
   index: string,
@@ -54,6 +56,12 @@ const personLookupCache = new LRU<string, Promise<PersonSearch | undefined>>({ma
 
 const hitIndexName = (hit: ElasticSearchHit) => hit._index.split("_")[0];
 const hitKey = (hit: ElasticSearchHit) => `${hitIndexName(hit)}:${hit._id}`;
+const emptySearchRankingKey = (collectionNames: string[], {tagIds, tagMatch, authorIds, ...filters}: SearchFilterParams) => stringify({
+  collectionNames: [...collectionNames].sort(),
+  ...filters,
+  ...(tagIds?.length ? {tagIds, tagMatch: tagMatch ?? "any"} : {}),
+  ...(authorIds?.length ? {authorIds} : {}),
+});
 const stripIndexPrefix = (indexName: string) => algoliaIndexPrefix ? indexName.replace(new RegExp(algoliaIndexPrefix, "g"), "") : indexName;
 
 class ElasticService {
@@ -95,7 +103,7 @@ class ElasticService {
   async runUnifiedQuery({indexName, params}: UnifiedSearchQuery): Promise<SearchResult> {
     const start = Date.now();
     const {query = "", hitsPerPage = 10, page = 0, highlightPreTag, highlightPostTag, ...filters} = params;
-    const collectionNames = stripIndexPrefix(indexName).split(",").map(indexToCollectionName);
+    const collectionNames = uniq(stripIndexPrefix(indexName).split(",").map(indexToCollectionName));
     const reading = readSearch(query);
     const person = personSearchApplies(reading, collectionNames)
       ? await cachedPromise(personLookupCache, reading.search, () => this.lookupPerson(reading.search))
@@ -109,7 +117,7 @@ class ElasticService {
     });
     const shareRanking = !filters.tagIds?.length && !filters.authorIds?.length;
     const result = isEmptyUnifiedQuery(params)
-      ? await this.searchWithCachedRanking(stringify({collectionNames: [...collectionNames].sort(), filters}), request, shareRanking)
+      ? await this.searchWithCachedRanking(emptySearchRankingKey(collectionNames, filters), request, shareRanking)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);
   }
