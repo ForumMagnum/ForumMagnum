@@ -5820,6 +5820,7 @@ type Post = {
   organizerIds?: Maybe<Array<Scalars['String']['output']>>;
   organizers?: Maybe<Array<User>>;
   originalPostRelationSourceId?: Maybe<Scalars['String']['output']>;
+  pageContent?: Maybe<PostPageContent>;
   pageUrl: Scalars['String']['output'];
   pageUrlRelative?: Maybe<Scalars['String']['output']>;
   pingbacks?: Maybe<Scalars['JSON']['output']>;
@@ -5948,6 +5949,11 @@ type PostnextPostArgs = {
 };
 
 
+type PostpageContentArgs = {
+  version?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 type PostprevPostArgs = {
   sequenceId?: InputMaybe<Scalars['String']['input']>;
 };
@@ -6057,6 +6063,14 @@ type PostMetadataOutput = {
 type PostOutput = {
   __typename?: 'PostOutput';
   data?: Maybe<Post>;
+};
+
+type PostPageContent = {
+  __typename?: 'PostPageContent';
+  commentsByBlock?: Maybe<Scalars['JSON']['output']>;
+  highKarmaCommentsByBlock?: Maybe<Scalars['JSON']['output']>;
+  html: Scalars['String']['output'];
+  sections: Scalars['JSON']['output'];
 };
 
 type PostRecommendation = {
@@ -25753,7 +25767,10 @@ type PostsListBase = (
   & PostsAuthors
 );
 
-type PostsList_Post_contents_Revision = { __typename?: 'Revision', _id: string, htmlHighlight: string, plaintextDescription: string, wordCount: number, version: string };
+type PostsList_Post_contents_Revision = (
+  { __typename?: 'Revision' }
+  & RevisionPreview
+);
 
 type PostsList_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
 
@@ -25871,45 +25888,56 @@ type PostsRevision = (
   & PostsDetails
 );
 
+type PostsWithNavigationBase_Post_reviewWinner_ReviewWinner = (
+  { __typename?: 'ReviewWinner' }
+  & ReviewWinnerAll
+);
+
+type PostsWithNavigationBase_Post_glossary_JargonTerm = (
+  { __typename?: 'JargonTerm' }
+  & JargonTermsPost
+);
+
+type PostsWithNavigationBase = (
+  { __typename?: 'Post', version: string | null, reviewWinner: PostsWithNavigationBase_Post_reviewWinner_ReviewWinner | null, glossary: Array<PostsWithNavigationBase_Post_glossary_JargonTerm> }
+  & PostsDetails
+  & PostSequenceNavigation
+  & PostPodcastEpisode
+  & PostNarrationRecording
+);
+
+type PostsWithNavigationAndRevision_Post_contents_Revision = (
+  { __typename?: 'Revision' }
+  & RevisionPreview
+);
+
+type PostsWithNavigationAndRevision_Post_pageContent_PostPageContent = { __typename?: 'PostPageContent', html: string, sections: any };
+
+type PostsWithNavigationAndRevision_Post_revisions_Revision = (
+  { __typename?: 'Revision' }
+  & RevisionMetadata
+);
+
 type PostsWithNavigationAndRevision_Post_customHighlight_Revision = (
   { __typename?: 'Revision' }
   & RevisionDisplay
 );
 
-type PostsWithNavigationAndRevision_Post_reviewWinner_ReviewWinner = (
-  { __typename?: 'ReviewWinner' }
-  & ReviewWinnerAll
-);
-
-type PostsWithNavigationAndRevision_Post_glossary_JargonTerm = (
-  { __typename?: 'JargonTerm' }
-  & JargonTermsPost
-);
-
 type PostsWithNavigationAndRevision = (
-  { __typename?: 'Post', tableOfContentsRevision: any | null, customHighlight: PostsWithNavigationAndRevision_Post_customHighlight_Revision | null, reviewWinner: PostsWithNavigationAndRevision_Post_reviewWinner_ReviewWinner | null, glossary: Array<PostsWithNavigationAndRevision_Post_glossary_JargonTerm> }
-  & PostsRevision
-  & PostSequenceNavigation
-  & PostPodcastEpisode
-  & PostNarrationRecording
+  { __typename?: 'Post', contents: PostsWithNavigationAndRevision_Post_contents_Revision | null, pageContent: PostsWithNavigationAndRevision_Post_pageContent_PostPageContent | null, revisions: Array<PostsWithNavigationAndRevision_Post_revisions_Revision> | null, customHighlight: PostsWithNavigationAndRevision_Post_customHighlight_Revision | null }
+  & PostsWithNavigationBase
 );
 
-type PostsWithNavigation_Post_reviewWinner_ReviewWinner = (
-  { __typename?: 'ReviewWinner' }
-  & ReviewWinnerAll
+type PostsWithNavigation_Post_contents_Revision = (
+  { __typename?: 'Revision' }
+  & RevisionPreview
 );
 
-type PostsWithNavigation_Post_glossary_JargonTerm = (
-  { __typename?: 'JargonTerm' }
-  & JargonTermsPost
-);
+type PostsWithNavigation_Post_pageContent_PostPageContent = { __typename?: 'PostPageContent', html: string, sections: any, commentsByBlock: any | null, highKarmaCommentsByBlock: any | null };
 
 type PostsWithNavigation = (
-  { __typename?: 'Post', tableOfContents: any | null, reviewWinner: PostsWithNavigation_Post_reviewWinner_ReviewWinner | null, glossary: Array<PostsWithNavigation_Post_glossary_JargonTerm> }
-  & PostsPage
-  & PostSequenceNavigation
-  & PostPodcastEpisode
-  & PostNarrationRecording
+  { __typename?: 'Post', myEditorAccess: string, contents: PostsWithNavigation_Post_contents_Revision | null, pageContent: PostsWithNavigation_Post_pageContent_PostPageContent | null }
+  & PostsWithNavigationBase
 );
 
 type PostSequenceNavigation_Post_sequence_Sequence = (
@@ -25939,7 +25967,7 @@ type PostsPage_Post_contents_Revision = (
 );
 
 type PostsPage = (
-  { __typename?: 'Post', version: string | null, sideComments: any | null, myEditorAccess: string, contents: PostsPage_Post_contents_Revision | null }
+  { __typename?: 'Post', version: string | null, myEditorAccess: string, contents: PostsPage_Post_contents_Revision | null }
   & PostsDetails
 );
 
@@ -25975,7 +26003,7 @@ type PostsEdit_Post_coauthors_User = (
 );
 
 type PostsEdit = (
-  { __typename?: 'Post', sideComments: any | null, myEditorAccess: string, version: string | null, coauthorUserIds: Array<string>, readTimeMinutesOverride: number | null, hideFromRecentDiscussions: boolean, hideFromPopularComments: boolean | null, tableOfContents: any | null, subforumTagId: string | null, socialPreviewImageId: string | null, generateDraftJargon: boolean | null, fmCrosspost: PostsEdit_Post_fmCrosspost_CrosspostOutput | null, moderationGuidelines: PostsEdit_Post_moderationGuidelines_Revision | null, customHighlight: PostsEdit_Post_customHighlight_Revision | null, socialPreview: PostsEdit_Post_socialPreview_SocialPreviewOutput | null, socialPreviewData: PostsEdit_Post_socialPreviewData_SocialPreviewType, user: PostsEdit_Post_user_User | null, usersSharedWith: Array<PostsEdit_Post_usersSharedWith_User> | null, coauthors: Array<PostsEdit_Post_coauthors_User> | null }
+  { __typename?: 'Post', myEditorAccess: string, version: string | null, coauthorUserIds: Array<string>, readTimeMinutesOverride: number | null, hideFromRecentDiscussions: boolean, hideFromPopularComments: boolean | null, subforumTagId: string | null, socialPreviewImageId: string | null, generateDraftJargon: boolean | null, fmCrosspost: PostsEdit_Post_fmCrosspost_CrosspostOutput | null, moderationGuidelines: PostsEdit_Post_moderationGuidelines_Revision | null, customHighlight: PostsEdit_Post_customHighlight_Revision | null, socialPreview: PostsEdit_Post_socialPreview_SocialPreviewOutput | null, socialPreviewData: PostsEdit_Post_socialPreviewData_SocialPreviewType, user: PostsEdit_Post_user_User | null, usersSharedWith: Array<PostsEdit_Post_usersSharedWith_User> | null, coauthors: Array<PostsEdit_Post_coauthors_User> | null }
   & PostsDetails
 );
 
@@ -26226,7 +26254,12 @@ type ReviewWinnerAnnouncement_ReviewWinner_post_Post = { __typename?: 'Post', _i
 
 type ReviewWinnerAnnouncement = { __typename?: 'ReviewWinner', _id: string, category: string, curatedOrder: number | null, reviewYear: number, reviewRanking: number, competitorCount: number | null, postId: string, post: ReviewWinnerAnnouncement_ReviewWinner_post_Post | null };
 
-type RevisionDisplay = { __typename?: 'Revision', _id: string, version: string, html: string | null, wordCount: number, htmlHighlight: string, plaintextDescription: string };
+type RevisionPreview = { __typename?: 'Revision', _id: string, version: string, wordCount: number, htmlHighlight: string, plaintextDescription: string };
+
+type RevisionDisplay = (
+  { __typename?: 'Revision', html: string | null }
+  & RevisionPreview
+);
 
 type RevisionHTML = { __typename?: 'Revision', _id: string, html: string | null };
 
