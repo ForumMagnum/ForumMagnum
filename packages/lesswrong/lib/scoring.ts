@@ -8,6 +8,7 @@ export const TIME_DECAY_FACTOR = timeDecayFactor;
 export const FRONTPAGE_BONUS = frontpageScoreBonus;
 export const CURATED_BONUS = curatedScoreBonus;
 export const SCORE_BIAS = 2;
+export const DEFAULT_FRONTPAGE_PAGE_SIZE = 15;
 
 // NB: If you want to change this algorithm, make sure to also change the
 // modifier functions below, and the SQL in updateScores.ts (until the refactor
@@ -37,7 +38,11 @@ export const recalculateScore = (item: VoteableType) => {
 };
 
 export interface FrontpageScoringParams {
-  karmaExponent: number
+  karmaExponentUnread: number
+  karmaExponentRead: number
+  readPenalty: number
+  readPostsCap: number
+  reservedRecentSlots: number
   commentWeight: number
   frontpageBonus: number
   curatedBonus: number
@@ -60,10 +65,12 @@ interface ResolvedFrontpageScoring extends FrontpageScoringParams {
 interface NumericRange {
   min: number
   max: number
+  integer?: boolean
 }
 
 interface ScoringParamSpec extends NumericRange {
   defaultValue: number
+  requiresLogin?: boolean
 }
 
 // The ranges are what keeps the score defined when it's evaluated in SQL: the
@@ -71,7 +78,11 @@ interface ScoringParamSpec extends NumericRange {
 // base with a fractional exponent, and for dividing by zero), zero karma is
 // never raised to a negative power, and nothing overflows a double.
 export const frontpageScoringParamSpecs: Record<keyof FrontpageScoringParams, ScoringParamSpec> = {
-  karmaExponent: { defaultValue: 1, min: 0, max: 10 },
+  karmaExponentUnread: { defaultValue: 1, min: 0, max: 10, requiresLogin: true },
+  karmaExponentRead: { defaultValue: 1, min: 0, max: 10, requiresLogin: true },
+  readPenalty: { defaultValue: 1, min: 0, max: 10, requiresLogin: true },
+  readPostsCap: { defaultValue: 1, min: 0, max: 1, requiresLogin: true },
+  reservedRecentSlots: { defaultValue: 0, min: 0, max: DEFAULT_FRONTPAGE_PAGE_SIZE, integer: true, requiresLogin: true },
   commentWeight: { defaultValue: 0, min: -1000, max: 1000 },
   frontpageBonus: { defaultValue: frontpageScoreBonus, min: -10000, max: 10000 },
   curatedBonus: { defaultValue: curatedScoreBonus, min: -10000, max: 10000 },
@@ -90,8 +101,8 @@ const scoringOverrideRanges: Record<keyof FrontpageScoringOverrides, NumericRang
 const defaultFrontpageScoringParams: FrontpageScoringParams = mapValues(frontpageScoringParamSpecs, spec => spec.defaultValue);
 
 export const isValidFrontpageScoringOverride = (name: keyof FrontpageScoringOverrides, value: unknown): value is number => {
-  const { min, max } = scoringOverrideRanges[name];
-  return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
+  const { min, max, integer } = scoringOverrideRanges[name];
+  return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max && (!integer || Number.isInteger(value));
 };
 
 /**
@@ -100,14 +111,18 @@ export const isValidFrontpageScoringOverride = (name: keyof FrontpageScoringOver
  * to that field. So this rejects everything except known parameters with
  * in-range numeric values, whatever the declared type says.
  */
-export function resolveFrontpageScoring(overrides: FrontpageScoringOverrides): ResolvedFrontpageScoring {
+export function resolveFrontpageScoring(overrides: FrontpageScoringOverrides, currentUser: DbUser|null): ResolvedFrontpageScoring {
+  const scoring = { ...defaultFrontpageScoringParams };
   for (const name of objectKeys(overrides)) {
-    if (!Object.hasOwn(scoringOverrideRanges, name) || !isValidFrontpageScoringOverride(name, overrides[name])) {
-      throw new Error(`Invalid frontpage scoring override: ${name}=${JSON.stringify(overrides[name])}`);
+    const value = overrides[name];
+    if (!Object.hasOwn(scoringOverrideRanges, name) || !isValidFrontpageScoringOverride(name, value)) {
+      throw new Error(`Invalid frontpage scoring override: ${name}=${JSON.stringify(value)}`);
+    }
+    if (name !== "activityFactor" && (currentUser || !frontpageScoringParamSpecs[name].requiresLogin)) {
+      scoring[name] = value;
     }
   }
-  const { activityFactor, ...paramOverrides } = overrides;
-  return { ...defaultFrontpageScoringParams, ...paramOverrides, activityFactorOverride: activityFactor };
+  return { ...scoring, activityFactorOverride: overrides.activityFactor };
 }
 
 export interface TimeDecayParams {
@@ -118,6 +133,7 @@ export interface TimeDecayParams {
 
 export interface ScoreTerm {
   label: string
+  readLabel?: string
   expr: AnyBecauseHard
 }
 
@@ -158,21 +174,43 @@ export const timeDecayExpr = ({ ageOffsetHours, exponent }: TimeDecayParams) => 
 
 // Postgres raises an error for a negative base with a fractional exponent, so
 // the exponent is applied to the magnitude and the sign is put back afterwards.
-const signedPowExpr = (field: string, exponent: number) => ({
+const signedPowExpr = (field: string, exponent: number | MongoExpression<DbPost>) => ({
   $multiply: [
     { $cond: { if: { $lt: [field, 0] }, then: -1, else: 1 } },
     { $pow: [{ $abs: field }, exponent] },
   ],
 });
 
-export const postKarmaTerms = ({ karmaExponent, commentWeight }: FrontpageScoringParams): ScoreTerm[] => [
-  karmaExponent === 1
+export function usesReadStatusForScore({ karmaExponentRead, karmaExponentUnread, readPenalty }: FrontpageScoringParams) {
+  return karmaExponentRead !== karmaExponentUnread || readPenalty !== 1;
+}
+
+export function getPostScoreTerms(scoring: FrontpageScoringParams, readPostIds: string[]) {
+  const { karmaExponentRead, karmaExponentUnread, readPenalty, commentWeight } = scoring;
+  const isRead = { _id: { $in: readPostIds } };
+  const exponent = karmaExponentRead !== karmaExponentUnread
+    ? { $cond: { if: isRead, then: karmaExponentRead, else: karmaExponentUnread } }
+    : karmaExponentUnread;
+  const karma = exponent === 1
     ? { label: "Karma", expr: "$baseScore" }
-    : { label: `Karma ^ ${karmaExponent}`, expr: signedPowExpr("$baseScore", karmaExponent) },
-  ...(commentWeight !== 0
-    ? [{ label: `Comments × ${commentWeight}`, expr: { $multiply: ["$commentCount", commentWeight] } }]
-    : []),
-];
+    : {
+      label: `Karma ^ ${karmaExponentUnread}`,
+      readLabel: `Karma ^ ${karmaExponentRead}`,
+      expr: signedPowExpr("$baseScore", exponent),
+    };
+
+  return {
+    additiveTerms: [
+      karma,
+      ...(commentWeight !== 0
+        ? [{ label: `Comments × ${commentWeight}`, expr: { $multiply: ["$commentCount", commentWeight] } }]
+        : []),
+    ],
+    multiplicativeTerms: readPenalty === 1 ? [] : [
+      { label: "Read penalty", expr: { $cond: { if: isRead, then: readPenalty, else: 1 } } },
+    ],
+  };
+}
 
 export const postScoreModifiers = ({ frontpageBonus, curatedBonus }: FrontpageScoringParams): ScoreTerm[] => [
   { label: "Frontpage bonus", expr: {$cond: {if: "$frontpageDate", then: frontpageBonus, else: 0}} },

@@ -16,6 +16,7 @@ import SectionFooter from "../common/SectionFooter";
 import PostsLoading from "./PostsLoading";
 import { gql } from '@/lib/generated/gql-codegen';
 import { stickiedPostTerms } from '@/lib/collections/posts/constants';
+import { DEFAULT_FRONTPAGE_PAGE_SIZE, type FrontpageScoringOverrides } from '@/lib/scoring';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { registerComponent } from '@/lib/vulcan-lib/components';
 import uniqBy from 'lodash/uniqBy';
@@ -152,7 +153,7 @@ const isWithinLoadMoreWindow = (recGeneratedAt: Date) => {
   return moment(recGeneratedAt).isAfter(cutoff);
 };
 
-const getLoadMoreSettings = (resolverName: HomePostsResolver, results: HomePostsResult[], loadMoreCount: number): LoadMoreSettings => {
+const getLoadMoreSettings = (resolverName: HomePostsResolver, results: HomePostsResult[], loadMoreCount: number, scoring: FrontpageScoringOverrides | undefined): LoadMoreSettings => {
   if (resolverName === CLASSIC_RESOLVER_NAME) {
     return { excludedPostIds: results.map(({ post: { _id } }) => _id) };
   }
@@ -180,6 +181,12 @@ const getLoadMoreSettings = (resolverName: HomePostsResolver, results: HomePosts
       }
     }
     case HYBRID_RESOLVER_NAME: {
+      if (scoring?.readPostsCap !== undefined || scoring?.reservedRecentSlots !== undefined) {
+        return {
+          excludedPostIds: results.map(({ post }) => post._id),
+          loadMore: { prevRecommIds: [firstRecommId, secondRecommId] },
+        };
+      }
       if (staleRecomms.length && !freshRecomms.length) {
         return { excludedPostIds, loadMore: { prevRecommIds: [undefined, undefined], loadMoreCount } };
       } else if (!staleRecomms.length && freshRecomms.length) {
@@ -385,7 +392,7 @@ const HomePostsListLoaded = ({ algorithm, settings, limit, paged, children }: Ho
   }
 
   const loadMore = () => {
-    const loadMoreSettings = getLoadMoreSettings(resolverName, filteredResults, loadMoreCount);
+    const loadMoreSettings = getLoadMoreSettings(resolverName, filteredResults, loadMoreCount, currentUser ? settings.scoringOverrides : undefined);
     return fetchMore({
       variables: {
         settings: { ...querySettings, ...loadMoreSettings },
@@ -418,7 +425,7 @@ const HomePostsListLoaded = ({ algorithm, settings, limit, paged, children }: Ho
   </HomePostsPages>;
 }
 
-const HomePostsListWrapper = ({ algorithm, settings, limit = 15, children }: HomePostsListProps) => {
+const HomePostsListWrapper = ({ algorithm, settings, limit = DEFAULT_FRONTPAGE_PAGE_SIZE, children }: HomePostsListProps) => {
   const paginationGroup = useABTest(frontpagePostsPagingABTest);
   const wideEnoughForPaging = useIsAboveBreakpoint(PAGING_MIN_BREAKPOINT);
   const paged = paginationGroup === "paged" && wideEnoughForPaging;

@@ -3,7 +3,7 @@ import { timeSeriesIndexExpr, TimeSeries } from './karmaInflation';
 import { getKarmaInflationSeries } from '@/server/karmaInflation/cache';
 import { classifyTagFilters, filterModeToAdditiveKarmaModifier, filterModeToMultiplicativeKarmaModifier, type FilterSettings } from '../../filterSettings';
 import { adminAccountSetting, openThreadTagIdSetting, startHerePostIdSetting } from '@/lib/instanceSettings';
-import { getFrontpageTimeDecayParams, getStandardTimeDecayParams, postKarmaTerms, postScoreModifiers, resolveFrontpageScoring, timeDecayExpr, type FrontpageScoringOverrides, type ScoreTerm, type TimeDecayParams } from '../../scoring';
+import { getFrontpageTimeDecayParams, getPostScoreTerms, getStandardTimeDecayParams, postScoreModifiers, resolveFrontpageScoring, timeDecayExpr, type FrontpageScoringOverrides, type ScoreTerm, type TimeDecayParams } from '../../scoring';
 import { viewFieldAllowAny, viewFieldNullOrMissing, jsonArrayContainsSelector } from '@/lib/utils/viewConstants';
 import { filters, postStatuses } from './constants';
 import { getPositiveVoteThreshold, QUICK_REVIEW_SCORE_THRESHOLD, reviewExcludedPostIds, ReviewPhase, REVIEW_AND_VOTING_PHASE_VOTECOUNT_THRESHOLD, VOTING_PHASE_REVIEW_THRESHOLD, longformReviewTagId } from '../../reviewUtils';
@@ -73,6 +73,7 @@ declare global {
     audioOnly?: boolean,
     /** Overrides for the parameters of the filteredScore that the "magic" sorting uses */
     scoringOverrides?: FrontpageScoringOverrides,
+    readPostIds?: string[],
     requiredUnnominated?: boolean,
     requiredFrontpage?: boolean,
   }
@@ -314,11 +315,12 @@ export function getFilteredScoreFormula(filterSettings: FilterSettings, terms: P
   const { softFiltered: tagsSoftFiltered } = classifyTagFilters(filterSettings.tags ?? [], context.forumType);
   const { softFilter: frontpageSoftFilter } = getFrontpageFilter(filterSettings);
   const useSlowerFrontpage = visitorGetsDynamicFrontpage(context.currentUser, context.forumType);
-  const scoring = resolveFrontpageScoring(terms.scoringOverrides ?? {});
+  const scoring = resolveFrontpageScoring(terms.scoringOverrides ?? {}, context.currentUser);
+  const postTerms = getPostScoreTerms(scoring, terms.readPostIds ?? []);
 
   return {
     additiveTerms: [
-      ...postKarmaTerms(scoring),
+      ...postTerms.additiveTerms,
       ...tagsSoftFiltered.map(t => ({
         label: `Tag: ${t.tagName}`,
         expr: {$cond: {
@@ -330,14 +332,17 @@ export function getFilteredScoreFormula(filterSettings: FilterSettings, terms: P
       ...postScoreModifiers(scoring),
       ...frontpageSoftFilter,
     ],
-    multiplicativeTerms: tagsSoftFiltered.map(t => ({
-      label: `Tag: ${t.tagName}`,
-      expr: {$cond: {
-        if: {$gt: ["$tagRelevance."+t.tagId, 0]},
-        then: filterModeToMultiplicativeKarmaModifier(t.filterMode),
-        else: 1
-      }},
-    })),
+    multiplicativeTerms: [
+      ...tagsSoftFiltered.map(t => ({
+        label: `Tag: ${t.tagName}`,
+        expr: {$cond: {
+          if: {$gt: ["$tagRelevance."+t.tagId, 0]},
+          then: filterModeToMultiplicativeKarmaModifier(t.filterMode),
+          else: 1
+        }},
+      })),
+      ...postTerms.multiplicativeTerms,
+    ],
     timeDecay: useSlowerFrontpage
       ? getFrontpageTimeDecayParams(scoring, visitorActivity)
       : getStandardTimeDecayParams(context.forumType),

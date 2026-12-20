@@ -7,6 +7,7 @@ import FormControlLabel from '@/lib/vendor/@material-ui/core/src/FormControlLabe
 import { frontpageScoringParamSpecs, isValidFrontpageScoringOverride, type FrontpageScoringParams } from '@/lib/scoring';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
+import { useCurrentUser } from '../common/withUser';
 import LWTooltip from '../common/LWTooltip';
 import { visitorScenarioOptions, type VisitorScenario } from './postsListDebugContext';
 
@@ -119,10 +120,34 @@ interface ScoringParamField {
 
 const scoringParamFields: ScoringParamField[] = [
   {
-    name: "karmaExponent",
-    label: "Karma exponent",
-    description: "The power that a post's karma is raised to, before any bonuses are added. Below 1 narrows the gap between high-karma and low-karma posts.",
+    name: "karmaExponentUnread",
+    label: "Unread karma exponent",
+    description: "The power applied to unread posts' karma before bonuses. Values below 1 narrow the gap between high and low karma.",
     step: 0.05,
+  },
+  {
+    name: "karmaExponentRead",
+    label: "Read karma exponent",
+    description: "The power applied to read posts' karma before bonuses.",
+    step: 0.05,
+  },
+  {
+    name: "readPenalty",
+    label: "Read penalty",
+    description: "Multiplies a read post's entire score. Set to 0.5 to halve it or 1 to leave it unchanged.",
+    step: 0.05,
+  },
+  {
+    name: "readPostsCap",
+    label: "Read posts cap",
+    description: "Maximum fraction of each Recent page that can be read posts. Set to 0 for unread only or 1 for no cap.",
+    step: 0.05,
+  },
+  {
+    name: "reservedRecentSlots",
+    label: "Reserved recent slots",
+    description: "Of the newest N posts, place any that are unread at random positions on the first page of Recent.",
+    step: 1,
   },
   {
     name: "commentWeight",
@@ -192,8 +217,8 @@ const getParamOverrides = (drafts: ScoringParamDrafts): Partial<FrontpageScoring
 );
 
 const getRangeError = ({ name, label }: ScoringParamField): string => {
-  const { min, max } = frontpageScoringParamSpecs[name];
-  return `${label} must be between ${min} and ${max}.`;
+  const { min, max, integer } = frontpageScoringParamSpecs[name];
+  return `${label} must be ${integer ? "a whole number " : ""}between ${min} and ${max}.`;
 };
 
 const ScoringParamInput = ({ field, draft, onChange }: {
@@ -202,13 +227,16 @@ const ScoringParamInput = ({ field, draft, onChange }: {
   onChange: (draft: string) => void,
 }) => {
   const classes = useStyles(styles);
+  const currentUser = useCurrentUser();
   const { name, label, description, step } = field;
+  const disabled = !currentUser && frontpageScoringParamSpecs[name].requiresLogin;
   return <label className={classes.field}>
-    <LWTooltip title={description} placement="top">
+    <LWTooltip title={disabled ? `Log in to use this setting. ${description}` : description} placement="top">
       <span>{label}</span>
     </LWTooltip>
     <input
       type="number"
+      disabled={disabled}
       className={classNames(classes.fieldInput, {
         [classes.fieldInputOverridden]: isDraftOverridden(name, draft),
         [classes.fieldInputInvalid]: !isDraftValid(name, draft),
@@ -250,7 +278,7 @@ const ScoringParamsForm = ({ paramOverrides, onParamOverridesChange }: {
       </a>}
     </div>
     <div className={classes.formula}>
-      score = (karma ^ karma exponent + comments × comment weight + bonuses) × tag multipliers ÷ (age + starting age) ^ decay
+      score = (karma ^ karma exponent + comments × comment weight + bonuses) × tag multipliers × read penalty ÷ (age + starting age) ^ decay
     </div>
     <div className={classes.formula}>
       decay = min(slowest decay × (1 + activity weight × activity factor), fastest decay)

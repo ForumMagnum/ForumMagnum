@@ -1,11 +1,12 @@
 import difference from 'lodash/difference';
 import uniq from 'lodash/uniq';
+import uniqBy from 'lodash/uniqBy';
 import { PostsViews } from '@/lib/collections/posts/views';
 import { FilterSettings, getDefaultFilterSettings } from '@/lib/filterSettings';
 import { aboutPostIdSetting, frontpageDaysAgoCutoffSetting } from '@/lib/instanceSettings';
 import { loadByIds } from '@/lib/loaders';
 import type { NativeRecommendedPost } from '@/lib/recombee/types';
-import type { FrontpageScoringOverrides } from '@/lib/scoring';
+import { resolveFrontpageScoring, usesReadStatusForScore, type FrontpageScoringOverrides } from '@/lib/scoring';
 import { accessFilterMultiple } from '@/lib/utils/schemaUtils';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import { viewTermsToQuery } from '@/lib/utils/viewUtils';
@@ -19,29 +20,45 @@ export interface ClassicFrontpagePostsSettings {
 
 interface LatestFrontpagePostsArgs {
   limit: number,
+  firstPage: boolean,
   offset?: number,
   excludedPostIds: string[],
   filterSettings: FilterSettings,
   scoringOverrides?: FrontpageScoringOverrides,
 }
 
+export interface FrontpageCandidates {
+  ranked: DbPost[],
+  reserved: DbPost[],
+  readPostIds: string[],
+  readPostsCap: number,
+}
+
 interface ClassicTopOfList {
   postIds: string[],
   curatedPostIds: string[],
+  readPostIds: string[],
 }
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const WELCOME_POST_MAX_ACCOUNT_AGE_MS = 90 * DAY_IN_MS;
 const TOP_OF_LIST_CURATED_COUNT = 2;
 const MAX_TOP_OF_LIST_POSTS = TOP_OF_LIST_CURATED_COUNT + 1;
-const NO_TOP_OF_LIST: ClassicTopOfList = { postIds: [], curatedPostIds: [] };
+const NO_TOP_OF_LIST: ClassicTopOfList = { postIds: [], curatedPostIds: [], readPostIds: [] };
 
 const getUserHiddenPostIds = (context: ResolverContext): string[] =>
   context.currentUser?.hiddenPostsMetadata?.map(metadata => metadata.postId) ?? [];
 
-export async function getLatestFrontpagePosts({ limit, offset, excludedPostIds, filterSettings, scoringOverrides }: LatestFrontpagePostsArgs, context: ResolverContext): Promise<DbPost[]> {
+export async function getFrontpageCandidates({ limit, firstPage, offset, excludedPostIds, filterSettings, scoringOverrides }: LatestFrontpagePostsArgs, context: ResolverContext): Promise<FrontpageCandidates> {
   const notPostIds = [...excludedPostIds, ...getUserHiddenPostIds(context)];
   const cutoffDate = new Date(Date.now() - (frontpageDaysAgoCutoffSetting.get(context) * DAY_IN_MS));
+  const scoring = resolveFrontpageScoring(scoringOverrides ?? {}, context.currentUser);
+  const { readPostsCap } = scoring;
+  const reservedSlots = firstPage ? Math.min(scoring.reservedRecentSlots, limit) : 0;
+  const needsReadStatus = usesReadStatusForScore(scoring) || readPostsCap < 1 || reservedSlots > 0;
+  const readPostIds = context.currentUser && needsReadStatus
+    ? await context.repos.readStatuses.getReadPostIdsPostedSince(context.currentUser._id, cutoffDate)
+    : [];
 
   const postsTerms: PostsViewTerms = {
     view: "magic",
@@ -50,16 +67,33 @@ export async function getLatestFrontpagePosts({ limit, offset, excludedPostIds, 
     filterSettings,
     after: cutoffDate.toISOString(),
     scoringOverrides,
-    // Unfortunately, passing in an empty array translates to something like `NOT (_id IN (SELECT NULL::VARCHAR(27)))`, which filters out everything
+    readPostIds,
     ...(notPostIds.length ? { notPostIds } : {}),
     ...(offset ? { offset } : {}),
   };
 
   const postsQuery = await viewTermsToQuery(PostsViews, postsTerms, undefined, context);
-  return performQueryFromViewParameters(context.Posts, postsTerms, postsQuery);
+  const [ranked, newest, unread] = await Promise.all([
+    performQueryFromViewParameters(context.Posts, postsTerms, postsQuery),
+    reservedSlots > 0
+      ? context.Posts.find(postsQuery.selector, { sort: { postedAt: -1, _id: -1 }, limit: reservedSlots }).fetch()
+      : null,
+    readPostsCap < 1 && readPostIds.length
+      ? performQueryFromViewParameters(context.Posts, postsTerms, {
+        ...postsQuery,
+        selector: { $and: [postsQuery.selector, { _id: { $nin: readPostIds } }] },
+      })
+      : [],
+  ]);
+  return {
+    ranked: [...ranked, ...unread],
+    reserved: newest?.filter(post => !readPostIds.includes(post._id)) ?? [],
+    readPostIds,
+    readPostsCap,
+  };
 }
 
-async function getReadPostIds(postIds: string[], context: ResolverContext): Promise<string[]> {
+export async function getReadPostIds(postIds: readonly string[], context: ResolverContext): Promise<string[]> {
   const { currentUser } = context;
   if (!currentUser || !postIds.length) {
     return [];
@@ -70,6 +104,49 @@ async function getReadPostIds(postIds: string[], context: ResolverContext): Prom
     { postId: 1 },
   ).fetch();
   return filterNonnull(readStatuses.map(readStatus => readStatus.postId));
+}
+
+function takeWithReadCap(posts: DbPost[], limit: number, read: Set<string>, cap: number): DbPost[] {
+  if (cap === 1) return posts.slice(0, limit);
+  const unreadCount = posts.filter(post => !read.has(post._id)).length;
+  let readSlots = Math.min(limit, posts.length - unreadCount);
+  while (readSlots > 0 && readSlots / Math.min(limit, unreadCount + readSlots) > cap) {
+    readSlots--;
+  }
+  const page: DbPost[] = [];
+  for (const post of posts) {
+    if (page.length >= limit) break;
+    if (read.has(post._id)) {
+      if (!readSlots) continue;
+      readSlots--;
+    }
+    page.push(post);
+  }
+  return page;
+}
+
+export function selectFrontpagePosts(
+  { ranked, reserved, readPostIds, readPostsCap }: FrontpageCandidates,
+  limit: number,
+  topPosts: DbPost[] = [],
+  readTopIds: string[] = [],
+): DbPost[] {
+  const candidates = uniqBy([...reserved, ...topPosts, ...ranked], post => post._id);
+  const read = new Set([...readPostIds, ...readTopIds]);
+  const selected = takeWithReadCap(candidates, limit, read, readPostsCap);
+  if (!reserved.length) return selected;
+
+  const selectedIds = new Set(selected.map(post => post._id));
+  const pinned = uniqBy([...topPosts, ...ranked.filter(post => post.sticky)], post => post._id)
+    .filter(post => selectedIds.has(post._id));
+  const pinnedIds = new Set(pinned.map(post => post._id));
+  const page = selected.slice(reserved.length).filter(post => !pinnedIds.has(post._id));
+  for (const post of reserved.slice(0, limit)) {
+    if (pinnedIds.has(post._id)) continue;
+    const index = Math.floor(Math.random() * (page.length + 1));
+    page.splice(index, 0, post);
+  }
+  return [...pinned, ...page];
 }
 
 const userGetsWelcomePost = (currentUser: DbUser | null): boolean =>
@@ -84,12 +161,13 @@ async function getClassicTopOfList(context: ResolverContext): Promise<ClassicTop
 
   // The newest curated post stays at the top of the list after it's been read
   const hiddenOnceReadPostIds = [...welcomePostIds, ...curatedPostIds.slice(1)];
-  const readPostIds = await getReadPostIds(hiddenOnceReadPostIds, context);
-  const notShownPostIds = [...readPostIds, ...getUserHiddenPostIds(context)];
+  const readPostIds = await getReadPostIds([...welcomePostIds, ...curatedPostIds], context);
+  const notShownPostIds = [...readPostIds.filter(id => hiddenOnceReadPostIds.includes(id)), ...getUserHiddenPostIds(context)];
 
   return {
     postIds: uniq(difference([...welcomePostIds, ...curatedPostIds], notShownPostIds)),
     curatedPostIds: difference(curatedPostIds, notShownPostIds),
+    readPostIds,
   };
 }
 
@@ -106,10 +184,11 @@ export async function getClassicFrontpagePosts(limit: number, settings: ClassicF
 
   // The latest posts are fetched without waiting to learn which posts are at
   // the top of the list, so fetch enough to still fill the list after removing those.
-  const [topOfList, latestPosts] = await Promise.all([
+  const [topOfList, candidates] = await Promise.all([
     continuesExistingList ? NO_TOP_OF_LIST : getClassicTopOfList(context),
-    getLatestFrontpagePosts({
+    getFrontpageCandidates({
       limit: continuesExistingList ? limit : limit + MAX_TOP_OF_LIST_POSTS,
+      firstPage: !continuesExistingList,
       excludedPostIds,
       filterSettings,
       scoringOverrides: settings.scoringOverrides,
@@ -117,8 +196,7 @@ export async function getClassicFrontpagePosts(limit: number, settings: ClassicF
   ]);
 
   const topOfListPosts = filterNonnull(await loadByIds(context, 'Posts', topOfList.postIds));
-  const rankedPosts = latestPosts.filter(post => !topOfList.postIds.includes(post._id));
-  const posts = [...topOfListPosts, ...rankedPosts].slice(0, limit);
+  const posts = selectFrontpagePosts(candidates, limit, topOfListPosts, topOfList.readPostIds);
   const visiblePosts = await accessFilterMultiple(context.currentUser, 'Posts', posts, context);
 
   return visiblePosts.map(post => toClassicFrontpagePost(post, topOfList));
