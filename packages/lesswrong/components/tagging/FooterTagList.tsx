@@ -117,11 +117,7 @@ const autoClassifiedIconStyles = defineStyles('AutoClassifiedIcon', (theme: Them
 
 const AutoClassifiedIcon = () => {
   const classes = useStyles(autoClassifiedIconStyles);
-  return (
-    <HoverOver title="This post was classified by our experimental auto-classifier (not an LLM). It will be reviewed by an admin within ~24 hours.">
-      <ForumIcon icon="Robot" className={classes.robotIcon} />
-    </HoverOver>
-  );
+  return <ForumIcon icon="Robot" className={classes.robotIcon} />;
 }
 
 const FooterTagList = ({
@@ -276,6 +272,9 @@ const FooterTagList = ({
           <Card className={classes.card}>
             <ContentStyles contentType="comment">
               {tooltipBody}
+              {showAutoClassifiedIcon && <p>
+                Classified as “{label}” by our experimental auto-classifier (not an LLM). It will be reviewed by an admin within ~24 hours.
+              </p>}
             </ContentStyles>
           </Card>
         }
