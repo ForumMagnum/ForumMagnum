@@ -38,8 +38,18 @@ function getVisitorScenarioActivityFactor(scenario: VisitorScenario, activityHal
   return calculateActivityFactor(getSimulatedActivityArray(visitIntervalHours), activityHalfLifeHours);
 }
 
+export interface PostsListDebugOptions {
+  scenario: VisitorScenario
+  paramOverrides: Partial<FrontpageScoringParams>
+}
+
+export const defaultPostsListDebugOptions: PostsListDebugOptions = { scenario: "actual", paramOverrides: {} };
+
+export const hasCustomDebugOptions = ({ scenario, paramOverrides }: PostsListDebugOptions): boolean =>
+  scenario !== "actual" || !isEmpty(paramOverrides);
+
 // Having nothing to override gives undefined rather than an empty object, so
-// that turning on the debug view doesn't change the list's query by itself.
+// that having access to the debug view doesn't change the list's query by itself.
 export function getDebugScoringOverrides(scenario: VisitorScenario, paramOverrides: Partial<FrontpageScoringParams>): FrontpageScoringOverrides|undefined {
   const activityHalfLifeHours = paramOverrides.activityHalfLifeHours ?? frontpageScoringParamSpecs.activityHalfLifeHours.defaultValue;
   const activityFactor = getVisitorScenarioActivityFactor(scenario, activityHalfLifeHours);
