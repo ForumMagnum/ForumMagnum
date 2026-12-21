@@ -45,6 +45,7 @@ export interface FrontpageScoringParams {
   readPostsCap: number
   reservedRecentSlots: number
   commentWeight: number
+  commentedPostBonus: number
   frontpageBonus: number
   curatedBonus: number
   startingAgeHours: number
@@ -86,6 +87,7 @@ export const frontpageScoringParamSpecs: Record<keyof FrontpageScoringParams, Sc
   readPostsCap: { defaultValue: 1, min: 0, max: 1, requiresLogin: true },
   reservedRecentSlots: { defaultValue: 0, min: 0, max: DEFAULT_FRONTPAGE_PAGE_SIZE, integer: true, requiresLogin: true },
   commentWeight: { defaultValue: 0, min: -1000, max: 1000 },
+  commentedPostBonus: { defaultValue: 30, min: -10000, max: 10000, requiresLogin: true },
   frontpageBonus: { defaultValue: frontpageScoreBonus, min: -10000, max: 10000 },
   curatedBonus: { defaultValue: curatedScoreBonus, min: -10000, max: 10000 },
   startingAgeHours: { defaultValue: defaultStartingAgeHours, min: 0.01, max: 10000 },
@@ -189,8 +191,9 @@ export function usesReadStatusForScore({ karmaExponentRead, karmaExponentUnread,
   return karmaExponentRead !== karmaExponentUnread || readPenalty !== 1;
 }
 
-export function getPostScoreTerms(scoring: FrontpageScoringParams, readPostIds: string[]) {
-  const { karmaExponentRead, karmaExponentUnread, karmaExponentOffset, readPenalty, commentWeight } = scoring;
+export function getPostScoreTerms(scoring: FrontpageScoringParams, terms: Pick<PostsViewTerms, 'readPostIds'|'commentedPostIds'>) {
+  const { karmaExponentRead, karmaExponentUnread, karmaExponentOffset, readPenalty, commentWeight, commentedPostBonus } = scoring;
+  const { readPostIds = [], commentedPostIds } = terms;
   const isRead = { _id: { $in: readPostIds } };
   const exponent = karmaExponentRead !== karmaExponentUnread
     ? { $cond: { if: isRead, then: karmaExponentRead, else: karmaExponentUnread } }
@@ -207,6 +210,10 @@ export function getPostScoreTerms(scoring: FrontpageScoringParams, readPostIds: 
       ...(commentWeight !== 0
         ? [{ label: `Comments × ${commentWeight}`, expr: { $multiply: ["$commentCount", commentWeight] } }]
         : []),
+      ...(commentedPostIds ? [{
+        label: "Commented post bonus",
+        expr: { $cond: { if: { _id: { $in: commentedPostIds } }, then: commentedPostBonus, else: 0 } },
+      }] : []),
     ],
     multiplicativeTerms: readPenalty === 1 ? [] : [
       { label: "Read penalty", expr: { $cond: { if: isRead, then: readPenalty, else: 1 } } },

@@ -162,6 +162,12 @@ const scoringParamFields: ScoringParamField[] = [
     step: 0.5,
   },
   {
+    name: "commentedPostBonus",
+    label: "Commented post bonus",
+    description: "Karma added once per post you've commented on, regardless of how many comments you left.",
+    step: 1,
+  },
+  {
     name: "frontpageBonus",
     label: "Frontpage bonus",
     description: "Karma added to frontpage posts.",
