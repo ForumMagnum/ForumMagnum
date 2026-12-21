@@ -19,7 +19,17 @@ function packObjectTable([[firstKey, first], ...rest]: [string, JsonObject][]): 
 }
 
 export function packSsrObjectStoreDelta(delta: Record<string, JsonObject>): SsrObjectTable[] {
-  const groups = groupBy(Object.entries(delta), ([, obj]) => JSON.stringify(Object.keys(obj)));
+  const lastShapeByFieldCount = new Map<number, { fields: string[], signature: string }>();
+  const groups = groupBy(Object.entries(delta), ([, obj]) => {
+    const fields = Object.keys(obj);
+    const previous = lastShapeByFieldCount.get(fields.length);
+    if (previous && fields.every((field, i) => field === previous.fields[i])) {
+      return previous.signature;
+    }
+    const signature = JSON.stringify(fields);
+    lastShapeByFieldCount.set(fields.length, { fields, signature });
+    return signature;
+  });
   return Object.values(groups).map(packObjectTable);
 }
 
