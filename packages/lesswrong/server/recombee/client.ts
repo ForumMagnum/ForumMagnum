@@ -401,6 +401,7 @@ const helpers = {
   getNativeLatestPostsPromise(hybridArgs: HybridRecombeeConfiguration, limit: number, fixedArmCount: number, excludedPostIds: string[], context: ResolverContext) {
     const loadMoreCount = hybridArgs.loadMore?.loadMoreCount;
     return getFrontpageCandidates({
+      tab: "recombee-hybrid",
       limit,
       firstPage: !helpers.isLoadMoreOperation(hybridArgs),
       offset: loadMoreCount ? loadMoreCount * fixedArmCount : undefined,

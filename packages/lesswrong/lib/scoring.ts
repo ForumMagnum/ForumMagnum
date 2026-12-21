@@ -9,6 +9,7 @@ export const FRONTPAGE_BONUS = frontpageScoreBonus;
 export const CURATED_BONUS = curatedScoreBonus;
 export const SCORE_BIAS = 2;
 export const DEFAULT_FRONTPAGE_PAGE_SIZE = 15;
+export const MIN_ACTIVITY_FOR_RESERVED_RECENT_SLOTS = 0.7;
 
 // NB: If you want to change this algorithm, make sure to also change the
 // modifier functions below, and the SQL in updateScores.ts (until the refactor
@@ -102,6 +103,20 @@ const scoringOverrideRanges: Record<keyof FrontpageScoringOverrides, NumericRang
 
 const defaultFrontpageScoringParams: FrontpageScoringParams = mapValues(frontpageScoringParamSpecs, spec => spec.defaultValue);
 
+const sharedFrontpageDefaults: Partial<FrontpageScoringParams> = {
+  karmaExponentRead: 0.85,
+  karmaExponentOffset: 40,
+  readPostsCap: 0.5,
+};
+const recentDefaults: Partial<FrontpageScoringParams> = { ...sharedFrontpageDefaults, reservedRecentSlots: 2 };
+
+export function getFrontpageScoringDefaults(tab: string, loggedIn: boolean): Partial<FrontpageScoringParams> | undefined {
+  if (!loggedIn) return undefined;
+  if (tab === "forum-classic") return recentDefaults;
+  if (tab === "recombee-hybrid") return sharedFrontpageDefaults;
+  return undefined;
+}
+
 export const isValidFrontpageScoringOverride = (name: keyof FrontpageScoringOverrides, value: unknown): value is number => {
   const { min, max, integer } = scoringOverrideRanges[name];
   return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max && (!integer || Number.isInteger(value));
@@ -139,10 +154,12 @@ export interface ScoreTerm {
   expr: AnyBecauseHard
 }
 
+export const getFrontpageActivityFactor = (scoring: ResolvedFrontpageScoring, visitorActivity: DbUserActivity|null) =>
+  scoring.activityFactorOverride ?? calculateActivityFactor(visitorActivity?.activityArray, scoring.activityHalfLifeHours);
+
 export const getFrontpageTimeDecayParams = (scoring: ResolvedFrontpageScoring, visitorActivity: DbUserActivity|null): TimeDecayParams => {
   // See lib/collections/useractivities/collection.ts for a high-level overview
-  const activityFactor = scoring.activityFactorOverride ??
-    calculateActivityFactor(visitorActivity?.activityArray, scoring.activityHalfLifeHours)
+  const activityFactor = getFrontpageActivityFactor(scoring, visitorActivity);
 
   // Higher timeDecayFactor => more recency bias
   const timeDecayFactor = Math.min(

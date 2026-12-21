@@ -45,7 +45,7 @@ import ForumIcon from './ForumIcon';
 import LWTooltip from './LWTooltip';
 import PostsListDebugSettings from '../posts/PostsListDebugSettings';
 import { PostsListDebugContext, getDebugScoringOverrides, type VisitorScenario } from '../posts/postsListDebugContext';
-import type { FrontpageScoringParams } from '@/lib/scoring';
+import { getFrontpageScoringDefaults, type FrontpageScoringParams } from '@/lib/scoring';
 import { breakpoints } from '@/lib/breakpoints';
 
 
@@ -467,19 +467,21 @@ const LWHomePosts = ({ children, }: {
 
   const [postsListDebugVisible, setPostsListDebugVisible] = useState(false);
   const [visitorScenario, setVisitorScenario] = useState<VisitorScenario>("actual");
-  const [scoringParamOverrides, setScoringParamOverrides] = useState<Partial<FrontpageScoringParams>>({});
+  const [overridesByTab, setOverridesByTab] = useState<Record<string, Partial<FrontpageScoringParams>>>({});
+  const scoringParamOverrides = overridesByTab[selectedTab];
+  const scoringDefaults = getFrontpageScoringDefaults(selectedTab, !!currentUser);
   const showPostsListDebugButton = (userIsAdmin(currentUser) || query.postsListDebug === '1')
     && postsListDebugTabs.includes(selectedTab);
   const postsListDebugActive = showPostsListDebugButton && postsListDebugVisible;
   const scoringOverrides = useMemo(
-    () => postsListDebugActive ? getDebugScoringOverrides(visitorScenario, scoringParamOverrides) : undefined,
+    () => postsListDebugActive ? getDebugScoringOverrides(visitorScenario, scoringParamOverrides ?? {}) : undefined,
     [postsListDebugActive, visitorScenario, scoringParamOverrides],
   );
   const postsListDebugSettings = useMemo(
     () => postsListDebugActive
-      ? { filterSettings, scenario: visitorScenario, scoringOverrides }
+      ? { filterSettings, scenario: visitorScenario, scoringOverrides: { ...scoringDefaults, ...scoringOverrides } }
       : null,
-    [postsListDebugActive, filterSettings, visitorScenario, scoringOverrides],
+    [postsListDebugActive, filterSettings, visitorScenario, scoringDefaults, scoringOverrides],
   );
 
   const changeShowTagFilterSettingsDesktop = () => {
@@ -591,10 +593,12 @@ const LWHomePosts = ({ children, }: {
 
   const postsListDebugSettingsElement = postsListDebugActive && settingsPotentiallyVisible && <div className={settingsVisibleClassName}>
     <PostsListDebugSettings
+      key={selectedTab}
+      defaults={scoringDefaults}
       scenario={visitorScenario}
       onScenarioChange={setVisitorScenario}
-      paramOverrides={scoringParamOverrides}
-      onParamOverridesChange={setScoringParamOverrides}
+      paramOverrides={scoringParamOverrides ?? {}}
+      onParamOverridesChange={overrides => setOverridesByTab(previous => ({ ...previous, [selectedTab]: overrides }))}
     />
   </div>;
 

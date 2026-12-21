@@ -4,7 +4,7 @@ import isEqual from 'lodash/isEqual';
 import mapValues from 'lodash/mapValues';
 import Radio from '@/lib/vendor/@material-ui/core/src/Radio';
 import FormControlLabel from '@/lib/vendor/@material-ui/core/src/FormControlLabel';
-import { frontpageScoringParamSpecs, isValidFrontpageScoringOverride, type FrontpageScoringParams } from '@/lib/scoring';
+import { frontpageScoringParamSpecs, isValidFrontpageScoringOverride, MIN_ACTIVITY_FOR_RESERVED_RECENT_SLOTS, type FrontpageScoringParams } from '@/lib/scoring';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
 import { useCurrentUser } from '../common/withUser';
@@ -146,13 +146,13 @@ const scoringParamFields: ScoringParamField[] = [
   {
     name: "readPostsCap",
     label: "Read posts cap",
-    description: "Maximum fraction of each Recent page that can be read posts. Set to 0 for unread only or 1 for no cap.",
+    description: "Maximum fraction of read posts per page of Recent. On Enriched, this applies only to the posts drawn from Recent. Set to 0 for unread only or 1 for no cap.",
     step: 0.05,
   },
   {
     name: "reservedRecentSlots",
     label: "Reserved recent slots",
-    description: "Of the newest N posts, randomly place unread posts with positive karma on the first page of Recent. Posts reduced or hidden by personal blog or tag filters don't get a reserved slot.",
+    description: `With an activity factor of ${MIN_ACTIVITY_FOR_RESERVED_RECENT_SLOTS} or higher, unread posts among the newest N get random positions on the first page. They must have positive karma and pass personal blog and tag filters without reductions.`,
     step: 1,
   },
   {
@@ -205,21 +205,18 @@ const scoringParamFields: ScoringParamField[] = [
   },
 ];
 
-const defaultDrafts: ScoringParamDrafts = mapValues(frontpageScoringParamSpecs, spec => String(spec.defaultValue));
+const baseDrafts: ScoringParamDrafts = mapValues(frontpageScoringParamSpecs, spec => String(spec.defaultValue));
 
-const getDraftValue = (name: ScoringParamName, draft: string): number =>
-  draft === "" ? frontpageScoringParamSpecs[name].defaultValue : Number(draft);
-
-const isDraftOverridden = (name: ScoringParamName, draft: string): boolean =>
-  getDraftValue(name, draft) !== frontpageScoringParamSpecs[name].defaultValue;
+const isDraftOverridden = (draft: string, defaultDraft: string): boolean =>
+  draft !== "" && Number(draft) !== Number(defaultDraft);
 
 const isDraftValid = (name: ScoringParamName, draft: string): boolean =>
-  isValidFrontpageScoringOverride(name, getDraftValue(name, draft));
+  draft === "" || isValidFrontpageScoringOverride(name, Number(draft));
 
-const getParamOverrides = (drafts: ScoringParamDrafts): Partial<FrontpageScoringParams> => Object.fromEntries(
+const getParamOverrides = (drafts: ScoringParamDrafts, defaults: ScoringParamDrafts): Partial<FrontpageScoringParams> => Object.fromEntries(
   scoringParamFields
-    .filter(({ name }) => isDraftOverridden(name, drafts[name]))
-    .map(({ name }) => [name, getDraftValue(name, drafts[name])])
+    .filter(({ name }) => isDraftOverridden(drafts[name], defaults[name]))
+    .map(({ name }) => [name, Number(drafts[name])])
 );
 
 const getRangeError = ({ name, label }: ScoringParamField): string => {
@@ -227,9 +224,10 @@ const getRangeError = ({ name, label }: ScoringParamField): string => {
   return `${label} must be ${integer ? "a whole number " : ""}between ${min} and ${max}.`;
 };
 
-const ScoringParamInput = ({ field, draft, onChange }: {
+const ScoringParamInput = ({ field, draft, defaultDraft, onChange }: {
   field: ScoringParamField,
   draft: string,
+  defaultDraft: string,
   onChange: (draft: string) => void,
 }) => {
   const classes = useStyles(styles);
@@ -244,22 +242,26 @@ const ScoringParamInput = ({ field, draft, onChange }: {
       type="number"
       disabled={disabled}
       className={classNames(classes.fieldInput, {
-        [classes.fieldInputOverridden]: isDraftOverridden(name, draft),
+        [classes.fieldInputOverridden]: isDraftOverridden(draft, defaultDraft),
         [classes.fieldInputInvalid]: !isDraftValid(name, draft),
       })}
       value={draft}
-      placeholder={defaultDrafts[name]}
+      placeholder={defaultDraft}
       step={step}
       onChange={ev => onChange(ev.target.value)}
     />
   </label>;
 };
 
-const ScoringParamsForm = ({ paramOverrides, onParamOverridesChange }: {
+interface ScoringParamsFormProps {
+  defaults: Partial<FrontpageScoringParams> | undefined,
   paramOverrides: Partial<FrontpageScoringParams>,
   onParamOverridesChange: (paramOverrides: Partial<FrontpageScoringParams>) => void,
-}) => {
+}
+
+const ScoringParamsForm = ({ defaults, paramOverrides, onParamOverridesChange }: ScoringParamsFormProps) => {
   const classes = useStyles(styles);
+  const defaultDrafts = { ...baseDrafts, ...mapValues(defaults, String) };
   const [drafts, setDrafts] = useState<ScoringParamDrafts>(() => ({ ...defaultDrafts, ...mapValues(paramOverrides, String) }));
   const applyParamOverrides = useDebouncedCallback(onParamOverridesChange, {
     rateLimitMs: 400,
@@ -272,7 +274,7 @@ const ScoringParamsForm = ({ paramOverrides, onParamOverridesChange }: {
   const updateDrafts = (newDrafts: ScoringParamDrafts) => {
     setDrafts(newDrafts);
     if (scoringParamFields.every(({ name }) => isDraftValid(name, newDrafts[name]))) {
-      applyParamOverrides(getParamOverrides(newDrafts));
+      applyParamOverrides(getParamOverrides(newDrafts, defaultDrafts));
     }
   };
 
@@ -297,6 +299,7 @@ const ScoringParamsForm = ({ paramOverrides, onParamOverridesChange }: {
         key={field.name}
         field={field}
         draft={drafts[field.name]}
+        defaultDraft={defaultDrafts[field.name]}
         onChange={draft => updateDrafts({ ...drafts, [field.name]: draft })}
       />)}
     </div>
@@ -306,11 +309,9 @@ const ScoringParamsForm = ({ paramOverrides, onParamOverridesChange }: {
   </div>;
 };
 
-const PostsListDebugSettings = ({ scenario, onScenarioChange, paramOverrides, onParamOverridesChange }: {
+const PostsListDebugSettings = ({ scenario, onScenarioChange, ...scoringProps }: ScoringParamsFormProps & {
   scenario: VisitorScenario,
   onScenarioChange: (scenario: VisitorScenario) => void,
-  paramOverrides: Partial<FrontpageScoringParams>,
-  onParamOverridesChange: (paramOverrides: Partial<FrontpageScoringParams>) => void,
 }) => {
   const classes = useStyles(styles);
   return <div className={classes.root}>
@@ -332,7 +333,7 @@ const PostsListDebugSettings = ({ scenario, onScenarioChange, paramOverrides, on
         />)}
       </div>
     </div>
-    <ScoringParamsForm paramOverrides={paramOverrides} onParamOverridesChange={onParamOverridesChange} />
+    <ScoringParamsForm {...scoringProps} />
   </div>;
 };
 

@@ -1,12 +1,19 @@
 import difference from 'lodash/difference';
 import uniq from 'lodash/uniq';
 import uniqBy from 'lodash/uniqBy';
-import { PostsViews } from '@/lib/collections/posts/views';
+import { getRequestVisitorActivity, PostsViews } from '@/lib/collections/posts/views';
 import { classifyTagFilters, filterModeIsReduced, getDefaultFilterSettings, type FilterSettings } from '@/lib/filterSettings';
 import { aboutPostIdSetting, frontpageDaysAgoCutoffSetting, type ForumTypeString } from '@/lib/instanceSettings';
 import { loadByIds } from '@/lib/loaders';
 import type { NativeRecommendedPost } from '@/lib/recombee/types';
-import { resolveFrontpageScoring, usesReadStatusForScore, type FrontpageScoringOverrides } from '@/lib/scoring';
+import {
+  getFrontpageActivityFactor,
+  getFrontpageScoringDefaults,
+  MIN_ACTIVITY_FOR_RESERVED_RECENT_SLOTS,
+  resolveFrontpageScoring,
+  usesReadStatusForScore,
+  type FrontpageScoringOverrides,
+} from '@/lib/scoring';
 import { accessFilterMultiple } from '@/lib/utils/schemaUtils';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import { viewTermsToQuery } from '@/lib/utils/viewUtils';
@@ -19,6 +26,7 @@ export interface ClassicFrontpagePostsSettings {
 }
 
 interface LatestFrontpagePostsArgs {
+  tab: "forum-classic" | "recombee-hybrid",
   limit: number,
   firstPage: boolean,
   offset?: number,
@@ -61,16 +69,23 @@ function getReservedRecentPosts(newest: DbPost[], readPostIds: string[], filterS
   );
 }
 
-export async function getFrontpageCandidates({ limit, firstPage, offset, excludedPostIds, filterSettings, scoringOverrides }: LatestFrontpagePostsArgs, context: ResolverContext): Promise<FrontpageCandidates> {
+export async function getFrontpageCandidates(args: LatestFrontpagePostsArgs, context: ResolverContext): Promise<FrontpageCandidates> {
+  const { tab, limit, firstPage, offset, excludedPostIds, filterSettings } = args;
   const notPostIds = [...excludedPostIds, ...getUserHiddenPostIds(context)];
   const cutoffDate = new Date(Date.now() - (frontpageDaysAgoCutoffSetting.get(context) * DAY_IN_MS));
-  const scoring = resolveFrontpageScoring(scoringOverrides ?? {}, context.currentUser);
+  const scoringOverrides = { ...getFrontpageScoringDefaults(tab, !!context.currentUser), ...args.scoringOverrides };
+  const scoring = resolveFrontpageScoring(scoringOverrides, context.currentUser);
   const { readPostsCap } = scoring;
   const reservedSlots = firstPage ? Math.min(scoring.reservedRecentSlots, limit) : 0;
   const needsReadStatus = usesReadStatusForScore(scoring) || readPostsCap < 1 || reservedSlots > 0;
-  const readPostIds = context.currentUser && needsReadStatus
-    ? await context.repos.readStatuses.getReadPostIdsPostedSince(context.currentUser._id, cutoffDate)
-    : [];
+  const [readPostIds, visitorActivity] = await Promise.all([
+    context.currentUser && needsReadStatus
+      ? context.repos.readStatuses.getReadPostIdsPostedSince(context.currentUser._id, cutoffDate)
+      : [],
+    getRequestVisitorActivity(context),
+  ]);
+  const reserveRecentPosts = reservedSlots > 0 &&
+    getFrontpageActivityFactor(scoring, visitorActivity) >= MIN_ACTIVITY_FOR_RESERVED_RECENT_SLOTS;
 
   const postsTerms: PostsViewTerms = {
     view: "magic",
@@ -87,7 +102,7 @@ export async function getFrontpageCandidates({ limit, firstPage, offset, exclude
   const postsQuery = await viewTermsToQuery(PostsViews, postsTerms, undefined, context);
   const [ranked, newest, unread] = await Promise.all([
     performQueryFromViewParameters(context.Posts, postsTerms, postsQuery),
-    reservedSlots > 0
+    reserveRecentPosts
       ? context.Posts.find(postsQuery.selector, { sort: { postedAt: -1, _id: -1 }, limit: reservedSlots }).fetch()
       : null,
     readPostsCap < 1 && readPostIds.length
@@ -199,6 +214,7 @@ export async function getClassicFrontpagePosts(limit: number, settings: ClassicF
   const [topOfList, candidates] = await Promise.all([
     continuesExistingList ? NO_TOP_OF_LIST : getClassicTopOfList(context),
     getFrontpageCandidates({
+      tab: "forum-classic",
       limit: continuesExistingList ? limit : limit + MAX_TOP_OF_LIST_POSTS,
       firstPage: !continuesExistingList,
       excludedPostIds,
