@@ -1,3 +1,4 @@
+import { mcpScope } from "@/server/oauth/oauthProvider";
 import { NextRequest, NextResponse } from "next/server";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 
@@ -7,6 +8,6 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     resource: `${siteUrl}/api/mcp`,
     authorization_servers: [siteUrl],
-    scopes_supported: ["lesswrong:access", "lesswrong:home-design"],
+    scopes_supported: [mcpScope],
   });
 }
