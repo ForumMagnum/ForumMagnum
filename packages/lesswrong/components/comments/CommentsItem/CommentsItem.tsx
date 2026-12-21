@@ -285,6 +285,7 @@ export const CommentsItem = ({
       return <CommentBody
         commentBodyRef={commentBodyRef}
         truncated={truncated}
+        collapsed={comment.deleted && collapsed}
         comment={comment}
         postPage={postPage}
         voteProps={voteProps}

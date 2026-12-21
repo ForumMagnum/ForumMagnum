@@ -1,21 +1,24 @@
 import gql from "graphql-tag";
-import { sanitize } from "@/lib/utils/sanitize";
+import { z } from "zod";
+import { escapeHtml, sanitize } from "@/lib/utils/sanitize";
 import { userIsAdminOrMod } from "@/lib/vulcan-users/permissions";
 import { cloudinaryCloudName } from "@/lib/instanceSettings";
 import { Images } from "@/server/collections/images/collection";
 
 import { cheerioParse } from "@/server/utils/htmlUtil";
-import type { CheerioAPI } from 'cheerio';
+import type { Cheerio, CheerioAPI, Element } from 'cheerio';
 import { getSqlClientOrThrow } from "@/server/sql/sqlClient";
 import { randomId } from "@/lib/random";
+import { getXStatusId } from "@/lib/classifyLink";
 import { fetchPublicUrl, isPublicHttpUrl, parsePublicHttpUrl } from "@/server/utils/fetchPublicUrl";
 import { getCloudinaryImageUrl } from "@/server/scripts/convertImagesToCloudinary";
 
 const LINK_PREVIEW_CACHE_VERSION = 3;
+const X_PREVIEW_CACHE_VERSION = 5;
 const LINK_PREVIEW_REQUEST_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const LINK_PREVIEW_FETCH_TIMEOUT_MS = 8000;
 const LINK_PREVIEW_IMAGE_FETCH_TIMEOUT_MS = 8000;
-const MAX_REMOTE_HTML_LENGTH = 300_000;
+const MAX_PREVIEW_SOURCE_LENGTH = 300_000;
 const MAX_IMAGE_PROBE_BYTES = 262_144;
 const MAX_EXCERPT_LENGTH = 3000;
 
@@ -131,23 +134,24 @@ function truncate(value: string | null | undefined, max = MAX_EXCERPT_LENGTH): s
   return value.length > max ? `${value.slice(0, max)}...` : value;
 }
 
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+interface PreviewTarget {
+  url: string;
+  cacheVersion: number;
+  xStatusId?: string;
 }
 
-function normalizePreviewUrl(url: string): string {
+function getPreviewTarget(url: string): PreviewTarget {
   const trimmed = url.trim();
   if (!trimmed) {
     throw new Error("URL is empty");
   }
   const parsed = parsePublicHttpUrl(trimmed);
+  const xStatusId = getXStatusId(parsed);
+  if (xStatusId) {
+    return { url: `https://x.com/i/status/${xStatusId}`, xStatusId, cacheVersion: X_PREVIEW_CACHE_VERSION };
+  }
   parsed.hash = "";
-  return parsed.toString();
+  return { url: parsed.toString(), cacheVersion: LINK_PREVIEW_CACHE_VERSION };
 }
 
 function getTagSource($: CheerioAPI, selector: string): string | null {
@@ -733,12 +737,7 @@ async function resolvePreviewImage(rawImageUrl: string | null): Promise<Resolved
     };
   }
 
-  let mirroredImageUrl: string | null = null;
-  try {
-    mirroredImageUrl = await mirrorImageToCloudinary(rawImageUrl);
-  } catch {
-    mirroredImageUrl = null;
-  }
+  const mirroredImageUrl = await mirrorImageToCloudinary(rawImageUrl).catch(() => null);
 
   const imageUrl = mirroredImageUrl ?? rawImageUrl;
   const dimensions = await fetchImageDimensions(imageUrl) ?? await fetchImageDimensions(rawImageUrl);
@@ -803,20 +802,20 @@ function toResolverResult(row: LinkPreviewCacheRow | null): LinkPreviewResult | 
   };
 }
 
-function cacheIsReusable(row: LinkPreviewCacheRow | null, forceRefetch: boolean, now: Date): boolean {
+function cacheIsReusable(row: LinkPreviewCacheRow | null, cacheVersion: number, forceRefetch: boolean, now: Date): boolean {
   if (!row) {
     return false;
   }
   if (forceRefetch) {
     return false;
   }
-  if (row.cacheVersion !== LINK_PREVIEW_CACHE_VERSION) {
+  if (row.cacheVersion !== cacheVersion) {
     return false;
   }
   return !!row.nextRefreshAt && row.nextRefreshAt > now;
 }
 
-async function claimFetchSlot(url: string, now: Date, forceRefetch: boolean): Promise<boolean> {
+async function claimFetchSlot({ url, cacheVersion }: PreviewTarget, now: Date, forceRefetch: boolean): Promise<boolean> {
   const sqlClient = getSqlClientOrThrow();
   const nextRefreshAt = new Date(now.getTime() + LINK_PREVIEW_REQUEST_COOLDOWN_MS);
   const acquired = await sqlClient.oneOrNone(`
@@ -854,39 +853,31 @@ async function claimFetchSlot(url: string, now: Date, forceRefetch: boolean): Pr
     now,
     nextRefreshAt,
     forceRefetch,
-    cacheVersion: LINK_PREVIEW_CACHE_VERSION,
+    cacheVersion,
   });
   return !!acquired;
 }
 
-async function fetchRemoteHtml(url: string): Promise<string> {
-  const abortController = new AbortController();
-  const timeout = setTimeout(() => abortController.abort(), LINK_PREVIEW_FETCH_TIMEOUT_MS);
-
-  try {
-    const response = await fetchPublicUrl(url, {
-      signal: abortController.signal,
-      headers: {
-        "User-Agent": "LessWrong-LinkPreviewBot/1.0 (+https://www.lesswrong.com)",
-        "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    const contentType = response.headers.get("content-type") ?? "";
-    if (!contentType.toLowerCase().includes("html")) {
-      throw new Error(`Unsupported content type: ${contentType}`);
-    }
-    const html = await response.text();
-    return html.length > MAX_REMOTE_HTML_LENGTH ? html.slice(0, MAX_REMOTE_HTML_LENGTH) : html;
-  } finally {
-    clearTimeout(timeout);
+async function fetchPreviewSource(url: string, format: "html" | "json", timeoutMs = LINK_PREVIEW_FETCH_TIMEOUT_MS): Promise<string> {
+  const response = await fetchPublicUrl(url, {
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: {
+      "User-Agent": "LessWrong-LinkPreviewBot/1.0 (+https://www.lesswrong.com)",
+      "Accept": format === "json" ? "application/json" : "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
   }
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().includes(format)) {
+    throw new Error(`Unsupported content type: ${contentType}`);
+  }
+  return (await response.text()).slice(0, MAX_PREVIEW_SOURCE_LENGTH);
 }
 
 async function writeResultToCache({
-  url,
+  target: { url, cacheVersion },
   title,
   imageUrl,
   originalImageUrl,
@@ -901,7 +892,7 @@ async function writeResultToCache({
   debugImageSource,
   debugHtmlSource,
 }: {
-  url: string;
+  target: PreviewTarget;
   title: string | null;
   imageUrl: string | null;
   originalImageUrl: string | null;
@@ -940,7 +931,7 @@ async function writeResultToCache({
       "debugHtmlSource" = $(debugHtmlSource)
     WHERE "url" = $(url)
   `, {
-    cacheVersion: LINK_PREVIEW_CACHE_VERSION,
+    cacheVersion,
     status,
     title,
     imageUrl,
@@ -960,14 +951,141 @@ async function writeResultToCache({
   });
 }
 
-function parsePreviewFromHtml(rawHtml: string, pageUrl: string): {
+interface ParsedPreview {
+  remoteHtml: string;
   title: string | null;
   imageUrl: string | null;
   sanitizedHtml: string | null;
   debugTitleSource: string | null;
   debugImageSource: string | null;
   debugHtmlSource: string | null;
-} {
+}
+
+const xOEmbedSchema = z.object({
+  author_name: z.string().trim().min(1),
+  author_url: z.string(),
+  html: z.string(),
+});
+
+const xStatusSchema = z.object({
+  status: z.object({
+    id: z.string(),
+    author: z.object({
+      screen_name: z.string(),
+      avatar_url: z.string().nullish(),
+    }),
+    possibly_sensitive: z.boolean().optional(),
+    media: z.object({
+      all: z.array(z.object({
+        type: z.string(),
+        url: z.string(),
+        thumbnail_url: z.string().optional(),
+      })).optional(),
+    }).optional(),
+  }),
+});
+
+function getXImageUrl(url: string | null | undefined): URL | null {
+  if (!url || !isPublicHttpUrl(url)) {
+    return null;
+  }
+  const image = new URL(url);
+  return image.origin === "https://pbs.twimg.com" ? image : null;
+}
+
+async function fetchXImages(statusId: string, handle: string, hasMedia: boolean) {
+  const source = await fetchPreviewSource(`https://api.fxtwitter.com/2/status/${statusId}`, "json", 2500);
+  const { status } = xStatusSchema.parse(JSON.parse(source));
+  if (status.id !== statusId || status.author.screen_name.toLowerCase() !== handle.toLowerCase()) {
+    throw new Error("Mismatched X post");
+  }
+
+  const avatar = getXImageUrl(status.author.avatar_url);
+  const avatarUrl = avatar?.pathname.startsWith("/profile_images/") ? avatar.href : null;
+  const media = status.media?.all?.[0];
+  if (!hasMedia || status.possibly_sensitive !== false || !media) {
+    return { avatarUrl, imageUrl: null };
+  }
+  const image = getXImageUrl(media.type === "photo" ? media.url : media.thumbnail_url);
+  image?.searchParams.set("name", "small");
+  return { avatarUrl, imageUrl: image?.href };
+}
+
+function getXPostBody($: CheerioAPI, paragraph: Cheerio<Element>): string {
+  return paragraph.contents().toArray().map(node => {
+    const part = $(node);
+    if (part.is("br")) {
+      return "<br>";
+    }
+    if (node.type === "text") {
+      return escapeHtml(part.text());
+    }
+    if (!part.is("a")) {
+      return "";
+    }
+    const text = escapeHtml(part.text());
+    const href = part.attr("href");
+    if (href && /^https:\/\/(?:x\.com|twitter\.com|t\.co)\//i.test(href)) {
+      return `<a href="${escapeHtml(href)}" rel="nofollow noreferrer">${text}</a>`;
+    }
+    return text;
+  }).join("").trim();
+}
+
+async function fetchXPreview(url: string, statusId: string): Promise<ParsedPreview> {
+  const params = new URLSearchParams({ url, omit_script: "1" });
+  const source = await fetchPreviewSource(`https://publish.x.com/oembed?${params}`, "json");
+  const embed = xOEmbedSchema.parse(JSON.parse(source));
+  const handle = /^https:\/\/(?:x|twitter)\.com\/(\w+)\/?$/i.exec(embed.author_url)?.[1];
+  const $ = cheerioParse(embed.html);
+  const tweet = $("blockquote.twitter-tweet").first();
+  const paragraph = tweet.children("p").first();
+  if (!handle || !paragraph.length) {
+    throw new Error("Invalid X post embed");
+  }
+
+  const debugHtmlSource = truncate($.html(paragraph));
+  const mediaLink = paragraph.find("a").filter((_, link) => /^pic\.(?:twitter|x)\.com\//i.test($(link).text()));
+  mediaLink.remove();
+  const images = await fetchXImages(statusId, handle, mediaLink.length > 0).catch(() => null);
+  const imageUrl = images?.imageUrl ?? null;
+  const text = paragraph.text().trim() && getXPostBody($, paragraph);
+  if (!text && !imageUrl) {
+    throw new Error("No previewable X post text or image");
+  }
+
+  const avatarUrl = images?.avatarUrl;
+  const mirroredAvatar = avatarUrl && await mirrorImageToCloudinary(avatarUrl).catch(() => null);
+  const avatar = avatarUrl ? `<img src="${escapeHtml(mirroredAvatar ?? avatarUrl)}" alt="">` : "";
+  const profile = `https://x.com/${handle}`;
+  const author = `<a class="x-post-author" href="${profile}" rel="nofollow noreferrer">
+    <span>${handle[0].toUpperCase()}${avatar}</span>
+    <span><strong>${escapeHtml(embed.author_name)}</strong>@${handle}</span>
+  </a>`;
+  const body = text ? `<p>${text}</p>` : "";
+  const date = tweet.children("a").last().text().trim();
+  const footer = `<a class="x-post-link" href="${profile}/status/${statusId}" rel="nofollow noreferrer">
+    <strong>View on X</strong>${escapeHtml(date)}
+  </a>`;
+  return {
+    remoteHtml: embed.html,
+    title: `${embed.author_name} (@${handle}) on X`,
+    imageUrl,
+    sanitizedHtml: sanitize(author + body + footer),
+    debugTitleSource: JSON.stringify({ author_name: embed.author_name, author_url: embed.author_url }),
+    debugImageSource: imageUrl,
+    debugHtmlSource,
+  };
+}
+
+async function fetchParsedPreview({ url: pageUrl, xStatusId }: PreviewTarget): Promise<ParsedPreview> {
+  if (xStatusId) {
+    return fetchXPreview(pageUrl, xStatusId);
+  }
+  const rawHtml = await fetchPreviewSource(pageUrl, "html");
+  if (looksLikeBotChallengePage(rawHtml)) {
+    throw new Error("Page is a bot check or CAPTCHA");
+  }
   const $ = cheerioParse(rawHtml);
   const title = extractTitle($);
   const image = extractImageUrl($, pageUrl);
@@ -975,6 +1093,7 @@ function parsePreviewFromHtml(rawHtml: string, pageUrl: string): {
   const siteName = extractMetaContent($, ["meta[property='og:site_name']"]).value;
 
   return {
+    remoteHtml: rawHtml,
     title: title.value,
     imageUrl: image.value,
     sanitizedHtml: buildSanitizedPreviewHtml({
@@ -994,9 +1113,9 @@ async function resolveCrossSitePreview({ url, forceRefetch, includeDebug }: {
   forceRefetch: boolean;
   includeDebug: boolean;
 }): Promise<LinkPreviewResult> {
-  let normalizedUrl: string;
+  let target: PreviewTarget;
   try {
-    normalizedUrl = normalizePreviewUrl(url);
+    target = getPreviewTarget(url);
   } catch (error) {
     // Nothing is cached for URLs we refuse to fetch. Returning an error (rather
     // than throwing) makes the client fall back to an ordinary link.
@@ -1013,14 +1132,14 @@ async function resolveCrossSitePreview({ url, forceRefetch, includeDebug }: {
   }
   const now = new Date();
 
-  const cachedResult = await getCachedPreview(normalizedUrl, includeDebug);
-  if (cacheIsReusable(cachedResult, forceRefetch, now)) {
+  const cachedResult = await getCachedPreview(target.url, includeDebug);
+  if (cacheIsReusable(cachedResult, target.cacheVersion, forceRefetch, now)) {
     return toResolverResult(cachedResult)!;
   }
 
-  const hasSlot = await claimFetchSlot(normalizedUrl, now, forceRefetch);
+  const hasSlot = await claimFetchSlot(target, now, forceRefetch);
   if (!hasSlot) {
-    const updatedCache = await getCachedPreview(normalizedUrl, includeDebug);
+    const updatedCache = await getCachedPreview(target.url, includeDebug);
     const fromCache = toResolverResult(updatedCache);
     if (fromCache) {
       return fromCache;
@@ -1031,18 +1150,14 @@ async function resolveCrossSitePreview({ url, forceRefetch, includeDebug }: {
       html: null,
       error: "Preview generation is already in progress",
       status: "in_progress",
-      cacheVersion: LINK_PREVIEW_CACHE_VERSION,
+      cacheVersion: target.cacheVersion,
       fetchedAt: null,
       nextRefreshAt: null,
     };
   }
 
   try {
-    const remoteHtml = await fetchRemoteHtml(normalizedUrl);
-    if (looksLikeBotChallengePage(remoteHtml)) {
-      throw new Error("Page is a bot check or CAPTCHA");
-    }
-    const parsed = parsePreviewFromHtml(remoteHtml, normalizedUrl);
+    const parsed = await fetchParsedPreview(target);
     const resolvedImage = await resolvePreviewImage(parsed.imageUrl);
     const hasPreviewData = !!(parsed.title || resolvedImage.imageUrl || parsed.sanitizedHtml);
     if (!hasPreviewData) {
@@ -1050,24 +1165,15 @@ async function resolveCrossSitePreview({ url, forceRefetch, includeDebug }: {
     }
 
     await writeResultToCache({
-      url: normalizedUrl,
-      title: parsed.title,
-      imageUrl: resolvedImage.imageUrl,
-      originalImageUrl: resolvedImage.originalImageUrl,
-      mirroredImageUrl: resolvedImage.mirroredImageUrl,
-      imageWidth: resolvedImage.imageWidth,
-      imageHeight: resolvedImage.imageHeight,
-      sanitizedHtml: parsed.sanitizedHtml,
+      target,
+      ...parsed,
+      ...resolvedImage,
       error: null,
       status: "success",
-      remoteHtml,
-      debugTitleSource: parsed.debugTitleSource,
-      debugImageSource: parsed.debugImageSource,
-      debugHtmlSource: parsed.debugHtmlSource,
     });
   } catch (error) {
     await writeResultToCache({
-      url: normalizedUrl,
+      target,
       title: null,
       imageUrl: null,
       originalImageUrl: null,
@@ -1084,7 +1190,7 @@ async function resolveCrossSitePreview({ url, forceRefetch, includeDebug }: {
     });
   }
 
-  const freshResult = await getCachedPreview(normalizedUrl, includeDebug);
+  const freshResult = await getCachedPreview(target.url, includeDebug);
   const response = toResolverResult(freshResult);
   if (response) {
     return response;
@@ -1095,19 +1201,18 @@ async function resolveCrossSitePreview({ url, forceRefetch, includeDebug }: {
     html: null,
     error: "Failed to load link preview",
     status: "error",
-    cacheVersion: LINK_PREVIEW_CACHE_VERSION,
+    cacheVersion: target.cacheVersion,
     fetchedAt: null,
     nextRefreshAt: null,
   };
 }
 
 export async function debugParseCrossSitePreview(url: string) {
-  const normalizedUrl = normalizePreviewUrl(url);
-  const remoteHtml = await fetchRemoteHtml(normalizedUrl);
-  const parsed = parsePreviewFromHtml(remoteHtml, normalizedUrl);
+  const target = getPreviewTarget(url);
+  const parsed = await fetchParsedPreview(target);
   const resolvedImage = await resolvePreviewImage(parsed.imageUrl);
   return {
-    url: normalizedUrl,
+    url: target.url,
     title: parsed.title,
     imageUrl: resolvedImage.imageUrl,
     originalImageUrl: resolvedImage.originalImageUrl,

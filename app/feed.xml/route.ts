@@ -1,4 +1,4 @@
-import { serveCommentRSS, servePostRSS } from "@/server/rss";
+import { createRssResponse, serveCommentRSS, servePostRSS } from "@/server/rss";
 import { FILTER_MODE_CHOICES } from "@/lib/filterSettings";
 import { NextRequest } from "next/server";
 import { z } from "zod";
@@ -45,17 +45,8 @@ export async function GET(req: NextRequest) {
     ...(filterSettings && { filterSettings }),
   };
 
-  let res: string;
-  if (queryParams.type === 'comments') {
-    res = await serveCommentRSS(terms, req);
-  } else {
-    res = await servePostRSS(terms, req);
-  }
-
-  return new Response(res, {
-    headers: {
-      'Content-Type': 'application/rss+xml; charset=utf-8',
-      'Vercel-CDN-Cache-Control': 'max-age=600'
-    },
-  });
+  const xml = queryParams.type === 'comments'
+    ? await serveCommentRSS(terms, req)
+    : await servePostRSS(terms, req);
+  return createRssResponse(xml);
 }

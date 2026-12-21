@@ -322,11 +322,7 @@ export const PostsList = gql(`
     ...PostsListBase
     deletedDraft
     contents {
-      _id
-      htmlHighlight
-      plaintextDescription
-      wordCount
-      version
+      ...RevisionPreview
     }
     isBookmarked
     fmCrosspost {
@@ -529,15 +525,11 @@ export const PostsRevision = gql(`
   }
 `)
 
-export const PostsWithNavigationAndRevision = gql(`
-  fragment PostsWithNavigationAndRevision on Post {
-    ...PostsRevision
+export const PostsWithNavigationBase = gql(`
+  fragment PostsWithNavigationBase on Post {
+    ...PostsDetails
     ...PostSequenceNavigation
-    customHighlight {
-      ...RevisionDisplay
-    }
-    
-    tableOfContentsRevision(version: $version)
+    version
     reviewWinner {
       ...ReviewWinnerAll
     }
@@ -551,21 +543,37 @@ export const PostsWithNavigationAndRevision = gql(`
   }
 `)
 
+export const PostsWithNavigationAndRevision = gql(`
+  fragment PostsWithNavigationAndRevision on Post {
+    ...PostsWithNavigationBase
+    contents(version: $version) {
+      ...RevisionPreview
+    }
+    pageContent(version: $version) {
+      html
+      sections
+    }
+    revisions {
+      ...RevisionMetadata
+    }
+    customHighlight {
+      ...RevisionDisplay
+    }
+  }
+`)
+
 export const PostsWithNavigation = gql(`
   fragment PostsWithNavigation on Post {
-    ...PostsPage
-    ...PostSequenceNavigation
-    
-    tableOfContents
-    reviewWinner {
-      ...ReviewWinnerAll
+    ...PostsWithNavigationBase
+    myEditorAccess
+    contents {
+      ...RevisionPreview
     }
-
-    ...PostPodcastEpisode
-    ...PostNarrationRecording
-
-    glossary {
-      ...JargonTermsPost
+    pageContent {
+      html
+      sections
+      commentsByBlock
+      highKarmaCommentsByBlock
     }
   }
 `)
@@ -599,7 +607,6 @@ export const PostsPage = gql(`
     contents {
       ...RevisionDisplay
     }
-    sideComments
     myEditorAccess
   }
 `)
@@ -607,7 +614,6 @@ export const PostsPage = gql(`
 export const PostsEdit = gql(`
   fragment PostsEdit on Post {
     ...PostsDetails
-    sideComments
     myEditorAccess
     version
     coauthorUserIds
@@ -625,7 +631,6 @@ export const PostsEdit = gql(`
     customHighlight {
       ...RevisionEdit
     }
-    tableOfContents
     subforumTagId
     socialPreviewImageId
     socialPreview {

@@ -72,7 +72,7 @@ export const getStructuredData = ({
     "@context": "http://schema.org",
     "@type": "DiscussionForumPosting",
     "url": postGetAbsolutePageUrl(post, forumType),
-    "text": post.contents?.html ?? description,
+    "text": post.pageContent?.html || description,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": postGetAbsolutePageUrl(post, forumType),

@@ -11,7 +11,8 @@ import CommentOnPostWithReplies from "./CommentOnPostWithReplies";
 import CommentWithReplies from "./CommentWithReplies";
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
-import { useCurrentUserId } from '../common/withUser';
+import { useCurrentUserId, useFilteredCurrentUser } from '../common/withUser';
+import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { breakpoints } from '@/lib/breakpoints';
 import { NarrationCommentPlaceContext, usePublishedPermalinkNarrationComments } from '../narration/narrationComments';
 
@@ -62,6 +63,7 @@ const CommentPermalink = ({
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUserId = useCurrentUserId();
+  const currentUserIsAdminOrMod = useFilteredCurrentUser(userIsAdminOrMod);
   const hasInContextComments = commentPermalinkStyleSetting.get(forumType) === 'in-context'
 
   const { data, loading, error, refetch } = useQuery(CommentWithRepliesFragmentQuery, {
@@ -84,7 +86,7 @@ const CommentPermalink = ({
   const isOwnUnreviewedComment = hiddenPendingReview && currentUserId === comment.userId;
 
   // if the site is currently hiding comments by unreviewed authors, check if we need to hide this comment
-  if (hiddenPendingReview && !isOwnUnreviewedComment) return <div className={classes.root}>
+  if (hiddenPendingReview && !isOwnUnreviewedComment && !currentUserIsAdminOrMod) return <div className={classes.root}>
     <div className={classes.permalinkLabel}>
       Comment Permalink 
       <p>Error: Sorry, this comment is hidden</p>

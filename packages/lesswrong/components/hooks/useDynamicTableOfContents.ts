@@ -6,8 +6,7 @@ import { parseDocumentFromString } from "../../lib/domParser";
 
 type PostMinForToc = PostWithCommentCounts & {
   question: boolean;
-  tableOfContentsRevision?: ToCData;
-  tableOfContents?: ToCData;
+  pageContent?: ToCData | null;
 };
 
 export const useDynamicTableOfContents = ({
@@ -21,9 +20,8 @@ export const useDynamicTableOfContents = ({
 }): ToCData | null => {
   const { forumType } = useForumType();
   return useMemo(() => {
-    const precalcuatedToc = post?.tableOfContentsRevision ?? post?.tableOfContents;
-    if (precalcuatedToc) {
-      return precalcuatedToc;
+    if (post?.pageContent) {
+      return post.pageContent;
     }
 
     const { sections = [], html: tocHtml = null } =
