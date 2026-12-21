@@ -252,6 +252,26 @@ function renderJustifiedLeaf(text: string, leafIndex: number, { classes, layouts
   </span>;
 }
 
+/**
+ * Render the whitespace between two lines: one space of it (an ordinary one
+ * if it has one, rather than a non-breaking one), and the rest in elements
+ * that aren't displayed. Nothing of a run of zero-width spaces is displayed.
+ */
+function renderLineBreakWhitespace(whitespace: string, classes: JustifiedTextProps["classes"]): React.ReactNode {
+  const ordinarySpaceIndex = whitespace.search(/[ \t\n\r\f]/);
+  const spaceIndex = ordinarySpaceIndex >= 0 ? ordinarySpaceIndex : whitespace.indexOf("\u00a0");
+  if (spaceIndex < 0) {
+    return whitespace && <span className={classes.lineBreakCollapsed}>{whitespace}</span>;
+  }
+  const before = whitespace.slice(0, spaceIndex);
+  const after = whitespace.slice(spaceIndex + 1);
+  return <>
+    {before && <span className={classes.lineBreakCollapsed}>{before}</span>}
+    <span className={classes.lineBreakSpace}>{" "}</span>
+    {after && <span className={classes.lineBreakCollapsed}>{after}</span>}
+  </>;
+}
+
 function renderLeafPart(text: string, part: LeafPart, key: number, classes: JustifiedTextProps["classes"]): React.ReactNode {
   switch (part.type) {
     case "text": {
@@ -259,11 +279,11 @@ function renderLeafPart(text: string, part: LeafPart, key: number, classes: Just
       return part.natural ? <span key={key} className={classes.natural}>{partText}</span> : partText;
     }
     case "lineBreak": {
-      // This whitespace is rendered as it is, rather than being collapsed,
-      // so a line break in it would be a line break in what's copied
-      const whitespace = text.slice(part.start, part.end).replace(/[\t\n\r\f]/g, " ");
+      // The space has to be the last thing on its line, after the filler,
+      // for browsers not to stretch it
       return <span key={key} className={classNames(classes.lineBreak, part.hyphen && classes.hyphen)}>
-        {whitespace && <span className={classes.lineBreakSpace}>{whitespace}</span>}
+        {part.fill !== null && renderLineFill(part.fill)}
+        {renderLineBreakWhitespace(text.slice(part.start, part.end), classes)}
       </span>;
     }
   }

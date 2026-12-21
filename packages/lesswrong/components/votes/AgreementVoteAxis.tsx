@@ -6,9 +6,12 @@ import classNames from 'classnames';
 import VoteAgreementIcon from "./VoteAgreementIcon";
 import AxisVoteButton from "./AxisVoteButton";
 import LWTooltip from "../common/LWTooltip";
+import { useMatchSSR } from "../common/DeferRender";
+import { agreementButtonSize } from "./constants";
 
 const styles = defineStyles('AgreementVoteAxis', (theme: ThemeType) => ({
-  root: {
+  pendingButtons: {
+    paddingInline: agreementButtonSize,
   },
   agreementSection: {
     display: "inline-block",
@@ -37,6 +40,7 @@ const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
   agreementScoreClassName?: string,
 }) => {
   const classes = useStyles(styles);
+  const deferButtons = useMatchSSR() && voteProps.collectionName === "Comments";
   const voteCount = voteProps.document?.extendedScore?.agreementVoteCount || 0;
   const karma = voteProps.document?.extendedScore?.agreement || 0;
   const {fail, reason: whyYouCantVote} = useVoteButtonsDisabled();
@@ -78,8 +82,8 @@ const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
   const tooltipPlacement = "top";
 
   return <TooltipIfDisabled>
-    <span className={classes.agreementSection}>
-      <TooltipIfEnabled
+    <span className={classNames(classes.agreementSection, deferButtons && classes.pendingButtons)}>
+      {!deferButtons && <TooltipIfEnabled
         title={<div><b>Agreement: Downvote</b><br />How much do you <b>disagree</b> with this, separate from whether you think it's a good comment?<br /><em>For strong downvote, click-and-hold.<br />(Click twice on mobile)</em></div>}
         placement={tooltipPlacement}
       >
@@ -92,7 +96,7 @@ const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
           collectionName={voteProps.collectionName}
           document={voteProps.document}
         />
-      </TooltipIfEnabled>
+      </TooltipIfEnabled>}
 
       <span className={classNames(classes.agreementScore, agreementScoreClassName)}>
         <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement}>
@@ -102,7 +106,7 @@ const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
         </TooltipIfEnabled>
       </span>
 
-      <TooltipIfEnabled
+      {!deferButtons && <TooltipIfEnabled
         title={<div><b>Agreement: Upvote</b><br />How much do you <b>agree</b> with this, separate from whether you think it's a good comment?<br /><em>For strong upvote, click-and-hold<br />(Click twice on mobile)</em></div>}
         placement={tooltipPlacement}
       >
@@ -115,7 +119,7 @@ const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
           collectionName={voteProps.collectionName}
           document={voteProps.document}
         />
-      </TooltipIfEnabled>
+      </TooltipIfEnabled>}
     </span>
   </TooltipIfDisabled>
 }
