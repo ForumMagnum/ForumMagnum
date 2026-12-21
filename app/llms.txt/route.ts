@@ -1,3 +1,4 @@
+import { jsonApiEnabled } from "@/server/jsonApi/guide";
 import { getForumTypeForRequest } from "@/server/utils/requestUtil";
 import { forumTitleSetting, taglineSetting } from "@/lib/instanceSettings";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
@@ -24,8 +25,9 @@ available as ${urlPrefix}/llms-full.txt). To report bugs or gaps in the agent
 API, POST to ${urlPrefix}/api/agent/feedback as described there.
 
 ## Docs
-
-- [Markdown API documentation](${urlPrefix}/api/SKILL.md): Routes for reading posts, comments, tags, users and sequences, and the API for commenting on and editing shared drafts
+${jsonApiEnabled() ? `
+- [JSON API](${urlPrefix}/api/SKILL.md#search-and-read-with-json) for search, document reads and discussions. Use your own stable caller label on /api/v1/ requests.
+` : ""}- [Markdown API documentation](${urlPrefix}/api/SKILL.md): Routes for reading posts, comments, tags, users and sequences, and the API for commenting on and editing shared drafts
 - [About](${urlPrefix}/api/about): What this site is and what it's for
 - [FAQ](${urlPrefix}/api/faq): Frequently asked questions about the site
 - [Policy for LLM writing](${urlPrefix}/api/post/KXujJjnmP85u8eM6B): Rules for posting AI-generated or AI-assisted content

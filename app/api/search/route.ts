@@ -35,10 +35,6 @@ function trimAndCollapseWhitespace(value: string): string {
   return value.replaceAll(/\s+/g, " ").trim();
 }
 
-function stripHtml(value: string): string {
-  return trimAndCollapseWhitespace(value.replaceAll(/<[^>]+>/g, " "));
-}
-
 function truncate(value: string, maxLength: number): string {
   if (value.length <= maxLength) return value;
   return `${value.slice(0, maxLength).trimEnd()}...`;
@@ -82,7 +78,7 @@ function getResultDetails(hit: SearchDocument, indexName: SearchIndexName): stri
     return details.filter((value): value is string => !!value);
   }
   if (indexName === "comments") {
-    const snippet = hit._snippetResult?.body?.value ? stripHtml(hit._snippetResult.body.value) : "";
+    const snippet = hit._snippetResult?.body?.value ? trimAndCollapseWhitespace(hit._snippetResult.body.value) : "";
     const truncatedSnippet = snippet ? `snippet: ${truncate(snippet, 220)}` : null;
     return [
       hit.authorDisplayName ? `author: ${hit.authorDisplayName}` : null,
@@ -90,19 +86,19 @@ function getResultDetails(hit: SearchDocument, indexName: SearchIndexName): stri
     ].filter((value): value is string => !!value);
   }
   if (indexName === "tags") {
-    const description = hit._snippetResult?.description?.value ? stripHtml(hit._snippetResult.description.value) : "";
+    const description = hit._snippetResult?.description?.value ? trimAndCollapseWhitespace(hit._snippetResult.description.value) : "";
     return description ? [`snippet: ${truncate(description, 220)}`] : [];
   }
   if (indexName === "users") {
     return [
       Number.isFinite(hit.karma) ? `karma: ${hit.karma}` : null,
-      hit.bio ? `bio: ${truncate(stripHtml(hit.bio), 180)}` : null,
+      hit.bio ? `bio: ${truncate(trimAndCollapseWhitespace(hit.bio), 180)}` : null,
     ].filter((value): value is string => !!value);
   }
   if (indexName === "sequences") {
     const description = hit._snippetResult?.plaintextDescription?.value
-      ? stripHtml(hit._snippetResult.plaintextDescription.value)
-      : (hit.plaintextDescription ? stripHtml(hit.plaintextDescription) : "");
+      ? trimAndCollapseWhitespace(hit._snippetResult.plaintextDescription.value)
+      : (hit.plaintextDescription ? trimAndCollapseWhitespace(hit.plaintextDescription) : "");
     return description ? [`snippet: ${truncate(description, 220)}`] : [];
   }
   return [];
@@ -125,19 +121,14 @@ async function runMarkdownSearchQuery(
   const limitPerType = parseLimit(req.nextUrl.searchParams.get("limit"));
   const page = parsePage(req.nextUrl.searchParams.get("page"));
 
-  const resultsByIndex = await Promise.all(indexes.map(async (indexName) => {
-    const result = await getSearchService().runQuery({
-      indexName,
-      params: {
-        query: searchQuery,
-        hitsPerPage: limitPerType,
-        page,
-      },
-    }, defaultSearchOptions);
-    return { indexName, result };
-  }));
-
-  const totalHits = resultsByIndex.reduce((sum, { result }) => sum + result.nbHits, 0);
+  const results = await getSearchService().runQueries({
+    t: "Legacy",
+    options: defaultSearchOptions,
+    queries: indexes.map(indexName => ({
+      indexName, params: {query: searchQuery, hitsPerPage: limitPerType, page, highlightPreTag: "", highlightPostTag: ""},
+    })),
+  });
+  const totalHits = results.reduce((sum, result) => sum + result.nbHits, 0);
   const headerLines = [
     `# Search Results: ${searchQuery}`,
     "",
@@ -150,7 +141,8 @@ async function runMarkdownSearchQuery(
     "",
   ];
 
-  const sections = resultsByIndex.flatMap(({ indexName, result }) => {
+  const sections = results.flatMap((result, i) => {
+    const indexName = indexes[i];
     const sectionHeader = [`## ${getSectionTitle(indexName)} (${result.nbHits} total)`, ""];
     if (result.hits.length === 0) {
       return [...sectionHeader, "_No results._", ""];

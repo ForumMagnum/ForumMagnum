@@ -22,6 +22,7 @@ import { default as Collections } from '../collections/collections/newSchema';
 import { default as CommentEmbeddings } from '../collections/commentEmbeddings/newSchema';
 import { default as CommentModeratorActions } from '../collections/commentModeratorActions/newSchema';
 import { default as Comments } from '../collections/comments/newSchema';
+import { default as ContentEmbeddings } from '../collections/contentEmbeddings/newSchema';
 import { default as Conversations } from '../collections/conversations/newSchema';
 import { default as CronHistories } from '../collections/cronHistories/newSchema';
 import { default as CurationEmails } from '../collections/curationEmails/newSchema';
@@ -129,7 +130,7 @@ if (isAnyTest || bundleIsCodegen) {
 
 export const allSchemas = {
   AiDigestIssueGenerations, AiDigestIssues, AiDigestItemClicks, AiDigestSchedules, ArbitalCaches, ArbitalTagContentRels, AutomatedContentEvaluations, Bans, Bookmarks, Books,
-  Chapters, CkEditorUserSessions, ClientIds, Collections, CommentEmbeddings, CommentModeratorActions, Comments, Conversations, CronHistories, CurationEmails,
+  Chapters, CkEditorUserSessions, ClientIds, Collections, CommentEmbeddings, CommentModeratorActions, Comments, ContentEmbeddings, Conversations, CronHistories, CurationEmails,
   CurationNotices, DatabaseMetadata, DebouncerEvents, DialogueChecks, DialogueMatchPreferences, ElicitQuestionPredictions, ElicitQuestions, EmailTokens, FieldChanges, GoogleServiceAccountSessions,
   HomePageDesigns, IframeWidgetSrcdocs, Images, JargonTerms, LWEvents, LegacyData, LinkPreviewCaches, LlmConversations, LlmMessages, LlmRunTranscriptEntries,
   LlmRuns, Localgroups, LoginTokens, MailgunValidations, ManifoldProbabilitiesCaches, Messages, Migrations, ModerationTemplates, ModeratorActions, MultiDocuments,

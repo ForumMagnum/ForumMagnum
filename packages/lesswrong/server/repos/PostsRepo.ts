@@ -442,6 +442,8 @@ class PostsRepo extends AbstractRepo<"Posts"> {
       SELECT
         p."_id",
         p."_id" AS "objectID",
+        p."contents_latest" AS "contentsRevision",
+        p."afBaseScore" AS "publicAfKarma",
         author."_id" AS "userId",
         ARRAY(
           SELECT coauthor."_id"

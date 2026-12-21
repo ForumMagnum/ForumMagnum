@@ -22,7 +22,8 @@ import { userGetDisplayName } from '@/lib/collections/users/helpers';
 import { escapeHtml } from '@/lib/utils/sanitize';
 import { NARRATION_AUDIO_CONTENT_TYPE } from './narration/elevenLabs';
 import { getPodcastFeedEpisodes, getPodcastFeedPath, type PodcastFeed, type PodcastFeedEpisode } from './narration/narrationEpisodes';
-import { ANONYMOUS_AUTHOR_NAME, getPublicByline } from './narration/narrationGeneration';
+import { getPublicByline } from "./permissions/publicAuthors";
+import { ANONYMOUS_AUTHOR_NAME } from './narration/narrationGeneration';
 import type { NextRequest } from 'next/server';
 
 const ITUNES_NAMESPACE = "http://www.itunes.com/dtds/podcast-1.0.dtd";

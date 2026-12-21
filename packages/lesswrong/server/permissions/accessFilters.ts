@@ -490,6 +490,7 @@ const accessFilters = {
   CommentEmbeddings: denyAll,
   Comments: commentCheckAccess,
   CommentModeratorActions: allowAccess,
+  ContentEmbeddings: denyAll,
   Conversations: conversationCheckAccess,
   CronHistories: allowAccess,
   CurationEmails: allowAccess,

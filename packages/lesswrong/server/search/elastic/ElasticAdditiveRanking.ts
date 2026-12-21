@@ -4,13 +4,14 @@ import type {
   SearchHighlightField,
   SearchRequest,
 } from "@elastic/elasticsearch/lib/api/types";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchFilterParams, WritingPopulation } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import ElasticQuery from "./ElasticQuery";
-import { IndexConfig, collectionNameToConfig } from "./ElasticConfig";
+import { IndexConfig, collectionNameToConfig, indexToCollectionName } from "./ElasticConfig";
 import { contentTokens } from "./parseQuery";
 import type { PersonConfidence, PersonSearch } from "./ElasticPersonSearch";
-import { SearchIdentifier, SearchReading, matchText } from "./ElasticSearchReading";
+import type { SearchIdentifier } from "@/lib/routeChecks/documentUrl";
+import { SearchReading, matchText } from "./ElasticSearchReading";
 
 type PerCollection = Record<SearchIndexCollectionName, number>;
 type PerConfidence = Record<PersonConfidence, number>;
@@ -113,14 +114,14 @@ function eventClauses(events: SearchFilterParams["events"]): Query[] {
   return [];
 }
 
-function filterClauses(collectionName: SearchIndexCollectionName, filters: SearchFilterParams): Query[] {
+function filterClauses(collectionName: SearchIndexCollectionName, filters: SearchFilterParams, upper: "inclusive" | "exclusive" = "inclusive"): Query[] {
   const {authorIds, events, publishedAfter, publishedBefore, af} = filters;
   const published = publishedAfter !== undefined || publishedBefore !== undefined;
   return [
     ...tagClauses(collectionName, filters),
     ...(authorIds?.length ? [authorClause(collectionName, authorIds)] : []),
     ...eventClauses(events),
-    ...(published ? [{range: {publicDateMs: {gte: publishedAfter, lte: publishedBefore}}}] : []),
+    ...(published ? [{range: {publicDateMs: {gte: publishedAfter, [upper === "inclusive" ? "lte" : "lt"]: publishedBefore}}}] : []),
     ...(af && collectionName !== "Tags" ? [{term: {af: true}}] : []),
   ];
 }
@@ -438,5 +439,98 @@ export function compileSearchQuery(data: SearchQueryData): SearchRequest {
     sort: searchSort,
     highlight: {fields: mergeHighlightFields(compiled), number_of_fragments: 1, fragment_size: 140, no_match_size: 140},
     _source: {excludes: [...new Set(compiled.flatMap(({excludes}) => excludes))]},
+  };
+}
+
+interface KeywordPage {
+  after?: SearchRequest["search_after"]
+  limit: number
+}
+
+export interface WritingSearch extends WritingPopulation, KeywordPage {
+  query?: string
+  sort: "oldest" | "newest" | "karma" | "relevance"
+  excerpts: boolean
+}
+
+export interface DirectorySearch extends KeywordPage {
+  sort: "relevance"
+  types: Array<"users" | "tags" | "sequences">
+  query: string
+}
+
+export type KeywordSearch = WritingSearch | DirectorySearch;
+
+function writingBranch(type: "posts" | "comments", search: WritingSearch): Query {
+  const name = type === "posts" ? "Posts" : "Comments";
+  const config = collectionNameToConfig(name);
+  const {karmaField, karmaAbove, filters, query} = search;
+  const filter: Query[] = [
+    {term: {_index: type}},
+    ...config.filters ?? [],
+    ...filterClauses(name, filters, "exclusive"),
+  ];
+  if (type === "comments") {
+    const reviewed = {term: {authorIsUnreviewed: false}};
+    filter.push(search.hideUnreviewedSince
+      ? anyOf([reviewed, {range: {publicDateMs: {lte: Date.parse(search.hideUnreviewedSince)}}}])
+      : reviewed);
+  }
+  if (karmaAbove !== undefined) filter.push({range: {[karmaField]: {gt: karmaAbove}}});
+  return keywordBranch(filter, textFields(config), query);
+}
+
+const directoryFields = {users: "displayName", tags: "name", sequences: "title"};
+
+function directoryBranch(type: DirectorySearch["types"][number], query: string) {
+  const config = collectionNameToConfig(indexToCollectionName(type));
+  const filter: Query[] = [{term: {_index: type}}, ...config.filters ?? []];
+  if (type === "users") filter.push({term: {hideFromPeopleDirectory: false}});
+  return keywordBranch(filter, [directoryFields[type]], query);
+}
+
+function keywordBranch(filter: Query[], names: string[], query?: string): Query {
+  const fields = names.map(field => `${field}.exact`);
+  const must = (query?.match(/"[^"]+"|[^"\s]+/g) ?? []).map((part): Query => {
+    const phrase = part.startsWith('"');
+    return {multi_match: {
+      query: phrase ? part.slice(1, -1) : part,
+      fields, type: phrase ? "phrase" : "best_fields", operator: "and",
+    }};
+  });
+  return {bool: {should: [], filter, must}};
+}
+
+export function compileKeywordSearch(search: KeywordSearch): SearchRequest {
+  const writing = "filters" in search;
+  const branches = writing
+    ? search.types.map(type => writingBranch(type, search))
+    : search.types.map(type => directoryBranch(type, search.query));
+  const ordering: SearchRequest["sort"] = [];
+  switch (search.sort) {
+    case "karma":
+      ordering.push({[search.karmaField]: {order: "desc", missing: "_last", unmapped_type: "double"}});
+      break;
+    case "relevance":
+      ordering.push({_score: {order: "desc"}});
+      break;
+    case "oldest":
+    case "newest":
+      ordering.push({publicDateMs: search.sort === "oldest" ? "asc" : "desc"});
+      break;
+  }
+  return {
+    index: search.types,
+    size: search.limit,
+    query: {dis_max: {queries: branches}},
+    sort: [...ordering, {objectID: "asc"}, {_index: "asc"}],
+    search_after: search.after,
+    _source: writing ? ["contentsRevision", "title", "publicDateMs", search.karmaField] : Object.values(directoryFields),
+    track_total_hits: false,
+    timeout: "3s",
+    highlight: writing && search.query && search.excerpts ? {
+      fields: {"body.exact": {}, "title.exact": {}},
+      pre_tags: [""], post_tags: [""], number_of_fragments: 1, fragment_size: 300,
+    } : undefined,
   };
 }

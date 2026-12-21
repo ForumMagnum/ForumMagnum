@@ -4,7 +4,7 @@ import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_A
 import { parseDocumentFromString } from "@/lib/domParser";
 import { highlightFromHTML, truncate } from "@/lib/editor/ellipsize";
 import { extractTableOfContents } from "@/lib/tableOfContents";
-import { dataToMarkdown } from "@/server/editor/conversionUtils";
+import { getRevisionMarkdown } from "@/server/editor/revisionMarkdown";
 import { htmlStartingAtHash } from "@/server/extractHighlights";
 import { htmlContainsFootnotes } from "@/server/utils/htmlUtil";
 import { PLAINTEXT_HTML_TRUNCATION_LENGTH, PLAINTEXT_DESCRIPTION_LENGTH } from "./revisionConstants";
@@ -254,8 +254,7 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: async (revision, args, context) => {
-        const originalContents = await getStoredOriginalContentsForRevision(revision, context);
-        return originalContents ? dataToMarkdown(originalContents.data, originalContents.type) : null;
+        return getRevisionMarkdown(revision, context);
       },
     },
   },
@@ -264,9 +263,8 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: async (revision, args, context) => {
-        const originalContents = await getStoredOriginalContentsForRevision(revision, context);
-        if (!originalContents) return null;
-        const markdown = dataToMarkdown(originalContents.data, originalContents.type);
+        const markdown = await getRevisionMarkdown(revision, context);
+        if (markdown === null) return null;
         return rewritePostLinksForAgentMarkdown(markdown, context);
       },
     },
@@ -276,9 +274,8 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: async (revision, args, context) => {
-        const originalContents = await getStoredOriginalContentsForRevision(revision, context);
-        if (!originalContents) return null;
-        const markdown = dataToMarkdown(originalContents.data, originalContents.type);
+        const markdown = await getRevisionMarkdown(revision, context);
+        if (markdown === null) return null;
         const truncatedMarkdown = truncateMarkdown(markdown, 1000);
         return await rewritePostLinksForAgentMarkdown(truncatedMarkdown, context);
       }

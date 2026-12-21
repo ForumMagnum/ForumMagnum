@@ -10,14 +10,33 @@ import { cyrb53Rand } from '@/lib/utils/cyrb53';
 
 type IncompletePerfMetricProps = Pick<PerfMetric, 'op_type' | 'op_name' | 'parent_trace_id' | 'extra_data' | 'client_path' | 'gql_string' | 'sql_string' | 'ip' | 'user_agent' | 'user_id'>;
 
+type Backend = "sql" | "vector" | "elastic" | "embedding";
+export type BackendWork = Record<Backend, {calls: number, ms: number}>;
+
 interface AsyncLocalStorageContext {
   forumType?: ForumTypeString;
   requestPerfMetric?: IncompletePerfMetric;
   inDbRepoMethod?: boolean;
   isSSRRequest?: boolean;
+  backendWork?: BackendWork;
+  signal?: AbortSignal;
 }
 
 export const asyncLocalStorage = new AsyncLocalStorage<AsyncLocalStorageContext>();
+
+export async function measureBackend<T>(backend: Backend, run: (signal?: AbortSignal) => Promise<T>) {
+  const store = asyncLocalStorage.getStore();
+  store?.signal?.throwIfAborted();
+  const work = store?.backendWork?.[backend];
+  if (!work) return run(store?.signal);
+  const started = Date.now();
+  work.calls++;
+  try {
+    return await run(store.signal);
+  } finally {
+    work.ms += Date.now() - started;
+  }
+}
 
 export function setAsyncStoreValue<T extends keyof AsyncLocalStorageContext>(key: T, value: AsyncLocalStorageContext[T] | ((previousValue: AsyncLocalStorageContext[T]) => AsyncLocalStorageContext[T])) {
   const store = asyncLocalStorage.getStore();

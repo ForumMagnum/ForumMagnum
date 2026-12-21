@@ -86,7 +86,7 @@ export const sqlValue = (value: string): string => {
   return `'${getPgPromiseLib().as.value(value)}'`;
 }
 
-const postHasTagSql = (tagId: string, postsTableAlias: string) =>
+export const postHasTagSql = (tagId: string, postsTableAlias: string) =>
   `COALESCE((${postsTableAlias}."tagRelevance"->${sqlValue(tagId)})::INTEGER, 0) > 0`;
 
 /**
