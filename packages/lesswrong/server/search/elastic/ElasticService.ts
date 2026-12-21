@@ -10,9 +10,6 @@ import {
 } from "./ElasticQuery";
 import moment from "moment";
 import uniq from "lodash/uniq";
-import isEmpty from "lodash/isEmpty";
-import isUndefined from "lodash/isUndefined";
-import omitBy from "lodash/omitBy";
 import LRU from "lru-cache";
 import { unstable_cache } from "next/cache";
 import stringify from "json-stringify-deterministic";
@@ -60,10 +57,8 @@ const personLookupCache = new LRU<string, Promise<PersonSearch | undefined>>({ma
 
 const hitIndexName = (hit: ElasticSearchHit) => hit._index.split("_")[0];
 const hitKey = (hit: ElasticSearchHit) => `${hitIndexName(hit)}:${hit._id}`;
-function sharedEmptySearchRankingKey(collectionNames: string[], {tagIds, authorIds, events, af, ...otherFilters}: SearchFilterParams): string | undefined {
-  const unbounded = tagIds?.length || authorIds?.length || !isEmpty(omitBy(otherFilters, isUndefined));
-  return unbounded ? undefined : stringify({collectionNames: [...collectionNames].sort(), events, af});
-}
+const sharesEmptySearchRanking = ({tagIds, authorIds, events, af, ...otherFilters}: SearchFilterParams) =>
+  !tagIds?.length && !authorIds?.length && events !== "only" && Object.values(otherFilters).every(value => value === undefined);
 const stripIndexPrefix = (indexName: string) => algoliaIndexPrefix ? indexName.replace(new RegExp(algoliaIndexPrefix, "g"), "") : indexName;
 
 class ElasticService {
@@ -136,21 +131,11 @@ class ElasticService {
   }
 
   private cachedEmptySearchRanking(collectionNames: string[], filters: SearchFilterParams, request: SearchRequest): Promise<EmptySearchRanking> {
-    const sharedKey = sharedEmptySearchRankingKey(collectionNames, filters);
-    if (sharedKey) {
-      return unstable_cache(
-        () => this.fetchEmptySearchRanking(request),
-        ["emptySearchRanking", emptySearchRankingShapeVersion, sharedKey],
-        {revalidate: sharedEmptySearchRankingRevalidateSeconds},
-      )();
-    }
-    return revalidatingPromise(
-      emptySearchRankings,
-      stringify({collectionNames: [...collectionNames].sort(), filters}),
-      () => this.fetchEmptySearchRanking(request),
-      emptySearchRankingTimes,
-      backgroundTask,
-    );
+    const key = stringify({collectionNames: [...collectionNames].sort(), filters});
+    const rank = () => this.fetchEmptySearchRanking(request);
+    return sharesEmptySearchRanking(filters)
+      ? unstable_cache(rank, ["emptySearchRanking", emptySearchRankingShapeVersion, key], {revalidate: sharedEmptySearchRankingRevalidateSeconds})()
+      : revalidatingPromise(emptySearchRankings, key, rank, emptySearchRankingTimes, backgroundTask);
   }
 
   private async searchWithCachedRanking(collectionNames: string[], filters: SearchFilterParams, request: SearchRequest): Promise<HitsOnlySearchResponse> {
