@@ -9,7 +9,7 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
 import { useCurrentUser } from '../common/withUser';
 import LWTooltip from '../common/LWTooltip';
-import { visitorScenarioOptions, type VisitorScenario } from './postsListDebugContext';
+import { defaultPostsListDebugOptions, hasCustomDebugOptions, visitorScenarioOptions, type PostsListDebugOptions } from './postsListDebugContext';
 
 const styles = defineStyles('PostsListDebugSettings', (theme: ThemeType) => ({
   root: {
@@ -255,34 +255,15 @@ const ScoringParamInput = ({ field, draft, onChange }: {
   </label>;
 };
 
-const ScoringParamsForm = ({ paramOverrides, onParamOverridesChange }: {
-  paramOverrides: Partial<FrontpageScoringParams>,
-  onParamOverridesChange: (paramOverrides: Partial<FrontpageScoringParams>) => void,
+const ScoringParamsForm = ({ drafts, onDraftsChange }: {
+  drafts: ScoringParamDrafts,
+  onDraftsChange: (drafts: ScoringParamDrafts) => void,
 }) => {
   const classes = useStyles(styles);
-  const [drafts, setDrafts] = useState<ScoringParamDrafts>(() => ({ ...defaultDrafts, ...mapValues(paramOverrides, String) }));
-  const applyParamOverrides = useDebouncedCallback(onParamOverridesChange, {
-    rateLimitMs: 400,
-    callOnLeadingEdge: false,
-    onUnmount: "callIfScheduled",
-    allowExplicitCallAfterUnmount: false,
-  });
   const invalidFields = scoringParamFields.filter(({ name }) => !isDraftValid(name, drafts[name]));
 
-  const updateDrafts = (newDrafts: ScoringParamDrafts) => {
-    setDrafts(newDrafts);
-    if (scoringParamFields.every(({ name }) => isDraftValid(name, newDrafts[name]))) {
-      applyParamOverrides(getParamOverrides(newDrafts));
-    }
-  };
-
   return <div className={classes.section}>
-    <div className={classes.headingRow}>
-      <div className={classes.heading}>Scoring parameters</div>
-      {!isEqual(drafts, defaultDrafts) && <a className={classes.reset} onClick={() => updateDrafts(defaultDrafts)}>
-        Reset to defaults
-      </a>}
-    </div>
+    <div className={classes.heading}>Scoring parameters</div>
     <div className={classes.formula}>
       adjusted karma = karma below the offset, otherwise offset + (karma − offset) ^ karma exponent
     </div>
@@ -297,7 +278,7 @@ const ScoringParamsForm = ({ paramOverrides, onParamOverridesChange }: {
         key={field.name}
         field={field}
         draft={drafts[field.name]}
-        onChange={draft => updateDrafts({ ...drafts, [field.name]: draft })}
+        onChange={draft => onDraftsChange({ ...drafts, [field.name]: draft })}
       />)}
     </div>
     {invalidFields.length > 0 && <div className={classes.error}>
@@ -306,16 +287,46 @@ const ScoringParamsForm = ({ paramOverrides, onParamOverridesChange }: {
   </div>;
 };
 
-const PostsListDebugSettings = ({ scenario, onScenarioChange, paramOverrides, onParamOverridesChange }: {
-  scenario: VisitorScenario,
-  onScenarioChange: (scenario: VisitorScenario) => void,
-  paramOverrides: Partial<FrontpageScoringParams>,
-  onParamOverridesChange: (paramOverrides: Partial<FrontpageScoringParams>) => void,
+const PostsListDebugSettings = ({ options, onChange }: {
+  options: PostsListDebugOptions,
+  onChange: (options: PostsListDebugOptions) => void,
 }) => {
   const classes = useStyles(styles);
+  const [drafts, setDrafts] = useState<ScoringParamDrafts>(() => ({ ...defaultDrafts, ...mapValues(options.paramOverrides, String) }));
+  const applyParamOverrides = useDebouncedCallback(
+    (paramOverrides: Partial<FrontpageScoringParams>) => onChange({ ...options, paramOverrides }),
+    {
+      rateLimitMs: 400,
+      callOnLeadingEdge: false,
+      onUnmount: "callIfScheduled",
+      allowExplicitCallAfterUnmount: false,
+    },
+  );
+
+  const updateDrafts = (newDrafts: ScoringParamDrafts) => {
+    setDrafts(newDrafts);
+    if (scoringParamFields.every(({ name }) => isDraftValid(name, newDrafts[name]))) {
+      applyParamOverrides(getParamOverrides(newDrafts));
+    }
+  };
+
+  // The reset is applied right away, without the delay that edits get. Going
+  // through updateDrafts as well is what replaces an edit that's still waiting
+  // out that delay, which would otherwise undo the reset when it's applied.
+  const resetToDefaults = () => {
+    updateDrafts(defaultDrafts);
+    onChange(defaultPostsListDebugOptions);
+  };
+  const canReset = hasCustomDebugOptions(options) || !isEqual(drafts, defaultDrafts);
+
   return <div className={classes.root}>
     <div className={classes.section}>
-      <div className={classes.heading}>Simulate a visitor</div>
+      <div className={classes.headingRow}>
+        <div className={classes.heading}>Simulate a visitor</div>
+        {canReset && <a className={classes.reset} onClick={resetToDefaults}>
+          Reset to defaults
+        </a>}
+      </div>
       <div className={classes.description}>
         Overrides the visit-frequency adjustment to how fast posts' scores decay with age.
       </div>
@@ -323,8 +334,8 @@ const PostsListDebugSettings = ({ scenario, onScenarioChange, paramOverrides, on
         {visitorScenarioOptions.map(({ value, label }) => <FormControlLabel
           key={value}
           control={<Radio
-            checked={value === scenario}
-            onChange={() => onScenarioChange(value)}
+            checked={value === options.scenario}
+            onChange={() => onChange({ ...options, scenario: value })}
             className={classes.radio}
             value={value}
           />}
@@ -332,7 +343,7 @@ const PostsListDebugSettings = ({ scenario, onScenarioChange, paramOverrides, on
         />)}
       </div>
     </div>
-    <ScoringParamsForm paramOverrides={paramOverrides} onParamOverridesChange={onParamOverridesChange} />
+    <ScoringParamsForm drafts={drafts} onDraftsChange={updateDrafts} />
   </div>;
 };
 
