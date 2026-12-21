@@ -32,7 +32,7 @@ const weights = {
   minorProfileKarma: 100,
   popularity: {slope: 0.8, cap: 4.0, userSlope: 2.0, userCap: 10.0, gateFloor: 0.1, titleGate: 1.0},
   popularityPivots: {Posts: 15, Comments: 4, Tags: 5, Sequences: 15, Users: 3000} satisfies PerCollection,
-  downvoted: {weight: 2.0, pivot: 50},
+  downvoted: {weight: 2.0, pivot: 5},
   usersOffset: -0.5,
   curated: 0.5,
   event: 1.0,
@@ -53,9 +53,9 @@ const popularityGate = `
 `;
 
 const popularityScript = `${popularityGate}
-  double downvotes = Math.max(0, -signedKarma) / (double) params.downvotedPivot;
+  double downvotes = Math.max(0, -signedKarma);
   double context = (double) params.baseline + (double) params.typeOffset
-    - (double) params.downvotedWeight * downvotes * downvotes / (1 + downvotes * downvotes);
+    - (double) params.downvotedWeight * downvotes / (downvotes + (double) params.downvotedPivot);
   double eventWeight = (double) params.eventWeight;
   if (eventWeight > 0 && doc.containsKey('startTime') && doc['startTime'].size() > 0
       && doc.containsKey('isEvent') && doc['isEvent'].size() > 0 && doc['isEvent'].value) {
