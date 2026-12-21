@@ -8,7 +8,7 @@ import { LiteElement } from 'mathjax-full/js/adaptors/lite/Element.js';
 import type { LiteText } from 'mathjax-full/js/adaptors/lite/Text';
 import 'mathjax-full/js/util/entities/all.js';
 import sharp from 'sharp';
-import { cheerioParse } from '../utils/htmlUtil';
+import { cheerioParse } from './htmlUtil';
 
 const exPx = 8;
 const pixelRatio = 2;
@@ -137,9 +137,12 @@ function getMathImageUrl(tex: string, display: boolean, siteUrl: string): string
 
 /**
  * Replace server-rendered MathJax (CHTML) equations, which rely on custom
- * elements and stylesheets that Gmail strips, with images of the equations.
+ * elements and stylesheets that email clients and feed readers can strip,
+ * with images of the equations.
  */
 export function replaceMathWithImages(html: string, siteUrl: string): string {
+  if (!html.includes('<mjx-container')) return html;
+
   const $ = cheerioParse(html);
   const containers = $('mjx-container[aria-label]');
   if (containers.length === 0) {
@@ -170,7 +173,7 @@ export function replaceMathWithImages(html: string, siteUrl: string): string {
   });
 
   if ($('mjx-container').length === 0) {
-    $('style').filter((_, style) => $(style).text().includes('mjx-container')).remove();
+    $('style').filter((_, style) => $(style).html()?.includes('mjx-container') ?? false).remove();
   }
   return $.html();
 }
