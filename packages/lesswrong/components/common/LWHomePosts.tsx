@@ -20,7 +20,6 @@ import { RECOMBEE_SETTINGS_COOKIE, SELECTED_FRONTPAGE_TAB_COOKIE } from '../../l
 import { RecombeeConfiguration } from '../../lib/collections/users/recommendationSettings';
 import isEqual from 'lodash/isEqual';
 import { capitalize } from "../../lib/vulcan-lib/utils";
-import SettingsButton from "../icons/SettingsButton";
 import SingleColumnSection from "./SingleColumnSection";
 import PostsList2 from "../posts/PostsList2";
 import TagFilterSettings from "../tagging/TagFilterSettings";
@@ -45,7 +44,9 @@ import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
 import ForumIcon from './ForumIcon';
 import LWTooltip from './LWTooltip';
 import PostsListDebugSettings from '../posts/PostsListDebugSettings';
-import { PostsListDebugContext, getVisitorScenarioActivityFactor, type VisitorScenario } from '../posts/postsListDebugContext';
+import { PostsListDebugContext, getDebugScoringOverrides, hasCustomDebugOptions } from '../posts/postsListDebugContext';
+import { usePostsListDebugOptions } from '../posts/usePostsListDebugOptions';
+import { breakpoints } from '@/lib/breakpoints';
 
 
 
@@ -64,12 +65,12 @@ const expandedTagFilterSettingsStyles = {
 
 const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     },
   },
   hideOnDesktop: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none"
     },
   },
@@ -102,38 +103,10 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
     transition: "opacity 120ms ease, visibility 0ms linear 120ms",
   },
   tagFilterSettingsExpandedDesktop: {
-    [theme.breakpoints.up('md')]: expandedTagFilterSettingsStyles,
+    [breakpoints.up('md')]: expandedTagFilterSettingsStyles,
   },
   tagFilterSettingsExpandedMobile: {
-    [theme.breakpoints.down('sm')]: expandedTagFilterSettingsStyles,
-  },
-  tagFilterSettingsButtonContainerDesktop: {
-    [theme.breakpoints.up('md')]: {
-      alignSelf: "end",
-      opacity: 0.8,
-      display: "flex",
-      border: theme.palette.greyBorder("1px", 0.07),
-      borderRadius: 3,
-      background: theme.palette.panelBackground.bannerAdTranslucent,
-      padding: "5.5px",
-    },
-  },
-  tagFilterSettingsButtonContainerMobile: {
-    [theme.breakpoints.down('sm')]: {
-      alignSelf: "end",
-      opacity: 0.8,
-      display: "flex",
-      border: theme.palette.greyBorder("1px", 0.07),
-      borderRadius: 3,
-      background: theme.palette.panelBackground.default,
-      padding: "5.5px",
-      [theme.breakpoints.down('xs')]: {
-        padding: "4.5px",
-      },
-    },
-    [theme.breakpoints.up('md')]: {
-      display: "none",
-    },
+    [breakpoints.down('sm')]: expandedTagFilterSettingsStyles,
   },
   ultraFeedSettingsContainer: {
     marginTop: 16,
@@ -146,34 +119,46 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
     alignItems: "center",
     gap: 8,
   },
-  debugIcon: {
-    cursor: "pointer",
+  controlButton: {
+    position: "relative",
+    display: "flex",
+    opacity: 0.8,
+    border: theme.palette.greyBorder("1px", 0.07),
+    borderRadius: 3,
+    padding: "5.5px",
     color: theme.palette.grey[600],
+    cursor: "pointer",
+    '&:hover': {
+      opacity: 1,
+      color: theme.palette.grey[1000],
+    },
+  },
+  controlButtonDesktop: {
+    background: theme.palette.panelBackground.bannerAdTranslucent,
+  },
+  controlButtonMobile: {
+    background: theme.palette.panelBackground.default,
+    [breakpoints.down('xs')]: {
+      padding: "4.5px",
+    },
+  },
+  controlIcon: {
     fontSize: 18,
   },
   debugIconActive: {
     color: theme.palette.primary.main,
   },
-  debugIconTooltip: {
-    display: "flex",
-  },
-  hideDesktopSettingsButtonOnMobile: {
-    [theme.breakpoints.down('sm')]: {
-      display: "none",
-    },
+  debugCustomizedDot: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    width: 9,
+    height: 9,
+    borderRadius: "50%",
+    background: theme.palette.primary.main,
   },
   subscribedAnnouncementPost: {
     marginBottom: 32,
-  },
-  suggestedUsersHideLabel: {
-    ...theme.typography.commentStyle,
-    padding: 4,
-    fontSize: "1rem",
-    color: "unset",
-    opacity: 0.7,
-    '&:hover': {
-      opacity: 0.5,
-    }
   },
   checkboxContainer: {
     display: 'flex',
@@ -204,13 +189,6 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
     marginTop: -8,
   },
 }));
-
-export const filterSettingsToggleLabels = {
-  desktopVisible: "Customize (Hide)",
-  desktopHidden: "Customize",
-  mobileVisible: "Customize (Hide)",
-  mobileHidden: "Customize",
-};
 
 const advancedSortingText = "Advanced Sorting/Filtering";
 
@@ -377,92 +355,91 @@ function useRecombeeSettings(currentUser: UsersCurrent|null, enabledTabs: TabRec
   };
 }
 
+const PostsListControlButton = ({ platform, tooltip, onClick, children }: {
+  platform: Platform,
+  tooltip: string,
+  onClick: () => void,
+  children: React.ReactNode,
+}) => {
+  const classes = useStyles(styles);
+  const isDesktop = platform === 'desktop';
+
+  return <LWTooltip
+    title={tooltip}
+    placement="top-end"
+    distance={8}
+    hideOnTouchScreens
+    className={isDesktop ? classes.hideOnMobile : classes.hideOnDesktop}
+  >
+    <button
+      type="button"
+      aria-label={tooltip}
+      onClick={onClick}
+      className={classNames(classes.controlButton, isDesktop ? classes.controlButtonDesktop : classes.controlButtonMobile)}
+    >
+      {children}
+    </button>
+  </LWTooltip>;
+}
+
+const settingsButtonTooltip = "Filter Settings";
+
 const FrontpageSettingsButton = ({
-  selectedTab,
   changeShowTagFilterSettingsDesktop,
   toggleMobileSettingsVisible,
-  desktopSettingsVisible,
   mobileSettingsVisible,
   filterSettings,
-  styleDesktopButton = true,
-  labelOverride,
-  labelClassName,
 }: {
-  selectedTab: string;
   changeShowTagFilterSettingsDesktop: () => void;
-  toggleMobileSettingsVisible?: (newVisibilityState: boolean) => void;
-  desktopSettingsVisible: boolean;
+  toggleMobileSettingsVisible: (newVisibilityState: boolean) => void;
   mobileSettingsVisible: boolean;
   filterSettings: FilterSettings;
-  styleDesktopButton?: boolean;
-  labelOverride?: (settingsVisible: boolean) => string;
-  labelClassName?: string;
 }) => {
   const classes = useStyles(styles);
   const { captureEvent } = useTracking();
-
-  const desktopConfiguration = labelOverride ? {
-    showIcon: false,
-    label: labelOverride(desktopSettingsVisible)
-  } : {
-    showIcon: true,
-  } as const;
-
-  const mobileConfiguration = labelOverride ? {
-    showIcon: false,
-    label: labelOverride(mobileSettingsVisible)
-  } : {
-    showIcon: true,
-  } as const;
+  const icon = <ForumIcon icon="Settings" className={classes.controlIcon} />;
 
   return <>
-    {/* Desktop button */}
-    <div className={classNames(classes.hideDesktopSettingsButtonOnMobile, {
-      [classes.tagFilterSettingsButtonContainerDesktop]: styleDesktopButton
-    })}>
-      <SettingsButton
-        {...desktopConfiguration}
-        labelClassName={labelClassName}
-        onClick={changeShowTagFilterSettingsDesktop}
-      />
-    </div>
-    {/* Mobile button */}
-    {toggleMobileSettingsVisible && <div className={classes.tagFilterSettingsButtonContainerMobile}>
-      <SettingsButton
-        {...mobileConfiguration}
-        onClick={() => {
-          toggleMobileSettingsVisible(!mobileSettingsVisible);
-          captureEvent("filterSettingsClicked", {
-            settingsVisible: !mobileSettingsVisible,
-            settings: filterSettings,
-            pageSectionContext: "latestPosts",
-            mobile: true
-          });
-        } } />
-    </div>}
+    <PostsListControlButton platform="desktop" tooltip={settingsButtonTooltip} onClick={changeShowTagFilterSettingsDesktop}>
+      {icon}
+    </PostsListControlButton>
+    <PostsListControlButton
+      platform="mobile"
+      tooltip={settingsButtonTooltip}
+      onClick={() => {
+        toggleMobileSettingsVisible(!mobileSettingsVisible);
+        captureEvent("filterSettingsClicked", {
+          settingsVisible: !mobileSettingsVisible,
+          settings: filterSettings,
+          pageSectionContext: "latestPosts",
+          mobile: true
+        });
+      }}
+    >
+      {icon}
+    </PostsListControlButton>
   </>;
 }
 
-const PostsListDebugButton = ({ active, onClick }: {
+const PostsListDebugButton = ({ active, customized, onClick }: {
   active: boolean,
+  customized: boolean,
   onClick: () => void,
 }) => {
   const classes = useStyles(styles);
-  const icon = <LWTooltip title="Scoring debug" placement="top" inlineBlock={false} className={classes.debugIconTooltip}>
-    <ForumIcon
-      icon="Insights"
-      className={classNames(classes.debugIcon, { [classes.debugIconActive]: active })}
-      onClick={onClick}
-    />
-  </LWTooltip>;
+  const tooltip = customized ? "Scoring debug (ranking settings customized)" : "Scoring debug";
+  const icon = <>
+    <ForumIcon icon="Insights" className={classNames(classes.controlIcon, { [classes.debugIconActive]: active })} />
+    {customized && <span className={classes.debugCustomizedDot} />}
+  </>;
 
   return <>
-    <div className={classNames(classes.hideDesktopSettingsButtonOnMobile, classes.tagFilterSettingsButtonContainerDesktop)}>
+    <PostsListControlButton platform="desktop" tooltip={tooltip} onClick={onClick}>
       {icon}
-    </div>
-    <div className={classes.tagFilterSettingsButtonContainerMobile}>
+    </PostsListControlButton>
+    <PostsListControlButton platform="mobile" tooltip={tooltip} onClick={onClick}>
       {icon}
-    </div>
+    </PostsListControlButton>
   </>;
 }
 
@@ -502,16 +479,21 @@ const LWHomePosts = ({ children, }: {
   const { settings: ultraFeedSettings, updateSettings: updateUltraFeedSettings, truncationMaps } = useUltraFeedSettings();
 
   const [postsListDebugVisible, setPostsListDebugVisible] = useState(false);
-  const [visitorScenario, setVisitorScenario] = useState<VisitorScenario>("actual");
+  const { options: postsListDebugOptions, setOptions: setPostsListDebugOptions } = usePostsListDebugOptions();
   const showPostsListDebugButton = (userIsAdmin(currentUser) || query.postsListDebug === '1')
     && postsListDebugTabs.includes(selectedTab);
   const postsListDebugActive = showPostsListDebugButton && postsListDebugVisible;
-  const algoActivityFactor = postsListDebugActive ? getVisitorScenarioActivityFactor(visitorScenario) : undefined;
+  const scoringOverrides = useMemo(
+    () => showPostsListDebugButton
+      ? getDebugScoringOverrides(postsListDebugOptions.scenario, postsListDebugOptions.paramOverrides)
+      : undefined,
+    [showPostsListDebugButton, postsListDebugOptions],
+  );
   const postsListDebugSettings = useMemo(
     () => postsListDebugActive
-      ? { filterSettings, scenario: visitorScenario, activityFactorOverride: algoActivityFactor }
+      ? { filterSettings, scenario: postsListDebugOptions.scenario, scoringOverrides }
       : null,
-    [postsListDebugActive, filterSettings, visitorScenario, algoActivityFactor],
+    [postsListDebugActive, filterSettings, postsListDebugOptions.scenario, scoringOverrides],
   );
 
   const changeShowTagFilterSettingsDesktop = () => {
@@ -549,11 +531,11 @@ const LWHomePosts = ({ children, }: {
     (userIsAdmin(currentUser) && selectedTab.includes('recombee'))
   );
 
-  const settingsButtonProps = { selectedTab, changeShowTagFilterSettingsDesktop, desktopSettingsVisible, mobileSettingsVisible, filterSettings };
-
   const inlineTabSettingsButton = <FrontpageSettingsButton
-    {...settingsButtonProps}
+    changeShowTagFilterSettingsDesktop={changeShowTagFilterSettingsDesktop}
     toggleMobileSettingsVisible={toggleMobileSettingsVisible}
+    mobileSettingsVisible={mobileSettingsVisible}
+    filterSettings={filterSettings}
   />;
 
   const settingsPotentiallyVisible = desktopSettingsVisible || mobileSettingsVisible;
@@ -622,7 +604,7 @@ const LWHomePosts = ({ children, }: {
   );
 
   const postsListDebugSettingsElement = postsListDebugActive && settingsPotentiallyVisible && <div className={settingsVisibleClassName}>
-    <PostsListDebugSettings scenario={visitorScenario} onScenarioChange={setVisitorScenario} />
+    <PostsListDebugSettings options={postsListDebugOptions} onChange={setPostsListDebugOptions} />
   </div>;
 
   let settings = null;
@@ -668,6 +650,7 @@ const LWHomePosts = ({ children, }: {
           <div className={classes.controlButtons}>
             {showPostsListDebugButton && <PostsListDebugButton
               active={postsListDebugVisible}
+              customized={hasCustomDebugOptions(postsListDebugOptions)}
               onClick={() => setPostsListDebugVisible(!postsListDebugVisible)}
             />}
             {showInlineTabSettingsButton && inlineTabSettingsButton}
@@ -682,7 +665,7 @@ const LWHomePosts = ({ children, }: {
               {/* LATEST POSTS (Hacker News Algorithm) */}
               {/* Frustratingly, the AnalyticsContext update doesn't update upon switching tab so it's necessary to have a wrapper around each section individually, could be investigated further */}
               {(selectedTab === 'forum-classic') && <AnalyticsContext feedType={selectedTab}>
-                <HomePostsList algorithm={'forum-classic'} settings={{ filterSettings, algoActivityFactor }}>
+                <HomePostsList algorithm={'forum-classic'} settings={{ filterSettings, scoringOverrides }}>
                   <Link to={"/allPosts"}>{advancedSortingText}</Link>
                 </HomePostsList>
               </AnalyticsContext>}
@@ -697,7 +680,7 @@ const LWHomePosts = ({ children, }: {
                       fixed: 'forum-classic', 
                       configurable: 'recombee-lesswrong-custom'
                     },
-                    algoActivityFactor,
+                    scoringOverrides,
                   }} 
                 />
               </AnalyticsContext>}

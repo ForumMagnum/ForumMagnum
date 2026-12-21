@@ -6,6 +6,8 @@ import { Backdrop } from '../widgets/Backdrop';
 import { createPortal } from 'react-dom';
 import ClickAwayListener from '@/lib/vendor/react-click-away-listener';
 import { useGlobalKeydown } from './withGlobalKeydown';
+import { breakpoints } from '@/lib/breakpoints';
+import { useCountAsOpenDialog } from './withDialog';
 
 const styles = defineStyles("LWDialog", theme => ({
   dialogWrapper: {
@@ -43,11 +45,11 @@ const styles = defineStyles("LWDialog", theme => ({
   },
   /* Styles applied to the `Paper` component if `maxWidth="sm"`. */
   paperWidthSm: {
-    maxWidth: theme.breakpoints.values.sm,
+    maxWidth: breakpoints.values.sm,
   },
   /* Styles applied to the `Paper` component if `maxWidth="md"`. */
   paperWidthMd: {
-    maxWidth: theme.breakpoints.values.md,
+    maxWidth: breakpoints.values.md,
   },
   hidden: {
     display: "none",
@@ -76,6 +78,7 @@ const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBac
   const classes = useStyles(styles);
   const [everOpened, setEverOpened] = useState(false);
   const openRecently = useDelayedHide(open, 0.5);
+  useCountAsOpenDialog(open);
 
   useEffect(() => {
     if (open) {
@@ -84,7 +87,7 @@ const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBac
   }, [open]);
   
   useGlobalKeydown(ev => {
-    if (ev.key === 'Escape' && !disableEscapeKeyDown) {
+    if (ev.key === 'Escape' && !ev.isComposing && !disableEscapeKeyDown) {
       onClose?.();
     }
   });

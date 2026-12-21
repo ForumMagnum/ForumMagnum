@@ -1,6 +1,5 @@
 import React from 'react';
 import classNames from 'classnames';
-import { MenuTabRegular } from './menuTabs';
 import LWTooltip from "../LWTooltip";
 import { MenuItemLink } from "../Menus";
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -33,24 +32,23 @@ const styles = defineStyles("TabNavigationCompressedItem", (theme: ThemeType) =>
   },
 }))
 
-type TabNavigationCompressedItemProps = {
-  tab: MenuTabRegular,
-  onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void,
-}
-
-const TabNavigationCompressedItem = ({tab, onClick}: TabNavigationCompressedItemProps) => {
+const TabNavigationCompressedItem = ({id, link, icon, tooltip, onClick}: {
+  id: string,
+  link: string,
+  icon: React.ReactNode,
+  tooltip?: React.ReactNode,
+  onClick: (event: React.MouseEvent) => void,
+}) => {
   const classes = useStyles(styles);
-  return <LWTooltip placement='right-start' title={tab.tooltip || ''}>
+  return <LWTooltip placement='right-start' title={tooltip || ''}>
     <MenuItemLink
       onClick={onClick}
-      to={tab.link}
+      to={link}
     >
       <span
-        className={classNames(classes.icon, {[classes.homeIcon]: tab.id === 'home'})}
+        className={classNames(classes.icon, {[classes.homeIcon]: id === 'home'})}
       >
-        {tab.iconComponent && <tab.iconComponent />}
-        {tab.icon && tab.icon}
-        {tab.compressedIconComponent && <tab.compressedIconComponent />}
+        {icon}
       </span>
     </MenuItemLink>
   </LWTooltip>;

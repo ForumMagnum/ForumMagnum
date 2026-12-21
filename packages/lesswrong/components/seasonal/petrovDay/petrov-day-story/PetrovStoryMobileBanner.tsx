@@ -3,11 +3,12 @@ import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import CloudinaryImage2 from "@/components/common/CloudinaryImage2";
 import SingleColumnSection from "@/components/common/SingleColumnSection";
 import { Link } from "@/lib/reactRouterWrapper";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("PetrovStoryMobileBanner", (theme: ThemeType) => ({
   root: {
     display: "none",
-    [theme.breakpoints.down(1400)]: {
+    [breakpoints.down(1400)]: {
       display: "block",
     },
   },
@@ -19,7 +20,7 @@ const styles = defineStyles("PetrovStoryMobileBanner", (theme: ThemeType) => ({
     height: 200,
     position: "relative",
     zIndex: 1,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       justifyContent: "flex-end",
       marginTop: -20,
       height: 380,
@@ -30,7 +31,7 @@ const styles = defineStyles("PetrovStoryMobileBanner", (theme: ThemeType) => ({
     textTransform: "uppercase",
     fontSize: 52,
     marginBottom: -20,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginBottom: -12,
       fontSize: 42,
     },
@@ -39,7 +40,7 @@ const styles = defineStyles("PetrovStoryMobileBanner", (theme: ThemeType) => ({
     ...theme.typography.headerStyle,
     fontSize: 24,
     marginBottom: -10,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: 20,
     },
   },

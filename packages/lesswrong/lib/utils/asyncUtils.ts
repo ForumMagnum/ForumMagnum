@@ -1,5 +1,4 @@
-import { inspect } from "util";
-
+import type LRU from "lru-cache";
 /// Like _.filter, but with an async filter function. Given an array and an async function, return
 /// an array containing the subset of the original array for which the filter returns true, in the
 /// same order. Filters will be run on array elements in parallel (to the extent async is parallel).
@@ -67,26 +66,23 @@ export async function executePromiseQueue<T>(
   promiseGenerators: (() => Promise<T>)[],
   maxConcurrent: number
 ): Promise<T[]> {
-  let queue: Promise<T>[] = [];
+  const inFlight = new Set<Promise<T>>();
   const results: Promise<T>[] = [];
 
   // Execute up to maxConcurrent queries at a time
   for (const promiseGenerator of promiseGenerators) {
-    // Add the new promise to the queue
     const promise = promiseGenerator();
-    queue.push(promise);
     results.push(promise);
+    inFlight.add(promise);
+    const removeFromInFlight = () => { inFlight.delete(promise); };
+    void promise.then(removeFromInFlight, removeFromInFlight);
 
     // If the queue is full, wait for one promise to finish
-    if (queue.length >= maxConcurrent) {
-      await Promise.race(queue);
-      // Remove resolved promises from the queue
-      queue = queue.filter((p) => inspect(p).includes("pending"));
+    if (inFlight.size >= maxConcurrent) {
+      await Promise.race(inFlight);
     }
   }
 
-  // Wait for all remaining promises to finish
-  await Promise.all(queue);
   return Promise.all(results);
 }
 
@@ -126,4 +122,62 @@ export async function namedPromiseAll<T extends PromiseObject>(
   return Object.fromEntries(
     keys.map((key, index) => [key, results[index]])
   ) as UnwrapPromises<T>;
+}
+
+export function cachedPromise<T>(cache: LRU<string, Promise<T>>, key: string, compute: () => Promise<T>): Promise<T> {
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const result = compute();
+  cache.set(key, result);
+  void result.catch(() => cache.del(key));
+  return result;
+}
+
+export interface RevalidatingEntry<T> {
+  latest?: {value: T, fetchedAt: number};
+  pending?: Promise<T>;
+}
+
+export interface RevalidationTimes {
+  refreshAfterMs: number;
+  maxAgeMs: number;
+}
+
+function revalidate<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, compute: () => Promise<T>): Promise<T> {
+  return compute().then(
+    value => {
+      cache.set(key, {latest: {value, fetchedAt: Date.now()}});
+      return value;
+    },
+    error => {
+      const latest = cache.get(key)?.latest;
+      if (latest) cache.set(key, {latest});
+      else cache.del(key);
+      throw error;
+    },
+  );
+}
+
+/**
+ * Like cachedPromise, but a value older than refreshAfterMs is recomputed
+ * while the old one is served (the recomputation handed to runInBackground),
+ * and one older than maxAgeMs is waited for.
+ */
+export function revalidatingPromise<T>(
+  cache: LRU<string, RevalidatingEntry<T>>,
+  key: string,
+  compute: () => Promise<T>,
+  {refreshAfterMs, maxAgeMs}: RevalidationTimes,
+  runInBackground: (promise: Promise<T>) => void,
+): Promise<T> {
+  const entry = cache.get(key) ?? {};
+  const age = entry.latest ? Date.now() - entry.latest.fetchedAt : Infinity;
+  if (entry.latest && age < refreshAfterMs) return Promise.resolve(entry.latest.value);
+  const pending = entry.pending ?? revalidate(cache, key, compute);
+  const servesStale = !!entry.latest && age < maxAgeMs;
+  if (!entry.pending) {
+    cache.set(key, {...entry, pending});
+    if (servesStale) runInBackground(pending);
+  }
+  return servesStale && entry.latest ? Promise.resolve(entry.latest.value) : pending;
 }

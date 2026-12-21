@@ -4,6 +4,8 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
 import { Link } from '@/lib/reactRouterWrapper';
 import { slugify } from '@/lib/utils/slugify';
+import { removeUrlParameters } from '@/lib/routeUtil';
+import { MENTION_LINK_QUERY_PARAMS } from '@/lib/llmReplies/llmMentions';
 import type { LinkPreviewComponent, RoutePreviewParams } from '@/lib/routeChecks/hoverPreviewRoutes';
 import { linkStyles } from './linkStyles';
 import { useStyles } from '../hooks/useStyles';
@@ -39,7 +41,11 @@ export const UserLinkPreview: LinkPreviewComponent<UserProfileRoute> = ({href, p
     ssr: false,
   });
   const user = data?.users?.results?.[0];
-  const link = <Link className={classNames(classes.link, className)} to={href} id={id}>{children}</Link>;
+  // The mention marker is only read from the stored HTML, when content is
+  // submitted. Leaving it in the rendered link would give every mentioned
+  // user a second profile URL.
+  const hrefWithoutMentionMarker = removeUrlParameters(href, MENTION_LINK_QUERY_PARAMS);
+  const link = <Link className={classNames(classes.link, className)} to={hrefWithoutMentionMarker} id={id}>{children}</Link>;
 
   // Match UsersNameDisplay, which doesn't show a tooltip for deleted users
   if (!user || user.deleted) {

@@ -13,6 +13,7 @@ import {
 import { getNotificationTypeByUserSetting } from '@/lib/notificationTypes';
 import BatchTimePicker, { PickedTime } from '@/components/common/BatchTimePicker';
 import type { EditableUser } from '@/lib/collections/users/helpers';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
   root: {
@@ -27,7 +28,7 @@ const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 16,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: 'column',
       gap: 8,
     },
@@ -47,7 +48,7 @@ const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
     gap: 16,
     alignItems: 'flex-start',
     flexShrink: 0,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
       gap: 12,
     },
@@ -57,7 +58,7 @@ const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
     flexDirection: 'column',
     width: 148,
     gap: 4,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flex: 1,
       width: 'auto',
     },
@@ -67,7 +68,7 @@ const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
     alignItems: 'center',
     justifyContent: 'flex-end',
     gap: 6,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       justifyContent: 'flex-start',
     },
   },
@@ -158,7 +159,7 @@ const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
     justifyContent: 'space-between',
     padding: '6px 0',
     borderBottom: `1px solid ${theme.palette.greyAlpha(0.06)}`,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none',
     },
   },
@@ -183,7 +184,7 @@ const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
   // Mobile channel labels (shown only on mobile when column headers are hidden)
   mobileChannelLabel: {
     display: 'none',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'block',
       fontSize: 11,
       fontWeight: 600,

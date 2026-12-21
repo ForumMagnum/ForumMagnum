@@ -15,6 +15,7 @@ import GroupLinks from "../../localGroups/GroupLinks";
 import HomepageMapFilter from "./HomepageMapFilter";
 import { MapboxViewport, WrappedReactMapGL } from '@/components/community/WrappedReactMapGL';
 import { defineStyles, useStyles } from '../../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const Popup = componentWithChildren(BadlyTypedPopup);
 
@@ -34,7 +35,7 @@ const styles = defineStyles("HomepageCommunityMap", (theme: ThemeType) => ({
   root: {
     width: "100%",
     height: 440,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 0,
       marginLeft: -8
     },
@@ -55,7 +56,7 @@ const styles = defineStyles("HomepageCommunityMap", (theme: ThemeType) => ({
     right: 10,
     display: "flex",
     flexDirection: "column",
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       top: 24
     },
     ...theme.typography.body2

@@ -7,6 +7,7 @@ import ForumIcon from "../common/ForumIcon";
 import PostsTitle from "../posts/PostsTitle";
 import type { DragHandleProps } from "../form-components/sortableList";
 import SequenceEditMenu, { type SequenceEditMenuItem } from "./SequenceEditMenu";
+import { breakpoints } from "@/lib/breakpoints";
 
 const SequenceEditPostRowQuery = gql(`
   query SequenceEditPostRow($documentId: String) {
@@ -70,7 +71,7 @@ const styles = defineStyles("SequenceEditPostRow", (theme: ThemeType) => ({
     fontSize: 13,
     color: theme.palette.greyAlpha(0.55),
     whiteSpace: "nowrap",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       display: "none",
     },
   },

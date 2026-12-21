@@ -1,12 +1,8 @@
-import type { EditablePost } from "@/lib/collections/posts/helpers";
-
 // TODO: maybe sort by first use instead of frequency?
 export function countInstancesOfJargon(
   jargonTerm: JargonTermsPost | JargonTerms,
-  post: PostsWithNavigationAndRevision | PostsWithNavigation | PostsPage | PostsEditQueryFragment | Pick<EditablePost, 'contents'>,
-  normalizedPostContents?: string
+  postText: string,
 ) {
-  const postText = normalizedPostContents ?? (post.contents?.html ?? "").toLowerCase();
   const searchString = jargonTerm.term.toLowerCase();
   const altTerms = (jargonTerm.altTerms ?? []).map(altTerm => altTerm.toLowerCase());
   

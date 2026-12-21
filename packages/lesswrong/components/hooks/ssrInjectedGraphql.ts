@@ -1,3 +1,38 @@
+import groupBy from "lodash/groupBy";
+import type { JsonObject, JsonValue } from "@/lib/apollo/graphqlDeduplicatedObjectStore";
+
+export interface SsrObjectTable {
+  firstKey: string;
+  first: JsonObject;
+  fields: string[];
+  rows: [string, ...JsonValue[]][];
+}
+
+function packObjectTable([[firstKey, first], ...rest]: [string, JsonObject][]): SsrObjectTable {
+  const fields = Object.keys(first).filter(field => rest.some(([, obj]) => obj[field] !== first[field]));
+  return {
+    firstKey,
+    first,
+    fields,
+    rows: rest.map(([key, obj]) => [key, ...fields.map(field => obj[field])]),
+  };
+}
+
+export function packSsrObjectStoreDelta(delta: Record<string, JsonObject>): SsrObjectTable[] {
+  const lastShapeByFieldCount = new Map<number, { fields: string[], signature: string }>();
+  const groups = groupBy(Object.entries(delta), ([, obj]) => {
+    const fields = Object.keys(obj);
+    const previous = lastShapeByFieldCount.get(fields.length);
+    if (previous && fields.every((field, i) => field === previous.fields[i])) {
+      return previous.signature;
+    }
+    const signature = JSON.stringify(fields);
+    lastShapeByFieldCount.set(fields.length, { fields, signature });
+    return signature;
+  });
+  return Object.values(groups).map(packObjectTable);
+}
+
 export function getSsrInjectedGraphqlLoaderScript() {
   // This script sets up a small global API for SSR-injected GraphQL results.
   //
@@ -7,6 +42,13 @@ export function getSsrInjectedGraphqlLoaderScript() {
   // - We want hooks to be able to "wait for injection" during hydration, and
   //   we want injection to notify those waiters.
   //
+  // - A component can also render on the client before its query result has
+  //   even been sent: if a Suspense boundary is updated while the server is
+  //   still streaming its content, React gives up on hydrating it and renders
+  //   it from scratch. The server announces each query when it starts it
+  //   (`expect`), so that hooks can tell a result is on its way and wait for
+  //   it rather than fetching it a second time.
+  //
   // Also:
   // - Dedupe-store deltas must be applied before query payloads that can
   //   reference them.
@@ -14,6 +56,7 @@ export function getSsrInjectedGraphqlLoaderScript() {
     if (window.__lwSsrGql) return;
 
     const subscribersByKey = new Map();
+    const expectedKeys = new Set();
     function ensureInjectedStore() {
       return (window.__LW_SSR_GQL__ ??= {});
     }
@@ -33,6 +76,12 @@ export function getSsrInjectedGraphqlLoaderScript() {
         const store = window.__LW_SSR_GQL__;
         return store ? store[key] : undefined;
       },
+      expect(key) {
+        expectedKeys.add(key);
+      },
+      isExpected(key) {
+        return expectedKeys.has(key);
+      },
       subscribe(key, cb) {
         let subs = subscribersByKey.get(key);
         if (!subs) {
@@ -45,12 +94,19 @@ export function getSsrInjectedGraphqlLoaderScript() {
           if (subs.size === 0) subscribersByKey.delete(key);
         };
       },
-      inject(key, payload, storeDelta) {
+      inject(key, payload, tables) {
         // Apply dedupe-store changes first.
-        if (storeDelta && typeof storeDelta === "object") {
+        if (tables.length) {
           const m = ensureStoreMap();
-          for (const k in storeDelta) {
-            m.set(k, storeDelta[k]);
+          for (const {firstKey, first, fields, rows} of tables) {
+            m.set(firstKey, first);
+            for (const row of rows) {
+              const obj = {...first};
+              for (let i = 0; i < fields.length; i++) {
+                obj[fields[i]] = row[i + 1];
+              }
+              m.set(row[0], obj);
+            }
           }
         }
         ensureInjectedStore()[key] = payload;

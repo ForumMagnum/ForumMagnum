@@ -7,6 +7,7 @@ import { useCurrentUser } from "../common/withUser";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import LWTooltip from "../common/LWTooltip";
 import PostActionsButton from "../dropdowns/posts/PostActionsButton";
+import { breakpoints } from "@/lib/breakpoints";
 
 export const MENU_WIDTH = 18;
 
@@ -25,7 +26,7 @@ const styles = defineStyles("PostsItemTrailingButtons", (theme: ThemeType) => ({
     height: "100%",
     alignItems: "center",
     justifyContent: "center",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none",
     },
   },
@@ -40,7 +41,7 @@ const styles = defineStyles("PostsItemTrailingButtons", (theme: ThemeType) => ({
     cursor: "pointer",
     alignItems: "center",
     justifyContent: "center",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none",
     },
   },

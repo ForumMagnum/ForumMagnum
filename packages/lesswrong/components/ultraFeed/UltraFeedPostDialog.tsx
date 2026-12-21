@@ -53,9 +53,12 @@ import { Helmet } from '@/components/layout/Helmet';
 import AnalyticsInViewTracker from "../common/AnalyticsInViewTracker";
 import AttributionInViewTracker from "../common/AttributionInViewTracker";
 import { commentIsHiddenPendingReview } from '../../lib/collections/comments/helpers';
+import { useFilteredCurrentUser } from '../common/withUser';
+import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { ItemsReadContextWrapper } from '../hooks/useRecordPostView';
 import Divider from '../common/Divider';
 import CommentOnPostWithReplies from '../comments/CommentOnPostWithReplies';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
   dialogContent: {
@@ -79,7 +82,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     borderBottom: theme.palette.border.faint,
     zIndex: theme.zIndexes.ultrafeedModalHeader,
     padding: '12px 12px',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: 0,
       left: 0,
       right: 0,
@@ -111,7 +114,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     fontSize: '1.4rem',
     fontFamily: theme.palette.fonts.sansSerifStack,
     color: theme.palette.text.dim3,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
     },
   },
   metaInfoSecondary: {
@@ -128,7 +131,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     alignItems: 'center',
     cursor: 'pointer',
     color: 'inherit',
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none',
     },
   },
@@ -156,7 +159,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     flex: 1,
     padding: '0 20px 20px 20px',
     paddingTop: 20,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       padding: '0 10px 10px 10px',
       paddingTop: 10,
     }
@@ -165,7 +168,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     ...postPageTitleStyles(theme),
     width: '100%',
     textWrap: 'balance',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: 24,
     },
     '&:hover': {
@@ -192,7 +195,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
       display: 'block',
       strokeWidth: 2.5,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: 3,
     },
   },
@@ -205,7 +208,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     marginRight: 'auto',
     alignItems: 'center',
     justifyContent: 'center',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'flex',
     },
   },
@@ -218,7 +221,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     height: '100dvh',
     maxHeight: '100dvh',
     overflow: 'auto',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: '100vw',
       maxWidth: '100vw',
       height: '100dvh',
@@ -260,7 +263,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     overflowY: 'auto',
     position: 'relative',
     paddingTop: 64,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block',
       paddingTop: 56,
     },
@@ -290,7 +293,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     '&:hover .ToCRowHover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -308,7 +311,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
     zIndex: 1000,
     opacity: 1,
     transition: 'opacity .25s',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -439,10 +442,11 @@ const CommentPermalinkSection = ({
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const currentUserIsAdminOrMod = useFilteredCurrentUser(userIsAdminOrMod);
   
   if (!targetComment) return null;
   
-  if (commentIsHiddenPendingReview(targetComment, forumType) && !targetComment.rejected) {
+  if (commentIsHiddenPendingReview(targetComment, forumType) && !targetComment.rejected && !currentUserIsAdminOrMod) {
     return (
       <>
         <div className={classes.permalinkLabel}>
@@ -540,8 +544,7 @@ const UltraFeedPostDialog = ({
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const { captureEvent } = useTracking();
-  const location = useSubscribedLocation();
-  const { query } = location;
+  const answersSorting = useSubscribedLocation(({ query }) => query.answersSorting);
   
   const scrollableContentRef = useRef<HTMLDivElement>(null);
   const dialogInnerRef = useRef<HTMLDivElement>(null);
@@ -597,7 +600,7 @@ const UltraFeedPostDialog = ({
   const loadingMoreComments = networkStatus === NetworkStatus.fetchMore;
   
   // Answers query for questions
-  const sortBy: CommentSortingMode = (query.answersSorting as CommentSortingMode) || "top";
+  const sortBy: CommentSortingMode = (answersSorting as CommentSortingMode) || "top";
   const { data: dataAnswers, loading: isAnswersLoading, refetch: refetchAnswers } = useQuery(COMMENTS_LIST_MULTI_QUERY, {
     variables: {
       selector: { answersAndReplies: { postId: displayPost._id, sortBy } },
@@ -655,11 +658,8 @@ const UltraFeedPostDialog = ({
   }, [captureEvent, onClose, postId]);
   
   // Dialog navigation and scroll behavior
-  const postUrl = displayPost ? 
-    `${postGetPageUrl(displayPost)}?${qs.stringify({ 
-      ...(targetCommentId ? { commentId: targetCommentId } : {}),
-      from: 'feedModal' 
-    })}` : undefined;
+  const targetCommentSearch = targetCommentId ? `?${qs.stringify({ commentId: targetCommentId })}` : '';
+  const postUrl = displayPost ? `${postGetPageUrl(displayPost)}${targetCommentSearch}` : undefined;
   useDialogNavigation(handleClose, postUrl);
   useDisableBodyScroll();
   useModalHashLinkScroll(scrollableContentRef, true, true, (footnoteHTML: string) => {
@@ -844,7 +844,6 @@ const UltraFeedPostDialog = ({
                 />
                 <div className={classes.audioToggle}>
                   <AudioToggle 
-                    post={displayPost} 
                     toggleEmbeddedPlayer={toggleEmbeddedPlayer} 
                     showEmbeddedPlayer={showEmbeddedPlayer} 
                   />
@@ -917,10 +916,7 @@ const UltraFeedPostDialog = ({
                       </div>
                       
                       <div className={classes.metaRow}>
-                        <PostsAuthors 
-                          post={displayPost} 
-                          pageSectionContext="post_header"
-                        />
+                        <PostsAuthors post={displayPost} />
                         <div className={classes.metaInfoSecondary}>
                           {displayPost.postedAt && (
                             <span className={classes.metaDateContainer}>

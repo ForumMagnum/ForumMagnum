@@ -4,7 +4,8 @@ import { annotateAuthors } from './attributeEdits';
 import { getDefaultViewSelector } from '../lib/utils/viewUtils';
 import { extractTableOfContents, getTocAnswers, getTocComments, ToCData } from '../lib/tableOfContents';
 import { parseDocumentFromString } from '../lib/domParser';
-import { getLatestContentsRevision } from './collections/revisions/helpers';
+import { getNormalizedEditableResolver } from '@/lib/editor/make_editable';
+import { captureException } from '@/lib/sentryWrapper';
 import { applyCustomArbitalScripts } from './utils/arbital/arbitalCustomScripts';
 import { isEditableField } from './editor/isEditableField';
 import { getCollectionAccessFilter } from './permissions/accessFilters';
@@ -100,39 +101,40 @@ async function getHtmlWithContributorAnnotations({
   }
 }
 
-export const getToCforPost = async ({document, version, context}: {
-  document: DbPost | (PostsHTML & DbPost),
-  version: string|null,
-  context: ResolverContext,
-}): Promise<ToCData|null> => {
-  const { Revisions } = context;
+const getPostContents = getNormalizedEditableResolver<"Posts">("contents");
 
-  let html: string;
-  if (version) {
-    const revision = await Revisions.findOne({documentId: document._id, version, fieldName: "contents"})
-    if (!revision?.html) return null;
-    const checkAccess = getCollectionAccessFilter('Revisions');
-    if (!await checkAccess(context.currentUser, revision, context))
-      return null;
-    html = revision.html;
-  } else if ("contents" in document && document.contents) {
-    html = document?.contents?.html ?? "";
-  } else {
-    const revision = await getLatestContentsRevision(document, context);
-    html = revision?.html ?? "";
+export async function getPostHeadings(post: DbPost, args: {version?: string}, context: ResolverContext) {
+  const revision = await getPostContents(post, args, context);
+  if (!revision && (args.version || post.contents_latest)) return null;
+
+  const html = revision?.html ?? "";
+  try {
+    const toc = extractTableOfContents(parseDocumentFromString(html));
+    return {html: toc?.html || html, sections: toc?.sections ?? []};
+  } catch (e) {
+    captureException(e);
+    return {html, sections: null};
   }
+}
 
-  const tableOfContents = extractTableOfContents(parseDocumentFromString(html))
-  let tocSections = tableOfContents?.sections || []
-  
-  const tocAnswers = await getTocAnswersServer(document, context)
-  const tocComments = await getTocCommentsServer(document, context)
-  tocSections.push(...tocAnswers)
-  tocSections.push(...tocComments)
+export async function getToCforPost(post: DbPost, args: {version?: string}, context: ResolverContext): Promise<ToCData | null> {
+  const headings = await getPostHeadings(post, args, context);
+  if (!headings?.sections) return null;
 
-  return {
-    html: tableOfContents?.html||null,
-    sections: tocSections,
+  const sections = await getPostTocSections(post, headings.sections, context);
+  return {html: headings.html || null, sections};
+}
+
+export async function getPostTocSections(post: DbPost, headings: ToCData["sections"], context: ResolverContext) {
+  try {
+    const [answers, comments] = await Promise.all([
+      getTocAnswersServer(post, context),
+      getTocCommentsServer(post, context),
+    ]);
+    return [...headings, ...answers, ...comments];
+  } catch (e) {
+    captureException(e);
+    return headings;
   }
 }
 

@@ -1,5 +1,6 @@
 type AiDigestIssueGenerationsViewName = never
 type AiDigestIssuesViewName = "recipientIssues";
+type AiDigestItemClicksViewName = never
 type AiDigestSchedulesViewName = never
 type ArbitalCachesViewName = never
 type ArbitalTagContentRelsViewName = never
@@ -47,6 +48,15 @@ type MigrationsViewName = never
 type ModerationTemplatesViewName = "moderationTemplatesList"|"moderationTemplatesPage";
 type ModeratorActionsViewName = "restrictionModerationActions"|"userModeratorActions";
 type MultiDocumentsViewName = "lensBySlug"|"pingbackLensPages"|"summariesByParentId";
+type NarrationEpisodeChaptersViewName = never
+type NarrationEpisodeLegacyGuidsViewName = never
+type NarrationEpisodesViewName = never
+type NarrationImageDescriptionsViewName = never
+type NarrationRecordingAlignmentsViewName = never
+type NarrationRecordingsViewName = never
+type NarrationScriptsViewName = never
+type NarrationSegmentAudiosViewName = never
+type NarrationSegmentsViewName = never
 type NotificationsViewName = "adminAlertNotifications"|"unreadUserNotifications"|"userNotifications";
 type OAuthAccessTokensViewName = never
 type OAuthAuthorizationCodesViewName = never
@@ -77,6 +87,7 @@ type ResearchSandboxSessionsViewName = never
 type ReviewVotesViewName = "reviewVotesAdminDashboard"|"reviewVotesForPost"|"reviewVotesForPostAndUser"|"reviewVotesFromUser";
 type ReviewWinnerArtsViewName = "allForYear"|"postArt";
 type ReviewWinnersViewName = "bestOfLessWrongAnnouncement"|"reviewWinnerSingle";
+type RevisionOriginalContentsViewName = never
 type RevisionsViewName = "revisionByVersionNumber"|"revisionsByUser"|"revisionsOnDocument";
 type SandboxBaselineSnapshotsViewName = never
 type SequencesViewName = "communitySequences"|"curatedSequences"|"userProfile"|"userProfileAll"|"userProfilePrivate";
@@ -103,6 +114,7 @@ type YjsDocumentsViewName = never
 interface ViewTermsByCollectionName {
   AiDigestIssueGenerations: ViewTermsBase
   AiDigestIssues: AiDigestIssuesViewTerms
+  AiDigestItemClicks: ViewTermsBase
   AiDigestSchedules: ViewTermsBase
   ArbitalCaches: ViewTermsBase
   ArbitalTagContentRels: ViewTermsBase
@@ -150,6 +162,15 @@ interface ViewTermsByCollectionName {
   ModerationTemplates: ModerationTemplatesViewTerms
   ModeratorActions: ModeratorActionsViewTerms
   MultiDocuments: MultiDocumentsViewTerms
+  NarrationEpisodeChapters: ViewTermsBase
+  NarrationEpisodeLegacyGuids: ViewTermsBase
+  NarrationEpisodes: ViewTermsBase
+  NarrationImageDescriptions: ViewTermsBase
+  NarrationRecordingAlignments: ViewTermsBase
+  NarrationRecordings: ViewTermsBase
+  NarrationScripts: ViewTermsBase
+  NarrationSegmentAudios: ViewTermsBase
+  NarrationSegments: ViewTermsBase
   Notifications: NotificationsViewTerms
   OAuthAccessTokens: ViewTermsBase
   OAuthAuthorizationCodes: ViewTermsBase
@@ -180,6 +201,7 @@ interface ViewTermsByCollectionName {
   ReviewVotes: ReviewVotesViewTerms
   ReviewWinnerArts: ReviewWinnerArtsViewTerms
   ReviewWinners: ReviewWinnersViewTerms
+  RevisionOriginalContents: ViewTermsBase
   Revisions: RevisionsViewTerms
   SandboxBaselineSnapshots: ViewTermsBase
   Sequences: SequencesViewTerms

@@ -27,7 +27,7 @@ import {
 
 export type SerializedSentinelParagraphNode = SerializedParagraphNode;
 
-const SENTINEL_PARAGRAPH_CSS_CLASS = 'sentinel-paragraph';
+export const SENTINEL_PARAGRAPH_CSS_CLASS = 'sentinel-paragraph';
 
 export class SentinelParagraphNode extends ParagraphNode {
   static getType(): string {

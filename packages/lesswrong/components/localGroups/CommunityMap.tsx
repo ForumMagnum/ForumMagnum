@@ -18,6 +18,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const UsersMapEntryMultiQuery = gql(`
   query multiUserCommunityMapQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -60,7 +61,7 @@ const styles = defineStyles("CommunityMap", (theme: ThemeType) => ({
     height: 440,
     // We give this a negative margin to make sure that the map is flush with the top
     marginTop: -50,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 0,
       marginLeft: -8
     },
@@ -95,7 +96,7 @@ const styles = defineStyles("CommunityMap", (theme: ThemeType) => ({
     right: 10,
     display: "flex",
     flexDirection: "column",
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       top: 24
     }
   },

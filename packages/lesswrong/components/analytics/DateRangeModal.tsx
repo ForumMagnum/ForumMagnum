@@ -4,6 +4,7 @@ import { DatePicker } from "../form-components/FormComponentDateTime";
 import EAButton from "../ea-forum/EAButton";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("DateRangeModal", (theme: ThemeType) => ({
   paper: {
@@ -14,7 +15,7 @@ const styles = defineStyles("DateRangeModal", (theme: ThemeType) => ({
     justifyContent: 'space-between',
     gap: "8px",
     padding: '24px 24px 16px 24px',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: 'column',
     }
   },

@@ -86,10 +86,17 @@ const ThemeStylesheetSwapper = () => {
   const abstractThemeOptions = themeContext!.abstractThemeOptions;
 
   useLayoutEffect(() => {
-    if (stringify(abstractThemeOptions) !== stringify(window.themeOptions)) {
+    const previousThemeOptions = window.themeOptions;
+    if (stringify(abstractThemeOptions) !== stringify(previousThemeOptions)) {
       window.themeOptions = abstractThemeOptions;
       updateDocumentBodyThemeClassname(abstractThemeOptions.name);
-      regeneratePageStyles(themeContext, stylesContext);
+      // The first time, the styles on the page are the ones the server
+      // rendered with these theme options, so there's nothing to regenerate.
+      // Regenerating would remove the server's styles for every part of the
+      // page that hasn't hydrated yet, leaving it unstyled until it does.
+      if (previousThemeOptions) {
+        regeneratePageStyles(themeContext, stylesContext);
+      }
     }
   }, [abstractThemeOptions, themeContext, stylesContext]);
   

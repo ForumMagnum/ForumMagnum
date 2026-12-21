@@ -1,15 +1,8 @@
-import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
-import { useCurrentUserId } from '../withUser';
-import TabNavigationItem, { iconWidth } from './TabNavigationItem'
-
-// -- See here for all the tab content --
-import getMenuTabs from './menuTabs'
+import TabNavigationMenuItems from './TabNavigationMenuItems';
+import { TabNavigationMenuContext } from './TabNavigationMenuContext';
 import { AnalyticsContext, useTracking } from "../../../lib/analyticsEvents";
-import { forumSelect } from '../../../lib/forumTypeUtils';
 import classNames from 'classnames';
-import EventsList from './EventsList';
-import { SubscribeWidget } from '../SubscribeWidget';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -37,45 +30,20 @@ const styles = defineStyles("TabNavigationMenu", (theme: ThemeType) => ({
       background: theme.palette.panelBackground.bannerAdTranslucent,
       backdropFilter: theme.palette.filters.bannerAdBlurMedium
     },
-    divider: {
-      width: 50,
-      borderBottom: theme.palette.border.normal,
-      ...(theme.dark && {
-        color: theme.palette.text.bannerAdOverlay,
-        background: theme.palette.text.bannerAdOverlay,
-      }),
-      marginBottom: 20,
-      marginLeft: 16 + (iconWidth + 16) - 2,
-      marginTop: 12,
-    },
 }));
 
 const TabNavigationMenu = ({ onClickSection, transparentBackground, iconOnlyNavigationEnabled }: {
-  onClickSection?: (e?: React.BaseSyntheticEvent) => void,
+  onClickSection?: () => void,
   transparentBackground?: boolean,
   iconOnlyNavigationEnabled?: boolean,
 }) => {
-  const { forumType } = useForumType();
   const classes = useStyles(styles);
-  const currentUserId = useCurrentUserId();
   const { captureEvent } = useTracking()
   const iconOnly = !!iconOnlyNavigationEnabled;
-  const handleClick = (e: React.BaseSyntheticEvent, tabId: string) => {
-    captureEvent(`${tabId}NavClicked`)
-    onClickSection && onClickSection(e)
+  const handleClick = (itemId: string) => {
+    captureEvent(`${itemId}NavClicked`)
+    onClickSection?.()
   }
-
-  const tabs = forumSelect(getMenuTabs(), forumType);
-  const filteredTabs = iconOnly
-    ? tabs.filter(tab => {
-      if ('customComponentName' in tab) return false
-      if ('divider' in tab) return false
-      if ('icon' in tab && tab.icon) return true
-      if ('iconComponent' in tab && tab.iconComponent) return true
-      if ('compressedIconComponent' in tab && tab.compressedIconComponent) return true
-      return false
-    })
-    : tabs
 
   return (
       <AnalyticsContext pageSectionContext="navigationMenu">
@@ -83,31 +51,12 @@ const TabNavigationMenu = ({ onClickSection, transparentBackground, iconOnlyNavi
           [classes.iconOnlyRoot]: iconOnly,
           [classes.navSidebarTransparent]: transparentBackground,
         })}>
-          {filteredTabs.map(tab => {
-            if ('loggedOutOnly' in tab && tab.loggedOutOnly && currentUserId) return null
-
-            if ('divider' in tab) {
-              return <div key={tab.id} className={classes.divider} />
-            }
-            if ('customComponentName' in tab) {
-              switch (tab.customComponentName) {
-                case 'EventsList':
-                  return <EventsList
-                    key={tab.id}
-                    onClick={(e: React.BaseSyntheticEvent) => handleClick(e, tab.id)}
-                  />;
-                case 'SubscribeWidget':
-                  return <SubscribeWidget key={tab.id} />;
-              }
-            }
-
-            return <TabNavigationItem
-              key={tab.id}
-              tab={tab}
-              onClick={(e) => handleClick(e, tab.id)}
-              iconOnlyNavigationEnabled={iconOnly}
-            />
-          })}
+          <TabNavigationMenuContext.Provider value={{
+            variant: iconOnly ? 'iconOnly' : 'full',
+            onClickItem: handleClick,
+          }}>
+            <TabNavigationMenuItems />
+          </TabNavigationMenuContext.Provider>
         </div>
     </AnalyticsContext>  )
 };

@@ -7,6 +7,7 @@ import classNames from 'classnames';
 import { isFriendlyUI } from '../../../themes/forumTheme';
 import ForumIcon from "../../common/ForumIcon";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const DEFAULT_TOC_MARGIN = 100
 const MAX_TOC_WIDTH = 270
@@ -18,7 +19,7 @@ const TOC_OFFSET_BOTTOM = 64
 export const styles = defineStyles("ToCColumn", (theme: ThemeType) => ({
   root: {
     position: "relative",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: 12
     }
   },
@@ -44,7 +45,7 @@ export const styles = defineStyles("ToCColumn", (theme: ThemeType) => ({
         "... toc gap1 content gap2 rhs gap3 ..."
       `,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block'
     }
   },
@@ -66,7 +67,7 @@ export const styles = defineStyles("ToCColumn", (theme: ThemeType) => ({
     marginTop: -TOC_OFFSET_TOP,
     marginBottom: -TOC_OFFSET_BOTTOM,
 
-    [theme.breakpoints.down('sm')]:{
+    [breakpoints.down('sm')]:{
       display: "none",
       marginTop: 0,
       marginBottom: 0,
@@ -88,7 +89,7 @@ export const styles = defineStyles("ToCColumn", (theme: ThemeType) => ({
       width: 0,
     },
 
-    [theme.breakpoints.down('sm')]:{
+    [breakpoints.down('sm')]:{
       display:'none'
     }
   },
@@ -121,7 +122,7 @@ export const styles = defineStyles("ToCColumn", (theme: ThemeType) => ({
     userSelect: "none",
     cursor: "pointer",
     zIndex: theme.zIndexes.hideTableOfContentsButton,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },

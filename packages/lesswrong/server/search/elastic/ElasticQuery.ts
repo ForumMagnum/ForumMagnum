@@ -1,5 +1,6 @@
 import type {
   QueryDslQueryContainer,
+  SearchHighlightField,
   Sort,
 } from "@elastic/elasticsearch/lib/api/types";
 
@@ -54,13 +55,36 @@ export type QueryData = {
 
 export type Fuzziness = "AUTO" | number;
 
-type CompiledQuery = {
+const USER_EXACT_NAME_MATCH_BOOST = 1000000;
+
+const getUserExactNameMatchQueries = (search: string): QueryDslQueryContainer[] =>
+  ["displayName.sort", "slug.sort"].map((field) => ({
+    term: {
+      [field]: {
+        value: search,
+        boost: USER_EXACT_NAME_MATCH_BOOST,
+      },
+    },
+  }));
+
+export type CompiledQuery = {
   tokens: QueryToken[],
   searchQuery: QueryDslQueryContainer,
   snippetName: string,
   snippetQuery?: QueryDslQueryContainer,
-  highlightName?: string,
-  highlightQuery?: QueryDslQueryContainer,
+  highlights?: Record<string, QueryDslQueryContainer | undefined>,
+}
+
+function compileAdvancedHighlight(fieldName: string, tokens: QueryToken[]): QueryDslQueryContainer {
+  const should: QueryDslQueryContainer[] = [];
+  for (const {type, token} of tokens) {
+    if (type === "must") {
+      should.push({match_phrase: {[fieldName]: {query: token, analyzer: "simple"}}});
+    } else if (type === "should") {
+      should.push({match: {[fieldName]: {query: token}}});
+    }
+  }
+  return {bool: {should, minimum_should_match: 1}};
 }
 
 class ElasticQuery {
@@ -185,7 +209,7 @@ class ElasticQuery {
     }
   }
 
-  private compileFilters(tokens: QueryToken[]) {
+  compileFilters(tokens: QueryToken[]) {
     const filtersByField: Record<string, QueryFilter[]> = {};
     for (const filter of this.queryData.filters) {
       filtersByField[filter.field] ??= [];
@@ -225,6 +249,7 @@ class ElasticQuery {
       } else if (type === "tag") {
         tagFilters.push(
           {term: {"tags._id": token}},
+          {term: {tags: token}},
           {term: {"tags.slug": {value: token, case_insensitive: true}}},
           {term: {"tags.name": {value: token, case_insensitive: true}}},
         );
@@ -262,7 +287,9 @@ class ElasticQuery {
     const {search} = this.queryData;
     const mainField = this.textFieldToExactField(fields[0], false);
     const exactFields = fields.map(field => this.textFieldToExactField(field, true));
-    
+    const isUsers = this.collectionName === 'Users';
+    const exactNameMatchQueries = isUsers ? getUserExactNameMatchQueries(search) : [];
+
     return {
       tokens,
       searchQuery: {
@@ -279,10 +306,10 @@ class ElasticQuery {
             {
               multi_match: {
                 query: search,
-                fields: this.collectionName === 'Users' ? exactFields : fields,
+                fields: isUsers ? exactFields : fields,
                 type: "phrase",
                 slop: 2,
-                boost: this.collectionName === 'Users' ? 10 : 100,
+                boost: isUsers ? 10 : 100,
               },
             },
             {
@@ -293,11 +320,12 @@ class ElasticQuery {
                 },
               },
             },
+            ...exactNameMatchQueries,
           ],
         },
       },
       snippetName: snippet,
-      highlightName: highlight,
+      highlights: Object.fromEntries((highlight ?? []).map(name => [name, undefined])),
     };
   }
 
@@ -313,32 +341,26 @@ class ElasticQuery {
   }
 
   private getAdvancedHighlightQuery(
-    mustToken: string,
+    tokens: QueryToken[],
   ): Omit<CompiledQuery, "searchQuery"> {
     const {snippet, highlight} = this.config;
     const snippetName = `${snippet}.exact`;
-    const highlightName = `${highlight}.exact`;
-    const buildQuery = (fieldName: string) => ({
-      match_phrase: {
-        [fieldName]: {
-          query: mustToken,
-          analyzer: "simple",
-        },
-      },
-    });
+    const highlights: Record<string, QueryDslQueryContainer> = {};
+    for (const name of highlight ?? []) {
+      highlights[`${name}.exact`] = compileAdvancedHighlight(`${name}.exact`, tokens);
+    }
     return {
-      tokens: [{ type: "must", token: mustToken }],
+      tokens,
       snippetName,
-      snippetQuery: buildQuery(snippetName),
-      ...(highlight && {
-        highlightName,
-        highlightQuery: buildQuery(highlightName),
-      }),
+      snippetQuery: compileAdvancedHighlight(snippetName, tokens),
+      highlights,
     };
   }
 
-  private compileAdvancedQuery(tokens: QueryToken[]): CompiledQuery {
+  compileAdvancedQuery(tokens: QueryToken[], exactText = false): CompiledQuery {
     const {fields, snippet, highlight} = this.config;
+    const textFields = exactText ? fields.map((field) => this.textFieldToExactField(field)) : fields;
+    const highlightSuffix = exactText ? ".exact" : "";
 
     const must: QueryDslQueryContainer[] = [];
     const must_not: QueryDslQueryContainer[] = [];
@@ -375,7 +397,7 @@ class ElasticQuery {
       .filter(({type, token}) => type === "should" && token.trim())
       .map(({token}) => token)
       .join(" ");
-    const keywordQueries = keywords ? [this.getDefaultQuery(keywords, fields)] : [];
+    const keywordQueries = keywords ? [this.getDefaultQuery(keywords, textFields)] : [];
 
     const searchQuery: QueryDslQueryContainer = {
       bool: {
@@ -387,7 +409,7 @@ class ElasticQuery {
 
     if (must.length) {
       const advancedHighlight = this.getAdvancedHighlightQuery(
-        must[0].multi_match!.query,
+        tokens,
       );
       return {
         ...advancedHighlight,
@@ -397,21 +419,24 @@ class ElasticQuery {
     }
 
     const highlightQueryString = tokens.filter(
-      ({type}) => type !== "user" && type !== "tag",
+      ({type}) => type === "must" || type === "should",
     ).map(({token}) => token).join(" ");
     const highlightQuery = this.getDefaultQuery(
       highlightQueryString,
-      this.config.fields,
+      textFields,
     );
 
     return {
       tokens,
       searchQuery,
-      snippetName: snippet,
+      snippetName: `${snippet}${highlightSuffix}`,
       snippetQuery: highlightQuery,
-      highlightName: highlight,
-      highlightQuery,
+      highlights: Object.fromEntries((highlight ?? []).map(name => [`${name}${highlightSuffix}`, highlightQuery])),
     };
+  }
+
+  getSourceExcludes(): string[] {
+    return ["exportedAt", ...this.config.privateFields];
   }
 
   private compileEmptyQuery(): CompiledQuery {
@@ -420,7 +445,7 @@ class ElasticQuery {
       searchQuery: {
         match_all: {},
       },
-      snippetName: "",
+      snippetName: this.config.snippet,
     };
   }
 
@@ -495,31 +520,12 @@ class ElasticQuery {
     return sort;
   }
 
-  compile() {
-    const {
-      preTag,
-      postTag,
-      index,
-      sorting,
-      offset = 0,
-      limit = 10,
-      coordinates,
-    } = this.queryData;
-    const {privateFields} = this.config;
-
-    // When sorting by nearest-geographically we disable custom highlighting as
-    // this isn't supported by elastic and causes an exception
-    const hasCustomHighlight = !coordinates;
-
-    const {
-      tokens,
-      searchQuery,
-      snippetName,
-      snippetQuery,
-      highlightName,
-      highlightQuery,
-    } = this.compileQuery();
-    const highlightConfig =  {
+  compileHighlightFields(
+    {snippetName, snippetQuery, highlights}: Pick<CompiledQuery, "snippetName" | "snippetQuery" | "highlights">,
+    textQuery: QueryDslQueryContainer,
+  ): Record<string, SearchHighlightField> {
+    const {preTag, postTag} = this.queryData;
+    const highlightConfig = {
       type: "plain",
       pre_tags: [preTag ?? "<em>"],
       post_tags: [postTag ?? "</em>"],
@@ -532,6 +538,35 @@ class ElasticQuery {
       max_analyzed_offset: 1000000,
     };
     return {
+      [snippetName]: {
+        ...highlightConfig,
+        highlight_query: snippetQuery ?? textQuery,
+      },
+      ...Object.fromEntries(Object.entries(highlights ?? {}).map(([name, query]) => [name, {
+        ...highlightConfig,
+        number_of_fragments: 0,
+        no_match_size: 0,
+        highlight_query: query ?? textQuery,
+      }])),
+    };
+  }
+
+  compile() {
+    const {
+      index,
+      sorting,
+      offset = 0,
+      limit = 10,
+      coordinates,
+    } = this.queryData;
+
+    // When sorting by nearest-geographically we disable custom highlighting as
+    // this isn't supported by elastic and causes an exception
+    const hasCustomHighlight = !coordinates;
+
+    const compiledQuery = this.compileQuery();
+    const {tokens, searchQuery} = compiledQuery;
+    return {
       index,
       from: offset,
       size: limit,
@@ -540,18 +575,7 @@ class ElasticQuery {
         track_total_hits: true,
         ...(hasCustomHighlight && {
           highlight: {
-            fields: {
-              [snippetName]: {
-                ...highlightConfig,
-                highlight_query: snippetQuery,
-              },
-              ...(highlightName && {
-                [highlightName]: {
-                  ...highlightConfig,
-                  highlight_query: highlightQuery,
-                },
-              }),
-            },
+            fields: this.compileHighlightFields(compiledQuery, searchQuery),
             number_of_fragments: 1,
             fragment_size: 140,
             no_match_size: 140,
@@ -573,7 +597,7 @@ class ElasticQuery {
         },
         sort: this.compileSort(sorting, coordinates),
         _source: {
-          excludes: ["exportedAt", ...privateFields],
+          excludes: this.getSourceExcludes(),
         },
       },
     };

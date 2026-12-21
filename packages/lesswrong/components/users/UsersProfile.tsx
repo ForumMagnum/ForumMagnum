@@ -59,6 +59,7 @@ import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import CommentsDraftList from '../comments/CommentsDraftList';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const UsersProfileMultiQuery = gql(`
   query multiUserUsersProfileQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -82,7 +83,7 @@ export const sectionFooterLeftStyles = {
 const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
   profilePage: {
     marginLeft: "auto",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: 10,
       margin: 0,
     }
@@ -100,16 +101,16 @@ const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
     flexWrap: "wrap",
     color: theme.palette.lwTertiary.main,
     marginTop: 8,
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       ...separatorBulletStyles(theme),
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       ...separatorBulletStyles(theme, 0.375),
     },
   },
   meta: {
     ...sectionFooterLeftStyles,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: "100%",
       marginBottom: 8,
     }
@@ -144,7 +145,7 @@ const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
   },
   commentSorting: {
     marginRight: 30,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginRight: 0,
     },
   },

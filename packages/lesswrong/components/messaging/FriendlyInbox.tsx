@@ -24,6 +24,7 @@ import LWTooltip from "../common/LWTooltip";
 import { StatusCodeSetter } from "../next/StatusCodeSetter";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const ConversationsListWithReadStatusMultiQuery = gql(`
   query multiConversationFriendlyInboxQuery($selector: ConversationSelector, $limit: Int, $enableTotal: Boolean) {
@@ -56,7 +57,7 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     marginLeft: "auto",
     marginRight: "auto",
     zIndex: theme.zIndexes.singleColumnSection,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: 0,
       minHeight: "100%",
       height: "auto",
@@ -78,7 +79,7 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     border: theme.palette.border.grey200,
     borderRadius: `${theme.borderRadius.default}px ${theme.borderRadius.default}px 0px 0px`,
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       border: "none",
     },
   },
@@ -90,11 +91,11 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     flex: "0 0 360px",
     borderRight: theme.palette.border.grey200,
     maxWidth: 360,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flex: "0 0 280px",
       maxWidth: 280,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flex: "1 1 auto",
       maxWidth: "100%",
     },
@@ -102,12 +103,12 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
   rightColumn: {
     flex: "1 1 auto",
     minWidth: 0,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: "100%",
     },
   },
   hideColumnSm: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },
@@ -140,7 +141,7 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     display: "-webkit-box",
     "-webkit-box-orient": "vertical",
     "-webkit-line-clamp": 1,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       "-webkit-line-clamp": 2,
     },
     flex: '1 0 0'

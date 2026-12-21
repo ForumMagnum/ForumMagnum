@@ -24,6 +24,7 @@ import { TagOrLensLikeButton } from "./lenses/LensTab";
 import { TagPageActionsMenuButton } from "./TagPageActionsMenu";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PODCAST_ICON_SIZE = 20;
 const PODCAST_ICON_PADDING = 3;
@@ -50,7 +51,7 @@ const styles = defineStyles("TagPageButtonRow", (theme: ThemeType) => ({
     alignItems: "center",
     marginRight: 16,
     display: "none",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "flex",
     },
   },
@@ -66,7 +67,7 @@ const styles = defineStyles("TagPageButtonRow", (theme: ThemeType) => ({
     alignItems: "center",
   },
   buttonLabel: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },
@@ -91,7 +92,7 @@ const styles = defineStyles("TagPageButtonRow", (theme: ThemeType) => ({
   subscribeTo: {
   },
   helpImprove: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     },
     marginLeft: 'auto',

@@ -61,7 +61,7 @@ export interface ContentItemBodyProps {
    * A callback function that is called when all of the content substitutions
    * have been applied.
    */
-  onContentReady?: (content: HTMLDivElement) => void;
+  onContentReady?: (content: HTMLDivElement) => void | (() => void);
 
   /**
    * If passed, will change the content style used in HoverPreviewLink.
@@ -72,6 +72,12 @@ export interface ContentItemBodyProps {
    * If passed, will invert the colors of the content.
    */
   invertSubstitutionColors?: boolean;
+
+  /**
+   * If passed, paragraphs and list items are set as justified text, unless
+   * the user has turned that off in their settings.
+   */
+  justified?: boolean;
 }
 
 /**

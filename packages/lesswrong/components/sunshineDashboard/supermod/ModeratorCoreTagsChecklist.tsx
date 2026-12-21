@@ -1,3 +1,5 @@
+import PlusCircleIcon from '@heroicons/react/24/outline/PlusCircleIcon';
+import classNames from 'classnames';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
@@ -7,6 +9,7 @@ import { useCoreTagsKeyboard } from '@/components/tagging/CoreTagsKeyboardContex
 import { useMessages } from '@/components/common/withMessages';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { randomId } from '@/lib/random';
+import { getPostTagIds } from './helpers';
 import { InboxAction } from './inboxReducer';
 import TagsChecklist from '@/components/tagging/TagsChecklist';
 
@@ -18,6 +21,27 @@ const styles = defineStyles('ModeratorCoreTagsChecklist', (theme: ThemeType) => 
     justifyContent: 'flex-start',
     alignItems: 'center',
   },
+  compact: {
+    '& .TagsChecklist-finalTag': { marginRight: 0 },
+    flexWrap: 'nowrap',
+    gap: 3,
+    '& .TagsChecklist-tag, & .TagsChecklist-selectedTag': { padding: '4px 5px' },
+    '& > *': { flexShrink: 0 },
+    '& $addTagButton': {
+      position: 'sticky',
+      right: 0,
+      backgroundColor: theme.palette.background.paper,
+    },
+  },
+  plus: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: 2,
+    background: 'transparent',
+    color: theme.palette.grey[500],
+    cursor: 'pointer',
+    '& svg': { width: 20, height: 20 },
+  },
   addTagButton: {
     display: 'inline-block',
   },
@@ -25,9 +49,11 @@ const styles = defineStyles('ModeratorCoreTagsChecklist', (theme: ThemeType) => 
 
 const ModeratorCoreTagsChecklist = ({
   post,
+  compact,
   dispatch,
 }: {
   post: SunshinePostsList;
+  compact: boolean;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
   const classes = useStyles(styles);
@@ -38,13 +64,7 @@ const ModeratorCoreTagsChecklist = ({
   const coreTags = useMemo(() => data?.tags?.results ?? [], [data?.tags?.results]);
   const tagRels = useMemo(() => post.tagRels ?? [], [post.tagRels]);
 
-  const existingTagIds = useMemo(() => (
-    tagRels
-      .filter(tr => tr.baseScore > 0)
-      .map(tr => tr.tag)
-      .filter(t => !!t)
-      .map(t => t._id)
-  ), [tagRels]);
+  const existingTagIds = useMemo(() => getPostTagIds(tagRels), [tagRels]);
 
   const [addOrUpvoteTag] = useMutation(gql(`
     mutation addOrUpvoteTagModeratorCoreTagsChecklist($tagId: String, $postId: String) {
@@ -158,13 +178,9 @@ const ModeratorCoreTagsChecklist = ({
     }));
   }, [data?.tags?.results]);
 
-  const keyboardShortcuts = useMemo(() => {
-    const shortcuts: Record<string, string> = {};
-    coreTagsWithShortcuts.forEach(({ tagId, shortcut }) => {
-      shortcuts[tagId] = shortcut;
-    });
-    return shortcuts;
-  }, [coreTagsWithShortcuts]);
+  const keyboardShortcuts = useMemo(() => Object.fromEntries(
+    coreTagsWithShortcuts.map(({ tagId, shortcut }) => [tagId, shortcut])
+  ), [coreTagsWithShortcuts]);
 
   useEffect(() => {
     if (context && coreTagsWithShortcuts.length > 0) {
@@ -181,17 +197,24 @@ const ModeratorCoreTagsChecklist = ({
   }, [onTagSelected, existingTagIds]);
 
   return (
-    <div className={classes.root}>
+    <div className={classNames(classes.root, { [classes.compact]: compact })}>
       <TagsChecklist
-        tags={coreTags}
+        tags={compact ? coreTags.map(tag => tag.name === 'World Optimization'
+          ? { ...tag, shortName: 'World Optim…' }
+          : { ...tag, shortName: tag.name }) : coreTags}
         selectedTagIds={existingTagIds}
         onTagSelected={onTagSelected}
         onTagRemoved={onTagRemoved}
+        smallText={compact}
         keyboardShortcuts={keyboardShortcuts}
         displaySelected="highlight"
       />
       <div className={classes.addTagButton}>
-        <AddTagButton onTagSelected={handleAddTag} isVotingContext />
+        <AddTagButton onTagSelected={handleAddTag} isVotingContext>
+          {compact && <button type="button" aria-label="Add Wikitag" className={classes.plus}>
+            <PlusCircleIcon />
+          </button>}
+        </AddTagButton>
       </div>
     </div>
   );

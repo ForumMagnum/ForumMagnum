@@ -19,6 +19,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import AnimatedExpansion from '../common/AnimatedExpansion';
 import AnimatedCollapse from '../common/AnimatedCollapse';
+import { useNarrationCommentFocus } from '../narration/narrationComments';
 
 const KARMA_COLLAPSE_THRESHOLD = -4;
 
@@ -113,6 +114,7 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
   const hasInContextLinks = commentPermalinkStyleSetting.get(forumType) === 'in-context';
 
   const { linkedCommentId, scrollToCommentId } = useCommentLinkState();
+  const narrationFocus = useNarrationCommentFocus(comment._id);
 
   const { lastCommentId, condensed, postPage, post, highlightDate, scrollOnExpand, forceSingleLine, forceNotSingleLine, expandOnlyCommentIds, noDOMId, onToggleCollapsed } = treeOptions;
   const animateWholeThread = forceSingleLine && loadChildrenSeparately;
@@ -262,7 +264,9 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
   const passedThroughItemProps = { comment, collapsed, showPinnedOnProfile, enableGuidelines, showParentDefault }
 
   
-  const childrenSection = childComments && childComments.length > 0 && <div className={classes.children}>
+  const hasChildren = !!childComments?.length;
+  const showSeparateReplies = !isSingleLine && loadChildrenSeparately;
+  const childrenSection = hasChildren && <div className={classes.children}>
     <div className={classes.parentScroll} onClick={() => scrollIntoView("smooth")} />
     {showExtraChildrenButton}
     {childComments.map(child => <CommentsNode
@@ -316,6 +320,19 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
     handleExpand({ event, scroll: scrollOnExpand });
   }, [handleExpand, scrollOnExpand]);
 
+  // When narration gets to this comment, show all of it. When it gets to a
+  // reply under this comment, make sure the replies are showing.
+  useEffect(() => {
+    if (!narrationFocus) {
+      return;
+    }
+    setCollapsed(false);
+    if (narrationFocus === "self") {
+      handleExpand({});
+    }
+    //eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [narrationFocus]);
+
   const result = (
     <CommentFrame
       comment={comment}
@@ -323,7 +340,7 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
       onClick={onClickFrame}
       id={!noDOMId ? comment._id : undefined}
       nestingLevel={updatedNestingLevel}
-      hasChildren={childComments && childComments.length>0}
+      hasChildren={hasChildren}
       highlighted={highlighted}
       isSingleLine={isSingleLine}
       isChild={isChild}
@@ -367,10 +384,10 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
         }
       </div>}
 
-      <AnimatedCollapse expanded={!collapsed}>
+      {(hasChildren || showSeparateReplies) && <AnimatedCollapse expanded={!collapsed}>
         {childrenSection}
 
-        {!isSingleLine && loadChildrenSeparately &&
+        {showSeparateReplies &&
           <div className="comments-children">
             <div className={classes.parentScroll} onClick={() => scrollIntoView("smooth")}/>
             <RepliesToCommentList
@@ -380,7 +397,7 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
             />
           </div>
         }
-      </AnimatedCollapse>
+      </AnimatedCollapse>}
     </CommentFrame>
   );
   

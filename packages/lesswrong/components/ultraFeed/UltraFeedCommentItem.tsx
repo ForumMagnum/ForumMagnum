@@ -23,6 +23,7 @@ import { eligibleToNominate, getReviewNameInSitu, shouldShowReviewVotePrompt } f
 import LWTooltip from "../common/LWTooltip";
 import LWHelpIcon from "../common/LWHelpIcon";
 import ReviewVotingWidget from "../review/ReviewVotingWidget";
+import { breakpoints } from "@/lib/breakpoints";
 
 
 const commentHeaderPaddingDesktop = 12;
@@ -35,7 +36,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     transition: 'background-color 1.0s ease-out',
     paddingLeft: 20,
     paddingRight: 16,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingLeft: 20,
       paddingRight: 20,
     },
@@ -46,7 +47,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       backgroundColor: theme.palette.ultraFeed.readBackgroundMobile,
       opacity: theme.palette.ultraFeed.readOpacity.rootMobile,
     },
@@ -67,7 +68,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     backgroundColor: theme.palette.panelBackground.bannerAdTranslucentHeavy,
     display: 'flex',
     flexDirection: 'row',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingLeft: 20,
       paddingRight: 20,
     },
@@ -78,7 +79,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       backgroundColor: theme.palette.ultraFeed.readBackgroundMobile,
       opacity: theme.palette.ultraFeed.readOpacity.rootMobile,
     },
@@ -100,7 +101,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     marginTop: 12,
     marginBottom: 12,
     paddingRight: 16,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingRight: 0,
     },
   },
@@ -109,7 +110,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       opacity: theme.palette.ultraFeed.readOpacity.contentMobile,
     },
   },
@@ -126,13 +127,13 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       padding: 6,
     },
   },
   numCommentsWithReadStyles: {
     opacity: theme.palette.ultraFeed.readOpacity.content,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       opacity: theme.palette.ultraFeed.readOpacity.contentMobile,
     },
   },
@@ -174,7 +175,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     paddingTop: 6,
     paddingBottom: 6,
     gap: 12,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexDirection: 'column',
       alignItems: 'flex-start',
       paddingTop: 0,
@@ -192,7 +193,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     minWidth: 220,
     position: 'relative',
     bottom: 4,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       minWidth: 'unset',
       bottom: 0,
     },

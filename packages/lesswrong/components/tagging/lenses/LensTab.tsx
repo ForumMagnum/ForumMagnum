@@ -5,6 +5,7 @@ import { MAIN_TAB_ID } from "@/lib/collections/tags/constants";
 import { getVotingSystemByName } from "@/lib/voting/getVotingSystem";
 import classNames from 'classnames';
 import { ReactionsAndLikesVote } from "../../votes/lwReactions/ReactionsAndLikesVote";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("LensTab", (theme: ThemeType) => ({
   lensTabBar: {
@@ -15,10 +16,10 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     display: 'flex',
     flexWrap: 'wrap-reverse',
     gap: '4px',
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       alignItems: 'flex-end',
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gap: '2px',
       display: 'flex',
       flexDirection: 'row',
@@ -29,7 +30,7 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     display: 'flex',
     flexDirection: 'column',
     gap: '4px',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       // This prevents the content of the tab from overflowing the tab container on mobile in some edge cases
       // It needs to be `fit-content` rather than `min-content` because `min-content` doesn't work on Mobile Safari, for some reason
       minWidth: 'fit-content',
@@ -71,7 +72,7 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     alignItems: 'start',
   },
   lensTabRootOverride: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       minHeight: 'unset',
       height: '100%',
       paddingTop: 2,
@@ -93,7 +94,7 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     paddingTop: 3,
     paddingBottom: 0,
     marginBottom: -1,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingLeft: 6,
       paddingRight: 6,
       paddingTop: 0,
@@ -106,7 +107,7 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     borderTopLeftRadius: theme.borderRadius.small * 2,
     borderTopRightRadius: theme.borderRadius.small * 2,
     overflow: 'hidden',
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       // This entire block is to get us a rounded border with a gradient fade to the bottom, while keeping the lens the same height as the non-selected ones
       borderStyle: 'solid',
       borderColor: 'transparent',
@@ -137,7 +138,7 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     background: theme.palette.panelBackground.tagLensTab,
     opacity: 0.7,
     // Needed to avoid annoying shifting of other tabs when one is selected
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       borderStyle: 'solid',
       borderColor: theme.palette.background.transparent,
     }
@@ -148,12 +149,12 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       height: 'min-content',
     },
   },
   lensLabelWithoutSubtitle: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       paddingBottom: 3,
     },
   },
@@ -173,7 +174,7 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     fontSize: '1em',
     fontWeight: 400,
     lineHeight: '1.2em',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: 'fit-content',
       display: 'block',
       textAlign: 'left',

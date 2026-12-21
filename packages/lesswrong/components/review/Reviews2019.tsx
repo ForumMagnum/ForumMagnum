@@ -12,6 +12,7 @@ import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const UsersCurrentUpdateMutation = gql(`
   mutation updateUserReviews2019($selector: SelectorInput!, $data: UpdateUserDataInput!) {
@@ -34,7 +35,7 @@ const styles = defineStyles('Reviews2019', (theme: ThemeType) => ({
     marginBottom: 16,
     display: "flex",
     justifyContent: "space-between",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: "column",
       alignItems: "flex-end"
     }

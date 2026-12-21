@@ -47,6 +47,7 @@ import { PostVersionHistoryDialog } from "../editor/PostVersionHistory";
 import { ToggleSwitch } from "../common/ToggleSwitch";
 import { ClaudeSparkIcon } from "../icons/claudeSparkIcon";
 import ClaudeOnboardingModal from "./ClaudeOnboardingModal";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
   root: {
@@ -66,7 +67,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     paddingRight: 2,
     transition: "top 0.2s ease-in-out, height 0.2s ease-in-out",
     background: theme.palette.panelBackground.default,
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       display: "none",
     },
   },

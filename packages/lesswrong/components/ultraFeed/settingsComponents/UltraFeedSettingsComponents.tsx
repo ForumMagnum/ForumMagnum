@@ -21,6 +21,7 @@ import ForumIcon from '@/components/common/ForumIcon';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import TagFilterSettings from '@/components/tagging/TagFilterSettings';
 import { useFilterSettings } from '@/components/hooks/useFilterSettings';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('UltraFeedSettingsComponents', (theme: ThemeType) => ({
   settingGroup: {
@@ -33,7 +34,7 @@ const styles = defineStyles('UltraFeedSettingsComponents', (theme: ThemeType) =>
     paddingRight: 32,
     paddingTop: 24,
     paddingBottom: 24,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingLeft: 16,
       paddingRight: 16,
       paddingTop: 16,

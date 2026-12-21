@@ -9,6 +9,7 @@ import PopperCard from "../common/PopperCard";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import UltraFeedReactionsPalette from './UltraFeedReactionsPalette';
 import { AddReactionIcon } from '../icons/AddReactionIcon';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('UltraFeedAddReactionButton', (theme: ThemeType) => ({
   addReactionButton: {
@@ -28,7 +29,7 @@ const styles = defineStyles('UltraFeedAddReactionButton', (theme: ThemeType) => 
       filter: 'opacity(1)',
       height: 18,
       width: 18,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         height: 21,
         width: 21,
       },
@@ -36,14 +37,14 @@ const styles = defineStyles('UltraFeedAddReactionButton', (theme: ThemeType) => 
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       opacity: 1,
       marginLeft: 6,
       top: 0,
     }
   },
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },

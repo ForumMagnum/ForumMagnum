@@ -1,7 +1,7 @@
 import { mocked } from "jest-mock";
 import assert from "node:assert/strict";
 import "./integrationTestSetup";
-import { createDummyUser, createDummyPost } from "./utils";
+import { createDummyUser, createDummyPost, withNoLogs } from "./utils";
 import LlmRuns from "@/server/collections/llmRuns/collection";
 import Comments from "@/server/collections/comments/collection";
 import Posts from "@/server/collections/posts/collection";
@@ -80,7 +80,9 @@ test("making a post private must not leave its full text in guest run queries", 
   await runLlmRun(run._id);
   await Posts.rawUpdateOne(post._id, { $set: { draft: true } });
   const query = `query($id: String!) { llmRun(selector: { _id: $id }) { result { _id contextMessage response transcriptEntries { text } } } }`;
-  await expect(runQuery(query, { id: run._id }, createAnonymousContext({ forumType: "LessWrong" }))).rejects.toThrow("operation_not_allowed");
+  await withNoLogs(async () => {
+    await expect(runQuery(query, { id: run._id }, createAnonymousContext({ forumType: "LessWrong" }))).rejects.toThrow("operation_not_allowed");
+  });
   const result = await runQuery(`{ llmRuns(limit: 1000) { results { _id contextMessage } } }`, {}, createAnonymousContext({ forumType: "LessWrong" }));
   expect(result.data?.llmRuns.results).not.toContainEqual(expect.objectContaining({ _id: run._id }));
 });

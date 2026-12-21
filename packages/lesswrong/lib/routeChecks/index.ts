@@ -19,6 +19,8 @@ export function pathnameMatchesRoutePath(pathname: string, routePath: NextExisti
 
 export const isHomeRoute = (pathname: string, forumType: ForumTypeString) => pathnameMatchesRoutePath(pathname, '/') && forumType !== 'AlignmentForum';
 
+export const isCommandPaletteRoute = (pathname: string) => pathnameMatchesRoutePath(pathname, '/admin/supermod');
+
 export const isSunshineSidebarRoute = (pathname: string) => pathnameMatchesRoutePath(pathname, '/');
 
 export const isStandaloneRoute = (pathname: string) => pathnameMatchesAnyOf(pathname, [

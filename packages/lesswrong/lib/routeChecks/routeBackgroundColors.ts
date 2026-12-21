@@ -41,7 +41,6 @@ const routesWithWhiteBackground = [
   "/rationality/[slug]",
   "/resendVerificationEmail",
   "/s/[_id]/p/[postId]",
-  "/search",
   "/users/[slug]/edit",
   "/w/[slug]",
   "/w/[slug]/discussion",

@@ -1,7 +1,7 @@
 'use client';
 
 import { useForumType } from '@/components/hooks/useForumType';
-import React, {useRef, useState, useCallback, createContext, useSyncExternalStore} from 'react';
+import React, {useState, useCallback, createContext, useSyncExternalStore} from 'react';
 import classNames from 'classnames'
 import { useLocation } from '@/lib/routeUtil';
 import { AnalyticsContext } from '@/lib/analyticsEvents'
@@ -50,6 +50,7 @@ import { PopperPortalProvider } from '../common/LWPopper';
 import { HideNavigationSidebarContextProvider } from './HideNavigationSidebarContextProvider';
 import { getHomeDesignActiveSnapshot, subscribeToHomeDesignActive } from '../common/HomeDesignChatContext';
 import { usePathname } from 'next/navigation';
+import { breakpoints } from '@/lib/breakpoints';
 
 const LanguageModelLauncherButton = dynamic(() => import("../languageModels/LanguageModelLauncherButton"), { ssr: false });
 const SidebarLanguageModelChat = dynamic(() => import("../languageModels/SidebarLanguageModelChat"), { ssr: false });
@@ -62,7 +63,7 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     position: 'absolute',
     top: '-57px',
     right: '-334px',
-    [theme.breakpoints.down('lg')]: {
+    [breakpoints.down('lg')]: {
       display: 'none',
     }
   },
@@ -156,15 +157,9 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
       height: '100dvh !important',
     },
   },
-  searchResultsArea: {
-    position: "absolute",
-    zIndex: theme.zIndexes.searchResults,
-    top: 0,
-    width: "100%",
-  },
   // enable during ACX Everywhere
   hideHomepageMapOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },
@@ -180,7 +175,6 @@ const Layout = ({children}: {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const currentUserId = currentUser?._id;
-  const searchResultsAreaRef = useRef<HTMLDivElement|null>(null);
   const prerenderablePathname = usePrerenderablePathname();
   const pathname = usePathname();
 
@@ -238,7 +232,6 @@ const Layout = ({children}: {
 
               {!isStandaloneRoute(prerenderablePathname) && <SuspenseWrapper name="Header">
                 <Header
-                  searchResultsArea={searchResultsAreaRef}
                   standaloneNavigationPresent={standaloneNavigation}
                   backgroundColor={headerBackgroundColor}
                 />
@@ -255,7 +248,6 @@ const Layout = ({children}: {
               </ErrorBoundary>
 
               {isLW && <LWBackgroundImage />}
-              <div ref={searchResultsAreaRef} className={classes.searchResultsArea} />
 
               {children}
             </CommentBoxManager>

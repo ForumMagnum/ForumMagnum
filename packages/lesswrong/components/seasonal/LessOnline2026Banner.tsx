@@ -3,6 +3,7 @@ import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("LessOnline2026Banner", (theme: ThemeType) => {
   const imageColumnMask = `linear-gradient(to bottom, light-dark(#000, #fff) 18%, light-dark(rgba(0, 0, 0, .82), rgba(255, 255, 255, .82)) 31%, light-dark(rgba(0, 0, 0, .48), rgba(255, 255, 255, .48)) 50%, light-dark(rgba(0, 0, 0, .22), rgba(255, 255, 255, .22)) 66%, light-dark(transparent, transparent) 83%)`;
@@ -17,7 +18,7 @@ const styles = defineStyles("LessOnline2026Banner", (theme: ThemeType) => {
       height: '100vh',
       zIndex: theme.zIndexes.frontpageSplashImage,
       pointerEvents: 'none',
-      [theme.breakpoints.down(1200)]: {
+      [breakpoints.down(1200)]: {
         display: 'none',
       },
     },
@@ -54,10 +55,10 @@ const styles = defineStyles("LessOnline2026Banner", (theme: ThemeType) => {
       textShadow: `0 0 3px ${theme.palette.background.default}, 0 0 3px ${theme.palette.background.default}`,
       textAlign: 'right',
       width: 500,
-      [theme.breakpoints.down(1450)]: {
+      [breakpoints.down(1450)]: {
         width: 300,
       },
-      [theme.breakpoints.down(1380)]: {
+      [breakpoints.down(1380)]: {
         width: 200
       },
       pointerEvents: 'auto',
@@ -65,10 +66,10 @@ const styles = defineStyles("LessOnline2026Banner", (theme: ThemeType) => {
         fontSize: 'clamp(2.5rem, 3vw, 4rem)',
         lineHeight: '1.2',
         margin: 0,
-        [theme.breakpoints.down(1450)]: {
+        [breakpoints.down(1450)]: {
           fontSize: 'clamp(2.05rem, 2.4vw, 3.1rem)',
         },
-        [theme.breakpoints.down(1380)]: {
+        [breakpoints.down(1380)]: {
           fontSize: 'clamp(1.75rem, 2.05vw, 2.6rem)',
         },
         '& a': {

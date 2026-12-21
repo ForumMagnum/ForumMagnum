@@ -28,6 +28,7 @@ import CommentsNewForm from "../comments/CommentsNewForm";
 import HoveredReactionContextProvider from "../votes/lwReactions/HoveredReactionContextProvider";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('Answer', (theme: ThemeType) => ({
   root: {
@@ -36,7 +37,7 @@ const styles = defineStyles('Answer', (theme: ThemeType) => ({
     paddingLeft: 20,
     paddingRight: 20,
     border: `solid 2px ${theme.palette.grey[300]}`,
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       marginLeft: "auto",
       marginRight: "auto"
     }

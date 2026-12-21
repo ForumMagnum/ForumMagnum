@@ -22,6 +22,7 @@ import { useQueryWithLoadMore } from '@/components/hooks/useQueryWithLoadMore';
 import { defaultExampleAltTerm, defaultExampleDefinition, defaultExamplePost, defaultExampleTerm, defaultGlossaryPrompt, JARGON_LLM_MODEL } from '@/lib/collections/jargonTerms/constants';
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const JargonTermsMultiQuery = gql(`
   query multiJargonTermGlossaryEditFormQuery($selector: JargonTermSelector, $limit: Int, $enableTotal: Boolean) {
@@ -243,7 +244,7 @@ const styles = defineStyles("GlossaryEditForm", (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     marginTop: 8,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: 'column',
       alignItems: 'flex-start',
     }
@@ -332,7 +333,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
 
   const glossary = data?.jargonTerms?.results ?? [];
 
-  const { sortedTerms, getCount } = useJargonCounts(document, glossary);
+  const { sortedTerms, getCount } = useJargonCounts(document.contents?.html, glossary);
 
   const deletedTerms = sortedTerms.filter((item) => item.deleted);
   const nonDeletedTerms = sortedTerms.filter((item) => !item.deleted);

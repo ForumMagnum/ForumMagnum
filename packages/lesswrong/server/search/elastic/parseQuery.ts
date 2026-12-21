@@ -14,8 +14,14 @@ const pattern = /(\w+:|-)?("[^"]*"|'[^']*'|[^\s]+)/g;
 
 const userPrefixes = new Set(["user:", "from:", "author:"]);
 
+const wordSeparators = /[-_\u2010-\u2014]/g;
+
+const normalizeQuery = (query: string): string => query.trim()
+  .replace(/[\u201c\u201d\u201e]/g, '"')
+  .replace(/[\u2018\u2019]/g, "'");
+
 export const parseQuery = (query: string): QueryParserResult => {
-  query = query.trim().replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+  query = normalizeQuery(query);
 
   const tokens: QueryToken[] = [];
   let isAdvanced = false;
@@ -47,13 +53,23 @@ export const parseQuery = (query: string): QueryParserResult => {
     }
 
     // Replace dashes and underscores with spaces, and remove anything else that
-    // isn't whitespace or a word
+    // isn't whitespace, a letter or a digit
     if (type !== "user" && type !== "tag") {
-      token = token.replace(/[-_]/g, " ").replace(/[^\w\s]/g, "");
+      token = token.replace(wordSeparators, " ").replace(/[^\p{L}\p{N}\s]/gu, "").trim();
     }
 
     tokens.push({type, token});
   }
 
   return {tokens, isAdvanced};
+}
+
+export const englishStopwords = new Set([
+  "a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "if", "in", "into", "is", "it", "no", "not",
+  "of", "on", "or", "such", "that", "the", "their", "then", "there", "these", "they", "this", "to", "was", "will", "with",
+]);
+
+export function contentTokens(search: string): string[] {
+  const tokens = search.toLowerCase().replace(wordSeparators, " ").match(/[\p{L}\p{N}]+/gu) ?? [];
+  return tokens.filter(token => !englishStopwords.has(token));
 }

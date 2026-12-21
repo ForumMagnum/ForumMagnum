@@ -29,7 +29,8 @@ const ForeignCrosspostEditForm = ({post}: {
   const postWithNavigation: PostsWithNavigation = {
     ...post,
     podcastEpisode: null,
-    tableOfContents: null,
+    narrationRecording: null,
+    pageContent: null,
     sequence: null,
     prevPost: null,
     nextPost: null,

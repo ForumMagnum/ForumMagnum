@@ -7,6 +7,7 @@ import { defineStyles, useStyles } from "../hooks/useStyles";
 import { NotificationTypeSettings } from "@/lib/collections/users/notificationFieldHelpers";
 import LWTooltip from "../common/LWTooltip";
 import ToggleSwitch from "../common/ToggleSwitch";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("AutoEmailSubscribeCheckbox", (theme) => ({
   root: {
@@ -46,7 +47,7 @@ const styles = defineStyles("AutoEmailSubscribeCheckbox", (theme) => ({
     filter: "grayscale(100%)",
   },
   hideOnMobile: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },

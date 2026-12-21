@@ -26,6 +26,7 @@ import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import PredictedTopPostsList from "../review/PredictedTopPostsList";
 import { useItemsRead } from '../hooks/useRecordPostView';
 import Divider from '../common/Divider';
+import { breakpoints } from '@/lib/breakpoints';
 
 /** In theory, we can get back posts which don't have review winner info, but given we're explicitly querying for review winners... */
 export type GetAllReviewWinnersQueryResult = (PostsTopItemInfo & { reviewWinner: Exclude<PostsTopItemInfo['reviewWinner'], null> })[]
@@ -95,13 +96,13 @@ function gridPositionToClassName(gridPosition: number) {
   return `gridPosition${gridPosition}` as const;
 }
 
-function gridPositionToClassesEntry(theme: ThemeType, gridPosition: number) {
+function gridPositionToClassesEntry(gridPosition: number) {
   return [gridPositionToClassName(gridPosition), {
     left: `calc(-${(gridPosition % 3) * 3} * 120px)`,
-    [theme.breakpoints.down(1200)]: {
+    [breakpoints.down(1200)]: {
       left: `calc(-${(gridPosition % 2) * 3} * 120px)`,
     },
-    [theme.breakpoints.down(800)]: {
+    [breakpoints.down(800)]: {
       left: 0
     }
   }] as const;
@@ -122,7 +123,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
   description: {
     maxWidth: 700,
     paddingLeft: 17,
-    [theme.breakpoints.down(800)]: {
+    [breakpoints.down(800)]: {
       paddingLeft: 0
     }
   },
@@ -132,10 +133,10 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     rowGap: '20px',
     width: 1200,
     marginTop: 24,
-    [theme.breakpoints.down(1200)]: {
+    [breakpoints.down(1200)]: {
       width: 800
     },
-    [theme.breakpoints.down(800)]: {
+    [breakpoints.down(800)]: {
       width: 'inherit',
       rowGap: 0
     }
@@ -152,7 +153,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     '&:hover $toggleIcon': {
       opacity: 1
     },
-    [theme.breakpoints.down(800)]: {
+    [breakpoints.down(800)]: {
       flexDirection: "column",
     },
     '&:hover $imageGridPostBody:not($imageGridPostRead)': {
@@ -161,7 +162,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     },
   },
   gridMobileCollapsed: {
-    [theme.breakpoints.down(800)]: {
+    [breakpoints.down(800)]: {
       maxHeight: `159px !important`,
       overflow: 'hidden',
     },
@@ -170,10 +171,10 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     '& $imageGridContainer': {
       transition: 'width 0.5s ease-in-out',
       width: 'calc(9 * 120px - 2px)',
-      [theme.breakpoints.down(1200)]: {
+      [breakpoints.down(1200)]: {
         width: 'calc(6 * 120px - 2px)',
       },
-      [theme.breakpoints.down(800)]: {
+      [breakpoints.down(800)]: {
         width: 'calc(3 * 120px - 2px)',
         transition: 'height 0.5s ease-in-out',
       },
@@ -215,11 +216,11 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     '&&&:hover': {
       background: theme.palette.leastwrong.imageGridHeaderHighlighted
     },
-    [theme.breakpoints.up(800)]: {
+    [breakpoints.up(800)]: {
       width: IMAGE_GRID_HEADER_WIDTH,
       height: 'inherit',
     },
-    [theme.breakpoints.down(800)]: {
+    [breakpoints.down(800)]: {
       padding: 0,
       writingMode: "inherit",
       transform: 'none',
@@ -239,7 +240,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     transform: 'rotate(0deg)',
     transition: 'transform 0.2s ease-in',
     transitionDelay: '0.5s',
-    [theme.breakpoints.down(800)]: {
+    [breakpoints.down(800)]: {
       order: 2,
       padding: 0,
       margin: 0,
@@ -252,7 +253,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     height: 'inherit',
     overflow: 'hidden',
     transition: 'width 0.5s ease-in-out, height 0.5s ease-in-out',
-    [theme.breakpoints.down(800)]: {
+    [breakpoints.down(800)]: {
       transition: 'height 0.5s ease-in-out',
     },
     
@@ -274,7 +275,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     // },
   },
   // If we want to display a grid with more than 6 items, increase this number
-  ...Object.fromEntries(Array.from({ length: MAX_GRID_SIZE }, (_, i) => gridPositionToClassesEntry(theme, i))),
+  ...Object.fromEntries(Array.from({ length: MAX_GRID_SIZE }, (_, i) => gridPositionToClassesEntry(i))),
   imageGridBackgroundContainer: {
     position: "absolute",
     top: 0,
@@ -478,7 +479,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     ...theme.typography.headerStyle,
     margin: 12,
     color: theme.palette.grey[600],
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: 6,
       marginRight: 6,
     }
@@ -502,7 +503,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     color: theme.palette.grey[600],
     whiteSpace: 'nowrap',
     display: 'inline-block',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       margin: 8,
       marginBottom: 2,
       marginTop: 4,
@@ -545,10 +546,10 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     '& .SpotlightItem-root': {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         width: 'calc(100vw - 16px)'
       },
-      [theme.breakpoints.up('xs')]: {
+      [breakpoints.up('xs')]: {
         marginBottom: -8
       }
     }
@@ -560,7 +561,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     ...theme.typography.body2,
     ...theme.typography.headerStyle,
     color: theme.palette.grey[500],
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     },
   },

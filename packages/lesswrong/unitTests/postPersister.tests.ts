@@ -63,6 +63,10 @@ function mkFetch(opts: {
 }
 
 describe("postPersister", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it("sends one POST per event", async () => {
     const { fetchImpl, calls } = mkFetch({});
     const p = createPostPersister({
@@ -86,6 +90,7 @@ describe("postPersister", () => {
 
   it("retries on 5xx and eventually succeeds", async () => {
     const { fetchImpl, calls } = mkFetch({ failTimes: 2, failStatus: 503 });
+    const consoleWarn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const p = createPostPersister({
       backendBaseUrl: "https://example.test",
       authToken: "tk",
@@ -97,12 +102,14 @@ describe("postPersister", () => {
     p.enqueue("conv1", mkEvent(0));
     await p.drain();
     (calls.length as any).should.be.equal(3);
+    expect(consoleWarn).toHaveBeenCalledTimes(2);
   });
 
   it("retries transient failures indefinitely (no fixed attempt cap)", async () => {
     // The old persister capped at 6 attempts and dropped; the durable one keeps
     // going. 10 failures then success ⇒ 11 calls, which the old cap forbade.
     const { fetchImpl, calls } = mkFetch({ failTimes: 10, failStatus: 503 });
+    const consoleWarn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const p = createPostPersister({
       backendBaseUrl: "https://example.test",
       authToken: "tk",
@@ -114,6 +121,7 @@ describe("postPersister", () => {
     p.enqueue("conv1", mkEvent(0));
     await p.drain();
     (calls.length as any).should.be.equal(11);
+    expect(consoleWarn).toHaveBeenCalledTimes(10);
   });
 
   it("retries a suspect 200 (unrecognized body) instead of dropping it", async () => {
@@ -132,6 +140,7 @@ describe("postPersister", () => {
       if (n === 1) return new Response("<html>tunnel offline</html>", { status: 200 });
       return new Response(JSON.stringify({ ok: true, seq: n, deduplicated: false }), { status: 200 });
     };
+    const consoleWarn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const p = createPostPersister({
       backendBaseUrl: "https://example.test",
       authToken: "tk",
@@ -143,10 +152,12 @@ describe("postPersister", () => {
     p.enqueue("conv1", mkEvent(0));
     await p.drain();
     (calls.length as any).should.be.equal(2);
+    expect(consoleWarn).toHaveBeenCalledTimes(1);
   });
 
   it("does not retry on 4xx (other than 429)", async () => {
     const { fetchImpl, calls } = mkFetch({ failTimes: 100, failStatus: 400 });
+    const consoleWarn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const p = createPostPersister({
       backendBaseUrl: "https://example.test",
       authToken: "tk",
@@ -158,10 +169,12 @@ describe("postPersister", () => {
     p.enqueue("conv1", mkEvent(0));
     await p.drain();
     (calls.length as any).should.be.equal(1);
+    expect(consoleWarn).toHaveBeenCalledTimes(1);
   });
 
   it("retries on 429 (rate limited)", async () => {
     const { fetchImpl, calls } = mkFetch({ failTimes: 1, failStatus: 429 });
+    const consoleWarn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const p = createPostPersister({
       backendBaseUrl: "https://example.test",
       authToken: "tk",
@@ -173,6 +186,7 @@ describe("postPersister", () => {
     p.enqueue("conv1", mkEvent(0));
     await p.drain();
     (calls.length as any).should.be.equal(2);
+    expect(consoleWarn).toHaveBeenCalledTimes(1);
   });
 
   it("synthesizes a stable sup:<localId> uuid for events without a Claude uuid", async () => {
@@ -272,6 +286,7 @@ describe("postPersister", () => {
         status: 200,
       });
     };
+    const consoleWarn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const p = createPostPersister({
       backendBaseUrl: "https://example.test",
       authToken: "tk",
@@ -287,5 +302,6 @@ describe("postPersister", () => {
     const conv2 = calls.filter((c) => c.url.includes("conv2"));
     (conv1.length as any).should.be.greaterThan(1);
     (conv2.length as any).should.be.equal(1);
+    expect(consoleWarn).toHaveBeenCalledTimes(1);
   });
 });

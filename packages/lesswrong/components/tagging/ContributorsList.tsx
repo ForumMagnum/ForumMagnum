@@ -4,11 +4,12 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { DocumentContributorWithStats, DocumentContributorsInfo } from '@/lib/arbital/useTagLenses';
 import UsersNameDisplay from "../users/UsersNameDisplay";
 import LWTooltip from "../common/LWTooltip";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("ContributorsList", (theme: ThemeType) => ({
   contributorNameWrapper: {
     display: 'inline',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: '15px',
     },
   },

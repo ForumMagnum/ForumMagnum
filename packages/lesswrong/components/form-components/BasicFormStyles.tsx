@@ -1,10 +1,11 @@
 import React from 'react';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('BasicFormStyles', (theme: ThemeType) => ({
   root: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       '& .form-input:first-child': {
         marginTop: 0
       },

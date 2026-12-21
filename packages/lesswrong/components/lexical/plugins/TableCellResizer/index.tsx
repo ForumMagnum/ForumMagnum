@@ -18,17 +18,15 @@ import {
   $getTableRowIndexFromTableCellNode,
   $isTableCellNode,
   $isTableRowNode,
-  $isTableNode,
   getDOMCellFromTarget,
   getTableElement,
   TableNode,
 } from '@lexical/table';
-import {calculateZoomLevel, mergeRegister} from '@lexical/utils';
+import {calculateZoomLevel} from '@lexical/utils';
 import {
   $getNearestNodeFromDOMNode,
   isHTMLElement,
   SKIP_SCROLL_INTO_VIEW_TAG,
-  $getNodeByKey,
 } from 'lexical';
 
 import {
@@ -46,6 +44,7 @@ import {createPortal} from 'react-dom';
 const styles = defineStyles('LexicalTableCellResizer', (theme: ThemeType) => ({
   resizer: {
     position: 'absolute',
+    zIndex: 10,
     touchAction: 'none',
     '@media (pointer: coarse)': {
       backgroundColor: theme.palette.lexicalEditor.tableCellResizerHover,
@@ -65,7 +64,23 @@ const MIN_ROW_HEIGHT = 33;
 const MIN_COLUMN_WIDTH = 92;
 const ACTIVE_RESIZER_COLOR = '#76b6ff';
 
-function TableCellResizer({editor}: {editor: LexicalEditor}): JSX.Element {
+function getRenderedColumnWidths(
+  tableMap: TableMapType,
+  editor: LexicalEditor,
+): number[] {
+  return tableMap[0].map((_, columnIndex) => {
+    const columnCells = tableMap.map((row) => row[columnIndex].cell);
+    const measuredCell =
+      columnCells.find((cell) => cell.getColSpan() === 1) ?? columnCells[0];
+    const cellElement = editor.getElementByKey(measuredCell.getKey());
+    if (!cellElement) {
+      throw new Error('TableCellResizer: Table cell element not found.');
+    }
+    return cellElement.offsetWidth / measuredCell.getColSpan();
+  });
+}
+
+function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorElem: HTMLElement}): JSX.Element {
   const classes = useStyles(styles);
   const targetRef = useRef<HTMLElement | null>(null);
   const resizerRef = useRef<HTMLDivElement | null>(null);
@@ -93,38 +108,16 @@ function TableCellResizer({editor}: {editor: LexicalEditor}): JSX.Element {
 
   useEffect(() => {
     const tableKeys = new Set<NodeKey>();
-    return mergeRegister(
-      editor.registerMutationListener(TableNode, (nodeMutations) => {
-        for (const [nodeKey, mutation] of nodeMutations) {
-          if (mutation === 'destroyed') {
-            tableKeys.delete(nodeKey);
-          } else {
-            tableKeys.add(nodeKey);
-          }
+    return editor.registerMutationListener(TableNode, (nodeMutations) => {
+      for (const [nodeKey, mutation] of nodeMutations) {
+        if (mutation === 'destroyed') {
+          tableKeys.delete(nodeKey);
+        } else {
+          tableKeys.add(nodeKey);
         }
-        setHasTable(tableKeys.size > 0);
-      }),
-      editor.registerUpdateListener(({dirtyElements, tags}) => {
-        if (tags.has('collaboration')) {
-          return;
-        }
-        editor.update(() => {
-          for (const key of dirtyElements.keys()) {
-            const tableNode = $getNodeByKey(key);
-            if ($isTableNode(tableNode)) {
-              if (tableNode.getColWidths()) {
-                continue;
-              }
-
-              const numColumns = tableNode.getColumnCount();
-              const columnWidth = MIN_COLUMN_WIDTH;
-
-              tableNode.setColWidths(Array(numColumns).fill(columnWidth));
-            }
-          }
-        });
-      }),
-    );
+      }
+      setHasTable(tableKeys.size > 0);
+    });
   }, [editor]);
 
   useEffect(() => {
@@ -320,17 +313,13 @@ function TableCellResizer({editor}: {editor: LexicalEditor}): JSX.Element {
             throw new Error('TableCellResizer: Table column not found.');
           }
 
-          const colWidths = tableNode.getColWidths();
-          if (!colWidths) {
-            return;
-          }
-          const width = colWidths[columnIndex];
-          if (width === undefined) {
-            return;
-          }
-          const newColWidths = [...colWidths];
-          const newWidth = Math.max(width + widthChange, MIN_COLUMN_WIDTH);
-          newColWidths[columnIndex] = newWidth;
+          const renderedColWidths = getRenderedColumnWidths(tableMap, editor);
+          const width = renderedColWidths[columnIndex];
+          const minWidth = Math.min(width, MIN_COLUMN_WIDTH);
+          const newWidth = Math.max(width + widthChange, minWidth);
+          const newColWidths = renderedColWidths.map((renderedWidth, index) =>
+            index === columnIndex ? newWidth : renderedWidth,
+          );
           tableNode.setColWidths(newColWidths);
         },
         {tag: SKIP_SCROLL_INTO_VIEW_TAG},
@@ -403,22 +392,23 @@ function TableCellResizer({editor}: {editor: LexicalEditor}): JSX.Element {
       const {height, width, top, left} =
         activeCell.elem.getBoundingClientRect();
       const zoom = calculateZoomLevel(activeCell.elem);
+      const anchorRect = anchorElem.getBoundingClientRect();
       const zoneWidth = 16; // Pixel width of the zone where you can drag the edge
       const styles: Record<string, CSSProperties> = {
         bottom: {
           backgroundColor: 'none',
           cursor: 'row-resize',
           height: `${zoneWidth}px`,
-          left: `${window.scrollX + left}px`,
-          top: `${window.scrollY + top + height - (zoneWidth / 2)}px`,
+          left: `${left - anchorRect.left}px`,
+          top: `${top - anchorRect.top + height - (zoneWidth / 2)}px`,
           width: `${width}px`,
         },
         right: {
           backgroundColor: 'none',
           cursor: 'col-resize',
           height: `${height}px`,
-          left: `${window.scrollX + left + width - (zoneWidth / 2)}px`,
-          top: `${window.scrollY + top}px`,
+          left: `${left - anchorRect.left + width - (zoneWidth / 2)}px`,
+          top: `${top - anchorRect.top}px`,
           width: `${zoneWidth}px`,
         },
       };
@@ -427,19 +417,13 @@ function TableCellResizer({editor}: {editor: LexicalEditor}): JSX.Element {
 
       if (draggingDirection && pointerCurrentPos && tableRect) {
         if (isHeightChanging(draggingDirection)) {
-          styles[draggingDirection].left = `${
-            window.scrollX + tableRect.left
-          }px`;
-          styles[draggingDirection].top = `${
-            window.scrollY + (pointerCurrentPos.y / zoom)
-          }px`;
+          styles[draggingDirection].left = `${tableRect.left - anchorRect.left}px`;
+          styles[draggingDirection].top = `${(pointerCurrentPos.y / zoom) - anchorRect.top}px`;
           styles[draggingDirection].height = '3px';
           styles[draggingDirection].width = `${tableRect.width}px`;
         } else {
-          styles[draggingDirection].top = `${window.scrollY + tableRect.top}px`;
-          styles[draggingDirection].left = `${
-            window.scrollX + (pointerCurrentPos.x / zoom)
-          }px`;
+          styles[draggingDirection].top = `${tableRect.top - anchorRect.top}px`;
+          styles[draggingDirection].left = `${(pointerCurrentPos.x / zoom) - anchorRect.left}px`;
           styles[draggingDirection].width = '3px';
           styles[draggingDirection].height = `${tableRect.height}px`;
         }
@@ -455,7 +439,7 @@ function TableCellResizer({editor}: {editor: LexicalEditor}): JSX.Element {
         }px, transparent ${highlightStart + highlightWidth}px)`;
         styles.right.mixBlendMode = 'unset';
         if (tableRect) {
-          styles.right.top = `${window.scrollY + tableRect.top}px`;
+          styles.right.top = `${tableRect.top - anchorRect.top}px`;
           styles.right.height = `${tableRect.height}px`;
         }
       }
@@ -469,7 +453,7 @@ function TableCellResizer({editor}: {editor: LexicalEditor}): JSX.Element {
       right: null,
       top: null,
     };
-  }, [activeCell, draggingDirection, hoveredDirection, pointerCurrentPos]);
+  }, [activeCell, anchorElem, draggingDirection, hoveredDirection, pointerCurrentPos]);
 
   const handlePointerEnter = useCallback(
     (
@@ -513,15 +497,19 @@ function TableCellResizer({editor}: {editor: LexicalEditor}): JSX.Element {
   );
 }
 
-export default function TableCellResizerPlugin(): null | ReactPortal {
+export default function TableCellResizerPlugin({
+  anchorElem,
+}: {
+  anchorElem: HTMLElement;
+}): null | ReactPortal {
   const [editor] = useLexicalComposerContext();
   const isEditable = useLexicalEditable();
 
   return useMemo(
     () =>
       isEditable
-        ? createPortal(<TableCellResizer editor={editor} />, document.body)
+        ? createPortal(<TableCellResizer editor={editor} anchorElem={anchorElem} />, anchorElem)
         : null,
-    [editor, isEditable],
+    [anchorElem, editor, isEditable],
   );
 }

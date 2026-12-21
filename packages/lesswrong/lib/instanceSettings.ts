@@ -417,7 +417,7 @@ export const timeDecayFactor = 1.15;
 export const frontpageScoreBonus: number = 0;
 export const curatedScoreBonus: number = 10;
 
-// EA Frontpage time decay algorithm settings
+// Dynamic frontpage time decay algorithm settings (frontpageTimeDecayExpr)
 export const defaultStartingAgeHours: number = 6;
 export const defaultDecayFactorSlowest: number = 0.5;
 export const defaultDecayFactorFastest: number = 1.2;

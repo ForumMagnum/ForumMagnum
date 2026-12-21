@@ -33,6 +33,7 @@ import { ULTRA_FEED_ACTIVE_TAB_COOKIE } from '../../lib/cookies/cookies';
 import { FeedType } from './ultraFeedTypes';
 import ErrorBoundary from '../common/ErrorBoundary';
 import UltraFeedErrorFallback from './UltraFeedErrorFallback';
+import { breakpoints } from '@/lib/breakpoints';
 
 const FEED_MIN_HEIGHT = 1500;
 
@@ -162,7 +163,7 @@ const styles = defineStyles("UltraFeed", (theme: ThemeType) => ({
   },
   composerButton: {
     display: 'none',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'flex',
       position: 'fixed',
       bottom: 18,

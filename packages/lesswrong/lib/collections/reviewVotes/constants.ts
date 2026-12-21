@@ -1,2 +1,4 @@
-
 export const TARGET_REVIEW_VOTING_NUM = 6;
+export const TARGET_NOMINATION_REVIEWS_NUM = 2;
+export const TARGET_REVIEWS_NUM = 3;
+export const HIGHLIGHTED_REVIEW_MIN_KARMA = 10;

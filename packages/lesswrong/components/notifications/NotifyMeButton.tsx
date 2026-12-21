@@ -11,6 +11,7 @@ import { MenuItem } from "../common/Menus";
 import EAButton from "../ea-forum/EAButton";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 // Note: We're changing 'subscribe' to refer to the frontpage bump of tags, this
 // component still talks about 'subscriptions', but we're moving to calling them
@@ -26,7 +27,7 @@ const styles = defineStyles('NotifyMeButton', (theme: ThemeType) => ({
   },
   icon: {},
   hideLabelOnMobile: {
-    [theme.breakpoints.down('sm')]: { //optimized for tag page
+    [breakpoints.down('sm')]: { //optimized for tag page
       display: "none"
     }
   },

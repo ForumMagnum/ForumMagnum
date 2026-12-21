@@ -14,12 +14,13 @@ import cloneDeep from 'lodash/cloneDeep';
 import isEqual from 'lodash/isEqual';
 import classNames from 'classnames';
 import { parseNumericInputAsZeroOrNumber, customNullishCoalesceProperties, processNumericFieldInput } from './ultraFeedSettingsUtils';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('AlterBonusesDialog', (theme: ThemeType) => ({
   dialogContent: {
     minWidth: 500,
     maxWidth: 700,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       minWidth: 'auto',
     },
   },

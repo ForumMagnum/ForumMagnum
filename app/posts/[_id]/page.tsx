@@ -1,5 +1,5 @@
 import React from "react";
-import PostsSingle from '@/components/posts/PostsSingle';
+import PostsSingleWithoutSlug from '@/components/posts/PostsSingleWithoutSlug';
 import { getPostPageMetadataFunction } from "@/server/pageMetadata/postPageMetadata";
 import RouteRoot from "@/components/layout/RouteRoot";
 import { assertRouteAttributes } from "@/lib/routeChecks/assertRouteAttributes";
@@ -19,6 +19,6 @@ export default async function Page({ params }: { params: Promise<{ _id: string }
   return <RouteRoot
     delayedStatusCode
   >
-    <PostsSingle _id={_id} />
+    <PostsSingleWithoutSlug _id={_id} />
   </RouteRoot>;
 }

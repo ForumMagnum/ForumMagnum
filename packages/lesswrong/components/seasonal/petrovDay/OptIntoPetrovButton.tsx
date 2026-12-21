@@ -11,6 +11,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PetrovDayActionInfoMultiQuery = gql(`
   query multiPetrovDayActionOptIntoPetrovButtonQuery($selector: PetrovDayActionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -48,11 +49,11 @@ const styles = defineStyles('OptIntoPetrovButton', (theme: ThemeType) => ({
     borderRadius: "120px",
     marginBottom: 50,
     boxShadow: `0 0 10px ${theme.palette.grey[300]}`,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       width: "calc(100% + 50px)",
       marginLeft: -25,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
       flexDirection: "column",
       textWrap: "balance"

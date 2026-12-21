@@ -6,6 +6,7 @@ import Loading from "../vulcan-core/Loading";
 import MessageItem from "./MessageItem";
 import { useCurrentUser } from '../common/withUser';
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const messageListFragmentMultiQuery = gql(`
   query multiMessageConversationPreviewQuery($selector: MessageSelector, $limit: Int, $enableTotal: Boolean) {
@@ -42,7 +43,7 @@ const styles = defineStyles("ConversationPreview", (theme: ThemeType) => ({
   root: {
     padding: 8,
     maxWidth: 700,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     },
   },

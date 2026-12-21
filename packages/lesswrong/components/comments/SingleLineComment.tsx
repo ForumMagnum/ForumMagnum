@@ -60,9 +60,6 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
     position: "relative",
     top: 5,
   },
-  shortformIcon: {
-    marginTop: 4,
-  },
   tagIcon: {
     display: 'flex',
     flexDirection: 'column',
@@ -146,6 +143,7 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
   },
   preview: {
     width: 400,
+    boxShadow: theme.palette.boxShadow.lwCard,
   },
   deemphasize: {
     opacity: 0.5
@@ -192,7 +190,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
           deempphasizeComment && classes.deemphasize
         )}
       >
-        {post && <div className={classes.shortformIcon}><CommentShortformIcon comment={comment} post={post} simple={true} /></div>}
+        {post && <CommentShortformIcon comment={comment} post={post} simple/>}
         {actuallyDisplayTagIcon && <div className={classes.tagIcon}>
           <CoreTagIcon tag={parentTag} />
         </div>}

@@ -70,6 +70,12 @@ export const SHOW_PODCAST_PLAYER_COOKIE = registerCookie({
   description: "Whether to show the podcast player on a posts pages",
 });
 
+export const NARRATION_PLAYBACK_RATE_COOKIE = registerCookie({
+  name: "narration_playback_rate",
+  type: "necessary",
+  description: "The playback speed chosen in the post narration player",
+});
+
 export const HIDE_MAP_COOKIE = registerCookie({name: `hideMapFromFrontpage`, type: "necessary", description: "Stores whether the user has hidden the map from the frontpage."});
 
 export const HIDE_COLLECTION_ITEM_PREFIX = 'hide_collection_item_';
@@ -138,6 +144,12 @@ export const RECOMBEE_SETTINGS_COOKIE = registerCookie({
   description: "Stores recombee settings for admins experimenting with latest posts"
 });
 
+export const POSTS_LIST_DEBUG_OPTIONS_COOKIE = registerCookie({
+  name: "posts_list_debug_options",
+  type: "necessary",
+  description: "Stores the ranking settings chosen in the scoring debug panel of the frontpage posts list, if any differ from the defaults",
+});
+
 export const NEW_POSTS_LIST_VIEW_TOGGLE_COOKIE = registerCookie({
   name: "new_posts_list_view_toggle",
   type: "necessary",
@@ -178,14 +190,6 @@ export const HIDE_EAG_BANNER_COOKIE = registerCookie({
   name: "hide_eag_banner",
   type: "necessary",
   description: "Don't show any EAG(x) banners",
-});
-
-export const NAV_MENU_FLAG_COOKIE_PREFIX = "nav_menu_flag_";
-registerCookie({
-  name: `${NAV_MENU_FLAG_COOKIE_PREFIX}[*]`,
-  matches: (name: string) => name.startsWith(NAV_MENU_FLAG_COOKIE_PREFIX),
-  type: "necessary",
-  description: "Whether or not to show particular flags in the main navigation menu",
 });
 
 export const SHOW_LLM_CHAT_COOKIE = registerCookie({
