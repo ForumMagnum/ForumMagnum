@@ -100,12 +100,12 @@ export function getSsrInjectedGraphqlLoaderScript() {
           const m = ensureStoreMap();
           for (const {firstKey, first, fields, rows} of tables) {
             m.set(firstKey, first);
-            for (const [key, ...values] of rows) {
+            for (const row of rows) {
               const obj = {...first};
               for (let i = 0; i < fields.length; i++) {
-                obj[fields[i]] = values[i];
+                obj[fields[i]] = row[i + 1];
               }
-              m.set(key, obj);
+              m.set(row[0], obj);
             }
           }
         }
