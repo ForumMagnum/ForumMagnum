@@ -12,6 +12,9 @@ import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("DropdownItem", (theme: ThemeType) => ({
   root: {
+    "&:hover": {
+      opacity: 1,
+    },
   },
   main: {
   },

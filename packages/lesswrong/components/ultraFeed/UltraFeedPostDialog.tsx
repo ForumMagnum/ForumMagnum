@@ -53,6 +53,8 @@ import { Helmet } from '@/components/layout/Helmet';
 import AnalyticsInViewTracker from "../common/AnalyticsInViewTracker";
 import AttributionInViewTracker from "../common/AttributionInViewTracker";
 import { commentIsHiddenPendingReview } from '../../lib/collections/comments/helpers';
+import { useFilteredCurrentUser } from '../common/withUser';
+import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { ItemsReadContextWrapper } from '../hooks/useRecordPostView';
 import Divider from '../common/Divider';
 import CommentOnPostWithReplies from '../comments/CommentOnPostWithReplies';
@@ -440,10 +442,11 @@ const CommentPermalinkSection = ({
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const currentUserIsAdminOrMod = useFilteredCurrentUser(userIsAdminOrMod);
   
   if (!targetComment) return null;
   
-  if (commentIsHiddenPendingReview(targetComment, forumType) && !targetComment.rejected) {
+  if (commentIsHiddenPendingReview(targetComment, forumType) && !targetComment.rejected && !currentUserIsAdminOrMod) {
     return (
       <>
         <div className={classes.permalinkLabel}>
@@ -541,8 +544,7 @@ const UltraFeedPostDialog = ({
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const { captureEvent } = useTracking();
-  const location = useSubscribedLocation();
-  const { query } = location;
+  const answersSorting = useSubscribedLocation(({ query }) => query.answersSorting);
   
   const scrollableContentRef = useRef<HTMLDivElement>(null);
   const dialogInnerRef = useRef<HTMLDivElement>(null);
@@ -598,7 +600,7 @@ const UltraFeedPostDialog = ({
   const loadingMoreComments = networkStatus === NetworkStatus.fetchMore;
   
   // Answers query for questions
-  const sortBy: CommentSortingMode = (query.answersSorting as CommentSortingMode) || "top";
+  const sortBy: CommentSortingMode = (answersSorting as CommentSortingMode) || "top";
   const { data: dataAnswers, loading: isAnswersLoading, refetch: refetchAnswers } = useQuery(COMMENTS_LIST_MULTI_QUERY, {
     variables: {
       selector: { answersAndReplies: { postId: displayPost._id, sortBy } },

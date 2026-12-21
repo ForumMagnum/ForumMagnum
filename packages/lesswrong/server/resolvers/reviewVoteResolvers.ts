@@ -2,7 +2,7 @@ import { ACCESS_FILTERED, accessFilterSingle } from '../../lib/utils/schemaUtils
 import { Posts } from '../../server/collections/posts/collection'
 import { ReviewVotes } from '../../server/collections/reviewVotes/collection'
 import type { GivingSeasonHeart } from "../../components/review/ReviewVotingCanvas";
-import { REVIEW_YEAR, reviewElectionName } from '../../lib/reviewUtils';
+import { isValidQualitativeScore, REVIEW_YEAR, reviewElectionName } from '../../lib/reviewUtils';
 import { TARGET_REVIEW_VOTING_NUM } from '@/lib/collections/reviewVotes/constants';
 import gql from 'graphql-tag';
 import { createReviewVote, updateReviewVote } from '../collections/reviewVotes/mutations';
@@ -50,6 +50,9 @@ export const reviewVoteGraphQLMutations = {
     const { currentUser } = context;
     if (!currentUser) throw new Error("You must be logged in to submit a review vote");
     if (!postId) throw new Error("Missing argument: postId");
+    if (qualitativeScore !== undefined && qualitativeScore !== null && !isValidQualitativeScore(qualitativeScore)) {
+      throw new Error("Invalid qualitativeScore");
+    }
     
     const post = await Posts.findOne({_id: postId});
     if (!await accessFilterSingle(currentUser, 'Posts', post, context))

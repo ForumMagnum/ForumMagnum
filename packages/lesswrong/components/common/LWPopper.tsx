@@ -58,6 +58,7 @@ const LWPopper = ({
   overflowPadding,
   preventOverflowOnBothAxes,
   matchAnchorWidth,
+  roundOffsets = true,
   flip,
   open,
   anchorEl,
@@ -75,6 +76,12 @@ const LWPopper = ({
   preventOverflowOnBothAxes?: boolean,
   /** Make the popper exactly as wide as its anchor. */
   matchAnchorWidth?: boolean,
+  /**
+   * Whether the popper's position is rounded to whole device pixels. Turn off
+   * for content that has to line up exactly with an anchor that may be at a
+   * fractional position.
+   */
+  roundOffsets?: boolean,
   flip?: boolean,
   open: boolean,
   placement?: PopperPlacementType,
@@ -117,6 +124,7 @@ const LWPopper = ({
           // Bottom/right offsets drift when the containing block changes size,
           // such as while a settings panel expands. Keep coordinates relative to top/left.
           adaptive: false,
+          roundOffsets,
         },
       },
       ...(distance>0 ? [{

@@ -5,7 +5,7 @@ import { getAnthropicClientOrThrow } from "@/server/languageModels/anthropicClie
 import { createAdminContext } from "../../vulcan-lib/createContexts";
 import { createSpotlight as createSpotlightMutator } from "@/server/collections/spotlights/mutations";
 import { ReviewWinnerTopPostsPage } from "@/lib/collections/reviewWinners/fragments";
-import { PostsWithNavigation } from "@/lib/collections/posts/fragments";
+import { PostsPage } from "@/lib/collections/posts/fragments";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import type { MessageParam } from "@anthropic-ai/sdk/resources/messages.mjs";
 import { createClient } from "@/server/vulcan-lib/apollo-ssr/apolloClient";
@@ -22,7 +22,7 @@ async function queryClaudeJailbreak(prompt: MessageParam[], maxTokens: number) {
   })
 }
 
-function createSpotlight (post: PostsWithNavigation, reviewWinner: PostsTopItemInfo|undefined, summary: string) {
+function createSpotlight (post: PostsPage, reviewWinner: PostsTopItemInfo|undefined, summary: string) {
   const context = createAdminContext();
   const postYear = new Date(post.postedAt).getFullYear()
   const cloudinaryImageUrl = reviewWinner?.reviewWinner?.reviewWinnerArt?.splashArtImageUrl
@@ -43,7 +43,7 @@ function createSpotlight (post: PostsWithNavigation, reviewWinner: PostsTopItemI
   }, context));
 }
 
-async function getPromptInfo(): Promise<{posts: PostsWithNavigation[], spotlights: DbSpotlight[]}> {
+async function getPromptInfo(): Promise<{posts: PostsPage[], spotlights: DbSpotlight[]}> {
   const reviewWinners = await fetchFragment({
     context: computeContextFromUser({ user: createAdminContext().currentUser, isSSR: false, forumType: "LessWrong" }),
     collectionName: "ReviewWinners",
@@ -57,7 +57,7 @@ async function getPromptInfo(): Promise<{posts: PostsWithNavigation[], spotlight
   const posts = await fetchFragment({
     context: computeContextFromUser({ user: null, isSSR: false, forumType: "LessWrong" }),
     collectionName: "Posts",
-    fragmentDoc: PostsWithNavigation,
+    fragmentDoc: PostsPage,
     currentUser: null,
     selector: { _id: { $in: postIds } },
     skipFiltering: true,
@@ -68,7 +68,7 @@ async function getPromptInfo(): Promise<{posts: PostsWithNavigation[], spotlight
 }
 
 // get the posts that have spotlights, sorted by post length, and filter out the ones that are too short
-const getPostsForPrompt = ({posts, spotlights}: {posts: PostsWithNavigation[], spotlights: DbSpotlight[], log?: boolean}) => {
+const getPostsForPrompt = ({posts, spotlights}: {posts: PostsPage[], spotlights: DbSpotlight[], log?: boolean}) => {
   const postsWithSpotlights = posts.filter(post => spotlights.find(spotlight => spotlight.documentId === post._id))
   const postsWithSpotlightsSortedByPostLength = postsWithSpotlights.sort((a, b) => {
     return (a?.contents?.html?.length ?? 0) - (b?.contents?.html?.length ?? 0)
@@ -76,7 +76,7 @@ const getPostsForPrompt = ({posts, spotlights}: {posts: PostsWithNavigation[], s
   return postsWithSpotlightsSortedByPostLength.filter((post) => (post?.contents?.html?.length ?? 0) > 2000).slice(0, 15)
 }
 
-const getJailbreakPromptBase = async ({posts, spotlights, summary_prompt_name}: {posts: PostsWithNavigation[], spotlights: DbSpotlight[], summary_prompt_name: string}) => {
+const getJailbreakPromptBase = async ({posts, spotlights, summary_prompt_name}: {posts: PostsPage[], spotlights: DbSpotlight[], summary_prompt_name: string}) => {
   const prompt: MessageParam[] = []
   const context = createAdminContext();
   for (const [i, post] of posts.entries()) {
@@ -107,7 +107,7 @@ const getJailbreakPromptBase = async ({posts, spotlights, summary_prompt_name}: 
   return prompt
 }
 
-const getSpotlightPrompt = ({post, summary_prompt_name}: {post: PostsWithNavigation, summary_prompt_name: string}): MessageParam[] => {
+const getSpotlightPrompt = ({post, summary_prompt_name}: {post: PostsPage, summary_prompt_name: string}): MessageParam[] => {
   return [{
     role: "user",
     content: [{

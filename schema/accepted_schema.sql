@@ -1289,6 +1289,18 @@ CREATE INDEX IF NOT EXISTS "idx_MultiDocuments_slug" ON "MultiDocuments" USING b
 -- Index "idx_MultiDocuments_oldSlugs"
 CREATE INDEX IF NOT EXISTS "idx_MultiDocuments_oldSlugs" ON "MultiDocuments" USING gin ("oldSlugs");
 
+-- Table "NarrationEpisodeChapters"
+CREATE TABLE "NarrationEpisodeChapters" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "narrationEpisodeId" VARCHAR(27) NOT NULL,
+  "startMs" INTEGER NOT NULL,
+  "title" TEXT NOT NULL
+);
+
+-- Index "idx_NarrationEpisodeChapters_narrationEpisodeId_startMs"
+CREATE INDEX IF NOT EXISTS "idx_NarrationEpisodeChapters_narrationEpisodeId_startMs" ON "NarrationEpisodeChapters" USING btree ("narrationEpisodeId", "startMs");
+
 -- Table "NarrationEpisodeLegacyGuids"
 CREATE TABLE "NarrationEpisodeLegacyGuids" (
   _id VARCHAR(27) PRIMARY KEY,
@@ -2845,7 +2857,6 @@ CREATE TABLE "Revisions" (
   "commitMessage" TEXT,
   "userId" VARCHAR(27),
   "draft" BOOL,
-  "originalContents" JSONB,
   "originalContentsId" VARCHAR(27),
   "html" TEXT,
   "wordCount" DOUBLE PRECISION NOT NULL,

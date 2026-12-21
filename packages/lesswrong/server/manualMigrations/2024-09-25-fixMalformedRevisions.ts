@@ -42,9 +42,7 @@ export default registerMigration({
         SELECT
             r2.version,
             r2."editedAt",
-            r2.draft,
-            r2.html,
-            r."originalContents"
+            r2.draft
         FROM "Revisions" r2
         WHERE r2."documentId" = p._id
         AND r2."fieldName" = 'contents'

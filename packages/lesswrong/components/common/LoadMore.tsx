@@ -6,44 +6,28 @@ import { LoadMoreCallback } from '../hooks/useQueryWithLoadMore';
 import { useIsFirstRender } from "../hooks/useFirstRender";
 import Loading from "../vulcan-core/Loading";
 import type { WrappedFetchMore } from '../hooks/useQueryWithLoadMore';
-import { defineStyles, useStyles } from '../hooks/useStyles';
+import { useForumType } from '../hooks/useForumType';
 
-const styles = defineStyles("LoadMore", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    color: `light-dark(${theme.palette.lwTertiary.main},${theme.palette.text.bannerAdOverlay})`,
-    display: "inline-block",
-    minHeight: 20,
-    ...(theme.isAF && {
-      fontWeight: 500,
-    }),
-  },
-  afterPostsListMarginTop: {
-    marginTop: 6,
-  },
-  loading: {
-    minHeight: 20,
-  },
-  disabled: {
-    color: theme.palette.grey[400],
-    cursor: 'default',
-    '&:hover': {
-      opacity: 1
-    }
-  },
-  sectionFooterStyles: {
-    // This is an artifact of how SectionFooter is currently implemented, which should probably change.
-    flexGrow: 1,
-    textAlign: "left !important",
-    marginLeft: "0 !important", // for loading spinner
-    '&:after': {
-      content: "'' !important",
-      marginLeft: "0 !important",
-      marginRight: "0 !important",
-    }
-  }
-}), {stylePriority: -1})
+// This is an artifact of how SectionFooter is currently implemented, which
+// should probably change. (The left margin is for the loading spinner.)
+const SECTION_FOOTER_CLASSES = "grow text-left! ml-0! after:content-['']! after:mx-0!";
+
+function getLoadMoreLinkClassName({ isAF, disabled, sectionFooterStyles, afterPostsListMarginTop, className }: {
+  isAF: boolean,
+  disabled?: boolean,
+  sectionFooterStyles?: boolean,
+  afterPostsListMarginTop?: boolean,
+  className?: string|null,
+}) {
+  return classNames(
+    "inline-block min-h-5 font-sans text-body2",
+    isAF ? "font-medium lining-nums" : "font-normal",
+    disabled ? "cursor-default text-grey-400 hover:opacity-100" : "text-lw-tertiary-main dark:text-banner-ad-overlay",
+    className,
+    sectionFooterStyles && SECTION_FOOTER_CLASSES,
+    afterPostsListMarginTop && "mt-1.5",
+  );
+}
 
 /**
  * Load More button. The simplest way to use this is to take `loadMoreProps`
@@ -88,7 +72,7 @@ const LoadMore = ({
   afterPostsListMarginTop?: boolean,
   message?: string,
 }) => {
-  const classes = useStyles(styles);
+  const { isAF } = useForumType();
   const { captureEvent } = useTracking()
 
   // Don't show the loading animation on the initial render
@@ -102,18 +86,14 @@ const LoadMore = ({
   const handlePreload = () => preload?.();
 
   if (!hideLoading && (loading || (networkStatus && queryIsUpdating(networkStatus)))) {
-    return <Loading className={classNames(classes.loading, loadingClassName, {[classes.sectionFooterStyles]: sectionFooterStyles})} />
+    return <Loading className={classNames("min-h-5", loadingClassName, sectionFooterStyles && SECTION_FOOTER_CLASSES)} />
   }
 
   if (hidden) return null;
 
   return (
     <a
-      className={classNames(classes.root, className, {
-        [classes.disabled]: disabled,
-        [classes.sectionFooterStyles]: sectionFooterStyles,
-        [classes.afterPostsListMarginTop]: afterPostsListMarginTop,
-      })}
+      className={getLoadMoreLinkClassName({ isAF, disabled, sectionFooterStyles, afterPostsListMarginTop, className })}
       href="#"
       onClick={handleClickLoadMore}
       onMouseEnter={handlePreload}
@@ -128,8 +108,8 @@ export const LoadMorePlaceholder = ({sectionFooterStyles, className}: {
   sectionFooterStyles?: boolean,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
-  return <a className={classNames(classes.root, className, sectionFooterStyles && classes.sectionFooterStyles)} href="#">
+  const { isAF } = useForumType();
+  return <a className={getLoadMoreLinkClassName({ isAF, sectionFooterStyles, className })} href="#">
     Load More
   </a>
 }

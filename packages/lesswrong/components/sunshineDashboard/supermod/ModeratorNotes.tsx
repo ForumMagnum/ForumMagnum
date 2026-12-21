@@ -20,6 +20,7 @@ const styles = defineStyles('ModeratorNotes', (theme: ThemeType) => ({
     gap: 4,
     maxWidth: 400,
     width: '100%',
+    flex: '1 0 auto',
   },
   composer: {
     border: theme.palette.border.faint,
@@ -34,13 +35,24 @@ const styles = defineStyles('ModeratorNotes', (theme: ThemeType) => ({
   submitButton: {
     alignSelf: 'flex-end',
   },
+  // Fills the column's spare height. When there is none, it shrinks to the smaller of its contents and
+  // its 150px `height`: that is a flex item's automatic minimum size, which a scroll container (the inner
+  // grid) wouldn't have.
+  entriesContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    height: 150,
+    flex: '1 0 0',
+  },
   entries: {
+    flex: '1 1 auto',
+    minHeight: 0,
     display: 'grid',
     gridTemplateColumns: '1fr minmax(0, max-content) minmax(0, max-content)',
     alignItems: 'baseline',
     columnGap: 8,
     rowGap: 8,
-    maxHeight: 150,
+    alignContent: 'start',
     overflowY: 'auto',
     ...prettyScrollbars(theme),
   },
@@ -76,7 +88,11 @@ const ModeratorNotes = ({
 }) => {
   const classes = useStyles(styles);
   const now = useCurrentTime();
-  const [draft, setDraft] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const draft = drafts[user._id] ?? '';
+  const setDraft = useCallback((text: string) => {
+    setDrafts(previous => ({ ...previous, [user._id]: text }));
+  }, [user._id]);
 
   const addModeratorNote = useAddModeratorNote();
 
@@ -93,7 +109,7 @@ const ModeratorNotes = ({
         dispatch({ type: 'UPDATE_USER', userId: user._id, fields: { sunshineNotes: updatedUser.sunshineNotes } });
       }
     });
-  }, [draft, currentUser.displayName, user._id, user.sunshineNotes, dispatch, addModeratorNote]);
+  }, [draft, setDraft, currentUser.displayName, user._id, user.sunshineNotes, dispatch, addModeratorNote]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     // A bare Escape blurs the composer, rather than closing the whole detail view and losing the draft
@@ -120,17 +136,19 @@ const ModeratorNotes = ({
       <div className={classes.submitButton}>
         <ComposerSubmitButton label="Add note" disabled={!draft.trim()} onClick={addNote} />
       </div>
-      {entries.length > 0 && <div className={classes.entries}>
-        {entries.map((entry, index) => (
-          <React.Fragment key={index}>
-            <div className={classes.entryBody}>{entry.body}</div>
-            <div className={classes.entryAuthor}>{entry.author}</div>
-            {/* Entries with no recognizable date still need to occupy the column, to keep the grid aligned */}
-            <div className={classes.entryDate}>
-              {entry.date ? <FormatDate date={entry.date} /> : entry.timestamp}
-            </div>
-          </React.Fragment>
-        ))}
+      {entries.length > 0 && <div className={classes.entriesContainer}>
+        <div className={classes.entries}>
+          {entries.map((entry, index) => (
+            <React.Fragment key={index}>
+              <div className={classes.entryBody}>{entry.body}</div>
+              <div className={classes.entryAuthor}>{entry.author}</div>
+              {/* Entries with no recognizable date still need to occupy the column, to keep the grid aligned */}
+              <div className={classes.entryDate}>
+                {entry.date ? <FormatDate date={entry.date} /> : entry.timestamp}
+              </div>
+            </React.Fragment>
+          ))}
+        </div>
       </div>}
     </div>
   );

@@ -3,6 +3,7 @@ import uniqBy from "lodash/uniqBy";
 import type { Response } from "undici";
 import { z } from "zod";
 import { cloudinaryCloudName } from "@/lib/instanceSettings";
+import { captureException } from "@/lib/sentryWrapper";
 import { executePromiseQueue } from "@/lib/utils/asyncUtils";
 import NarrationImageDescriptions from "@/server/collections/narrationImageDescriptions/collection";
 import { isImageHostExemptFromMirroring } from "@/server/scripts/convertImagesToCloudinary";
@@ -169,26 +170,47 @@ async function downloadImage(imageUrl: string): Promise<DownloadedImage|null> {
 }
 
 /**
+ * An image, or null if there's none to describe: it doesn't exist, or it
+ * can't be fetched, because the server refuses it or doesn't answer, or what
+ * it sends is too big or isn't a kind of image that the model takes. A
+ * failure to fetch one is reported, since it may be our doing.
+ */
+async function downloadImageIfPossible(imageUrl: string): Promise<DownloadedImage|null> {
+  try {
+    return await downloadImage(imageUrl);
+  } catch (error) {
+    captureException(error);
+    return null;
+  }
+}
+
+/**
  * The reply is plain text rather than JSON because a description is one long
  * string, and when the model wrote that as the last value in a JSON object,
  * about one description in thirty ended with a stray quote mark or brace.
+ *
+ * Null if the reply isn't a description. The empty reply of a request that
+ * the API refused is one that isn't.
  */
-function parseDescriptionReply(reply: string, imageUrl: string): ImageDescription {
+function parseDescriptionReply(reply: string): ImageDescription|null {
   const [firstLine, ...readingLines] = reply.trim().split("\n");
   const kind = imageKindSchema.safeParse(firstLine.trim());
-  if (!kind.success) {
-    throw new Error(`The description of image ${imageUrl} doesn't start with a kind of image: ${reply.slice(0, 500)}`);
-  }
-  return { kind: kind.data, reading: readingLines.join("\n").trim() };
+  return kind.success ? { kind: kind.data, reading: readingLines.join("\n").trim() } : null;
 }
 
-async function describeAndStoreImage(image: ImageToDescribe, postTitle: string): Promise<string> {
+/**
+ * Asks the model to describe an image. Null if it doesn't: it refuses, or
+ * what it writes isn't in the form that it was asked for. That's reported
+ * here, and what to do about it is left to the caller.
+ *
+ * If the request itself fails (the service is down, or we've sent it too many
+ * requests), this throws, which fails the script that the description is for.
+ * The script is built when it's next asked for. Going without the description
+ * instead would leave a script without its images for good, whenever the
+ * service was having trouble as it was built.
+ */
+async function requestDescription(downloadedImage: DownloadedImage, image: ImageToDescribe, postTitle: string): Promise<ImageDescription|null> {
   const { imageUrl, altText, precedingText, followingText } = image;
-  const downloadedImage = await downloadImage(imageUrl);
-  if (!downloadedImage) {
-    return "";
-  }
-
   const result = await generateText({
     model: NARRATION_READING_MODEL,
     system: IMAGE_DESCRIPTION_SYSTEM_PROMPT,
@@ -201,8 +223,37 @@ async function describeAndStoreImage(image: ImageToDescribe, postTitle: string):
     }],
     maxOutputTokens: 4000,
   });
-  const { kind, reading } = parseDescriptionReply(result.text, imageUrl);
+  const description = parseDescriptionReply(result.text);
+  if (!description) {
+    captureException(new Error(`The model gave no description of image ${imageUrl}. It finished with "${result.finishReason}", having written: ${result.text.slice(0, 500)}`));
+  }
+  return description;
+}
 
+/**
+ * Writes an image's description and stores it. Returns the description's
+ * reading, which is empty for an image that goes undescribed: one that can't
+ * be fetched, or that the model won't describe. A post is narrated without an
+ * image like that, rather than not narrated at all.
+ *
+ * What the model won't describe can be the text that's sent along with an
+ * image, rather than the image: the API has refused a harmless photograph
+ * because the caption after it was a string of base64. So an image that gets
+ * no description is tried once more without the text around it.
+ */
+async function describeAndStoreImage(image: ImageToDescribe, postTitle: string): Promise<string> {
+  const { imageUrl } = image;
+  const downloadedImage = await downloadImageIfPossible(imageUrl);
+  if (!downloadedImage) {
+    return "";
+  }
+  const description = await requestDescription(downloadedImage, image, postTitle)
+    ?? await requestDescription(downloadedImage, { ...image, precedingText: "", followingText: "" }, postTitle);
+  if (!description) {
+    return "";
+  }
+
+  const { kind, reading } = description;
   // An upsert, because the same image can be described by two requests at once
   await NarrationImageDescriptions.rawUpdateOne(
     { imageUrl, promptVersion: IMAGE_DESCRIPTION_PROMPT_VERSION },
@@ -215,8 +266,9 @@ async function describeAndStoreImage(image: ImageToDescribe, postTitle: string):
 /**
  * Gets what a narrator should say for each of the images in a post, writing
  * descriptions for the ones that haven't been described before. A reading is
- * empty if the image shouldn't be narrated: because it's decorative, because
- * it doesn't exist, or because it doesn't have its permanent URL yet.
+ * empty if the image isn't narrated: because it's decorative, because it
+ * doesn't have its permanent URL yet, or because it couldn't be described
+ * (see describeAndStoreImage).
  */
 export async function describeImages(images: ImageToDescribe[], postTitle: string): Promise<string[]> {
   const describableImages = uniqBy(images.filter(image => hasPermanentUrl(image.imageUrl)), image => image.imageUrl);

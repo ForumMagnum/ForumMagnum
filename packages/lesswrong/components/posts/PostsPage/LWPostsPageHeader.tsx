@@ -83,6 +83,26 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
       display: "none"
     }
   },
+  desktopLinkpost: {
+    [breakpoints.down('xs')]: {
+      display: 'none',
+    },
+  },
+  rootWithMobileLinkpost: {
+    [breakpoints.down('xs')]: {
+      marginBottom: 20,
+    },
+  },
+  mobileLinkpost: {
+    marginTop: 32,
+    ...theme.typography.postStyle,
+    fontSize: 16,
+    fontStyle: 'italic',
+    color: theme.palette.text.dim3,
+    [breakpoints.up('sm')]: {
+      display: 'none',
+    },
+  },
   topRight: {
     position: 'absolute',
     right: 8, 
@@ -153,7 +173,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
       display: 'none'
     }
   },
-  date: {
+  metadataItem: {
     marginTop: 8,
     marginBottom: 8
   },
@@ -250,8 +270,9 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
 
 /// LWPostsPageHeader: The metadata block at the top of a post page, with
 /// title, author, voting, an actions menu, etc.
-const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audioTogglePeekHandlers, narrationPlayer, dialogueResponses, answerCount, annualReviewMarketInfo, showSplashPageHeader}: {
+const LWPostsPageHeader = ({post, karma, showEmbeddedPlayer, toggleEmbeddedPlayer, audioTogglePeekHandlers, narrationPlayer, dialogueResponses, answerCount, annualReviewMarketInfo, showSplashPageHeader}: {
   post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
+  karma: number,
   showEmbeddedPlayer?: boolean,
   toggleEmbeddedPlayer?: () => void,
   /** Given if the pointer being over the audio button shows the narration player */
@@ -285,19 +306,16 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
   // us as a draft, display a notice and a link to the collaborative editor.
 
   const { isLinkpost, linkpostDomain } = detectLinkpost(post, feedLinkDomain);
-  const linkpostTooltip = <div>View the original at:<br/>{post.url}</div>;
   const shouldShowLinkpostText = isLinkpost && linkpostDomain && (post.contents?.wordCount ?? 0) >= BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD;
-  const linkpostNode = shouldShowLinkpostText ? <LWTooltip title={linkpostTooltip}>
-    <a href={postGetLink(post)} target={postGetLinkTarget(post)}>
-      Linkpost for {linkpostDomain}
-    </a>
-  </LWTooltip> : null;
+  const linkpostLink = <a href={postGetLink(post)} target={postGetLinkTarget(post)}>
+    Linkpost for {linkpostDomain}
+  </a>;
 
   const splashPageTitleClass = post.title.length > 60 ? classes.splashPageTitleLong : classes.splashPageTitle;
 
   const reviewYear = 'reviewWinner' in post && post.reviewWinner?.reviewYear;
 
-  return <div className={classNames(classes.root, {[classes.eventHeader]: post.isEvent, [classes.rootWithAudioPlayer]: !!showEmbeddedPlayer && !hasNarrationPlayer}, {[classes.rootWithSplashPageHeader]: showSplashPageHeader})}>
+  return <div className={classNames(classes.root, {[classes.eventHeader]: post.isEvent, [classes.rootWithAudioPlayer]: !!showEmbeddedPlayer && !hasNarrationPlayer}, {[classes.rootWithSplashPageHeader]: showSplashPageHeader, [classes.rootWithMobileLinkpost]: shouldShowLinkpostText})}>
     {post.group && <PostsGroupDetails post={post} documentId={post.group._id} />}
     <AnalyticsContext pageSectionContext="topSequenceNavigation">
       {('sequence' in post) && !!post.sequence && <div className={classes.sequenceNav}>
@@ -325,16 +343,19 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
             <PostsAuthors post={post} />
           </div>
           {crosspostNode}
-          {!post.isEvent && <div className={classes.date}>
+          {!post.isEvent && <div className={classes.metadataItem}>
             <PostsPageDate post={post} hasMajorRevision={hasMajorRevision} />
           </div>}
+          {karma < 0 && <div className={classes.metadataItem}>{karma} karma</div>}
           {rssFeedSource && rssFeedSource.user &&
             <LWTooltip title={`Crossposted from ${feedLinkDomain}`} className={classes.feedName}>
               <a href={feedLink}>{rssFeedSource.nickname}</a>
             </LWTooltip>
           }
           <AlignmentCrosspostLink post={post} />
-          {linkpostNode}
+          {shouldShowLinkpostText && <LWTooltip title={<div>View the original at:<br/>{post.url}</div>} className={classes.desktopLinkpost}>
+            {linkpostLink}
+          </LWTooltip>}
           {post.isEvent && <GroupLinks document={post} noMargin />}
           <AddToCalendarButton post={post} label="Add to calendar" hideTooltip />
           <div className={classes.mobileButtons}>
@@ -359,6 +380,9 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
     <SuspenseWrapper name="ReviewPillContainer">
       <ReviewPillContainer postId={post._id} />
     </SuspenseWrapper>
+    {shouldShowLinkpostText && <div className={classes.mobileLinkpost}>
+      {linkpostLink}
+    </div>}
   </div>
 }
 

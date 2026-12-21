@@ -33,32 +33,13 @@ export function usePostReviewActions(
   const [updatePost] = useMutation(PostsListUpdateMutation);
   const [createModeratorAction] = useMutation(ModeratorActionsCreateMutation);
 
-  const markAsPersonal = useCallback(async () => {
+  const setFrontpage = useCallback(async (frontpageDate: Date | null) => {
     if (!post || !currentUser) return;
     dispatch({ type: 'REMOVE_POST', postId: post._id });
     await updatePost({
       variables: {
         selector: { _id: post._id },
-        data: {
-          frontpageDate: null,
-          reviewedByUserId: currentUser._id,
-          authorIsUnreviewed: false,
-        },
-      },
-    });
-  }, [post, currentUser, updatePost, dispatch]);
-
-  const markAsFrontpage = useCallback(async () => {
-    if (!post || !currentUser) return;
-    dispatch({ type: 'REMOVE_POST', postId: post._id });
-    await updatePost({
-      variables: {
-        selector: { _id: post._id },
-        data: {
-          frontpageDate: new Date(),
-          reviewedByUserId: currentUser._id,
-          authorIsUnreviewed: false,
-        },
+        data: { frontpageDate, reviewedByUserId: currentUser._id, authorIsUnreviewed: false },
       },
     });
   }, [post, currentUser, updatePost, dispatch]);
@@ -79,14 +60,12 @@ export function usePostReviewActions(
     }
   }, [post, updatePost, dispatch]);
 
-  const flagUser = useCallback(async () => {
-    if (!post) return;
-    const lastManualUserFlag = post.user?.moderatorActions?.find(
-      action => action.type === MANUAL_FLAG_ALERT
-    );
-    const isUserAlreadyFlagged = post.user?.needsReview || lastManualUserFlag?.active;
+  const user = post?.user;
+  const lastManualFlag = user?.moderatorActions?.find(action => action.type === MANUAL_FLAG_ALERT);
+  const isUserAlreadyFlagged = !!(user?.needsReview || lastManualFlag?.active);
 
-    if (isUserAlreadyFlagged) return;
+  const flagUser = useCallback(async () => {
+    if (!post || isUserAlreadyFlagged) return;
 
     if (post.user) {
       dispatch({
@@ -109,11 +88,12 @@ export function usePostReviewActions(
         },
       },
     });
-  }, [post, createModeratorAction, dispatch]);
+  }, [post, isUserAlreadyFlagged, createModeratorAction, dispatch]);
 
   return {
-    markAsPersonal,
-    markAsFrontpage,
+    markAsPersonal: () => setFrontpage(null),
+    markAsFrontpage: () => setFrontpage(new Date()),
+    isUserAlreadyFlagged,
     moveToDraft,
     flagUser,
   };

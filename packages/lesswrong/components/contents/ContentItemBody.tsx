@@ -264,6 +264,7 @@ function renderLeafPart(text: string, part: LeafPart, key: number, classes: Just
       const whitespace = text.slice(part.start, part.end).replace(/[\t\n\r\f]/g, " ");
       return <span key={key} className={classNames(classes.lineBreak, part.hyphen && classes.hyphen)}>
         {whitespace && <span className={classes.lineBreakSpace}>{whitespace}</span>}
+        {part.fill !== null && renderLineFill(part.fill)}
       </span>;
     }
   }
@@ -342,9 +343,9 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
   
   useEffect(() => {
     if (bodyRef.current) {
-      onContentReady?.(bodyRef.current);
+      return onContentReady?.(bodyRef.current);
     }
-  }, [onContentReady]);
+  }, [html, onContentReady]);
 
   // Put the TeX source of rendered equations into copied plaintext
   useEffect(() => {

@@ -676,7 +676,7 @@ type FrontpagePostScoreBreakdown {
 }
 
 extend type Query {
-  FrontpagePostScoreBreakdown(postId: String!, filterSettings: JSON!, activityFactorOverride: Float): FrontpagePostScoreBreakdown
+  FrontpagePostScoreBreakdown(postId: String!, filterSettings: JSON!, scoringOverrides: JSON): FrontpagePostScoreBreakdown
 }
 
 type PetrovDay2024CheckNumberOfIncomingData {
@@ -4808,6 +4808,7 @@ type Post {
   linkSharingKeyUsedBy: [String!]
   commentSortOrder: String
   hideAuthor: Boolean!
+  pageContent(version: String): PostPageContent
   tableOfContents: JSON
   tableOfContentsRevision(version: String): JSON
   sideComments: JSON
@@ -4859,6 +4860,13 @@ type Post {
   afExtendedScore: JSON
   afVoteCount: Float
   frontpageClassification: FrontpageClassification
+}
+
+type PostPageContent {
+  html: String!
+  sections: JSON!
+  commentsByBlock: JSON
+  highKarmaCommentsByBlock: JSON
 }
 
 type FrontpageClassification {
@@ -4958,7 +4966,6 @@ input PostsMagicInput {
   meta: Boolean
   forum: Boolean
   limit: Int
-  algoActivityFactor: Float
 }
 
 input PostsTopInput {

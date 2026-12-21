@@ -1,7 +1,6 @@
 import React from 'react';
 import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
-import LWTooltip from "./LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -38,13 +37,11 @@ const styles = defineStyles("LinkCard", (theme: ThemeType) => ({
 // described in https://www.sarasoueidan.com/blog/nested-links/, we make the
 // card background and card contents siblings rather than nested, then use
 // z-index to control which is clickable.
-const LinkCard = ({children, to, tooltip, className, onClick, clickable}: {
+const LinkCard = ({children, to, className, onClick}: {
   children?: React.ReactNode,
   to: string,
-  tooltip?: any,
   className?: string,
   onClick?: any,
-  clickable?: boolean
 }) => {
   const classes = useStyles(styles);
   const card = (
@@ -56,15 +53,9 @@ const LinkCard = ({children, to, tooltip, className, onClick, clickable}: {
     </div>
   );
   
-  if (tooltip) {
-    return <LWTooltip className={classNames(className, classes.root)} title={tooltip} placement="bottom-start" tooltip={false} inlineBlock={false} clickable={clickable} flip={false}>
-      {card}
-    </LWTooltip>;
-  } else {
-    return <div className={classNames(className, classes.root)}>
-      {card}
-      </div>
-  }
+  return <div className={classNames(className, classes.root)}>
+    {card}
+  </div>
 }
 
 

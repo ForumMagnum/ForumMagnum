@@ -815,6 +815,16 @@ interface DbMultiDocument extends DbObject {
   voteCount: number
 }
 
+type NarrationEpisodeChaptersCollection = PgCollection<"NarrationEpisodeChapters">;
+
+interface DbNarrationEpisodeChapter extends DbObject {
+  __collectionName?: "NarrationEpisodeChapters"
+  createdAt: Date
+  narrationEpisodeId: string
+  startMs: number
+  title: string
+}
+
 type NarrationEpisodeLegacyGuidsCollection = PgCollection<"NarrationEpisodeLegacyGuids">;
 
 interface DbNarrationEpisodeLegacyGuid extends DbObject {
@@ -1532,11 +1542,6 @@ interface DbRevision extends DbObject {
   googleDocMetadata: any | null
   html: string | null
   legacyData: any | null
-  originalContents: {
-    type: string,
-    data: string,
-    yjsState: string | null,
-  } | null
   originalContentsId: string | null
   score: number
   skipAttributions: boolean
@@ -2606,6 +2611,7 @@ interface CollectionsByName {
   ModerationTemplates: ModerationTemplatesCollection
   ModeratorActions: ModeratorActionsCollection
   MultiDocuments: MultiDocumentsCollection
+  NarrationEpisodeChapters: NarrationEpisodeChaptersCollection
   NarrationEpisodeLegacyGuids: NarrationEpisodeLegacyGuidsCollection
   NarrationEpisodes: NarrationEpisodesCollection
   NarrationImageDescriptions: NarrationImageDescriptionsCollection
@@ -2720,6 +2726,7 @@ interface ObjectsByCollectionName {
   ModerationTemplates: DbModerationTemplate
   ModeratorActions: DbModeratorAction
   MultiDocuments: DbMultiDocument
+  NarrationEpisodeChapters: DbNarrationEpisodeChapter
   NarrationEpisodeLegacyGuids: DbNarrationEpisodeLegacyGuid
   NarrationEpisodes: DbNarrationEpisode
   NarrationImageDescriptions: DbNarrationImageDescription
@@ -2834,6 +2841,7 @@ interface ObjectsByTypeName {
   ModerationTemplate: DbModerationTemplate
   ModeratorAction: DbModeratorAction
   MultiDocument: DbMultiDocument
+  NarrationEpisodeChapter: DbNarrationEpisodeChapter
   NarrationEpisodeLegacyGuid: DbNarrationEpisodeLegacyGuid
   NarrationEpisode: DbNarrationEpisode
   NarrationImageDescription: DbNarrationImageDescription

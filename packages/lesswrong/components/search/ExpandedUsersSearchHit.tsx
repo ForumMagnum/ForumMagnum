@@ -1,20 +1,20 @@
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
-import { Link } from '../../lib/reactRouterWrapper';
 import React from 'react';
 import type { Hit } from 'react-instantsearch-core';
-import { Snippet } from 'react-instantsearch-dom';
 import LocationIcon from '@/lib/vendor/@material-ui/icons/src/LocationOn'
 import FormatDate from "../common/FormatDate";
 import ForumIcon from "../common/ForumIcon";
+import SearchResultRow from "./SearchResultRow";
+import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("ExpandedUsersSearchHit", (theme: ThemeType) => ({
   root: {
     maxWidth: 600,
+    paddingRight: 44,
     paddingTop: 2,
     paddingBottom: 2,
-    marginBottom: 18
   },
   link: {
     display: "flex",
@@ -30,7 +30,7 @@ const styles = defineStyles("ExpandedUsersSearchHit", (theme: ThemeType) => ({
     columnGap: 16,
     rowGap: '3px',
     color: theme.palette.grey[600],
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: theme.typography.fontFamily,
   },
   metaInfo: {
@@ -43,14 +43,14 @@ const styles = defineStyles("ExpandedUsersSearchHit", (theme: ThemeType) => ({
     color: theme.palette.grey[500],
   },
   displayName: {
-    fontSize: 18,
+    fontSize: 16,
     fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[800],
     fontWeight: 600,
   },
   role: {
     fontFamily: theme.typography.fontFamily,
-    fontSize: 12,
+    fontSize: 13,
     color: theme.palette.grey[600],
     marginTop: 3
   },
@@ -65,18 +65,20 @@ const styles = defineStyles("ExpandedUsersSearchHit", (theme: ThemeType) => ({
   }
 }))
 
-const ExpandedUsersSearchHit = ({hit}: {
+const ExpandedUsersSearchHit = ({hit, icon, compact}: {
   hit: Hit<any>,
+  icon?: React.ReactNode,
+  compact?: boolean,
 }) => {
   const classes = useStyles(styles);
   const user = hit as SearchUser;
 
-  return <div className={classes.root}>
-    <Link to={userGetProfileUrl(user)} className={classes.link}>
+  return <SearchResultRow href={userGetProfileUrl(user)} label={user.displayName} icon={icon} compact={compact} className={classes.root}>
+    <div className={classes.link}>
       <div>
         <div className={classes.displayNameRow}>
           <span className={classes.displayName}>
-            {user.displayName}
+            <SearchHighlight hit={hit} attribute="displayName">{user.displayName}</SearchHighlight>
           </span>
           <FormatDate date={user.createdAt} />
           <span className={classes.metaInfo}>
@@ -90,11 +92,11 @@ const ExpandedUsersSearchHit = ({hit}: {
           {user.jobTitle} {user.organization ? `@ ${user.organization}` : ''}
         </div>}
         <div className={classes.snippet}>
-          <Snippet className={classes.snippet} attribute="bio" hit={user} tagName="mark" />
+          <SearchSnippet className={classes.snippet} attribute="bio" hit={hit} />
         </div>
       </div>
-    </Link>
-  </div>
+    </div>
+  </SearchResultRow>
 }
 
 export default ExpandedUsersSearchHit

@@ -54,7 +54,7 @@ const ModerationActionButtonList = ({buttons, highlightedActions, collapsed}: {
   highlightedActions: HighlightedModeratorActions;
   collapsed: boolean;
 }) => <>
-  {buttons.filter(({highlightKey}) => !collapsed || highlightedActions.has(highlightKey)).map(({label, keystroke, tooltip, onClick, active, highlightKey}) => (
+  {buttons.filter(({highlightKey, active}) => !collapsed || active || highlightedActions.has(highlightKey)).map(({label, keystroke, tooltip, onClick, active, highlightKey}) => (
     <ModerationActionButton
       key={label}
       label={label}
@@ -73,7 +73,7 @@ const ModerationActionButtons = ({user, currentUser, addToUndoQueue, dispatch, h
   addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void;
   dispatch: React.ActionDispatch<[action: InboxAction]>;
   highlightedActions: HighlightedModeratorActions;
-  // Collapsed, show only the highlighted actions and permissions
+  // Collapsed, show only the highlighted or active actions and permissions
   collapsed?: boolean;
 }) => {
   const classes = useStyles(styles);

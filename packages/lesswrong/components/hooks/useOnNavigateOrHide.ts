@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect } from 'react';
-import { useSubscribedLocation } from '@/lib/routeUtil';
+import { useLocationStore } from '@/lib/routeUtil';
 
 const pageHideResets = new Set<() => void>();
 
@@ -39,15 +39,26 @@ function onVisibilityChange() {
  * browser on top of it.
  */
 export function useOnNavigateOrHide(reset: () => void) {
-  const location = useSubscribedLocation();
+  const locationStore = useLocationStore();
   const resetState = useEffectEvent(reset);
 
   useLayoutEffect(() => {
     // Reset on restoration too: updates scheduled while an Activity is hidden
     // can be deferred. The restored page should paint with its transient UI closed.
     resetState();
-    return () => resetState();
-  }, [location?.url]);
+    if (!locationStore) return () => resetState();
+    let url = locationStore.get().url;
+    const unsubscribe = locationStore.subscribe(() => {
+      const newUrl = locationStore.get().url;
+      if (newUrl === url) return;
+      url = newUrl;
+      resetState();
+    });
+    return () => {
+      unsubscribe();
+      resetState();
+    };
+  }, [locationStore]);
 
   useEffect(() => subscribeToPageHide(() => resetState()), []);
 }

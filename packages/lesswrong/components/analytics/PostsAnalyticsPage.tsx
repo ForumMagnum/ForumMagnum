@@ -15,7 +15,7 @@ import classNames from "classnames";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import SingleColumnSection from "../common/SingleColumnSection";
-import LoginForm from "../users/LoginForm";
+import CenteredLoginForm from "../users/CenteredLoginForm";
 import { Typography } from "../common/Typography";
 import LWTooltip from "../common/LWTooltip";
 import { maybeDate } from "@/lib/utils/dateUtils";
@@ -135,12 +135,9 @@ const PostsAnalyticsPage = () => {
   }
 
   if (!currentUser) {
-    return (
-      <SingleColumnSection className={classes.root}>
-        <p>You don't have permission to view this page. Would you like to log in?</p>
-        <LoginForm />
-      </SingleColumnSection>
-    );
+    return <CenteredLoginForm
+      message={<p className={classes.root}>You don't have permission to view this page. Would you like to log in?</p>}
+    />;
   }
 
   if (post && !canUserEditPostMetadata(currentUser, post) && !userIsAdminOrMod(currentUser)) {

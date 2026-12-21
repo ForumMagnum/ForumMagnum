@@ -15,6 +15,7 @@ import { bellNotifyEmailVerificationRequired } from "../notificationCallbacks";
 import { recombeeApi } from "../recombee/client";
 import ElasticClient from "../search/elastic/ElasticClient";
 import ElasticExporter from "../search/elastic/ElasticExporter";
+import type UsersRepo from "../repos/UsersRepo";
 import { hasType3ApiAccess, regenerateAllType3AudioForUser } from "../type3";
 import { editableUserProfileFields, simpleUserProfileFields } from "../userProfileUpdates";
 import { userDeleteContent } from "../users/moderationUtils";
@@ -589,25 +590,27 @@ export async function closeReviewTriggerModeratorActionsOnReview(newUser: DbUser
 }
 
 export async function reindexDeletedUserContent(newUser: DbUser, oldUser: DbUser, context: ResolverContext) {
-  const { repos } = context;
-  
   if (!!newUser.deleted !== !!oldUser.deleted) {
-    const [
-      postIds,
-      commentIds,
-      sequenceIds,
-    ] = await Promise.all([
-      repos.users.getAllUserPostIds(newUser._id),
-      repos.users.getAllUserCommentIds(newUser._id),
-      repos.users.getAllUserSequenceIds(newUser._id),
-    ]);
-
-    const client = new ElasticClient();
-    const exporter = new ElasticExporter(client);
-    await Promise.all([
-      ...postIds.map((id) => exporter.updateDocument("Posts", id)),
-      ...commentIds.map((id) => exporter.updateDocument("Comments", id)),
-      ...sequenceIds.map((id) => exporter.updateDocument("Sequences", id)),
-    ]);
+    await reindexContentCreditingUser(newUser._id, context.repos.users);
   }
+}
+
+export async function reindexContentCreditingUser(userId: string, usersRepo: UsersRepo) {
+  const [
+    postIds,
+    commentIds,
+    sequenceIds,
+  ] = await Promise.all([
+    usersRepo.getPostIdsCreditingUser(userId),
+    usersRepo.getAllUserCommentIds(userId),
+    usersRepo.getSequenceIdsCreditingUser(userId),
+  ]);
+
+  const client = new ElasticClient();
+  const exporter = new ElasticExporter(client);
+  await Promise.all([
+    ...postIds.map((id) => exporter.updateDocument("Posts", id)),
+    ...commentIds.map((id) => exporter.updateDocument("Comments", id)),
+    ...sequenceIds.map((id) => exporter.updateDocument("Sequences", id)),
+  ]);
 }

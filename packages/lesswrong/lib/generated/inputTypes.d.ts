@@ -4325,6 +4325,7 @@ interface Post {
   linkSharingKeyUsedBy: Array<string> | null;
   commentSortOrder: string | null;
   hideAuthor: boolean;
+  pageContent: PostPageContent | null;
   tableOfContents: any;
   tableOfContentsRevision: any;
   sideComments: any;
@@ -4376,6 +4377,13 @@ interface Post {
   afExtendedScore: any;
   afVoteCount: number | null;
   frontpageClassification: FrontpageClassification | null;
+}
+
+interface PostPageContent {
+  html: string;
+  sections: any;
+  commentsByBlock: any;
+  highKarmaCommentsByBlock: any;
 }
 
 interface FrontpageClassification {
@@ -4469,7 +4477,6 @@ interface PostsMagicInput {
   meta?: boolean | null;
   forum?: boolean | null;
   limit?: number | null;
-  algoActivityFactor?: number | null;
 }
 
 interface PostsTopInput {
@@ -10179,6 +10186,7 @@ interface GraphQLTypeMap {
   MultiPostRelationInput: MultiPostRelationInput;
   MultiPostRelationOutput: MultiPostRelationOutput;
   Post: Post;
+  PostPageContent: PostPageContent;
   FrontpageClassification: FrontpageClassification;
   SinglePostInput: SinglePostInput;
   SinglePostOutput: SinglePostOutput;
@@ -10718,6 +10726,7 @@ interface CreateInputsByCollectionName {
   MailgunValidations: never;
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
+  NarrationEpisodeChapters: never;
   NarrationEpisodeLegacyGuids: never;
   NarrationEpisodes: never;
   NarrationImageDescriptions: never;
@@ -10831,6 +10840,7 @@ interface UpdateInputsByCollectionName {
   MailgunValidations: never;
   ManifoldProbabilitiesCaches: never;
   Migrations: never;
+  NarrationEpisodeChapters: never;
   NarrationEpisodeLegacyGuids: never;
   NarrationEpisodes: never;
   NarrationImageDescriptions: never;
