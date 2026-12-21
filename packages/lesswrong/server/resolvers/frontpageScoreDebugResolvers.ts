@@ -3,7 +3,7 @@ import keyBy from "lodash/keyBy";
 import type { FilterSettings } from "@/lib/filterSettings";
 import { filteredScoreExpr, getFilteredScoreFormula, getRequestVisitorActivity, type FilteredScoreFormula } from "@/lib/collections/posts/views";
 import { postAgeInHoursExpr, resolveFrontpageScoring, timeDecayExpr, usesReadStatusForScore, type FrontpageScoringOverrides } from "@/lib/scoring";
-import { getReadPostIds } from "../posts/frontpagePosts";
+import { getCommentedPostIdsForScore, getReadPostIds } from "../posts/frontpagePosts";
 import { getWithCustomLoader } from "@/lib/loaders";
 import { accessFilterMultiple } from "@/lib/utils/schemaUtils";
 
@@ -91,13 +91,14 @@ async function getScoreBreakdowns(
   context: ResolverContext,
 ): Promise<(FrontpagePostScoreBreakdown|null)[]> {
   const scoring = resolveFrontpageScoring(scoringOverrides ?? {}, context.currentUser);
-  const [visitorActivity, readPostIds] = await Promise.all([
+  const [visitorActivity, readPostIds, commentedPostIds] = await Promise.all([
     getRequestVisitorActivity(context),
     usesReadStatusForScore(scoring) ? getReadPostIds(postIds, context) : [],
+    getCommentedPostIdsForScore(scoring, { postIds }, context),
   ]);
   const formula = getFilteredScoreFormula(
     filterSettings,
-    { view: "magic", scoringOverrides: scoringOverrides ?? undefined, readPostIds },
+    { view: "magic", scoringOverrides: scoringOverrides ?? undefined, readPostIds, commentedPostIds },
     visitorActivity,
     context,
   );

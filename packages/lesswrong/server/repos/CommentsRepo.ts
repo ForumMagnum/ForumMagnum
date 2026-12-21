@@ -57,6 +57,8 @@ export interface AiDigestThreadCommentRow {
   anchorIneligible: "readerAuthored" | "onReaderPost" | "replyToReader" | null;
 }
 
+export type CommentedPostFilter = { frontpagePostsSince: Date } | { postIds: readonly string[] };
+
 interface CommentInUsersDiscussionRow {
   _id: string;
   userId: string;
@@ -80,6 +82,25 @@ const aiDigestVisibleCommentConditions = (alias: string) => `
 class CommentsRepo extends AbstractRepo<"Comments"> {
   constructor() {
     super(Comments);
+  }
+
+  async getCommentedPostIds(userId: string, filter: CommentedPostFilter): Promise<string[]> {
+    const candidatePostIds = "postIds" in filter ? '$(postIds)::TEXT[]' : `ARRAY(
+      SELECT p._id FROM "Posts" p
+      WHERE p."postedAt" >= $(frontpagePostsSince) AND ${getViewablePostsSelector("p")}
+      INTERSECT
+      SELECT "postId" FROM "Comments" WHERE "userId" = $(userId)
+    )`;
+    const rows = await this.getRawDb().any<{ postId: string }>(`
+      -- CommentsRepo.getCommentedPostIds
+      SELECT DISTINCT c."postId"
+      FROM "Comments" c
+      WHERE c."userId" = $(userId)
+        AND c."postId" = ANY(${candidatePostIds})
+        AND c.deleted IS NOT TRUE
+        AND ${getViewableCommentsSelector("c")}
+    `, { userId, ...filter });
+    return rows.map(row => row.postId);
   }
 
   async getPromotedCommentsOnPosts(postIds: string[]): Promise<(DbComment|null)[]> {
