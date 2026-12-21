@@ -1713,7 +1713,7 @@ const _1692=_o3(_3,"dialogueId")
 const _1693=_o4(_646,_1692)
 const _1694=_o4(_646,_o3(_3,"unreadCount"))
 const _1695=_o3(_3,"FrontpagePostScoreBreakdown")
-const _1696=_o3(_3,"activityFactorOverride")
+const _1696=_o3(_3,"scoringOverrides")
 const _1697=_o4(_646,_1696)
 const _1698=_o5(_7,[_427,_o4(_8,_o3(_3,"value"))])
 const _1699=[_1163,_1344]
@@ -8767,7 +8767,6 @@ export type PostsLegacyIdPostInput = {
 export type PostsMagicInput = {
   af?: InputMaybe<Scalars['Boolean']['input']>;
   after?: InputMaybe<Scalars['String']['input']>;
-  algoActivityFactor?: InputMaybe<Scalars['Float']['input']>;
   authorIsUnreviewed?: InputMaybe<Scalars['Boolean']['input']>;
   before?: InputMaybe<Scalars['String']['input']>;
   curatedAfter?: InputMaybe<Scalars['String']['input']>;
@@ -10126,9 +10125,9 @@ export type QueryEmailPreviewArgs = {
 
 
 export type QueryFrontpagePostScoreBreakdownArgs = {
-  activityFactorOverride?: InputMaybe<Scalars['Float']['input']>;
   filterSettings: Scalars['JSON']['input'];
   postId: Scalars['String']['input'];
+  scoringOverrides?: InputMaybe<Scalars['JSON']['input']>;
 };
 
 
@@ -18376,7 +18375,7 @@ export type PostsItemWrapperQuery = { __typename?: 'Query', post: { __typename?:
 export type FrontpagePostScoreBreakdownQueryVariables = Exact<{
   postId: Scalars['String']['input'];
   filterSettings: Scalars['JSON']['input'];
-  activityFactorOverride?: InputMaybe<Scalars['Float']['input']>;
+  scoringOverrides?: InputMaybe<Scalars['JSON']['input']>;
 }>;
 
 
@@ -24587,7 +24586,7 @@ export const PostsHighlightDocument = _o1(_1,[_o12(_1059,_508,_o3(_3,"PostsHighl
 export const multiCommentPostsItemNewCommentsListQueryDocument = _o1(_1,[_o12(_1059,_508,_o3(_3,"multiCommentPostsItemNewCommentsListQuery"),_1204,_1356),_154,_62,_182]) as unknown as DocumentNode<multiCommentPostsItemNewCommentsListQueryQuery, multiCommentPostsItemNewCommentsListQueryQueryVariables>;
 export const LatestDialogueMessagesDocument = _o1(_1,[_o12(_1059,_508,_o3(_3,"LatestDialogueMessages"),[_o13(_1061,_1693,_1065),_o13(_1061,_1694,_1189)],_o5(_7,[_o7(_8,_o3(_3,"latestDialogueMessages"),[_o8(_172,_1692,_1693),_o8(_172,_o3(_3,"numMessages"),_1694)])]))]) as unknown as DocumentNode<LatestDialogueMessagesQuery, LatestDialogueMessagesQueryVariables>;
 export const PostsItemWrapperDocument = _o1(_1,[_o12(_1059,_508,_o3(_3,"PostsItemWrapper"),_1298,_1544),_23,_135,_62,_144,_154,_182,_190,_195,_202]) as unknown as DocumentNode<PostsItemWrapperQuery, PostsItemWrapperQueryVariables>;
-export const FrontpagePostScoreBreakdownDocument = _o1(_1,[_o12(_1059,_508,_1695,[_1285,_o13(_1061,_1413,_1674),_o13(_1061,_1697,_1087)],_o5(_7,[_o10(_8,_1695,[_923,_1415,_o8(_172,_1696,_1697)],_o5(_7,[_o4(_8,_o3(_3,"filteredScore")),_o6(_8,_o3(_3,"additiveTerms"),_1698),_o6(_8,_o3(_3,"multiplicativeTerms"),_1698),_o4(_8,_o3(_3,"ageHours")),_o4(_8,_o3(_3,"ageOffsetHours")),_o4(_8,_o3(_3,"decayExponent")),_o4(_8,_o3(_3,"decayDivisor")),_o4(_8,_o3(_3,"activityFactor"))]))]))]) as unknown as DocumentNode<FrontpagePostScoreBreakdownQuery, FrontpagePostScoreBreakdownQueryVariables>;
+export const FrontpagePostScoreBreakdownDocument = _o1(_1,[_o12(_1059,_508,_1695,[_1285,_o13(_1061,_1413,_1674),_o13(_1061,_1697,_1400)],_o5(_7,[_o10(_8,_1695,[_923,_1415,_o8(_172,_1696,_1697)],_o5(_7,[_o4(_8,_o3(_3,"filteredScore")),_o6(_8,_o3(_3,"additiveTerms"),_1698),_o6(_8,_o3(_3,"multiplicativeTerms"),_1698),_o4(_8,_o3(_3,"ageHours")),_o4(_8,_o3(_3,"ageOffsetHours")),_o4(_8,_o3(_3,"decayExponent")),_o4(_8,_o3(_3,"decayDivisor")),_o4(_8,_o3(_3,"activityFactor"))]))]))]) as unknown as DocumentNode<FrontpagePostScoreBreakdownQuery, FrontpagePostScoreBreakdownQueryVariables>;
 export const createPostPostsNewFormDocument = _o1(_1,[_o12(_1059,_1060,_o3(_3,"createPostPostsNewForm"),_1681,_1683),_23,_135,_62,_144,_154,_182,_190,_441,_614,_195,_202,_207,_211,_621,_237,_282,_705]) as unknown as DocumentNode<createPostPostsNewFormMutation, createPostPostsNewFormMutationVariables>;
 export const PostsNewForm4Document = _o1(_1,[_o12(_1059,_508,_o3(_3,"PostsNewForm4"),_1298,_1610),_62,_195,_237,_977,_1008,_282,_1017]) as unknown as DocumentNode<PostsNewForm4Query, PostsNewForm4QueryVariables>;
 export const PostsNewForm3Document = _o1(_1,[_o12(_1059,_508,_o3(_3,"PostsNewForm3"),_1298,_o5(_7,[_o10(_8,_214,_1079,_o5(_7,[_o6(_8,_1080,_1684)]))])),_23,_135,_62,_144,_154,_182,_190,_441,_614,_195,_202,_207,_211,_621,_237,_282,_705,_711]) as unknown as DocumentNode<PostsNewForm3Query, PostsNewForm3QueryVariables>;
