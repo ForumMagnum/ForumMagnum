@@ -23,7 +23,7 @@ import { prerenderToNodeStream } from 'react-dom/static';
 import { EmailContextType } from '../emailComponents/emailContext';
 import { generateEmailStylesheet } from '@/lib/styleHelpers';
 import { compileEmailTailwind } from './emailTailwind';
-import { replaceMathWithImages } from './mathImages';
+import { replaceMathWithImages } from '../utils/mathImages';
 import { htmlToMarkdown } from '../editor/conversionUtils';
 
 export interface RenderedEmail {

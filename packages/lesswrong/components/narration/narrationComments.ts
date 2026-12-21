@@ -40,7 +40,7 @@ const PERMALINK_WIDGET_SELECTOR = ".CommentPermalink-root";
 /**
  * The permalink widget's comments don't have their IDs as element IDs, because
  * the comments section's copies of them do, so they're found by this
- * attribute, which every CommentsNode has.
+ * attribute instead.
  */
 const COMMENT_ID_ATTRIBUTE = "data-comment-id";
 

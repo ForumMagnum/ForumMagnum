@@ -9945,6 +9945,11 @@ type RevisionhtmlHighlightStartingAtHashArgs = {
   hash?: InputMaybe<Scalars['String']['input']>;
 };
 
+
+type RevisionplaintextMainTextArgs = {
+  maxLength?: InputMaybe<Scalars['Int']['input']>;
+};
+
 type RevisionOriginalContent = {
   __typename?: 'RevisionOriginalContent';
   _id: Scalars['String']['output'];
@@ -16831,8 +16836,10 @@ type LlmRunPageQueryQueryVariables = Exact<{
 
 type LlmRunPageQueryQuery = LlmRunPageQueryQuery_Query;
 
+type LlmRunPageCommentQueryQuery_comment_SingleCommentOutput_result_Comment_contents_Revision = { __typename?: 'Revision', triggerText: string };
+
 type LlmRunPageCommentQueryQuery_comment_SingleCommentOutput_result_Comment = (
-  { __typename?: 'Comment' }
+  { __typename?: 'Comment', contents: LlmRunPageCommentQueryQuery_comment_SingleCommentOutput_result_Comment_contents_Revision | null }
   & CommentsList
 );
 
@@ -25178,12 +25185,14 @@ type ShortformComments = (
   & CommentsList
 );
 
+type FrontpageShortformComments_Comment_contents_Revision = { __typename?: 'Revision', multiLinePreview: string };
+
 type FrontpageShortformComments_Comment_latestChildren_Comment_user_User = { __typename?: 'User', _id: string, displayName: string };
 
 type FrontpageShortformComments_Comment_latestChildren_Comment = { __typename?: 'Comment', _id: string, postedAt: string, user: FrontpageShortformComments_Comment_latestChildren_Comment_user_User | null };
 
 type FrontpageShortformComments = (
-  { __typename?: 'Comment', latestChildren: Array<FrontpageShortformComments_Comment_latestChildren_Comment> }
+  { __typename?: 'Comment', contents: FrontpageShortformComments_Comment_contents_Revision | null, latestChildren: Array<FrontpageShortformComments_Comment_latestChildren_Comment> }
   & ShortformComments
 );
 

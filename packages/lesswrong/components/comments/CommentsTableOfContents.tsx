@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { registerComponent } from "../../lib/vulcan-lib/components";
 import { CommentTreeNode } from '../../lib/utils/unflatten';
 import { useScrollHighlight } from '../hooks/useScrollHighlight';
+import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
 import isEmpty from 'lodash/isEmpty';
 import qs from 'qs'
 import classNames from 'classnames';
@@ -55,12 +56,19 @@ const styles = defineStyles("CommentsTableOfContents", (theme: ThemeType) => ({
   }
 }));
 
-const CommentsTableOfContents = ({commentTree, answersTree, post, highlightDate}: {
+interface CommentsTableOfContentsProps {
   commentTree?: CommentTreeNode<CommentsList>[],
   answersTree?: CommentTreeNode<CommentsList>[],
   post: PostsWithNavigation | PostsWithNavigationAndRevision,
   highlightDate: Date|undefined,
-}) => {
+}
+
+const CommentsTableOfContents = (props: CommentsTableOfContentsProps) => {
+  const showSidebar = useIsAboveBreakpoint("md", false);
+  return showSidebar ? <CommentsTableOfContentsInner {...props}/> : null;
+}
+
+const CommentsTableOfContentsInner = ({commentTree, answersTree, post, highlightDate}: CommentsTableOfContentsProps) => {
   const classes = useStyles(styles);
   const flattenedComments = flattenCommentTree([
     ...(answersTree ?? []),
