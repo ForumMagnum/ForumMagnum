@@ -21,7 +21,7 @@ export const CommentsList = gql(`
     contents {
       _id
       html
-      plaintextMainText
+      plaintextMainText(maxLength: 160)
       wordCount
     }
     postedAt
@@ -110,6 +110,9 @@ export const ShortformComments = gql(`
 export const FrontpageShortformComments = gql(`
   fragment FrontpageShortformComments on Comment {
     ...ShortformComments
+    contents {
+      multiLinePreview: plaintextMainText
+    }
     latestChildren {
       _id
       postedAt

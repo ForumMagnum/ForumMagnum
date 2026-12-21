@@ -10,6 +10,8 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import UsersName from "../users/UsersName";
 import LWTooltip from "../common/LWTooltip";
+import { useMatchSSR } from "../common/DeferRender";
+import { largeVoteArrowSize } from "./constants";
 
 const styles = defineStyles('OverallVoteAxis', theme => ({
   overallSection: {
@@ -58,6 +60,9 @@ const styles = defineStyles('OverallVoteAxis', theme => ({
   lwTooltip: {
     transform: "translateY(-3px)",
   },
+  pendingButtons: {
+    paddingInline: largeVoteArrowSize,
+  },
   verticalArrows: {
     "& .LWTooltip-root": {},
     "& $voteScore": {
@@ -94,6 +99,7 @@ const OverallVoteAxis = ({
   const { isAF } = useForumType();
   const classes = useStyles(styles);
   const collectionName = voteProps.collectionName;
+  const deferButtons = useMatchSSR() && collectionName === "Comments" && verticalArrows && largeArrows;
   const extendedScore = voteProps.document?.extendedScore
   const voteCount = extendedScore && ("approvalVoteCount" in extendedScore)
     ? extendedScore.approvalVoteCount
@@ -181,8 +187,9 @@ const OverallVoteAxis = ({
         <span className={classNames(classes.overallSection, className, {
           [classes.overallSectionBox]: showBox,
           [classes.verticalArrows]: verticalArrows,
+          [classes.pendingButtons]: deferButtons,
         })}>
-          <TooltipIfEnabled
+          {!deferButtons && <TooltipIfEnabled
             title={<div><b>Overall Karma: Downvote</b><br />{getKarmaQuestion()}<br /><em>For strong downvote, click-and-hold<br />(Click twice on mobile)</em></div>}
             placement={tooltipPlacement}
           >
@@ -197,7 +204,7 @@ const OverallVoteAxis = ({
               collectionName={voteProps.collectionName}
               vote={voteProps.vote}
             />
-          </TooltipIfEnabled>
+          </TooltipIfEnabled>}
           <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement}>
             {hideKarma
               ? <span>{' '}</span>
@@ -206,7 +213,7 @@ const OverallVoteAxis = ({
                 </span>
             }
           </TooltipIfEnabled>
-          <TooltipIfEnabled
+          {!deferButtons && <TooltipIfEnabled
             title={<div><b>Overall Karma: Upvote</b><br />{getKarmaQuestion()}<br /><em>For strong upvote, click-and-hold<br />(Click twice on mobile)</em></div>}
             placement={tooltipPlacement}
           >
@@ -221,7 +228,7 @@ const OverallVoteAxis = ({
               collectionName={voteProps.collectionName}
               vote={voteProps.vote}
             />
-          </TooltipIfEnabled>
+          </TooltipIfEnabled>}
         </span>
       }
     </span>
