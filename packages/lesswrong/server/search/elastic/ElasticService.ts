@@ -46,7 +46,7 @@ const extractNamedHighlight = (
 }
 
 const cachedRankingDepth = 1000;
-const emptySearchRankingTimes: RevalidationTimes = {refreshAfterMs: 10 * 60 * 1000, maxAgeMs: 60 * 60 * 1000};
+const emptySearchRankingTimes: RevalidationTimes = {refreshAfterMs: 60 * 60 * 1000, maxAgeMs: 24 * 60 * 60 * 1000};
 const emptySearchRankingShapeVersion = "1";
 
 interface EmptySearchRanking {
