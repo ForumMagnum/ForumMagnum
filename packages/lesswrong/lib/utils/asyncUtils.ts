@@ -133,13 +133,8 @@ export function cachedPromise<T>(cache: LRU<string, Promise<T>>, key: string, co
   return result;
 }
 
-export interface Dated<T> {
-  value: T;
-  fetchedAt: number;
-}
-
 export interface RevalidatingEntry<T> {
-  latest?: Dated<T>;
+  latest?: {value: T, fetchedAt: number};
   pending?: Promise<T>;
 }
 
@@ -148,11 +143,11 @@ export interface RevalidationTimes {
   maxAgeMs: number;
 }
 
-function revalidate<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, compute: () => Promise<Dated<T>>): Promise<T> {
+function revalidate<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, compute: () => Promise<T>): Promise<T> {
   return compute().then(
-    latest => {
-      cache.set(key, {latest});
-      return latest.value;
+    value => {
+      cache.set(key, {latest: {value, fetchedAt: Date.now()}});
+      return value;
     },
     error => {
       const latest = cache.get(key)?.latest;
@@ -171,7 +166,7 @@ function revalidate<T>(cache: LRU<string, RevalidatingEntry<T>>, key: string, co
 export function revalidatingPromise<T>(
   cache: LRU<string, RevalidatingEntry<T>>,
   key: string,
-  compute: () => Promise<Dated<T>>,
+  compute: () => Promise<T>,
   {refreshAfterMs, maxAgeMs}: RevalidationTimes,
   runInBackground: (promise: Promise<T>) => void,
 ): Promise<T> {
