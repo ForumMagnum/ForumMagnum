@@ -126,7 +126,7 @@ export const getStructuredData = ({
 
 /** Get a og:description-appropriate description for a post */
 export const getPostDescription = (post: {
-  contents?: { plaintextDescription: string | null } | null;
+  contentsExcerpt: { plaintextDescription: string | null } | null;
   customHighlight?: { plaintextDescription: string | null } | null;
   socialPreviewData?: { text?: string | null } | null;
   shortform?: boolean | null;
@@ -136,7 +136,7 @@ export const getPostDescription = (post: {
     return post.socialPreviewData.text;
   }
 
-  const longDescription = post.customHighlight?.plaintextDescription || post.contents?.plaintextDescription;
+  const longDescription = post.customHighlight?.plaintextDescription || post.contentsExcerpt?.plaintextDescription;
   if (longDescription) {
     // concatenate the first few paragraphs together up to some reasonable length
     const plaintextPars = longDescription

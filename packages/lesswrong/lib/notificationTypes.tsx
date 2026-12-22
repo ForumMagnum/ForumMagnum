@@ -52,7 +52,7 @@ type NotificationDisplayPost = Pick<
   "readTimeMinutes" |
   "socialPreviewData" |
   "customHighlight" |
-  "contents"
+  "contentsExcerpt"
 > & Pick<DbPost, "rsvps"> & {
   user?: NotificationDisplayUser,
   group?: NotificationDisplayLocalgroup,

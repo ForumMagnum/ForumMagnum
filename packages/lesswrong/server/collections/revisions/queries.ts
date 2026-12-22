@@ -1,11 +1,9 @@
-import schema, { plaintextDescriptionFromHTML } from "@/lib/collections/revisions/newSchema";
+import schema from "@/lib/collections/revisions/newSchema";
 import { getDefaultResolvers } from "@/server/resolvers/defaultResolvers";
 import { getAllGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { getFieldGqlResolvers } from "@/server/vulcan-lib/apollo-server/helpers";
 import gql from "graphql-tag";
 import { RevisionsViews } from "@/lib/collections/revisions/views";
-import { highlightFromHTML } from "@/lib/editor/ellipsize";
-import type { RevisionWithHtmlHead } from "@/server/repos/RevisionsRepo";
 
 export const graphqlRevisionQueryTypeDefs = gql`
   type Revision ${ getAllGraphQLFields(schema) }
@@ -13,6 +11,7 @@ export const graphqlRevisionQueryTypeDefs = gql`
   type RevisionExcerpt {
     _id: String!
     version: String!
+    editedAt: Date!
     wordCount: Float!
     htmlHighlight: String!
     plaintextDescription: String!
@@ -79,9 +78,3 @@ export const graphqlRevisionQueryTypeDefs = gql`
 `;
 export const revisionGqlQueryHandlers = getDefaultResolvers('Revisions', RevisionsViews);
 export const revisionGqlFieldResolvers = getFieldGqlResolvers('Revisions', schema);
-export const revisionExcerptGqlFieldResolvers = {
-  RevisionExcerpt: {
-    htmlHighlight: ({ html }: RevisionWithHtmlHead) => highlightFromHTML(html),
-    plaintextDescription: ({ html }: RevisionWithHtmlHead) => plaintextDescriptionFromHTML(html),
-  },
-};

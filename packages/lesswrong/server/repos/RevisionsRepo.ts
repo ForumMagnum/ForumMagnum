@@ -5,7 +5,7 @@ import { randomId } from "@/lib/random";
 
 export interface RevisionWithHtmlHead extends Pick<
   DbRevision,
-  "_id" | "version" | "wordCount" | "userId" | "collectionName" | "documentId" | "draft" | "html"
+  "_id" | "version" | "editedAt" | "wordCount" | "userId" | "collectionName" | "documentId" | "draft" | "html"
 > {
   /** Whether `html` is from `RevisionHtmlHeads`, rather than being complete */
   isHtmlHead: boolean;
@@ -56,6 +56,7 @@ class RevisionsRepo extends AbstractRepo<"Revisions"> {
       SELECT
         r."_id",
         r."version",
+        r."editedAt",
         r."wordCount",
         r."userId",
         r."collectionName",

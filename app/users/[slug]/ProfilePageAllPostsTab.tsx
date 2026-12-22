@@ -261,7 +261,7 @@ const ProfilePostsQuery = gql(`
     baseScore postedAt hideAuthor
     user { _id displayName }
     coauthors { _id displayName }
-    contents { plaintextDescription }
+    contentsExcerpt { _id plaintextDescription }
   }
 `);
 
