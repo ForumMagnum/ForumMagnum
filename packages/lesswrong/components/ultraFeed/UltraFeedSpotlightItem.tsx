@@ -409,7 +409,7 @@ const SpotlightMetaRow = ({ spotlight, spotlightDocument, post, showSubtitle, cl
   
   const subtitleComponent = spotlight.subtitleUrl ? <Link to={spotlight.subtitleUrl}>{spotlight.customSubtitle}</Link> : spotlight.customSubtitle;
     
-  if (!spotlight.showAuthor && !spotlight.customSubtitle && !post?.contents?.wordCount) {
+  if (!spotlight.showAuthor && !spotlight.customSubtitle && !post?.contentsExcerpt?.wordCount) {
     return null;
   }
   
@@ -419,8 +419,8 @@ const SpotlightMetaRow = ({ spotlight, spotlightDocument, post, showSubtitle, cl
         <UsersNameWithModal user={spotlightDocument.user} />
       )}
       
-      {post?.contents?.wordCount && (
-        <span>{post.contents.wordCount} words</span>
+      {post?.contentsExcerpt?.wordCount && (
+        <span>{post.contentsExcerpt.wordCount} words</span>
       )}
       
       {spotlight.customSubtitle && showSubtitle && (

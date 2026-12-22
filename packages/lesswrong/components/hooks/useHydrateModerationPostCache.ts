@@ -23,14 +23,6 @@ export function useHydrateModerationPostCache(posts: SunshinePostsList[]) {
         data: {
           ...post,
           bannedUserIds: null,
-          contents: {
-            ...post.contents,
-            _id: post.contents?._id ?? '',
-            plaintextDescription: '',
-            htmlHighlight: post.contents?.htmlHighlight ?? '',
-            wordCount: post.contents?.wordCount ?? 0,
-            version: post.contents?.version ?? '',
-          },
           podcastEpisode: null,
         },
         broadcast: false,

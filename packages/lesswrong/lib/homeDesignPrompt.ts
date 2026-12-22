@@ -85,7 +85,7 @@ query($limit: Int, $offset: Int) {
       _id title slug baseScore postedAt curatedDate commentCount wordCount
       voteCount readTimeMinutes
       user { _id displayName slug }
-      contents { htmlHighlight plaintextDescription wordCount }
+      contentsExcerpt { htmlHighlight plaintextDescription wordCount }
     }
   }
 }
@@ -106,7 +106,7 @@ query($limit: Int, $offset: Int) {
 | \`timeframe\` | \`after: String, before: String\` | Posts within a date range sorted by baseScore |
 | \`userPosts\` | \`userId: String!\` | Posts by a specific user |
 
-**Post fields available:** _id, title, slug, baseScore, voteCount, postedAt, curatedDate, commentCount, wordCount, readTimeMinutes, draft, url (for link posts), question, isEvent, user { _id displayName slug }, contents { htmlHighlight plaintextDescription wordCount }
+**Post fields available:** _id, title, slug, baseScore, voteCount, postedAt, curatedDate, commentCount, wordCount, readTimeMinutes, draft, url (for link posts), question, isEvent, user { _id displayName slug }, contentsExcerpt { htmlHighlight plaintextDescription wordCount }
 
 **Example — Top posts this month:**
 \`\`\`graphql

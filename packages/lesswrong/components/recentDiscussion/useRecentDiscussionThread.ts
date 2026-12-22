@@ -39,12 +39,12 @@ export const useRecentDiscussionThread = <T extends ThreadableCommentType>({
       captureEvent("recentDiscussionPostHighlightToggled", {
         postId: post._id,
         expanded: newHighlightVisible,
-        wordCount: post.contents?.wordCount,
+        wordCount: post.contentsExcerpt?.wordCount,
       });
       
       markAsRead();
     },
-    [setHighlightVisible, highlightVisible, markAsRead, post._id, post.contents?.wordCount, captureEvent],
+    [setHighlightVisible, highlightVisible, markAsRead, post._id, post.contentsExcerpt?.wordCount, captureEvent],
   );
 
   const markCommentsAsRead = useCallback(

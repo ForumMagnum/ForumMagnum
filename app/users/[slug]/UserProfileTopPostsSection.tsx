@@ -318,7 +318,7 @@ const ProfileTopPostsQuery = gql(`
     baseScore
     postedAt
     socialPreviewData { imageUrl }
-    contents { plaintextDescription }
+    contentsExcerpt { _id plaintextDescription }
   }
 `);
 
@@ -370,8 +370,8 @@ function getPostBackgroundImage(
   return `${cssUrl(imageUrl)}, ${cssUrl(fallback)}`;
 }
 
-function getTopPostSummary(post: { contents?: { plaintextDescription?: string | null } | null }): string {
-  return cleanPostPreviewText(post?.contents?.plaintextDescription ?? "");
+function getTopPostSummary(post: { contentsExcerpt?: { plaintextDescription?: string | null } | null }): string {
+  return cleanPostPreviewText(post?.contentsExcerpt?.plaintextDescription ?? "");
 }
 
 export function UserProfileTopPostsSection({user}: {user: UsersProfile}) {
