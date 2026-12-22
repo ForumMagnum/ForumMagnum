@@ -1,9 +1,20 @@
 import { isIfAnyoneBuildsItFrontPage } from '@/components/seasonal/styles';
+import {
+  EXCALIDRAW_DARK_MODE_FILTER,
+  EXCALIDRAW_DIAGRAM_CLASS,
+  EXCALIDRAW_DIAGRAM_RESIZED_CLASS,
+} from '@/lib/lexical/excalidrawDiagrams';
 
-const hideSpoilers = (theme: ThemeType) => ({
+export const hideSpoilers = (theme: ThemeType) => ({
   backgroundColor: theme.palette.panelBackground.spoilerBlock,
   color: theme.palette.panelBackground.spoilerBlock,
-  '& a, & a:hover, & a:focus, & a::after, & li': {
+  // Keep the insertion cursor visible while the spoiler text is hidden.
+  caretColor: theme.palette.text.spoilerBlockNotice,
+  // Headings, blockquotes, links, etc. set their own text color rather than
+  // inheriting it, so the color has to be forced on every descendant, not just
+  // the container. (In light mode those colors happened to be near-black on the
+  // black block; in dark mode they're white on dark grey.)
+  '& *, & a::after': {
     color: theme.palette.panelBackground.spoilerBlock
   },
   '& code': {
@@ -262,7 +273,9 @@ const llmContentBlockStyles = (theme: ThemeType) => ({
     fontFamily: '"cronos-pro", serif',
     fontSize: 19.1,
     fontWeight: 400,
-    opacity: 0.94,
+    '&:not(:only-child)': {
+      opacity: 0.94,
+    },
     '& h1, & h2, & h3, & h4, & h5, & h6': {
       fontFamily: 'inherit',
     },
@@ -354,49 +367,104 @@ const llmContentBlockStyles = (theme: ThemeType) => ({
       letterSpacing: 2.1,
       opacity: 0.6,
     },
+    '&[data-truncated] > .llm-content-block-content::after, &[data-truncated] > .llm-content-block-content > p:last-child::after': {
+      display: 'none !important',
+    },
   },
+  // Footnotes and sidenotes use a smaller font and line-height than the post
+  // body; at the block's post font size, the floated model label is taller
+  // than a footnote line and displaces two lines instead of one.
+  '& .footnotes .llm-content-block, & .footnote-content .llm-content-block': {
+    fontSize: 'inherit',
+  },
+  '& .footnote-content > .llm-content-block:first-child': {
+    marginTop: 0,
+  },
+  '& .footnote-content > .llm-content-block:last-child': {
+    marginBottom: 0,
+  },
+});
+
+// Editors hit-test clicks against this: triangle vs. title text.
+export const COLLAPSIBLE_MARKER_GUTTER = 22;
+
+const COLLAPSIBLE_MARKER_WIDTH = 6;
+const COLLAPSIBLE_MARKER_HEIGHT = 8;
+
+// Drawn with borders rather than as a "▶", which mobile browsers
+// substitute with an emoji glyph. `1lh` centers it on the title's
+// first line, however many lines or blocks the title has.
+const collapsibleMarkerStyles = (theme: ThemeType) => ({
+  content: '""',
+  position: "absolute",
+  left: (COLLAPSIBLE_MARKER_GUTTER - COLLAPSIBLE_MARKER_WIDTH) / 2,
+  top: `calc((1lh - ${COLLAPSIBLE_MARKER_HEIGHT}px) / 2)`,
+  width: 0,
+  height: 0,
+  borderStyle: "solid",
+  borderWidth: `${COLLAPSIBLE_MARKER_HEIGHT / 2}px 0 ${COLLAPSIBLE_MARKER_HEIGHT / 2}px ${COLLAPSIBLE_MARKER_WIDTH}px`,
+  borderColor: `transparent transparent transparent ${theme.palette.grey[600]}`,
+  transform: "rotate(0deg)",
+  transition: "transform 0.15s ease",
+  cursor: "pointer",
 });
 
 const collapsibleSectionStyles = (theme: ThemeType) => ({
   '& .detailsBlock': {
-    // This conflicts with a CkEditor style on `.ck .ck-editor__nested-editable`
-    // that tries to turn border off and on to indicate selection. Use
-    // !important to ensure it's visible.
-    border: theme.palette.border.normal+' !important',
-    borderRadius: 8,
-    marginTop: 8,
-    marginBottom: 8,
+    // !important: CkEditor toggles a border here to show selection.
+    border: 'none !important',
+    marginTop: '.75em',
+    marginBottom: '.75em',
   },
   '& .detailsBlockTitle': {
-    padding: 8,
-    borderRadius: 0,
+    position: "relative",
+    padding: `2px 0 2px ${COLLAPSIBLE_MARKER_GUTTER}px`,
 
-    // give background !important to take precedence over CkEditor making it
-    // pure-white when the cursor is inside it, which would make the
-    // title-vs-contents distinction invisible
-    background: theme.palette.panelBackground.darken05+'!important',
-    
-    "&>*": {
-      display: "inline",
+    // !important: CkEditor whitens this when the cursor is inside.
+    background: 'transparent !important',
+
+    // Suppress the native <summary> marker in favour of ours.
+    listStyle: "none",
+    '&::-webkit-details-marker': {
+      display: "none",
     },
-  },
-  '& .detailsBlockTitle[open]': {
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
+    '&::marker': {
+      content: '""',
+    },
+    '&::before': {
+      ...collapsibleMarkerStyles(theme),
+    },
   },
   '& summary.detailsBlockTitle': {
     cursor: "pointer",
   },
+  // Half the gutter puts the rule directly under the triangle.
   '& .detailsBlockContent': {
-    padding: 8,
+    marginTop: 8,
+    marginLeft: COLLAPSIBLE_MARKER_GUTTER / 2,
+    paddingLeft: 14,
+    borderLeft: `1px solid ${theme.palette.grey[400]}`,
   },
-  // Cancel out a global paragraph style that adds bottom margin to paragraphs
-  // in the editor for some reason, which would create a page/editor mismatch
-  // and mess up the bottom margin of detail block contents.
-  "& .detailsBlockContent > p:last-child, & .detailsBlockTitle > p:last-child": {
+  // !important: the global paragraph margins differ between the
+  // editor and the rendered page, so they'd desync the spacing.
+  "& .detailsBlockContent > *:first-child, & .detailsBlockTitle > *:first-child": {
+    marginTop: '0 !important',
+  },
+  "& .detailsBlockContent > *:last-child, & .detailsBlockTitle > *:last-child": {
     marginBottom: '0 !important',
   },
-  
+
+  // The editors' <div> form is open unless marked closed.
+  '& details.detailsBlock[open] > .detailsBlockTitle::before, & div.detailsBlockTitle::before': {
+    transform: "rotate(90deg)",
+  },
+  '& .detailsBlock.closed div.detailsBlockTitle::before, & .detailsBlockClosed div.detailsBlockTitle::before': {
+    transform: "rotate(0deg)",
+  },
+  "& .detailsBlock.closed .detailsBlockContent, & .detailsBlockClosed .detailsBlockContent": {
+    display: "none",
+  },
+
   // Placeholder text in the editor for a collapsible section with no title.
   // CkEditor represents this with a <br> placeholder as:
   //     <p><br data-cke-filler="true"/></p>
@@ -405,33 +473,8 @@ const collapsibleSectionStyles = (theme: ThemeType) => ({
     color: theme.palette.greyAlpha(0.3),
     pointerEvents: "none",
     position: "absolute",
-    top: 8,
+    top: 0,
   },
-  
-  "& .detailsBlock.closed .detailsBlockContent": {
-    display: "none",
-  },
-  
-  // The 'div' part of this selector makes it specific to the editor (outside
-  // the editor it would be a <summary> tag)
-  '& div.detailsBlockTitle': {
-    position: "relative",
-    paddingLeft: 24,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-  },
-
-  // The 'div' part of this selector makes it specific to the editor (outside
-  // the editor it would be a <summary> tag)
-  '& div.detailsBlockTitle::before': {
-    content: '"▼"',
-    cursor: "pointer",
-    fontSize: 14,
-    position: "absolute",
-    left: 8,
-  },
-  '& .detailsBlock.closed div.detailsBlockTitle::before': {
-    content: '"▶"',
-  }
 });
 
 const conditionallyVisibleBlockStyles = (theme: ThemeType) => ({
@@ -484,6 +527,25 @@ const ctaButtonStyles = (theme: ThemeType) => ({
   }
 });
 
+// Diagrams drawn with Excalidraw; see @/lib/lexical/excalidrawDiagrams. Without
+// a width set by the user, they're displayed at their natural size (scaled
+// down if they don't fit). They're stored in light mode, and inverted in dark
+// mode the same way Excalidraw itself does it.
+const excalidrawDiagramStyles = (theme: ThemeType) => ({
+  [`& figure.${EXCALIDRAW_DIAGRAM_CLASS} svg`]: {
+    display: 'inline-block',
+    verticalAlign: 'top',
+    maxWidth: '100%',
+    height: 'auto',
+    ...(theme.dark && {
+      filter: EXCALIDRAW_DARK_MODE_FILTER,
+    }),
+  },
+  [`& figure.${EXCALIDRAW_DIAGRAM_RESIZED_CLASS} svg`]: {
+    width: '100%',
+  },
+});
+
 const baseBodyStyles = (theme: ThemeType) => ({
   ...theme.typography.body1,
   ...theme.typography.postStyle,
@@ -523,6 +585,9 @@ const baseBodyStyles = (theme: ThemeType) => ({
     whiteSpace: 'pre-wrap',
     textAlign: 'right',
     minWidth: 25,
+  },
+  '& span.math-tex': {
+    display: "inline-block",
   },
   '& code': {
     ...theme.typography.code
@@ -608,12 +673,10 @@ const baseBodyStyles = (theme: ThemeType) => ({
   },
   '& img': {
     maxWidth: "100%",
-    ...(theme.dark && {
-      // Override image background color to white (so that transparent isn't
-      // black). Necessary because there are a handful of posts with images that
-      // have black-on-transparent text in them.
-      background: "#ffffff"
-    })
+    // In dark mode, override image background color to white (so that
+    // transparent isn't black). Necessary because there are a handful of posts
+    // with images that have black-on-transparent text in them.
+    background: "light-dark(transparent,#ffffff)",
   },
   '& sup': {
     verticalAlign: 'baseline',
@@ -662,6 +725,7 @@ const baseBodyStyles = (theme: ThemeType) => ({
     ...theme.typography.caption,
     ...theme.typography.postStyle
   },
+  ...excalidrawDiagramStyles(theme),
   '& ol > li > ol': {
     listStyle: 'lower-alpha',
   },
@@ -788,7 +852,7 @@ export const commentBodyStyles = (theme: ThemeType, dontIncludePointerEvents?: b
     // HACK FIXME: Playing with pointer events is a horrible idea in general, and probably also in this context
     // but it's the only way I was able to make this weird stuff work.
     ...pointerEvents,
-    '& > *:hover ~ .spoiler': {
+    '& > *:hover ~ .spoiler, & > *:hover ~ .spoiler *': {
       color: theme.palette.panelBackground.spoilerBlock,
     },
     '& > *:hover ~ .spoiler:before': {
@@ -798,6 +862,13 @@ export const commentBodyStyles = (theme: ThemeType, dontIncludePointerEvents?: b
     '& hr': {
       marginTop: 12,
       marginBottom: 12
+    },
+    // LLM blocks use a slightly larger font in posts, but in comment-style
+    // content they should match the surrounding text. Otherwise the floated
+    // model label is taller than a comment line and displaces two lines.
+    '&& .llm-content-block': {
+      fontSize: 'inherit',
+      margin: 0,
     },
   }
   return commentBodyStyles;
@@ -864,10 +935,16 @@ export const ckEditorStyles = (theme: ThemeType) => {
         '--ck-content-font-color': 'initial',
         '--ck-content-line-height': 'initial',
         '--ck-content-word-break': 'initial',
+        '--ck-content-overflow-wrap': 'initial',
 
+        // As of v49, the editable's padding comes from this variable, which
+        // defaults to 1em on all sides. The left padding is cancelled out by
+        // the negative marginLeft.
+        '--ck-editor-editable-padding': '0 8px',
         marginLeft: -8,
         '--ck-focus-outer-shadow-geometry': "none",
         '--ck-focus-ring': theme.palette.border.transparent,
+        '--ck-editor-editable-focus-border-color': 'transparent',
         '--ck-focus-outer-shadow': "none",
         '--ck-inner-shadow': "none",
         '& p': {

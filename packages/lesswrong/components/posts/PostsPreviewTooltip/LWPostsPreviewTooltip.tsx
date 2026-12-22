@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import { useForumType } from '@/components/hooks/useForumType';
+import React, { useContext, useState } from 'react';
+import classNames from 'classnames';
 import { truncate } from '../../../lib/editor/ellipsize';
 import { postGetPageUrl, postGetKarma, postGetCommentCountStr } from '../../../lib/collections/posts/helpers';
 import { Card } from "@/components/widgets/Paper";
 import { AnalyticsContext } from "../../../lib/analyticsEvents";
 import { Link } from '../../../lib/reactRouterWrapper';
-import { POST_PREVIEW_ELEMENT_CONTEXT, getPostPreviewWidth } from './helpers';
+import { POST_PREVIEW_ELEMENT_CONTEXT, PostsTooltipIsClickableContext, getPostPreviewWidth } from './helpers';
 import type { PostsPreviewTooltipProps } from './PostsPreviewTooltip';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -19,6 +21,8 @@ import ContentStyles from "../../common/ContentStyles";
 import EventTime from "../../localGroups/EventTime";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { PostIndicatorHighlightContext, postIndicatorLabels, usePostIndicators } from '../postIndicators';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostWithDialogueMessageQuery = gql(`
   query LWPostsPreviewTooltip1($documentId: String, $dialogueMessageId: String) {
@@ -73,6 +77,15 @@ const highlightStyles = (theme: ThemeType) => ({
   ...highlightSimplifiedStyles
 })
 
+const tooltipInfoStyles = (theme: ThemeType) => ({
+  marginLeft: 2,
+  ...theme.typography.italic,
+  fontSize: "1.1rem",
+  color: theme.palette.grey[600],
+})
+
+const indicatorHighlightColor = "light-dark(rgba(0,0,0,.1),rgba(255,255,255,.2))";
+
 const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
   root: {
     width: getPostPreviewWidth(),
@@ -80,7 +93,7 @@ const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
     '& img': {
       maxHeight: "200px"
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     },
     '& .expand': {
@@ -113,10 +126,7 @@ const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
     marginBottom: -6,
   },
   tooltipInfo: {
-    marginLeft: 2,
-    ...theme.typography.italic,
-    fontSize: "1.1rem",
-    color: theme.palette.grey[600],
+    ...tooltipInfoStyles(theme),
     display: "flex",
     alignItems: "center",
     // Allow the username child to shrink below its intrinsic width so the
@@ -132,6 +142,10 @@ const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
+  },
+  eventInfo: {
+    ...tooltipInfoStyles(theme),
+    marginTop: 4,
   },
   highlight: {
     ...highlightStyles(theme)
@@ -164,10 +178,35 @@ const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
     color: theme.palette.grey[500],
     marginRight: 8
   },
+  highlightedIndicator: {
+    color: theme.palette.text.normal,
+    background: indicatorHighlightColor,
+    boxShadow: `0 0 0 2px ${indicatorHighlightColor}`,
+    borderRadius: 1,
+  },
 }))
 
-const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageInfo}: PostsPreviewTooltipProps) => {
+const PostIndicatorLabels = ({post, trailingSeparator}: {
+  post: PostsBase,
+  trailingSeparator: boolean,
+}) => {
   const classes = useStyles(styles);
+  const indicators = usePostIndicators(post);
+  const { highlightedIndicator } = useContext(PostIndicatorHighlightContext);
+  const shownLabels = postIndicatorLabels.filter(({indicator}) => indicators[indicator]);
+
+  return <>
+    {shownLabels.map(({indicator, label}, i) => <span key={indicator}>
+      <span className={classNames(highlightedIndicator === indicator && classes.highlightedIndicator)}>{label}</span>
+      {(trailingSeparator || i < shownLabels.length - 1) && ",  "}
+    </span>)}
+  </>;
+}
+
+const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageInfo}: PostsPreviewTooltipProps) => {
+  const { forumType } = useForumType();
+  const classes = useStyles(styles);
+  const isClickable = useContext(PostsTooltipIsClickableContext);
   const [expanded, setExpanded] = useState(false)
 
   const { loading, data: dataHighlight } = useQuery(HighlightWithHashQuery, {
@@ -210,6 +249,10 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
   if (post.isEvent && post.location) {
     eventLocation = <div>{post.location}</div>
   }
+  const eventInfo = (post.startTime || eventLocation) && <>
+    {post.startTime && <EventTime post={post} />}
+    {eventLocation}
+  </>
 
   const postTags = post.tags?.slice(0,2)
 
@@ -222,24 +265,27 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
             </div>
             <ContentStyles contentType="comment" className={classes.tooltipInfo}>
               { postsList && <span>
-                {post.startTime && <EventTime post={post} />}
-                {eventLocation}
+                {eventInfo}
+                <PostIndicatorLabels post={post} trailingSeparator={!!postTags?.length} />
                 {postTags?.map((tag, i) => <span key={tag?._id}>{tag?.name}{(i !== (postTags?.length - 1)) ? ",  " : ""}</span>)}
                 {renderWordCount && <span>{" "}<span className={classes.wordCount}>({wordCount} words)</span></span>}
               </span>}
               { !postsList && <>
                 {post.user && <div className={classes.userAndCoauthors}><PostsUserAndCoauthors post={post}/></div>}
                 <div className={classes.metadata}>
-                  <span className={classes.smallText}>{postGetKarma(post)} karma</span>
-                  <span className={classes.smallText}>{postGetCommentCountStr(post)}</span>
+                  <span className={classes.smallText}>{postGetKarma(post, forumType)} karma</span>
+                  <span className={classes.smallText}>{postGetCommentCountStr(post, forumType)}</span>
                   <span className={classes.smallText}>
                     <FormatDate date={post.postedAt}/>
                   </span>
                 </div>
               </>}
             </ContentStyles>
+            {!postsList && eventInfo && <ContentStyles contentType="comment" className={classes.eventInfo}>
+              {eventInfo}
+            </ContentStyles>}
           </div>
-          { !postsList && <div className={classes.bookmark}>
+          { !postsList && isClickable && <div className={classes.bookmark}>
             <BookmarkButton documentId={post._id} collectionName="Posts" initial={post.isBookmarked}/>
           </div>}
         </div>

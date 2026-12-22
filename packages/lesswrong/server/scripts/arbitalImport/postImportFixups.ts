@@ -1,14 +1,15 @@
 /* eslint-disable no-console */
 
 import Tags from "@/server/collections/tags/collection"
-import Revisions from "@/server/collections/revisions/collection"
+import { hardDeleteRevisions } from "@/server/collections/revisions/mutations";
+import { createAdminContext } from "@/server/vulcan-lib/createContexts";
 import { connectAndLoadArbitalDatabase } from "./arbitalImport";
 import { MultiDocuments } from "@/server/collections/multiDocuments/collection";
 import { runSqlQuery } from "@/server/sql/sqlClient";
 import keyBy from "lodash/keyBy";
 import reverse from "lodash/reverse";
 
-// Exported to allow running manually with "yarn repl"
+// Exported to allow running manually with "npm run repl"
 export const removeUnapprovedEdits = async (mysqlConnectionString: string) => {
   const database = await connectAndLoadArbitalDatabase(mysqlConnectionString);
   const revisionIdsToDelete: string[] = [];
@@ -87,9 +88,7 @@ export const removeUnapprovedEdits = async (mysqlConnectionString: string) => {
   }
   
   console.log(revisionIdsToDelete);
-  await Revisions.rawRemove({
-    _id: {$in: revisionIdsToDelete}
-  });
+  await hardDeleteRevisions(revisionIdsToDelete, createAdminContext());
   
 }
 

@@ -1,36 +1,56 @@
-import { isEAForum, newUserIconKarmaThresholdSetting, isAF, isLW } from '@/lib/instanceSettings';
+import { newUserIconKarmaThresholdSetting, type ForumTypeString } from '@/lib/instanceSettings';
 import { combineUrls, getSiteUrl } from '../../vulcan-lib/utils';
-import { userOwns, userCanDo, userIsMemberOf, PermissionableUser } from '../../vulcan-users/permissions';
-import type { PermissionResult } from '../../make_voteable';
+import { userOwns, userCanDo, userIsAdmin, userIsMemberOf, PermissionableUser } from '../../vulcan-users/permissions';
 import { DeferredForumSelect } from '@/lib/forumTypeUtils';
 import { TupleSet, UnionOf } from '@/lib/utils/typeGuardUtils';
 import type { ForumIconName } from '@/components/common/ForumIcon';
 import type { EditablePost } from '../posts/helpers';
 import { maybeDate } from '@/lib/utils/dateUtils';
+import moment from 'moment';
 import { isE2E } from '@/lib/executionEnvironment';
+import { userHasNarration } from '@/lib/betas';
 
 export const ACCOUNT_DELETION_COOLING_OFF_DAYS = 14;
 
-export const spamRiskScoreThreshold = 0.16 // Corresponds to recaptchaScore of 0.2
+export function userIsApproved(user: Pick<DbUser, 'reviewedByUserId' | 'snoozedUntilContentCount'> | null | undefined): boolean {
+  return !!user?.reviewedByUserId && !user.snoozedUntilContentCount;
+}
 
 export type UserDisplayNameInfo = { username?: string | null, fullName?: string | null, displayName: string | null };
 export interface PermissionsPostMinimumInfo {
-  shortform: boolean,
+  shortform?: boolean | null,
   user?: PostsAuthors['user'],
   userId: string | null,
-  rejected: boolean | null,
-  commentsLocked: boolean | null,
-  commentsLockedToAccountsCreatedAfter: Date | string | null,
-  bannedUserIds: string[] | null,
-  frontpageDate: Date | string | null,
+  rejected?: boolean | null,
+  commentsLocked?: boolean | null,
+  commentsLockedToAccountsCreatedAfter?: Date | string | null,
+  bannedUserIds?: string[] | null,
+  frontpageDate?: Date | string | null,
+}
+
+type PostModerationAuthor = PermissionableUser & {
+  bannedUserIds?: string[] | null,
+  bannedPersonalUserIds?: string[] | null,
+};
+
+type AuthorCommentBanReason = "post" | "allPosts" | "allPersonalPosts";
+
+const getAuthorCommentBanMessage = (reason: AuthorCommentBanReason): string => {
+  switch (reason) {
+    case "allPersonalPosts":
+      return "This post's author has blocked you from commenting on any of their personal blog posts.";
+    case "post":
+    case "allPosts":
+      return "This post's author has blocked you from commenting.";
+  }
 }
 
 // Get a user's display name (not unique, can take special characters and spaces)
-export const userGetDisplayName = (user: UserDisplayNameInfo | null): string => {
+export const userGetDisplayName = (user: UserDisplayNameInfo | null, forumType: ForumTypeString): string => {
   if (!user) {
     return "";
   } else {
-    return (isAF()
+    return (forumType === 'AlignmentForum'
       ? (user.fullName || user.displayName) ?? ""
       : (user.displayName || getUserName(user)) ?? ""
     ).trim();
@@ -54,25 +74,27 @@ export const userOwnsAndInGroup = (group: PermissionGroups) => {
 }
 
 /**
+ * Whether a user can change a user's narration settings (the voice their
+ * writing is read in, and how their name is said): their own, or as an admin
+ * anyone's, if narration is something they have.
+ */
+export const userCanEditNarrationSettings = (user: UsersCurrent|DbUser|null, targetUser: UsersMinimumInfo|DbUser): boolean => {
+  return userHasNarration(user) && (userOwns(user, targetUser) || userIsAdmin(user));
+}
+
+/**
  * Count a user as "new" if they have low karma or joined less than a week ago
  */
-export const isNewUser = (user: UsersMinimumInfo): boolean => {
+export const isNewUser = (user: UsersMinimumInfo, forumType: ForumTypeString): boolean => {
   const oneYearInMs = 365*24*60*60*1000;
   const oneWeekInMs = 7*24*60*60*1000;
   const userCreatedAt = new Date(user.createdAt);
 
-  const karmaThreshold = newUserIconKarmaThresholdSetting.get()
+  const karmaThreshold = newUserIconKarmaThresholdSetting.get(forumType)
   const userKarma = user.karma;
   const userBelowKarmaThreshold = karmaThreshold && userKarma < karmaThreshold;
 
-  // For the EA forum, return true if either:
-  // 1. the user is below the karma threshold, or
-  // 2. the user was created less than a week ago
-  if (isEAForum()) {
-    return userBelowKarmaThreshold || userCreatedAt.getTime() > new Date().getTime() - oneWeekInMs;
-  }
-
-  // Elsewhere, only return true for a year after creation if the user remains below the karma threshold
+  // Only return true for a year after creation if the user remains below the karma threshold
   if (userBelowKarmaThreshold) {
     return userCreatedAt.getTime() > new Date().getTime() - oneYearInMs;
   }
@@ -124,6 +146,9 @@ export const userCanEditUsersBannedUserIds = (currentUser: DbUser|null, targetUs
   )
 }
 
+export const MODERATE_OWN_PERSONAL_KARMA_THRESHOLD = 50;
+export const TRUSTLEVEL1_KARMA_THRESHOLD = 2000;
+
 const postHasModerationGuidelines = (
   post: PostsBase | PostsModerationGuidelines | DbPost,
 ): boolean => {
@@ -137,61 +162,71 @@ const postHasModerationGuidelines = (
   );
 }
 
+type ModerationPermission =
+  | { canModerate: true, reason: null }
+  | { canModerate: false, reason: string };
+
 export const userCanModeratePost = (
   user: UsersProfile|UsersCurrent|DbUser|null,
   post?: PostsBase|PostsModerationGuidelines|DbPost|null,
-): boolean => {
-  if (userCanDo(user,"posts.moderate.all")) {
-    return true
+): ModerationPermission => {
+  if (userCanDo(user, "posts.moderate.all")) {
+    return { canModerate: true, reason: null };
   }
-  if (!user || !post) {
-    return false
+  if (!user) {
+    return { canModerate: false, reason: "You must be logged in to moderate comments." };
   }
-  // Users who can moderate their personal posts can moderate any post that
-  // meets all of the following:
-  //  1) they own
-  //  2) has moderation guidelins
-  //  3) is not on the frontpage
-  if (
-    userCanDo(user, "posts.moderate.own.personal") &&
-    userOwns(user, post) &&
-    postHasModerationGuidelines(post) &&
-    !post.frontpageDate
-  ) {
-    return true
+  if (!post || !userOwns(user, post)) {
+    return { canModerate: false, reason: "Only moderators and the post's author can moderate comments on this post." };
   }
-  // Users who can moderate all of their own posts (even those on the frontpage)
-  // can moderate any post that meets all of the following:
-  //  1) they own
-  //  2) has moderation guidelines
-  // We have now checked all the possible conditions for posting, if they fail
-  // this, check they cannot moderate this post
-  return !!(
-    userCanDo(user,"posts.moderate.own") &&
-    userOwns(user, post) &&
-    postHasModerationGuidelines(post)
-  )
+  const canModeratePersonalPosts = userCanDo(user, "posts.moderate.own.personal");
+  const canModerateAllOwnPosts = userCanDo(user, "posts.moderate.own");
+  if (!canModeratePersonalPosts && !canModerateAllOwnPosts) {
+    return { canModerate: false, reason: `You need at least ${MODERATE_OWN_PERSONAL_KARMA_THRESHOLD} karma to moderate comments on your posts.` };
+  }
+  if (post.frontpageDate && !canModerateAllOwnPosts) {
+    return { canModerate: false, reason: `You need at least ${TRUSTLEVEL1_KARMA_THRESHOLD} karma to moderate comments on your frontpage posts.` };
+  }
+  if (!postHasModerationGuidelines(post)) {
+    if (post.shortform) {
+      return { canModerate: false, reason: "You can't moderate comments on your quick takes page because it doesn't have moderation guidelines or a moderation style set." };
+    }
+    return { canModerate: false, reason: "You can only moderate comments on your posts if the post has moderation guidelines or a moderation style set. You can add these by editing the post." };
+  }
+  return { canModerate: true, reason: null };
 }
 
-export const userCanModerateComment = (user: UsersProfile|UsersCurrent|DbUser|null, post: PostsBase|DbPost|null , tag: TagBasicInfo|DbTag|null, comment: CommentsList|DbComment) => {
-  if (!user || !comment) {
-    return false;
+export const userCanModerateComment = (
+  user: UsersProfile|UsersCurrent|DbUser|null,
+  post: PostsBase|DbPost|null,
+  tag: TagBasicInfo|DbTag|null,
+  comment: CommentsList|DbComment,
+): ModerationPermission => {
+  if (!user) {
+    return { canModerate: false, reason: "You must be logged in to delete comments." };
   }
+  if (!post && !tag) {
+    return { canModerate: false, reason: "Comments that aren't on a post or tag can't be deleted." };
+  }
+  const ownsComment = userOwns(user, comment);
+  if (ownsComment && !comment.directChildrenCount) {
+    return { canModerate: true, reason: null };
+  }
+  const hasRepliesReason = "You can't delete your comment because it has replies. You can retract it instead.";
   if (post) {
-    if (userCanModeratePost(user, post)) return true 
-    if (userOwns(user, comment) && !comment.directChildrenCount) return true 
-    return false
-  } else if (tag) {
-    if (userIsMemberOf(user, "sunshineRegiment")) {
-      return true;
-    } else if (userOwns(user, comment) && !comment.directChildrenCount) {
-      return true 
-    } else {
-      return false
+    const postPermission = userCanModeratePost(user, post);
+    if (!postPermission.canModerate && ownsComment && !userOwns(user, post)) {
+      return { canModerate: false, reason: hasRepliesReason };
     }
-  } else {
-    return false
+    return postPermission;
   }
+  if (userIsMemberOf(user, "sunshineRegiment")) {
+    return { canModerate: true, reason: null };
+  }
+  if (ownsComment) {
+    return { canModerate: false, reason: hasRepliesReason };
+  }
+  return { canModerate: false, reason: "Only moderators can delete this comment." };
 }
 
 export const userCanCommentLock = (user: UsersCurrent|DbUser|null, post: PostsBase | DbPost | (EditablePost & { userId: string | null}) | null): boolean => {
@@ -207,7 +242,7 @@ export const userCanCommentLock = (user: UsersCurrent|DbUser|null, post: PostsBa
   )
 }
 
-export const userIsBannedFromPost = (user: UsersMinimumInfo|DbUser, post: PermissionsPostMinimumInfo, postAuthor: PermissionableUser|DbUser|null): boolean => {
+export const userIsBannedFromPost = (user: UsersMinimumInfo|DbUser, post: PermissionsPostMinimumInfo, postAuthor: PostModerationAuthor|DbUser|null): boolean => {
   if (!post) return false;
   return !!(
     post.bannedUserIds?.includes(user._id) &&
@@ -215,7 +250,7 @@ export const userIsBannedFromPost = (user: UsersMinimumInfo|DbUser, post: Permis
   )
 }
 
-export const userIsNotShortformOwner = (user: UsersCurrent|DbUser, post: PermissionsPostMinimumInfo): boolean => {
+const userIsNotShortformOwner = (user: UsersCurrent|DbUser, post: PermissionsPostMinimumInfo): boolean => {
   return !!(
     post.shortform &&
     post.userId &&
@@ -223,68 +258,81 @@ export const userIsNotShortformOwner = (user: UsersCurrent|DbUser, post: Permiss
   )
 }
 
-export const userIsBannedFromAllPosts = (user: UsersCurrent|DbUser, post: PermissionsPostMinimumInfo, postAuthor: PermissionableUser|DbUser|null): boolean => {
+export const userIsBannedFromAllPosts = (user: UsersCurrent|DbUser, post: PermissionsPostMinimumInfo, postAuthor: PostModerationAuthor|DbUser|null): boolean => {
   return !!(
-    // @ts-ignore FIXME: Not enforcing that the fragment includes bannedUserIds
     postAuthor?.bannedUserIds?.includes(user._id) &&
-    // @ts-ignore FIXME: Not enforcing that the fragment includes user.groups
     userCanDo(postAuthor, 'posts.moderate.own') &&
     postAuthor && userOwns(postAuthor, post)
   )
 }
 
-export const userIsBannedFromAllPersonalPosts = (user: UsersCurrent|DbUser, post: PermissionsPostMinimumInfo, postAuthor: PermissionableUser|DbUser|null): boolean => {
+export const userIsBannedFromAllPersonalPosts = (user: UsersCurrent|DbUser, post: PermissionsPostMinimumInfo, postAuthor: PostModerationAuthor|DbUser|null): boolean => {
   return !!(
-    // @ts-ignore FIXME: Not enforcing that the fragment includes bannedUserIds
     postAuthor?.bannedPersonalUserIds?.includes(user._id) &&
-    // @ts-ignore FIXME: Not enforcing that the fragment includes user.groups
     userCanDo(postAuthor, 'posts.moderate.own.personal') &&
     postAuthor && userOwns(postAuthor, post)
   )
 }
 
-export const userIsAllowedToComment = (user: UsersCurrent|DbUser|null, post: PermissionsPostMinimumInfo|null, postAuthor: PermissionableUser|DbUser|null, isReply: boolean): boolean => {
-  if (!user) return false
-  if (user.deleted) return false
-  if (user.allCommentingDisabled) return false
+const getAuthorCommentBanReason = (user: UsersCurrent|DbUser, post: PermissionsPostMinimumInfo|null, postAuthor: PostModerationAuthor|DbUser|null): AuthorCommentBanReason | null => {
+  if (!post) return null;
+  if (userIsBannedFromPost(user, post, postAuthor)) {
+    return "post";
+  }
+  if (userIsBannedFromAllPosts(user, post, postAuthor)) {
+    return "allPosts";
+  }
+  if (userIsBannedFromAllPersonalPosts(user, post, postAuthor) && !post.frontpageDate) {
+    return "allPersonalPosts";
+  }
+  return null;
+}
 
-  // this has to check for post.userId because that isn't consisently provided to CommentsNewForm components, which resulted in users failing to be able to comment on their own shortform post
-  if (user.commentingOnOtherUsersDisabled && post?.userId && (post.userId !== user._id))
-    return false
+type CommentingPermission =
+  | { canComment: true, reason: null }
+  | { canComment: false, reason: string };
 
-  if (post) {
-    if (post.shortform && post.userId && post.userId !== user._id && !isReply) {
-      return false;
-    }
-
-    if (post.commentsLocked) {
-      return false
-    }
-    if (post.rejected) {
-      return false
-    }
-    
-    const lockDate = maybeDate(post.commentsLockedToAccountsCreatedAfter)
-    const userCreatedDate = maybeDate(user.createdAt);
-    
-    if (lockDate && lockDate < userCreatedDate) {
-      return false
-    }
-  
-    if (userIsBannedFromPost(user, post, postAuthor)) {
-      return false
-    }
-  
-    if (userIsBannedFromAllPosts(user, post, postAuthor)) {
-      return false
-    }
-  
-    if (userIsBannedFromAllPersonalPosts(user, post, postAuthor) && !post.frontpageDate) {
-      return false
-    }
+export const userIsAllowedToComment = (user: UsersCurrent|DbUser|null, post: PermissionsPostMinimumInfo|null, postAuthor: PostModerationAuthor|DbUser|null, isReply: boolean): CommentingPermission => {
+  if (!user) {
+    return { canComment: false, reason: "You must be logged in to comment." };
+  }
+  if (user.deleted) {
+    return { canComment: false, reason: "You can't comment because your account has been deleted." };
+  }
+  if (user.allCommentingDisabled) {
+    return { canComment: false, reason: "Commenting has been disabled for your account." };
   }
 
-  return true
+  // this has to check for post.userId because that isn't consisently provided to CommentsNewForm components, which resulted in users failing to be able to comment on their own shortform post
+  if (user.commentingOnOtherUsersDisabled && post?.userId && (post.userId !== user._id)) {
+    return { canComment: false, reason: "Commenting on other users' posts has been disabled for your account." };
+  }
+
+  if (!post) {
+    return { canComment: true, reason: null };
+  }
+  if (!isReply && userIsNotShortformOwner(user, post)) {
+    return { canComment: false, reason: "Only the owner of a Quick Take's container can leave top-level comments on it." };
+  }
+  if (post.commentsLocked) {
+    return { canComment: false, reason: "Comments on this post are disabled." };
+  }
+  if (post.rejected) {
+    return { canComment: false, reason: "Comments on this post are disabled because it was rejected." };
+  }
+
+  const lockDate = maybeDate(post.commentsLockedToAccountsCreatedAfter)
+  const userCreatedDate = maybeDate(user.createdAt);
+  if (lockDate && lockDate < userCreatedDate) {
+    const formattedLockDate = moment.utc(lockDate).format("MMMM D, YYYY");
+    return { canComment: false, reason: `Comments on this post are disabled for accounts created after ${formattedLockDate}.` };
+  }
+
+  const authorBanReason = getAuthorCommentBanReason(user, post, postAuthor);
+  if (authorBanReason) {
+    return { canComment: false, reason: getAuthorCommentBanMessage(authorBanReason) };
+  }
+  return { canComment: true, reason: null };
 }
 
 // Return true if the user's account has at least one verified email address.
@@ -312,33 +360,47 @@ export function getUserEmail (user: UserMaybeWithEmail|null): string | undefined
 }
 
 // Replaces Users.getProfileUrl from the vulcan-users package.
-export const userGetProfileUrl = (user: DbUser|UsersMinimumInfo|SearchUser|UsersMapEntry|null, isAbsolute=false): string => {
+export const userGetProfileUrl = (user: DbUser|UsersMinimumInfo|SearchUser|UsersMapEntry|null): string => {
   if (!user) return "";
   
   if (user.slug) {
-    return userGetProfileUrlFromSlug(user.slug, isAbsolute);
+    return userGetProfileUrlFromSlug(user.slug);
   } else {
     return "";
   }
 }
 
-export const userGetProfileUrlFromSlug = (userSlug: string, isAbsolute=false): string => {
+export const userGetProfileUrlFromSlug = (userSlug: string): string => {
   if (!userSlug) return "";
   
-  const prefix = isAbsolute ? getSiteUrl().slice(0,-1) : '';
-  return `${prefix}/users/${userSlug}`;
+  return `/users/${userSlug}`;
 }
 
-export const userGetAnalyticsUrl = (user: {slug: string}, isAbsolute=false): string => {
+export const userGetAnalyticsUrl = (user: {slug: string}): string => {
   if (!user) return "";
 
   if (user.slug) {
-    return `${userGetProfileUrlFromSlug(user.slug, isAbsolute)}/stats`;
+    return `${userGetProfileUrlFromSlug(user.slug)}/stats`;
   } else {
     return "";
   }
 }
 
+
+export const userGetAbsoluteProfileUrl = (user: DbUser|UsersMinimumInfo|SearchUser|UsersMapEntry|null, forumType: ForumTypeString): string => {
+  const relativeUrl = userGetProfileUrl(user);
+  return relativeUrl ? getSiteUrl(forumType).slice(0, -1) + relativeUrl : "";
+};
+
+export const userGetAbsoluteProfileUrlFromSlug = (userSlug: string, forumType: ForumTypeString): string => {
+  const relativeUrl = userGetProfileUrlFromSlug(userSlug);
+  return relativeUrl ? getSiteUrl(forumType).slice(0, -1) + relativeUrl : "";
+};
+
+export const userGetAbsoluteAnalyticsUrl = (user: {slug: string}, forumType: ForumTypeString): string => {
+  const relativeUrl = userGetAnalyticsUrl(user);
+  return relativeUrl ? getSiteUrl(forumType).slice(0, -1) + relativeUrl : "";
+};
 
 export const userUseMarkdownPostEditor = (user: UsersCurrent|DbUser|null): boolean => {
   if (!user) {
@@ -353,6 +415,10 @@ export const userCanEditUser = (currentUser: UsersCurrent|DbUser|null, user: Has
   // user objects are safe, but if userOwns allowed them it would make the type
   // checks much less safe.
   return userOwns(currentUser, user as UsersMinimumInfo|DbUser) || userCanDo(currentUser, 'users.edit.all')
+}
+
+export const userCanSeeAdminSettingsTab = (user: UsersCurrent|DbUser|null): boolean => {
+  return userIsAdmin(user) || userIsMemberOf(user, 'realAdmins') || userIsMemberOf(user, 'alignmentForumAdmins');
 }
 
 interface UserLocation {
@@ -382,16 +448,16 @@ export const userGetLocation = (currentUser: UsersCurrent|DbUser|null): {
   return {lat: placeholderLat, lng: placeholderLng, known: false}
 }
 
-export const userGetPostCount = (user: UsersMinimumInfo|DbUser): number => {
-  if (isAF()) {
+export const userGetPostCount = (user: UsersMinimumInfo|DbUser, forumType: ForumTypeString): number => {
+  if (forumType === 'AlignmentForum') {
     return user.afPostCount;
   } else {
     return user.postCount;
   }
 }
 
-export const userGetCommentCount = (user: UsersMinimumInfo|DbUser): number => {
-  if (isAF()) {
+export const userGetCommentCount = (user: UsersMinimumInfo|DbUser, forumType: ForumTypeString): number => {
+  if (forumType === 'AlignmentForum') {
     return user.afCommentCount;
   } else {
     return user.commentCount;
@@ -403,10 +469,10 @@ export const isMod = (user: UsersProfile|UsersCurrent|DbUser): boolean => {
 }
 
 const SHOW_NEW_USER_GUIDELINES_AFTER = new Date('10-07-2022');
-export const requireNewUserGuidelinesAck = (user: UsersCurrent) => {
+export const requireNewUserGuidelinesAck = (user: UsersCurrent, forumType: ForumTypeString) => {
   if (isE2E) return false;
   
-  if (!isLW()) return false;
+  if (forumType !== 'LessWrong') return false;
 
   const userCreatedAfterCutoff = user.createdAt
     ? new Date(user.createdAt) > SHOW_NEW_USER_GUIDELINES_AFTER
@@ -424,20 +490,6 @@ export const getSignature = (name: string) => {
 export const getSignatureWithNote = (name: string, note: string) => {
   return `${getSignature(name)}: ${note}\n`;
 };
-
-export async function appendToSunshineNotes({moderatedUserId, adminName, text, context}: {
-  moderatedUserId: string,
-  adminName: string,
-  text: string,
-  context: ResolverContext,
-}): Promise<void> {
-  const moderatedUser = await context.Users.findOne({_id: moderatedUserId});
-  if (!moderatedUser) throw "Invalid userId in appendToSunshineNotes";
-  const newNote = getSignatureWithNote(adminName, text);
-  const oldNotes = moderatedUser.sunshineNotes ?? "";
-  const updatedNotes = `${newNote}${oldNotes}`;
-  await context.Users.rawUpdateOne({_id: moderatedUserId}, {$set: {sunshineNotes: updatedNotes}});
-}
 
 export const SOCIAL_MEDIA_PROFILE_FIELDS = {
   linkedinProfileURL: 'linkedin.com/in/',
@@ -461,7 +513,7 @@ export const socialMediaSiteNameToHref = (
   : profileFieldToSocialMediaHref(`${siteName}ProfileURL`, userUrl);
 
 export const userShortformPostTitle = (user: Pick<DbUser, "displayName">) => {
-  const shortformName = isEAForum() ? "Quick takes" : "Shortform";
+  const shortformName = "Shortform";
 
   // Emoji's aren't allowed in post titles, see `assertPostTitleHasNoEmojis`
   const displayNameWithoutEmojis = user.displayName?.replace(/\p{Extended_Pictographic}/gu, '');
@@ -606,4 +658,3 @@ export type CareerStage = {
 };
 
 export const MULTISELECT_SUGGESTION_LIMIT = 8;
-

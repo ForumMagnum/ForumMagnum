@@ -1,13 +1,17 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EditorContents } from '../../editor/Editor';
 import { useDynamicTableOfContents } from '../../hooks/useDynamicTableOfContents';
 import TableOfContents from "./TableOfContents";
 import MultiToCLayout, { HOVER_CLASSNAME } from "./MultiToCLayout";
 import { DynamicTableOfContentsContext } from '@/components/common/sharedContexts';
-import { isLWorAF } from '@/lib/instanceSettings';
 import type { ToCData, ToCSection } from '@/lib/tableOfContents';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import classNames from 'classnames';
+import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
+import { breakpoints } from '@/lib/breakpoints';
+
+
+
+const TOC_REFRESH_DEBOUNCE_MS = 300;
 
 const EMPTY_TOC_DATA: ToCData = {
   html: null,
@@ -36,7 +40,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
         0px
       `,
       // At md breakpoint, collapse the sidebar column (same as sidenotes)
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         gridTemplateColumns: `
           0px
           minmax(200px, 270px)
@@ -48,7 +52,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
           0px
         `,
       },
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         gridTemplateColumns: `
           0px
           0px
@@ -65,7 +69,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
       justifySelf: 'end',
       width: '100%',
       maxWidth: 320,
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         display: 'none',
       },
     },
@@ -82,7 +86,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
       height: 'calc(100vh - 12px)',
       transition: 'top 0.2s ease-in-out, height 0.2s ease-in-out',
       // Account for the fixed mobile bottom bar (56px) below lg
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         height: 'calc(100vh - 56px - 12px)',
       },
     },
@@ -96,7 +100,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
     [`& .${EDITOR_TOC_SCROLLER_CLASS_NAME}`]: {
       top: 0,
       height: 'calc(100vh - 12px)',
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         height: 'calc(100vh - 56px - 12px)',
       },
     },
@@ -105,7 +109,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
     [`body:has(.headroom--pinned) .${EDITOR_TOC_SCROLLER_CLASS_NAME}, body:has(.headroom--unfixed) .${EDITOR_TOC_SCROLLER_CLASS_NAME}`]: {
       top: 'var(--header-height)',
       height: 'calc(100vh - var(--header-height) - 12px)',
-      [theme.breakpoints.down('md')]: {
+      [breakpoints.down('md')]: {
         height: 'calc(100vh - var(--header-height) - 56px - 12px)',
       },
     },
@@ -122,6 +126,10 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
  * Scoped to `.ck-editor__editable` to avoid picking up headings from other parts of the
  * page (e.g. moderation warnings rendered above the editor).
  */
+function isTocEligibleHeading(heading: Element): boolean {
+  return !heading.closest('.spoilers, .spoiler, .detailsBlockContent, pre, code');
+}
+
 function syncHeadingIdsToEditorDom(sections: ToCSection[]) {
   const editorContent = (
     document.querySelector('#postContent .ck-editor__editable')
@@ -130,7 +138,8 @@ function syncHeadingIdsToEditorDom(sections: ToCSection[]) {
   );
   if (!editorContent) return;
 
-  const headings = Array.from(editorContent.querySelectorAll('h1, h2, h3, h4'));
+  const headings = Array.from(editorContent.querySelectorAll('h1, h2, h3, h4'))
+    .filter(isTocEligibleHeading);
   const contentSections = sections.filter(s => s.title && !s.divider && !s.answer);
 
   headings.forEach((heading, idx) => {
@@ -161,20 +170,35 @@ export const DynamicTableOfContents = ({title, rightColumnChildren, children}: {
   });
   const resolvedSectionData = useMemo(() => sectionData ?? EMPTY_TOC_DATA, [sectionData]);
 
-  const useFixedPositionToc = isLWorAF();
-
   // Sync heading IDs to the live editor DOM so FixedPositionToC can measure positions
   useEffect(() => {
-    if (!useFixedPositionToc || !resolvedSectionData.sections.length) return;
+    if (!resolvedSectionData.sections.length) return;
     syncHeadingIdsToEditorDom(resolvedSectionData.sections);
-  }, [useFixedPositionToc, resolvedSectionData]);
+  }, [resolvedSectionData]);
 
+  // Debounce TOC refreshes so that typing in the editor doesn't recompute the
+  // ToC (parse-document + extract-sections + re-render every row) on every
+  // keystroke. The first call passes through immediately so the initial ToC
+  // for a loaded post shows up without a delay.
+  const hasInitializedToc = useRef(false);
+  const flushTocHtml = useDebouncedCallback((html: string) => {
+    setLatestHtml(html);
+  }, {
+    rateLimitMs: TOC_REFRESH_DEBOUNCE_MS,
+    callOnLeadingEdge: false,
+    onUnmount: "cancelPending",
+    allowExplicitCallAfterUnmount: false,
+  });
   const setToc = useCallback((document: EditorContents) => {
     // TODO handle markdown and everything else
-    if (document.type === 'ckEditorMarkup' || document.type === 'lexical') {
-      setLatestHtml(document.value)
+    if (document.type !== 'ckEditorMarkup' && document.type !== 'lexical') return;
+    if (!hasInitializedToc.current) {
+      hasInitializedToc.current = true;
+      setLatestHtml(document.value);
+      return;
     }
-  }, []);
+    flushTocHtml(document.value);
+  }, [flushTocHtml]);
 
   const context = useMemo(() => ({setToc: setToc}), [setToc]);
 
@@ -186,7 +210,7 @@ export const DynamicTableOfContents = ({title, rightColumnChildren, children}: {
     fixedPositionToc={true}
   />;
 
-  return <div className={classNames(useFixedPositionToc && classes.editorLayout)}>
+  return <div className={classes.editorLayout}>
     <DynamicTableOfContentsContext.Provider value={context}>
       <MultiToCLayout
         segments={[{

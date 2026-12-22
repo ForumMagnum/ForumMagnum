@@ -1,6 +1,5 @@
-import React, { useCallback, useState, useEffect, useRef } from "react";
+import React, { useCallback, useRef } from "react";
 import { useCurrentUser } from "../common/withUser";
-import Switch from '@/lib/vendor/@material-ui/core/src/Switch';
 import { useUpdateCurrentUser } from "../hooks/useUpdateCurrentUser";
 import { useDialog } from "../common/withDialog";
 import LoginPopup from "../users/LoginPopup";
@@ -8,6 +7,7 @@ import { defineStyles, useStyles } from "../hooks/useStyles";
 import { NotificationTypeSettings } from "@/lib/collections/users/notificationFieldHelpers";
 import LWTooltip from "../common/LWTooltip";
 import ToggleSwitch from "../common/ToggleSwitch";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("AutoEmailSubscribeCheckbox", (theme) => ({
   root: {
@@ -47,7 +47,7 @@ const styles = defineStyles("AutoEmailSubscribeCheckbox", (theme) => ({
     filter: "grayscale(100%)",
   },
   hideOnMobile: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },

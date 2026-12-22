@@ -1,3 +1,4 @@
+import { createAdminContext, createAnonymousContext } from '../vulcan-lib/createContexts';
 import merge from 'lodash/merge';
 import Revisions from '../../server/collections/revisions/collection';
 import { ckEditorBundleVersion } from '../../lib/wrapCkEditor';
@@ -7,8 +8,8 @@ import { cheerioWrapAll } from '../editor/conversionUtils';
 import { cheerioParse } from '../utils/htmlUtil';
 import { registerMigration } from './migrationUtils';
 import { sleep } from '../../lib/helpers';
-import { fetchFragment, fetchFragmentSingle } from '../fetchFragment';
-import { PostsOriginalContents } from '@/lib/collections/posts/fragments';
+import { Posts } from '../../server/collections/posts/collection';
+import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
 
 const widgetizeDialogueMessages = (html: string, _postId: string) => {
   const $ = cheerioParse(html);
@@ -28,8 +29,7 @@ const widgetizeDialogueMessages = (html: string, _postId: string) => {
   return { anyChanges, migratedHtml: $.html() };
 }
 
-async function wrapMessageContents(dialogue: PostsOriginalContents) {
-  const postId = dialogue._id;
+async function wrapMessageContents(postId: string) {
   const latestRevisionPromise = Revisions.findOne({ documentId: postId, fieldName: 'contents' }, { sort: { editedAt: -1 } });
   const ckEditorId = postIdToCkEditorDocumentId(postId);
   
@@ -43,8 +43,12 @@ async function wrapMessageContents(dialogue: PostsOriginalContents) {
     console.log('Error getting remote html of dialogue', { err });
   }
 
-  // If there's no remote session for a dialogue, fall back to migrating the latest revision, then fall back to migrating the post contents
-  html ??= (await latestRevisionPromise)?.originalContents?.data ?? dialogue.contents?.originalContents?.data;
+  // If there's no remote session for a dialogue, fall back to migrating the latest revision
+  const latestRevision = await latestRevisionPromise;
+  const latestRevisionOriginalContents = latestRevision
+    ? await getStoredOriginalContentsForRevision(latestRevision, createAnonymousContext())
+    : null;
+  html ??= latestRevisionOriginalContents?.data;
 
   const results = widgetizeDialogueMessages(html!, postId);
   return {
@@ -54,7 +58,7 @@ async function wrapMessageContents(dialogue: PostsOriginalContents) {
 }
 
 async function saveAndDeleteRemoteDocument(postId: string, migratedHtml: string, ckEditorId: string) {
-  await saveOrUpdateDocumentRevision(postId, migratedHtml);
+  await saveOrUpdateDocumentRevision(postId, migratedHtml, "LessWrong");
 
   try {
     //Repeated twice because ckEditor is bad at their jobs. Without this, 
@@ -67,10 +71,9 @@ async function saveAndDeleteRemoteDocument(postId: string, migratedHtml: string,
   }
 }
 
-async function _migrateDialogue(dialogue: PostsOriginalContents) {
-  const postId = dialogue._id;
+async function _migrateDialogue(postId: string) {
   const ckEditorId = postIdToCkEditorDocumentId(postId);
-  const { anyChanges, migratedHtml, remoteDocument } = await wrapMessageContents(dialogue);
+  const { anyChanges, migratedHtml, remoteDocument } = await wrapMessageContents(postId);
   if (anyChanges) {
     await saveAndDeleteRemoteDocument(postId, migratedHtml, ckEditorId);
 
@@ -88,7 +91,7 @@ async function _migrateDialogue(dialogue: PostsOriginalContents) {
       const newDocumentPayload: CreateDocumentPayload = merge({ ...remoteDocument }, updatedContent);
       // Push the selected revision
       try {
-        await createRemoteStorageDocument(newDocumentPayload);
+        await createRemoteStorageDocument(newDocumentPayload, createAdminContext().forumType);
       } catch (err) {
         //eslint-disable-next-line no-console
         console.log('Error pushing new document payload', { err })
@@ -100,14 +103,8 @@ async function _migrateDialogue(dialogue: PostsOriginalContents) {
 }
 
 export const migrateDialogue = async (postId: string) => {
-  const dialogue = await fetchFragmentSingle({
-    collectionName: "Posts",
-    fragmentDoc: PostsOriginalContents,
-    selector: {_id: postId},
-    currentUser: null,
-    skipFiltering: true,
-  });
-  if (dialogue) await _migrateDialogue(dialogue)
+  const dialogue = await Posts.findOne({_id: postId}, {}, {_id: 1});
+  if (dialogue) await _migrateDialogue(dialogue._id)
 }
 
 export default registerMigration({
@@ -115,14 +112,8 @@ export default registerMigration({
   dateWritten: "2023-10-25",
   idempotent: true,
   action: async () => {
-    const dialogues = await fetchFragment({
-      collectionName: "Posts",
-      fragmentDoc: PostsOriginalContents,
-      selector: {collabEditorDialogue: true},
-      currentUser: null,
-      skipFiltering: true,
-    });
-    const dialogueMigrations = dialogues.map(_migrateDialogue);
+    const dialogues = await Posts.find({collabEditorDialogue: true}, {}, {_id: 1}).fetch();
+    const dialogueMigrations = dialogues.map((dialogue) => _migrateDialogue(dialogue._id));
 
     await Promise.all(dialogueMigrations);
     await flushAllCkEditorCollaborations();

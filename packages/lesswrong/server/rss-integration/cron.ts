@@ -1,3 +1,4 @@
+import type { ForumTypeString } from "@/lib/instanceSettings";
 import RSSFeeds from '../../server/collections/rssfeeds/collection';
 import Users from '../../server/collections/users/collection';
 import { asyncForeachSequential } from '../../lib/utils/asyncUtils';
@@ -7,21 +8,20 @@ import { accessFilterSingle } from '../../lib/utils/schemaUtils';
 import { diffHtml } from '../resolvers/htmlDiff';
 import { sanitize } from "@/lib/utils/sanitize";
 import { dataToHTML } from '../editor/conversionUtils';
-import { fetchFragmentSingle } from '../fetchFragment';
 import gql from 'graphql-tag';
 import { createPost } from '../collections/posts/mutations';
 import { computeContextFromUser } from '../vulcan-lib/apollo-server/context';
 import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
 import { updateRSSFeed } from '../collections/rssfeeds/mutations';
-import { PostsOriginalContents } from '@/lib/collections/posts/fragments';
+import { getRevisionOriginalContentsByRevisionId } from '@/lib/collections/revisions/helpers';
 
-export const runRSSImport = async () => {
+export const runRSSImport = async (forumType: ForumTypeString) => {
   const feeds = await RSSFeeds.find({status: {$ne: 'inactive'}}).fetch()
   // eslint-disable-next-line no-console
   console.log(`Refreshing ${feeds.length} RSS feeds`);
   await asyncForeachSequential(feeds, async feed => {
     try {
-      await resyncFeed(feed);
+      await resyncFeed(feed, forumType);
     } catch(error) {
       //eslint-disable-next-line no-console
       console.error(`RSS error when refreshing feed ${feed.url}: ${(""+error).substring(0,100)}`);
@@ -29,7 +29,7 @@ export const runRSSImport = async () => {
   })
 }
 
-async function resyncFeed(feed: DbRSSFeed): Promise<void> {
+async function resyncFeed(feed: DbRSSFeed, forumType: ForumTypeString): Promise<void> {
   // create array of all posts in current rawFeed object
   let previousPosts = feed.rawFeed || [];
 
@@ -47,7 +47,7 @@ async function resyncFeed(feed: DbRSSFeed): Promise<void> {
   var set: any = {};
   set.rawFeed = currentPosts;
 
-  await updateRSSFeed({ data: { ...set }, selector: { _id: feed._id } }, createAnonymousContext())
+  await updateRSSFeed({ data: { ...set }, selector: { _id: feed._id } }, createAnonymousContext({ forumType }))
 
   await asyncForeachSequential(newPosts, async newPost => {
     const body = getRssPostContents(newPost);
@@ -70,7 +70,7 @@ async function resyncFeed(feed: DbRSSFeed): Promise<void> {
     let lwUser = await Users.findOne({_id: feed.userId});
     
     // Create context with the lwUser as the currentUser
-    const lwContext = await computeContextFromUser({ user: lwUser, isSSR: false });
+    const lwContext = await computeContextFromUser({ user: lwUser, isSSR: false, forumType });
 
     await createPost({
       data: post
@@ -112,13 +112,10 @@ export const cronGraphQLQueries = {
       throw new Error("Not logged in");
     }
 
-    const post = await fetchFragmentSingle({
-      collectionName: "Posts",
-      fragmentDoc: PostsOriginalContents,
-      currentUser: context.currentUser,
-      selector: {_id: args.postId},
-      context,
-    });
+    const post = await accessFilterSingle(currentUser, 'Posts',
+      await context.loaders.Posts.load(args.postId),
+      context
+    );
     if (!post) {
       throw new Error("Invalid postId");
     }
@@ -152,13 +149,16 @@ export const cronGraphQLQueries = {
       throw new Error("Could not find matching post");
     }
     
-    if (!post.contents?.originalContents) { 
+    const originalContents = post.contents_latest
+      ? await getRevisionOriginalContentsByRevisionId(post.contents_latest, context)
+      : null;
+    if (!originalContents) {
       throw new Error("Post has no original contents.")
     }
     
     // Diff the contents between the RSS feed and the LW version
     const newHtml = sanitize(getRssPostContents(matchingPost));
-    const oldHtml = sanitize(await dataToHTML(post.contents?.originalContents.data, post.contents?.originalContents.type ?? "", context, { sanitize: true }));
+    const oldHtml = sanitize(await dataToHTML(originalContents.data, originalContents.type, context, { sanitize: true }));
     const htmlDiff = diffHtml(oldHtml, newHtml, false);
 
     return {
@@ -183,7 +183,7 @@ export const cronGraphQLMutations = {
       throw new Error("Only admins and moderators ca manually resync RSS feeds they don't own");
     }
     
-    await resyncFeed(feed);
+    await resyncFeed(feed, context.forumType);
     return true;
     
   }

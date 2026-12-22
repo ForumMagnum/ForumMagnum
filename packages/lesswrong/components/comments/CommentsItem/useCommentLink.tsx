@@ -1,12 +1,12 @@
-import React, { FC, MouseEvent, PropsWithChildren, useContext, useSyncExternalStore } from "react";
+import { useForumType } from '@/components/hooks/useForumType';
+import React, { MouseEvent, useSyncExternalStore } from "react";
 import { useTracking } from "../../../lib/analyticsEvents";
 import { commentGetPageUrlFromIds } from "../../../lib/collections/comments/helpers";
 import qs from "qs";
 import { commentPermalinkStyleSetting } from '@/lib/instanceSettings';
 import { Link } from "../../../lib/reactRouterWrapper";
-import { useNavigate, useSubscribedLocation } from "../../../lib/routeUtil";
+import { useLocation, useNavigate, useSubscribedLocation } from "../../../lib/routeUtil";
 import { isSpecialClick } from "@/lib/utils/eventUtils";
-import { useMatchSSR } from "@/components/common/DeferRender";
 
 export type UseCommentLinkProps = {
   comment: Pick<CommentsList, "_id" | "postId" | "tagCommentType">,
@@ -27,7 +27,7 @@ export const CommentLinkWrapper = ({
   children
 }: UseCommentLinkProps & { children: React.ReactNode }) => {
   const navigate = useNavigate();
-  const {location, query} = useSubscribedLocation();
+  const currentLocation = useLocation();
   const {captureEvent} = useTracking();
 
   const url = commentGetPageUrlFromIds({
@@ -49,6 +49,7 @@ export const CommentLinkWrapper = ({
     if (isSpecialClick(event)) {
       return;
     }
+    const {location, query} = currentLocation;
 
     // If the current location is not the same as the link's location (e.g. if a
     // comment on a post is showing on the frontpage), fall back to just following
@@ -90,17 +91,18 @@ export const CommentLinkWrapper = ({
  * will be taken from the `#id` part of the URL if present.
  */
 export const useCommentLinkState = () => {
-  const { query, hash } = useSubscribedLocation();
-
-  const queryId = query.commentId
-  const hashId = hash.slice(1);
+  const { forumType } = useForumType();
+  const { queryId, hashId } = useSubscribedLocation(({ query, hash }) => ({
+    queryId: query.commentId,
+    hashId: hash.slice(1),
+  }));
 
   // Hash is only available on the client, not the server; useSyncExternalStore suppresses
   // the SSR mismatch
   const scrollToCommentId = useSyncExternalStore(
     ()=>()=>{},
-    () => commentPermalinkStyleSetting.get() === 'in-context' ? (queryId ?? hashId) : hashId,
-    () => commentPermalinkStyleSetting.get() === 'in-context' ? queryId : "",
+    () => commentPermalinkStyleSetting.get(forumType) === 'in-context' ? (queryId ?? hashId) : hashId,
+    () => commentPermalinkStyleSetting.get(forumType) === 'in-context' ? queryId : "",
   ) ?? "";
 
   return { linkedCommentId: queryId, scrollToCommentId }

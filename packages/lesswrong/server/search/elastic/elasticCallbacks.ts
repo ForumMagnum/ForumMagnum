@@ -1,8 +1,10 @@
+import Chapters from "@/server/collections/chapters/collection";
 import { isAnyTest } from "@/lib/executionEnvironment";
 import { SearchIndexCollectionName } from "../../../lib/search/searchUtil";
 import ElasticClient from "./ElasticClient";
 import ElasticExporter from "./ElasticExporter";
 import { isElasticEnabled } from "@/lib/instanceSettings";
+import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 
 export async function elasticSyncDocument(
   collectionName: SearchIndexCollectionName,
@@ -21,5 +23,13 @@ export async function elasticSyncDocument(
       // eslint-disable-next-line no-console
       console.error(`[${collectionName}] Failed to index Elasticsearch document:`, e);
     }
+  }
+}
+
+export async function elasticSyncPostAndItsSequences(postId: string) {
+  await elasticSyncDocument("Posts", postId);
+  const chapters = await Chapters.find({postIds: postId}, {}, {sequenceId: 1}).fetch();
+  for (const sequenceId of new Set(filterNonnull(chapters.map(chapter => chapter.sequenceId)))) {
+    await elasticSyncDocument("Sequences", sequenceId);
   }
 }

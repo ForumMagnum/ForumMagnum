@@ -1,10 +1,12 @@
+import { invalidatePostPageCache } from '@/server/postPageCache/invalidatePostPageCache';
+import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import schema from "@/lib/collections/sequences/newSchema";
 import { isElasticEnabled } from "@/lib/instanceSettings";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { userOwns, userCanDo } from "@/lib/vulcan-users/permissions";
 import { updateCountOfReferencesOnOtherCollectionsAfterCreate, updateCountOfReferencesOnOtherCollectionsAfterUpdate } from "@/server/callbacks/countOfReferenceCallbacks";
 import { createFirstChapter } from "@/server/callbacks/sequenceCallbacks";
-import { createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, updateRevisionsDocumentIds } from "@/server/editor/make_editable_callbacks";
+import { getIdForNewDocument, createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, runInitialRevisionCallbacks } from "@/server/editor/make_editable_callbacks";
 import { logFieldChanges } from "@/server/fieldChanges";
 import { elasticSyncDocument } from "@/server/search/elastic/elasticCallbacks";
 import { backgroundTask } from "@/server/utils/backgroundTask";
@@ -23,15 +25,23 @@ function newCheck(user: DbUser | null, document: DbSequence | null) {
     userCanDo(user, `sequences.new.all`)
 }
 
-function editCheck(user: DbUser | null, document: DbSequence | null) {
+export function editCheck(user: DbUser | null, document: DbSequence | null) {
   if (!user || !document) return false;
   return userOwns(user, document)
     ? userCanDo(user, 'sequences.edit.own')
     : userCanDo(user, `sequences.edit.all`)
 }
 
+// Post pages show their sequence's title and navigation. `removedPostIds` are
+// posts that have just left the sequence, whose pages still show it.
+export async function invalidateSequencePostPages(sequenceId: string, context: ResolverContext, removedPostIds: readonly string[] = []): Promise<void> {
+  const chapters = await context.Chapters.find({ sequenceId }, {}, { postIds: 1 }).fetch();
+  await invalidatePostPageCache(filterNonnull([...removedPostIds, ...chapters.flatMap((chapter) => chapter.postIds ?? [])]));
+}
+
 export async function createSequence({ data }: CreateSequenceInput, context: ResolverContext) {
   const { currentUser } = context;
+  const documentId = getIdForNewDocument(data);
 
   const callbackProps = await getLegacyCreateCallbackProps('Sequences', {
     context,
@@ -46,14 +56,16 @@ export async function createSequence({ data }: CreateSequenceInput, context: Res
   data = await runFieldOnCreateCallbacks(schema, data, callbackProps);
 
   data = await createInitialRevisionsForEditableFields({
+    documentId,
     doc: data,
     props: callbackProps,
   });
 
-  const afterCreateProperties = await insertAndReturnCreateAfterProps(data, 'Sequences', callbackProps);
+  const dataWithId = { ...data, _id: documentId };
+  const afterCreateProperties = await insertAndReturnCreateAfterProps(dataWithId, 'Sequences', callbackProps);
   let documentWithId = afterCreateProperties.document;
 
-  documentWithId = await updateRevisionsDocumentIds({
+  documentWithId = await runInitialRevisionCallbacks({
     newDoc: documentWithId,
     props: afterCreateProperties,
   });
@@ -70,12 +82,14 @@ export async function createSequence({ data }: CreateSequenceInput, context: Res
     backgroundTask(elasticSyncDocument('Sequences', documentWithId._id));
   }
 
-  createFirstChapter(documentWithId, context);
+  await createFirstChapter(documentWithId, context);
 
   uploadImagesInEditableFields({
     newDoc: documentWithId,
     props: asyncProperties,
   });
+
+  await invalidateSequencePostPages(documentWithId._id, context);
 
   return documentWithId;
 }
@@ -120,6 +134,8 @@ export async function updateSequence({ selector, data }: UpdateSequenceInput, co
   }
 
   backgroundTask(logFieldChanges({ currentUser, collection: Sequences, oldDocument, data: origData }));
+
+  await invalidateSequencePostPages(updatedDocument._id, context);
 
   return updatedDocument;
 }

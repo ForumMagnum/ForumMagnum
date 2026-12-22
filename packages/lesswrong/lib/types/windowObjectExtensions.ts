@@ -8,10 +8,13 @@ declare global {
   // or in shared code.
   interface Window {
     tabId: string | null;
-    themeOptions: AbstractThemeOptions,
+    themeOptions?: AbstractThemeOptions,
     ssrTime?: Date
     publicSettings: any,
-    publicInstanceSettings: any,
+    publicInstanceSettings: {
+      LessWrong: Record<string, unknown>,
+      AlignmentForum: Record<string, unknown>,
+    },
     
     googleMapsFinishedLoading?: () => void,
     killPreloadScroll?: () => void,

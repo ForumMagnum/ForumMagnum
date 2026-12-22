@@ -1,17 +1,18 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React from "react";
-import type { Placement as PopperPlacementType } from "popper.js"
-import { isAF } from "../../lib/instanceSettings";
+import type { TooltipPlacement } from "@/components/common/TooltipGroup";
 import LWTooltip from "./LWTooltip";
 
 const KarmaDisplay = ({document, placement="left", linkItem}: {
   document: VoteableType,
-  placement?: PopperPlacementType,
+  placement?: TooltipPlacement,
   linkItem?: React.ReactNode,
 }) => {
-  const baseScore = isAF()
+  const { isAF } = useForumType();
+  const baseScore = isAF
     ? document.afBaseScore
     : document.baseScore;
-  const afBaseScore = !isAF() && document.af
+  const afBaseScore = !isAF && document.af
     ? document.afBaseScore
     : null;
   return (

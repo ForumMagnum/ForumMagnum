@@ -6,6 +6,7 @@ import LLMScoreDialog from '../LLMScoreDialog';
 import classNames from 'classnames';
 
 const styles = defineStyles('LLMScoreBadge', (theme: ThemeType) => ({
+  prefix: {},
   badge: {
     fontSize: 11,
     padding: '2px 6px',
@@ -45,6 +46,9 @@ const LLMScoreBadge = ({
   const classes = useStyles(styles);
   const { openDialog } = useDialog();
 
+  const apiVersion = automatedContentEvaluations?.pangramApiVersion;
+  const hasFractionScores = automatedContentEvaluations?.pangramApiVersion === 'v3'
+    || automatedContentEvaluations?.pangramApiVersion === 'pangram-4';
   const score = automatedContentEvaluations?.pangramScore;
   const maxScore = automatedContentEvaluations?.pangramMaxScore;
   const hasScore = typeof score === 'number';
@@ -67,15 +71,26 @@ const LLMScoreBadge = ({
   }, [automatedContentEvaluations, documentId, contentHtml, contentType, stopPropagation, onLlmCheckComplete, openDialog]);
 
   if (!hasScore && !showWhenEmpty) return null;
+  const formattedScore = hasScore ? score.toFixed(2) : '—';
+  const leadingZero = formattedScore.startsWith('0.');
 
   return (
     <HoverOver
       title={hasScore
-        ? <div>Average: {score.toFixed(2)}, Max: {maxScore?.toFixed(2) ?? 'N/A'}</div>
+        ? hasFractionScores
+          ? (
+            <div>
+              Model: {apiVersion}, AI-involved: {score.toFixed(2)}, AI-written: {automatedContentEvaluations.pangramFractionAi?.toFixed(2) ?? 'N/A'},
+              {' '}AI-assisted: {automatedContentEvaluations.pangramFractionAiAssisted?.toFixed(2) ?? 'N/A'},
+              {' '}Max window: {maxScore?.toFixed(2) ?? 'N/A'}
+            </div>
+          )
+          : <div>Average: {score.toFixed(2)}, Max: {maxScore?.toFixed(2) ?? 'N/A'}</div>
         : <div>No LLM evaluation — click to run check</div>}
     >
       <span className={classNames(classes.badge, className)} onClick={handleClick}>
-        LLM: {hasScore ? score.toFixed(2) : '—'}
+        <span className={classes.prefix}>LLM: {leadingZero ? '0' : ''}</span>
+        {leadingZero ? formattedScore.slice(1) : formattedScore}
       </span>
     </HoverOver>
   );

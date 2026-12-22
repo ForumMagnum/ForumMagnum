@@ -1,3 +1,5 @@
+import AiDigestItemClicksRepo from "./AiDigestItemClicksRepo";
+import AutomatedContentEvaluationsRepo from "./AutomatedContentEvaluationsRepo";
 import BookmarksRepo from "./BookmarksRepo";
 import BooksRepo from "./BooksRepo";
 import CollectionsRepo from "./CollectionsRepo";
@@ -8,12 +10,13 @@ import ConversationsRepo from "./ConversationsRepo";
 import CurationEmailsRepo from "./CurationEmailsRepo";
 import DatabaseMetadataRepo from "./DatabaseMetadataRepo";
 import DebouncerEventsRepo from "./DebouncerEventsRepo";
+import FieldChangesRepo from "./FieldChangesRepo";
 import HomePageDesignsRepo from "./HomePageDesignsRepo";
 import JargonTermsRepo from "./JargonTermsRepo";
 import LocalgroupsRepo from "./LocalgroupsRepo";
-import LWEventsRepo from "./LWEventsRepo";
+import LlmRunsRepo from "./LlmRunsRepo";
 import ManifoldProbabilitiesCachesRepo from "./ManifoldProbabilitiesCachesRepo";
-import NotificationsRepo from "./NotificationsRepo";
+import NarrationEpisodesRepo from "./NarrationEpisodesRepo";
 import OAuthAuthorizationCodesRepo from "./OAuthAuthorizationCodesRepo";
 import PostEmbeddingsRepo from "./PostEmbeddingsRepo";
 import PostRecommendationsRepo from "./PostRecommendationsRepo";
@@ -23,6 +26,8 @@ import PostViewsRepo from "./PostViewsRepo";
 import PostsRepo from "./PostsRepo";
 import ReadStatusesRepo from "./ReadStatusesRepo";
 import RecommendationsCachesRepo from "./RecommendationsCachesRepo";
+import ResearchConversationEventsRepo from "./ResearchConversationEventsRepo";
+import ResearchDocumentsRepo from "./ResearchDocumentsRepo";
 import ReviewWinnersRepo from "./ReviewWinnersRepo";
 import ReviewWinnerArtsRepo from "./ReviewWinnerArtsRepo";
 import RevisionsRepo from "./RevisionsRepo";
@@ -46,6 +51,8 @@ declare global {
 }
 
 const allRepos = {
+  aiDigestItemClicks: AiDigestItemClicksRepo,
+  automatedContentEvaluations: AutomatedContentEvaluationsRepo,
   bookmarks: BookmarksRepo,
   books: BooksRepo,
   clientIds: ClientIdsRepo,
@@ -56,12 +63,13 @@ const allRepos = {
   curationEmails: CurationEmailsRepo,
   databaseMetadata: DatabaseMetadataRepo,
   debouncerEvents: DebouncerEventsRepo,
+  fieldChanges: FieldChangesRepo,
   homePageDesigns: HomePageDesignsRepo,
   jargonTerms: JargonTermsRepo,
+  llmRuns: LlmRunsRepo,
   localgroups: LocalgroupsRepo,
-  lwEvents: LWEventsRepo,
   manifoldProbabilitiesCachesRepo: ManifoldProbabilitiesCachesRepo,
-  notifications: NotificationsRepo,
+  narrationEpisodes: NarrationEpisodesRepo,
   oAuthAuthorizationCodes: OAuthAuthorizationCodesRepo,
   postEmbeddings: PostEmbeddingsRepo,
   postRecommendations: PostRecommendationsRepo,
@@ -71,6 +79,8 @@ const allRepos = {
   postViewTimes: PostViewTimesRepo,
   readStatuses: ReadStatusesRepo,
   recommendationsCaches: RecommendationsCachesRepo,
+  researchConversationEvents: ResearchConversationEventsRepo,
+  researchDocuments: ResearchDocumentsRepo,
   reviewWinnerArts: ReviewWinnerArtsRepo,
   reviewWinners: ReviewWinnersRepo,
   revisions: RevisionsRepo,

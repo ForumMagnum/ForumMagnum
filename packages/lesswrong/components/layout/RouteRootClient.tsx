@@ -1,4 +1,5 @@
 "use client";
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { use } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
@@ -6,15 +7,15 @@ import { DelayedLoading } from '../common/DelayedLoading';
 import ErrorBoundary from '../common/ErrorBoundary';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { PopperPortalProvider } from '../common/LWPopper';
-import { isFullscreenRoute, isHomeRoute, isRouteWithLeftNavigationColumn, isSunshineSidebarRoute } from '@/lib/routeChecks';
+import { isFullscreenRoute, isRouteWithLeftNavigationColumn, isSunshineSidebarRoute } from '@/lib/routeChecks';
 import DeferRender from '../common/DeferRender';
 import NavigationStandalone from '../common/TabNavigationMenu/NavigationStandalone';
-import { isLW, isLWorAF } from '@/lib/forumTypeUtils';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import { useCurrentUser } from '../common/withUser';
 import { userCanDo } from '@/lib/vulcan-users/permissions';
 import dynamic from 'next/dynamic';
 import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProvider';
+import { breakpoints } from '@/lib/breakpoints';
 
 const SunshineSidebar = dynamic(() => import("../sunshineDashboard/SunshineSidebar"), { ssr: false });
 
@@ -37,10 +38,10 @@ const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
     // but almost all pages are bigger than this anyway so it's not that important
     minHeight: `calc(100vh - var(--header-height))`,
     gridArea: 'main',
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       paddingTop: theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingTop: 10,
       paddingLeft: 8,
       paddingRight: 8,
@@ -51,7 +52,13 @@ const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
     padding: 0,
   },
   rightSidebar: {
-    gridArea: 'rightSidebar'
+    gridArea: 'rightSidebar',
+    // Reserve the sidebar's column before its deferred content and queries load.
+    width: 210,
+    display: 'none',
+    [breakpoints.up('lg')]: {
+      display: 'block',
+    },
   },
 }))
 
@@ -59,15 +66,11 @@ export const RouteRootClient = ({fullscreen, children}: {
   fullscreen: boolean
   children: React.ReactNode
 }) => {
+  const { isLW } = useForumType();
   const classes = useStyles(styles);
   const pathname = usePrerenderablePathname();
   const standaloneNavigation = isRouteWithLeftNavigationColumn(pathname);
   const shouldUseGridLayout = standaloneNavigation;
-
-  // an optional mode for displaying the side navigation, for when we want the right banner
-  // to be displayed on medium screens
-  const renderIconOnlyNavigation = isLW()
-  const iconOnlyNavigationEnabled = renderIconOnlyNavigation && standaloneNavigation
 
   const currentUser = useCurrentUser();
   const renderSunshineSidebar = isSunshineSidebarRoute(pathname) && !!(userCanDo(currentUser, 'posts.moderate.all') || currentUser?.groups?.includes('alignmentForumAdmins')) && !currentUser?.hideSunshineSidebar;
@@ -87,7 +90,7 @@ export const RouteRootClient = ({fullscreen, children}: {
             <SuspenseWrapper name="NavigationStandalone">
               <NavigationStandalone
                 sidebarHidden={hideNavigationSidebar}
-                iconOnlyNavigationEnabled={iconOnlyNavigationEnabled}
+                iconOnlyNavigation={isLW}
               />
             </SuspenseWrapper>
           </DeferRender>
@@ -128,18 +131,18 @@ const sidebarsWrapperStyles = defineStyles("LeftAndRightSidebarsWrapper", theme 
         minmax(0, min-content)
         minmax(0, 1fr)
         minmax(0, min-content)
-        minmax(0, ${isLWorAF() ? 7 : 1}fr)
+        minmax(0, 7fr)
         minmax(0, min-content)
       `,
     },
   },
   gridBreakpointMd: {
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       display: 'block'
     }
   },
   gridBreakpointSm: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'block'
     }
   },
@@ -147,7 +150,7 @@ const sidebarsWrapperStyles = defineStyles("LeftAndRightSidebarsWrapper", theme 
     flexBasis: 0,
     flexGrow: 1,
     overflow: "auto",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       overflow: "visible",
     },
   },
@@ -160,9 +163,10 @@ function LeftAndRightSidebarsWrapper({sidebarsEnabled, fullscreen, leftSidebar, 
   rightSidebar: React.ReactNode
   children: React.ReactNode
 }) {
+  const { isLW } = useForumType();
   const classes = useStyles(sidebarsWrapperStyles);
   // ea-forum-look-here There used to be a column-sizing special case for the EA Forum front page here, which is no present.
-  const navigationHasIconOnlyVersion = isLW();
+  const navigationHasIconOnlyVersion = isLW;
 
   return <div className={classNames({
     [classes.spacedGridActivated]: sidebarsEnabled,

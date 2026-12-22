@@ -23,6 +23,8 @@ import CommentExcerpt from "../../common/excerpts/CommentExcerpt";
 import CommentBody from "./CommentBody";
 import CommentsNewForm from "../CommentsNewForm";
 import ParentCommentSingle from "../ParentCommentSingle";
+import AnimatedExpansion from "../../common/AnimatedExpansion";
+import AnimatedCollapse from "../../common/AnimatedCollapse";
 import ForumIcon from "../../common/ForumIcon";
 import CommentDiscussionIcon from "./CommentDiscussionIcon";
 import LWTooltip from "../../common/LWTooltip";
@@ -35,6 +37,7 @@ import CommentBottom from "./CommentBottom";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useNavigate } from '@/lib/routeUtil';
 import dynamic from 'next/dynamic';
+import { llmRunGetPageUrl } from '@/lib/collections/llmRuns/helpers';
 
 const RejectedReasonDisplay = dynamic(() => import("../../sunshineDashboard/RejectedReasonDisplay"));
 
@@ -62,6 +65,11 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
     borderStyle: "none",
     padding: 0,
     ...theme.typography.commentStyle,
+    '& > .CommentsItemMeta-root + .AnimatedCollapse-root .CommentBody-root.ContentStyles-commentBody': {
+      // The animation wrapper prevents these margins from collapsing. The metadata
+      // already supplies 8px, so retain only any excess from the body's .5em margin.
+      marginTop: 'max(0px, calc(0.5em - 8px))',
+    },
   },
   sideComment: {
     "& blockquote": {
@@ -277,7 +285,7 @@ export const CommentsItem = ({
       return <CommentBody
         commentBodyRef={commentBodyRef}
         truncated={truncated}
-        collapsed={collapsed}
+        collapsed={comment.deleted && collapsed}
         comment={comment}
         postPage={postPage}
         voteProps={voteProps}
@@ -328,6 +336,9 @@ export const CommentsItem = ({
   >
     {showInlineCancel ? "Cancel" : "Reply"}
   </a>), [replacementReplyButton, showInlineCancel, classes.replyLink, openReplyForm, closeReplyForm]);
+  const bottomButtons = comment.llmRunId
+    ? <>{replyButton}<Link to={llmRunGetPageUrl(comment.llmRunId)} className={classNames(classes.replyLink, "llm-view-run-link")}>View run</Link></>
+    : replyButton;
 
   return (
     <AnalyticsContext pageElementContext="commentItem" commentId={comment._id}>
@@ -336,22 +347,24 @@ export const CommentsItem = ({
         classes.root,
         className,
         "recent-comments-node",
-        comment.deleted && !comment.deletedPublic && classes.deleted,
+        ((comment.deleted && !comment.deletedPublic) || comment.rejected) && classes.deleted,
         treeOptions.isSideComment && classes.sideComment,
         comment.tagCommentType === "SUBFORUM" && !comment.topLevelCommentId && classes.subforumTop,
       )}>
-        { comment.parentCommentId && showParentState && (
+        { comment.parentCommentId && (
           <div className={classes.firstParentComment}>
-            <ParentCommentSingle
-              post={post} tag={tag}
-              documentId={comment.parentCommentId}
-              nestingLevel={nestingLevel - 1}
-              truncated={showParentDefault}
-              key={comment.parentCommentId}
-              treeOptions={{
-                hideParentCommentToggleForTopLevel,
-              }}
-            />
+            <AnimatedExpansion expanded={showParentState}>
+              {showParentState && <ParentCommentSingle
+                post={post} tag={tag}
+                documentId={comment.parentCommentId}
+                nestingLevel={nestingLevel - 1}
+                truncated={showParentDefault}
+                key={comment.parentCommentId}
+                treeOptions={{
+                  hideParentCommentToggleForTopLevel,
+                }}
+              />}
+            </AnimatedExpansion>
           </div> 
         )}
         
@@ -385,28 +398,37 @@ export const CommentsItem = ({
           {comment.promoted && comment.promotedByUser && <div className={classes.metaNotice}>
             Pinned by {comment.promotedByUser.displayName}
           </div>}
-          {comment.rejected && <p><RejectedReasonDisplay reason={comment.rejectedReason ?? null}/></p>}
-          {renderBodyOrEditor(voteProps)}
-          {!comment.deleted && !collapsed && !showEditState && <CommentBottom
-            comment={comment}
-            post={post}
-            treeOptions={treeOptions}
-            votingSystem={votingSystem}
-            voteProps={voteProps}
-            commentBodyRef={commentBodyRef}
-            replyButton={replyButton}
-          />}
+          {comment.rejected && <p>
+            <RejectedReasonDisplay reason={comment.rejectedReason ?? null}/>
+            {comment.userId === currentUserId && <span className={classes.metaNotice}>
+              Hidden from other readers of this thread.
+            </span>}
+          </p>}
+          {comment.deleted ? renderBodyOrEditor(voteProps) : <AnimatedCollapse expanded={!collapsed}>
+            {renderBodyOrEditor(voteProps)}
+            {!showEditState && <CommentBottom
+              comment={comment}
+              post={post}
+              treeOptions={treeOptions}
+              votingSystem={votingSystem}
+              voteProps={voteProps}
+              commentBodyRef={commentBodyRef}
+              replyButton={bottomButtons}
+            />}
+          </AnimatedCollapse>}
         </div>
-        {displayReviewVoting && !collapsed && <div className={classes.reviewVotingButtons}>
-          <div className={classes.updateVoteMessage}>
-            <LWTooltip title={`If this review changed your mind, update your ${getReviewNameInSitu()} vote for the original post `}>
-              Update your {getReviewNameInSitu()} vote for this post. 
-              <LWHelpIcon/>
-            </LWTooltip>
-          </div>
-          {post && <ReviewVotingWidget post={post} showTitle={false}/>}
-        </div>}
-        { replyFormIsOpen && !collapsed && renderReply() }
+        {(displayReviewVoting || replyFormIsOpen) && <AnimatedCollapse expanded={!collapsed}>
+          {displayReviewVoting && <div className={classes.reviewVotingButtons}>
+            <div className={classes.updateVoteMessage}>
+              <LWTooltip title={`If this review changed your mind, update your ${getReviewNameInSitu()} vote for the original post `}>
+                Update your {getReviewNameInSitu()} vote for this post.
+                <LWHelpIcon/>
+              </LWTooltip>
+            </div>
+            {post && <ReviewVotingWidget post={post} showTitle={false}/>}
+          </div>}
+          {replyFormIsOpen && renderReply()}
+        </AnimatedCollapse>}
       </div>
     </HoveredReactionContextProvider>
     </AnalyticsContext>
@@ -437,7 +459,7 @@ const CommentTitleRow = ({comment, treeOptions, isChild, showPinnedOnProfile}: {
     </div>}
     {moderatedCommentId === comment._id && <FlagIcon className={classes.flagIcon} />}
     {showPostTitle && !isChild && hasPostField(comment) && comment.postId && comment.post && <PostsTooltip inlineBlock postId={comment.postId}>
-        <Link className={classes.postTitle} to={commentGetPageUrlFromIds({postId: comment.postId, commentId: comment._id, postSlug: ""})}>
+        <Link className={classes.postTitle} to={commentGetPageUrlFromIds({postId: comment.postId, commentId: comment._id, postSlug: comment.post.slug})}>
           {comment.post.draft && "[Draft] "}
           {comment.post.title}
         </Link>
@@ -464,5 +486,3 @@ function hasPostField(comment: CommentsList | CommentsListWithParentMetadata): c
 function hasTagField(comment: CommentsList | CommentsListWithParentMetadata): comment is CommentsListWithParentMetadata {
   return !!(comment as CommentsListWithParentMetadata).tag
 }
-
-

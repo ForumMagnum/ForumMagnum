@@ -1,5 +1,6 @@
 "use client";
-import React, { Suspense, useState } from "react";
+import { useForumType } from '@/components/hooks/useForumType';
+import React, { Suspense } from "react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useSuspenseQuery } from "@/lib/crud/useQuery";
 import { userCanEditUser, userGetDisplayName } from "@/lib/collections/users/helpers";
@@ -19,6 +20,7 @@ import { StatusCodeSetter } from "@/components/next/StatusCodeSetter";
 import { UserProfileTopPostsSection } from "./UserProfileTopPostsSection";
 import { ProfilePageTabbedSection } from "./ProfilePageTabbedSection";
 import { ProfilePageMobileBio, ProfilePageSidebar } from "./ProfilePageSidebar";
+import { breakpoints } from "@/lib/breakpoints";
 
 const profilePageUnsharedStyles = defineStyles("ProfilePageUnshared", (theme: ThemeType) => ({
   page: {
@@ -35,10 +37,10 @@ const profilePageUnsharedStyles = defineStyles("ProfilePageUnshared", (theme: Th
     "& *": {
       boxSizing: "border-box" as const,
     },
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       marginTop: -10,
     },
   },
@@ -177,9 +179,10 @@ export default function ProfilePage({slug}: {
 function ProfilePageInner({user}: {
   user: UsersProfile
 }) {
+  const { forumType } = useForumType();
   const classes = useStyles(profilePageUnsharedStyles);
   const userId = user?._id;
-  const bioNoFollow = user.karma < nofollowKarmaThreshold.get();
+  const bioNoFollow = user.karma < nofollowKarmaThreshold.get(forumType);
 
   const currentUser = useCurrentUser();
 
@@ -220,11 +223,12 @@ function ProfilePageInner({user}: {
 function ProfileHeaderActions({user}: {
   user: UsersProfile
 }) {
+  const { forumType } = useForumType();
   const classes = useStyles(profilePageUnsharedStyles);
   const currentUser = useCurrentUser();
   const canEditProfile = !!user && userCanEditUser(currentUser, user);
   const canModerateUserProfile = userIsAdminOrMod(currentUser);
-  const username = userGetDisplayName(user);
+  const username = userGetDisplayName(user, forumType);
 
   if (!canEditProfile && !canModerateUserProfile) return null;
 
@@ -233,7 +237,7 @@ function ProfileHeaderActions({user}: {
       {canEditProfile && (
         <LWTooltip title="Edit profile" placement="bottom">
           <Link
-            to={userGetEditUrl(user)}
+            to={userGetEditUrl(user, currentUser)}
             className={classes.profileActionIconLink}
             aria-label={`Edit ${username}'s profile`}
           >

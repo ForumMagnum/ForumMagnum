@@ -11,6 +11,7 @@ import { MenuItem } from "../common/Menus";
 import EAButton from "../ea-forum/EAButton";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 // Note: We're changing 'subscribe' to refer to the frontpage bump of tags, this
 // component still talks about 'subscriptions', but we're moving to calling them
@@ -26,7 +27,7 @@ const styles = defineStyles('NotifyMeButton', (theme: ThemeType) => ({
   },
   icon: {},
   hideLabelOnMobile: {
-    [theme.breakpoints.down('sm')]: { //optimized for tag page
+    [breakpoints.down('sm')]: { //optimized for tag page
       display: "none"
     }
   },
@@ -35,7 +36,7 @@ const styles = defineStyles('NotifyMeButton', (theme: ThemeType) => ({
   },
 }))
 
-const NotifyMeButton = ({document, subscriptionType: overrideSubscriptionType, subscribeMessage, unsubscribeMessage, tooltip, asMenuItem = false, className="", showIcon, hideLabel = false, hideLabelOnMobile = false, hideIfNotificationsDisabled = false, hideForLoggedOutUsers = false, hideFlashes = false, asButton = false, componentIfSubscribed}: {
+const NotifyMeButton = ({document, subscriptionType: overrideSubscriptionType, subscribeMessage, unsubscribeMessage, tooltip, asMenuItem = false, className="", showIcon, hideLabel = false, hideLabelOnMobile = false, hideIfNotificationsDisabled = false, hideForLoggedOutUsers = false, hideFlashes = false, asButton = false, componentIfSubscribed, optimisticIsSubscribed}: {
   document: AnyBecauseTodo,
   subscriptionType?: SubscriptionType,
   subscribeMessage?: string,
@@ -54,6 +55,8 @@ const NotifyMeButton = ({document, subscriptionType: overrideSubscriptionType, s
   asButton?: boolean,
   // display this component if the user is already subscribed, instead of the unsubscribeMessage
   componentIfSubscribed?: React.JSX.Element,
+  /** Used as the value of isSubscribed while the subscription state query is loading */
+  optimisticIsSubscribed?: boolean,
 }) => {
   const classes = useStyles(styles);
   const {loading, disabled, isSubscribed, onSubscribe} = useNotifyMe({
@@ -62,6 +65,7 @@ const NotifyMeButton = ({document, subscriptionType: overrideSubscriptionType, s
     hideIfNotificationsDisabled,
     hideForLoggedOutUsers,
     hideFlashes,
+    optimisticIsSubscribed,
   });
 
   if (disabled) {

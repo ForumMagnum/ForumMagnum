@@ -5,15 +5,16 @@ import withErrorBoundary from '../common/withErrorBoundary';
 import classNames from 'classnames';
 import { useRecordPostView } from '../hooks/useRecordPostView';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
-import { cloudinaryCloudNameSetting } from '@/lib/instanceSettings';
+import { cloudinaryCloudName } from '@/lib/instanceSettings';
 import { KARMA_WIDTH } from './LWPostsItem';
 import KarmaDisplay from "../common/KarmaDisplay";
-import PostsTitle from "./PostsTitle";
+import PostsTitle, { undimReadTitleOnHover } from "./PostsTitle";
 import PostsUserAndCoauthors from "./PostsUserAndCoauthors";
 import PostsItem2MetaInfo from "./PostsItem2MetaInfo";
 import PostsItemTooltipWrapper from "./PostsItemTooltipWrapper";
 import AnalyticsTracker from "../common/AnalyticsTracker";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const IMAGE_WIDTH = 292;
 const IMAGE_HEIGHT = 96;
@@ -21,7 +22,7 @@ const IMAGE_HEIGHT = 96;
 export const styles = defineStyles("PostsItemIntroSequence", (theme: ThemeType)=> ({
   root: {
     position: "relative",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
     },
   },
@@ -42,7 +43,8 @@ export const styles = defineStyles("PostsItemIntroSequence", (theme: ThemeType)=
     padding: 10,
     alignItems: "center",
     flexWrap: "nowrap",
-    [theme.breakpoints.down('xs')]: {
+    ...undimReadTitleOnHover(theme),
+    [breakpoints.down('xs')]: {
       gridTemplateAreas: '"karma title" "karma author"',
       flexWrap: "wrap",
       paddingTop: 8,
@@ -70,11 +72,11 @@ export const styles = defineStyles("PostsItemIntroSequence", (theme: ThemeType)=
     textOverflow: "ellipsis",
     marginRight: 12,
     gridArea: "title",
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       position: "relative",
       top: 3,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: '80%',
       paddingRight: 8,
     },
@@ -92,7 +94,7 @@ export const styles = defineStyles("PostsItemIntroSequence", (theme: ThemeType)=
     width: "min-content",
   },
   mobileSecondRowSpacer: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: "none",
     },
     flexGrow: 1,
@@ -152,7 +154,7 @@ const PostsItemIntroSequence = ({
 }) => {
   const classes = useStyles(styles);
   const { isRead } = useRecordPostView(post);
-  const postLink = postGetPageUrl(post, false, sequence?._id);
+  const postLink = postGetPageUrl(post, sequence?._id);
 
   return (
     <AnalyticsContext pageElementContext="postItem" postId={post._id}>
@@ -198,7 +200,7 @@ const PostsItemIntroSequence = ({
 
           {withImage && sequence?.gridImageId && <div className={classes.sequenceImage}>
             <img className={classes.sequenceImageImg}
-              src={`https://res.cloudinary.com/${cloudinaryCloudNameSetting.get()}/image/upload/c_fill,dpr_2.0,g_custom,h_${IMAGE_HEIGHT},q_auto,w_${IMAGE_WIDTH}/v1/${
+              src={`https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/c_fill,dpr_2.0,g_custom,h_${IMAGE_HEIGHT},q_auto,w_${IMAGE_WIDTH}/v1/${
                 sequence.gridImageId
               }`}
             />
@@ -213,5 +215,4 @@ const PostsItemIntroSequence = ({
 export default registerComponent('PostsItemIntroSequence', PostsItemIntroSequence, {
   hocs: [withErrorBoundary],
 });
-
 

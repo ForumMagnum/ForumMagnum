@@ -1,12 +1,13 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
-import { getResponseCounts, isDialogueParticipant } from '../../../lib/collections/posts/helpers';
+import { getResponseCounts, isDialogueParticipant, postGetNarrationRecording, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
 import { commentGetDefaultView, commentIncludedInCounts } from '../../../lib/collections/comments/helpers'
 import { useCurrentUser } from '../../common/withUser';
 import withErrorBoundary from '../../common/withErrorBoundary'
 import { useRecordPostView } from '../../hooks/useRecordPostView';
 import { AnalyticsContext, useTracking } from "../../../lib/analyticsEvents";
-import { isAF, isEAForum, recombeeEnabledSetting } from '@/lib/instanceSettings';
+import { isEAForum, maxDocumentsPerRequestSetting, recombeeEnabledSetting } from '@/lib/instanceSettings';
 import classNames from 'classnames';
 import { useDialog } from '../../common/withDialog';
 import { PostsPageContext } from './PostsPageContext';
@@ -17,29 +18,27 @@ import isEmpty from 'lodash/isEmpty';
 import qs from 'qs';
 import { subscriptionTypes } from '../../../lib/collections/subscriptions/helpers';
 import { unflattenComments } from '../../../lib/utils/unflatten';
-import PostsAudioPlayerWrapper, { postHasAudioPlayer } from './PostsAudioPlayerWrapper';
+import { postHasAudioPlayer } from './PostsAudioPlayerWrapper';
 import { ImageProvider } from './ImageContext';
 import { getMarketInfo, highlightMarket } from '../../../lib/collections/posts/annualReviewMarkets';
 import { useDynamicTableOfContents } from '../../hooks/useDynamicTableOfContents';
 import { RecombeeRecommendationsContextWrapper } from '../../recommendations/RecombeeRecommendationsContextWrapper';
 import { useVote } from '@/components/votes/withVote';
 import { getVotingSystemByName } from '@/lib/voting/getVotingSystem';
-import DeferRender from '@/components/common/DeferRender';
 import { SideItemVisibilityContextProvider } from '@/components/dropdowns/posts/SetSideItemVisibility';
 import PostsBottomBar from '../PostsBottomBar';
-import LWPostsPageHeader, { LW_POST_PAGE_PADDING } from './LWPostsPageHeader';
+import LWPostsPageHeader from './LWPostsPageHeader';
 import { useCommentLinkState } from '@/components/comments/CommentsItem/useCommentLink';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { getReviewPhase, postEligibleForReview, reviewIsActive } from '@/lib/reviewUtils';
 import { BestOfLWPostsPageSplashImage } from './BestOfLessWrong/BestOfLWPostsPageSplashImage';
-import { useNavigate, useSubscribedLocation } from "@/lib/routeUtil";
+import { useLocation, useNavigate, useSubscribedLocation } from "@/lib/routeUtil";
 import SharePostPopup from "../SharePostPopup";
 import { SideItemsSidebar, SideItemsContainer } from "../../contents/SideItems";
 import MultiToCLayout from "../TableOfContents/MultiToCLayout";
 import PostsPagePostFooter from "./PostsPagePostFooter";
 import PostBodyPrefix from "./PostBodyPrefix";
 import CommentPermalink from "../../comments/CommentPermalink";
-import WelcomeBox from "./WelcomeBox";
 import TableOfContents from "../TableOfContents/TableOfContents";
 import RSVPs from "./RSVPs";
 import CloudinaryImage2 from "../../common/CloudinaryImage2";
@@ -55,6 +54,9 @@ import AnalyticsInViewTracker from "../../common/AnalyticsInViewTracker";
 import PostsPageQuestionContent from "../../questions/PostsPageQuestionContent";
 import AFUnreviewedCommentCount from "../../alignment-forum/AFUnreviewedCommentCount";
 import CommentsListSection from "../../comments/CommentsListSection";
+import { usePublishedNarrationComments } from "../../narration/narrationComments";
+import NarrationPlayer from "../../narration/NarrationPlayer";
+import { useNarrationPlayerPeek } from "../../narration/useNarrationPlayerPeek";
 import CommentsTableOfContents from "../../comments/CommentsTableOfContents";
 import AttributionInViewTracker from "../../common/AttributionInViewTracker";
 import NotifyMeButton from "../../notifications/NotifyMeButton";
@@ -74,6 +76,7 @@ import { useQuery } from "@/lib/crud/useQuery"
 import { returnIfValidNumber } from '@/lib/utils/typeGuardUtils';
 import { useQueryWithLoadMore } from '@/components/hooks/useQueryWithLoadMore';
 import { CommentsListMultiQuery, postCommentsThreadQuery } from '../queries';
+import { breakpoints } from '@/lib/breakpoints';
 
 const HIDE_TOC_WORDCOUNT_LIMIT = 300
 const MAX_ANSWERS_AND_REPLIES_QUERIED = 10000
@@ -83,12 +86,12 @@ const emptyArray: readonly any[] = [];
 export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   title: {
     marginBottom: 32,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginBottom: 20,
     }
   },
   titleWithMarket: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginBottom: 35,
     }
   },
@@ -116,7 +119,7 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   },
   commentsSection: {
     minHeight: 'calc(70vh - 100px)',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingRight: 0,
       marginLeft: 0
     },
@@ -137,28 +140,28 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   // since the page layout has different paddingTop values for different widths
   headerImageContainer: {
     paddingBottom: 15,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: -12,
       marginLeft: -8,
       marginRight: -8,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: -10,
     }
   },
   // if there is a comment above the image,
   // then we DON'T want to account for those paddingTop values
   headerImageContainerWithComment: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: 10,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 10,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 10,
     }
   },
@@ -171,13 +174,6 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   },
   hideEmbeddedPlayer: {
     display: "none"
-  },
-  welcomeBox: {
-    marginTop: LW_POST_PAGE_PADDING,
-    maxWidth: 220,
-    [theme.breakpoints.down('md')]: {
-      display: 'none'
-    }
   },
   bottomOfPostSubscribe: {
     marginBottom: 40,
@@ -202,18 +198,18 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   },
   reserveSpaceForSidenotes: {
     width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    [sidenotesHiddenBreakpoint(theme)]: {
+    [sidenotesHiddenBreakpoint]: {
       width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width: RIGHT_COLUMN_WIDTH_XS,
       },
     },
   },
   reserveSpaceForIcons: {
     width: 0,
-    [theme.breakpoints.up('xs')]: {
+    [breakpoints.up('xs')]: {
       width: RIGHT_COLUMN_WIDTH_XS,
-      [theme.breakpoints.up('sm')]: {
+      [breakpoints.up('sm')]: {
         width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
       },
     },
@@ -238,11 +234,12 @@ const getDebateResponseBlocks = (responses: readonly CommentsList[], replies: re
   replies: replies.filter(reply => reply.topLevelCommentId === debateResponse._id)
 }));
 
-function usePostCommentTerms<T extends CommentsViewTerms>(currentUser: UsersCurrent | null, defaultTerms: T, query: Record<string, string>) {
+function usePostCommentTerms<T extends CommentsViewTerms>(currentUser: UsersCurrent | null, defaultTerms: T, query: { view: string, limit: string }) {
+  const { forumType } = useForumType();
   const commentOpts = { includeAdminViews: currentUser?.isAdmin };
   let view;
   let limit;
-  if (isValidCommentView(query.view, commentOpts)) {
+  if (isValidCommentView(query.view, forumType, commentOpts)) {
     const { view: queryView, limit: queryLimit } = query;
     view = queryView;
     limit = returnIfValidNumber(queryLimit);
@@ -258,17 +255,38 @@ function usePostCommentTerms<T extends CommentsViewTerms>(currentUser: UsersCurr
 }
 
 
-const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}: {
+const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded, recordView = true, preview=false}: {
   sequenceIdFromUrl: string|null,
   refetch: () => void,
   embedded?: boolean,
+  /** Whether mounting the page counts as the reader viewing the post (read status, view count, recommendations). */
+  recordView?: boolean,
+  /**
+   * Render only the post header and body, without side effects (recording a
+   * view, consuming query params) or the queries and analytics of the
+   * sections below the post. Used by PostsPageLoadingPreview, which is
+   * replaced by a regular PostsPage once the route finishes loading.
+   */
+  preview?: boolean,
 } & (
   { fullPost: PostsWithNavigation|PostsWithNavigationAndRevision, postPreload: undefined }
   | { fullPost: undefined, postPreload: PostsListWithVotes }
 )) => {
+  const { isAF, forumType } = useForumType();
   const classes = useStyles(styles);
   const post = fullPost ?? postPreload;
-  const location = useSubscribedLocation();
+  const location = useLocation();
+  const urlState = useSubscribedLocation(({ query, params, hash }) => ({
+    commentId: query.commentId,
+    sharePopup: query[SHARE_POPUP_QUERY_PARAM],
+    answersSorting: query.answersSorting,
+    view: query.view,
+    limit: query.limit,
+    revision: query.revision,
+    sequenceId: params.sequenceId,
+    commentIdParam: params.commentId,
+    hash,
+  }));
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
   const now = useCurrentTime();
@@ -278,10 +296,9 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
 
   const { captureEvent } = useTracking();
   const [cookies, setCookie] = useCookiesWithConsent([SHOW_PODCAST_PLAYER_COOKIE]);
-  const { query, params } = location;
   const [recommId, setRecommId] = useState<string | undefined>();
   const [attributionId, setAttributionId] = useState<string | undefined>();
-  const isCommentPermalink = !!query.commentId;
+  const isCommentPermalink = !!urlState.commentId;
 
   const votingSystem = getVotingSystemByName(post.votingSystem || 'default');
   const voteProps = useVote(post, 'Posts', votingSystem);
@@ -291,21 +308,45 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
   // Show the podcast player if the user opened it on another post, hide it if they closed it (and by default)
   const [showEmbeddedPlayer, setShowEmbeddedPlayer] = useState(showEmbeddedPlayerCookie);
 
-  const toggleEmbeddedPlayer = useCallback(() => {
-    if (!post || !postHasAudioPlayer(post)) {
-      return;
-    }
-    const action = showEmbeddedPlayer ? "close" : "open";
-    const newCookieValue = showEmbeddedPlayer ? "false" : "true";
-    captureEvent("toggleAudioPlayer", { action });
-    setCookie(
-      SHOW_PODCAST_PLAYER_COOKIE,
-      newCookieValue, {
+  const setEmbeddedPlayerShown = useCallback((shown: boolean) => {
+    captureEvent("toggleAudioPlayer", { action: shown ? "open" : "close" });
+    setCookie(SHOW_PODCAST_PLAYER_COOKIE, String(shown), { path: "/" });
+    setShowEmbeddedPlayer(shown);
+  }, [captureEvent, setCookie]);
 
-      path: "/"
-    });
-    setShowEmbeddedPlayer(!showEmbeddedPlayer);
-  }, [post, showEmbeddedPlayer, captureEvent, setCookie]);
+  // The narration player also shows, without having been opened like this,
+  // while the pointer is over the button that opens it or over the player.
+  // Opening it then pins it there, and closing it also ends that.
+  const narrationPlayerPeek = useNarrationPlayerPeek();
+  const stopPeekingAtNarrationPlayer = narrationPlayerPeek.stopPeeking;
+
+  const toggleEmbeddedPlayer = useCallback(() => {
+    setEmbeddedPlayerShown(!showEmbeddedPlayer);
+    stopPeekingAtNarrationPlayer();
+  }, [showEmbeddedPlayer, setEmbeddedPlayerShown, stopPeekingAtNarrationPlayer]);
+
+  const pinNarrationPlayer = useCallback(() => setEmbeddedPlayerShown(true), [setEmbeddedPlayerShown]);
+
+  const closeNarrationPlayer = useCallback(() => {
+    if (showEmbeddedPlayer) {
+      setEmbeddedPlayerShown(false);
+    }
+    stopPeekingAtNarrationPlayer();
+  }, [showEmbeddedPlayer, setEmbeddedPlayerShown, stopPeekingAtNarrationPlayer]);
+
+  // A post with a podcast episode has that episode's player, in its header.
+  // Any other post with audio has Type III Audio's player there, except for
+  // users who have narration: for them it's narrated, by a player that's
+  // fixed to the screen rather than part of the page. Narration is also the
+  // only audio that a shortform container has, and for a post that has a
+  // recording of someone reading it, it takes the place of a podcast
+  // episode's player too.
+  const narrationRecording = postGetNarrationRecording(post);
+  const hasNarration = userCanListenToNarration(currentUser, post, !!narrationRecording, forumType);
+  const hasAudioPlayer = hasNarration || !!postHasAudioPlayer(post, forumType);
+  // Whether the post has a recording, which is what the player would play,
+  // isn't known until the whole post has loaded.
+  const showNarrationPlayer = (showEmbeddedPlayer || narrationPlayerPeek.isPeeking) && !preview && hasNarration && !!fullPost;
 
   const getSequenceId = () => {
     return sequenceIdFromUrl || fullPost?.canonicalSequenceId || null;
@@ -317,10 +358,10 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
 
   const reviewWinner = fullPost?.reviewWinner;
   const hasReviewWinnerArt = !!reviewWinner?.reviewWinnerArt?.splashArtImageUrl;
-  const showSplashPageHeader = hasReviewWinnerArt && !params.sequenceId;
+  const showSplashPageHeader = hasReviewWinnerArt && !urlState.sequenceId;
 
   useEffect(() => {
-    if (!query[SHARE_POPUP_QUERY_PARAM]) return;
+    if (preview || !urlState.sharePopup) return;
 
     if (fullPost) {
       openDialog({
@@ -335,19 +376,20 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
 
     // Remove "sharePopup" from query once the popup is open, to prevent accidentally
     // sharing links with the popup open
+    const { query } = location;
     const currentQuery = isEmpty(query) ? {} : query
     const newQuery = {...currentQuery, [SHARE_POPUP_QUERY_PARAM]: undefined}
     navigate({...location.location, search: `?${qs.stringify(newQuery)}`})
-  }, [navigate, location.location, openDialog, fullPost, query]);
+  }, [navigate, location, openDialog, fullPost, urlState.sharePopup, preview]);
 
-  const sortBy: CommentSortingMode = (query.answersSorting as CommentSortingMode) || "top";
+  const sortBy: CommentSortingMode = (urlState.answersSorting as CommentSortingMode) || "top";
   const { data: answersAndRepliesData } = useQuery(CommentsListMultiQuery, {
     variables: {
       selector: { answersAndReplies: { postId: post._id, sortBy } },
       limit: MAX_ANSWERS_AND_REPLIES_QUERIED,
       enableTotal: false,
     },
-    skip: !post.question,
+    skip: !post.question || preview,
     fetchPolicy: 'cache-and-network',
     notifyOnNetworkStatusChange: true,
   });
@@ -364,15 +406,18 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
       limit: 1000,
       enableTotal: false,
     },
-    skip: !post.debate,
+    skip: !post.debate || preview,
     notifyOnNetworkStatusChange: true,
   });
 
   const debateResponses = dataDebateResponses?.comments?.results ?? emptyArray;
 
-  const defaultView = commentGetDefaultView(post, currentUser);
-  const defaultTerms = { view: defaultView, limit: 1000 };
-  const { view, limit } = usePostCommentTerms(currentUser, defaultTerms, query);
+  const defaultView = commentGetDefaultView(post, currentUser, forumType);
+  // Shortform posts accumulate so many comments that paging through them is
+  // impractical, so load all of them by default.
+  const defaultLimit = post.shortform ? maxDocumentsPerRequestSetting.get(forumType) : 1000;
+  const defaultTerms = { view: defaultView, limit: defaultLimit };
+  const { view, limit } = usePostCommentTerms(currentUser, defaultTerms, urlState);
 
   // these are the replies to the debate responses (see earlier comment about deprecated feature)
   const { data: dataDebateResponseReplies } = useQuery(CommentsListMultiQuery, {
@@ -389,19 +434,28 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
   const debateReplies = dataDebateResponseReplies?.comments?.results;
 
   useEffect(() => {
+    if (preview) return;
+    const { query } = location;
     const recommId = query[RECOMBEE_RECOMM_ID_QUERY_PARAM];
 
-    void recordPostView({
-      post: post,
-      extraEventProperties: {
-        sequenceId: getSequenceId()
-      },
-      recommendationOptions: {
-        recombeeOptions: { recommId },
-      }
-    });
+    if (recordView) {
+      void recordPostView({
+        post: post,
+        extraEventProperties: {
+          sequenceId: getSequenceId(),
+          // Lets features attribute a visit to the email link that led to it
+          ...(query.utm_campaign ? {
+            utmCampaign: query.utm_campaign,
+            utmContent: query.utm_content,
+          } : {}),
+        },
+        recommendationOptions: {
+          recombeeOptions: { recommId },
+        }
+      });
+    }
 
-    if (!recombeeEnabledSetting.get()) return;
+    if (!recombeeEnabledSetting.get(forumType)) return;
     setRecommId(recommId);
     setAttributionId(attributionId);
 
@@ -420,20 +474,19 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
     //eslint-disable-next-line react-hooks/exhaustive-deps
   }, [post._id]);
   
-  const isOldVersion = !!(query.revision && post.contents);
-  
   const sequenceId = getSequenceId();
+  const previewHtml = fullPost ? null : postPreload.contents?.htmlHighlight;
   const sectionData = useDynamicTableOfContents({
-    html: (post as PostsWithNavigationAndRevision)?.contents?.html ?? post?.contents?.htmlHighlight ?? "",
+    html: previewHtml ?? null,
     post,
     answers,
   });
-  const htmlWithAnchors = sectionData?.html || fullPost?.contents?.html || postPreload?.contents?.htmlHighlight || "";
+  const htmlWithAnchors = sectionData?.html ?? previewHtml ?? "";
 
   const { linkedCommentId: globalLinkedCommentId } = useCommentLinkState();
-  const linkedCommentId = globalLinkedCommentId || params.commentId
+  const linkedCommentId = globalLinkedCommentId || urlState.commentIdParam
 
-  const description = fullPost ? getPostDescription(fullPost) : null
+  const description = fullPost ? getPostDescription(fullPost, forumType) : null
 
   const debateResponseIds = new Set((debateResponses ?? []).map(response => response._id));
   const debateResponseReplies = debateReplies?.filter(comment => comment.topLevelCommentId && debateResponseIds.has(comment.topLevelCommentId));
@@ -466,12 +519,14 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
     itemsPerPage: 200,
     fetchPolicy: 'cache-and-network' as const,
     ssr: !isCommentPermalink,
+    skip: preview,
   });
 
-  const { loading, data: rawData, networkStatus, loadMoreProps: { loadMore } } = lazyResults;
+  const { loading, data: rawData, networkStatus, loadMoreProps: { loadAll } } = lazyResults;
   const rawComments = rawData?.comments?.results;
   const loadingMore = networkStatus === NetworkStatus.fetchMore;
 
+  // TODO: Consider showing recently submitted comments first on LW/AF, preserving the selected sort otherwise.
   // If the user has just posted a comment, and they are sorting by magic, put it at the top of the list for them
   const comments = useMemo(() => {
     if (!isEAForum() || !rawComments || view !== "postCommentsMagic") return rawComments;
@@ -488,9 +543,11 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
   }, [view, rawComments, currentUser?._id]);
 
   const displayedPublicCommentCount = comments?.filter(c => commentIncludedInCounts(c))?.length ?? 0;
-  const { commentCount: totalComments } = getResponseCounts({ post, answers })
+  const { commentCount: totalComments } = getResponseCounts({ post, answers, forumType })
   const commentTree = useMemo(() => unflattenComments(comments ?? []), [comments]);
   const answersTree = useMemo(() => unflattenComments(answersAndReplies ?? []), [answersAndReplies]);
+  const answersThenComments = useMemo(() => [...answersTree, ...commentTree], [answersTree, commentTree]);
+  usePublishedNarrationComments(answersThenComments);
   const answerCount = post.question ? answersTree.length : undefined;
 
   // Hide the table of contents on questions that are foreign crossposts
@@ -507,7 +564,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
       />
     : null;
 
-  const hashCommentId = location.hash.length >= 1 ? location.hash.slice(1) : null;
+  const hashCommentId = urlState.hash.length >= 1 ? urlState.hash.slice(1) : null;
   // If the comment reference in the hash doesn't appear in the page, try and load it separately as a permalinked comment
   const showHashCommentFallback = useMemo(() => (
     hashCommentId && !loading && ![...(comments ?? []), ...(answersAndReplies ?? [])].map(({ _id }) => _id).includes(hashCommentId)
@@ -536,11 +593,11 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
 
   const header = <>
     {fullPost && !linkedCommentId && <>
-      <StructuredData generate={() => getStructuredData({post: fullPost, description, commentTree, answersTree})}/>
+      <StructuredData generate={() => getStructuredData({post: fullPost, description, commentTree, answersTree, forumType})}/>
     </>}
     {/* Header/Title */}
     <AnalyticsContext pageSectionContext="postHeader">
-      <div className={classNames(classes.title, {[classes.titleWithMarket] : highlightMarket(marketInfo)})}>
+      <div className={classNames(classes.title, {[classes.titleWithMarket] : highlightMarket(marketInfo, forumType)})}>
         <div className={classes.centralColumn}>
           {permalinkedCommentId && <CommentPermalink documentId={permalinkedCommentId} post={postPreload ?? fullPost} silentLoading={silentLoadingPermalink} />}
           {post.eventImageId && <div className={classNames(classes.headerImageContainer, {[classes.headerImageContainerWithComment]: permalinkedCommentId})}>
@@ -551,11 +608,23 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
             />
           </div>}
           <LWPostsPageHeader
+            karma={voteProps.baseScore}
             post={post}
             showEmbeddedPlayer={showEmbeddedPlayer}
             dialogueResponses={debateResponses}
             answerCount={answerCount}
-            toggleEmbeddedPlayer={toggleEmbeddedPlayer}
+            toggleEmbeddedPlayer={hasAudioPlayer ? toggleEmbeddedPlayer : undefined}
+            audioTogglePeekHandlers={hasNarration ? narrationPlayerPeek.buttonHandlers : null}
+            narrationPlayer={showNarrationPlayer && <NarrationPlayer
+              key={post._id}
+              postId={post._id}
+              postHasBody={!!htmlWithAnchors}
+              recording={narrationRecording}
+              isPinned={showEmbeddedPlayer}
+              onPin={pinNarrationPlayer}
+              onClose={closeNarrationPlayer}
+              peekHandlers={narrationPlayerPeek.playerHandlers}
+            />}
             annualReviewMarketInfo={marketInfo}
             showSplashPageHeader={showSplashPageHeader}
           />
@@ -567,11 +636,6 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
   </>;
 
   const rightColumnChildren = <>
-    <DeferRender ssr={false}>
-      <div className={classes.welcomeBox}>
-        <WelcomeBox />
-      </div>
-    </DeferRender>
     <div className={classes.reserveSpaceForSidenotes}/>
     <SideItemsSidebar/>
   </>;
@@ -580,7 +644,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
 
 
   // If this is a non-AF post being viewed on AF, redirect to LW.
-  if (isAF() && !post.af) {
+  if (isAF && !post.af) {
     const lwURL = "https://www.lesswrong.com" + location.url;
     return <PermanentRedirect url={lwURL}/>
   }
@@ -607,7 +671,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
         contentType="post"
         className={classNames(classes.postContent, "instapaper_body")}
       >
-        <PostBodyPrefix post={post} query={query}/>
+        <PostBodyPrefix post={post} revision={urlState.revision}/>
         <AnalyticsContext pageSectionContext="postBody">
           <HoveredReactionContextProvider voteProps={voteProps}>
           <CommentOnSelectionContentWrapper post={post}>
@@ -616,7 +680,6 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
               <PostBody
                 post={post}
                 html={htmlWithAnchors}
-                isOldVersion={isOldVersion}
                 voteProps={voteProps}
               />
               {post.isEvent && <p className={classes.dateAtBottom}>
@@ -691,7 +754,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
           <Suspense>
             {fullPost && <CommentsListSection
               comments={comments ?? []}
-              loadMoreComments={loadMore}
+              loadAllComments={loadAll}
               totalComments={totalComments}
               commentCount={displayedPublicCommentCount}
               loadingMoreComments={loadingMore}
@@ -701,7 +764,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
               highlightDate={highlightDate ?? undefined}
               setHighlightDate={setHighlightDate}
             />}
-            {isAF() && <AFUnreviewedCommentCount post={post}/>}
+            {isAF && <AFUnreviewedCommentCount post={post}/>}
           </Suspense>
           </AnalyticsContext>
         </div>
@@ -731,14 +794,16 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded}
           centralColumn: postBodySection,
           rightColumn: rightColumnChildren
         },
-        {centralColumn: betweenPostAndCommentsSection},
+        // In preview mode, keep the same segments (so the layout matches the
+        // non-preview version) but leave out everything below the post body.
+        {centralColumn: !preview && betweenPostAndCommentsSection},
         {
           toc: commentsToC,
-          centralColumn: commentsSection,
+          centralColumn: !preview && commentsSection,
           isCommentToC: true
         },
         {
-          centralColumn: <Suspense>
+          centralColumn: !preview && <Suspense>
             <PostBottomRecommendations post={post} hasTableOfContents={hasTableOfContents} />
           </Suspense>
         }

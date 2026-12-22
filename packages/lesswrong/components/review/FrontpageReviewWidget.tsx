@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useCurrentUser } from '../common/withUser'
@@ -6,9 +7,7 @@ import type { RecommendationsAlgorithm } from '../../lib/collections/users/recom
 import classNames from 'classnames';
 import { forumTitleSetting } from '../../lib/instanceSettings';
 import moment from 'moment';
-import { eligibleToNominate, getReviewPhase, getReviewTitle, ReviewYear, REVIEW_YEAR, getResultsPhaseEnd, getNominationPhaseEnd, getReviewPhaseEnd, getReviewStart, reviewPostPath, longformReviewTagId, getVotingPhaseEnd, getNominationPhaseEndDisplay, getReviewPhaseEndDisplay, getVotingPhaseEndDisplay } from '../../lib/reviewUtils';
-import { allPostsParams } from '@/lib/collections/posts/helpers';
-import qs from 'qs';
+import { eligibleToNominate, getReviewPhase, getReviewTitle, ReviewYear, REVIEW_YEAR, getNominationPhaseEnd, getReviewPhaseEnd, getReviewStart, reviewPostPath, getVotingPhaseEnd, getNominationPhaseEndDisplay, getReviewPhaseEndDisplay, getVotingPhaseEndDisplay } from '../../lib/reviewUtils';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import SectionTitle from "../common/SectionTitle";
 import SettingsButton from "../icons/SettingsButton";
@@ -20,6 +19,7 @@ import ReviewProgressNominations from "./ReviewProgressNominations";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const commonActionButtonStyle = (theme: ThemeType) => ({
   paddingTop: 7,
@@ -30,7 +30,7 @@ const commonActionButtonStyle = (theme: ThemeType) => ({
   ...theme.typography.commentStyle,
   display: "inline-block",
   marginLeft: 10,
-  [theme.breakpoints.down('xs')]: {
+  [breakpoints.down('xs')]: {
     marginLeft: 6,
     paddingLeft: 7,
     paddingRight: 7,
@@ -53,7 +53,7 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
   reviewSectionTitle: {
     marginTop: -24,
     marginBottom: -2,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: -16,
     }
   },
@@ -141,12 +141,12 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     flexShrink: 0
   },
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none'
     }
   },
   showOnMobile: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none'
     }
   },
@@ -157,7 +157,7 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     marginLeft: 12
   },
   nominationTimeRemaining: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     },
     marginRight: "auto",
@@ -166,7 +166,7 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
   },
   reviewProgressBar: {
     marginRight: 2,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     }
   }
@@ -208,7 +208,8 @@ export function getReviewAlgorithm(): RecommendationsAlgorithm {
 }
 
 export function ReviewOverviewTooltip() {
-  const forumTitle = forumTitleSetting.get()
+  const { forumType } = useForumType();
+  const forumTitle = forumTitleSetting.get(forumType)
   
   const nominationStartDate = getReviewStart(REVIEW_YEAR)
   const nominationEndDate = getNominationPhaseEnd(REVIEW_YEAR)
@@ -317,7 +318,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
   </div>
 
 
-  const nominatePostsLink = `/nominatePosts/${reviewYear}?${qs.stringify(allPostsParams(reviewYear))}`
+  const nominatePostsLink = `/nominatePosts/${reviewYear}`
   const nominationPhaseButtons = <div className={classes.actionButtonRow}>
     {currentUser && currentUser.karma >= 1000 && <span className={classes.reviewProgressBar}>
       <ReviewProgressNominations reviewYear={REVIEW_YEAR}/>

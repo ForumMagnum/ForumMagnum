@@ -4,12 +4,15 @@ import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { userCanDo, userIsAdmin } from "@/lib/vulcan-users/permissions";
 import { updateCountOfReferencesOnOtherCollectionsAfterCreate, updateCountOfReferencesOnOtherCollectionsAfterUpdate } from "@/server/callbacks/countOfReferenceCallbacks";
 import { addParticipantIfNew, checkIfNewMessageIsEmpty, sendMessageNotifications, unArchiveConversations, updateConversationActivity, updateUserNotesOnModMessage } from "@/server/callbacks/messageCallbacks";
-import { createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, updateRevisionsDocumentIds } from "@/server/editor/make_editable_callbacks";
+import { getIdForNewDocument, createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, runInitialRevisionCallbacks } from "@/server/editor/make_editable_callbacks";
 import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { makeGqlCreateMutation, makeGqlUpdateMutation } from "@/server/vulcan-lib/apollo-server/helpers";
 import { getLegacyCreateCallbackProps, getLegacyUpdateCallbackProps, insertAndReturnCreateAfterProps, runFieldOnCreateCallbacks, runFieldOnUpdateCallbacks, updateAndReturnDocument, assignUserIdToData } from "@/server/vulcan-lib/mutators";
 import { loadByIds } from "@/lib/loaders";
 import gql from "graphql-tag";
+import { sendAppealLinkReplyIfFirstReply } from "@/server/collections/rejectionAppeals/helpers";
+import { backgroundTask } from "@/server/utils/backgroundTask";
+import { captureException } from "@/lib/sentryWrapper";
 
 async function newCheck(user: DbUser | null, document: DbMessage | null, context: ResolverContext) {
   const { Conversations } = context;
@@ -39,6 +42,7 @@ async function editCheck(user: DbUser | null, document: DbMessage | null, contex
 
 export async function createMessage({ data }: CreateMessageInput, context: ResolverContext) {
   const { currentUser } = context;
+  const documentId = getIdForNewDocument(data);
 
   const callbackProps = await getLegacyCreateCallbackProps('Messages', {
     context,
@@ -55,14 +59,16 @@ export async function createMessage({ data }: CreateMessageInput, context: Resol
   data = await runFieldOnCreateCallbacks(schema, data, callbackProps);
 
   data = await createInitialRevisionsForEditableFields({
+    documentId,
     doc: data,
     props: callbackProps,
   });
 
-  const afterCreateProperties = await insertAndReturnCreateAfterProps(data, 'Messages', callbackProps);
+  const dataWithId = { ...data, _id: documentId };
+  const afterCreateProperties = await insertAndReturnCreateAfterProps(dataWithId, 'Messages', callbackProps);
   let documentWithId = afterCreateProperties.document;
 
-  documentWithId = await updateRevisionsDocumentIds({
+  documentWithId = await runInitialRevisionCallbacks({
     newDoc: documentWithId,
     props: afterCreateProperties,
   });
@@ -81,6 +87,8 @@ export async function createMessage({ data }: CreateMessageInput, context: Resol
 
   await updateConversationActivity(documentWithId, context);
   await sendMessageNotifications(documentWithId, context);
+  // An optional automated reply must not make a delivered message appear unsent.
+  backgroundTask(sendAppealLinkReplyIfFirstReply(documentWithId, context).catch(captureException));
 
   uploadImagesInEditableFields({
     newDoc: documentWithId,

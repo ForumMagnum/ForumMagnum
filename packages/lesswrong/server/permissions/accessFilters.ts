@@ -1,13 +1,14 @@
 import { getRootDocument } from "@/lib/collections/multiDocuments/helpers";
 import { accessLevelCan, getCollaborativeEditorAccess, getSharingKeyFromContext } from "@/lib/collections/posts/collabEditingPermissions";
 import { postStatusLabels } from "@/lib/collections/posts/constants";
-import { userIsPostGroupOrganizer } from "@/lib/collections/posts/helpers";
+import { postIsPublic, userIsPostGroupOrganizer } from "@/lib/collections/posts/helpers";
 import { subscriptionTypes } from "@/lib/collections/subscriptions/helpers";
 import { userIsSharedOn } from "@/lib/collections/users/helpers";
 import { extractVersionsFromSemver } from "@/lib/editor/utils";
 import { constantTimeCompare } from "@/lib/helpers";
 import { userCanDo, userIsAdmin, userIsAdminOrMod, userOwns } from "@/lib/vulcan-users/permissions";
 import { userCanAccessTypoSuggestion } from "@/lib/collections/typoSuggestions/helpers";
+import { commentIsNotPublicForAnyReason } from "@/lib/collections/comments/helpers";
 
 
 const denyAll: CheckAccessFunction<CollectionNameString> = async () => false;
@@ -18,6 +19,11 @@ const adminOnly: CheckAccessFunction<CollectionNameString> = async (currentUser)
 const typoSuggestionCheckAccess: CheckAccessFunction<'TypoSuggestions'> = async (currentUser, document, context): Promise<boolean> => {
   if (!document) return false;
   return userCanAccessTypoSuggestion(currentUser, document);
+};
+
+const aiDigestIssueCheckAccess: CheckAccessFunction<'AiDigestIssues'> = async (currentUser, document, context): Promise<boolean> => {
+  if (!currentUser || !document) return false;
+  return document.recipientId === currentUser._id || userIsAdmin(currentUser);
 };
 
 const automatedContentEvaluationCheckAccess: CheckAccessFunction<'AutomatedContentEvaluations'> = async (currentUser, document, context): Promise<boolean> => {
@@ -137,6 +143,72 @@ const llmConversationCheckAccess: CheckAccessFunction<'LlmConversations'> = asyn
   return userIsAdmin(currentUser) || userOwns(currentUser, document);
 };
 
+const llmRunCheckAccess: CheckAccessFunction<"LlmRuns"> = async (currentUser, document, context) => {
+  if (userIsAdmin(currentUser)) return true;
+  // GraphQL may only have selected a subset of the run's fields.
+  const run = await context.LlmRuns.findOne(document._id);
+  if (!run?.triggerCommentId) {
+    return false;
+  }
+  const comment = await context.loaders.Comments.load(run.triggerCommentId);
+  return !!comment && await commentIsPubliclyVisible(comment, context);
+};
+
+/**
+ * What our models write is public, so a model may only see content that a
+ * logged-out visitor could see. Everything a model reads from our database (as
+ * opposed to through the public Markdown API, which is already served to
+ * logged-out visitors) must pass these checks.
+ */
+export async function postIsPubliclyVisible(post: DbPost, context: ResolverContext): Promise<boolean> {
+  if (!postIsPublic(post) || post.rejected) {
+    return false;
+  }
+  return postCheckAccess(null, post, { ...context, headers: undefined, searchParams: undefined });
+}
+
+export async function commentIsPubliclyVisible(comment: DbComment, context: ResolverContext): Promise<boolean> {
+  if (commentIsNotPublicForAnyReason(comment, context.forumType) || !comment.postId) {
+    return false;
+  }
+  const post = await context.loaders.Posts.load(comment.postId);
+  return !!post && await postIsPubliclyVisible(post, context);
+}
+
+const researchProjectCheckAccess: CheckAccessFunction<'ResearchProjects'> = async (currentUser, document, context): Promise<boolean> => {
+  return userIsAdmin(currentUser) || userOwns(currentUser, document);
+};
+
+const researchDocumentCheckAccess: CheckAccessFunction<'ResearchDocuments'> = async (currentUser, document, context): Promise<boolean> => {
+  return userIsAdmin(currentUser) || userOwns(currentUser, document);
+};
+
+const researchEnvironmentCheckAccess: CheckAccessFunction<'ResearchEnvironments'> = async (currentUser, document, context): Promise<boolean> => {
+  return userIsAdmin(currentUser) || userOwns(currentUser, document);
+};
+
+const researchConversationCheckAccess: CheckAccessFunction<'ResearchConversations'> = async (currentUser, document, context): Promise<boolean> => {
+  return userIsAdmin(currentUser) || userOwns(currentUser, document);
+};
+
+const researchConversationEventCheckAccess: CheckAccessFunction<'ResearchConversationEvents'> = async (currentUser, document, context): Promise<boolean> => {
+  if (!currentUser) return false;
+  if (userIsAdmin(currentUser)) return true;
+  // Events don't carry their own userId; defer to the parent conversation.
+  const conversation = await context.ResearchConversations.findOne({ _id: document.conversationId });
+  if (!conversation) return false;
+  return userOwns(currentUser, conversation);
+};
+
+const researchSandboxSessionCheckAccess: CheckAccessFunction<'ResearchSandboxSessions'> = async (currentUser, document, context): Promise<boolean> => {
+  if (!currentUser) return false;
+  if (userIsAdmin(currentUser)) return true;
+  // The row carries no userId; defer to the conversation it belongs to.
+  const conversation = await context.loaders.ResearchConversations.load(document.conversationId);
+  if (!conversation) return false;
+  return userOwns(currentUser, conversation);
+};
+
 const llmMessageCheckAccess: CheckAccessFunction<'LlmMessages'> = async (currentUser, document, context): Promise<boolean> => {
   return userIsAdmin(currentUser) || userOwns(currentUser, document);
 };
@@ -218,6 +290,10 @@ const postCheckAccess: CheckAccessFunction<'Posts'> = async (currentUser, post, 
   }
 };
 
+const rejectionAppealCheckAccess: CheckAccessFunction<'RejectionAppeals'> = async (currentUser, document, context): Promise<boolean> => {
+  return userIsAdminOrMod(currentUser) || userOwns(currentUser, document);
+};
+
 const reportCheckAccess: CheckAccessFunction<'Reports'> = async (currentUser, document, context): Promise<boolean> => {
   if (!currentUser || !document) return false;
   return (
@@ -241,7 +317,11 @@ const reviewVoteCheckAccess: CheckAccessFunction<'ReviewVotes'> = async (current
 // and the revision itself differ (e.g. because an admin has made the edit, or a coauthor), then
 // we will hide those revisions unless they are marked as post-1.0.0 releases. This is not ideal, but
 // seems acceptable
-const revisionCheckAccess: CheckAccessFunction<'Revisions'> = async (currentUser, revision, context): Promise<boolean> => {
+export const userCanReadRevision = async (
+  currentUser: DbUser | null,
+  revision: Pick<DbRevision, "userId" | "collectionName" | "documentId" | "version" | "draft"> | null,
+  context: ResolverContext,
+): Promise<boolean> => {
   if (!revision) return false
   if ((currentUser && currentUser._id) === revision.userId) return true
   if (userCanDo(currentUser, 'posts.view.all')) return true
@@ -315,6 +395,8 @@ const revisionCheckAccess: CheckAccessFunction<'Revisions'> = async (currentUser
   
   return true;
 }
+
+const revisionCheckAccess: CheckAccessFunction<'Revisions'> = userCanReadRevision;
 
 const sequenceCheckAccess: CheckAccessFunction<'Sequences'> = async (currentUser, document, context): Promise<boolean> => {
   if (!document || document.isDeleted) {
@@ -397,6 +479,10 @@ const voteCheckAccess: CheckAccessFunction<'Votes'> = async (currentUser, vote, 
 }
 
 const accessFilters = {
+  AiDigestIssueGenerations: adminOnly,
+  AiDigestIssues: aiDigestIssueCheckAccess,
+  AiDigestItemClicks: adminOnly,
+  AiDigestSchedules: adminOnly,
   ArbitalCaches: allowAccess,
   ArbitalTagContentRels: allowAccess,
   AutomatedContentEvaluations: automatedContentEvaluationCheckAccess,
@@ -431,6 +517,9 @@ const accessFilters = {
   LinkPreviewCaches: denyAll,
   LlmConversations: llmConversationCheckAccess,
   LlmMessages: llmMessageCheckAccess,
+  LlmRuns: llmRunCheckAccess,
+  // Transcript entries are exposed only through an access-checked LlmRun.
+  LlmRunTranscriptEntries: allowAccess,
   Localgroups: allowAccess,
   LoginTokens: denyAll,
   LWEvents: lweventCheckAccess,
@@ -441,6 +530,18 @@ const accessFilters = {
   ModerationTemplates: allowAccess,
   ModeratorActions: allowAccess,
   MultiDocuments: multiDocumentCheckAccess,
+  NarrationEpisodeChapters: denyAll,
+  NarrationEpisodeLegacyGuids: denyAll,
+  NarrationEpisodes: denyAll,
+  NarrationImageDescriptions: denyAll,
+  // Only reached through the post that it's a recording of
+  NarrationRecordings: allowAccess,
+  // These are only reached through the narration resolvers, which check that
+  // what's narrated is something that the current user can have narrated
+  NarrationRecordingAlignments: allowAccess,
+  NarrationScripts: allowAccess,
+  NarrationSegmentAudios: allowAccess,
+  NarrationSegments: allowAccess,
   Notifications: notificationCheckAccess,
   OAuthAccessTokens: denyAll,
   OAuthAuthorizationCodes: denyAll,
@@ -451,18 +552,30 @@ const accessFilters = {
   Podcasts: allowAccess,
   Posts: postCheckAccess,
   PostEmbeddings: allowAccess,
+  PostPreviews: allowAccess,
   PostRecommendations: allowAccess,
   PostRelations: allowAccess,
+  PostSummaries: allowAccess,
   PostViewTimes: allowAccess,
   PostViews: allowAccess,
   ReadStatuses: allowAccess,
   RecommendationsCaches: allowAccess,
+  RejectionAppeals: rejectionAppealCheckAccess,
   Reports: reportCheckAccess,
+  ResearchConversationEvents: researchConversationEventCheckAccess,
+  ResearchConversations: researchConversationCheckAccess,
+  ResearchDocuments: researchDocumentCheckAccess,
+  ResearchEnvironments: researchEnvironmentCheckAccess,
+  ResearchProjects: researchProjectCheckAccess,
+  ResearchSandboxSessions: researchSandboxSessionCheckAccess,
   ReviewVotes: reviewVoteCheckAccess,
   ReviewWinnerArts: allowAccess,
   ReviewWinners: allowAccess,
+  RevisionHtmlHeads: denyAll,
+  RevisionOriginalContents: allowAccess,
   Revisions: revisionCheckAccess,
   RSSFeeds: allowAccess,
+  SandboxBaselineSnapshots: denyAll,
   Sequences: sequenceCheckAccess,
   Sessions: sessionCheckAccess,
   SideCommentCaches: allowAccess,

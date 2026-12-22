@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { getReviewPhase, REVIEW_YEAR, ReviewYear } from '../../lib/reviewUtils';
-import sortBy from 'lodash/sortBy';
+import { ReviewYear } from '../../lib/reviewUtils';
 import { getVotePower } from '@/lib/voting/vote';
 import { useCurrentUser } from '../common/withUser';
 import PostsItem from "../posts/PostsItem";
@@ -11,6 +10,7 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostsReviewVotingListMultiQuery = gql(`
   query multiPostQuickReviewPageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -30,7 +30,7 @@ const styles = defineStyles('QuickReviewPage', (theme: ThemeType) => ({
   sortingOptions: {
     whiteSpace: "pre",
     display: "flex",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 12,
       paddingLeft: 4
     }

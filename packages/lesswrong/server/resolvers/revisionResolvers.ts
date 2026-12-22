@@ -1,43 +1,38 @@
-import { dataToMarkdown, dataToHTML, dataToCkEditor, buildRevision } from '../editor/conversionUtils'
+import { dataToMarkdown, dataToHTML, dataToCkEditor, dataToLexicalHtml } from '../editor/conversionUtils'
 import { getTagMinimumKarmaPermissions, tagUserHasSufficientKarma } from '../../lib/collections/tags/helpers';
-import isEqual from 'lodash/isEqual';
-import { EditorContents } from '../../components/editor/Editor';
 import { userOwns, userIsAdmin } from '../../lib/vulcan-users/permissions';
-import { getLatestRev, getNextVersion, htmlToChangeMetrics } from '../editor/utils';
+import { getLatestRev, getNextVersion } from '../editor/utils';
 import gql from 'graphql-tag';
-import { createRevision } from '../collections/revisions/mutations';
+import { buildAndCreateRevision } from '../collections/revisions/mutations';
 import { updateTag } from '../collections/tags/mutations';
+import { editCheck } from '../collections/tags/helpers';
+import { accessFilterSingle } from '../../lib/utils/schemaUtils';
 import { resetHocuspocusDocument } from '../hocuspocus/hocuspocusCallbacks';
 import { htmlToYjsStateFromHtml } from '../editor/htmlToYjsState';
+import { getStoredOriginalContentsForRevision, originalContentsAreEqual } from '@/lib/collections/revisions/helpers';
 
 export const revisionResolversGraphQLTypeDefs = gql`
-  input AutosaveContentType {
-    type: String
-    value: ContentTypeData
-  }
-
   enum ConvertibleCollectionName {
     Posts
     Comments
     Tags
   }
-  
+
   extend type Query {
     convertDocument(document: JSON, targetFormat: String): JSON
     latestGoogleDocMetadata(postId: String!, version: String): JSON
   }
   extend type Mutation {
     revertTagToRevision(tagId: String!, revertToRevisionId: String!): Tag
-    autosaveRevision(postId: String!, contents: AutosaveContentType!): Revision
     convertDocumentEditorType(documentId: String!, collectionName: ConvertibleCollectionName!, fieldName: String!, document: JSON!, targetFormat: String!): JSON
   }
 `;
 
 export const revisionResolversGraphQLMutations = {
   revertTagToRevision: async (root: void, { tagId, revertToRevisionId }: { tagId: string, revertToRevisionId: string }, context: ResolverContext) => {
-    const { currentUser, loaders, Tags } = context;
-    if (!tagUserHasSufficientKarma(currentUser, 'edit')) {
-      throw new Error(`Must be logged in and have ${getTagMinimumKarmaPermissions().edit} karma to revert tags to older revisions`);
+    const { currentUser, loaders } = context;
+    if (!tagUserHasSufficientKarma(currentUser, 'edit', context.forumType)) {
+      throw new Error(`Must be logged in and have ${getTagMinimumKarmaPermissions(context.forumType).edit} karma to revert tags to older revisions`);
     }
 
     const [tag, revertToRevision, latestRevision] = await Promise.all([
@@ -46,74 +41,33 @@ export const revisionResolversGraphQLMutations = {
       getLatestRev(tagId, 'description', context)
     ]);
 
-    const anyDiff = !isEqual(tag.description?.originalContents, revertToRevision.originalContents);
-
-    if (!tag)               throw new Error('Invalid tagId');
-    if (!revertToRevision)  throw new Error('Invalid revisionId');
-    if (!revertToRevision.originalContents)
-      throw new Error('Revision missing originalContents');
+    if (!tag || !await accessFilterSingle(currentUser, 'Tags', tag, context))
+      throw new Error('Invalid tagId');
+    if (!editCheck(currentUser, tag, context.forumType))
+      throw new Error(`You don't have permission to edit this wikitag`);
+    if (!revertToRevision || !await accessFilterSingle(currentUser, 'Revisions', revertToRevision, context))
+      throw new Error('Invalid revisionId');
+    if (revertToRevision.collectionName !== 'Tags' || revertToRevision.documentId !== tag._id || revertToRevision.fieldName !== 'description')
+      throw new Error(`Revision is not a revision of this wikitag's description`);
     // I don't think this should be possible if we find a revision to revert to, but...
     if (!latestRevision)    throw new Error('Tag is missing latest revision');
+    const [revertToOriginalContents, latestOriginalContents] = await Promise.all([
+      getStoredOriginalContentsForRevision(revertToRevision, context),
+      getStoredOriginalContentsForRevision(latestRevision, context),
+    ]);
+    if (!revertToOriginalContents)
+      throw new Error('Revision missing originalContents');
+
+    const anyDiff = !originalContentsAreEqual(latestOriginalContents, revertToOriginalContents);
     if (!anyDiff)           throw new Error(`Can't find difference between revisions`);
 
     await updateTag({
       data: {
         description: {
-          originalContents: revertToRevision.originalContents,
+          originalContents: revertToOriginalContents,
         },
       }, selector: { _id: tag._id }
     }, context);
-  },
-  autosaveRevision: async (root: void, { postId, contents }: { postId: string, contents: EditorContents }, context: ResolverContext) => {
-    const { currentUser, loaders, Revisions } = context;
-    if (!currentUser) {
-      throw new Error('Cannot autosave revision while logged out');
-    }
-
-    const post = await loaders.Posts.load(postId);
-    if (!userOwns(currentUser, post)) {
-      throw new Error('Must be post author to autosave');
-    }
-
-    const postContentsFieldName = 'contents';
-    const updateSemverType = 'patch';
-
-    const [previousRev, html] = await Promise.all([
-      getLatestRev(postId, postContentsFieldName, context),
-      dataToHTML(contents.value, contents.type, context, { sanitize: !currentUser.isAdmin })
-    ]);
-
-    // This behavior differs from make_editable's `updateBefore` callback, but in the case of manual user saves it seems fine to create new revisions; they don't happen that often
-    // In principle we shouldn't be getting autosave requests from the client when there's no diff, but seems better to avoid creating spurious revisions for autosaves
-    // (especially if there's a bug on the client which causes the client-side diff-checking to fail)
-    if (previousRev && isEqual(previousRev.originalContents, contents)) {
-      return previousRev;
-    }
-
-    const nextVersion = getNextVersion(previousRev, updateSemverType, post.draft);
-    const changeMetrics = htmlToChangeMetrics(previousRev?.html || "", html);
-
-    const newRevision: Partial<DbRevision> = {
-      ...await buildRevision({
-        originalContents: { type: contents.type, data: contents.value, yjsState: null },
-        currentUser,
-        context,
-      }),
-      documentId: postId,
-      fieldName: postContentsFieldName,
-      collectionName: 'Posts',
-      version: nextVersion,
-      draft: true,
-      updateType: updateSemverType,
-      changeMetrics,
-      commitMessage: 'Native editor autosave',
-    };
-
-    const createdRevision = await createRevision({
-      data: newRevision
-    }, context);
-
-    return createdRevision;
   },
   convertDocumentEditorType: async (root: void, { documentId, collectionName, fieldName, document: sourceDocument, targetFormat }: { documentId: string, collectionName: ConvertibleCollectionName, fieldName: string, document: { type: string, value: string }, targetFormat: string }, context: ResolverContext) => {
     const { currentUser } = context;
@@ -142,7 +96,7 @@ export const revisionResolversGraphQLMutations = {
         convertedData = dataToMarkdown(sourceData, sourceType);
         break;
       case "lexical":
-        convertedData = await dataToHTML(sourceData, sourceType, context);
+        convertedData = await dataToLexicalHtml(sourceData, sourceType, context);
         break;
       case "html":
         convertedData = await dataToHTML(sourceData, sourceType, context);
@@ -168,25 +122,18 @@ export const revisionResolversGraphQLMutations = {
     const originalContents = { type: targetFormat, data: convertedData, yjsState };
     const nextVersion = getNextVersion(previousRev, 'minor', isDraft);
 
-    const builtRevision = await buildRevision({
+    await buildAndCreateRevision({
       originalContents,
-      currentUser,
-      context,
-    });
-
-    const newRevision: Partial<DbRevision> = {
-      ...builtRevision,
+      user: currentUser,
       documentId,
       fieldName,
       collectionName,
       version: nextVersion,
       draft: isDraft,
       updateType: 'minor',
-      changeMetrics: htmlToChangeMetrics(previousRev?.html || '', builtRevision.html),
+      previousHtmlForChangeMetrics: previousRev?.html || '',
       commitMessage: `Converted from ${sourceType} to ${targetFormat}`,
-    };
-
-    await createRevision({ data: newRevision }, context);
+    }, context);
 
     // When converting to lexical on a post, push the new Yjs state to
     // Hocuspocus so any existing collaborative session is replaced with
@@ -223,21 +170,29 @@ export const revisionResolversGraphQLQueries = {
         // Lexical stores content as HTML internally, so convert to HTML
         return {
           type: "lexical",
-          value: await dataToHTML(document.value, document.type, context),
+          value: await dataToLexicalHtml(document.value, document.type, context),
         };
     }
   },
-  latestGoogleDocMetadata: async (root: void, { postId, version }: { postId: string; version?: string }, { Revisions }: ResolverContext) => {
+  latestGoogleDocMetadata: async (root: void, { postId, version }: { postId: string; version?: string }, context: ResolverContext) => {
+    const { currentUser, loaders, Revisions } = context;
+    const post = await loaders.Posts.load(postId);
+    if (!await accessFilterSingle(currentUser, 'Posts', post, context)) {
+      return null;
+    }
+
     const query = {
       documentId: postId,
       googleDocMetadata: { $exists: true },
       ...(version && { version: { $lte: version } }),
     };
+    // Not projected down to just googleDocMetadata, because the revision access
+    // check needs the revision's other fields (userId, draft, etc)
     const latestRevisionWithMetadata = await Revisions.findOne(
       query,
       { sort: { editedAt: -1 } },
-      { googleDocMetadata: 1 }
     );
-    return latestRevisionWithMetadata ? latestRevisionWithMetadata.googleDocMetadata : null;
+    const filteredRevision = await accessFilterSingle(currentUser, 'Revisions', latestRevisionWithMetadata, context);
+    return filteredRevision?.googleDocMetadata ?? null;
   },
 }

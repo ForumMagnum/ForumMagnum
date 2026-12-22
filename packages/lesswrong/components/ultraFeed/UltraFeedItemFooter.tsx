@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React from "react";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { Link } from "../../lib/reactRouterWrapper";
@@ -13,7 +14,7 @@ import { bookmarkableCollectionNames } from "@/lib/collections/bookmarks/constan
 import BookmarkButton from "../posts/BookmarkButton";
 import OverallVoteAxis from "../votes/OverallVoteAxis";
 import AgreementVoteAxis from "../votes/AgreementVoteAxis";
-import { getDefaultVotingSystem, postGetCommentsUrl } from "@/lib/collections/posts/helpers";
+import { defaultVotingSystem, postGetCommentsUrl } from "@/lib/collections/posts/helpers";
 import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { useMutation } from "@apollo/client/react";
 import CondensedFooterReactions from "./CondensedFooterReactions";
@@ -21,10 +22,10 @@ import LWTooltip from "../common/LWTooltip";
 import { useTracking, AnalyticsContext } from "../../lib/analyticsEvents";
 import UltraFeedReplyEditor from "./UltraFeedReplyEditor";
 import { ReplyConfig } from "./UltraFeedCommentItem";
-import { useUltraFeedContext } from "./UltraFeedContextProvider";
 import { UltraFeedEventCreateMutation } from "./ultraFeedMutations";
 import UltraFeedScoreBreakdown from "./UltraFeedScoreBreakdown";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
   root: {
@@ -49,7 +50,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
       textDecoration: "none",
       color: `${theme.palette.linkHover.dim} !important`,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       justifyContent: "space-between",
       ...theme.typography.ultraFeedMobileStyle,
       "& > *:not(:last-child)": {
@@ -69,13 +70,13 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
       position: "relative",
       height: 18,
       top: 2,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         top: 1,
         height: 20,
         width: 20,
       },
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: 0,
       opacity: 0.95,
     }
@@ -84,7 +85,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     display: 'inline-flex',
     alignItems: 'center',
     "& svg": {
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         height: 20,
         width: 20,
       },
@@ -105,7 +106,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
       position: "relative",
       height: 15,
       top: 0,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         height: 18,
         width: 18,
       },
@@ -116,7 +117,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
   },
   showAllCommentsCount: {
     marginLeft: 2,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: 17,
       marginLeft: 6,
     },
@@ -159,7 +160,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
   },
   condensedFooterReactions: {
     marginLeft: 'auto',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: 'unset',
       
     },
@@ -171,7 +172,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     gap: 8,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -188,7 +189,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     "& svg": {
       color: `${theme.palette.ultraFeed.dim} !important`,
       height: 20,
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         height: 22,
       },
     },
@@ -210,7 +211,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     height: 24,
     "& .VoteArrowIconSolid-root": {
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       bottom: 0,
     }
   },
@@ -223,7 +224,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     verticalAlign: 'middle',
     height: 24,
     marginLeft: -8,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       bottom: 0,
     }
   },
@@ -232,14 +233,14 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     margin: '0 7px !important',
     lineHeight: '24px !important',
     verticalAlign: 'middle !important',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: '17px !important',
       margin: '0 7px !important',
       lineHeight: '24px !important',
     }
   },
   hideSecondaryScoreOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none !important',
     }
   },
@@ -248,7 +249,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     margin: '0 7px !important',
     lineHeight: '24px !important',
     verticalAlign: 'middle !important',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: '17px !important',
       margin: '0 7px !important',
       lineHeight: '24px !important',
@@ -308,6 +309,7 @@ const UltraFeedItemFooterCore = ({
   hideReacts = false,
   isFirstCommentInThread,
 }: UltraFeedItemFooterCoreProps) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { captureEvent } = useTracking();
@@ -406,7 +408,7 @@ const UltraFeedItemFooterCore = ({
     </div>
   ) : null
 
-  const votingSystem = voteProps.document.votingSystem || getDefaultVotingSystem();
+  const votingSystem = voteProps.document.votingSystem || defaultVotingSystem;
 
   return (
     <AnalyticsContext pageElementContext="ultraFeedFooter" documentId={document._id} collectionName={collectionName}>

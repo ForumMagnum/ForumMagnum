@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useMemo } from "react";
+import { useForumType } from '@/components/hooks/useForumType';
+import { useState, useCallback, useMemo } from "react";
 import { RecommendationOptions, useRecordPostView } from "../hooks/useRecordPostView";
 import { useCurrentUser } from "../common/withUser";
 import {
@@ -10,7 +11,6 @@ import {
   postGetPrimaryTag,
 } from "../../lib/collections/posts/helpers";
 import qs from "qs";
-import type { Placement as PopperPlacementType } from "popper.js"
 import { AnnualReviewMarketInfo, getMarketInfo } from "../../lib/collections/posts/annualReviewMarkets";
 import { RECOMBEE_RECOMM_ID_QUERY_PARAM } from './PostsPage/constants';
 import { recombeeEnabledSetting } from '@/lib/instanceSettings';
@@ -53,7 +53,6 @@ export type PostsItemConfig = {
   toggleDeleteDraft?: (post: PostsList) => void,
   showBottomBorder?: boolean,
   showDraftTag?: boolean,
-  showPersonalIcon?: boolean
   showIcons?: boolean,
   showPostedAt?: boolean,
   defaultToShowUnreadComments?: boolean,
@@ -70,7 +69,6 @@ export type PostsItemConfig = {
   hideAuthor?: boolean,
   hideTag?: boolean,
   hideTrailingButtons?: boolean,
-  tooltipPlacement?: PopperPlacementType,
   curatedIconLeft?: boolean,
   strikethroughTitle?: boolean,
   translucentBackground?: boolean,
@@ -110,7 +108,6 @@ export const usePostsItem = ({
   toggleDeleteDraft,
   showBottomBorder = true,
   showDraftTag = true,
-  showPersonalIcon = true,
   showIcons = true,
   showPostedAt = true,
   defaultToShowUnreadComments = false,
@@ -121,7 +118,6 @@ export const usePostsItem = ({
   hideAuthor = false,
   hideTag = false,
   hideTrailingButtons = false,
-  tooltipPlacement = "bottom-end",
   curatedIconLeft = false,
   strikethroughTitle = false,
   translucentBackground = false,
@@ -137,6 +133,7 @@ export const usePostsItem = ({
   showCommentsIcon = true,
   className,
 }: PostsItemConfig) => {
+  const { forumType } = useForumType();
   const [showComments, setShowComments] = useState(defaultToShowComments);
   const [readComments, setReadComments] = useState(false);
   const [showDialogueMessages, setShowDialogueMessages] = useState(false);
@@ -173,17 +170,17 @@ export const usePostsItem = ({
     return (isRead && newComments && !readComments);
   }
 
-  const lastCommentedAt = postGetLastCommentedAt(post);
-  const lastCommentPromotedAt = postGetLastCommentPromotedAt(post);
+  const lastCommentedAt = postGetLastCommentedAt(post, forumType);
+  const lastCommentPromotedAt = postGetLastCommentPromotedAt(post, forumType);
   const hasUnreadComments =  compareVisitedAndCommentedAt(maybeDate(post.lastVisitedAt), lastCommentedAt);
   const hadUnreadComments =  compareVisitedAndCommentedAt(maybeDate(post.lastVisitedAt), lastCommentedAt);
   const hasNewPromotedComments =  compareVisitedAndCommentedAt(maybeDate(post.lastVisitedAt), lastCommentPromotedAt);
 
   let postLink = post.draft && !post.debate
     ? `/editPost?${qs.stringify({postId: post._id, eventForm: post.isEvent})}`
-    : postGetPageUrl(post, false, sequenceId || chapter?.sequenceId);
+    : postGetPageUrl(post, sequenceId || chapter?.sequenceId);
 
-  if (recombeeRecommId && recombeeEnabledSetting.get()) {
+  if (recombeeRecommId && recombeeEnabledSetting.get(forumType)) {
     postLink = `${postLink}?${RECOMBEE_RECOMM_ID_QUERY_PARAM}=${recombeeRecommId}`
   }
 
@@ -213,7 +210,7 @@ export const usePostsItem = ({
     post,
     postLink,
     commentsLink: postLink + "#comments",
-    commentCount: postGetCommentCount(post),
+    commentCount: postGetCommentCount(post, forumType),
     primaryTag: hideTag ? null : postGetPrimaryTag(post),
     tagRel,
     resumeReading,
@@ -236,7 +233,6 @@ export const usePostsItem = ({
     annualReviewMarketInfo,
     showReadCheckbox,
     showDraftTag,
-    showPersonalIcon,
     showBottomBorder,
     showDismissButton,
     showArchiveButton,
@@ -249,7 +245,6 @@ export const usePostsItem = ({
     analyticsProps,
     translucentBackground,
     isRead,
-    tooltipPlacement,
     dense,
     curatedIconLeft,
     strikethroughTitle,

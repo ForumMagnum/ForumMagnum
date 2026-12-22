@@ -1,12 +1,13 @@
 import { randomId } from "@/lib/random";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { NextRequest, NextResponse } from "next/server";
-import { $createRangeSelection, $getRoot, $setSelection } from "lexical";
+import { $createParagraphNode, $createRangeSelection, $isRootNode, $isRootOrShadowRoot, $nodesOfType, $setSelection, type LexicalNode } from "lexical";
 import { $wrapSelectionInSuggestionNode } from "@/components/editor/lexicalPlugins/suggestedEdits/Utils";
+import { ProtonNode } from "@/components/editor/lexicalPlugins/suggestedEdits/ProtonNode";
 import { deriveAgentAuthor, waitForProviderFlush, withMainDocEditorSession, authorizeAgentDraftAccess } from "../editorAgentUtil";
 
-import { buildNodeMarkdownMapForSubtree, findBlockToOperateOnByPrefix, toPlainTextFilter } from "../mapMarkdownToLexical";
-import { createSuggestionThreadInCommentsDoc } from "../suggestionThreads";
+import { $collectWidgetNodes, $locateBlockByPrefix } from "../textIndexQuoteLocator";
+import { tryCreateSuggestionThreadInCommentsDoc } from "../suggestionThreads";
 import { deleteBlockToolSchema, type ReplaceMode } from "../toolSchemas";
 import { captureException } from "@/lib/sentryWrapper";
 import { captureAgentApiEvent, captureAgentApiFailure } from "../captureAgentAnalytics";
@@ -16,6 +17,49 @@ interface DeleteBlockResult {
   note: string
   deletionIndex?: number
   suggestionId?: string
+  /** True when a suggestion was applied but its review thread couldn't be created. */
+  threadCreationFailed?: boolean
+}
+
+/**
+ * Wrap a matched block as a deletion suggestion, reporting whether any
+ * suggestion was actually created. `$wrapSelectionInSuggestionNode` has no
+ * case for block-level decorators (e.g. a top-level display MathNode) and
+ * silently creates nothing for them; its return value can't be checked
+ * directly because the table case creates per-cell suggestion nodes without
+ * reporting them — so success is verified by inspecting the tree for nodes
+ * carrying this call's suggestionId. Widgets are refused outright: wrapping
+ * would only mark their HTML source, so accepting would leave an empty
+ * widget behind (the editor doesn't support suggesting widget deletions
+ * either). Exported for testing. Must be called inside a Lexical update
+ * context.
+ */
+export function $wrapBlockAsDeletionSuggestion(blockNode: LexicalNode, suggestionId: string): boolean {
+  const parent = blockNode.getParent();
+  if (!parent || $collectWidgetNodes(blockNode).length > 0) return false;
+  const indexInParent = blockNode.getIndexWithinParent();
+  const selection = $createRangeSelection();
+  selection.anchor.set(parent.getKey(), indexInParent, "element");
+  selection.focus.set(parent.getKey(), indexInParent + 1, "element");
+  $setSelection(selection);
+  $wrapSelectionInSuggestionNode(selection, false, suggestionId, "delete");
+  return $nodesOfType(ProtonNode).some((node) => node.getSuggestionIdOrThrow() === suggestionId);
+}
+
+/**
+ * Remove a matched block for an edit-mode delete. Lexical also removes the
+ * ancestors this leaves empty (e.g. a list whose last item this was), up to
+ * the nearest root or shadow root. If that container is a shadow root which
+ * is now empty (e.g. a collapsible section's body), it gets an empty
+ * paragraph so it stays editable. Exported for the research-document route.
+ * Must be called inside a Lexical update context.
+ */
+export function $removeBlock(blockNode: LexicalNode): void {
+  const container = blockNode.getParents().find((ancestor) => $isRootOrShadowRoot(ancestor));
+  blockNode.remove();
+  if (container && !$isRootNode(container) && container.isEmpty()) {
+    container.append($createParagraphNode());
+  }
 }
 
 export async function deleteMarkdownBlock({
@@ -33,7 +77,7 @@ export async function deleteMarkdownBlock({
   authorName: string
   authorId: string
 }): Promise<DeleteBlockResult> {
-  const result = await withMainDocEditorSession({
+  const result: DeleteBlockResult = await withMainDocEditorSession({
     postId,
     token,
     operationLabel: "DeleteBlock",
@@ -42,22 +86,13 @@ export async function deleteMarkdownBlock({
 
       await new Promise<void>((resolve) => {
         editor.update(() => {
-          const root = $getRoot();
-          const rootChildren = root.getChildren();
-          const textFilter = toPlainTextFilter(prefix);
-          const mapResult = buildNodeMarkdownMapForSubtree(root.getKey(), textFilter);
-
-          const nodeToDelete = findBlockToOperateOnByPrefix({
-            rootChildren,
-            prefix,
-            mapResult,
-            textFilter,
-          });
+          const blockResult = $locateBlockByPrefix(prefix);
+          const nodeToDelete = blockResult.node;
 
           if (!nodeToDelete) {
             result = {
               deleted: false,
-              note: `No paragraph or list item markdown starts with locator text: ${prefix}`,
+              note: blockResult.reason ?? `No block starts with locator text: ${prefix}`,
             };
             return;
           }
@@ -73,13 +108,7 @@ export async function deleteMarkdownBlock({
           const indexInParent = nodeToDelete.getIndexWithinParent();
 
           if (mode === "edit") {
-            nodeToDelete.remove();
-            // If we just removed the last list item from a list, drop the
-            // (now-empty) list too — leaving an empty list behind looks like
-            // a rendering glitch in the editor.
-            if (parent !== root && parent.getChildrenSize() === 0) {
-              parent.remove();
-            }
+            $removeBlock(nodeToDelete);
             result = {
               deleted: true,
               note: "Deleted markdown block from collaborative draft.",
@@ -88,12 +117,14 @@ export async function deleteMarkdownBlock({
             return;
           }
 
-          const selection = $createRangeSelection();
-          selection.anchor.set(parent.getKey(), indexInParent, "element");
-          selection.focus.set(parent.getKey(), indexInParent + 1, "element");
-          $setSelection(selection);
           const suggestionId = randomId();
-          $wrapSelectionInSuggestionNode(selection, false, suggestionId, "delete");
+          if (!$wrapBlockAsDeletionSuggestion(nodeToDelete, suggestionId)) {
+            result = {
+              deleted: false,
+              note: "This block type cannot be wrapped as a deletion suggestion. Retry with mode \"edit\" to delete it directly.",
+            };
+            return;
+          }
           result = {
             deleted: true,
             note: "Marked markdown block as a deletion suggestion.",
@@ -111,8 +142,9 @@ export async function deleteMarkdownBlock({
   });
 
   if (mode === "suggest" && result.deleted && result.suggestionId) {
-    await createSuggestionThreadInCommentsDoc({
-      postId,
+    const threadCreated = await tryCreateSuggestionThreadInCommentsDoc({
+      collectionName: "Posts",
+      documentId: postId,
       token,
       suggestionId: result.suggestionId,
       authorName,
@@ -122,6 +154,10 @@ export async function deleteMarkdownBlock({
         content: prefix,
       }],
     });
+    if (!threadCreated) {
+      result.threadCreationFailed = true;
+      result.note += " Warning: the suggestion was applied, but its review thread could not be created. Do not retry this edit.";
+    }
   }
 
   return result;
@@ -164,6 +200,8 @@ export async function POST(req: NextRequest) {
       deletionIndex: deleteResult.deletionIndex ?? null,
       note: deleteResult.note,
       deletionMode: mode,
+      suggestionId: deleteResult.suggestionId ?? null,
+      threadCreationFailed: deleteResult.threadCreationFailed ?? false,
       mode: "lexical-collaboration-delete-block",
       requestId: randomId(),
     });

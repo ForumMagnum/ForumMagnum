@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { getSiteUrl } from '../../lib/vulcan-lib/utils';
 import classNames from 'classnames';
@@ -8,6 +9,7 @@ import withErrorBoundary from '../common/withErrorBoundary';
 import { parseRouteWithErrors } from '@/lib/routeChecks/parseRouteWithErrors';
 import { useTracking } from '../../lib/analyticsEvents';
 import { useNavigate } from '../../lib/routeUtil';
+import { Link } from '../../lib/reactRouterWrapper';
 import { getUrlClass } from '@/server/utils/getUrlClass';
 import LWTooltip from "../common/LWTooltip";
 import PostsTooltip from "../posts/PostsPreviewTooltip/PostsTooltip";
@@ -15,9 +17,10 @@ import ConversationPreview from "../messaging/ConversationPreview";
 import PostNominatedNotification from "../review/PostNominatedNotification";
 import TagRelNotificationItem from "./TagRelNotificationItem";
 import { onsiteHoverViewComponents } from '@/lib/notificationTypeComponents';
-import { getNotificationIconByNotificationName } from './notificationIcons';
+import { getCommentNotificationFilterSuggestionIcon, getNotificationIconByNotificationName } from './notificationIcons';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('NotificationsItem', (theme: ThemeType) => ({
   root: {
@@ -44,7 +47,7 @@ const styles = defineStyles('NotificationsItem', (theme: ThemeType) => ({
     backgroundColor: "inherit !important",
   },
   preview: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display:"none"
     }
   },
@@ -101,6 +104,7 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
   notification: NotificationsList,
   lastNotificationsCheck: any,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const [clicked,setClicked] = useState(false);
   const { captureEvent } = useTracking();
@@ -238,7 +242,7 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
           
           // we also check whether it's a relative link, and if so, scroll to the item
           const UrlClass = getUrlClass()
-          const url = new UrlClass(notificationLink, getSiteUrl())
+          const url = new UrlClass(notificationLink, getSiteUrl(forumType))
           const hash = url.hash
           if (hash) {
             const element = document.getElementById(hash.substr(1))
@@ -252,6 +256,24 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
         </div>
       </a>
     </PreviewTooltip>
+  );
+}
+
+export const CommentNotificationFilterSuggestionItem = ({onClick}: {
+  onClick: () => void,
+}) => {
+  const classes = useStyles(styles);
+  return (
+    <Link
+      to="/account?highlightField=commentNotificationFilter"
+      className={classNames(classes.root, classes.unread)}
+      onClick={onClick}
+    >
+      {getCommentNotificationFilterSuggestionIcon()}
+      <div className={classes.notificationLabel}>
+        Lots of notifications? Set up a reply filter.
+      </div>
+    </Link>
   );
 }
 

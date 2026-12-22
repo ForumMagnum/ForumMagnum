@@ -1,6 +1,6 @@
-import NativeSearchClient, { SearchOptions } from "./NativeSearchClient";
+import NativeSearchClient, { SearchClientOptions } from "./NativeSearchClient";
 import { TupleSet, UnionOf } from "../utils/typeGuardUtils";
-import { algoliaPrefixSetting, isElasticEnabled } from '../instanceSettings'
+import { algoliaIndexPrefix, isElasticEnabled } from '../instanceSettings'
 import type { Client } from "algoliasearch/lite";
 import stringify from "json-stringify-deterministic";
 
@@ -11,7 +11,7 @@ export type SearchIndexedDbObject = DbComment | DbPost | DbUser | DbSequence | D
 export interface SearchIndexedCollection extends CollectionBase<SearchIndexCollectionName> {}
 
 export const getSearchIndexName = (collectionName: SearchIndexCollectionName): string => {
-  const prefix = algoliaPrefixSetting.get()
+  const prefix = algoliaIndexPrefix
   switch (collectionName) {
     case "Comments": return prefix + "comments";
     case "Posts": return prefix + "posts";
@@ -36,25 +36,6 @@ export type ElasticSorting = UnionOf<typeof elasticSortings>;
 
 export const defaultElasticSorting: ElasticSorting = "relevance";
 
-export const getElasticSortingsForCollection = (
-  collectionName: SearchIndexCollectionName,
-): ElasticSorting[] => {
-  const allSortings = Array.from(elasticSortings);
-  if (collectionName === "Sequences") {
-    return allSortings.filter((sorting) => sorting !== "karma");
-  }
-  return allSortings;
-}
-
-export const isValidElasticSorting = (sorting: string): sorting is ElasticSorting =>
-  elasticSortings.has(sorting);
-
-export const formatElasticSorting = (sorting: ElasticSorting): string =>
-  sorting[0].toUpperCase() + sorting.slice(1).replace(/_/g, " ");
-
-export const elasticSortingToUrlParam = (sorting: ElasticSorting): string|undefined =>
-  sorting === defaultElasticSorting ? undefined : sorting;
-
 export const getElasticIndexNameWithSorting = (
   collectionName: SearchIndexCollectionName,
   sorting: ElasticSorting,
@@ -77,7 +58,7 @@ export const isSearchEnabled = () => isElasticEnabled()
 
 let searchClientsByOptions: Record<string,Client> = {};
 
-const getNativeSearchClient = (options: SearchOptions): Client | null => {
+const getNativeSearchClient = (options: SearchClientOptions): Client | null => {
   const optionsStr = stringify(options);
   if (!searchClientsByOptions[optionsStr]) {
     searchClientsByOptions[optionsStr] = new NativeSearchClient(options);
@@ -85,7 +66,7 @@ const getNativeSearchClient = (options: SearchOptions): Client | null => {
   return searchClientsByOptions[optionsStr];
 }
 
-export const getSearchClient = (options?: SearchOptions): Client => {
+export const getSearchClient = (options?: SearchClientOptions): Client => {
   const client = getNativeSearchClient(options ?? {emptyStringSearchResults: "default"});
   if (!client) {
     throw new Error("Couldn't initialize search client");

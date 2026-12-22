@@ -7,6 +7,9 @@ import { UltraFeedSettingsType } from './ultraFeedSettingsTypes';
 import { useTracking } from '@/lib/analyticsEvents';
 import { FeedType } from './ultraFeedTypes';
 import TabButton from '../common/TabButton';
+import { useCurrentUser } from '../common/withUser';
+import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('UltraFeedHeader', (theme: ThemeType) => ({
   root: {
@@ -15,7 +18,7 @@ const styles = defineStyles('UltraFeedHeader', (theme: ThemeType) => ({
     paddingBottom: 8,
     rowGap: 8,
     overflow: 'visible',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexWrap: 'wrap',
     },
   },
@@ -24,7 +27,7 @@ const styles = defineStyles('UltraFeedHeader', (theme: ThemeType) => ({
     whiteSpace: 'nowrap',
     flex: '1 1 0',
     minWidth: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flex: '1 1 100%',
     },
   },
@@ -32,7 +35,7 @@ const styles = defineStyles('UltraFeedHeader', (theme: ThemeType) => ({
     flex: '1 1 auto',
     minWidth: 0,
     display: 'contents',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'flex',
       alignItems: 'center',
       flex: '1 1 100%',
@@ -45,7 +48,7 @@ const styles = defineStyles('UltraFeedHeader', (theme: ThemeType) => ({
     minWidth: 0,
     flex: '1 1 auto',
     justifyContent: 'center',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flex: '1 1 auto',
       flexWrap: 'wrap',
       justifyContent: 'flex-start',
@@ -56,7 +59,7 @@ const styles = defineStyles('UltraFeedHeader', (theme: ThemeType) => ({
     display: 'flex',
     justifyContent: 'flex-end',
     minWidth: 0,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flex: '0 0 auto',
       marginLeft: 'auto',
     },
@@ -96,6 +99,8 @@ const UltraFeedHeader = ({
 }: UltraFeedHeaderProps) => {
   const classes = useStyles(styles);
   const { captureEvent } = useTracking();
+  const currentUser = useCurrentUser();
+  const debugTabVisible = !!feedSettings?.resolverSettings.enableDebug && userIsAdminOrMod(currentUser);
 
   const handleHideReadToggle = useCallback((checked: boolean) => {
     if (updateFeedSettings && feedSettings) {
@@ -135,6 +140,14 @@ const UltraFeedHeader = ({
             onClick={() => onTabChange('following')}
             showTooltip={false}
           />
+          {debugTabVisible && (
+            <TabButton
+              label="Debug"
+              isActive={activeTab === 'debug'}
+              onClick={() => onTabChange('debug')}
+              showTooltip={false}
+            />
+          )}
         </div>
         <div className={classes.controlsContainer}>
           <div className={classes.controls}>

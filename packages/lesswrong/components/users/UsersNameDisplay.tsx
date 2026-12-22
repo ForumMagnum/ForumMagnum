@@ -1,10 +1,11 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { userGetDisplayName, userGetProfileUrl } from '../../lib/collections/users/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useHover } from '../common/withHover'
 import classNames from 'classnames';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
-import type { Placement as PopperPlacementType } from "popper.js"
+import type { TooltipPlacement } from "@/components/common/TooltipGroup";
 import UserNameDeleted from "./UserNameDeleted";
 import UserTooltip from "./UserTooltip";
 import { useNoKibitz } from '../hooks/useNoKibitz';
@@ -38,7 +39,6 @@ const UsersNameDisplay = ({
   noTooltip=false,
   hideFollowButton=false,
   tooltipPlacement="left",
-  pageSectionContext,
   className,
 }: {
   /** The user whose name to show. If nullish, will show as "[anonymous]". */
@@ -56,12 +56,11 @@ const UsersNameDisplay = ({
   /** If set, the follow button is hidden (relevant to LWTooltip. */
   hideFollowButton?: boolean,
   /** Positioning of the tooltip, if there is one */
-  tooltipPlacement?: PopperPlacementType,
-  /** If provided, a tracking string added to the link */
-  pageSectionContext?: string,
+  tooltipPlacement?: TooltipPlacement,
   /** An additional class to apply to the text */
   className?: string,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const {eventHandlers, hover} = useHover({
     eventProps: {
@@ -76,7 +75,7 @@ const UsersNameDisplay = ({
   if (!user || user.deleted) {
     return <UserNameDeleted userShownToAdmins={user}/>
   }
-  const displayName = nameHidden ? "(hidden)" : userGetDisplayName(user);
+  const displayName = nameHidden ? "(hidden)" : userGetDisplayName(user, forumType);
   const colorClass = color?classes.color:classes.noColor;
 
   if (simple) {
@@ -91,10 +90,7 @@ const UsersNameDisplay = ({
     </span>
   }
   
-  let profileUrl = userGetProfileUrl(user)
-  if (pageSectionContext) {
-    profileUrl += `?from=${pageSectionContext}`
-  }
+  const profileUrl = userGetProfileUrl(user)
 
   return <span className={className} {...eventHandlers}>
     <AnalyticsContext pageElementContext="userNameDisplay" userIdDisplayed={user._id}>

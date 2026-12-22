@@ -1,3 +1,4 @@
+import type { ForumTypeString } from '../instanceSettings';
 import type React from 'react';
 import type { ContentItemBodyImperative, ContentReplacedSubstringComponentInfo } from '@/components/contents/contentBodyUtil';
 import type { VotingProps } from '@/components/votes/votingProps';
@@ -43,7 +44,7 @@ export interface VotingSystem<ExtendedVoteType = any, ExtendedScoreType = any> {
   name: VotingSystemName;
   description: string;
   hasInlineReacts?: boolean;
-  userCanActivate?: () => boolean; // toggles whether non-admins use this voting system
+  userCanActivate?: (forumType: ForumTypeString) => boolean; // toggles whether non-admins use this voting system
   addVoteClient: (props: {
     voteType: string | null;
     document: VoteableTypeClient;
@@ -59,6 +60,12 @@ export interface VotingSystem<ExtendedVoteType = any, ExtendedScoreType = any> {
     currentUser: UsersCurrent;
   }) => ExtendedScoreType;
   computeExtendedScore: (votes: DbVote[], context: ResolverContext) => Promise<ExtendedScoreType>;
+  /**
+   * Checks an extended vote as received from a client, which can be any JSON,
+   * before it is stored. Throws if it isn't a well-formed vote for this voting
+   * system. Otherwise returns it with unrecognized fields removed.
+   */
+  validateExtendedVote: (extendedVote: unknown) => ExtendedVoteType | null;
   isAllowedExtendedVote?: (args: { user: UsersCurrent | DbUser; document: DbVoteableType; oldExtendedScore: ExtendedScoreType; extendedVote: ExtendedVoteType; skipRateLimits?: boolean; }) => { allowed: true; } | { allowed: false; reason: string; };
   isNonblankExtendedVote: (vote: DbVote) => boolean;
   getCommentHighlights?: (props: {

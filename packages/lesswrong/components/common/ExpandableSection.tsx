@@ -1,4 +1,5 @@
-import React, { ComponentType } from "react";
+import React, { useRef } from "react";
+import Transition from "react-transition-group/Transition";
 import SectionTitle, { SectionTitleProps } from "./SectionTitle";
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { Link } from "../../lib/reactRouterWrapper";
@@ -30,18 +31,50 @@ const styles = defineStyles("ExpandableSection", (theme: ThemeType) => ({
       display: "none",
     },
   },
-  expandIcon: {
-    verticalAlign: 'middle',
-    transform: "translateY(-1px)",
-    fontSize: 16,
+  // The tooltip wrapper is as tall as the title's line, which is what lets the
+  // button align with the text. Only the button should respond to the mouse.
+  expandTooltip: {
+    pointerEvents: "none",
+  },
+  expandButton: {
+    display: "inline-flex",
+    verticalAlign: "middle",
+    padding: 6,
+    margin: -6,
+    border: "none",
+    background: "none",
+    color: "inherit",
     cursor: "pointer",
-    transition: "transform 0.2s ease-in-out",
+    pointerEvents: "auto",
     "&:hover": {
       color: theme.palette.grey[800],
     }
   },
+  expandIcon: {
+    transform: "translateY(-1px)",
+    fontSize: 16,
+    transition: "transform 0.2s ease-in-out",
+    "@media (prefers-reduced-motion: reduce)": {
+      transition: "none",
+    },
+  },
   chevronExpanded: {
     transform: "rotate(90deg)",
+  },
+  content: {
+    display: "grid",
+    gridTemplateRows: "0fr",
+    transition: "grid-template-rows 200ms ease-in-out",
+    "@media (prefers-reduced-motion: reduce)": {
+      transition: "none",
+    },
+  },
+  contentExpanded: {
+    gridTemplateRows: "1fr",
+  },
+  contentInner: {
+    minHeight: 0,
+    overflow: "hidden",
   },
 }));
 
@@ -51,7 +84,7 @@ type ExpandableSectionProps = Exclude<SectionTitleProps, "children"> & {
   toggleExpanded: () => void,
   afterTitleText?: string,
   afterTitleTo?: string,
-  AfterTitleComponent?: ComponentType,
+  afterTitle?: React.ReactNode,
   children: React.ReactNode,
 }
 
@@ -62,11 +95,13 @@ const ExpandableSection = ({
   title,
   afterTitleText = "View more",
   afterTitleTo,
-  AfterTitleComponent,
+  afterTitle,
   children,
   ...sectionTitleProps
 }: ExpandableSectionProps) => {
   const classes = useStyles(styles);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const expandLabel = expanded ? "Collapse" : "Expand";
 
   return (
     <AnalyticsContext pageSectionContext={pageSectionContext}>
@@ -77,25 +112,31 @@ const ExpandableSection = ({
             <div className={classes.title}>
               {title}
               <LWTooltip
-                title={expanded ? "Collapse" : "Expand"}
+                title={expandLabel}
                 hideOnTouchScreens
+                className={classes.expandTooltip}
               >
-                <ForumIcon
-                  icon="ThickChevronRight"
+                <button
+                  type="button"
+                  aria-label={expandLabel}
+                  aria-expanded={expanded}
                   onClick={toggleExpanded}
-                  className={classNames(classes.expandIcon, {
-                    [classes.chevronExpanded]: expanded,
-                  })}
-                />
+                  className={classes.expandButton}
+                >
+                  <ForumIcon
+                    icon="ThickChevronRight"
+                    className={classNames(classes.expandIcon, {
+                      [classes.chevronExpanded]: expanded,
+                    })}
+                  />
+                </button>
               </LWTooltip>
             </div>
           }
         >
-          {expanded && (AfterTitleComponent || afterTitleTo) &&
+          {expanded && (afterTitle || afterTitleTo) &&
             <div className={classes.afterContainer}>
-              {AfterTitleComponent &&
-                <AfterTitleComponent />
-              }
+              {afterTitle}
               {afterTitleTo &&
                 <Link to={afterTitleTo}>
                   {afterTitleText}
@@ -104,7 +145,27 @@ const ExpandableSection = ({
             </div>
           }
         </SectionTitle>
-        {expanded && <>{children}</>}
+        <Transition
+          nodeRef={contentRef}
+          in={expanded}
+          timeout={200}
+          mountOnEnter
+          unmountOnExit
+          onEnter={() => {
+            // Establish the collapsed layout before transitioning newly mounted content.
+            contentRef.current?.getBoundingClientRect();
+          }}
+        >
+          {state => <div
+            ref={contentRef}
+            className={classNames(classes.content, {
+              [classes.contentExpanded]: state === 'entering' || state === 'entered',
+            })}
+            inert={!expanded}
+          >
+            <div className={classes.contentInner}>{children}</div>
+          </div>}
+        </Transition>
       </SingleColumnSection>
     </AnalyticsContext>
   );

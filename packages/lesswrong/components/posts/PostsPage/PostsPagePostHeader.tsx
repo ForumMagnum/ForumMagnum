@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { useMemo } from 'react';
 import { getResponseCounts, parseUnsafeUrl, postGetAnswerCountStr, postGetCommentCountStr } from '../../../lib/collections/posts/helpers';
 import { AnalyticsContext } from "../../../lib/analyticsEvents";
@@ -26,6 +27,7 @@ import ReadTime from "./ReadTime";
 import { CommentsLink } from './CommentsLink';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const SECONDARY_SPACING = 20;
 
@@ -44,7 +46,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
     textAlign: 'center',
     fontSize: 42,
     position: "relative",
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       position: 'relative',
       top: 'auto',
       left: 'auto'
@@ -70,7 +72,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
     columnGap: SECONDARY_SPACING,
     rowGap: '10px',
     flexWrap: 'wrap',
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       justifyContent: 'flex-start'
     }
   },
@@ -109,7 +111,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
   },
   feedName: {
     fontSize: theme.typography.body2.fontSize,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     }
   },
@@ -135,7 +137,7 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
   headerFooter: { 
     display: 'flex',
     justifyContent: 'space-between',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexDirection: 'column',
     },
     marginTop: 8,
@@ -161,6 +163,7 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
   hideTags?: boolean,
   annualReviewMarketInfo?: AnnualReviewMarketInfo,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const hasMajorRevision = ('version' in post) && extractVersionsFromSemver(post.version).major > 1
   const rssFeedSource = ('feed' in post) ? post.feed : null;
@@ -177,7 +180,7 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
   const {
     answerCount,
     commentCount,
-  } = useMemo(() => getResponseCounts({ post, answers }), [post, answers]);
+  } = useMemo(() => getResponseCounts({ post, answers, forumType }), [post, answers, forumType]);
 
   const minimalSecondaryInfo = post.isEvent || (isFriendlyUI() && post.shortform);
 
@@ -209,11 +212,11 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
             <ReadTime post={post} dialogueResponses={dialogueResponses} />
           </>
         }
-        <AudioToggle post={post} toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} />
+        <AudioToggle toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} />
         {post.isEvent && <GroupLinks document={post} noMargin />}
         {answersNode}
         {!post.shortform &&
-          <LWTooltip title={postGetCommentCountStr(post, commentCount)}>
+          <LWTooltip title={postGetCommentCountStr(post, forumType, commentCount)}>
             <CommentsLink anchor="#comments" className={classes.secondaryInfoLink}>
               <ForumIcon icon="Comment" className={classes.commentIcon} /> {commentCount}
             </CommentsLink>
@@ -243,7 +246,7 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
         <div className={classes.authorAndSecondaryInfo}>
           <div className={classes.authorInfo}>
             <div className={classes.authors}>
-              <PostsAuthors post={post} pageSectionContext="post_header" />
+              <PostsAuthors post={post} />
             </div>
             {rssFeedSource && rssFeedSource.user &&
               <LWTooltip title={`Crossposted from ${feedLinkDomain}`} className={classes.feedName}>
@@ -271,5 +274,4 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
 }
 
 export default PostsPagePostHeader;
-
 

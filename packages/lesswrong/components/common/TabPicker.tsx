@@ -6,6 +6,7 @@ import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
 import TabButton from "./TabButton";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const rightFadeStyle = (theme: ThemeType) => ({
   '&:after': {
@@ -64,7 +65,7 @@ const styles = defineStyles("TabPicker", (theme: ThemeType) => ({
       // background image or if we add more tabs.
       // This is load-bearing UX because otherwise the fact that the tabs have
       // horizontal scroll might not be detectable.
-      background: `linear-gradient(to left, ${theme.palette.background.default}, ${theme.palette.background.transparent})`,
+      background: `linear-gradient(to right, ${theme.palette.background.default}, ${theme.palette.background.transparent})`,
       ...isIfAnyoneBuildsItFrontPage({
         background: 'none',
       }),
@@ -76,7 +77,7 @@ const styles = defineStyles("TabPicker", (theme: ThemeType) => ({
     ...rightFadeStyle(theme),
   },
   rightFadeMobile: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       ...rightFadeStyle(theme),
     },
   },
@@ -113,7 +114,7 @@ const styles = defineStyles("TabPicker", (theme: ThemeType) => ({
     '&:hover': {
       color: theme.palette.grey[700],
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none',
     },
   },

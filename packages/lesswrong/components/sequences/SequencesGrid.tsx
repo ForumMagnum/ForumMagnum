@@ -1,5 +1,5 @@
 import React from 'react';
-import { legacyBreakpoints } from '../../lib/utils/theme';
+import { breakpoints } from '@/lib/breakpoints';
 import SequencesGridItem from "./SequencesGridItem";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
@@ -13,7 +13,7 @@ export const styles = defineStyles("SequencesGrid", (theme: ThemeType) => ({
     gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
     gap: "10px",
 
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       gridTemplateColumns: "1fr",
       maxWidth: "max-content",
       margin: "0 auto",
@@ -31,10 +31,9 @@ export const styles = defineStyles("SequencesGrid", (theme: ThemeType) => ({
   }
 }));
 
-const SequencesGrid = ({sequences, showAuthor, bookItemStyle }: {
+const SequencesGrid = ({sequences, showAuthor }: {
   sequences: Array<SequencesPageFragment>,
   showAuthor?: boolean,
-  bookItemStyle?: boolean
 }) => {
   const classes = useStyles(styles);
   return <div className={classes.grid}>
@@ -45,7 +44,6 @@ const SequencesGrid = ({sequences, showAuthor, bookItemStyle }: {
             sequence={sequence}
             key={sequence._id}
             showAuthor={showAuthor}
-            bookItemStyle={bookItemStyle}
           />
         );
       })}

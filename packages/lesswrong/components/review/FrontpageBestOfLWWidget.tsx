@@ -10,6 +10,7 @@ import RecommendationsList from "../recommendations/RecommendationsList";
 import PostsItem from "../posts/PostsItem";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListWithVotesQuery = gql(`
   query FrontpageBestOfLWWidget($documentId: String) {
@@ -37,7 +38,7 @@ const styles = defineStyles('FrontpageBestOfLWWidget', (theme: ThemeType) => ({
     top: -245,
     maxWidth: "115%",
     transform: "translate(-50%, 0)",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: -145,
       width: "100%"
     },

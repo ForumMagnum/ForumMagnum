@@ -2,20 +2,10 @@
 import React, { useEffect } from 'react';
 import { useCurrentUser } from '../common/withUser';
 import { useNavigate } from '../../lib/routeUtil';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import LoginForm from "./LoginForm";
-
-const styles = defineStyles("LoginPage", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "flex-start",
-    height: "100vh",
-  },
-}));
+import CenteredLoginForm from "./CenteredLoginForm";
+import { sanitizeLoginReturnTo } from '@/lib/auth/loginNotices';
 
 const LoginPage = ({ returnTo }: { returnTo?: string }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const navigate = useNavigate();
 
@@ -23,7 +13,7 @@ const LoginPage = ({ returnTo }: { returnTo?: string }) => {
     // If already logged in, redirect to the front page
     if (currentUser) {
       if (returnTo) {
-        navigate(returnTo);
+        navigate(sanitizeLoginReturnTo(returnTo));
       } else {
         navigate({pathname: "/"});
       }
@@ -36,9 +26,7 @@ const LoginPage = ({ returnTo }: { returnTo?: string }) => {
     // `componentWillMount`.
     return <div />;
   } else {
-    return <div className={classes.root}>
-      <LoginForm returnTo={returnTo} />
-    </div>;
+    return <CenteredLoginForm returnTo={returnTo} />;
   }
 }
 

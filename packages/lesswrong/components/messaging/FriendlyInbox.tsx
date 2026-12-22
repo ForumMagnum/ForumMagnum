@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import classNames from "classnames";
 import { conversationGetFriendlyTitle } from "../../lib/collections/conversations/helpers";
 import { useDialog } from "../common/withDialog";
@@ -13,7 +13,6 @@ import ConversationTitleEditForm from "./ConversationTitleEditForm";
 import FriendlyInboxNavigation from "./FriendlyInboxNavigation";
 import ConversationContents from "./ConversationContents";
 import ForumIcon from "../common/ForumIcon";
-import ConversationDetails from "./ConversationDetails";
 import EAButton from "../ea-forum/EAButton";
 import { useQueryWithLoadMore } from "../hooks/useQueryWithLoadMore";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
@@ -25,6 +24,7 @@ import LWTooltip from "../common/LWTooltip";
 import { StatusCodeSetter } from "../next/StatusCodeSetter";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const ConversationsListWithReadStatusMultiQuery = gql(`
   query multiConversationFriendlyInboxQuery($selector: ConversationSelector, $limit: Int, $enableTotal: Boolean) {
@@ -57,7 +57,7 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     marginLeft: "auto",
     marginRight: "auto",
     zIndex: theme.zIndexes.singleColumnSection,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: 0,
       minHeight: "100%",
       height: "auto",
@@ -70,18 +70,6 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     padding: "12px 12px 8px 16px",
     fontWeight: 600,
   },
-  backButton: {
-    ...theme.typography.body2,
-    color: theme.palette.lwTertiary.main,
-    width: 'fit-content',
-    padding: "12px 0 0 0",
-    fontWeight: 600,
-    display: "none",
-    // Only show on mobile
-    [theme.breakpoints.down('xs')]: {
-      display: "block",
-    }
-  },
   table: {
     minHeight: 0,
     display: "flex",
@@ -91,7 +79,7 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     border: theme.palette.border.grey200,
     borderRadius: `${theme.borderRadius.default}px ${theme.borderRadius.default}px 0px 0px`,
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       border: "none",
     },
   },
@@ -103,11 +91,11 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     flex: "0 0 360px",
     borderRight: theme.palette.border.grey200,
     maxWidth: 360,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flex: "0 0 280px",
       maxWidth: 280,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flex: "1 1 auto",
       maxWidth: "100%",
     },
@@ -115,12 +103,12 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
   rightColumn: {
     flex: "1 1 auto",
     minWidth: 0,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: "100%",
     },
   },
   hideColumnSm: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },
@@ -130,15 +118,11 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     height: "100%",
   },
   conversation: {
-    overflowY: "auto",
     borderBottom: theme.palette.border.grey200,
-    padding: "0px 16px",
     flex: "1 1 auto",
+    minHeight: 0,
     display: "flex",
     flexDirection: "column",
-    [theme.breakpoints.down('xs')]: {
-      padding: "0px 24px",
-    },
   },
   columnHeader: {
     borderBottom: theme.palette.border.grey200,
@@ -157,7 +141,7 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     display: "-webkit-box",
     "-webkit-box-orient": "vertical",
     "-webkit-line-clamp": 1,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       "-webkit-line-clamp": 2,
     },
     flex: '1 0 0'
@@ -250,8 +234,6 @@ const FriendlyInbox = ({currentUserId, conversationId, view = "userConversations
   isModInbox ||= query.isModInbox === "true";
 
   const userId = query.userId;
-
-  const selectedConversationRef = useRef<HTMLDivElement|null>(null);
 
   const selectConversationCallback = useCallback(
     (conversationId: string | undefined) => {
@@ -443,15 +425,10 @@ const FriendlyInbox = ({currentUserId, conversationId, view = "userConversations
                 )}
                 <ForumIcon onClick={openConversationOptions} icon="EllipsisVertical" className={classes.actionIcon} />
               </div>
-              <div className={classes.conversation} ref={selectedConversationRef}>
-                <Link to="/inbox" className={classes.backButton}>
-                  Go back to Inbox
-                </Link>
-                <ConversationDetails conversation={selectedConversation} hideOptions />
+              <div className={classes.conversation}>
                 <ConversationContents
                   currentUserId={currentUserId}
                   conversation={selectedConversation}
-                  scrollRef={selectedConversationRef}
                   sendEmail={sendEmail}
                 />
               </div>

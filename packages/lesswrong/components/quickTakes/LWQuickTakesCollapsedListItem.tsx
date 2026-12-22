@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback, useState } from "react";
 import { useHover } from "../common/withHover";
 import { isMobile } from "../../lib/utils/isMobile";
@@ -12,6 +13,7 @@ import CommentBottomCaveats from "../comments/CommentsItem/CommentBottomCaveats"
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) => ({
   root: {
@@ -36,7 +38,7 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
     "& svg": {
       height: 16,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'none',
     },
   },
@@ -60,6 +62,7 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
   hoverOver: {
     width: 400,
     background: theme.palette.panelBackground.bannerAdTranslucentDeep,
+    boxShadow: theme.palette.boxShadow.lwCard,
   },
   commentCountText: {
     fontSize: 13,
@@ -75,7 +78,7 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
   commenters: {
     color: theme.palette.grey[500],
     marginBottom: 2,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none",
     }
   },
@@ -86,6 +89,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
   setExpanded: (expanded: boolean) => void,
   linesToDisplay?: number,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const {eventHandlers, hover, anchorEl} = useHover({
     eventProps: {
@@ -150,7 +154,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
   );
 
   const commenterNames = Array.from(new Set(
-    quickTake.latestChildren?.map((c: FrontpageShortformComments) => userGetDisplayName(c.user)).filter((name: string) => !!name && name !== userGetDisplayName(quickTake.user))
+    quickTake.latestChildren?.map((c: FrontpageShortformComments) => userGetDisplayName(c.user, forumType)).filter((name: string) => !!name && name !== userGetDisplayName(quickTake.user, forumType))
   ));
 
   const commentersElement = commenterNames.length > 0 && (
@@ -174,7 +178,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
           comment={quickTake}
           treeOptions={{
             post: quickTake.post || undefined,
-            showCollapseButtons: true,
+            hideActionsMenu: true,
             hideReply: true,
             forceSingleLine: false,
             forceNotSingleLine: true,
@@ -187,7 +191,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
   const body = (
     <div className={classes.bodyWrapper} onClick={expand} {...eventHandlers}>
       <div className={classes.body} style={{WebkitLineClamp: linesToDisplay}}>
-        {quickTake.contents?.plaintextMainText}
+        {quickTake.contents?.multiLinePreview}
       </div>
     </div>
   );

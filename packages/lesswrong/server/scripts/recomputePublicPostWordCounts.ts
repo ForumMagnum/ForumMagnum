@@ -5,6 +5,7 @@ import { getViewablePostsSelector } from "../repos/helpers";
 import { runSqlQuery } from "../sql/sqlClient";
 import { createAnonymousContext } from "../vulcan-lib/createContexts";
 import { executePromiseQueue } from "@/lib/utils/asyncUtils";
+import { getStoredOriginalContentsForRevision } from "@/lib/collections/revisions/helpers";
 
 interface PublicPostLatestRevisionRow {
   postId: string;
@@ -61,7 +62,7 @@ async function recomputeSingleRevisionWordCount({
   const revision = await Revisions.findOne(
     { _id: revisionId },
     {},
-    { _id: 1, wordCount: 1, originalContents: 1 },
+    { _id: 1, wordCount: 1, originalContentsId: 1 },
   );
 
   if (!revision) {
@@ -74,7 +75,8 @@ async function recomputeSingleRevisionWordCount({
     };
   }
 
-  if (!revision.originalContents) {
+  const originalContents = await getStoredOriginalContentsForRevision(revision, context);
+  if (!originalContents) {
     return {
       updatedRevisions: 0,
       unchangedRevisions: 0,
@@ -86,8 +88,8 @@ async function recomputeSingleRevisionWordCount({
 
   try {
     const computedWordCount = await dataToWordCount(
-      revision.originalContents.data,
-      revision.originalContents.type,
+      originalContents.data,
+      originalContents.type,
       context,
     );
     const existingWordCount = revision.wordCount ?? 0;
@@ -153,7 +155,6 @@ export async function recomputePublicPostWordCounts({
 
   console.log(`Starting recomputePublicPostWordCounts with dryRun=${dryRun}, batchSize=${batchSize}, concurrency=${concurrency}, maxPosts=${maxPosts ?? "none"}`);
 
-  const context = createAnonymousContext();
   let counts: RecomputeCounts = {
     scannedPosts: 0,
     updatedRevisions: 0,
@@ -182,6 +183,9 @@ export async function recomputePublicPostWordCounts({
     }
 
     counts = mergeCounts(counts, { scannedPosts: rowsToProcess.length });
+    // A new context for each batch, so that its loaders don't accumulate the
+    // contents of every revision
+    const context = createAnonymousContext();
     const queueResults = await executePromiseQueue(
       rowsToProcess.map((row) => async () => {
         return await recomputeSingleRevisionWordCount({

@@ -22,19 +22,21 @@ import {
   postGetFacebookShareUrl,
   postGetDefaultStatus,
   getSocialPreviewImage,
-  isNotHostedHere,
   isDialogueParticipant,
   MINIMUM_COAUTHOR_KARMA,
   DEFAULT_QUALITATIVE_VOTE,
   userPassesCrosspostingKarmaThreshold,
-  getDefaultVotingSystem
+  defaultVotingSystem,
+  type RSVPType,
+  userCanCancelRsvp,
+  postGetAbsolutePageUrl,
 } from "./helpers";
-import { postStatuses, READ_WORDS_PER_MINUTE, sideCommentAlwaysExcludeKarma, sideCommentFilterMinKarma } from "./constants";
+import { postStatuses, READ_WORDS_PER_MINUTE, sideCommentCacheVersion } from "./constants";
 import { userGetDisplayNameById } from "../../vulcan-users/helpers";
 import { loadByIds, getWithLoader, getWithCustomLoader } from "../../loaders";
 import SimpleSchema from "@/lib/utils/simpleSchema";
 import { getCollaborativeEditorAccess } from "./collabEditingPermissions";
-import { isEAForum, isLWorAF, reviewUserBotSetting } from "../../instanceSettings";
+import { reviewUserBotSetting } from "../../instanceSettings";
 import { userCanCommentLock, userCanModeratePost, userIsSharedOn } from "../users/helpers";
 import {
   sequenceGetNextPostID,
@@ -43,11 +45,11 @@ import {
   getPrevPostIdFromPrevSequence,
   getNextPostIdFromNextSequence,
 } from '../sequences/sequenceServerHelpers';
-import { allOf } from "../../utils/functionUtils";
 import { getDefaultViewSelector } from "../../utils/viewUtils";
 import { userCanViewJargonTerms } from "../../betas";
 import { stableSortTags } from "../tags/helpers";
 import { getLatestContentsRevision } from "../../../server/collections/revisions/helpers";
+import { getLatestContentsWithHtmlHead, getPostContentsExcerpt } from "@/server/collections/revisions/revisionExcerpts";
 import { marketInfoLoader } from "./annualReviewMarkets";
 import mapValues from "lodash/mapValues";
 import groupBy from "lodash/groupBy";
@@ -58,26 +60,21 @@ import {
   userOverNKarmaOrApproved,
   userOwns,
 } from "../../vulcan-users/permissions";
-import { getDenormalizedEditableResolver, getNormalizedEditableResolver, getNormalizedEditableSqlResolver, getRevisionsResolver, getNormalizedVersionResolver } from "@/lib/editor/make_editable";
+import { getDenormalizedEditableResolver, getNormalizedEditableResolver, getNormalizedEditableSqlResolver, getRevisionsResolver } from "@/lib/editor/make_editable";
 import { RevisionStorageType } from "../revisions/revisionSchemaTypes";
 import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField } from "@/lib/make_voteable";
-import { dataToMarkdown } from "@/server/editor/conversionUtils";
 import { getLatestRev } from "@/server/editor/utils";
-import { languageModelGenerateText } from "@/server/languageModels/languageModelIntegration";
 import { getLocalTime } from "@/server/mapsUtils";
 import { getDefaultPostLocationFields, getDialogueMessageTimestamps, getPostHTML, getDialogueResponseIds } from "@/server/posts/utils";
 import { getPostReviewWinnerInfo } from "@/server/review/reviewWinnersCache";
-import { matchSideComments } from "@/server/sideComments";
+import { getPostPageContent, getPostSideComments } from "@/server/sideComments";
 import { getToCforPost } from "@/server/tableOfContents";
 import { cheerioParse } from "@/server/utils/htmlUtil";
-import { captureException } from "@/lib/sentryWrapper";
-import keyBy from "lodash/keyBy";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { CommentsViews } from "../comments/views";
 import { commentIncludedInCounts } from "../comments/helpers";
 import { votingSystemNames } from "@/lib/voting/votingSystemNames";
-import { backgroundTask } from "@/server/utils/backgroundTask";
-import { classifyPost } from "@/server/frontpageClassifier/predictions";
+import { classifyPosts } from "@/server/frontpageClassifier/predictions";
 import { getCollectionBySlug } from "../sequences/helpers";
 
 const rsvpType = new SimpleSchema({
@@ -107,6 +104,15 @@ const rsvpType = new SimpleSchema({
   },
 });
 
+function sanitizeRsvpForPublic(rsvp: RSVPType) {
+  const { email, ...publicRsvp } = rsvp;
+  return publicRsvp;
+}
+
+function userCanViewRsvpEmail(user: DbUser | null, post: DbPost, rsvp: RSVPType) {
+  return userIsAdmin(user) || userCanCancelRsvp(user, post, rsvp);
+}
+
 export async function getLastReadStatus(post: DbPost, context: ResolverContext) {
   const { currentUser, ReadStatuses } = context;
   if (!currentUser) return null;
@@ -133,24 +139,10 @@ async function getIsBookmarked(documentId: string, context: ResolverContext): Pr
     `bookmarksByUser:${currentUser._id}:Posts`,
     { userId: currentUser._id, collectionName: "Posts", active: true },
     "documentId",
-    documentId,
-    { limit: 1 }
+    documentId
   );
 
   return bookmarks.length > 0;
-}
-
-export const sideCommentCacheVersion = 2;
-export interface SideCommentsCache {
-  version: number;
-  createdAt: Date;
-  annotatedHtml: string;
-  commentsByBlock: Record<string, string[]>;
-}
-export interface SideCommentsResolverResult {
-  html: string;
-  commentsByBlock: Record<string, string[]>;
-  highKarmaCommentsByBlock: Record<string, string[]>;
 }
 
 const fmCrosspostOnCreate = getFillIfMissing({ isCrosspost: false });
@@ -205,10 +197,6 @@ async function getLastPublishedDialogueMessageTimestamp(post: DbPost, context: R
   return lastTimestamp;
 };
 
-function adminOnlyOnEAForum(user: DbUser | null) {
-  return isEAForum() ? userIsAdmin(user) : userIsAdminOrMod(user);
-}
-
 const schema = {
   _id: DEFAULT_ID_FIELD,
   schemaVersion: DEFAULT_SCHEMA_VERSION_FIELD,
@@ -247,6 +235,15 @@ const schema = {
     },
   },
   contents_latest: DEFAULT_LATEST_REVISION_ID_FIELD,
+  // Prefer this to `contents` for anything that only needs an excerpt, since
+  // resolving `contents` loads the whole body from the database
+  contentsExcerpt: {
+    graphql: {
+      outputType: "RevisionExcerpt",
+      canRead: ["guests"],
+      resolver: (post, _args, context) => getPostContentsExcerpt(post, context),
+    },
+  },
   revisions: {
     graphql: {
       outputType: "[Revision!]",
@@ -259,7 +256,10 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: getNormalizedVersionResolver("contents"),
+      resolver: async (post, _args, context) => {
+        const revision = await getLatestContentsWithHtmlHead(post, context);
+        return revision?.version ?? null;
+      },
     },
   },
   pingbacks: {
@@ -581,7 +581,7 @@ const schema = {
       canUpdate: ["sunshineRegiment", "admins"],
       canCreate: ["sunshineRegiment", "admins"],
       onCreate: ({ document: post }) => {
-        if (!isEAForum() && !post.sticky) {
+        if (!post.sticky) {
           return false;
         }
       },
@@ -699,14 +699,14 @@ const schema = {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
-      resolver: (post, args, context) => postGetPageUrl(post, true),
+      resolver: (post, args, context) => postGetAbsolutePageUrl(post, context.forumType),
     },
   },
   pageUrlRelative: {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: (post, args, context) => postGetPageUrl(post, false),
+      resolver: (post, args, context) => postGetPageUrl(post),
     },
   },
   linkUrl: {
@@ -714,7 +714,7 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: (post, args, context) => {
-        return post.url ? post.url : postGetPageUrl(post, true);
+        return post.url ? post.url : postGetAbsolutePageUrl(post, context.forumType);
       },
     },
   },
@@ -731,21 +731,21 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: (post, args, context) => postGetEmailShareUrl(post),
+      resolver: (post, args, context) => postGetEmailShareUrl(post, context.forumType),
     },
   },
   twitterShareUrl: {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: (post, args, context) => postGetTwitterShareUrl(post),
+      resolver: (post, args, context) => postGetTwitterShareUrl(post, context.forumType),
     },
   },
   facebookShareUrl: {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: (post, args, context) => postGetFacebookShareUrl(post),
+      resolver: (post, args, context) => postGetFacebookShareUrl(post, context.forumType),
     },
   },
   // DEPRECATED: use socialPreview.imageUrl instead
@@ -753,7 +753,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: (post, args, context) => getSocialPreviewImage(post),
+      resolver: (post, args, context) => getSocialPreviewImage(post, context.forumType),
     },
   },
   question: {
@@ -767,8 +767,9 @@ const schema = {
       outputType: "Boolean!",
       inputType: "Boolean",
       canRead: ["guests"],
-      canUpdate: ["members"],
-      canCreate: ["members"],
+      // Users can no longer create question posts or convert posts into questions
+      canUpdate: ["sunshineRegiment", "admins"],
+      canCreate: ["sunshineRegiment", "admins"],
       validation: {
         optional: true,
       },
@@ -820,7 +821,7 @@ const schema = {
         if (typeof post.readTimeMinutesOverride === "number") {
           return normalizeValue(post.readTimeMinutesOverride);
         }
-        const revision = await getLatestContentsRevision(post, context);
+        const revision = await getLatestContentsWithHtmlHead(post, context);
         return revision?.wordCount ? normalizeValue(revision.wordCount / READ_WORDS_PER_MINUTE) : 1;
       },
       sqlResolver: ({ field, join }) =>
@@ -843,7 +844,7 @@ const schema = {
       outputType: "Int",
       canRead: ["guests"],
       resolver: async (post, _args, context) => {
-        const revision = await getLatestContentsRevision(post, context);
+        const revision = await getLatestContentsWithHtmlHead(post, context);
         return revision?.wordCount ?? 0;
       },
       sqlResolver: ({ field, join }) =>
@@ -1247,9 +1248,6 @@ const schema = {
       outputType: "Float",
       canRead: ["guests"],
       resolver: async (post, args, context) => {
-        if (!isLWorAF()) {
-          return 0;
-        }
         const market = await getWithCustomLoader(context, "manifoldMarket", post._id, marketInfoLoader(context));
         return market?.probability;
       },
@@ -1260,9 +1258,6 @@ const schema = {
       outputType: "Boolean",
       canRead: ["guests"],
       resolver: async (post, args, context) => {
-        if (!isLWorAF()) {
-          return false;
-        }
         const market = await getWithCustomLoader(context, "manifoldMarket", post._id, marketInfoLoader(context));
         return market?.isResolved;
       },
@@ -1273,9 +1268,6 @@ const schema = {
       outputType: "Int",
       canRead: ["guests"],
       resolver: async (post, args, context) => {
-        if (!isLWorAF()) {
-          return 0;
-        }
         const market = await getWithCustomLoader(context, "manifoldMarket", post._id, marketInfoLoader(context));
         return market?.year;
       },
@@ -1286,9 +1278,6 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: async (post, args, context) => {
-        if (!isLWorAF()) {
-          return 0;
-        }
         const market = await getWithCustomLoader(context, "manifoldMarket", post._id, marketInfoLoader(context));
         return market?.url;
       },
@@ -1304,7 +1293,7 @@ const schema = {
         // Forum-gating/beta-gating is done here, rather than just client side,
         // so that users don't have to download the glossary if it isn't going
         // to be displayed.
-        if (!userCanViewJargonTerms(context.currentUser)) {
+        if (!userCanViewJargonTerms(context.currentUser, context.forumType)) {
           return [];
         }
         const jargonTerms = await context.JargonTerms.find({ postId: post._id }, { sort: { term: 1 } }).fetch();
@@ -1715,6 +1704,10 @@ const schema = {
       outputType: "[JSON!]",
       inputType: "[JSON!]",
       canRead: ["guests"],
+      resolver: (post, args, context) => {
+        if (!post.rsvps) return post.rsvps;
+        return post.rsvps.map((rsvp) => userCanViewRsvpEmail(context.currentUser, post, rsvp) ? rsvp : sanitizeRsvpForPublic(rsvp));
+      },
       validation: {
         simpleSchema: [rsvpType],
         optional: true,
@@ -1824,9 +1817,6 @@ const schema = {
       outputType: "ReviewVote",
       canRead: ["members"],
       resolver: async (post, args, context) => {
-        if (!isLWorAF()) {
-          return null;
-        }
         const { ReviewVotes, currentUser } = context;
         if (!currentUser) return null;
         const votes = await getWithLoader(
@@ -1860,9 +1850,6 @@ const schema = {
       outputType: "ReviewWinner",
       canRead: ["guests"],
       resolver: async (post, args, context) => {
-        if (!isLWorAF()) {
-          return null;
-        }
         const { currentUser } = context;
         const winner = await getPostReviewWinnerInfo(post._id, context);
         return accessFilterSingle(currentUser, "ReviewWinners", winner, context);
@@ -1912,10 +1899,10 @@ const schema = {
       canUpdate: ["admins", "sunshineRegiment"],
       // This differs from the `defaultValue` because it varies by forum-type
       // and we don't have a setup for `accepted_schema.sql` to vary by forum type.
-      onCreate: async ({ document }) => {
+      onCreate: async ({ document, context }) => {
         const votingSystem = ('votingSystem' in document && !!votingSystemNames.safeParse(document.votingSystem as string).success)
           ? document.votingSystem
-          : getDefaultVotingSystem();
+          : defaultVotingSystem;
 
         return votingSystem;
       },
@@ -1969,6 +1956,26 @@ const schema = {
         nullable: true,
         idFieldName: "podcastEpisodeId",
       }),
+    },
+  },
+  narrationRecording: {
+    graphql: {
+      outputType: "NarrationRecording",
+      canRead: ["guests"],
+      resolver: async (post, args, context) => {
+        const { currentUser, NarrationRecordings } = context;
+        const recordings = await getWithLoader(context, NarrationRecordings, "postNarrationRecording", {}, "postId", post._id);
+        return accessFilterSingle(currentUser, "NarrationRecordings", recordings[0], context);
+      },
+      sqlResolver: ({ field, join }) =>
+        join({
+          table: "NarrationRecordings",
+          type: "left",
+          on: {
+            postId: field("_id"),
+          },
+          resolver: (recordingsField) => recordingsField("*"),
+        }),
     },
   },
   // Forces allowing the type 3 audio player even if the post is not new or high karma enough. Note
@@ -2136,8 +2143,8 @@ const schema = {
     graphql: {
       outputType: "Date",
       canRead: ["guests"],
-      canUpdate: [adminOnlyOnEAForum],
-      canCreate: [adminOnlyOnEAForum],
+      canUpdate: [userIsAdminOrMod],
+      canCreate: [userIsAdminOrMod],
       validation: {
         optional: true,
       },
@@ -2163,15 +2170,9 @@ const schema = {
     database: {
       type: "VARCHAR(27)[]",
     },
-    // FIXME: client-side mutations of this are rewriting the whole thing,
-    // when they should be doing add or delete. The current set up can cause
-    // overwriting of other people's changes in a race.
     graphql: {
       outputType: "[String!]",
-      inputType: "[String!]",
       canRead: ["members"],
-      canUpdate: ["sunshineRegiment", "admins", "canSuggestCuration"],
-      canCreate: ["sunshineRegiment", "admins", "canSuggestCuration"],
       validation: {
         optional: true,
       },
@@ -2279,8 +2280,8 @@ const schema = {
       outputType: "[String!]!",
       inputType: "[String!]",
       canRead: ['guests'],
-      canUpdate: ["sunshineRegiment", "admins", userOverNKarmaOrApproved(MINIMUM_COAUTHOR_KARMA)],
-      canCreate: ["sunshineRegiment", "admins", userOverNKarmaOrApproved(MINIMUM_COAUTHOR_KARMA)],
+      canUpdate: ["members", "sunshineRegiment", "admins"],
+      canCreate: ["members"],
       validation: {
         optional: true,
       },
@@ -2365,7 +2366,7 @@ const schema = {
       canRead: ["guests"],
       resolver: async (post, args, context): Promise<SocialPreviewType> => {
         const { imageId = null, text = null } = post.socialPreview || {};
-        const imageUrl = getSocialPreviewImage(post);
+        const imageUrl = getSocialPreviewImage(post, context.forumType);
         return {
           _id: post._id,
           imageId,
@@ -2387,8 +2388,8 @@ const schema = {
       inputType: "CrosspostInput",
       validation: { blackbox: true },
       canRead: [documentIsNotDeleted],
-      canUpdate: [allOf(userOwns, userPassesCrosspostingKarmaThreshold), "admins"],
-      canCreate: [userPassesCrosspostingKarmaThreshold, "admins"],
+      canUpdate: [(user, post, context) => userOwns(user, post) && userPassesCrosspostingKarmaThreshold(user, context.forumType), "admins"],
+      canCreate: [(user, context) => userPassesCrosspostingKarmaThreshold(user, context.forumType), "admins"],
       // Users aren't allowed to directly select the foreignPostId of a crosspost
       onCreate: (args) => {
         const { document, context } = args;
@@ -2908,7 +2909,7 @@ const schema = {
       inputType: "[String!]",
       canRead: ["guests"],
       canUpdate: ["sunshineRegiment", "admins"],
-      canCreate: [userCanModeratePost],
+      canCreate: [(user) => userCanModeratePost(user).canModerate],
       validation: {
         optional: true,
       },
@@ -3062,8 +3063,8 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      canUpdate: [adminOnlyOnEAForum],
-      canCreate: [adminOnlyOnEAForum],
+      canUpdate: [userIsAdminOrMod],
+      canCreate: [userIsAdminOrMod],
       validation: {
         optional: true,
       },
@@ -3467,22 +3468,19 @@ const schema = {
       },
     },
   },
+  pageContent: {
+    graphql: {
+      outputType: "PostPageContent",
+      canRead: ["guests"],
+      arguments: "version: String",
+      resolver: getPostPageContent,
+    },
+  },
   tableOfContents: {
     graphql: {
       outputType: "JSON",
       canRead: ["guests"],
-      resolver: async (document, args, context) => {
-        try {
-          return await getToCforPost({
-            document,
-            version: null,
-            context,
-          });
-        } catch (e) {
-          captureException(e);
-          return null;
-        }
-      },
+      resolver: getToCforPost,
     },
   },
   tableOfContentsRevision: {
@@ -3490,153 +3488,14 @@ const schema = {
       outputType: "JSON",
       canRead: ["guests"],
       arguments: "version: String",
-      resolver: async (document, args, context) => {
-        const { version = null } = args;
-        try {
-          return await getToCforPost({
-            document,
-            version,
-            context,
-          });
-        } catch (e) {
-          captureException(e);
-          return null;
-        }
-      },
+      resolver: getToCforPost,
     },
   },
   sideComments: {
     graphql: {
       outputType: "JSON",
       canRead: ["guests"],
-      resolver: async (post, _args, context) => {
-        const { SideCommentCaches, Comments } = context;
-        if (isNotHostedHere(post)) {
-          return null;
-        }
-        const cache = await SideCommentCaches.findOne({
-          postId: post._id,
-          version: sideCommentCacheVersion,
-        })
-
-        const cachedAt = new Date(cache?.createdAt ?? 0);
-        const editedAt = new Date(post.modifiedAt ?? 0);
-
-        const cacheIsValid = cache
-          && (!post.lastCommentedAt || cachedAt > post.lastCommentedAt)
-          && cachedAt > editedAt;
-
-        // Here we fetch the comments for the post. For the sake of speed, we
-        // project as few fields as possible. If the cache is invalid then we
-        // need to fetch _all_ of the comments on the post complete with contents.
-        // If the cache is valid then we only need the comments referenced in
-        // the cache, and we don't need the contents.
-        type CommentForSideComments =
-          Pick<DbComment, "_id" | "userId" | "baseScore"> &
-          Partial<Pick<DbComment, "contents">>;
-
-        const comments: CommentForSideComments[] = await Comments.find({
-          ...getDefaultViewSelector(CommentsViews, context),
-          postId: post._id,
-          ...(cacheIsValid && {
-            _id: {
-              $in: Object.values(cache.commentsByBlock).flat(),
-            },
-          }),
-        }, {}, {
-          userId: 1,
-          baseScore: 1,
-          contents: cacheIsValid ? 0 : 1,
-        }).fetch();
-
-        let unfilteredResult: {
-          annotatedHtml: string,
-          commentsByBlock: Record<string, string[]>
-        } | null = null;
-
-        if (cacheIsValid) {
-          unfilteredResult = {
-            // We know that annotatedHtml is not null, it just looks that way cos of GraphQL-based perms
-            // TODO: rip out the GraphQL stuff for sideCommentsCache
-            annotatedHtml: cache.annotatedHtml!,
-            commentsByBlock: cache.commentsByBlock,
-          };
-        } else {
-          const toc = await getToCforPost({
-            document: post,
-            version: null,
-            context,
-          });
-          const html = toc?.html || (await getPostHTML(post, context));
-          const sideCommentMatches = matchSideComments({
-            html: html ?? "",
-            comments: comments.map((comment) => ({
-              _id: comment._id,
-              html: comment.contents?.html ?? "",
-            })),
-          });
-
-          backgroundTask(context.repos.sideComments.saveSideCommentCache(
-            post._id,
-            sideCommentMatches.html,
-            sideCommentMatches.sideCommentsByBlock
-          ));
-
-          unfilteredResult = {
-            annotatedHtml: sideCommentMatches.html,
-            commentsByBlock: sideCommentMatches.sideCommentsByBlock,
-          };
-        }
-
-        const alwaysShownIds = new Set<string>([]);
-        alwaysShownIds.add(post.userId);
-        for (const userId of post.coauthorUserIds) {
-          alwaysShownIds.add(userId);
-        }
-
-        const commentsById = keyBy(comments, (comment) => comment._id);
-        let highKarmaCommentsByBlock: Record<string, string[]> = {};
-        let nonnegativeKarmaCommentsByBlock: Record<string, string[]> = {};
-
-        for (let blockID of Object.keys(unfilteredResult.commentsByBlock)) {
-          const commentIdsHere = unfilteredResult.commentsByBlock[blockID];
-          const highKarmaCommentIdsHere = commentIdsHere.filter((commentId) => {
-            const comment = commentsById[commentId];
-            if (!comment)
-                return false;
-            else if (comment.baseScore >= sideCommentFilterMinKarma)
-              return true;
-            else if (alwaysShownIds.has(comment.userId))
-              return true;
-            else
-              return false;
-          });
-          if (highKarmaCommentIdsHere.length > 0) {
-            highKarmaCommentsByBlock[blockID] = highKarmaCommentIdsHere;
-          }
-
-          const nonnegativeKarmaCommentIdsHere = commentIdsHere.filter((commentId) => {
-            const comment = commentsById[commentId];
-            if (!comment)
-              return false;
-            else if (alwaysShownIds.has(comment.userId))
-              return true;
-            else if (comment.baseScore <= sideCommentAlwaysExcludeKarma)
-              return false;
-            else
-              return true;
-          });
-          if (nonnegativeKarmaCommentIdsHere.length > 0) {
-            nonnegativeKarmaCommentsByBlock[blockID] = nonnegativeKarmaCommentIdsHere;
-          }
-        }
-
-        return {
-          html: unfilteredResult.annotatedHtml,
-          commentsByBlock: nonnegativeKarmaCommentsByBlock,
-          highKarmaCommentsByBlock: highKarmaCommentsByBlock,
-        };
-      },
+      resolver: (post, _args, context) => getPostSideComments(post, context),
     },
   },
   /**
@@ -3753,8 +3612,8 @@ const schema = {
       outputType: "Boolean!",
       inputType: "Boolean",
       canRead: ["guests"],
-      canUpdate: ["admins", postCanEditHideCommentKarma],
-      canCreate: ["admins", postCanEditHideCommentKarma],
+      canUpdate: ["admins", (user, post, context) => postCanEditHideCommentKarma(user, context.forumType, post)],
+      canCreate: ["admins", (user) => !!user?.showHideKarmaOption],
       validation: {
         optional: true,
       },
@@ -3839,53 +3698,18 @@ const schema = {
         const timeCutoff = new Date(lastCommentedOrNow.getTime() - (maxAgeHours * oneHourInMs));
         const loaderName = af ? "recentCommentsAf" : "recentComments";
         const filter = {
-          ...getDefaultViewSelector(CommentsViews, context),
+          ...await getDefaultViewSelector(CommentsViews, context),
           score: { $gt: 0 },
           draft: false,
           deletedPublic: false,
           postedAt: { $gt: timeCutoff },
           ...(af ? { af: true } : {}),
-          ...(isLWorAF() ? { userId: { $ne: reviewUserBotSetting.get() } } : {}),
+          userId: { $ne: reviewUserBotSetting.get(context) },
         };
         const comments = await getWithCustomLoader(context, loaderName, post._id, (postIds) => {
           return context.repos.comments.getRecentCommentsOnPosts(postIds, commentsLimit ?? 5, filter);
         });
         return await accessFilterMultiple(currentUser, "Comments", comments, context);
-      },
-    },
-  },
-  languageModelSummary: {
-    graphql: {
-      outputType: "String",
-      canRead: ["admins"],
-      resolver: async (post, _args, context) => {
-        if (!post.contents_latest) {
-          return "";
-        }
-
-        // This replaced the use of a `fetchFragmentSingle` for getting the post contents,
-        // in order to eliminate a dependency cycle
-        // TODO: test that this works correctly!
-        const postWithContents = await context.repos.posts.getPostWithContents(post._id);
-
-        if (!postWithContents?.contents?.originalContents) {
-          return "";
-        }
-        const markdownPostBody = dataToMarkdown(
-          postWithContents.contents?.originalContents?.data,
-          postWithContents.contents?.originalContents?.type
-        );
-        const authorName = "Authorname"; //TODO
-        return await languageModelGenerateText({
-          taskName: "summarize",
-          inputs: {
-            title: post.title,
-            author: authorName,
-            text: markdownPostBody,
-          },
-          maxTokens: 1000,
-          context,
-        });
       },
     },
   },
@@ -4030,6 +3854,13 @@ const schema = {
       resolver: generateIdResolverSingle({ foreignCollectionName: "Users", fieldName: "rejectedByUserId" }),
     },
   },
+  rejectionConversationId: {
+    database: {
+      type: "VARCHAR(27)",
+      foreignKey: "Conversations",
+      nullable: true,
+    },
+  },
   dialogTooltipPreview: {
     graphql: {
       outputType: "String",
@@ -4039,7 +3870,7 @@ const schema = {
         const { Comments } = context;
         const firstComment = await Comments.findOne(
           {
-            ...getDefaultViewSelector(CommentsViews, context),
+            ...await getDefaultViewSelector(CommentsViews, context),
             postId: post._id,
             // This actually forces `deleted: false` by combining with the default view selector
             deletedPublic: false,
@@ -4233,10 +4064,7 @@ const schema = {
     },
     graphql: {
       outputType: "[String!]!",
-      inputType: "[String!]",
       canRead: ["guests"],
-      canUpdate: ["members", "alignmentForum", "alignmentForumAdmins"],
-      canCreate: ["members", "sunshineRegiment", "admins"],
       onCreate: arrayOfForeignKeysOnCreate,
       validation: {
         optional: true,
@@ -4320,13 +4148,15 @@ const schema = {
       outputType: "[CurationNotice!]",
       canRead: ["guests"],
       resolver: async (post, args, context) => {
-        const { currentUser, CurationNotices } = context;
-        const curationNotices = await CurationNotices.find({
-          postId: post._id,
-          deleted: {
-            $ne: true,
-          },
-        }).fetch();
+        const { currentUser } = context;
+        const curationNotices = await getWithLoader(
+          context,
+          context.CurationNotices,
+          "curationNoticesByPostId",
+          { deleted: { $ne: true } },
+          "postId",
+          post._id,
+        );
         return await accessFilterMultiple(currentUser, "CurationNotices", curationNotices, context);
       },
     },
@@ -4350,20 +4180,9 @@ const schema = {
       outputType: "AutomatedContentEvaluation",
       canRead: ["sunshineRegiment", "admins"],
       resolver: async (post, args, context) => {
-        if (!isLWorAF()) return null;
-        const {AutomatedContentEvaluations, Revisions} =  context;
-        const revisionIds = (await Revisions.find({
-          documentId: post._id,
-          fieldName: "contents",
-        }, {
-          sort: { editedAt: -1 },
-        }, {_id: 1}).fetch()).map(r => r._id);
-
-        return AutomatedContentEvaluations.findOne({
-          revisionId: {$in:revisionIds},
-        }, {
-          sort: { createdAt: -1 },
-        })
+        return await getWithCustomLoader(context, "latestAutomatedContentEvaluations", post._id, (postIds) =>
+          context.repos.automatedContentEvaluations.getLatestEvaluationsForPosts(postIds)
+        );
       }
     }
   },
@@ -4394,8 +4213,10 @@ const schema = {
         if (!userIsAdmin(context.currentUser)) {
           return null;
         }
-        const prediction = await classifyPost(post._id);
-        return prediction;
+        return await getWithCustomLoader(context, "frontpageClassifications", post._id, async (postIds) => {
+          const predictionsByPostId = await classifyPosts(postIds);
+          return postIds.map((postId) => predictionsByPostId[postId] ?? null);
+        });
       },
     }
   },

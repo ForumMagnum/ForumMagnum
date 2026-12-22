@@ -76,16 +76,13 @@ export const routeTrie = {
         "migrations": {
           "hasPage": true
         },
-        "moderation": {
-          "hasPage": true
-        },
         "moderationTemplates": {
           "hasPage": true
         },
-        "random-user": {
+        "pangram": {
           "hasPage": true
         },
-        "recentlyActiveUsers": {
+        "random-user": {
           "hasPage": true
         },
         "supermod": {
@@ -107,10 +104,9 @@ export const routeTrie = {
         "emailsender": "emailSender",
         "llmconversations": "llmConversations",
         "migrations": "migrations",
-        "moderation": "moderation",
         "moderationtemplates": "moderationTemplates",
+        "pangram": "pangram",
         "random-user": "random-user",
-        "recentlyactiveusers": "recentlyActiveUsers",
         "supermod": "supermod",
         "synonyms": "synonyms",
         "tagmerge": "tagMerge"
@@ -312,6 +308,12 @@ export const routeTrie = {
             },
             "replyToComment": {
               "hasRoute": true
+            },
+            "resolveCommentThread": {
+              "hasRoute": true
+            },
+            "setWidgetLayout": {
+              "hasRoute": true
             }
           },
           "lowerCase": {
@@ -325,7 +327,9 @@ export const routeTrie = {
             "ping": "ping",
             "replacetext": "replaceText",
             "replacewidget": "replaceWidget",
-            "replytocomment": "replyToComment"
+            "replytocomment": "replyToComment",
+            "resolvecommentthread": "resolveCommentThread",
+            "setwidgetlayout": "setWidgetLayout"
           }
         },
         "autocomplete": {
@@ -354,7 +358,13 @@ export const routeTrie = {
             "every-ten-minutes": {
               "hasRoute": true
             },
+            "generate-narration-episodes": {
+              "hasRoute": true
+            },
             "run-twitter-bot": {
+              "hasRoute": true
+            },
+            "supermod-status-to-slack": {
               "hasRoute": true
             },
             "update-analytics-collections": {
@@ -380,16 +390,15 @@ export const routeTrie = {
             "every-midnight": "every-midnight",
             "every-minute": "every-minute",
             "every-ten-minutes": "every-ten-minutes",
+            "generate-narration-episodes": "generate-narration-episodes",
             "run-twitter-bot": "run-twitter-bot",
+            "supermod-status-to-slack": "supermod-status-to-slack",
             "update-analytics-collections": "update-analytics-collections",
             "update-missing-post-embeddings": "update-missing-post-embeddings",
             "update-promoted-spotlight-item": "update-promoted-spotlight-item",
             "update-review-vote-totals": "update-review-vote-totals",
             "update-user-activities": "update-user-activities"
           }
-        },
-        "dropAndCreatePg": {
-          "hasRoute": true
         },
         "getLlmFeedback": {
           "hasRoute": true
@@ -415,6 +424,19 @@ export const routeTrie = {
           },
           "hasRoute": true
         },
+        "llmRuns": {
+          "staticChildren": {
+            "run": {
+              "hasRoute": true
+            }
+          },
+          "lowerCase": {
+            "run": "run"
+          }
+        },
+        "mathImage": {
+          "hasRoute": true
+        },
         "mcp": {
           "hasRoute": true
         },
@@ -424,19 +446,161 @@ export const routeTrie = {
         "notificationEvents": {
           "hasRoute": true
         },
-        "quit": {
-          "hasRoute": true
-        },
         "registerClientId": {
           "hasRoute": true
         },
+        "research": {
+          "staticChildren": {
+            "agent": {
+              "staticChildren": {
+                "conversations": {
+                  "dynamicChild": {
+                    "paramName": "conversationId",
+                    "child": {
+                      "staticChildren": {
+                        "events": {
+                          "hasRoute": true
+                        },
+                        "presentation": {
+                          "hasRoute": true
+                        },
+                        "transcript": {
+                          "hasRoute": true
+                        }
+                      },
+                      "lowerCase": {
+                        "events": "events",
+                        "presentation": "presentation",
+                        "transcript": "transcript"
+                      }
+                    }
+                  }
+                },
+                "documents": {
+                  "staticChildren": {
+                    "commentOnDocument": {
+                      "hasRoute": true
+                    },
+                    "deleteBlock": {
+                      "hasRoute": true
+                    },
+                    "insertBlock": {
+                      "hasRoute": true
+                    },
+                    "insertLLMBlock": {
+                      "hasRoute": true
+                    },
+                    "insertWidget": {
+                      "hasRoute": true
+                    },
+                    "replaceText": {
+                      "hasRoute": true
+                    },
+                    "replaceWidget": {
+                      "hasRoute": true
+                    },
+                    "replyToComment": {
+                      "hasRoute": true
+                    }
+                  },
+                  "lowerCase": {
+                    "commentondocument": "commentOnDocument",
+                    "deleteblock": "deleteBlock",
+                    "insertblock": "insertBlock",
+                    "insertllmblock": "insertLLMBlock",
+                    "insertwidget": "insertWidget",
+                    "replacetext": "replaceText",
+                    "replacewidget": "replaceWidget",
+                    "replytocomment": "replyToComment"
+                  },
+                  "dynamicChild": {
+                    "paramName": "documentId",
+                    "child": {
+                      "hasRoute": true
+                    }
+                  }
+                },
+                "projects": {
+                  "dynamicChild": {
+                    "paramName": "projectId",
+                    "child": {
+                      "staticChildren": {
+                        "conversations": {
+                          "hasRoute": true
+                        },
+                        "documents": {
+                          "hasRoute": true
+                        }
+                      },
+                      "lowerCase": {
+                        "conversations": "conversations",
+                        "documents": "documents"
+                      }
+                    }
+                  }
+                },
+                "sandboxes": {
+                  "dynamicChild": {
+                    "paramName": "sandboxId",
+                    "child": {
+                      "staticChildren": {
+                        "heartbeat": {
+                          "hasRoute": true
+                        }
+                      },
+                      "lowerCase": {
+                        "heartbeat": "heartbeat"
+                      }
+                    }
+                  }
+                }
+              },
+              "lowerCase": {
+                "conversations": "conversations",
+                "documents": "documents",
+                "projects": "projects",
+                "sandboxes": "sandboxes"
+              }
+            },
+            "conversations": {
+              "dynamicChild": {
+                "paramName": "conversationId",
+                "child": {
+                  "staticChildren": {
+                    "events": {
+                      "staticChildren": {
+                        "stream": {
+                          "hasRoute": true
+                        }
+                      },
+                      "lowerCase": {
+                        "stream": "stream"
+                      }
+                    }
+                  },
+                  "lowerCase": {
+                    "events": "events"
+                  }
+                }
+              }
+            }
+          },
+          "lowerCase": {
+            "agent": "agent",
+            "conversations": "conversations"
+          }
+        },
         "search": {
           "staticChildren": {
+            "empty": {
+              "hasRoute": true
+            },
             "userFacets": {
               "hasRoute": true
             }
           },
           "lowerCase": {
+            "empty": "empty",
             "userfacets": "userFacets"
           },
           "hasRoute": true
@@ -514,16 +678,17 @@ export const routeTrie = {
         "autocomplete": "autocomplete",
         "autocomplete405b": "autocomplete405b",
         "cron": "cron",
-        "dropandcreatepg": "dropAndCreatePg",
         "getllmfeedback": "getLlmFeedback",
         "health": "health",
         "homedesignchat": "homeDesignChat",
         "homedesigns": "homeDesigns",
+        "llmruns": "llmRuns",
+        "mathimage": "mathImage",
         "mcp": "mcp",
         "notificationcount": "notificationCount",
         "notificationevents": "notificationEvents",
-        "quit": "quit",
         "registerclientid": "registerClientId",
+        "research": "research",
         "search": "search",
         "sendllmchat": "sendLlmChat",
         "streamgraphql": "streamGraphql",
@@ -620,6 +785,26 @@ export const routeTrie = {
       },
       "hasPage": true
     },
+    "cache": {
+      "staticChildren": {
+        "posts": {
+          "dynamicChild": {
+            "paramName": "postId",
+            "child": {
+              "optionalCatchAll": {
+                "paramName": "slug",
+                "child": {
+                  "hasRoute": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "lowerCase": {
+        "posts": "posts"
+      }
+    },
     "ckeditor-token": {
       "hasRoute": true
     },
@@ -678,11 +863,17 @@ export const routeTrie = {
     "contact": {
       "hasPage": true
     },
+    "contentForYou": {
+      "hasPage": true
+    },
     "crosspostLogin": {
       "hasPage": true
     },
     "debug": {
       "staticChildren": {
+        "digestEmailPreview": {
+          "hasPage": true
+        },
         "emailHistory": {
           "hasPage": true
         },
@@ -700,6 +891,7 @@ export const routeTrie = {
         }
       },
       "lowerCase": {
+        "digestemailpreview": "digestEmailPreview",
         "emailhistory": "emailHistory",
         "linkpreview": "linkPreview",
         "markdownapi": "markdownApi",
@@ -826,7 +1018,30 @@ export const routeTrie = {
     "library": {
       "hasPage": true
     },
+    "llmModels": {
+      "hasPage": true
+    },
+    "llmReplies": {
+      "hasPage": true
+    },
+    "llmRuns": {
+      "dynamicChild": {
+        "paramName": "runId",
+        "child": {
+          "hasPage": true
+        }
+      }
+    },
+    "llms-full.txt": {
+      "hasRoute": true
+    },
+    "llms.txt": {
+      "hasRoute": true
+    },
     "login": {
+      "hasPage": true
+    },
+    "loginNotice": {
       "hasPage": true
     },
     "logout": {
@@ -859,9 +1074,6 @@ export const routeTrie = {
           "hasRoute": true
         }
       }
-    },
-    "manageSubscriptions": {
-      "hasPage": true
     },
     "meetups": {
       "hasPage": true
@@ -944,9 +1156,6 @@ export const routeTrie = {
         "token": "token"
       }
     },
-    "out": {
-      "hasRoute": true
-    },
     "pastEvents": {
       "hasPage": true
     },
@@ -979,6 +1188,14 @@ export const routeTrie = {
     },
     "petroyDayPoll": {
       "hasPage": true
+    },
+    "podcast": {
+      "dynamicChild": {
+        "paramName": "feedSlug",
+        "child": {
+          "hasRoute": true
+        }
+      }
     },
     "postAnalytics": {
       "hasPage": true
@@ -1051,6 +1268,25 @@ export const routeTrie = {
       "hasPage": true
     },
     "recommendations": {
+      "hasPage": true
+    },
+    "rejection-review": {
+      "hasPage": true
+    },
+    "research": {
+      "staticChildren": {
+        "projects": {
+          "dynamicChild": {
+            "paramName": "projectId",
+            "child": {
+              "hasPage": true
+            }
+          }
+        }
+      },
+      "lowerCase": {
+        "projects": "projects"
+      },
       "hasPage": true
     },
     "resendVerificationEmail": {
@@ -1283,6 +1519,7 @@ export const routeTrie = {
     "bestoflesswrongadmin": "bestoflesswrongadmin",
     "bookmarks": "bookmarks",
     "books": "books",
+    "cache": "cache",
     "ckeditor-token": "ckeditor-token",
     "ckeditor-webhook": "ckeditor-webhook",
     "codex": "codex",
@@ -1290,6 +1527,7 @@ export const routeTrie = {
     "community": "community",
     "compare": "compare",
     "contact": "contact",
+    "contentforyou": "contentForYou",
     "crosspostlogin": "crosspostLogin",
     "debug": "debug",
     "dialogues": "dialogues",
@@ -1315,10 +1553,15 @@ export const routeTrie = {
     "item": "item",
     "leaderboard": "leaderboard",
     "library": "library",
+    "llmmodels": "llmModels",
+    "llmreplies": "llmReplies",
+    "llmruns": "llmRuns",
+    "llms-full.txt": "llms-full.txt",
+    "llms.txt": "llms.txt",
     "login": "login",
+    "loginnotice": "loginNotice",
     "logout": "logout",
     "lw": "lw",
-    "managesubscriptions": "manageSubscriptions",
     "meetups": "meetups",
     "message": "message",
     "moderation": "moderation",
@@ -1330,12 +1573,12 @@ export const routeTrie = {
     "nominations": "nominations",
     "notifications": "notifications",
     "oauth": "oauth",
-    "out": "out",
     "pastevents": "pastEvents",
     "payments": "payments",
     "petrov": "petrov",
     "petrovdaypoll": "petrovDayPoll",
     "petroydaypoll": "petroyDayPoll",
+    "podcast": "podcast",
     "postanalytics": "postAnalytics",
     "posts": "posts",
     "postswithapprovedjargon": "postsWithApprovedJargon",
@@ -1344,6 +1587,8 @@ export const routeTrie = {
     "quicktakes": "quicktakes",
     "rationality": "rationality",
     "recommendations": "recommendations",
+    "rejection-review": "rejection-review",
+    "research": "research",
     "resendverificationemail": "resendVerificationEmail",
     "resetpassword": "resetPassword",
     "reviewadmin": "reviewAdmin",

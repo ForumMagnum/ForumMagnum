@@ -1,10 +1,12 @@
+import { invalidatePostPageCache } from '@/server/postPageCache/invalidatePostPageCache';
 import schema from "@/lib/collections/users/newSchema";
+import { parseCommentNotificationFilter } from "@/lib/collections/users/commentNotificationFilter";
 import { isElasticEnabled } from "@/lib/instanceSettings";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { userCanDo, userOwns } from "@/lib/vulcan-users/permissions";
 import { updateCountOfReferencesOnOtherCollectionsAfterCreate, updateCountOfReferencesOnOtherCollectionsAfterUpdate } from "@/server/callbacks/countOfReferenceCallbacks";
-import { approveUnreviewedSubmissionsOnApproval, changeDisplayNameRateLimit, clearKarmaChangeBatchOnSettingsChange, createRecombeeUser, handleSetShortformPost, makeFirstUserAdminAndApproved, maybeSendVerificationEmail, newAlignmentUserMoveShortform, newAlignmentUserSendPMAsync, reindexDeletedUserContent, sendWelcomingPM, subscribeOnSignup, syncProfileUpdatedAt, updateDisplayName, updateUserMayTriggerReview, updatingPostAudio, userEditBannedCallbacksAsync, userEditChangeDisplayNameCallbacksAsync, userEditDeleteContentCallbacksAsync, usersEditCheckEmail, closeReviewTriggerModeratorActionsOnReview } from "@/server/callbacks/userCallbackFunctions";
-import { createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, updateRevisionsDocumentIds } from "@/server/editor/make_editable_callbacks";
+import { approveUnreviewedSubmissionsOnApproval, changeDisplayNameRateLimit, clearKarmaChangeBatchOnSettingsChange, createRecombeeUser, handleSetShortformPost, makeFirstUserAdminAndApproved, maybeSendVerificationEmail, newAlignmentUserMoveShortform, newAlignmentUserSendPMAsync, reindexDeletedUserContent, sendWelcomingPM, subscribeOnSignup, syncProfileUpdatedAt, updateDisplayName, updateUserMayTriggerReview, updatingPostAudio, userEditBannedCallbacksAsync, userEditChangeDisplayNameCallbacksAsync, userEditDeleteContentCallbacksAsync, usersEditCheckEmail, closeReviewTriggerModeratorActionsOnReview, validateNarrationSettings } from "@/server/callbacks/userCallbackFunctions";
+import { getIdForNewDocument, createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, runInitialRevisionCallbacks } from "@/server/editor/make_editable_callbacks";
 import { logFieldChanges } from "@/server/fieldChanges";
 import { elasticSyncDocument } from "@/server/search/elastic/elasticCallbacks";
 import { backgroundTask } from "@/server/utils/backgroundTask";
@@ -12,12 +14,18 @@ import { validateAndStoreMailgunValidation } from "@/server/mailgun/mailgunValid
 import { runSlugCreateBeforeCallback, runSlugUpdateBeforeCallback } from "@/server/utils/slugUtil";
 import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { makeGqlCreateMutation, makeGqlUpdateMutation } from "@/server/vulcan-lib/apollo-server/helpers";
-import { getLegacyCreateCallbackProps, getLegacyUpdateCallbackProps, insertAndReturnCreateAfterProps, runFieldOnCreateCallbacks, runFieldOnUpdateCallbacks, updateAndReturnDocument, assignUserIdToData, dataToModifier, modifierToData } from '@/server/vulcan-lib/mutators';
+import { getLegacyCreateCallbackProps, getLegacyUpdateCallbackProps, insertAndReturnCreateAfterProps, runFieldOnCreateCallbacks, runFieldOnUpdateCallbacks, updateAndReturnDocument, dataToModifier, modifierToData } from '@/server/vulcan-lib/mutators';
 import gql from "graphql-tag";
 import cloneDeep from "lodash/cloneDeep";
 
 function newCheck() {
   return true;
+}
+
+function validateCommentNotificationFilter(filter: string | null | undefined) {
+  if (filter === null || filter === undefined) return;
+  const result = parseCommentNotificationFilter(filter);
+  if (!result.valid) throw new Error(result.error);
 }
 
 function editCheck(user: DbUser | null, document: DbUser) {
@@ -34,7 +42,7 @@ function editCheck(user: DbUser | null, document: DbUser) {
 }
 
 export async function createUser({ data }: CreateUserInput, context: ResolverContext) {
-  const { currentUser } = context;
+  const documentId = getIdForNewDocument(data);
 
   const callbackProps = await getLegacyCreateCallbackProps('Users', {
     context,
@@ -49,16 +57,18 @@ export async function createUser({ data }: CreateUserInput, context: ResolverCon
   data = await runSlugCreateBeforeCallback(callbackProps);
 
   data = await createInitialRevisionsForEditableFields({
+    documentId,
     doc: data,
     props: callbackProps,
   });
 
   data = await makeFirstUserAdminAndApproved(data, context);
 
-  const afterCreateProperties = await insertAndReturnCreateAfterProps(data, 'Users', callbackProps);
+  const dataWithId = { ...data, _id: documentId };
+  const afterCreateProperties = await insertAndReturnCreateAfterProps(dataWithId, 'Users', callbackProps);
   let documentWithId = afterCreateProperties.document;
 
-  documentWithId = await updateRevisionsDocumentIds({
+  documentWithId = await runInitialRevisionCallbacks({
     newDoc: documentWithId,
     props: afterCreateProperties,
   });
@@ -71,14 +81,14 @@ export async function createUser({ data }: CreateUserInput, context: ResolverCon
     newDocument: documentWithId,
   };
 
-  createRecombeeUser(asyncProperties);
+  createRecombeeUser(asyncProperties, context.forumType);
 
   if (isElasticEnabled()) {
     backgroundTask(elasticSyncDocument('Users', documentWithId._id));
   }
 
-  await subscribeOnSignup(documentWithId);
-  await sendWelcomingPM(documentWithId);
+  await subscribeOnSignup(documentWithId, context.forumType);
+  await sendWelcomingPM(documentWithId, context);
 
   uploadImagesInEditableFields({
     newDoc: documentWithId,
@@ -111,7 +121,9 @@ export async function updateUser({ selector, data }: { data: UpdateUserDataInput
 
   const { oldDocument } = updateCallbackProperties;
 
+  validateCommentNotificationFilter(data.commentNotificationFilter);
   await changeDisplayNameRateLimit(updateCallbackProperties);
+  validateNarrationSettings(updateCallbackProperties);
 
   data = await runFieldOnUpdateCallbacks(schema, data, updateCallbackProperties);
 
@@ -126,9 +138,9 @@ export async function updateUser({ selector, data }: { data: UpdateUserDataInput
 
   let modifier = dataToModifier(data);
 
-  maybeSendVerificationEmail(modifier, oldDocument);
+  maybeSendVerificationEmail(modifier, oldDocument, context.forumType);
   modifier = clearKarmaChangeBatchOnSettingsChange(modifier, oldDocument);
-  modifier = await usersEditCheckEmail(modifier, oldDocument);
+  modifier = await usersEditCheckEmail(modifier, oldDocument, context.forumType);
   modifier = syncProfileUpdatedAt(modifier, oldDocument);
 
   data = modifierToData(modifier);
@@ -146,8 +158,21 @@ export async function updateUser({ selector, data }: { data: UpdateUserDataInput
 
   await approveUnreviewedSubmissionsOnApproval(updatedDocument, oldDocument, context);
   await handleSetShortformPost(updatedDocument, oldDocument, context);
-  await updatingPostAudio(updatedDocument, oldDocument);
+  await updatingPostAudio(updatedDocument, oldDocument, context.forumType);
   await userEditChangeDisplayNameCallbacksAsync(updatedDocument, oldDocument, context);
+  if (
+    updatedDocument.displayName !== oldDocument.displayName
+    || updatedDocument.profileImageId !== oldDocument.profileImageId
+    || updatedDocument.slug !== oldDocument.slug
+    || updatedDocument.deleted !== oldDocument.deleted
+    || updatedDocument.moderationStyle !== oldDocument.moderationStyle
+    || updatedDocument.moderationGuidelines?.html !== oldDocument.moderationGuidelines?.html
+  ) {
+    // Every post page shows the name and avatar of the post's authors,
+    // coauthors and commenters (deleted users render as anonymous), and the
+    // author's moderation guidelines above the comment form.
+    await invalidatePostPageCache(await context.repos.posts.getPostIdsWhereUserAppears(updatedDocument._id));
+  }
   userEditBannedCallbacksAsync(updatedDocument, oldDocument, context);
   await newAlignmentUserSendPMAsync(updatedDocument, oldDocument, context);
   await newAlignmentUserMoveShortform(updatedDocument, oldDocument, context);

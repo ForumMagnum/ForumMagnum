@@ -1,6 +1,6 @@
 import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
   root: {
@@ -13,7 +13,7 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
     '&:last-child': {
       borderBottom: 'none',
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: 'column',
       alignItems: 'flex-start',
       gap: 8,
@@ -39,7 +39,7 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
   },
   selectWrapper: {
     flexShrink: 0,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
     },
   },
@@ -62,7 +62,7 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
       outline: 'none',
       borderColor: theme.palette.primary.main,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: '100%',
     },
   },
@@ -73,23 +73,48 @@ interface SelectOption {
   value: string | number;
 }
 
-interface SettingsSelectRowProps {
-  field: {
-    name: TypedFieldApi<string | number | null | undefined>['name'];
-    state: Pick<TypedFieldApi<string | number | null | undefined>['state'], 'value' | 'meta'>;
-    handleChange: TypedFieldApi<string | number | null | undefined>['handleChange'];
-    handleBlur: TypedFieldApi<string | number | null | undefined>['handleBlur'];
-  };
-  label: string;
-  description?: string;
+interface SettingsSelectProps {
+  value: string | number | null | undefined;
+  onChange: (value: string) => void;
   options: SelectOption[] | readonly SelectOption[];
 }
 
+interface SettingsSelectRowProps extends SettingsSelectProps {
+  label: string;
+  description?: string;
+  /** More controls for the same setting, shown under the select */
+  controlsBelowSelect?: React.ReactNode;
+}
+
+/** The select of a SettingsSelectRow on its own, for a select that goes with other controls */
+export const SettingsSelect = ({ value, onChange, options, ariaLabel }: SettingsSelectProps & {
+  ariaLabel?: string;
+}) => {
+  const classes = useStyles(styles);
+
+  return (
+    <select
+      className={classes.select}
+      value={value ?? ''}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={ariaLabel}
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+};
+
 const SettingsSelectRow = ({
-  field,
+  value,
+  onChange,
   label,
   description,
   options,
+  controlsBelowSelect,
 }: SettingsSelectRowProps) => {
   const classes = useStyles(styles);
 
@@ -100,18 +125,8 @@ const SettingsSelectRow = ({
         {description && <div className={classes.description}>{description}</div>}
       </div>
       <div className={classes.selectWrapper}>
-        <select
-          className={classes.select}
-          value={field.state.value ?? ''}
-          onChange={(e) => field.handleChange(e.target.value)}
-          onBlur={field.handleBlur}
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <SettingsSelect value={value} onChange={onChange} options={options} />
+        {controlsBelowSelect}
       </div>
     </div>
   );

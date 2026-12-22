@@ -8,13 +8,13 @@ import ReactionIcon from "../votes/ReactionIcon";
 import UltraFeedReactionsPalette from "../votes/UltraFeedReactionsPalette";
 import ReactionsPalette from "../votes/ReactionsPalette";
 import { useNamesAttachedReactionsVoting } from "../votes/lwReactions/NamesAttachedReactionsVoteOnComment";
-import type { EmojiReactName } from "@/lib/voting/namesAttachedReactions";
 import LWPopper from "../common/LWPopper";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import DetailedReactionOverview from "../votes/lwReactions/DetailedReactionOverview";
 import { Card } from "@/components/widgets/Paper";
 import { AddReactionIcon } from '../icons/AddReactionIcon';
 import HoverOver from "../common/HoverOver";
+import { breakpoints } from "@/lib/breakpoints";
 
 const ICON_BUTTON_SIZE = 24;
 const ICON_BUTTON_SIZE_MOBILE = 26;
@@ -47,13 +47,17 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
     zIndex: 2,
     '& > *': {
       transform: 'scale(0.9)',
-      [theme.breakpoints.down('sm')]: {
+      [breakpoints.down('sm')]: {
         transform: 'scale(0.9)',
       },
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: ICON_BUTTON_SIZE_MOBILE,
       height: ICON_BUTTON_SIZE_MOBILE,
+    },
+    '& + &': {
+      marginLeft: -4,
+      zIndex: 1,
     },
   },
   ellipsisIconWrapper: {
@@ -71,7 +75,7 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
     fontSize: 8,
     color: theme.palette.ultraFeed.dim,
     fontWeight: 600,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: ICON_BUTTON_SIZE_MOBILE,
       height: ICON_BUTTON_SIZE_MOBILE,
     },
@@ -99,7 +103,7 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
     fontFamily: theme.typography.commentStyle.fontFamily,
     borderRadius: 2,
     width: 374,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: 304,
     },
   },
@@ -130,7 +134,7 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
       height: 20,
       width: 20,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       top: 1,
       opacity: 1,
     },
@@ -140,12 +144,12 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
     opacity: 1,
   },
   hiddenOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
   hiddenOnDesktop: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none',
     },
   },
@@ -425,12 +429,17 @@ const CondensedFooterReactions = ({
   const sortedReactions = visibleReactionsDisplay.sort((a, b) => b.numberShown - a.numberShown);
   const totalReactionCount = sortedReactions.reduce((sum, reaction) => sum + reaction.numberShown, 0);
 
+  const showAllReactionIcons = sortedReactions.length <= 2;
+  const iconReactions = showAllReactionIcons ? sortedReactions : sortedReactions.slice(0, 1);
+
   const topIconElement: React.ReactNode | null = sortedReactions.length > 0 && totalReactionCount > 0 ? (
     <div className={classes.reactionIconContainer}>
-      <div className={classes.reactionIconWrapper}>
-        <ReactionIcon react={sortedReactions[0]?.react as EmojiReactName} />
-      </div>
-      {sortedReactions.length > 1 && (
+      {iconReactions.map(({ react }) => (
+        <div key={react} className={classes.reactionIconWrapper}>
+          <ReactionIcon react={react} />
+        </div>
+      ))}
+      {!showAllReactionIcons && (
         <div className={classes.ellipsisIconWrapper}>
           •••
         </div>

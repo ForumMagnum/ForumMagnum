@@ -1,15 +1,16 @@
+import { invalidatePostPageCache } from './postPageCache/invalidatePostPageCache';
 /*
  * Review vote tallying: aggregates individual review votes into per-post
  * score fields on the Posts collection.
  *
  * Used by the cron job at `app/api/cron/update-review-vote-totals/route.ts`
  * and can also be run manually:
- *   yarn repl prod packages/lesswrong/server/reviewVoteUpdate.ts 'updateReviewVoteTotals("finalVote")'
+ *   npm run repl -- prod packages/lesswrong/server/reviewVoteUpdate.ts 'updateReviewVoteTotals("finalVote")'
  */
 
 import ReviewVotes from "@/server/collections/reviewVotes/collection";
 import Users from "@/server/collections/users/collection";
-import { getCostData, REVIEW_YEAR } from "@/lib/reviewUtils";
+import { getCostData, isValidQualitativeScore, REVIEW_YEAR } from "@/lib/reviewUtils";
 import groupBy from 'lodash/groupBy';
 import { Posts } from '@/server/collections/posts/collection';
 import { userBigVotePower } from "@/lib/voting/voteTypes";
@@ -17,10 +18,12 @@ import { userBigVotePower } from "@/lib/voting/voteTypes";
 type ReviewVotePhase = 'nominationVote' | 'finalVote'
 
 function getCost(vote: DbReviewVote): number {
+  if (!isValidQualitativeScore(vote.qualitativeScore)) return 0;
   return getCostData({})[vote.qualitativeScore].cost;
 }
 
 function getValue(vote: DbReviewVote, total: number): number | null {
+  if (!isValidQualitativeScore(vote.qualitativeScore)) return null;
   return getCostData({costTotal: total})[vote.qualitativeScore].value;
 }
 
@@ -60,6 +63,7 @@ async function writeVoteResultsToDb(
       [scoreFieldName]: totalScore,
     }});
   }
+  await invalidatePostPageCache(Object.keys(voteValuesByPost));
 }
 
 async function updateVoteTotals(

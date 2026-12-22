@@ -62,7 +62,7 @@ const TagRevisionItemShortMetadata = ({tag, url, itemDescription, revision}: {
       <UsersNameDisplay user={revision.user}/>
     </span>
     {" "}
-    <Link to={url}>
+    <Link to={url} rel="nofollow">
       <LWTooltip title="View Selected Revision"><>
         <MetaInfo>
           v{revision.version}
@@ -88,7 +88,7 @@ const TagRevisionItemShortMetadata = ({tag, url, itemDescription, revision}: {
       </LWTooltip>
     </>}
     <MetaInfo>
-      <Link to={url}>
+      <Link to={url} rel="nofollow">
         <ChangeMetricsDisplay changeMetrics={revision.changeMetrics}/>
         {" "}
         {revision.commitMessage}

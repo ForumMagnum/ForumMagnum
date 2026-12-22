@@ -1,7 +1,5 @@
 import React from 'react';
-import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { registerComponent } from '../../lib/vulcan-lib/components';
-import CloseIcon from '@/lib/vendor/@material-ui/icons/src/Close';
 
 import classNames from 'classnames';
 import { CommentTreeNode } from '../../lib/utils/unflatten';
@@ -9,9 +7,7 @@ import withErrorBoundary from '../common/withErrorBoundary'
 
 import { Link } from '../../lib/reactRouterWrapper';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
-import { AnalyticsContext } from "../../lib/analyticsEvents";
 import type { CommentTreeOptions } from '../comments/commentTree';
-import { useCurrentUser } from '../common/withUser';
 import { isFriendlyUI } from '@/themes/forumTheme';
 import { useRecentDiscussionThread } from './useRecentDiscussionThread';
 import { useRecentDiscussionViewTracking } from './useRecentDiscussionViewTracking';
@@ -21,6 +17,7 @@ import CommentsNode from "../comments/CommentsNode";
 import PostsHighlight from "../posts/PostsHighlight";
 import PostActionsButton from "../dropdowns/posts/PostActionsButton";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
   root: {
@@ -90,7 +87,7 @@ const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
       marginLeft: 8,
       marginRight: 0,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: 0,
       marginRight: 0,
       marginBottom: 0
@@ -108,7 +105,7 @@ const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
       paddingTop: 12,
       paddingRight: 12,
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       paddingTop: 16,
       paddingLeft: 14,
       paddingRight: 14,

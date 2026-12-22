@@ -1,13 +1,9 @@
-import qs from 'qs';
-import React, { useCallback, useContext } from 'react';
+import React, { use, useCallback, useContext, useRef, useSyncExternalStore } from 'react';
 import type { RouterLocation, SegmentedUrl } from './routeChecks/parseRoute';
-import { ForumOptions, forumSelect } from './forumTypeUtils';
 import { createPath, type LocationDescriptor, parsePath } from 'history';
 import { parseQuery } from './routeChecks/parseRoute';
-import {siteUrlSetting} from './instanceSettings'
-import { getUrlClass } from '@/server/utils/getUrlClass';
-import { urlIsAbsolute } from './vulcan-lib/utils';
-import { LocationContext, NavigationContext, SubscribeLocationContext } from './locationContexts';
+import { LocationContext, NavigationContext, RenderedLocationContext, SubscribeLocationContext } from './locationContexts';
+import isEqual from 'lodash/isEqual';
 
 type MaybeRelativeLocationDescriptor = LocationDescriptor|1|-1;
 
@@ -60,7 +56,30 @@ export const useLocation = (): RouterLocation => {
 
 // React Hook which returns the page location, formatted as in useLocation, and
 // triggers a rerender whenever navigation occurs.
-export const useSubscribedLocation = (): RouterLocation => {
+export function useSubscribedLocation(): RouterLocation;
+export function useSubscribedLocation<T>(select: (location: RouterLocation) => T): T;
+export function useSubscribedLocation<T>(select?: (location: RouterLocation) => T): RouterLocation|T {
+  const store = useLocationStore();
+  // Reading the context only while the location changes keeps it from
+  // rerendering every subscriber on every URL change.
+  const renderedLocation = store.isChanging() ? use(RenderedLocationContext) : null;
+  const selected = useRef<{ value: T }|null>(null);
+  const getSnapshot = () => {
+    const location = store.isChanging() ? renderedLocation! : store.get();
+    if (!select) {
+      return location;
+    }
+    const value = select(location);
+    if (selected.current && isEqual(selected.current.value, value)) {
+      return selected.current.value;
+    }
+    selected.current = { value };
+    return value;
+  };
+  return useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
+}
+
+export const useLocationStore = () => {
   return useContext(SubscribeLocationContext)!;
 }
 
@@ -128,6 +147,20 @@ export const useNavigate = () => {
   }, [history]);
 }
 
+/**
+ * React Hook which returns a function that prefetches a route's static shell
+ * (its layouts and loading states, but not its dynamic data), so that
+ * navigating to it can show something immediately instead of waiting for the
+ * server. Next caches prefetches, so calling this repeatedly for the same URL
+ * is cheap.
+ */
+export const usePrefetchRoute = () => {
+  const { history } = useContext(NavigationContext)!;
+  return useCallback((to: string) => {
+    history.prefetch(to);
+  }, [history]);
+}
+
 // HoC which adds a `location` property to an object, which contains the page
 // location (parsed URL and route). See `useLocation`.
 export const withLocation = (WrappedComponent: any) => {
@@ -144,97 +177,17 @@ export const withLocation = (WrappedComponent: any) => {
 }
 
 // Given a URL which might or might not have query parameters, return a URL in
-// which any query parameters found in queryParameterBlacklist are removed.
+// which any query parameters found in queryParameterBlacklist are removed. If
+// none of them are present, the URL is returned unchanged, so callers can
+// compare the result to the input to find out whether anything was removed.
 export const removeUrlParameters = (url: string, queryParameterBlacklist: string[]): string => {
-  if (url.indexOf("?") < 0) return url;
-  const [baseUrl, queryAndHash] = url.split("?");
-  const [query, hash] = queryAndHash.split("#");
-  
-  const parsedQuery = qs.parse(query);
-  let filteredQuery: AnyBecauseTodo = {};
-  for (let key of Object.keys(parsedQuery)) {
-    if (!queryParameterBlacklist.includes(key)) {
-      filteredQuery[key] = parsedQuery[key];
-    }
+  const parsedUrl = parsePath(url);
+  const queryParameters = [...new URLSearchParams(parsedUrl.search)];
+  const remainingQueryParameters = queryParameters.filter(([name]) => !queryParameterBlacklist.includes(name));
+  if (remainingQueryParameters.length === queryParameters.length) {
+    return url;
   }
-  
-  return baseUrl + (Object.keys(filteredQuery).length>0 ? '?'+qs.stringify(filteredQuery) : '') + (hash ? '#'+hash : '');
-}
-
-interface DomainList {
-  onsiteDomains: string[]
-  mirrorDomains: string[]
-}
-
-const LwAfDomainWhitelist: DomainList = {
-  onsiteDomains: [
-    "lesswrong.com",
-    "lesserwrong.com",
-    "lessestwrong.com",
-    "baserates.org",
-    "alignmentforum.org",
-    "alignment-forum.com",
-    "arbital.com",
-    // TODO: fix this to not use `getCommandLineArguments` anymore
-    // `localhost:${getCommandLineArguments().localhostUrlPort}`,
-  ],
-  mirrorDomains: [
-    "greaterwrong.com",
-  ],
-}
-
-const URLClass = getUrlClass()
-const getForumDomainWhitelist = (): ForumOptions<DomainList> => ({
-  LessWrong: LwAfDomainWhitelist,
-  AlignmentForum: LwAfDomainWhitelist,
-  EAForum: {
-    onsiteDomains: [
-      'forum.effectivealtruism.org',
-      'forum-staging.effectivealtruism.org',
-      // TODO: fix this to not use `getCommandLineArguments` anymore
-      // `localhost:${getCommandLineArguments().localhostUrlPort}`,
-    ],
-    mirrorDomains: ['ea.greaterwrong.com'],
-  },
-  default: {
-    onsiteDomains: [
-      new URLClass(siteUrlSetting.get()).host,
-      // TODO: fix this to not use `getCommandLineArguments` anymore
-      // `localhost:${getCommandLineArguments().localhostUrlPort}`,
-    ],
-    mirrorDomains: [],
-  }
-})
-
-const getDomainWhitelist = (): DomainList => forumSelect(getForumDomainWhitelist())
-
-export const classifyHost = (host: string): "onsite"|"offsite"|"mirrorOfUs" => {
-  let urlType: "onsite"|"offsite"|"mirrorOfUs" = "offsite";
-  
-  // Returns true if two domains are either the same, or differ only by addition or removal of a "www."
-  function isSameDomainModuloWWW(a: string, b: string) {
-    return a===b || "www."+a===b || a==="www."+b;
-  }
-
-  getDomainWhitelist().onsiteDomains.forEach((domain) => {
-    if (isSameDomainModuloWWW(host, domain))
-      urlType = "onsite";
-  })
-  getDomainWhitelist().mirrorDomains.forEach((domain) => {
-    if (isSameDomainModuloWWW(host, domain))
-      urlType = "mirrorOfUs";
-  })
-
-  return urlType;
-}
-
-export const classifyLink = (href: string): "onsite"|"offsite"|"mirrorOfUs" => {
-  if (urlIsAbsolute(href)) {
-    const host = new URLClass(href).host;
-    return classifyHost(host);
-  } else {
-    return "onsite";
-  }
+  return createPath({ ...parsedUrl, search: new URLSearchParams(remainingQueryParameters).toString() });
 }
 
 // Returns whether a string could, conservatively, possibly be a database ID.

@@ -1,10 +1,18 @@
 import AbstractRepo from "./AbstractRepo";
 import Users from "../../server/collections/users/collection";
 import { recordPerfMetrics } from "./perfMetricWrapper";
-import { isEAForum } from "../../lib/instanceSettings";
 import { getDefaultFacetFieldSelector, getFacetField } from "../search/facetFieldSearch";
 import { MULTISELECT_SUGGESTION_LIMIT } from "@/lib/collections/users/helpers";
-import { getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getViewablePostsSelector } from "./helpers";
+import { readerFollowedAuthorIds } from "./aiDigestSqlHelpers";
+import { contentReviewPolicy } from "@/lib/collections/users/reviewGroups";
+
+export interface PendingContentStats {
+  pendingPostCount: number;
+  pendingCommentCount: number;
+  oldestPendingContentAt: Date | null;
+  approvedContentCount: number;
+}
 
 const GET_USERS_BY_EMAIL_QUERY = `
 -- UsersRepo.GET_USERS_BY_EMAIL_QUERY 
@@ -92,6 +100,44 @@ class UsersRepo extends AbstractRepo<"Users"> {
     return this.oneOrNone(GET_USER_BY_USERNAME_OR_EMAIL_QUERY, [usernameOrEmail]);
   }
 
+  /**
+   * Admin-only flexible user lookup, used by the account-merge UI. Matches the
+   * given query against email/username/slug/displayName (case-insensitive
+   * substring) as well as against an exact _id, so an admin can paste any
+   * identifier they happen to have for the source account.
+   */
+  searchUsersForMerge(query: string, limit: number): Promise<DbUser[]> {
+    return this.any(`
+      -- UsersRepo.searchUsersForMerge
+      SELECT *
+      FROM "Users"
+      WHERE
+        _id = $(query)
+        OR LOWER(email) LIKE LOWER('%' || $(query) || '%')
+        OR LOWER(username) LIKE LOWER('%' || $(query) || '%')
+        OR LOWER(slug) LIKE LOWER('%' || $(query) || '%')
+        OR LOWER("displayName") LIKE LOWER('%' || $(query) || '%')
+        OR EXISTS (
+          SELECT 1
+          FROM UNNEST(emails) AS unnested
+          WHERE LOWER(unnested->>'address') LIKE LOWER('%' || $(query) || '%')
+        )
+      ORDER BY "createdAt" DESC
+      LIMIT $(limit)
+    `, { query, limit });
+  }
+
+  // A single statement, so concurrent notes from different moderators are all kept
+  async prependToSunshineNotes(userId: string, note: string): Promise<DbUser | null> {
+    return this.oneOrNone(`
+      -- UsersRepo.prependToSunshineNotes
+      UPDATE "Users"
+      SET "sunshineNotes" = $(note) || COALESCE("sunshineNotes", '')
+      WHERE "_id" = $(userId)
+      RETURNING *
+    `, { userId, note });
+  }
+
   async resetPassword(userId: string, hashedPassword: string): Promise<void> {
     await this.none(`
       -- UsersRepo.resetPassword
@@ -140,6 +186,13 @@ class UsersRepo extends AbstractRepo<"Users"> {
     `, [userId, section, String(expanded)]);
   }
 
+  /**
+   * Record that the user has seen the karma-change batch with the given date
+   * range. These dates only move forward, so that checking an old tab can't
+   * cause a batch to be shown twice. Dates in the future are clamped to now,
+   * and existing values that are in the future get replaced, because a future
+   * karmaChangeLastOpened would otherwise never be moved forward again.
+   */
   markKarmaChangesChecked(userId: string, startDate: Date | null | undefined, endDate: Date | null | undefined): Promise<null> {
     return this.none(`
       -- UsersRepo.markKarmaChangesChecked
@@ -147,27 +200,37 @@ class UsersRepo extends AbstractRepo<"Users"> {
       SET
         "karmaChangeBatchStart" = CASE
           WHEN $2::TIMESTAMPTZ IS NULL THEN "karmaChangeBatchStart"
-          WHEN "karmaChangeBatchStart" IS NULL OR "karmaChangeBatchStart" < $2::TIMESTAMPTZ THEN $2::TIMESTAMPTZ
+          WHEN "karmaChangeBatchStart" IS NULL
+            OR "karmaChangeBatchStart" < $2::TIMESTAMPTZ
+            OR "karmaChangeBatchStart" > NOW()
+          THEN LEAST($2::TIMESTAMPTZ, NOW())
           ELSE "karmaChangeBatchStart"
         END,
         "karmaChangeLastOpened" = CASE
           WHEN $3::TIMESTAMPTZ IS NULL THEN "karmaChangeLastOpened"
-          WHEN "karmaChangeLastOpened" IS NULL OR "karmaChangeLastOpened" < $3::TIMESTAMPTZ THEN $3::TIMESTAMPTZ
+          WHEN "karmaChangeLastOpened" IS NULL
+            OR "karmaChangeLastOpened" < $3::TIMESTAMPTZ
+            OR "karmaChangeLastOpened" > NOW()
+          THEN LEAST($3::TIMESTAMPTZ, NOW())
           ELSE "karmaChangeLastOpened"
         END
       WHERE "_id" = $1
     `, [userId, startDate ?? null, endDate ?? null]);
   }
 
-  removeAlignmentGroupAndKarma(userId: string, reduceAFKarma: number): Promise<null> {
+  applyAFKarmaChange(userId: string, afKarmaChange: number): Promise<null> {
     return this.none(`
-      -- UsersRepo.removeAlignmentGroupAndKarma
+      -- UsersRepo.applyAFKarmaChange
       UPDATE "Users"
       SET
-        "groups" = array_remove("groups", 'alignmentVoters'),
-        "afKarma" = "afKarma" - $2
+        "afKarma" = "afKarma" + $2,
+        "groups" = CASE
+          WHEN "afKarma" + $2 <= 0 THEN array_remove("groups", 'alignmentVoters')
+          WHEN 'alignmentVoters' = ANY(COALESCE("groups", '{}')) THEN "groups"
+          ELSE array_append(COALESCE("groups", '{}'), 'alignmentVoters')
+        END
       WHERE _id = $1
-    `, [userId, reduceAFKarma]);
+    `, [userId, afKarmaChange]);
   }
 
   private getSearchDocumentQuery(): string {
@@ -211,6 +274,7 @@ class UsersRepo extends AbstractRepo<"Users"> {
           'title', p."title"
         ) ORDER BY p."baseScore" DESC) FROM "Posts" p WHERE
           p."userId" = u."_id" AND
+          ${getCreditedAuthorSelector("u", "p")} AND
           p."shortform" IS NOT TRUE AND
           ${getViewablePostsSelector("p")}
         ) AS "posts",
@@ -255,29 +319,28 @@ class UsersRepo extends AbstractRepo<"Users"> {
     `;
   }
 
-  getSearchDocumentById(id: string): Promise<SearchUser> {
-    return this.getRawDb().one(`
+  getSearchDocumentById(id: string): Promise<SearchUser | null> {
+    return this.getRawDb().oneOrNone(`
       -- UsersRepo.getSearchDocumentById
       ${this.getSearchDocumentQuery()}
       WHERE u."_id" = $1
     `, [id]);
   }
 
-  getSearchDocuments(limit: number, offset: number): Promise<SearchUser[]> {
+  getSearchDocuments(limit: number, afterId: string | null): Promise<SearchUser[]> {
     return this.getRawDb().any(`
       -- UsersRepo.getSearchDocuments
       ${this.getSearchDocumentQuery()}
-      WHERE u."displayName" IS NOT NULL
-      ORDER BY u."createdAt" DESC
+      WHERE u."displayName" IS NOT NULL AND ($2::TEXT IS NULL OR u."_id" > $2)
+      ORDER BY u."_id"
       LIMIT $1
-      OFFSET $2
-    `, [limit, offset]);
+    `, [limit, afterId]);
   }
 
   async countSearchDocuments(): Promise<number> {
     const {count} = await this.getRawDb().one(`
       -- UsersRepo.countSearchDocuments
-      SELECT COUNT(*) FROM "Users"
+      SELECT COUNT(*) FROM "Users" WHERE "displayName" IS NOT NULL
     `);
     return count;
   }
@@ -367,8 +430,6 @@ class UsersRepo extends AbstractRepo<"Users"> {
   }
 
   async getCurationSubscribedUserIds(): Promise<string[]> {
-    const verifiedEmailFilter = !isEAForum() ? 'AND fm_has_verified_email(emails)' : '';
-
     const userIdRecords = await this.getRawDb().any<Record<'_id', string>>(`
       SELECT _id
       FROM "Users"
@@ -376,14 +437,14 @@ class UsersRepo extends AbstractRepo<"Users"> {
         AND "deleted" IS NOT TRUE
         AND "email" IS NOT NULL
         AND "unsubscribeFromAll" IS NOT TRUE
-        ${verifiedEmailFilter}
+        AND fm_has_verified_email(emails)
     `);
 
     return userIdRecords.map(({ _id }) => _id);
   }
-  async getAllUserPostIds(userId: string): Promise<string[]> {
+  async getPostIdsCreditingUser(userId: string): Promise<string[]> {
     const results = await this.getRawDb().any(`
-      SELECT "_id" FROM "Posts" WHERE "userId" = $1
+      SELECT "_id" FROM "Posts" WHERE "userId" = $1 OR "coauthorUserIds" @> ARRAY[$1]::TEXT[]
     `, [userId]);
     return results.map(({_id}) => _id);
   }
@@ -395,11 +456,80 @@ class UsersRepo extends AbstractRepo<"Users"> {
     return results.map(({_id}) => _id);
   }
 
-  async getAllUserSequenceIds(userId: string): Promise<string[]> {
+  async getSequenceIdsCreditingUser(userId: string): Promise<string[]> {
     const results = await this.getRawDb().any(`
       SELECT "_id" FROM "Sequences" WHERE "userId" = $1
+      UNION
+      SELECT c."sequenceId" FROM "Chapters" c
+      JOIN "Posts" p ON p."_id" = ANY(c."postIds")
+      WHERE c."sequenceId" IS NOT NULL AND (p."userId" = $1 OR p."coauthorUserIds" @> ARRAY[$1]::TEXT[])
     `, [userId]);
     return results.map(({_id}) => _id);
+  }
+
+  async getRejectedContentCounts(userIds: string[]): Promise<number[]> {
+    const rows = await this.getRawDb().any<{ userId: string, count: number }>(`
+      -- UsersRepo.getRejectedContentCounts
+      SELECT "userId", SUM("count")::int AS "count" FROM (
+        SELECT "userId", COUNT(*) AS "count" FROM "Posts"
+        WHERE "userId" = ANY($1::text[]) AND "rejected" IS TRUE
+        GROUP BY "userId"
+        UNION ALL
+        SELECT "userId", COUNT(*) AS "count" FROM "Comments"
+        WHERE "userId" = ANY($1::text[]) AND "rejected" IS TRUE
+        GROUP BY "userId"
+      ) "rejectedContent"
+      GROUP BY "userId"
+    `, [userIds]);
+    const countsByUser = new Map(rows.map((row) => [row.userId, row.count]));
+    return userIds.map((userId) => countsByUser.get(userId) ?? 0);
+  }
+
+  async getPendingContentStats(userIds: string[]): Promise<PendingContentStats[]> {
+    const postConditions = contentReviewPolicy.excludedFields.Posts.map(field => `p."${field}" IS NOT TRUE`).join(" AND ");
+    const commentConditions = contentReviewPolicy.excludedFields.Comments.map(field => `c."${field}" IS NOT TRUE`).join(" AND ");
+    const rows = await this.getRawDb().any<{ userId: string } & PendingContentStats>(`
+      -- UsersRepo.getPendingContentStats
+      SELECT
+        "userId",
+        (COUNT(*) FILTER (WHERE "isPending" AND "isPost"))::int AS "pendingPostCount",
+        (COUNT(*) FILTER (WHERE "isPending" AND NOT "isPost"))::int AS "pendingCommentCount",
+        MIN("postedAt") FILTER (WHERE "isPending") AS "oldestPendingContentAt",
+        (COUNT(*) FILTER (WHERE NOT "isPending"))::int AS "approvedContentCount"
+      FROM (
+        SELECT p."userId", TRUE AS "isPost", p."postedAt", p."${contentReviewPolicy.pendingField}" IS TRUE AS "isPending"
+        FROM "Posts" p
+        WHERE p."userId" = ANY($(userIds)::text[])
+          AND ${postConditions}
+        UNION ALL
+        SELECT c."userId", FALSE AS "isPost", c."postedAt", c."${contentReviewPolicy.pendingField}" IS TRUE AS "isPending"
+        FROM "Comments" c
+        WHERE c."userId" = ANY($(userIds)::text[])
+          AND ${commentConditions}
+      ) "liveContent"
+      GROUP BY "userId"
+    `, { userIds });
+    const statsByUser = new Map(rows.map(({ userId, ...stats }) => [userId, stats]));
+    return userIds.map((userId) => statsByUser.get(userId) ?? {
+      pendingPostCount: 0,
+      pendingCommentCount: 0,
+      oldestPendingContentAt: null,
+      approvedContentCount: 0,
+    });
+  }
+
+  async getLastRemovedFromReviewQueueAt(userIds: string[]): Promise<(Date | null)[]> {
+    const rows = await this.getRawDb().any<{ userId: string, createdAt: Date }>(`
+      -- UsersRepo.getLastRemovedFromReviewQueueAt
+      SELECT "documentId" AS "userId", MAX("createdAt") AS "createdAt"
+      FROM "FieldChanges"
+      WHERE "documentId" = ANY($(userIds)::text[])
+        AND "fieldName" = 'needsReview'
+        AND "newValue" = 'false'::jsonb
+      GROUP BY "documentId"
+    `, { userIds });
+    const datesByUserId = new Map(rows.map(row => [row.userId, row.createdAt]));
+    return userIds.map(userId => datesByUserId.get(userId) ?? null);
   }
 
   /**
@@ -510,6 +640,30 @@ class UsersRepo extends AbstractRepo<"Users"> {
         aa.karma_received DESC
       LIMIT $2
     `, [clientId, limit, days]);
+  }
+
+  async getAiDigestFollowedAuthorNames({ userId, limit }: {
+    userId: string;
+    limit: number;
+  }): Promise<string[]> {
+    const rows = await this.getRawDb().manyOrNone<{ displayName: string }>(`
+      -- UsersRepo.getAiDigestFollowedAuthorNames
+      SELECT u."displayName"
+      FROM "Users" u
+      WHERE u."_id" IN (${readerFollowedAuthorIds})
+        AND u."displayName" IS NOT NULL
+      ORDER BY u."displayName", u."_id"
+      LIMIT $(limit)
+    `, { userId, limit });
+    return rows.map((row) => row.displayName);
+  }
+
+  async getFollowedAuthorIds(userId: string): Promise<string[]> {
+    const rows = await this.getRawDb().manyOrNone<{ documentId: string }>(`
+      -- UsersRepo.getFollowedAuthorIds
+      ${readerFollowedAuthorIds}
+    `, { userId });
+    return rows.map((row) => row.documentId);
   }
 }
 

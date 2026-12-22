@@ -3,6 +3,7 @@
 
 // Helper imports
 import { CollectionViewSet } from './collectionViewSet';
+import { AiDigestIssuesViews } from '../collections/aiDigestIssues/views';
 
 // Collection imports
 import { BookmarksViews } from '../collections/bookmarks/views';
@@ -21,6 +22,7 @@ import { HomePageDesignsViews } from '../collections/homePageDesigns/views';
 import { IframeWidgetSrcdocsViews } from '../collections/iframeWidgetSrcdocs/views';
 import { JargonTermsViews } from '../collections/jargonTerms/views';
 import { LlmConversationsViews } from '../collections/llmConversations/views';
+import { LlmRunsViews } from '../collections/llmRuns/views';
 import { LocalgroupsViews } from '../collections/localgroups/views';
 import { LWEventsViews } from '../collections/lwevents/views';
 import { MessagesViews } from '../collections/messages/views';
@@ -35,12 +37,20 @@ import { PetrovDayActionsViews } from '../collections/petrovDayActions/views';
 import { PodcastEpisodesViews } from '../collections/podcastEpisodes/views';
 import { PostsViews } from '../collections/posts/views';
 import { PostRelationsViews } from '../collections/postRelations/views';
+import { RejectionAppealsViews } from '../collections/rejectionAppeals/views';
 import { ReportsViews } from '../collections/reports/views';
+import { ResearchConversationEventsViews } from '../collections/researchConversationEvents/views';
+import { ResearchConversationsViews } from '../collections/researchConversations/views';
+import { ResearchDocumentsViews } from '../collections/researchDocuments/views';
+import { ResearchEnvironmentsViews } from '../collections/researchEnvironments/views';
+import { ResearchProjectsViews } from '../collections/researchProjects/views';
+import { ResearchSandboxSessionsViews } from '../collections/researchSandboxSessions/views';
 import { ReviewVotesViews } from '../collections/reviewVotes/views';
 import { ReviewWinnerArtsViews } from '../collections/reviewWinnerArts/views';
 import { ReviewWinnersViews } from '../collections/reviewWinners/views';
 import { RevisionsViews } from '../collections/revisions/views';
 import { RSSFeedsViews } from '../collections/rssfeeds/views';
+import { SandboxBaselineSnapshotsViews } from '../collections/sandboxBaselineSnapshots/views';
 import { SequencesViews } from '../collections/sequences/views';
 import { SpotlightsViews } from '../collections/spotlights/views';
 import { SubscriptionsViews } from '../collections/subscriptions/views';
@@ -57,6 +67,10 @@ import { VotesViews } from '../collections/votes/views';
 import { YjsDocumentsViews } from '../collections/yjsDocuments/views';
 
 export const allViews = {
+  AiDigestIssueGenerations: new CollectionViewSet('AiDigestIssueGenerations', {}),
+  AiDigestIssues: AiDigestIssuesViews,
+  AiDigestItemClicks: new CollectionViewSet('AiDigestItemClicks', {}),
+  AiDigestSchedules: new CollectionViewSet('AiDigestSchedules', {}),
   ArbitalCaches: new CollectionViewSet('ArbitalCaches', {}),
   ArbitalTagContentRels: new CollectionViewSet('ArbitalTagContentRels', {}),
   AutomatedContentEvaluations: new CollectionViewSet('AutomatedContentEvaluations', {}),
@@ -91,6 +105,8 @@ export const allViews = {
   LinkPreviewCaches: new CollectionViewSet('LinkPreviewCaches', {}),
   LlmConversations: LlmConversationsViews,
   LlmMessages: new CollectionViewSet('LlmMessages', {}),
+  LlmRuns: LlmRunsViews,
+  LlmRunTranscriptEntries: new CollectionViewSet('LlmRunTranscriptEntries', {}),
   Localgroups: LocalgroupsViews,
   LoginTokens: new CollectionViewSet('LoginTokens', {}),
   LWEvents: LWEventsViews,
@@ -101,6 +117,15 @@ export const allViews = {
   ModerationTemplates: ModerationTemplatesViews,
   ModeratorActions: ModeratorActionsViews,
   MultiDocuments: MultiDocumentsViews,
+  NarrationEpisodeChapters: new CollectionViewSet('NarrationEpisodeChapters', {}),
+  NarrationEpisodeLegacyGuids: new CollectionViewSet('NarrationEpisodeLegacyGuids', {}),
+  NarrationEpisodes: new CollectionViewSet('NarrationEpisodes', {}),
+  NarrationImageDescriptions: new CollectionViewSet('NarrationImageDescriptions', {}),
+  NarrationRecordingAlignments: new CollectionViewSet('NarrationRecordingAlignments', {}),
+  NarrationRecordings: new CollectionViewSet('NarrationRecordings', {}),
+  NarrationScripts: new CollectionViewSet('NarrationScripts', {}),
+  NarrationSegmentAudios: new CollectionViewSet('NarrationSegmentAudios', {}),
+  NarrationSegments: new CollectionViewSet('NarrationSegments', {}),
   Notifications: NotificationsViews,
   OAuthAccessTokens: OAuthAccessTokensViews,
   OAuthAuthorizationCodes: OAuthAuthorizationCodesViews,
@@ -111,18 +136,30 @@ export const allViews = {
   Podcasts: new CollectionViewSet('Podcasts', {}),
   Posts: PostsViews,
   PostEmbeddings: new CollectionViewSet('PostEmbeddings', {}),
+  PostPreviews: new CollectionViewSet('PostPreviews', {}),
   PostRecommendations: new CollectionViewSet('PostRecommendations', {}),
   PostRelations: PostRelationsViews,
+  PostSummaries: new CollectionViewSet('PostSummaries', {}),
   PostViewTimes: new CollectionViewSet('PostViewTimes', {}),
   PostViews: new CollectionViewSet('PostViews', {}),
   ReadStatuses: new CollectionViewSet('ReadStatuses', {}),
   RecommendationsCaches: new CollectionViewSet('RecommendationsCaches', {}),
+  RejectionAppeals: RejectionAppealsViews,
   Reports: ReportsViews,
+  ResearchConversationEvents: ResearchConversationEventsViews,
+  ResearchConversations: ResearchConversationsViews,
+  ResearchDocuments: ResearchDocumentsViews,
+  ResearchEnvironments: ResearchEnvironmentsViews,
+  ResearchProjects: ResearchProjectsViews,
+  ResearchSandboxSessions: ResearchSandboxSessionsViews,
   ReviewVotes: ReviewVotesViews,
   ReviewWinnerArts: ReviewWinnerArtsViews,
   ReviewWinners: ReviewWinnersViews,
+  RevisionHtmlHeads: new CollectionViewSet('RevisionHtmlHeads', {}),
+  RevisionOriginalContents: new CollectionViewSet('RevisionOriginalContents', {}),
   Revisions: RevisionsViews,
   RSSFeeds: RSSFeedsViews,
+  SandboxBaselineSnapshots: SandboxBaselineSnapshotsViews,
   Sequences: SequencesViews,
   Sessions: new CollectionViewSet('Sessions', {}),
   SideCommentCaches: new CollectionViewSet('SideCommentCaches', {}),

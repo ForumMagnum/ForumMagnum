@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import { getSiteUrl } from '../../lib/vulcan-lib/utils';
 import classNames from 'classnames';
 import React, { FC, ReactNode, useCallback, useState } from 'react';
@@ -26,6 +27,7 @@ import DoneIcon from '@/lib/vendor/@material-ui/icons/src/Done';
 import DebateIcon from '@/lib/vendor/@material-ui/icons/src/Forum';
 import ForumIcon from '@/components/common/ForumIcon';
 import { GiftIcon } from '../icons/giftIcon';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('NotificationsPageItem', (theme: ThemeType) => ({
   root: {
@@ -106,7 +108,7 @@ const styles = defineStyles('NotificationsPageItem', (theme: ThemeType) => ({
     whiteSpace: "nowrap",
   },
   preview: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none",
     },
   },
@@ -143,6 +145,7 @@ function getPageNotificationIcon(notificationName: string) {
     case 'newReplyToYou': return <CommentsIcon style={iconStyle}/>;
     case 'newUser': return <ForumIcon icon="Bell" style={iconStyle} />;
     case 'newMessage': return <MailIcon style={iconStyle}/>;
+    case 'newMessageReaction': return <MailIcon style={iconStyle}/>;
     case 'wrapped': return <GiftIcon style={flatIconStyle}/>;
     case 'emailVerificationRequired': return <ForumIcon icon="Bell" style={iconStyle} />;
     case 'postSharedWithUser': return <ForumIcon icon="Bell" style={iconStyle} />;
@@ -158,6 +161,7 @@ function getPageNotificationIcon(notificationName: string) {
     case 'coauthorRequestNotification': return <GroupAddIcon style={iconStyle} />;
     case 'coauthorAcceptNotification': return <DoneIcon style={iconStyle} />;
     case 'newMention': return <CommentsIcon style={iconStyle}/>;
+    case 'aiDigestReady': return <ForumIcon icon="Sparkles" style={iconStyle} />;
     default: return null;
   }
 }
@@ -194,6 +198,7 @@ const NotificationsPageItem = ({notification, lastNotificationsCheck}: {
   notification: NotificationsList,
   lastNotificationsCheck: string,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const [clicked, setClicked] = useState(false);
   const { captureEvent } = useTracking();
@@ -320,7 +325,7 @@ const NotificationsPageItem = ({notification, lastNotificationsCheck}: {
             setClicked(true);
 
             const UrlClass = getUrlClass();
-            const url = new UrlClass(notificationLink, getSiteUrl());
+            const url = new UrlClass(notificationLink, getSiteUrl(forumType));
             const hash = url.hash;
             if (hash) {
               const element = document.getElementById(hash.substring(1));

@@ -8,10 +8,12 @@ import classNames from "classnames";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import LWTooltip from "@/components/common/LWTooltip";
 import { ExpandedDate } from "@/components/common/FormatDate";
+import { useTimezone } from "@/components/common/withTimezone";
+import { useCurrentTime } from "@/lib/utils/TimeProvider";
 import { Link } from "@/lib/reactRouterWrapper";
 import { profileStyles } from "./profileStyles";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
-import { cleanPostPreviewText, cssUrl, DEFAULT_PREVIEWS, formatReadableDate, getDefaultPreview, PostWithPreview } from "./userProfilePageUtil";
+import { cleanPostPreviewText, cssUrl, DEFAULT_PREVIEWS, formatReadableDate, getDefaultPreview } from "./userProfilePageUtil";
 import times from "lodash/times";
 import { seededShuffle } from "@/lib/random";
 
@@ -398,7 +400,7 @@ export function UserProfileTopPostsSectionQuery({user}: {user: UsersProfile}) {
       selector: hasPinnedPosts
         ? { default: { exactPostIds: pinnedPostIds } }
         : (userId
-          ? { userPosts: { userId, sortedBy: "top", excludeEvents: true, authorIsUnreviewed: null } }
+          ? { userPosts: { userId, sortedBy: "top", excludeEvents: true, authorIsUnreviewed: null, filter: "notRejected" } }
           : undefined
         ),
       limit: TOP_POSTS_LIMIT,
@@ -409,9 +411,10 @@ export function UserProfileTopPostsSectionQuery({user}: {user: UsersProfile}) {
 
   // When using pinned posts, reorder results to match the pinned order.
   const postResults = data?.posts?.results ?? [];
+  const visiblePostResults = postResults.filter(post => !post.rejected);
   const topPosts = hasPinnedPosts
-    ? filterNonnull(pinnedPostIds.map(id => postResults.find(p => p._id === id)))
-    : postResults;
+    ? filterNonnull(pinnedPostIds.map(id => visiblePostResults.find(p => p._id === id)))
+    : visiblePostResults;
 
   return <UserProfileTopPostsSectionInner user={user} topPosts={topPosts} />
 }
@@ -458,6 +461,8 @@ function TopPostBigArticle({post, topPostDefaultImages}: {
   topPostDefaultImages: string[]
 }) {
   const classes = useStyles(userProfileTopPostsSectionUnsharedStyles);
+  const { timezone } = useTimezone();
+  const now = useCurrentTime();
   if (post) {
     return <Link
       to={postGetPageUrl(post)}
@@ -475,7 +480,7 @@ function TopPostBigArticle({post, topPostDefaultImages}: {
             <span className={classes.karmaScore}>{post.baseScore ?? 0}</span>
           </LWTooltip>
           <LWTooltip title={<ExpandedDate date={post.postedAt!} />}>
-            <span className={classes.postDate}>{formatReadableDate(post.postedAt!)}</span>
+            <span className={classes.postDate}>{formatReadableDate(post.postedAt!, timezone, now)}</span>
           </LWTooltip>
         </div>
       </div>
@@ -505,6 +510,8 @@ function TopPostSmallArticle({post, topPostDefaultImages, idx}: {
 }) {
   const sharedClasses = useStyles(profileStyles);
   const classes = useStyles(userProfileTopPostsSectionUnsharedStyles);
+  const { timezone } = useTimezone();
+  const now = useCurrentTime();
 
   if (post) {
     const imageBackground = getPostBackgroundImage(post, topPostDefaultImages, idx + 1);
@@ -526,7 +533,7 @@ function TopPostSmallArticle({post, topPostDefaultImages, idx}: {
               <span className={classes.smallKarma}>{post.baseScore ?? 0}</span>
             </LWTooltip>
             <LWTooltip title={<ExpandedDate date={post.postedAt!} />}>
-              <span className={classes.smallDate}>{formatReadableDate(post.postedAt!)}</span>
+              <span className={classes.smallDate}>{formatReadableDate(post.postedAt!, timezone, now)}</span>
             </LWTooltip>
           </div>
         </div>

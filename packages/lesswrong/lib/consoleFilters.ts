@@ -16,6 +16,15 @@ export const wrapConsoleLogFunctions = (wrapper: (originalFn: any, ...message: a
   }
 }
 
+// Node 25+ has a `localStorage` global that prints an ExperimentalWarning the first time it's read, which lib0 (a
+// Yjs dependency) does on import. This removes it from jest's node-environment tests, which leaves them with the
+// same globals as on Node 24. (In jsdom-environment tests, `localStorage` is jsdom's and has to stay.)
+export const removeNodeLocalStorageGlobal = () => {
+  if (typeof window === "undefined") {
+    Reflect.deleteProperty(globalThis, "localStorage");
+  }
+}
+
 export const filterConsoleLogSpam = () => {
   // Suppress this deprecation warning because MaterialUI is on an old version that 
   // produces a separate warning for every unit test.

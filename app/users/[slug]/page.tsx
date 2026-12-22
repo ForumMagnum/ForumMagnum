@@ -8,7 +8,7 @@ export const generateMetadata = generateUserPageMetadata;
 
 assertRouteAttributes("/users/[slug]", {
   whiteBackground: false,
-  hasLinkPreview: false,
+  hasLinkPreview: true,
   hasPingbacks: true,
   hasLeftNavigationColumn: false,
   hasMarkdownVersion: true,
@@ -18,7 +18,7 @@ export default async function Page({ params }: {
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params;
-  return <RouteRoot>
+  return <RouteRoot delayedStatusCode>
     <UsersSingle slug={slug}/>
   </RouteRoot>;
 }

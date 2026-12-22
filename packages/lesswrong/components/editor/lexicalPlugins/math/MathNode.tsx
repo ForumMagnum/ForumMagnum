@@ -193,7 +193,10 @@ function convertMathElement(domNode: HTMLElement): DOMConversionOutput | null {
     const ariaLabel = mjxElement.getAttribute('aria-label') || 
                       mjxElement.querySelector('[aria-label]')?.getAttribute('aria-label');
     if (ariaLabel) {
-      const isDisplay = domNode.classList.contains('MJXc-display') || 
+      // MathJax 3 marks a display equation with an attribute on its container;
+      // MathJax 2 (in older stored HTML) with a class on its .mjx-chtml element.
+      const isDisplay = mjxElement.getAttribute('display') === 'true' ||
+                        mjxElement.classList.contains('MJXc-display') ||
                         domNode.tagName === 'DIV';
       return { node: $createMathNode(ariaLabel, !isDisplay) };
     }

@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { ChangeEvent, useState } from "react";
 import { frontpageDaysAgoCutoffSetting } from '@/lib/instanceSettings';
 import { PostsPageContext } from "../posts/PostsPage/PostsPageContext";
@@ -29,6 +30,7 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListWithVotesMultiQuery = gql(`
   query multiPostRecommendationsSamplePageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -43,7 +45,7 @@ const PostsListWithVotesMultiQuery = gql(`
 
 const styles = defineStyles("RecommendationsSamplePage", (theme: ThemeType) => ({
   root: {
-    [theme.breakpoints.down("sm")]: {
+    [breakpoints.down("sm")]: {
       paddingTop: 30
     }
   },
@@ -97,6 +99,7 @@ const featureInputToFeatures = (
 }
 
 const RecommendationsSamplePage = () => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const now = useCurrentTime();
@@ -120,7 +123,7 @@ const RecommendationsSamplePage = () => {
       selector: {
         magic: {
           after: moment(now).subtract(
-            frontpageDaysAgoCutoffSetting.get() * 24,
+            frontpageDaysAgoCutoffSetting.get(forumType) * 24,
             "hours",
           ).startOf("hour").toISOString(),
           forum: true,

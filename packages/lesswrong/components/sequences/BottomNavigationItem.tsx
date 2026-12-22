@@ -1,6 +1,7 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import classnames from 'classnames';
-import { legacyBreakpoints } from '../../lib/utils/theme';
+import { breakpoints } from '@/lib/breakpoints';
 import { postGetCommentCount, postGetPageUrl } from '../../lib/collections/posts/helpers';
 import { useUpdateContinueReading } from './useUpdateContinueReading';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -12,7 +13,7 @@ const styles = defineStyles('BottomNavigationItem', (theme: ThemeType) => ({
   root: {
     paddingTop: 28,
     
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       width: "100%",
     },
     
@@ -42,7 +43,7 @@ const styles = defineStyles('BottomNavigationItem', (theme: ThemeType) => ({
   previous: {
     textAlign: "right",
 
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       textAlign: "left",
     }
   },
@@ -67,10 +68,11 @@ const BottomNavigationItem = ({direction, post, sequence}: {
   post: NonNullable<PostSequenceNavigation['nextPost']> | NonNullable<PostSequenceNavigation['prevPost']>,
   sequence: HasIdType|null,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const updateContinueReading = useUpdateContinueReading(post._id, sequence?._id);
-  const commentCount = postGetCommentCount(post) || "No"
-  const url = postGetPageUrl(post, false, sequence?._id);
+  const commentCount = postGetCommentCount(post, forumType) || "No"
+  const url = postGetPageUrl(post, sequence?._id);
   
   return (
     <span>

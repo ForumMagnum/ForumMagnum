@@ -5,6 +5,7 @@ import { Link } from '../../lib/reactRouterWrapper';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const PROFILE_IMG_DIAMETER = 36
 export const PROFILE_IMG_DIAMETER_MOBILE = 26
@@ -14,7 +15,7 @@ const styles = defineStyles('ProfilePhoto', (theme: ThemeType) => ({
     height: PROFILE_IMG_DIAMETER,
     width: PROFILE_IMG_DIAMETER,
     borderRadius: '50%',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       height: PROFILE_IMG_DIAMETER_MOBILE,
       width: PROFILE_IMG_DIAMETER_MOBILE
     }
@@ -22,7 +23,7 @@ const styles = defineStyles('ProfilePhoto', (theme: ThemeType) => ({
   emptyProfileImg: {
     color: theme.palette.grey[400],
     fontSize: PROFILE_IMG_DIAMETER,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: PROFILE_IMG_DIAMETER_MOBILE,
     }
   },
@@ -36,7 +37,7 @@ const styles = defineStyles('ProfilePhoto', (theme: ThemeType) => ({
     fontSize: PROFILE_IMG_DIAMETER/2,
     textTransform: 'uppercase',
     overflow: 'hidden',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       fontSize: PROFILE_IMG_DIAMETER_MOBILE/2,
     }
   },
@@ -63,14 +64,13 @@ const getUserInitials = (displayName: string) => {
  * where we didn't like how the layout looked with that empty space.
  * So this component includes a couple fallbacks in case the user has no photo.
  */
-const ProfilePhoto = ({user, noLink=false, from, className}: {
+const ProfilePhoto = ({user, noLink=false, className}: {
   user: {
     slug: string,
     profileImageId: string | null,
     displayName?: string
   }|null,
   noLink?: boolean,
-  from?: string,
   className?: string,
 }) => {
   const classes = useStyles(styles);
@@ -105,7 +105,7 @@ const ProfilePhoto = ({user, noLink=false, from, className}: {
   
   return noLink ? <div className={className}>
     {imgNode}
-  </div> : <Link to={`/users/${user.slug}${from ? `?from=${from}` : ''}`} className={className}>
+  </div> : <Link to={`/users/${user.slug}`} className={className}>
     {imgNode}
   </Link>
 }

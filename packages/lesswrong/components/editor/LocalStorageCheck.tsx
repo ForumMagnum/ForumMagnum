@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { SerializedEditorContents, deserializeEditorContents, EditorContents, getEditorsForUser } from './Editor';
+import React, { useState } from 'react';
+import { EditorContents, getEditorsForUser } from './Editor';
 import { useCurrentUser } from '../common/withUser';
 import { htmlToTextDefault } from '@/lib/htmlToText';
+import { isEmptyEditorMarkup } from '@/lib/editor/utils';
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useEffectOnce } from '../hooks/useEffectOnce';
@@ -54,7 +55,7 @@ const styles = defineStyles("LocalStorageCheck", (theme: ThemeType) => ({
 }));
 
 type RestorableState = {
-  savedDocument: SerializedEditorContents,
+  savedDocument: EditorContents,
 }
 const restorableStateHasMetadata = (savedState: any) => {
   return typeof savedState === "object"
@@ -63,14 +64,18 @@ type GetLocalStorageHandlers = (editorType?: string) => any;
 
 const getRestorableState = (currentUser: UsersCurrent|null, getLocalStorageHandlers: GetLocalStorageHandlers): RestorableState|null => {
   const editors = getEditorsForUser(currentUser)
-  
+
   for (const editorType of editors) {
     const savedState = getLocalStorageHandlers(editorType).get();
     if (savedState) {
       if (restorableStateHasMetadata(savedState)) {
-        return {
-          savedDocument: savedState,
+        // Skip corrupt saved states that are missing an editor type
+        if (savedState.type) {
+          return {
+            savedDocument: savedState,
+          }
         }
+        continue;
       }
       return {
         savedDocument: {type: editorType, value: savedState}
@@ -80,7 +85,20 @@ const getRestorableState = (currentUser: UsersCurrent|null, getLocalStorageHandl
   return null;
 };
 
+const isSameContents = (a: EditorContents, b: EditorContents) => a.type === b.type && a.value === b.value;
+
+/**
+ * Whether a backup has nothing in it to restore. Only the markup of an emptied
+ * editor counts as nothing, so that content without text, such as an embedded
+ * video or a poll, is still offered.
+ */
+const hasNothingToRestore = (contents: EditorContents) => {
+  return typeof contents.value !== 'string' || isEmptyEditorMarkup(contents.value);
+};
+
 type LocalStorageCheckProps = {
+  /** What the editor opened with, e.g. the saved contents. */
+  currentContents: EditorContents,
   getLocalStorageHandlers: GetLocalStorageHandlers,
   onRestore: (newState: EditorContents) => void,
   getNewPostLocalStorageHandlers: GetLocalStorageHandlers,
@@ -88,12 +106,15 @@ type LocalStorageCheckProps = {
 }
 
 const LocalStorageCheck = (props: LocalStorageCheckProps) => {
-  const {getLocalStorageHandlers, getNewPostLocalStorageHandlers} = props;
+  const {currentContents, getLocalStorageHandlers, getNewPostLocalStorageHandlers} = props;
   const [restorableState, setRestorableState] = useState<{restorableState: RestorableState|null, newPostRestorableState: RestorableState|null} | null>(null);
   const currentUser = useCurrentUser();
   
   useEffectOnce(() => {
-    const restorableState = getRestorableState(currentUser, getLocalStorageHandlers);
+    const backup = getRestorableState(currentUser, getLocalStorageHandlers);
+    // A backup identical to what the editor already has (e.g. of text that
+    // was then saved), or of an emptied editor, has nothing to restore.
+    const restorableState = backup && !isSameContents(backup.savedDocument, currentContents) && !hasNothingToRestore(backup.savedDocument) ? backup : null;
     const newPostRestorableState = getRestorableState(currentUser, getNewPostLocalStorageHandlers);
     if (restorableState || newPostRestorableState) {
       setRestorableState({
@@ -116,26 +137,24 @@ const LocalStorageCheck = (props: LocalStorageCheckProps) => {
 }
 
 const LocalStorageCheckVisible = (props: LocalStorageCheckProps & {
-  restorableDocument: SerializedEditorContents|null
-  newPostRestorableDocument: SerializedEditorContents|null
+  restorableDocument: EditorContents|null
+  newPostRestorableDocument: EditorContents|null
   clearRestorableState: () => void
 }) => {
   const {onRestore, onRestoreNewPostLegacy, restorableDocument, newPostRestorableDocument, clearRestorableState} = props;
   const classes = useStyles(styles);
 
-  const displayedRestore = restorableDocument ? htmlToTextDefault(deserializeEditorContents(restorableDocument)?.value ?? '') : null;
-  const legacyRestored = newPostRestorableDocument ? htmlToTextDefault(deserializeEditorContents(newPostRestorableDocument)?.value ?? '') : null;
+  const displayedRestore = restorableDocument ? htmlToTextDefault(restorableDocument.value ?? '') : null;
+  const legacyRestored = newPostRestorableDocument ? htmlToTextDefault(newPostRestorableDocument.value ?? '') : null;
 
   return <div className={classes.root}>
     <div>
       <a className={classes.restoreLink} onClick={() => {
         clearRestorableState();
-        const restored = restorableDocument ? deserializeEditorContents(restorableDocument) : null;
-        const legacyRestored = newPostRestorableDocument ? deserializeEditorContents(newPostRestorableDocument) : null;
-        if (restored) {
-          onRestore(restored);
-        } else if (legacyRestored) {
-          onRestoreNewPostLegacy(legacyRestored);
+        if (restorableDocument) {
+          onRestore(restorableDocument);
+        } else if (newPostRestorableDocument) {
+          onRestoreNewPostLegacy(newPostRestorableDocument);
         } else {
           // eslint-disable-next-line no-console
           console.error("Error restoring from localStorage");

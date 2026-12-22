@@ -1,7 +1,9 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { getSiteUrl } from '../../lib/vulcan-lib/utils';
-import { classifyLink, useLocation } from '../../lib/routeUtil';
+import { useLocation } from '../../lib/routeUtil';
+import { classifyLink } from '@/lib/classifyLink';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import withErrorBoundary from '../common/withErrorBoundary';
 import { locationHashIsFootnote, locationHashIsFootnoteBackreference } from '../contents/CollapsedFootnotes';
@@ -39,6 +41,7 @@ const HoverPreviewLink = ({ href, id, rel, noPrefetch, contentStyleType, classNa
   className?: string,
   children: React.ReactNode,
 }) => {
+  const { forumType } = useForumType();
   const URLClass = getUrlClass()
   const location = useLocation();
   href = href ? href.trim() : href;
@@ -69,7 +72,7 @@ const HoverPreviewLink = ({ href, id, rel, noPrefetch, contentStyleType, classNa
   }
 
   try {
-    const currentURL = new URLClass(location.url, getSiteUrl());
+    const currentURL = new URLClass(location.url, getSiteUrl(forumType));
     const linkTargetAbsolute = new URLClass(href, currentURL);
 
     const onsiteUrl = linkTargetAbsolute.pathname + linkTargetAbsolute.search + linkTargetAbsolute.hash;

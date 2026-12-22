@@ -4,7 +4,7 @@ import { BaseVoteArrowIconProps } from './VoteArrowIcon';
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { getVoteButtonColor, voteButtonSharedStyles } from './VoteButton';
-import { strongVoteDelay } from './constants';
+import { agreementButtonSize } from './constants';
 
 const styles = defineStyles("VoteAgreementIcon", (theme: ThemeType) => ({
   root: {
@@ -73,8 +73,8 @@ const styles = defineStyles("VoteAgreementIcon", (theme: ThemeType) => ({
   },
   iconsContainer: {
     position: 'relative',
-    width: 18,
-    height: 18,
+    width: agreementButtonSize,
+    height: agreementButtonSize,
   },
   disabled: {
     cursor: 'not-allowed',

@@ -2,7 +2,6 @@ import { Comments } from '../../server/collections/comments/collection';
 import { Revisions } from '../../server/collections/revisions/collection';
 import { Tags } from '../../server/collections/tags/collection';
 import { TagRels } from '../../server/collections/tagRels/collection';
-import { Posts } from '../../server/collections/posts/collection';
 import { accessFilterMultiple, accessFilterSingle } from '../../lib/utils/schemaUtils';
 import moment from 'moment';
 import sumBy from 'lodash/sumBy';
@@ -96,7 +95,7 @@ interface TagUpdates {
   documentDeletions: CategorizedDeletionEvent[];
 }
 
-function getRootCommentsInTimeBlockSelector(before: Date, after: Date, context: ResolverContext): MongoSelector<DbComment> {
+function getRootCommentsInTimeBlockSelector(before: Date, after: Date, context: ResolverContext): Promise<MongoSelector<DbComment>> {
   return mergeWithDefaultViewSelector(CommentsViews, {
     deleted: false,
     postedAt: {$lt: before, $gt: after},
@@ -478,7 +477,7 @@ export const tagResolversGraphQLMutations = {
         description: {
           ...pick(latestLensRevision, [
             "html", "version", "userId", "editedAt", "wordCount",
-            "originalContents", "commitMessage", "googleDocMetadata", "updateType"
+            "commitMessage", "googleDocMetadata", "updateType"
           ])
         }
       }},
@@ -550,7 +549,7 @@ export const tagResolversGraphQLQueries = {
       return [];
     }
     
-    const rootCommentsSelector = getRootCommentsInTimeBlockSelector(before, after, context);
+    const rootCommentsSelector = await getRootCommentsInTimeBlockSelector(before, after, context);
 
     // Get
     // - revisions to tags, lenses, and summaries in the given time interval
@@ -715,9 +714,9 @@ function sortTagsByIdOrder(tags: DbTag[], orderIds: string[]): DbTag[] {
   return filterNonnull(orderIds.map(id => tagsByIdMap[id]));
 }
 
-// Exported to allow running from "yarn repl"
+// Exported to allow running from "npm run repl"
 export const recomputeDenormalizedContentsFor = async (tagSlug: string) => {
-  const context = createAdminContext();
+  const context = createAdminContext({ forumType: "LessWrong" });
   const tag = await Tags.findOne({slug: tagSlug});
   if (!tag) throw new Error(`No such tag: ${tagSlug}`);
   const latestRev = await getLatestRev(tag._id, "description", context);
@@ -728,16 +727,16 @@ export const recomputeDenormalizedContentsFor = async (tagSlug: string) => {
       description: {
         ...pick(latestRev, [
           "html", "version", "userId", "editedAt", "wordCount",
-          "originalContents", "commitMessage", "googleDocMetadata", "updateType"
+          "commitMessage", "googleDocMetadata", "updateType"
         ])
       }
     }},
   );
 }
 
-// Exported to allow running from "yarn repl"
+// Exported to allow running from "npm run repl"
 export const recomputeDenormalizedContributorsAndAttributionsOn = async (tagSlug: string) => {
-  const resolverContext = createAdminContext();
+  const resolverContext = createAdminContext({ forumType: "LessWrong" });
   const { Tags } = resolverContext;
 
   const tag = await Tags.findOne({slug: tagSlug});

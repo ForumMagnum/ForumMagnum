@@ -1,10 +1,10 @@
 import { documentIsNotDeleted, userOwns } from '../vulcan-users/permissions';
-import { getOriginalContents } from '../collections/revisions/helpers';
 import { accessFilterMultiple } from '../utils/schemaUtils';
 import { getWithLoader } from '../loaders';
 import type { MakeEditableOptions } from './makeEditableOptions';
 import { getCollectionAccessFilter } from '@/server/permissions/accessFilters';
 import { getDefaultEditorPlaceholder } from './defaultEditorPlaceholder';
+import type { RevisionOriginalContentsData } from '../collections/revisions/revisionSchemaTypes';
 
 const defaultOptions: MakeEditableOptions<CollectionNameString> = {
   // Determines whether to use the comment editor configuration (e.g. Toolbars)
@@ -100,6 +100,16 @@ export function getNormalizedEditableSqlResolver<N extends CollectionNameString>
   }
 }
 
+/**
+ * Denormalized editable fields written before `RevisionOriginalContents` also
+ * have a copy of the revision's original contents. The
+ * `dropOriginalContentsFromRevs` migration removes it, except from documents
+ * that have no stored revision to load the contents from instead.
+ */
+interface LegacyEditableFieldContents extends EditableFieldContents {
+  originalContents?: RevisionOriginalContentsData | null
+}
+
 export function getDenormalizedEditableResolver<N extends CollectionNameString>(collectionName: N, fieldName: string) {
   return async function denormalizedEditableResolver(
     doc: ObjectsByCollectionName[N],
@@ -134,42 +144,58 @@ export function getDenormalizedEditableResolver<N extends CollectionNameString>(
     }
 
     const typedFieldName = fieldName as keyof ObjectsByCollectionName[N];
-    const docField = doc[typedFieldName] as EditableFieldContents;
+    const docField = doc[typedFieldName] as LegacyEditableFieldContents;
     if (!docField) {
       return null;
     }
+    const { originalContents: legacyDenormalizedOriginalContents, ...docFieldContents } = docField;
+
+    const latestRevFieldName = `${fieldName}_latest` as keyof ObjectsByCollectionName[N];
+    const latestRevId = doc[latestRevFieldName] as string | null | undefined;
 
     const result = {
-      ...docField,
+      ...docFieldContents,
       // we're specifying these fields manually because docField doesn't have
       // them, or because we need to control the permissions on them.
       // The reason we need to return documentId and collectionName is because
       // this entire result gets recursively resolved by revision field
       // resolvers, and those resolvers depend on these fields existing.
+      // This isn't the real revision's _id, because then Apollo would cache
+      // this partial (and possibly out-of-sync) copy under the same key as the
+      // real revision, overwriting its fields
       _id: `${doc._id}_${fieldName}`, //HACK
+      // Lets revision field resolvers load the stored revision this is a copy
+      // of (see `getStoredOriginalContentsForRevision`)
+      denormalizedFromRevisionId: latestRevId ?? null,
+      legacyDenormalizedOriginalContents: legacyDenormalizedOriginalContents ?? null,
       documentId: doc._id,
       collectionName,
       editedAt: new Date(docField?.editedAt ?? Date.now()),
-      originalContents: await getOriginalContents(
-        context.currentUser,
-        doc,
-        docField.originalContents,
-        context,
-      ),
-    } as DbRevision;
+      fieldName,
+    };
     // HACK: Pretend that this denormalized field is a DbRevision (even though
-    // it's missing an _id and some other fields)
-    return result
+    // it's missing some fields)
+    return result as Omit<DbRevision,
+      "baseScore"|"extendedScore"|"voteCount"|"afBaseScore"|"afExtendedScore"
+      |"afVoteCount"|"autosaveTimeoutStart"|"skipAttributions"|"changeMetrics"
+      |"score"|"createdAt"|"legacyData"|"schemaVersion"|"draft"|"updateType"
+      |"originalContentsId"
+    > as DbRevision;
   }
 }
+
+const DEFAULT_REVISIONS_RESOLVER_LIMIT = 5;
 
 export function getRevisionsResolver(fieldName: string) {
   return async function revisionsResolver<N extends CollectionNameString>(
     post: ObjectsByCollectionName[N],
-    args: {limit: number},
+    args: {limit?: number},
     context: ResolverContext,
   ) {
-    const { limit } = args;
+    // The GraphQL schema gives `limit` a default, but that default isn't applied
+    // when this resolver is run outside of GraphQL (eg by `fetchFragment`).
+    // Never fall back to loading every revision: they can be very large.
+    const limit = args.limit ?? DEFAULT_REVISIONS_RESOLVER_LIMIT;
     const { currentUser, Revisions } = context;
 
     // getWithLoader is used here to fix a performance bug for a particularly nasty bot which resolves `revisions` for thousands of comments.

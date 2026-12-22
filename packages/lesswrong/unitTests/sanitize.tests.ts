@@ -1,4 +1,4 @@
-import { sanitize } from '../lib/utils/sanitize';
+import { sanitize, sanitizeAllowedTags } from '../lib/utils/sanitize';
 
 describe('sanitize iframe handling', () => {
   // ── srcdoc widget iframes ──────────────────────────────────────────
@@ -187,5 +187,62 @@ describe('sanitize ordered list numbering', () => {
     const result = sanitize(input);
     // The last li should retain value="4" so the browser numbers it correctly
     expect(result).toContain('<li value="4">Item 4</li>');
+  });
+});
+
+describe('sanitize text span whitespace', () => {
+  it('preserves white-space: pre-wrap on spans', () => {
+    const input = '<p><span style="white-space: pre-wrap;">Quiz show:  Can it?</span></p>';
+    const result = sanitize(input);
+    expect(result).toContain('white-space:pre-wrap');
+    expect(result).toContain('Quiz show:  Can it?');
+  });
+
+  it('strips other white-space values from spans', () => {
+    const input = '<p><span style="white-space: pre;">a  b</span></p>';
+    const result = sanitize(input);
+    expect(result).not.toContain('white-space');
+  });
+});
+
+describe('sanitize inline styles', () => {
+  it('drops styles on tags with no allowed styles', () => {
+    const result = sanitize('<audio controls src="https://example.com/a.mp3" style="position:fixed;inset:0;z-index:99999"></audio>');
+    expect(result).not.toContain('style');
+  });
+
+  it('filters styles on table rows', () => {
+    const result = sanitize('<table><tbody style="position:fixed;border:1px solid red"><tr style="background:url(https://example.com/x.png);text-align:left"><td>a</td></tr></tbody></table>');
+    expect(result).toContain('<tbody style="border:1px solid red">');
+    expect(result).toContain('<tr style="text-align:left">');
+  });
+});
+
+describe('sanitize MathJax output', () => {
+  it('keeps the attributes and styles that rendered equations use', () => {
+    const input = '<mjx-container class="MathJax" jax="CHTML" display="true" role="math" aria-label="x" style="font-size: 104.1%;"><mjx-math class=" MJX-TEX"><mjx-mo class="mjx-n" space="4" style="vertical-align: -0.15em;"><mjx-c class="mjx-c1D465 TEX-I"></mjx-c></mjx-mo></mjx-math></mjx-container>';
+    expect(sanitize(input)).toBe('<mjx-container class="MathJax" jax="CHTML" display="true" role="math" aria-label="x" style="font-size:104.1%"><mjx-math class="MJX-TEX"><mjx-mo class="mjx-n" space="4" style="vertical-align:-0.15em"><mjx-c class="mjx-c1D465 TEX-I"></mjx-c></mjx-mo></mjx-math></mjx-container>');
+  });
+
+  it('strips what TeX like \\color and \\href can inject', () => {
+    const input = '<mjx-container class="MathJax"><mjx-math><a href="javascript:alert(1)"><mjx-mstyle style="color: red;position:fixed;top:0" onclick="alert(1)" id="currentUser" class="spoilers mjx-n"></mjx-mstyle></a></mjx-math></mjx-container>';
+    expect(sanitize(input)).toBe('<mjx-container class="MathJax"><mjx-math><a><mjx-mstyle style="color:red;top:0" class="mjx-n"></mjx-mstyle></a></mjx-math></mjx-container>');
+  });
+});
+
+describe('sanitize Tailwind classes', () => {
+  it('removes utilities from the tags that accept any class, keeping other classes', () => {
+    const result = sanitize('<a class="fixed inset-0 md:block -mt-1 [position:fixed] tw-size-full custom-link" href="https://example.com">x</a><figure class="fixed table image"></figure><section class="footnotes hidden"></section>');
+    expect(result).toBe('<a class="custom-link" href="https://example.com">x</a><figure class="table image"></figure><section class="footnotes"></section>');
+  });
+
+  it('keeps allowlisted classes that are named like utilities', () => {
+    const input = '<table><tbody><tr><td class="table-cell">x</td></tr></tbody></table>';
+    expect(sanitize(input)).toBe(input);
+  });
+
+  it('has no tag that lets a utility through', () => {
+    const tagsLettingUtilitiesThrough = sanitizeAllowedTags.filter(tag => sanitize(`<${tag} class="fixed">x</${tag}>`).includes("fixed"));
+    expect(tagsLettingUtilitiesThrough).toEqual([]);
   });
 });

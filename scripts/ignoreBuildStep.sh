@@ -14,9 +14,9 @@ fi
 
 # Check if this is a pull request deployment
 if [ -z "$VERCEL_GIT_PULL_REQUEST_ID" ]; then
-  # Check if branch name contains "preview" or "cursor/"
-  if [[ "$VERCEL_GIT_COMMIT_REF" == *"preview"* ]] || [[ "$VERCEL_GIT_COMMIT_REF" == *"cursor/"* ]]; then
-    echo "✓ Branch name contains 'preview' or 'cursor/' - Build will proceed"
+  # Check if branch name contains "preview" or "cursor/", or starts with "bugbot-"
+  if [[ "$VERCEL_GIT_COMMIT_REF" == *"preview"* ]] || [[ "$VERCEL_GIT_COMMIT_REF" == *"cursor/"* ]] || [[ "$VERCEL_GIT_COMMIT_REF" == "bugbot-"* ]]; then
+    echo "✓ Branch name contains 'preview' or 'cursor/', or starts with 'bugbot-' - Build will proceed"
     echo "✓ Branch: $VERCEL_GIT_COMMIT_REF"
     exit 1
   fi
@@ -77,15 +77,17 @@ try {
 # Parse the result
 if [[ "$PARSE_RESULT" == ERROR:* ]]; then
   ERROR_MSG="${PARSE_RESULT#ERROR:}"
-  echo "❌ Error: $ERROR_MSG"
-  exit 0
+  echo "⚠️  Error looking up PR target branch: $ERROR_MSG"
+  echo "✅ Could not verify PR target branch - Build will proceed"
+  exit 1
 fi
 
 BASE_BRANCH="${PARSE_RESULT#SUCCESS:}"
 
 if [ -z "$BASE_BRANCH" ]; then
-  echo "❌ Error: Could not determine target branch from API response"
-  exit 0
+  echo "⚠️  Could not determine target branch from API response"
+  echo "✅ Could not verify PR target branch - Build will proceed"
+  exit 1
 fi
 
 echo "✓ PR target branch: $BASE_BRANCH"

@@ -6,6 +6,7 @@ import PostsRevisionSelector from "./PostsRevisionSelector";
 import LWTooltip from "../../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PostsPageDate", (theme: ThemeType) => ({
   date: {
@@ -14,7 +15,7 @@ const styles = defineStyles("PostsPageDate", (theme: ThemeType) => ({
     cursor: 'default'
   },
   mobileDate: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display:"none"
     }
   }

@@ -2,7 +2,6 @@ import { randomId } from "@/lib/random";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { NextRequest, NextResponse } from "next/server";
 import {
-  $getRoot,
   $createParagraphNode,
   type LexicalEditor,
   type LexicalNode,
@@ -12,7 +11,8 @@ import { $createLLMContentBlockContentNode } from "@/components/editor/lexicalPl
 import { $createLLMContentBlockHeaderNode } from "@/components/editor/lexicalPlugins/llmContentOutput/LLMContentBlockHeaderNode";
 import { waitForProviderFlush, withMainDocEditorSession, authorizeAgentDraftAccess } from "../editorAgentUtil";
 
-import { $markdownToNodes, resolveInsertionIndex } from "../insertBlock/route";
+import { $findWidgetInsertionProblem, $postMarkdownToNodes, $resolveInsertionPoint, type MarkdownConversion } from "../insertBlock/route";
+import { $appendImportedFootnotes, splitImportedFootnotes } from "../importFootnotes";
 import { insertLLMBlockToolSchema, type InsertLocation } from "../toolSchemas";
 import { captureException } from "@/lib/sentryWrapper";
 import { captureAgentApiEvent, captureAgentApiFailure } from "../captureAgentAnalytics";
@@ -24,8 +24,8 @@ interface InsertLLMBlockResult {
 }
 
 /**
- * Build a complete LLM content block node tree from markdown content.
- * Must be called inside an editor.update() callback.
+ * Build a complete LLM content block node tree around content nodes
+ * converted from markdown. Must be called inside an editor.update() callback.
  *
  * Structure:
  *   LLMContentBlockNode (container, shadow root, holds modelName)
@@ -33,16 +33,11 @@ interface InsertLLMBlockResult {
  *     LLMContentBlockContentNode (shadow root, holds editable content)
  *       ...content nodes from markdown...
  */
-function $createLLMContentBlockFromMarkdown(
-  editor: LexicalEditor,
-  modelName: string,
-  markdown: string,
-): LexicalNode {
+function $createLLMContentBlock(modelName: string, contentChildren: LexicalNode[]): LexicalNode {
   const containerNode = $createLLMContentBlockNode(modelName);
   const headerNode = $createLLMContentBlockHeaderNode();
   const contentNode = $createLLMContentBlockContentNode();
 
-  const contentChildren = $markdownToNodes(editor, markdown);
   if (contentChildren.length === 0) {
     contentNode.append($createParagraphNode());
   } else {
@@ -56,26 +51,35 @@ function $createLLMContentBlockFromMarkdown(
   return containerNode;
 }
 
-function $insertLLMBlockInEditor({
+export function $insertLLMBlockInEditor({
   editor,
   modelName,
   location,
   markdown,
+  markdownToNodes,
 }: {
   editor: LexicalEditor
   modelName: string
   location: InsertLocation
   markdown: string
+  markdownToNodes: (editor: LexicalEditor, markdown: string) => MarkdownConversion
 }): InsertLLMBlockResult {
-  const blockNode = $createLLMContentBlockFromMarkdown(editor, modelName, markdown);
+  const { nodes, error } = markdownToNodes(editor, markdown);
+  const { contentNodes: contentChildren, footnoteSections } = splitImportedFootnotes(nodes);
+  const conversionProblem = error ?? $findWidgetInsertionProblem(contentChildren, "edit");
+  if (conversionProblem) {
+    return { inserted: false, note: conversionProblem };
+  }
+  const blockNode = $createLLMContentBlock(modelName, contentChildren);
 
-  const root = $getRoot();
-  const insertionIndex = resolveInsertionIndex(location, root.getChildren());
-  if (insertionIndex === null) {
-    return { inserted: false, note: `No paragraph markdown starts with locator text: ${JSON.stringify(location)}` };
+  const { point, reason } = $resolveInsertionPoint(location);
+  if (!point) {
+    return { inserted: false, note: reason ?? `No block starts with locator text: ${JSON.stringify(location)}` };
   }
 
-  root.splice(insertionIndex, 0, [blockNode]);
+  const { parent, index: insertionIndex } = point;
+  parent.splice(insertionIndex, 0, [blockNode]);
+  $appendImportedFootnotes(footnoteSections);
   return {
     inserted: true,
     note: `Inserted LLM content block (model: ${modelName}) at index ${insertionIndex}.`,
@@ -105,7 +109,10 @@ async function insertLLMBlock({
 
       await new Promise<void>((resolve) => {
         editor.update(() => {
-          result = $insertLLMBlockInEditor({ editor, modelName, location, markdown });
+          result = $insertLLMBlockInEditor({
+            editor, modelName, location, markdown,
+            markdownToNodes: $postMarkdownToNodes,
+          });
         }, { onUpdate: resolve });
       });
 

@@ -4,7 +4,6 @@ import { useCurrentUser } from '../common/withUser';
 import { usePersonalBlogpostInfo } from './usePersonalBlogpostInfo';
 import { userHasNewTagSubscriptions } from '../../lib/betas';
 import AddTagButton from "./AddTagButton";
-import LWTooltip from "../common/LWTooltip";
 import FilterMode, { filteringStyles } from './FilterMode';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { type QueryRef } from '@apollo/client/react';
@@ -24,6 +23,10 @@ const styles = defineStyles("TagFilterSettings", (theme: ThemeType) => ({
   },
   addButton: {
     backgroundColor: theme.palette.panelBackground.default,
+    ...(theme.dark && {
+      backgroundColor: theme.palette.tab.inactive.bannerAdBackground,
+      backdropFilter: theme.palette.filters.bannerAdBlurMedium,
+    }),
     paddingLeft: 10,
     paddingTop: 8,
     paddingBottom: 8,
@@ -32,7 +35,7 @@ const styles = defineStyles("TagFilterSettings", (theme: ThemeType) => ({
     fontWeight: 700,
     marginBottom: 4,
     cursor: "pointer",
-    border: theme.palette.tag.border
+    border: `1px solid light-dark(${theme.palette.grey[200]},${theme.palette.greyAlpha(0.07)})`,
   },
   flexWrapEndGrow: {
     flexGrow: 9999999,
@@ -57,7 +60,7 @@ const TagFilterSettingsInner = ({
 }: {
   filterSettings: FilterSettings,
   suggestedTagsQueryRef: QueryRef<ResultOf<typeof TagBasicInfoMultiQuery>>
-  setPersonalBlogFilter: (filterMode: FilterModeType) => void,
+  setPersonalBlogFilter?: (filterMode: FilterModeType) => void,
   setTagFilter: (args: {tagId: string, tagName?: string, filterMode: FilterModeType}) => void,
   removeTagFilter: (tagId: string) => void,
   flexWrapEndGrow?: boolean,
@@ -87,7 +90,7 @@ const TagFilterSettingsInner = ({
   
       {/* Combine these two in one div to make sure that there's never a single element on the second row, if there's overflow */}
       <div className={classes.personalAndPlus}>
-        <FilterMode
+        {setPersonalBlogFilter && <FilterMode
           label={personalBlogpostName}
           description={personalBlogpostTooltip}
           mode={filterSettings.personalBlog}
@@ -95,18 +98,16 @@ const TagFilterSettingsInner = ({
           onChangeMode={(mode: FilterModeType) => {
             setPersonalBlogFilter(mode)
           }}
-        />
+        />}
   
-        {<LWTooltip title={`Add Wikitag Filter`}>
-            <AddTagButton hasTooltip={false} onTagSelected={({tagId,tagName}: {tagId: string, tagName: string}) => {
-              if (!filterSettings.tags.some(t=>t.tagId===tagId)) {
-                const defaultFilterMode = userHasNewTagSubscriptions(currentUser) ? 25 : "Default"
-                setTagFilter({tagId, tagName, filterMode: defaultFilterMode})
-              }
-            }}>
-              <span className={classes.addButton}>+</span>
-            </AddTagButton>
-        </LWTooltip>}
+        <AddTagButton tooltip="Add Wikitag Filter" onTagSelected={({tagId,tagName}: {tagId: string, tagName: string}) => {
+          if (!filterSettings.tags.some(t=>t.tagId===tagId)) {
+            const defaultFilterMode = userHasNewTagSubscriptions(currentUser) ? 25 : "Default"
+            setTagFilter({tagId, tagName, filterMode: defaultFilterMode})
+          }
+        }}>
+          <span className={classes.addButton}>+</span>
+        </AddTagButton>
       </div>
       {flexWrapEndGrow && <div className={classes.flexWrapEndGrow} />}
   </>
@@ -167,7 +168,7 @@ const TagFilterSettings = ({
 }: {
   filterSettings: FilterSettings,
   suggestedTagsQueryRef: QueryRef<ResultOf<typeof TagBasicInfoMultiQuery>>
-  setPersonalBlogFilter: (filterMode: FilterModeType) => void,
+  setPersonalBlogFilter?: (filterMode: FilterModeType) => void,
   setTagFilter: (args: {tagId: string, tagName?: string, filterMode: FilterModeType}) => void,
   removeTagFilter: (tagId: string) => void,
   flexWrapEndGrow?: boolean,

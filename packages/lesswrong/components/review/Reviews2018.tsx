@@ -11,6 +11,7 @@ import LWTooltip from "../common/LWTooltip";
 import { MenuItem } from "../common/Menus";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('Reviews2018', (theme: ThemeType) => ({
   setting: {
@@ -23,7 +24,7 @@ const styles = defineStyles('Reviews2018', (theme: ThemeType) => ({
     marginBottom: 16,
     display: "flex",
     justifyContent: "space-between",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: "column",
       alignItems: "flex-end"
     }

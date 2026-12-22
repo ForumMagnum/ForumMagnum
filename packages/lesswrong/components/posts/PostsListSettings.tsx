@@ -1,3 +1,5 @@
+import { useForumType } from '@/components/hooks/useForumType';
+import type { ForumTypeString } from '@/lib/instanceSettings';
 import React from 'react';
 import { useUpdateCurrentUser } from '../hooks/useUpdateCurrentUser';
 import classNames from 'classnames'
@@ -15,6 +17,7 @@ import MetaInfo from "../common/MetaInfo";
 import SettingsColumn from "../common/SettingsColumn";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 type Filters = 'all'|'questions'|'meta'|'frontpage'|'curated'|'events'|'linkpost';
 
@@ -95,7 +98,7 @@ const FILTERS_ALL: ForumOptions<Partial<Record<Filters, SettingsOption>>> = {
   }
 }
 
-const getFilters = () => forumSelect(FILTERS_ALL)
+const getFilters = (forumType: ForumTypeString) => forumSelect(FILTERS_ALL, forumType)
 
 const styles = defineStyles('PostsListSettings', (theme: ThemeType) => ({
   root: {
@@ -107,7 +110,7 @@ const styles = defineStyles('PostsListSettings', (theme: ThemeType) => ({
     background: theme.palette.panelBackground.default,
     padding: "12px 24px 8px 12px",
     borderRadius: theme.borderRadius.default,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: "column",
       flexWrap: "nowrap",
     },
@@ -122,7 +125,7 @@ const styles = defineStyles('PostsListSettings', (theme: ThemeType) => ({
   checkboxGroup: {
     display: "flex",
     alignItems: "center",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginBottom: 16,
       flex: `1 0 100%`,
       order: 0
@@ -152,6 +155,7 @@ const PostsListSettings = ({persistentSettings, hidden, currentTimeframe, curren
   sortings?: { [key: string]: SettingsOption; },
   showTimeframe?: boolean,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
@@ -187,7 +191,7 @@ const PostsListSettings = ({persistentSettings, hidden, currentTimeframe, curren
         <SettingsColumn
           type={'filter'}
           title={'Filtered by:'}
-          options={getFilters()}
+          options={getFilters(forumType)}
           currentOption={currentFilter}
           setSetting={setSetting}
           nofollow

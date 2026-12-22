@@ -1,4 +1,6 @@
+import type { ForumTypeString } from '@/lib/instanceSettings';
 import { getSiteUrl } from '../../vulcan-lib/utils';
+import { userIsAdminOrMod, type PermissionableUser } from '../../vulcan-users/permissions';
 
 /**
  * Get the title of a conversation, formatted like e.g. "Conversation with Alice and Bob and Charlie and Dave"
@@ -42,14 +44,20 @@ export const conversationGetFriendlyTitle = (conversation: ConversationsList, cu
   }
 }
 
-export const conversationGetPageUrl = (conversation: HasIdType, isAbsolute=false): string => {
-  const prefix = isAbsolute ? getSiteUrl().slice(0,-1) : '';
-
-  return `${prefix}/inbox?conversation=${conversation._id}`;
+export const conversationGetPageUrl = (conversation: HasIdType): string => {
+  return `/inbox?conversation=${conversation._id}`;
 }
+
+export const conversationGetAbsolutePageUrl = (conversation: HasIdType, forumType: ForumTypeString): string => {
+  return getSiteUrl(forumType).slice(0, -1) + conversationGetPageUrl(conversation);
+};
 
 export const userCanStartConversations = (user: DbUser|UsersCurrent) => {
   if (user.deleted) return false
   if (user.conversationsDisabled) return false;
   return true
+}
+
+export const isTeamInboxStaff = (user: PermissionableUser|DbUser|null, teamAccountId: string|null): boolean => {
+  return userIsAdminOrMod(user) || (!!user && user._id === teamAccountId);
 }

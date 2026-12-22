@@ -24,7 +24,6 @@ export const UsersMinimumInfo = gql(`
     sequenceCount
     afPostCount
     afCommentCount
-    spamRiskScore
     tagRevisionCount
     reviewedByUserId
   }
@@ -36,6 +35,7 @@ export const UsersMinimumInfo = gql(`
 export const UsersProfile = gql(`
   fragment UsersProfile on User {
     ...UsersMinimumInfo
+    coauthoredPostCount
     fullName
     previousDisplayName
     oldSlugs
@@ -72,6 +72,7 @@ export const UsersProfile = gql(`
     email
     emails
     banned
+    deleteContent
     noindex
     paymentEmail
     paymentInfo
@@ -113,6 +114,7 @@ export const UsersCurrent = gql(`
     email
     emails
     banned
+    deleteContent
     paymentEmail
     paymentInfo
     postingDisabled
@@ -129,6 +131,7 @@ export const UsersCurrent = gql(`
     isReviewed
     nullifyVotes
     hideIntercom
+    hailboxOptIn
     hideNavigationSidebar
     hideCommunitySection
     hasContinueReading
@@ -142,6 +145,7 @@ export const UsersCurrent = gql(`
     currentFrontpageFilter
     frontpageSelectedTab
     frontpageFilterSettings
+    ultraFeedSettings
     hideFrontpageFilterSettingsDesktop
     allPostsTimeframe
     allPostsSorting
@@ -153,6 +157,7 @@ export const UsersCurrent = gql(`
     draftsListShowArchived
     draftsListShowShared
     lastNotificationsCheck
+    hideCommentNotificationFilterSuggestion
     bannedUserIds
     bannedPersonalUserIds
     moderationStyle
@@ -175,6 +180,7 @@ export const UsersCurrent = gql(`
     nearbyPeopleNotificationThreshold
     hideFrontpageMap
     emailSubscribedToCurated
+    emailSubscribedToAiDigest
     unsubscribeFromAll
     whenConfirmationEmailSent
     hideSubscribePoke
@@ -183,6 +189,7 @@ export const UsersCurrent = gql(`
     noCollapseCommentsFrontpage
     noCollapseCommentsPosts
     noSingleLineComments
+    justifiedText
     showCommunityInRecentDiscussion
     karmaChangeNotifierSettings
     karmaChangeLastOpened
@@ -273,6 +280,7 @@ export const UserKarmaChanges = gql(`
         addedReacts {
           reactionType
           userId
+          quote
         }
         collectionName
       }
@@ -290,6 +298,7 @@ export const UserKarmaChanges = gql(`
         addedReacts {
           reactionType
           userId
+          quote
         }
         collectionName
       }
@@ -302,6 +311,7 @@ export const UserKarmaChanges = gql(`
         addedReacts {
           reactionType
           userId
+          quote
         }
         collectionName
       }
@@ -347,6 +357,8 @@ export const SunshineUsersList = gql(`
     reviewedAt
     signUpReCaptchaRating
     mapLocation
+    mapMarkerText
+    htmlMapMarkerText
     needsReview
     sunshineNotes
     sunshineFlagged
@@ -362,14 +374,11 @@ export const SunshineUsersList = gql(`
     moderatorActions {
       ...ModeratorActionDisplay
     }
+    reviewGroup
+    pendingPostCount
+    pendingCommentCount
+    oldestPendingContentAt
     usersContactedBeforeReview
-    associatedClientIds {
-      clientId
-      firstSeenReferrer
-      firstSeenLandingPage
-      userIds
-    }
-    altAccountsDetected
 
     voteReceivedCount
     smallUpvoteReceivedCount
@@ -391,7 +400,30 @@ export const SunshineUsersList = gql(`
 export const UserAltAccountsFragment = gql(`
   fragment UserAltAccountsFragment on User {
     ...SunshineUsersList
+    associatedClientIds {
+      clientId
+      firstSeenReferrer
+      firstSeenLandingPage
+      userIds
+    }
     IPs
+  }
+`)
+
+// Client-ID/alt-account info is expensive to resolve, so it is excluded from
+// SunshineUsersList (which is loaded in bulk for the moderation queue) and
+// fetched lazily per-user when an individual moderation profile is opened.
+export const UserClientIdsInfo = gql(`
+  fragment UserClientIdsInfo on User {
+    _id
+    slug
+    associatedClientIds {
+      clientId
+      firstSeenReferrer
+      firstSeenLandingPage
+      userIds
+    }
+    altAccountsDetected
   }
 `)
 
@@ -434,20 +466,25 @@ export const UsersEdit = gql(`
     hideElicitPredictions
     hideAFNonMemberInitialWarning
     hideIntercom
+    hailboxOptIn
     commentSorting
     currentFrontpageFilter
     noCollapseCommentsPosts
     noCollapseCommentsFrontpage
     noSingleLineComments
+    justifiedText
     hideCommunitySection
     showCommunityInRecentDiscussion
     beta
     theme
+    narrationVoiceId
+    narrationNamePronunciation
 
     # Emails
     email
     whenConfirmationEmailSent
     emailSubscribedToCurated
+    emailSubscribedToAiDigest
     unsubscribeFromAll
 
     # Moderation
@@ -462,6 +499,9 @@ export const UsersEdit = gql(`
     nullifyVotes
     deleteContent
     banned
+
+    # Linked OAuth providers (admin-only)
+    associatedOAuthServices
 
     # Name
     username
@@ -478,7 +518,6 @@ export const UsersEdit = gql(`
     
     # Privacy settings
     hideFromPeopleDirectory
-    allowDatadogSessionReplay
 
     # Admin & Review
     reviewedByUserId
@@ -496,6 +535,7 @@ export const UsersEdit = gql(`
     notificationShortformContent
     notificationCommentsOnSubscribedPost
     notificationRepliesToMyComments
+    commentNotificationFilter
     notificationRepliesToSubscribedComments
     notificationSubscribedUserPost
     notificationSubscribedUserComment
@@ -581,5 +621,19 @@ export const SuggestAlignmentUser = gql(`
     groups
     afApplicationText
     afSubmittedApplication
+  }
+`)
+
+/**
+ * Admin-only fragment used by the account-merge UI to display candidate source
+ * accounts. Includes email (admin-readable) so an admin can disambiguate
+ * between similarly-named accounts.
+ */
+export const UsersMergeSearchResult = gql(`
+  fragment UsersMergeSearchResult on User {
+    ...UsersMinimumInfo
+    email
+    emails
+    associatedOAuthServices
   }
 `)

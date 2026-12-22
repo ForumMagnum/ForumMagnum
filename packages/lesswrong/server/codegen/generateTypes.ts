@@ -9,10 +9,14 @@ import { generateInputTypes } from './generateInputTypes';
 import { getTypeDefs } from '../vulcan-lib/apollo-server/initGraphQL';
 import { generate } from '@graphql-codegen/cli'
 import { DefinitionNode, DocumentNode, FragmentDefinitionNode, Kind, print, visit } from 'graphql';
+import { resetCaches as resetGraphqlTagCaches } from 'graphql-tag';
 import graphqlCodegenConfig from '@/../../codegen.ts';
 import { generateRouteManifest } from '../scripts/generateRouteManifest';
 import { writeIfChanged } from './typeGenerationUtils';
 import { doJsonCSE } from './commonSubexpressionEliminateJson';
+import { getTailwindBlockedUtilityAlias, getTailwindThemeCss, tailwindBlockedUtilities } from '@/themes/tailwindTheme';
+import { generateTailwindUtilityFirstWords } from './generateTailwindUtilityFirstWords';
+import { getForumTheme } from '@/themes/forumTheme';
 
 export async function generateTypes(repoRoot?: string) {
   const generatedFilesDir = (repoRoot ?? ".") + "/packages/lesswrong/lib/generated";
@@ -35,6 +39,11 @@ export async function generateTypes(repoRoot?: string) {
     writeIfChanged(generateDbTypes(), `${generatedFilesDir}/databaseTypes.d.ts`);
     writeIfChanged(generateViewTypes(), `${generatedFilesDir}/viewTypes.ts`);
     writeIfChanged(generateRouteManifest(), `${generatedFilesDir}/routeManifest.ts`);
+    const tailwindThemeCss = getTailwindThemeCss(getForumTheme({ name: "default" }, "LessWrong"));
+    const tailwindBlockedUtilityAliases = Object.fromEntries(tailwindBlockedUtilities.map(utility => [utility, getTailwindBlockedUtilityAlias(utility)]));
+    writeIfChanged(`/* Generated file - run 'npm run generate' to update. */\n${tailwindThemeCss}`, `${generatedFilesDir}/tailwindTheme.css`);
+    writeIfChanged(await generateTailwindUtilityFirstWords(tailwindThemeCss), `${generatedFilesDir}/tailwindUtilityFirstWords.ts`);
+    writeIfChanged(`${JSON.stringify(tailwindBlockedUtilityAliases, null, 2)}\n`, `${generatedFilesDir}/tailwindBlockedUtilityAliases.json`);
     await generateGraphQLCodegenTypes();
   } catch(e) {
     // eslint-disable-next-line no-console
@@ -43,7 +52,7 @@ export async function generateTypes(repoRoot?: string) {
 }
 
 // After running this you still need to run:
-//   yarn graphql-codegen --config codegen.yml
+//   npm run graphql-codegen -- --config codegen.yml
 export const generateTypesAndSQLSchema = async (rootDir?: string) => {
   generateSQLSchema(rootDir);
   await generateTypes(rootDir);
@@ -51,7 +60,7 @@ export const generateTypesAndSQLSchema = async (rootDir?: string) => {
 
 function generateGraphQLSchemaFile(): string {
   const sb: string[] = [];
-  sb.push("# Generated file - run 'yarn generate' to update.\n\n");
+  sb.push("# Generated file - run 'npm run generate' to update.\n\n");
   sb.push(print(getTypeDefs()));
   return sb.join("");
 }
@@ -86,6 +95,16 @@ async function generateGraphQLCodegenTypes(): Promise<void> {
     documents: filesContainingGql.map(path => escapePathForGraphqlCodegenConfig(path)),
   };
   
+  // graphql-codegen runs in this process and shares graphql-tag's global
+  // registry of fragment definitions with us. Every fragment in a module
+  // we've imported is already registered there with its source text (by the
+  // stubbed `gql`), and graphql-codegen registers each one again as the output
+  // of `print()`. That differs from the source text if the fragment contains a
+  // comment or an argument list long enough to be line-wrapped, which
+  // graphql-tag reports as a duplicate fragment name. Clear the registry so
+  // that it only sees graphql-codegen's own, self-consistent, definitions.
+  resetGraphqlTagCaches();
+
   // Generate files, which land in tempPath
   const fileOutputs = await generate(modifiedConfig)
 
@@ -151,7 +170,7 @@ let hasWarnedAboutUnknownDocument = false;`;
   if (!hasWarnedAboutUnknownDocument && process.env.NODE_ENV !== 'production') {
     hasWarnedAboutUnknownDocument = true;
     // eslint-disable-next-line no-console
-    console.warn("Unknown GraphQL document string encountered. Types may be stale; run 'yarn generate'.");
+    console.warn("Unknown GraphQL document string encountered. Types may be stale; run 'npm run generate'.");
   }
 
   let parsedDocument = parsedDocumentCache.get(source);

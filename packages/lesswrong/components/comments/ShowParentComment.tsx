@@ -1,7 +1,7 @@
 import React from 'react';
 import SubdirectoryArrowLeft from '@/lib/vendor/@material-ui/icons/src/SubdirectoryArrowLeft';
 import classNames from 'classnames';
-import { legacyBreakpoints } from '../../lib/utils/theme';
+import { breakpoints } from '@/lib/breakpoints';
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -19,7 +19,11 @@ const styles = defineStyles('ShowParentComment', (theme: ThemeType) => ({
   },
   icon: {
     fontSize: 12,
-    transform: "rotate(90deg)"
+    transform: "rotate(90deg)",
+    transition: "transform 200ms ease-out",
+    "@media (prefers-reduced-motion: reduce)": {
+      transition: "none",
+    },
   },
   parentComment: { // UNUSED
     background: theme.palette.panelBackground.default,
@@ -33,7 +37,7 @@ const styles = defineStyles('ShowParentComment', (theme: ThemeType) => ({
   usernameSpacing: { // UNUSED
     paddingRight: 1,
     color: theme.palette.icon.dim5,
-    [legacyBreakpoints.maxSmall]: {
+    [breakpoints.down('smallish')]: {
       padding: "0 10px",
     }
   },
@@ -61,6 +65,5 @@ const ShowParentComment = ({comment, active, onClick}: {
 };
 
 export default ShowParentComment;
-
 
 

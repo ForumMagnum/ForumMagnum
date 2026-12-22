@@ -12,6 +12,7 @@ import UsersName from "@/components/users/UsersName";
 import UsersNameDisplay from "@/components/users/UsersNameDisplay";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQueryWithLoadMore } from "../hooks/useQueryWithLoadMore";
+import { breakpoints } from "@/lib/breakpoints";
 
 const TopKarmaUsersQuery = gql(`
   query TopKarmaUsers($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -31,7 +32,7 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
     padding: `${theme.spacing.mainLayoutPaddingTop}px 8px`,
     display: "flex",
     flexDirection: "column",
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       padding: 16,
     },
     fontFamily: theme.palette.fonts.sansSerifStack,
@@ -79,7 +80,7 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
     display: "flex",
     gap: '4px',
     justifyContent: "space-between",
-    [theme.breakpoints.down("md")]: {
+    [breakpoints.down("md")]: {
       flexDirection: "column",
     },
   },

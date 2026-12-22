@@ -1,56 +1,72 @@
+'use client';
+
 import moment from 'moment';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import Transition from 'react-transition-group/Transition';
 import { AnalyticsContext, useTracking } from '../../lib/analyticsEvents';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_SPOTLIGHT_ITEM_PREFIX } from '../../lib/cookies/cookies';
 import { SpotlightItem } from "./SpotlightItem";
 import { defineStyles, useStyles } from '../hooks/useStyles';
-import { useSuspenseQuery } from '@/lib/crud/useQuery';
-import { gql } from '@/lib/generated/gql-codegen';
-import Loading from '../vulcan-core/Loading';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 
-const DisplaySpotlightQuery = gql(`
-  query DisplaySpotlightQuery {
-    currentSpotlight {
-      ...SpotlightDisplay
-    }
-  }
-`);
+const spotlightItemFallbackStyles = defineStyles("SpotlightItemFallback", () => ({
+  fallback: {
+    height: 181,
+  },
+}));
 
-const DisplaySpotlightByIdQuery = gql(`
-  query DisplaySpotlightByIdQuery($spotlightId: String) {
-    spotlight(selector: { _id: $spotlightId }) {
-      result {
-        ...SpotlightDisplay
-      }
-    }
-  }
-`);
+const SpotlightItemFallback = () => {
+  const classes = useStyles(spotlightItemFallbackStyles);
+  return <div className={classes.fallback}/>
+}
 
-const DismissibleSpotlightItemInner = ({ className, spotlightId }: {
-  className?: string,
-  spotlightId?: string | null,
+const DismissibleSpotlightItem = ({ spotlight, refetchSpotlight }: {
+  spotlight: SpotlightDisplay,
+  refetchSpotlight: () => Promise<void>,
 }) => {
   const { captureEvent } = useTracking()
-
-  const { data } = useSuspenseQuery(DisplaySpotlightQuery, {
-    context: {loggedOutCache: true},
-  });
-  const { data: spotlightByIdData } = useSuspenseQuery(DisplaySpotlightByIdQuery, {
-    variables: { spotlightId },
-    context: {loggedOutCache: true},
-    skip: !spotlightId,
-  });
-  const currentSpotlight = data?.currentSpotlight;
-  const overrideSpotlight = spotlightByIdData?.spotlight?.result;
-  const spotlight = overrideSpotlight ?? currentSpotlight;
-  const spotlightDocument = spotlight?.post ?? spotlight?.sequence ?? spotlight?.tag;
+  const spotlightDocument = spotlight.post ?? spotlight.sequence ?? spotlight.tag;
 
   const cookieName = `${HIDE_SPOTLIGHT_ITEM_PREFIX}${spotlightDocument?._id}`; //hiding in one place, hides everywhere
   const [cookies, setCookie] = useCookiesWithConsent([cookieName]);
 
   const isHidden = useMemo(() => !!cookies[cookieName], [cookies, cookieName]);
+  const spotlightRef = useRef<HTMLDivElement>(null);
+  const dismissAnimationRef = useRef<Animation|null>(null);
+
+  const cancelDismissAnimation = useCallback(() => {
+    dismissAnimationRef.current?.cancel();
+    dismissAnimationRef.current = null;
+  }, []);
+
+  useEffect(() => cancelDismissAnimation, [cancelDismissAnimation, spotlight._id]);
+
+  const animateDismissal = useCallback(() => {
+    cancelDismissAnimation();
+    const element = spotlightRef.current;
+    if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const height = element.getBoundingClientRect().height;
+    if (!height) return;
+
+    const marginBottom = window.getComputedStyle(element).marginBottom;
+    // Keep overflowing artwork visible during the fade; collapse only once it is transparent.
+    dismissAnimationRef.current = element.animate([
+      { opacity: 1, height: `${height}px`, marginBottom, offset: 0, easing: 'ease-out' },
+      { opacity: 0, height: `${height}px`, marginBottom, offset: 0.375, easing: 'ease-in-out' },
+      { opacity: 0, height: '0px', marginBottom: '0px', offset: 1 },
+    ], { duration: 320, fill: 'forwards' });
+  }, [cancelDismissAnimation]);
+
+  const finishDismissal = useCallback((done: () => void) => {
+    const animation = dismissAnimationRef.current;
+    if (!animation || animation.playState === 'finished') {
+      done();
+    } else {
+      animation.onfinish = done;
+    }
+  }, []);
 
   const hideBanner = useCallback(() => {
     setCookie(
@@ -62,47 +78,28 @@ const DismissibleSpotlightItemInner = ({ className, spotlightId }: {
     captureEvent("spotlightItemHideItemClicked", { document: spotlightDocument })
   }, [setCookie, cookieName, spotlightDocument, captureEvent]);
 
-  if (!spotlight || isHidden) {
-    return null;
-  }
-
   return <AnalyticsContext pageElementContext="spotlightItem">
-    <SpotlightItem
-      key={spotlight._id}
-      spotlight={spotlight}
-      hideBanner={hideBanner}
-      className={className}
-    />
+    <SuspenseWrapper name="SpotlightItem" fallback={<SpotlightItemFallback/>}>
+      <Transition
+        key={spotlight._id}
+        nodeRef={spotlightRef}
+        in={!isHidden}
+        mountOnEnter
+        unmountOnExit
+        onEnter={cancelDismissAnimation}
+        onExit={animateDismissal}
+        addEndListener={finishDismissal}
+      >
+        <SpotlightItem
+          ref={spotlightRef}
+          inert={isHidden}
+          spotlight={spotlight}
+          hideBanner={hideBanner}
+          refetchAllSpotlights={refetchSpotlight}
+        />
+      </Transition>
+    </SuspenseWrapper>
   </AnalyticsContext>
 }
 
-const spotlightItemFallbackStyles = defineStyles("SpotlightItemFallback", (theme) => ({
-  fallback: {
-    height: 181,
-  },
-}));
-
-export const SpotlightItemFallback = () => {
-  const classes = useStyles(spotlightItemFallbackStyles);
-  return <div className={classes.fallback}/>
-}
-
-export const DismissibleSpotlightItem = ({loadingStyle="spinner", className, spotlightId}: {
-  loadingStyle?: "placeholder"|"spinner"
-  className?: string
-  spotlightId?: string | null
-}) => {
-  return <SuspenseWrapper
-    name="DismissibleSpotlightItem"
-    fallback={loadingStyle==="placeholder" ? <SpotlightItemFallback/> : <Loading/>}
-  >
-    <DismissibleSpotlightItemInner
-      className={className}
-      spotlightId={spotlightId}
-    />
-  </SuspenseWrapper>
-}
-
 export default DismissibleSpotlightItem;
-
-

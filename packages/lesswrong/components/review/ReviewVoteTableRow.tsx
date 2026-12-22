@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { useState } from 'react';
 import classNames from 'classnames';
 import { useCurrentUser } from '../common/withUser';
@@ -24,13 +25,14 @@ import PostsItemNewCommentsWrapper from "../posts/PostsItemNewCommentsWrapper";
 import { maybeDate } from '@/lib/utils/dateUtils';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
   root: {
     borderBottom: theme.palette.border.slightlyFaint,
     position: "relative",
     background: theme.palette.panelBackground.default,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginBottom: 2,
       boxShadow: theme.palette.boxShadow.default,
     },
@@ -57,7 +59,7 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     display: "flex",
     justifyContent: "flex-start",
     alignItems: "center",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexWrap: "wrap",
     }
   },
@@ -71,7 +73,7 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     paddingRight: 18,
     maxWidth: "calc(100% - 240px)",
     marginRight: "auto",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: "calc(100% - 100px)",
       background: theme.palette.panelBackground.default,
     }
@@ -100,7 +102,7 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     alignSelf: "stretch",
     display: "flex",
     alignItems: "center",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       padding: 7,
       width: "100%",
       textAlign: "center",
@@ -109,13 +111,13 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
   votesVotingPhase: {
     backgroundColor: "unset",
     marginLeft: "auto",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "unset",
     }
   },
   yourVote: {
     marginLeft: 6,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       order: 0,
       marginRight: 10
     }
@@ -124,7 +126,7 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     width: 140,
     ...theme.typography.commentStyle,
     fontSize: 12,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       order: 1,
       width: "100%",
       marginLeft: "auto"
@@ -174,7 +176,7 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     position: "absolute",
     left: -35,
     cursor: "pointer",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none",
     },
   },
@@ -192,7 +194,7 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     alignItems: "center",
     justifyContent: "center",
     zIndex: theme.zIndexes.reviewExpandButton,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none",
     },
   },
@@ -231,6 +233,7 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
   reviewYear: ReviewYear,
   voteTooltip: voteTooltipType
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUser = useCurrentUser()
 
@@ -302,7 +305,7 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
         <div className={classes.commentsCount}>
           <PostsItemComments
             small={false}
-            commentCount={postGetCommentCount(post)}
+            commentCount={postGetCommentCount(post, forumType)}
             unreadComments={unreadComments}
             newPromotedComments={false}
             onClick={toggleComments}

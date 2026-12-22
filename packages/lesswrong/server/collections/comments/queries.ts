@@ -141,7 +141,9 @@ export const graphqlCommentQueryTypeDefs = gql`
     commentIds: [String!]
     minimumKarma: Int
     authorIsUnreviewed: Boolean
+    includeRejected: Boolean
     sortBy: String
+    shortform: Boolean
     drafts: String
     limit: String
   }
@@ -273,6 +275,7 @@ export const graphqlCommentQueryTypeDefs = gql`
   }
   
   input CommentsTopShortformInput {
+    sortBy: CommentSortingMode
     userId: String
     commentIds: [String!]
     minimumKarma: Int
@@ -296,8 +299,7 @@ export const graphqlCommentQueryTypeDefs = gql`
     minimumKarma: Int
     authorIsUnreviewed: Boolean
     maxAgeDays: Int
-    showCommunity: Boolean
-    relevantTagId: String
+    filterSettings: JSON
   }
   
   input CommentsRepliesToCommentThreadInput {
@@ -400,6 +402,13 @@ export const graphqlCommentQueryTypeDefs = gql`
     authorIsUnreviewed: Boolean
   }
   
+  input CommentsLlmRepliesInput {
+    userId: String
+    commentIds: [String!]
+    minimumKarma: Int
+    authorIsUnreviewed: Boolean
+  }
+
   input CommentsDebateResponsesInput {
     userId: String
     commentIds: [String!]
@@ -486,6 +495,7 @@ export const graphqlCommentQueryTypeDefs = gql`
     tagSubforumComments: CommentsTagSubforumCommentsInput
     latestSubforumDiscussion: CommentsLatestSubforumDiscussionInput
     moderatorComments: CommentsModeratorCommentsInput
+    llmReplies: CommentsLlmRepliesInput
     debateResponses: CommentsDebateResponsesInput
     recentDebateResponses: CommentsRecentDebateResponsesInput
     alignmentSuggestedComments: CommentsAlignmentSuggestedCommentsInput

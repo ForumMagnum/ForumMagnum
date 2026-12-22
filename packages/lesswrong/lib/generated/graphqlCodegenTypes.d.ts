@@ -104,6 +104,61 @@ type AdminSendTestEmailResult = {
   unsubscribeUrl: Scalars['String']['output'];
 };
 
+type AiDigestEmailSamplePreview = {
+  __typename?: 'AiDigestEmailSamplePreview';
+  calls: Array<AiDigestModelCall>;
+  durationMs: Scalars['Int']['output'];
+  email: EmailPreview;
+};
+
+type AiDigestIssue = {
+  __typename?: 'AiDigestIssue';
+  _id: Scalars['String']['output'];
+  countsTowardHistory?: Maybe<Scalars['Boolean']['output']>;
+  createdAt: Scalars['Date']['output'];
+  emailedAt?: Maybe<Scalars['Date']['output']>;
+  recipientId?: Maybe<Scalars['String']['output']>;
+  spec?: Maybe<Scalars['JSON']['output']>;
+  subject?: Maybe<Scalars['String']['output']>;
+  trigger?: Maybe<AiDigestIssueTrigger>;
+};
+
+type AiDigestIssueSelector = {
+  default?: InputMaybe<EmptyViewInput>;
+  recipientIssues?: InputMaybe<AiDigestIssuesRecipientIssuesInput>;
+};
+
+type AiDigestIssueTrigger =
+  | 'adminSample'
+  | 'scheduled'
+  | 'userPreview';
+
+type AiDigestIssuesRecipientIssuesInput = {
+  recipientId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type AiDigestModelCall = {
+  __typename?: 'AiDigestModelCall';
+  cacheReadInputTokenCount?: Maybe<Scalars['Int']['output']>;
+  cacheWriteInputTokenCount?: Maybe<Scalars['Int']['output']>;
+  costUsd?: Maybe<Scalars['Float']['output']>;
+  inputTokenCount?: Maybe<Scalars['Int']['output']>;
+  modelId: Scalars['String']['output'];
+  outputTokenCount?: Maybe<Scalars['Int']['output']>;
+  prompt: Scalars['String']['output'];
+  promptVersion: Scalars['String']['output'];
+  purpose: Scalars['String']['output'];
+  systemPrompt: Scalars['String']['output'];
+  toolCalls: Array<AiDigestToolCall>;
+  uncachedInputTokenCount?: Maybe<Scalars['Int']['output']>;
+};
+
+type AiDigestToolCall = {
+  __typename?: 'AiDigestToolCall';
+  input: Scalars['String']['output'];
+  toolName: Scalars['String']['output'];
+};
+
 type AirtableLeaderboardResult = {
   __typename?: 'AirtableLeaderboardResult';
   leaderboardAmount?: Maybe<Scalars['Int']['output']>;
@@ -137,6 +192,12 @@ type AnalyticsSeriesValue = {
   karma?: Maybe<Scalars['Int']['output']>;
   reads?: Maybe<Scalars['Int']['output']>;
   views?: Maybe<Scalars['Int']['output']>;
+};
+
+type AnswerResearchQuestionOutput = {
+  __typename?: 'AnswerResearchQuestionOutput';
+  expired: Scalars['Boolean']['output'];
+  ok: Scalars['Boolean']['output'];
 };
 
 type ArbitalCaches = {
@@ -198,6 +259,10 @@ type AutomatedContentEvaluation = {
   aiCoT?: Maybe<Scalars['String']['output']>;
   aiReasoning?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['Date']['output'];
+  pangramApiVersion?: Maybe<Scalars['String']['output']>;
+  pangramFractionAi?: Maybe<Scalars['Float']['output']>;
+  pangramFractionAiAssisted?: Maybe<Scalars['Float']['output']>;
+  pangramFractionHuman?: Maybe<Scalars['Float']['output']>;
   pangramMaxScore?: Maybe<Scalars['Float']['output']>;
   pangramPrediction?: Maybe<Scalars['String']['output']>;
   pangramScore?: Maybe<Scalars['Float']['output']>;
@@ -205,11 +270,6 @@ type AutomatedContentEvaluation = {
   revisionId: Scalars['String']['output'];
   score?: Maybe<Scalars['Float']['output']>;
   sentenceScores?: Maybe<Array<SentenceScore>>;
-};
-
-type AutosaveContentType = {
-  type?: InputMaybe<Scalars['String']['input']>;
-  value?: InputMaybe<Scalars['ContentTypeData']['input']>;
 };
 
 type Ban = {
@@ -282,6 +342,7 @@ type Bookmark = {
 };
 
 type BookmarkSelector = {
+  myBookmarkedComments?: InputMaybe<EmptyViewInput>;
   myBookmarkedPosts?: InputMaybe<EmptyViewInput>;
   myBookmarks?: InputMaybe<EmptyViewInput>;
   userDocumentBookmark?: InputMaybe<BookmarksUserDocumentBookmarkInput>;
@@ -344,6 +405,11 @@ type CkEditorUserSession = {
 
 type CkEditorUserSessionSelector = {
   default?: InputMaybe<EmptyViewInput>;
+};
+
+type ClassicFrontpagePostsResult = {
+  __typename?: 'ClassicFrontpagePostsResult';
+  results: Array<RecombeeRecommendedPost>;
 };
 
 type ClientId = {
@@ -468,6 +534,8 @@ type Comment = {
   legacyId?: Maybe<Scalars['String']['output']>;
   legacyParentId?: Maybe<Scalars['String']['output']>;
   legacyPoll: Scalars['Boolean']['output'];
+  llmReplyPublishedAt?: Maybe<Scalars['Date']['output']>;
+  llmRunId?: Maybe<Scalars['String']['output']>;
   moderatorHat: Scalars['Boolean']['output'];
   moveToAlignmentUser?: Maybe<User>;
   moveToAlignmentUserId?: Maybe<Scalars['String']['output']>;
@@ -519,7 +587,7 @@ type Comment = {
   user?: Maybe<User>;
   userAgent?: Maybe<Scalars['String']['output']>;
   userIP?: Maybe<Scalars['String']['output']>;
-  userId?: Maybe<Scalars['String']['output']>;
+  userId: Scalars['String']['output'];
   voteCount: Scalars['Float']['output'];
   votingSystem: Scalars['String']['output'];
   wordCount?: Maybe<Scalars['Int']['output']>;
@@ -592,6 +660,16 @@ type CommentModeratorActionsActiveCommentModeratorActionsInput = {
   limit?: InputMaybe<Scalars['String']['input']>;
 };
 
+type CommentNotificationFilterFacts = {
+  __typename?: 'CommentNotificationFilterFacts';
+  commentKarma: Scalars['Float']['output'];
+  commenterIsFollowed: Scalars['Boolean']['output'];
+  commenterKarma: Scalars['Float']['output'];
+  downthreadOnMyPost: Scalars['Boolean']['output'];
+  replyToMyComment: Scalars['Boolean']['output'];
+  topLevelOnMyPost: Scalars['Boolean']['output'];
+};
+
 type CommentOutput = {
   __typename?: 'CommentOutput';
   data?: Maybe<Comment>;
@@ -612,6 +690,7 @@ type CommentSelector = {
   draftComments?: InputMaybe<CommentsDraftCommentsInput>;
   latestSubforumDiscussion?: InputMaybe<CommentsLatestSubforumDiscussionInput>;
   legacyIdComment?: InputMaybe<CommentsLegacyIdCommentInput>;
+  llmReplies?: InputMaybe<CommentsLlmRepliesInput>;
   moderatorComments?: InputMaybe<CommentsModeratorCommentsInput>;
   nominations2018?: InputMaybe<CommentsNominations2018Input>;
   nominations2019?: InputMaybe<CommentsNominations2019Input>;
@@ -770,6 +849,13 @@ type CommentsLegacyIdCommentInput = {
   userId?: InputMaybe<Scalars['String']['input']>;
 };
 
+type CommentsLlmRepliesInput = {
+  authorIsUnreviewed?: InputMaybe<Scalars['Boolean']['input']>;
+  commentIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  minimumKarma?: InputMaybe<Scalars['Int']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
 type CommentsModeratorCommentsInput = {
   authorIsUnreviewed?: InputMaybe<Scalars['Boolean']['input']>;
   commentIds?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -874,8 +960,10 @@ type CommentsProfileCommentsInput = {
   authorIsUnreviewed?: InputMaybe<Scalars['Boolean']['input']>;
   commentIds?: InputMaybe<Array<Scalars['String']['input']>>;
   drafts?: InputMaybe<Scalars['String']['input']>;
+  includeRejected?: InputMaybe<Scalars['Boolean']['input']>;
   limit?: InputMaybe<Scalars['String']['input']>;
   minimumKarma?: InputMaybe<Scalars['Int']['input']>;
+  shortform?: InputMaybe<Scalars['Boolean']['input']>;
   sortBy?: InputMaybe<Scalars['String']['input']>;
   userId?: InputMaybe<Scalars['String']['input']>;
 };
@@ -997,10 +1085,9 @@ type CommentsRssInput = {
 type CommentsShortformFrontpageInput = {
   authorIsUnreviewed?: InputMaybe<Scalars['Boolean']['input']>;
   commentIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  filterSettings?: InputMaybe<Scalars['JSON']['input']>;
   maxAgeDays?: InputMaybe<Scalars['Int']['input']>;
   minimumKarma?: InputMaybe<Scalars['Int']['input']>;
-  relevantTagId?: InputMaybe<Scalars['String']['input']>;
-  showCommunity?: InputMaybe<Scalars['Boolean']['input']>;
   userId?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -1056,6 +1143,7 @@ type CommentsTopShortformInput = {
   commentIds?: InputMaybe<Array<Scalars['String']['input']>>;
   minimumKarma?: InputMaybe<Scalars['Int']['input']>;
   shortformFrontpage?: InputMaybe<Scalars['Boolean']['input']>;
+  sortBy?: InputMaybe<CommentSortingMode>;
   timeField?: InputMaybe<Scalars['String']['input']>;
   userId?: InputMaybe<Scalars['String']['input']>;
 };
@@ -1063,6 +1151,25 @@ type CommentsTopShortformInput = {
 type CommentsWithReactsResult = {
   __typename?: 'CommentsWithReactsResult';
   results: Array<Comment>;
+};
+
+type CompleteUserModerationInput = {
+  disablePermissions: Scalars['Boolean']['input'];
+  message?: InputMaybe<ModerationMessageInput>;
+  operationId: Scalars['String']['input'];
+  rateLimits: Array<CreateUserRateLimitDataInput>;
+  rejectAll: Scalars['Boolean']['input'];
+  rejection?: InputMaybe<ModerationContentRejectionInput>;
+  removeFromQueue: Scalars['Boolean']['input'];
+  userId: Scalars['String']['input'];
+};
+
+type CompleteUserModerationResult = {
+  __typename?: 'CompleteUserModerationResult';
+  message?: Maybe<Message>;
+  rejectedComments: Array<Comment>;
+  rejectedPosts: Array<Post>;
+  user: User;
 };
 
 type ContentCollectionName =
@@ -1088,6 +1195,7 @@ type Conversation = {
   af?: Maybe<Scalars['Boolean']['output']>;
   archivedBy: Array<User>;
   archivedByIds: Array<Scalars['String']['output']>;
+  awaitingModeratorReply?: Maybe<Scalars['Boolean']['output']>;
   createdAt?: Maybe<Scalars['Date']['output']>;
   hasUnreadMessages?: Maybe<Scalars['Boolean']['output']>;
   latestActivity?: Maybe<Scalars['Date']['output']>;
@@ -1095,8 +1203,11 @@ type Conversation = {
   legacyData?: Maybe<Scalars['JSON']['output']>;
   messageCount: Scalars['Float']['output'];
   moderator?: Maybe<Scalars['Boolean']['output']>;
+  moderatorReplyWaitingSince?: Maybe<Scalars['Date']['output']>;
+  nonStaffParticipants?: Maybe<Array<User>>;
   participantIds?: Maybe<Array<Scalars['String']['output']>>;
   participants?: Maybe<Array<User>>;
+  rejectionAppeal?: Maybe<RejectionAppeal>;
   schemaVersion: Scalars['Float']['output'];
   title?: Maybe<Scalars['String']['output']>;
 };
@@ -1109,6 +1220,8 @@ type ConversationOutput = {
 type ConversationSelector = {
   default?: InputMaybe<EmptyViewInput>;
   moderatorConversations?: InputMaybe<ConversationsModeratorConversationsInput>;
+  teamInboxAwaitingReply?: InputMaybe<EmptyViewInput>;
+  teamInboxDone?: InputMaybe<EmptyViewInput>;
   userConversations?: InputMaybe<ConversationsUserConversationsInput>;
   userConversationsAll?: InputMaybe<ConversationsUserConversationsAllInput>;
   userGroupUntitledConversations?: InputMaybe<ConversationsUserGroupUntitledConversationsInput>;
@@ -1211,6 +1324,7 @@ type CreateCommentDataInput = {
   legacyId?: InputMaybe<Scalars['String']['input']>;
   legacyParentId?: InputMaybe<Scalars['String']['input']>;
   legacyPoll?: InputMaybe<Scalars['Boolean']['input']>;
+  llmRunId?: InputMaybe<Scalars['String']['input']>;
   moderatorHat?: InputMaybe<Scalars['Boolean']['input']>;
   needsReview?: InputMaybe<Scalars['Boolean']['input']>;
   nominatedForReview?: InputMaybe<Scalars['String']['input']>;
@@ -1514,8 +1628,6 @@ type CreatePostDataInput = {
   stickyPriority?: InputMaybe<Scalars['Int']['input']>;
   subforumTagId?: InputMaybe<Scalars['String']['input']>;
   submitToFrontpage?: InputMaybe<Scalars['Boolean']['input']>;
-  suggestForAlignmentUserIds?: InputMaybe<Array<Scalars['String']['input']>>;
-  suggestForCuratedUserIds?: InputMaybe<Array<Scalars['String']['input']>>;
   swrCachingEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   tagRelevance?: InputMaybe<Scalars['JSON']['input']>;
   title: Scalars['String']['input'];
@@ -1547,6 +1659,17 @@ type CreateRSSFeedInput = {
   data: CreateRSSFeedDataInput;
 };
 
+type CreateRejectionAppealDataInput = {
+  acknowledgedMisunderstandings: Scalars['Boolean']['input'];
+  commentId?: InputMaybe<Scalars['String']['input']>;
+  explanation: Scalars['String']['input'];
+  postId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type CreateRejectionAppealInput = {
+  data: CreateRejectionAppealDataInput;
+};
+
 type CreateReportDataInput = {
   claimedUserId?: InputMaybe<Scalars['String']['input']>;
   commentId?: InputMaybe<Scalars['String']['input']>;
@@ -1560,6 +1683,28 @@ type CreateReportDataInput = {
 
 type CreateReportInput = {
   data: CreateReportDataInput;
+};
+
+type CreateResearchDocumentDataInput = {
+  contents?: InputMaybe<CreateRevisionDataInput>;
+  projectId: Scalars['String']['input'];
+  title?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type CreateResearchDocumentInput = {
+  data: CreateResearchDocumentDataInput;
+};
+
+type CreateResearchProjectDataInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  settings?: InputMaybe<Scalars['JSON']['input']>;
+  title: Scalars['String']['input'];
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type CreateResearchProjectInput = {
+  data: CreateResearchProjectDataInput;
 };
 
 type CreateRevisionDataInput = {
@@ -1736,7 +1881,6 @@ type CreateUserDataInput = {
   allPostsShowLowKarma?: InputMaybe<Scalars['Boolean']['input']>;
   allPostsSorting?: InputMaybe<Scalars['String']['input']>;
   allPostsTimeframe?: InputMaybe<Scalars['String']['input']>;
-  allowDatadogSessionReplay?: InputMaybe<Scalars['Boolean']['input']>;
   autoSubscribeAsOrganizer?: InputMaybe<Scalars['Boolean']['input']>;
   auto_subscribe_to_my_comments?: InputMaybe<Scalars['Boolean']['input']>;
   auto_subscribe_to_my_posts?: InputMaybe<Scalars['Boolean']['input']>;
@@ -1758,6 +1902,7 @@ type CreateUserDataInput = {
   draftsListShowShared?: InputMaybe<Scalars['Boolean']['input']>;
   draftsListSorting?: InputMaybe<Scalars['String']['input']>;
   email?: InputMaybe<Scalars['String']['input']>;
+  emailSubscribedToAiDigest?: InputMaybe<Scalars['Boolean']['input']>;
   emailSubscribedToCurated?: InputMaybe<Scalars['Boolean']['input']>;
   expandedFrontpageSections?: InputMaybe<ExpandedFrontpageSectionsSettingsInput>;
   facebookProfileURL?: InputMaybe<Scalars['String']['input']>;
@@ -1767,6 +1912,7 @@ type CreateUserDataInput = {
   githubProfileURL?: InputMaybe<Scalars['String']['input']>;
   googleLocation?: InputMaybe<Scalars['JSON']['input']>;
   groups?: InputMaybe<Array<Scalars['String']['input']>>;
+  hailboxOptIn?: InputMaybe<Scalars['Boolean']['input']>;
   hideActiveDialogueUsers?: InputMaybe<Scalars['Boolean']['input']>;
   hideCommunitySection?: InputMaybe<Scalars['Boolean']['input']>;
   hideDialogueFacilitation?: InputMaybe<Scalars['Boolean']['input']>;
@@ -1789,6 +1935,7 @@ type CreateUserDataInput = {
   howOthersCanHelpMe?: InputMaybe<CreateRevisionDataInput>;
   isAdmin?: InputMaybe<Scalars['Boolean']['input']>;
   jobTitle?: InputMaybe<Scalars['String']['input']>;
+  justifiedText?: InputMaybe<Scalars['Boolean']['input']>;
   karmaChangeBatchStart?: InputMaybe<Scalars['Date']['input']>;
   karmaChangeLastOpened?: InputMaybe<Scalars['Date']['input']>;
   karmaChangeNotifierSettings?: InputMaybe<Scalars['JSON']['input']>;
@@ -1871,6 +2018,7 @@ type CreateUserDataInput = {
   theme?: InputMaybe<Scalars['JSON']['input']>;
   twitterProfileURL?: InputMaybe<Scalars['String']['input']>;
   twitterProfileURLAdmin?: InputMaybe<Scalars['String']['input']>;
+  ultraFeedSettings?: InputMaybe<Scalars['JSON']['input']>;
   unsubscribeFromAll?: InputMaybe<Scalars['Boolean']['input']>;
   username?: InputMaybe<Scalars['String']['input']>;
   viewUnreviewedComments?: InputMaybe<Scalars['Boolean']['input']>;
@@ -1895,10 +2043,12 @@ type CreateUserMostValuablePostInput = {
 
 type CreateUserRateLimitDataInput = {
   actionsPerInterval: Scalars['Float']['input'];
-  endedAt: Scalars['Date']['input'];
+  endedAt?: InputMaybe<Scalars['Date']['input']>;
   intervalLength: Scalars['Float']['input'];
   intervalUnit: UserRateLimitIntervalUnit;
   legacyData?: InputMaybe<Scalars['JSON']['input']>;
+  liftAtAverageKarma?: InputMaybe<Scalars['Float']['input']>;
+  liftAverageKarmaCount?: InputMaybe<Scalars['Int']['input']>;
   type: UserRateLimitType;
   userId: Scalars['String']['input'];
 };
@@ -2037,6 +2187,11 @@ type DebouncerEvents = {
   createdAt: Scalars['Date']['output'];
   legacyData?: Maybe<Scalars['JSON']['output']>;
   schemaVersion: Scalars['Float']['output'];
+};
+
+type DevPreviewUrlOutput = {
+  __typename?: 'DevPreviewUrlOutput';
+  url: Scalars['String']['output'];
 };
 
 type DialogueCheck = {
@@ -2195,7 +2350,7 @@ type ElicitUser = {
 type EmailPreview = {
   __typename?: 'EmailPreview';
   html?: Maybe<Scalars['String']['output']>;
-  subject?: Maybe<Scalars['String']['output']>;
+  subject: Scalars['String']['output'];
   text?: Maybe<Scalars['String']['output']>;
   to?: Maybe<Scalars['String']['output']>;
 };
@@ -2211,6 +2366,11 @@ type EmailTokens = {
 type EmptyViewInput = {
   /** @deprecated GraphQL doesn't support empty input types, so we need to provide a field.  Don't pass anything in, it doesn't do anything. */
   _?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+type EnsureResearchScratchDocumentOutput = {
+  __typename?: 'EnsureResearchScratchDocumentOutput';
+  documentId: Scalars['String']['output'];
 };
 
 type ExpandedFrontpageSectionsSettingsInput = {
@@ -2315,10 +2475,38 @@ type FieldChangeSelector = {
   default?: InputMaybe<EmptyViewInput>;
 };
 
+type FireResearchConversationInput = {
+  activeDocumentId: Scalars['String']['input'];
+  baseEnvironmentId?: InputMaybe<Scalars['String']['input']>;
+  conversationId: Scalars['String']['input'];
+  kind: ResearchEntrypointKind;
+  projectId: Scalars['String']['input'];
+  promptHtml: Scalars['String']['input'];
+  runtime?: InputMaybe<Scalars['String']['input']>;
+};
+
 type FrontpageClassification = {
   __typename?: 'FrontpageClassification';
   isFrontpage: Scalars['Boolean']['output'];
   probability: Scalars['Float']['output'];
+};
+
+type FrontpagePostScoreBreakdown = {
+  __typename?: 'FrontpagePostScoreBreakdown';
+  activityFactor?: Maybe<Scalars['Float']['output']>;
+  additiveTerms: Array<FrontpageScoreTerm>;
+  ageHours: Scalars['Float']['output'];
+  ageOffsetHours: Scalars['Float']['output'];
+  decayDivisor: Scalars['Float']['output'];
+  decayExponent: Scalars['Float']['output'];
+  filteredScore: Scalars['Float']['output'];
+  multiplicativeTerms: Array<FrontpageScoreTerm>;
+};
+
+type FrontpageScoreTerm = {
+  __typename?: 'FrontpageScoreTerm';
+  label: Scalars['String']['output'];
+  value: Scalars['Float']['output'];
 };
 
 type GivingSeasonHeart = {
@@ -2590,6 +2778,46 @@ type LlmMessage = {
   userId?: Maybe<Scalars['String']['output']>;
 };
 
+type LlmRun = {
+  __typename?: 'LlmRun';
+  _id: Scalars['String']['output'];
+  completedAt?: Maybe<Scalars['Date']['output']>;
+  contextMessage?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['Date']['output'];
+  error?: Maybe<Scalars['String']['output']>;
+  gatewayModelId: Scalars['String']['output'];
+  invocationContext: Scalars['String']['output'];
+  modelName: Scalars['String']['output'];
+  post?: Maybe<Post>;
+  replyCommentId?: Maybe<Scalars['String']['output']>;
+  response?: Maybe<Scalars['String']['output']>;
+  status: Scalars['String']['output'];
+  systemPrompt: Scalars['String']['output'];
+  transcriptEntries: Array<LlmRunTranscriptEntry>;
+  triggerCommentId?: Maybe<Scalars['String']['output']>;
+};
+
+type LlmRunSelector = {
+  default?: InputMaybe<EmptyViewInput>;
+};
+
+type LlmRunTranscriptEntry = {
+  __typename?: 'LlmRunTranscriptEntry';
+  _id: Scalars['String']['output'];
+  attempt: Scalars['Int']['output'];
+  createdAt: Scalars['Date']['output'];
+  extra?: Maybe<Scalars['JSON']['output']>;
+  index: Scalars['Int']['output'];
+  llmRunId: Scalars['String']['output'];
+  query?: Maybe<Scalars['String']['output']>;
+  text?: Maybe<Scalars['String']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  toolCallId?: Maybe<Scalars['String']['output']>;
+  toolName?: Maybe<Scalars['String']['output']>;
+  type: Scalars['String']['output'];
+  url?: Maybe<Scalars['String']['output']>;
+};
+
 type Localgroup = {
   __typename?: 'Localgroup';
   _id: Scalars['String']['output'];
@@ -2733,6 +2961,11 @@ type ManifoldProbabilitiesCache = {
   year: Scalars['Float']['output'];
 };
 
+type MarkResearchConversationReadOutput = {
+  __typename?: 'MarkResearchConversationReadOutput';
+  ok: Scalars['Boolean']['output'];
+};
+
 type MarketplaceHomePageDesign = {
   __typename?: 'MarketplaceHomePageDesign';
   commentBaseScore: Scalars['Int']['output'];
@@ -2741,6 +2974,21 @@ type MarketplaceHomePageDesign = {
   publicId: Scalars['String']['output'];
   title: Scalars['String']['output'];
   verified: Scalars['Boolean']['output'];
+};
+
+type MergeAccountsFailure = {
+  __typename?: 'MergeAccountsFailure';
+  collectionName?: Maybe<Scalars['String']['output']>;
+  documentId?: Maybe<Scalars['String']['output']>;
+  message: Scalars['String']['output'];
+  stage: Scalars['String']['output'];
+};
+
+type MergeAccountsResult = {
+  __typename?: 'MergeAccountsResult';
+  completed: Scalars['Boolean']['output'];
+  failures: Array<MergeAccountsFailure>;
+  success: Scalars['Boolean']['output'];
 };
 
 type Message = {
@@ -2820,6 +3068,19 @@ type MigrationsDashboardData = {
   migrations?: Maybe<Array<MigrationStatus>>;
 };
 
+type ModerationContentRejectionInput = {
+  collectionName: ContentCollectionName;
+  documentId: Scalars['String']['input'];
+  reason: Scalars['String']['input'];
+  templateIds?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+type ModerationMessageInput = {
+  contents: CreateRevisionDataInput;
+  conversationId?: InputMaybe<Scalars['String']['input']>;
+  noEmail?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
 type ModerationTemplate = {
   __typename?: 'ModerationTemplate';
   _id: Scalars['String']['output'];
@@ -2856,6 +3117,12 @@ type ModerationTemplateType =
   | 'Messages'
   | 'Rejections';
 
+type ModerationTemplateUsageCount = {
+  __typename?: 'ModerationTemplateUsageCount';
+  count: Scalars['Int']['output'];
+  templateId: Scalars['String']['output'];
+};
+
 type ModerationTemplatesModerationTemplatesListInput = {
   collectionName?: InputMaybe<Scalars['String']['input']>;
 };
@@ -2886,6 +3153,9 @@ type ModeratorActionSelector = {
 
 type ModeratorActionType =
   | 'autoBlockedFromSendingDMs'
+  | 'autoPurgedLlmRejectedSpam'
+  | 'autoPurgedProfileSpam'
+  | 'autoRemovedLlmRejectedUser'
   | 'exemptFromRateLimits'
   | 'flaggedForNDMs'
   | 'lowAverageKarmaCommentAlert'
@@ -2928,6 +3198,12 @@ type ModeratorIPAddressInfo = {
   __typename?: 'ModeratorIPAddressInfo';
   ip: Scalars['String']['output'];
   userIds: Array<Scalars['String']['output']>;
+};
+
+type MultiAiDigestIssueOutput = {
+  __typename?: 'MultiAiDigestIssueOutput';
+  results: Array<AiDigestIssue>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
 };
 
 type MultiArbitalTagContentRelInput = {
@@ -3309,6 +3585,12 @@ type MultiLlmConversationOutput = {
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
 
+type MultiLlmRunOutput = {
+  __typename?: 'MultiLlmRunOutput';
+  results: Array<LlmRun>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+};
+
 type MultiLocalgroupInput = {
   enableCache?: InputMaybe<Scalars['Boolean']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
@@ -3471,6 +3753,12 @@ type MultiRSSFeedOutput = {
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
 
+type MultiRejectionAppealOutput = {
+  __typename?: 'MultiRejectionAppealOutput';
+  results: Array<RejectionAppeal>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+};
+
 type MultiReportInput = {
   enableCache?: InputMaybe<Scalars['Boolean']['input']>;
   enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
@@ -3481,6 +3769,71 @@ type MultiReportInput = {
 type MultiReportOutput = {
   __typename?: 'MultiReportOutput';
   results: Array<Report>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+};
+
+type MultiResearchConversationEventInput = {
+  enableCache?: InputMaybe<Scalars['Boolean']['input']>;
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  terms?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+type MultiResearchConversationEventOutput = {
+  __typename?: 'MultiResearchConversationEventOutput';
+  results: Array<ResearchConversationEvent>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+};
+
+type MultiResearchConversationInput = {
+  enableCache?: InputMaybe<Scalars['Boolean']['input']>;
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  terms?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+type MultiResearchConversationOutput = {
+  __typename?: 'MultiResearchConversationOutput';
+  results: Array<ResearchConversation>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+};
+
+type MultiResearchDocumentInput = {
+  enableCache?: InputMaybe<Scalars['Boolean']['input']>;
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  terms?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+type MultiResearchDocumentOutput = {
+  __typename?: 'MultiResearchDocumentOutput';
+  results: Array<ResearchDocument>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+};
+
+type MultiResearchEnvironmentInput = {
+  enableCache?: InputMaybe<Scalars['Boolean']['input']>;
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  terms?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+type MultiResearchEnvironmentOutput = {
+  __typename?: 'MultiResearchEnvironmentOutput';
+  results: Array<ResearchEnvironment>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+};
+
+type MultiResearchProjectInput = {
+  enableCache?: InputMaybe<Scalars['Boolean']['input']>;
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  terms?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+type MultiResearchProjectOutput = {
+  __typename?: 'MultiResearchProjectOutput';
+  results: Array<ResearchProject>;
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
 
@@ -3734,30 +4087,39 @@ type Mutation = {
   __typename?: 'Mutation';
   AddGivingSeasonHeart: Array<GivingSeasonHeart>;
   CancelRSVPToEvent?: Maybe<Post>;
+  ClearAiDigestRecommendationHistory: Scalars['Int']['output'];
+  GenerateAiDigestIssues: Array<Scalars['String']['output']>;
   ImportGoogleDoc?: Maybe<Post>;
   MakeElicitPrediction?: Maybe<ElicitBlockData>;
   MarkAllNotificationsAsRead?: Maybe<Scalars['Boolean']['output']>;
+  MergeAccounts: MergeAccountsResult;
   NewUserCompleteProfile?: Maybe<NewUserCompletedProfile>;
   PetrovDayLaunchMissile?: Maybe<PetrovDayLaunchMissileData>;
   RSVPToEvent?: Maybe<Post>;
   RefreshDbSettings?: Maybe<Scalars['Boolean']['output']>;
   RemoveGivingSeasonHeart: Array<GivingSeasonHeart>;
+  RestoreRSVPToEvent?: Maybe<Post>;
   SoftDeleteUser: Scalars['Boolean']['output'];
   UpdateSearchSynonyms: Array<Scalars['String']['output']>;
   UserExpandFrontpageSection?: Maybe<Scalars['Boolean']['output']>;
   UserUpdateSubforumMembership?: Maybe<User>;
   acceptTypoSuggestion: TypoSuggestion;
+  addModeratorNote?: Maybe<User>;
   addOrUpvoteTag?: Maybe<TagRel>;
   addTags?: Maybe<Scalars['Boolean']['output']>;
   adminSendBulkEmail: AdminSendBulkEmailResult;
   adminSendTestEmail: AdminSendTestEmailResult;
+  alignNarrationRecording: NarrationRecordingAlignment;
   alignmentComment?: Maybe<Comment>;
   alignmentPost?: Maybe<Post>;
   analyticsEvent?: Maybe<Scalars['Boolean']['output']>;
+  answerResearchConversationQuestion?: Maybe<AnswerResearchQuestionOutput>;
   approveUserCurrentContentOnly: Scalars['Boolean']['output'];
-  autosaveRevision?: Maybe<Revision>;
+  cancelResearchConversation?: Maybe<ResearchConversationOutput>;
   clickRecommendation?: Maybe<Scalars['Boolean']['output']>;
+  completeUserModeration: CompleteUserModerationResult;
   connectCrossposter?: Maybe<Scalars['String']['output']>;
+  continueResearchConversation?: Maybe<ResearchConversationOutput>;
   convertDocumentEditorType?: Maybe<Scalars['JSON']['output']>;
   createBook?: Maybe<BookOutput>;
   createChapter?: Maybe<ChapterOutput>;
@@ -3778,7 +4140,10 @@ type Mutation = {
   createPodcastEpisode?: Maybe<PodcastEpisodeOutput>;
   createPost?: Maybe<PostOutput>;
   createRSSFeed?: Maybe<RSSFeedOutput>;
+  createRejectionAppeal?: Maybe<RejectionAppealOutput>;
   createReport?: Maybe<ReportOutput>;
+  createResearchDocument?: Maybe<ResearchDocumentOutput>;
+  createResearchProject?: Maybe<ResearchProjectOutput>;
   createSequence?: Maybe<SequenceOutput>;
   createSplashArtCoordinate?: Maybe<SplashArtCoordinateOutput>;
   createSpotlight?: Maybe<SpotlightOutput>;
@@ -3790,9 +4155,13 @@ type Mutation = {
   createUserMostValuablePost?: Maybe<UserMostValuablePostOutput>;
   createUserRateLimit?: Maybe<UserRateLimitOutput>;
   createUserTagRel?: Maybe<UserTagRelOutput>;
+  deleteChapter: Scalars['Boolean']['output'];
   dismissRecommendation?: Maybe<Scalars['Boolean']['output']>;
+  ensureResearchScratchDocument?: Maybe<EnsureResearchScratchDocumentOutput>;
+  fireResearchConversation?: Maybe<ResearchConversationOutput>;
   flipSplashArtImage?: Maybe<Scalars['Boolean']['output']>;
   generateCoverImagesForPost?: Maybe<Array<Maybe<ReviewWinnerArt>>>;
+  generateNarrationSegmentAudio: NarrationSegmentAudio;
   getClaudeAccessLink?: Maybe<Scalars['String']['output']>;
   getNewJargonTerms?: Maybe<Array<Maybe<JargonTerm>>>;
   importUrlAsDraftPost: ExternalPostImportData;
@@ -3805,8 +4174,11 @@ type Mutation = {
   markAsReadOrUnread?: Maybe<Scalars['Boolean']['output']>;
   markConversationRead: Scalars['Boolean']['output'];
   markPostCommentsRead?: Maybe<Scalars['Boolean']['output']>;
+  markResearchConversationRead?: Maybe<MarkResearchConversationReadOutput>;
   mergeTags?: Maybe<Scalars['Boolean']['output']>;
+  mintDevPreviewUrl?: Maybe<DevPreviewUrlOutput>;
   moderateComment?: Maybe<Comment>;
+  moveSequencePost: Scalars['Boolean']['output'];
   observeRecommendation?: Maybe<Scalars['Boolean']['output']>;
   performVoteComment?: Maybe<VoteResultComment>;
   performVoteMessage?: Maybe<VoteResultMessage>;
@@ -3815,23 +4187,37 @@ type Mutation = {
   performVoteRevision?: Maybe<VoteResultRevision>;
   performVoteTag?: Maybe<VoteResultTag>;
   performVoteTagRel?: Maybe<VoteResultTagRel>;
+  prepareCommentNarration: NarrationScript;
+  prepareNarration: NarrationScript;
+  previewNarrationNamePronunciation: Scalars['String']['output'];
   promoteLensToMain?: Maybe<Scalars['Boolean']['output']>;
   publishAndDeDuplicateSpotlight?: Maybe<Spotlight>;
   publishHomePageDesign?: Maybe<HomePageDesignMutationOutput>;
+  recordModerationTemplatesUsed: Scalars['Boolean']['output'];
   rejectContentAndRemoveUserFromQueue: Scalars['Boolean']['output'];
   rejectTypoSuggestion: TypoSuggestion;
+  reorderResearchDocuments?: Maybe<ReorderResearchDocumentsOutput>;
   reorderSummaries?: Maybe<Scalars['Boolean']['output']>;
   rerunLlmCheck: AutomatedContentEvaluation;
   resetPassword?: Maybe<Scalars['String']['output']>;
+  restartResearchSandbox?: Maybe<RestartResearchSandboxOutput>;
   resyncRssFeed: Scalars['Boolean']['output'];
   revertPostToRevision?: Maybe<Post>;
   revertTagToRevision?: Maybe<Tag>;
+  reviewCommentForAlignment?: Maybe<Comment>;
+  reviewPostForAlignment?: Maybe<Post>;
   runLlmCheckForDocument: AutomatedContentEvaluation;
+  runPangramOnText: PangramTextEvaluationResult;
+  saveResearchEnvironment?: Maybe<SaveResearchEnvironmentOutput>;
   sendEventTriggeredDM: Scalars['Boolean']['output'];
   sendNewDialogueMessageNotification: Scalars['Boolean']['output'];
+  setClaudeCodeOAuthToken?: Maybe<SetClaudeCodeOAuthTokenOutput>;
+  setCommentSuggestedForAlignment?: Maybe<Comment>;
   setHomePageDesignVerified?: Maybe<HomePageDesign>;
   setIsBookmarked?: Maybe<SetIsBookmarkedOutput>;
   setIsHidden: User;
+  setPostSuggestedForAlignment?: Maybe<Post>;
+  setPostSuggestedForCuration?: Maybe<Post>;
   setVoteComment?: Maybe<Comment>;
   setVoteMessage?: Maybe<Message>;
   setVoteMultiDocument?: Maybe<MultiDocument>;
@@ -3863,9 +4249,14 @@ type Mutation = {
   updateModeratorAction?: Maybe<ModeratorActionOutput>;
   updateMultiDocument?: Maybe<MultiDocumentOutput>;
   updateNotification?: Maybe<NotificationOutput>;
-  updatePost?: Maybe<PostOutput>;
+  updatePost?: Maybe<UpdatePostOutput>;
   updateRSSFeed?: Maybe<RSSFeedOutput>;
+  updateRejectionAppeal?: Maybe<RejectionAppealOutput>;
   updateReport?: Maybe<ReportOutput>;
+  updateResearchConversation?: Maybe<ResearchConversationOutput>;
+  updateResearchDocument?: Maybe<ResearchDocumentOutput>;
+  updateResearchEnvironment?: Maybe<ResearchEnvironmentOutput>;
+  updateResearchProject?: Maybe<ResearchProjectOutput>;
   updateRevision?: Maybe<RevisionOutput>;
   updateSequence?: Maybe<SequenceOutput>;
   updateSpotlight?: Maybe<SpotlightOutput>;
@@ -3896,6 +4287,19 @@ type MutationCancelRSVPToEventArgs = {
 };
 
 
+type MutationClearAiDigestRecommendationHistoryArgs = {
+  days: Scalars['Int']['input'];
+  userSlug?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type MutationGenerateAiDigestIssuesArgs = {
+  count?: InputMaybe<Scalars['Int']['input']>;
+  countsTowardHistory?: InputMaybe<Scalars['Boolean']['input']>;
+  userSlug?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 type MutationImportGoogleDocArgs = {
   fileUrl: Scalars['String']['input'];
   postId?: InputMaybe<Scalars['String']['input']>;
@@ -3905,6 +4309,13 @@ type MutationImportGoogleDocArgs = {
 type MutationMakeElicitPredictionArgs = {
   prediction?: InputMaybe<Scalars['Int']['input']>;
   questionId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type MutationMergeAccountsArgs = {
+  dryRun: Scalars['Boolean']['input'];
+  sourceUserId: Scalars['String']['input'];
+  targetUserId: Scalars['String']['input'];
 };
 
 
@@ -3932,6 +4343,12 @@ type MutationRSVPToEventArgs = {
 
 type MutationRemoveGivingSeasonHeartArgs = {
   electionName: Scalars['String']['input'];
+};
+
+
+type MutationRestoreRSVPToEventArgs = {
+  postId: Scalars['String']['input'];
+  rsvp: RSVPInput;
 };
 
 
@@ -3963,6 +4380,12 @@ type MutationacceptTypoSuggestionArgs = {
 };
 
 
+type MutationaddModeratorNoteArgs = {
+  note: Scalars['String']['input'];
+  userId: Scalars['String']['input'];
+};
+
+
 type MutationaddOrUpvoteTagArgs = {
   postId?: InputMaybe<Scalars['String']['input']>;
   tagId?: InputMaybe<Scalars['String']['input']>;
@@ -3985,9 +4408,14 @@ type MutationadminSendTestEmailArgs = {
 };
 
 
+type MutationalignNarrationRecordingArgs = {
+  narrationScriptId: Scalars['String']['input'];
+};
+
+
 type MutationalignmentCommentArgs = {
-  af?: InputMaybe<Scalars['Boolean']['input']>;
-  commentId?: InputMaybe<Scalars['String']['input']>;
+  af: Scalars['Boolean']['input'];
+  commentId: Scalars['String']['input'];
 };
 
 
@@ -4003,14 +4431,20 @@ type MutationanalyticsEventArgs = {
 };
 
 
+type MutationanswerResearchConversationQuestionArgs = {
+  answersJson: Scalars['String']['input'];
+  conversationId: Scalars['String']['input'];
+  toolUseId: Scalars['String']['input'];
+};
+
+
 type MutationapproveUserCurrentContentOnlyArgs = {
   userId: Scalars['String']['input'];
 };
 
 
-type MutationautosaveRevisionArgs = {
-  contents: AutosaveContentType;
-  postId: Scalars['String']['input'];
+type MutationcancelResearchConversationArgs = {
+  conversationId: Scalars['String']['input'];
 };
 
 
@@ -4019,8 +4453,20 @@ type MutationclickRecommendationArgs = {
 };
 
 
+type MutationcompleteUserModerationArgs = {
+  input: CompleteUserModerationInput;
+};
+
+
 type MutationconnectCrossposterArgs = {
   token?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type MutationcontinueResearchConversationArgs = {
+  activeDocumentId: Scalars['String']['input'];
+  conversationId: Scalars['String']['input'];
+  promptHtml: Scalars['String']['input'];
 };
 
 
@@ -4128,8 +4574,23 @@ type MutationcreateRSSFeedArgs = {
 };
 
 
+type MutationcreateRejectionAppealArgs = {
+  data: CreateRejectionAppealDataInput;
+};
+
+
 type MutationcreateReportArgs = {
   data: CreateReportDataInput;
+};
+
+
+type MutationcreateResearchDocumentArgs = {
+  data: CreateResearchDocumentDataInput;
+};
+
+
+type MutationcreateResearchProjectArgs = {
+  data: CreateResearchProjectDataInput;
 };
 
 
@@ -4188,8 +4649,23 @@ type MutationcreateUserTagRelArgs = {
 };
 
 
+type MutationdeleteChapterArgs = {
+  chapterId: Scalars['String']['input'];
+};
+
+
 type MutationdismissRecommendationArgs = {
   postId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type MutationensureResearchScratchDocumentArgs = {
+  projectId: Scalars['String']['input'];
+};
+
+
+type MutationfireResearchConversationArgs = {
+  input: FireResearchConversationInput;
 };
 
 
@@ -4201,6 +4677,12 @@ type MutationflipSplashArtImageArgs = {
 type MutationgenerateCoverImagesForPostArgs = {
   postId: Scalars['String']['input'];
   prompt?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type MutationgenerateNarrationSegmentAudioArgs = {
+  narrationSegmentId: Scalars['String']['input'];
+  voice: NarrationVoiceChoiceInput;
 };
 
 
@@ -4265,6 +4747,11 @@ type MutationmarkPostCommentsReadArgs = {
 };
 
 
+type MutationmarkResearchConversationReadArgs = {
+  conversationId: Scalars['String']['input'];
+};
+
+
 type MutationmergeTagsArgs = {
   redirectSource: Scalars['Boolean']['input'];
   sourceTagId: Scalars['String']['input'];
@@ -4273,11 +4760,24 @@ type MutationmergeTagsArgs = {
 };
 
 
+type MutationmintDevPreviewUrlArgs = {
+  conversationId: Scalars['String']['input'];
+};
+
+
 type MutationmoderateCommentArgs = {
   commentId?: InputMaybe<Scalars['String']['input']>;
   deleted?: InputMaybe<Scalars['Boolean']['input']>;
   deletedPublic?: InputMaybe<Scalars['Boolean']['input']>;
   deletedReason?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type MutationmoveSequencePostArgs = {
+  fromChapterId: Scalars['String']['input'];
+  postId: Scalars['String']['input'];
+  toChapterId: Scalars['String']['input'];
+  toIndex: Scalars['Int']['input'];
 };
 
 
@@ -4335,6 +4835,22 @@ type MutationperformVoteTagRelArgs = {
 };
 
 
+type MutationprepareCommentNarrationArgs = {
+  commentId: Scalars['String']['input'];
+};
+
+
+type MutationprepareNarrationArgs = {
+  postId: Scalars['String']['input'];
+};
+
+
+type MutationpreviewNarrationNamePronunciationArgs = {
+  pronunciation: Scalars['String']['input'];
+  userId: Scalars['String']['input'];
+};
+
+
 type MutationpromoteLensToMainArgs = {
   lensId: Scalars['String']['input'];
 };
@@ -4350,6 +4866,13 @@ type MutationpublishHomePageDesignArgs = {
 };
 
 
+type MutationrecordModerationTemplatesUsedArgs = {
+  collectionName: ContentCollectionName;
+  documentId: Scalars['String']['input'];
+  templateIds: Array<Scalars['String']['input']>;
+};
+
+
 type MutationrejectContentAndRemoveUserFromQueueArgs = {
   collectionName: ContentCollectionName;
   documentId: Scalars['String']['input'];
@@ -4361,6 +4884,12 @@ type MutationrejectContentAndRemoveUserFromQueueArgs = {
 
 type MutationrejectTypoSuggestionArgs = {
   suggestionId: Scalars['String']['input'];
+};
+
+
+type MutationreorderResearchDocumentsArgs = {
+  orderedIds: Array<Scalars['String']['input']>;
+  projectId: Scalars['String']['input'];
 };
 
 
@@ -4382,6 +4911,11 @@ type MutationresetPasswordArgs = {
 };
 
 
+type MutationrestartResearchSandboxArgs = {
+  conversationId: Scalars['String']['input'];
+};
+
+
 type MutationresyncRssFeedArgs = {
   feedId: Scalars['String']['input'];
 };
@@ -4399,9 +4933,33 @@ type MutationrevertTagToRevisionArgs = {
 };
 
 
+type MutationreviewCommentForAlignmentArgs = {
+  approved: Scalars['Boolean']['input'];
+  commentId: Scalars['String']['input'];
+};
+
+
+type MutationreviewPostForAlignmentArgs = {
+  approved: Scalars['Boolean']['input'];
+  postId: Scalars['String']['input'];
+};
+
+
 type MutationrunLlmCheckForDocumentArgs = {
   collectionName: ContentCollectionName;
   documentId: Scalars['String']['input'];
+};
+
+
+type MutationrunPangramOnTextArgs = {
+  model?: InputMaybe<PangramModel>;
+  text: Scalars['String']['input'];
+};
+
+
+type MutationsaveResearchEnvironmentArgs = {
+  conversationId: Scalars['String']['input'];
+  withConversation: Scalars['Boolean']['input'];
 };
 
 
@@ -4413,6 +4971,17 @@ type MutationsendEventTriggeredDMArgs = {
 type MutationsendNewDialogueMessageNotificationArgs = {
   dialogueHtml: Scalars['String']['input'];
   postId: Scalars['String']['input'];
+};
+
+
+type MutationsetClaudeCodeOAuthTokenArgs = {
+  token: Scalars['String']['input'];
+};
+
+
+type MutationsetCommentSuggestedForAlignmentArgs = {
+  commentId: Scalars['String']['input'];
+  suggested: Scalars['Boolean']['input'];
 };
 
 
@@ -4431,6 +5000,18 @@ type MutationsetIsBookmarkedArgs = {
 type MutationsetIsHiddenArgs = {
   isHidden: Scalars['Boolean']['input'];
   postId: Scalars['String']['input'];
+};
+
+
+type MutationsetPostSuggestedForAlignmentArgs = {
+  postId: Scalars['String']['input'];
+  suggested: Scalars['Boolean']['input'];
+};
+
+
+type MutationsetPostSuggestedForCurationArgs = {
+  postId: Scalars['String']['input'];
+  suggested: Scalars['Boolean']['input'];
 };
 
 
@@ -4641,8 +5222,38 @@ type MutationupdateRSSFeedArgs = {
 };
 
 
+type MutationupdateRejectionAppealArgs = {
+  data: UpdateRejectionAppealDataInput;
+  selector: SelectorInput;
+};
+
+
 type MutationupdateReportArgs = {
   data: UpdateReportDataInput;
+  selector: SelectorInput;
+};
+
+
+type MutationupdateResearchConversationArgs = {
+  data: UpdateResearchConversationDataInput;
+  selector: SelectorInput;
+};
+
+
+type MutationupdateResearchDocumentArgs = {
+  data: UpdateResearchDocumentDataInput;
+  selector: SelectorInput;
+};
+
+
+type MutationupdateResearchEnvironmentArgs = {
+  data: UpdateResearchEnvironmentDataInput;
+  selector: SelectorInput;
+};
+
+
+type MutationupdateResearchProjectArgs = {
+  data: UpdateResearchProjectDataInput;
   selector: SelectorInput;
 };
 
@@ -4722,6 +5333,102 @@ type MyDialoguesResult = {
   results: Array<Post>;
 };
 
+type NarrationAdminOptions = {
+  __typename?: 'NarrationAdminOptions';
+  models: Array<NarrationModel>;
+  voices: Array<NarrationVoice>;
+};
+
+type NarrationImageDescription = {
+  __typename?: 'NarrationImageDescription';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+};
+
+type NarrationModel = {
+  __typename?: 'NarrationModel';
+  description?: Maybe<Scalars['String']['output']>;
+  modelId: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+};
+
+type NarrationOptions = {
+  __typename?: 'NarrationOptions';
+  adminOptions?: Maybe<NarrationAdminOptions>;
+  voices: Array<NarrationVoice>;
+};
+
+type NarrationRecording = {
+  __typename?: 'NarrationRecording';
+  _id: Scalars['String']['output'];
+  audioUrl: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  durationMs: Scalars['Int']['output'];
+  postId: Scalars['String']['output'];
+};
+
+type NarrationRecordingAlignment = {
+  __typename?: 'NarrationRecordingAlignment';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  narrationRecordingId: Scalars['String']['output'];
+  narrationScriptId: Scalars['String']['output'];
+  timingsUrl?: Maybe<Scalars['String']['output']>;
+};
+
+type NarrationScript = {
+  __typename?: 'NarrationScript';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  preprocessorVersion: Scalars['Int']['output'];
+  revisionId: Scalars['String']['output'];
+  scriptUrl?: Maybe<Scalars['String']['output']>;
+  segments: Array<NarrationSegment>;
+};
+
+type NarrationSegment = {
+  __typename?: 'NarrationSegment';
+  _id: Scalars['String']['output'];
+  characterCount: Scalars['Int']['output'];
+  createdAt: Scalars['Date']['output'];
+  endBlockIndex: Scalars['Int']['output'];
+  narrationScriptId: Scalars['String']['output'];
+  segmentIndex: Scalars['Int']['output'];
+  startBlockIndex: Scalars['Int']['output'];
+};
+
+type NarrationSegmentAudio = {
+  __typename?: 'NarrationSegmentAudio';
+  _id: Scalars['String']['output'];
+  audioUrl?: Maybe<Scalars['String']['output']>;
+  billedCharacters?: Maybe<Scalars['Int']['output']>;
+  createdAt: Scalars['Date']['output'];
+  durationMs?: Maybe<Scalars['Int']['output']>;
+  elevenLabsRequestId?: Maybe<Scalars['String']['output']>;
+  modelId: Scalars['String']['output'];
+  narrationSegmentId: Scalars['String']['output'];
+  similarityBoost: Scalars['Float']['output'];
+  speed: Scalars['Float']['output'];
+  stability: Scalars['Float']['output'];
+  style: Scalars['Float']['output'];
+  timingsUrl?: Maybe<Scalars['String']['output']>;
+  userId?: Maybe<Scalars['String']['output']>;
+  voiceId: Scalars['String']['output'];
+};
+
+type NarrationVoice = {
+  __typename?: 'NarrationVoice';
+  description: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  previewUrl: Scalars['String']['output'];
+  voiceId: Scalars['String']['output'];
+};
+
+type NarrationVoiceChoiceInput = {
+  modelId: Scalars['String']['input'];
+  voiceId: Scalars['String']['input'];
+};
+
 type NetKarmaChangesForAuthorsOverPeriod = {
   __typename?: 'NetKarmaChangesForAuthorsOverPeriod';
   netKarma?: Maybe<Scalars['Int']['output']>;
@@ -4762,11 +5469,6 @@ type NotificationCounts = {
   faviconBadgeNumber: Scalars['Int']['output'];
   unreadNotifications: Scalars['Int']['output'];
   unreadPrivateMessages: Scalars['Int']['output'];
-};
-
-type NotificationDisplaysResult = {
-  __typename?: 'NotificationDisplaysResult';
-  results: Array<Scalars['JSON']['output']>;
 };
 
 type NotificationOutput = {
@@ -4815,12 +5517,29 @@ type OAuthClient = {
   createdAt: Scalars['Date']['output'];
 };
 
+type PangramModel =
+  | 'pangram3'
+  | 'pangram4';
+
+type PangramTextEvaluationResult = {
+  __typename?: 'PangramTextEvaluationResult';
+  analyzedText: Scalars['String']['output'];
+  pangramApiVersion: Scalars['String']['output'];
+  pangramMaxScore?: Maybe<Scalars['Float']['output']>;
+  pangramPrediction?: Maybe<Scalars['String']['output']>;
+  pangramScore: Scalars['Float']['output'];
+  pangramWindowScores?: Maybe<Array<PangramWindowScore>>;
+};
+
 type PangramWindowScore = {
   __typename?: 'PangramWindowScore';
+  confidence?: Maybe<Scalars['String']['output']>;
   endIndex: Scalars['Int']['output'];
+  label?: Maybe<Scalars['String']['output']>;
   score: Scalars['Float']['output'];
   startIndex: Scalars['Int']['output'];
   text: Scalars['String']['output'];
+  wordCount?: Maybe<Scalars['Int']['output']>;
 };
 
 type PartiallyReadSequenceItemInput = {
@@ -5002,6 +5721,7 @@ type Post = {
   commentsLockedToAccountsCreatedAfter?: Maybe<Scalars['Date']['output']>;
   contactInfo?: Maybe<Scalars['String']['output']>;
   contents?: Maybe<Revision>;
+  contentsExcerpt?: Maybe<RevisionExcerpt>;
   contents_latest?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['Date']['output']>;
   curatedDate?: Maybe<Scalars['Date']['output']>;
@@ -5062,7 +5782,6 @@ type Post = {
   isFuture: Scalars['Boolean']['output'];
   isRead?: Maybe<Scalars['Boolean']['output']>;
   joinEventLink?: Maybe<Scalars['String']['output']>;
-  languageModelSummary?: Maybe<Scalars['String']['output']>;
   lastCommentPromotedAt?: Maybe<Scalars['Date']['output']>;
   lastCommentedAt: Scalars['Date']['output'];
   lastPromotedComment?: Maybe<Comment>;
@@ -5090,6 +5809,7 @@ type Post = {
   mongoLocation?: Maybe<Scalars['JSON']['output']>;
   mostRecentPublishedDialogueResponseDate?: Maybe<Scalars['Date']['output']>;
   myEditorAccess: Scalars['String']['output'];
+  narrationRecording?: Maybe<NarrationRecording>;
   nextDayReminderSent: Scalars['Boolean']['output'];
   nextPost?: Maybe<Post>;
   noIndex: Scalars['Boolean']['output'];
@@ -5101,6 +5821,7 @@ type Post = {
   organizerIds?: Maybe<Array<Scalars['String']['output']>>;
   organizers?: Maybe<Array<User>>;
   originalPostRelationSourceId?: Maybe<Scalars['String']['output']>;
+  pageContent?: Maybe<PostPageContent>;
   pageUrl: Scalars['String']['output'];
   pageUrlRelative?: Maybe<Scalars['String']['output']>;
   pingbacks?: Maybe<Scalars['JSON']['output']>;
@@ -5229,6 +5950,11 @@ type PostnextPostArgs = {
 };
 
 
+type PostpageContentArgs = {
+  version?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 type PostprevPostArgs = {
   sequenceId?: InputMaybe<Scalars['String']['input']>;
 };
@@ -5340,6 +6066,14 @@ type PostOutput = {
   data?: Maybe<Post>;
 };
 
+type PostPageContent = {
+  __typename?: 'PostPageContent';
+  commentsByBlock?: Maybe<Scalars['JSON']['output']>;
+  highKarmaCommentsByBlock?: Maybe<Scalars['JSON']['output']>;
+  html: Scalars['String']['output'];
+  sections: Scalars['JSON']['output'];
+};
+
 type PostRecommendation = {
   __typename?: 'PostRecommendation';
   _id: Scalars['String']['output'];
@@ -5396,6 +6130,7 @@ type PostSelector = {
   afRecentDiscussionThreadsList?: InputMaybe<PostsAfRecentDiscussionThreadsListInput>;
   alignmentSuggestedPosts?: InputMaybe<PostsAlignmentSuggestedPostsInput>;
   all_drafts?: InputMaybe<PostsAll_draftsInput>;
+  coauthoredPosts?: InputMaybe<PostsCoauthoredPostsInput>;
   community?: InputMaybe<PostsCommunityInput>;
   communityResourcePosts?: InputMaybe<PostsCommunityResourcePostsInput>;
   communityRss?: InputMaybe<PostsCommunityRssInput>;
@@ -5536,6 +6271,10 @@ type PostsAll_draftsInput = {
 type PostsBySubscribedAuthorsResult = {
   __typename?: 'PostsBySubscribedAuthorsResult';
   results: Array<Post>;
+};
+
+type PostsCoauthoredPostsInput = {
+  userId: Scalars['String']['input'];
 };
 
 type PostsCommunityInput = {
@@ -6975,10 +7714,12 @@ type Query = {
   __typename?: 'Query';
   ActiveTagCount: Scalars['Int']['output'];
   AdminMetadata?: Maybe<Scalars['String']['output']>;
+  AiDigestEmailSamplePreview: AiDigestEmailSamplePreview;
   AirtableLeaderboards: Array<AirtableLeaderboardResult>;
   AllTagsActivityFeed: AllTagsActivityFeedQueryResults;
   AnalyticsSeries?: Maybe<Array<Maybe<AnalyticsSeriesValue>>>;
   ArbitalPageData?: Maybe<ArbitalPageData>;
+  ClassicFrontpagePosts?: Maybe<ClassicFrontpagePostsResult>;
   CommentEmbeddingSearch: Array<Comment>;
   CommentEmbeddingSimilaritySearch: Array<Comment>;
   CommentsWithReacts?: Maybe<CommentsWithReactsResult>;
@@ -6988,6 +7729,7 @@ type Query = {
   CurationCandidatePosts?: Maybe<CurationCandidatePostsResult>;
   ElicitBlockData?: Maybe<ElicitBlockData>;
   EmailPreview?: Maybe<Array<Maybe<EmailPreview>>>;
+  FrontpagePostScoreBreakdown?: Maybe<FrontpagePostScoreBreakdown>;
   GetAllReviewWinners: Array<Post>;
   GetRandomUser?: Maybe<User>;
   GetUserBySlug?: Maybe<User>;
@@ -6999,11 +7741,11 @@ type Query = {
   LastCuratedDate: LastCuratedDateResult;
   Lightcone2024FundraiserStripeAmounts?: Maybe<Array<Scalars['Int']['output']>>;
   Lightcone2025FundraiserAirtableAmounts: Scalars['Int']['output'];
+  LlmModelOptions: Array<Scalars['String']['output']>;
   MigrationsDashboard?: Maybe<MigrationsDashboardData>;
   MultiPostAnalytics: MultiPostAnalyticsResult;
   MyDialogues?: Maybe<MyDialoguesResult>;
   NetKarmaChangesForAuthorsOverPeriod: Array<NetKarmaChangesForAuthorsOverPeriod>;
-  NotificationDisplays?: Maybe<NotificationDisplaysResult>;
   PetrovDay2024CheckNumberOfIncoming?: Maybe<PetrovDay2024CheckNumberOfIncomingData>;
   PetrovDayCheckIfIncoming?: Maybe<PetrovDayCheckIfIncomingData>;
   PopularComments?: Maybe<PopularCommentsResult>;
@@ -7038,8 +7780,11 @@ type Query = {
   UserReadHistory?: Maybe<UserReadHistoryResult>;
   UserReadsPerCoreTag: Array<UserCoreTagReads>;
   UsersReadPostsOfTargetUser?: Maybe<Array<Post>>;
+  UsersSearchForMerge: Array<User>;
   adminEmailPreviewAudience: AdminEmailAudiencePreview;
   adminHomePageDesigns: Array<AdminHomePageDesign>;
+  aiDigestIssue?: Maybe<SingleAiDigestIssueOutput>;
+  aiDigestIssues?: Maybe<MultiAiDigestIssueOutput>;
   arbitalTagContentRel?: Maybe<SingleArbitalTagContentRelOutput>;
   arbitalTagContentRels?: Maybe<MultiArbitalTagContentRelOutput>;
   ban?: Maybe<SingleBanOutput>;
@@ -7059,6 +7804,7 @@ type Query = {
   comment?: Maybe<SingleCommentOutput>;
   commentModeratorAction?: Maybe<SingleCommentModeratorActionOutput>;
   commentModeratorActions?: Maybe<MultiCommentModeratorActionOutput>;
+  commentNotificationFilterHistory: Array<CommentNotificationFilterFacts>;
   comments?: Maybe<MultiCommentOutput>;
   conversation?: Maybe<SingleConversationOutput>;
   conversations?: Maybe<MultiConversationOutput>;
@@ -7095,12 +7841,15 @@ type Query = {
   latestGoogleDocMetadata?: Maybe<Scalars['JSON']['output']>;
   llmConversation?: Maybe<SingleLlmConversationOutput>;
   llmConversations?: Maybe<MultiLlmConversationOutput>;
+  llmRun?: Maybe<SingleLlmRunOutput>;
+  llmRuns?: Maybe<MultiLlmRunOutput>;
   localgroup?: Maybe<SingleLocalgroupOutput>;
   localgroups?: Maybe<MultiLocalgroupOutput>;
   marketplaceHomePageDesigns: Array<MarketplaceHomePageDesign>;
   message?: Maybe<SingleMessageOutput>;
   messages?: Maybe<MultiMessageOutput>;
   moderationTemplate?: Maybe<SingleModerationTemplateOutput>;
+  moderationTemplateUsageCounts: Array<ModerationTemplateUsageCount>;
   moderationTemplates?: Maybe<MultiModerationTemplateOutput>;
   moderatorAction?: Maybe<SingleModeratorActionOutput>;
   moderatorActions?: Maybe<MultiModeratorActionOutput>;
@@ -7109,6 +7858,9 @@ type Query = {
   multiDocuments?: Maybe<MultiMultiDocumentOutput>;
   myHomePageDesignSummaries: Array<HomePageDesignSummary>;
   myHomePageDesigns: Array<HomePageDesign>;
+  narrationOptions: NarrationOptions;
+  narrationSegmentAudios: Array<NarrationSegmentAudio>;
+  narrationSelectableVoices: Array<NarrationVoice>;
   notification?: Maybe<SingleNotificationOutput>;
   notifications?: Maybe<MultiNotificationOutput>;
   petrov2024checkIfNuked?: Maybe<Scalars['Boolean']['output']>;
@@ -7124,8 +7876,27 @@ type Query = {
   posts?: Maybe<MultiPostOutput>;
   rSSFeed?: Maybe<SingleRSSFeedOutput>;
   rSSFeeds?: Maybe<MultiRSSFeedOutput>;
+  rejectionAppeal?: Maybe<SingleRejectionAppealOutput>;
+  rejectionAppeals?: Maybe<MultiRejectionAppealOutput>;
+  rejectionReview: RejectionReview;
   report?: Maybe<SingleReportOutput>;
   reports?: Maybe<MultiReportOutput>;
+  researchConversation?: Maybe<SingleResearchConversationOutput>;
+  researchConversationEvent?: Maybe<SingleResearchConversationEventOutput>;
+  researchConversationEvents?: Maybe<MultiResearchConversationEventOutput>;
+  researchConversationSidebarStatuses: Array<ResearchConversationSidebarStatus>;
+  researchConversationTranscript: Array<ResearchConversationEvent>;
+  researchConversations?: Maybe<MultiResearchConversationOutput>;
+  researchDocument?: Maybe<SingleResearchDocumentOutput>;
+  researchDocuments?: Maybe<MultiResearchDocumentOutput>;
+  researchEnvironment?: Maybe<SingleResearchEnvironmentOutput>;
+  researchEnvironments?: Maybe<MultiResearchEnvironmentOutput>;
+  researchProject?: Maybe<SingleResearchProjectOutput>;
+  researchProjects?: Maybe<MultiResearchProjectOutput>;
+  researchSandboxDirectory: ResearchSandboxDirListing;
+  researchSandboxFile: ResearchSandboxFileContents;
+  researchSandboxRunning: Scalars['Boolean']['output'];
+  researchSandboxStats: ResearchSandboxStats;
   reviewPredictionPosts: Array<Post>;
   reviewVote?: Maybe<SingleReviewVoteOutput>;
   reviewVotes?: Maybe<MultiReviewVoteOutput>;
@@ -7143,6 +7914,9 @@ type Query = {
   spotlights?: Maybe<MultiSpotlightOutput>;
   subscription?: Maybe<SingleSubscriptionOutput>;
   subscriptions?: Maybe<MultiSubscriptionOutput>;
+  supermodQueueChanges: Array<SupermodQueueChange>;
+  supermodQueueSnapshotTime: Scalars['Date']['output'];
+  supermodQueueUsers: MultiUserOutput;
   tag?: Maybe<SingleTagOutput>;
   tagFlag?: Maybe<SingleTagFlagOutput>;
   tagFlags?: Maybe<MultiTagFlagOutput>;
@@ -7169,6 +7943,11 @@ type Query = {
 };
 
 
+type QueryAiDigestEmailSamplePreviewArgs = {
+  issueId: Scalars['String']['input'];
+};
+
+
 type QueryAllTagsActivityFeedArgs = {
   cutoff?: InputMaybe<Scalars['Date']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -7186,6 +7965,12 @@ type QueryAnalyticsSeriesArgs = {
 
 type QueryArbitalPageDataArgs = {
   pageAlias?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type QueryClassicFrontpagePostsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  settings?: InputMaybe<Scalars['JSON']['input']>;
 };
 
 
@@ -7233,6 +8018,13 @@ type QueryEmailPreviewArgs = {
 };
 
 
+type QueryFrontpagePostScoreBreakdownArgs = {
+  filterSettings: Scalars['JSON']['input'];
+  postId: Scalars['String']['input'];
+  scoringOverrides?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+
 type QueryGetRandomUserArgs = {
   userIsAuthor: Scalars['String']['input'];
 };
@@ -7249,8 +8041,10 @@ type QueryGivingSeasonHeartsArgs = {
 
 
 type QueryHocuspocusAuthArgs = {
+  collectionName?: InputMaybe<Scalars['String']['input']>;
+  documentId?: InputMaybe<Scalars['String']['input']>;
   linkSharingKey?: InputMaybe<Scalars['String']['input']>;
-  postId: Scalars['String']['input'];
+  postId?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -7286,12 +8080,6 @@ type QueryMyDialoguesArgs = {
 type QueryNetKarmaChangesForAuthorsOverPeriodArgs = {
   days: Scalars['Int']['input'];
   limit: Scalars['Int']['input'];
-};
-
-
-type QueryNotificationDisplaysArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  type?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -7437,6 +8225,7 @@ type QueryTagsByCoreTagIdArgs = {
 
 type QueryUltraFeedArgs = {
   cutoff?: InputMaybe<Scalars['Date']['input']>;
+  filterSettings?: InputMaybe<Scalars['JSON']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   sessionId?: InputMaybe<Scalars['String']['input']>;
@@ -7481,8 +8270,26 @@ type QueryUsersReadPostsOfTargetUserArgs = {
 };
 
 
+type QueryUsersSearchForMergeArgs = {
+  query: Scalars['String']['input'];
+};
+
+
 type QueryadminEmailPreviewAudienceArgs = {
   input: AdminEmailPreviewAudienceInput;
+};
+
+
+type QueryaiDigestIssueArgs = {
+  selector?: InputMaybe<SelectorInput>;
+};
+
+
+type QueryaiDigestIssuesArgs = {
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  selector?: InputMaybe<AiDigestIssueSelector>;
 };
 
 
@@ -7625,6 +8432,11 @@ type QuerycommentModeratorActionsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<CommentModeratorActionSelector>;
+};
+
+
+type QuerycommentNotificationFilterHistoryArgs = {
+  userId: Scalars['String']['input'];
 };
 
 
@@ -7866,6 +8678,19 @@ type QueryllmConversationsArgs = {
 };
 
 
+type QueryllmRunArgs = {
+  selector?: InputMaybe<SelectorInput>;
+};
+
+
+type QueryllmRunsArgs = {
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  selector?: InputMaybe<LlmRunSelector>;
+};
+
+
 type QuerylocalgroupArgs = {
   allowNull?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<SingleLocalgroupInput>;
@@ -7949,6 +8774,12 @@ type QuerymultiDocumentsArgs = {
 
 type QuerymyHomePageDesignsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+type QuerynarrationSegmentAudiosArgs = {
+  narrationScriptId: Scalars['String']['input'];
+  voice: NarrationVoiceChoiceInput;
 };
 
 
@@ -8058,6 +8889,25 @@ type QueryrSSFeedsArgs = {
 };
 
 
+type QueryrejectionAppealArgs = {
+  selector?: InputMaybe<SelectorInput>;
+};
+
+
+type QueryrejectionAppealsArgs = {
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  selector?: InputMaybe<RejectionAppealSelector>;
+};
+
+
+type QueryrejectionReviewArgs = {
+  commentId?: InputMaybe<Scalars['String']['input']>;
+  postId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 type QueryreportArgs = {
   input?: InputMaybe<SingleReportInput>;
   selector?: InputMaybe<SelectorInput>;
@@ -8070,6 +8920,105 @@ type QueryreportsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<ReportSelector>;
+};
+
+
+type QueryresearchConversationArgs = {
+  selector?: InputMaybe<SelectorInput>;
+};
+
+
+type QueryresearchConversationEventArgs = {
+  selector?: InputMaybe<SelectorInput>;
+};
+
+
+type QueryresearchConversationEventsArgs = {
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  selector?: InputMaybe<ResearchConversationEventSelector>;
+};
+
+
+type QueryresearchConversationSidebarStatusesArgs = {
+  projectId: Scalars['String']['input'];
+};
+
+
+type QueryresearchConversationTranscriptArgs = {
+  before?: InputMaybe<Scalars['Int']['input']>;
+  conversationId: Scalars['String']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+type QueryresearchConversationsArgs = {
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  selector?: InputMaybe<ResearchConversationSelector>;
+};
+
+
+type QueryresearchDocumentArgs = {
+  selector?: InputMaybe<SelectorInput>;
+};
+
+
+type QueryresearchDocumentsArgs = {
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  selector?: InputMaybe<ResearchDocumentSelector>;
+};
+
+
+type QueryresearchEnvironmentArgs = {
+  selector?: InputMaybe<SelectorInput>;
+};
+
+
+type QueryresearchEnvironmentsArgs = {
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  selector?: InputMaybe<ResearchEnvironmentSelector>;
+};
+
+
+type QueryresearchProjectArgs = {
+  selector?: InputMaybe<SelectorInput>;
+};
+
+
+type QueryresearchProjectsArgs = {
+  enableTotal?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  selector?: InputMaybe<ResearchProjectSelector>;
+};
+
+
+type QueryresearchSandboxDirectoryArgs = {
+  conversationId: Scalars['String']['input'];
+  path?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type QueryresearchSandboxFileArgs = {
+  conversationId: Scalars['String']['input'];
+  path: Scalars['String']['input'];
+};
+
+
+type QueryresearchSandboxRunningArgs = {
+  conversationId: Scalars['String']['input'];
+};
+
+
+type QueryresearchSandboxStatsArgs = {
+  conversationId: Scalars['String']['input'];
 };
 
 
@@ -8197,6 +9146,19 @@ type QuerysubscriptionsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<SubscriptionSelector>;
+};
+
+
+type QuerysupermodQueueChangesArgs = {
+  postIds: Array<Scalars['String']['input']>;
+  since: Scalars['Date']['input'];
+  userIds: Array<Scalars['String']['input']>;
+};
+
+
+type QuerysupermodQueueUsersArgs = {
+  limit: Scalars['Int']['input'];
+  offset?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -8396,12 +9358,22 @@ type RSSFeedsUsersFeedInput = {
   userId?: InputMaybe<Scalars['String']['input']>;
 };
 
+type RSVPInput = {
+  createdAt: Scalars['Date']['input'];
+  email?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  nonPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  response: Scalars['String']['input'];
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
 type ReactPaletteStyle =
   | 'gridView'
   | 'listView';
 
 type ReactionChange = {
   __typename?: 'ReactionChange';
+  quote?: Maybe<Scalars['String']['output']>;
   reactionType: Scalars['String']['output'];
   userId?: Maybe<Scalars['String']['output']>;
 };
@@ -8505,6 +9477,55 @@ type RecommendationsCache = {
   userId?: Maybe<Scalars['String']['output']>;
 };
 
+type RejectionAppeal = {
+  __typename?: 'RejectionAppeal';
+  _id: Scalars['String']['output'];
+  acknowledgedMisunderstandings?: Maybe<Scalars['Boolean']['output']>;
+  comment?: Maybe<Comment>;
+  commentId?: Maybe<Scalars['String']['output']>;
+  conversation?: Maybe<Conversation>;
+  conversationId?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['Date']['output'];
+  explanation?: Maybe<Scalars['String']['output']>;
+  post?: Maybe<Post>;
+  postId?: Maybe<Scalars['String']['output']>;
+  reasonIds?: Maybe<Array<Scalars['String']['output']>>;
+  resolvedAt?: Maybe<Scalars['Date']['output']>;
+  resolvedByUserId?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<RejectionAppealStatus>;
+  user?: Maybe<User>;
+  userId?: Maybe<Scalars['String']['output']>;
+};
+
+type RejectionAppealOutput = {
+  __typename?: 'RejectionAppealOutput';
+  data?: Maybe<RejectionAppeal>;
+};
+
+type RejectionAppealSelector = {
+  default?: InputMaybe<EmptyViewInput>;
+  openAppeals?: InputMaybe<EmptyViewInput>;
+};
+
+type RejectionAppealStatus =
+  | 'approved'
+  | 'denied'
+  | 'open';
+
+type RejectionReview = {
+  __typename?: 'RejectionReview';
+  appeal?: Maybe<RejectionAppeal>;
+  comment?: Maybe<Comment>;
+  post?: Maybe<Post>;
+  reasonIds: Array<Scalars['String']['output']>;
+  unavailableReason?: Maybe<Scalars['String']['output']>;
+};
+
+type ReorderResearchDocumentsOutput = {
+  __typename?: 'ReorderResearchDocumentsOutput';
+  success: Scalars['Boolean']['output'];
+};
+
 type Report = {
   __typename?: 'Report';
   _id: Scalars['String']['output'];
@@ -8546,6 +9567,218 @@ type ReportSelector = {
 type ReportsAdminClaimedReportsInput = {
   userId?: InputMaybe<Scalars['String']['input']>;
 };
+
+type ResearchConversation = {
+  __typename?: 'ResearchConversation';
+  _id: Scalars['String']['output'];
+  archived?: Maybe<Scalars['Boolean']['output']>;
+  baseEnvironmentId?: Maybe<Scalars['String']['output']>;
+  claudeSessionId?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['Date']['output'];
+  entrypointDocumentId?: Maybe<Scalars['String']['output']>;
+  entrypointKind?: Maybe<ResearchEntrypointKind>;
+  icon?: Maybe<Scalars['String']['output']>;
+  lastActivityAt?: Maybe<Scalars['Date']['output']>;
+  lastReadAt?: Maybe<Scalars['Date']['output']>;
+  presentationHtml?: Maybe<Scalars['String']['output']>;
+  projectId?: Maybe<Scalars['String']['output']>;
+  runtime?: Maybe<Scalars['String']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  userId?: Maybe<Scalars['String']['output']>;
+  userTurnCount?: Maybe<Scalars['Int']['output']>;
+};
+
+type ResearchConversationEvent = {
+  __typename?: 'ResearchConversationEvent';
+  _id: Scalars['String']['output'];
+  claudeMessageUuid?: Maybe<Scalars['String']['output']>;
+  conversationId?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['Date']['output'];
+  kind?: Maybe<Scalars['String']['output']>;
+  payload?: Maybe<Scalars['JSON']['output']>;
+  projectId?: Maybe<Scalars['String']['output']>;
+  seq?: Maybe<Scalars['Int']['output']>;
+  userId?: Maybe<Scalars['String']['output']>;
+};
+
+type ResearchConversationEventSelector = {
+  default?: InputMaybe<EmptyViewInput>;
+};
+
+type ResearchConversationOutput = {
+  __typename?: 'ResearchConversationOutput';
+  conversationId: Scalars['String']['output'];
+  data?: Maybe<ResearchConversation>;
+};
+
+type ResearchConversationSelector = {
+  byProject?: InputMaybe<ResearchConversationsByProjectInput>;
+  byProjectArchived?: InputMaybe<ResearchConversationsByProjectArchivedInput>;
+  default?: InputMaybe<EmptyViewInput>;
+};
+
+type ResearchConversationSidebarStatus = {
+  __typename?: 'ResearchConversationSidebarStatus';
+  conversationId: Scalars['String']['output'];
+  lastActivityAt?: Maybe<Scalars['Date']['output']>;
+  lastReadAt?: Maybe<Scalars['Date']['output']>;
+  turnActive: Scalars['Boolean']['output'];
+};
+
+type ResearchConversationsByProjectArchivedInput = {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type ResearchConversationsByProjectInput = {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type ResearchDocument = {
+  __typename?: 'ResearchDocument';
+  _id: Scalars['String']['output'];
+  archived?: Maybe<Scalars['Boolean']['output']>;
+  contents?: Maybe<Revision>;
+  contents_latest?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['Date']['output'];
+  icon?: Maybe<Scalars['String']['output']>;
+  projectId?: Maybe<Scalars['String']['output']>;
+  revisions?: Maybe<Array<Revision>>;
+  sortOrder?: Maybe<Scalars['Float']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  userId?: Maybe<Scalars['String']['output']>;
+  version?: Maybe<Scalars['String']['output']>;
+};
+
+
+type ResearchDocumentcontentsArgs = {
+  version?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type ResearchDocumentrevisionsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+type ResearchDocumentOutput = {
+  __typename?: 'ResearchDocumentOutput';
+  data?: Maybe<ResearchDocument>;
+};
+
+type ResearchDocumentSelector = {
+  byProject?: InputMaybe<ResearchDocumentsByProjectInput>;
+  byProjectArchived?: InputMaybe<ResearchDocumentsByProjectArchivedInput>;
+  default?: InputMaybe<EmptyViewInput>;
+};
+
+type ResearchDocumentsByProjectArchivedInput = {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type ResearchDocumentsByProjectInput = {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type ResearchEntrypointKind =
+  | 'chat'
+  | 'document';
+
+type ResearchEnvironment = {
+  __typename?: 'ResearchEnvironment';
+  _id: Scalars['String']['output'];
+  archived?: Maybe<Scalars['Boolean']['output']>;
+  createdAt: Scalars['Date']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  projectId?: Maybe<Scalars['String']['output']>;
+  sourceEventId?: Maybe<Scalars['String']['output']>;
+  userId?: Maybe<Scalars['String']['output']>;
+  vercelSnapshotId?: Maybe<Scalars['String']['output']>;
+};
+
+type ResearchEnvironmentOutput = {
+  __typename?: 'ResearchEnvironmentOutput';
+  data?: Maybe<ResearchEnvironment>;
+};
+
+type ResearchEnvironmentSelector = {
+  byProject?: InputMaybe<ResearchEnvironmentsByProjectInput>;
+  byProjectArchived?: InputMaybe<ResearchEnvironmentsByProjectArchivedInput>;
+  default?: InputMaybe<EmptyViewInput>;
+};
+
+type ResearchEnvironmentsByProjectArchivedInput = {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type ResearchEnvironmentsByProjectInput = {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type ResearchProject = {
+  __typename?: 'ResearchProject';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  settings?: Maybe<Scalars['JSON']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  userId?: Maybe<Scalars['String']['output']>;
+};
+
+type ResearchProjectOutput = {
+  __typename?: 'ResearchProjectOutput';
+  data?: Maybe<ResearchProject>;
+};
+
+type ResearchProjectSelector = {
+  default?: InputMaybe<EmptyViewInput>;
+};
+
+type ResearchSandboxDirEntry = {
+  __typename?: 'ResearchSandboxDirEntry';
+  kind: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  size?: Maybe<Scalars['Float']['output']>;
+};
+
+type ResearchSandboxDirListing = {
+  __typename?: 'ResearchSandboxDirListing';
+  entries: Array<ResearchSandboxDirEntry>;
+  path: Scalars['String']['output'];
+  running: Scalars['Boolean']['output'];
+};
+
+type ResearchSandboxFileContents = {
+  __typename?: 'ResearchSandboxFileContents';
+  binary: Scalars['Boolean']['output'];
+  content: Scalars['String']['output'];
+  path: Scalars['String']['output'];
+  running: Scalars['Boolean']['output'];
+  size: Scalars['Float']['output'];
+  truncated: Scalars['Boolean']['output'];
+};
+
+type ResearchSandboxStats = {
+  __typename?: 'ResearchSandboxStats';
+  cpuPct?: Maybe<Scalars['Float']['output']>;
+  diskTotal?: Maybe<Scalars['Float']['output']>;
+  diskUsed?: Maybe<Scalars['Float']['output']>;
+  hibernatingSince?: Maybe<Scalars['Date']['output']>;
+  memTotal?: Maybe<Scalars['Float']['output']>;
+  memUsed?: Maybe<Scalars['Float']['output']>;
+  running: Scalars['Boolean']['output'];
+};
+
+type RestartResearchSandboxOutput = {
+  __typename?: 'RestartResearchSandboxOutput';
+  running: Scalars['Boolean']['output'];
+};
+
+type ReviewGroup =
+  | 'automod'
+  | 'highContext'
+  | 'maybeSpam'
+  | 'newContent'
+  | 'snoozeExpired'
+  | 'unknown';
 
 type ReviewResultsPostEntry = {
   __typename?: 'ReviewResultsPostEntry';
@@ -8691,6 +9924,7 @@ type Revision = {
   lens?: Maybe<MultiDocument>;
   markdown?: Maybe<Scalars['String']['output']>;
   originalContents: ContentType;
+  originalContentsId?: Maybe<Scalars['String']['output']>;
   plaintextDescription: Scalars['String']['output'];
   plaintextMainText: Scalars['String']['output'];
   post?: Maybe<Post>;
@@ -8710,6 +9944,27 @@ type Revision = {
 
 type RevisionhtmlHighlightStartingAtHashArgs = {
   hash?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type RevisionplaintextMainTextArgs = {
+  maxLength?: InputMaybe<Scalars['Int']['input']>;
+};
+
+type RevisionExcerpt = {
+  __typename?: 'RevisionExcerpt';
+  _id: Scalars['String']['output'];
+  htmlHighlight: Scalars['String']['output'];
+  plaintextDescription: Scalars['String']['output'];
+  version: Scalars['String']['output'];
+  wordCount: Scalars['Float']['output'];
+};
+
+type RevisionOriginalContent = {
+  __typename?: 'RevisionOriginalContent';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['Date']['output'];
+  originalContents?: Maybe<Scalars['JSON']['output']>;
 };
 
 type RevisionOutput = {
@@ -8757,6 +10012,11 @@ type RssPostChangeInfo = {
   htmlDiff: Scalars['String']['output'];
   isChanged: Scalars['Boolean']['output'];
   newHtml: Scalars['String']['output'];
+};
+
+type SaveResearchEnvironmentOutput = {
+  __typename?: 'SaveResearchEnvironmentOutput';
+  data?: Maybe<ResearchEnvironment>;
 };
 
 type SelectorInput = {
@@ -8861,6 +10121,11 @@ type Session = {
   session?: Maybe<Scalars['JSON']['output']>;
 };
 
+type SetClaudeCodeOAuthTokenOutput = {
+  __typename?: 'SetClaudeCodeOAuthTokenOutput';
+  success: Scalars['Boolean']['output'];
+};
+
 type SetIsBookmarkedInput = {
   collectionName: Scalars['String']['input'];
   documentId: Scalars['String']['input'];
@@ -8882,6 +10147,11 @@ type SideCommentCache = {
   postId?: Maybe<Scalars['String']['output']>;
   schemaVersion: Scalars['Float']['output'];
   version?: Maybe<Scalars['Float']['output']>;
+};
+
+type SingleAiDigestIssueOutput = {
+  __typename?: 'SingleAiDigestIssueOutput';
+  result?: Maybe<AiDigestIssue>;
 };
 
 type SingleArbitalTagContentRelInput = {
@@ -9101,6 +10371,11 @@ type SingleLlmConversationOutput = {
   result?: Maybe<LlmConversation>;
 };
 
+type SingleLlmRunOutput = {
+  __typename?: 'SingleLlmRunOutput';
+  result?: Maybe<LlmRun>;
+};
+
 type SingleLocalgroupInput = {
   resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
   selector?: InputMaybe<SelectorInput>;
@@ -9222,6 +10497,11 @@ type SingleRSSFeedOutput = {
   result?: Maybe<RSSFeed>;
 };
 
+type SingleRejectionAppealOutput = {
+  __typename?: 'SingleRejectionAppealOutput';
+  result?: Maybe<RejectionAppeal>;
+};
+
 type SingleReportInput = {
   resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
   selector?: InputMaybe<SelectorInput>;
@@ -9230,6 +10510,56 @@ type SingleReportInput = {
 type SingleReportOutput = {
   __typename?: 'SingleReportOutput';
   result?: Maybe<Report>;
+};
+
+type SingleResearchConversationEventInput = {
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  selector?: InputMaybe<SelectorInput>;
+};
+
+type SingleResearchConversationEventOutput = {
+  __typename?: 'SingleResearchConversationEventOutput';
+  result?: Maybe<ResearchConversationEvent>;
+};
+
+type SingleResearchConversationInput = {
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  selector?: InputMaybe<SelectorInput>;
+};
+
+type SingleResearchConversationOutput = {
+  __typename?: 'SingleResearchConversationOutput';
+  result?: Maybe<ResearchConversation>;
+};
+
+type SingleResearchDocumentInput = {
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  selector?: InputMaybe<SelectorInput>;
+};
+
+type SingleResearchDocumentOutput = {
+  __typename?: 'SingleResearchDocumentOutput';
+  result?: Maybe<ResearchDocument>;
+};
+
+type SingleResearchEnvironmentInput = {
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  selector?: InputMaybe<SelectorInput>;
+};
+
+type SingleResearchEnvironmentOutput = {
+  __typename?: 'SingleResearchEnvironmentOutput';
+  result?: Maybe<ResearchEnvironment>;
+};
+
+type SingleResearchProjectInput = {
+  resolverArgs?: InputMaybe<Scalars['JSON']['input']>;
+  selector?: InputMaybe<SelectorInput>;
+};
+
+type SingleResearchProjectOutput = {
+  __typename?: 'SingleResearchProjectOutput';
+  result?: Maybe<ResearchProject>;
 };
 
 type SingleReviewVoteInput = {
@@ -9617,6 +10947,13 @@ type SuggestedFeedSubscriptionUsersResult = {
 type SuggestedTopActiveUsersResult = {
   __typename?: 'SuggestedTopActiveUsersResult';
   results: Array<User>;
+};
+
+type SupermodQueueChange = {
+  __typename?: 'SupermodQueueChange';
+  documentId: Scalars['String']['output'];
+  lastChangedAt: Scalars['Date']['output'];
+  moderatorName: Scalars['String']['output'];
 };
 
 type Tag = {
@@ -10255,6 +11592,7 @@ type UpdateCommentDataInput = {
   legacyId?: InputMaybe<Scalars['String']['input']>;
   legacyParentId?: InputMaybe<Scalars['String']['input']>;
   legacyPoll?: InputMaybe<Scalars['Boolean']['input']>;
+  llmReplyPublishedAt?: InputMaybe<Scalars['Date']['input']>;
   moderatorHat?: InputMaybe<Scalars['Boolean']['input']>;
   moveToAlignmentUserId?: InputMaybe<Scalars['String']['input']>;
   needsReview?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10301,6 +11639,7 @@ type UpdateCommentModeratorActionInput = {
 type UpdateConversationDataInput = {
   af?: InputMaybe<Scalars['Boolean']['input']>;
   archivedByIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  awaitingModeratorReply?: InputMaybe<Scalars['Boolean']['input']>;
   legacyData?: InputMaybe<Scalars['JSON']['input']>;
   moderator?: InputMaybe<Scalars['Boolean']['input']>;
   participantIds?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -10555,8 +11894,6 @@ type UpdatePostDataInput = {
   stickyPriority?: InputMaybe<Scalars['Int']['input']>;
   subforumTagId?: InputMaybe<Scalars['String']['input']>;
   submitToFrontpage?: InputMaybe<Scalars['Boolean']['input']>;
-  suggestForAlignmentUserIds?: InputMaybe<Array<Scalars['String']['input']>>;
-  suggestForCuratedUserIds?: InputMaybe<Array<Scalars['String']['input']>>;
   swrCachingEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   tagRelevance?: InputMaybe<Scalars['JSON']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
@@ -10572,6 +11909,12 @@ type UpdatePostDataInput = {
 type UpdatePostInput = {
   data: UpdatePostDataInput;
   selector: SelectorInput;
+};
+
+type UpdatePostOutput = {
+  __typename?: 'UpdatePostOutput';
+  crosspostUpdateWarning?: Maybe<Scalars['String']['output']>;
+  data?: Maybe<Post>;
 };
 
 type UpdateRSSFeedDataInput = {
@@ -10592,6 +11935,15 @@ type UpdateRSSFeedInput = {
   selector: SelectorInput;
 };
 
+type UpdateRejectionAppealDataInput = {
+  status?: InputMaybe<RejectionAppealStatus>;
+};
+
+type UpdateRejectionAppealInput = {
+  data: UpdateRejectionAppealDataInput;
+  selector: SelectorInput;
+};
+
 type UpdateReportDataInput = {
   claimedUserId?: InputMaybe<Scalars['String']['input']>;
   closedAt?: InputMaybe<Scalars['Date']['input']>;
@@ -10604,6 +11956,65 @@ type UpdateReportDataInput = {
 
 type UpdateReportInput = {
   data: UpdateReportDataInput;
+  selector: SelectorInput;
+};
+
+type UpdateResearchConversationDataInput = {
+  archived?: InputMaybe<Scalars['Boolean']['input']>;
+  baseEnvironmentId?: InputMaybe<Scalars['String']['input']>;
+  claudeSessionId?: InputMaybe<Scalars['String']['input']>;
+  entrypointDocumentId?: InputMaybe<Scalars['String']['input']>;
+  entrypointKind?: InputMaybe<ResearchEntrypointKind>;
+  icon?: InputMaybe<Scalars['String']['input']>;
+  lastActivityAt?: InputMaybe<Scalars['Date']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  runtime?: InputMaybe<Scalars['String']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type UpdateResearchConversationInput = {
+  data: UpdateResearchConversationDataInput;
+  selector: SelectorInput;
+};
+
+type UpdateResearchDocumentDataInput = {
+  archived?: InputMaybe<Scalars['Boolean']['input']>;
+  contents?: InputMaybe<CreateRevisionDataInput>;
+  icon?: InputMaybe<Scalars['String']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type UpdateResearchDocumentInput = {
+  data: UpdateResearchDocumentDataInput;
+  selector: SelectorInput;
+};
+
+type UpdateResearchEnvironmentDataInput = {
+  archived?: InputMaybe<Scalars['Boolean']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  sourceEventId?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+  vercelSnapshotId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type UpdateResearchEnvironmentInput = {
+  data: UpdateResearchEnvironmentDataInput;
+  selector: SelectorInput;
+};
+
+type UpdateResearchProjectDataInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  settings?: InputMaybe<Scalars['JSON']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type UpdateResearchProjectInput = {
+  data: UpdateResearchProjectDataInput;
   selector: SelectorInput;
 };
 
@@ -10742,6 +12153,7 @@ type UpdateUserDataInput = {
   acknowledgedNewUserGuidelines?: InputMaybe<Scalars['Boolean']['input']>;
   afApplicationText?: InputMaybe<Scalars['String']['input']>;
   afSubmittedApplication?: InputMaybe<Scalars['Boolean']['input']>;
+  aiDigestPersonalInstructions?: InputMaybe<Scalars['String']['input']>;
   allCommentingDisabled?: InputMaybe<Scalars['Boolean']['input']>;
   allPostsFilter?: InputMaybe<Scalars['String']['input']>;
   allPostsHideCommunity?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10750,7 +12162,6 @@ type UpdateUserDataInput = {
   allPostsShowLowKarma?: InputMaybe<Scalars['Boolean']['input']>;
   allPostsSorting?: InputMaybe<Scalars['String']['input']>;
   allPostsTimeframe?: InputMaybe<Scalars['String']['input']>;
-  allowDatadogSessionReplay?: InputMaybe<Scalars['Boolean']['input']>;
   autoSubscribeAsOrganizer?: InputMaybe<Scalars['Boolean']['input']>;
   auto_subscribe_to_my_comments?: InputMaybe<Scalars['Boolean']['input']>;
   auto_subscribe_to_my_posts?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10762,6 +12173,7 @@ type UpdateUserDataInput = {
   blueskyProfileURL?: InputMaybe<Scalars['String']['input']>;
   careerStage?: InputMaybe<Array<Scalars['String']['input']>>;
   collapseModerationGuidelines?: InputMaybe<Scalars['Boolean']['input']>;
+  commentNotificationFilter?: InputMaybe<Scalars['String']['input']>;
   commentSorting?: InputMaybe<Scalars['String']['input']>;
   commentingOnOtherUsersDisabled?: InputMaybe<Scalars['Boolean']['input']>;
   conversationsDisabled?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10775,6 +12187,7 @@ type UpdateUserDataInput = {
   draftsListShowShared?: InputMaybe<Scalars['Boolean']['input']>;
   draftsListSorting?: InputMaybe<Scalars['String']['input']>;
   email?: InputMaybe<Scalars['String']['input']>;
+  emailSubscribedToAiDigest?: InputMaybe<Scalars['Boolean']['input']>;
   emailSubscribedToCurated?: InputMaybe<Scalars['Boolean']['input']>;
   expandedFrontpageSections?: InputMaybe<ExpandedFrontpageSectionsSettingsInput>;
   facebookProfileURL?: InputMaybe<Scalars['String']['input']>;
@@ -10787,9 +12200,11 @@ type UpdateUserDataInput = {
   githubProfileURL?: InputMaybe<Scalars['String']['input']>;
   googleLocation?: InputMaybe<Scalars['JSON']['input']>;
   groups?: InputMaybe<Array<Scalars['String']['input']>>;
+  hailboxOptIn?: InputMaybe<Scalars['Boolean']['input']>;
   hiddenPostsMetadata?: InputMaybe<Array<PostMetadataInput>>;
   hideAFNonMemberInitialWarning?: InputMaybe<Scalars['Boolean']['input']>;
   hideActiveDialogueUsers?: InputMaybe<Scalars['Boolean']['input']>;
+  hideCommentNotificationFilterSuggestion?: InputMaybe<Scalars['Boolean']['input']>;
   hideCommunitySection?: InputMaybe<Scalars['Boolean']['input']>;
   hideDialogueFacilitation?: InputMaybe<Scalars['Boolean']['input']>;
   hideElicitPredictions?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10812,6 +12227,7 @@ type UpdateUserDataInput = {
   howOthersCanHelpMe?: InputMaybe<CreateRevisionDataInput>;
   isAdmin?: InputMaybe<Scalars['Boolean']['input']>;
   jobTitle?: InputMaybe<Scalars['String']['input']>;
+  justifiedText?: InputMaybe<Scalars['Boolean']['input']>;
   karmaChangeBatchStart?: InputMaybe<Scalars['Date']['input']>;
   karmaChangeLastOpened?: InputMaybe<Scalars['Date']['input']>;
   karmaChangeNotifierSettings?: InputMaybe<Scalars['JSON']['input']>;
@@ -10828,6 +12244,8 @@ type UpdateUserDataInput = {
   moderationGuidelines?: InputMaybe<CreateRevisionDataInput>;
   moderationStyle?: InputMaybe<Scalars['String']['input']>;
   moderatorAssistance?: InputMaybe<Scalars['Boolean']['input']>;
+  narrationNamePronunciation?: InputMaybe<Scalars['String']['input']>;
+  narrationVoiceId?: InputMaybe<Scalars['String']['input']>;
   nearbyEventsNotifications?: InputMaybe<Scalars['Boolean']['input']>;
   nearbyEventsNotificationsLocation?: InputMaybe<Scalars['JSON']['input']>;
   nearbyEventsNotificationsRadius?: InputMaybe<Scalars['Float']['input']>;
@@ -10916,6 +12334,7 @@ type UpdateUserDataInput = {
   theme?: InputMaybe<Scalars['JSON']['input']>;
   twitterProfileURL?: InputMaybe<Scalars['String']['input']>;
   twitterProfileURLAdmin?: InputMaybe<Scalars['String']['input']>;
+  ultraFeedSettings?: InputMaybe<Scalars['JSON']['input']>;
   unsubscribeFromAll?: InputMaybe<Scalars['Boolean']['input']>;
   username?: InputMaybe<Scalars['String']['input']>;
   usernameUnset?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10950,6 +12369,8 @@ type UpdateUserRateLimitDataInput = {
   intervalLength?: InputMaybe<Scalars['Float']['input']>;
   intervalUnit?: InputMaybe<UserRateLimitIntervalUnit>;
   legacyData?: InputMaybe<Scalars['JSON']['input']>;
+  liftAtAverageKarma?: InputMaybe<Scalars['Float']['input']>;
+  liftAverageKarmaCount?: InputMaybe<Scalars['Int']['input']>;
   type?: InputMaybe<UserRateLimitType>;
   userId?: InputMaybe<Scalars['String']['input']>;
 };
@@ -10999,6 +12420,7 @@ type User = {
   afSequenceCount: Scalars['Float']['output'];
   afSequenceDraftCount: Scalars['Float']['output'];
   afSubmittedApplication?: Maybe<Scalars['Boolean']['output']>;
+  aiDigestPersonalInstructions?: Maybe<Scalars['String']['output']>;
   allCommentingDisabled?: Maybe<Scalars['Boolean']['output']>;
   allPostsFilter?: Maybe<Scalars['String']['output']>;
   allPostsHideCommunity?: Maybe<Scalars['Boolean']['output']>;
@@ -11007,10 +12429,10 @@ type User = {
   allPostsShowLowKarma?: Maybe<Scalars['Boolean']['output']>;
   allPostsSorting?: Maybe<Scalars['String']['output']>;
   allPostsTimeframe?: Maybe<Scalars['String']['output']>;
-  allowDatadogSessionReplay: Scalars['Boolean']['output'];
   altAccountsDetected?: Maybe<Scalars['Boolean']['output']>;
   associatedClientId?: Maybe<ClientId>;
   associatedClientIds?: Maybe<Array<ClientId>>;
+  associatedOAuthServices?: Maybe<Array<Scalars['String']['output']>>;
   autoSubscribeAsOrganizer: Scalars['Boolean']['output'];
   auto_subscribe_to_my_comments: Scalars['Boolean']['output'];
   auto_subscribe_to_my_posts: Scalars['Boolean']['output'];
@@ -11031,8 +12453,10 @@ type User = {
   bookmarksCount?: Maybe<Scalars['Int']['output']>;
   careerStage?: Maybe<Array<Scalars['String']['output']>>;
   claudeLinkedAt?: Maybe<Scalars['Date']['output']>;
+  coauthoredPostCount: Scalars['Float']['output'];
   collapseModerationGuidelines?: Maybe<Scalars['Boolean']['output']>;
   commentCount: Scalars['Float']['output'];
+  commentNotificationFilter?: Maybe<Scalars['String']['output']>;
   commentSorting?: Maybe<Scalars['String']['output']>;
   commentingOnOtherUsersDisabled?: Maybe<Scalars['Boolean']['output']>;
   conversationsDisabled?: Maybe<Scalars['Boolean']['output']>;
@@ -11048,6 +12472,7 @@ type User = {
   draftsListSorting?: Maybe<Scalars['String']['output']>;
   editUrl?: Maybe<Scalars['String']['output']>;
   email?: Maybe<Scalars['String']['output']>;
+  emailSubscribedToAiDigest?: Maybe<Scalars['Boolean']['output']>;
   emailSubscribedToCurated?: Maybe<Scalars['Boolean']['output']>;
   emails?: Maybe<Array<Scalars['JSON']['output']>>;
   expandedFrontpageSections?: Maybe<ExpandedFrontpageSectionsSettingsOutput>;
@@ -11063,13 +12488,17 @@ type User = {
   goodHeartTokens?: Maybe<Scalars['Float']['output']>;
   googleLocation?: Maybe<Scalars['JSON']['output']>;
   groups?: Maybe<Array<Scalars['String']['output']>>;
+  hailboxOptIn?: Maybe<Scalars['Boolean']['output']>;
   hasAnyBookmarks?: Maybe<Scalars['Boolean']['output']>;
+  hasApprovedContent?: Maybe<Scalars['Boolean']['output']>;
   hasAuth0Id?: Maybe<Scalars['Boolean']['output']>;
+  hasClaudeCodeOAuthToken?: Maybe<Scalars['Boolean']['output']>;
   hasContinueReading?: Maybe<Scalars['Boolean']['output']>;
   hiddenPosts?: Maybe<Array<Post>>;
   hiddenPostsMetadata?: Maybe<Array<PostMetadataOutput>>;
   hideAFNonMemberInitialWarning?: Maybe<Scalars['Boolean']['output']>;
   hideActiveDialogueUsers?: Maybe<Scalars['Boolean']['output']>;
+  hideCommentNotificationFilterSuggestion?: Maybe<Scalars['Boolean']['output']>;
   hideCommunitySection: Scalars['Boolean']['output'];
   hideDialogueFacilitation?: Maybe<Scalars['Boolean']['output']>;
   hideElicitPredictions?: Maybe<Scalars['Boolean']['output']>;
@@ -11098,6 +12527,7 @@ type User = {
   isAdmin: Scalars['Boolean']['output'];
   isReviewed?: Maybe<Scalars['Boolean']['output']>;
   jobTitle?: Maybe<Scalars['String']['output']>;
+  justifiedText: Scalars['Boolean']['output'];
   karma: Scalars['Float']['output'];
   karmaChangeBatchStart?: Maybe<Scalars['Date']['output']>;
   karmaChangeLastOpened?: Maybe<Scalars['Date']['output']>;
@@ -11126,6 +12556,8 @@ type User = {
   moderatorActions?: Maybe<Array<ModeratorAction>>;
   moderatorAssistance?: Maybe<Scalars['Boolean']['output']>;
   mongoLocation?: Maybe<Scalars['JSON']['output']>;
+  narrationNamePronunciation?: Maybe<Scalars['String']['output']>;
+  narrationVoiceId?: Maybe<Scalars['String']['output']>;
   nearbyEventsNotifications: Scalars['Boolean']['output'];
   nearbyEventsNotificationsLocation?: Maybe<Scalars['JSON']['output']>;
   nearbyEventsNotificationsMongoLocation?: Maybe<Scalars['JSON']['output']>;
@@ -11169,6 +12601,7 @@ type User = {
   notificationYourTurnMatchForm?: Maybe<Scalars['JSON']['output']>;
   nullifyVotes?: Maybe<Scalars['Boolean']['output']>;
   oldSlugs: Array<Scalars['String']['output']>;
+  oldestPendingContentAt?: Maybe<Scalars['Date']['output']>;
   optedInToDialogueFacilitation?: Maybe<Scalars['Boolean']['output']>;
   organization?: Maybe<Scalars['String']['output']>;
   organizerOfGroupIds: Array<Scalars['String']['output']>;
@@ -11178,6 +12611,8 @@ type User = {
   partiallyReadSequences?: Maybe<Array<PartiallyReadSequenceItemOutput>>;
   paymentEmail?: Maybe<Scalars['String']['output']>;
   paymentInfo?: Maybe<Scalars['String']['output']>;
+  pendingCommentCount?: Maybe<Scalars['Int']['output']>;
+  pendingPostCount?: Maybe<Scalars['Int']['output']>;
   permanentDeletionRequestedAt?: Maybe<Scalars['Date']['output']>;
   petrovLaunchCodeDate?: Maybe<Scalars['Date']['output']>;
   petrovOptOut: Scalars['Boolean']['output'];
@@ -11202,6 +12637,7 @@ type User = {
   rejectedContentCount?: Maybe<Scalars['Int']['output']>;
   revealChecksToAdmins?: Maybe<Scalars['Boolean']['output']>;
   reviewForAlignmentForumUserId?: Maybe<Scalars['String']['output']>;
+  reviewGroup?: Maybe<ReviewGroup>;
   reviewVoteCount?: Maybe<Scalars['Int']['output']>;
   reviewVotesQuadratic?: Maybe<Scalars['Boolean']['output']>;
   reviewVotesQuadratic2019?: Maybe<Scalars['Boolean']['output']>;
@@ -11230,7 +12666,6 @@ type User = {
   smallUpvoteReceivedCount?: Maybe<Scalars['Float']['output']>;
   snoozedUntilContentCount?: Maybe<Scalars['Float']['output']>;
   sortDraftsBy?: Maybe<Scalars['String']['output']>;
-  spamRiskScore: Scalars['Float']['output'];
   subforumPreferredLayout?: Maybe<SubforumPreferredLayout>;
   sunshineFlagged?: Maybe<Scalars['Boolean']['output']>;
   sunshineNotes?: Maybe<Scalars['String']['output']>;
@@ -11240,6 +12675,7 @@ type User = {
   theme?: Maybe<Scalars['JSON']['output']>;
   twitterProfileURL?: Maybe<Scalars['String']['output']>;
   twitterProfileURLAdmin?: Maybe<Scalars['String']['output']>;
+  ultraFeedSettings?: Maybe<Scalars['JSON']['output']>;
   unsubscribeFromAll?: Maybe<Scalars['Boolean']['output']>;
   userRateLimits?: Maybe<Array<UserRateLimit>>;
   username?: Maybe<Scalars['String']['output']>;
@@ -11400,10 +12836,12 @@ type UserRateLimit = {
   _id: Scalars['String']['output'];
   actionsPerInterval: Scalars['Float']['output'];
   createdAt: Scalars['Date']['output'];
-  endedAt: Scalars['Date']['output'];
+  endedAt?: Maybe<Scalars['Date']['output']>;
   intervalLength: Scalars['Float']['output'];
   intervalUnit: UserRateLimitIntervalUnit;
   legacyData?: Maybe<Scalars['JSON']['output']>;
+  liftAtAverageKarma?: Maybe<Scalars['Float']['output']>;
+  liftAverageKarmaCount?: Maybe<Scalars['Int']['output']>;
   schemaVersion: Scalars['Float']['output'];
   type: UserRateLimitType;
   user?: Maybe<User>;
@@ -11450,7 +12888,6 @@ type UserSelector = {
   default?: InputMaybe<EmptyViewInput>;
   recentlyActive?: InputMaybe<EmptyViewInput>;
   reviewAdminUsers?: InputMaybe<EmptyViewInput>;
-  sunshineNewUsers?: InputMaybe<EmptyViewInput>;
   usersByUserIds?: InputMaybe<UsersUsersByUserIdsInput>;
   usersMapLocations?: InputMaybe<EmptyViewInput>;
   usersProfile?: InputMaybe<UsersUsersProfileInput>;
@@ -11608,6 +13045,21 @@ type YjsDocument = {
   _id: Scalars['String']['output'];
   createdAt: Scalars['Date']['output'];
 };
+
+type RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult_pangramWindowScores_PangramWindowScore = { __typename?: 'PangramWindowScore', text: string, score: number, startIndex: number, endIndex: number };
+
+type RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult = { __typename?: 'PangramTextEvaluationResult', analyzedText: string, pangramApiVersion: string, pangramScore: number, pangramMaxScore: number | null, pangramPrediction: string | null, pangramWindowScores: Array<RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult_pangramWindowScores_PangramWindowScore> | null };
+
+type RunPangramOnTextMutation_Mutation = { __typename?: 'Mutation', runPangramOnText: RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult };
+
+
+type RunPangramOnTextMutationVariables = Exact<{
+  text: Scalars['String']['input'];
+  model: InputMaybe<PangramModel>;
+}>;
+
+
+type RunPangramOnTextMutation = RunPangramOnTextMutation_Mutation;
 
 type RecentActivityPostsQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
@@ -11798,8 +13250,10 @@ type MarkdownFrontPageQueryVariables = Exact<{
 
 type MarkdownFrontPageQuery = MarkdownFrontPageQuery_Query;
 
+type PostMarkdownCommentByIdQuery_comment_SingleCommentOutput_result_Comment_contents_Revision = { __typename?: 'Revision', markdown?: string | null };
+
 type PostMarkdownCommentByIdQuery_comment_SingleCommentOutput_result_Comment = (
-  { __typename?: 'Comment' }
+  { __typename?: 'Comment', contents: PostMarkdownCommentByIdQuery_comment_SingleCommentOutput_result_Comment_contents_Revision | null }
   & CommentsMarkdownFragment
 );
 
@@ -11810,6 +13264,7 @@ type PostMarkdownCommentByIdQuery_Query = { __typename?: 'Query', comment: PostM
 
 type PostMarkdownCommentByIdQueryVariables = Exact<{
   commentId: Scalars['String']['input'];
+  webLinks: Scalars['Boolean']['input'];
 }>;
 
 
@@ -12027,18 +13482,19 @@ type MarkdownUserProfileRecentCommentsQueryVariables = Exact<{
 
 type MarkdownUserProfileRecentCommentsQuery = MarkdownUserProfileRecentCommentsQuery_Query;
 
-type HocuspocusAuthQueryQuery_HocuspocusAuth_HocuspocusAuth = { __typename?: 'HocuspocusAuth', token: string };
+type HocuspocusAuthQueryServerQuery_HocuspocusAuth_HocuspocusAuth = { __typename?: 'HocuspocusAuth', token: string };
 
-type HocuspocusAuthQueryQuery_Query = { __typename?: 'Query', HocuspocusAuth: HocuspocusAuthQueryQuery_HocuspocusAuth_HocuspocusAuth | null };
+type HocuspocusAuthQueryServerQuery_Query = { __typename?: 'Query', HocuspocusAuth: HocuspocusAuthQueryServerQuery_HocuspocusAuth_HocuspocusAuth | null };
 
 
-type HocuspocusAuthQueryQueryVariables = Exact<{
-  postId: Scalars['String']['input'];
+type HocuspocusAuthQueryServerQueryVariables = Exact<{
+  collectionName: InputMaybe<Scalars['String']['input']>;
+  documentId: InputMaybe<Scalars['String']['input']>;
   linkSharingKey: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-type HocuspocusAuthQueryQuery = HocuspocusAuthQueryQuery_Query;
+type HocuspocusAuthQueryServerQuery = HocuspocusAuthQueryServerQuery_Query;
 
 type McpPostMetadataQuery_post_SinglePostOutput_result_Post = { __typename?: 'Post', _id: string, title: string, draft: boolean | null };
 
@@ -12086,6 +13542,47 @@ type multiModeratorCommentsQueryQueryVariables = Exact<{
 
 
 type multiModeratorCommentsQueryQuery = multiModeratorCommentsQueryQuery_Query;
+
+type RejectionAppealPageQueryQuery_rejectionReview_RejectionReview_post_Post = { __typename?: 'Post', _id: string, slug: string, title: string, rejectedReason: string | null };
+
+type RejectionAppealPageQueryQuery_rejectionReview_RejectionReview_comment_Comment_post_Post = { __typename?: 'Post', _id: string, slug: string, title: string };
+
+type RejectionAppealPageQueryQuery_rejectionReview_RejectionReview_comment_Comment = { __typename?: 'Comment', _id: string, rejectedReason: string | null, post: RejectionAppealPageQueryQuery_rejectionReview_RejectionReview_comment_Comment_post_Post | null };
+
+type RejectionAppealPageQueryQuery_rejectionReview_RejectionReview_appeal_RejectionAppeal = (
+  { __typename?: 'RejectionAppeal' }
+  & RejectionAppealsUserInfo
+);
+
+type RejectionAppealPageQueryQuery_rejectionReview_RejectionReview = { __typename?: 'RejectionReview', reasonIds: Array<string>, unavailableReason: string | null, post: RejectionAppealPageQueryQuery_rejectionReview_RejectionReview_post_Post | null, comment: RejectionAppealPageQueryQuery_rejectionReview_RejectionReview_comment_Comment | null, appeal: RejectionAppealPageQueryQuery_rejectionReview_RejectionReview_appeal_RejectionAppeal | null };
+
+type RejectionAppealPageQueryQuery_Query = { __typename?: 'Query', rejectionReview: RejectionAppealPageQueryQuery_rejectionReview_RejectionReview };
+
+
+type RejectionAppealPageQueryQueryVariables = Exact<{
+  postId: InputMaybe<Scalars['String']['input']>;
+  commentId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type RejectionAppealPageQueryQuery = RejectionAppealPageQueryQuery_Query;
+
+type createRejectionAppealRejectionAppealPageMutation_createRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal = (
+  { __typename?: 'RejectionAppeal' }
+  & RejectionAppealsUserInfo
+);
+
+type createRejectionAppealRejectionAppealPageMutation_createRejectionAppeal_RejectionAppealOutput = { __typename?: 'RejectionAppealOutput', data: createRejectionAppealRejectionAppealPageMutation_createRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal | null };
+
+type createRejectionAppealRejectionAppealPageMutation_Mutation = { __typename?: 'Mutation', createRejectionAppeal: createRejectionAppealRejectionAppealPageMutation_createRejectionAppeal_RejectionAppealOutput | null };
+
+
+type createRejectionAppealRejectionAppealPageMutationVariables = Exact<{
+  data: CreateRejectionAppealDataInput;
+}>;
+
+
+type createRejectionAppealRejectionAppealPageMutation = createRejectionAppealRejectionAppealPageMutation_Mutation;
 
 type ProfilePostDiamondDataQueryQuery_ProfileDiamondPosts_ProfileDiamondPostsResult_results_ProfilePostDiamond = { __typename?: 'ProfilePostDiamond', _id: string, slug: string, date: string, karma: number, isReviewWinner: boolean, isCurated: boolean };
 
@@ -12155,10 +13652,14 @@ type ProfilePostsQueryQueryVariables = Exact<{
 
 type ProfilePostsQueryQuery = ProfilePostsQueryQuery_Query;
 
+type UserProfilePost_Post_user_User = { __typename?: 'User', _id: string, displayName: string };
+
+type UserProfilePost_Post_coauthors_User = { __typename?: 'User', _id: string, displayName: string };
+
 type UserProfilePost_Post_contents_Revision = { __typename?: 'Revision', plaintextDescription: string };
 
 type UserProfilePost = (
-  { __typename?: 'Post', baseScore: number, postedAt: string, contents: UserProfilePost_Post_contents_Revision | null }
+  { __typename?: 'Post', baseScore: number, postedAt: string, hideAuthor: boolean, user: UserProfilePost_Post_user_User | null, coauthors: Array<UserProfilePost_Post_coauthors_User> | null, contents: UserProfilePost_Post_contents_Revision | null }
   & PostsMinimumInfo
 );
 
@@ -12327,14 +13828,14 @@ type createCurationNoticeCurationNoticesFormMutationVariables = Exact<{
 
 type createCurationNoticeCurationNoticesFormMutation = createCurationNoticeCurationNoticesFormMutation_Mutation;
 
-type updatePostCurationNoticesItem1Mutation_updatePost_PostOutput_data_Post = (
+type updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostCurationNoticesItem1Mutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostCurationNoticesItem1Mutation_updatePost_PostOutput_data_Post | null };
+type updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostCurationNoticesItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostCurationNoticesItem1Mutation_updatePost_PostOutput | null };
+type updatePostCurationNoticesItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostCurationNoticesItem1Mutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostCurationNoticesItem1MutationVariables = Exact<{
@@ -12507,6 +14008,105 @@ type MigrationsDashboardQueryQueryVariables = Exact<{ [key: string]: never; }>;
 
 type MigrationsDashboardQueryQuery = MigrationsDashboardQueryQuery_Query;
 
+type AiDigestIssueContentQuery_posts_MultiPostOutput_results_Post = (
+  { __typename?: 'Post' }
+  & AiDigestEmailPost
+);
+
+type AiDigestIssueContentQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<AiDigestIssueContentQuery_posts_MultiPostOutput_results_Post> };
+
+type AiDigestIssueContentQuery_comments_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & AiDigestEmailComment
+);
+
+type AiDigestIssueContentQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<AiDigestIssueContentQuery_comments_MultiCommentOutput_results_Comment> };
+
+type AiDigestIssueContentQuery_Query = { __typename?: 'Query', posts: AiDigestIssueContentQuery_posts_MultiPostOutput | null, comments: AiDigestIssueContentQuery_comments_MultiCommentOutput | null };
+
+
+type AiDigestIssueContentQueryVariables = Exact<{
+  postIds: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+  commentIds: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+}>;
+
+
+type AiDigestIssueContentQuery = AiDigestIssueContentQuery_Query;
+
+type ContentForYouOverviewQuery_user_SingleUserOutput_result_User = { __typename?: 'User', _id: string, aiDigestPersonalInstructions: string | null };
+
+type ContentForYouOverviewQuery_user_SingleUserOutput = { __typename?: 'SingleUserOutput', result: ContentForYouOverviewQuery_user_SingleUserOutput_result_User | null };
+
+type ContentForYouOverviewQuery_aiDigestIssues_MultiAiDigestIssueOutput_results_AiDigestIssue = (
+  { __typename?: 'AiDigestIssue' }
+  & AiDigestIssuesList
+);
+
+type ContentForYouOverviewQuery_aiDigestIssues_MultiAiDigestIssueOutput = { __typename?: 'MultiAiDigestIssueOutput', results: Array<ContentForYouOverviewQuery_aiDigestIssues_MultiAiDigestIssueOutput_results_AiDigestIssue> };
+
+type ContentForYouOverviewQuery_Query = { __typename?: 'Query', user: ContentForYouOverviewQuery_user_SingleUserOutput | null, aiDigestIssues: ContentForYouOverviewQuery_aiDigestIssues_MultiAiDigestIssueOutput | null };
+
+
+type ContentForYouOverviewQueryVariables = Exact<{
+  userId: Scalars['String']['input'];
+  limit: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+type ContentForYouOverviewQuery = ContentForYouOverviewQuery_Query;
+
+type ContentForYouIssueQueryQuery_aiDigestIssue_SingleAiDigestIssueOutput_result_AiDigestIssue = (
+  { __typename?: 'AiDigestIssue' }
+  & AiDigestIssuesContent
+);
+
+type ContentForYouIssueQueryQuery_aiDigestIssue_SingleAiDigestIssueOutput = { __typename?: 'SingleAiDigestIssueOutput', result: ContentForYouIssueQueryQuery_aiDigestIssue_SingleAiDigestIssueOutput_result_AiDigestIssue | null };
+
+type ContentForYouIssueQueryQuery_Query = { __typename?: 'Query', aiDigestIssue: ContentForYouIssueQueryQuery_aiDigestIssue_SingleAiDigestIssueOutput | null };
+
+
+type ContentForYouIssueQueryQueryVariables = Exact<{
+  issueId: Scalars['String']['input'];
+}>;
+
+
+type ContentForYouIssueQueryQuery = ContentForYouIssueQueryQuery_Query;
+
+type UpdateContentForYouInstructionsMutation_updateUser_UserOutput_data_User = { __typename?: 'User', _id: string, aiDigestPersonalInstructions: string | null };
+
+type UpdateContentForYouInstructionsMutation_updateUser_UserOutput = { __typename?: 'UserOutput', data: UpdateContentForYouInstructionsMutation_updateUser_UserOutput_data_User | null };
+
+type UpdateContentForYouInstructionsMutation_Mutation = { __typename?: 'Mutation', updateUser: UpdateContentForYouInstructionsMutation_updateUser_UserOutput | null };
+
+
+type UpdateContentForYouInstructionsMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateUserDataInput;
+}>;
+
+
+type UpdateContentForYouInstructionsMutation = UpdateContentForYouInstructionsMutation_Mutation;
+
+type GenerateContentForYouIssueMutationMutation_Mutation = { __typename?: 'Mutation', GenerateAiDigestIssues: Array<string> };
+
+
+type GenerateContentForYouIssueMutationMutationVariables = Exact<{
+  countsTowardHistory: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type GenerateContentForYouIssueMutationMutation = GenerateContentForYouIssueMutationMutation_Mutation;
+
+type ClearContentForYouRecommendationHistoryMutationMutation_Mutation = { __typename?: 'Mutation', ClearAiDigestRecommendationHistory: number };
+
+
+type ClearContentForYouRecommendationHistoryMutationMutationVariables = Exact<{
+  days: Scalars['Int']['input'];
+}>;
+
+
+type ClearContentForYouRecommendationHistoryMutationMutation = ClearContentForYouRecommendationHistoryMutationMutation_Mutation;
+
 type multiCommentAFUnreviewedCommentCountQueryQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }
   & SuggestAlignmentComment
@@ -12525,6 +14125,38 @@ type multiCommentAFUnreviewedCommentCountQueryQueryVariables = Exact<{
 
 
 type multiCommentAFUnreviewedCommentCountQueryQuery = multiCommentAFUnreviewedCommentCountQueryQuery_Query;
+
+type setPostSuggestedForAlignmentMutation_setPostSuggestedForAlignment_Post = (
+  { __typename?: 'Post' }
+  & SuggestAlignmentPost
+);
+
+type setPostSuggestedForAlignmentMutation_Mutation = { __typename?: 'Mutation', setPostSuggestedForAlignment: setPostSuggestedForAlignmentMutation_setPostSuggestedForAlignment_Post | null };
+
+
+type setPostSuggestedForAlignmentMutationVariables = Exact<{
+  postId: Scalars['String']['input'];
+  suggested: Scalars['Boolean']['input'];
+}>;
+
+
+type setPostSuggestedForAlignmentMutation = setPostSuggestedForAlignmentMutation_Mutation;
+
+type setCommentSuggestedForAlignmentMutation_setCommentSuggestedForAlignment_Comment = (
+  { __typename?: 'Comment' }
+  & SuggestAlignmentComment
+);
+
+type setCommentSuggestedForAlignmentMutation_Mutation = { __typename?: 'Mutation', setCommentSuggestedForAlignment: setCommentSuggestedForAlignmentMutation_setCommentSuggestedForAlignment_Comment | null };
+
+
+type setCommentSuggestedForAlignmentMutationVariables = Exact<{
+  commentId: Scalars['String']['input'];
+  suggested: Scalars['Boolean']['input'];
+}>;
+
+
+type setCommentSuggestedForAlignmentMutation = setCommentSuggestedForAlignmentMutation_Mutation;
 
 type alignmentPostMutation_alignmentPost_Post = (
   { __typename?: 'Post' }
@@ -12577,6 +14209,25 @@ type PostsAnalyticsPageQueryVariables = Exact<{
 
 
 type PostsAnalyticsPageQuery = PostsAnalyticsPageQuery_Query;
+
+type multiBookmarkBookmarkedCommentsListQueryQuery_bookmarks_MultiBookmarkOutput_results_Bookmark = (
+  { __typename?: 'Bookmark' }
+  & BookmarksWithCommentFragment
+);
+
+type multiBookmarkBookmarkedCommentsListQueryQuery_bookmarks_MultiBookmarkOutput = { __typename?: 'MultiBookmarkOutput', totalCount: number | null, results: Array<multiBookmarkBookmarkedCommentsListQueryQuery_bookmarks_MultiBookmarkOutput_results_Bookmark> };
+
+type multiBookmarkBookmarkedCommentsListQueryQuery_Query = { __typename?: 'Query', bookmarks: multiBookmarkBookmarkedCommentsListQueryQuery_bookmarks_MultiBookmarkOutput | null };
+
+
+type multiBookmarkBookmarkedCommentsListQueryQueryVariables = Exact<{
+  selector: InputMaybe<BookmarkSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type multiBookmarkBookmarkedCommentsListQueryQuery = multiBookmarkBookmarkedCommentsListQueryQuery_Query;
 
 type multiBookmarkBookmarksFeedQueryQuery_bookmarks_MultiBookmarkOutput_results_Bookmark = (
   { __typename?: 'Bookmark' }
@@ -12653,24 +14304,6 @@ type multiVoteVoteHistoryTabQueryQueryVariables = Exact<{
 
 
 type multiVoteVoteHistoryTabQueryQuery = multiVoteVoteHistoryTabQueryQuery_Query;
-
-type updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput_data_User = (
-  { __typename?: 'User' }
-  & UsersCurrent
-);
-
-type updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput = { __typename?: 'UserOutput', data: updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput_data_User | null };
-
-type updateUserBook2020FrontpageWidgetMutation_Mutation = { __typename?: 'Mutation', updateUser: updateUserBook2020FrontpageWidgetMutation_updateUser_UserOutput | null };
-
-
-type updateUserBook2020FrontpageWidgetMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateUserDataInput;
-}>;
-
-
-type updateUserBook2020FrontpageWidgetMutation = updateUserBook2020FrontpageWidgetMutation_Mutation;
 
 type updateUserBookFrontpageWidgetMutation_updateUser_UserOutput_data_User = (
   { __typename?: 'User' }
@@ -12913,14 +14546,14 @@ type TagModerationGuidelinesQueryVariables = Exact<{
 
 type TagModerationGuidelinesQuery = TagModerationGuidelinesQuery_Query;
 
-type updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput_data_Post = (
+type updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsPage
 );
 
-type updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput_data_Post | null };
+type updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostModerationGuidelinesEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostModerationGuidelinesEditFormMutation_updatePost_PostOutput | null };
+type updatePostModerationGuidelinesEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostModerationGuidelinesEditFormMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostModerationGuidelinesEditFormMutationVariables = Exact<{
@@ -13165,25 +14798,6 @@ type multiCommentuseCommentQueryQueryVariables = Exact<{
 
 
 type multiCommentuseCommentQueryQuery = multiCommentuseCommentQueryQuery_Query;
-
-type multiCommentCommentsListCondensedQueryQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment' }
-  & ShortformComments
-);
-
-type multiCommentCommentsListCondensedQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentCommentsListCondensedQueryQuery_comments_MultiCommentOutput_results_Comment> };
-
-type multiCommentCommentsListCondensedQueryQuery_Query = { __typename?: 'Query', comments: multiCommentCommentsListCondensedQueryQuery_comments_MultiCommentOutput | null };
-
-
-type multiCommentCommentsListCondensedQueryQueryVariables = Exact<{
-  selector: InputMaybe<CommentSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiCommentCommentsListCondensedQueryQuery = multiCommentCommentsListCondensedQueryQuery_Query;
 
 type MyHomePageDesignSummariesQuery_myHomePageDesignSummaries_HomePageDesignSummary = { __typename?: 'HomePageDesignSummary', publicId: string, title: string, createdAt: string };
 
@@ -13540,6 +15154,7 @@ type UltraFeedQueryVariables = Exact<{
   offset: InputMaybe<Scalars['Int']['input']>;
   sessionId: InputMaybe<Scalars['String']['input']>;
   settings: InputMaybe<Scalars['JSON']['input']>;
+  filterSettings: InputMaybe<Scalars['JSON']['input']>;
 }>;
 
 
@@ -13739,14 +15354,14 @@ type DialoguesPageQueryVariables = Exact<{
 
 type DialoguesPageQuery = DialoguesPageQuery_Query;
 
-type updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsPage
 );
 
-type updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostBanUserFromPostDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostBanUserFromPostDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostBanUserFromPostDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostBanUserFromPostDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostBanUserFromPostDropdownItemMutationVariables = Exact<{
@@ -13774,6 +15389,24 @@ type CommentActionsQueryVariables = Exact<{
 
 type CommentActionsQuery = CommentActionsQuery_Query;
 
+type updateCommentEditQuickTakeTagsDialogMutation_updateComment_CommentOutput_data_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsList
+);
+
+type updateCommentEditQuickTakeTagsDialogMutation_updateComment_CommentOutput = { __typename?: 'CommentOutput', data: updateCommentEditQuickTakeTagsDialogMutation_updateComment_CommentOutput_data_Comment | null };
+
+type updateCommentEditQuickTakeTagsDialogMutation_Mutation = { __typename?: 'Mutation', updateComment: updateCommentEditQuickTakeTagsDialogMutation_updateComment_CommentOutput | null };
+
+
+type updateCommentEditQuickTakeTagsDialogMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateCommentDataInput;
+}>;
+
+
+type updateCommentEditQuickTakeTagsDialogMutation = updateCommentEditQuickTakeTagsDialogMutation_Mutation;
+
 type lockThreadMutation_Mutation = { __typename?: 'Mutation', lockThread: boolean };
 
 
@@ -13795,23 +15428,21 @@ type unlockThreadMutationVariables = Exact<{
 
 type unlockThreadMutation = unlockThreadMutation_Mutation;
 
-type updateCommentMoveToAlignmentCommentDropdownItemMutation_updateComment_CommentOutput_data_Comment = (
+type alignmentCommentMutation_alignmentComment_Comment = (
   { __typename?: 'Comment' }
   & CommentsList
 );
 
-type updateCommentMoveToAlignmentCommentDropdownItemMutation_updateComment_CommentOutput = { __typename?: 'CommentOutput', data: updateCommentMoveToAlignmentCommentDropdownItemMutation_updateComment_CommentOutput_data_Comment | null };
-
-type updateCommentMoveToAlignmentCommentDropdownItemMutation_Mutation = { __typename?: 'Mutation', updateComment: updateCommentMoveToAlignmentCommentDropdownItemMutation_updateComment_CommentOutput | null };
+type alignmentCommentMutation_Mutation = { __typename?: 'Mutation', alignmentComment: alignmentCommentMutation_alignmentComment_Comment | null };
 
 
-type updateCommentMoveToAlignmentCommentDropdownItemMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateCommentDataInput;
+type alignmentCommentMutationVariables = Exact<{
+  commentId: Scalars['String']['input'];
+  af: Scalars['Boolean']['input'];
 }>;
 
 
-type updateCommentMoveToAlignmentCommentDropdownItemMutation = updateCommentMoveToAlignmentCommentDropdownItemMutation_Mutation;
+type alignmentCommentMutation = alignmentCommentMutation_Mutation;
 
 type updateCommentMoveToAnswersDropdownItemMutation_updateComment_CommentOutput_data_Comment = (
   { __typename?: 'Comment' }
@@ -13885,24 +15516,6 @@ type updateCommentShortformFrontpageDropdownItemMutationVariables = Exact<{
 
 type updateCommentShortformFrontpageDropdownItemMutation = updateCommentShortformFrontpageDropdownItemMutation_Mutation;
 
-type updateCommentSuggestAlignmentCommentDropdownItemMutation_updateComment_CommentOutput_data_Comment = (
-  { __typename?: 'Comment' }
-  & SuggestAlignmentComment
-);
-
-type updateCommentSuggestAlignmentCommentDropdownItemMutation_updateComment_CommentOutput = { __typename?: 'CommentOutput', data: updateCommentSuggestAlignmentCommentDropdownItemMutation_updateComment_CommentOutput_data_Comment | null };
-
-type updateCommentSuggestAlignmentCommentDropdownItemMutation_Mutation = { __typename?: 'Mutation', updateComment: updateCommentSuggestAlignmentCommentDropdownItemMutation_updateComment_CommentOutput | null };
-
-
-type updateCommentSuggestAlignmentCommentDropdownItemMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateCommentDataInput;
-}>;
-
-
-type updateCommentSuggestAlignmentCommentDropdownItemMutation = updateCommentSuggestAlignmentCommentDropdownItemMutation_Mutation;
-
 type updateCommentToggleIsModeratorCommentDropdownItemMutation_updateComment_CommentOutput_data_Comment = (
   { __typename?: 'Comment' }
   & CommentsList
@@ -13957,14 +15570,14 @@ type updateUserApproveNewUserDropdownItemMutationVariables = Exact<{
 
 type updateUserApproveNewUserDropdownItemMutation = updateUserApproveNewUserDropdownItemMutation_Mutation;
 
-type updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostDeleteDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDeleteDraftDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostDeleteDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDeleteDraftDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostDeleteDraftDropdownItemMutationVariables = Exact<{
@@ -13975,14 +15588,14 @@ type updatePostDeleteDraftDropdownItemMutationVariables = Exact<{
 
 type updatePostDeleteDraftDropdownItemMutation = updatePostDeleteDraftDropdownItemMutation_Mutation;
 
-type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostExcludeFromRecommendationsDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostExcludeFromRecommendationsDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExcludeFromRecommendationsDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostExcludeFromRecommendationsDropdownItemMutationVariables = Exact<{
@@ -14071,14 +15684,14 @@ type markAsReadOrUnreadMutationVariables = Exact<{
 
 type markAsReadOrUnreadMutation = markAsReadOrUnreadMutation_Mutation;
 
-type updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostMoveToDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToDraftDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostMoveToDraftDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToDraftDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostMoveToDraftDropdownItemMutationVariables = Exact<{
@@ -14089,14 +15702,14 @@ type updatePostMoveToDraftDropdownItemMutationVariables = Exact<{
 
 type updatePostMoveToDraftDropdownItemMutation = updatePostMoveToDraftDropdownItemMutation_Mutation;
 
-type updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostMoveToFrontpageDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToFrontpageDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostMoveToFrontpageDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostMoveToFrontpageDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostMoveToFrontpageDropdownItemMutationVariables = Exact<{
@@ -14107,14 +15720,14 @@ type updatePostMoveToFrontpageDropdownItemMutationVariables = Exact<{
 
 type updatePostMoveToFrontpageDropdownItemMutation = updatePostMoveToFrontpageDropdownItemMutation_Mutation;
 
-type updatePostResyncRssDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEdit
 );
 
-type updatePostResyncRssDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostResyncRssDropdownItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostResyncRssDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostResyncRssDropdownItemMutation_updatePost_PostOutput | null };
+type updatePostResyncRssDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostResyncRssDropdownItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostResyncRssDropdownItemMutationVariables = Exact<{
@@ -14155,41 +15768,21 @@ type updateUserShortformDropdownItemMutationVariables = Exact<{
 
 type updateUserShortformDropdownItemMutation = updateUserShortformDropdownItemMutation_Mutation;
 
-type updatePostSuggestAlignmentPostDropdownItemMutation_updatePost_PostOutput_data_Post = (
+type setPostSuggestedForCurationSuggestCuratedDropdownItemMutation_setPostSuggestedForCuration_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostSuggestAlignmentPostDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSuggestAlignmentPostDropdownItemMutation_updatePost_PostOutput_data_Post | null };
-
-type updatePostSuggestAlignmentPostDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSuggestAlignmentPostDropdownItemMutation_updatePost_PostOutput | null };
+type setPostSuggestedForCurationSuggestCuratedDropdownItemMutation_Mutation = { __typename?: 'Mutation', setPostSuggestedForCuration: setPostSuggestedForCurationSuggestCuratedDropdownItemMutation_setPostSuggestedForCuration_Post | null };
 
 
-type updatePostSuggestAlignmentPostDropdownItemMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdatePostDataInput;
+type setPostSuggestedForCurationSuggestCuratedDropdownItemMutationVariables = Exact<{
+  postId: Scalars['String']['input'];
+  suggested: Scalars['Boolean']['input'];
 }>;
 
 
-type updatePostSuggestAlignmentPostDropdownItemMutation = updatePostSuggestAlignmentPostDropdownItemMutation_Mutation;
-
-type updatePostSuggestCuratedDropdownItemMutation_updatePost_PostOutput_data_Post = (
-  { __typename?: 'Post' }
-  & PostsList
-);
-
-type updatePostSuggestCuratedDropdownItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSuggestCuratedDropdownItemMutation_updatePost_PostOutput_data_Post | null };
-
-type updatePostSuggestCuratedDropdownItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSuggestCuratedDropdownItemMutation_updatePost_PostOutput | null };
-
-
-type updatePostSuggestCuratedDropdownItemMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdatePostDataInput;
-}>;
-
-
-type updatePostSuggestCuratedDropdownItemMutation = updatePostSuggestCuratedDropdownItemMutation_Mutation;
+type setPostSuggestedForCurationSuggestCuratedDropdownItemMutation = setPostSuggestedForCurationSuggestCuratedDropdownItemMutation_Mutation;
 
 type setIsHiddenMutation_setIsHidden_User = (
   { __typename?: 'User' }
@@ -14237,14 +15830,14 @@ type sendNewDialogueMessageNotificationMutationVariables = Exact<{
 
 type sendNewDialogueMessageNotificationMutation = sendNewDialogueMessageNotificationMutation_Mutation;
 
-type updatePostEditTitleMutation_updatePost_PostOutput_data_Post = (
+type updatePostEditTitleMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsMinimumInfo
 );
 
-type updatePostEditTitleMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostEditTitleMutation_updatePost_PostOutput_data_Post | null };
+type updatePostEditTitleMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostEditTitleMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostEditTitleMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostEditTitleMutation_updatePost_PostOutput | null };
+type updatePostEditTitleMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostEditTitleMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostEditTitleMutationVariables = Exact<{
@@ -14254,22 +15847,6 @@ type updatePostEditTitleMutationVariables = Exact<{
 
 
 type updatePostEditTitleMutation = updatePostEditTitleMutation_Mutation;
-
-type autosaveRevisionMutation_autosaveRevision_Revision = (
-  { __typename?: 'Revision' }
-  & RevisionEdit
-);
-
-type autosaveRevisionMutation_Mutation = { __typename?: 'Mutation', autosaveRevision: autosaveRevisionMutation_autosaveRevision_Revision | null };
-
-
-type autosaveRevisionMutationVariables = Exact<{
-  postId: Scalars['String']['input'];
-  contents: AutosaveContentType;
-}>;
-
-
-type autosaveRevisionMutation = autosaveRevisionMutation_Mutation;
 
 type multiRevisionPostVersionHistoryQueryQuery_revisions_MultiRevisionOutput_results_Revision = (
   { __typename?: 'Revision' }
@@ -14410,6 +15987,14 @@ type createElicitQuestionCreateClaimDialogMutationVariables = Exact<{
 
 
 type createElicitQuestionCreateClaimDialogMutation = createElicitQuestionCreateClaimDialogMutation_Mutation;
+
+type LlmModelOptionsQuery_Query = { __typename?: 'Query', LlmModelOptions: Array<string> };
+
+
+type LlmModelOptionsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type LlmModelOptionsQuery = LlmModelOptionsQuery_Query;
 
 type ConvertDocumentQuery_Query = { __typename?: 'Query', convertDocument: any | null };
 
@@ -14899,14 +16484,14 @@ type multiModerationTemplateRejectContentDialogQueryQueryVariables = Exact<{
 
 type multiModerationTemplateRejectContentDialogQueryQuery = multiModerationTemplateRejectContentDialogQueryQuery_Query;
 
-type rejectPostMutationMutation_updatePost_PostOutput_data_Post = (
+type rejectPostMutationMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & SunshinePostsList
 );
 
-type rejectPostMutationMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: rejectPostMutationMutation_updatePost_PostOutput_data_Post | null };
+type rejectPostMutationMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: rejectPostMutationMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type rejectPostMutationMutation_Mutation = { __typename?: 'Mutation', updatePost: rejectPostMutationMutation_updatePost_PostOutput | null };
+type rejectPostMutationMutation_Mutation = { __typename?: 'Mutation', updatePost: rejectPostMutationMutation_updatePost_UpdatePostOutput | null };
 
 
 type rejectPostMutationMutationVariables = Exact<{
@@ -15000,6 +16585,23 @@ type updateUseruseUpdateGlossaryPinnedStateMutationVariables = Exact<{
 
 type updateUseruseUpdateGlossaryPinnedStateMutation = updateUseruseUpdateGlossaryPinnedStateMutation_Mutation;
 
+type UserClientIdsInfoQueryQuery_user_SingleUserOutput_result_User = (
+  { __typename?: 'User' }
+  & UserClientIdsInfo
+);
+
+type UserClientIdsInfoQueryQuery_user_SingleUserOutput = { __typename?: 'SingleUserOutput', result: UserClientIdsInfoQueryQuery_user_SingleUserOutput_result_User | null };
+
+type UserClientIdsInfoQueryQuery_Query = { __typename?: 'Query', user: UserClientIdsInfoQueryQuery_user_SingleUserOutput | null };
+
+
+type UserClientIdsInfoQueryQueryVariables = Exact<{
+  userId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type UserClientIdsInfoQueryQuery = UserClientIdsInfoQueryQuery_Query;
+
 type multiJargonTermGlossaryEditFormQueryQuery_jargonTerms_MultiJargonTermOutput_results_JargonTerm = (
   { __typename?: 'JargonTerm' }
   & JargonTerms
@@ -15037,14 +16639,14 @@ type updateJargonTermGlossaryEditForm1MutationVariables = Exact<{
 
 type updateJargonTermGlossaryEditForm1Mutation = updateJargonTermGlossaryEditForm1Mutation_Mutation;
 
-type updatePostGlossaryEditFormMutation_updatePost_PostOutput_data_Post = (
+type updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEdit
 );
 
-type updatePostGlossaryEditFormMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostGlossaryEditFormMutation_updatePost_PostOutput_data_Post | null };
+type updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostGlossaryEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostGlossaryEditFormMutation_updatePost_PostOutput | null };
+type updatePostGlossaryEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostGlossaryEditFormMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostGlossaryEditFormMutationVariables = Exact<{
@@ -15300,22 +16902,41 @@ type LlmConversationsViewingPageQueryVariables = Exact<{
 
 type LlmConversationsViewingPageQuery = LlmConversationsViewingPageQuery_Query;
 
-type PostSummaryDialogQuery_post_SinglePostOutput_result_Post = (
-  { __typename?: 'Post' }
-  & PostWithGeneratedSummary
+type LlmRunPageQueryQuery_llmRun_SingleLlmRunOutput_result_LlmRun = (
+  { __typename?: 'LlmRun' }
+  & LlmRunPageFragment
 );
 
-type PostSummaryDialogQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostSummaryDialogQuery_post_SinglePostOutput_result_Post | null };
+type LlmRunPageQueryQuery_llmRun_SingleLlmRunOutput = { __typename?: 'SingleLlmRunOutput', result: LlmRunPageQueryQuery_llmRun_SingleLlmRunOutput_result_LlmRun | null };
 
-type PostSummaryDialogQuery_Query = { __typename?: 'Query', post: PostSummaryDialogQuery_post_SinglePostOutput | null };
+type LlmRunPageQueryQuery_Query = { __typename?: 'Query', llmRun: LlmRunPageQueryQuery_llmRun_SingleLlmRunOutput | null };
 
 
-type PostSummaryDialogQueryVariables = Exact<{
+type LlmRunPageQueryQueryVariables = Exact<{
+  runId: Scalars['String']['input'];
+}>;
+
+
+type LlmRunPageQueryQuery = LlmRunPageQueryQuery_Query;
+
+type LlmRunPageCommentQueryQuery_comment_SingleCommentOutput_result_Comment_contents_Revision = { __typename?: 'Revision', triggerText: string };
+
+type LlmRunPageCommentQueryQuery_comment_SingleCommentOutput_result_Comment = (
+  { __typename?: 'Comment', contents: LlmRunPageCommentQueryQuery_comment_SingleCommentOutput_result_Comment_contents_Revision | null }
+  & CommentsList
+);
+
+type LlmRunPageCommentQueryQuery_comment_SingleCommentOutput = { __typename?: 'SingleCommentOutput', result: LlmRunPageCommentQueryQuery_comment_SingleCommentOutput_result_Comment | null };
+
+type LlmRunPageCommentQueryQuery_Query = { __typename?: 'Query', comment: LlmRunPageCommentQueryQuery_comment_SingleCommentOutput | null };
+
+
+type LlmRunPageCommentQueryQueryVariables = Exact<{
   documentId: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-type PostSummaryDialogQuery = PostSummaryDialogQuery_Query;
+type LlmRunPageCommentQueryQuery = LlmRunPageCommentQueryQuery_Query;
 
 type updateUserLayoutMutation_updateUser_UserOutput_data_User = (
   { __typename?: 'User' }
@@ -15334,6 +16955,20 @@ type updateUserLayoutMutationVariables = Exact<{
 
 
 type updateUserLayoutMutation = updateUserLayoutMutation_Mutation;
+
+type HocuspocusAuthQueryQuery_HocuspocusAuth_HocuspocusAuth = { __typename?: 'HocuspocusAuth', token: string };
+
+type HocuspocusAuthQueryQuery_Query = { __typename?: 'Query', HocuspocusAuth: HocuspocusAuthQueryQuery_HocuspocusAuth_HocuspocusAuth | null };
+
+
+type HocuspocusAuthQueryQueryVariables = Exact<{
+  collectionName: InputMaybe<Scalars['String']['input']>;
+  documentId: InputMaybe<Scalars['String']['input']>;
+  linkSharingKey: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type HocuspocusAuthQueryQuery = HocuspocusAuthQueryQuery_Query;
 
 type GetReviewResultsTableDataQuery_ReviewResultsTableData_ReviewResultsTableData_results_ReviewResultsPostEntry = { __typename?: 'ReviewResultsPostEntry', rank: number, title: string, postUrl: string, authorName: string, coauthorNames: Array<string>, votes: Array<number> };
 
@@ -15441,23 +17076,22 @@ type ArbitalPageRequestQueryVariables = Exact<{
 
 type ArbitalPageRequestQuery = ArbitalPageRequestQuery_Query;
 
-type updateUserCommunityHomeMutation_updateUser_UserOutput_data_User = (
+type UserLinkPreviewQuery_users_MultiUserOutput_results_User = (
   { __typename?: 'User' }
-  & UsersProfile
+  & UsersMinimumInfo
 );
 
-type updateUserCommunityHomeMutation_updateUser_UserOutput = { __typename?: 'UserOutput', data: updateUserCommunityHomeMutation_updateUser_UserOutput_data_User | null };
+type UserLinkPreviewQuery_users_MultiUserOutput = { __typename?: 'MultiUserOutput', results: Array<UserLinkPreviewQuery_users_MultiUserOutput_results_User> };
 
-type updateUserCommunityHomeMutation_Mutation = { __typename?: 'Mutation', updateUser: updateUserCommunityHomeMutation_updateUser_UserOutput | null };
+type UserLinkPreviewQuery_Query = { __typename?: 'Query', users: UserLinkPreviewQuery_users_MultiUserOutput | null };
 
 
-type updateUserCommunityHomeMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateUserDataInput;
+type UserLinkPreviewQueryVariables = Exact<{
+  slug: Scalars['String']['input'];
 }>;
 
 
-type updateUserCommunityHomeMutation = updateUserCommunityHomeMutation_Mutation;
+type UserLinkPreviewQuery = UserLinkPreviewQuery_Query;
 
 type multiUserCommunityMapQueryQuery_users_MultiUserOutput_results_User = (
   { __typename?: 'User' }
@@ -15925,6 +17559,122 @@ type multiModerationTemplateModerationTemplatesPageQueryQueryVariables = Exact<{
 
 type multiModerationTemplateModerationTemplatesPageQueryQuery = multiModerationTemplateModerationTemplatesPageQueryQuery_Query;
 
+type PreviewNarrationNamePronunciationMutationMutation_Mutation = { __typename?: 'Mutation', previewNarrationNamePronunciation: string };
+
+
+type PreviewNarrationNamePronunciationMutationMutationVariables = Exact<{
+  userId: Scalars['String']['input'];
+  pronunciation: Scalars['String']['input'];
+}>;
+
+
+type PreviewNarrationNamePronunciationMutationMutation = PreviewNarrationNamePronunciationMutationMutation_Mutation;
+
+type NarrationOptionsQueryQuery_narrationOptions_NarrationOptions_voices_NarrationVoice = { __typename?: 'NarrationVoice', voiceId: string, name: string, description: string, previewUrl: string };
+
+type NarrationOptionsQueryQuery_narrationOptions_NarrationOptions_adminOptions_NarrationAdminOptions_voices_NarrationVoice = { __typename?: 'NarrationVoice', voiceId: string, name: string, description: string, previewUrl: string };
+
+type NarrationOptionsQueryQuery_narrationOptions_NarrationOptions_adminOptions_NarrationAdminOptions_models_NarrationModel = { __typename?: 'NarrationModel', modelId: string, name: string };
+
+type NarrationOptionsQueryQuery_narrationOptions_NarrationOptions_adminOptions_NarrationAdminOptions = { __typename?: 'NarrationAdminOptions', voices: Array<NarrationOptionsQueryQuery_narrationOptions_NarrationOptions_adminOptions_NarrationAdminOptions_voices_NarrationVoice>, models: Array<NarrationOptionsQueryQuery_narrationOptions_NarrationOptions_adminOptions_NarrationAdminOptions_models_NarrationModel> };
+
+type NarrationOptionsQueryQuery_narrationOptions_NarrationOptions = { __typename?: 'NarrationOptions', voices: Array<NarrationOptionsQueryQuery_narrationOptions_NarrationOptions_voices_NarrationVoice>, adminOptions: NarrationOptionsQueryQuery_narrationOptions_NarrationOptions_adminOptions_NarrationAdminOptions | null };
+
+type NarrationOptionsQueryQuery_Query = { __typename?: 'Query', narrationOptions: NarrationOptionsQueryQuery_narrationOptions_NarrationOptions };
+
+
+type NarrationOptionsQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type NarrationOptionsQueryQuery = NarrationOptionsQueryQuery_Query;
+
+type NarrationSelectableVoicesQueryQuery_narrationSelectableVoices_NarrationVoice = { __typename?: 'NarrationVoice', voiceId: string, name: string, description: string, previewUrl: string };
+
+type NarrationSelectableVoicesQueryQuery_Query = { __typename?: 'Query', narrationSelectableVoices: Array<NarrationSelectableVoicesQueryQuery_narrationSelectableVoices_NarrationVoice> };
+
+
+type NarrationSelectableVoicesQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type NarrationSelectableVoicesQueryQuery = NarrationSelectableVoicesQueryQuery_Query;
+
+type PrepareNarrationMutationMutation_prepareNarration_NarrationScript = (
+  { __typename?: 'NarrationScript' }
+  & NarrationScriptFragment
+);
+
+type PrepareNarrationMutationMutation_Mutation = { __typename?: 'Mutation', prepareNarration: PrepareNarrationMutationMutation_prepareNarration_NarrationScript };
+
+
+type PrepareNarrationMutationMutationVariables = Exact<{
+  postId: Scalars['String']['input'];
+}>;
+
+
+type PrepareNarrationMutationMutation = PrepareNarrationMutationMutation_Mutation;
+
+type PrepareCommentNarrationMutationMutation_prepareCommentNarration_NarrationScript = (
+  { __typename?: 'NarrationScript' }
+  & NarrationScriptFragment
+);
+
+type PrepareCommentNarrationMutationMutation_Mutation = { __typename?: 'Mutation', prepareCommentNarration: PrepareCommentNarrationMutationMutation_prepareCommentNarration_NarrationScript };
+
+
+type PrepareCommentNarrationMutationMutationVariables = Exact<{
+  commentId: Scalars['String']['input'];
+}>;
+
+
+type PrepareCommentNarrationMutationMutation = PrepareCommentNarrationMutationMutation_Mutation;
+
+type GenerateNarrationSegmentAudioMutationMutation_generateNarrationSegmentAudio_NarrationSegmentAudio = (
+  { __typename?: 'NarrationSegmentAudio' }
+  & NarrationSegmentAudioFragment
+);
+
+type GenerateNarrationSegmentAudioMutationMutation_Mutation = { __typename?: 'Mutation', generateNarrationSegmentAudio: GenerateNarrationSegmentAudioMutationMutation_generateNarrationSegmentAudio_NarrationSegmentAudio };
+
+
+type GenerateNarrationSegmentAudioMutationMutationVariables = Exact<{
+  narrationSegmentId: Scalars['String']['input'];
+  voice: NarrationVoiceChoiceInput;
+}>;
+
+
+type GenerateNarrationSegmentAudioMutationMutation = GenerateNarrationSegmentAudioMutationMutation_Mutation;
+
+type AlignNarrationRecordingMutationMutation_alignNarrationRecording_NarrationRecordingAlignment = (
+  { __typename?: 'NarrationRecordingAlignment' }
+  & NarrationRecordingAlignmentFragment
+);
+
+type AlignNarrationRecordingMutationMutation_Mutation = { __typename?: 'Mutation', alignNarrationRecording: AlignNarrationRecordingMutationMutation_alignNarrationRecording_NarrationRecordingAlignment };
+
+
+type AlignNarrationRecordingMutationMutationVariables = Exact<{
+  narrationScriptId: Scalars['String']['input'];
+}>;
+
+
+type AlignNarrationRecordingMutationMutation = AlignNarrationRecordingMutationMutation_Mutation;
+
+type NarrationSegmentAudiosQueryQuery_narrationSegmentAudios_NarrationSegmentAudio = (
+  { __typename?: 'NarrationSegmentAudio' }
+  & NarrationSegmentAudioFragment
+);
+
+type NarrationSegmentAudiosQueryQuery_Query = { __typename?: 'Query', narrationSegmentAudios: Array<NarrationSegmentAudiosQueryQuery_narrationSegmentAudios_NarrationSegmentAudio> };
+
+
+type NarrationSegmentAudiosQueryQueryVariables = Exact<{
+  narrationScriptId: Scalars['String']['input'];
+  voice: NarrationVoiceChoiceInput;
+}>;
+
+
+type NarrationSegmentAudiosQueryQuery = NarrationSegmentAudiosQueryQuery_Query;
+
 type CommentOnYourDraftNotificationHoverQuery_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
   & PostsMinimumInfo
@@ -15942,7 +17692,80 @@ type CommentOnYourDraftNotificationHoverQueryVariables = Exact<{
 
 type CommentOnYourDraftNotificationHoverQuery = CommentOnYourDraftNotificationHoverQuery_Query;
 
-type EmailPreviewQueryQuery_EmailPreview_EmailPreview = { __typename?: 'EmailPreview', to: string | null, subject: string | null, html: string | null, text: string | null };
+type GenerateAiDigestEmailSamplesMutationMutation_Mutation = { __typename?: 'Mutation', GenerateAiDigestIssues: Array<string> };
+
+
+type GenerateAiDigestEmailSamplesMutationMutationVariables = Exact<{
+  userSlug: Scalars['String']['input'];
+  count: InputMaybe<Scalars['Int']['input']>;
+  countsTowardHistory: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type GenerateAiDigestEmailSamplesMutationMutation = GenerateAiDigestEmailSamplesMutationMutation_Mutation;
+
+type DigestPreviewReaderQueryQuery_users_MultiUserOutput_results_User = { __typename?: 'User', _id: string };
+
+type DigestPreviewReaderQueryQuery_users_MultiUserOutput = { __typename?: 'MultiUserOutput', results: Array<DigestPreviewReaderQueryQuery_users_MultiUserOutput_results_User> };
+
+type DigestPreviewReaderQueryQuery_Query = { __typename?: 'Query', users: DigestPreviewReaderQueryQuery_users_MultiUserOutput | null };
+
+
+type DigestPreviewReaderQueryQueryVariables = Exact<{
+  userSlug: Scalars['String']['input'];
+}>;
+
+
+type DigestPreviewReaderQueryQuery = DigestPreviewReaderQueryQuery_Query;
+
+type AiDigestEmailSamplesQueryQuery_aiDigestIssues_MultiAiDigestIssueOutput_results_AiDigestIssue = (
+  { __typename?: 'AiDigestIssue' }
+  & AiDigestIssuesList
+);
+
+type AiDigestEmailSamplesQueryQuery_aiDigestIssues_MultiAiDigestIssueOutput = { __typename?: 'MultiAiDigestIssueOutput', results: Array<AiDigestEmailSamplesQueryQuery_aiDigestIssues_MultiAiDigestIssueOutput_results_AiDigestIssue> };
+
+type AiDigestEmailSamplesQueryQuery_Query = { __typename?: 'Query', aiDigestIssues: AiDigestEmailSamplesQueryQuery_aiDigestIssues_MultiAiDigestIssueOutput | null };
+
+
+type AiDigestEmailSamplesQueryQueryVariables = Exact<{
+  recipientId: Scalars['String']['input'];
+  limit: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+type AiDigestEmailSamplesQueryQuery = AiDigestEmailSamplesQueryQuery_Query;
+
+type ClearAiDigestEmailSampleHistoryMutationMutation_Mutation = { __typename?: 'Mutation', ClearAiDigestRecommendationHistory: number };
+
+
+type ClearAiDigestEmailSampleHistoryMutationMutationVariables = Exact<{
+  userSlug: Scalars['String']['input'];
+  days: Scalars['Int']['input'];
+}>;
+
+
+type ClearAiDigestEmailSampleHistoryMutationMutation = ClearAiDigestEmailSampleHistoryMutationMutation_Mutation;
+
+type AiDigestEmailSamplePreviewQueryQuery_AiDigestEmailSamplePreview_AiDigestEmailSamplePreview_email_EmailPreview = { __typename?: 'EmailPreview', to: string | null, subject: string, html: string | null, text: string | null };
+
+type AiDigestEmailSamplePreviewQueryQuery_AiDigestEmailSamplePreview_AiDigestEmailSamplePreview_calls_AiDigestModelCall_toolCalls_AiDigestToolCall = { __typename?: 'AiDigestToolCall', toolName: string, input: string };
+
+type AiDigestEmailSamplePreviewQueryQuery_AiDigestEmailSamplePreview_AiDigestEmailSamplePreview_calls_AiDigestModelCall = { __typename?: 'AiDigestModelCall', purpose: string, modelId: string, promptVersion: string, systemPrompt: string, prompt: string, inputTokenCount: number | null, outputTokenCount: number | null, uncachedInputTokenCount: number | null, cacheReadInputTokenCount: number | null, cacheWriteInputTokenCount: number | null, costUsd: number | null, toolCalls: Array<AiDigestEmailSamplePreviewQueryQuery_AiDigestEmailSamplePreview_AiDigestEmailSamplePreview_calls_AiDigestModelCall_toolCalls_AiDigestToolCall> };
+
+type AiDigestEmailSamplePreviewQueryQuery_AiDigestEmailSamplePreview_AiDigestEmailSamplePreview = { __typename?: 'AiDigestEmailSamplePreview', durationMs: number, email: AiDigestEmailSamplePreviewQueryQuery_AiDigestEmailSamplePreview_AiDigestEmailSamplePreview_email_EmailPreview, calls: Array<AiDigestEmailSamplePreviewQueryQuery_AiDigestEmailSamplePreview_AiDigestEmailSamplePreview_calls_AiDigestModelCall> };
+
+type AiDigestEmailSamplePreviewQueryQuery_Query = { __typename?: 'Query', AiDigestEmailSamplePreview: AiDigestEmailSamplePreviewQueryQuery_AiDigestEmailSamplePreview_AiDigestEmailSamplePreview };
+
+
+type AiDigestEmailSamplePreviewQueryQueryVariables = Exact<{
+  issueId: Scalars['String']['input'];
+}>;
+
+
+type AiDigestEmailSamplePreviewQueryQuery = AiDigestEmailSamplePreviewQueryQuery_Query;
+
+type EmailPreviewQueryQuery_EmailPreview_EmailPreview = { __typename?: 'EmailPreview', to: string | null, subject: string, html: string | null, text: string | null };
 
 type EmailPreviewQueryQuery_Query = { __typename?: 'Query', EmailPreview: Array<EmailPreviewQueryQuery_EmailPreview_EmailPreview | null> | null };
 
@@ -15954,6 +17777,18 @@ type EmailPreviewQueryQueryVariables = Exact<{
 
 
 type EmailPreviewQueryQuery = EmailPreviewQueryQuery_Query;
+
+type SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult = { __typename?: 'AdminSendTestEmailResult', ok: boolean, status: number | null, email: string };
+
+type SendEmailPreviewToSelfMutation_Mutation = { __typename?: 'Mutation', adminSendTestEmail: SendEmailPreviewToSelfMutation_adminSendTestEmail_AdminSendTestEmailResult };
+
+
+type SendEmailPreviewToSelfMutationVariables = Exact<{
+  input: AdminSendTestEmailInput;
+}>;
+
+
+type SendEmailPreviewToSelfMutation = SendEmailPreviewToSelfMutation_Mutation;
 
 type multiNotificationNotificationsListQueryQuery_notifications_MultiNotificationOutput_results_Notification = (
   { __typename?: 'Notification' }
@@ -16156,14 +17991,14 @@ type multiPostDraftsListQueryQueryVariables = Exact<{
 
 type multiPostDraftsListQueryQuery = multiPostDraftsListQueryQuery_Query;
 
-type updatePostDraftsListMutation_updatePost_PostOutput_data_Post = (
+type updatePostDraftsListMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostDraftsListMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostDraftsListMutation_updatePost_PostOutput_data_Post | null };
+type updatePostDraftsListMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostDraftsListMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostDraftsListMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDraftsListMutation_updatePost_PostOutput | null };
+type updatePostDraftsListMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostDraftsListMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostDraftsListMutationVariables = Exact<{
@@ -16214,14 +18049,14 @@ type ConvertDocumentEditorTypeMutationVariables = Exact<{
 
 type ConvertDocumentEditorTypeMutation = ConvertDocumentEditorTypeMutation_Mutation;
 
-type updatePostExternalPostImporterMutation_updatePost_PostOutput_data_Post = (
+type updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostExternalPostImporterMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostExternalPostImporterMutation_updatePost_PostOutput_data_Post | null };
+type updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostExternalPostImporterMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExternalPostImporterMutation_updatePost_PostOutput | null };
+type updatePostExternalPostImporterMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostExternalPostImporterMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostExternalPostImporterMutationVariables = Exact<{
@@ -16280,6 +18115,66 @@ type FeedPostsHighlightQueryVariables = Exact<{
 
 type FeedPostsHighlightQuery = FeedPostsHighlightQuery_Query;
 
+type getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult_results_RecombeeRecommendedPost_post_Post = (
+  { __typename?: 'Post' }
+  & PostsListWithVotes
+);
+
+type getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult_results_RecombeeRecommendedPost = { __typename?: 'RecombeeRecommendedPost', scenario: string | null, recommId: string | null, generatedAt: string | null, curated: boolean | null, stickied: boolean | null, post: getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult_results_RecombeeRecommendedPost_post_Post };
+
+type getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult = { __typename?: 'RecombeeLatestPostsResult', results: Array<getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult_results_RecombeeRecommendedPost> };
+
+type getRecombeeLatestPostsQuery_Query = { __typename?: 'Query', RecombeeLatestPosts: getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult | null };
+
+
+type getRecombeeLatestPostsQueryVariables = Exact<{
+  limit: InputMaybe<Scalars['Int']['input']>;
+  settings: InputMaybe<Scalars['JSON']['input']>;
+}>;
+
+
+type getRecombeeLatestPostsQuery = getRecombeeLatestPostsQuery_Query;
+
+type getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult_results_RecombeeRecommendedPost_post_Post = (
+  { __typename?: 'Post' }
+  & PostsListWithVotes
+);
+
+type getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult_results_RecombeeRecommendedPost = { __typename?: 'RecombeeRecommendedPost', scenario: string | null, recommId: string | null, generatedAt: string | null, curated: boolean | null, stickied: boolean | null, post: getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult_results_RecombeeRecommendedPost_post_Post };
+
+type getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult = { __typename?: 'RecombeeHybridPostsResult', results: Array<getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult_results_RecombeeRecommendedPost> };
+
+type getRecombeeHybridPostsQuery_Query = { __typename?: 'Query', RecombeeHybridPosts: getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult | null };
+
+
+type getRecombeeHybridPostsQueryVariables = Exact<{
+  limit: InputMaybe<Scalars['Int']['input']>;
+  settings: InputMaybe<Scalars['JSON']['input']>;
+}>;
+
+
+type getRecombeeHybridPostsQuery = getRecombeeHybridPostsQuery_Query;
+
+type getClassicFrontpagePostsQuery_ClassicFrontpagePosts_ClassicFrontpagePostsResult_results_RecombeeRecommendedPost_post_Post = (
+  { __typename?: 'Post' }
+  & PostsListWithVotes
+);
+
+type getClassicFrontpagePostsQuery_ClassicFrontpagePosts_ClassicFrontpagePostsResult_results_RecombeeRecommendedPost = { __typename?: 'RecombeeRecommendedPost', scenario: string | null, recommId: string | null, generatedAt: string | null, curated: boolean | null, stickied: boolean | null, post: getClassicFrontpagePostsQuery_ClassicFrontpagePosts_ClassicFrontpagePostsResult_results_RecombeeRecommendedPost_post_Post };
+
+type getClassicFrontpagePostsQuery_ClassicFrontpagePosts_ClassicFrontpagePostsResult = { __typename?: 'ClassicFrontpagePostsResult', results: Array<getClassicFrontpagePostsQuery_ClassicFrontpagePosts_ClassicFrontpagePostsResult_results_RecombeeRecommendedPost> };
+
+type getClassicFrontpagePostsQuery_Query = { __typename?: 'Query', ClassicFrontpagePosts: getClassicFrontpagePostsQuery_ClassicFrontpagePosts_ClassicFrontpagePostsResult | null };
+
+
+type getClassicFrontpagePostsQueryVariables = Exact<{
+  limit: InputMaybe<Scalars['Int']['input']>;
+  settings: InputMaybe<Scalars['JSON']['input']>;
+}>;
+
+
+type getClassicFrontpagePostsQuery = getClassicFrontpagePostsQuery_Query;
+
 type multiPostLWPostsByVoteQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
   & PostsListWithVotes
@@ -16335,14 +18230,14 @@ type multiPostPingbacksListQueryQueryVariables = Exact<{
 
 type multiPostPingbacksListQueryQuery = multiPostPingbacksListQueryQuery_Query;
 
-type updatePostPostFormMutation_updatePost_PostOutput_data_Post = (
+type updatePostPostFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEditMutationFragment
 );
 
-type updatePostPostFormMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostPostFormMutation_updatePost_PostOutput_data_Post | null };
+type updatePostPostFormMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', crosspostUpdateWarning: string | null, data: updatePostPostFormMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostPostFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostFormMutation_updatePost_PostOutput | null };
+type updatePostPostFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostFormMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostPostFormMutationVariables = Exact<{
@@ -16519,7 +18414,7 @@ type multiCommentPostsDialogItemNewCommentsListQueryQueryVariables = Exact<{
 type multiCommentPostsDialogItemNewCommentsListQueryQuery = multiCommentPostsDialogItemNewCommentsListQueryQuery_Query;
 
 type PostsEditFormUserQuery_user_SingleUserOutput_result_User = (
-  { __typename?: 'User' }
+  { __typename?: 'User', hasApprovedContent: boolean | null }
   & UsersCurrentPostRateLimit
 );
 
@@ -16633,6 +18528,24 @@ type PostsItemWrapperQueryVariables = Exact<{
 
 
 type PostsItemWrapperQuery = PostsItemWrapperQuery_Query;
+
+type FrontpagePostScoreBreakdownQuery_FrontpagePostScoreBreakdown_FrontpagePostScoreBreakdown_additiveTerms_FrontpageScoreTerm = { __typename?: 'FrontpageScoreTerm', label: string, value: number };
+
+type FrontpagePostScoreBreakdownQuery_FrontpagePostScoreBreakdown_FrontpagePostScoreBreakdown_multiplicativeTerms_FrontpageScoreTerm = { __typename?: 'FrontpageScoreTerm', label: string, value: number };
+
+type FrontpagePostScoreBreakdownQuery_FrontpagePostScoreBreakdown_FrontpagePostScoreBreakdown = { __typename?: 'FrontpagePostScoreBreakdown', filteredScore: number, ageHours: number, ageOffsetHours: number, decayExponent: number, decayDivisor: number, activityFactor: number | null, additiveTerms: Array<FrontpagePostScoreBreakdownQuery_FrontpagePostScoreBreakdown_FrontpagePostScoreBreakdown_additiveTerms_FrontpageScoreTerm>, multiplicativeTerms: Array<FrontpagePostScoreBreakdownQuery_FrontpagePostScoreBreakdown_FrontpagePostScoreBreakdown_multiplicativeTerms_FrontpageScoreTerm> };
+
+type FrontpagePostScoreBreakdownQuery_Query = { __typename?: 'Query', FrontpagePostScoreBreakdown: FrontpagePostScoreBreakdownQuery_FrontpagePostScoreBreakdown_FrontpagePostScoreBreakdown | null };
+
+
+type FrontpagePostScoreBreakdownQueryVariables = Exact<{
+  postId: Scalars['String']['input'];
+  filterSettings: Scalars['JSON']['input'];
+  scoringOverrides: InputMaybe<Scalars['JSON']['input']>;
+}>;
+
+
+type FrontpagePostScoreBreakdownQuery = FrontpagePostScoreBreakdownQuery_Query;
 
 type createPostPostsNewFormMutation_createPost_PostOutput_data_Post = (
   { __typename?: 'Post' }
@@ -16943,6 +18856,22 @@ type CancelRSVPToEventMutationVariables = Exact<{
 
 type CancelRSVPToEventMutation = CancelRSVPToEventMutation_Mutation;
 
+type RestoreRSVPToEventMutation_RestoreRSVPToEvent_Post = (
+  { __typename?: 'Post' }
+  & PostsDetails
+);
+
+type RestoreRSVPToEventMutation_Mutation = { __typename?: 'Mutation', RestoreRSVPToEvent: RestoreRSVPToEventMutation_RestoreRSVPToEvent_Post | null };
+
+
+type RestoreRSVPToEventMutationVariables = Exact<{
+  postId: Scalars['String']['input'];
+  rsvp: RSVPInput;
+}>;
+
+
+type RestoreRSVPToEventMutation = RestoreRSVPToEventMutation_Mutation;
+
 type LWPostsPreviewTooltip1Query_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
   & PostWithDialogueMessage
@@ -17013,6 +18942,23 @@ type PostsPreviewTooltipSingle3QueryVariables = Exact<{
 
 type PostsPreviewTooltipSingle3Query = PostsPreviewTooltipSingle3Query_Query;
 
+type PostsSingleWithoutSlugQuery_post_SinglePostOutput_result_Post = (
+  { __typename?: 'Post' }
+  & PostsMinimumInfo
+);
+
+type PostsSingleWithoutSlugQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostsSingleWithoutSlugQuery_post_SinglePostOutput_result_Post | null };
+
+type PostsSingleWithoutSlugQuery_Query = { __typename?: 'Query', post: PostsSingleWithoutSlugQuery_post_SinglePostOutput | null };
+
+
+type PostsSingleWithoutSlugQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type PostsSingleWithoutSlugQuery = PostsSingleWithoutSlugQuery_Query;
+
 type multiPostPostsTimeBlockQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
   & PostsListWithVotes
@@ -17031,46 +18977,6 @@ type multiPostPostsTimeBlockQueryQueryVariables = Exact<{
 
 
 type multiPostPostsTimeBlockQueryQuery = multiPostPostsTimeBlockQueryQuery_Query;
-
-type getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult_results_RecombeeRecommendedPost_post_Post = (
-  { __typename?: 'Post' }
-  & PostsListWithVotes
-);
-
-type getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult_results_RecombeeRecommendedPost = { __typename?: 'RecombeeRecommendedPost', scenario: string | null, recommId: string | null, generatedAt: string | null, curated: boolean | null, stickied: boolean | null, post: getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult_results_RecombeeRecommendedPost_post_Post };
-
-type getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult = { __typename?: 'RecombeeLatestPostsResult', results: Array<getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult_results_RecombeeRecommendedPost> };
-
-type getRecombeeLatestPostsQuery_Query = { __typename?: 'Query', RecombeeLatestPosts: getRecombeeLatestPostsQuery_RecombeeLatestPosts_RecombeeLatestPostsResult | null };
-
-
-type getRecombeeLatestPostsQueryVariables = Exact<{
-  limit: InputMaybe<Scalars['Int']['input']>;
-  settings: InputMaybe<Scalars['JSON']['input']>;
-}>;
-
-
-type getRecombeeLatestPostsQuery = getRecombeeLatestPostsQuery_Query;
-
-type getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult_results_RecombeeRecommendedPost_post_Post = (
-  { __typename?: 'Post' }
-  & PostsListWithVotes
-);
-
-type getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult_results_RecombeeRecommendedPost = { __typename?: 'RecombeeRecommendedPost', scenario: string | null, recommId: string | null, generatedAt: string | null, curated: boolean | null, stickied: boolean | null, post: getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult_results_RecombeeRecommendedPost_post_Post };
-
-type getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult = { __typename?: 'RecombeeHybridPostsResult', results: Array<getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult_results_RecombeeRecommendedPost> };
-
-type getRecombeeHybridPostsQuery_Query = { __typename?: 'Query', RecombeeHybridPosts: getRecombeeHybridPostsQuery_RecombeeHybridPosts_RecombeeHybridPostsResult | null };
-
-
-type getRecombeeHybridPostsQueryVariables = Exact<{
-  limit: InputMaybe<Scalars['Int']['input']>;
-  settings: InputMaybe<Scalars['JSON']['input']>;
-}>;
-
-
-type getRecombeeHybridPostsQuery = getRecombeeHybridPostsQuery_Query;
 
 type createCommentDialogueSubmitMutation_createComment_CommentOutput_data_Comment = (
   { __typename?: 'Comment' }
@@ -17203,6 +19109,20 @@ type postsListTagWithVotesQueryVariables = Exact<{
 
 type postsListTagWithVotesQuery = postsListTagWithVotesQuery_Query;
 
+type RapidPostingConfirmationRecentPostsQuery_posts_MultiPostOutput_results_Post = { __typename?: 'Post', _id: string, postedAt: string, shortform: boolean, isEvent: boolean };
+
+type RapidPostingConfirmationRecentPostsQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<RapidPostingConfirmationRecentPostsQuery_posts_MultiPostOutput_results_Post> };
+
+type RapidPostingConfirmationRecentPostsQuery_Query = { __typename?: 'Query', posts: RapidPostingConfirmationRecentPostsQuery_posts_MultiPostOutput | null };
+
+
+type RapidPostingConfirmationRecentPostsQueryVariables = Exact<{
+  userId: Scalars['String']['input'];
+}>;
+
+
+type RapidPostingConfirmationRecentPostsQuery = RapidPostingConfirmationRecentPostsQuery_Query;
+
 type multiCommentQuickTakesSectionQueryQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }
   & FrontpageShortformComments
@@ -17281,23 +19201,6 @@ type multiPostRecommendationsSamplePageQueryQueryVariables = Exact<{
 
 type multiPostRecommendationsSamplePageQueryQuery = multiPostRecommendationsSamplePageQueryQuery_Query;
 
-type WelcomePostItemQuery_post_SinglePostOutput_result_Post = (
-  { __typename?: 'Post' }
-  & PostsListWithVotes
-);
-
-type WelcomePostItemQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: WelcomePostItemQuery_post_SinglePostOutput_result_Post | null };
-
-type WelcomePostItemQuery_Query = { __typename?: 'Query', post: WelcomePostItemQuery_post_SinglePostOutput | null };
-
-
-type WelcomePostItemQueryVariables = Exact<{
-  documentId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type WelcomePostItemQuery = WelcomePostItemQuery_Query;
-
 type observeRecommendationMutation_Mutation = { __typename?: 'Mutation', observeRecommendation: boolean | null };
 
 
@@ -17368,6 +19271,569 @@ type RecommendationsQueryQueryVariables = Exact<{
 
 
 type RecommendationsQueryQuery = RecommendationsQueryQuery_Query;
+
+type SaveResearchEnvironmentMutation_saveResearchEnvironment_SaveResearchEnvironmentOutput_data_ResearchEnvironment = { __typename?: 'ResearchEnvironment', _id: string, label: string | null, sourceEventId: string | null, createdAt: string };
+
+type SaveResearchEnvironmentMutation_saveResearchEnvironment_SaveResearchEnvironmentOutput = { __typename?: 'SaveResearchEnvironmentOutput', data: SaveResearchEnvironmentMutation_saveResearchEnvironment_SaveResearchEnvironmentOutput_data_ResearchEnvironment | null };
+
+type SaveResearchEnvironmentMutation_Mutation = { __typename?: 'Mutation', saveResearchEnvironment: SaveResearchEnvironmentMutation_saveResearchEnvironment_SaveResearchEnvironmentOutput | null };
+
+
+type SaveResearchEnvironmentMutationVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+  withConversation: Scalars['Boolean']['input'];
+}>;
+
+
+type SaveResearchEnvironmentMutation = SaveResearchEnvironmentMutation_Mutation;
+
+type MintDevPreviewUrlMutation_mintDevPreviewUrl_DevPreviewUrlOutput = { __typename?: 'DevPreviewUrlOutput', url: string };
+
+type MintDevPreviewUrlMutation_Mutation = { __typename?: 'Mutation', mintDevPreviewUrl: MintDevPreviewUrlMutation_mintDevPreviewUrl_DevPreviewUrlOutput | null };
+
+
+type MintDevPreviewUrlMutationVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+}>;
+
+
+type MintDevPreviewUrlMutation = MintDevPreviewUrlMutation_Mutation;
+
+type ResearchSandboxRunningQuery_Query = { __typename?: 'Query', researchSandboxRunning: boolean };
+
+
+type ResearchSandboxRunningQueryVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+}>;
+
+
+type ResearchSandboxRunningQuery = ResearchSandboxRunningQuery_Query;
+
+type ConversationChatViewInfoQuery_researchConversation_SingleResearchConversationOutput_result_ResearchConversation = { __typename?: 'ResearchConversation', _id: string, title: string | null };
+
+type ConversationChatViewInfoQuery_researchConversation_SingleResearchConversationOutput = { __typename?: 'SingleResearchConversationOutput', result: ConversationChatViewInfoQuery_researchConversation_SingleResearchConversationOutput_result_ResearchConversation | null };
+
+type ConversationChatViewInfoQuery_Query = { __typename?: 'Query', researchConversation: ConversationChatViewInfoQuery_researchConversation_SingleResearchConversationOutput | null };
+
+
+type ConversationChatViewInfoQueryVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+}>;
+
+
+type ConversationChatViewInfoQuery = ConversationChatViewInfoQuery_Query;
+
+type ContinueResearchConversationFromChatViewMutation_continueResearchConversation_ResearchConversationOutput = { __typename?: 'ResearchConversationOutput', conversationId: string };
+
+type ContinueResearchConversationFromChatViewMutation_Mutation = { __typename?: 'Mutation', continueResearchConversation: ContinueResearchConversationFromChatViewMutation_continueResearchConversation_ResearchConversationOutput | null };
+
+
+type ContinueResearchConversationFromChatViewMutationVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+  promptHtml: Scalars['String']['input'];
+  activeDocumentId: Scalars['String']['input'];
+}>;
+
+
+type ContinueResearchConversationFromChatViewMutation = ContinueResearchConversationFromChatViewMutation_Mutation;
+
+type CancelResearchConversationFromChatViewMutation_cancelResearchConversation_ResearchConversationOutput = { __typename?: 'ResearchConversationOutput', conversationId: string };
+
+type CancelResearchConversationFromChatViewMutation_Mutation = { __typename?: 'Mutation', cancelResearchConversation: CancelResearchConversationFromChatViewMutation_cancelResearchConversation_ResearchConversationOutput | null };
+
+
+type CancelResearchConversationFromChatViewMutationVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+}>;
+
+
+type CancelResearchConversationFromChatViewMutation = CancelResearchConversationFromChatViewMutation_Mutation;
+
+type ResearchDocumentQueryQuery_researchDocument_SingleResearchDocumentOutput_result_ResearchDocument_contents_Revision_originalContents_ContentType = { __typename?: 'ContentType', type: string, data: any };
+
+type ResearchDocumentQueryQuery_researchDocument_SingleResearchDocumentOutput_result_ResearchDocument_contents_Revision = { __typename?: 'Revision', html: string | null, originalContents: ResearchDocumentQueryQuery_researchDocument_SingleResearchDocumentOutput_result_ResearchDocument_contents_Revision_originalContents_ContentType };
+
+type ResearchDocumentQueryQuery_researchDocument_SingleResearchDocumentOutput_result_ResearchDocument = { __typename?: 'ResearchDocument', _id: string, title: string | null, contents: ResearchDocumentQueryQuery_researchDocument_SingleResearchDocumentOutput_result_ResearchDocument_contents_Revision | null };
+
+type ResearchDocumentQueryQuery_researchDocument_SingleResearchDocumentOutput = { __typename?: 'SingleResearchDocumentOutput', result: ResearchDocumentQueryQuery_researchDocument_SingleResearchDocumentOutput_result_ResearchDocument | null };
+
+type ResearchDocumentQueryQuery_Query = { __typename?: 'Query', researchDocument: ResearchDocumentQueryQuery_researchDocument_SingleResearchDocumentOutput | null };
+
+
+type ResearchDocumentQueryQueryVariables = Exact<{
+  documentId: Scalars['String']['input'];
+}>;
+
+
+type ResearchDocumentQueryQuery = ResearchDocumentQueryQuery_Query;
+
+type FireDocumentConversationMutation_fireResearchConversation_ResearchConversationOutput = { __typename?: 'ResearchConversationOutput', conversationId: string };
+
+type FireDocumentConversationMutation_Mutation = { __typename?: 'Mutation', fireResearchConversation: FireDocumentConversationMutation_fireResearchConversation_ResearchConversationOutput | null };
+
+
+type FireDocumentConversationMutationVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+  projectId: Scalars['String']['input'];
+  activeDocumentId: Scalars['String']['input'];
+  promptHtml: Scalars['String']['input'];
+  baseEnvironmentId: InputMaybe<Scalars['String']['input']>;
+  runtime: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type FireDocumentConversationMutation = FireDocumentConversationMutation_Mutation;
+
+type ProjectCommentsDocumentsQueryQuery_researchDocuments_MultiResearchDocumentOutput_results_ResearchDocument = { __typename?: 'ResearchDocument', _id: string, title: string | null };
+
+type ProjectCommentsDocumentsQueryQuery_researchDocuments_MultiResearchDocumentOutput = { __typename?: 'MultiResearchDocumentOutput', results: Array<ProjectCommentsDocumentsQueryQuery_researchDocuments_MultiResearchDocumentOutput_results_ResearchDocument> };
+
+type ProjectCommentsDocumentsQueryQuery_Query = { __typename?: 'Query', researchDocuments: ProjectCommentsDocumentsQueryQuery_researchDocuments_MultiResearchDocumentOutput | null };
+
+
+type ProjectCommentsDocumentsQueryQueryVariables = Exact<{
+  projectId: Scalars['String']['input'];
+}>;
+
+
+type ProjectCommentsDocumentsQueryQuery = ProjectCommentsDocumentsQueryQuery_Query;
+
+type CreateResearchDocumentSidebarMutation_createResearchDocument_ResearchDocumentOutput_data_ResearchDocument = { __typename?: 'ResearchDocument', _id: string, title: string | null, createdAt: string };
+
+type CreateResearchDocumentSidebarMutation_createResearchDocument_ResearchDocumentOutput = { __typename?: 'ResearchDocumentOutput', data: CreateResearchDocumentSidebarMutation_createResearchDocument_ResearchDocumentOutput_data_ResearchDocument | null };
+
+type CreateResearchDocumentSidebarMutation_Mutation = { __typename?: 'Mutation', createResearchDocument: CreateResearchDocumentSidebarMutation_createResearchDocument_ResearchDocumentOutput | null };
+
+
+type CreateResearchDocumentSidebarMutationVariables = Exact<{
+  projectId: Scalars['String']['input'];
+  title: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type CreateResearchDocumentSidebarMutation = CreateResearchDocumentSidebarMutation_Mutation;
+
+type RenameResearchDocumentSidebarMutation_updateResearchDocument_ResearchDocumentOutput_data_ResearchDocument = { __typename?: 'ResearchDocument', _id: string, title: string | null };
+
+type RenameResearchDocumentSidebarMutation_updateResearchDocument_ResearchDocumentOutput = { __typename?: 'ResearchDocumentOutput', data: RenameResearchDocumentSidebarMutation_updateResearchDocument_ResearchDocumentOutput_data_ResearchDocument | null };
+
+type RenameResearchDocumentSidebarMutation_Mutation = { __typename?: 'Mutation', updateResearchDocument: RenameResearchDocumentSidebarMutation_updateResearchDocument_ResearchDocumentOutput | null };
+
+
+type RenameResearchDocumentSidebarMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  title: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type RenameResearchDocumentSidebarMutation = RenameResearchDocumentSidebarMutation_Mutation;
+
+type RenameResearchConversationSidebarMutation_updateResearchConversation_ResearchConversationOutput_data_ResearchConversation = { __typename?: 'ResearchConversation', _id: string, title: string | null };
+
+type RenameResearchConversationSidebarMutation_updateResearchConversation_ResearchConversationOutput = { __typename?: 'ResearchConversationOutput', data: RenameResearchConversationSidebarMutation_updateResearchConversation_ResearchConversationOutput_data_ResearchConversation | null };
+
+type RenameResearchConversationSidebarMutation_Mutation = { __typename?: 'Mutation', updateResearchConversation: RenameResearchConversationSidebarMutation_updateResearchConversation_ResearchConversationOutput | null };
+
+
+type RenameResearchConversationSidebarMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  title: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type RenameResearchConversationSidebarMutation = RenameResearchConversationSidebarMutation_Mutation;
+
+type SetResearchDocumentIconMutation_updateResearchDocument_ResearchDocumentOutput_data_ResearchDocument = { __typename?: 'ResearchDocument', _id: string, icon: string | null };
+
+type SetResearchDocumentIconMutation_updateResearchDocument_ResearchDocumentOutput = { __typename?: 'ResearchDocumentOutput', data: SetResearchDocumentIconMutation_updateResearchDocument_ResearchDocumentOutput_data_ResearchDocument | null };
+
+type SetResearchDocumentIconMutation_Mutation = { __typename?: 'Mutation', updateResearchDocument: SetResearchDocumentIconMutation_updateResearchDocument_ResearchDocumentOutput | null };
+
+
+type SetResearchDocumentIconMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  icon: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type SetResearchDocumentIconMutation = SetResearchDocumentIconMutation_Mutation;
+
+type SetResearchConversationIconMutation_updateResearchConversation_ResearchConversationOutput_data_ResearchConversation = { __typename?: 'ResearchConversation', _id: string, icon: string | null };
+
+type SetResearchConversationIconMutation_updateResearchConversation_ResearchConversationOutput = { __typename?: 'ResearchConversationOutput', data: SetResearchConversationIconMutation_updateResearchConversation_ResearchConversationOutput_data_ResearchConversation | null };
+
+type SetResearchConversationIconMutation_Mutation = { __typename?: 'Mutation', updateResearchConversation: SetResearchConversationIconMutation_updateResearchConversation_ResearchConversationOutput | null };
+
+
+type SetResearchConversationIconMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  icon: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type SetResearchConversationIconMutation = SetResearchConversationIconMutation_Mutation;
+
+type ReorderResearchDocumentsMutation_reorderResearchDocuments_ReorderResearchDocumentsOutput = { __typename?: 'ReorderResearchDocumentsOutput', success: boolean };
+
+type ReorderResearchDocumentsMutation_Mutation = { __typename?: 'Mutation', reorderResearchDocuments: ReorderResearchDocumentsMutation_reorderResearchDocuments_ReorderResearchDocumentsOutput | null };
+
+
+type ReorderResearchDocumentsMutationVariables = Exact<{
+  projectId: Scalars['String']['input'];
+  orderedIds: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+
+type ReorderResearchDocumentsMutation = ReorderResearchDocumentsMutation_Mutation;
+
+type RenameResearchEnvironmentSidebarMutation_updateResearchEnvironment_ResearchEnvironmentOutput_data_ResearchEnvironment = { __typename?: 'ResearchEnvironment', _id: string, label: string | null };
+
+type RenameResearchEnvironmentSidebarMutation_updateResearchEnvironment_ResearchEnvironmentOutput = { __typename?: 'ResearchEnvironmentOutput', data: RenameResearchEnvironmentSidebarMutation_updateResearchEnvironment_ResearchEnvironmentOutput_data_ResearchEnvironment | null };
+
+type RenameResearchEnvironmentSidebarMutation_Mutation = { __typename?: 'Mutation', updateResearchEnvironment: RenameResearchEnvironmentSidebarMutation_updateResearchEnvironment_ResearchEnvironmentOutput | null };
+
+
+type RenameResearchEnvironmentSidebarMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  label: Scalars['String']['input'];
+}>;
+
+
+type RenameResearchEnvironmentSidebarMutation = RenameResearchEnvironmentSidebarMutation_Mutation;
+
+type ArchiveResearchDocumentMutation_updateResearchDocument_ResearchDocumentOutput_data_ResearchDocument = { __typename?: 'ResearchDocument', _id: string, archived: boolean | null };
+
+type ArchiveResearchDocumentMutation_updateResearchDocument_ResearchDocumentOutput = { __typename?: 'ResearchDocumentOutput', data: ArchiveResearchDocumentMutation_updateResearchDocument_ResearchDocumentOutput_data_ResearchDocument | null };
+
+type ArchiveResearchDocumentMutation_Mutation = { __typename?: 'Mutation', updateResearchDocument: ArchiveResearchDocumentMutation_updateResearchDocument_ResearchDocumentOutput | null };
+
+
+type ArchiveResearchDocumentMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  archived: Scalars['Boolean']['input'];
+}>;
+
+
+type ArchiveResearchDocumentMutation = ArchiveResearchDocumentMutation_Mutation;
+
+type ArchiveResearchConversationMutation_updateResearchConversation_ResearchConversationOutput_data_ResearchConversation = { __typename?: 'ResearchConversation', _id: string, archived: boolean | null };
+
+type ArchiveResearchConversationMutation_updateResearchConversation_ResearchConversationOutput = { __typename?: 'ResearchConversationOutput', data: ArchiveResearchConversationMutation_updateResearchConversation_ResearchConversationOutput_data_ResearchConversation | null };
+
+type ArchiveResearchConversationMutation_Mutation = { __typename?: 'Mutation', updateResearchConversation: ArchiveResearchConversationMutation_updateResearchConversation_ResearchConversationOutput | null };
+
+
+type ArchiveResearchConversationMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  archived: Scalars['Boolean']['input'];
+}>;
+
+
+type ArchiveResearchConversationMutation = ArchiveResearchConversationMutation_Mutation;
+
+type ArchiveResearchEnvironmentMutation_updateResearchEnvironment_ResearchEnvironmentOutput_data_ResearchEnvironment = { __typename?: 'ResearchEnvironment', _id: string, archived: boolean | null };
+
+type ArchiveResearchEnvironmentMutation_updateResearchEnvironment_ResearchEnvironmentOutput = { __typename?: 'ResearchEnvironmentOutput', data: ArchiveResearchEnvironmentMutation_updateResearchEnvironment_ResearchEnvironmentOutput_data_ResearchEnvironment | null };
+
+type ArchiveResearchEnvironmentMutation_Mutation = { __typename?: 'Mutation', updateResearchEnvironment: ArchiveResearchEnvironmentMutation_updateResearchEnvironment_ResearchEnvironmentOutput | null };
+
+
+type ArchiveResearchEnvironmentMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  archived: Scalars['Boolean']['input'];
+}>;
+
+
+type ArchiveResearchEnvironmentMutation = ArchiveResearchEnvironmentMutation_Mutation;
+
+type ResearchConversationSidebarStatusesQuery_researchConversationSidebarStatuses_ResearchConversationSidebarStatus = { __typename?: 'ResearchConversationSidebarStatus', conversationId: string, turnActive: boolean, lastActivityAt: string | null, lastReadAt: string | null };
+
+type ResearchConversationSidebarStatusesQuery_Query = { __typename?: 'Query', researchConversationSidebarStatuses: Array<ResearchConversationSidebarStatusesQuery_researchConversationSidebarStatuses_ResearchConversationSidebarStatus> };
+
+
+type ResearchConversationSidebarStatusesQueryVariables = Exact<{
+  projectId: Scalars['String']['input'];
+}>;
+
+
+type ResearchConversationSidebarStatusesQuery = ResearchConversationSidebarStatusesQuery_Query;
+
+type ResearchProjectListQueryQuery_researchProjects_MultiResearchProjectOutput_results_ResearchProject = { __typename?: 'ResearchProject', _id: string, title: string | null, description: string | null, createdAt: string };
+
+type ResearchProjectListQueryQuery_researchProjects_MultiResearchProjectOutput = { __typename?: 'MultiResearchProjectOutput', results: Array<ResearchProjectListQueryQuery_researchProjects_MultiResearchProjectOutput_results_ResearchProject> };
+
+type ResearchProjectListQueryQuery_Query = { __typename?: 'Query', researchProjects: ResearchProjectListQueryQuery_researchProjects_MultiResearchProjectOutput | null };
+
+
+type ResearchProjectListQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type ResearchProjectListQueryQuery = ResearchProjectListQueryQuery_Query;
+
+type ResearchClaudeTokenStatusQueryQuery_user_SingleUserOutput_result_User = { __typename?: 'User', _id: string, hasClaudeCodeOAuthToken: boolean | null };
+
+type ResearchClaudeTokenStatusQueryQuery_user_SingleUserOutput = { __typename?: 'SingleUserOutput', result: ResearchClaudeTokenStatusQueryQuery_user_SingleUserOutput_result_User | null };
+
+type ResearchClaudeTokenStatusQueryQuery_Query = { __typename?: 'Query', user: ResearchClaudeTokenStatusQueryQuery_user_SingleUserOutput | null };
+
+
+type ResearchClaudeTokenStatusQueryQueryVariables = Exact<{
+  userId: Scalars['String']['input'];
+}>;
+
+
+type ResearchClaudeTokenStatusQueryQuery = ResearchClaudeTokenStatusQueryQuery_Query;
+
+type CreateResearchProjectMutation_createResearchProject_ResearchProjectOutput_data_ResearchProject = { __typename?: 'ResearchProject', _id: string, title: string | null, description: string | null, createdAt: string };
+
+type CreateResearchProjectMutation_createResearchProject_ResearchProjectOutput = { __typename?: 'ResearchProjectOutput', data: CreateResearchProjectMutation_createResearchProject_ResearchProjectOutput_data_ResearchProject | null };
+
+type CreateResearchProjectMutation_Mutation = { __typename?: 'Mutation', createResearchProject: CreateResearchProjectMutation_createResearchProject_ResearchProjectOutput | null };
+
+
+type CreateResearchProjectMutationVariables = Exact<{
+  title: Scalars['String']['input'];
+  description: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type CreateResearchProjectMutation = CreateResearchProjectMutation_Mutation;
+
+type ResearchSetClaudeCodeOAuthTokenMutation_setClaudeCodeOAuthToken_SetClaudeCodeOAuthTokenOutput = { __typename?: 'SetClaudeCodeOAuthTokenOutput', success: boolean };
+
+type ResearchSetClaudeCodeOAuthTokenMutation_Mutation = { __typename?: 'Mutation', setClaudeCodeOAuthToken: ResearchSetClaudeCodeOAuthTokenMutation_setClaudeCodeOAuthToken_SetClaudeCodeOAuthTokenOutput | null };
+
+
+type ResearchSetClaudeCodeOAuthTokenMutationVariables = Exact<{
+  token: Scalars['String']['input'];
+}>;
+
+
+type ResearchSetClaudeCodeOAuthTokenMutation = ResearchSetClaudeCodeOAuthTokenMutation_Mutation;
+
+type AnswerResearchConversationQuestionMutation_answerResearchConversationQuestion_AnswerResearchQuestionOutput = { __typename?: 'AnswerResearchQuestionOutput', ok: boolean, expired: boolean };
+
+type AnswerResearchConversationQuestionMutation_Mutation = { __typename?: 'Mutation', answerResearchConversationQuestion: AnswerResearchConversationQuestionMutation_answerResearchConversationQuestion_AnswerResearchQuestionOutput | null };
+
+
+type AnswerResearchConversationQuestionMutationVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+  toolUseId: Scalars['String']['input'];
+  answersJson: Scalars['String']['input'];
+}>;
+
+
+type AnswerResearchConversationQuestionMutation = AnswerResearchConversationQuestionMutation_Mutation;
+
+type ResearchWorkspaceFirstDocumentQuery_researchDocuments_MultiResearchDocumentOutput_results_ResearchDocument = { __typename?: 'ResearchDocument', _id: string };
+
+type ResearchWorkspaceFirstDocumentQuery_researchDocuments_MultiResearchDocumentOutput = { __typename?: 'MultiResearchDocumentOutput', results: Array<ResearchWorkspaceFirstDocumentQuery_researchDocuments_MultiResearchDocumentOutput_results_ResearchDocument> };
+
+type ResearchWorkspaceFirstDocumentQuery_Query = { __typename?: 'Query', researchDocuments: ResearchWorkspaceFirstDocumentQuery_researchDocuments_MultiResearchDocumentOutput | null };
+
+
+type ResearchWorkspaceFirstDocumentQueryVariables = Exact<{
+  projectId: Scalars['String']['input'];
+}>;
+
+
+type ResearchWorkspaceFirstDocumentQuery = ResearchWorkspaceFirstDocumentQuery_Query;
+
+type EnsureResearchScratchDocumentMutation_ensureResearchScratchDocument_EnsureResearchScratchDocumentOutput = { __typename?: 'EnsureResearchScratchDocumentOutput', documentId: string };
+
+type EnsureResearchScratchDocumentMutation_Mutation = { __typename?: 'Mutation', ensureResearchScratchDocument: EnsureResearchScratchDocumentMutation_ensureResearchScratchDocument_EnsureResearchScratchDocumentOutput | null };
+
+
+type EnsureResearchScratchDocumentMutationVariables = Exact<{
+  projectId: Scalars['String']['input'];
+}>;
+
+
+type EnsureResearchScratchDocumentMutation = EnsureResearchScratchDocumentMutation_Mutation;
+
+type ResearchSandboxDirectoryQuery_researchSandboxDirectory_ResearchSandboxDirListing_entries_ResearchSandboxDirEntry = { __typename?: 'ResearchSandboxDirEntry', name: string, kind: string, size: number | null };
+
+type ResearchSandboxDirectoryQuery_researchSandboxDirectory_ResearchSandboxDirListing = { __typename?: 'ResearchSandboxDirListing', path: string, running: boolean, entries: Array<ResearchSandboxDirectoryQuery_researchSandboxDirectory_ResearchSandboxDirListing_entries_ResearchSandboxDirEntry> };
+
+type ResearchSandboxDirectoryQuery_Query = { __typename?: 'Query', researchSandboxDirectory: ResearchSandboxDirectoryQuery_researchSandboxDirectory_ResearchSandboxDirListing };
+
+
+type ResearchSandboxDirectoryQueryVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+  path: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type ResearchSandboxDirectoryQuery = ResearchSandboxDirectoryQuery_Query;
+
+type ResearchSandboxFileQuery_researchSandboxFile_ResearchSandboxFileContents = { __typename?: 'ResearchSandboxFileContents', path: string, running: boolean, content: string, truncated: boolean, binary: boolean, size: number };
+
+type ResearchSandboxFileQuery_Query = { __typename?: 'Query', researchSandboxFile: ResearchSandboxFileQuery_researchSandboxFile_ResearchSandboxFileContents };
+
+
+type ResearchSandboxFileQueryVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+  path: Scalars['String']['input'];
+}>;
+
+
+type ResearchSandboxFileQuery = ResearchSandboxFileQuery_Query;
+
+type ResearchSandboxStatsQuery_researchSandboxStats_ResearchSandboxStats = { __typename?: 'ResearchSandboxStats', running: boolean, cpuPct: number | null, memUsed: number | null, memTotal: number | null, diskUsed: number | null, diskTotal: number | null, hibernatingSince: string | null };
+
+type ResearchSandboxStatsQuery_Query = { __typename?: 'Query', researchSandboxStats: ResearchSandboxStatsQuery_researchSandboxStats_ResearchSandboxStats };
+
+
+type ResearchSandboxStatsQueryVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+}>;
+
+
+type ResearchSandboxStatsQuery = ResearchSandboxStatsQuery_Query;
+
+type RestartResearchSandboxMutation_restartResearchSandbox_RestartResearchSandboxOutput = { __typename?: 'RestartResearchSandboxOutput', running: boolean };
+
+type RestartResearchSandboxMutation_Mutation = { __typename?: 'Mutation', restartResearchSandbox: RestartResearchSandboxMutation_restartResearchSandbox_RestartResearchSandboxOutput | null };
+
+
+type RestartResearchSandboxMutationVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+}>;
+
+
+type RestartResearchSandboxMutation = RestartResearchSandboxMutation_Mutation;
+
+type ResearchConversationTranscriptQuery_researchConversationTranscript_ResearchConversationEvent = { __typename?: 'ResearchConversationEvent', _id: string, conversationId: string | null, seq: number | null, claudeMessageUuid: string | null, kind: string | null, payload: any | null, createdAt: string };
+
+type ResearchConversationTranscriptQuery_Query = { __typename?: 'Query', researchConversationTranscript: Array<ResearchConversationTranscriptQuery_researchConversationTranscript_ResearchConversationEvent> };
+
+
+type ResearchConversationTranscriptQueryVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+  before: InputMaybe<Scalars['Int']['input']>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+type ResearchConversationTranscriptQuery = ResearchConversationTranscriptQuery_Query;
+
+type MarkResearchConversationReadMutation_markResearchConversationRead_MarkResearchConversationReadOutput = { __typename?: 'MarkResearchConversationReadOutput', ok: boolean };
+
+type MarkResearchConversationReadMutation_Mutation = { __typename?: 'Mutation', markResearchConversationRead: MarkResearchConversationReadMutation_markResearchConversationRead_MarkResearchConversationReadOutput | null };
+
+
+type MarkResearchConversationReadMutationVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+}>;
+
+
+type MarkResearchConversationReadMutation = MarkResearchConversationReadMutation_Mutation;
+
+type ResearchConversationBlockInfoQuery_researchConversation_SingleResearchConversationOutput_result_ResearchConversation = { __typename?: 'ResearchConversation', _id: string, title: string | null, presentationHtml: string | null, userTurnCount: number | null };
+
+type ResearchConversationBlockInfoQuery_researchConversation_SingleResearchConversationOutput = { __typename?: 'SingleResearchConversationOutput', result: ResearchConversationBlockInfoQuery_researchConversation_SingleResearchConversationOutput_result_ResearchConversation | null };
+
+type ResearchConversationBlockInfoQuery_Query = { __typename?: 'Query', researchConversation: ResearchConversationBlockInfoQuery_researchConversation_SingleResearchConversationOutput | null };
+
+
+type ResearchConversationBlockInfoQueryVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+}>;
+
+
+type ResearchConversationBlockInfoQuery = ResearchConversationBlockInfoQuery_Query;
+
+type ContinueResearchConversationFromBlockMutation_continueResearchConversation_ResearchConversationOutput = { __typename?: 'ResearchConversationOutput', conversationId: string };
+
+type ContinueResearchConversationFromBlockMutation_Mutation = { __typename?: 'Mutation', continueResearchConversation: ContinueResearchConversationFromBlockMutation_continueResearchConversation_ResearchConversationOutput | null };
+
+
+type ContinueResearchConversationFromBlockMutationVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+  promptHtml: Scalars['String']['input'];
+  activeDocumentId: Scalars['String']['input'];
+}>;
+
+
+type ContinueResearchConversationFromBlockMutation = ContinueResearchConversationFromBlockMutation_Mutation;
+
+type CancelResearchConversationFromBlockMutation_cancelResearchConversation_ResearchConversationOutput = { __typename?: 'ResearchConversationOutput', conversationId: string };
+
+type CancelResearchConversationFromBlockMutation_Mutation = { __typename?: 'Mutation', cancelResearchConversation: CancelResearchConversationFromBlockMutation_cancelResearchConversation_ResearchConversationOutput | null };
+
+
+type CancelResearchConversationFromBlockMutationVariables = Exact<{
+  conversationId: Scalars['String']['input'];
+}>;
+
+
+type CancelResearchConversationFromBlockMutation = CancelResearchConversationFromBlockMutation_Mutation;
+
+type MentionTypeaheadProjectResourcesQueryQuery_researchDocuments_MultiResearchDocumentOutput_results_ResearchDocument = { __typename?: 'ResearchDocument', _id: string, title: string | null, createdAt: string };
+
+type MentionTypeaheadProjectResourcesQueryQuery_researchDocuments_MultiResearchDocumentOutput = { __typename?: 'MultiResearchDocumentOutput', results: Array<MentionTypeaheadProjectResourcesQueryQuery_researchDocuments_MultiResearchDocumentOutput_results_ResearchDocument> };
+
+type MentionTypeaheadProjectResourcesQueryQuery_researchConversations_MultiResearchConversationOutput_results_ResearchConversation = { __typename?: 'ResearchConversation', _id: string, title: string | null, lastActivityAt: string | null };
+
+type MentionTypeaheadProjectResourcesQueryQuery_researchConversations_MultiResearchConversationOutput = { __typename?: 'MultiResearchConversationOutput', results: Array<MentionTypeaheadProjectResourcesQueryQuery_researchConversations_MultiResearchConversationOutput_results_ResearchConversation> };
+
+type MentionTypeaheadProjectResourcesQueryQuery_Query = { __typename?: 'Query', researchDocuments: MentionTypeaheadProjectResourcesQueryQuery_researchDocuments_MultiResearchDocumentOutput | null, researchConversations: MentionTypeaheadProjectResourcesQueryQuery_researchConversations_MultiResearchConversationOutput | null };
+
+
+type MentionTypeaheadProjectResourcesQueryQueryVariables = Exact<{
+  projectId: Scalars['String']['input'];
+}>;
+
+
+type MentionTypeaheadProjectResourcesQueryQuery = MentionTypeaheadProjectResourcesQueryQuery_Query;
+
+type ProjectSidebarQueryQuery_researchProject_SingleResearchProjectOutput_result_ResearchProject = { __typename?: 'ResearchProject', _id: string, title: string | null };
+
+type ProjectSidebarQueryQuery_researchProject_SingleResearchProjectOutput = { __typename?: 'SingleResearchProjectOutput', result: ProjectSidebarQueryQuery_researchProject_SingleResearchProjectOutput_result_ResearchProject | null };
+
+type ProjectSidebarQueryQuery_researchDocuments_MultiResearchDocumentOutput_results_ResearchDocument = { __typename?: 'ResearchDocument', _id: string, title: string | null, icon: string | null, sortOrder: number | null, createdAt: string };
+
+type ProjectSidebarQueryQuery_researchDocuments_MultiResearchDocumentOutput = { __typename?: 'MultiResearchDocumentOutput', results: Array<ProjectSidebarQueryQuery_researchDocuments_MultiResearchDocumentOutput_results_ResearchDocument> };
+
+type ProjectSidebarQueryQuery_archivedDocuments_MultiResearchDocumentOutput_results_ResearchDocument = { __typename?: 'ResearchDocument', _id: string, title: string | null, icon: string | null, createdAt: string };
+
+type ProjectSidebarQueryQuery_archivedDocuments_MultiResearchDocumentOutput = { __typename?: 'MultiResearchDocumentOutput', results: Array<ProjectSidebarQueryQuery_archivedDocuments_MultiResearchDocumentOutput_results_ResearchDocument> };
+
+type ProjectSidebarQueryQuery_researchConversations_MultiResearchConversationOutput_results_ResearchConversation = { __typename?: 'ResearchConversation', _id: string, title: string | null, icon: string | null, lastActivityAt: string | null, entrypointKind: ResearchEntrypointKind | null, entrypointDocumentId: string | null };
+
+type ProjectSidebarQueryQuery_researchConversations_MultiResearchConversationOutput = { __typename?: 'MultiResearchConversationOutput', results: Array<ProjectSidebarQueryQuery_researchConversations_MultiResearchConversationOutput_results_ResearchConversation> };
+
+type ProjectSidebarQueryQuery_archivedConversations_MultiResearchConversationOutput_results_ResearchConversation = { __typename?: 'ResearchConversation', _id: string, title: string | null, icon: string | null, lastActivityAt: string | null, entrypointKind: ResearchEntrypointKind | null, entrypointDocumentId: string | null };
+
+type ProjectSidebarQueryQuery_archivedConversations_MultiResearchConversationOutput = { __typename?: 'MultiResearchConversationOutput', results: Array<ProjectSidebarQueryQuery_archivedConversations_MultiResearchConversationOutput_results_ResearchConversation> };
+
+type ProjectSidebarQueryQuery_Query = { __typename?: 'Query', researchProject: ProjectSidebarQueryQuery_researchProject_SingleResearchProjectOutput | null, researchDocuments: ProjectSidebarQueryQuery_researchDocuments_MultiResearchDocumentOutput | null, archivedDocuments: ProjectSidebarQueryQuery_archivedDocuments_MultiResearchDocumentOutput | null, researchConversations: ProjectSidebarQueryQuery_researchConversations_MultiResearchConversationOutput | null, archivedConversations: ProjectSidebarQueryQuery_archivedConversations_MultiResearchConversationOutput | null };
+
+
+type ProjectSidebarQueryQueryVariables = Exact<{
+  projectId: Scalars['String']['input'];
+}>;
+
+
+type ProjectSidebarQueryQuery = ProjectSidebarQueryQuery_Query;
+
+type ResearchEnvironmentsByProjectQueryQuery_researchEnvironments_MultiResearchEnvironmentOutput_results_ResearchEnvironment = { __typename?: 'ResearchEnvironment', _id: string, label: string | null, sourceEventId: string | null, createdAt: string };
+
+type ResearchEnvironmentsByProjectQueryQuery_researchEnvironments_MultiResearchEnvironmentOutput = { __typename?: 'MultiResearchEnvironmentOutput', results: Array<ResearchEnvironmentsByProjectQueryQuery_researchEnvironments_MultiResearchEnvironmentOutput_results_ResearchEnvironment> };
+
+type ResearchEnvironmentsByProjectQueryQuery_archivedEnvironments_MultiResearchEnvironmentOutput_results_ResearchEnvironment = { __typename?: 'ResearchEnvironment', _id: string, label: string | null, sourceEventId: string | null, createdAt: string };
+
+type ResearchEnvironmentsByProjectQueryQuery_archivedEnvironments_MultiResearchEnvironmentOutput = { __typename?: 'MultiResearchEnvironmentOutput', results: Array<ResearchEnvironmentsByProjectQueryQuery_archivedEnvironments_MultiResearchEnvironmentOutput_results_ResearchEnvironment> };
+
+type ResearchEnvironmentsByProjectQueryQuery_Query = { __typename?: 'Query', researchEnvironments: ResearchEnvironmentsByProjectQueryQuery_researchEnvironments_MultiResearchEnvironmentOutput | null, archivedEnvironments: ResearchEnvironmentsByProjectQueryQuery_archivedEnvironments_MultiResearchEnvironmentOutput | null };
+
+
+type ResearchEnvironmentsByProjectQueryQueryVariables = Exact<{
+  projectId: Scalars['String']['input'];
+}>;
+
+
+type ResearchEnvironmentsByProjectQueryQuery = ResearchEnvironmentsByProjectQueryQuery_Query;
 
 type multiReviewWinnerArtBestOfLessWrongAdminQueryQuery_reviewWinnerArts_MultiReviewWinnerArtOutput_results_ReviewWinnerArt = (
   { __typename?: 'ReviewWinnerArt' }
@@ -18036,6 +20502,38 @@ type petrovDayLaunchResolversQueryVariables = Exact<{ [key: string]: never; }>;
 
 type petrovDayLaunchResolversQuery = petrovDayLaunchResolversQuery_Query;
 
+type reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string };
+
+type reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput_results_Comment> };
+
+type reviewLibraryWrittenReviewCountQueryQuery_Query = { __typename?: 'Query', comments: reviewLibraryWrittenReviewCountQueryQuery_comments_MultiCommentOutput | null };
+
+
+type reviewLibraryWrittenReviewCountQueryQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type reviewLibraryWrittenReviewCountQueryQuery = reviewLibraryWrittenReviewCountQueryQuery_Query;
+
+type reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote = { __typename?: 'ReviewVote', _id: string };
+
+type reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput = { __typename?: 'MultiReviewVoteOutput', totalCount: number | null, results: Array<reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput_results_ReviewVote> };
+
+type reviewLibraryReviewVoteCountQueryQuery_Query = { __typename?: 'Query', reviewVotes: reviewLibraryReviewVoteCountQueryQuery_reviewVotes_MultiReviewVoteOutput | null };
+
+
+type reviewLibraryReviewVoteCountQueryQueryVariables = Exact<{
+  selector: InputMaybe<ReviewVoteSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type reviewLibraryReviewVoteCountQueryQuery = reviewLibraryReviewVoteCountQueryQuery_Query;
+
 type meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult_events_HomepageCommunityEventMarker = { __typename?: 'HomepageCommunityEventMarker', _id: string, lat: number, lng: number, types: Array<string> | null };
 
 type meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult = { __typename?: 'HomepageCommunityEventMarkersResult', events: Array<meetupMonthQueryQuery_HomepageCommunityEvents_HomepageCommunityEventMarkersResult_events_HomepageCommunityEventMarker> };
@@ -18229,23 +20727,141 @@ type HomepageCommunityEventPostsQueryQueryVariables = Exact<{
 
 type HomepageCommunityEventPostsQueryQuery = HomepageCommunityEventPostsQueryQuery_Query;
 
-type updateChapterAddDraftPostDialogMutation_updateChapter_ChapterOutput_data_Chapter = (
-  { __typename?: 'Chapter' }
-  & ChaptersFragment
+type SequenceAddPostRecentPostsQuery_drafts_MultiPostOutput_results_Post = (
+  { __typename?: 'Post' }
+  & PostsList
 );
 
-type updateChapterAddDraftPostDialogMutation_updateChapter_ChapterOutput = { __typename?: 'ChapterOutput', data: updateChapterAddDraftPostDialogMutation_updateChapter_ChapterOutput_data_Chapter | null };
+type SequenceAddPostRecentPostsQuery_drafts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<SequenceAddPostRecentPostsQuery_drafts_MultiPostOutput_results_Post> };
 
-type updateChapterAddDraftPostDialogMutation_Mutation = { __typename?: 'Mutation', updateChapter: updateChapterAddDraftPostDialogMutation_updateChapter_ChapterOutput | null };
+type SequenceAddPostRecentPostsQuery_published_MultiPostOutput_results_Post = (
+  { __typename?: 'Post' }
+  & PostsList
+);
+
+type SequenceAddPostRecentPostsQuery_published_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<SequenceAddPostRecentPostsQuery_published_MultiPostOutput_results_Post> };
+
+type SequenceAddPostRecentPostsQuery_Query = { __typename?: 'Query', drafts: SequenceAddPostRecentPostsQuery_drafts_MultiPostOutput | null, published: SequenceAddPostRecentPostsQuery_published_MultiPostOutput | null };
 
 
-type updateChapterAddDraftPostDialogMutationVariables = Exact<{
+type SequenceAddPostRecentPostsQueryVariables = Exact<{
+  draftsSelector: InputMaybe<PostSelector>;
+  publishedSelector: InputMaybe<PostSelector>;
+}>;
+
+
+type SequenceAddPostRecentPostsQuery = SequenceAddPostRecentPostsQuery_Query;
+
+type SequenceEditChaptersQuery_chapters_MultiChapterOutput_results_Chapter = (
+  { __typename?: 'Chapter' }
+  & ChaptersEdit
+);
+
+type SequenceEditChaptersQuery_chapters_MultiChapterOutput = { __typename?: 'MultiChapterOutput', results: Array<SequenceEditChaptersQuery_chapters_MultiChapterOutput_results_Chapter> };
+
+type SequenceEditChaptersQuery_Query = { __typename?: 'Query', chapters: SequenceEditChaptersQuery_chapters_MultiChapterOutput | null };
+
+
+type SequenceEditChaptersQueryVariables = Exact<{
+  selector: InputMaybe<ChapterSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+type SequenceEditChaptersQuery = SequenceEditChaptersQuery_Query;
+
+type SequenceEditPostRowQuery_post_SinglePostOutput_result_Post = (
+  { __typename?: 'Post' }
+  & PostsList
+);
+
+type SequenceEditPostRowQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: SequenceEditPostRowQuery_post_SinglePostOutput_result_Post | null };
+
+type SequenceEditPostRowQuery_Query = { __typename?: 'Query', post: SequenceEditPostRowQuery_post_SinglePostOutput | null };
+
+
+type SequenceEditPostRowQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type SequenceEditPostRowQuery = SequenceEditPostRowQuery_Query;
+
+type updateSequenceSequenceEditorMutation_updateSequence_SequenceOutput_data_Sequence = (
+  { __typename?: 'Sequence' }
+  & SequencesEdit
+);
+
+type updateSequenceSequenceEditorMutation_updateSequence_SequenceOutput = { __typename?: 'SequenceOutput', data: updateSequenceSequenceEditorMutation_updateSequence_SequenceOutput_data_Sequence | null };
+
+type updateSequenceSequenceEditorMutation_Mutation = { __typename?: 'Mutation', updateSequence: updateSequenceSequenceEditorMutation_updateSequence_SequenceOutput | null };
+
+
+type updateSequenceSequenceEditorMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateSequenceDataInput;
+}>;
+
+
+type updateSequenceSequenceEditorMutation = updateSequenceSequenceEditorMutation_Mutation;
+
+type updateChapterSequenceEditorMutation_updateChapter_ChapterOutput_data_Chapter = (
+  { __typename?: 'Chapter' }
+  & ChaptersEdit
+);
+
+type updateChapterSequenceEditorMutation_updateChapter_ChapterOutput = { __typename?: 'ChapterOutput', data: updateChapterSequenceEditorMutation_updateChapter_ChapterOutput_data_Chapter | null };
+
+type updateChapterSequenceEditorMutation_Mutation = { __typename?: 'Mutation', updateChapter: updateChapterSequenceEditorMutation_updateChapter_ChapterOutput | null };
+
+
+type updateChapterSequenceEditorMutationVariables = Exact<{
   selector: SelectorInput;
   data: UpdateChapterDataInput;
 }>;
 
 
-type updateChapterAddDraftPostDialogMutation = updateChapterAddDraftPostDialogMutation_Mutation;
+type updateChapterSequenceEditorMutation = updateChapterSequenceEditorMutation_Mutation;
+
+type createChapterSequenceEditorMutation_createChapter_ChapterOutput_data_Chapter = (
+  { __typename?: 'Chapter' }
+  & ChaptersEdit
+);
+
+type createChapterSequenceEditorMutation_createChapter_ChapterOutput = { __typename?: 'ChapterOutput', data: createChapterSequenceEditorMutation_createChapter_ChapterOutput_data_Chapter | null };
+
+type createChapterSequenceEditorMutation_Mutation = { __typename?: 'Mutation', createChapter: createChapterSequenceEditorMutation_createChapter_ChapterOutput | null };
+
+
+type createChapterSequenceEditorMutationVariables = Exact<{
+  data: CreateChapterDataInput;
+}>;
+
+
+type createChapterSequenceEditorMutation = createChapterSequenceEditorMutation_Mutation;
+
+type deleteChapterSequenceEditorMutation_Mutation = { __typename?: 'Mutation', deleteChapter: boolean };
+
+
+type deleteChapterSequenceEditorMutationVariables = Exact<{
+  chapterId: Scalars['String']['input'];
+}>;
+
+
+type deleteChapterSequenceEditorMutation = deleteChapterSequenceEditorMutation_Mutation;
+
+type moveSequencePostSequenceEditorMutation_Mutation = { __typename?: 'Mutation', moveSequencePost: boolean };
+
+
+type moveSequencePostSequenceEditorMutationVariables = Exact<{
+  postId: Scalars['String']['input'];
+  fromChapterId: Scalars['String']['input'];
+  toChapterId: Scalars['String']['input'];
+  toIndex: Scalars['Int']['input'];
+}>;
+
+
+type moveSequencePostSequenceEditorMutation = moveSequencePostSequenceEditorMutation_Mutation;
 
 type updateBookBooksFormMutation_updateBook_BookOutput_data_Book = (
   { __typename?: 'Book' }
@@ -18308,58 +20924,6 @@ type GetBookWordCountQueryVariables = Exact<{
 
 
 type GetBookWordCountQuery = GetBookWordCountQuery_Query;
-
-type updateChapterChaptersFormMutation_updateChapter_ChapterOutput_data_Chapter = (
-  { __typename?: 'Chapter' }
-  & ChaptersEdit
-);
-
-type updateChapterChaptersFormMutation_updateChapter_ChapterOutput = { __typename?: 'ChapterOutput', data: updateChapterChaptersFormMutation_updateChapter_ChapterOutput_data_Chapter | null };
-
-type updateChapterChaptersFormMutation_Mutation = { __typename?: 'Mutation', updateChapter: updateChapterChaptersFormMutation_updateChapter_ChapterOutput | null };
-
-
-type updateChapterChaptersFormMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateChapterDataInput;
-}>;
-
-
-type updateChapterChaptersFormMutation = updateChapterChaptersFormMutation_Mutation;
-
-type createChapterChaptersFormMutation_createChapter_ChapterOutput_data_Chapter = (
-  { __typename?: 'Chapter' }
-  & ChaptersEdit
-);
-
-type createChapterChaptersFormMutation_createChapter_ChapterOutput = { __typename?: 'ChapterOutput', data: createChapterChaptersFormMutation_createChapter_ChapterOutput_data_Chapter | null };
-
-type createChapterChaptersFormMutation_Mutation = { __typename?: 'Mutation', createChapter: createChapterChaptersFormMutation_createChapter_ChapterOutput | null };
-
-
-type createChapterChaptersFormMutationVariables = Exact<{
-  data: CreateChapterDataInput;
-}>;
-
-
-type createChapterChaptersFormMutation = createChapterChaptersFormMutation_Mutation;
-
-type ChaptersItemQuery_chapter_SingleChapterOutput_result_Chapter = (
-  { __typename?: 'Chapter' }
-  & ChaptersEdit
-);
-
-type ChaptersItemQuery_chapter_SingleChapterOutput = { __typename?: 'SingleChapterOutput', result: ChaptersItemQuery_chapter_SingleChapterOutput_result_Chapter | null };
-
-type ChaptersItemQuery_Query = { __typename?: 'Query', chapter: ChaptersItemQuery_chapter_SingleChapterOutput | null };
-
-
-type ChaptersItemQueryVariables = Exact<{
-  documentId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type ChaptersItemQuery = ChaptersItemQuery_Query;
 
 type multiChapterChaptersListQueryQuery_chapters_MultiChapterOutput_results_Chapter = (
   { __typename?: 'Chapter' }
@@ -18427,60 +20991,6 @@ type GetSequenceStatsQueryVariables = Exact<{
 
 type GetSequenceStatsQuery = GetSequenceStatsQuery_Query;
 
-type multiPostSequenceDraftsListQueryQuery_posts_MultiPostOutput_results_Post = (
-  { __typename?: 'Post' }
-  & PostsList
-);
-
-type multiPostSequenceDraftsListQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostSequenceDraftsListQueryQuery_posts_MultiPostOutput_results_Post> };
-
-type multiPostSequenceDraftsListQueryQuery_Query = { __typename?: 'Query', posts: multiPostSequenceDraftsListQueryQuery_posts_MultiPostOutput | null };
-
-
-type multiPostSequenceDraftsListQueryQueryVariables = Exact<{
-  selector: InputMaybe<PostSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiPostSequenceDraftsListQueryQuery = multiPostSequenceDraftsListQueryQuery_Query;
-
-type updateSequenceSequencesFormMutation_updateSequence_SequenceOutput_data_Sequence = (
-  { __typename?: 'Sequence' }
-  & SequencesEdit
-);
-
-type updateSequenceSequencesFormMutation_updateSequence_SequenceOutput = { __typename?: 'SequenceOutput', data: updateSequenceSequencesFormMutation_updateSequence_SequenceOutput_data_Sequence | null };
-
-type updateSequenceSequencesFormMutation_Mutation = { __typename?: 'Mutation', updateSequence: updateSequenceSequencesFormMutation_updateSequence_SequenceOutput | null };
-
-
-type updateSequenceSequencesFormMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateSequenceDataInput;
-}>;
-
-
-type updateSequenceSequencesFormMutation = updateSequenceSequencesFormMutation_Mutation;
-
-type createSequenceSequencesFormMutation_createSequence_SequenceOutput_data_Sequence = (
-  { __typename?: 'Sequence' }
-  & SequencesEdit
-);
-
-type createSequenceSequencesFormMutation_createSequence_SequenceOutput = { __typename?: 'SequenceOutput', data: createSequenceSequencesFormMutation_createSequence_SequenceOutput_data_Sequence | null };
-
-type createSequenceSequencesFormMutation_Mutation = { __typename?: 'Mutation', createSequence: createSequenceSequencesFormMutation_createSequence_SequenceOutput | null };
-
-
-type createSequenceSequencesFormMutationVariables = Exact<{
-  data: CreateSequenceDataInput;
-}>;
-
-
-type createSequenceSequencesFormMutation = createSequenceSequencesFormMutation_Mutation;
-
 type multiSequenceSequencesGridWrapperQueryQuery_sequences_MultiSequenceOutput_results_Sequence = (
   { __typename?: 'Sequence' }
   & SequencesPageFragment
@@ -18499,6 +21009,20 @@ type multiSequenceSequencesGridWrapperQueryQueryVariables = Exact<{
 
 
 type multiSequenceSequencesGridWrapperQueryQuery = multiSequenceSequencesGridWrapperQueryQuery_Query;
+
+type createSequenceSequencesNewFormMutation_createSequence_SequenceOutput_data_Sequence = { __typename?: 'Sequence', _id: string };
+
+type createSequenceSequencesNewFormMutation_createSequence_SequenceOutput = { __typename?: 'SequenceOutput', data: createSequenceSequencesNewFormMutation_createSequence_SequenceOutput_data_Sequence | null };
+
+type createSequenceSequencesNewFormMutation_Mutation = { __typename?: 'Mutation', createSequence: createSequenceSequencesNewFormMutation_createSequence_SequenceOutput | null };
+
+
+type createSequenceSequencesNewFormMutationVariables = Exact<{
+  data: CreateSequenceDataInput;
+}>;
+
+
+type createSequenceSequencesNewFormMutation = createSequenceSequencesNewFormMutation_Mutation;
 
 type SequencesPageQuery_sequence_SingleSequenceOutput_result_Sequence = (
   { __typename?: 'Sequence' }
@@ -18723,36 +21247,6 @@ type multiCommentShortformTimeBlockQueryQueryVariables = Exact<{
 
 type multiCommentShortformTimeBlockQueryQuery = multiCommentShortformTimeBlockQueryQuery_Query;
 
-type DisplaySpotlightQueryQuery_currentSpotlight_Spotlight = (
-  { __typename?: 'Spotlight' }
-  & SpotlightDisplay
-);
-
-type DisplaySpotlightQueryQuery_Query = { __typename?: 'Query', currentSpotlight: DisplaySpotlightQueryQuery_currentSpotlight_Spotlight | null };
-
-
-type DisplaySpotlightQueryQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-type DisplaySpotlightQueryQuery = DisplaySpotlightQueryQuery_Query;
-
-type DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput_result_Spotlight = (
-  { __typename?: 'Spotlight' }
-  & SpotlightDisplay
-);
-
-type DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput = { __typename?: 'SingleSpotlightOutput', result: DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput_result_Spotlight | null };
-
-type DisplaySpotlightByIdQueryQuery_Query = { __typename?: 'Query', spotlight: DisplaySpotlightByIdQueryQuery_spotlight_SingleSpotlightOutput | null };
-
-
-type DisplaySpotlightByIdQueryQueryVariables = Exact<{
-  spotlightId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type DisplaySpotlightByIdQueryQuery = DisplaySpotlightByIdQueryQuery_Query;
-
 type updateSpotlightSpotlightFormMutation_updateSpotlight_SpotlightOutput_data_Spotlight = (
   { __typename?: 'Spotlight' }
   & SpotlightEditQueryFragment
@@ -18947,23 +21441,21 @@ type SuggestedFeedSubscriptionUsersQueryVariables = Exact<{
 
 type SuggestedFeedSubscriptionUsersQuery = SuggestedFeedSubscriptionUsersQuery_Query;
 
-type updateCommentAFSuggestCommentsItemMutation_updateComment_CommentOutput_data_Comment = (
+type reviewCommentForAlignmentMutation_reviewCommentForAlignment_Comment = (
   { __typename?: 'Comment' }
   & SuggestAlignmentComment
 );
 
-type updateCommentAFSuggestCommentsItemMutation_updateComment_CommentOutput = { __typename?: 'CommentOutput', data: updateCommentAFSuggestCommentsItemMutation_updateComment_CommentOutput_data_Comment | null };
-
-type updateCommentAFSuggestCommentsItemMutation_Mutation = { __typename?: 'Mutation', updateComment: updateCommentAFSuggestCommentsItemMutation_updateComment_CommentOutput | null };
+type reviewCommentForAlignmentMutation_Mutation = { __typename?: 'Mutation', reviewCommentForAlignment: reviewCommentForAlignmentMutation_reviewCommentForAlignment_Comment | null };
 
 
-type updateCommentAFSuggestCommentsItemMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateCommentDataInput;
+type reviewCommentForAlignmentMutationVariables = Exact<{
+  commentId: Scalars['String']['input'];
+  approved: Scalars['Boolean']['input'];
 }>;
 
 
-type updateCommentAFSuggestCommentsItemMutation = updateCommentAFSuggestCommentsItemMutation_Mutation;
+type reviewCommentForAlignmentMutation = reviewCommentForAlignmentMutation_Mutation;
 
 type multiCommentAFSuggestCommentsListQueryQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }
@@ -18984,23 +21476,21 @@ type multiCommentAFSuggestCommentsListQueryQueryVariables = Exact<{
 
 type multiCommentAFSuggestCommentsListQueryQuery = multiCommentAFSuggestCommentsListQueryQuery_Query;
 
-type updatePostAFSuggestPostsItemMutation_updatePost_PostOutput_data_Post = (
+type reviewPostForAlignmentMutation_reviewPostForAlignment_Post = (
   { __typename?: 'Post' }
   & SuggestAlignmentPost
 );
 
-type updatePostAFSuggestPostsItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostAFSuggestPostsItemMutation_updatePost_PostOutput_data_Post | null };
-
-type updatePostAFSuggestPostsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostAFSuggestPostsItemMutation_updatePost_PostOutput | null };
+type reviewPostForAlignmentMutation_Mutation = { __typename?: 'Mutation', reviewPostForAlignment: reviewPostForAlignmentMutation_reviewPostForAlignment_Post | null };
 
 
-type updatePostAFSuggestPostsItemMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdatePostDataInput;
+type reviewPostForAlignmentMutationVariables = Exact<{
+  postId: Scalars['String']['input'];
+  approved: Scalars['Boolean']['input'];
 }>;
 
 
-type updatePostAFSuggestPostsItemMutation = updatePostAFSuggestPostsItemMutation_Mutation;
+type reviewPostForAlignmentMutation = reviewPostForAlignmentMutation_Mutation;
 
 type multiPostAFSuggestPostsListQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
@@ -19094,6 +21584,43 @@ type multiLWEventEmailHistoryQueryQueryVariables = Exact<{
 
 type multiLWEventEmailHistoryQueryQuery = multiLWEventEmailHistoryQueryQuery_Query;
 
+type multiModerationTemplateGroupedTemplateListQueryQuery_moderationTemplates_MultiModerationTemplateOutput_results_ModerationTemplate = (
+  { __typename?: 'ModerationTemplate' }
+  & ModerationTemplateFragment
+);
+
+type multiModerationTemplateGroupedTemplateListQueryQuery_moderationTemplates_MultiModerationTemplateOutput = { __typename?: 'MultiModerationTemplateOutput', totalCount: number | null, results: Array<multiModerationTemplateGroupedTemplateListQueryQuery_moderationTemplates_MultiModerationTemplateOutput_results_ModerationTemplate> };
+
+type multiModerationTemplateGroupedTemplateListQueryQuery_Query = { __typename?: 'Query', moderationTemplates: multiModerationTemplateGroupedTemplateListQueryQuery_moderationTemplates_MultiModerationTemplateOutput | null };
+
+
+type multiModerationTemplateGroupedTemplateListQueryQueryVariables = Exact<{
+  selector: InputMaybe<ModerationTemplateSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type multiModerationTemplateGroupedTemplateListQueryQuery = multiModerationTemplateGroupedTemplateListQueryQuery_Query;
+
+type updateModerationTemplateGroupedTemplateListMutation_updateModerationTemplate_ModerationTemplateOutput_data_ModerationTemplate = (
+  { __typename?: 'ModerationTemplate' }
+  & ModerationTemplateFragment
+);
+
+type updateModerationTemplateGroupedTemplateListMutation_updateModerationTemplate_ModerationTemplateOutput = { __typename?: 'ModerationTemplateOutput', data: updateModerationTemplateGroupedTemplateListMutation_updateModerationTemplate_ModerationTemplateOutput_data_ModerationTemplate | null };
+
+type updateModerationTemplateGroupedTemplateListMutation_Mutation = { __typename?: 'Mutation', updateModerationTemplate: updateModerationTemplateGroupedTemplateListMutation_updateModerationTemplate_ModerationTemplateOutput | null };
+
+
+type updateModerationTemplateGroupedTemplateListMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateModerationTemplateDataInput;
+}>;
+
+
+type updateModerationTemplateGroupedTemplateListMutation = updateModerationTemplateGroupedTemplateListMutation_Mutation;
+
 type RunLlmCheckForDocumentMutation_runLlmCheckForDocument_AutomatedContentEvaluation = (
   { __typename?: 'AutomatedContentEvaluation' }
   & AutomatedContentEvaluationsFragment
@@ -19176,25 +21703,6 @@ type ModeratorIPAddressInfoQueryVariables = Exact<{
 
 
 type ModeratorIPAddressInfoQuery = ModeratorIPAddressInfoQuery_Query;
-
-type multiUserModerationDashboardQueryQuery_users_MultiUserOutput_results_User = (
-  { __typename?: 'User' }
-  & SunshineUsersList
-);
-
-type multiUserModerationDashboardQueryQuery_users_MultiUserOutput = { __typename?: 'MultiUserOutput', totalCount: number | null, results: Array<multiUserModerationDashboardQueryQuery_users_MultiUserOutput_results_User> };
-
-type multiUserModerationDashboardQueryQuery_Query = { __typename?: 'Query', users: multiUserModerationDashboardQueryQuery_users_MultiUserOutput | null };
-
-
-type multiUserModerationDashboardQueryQueryVariables = Exact<{
-  selector: InputMaybe<UserSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiUserModerationDashboardQueryQuery = multiUserModerationDashboardQueryQuery_Query;
 
 type updateUserModeratorActionsMutation_updateUser_UserOutput_data_User = (
   { __typename?: 'User' }
@@ -19287,25 +21795,6 @@ type updateModeratorActionModeratorActionItemMutationVariables = Exact<{
 
 type updateModeratorActionModeratorActionItemMutation = updateModeratorActionModeratorActionItemMutation_Mutation;
 
-type multiUserRecentlyActiveUsersQueryQuery_users_MultiUserOutput_results_User = (
-  { __typename?: 'User' }
-  & SunshineUsersList
-);
-
-type multiUserRecentlyActiveUsersQueryQuery_users_MultiUserOutput = { __typename?: 'MultiUserOutput', totalCount: number | null, results: Array<multiUserRecentlyActiveUsersQueryQuery_users_MultiUserOutput_results_User> };
-
-type multiUserRecentlyActiveUsersQueryQuery_Query = { __typename?: 'Query', users: multiUserRecentlyActiveUsersQueryQuery_users_MultiUserOutput | null };
-
-
-type multiUserRecentlyActiveUsersQueryQueryVariables = Exact<{
-  selector: InputMaybe<UserSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiUserRecentlyActiveUsersQueryQuery = multiUserRecentlyActiveUsersQueryQuery_Query;
-
 type NewCommentModerationWarningQuery_comment_SingleCommentOutput_result_Comment = (
   { __typename?: 'Comment' }
   & CommentsList
@@ -19374,14 +21863,14 @@ type createReportReportFormMutationVariables = Exact<{
 
 type createReportReportFormMutation = createReportReportFormMutation_Mutation;
 
-type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & SunshineCurationPostsList
 );
 
-type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostSunshineCuratedSuggestionsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_PostOutput | null };
+type updatePostSunshineCuratedSuggestionsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineCuratedSuggestionsItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostSunshineCuratedSuggestionsItemMutationVariables = Exact<{
@@ -19391,6 +21880,22 @@ type updatePostSunshineCuratedSuggestionsItemMutationVariables = Exact<{
 
 
 type updatePostSunshineCuratedSuggestionsItemMutation = updatePostSunshineCuratedSuggestionsItemMutation_Mutation;
+
+type setPostSuggestedForCurationSunshineCuratedSuggestionsItemMutation_setPostSuggestedForCuration_Post = (
+  { __typename?: 'Post' }
+  & SunshineCurationPostsList
+);
+
+type setPostSuggestedForCurationSunshineCuratedSuggestionsItemMutation_Mutation = { __typename?: 'Mutation', setPostSuggestedForCuration: setPostSuggestedForCurationSunshineCuratedSuggestionsItemMutation_setPostSuggestedForCuration_Post | null };
+
+
+type setPostSuggestedForCurationSunshineCuratedSuggestionsItemMutationVariables = Exact<{
+  postId: Scalars['String']['input'];
+  suggested: Scalars['Boolean']['input'];
+}>;
+
+
+type setPostSuggestedForCurationSunshineCuratedSuggestionsItemMutation = setPostSuggestedForCurationSunshineCuratedSuggestionsItemMutation_Mutation;
 
 type multiPostsListQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
@@ -19485,14 +21990,14 @@ type multiCommentSunshineNewCommentsListQueryQueryVariables = Exact<{
 
 type multiCommentSunshineNewCommentsListQueryQuery = multiCommentSunshineNewCommentsListQueryQuery_Query;
 
-type updatePostSunshineNewPostsItemMutation_updatePost_PostOutput_data_Post = (
+type updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostSunshineNewPostsItemMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSunshineNewPostsItemMutation_updatePost_PostOutput_data_Post | null };
+type updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostSunshineNewPostsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineNewPostsItemMutation_updatePost_PostOutput | null };
+type updatePostSunshineNewPostsItemMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineNewPostsItemMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostSunshineNewPostsItemMutationVariables = Exact<{
@@ -19622,13 +22127,28 @@ type multiUserSunshineNewUsersListQueryQuery_Query = { __typename?: 'Query', use
 
 
 type multiUserSunshineNewUsersListQueryQueryVariables = Exact<{
-  selector: InputMaybe<UserSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+  limit: Scalars['Int']['input'];
 }>;
 
 
 type multiUserSunshineNewUsersListQueryQuery = multiUserSunshineNewUsersListQueryQuery_Query;
+
+type SunshineQueueUsersQueryQuery_users_MultiUserOutput_results_User = (
+  { __typename?: 'User' }
+  & SunshineUsersList
+);
+
+type SunshineQueueUsersQueryQuery_users_MultiUserOutput = { __typename?: 'MultiUserOutput', totalCount: number | null, results: Array<SunshineQueueUsersQueryQuery_users_MultiUserOutput_results_User> };
+
+type SunshineQueueUsersQueryQuery_Query = { __typename?: 'Query', users: SunshineQueueUsersQueryQuery_users_MultiUserOutput };
+
+
+type SunshineQueueUsersQueryQueryVariables = Exact<{
+  limit: Scalars['Int']['input'];
+}>;
+
+
+type SunshineQueueUsersQueryQuery = SunshineQueueUsersQueryQuery_Query;
 
 type SunshineNewUsersProfileInfoQuery_user_SingleUserOutput_result_User = (
   { __typename?: 'User' }
@@ -19666,14 +22186,14 @@ type multiReportSunshineReportedContentListQueryQueryVariables = Exact<{
 
 type multiReportSunshineReportedContentListQueryQuery = multiReportSunshineReportedContentListQueryQuery_Query;
 
-type updatePostSunshineReportedItem1Mutation_updatePost_PostOutput_data_Post = (
+type updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostSunshineReportedItem1Mutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostSunshineReportedItem1Mutation_updatePost_PostOutput_data_Post | null };
+type updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostSunshineReportedItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineReportedItem1Mutation_updatePost_PostOutput | null };
+type updatePostSunshineReportedItem1Mutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostSunshineReportedItem1Mutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostSunshineReportedItem1MutationVariables = Exact<{
@@ -19757,25 +22277,6 @@ type multiConversationSunshineUserMessagesQueryQueryVariables = Exact<{
 
 
 type multiConversationSunshineUserMessagesQueryQuery = multiConversationSunshineUserMessagesQueryQuery_Query;
-
-type multiModerationTemplateSunshineUserMessagesQueryQuery_moderationTemplates_MultiModerationTemplateOutput_results_ModerationTemplate = (
-  { __typename?: 'ModerationTemplate' }
-  & ModerationTemplateFragment
-);
-
-type multiModerationTemplateSunshineUserMessagesQueryQuery_moderationTemplates_MultiModerationTemplateOutput = { __typename?: 'MultiModerationTemplateOutput', totalCount: number | null, results: Array<multiModerationTemplateSunshineUserMessagesQueryQuery_moderationTemplates_MultiModerationTemplateOutput_results_ModerationTemplate> };
-
-type multiModerationTemplateSunshineUserMessagesQueryQuery_Query = { __typename?: 'Query', moderationTemplates: multiModerationTemplateSunshineUserMessagesQueryQuery_moderationTemplates_MultiModerationTemplateOutput | null };
-
-
-type multiModerationTemplateSunshineUserMessagesQueryQueryVariables = Exact<{
-  selector: InputMaybe<ModerationTemplateSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiModerationTemplateSunshineUserMessagesQueryQuery = multiModerationTemplateSunshineUserMessagesQueryQuery_Query;
 
 type multiUserRateLimitUserRateLimitItemQueryQuery_userRateLimits_MultiUserRateLimitOutput_results_UserRateLimit = (
   { __typename?: 'UserRateLimit' }
@@ -19866,25 +22367,6 @@ type createUserRateLimitUserRateLimitItemMutationVariables = Exact<{
 
 type createUserRateLimitUserRateLimitItemMutation = createUserRateLimitUserRateLimitItemMutation_Mutation;
 
-type multiCommentUsersReviewInfoCardQueryQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment' }
-  & CommentsListWithParentMetadata
-);
-
-type multiCommentUsersReviewInfoCardQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentUsersReviewInfoCardQueryQuery_comments_MultiCommentOutput_results_Comment> };
-
-type multiCommentUsersReviewInfoCardQueryQuery_Query = { __typename?: 'Query', comments: multiCommentUsersReviewInfoCardQueryQuery_comments_MultiCommentOutput | null };
-
-
-type multiCommentUsersReviewInfoCardQueryQueryVariables = Exact<{
-  selector: InputMaybe<CommentSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiCommentUsersReviewInfoCardQueryQuery = multiCommentUsersReviewInfoCardQueryQuery_Query;
-
 type CurationPostViewQueryQuery_curationNotices_MultiCurationNoticeOutput_results_CurationNotice = (
   { __typename?: 'CurationNotice' }
   & CurationNoticesFragment
@@ -19902,89 +22384,120 @@ type CurationPostViewQueryQueryVariables = Exact<{
 
 type CurationPostViewQueryQuery = CurationPostViewQueryQuery_Query;
 
-type multiUserModerationInboxQueryQuery_users_MultiUserOutput_results_User = (
+type ModerationInboxQueueQueryQuery_users_MultiUserOutput_results_User = (
   { __typename?: 'User' }
   & SunshineUsersList
 );
 
-type multiUserModerationInboxQueryQuery_users_MultiUserOutput = { __typename?: 'MultiUserOutput', totalCount: number | null, results: Array<multiUserModerationInboxQueryQuery_users_MultiUserOutput_results_User> };
+type ModerationInboxQueueQueryQuery_users_MultiUserOutput = { __typename?: 'MultiUserOutput', results: Array<ModerationInboxQueueQueryQuery_users_MultiUserOutput_results_User> };
 
-type multiUserModerationInboxQueryQuery_Query = { __typename?: 'Query', users: multiUserModerationInboxQueryQuery_users_MultiUserOutput | null };
+type ModerationInboxQueueQueryQuery_reviewQueueUsers_MultiUserOutput_results_User = { __typename?: 'User', _id: string, reviewGroup: ReviewGroup | null };
 
+type ModerationInboxQueueQueryQuery_reviewQueueUsers_MultiUserOutput = { __typename?: 'MultiUserOutput', results: Array<ModerationInboxQueueQueryQuery_reviewQueueUsers_MultiUserOutput_results_User> };
 
-type multiUserModerationInboxQueryQueryVariables = Exact<{
-  selector: InputMaybe<UserSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiUserModerationInboxQueryQuery = multiUserModerationInboxQueryQuery_Query;
-
-type multiPostModerationInboxQueryQuery_posts_MultiPostOutput_results_Post = (
+type ModerationInboxQueueQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
   & SunshinePostsList
 );
 
-type multiPostModerationInboxQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostModerationInboxQueryQuery_posts_MultiPostOutput_results_Post> };
+type ModerationInboxQueueQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<ModerationInboxQueueQueryQuery_posts_MultiPostOutput_results_Post> };
 
-type multiPostModerationInboxQueryQuery_Query = { __typename?: 'Query', posts: multiPostModerationInboxQueryQuery_posts_MultiPostOutput | null };
-
-
-type multiPostModerationInboxQueryQueryVariables = Exact<{
-  selector: InputMaybe<PostSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiPostModerationInboxQueryQuery = multiPostModerationInboxQueryQuery_Query;
-
-type multiPostAutoClassifiedInboxQueryQuery_posts_MultiPostOutput_results_Post = (
+type ModerationInboxQueueQueryQuery_classifiedPosts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
   & SunshinePostsList
 );
 
-type multiPostAutoClassifiedInboxQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostAutoClassifiedInboxQueryQuery_posts_MultiPostOutput_results_Post> };
+type ModerationInboxQueueQueryQuery_classifiedPosts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<ModerationInboxQueueQueryQuery_classifiedPosts_MultiPostOutput_results_Post> };
 
-type multiPostAutoClassifiedInboxQueryQuery_Query = { __typename?: 'Query', posts: multiPostAutoClassifiedInboxQueryQuery_posts_MultiPostOutput | null };
+type ModerationInboxQueueQueryQuery_Query = { __typename?: 'Query', supermodQueueSnapshotTime: string, users: ModerationInboxQueueQueryQuery_users_MultiUserOutput, reviewQueueUsers: ModerationInboxQueueQueryQuery_reviewQueueUsers_MultiUserOutput, posts: ModerationInboxQueueQueryQuery_posts_MultiPostOutput | null, classifiedPosts: ModerationInboxQueueQueryQuery_classifiedPosts_MultiPostOutput | null };
 
 
-type multiPostAutoClassifiedInboxQueryQueryVariables = Exact<{
-  selector: InputMaybe<PostSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+type ModerationInboxQueueQueryQueryVariables = Exact<{
+  userLimit: Scalars['Int']['input'];
+  reviewQueueLimit: Scalars['Int']['input'];
+  postLimit: Scalars['Int']['input'];
 }>;
 
 
-type multiPostAutoClassifiedInboxQueryQuery = multiPostAutoClassifiedInboxQueryQuery_Query;
+type ModerationInboxQueueQueryQuery = ModerationInboxQueueQueryQuery_Query;
 
-type CurationCandidatePostsQueryQuery_CurationCandidatePosts_CurationCandidatePostsResult_results_Post = (
+type ModerationInboxCurationQueryQuery_CurationCandidatePosts_CurationCandidatePostsResult_results_Post = (
   { __typename?: 'Post' }
-  & SunshineCurationPostsList
+  & SunshineCurationPostsListItem
 );
 
-type CurationCandidatePostsQueryQuery_CurationCandidatePosts_CurationCandidatePostsResult = { __typename?: 'CurationCandidatePostsResult', results: Array<CurationCandidatePostsQueryQuery_CurationCandidatePosts_CurationCandidatePostsResult_results_Post> };
+type ModerationInboxCurationQueryQuery_CurationCandidatePosts_CurationCandidatePostsResult = { __typename?: 'CurationCandidatePostsResult', results: Array<ModerationInboxCurationQueryQuery_CurationCandidatePosts_CurationCandidatePostsResult_results_Post> };
 
-type CurationCandidatePostsQueryQuery_Query = { __typename?: 'Query', CurationCandidatePosts: CurationCandidatePostsQueryQuery_CurationCandidatePosts_CurationCandidatePostsResult | null };
+type ModerationInboxCurationQueryQuery_LastCuratedDate_LastCuratedDateResult = { __typename?: 'LastCuratedDateResult', lastCuratedDate: string | null };
+
+type ModerationInboxCurationQueryQuery_Query = { __typename?: 'Query', CurationCandidatePosts: ModerationInboxCurationQueryQuery_CurationCandidatePosts_CurationCandidatePostsResult | null, LastCuratedDate: ModerationInboxCurationQueryQuery_LastCuratedDate_LastCuratedDateResult };
 
 
-type CurationCandidatePostsQueryQueryVariables = Exact<{
+type ModerationInboxCurationQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type ModerationInboxCurationQueryQuery = ModerationInboxCurationQueryQuery_Query;
+
+type ModerationInboxTeamInboxQueryQuery_teamInboxConversations_MultiConversationOutput_results_Conversation = (
+  { __typename?: 'Conversation' }
+  & TeamInboxConversation
+);
+
+type ModerationInboxTeamInboxQueryQuery_teamInboxConversations_MultiConversationOutput = { __typename?: 'MultiConversationOutput', results: Array<ModerationInboxTeamInboxQueryQuery_teamInboxConversations_MultiConversationOutput_results_Conversation> };
+
+type ModerationInboxTeamInboxQueryQuery_openAppeals_MultiRejectionAppealOutput_results_RejectionAppeal = (
+  { __typename?: 'RejectionAppeal' }
+  & RejectionAppealsModerationInfo
+);
+
+type ModerationInboxTeamInboxQueryQuery_openAppeals_MultiRejectionAppealOutput = { __typename?: 'MultiRejectionAppealOutput', results: Array<ModerationInboxTeamInboxQueryQuery_openAppeals_MultiRejectionAppealOutput_results_RejectionAppeal> };
+
+type ModerationInboxTeamInboxQueryQuery_Query = { __typename?: 'Query', teamInboxConversations: ModerationInboxTeamInboxQueryQuery_teamInboxConversations_MultiConversationOutput | null, openAppeals: ModerationInboxTeamInboxQueryQuery_openAppeals_MultiRejectionAppealOutput | null };
+
+
+type ModerationInboxTeamInboxQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type ModerationInboxTeamInboxQueryQuery = ModerationInboxTeamInboxQueryQuery_Query;
+
+type ModerationInboxReportsAndTagsQueryQuery_reports_MultiReportOutput_results_Report = (
+  { __typename?: 'Report' }
+  & UnclaimedReportsList
+);
+
+type ModerationInboxReportsAndTagsQueryQuery_reports_MultiReportOutput = { __typename?: 'MultiReportOutput', results: Array<ModerationInboxReportsAndTagsQueryQuery_reports_MultiReportOutput_results_Report> };
+
+type ModerationInboxReportsAndTagsQueryQuery_unreviewedTags_MultiTagOutput_results_Tag = (
+  { __typename?: 'Tag' }
+  & SunshineTagFragment
+);
+
+type ModerationInboxReportsAndTagsQueryQuery_unreviewedTags_MultiTagOutput = { __typename?: 'MultiTagOutput', results: Array<ModerationInboxReportsAndTagsQueryQuery_unreviewedTags_MultiTagOutput_results_Tag> };
+
+type ModerationInboxReportsAndTagsQueryQuery_Query = { __typename?: 'Query', reports: ModerationInboxReportsAndTagsQueryQuery_reports_MultiReportOutput | null, unreviewedTags: ModerationInboxReportsAndTagsQueryQuery_unreviewedTags_MultiTagOutput | null };
+
+
+type ModerationInboxReportsAndTagsQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type ModerationInboxReportsAndTagsQueryQuery = ModerationInboxReportsAndTagsQueryQuery_Query;
+
+type teamInboxDoneModerationInboxQueryQuery_conversations_MultiConversationOutput_results_Conversation = (
+  { __typename?: 'Conversation' }
+  & DoneTeamInboxConversation
+);
+
+type teamInboxDoneModerationInboxQueryQuery_conversations_MultiConversationOutput = { __typename?: 'MultiConversationOutput', totalCount: number | null, results: Array<teamInboxDoneModerationInboxQueryQuery_conversations_MultiConversationOutput_results_Conversation> };
+
+type teamInboxDoneModerationInboxQueryQuery_Query = { __typename?: 'Query', conversations: teamInboxDoneModerationInboxQueryQuery_conversations_MultiConversationOutput | null };
+
+
+type teamInboxDoneModerationInboxQueryQueryVariables = Exact<{
   limit: InputMaybe<Scalars['Int']['input']>;
 }>;
 
 
-type CurationCandidatePostsQueryQuery = CurationCandidatePostsQueryQuery_Query;
-
-type LastCuratedDateQueryQuery_LastCuratedDate_LastCuratedDateResult = { __typename?: 'LastCuratedDateResult', lastCuratedDate: string | null };
-
-type LastCuratedDateQueryQuery_Query = { __typename?: 'Query', LastCuratedDate: LastCuratedDateQueryQuery_LastCuratedDate_LastCuratedDateResult };
-
-
-type LastCuratedDateQueryQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-type LastCuratedDateQueryQuery = LastCuratedDateQueryQuery_Query;
+type teamInboxDoneModerationInboxQueryQuery = teamInboxDoneModerationInboxQueryQuery_Query;
 
 type singleUserSupermodQueryQuery_user_SingleUserOutput_result_User = (
   { __typename?: 'User' }
@@ -20003,46 +22516,23 @@ type singleUserSupermodQueryQueryVariables = Exact<{
 
 type singleUserSupermodQueryQuery = singleUserSupermodQueryQuery_Query;
 
-type updateUserModerationKeyboardMutation_updateUser_UserOutput_data_User = (
-  { __typename?: 'User' }
-  & SunshineUsersList
+type multiTagRelModerationTagViewQueryQuery_tagRels_MultiTagRelOutput_results_TagRel = (
+  { __typename?: 'TagRel' }
+  & TagRelFragment
 );
 
-type updateUserModerationKeyboardMutation_updateUser_UserOutput = { __typename?: 'UserOutput', data: updateUserModerationKeyboardMutation_updateUser_UserOutput_data_User | null };
+type multiTagRelModerationTagViewQueryQuery_tagRels_MultiTagRelOutput = { __typename?: 'MultiTagRelOutput', results: Array<multiTagRelModerationTagViewQueryQuery_tagRels_MultiTagRelOutput_results_TagRel> };
 
-type updateUserModerationKeyboardMutation_Mutation = { __typename?: 'Mutation', updateUser: updateUserModerationKeyboardMutation_updateUser_UserOutput | null };
+type multiTagRelModerationTagViewQueryQuery_Query = { __typename?: 'Query', tagRels: multiTagRelModerationTagViewQueryQuery_tagRels_MultiTagRelOutput | null };
 
 
-type updateUserModerationKeyboardMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateUserDataInput;
+type multiTagRelModerationTagViewQueryQueryVariables = Exact<{
+  selector: InputMaybe<TagRelSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
 }>;
 
 
-type updateUserModerationKeyboardMutation = updateUserModerationKeyboardMutation_Mutation;
-
-type rejectContentAndRemoveFromQueueModerationKeyboardMutation_Mutation = { __typename?: 'Mutation', rejectContentAndRemoveUserFromQueue: boolean };
-
-
-type rejectContentAndRemoveFromQueueModerationKeyboardMutationVariables = Exact<{
-  userId: Scalars['String']['input'];
-  documentId: Scalars['String']['input'];
-  collectionName: ContentCollectionName;
-  rejectedReason: Scalars['String']['input'];
-}>;
-
-
-type rejectContentAndRemoveFromQueueModerationKeyboardMutation = rejectContentAndRemoveFromQueueModerationKeyboardMutation_Mutation;
-
-type approveCurrentContentOnlyModerationKeyboardMutation_Mutation = { __typename?: 'Mutation', approveUserCurrentContentOnly: boolean };
-
-
-type approveCurrentContentOnlyModerationKeyboardMutationVariables = Exact<{
-  userId: Scalars['String']['input'];
-}>;
-
-
-type approveCurrentContentOnlyModerationKeyboardMutation = approveCurrentContentOnlyModerationKeyboardMutation_Mutation;
+type multiTagRelModerationTagViewQueryQuery = multiTagRelModerationTagViewQueryQuery_Query;
 
 type addOrUpvoteTagModeratorCoreTagsChecklistMutation_addOrUpvoteTag_TagRel = (
   { __typename?: 'TagRel' }
@@ -20078,24 +22568,6 @@ type performVoteTagRelModeratorCoreTagsChecklistMutationVariables = Exact<{
 
 
 type performVoteTagRelModeratorCoreTagsChecklistMutation = performVoteTagRelModeratorCoreTagsChecklistMutation_Mutation;
-
-type updateUserModeratorNotesMutation_updateUser_UserOutput_data_User = (
-  { __typename?: 'User' }
-  & SunshineUsersList
-);
-
-type updateUserModeratorNotesMutation_updateUser_UserOutput = { __typename?: 'UserOutput', data: updateUserModeratorNotesMutation_updateUser_UserOutput_data_User | null };
-
-type updateUserModeratorNotesMutation_Mutation = { __typename?: 'Mutation', updateUser: updateUserModeratorNotesMutation_updateUser_UserOutput | null };
-
-
-type updateUserModeratorNotesMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateUserDataInput;
-}>;
-
-
-type updateUserModeratorNotesMutation = updateUserModeratorNotesMutation_Mutation;
 
 type multiModerationTemplateRestrictAndNotifyModalQueryQuery_moderationTemplates_MultiModerationTemplateOutput_results_ModerationTemplate = (
   { __typename?: 'ModerationTemplate' }
@@ -20148,14 +22620,69 @@ type updateModeratorActionSupermodMutationVariables = Exact<{
 
 type updateModeratorActionSupermodMutation = updateModeratorActionSupermodMutation_Mutation;
 
-type updatePostPostReviewActionsMutation_updatePost_PostOutput_data_Post = (
+type SupermodQueueChangesQueryQuery_supermodQueueChanges_SupermodQueueChange = { __typename?: 'SupermodQueueChange', documentId: string, moderatorName: string, lastChangedAt: string };
+
+type SupermodQueueChangesQueryQuery_Query = { __typename?: 'Query', supermodQueueChanges: Array<SupermodQueueChangesQueryQuery_supermodQueueChanges_SupermodQueueChange> };
+
+
+type SupermodQueueChangesQueryQueryVariables = Exact<{
+  userIds: Array<Scalars['String']['input']> | Scalars['String']['input'];
+  postIds: Array<Scalars['String']['input']> | Scalars['String']['input'];
+  since: Scalars['Date']['input'];
+}>;
+
+
+type SupermodQueueChangesQueryQuery = SupermodQueueChangesQueryQuery_Query;
+
+type updateUserModerationKeyboardMutation_updateUser_UserOutput_data_User = (
+  { __typename?: 'User' }
+  & SunshineUsersList
+);
+
+type updateUserModerationKeyboardMutation_updateUser_UserOutput = { __typename?: 'UserOutput', data: updateUserModerationKeyboardMutation_updateUser_UserOutput_data_User | null };
+
+type updateUserModerationKeyboardMutation_Mutation = { __typename?: 'Mutation', updateUser: updateUserModerationKeyboardMutation_updateUser_UserOutput | null };
+
+
+type updateUserModerationKeyboardMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateUserDataInput;
+}>;
+
+
+type updateUserModerationKeyboardMutation = updateUserModerationKeyboardMutation_Mutation;
+
+type rejectContentAndRemoveFromQueueModerationKeyboardMutation_Mutation = { __typename?: 'Mutation', rejectContentAndRemoveUserFromQueue: boolean };
+
+
+type rejectContentAndRemoveFromQueueModerationKeyboardMutationVariables = Exact<{
+  userId: Scalars['String']['input'];
+  documentId: Scalars['String']['input'];
+  collectionName: ContentCollectionName;
+  rejectedReason: Scalars['String']['input'];
+}>;
+
+
+type rejectContentAndRemoveFromQueueModerationKeyboardMutation = rejectContentAndRemoveFromQueueModerationKeyboardMutation_Mutation;
+
+type approveCurrentContentOnlyModerationKeyboardMutation_Mutation = { __typename?: 'Mutation', approveUserCurrentContentOnly: boolean };
+
+
+type approveCurrentContentOnlyModerationKeyboardMutationVariables = Exact<{
+  userId: Scalars['String']['input'];
+}>;
+
+
+type approveCurrentContentOnlyModerationKeyboardMutation = approveCurrentContentOnlyModerationKeyboardMutation_Mutation;
+
+type updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsList
 );
 
-type updatePostPostReviewActionsMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostPostReviewActionsMutation_updatePost_PostOutput_data_Post | null };
+type updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput_data_Post | null };
 
-type updatePostPostReviewActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostReviewActionsMutation_updatePost_PostOutput | null };
+type updatePostPostReviewActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostReviewActionsMutation_updatePost_UpdatePostOutput | null };
 
 
 type updatePostPostReviewActionsMutationVariables = Exact<{
@@ -20180,6 +22707,57 @@ type createModeratorActionPostReviewActionsMutationVariables = Exact<{
 
 type createModeratorActionPostReviewActionsMutation = createModeratorActionPostReviewActionsMutation_Mutation;
 
+type updateReportReportActionsMutation_updateReport_ReportOutput_data_Report = { __typename?: 'Report', _id: string, closedAt: string | null, claimedUserId: string | null, markedAsSpam: boolean | null };
+
+type updateReportReportActionsMutation_updateReport_ReportOutput = { __typename?: 'ReportOutput', data: updateReportReportActionsMutation_updateReport_ReportOutput_data_Report | null };
+
+type updateReportReportActionsMutation_Mutation = { __typename?: 'Mutation', updateReport: updateReportReportActionsMutation_updateReport_ReportOutput | null };
+
+
+type updateReportReportActionsMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateReportDataInput;
+}>;
+
+
+type updateReportReportActionsMutation = updateReportReportActionsMutation_Mutation;
+
+type updateCommentReportActionsMutation_updateComment_CommentOutput_data_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsList
+);
+
+type updateCommentReportActionsMutation_updateComment_CommentOutput = { __typename?: 'CommentOutput', data: updateCommentReportActionsMutation_updateComment_CommentOutput_data_Comment | null };
+
+type updateCommentReportActionsMutation_Mutation = { __typename?: 'Mutation', updateComment: updateCommentReportActionsMutation_updateComment_CommentOutput | null };
+
+
+type updateCommentReportActionsMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateCommentDataInput;
+}>;
+
+
+type updateCommentReportActionsMutation = updateCommentReportActionsMutation_Mutation;
+
+type updatePostReportActionsMutation_updatePost_UpdatePostOutput_data_Post = (
+  { __typename?: 'Post' }
+  & PostsList
+);
+
+type updatePostReportActionsMutation_updatePost_UpdatePostOutput = { __typename?: 'UpdatePostOutput', data: updatePostReportActionsMutation_updatePost_UpdatePostOutput_data_Post | null };
+
+type updatePostReportActionsMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostReportActionsMutation_updatePost_UpdatePostOutput | null };
+
+
+type updatePostReportActionsMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdatePostDataInput;
+}>;
+
+
+type updatePostReportActionsMutation = updatePostReportActionsMutation_Mutation;
+
 type RerunLlmCheckHookMutation_rerunLlmCheck_AutomatedContentEvaluation = (
   { __typename?: 'AutomatedContentEvaluation' }
   & AutomatedContentEvaluationsFragment
@@ -20195,6 +22773,60 @@ type RerunLlmCheckHookMutationVariables = Exact<{
 
 
 type RerunLlmCheckHookMutation = RerunLlmCheckHookMutation_Mutation;
+
+type updateTagTagReviewActionsMutation_updateTag_TagOutput_data_Tag = (
+  { __typename?: 'Tag' }
+  & SunshineTagFragment
+);
+
+type updateTagTagReviewActionsMutation_updateTag_TagOutput = { __typename?: 'TagOutput', data: updateTagTagReviewActionsMutation_updateTag_TagOutput_data_Tag | null };
+
+type updateTagTagReviewActionsMutation_Mutation = { __typename?: 'Mutation', updateTag: updateTagTagReviewActionsMutation_updateTag_TagOutput | null };
+
+
+type updateTagTagReviewActionsMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateTagDataInput;
+}>;
+
+
+type updateTagTagReviewActionsMutation = updateTagTagReviewActionsMutation_Mutation;
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal = (
+  { __typename?: 'RejectionAppeal' }
+  & RejectionAppealsModerationInfo
+);
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput = { __typename?: 'RejectionAppealOutput', data: updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput_data_RejectionAppeal | null };
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation_Mutation = { __typename?: 'Mutation', updateRejectionAppeal: updateRejectionAppealTeamInboxThreadUpdatesMutation_updateRejectionAppeal_RejectionAppealOutput | null };
+
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateRejectionAppealDataInput;
+}>;
+
+
+type updateRejectionAppealTeamInboxThreadUpdatesMutation = updateRejectionAppealTeamInboxThreadUpdatesMutation_Mutation;
+
+type updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput_data_Conversation = (
+  { __typename?: 'Conversation' }
+  & TeamInboxConversation
+);
+
+type updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput = { __typename?: 'ConversationOutput', data: updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput_data_Conversation | null };
+
+type updateConversationTeamInboxThreadUpdatesMutation_Mutation = { __typename?: 'Mutation', updateConversation: updateConversationTeamInboxThreadUpdatesMutation_updateConversation_ConversationOutput | null };
+
+
+type updateConversationTeamInboxThreadUpdatesMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateConversationDataInput;
+}>;
+
+
+type updateConversationTeamInboxThreadUpdatesMutation = updateConversationTeamInboxThreadUpdatesMutation_Mutation;
 
 type updateUserContentPermissionsMutation_updateUser_UserOutput_data_User = (
   { __typename?: 'User' }
@@ -20242,6 +22874,22 @@ type updateModeratorActionContentPermissionsMutationVariables = Exact<{
 
 
 type updateModeratorActionContentPermissionsMutation = updateModeratorActionContentPermissionsMutation_Mutation;
+
+type addModeratorNoteMutation_addModeratorNote_User = (
+  { __typename?: 'User' }
+  & SunshineUsersList
+);
+
+type addModeratorNoteMutation_Mutation = { __typename?: 'Mutation', addModeratorNote: addModeratorNoteMutation_addModeratorNote_User | null };
+
+
+type addModeratorNoteMutationVariables = Exact<{
+  userId: Scalars['String']['input'];
+  note: Scalars['String']['input'];
+}>;
+
+
+type addModeratorNoteMutation = addModeratorNoteMutation_Mutation;
 
 type addPostsToTagMutation_addOrUpvoteTag_TagRel = (
   { __typename?: 'TagRel' }
@@ -21917,6 +24565,18 @@ type multiUserUsersProfileQueryQueryVariables = Exact<{
 
 type multiUserUsersProfileQueryQuery = multiUserUsersProfileQueryQuery_Query;
 
+type CommentNotificationFilterSettingsHistoryQuery_commentNotificationFilterHistory_CommentNotificationFilterFacts = { __typename?: 'CommentNotificationFilterFacts', commentKarma: number, commenterKarma: number, commenterIsFollowed: boolean, topLevelOnMyPost: boolean, downthreadOnMyPost: boolean, replyToMyComment: boolean };
+
+type CommentNotificationFilterSettingsHistoryQuery_Query = { __typename?: 'Query', commentNotificationFilterHistory: Array<CommentNotificationFilterSettingsHistoryQuery_commentNotificationFilterHistory_CommentNotificationFilterFacts> };
+
+
+type CommentNotificationFilterSettingsHistoryQueryVariables = Exact<{
+  userId: Scalars['String']['input'];
+}>;
+
+
+type CommentNotificationFilterSettingsHistoryQuery = CommentNotificationFilterSettingsHistoryQuery_Query;
+
 type updateUserDeactivateAccountSectionMutation_updateUser_UserOutput_data_User = (
   { __typename?: 'User' }
   & UsersEdit
@@ -21953,6 +24613,37 @@ type updateUserDeleteAccountSectionMutationVariables = Exact<{
 
 type updateUserDeleteAccountSectionMutation = updateUserDeleteAccountSectionMutation_Mutation;
 
+type UsersSearchForMergeQuery_UsersSearchForMerge_User = (
+  { __typename?: 'User' }
+  & UsersMergeSearchResult
+);
+
+type UsersSearchForMergeQuery_Query = { __typename?: 'Query', UsersSearchForMerge: Array<UsersSearchForMergeQuery_UsersSearchForMerge_User> };
+
+
+type UsersSearchForMergeQueryVariables = Exact<{
+  query: Scalars['String']['input'];
+}>;
+
+
+type UsersSearchForMergeQuery = UsersSearchForMergeQuery_Query;
+
+type MergeAccountsMutation_MergeAccounts_MergeAccountsResult_failures_MergeAccountsFailure = { __typename?: 'MergeAccountsFailure', stage: string, message: string, collectionName: string | null, documentId: string | null };
+
+type MergeAccountsMutation_MergeAccounts_MergeAccountsResult = { __typename?: 'MergeAccountsResult', completed: boolean, success: boolean, failures: Array<MergeAccountsMutation_MergeAccounts_MergeAccountsResult_failures_MergeAccountsFailure> };
+
+type MergeAccountsMutation_Mutation = { __typename?: 'Mutation', MergeAccounts: MergeAccountsMutation_MergeAccounts_MergeAccountsResult };
+
+
+type MergeAccountsMutationVariables = Exact<{
+  sourceUserId: Scalars['String']['input'];
+  targetUserId: Scalars['String']['input'];
+  dryRun: Scalars['Boolean']['input'];
+}>;
+
+
+type MergeAccountsMutation = MergeAccountsMutation_Mutation;
+
 type SoftDeleteUserMutation_Mutation = { __typename?: 'Mutation', SoftDeleteUser: boolean };
 
 
@@ -21981,6 +24672,21 @@ type UserTopPostsForManagerQueryVariables = Exact<{
 
 type UserTopPostsForManagerQuery = UserTopPostsForManagerQuery_Query;
 
+type UsersAccountTargetUserQuery_GetUserBySlug_User = (
+  { __typename?: 'User' }
+  & UsersMinimumInfo
+);
+
+type UsersAccountTargetUserQuery_Query = { __typename?: 'Query', GetUserBySlug: UsersAccountTargetUserQuery_GetUserBySlug_User | null };
+
+
+type UsersAccountTargetUserQueryVariables = Exact<{
+  slug: Scalars['String']['input'];
+}>;
+
+
+type UsersAccountTargetUserQuery = UsersAccountTargetUserQuery_Query;
+
 type UsersAccountManagementGetUserBySlugQuery_GetUserBySlug_User = (
   { __typename?: 'User' }
   & UsersEdit
@@ -21996,24 +24702,6 @@ type UsersAccountManagementGetUserBySlugQueryVariables = Exact<{
 
 type UsersAccountManagementGetUserBySlugQuery = UsersAccountManagementGetUserBySlugQuery_Query;
 
-type updateUserUsersEditFormMutation_updateUser_UserOutput_data_User = (
-  { __typename?: 'User' }
-  & UsersEdit
-);
-
-type updateUserUsersEditFormMutation_updateUser_UserOutput = { __typename?: 'UserOutput', data: updateUserUsersEditFormMutation_updateUser_UserOutput_data_User | null };
-
-type updateUserUsersEditFormMutation_Mutation = { __typename?: 'Mutation', updateUser: updateUserUsersEditFormMutation_updateUser_UserOutput | null };
-
-
-type updateUserUsersEditFormMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateUserDataInput;
-}>;
-
-
-type updateUserUsersEditFormMutation = updateUserUsersEditFormMutation_Mutation;
-
 type UsersEditFormGetUserBySlugQuery_GetUserBySlug_User = (
   { __typename?: 'User' }
   & UsersEdit
@@ -22028,6 +24716,24 @@ type UsersEditFormGetUserBySlugQueryVariables = Exact<{
 
 
 type UsersEditFormGetUserBySlugQuery = UsersEditFormGetUserBySlugQuery_Query;
+
+type updateUserAutoSavedSettingsMutation_updateUser_UserOutput_data_User = (
+  { __typename?: 'User' }
+  & UsersEdit
+);
+
+type updateUserAutoSavedSettingsMutation_updateUser_UserOutput = { __typename?: 'UserOutput', data: updateUserAutoSavedSettingsMutation_updateUser_UserOutput_data_User | null };
+
+type updateUserAutoSavedSettingsMutation_Mutation = { __typename?: 'Mutation', updateUser: updateUserAutoSavedSettingsMutation_updateUser_UserOutput | null };
+
+
+type updateUserAutoSavedSettingsMutationVariables = Exact<{
+  selector: SelectorInput;
+  data: UpdateUserDataInput;
+}>;
+
+
+type updateUserAutoSavedSettingsMutation = updateUserAutoSavedSettingsMutation_Mutation;
 
 type KarmaChangeNotifierQuery_user_SingleUserOutput_result_User = (
   { __typename?: 'User' }
@@ -22056,6 +24762,40 @@ type karmaChangesCheckedKarmaChangeNotifierMutationVariables = Exact<{
 
 
 type karmaChangesCheckedKarmaChangeNotifierMutation = karmaChangesCheckedKarmaChangeNotifierMutation_Mutation;
+
+type KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post_contents_Revision = { __typename?: 'Revision', _id: string, htmlHighlight: string };
+
+type KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post = { __typename?: 'Post', _id: string, contents: KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post_contents_Revision | null };
+
+type KarmaChangePostBodiesQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post> };
+
+type KarmaChangePostBodiesQuery_Query = { __typename?: 'Query', posts: KarmaChangePostBodiesQuery_posts_MultiPostOutput | null };
+
+
+type KarmaChangePostBodiesQueryVariables = Exact<{
+  selector: InputMaybe<PostSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+type KarmaChangePostBodiesQuery = KarmaChangePostBodiesQuery_Query;
+
+type KarmaChangeCommentBodiesQuery_comments_MultiCommentOutput_results_Comment_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
+
+type KarmaChangeCommentBodiesQuery_comments_MultiCommentOutput_results_Comment = { __typename?: 'Comment', _id: string, contents: KarmaChangeCommentBodiesQuery_comments_MultiCommentOutput_results_Comment_contents_Revision | null };
+
+type KarmaChangeCommentBodiesQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<KarmaChangeCommentBodiesQuery_comments_MultiCommentOutput_results_Comment> };
+
+type KarmaChangeCommentBodiesQuery_Query = { __typename?: 'Query', comments: KarmaChangeCommentBodiesQuery_comments_MultiCommentOutput | null };
+
+
+type KarmaChangeCommentBodiesQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+type KarmaChangeCommentBodiesQuery = KarmaChangeCommentBodiesQuery_Query;
 
 type SubscribedUserQuery_user_SingleUserOutput_result_User = (
   { __typename?: 'User' }
@@ -22328,47 +25068,18 @@ type emailstestsQueryVariables = Exact<{
 
 type emailstestsQuery = emailstestsQuery_Query;
 
-type updateCommentCommentsNewFormMutation_updateComment_CommentOutput_data_Comment = (
-  { __typename?: 'Comment' }
-  & SuggestAlignmentComment
+type AiDigestIssuesList = { __typename?: 'AiDigestIssue', _id: string, subject: string | null, createdAt: string, trigger: AiDigestIssueTrigger | null, countsTowardHistory: boolean | null };
+
+type AiDigestIssuesContent = (
+  { __typename?: 'AiDigestIssue', spec: any | null }
+  & AiDigestIssuesList
 );
-
-type updateCommentCommentsNewFormMutation_updateComment_CommentOutput = { __typename?: 'CommentOutput', data: updateCommentCommentsNewFormMutation_updateComment_CommentOutput_data_Comment | null };
-
-type updateCommentCommentsNewFormMutation_Mutation = { __typename?: 'Mutation', updateComment: updateCommentCommentsNewFormMutation_updateComment_CommentOutput | null };
-
-
-type updateCommentCommentsNewFormMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdateCommentDataInput;
-}>;
-
-
-type updateCommentCommentsNewFormMutation = updateCommentCommentsNewFormMutation_Mutation;
-
-type updatePostPostsEditFormMutation_updatePost_PostOutput_data_Post = (
-  { __typename?: 'Post' }
-  & SuggestAlignmentPost
-);
-
-type updatePostPostsEditFormMutation_updatePost_PostOutput = { __typename?: 'PostOutput', data: updatePostPostsEditFormMutation_updatePost_PostOutput_data_Post | null };
-
-type updatePostPostsEditFormMutation_Mutation = { __typename?: 'Mutation', updatePost: updatePostPostsEditFormMutation_updatePost_PostOutput | null };
-
-
-type updatePostPostsEditFormMutationVariables = Exact<{
-  selector: SelectorInput;
-  data: UpdatePostDataInput;
-}>;
-
-
-type updatePostPostsEditFormMutation = updatePostPostsEditFormMutation_Mutation;
 
 type AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_sentenceScores_SentenceScore = { __typename?: 'SentenceScore', sentence: string, score: number };
 
-type AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_pangramWindowScores_PangramWindowScore = { __typename?: 'PangramWindowScore', text: string, score: number, startIndex: number, endIndex: number };
+type AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_pangramWindowScores_PangramWindowScore = { __typename?: 'PangramWindowScore', text: string, score: number, startIndex: number, endIndex: number, label: string | null, confidence: string | null, wordCount: number | null };
 
-type AutomatedContentEvaluationsFragment = { __typename?: 'AutomatedContentEvaluation', _id: string, score: number | null, aiChoice: string | null, aiReasoning: string | null, aiCoT: string | null, pangramScore: number | null, pangramMaxScore: number | null, pangramPrediction: string | null, sentenceScores: Array<AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_sentenceScores_SentenceScore> | null, pangramWindowScores: Array<AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_pangramWindowScores_PangramWindowScore> | null };
+type AutomatedContentEvaluationsFragment = { __typename?: 'AutomatedContentEvaluation', _id: string, score: number | null, aiChoice: string | null, aiReasoning: string | null, aiCoT: string | null, pangramApiVersion: string | null, pangramScore: number | null, pangramFractionAi: number | null, pangramFractionAiAssisted: number | null, pangramFractionHuman: number | null, pangramMaxScore: number | null, pangramPrediction: string | null, sentenceScores: Array<AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_sentenceScores_SentenceScore> | null, pangramWindowScores: Array<AutomatedContentEvaluationsFragment_AutomatedContentEvaluation_pangramWindowScores_PangramWindowScore> | null };
 
 type BookmarksMinimumInfoFragment = { __typename?: 'Bookmark', _id: string, active: boolean };
 
@@ -22379,6 +25090,16 @@ type BookmarksWithDocumentFragment_Bookmark_post_Post = (
 
 type BookmarksWithDocumentFragment = (
   { __typename?: 'Bookmark', post: BookmarksWithDocumentFragment_Bookmark_post_Post | null }
+  & BookmarksMinimumInfoFragment
+);
+
+type BookmarksWithCommentFragment_Bookmark_comment_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsListWithParentMetadata
+);
+
+type BookmarksWithCommentFragment = (
+  { __typename?: 'Bookmark', comment: BookmarksWithCommentFragment_Bookmark_comment_Comment | null }
   & BookmarksMinimumInfoFragment
 );
 
@@ -22500,7 +25221,7 @@ type CommentsList_Comment_tag_Tag = { __typename?: 'Tag', _id: string, slug: str
 
 type CommentsList_Comment_relevantTags_Tag = (
   { __typename?: 'Tag' }
-  & TagPreviewFragment
+  & TagBasicInfo
 );
 
 type CommentsList_Comment_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null, plaintextMainText: string, wordCount: number };
@@ -22515,7 +25236,7 @@ type CommentsList_Comment_promotedByUser_User = (
   & UsersMinimumInfo
 );
 
-type CommentsList = { __typename?: 'Comment', _id: string, postId: string | null, tagId: string | null, relevantTagIds: Array<string>, tagCommentType: TagCommentType, parentCommentId: string | null, topLevelCommentId: string | null, descendentCount: number, title: string | null, postedAt: string, lastEditedAt: string | null, repliesBlockedUntil: string | null, userId: string | null, draft: boolean, deleted: boolean, deletedPublic: boolean, deletedByUserId: string | null, deletedReason: string | null, hideAuthor: boolean, authorIsUnreviewed: boolean, currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, baseScore: number | null, extendedScore: any | null, score: number, voteCount: number, af: boolean, afDate: string | null, moveToAlignmentUserId: string | null, afBaseScore: number | null, afExtendedScore: any | null, suggestForAlignmentUserIds: Array<string>, reviewForAlignmentUserId: string | null, needsReview: boolean | null, answer: boolean, parentAnswerId: string | null, retracted: boolean, postVersion: string | null, reviewedByUserId: string | null, shortform: boolean | null, shortformFrontpage: boolean, lastSubthreadActivity: string | null, moderatorHat: boolean, hideModeratorHat: boolean | null, nominatedForReview: string | null, reviewingForReview: string | null, promoted: boolean | null, directChildrenCount: number, votingSystem: string, isPinnedOnProfile: boolean, debateResponse: boolean | null, rejected: boolean, rejectedReason: string | null, originalDialogueId: string | null, tag: CommentsList_Comment_tag_Tag | null, relevantTags: Array<CommentsList_Comment_relevantTags_Tag>, contents: CommentsList_Comment_contents_Revision | null, user: CommentsList_Comment_user_User | null, promotedByUser: CommentsList_Comment_promotedByUser_User | null };
+type CommentsList = { __typename?: 'Comment', _id: string, postId: string | null, tagId: string | null, relevantTagIds: Array<string>, tagCommentType: TagCommentType, parentCommentId: string | null, topLevelCommentId: string | null, descendentCount: number, title: string | null, postedAt: string, lastEditedAt: string | null, repliesBlockedUntil: string | null, userId: string, draft: boolean, deleted: boolean, deletedPublic: boolean, deletedByUserId: string | null, deletedReason: string | null, hideAuthor: boolean, authorIsUnreviewed: boolean, llmRunId: string | null, currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, baseScore: number | null, extendedScore: any | null, score: number, voteCount: number, af: boolean, afDate: string | null, moveToAlignmentUserId: string | null, afBaseScore: number | null, afExtendedScore: any | null, suggestForAlignmentUserIds: Array<string>, reviewForAlignmentUserId: string | null, needsReview: boolean | null, answer: boolean, parentAnswerId: string | null, retracted: boolean, postVersion: string | null, reviewedByUserId: string | null, shortform: boolean | null, shortformFrontpage: boolean, lastSubthreadActivity: string | null, moderatorHat: boolean, hideModeratorHat: boolean | null, nominatedForReview: string | null, reviewingForReview: string | null, promoted: boolean | null, directChildrenCount: number, votingSystem: string, isPinnedOnProfile: boolean, debateResponse: boolean | null, rejected: boolean, rejectedReason: string | null, originalDialogueId: string | null, tag: CommentsList_Comment_tag_Tag | null, relevantTags: Array<CommentsList_Comment_relevantTags_Tag>, contents: CommentsList_Comment_contents_Revision | null, user: CommentsList_Comment_user_User | null, promotedByUser: CommentsList_Comment_promotedByUser_User | null };
 
 type CommentsListWithTopLevelComment_Comment_topLevelComment_Comment = (
   { __typename?: 'Comment' }
@@ -22542,22 +25263,19 @@ type ShortformComments_Comment_post_Post = (
   & PostsMinimumInfo
 );
 
-type ShortformComments_Comment_relevantTags_Tag = (
-  { __typename?: 'Tag' }
-  & TagPreviewFragment
-);
-
 type ShortformComments = (
-  { __typename?: 'Comment', post: ShortformComments_Comment_post_Post | null, relevantTags: Array<ShortformComments_Comment_relevantTags_Tag> }
+  { __typename?: 'Comment', post: ShortformComments_Comment_post_Post | null }
   & CommentsList
 );
+
+type FrontpageShortformComments_Comment_contents_Revision = { __typename?: 'Revision', multiLinePreview: string };
 
 type FrontpageShortformComments_Comment_latestChildren_Comment_user_User = { __typename?: 'User', _id: string, displayName: string };
 
 type FrontpageShortformComments_Comment_latestChildren_Comment = { __typename?: 'Comment', _id: string, postedAt: string, user: FrontpageShortformComments_Comment_latestChildren_Comment_user_User | null };
 
 type FrontpageShortformComments = (
-  { __typename?: 'Comment', latestChildren: Array<FrontpageShortformComments_Comment_latestChildren_Comment> }
+  { __typename?: 'Comment', contents: FrontpageShortformComments_Comment_contents_Revision | null, latestChildren: Array<FrontpageShortformComments_Comment_latestChildren_Comment> }
   & ShortformComments
 );
 
@@ -22726,6 +25444,16 @@ type CommentsMarkdownFragment_Comment_contents_Revision = { __typename?: 'Revisi
 
 type CommentsMarkdownFragment = { __typename?: 'Comment', _id: string, postId: string | null, parentCommentId: string | null, postedAt: string, baseScore: number | null, voteCount: number, votingSystem: string, extendedScore: any | null, user: CommentsMarkdownFragment_Comment_user_User | null, contents: CommentsMarkdownFragment_Comment_contents_Revision | null };
 
+type AiDigestEmailComment_Comment_contents_Revision = { __typename?: 'Revision', plaintextMainText: string };
+
+type AiDigestEmailComment_Comment_user_User = { __typename?: 'User', _id: string, displayName: string };
+
+type AiDigestEmailComment_Comment_post_Post = { __typename?: 'Post', _id: string, slug: string, title: string };
+
+type AiDigestEmailComment_Comment_tag_Tag = { __typename?: 'Tag', _id: string, slug: string, name: string };
+
+type AiDigestEmailComment = { __typename?: 'Comment', _id: string, postedAt: string, parentCommentId: string | null, shortform: boolean | null, tagCommentType: TagCommentType, contents: AiDigestEmailComment_Comment_contents_Revision | null, user: AiDigestEmailComment_Comment_user_User | null, post: AiDigestEmailComment_Comment_post_Post | null, tag: AiDigestEmailComment_Comment_tag_Tag | null };
+
 type ConversationsMinimumInfo = { __typename?: 'Conversation', _id: string, createdAt: string | null, latestActivity: string | null, title: string | null, participantIds: Array<string> | null, archivedByIds: Array<string>, messageCount: number, moderator: boolean | null };
 
 type ConversationsList_Conversation_participants_User = (
@@ -22746,6 +25474,26 @@ type ConversationsList = (
 type ConversationsListWithReadStatus = (
   { __typename?: 'Conversation', hasUnreadMessages: boolean | null }
   & ConversationsList
+);
+
+type TeamInboxConversation_Conversation_nonStaffParticipants_User = (
+  { __typename?: 'User' }
+  & SunshineUsersList
+);
+
+type TeamInboxConversation = (
+  { __typename?: 'Conversation', awaitingModeratorReply: boolean | null, moderatorReplyWaitingSince: string | null, nonStaffParticipants: Array<TeamInboxConversation_Conversation_nonStaffParticipants_User> | null }
+  & ConversationsList
+);
+
+type DoneTeamInboxConversation_Conversation_rejectionAppeal_RejectionAppeal = (
+  { __typename?: 'RejectionAppeal' }
+  & RejectionAppealsModerationInfo
+);
+
+type DoneTeamInboxConversation = (
+  { __typename?: 'Conversation', rejectionAppeal: DoneTeamInboxConversation_Conversation_rejectionAppeal_RejectionAppeal | null }
+  & TeamInboxConversation
 );
 
 type CurationNoticesFragment_CurationNotice_user_User = (
@@ -22813,6 +25561,17 @@ type LlmConversationsWithMessagesFragment = (
 );
 
 type LlmMessagesFragment = { __typename?: 'LlmMessage', _id: string, userId: string | null, conversationId: string | null, role: string | null, content: string | null, createdAt: string };
+
+type LlmRunTranscriptEntryFragment = { __typename?: 'LlmRunTranscriptEntry', _id: string, type: string, text: string | null, toolCallId: string | null, toolName: string | null, query: string | null, url: string | null, title: string | null };
+
+type LlmRunPageFragment_LlmRun_post_Post = { __typename?: 'Post', _id: string, slug: string, title: string };
+
+type LlmRunPageFragment_LlmRun_transcriptEntries_LlmRunTranscriptEntry = (
+  { __typename?: 'LlmRunTranscriptEntry' }
+  & LlmRunTranscriptEntryFragment
+);
+
+type LlmRunPageFragment = { __typename?: 'LlmRun', _id: string, createdAt: string, status: string, modelName: string, triggerCommentId: string | null, replyCommentId: string | null, systemPrompt: string, contextMessage: string | null, response: string | null, error: string | null, post: LlmRunPageFragment_LlmRun_post_Post | null, transcriptEntries: Array<LlmRunPageFragment_LlmRun_transcriptEntries_LlmRunTranscriptEntry> };
 
 type localGroupsBase_Localgroup_organizers_User = (
   { __typename?: 'User' }
@@ -22959,6 +25718,16 @@ type WithVoteMultiDocument = (
   & MultiDocumentMinimumInfo
 );
 
+type NarrationRecordingAlignmentFragment = { __typename?: 'NarrationRecordingAlignment', _id: string, timingsUrl: string | null };
+
+type NarrationRecordingFragment = { __typename?: 'NarrationRecording', _id: string, audioUrl: string, durationMs: number };
+
+type NarrationScriptFragment_NarrationScript_segments_NarrationSegment = { __typename?: 'NarrationSegment', _id: string, segmentIndex: number, startBlockIndex: number, endBlockIndex: number, characterCount: number };
+
+type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<NarrationScriptFragment_NarrationScript_segments_NarrationSegment> };
+
+type NarrationSegmentAudioFragment = { __typename?: 'NarrationSegmentAudio', _id: string, narrationSegmentId: string, audioUrl: string | null, timingsUrl: string | null, durationMs: number | null };
+
 type NotificationsList = { __typename?: 'Notification', _id: string, documentId: string | null, documentType: string | null, deleted: boolean | null, userId: string | null, createdAt: string | null, link: string | null, message: string | null, type: string | null, viewed: boolean | null, extraData: any | null };
 
 type PetrovDayActionInfo = { __typename?: 'PetrovDayAction', _id: string, createdAt: string, userId: string | null, actionType: string, data: any | null };
@@ -23000,6 +25769,13 @@ type PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode_podcast_Podcast = { _
 type PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode = { __typename?: 'PodcastEpisode', _id: string, title: string, episodeLink: string, externalEpisodeId: string, podcast: PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode_podcast_Podcast };
 
 type PostPodcastEpisode = { __typename?: 'Post', podcastEpisode: PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode | null };
+
+type PostNarrationRecording_Post_narrationRecording_NarrationRecording = (
+  { __typename?: 'NarrationRecording' }
+  & NarrationRecordingFragment
+);
+
+type PostNarrationRecording = { __typename?: 'Post', narrationRecording: PostNarrationRecording_Post_narrationRecording_NarrationRecording | null };
 
 type PostsListWithVotes = (
   { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
@@ -23044,7 +25820,7 @@ type PostsModerationGuidelines = (
 );
 
 type PostsAuthors_Post_user_User = (
-  { __typename?: 'User', profileImageId: string | null, moderationStyle: string | null, bannedUserIds: Array<string> | null, moderatorAssistance: boolean | null, groups: Array<string> | null, banned: string | null, allCommentingDisabled: boolean | null }
+  { __typename?: 'User', profileImageId: string | null, moderationStyle: string | null, bannedUserIds: Array<string> | null, bannedPersonalUserIds: Array<string> | null, moderatorAssistance: boolean | null, groups: Array<string> | null, banned: string | null, allCommentingDisabled: boolean | null }
   & UsersMinimumInfo
 );
 
@@ -23082,7 +25858,10 @@ type PostsListBase = (
   & PostsAuthors
 );
 
-type PostsList_Post_contents_Revision = { __typename?: 'Revision', _id: string, htmlHighlight: string, plaintextDescription: string, wordCount: number, version: string };
+type PostsList_Post_contents_Revision = (
+  { __typename?: 'Revision' }
+  & RevisionPreview
+);
 
 type PostsList_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
 
@@ -23109,6 +25888,14 @@ type SunshineCurationPostsList = (
   { __typename?: 'Post', curationNotices: Array<SunshineCurationPostsList_Post_curationNotices_CurationNotice> | null }
   & PostsList
 );
+
+type SunshineCurationPostsListItem_Post_user_User = { __typename?: 'User', _id: string, displayName: string };
+
+type SunshineCurationPostsListItem_Post_curationNotices_CurationNotice_user_User = { __typename?: 'User', _id: string, displayName: string };
+
+type SunshineCurationPostsListItem_Post_curationNotices_CurationNotice = { __typename?: 'CurationNotice', _id: string, user: SunshineCurationPostsListItem_Post_curationNotices_CurationNotice_user_User | null };
+
+type SunshineCurationPostsListItem = { __typename?: 'Post', _id: string, title: string, postedAt: string, baseScore: number, suggestForCuratedUsernames: string | null, user: SunshineCurationPostsListItem_Post_user_User | null, curationNotices: Array<SunshineCurationPostsListItem_Post_curationNotices_CurationNotice> | null };
 
 type PostsListTag_Post_tagRel_TagRel = (
   { __typename?: 'TagRel' }
@@ -23192,43 +25979,56 @@ type PostsRevision = (
   & PostsDetails
 );
 
+type PostsWithNavigationBase_Post_reviewWinner_ReviewWinner = (
+  { __typename?: 'ReviewWinner' }
+  & ReviewWinnerAll
+);
+
+type PostsWithNavigationBase_Post_glossary_JargonTerm = (
+  { __typename?: 'JargonTerm' }
+  & JargonTermsPost
+);
+
+type PostsWithNavigationBase = (
+  { __typename?: 'Post', version: string | null, reviewWinner: PostsWithNavigationBase_Post_reviewWinner_ReviewWinner | null, glossary: Array<PostsWithNavigationBase_Post_glossary_JargonTerm> }
+  & PostsDetails
+  & PostSequenceNavigation
+  & PostPodcastEpisode
+  & PostNarrationRecording
+);
+
+type PostsWithNavigationAndRevision_Post_contents_Revision = (
+  { __typename?: 'Revision' }
+  & RevisionPreview
+);
+
+type PostsWithNavigationAndRevision_Post_pageContent_PostPageContent = { __typename?: 'PostPageContent', html: string, sections: any };
+
+type PostsWithNavigationAndRevision_Post_revisions_Revision = (
+  { __typename?: 'Revision' }
+  & RevisionMetadata
+);
+
 type PostsWithNavigationAndRevision_Post_customHighlight_Revision = (
   { __typename?: 'Revision' }
   & RevisionDisplay
 );
 
-type PostsWithNavigationAndRevision_Post_reviewWinner_ReviewWinner = (
-  { __typename?: 'ReviewWinner' }
-  & ReviewWinnerAll
-);
-
-type PostsWithNavigationAndRevision_Post_glossary_JargonTerm = (
-  { __typename?: 'JargonTerm' }
-  & JargonTermsPost
-);
-
 type PostsWithNavigationAndRevision = (
-  { __typename?: 'Post', tableOfContentsRevision: any | null, customHighlight: PostsWithNavigationAndRevision_Post_customHighlight_Revision | null, reviewWinner: PostsWithNavigationAndRevision_Post_reviewWinner_ReviewWinner | null, glossary: Array<PostsWithNavigationAndRevision_Post_glossary_JargonTerm> }
-  & PostsRevision
-  & PostSequenceNavigation
-  & PostPodcastEpisode
+  { __typename?: 'Post', contents: PostsWithNavigationAndRevision_Post_contents_Revision | null, pageContent: PostsWithNavigationAndRevision_Post_pageContent_PostPageContent | null, revisions: Array<PostsWithNavigationAndRevision_Post_revisions_Revision> | null, customHighlight: PostsWithNavigationAndRevision_Post_customHighlight_Revision | null }
+  & PostsWithNavigationBase
 );
 
-type PostsWithNavigation_Post_reviewWinner_ReviewWinner = (
-  { __typename?: 'ReviewWinner' }
-  & ReviewWinnerAll
+type PostsWithNavigation_Post_contents_Revision = (
+  { __typename?: 'Revision' }
+  & RevisionPreview
 );
 
-type PostsWithNavigation_Post_glossary_JargonTerm = (
-  { __typename?: 'JargonTerm' }
-  & JargonTermsPost
-);
+type PostsWithNavigation_Post_pageContent_PostPageContent = { __typename?: 'PostPageContent', html: string, sections: any, commentsByBlock: any | null, highKarmaCommentsByBlock: any | null };
 
 type PostsWithNavigation = (
-  { __typename?: 'Post', tableOfContents: any | null, reviewWinner: PostsWithNavigation_Post_reviewWinner_ReviewWinner | null, glossary: Array<PostsWithNavigation_Post_glossary_JargonTerm> }
-  & PostsPage
-  & PostSequenceNavigation
-  & PostPodcastEpisode
+  { __typename?: 'Post', myEditorAccess: string, contents: PostsWithNavigation_Post_contents_Revision | null, pageContent: PostsWithNavigation_Post_pageContent_PostPageContent | null }
+  & PostsWithNavigationBase
 );
 
 type PostSequenceNavigation_Post_sequence_Sequence = (
@@ -23258,7 +26058,7 @@ type PostsPage_Post_contents_Revision = (
 );
 
 type PostsPage = (
-  { __typename?: 'Post', version: string | null, sideComments: any | null, myEditorAccess: string, contents: PostsPage_Post_contents_Revision | null }
+  { __typename?: 'Post', version: string | null, myEditorAccess: string, contents: PostsPage_Post_contents_Revision | null }
   & PostsDetails
 );
 
@@ -23294,7 +26094,7 @@ type PostsEdit_Post_coauthors_User = (
 );
 
 type PostsEdit = (
-  { __typename?: 'Post', sideComments: any | null, myEditorAccess: string, version: string | null, coauthorUserIds: Array<string>, readTimeMinutesOverride: number | null, hideFromRecentDiscussions: boolean, hideFromPopularComments: boolean | null, tableOfContents: any | null, subforumTagId: string | null, socialPreviewImageId: string | null, generateDraftJargon: boolean | null, fmCrosspost: PostsEdit_Post_fmCrosspost_CrosspostOutput | null, moderationGuidelines: PostsEdit_Post_moderationGuidelines_Revision | null, customHighlight: PostsEdit_Post_customHighlight_Revision | null, socialPreview: PostsEdit_Post_socialPreview_SocialPreviewOutput | null, socialPreviewData: PostsEdit_Post_socialPreviewData_SocialPreviewType, user: PostsEdit_Post_user_User | null, usersSharedWith: Array<PostsEdit_Post_usersSharedWith_User> | null, coauthors: Array<PostsEdit_Post_coauthors_User> | null }
+  { __typename?: 'Post', myEditorAccess: string, version: string | null, coauthorUserIds: Array<string>, readTimeMinutesOverride: number | null, hideFromRecentDiscussions: boolean, hideFromPopularComments: boolean | null, subforumTagId: string | null, socialPreviewImageId: string | null, generateDraftJargon: boolean | null, fmCrosspost: PostsEdit_Post_fmCrosspost_CrosspostOutput | null, moderationGuidelines: PostsEdit_Post_moderationGuidelines_Revision | null, customHighlight: PostsEdit_Post_customHighlight_Revision | null, socialPreview: PostsEdit_Post_socialPreview_SocialPreviewOutput | null, socialPreviewData: PostsEdit_Post_socialPreviewData_SocialPreviewType, user: PostsEdit_Post_user_User | null, usersSharedWith: Array<PostsEdit_Post_usersSharedWith_User> | null, coauthors: Array<PostsEdit_Post_coauthors_User> | null }
   & PostsDetails
 );
 
@@ -23400,8 +26200,6 @@ type HighlightWithHash = { __typename?: 'Post', _id: string, contents: Highlight
 
 type PostWithDialogueMessage = { __typename?: 'Post', _id: string, dialogueMessageContents: string | null };
 
-type PostWithGeneratedSummary = { __typename?: 'Post', _id: string, languageModelSummary: string | null };
-
 type PostsBestOfList_Post_podcastEpisode_PodcastEpisode_podcast_Podcast = { __typename?: 'Podcast', _id: string, title: string, applePodcastLink: string | null, spotifyPodcastLink: string | null };
 
 type PostsBestOfList_Post_podcastEpisode_PodcastEpisode = { __typename?: 'PodcastEpisode', _id: string, title: string, episodeLink: string, externalEpisodeId: string, podcast: PostsBestOfList_Post_podcastEpisode_PodcastEpisode_podcast_Podcast };
@@ -23422,12 +26220,6 @@ type PostsRSSFeed = (
   { __typename?: 'Post', scoreExceeded2Date: string | null, scoreExceeded30Date: string | null, scoreExceeded45Date: string | null, scoreExceeded75Date: string | null, scoreExceeded125Date: string | null, scoreExceeded200Date: string | null, metaDate: string | null, contents: PostsRSSFeed_Post_contents_Revision | null }
   & PostsDetails
 );
-
-type PostsOriginalContents_Post_contents_Revision_originalContents_ContentType = { __typename?: 'ContentType', type: string, data: any };
-
-type PostsOriginalContents_Post_contents_Revision = { __typename?: 'Revision', _id: string, originalContents: PostsOriginalContents_Post_contents_Revision_originalContents_ContentType };
-
-type PostsOriginalContents = { __typename?: 'Post', _id: string, contents: PostsOriginalContents_Post_contents_Revision | null };
 
 type PostsHTML_Post_contents_Revision = (
   { __typename?: 'Revision' }
@@ -23453,6 +26245,38 @@ type SuggestAlignmentPost = (
 );
 
 type ChapterPostSlim = { __typename?: 'Post', _id: string, title: string, slug: string, isRead: boolean | null };
+
+type AiDigestEmailPost_Post_user_User = { __typename?: 'User', _id: string, displayName: string };
+
+type AiDigestEmailPost_Post_coauthors_User = { __typename?: 'User', _id: string, displayName: string };
+
+type AiDigestEmailPost_Post_socialPreviewData_SocialPreviewType = { __typename?: 'SocialPreviewType', imageUrl: string };
+
+type AiDigestEmailPost_Post_contents_Revision = { __typename?: 'Revision', plaintextDescription: string, wordCount: number };
+
+type AiDigestEmailPost = { __typename?: 'Post', _id: string, slug: string, title: string, postedAt: string, user: AiDigestEmailPost_Post_user_User | null, coauthors: Array<AiDigestEmailPost_Post_coauthors_User> | null, socialPreviewData: AiDigestEmailPost_Post_socialPreviewData_SocialPreviewType, contents: AiDigestEmailPost_Post_contents_Revision | null };
+
+type RejectionAppealsUserInfo = { __typename?: 'RejectionAppeal', _id: string, createdAt: string, postId: string | null, commentId: string | null, conversationId: string | null, status: RejectionAppealStatus | null };
+
+type RejectionAppealsModerationInfo_RejectionAppeal_post_Post = (
+  { __typename?: 'Post' }
+  & SunshinePostsList
+);
+
+type RejectionAppealsModerationInfo_RejectionAppeal_comment_Comment = (
+  { __typename?: 'Comment' }
+  & SunshineCommentsList
+);
+
+type RejectionAppealsModerationInfo_RejectionAppeal_conversation_Conversation = (
+  { __typename?: 'Conversation' }
+  & TeamInboxConversation
+);
+
+type RejectionAppealsModerationInfo = (
+  { __typename?: 'RejectionAppeal', explanation: string | null, reasonIds: Array<string> | null, post: RejectionAppealsModerationInfo_RejectionAppeal_post_Post | null, comment: RejectionAppealsModerationInfo_RejectionAppeal_comment_Comment | null, conversation: RejectionAppealsModerationInfo_RejectionAppeal_conversation_Conversation | null }
+  & RejectionAppealsUserInfo
+);
 
 type UnclaimedReportsList_Report_user_User = (
   { __typename?: 'User' }
@@ -23521,7 +26345,12 @@ type ReviewWinnerAnnouncement_ReviewWinner_post_Post = { __typename?: 'Post', _i
 
 type ReviewWinnerAnnouncement = { __typename?: 'ReviewWinner', _id: string, category: string, curatedOrder: number | null, reviewYear: number, reviewRanking: number, competitorCount: number | null, postId: string, post: ReviewWinnerAnnouncement_ReviewWinner_post_Post | null };
 
-type RevisionDisplay = { __typename?: 'Revision', _id: string, version: string, html: string | null, wordCount: number, htmlHighlight: string, plaintextDescription: string };
+type RevisionPreview = { __typename?: 'Revision', _id: string, version: string, wordCount: number, htmlHighlight: string, plaintextDescription: string };
+
+type RevisionDisplay = (
+  { __typename?: 'Revision', html: string | null }
+  & RevisionPreview
+);
 
 type RevisionHTML = { __typename?: 'Revision', _id: string, html: string | null };
 
@@ -24052,7 +26881,7 @@ type TagEditFragment_Tag_moderationGuidelines_Revision = (
 );
 
 type TagEditFragment = (
-  { __typename?: 'Tag', isPostType: boolean, parentTagId: string | null, subforumIntroPostId: string | null, tagFlagsIds: Array<string>, postsDefaultSortOrder: string | null, introSequenceId: string | null, canVoteOnRels: Array<TagRelVoteGroup> | null, removalResistant: boolean, authorOnly: boolean, autoTagModel: string | null, autoTagPrompt: string | null, parentTag: TagEditFragment_Tag_parentTag_Tag | null, description: TagEditFragment_Tag_description_Revision | null, subforumWelcomeText: TagEditFragment_Tag_subforumWelcomeText_Revision | null, moderationGuidelines: TagEditFragment_Tag_moderationGuidelines_Revision | null }
+  { __typename?: 'Tag', isPostType: boolean, parentTagId: string | null, subforumIntroPostId: string | null, tagFlagsIds: Array<string>, postsDefaultSortOrder: string | null, introSequenceId: string | null, canVoteOnRels: Array<TagRelVoteGroup> | null, removalResistant: boolean, authorOnly: boolean, parentTag: TagEditFragment_Tag_parentTag_Tag | null, description: TagEditFragment_Tag_description_Revision | null, subforumWelcomeText: TagEditFragment_Tag_subforumWelcomeText_Revision | null, moderationGuidelines: TagEditFragment_Tag_moderationGuidelines_Revision | null }
   & TagDetailsFragment
 );
 
@@ -24130,16 +26959,16 @@ type TypoSuggestionsDefaultFragment = { __typename?: 'TypoSuggestion', _id: stri
 
 type UserMostValuablePostInfo = { __typename?: 'UserMostValuablePost', _id: string, userId: string | null, postId: string | null, deleted: boolean | null };
 
-type UserRateLimitMutationFragment = { __typename?: 'UserRateLimit', _id: string, schemaVersion: number, createdAt: string, legacyData: any | null, userId: string, type: UserRateLimitType, intervalUnit: UserRateLimitIntervalUnit, intervalLength: number, actionsPerInterval: number, endedAt: string };
+type UserRateLimitMutationFragment = { __typename?: 'UserRateLimit', _id: string, schemaVersion: number, createdAt: string, legacyData: any | null, userId: string, type: UserRateLimitType, intervalUnit: UserRateLimitIntervalUnit, intervalLength: number, actionsPerInterval: number, endedAt: string | null };
 
 type UserRateLimitDisplay_UserRateLimit_user_User = (
   { __typename?: 'User' }
   & UsersMinimumInfo
 );
 
-type UserRateLimitDisplay = { __typename?: 'UserRateLimit', _id: string, userId: string, type: UserRateLimitType, actionsPerInterval: number, intervalUnit: UserRateLimitIntervalUnit, intervalLength: number, createdAt: string, endedAt: string, user: UserRateLimitDisplay_UserRateLimit_user_User | null };
+type UserRateLimitDisplay = { __typename?: 'UserRateLimit', _id: string, userId: string, type: UserRateLimitType, actionsPerInterval: number, intervalUnit: UserRateLimitIntervalUnit, intervalLength: number, createdAt: string, endedAt: string | null, liftAtAverageKarma: number | null, liftAverageKarmaCount: number | null, user: UserRateLimitDisplay_UserRateLimit_user_User | null };
 
-type UsersMinimumInfo = { __typename?: 'User', _id: string, slug: string, createdAt: string, username: string | null, displayName: string, profileImageId: string | null, karma: number, afKarma: number, deleted: boolean, isAdmin: boolean, htmlBio: string, postCount: number, commentCount: number, sequenceCount: number, afPostCount: number, afCommentCount: number, spamRiskScore: number, tagRevisionCount: number, reviewedByUserId: string | null };
+type UsersMinimumInfo = { __typename?: 'User', _id: string, slug: string, createdAt: string, username: string | null, displayName: string, profileImageId: string | null, karma: number, afKarma: number, deleted: boolean, isAdmin: boolean, htmlBio: string, postCount: number, commentCount: number, sequenceCount: number, afPostCount: number, afCommentCount: number, tagRevisionCount: number, reviewedByUserId: string | null };
 
 type UsersProfile_User_biography_Revision = (
   { __typename?: 'Revision' }
@@ -24152,7 +26981,7 @@ type UsersProfile_User_moderationGuidelines_Revision = (
 );
 
 type UsersProfile = (
-  { __typename?: 'User', fullName: string | null, previousDisplayName: string | null, oldSlugs: Array<string>, groups: Array<string> | null, organizerOfGroupIds: Array<string>, website: string | null, linkedinProfileURL: string | null, facebookProfileURL: string | null, blueskyProfileURL: string | null, twitterProfileURL: string | null, githubProfileURL: string | null, afSequenceCount: number, afSequenceDraftCount: number, sequenceDraftCount: number, moderationStyle: string | null, bannedUserIds: Array<string> | null, location: string | null, googleLocation: any | null, mapLocation: any | null, mapLocationSet: boolean | null, mapMarkerText: string | null, htmlMapMarkerText: string | null, mongoLocation: any | null, shortformFeedId: string | null, petrovPressedButtonDate: string | null, petrovOptOut: boolean, sortDraftsBy: string | null, email: string | null, emails: Array<any> | null, banned: string | null, noindex: boolean, paymentEmail: string | null, paymentInfo: string | null, postingDisabled: boolean | null, allCommentingDisabled: boolean | null, commentingOnOtherUsersDisabled: boolean | null, conversationsDisabled: boolean | null, pinnedPostIds: Array<string>, hideProfileTopPosts: boolean, voteReceivedCount: number | null, biography: UsersProfile_User_biography_Revision | null, moderationGuidelines: UsersProfile_User_moderationGuidelines_Revision | null }
+  { __typename?: 'User', coauthoredPostCount: number, fullName: string | null, previousDisplayName: string | null, oldSlugs: Array<string>, groups: Array<string> | null, organizerOfGroupIds: Array<string>, website: string | null, linkedinProfileURL: string | null, facebookProfileURL: string | null, blueskyProfileURL: string | null, twitterProfileURL: string | null, githubProfileURL: string | null, afSequenceCount: number, afSequenceDraftCount: number, sequenceDraftCount: number, moderationStyle: string | null, bannedUserIds: Array<string> | null, location: string | null, googleLocation: any | null, mapLocation: any | null, mapLocationSet: boolean | null, mapMarkerText: string | null, htmlMapMarkerText: string | null, mongoLocation: any | null, shortformFeedId: string | null, petrovPressedButtonDate: string | null, petrovOptOut: boolean, sortDraftsBy: string | null, email: string | null, emails: Array<any> | null, banned: string | null, deleteContent: boolean | null, noindex: boolean, paymentEmail: string | null, paymentInfo: string | null, postingDisabled: boolean | null, allCommentingDisabled: boolean | null, commentingOnOtherUsersDisabled: boolean | null, conversationsDisabled: boolean | null, pinnedPostIds: Array<string>, hideProfileTopPosts: boolean, voteReceivedCount: number | null, biography: UsersProfile_User_biography_Revision | null, moderationGuidelines: UsersProfile_User_moderationGuidelines_Revision | null }
   & UsersMinimumInfo
 );
 
@@ -24166,7 +26995,7 @@ type UsersCurrent_User_expandedFrontpageSections_ExpandedFrontpageSectionsSettin
 type UsersCurrent_User_hiddenPostsMetadata_PostMetadataOutput = { __typename?: 'PostMetadataOutput', postId: string };
 
 type UsersCurrent = (
-  { __typename?: 'User', oldSlugs: Array<string>, groups: Array<string> | null, organizerOfGroupIds: Array<string>, moderationStyle: string | null, bannedUserIds: Array<string> | null, location: string | null, googleLocation: any | null, mapLocation: any | null, mapLocationSet: boolean | null, mapMarkerText: string | null, mongoLocation: any | null, shortformFeedId: string | null, sortDraftsBy: string | null, email: string | null, emails: Array<any> | null, banned: string | null, paymentEmail: string | null, paymentInfo: string | null, postingDisabled: boolean | null, allCommentingDisabled: boolean | null, commentingOnOtherUsersDisabled: boolean | null, conversationsDisabled: boolean | null, usernameUnset: boolean | null, taggingDashboardCollapsed: boolean | null, beta: boolean | null, acceptedTos: boolean | null, pageUrl: string | null, isReviewed: boolean | null, nullifyVotes: boolean | null, hideIntercom: boolean, hideNavigationSidebar: boolean | null, hideCommunitySection: boolean, hasContinueReading: boolean | null, currentFrontpageFilter: string | null, frontpageSelectedTab: string | null, frontpageFilterSettings: any | null, hideFrontpageFilterSettingsDesktop: boolean | null, allPostsTimeframe: string | null, allPostsSorting: string | null, allPostsFilter: string | null, allPostsShowLowKarma: boolean | null, allPostsIncludeEvents: boolean | null, allPostsOpenSettings: boolean | null, draftsListSorting: string | null, draftsListShowArchived: boolean | null, draftsListShowShared: boolean | null, lastNotificationsCheck: string | null, bannedPersonalUserIds: Array<string> | null, noKibitz: boolean | null, showHideKarmaOption: boolean | null, markDownPostEditor: boolean, hideElicitPredictions: boolean | null, hideAFNonMemberInitialWarning: boolean | null, commentSorting: string | null, htmlMapMarkerText: string | null, nearbyEventsNotifications: boolean, nearbyEventsNotificationsLocation: any | null, nearbyEventsNotificationsRadius: number | null, nearbyPeopleNotificationThreshold: number | null, hideFrontpageMap: boolean | null, emailSubscribedToCurated: boolean | null, unsubscribeFromAll: boolean | null, whenConfirmationEmailSent: string | null, hideSubscribePoke: boolean | null, hideMeetupsPoke: boolean | null, hideHomeRHS: boolean | null, noCollapseCommentsFrontpage: boolean, noCollapseCommentsPosts: boolean, noSingleLineComments: boolean, showCommunityInRecentDiscussion: boolean, karmaChangeNotifierSettings: any | null, karmaChangeLastOpened: string | null, viewUnreviewedComments: boolean | null, recommendationSettings: any | null, theme: any | null, hasAnyBookmarks: boolean | null, auto_subscribe_to_my_posts: boolean, auto_subscribe_to_my_comments: boolean, autoSubscribeAsOrganizer: boolean, noExpandUnreadCommentsReview: boolean, hideFrontpageBookAd: boolean | null, abTestKey: string | null, abTestOverrides: any | null, reactPaletteStyle: ReactPaletteStyle | null, petrovPressedButtonDate: string | null, petrovLaunchCodeDate: string | null, petrovOptOut: boolean, lastUsedTimezone: string | null, acknowledgedNewUserGuidelines: boolean | null, notificationSubforumUnread: any | null, notificationRepliesToMyComments: any | null, subforumPreferredLayout: SubforumPreferredLayout | null, hideFrontpageBook2020Ad: boolean | null, showDialoguesList: boolean | null, showMyDialogues: boolean | null, showMatches: boolean | null, showRecommendedPartners: boolean | null, hideActiveDialogueUsers: boolean | null, hideSunshineSidebar: boolean | null, postGlossariesPinned: boolean | null, generateJargonForDrafts: boolean | null, generateJargonForPublishedPosts: boolean | null, claudeLinkedAt: string | null, moderationGuidelines: UsersCurrent_User_moderationGuidelines_Revision | null, expandedFrontpageSections: UsersCurrent_User_expandedFrontpageSections_ExpandedFrontpageSectionsSettingsOutput | null, hiddenPostsMetadata: Array<UsersCurrent_User_hiddenPostsMetadata_PostMetadataOutput> | null }
+  { __typename?: 'User', oldSlugs: Array<string>, groups: Array<string> | null, organizerOfGroupIds: Array<string>, moderationStyle: string | null, bannedUserIds: Array<string> | null, location: string | null, googleLocation: any | null, mapLocation: any | null, mapLocationSet: boolean | null, mapMarkerText: string | null, mongoLocation: any | null, shortformFeedId: string | null, sortDraftsBy: string | null, email: string | null, emails: Array<any> | null, banned: string | null, deleteContent: boolean | null, paymentEmail: string | null, paymentInfo: string | null, postingDisabled: boolean | null, allCommentingDisabled: boolean | null, commentingOnOtherUsersDisabled: boolean | null, conversationsDisabled: boolean | null, usernameUnset: boolean | null, taggingDashboardCollapsed: boolean | null, beta: boolean | null, acceptedTos: boolean | null, pageUrl: string | null, isReviewed: boolean | null, nullifyVotes: boolean | null, hideIntercom: boolean, hailboxOptIn: boolean | null, hideNavigationSidebar: boolean | null, hideCommunitySection: boolean, hasContinueReading: boolean | null, currentFrontpageFilter: string | null, frontpageSelectedTab: string | null, frontpageFilterSettings: any | null, ultraFeedSettings: any | null, hideFrontpageFilterSettingsDesktop: boolean | null, allPostsTimeframe: string | null, allPostsSorting: string | null, allPostsFilter: string | null, allPostsShowLowKarma: boolean | null, allPostsIncludeEvents: boolean | null, allPostsOpenSettings: boolean | null, draftsListSorting: string | null, draftsListShowArchived: boolean | null, draftsListShowShared: boolean | null, lastNotificationsCheck: string | null, hideCommentNotificationFilterSuggestion: boolean | null, bannedPersonalUserIds: Array<string> | null, noKibitz: boolean | null, showHideKarmaOption: boolean | null, markDownPostEditor: boolean, hideElicitPredictions: boolean | null, hideAFNonMemberInitialWarning: boolean | null, commentSorting: string | null, htmlMapMarkerText: string | null, nearbyEventsNotifications: boolean, nearbyEventsNotificationsLocation: any | null, nearbyEventsNotificationsRadius: number | null, nearbyPeopleNotificationThreshold: number | null, hideFrontpageMap: boolean | null, emailSubscribedToCurated: boolean | null, emailSubscribedToAiDigest: boolean | null, unsubscribeFromAll: boolean | null, whenConfirmationEmailSent: string | null, hideSubscribePoke: boolean | null, hideMeetupsPoke: boolean | null, hideHomeRHS: boolean | null, noCollapseCommentsFrontpage: boolean, noCollapseCommentsPosts: boolean, noSingleLineComments: boolean, justifiedText: boolean, showCommunityInRecentDiscussion: boolean, karmaChangeNotifierSettings: any | null, karmaChangeLastOpened: string | null, viewUnreviewedComments: boolean | null, recommendationSettings: any | null, theme: any | null, hasAnyBookmarks: boolean | null, auto_subscribe_to_my_posts: boolean, auto_subscribe_to_my_comments: boolean, autoSubscribeAsOrganizer: boolean, noExpandUnreadCommentsReview: boolean, hideFrontpageBookAd: boolean | null, abTestKey: string | null, abTestOverrides: any | null, reactPaletteStyle: ReactPaletteStyle | null, petrovPressedButtonDate: string | null, petrovLaunchCodeDate: string | null, petrovOptOut: boolean, lastUsedTimezone: string | null, acknowledgedNewUserGuidelines: boolean | null, notificationSubforumUnread: any | null, notificationRepliesToMyComments: any | null, subforumPreferredLayout: SubforumPreferredLayout | null, hideFrontpageBook2020Ad: boolean | null, showDialoguesList: boolean | null, showMyDialogues: boolean | null, showMatches: boolean | null, showRecommendedPartners: boolean | null, hideActiveDialogueUsers: boolean | null, hideSunshineSidebar: boolean | null, postGlossariesPinned: boolean | null, generateJargonForDrafts: boolean | null, generateJargonForPublishedPosts: boolean | null, claudeLinkedAt: string | null, moderationGuidelines: UsersCurrent_User_moderationGuidelines_Revision | null, expandedFrontpageSections: UsersCurrent_User_expandedFrontpageSections_ExpandedFrontpageSectionsSettingsOutput | null, hiddenPostsMetadata: Array<UsersCurrent_User_hiddenPostsMetadata_PostMetadataOutput> | null }
   & UsersMinimumInfo
 );
 
@@ -24174,15 +27003,15 @@ type UsersCurrentCommentRateLimit = { __typename?: 'User', _id: string, rateLimi
 
 type UsersCurrentPostRateLimit = { __typename?: 'User', _id: string, rateLimitNextAbleToPost: any | null };
 
-type UserKarmaChanges_User_karmaChanges_KarmaChanges_posts_PostKarmaChange_addedReacts_ReactionChange = { __typename?: 'ReactionChange', reactionType: string, userId: string | null };
+type UserKarmaChanges_User_karmaChanges_KarmaChanges_posts_PostKarmaChange_addedReacts_ReactionChange = { __typename?: 'ReactionChange', reactionType: string, userId: string | null, quote: string | null };
 
 type UserKarmaChanges_User_karmaChanges_KarmaChanges_posts_PostKarmaChange = { __typename?: 'PostKarmaChange', _id: string, scoreChange: number, postId: string, title: string | null, slug: string, collectionName: string, addedReacts: Array<UserKarmaChanges_User_karmaChanges_KarmaChanges_posts_PostKarmaChange_addedReacts_ReactionChange> | null };
 
-type UserKarmaChanges_User_karmaChanges_KarmaChanges_comments_CommentKarmaChange_addedReacts_ReactionChange = { __typename?: 'ReactionChange', reactionType: string, userId: string | null };
+type UserKarmaChanges_User_karmaChanges_KarmaChanges_comments_CommentKarmaChange_addedReacts_ReactionChange = { __typename?: 'ReactionChange', reactionType: string, userId: string | null, quote: string | null };
 
 type UserKarmaChanges_User_karmaChanges_KarmaChanges_comments_CommentKarmaChange = { __typename?: 'CommentKarmaChange', _id: string, scoreChange: number, commentId: string | null, description: string | null, postId: string | null, postTitle: string | null, postSlug: string | null, tagSlug: string | null, tagName: string | null, tagCommentType: TagCommentType | null, collectionName: string, addedReacts: Array<UserKarmaChanges_User_karmaChanges_KarmaChanges_comments_CommentKarmaChange_addedReacts_ReactionChange> | null };
 
-type UserKarmaChanges_User_karmaChanges_KarmaChanges_tagRevisions_RevisionsKarmaChange_addedReacts_ReactionChange = { __typename?: 'ReactionChange', reactionType: string, userId: string | null };
+type UserKarmaChanges_User_karmaChanges_KarmaChanges_tagRevisions_RevisionsKarmaChange_addedReacts_ReactionChange = { __typename?: 'ReactionChange', reactionType: string, userId: string | null, quote: string | null };
 
 type UserKarmaChanges_User_karmaChanges_KarmaChanges_tagRevisions_RevisionsKarmaChange = { __typename?: 'RevisionsKarmaChange', _id: string, scoreChange: number, tagId: string | null, tagSlug: string | null, tagName: string | null, collectionName: string, addedReacts: Array<UserKarmaChanges_User_karmaChanges_KarmaChanges_tagRevisions_RevisionsKarmaChange_addedReacts_ReactionChange> | null };
 
@@ -24197,22 +27026,26 @@ type SunshineUsersList_User_moderatorActions_ModeratorAction = (
   & ModeratorActionDisplay
 );
 
-type SunshineUsersList_User_associatedClientIds_ClientId = { __typename?: 'ClientId', clientId: string | null, firstSeenReferrer: string | null, firstSeenLandingPage: string | null, userIds: Array<string> | null };
-
 type SunshineUsersList_User_userRateLimits_UserRateLimit = (
   { __typename?: 'UserRateLimit' }
   & UserRateLimitDisplay
 );
 
 type SunshineUsersList = (
-  { __typename?: 'User', karma: number, htmlBio: string, website: string | null, createdAt: string, email: string | null, emails: Array<any> | null, commentCount: number, maxCommentCount: number, postCount: number, maxPostCount: number, shortformFeedId: string | null, voteCount: number | null, smallUpvoteCount: number | null, bigUpvoteCount: number | null, smallDownvoteCount: number | null, bigDownvoteCount: number | null, banned: string | null, reviewedByUserId: string | null, reviewedAt: string | null, signUpReCaptchaRating: number | null, mapLocation: any | null, needsReview: boolean | null, sunshineNotes: string | null, sunshineFlagged: boolean | null, postingDisabled: boolean | null, allCommentingDisabled: boolean | null, commentingOnOtherUsersDisabled: boolean | null, conversationsDisabled: boolean | null, votingDisabled: boolean, snoozedUntilContentCount: number | null, nullifyVotes: boolean | null, deleteContent: boolean | null, usersContactedBeforeReview: Array<string> | null, altAccountsDetected: boolean | null, voteReceivedCount: number | null, smallUpvoteReceivedCount: number | null, bigUpvoteReceivedCount: number | null, smallDownvoteReceivedCount: number | null, bigDownvoteReceivedCount: number | null, recentKarmaInfo: any | null, lastNotificationsCheck: string | null, lastRemovedFromReviewQueueAt: string | null, rejectedContentCount: number | null, mailgunValidation: SunshineUsersList_User_mailgunValidation_MailgunValidationResult | null, moderatorActions: Array<SunshineUsersList_User_moderatorActions_ModeratorAction> | null, associatedClientIds: Array<SunshineUsersList_User_associatedClientIds_ClientId> | null, userRateLimits: Array<SunshineUsersList_User_userRateLimits_UserRateLimit> | null }
+  { __typename?: 'User', karma: number, htmlBio: string, website: string | null, createdAt: string, email: string | null, emails: Array<any> | null, commentCount: number, maxCommentCount: number, postCount: number, maxPostCount: number, shortformFeedId: string | null, voteCount: number | null, smallUpvoteCount: number | null, bigUpvoteCount: number | null, smallDownvoteCount: number | null, bigDownvoteCount: number | null, banned: string | null, reviewedByUserId: string | null, reviewedAt: string | null, signUpReCaptchaRating: number | null, mapLocation: any | null, mapMarkerText: string | null, htmlMapMarkerText: string | null, needsReview: boolean | null, sunshineNotes: string | null, sunshineFlagged: boolean | null, postingDisabled: boolean | null, allCommentingDisabled: boolean | null, commentingOnOtherUsersDisabled: boolean | null, conversationsDisabled: boolean | null, votingDisabled: boolean, snoozedUntilContentCount: number | null, nullifyVotes: boolean | null, deleteContent: boolean | null, reviewGroup: ReviewGroup | null, pendingPostCount: number | null, pendingCommentCount: number | null, oldestPendingContentAt: string | null, usersContactedBeforeReview: Array<string> | null, voteReceivedCount: number | null, smallUpvoteReceivedCount: number | null, bigUpvoteReceivedCount: number | null, smallDownvoteReceivedCount: number | null, bigDownvoteReceivedCount: number | null, recentKarmaInfo: any | null, lastNotificationsCheck: string | null, lastRemovedFromReviewQueueAt: string | null, rejectedContentCount: number | null, mailgunValidation: SunshineUsersList_User_mailgunValidation_MailgunValidationResult | null, moderatorActions: Array<SunshineUsersList_User_moderatorActions_ModeratorAction> | null, userRateLimits: Array<SunshineUsersList_User_userRateLimits_UserRateLimit> | null }
   & UsersMinimumInfo
 );
 
+type UserAltAccountsFragment_User_associatedClientIds_ClientId = { __typename?: 'ClientId', clientId: string | null, firstSeenReferrer: string | null, firstSeenLandingPage: string | null, userIds: Array<string> | null };
+
 type UserAltAccountsFragment = (
-  { __typename?: 'User', IPs: Array<string> | null }
+  { __typename?: 'User', IPs: Array<string> | null, associatedClientIds: Array<UserAltAccountsFragment_User_associatedClientIds_ClientId> | null }
   & SunshineUsersList
 );
+
+type UserClientIdsInfo_User_associatedClientIds_ClientId = { __typename?: 'ClientId', clientId: string | null, firstSeenReferrer: string | null, firstSeenLandingPage: string | null, userIds: Array<string> | null };
+
+type UserClientIdsInfo = { __typename?: 'User', _id: string, slug: string, altAccountsDetected: boolean | null, associatedClientIds: Array<UserClientIdsInfo_User_associatedClientIds_ClientId> | null };
 
 type UsersMapEntry_User_mapLocationLatLng_LatLng = { __typename?: 'LatLng', lat: number, lng: number };
 
@@ -24229,7 +27062,7 @@ type UsersEdit_User_moderationGuidelines_Revision = (
 );
 
 type UsersEdit = (
-  { __typename?: 'User', markDownPostEditor: boolean, hideElicitPredictions: boolean | null, hideAFNonMemberInitialWarning: boolean | null, hideIntercom: boolean, commentSorting: string | null, currentFrontpageFilter: string | null, noCollapseCommentsPosts: boolean, noCollapseCommentsFrontpage: boolean, noSingleLineComments: boolean, hideCommunitySection: boolean, showCommunityInRecentDiscussion: boolean, beta: boolean | null, theme: any | null, email: string | null, whenConfirmationEmailSent: string | null, emailSubscribedToCurated: boolean | null, unsubscribeFromAll: boolean | null, moderatorAssistance: boolean | null, collapseModerationGuidelines: boolean | null, bannedUserIds: Array<string> | null, bannedPersonalUserIds: Array<string> | null, noKibitz: boolean | null, showHideKarmaOption: boolean | null, nullifyVotes: boolean | null, deleteContent: boolean | null, banned: string | null, username: string | null, displayName: string, fullName: string | null, mongoLocation: any | null, googleLocation: any | null, location: string | null, mapLocation: any | null, hideFromPeopleDirectory: boolean, allowDatadogSessionReplay: boolean, reviewedByUserId: string | null, reviewForAlignmentForumUserId: string | null, groups: Array<string> | null, afApplicationText: string | null, afSubmittedApplication: boolean | null, karmaChangeLastOpened: string | null, karmaChangeNotifierSettings: any | null, notificationShortformContent: any | null, notificationCommentsOnSubscribedPost: any | null, notificationRepliesToMyComments: any | null, notificationRepliesToSubscribedComments: any | null, notificationSubscribedUserPost: any | null, notificationSubscribedUserComment: any | null, notificationSubscribedTagPost: any | null, notificationSubscribedSequencePost: any | null, notificationPostsInGroups: any | null, notificationPrivateMessage: any | null, notificationSharedWithMe: any | null, notificationAlignmentSubmissionApproved: any | null, notificationEventInRadius: any | null, notificationRSVPs: any | null, notificationCommentsOnDraft: any | null, notificationPostsNominatedReview: any | null, notificationGroupAdministration: any | null, notificationSubforumUnread: any | null, notificationNewMention: any | null, notificationTypoSuggestions: any | null, notificationNewDialogueChecks: any | null, notificationYourTurnMatchForm: any | null, notificationDialogueMessages: any | null, notificationPublishedDialogueMessages: any | null, hideFrontpageMap: boolean | null, hideTaggingProgressBar: boolean | null, hideFrontpageBookAd: boolean | null, hideFrontpageBook2020Ad: boolean | null, deleted: boolean, permanentDeletionRequestedAt: string | null, twitterProfileURLAdmin: string | null, biography: UsersEdit_User_biography_Revision | null, moderationGuidelines: UsersEdit_User_moderationGuidelines_Revision | null }
+  { __typename?: 'User', markDownPostEditor: boolean, hideElicitPredictions: boolean | null, hideAFNonMemberInitialWarning: boolean | null, hideIntercom: boolean, hailboxOptIn: boolean | null, commentSorting: string | null, currentFrontpageFilter: string | null, noCollapseCommentsPosts: boolean, noCollapseCommentsFrontpage: boolean, noSingleLineComments: boolean, justifiedText: boolean, hideCommunitySection: boolean, showCommunityInRecentDiscussion: boolean, beta: boolean | null, theme: any | null, narrationVoiceId: string | null, narrationNamePronunciation: string | null, email: string | null, whenConfirmationEmailSent: string | null, emailSubscribedToCurated: boolean | null, emailSubscribedToAiDigest: boolean | null, unsubscribeFromAll: boolean | null, moderatorAssistance: boolean | null, collapseModerationGuidelines: boolean | null, bannedUserIds: Array<string> | null, bannedPersonalUserIds: Array<string> | null, noKibitz: boolean | null, showHideKarmaOption: boolean | null, nullifyVotes: boolean | null, deleteContent: boolean | null, banned: string | null, associatedOAuthServices: Array<string> | null, username: string | null, displayName: string, fullName: string | null, mongoLocation: any | null, googleLocation: any | null, location: string | null, mapLocation: any | null, hideFromPeopleDirectory: boolean, reviewedByUserId: string | null, reviewForAlignmentForumUserId: string | null, groups: Array<string> | null, afApplicationText: string | null, afSubmittedApplication: boolean | null, karmaChangeLastOpened: string | null, karmaChangeNotifierSettings: any | null, notificationShortformContent: any | null, notificationCommentsOnSubscribedPost: any | null, notificationRepliesToMyComments: any | null, commentNotificationFilter: string | null, notificationRepliesToSubscribedComments: any | null, notificationSubscribedUserPost: any | null, notificationSubscribedUserComment: any | null, notificationSubscribedTagPost: any | null, notificationSubscribedSequencePost: any | null, notificationPostsInGroups: any | null, notificationPrivateMessage: any | null, notificationSharedWithMe: any | null, notificationAlignmentSubmissionApproved: any | null, notificationEventInRadius: any | null, notificationRSVPs: any | null, notificationCommentsOnDraft: any | null, notificationPostsNominatedReview: any | null, notificationGroupAdministration: any | null, notificationSubforumUnread: any | null, notificationNewMention: any | null, notificationTypoSuggestions: any | null, notificationNewDialogueChecks: any | null, notificationYourTurnMatchForm: any | null, notificationDialogueMessages: any | null, notificationPublishedDialogueMessages: any | null, hideFrontpageMap: boolean | null, hideTaggingProgressBar: boolean | null, hideFrontpageBookAd: boolean | null, hideFrontpageBook2020Ad: boolean | null, deleted: boolean, permanentDeletionRequestedAt: string | null, twitterProfileURLAdmin: string | null, biography: UsersEdit_User_biography_Revision | null, moderationGuidelines: UsersEdit_User_moderationGuidelines_Revision | null }
   & UsersProfile
   & UsersCurrent
 );
@@ -24255,6 +27088,11 @@ type UsersCrosspostInfo = { __typename?: 'User', _id: string, username: string |
 
 type SuggestAlignmentUser = (
   { __typename?: 'User', afKarma: number, afPostCount: number, afCommentCount: number, reviewForAlignmentForumUserId: string | null, groups: Array<string> | null, afApplicationText: string | null, afSubmittedApplication: boolean | null }
+  & UsersMinimumInfo
+);
+
+type UsersMergeSearchResult = (
+  { __typename?: 'User', email: string | null, emails: Array<any> | null, associatedOAuthServices: Array<string> | null }
   & UsersMinimumInfo
 );
 
@@ -24430,6 +27268,40 @@ type multiCommentsForAutocompleteWithParentsQueryQueryVariables = Exact<{
 
 
 type multiCommentsForAutocompleteWithParentsQueryQuery = multiCommentsForAutocompleteWithParentsQueryQuery_Query;
+
+type AiDigestEmailPostsQuery_posts_MultiPostOutput_results_Post = (
+  { __typename?: 'Post' }
+  & AiDigestEmailPost
+);
+
+type AiDigestEmailPostsQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<AiDigestEmailPostsQuery_posts_MultiPostOutput_results_Post> };
+
+type AiDigestEmailPostsQuery_Query = { __typename?: 'Query', posts: AiDigestEmailPostsQuery_posts_MultiPostOutput | null };
+
+
+type AiDigestEmailPostsQueryVariables = Exact<{
+  postIds: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+}>;
+
+
+type AiDigestEmailPostsQuery = AiDigestEmailPostsQuery_Query;
+
+type AiDigestEmailCommentsQuery_comments_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & AiDigestEmailComment
+);
+
+type AiDigestEmailCommentsQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<AiDigestEmailCommentsQuery_comments_MultiCommentOutput_results_Comment> };
+
+type AiDigestEmailCommentsQuery_Query = { __typename?: 'Query', comments: AiDigestEmailCommentsQuery_comments_MultiCommentOutput | null };
+
+
+type AiDigestEmailCommentsQueryVariables = Exact<{
+  commentIds: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+}>;
+
+
+type AiDigestEmailCommentsQuery = AiDigestEmailCommentsQuery_Query;
 
 type EmailComment2Query_comment_SingleCommentOutput_result_Comment = (
   { __typename?: 'Comment' }
@@ -24616,7 +27488,7 @@ type PostMetadataQuery_post_SinglePostOutput_result_Post_user_User = { __typenam
 
 type PostMetadataQuery_post_SinglePostOutput_result_Post_coauthors_User = { __typename?: 'User', _id: string, displayName: string };
 
-type PostMetadataQuery_post_SinglePostOutput_result_Post = { __typename?: 'Post', _id: string, title: string, slug: string, isEvent: boolean, groupId: string | null, canonicalSource: string | null, coauthorUserIds: Array<string>, shortform: boolean, eventImageId: string | null, noIndex: boolean, rejected: boolean, baseScore: number, createdAt: string | null, socialPreviewData: PostMetadataQuery_post_SinglePostOutput_result_Post_socialPreviewData_SocialPreviewType, customHighlight: PostMetadataQuery_post_SinglePostOutput_result_Post_customHighlight_Revision | null, contents: PostMetadataQuery_post_SinglePostOutput_result_Post_contents_Revision | null, user: PostMetadataQuery_post_SinglePostOutput_result_Post_user_User | null, coauthors: Array<PostMetadataQuery_post_SinglePostOutput_result_Post_coauthors_User> | null };
+type PostMetadataQuery_post_SinglePostOutput_result_Post = { __typename?: 'Post', _id: string, title: string, slug: string, isEvent: boolean, groupId: string | null, canonicalSource: string | null, coauthorUserIds: Array<string>, shortform: boolean, noIndex: boolean, rejected: boolean, baseScore: number, createdAt: string | null, socialPreviewData: PostMetadataQuery_post_SinglePostOutput_result_Post_socialPreviewData_SocialPreviewType, customHighlight: PostMetadataQuery_post_SinglePostOutput_result_Post_customHighlight_Revision | null, contents: PostMetadataQuery_post_SinglePostOutput_result_Post_contents_Revision | null, user: PostMetadataQuery_post_SinglePostOutput_result_Post_user_User | null, coauthors: Array<PostMetadataQuery_post_SinglePostOutput_result_Post_coauthors_User> | null };
 
 type PostMetadataQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostMetadataQuery_post_SinglePostOutput_result_Post | null };
 
@@ -24650,7 +27522,7 @@ type CommentPermalinkMetadataQuery_comment_SingleCommentOutput_result_Comment_us
 
 type CommentPermalinkMetadataQuery_comment_SingleCommentOutput_result_Comment_contents_Revision = { __typename?: 'Revision', plaintextMainText: string };
 
-type CommentPermalinkMetadataQuery_comment_SingleCommentOutput_result_Comment = { __typename?: 'Comment', _id: string, deleted: boolean, user: CommentPermalinkMetadataQuery_comment_SingleCommentOutput_result_Comment_user_User | null, contents: CommentPermalinkMetadataQuery_comment_SingleCommentOutput_result_Comment_contents_Revision | null };
+type CommentPermalinkMetadataQuery_comment_SingleCommentOutput_result_Comment = { __typename?: 'Comment', _id: string, postId: string | null, deleted: boolean, user: CommentPermalinkMetadataQuery_comment_SingleCommentOutput_result_Comment_user_User | null, contents: CommentPermalinkMetadataQuery_comment_SingleCommentOutput_result_Comment_contents_Revision | null };
 
 type CommentPermalinkMetadataQuery_comment_SingleCommentOutput = { __typename?: 'SingleCommentOutput', result: CommentPermalinkMetadataQuery_comment_SingleCommentOutput_result_Comment | null };
 
@@ -24790,6 +27662,19 @@ type postsWithMarkdownForCoverImageQueryVariables = Exact<{
 
 
 type postsWithMarkdownForCoverImageQuery = postsWithMarkdownForCoverImageQuery_Query;
+
+type DisplaySpotlightQueryQuery_currentSpotlight_Spotlight = (
+  { __typename?: 'Spotlight' }
+  & SpotlightDisplay
+);
+
+type DisplaySpotlightQueryQuery_Query = { __typename?: 'Query', currentSpotlight: DisplaySpotlightQueryQuery_currentSpotlight_Spotlight | null };
+
+
+type DisplaySpotlightQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type DisplaySpotlightQueryQuery = DisplaySpotlightQueryQuery_Query;
 
 type CommentsForEmbeddingsQuery_comments_MultiCommentOutput_results_Comment_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
 

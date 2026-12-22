@@ -1,8 +1,8 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { AnalyticsContext } from "../../../lib/analyticsEvents";
 import { MAX_COLUMN_WIDTH } from './constants';
-import { isLW, isLWorAF } from '../../../lib/instanceSettings';
 import { getVotingSystemByName } from '../../../lib/voting/getVotingSystem';
 import { isFriendlyUI } from '../../../themes/forumTheme';
 import classNames from 'classnames';
@@ -18,6 +18,7 @@ import { postBottomSecondaryVotingComponents } from '@/lib/voting/votingSystemCo
 import type { VotingSystemName } from '@/lib/voting/votingSystemNames';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("PostsPagePostFooter", (theme: ThemeType) => ({
   footerSection: {
@@ -61,7 +62,7 @@ const styles = defineStyles("PostsPagePostFooter", (theme: ThemeType) => ({
   bottomNavigation: {
     width: 640,
     margin: 'auto',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width:'100%',
       maxWidth: MAX_COLUMN_WIDTH
     }
@@ -73,7 +74,7 @@ const styles = defineStyles("PostsPagePostFooter", (theme: ThemeType) => ({
   footerTagList: {
     marginTop: 16,
     marginBottom: 66,
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: 'none',
     }
   }
@@ -83,6 +84,7 @@ const PostsPagePostFooter = ({post, sequenceId}: {
   post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
   sequenceId: string|null,
 }) => {
+  const { isLW } = useForumType();
   const classes = useStyles(styles);
   const votingSystemName = (post.votingSystem || "default") as VotingSystemName;
   const votingSystem = getVotingSystemByName(votingSystemName);
@@ -90,7 +92,7 @@ const PostsPagePostFooter = ({post, sequenceId}: {
   const PostBottomSecondaryVotingComponent = postBottomSecondaryVotingComponents[votingSystemName]?.() ?? null;
 
   return <>
-    {isLWorAF() && !post.shortform && !post.isEvent &&
+    {!post.shortform && !post.isEvent &&
       <SuspenseWrapper name="FooterTagList">
         <AnalyticsContext pageSectionContext="tagFooter">
           <div className={classes.footerTagList}>
@@ -99,10 +101,10 @@ const PostsPagePostFooter = ({post, sequenceId}: {
         </AnalyticsContext>
       </SuspenseWrapper>
     }
-    {!post.shortform && isLW() &&
+    {!post.shortform && isLW &&
       <>
         <div className={classes.footerSection}>
-          <div className={classNames(classes.voteBottom, isLWorAF() && classes.lwVote)}>
+          <div className={classNames(classes.voteBottom, classes.lwVote)}>
             <AnalyticsContext pageSectionContext="lowerVoteButton">
               <PostsVote post={post} useHorizontalLayout={isFriendlyUI()} isFooter />
             </AnalyticsContext>

@@ -1,6 +1,6 @@
 // Define source type arrays for runtime iteration
 
-export const feedTypes = ["following", "ultraFeed", "userContent", "bookmarksFeed"] as const;
+export const feedTypes = ["following", "ultraFeed", "debug", "userContent", "bookmarksFeed"] as const;
 export type FeedType = typeof feedTypes[number];
 
 export interface PostScoreBreakdownTerms extends Record<string, number> {
@@ -23,12 +23,20 @@ export interface ThreadScoreBreakdownTerms extends Record<string, number> {
 export interface PostScoreBreakdown {
   total: number;
   terms: PostScoreBreakdownTerms;
+  timeDecayKarmaDetails?: {
+    karma: number;
+    timeDecayMultiplier: number;
+  };
   typeMultiplier: number;
 }
 
 export interface ThreadScoreBreakdown {
   total: number;
   terms: ThreadScoreBreakdownTerms;
+  timeDecayKarmaDetails?: {
+    karma: number;
+    timeDecayMultiplier: number;
+  };
   repetitionPenaltyMultiplier: number;
   typeMultiplier: number;
 }
@@ -133,6 +141,7 @@ export interface FeedCommentFromDb {
   fromSubscribedUser?: boolean;
   isRead?: boolean;
   reviewingForReview: string | null;
+  postTagFilterMultiplier: number;
 }
 
 export interface PreDisplayFeedComment {
@@ -173,10 +182,10 @@ export type FeedItem = FeedCommentsThread | FeedSpotlight | FeedFullPost;
 
 export interface FeedCommentsThreadResolverType {
   _id: string;
-  comments: DbComment[];
+  comments: Partial<DbComment>[];
   commentMetaInfos: {[commentId: string]: FeedCommentMetaInfo};
   postSources?: FeedItemSourceType[];
-  post?: DbPost | null;
+  post?: Partial<DbPost> | null;
   postMetaInfo?: FeedPostMetaInfo;
 }
 
@@ -188,15 +197,15 @@ export interface FeedPostResolverType {
 
 export interface FeedSpotlightResolverType {
   _id: string;
-  spotlight: DbSpotlight;
-  post?: DbPost;
+  spotlight: Partial<DbSpotlight>;
+  post?: Partial<DbPost>;
   spotlightMetaInfo: FeedSpotlightMetaInfo;
   rankingMetadata?: RankedItemMetadata;
 }
 
 export interface FeedSubscriptionSuggestionsResolverType {
   _id: string;
-  suggestedUsers: DbUser[];
+  suggestedUsers: Partial<DbUser>[];
 }
 
 export interface FeedMarkerResolverType {

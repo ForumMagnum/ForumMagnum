@@ -54,6 +54,15 @@ export const graphqlUserQueryTypeDefs = gql`
     list
   }
 
+  enum ReviewGroup {
+    newContent
+    highContext
+    maybeSpam
+    automod
+    snoozeExpired
+    unknown
+  }
+
   input UserSelectorUniqueInput {
     _id: String
     documentId: String
@@ -86,7 +95,6 @@ export const graphqlUserQueryTypeDefs = gql`
     LWTrustLevel1List: EmptyViewInput
     LWUsersAdmin: EmptyViewInput
     usersWithBannedUsers: EmptyViewInput
-    sunshineNewUsers: EmptyViewInput
     recentlyActive: EmptyViewInput
     allUsers: EmptyViewInput
     usersMapLocations: EmptyViewInput

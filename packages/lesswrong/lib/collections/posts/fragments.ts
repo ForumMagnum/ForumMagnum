@@ -178,6 +178,14 @@ export const PostPodcastEpisode = gql(`
   }
 `);
 
+export const PostNarrationRecording = gql(`
+  fragment PostNarrationRecording on Post {
+    narrationRecording {
+      ...NarrationRecordingFragment
+    }
+  }
+`);
+
 export const PostsListWithVotes = gql(`
   fragment PostsListWithVotes on Post {
     ...PostsList
@@ -261,6 +269,7 @@ export const PostsAuthors = gql(`
       # Author moderation info
       moderationStyle
       bannedUserIds
+      bannedPersonalUserIds
       moderatorAssistance
       groups
       banned
@@ -313,11 +322,7 @@ export const PostsList = gql(`
     ...PostsListBase
     deletedDraft
     contents {
-      _id
-      htmlHighlight
-      plaintextDescription
-      wordCount
-      version
+      ...RevisionPreview
     }
     isBookmarked
     fmCrosspost {
@@ -350,6 +355,27 @@ export const SunshineCurationPostsList = gql(`
     ...PostsList
     curationNotices {
       ...CurationNoticesFragment
+    }
+  }
+`)
+
+export const SunshineCurationPostsListItem = gql(`
+  fragment SunshineCurationPostsListItem on Post {
+    _id
+    title
+    postedAt
+    baseScore
+    suggestForCuratedUsernames
+    user {
+      _id
+      displayName
+    }
+    curationNotices {
+      _id
+      user {
+        _id
+        displayName
+      }
     }
   }
 `)
@@ -499,20 +525,17 @@ export const PostsRevision = gql(`
   }
 `)
 
-export const PostsWithNavigationAndRevision = gql(`
-  fragment PostsWithNavigationAndRevision on Post {
-    ...PostsRevision
+export const PostsWithNavigationBase = gql(`
+  fragment PostsWithNavigationBase on Post {
+    ...PostsDetails
     ...PostSequenceNavigation
-    customHighlight {
-      ...RevisionDisplay
-    }
-    
-    tableOfContentsRevision(version: $version)
+    version
     reviewWinner {
       ...ReviewWinnerAll
     }
     
     ...PostPodcastEpisode
+    ...PostNarrationRecording
 
     glossary {
       ...JargonTermsPost
@@ -520,20 +543,37 @@ export const PostsWithNavigationAndRevision = gql(`
   }
 `)
 
+export const PostsWithNavigationAndRevision = gql(`
+  fragment PostsWithNavigationAndRevision on Post {
+    ...PostsWithNavigationBase
+    contents(version: $version) {
+      ...RevisionPreview
+    }
+    pageContent(version: $version) {
+      html
+      sections
+    }
+    revisions {
+      ...RevisionMetadata
+    }
+    customHighlight {
+      ...RevisionDisplay
+    }
+  }
+`)
+
 export const PostsWithNavigation = gql(`
   fragment PostsWithNavigation on Post {
-    ...PostsPage
-    ...PostSequenceNavigation
-    
-    tableOfContents
-    reviewWinner {
-      ...ReviewWinnerAll
+    ...PostsWithNavigationBase
+    myEditorAccess
+    contents {
+      ...RevisionPreview
     }
-
-    ...PostPodcastEpisode
-
-    glossary {
-      ...JargonTermsPost
+    pageContent {
+      html
+      sections
+      commentsByBlock
+      highKarmaCommentsByBlock
     }
   }
 `)
@@ -567,7 +607,6 @@ export const PostsPage = gql(`
     contents {
       ...RevisionDisplay
     }
-    sideComments
     myEditorAccess
   }
 `)
@@ -575,7 +614,6 @@ export const PostsPage = gql(`
 export const PostsEdit = gql(`
   fragment PostsEdit on Post {
     ...PostsDetails
-    sideComments
     myEditorAccess
     version
     coauthorUserIds
@@ -593,7 +631,6 @@ export const PostsEdit = gql(`
     customHighlight {
       ...RevisionEdit
     }
-    tableOfContents
     subforumTagId
     socialPreviewImageId
     socialPreview {
@@ -775,13 +812,6 @@ export const PostWithDialogueMessage = gql(`
   }
 `)
 
-export const PostWithGeneratedSummary = gql(`
-  fragment PostWithGeneratedSummary on Post {
-    _id
-    languageModelSummary
-  }
-`)
-
 export const PostsBestOfList = gql(`
   fragment PostsBestOfList on Post {
     ...PostsListWithVotes
@@ -819,19 +849,6 @@ export const PostsRSSFeed = gql(`
     scoreExceeded125Date
     scoreExceeded200Date
     metaDate
-  }
-`)
-
-export const PostsOriginalContents = gql(`
-  fragment PostsOriginalContents on Post {
-    _id
-    contents {
-      _id
-      originalContents {
-        type
-        data
-      }
-    }
   }
 `)
 
@@ -878,3 +895,27 @@ export const ChapterPostSlim = gql(`
     isRead
   }
 `)
+
+export const AiDigestEmailPost = gql(`
+fragment AiDigestEmailPost on Post {
+  _id
+  slug
+  title
+  postedAt
+  user {
+    _id
+    displayName
+  }
+  coauthors {
+    _id
+    displayName
+  }
+  socialPreviewData {
+    imageUrl
+  }
+  contents {
+    plaintextDescription
+    wordCount
+  }
+}
+`);

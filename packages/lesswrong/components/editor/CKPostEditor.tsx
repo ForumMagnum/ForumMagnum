@@ -1,8 +1,9 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { useRef, useState, useEffect, useContext, useCallback } from 'react'
 import { ckEditorBundleVersion, getCkPostEditor } from '../../lib/wrapCkEditor';
 import { getCKEditorDocumentId, generateTokenRequest} from '../../lib/ckEditorUtils'
 import { CollaborativeEditingAccessLevel, accessLevelCan } from '../../lib/collections/posts/collabEditingPermissions';
-import { ckEditorUploadUrlSetting, ckEditorWebsocketUrlSetting, ckEditorUploadUrlOverrideSetting, ckEditorWebsocketUrlOverrideSetting, isEAForum, isLWorAF } from '@/lib/instanceSettings';
+import { ckEditorUploadUrlSetting, ckEditorWebsocketUrlSetting, ckEditorUploadUrlOverrideSetting, ckEditorWebsocketUrlOverrideSetting } from '@/lib/instanceSettings';
 import EditorTopBar, { CollaborationMode } from './EditorTopBar';
 import { useSubscribedLocation } from '../../lib/routeUtil';
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
@@ -15,11 +16,9 @@ import { filterNonnull } from '../../lib/utils/typeGuardUtils';
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { gql } from "@/lib/generated/gql-codegen";
-import type { Command, Editor } from '@ckeditor/ckeditor5-core';
-import type { ModelNode as Node, ModelRootElement as RootElement, ModelWriter as Writer, ModelElement as CKElement, ModelSelection as Selection, ModelDocumentFragment as DocumentFragment } from '@ckeditor/ckeditor5-engine';
+import type { Command, Editor, ModelNode as Node, ModelRootElement as RootElement, ModelWriter as Writer, ModelElement as CKElement, ModelSelection as Selection, ModelDocumentFragment as DocumentFragment } from 'ckeditor5';
 import { EditorContext } from '../posts/EditorContext';
-import { isFriendlyUI } from '../../themes/forumTheme';
-import { cloudinaryConfig } from '../../lib/editor/cloudinaryConfig'
+import { getCloudinaryConfig } from '../../lib/editor/cloudinaryConfig'
 import CKEditor from '../../lib/vendor/ckeditor5-react/ckeditor';
 import { useSyncCkEditorPlaceholder } from '../hooks/useSyncCkEditorPlaceholder';
 import type { ConditionalVisibilityPluginConfiguration  } from './conditionalVisibilityBlock/conditionalVisibility';
@@ -38,9 +37,10 @@ import { useEditorCommands } from './EditorCommandsContext';
 import { CkEditorShortcut, augmentEditor } from './editorAugmentations';
 import { useCommandPalette } from '../hooks/useCommandPalette';
 import { makeEditorConfig } from './editorConfigs';
+import { CkEditorLoadError } from './CkEditorLoadError';
 
 // If any custom commands' execute methods change their signatures, we need to update this declaration
-declare module '@ckeditor/ckeditor5-core' {
+declare module 'ckeditor5' {
   interface CommandsMap {
     getLLMFeedback: Command & {
       execute: ({ userPrompt, afterLlmRequestCallback }: { userPrompt: string, afterLlmRequestCallback: () => Promise<void> }) => { abort: () => void, request: Promise<void> };
@@ -338,7 +338,7 @@ export type ConnectedUserInfo = {
 const readOnlyPermissionsLock = Symbol("ckEditorReadOnlyPermissions");
 const readOnlyLlmFeedbackLoadingLock = Symbol("ckEditorReadOnlyLlmFeedbackLoading");
 
-const getPostEditorToolbarConfig = () => ({
+const postEditorToolbarConfig = {
   blockToolbar: {
     items: [
       'imageUpload',
@@ -346,10 +346,9 @@ const getPostEditorToolbarConfig = () => ({
       'horizontalLine',
       'mathDisplay',
       'mediaEmbed',
-      ...(isEAForum() ? ['ctaButtonToolbarItem', 'pollToolbarItem'] : ['collapsibleSectionButton']),
-      //...(isLWorAF() ? ['conditionallyVisibleSectionButton'] : []),
+      'collapsibleSectionButton',
       'footnote',
-      ...(isLWorAF() ? ['insertClaimButton'] : []),
+      'insertClaimButton',
     ],
     
     /* At some point the default icon for the block toolbar changed from a
@@ -377,13 +376,12 @@ const getPostEditorToolbarConfig = () => ({
       'math',
       // We don't have the collapsible sections plugin in the selected-text toolbar yet,
       // because the behavior of creating a collapsible section is non-obvious and we want to fix it first
-      ...(isEAForum() ? ['ctaButtonToolbarItem', 'pollToolbarItem'] : []),
       'footnote',
-      ...(isLWorAF() ? ['insertClaimButton'] : []),
+      'insertClaimButton',
     ],
     shouldNotGroupWhenFull: true,
   },
-});
+};
 
 
 /**
@@ -393,7 +391,6 @@ const CKPostEditor = ({
   data,
   collectionName,
   fieldName,
-  onSave,
   onChange,
   onFocus,
   documentId,
@@ -408,7 +405,6 @@ const CKPostEditor = ({
   data?: any,
   collectionName: CollectionNameString,
   fieldName: string,
-  onSave?: any,
   onChange?: any,
   onFocus?: (event: AnyBecauseTodo, editor: AnyBecauseTodo) => void,
   documentId?: string,
@@ -423,6 +419,7 @@ const CKPostEditor = ({
   placeholder?: string,
   document?: any,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(ckEditorPluginStyles);
   const currentUser = useCurrentUser();
   const { flash } = useMessages();
@@ -452,10 +449,11 @@ const CKPostEditor = ({
   const { setGetLlmFeedbackCommand, setCancelLlmFeedbackCommand, llmFeedbackCommandLoadingSourceId, setLlmFeedbackCommandLoadingSourceId } = useEditorCommands();
 
   // Get the linkSharingKey, if it exists
-  const { query : { key } } = useSubscribedLocation();
+  const key = useSubscribedLocation(({ query }) => query.key);
   
     // To make sure that the refs are populated we have to do two rendering passes
   const [layoutReady, setLayoutReady] = useState(false)
+  const [loadError, setLoadError] = useState<Error | null>(null);
   useEffect(() => {
     setLayoutReady(true)
   }, [])
@@ -464,9 +462,8 @@ const CKPostEditor = ({
   const sidebarRef = useRef<HTMLDivElement>(null)
   const hiddenPresenceListRef = useRef<HTMLDivElement>(null)
 
-  const webSocketUrl = ckEditorWebsocketUrlOverrideSetting.get() || ckEditorWebsocketUrlSetting.get();
+  const webSocketUrl = ckEditorWebsocketUrlOverrideSetting.get(forumType) || ckEditorWebsocketUrlSetting.get(forumType);
   const ckEditorCloudConfigured = !!webSocketUrl;
-  const initData = typeof(data) === "string" ? data : ""
 
   const [sendNewDialogueMessageNotification] = useMutation(gql(`
     mutation sendNewDialogueMessageNotification($postId: String!, $dialogueHtml: String!) {
@@ -554,15 +551,10 @@ const CKPostEditor = ({
   // added to the EditorConfig type via augmentations, but we don't get those
   // augmentations because we're only importing those in the CkEditor bundle.
   const editorConfig = makeEditorConfig({
-    ...getPostEditorToolbarConfig(),
-    autosave: {
-      save (editor: any) {
-        return onSave && onSave(editor.getData())
-      }
-    },
+    ...postEditorToolbarConfig,
     cloudServices: ckEditorCloudConfigured ? {
       tokenUrl: generateTokenRequest(collectionName, fieldName, documentId, key),
-      uploadUrl: ckEditorUploadUrlOverrideSetting.get() || ckEditorUploadUrlSetting.get(),
+      uploadUrl: ckEditorUploadUrlOverrideSetting.get(forumType) || ckEditorUploadUrlSetting.get(forumType),
       webSocketUrl: webSocketUrl,
       documentId: getCKEditorDocumentId(documentId),
       bundleVersion: ckEditorBundleVersion,
@@ -580,12 +572,13 @@ const CKPostEditor = ({
     presenceList: {
       container: hiddenPresenceListRef.current
     },
-    initialData: initData,
-    placeholder: actualPlaceholder,
-    mention: mentionPluginConfiguration(portalContext),
+    root: {
+      placeholder: actualPlaceholder,
+    },
+    mention: mentionPluginConfiguration(portalContext, forumType),
     dialogues: dialogueConfiguration,
     conditionalVisibility: conditionalVisibilityPluginConfiguration,
-    ...cloudinaryConfig,
+    ...getCloudinaryConfig(forumType),
     claims: claimsConfig(portalContext, openDialog),
   });
 
@@ -682,8 +675,17 @@ const CKPostEditor = ({
     <div className={classes.hidden} ref={hiddenPresenceListRef}/>
     <div ref={sidebarRef} className={classes.sidebar}/>
 
-    {layoutReady && <CKEditor
+    {loadError && <CkEditorLoadError error={loadError} />}
+
+    {layoutReady && !loadError && <CKEditor
       ref={editorRef}
+      onError={(error, { phase }) => {
+        // eslint-disable-next-line no-console
+        console.error(error);
+        if (phase === 'initialization') {
+          setLoadError(error);
+        }
+      }}
       onChange={onChange}
       onFocus={onFocus}
       editor={getCkPostEditor(!!isCollaborative)}

@@ -17,6 +17,9 @@ import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import Loading from '../vulcan-core/Loading';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import AnimatedExpansion from '../common/AnimatedExpansion';
+import classNames from 'classnames';
+import { breakpoints } from '@/lib/breakpoints';
 
 export const POSTED_AT_WIDTH = 38
 
@@ -68,7 +71,7 @@ const styles = defineStyles('SingleLineTagUpdates', (theme: ThemeType) => ({
       fontWeight: 300,
       fontSize: "1rem",
       color: theme.palette.text.slightlyIntense2,
-      [theme.breakpoints.down('xs')]: {
+      [breakpoints.down('xs')]: {
         width: "auto",
       }
     }
@@ -91,14 +94,14 @@ const styles = defineStyles('SingleLineTagUpdates', (theme: ThemeType) => ({
     overflow: "hidden",
     textOverflow: "ellipsis",
     textAlign: "right",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: 160
     },
   },
   tagRevision: {},
 }));
 
-const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users, changeMetrics, documentDeletions, lastRevisedAt}: {
+const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users, changeMetrics, documentDeletions, lastRevisedAt, collapsedClassName}: {
   tag: TagHistoryFragment,
   revisionIds: string[],
   commentCount?: number,
@@ -107,12 +110,13 @@ const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users
   changeMetrics: ChangeMetrics,
   documentDeletions?: DocumentDeletion[] | null,
   lastRevisedAt?: Date
+  collapsedClassName?: string,
 }) => {
   const classes = useStyles(styles);
   const [expanded,setExpanded] = useState(false);
   documentDeletions ??= [];
 
-  return <div className={classes.root} >
+  const content = <div className={classNames(classes.root, !expanded && collapsedClassName)}>
     <div className={classes.metadata} onClick={_ev => setExpanded(!expanded)}>
 
       <div className={classes.title} >
@@ -201,9 +205,9 @@ const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users
         )}
       </SuspenseWrapper>}
     </div>}
-  </div>
+  </div>;
+
+  return <AnimatedExpansion expanded={expanded}>{content}</AnimatedExpansion>;
 }
 
 export default SingleLineTagUpdates
-
-

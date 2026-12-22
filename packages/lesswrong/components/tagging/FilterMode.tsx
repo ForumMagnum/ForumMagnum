@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { useState } from 'react';
 import { FilterMode as FilterModeType, isCustomFilterMode, getStandardFilterModes } from '../../lib/filterSettings';
 import classNames from 'classnames';
@@ -20,6 +21,7 @@ import TagPreview from "./TagPreview";
 import ContentStyles from "../common/ContentStyles";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const TagPreviewFragmentQuery = gql(`
   query FilterMode($documentId: String) {
@@ -41,7 +43,7 @@ export const filteringStyles = (theme: ThemeType) => ({
   width: 500,
   marginBottom: 0,
   ...theme.typography.commentStyle,
-  [theme.breakpoints.down('xs')]: {
+  [breakpoints.down('xs')]: {
     width: "calc(100% - 32px)",
   }
 })
@@ -52,7 +54,11 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     paddingLeft: 10,
     paddingRight: 10,
     backgroundColor: theme.palette.panelBackground.default,
-    border: theme.palette.tag.border,
+    ...(theme.dark && {
+      backgroundColor: theme.palette.tab.inactive.bannerAdBackground,
+      backdropFilter: theme.palette.filters.bannerAdBlurMedium,
+    }),
+    border: `1px solid light-dark(${theme.palette.grey[200]},${theme.palette.greyAlpha(0.07)})`,
     borderRadius: 3,
     ...theme.typography.commentStyle,
     display: "inline-block",
@@ -62,7 +68,6 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     color: theme.palette.primary.main,
     boxShadow: theme.palette.boxShadow.default,
     maxWidth: 180,
-    whiteSpace: "nowrap",
   },
   description: {
     marginTop: 20
@@ -72,9 +77,14 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     alignItems: 'center',
     justifyContent: 'center',
     fontWeight: theme.typography.body1.fontWeight,
+  },
+  tagName: {
     overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   filterScore: {
+    whiteSpace: 'nowrap',
     color: theme.palette.primary.main,
     lineHeight: '8px',
     marginLeft: 7,
@@ -140,12 +150,12 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     paddingBottom: 4
   },
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none",
     },
   },
   hideOnDesktop: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none",
     },
   },
@@ -160,6 +170,7 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
   onRemove?: () => void,
   description?: React.ReactNode
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const { hover, anchorEl, eventHandlers } = useHover({
     eventProps: {tagId, label, mode},
@@ -175,9 +186,9 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
 
   const standardFilterModes = getStandardFilterModes();
 
-  if (mode === "TagDefault" && defaultVisibilityTags.get().find(t => t.tagId === tagId)) {
+  if (mode === "TagDefault" && defaultVisibilityTags.get(forumType).find(t => t.tagId === tagId)) {
     // We just found it, it's guaranteed to be in the defaultVisibilityTags list
-    mode = defaultVisibilityTags.get().find(t => t.tagId === tagId)!.filterMode
+    mode = defaultVisibilityTags.get(forumType).find(t => t.tagId === tagId)!.filterMode
   }
   
   const reducedName = 'Reduced'
@@ -187,7 +198,7 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
 
   const tagLabel =
     <span className={classes.tagLabel}>
-      {label}
+      <span className={classes.tagName}>{label}</span>
       {filterMode !== '' &&
         <span className={classes.filterScore}>
           {filterModeLabel}
@@ -237,7 +248,7 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
   const tagPreviewPostCount = forumSelect({
     LessWrong: 0,
     default: 3
-  });
+  }, forumType);
 
   // Show a `+` in front of the custom "other" input if there's a custom additive value (rather than multiplicative)
   const showPlusSign = typeof otherValue === 'number' && otherValue >= 1;

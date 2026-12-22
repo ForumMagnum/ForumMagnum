@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import FormatDate from '@/components/common/FormatDate';
 import { htmlToTextDefault } from '@/lib/htmlToText';
 import LLMScoreBadge from './LLMScoreBadge';
+import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
 
 const styles = defineStyles('ModerationPostItem', (theme: ThemeType) => ({
   root: {
@@ -19,6 +20,15 @@ const styles = defineStyles('ModerationPostItem', (theme: ThemeType) => ({
     ...theme.typography.commentStyle,
     overflow: 'hidden',
     minWidth: 0,
+    '@container classifiedQueue (width > 0px)': {
+      padding: '8px 12px',
+      '&$focused': { paddingLeft: 9 },
+      '& $displayName': { width: '19cqw', minWidth: 0, maxWidth: 90, marginRight: 6 },
+      '& $karma': { minWidth: 24, marginRight: 6 },
+      '& $postedAt': { width: 28, marginRight: 6, whiteSpace: 'nowrap' },
+      '& $contentInfo': { marginRight: 6 },
+      '& .LLMScoreBadge-badge': { fontVariantNumeric: 'tabular-nums' },
+    },
   },
   focused: {
     borderLeft: `3px solid ${theme.palette.primary.main}`,
@@ -127,6 +137,7 @@ const ModerationPostItem = ({
           </div>
         )}
       </div>
+      <ConcurrentModeratorChangeIndicator documentId={post._id} variant="badge" />
       <LLMScoreBadge
         documentId={post._id}
         automatedContentEvaluations={post.automatedContentEvaluations}

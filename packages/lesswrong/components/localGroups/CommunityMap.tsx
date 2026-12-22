@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { userGetDisplayName, userGetProfileUrl } from '../../lib/collections/users/helpers';
 import { useLocation } from '../../lib/routeUtil';
@@ -17,6 +18,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const UsersMapEntryMultiQuery = gql(`
   query multiUserCommunityMapQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -59,7 +61,7 @@ const styles = defineStyles("CommunityMap", (theme: ThemeType) => ({
     height: 440,
     // We give this a negative margin to make sure that the map is flush with the top
     marginTop: -50,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 0,
       marginLeft: -8
     },
@@ -94,7 +96,7 @@ const styles = defineStyles("CommunityMap", (theme: ThemeType) => ({
     right: 10,
     display: "flex",
     flexDirection: "column",
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       top: 24
     }
   },
@@ -249,6 +251,7 @@ const PersonalMapLocationMarkersInner = ({users, handleClick, handleClose, openW
   handleClose: (userId: string) => void,
   openWindows: any,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(personalMapMarkerStyles);
   const mapLocations = filterNonnull(users.map(user => {
     const location = user.mapLocationLatLng
@@ -284,7 +287,7 @@ const PersonalMapLocationMarkersInner = ({users, handleClick, handleClose, openW
             lat={lat}
             lng={lng}
             link={userGetProfileUrl(user)}
-            title={` [User] ${userGetDisplayName(user)} `}
+            title={` [User] ${userGetDisplayName(user, forumType)} `}
             onClose={() => handleClose(user._id)}
           >
             <div dangerouslySetInnerHTML={htmlBody} />

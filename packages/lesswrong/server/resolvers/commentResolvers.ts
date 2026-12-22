@@ -4,7 +4,6 @@ import { accessFilterMultiple, accessFilterSingle } from '../../lib/utils/schema
 import CommentsRepo from '../repos/CommentsRepo';
 import { createPaginatedResolver } from './paginatedResolver';
 import { filterNonnull } from '../../lib/utils/typeGuardUtils';
-import { isLWorAF } from '../../lib/instanceSettings';
 import gql from 'graphql-tag';
 import { updateComment } from '../collections/comments/mutations';
 import { getEmbeddingsFromApi } from '../voyage/client';
@@ -27,8 +26,8 @@ const { Query: popularCommentsQuery, typeDefs: popularCommentsTypeDefs } = creat
     context: ResolverContext,
     limit: number,
   ): Promise<DbComment[]> => {
-    const recencyFactor = isLWorAF() ? 175_000 : 250_000;
-    return context.repos.comments.getPopularComments({limit, recencyFactor});
+    const recencyFactor = 175_000;
+    return context.repos.comments.getPopularComments({limit, recencyFactor, forumType: context.forumType});
   },
   cacheMaxAgeMs: 300000, // 5 mins
 });
@@ -43,7 +42,7 @@ export const graphqlMutations = {
     const post = comment.postId ? await context.Posts.findOne(comment.postId) : null;
     const tag = comment.tagId ? await context.Tags.findOne(comment.tagId) : null;
     
-    if (currentUser && userCanModerateComment(currentUser, post, tag, comment))
+    if (currentUser && userCanModerateComment(currentUser, post, tag, comment).canModerate)
     {
       let set: Record<string,any> = {deleted: deleted}
       if (deleted) {

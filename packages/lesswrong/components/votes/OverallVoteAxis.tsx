@@ -1,8 +1,8 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
 import moment from '../../lib/moment-timezone';
 import { useCurrentUser } from '../common/withUser';
-import { isAF } from '../../lib/instanceSettings';
 import { useVoteButtonsDisabled } from './useVoteButtonsDisabled';
 import type { VotingProps } from './votingProps';
 import OverallVoteButton from './OverallVoteButton';
@@ -10,6 +10,8 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import UsersName from "../users/UsersName";
 import LWTooltip from "../common/LWTooltip";
+import { useMatchSSR } from "../common/DeferRender";
+import { largeVoteArrowSize } from "./constants";
 
 const styles = defineStyles('OverallVoteAxis', theme => ({
   overallSection: {
@@ -58,6 +60,9 @@ const styles = defineStyles('OverallVoteAxis', theme => ({
   lwTooltip: {
     transform: "translateY(-3px)",
   },
+  pendingButtons: {
+    paddingInline: largeVoteArrowSize,
+  },
   verticalArrows: {
     "& .LWTooltip-root": {},
     "& $voteScore": {
@@ -91,8 +96,10 @@ const OverallVoteAxis = ({
   voteScoreClassName?: string,
   secondaryScoreClassName?: string,
 }) => {
+  const { isAF } = useForumType();
   const classes = useStyles(styles);
   const collectionName = voteProps.collectionName;
+  const deferButtons = useMatchSSR() && collectionName === "Comments" && verticalArrows && largeArrows;
   const extendedScore = voteProps.document?.extendedScore
   const voteCount = extendedScore && ("approvalVoteCount" in extendedScore)
     ? extendedScore.approvalVoteCount
@@ -147,7 +154,7 @@ const OverallVoteAxis = ({
 
   return <TooltipIfDisabled>
     <span className={classes.vote}>
-      {!!af && !isAF() && !hideAfScore &&
+      {!!af && !isAF && !hideAfScore &&
         <LWTooltip
           placement={tooltipPlacement}
           popperClassName={classes.tooltip}
@@ -164,7 +171,7 @@ const OverallVoteAxis = ({
           </span>
         </LWTooltip>
       }
-      {!af && isAF() &&
+      {!af && isAF &&
         <LWTooltip
           title="LessWrong Karma"
           placement={tooltipPlacement}
@@ -176,12 +183,13 @@ const OverallVoteAxis = ({
           </span>
         </LWTooltip>
       }
-      {(!isAF() || !!af) &&
+      {(!isAF || !!af) &&
         <span className={classNames(classes.overallSection, className, {
           [classes.overallSectionBox]: showBox,
           [classes.verticalArrows]: verticalArrows,
+          [classes.pendingButtons]: deferButtons,
         })}>
-          <TooltipIfEnabled
+          {!deferButtons && <TooltipIfEnabled
             title={<div><b>Overall Karma: Downvote</b><br />{getKarmaQuestion()}<br /><em>For strong downvote, click-and-hold<br />(Click twice on mobile)</em></div>}
             placement={tooltipPlacement}
           >
@@ -196,7 +204,7 @@ const OverallVoteAxis = ({
               collectionName={voteProps.collectionName}
               vote={voteProps.vote}
             />
-          </TooltipIfEnabled>
+          </TooltipIfEnabled>}
           <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement}>
             {hideKarma
               ? <span>{' '}</span>
@@ -205,7 +213,7 @@ const OverallVoteAxis = ({
                 </span>
             }
           </TooltipIfEnabled>
-          <TooltipIfEnabled
+          {!deferButtons && <TooltipIfEnabled
             title={<div><b>Overall Karma: Upvote</b><br />{getKarmaQuestion()}<br /><em>For strong upvote, click-and-hold<br />(Click twice on mobile)</em></div>}
             placement={tooltipPlacement}
           >
@@ -220,7 +228,7 @@ const OverallVoteAxis = ({
               collectionName={voteProps.collectionName}
               vote={voteProps.vote}
             />
-          </TooltipIfEnabled>
+          </TooltipIfEnabled>}
         </span>
       }
     </span>

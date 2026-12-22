@@ -6,11 +6,13 @@ import ForumIcon from "../common/ForumIcon";
 import { isE2E } from '@/lib/executionEnvironment';
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
+import { bottomClearOfNarrationPlayer } from '../narration/narrationPlayerLayout';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("LanguageModelLauncherButton", (theme: ThemeType) => ({
   root: {
     position: "fixed",
-    bottom: 20,
+    bottom: bottomClearOfNarrationPlayer(20),
     right: 80,
     zIndex: theme.zIndexes.languageModelChatButton,
     display: "flex",
@@ -26,7 +28,7 @@ const styles = defineStyles("LanguageModelLauncherButton", (theme: ThemeType) =>
     "&:hover": {
       boxShadow: `0 6px 8px ${theme.palette.greyAlpha(0.2)}`
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     },
     ...(theme.palette.intercom ? {

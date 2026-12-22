@@ -1,3 +1,5 @@
+import { filterNonnull } from '@/lib/utils/typeGuardUtils';
+import { invalidatePostPageCache } from '@/server/postPageCache/invalidatePostPageCache';
 import { userCanCreateAndEditJargonTerms } from "@/lib/betas";
 import schema from "@/lib/collections/jargonTerms/newSchema";
 import { userIsPostCoauthor } from "@/lib/collections/posts/helpers";
@@ -5,11 +7,11 @@ import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { userIsAdmin, userOwns } from "@/lib/vulcan-users/permissions";
 import { updateCountOfReferencesOnOtherCollectionsAfterCreate, updateCountOfReferencesOnOtherCollectionsAfterUpdate } from "@/server/callbacks/countOfReferenceCallbacks";
 import { sanitizeJargonTerm } from "@/server/callbacks/jargonTermCallbacks";
-import { createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, updateRevisionsDocumentIds } from "@/server/editor/make_editable_callbacks";
+import { getIdForNewDocument, createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, runInitialRevisionCallbacks } from "@/server/editor/make_editable_callbacks";
 import { logFieldChanges } from "@/server/fieldChanges";
 import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { makeGqlCreateMutation, makeGqlUpdateMutation } from "@/server/vulcan-lib/apollo-server/helpers";
-import { getLegacyCreateCallbackProps, getLegacyUpdateCallbackProps, insertAndReturnCreateAfterProps, runFieldOnCreateCallbacks, runFieldOnUpdateCallbacks, updateAndReturnDocument, assignUserIdToData } from "@/server/vulcan-lib/mutators";
+import { getLegacyCreateCallbackProps, getLegacyUpdateCallbackProps, insertAndReturnCreateAfterProps, runFieldOnCreateCallbacks, runFieldOnUpdateCallbacks, updateAndReturnDocument } from "@/server/vulcan-lib/mutators";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import gql from "graphql-tag";
 import cloneDeep from "lodash/cloneDeep";
@@ -26,7 +28,7 @@ function postCanHaveJargonTerms(post: DbPost) {
 async function userCanCreateJargonTermForPost(user: DbUser | null, jargonTerm: DbJargonTerm | CreateJargonTermDataInput | null, context: ResolverContext) {
   const { Posts } = context;
 
-  if (!jargonTerm || !userCanCreateAndEditJargonTerms(user)) {
+  if (!jargonTerm || !userCanCreateAndEditJargonTerms(user, context.forumType)) {
     return false;
   }
 
@@ -48,6 +50,7 @@ function editCheck(user: DbUser | null, jargonTerm: DbJargonTerm | null, context
 
 export async function createJargonTerm({ data }: CreateJargonTermInput, context: ResolverContext) {
   const { currentUser } = context;
+  const documentId = getIdForNewDocument(data);
 
   const callbackProps = await getLegacyCreateCallbackProps('JargonTerms', {
     context,
@@ -62,14 +65,16 @@ export async function createJargonTerm({ data }: CreateJargonTermInput, context:
   data = sanitizeJargonTerm(data);
 
   data = await createInitialRevisionsForEditableFields({
+    documentId,
     doc: data,
     props: callbackProps,
   });
 
-  const afterCreateProperties = await insertAndReturnCreateAfterProps(data, 'JargonTerms', callbackProps);
+  const dataWithId = { ...data, _id: documentId };
+  const afterCreateProperties = await insertAndReturnCreateAfterProps(dataWithId, 'JargonTerms', callbackProps);
   let documentWithId = afterCreateProperties.document;
 
-  documentWithId = await updateRevisionsDocumentIds({
+  documentWithId = await runInitialRevisionCallbacks({
     newDoc: documentWithId,
     props: afterCreateProperties,
   });
@@ -86,6 +91,8 @@ export async function createJargonTerm({ data }: CreateJargonTermInput, context:
     newDoc: documentWithId,
     props: asyncProperties,
   });
+
+  await invalidatePostPageCache(documentWithId.postId);
 
   return documentWithId;
 }
@@ -128,6 +135,8 @@ export async function updateJargonTerm({ selector, data }: UpdateJargonTermInput
   });
 
   backgroundTask(logFieldChanges({ currentUser, collection: JargonTerms, oldDocument, data: origData }));
+
+  await invalidatePostPageCache(filterNonnull([updatedDocument.postId, oldDocument.postId]));
 
   return updatedDocument;
 }

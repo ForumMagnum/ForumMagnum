@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import React from 'react';
 import { useHover } from '../common/withHover';
@@ -6,7 +7,7 @@ import withErrorBoundary from '../common/withErrorBoundary';
 import { commentGetKarma } from '../../lib/collections/comments/helpers'
 import { isMobile } from '../../lib/utils/isMobile'
 import { CommentTreeOptions } from './commentTree';
-import CoreTagIcon, { getCoreTagIconMap } from '../tagging/CoreTagIcon';
+import CoreTagIcon, { coreTagIconMap } from '../tagging/CoreTagIcon';
 import { metaNoticeStyles } from "./CommentsItem/metaNoticeStyles";
 import FormatDate from "../common/FormatDate";
 import ShowParentComment from "./ShowParentComment";
@@ -59,9 +60,6 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
     position: "relative",
     top: 5,
   },
-  shortformIcon: {
-    marginTop: 4,
-  },
   tagIcon: {
     display: 'flex',
     flexDirection: 'column',
@@ -88,13 +86,23 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
     paddingRight: 8,
     paddingLeft: 8
   },
+  llmText: {
+    fontFamily: '"cronos-pro", serif',
+  },
   truncatedHighlight: {
     padding: SINGLE_LINE_PADDING_TOP,
     display: "inline",
     flexGrow: 1,
     overflow: "hidden",
     textOverflow: "ellipsis",
-    
+    // Safari shows a native tooltip with the full text of ellipsis-truncated
+    // elements, which duplicates our hover preview. An empty block-level
+    // pseudo-element suppresses it.
+    '&::after': {
+      content: '""',
+      display: "block",
+    },
+
     marginTop: 0,
     marginBottom: 0,
     '& *': {
@@ -135,6 +143,7 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
   },
   preview: {
     width: 400,
+    boxShadow: theme.palette.boxShadow.lwCard,
   },
   deemphasize: {
     opacity: 0.5
@@ -150,6 +159,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
   showDescendentCount?: boolean,
   displayTagIcon?: boolean,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const {anchorEl, hover, eventHandlers} = useHover();
   
@@ -158,11 +168,12 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
   const { enableHoverPreview=true, hideSingleLineMeta, post, singleLinePostTitle, hideParentCommentToggle, deemphasizeCommentsExcludingUserIds } = treeOptions;
 
   const contentToRender = comment.title || comment.contents?.plaintextMainText;
+  const isModelText = !!comment.llmRunId && !!comment.contents?.html?.includes('class="llm-content-block"');
   const displayHoverOver = hover && ((comment.baseScore ?? 0) > -5) && !isMobile() && enableHoverPreview
   const renderHighlight = ((comment.baseScore ?? 0) > -5) && !comment.deleted
 
   const parentTag = comment.tag;
-  const actuallyDisplayTagIcon = !!(displayTagIcon && parentTag && getCoreTagIconMap()[parentTag.slug])
+  const actuallyDisplayTagIcon = !!(displayTagIcon && parentTag && coreTagIconMap[parentTag.slug])
   
   const effectiveNestingLevel = nestingLevel + (treeOptions.switchAlternatingHighlights ? 1 : 0);
   
@@ -179,7 +190,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
           deempphasizeComment && classes.deemphasize
         )}
       >
-        {post && <div className={classes.shortformIcon}><CommentShortformIcon comment={comment} post={post} simple={true} /></div>}
+        {post && <CommentShortformIcon comment={comment} post={post} simple/>}
         {actuallyDisplayTagIcon && <div className={classes.tagIcon}>
           <CoreTagIcon tag={parentTag} />
         </div>}
@@ -190,7 +201,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
           <ShowParentComment comment={comment} />
         </span>}
         {!hideKarma && !comment.draft && <span className={classes.leadingInfo}>
-          {commentGetKarma(comment)}
+          {commentGetKarma(comment, forumType)}
         </span>}
         {comment.draft && <span className={classes.leadingInfo}>
           [Draft]
@@ -203,7 +214,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
         {!hideSingleLineMeta && <span className={classes.date}>
           <FormatDate date={comment.postedAt} tooltip={false}/>
         </span>}
-        {renderHighlight && <ContentStyles contentType="comment" className={classes.truncatedHighlight}> 
+        {renderHighlight && <ContentStyles contentType="comment" className={classNames(classes.truncatedHighlight, isModelText && classes.llmText)}> 
           {singleLinePostTitle && <span className={classes.postTitle}>{post?.title}</span>}
           { comment.nominatedForReview && !hideSingleLineMeta && <span className={classes.metaNotice}>Nomination</span>}
           { comment.reviewingForReview && !hideSingleLineMeta && <span className={classes.metaNotice}>Review</span>}

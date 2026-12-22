@@ -1,28 +1,21 @@
 import React, { useState, useCallback, useRef, useEffect, useContext, Suspense } from 'react';
 import { debateEditorPlaceholder, getDefaultEditorPlaceholder, linkpostEditorPlaceholder, questionEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import { getLSHandlers, getLSKeyPrefix } from '../editor/localStorageHandlers';
-import { userCanCreateCommitMessages, userHasPostAutosave } from '../../lib/betas';
+import { userCanCreateCommitMessages } from '../../lib/betas';
 import { useCurrentUser } from '../common/withUser';
-import { Editor, EditorChangeEvent, getUserDefaultEditor, getInitialEditorContents, getBlankEditorContents, EditorContents, isBlank, serializeEditorContents, EditorTypeString, styles, FormProps, shouldSubmitContents, isValidEditorType, type LegacyEditorTypeString } from './Editor';
-import { useMutation } from '@apollo/client/react';
-import { gql } from "@/lib/generated/gql-codegen";
-import { useTracking } from '../../lib/analyticsEvents';
-import { isCollaborative, PostCategory } from '../../lib/collections/posts/helpers';
-import { AutosaveEditorStateContext, DynamicTableOfContentsContext } from '../common/sharedContexts';
+import { Editor, EditorChangeEvent, getUserDefaultEditor, getInitialEditorContents, getBlankEditorContents, EditorContents, isBlank, EditorTypeString, styles, shouldSubmitContents, isValidEditorType, autosaveInterval, type LegacyEditorTypeString } from './Editor';
+import { editorTypeHasCollaboration, isCollaborative, PostCategory } from '../../lib/collections/posts/helpers';
+import { DynamicTableOfContentsContext } from '../common/sharedContexts';
 import { AppendToEditorContext } from './AppendToEditorContext';
-import isEqual from 'lodash/isEqual';
 import { useDebouncedCallback, useStabilizedCallback } from '../hooks/useDebouncedCallback';
 import { useMessages } from '../common/withMessages';
 import { CKEditorPortalProvider } from '../editor/CKEditorPortalProvider';
 import { defineStyles, useStyles } from '../hooks/useStyles';
-import { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
+import { FieldValueSetter } from '@/components/tanstack-form-components/BaseAppForm';
 import LastEditedInWarning from "./LastEditedInWarning";
 import LocalStorageCheck from "./LocalStorageCheck";
 import EditorTypeSelect from "./EditorTypeSelect";
 import ErrorBoundary from "../common/ErrorBoundary";
-
-const autosaveInterval = 3000; //milliseconds
-const remoteAutosaveInterval = 1000 * 60 * 5; // 5 minutes in milliseconds
 
 const getPostPlaceholder = (post: PostsBase) => {
   const { question, postCategory } = post;
@@ -37,13 +30,24 @@ const getPostPlaceholder = (post: PostsBase) => {
 const definedStyles = defineStyles('EditorFormComponent', styles);
 
 type EditorSubmitCallback = () => Promise<void>;
-type EditorSuccessCallback<R> = (result: R, submitOptions?: { redirectToEditor?: boolean; noReload?: boolean }) => void;
+interface EditorSuccessOptions {
+  redirectToEditor?: boolean;
+  skipRedirect?: boolean;
+  noReload?: boolean;
+}
+type EditorSuccessCallback<R> = (result: R, submitOptions?: EditorSuccessOptions) => void;
+
+interface EditorCurrentContents {
+  type: EditorTypeString;
+  data: string | null;
+}
+type EditorGetContentsCallback = () => Promise<EditorCurrentContents | null>;
 
 export type AddOnSuccessCallback<R> = (fn: EditorSuccessCallback<R>) => () => void;
 export type AddOnSubmitCallback<Fragment> = (cb: EditorSubmitCallback) => () => void;
 
 interface EditorFormComponentProps<S, R> {
-  field: TypedFieldApi<any>;
+  field: FieldValueSetter<AnyBecauseHard> & { handleChange: (value: AnyBecauseHard) => void };
   commentEditor?: boolean;
   commentStyles?: boolean;
   commentMinimalistStyle?: boolean;
@@ -52,24 +56,41 @@ interface EditorFormComponentProps<S, R> {
   formType: 'new' | 'edit';
   editorHintText?: string;
   maxHeight?: boolean;
+  /**
+   * Make the editor only as tall as its contents, instead of reserving a
+   * post-sized (or comment-sized) blank area. For short fields shown inline.
+   */
+  fitToContent?: boolean;
   document: any;
   name: string;
   fieldName: string;
   hintText: string;
   placeholder?: string;
   label?: string;
-  formVariant?: 'default' | 'grey';
   revisionsHaveCommitMessages?: boolean;
   hasToc?: boolean;
   setFieldEditorType?: (editorType: EditorTypeString) => void;
+  /**
+   * Called on every editor change with whether the contents are blank. Unlike
+   * the form field value (which is only updated on a throttle), this fires
+   * immediately, so it's suitable for enabling/disabling a submit button.
+   */
+  onBlankStateChange?: (isBlank: boolean) => void;
   addOnSubmitCallback: (fn: EditorSubmitCallback) => () => void;
   addOnSuccessCallback: (fn: EditorSuccessCallback<R>) => () => void;
+  /**
+   * Registers a function that reads the editor's current contents without
+   * submitting them, so without saving a local backup or setting the field
+   * value. It returns null if the editor isn't ready.
+   */
+  addGetContentsCallback?: (fn: EditorGetContentsCallback) => () => void;
   getLocalStorageId?: (doc: any, name: string) => { id: string, verify: boolean }
 }
 
 export function useEditorFormCallbacks<R>() {
   const onSubmitCallback = useRef<EditorSubmitCallback | null>(null);
   const onSuccessCallback = useRef<EditorSuccessCallback<R> | null>(null);
+  const getContentsCallback = useRef<EditorGetContentsCallback | null>(null);
 
   const addOnSubmitCallback = (cb: EditorSubmitCallback) => {
     onSubmitCallback.current = cb;
@@ -85,11 +106,20 @@ export function useEditorFormCallbacks<R>() {
     };
   };
 
+  const addGetContentsCallback = (cb: EditorGetContentsCallback) => {
+    getContentsCallback.current = cb;
+    return () => {
+      getContentsCallback.current = null;
+    };
+  };
+
   return {
     onSubmitCallback,
     onSuccessCallback,
+    getContentsCallback,
     addOnSubmitCallback,
     addOnSuccessCallback,
+    addGetContentsCallback,
   };
 };
 
@@ -116,18 +146,20 @@ function InnerEditorFormComponent<S, R>({
   formType,
   editorHintText,
   maxHeight,
+  fitToContent,
   document,
   name,
   fieldName,
   hintText,
   placeholder,
   label,
-  formVariant,
   revisionsHaveCommitMessages,
   hasToc,
   setFieldEditorType,
+  onBlankStateChange,
   addOnSubmitCallback,
   addOnSuccessCallback,
+  addGetContentsCallback,
   getLocalStorageId,
 }: EditorFormComponentProps<S, R>) {
   const classes = useStyles(definedStyles);
@@ -135,12 +167,9 @@ function InnerEditorFormComponent<S, R>({
   const currentUser = useCurrentUser();
   const editorRef = useRef<Editor|null>(null);
   const hasUnsavedDataRef = useRef({hasUnsavedData: false});
-  const isCollabEditor = collectionName === 'Posts' && isCollaborative(document, fieldName);
   const appendToEditorContext = useContext(AppendToEditorContext);
   const registerAppendToEditor = appendToEditorContext?.registerAppendToEditor;
   
-
-  const { captureEvent } = useTracking()
 
   const localStorageIdGenerator = getLocalStorageId ?? getDefaultLocalStorageIdGenerator(collectionName);
 
@@ -170,15 +199,16 @@ function InnerEditorFormComponent<S, R>({
     field.state.value, document, fieldName, currentUser
   ));
 
-  const autosaveContentsRef = useRef(contents);
   const [initialEditorType] = useState(contents.type);
-  const [updatedFormType, setUpdatedFormType] = useState(formType);
 
   const dynamicTableOfContents = useContext(DynamicTableOfContentsContext)
-  const { setAutosaveEditorState } = useContext(AutosaveEditorStateContext);
 
   const defaultEditorType = getUserDefaultEditor(currentUser);
   const currentEditorType = contents.type || defaultEditorType;
+  // A shared post only has its text saved by a collaboration channel if its
+  // editor type has one. Markdown and HTML don't, so they keep the local
+  // backup and the unsaved-changes warning even when the post is shared.
+  const isCollabEditor = collectionName === 'Posts' && isCollaborative(document, fieldName) && editorTypeHasCollaboration(currentEditorType);
   const isLexicalCollaborativeDocument = (
     collectionName === 'Posts'
     && fieldName === 'contents'
@@ -191,47 +221,22 @@ function InnerEditorFormComponent<S, R>({
   // to show it to people using the html editor. Converting from markdown to ckEditor
   // is error prone and we don't want to encourage it. We no longer support draftJS
   // but some old posts still are using it so we show the warning for them too.
-  const showEditorWarning = (updatedFormType !== "new") && (currentEditorType === 'html' || (currentEditorType as LegacyEditorTypeString) === 'draftJS')
+  const showEditorWarning = (formType !== "new") && (currentEditorType === 'html' || (currentEditorType as LegacyEditorTypeString) === 'draftJS')
 
   const saveBackup = useCallback((newContents: EditorContents) => {
-    const sameAsSaved = newContents.value === document?.[fieldName]?.ckEditorMarkup
-
-    if (isBlank(newContents) || sameAsSaved) {
+    // `document` contains live form values, not necessarily saved contents.
+    // Only clear nonblank backups after a successful submission.
+    if (isBlank(newContents)) {
       getLocalStorageHandlers(currentEditorType).reset();
       hasUnsavedDataRef.current.hasUnsavedData = false;
     } else {
-      const serialized = serializeEditorContents(newContents);
-      const success = getLocalStorageHandlers(newContents.type).set(serialized);
-      
+      const success = getLocalStorageHandlers(newContents.type).set(newContents);
+
       if (success) {
         hasUnsavedDataRef.current.hasUnsavedData = false;
       }
     }
-  }, [getLocalStorageHandlers, currentEditorType, document, fieldName]);
-
-  const [autosaveRevision] = useMutation(gql(`
-    mutation autosaveRevision($postId: String!, $contents: AutosaveContentType!) {
-      autosaveRevision(postId: $postId, contents: $contents) {
-        ...RevisionEdit
-      }
-    }
-  `));
-
-  const saveRemoteBackup = useCallback(async (newContents: EditorContents): Promise<void> => {
-    // If a post hasn't ever been saved before, "submit" the form in order to create a draft post
-    // Afterwards, check whatever revision was loaded for display
-    // This may or may not be the most recent one) against current content
-    // If different, save a new revision
-    if (userHasPostAutosave(currentUser) && collectionName === 'Posts' && fieldName === 'contents' && !isEqual(autosaveContentsRef.current, newContents) && newContents.type === 'ckEditorMarkup') {
-      // In order to avoid recreating this function (which is throttled) each time the contents change,
-      // we need to use a ref rather than using the `contents` directly.  We also need to update it here,
-      // rather than e.g. in `wrappedSetContents`, since updating it there would result in the `isEqual` always returning true
-      autosaveContentsRef.current = newContents;
-      await autosaveRevision({
-        variables: { postId: document._id, contents: newContents }
-      });
-    }
-  }, [currentUser, collectionName, fieldName, document._id, autosaveRevision]);
+  }, [getLocalStorageHandlers, currentEditorType]);
 
   /**
    * Update the edited field (e.g. "contents") so that other form components can access the updated value. The direct motivation for this
@@ -270,13 +275,6 @@ function InnerEditorFormComponent<S, R>({
     allowExplicitCallAfterUnmount: false,
   });
 
-  const throttledSaveRemoteBackup = useDebouncedCallback(saveRemoteBackup, {
-    rateLimitMs: remoteAutosaveInterval,
-    callOnLeadingEdge: false,
-    onUnmount: "cancelPending",
-    allowExplicitCallAfterUnmount: false,
-  });
-  
   const wrappedSetContents = useStabilizedCallback((change: EditorChangeEvent) => {
     const {contents: newContents, autosave} = change;
     if (dynamicTableOfContents && hasToc) {
@@ -299,12 +297,11 @@ function InnerEditorFormComponent<S, R>({
     // callback to improve performance. Note that the contents are always recalculated on
     // submit anyway, setting them here is only for the benefit of other form components (e.g. SocialPreviewUpload)
     setFieldEditorType?.(newContents?.type)
+    onBlankStateChange?.(isBlank(newContents))
     void throttledSetContentsValue(newContents)
     
     if (autosave) {
       throttledSaveBackup(newContents);
-      // Don't do server-side autosave if using the collaborative editor, since it autosaves through the ckEditor webhook
-      if (!isCollabEditor) void throttledSaveRemoteBackup(newContents);
     }
   });
 
@@ -386,14 +383,21 @@ function InnerEditorFormComponent<S, R>({
     if (editorRef.current) {
       const cleanupSubmitForm = addOnSubmitCallback(async () => {
         if (editorRef.current && shouldSubmitContents(editorRef.current)) {
-          const updatedEditorData = await editorRef.current.submitData();
+          const updatedEditorData = await editorRef.current.submitData({ includeYjsState: true });
+          if (!isCollabEditor) {
+            saveBackup({
+              type: updatedEditorData.originalContents.type,
+              value: updatedEditorData.originalContents.data ?? '',
+            });
+          }
           field.setValue(updatedEditorData);
         }
       });
-      const cleanupSuccessForm = addOnSuccessCallback((result: R, submitOptions?: { redirectToEditor?: boolean; noReload?: boolean }) => {
+      const cleanupSuccessForm = addOnSuccessCallback((result: R, submitOptions?: EditorSuccessOptions) => {
         getLocalStorageHandlers(currentEditorType).reset();
-        // If we're autosaving (noReload: true), don't clear the editor!  Also no point in clearing it if we're getting redirected anyways
-        if (editorRef.current && (!submitOptions?.redirectToEditor && !submitOptions?.noReload) && !isCollabEditor) {
+        // If we're autosaving (noReload: true) or saving without leaving the form (skipRedirect: true), don't clear the editor!  Also no point in clearing it if we're getting redirected anyways
+        const editorStaysOpen = submitOptions?.redirectToEditor || submitOptions?.skipRedirect || submitOptions?.noReload;
+        if (editorRef.current && !editorStaysOpen && !isCollabEditor) {
 
           // We have to adjust for a timing issue here that caused text to
           // persist in the comment box if you submit the form too quickly.
@@ -429,38 +433,26 @@ function InnerEditorFormComponent<S, R>({
         }
         return result;
       });
+      const cleanupGetContents = addGetContentsCallback?.(async () => {
+        if (!editorRef.current || !shouldSubmitContents(editorRef.current)) return null;
+        const { originalContents } = await editorRef.current.submitData();
+        return { type: originalContents.type, data: originalContents.data };
+      });
       return () => {
         cleanupSubmitForm();
         cleanupSuccessForm();
+        cleanupGetContents?.();
       };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [!!editorRef.current, fieldName, initialEditorType, addOnSuccessCallback, addOnSubmitCallback]);
+  }, [!!editorRef.current, fieldName, initialEditorType, addOnSuccessCallback, addOnSubmitCallback, addGetContentsCallback]);
   
   const fieldHasCommitMessages = revisionsHaveCommitMessages;
   const hasCommitMessages = fieldHasCommitMessages
     && currentUser && userCanCreateCommitMessages(currentUser)
-    && (collectionName!=="Tags" || updatedFormType==="edit");
+    && (collectionName!=="Tags" || formType==="edit");
 
   const actualPlaceholder = (editorHintText || hintText || placeholder || (collectionName === "Posts" ? getPostPlaceholder(document) : undefined));
-
-  useEffect(() => {
-    if (!isCollabEditor && collectionName === 'Posts' && fieldName === 'contents') {
-      setAutosaveEditorState((_) => () => new Promise((resolve, reject) => {
-        if (editorRef.current && shouldSubmitContents(editorRef.current)) {
-          void editorRef.current?.submitData()
-            .then(({ originalContents: { type, data: value } }) => ({ type, value }))
-            .then(saveRemoteBackup)
-            .then(resolve)
-            .catch(reject);
-        }
-      }));
-    }
-
-    return () => {
-      setAutosaveEditorState(null);
-    }
-  }, [isCollabEditor, collectionName, fieldName, saveRemoteBackup, setAutosaveEditorState]);
 
   if (!document) return null;
 
@@ -475,6 +467,7 @@ function InnerEditorFormComponent<S, R>({
       />
     }
     {!suppressLocalStorageRestore && <LocalStorageCheck
+      currentContents={contents}
       getLocalStorageHandlers={getLocalStorageHandlers}
       onRestore={onRestoreLocalStorage}
       onRestoreNewPostLegacy={onRestoreNewPostLegacy}
@@ -486,12 +479,11 @@ function InnerEditorFormComponent<S, R>({
       _classes={classes}
       currentUser={currentUser}
       label={label}
-      formVariant={formVariant}
-      formType={updatedFormType}
+      formType={formType}
       documentId={document._id}
       collectionName={collectionName}
       fieldName={fieldName}
-      formProps={{ maxHeight, commentMinimalistStyle }}
+      formProps={{ maxHeight, commentMinimalistStyle, fitToContent }}
       isCollaborative={isCollabEditor}
       accessLevel={document.myEditorAccess}
       value={contents}
@@ -507,7 +499,7 @@ function InnerEditorFormComponent<S, R>({
       document={document}
     />}
     </CKEditorPortalProvider>
-    {!hideControls && formVariant !== "grey" && (
+    {!hideControls && (
       <EditorTypeSelect value={contents} setValue={wrappedSetContents} isCollaborative={isCollabEditor}/>
     )}
   </div>

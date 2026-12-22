@@ -71,12 +71,15 @@ export function useAutoSavePostFields(
 
     try {
       const cleanedFields = recursivelyRemoveTypenameFrom(fields);
-      await mutate({
+      const { data } = await mutate({
         variables: {
           selector: { _id: postId },
           data: cleanedFields,
         },
       });
+      if (data?.updatePost?.crosspostUpdateWarning) {
+        flash({ messageString: data.updatePost.crosspostUpdateWarning, type: "error" });
+      }
     } catch (error) {
       flash({ messageString: "Failed to save changes", type: "error" });
       // Remove from lastEnqueued so a future change can retry

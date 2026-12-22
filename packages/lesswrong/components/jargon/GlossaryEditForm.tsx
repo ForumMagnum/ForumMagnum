@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useMutation } from "@apollo/client/react";
-import { useQuery } from "@/lib/crud/useQuery"
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import classNames from 'classnames';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
@@ -14,7 +13,6 @@ import { EditablePost } from '@/lib/collections/posts/helpers';
 import LoadMore from "../common/LoadMore";
 import Loading from "../vulcan-core/Loading";
 import LWTooltip from "../common/LWTooltip";
-import { IconRight, IconDown } from "../form-components/FormGroupHeader";
 import Row from "../common/Row";
 import MetaInfo from "../common/MetaInfo";
 import EditUserJargonSettings from "./EditUserJargonSettings";
@@ -24,6 +22,7 @@ import { useQueryWithLoadMore } from '@/components/hooks/useQueryWithLoadMore';
 import { defaultExampleAltTerm, defaultExampleDefinition, defaultExamplePost, defaultExampleTerm, defaultGlossaryPrompt, JARGON_LLM_MODEL } from '@/lib/collections/jargonTerms/constants';
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const JargonTermsMultiQuery = gql(`
   query multiJargonTermGlossaryEditFormQuery($selector: JargonTermSelector, $limit: Int, $enableTotal: Boolean) {
@@ -245,7 +244,7 @@ const styles = defineStyles("GlossaryEditForm", (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     marginTop: 8,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: 'column',
       alignItems: 'flex-start',
     }
@@ -334,7 +333,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
 
   const glossary = data?.jargonTerms?.results ?? [];
 
-  const { sortedTerms, getCount } = useJargonCounts(document, glossary);
+  const { sortedTerms, getCount } = useJargonCounts(document.contents?.html, glossary);
 
   const deletedTerms = sortedTerms.filter((item) => item.deleted);
   const nonDeletedTerms = sortedTerms.filter((item) => !item.deleted);

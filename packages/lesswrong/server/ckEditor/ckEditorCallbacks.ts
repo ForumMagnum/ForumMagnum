@@ -1,14 +1,14 @@
-import { isCollaborative, canUserEditPostMetadata } from '@/lib/collections/posts/helpers';
+import { isCollaborative, canUserEditPostMetadata, userIsPostCoauthor } from '@/lib/collections/posts/helpers';
 import { Posts } from '../../server/collections/posts/collection';
 import { Revisions } from '../../server/collections/revisions/collection';
 import { constantTimeCompare } from '../../lib/helpers';
-import { randomSecret } from '../../lib/random';
 import { accessFilterSingle } from '../../lib/utils/schemaUtils';
 import { userCanDo } from '../../lib/vulcan-users/permissions';
 import { restrictViewableFields } from '@/lib/vulcan-users/restrictViewableFields';
 import { revisionIsChange } from '../editor/make_editable_callbacks';
 import { pushRevisionToCkEditor } from './ckEditorApi';
 import { pushRevisionToLexicalCollab } from '../hocuspocus/hocuspocusCallbacks';
+import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
 import gql from 'graphql-tag';
 import { updatePost } from '../collections/posts/mutations';
 
@@ -43,13 +43,14 @@ export const getLinkSharedPostGraphQLQueries = {
     //  * Link-sharing is enabled and the post doesn't have a link-sharing key
     //  * Link-sharing is enabled and this user has provided the correct key in
     //    the past
-    //  * The logged-in user is the post author
+    //  * The logged-in user is the post author or co-author
     //  * The logged in user is an admin or moderator (or otherwise has edit permissions)
 
     if (
-      (post.shareWithUsers && currentUser?._id && post.shareWithUsers.includes(currentUser._id))
+      (post.shareWithUsers && currentUser?._id && post.shareWithUsers.includes(currentUser._id) && post.sharingSettings?.explicitlySharedUsersCan !== "none")
       || (linkSharingEnabled(post) && (!canonicalLinkSharingKey || keysMatch))
       || (linkSharingEnabled(post) && (currentUser && post.linkSharingKeyUsedBy?.includes(currentUser._id)))
+      || userIsPostCoauthor(currentUser, post)
       || currentUser?._id === post.userId
       || userCanDo(currentUser, 'posts.edit.all')
     ) {
@@ -122,22 +123,23 @@ export const ckEditorCallbacksGraphQLMutations = {
     // Revision must exist and be a revision of the right post
     const revision = await Revisions.findOne({_id: revisionId});
     if (!revision) throw new Error("Invalid revision ID");
-    if (!revision.originalContents) throw new Error("Missing originalContents");
+    const originalContents = await getStoredOriginalContentsForRevision(revision, context);
+    if (!originalContents) throw new Error("Missing originalContents");
     if (revision.documentId !== post._id) throw new Error("Revision is not for this post");
     
     const isCollabPost = isCollaborative(post, "contents");
 
-    if (isCollabPost && revision.originalContents.type === "ckEditorMarkup") {
+    if (isCollabPost && originalContents.type === "ckEditorMarkup") {
       // CKEditor collaborative post: push to CKEditor Cloud Services
       // eslint-disable-next-line no-console
       console.log("Reverting to a CkEditor collaborative revision");
-      await pushRevisionToCkEditor(post._id, revision.originalContents.data);
-    } else if (revision.originalContents.type === "lexical") {
+      await pushRevisionToCkEditor(post._id, originalContents.data, context.forumType);
+    } else if (originalContents.type === "lexical") {
       // Lexical collaborative post: send the revision's stored Yjs state
       // to the Hocuspocus server, which replaces the live document state.
       // eslint-disable-next-line no-console
       console.log("Reverting to a Lexical collaborative revision");
-      await pushRevisionToLexicalCollab(post._id, revision._id);
+      await pushRevisionToLexicalCollab('Posts', post._id, revision._id, context);
     } else {
       // Non-collaborative post (or cross-format restore on a collab post)
       // eslint-disable-next-line no-console
@@ -150,7 +152,7 @@ export const ckEditorCallbacksGraphQLMutations = {
             // Contents is a resolver only field, but there is handling for it
             // in `createMutator`/`updateMutator`
             contents: {
-              originalContents: revision.originalContents,
+              originalContents,
             },
           },
           selector: { _id: post._id }

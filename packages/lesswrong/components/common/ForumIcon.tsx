@@ -1,11 +1,15 @@
 'use client';
 
+
 import React, { ComponentType, MouseEventHandler, CSSProperties } from "react";
 import { registerComponent } from "../../lib/vulcan-lib/components";
-import { forumSelect, ForumOptions } from "../../lib/forumTypeUtils";
 import classNames from "classnames";
 import { SpeakerWaveIcon } from "../icons/speakerWaveIcon";
 import SparklesIcon from "@heroicons/react/24/solid/SparklesIcon";
+import PlayIcon from "@heroicons/react/24/solid/PlayIcon";
+import PauseIcon from "@heroicons/react/24/solid/PauseIcon";
+import StopIcon from "@heroicons/react/24/solid/StopIcon";
+import SlidersIcon from "@heroicons/react/24/outline/AdjustmentsHorizontalIcon";
 import UserOutlineIcon from "@heroicons/react/24/outline/UserIcon";
 import UserCircleIcon from "@heroicons/react/24/outline/UserCircleIcon";
 import UsersOutlineIcon from "@heroicons/react/24/outline/UsersIcon";
@@ -19,6 +23,8 @@ import HeartOutlineIcon from "@heroicons/react/24/outline/HeartIcon";
 import CheckCircleIcon from "@heroicons/react/20/solid/CheckCircleIcon";
 import ChevronLeftIcon from "@heroicons/react/24/solid/ChevronLeftIcon";
 import ChevronRightIcon from "@heroicons/react/24/solid/ChevronRightIcon";
+import ChevronDoubleLeftIcon from "@heroicons/react/24/outline/ChevronDoubleLeftIcon";
+import ChevronDoubleRightIcon from "@heroicons/react/24/outline/ChevronDoubleRightIcon";
 import CloseIcon from "@heroicons/react/24/solid/XMarkIcon";
 import ClockIcon from "@heroicons/react/24/outline/ClockIcon";
 import NoSymbolIcon from "@heroicons/react/24/solid/NoSymbolIcon";
@@ -219,6 +225,8 @@ export type ForumIconName =
   "Analytics" |
   "ChevronLeft" |
   "ChevronRight" |
+  "ChevronDoubleLeft" |
+  "ChevronDoubleRight" |
   "ThickChevronLeft" |
   "ThickChevronRight" |
   "ThickChevronDown" |
@@ -286,6 +294,10 @@ export type ForumIconName =
   "ExpandMore" |
   "ExpandLess" |
   "PlaylistAdd"|
+  "Play" |
+  "Pause" |
+  "Sliders" |
+  "Stop" |
   "PlusOne" |
   "Undo" |
   "Clear" |
@@ -367,6 +379,8 @@ const icons: Record<ForumIconName, IconComponent> = {
   Analytics: MuiShowChartIcon,
   ChevronLeft: ChevronLeftIcon,
   ChevronRight: ChevronRightIcon,
+  ChevronDoubleLeft: ChevronDoubleLeftIcon,
+  ChevronDoubleRight: ChevronDoubleRightIcon,
   ThickChevronLeft: ThickChevronLeftIcon,
   ThickChevronRight: ThickChevronRightIcon,
   ThickChevronDown: ThickChevronDownIcon,
@@ -434,6 +448,10 @@ const icons: Record<ForumIconName, IconComponent> = {
   ExpandMore: MuiExpandMoreIcon,
   ExpandLess: MuiExpandLessIcon,
   PlaylistAdd: MuiPlaylistAddIcon,
+  Play: PlayIcon,
+  Pause: PauseIcon,
+  Sliders: SlidersIcon,
+  Stop: StopIcon,
   PlusOne: PlusOneIcon,
   Undo: UndoIcon,
   Clear: ClearIcon,
@@ -489,13 +507,9 @@ const styles = defineStyles("ForumIcon", (_: ThemeType) => ({
 
 type IconClassName = "root"|"linkRotation"
 
-// This is a map from forum types to icon names to keys in the `styles` object.
-const CUSTOM_CLASSES: ForumOptions<Partial<Record<ForumIconName, IconClassName>>> = {
-  default: {
-    Link: "linkRotation",
-  },
-  EAForum: {
-  },
+// Map icon names to keys in the `styles` object.
+const CUSTOM_CLASSES: Partial<Record<ForumIconName, IconClassName>> = {
+  Link: "linkRotation",
 };
 
 type ForumIconProps = IconProps & {
@@ -535,7 +549,7 @@ const ForumIcon = ({
     return null;
   }
 
-  const customClassKey = forumSelect(CUSTOM_CLASSES)[icon];
+  const customClassKey = CUSTOM_CLASSES[icon];
   const customClass = customClassKey ? classes[customClassKey] : undefined;
   const fullClassName = classNames(
     className,

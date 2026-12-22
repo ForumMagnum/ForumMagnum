@@ -1,5 +1,4 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import { useDialog } from '../common/withDialog';
 import classNames from 'classnames';
 import { CENTRAL_COLUMN_WIDTH } from '../posts/PostsPage/constants';
 import {commentBodyStyles, postBodyStyles} from "../../themes/stylePiping";
@@ -7,7 +6,7 @@ import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { useTracking } from '../../lib/analyticsEvents';
 import { useCurrentUser } from '../common/withUser';
-import { canUserEditPostMetadata, postGetEditUrl, isCollaborative, EditablePost } from '@/lib/collections/posts/helpers';
+import { canUserEditPostMetadata, postGetEditUrl, isCollaborative, editorTypeHasCollaboration, EditablePost } from '@/lib/collections/posts/helpers';
 import { useOnNavigate } from '../hooks/useOnNavigate';
 import { useLocation, useNavigate } from "../../lib/routeUtil";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -140,7 +139,8 @@ export const PostVersionHistoryDialog = ({post, postId, onClose}: {
     collabEditorDialogue: post.collabEditorDialogue ?? false,
   };
 
-  const isCollabEditor = isCollaborative(normalizedPost, "contents")
+  const editorType = post.contents?.originalContents.type;
+  const isCollabEditor = isCollaborative(normalizedPost, "contents") && !!editorType && editorTypeHasCollaboration(editorType);
 
   const { query } = location;
   const loadedVersion = query.version;
@@ -208,7 +208,7 @@ export const PostVersionHistoryDialog = ({post, postId, onClose}: {
 
       navigate({ ...location.location, search: `?${newSearchString}`});
     } else {
-      void navigate(postGetEditUrl(postId, false, post.linkSharingKey ?? undefined, version));
+      void navigate(postGetEditUrl(postId, post.linkSharingKey ?? undefined, version));
     }
 
     onClose();

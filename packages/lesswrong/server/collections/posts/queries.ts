@@ -8,6 +8,13 @@ import { PostsViews } from "@/lib/collections/posts/views";
 export const graphqlPostQueryTypeDefs = gql`
   type Post ${ getAllGraphQLFields(schema) }
 
+  type PostPageContent {
+    html: String!
+    sections: JSON!
+    commentsByBlock: JSON
+    highKarmaCommentsByBlock: JSON
+  }
+
   type FrontpageClassification {
     isFrontpage: Boolean!
     probability: Float!
@@ -77,6 +84,10 @@ export const graphqlPostQueryTypeDefs = gql`
     curatedAfter: String
   }
   
+  input PostsCoauthoredPostsInput {
+    userId: String!
+  }
+
   input PostsMagicInput {
     postIds: [String!]
     notPostIds: [String!]
@@ -1509,6 +1520,7 @@ export const graphqlPostQueryTypeDefs = gql`
   input PostSelector  {
     default: PostDefaultViewInput
     userPosts: PostsUserPostsInput
+    coauthoredPosts: PostsCoauthoredPostsInput
     magic: PostsMagicInput
     top: PostsTopInput
     new: PostsNewInput

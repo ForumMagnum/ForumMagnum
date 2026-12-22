@@ -1,15 +1,13 @@
 import React, { Component, MutableRefObject } from 'react';
 import { userUseMarkdownPostEditor } from '../../lib/collections/users/helpers';
-import { editorStyles, ckEditorStyles } from '../../themes/stylePiping'
+import { editorStyles, ckEditorStyles, COLLAPSIBLE_MARKER_GUTTER } from '../../themes/stylePiping'
 import classNames from 'classnames';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
 import debounce from 'lodash/debounce';
 import { isClient } from '../../lib/executionEnvironment';
-import { isEAForum } from '../../lib/instanceSettings';
 import type { CollaborativeEditingAccessLevel } from '../../lib/collections/posts/collabEditingPermissions';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
-import { rootStyles as greyEditorStyles } from "../ea-forum/onboarding/EAOnboardingInput";
 import FormLabel from '@/lib/vendor/@material-ui/core/src/FormLabel';
 import {checkEditorValid} from './validation'
 import ContentStyles from "../common/ContentStyles";
@@ -17,22 +15,19 @@ import WarningBanner from "../common/WarningBanner";
 import { Typography } from "../common/Typography";
 import { MenuItem } from "../common/Menus";
 import Loading from "../vulcan-core/Loading";
-import SectionTitle from "../common/SectionTitle";
 import dynamic from 'next/dynamic';
 import { getYjsStateBase64ForPost } from '../lexical/collaboration';
+import { breakpoints } from '@/lib/breakpoints';
 
 const CKCommentEditor = dynamic(() => import("./CKCommentEditor"));
 const CKPostEditor = dynamic(() => import("./CKPostEditor"));
 const LexicalEditor = dynamic(() => import("./LexicalEditor"));
 
-const getPostEditorHeight = () => isEAForum() ? 250 : 400;
-const getQuestionEditorHeight = () => isEAForum() ? 150 : 400;
+const postEditorHeight = 400;
 const commentEditorHeight = 100;
-const quickTakesEditorHeight = 100;
 const commentMinimalistEditorHeight = 28;
 const postEditorHeightRows = 15;
 const commentEditorHeightRows = 5;
-const quickTakesEditorHeightRows = 5;
 
 export const styles = (theme: ThemeType) => ({
   root: {
@@ -45,9 +40,6 @@ export const styles = (theme: ThemeType) => ({
     display: 'block',
     fontSize: 10,
     marginBottom: 6,
-  },
-  sectionTitle: {
-    fontSize: 12,
   },
   plainEditorContentStyles: {
     marginTop: 0,
@@ -96,19 +88,16 @@ export const styles = (theme: ThemeType) => ({
   ckEditorStyles: {
     ...ckEditorStyles(theme),
   },
-  ckEditorGrey: {
-    ...greyEditorStyles(theme),
-  },
   questionWidth: {
     width: 640,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: '100%'
     }
   },
   postEditorHeight: {
-    minHeight: getPostEditorHeight(),
+    minHeight: postEditorHeight,
     '& .ck.ck-content': {
-      minHeight: getPostEditorHeight(),
+      minHeight: postEditorHeight,
     },
     '& .ck-sidebar .ck-content': {
       minHeight: "unset"
@@ -120,12 +109,6 @@ export const styles = (theme: ThemeType) => ({
       minHeight: commentEditorHeight,
     }
   },
-  quickTakesEditorHeight: {
-    minHeight: quickTakesEditorHeight,
-    '& .ck.ck-content': {
-      minHeight: quickTakesEditorHeight,
-    }
-  },
   commentMinimalistEditorHeight: {
     '& .ck-editor__editable': {
       maxHeight: "300px"
@@ -133,12 +116,6 @@ export const styles = (theme: ThemeType) => ({
     '& .ck.ck-editor__editable_inline>:last-child': {
       marginBottom: 0
     },
-  },
-  questionEditorHeight: {
-    minHeight: getQuestionEditorHeight(),
-    '& .ck.ck-content': {
-      minHeight: getQuestionEditorHeight(),
-    }
   },
   maxHeight: {
     maxHeight: "calc(100vh - 450px)",
@@ -178,29 +155,21 @@ export const styles = (theme: ThemeType) => ({
     margin: `${24}px 0`,
     color: theme.palette.error.main,
   },
-  // class for the animation transitions of the bot tips card
-  enteredBotTips: {
-    opacity: 1
-  },
-  enteringBotTips: {},
-  exitingBotTips: {},
-  exitedBotTips: {},
-  unmountedBotTips: {},
 })
 
-const autosaveInterval = 3000; //milliseconds
+export const autosaveInterval = 3000; //milliseconds
 const validationInterval = 500; //milliseconds
 
 export type EditorTypeString = "html"|"markdown"|"ckEditorMarkup"|"lexical";
 export type LegacyEditorTypeString = EditorTypeString|"draftJS";
 
-export const getEditorTypeToDisplayMap = (): Record<LegacyEditorTypeString,{name: string, postfix?: string}> => ({
+export const editorTypeToDisplayMap: Record<LegacyEditorTypeString,{name: string, postfix?: string}> = {
   html: {name: 'HTML', postfix: '[Admin Only]'},
   ckEditorMarkup: {name: "CkEditor"},
   markdown: {name: 'Markdown'},
   draftJS: {name: "DraftJS"},
   lexical: {name: 'LessWrong Docs'},
-});
+};
 
 const defaultEditors: EditorTypeString[] = ['lexical', 'ckEditorMarkup']
 const adminEditors: EditorTypeString[] = ['html', 'ckEditorMarkup', 'markdown', 'lexical']
@@ -222,15 +191,16 @@ export const getUserDefaultEditor = (user: UsersCurrent|null): EditorTypeString 
 }
 
 export function isValidEditorType(editorType: string): editorType is EditorTypeString {
-  return editorType in getEditorTypeToDisplayMap() && editorType !== 'draftJS';
+  return editorType in editorTypeToDisplayMap && editorType !== 'draftJS';
 }
 
 // Contents of an editor, with `value` in the native format of the editor
-// (whichever editor that is). For DraftJS in particular, this means `value` is
-// a DraftJS EditorState object.
+// (whichever editor that is): markdown for markdown, HTML for everything
+// else. Caveat: a legacy draftJS document holds its raw draftJS JSON here
+// (typed loosely upstream) until LastEditedInWarning auto-converts it.
 export interface EditorContents {
   type: EditorTypeString,
-  value: any,
+  value: string,
 }
 
 export interface EditorChangeEvent {
@@ -238,23 +208,16 @@ export interface EditorChangeEvent {
   autosave: boolean,
 }
 
-
-// Contents of an editor, with `value` in a JSON-serializable format.
-export interface SerializedEditorContents {
-  type: EditorTypeString,
-  value: any,
-}
-
 export interface FormProps {
   commentMinimalistStyle?: boolean
   maxHeight?: boolean,
+  fitToContent?: boolean,
 }
 
 interface EditorProps {
   ref?: MutableRefObject<Editor|null>,
   currentUser: UsersCurrent|null,
   label?: string,
-  formVariant?: "default" | "grey",
   formType: "edit"|"new",
   documentId?: string,
   collectionName: CollectionNameString,
@@ -274,7 +237,6 @@ interface EditorProps {
   onFocus?: (event: AnyBecauseTodo, editor: AnyBecauseTodo) => void,
   placeholder?: string,
   commentStyles?: boolean,
-  quickTakesStyles?: boolean,
   answerStyles?: boolean,
   questionStyles?: boolean,
   commentEditor?: boolean,
@@ -309,29 +271,14 @@ export const isBlank = (editorContents: EditorContents): boolean => {
 
 export const getInitialEditorContents = (value: any, document: any, fieldName: string, currentUser: UsersCurrent|null): EditorContents => {
   const initialValue = value?.originalContents || document?.[fieldName]?.originalContents;
-  if (initialValue) {
-    const result = deserializeEditorContents({
+  if (initialValue?.type) {
+    return {
       type: initialValue.type,
       value: initialValue.data,
-    });
-    if (result) {
-      return result;
-    }
+    };
   }
-  
+
   return getBlankEditorContents(getUserDefaultEditor(currentUser));
-}
-
-export const serializeEditorContents = (contents: EditorContents): SerializedEditorContents => {
-  return contents;
-}
-
-export const deserializeEditorContents = (contents: SerializedEditorContents): EditorContents|null => {
-  if (!contents?.type) {
-    return null;
-  } else {
-    return contents;
-  }
 }
 
 /**
@@ -415,9 +362,14 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
     });
   }
 
-  submitData = async () => {
-    let data: any = null
-    let dataWithDiscardedSuggestions
+  /**
+   * `includeYjsState` defaults to false because the Yjs snapshot is only
+   * load-bearing in save/update mutations, which are much less frequent
+   * than submitData calls in general.
+   */
+  submitData = async ({ includeYjsState = false }: { includeYjsState?: boolean } = {}) => {
+    let data: string | null = null
+    let dataWithDiscardedSuggestions: string | undefined
     let yjsState: string | null = null
     const { updateType, commitMessage, ckEditorReference } = this.state
     const type = this.getCurrentEditorType()
@@ -431,7 +383,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
         dataWithDiscardedSuggestions = this._lexicalGetDataWithDiscardedSuggestions?.();
         // For Lexical posts, capture the current Yjs state so
         // the revision created by updatePost has a restorable snapshot.
-        if (this.props.document?._id) {
+        if (includeYjsState && this.props.document?._id) {
           yjsState = getYjsStateBase64ForPost(this.props.document._id, this.props.fieldName);
         }
         break
@@ -540,8 +492,8 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
   }
 
 
-  renderEditorComponent = (contents: EditorContents, forceType?: EditorTypeString) => {
-    switch (forceType ?? contents.type) {
+  renderEditorComponent = (contents: EditorContents) => {
+    switch (contents.type) {
       case "ckEditorMarkup":
         return this.renderCkEditor(contents)
       case "markdown":
@@ -618,7 +570,6 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
         className={classNames(
           this.getHeightClass(),
           classes.ckEditorStyles,
-          this.props.formVariant === "grey" && classes.ckEditorGrey,
         )}
         onClick={this.interceptDetailsBlockClick.bind(this)}
       >
@@ -658,6 +609,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
         collectionName={collectionName}
         fieldName={this.props.fieldName}
         accessLevel={this.props.accessLevel}
+        fitToContent={this.props.formProps?.fitToContent}
       />
     </div>
   }
@@ -687,7 +639,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
     // pseudo-element and clicking on its parent, but we know the expand-arrow
     // will fill the left edge of the title block, so use `offsetX`.
     if ((target as HTMLElement).classList?.contains("detailsBlockTitle")
-      && ev.nativeEvent.offsetX < 24
+      && ev.nativeEvent.offsetX < COLLAPSIBLE_MARKER_GUTTER
     ) {
       const parentElement = (target as HTMLElement).parentElement;
       if (parentElement?.classList.contains("detailsBlock")) {
@@ -719,12 +671,9 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
   }
 
   getRows() {
-    const {commentStyles, quickTakesStyles} = this.props;
+    const {commentStyles} = this.props;
     if (commentStyles) {
       return commentEditorHeightRows;
-    }
-    if (quickTakesStyles) {
-      return quickTakesEditorHeightRows;
     }
     return postEditorHeightRows;
   }
@@ -766,7 +715,6 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
       _classes: classes,
       commentStyles,
       answerStyles,
-      quickTakesStyles,
     } = this.props
     if (commentStyles && answerStyles) {
       return {
@@ -780,12 +728,6 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
         contentType: "comment",
       }
     }
-    if (quickTakesStyles) {
-      return {
-        className: classes.postBodyStyles,
-        contentType: "comment",
-      }
-    }
     return {
       className: classes.postBodyStyles,
       contentType: "post",
@@ -796,8 +738,6 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
     const {
       _classes: classes,
       commentStyles,
-      quickTakesStyles,
-      questionStyles,
       maxHeight,
       formProps,
     } = this.props;
@@ -806,38 +746,31 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
       return classes.commentMinimalistEditorHeight;
     }
 
+    const fitToContent = !!formProps?.fitToContent;
     return classNames({
-      [classes.commentEditorHeight]: commentStyles,
-      [classes.quickTakesEditorHeight]: quickTakesStyles,
-      [classes.questionEditorHeight]: questionStyles && !commentStyles,
-      [classes.postEditorHeight]: !commentStyles && !questionStyles,
+      [classes.commentEditorHeight]: commentStyles && !fitToContent,
+      [classes.postEditorHeight]: !commentStyles && !fitToContent,
       [classes.maxHeight]: maxHeight,
     });
   }
 
   render() {
     const { loading } = this.state
-    const {label, formVariant, _classes: classes} = this.props;
+    const {label, _classes: classes} = this.props;
     const {className, contentType} = this.getBodyStyles();
 
-    const isGrey = formVariant === "grey";
-    const forceEditorType = isGrey ? "ckEditorMarkup" : undefined;
-
     return <div>
-      {label && isGrey &&
-        <SectionTitle title={label} noTopMargin titleClassName={classes.sectionTitle} />
-      }
       <ContentStyles className={classNames(classes.editor, className)} contentType={contentType}>
-        {label && !isGrey &&
+        {label &&
           <FormLabel className={classes.label}>{label}</FormLabel>
         }
         {loading
           ? <Loading/>
-          : this.renderEditorComponent(this.props.value, forceEditorType)
+          : this.renderEditorComponent(this.props.value)
         }
-        {!isGrey && this.renderUpdateTypeSelect()}
+        {this.renderUpdateTypeSelect()}
       </ContentStyles>
-      {!isGrey && this.renderCommitMessageInput()}
+      {this.renderCommitMessageInput()}
     </div>
   }
 };

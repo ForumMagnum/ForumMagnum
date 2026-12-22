@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useCurrentUser } from '../common/withUser';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -7,9 +8,7 @@ import { FilterSettings } from '../../lib/filterSettings';
 import { useFilterSettings } from '../hooks/useFilterSettings';
 import moment from '../../lib/moment-timezone';
 import { useCurrentTime } from '../../lib/utils/timeUtil';
-import { sectionTitleStyle } from '../common/SectionTitle';
 import { AllowHidingFrontPagePostsContext } from '../dropdowns/posts/PostActions';
-import { HideRepeatedPostsProvider } from '../posts/HideRepeatedPostsContext';
 import classNames from 'classnames';
 import {useUpdateCurrentUser} from "../hooks/useUpdateCurrentUser";
 import { PostFeedDetails, homepagePostFeedsSetting, frontpageDaysAgoCutoffSetting } from '@/lib/instanceSettings';
@@ -17,24 +16,19 @@ import { useContinueReading } from '../recommendations/withContinueReading';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
 import TabPicker, { TabRecord } from './TabPicker';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
-import { LAST_VISITED_FRONTPAGE_COOKIE, RECOMBEE_SETTINGS_COOKIE, SELECTED_FRONTPAGE_TAB_COOKIE } from '../../lib/cookies/cookies';
+import { RECOMBEE_SETTINGS_COOKIE, SELECTED_FRONTPAGE_TAB_COOKIE } from '../../lib/cookies/cookies';
 import { RecombeeConfiguration } from '../../lib/collections/users/recommendationSettings';
-import { isServer } from '@/lib/executionEnvironment';
 import isEqual from 'lodash/isEqual';
 import { capitalize } from "../../lib/vulcan-lib/utils";
-import SettingsButton from "../icons/SettingsButton";
 import SingleColumnSection from "./SingleColumnSection";
 import PostsList2 from "../posts/PostsList2";
 import TagFilterSettings from "../tagging/TagFilterSettings";
-import { RecombeePostsList } from "../posts/RecombeePostsList";
-import CuratedPostsList from "../recommendations/CuratedPostsList";
+import { HomePostsList } from "../posts/HomePostsList";
 import RecombeePostsListSettings from "../posts/RecombeePostsListSettings";
 import BookmarksList from "../bookmarks/BookmarksList";
 import ContinueReadingList from "../recommendations/ContinueReadingList";
-import WelcomePostItem from "../recommendations/WelcomePostItem";
 import { SuspenseWrapper } from './SuspenseWrapper';
 import { defineStyles, useStyles } from '../hooks/useStyles';
-import PostsLoading from '../posts/PostsLoading';
 import { registerComponent } from '@/lib/vulcan-lib/components';
 import AnalyticsInViewTracker from './AnalyticsInViewTracker';
 import UltraFeedSubscriptionsFeed from '../ultraFeed/UltraFeedSubscriptionsFeed';
@@ -45,20 +39,38 @@ import UltraFeedWrappers from '../ultraFeed/UltraFeedWrappers';
 import UltraFeedSettings from '../ultraFeed/UltraFeedSettings';
 import UltraFeedFollowingSettings from '../ultraFeed/UltraFeedFollowingSettings';
 import { IsReturningVisitorContext } from '@/components/layout/IsReturningVisitorContextProvider';
+import ErrorBoundary from './ErrorBoundary';
+import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
+import ForumIcon from './ForumIcon';
+import LWTooltip from './LWTooltip';
+import PostsListDebugSettings from '../posts/PostsListDebugSettings';
+import { PostsListDebugContext, getDebugScoringOverrides, hasCustomDebugOptions } from '../posts/postsListDebugContext';
+import { usePostsListDebugOptions } from '../posts/usePostsListDebugOptions';
+import { breakpoints } from '@/lib/breakpoints';
 
 
 
 // Key is the algorithm/tab name
 type RecombeeCookieSettings = [string, RecombeeConfiguration][];
 
+const expandedTagFilterSettingsStyles = {
+  gridTemplateRows: "1fr",
+  transitionDelay: "0ms",
+  '& $tagFilterSettingsContent': {
+    opacity: 1,
+    visibility: "visible",
+    transitionDelay: "180ms, 0ms",
+  },
+};
+
 const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
   hideOnMobile: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none"
     },
   },
   hideOnDesktop: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none"
     },
   },
@@ -72,40 +84,29 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
     minWidth: 0,
     marginRight: 10,
   },
-  tagFilterSettingsButtonContainerDesktop: {
-    [theme.breakpoints.up('md')]: {
-      alignSelf: "end",
-      opacity: 0.8,
-      display: "flex",
-      border: theme.palette.greyBorder("1px", 0.07),
-      borderRadius: 3,
-      background: theme.palette.panelBackground.bannerAdTranslucent,
-      padding: "5.5px",
-    },
-  },
-  tagFilterSettingsButtonContainerMobile: {
-    [theme.breakpoints.down('sm')]: {
-      alignSelf: "end",
-      opacity: 0.8,
-    },
-    [theme.breakpoints.up('md')]: {
-      display: "none",
-    },
-  },
-  tagFilterSettingsButtonContainerMobileBackground: {
-    [theme.breakpoints.down('sm')]: {
-      display: "flex",
-      border: theme.palette.greyBorder("1px", 0.07),
-      borderRadius: 3,
-      background: theme.palette.panelBackground.default,
-      padding: "5.5px",
-      [theme.breakpoints.down('xs')]: {
-        padding: "4.5px",
+  tagFilterSettings: {
+    display: "grid",
+    gridTemplateRows: "0fr",
+    // Expand before fading in; fade out before collapsing.
+    transition: "grid-template-rows 180ms ease 120ms",
+    '@media (prefers-reduced-motion: reduce)': {
+      '&, & $tagFilterSettingsContent': {
+        transition: "none",
       },
     },
-    [theme.breakpoints.up('md')]: {
-      display: "none",
-    },
+  },
+  tagFilterSettingsContent: {
+    minHeight: 0,
+    overflow: "hidden",
+    opacity: 0,
+    visibility: "hidden",
+    transition: "opacity 120ms ease, visibility 0ms linear 120ms",
+  },
+  tagFilterSettingsExpandedDesktop: {
+    [breakpoints.up('md')]: expandedTagFilterSettingsStyles,
+  },
+  tagFilterSettingsExpandedMobile: {
+    [breakpoints.down('sm')]: expandedTagFilterSettingsStyles,
   },
   ultraFeedSettingsContainer: {
     marginTop: 16,
@@ -113,23 +114,51 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
   ultraFeedFollowingSettingsContainer: {
     marginTop: 16,
   },
-  hideDesktopSettingsButtonOnMobile: {
-    [theme.breakpoints.down('sm')]: {
-      display: "none",
+  controlButtons: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+  },
+  controlButton: {
+    position: "relative",
+    display: "flex",
+    opacity: 0.8,
+    border: theme.palette.greyBorder("1px", 0.07),
+    borderRadius: 3,
+    padding: "5.5px",
+    color: theme.palette.grey[600],
+    cursor: "pointer",
+    '&:hover': {
+      opacity: 1,
+      color: theme.palette.grey[1000],
     },
+  },
+  controlButtonDesktop: {
+    background: theme.palette.panelBackground.bannerAdTranslucent,
+  },
+  controlButtonMobile: {
+    background: theme.palette.panelBackground.default,
+    [breakpoints.down('xs')]: {
+      padding: "4.5px",
+    },
+  },
+  controlIcon: {
+    fontSize: 18,
+  },
+  debugIconActive: {
+    color: theme.palette.primary.main,
+  },
+  debugCustomizedDot: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    width: 9,
+    height: 9,
+    borderRadius: "50%",
+    background: theme.palette.primary.main,
   },
   subscribedAnnouncementPost: {
     marginBottom: 32,
-  },
-  suggestedUsersHideLabel: {
-    ...theme.typography.commentStyle,
-    padding: 4,
-    fontSize: "1rem",
-    color: "unset",
-    opacity: 0.7,
-    '&:hover': {
-      opacity: 0.5,
-    }
   },
   checkboxContainer: {
     display: 'flex',
@@ -161,16 +190,11 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
   },
 }));
 
-export const filterSettingsToggleLabels = {
-  desktopVisible: "Customize (Hide)",
-  desktopHidden: "Customize",
-  mobileVisible: "Customize (Hide)",
-  mobileHidden: "Customize",
-};
-
 const advancedSortingText = "Advanced Sorting/Filtering";
 
 const defaultLimit = 13;
+
+const postsListDebugTabs = ['forum-classic', 'recombee-hybrid', 'recombee-lesswrong-custom'];
 
 function getDefaultDesktopFilterSettingsVisibility(currentUser: UsersCurrent | null) {
   if (!currentUser) {
@@ -331,75 +355,91 @@ function useRecombeeSettings(currentUser: UsersCurrent|null, enabledTabs: TabRec
   };
 }
 
-const FrontpageSettingsButton = ({
-  selectedTab,
-  changeShowTagFilterSettingsDesktop,
-  toggleMobileSettingsVisible,
-  desktopSettingsVisible,
-  mobileSettingsVisible,
-  mobileSettingsButtonLabel,
-  filterSettings,
-  styleDesktopButton = true,
-  labelOverride,
-  labelClassName,
-}: {
-  selectedTab: string;
-  changeShowTagFilterSettingsDesktop: () => void;
-  toggleMobileSettingsVisible?: (newVisibilityState: boolean) => void;
-  desktopSettingsVisible: boolean;
-  mobileSettingsVisible: boolean;
-  mobileSettingsButtonLabel: string;
-  filterSettings: FilterSettings;
-  styleDesktopButton?: boolean;
-  labelOverride?: (settingsVisible: boolean) => string;
-  labelClassName?: string;
+const PostsListControlButton = ({ platform, tooltip, onClick, children }: {
+  platform: Platform,
+  tooltip: string,
+  onClick: () => void,
+  children: React.ReactNode,
 }) => {
   const classes = useStyles(styles);
-  const currentUser = useCurrentUser();
+  const isDesktop = platform === 'desktop';
+
+  return <LWTooltip
+    title={tooltip}
+    placement="top-end"
+    distance={8}
+    hideOnTouchScreens
+    className={isDesktop ? classes.hideOnMobile : classes.hideOnDesktop}
+  >
+    <button
+      type="button"
+      aria-label={tooltip}
+      onClick={onClick}
+      className={classNames(classes.controlButton, isDesktop ? classes.controlButtonDesktop : classes.controlButtonMobile)}
+    >
+      {children}
+    </button>
+  </LWTooltip>;
+}
+
+const settingsButtonTooltip = "Filter Settings";
+
+const FrontpageSettingsButton = ({
+  changeShowTagFilterSettingsDesktop,
+  toggleMobileSettingsVisible,
+  mobileSettingsVisible,
+  filterSettings,
+}: {
+  changeShowTagFilterSettingsDesktop: () => void;
+  toggleMobileSettingsVisible: (newVisibilityState: boolean) => void;
+  mobileSettingsVisible: boolean;
+  filterSettings: FilterSettings;
+}) => {
+  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
-
-  const desktopConfiguration = labelOverride ? {
-    showIcon: false,
-    label: labelOverride(desktopSettingsVisible)
-  } : {
-    showIcon: !!currentUser,
-  } as const;
-
-  const mobileConfiguration = labelOverride ? {
-    showIcon: false,
-    label: labelOverride(mobileSettingsVisible)
-  } : {
-    showIcon: !!currentUser,
-    label: !currentUser ? mobileSettingsButtonLabel : undefined
-  } as const;
+  const icon = <ForumIcon icon="Settings" className={classes.controlIcon} />;
 
   return <>
-    {/* Desktop button */}
-    <div className={classNames(classes.hideDesktopSettingsButtonOnMobile, {
-      [classes.tagFilterSettingsButtonContainerDesktop]: styleDesktopButton
-    })}>
-      <SettingsButton
-        {...desktopConfiguration}
-        labelClassName={labelClassName}
-        onClick={changeShowTagFilterSettingsDesktop}
-      />
-    </div>
-    {/* Mobile button */}
-    {toggleMobileSettingsVisible && <div className={classNames(classes.tagFilterSettingsButtonContainerMobile, {
-      [classes.tagFilterSettingsButtonContainerMobileBackground]: !!currentUser
-    })}>
-      <SettingsButton
-        {...mobileConfiguration}
-        onClick={() => {
-          toggleMobileSettingsVisible(!mobileSettingsVisible);
-          captureEvent("filterSettingsClicked", {
-            settingsVisible: !mobileSettingsVisible,
-            settings: filterSettings,
-            pageSectionContext: "latestPosts",
-            mobile: true
-          });
-        } } />
-    </div>}
+    <PostsListControlButton platform="desktop" tooltip={settingsButtonTooltip} onClick={changeShowTagFilterSettingsDesktop}>
+      {icon}
+    </PostsListControlButton>
+    <PostsListControlButton
+      platform="mobile"
+      tooltip={settingsButtonTooltip}
+      onClick={() => {
+        toggleMobileSettingsVisible(!mobileSettingsVisible);
+        captureEvent("filterSettingsClicked", {
+          settingsVisible: !mobileSettingsVisible,
+          settings: filterSettings,
+          pageSectionContext: "latestPosts",
+          mobile: true
+        });
+      }}
+    >
+      {icon}
+    </PostsListControlButton>
+  </>;
+}
+
+const PostsListDebugButton = ({ active, customized, onClick }: {
+  active: boolean,
+  customized: boolean,
+  onClick: () => void,
+}) => {
+  const classes = useStyles(styles);
+  const tooltip = customized ? "Scoring debug (ranking settings customized)" : "Scoring debug";
+  const icon = <>
+    <ForumIcon icon="Insights" className={classNames(classes.controlIcon, { [classes.debugIconActive]: active })} />
+    {customized && <span className={classes.debugCustomizedDot} />}
+  </>;
+
+  return <>
+    <PostsListControlButton platform="desktop" tooltip={tooltip} onClick={onClick}>
+      {icon}
+    </PostsListControlButton>
+    <PostsListControlButton platform="mobile" tooltip={tooltip} onClick={onClick}>
+      {icon}
+    </PostsListControlButton>
   </>;
 }
 
@@ -414,6 +454,7 @@ const useHasContinueReadingTab = (currentUser: UsersCurrent|null) => {
 const LWHomePosts = ({ children, }: {
   children: React.ReactNode,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const { captureEvent } = useTracking();
 
@@ -422,7 +463,7 @@ const LWHomePosts = ({ children, }: {
   const now = useCurrentTime();
   const hasContinueReading = useHasContinueReadingTab(currentUser);
 
-  const availableTabs: PostFeedDetails[] = homepagePostFeedsSetting.get()
+  const availableTabs: PostFeedDetails[] = homepagePostFeedsSetting.get(forumType)
   const enabledTabs = availableTabs.filter(tab => isTabEnabled(tab, currentUser, query, hasContinueReading ?? false));
 
   const [selectedTab, setSelectedTab] = useSelectedTab(currentUser, enabledTabs);
@@ -436,6 +477,24 @@ const LWHomePosts = ({ children, }: {
   
   const { scenarioConfig, updateScenarioConfig } = useRecombeeSettings(currentUser, enabledTabs, filterSettings);
   const { settings: ultraFeedSettings, updateSettings: updateUltraFeedSettings, truncationMaps } = useUltraFeedSettings();
+
+  const [postsListDebugVisible, setPostsListDebugVisible] = useState(false);
+  const { options: postsListDebugOptions, setOptions: setPostsListDebugOptions } = usePostsListDebugOptions();
+  const showPostsListDebugButton = (userIsAdmin(currentUser) || query.postsListDebug === '1')
+    && postsListDebugTabs.includes(selectedTab);
+  const postsListDebugActive = showPostsListDebugButton && postsListDebugVisible;
+  const scoringOverrides = useMemo(
+    () => showPostsListDebugButton
+      ? getDebugScoringOverrides(postsListDebugOptions.scenario, postsListDebugOptions.paramOverrides)
+      : undefined,
+    [showPostsListDebugButton, postsListDebugOptions],
+  );
+  const postsListDebugSettings = useMemo(
+    () => postsListDebugActive
+      ? { filterSettings, scenario: postsListDebugOptions.scenario, scoringOverrides }
+      : null,
+    [postsListDebugActive, filterSettings, postsListDebugOptions.scenario, scoringOverrides],
+  );
 
   const changeShowTagFilterSettingsDesktop = () => {
     toggleDesktopSettingsVisible(!desktopSettingsVisible);
@@ -472,13 +531,11 @@ const LWHomePosts = ({ children, }: {
     (userIsAdmin(currentUser) && selectedTab.includes('recombee'))
   );
 
-  const mobileSettingsButtonLabel = mobileSettingsVisible ? 'Hide' : 'Customize'
-
-  const settingsButtonProps = { selectedTab, changeShowTagFilterSettingsDesktop, desktopSettingsVisible, mobileSettingsVisible, mobileSettingsButtonLabel, filterSettings };
-
   const inlineTabSettingsButton = <FrontpageSettingsButton
-    {...settingsButtonProps}
+    changeShowTagFilterSettingsDesktop={changeShowTagFilterSettingsDesktop}
     toggleMobileSettingsVisible={toggleMobileSettingsVisible}
+    mobileSettingsVisible={mobileSettingsVisible}
+    filterSettings={filterSettings}
   />;
 
   const settingsPotentiallyVisible = desktopSettingsVisible || mobileSettingsVisible;
@@ -493,20 +550,24 @@ const LWHomePosts = ({ children, }: {
 
   const filterSettingsElement = (
     <AnalyticsContext pageSectionContext="tagFilterSettings">
-      {settingsPotentiallyVisible && <div className={settingsVisibleClassName}>
-        <TagFilterSettings
-          filterSettings={filterSettings} 
-          suggestedTagsQueryRef={suggestedTagsQueryRef}
-          setPersonalBlogFilter={setPersonalBlogFilter} 
-          setTagFilter={setTagFilter} 
-          removeTagFilter={removeTagFilter} 
-          flexWrapEndGrow={false}
-        />
-        {selectedTab === 'recombee-hybrid' && hasSetAnyFilters && <div className={classes.enrichedTagFilterNotice}>
-          In the Enriched tab, filters apply only to "Recent" posts, not "Recommended" posts.
-        </div>}
-  
-      </div>}
+      <div className={classNames(classes.tagFilterSettings, {
+        [classes.tagFilterSettingsExpandedDesktop]: desktopSettingsVisible,
+        [classes.tagFilterSettingsExpandedMobile]: mobileSettingsVisible,
+      })}>
+        <div className={classes.tagFilterSettingsContent}>
+          <TagFilterSettings
+            filterSettings={filterSettings}
+            suggestedTagsQueryRef={suggestedTagsQueryRef}
+            setPersonalBlogFilter={setPersonalBlogFilter}
+            setTagFilter={setTagFilter}
+            removeTagFilter={removeTagFilter}
+            flexWrapEndGrow={false}
+          />
+          {selectedTab === 'recombee-hybrid' && hasSetAnyFilters && <div className={classes.enrichedTagFilterNotice}>
+            In the Enriched tab, filters apply only to "Recent" posts, not "Recommended" posts.
+          </div>}
+        </div>
+      </div>
     </AnalyticsContext>
   );
 
@@ -542,6 +603,10 @@ const LWHomePosts = ({ children, }: {
     </>
   );
 
+  const postsListDebugSettingsElement = postsListDebugActive && settingsPotentiallyVisible && <div className={settingsVisibleClassName}>
+    <PostsListDebugSettings options={postsListDebugOptions} onChange={setPostsListDebugOptions} />
+  </div>;
+
   let settings = null;
   if (selectedTab === 'forum-classic') { 
     settings = filterSettingsElement;
@@ -555,7 +620,7 @@ const LWHomePosts = ({ children, }: {
     settings = recombeeSettingsElement;
   }
 
-  const dateCutoff = moment(now).subtract(frontpageDaysAgoCutoffSetting.get()*24, 'hours').startOf('hour').toISOString();
+  const dateCutoff = moment(now).subtract(frontpageDaysAgoCutoffSetting.get(forumType)*24, 'hours').startOf('hour').toISOString();
 
   const recentPostsTerms: PostsViewTerms = {
     filterSettings,
@@ -582,51 +647,47 @@ const LWHomePosts = ({ children, }: {
               showDescriptionOnHover
             />
           </div>
-          {showInlineTabSettingsButton && inlineTabSettingsButton}
+          <div className={classes.controlButtons}>
+            {showPostsListDebugButton && <PostsListDebugButton
+              active={postsListDebugVisible}
+              customized={hasCustomDebugOptions(postsListDebugOptions)}
+              onClick={() => setPostsListDebugVisible(!postsListDebugVisible)}
+            />}
+            {showInlineTabSettingsButton && inlineTabSettingsButton}
+          </div>
         </div>
         {settings}
+        {postsListDebugSettingsElement}
+        <PostsListDebugContext.Provider value={postsListDebugSettings}>
         <SuspenseWrapper name="LWHomePostsInner">
             {/* Allow hiding posts from the front page*/}
             <AllowHidingFrontPagePostsContext.Provider value={true}>
               {/* LATEST POSTS (Hacker News Algorithm) */}
               {/* Frustratingly, the AnalyticsContext update doesn't update upon switching tab so it's necessary to have a wrapper around each section individually, could be investigated further */}
               {(selectedTab === 'forum-classic') && <AnalyticsContext feedType={selectedTab}>
-                <SuspenseWrapper
-                  name="LWHomePosts-forum-classic"
-                  fallback={<PostsLoading placeholderCount={defaultLimit+2} loadMore/>}
-                >
-                  <HideRepeatedPostsProvider>
-                    <WelcomePostItem repeatedPostsPrecedence={1} />
-                    <CuratedPostsList overrideLimit={2} repeatedPostsPrecedence={2}/>
-                    <PostsList2
-                      terms={recentPostsTerms}
-                      alwaysShowLoadMore
-                      hideHiddenFrontPagePosts
-                      repeatedPostsPrecedence={3}
-                    >
-                      <Link to={"/allPosts"}>{advancedSortingText}</Link>
-                    </PostsList2> 
-                  </HideRepeatedPostsProvider>
-                </SuspenseWrapper>
+                <HomePostsList algorithm={'forum-classic'} settings={{ filterSettings, scoringOverrides }}>
+                  <Link to={"/allPosts"}>{advancedSortingText}</Link>
+                </HomePostsList>
               </AnalyticsContext>}
               
               {/* ENRICHED LATEST POSTS */}
               {selectedTab === 'recombee-hybrid' && <AnalyticsContext feedType={selectedTab}>
-                <RecombeePostsList 
+                <HomePostsList 
                   algorithm={'recombee-hybrid'} 
                   settings={{
                     ...scenarioConfig,
                     hybridScenarios: {
                       fixed: 'forum-classic', 
                       configurable: 'recombee-lesswrong-custom'
-                    }
+                    },
+                    scoringOverrides,
                   }} 
                 />
               </AnalyticsContext>}
 
               {/* JUST RECOMMENDATIONS */}
               {selectedTab === 'recombee-lesswrong-custom' && <AnalyticsContext feedType={selectedTab}>
-                <RecombeePostsList algorithm={'recombee-lesswrong-custom'} settings={scenarioConfig} />
+                <HomePostsList algorithm={'recombee-lesswrong-custom'} settings={scenarioConfig} />
               </AnalyticsContext>}
 
               {/* BOOKMARKS */}
@@ -640,20 +701,22 @@ const LWHomePosts = ({ children, }: {
               </AnalyticsContext>}
 
               {/* FEED */}
-              {(selectedTab === 'ultrafeed') && <UltraFeedWrappers
-                feedType="ultraFeed"
-                incognitoMode={ultraFeedSettings.resolverSettings.incognitoMode}
-              >
-                <UltraFeedMainFeed
-                  settings={ultraFeedSettings}
-                  fetchPolicy="cache-first"
-                  firstPageSize={15}
-                  pageSize={30}
-                />
-              </UltraFeedWrappers>}
+              {(selectedTab === 'ultrafeed') && <ErrorBoundary fallback={<UltraFeedErrorFallback />}>
+                <UltraFeedWrappers
+                  feedType="ultraFeed"
+                  incognitoMode={ultraFeedSettings.resolverSettings.incognitoMode}
+                >
+                  <UltraFeedMainFeed
+                    settings={ultraFeedSettings}
+                    fetchPolicy="cache-first"
+                    firstPageSize={15}
+                    pageSize={30}
+                  />
+                </UltraFeedWrappers>
+              </ErrorBoundary>}
 
               {/* FOLLOWING */}
-              {(selectedTab === 'following') && <>
+              {(selectedTab === 'following') && <ErrorBoundary fallback={<UltraFeedErrorFallback />}>
                 <div className={classes.ultraFeedFollowingHeader}>
                   <SubscribedHideReadCheckbox
                     checked={ultraFeedSettings?.resolverSettings?.subscriptionsFeedSettings?.hideRead ?? false}
@@ -674,13 +737,14 @@ const LWHomePosts = ({ children, }: {
                 >
                   <UltraFeedSubscriptionsFeed embedded={true} settings={ultraFeedSettings} showHideReadToggle={false} />
                 </UltraFeedWrappers>
-               </>}
+              </ErrorBoundary>}
 
               {/* CHRONOLIGCAL FEED */}
               {(selectedTab === 'forum-chronological') && <AnalyticsContext feedType={selectedTab}>
                 <PostsList2 
                   terms={{...recentPostsTerms, view: "new"}} 
                   alwaysShowLoadMore 
+                  animateLoadMore
                   hideHiddenFrontPagePosts
                 >
                   <Link to={"/allPosts"}>{advancedSortingText}</Link>
@@ -689,6 +753,7 @@ const LWHomePosts = ({ children, }: {
 
             </AllowHidingFrontPagePostsContext.Provider>
         </SuspenseWrapper>
+        </PostsListDebugContext.Provider>
         
         {!selectedTabSettings.isInfiniteScroll && <>
           {children}
@@ -707,5 +772,3 @@ function ContinueReadingTab() {
 export default registerComponent("LWHomePosts", LWHomePosts, {
   areEqual: "auto",
 });
-
-

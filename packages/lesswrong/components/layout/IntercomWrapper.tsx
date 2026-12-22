@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { intercomAppIdSetting } from '@/lib/instanceSettings';
@@ -10,6 +11,8 @@ import { useCookiePreferences } from '../hooks/useCookiesWithConsent';
 import { isStandaloneRoute } from '@/lib/routeChecks';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { bottomClearOfNarrationPlayer, NARRATION_PLAYER_IN_CORNER_CLASS } from '../narration/narrationPlayerLayout';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('IntercomWrapper', (theme: ThemeType) => ({
   "@global": {
@@ -23,15 +26,23 @@ const styles = defineStyles('IntercomWrapper', (theme: ThemeType) => ({
     },
 
     // Deactivate intercom on smaller devices
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       "#intercom-container, .intercom-lightweight-app": {
         display: "none",
       }
-    }
+    },
+    // Intercom's launcher is normally 20px from the bottom of the screen.
+    // Before the messenger has loaded, it's a placeholder with a class of its
+    // own. Afterwards, the element that positions it has no class to select
+    // it by, and is recognizable only by the launcher's frame inside it.
+    [`body.${NARRATION_PLAYER_IN_CORNER_CLASS} .intercom-lightweight-app-launcher, body.${NARRATION_PLAYER_IN_CORNER_CLASS} .intercom-app > div:has(> .intercom-launcher-frame)`]: {
+      bottom: `${bottomClearOfNarrationPlayer(20)} !important`,
+    },
   },
 }));
 
 const IntercomWrapper = () => {
+  const { forumType } = useForumType();
   const currentUser = useCurrentUser();
   const { pathname } = useLocation();
   const _classes = useStyles(styles);
@@ -51,7 +62,7 @@ const IntercomWrapper = () => {
   if (currentUser && !currentUser.hideIntercom) {
     return <div id="intercom-outer-frame">
       <Intercom
-        appID={intercomAppIdSetting.get()}
+        appID={intercomAppIdSetting.get(forumType)}
         user_id={currentUser._id}
         email={getUserEmail(currentUser)}
         name={currentUser.displayName}
@@ -59,7 +70,7 @@ const IntercomWrapper = () => {
     </div>
   } else if (!currentUser) {
     return <div id="intercom-outer-frame">
-      <Intercom appID={intercomAppIdSetting.get()} />
+      <Intercom appID={intercomAppIdSetting.get(forumType)} />
     </div>
   } else {
     return null

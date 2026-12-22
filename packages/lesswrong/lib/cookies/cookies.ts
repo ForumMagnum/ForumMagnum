@@ -2,6 +2,12 @@ import { registerCookie } from "./utils";
 
 // First party cookies
 
+export const FORUM_TYPE_COOKIE = registerCookie({
+  name: "forumType",
+  type: "necessary",
+  description: "Set to AlignmentForum to display the Alignment Forum for debugging",
+});
+
 export const CLIENT_ID_COOKIE = registerCookie({
   name: "clientId",
   type: "necessary",
@@ -46,12 +52,6 @@ export const SHOW_QUICK_TAKES_SECTION_COOKIE = registerCookie({
   description: "Whether to show the quick takes section on the EA Forum home page",
 })
 
-export const SHOW_QUICK_TAKES_SECTION_COMMUNITY_COOKIE = registerCookie({
-  name: 'show_quick_takes_community',
-  type: "necessary",
-  description: "Whether to include quick takes tagged with community in the home page quick takes section",
-})
-
 export const SHOW_POPULAR_COMMENTS_SECTION_COOKIE = registerCookie({
   name: 'show_popular_comments_section',
   type: "necessary",
@@ -70,10 +70,10 @@ export const SHOW_PODCAST_PLAYER_COOKIE = registerCookie({
   description: "Whether to show the podcast player on a posts pages",
 });
 
-export const HIDE_WELCOME_BOX_COOKIE = registerCookie({
-  name: "hide_welcome_box",
+export const NARRATION_PLAYBACK_RATE_COOKIE = registerCookie({
+  name: "narration_playback_rate",
   type: "necessary",
-  description: "Controls whether the welcome box on a post page is hidden",
+  description: "The playback speed chosen in the post narration player",
 });
 
 export const HIDE_MAP_COOKIE = registerCookie({name: `hideMapFromFrontpage`, type: "necessary", description: "Stores whether the user has hidden the map from the frontpage."});
@@ -144,6 +144,12 @@ export const RECOMBEE_SETTINGS_COOKIE = registerCookie({
   description: "Stores recombee settings for admins experimenting with latest posts"
 });
 
+export const POSTS_LIST_DEBUG_OPTIONS_COOKIE = registerCookie({
+  name: "posts_list_debug_options",
+  type: "necessary",
+  description: "Stores the ranking settings chosen in the scoring debug panel of the frontpage posts list, if any differ from the defaults",
+});
+
 export const NEW_POSTS_LIST_VIEW_TOGGLE_COOKIE = registerCookie({
   name: "new_posts_list_view_toggle",
   type: "necessary",
@@ -184,14 +190,6 @@ export const HIDE_EAG_BANNER_COOKIE = registerCookie({
   name: "hide_eag_banner",
   type: "necessary",
   description: "Don't show any EAG(x) banners",
-});
-
-export const NAV_MENU_FLAG_COOKIE_PREFIX = "nav_menu_flag_";
-registerCookie({
-  name: `${NAV_MENU_FLAG_COOKIE_PREFIX}[*]`,
-  matches: (name: string) => name.startsWith(NAV_MENU_FLAG_COOKIE_PREFIX),
-  type: "necessary",
-  description: "Whether or not to show particular flags in the main navigation menu",
 });
 
 export const SHOW_LLM_CHAT_COOKIE = registerCookie({
@@ -297,21 +295,6 @@ registerCookie({
   type: "functional",
   thirdPartyName: "Intercom",
   description: "Miscellaneous cookies which may be set by Intercom",
-});
-
-// Datadog
-registerCookie({
-  name: "dd_cookie_test_",
-  type: "analytics",
-  thirdPartyName: "Datadog",
-  description: "Cookie used by Datadog to test if cookies are enabled",
-});
-
-registerCookie({
-  name: "_dd_s",
-  type: "analytics",
-  thirdPartyName: "Datadog",
-  description: "Main cookie used by datadog to track sessions",
 });
 
 // Hotjar

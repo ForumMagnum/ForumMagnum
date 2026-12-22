@@ -5,23 +5,36 @@ import InputLabel from '@/lib/vendor/@material-ui/core/src/InputLabel';
 import FormControl from '@/lib/vendor/@material-ui/core/src/FormControl';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
-import { darken, lighten } from '@/lib/vendor/@material-ui/core/src/styles/colorManipulator';
-import { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
-import { ClearInput } from './ClearInput';
+import { darken, fade, lighten } from '@/lib/vendor/@material-ui/core/src/styles/colorManipulator';
+import { FieldValueBinding } from '@/components/tanstack-form-components/BaseAppForm';
+import { invertIfDarkMode, invertIfDarkModePreservingHue } from '@/themes/colorUtil';
 
 const styles = defineStyles("DatePicker", (theme: ThemeType) => {
+  // Shades made with lighten/darken are computed from these light-mode colors
+  // and then inverted for dark mode. Applying lighten/darken to an
+  // already-inverted color moves the dark-mode shade in the wrong direction
+  // (eg a hover state that gets less prominent instead of more).
+  const lightModeHighlightedColor = "#3dcc4a";
+  const lightModeHolidaysColor = "#ff6803";
+  const lightModeMutedColor = "#ccc";
+  const lightModeSelectedColor = "#216ba5";
+
   const datepicker__backgroundColor = theme.palette.grey[140];
-  const datepicker__borderColor = theme.palette.invertIfDarkMode("#aeaeae");
-  const datepicker__highlightedColor = theme.palette.invertIfDarkMode("#3dcc4a");
-  const datepicker__holidaysColor = theme.palette.invertIfDarkMode("#ff6803");
-  const datepicker__mutedColor = theme.palette.invertIfDarkMode("#ccc");
-  const datepicker__selectedColor = theme.palette.invertIfDarkMode("#216ba5");
-  const datepicker__selectedColorDisabled = theme.dark
-    ? "rgba(222, 148, 90, .5)"
-    : "rgba(33, 107, 165, .5)";
+  const datepicker__borderColor = invertIfDarkMode("#aeaeae");
+  const datepicker__highlightedColor = invertIfDarkModePreservingHue(lightModeHighlightedColor);
+  const datepicker__highlightedHoverColor = invertIfDarkModePreservingHue(darken(lightModeHighlightedColor, .05));
+  const datepicker__holidaysColor = invertIfDarkModePreservingHue(lightModeHolidaysColor);
+  const datepicker__holidaysHoverColor = invertIfDarkModePreservingHue(darken(lightModeHolidaysColor, .1));
+  const datepicker__mutedColor = invertIfDarkMode(lightModeMutedColor);
+  const datepicker__mutedHoverColor = invertIfDarkMode(darken(lightModeMutedColor, .1));
+  const datepicker__selectedColor = invertIfDarkModePreservingHue(lightModeSelectedColor);
+  const datepicker__selectedHoverColor = invertIfDarkModePreservingHue(darken(lightModeSelectedColor, .05));
+  const datepicker__selectedColorDisabled = fade(datepicker__selectedColor, .5);
+  const datepicker__keyboardSelectedColor = invertIfDarkModePreservingHue(lighten(lightModeSelectedColor, .45));
   const datepicker__textColor = theme.palette.text.maxIntensity;
   const datepicker__headerColor = theme.palette.greyAlpha(1.0);
-  const datepicker__navigationDisabledColor = lighten(datepicker__mutedColor, .1);
+  const datepicker__navigationDisabledColor = invertIfDarkMode(lighten(lightModeMutedColor, .1));
+  const datepicker__navigationHoverColor = invertIfDarkMode(darken(lightModeMutedColor, .15));
   const datepicker__border = `1px solid ${datepicker__borderColor};`;
   const datepicker__borderRadius = "0.3rem";
   const datepicker__dayMargin = "0.166rem";
@@ -52,10 +65,19 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
     input: {
       borderBottom: `solid 1px ${theme.palette.grey[550]}`,
       padding: '6px 0 7px 0',
-      background: 'transparent'
+      background: 'transparent',
+      // Needs the extra specificity to override a global `input:focus` border reset
+      "&:focus": {
+        borderBottom: `solid 1px ${theme.palette.primary.main}`,
+      },
+    },
+    clearableInput: {
+      paddingRight: 22,
     },
     error: {
-      borderBottom: `solid 1px ${theme.palette.error.main}`,
+      "&, &:focus": {
+        borderBottom: `solid 1px ${theme.palette.error.main}`,
+      },
     },
     label: {
       position:"relative",
@@ -63,7 +85,10 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
       fontSize: 10,
     },
     timezone: {
-      marginLeft: 4
+      marginLeft: 6,
+      fontSize: 12,
+      color: theme.palette.text.dim,
+      whiteSpace: "nowrap",
     },
   
     wrapperAbove: {
@@ -79,6 +104,9 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
   
     // Styles from react-datepicker (https://github.com/Hacker0x01/react-datepicker/blob/main/docs/datepicker.md)
     wrapper: {
+      display: "flex",
+      alignItems: "baseline",
+
       "& .react-datepicker-wrapper": {
         display: "inline-block",
         padding: 0,
@@ -227,8 +255,8 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
         },
       
         "&:hover": {
-          "*::before": {
-            borderColor: darken(datepicker__mutedColor, .15),
+          "& *::before": {
+            borderColor: datepicker__navigationHoverColor,
           }
         }
       },
@@ -426,7 +454,7 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
           color: theme.palette.text.invertedBackgroundText,
       
           "&:hover": {
-            backgroundColor: "color.adjust(datepicker__selectedColor, -5%)",
+            backgroundColor: datepicker__selectedHoverColor,
           }
         }
       },
@@ -467,7 +495,7 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
           color: theme.palette.text.invertedBackgroundText,
       
           '&:not([aria-disabled="true"]):hover': {
-            backgroundColor: darken(datepicker__highlightedColor, .05),
+            backgroundColor: datepicker__highlightedHoverColor,
           },
       
           "&--custom-1": {
@@ -501,7 +529,7 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
           },
       
           "&:not([aria-disabled='true']):hover": {
-            backgroundColor: darken(datepicker__holidaysColor, .1),
+            backgroundColor: datepicker__holidaysHoverColor,
           },
       
           "&:hover .overlay": {
@@ -516,17 +544,17 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
           color: theme.palette.text.invertedBackgroundText,
       
           '&:not([aria-disabled="true"]):hover': {
-            backgroundColor: darken(datepicker__selectedColor, .05),
+            backgroundColor: datepicker__selectedHoverColor,
           }
         },
       
         "&--keyboard-selected": {
           borderRadius: datepicker__borderRadius,
-          backgroundColor: lighten(datepicker__selectedColor, .45),
+          backgroundColor: datepicker__keyboardSelectedColor,
           color: theme.palette.text.maxIntensity,
       
           '&:not([aria-disabled="true"]):hover': {
-            backgroundColor: darken(datepicker__selectedColor, .05),
+            backgroundColor: datepicker__selectedHoverColor,
           }
         },
       
@@ -589,7 +617,7 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
           cursor: "pointer",
       
           "& .react-datepicker__year-read-view--down-arrow, & .react-datepicker__month-read-view--down-arrow": {
-            borderTopColor: darken(datepicker__mutedColor, .1),
+            borderTopColor: datepicker__mutedHoverColor,
           }
         },
       
@@ -647,11 +675,11 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
           backgroundColor: datepicker__mutedColor,
       
           "& .react-datepicker__navigation--years-upcoming": {
-            borderBottomColor: darken(datepicker__mutedColor, .1),
+            borderBottomColor: datepicker__mutedHoverColor,
           },
       
           "& .react-datepicker__navigation--years-previous": {
-            borderTopColor: darken(datepicker__mutedColor, .1),
+            borderTopColor: datepicker__mutedHoverColor,
           }
         },
       
@@ -676,18 +704,19 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
       
         "&::after": {
           cursor: "pointer",
-          backgroundColor: datepicker__selectedColor,
-          color: theme.palette.text.maxIntensity,
-          borderRadius: "50%",
+          color: theme.palette.greyAlpha(0.35),
           height: "16px",
           width: "16px",
-          padding: "2px",
-          fontSize: "12px",
+          fontSize: "16px",
           lineHeight: 1,
           textAlign: "center",
           display: "table-cell",
           verticalAlign: "middle",
           content: '"\u00d7"',
+        },
+
+        "&:hover::after": {
+          color: theme.palette.greyAlpha(0.7),
         },
       
         "&--disabled": {
@@ -695,7 +724,7 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
       
           "&::after": {
             cursor: "default",
-            backgroundColor: datepicker__mutedColor,
+            color: datepicker__mutedColor,
           }
         }
       },
@@ -773,13 +802,16 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
  * a date/time. Needs the wrapping to get its styles. This is split from
  * FormComponentDateTime so that it can be used in non-vulcan-forms contexts.
  */
-export const DatePicker = ({label, name, value, below, onChange}: {
+export const DatePicker = ({label, name, value, below, placeholder="Select a date", onChange, onClear}: {
   label?: string,
   name?: string,
   value?: Date,
   below?: boolean,
+  placeholder?: string,
   onChange: (newValue: Date) => void,
   onClose?: (newValue: Date) => void,
+  /** If provided, the input shows a clear button while it has a value */
+  onClear?: () => void,
 }) => {
   const classes = useStyles(styles);
   // since tz abbrev can depend on the date (i.e. EST vs EDT),
@@ -788,21 +820,24 @@ export const DatePicker = ({label, name, value, below, onChange}: {
   const [error, setError] = useState(false)
   const valueIsNullRef = useRef(!value)
 
-  const handleDateChange = useCallback((newDate: Date) => {
+  const handleDateChange = useCallback((newDate: Date | null) => {
     if (newDate) {
       onChange(newDate);
+      setError(false)
+    } else if (onClear) {
+      onClear();
       setError(false)
     } else {
       setError(true)
     }
-  }, [onChange]);
+  }, [onChange, onClear]);
 
   const valueJustCleared = !value && valueIsNullRef.current
   valueIsNullRef.current = !value
 
   return <FormControl>
     <InputLabel className={classes.label}>
-      { label } <span className={classes.timezone}>({tzDate.tz(moment.tz.guess()).zoneAbbr()})</span>
+      { label }
     </InputLabel>
     <div className={classNames(classes.wrapper, {
       [classes.wrapperAbove]: !below,
@@ -814,14 +849,21 @@ export const DatePicker = ({label, name, value, below, onChange}: {
         selected={value}
         onChange={handleDateChange}
         timeInputLabel="Time:"
+        placeholderText={placeholder}
+        isClearable={!!onClear}
+        className={classNames(classes.input, {
+          [classes.clearableInput]: !!onClear,
+          [classes.error]: error,
+        })}
       />
+      <span className={classes.timezone}>{tzDate.tz(moment.tz.guess()).zoneAbbr()}</span>
     </div>
   </FormControl>
 }
 
 
 export const FormComponentDatePicker = ({ field, label, name, below }: {
-  field: TypedFieldApi<Date | null | undefined>,
+  field: FieldValueBinding<Date | null | undefined, AnyBecauseHard>,
   label: string,
   name?: string,
   below?: boolean,
@@ -829,16 +871,16 @@ export const FormComponentDatePicker = ({ field, label, name, below }: {
   const value = field.state.value;
   const date = value ? (typeof value === 'string' ? new Date(value) : value) : undefined;
 
-  return (<>
+  return (
     <DatePicker
       label={label}
       name={name}
       value={date}
       onChange={field.handleChange}
+      onClear={() => field.handleChange(null)}
       below={below}
     />
-    <ClearInput clearField={() => field.handleChange(null)} />
-  </>);
+  );
 }
 
 

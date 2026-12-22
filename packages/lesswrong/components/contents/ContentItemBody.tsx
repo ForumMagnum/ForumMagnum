@@ -1,7 +1,7 @@
-import React, { useContext, useEffect, useImperativeHandle, useMemo, useRef, type CSSProperties } from 'react';
-import { addNofollowToHTML, ContentReplacedSubstringComponentInfo, replacementComponentMap, type ContentItemBodyProps } from './contentBodyUtil';
+import React, { useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { addNofollowToRel, ContentReplacedSubstringComponentInfo, replacementComponentMap, type ContentItemBodyProps } from './contentBodyUtil';
 import * as htmlparser2 from "htmlparser2";
-import { type ChildNode as DomHandlerChildNode, type Node as DomHandlerNode, Element as DomHandlerElement, Text as DomHandlerText } from 'domhandler';
+import { type ChildNode as DomHandlerChildNode, Element as DomHandlerElement, Text as DomHandlerText } from 'domhandler';
 import pick from 'lodash/pick';
 import { MaybeScrollableBlock } from './HorizScrollBlock';
 import HoverPreviewLink from '../linkPreview/HoverPreviewLink';
@@ -14,25 +14,280 @@ import { hasCollapsedFootnotes } from '@/lib/betas';
 import { CollapsedFootnotes } from './CollapsedFootnotes';
 import { WrappedStrawPoll } from './WrappedStrawPoll';
 import { HydratedIframeWidget } from './HydratedIframeWidget';
+import { IframeWidgetLinkedStateContext, createIframeWidgetLinkedStateGroup } from '@/components/lexical/embeds/IframeWidgetEmbed/iframeWidgetLinkedState';
 import { validateUrl } from '@/lib/vulcan-lib/utils';
 import { useTracking } from '@/lib/analyticsEvents';
+import { useFilteredCurrentUser } from '../common/withUser';
 import repeat from 'lodash/repeat';
-import { captureException } from '@/lib/sentryWrapper';
 import { getColorReplacementsCache } from '@/themes/userThemes/darkMode';
-import { colorToString, invertColor, parseColor } from '@/themes/colorUtil';
+import { colorToString, invertColorPreservingHue, parseColor } from '@/themes/colorUtil';
 import { useAbstractThemeOptions } from '../themes/useTheme';
 import { useStyles } from '../hooks/useStyles';
 import { getHighlights, highlightCodeElement, updateHighlightContext, removeHighlightContext, codeHighlightStyles } from '@/lib/codeHighlighting';
 import dynamic from 'next/dynamic';
+import SpoilerBlock, { containsSpoilerClassName, removeSpoilerClassNames } from './SpoilerBlock';
+import { ContentItemBodyContext } from './ContentItemBodyContext';
+import { handleMathCopy } from './mathCopyHandler';
+import classNames from 'classnames';
+import { cyrb53 } from '@/lib/utils/cyrb53';
+import { justifiedBlockAttribute, justifiedFillAttribute, justifiedLastLineFillProperty, justifiedLeafAttribute, justifiedLineBreakAttribute, justifiedLinesAttribute, justifiedTextAttribute, justifiedTextStyles } from './justifiedText/justifiedTextStyles';
+import { useJustifiedLayouts, type JustifiedLayouts } from './justifiedText/useJustifiedLayouts';
+import type { LeafPart } from './justifiedText/paragraphLayout';
 
 const ContentCodeBlockWithMenu = dynamic(() => import('./ContentCodeBlockWithMenu'));
 
 type PassedThroughContentItemBodyProps = Pick<ContentItemBodyProps, "description"|"noHoverPreviewPrefetch"|"nofollow"|"contentStyleType"|"replacedSubstrings"|"idInsertions"> & {
   themeName: UserThemeSetting,
   bodyRef: React.RefObject<HTMLDivElement|null>,
+  justifiedText: JustifiedTextProps|null,
+}
+
+/** What ContentItemBodyInner needs for rendering justified text. Null if the content isn't justified. */
+interface JustifiedTextProps extends JustifiedBlocks {
+  classes: ClassesType<(typeof justifiedTextStyles)["styles"]>
+  /** Null until the content has been laid out, which can only be done once it's been rendered */
+  layouts: JustifiedLayouts|null
+}
+
+export const rootTagShouldBeHorizontallyScrollable = (tagName: string, attribs: Record<string, AnyBecauseHard>): boolean => {
+  if (['p','div','table','figure'].includes(tagName)) {
+    return true;
+  } else if (tagName === "span") {
+    const classes = (attribs.className ?? "").split(" ");
+    return classes.includes("math-tex");
+  } else if (tagName === 'mjx-container') {
+    return attribs.display === 'true';
+  } else {
+    return false;
+  }
 }
 
 type SubstitutionsAttr = Array<{substitutionIndex: number, isSplitContinuation: boolean, invertColors?: boolean}>;
+
+/**
+ * Tags which, when they appear as the first thing inside a block, mean that
+ * block's contents are laid out as blocks rather than as inline content.
+ */
+const blockLevelTagNames = new Set([
+  "address", "article", "aside", "blockquote", "details", "dialog", "div", "dd",
+  "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2",
+  "h3", "h4", "h5", "h6", "header", "hgroup", "hr", "li", "main", "nav", "ol",
+  "p", "pre", "section", "table", "ul",
+]);
+
+function isWhitespaceTextNode(node: DomHandlerChildNode): boolean {
+  return node.type === htmlparser2.ElementType.Text && node.data.trim() === '';
+}
+
+/**
+ * Whether all of an element's children are block-level elements (ignoring
+ * whitespace-only text between them). Used for spoiler blocks, whose
+ * children are revealed one at a time on hover when they're blocks.
+ */
+function childrenAreBlockLevel(childNodes: DomHandlerChildNode[]): boolean {
+  let sawBlock = false;
+  for (const child of childNodes) {
+    if (isWhitespaceTextNode(child)) continue;
+    if (child.type !== htmlparser2.ElementType.Tag) return false;
+    if (!blockLevelTagNames.has(child.tagName.toLowerCase())) return false;
+    sawBlock = true;
+  }
+  return sawBlock;
+}
+
+/**
+ * Block-level tags which we can't put an id-insertion inside of, either because
+ * they can't have children at all, or because their content model doesn't allow
+ * arbitrary inline content.
+ */
+const dontDescendIntoTagNames = new Set([
+  "hr", "table", "thead", "tbody", "tfoot", "tr",
+]);
+
+/**
+ * Given the children of an element which is the target of an id-insertion,
+ * return the index of the child that the insertion should be moved into, or
+ * null if the insertion should just go at the start of this element.
+ *
+ * Id-insertions (used for side-comment indicators) are inline elements which
+ * are inserted at the start of the block they're attached to. If that block's
+ * contents are themselves blocks (as in `<li><p>...</p></li>`, which is how
+ * list items in posts are usually structured), then inserting an inline element
+ * at the start displaces the first block from matching `:first-child`. Content
+ * styles use that selector to suppress the top margin of the first paragraph in
+ * a block, so the result is a spurious blank line at the start of the list item.
+ * Recursing into the first block child instead avoids this (and the anonymous
+ * block box that an inline element in a block-formatting context would
+ * otherwise generate).
+ */
+function getIdInsertionDescendIndex(childNodes: DomHandlerChildNode[]): number|null {
+  for (let i=0; i<childNodes.length; i++) {
+    const child = childNodes[i];
+    if (child.type === htmlparser2.ElementType.Text) {
+      // Whitespace between tags doesn't count as inline content
+      if (child.data.trim() === "") continue;
+      return null;
+    }
+    if (child.type === htmlparser2.ElementType.Comment) {
+      continue;
+    }
+    if (child.type !== htmlparser2.ElementType.Tag) {
+      return null;
+    }
+    const tagName = child.tagName.toLowerCase();
+    if (!blockLevelTagNames.has(tagName) || dontDescendIntoTagNames.has(tagName)) {
+      return null;
+    }
+    return i;
+  }
+  return null;
+}
+
+const justifiedBlockTagNames = new Set(["p", "li"]);
+
+/**
+ * Tags whose contents are never set as justified text: tables and figures
+ * have their own alignment, and code and diagrams aren't prose.
+ */
+const unjustifiedContainerTagNames = new Set(["table", "figure", "pre", "svg"]);
+
+/** Which parts of some content are set as justified text */
+interface JustifiedBlocks {
+  /**
+   * The blocks that are set as justified text. Blocks which only have inline
+   * content are numbered, and we choose where their lines end; the rest are
+   * null, and are left to the browser.
+   */
+  blockIndexes: Map<DomHandlerElement, number|null>
+  /** Numbers the text nodes of the numbered blocks */
+  leafIndexes: Map<DomHandlerText, number>
+  /** Numbers the <br>s of the numbered blocks */
+  lineBreakIndexes: Map<DomHandlerElement, number>
+  /** Elements in justified blocks whose inline `white-space` style is dropped */
+  collapsedWhitespaceElements: Set<DomHandlerElement>
+}
+
+const preservedWhitespaceStylePattern = /white-space\s*:\s*(pre|break-spaces)/i;
+
+/** The elements in and including `element` which have an inline style that preserves whitespace */
+function findPreservedWhitespaceElements(element: DomHandlerElement): DomHandlerElement[] {
+  return htmlparser2.DomUtils.findAll(el => preservedWhitespaceStylePattern.test(el.attribs.style ?? ""), [element]);
+}
+
+/**
+ * Text pasted from Google Docs has `white-space: pre-wrap` on all of it,
+ * which doesn't go with being justified: we lay out lines with collapsed
+ * whitespace, and Firefox gives justified lines of it trailing spaces that
+ * overflow. It usually makes no difference to the text, in which case we
+ * drop it. If there are line breaks or tabs for it to preserve, the block
+ * isn't justified.
+ */
+function hasPreservedLineBreaks(element: DomHandlerElement): boolean {
+  return findPreservedWhitespaceElements(element).some(preserved => (
+    findTextLeavesAndLineBreaks(preserved.childNodes).some(node => (
+      node.type === htmlparser2.ElementType.Text && /[\n\t\r\f]/.test(node.data)
+    ))
+  ));
+}
+
+function findJustifiedBlockElements(nodes: DomHandlerChildNode[]): DomHandlerElement[] {
+  return nodes.flatMap(node => {
+    if (node.type !== htmlparser2.ElementType.Tag) return [];
+    const tagName = node.tagName.toLowerCase();
+    if (unjustifiedContainerTagNames.has(tagName)) return [];
+
+    const nestedBlocks = findJustifiedBlockElements(node.childNodes);
+    const hasOwnAlignment = /text-align/i.test(node.attribs.style ?? "");
+    const isJustified = justifiedBlockTagNames.has(tagName) && !hasOwnAlignment && !hasPreservedLineBreaks(node);
+    return isJustified ? [node, ...nestedBlocks] : nestedBlocks;
+  });
+}
+
+/** The text nodes and <br>s inside a block which are rendered as part of its text */
+function findTextLeavesAndLineBreaks(nodes: DomHandlerChildNode[]): Array<DomHandlerText|DomHandlerElement> {
+  return nodes.flatMap((node): Array<DomHandlerText|DomHandlerElement> => {
+    if (node.type === htmlparser2.ElementType.Text) return [node];
+    if (node.type !== htmlparser2.ElementType.Tag) return [];
+    const tagName = node.tagName.toLowerCase();
+    if (tagName === "br") return [node];
+    return tagName === "svg" ? [] : findTextLeavesAndLineBreaks(node.childNodes);
+  });
+}
+
+function hasOnlyInlineContent(element: DomHandlerElement): boolean {
+  return element.childNodes.every(child => (
+    child.type !== htmlparser2.ElementType.Tag
+    || (!blockLevelTagNames.has(child.tagName.toLowerCase()) && hasOnlyInlineContent(child))
+  ));
+}
+
+function findJustifiedBlocks(nodes: DomHandlerChildNode[]): JustifiedBlocks {
+  const blocks = findJustifiedBlockElements(nodes);
+  const inlineBlocks = blocks.filter(hasOnlyInlineContent);
+  const inlineBlockIndexes = new Map(inlineBlocks.map((block, i) => [block, i]));
+  const leavesAndLineBreaks = inlineBlocks.flatMap(block => findTextLeavesAndLineBreaks(block.childNodes));
+  const leaves = leavesAndLineBreaks.filter((node): node is DomHandlerText => node.type === htmlparser2.ElementType.Text);
+  const lineBreaks = leavesAndLineBreaks.filter((node): node is DomHandlerElement => node.type === htmlparser2.ElementType.Tag);
+  return {
+    blockIndexes: new Map(blocks.map(block => [block, inlineBlockIndexes.get(block) ?? null])),
+    leafIndexes: new Map(leaves.map((leaf, i) => [leaf, i])),
+    lineBreakIndexes: new Map(lineBreaks.map((lineBreak, i) => [lineBreak, i])),
+    collapsedWhitespaceElements: new Set(blocks.flatMap(findPreservedWhitespaceElements)),
+  };
+}
+
+function renderLineFill(width: number): React.ReactNode {
+  return <span key="lineFill" {...{[justifiedFillAttribute]: ""}} style={{paddingRight: width}}/>;
+}
+
+/**
+ * Render a text node of a justified block. Its text is wrapped in an element
+ * so that it can be found and measured, and once the block has been laid
+ * out, it has line breaks put into it.
+ */
+function renderJustifiedLeaf(text: string, leafIndex: number, { classes, layouts }: JustifiedTextProps): React.ReactNode {
+  const parts = layouts?.leafParts.get(leafIndex);
+  return <span {...{[justifiedLeafAttribute]: leafIndex}}>
+    {parts ? parts.map((part, i) => renderLeafPart(text, part, i, classes)) : text}
+  </span>;
+}
+
+/**
+ * Render the whitespace between two lines: one space of it (an ordinary one
+ * if it has one, rather than a non-breaking one), and the rest in elements
+ * that aren't displayed. Nothing of a run of zero-width spaces is displayed.
+ */
+function renderLineBreakWhitespace(whitespace: string, classes: JustifiedTextProps["classes"]): React.ReactNode {
+  const ordinarySpaceIndex = whitespace.search(/[ \t\n\r\f]/);
+  const spaceIndex = ordinarySpaceIndex >= 0 ? ordinarySpaceIndex : whitespace.indexOf("\u00a0");
+  if (spaceIndex < 0) {
+    return whitespace && <span className={classes.lineBreakCollapsed}>{whitespace}</span>;
+  }
+  const before = whitespace.slice(0, spaceIndex);
+  const after = whitespace.slice(spaceIndex + 1);
+  return <>
+    {before && <span className={classes.lineBreakCollapsed}>{before}</span>}
+    <span className={classes.lineBreakSpace}>{" "}</span>
+    {after && <span className={classes.lineBreakCollapsed}>{after}</span>}
+  </>;
+}
+
+function renderLeafPart(text: string, part: LeafPart, key: number, classes: JustifiedTextProps["classes"]): React.ReactNode {
+  switch (part.type) {
+    case "text": {
+      const partText = text.slice(part.start, part.end);
+      return part.natural ? <span key={key} className={classes.natural}>{partText}</span> : partText;
+    }
+    case "lineBreak": {
+      // The space has to be the last thing on its line, after the filler,
+      // for browsers not to stretch it
+      return <span key={key} className={classNames(classes.lineBreak, part.hyphen && classes.hyphen)}>
+        {part.fill !== null && renderLineFill(part.fill)}
+        {renderLineBreakWhitespace(text.slice(part.start, part.end), classes)}
+      </span>;
+    }
+  }
+}
 
 /**
  * Renders user-generated HTML, with progressive enhancements. Replaces
@@ -48,6 +303,7 @@ type SubstitutionsAttr = Array<{substitutionIndex: number, isSplitContinuation: 
  *   markElicitBlocks
  *   collapseFootnotes
  *   wrapStrawPoll
+ *   renderSpoilerBlocks
  * Functionality from the old ContentItemBody which is implemented, but not well tested:
  *   addCTAButtonEventListeners
  *   exposeInternalIds
@@ -63,14 +319,16 @@ type SubstitutionsAttr = Array<{substitutionIndex: number, isSplitContinuation: 
 let nextContentContextId = 0;
 
 export const ContentItemBody = (props: ContentItemBodyProps) => {
-  const { onContentReady, nofollow, dangerouslySetInnerHTML, replacedSubstrings, className, ref, invertSubstitutionColors } = props;
+  const { onContentReady, dangerouslySetInnerHTML, replacedSubstrings, className, ref, invertSubstitutionColors } = props;
+  // Logged-out users get the default for the setting
+  const userWantsJustifiedText = useFilteredCurrentUser(user => user?.justifiedText ?? false);
+  const justified = !!props.justified && userWantsJustifiedText;
   const bodyRef = useRef<HTMLDivElement|null>(null);
+  const [iframeWidgetLinkedStateGroup] = useState(createIframeWidgetLinkedStateGroup);
   const abstractThemeOptions = useAbstractThemeOptions();
   useStyles(codeHighlightStyles);
-  const html = (nofollow
-    ? addNofollowToHTML(dangerouslySetInnerHTML.__html)
-    : dangerouslySetInnerHTML.__html
-  );
+  const justifiedTextClasses = useStyles(justifiedTextStyles);
+  const html = dangerouslySetInnerHTML.__html;
   const parsedHtml = useMemo(() => {
     const parsed = htmlparser2.parseDocument(html);
     if (replacedSubstrings && replacedSubstrings.length > 0) {
@@ -78,6 +336,17 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
     }
     return parsed;
   }, [html, replacedSubstrings, invertSubstitutionColors]);
+
+  const justifiedBlocks = useMemo(
+    () => justified ? findJustifiedBlocks(parsedHtml.childNodes) : null,
+    [justified, parsedHtml]
+  );
+  // Identifies what the text nodes numbered by `justifiedBlocks` contain,
+  // which depends on the HTML and on where the replaced substrings split it
+  const htmlHash = useMemo(() => cyrb53(html), [html]);
+  const replacedStrings = replacedSubstrings?.map(({ replacedString, replace }) => `${replace}:${replacedString}`).join("\n") ?? "";
+  const justifiedContentKey = justified ? `${htmlHash}\n${replacedStrings}` : null;
+  const justifiedLayouts = useJustifiedLayouts(bodyRef, justifiedContentKey);
 
   useImperativeHandle(ref, () => ({
     containsNode: (node: Node): boolean => {
@@ -93,9 +362,19 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
   
   useEffect(() => {
     if (bodyRef.current) {
-      onContentReady?.(bodyRef.current);
+      return onContentReady?.(bodyRef.current);
     }
-  }, [onContentReady]);
+  }, [html, onContentReady]);
+
+  // Put the TeX source of rendered equations into copied plaintext
+  useEffect(() => {
+    const container = bodyRef.current;
+    if (!container) return;
+    container.addEventListener('copy', handleMathCopy);
+    return () => {
+      container.removeEventListener('copy', handleMathCopy);
+    };
+  }, []);
 
   // Apply CSS Custom Highlights API syntax highlighting to code blocks
   useEffect(() => {
@@ -128,26 +407,45 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
     ...pick(props, ["description", "noHoverPreviewPrefetch", "nofollow", "contentStyleType", "replacedSubstrings", "idInsertions"]),
     themeName: abstractThemeOptions.name,
     bodyRef,
+    justifiedText: justifiedBlocks && { ...justifiedBlocks, classes: justifiedTextClasses, layouts: justifiedLayouts },
   };
   
   return (
-    <div className={className} ref={bodyRef}>
-      {parsedHtml.childNodes.map((child, i) => (
-        <ContentItemBodyInner
-          key={i}
-          parsedHtml={child}
-          passedThroughProps={passedThroughProps}
-          root={true}
-        />
-      ))}
-    </div>
+    <ContentItemBodyContext.Provider value={html}>
+      <IframeWidgetLinkedStateContext.Provider value={iframeWidgetLinkedStateGroup}>
+        <div className={classNames(className, justified && justifiedTextClasses.root)} lang={justified ? "en" : undefined} ref={bodyRef}>
+          {parsedHtml.childNodes.map((child, i) => (
+            <ContentItemBodyInner
+              key={i}
+              parsedHtml={child}
+              passedThroughProps={passedThroughProps}
+              root={true}
+            />
+          ))}
+        </div>
+      </IframeWidgetLinkedStateContext.Provider>
+    </ContentItemBodyContext.Provider>
   );
 }
 
-const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false}: {
+const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, insertedAtStart, insideSpoiler=false, insideSvg=false}: {
   parsedHtml: DomHandlerChildNode,
   passedThroughProps: PassedThroughContentItemBodyProps,
   root?: boolean,
+  insideSpoiler?: boolean,
+
+  /**
+   * Whether this element is inside an <svg> (eg a diagram), in which case
+   * it's an SVG element rather than an HTML element, and gets rendered as-is.
+   */
+  insideSvg?: boolean,
+
+  /**
+   * An id-insertion which was targeted at an ancestor of this element, but which
+   * was moved down into this element because that ancestor's contents are blocks
+   * rather than inline content. See `getIdInsertionDescendIndex`.
+   */
+  insertedAtStart?: React.ReactNode,
 }) => {
   const { replacedSubstrings, themeName } = passedThroughProps;
   const { captureEvent } = useTracking();
@@ -181,15 +479,78 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false}: {
       if (TagName === 'html' || TagName === 'body' || TagName === 'head') {
         TagName = 'div';
       }
+      if (TagName in mapTagNames) {
+        TagName = mapTagNames[TagName];
+      }
       const attribs = translateAttribs(parsedHtml.attribs);
+      if (TagName === 'a' && passedThroughProps.nofollow) {
+        attribs.rel = addNofollowToRel(attribs.rel);
+      }
       const id = attribs.id;
       const classNames = parsedHtml.attribs.class?.split(' ') ?? [];
+      const isSpoilerElement = containsSpoilerClassName(classNames);
+      if (insideSpoiler || isSpoilerElement) {
+        const nonSpoilerClassNames = removeSpoilerClassNames(classNames);
+        if (nonSpoilerClassNames.length > 0) {
+          attribs.className = nonSpoilerClassNames.join(" ");
+        } else {
+          delete attribs.className;
+        }
+      }
 
-      let mappedChildren: React.ReactNode[] = parsedHtml.childNodes.map((c,i) => <ContentItemBodyInner
-        key={i}
-        parsedHtml={c}
-        passedThroughProps={passedThroughProps}
-      />)
+      const { justifiedText } = passedThroughProps;
+      if (justifiedText?.collapsedWhitespaceElements.has(parsedHtml)) {
+        delete attribs.style.whiteSpace;
+      }
+      const justifiedBlockIndex = justifiedText?.blockIndexes.get(parsedHtml);
+      const justifiedLineCount = typeof justifiedBlockIndex === "number" ? justifiedText?.layouts?.lineCounts.get(justifiedBlockIndex) : undefined;
+      const lastLineFill = typeof justifiedBlockIndex === "number" ? justifiedText?.layouts?.lastLineFills.get(justifiedBlockIndex) : undefined;
+      if (justifiedBlockIndex !== undefined) {
+        attribs[justifiedTextAttribute] = "";
+      }
+      if (typeof justifiedBlockIndex === "number") {
+        attribs[justifiedBlockAttribute] = justifiedBlockIndex;
+      }
+      if (justifiedLineCount !== undefined) {
+        attribs[justifiedLinesAttribute] = justifiedLineCount;
+      }
+      if (lastLineFill?.isGeneratedContentMargin) {
+        attribs.style = { ...attribs.style, [justifiedLastLineFillProperty]: `${lastLineFill.width}px` };
+      }
+      const lineBreakIndex = justifiedText?.lineBreakIndexes.get(parsedHtml);
+
+      const ownIdInsertion = (id && passedThroughProps.idInsertions?.[id])
+        ? passedThroughProps.idInsertions[id]
+        : null;
+      const idInsertion: React.ReactNode = (insertedAtStart && ownIdInsertion)
+        ? <>{insertedAtStart}{ownIdInsertion}</>
+        : (insertedAtStart ?? ownIdInsertion);
+
+      // If this element has an insertion but its contents are blocks rather
+      // than inline content, put the insertion inside the first of those
+      // blocks, rather than at the start of this element.
+      const descendIndex = idInsertion
+        ? getIdInsertionDescendIndex(parsedHtml.childNodes)
+        : null;
+
+      // A spoiler block whose children are all blocks wraps each child in its
+      // own element, so drop the whitespace between them rather than giving it
+      // a wrapper of its own.
+      const spoilerWithBlockChildren = isSpoilerElement && !insideSpoiler
+        && blockLevelTagNames.has(TagName) && childrenAreBlockLevel(parsedHtml.childNodes);
+
+      let mappedChildren: React.ReactNode[] = parsedHtml.childNodes.map((c,i) => (
+        (spoilerWithBlockChildren && isWhitespaceTextNode(c))
+          ? null
+          : <ContentItemBodyInner
+              key={i}
+              parsedHtml={c}
+              passedThroughProps={passedThroughProps}
+              insertedAtStart={i===descendIndex ? idInsertion : undefined}
+              insideSpoiler={insideSpoiler || isSpoilerElement}
+              insideSvg={insideSvg || TagName === 'svg'}
+            />
+      ))
 
       if (classNames.includes("footnotes") && hasCollapsedFootnotes) {
         return <CollapsedFootnotes attributes={attribs} footnoteElements={mappedChildren}/>
@@ -213,12 +574,14 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false}: {
       }
 
       let result: React.ReactNode|React.ReactNode[] = mappedChildren;
-      if (id && passedThroughProps.idInsertions?.[id]) {
-        const idInsertion = passedThroughProps.idInsertions[id];
+      if (idInsertion && descendIndex===null) {
         result = [
           <React.Fragment key="inserted">{idInsertion}</React.Fragment>,
            ...result
         ];
+      }
+      if (lastLineFill && !lastLineFill.isGeneratedContentMargin) {
+        result = [...result, renderLineFill(lastLineFill.width)];
       }
       
       if (classNames.includes("conditionallyVisibleBlock")) {
@@ -273,7 +636,7 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false}: {
       if (classNames.includes("iframe-widget")) {
         const widgetId = attribs['data-iframe-widget-id'];
         if (widgetId) {
-          result = <HydratedIframeWidget widgetId={widgetId} attribs={attribs} />;
+          return <HydratedIframeWidget widgetId={widgetId} attribs={attribs} isTopLevel={root} />;
         }
       }
       if (classNames.includes("ck-cta-button")) {
@@ -310,11 +673,21 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false}: {
         );
       }
 
-      if (root && ['p','div','table','figure'].includes(TagName)) {
+      if (isSpoilerElement && !insideSpoiler) {
+        return <SpoilerBlock
+          attributes={attribs}
+          inline={!blockLevelTagNames.has(TagName)}
+          hasBlockChildren={spoilerWithBlockChildren}
+        >
+          {result}
+        </SpoilerBlock>
+      }
+
+      if (root && rootTagShouldBeHorizontallyScrollable(TagName, attribs)) {
         return <MaybeScrollableBlock TagName={TagName} attribs={attribs} bodyRef={passedThroughProps.bodyRef}>
           {result}
         </MaybeScrollableBlock>
-      } else if (TagName === 'a') {
+      } else if (TagName === 'a' && !insideSvg) {
         return <HoverPreviewLink
           href={attribs.href}
           {...passedThroughProps}
@@ -326,13 +699,24 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false}: {
         return <TagName {...attribs}>
           {result}
         </TagName>
+      } else if (lineBreakIndex !== undefined) {
+        const lineBreakFill = justifiedText?.layouts?.lineBreakFills.get(lineBreakIndex);
+        return <>
+          {lineBreakFill !== undefined && renderLineFill(lineBreakFill)}
+          <br {...attribs} {...{[justifiedLineBreakAttribute]: lineBreakIndex}}/>
+        </>
       } else {
         return <TagName {...attribs}/>
       }
     }
 
-    case htmlparser2.ElementType.Text:
-      return parsedHtml.data;
+    case htmlparser2.ElementType.Text: {
+      const { justifiedText } = passedThroughProps;
+      const leafIndex = justifiedText?.leafIndexes.get(parsedHtml);
+      return (justifiedText && leafIndex !== undefined)
+        ? renderJustifiedLeaf(parsedHtml.data, leafIndex, justifiedText)
+        : parsedHtml.data;
+    }
 
     case htmlparser2.ElementType.Comment:
       return null;
@@ -350,32 +734,13 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false}: {
  * HTML was validated before it was passed to ContentItemBody and parsed.
  */
 function translateAttribs(attribs: Record<string,string>): Record<string,any> {
-  let attribsCopy: any = {...attribs};
+  // React's server renderer emits string `on*` attributes on custom elements
+  // (such as MathJax's `mjx-*` elements) as-is, so they're dropped here.
+  let attribsCopy: any = Object.fromEntries(
+    Object.entries(attribs).filter(([name]) => !/^on/i.test(name))
+  );
   if ('style' in attribsCopy) {
     attribsCopy.style = parseInlineStyle(attribs.style);
-  }
-
-  // These two are used in the custom Bayes Rule Guide html.
-  // Using `new Function` seemed safer than `eval`.
-  if ('onclick' in attribsCopy) {
-    try {
-      attribsCopy.onClick = new Function(attribsCopy.onclick);
-      delete attribsCopy.onclick;  
-    } catch (e) {
-      captureException(`Error parsing onclick attribute in ContentItemBody.  Original function string: ${attribsCopy.onclick}.  Error: ${e.message}`);
-      // eslint-disable-next-line no-console
-      console.error('Error parsing onclick attribute', e);
-    }
-  }
-  if ('onchange' in attribsCopy) {
-    try {
-      attribsCopy.onChange = new Function(attribsCopy.onchange);
-      delete attribsCopy.onchange;  
-    } catch (e) {
-      captureException(`Error parsing onchange attribute in ContentItemBody.  Original function string: ${attribsCopy.onchange}.  Error: ${e.message}`);
-      // eslint-disable-next-line no-console
-      console.error('Error parsing onchange attribute', e);
-    }
   }
 
   for (const attribKey of Object.keys(attribsCopy)) {
@@ -402,6 +767,39 @@ const mapAttributeNames: Record<string,string> = {
   "rowspan": "rowSpan",
   "allowfullscreen": "allowFullScreen",
   "for": "htmlFor",
+
+  // SVG attributes (see svgAllowedAttributes in @/lib/utils/sanitize). Unlike
+  // the browser's HTML parser, React doesn't fix the capitalization of SVG
+  // attributes, and lowercased ones like "viewbox" don't work.
+  "viewbox": "viewBox",
+  "preserveaspectratio": "preserveAspectRatio",
+  "maskunits": "maskUnits",
+  "clippathunits": "clipPathUnits",
+  "clip-path": "clipPath",
+  "fill-opacity": "fillOpacity",
+  "fill-rule": "fillRule",
+  "stroke-width": "strokeWidth",
+  "stroke-opacity": "strokeOpacity",
+  "stroke-linecap": "strokeLinecap",
+  "stroke-linejoin": "strokeLinejoin",
+  "stroke-dasharray": "strokeDasharray",
+  "stroke-dashoffset": "strokeDashoffset",
+  "stroke-miterlimit": "strokeMiterlimit",
+  "font-family": "fontFamily",
+  "font-size": "fontSize",
+  "font-weight": "fontWeight",
+  "font-style": "fontStyle",
+  "text-anchor": "textAnchor",
+  "dominant-baseline": "dominantBaseline",
+}
+
+/**
+ * Mapping from tag names as they appear in HTML (lowercased by the parser) to
+ * tag names as React wants them, for SVG elements whose names aren't
+ * lowercase.
+ */
+const mapTagNames: Record<string,string> = {
+  "clippath": "clipPath",
 }
 
 function camelCaseCssAttribute(input: string) {
@@ -455,6 +853,16 @@ function applyReplaceSubstrings(parsedHtml: DomHandlerChildNode, replacedSubstri
         }
       case htmlparser2.ElementType.Root:
       case htmlparser2.ElementType.Tag: {
+        // Text inside SVGs (eg the labels in diagrams) can't have HTML elements
+        // inserted into it, so it's excluded
+        if (node.type === htmlparser2.ElementType.Tag && node.tagName.toLowerCase() === 'svg') {
+          return {
+            textNodes: [],
+            separationAbove: 0,
+            separationBelow: 0,
+          };
+        }
+
         // Recurse
         const annotatedChildNodes = node.childNodes.map(n => traverse(n));
 
@@ -630,6 +1038,7 @@ function splitTextNode(textNode: DomHandlerText, splitOffsets: number[]): DomHan
 
 function findStringMultiple(needle: string, haystack: string): number[] {
   const indices: number[] = [];
+  if (!needle.length) return indices;
   let index = haystack.indexOf(needle);
   while (index !== -1) {
     indices.push(index);
@@ -666,20 +1075,36 @@ const legacyHtmlColorAttributes = ["bgcolor"];
 const cssAttributesNeedingTransform: Record<string,boolean> = {
   "background": true,
   "backgroundColor": true,
-  "borderColor": true,
   "color": true,
 };
+
+const borderAttributesNeedingTransform: Record<string,boolean> = {
+  "border": true,
+  "borderTop": true,
+  "borderRight": true,
+  "borderBottom": true,
+  "borderLeft": true,
+  "borderColor": true,
+  "borderTopColor": true,
+  "borderRightColor": true,
+  "borderBottomColor": true,
+  "borderLeftColor": true,
+};
+
+const colorTokenRegex = /rgba?\([^)]*\)|#[0-9a-f]+|[a-z]+/gi;
 
 function transformStylesForDarkMode(styles: Record<string,string>, themeName: UserThemeSetting): Record<string,string> {
   if (themeName === 'dark' || themeName === 'auto') {
     return Object.fromEntries(Object.entries(styles).map(([attribute,value]) => {
       if (cssAttributesNeedingTransform[attribute]) {
-        const darkModeValue = transformAttributeValueForDarkMode(value)
+        const darkModeValue = transformCssColorAttributeForDarkMode(attribute, value);
         if (themeName === "auto" && darkModeValue !== value) {
           return [attribute, `light-dark(${value},${darkModeValue})`];
         } else {
           return [attribute, darkModeValue];
         }
+      } else if (borderAttributesNeedingTransform[attribute]) {
+        return [attribute, transformBorderValueForDarkMode(value, themeName)];
       } else {
         return [attribute, value];
       }
@@ -689,23 +1114,40 @@ function transformStylesForDarkMode(styles: Record<string,string>, themeName: Us
   }
 }
 
+function transformCssColorAttributeForDarkMode(attribute: string, value: string): string {
+  // Text colors we can't parse are left as-is, because the black fallback
+  // used for backgrounds would make the text unreadable in dark mode
+  if (attribute === "color") {
+    return invertColorForDarkMode(value) ?? value;
+  }
+  return transformAttributeValueForDarkMode(value);
+}
+
 function transformAttributeValueForDarkMode(attributeValue: string): string {
-  const normalized = attributeValue.trim().toLowerCase();
-  if (!getColorReplacementsCache()[normalized]) {
-    const parsedColor = parseColor(normalized);
-    if (parsedColor) {
-      const invertedColor = invertColor(parsedColor);
-      getColorReplacementsCache()[normalized] = colorToString(invertedColor);
-    } else {
-      // If unable to parse a color (eg an unsupported color format), use black
-      // as a safe dark-mode background color
-      getColorReplacementsCache()[normalized] = "#000000";
+  // If unable to parse a color (eg an unsupported color format), use black
+  // as a safe dark-mode background color
+  return invertColorForDarkMode(attributeValue) ?? "#000000";
+}
+
+function transformBorderValueForDarkMode(attributeValue: string, themeName: UserThemeSetting): string {
+  return attributeValue.replace(colorTokenRegex, (token) => {
+    const darkModeColor = invertColorForDarkMode(token);
+    if (!darkModeColor) {
+      return token;
     }
+    return themeName === "auto" ? `light-dark(${token},${darkModeColor})` : darkModeColor;
+  });
+}
+
+function invertColorForDarkMode(color: string): string|null {
+  const normalized = color.trim().toLowerCase();
+  const colorReplacements = getColorReplacementsCache();
+  if (!colorReplacements[normalized]) {
+    const parsedColor = parseColor(normalized);
+    if (!parsedColor) {
+      return null;
+    }
+    colorReplacements[normalized] = colorToString(invertColorPreservingHue(parsedColor));
   }
-  
-  if (getColorReplacementsCache()[normalized]) {
-    return getColorReplacementsCache()[normalized];
-  } else {
-    return attributeValue;
-  }
+  return colorReplacements[normalized];
 }

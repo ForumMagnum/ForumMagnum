@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import { useApolloClient } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import classNames from 'classnames';
@@ -14,12 +15,11 @@ import { useCurrentUser } from '../common/withUser';
 import { EditTagForm } from './EditTagPage';
 import { getTagStructuredData } from "./TagPageRouter";
 import DeferRender from "../common/DeferRender";
-import { RelevanceLabel, tagPageHeaderStyles, tagPostTerms } from "./TagPageUtils";
+import { tagPageHeaderStyles, tagPostTerms } from "./TagPageUtils";
 import { useStyles, defineStyles } from "../hooks/useStyles";
 import { MAX_COLUMN_WIDTH } from '../posts/PostsPage/constants';
 import { TagLens, useTagLenses } from "@/lib/arbital/useTagLenses";
 import { MAIN_TAB_ID } from "@/lib/collections/tags/constants";
-import { isClient } from "@/lib/executionEnvironment";
 import qs from "qs";
 import { useTagOrLens } from "../hooks/useTagOrLens";
 import TagPageButtonRow, { useTagEditingRestricted } from "./TagPageButtonRow";
@@ -37,11 +37,10 @@ import { SHOW_PODCAST_PLAYER_COOKIE } from '../../lib/cookies/cookies';
 import { LensForm } from "./lenses/LensForm";
 import ErrorPage from "../common/ErrorPage";
 import RedlinkTagPage from "./RedlinkTagPage";
-import { SideItem, SideItemsContainer } from "../contents/SideItems";
+import { SideItem, SideItemsContainer, SideItemsScope } from "../contents/SideItems";
 import { ParentsAndChildrenSmallScreen, ArbitalLinkedPagesRightSidebar, LWTagPageRightColumn, ArbitalRelationshipsSmallScreen } from "./ArbitalLinkedPagesRightSidebar";
 import TagAudioPlayerWrapper from "./TagAudioPlayerWrapper";
 import { LensTabBar } from "./lenses/LensTab";
-import SectionTitle from "../common/SectionTitle";
 import PostsListSortDropdown from "../posts/PostsListSortDropdown";
 import PostsList2 from "../posts/PostsList2";
 import Loading from "../vulcan-core/Loading";
@@ -51,7 +50,6 @@ import ContentStyles from "../common/ContentStyles";
 import PermanentRedirect from "../common/PermanentRedirect";
 import UsersNameDisplay from "../users/UsersNameDisplay";
 import TagFlagItem from "./TagFlagItem";
-import CommentsListCondensed from "../common/CommentsListCondensed";
 import SubscribeButton from "./SubscribeButton";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
 import TagIntroSequence from "./TagIntroSequence";
@@ -66,6 +64,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { withDateFields } from "@/lib/utils/dateUtils";
 import type { TagBySlugQueryOptions } from "./useTag";
 import { StatusCodeSetter } from "../next/StatusCodeSetter";
+import { breakpoints } from "@/lib/breakpoints";
 
 const TagWithFlagsFragmentMultiQuery = gql(`
   query multiTagLWTagPageQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -90,10 +89,10 @@ const TagEditFragmentQuery = gql(`
 
 const AUDIO_PLAYER_WIDTH = 325;
 
-const sidePaddingStyle = (theme: ThemeType) => ({
+const sidePaddingStyle = () => ({
   paddingLeft: 42,
   paddingRight: 42,
-  [theme.breakpoints.down('xs')]: {
+  [breakpoints.down('xs')]: {
     paddingLeft: '8px',
     paddingRight: '8px',
   },
@@ -102,7 +101,7 @@ const sidePaddingStyle = (theme: ThemeType) => ({
 const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
   rootGivenImage: {
     marginTop: 185,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginTop: 130,
     },
   },
@@ -115,7 +114,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     },
     position: 'absolute',
     top: "var(--header-height)",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       width: 'unset',
       '& > picture > img': {
         height: 200,
@@ -129,20 +128,20 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     marginLeft: "auto",
     marginRight: "auto",
     maxWidth: MAX_COLUMN_WIDTH,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       paddingLeft: 42,
       paddingRight: 42,
     },
   },
   header: {
     paddingBottom: 5,
-    ...sidePaddingStyle(theme),
+    ...sidePaddingStyle(),
     background: theme.palette.panelBackground.default,
     borderTopLeftRadius: theme.borderRadius.default,
     borderTopRightRadius: theme.borderRadius.default,
   },
   titleRow: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'flex',
       justifyContent: 'space-between',
     }
@@ -154,17 +153,17 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     marginBottom: 12,
     fontWeight: 600,
     lineHeight: 1.05,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: '27px',
     },
   },
   notifyMeButton: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 6,
     },
   },
   nonMobileButtonRow: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       // Ensure this takes priority over the properties in TagPageButtonRow
       display: 'none !important',
     },
@@ -173,7 +172,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     right: 8,
   },
   mobileButtonRow: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none !important',
     },
     marginTop: 8,
@@ -182,14 +181,14 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
   editMenu: {},
   wikiSection: {
     paddingTop: 5,
-    ...sidePaddingStyle(theme),
+    ...sidePaddingStyle(),
     marginBottom: 24,
     background: theme.palette.panelBackground.default,
     borderBottomLeftRadius: theme.borderRadius.default,
     borderBottomRightRadius: theme.borderRadius.default,
   },
   subHeading: {
-    ...sidePaddingStyle(theme),
+    ...sidePaddingStyle(),
     marginTop: -2,
     background: theme.palette.panelBackground.default,
     ...theme.typography.body2,
@@ -303,7 +302,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     position: 'absolute',
     right: 8,
     width: AUDIO_PLAYER_WIDTH,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: 'none',
     },
   },
@@ -317,7 +316,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     '& .T3AudioPlayer-embeddedPlayer': {
       marginBottom: 8,
     },
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: 'none',
     },
   },
@@ -474,7 +473,7 @@ function handleRadioChange(radio: HTMLInputElement) {
   }
 }
 
-function initializeRadioHandlers() {
+function initializeBayesGuideHandlers() {
   const cleanupFunctions: (() => void)[] = [];
   const radioElements = Array.from(document.querySelectorAll('input[name="preference"]'));
   radioElements.forEach((radio: HTMLInputElement) => {
@@ -485,17 +484,18 @@ function initializeRadioHandlers() {
     cleanupFunctions.push(() => radio.removeEventListener("change", listenerFunction));
   });
 
+  const startButton = document.querySelector('#pathDescription .start-reading');
+  if (startButton) {
+    startButton.addEventListener("click", startPath);
+    cleanupFunctions.push(() => startButton.removeEventListener("click", startPath));
+  }
+
   const checkedRadio = document.querySelector('input[name="preference"]:checked') as HTMLInputElement|null;
   if (checkedRadio) {
     handleRadioChange(checkedRadio);
   }
 
   return () => cleanupFunctions.forEach((cleanup) => cleanup());
-}
-
-if (isClient) {
-  Object.assign(window, { startPath });
-  Object.assign(window, { handleRadioChange });
 }
 
 function getTagQueryOptions(
@@ -524,6 +524,7 @@ function getTagQueryOptions(
 }
 
 const LWTagPage = ({slug}: {slug: string}) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
 
   const currentUser = useCurrentUser();
@@ -674,7 +675,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
   const showEmbeddedPlayerCookie = cookies[SHOW_PODCAST_PLAYER_COOKIE] === "true";
   const [showEmbeddedPlayer, setShowEmbeddedPlayer] = useState(showEmbeddedPlayerCookie);
   
-  const toggleEmbeddedPlayer = tag && isTagAllowedType3Audio(tag) ? () => {
+  const toggleEmbeddedPlayer = tag && isTagAllowedType3Audio(tag, forumType) ? () => {
     const action = showEmbeddedPlayer ? "close" : "open";
     const newCookieValue = showEmbeddedPlayer ? "false" : "true";
     captureEvent("audioPlayerToggle", { action, tagId: tag._id });
@@ -717,8 +718,8 @@ const LWTagPage = ({slug}: {slug: string}) => {
     const queryString = !isEmpty(query) ? `?${qs.stringify(query)}` : '';
     return <PermanentRedirect url={`${baseTagUrl}${queryString}`} />
   }
-  if (editing && !tagUserHasSufficientKarma(currentUser, "edit")) {
-    throw new Error(`Sorry, you cannot edit wikitags without ${getTagMinimumKarmaPermissions().edit} or more karma.`)
+  if (editing && !tagUserHasSufficientKarma(currentUser, "edit", forumType)) {
+    throw new Error(`Sorry, you cannot edit wikitags without ${getTagMinimumKarmaPermissions(forumType).edit} or more karma.`)
   }
 
   // if no sort order was selected, try to use the tag page's default sort order for posts
@@ -808,7 +809,9 @@ const LWTagPage = ({slug}: {slug: string}) => {
         </div>}
         {/* <TagEditorProvider> */}
         <DeferRender ssr={false}>
-          {editForm}
+          <SideItemsScope enabled={editing}>
+            {editForm}
+          </SideItemsScope>
         </DeferRender>
         {/* </TagEditorProvider> */}
         <div
@@ -1040,7 +1043,7 @@ const TagOrLensBody = ({tag, selectedLens, description}: {
           description={`tag ${tag.name}`}
           className={classes.description}
           replacedSubstrings={inlineReactHighlights}
-          onContentReady={initializeRadioHandlers}
+          onContentReady={initializeBayesGuideHandlers}
           contentStyleType="tag"
         />
         <PathInfo tag={tag} lens={selectedLens ?? null} />

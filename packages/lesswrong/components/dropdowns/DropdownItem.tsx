@@ -8,9 +8,13 @@ import { MenuItem } from "../common/Menus";
 import Loading from "../vulcan-core/Loading";
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles, useStyles } from "../hooks/useStyles";
+import { breakpoints } from "@/lib/breakpoints";
 
 const styles = defineStyles("DropdownItem", (theme: ThemeType) => ({
   root: {
+    "&:hover": {
+      opacity: 1,
+    },
   },
   main: {
   },
@@ -20,6 +24,9 @@ const styles = defineStyles("DropdownItem", (theme: ThemeType) => ({
     flexGrow: 1,
     overflowX: "clip",
     textOverflow: "ellipsis",
+  },
+  iconPlaceholder: {
+    width: 24,
   },
   afterIcon: {
     fontSize: '16px !important',
@@ -31,7 +38,7 @@ const styles = defineStyles("DropdownItem", (theme: ThemeType) => ({
     right: 12,
     top: 12,
     color: theme.palette.text.dim40,
-    [theme.breakpoints.down("xs")]: {
+    [breakpoints.down("xs")]: {
       display: "none",
     },
   },
@@ -65,6 +72,7 @@ export const DropdownItem = ({
   to,
   icon,
   iconClassName,
+  reserveIconSpace,
   menuItemClassName,
   afterIcon,
   tooltip,
@@ -76,6 +84,7 @@ export const DropdownItem = ({
   sideMessage?: string,
   icon?: ForumIconName | (() => ReactElement),
   iconClassName?: string,
+  reserveIconSpace?: boolean,
   menuItemClassName?: string,
   afterIcon?: ForumIconName | (() => ReactElement),
   tooltip?: string,
@@ -113,6 +122,9 @@ export const DropdownItem = ({
                 ? <ForumIcon icon={icon} className={iconClassName} />
                 : icon()
               }
+            </ListItemIcon>}
+            {!icon && reserveIconSpace && <ListItemIcon>
+              <span className={classes.iconPlaceholder} />
             </ListItemIcon>}
             <span className={classes.title}>{title}</span>
             {typeof afterIcon === "string"

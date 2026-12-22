@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback, useState, useMemo, useEffect, useRef } from "react";
 import classNames from "classnames";
 import { defineStyles, useStyles } from "../hooks/useStyles";
@@ -5,7 +6,7 @@ import { nofollowKarmaThreshold } from '@/lib/instanceSettings';
 import { UltraFeedSettingsType, DEFAULT_SETTINGS, readCommentsInitialWords } from "./ultraFeedSettingsTypes";
 import { useUltraFeedObserver } from "./UltraFeedObserver";
 import { AnalyticsContext, useTracking } from "@/lib/analyticsEvents";
-import { FeedCommentMetaInfo, FeedItemDisplayStatus } from "./ultraFeedTypes";
+import { FeedCommentMetaInfo } from "./ultraFeedTypes";
 import { useOverflowNav } from "./OverflowNavObserverContext";
 import UltraFeedCommentsItemMeta from "./UltraFeedCommentsItemMeta";
 import FeedContentBody from "./FeedContentBody";
@@ -22,6 +23,7 @@ import { eligibleToNominate, getReviewNameInSitu, shouldShowReviewVotePrompt } f
 import LWTooltip from "../common/LWTooltip";
 import LWHelpIcon from "../common/LWHelpIcon";
 import ReviewVotingWidget from "../review/ReviewVotingWidget";
+import { breakpoints } from "@/lib/breakpoints";
 
 
 const commentHeaderPaddingDesktop = 12;
@@ -34,7 +36,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     transition: 'background-color 1.0s ease-out',
     paddingLeft: 20,
     paddingRight: 16,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingLeft: 20,
       paddingRight: 20,
     },
@@ -45,7 +47,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       backgroundColor: theme.palette.ultraFeed.readBackgroundMobile,
       opacity: theme.palette.ultraFeed.readOpacity.rootMobile,
     },
@@ -66,7 +68,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     backgroundColor: theme.palette.panelBackground.bannerAdTranslucentHeavy,
     display: 'flex',
     flexDirection: 'row',
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingLeft: 20,
       paddingRight: 20,
     },
@@ -77,7 +79,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       backgroundColor: theme.palette.ultraFeed.readBackgroundMobile,
       opacity: theme.palette.ultraFeed.readOpacity.rootMobile,
     },
@@ -99,7 +101,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     marginTop: 12,
     marginBottom: 12,
     paddingRight: 16,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       paddingRight: 0,
     },
   },
@@ -108,7 +110,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       opacity: theme.palette.ultraFeed.readOpacity.contentMobile,
     },
   },
@@ -125,13 +127,13 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 1,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       padding: 6,
     },
   },
   numCommentsWithReadStyles: {
     opacity: theme.palette.ultraFeed.readOpacity.content,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       opacity: theme.palette.ultraFeed.readOpacity.contentMobile,
     },
   },
@@ -173,7 +175,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     paddingTop: 6,
     paddingBottom: 6,
     gap: 12,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       flexDirection: 'column',
       alignItems: 'flex-start',
       paddingTop: 0,
@@ -191,7 +193,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     minWidth: 220,
     position: 'relative',
     bottom: 4,
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       minWidth: 'unset',
       bottom: 0,
     },
@@ -323,6 +325,7 @@ export const UltraFeedCommentItem = ({
   threadIndex,
   commentIndex,
 }: UltraFeedCommentItemProps) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const { observe, unobserve, trackExpansion } = useUltraFeedObserver();
   const elementRef = useRef<HTMLDivElement | null>(null);
@@ -521,7 +524,7 @@ export const UltraFeedCommentItem = ({
                   maxWordCount={truncationParams.maxWordCount}
                   wordCount={comment.contents?.wordCount ?? 0}
                   continueReadingUrl={continueReadingUrl}
-                  nofollow={(comment.user?.karma ?? 0) < nofollowKarmaThreshold.get()}
+                  nofollow={(comment.user?.karma ?? 0) < nofollowKarmaThreshold.get(forumType)}
                   clampOverride={displaySettings.lineClampNumberOfLines}
                   onExpand={handleContentExpand}
                   hideSuffix={false}

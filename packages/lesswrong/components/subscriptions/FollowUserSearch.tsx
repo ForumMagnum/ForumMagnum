@@ -3,11 +3,8 @@ import { InstantSearch } from '../../lib/utils/componentsWithChildren';
 import { SearchBox, Hits, Configure } from 'react-instantsearch-dom';
 import { getSearchIndexName, getSearchClient, isSearchEnabled } from '../../lib/search/searchUtil';
 import type { SearchState } from 'react-instantsearch-core';
-import { isLeftClick } from '../search/UsersSearchHit';
 import { SearchHitComponentProps } from '../search/types';
-import { useNotifyMe } from '../hooks/useNotifyMe';
 import classNames from 'classnames';
-import { useCurrentUser } from '../common/withUser';
 import MetaInfo from "../common/MetaInfo";
 import FormatDate from "../common/FormatDate";
 import { useQuery } from "@/lib/crud/useQuery";
@@ -63,6 +60,10 @@ const styles = defineStyles("FollowUserSearch", (theme: ThemeType) => ({
     }
   }
 }));
+
+const isLeftClick = (event: React.MouseEvent): boolean => {
+  return event.button === 0 && !event.ctrlKey && !event.metaKey;
+}
 
 const FollowUserSearchHit = ({hit, clickAction, existingSubscriptionIds }: SearchHitComponentProps & {existingSubscriptionIds?: string[]}) => {
   const classes = useStyles(styles);

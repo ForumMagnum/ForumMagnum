@@ -1,11 +1,11 @@
 "use client";
 
-import { postGetEditUrl, isPostCategory, postDefaultCategory, userCanEditCoauthors } from '@/lib/collections/posts/helpers';
+import { useForumType } from '@/components/hooks/useForumType';
+import { postGetEditUrl, isPostCategory, postDefaultCategory } from '@/lib/collections/posts/helpers';
 import { userCanPost } from '@/lib/collections/users/helpers';
 import pick from 'lodash/pick';
 import React, { useEffect, useRef, useState } from 'react';
 import { useCurrentUser } from '../common/withUser'
-import { isAF } from '../../lib/instanceSettings';
 import { useLocation, useNavigate } from "../../lib/routeUtil";
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery";
@@ -13,13 +13,14 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { userIsMemberOf } from '@/lib/vulcan-users/permissions';
 import { sanitizeEditableFieldValues } from '../tanstack-form-components/helpers';
 import ErrorMessage from "../common/ErrorMessage";
-import LoginForm from "../users/LoginForm";
+import CenteredLoginForm from "../users/CenteredLoginForm";
 import SingleColumnSection from "../common/SingleColumnSection";
 import { Typography } from "../common/Typography";
 import Loading from "../vulcan-core/Loading";
 import { getMeetupMonthInfo } from '../seasonal/meetupMonth/meetupMonthEventUtils';
 import { getUserDefaultEditor } from '../editor/Editor';
 import { getUserDefaultRichTextEditor } from '@/lib/editor/defaultRichTextEditor';
+import { usePathname } from 'next/navigation';
 
 const PostsEditMutation = gql(`
   mutation createPostPostsNewForm($data: CreatePostDataInput!) {
@@ -102,7 +103,6 @@ type EventTemplateFields =
 
 type PrefilledPostFields =
   | "isEvent"
-  | "question"
   | "activateRSVPs"
   | "onlineEvent"
   | "globalEvent"
@@ -129,7 +129,7 @@ type PrefilledPost = Partial<PrefilledEventTemplate | PrefilledPostBase> & {
   contents: CreateRevisionDataInput | null;
 };
 
-const prefillFromTemplate = (template: PostsEditMutationFragment, currentUser: UsersCurrent | null): PrefilledEventTemplate => {
+const prefillFromTemplate = (template: PostsEditMutationFragment): PrefilledEventTemplate => {
   const { startTime, endTime, ...fields } = pick(
     template,
     [
@@ -151,7 +151,7 @@ const prefillFromTemplate = (template: PostsEditMutationFragment, currentUser: U
       "types",
       "groupId",
       "title",
-      ...(userCanEditCoauthors(currentUser) ? ["coauthorUserIds"] as const : []),
+      "coauthorUserIds",
     ] as const
   );
 
@@ -162,24 +162,26 @@ const prefillFromTemplate = (template: PostsEditMutationFragment, currentUser: U
   }
 }
 
-function getPostCategory(query: Record<string, string>, questionInQuery: boolean) {
+function getPostCategory(query: Record<string, string>) {
   return isPostCategory(query.category)
     ? query.category
-    : questionInQuery
-      ? ("question" as const)
-      : postDefaultCategory;
+    : postDefaultCategory;
 }
 
 const PostsNewForm = () => {
+  const pathname = usePathname();
+  return <PostsNewFormInner key={pathname}/>;
+}
+const PostsNewFormInner = () => {
+  const { isAF } = useForumType();
   const { query } = useLocation();
   const [error, setError] = useState<string|null>(null);
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
 
   const templateId = query && query.templateId;
-  const questionInQuery = query && !!query.question;
 
-  const postCategory = getPostCategory(query, questionInQuery);
+  const postCategory = getPostCategory(query);
 
   // if we are trying to create an event in a group,
   // we want to prefill the "onlineEvent" checkbox if the group is online
@@ -209,9 +211,8 @@ const PostsNewForm = () => {
     ? { originalContents: { type: getUserDefaultRichTextEditor(currentUser), data: meetupMonthData } }
     : { originalContents: { type: getUserDefaultEditor(currentUser), data: "" }};
 
-  let prefilledProps: PrefilledPost = templateDocument ? prefillFromTemplate(templateDocument, currentUser) : {
+  let prefilledProps: PrefilledPost = templateDocument ? prefillFromTemplate(templateDocument) : {
     isEvent: query && !!query.eventForm,
-    question: (postCategory === "question") || questionInQuery,
     activateRSVPs: true,
     onlineEvent: groupData?.isOnline,
     globalEvent: groupData?.isOnline,
@@ -228,7 +229,7 @@ const PostsNewForm = () => {
   if (userIsMemberOf(currentUser, 'alignmentForum')) {
     prefilledProps = {
       ...prefilledProps,
-      af: isAF() || (query && !!query.af),
+      af: isAF || (query && !!query.af),
     };
   }
 
@@ -277,7 +278,7 @@ const PostsNewForm = () => {
           const createdPost = data?.createPost?.data;
 
           if (createdPost) {
-            navigate(postGetEditUrl(createdPost._id, false, createdPost.linkSharingKey ?? undefined), {replace: true});
+            navigate(postGetEditUrl(createdPost._id, createdPost.linkSharingKey ?? undefined), {replace: true});
           }
         } catch(e) {
           setError(e.message);
@@ -289,7 +290,7 @@ const PostsNewForm = () => {
   }, [currentUser, currentUserWithModGuidelines, templateLoading, createPost, navigate, JSON.stringify(prefilledProps)]);
 
   if (!currentUser) {
-    return (<LoginForm />);
+    return <CenteredLoginForm />;
   }
   if (!currentUserWithModGuidelines) {
     return <Loading/>
@@ -311,5 +312,3 @@ const PostsNewForm = () => {
 }
 
 export default PostsNewForm;
-
-

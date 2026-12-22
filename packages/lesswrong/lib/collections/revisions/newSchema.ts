@@ -1,6 +1,6 @@
 import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD, DEFAULT_LEGACY_DATA_FIELD, DEFAULT_SCHEMA_VERSION_FIELD } from "@/lib/collections/helpers/sharedFieldConstants";
 import { accessFilterSingle, generateIdResolverSingle } from "../../utils/schemaUtils";
-import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField } from "@/lib/make_voteable";
+import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField } from "@/lib/make_voteable";
 import { parseDocumentFromString } from "@/lib/domParser";
 import { highlightFromHTML, truncate } from "@/lib/editor/ellipsize";
 import { extractTableOfContents } from "@/lib/tableOfContents";
@@ -10,10 +10,11 @@ import { htmlContainsFootnotes } from "@/server/utils/htmlUtil";
 import { PLAINTEXT_HTML_TRUNCATION_LENGTH, PLAINTEXT_DESCRIPTION_LENGTH } from "./revisionConstants";
 import { ContentType } from "./revisionSchemaTypes";
 import { compile as compileHtmlToText } from "html-to-text";
-import { getOriginalContents } from "./helpers";
+import { getOriginalContents, getStoredOriginalContentsForRevision } from "./helpers";
 import { rewritePostLinksForAgentMarkdown } from "@/server/markdownApi/markdownLinks";
 import { truncateMarkdown } from "@/server/markdownApi/markdownTruncation";
 import { getPlaintextMainText } from "./mainTextFilter";
+import truncateText from "lodash/truncate";
 
 // I _think_ this is a server-side only library, but it doesn't seem to be causing problems living at the top level (yet)
 // TODO: consider moving it to a server-side helper file with a stub, if so
@@ -30,6 +31,11 @@ const htmlToTextPlaintextDescription = compileHtmlToText({
   ]
 });
 
+export function plaintextDescriptionFromHTML(html: string | null): string {
+  if (!html) return "";
+  const truncatedHtml = truncate(html, PLAINTEXT_HTML_TRUNCATION_LENGTH);
+  return htmlToTextPlaintextDescription(truncatedHtml).substring(0, PLAINTEXT_DESCRIPTION_LENGTH);
+}
 
 const schema = {
   _id: DEFAULT_ID_FIELD,
@@ -193,10 +199,8 @@ const schema = {
     },
   },
   originalContents: {
-    database: {
-      type: "JSONB",
-      // nullable: false,
-    },
+    // Stored in `RevisionOriginalContents` (see `originalContentsId`). On the
+    // server, use `getStoredOriginalContentsForRevision`.
     graphql: {
       outputType: "ContentType!",
       canRead: ["guests"],
@@ -209,17 +213,32 @@ const schema = {
         // suggestion. Original contents is only visible to people who are invited
         // to collaborative editing. (This is only relevant for posts, but supporting
         // it means we need originalContents to default to unviewable)
+        const storedContents = await getStoredOriginalContentsForRevision(document, context);
         let contents: ContentType;
         if (document.collectionName === "Posts" && document.documentId) {
           const post = await context.loaders["Posts"].load(document.documentId);
-          contents = await getOriginalContents(context.currentUser, post, document.originalContents, context);
+          contents = await getOriginalContents(context.currentUser, post, storedContents, context);
         } else {
-          contents = document.originalContents ?? { type: 'ckEditorMarkup', data: '' };
+          contents = storedContents ?? { type: 'ckEditorMarkup', data: '' };
         }
         // Strip yjsState from the GraphQL output — it's a large base64 blob
         // only needed server-side for restore operations, not by clients.
         const { yjsState, ...rest } = contents;
         return rest;
+      },
+    },
+  },
+  originalContentsId: {
+    database: {
+      type: "VARCHAR(27)",
+      nullable: true,
+      foreignKey: "RevisionOriginalContents",
+    },
+    graphql: {
+      outputType: "String",
+      canRead: ["guests"],
+      validation: {
+        optional: true,
       },
     },
   },
@@ -239,15 +258,18 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: ({ originalContents }) =>
-        originalContents ? dataToMarkdown(originalContents.data, originalContents.type) : null,
+      resolver: async (revision, args, context) => {
+        const originalContents = await getStoredOriginalContentsForRevision(revision, context);
+        return originalContents ? dataToMarkdown(originalContents.data, originalContents.type) : null;
+      },
     },
   },
   agentMarkdown: {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: async ({ originalContents }, args, context) => {
+      resolver: async (revision, args, context) => {
+        const originalContents = await getStoredOriginalContentsForRevision(revision, context);
         if (!originalContents) return null;
         const markdown = dataToMarkdown(originalContents.data, originalContents.type);
         return rewritePostLinksForAgentMarkdown(markdown, context);
@@ -258,7 +280,8 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: async ({ originalContents }, args,context) => {
+      resolver: async (revision, args, context) => {
+        const originalContents = await getStoredOriginalContentsForRevision(revision, context);
         if (!originalContents) return null;
         const markdown = dataToMarkdown(originalContents.data, originalContents.type);
         const truncatedMarkdown = truncateMarkdown(markdown, 1000);
@@ -270,8 +293,11 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: ({ originalContents, html }) =>
-        originalContents ? (originalContents.type === "ckEditorMarkup" ? originalContents.data : html) : null,
+      resolver: async (revision, args, context) => {
+        const originalContents = await getStoredOriginalContentsForRevision(revision, context);
+        const { html } = revision;
+        return originalContents ? (originalContents.type === "ckEditorMarkup" ? originalContents.data : html) : null;
+      },
     },
   },
   wordCount: {
@@ -320,20 +346,18 @@ const schema = {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
-      resolver: ({ html }) => {
-        if (!html) return "";
-        const truncatedHtml = truncate(html, PLAINTEXT_HTML_TRUNCATION_LENGTH);
-        return htmlToTextPlaintextDescription(truncatedHtml).substring(0, PLAINTEXT_DESCRIPTION_LENGTH);
-      },
+      resolver: ({ html }) => plaintextDescriptionFromHTML(html),
     },
   },
   plaintextMainText: {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
-      resolver: ({ html }) => {
-        if (!html) return "";
-        return getPlaintextMainText(html);
+      arguments: "maxLength: Int",
+      resolver: ({ html }, { maxLength }) => {
+        if (!html || (maxLength != null && maxLength <= 0)) return "";
+        const text = getPlaintextMainText(html);
+        return maxLength == null ? text : truncateText(text, { length: maxLength, omission: "…" });
       },
     },
   },

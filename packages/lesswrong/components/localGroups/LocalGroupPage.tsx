@@ -4,7 +4,6 @@ import { userCanPost } from '@/lib/collections/users/helpers';
 import { useCurrentUser } from '../common/withUser';
 import qs from 'qs'
 import { userCanDo, userIsAdmin } from '../../lib/vulcan-users/permissions';
-import { isEAForum, isLWorAF } from '../../lib/instanceSettings';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { FacebookIcon, MeetupIcon, RoundFacebookIcon, SlackIcon } from './GroupLinks';
 import EmailIcon from '@/lib/vendor/@material-ui/icons/src/Email';
@@ -26,7 +25,6 @@ import GroupFormLink from "./GroupFormLink";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import Error404 from "../common/Error404";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
-import LoadMore from "../common/LoadMore";
 import ContentStyles from "../common/ContentStyles";
 import { Typography } from "../common/Typography";
 import HoverOver from "../common/HoverOver";
@@ -36,6 +34,7 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListMultiQuery = gql(`
   query multiPostLocalGroupPageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -61,25 +60,25 @@ const localGroupsHomeFragmentQuery = gql(`
 const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
   root: {},
   topSection: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     }
   },
   topSectionMap: {
     height: 250,
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: -8,
       marginRight: -8,
     },
   },
   imageContainer: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       marginTop: -theme.spacing.mainLayoutPaddingTop,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       marginLeft: -8,
       marginRight: -8,
     },
@@ -96,7 +95,7 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
     alignItems: 'baseline',
     columnGap: 20,
     marginTop: 24,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'block',
     },
   },
@@ -107,21 +106,15 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
   notifyMe: {
     justifyContent: 'flex-end',
     margin: '8px 4px 20px',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       justifyContent: 'flex-start',
       marginTop: 30
     }
   },
   organizerActions: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       justifyContent: 'flex-start !important'
     }
-  },
-  groupName: {
-    ...theme.typography.headerStyle,
-    fontSize: "30px",
-    marginTop: "0px",
-    marginBottom: "0.5rem"
   },
   groupOrganizers: {
     display: "flex",
@@ -164,7 +157,7 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
   groupDescription: {
     marginTop: 24,
     marginBottom: 20,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginLeft: 0
     }
   },
@@ -176,7 +169,7 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
     justifyContent: 'space-between',
     columnGap: '40px',
     marginTop: 40,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: 'block'
     },
   },
@@ -249,7 +242,7 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
     marginTop: 0,
     marginLeft: 0,
     marginRight: 0,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       height: 200,
       maxWidth: 'none'
     },
@@ -367,11 +360,9 @@ const LocalGroupPage = ({ documentId: groupId }: {
       <SingleColumnSection>
         <div className={classes.titleRow}>
           <div>
-            {isEAForum() ? <Typography variant="display1" className={classes.groupName}>
-              {groupNameHeading}
-            </Typography> : <SectionTitle title={groupNameHeading} noTopMargin />}
+            <SectionTitle title={groupNameHeading} noTopMargin />
 
-            {!isEAForum() && <div className={classes.groupOrganizers}>
+            <div className={classes.groupOrganizers}>
               <Person className={classes.organizersIcon}/>
               <div className={classes.organizedBy}>
                 Organized by: {group.organizers.map((user, i) => <React.Fragment key={user._id}>
@@ -379,7 +370,7 @@ const LocalGroupPage = ({ documentId: groupId }: {
                   <UsersNameDisplay user={user} tooltipPlacement="bottom-start"/>
                 </React.Fragment>)}
               </div>
-            </div>}
+            </div>
 
             <div className={classes.groupLocation}>
               <LocationIcon className={classes.groupLocationIcon} />
@@ -401,10 +392,9 @@ const LocalGroupPage = ({ documentId: groupId }: {
               />
             </SectionButton>}
             <SectionFooter className={classes.organizerActions}>
-              {canCreateEvent &&
-                (!isEAForum() || isAdmin || isGroupAdmin) && <SectionButton>
+              {canCreateEvent && <SectionButton>
                   <HoverOver
-                    disabled={!isLWorAF()}
+                    disabled={false}
                     title={<div>
                       Note: If this is a recurring event, you might want to open the menu on a previous event and choose Duplicate Event.
                     </div>}
@@ -415,7 +405,6 @@ const LocalGroupPage = ({ documentId: groupId }: {
                   </HoverOver>
                 </SectionButton>}
               {canEditGroup &&
-                (!isEAForum() || isAdmin || isGroupAdmin) &&
                   <GroupFormLink documentId={groupId} />
               }
             </SectionFooter>
@@ -516,7 +505,7 @@ const LocalGroupPage = ({ documentId: groupId }: {
         {((isAdmin || isGroupAdmin)) && <LocalGroupSubscribers groupId={groupId}/>}
       </SingleColumnSection>
     </div>
-  )
+  );
 }
 
 export default LocalGroupPage;

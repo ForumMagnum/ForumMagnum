@@ -35,6 +35,7 @@ export const postStatusLabels = [
 ];
 
 
+export const sideCommentCacheVersion = 2;
 export const sideCommentFilterMinKarma = 10;
 export const sideCommentAlwaysExcludeKarma = -1;
 
@@ -104,6 +105,9 @@ export const filters: Record<string,any> = {
   "includeMetaAndPersonal": {},
   "linkpost": {
     url: {$exists: true},
+  },
+  "notRejected": {
+    rejected: {$ne: true},
   }
 }
 

@@ -1,46 +1,61 @@
 import { randomId } from "@/lib/random";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  $getRoot,
-  $createTextNode,
-} from "lexical";
-import { $createIframeWidgetNode } from "@/components/lexical/embeds/IframeWidgetEmbed/IframeWidgetNode";
+import { $createTextNode } from "lexical";
+import { $createIframeWidgetNode, type IframeWidgetNode } from "@/components/lexical/embeds/IframeWidgetEmbed/IframeWidgetNode";
+import { DEFAULT_IFRAME_WIDGET_LAYOUT, isFloatWidth, type IframeWidgetLayout } from "@/lib/lexical/iframeWidgetLayout";
 import { waitForProviderFlush, withMainDocEditorSession, authorizeAgentDraftAccess } from "../editorAgentUtil";
 
-import { resolveInsertionIndex } from "../insertBlock/route";
+import { $resolveInsertionPoint } from "../insertBlock/route";
 import { insertWidgetToolSchema, type InsertLocation } from "../toolSchemas";
 import { captureException } from "@/lib/sentryWrapper";
 import { captureAgentApiEvent, captureAgentApiFailure } from "../captureAgentAnalytics";
 
-interface InsertWidgetResult {
+export interface InsertWidgetResult {
   inserted: boolean
   note: string
   widgetId?: string
   insertionIndex?: number
 }
 
-function $insertWidgetInEditor({
+/**
+ * A note for the agent when a widget was given a width that it can't be
+ * shown at where it is. Must be called inside a Lexical read/update context.
+ */
+export function $getUnfloatableWidgetNote(widgetNode: IframeWidgetNode): string {
+  return isFloatWidth(widgetNode.getLayout().width) && !widgetNode.canBeFloated()
+    ? " It is inside another block, where a widget is always as wide as that block, so its width setting has no effect there."
+    : "";
+}
+
+/**
+ * The core Lexical update logic for inserting a widget. Exported so the
+ * research-agent insert-widget route can reuse it. Must be called inside
+ * an editor.update() callback.
+ */
+export function $insertWidgetInEditor({
   content,
   location,
+  layout = DEFAULT_IFRAME_WIDGET_LAYOUT,
 }: {
   content: string
   location: InsertLocation
+  layout?: IframeWidgetLayout
 }): InsertWidgetResult {
-  const root = $getRoot();
-  const insertionIndex = resolveInsertionIndex(location, root.getChildren());
-  if (insertionIndex === null) {
-    return { inserted: false, note: `No paragraph markdown starts with locator text: ${JSON.stringify(location)}` };
+  const { point, reason } = $resolveInsertionPoint(location);
+  if (!point) {
+    return { inserted: false, note: reason ?? `No block starts with locator text: ${JSON.stringify(location)}` };
   }
+  const { parent, index: insertionIndex } = point;
 
   const widgetId = randomId();
-  const widgetNode = $createIframeWidgetNode(widgetId);
+  const widgetNode = $createIframeWidgetNode(widgetId).setLayout(layout);
   widgetNode.append($createTextNode(content));
 
-  root.splice(insertionIndex, 0, [widgetNode]);
+  parent.splice(insertionIndex, 0, [widgetNode]);
   return {
     inserted: true,
-    note: `Inserted widget (id: ${widgetId}) at index ${insertionIndex}.`,
+    note: `Inserted widget (id: ${widgetId}) at index ${insertionIndex}.${$getUnfloatableWidgetNote(widgetNode)}`,
     widgetId,
     insertionIndex,
   };
@@ -51,11 +66,13 @@ async function insertWidget({
   token,
   content,
   location,
+  layout,
 }: {
   postId: string
   token: string
   content: string
   location: InsertLocation
+  layout: IframeWidgetLayout
 }): Promise<InsertWidgetResult> {
   return withMainDocEditorSession({
     postId,
@@ -66,7 +83,7 @@ async function insertWidget({
 
       await new Promise<void>((resolve) => {
         editor.update(() => {
-          result = $insertWidgetInEditor({ content, location });
+          result = $insertWidgetInEditor({ content, location, layout });
         }, { onUpdate: resolve });
       });
 
@@ -90,7 +107,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request body", details: parseResult.error.format() }, { status: 400 });
   }
 
-  const { postId, key, content, location } = parseResult.data;
+  const { postId, key, content, location, layout } = parseResult.data;
 
   try {
     const auth = await authorizeAgentDraftAccess({ route: "insertWidget", postId, context, linkSharingKey: key });
@@ -102,6 +119,7 @@ export async function POST(req: NextRequest) {
       token,
       content,
       location,
+      layout,
     });
 
     captureAgentApiEvent({ route: "insertWidget", postId, userId: context.currentUser?._id, status: "success", operationResult: result.inserted ? "inserted" : "not_inserted" });

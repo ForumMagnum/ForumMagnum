@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState, useCallback, useContext } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import classNames from 'classnames';
 import DeferRender from '../common/DeferRender';
 import { useMessages } from '../common/withMessages';
 import { useLocation } from "../../lib/routeUtil";
 import { NewLlmMessage, useLlmChat } from './LlmChatWrapper';
-import type { Editor } from '@ckeditor/ckeditor5-core';
+import type { Editor } from 'ckeditor5';
 import CKEditor from '@/lib/vendor/ckeditor5-react/ckeditor';
 import { getCkCommentEditor } from '@/lib/wrapCkEditor';
 import { mentionPluginConfiguration } from '@/lib/editor/mentionsConfig';
@@ -20,7 +20,6 @@ import { PromptContextOptions, RAG_MODE_SET, RagModeType } from './schema';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
 import { useStyles, defineStyles } from '../hooks/useStyles';
 import { Prompt, promptLibrary } from '@/lib/promptLibrary';
-import { AutosaveEditorStateContext } from '../common/sharedContexts';
 import ContentStyles from '../common/ContentStyles';
 import { ContentItemBody } from '../contents/ContentItemBody';
 import Row from '../common/Row';
@@ -270,7 +269,9 @@ const LLMInputTextbox = ({onSubmit}: {
 
   // TODO: we probably want to come back to this and enable cloud services for image uploading
   const editorConfig = makeEditorConfig({
-    placeholder: 'Type here.  Ctrl/Cmd + Enter to submit to Claude 3.5. ',
+    root: {
+      placeholder: 'Type here.  Ctrl/Cmd + Enter to submit to Claude 3.5. ',
+    },
     mention: mentionPluginConfiguration,
   });
 
@@ -555,7 +556,6 @@ export const ChatInterface = () => {
   const { currentConversation, setCurrentConversation, archiveConversation, orderedConversations, submitMessage, currentConversationLoading, orderedConversationsLoading } = useLlmChat();
 
   const { currentPostId, postContext } = useCurrentPostContext();
-  const { autosaveEditorState } = useContext(AutosaveEditorStateContext);
 
   const [ragMode, setRagMode] = useState<RagModeType>('Auto');
   const { flash } = useMessages();
@@ -706,11 +706,8 @@ export const ChatInterface = () => {
   </div>
 
   const handleSubmit = useCallback(async (message: string) => {
-    if (autosaveEditorState) {
-      await autosaveEditorState();
-    }
     submitMessage({ query: message, ragMode, currentPostId, postContext });
-  }, [autosaveEditorState, currentPostId, postContext, submitMessage, ragMode]);
+  }, [currentPostId, postContext, submitMessage, ragMode]);
 
   return <div className={classes.subRoot}>
     {messagesForDisplay}

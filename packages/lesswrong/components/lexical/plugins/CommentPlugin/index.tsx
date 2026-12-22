@@ -61,10 +61,8 @@ import { SuggestionTypesThatCanBeEmpty } from '@/components/editor/lexicalPlugin
 import { createThread, createComment, Thread, Comments, Comment } from '../../commenting';
 import useModal from '../../hooks/useModal';
 import Button from '../../ui/Button';
-import { Trash3Icon } from '../../icons/Trash3Icon';
 import { InlineCommentsPanelContext } from '@/components/common/sharedContexts';
 import LWClickAwayListener from '@/components/common/LWClickAwayListener';
-import { useHasSideComments } from '@/components/editor/lexicalPlugins/sideComments/SideCommentsPlugin';
 import { PlainTextEditor, useOnChange, CommentsComposer, SuggestionStatusOrActions, RESOLVE_THREAD_COMMAND, getThreadMarkId, acceptSuggestionThread, rejectSuggestionThread } from './CommentPluginComponents';
 import ForumIcon from '@/components/common/ForumIcon';
 import { formatSuggestionSummary } from '@/components/editor/lexicalPlugins/suggestedEdits/suggestionSummaryUtils';
@@ -72,6 +70,7 @@ import { SUGGESTION_SUMMARY_KIND } from '@/components/editor/lexicalPlugins/sugg
 import { useCurrentCollaboratorId } from '@/components/lexical/collaboration';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
+import { breakpoints } from '@/lib/breakpoints';
 
 /**
  * Replacement for @lexical/selection's createRectsFromDOMRange.
@@ -116,6 +115,26 @@ function createRectsFromDOMRange(range: Range): DOMRect[] {
     prevRect = selectionRect;
   }
   return selectionRects;
+}
+
+/**
+ * A collapsed range whose line has no rendered box (e.g. an empty paragraph
+ * in an LLM content block, whose <br> is display:none) has an all-zero
+ * bounding rect, which would put the comment box at the top-left of the page.
+ * In that case, use a zero-width rect at the left edge of the containing element.
+ */
+function getRangeAnchorRect(range: Range): DOMRect {
+  const rangeRect = range.getBoundingClientRect();
+  if (rangeRect.width > 0 || rangeRect.height > 0) {
+    return rangeRect;
+  }
+  const {startContainer} = range;
+  const containingElement = startContainer instanceof Element ? startContainer : startContainer.parentElement;
+  if (!containingElement) {
+    return rangeRect;
+  }
+  const {left, top, height} = containingElement.getBoundingClientRect();
+  return new DOMRect(left, top, 0, height);
 }
 
 
@@ -226,13 +245,15 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
   commentsPanel: {
     position: 'fixed',
     right: 86,
-    [theme.breakpoints.down('md')]: {
+    width: 'min(480px, calc(100vw - 112px))',
+    [breakpoints.down('md')]: {
       right: 66,
+      width: 'min(420px, calc(100vw - 92px))',
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       right: 6,
+      width: 'calc(100vw - 12px)',
     },
-    width: 300,
     top: 'var(--editor-right-rail-top)',
     height: 'var(--editor-right-rail-height)',
     backgroundColor: theme.palette.panelBackground.default,
@@ -291,6 +312,26 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
     top: 42,
     overflowY: 'auto',
     height: 'calc(100% - 42px)',
+  },
+  // Docked variant: fills a host container (e.g. the research workspace's
+  // right-pane Comments tab) instead of floating over the page; the host
+  // supplies its own heading and close affordance. The list override must
+  // come after `commentsPanelList` — equal specificity, so source order
+  // decides whether `top: 0` beats the floating variant's heading offset.
+  commentsPanelDocked: {
+    position: 'relative',
+    height: '100%',
+    overflow: 'hidden',
+    ...theme.typography.commentStyle,
+  },
+  commentsPanelListDocked: {
+    top: 0,
+    height: '100%',
+    // The host's tab bar sits directly above the list, so the first
+    // thread's top border is just clutter.
+    '& > li:first-child': {
+      borderTop: 'none',
+    },
   },
   listComment: {
     padding: '12px 16px',
@@ -454,6 +495,26 @@ const isSuggestionThread = (thread: Thread): boolean => thread.threadType === 's
 
 const getSuggestionSummaryComment = (thread: Thread): Comment | undefined => thread.comments.find((comment) => comment.commentKind === SUGGESTION_SUMMARY_KIND);
 
+/**
+ * Count the open threads whose marks are no longer in the document (eg
+ * because the commented text was deleted), plus any standalone comments.
+ * These can only be seen in the comments panel.
+ */
+function countUnanchoredComments(comments: Comments, markNodeMap: Map<string, Set<NodeKey>>): number {
+  let count = 0;
+  for (const commentOrThread of comments) {
+    if (commentOrThread.type === 'thread') {
+      const isOpen = (commentOrThread.status ?? 'open') === 'open';
+      if (isOpen && !markNodeMap.get(getThreadMarkId(commentOrThread))?.size) {
+        count++;
+      }
+    } else if (!commentOrThread.deleted) {
+      count++;
+    }
+  }
+  return count;
+}
+
 export const INSERT_INLINE_COMMAND: LexicalCommand<void> = createCommand(
   'INSERT_INLINE_COMMAND',
 );
@@ -587,7 +648,7 @@ function CommentInputBox({
         );
         const boxElem = boxRef.current;
         if (range !== null && boxElem !== null) {
-          const {left, bottom, width} = range.getBoundingClientRect();
+          const {left, bottom, width} = getRangeAnchorRect(range);
           const selectionRects = createRectsFromDOMRange(range);
           let correctedLeft =
             selectionRects.length === 1 ? left + (width / 2) - 125 : left - 125;
@@ -687,6 +748,7 @@ function CommentInputBox({
         className={classes.commentInputBoxEditor}
         onEscape={onEscape}
         onChange={onChange}
+        onEnterSubmit={submitComment}
       />
       <div className={classes.commentInputBoxButtons}>
         <Button
@@ -820,6 +882,7 @@ function CommentsPanelList({
   listRef,
   submitAddComment,
   markNodeMap,
+  docked,
 }: {
   activeIDs: Array<string>;
   comments: Comments;
@@ -834,6 +897,7 @@ function CommentsPanelList({
     isInlineComment: boolean,
     thread?: Thread,
   ) => void;
+  docked?: boolean;
 }): JSX.Element {
   const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
@@ -862,7 +926,7 @@ function CommentsPanelList({
   }, [activeIDs, listRef]);
 
   return (
-    <ul className={classes.commentsPanelList} ref={listRef}>
+    <ul className={classNames(classes.commentsPanelList, docked && classes.commentsPanelListDocked)} ref={listRef}>
       {comments.map((commentOrThread) => {
         const id = commentOrThread.id;
         if (commentOrThread.type === 'thread') {
@@ -1047,6 +1111,7 @@ function CommentsPanel({
   comments,
   submitAddComment,
   markNodeMap,
+  docked,
 }: {
   panelRef: React.RefObject<HTMLDivElement | null>;
   activeIDs: Array<string>;
@@ -1061,6 +1126,7 @@ function CommentsPanel({
     isInlineComment: boolean,
     thread?: Thread,
   ) => void;
+  docked?: boolean;
 }): JSX.Element {
   const classes = useStyles(styles);
   const listRef = useRef<HTMLUListElement>(null);
@@ -1068,13 +1134,13 @@ function CommentsPanel({
   const { setShowComments } = useContext(InlineCommentsPanelContext);
 
   return (
-    <div ref={panelRef} className={classes.commentsPanel}>
-      <h2 className={classes.commentsPanelHeading}>
+    <div ref={panelRef} className={docked ? classes.commentsPanelDocked : classes.commentsPanel}>
+      {!docked && <h2 className={classes.commentsPanelHeading}>
         Comments
         <Button onClick={() => setShowComments(false)} className={classes.commentsPanelCloseButton}>
           <ForumIcon icon="Close" className={classes.commentsPanelCloseButtonIcon} />
         </Button>
-      </h2>
+      </h2>}
       {isEmpty ? (
         <div className={classes.commentsPanelEmpty}>No Comments</div>
       ) : (
@@ -1085,6 +1151,7 @@ function CommentsPanel({
           listRef={listRef}
           submitAddComment={submitAddComment}
           markNodeMap={markNodeMap}
+          docked={docked}
         />
       )}
     </div>
@@ -1093,7 +1160,7 @@ function CommentsPanel({
 
 export default function CommentPlugin(): JSX.Element {
   const classes = useStyles(styles);
-  const { isPostEditor } = useLexicalEditorContext();
+  const { supportsCollabComments } = useLexicalEditorContext();
   const [editor] = useLexicalComposerContext();
   const { commentStore } = useCommentStoreContext();
   const comments = useCommentStore(commentStore);
@@ -1104,8 +1171,7 @@ export default function CommentPlugin(): JSX.Element {
   const [commentAnchorRect, setCommentAnchorRect] = useState<DOMRect | null>(
     null,
   );
-  const { showComments, setShowComments, setCommentCount } = useContext(InlineCommentsPanelContext);
-  const hasSideComments = useHasSideComments();
+  const { showComments, setShowComments, setCommentCount, setUnanchoredCommentCount, panelPortalEl } = useContext(InlineCommentsPanelContext);
   const panelRef = useRef<HTMLDivElement>(null);
   const replyActivatedRef = useRef(false);
   const cancelAddComment = useCallback(() => {
@@ -1182,12 +1248,6 @@ export default function CommentPlugin(): JSX.Element {
     },
     [commentStore, editor],
   );
-
-  useEffect(() => {
-    if (activeIDs.length > 0 && !hasSideComments) {
-      setShowComments(true);
-    }
-  }, [activeIDs, setShowComments, hasSideComments]);
 
   useEffect(() => {
     if (!showComments) {
@@ -1398,7 +1458,6 @@ export default function CommentPlugin(): JSX.Element {
           $addUpdateTag(HISTORY_MERGE_TAG);
           $wrapSelectionInMarkNode(selection, isBackward, threadId);
 
-          setShowComments(true);
           setShowCommentInput(false);
           return true;
         },
@@ -1489,16 +1548,32 @@ export default function CommentPlugin(): JSX.Element {
         COMMAND_PRIORITY_EDITOR,
       ),
     );
-  }, [author, authorId, commentStore, editor, markNodeMap, setShowComments]);
+  }, [author, authorId, commentStore, editor, markNodeMap]);
 
   const onAddComment = () => {
     editor.dispatchCommand(INSERT_INLINE_COMMAND, undefined);
   };
 
   useEffect(() => {
-    if (!isPostEditor) return;
-    setCommentCount(comments.length);
-  }, [isPostEditor, comments.length, setCommentCount]);
+    if (!supportsCollabComments) return;
+    // Count only open threads — resolved/accepted/rejected threads stay in
+    // the store but aren't active discussion.
+    const openCount = comments.filter(
+      (commentOrThread) => commentOrThread.type !== 'thread' || (commentOrThread.status ?? 'open') === 'open',
+    ).length;
+    setCommentCount(openCount);
+  }, [supportsCollabComments, comments, setCommentCount]);
+
+  useEffect(() => {
+    if (!supportsCollabComments) return;
+    // markNodeMap is mutated in place by mark/suggestion mutation listeners,
+    // which run before update listeners, so recount after every update.
+    const refresh = () => {
+      setUnanchoredCommentCount(countUnanchoredComments(comments, markNodeMap));
+    };
+    refresh();
+    return editor.registerUpdateListener(refresh);
+  }, [supportsCollabComments, comments, editor, markNodeMap, setUnanchoredCommentCount]);
 
   return (
     <>
@@ -1512,8 +1587,24 @@ export default function CommentPlugin(): JSX.Element {
           />,
           document.body,
         )}
-      {showComments && isPostEditor &&
-        createPortal(
+      {/* When the host supplies a portal target (e.g. the research
+          workspace's right-pane Comments tab), the panel renders docked
+          inside it — the host owns open/close, so no click-away. Otherwise
+          it floats over the page (the post-editor behavior). */}
+      {showComments && supportsCollabComments && (panelPortalEl
+        ? createPortal(
+          <CommentsPanel
+            panelRef={panelRef}
+            comments={[...comments].reverse()}
+            submitAddComment={submitAddComment}
+            deleteCommentOrThread={deleteCommentOrThread}
+            activeIDs={activeIDs}
+            markNodeMap={markNodeMap}
+            docked
+          />,
+          panelPortalEl,
+        )
+        : createPortal(
           <LWClickAwayListener onClickAway={(e) => {
             if (replyActivatedRef.current) return;
             const target = e.target;
@@ -1530,7 +1621,7 @@ export default function CommentPlugin(): JSX.Element {
             />
           </LWClickAwayListener>,
           document.body,
-        )}
+        ))}
     </>
   );
 }

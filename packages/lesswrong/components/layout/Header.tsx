@@ -1,15 +1,16 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, { use, createContext, useContext, useState, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { Link } from '../../lib/reactRouterWrapper';
 import Headroom from '../../lib/react-headroom'
 import IconButton from '@/lib/vendor/@material-ui/core/src/IconButton';
 import TocIcon from '@/lib/vendor/@material-ui/icons/src/Toc';
-import { useCurrentUserId, useFilteredCurrentUser, useGetCurrentUser } from '../common/withUser';
+import { useCurrentUserId, useGetCurrentUser } from '../common/withUser';
 import { SidebarsContext } from './SidebarsWrapper';
 import withErrorBoundary from '../common/withErrorBoundary';
 import classNames from 'classnames';
 import { AnalyticsContext, useTracking } from '../../lib/analyticsEvents';
-import { forumHeaderTitleSetting, forumShortTitleSetting, isAF } from '@/lib/instanceSettings';
+import { forumHeaderTitleSetting, forumShortTitleSetting } from '@/lib/instanceSettings';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { useLocation } from '../../lib/routeUtil';
 import SearchBar from "@/components/common/SearchBar";
@@ -25,6 +26,7 @@ import ForumIcon from "@/components/common/ForumIcon";
 import { isHomeRoute } from '@/lib/routeChecks';
 import NotificationsMenu from "../notifications/NotificationsMenu";
 import { IsLlmChatSidebarOpenContext } from './Layout';
+import { LLM_CHAT_SIDEBAR_WIDTH } from '../languageModels/llmChatSidebarWidth';
 import { useIsOnGrayBackground } from '../hooks/useIsOnGrayBackground';
 import FundraiserBanner from '../common/FundraiserBanner';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
@@ -34,12 +36,23 @@ import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProvider';
 import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
 import { gql } from '@/lib/generated/gql-codegen';
+import { breakpoints } from '@/lib/breakpoints';
+import { headerIconButtonStyles } from './headerButtonStyles';
 
 /** Height of the fundraiser banner */
 export const FUNDRAISER_BANNER_HEIGHT = 34;
 export const FUNDRAISER_BANNER_HEIGHT_MOBILE = 32;
 /** Height of top header (without fundraiser banner). On Book UI sites, this is for desktop only */
-const getHeaderHeight = () => 64;
+export const getHeaderHeight = () => 64;
+
+/**
+ * A custom property that's 1 on the body while the header is fixed to the top
+ * of the screen and showing, and otherwise unset. That's after it has come
+ * back because the page was scrolled up; at the top of the page it's part of
+ * the page, and scrolls away with it. Something that's fixed just below the
+ * header uses this to move down and up as the header slides in and out.
+ */
+export const HEADER_PINNED_PROPERTY = "--header-pinned";
 /** Height of top header on mobile (without fundraiser banner). On Friendly UI sites, this is the same as the HEADER_HEIGHT */
 const getMobileHeaderHeight = () => 56;
 
@@ -88,6 +101,12 @@ const textColorOverrideStyles = ({
   "& .UsersMenu-arrowIcon": {
     color,
   },
+  "& .UsersMenu-userButtonContents": {
+    color,
+  },
+  "& .UsersAccountMenu-userButton": {
+    color,
+  },
   "& .EAButton-variantContained": {
     backgroundColor: color,
     color: contrastColor,
@@ -103,8 +122,6 @@ const textColorOverrideStyles = ({
     },
   },
 });
-
-const LLM_CHAT_SIDEBAR_WIDTH = 500;
 
 type HeaderHeightContextValue = {
   showFundraiserBanner: boolean;
@@ -147,7 +164,7 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     alignItems: 'center',
     paddingLeft: 16,
     paddingRight: 16,
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       paddingLeft: 24,
       paddingRight: 24,
     },
@@ -179,6 +196,10 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     position: "relative",
     top: 3,
     color: theme.palette.text.secondary,
+    [breakpoints.down('xs')]: {
+      flexShrink: 0,
+      marginRight: 8,
+    },
   },
   titleLink: {
     color: theme.palette.text.bannerAdOverlay,
@@ -196,6 +217,7 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     }),
   },
   menuButton: {
+    ...headerIconButtonStyles(theme),
     marginLeft: -8,
     marginRight: 8,
   },
@@ -204,32 +226,32 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     height: 24,
   },
   hideLgUp: {
-    [theme.breakpoints.up(ICON_ONLY_NAVIGATION_BREAKPOINT)]: {
+    [breakpoints.up(ICON_ONLY_NAVIGATION_BREAKPOINT)]: {
       display:"none !important"
     }
   },
   hideMdDown: {
-    [theme.breakpoints.down(ICON_ONLY_NAVIGATION_BREAKPOINT)]: {
+    [breakpoints.down(ICON_ONLY_NAVIGATION_BREAKPOINT)]: {
       display:"none !important"
     }
   },
   hideSmDown: {
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       display: "none !important",
     },
   },
   hideXsDown: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none !important",
     },
   },
   hideSmUp: {
-    [theme.breakpoints.up('sm')]: {
+    [breakpoints.up('sm')]: {
       display: "none !important",
     },
   },
   hideMdUp: {
-    [theme.breakpoints.up('md')]: {
+    [breakpoints.up('md')]: {
       display: "none !important",
     },
   },
@@ -237,12 +259,17 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     marginRight: -8,
     marginLeft: "auto",
     display: "flex",
+    alignItems: "center",
+    minWidth: 0,
   },
   // Prevent rearranging of mobile header when search loads after SSR
   searchSSRStandin: {
     minWidth: 48
   },
   headroom: {
+    "body:has(& .headroom--pinned)": {
+      [HEADER_PINNED_PROPERTY]: "1",
+    },
     // Styles for header scrolling, provided by react-headroom
     // https://github.com/KyleAMathews/react-headroom
     "& .headroom": {
@@ -267,16 +294,8 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
       transform: "translateY(0%)",
     },
   },
-  headroomPinnedOpen: {
-    "& .headroom--unpinned": {
-      transform: "none !important",
-    },
-    "& .headroom--unfixed": {
-      position: "fixed !important",
-    },
-  },
   reserveSpaceForLlmChatSidebar: {
-    [theme.breakpoints.up("lg")]: {
+    [breakpoints.up("lg")]: {
       "& .headroom": {
         width: `calc(100% - ${LLM_CHAT_SIDEBAR_WIDTH}px)`,
       },
@@ -284,13 +303,13 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
   },
   headerHeight: {
     "--header-height": `${getHeaderHeight()}px`,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       "--header-height": `${getMobileHeaderHeight()}px`,
     },
   },
   headerHeightWithBanner: {
     "--header-height": `${getHeaderHeight() + FUNDRAISER_BANNER_HEIGHT}px`,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       "--header-height": `${getMobileHeaderHeight() + FUNDRAISER_BANNER_HEIGHT_MOBILE}px`,
     },
   },
@@ -328,20 +347,18 @@ function useGetToC() {
 const Header = ({
   standaloneNavigationPresent,
   stayAtTop=false,
-  searchResultsArea,
   backgroundColor,
 }: {
   standaloneNavigationPresent: boolean,
   stayAtTop?: boolean,
-  searchResultsArea: React.RefObject<HTMLDivElement|null>,
   // CSS var corresponding to the background color you want to apply (see also appBarDarkBackground above)
   backgroundColor?: string,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const [navigationOpen, setNavigationOpenState] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [notificationHasOpened, setNotificationHasOpened] = useState(false);
-  const [searchOpen, setSearchOpenState] = useState(false);
   const [unFixed, setUnFixed] = useState(true);
   const { showFundraiserBanner } = useContext(HeaderHeightContext);
   const getCurrentUser = useGetCurrentUser();
@@ -407,14 +424,8 @@ const Header = ({
     void handleSetNotificationDrawerOpen(!notificationOpen);
   }
 
-  // We do two things when the search is open:
-  //  1) Pin the header open with the Headroom component
-  //  2) Hide the username on mobile so users with long usernames can still
-  //     enter search queries
-  // Called by SearchBar.
-  const setSearchOpen = useCallback((isOpen: boolean) => {
+  const captureSearchToggle = useCallback((isOpen: boolean) => {
     if (isOpen) { captureEvent("searchToggle", {"open": isOpen}) }
-    setSearchOpenState(isOpen);
   }, [captureEvent]);
 
   const navigationMenuButton = (
@@ -480,12 +491,12 @@ const Header = ({
 
   // the items on the right-hand side (search, notifications, user menu, login/sign up buttons)
   const rightHeaderItemsNode = <div className={classNames(classes.rightHeaderItems)}>
-    <SearchBar onSetIsActive={setSearchOpen} searchResultsArea={searchResultsArea} />
+    <SearchBar onSetIsActive={captureSearchToggle} />
 
     {!isLoggedIn && <LWUsersAccountMenu />}
 
     {isLoggedIn && <>
-      <div className={searchOpen ? classes.hideMdDown : undefined}>
+      <div>
         <AnalyticsContext pageSectionContext="usersMenu">
           <UsersMenu />
         </AnalyticsContext>
@@ -534,7 +545,6 @@ const Header = ({
           downTolerance={1} upTolerance={1}
           height={showFundraiserBanner ? getHeaderHeight() + FUNDRAISER_BANNER_HEIGHT : getHeaderHeight()}
           className={classNames(classes.headroom, {
-            [classes.headroomPinnedOpen]: searchOpen,
             [classes.reserveSpaceForLlmChatSidebar]: llmChatSidebarOpen && !unFixed,
           })}
           onUnfix={() => setUnFixed(true)}
@@ -555,13 +565,13 @@ const Header = ({
 
               <Typography className={classNames(classes.title, classes.hideXsDown)} variant="title">
                 <Link to="/" className={classes.titleLink}>
-                  {forumHeaderTitleSetting.get()}
+                  {forumHeaderTitleSetting.get(forumType)}
                 </Link>
                 <HeaderSubtitle />
               </Typography>
               <Typography className={classNames(classes.title, classes.hideSmUp)} variant="title">
                 <Link to="/" className={classes.titleLink}>
-                  {forumShortTitleSetting.get()}
+                  {forumShortTitleSetting.get(forumType)}
                 </Link>
               </Typography>
               {rightHeaderItemsNode}
@@ -576,11 +586,12 @@ const Header = ({
 }
 
 export const HeaderHeightProvider = ({ children }: { children: React.ReactNode }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const [cookies] = useCookiesWithConsent([HIDE_FUNDRAISER_BANNER_COOKIE]);
   const hideFundraiserBanner = cookies[HIDE_FUNDRAISER_BANNER_COOKIE] === "true";
   const pathname = usePrerenderablePathname();
-  const isFrontPage = isHomeRoute(pathname);
+  const isFrontPage = isHomeRoute(pathname, forumType);
   const showFundraiserBanner = false; // !hideFundraiserBanner && isFrontPage;
   const value = useMemo<HeaderHeightContextValue>(() => ({ showFundraiserBanner, }), [showFundraiserBanner]);
 
@@ -599,4 +610,3 @@ export default registerComponent('Header', Header, {
   areEqual: "auto",
   hocs: [withErrorBoundary]
 });
-

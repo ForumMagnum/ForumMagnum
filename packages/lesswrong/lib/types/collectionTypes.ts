@@ -6,11 +6,13 @@
  * --skipLibCheck just ignores all .d.ts files.
  */
 import type DataLoader from 'dataloader';
-import type { NextRequest, NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 import type { CollectionAggregationOptions, CollationDocument } from 'mongodb';
-import type { ApolloClient, NormalizedCacheObject } from '@apollo/client';
+import type { ApolloClient } from '@apollo/client';
 import type { CollectionVoteOptions } from '../make_voteable';
 import type { DatabaseIndexSet } from '@/lib/utils/databaseIndexSet';
+import type { RevisionOriginalContentsData } from '@/lib/collections/revisions/revisionSchemaTypes';
+import type { ForumTypeString } from '@/lib/instanceSettings';
 
 // These server imports are safe as they use `import type`
 // eslint-disable-next-line import/no-restricted-paths
@@ -80,7 +82,7 @@ interface CollectionBase<N extends CollectionNameString = CollectionNameString> 
   /** Inserts without running callbacks. Consider using createMutator, which
    * wraps this. */
   rawInsert: (data: any, options?: any) => Promise<string>
-  aggregate: (aggregationPipeline: MongoAggregationPipeline<ObjectsByCollectionName[N]>, options?: any) => any
+  aggregate: (aggregationPipeline: MongoAggregationPipeline<ObjectsByCollectionName[N]>, options?: any, comment?: string) => any
   _ensureIndex: (fieldOrSpec: MongoIndexFieldOrKey<ObjectsByCollectionName[N]>, options?: MongoEnsureIndexOptions<ObjectsByCollectionName[N]>) => Promise<void>
 }
 
@@ -102,9 +104,9 @@ interface FindResult<T> {
 
 type ViewFunction<N extends CollectionNameString = CollectionNameString> = (
   terms: ViewTermsByCollectionName[N],
-  apolloClient?: ApolloClient,
-  context?: ResolverContext,
-) => ViewQueryAndOptions<N>;
+  apolloClient: ApolloClient | undefined,
+  context: ResolverContext,
+) => ViewQueryAndOptions<N> | Promise<ViewQueryAndOptions<N>>;
 
 
 type ViewQueryAndOptions<
@@ -330,20 +332,12 @@ interface PerfMetric {
 type IncompletePerfMetric = Omit<PerfMetric, 'ended_at'>;
 
 interface ResolverContext extends CollectionsByName {
+  forumType: ForumTypeString,
   searchParams?: URLSearchParams,
   headers?: Headers,
   userId: string|null,
   clientId: string|null,
   currentUser: DbUser|null,
-
-  /**
-   * Hack to make visitorActivity acceptable to posts-list resolvers, in a
-   * non-async context. If missing from the ResolverContext, this hasn't been
-   * queried; if present and null, it's been queried but there's no activity
-   * data. If present it's the return value of getUserActivity.
-   */
-  visitorActivity?: DbUserActivity|null,
-
   locale: string,
   isSSR: boolean,
   isGreaterWrong: boolean,
@@ -373,7 +367,6 @@ type VoteableCollectionName = "Posts"|"Comments"|"TagRels"|"Revisions"|"Tags"|"M
 interface EditableFieldContents {
   html: string
   wordCount: number
-  originalContents: DbRevision["originalContents"]
   editedAt: Date
   userId: string
   version: string
@@ -383,7 +376,11 @@ interface EditableFieldContents {
 
 // The subset of EditableFieldContents that you provide when creating a new document
 // or revision, ie, the parts of a revision which are not auto-generated.
-type EditableFieldInsertion = Pick<EditableFieldContents, "originalContents"|"commitMessage"|"googleDocMetadata">
+interface EditableFieldInsertion {
+  originalContents: RevisionOriginalContentsData | null
+  commitMessage?: string | null
+  googleDocMetadata?: AnyBecauseHard
+}
 
 type EditableFieldUpdate = EditableFieldInsertion & {
   dataWithDiscardedSuggestions?: string,

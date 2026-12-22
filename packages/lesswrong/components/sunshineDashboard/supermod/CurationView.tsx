@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import PostsPageWrapper from '@/components/posts/PostsPage/PostsPageWrapper';
 import { CurationNoticesForm } from '@/components/admin/CurationNoticesForm';
@@ -18,6 +18,7 @@ const styles = defineStyles('CurationPostView', (theme: ThemeType) => ({
   },
   curationNotices: {
     width: 680,
+    maxWidth: '100%',
     margin: '0 auto',
   },
   curationSection: {
@@ -54,7 +55,7 @@ const styles = defineStyles('CurationPostView', (theme: ThemeType) => ({
 
 
 const CurationPostView = ({post, currentUser}: {
-  post: SunshineCurationPostsList | null;
+  post: SunshineCurationPostsListItem | null;
   currentUser: UsersCurrent;
 }) => {
   const classes = useStyles(styles);
@@ -101,7 +102,8 @@ const CurationPostView = ({post, currentUser}: {
         </div>
       </div>
       <div className={classes.postWrapper} key={post._id}>
-        <PostsPageWrapper documentId={post._id} sequenceId={null} embedded />
+        {/* Paging through posts to moderate them is not reading them: don't mark them read for the moderator. */}
+        <PostsPageWrapper documentId={post._id} sequenceId={null} embedded recordView={false} />
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import PopperCard from "../common/PopperCard";
 import TagPreview from "./TagPreview";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("TagsListItem", (theme: ThemeType) => ({
   tag: {
@@ -27,7 +28,7 @@ const styles = defineStyles("TagsListItem", (theme: ThemeType) => ({
     marginRight: 8
   },
   hideOnMobile: {
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     }
   }

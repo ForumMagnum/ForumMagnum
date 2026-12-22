@@ -3,10 +3,10 @@ import { registerComponent } from '../../lib/vulcan-lib/components';
 import { useCurrentUser } from '../common/withUser';
 import withErrorBoundary from '../common/withErrorBoundary';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
-import { isEAForum } from '../../lib/instanceSettings';
 import PostsLoading from "../posts/PostsLoading";
 import PostsItem from "../posts/PostsItem";
 import LoadMore from "../common/LoadMore";
+import SectionFooter from "../common/SectionFooter";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '../hooks/defineStyles';
@@ -45,7 +45,7 @@ const BookmarksList = ({showMessageIfEmpty=false, limit=20, hideLoadMore=false}:
     variables: {
       selector: { myBookmarkedPosts: {} },
       limit,
-      enableTotal: false,
+      enableTotal: !hideLoadMore,
     },
     skip: !currentUser?._id,
     fetchPolicy: "cache-and-network",
@@ -61,10 +61,7 @@ const BookmarksList = ({showMessageIfEmpty=false, limit=20, hideLoadMore=false}:
   return <AnalyticsContext pageSubSectionContext="bookmarksList">
     <div>
       {showMessageIfEmpty && !loading && !bookmarkedPosts?.length && <div className={classes.empty}>
-        {isEAForum()
-          ? "You haven't saved any posts yet."
-          : "You haven't bookmarked any posts yet."
-        }
+        You haven't bookmarked any posts yet.
       </div>}
       {loading && !bookmarkedPosts?.length && <PostsLoading placeholderCount={5} />}
       {bookmarkedPosts && bookmarkedPosts.map((post: PostsListWithVotes, i: number) =>
@@ -73,7 +70,9 @@ const BookmarksList = ({showMessageIfEmpty=false, limit=20, hideLoadMore=false}:
           showBottomBorder={i < bookmarkedPosts.length-1}
         />
       )}
-      {!hideLoadMore && <LoadMore {...loadMoreProps} />}
+      {!hideLoadMore && <SectionFooter>
+        <LoadMore {...loadMoreProps} sectionFooterStyles />
+      </SectionFooter>}
     </div>
   </AnalyticsContext>
 }

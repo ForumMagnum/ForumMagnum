@@ -38,6 +38,7 @@ import {
   AdvancedTruncationSettings,
   MultipliersSettings,
   MiscSettings,
+  TagFiltersSettings,
   ExploreExploitBiasSettings,
   ThreadInterestTuningSettings,
   UnifiedScoringSettings,
@@ -47,6 +48,7 @@ import {
   MiscSettingsProps
 } from "./settingsComponents/UltraFeedSettingsComponents";
 import { parseNumericInputAsZeroOrNumber, customNullishCoalesceProperties, processNumericFieldInput, processIntegerFieldInput } from './ultraFeedSettingsUtils';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('UltraFeedSettings', (theme: ThemeType) => ({
   root: {
@@ -118,7 +120,7 @@ const styles = defineStyles('UltraFeedSettings', (theme: ThemeType) => ({
       color: theme.palette.ultraFeed.dim,
       backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
     },
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       fontSize: 12,
       marginRight: 4,
     },
@@ -183,7 +185,7 @@ const styles = defineStyles('UltraFeedSettings', (theme: ThemeType) => ({
     flexDirection: 'column',
     alignItems: 'center',
     gap: "6px",
-    [theme.breakpoints.down('sm')]: {
+    [breakpoints.down('sm')]: {
       gap: "4px",
     },
   },
@@ -216,6 +218,7 @@ const SimpleView: React.FC<SimpleViewProps> = ({
   miscSettingsProps,
 }) => (
   <>
+    <TagFiltersSettings />
     {algorithm === 'scoring' && (
       <UnifiedScoringSettings
         formValues={unifiedScoringFormValues}
@@ -275,6 +278,7 @@ const AdvancedView: React.FC<AdvancedViewProps> = ({
   miscSettingsProps,
 }) => (
   <>
+    <TagFiltersSettings />
     {algorithm === 'scoring' && (
       <UnifiedScoringSettings
         formValues={unifiedScoringFormValues}
@@ -322,6 +326,7 @@ const deriveFormValuesFromSettings = (settings: UltraFeedSettingsType): Settings
       customNullishCoalesceProperties
     ),
     incognitoMode: resolverSettings.incognitoMode ?? defaultResolverSettings.incognitoMode,
+    enableDebug: resolverSettings.enableDebug ?? defaultResolverSettings.enableDebug,
     algorithm: resolverSettings.algorithm ?? defaultResolverSettings.algorithm,
     displaySetting: {
       lineClampNumberOfLines: displaySettings.lineClampNumberOfLines ?? defaultDisplaySettings.lineClampNumberOfLines,
@@ -476,14 +481,14 @@ const UltraFeedSettings = ({
   }, []);
 
   const handleBooleanChange = useCallback((
-    field: 'incognitoMode',
+    field: 'incognitoMode' | 'enableDebug',
     checked: boolean
   ) => {
     setZodErrors(null);
     updateForm(field, checked);
   }, [updateForm, setZodErrors]);
 
-  const handleAlgorithmChange = useCallback((algorithm: UltraFeedAlgorithm) => {
+  const handleAlgorithmChange = useCallback((algorithm: UltraFeedAlgorithm | undefined) => {
     setZodErrors(null);
     updateForm('algorithm', algorithm);
     captureEvent('ultraFeedAlgorithmChanged', { algorithm });
@@ -562,6 +567,7 @@ const UltraFeedSettings = ({
           (defaultWeightVal, formWeightVal) => parseNumericInputAsZeroOrNumber(formWeightVal, 0)
         ),
         incognitoMode: formValues.incognitoMode,
+        enableDebug: formValues.enableDebug,
         algorithm: formValues.algorithm,
         commentScoring: mergeWith(
           cloneDeep(defaultCommentScoring),
@@ -694,6 +700,7 @@ const UltraFeedSettings = ({
   const miscSettingsProps = {
     formValues: {
       incognitoMode: formValues.incognitoMode,
+      enableDebug: formValues.enableDebug,
       algorithm: formValues.algorithm,
     },
     onBooleanChange: handleBooleanChange,

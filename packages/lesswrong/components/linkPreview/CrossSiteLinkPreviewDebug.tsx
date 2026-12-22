@@ -6,6 +6,8 @@ import LWDialog from "@/components/common/LWDialog";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import ContentStyles from "@/components/common/ContentStyles";
 import { gql } from "@/lib/generated/gql-codegen";
+import XPostPreview from "./XPostPreview";
+import { getXStatusId } from "@/lib/classifyLink";
 
 const styles = defineStyles("CrossSiteLinkPreviewDebug", (theme: ThemeType) => ({
   dialogPaper: {
@@ -27,7 +29,7 @@ const styles = defineStyles("CrossSiteLinkPreviewDebug", (theme: ThemeType) => (
   },
   debugBlock: {
     marginBottom: 12,
-    "& strong": {
+    "& > strong": {
       display: "block",
       marginBottom: 6,
     },
@@ -94,7 +96,8 @@ const CrossSiteLinkPreviewDebugContent = ({ url }: { url: string }) => {
   });
 
   const previewData = data?.crossSiteLinkPreview;
-  const previewHtml = fullPreviewData?.crossSiteLinkPreview?.html;
+  const fullPreview = fullPreviewData?.crossSiteLinkPreview;
+  const previewHtml = fullPreview?.html;
   const title = previewData?.title || url;
 
   return (
@@ -128,9 +131,13 @@ const CrossSiteLinkPreviewDebugContent = ({ url }: { url: string }) => {
       {previewHtml && (
         <div className={classes.debugBlock}>
           <strong>Rendered Preview</strong>
-          <ContentStyles contentType="comment" className={classes.renderedHtml}>
-            <div dangerouslySetInnerHTML={{ __html: previewHtml }} />
-          </ContentStyles>
+          {getXStatusId(new URL(url)) ? (
+            <XPostPreview html={previewHtml} imageUrl={fullPreview.imageUrl} />
+          ) : (
+            <ContentStyles contentType="comment" className={classes.renderedHtml}>
+              <div dangerouslySetInnerHTML={{ __html: previewHtml }} />
+            </ContentStyles>
+          )}
         </div>
       )}
     </div>

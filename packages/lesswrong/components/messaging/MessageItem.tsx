@@ -22,6 +22,14 @@ import { SideItemsSidebar } from '../contents/SideItems';
 import { commentBodyStyles, postBodyStyles } from '@/themes/stylePiping';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { invertHexColor } from '@/themes/colorUtil';
+import { breakpoints } from '@/lib/breakpoints';
+
+// The current user's messages set the opposite color-scheme from the page, and
+// light-dark() resolves against the element's own color-scheme. So these
+// colors are written with the dark-scheme variant being the one shown in the
+// light theme.
+const oppositeSchemeColor = (lightThemeColor: string) => `light-dark(${invertHexColor(lightThemeColor)},${lightThemeColor})`;
 
 const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
   hoverWrapper: {
@@ -37,14 +45,14 @@ const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
     columnGap: 10,
     gridTemplateColumns: `${PROFILE_IMG_DIAMETER}px minmax(100px, 100%)`,
     gridTemplateAreas: '"image message"',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       gridTemplateColumns: `${PROFILE_IMG_DIAMETER_MOBILE}px minmax(100px, 100%)`,
     }
   },
   rootWithoutImages: {
     maxWidth: '60%',
     width: 'fit-content',
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       maxWidth: "80%",
     },
   },
@@ -75,13 +83,10 @@ const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
   },
   highlighted: {},
   backgroundIsCurrent: {
-    backgroundColor: theme.palette.grey[700],
-    color: theme.palette.inverseGreyAlpha(.87),
-    '& *, & $messageBody *, & $messageBody li::marker': {
-      color: theme.palette.inverseGreyAlpha(.87),
-    },
+    backgroundColor: oppositeSchemeColor('#616161'),
+    colorScheme: theme.dark ? "light" : "dark",
     "&$highlighted": {
-      backgroundColor: theme.palette.grey[500],
+      backgroundColor: oppositeSchemeColor('#9e9e9e'),
     },
     marginLeft:12,
   },
@@ -89,7 +94,7 @@ const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
     marginBottom: 4,
   },
   whiteMeta: {
-    color: theme.palette.inverseGreyAlpha(.93),
+    color: theme.palette.greyAlpha(.93),
   },
   messageBody: {
     ...postBodyStyles(theme),

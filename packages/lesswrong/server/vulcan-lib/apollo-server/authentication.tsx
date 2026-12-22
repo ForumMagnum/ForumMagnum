@@ -1,3 +1,4 @@
+import type { ForumTypeString } from "@/lib/instanceSettings";
 import React from 'react'
 import { randomBytes } from "crypto";
 import sha1 from 'crypto-js/sha1';
@@ -16,7 +17,9 @@ import { computeContextFromUser } from './context';
 import { createUser } from '@/server/collections/users/mutations';
 import { createDisplayName } from '@/lib/collections/users/newSchema';
 import { comparePasswords, createPasswordHash, validatePassword } from './passwordHelpers';
-import type { NextRequest } from 'next/server';
+import { isDevelopment } from '@/lib/executionEnvironment';
+
+const AGENT_TEST_USERNAME = 'agent-test';
 import { backgroundTask } from '@/server/utils/backgroundTask';
 import LoginTokens from '@/server/collections/loginTokens/collection';
 
@@ -72,7 +75,6 @@ async function authenticateWithPassword(username: string, password: string): Pro
   return { success: true, user }
 }
 
-
 function validateUsername(username: string): {validUsername: true} | {validUsername: false, reason: string} {
   if (username.length < 2) {
     return { validUsername: false, reason: "Your username must be at least 2 characters" };
@@ -105,7 +107,7 @@ function isValidCharInUsername(ch: string): boolean {
   return !restrictedChars.includes(ch);
 }
 
-export async function createAndSetToken(headers: Headers|undefined, user: DbUser) {
+export async function createAndSetToken(headers: Headers|undefined, user: DbUser, forumType: ForumTypeString) {
   const { cookies } = await import('next/headers');
 
   const token = randomBytes(32).toString('hex');
@@ -113,17 +115,19 @@ export async function createAndSetToken(headers: Headers|undefined, user: DbUser
   cookieStore.set("loginToken", token, {
     maxAge: 315360000,
     path: "/",
+    // Not readable by client-side JS, so an XSS can't exfiltrate it
+    httpOnly: true,
+    // Dev servers are served over plain HTTP
+    secure: !isDevelopment,
+    sameSite: "lax",
   });
 
   const hashedToken = hashLoginToken(token)
   await insertHashedLoginToken(user._id, hashedToken)
 
-  registerLoginEvent(user, headers)
+  registerLoginEvent(user, headers, forumType)
   return token
 }
-
-
-
 
 export const loginDataGraphQLTypeDefs = gql`
   type LoginReturnData {
@@ -138,7 +142,7 @@ export const loginDataGraphQLTypeDefs = gql`
 `
 
 export const loginDataGraphQLMutations = {
-  async login(root: void, { username, password }: {username: string, password: string}, { headers }: ResolverContext) {
+  async login(root: void, { username, password }: {username: string, password: string}, { headers, forumType }: ResolverContext) {
     const result = await authenticateWithPassword(username, password);
     if (!result.success) {
       throw new Error(result.message);
@@ -149,7 +153,7 @@ export const loginDataGraphQLMutations = {
       throw new Error("This user is banned");
     }
 
-    const token = await createAndSetToken(headers, user);
+    const token = await createAndSetToken(headers, user, forumType);
 
     return { token }
   },
@@ -185,7 +189,7 @@ export const loginDataGraphQLMutations = {
       throw Error("Username is already taken");
     }
 
-    const reCaptchaResponse = await getCaptchaRating(reCaptchaToken)
+    const reCaptchaResponse = await getCaptchaRating(reCaptchaToken, context)
     let recaptchaScore: number | undefined = undefined
     if (reCaptchaResponse) {
       const reCaptchaData = JSON.parse(reCaptchaResponse)
@@ -227,8 +231,16 @@ export const loginDataGraphQLMutations = {
       },
     }, context);
 
-    const token = await createAndSetToken(headers, user)
-    return { 
+    // The `agent-test` account is the browser-automation account agents sign
+    // up themselves (see components/editor/CLAUDE.md). It needs admin (for
+    // /research) and beta (for the Lexical editor), and an agent can't grant
+    // those from the browser — so provision them at signup, dev only.
+    if (isDevelopment && username === AGENT_TEST_USERNAME) {
+      await Users.rawUpdateOne({ _id: user._id }, { $set: { isAdmin: true, beta: true } });
+    }
+
+    const token = await createAndSetToken(headers, user, context.forumType)
+    return {
       token
     }
   },
@@ -238,8 +250,9 @@ export const loginDataGraphQLMutations = {
     if (!user) throw Error("Can't find user with given email address")
     const { emailTokenTypesByName } = await import("@/server/emails/emailTokens");
 
-    const tokenLink = await emailTokenTypesByName.resetPassword.generateLink(user._id)
+    const tokenLink = await emailTokenTypesByName.resetPassword.generateLink(user._id, context.forumType)
     const emailSucceeded = await wrapAndSendEmail({
+        forumType: context.forumType,
       user,
       force: true,
       subject: "Password Reset Request",
@@ -250,6 +263,9 @@ export const loginDataGraphQLMutations = {
         <p>
           <a href={tokenLink}>{tokenLink}</a>
         </p>
+        <p>
+          This link will expire in 7 days.
+        </p>
       </div>
     });  
     if (emailSucceeded)
@@ -258,7 +274,6 @@ export const loginDataGraphQLMutations = {
       return `Failed to send password reset email. The account might not have a valid email address configured.`;
   },
 }
-
 
 async function insertHashedLoginToken(userId: string, hashedToken: string) {
   await LoginTokens.rawInsert({
@@ -269,10 +284,10 @@ async function insertHashedLoginToken(userId: string, hashedToken: string) {
   });
 };
 
-async function invalidateLoginToken(token: string) {
+export async function invalidateLoginToken(hashedToken: string) {
   const now = new Date();
   await LoginTokens.rawUpdateMany(
-    {hashedToken: token},
+    {hashedToken},
     {$set: {
       loggedOutAt: now
     }}
@@ -289,8 +304,7 @@ export async function invalidateLoginTokensFor(userId: string) {
   );
 }
 
-
-function registerLoginEvent(user: DbUser, headers: Headers|undefined) {
+function registerLoginEvent(user: DbUser, headers: Headers|undefined, forumType: ForumTypeString) {
   const document = {
     name: 'login',
     important: false,
@@ -302,19 +316,19 @@ function registerLoginEvent(user: DbUser, headers: Headers|undefined) {
       referrer: headers?.get('referer')
     }
   }
-  const context = computeContextFromUser({ user, isSSR: false });
+  const context = computeContextFromUser({ user, headers, isSSR: false, forumType });
   backgroundTask(createLWEvent({ data: document }, context));
 }
 
-const getCaptchaRating = async (token: string): Promise<string|null> => {
+const getCaptchaRating = async (token: string, context: ResolverContext): Promise<string|null> => {
   const { default: request } = await import('request');
 
   // Make an HTTP POST request to get reply text
   return new Promise((resolve, reject) => {
-    if (reCaptchaSecretSetting.get()) {
+    if (reCaptchaSecretSetting.get(context)) {
       request.post({url: 'https://www.google.com/recaptcha/api/siteverify',
           form: {
-            secret: reCaptchaSecretSetting.get(),
+            secret: reCaptchaSecretSetting.get(context),
             response: token
           }
         },

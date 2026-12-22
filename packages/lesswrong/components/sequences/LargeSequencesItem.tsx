@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { cloudinaryCloudNameSetting } from '@/lib/instanceSettings';
+import { cloudinaryCloudName } from '@/lib/instanceSettings';
 import { Link } from '../../lib/reactRouterWrapper';
 import UsersName from "../users/UsersName";
 import ContentStyles from "../common/ContentStyles";
@@ -12,6 +12,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import Loading from '../vulcan-core/Loading';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const GET_SEQUENCE_STATS = gql(`
   query GetSequenceStats($sequenceId: String!) {
@@ -38,7 +39,7 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
     maxWidth: 600,
     marginTop: 90,
     marginBottom: 30,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       marginTop: 60,
       marginBottom: 0
     },
@@ -78,7 +79,7 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
     height: 125,
     width: "45%",
     opacity: .85,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
     },
 
@@ -114,7 +115,7 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
   },
   columns: {
     display: "flex",
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       flexDirection: "column",
     }
   },
@@ -124,7 +125,7 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
     flexDirection: "column",
     justifyContent: "center",
     maxHeight: 600,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
       justifyContent: "flex-start"
     }
@@ -133,7 +134,7 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
     width: "55%",
     padding: 20,
     paddingLeft: 40,
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       width: "100%",
       paddingLeft: 16,
       paddingTop: 0
@@ -158,9 +159,6 @@ export const LargeSequencesItem = ({sequence, showAuthor=false, showChapters=fal
 }) => {
   const classes = useStyles(styles);
   const [expanded, setExpanded] = useState<boolean>(false)
-
-  const cloudinaryCloudName = cloudinaryCloudNameSetting.get()
-
 
   const { data, loading: statsLoading } = useQuery(GET_SEQUENCE_STATS, {
     variables: { sequenceId: sequence._id },
@@ -236,6 +234,4 @@ export const LargeSequencesItem = ({sequence, showAuthor=false, showChapters=fal
 }
 
 export default LargeSequencesItem;
-
-
 

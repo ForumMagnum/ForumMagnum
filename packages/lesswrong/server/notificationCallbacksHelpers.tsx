@@ -7,7 +7,6 @@ import { commentGetPageUrlFromDB } from '../lib/collections/comments/helpers'
 import { DebouncerTiming } from './debouncer';
 import type { NotificationDocument } from './collections/notifications/constants';
 import { defaultNotificationTypeSettings, NotificationChannelSettings, NotificationTypeSettings, legacyToNewNotificationTypeSettings } from "@/lib/collections/users/notificationFieldHelpers";
-import { createAnonymousContext } from './vulcan-lib/createContexts';
 import keyBy from 'lodash/keyBy';
 import union from 'lodash/union';
 import UsersRepo, { MongoNearLocation } from './repos/UsersRepo';
@@ -81,10 +80,10 @@ export async function getUsersWhereLocationIsInNotificationRadius(location: Mong
   return new UsersRepo().getUsersWhereLocationIsInNotificationRadius(location);
 }
 
-const getNotificationTiming = (typeSettings: NotificationChannelSettings): DebouncerTiming => {
+const getNotificationTiming = (typeSettings: NotificationChannelSettings, realtimeTiming: DebouncerTiming): DebouncerTiming => {
   switch (typeSettings.batchingFrequency) {
     case "realtime":
-      return { type: "none" };
+      return realtimeTiming;
     case "daily":
       return {
         type: "daily",
@@ -136,7 +135,7 @@ const getLink = async (context: ResolverContext, notificationTypeName: string, d
     case "post":
       return postGetPageUrl(document as DbPost);
     case "comment":
-      return await commentGetPageUrlFromDB(document as DbComment, context, false);
+      return await commentGetPageUrlFromDB(document as DbComment, context);
     case "user":
       return userGetProfileUrl(document as DbUser);
     case "message":
@@ -194,7 +193,7 @@ export const createNotification = async ({
 
   let user = await Users.findOne({ _id:userId });
   if (!user) throw Error(`Wasn't able to find user to create notification for with id: ${userId}`)
-  const userSettingField = getNotificationTypeByName(notificationType).userSettingField;
+  const { userSettingField, realtimeBatchTiming } = getNotificationTypeByName(notificationType);
   const notificationTypeSettings = (userSettingField && user[userSettingField])
     ? legacyToNewNotificationTypeSettings(user[userSettingField])
     : fallbackNotificationTypeSettings;
@@ -212,22 +211,26 @@ export const createNotification = async ({
   const debouncer = notificationDebouncers[notificationType];
 
   const { onsite, email } = notificationTypeSettings;
+  const realtimeTiming: DebouncerTiming = realtimeBatchTiming ?? { type: "none" };
 
   if (onsite.enabled) {
+    const onsiteTiming = getNotificationTiming(onsite, realtimeTiming);
+    const waitingForBatch = onsiteTiming.type !== "none";
     const createdNotification = await createNotificationMutator({
       data: {
         ...notificationData,
         emailed: false,
-        waitingForBatch: onsite.batchingFrequency !== "realtime",
+        waitingForBatch,
       }
     }, context);
 
-    if (onsite.batchingFrequency !== "realtime") {
+    if (waitingForBatch) {
       await debouncer?.recordEvent({
-        key: {notificationType, userId},
+        key: {notificationType, userId, channel: "onsite"},
         data: createdNotification._id,
-        timing: getNotificationTiming(onsite),
-        af: false, //TODO: Handle AF vs non-AF notifications
+        timing: onsiteTiming,
+        // Notification emails are always LW-branded; see dispatchEvent in debouncer.ts
+        af: false,
       });
     }
   }
@@ -241,10 +244,10 @@ export const createNotification = async ({
     }, context);
 
     await debouncer?.recordEvent({
-      key: {notificationType, userId},
+      key: {notificationType, userId, channel: "email"},
       data: createdNotification._id,
-      timing: getNotificationTiming(email),
-      af: false, //TODO: Handle AF vs non-AF notifications
+      timing: getNotificationTiming(email, realtimeTiming),
+      af: false,
     });
   }
 }
@@ -279,9 +282,8 @@ export const createNotifications = ({
    * user setting
    */
   fallbackNotificationTypeSettings?: NotificationTypeSettings,
-  context?: ResolverContext,
+  context: ResolverContext,
 }) => {
-  const nonnullContext = context || createAnonymousContext();
   return Promise.all(
     userIds.map(async userId => {
       await createNotification({
@@ -292,7 +294,7 @@ export const createNotifications = ({
         extraData,
         noEmail,
         fallbackNotificationTypeSettings,
-        context: nonnullContext,
+        context,
       });
     })
   );

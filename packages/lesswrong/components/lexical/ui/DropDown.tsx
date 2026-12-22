@@ -23,7 +23,6 @@ import {createPortal} from 'react-dom';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 import {focusNearestDescendant, isKeyboardInput} from '../utils/focusUtils';
-import { ChevronDownIcon } from '../icons/ChevronDownIcon';
 import ForumIcon from '@/components/common/ForumIcon';
 import classNames from 'classnames';
 
@@ -70,6 +69,11 @@ const styles = defineStyles('LexicalDropDown', (theme: ThemeType) => ({
     },
     '&:hover': {
       backgroundColor: theme.palette.grey[200],
+    },
+    '&:disabled': {
+      color: theme.palette.grey[500],
+      cursor: 'default',
+      backgroundColor: theme.palette.grey[0],
     },
   },
   itemWide: {
@@ -169,6 +173,7 @@ export function DropDownItem({
   className,
   wide = false,
   active = false,
+  disabled = false,
   onClick,
   title,
 }: {
@@ -176,6 +181,7 @@ export function DropDownItem({
   className?: string;
   wide?: boolean;
   active?: boolean;
+  disabled?: boolean;
   onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   title?: string;
 }) {
@@ -207,6 +213,7 @@ export function DropDownItem({
       onClick={onClick}
       ref={ref}
       title={title}
+      disabled={disabled}
       type="button">
       {children}
     </button>

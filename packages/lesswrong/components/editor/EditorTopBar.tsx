@@ -9,6 +9,7 @@ import LWTooltip from "../common/LWTooltip";
 import { MenuItem } from "../common/Menus";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("EditorTopBar", (theme: ThemeType) => ({
   editorTopBar: {
@@ -18,6 +19,7 @@ const styles = defineStyles("EditorTopBar", (theme: ThemeType) => ({
     padding: 4,
     paddingLeft: 16,
     marginBottom: 16,
+    "@media print": { display: 'none' },
   },
   presenceList: {
     flexGrow: 1,
@@ -33,7 +35,7 @@ const styles = defineStyles("EditorTopBar", (theme: ThemeType) => ({
     '&:hover': {
       background: "unset"
     },
-    [theme.breakpoints.down('xs')]: {
+    [breakpoints.down('xs')]: {
       display: "none"
     }
   },

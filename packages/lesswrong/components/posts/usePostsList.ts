@@ -1,10 +1,9 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import {useState, useCallback, ReactNode} from 'react'
 import { useCurrentUser } from "../common/withUser";
 import sortBy from 'lodash/sortBy';
 import { postGetLastCommentedAt } from "../../lib/collections/posts/helpers";
 import { useOnMountTracking } from "../../lib/analyticsEvents";
-import type { Placement as PopperPlacementType } from "popper.js"
-import { isFriendlyUI } from "../../themes/forumTheme";
 import { PostsItemConfig } from "./usePostsItem";
 import { PostsListViewType, usePostsListView } from "../hooks/usePostsListView";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -78,7 +77,6 @@ export type PostsListConfig = {
   hideTag?: boolean,
   hideTrailingButtons?: boolean,
   hideTagRelevance?: boolean,
-  tooltipPlacement?: PopperPlacementType,
   boxShadow?: boolean
   curatedIconLeft?: boolean,
   showFinalBottomBorder?: boolean,
@@ -101,12 +99,7 @@ export type PostsListConfig = {
    */
   order?: string[],
   header?: ReactNode,
-  repeatedPostsPrecedence?: number
 }
-
-const getDefaultTooltipPlacement = () => isFriendlyUI()
-  ? "bottom-start"
-  : "bottom-end";
 
 export const usePostsList = <TagId extends string | undefined = undefined>({
   children,
@@ -133,7 +126,6 @@ export const usePostsList = <TagId extends string | undefined = undefined>({
   hideTag = false,
   hideTrailingButtons = false,
   hideTagRelevance = false,
-  tooltipPlacement=getDefaultTooltipPlacement(),
   boxShadow = true,
   curatedIconLeft = false,
   showFinalBottomBorder = false,
@@ -145,6 +137,7 @@ export const usePostsList = <TagId extends string | undefined = undefined>({
   order,
   ...restProps
 }: PostsListConfig) => {
+  const { forumType } = useForumType();
   const [haveLoadedMore, setHaveLoadedMore] = useState(false);
 
   const tagVariables = tagId
@@ -236,7 +229,7 @@ export const usePostsList = <TagId extends string | undefined = undefined>({
   let orderedResults = (order && uniqueResults) ? sortBy(uniqueResults, post => order.indexOf(post._id)) : results;
   if (defaultToShowUnreadComments && orderedResults) {
     orderedResults = sortBy(orderedResults, (post) => {
-      const postLastCommentedAt = postGetLastCommentedAt(post)
+      const postLastCommentedAt = postGetLastCommentedAt(post, forumType)
       return !post.lastVisitedAt || !postLastCommentedAt || (new Date(post.lastVisitedAt) >= postLastCommentedAt);
     })
   }
@@ -288,7 +281,6 @@ export const usePostsList = <TagId extends string | undefined = undefined>({
     showPostedAt,
     showBottomBorder: showFinalBottomBorder ||
       (hasResults && i < (orderedResults!.length - 1)),
-    tooltipPlacement,
     viewType,
   }));
 

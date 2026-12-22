@@ -11,7 +11,7 @@ export const CommentsList = gql(`
     }
     relevantTagIds
     relevantTags {
-      ...TagPreviewFragment
+      ...TagBasicInfo
     }
     tagCommentType
     parentCommentId
@@ -21,7 +21,7 @@ export const CommentsList = gql(`
     contents {
       _id
       html
-      plaintextMainText
+      plaintextMainText(maxLength: 160)
       wordCount
     }
     postedAt
@@ -38,6 +38,7 @@ export const CommentsList = gql(`
     user {
       ...UsersMinimumInfo
     }
+    llmRunId
     currentUserVote
     currentUserExtendedVote
     isBookmarked
@@ -103,15 +104,15 @@ export const ShortformComments = gql(`
     post {
       ...PostsMinimumInfo
     }
-    relevantTags {
-      ...TagPreviewFragment
-    }
   }
 `)
 
 export const FrontpageShortformComments = gql(`
   fragment FrontpageShortformComments on Comment {
     ...ShortformComments
+    contents {
+      multiLinePreview: plaintextMainText
+    }
     latestChildren {
       _id
       postedAt
@@ -304,3 +305,30 @@ export const CommentsMarkdownFragment = gql(`
     contents { agentMarkdown plaintextMainText }
   }
 `)
+
+export const AiDigestEmailComment = gql(`
+fragment AiDigestEmailComment on Comment {
+  _id
+  postedAt
+  parentCommentId
+  shortform
+  tagCommentType
+  contents {
+    plaintextMainText
+  }
+  user {
+    _id
+    displayName
+  }
+  post {
+    _id
+    slug
+    title
+  }
+  tag {
+    _id
+    slug
+    name
+  }
+}
+`);

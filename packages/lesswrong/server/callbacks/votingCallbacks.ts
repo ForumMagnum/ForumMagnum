@@ -1,7 +1,10 @@
 import moment from 'moment';
+import groupBy from 'lodash/groupBy';
+import mapValues from 'lodash/mapValues';
+import sumBy from 'lodash/sumBy';
 import Notifications from '../../server/collections/notifications/collection';
 import Users from '../../server/collections/users/collection';
-import { isLWorAF, reviewMarketCreationMinimumKarmaSetting } from '../../lib/instanceSettings';
+import { reviewMarketCreationMinimumKarmaSetting } from '../../lib/instanceSettings';
 import type { VoteDocTuple } from '../../lib/voting/vote';
 import { userSmallVotePower } from '../../lib/voting/voteTypes';
 import { createNotification } from '../notificationCallbacksHelpers';
@@ -9,24 +12,24 @@ import { checkForStricterRateLimits } from '../rateLimitUtils';
 import { batchUpdateScore } from '../updateScores';
 import { triggerCommentAutomodIfNeeded } from "./sunshineCallbackUtils";
 import { isProduction } from '../../lib/executionEnvironment';
-import { postGetPageUrl } from '../../lib/collections/posts/helpers';
+import { postGetAbsolutePageUrl } from '../../lib/collections/posts/helpers';
 import { createManifoldMarket } from '../../lib/collections/posts/annualReviewMarkets';
 import { revokeUserAFKarmaForCancelledVote, grantUserAFKarmaForVote } from './alignment-forum/callbacks';
-import { tagGetUrl } from '@/lib/collections/tags/helpers';
+import { tagGetAbsoluteUrl } from '@/lib/collections/tags/helpers';
 import { updatePostDenormalizedTags } from '../tagging/helpers';
 import { recomputeContributorScoresFor } from '../utils/contributorsUtil';
 import { userGetGroups } from '@/lib/vulcan-users/permissions';
+import { MODERATE_OWN_PERSONAL_KARMA_THRESHOLD, TRUSTLEVEL1_KARMA_THRESHOLD } from '@/lib/collections/users/helpers';
 import { backgroundTask } from '../utils/backgroundTask';
 import { maybeEvaluateTypoReacts } from './typoSuggestionCallbacks';
-
-const MODERATE_OWN_PERSONAL_THRESHOLD = 50;
-const TRUSTLEVEL1_THRESHOLD = 2000;
+import { maybeNotifyMessageReaction } from './messageReactionCallbacks';
+import { notifyUsersWhenVoteMakesCommentPassFilter } from '../commentNotificationFilters';
 
 async function updateTrustedStatus({newDocument, vote}: VoteDocTuple, context: ResolverContext) {
   const { Users } = context;
 
   const user = await Users.findOne(newDocument.userId)
-  if (user && (user?.karma) >= TRUSTLEVEL1_THRESHOLD && (!userGetGroups(user).includes('trustLevel1'))) {
+  if (user && (user?.karma) >= TRUSTLEVEL1_KARMA_THRESHOLD && (!userGetGroups(user).includes('trustLevel1'))) {
     await Users.rawUpdateOne(user._id, {$push: {groups: 'trustLevel1'}});
     const updatedUser = await Users.findOne(newDocument.userId)
     //eslint-disable-next-line no-console
@@ -39,7 +42,7 @@ async function updateModerateOwnPersonal({newDocument, vote}: VoteDocTuple, cont
   
   const user = await Users.findOne(newDocument.userId)
   if (!user) throw Error("Couldn't find user")
-  if ((user.karma) >= MODERATE_OWN_PERSONAL_THRESHOLD && (!userGetGroups(user).includes('canModeratePersonal'))) {
+  if ((user.karma) >= MODERATE_OWN_PERSONAL_KARMA_THRESHOLD && (!userGetGroups(user).includes('canModeratePersonal'))) {
     await Users.rawUpdateOne(user._id, {$push: {groups: 'canModeratePersonal'}});
     const updatedUser = await Users.findOne(newDocument.userId)
     if (!updatedUser) throw Error("Couldn't find user to update")
@@ -91,13 +94,64 @@ function voteUpdatePostDenormalizedTags({newDocument}: {newDocument: VoteableTyp
   backgroundTask(updatePostDenormalizedTags(postId));
 }
 
-export async function onVoteCancel(newDocument: DbVoteableType, vote: DbVote, collection: CollectionBase<VoteableCollectionName>, user: DbUser, context: ResolverContext): Promise<void> {
+/**
+ * The users whose karma a vote counts towards: the authors of what it's on,
+ * unless it was cast by one of them, so that authors can't give themselves or
+ * each other karma. `authorIds` is as of when the vote was cast, so cancelling
+ * a vote takes karma from the same users who were given it.
+ */
+function getUsersGivenKarmaByVote(vote: DbVote): string[] {
+  const authorIds = vote.authorIds ?? [];
+  const affectsKarma = !authorIds.includes(vote.userId) && collectionsThatAffectKarma.includes(vote.collectionName);
+  return affectsKarma ? authorIds : [];
+}
+
+export interface VoteChange {
+  newDocument: DbVoteableType
+  castVote?: DbVote
+  cancelledVotes: DbVote[]
+}
+
+/**
+ * Applies a change to the votes on a document to its authors' karma. Runs in
+ * the same transaction as the change, unlike `onCastVoteAsync` and
+ * `onVoteCancel`.
+ */
+export async function updateKarmaForVoteChange({ newDocument, castVote, cancelledVotes }: VoteChange) {
+  const votePowerChanges = [
+    ...(castVote ? [{ vote: castVote, power: castVote.power }] : []),
+    ...cancelledVotes.map((vote) => ({ vote, power: -vote.power })),
+  ];
+  const karmaChanges = votePowerChanges.flatMap(({ vote, power }) =>
+    getUsersGivenKarmaByVote(vote).map((userId) => ({ userId, power }))
+  );
+  const karmaChangeByUserId = mapValues(
+    groupBy(karmaChanges, ({ userId }) => userId),
+    (userKarmaChanges) => sumBy(userKarmaChanges, ({ power }) => power),
+  );
+
+  // One user at a time, in the same order every time. Two transactions that
+  // updated the same users in different orders could each be left waiting for
+  // a row that the other had locked.
+  for (const userId of Object.keys(karmaChangeByUserId).sort()) {
+    const karmaChange = karmaChangeByUserId[userId];
+    if (karmaChange !== 0) {
+      await Users.rawUpdateOne({_id: userId}, {$inc: {karma: karmaChange}});
+    }
+  }
+
+  for (const vote of cancelledVotes) {
+    await revokeUserAFKarmaForCancelledVote({newDocument, vote});
+  }
+  if (castVote) {
+    await grantUserAFKarmaForVote({newDocument, vote: castVote});
+  }
+}
+
+export async function onVoteCancel(newDocument: DbVoteableType, vote: DbVote, context: ResolverContext): Promise<void> {
   voteUpdatePostDenormalizedTags({newDocument});
-  cancelVoteKarma({newDocument, vote}, collection, user);
   backgroundTask(cancelVoteCount({newDocument, vote}));
-  backgroundTask(revokeUserAFKarmaForCancelledVote({newDocument, vote}));
-  
-  
+
   if (vote.collectionName === "Revisions") {
     const rev = (newDocument as DbRevision);
     if (rev.collectionName === "Tags" || rev.collectionName === "MultiDocuments") {
@@ -107,7 +161,6 @@ export async function onVoteCancel(newDocument: DbVoteableType, vote: DbVote, co
 }
 
 export async function onCastVoteAsync(voteDocTuple: VoteDocTuple, collection: CollectionBase<VoteableCollectionName>, user: DbUser, context: ResolverContext): Promise<void> {
-  backgroundTask(grantUserAFKarmaForVote(voteDocTuple));
   backgroundTask(updateTrustedStatus(voteDocTuple, context));
   backgroundTask(updateModerateOwnPersonal(voteDocTuple, context));
   backgroundTask(increaseMaxBaseScore(voteDocTuple, context));
@@ -121,10 +174,12 @@ export async function onCastVoteAsync(voteDocTuple: VoteDocTuple, collection: Co
     }
   }
 
-  backgroundTask(updateKarma(voteDocTuple, collection, user, context));
+  backgroundTask(onAuthorKarmaGranted(voteDocTuple, context));
   backgroundTask(incVoteCount(voteDocTuple));
   backgroundTask(checkAutomod(voteDocTuple, collection, user, context));
   backgroundTask(maybeEvaluateTypoReacts(voteDocTuple, context));
+  backgroundTask(maybeNotifyMessageReaction(voteDocTuple, context));
+  backgroundTask(notifyUsersWhenVoteMakesCommentPassFilter(voteDocTuple, context));
   await maybeCreateReviewMarket(voteDocTuple, collection, user, context);
 }
 
@@ -135,33 +190,18 @@ function votesCanTriggerReview(content: DbPost | DbComment) {
   return moment(content.postedAt).isAfter(sixMonthsAgo);
 }
 
-/**
- * @summary Update the karma of the item's owner
- * @param {object} item - The item being operated on
- * @param {object} user - The user doing the operation
- * @param {object} collection - The collection the item belongs to
- * @param {string} operation - The operation being performed
- */
-async function updateKarma({newDocument, vote}: VoteDocTuple, collection: CollectionBase<VoteableCollectionName>, user: DbUser, context: ResolverContext) {
-  // Only update user karma if the operation isn't done by one of the item's current authors.
-  // We don't want to let any of the authors give themselves or another author karma for this item.
-  // We need to await it so that the subsequent check for whether any stricter rate limits apply can do a proper comparison between old and new karma
-  if (vote.authorIds && !vote.authorIds.includes(vote.userId) && collectionsThatAffectKarma.includes(vote.collectionName)) {
-  // if (!vote.authorIds.includes(vote.userId) && collectionsThatAffectKarma.includes(vote.collectionName)) {
-    const users = await Users.find({_id: {$in: vote.authorIds}}).fetch();
-    await Users.rawUpdateMany({_id: {$in: vote.authorIds}}, {$inc: {karma: vote.power}});
-    
-    if (newDocument.userId) {
-      for (let user of users) {
-        const oldKarma = user.karma;
-        const newKarma = oldKarma + vote.power;
-        backgroundTask(userKarmaChangedFrom(newDocument.userId, oldKarma, newKarma, context));
-      }
+async function onAuthorKarmaGranted({newDocument, vote}: VoteDocTuple, context: ResolverContext) {
+  const authorIds = getUsersGivenKarmaByVote(vote);
+  if (authorIds.length && newDocument.userId) {
+    const authors = await Users.find({_id: {$in: authorIds}}).fetch();
+    for (const author of authors) {
+      const newKarma = author.karma;
+      const oldKarma = newKarma - vote.power;
+      backgroundTask(userKarmaChangedFrom(newDocument.userId, oldKarma, newKarma, context));
     }
   }
 
-
-  if (!!newDocument.userId && isLWorAF() && ['Posts', 'Comments'].includes(vote.collectionName) && votesCanTriggerReview(newDocument as DbPost | DbComment)) {
+  if (!!newDocument.userId && ['Posts', 'Comments'].includes(vote.collectionName) && votesCanTriggerReview(newDocument as DbPost | DbComment)) {
     backgroundTask(checkForStricterRateLimits(newDocument.userId, newDocument._id, vote.collectionName, context));
   }
 }
@@ -181,15 +221,6 @@ async function userKarmaChangedFrom(userId: string, oldKarma: number, newKarma: 
     }
   }
 };
-
-function cancelVoteKarma({newDocument, vote}: VoteDocTuple, collection: CollectionBase<VoteableCollectionName>, user: DbUser) {
-  // Only update user karma if the operation isn't done by one of the item's authors at the time of the original vote.
-  // We expect vote.authorIds here to be the same as the authorIds of the original vote.
-  if (vote.authorIds && !vote.authorIds.includes(vote.userId) && collectionsThatAffectKarma.includes(vote.collectionName)) {
-    backgroundTask(Users.rawUpdateMany({_id: {$in: vote.authorIds}}, {$inc: {karma: -vote.power}}));
-  }
-}
-
 
 async function incVoteCount ({newDocument, vote}: VoteDocTuple) {
   if (vote.voteType === "neutral") {
@@ -234,7 +265,7 @@ async function cancelVoteCount ({newDocument, vote}: VoteDocTuple) {
 
 async function checkAutomod ({newDocument, vote}: VoteDocTuple, collection: CollectionBase<VoteableCollectionName>, user: DbUser, context: ResolverContext) {
   if (vote.collectionName === 'Comments') {
-    backgroundTask(triggerCommentAutomodIfNeeded(newDocument, vote));
+    backgroundTask(triggerCommentAutomodIfNeeded(newDocument, vote, context.forumType));
   }
 }
 
@@ -291,19 +322,17 @@ export async function updateScoreOnPostPublish(publishedPost: DbPost, context: R
 async function maybeCreateReviewMarket({newDocument, vote}: VoteDocTuple, collection: CollectionBase<VoteableCollectionName>, user: DbUser, context: ResolverContext) {
   const { Posts } = context;
 
-  // Forum gate
-  if (!isLWorAF()) return;
 
   if (collection.collectionName !== "Posts") return;
   if (vote.power <= 0 || vote.cancelled) return; // In principle it would be fine to make a market here, but it should never be first created here
-  if ((newDocument.baseScore ?? 0) < reviewMarketCreationMinimumKarmaSetting.get()) return;
+  if ((newDocument.baseScore ?? 0) < reviewMarketCreationMinimumKarmaSetting.get(context)) return;
   const post = await Posts.findOne({_id: newDocument._id})
   if (!post || post.draft) return;
   if (post.postedAt.getFullYear() < (new Date()).getFullYear() - 1) return; // only make markets for posts that haven't had a chance to be reviewed
   if (post.manifoldReviewMarketId) return;
 
-  const annualReviewLink = tagGetUrl({slug: 'lesswrong-review'}, {}, true)
-  const postLink = postGetPageUrl(post, true)
+  const annualReviewLink = tagGetAbsoluteUrl({slug: 'lesswrong-review'}, context.forumType)
+  const postLink = postGetAbsolutePageUrl(post, context.forumType)
 
   const year = post.postedAt.getFullYear()
   const initialProb = 14
@@ -312,7 +341,7 @@ async function maybeCreateReviewMarket({newDocument, vote}: VoteDocTuple, collec
   const closeTime = new Date(year + 2, 1, 1) // i.e. february 1st of the next next year (so if year is 2022, feb 1 of 2024)
   const visibility = isProduction ? "public" : "unlisted"
 
-  const liteMarket = await createManifoldMarket(question, descriptionMarkdown, closeTime, visibility, initialProb, post._id)
+  const liteMarket = await createManifoldMarket(question, descriptionMarkdown, closeTime, visibility, initialProb, post._id, context.forumType)
 
   // Return if market creation fails
   if (!liteMarket) return;

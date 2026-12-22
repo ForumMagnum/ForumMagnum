@@ -1,14 +1,14 @@
 "use client";
-import React, {use, createContext, MutableRefObject, ReactNode, useState, useRef, RefObject, useEffect, useLayoutEffect} from 'react';
+import React, {use, createContext, MutableRefObject, ReactNode, useState, useRef, useLayoutEffect, RefObject} from 'react';
 import type { Placement as PopperPlacementType } from "popper.js"
 import classNames from 'classnames';
 import { usePopper } from 'react-popper';
 import { createPortal } from 'react-dom';
-import type { State } from '@popperjs/core/lib/types';
+import type { Modifier, State } from '@popperjs/core/lib/types';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 
-const styles = defineStyles("LWPopper", (theme: ThemeType) => ({
+export const styles = defineStyles("LWPopper", (theme: ThemeType) => ({
   popper: {
     position: "absolute",
     zIndex: theme.zIndexes.lwPopper
@@ -38,6 +38,16 @@ const styles = defineStyles("LWPopper", (theme: ThemeType) => ({
   },
 }))
 
+const matchAnchorWidthModifier: Modifier<"matchAnchorWidth", Record<string, never>> = {
+  name: "matchAnchorWidth",
+  enabled: true,
+  phase: "beforeWrite",
+  requires: ["computeStyles"],
+  fn: ({state}) => {
+    state.styles.popper.width = `${state.rects.reference.width}px`;
+  },
+};
+
 // This is a wrapper around the Popper library so we can easily replace it with different versions and
 // implementations
 const LWPopper = ({
@@ -46,6 +56,9 @@ const LWPopper = ({
   tooltip=false,
   allowOverflow,
   overflowPadding,
+  preventOverflowOnBothAxes,
+  matchAnchorWidth,
+  roundOffsets = true,
   flip,
   open,
   anchorEl,
@@ -59,6 +72,16 @@ const LWPopper = ({
   tooltip?: boolean,
   allowOverflow?: boolean,
   overflowPadding?: number,
+  /** Also shift along the placement axis when there is not enough space beside the anchor. */
+  preventOverflowOnBothAxes?: boolean,
+  /** Make the popper exactly as wide as its anchor. */
+  matchAnchorWidth?: boolean,
+  /**
+   * Whether the popper's position is rounded to whole device pixels. Turn off
+   * for content that has to line up exactly with an anchor that may be at a
+   * fractional position.
+   */
+  roundOffsets?: boolean,
   flip?: boolean,
   open: boolean,
   placement?: PopperPlacementType,
@@ -83,7 +106,7 @@ const LWPopper = ({
     {
       name: 'preventOverflow',
       enabled: !allowOverflow,
-      options: {padding: overflowPadding},
+      options: {padding: overflowPadding, altAxis: preventOverflowOnBothAxes},
     }
   ];
 
@@ -98,6 +121,10 @@ const LWPopper = ({
           // levels, this causes ugly resampling. (This has no effect on whether
           // GPU acceleration is used or on performance.)
           gpuAcceleration: false,
+          // Bottom/right offsets drift when the containing block changes size,
+          // such as while a settings panel expands. Keep coordinates relative to top/left.
+          adaptive: false,
+          roundOffsets,
         },
       },
       ...(distance>0 ? [{
@@ -107,13 +134,26 @@ const LWPopper = ({
         },
       }] : []),
       ...flipModifier,
-      ...preventOverflowModifier
+      ...preventOverflowModifier,
+      ...(matchAnchorWidth ? [matchAnchorWidthModifier] : []),
     ],
   });
 
-  if (updateRef && update) {
-    updateRef.current = update
+  const latestUpdateRef = useRef<(() => Promise<Partial<State>>) | null>(null);
+  if (update) {
+    latestUpdateRef.current = update
+    if (updateRef) updateRef.current = update
   }
+
+  // Reposition when async content changes the popper's size.
+  useLayoutEffect(() => {
+    if (!popperElement) return;
+    const observer = new ResizeObserver(() => {
+      void latestUpdateRef.current?.();
+    });
+    observer.observe(popperElement);
+    return () => observer.disconnect();
+  }, [popperElement]);
 
   if (!open)
     return null;
@@ -170,4 +210,3 @@ export const PopperPortalProvider = ({children}: {
 }
 
 export default LWPopper;
-

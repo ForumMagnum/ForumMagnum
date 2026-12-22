@@ -1,14 +1,16 @@
 import moment from 'moment';
-import { getKarmaInflationSeries, timeSeriesIndexExpr } from './karmaInflation';
-import type { FilterMode, FilterSettings, FilterTag } from '../../filterSettings';
-import { adminAccountSetting, isAF, isEAForum, defaultVisibilityTags, openThreadTagIdSetting, startHerePostIdSetting } from '@/lib/instanceSettings';
-import { frontpageTimeDecayExpr, postScoreModifiers, timeDecayExpr } from '../../scoring';
+import { timeSeriesIndexExpr, TimeSeries } from './karmaInflation';
+import { getKarmaInflationSeries } from '@/server/karmaInflation/cache';
+import { classifyTagFilters, filterModeToAdditiveKarmaModifier, filterModeToMultiplicativeKarmaModifier, type FilterSettings } from '../../filterSettings';
+import { adminAccountSetting, openThreadTagIdSetting, startHerePostIdSetting } from '@/lib/instanceSettings';
+import { getFrontpageTimeDecayParams, getPostScoreTerms, getStandardTimeDecayParams, postScoreModifiers, resolveFrontpageScoring, timeDecayExpr, type FrontpageScoringOverrides, type ScoreTerm, type TimeDecayParams } from '../../scoring';
 import { viewFieldAllowAny, viewFieldNullOrMissing, jsonArrayContainsSelector } from '@/lib/utils/viewConstants';
 import { filters, postStatuses } from './constants';
 import { getPositiveVoteThreshold, QUICK_REVIEW_SCORE_THRESHOLD, reviewExcludedPostIds, ReviewPhase, REVIEW_AND_VOTING_PHASE_VOTECOUNT_THRESHOLD, VOTING_PHASE_REVIEW_THRESHOLD, longformReviewTagId } from '../../reviewUtils';
 import isEmpty from 'lodash/isEmpty';
 import pick from 'lodash/pick';
 import { visitorGetsDynamicFrontpage } from '../../betas';
+import { getWithCustomLoader } from '@/lib/loaders';
 import { TupleSet, UnionOf } from '@/lib/utils/typeGuardUtils';
 import { CollectionViewSet } from '../../../lib/views/collectionViewSet';
 import type { ApolloClient } from '@apollo/client';
@@ -16,9 +18,7 @@ import type { ApolloClient } from '@apollo/client';
 export const DEFAULT_LOW_KARMA_THRESHOLD = -10
 export const MAX_LOW_KARMA_THRESHOLD = -1000
 
-const getEventBuffer = () => isEAForum()
-  ? { startBuffer: 1, endBuffer: null }
-  : { startBuffer: 6, endBuffer: 3 };
+const getEventBuffer = () => ({ startBuffer: 6, endBuffer: 3 });
 
 export const POST_SORTING_MODES = new TupleSet([
   "magic", "top", "topAdjusted", "new", "old", "recentComments"
@@ -71,17 +71,12 @@ declare global {
     includeShared?: boolean,
     distance?: number,
     audioOnly?: boolean,
-    // BEGIN overrides for parameters in the frontpageTimeDecayExpr
-    algoStartingAgeHours?: number
-    algoDecayFactorSlowest?: number
-    algoDecayFactorFastest?: number
-    /** Will be used in favour of activityHalfLifeHours and activityWeight if provided */
-    algoActivityFactor?: number
-    algoActivityHalfLifeHours?: number
-    algoActivityWeight?: number
+    /** Overrides for the parameters of the filteredScore that the "magic" sorting uses */
+    scoringOverrides?: FrontpageScoringOverrides,
+    readPostIds?: string[],
+    commentedPostIds?: string[],
     requiredUnnominated?: boolean,
     requiredFrontpage?: boolean,
-    // END
   }
   type PostSortingMode = UnionOf<typeof POST_SORTING_MODES>;
   type PostSortingModeWithRelevanceOption = PostSortingMode|"relevance"
@@ -103,6 +98,24 @@ export const sortings: Record<PostSortingMode,MongoSelector<DbPost>> = {
   recentComments: { lastCommentedAt: -1 }
 }
 
+async function getVisitorActivity(context: ResolverContext): Promise<DbUserActivity|null> {
+  const { currentUser, clientId } = context;
+  if ((currentUser || clientId) && visitorGetsDynamicFrontpage(currentUser, context.forumType)) {
+    if (currentUser) {
+      return await context.UserActivities.findOne({visitorId: currentUser._id, type: 'userId'});
+    } else if (clientId) {
+      return await context.UserActivities.findOne({visitorId: clientId, type: 'clientId'});
+    }
+  }
+  return null;
+}
+
+export async function getRequestVisitorActivity(context: ResolverContext): Promise<DbUserActivity|null> {
+  return await getWithCustomLoader(context, "visitorActivityLoader", "_",
+    async () => [await getVisitorActivity(context)]
+  );
+}
+
 /**
  * @summary Base parameters that will be common to all other view unless specific properties are overwritten
  *
@@ -112,12 +125,12 @@ export const sortings: Record<PostSortingMode,MongoSelector<DbPost>> = {
  * as it is *inclusive*. The parameters callback that handles it outputs
  * ~ $lt: before.endOf('day').
  */
-function defaultView(terms: PostsViewTerms, _: ApolloClient, context?: ResolverContext) {
+async function defaultView(terms: PostsViewTerms, _: ApolloClient | undefined, context: ResolverContext) {
   const validFields: any = pick(terms, 'userId', 'groupId', 'af','question', 'authorIsUnreviewed');
   // Also valid fields: before, after, curatedAfter, timeField (select on postedAt), excludeEvents, and
   // karmaThreshold (selects on baseScore).
 
-  const alignmentForum = isAF() ? {af: true} : {}
+  const alignmentForum = context.forumType === 'AlignmentForum' ? {af: true} : {}
   let params: any = {
     selector: {
       status: postStatuses.STATUS_APPROVED,
@@ -163,8 +176,12 @@ function defaultView(terms: PostsViewTerms, _: ApolloClient, context?: ResolverC
       )
     }
   }
+  // Started before the visitorActivity fetch below so the two can overlap
+  const pendingKarmaInflationSeries = terms.sortedBy === 'topAdjusted' ? getKarmaInflationSeries() : null;
+
   if (terms.filterSettings) {
-    const filterParams = filterSettingsToParams(terms.filterSettings, terms, context);
+    const visitorActivity = await getRequestVisitorActivity(context);
+    const filterParams = filterSettingsToParams(terms.filterSettings, terms, visitorActivity, context);
     params = {
       selector: { ...params.selector, ...filterParams.selector },
       options: { ...params.options, ...filterParams.options },
@@ -180,8 +197,8 @@ function defaultView(terms: PostsViewTerms, _: ApolloClient, context?: ResolverC
     };
   }
   if (terms.sortedBy) {
-    if (terms.sortedBy === 'topAdjusted') {
-      params.syntheticFields = { ...params.syntheticFields, ...buildInflationAdjustedField() }
+    if (pendingKarmaInflationSeries) {
+      params.syntheticFields = { ...params.syntheticFields, ...buildInflationAdjustedField(await pendingKarmaInflationSeries) }
     }
 
     if ((sortings as AnyBecauseTodo)[terms.sortedBy]) {
@@ -215,7 +232,7 @@ function defaultView(terms: PostsViewTerms, _: ApolloClient, context?: ResolverC
     if (!isEmpty(postedAt) && !terms.timeField) {
       params.selector.postedAt = postedAt;
     } else if (!isEmpty(postedAt) && terms.timeField) {
-      const timeFieldSchema = context!.Posts.schema[terms.timeField];
+      const timeFieldSchema = context.Posts.schema[terms.timeField];
       if (timeFieldSchema.graphql?.outputType !== "Date" && timeFieldSchema.graphql?.outputType !== "Date!") {
         throw new Error(`Invalid time field: ${terms.timeField}`);
       }
@@ -235,7 +252,7 @@ function defaultView(terms: PostsViewTerms, _: ApolloClient, context?: ResolverC
   return params;
 }
 
-const getFrontpageFilter = (filterSettings: FilterSettings): {filter: any, softFilter: Array<any>} => {
+const getFrontpageFilter = (filterSettings: FilterSettings): {filter: any, softFilter: ScoreTerm[]} => {
   if (filterSettings.personalBlog === "Hidden") {
     return {
       filter: {frontpageDate: {$gt: new Date(0)}},
@@ -250,21 +267,21 @@ const getFrontpageFilter = (filterSettings: FilterSettings): {filter: any, softF
     const personalBonus = filterModeToAdditiveKarmaModifier(filterSettings.personalBlog)
     return {
       filter: {},
-      softFilter: personalBonus ? [
-        {
+      softFilter: personalBonus ? [{
+        label: "Personal blog",
+        expr: {
           $cond: {
             if: "$frontpageDate",
             then: 0,
             else: personalBonus
           }
         },
-      ] : []
+      }] : []
     }
   }
 }
 
-export function buildInflationAdjustedField(): any {
-  const karmaInflationSeries = getKarmaInflationSeries();
+export function buildInflationAdjustedField(karmaInflationSeries: TimeSeries): any {
   return {
     karmaInflationAdjustedScore: {
       $multiply: [
@@ -289,23 +306,67 @@ export function buildInflationAdjustedField(): any {
   }
 }
 
-function filterSettingsToParams(filterSettings: FilterSettings, terms: PostsViewTerms, context?: ResolverContext): any {
-  // We get the default tag relevance from the database config
-  const tagFilterSettingsWithDefaults: FilterTag[] = filterSettings.tags?.map(t =>
-    t.filterMode === "TagDefault" ? {
-      tagId: t.tagId,
-      tagName: t.tagName,
-      filterMode: defaultVisibilityTags.get().find(dft => dft.tagId === t.tagId)?.filterMode || 'Default',
-    } :
-    t
-  ) ?? [];
-  const tagsRequired = tagFilterSettingsWithDefaults.filter(t=>t.filterMode==="Required");
-  const tagsExcluded = tagFilterSettingsWithDefaults.filter(t=>t.filterMode==="Hidden");
-  
-  const frontpageFiltering = getFrontpageFilter(filterSettings)
-  
-  const {filter: frontpageFilter, softFilter: frontpageSoftFilter} = frontpageFiltering
-  let tagsFilter = {};
+export interface FilteredScoreFormula {
+  additiveTerms: ScoreTerm[]
+  multiplicativeTerms: ScoreTerm[]
+  timeDecay: TimeDecayParams
+}
+
+export function getFilteredScoreFormula(filterSettings: FilterSettings, terms: PostsViewTerms, visitorActivity: DbUserActivity|null, context: ResolverContext): FilteredScoreFormula {
+  const { softFiltered: tagsSoftFiltered } = classifyTagFilters(filterSettings.tags ?? [], context.forumType);
+  const { softFilter: frontpageSoftFilter } = getFrontpageFilter(filterSettings);
+  const useSlowerFrontpage = visitorGetsDynamicFrontpage(context.currentUser, context.forumType);
+  const scoring = resolveFrontpageScoring(terms.scoringOverrides ?? {}, context.currentUser);
+  const postTerms = getPostScoreTerms(scoring, terms);
+
+  return {
+    additiveTerms: [
+      ...postTerms.additiveTerms,
+      ...tagsSoftFiltered.map(t => ({
+        label: `Tag: ${t.tagName}`,
+        expr: {$cond: {
+          if: {$gt: ["$tagRelevance."+t.tagId, 0]},
+          then: filterModeToAdditiveKarmaModifier(t.filterMode),
+          else: 0
+        }},
+      })),
+      ...postScoreModifiers(scoring),
+      ...frontpageSoftFilter,
+    ],
+    multiplicativeTerms: [
+      ...tagsSoftFiltered.map(t => ({
+        label: `Tag: ${t.tagName}`,
+        expr: {$cond: {
+          if: {$gt: ["$tagRelevance."+t.tagId, 0]},
+          then: filterModeToMultiplicativeKarmaModifier(t.filterMode),
+          else: 1
+        }},
+      })),
+      ...postTerms.multiplicativeTerms,
+    ],
+    timeDecay: useSlowerFrontpage
+      ? getFrontpageTimeDecayParams(scoring, visitorActivity)
+      : getStandardTimeDecayParams(context.forumType),
+  };
+}
+
+export function filteredScoreExpr({ additiveTerms, multiplicativeTerms, timeDecay }: FilteredScoreFormula) {
+  return {$divide: [
+    {$multiply: [
+      {$add: additiveTerms.map(t => t.expr)},
+      ...multiplicativeTerms.map(t => t.expr),
+    ]},
+    timeDecayExpr(timeDecay),
+  ]};
+}
+
+function filterSettingsToParams(filterSettings: FilterSettings, terms: PostsViewTerms, visitorActivity: DbUserActivity|null, context: ResolverContext): any {
+  const {
+    required: tagsRequired,
+    hidden: tagsExcluded,
+  } = classifyTagFilters(filterSettings.tags ?? [], context.forumType);
+
+  const {filter: frontpageFilter} = getFrontpageFilter(filterSettings)
   const tagFilters: any[] = [];
   for (let tag of tagsRequired) {
     tagFilters.push({[`tagRelevance.${tag.tagId}`]: {$gte: 1}});
@@ -316,85 +377,28 @@ function filterSettingsToParams(filterSettings: FilterSettings, terms: PostsView
       {[`tagRelevance.${tag.tagId}`]: {$exists: false}},
     ]});
   }
-  
-  const tagsSoftFiltered = tagFilterSettingsWithDefaults.filter(
-    t => (t.filterMode!=="Hidden" && t.filterMode!=="Required" && t.filterMode!=="Default" && t.filterMode!==0)
-  );
 
-  const useSlowerFrontpage = !!context && ((!!context.currentUser && isEAForum()) || visitorGetsDynamicFrontpage(context.currentUser ?? null));
-
-  const syntheticFields = {
-    filteredScore: {$divide:[
-      {$multiply: [
-        {$add:[
-          "$baseScore",
-          ...tagsSoftFiltered.map(t => (
-            {$cond: {
-              if: {$gt: ["$tagRelevance."+t.tagId, 0]},
-              then: filterModeToAdditiveKarmaModifier(t.filterMode),
-              else: 0
-            }}
-          )),
-          ...postScoreModifiers(),
-          ...frontpageSoftFilter,
-        ]},
-        ...tagsSoftFiltered.map(t => (
-          {$cond: {
-            if: {$gt: ["$tagRelevance."+t.tagId, 0]},
-            then: filterModeToMultiplicativeKarmaModifier(t.filterMode),
-            else: 1
-          }}
-        )),
-      ]},
-      useSlowerFrontpage ? frontpageTimeDecayExpr({
-        startingAgeHours: terms.algoStartingAgeHours,
-        decayFactorSlowest: terms.algoDecayFactorSlowest,
-        decayFactorFastest: terms.algoDecayFactorFastest,
-        activityHalfLifeHours: terms.algoActivityHalfLifeHours,
-        activityWeight: terms.algoActivityWeight,
-        overrideActivityFactor: terms.algoActivityFactor,
-      }, context) : timeDecayExpr()
-    ]}
-  }
-  
   return {
     selector: {
       ...frontpageFilter,
       ...(tagFilters.length ? {$and: tagFilters} : {}),
     },
-    syntheticFields,
+    syntheticFields: {
+      filteredScore: filteredScoreExpr(getFilteredScoreFormula(filterSettings, terms, visitorActivity, context)),
+    },
   };
-}
-
-function filterModeToAdditiveKarmaModifier(mode: FilterMode): number {
-  if (typeof mode === "number" && (mode <= 0 || 1 <= mode)) {
-    return mode;
-  } else switch(mode) {
-    default:
-    case "Default": return 0;
-    case "Subscribed": return 25;
-  }
-}
-
-function filterModeToMultiplicativeKarmaModifier(mode: FilterMode): number {
-  // Example: "x10.0" is a multiplier of 10
-  const match = typeof mode === "string" && mode.match(/^x(\d+(?:\.\d+)?)$/);
-  if (match) {
-    return parseFloat(match[1]);
-  } else if (typeof mode === "number" && 0 < mode && mode < 1) {
-    return mode;
-  } else {
-    switch(mode) {
-      default:
-      case "Default": return 1;
-      case "Reduced": return 0.5;
-    }
-  }
 }
 
 // Define standalone view functions
 function userPosts(terms: PostsViewTerms) {
   const sortOverride = terms.sortedBy ? {} : {sort: {postedAt: -1}}
+  const filter = terms.filter && filters[terms.filter] ? filters[terms.filter] : {};
+  if (terms.filter && !filters[terms.filter]) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      `Filter '${terms.filter}' not recognized while constructing userPosts view`
+    )
+  }
   return {
     selector: {
       userId: viewFieldAllowAny,
@@ -402,13 +406,26 @@ function userPosts(terms: PostsViewTerms) {
       shortform: viewFieldAllowAny,
       groupId: null, // TODO: fix vulcan so it doesn't do deep merges on viewFieldAllowAny
       $or: [{userId: terms.userId}, {coauthorUserIds: terms.userId}],
-      rejected: null
+      rejected: null,
+      ...filter,
     },
     options: {
       limit: 5,
       ...sortOverride
     }
   }
+}
+
+function coauthoredPosts(terms: PostsViewTerms) {
+  const { selector: { $or: _authorship, ...selector }, options } = userPosts(terms);
+  return {
+    selector: {
+      ...selector,
+      userId: { $ne: terms.userId },
+      coauthorUserIds: terms.userId,
+    },
+    options,
+  };
 }
 
 const setStickies = (sortOptions: MongoSort<DbPost>, terms: PostsViewTerms): MongoSort<DbPost> => {
@@ -427,15 +444,8 @@ const stickiesIndexPrefix = {
 };
 
 function magic(terms: PostsViewTerms) {
-  let selector = { isEvent: false };
-  if (isEAForum()) {
-    selector = {
-      ...selector,
-      ...filters.nonSticky,
-    };
-  }
   return {
-    selector,
+    selector: { isEvent: false },
     options: {sort: setStickies(sortings.magic, terms)},
   };
 }
@@ -531,7 +541,7 @@ function curatedRss(terms: PostsViewTerms) {
 function community(terms: PostsViewTerms) {
   return {
     selector: {
-      frontpageDatgroupId: { $exists: false },
+      frontpageDate: { $exists: false },
       isEvent: false,
     },
     options: {
@@ -629,7 +639,19 @@ function drafts(terms: PostsViewTerms) {
         {shareWithUsers: terms.userId},
         {coauthorUserIds: terms.userId},
       ],
-      draft: true,
+      // Include rejected drafts, and scheduled posts (which wouldn't otherwise
+      // show up in any list). Drafts can also have isFuture set if they were
+      // scheduled and then moved back to drafts. Rejected non-draft posts
+      // aren't included; they show up in the author's lists of published posts.
+      draft: viewFieldAllowAny,
+      rejected: null, // Not viewFieldAllowAny, which would get deep-merged with the default view's {$ne: true}
+      isFuture: viewFieldAllowAny,
+      $and: [
+        {$or: [
+          {draft: true},
+          {isFuture: true},
+        ]},
+      ],
       hideAuthor: false,
       unlisted: null,
       groupId: null, // TODO: fix vulcan so it doesn't do deep merges on viewFieldAllowAny
@@ -880,7 +902,7 @@ function nearbyEvents(terms: PostsViewTerms) {
               // place in the codebase where we use this operator so it's probably not worth spending a
               // ton of time making this beautiful.
               $centerSphere: [ [ terms.lng, terms.lat ], (terms.distance || 100) / 3963.2 ],
-              $comment: { locationName: `"googleLocation"->'geometry'->'location'` },
+              $comment: { locationName: "googleLocation.geometry.location" },
             }
           }
         },
@@ -1043,8 +1065,8 @@ function sunshineNewPosts() {
   }
 }
 
-function sunshineAutoClassifiedPosts() {
-  const adminTeamAccountId = adminAccountSetting.get()?._id;
+function sunshineAutoClassifiedPosts(_terms: PostsViewTerms, _client: ApolloClient, context: ResolverContext) {
+  const adminTeamAccountId = adminAccountSetting.get(context)?._id;
   if (!adminTeamAccountId) {
     throw new Error('Admin team account ID is not set');
   }
@@ -1054,7 +1076,7 @@ function sunshineAutoClassifiedPosts() {
     },
     options: {
       sort: {
-        frontpageDate: -1,
+        postedAt: -1,
       }
     }
   };
@@ -1206,11 +1228,11 @@ function voting2019(terms: PostsViewTerms) {
   }
 }
 
-function stickied(terms: PostsViewTerms, _: ApolloClient, context?: ResolverContext) {
+function stickied(terms: PostsViewTerms, _: ApolloClient, context: ResolverContext) {
   return {
     selector: {
       sticky: true,
-      ...(context?.currentUser?._id ? {_id: {$ne: startHerePostIdSetting.get()}} : {}),
+      ...(context.currentUser?._id ? {_id: {$ne: startHerePostIdSetting.get(context)}} : {}),
     },
     options: {
       sort: {
@@ -1244,7 +1266,11 @@ function nominatablePostsByVote(terms: PostsViewTerms, _: ApolloClient, context?
 function reviewVoting(terms: PostsViewTerms) {
   return {
     selector: {
-      $or: [{[`tagRelevance.${longformReviewTagId}`]: {$gte: 1}}, {positiveReviewVoteCount: { $gte: getPositiveVoteThreshold(terms.reviewPhase) }}],
+      $or: [
+        {[`tagRelevance.${longformReviewTagId}`]: {$gte: 1}},
+        {positiveReviewVoteCount: { $gte: getPositiveVoteThreshold(terms.reviewPhase) }},
+        ...(terms.reviewPhase === "NOMINATIONS" ? [{reviewCount: { $gte: 1 }}] : []),
+      ],
       _id: { $nin: reviewExcludedPostIds }
     },
     options: {
@@ -1335,11 +1361,11 @@ function alignmentSuggestedPosts() {
   }
 }
 
-function currentOpenThread(terms: PostsViewTerms) {
+function currentOpenThread(terms: PostsViewTerms, _client: ApolloClient, context: ResolverContext) {
   return {
     selector: {
       sticky: true,
-      [`tagRelevance.${openThreadTagIdSetting.get()}`]: { $gte: 1 }
+      [`tagRelevance.${openThreadTagIdSetting.get(context)}`]: { $gte: 1 }
     },
     options: {
       sort: { postedAt: -1 },
@@ -1350,6 +1376,7 @@ function currentOpenThread(terms: PostsViewTerms) {
 
 export const PostsViews = new CollectionViewSet('Posts', {
   userPosts,
+  coauthoredPosts,
   magic,
   top,
   new: newest, // Using 'newest' as the function name since 'new' is a keyword

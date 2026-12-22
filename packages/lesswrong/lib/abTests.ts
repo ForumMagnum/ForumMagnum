@@ -29,23 +29,6 @@ import { ABTest } from "./abTestClass";
  *   });
  */
 
-export const welcomeBoxABTest = new ABTest({
-  name: "welcomeBoxABTest",
-  active: true,
-  affectsLoggedOut: true,
-  description: "Tests the new Welcome Box on post pages for logged out users",
-  groups: {
-    control: {
-      description: "Don't show Welcome Box on post pages",
-      weight: 1
-    },
-    welcomeBox: {
-      description: "Show Welcome Box on post pages",
-      weight: 1
-    }
-  }
-});
-
 export const twoLineEventsSidebarABTest = new ABTest({
   name: "twoLineEventsSidebar",
   active: true,
@@ -63,4 +46,21 @@ export const twoLineEventsSidebarABTest = new ABTest({
   },
 });
 
-export const allABTests = [welcomeBoxABTest, twoLineEventsSidebarABTest];
+export const frontpagePostsPagingABTest = new ABTest({
+  name: "frontpagePostsPaging",
+  active: true,
+  affectsLoggedOut: true,
+  description: "Frontpage posts list is browsed a page at a time, instead of growing with Load More",
+  groups: {
+    control: {
+      description: "Load More adds another page of posts to the list",
+      weight: 0,
+    },
+    paged: {
+      description: "Prev and Next buttons replace the list with another page of posts",
+      weight: 1,
+    },
+  },
+});
+
+export const allABTests = [twoLineEventsSidebarABTest, frontpagePostsPagingABTest];

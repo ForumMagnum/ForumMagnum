@@ -7,6 +7,10 @@ import sortBy from 'lodash/sortBy';
 import type PgCollection from '../sql/PgCollection';
 
 // Collection imports
+import { AiDigestIssueGenerations } from './aiDigestIssueGenerations/collection';
+import { AiDigestIssues } from './aiDigestIssues/collection';
+import { AiDigestItemClicks } from './aiDigestItemClicks/collection';
+import { AiDigestSchedules } from './aiDigestSchedules/collection';
 import { ArbitalCaches } from './arbitalCache/collection';
 import { ArbitalTagContentRels } from './arbitalTagContentRels/collection';
 import { AutomatedContentEvaluations } from './automatedContentEvaluations/collection';
@@ -41,6 +45,8 @@ import { LegacyData } from './legacyData/collection';
 import { LinkPreviewCaches } from './linkPreviewCaches/collection';
 import { LlmConversations } from './llmConversations/collection';
 import { LlmMessages } from './llmMessages/collection';
+import { LlmRuns } from './llmRuns/collection';
+import { LlmRunTranscriptEntries } from './llmRunTranscriptEntries/collection';
 import { Localgroups } from './localgroups/collection';
 import { LoginTokens } from './loginTokens/collection';
 import { LWEvents } from './lwevents/collection';
@@ -51,6 +57,15 @@ import { Migrations } from './migrations/collection';
 import { ModerationTemplates } from './moderationTemplates/collection';
 import { ModeratorActions } from './moderatorActions/collection';
 import { MultiDocuments } from './multiDocuments/collection';
+import { NarrationEpisodeChapters } from './narrationEpisodeChapters/collection';
+import { NarrationEpisodeLegacyGuids } from './narrationEpisodeLegacyGuids/collection';
+import { NarrationEpisodes } from './narrationEpisodes/collection';
+import { NarrationImageDescriptions } from './narrationImageDescriptions/collection';
+import { NarrationRecordingAlignments } from './narrationRecordingAlignments/collection';
+import { NarrationRecordings } from './narrationRecordings/collection';
+import { NarrationScripts } from './narrationScripts/collection';
+import { NarrationSegmentAudios } from './narrationSegmentAudios/collection';
+import { NarrationSegments } from './narrationSegments/collection';
 import { Notifications } from './notifications/collection';
 import { OAuthAccessTokens } from './oAuthAccessTokens/collection';
 import { OAuthAuthorizationCodes } from './oAuthAuthorizationCodes/collection';
@@ -60,19 +75,31 @@ import { PetrovDayLaunchs } from './petrovDayLaunchs/collection';
 import { PodcastEpisodes } from './podcastEpisodes/collection';
 import { Podcasts } from './podcasts/collection';
 import { PostEmbeddings } from './postEmbeddings/collection';
+import { PostPreviews } from './postPreviews/collection';
 import { PostRecommendations } from './postRecommendations/collection';
 import { PostRelations } from './postRelations/collection';
+import { PostSummaries } from './postSummaries/collection';
 import { PostViewTimes } from './postViewTimes/collection';
 import { PostViews } from './postViews/collection';
 import { Posts } from './posts/collection';
 import { ReadStatuses } from './readStatus/collection';
+import { RejectionAppeals } from './rejectionAppeals/collection';
+import { ResearchConversationEvents } from './researchConversationEvents/collection';
+import { ResearchConversations } from './researchConversations/collection';
+import { ResearchDocuments } from './researchDocuments/collection';
+import { ResearchEnvironments } from './researchEnvironments/collection';
+import { ResearchProjects } from './researchProjects/collection';
+import { ResearchSandboxSessions } from './researchSandboxSessions/collection';
 import { RecommendationsCaches } from './recommendationsCaches/collection';
 import { Reports } from './reports/collection';
 import { ReviewVotes } from './reviewVotes/collection';
 import { ReviewWinnerArts } from './reviewWinnerArts/collection';
 import { ReviewWinners } from './reviewWinners/collection';
+import { RevisionHtmlHeads } from './revisionHtmlHeads/collection';
+import { RevisionOriginalContents } from './revisionOriginalContents/collection';
 import { Revisions } from './revisions/collection';
 import { RSSFeeds } from './rssfeeds/collection';
+import { SandboxBaselineSnapshots } from './sandboxBaselineSnapshots/collection';
 import { Sequences } from './sequences/collection';
 import { Sessions } from './sessions/collection';
 import { SideCommentCaches } from './sideCommentCaches/collection';
@@ -111,18 +138,18 @@ function getTestCollectionsByTypeName() {
 
 // TODO: maybe put this behind a proxy like `getAllRepos` for performance?
 const allCollections = {
-  ArbitalCaches, ArbitalTagContentRels, AutomatedContentEvaluations, Bans, Bookmarks, Books, Chapters, CkEditorUserSessions, ClientIds,
-  Collections, CommentEmbeddings, CommentModeratorActions, Comments, Conversations, CronHistories, CurationEmails, CurationNotices, DatabaseMetadata, DebouncerEvents,
-  DialogueChecks, DialogueMatchPreferences, ElicitQuestionPredictions, ElicitQuestions, EmailTokens,
-  FieldChanges, GoogleServiceAccountSessions, HomePageDesigns, IframeWidgetSrcdocs, Images, JargonTerms, LWEvents, LegacyData, LlmConversations,
-  LinkPreviewCaches,
-  LlmMessages, Localgroups, LoginTokens, MailgunValidations, ManifoldProbabilitiesCaches, Messages, Migrations, ModerationTemplates, ModeratorActions, MultiDocuments, Notifications,
-  OAuthAccessTokens, OAuthAuthorizationCodes, OAuthClients,
-  PetrovDayActions, PetrovDayLaunchs, PodcastEpisodes, Podcasts, PostEmbeddings, PostRecommendations, PostRelations, PostViewTimes, PostViews,
-  Posts, RSSFeeds, ReadStatuses, RecommendationsCaches, Reports, ReviewVotes, ReviewWinnerArts, ReviewWinners, Revisions, Sequences,
-  Sessions, SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags,
-  TagRels, Tags, Tweets, TypingIndicators, TypoSuggestions, UltraFeedEvents, UserActivities, UserMostValuablePosts, UserRateLimits,
-  UserTagRels, Users, Votes, YjsDocuments
+  AiDigestIssueGenerations, AiDigestIssues, AiDigestItemClicks, AiDigestSchedules, ArbitalCaches, ArbitalTagContentRels, AutomatedContentEvaluations, Bans, Bookmarks, Books,
+  Chapters, CkEditorUserSessions, ClientIds, Collections, CommentEmbeddings, CommentModeratorActions, Comments, Conversations, CronHistories, CurationEmails,
+  CurationNotices, DatabaseMetadata, DebouncerEvents, DialogueChecks, DialogueMatchPreferences, ElicitQuestionPredictions, ElicitQuestions, EmailTokens, FieldChanges, GoogleServiceAccountSessions,
+  HomePageDesigns, IframeWidgetSrcdocs, Images, JargonTerms, LWEvents, LegacyData, LinkPreviewCaches, LlmConversations, LlmMessages, LlmRunTranscriptEntries,
+  LlmRuns, Localgroups, LoginTokens, MailgunValidations, ManifoldProbabilitiesCaches, Messages, Migrations, ModerationTemplates, ModeratorActions, MultiDocuments,
+  NarrationEpisodeChapters, NarrationEpisodeLegacyGuids, NarrationEpisodes, NarrationImageDescriptions, NarrationRecordingAlignments, NarrationRecordings, NarrationScripts, NarrationSegmentAudios, NarrationSegments, Notifications,
+  OAuthAccessTokens, OAuthAuthorizationCodes, OAuthClients, PetrovDayActions, PetrovDayLaunchs, PodcastEpisodes, Podcasts, PostEmbeddings, PostPreviews, PostRecommendations,
+  PostRelations, PostSummaries, PostViewTimes, PostViews, Posts, RSSFeeds, ReadStatuses, RecommendationsCaches, RejectionAppeals, Reports,
+  ResearchConversationEvents, ResearchConversations, ResearchDocuments, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionHtmlHeads, RevisionOriginalContents,
+  Revisions, SandboxBaselineSnapshots, Sequences, Sessions, SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels,
+  Tags, Tweets, TypingIndicators, TypoSuggestions, UltraFeedEvents, UserActivities, UserMostValuablePosts, UserRateLimits, UserTagRels, Users,
+  Votes, YjsDocuments
 } satisfies Record<CollectionNameString, CollectionBase<CollectionNameString>>;
 
 const collectionsByLowercaseName = Object.fromEntries(

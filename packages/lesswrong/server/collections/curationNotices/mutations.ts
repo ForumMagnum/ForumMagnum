@@ -2,13 +2,13 @@ import schema from "@/lib/collections/curationNotices/newSchema";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { userIsAdminOrMod } from "@/lib/vulcan-users/permissions";
 import { updateCountOfReferencesOnOtherCollectionsAfterCreate, updateCountOfReferencesOnOtherCollectionsAfterUpdate } from "@/server/callbacks/countOfReferenceCallbacks";
-import { createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, updateRevisionsDocumentIds } from "@/server/editor/make_editable_callbacks";
+import { getIdForNewDocument, createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, runInitialRevisionCallbacks } from "@/server/editor/make_editable_callbacks";
 import { logFieldChanges } from "@/server/fieldChanges";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { makeGqlCreateMutation, makeGqlUpdateMutation } from "@/server/vulcan-lib/apollo-server/helpers";
 import { getLegacyCreateCallbackProps, getLegacyUpdateCallbackProps, insertAndReturnCreateAfterProps, runFieldOnCreateCallbacks, runFieldOnUpdateCallbacks, updateAndReturnDocument, assignUserIdToData } from "@/server/vulcan-lib/mutators";
-import { postGetPageUrl } from "@/lib/collections/posts/helpers";
+import { postGetAbsolutePageUrl } from "@/lib/collections/posts/helpers";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 import { captureException } from "@/lib/sentryWrapper";
 import { postMessage } from "@/server/slack/client";
@@ -27,7 +27,7 @@ async function postCurationNoticeToSlack(document: DbCurationNotice, context: Re
   const post = await context.Posts.findOne({ _id: document.postId });
   if (!post) return;
   const author = await context.loaders.Users.load(document.userId);
-  const postUrl = postGetPageUrl(post, true);
+  const postUrl = postGetAbsolutePageUrl(post, context.forumType);
   const noticeText = document.contents?.html ? htmlToTextDefault(document.contents.html) : '(empty)';
   const lines = [
     `:pencil: *New curation draft* by ${author?.displayName ?? 'Unknown'}`,
@@ -48,7 +48,7 @@ async function postCurationPublishToSlack(document: DbCurationNotice, context: R
   const post = await context.Posts.findOne({ _id: document.postId });
   if (!post) return;
   const author = await context.loaders.Users.load(document.userId);
-  const postUrl = postGetPageUrl(post, true);
+  const postUrl = postGetAbsolutePageUrl(post, context.forumType);
   try {
     await postMessage({
       text: `:tada: *Post curated* by ${author?.displayName ?? 'Unknown'}: <${postUrl}|${post.title}>`,
@@ -64,6 +64,7 @@ async function postCurationPublishToSlack(document: DbCurationNotice, context: R
 
 export async function createCurationNotice({ data }: CreateCurationNoticeInput, context: ResolverContext) {
   const { currentUser } = context;
+  const documentId = getIdForNewDocument(data);
 
   const callbackProps = await getLegacyCreateCallbackProps('CurationNotices', {
     context,
@@ -78,14 +79,16 @@ export async function createCurationNotice({ data }: CreateCurationNoticeInput, 
   data = await runFieldOnCreateCallbacks(schema, data, callbackProps);
 
   data = await createInitialRevisionsForEditableFields({
+    documentId,
     doc: data,
     props: callbackProps,
   });
 
-  const afterCreateProperties = await insertAndReturnCreateAfterProps(data, 'CurationNotices', callbackProps);
+  const dataWithId = { ...data, _id: documentId };
+  const afterCreateProperties = await insertAndReturnCreateAfterProps(dataWithId, 'CurationNotices', callbackProps);
   let documentWithId = afterCreateProperties.document;
 
-  documentWithId = await updateRevisionsDocumentIds({
+  documentWithId = await runInitialRevisionCallbacks({
     newDoc: documentWithId,
     props: afterCreateProperties,
   });

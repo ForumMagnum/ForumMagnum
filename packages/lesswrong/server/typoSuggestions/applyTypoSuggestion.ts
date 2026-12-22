@@ -7,14 +7,14 @@ import { updateComment } from "@/server/collections/comments/mutations";
 import { updatePost } from "@/server/collections/posts/mutations";
 import { captureException } from "@/lib/sentryWrapper";
 import type { TypoAcceptMode, TypoSuggestionStatus, TypoSuggestionTargetCollection } from "@/lib/collections/typoSuggestions/constants";
+import { getStoredOriginalContentsForRevision } from "@/lib/collections/revisions/helpers";
 import { antiReactToTypoOnOwnContent } from "./antiReact";
 import { loadHtmlIntoHeadlessEditor } from "./headlessLexical";
-import {
-  $applyEditWithNarrowing,
-  replaceTextInMainDoc,
-} from "../../../../app/api/agent/replaceText/route";
+import { replaceTextInMainDoc } from "../../../../app/api/agent/replaceText/route";
 import { checkEditorTypeAndGetToken } from "../../../../app/api/agent/editorAgentUtil";
-import { locateMarkdownQuoteSelectionInSubtree } from "../../../../app/api/agent/mapMarkdownToLexical";
+import { $locateQuoteWithTextIndex } from "../../../../app/api/agent/textIndexQuoteLocator";
+import { $applyEditModeReplacement } from "../../../../app/api/agent/applyEditAtSelection";
+import { getMarkdownItForAgentPosts } from "@/lib/utils/markdownItPlugins";
 
 const TYPO_BOT_AUTHOR_ID = "typo-suggestion-bot";
 
@@ -118,7 +118,10 @@ async function runApply(
   }
 
   const latestRev = await getLatestRev(suggestion.documentId, suggestion.fieldName, context);
-  if (!latestRev || latestRev.originalContents?.type !== "lexical") {
+  const originalContents = latestRev
+    ? await getStoredOriginalContentsForRevision(latestRev, context)
+    : null;
+  if (!latestRev || originalContents?.type !== "lexical") {
     return {
       status: "failed",
       message: "This document is no longer using the Lexical editor; auto-apply isn't supported.",
@@ -302,21 +305,24 @@ function applyEditOffline(html: string, quote: string, replacement: string): Off
     editor.update(
       () => {
         const root = $getRoot();
-        const selectionResult = locateMarkdownQuoteSelectionInSubtree({
-          rootNodeKey: root.getKey(),
-          markdownQuote: quote,
-        });
+        const selectionResult = $locateQuoteWithTextIndex(quote);
         quoteFoundInDocument = selectionResult.found;
         if (!selectionResult.found || !selectionResult.anchor || !selectionResult.focus) return;
 
-        const editResult = $applyEditWithNarrowing({
+        // Reuse the agent edit primitive so the offline result matches the
+        // live (Hocuspocus) edit byte-for-byte — in particular it renders the
+        // replacement through the `math-tex`-emitting markdown-it instance, so
+        // LaTeX imports as real, editable MathNodes rather than reader-facing
+        // MathJax markup.
+        replaced = $applyEditModeReplacement({
           editor,
           anchor: selectionResult.anchor,
           focus: selectionResult.focus,
           quote,
           replacement,
-        });
-        replaced = editResult.replaced;
+          range: selectionResult.range,
+          markdownIt: getMarkdownItForAgentPosts(),
+        }).replaced;
       },
       { discrete: true },
     );

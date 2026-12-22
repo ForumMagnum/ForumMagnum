@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useTracking } from "../../lib/analyticsEvents";
-import { isEAForum } from '../../lib/instanceSettings';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import TabNavigationSubItem from "./TabNavigationMenu/TabNavigationSubItem";
+import LWTooltip from "./LWTooltip";
 
 import dynamic from 'next/dynamic';
 const SubscribeDialog = dynamic(() => import('./SubscribeDialog'), { ssr: false });
@@ -10,7 +10,8 @@ const SubscribeDialog = dynamic(() => import('./SubscribeDialog'), { ssr: false 
 const styles = defineStyles('SubscribeWidget', (theme: ThemeType) => ({
   root: {
     "&:hover": {
-},
+      opacity: 1,
+    },
   },
 }));
 
@@ -29,16 +30,18 @@ export const SubscribeWidget = () => {
   };
 
   return (
-    <div>
-      <a onClick={() => openDialog("rss")} className={classes.root}>
-        <TabNavigationSubItem>{isEAForum() ? "RSS" : "Subscribe (RSS/Email)"}</TabNavigationSubItem>
-      </a>
+    <>
+      <LWTooltip placement="right-start" title="Get new posts by RSS, or curated posts by email.">
+        <a onClick={() => openDialog("rss")} className={classes.root}>
+          <TabNavigationSubItem>Subscribe (RSS/Email)</TabNavigationSubItem>
+        </a>
+      </LWTooltip>
       { dialogOpen && <SubscribeDialog
         open={true}
         onClose={() => setDialogOpen(false)}
-        view={isEAForum() ? "frontpage" : "curated"}
+        view="curated"
         method={method} /> }
-    </div>
+    </>
   )
 }
 

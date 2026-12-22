@@ -4,11 +4,12 @@ import {
   userGetProfileUrl,
   getUserEmail,
   userOwnsAndInGroup,
+  userCanEditNarrationSettings,
   karmaChangeUpdateFrequencies,
+  userGetAbsoluteProfileUrl,
 } from "./helpers";
-import { userGetEditUrl } from "../../vulcan-users/helpers";
+import { userGetAbsoluteEditUrl } from "../../vulcan-users/helpers";
 import { userOwns, userIsAdmin, userIsMemberOf } from "../../vulcan-users/permissions";
-import { isAF, isEAForum } from "../../instanceSettings";
 import {
   accessFilterMultiple, arrayOfForeignKeysOnCreate, generateIdResolverMulti,
   generateIdResolverSingle,
@@ -28,15 +29,36 @@ import { getDenormalizedEditableResolver } from "@/lib/editor/make_editable";
 import { RevisionStorageType } from "../revisions/revisionSchemaTypes";
 import { markdownToHtml, dataToMarkdown } from "@/server/editor/conversionUtils";
 import { sanitize } from "@/lib/utils/sanitize";
+import { AI_DIGEST_PERSONAL_INSTRUCTIONS_MAX_LENGTH } from "@/lib/aiDigest/constants";
 import { getKarmaChangeDateRange, getKarmaChangeNextBatchDate, getKarmaChanges } from "@/server/karmaChanges";
-import { rateLimitDateWhenUserNextAbleToComment, rateLimitDateWhenUserNextAbleToPost, getRecentKarmaInfo } from "@/server/rateLimitUtils";
+import { rateLimitDateWhenUserNextAbleToComment, rateLimitDateWhenUserNextAbleToPost } from "@/server/rateLimitUtils";
+import { calculateRecentKarmaInfo } from "@/lib/rateLimits/utils";
 import { getSqlClientOrThrow } from "@/server/sql/sqlClient";
 import GraphQLJSON from "@/lib/vendor/graphql-type-json";
-import { bothChannelsEnabledNotificationTypeSettings, dailyEmailBatchNotificationSettingOnCreate, defaultNotificationTypeSettings, emailEnabledNotificationSettingOnCreate, notificationTypeSettingsSchema } from "./notificationFieldHelpers";
-import { getWithLoader, loadByIds } from "@/lib/loaders";
+import { bothChannelsEnabledNotificationTypeSettings, defaultNotificationTypeSettings, notificationTypeSettingsSchema } from "./notificationFieldHelpers";
+import { getWithLoader, getWithCustomLoader, loadByIds } from "@/lib/loaders";
 import { VOTING_DISABLED } from "../moderatorActions/constants";
 import { isActionActive } from "../moderatorActions/helpers";
+import { getModeratorActionsForUser, getPendingContentStats, getLastRemovedFromReviewQueueAt, getRejectedContentCount, getReviewGroupForUser } from "@/server/users/reviewQueue";
 import { validateFrontpageFilterSettings } from "@/server/users/validateFrontpageFilterSettings";
+import { getRevisionOriginalContentsByRevisionId } from "../revisions/helpers";
+
+const getCoauthoredPostCount = async (user: DbUser) => {
+  const db = getSqlClientOrThrow();
+  const result = await db.one<{count: number | string}>(`
+    SELECT COUNT(*) AS count
+    FROM "Posts"
+    WHERE "coauthorUserIds" @> ARRAY[$(userId)]::TEXT[]
+      AND "draft" IS NOT TRUE
+      AND "rejected" IS NOT TRUE
+      AND "status" = $(approvedStatus)
+  `, {
+    userId: user._id,
+    approvedStatus: postStatuses.STATUS_APPROVED,
+  });
+
+  return Number(result.count);
+};
 
 ///////////////////////////////////////
 // Order for the Schema is as follows. Change as you see fit:
@@ -453,6 +475,17 @@ const schema = {
       },
     },
   },
+  /** Names of the OAuth providers (e.g. "google", "github", "facebook") this account is linked to. */
+  associatedOAuthServices: {
+    graphql: {
+      outputType: "[String!]",
+      canRead: ownsOrIsAdmin,
+      resolver: (user) => {
+        const oauthProviders = ["google", "github", "facebook", "linkedin"] as const;
+        return oauthProviders.filter((provider) => !!getNestedProperty(user, `services.${provider}`));
+      },
+    },
+  },
   /** @deprecated hasAuth0Id: true if they use auth0 with username/password login, false otherwise */
   hasAuth0Id: {
     graphql: {
@@ -573,7 +606,7 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: (user, args, context) => {
-        return userGetProfileUrl(user, true);
+        return userGetAbsoluteProfileUrl(user, context.forumType);
       },
     },
   },
@@ -582,7 +615,7 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: (user, args, context) => {
-        return userGetProfileUrl(user, false);
+        return userGetProfileUrl(user);
       },
     },
   },
@@ -591,7 +624,7 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: (user, args, context) => {
-        return userGetEditUrl(user, true);
+        return userGetAbsoluteEditUrl(user, context.forumType);
       },
     },
   },
@@ -761,6 +794,46 @@ const schema = {
       },
     },
   },
+  /**
+   * The ElevenLabs voice that this user's comments are narrated in. Null until
+   * one is chosen, either by the user or, the first time it's needed,
+   * automatically (see server/narration/narrationVoices.ts).
+   */
+  narrationVoiceId: {
+    database: {
+      type: "TEXT",
+      nullable: true,
+    },
+    graphql: {
+      outputType: "String",
+      canRead: [userOwns, "admins"],
+      canUpdate: [userCanEditNarrationSettings],
+      validation: {
+        optional: true,
+      },
+    },
+  },
+  /**
+   * How narration says this user's name, written in IPA. Empty to leave it to
+   * the speech model, which goes by their display name (see
+   * server/narration/namePronunciation.ts).
+   */
+  narrationNamePronunciation: {
+    database: {
+      type: "TEXT",
+      defaultValue: "",
+      canAutofillDefault: true,
+      nullable: false,
+    },
+    graphql: {
+      outputType: "String",
+      canRead: [userOwns, "admins"],
+      canUpdate: [userCanEditNarrationSettings],
+      validation: {
+        optional: true,
+      },
+    },
+  },
   // Intercom: Will the user display the intercom while logged in?
   hideIntercom: {
     database: {
@@ -775,6 +848,23 @@ const schema = {
       canRead: ["guests"],
       canUpdate: [userOwns, "sunshineRegiment", "admins"],
       canCreate: ["members"],
+      validation: {
+        optional: true,
+      },
+    },
+  },
+  hailboxOptIn: {
+    database: {
+      type: "BOOL",
+      defaultValue: false,
+      canAutofillDefault: true,
+      nullable: false,
+    },
+    graphql: {
+      outputType: "Boolean",
+      canRead: [userOwns, "admins"],
+      canUpdate: ["admins"],
+      canCreate: ["admins"],
       validation: {
         optional: true,
       },
@@ -868,6 +958,25 @@ const schema = {
     },
   },
   noCollapseCommentsFrontpage: {
+    database: {
+      type: "BOOL",
+      defaultValue: false,
+      canAutofillDefault: true,
+      nullable: false,
+    },
+    graphql: {
+      outputType: "Boolean!",
+      inputType: "Boolean",
+      canRead: ["guests"],
+      canUpdate: [userOwns, "sunshineRegiment", "admins"],
+      canCreate: ["members"],
+      validation: {
+        optional: true,
+      },
+    },
+  },
+  /** Whether posts and comments are shown as justified text. */
+  justifiedText: {
     database: {
       type: "BOOL",
       defaultValue: false,
@@ -1100,6 +1209,22 @@ const schema = {
       // FIXME this isn't filling default values as intended
       // ...schemaDefaultValue(getDefaultFilterSettings),
       // It'd need to be converted to an `onCreate`, or something, but it doesn't seem to be causing any problems by its lack.
+      validation: {
+        optional: true,
+        blackbox: true,
+      },
+    },
+  },
+  ultraFeedSettings: {
+    database: {
+      type: "JSONB",
+      nullable: true,
+    },
+    graphql: {
+      outputType: "JSON",
+      canRead: userOwns,
+      canUpdate: [userOwns, "admins"],
+      canCreate: "guests",
       validation: {
         optional: true,
         blackbox: true,
@@ -1717,7 +1842,6 @@ const schema = {
     },
     graphql: {
       ...DEFAULT_NOTIFICATION_GRAPHQL_OPTIONS,
-      onCreate: () => isEAForum() ? dailyEmailBatchNotificationSettingOnCreate : undefined,
     },
   },
   notificationShortformContent: {
@@ -1729,7 +1853,6 @@ const schema = {
     },
     graphql: {
       ...DEFAULT_NOTIFICATION_GRAPHQL_OPTIONS,
-      onCreate: () => isEAForum() ? dailyEmailBatchNotificationSettingOnCreate : undefined,
     },
   },
   notificationRepliesToMyComments: {
@@ -1741,7 +1864,36 @@ const schema = {
     },
     graphql: {
       ...DEFAULT_NOTIFICATION_GRAPHQL_OPTIONS,
-      onCreate: () => isEAForum() ? emailEnabledNotificationSettingOnCreate : undefined,
+    },
+  },
+  commentNotificationFilter: {
+    database: {
+      type: "TEXT",
+      nullable: true,
+    },
+    graphql: {
+      outputType: "String",
+      canRead: [userOwns, "admins"],
+      canUpdate: [userOwns, "admins"],
+      validation: {
+        optional: true,
+      },
+    },
+  },
+  hideCommentNotificationFilterSuggestion: {
+    database: {
+      type: "BOOL",
+      defaultValue: false,
+      canAutofillDefault: true,
+      nullable: false,
+    },
+    graphql: {
+      outputType: "Boolean",
+      canRead: [userOwns, "admins"],
+      canUpdate: [userOwns, "admins"],
+      validation: {
+        optional: true,
+      },
     },
   },
   notificationRepliesToSubscribedComments: {
@@ -1753,7 +1905,6 @@ const schema = {
     },
     graphql: {
       ...DEFAULT_NOTIFICATION_GRAPHQL_OPTIONS,
-      onCreate: () => isEAForum() ? dailyEmailBatchNotificationSettingOnCreate : undefined,
     },
   },
   notificationSubscribedUserPost: {
@@ -1765,7 +1916,6 @@ const schema = {
     },
     graphql: {
       ...DEFAULT_NOTIFICATION_GRAPHQL_OPTIONS,
-      onCreate: () => isEAForum() ? dailyEmailBatchNotificationSettingOnCreate : undefined,
     },
   },
   notificationSubscribedUserComment: {
@@ -1777,7 +1927,6 @@ const schema = {
     },
     graphql: {
       ...DEFAULT_NOTIFICATION_GRAPHQL_OPTIONS,
-      onCreate: () => isEAForum() ? dailyEmailBatchNotificationSettingOnCreate : undefined,
     },
   },
   notificationPostsInGroups: {
@@ -1852,7 +2001,6 @@ const schema = {
     },
     graphql: {
       ...DEFAULT_NOTIFICATION_GRAPHQL_OPTIONS,
-      onCreate: () => isEAForum() ? emailEnabledNotificationSettingOnCreate : undefined,
     },
   },
   notificationRSVPs: {
@@ -1912,7 +2060,6 @@ const schema = {
     },
     graphql: {
       ...DEFAULT_NOTIFICATION_GRAPHQL_OPTIONS,
-      onCreate: () => isEAForum() ? emailEnabledNotificationSettingOnCreate : undefined,
     },
   },
   notificationDialogueMessages: {
@@ -2186,6 +2333,20 @@ const schema = {
     graphql: {
       outputType: "Boolean",
       canRead: ["members"],
+      canUpdate: [userOwns, "sunshineRegiment", "admins"],
+      canCreate: ["members"],
+      validation: {
+        optional: true,
+      },
+    },
+  },
+  emailSubscribedToAiDigest: {
+    database: {
+      type: "BOOL",
+    },
+    graphql: {
+      outputType: "Boolean",
+      canRead: [userOwns, "sunshineRegiment", "admins"],
       canUpdate: [userOwns, "sunshineRegiment", "admins"],
       canCreate: ["members"],
       validation: {
@@ -2756,6 +2917,15 @@ const schema = {
       resolver: (user, args, context) => !!user.reviewedByUserId,
     },
   },
+  hasApprovedContent: {
+    graphql: {
+      outputType: "Boolean",
+      canRead: [userOwns, "sunshineRegiment", "admins"],
+      resolver: async (user, args, context) => {
+        return (await getPendingContentStats(context, user._id)).approvedContentCount > 0;
+      },
+    },
+  },
   reviewedAt: {
     database: {
       type: "TIMESTAMPTZ",
@@ -2767,36 +2937,6 @@ const schema = {
       canUpdate: ["admins", "sunshineRegiment"],
       validation: {
         optional: true,
-      },
-    },
-  },
-  // A number from 0 to 1, where 0 is almost certainly spam, and 1 is almost
-  // certainly not-spam. This is the same scale as ReCaptcha, except that it
-  // also includes post-signup activity like moderator approval, upvotes, etc.
-  // Scale:
-  //   0    Banned and purged user
-  //   0-0.8: Unreviewed user, based on ReCaptcha rating on signup (times 0.8)
-  //   0.9: Reviewed user
-  //   1.0: Reviewed user with 20+ karma
-  spamRiskScore: {
-    graphql: {
-      outputType: "Float!",
-      canRead: ["guests"],
-      resolver: (user, args, context) => {
-        const isReviewed = !!user.reviewedByUserId;
-        const { karma, signUpReCaptchaRating } = user;
-        if (user.deleteContent && user.banned) return 0.0;
-        else if (userIsAdmin(user)) return 1.0;
-        else if (isReviewed && karma >= 20) return 1.0;
-        else if (isReviewed && karma >= 0) return 0.9;
-        else if (isReviewed) return 0.8;
-        else if (signUpReCaptchaRating !== null && signUpReCaptchaRating !== undefined && signUpReCaptchaRating >= 0) {
-          // Rescale recaptcha ratings to [0,.8]
-          return signUpReCaptchaRating * 0.8;
-        } else {
-          // No recaptcha rating present; score it .8
-          return 0.8;
-        }
       },
     },
   },
@@ -3200,6 +3340,26 @@ const schema = {
       },
     },
   },
+  coauthoredPostCount: {
+    database: {
+      type: "DOUBLE PRECISION",
+      defaultValue: 0,
+      denormalized: true,
+      canAutoDenormalize: true,
+      canAutofillDefault: true,
+      getValue: getCoauthoredPostCount,
+      nullable: false,
+    },
+    graphql: {
+      outputType: "Float!",
+      inputType: "Float",
+      canRead: ["guests"],
+      onCreate: () => 0,
+      validation: {
+        optional: true,
+      },
+    },
+  },
   maxPostCount: {
     database: {
       type: "DOUBLE PRECISION",
@@ -3561,10 +3721,17 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: (user, args, { Users }) => {
-        const bio = user.biography?.originalContents;
-        if (!bio) return "";
-        return dataToMarkdown(bio.data, bio.type);
+      resolver: async (user, _, context) => {
+        const bioRevisionOriginalContents = user.biography_latest
+          ? await getRevisionOriginalContentsByRevisionId(user.biography_latest, context)
+          : null;
+        if (bioRevisionOriginalContents) {
+          return dataToMarkdown(bioRevisionOriginalContents.data, bioRevisionOriginalContents.type);
+        }
+        // Some legacy users have a denormalized biography but no biography
+        // revision (see the 2022-05-20 ckEditorBioField migration)
+        const bioHtml = user.biography?.html;
+        return bioHtml ? dataToMarkdown(bioHtml, "html") : "";
       },
     },
   },
@@ -3832,17 +3999,9 @@ const schema = {
       outputType: "[ClientId!]",
       canRead: ["sunshineRegiment", "admins"],
       resolver: async (user, args, context) => {
-        return await context.ClientIds.find(
-          {
-            userIds: user._id,
-          },
-          {
-            sort: {
-              createdAt: -1,
-            },
-            limit: 100,
-          }
-        ).fetch();
+        return await getWithCustomLoader(context, "associatedClientIds", user._id, (userIds) =>
+          context.repos.clientIds.getClientIdsForUsers(userIds)
+        );
       },
     },
   },
@@ -3851,17 +4010,11 @@ const schema = {
       outputType: "Boolean",
       canRead: ["sunshineRegiment", "admins"],
       resolver: async (user, args, context) => {
-        const clientIds = await context.ClientIds.find(
-          {
-            userIds: user._id,
-          },
-          {
-            sort: {
-              createdAt: -1,
-            },
-            limit: 100,
-          }
-        ).fetch();
+        // Shares the "associatedClientIds" loader (same name + batch fn) so the
+        // ClientIds for the whole moderation queue are fetched in one query.
+        const clientIds = await getWithCustomLoader(context, "associatedClientIds", user._id, (userIds) =>
+          context.repos.clientIds.getClientIdsForUsers(userIds)
+        );
         const userIds = new Set();
         for (let clientId of clientIds) {
           for (let userId of clientId.userIds ?? []) userIds.add(userId);
@@ -3890,10 +4043,17 @@ const schema = {
       outputType: "[ModeratorAction!]",
       canRead: ["sunshineRegiment", "admins"],
       resolver: async (doc, args, context) => {
-        const { ModeratorActions, loaders } = context;
-        return ModeratorActions.find({
-          userId: doc._id,
-        }).fetch();
+        return await getModeratorActionsForUser(context, doc._id);
+      },
+    },
+  },
+  // Which supermod review queue tab this user belongs to, computed server-side.
+  reviewGroup: {
+    graphql: {
+      outputType: "ReviewGroup",
+      canRead: ["sunshineRegiment", "admins"],
+      resolver: async (doc, args, context) => {
+        return await getReviewGroupForUser(context, doc._id);
       },
     },
   },
@@ -3934,24 +4094,6 @@ const schema = {
     },
   },
   hideFromPeopleDirectory: {
-    database: {
-      type: "BOOL",
-      defaultValue: false,
-      canAutofillDefault: true,
-      nullable: false,
-    },
-    graphql: {
-      outputType: "Boolean!",
-      inputType: "Boolean",
-      canRead: ["guests"],
-      canUpdate: [userOwns, "sunshineRegiment", "admins"],
-      canCreate: ["members"],
-      validation: {
-        optional: true,
-      },
-    },
-  },
-  allowDatadogSessionReplay: {
     database: {
       type: "BOOL",
       defaultValue: false,
@@ -4170,7 +4312,10 @@ const schema = {
       outputType: "JSON",
       canRead: [userOwns, "sunshineRegiment", "admins"],
       resolver: async (user, args, context) => {
-        return getRecentKarmaInfo(user._id, context);
+        const allVotes = await getWithCustomLoader(context, "recentKarmaVotes", user._id, (userIds) =>
+          context.repos.votes.getVotesOnRecentContentForUsers(userIds)
+        );
+        return calculateRecentKarmaInfo(user._id, allVotes);
       },
     },
   },
@@ -4185,30 +4330,18 @@ const schema = {
         const email = user.email?.trim().toLowerCase();
         if (!email) return null;
 
-        const db = getSqlClientOrThrow();
-        return db.oneOrNone(
-          `
-            -- Users.mailgunValidation
-            SELECT
-              mv.email,
-              mv.status,
-              mv."validatedAt",
-              mv."httpStatus",
-              mv.error,
-              mv."isValid",
-              mv.risk,
-              mv.reason,
-              mv."didYouMean",
-              mv."isDisposableAddress",
-              mv."isRoleAddress",
-              mv."sourceUserId"
-            FROM "MailgunValidations" mv
-            WHERE lower(mv.email) = $1
-            ORDER BY mv."validatedAt" DESC
-            LIMIT 1
-          `,
-          [email],
+        // Stored emails are always lowercase (every write path normalizes with
+        // .trim().toLowerCase(), see mailgunValidations.ts) and `email` is
+        // unique, so a batched `email IN (...)` lookup returns one row per email.
+        const validations = await getWithLoader(
+          context,
+          context.MailgunValidations,
+          "mailgunValidationsByEmail",
+          {},
+          "email",
+          email,
         );
+        return validations[0] ?? null;
       },
     },
   },
@@ -4271,7 +4404,7 @@ const schema = {
           startDate,
           endDate,
           nextBatchDate,
-          af: isAF(),
+          af: context.forumType === 'AlignmentForum',
           context,
         });
       },
@@ -4290,25 +4423,55 @@ const schema = {
       canUpdate: [userOwns],
     },
   },
+  aiDigestPersonalInstructions: {
+    database: {
+      type: "TEXT",
+      nullable: true,
+    },
+    graphql: {
+      outputType: "String",
+      inputType: "String",
+      canRead: [userOwns, "admins"],
+      canUpdate: [userOwns, "admins"],
+      validation: {
+        optional: true,
+        regEx: new RegExp(`^[\\s\\S]{0,${AI_DIGEST_PERSONAL_INSTRUCTIONS_MAX_LENGTH}}$`),
+      },
+    },
+  },
   lastRemovedFromReviewQueueAt: {
     graphql: {
       outputType: "Date",
       canRead: ["sunshineRegiment", "admins"],
       resolver: async (user, args, context) => {
-        const { FieldChanges } = context;
-
-        // TODO: use a custom data loader here?
-        const fieldChanges = await getWithLoader(
-          context,
-          FieldChanges,
-          'needsReviewFieldChanges',
-          { documentId: user._id, fieldName: "needsReview", newValue: 'false' },
-          'documentId',
-          user._id,
-          { sort: { createdAt: -1 }, limit: 1 },
-        );
-
-        return fieldChanges[0]?.createdAt;
+        return await getLastRemovedFromReviewQueueAt(context, user._id);
+      },
+    },
+  },
+  pendingPostCount: {
+    graphql: {
+      outputType: "Int",
+      canRead: ["sunshineRegiment", "admins"],
+      resolver: async (user, args, context) => {
+        return (await getPendingContentStats(context, user._id)).pendingPostCount;
+      },
+    },
+  },
+  pendingCommentCount: {
+    graphql: {
+      outputType: "Int",
+      canRead: ["sunshineRegiment", "admins"],
+      resolver: async (user, args, context) => {
+        return (await getPendingContentStats(context, user._id)).pendingCommentCount;
+      },
+    },
+  },
+  oldestPendingContentAt: {
+    graphql: {
+      outputType: "Date",
+      canRead: ["sunshineRegiment", "admins"],
+      resolver: async (user, args, context) => {
+        return (await getPendingContentStats(context, user._id)).oldestPendingContentAt;
       },
     },
   },
@@ -4317,10 +4480,7 @@ const schema = {
       outputType: "Int",
       canRead: ["sunshineRegiment", "admins"],
       resolver: async (user, args, context) => {
-        const { Posts, Comments } = context;
-        const postCount = await Posts.find({ userId: user._id, rejected: true }).count();
-        const commentCount = await Comments.find({ userId: user._id, rejected: true }).count();
-        return postCount + commentCount;
+        return await getRejectedContentCount(context, user._id);
       },
     }
   },
@@ -4352,6 +4512,22 @@ const schema = {
     graphql: {
       outputType: "Date",
       canRead: [userOwns, "admins"],
+    },
+  },
+  // Database-only by design (no `graphql` section): this keeps the token off the
+  // user API — it can never be exposed or writable through the generated
+  // update-user input. Stored AES-encrypted via `userSecretsCrypto.ts`.
+  claudeCodeOAuthTokenEncrypted: {
+    database: {
+      type: "TEXT",
+      nullable: true,
+    },
+  },
+  hasClaudeCodeOAuthToken: {
+    graphql: {
+      outputType: "Boolean",
+      canRead: [userOwns],
+      resolver: (user) => !!user.claudeCodeOAuthTokenEncrypted,
     },
   },
 } satisfies Record<string, CollectionFieldSpecification<"Users">>;

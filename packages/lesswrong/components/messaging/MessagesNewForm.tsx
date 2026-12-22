@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { getDraftMessageHtml } from "../../lib/collections/messages/helpers";
 import { TemplateQueryStrings } from "./NewConversationButton";
@@ -19,6 +19,7 @@ import { useFormSubmitOnCmdEnter } from "../hooks/useFormSubmitOnCmdEnter";
 import Loading from "../vulcan-core/Loading";
 import ForumIcon from "../common/ForumIcon";
 import Error404 from "../common/Error404";
+import ComposerSubmitButton from "../sunshineDashboard/supermod/ComposerSubmitButton";
 
 const messageListFragmentMutation = gql(`
   mutation createMessageMessagesNewForm($data: CreateMessageDataInput!) {
@@ -111,14 +112,22 @@ const InnerMessagesNewForm = ({
   isMinimalist,
   submitLabel = "Submit",
   sendEmail = true,
+  keystrokeSubmitButton = false,
+  registerSubmit,
+  fitToContent = false,
   prefilledProps,
   templateQueries,
   conversationId,
+  optimisticEvent,
+  failureEvent,
   onSuccess,
 }: {
   isMinimalist: boolean;
   submitLabel?: React.ReactNode;
   sendEmail?: boolean;
+  keystrokeSubmitButton?: boolean;
+  registerSubmit?: (fn: () => void) => void;
+  fitToContent?: boolean;
   prefilledProps: {
     conversationId: string;
     contents: {
@@ -130,6 +139,8 @@ const InnerMessagesNewForm = ({
   };
   templateQueries?: TemplateQueryStrings;
   conversationId: string;
+  optimisticEvent?: () => void;
+  failureEvent?: () => void;
   onSuccess: (doc: messageListFragment) => void;
 }) => {
   const classes = useStyles(styles);
@@ -138,6 +149,10 @@ const InnerMessagesNewForm = ({
   const formButtonClass = isMinimalist ? classes.formButtonMinimalist : classes.formButton;
   const hintText = isMinimalist ? "Type a new message..." : getDefaultEditorPlaceholder();
   const commentMinimalistStyle = isMinimalist ? true : false;
+
+  // Tracks emptiness for the keystroke submit button's disabled state; the
+  // form field value only updates on a throttle, so it can't be used for this
+  const [editorIsBlank, setEditorIsBlank] = useState(!prefilledProps.contents.originalContents.data.trim());
 
   const {
     onSubmitCallback,
@@ -158,6 +173,7 @@ const InnerMessagesNewForm = ({
       await onSubmitCallback.current?.();
 
       try {
+        optimisticEvent?.();
         let result: messageListFragment;
 
         const submitData = userIsAdmin(currentUser) 
@@ -175,14 +191,24 @@ const InnerMessagesNewForm = ({
         onSuccess(result);
         setCaughtError(undefined);
       } catch (error) {
+        failureEvent?.();
         setCaughtError(error);
       }
     },
   });
 
 
-  const handleSubmit = useCallback(() => form.handleSubmit(), [form]);
+  const handleSubmit = useCallback(async () => {
+    if (form.state.isSubmitting || (keystrokeSubmitButton && editorIsBlank)) return;
+    await form.handleSubmit();
+  }, [form, keystrokeSubmitButton, editorIsBlank]);
   const formRef = useFormSubmitOnCmdEnter(handleSubmit);
+
+  useEffect(() => {
+    if (!registerSubmit) return;
+    registerSubmit(() => void handleSubmit());
+    return () => registerSubmit(() => {});
+  }, [registerSubmit, handleSubmit]);
 
   return (
     <div>
@@ -204,11 +230,13 @@ const InnerMessagesNewForm = ({
                 addOnSuccessCallback={addOnSuccessCallback}
                 hintText={hintText}
                 commentMinimalistStyle={commentMinimalistStyle}
+                onBlankStateChange={keystrokeSubmitButton ? setEditorIsBlank : undefined}
                 fieldName="contents"
                 collectionName="Messages"
                 commentEditor={true}
                 commentStyles={true}
                 hideControls={true}
+                fitToContent={fitToContent}
                 getLocalStorageId={() => ({id: conversationId, verify: false})}
               />
             )}
@@ -218,13 +246,19 @@ const InnerMessagesNewForm = ({
         <form.Subscribe selector={(s) => [s.isSubmitting]}>
           {([isSubmitting]) => (
             <div className={classNames("form-submit", { [classes.submitMinimalist]: isMinimalist })}>
-              <Button
-                type="submit"
-                id="new-message-submit"
-                className={classNames("primary-form-submit-button", formButtonClass)}
-              >
-                {isSubmitting ? <Loading /> : isMinimalist ? <ForumIcon icon="ArrowRightOutline" /> : submitLabel}
-              </Button>
+              {keystrokeSubmitButton
+                ? <ComposerSubmitButton
+                    type="submit"
+                    label={isSubmitting ? <Loading /> : submitLabel}
+                    disabled={editorIsBlank || isSubmitting}
+                  />
+                : <Button
+                    type="submit"
+                    id="new-message-submit"
+                    className={classNames("primary-form-submit-button", formButtonClass)}
+                  >
+                    {isSubmitting ? <Loading /> : isMinimalist ? <ForumIcon icon="ArrowRightOutline" /> : submitLabel}
+                  </Button>}
             </div>
           )}
         </form.Subscribe>
@@ -239,6 +273,11 @@ export const MessagesNewForm = ({
   successEvent,
   submitLabel,
   sendEmail = true,
+  keystrokeSubmitButton,
+  registerSubmit,
+  optimisticEvent,
+  failureEvent,
+  fitToContent,
   formStyle="default",
 }: {
   conversationId: string;
@@ -246,6 +285,16 @@ export const MessagesNewForm = ({
   successEvent: (newMessage: messageListFragment) => void;
   submitLabel?: string,
   sendEmail?: boolean;
+  /** Supermod sidebar style: Ctrl+Enter badge on the submit button, disabled while empty */
+  keystrokeSubmitButton?: boolean;
+  /** Hands the form's submit function to the parent so it can be triggered from outside (e.g. the supermod sidebar's Cmd+M shortcut) */
+  registerSubmit?: (fn: () => void) => void;
+  /** Called immediately before the mutation so a parent can update optimistically. */
+  optimisticEvent?: () => void;
+  /** Called if the mutation fails so the parent can roll back its optimistic update. */
+  failureEvent?: () => void;
+  /** Editor is only as tall as its text, instead of reserving a comment-sized blank area */
+  fitToContent?: boolean;
   formStyle?: FormDisplayMode;
 }) => {
   const classes = useStyles(styles);
@@ -275,6 +324,11 @@ export const MessagesNewForm = ({
         isMinimalist={isMinimalist}
         submitLabel={submitLabel}
         sendEmail={sendEmail}
+        keystrokeSubmitButton={keystrokeSubmitButton}
+        registerSubmit={registerSubmit}
+        optimisticEvent={optimisticEvent}
+        failureEvent={failureEvent}
+        fitToContent={fitToContent}
         prefilledProps={{
           conversationId,
           contents: {

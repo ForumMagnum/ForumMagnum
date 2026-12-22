@@ -1,3 +1,4 @@
+import { useForumType } from '@/components/hooks/useForumType';
 import React, {Ref, useState} from 'react';
 import classNames from 'classnames';
 import FullscreenIcon from '@/lib/vendor/@material-ui/icons/src/Fullscreen';
@@ -9,12 +10,13 @@ import { TooltipRef, TooltipSpan } from '../common/FMTooltip';
 import CommentsNewForm from "../comments/CommentsNewForm";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('NewAnswerCommentQuestionForm', (theme: ThemeType) => ({
   root: {
     borderTop: theme.palette.border.intense,
     maxWidth:650 + (32),
-    [theme.breakpoints.down('md')]: {
+    [breakpoints.down('md')]: {
       marginLeft: "auto",
       marginRight: "auto"
     }
@@ -74,6 +76,7 @@ const styles = defineStyles('NewAnswerCommentQuestionForm', (theme: ThemeType) =
 const NewAnswerCommentQuestionForm = ({post}: {
   post: PostsListWithVotes,
 }) => {
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const [selection, setSelection] = useState("answer");
   const [formFocus, setFormFocus] = useState(false);
@@ -85,7 +88,7 @@ const NewAnswerCommentQuestionForm = ({post}: {
 
   const isAnswer = selection === "answer";
 
-  return <div className={classes.root} onFocus={() => afNonMemberDisplayInitialPopup(currentUser, openDialog)}>
+  return <div className={classes.root} onFocus={() => afNonMemberDisplayInitialPopup(currentUser, openDialog, forumType)}>
     <div className={classNames(classes.whitescreen, {[classes.displayWhitescreen]: formFocus})}/>
     <div className={classes.form}>
       <div className={classes.chooseResponseType}>
