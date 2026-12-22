@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState } from 'react';
 import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
-import { SearchPageState, hasSearchPageParams, searchPageParamsKey, searchPageStateFromSearch, mergeSearchPageParams, withSearchModalOpen } from './searchPageUrl';
+import { SearchPageState, hasSearchPageParams, searchPageParamsKey, searchPageStateFromSearch, mergeSearchPageParams } from './searchPageUrl';
 
 const urlWriteDelayMs = 500;
 
@@ -57,8 +57,7 @@ export function useSearchPageState(presentation: 'page' | 'modal'): {state: Sear
 
   const writeUrl = useDebouncedCallback<SearchPageState>((written) => {
     if (pathname !== openedPathname) return;
-    const merged = mergeSearchPageParams(window.location.search, written, presentation);
-    const params = presentation === 'modal' ? withSearchModalOpen(merged, true) : merged;
+    const params = mergeSearchPageParams(window.location.search, written, presentation);
     const search = params ? `?${params}` : "";
     if (search === window.location.search) return;
     dispatch({t: "Written", params: searchPageParamsKey(search, presentation)});
