@@ -66,6 +66,7 @@ export function mergeSearchPageParams(search: string, state: SearchPageState, pr
     if (!(key in written)) params.delete(key);
   }
   for (const [key, value] of Object.entries(written)) params.set(key, value);
+  if (presentation === "modal") params.set(searchModalOpenParam, "1");
   return params.toString();
 }
 
