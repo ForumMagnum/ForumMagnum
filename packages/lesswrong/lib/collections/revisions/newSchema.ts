@@ -31,6 +31,11 @@ const htmlToTextPlaintextDescription = compileHtmlToText({
   ]
 });
 
+export function plaintextDescriptionFromHTML(html: string | null): string {
+  if (!html) return "";
+  const truncatedHtml = truncate(html, PLAINTEXT_HTML_TRUNCATION_LENGTH);
+  return htmlToTextPlaintextDescription(truncatedHtml).substring(0, PLAINTEXT_DESCRIPTION_LENGTH);
+}
 
 const schema = {
   _id: DEFAULT_ID_FIELD,
@@ -341,11 +346,7 @@ const schema = {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
-      resolver: ({ html }) => {
-        if (!html) return "";
-        const truncatedHtml = truncate(html, PLAINTEXT_HTML_TRUNCATION_LENGTH);
-        return htmlToTextPlaintextDescription(truncatedHtml).substring(0, PLAINTEXT_DESCRIPTION_LENGTH);
-      },
+      resolver: ({ html }) => plaintextDescriptionFromHTML(html),
     },
   },
   plaintextMainText: {

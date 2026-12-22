@@ -87,6 +87,7 @@ type ResearchSandboxSessionsViewName = never
 type ReviewVotesViewName = "reviewVotesAdminDashboard"|"reviewVotesForPost"|"reviewVotesForPostAndUser"|"reviewVotesFromUser";
 type ReviewWinnerArtsViewName = "allForYear"|"postArt";
 type ReviewWinnersViewName = "bestOfLessWrongAnnouncement"|"reviewWinnerSingle";
+type RevisionHtmlHeadsViewName = never
 type RevisionOriginalContentsViewName = never
 type RevisionsViewName = "revisionByVersionNumber"|"revisionsByUser"|"revisionsOnDocument";
 type SandboxBaselineSnapshotsViewName = never
@@ -201,6 +202,7 @@ interface ViewTermsByCollectionName {
   ReviewVotes: ReviewVotesViewTerms
   ReviewWinnerArts: ReviewWinnerArtsViewTerms
   ReviewWinners: ReviewWinnersViewTerms
+  RevisionHtmlHeads: ViewTermsBase
   RevisionOriginalContents: ViewTermsBase
   Revisions: RevisionsViewTerms
   SandboxBaselineSnapshots: ViewTermsBase

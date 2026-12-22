@@ -5721,6 +5721,7 @@ type Post = {
   commentsLockedToAccountsCreatedAfter?: Maybe<Scalars['Date']['output']>;
   contactInfo?: Maybe<Scalars['String']['output']>;
   contents?: Maybe<Revision>;
+  contentsExcerpt?: Maybe<RevisionExcerpt>;
   contents_latest?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['Date']['output']>;
   curatedDate?: Maybe<Scalars['Date']['output']>;
@@ -5925,6 +5926,11 @@ type Post = {
 
 
 type PostcontentsArgs = {
+  version?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type PostcontentsExcerptArgs = {
   version?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -9950,6 +9956,16 @@ type RevisionplaintextMainTextArgs = {
   maxLength?: InputMaybe<Scalars['Int']['input']>;
 };
 
+type RevisionExcerpt = {
+  __typename?: 'RevisionExcerpt';
+  _id: Scalars['String']['output'];
+  editedAt: Scalars['Date']['output'];
+  htmlHighlight: Scalars['String']['output'];
+  plaintextDescription: Scalars['String']['output'];
+  version: Scalars['String']['output'];
+  wordCount: Scalars['Float']['output'];
+};
+
 type RevisionOriginalContent = {
   __typename?: 'RevisionOriginalContent';
   _id: Scalars['String']['output'];
@@ -13573,10 +13589,10 @@ type UserProfilePost_Post_user_User = { __typename?: 'User', _id: string, displa
 
 type UserProfilePost_Post_coauthors_User = { __typename?: 'User', _id: string, displayName: string };
 
-type UserProfilePost_Post_contents_Revision = { __typename?: 'Revision', plaintextDescription: string };
+type UserProfilePost_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, plaintextDescription: string };
 
 type UserProfilePost = (
-  { __typename?: 'Post', baseScore: number, postedAt: string, hideAuthor: boolean, user: UserProfilePost_Post_user_User | null, coauthors: Array<UserProfilePost_Post_coauthors_User> | null, contents: UserProfilePost_Post_contents_Revision | null }
+  { __typename?: 'Post', baseScore: number, postedAt: string, hideAuthor: boolean, user: UserProfilePost_Post_user_User | null, coauthors: Array<UserProfilePost_Post_coauthors_User> | null, contentsExcerpt: UserProfilePost_Post_contentsExcerpt_RevisionExcerpt | null }
   & PostsMinimumInfo
 );
 
@@ -13677,10 +13693,10 @@ type ProfileTopPostsQueryQuery = ProfileTopPostsQueryQuery_Query;
 
 type ProfileTopPost_Post_socialPreviewData_SocialPreviewType = { __typename?: 'SocialPreviewType', imageUrl: string };
 
-type ProfileTopPost_Post_contents_Revision = { __typename?: 'Revision', plaintextDescription: string };
+type ProfileTopPost_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, plaintextDescription: string };
 
 type ProfileTopPost = (
-  { __typename?: 'Post', baseScore: number, postedAt: string, socialPreviewData: ProfileTopPost_Post_socialPreviewData_SocialPreviewType, contents: ProfileTopPost_Post_contents_Revision | null }
+  { __typename?: 'Post', baseScore: number, postedAt: string, socialPreviewData: ProfileTopPost_Post_socialPreviewData_SocialPreviewType, contentsExcerpt: ProfileTopPost_Post_contentsExcerpt_RevisionExcerpt | null }
   & PostsMinimumInfo
 );
 
@@ -24680,9 +24696,9 @@ type karmaChangesCheckedKarmaChangeNotifierMutationVariables = Exact<{
 
 type karmaChangesCheckedKarmaChangeNotifierMutation = karmaChangesCheckedKarmaChangeNotifierMutation_Mutation;
 
-type KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post_contents_Revision = { __typename?: 'Revision', _id: string, htmlHighlight: string };
+type KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, htmlHighlight: string };
 
-type KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post = { __typename?: 'Post', _id: string, contents: KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post_contents_Revision | null };
+type KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post = { __typename?: 'Post', _id: string, contentsExcerpt: KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post_contentsExcerpt_RevisionExcerpt | null };
 
 type KarmaChangePostBodiesQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<KarmaChangePostBodiesQuery_posts_MultiPostOutput_results_Post> };
 
@@ -25710,7 +25726,7 @@ type PostsListWithVotesAndSequence = (
   & PostsListWithVotes
 );
 
-type UltraFeedPostFragment_Post_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null, htmlHighlight: string, wordCount: number, plaintextDescription: string, version: string };
+type UltraFeedPostFragment_Post_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null, wordCount: number };
 
 type UltraFeedPostFragment = (
   { __typename?: 'Post', autoFrontpage: string | null, votingSystem: string | null, contents: UltraFeedPostFragment_Post_contents_Revision | null }
@@ -25775,15 +25791,15 @@ type PostsListBase = (
   & PostsAuthors
 );
 
-type PostsList_Post_contents_Revision = (
-  { __typename?: 'Revision' }
-  & RevisionPreview
+type PostsList_Post_contentsExcerpt_RevisionExcerpt = (
+  { __typename?: 'RevisionExcerpt' }
+  & RevisionExcerptDisplay
 );
 
 type PostsList_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
 
 type PostsList = (
-  { __typename?: 'Post', deletedDraft: boolean, isBookmarked: boolean, bannedUserIds: Array<string> | null, contents: PostsList_Post_contents_Revision | null, fmCrosspost: PostsList_Post_fmCrosspost_CrosspostOutput | null }
+  { __typename?: 'Post', deletedDraft: boolean, isBookmarked: boolean, bannedUserIds: Array<string> | null, contentsExcerpt: PostsList_Post_contentsExcerpt_RevisionExcerpt | null, fmCrosspost: PostsList_Post_fmCrosspost_CrosspostOutput | null }
   & PostsListBase
 );
 
@@ -25877,9 +25893,9 @@ type PostsExpandedHighlight_Post_contents_Revision = { __typename?: 'Revision', 
 
 type PostsExpandedHighlight = { __typename?: 'Post', _id: string, contents: PostsExpandedHighlight_Post_contents_Revision | null };
 
-type PostsPlaintextDescription_Post_contents_Revision = { __typename?: 'Revision', _id: string, plaintextDescription: string };
+type PostsPlaintextDescription_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, plaintextDescription: string };
 
-type PostsPlaintextDescription = { __typename?: 'Post', _id: string, contents: PostsPlaintextDescription_Post_contents_Revision | null };
+type PostsPlaintextDescription = { __typename?: 'Post', _id: string, contentsExcerpt: PostsPlaintextDescription_Post_contentsExcerpt_RevisionExcerpt | null };
 
 type PostsRevision_Post_contents_Revision = (
   { __typename?: 'Revision' }
@@ -25914,9 +25930,9 @@ type PostsWithNavigationBase = (
   & PostNarrationRecording
 );
 
-type PostsWithNavigationAndRevision_Post_contents_Revision = (
-  { __typename?: 'Revision' }
-  & RevisionPreview
+type PostsWithNavigationAndRevision_Post_contentsExcerpt_RevisionExcerpt = (
+  { __typename?: 'RevisionExcerpt', editedAt: string }
+  & RevisionExcerptDisplay
 );
 
 type PostsWithNavigationAndRevision_Post_pageContent_PostPageContent = { __typename?: 'PostPageContent', html: string, sections: any };
@@ -25932,19 +25948,19 @@ type PostsWithNavigationAndRevision_Post_customHighlight_Revision = (
 );
 
 type PostsWithNavigationAndRevision = (
-  { __typename?: 'Post', contents: PostsWithNavigationAndRevision_Post_contents_Revision | null, pageContent: PostsWithNavigationAndRevision_Post_pageContent_PostPageContent | null, revisions: Array<PostsWithNavigationAndRevision_Post_revisions_Revision> | null, customHighlight: PostsWithNavigationAndRevision_Post_customHighlight_Revision | null }
+  { __typename?: 'Post', contentsExcerpt: PostsWithNavigationAndRevision_Post_contentsExcerpt_RevisionExcerpt | null, pageContent: PostsWithNavigationAndRevision_Post_pageContent_PostPageContent | null, revisions: Array<PostsWithNavigationAndRevision_Post_revisions_Revision> | null, customHighlight: PostsWithNavigationAndRevision_Post_customHighlight_Revision | null }
   & PostsWithNavigationBase
 );
 
-type PostsWithNavigation_Post_contents_Revision = (
-  { __typename?: 'Revision' }
-  & RevisionPreview
+type PostsWithNavigation_Post_contentsExcerpt_RevisionExcerpt = (
+  { __typename?: 'RevisionExcerpt' }
+  & RevisionExcerptDisplay
 );
 
 type PostsWithNavigation_Post_pageContent_PostPageContent = { __typename?: 'PostPageContent', html: string, sections: any, commentsByBlock: any | null, highKarmaCommentsByBlock: any | null };
 
 type PostsWithNavigation = (
-  { __typename?: 'Post', myEditorAccess: string, contents: PostsWithNavigation_Post_contents_Revision | null, pageContent: PostsWithNavigation_Post_pageContent_PostPageContent | null }
+  { __typename?: 'Post', myEditorAccess: string, contentsExcerpt: PostsWithNavigation_Post_contentsExcerpt_RevisionExcerpt | null, pageContent: PostsWithNavigation_Post_pageContent_PostPageContent | null }
   & PostsWithNavigationBase
 );
 
@@ -26030,8 +26046,13 @@ type PostsEditMutationFragment_Post_contents_Revision = (
   & RevisionEdit
 );
 
+type PostsEditMutationFragment_Post_contentsExcerpt_RevisionExcerpt = (
+  { __typename?: 'RevisionExcerpt' }
+  & RevisionExcerptDisplay
+);
+
 type PostsEditMutationFragment = (
-  { __typename?: 'Post', contents: PostsEditMutationFragment_Post_contents_Revision | null }
+  { __typename?: 'Post', contents: PostsEditMutationFragment_Post_contents_Revision | null, contentsExcerpt: PostsEditMutationFragment_Post_contentsExcerpt_RevisionExcerpt | null }
   & PostsEdit
 );
 
@@ -26071,7 +26092,12 @@ type UsersBannedFromPostsModerationLog = { __typename?: 'Post', title: string, s
 
 type SunshinePostsList_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
 
-type SunshinePostsList_Post_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null, htmlHighlight: string, wordCount: number, version: string };
+type SunshinePostsList_Post_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
+
+type SunshinePostsList_Post_contentsExcerpt_RevisionExcerpt = (
+  { __typename?: 'RevisionExcerpt' }
+  & RevisionExcerptDisplay
+);
 
 type SunshinePostsList_Post_automatedContentEvaluations_AutomatedContentEvaluation = (
   { __typename?: 'AutomatedContentEvaluation' }
@@ -26105,7 +26131,7 @@ type SunshinePostsList_Post_tagRels_TagRel = (
 );
 
 type SunshinePostsList = (
-  { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, rejectedReason: string | null, autoFrontpage: string | null, fmCrosspost: SunshinePostsList_Post_fmCrosspost_CrosspostOutput | null, contents: SunshinePostsList_Post_contents_Revision | null, automatedContentEvaluations: SunshinePostsList_Post_automatedContentEvaluations_AutomatedContentEvaluation | null, moderationGuidelines: SunshinePostsList_Post_moderationGuidelines_Revision | null, user: SunshinePostsList_Post_user_User | null, frontpageClassification: SunshinePostsList_Post_frontpageClassification_FrontpageClassification | null, tagRels: Array<SunshinePostsList_Post_tagRels_TagRel> }
+  { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, rejectedReason: string | null, autoFrontpage: string | null, fmCrosspost: SunshinePostsList_Post_fmCrosspost_CrosspostOutput | null, contents: SunshinePostsList_Post_contents_Revision | null, contentsExcerpt: SunshinePostsList_Post_contentsExcerpt_RevisionExcerpt | null, automatedContentEvaluations: SunshinePostsList_Post_automatedContentEvaluations_AutomatedContentEvaluation | null, moderationGuidelines: SunshinePostsList_Post_moderationGuidelines_Revision | null, user: SunshinePostsList_Post_user_User | null, frontpageClassification: SunshinePostsList_Post_frontpageClassification_FrontpageClassification | null, tagRels: Array<SunshinePostsList_Post_tagRels_TagRel> }
   & PostsListBase
 );
 
@@ -26159,9 +26185,9 @@ type AiDigestEmailPost_Post_coauthors_User = { __typename?: 'User', _id: string,
 
 type AiDigestEmailPost_Post_socialPreviewData_SocialPreviewType = { __typename?: 'SocialPreviewType', imageUrl: string };
 
-type AiDigestEmailPost_Post_contents_Revision = { __typename?: 'Revision', plaintextDescription: string, wordCount: number };
+type AiDigestEmailPost_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, plaintextDescription: string, wordCount: number };
 
-type AiDigestEmailPost = { __typename?: 'Post', _id: string, slug: string, title: string, postedAt: string, user: AiDigestEmailPost_Post_user_User | null, coauthors: Array<AiDigestEmailPost_Post_coauthors_User> | null, socialPreviewData: AiDigestEmailPost_Post_socialPreviewData_SocialPreviewType, contents: AiDigestEmailPost_Post_contents_Revision | null };
+type AiDigestEmailPost = { __typename?: 'Post', _id: string, slug: string, title: string, postedAt: string, user: AiDigestEmailPost_Post_user_User | null, coauthors: Array<AiDigestEmailPost_Post_coauthors_User> | null, socialPreviewData: AiDigestEmailPost_Post_socialPreviewData_SocialPreviewType, contentsExcerpt: AiDigestEmailPost_Post_contentsExcerpt_RevisionExcerpt | null };
 
 type RejectionAppealsUserInfo = { __typename?: 'RejectionAppeal', _id: string, createdAt: string, postId: string | null, commentId: string | null, conversationId: string | null, status: RejectionAppealStatus | null };
 
@@ -26252,12 +26278,9 @@ type ReviewWinnerAnnouncement_ReviewWinner_post_Post = { __typename?: 'Post', _i
 
 type ReviewWinnerAnnouncement = { __typename?: 'ReviewWinner', _id: string, category: string, curatedOrder: number | null, reviewYear: number, reviewRanking: number, competitorCount: number | null, postId: string, post: ReviewWinnerAnnouncement_ReviewWinner_post_Post | null };
 
-type RevisionPreview = { __typename?: 'Revision', _id: string, version: string, wordCount: number, htmlHighlight: string, plaintextDescription: string };
+type RevisionExcerptDisplay = { __typename?: 'RevisionExcerpt', _id: string, version: string, wordCount: number, htmlHighlight: string, plaintextDescription: string };
 
-type RevisionDisplay = (
-  { __typename?: 'Revision', html: string | null }
-  & RevisionPreview
-);
+type RevisionDisplay = { __typename?: 'Revision', _id: string, version: string, html: string | null, wordCount: number, htmlHighlight: string, plaintextDescription: string };
 
 type RevisionHTML = { __typename?: 'Revision', _id: string, html: string | null };
 
@@ -27406,13 +27429,13 @@ type PostMetadataQuery_post_SinglePostOutput_result_Post_socialPreviewData_Socia
 
 type PostMetadataQuery_post_SinglePostOutput_result_Post_customHighlight_Revision = { __typename?: 'Revision', plaintextDescription: string };
 
-type PostMetadataQuery_post_SinglePostOutput_result_Post_contents_Revision = { __typename?: 'Revision', plaintextDescription: string };
+type PostMetadataQuery_post_SinglePostOutput_result_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, plaintextDescription: string };
 
 type PostMetadataQuery_post_SinglePostOutput_result_Post_user_User = { __typename?: 'User', _id: string, displayName: string };
 
 type PostMetadataQuery_post_SinglePostOutput_result_Post_coauthors_User = { __typename?: 'User', _id: string, displayName: string };
 
-type PostMetadataQuery_post_SinglePostOutput_result_Post = { __typename?: 'Post', _id: string, title: string, slug: string, isEvent: boolean, groupId: string | null, canonicalSource: string | null, coauthorUserIds: Array<string>, shortform: boolean, noIndex: boolean, rejected: boolean, baseScore: number, createdAt: string | null, socialPreviewData: PostMetadataQuery_post_SinglePostOutput_result_Post_socialPreviewData_SocialPreviewType, customHighlight: PostMetadataQuery_post_SinglePostOutput_result_Post_customHighlight_Revision | null, contents: PostMetadataQuery_post_SinglePostOutput_result_Post_contents_Revision | null, user: PostMetadataQuery_post_SinglePostOutput_result_Post_user_User | null, coauthors: Array<PostMetadataQuery_post_SinglePostOutput_result_Post_coauthors_User> | null };
+type PostMetadataQuery_post_SinglePostOutput_result_Post = { __typename?: 'Post', _id: string, title: string, slug: string, isEvent: boolean, groupId: string | null, canonicalSource: string | null, coauthorUserIds: Array<string>, shortform: boolean, noIndex: boolean, rejected: boolean, baseScore: number, createdAt: string | null, socialPreviewData: PostMetadataQuery_post_SinglePostOutput_result_Post_socialPreviewData_SocialPreviewType, customHighlight: PostMetadataQuery_post_SinglePostOutput_result_Post_customHighlight_Revision | null, contentsExcerpt: PostMetadataQuery_post_SinglePostOutput_result_Post_contentsExcerpt_RevisionExcerpt | null, user: PostMetadataQuery_post_SinglePostOutput_result_Post_user_User | null, coauthors: Array<PostMetadataQuery_post_SinglePostOutput_result_Post_coauthors_User> | null };
 
 type PostMetadataQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostMetadataQuery_post_SinglePostOutput_result_Post | null };
 

@@ -76,7 +76,7 @@ export function itemKey(item: AiDigestItem): string {
 }
 
 export function postReadMoreLabel(post: AiDigestEmailPost, displayedExcerpt: string): string {
-  const wordCount = post.contents?.wordCount;
+  const wordCount = post.contentsExcerpt?.wordCount;
   if (!wordCount) {
     return "Read more";
   }

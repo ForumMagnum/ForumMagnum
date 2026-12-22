@@ -317,7 +317,11 @@ const reviewVoteCheckAccess: CheckAccessFunction<'ReviewVotes'> = async (current
 // and the revision itself differ (e.g. because an admin has made the edit, or a coauthor), then
 // we will hide those revisions unless they are marked as post-1.0.0 releases. This is not ideal, but
 // seems acceptable
-const revisionCheckAccess: CheckAccessFunction<'Revisions'> = async (currentUser, revision, context): Promise<boolean> => {
+export const userCanReadRevision = async (
+  currentUser: DbUser | null,
+  revision: Pick<DbRevision, "userId" | "collectionName" | "documentId" | "version" | "draft"> | null,
+  context: ResolverContext,
+): Promise<boolean> => {
   if (!revision) return false
   if ((currentUser && currentUser._id) === revision.userId) return true
   if (userCanDo(currentUser, 'posts.view.all')) return true
@@ -391,6 +395,8 @@ const revisionCheckAccess: CheckAccessFunction<'Revisions'> = async (currentUser
   
   return true;
 }
+
+const revisionCheckAccess: CheckAccessFunction<'Revisions'> = userCanReadRevision;
 
 const sequenceCheckAccess: CheckAccessFunction<'Sequences'> = async (currentUser, document, context): Promise<boolean> => {
   if (!document || document.isDeleted) {
@@ -565,6 +571,7 @@ const accessFilters = {
   ReviewVotes: reviewVoteCheckAccess,
   ReviewWinnerArts: allowAccess,
   ReviewWinners: allowAccess,
+  RevisionHtmlHeads: denyAll,
   RevisionOriginalContents: allowAccess,
   Revisions: revisionCheckAccess,
   RSSFeeds: allowAccess,

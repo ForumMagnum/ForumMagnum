@@ -146,7 +146,7 @@ const scoringParamFields: ScoringParamField[] = [
   {
     name: "readPostsCap",
     label: "Read posts cap",
-    description: "Maximum fraction of each Recent page that can be read posts. Set to 0 for unread only or 1 for no cap.",
+    description: "Maximum fraction of read posts per page of Recent. On Enriched, this applies only to the posts drawn from Recent. Set to 0 for unread only or 1 for no cap.",
     step: 0.05,
   },
   {
@@ -211,21 +211,18 @@ const scoringParamFields: ScoringParamField[] = [
   },
 ];
 
-const defaultDrafts: ScoringParamDrafts = mapValues(frontpageScoringParamSpecs, spec => String(spec.defaultValue));
+const baseDrafts: ScoringParamDrafts = mapValues(frontpageScoringParamSpecs, spec => String(spec.defaultValue));
 
-const getDraftValue = (name: ScoringParamName, draft: string): number =>
-  draft === "" ? frontpageScoringParamSpecs[name].defaultValue : Number(draft);
-
-const isDraftOverridden = (name: ScoringParamName, draft: string): boolean =>
-  getDraftValue(name, draft) !== frontpageScoringParamSpecs[name].defaultValue;
+const isDraftOverridden = (draft: string, defaultDraft: string): boolean =>
+  draft !== "" && Number(draft) !== Number(defaultDraft);
 
 const isDraftValid = (name: ScoringParamName, draft: string): boolean =>
-  isValidFrontpageScoringOverride(name, getDraftValue(name, draft));
+  draft === "" || isValidFrontpageScoringOverride(name, Number(draft));
 
-const getParamOverrides = (drafts: ScoringParamDrafts): Partial<FrontpageScoringParams> => Object.fromEntries(
+const getParamOverrides = (drafts: ScoringParamDrafts, defaults: ScoringParamDrafts): Partial<FrontpageScoringParams> => Object.fromEntries(
   scoringParamFields
-    .filter(({ name }) => isDraftOverridden(name, drafts[name]))
-    .map(({ name }) => [name, getDraftValue(name, drafts[name])])
+    .filter(({ name }) => isDraftOverridden(drafts[name], defaults[name]))
+    .map(({ name }) => [name, Number(drafts[name])])
 );
 
 const getRangeError = ({ name, label }: ScoringParamField): string => {
@@ -233,9 +230,10 @@ const getRangeError = ({ name, label }: ScoringParamField): string => {
   return `${label} must be ${integer ? "a whole number " : ""}between ${min} and ${max}.`;
 };
 
-const ScoringParamInput = ({ field, draft, onChange }: {
+const ScoringParamInput = ({ field, draft, defaultDraft, onChange }: {
   field: ScoringParamField,
   draft: string,
+  defaultDraft: string,
   onChange: (draft: string) => void,
 }) => {
   const classes = useStyles(styles);
@@ -250,18 +248,19 @@ const ScoringParamInput = ({ field, draft, onChange }: {
       type="number"
       disabled={disabled}
       className={classNames(classes.fieldInput, {
-        [classes.fieldInputOverridden]: isDraftOverridden(name, draft),
+        [classes.fieldInputOverridden]: isDraftOverridden(draft, defaultDraft),
         [classes.fieldInputInvalid]: !isDraftValid(name, draft),
       })}
       value={draft}
-      placeholder={defaultDrafts[name]}
+      placeholder={defaultDraft}
       step={step}
       onChange={ev => onChange(ev.target.value)}
     />
   </label>;
 };
 
-const ScoringParamsForm = ({ drafts, onDraftsChange }: {
+const ScoringParamsForm = ({ defaultDrafts, drafts, onDraftsChange }: {
+  defaultDrafts: ScoringParamDrafts,
   drafts: ScoringParamDrafts,
   onDraftsChange: (drafts: ScoringParamDrafts) => void,
 }) => {
@@ -284,6 +283,7 @@ const ScoringParamsForm = ({ drafts, onDraftsChange }: {
         key={field.name}
         field={field}
         draft={drafts[field.name]}
+        defaultDraft={defaultDrafts[field.name]}
         onChange={draft => onDraftsChange({ ...drafts, [field.name]: draft })}
       />)}
     </div>
@@ -293,11 +293,13 @@ const ScoringParamsForm = ({ drafts, onDraftsChange }: {
   </div>;
 };
 
-const PostsListDebugSettings = ({ options, onChange }: {
+const PostsListDebugSettings = ({ defaults, options, onChange }: {
+  defaults: Partial<FrontpageScoringParams> | undefined,
   options: PostsListDebugOptions,
   onChange: (options: PostsListDebugOptions) => void,
 }) => {
   const classes = useStyles(styles);
+  const defaultDrafts = { ...baseDrafts, ...mapValues(defaults, String) };
   const [drafts, setDrafts] = useState<ScoringParamDrafts>(() => ({ ...defaultDrafts, ...mapValues(options.paramOverrides, String) }));
   const applyParamOverrides = useDebouncedCallback(
     (paramOverrides: Partial<FrontpageScoringParams>) => onChange({ ...options, paramOverrides }),
@@ -312,7 +314,7 @@ const PostsListDebugSettings = ({ options, onChange }: {
   const updateDrafts = (newDrafts: ScoringParamDrafts) => {
     setDrafts(newDrafts);
     if (scoringParamFields.every(({ name }) => isDraftValid(name, newDrafts[name]))) {
-      applyParamOverrides(getParamOverrides(newDrafts));
+      applyParamOverrides(getParamOverrides(newDrafts, defaultDrafts));
     }
   };
 
@@ -349,7 +351,7 @@ const PostsListDebugSettings = ({ options, onChange }: {
         />)}
       </div>
     </div>
-    <ScoringParamsForm drafts={drafts} onDraftsChange={updateDrafts} />
+    <ScoringParamsForm defaultDrafts={defaultDrafts} drafts={drafts} onDraftsChange={updateDrafts} />
   </div>;
 };
 

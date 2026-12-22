@@ -29,7 +29,7 @@ const LocalEventMarker = ({ event, handleMarkerClick, handleInfoWindowClose, inf
   const classes = useStyles(styles);
   if (!location?.geometry?.location?.lat || !location?.geometry?.location?.lng) return null
   const { geometry: {location: {lat, lng}}} = location
-  const { htmlHighlight = "" } = event.contents || {}
+  const { htmlHighlight = "" } = event.contentsExcerpt || {}
   const htmlBody = {__html: htmlHighlight};
 
   const eventIcon = <ArrowSVG className={classes.icon}/>;

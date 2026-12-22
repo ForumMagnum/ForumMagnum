@@ -35,7 +35,7 @@ export const highlightFromHTML = (html: string | null): string => {
   });
 };
 
-const getTruncatedLength = (truncateLength: number) => Math.floor(truncateLength - (truncateLength/4)) || truncateLength;
+export const getTruncatedLength = (truncateLength: number) => Math.floor(truncateLength - (truncateLength/4)) || truncateLength;
 
 export const truncate = (
   html: string|null|undefined,

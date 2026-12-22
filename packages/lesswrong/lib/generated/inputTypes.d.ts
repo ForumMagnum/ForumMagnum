@@ -4140,6 +4140,7 @@ interface Post {
   legacyData: any;
   contents: Revision | null;
   contents_latest: string | null;
+  contentsExcerpt: RevisionExcerpt | null;
   revisions: Array<Revision> | null;
   version: string | null;
   pingbacks: any;
@@ -6513,6 +6514,15 @@ interface Revision {
   afBaseScore: number | null;
   afExtendedScore: any;
   afVoteCount: number | null;
+}
+
+interface RevisionExcerpt {
+  _id: string;
+  version: string;
+  editedAt: Date;
+  wordCount: number;
+  htmlHighlight: string;
+  plaintextDescription: string;
 }
 
 interface SingleRevisionInput {
@@ -10334,6 +10344,7 @@ interface GraphQLTypeMap {
   MultiReviewWinnerOutput: MultiReviewWinnerOutput;
   RevisionOriginalContent: RevisionOriginalContent;
   Revision: Revision;
+  RevisionExcerpt: RevisionExcerpt;
   SingleRevisionInput: SingleRevisionInput;
   SingleRevisionOutput: SingleRevisionOutput;
   RevisionsRevisionsByUserInput: RevisionsRevisionsByUserInput;
@@ -10757,6 +10768,7 @@ interface CreateInputsByCollectionName {
   ReviewVotes: never;
   ReviewWinnerArts: never;
   ReviewWinners: never;
+  RevisionHtmlHeads: never;
   RevisionOriginalContents: never;
   Revisions: never;
   SandboxBaselineSnapshots: never;
@@ -10870,6 +10882,7 @@ interface UpdateInputsByCollectionName {
   ReviewVotes: never;
   ReviewWinnerArts: never;
   ReviewWinners: never;
+  RevisionHtmlHeads: never;
   RevisionOriginalContents: never;
   SandboxBaselineSnapshots: never;
   Sessions: never;
