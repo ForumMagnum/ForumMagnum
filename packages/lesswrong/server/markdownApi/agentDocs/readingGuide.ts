@@ -66,6 +66,10 @@ Send a POST request with a JSON body to ${urlPrefix}/graphql:
     {"query": "{ GetUserBySlug(slug: \\"johnswentworth\\") { _id displayName } }"}
     EOF
 
+If you can only send GET requests, put the URL-encoded query in the URL:
+
+    ${urlPrefix}/graphql?query=%7BGetUserBySlug(slug%3A%22johnswentworth%22)%7B_id%7D%7D
+
 The schema can be introspected. These queries cover most needs. Filters take
 IDs, so look up a user's or wikitag's ID first.
 

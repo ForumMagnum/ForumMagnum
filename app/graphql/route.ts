@@ -2,7 +2,7 @@ import { getExecutableSchema } from '../../packages/lesswrong/server/vulcan-lib/
 import { startServerAndCreateNextHandler } from '@as-integrations/next';
 import { ApolloServer, ApolloServerPlugin, GraphQLRequestContext, GraphQLRequestListener } from '@apollo/server';
 import { configureSentryScope, getContextFromReqAndRes } from '../../packages/lesswrong/server/vulcan-lib/apollo-server/context';
-import type { NextRequest } from 'next/server';
+import { NextRequest } from 'next/server';
 import { asyncLocalStorage, closePerfMetric, closeRequestPerfMetric, openPerfMetric, setAsyncStoreValue } from '@/server/perfMetrics';
 import { captureException, getSentry, withIsolationScope } from '@/lib/sentryWrapper';
 import { getClientIP } from '@/server/utils/getClientIP';
@@ -195,8 +195,22 @@ async function sharedHandler(request: NextRequest) {
   });
 }
 
+/**
+ * Apollo answers any GET request that accepts HTML with its landing page, even
+ * if there's a query in the URL. AI agents' fetch tools can often only send GET
+ * requests, and accept HTML, so for those ask for JSON.
+ */
+function preferJsonIfQuery(request: NextRequest): NextRequest {
+  if (!request.nextUrl.searchParams.has("query")) {
+    return request;
+  }
+  const headers = new Headers(request.headers);
+  headers.set("accept", "application/json");
+  return new NextRequest(request.url, { headers });
+}
+
 export function GET(request: NextRequest) {
-  return withIsolationScope(() => sharedHandler(request));
+  return withIsolationScope(() => sharedHandler(preferJsonIfQuery(request)));
 }
 
 export async function POST(request: NextRequest) {
