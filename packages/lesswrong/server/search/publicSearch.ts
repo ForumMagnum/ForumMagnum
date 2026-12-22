@@ -1,5 +1,6 @@
 import { GraphQLError } from "graphql";
 import keyBy from "lodash/keyBy";
+import uniq from "lodash/uniq";
 import { loadByIds } from "@/lib/loaders";
 import { maxSearchFilterIds, type SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
@@ -13,10 +14,9 @@ export const searchResultTypes = new TupleSet(["post", "comment", "tag", "user",
 export type SearchResultType = UnionOf<typeof searchResultTypes>;
 
 const maxQueryLength = 1000;
-// Elasticsearch refuses to page past this many results
-const maxSearchDepth = 10_000;
+const maxElasticsearchDepth = 10_000;
 
-const indexNames: Record<SearchResultType, string> = {
+export const searchIndexNames: Record<SearchResultType, string> = {
   post: "posts",
   comment: "comments",
   tag: "tags",
@@ -32,12 +32,12 @@ export interface PublicSearchFilters {
   before?: Date | null;
 }
 
-export interface ResolvedSearchFilters {
+interface ResolvedSearchFilters {
   types: SearchResultType[];
   params: SearchFilterParams;
 }
 
-export interface PublicSearchPage {
+interface PublicSearchPage {
   query: string;
   limit: number;
   offset: number;
@@ -54,7 +54,7 @@ export interface PublicSearchResult {
   hit: SearchDocument;
 }
 
-export interface PublicSearchResults {
+interface PublicSearchResults {
   results: PublicSearchResult[];
   totalCount: number;
 }
@@ -88,21 +88,20 @@ async function getTagId(slug: string, { Tags }: ResolverContext): Promise<string
   return tag._id;
 }
 
-/**
- * Wikitags have no author and sequences have no tags, so those filters could
- * only ever return nothing for them.
- */
 function getSearchableTypes({ types, authorSlugs, tagSlugs }: PublicSearchFilters): SearchResultType[] {
-  const unsupported: { type: SearchResultType, filter: string }[] = [
-    ...(authorSlugs?.length ? [{ type: "tag" as const, filter: "author" }] : []),
-    ...(tagSlugs?.length ? [{ type: "sequence" as const, filter: "tag" }] : []),
-  ];
-  const conflict = unsupported.find(({ type }) => types?.includes(type));
-  if (conflict) {
-    throw searchInputError(`The ${conflict.filter} filter can't be used when searching for the ${conflict.type} type.`);
+  const hasAuthorFilter = !!authorSlugs?.length;
+  const hasTagFilter = !!tagSlugs?.length;
+  if (hasAuthorFilter && types?.includes("tag")) {
+    throw searchInputError("The author filter can't be used when searching for the tag type.");
   }
-  return [...(types?.length ? new Set(types) : searchResultTypes)]
-    .filter(type => !unsupported.some(entry => entry.type === type));
+  if (hasTagFilter && types?.includes("sequence")) {
+    throw searchInputError("The tag filter can't be used when searching for the sequence type.");
+  }
+  if (types?.length) {
+    return uniq(types);
+  }
+  return [...searchResultTypes].filter(type =>
+    !(hasAuthorFilter && type === "tag") && !(hasTagFilter && type === "sequence"));
 }
 
 export async function resolveSearchFilters(filters: PublicSearchFilters, context: ResolverContext): Promise<ResolvedSearchFilters> {
@@ -150,12 +149,12 @@ export async function runPublicSearch(
   if (!trimmedQuery || trimmedQuery.length > maxQueryLength) {
     throw searchInputError(`The search text must be between 1 and ${maxQueryLength} characters.`);
   }
-  if (offset + limit > maxSearchDepth) {
-    throw searchInputError(`Only the first ${maxSearchDepth} results can be fetched. Narrow the search with filters instead.`);
+  if (offset + limit > maxElasticsearchDepth) {
+    throw searchInputError(`Only the first ${maxElasticsearchDepth} results can be fetched. Narrow the search with filters instead.`);
   }
 
   const { hits, nbHits } = await getSearchService().runUnifiedQuery({
-    indexName: types.map(type => indexNames[type]).join(","),
+    indexName: types.map(type => searchIndexNames[type]).join(","),
     params: { ...params, query: trimmedQuery, hitsPerPage: limit, highlightPreTag: "", highlightPostTag: "" },
   }, { offset });
 

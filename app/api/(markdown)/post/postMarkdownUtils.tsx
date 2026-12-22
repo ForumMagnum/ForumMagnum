@@ -15,6 +15,18 @@ function compactifyPostMarkdown(markdown: string): string {
 }
 
 const PostMarkdownQuery = `
+  fragment PostMarkdownComment on Comment {
+    _id
+    parentCommentId
+    postedAt
+    baseScore
+    voteCount
+    votingSystem
+    extendedScore
+    user { slug displayName }
+    contents { agentMarkdown plaintextMainText }
+  }
+
   query PostMarkdownApi($_id: String!, $commentsLimit: Int, $answersLimit: Int, $sequenceId: String, $webLinks: Boolean!, $includeTopComments: Boolean!) {
     post(selector: {_id: $_id}) {
       result {
@@ -57,30 +69,10 @@ const PostMarkdownQuery = `
       }
     }
     answers: comments(selector: { questionAnswers: { postId: $_id } }, limit: $answersLimit) @include(if: $includeTopComments) {
-      results {
-        _id
-        parentCommentId
-        postedAt
-        baseScore
-        voteCount
-        votingSystem
-        extendedScore
-        user { slug displayName }
-        contents { agentMarkdown plaintextMainText }
-      }
+      results { ...PostMarkdownComment }
     }
     comments(selector: { postCommentsTop: { postId: $_id } }, limit: $commentsLimit) @include(if: $includeTopComments) {
-      results {
-        _id
-        parentCommentId
-        postedAt
-        baseScore
-        voteCount
-        votingSystem
-        extendedScore
-        user { slug displayName }
-        contents { agentMarkdown plaintextMainText }
-      }
+      results { ...PostMarkdownComment }
     }
   }
 `;

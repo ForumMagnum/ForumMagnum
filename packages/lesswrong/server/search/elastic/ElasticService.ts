@@ -100,6 +100,9 @@ class ElasticService {
   }
 
   async runUnifiedQuery({indexName, params}: UnifiedSearchQuery, options: {offset?: number} = {}): Promise<SearchResult> {
+    if (options.offset !== undefined && params.page !== undefined) {
+      throw new Error("Give either a page or an offset, not both");
+    }
     const start = Date.now();
     const {query = "", hitsPerPage = 10, page = 0, highlightPreTag, highlightPostTag, ...filters} = params;
     const collectionNames = uniq(stripIndexPrefix(indexName).split(",").map(indexToCollectionName));

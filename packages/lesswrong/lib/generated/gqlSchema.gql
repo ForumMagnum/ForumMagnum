@@ -1067,7 +1067,7 @@ extend type Query {
   sequence was created: from after, up to but not including before. They can be
   YYYY-MM-DD or a full ISO 8601 time, in UTC.
   """
-  search(query: String!, types: [SearchResultType!], authorSlugs: [String!], tagSlugs: [String!], after: String, before: String, limit: Int = 10, offset: Int = 0): SearchResults!
+  search(query: String!, types: [SearchResultType!], authorSlugs: [String!], tagSlugs: [String!], after: String, before: String, limit: Int! = 10, offset: Int! = 0): SearchResults!
 }
 
 extend type Mutation {

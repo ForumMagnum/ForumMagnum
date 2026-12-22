@@ -15,11 +15,6 @@ const floatDesktopWidths = IFRAME_WIDGET_FLOAT_WIDTHS
   .map((width) => `width ${width}: ${getFloatedWidgetWidthInWideColumn(width)}px`)
   .join("; ");
 
-/**
- * Documentation for agents that are helping a user with a post draft. Kept
- * separate from the reading guide (readingGuide.ts), so an agent that only
- * wants to read the site isn't given instructions about editing.
- */
 export const draftEditingGuideMarkdown = (urlPrefix: string) => `---
 name: lesswrong-drafts
 version: 2.0.0

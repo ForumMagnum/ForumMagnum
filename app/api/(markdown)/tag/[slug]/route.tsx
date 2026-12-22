@@ -1,3 +1,5 @@
+import { maxAllowedApiSkip } from "@/lib/instanceSettings";
+import { parsePageParam } from "@/server/markdownApi/apiUtil";
 import { gql } from "@/lib/generated/gql-codegen";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { markdownClasses, markdownResponse, renderReactToMarkdown } from "@/server/markdownApi/markdownResponse";
@@ -36,9 +38,9 @@ const TAG_QUERY = gql(`
 `);
 
 const TAG_POSTS_QUERY = gql(`
-  query MarkdownTagPosts($tagId: String!, $filterSettings: JSON, $limit: Int, $offset: Int) {
+  query MarkdownTagPosts($tagId: String!, $limit: Int, $offset: Int) {
     posts(
-      selector: { tagRelevance: { tagId: $tagId, filterSettings: $filterSettings } }
+      selector: { tagRelevance: { tagId: $tagId } }
       limit: $limit
       offset: $offset
       enableTotal: true
@@ -50,14 +52,6 @@ const TAG_POSTS_QUERY = gql(`
     }
   }
 `);
-
-// The default resolvers refuse larger offsets
-const MAX_OFFSET = 2000;
-
-const parsePage = (pageParam: string | null): number => {
-  const parsed = Number.parseInt(pageParam ?? "", 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-};
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -80,14 +74,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   }
 
   const limit = getPostsListLimit(req);
-  const offset = parsePage(req.nextUrl.searchParams.get("page")) * limit;
-  if (offset > MAX_OFFSET) {
-    return new Response(`This page only lists the first ${MAX_OFFSET + limit} posts. To list more, query GraphQL by date range, as described in /api/SKILL.md.`, { status: 400 });
+  const offset = parsePageParam(req.nextUrl.searchParams.get("page")) * limit;
+  const maxOffset = maxAllowedApiSkip.get(resolverContext);
+  if (maxOffset && offset > maxOffset) {
+    return new Response(`This page only lists the first ${maxOffset + limit} posts. To list more, query GraphQL by date range, as described in /api/SKILL.md.`, { status: 400 });
   }
   const { data: postData } = await runQuery(TAG_POSTS_QUERY, {
     tagId: tag._id,
-    // The view only sorts by tag relevance. This is what excludes untagged posts.
-    filterSettings: { tags: [{ tagId: tag._id, tagName: tag.name, filterMode: "Required" }] },
     limit,
     offset,
   }, resolverContext);

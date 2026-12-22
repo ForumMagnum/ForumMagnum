@@ -42,11 +42,6 @@ const POST_QUERY = gql(`
 
 const TOP_COMMENTS_QUERY = gql(`
   query PostMarkdownCommentsTop($_id: String!, $limit: Int) {
-    answersAndReplies: comments(selector: { answersAndReplies: { postId: $_id, sortBy: "top" } }, limit: $limit) {
-      results {
-        ...CommentsMarkdownFragment
-      }
-    }
     comments(selector: { postCommentsTop: { postId: $_id } }, limit: $limit) {
       results {
         ...CommentsMarkdownFragment
@@ -57,11 +52,6 @@ const TOP_COMMENTS_QUERY = gql(`
 
 const NEW_COMMENTS_QUERY = gql(`
   query PostMarkdownCommentsNew($_id: String!, $limit: Int) {
-    answersAndReplies: comments(selector: { answersAndReplies: { postId: $_id, sortBy: "new" } }, limit: $limit) {
-      results {
-        ...CommentsMarkdownFragment
-      }
-    }
     comments(selector: { postCommentsNew: { postId: $_id } }, limit: $limit) {
       results {
         ...CommentsMarkdownFragment
@@ -72,12 +62,17 @@ const NEW_COMMENTS_QUERY = gql(`
 
 const OLD_COMMENTS_QUERY = gql(`
   query PostMarkdownCommentsOld($_id: String!, $limit: Int) {
-    answersAndReplies: comments(selector: { answersAndReplies: { postId: $_id, sortBy: "old" } }, limit: $limit) {
+    comments(selector: { postCommentsOld: { postId: $_id } }, limit: $limit) {
       results {
         ...CommentsMarkdownFragment
       }
     }
-    comments(selector: { postCommentsOld: { postId: $_id } }, limit: $limit) {
+  }
+`);
+
+const ANSWERS_AND_REPLIES_QUERY = gql(`
+  query PostMarkdownAnswersAndReplies($_id: String!, $sortBy: String, $limit: Int) {
+    comments(selector: { answersAndReplies: { postId: $_id, sortBy: $sortBy } }, limit: $limit) {
       results {
         ...CommentsMarkdownFragment
       }
@@ -109,13 +104,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ idOr
     : sort === "old"
       ? OLD_COMMENTS_QUERY
       : TOP_COMMENTS_QUERY;
-  const { data: commentsData } = await runQuery(queryBySort, {
-    _id: rawPost._id,
-    limit,
-  }, resolverContext);
-  const comments = commentsData?.comments?.results ?? [];
-  // Only question posts have these. The comment views above leave them out.
-  const answersAndReplies = commentsData?.answersAndReplies?.results ?? [];
+  const [{ data: answersData }, { data: commentsData }] = await Promise.all([
+    runQuery(ANSWERS_AND_REPLIES_QUERY, { _id: rawPost._id, sortBy: sort, limit }, resolverContext),
+    runQuery(queryBySort, { _id: rawPost._id, limit }, resolverContext),
+  ]);
+  const answersAndReplies = answersData?.comments?.results ?? [];
+  const comments = (commentsData?.comments?.results ?? []).slice(0, limit - answersAndReplies.length);
   const shownCount = answersAndReplies.length + comments.length;
   const commentCount = post.commentCount ?? shownCount;
   const isTruncated = commentCount > shownCount;

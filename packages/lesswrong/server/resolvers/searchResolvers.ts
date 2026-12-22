@@ -1,15 +1,14 @@
 import gql from "graphql-tag";
 import { parseSearchDate, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError } from "@/server/search/publicSearch";
 
-const defaultLimit = 10;
 const maxLimit = 100;
 
 interface SearchArgs extends Omit<PublicSearchFilters, "after" | "before"> {
   query: string;
   after?: string | null;
   before?: string | null;
-  limit?: number | null;
-  offset?: number | null;
+  limit: number;
+  offset: number;
 }
 
 export const searchGraphQLTypeDefs = gql`
@@ -53,19 +52,18 @@ export const searchGraphQLTypeDefs = gql`
       tagSlugs: [String!]
       after: String
       before: String
-      limit: Int = 10
-      offset: Int = 0
+      limit: Int! = 10
+      offset: Int! = 0
     ): SearchResults!
   }
 `;
 
 export const searchGraphQLQueries = {
   async search(_root: void, { query, limit, offset, after, before, ...filters }: SearchArgs, context: ResolverContext) {
-    const page = { query, limit: limit ?? defaultLimit, offset: offset ?? 0 };
-    if (page.limit < 1 || page.limit > maxLimit) {
+    if (limit < 1 || limit > maxLimit) {
       throw searchInputError(`limit must be between 1 and ${maxLimit}.`);
     }
-    if (page.offset < 0) {
+    if (offset < 0) {
       throw searchInputError("offset can't be negative.");
     }
     const resolvedFilters = await resolveSearchFilters({
@@ -73,6 +71,6 @@ export const searchGraphQLQueries = {
       after: parseSearchDate("after", after),
       before: parseSearchDate("before", before),
     }, context);
-    return await runPublicSearch(resolvedFilters, page, context);
+    return await runPublicSearch(resolvedFilters, { query, limit, offset }, context);
   },
 };

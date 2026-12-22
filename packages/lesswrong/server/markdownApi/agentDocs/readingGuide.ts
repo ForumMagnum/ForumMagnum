@@ -1,8 +1,3 @@
-/**
- * Documentation for agents that want to read or search the site. Served at
- * /api/SKILL.md, which is where robots.txt, llms.txt and the footer of every
- * Markdown page point. The API for post drafts is in draftEditingGuide.ts.
- */
 export const readingGuideMarkdown = (urlPrefix: string) => `---
 name: lesswrong
 version: 3.0.0
@@ -21,12 +16,12 @@ Terms used below:
 - Sequence: a series of posts, in order.
 - Karma: the score of a post or comment, from users' votes. Called baseScore in
   GraphQL.
-- Slug: the readable name in a URL, such as johnswentworth in
-  /users/johnswentworth.
+- Slug: the readable name in a URL, such as eliezer_yudkowsky in
+  /users/eliezer_yudkowsky.
 
 ## Search
 
-    curl "${urlPrefix}/api/search?search=interpretability&type=comments&author=johnswentworth&after=2023-01-01&before=2024-01-01"
+    curl "${urlPrefix}/api/search?search=corrigibility&type=comments&author=eliezer_yudkowsky&after=2022-01-01&before=2023-01-01"
 
 Keyword search, with the best matches first. Only \`search\` is required.
 
@@ -46,21 +41,21 @@ with ?query=.
 
 Get the IDs of a user and a wikitag from their slugs:
 
-    { GetUserBySlug(slug: "johnswentworth") { _id }
+    { GetUserBySlug(slug: "eliezer_yudkowsky") { _id }
       tags(selector: { tagBySlug: { slug: "deceptive-alignment" } }) { results { _id } } }
 
 List a user's comments. Without userId, this lists comments by all users:
 
     { comments(
         selector: { allRecentComments: {
-          userId: "MEu8MdhruX5jfGsFQ", after: "2023-12-01", before: "2024-02-01", sortBy: "new" } }
+          userId: "nmk3nLpQE89dMRzzN", after: "2023-12-01", before: "2024-02-01", sortBy: "new" } }
         limit: 500, enableTotal: true
       ) { totalCount results { postedAt baseScore pageUrl post { title } contents { markdown } } } }
 
 List a user's posts, including ones they coauthored:
 
     { posts(
-        selector: { userPosts: { userId: "MEu8MdhruX5jfGsFQ", sortedBy: "top" } }
+        selector: { userPosts: { userId: "nmk3nLpQE89dMRzzN", sortedBy: "top" } }
         limit: 50
       ) { results { title postedAt baseScore pageUrl } } }
 

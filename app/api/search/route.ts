@@ -1,24 +1,16 @@
 import { queryRequestSchema } from "@/lib/search/NativeSearchClient";
-import { searchPageParameterNames } from "@/lib/search/searchFilters";
+import { isSearchPageParameter } from "@/lib/search/searchFilters";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
-import { parseSearchDate, PublicSearchFilters, PublicSearchResult, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType } from "@/server/search/publicSearch";
+import { parseSearchDate, PublicSearchFilters, PublicSearchResult, resolveSearchFilters, runPublicSearch, searchIndexNames, searchInputError, SearchResultType, searchResultTypes } from "@/server/search/publicSearch";
 import { runSearchRequest } from "@/server/search/searchRequest";
+import { parsePageParam } from "@/server/markdownApi/apiUtil";
+import { formatMarkdownDate } from "@/server/markdownComponents/MarkdownDate";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { GraphQLError } from "graphql";
 import type { NextRequest } from "next/server";
 
-const searchTypes = new Map<string, SearchResultType>([
-  ["posts", "post"],
-  ["comments", "comment"],
-  ["tags", "tag"],
-  ["users", "user"],
-  ["sequences", "sequence"],
-]);
-
 const searchParameters = ["search", "query", "type", "author", "tag", "after", "before", "limit", "page"];
-// Requests for the HTML search page are rewritten here with their query string
-const toleratedParameters = [...searchPageParameterNames, "searchOpen", "format"];
 
 const DEFAULT_RESULTS_PER_TYPE = 5;
 const MAX_RESULTS_PER_TYPE = 20;
@@ -30,22 +22,15 @@ function parseLimit(value: string | null): number {
   return Math.min(parsed, MAX_RESULTS_PER_TYPE);
 }
 
-function parsePage(value: string | null): number {
-  if (!value) return 0;
-  const parsed = Number.parseInt(value, 10);
-  if (!Number.isFinite(parsed) || parsed < 0) return 0;
-  return parsed;
-}
-
 function parseList(params: URLSearchParams, name: string): string[] {
   return params.getAll(name).flatMap(value => value.split(",")).map(value => value.trim()).filter(value => value);
 }
 
 function parseTypes(params: URLSearchParams): SearchResultType[] {
   return parseList(params, "type").map(value => {
-    const type = searchTypes.get(value.toLowerCase());
+    const type = [...searchResultTypes].find(resultType => searchIndexNames[resultType] === value.toLowerCase());
     if (!type) {
-      throw searchInputError(`Unknown type "${value}". Valid types: ${[...searchTypes.keys()].join(", ")}.`);
+      throw searchInputError(`Unknown type "${value}". Valid types: ${Object.values(searchIndexNames).join(", ")}.`);
     }
     return type;
   });
@@ -62,7 +47,10 @@ function parseFilters(params: URLSearchParams): PublicSearchFilters {
 }
 
 function isToleratedParameter(name: string): boolean {
-  return name.startsWith("utm_") || name.startsWith("search.") || toleratedParameters.includes(name.replace(/\[\d*\]$/, ""));
+  return isSearchPageParameter(name)
+    || ["searchOpen", "format"].includes(name)
+    || name.startsWith("search.")
+    || name.startsWith("utm_");
 }
 
 function getIgnoredParameters(params: URLSearchParams): string[] {
@@ -71,7 +59,7 @@ function getIgnoredParameters(params: URLSearchParams): string[] {
   if (unknown.length) {
     throw searchInputError(`Unknown parameter${unknown.length > 1 ? "s" : ""}: ${unknown.join(", ")}. Valid parameters: ${searchParameters.join(", ")}.`);
   }
-  return others.filter(name => searchPageParameterNames.includes(name.replace(/\[\d*\]$/, "")));
+  return others.filter(isSearchPageParameter);
 }
 
 function trimAndCollapseWhitespace(value: string): string {
@@ -113,17 +101,13 @@ function getResultMarkdownUrl(hit: SearchDocument, type: SearchResultType): stri
   return "#";
 }
 
-function formatDate(date: string): string {
-  return new Date(date).toISOString().replace("T", " ").replace(/\.\d{3}Z$/, "Z");
-}
-
 function getResultDetails({ hit, type, snippet }: PublicSearchResult): string[] {
   const snippetDetail = snippet ? `snippet: ${truncate(snippet, 220)}` : null;
   if (type === "post") {
     const details = [
       hit.authorDisplayName ? `author: ${hit.authorDisplayName}` : null,
       Number.isFinite(hit.baseScore) ? `karma: ${hit.baseScore}` : null,
-      hit.postedAt ? `date: ${formatDate(hit.postedAt)}` : null,
+      hit.postedAt ? `date: ${formatMarkdownDate(hit.postedAt)}` : null,
     ];
     return details.filter((value): value is string => !!value);
   }
@@ -131,7 +115,7 @@ function getResultDetails({ hit, type, snippet }: PublicSearchResult): string[] 
     return filterNonnull([
       hit.authorDisplayName ? `author: ${hit.authorDisplayName}` : null,
       Number.isFinite(hit.baseScore) ? `karma: ${hit.baseScore}` : null,
-      hit.postedAt ? `date: ${formatDate(hit.postedAt)}` : null,
+      hit.postedAt ? `date: ${formatMarkdownDate(hit.postedAt)}` : null,
       snippetDetail,
     ]);
   }
@@ -152,7 +136,7 @@ function getSectionTitle(type: SearchResultType): string {
   return "Sequences";
 }
 
-function markdownResponse(markdown: string, status = 200): Response {
+function textResponse(markdown: string, status = 200): Response {
   return new Response(markdown, {
     status,
     headers: { "content-type": "text/plain; charset=utf-8" },
@@ -166,7 +150,7 @@ async function runMarkdownSearchQuery(
 ): Promise<Response> {
   const searchParams = req.nextUrl.searchParams;
   const limitPerType = parseLimit(searchParams.get("limit"));
-  const page = parsePage(searchParams.get("page"));
+  const page = parsePageParam(searchParams.get("page"));
   const context = await getContextFromReqAndRes({ req, isSSR: false });
   const filters = await resolveSearchFilters(parseFilters(searchParams), context);
 
@@ -209,7 +193,7 @@ async function runMarkdownSearchQuery(
     return [...sectionHeader, ...formattedHits, ""];
   });
 
-  return markdownResponse([...headerLines, ...sections].join("\n"));
+  return textResponse([...headerLines, ...sections].join("\n"));
 }
 
 function getSearchDocumentationResponse(req: NextRequest): Response {
@@ -256,7 +240,7 @@ Examples:
 If \`search\` is omitted, this documentation is returned.
 `.trim();
 
-  return markdownResponse(markdown);
+  return textResponse(markdown);
 }
 
 export async function GET(req: NextRequest) {
@@ -270,7 +254,7 @@ export async function GET(req: NextRequest) {
     return await runMarkdownSearchQuery(req, searchQuery, ignoredParameters);
   } catch (e) {
     if (e instanceof GraphQLError) {
-      return markdownResponse(`${e.message}\n\nDocumentation: /api/search`, 400);
+      return textResponse(`${e.message}\n\nDocumentation: /api/search`, 400);
     }
     throw e;
   }

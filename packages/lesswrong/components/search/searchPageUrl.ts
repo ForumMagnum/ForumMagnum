@@ -9,7 +9,7 @@ import {
   defaultSearchFilters,
   maxSearchFilterIds,
   searchEventFilters,
-  searchPageParameterNames,
+  isSearchPageParameter,
 } from "@/lib/search/searchFilters";
 import mapKeys from "lodash/mapKeys";
 import pickBy from "lodash/pickBy";
@@ -35,7 +35,7 @@ function searchParamPrefix(presentation: "page" | "modal"): string {
 function searchPageParamKeys(params: URLSearchParams, presentation: "page" | "modal"): string[] {
   const prefix = searchParamPrefix(presentation);
   return [...params.keys()].filter(key => key.startsWith(prefix)
-    && searchPageParameterNames.includes(key.slice(prefix.length).replace(/\[\d*\]$/, "")));
+    && isSearchPageParameter(key.slice(prefix.length)));
 }
 
 export function hasSearchPageParams(search: string, presentation: "page" | "modal"): boolean {
