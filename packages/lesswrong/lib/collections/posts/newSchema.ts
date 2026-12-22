@@ -241,7 +241,8 @@ const schema = {
     graphql: {
       outputType: "RevisionExcerpt",
       canRead: ["guests"],
-      resolver: (post, _args, context) => getPostContentsExcerpt(post, context),
+      arguments: "version: String",
+      resolver: getPostContentsExcerpt,
     },
   },
   revisions: {

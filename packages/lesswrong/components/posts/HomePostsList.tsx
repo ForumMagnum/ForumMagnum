@@ -16,7 +16,7 @@ import SectionFooter from "../common/SectionFooter";
 import PostsLoading from "./PostsLoading";
 import { gql } from '@/lib/generated/gql-codegen';
 import { stickiedPostTerms } from '@/lib/collections/posts/constants';
-import { DEFAULT_FRONTPAGE_PAGE_SIZE, type FrontpageScoringOverrides } from '@/lib/scoring';
+import { DEFAULT_FRONTPAGE_PAGE_SIZE } from '@/lib/scoring';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { registerComponent } from '@/lib/vulcan-lib/components';
 import uniqBy from 'lodash/uniqBy';
@@ -153,7 +153,7 @@ const isWithinLoadMoreWindow = (recGeneratedAt: Date) => {
   return moment(recGeneratedAt).isAfter(cutoff);
 };
 
-const getLoadMoreSettings = (resolverName: HomePostsResolver, results: HomePostsResult[], loadMoreCount: number, scoring: FrontpageScoringOverrides | undefined): LoadMoreSettings => {
+const getLoadMoreSettings = (resolverName: HomePostsResolver, results: HomePostsResult[], loadMoreCount: number, loggedIn: boolean): LoadMoreSettings => {
   if (resolverName === CLASSIC_RESOLVER_NAME) {
     return { excludedPostIds: results.map(({ post: { _id } }) => _id) };
   }
@@ -181,7 +181,7 @@ const getLoadMoreSettings = (resolverName: HomePostsResolver, results: HomePosts
       }
     }
     case HYBRID_RESOLVER_NAME: {
-      if (scoring?.readPostsCap !== undefined || scoring?.reservedRecentSlots !== undefined) {
+      if (loggedIn) {
         return {
           excludedPostIds: results.map(({ post }) => post._id),
           loadMore: { prevRecommIds: [firstRecommId, secondRecommId] },
@@ -392,7 +392,7 @@ const HomePostsListLoaded = ({ algorithm, settings, limit, paged, children }: Ho
   }
 
   const loadMore = () => {
-    const loadMoreSettings = getLoadMoreSettings(resolverName, filteredResults, loadMoreCount, currentUser ? settings.scoringOverrides : undefined);
+    const loadMoreSettings = getLoadMoreSettings(resolverName, filteredResults, loadMoreCount, !!currentUser);
     return fetchMore({
       variables: {
         settings: { ...querySettings, ...loadMoreSettings },

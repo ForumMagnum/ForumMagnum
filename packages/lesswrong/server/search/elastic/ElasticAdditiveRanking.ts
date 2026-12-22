@@ -225,7 +225,7 @@ function titleFunctions(collectionName: SearchIndexCollectionName, config: Index
   ];
 }
 
-function wantsUpcomingEvents(search: string, {events, publishedAfter, publishedBefore}: SearchFilterParams): boolean {
+export function wantsUpcomingEvents(search: string, {events, publishedAfter, publishedBefore}: SearchFilterParams): boolean {
   if (/\b(?:19|20)\d{2}\b/.test(search) || publishedAfter !== undefined || publishedBefore !== undefined) return false;
   return /\b(?:meetups?|meetings?|events?|upcoming)\b/i.test(search) || events === "only";
 }

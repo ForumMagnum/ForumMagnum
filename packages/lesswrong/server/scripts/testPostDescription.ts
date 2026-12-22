@@ -27,7 +27,7 @@ export const testPostDescription = async () => {
     if (!rev) continue;
     const plaintextDescription = plaintextResolver(rev);
     const fakeDoc = {
-      contents: {
+      contentsExcerpt: {
         plaintextDescription
       }
     }

@@ -4623,7 +4623,7 @@ type Post {
   legacyData: JSON
   contents(version: String): Revision
   contents_latest: String
-  contentsExcerpt: RevisionExcerpt
+  contentsExcerpt(version: String): RevisionExcerpt
   revisions(limit: Int = 5): [Revision!]
   version: String
   pingbacks: JSON
@@ -7063,6 +7063,7 @@ type Revision {
 type RevisionExcerpt {
   _id: String!
   version: String!
+  editedAt: Date!
   wordCount: Float!
   htmlHighlight: String!
   plaintextDescription: String!
