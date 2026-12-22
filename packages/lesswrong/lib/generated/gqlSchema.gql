@@ -676,7 +676,7 @@ type FrontpagePostScoreBreakdown {
 }
 
 extend type Query {
-  FrontpagePostScoreBreakdown(postId: String!, filterSettings: JSON!, activityFactorOverride: Float): FrontpagePostScoreBreakdown
+  FrontpagePostScoreBreakdown(postId: String!, filterSettings: JSON!, scoringOverrides: JSON): FrontpagePostScoreBreakdown
 }
 
 type PetrovDay2024CheckNumberOfIncomingData {
@@ -4966,7 +4966,6 @@ input PostsMagicInput {
   meta: Boolean
   forum: Boolean
   limit: Int
-  algoActivityFactor: Float
 }
 
 input PostsTopInput {
@@ -7040,7 +7039,7 @@ type Revision {
   htmlHighlight: String!
   htmlHighlightStartingAtHash(hash: String): String!
   plaintextDescription: String!
-  plaintextMainText: String!
+  plaintextMainText(maxLength: Int): String!
   hasFootnotes: Boolean
   changeMetrics: JSON!
   googleDocMetadata: JSON

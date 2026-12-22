@@ -44,7 +44,8 @@ import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
 import ForumIcon from './ForumIcon';
 import LWTooltip from './LWTooltip';
 import PostsListDebugSettings from '../posts/PostsListDebugSettings';
-import { PostsListDebugContext, getVisitorScenarioActivityFactor, type VisitorScenario } from '../posts/postsListDebugContext';
+import { PostsListDebugContext, getDebugScoringOverrides, hasCustomDebugOptions } from '../posts/postsListDebugContext';
+import { usePostsListDebugOptions } from '../posts/usePostsListDebugOptions';
 import { breakpoints } from '@/lib/breakpoints';
 
 
@@ -119,6 +120,7 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
     gap: 8,
   },
   controlButton: {
+    position: "relative",
     display: "flex",
     opacity: 0.8,
     border: theme.palette.greyBorder("1px", 0.07),
@@ -145,6 +147,15 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
   },
   debugIconActive: {
     color: theme.palette.primary.main,
+  },
+  debugCustomizedDot: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    width: 9,
+    height: 9,
+    borderRadius: "50%",
+    background: theme.palette.primary.main,
   },
   subscribedAnnouncementPost: {
     marginBottom: 32,
@@ -410,20 +421,23 @@ const FrontpageSettingsButton = ({
   </>;
 }
 
-const debugButtonTooltip = "Scoring debug";
-
-const PostsListDebugButton = ({ active, onClick }: {
+const PostsListDebugButton = ({ active, customized, onClick }: {
   active: boolean,
+  customized: boolean,
   onClick: () => void,
 }) => {
   const classes = useStyles(styles);
-  const icon = <ForumIcon icon="Insights" className={classNames(classes.controlIcon, { [classes.debugIconActive]: active })} />;
+  const tooltip = customized ? "Scoring debug (ranking settings customized)" : "Scoring debug";
+  const icon = <>
+    <ForumIcon icon="Insights" className={classNames(classes.controlIcon, { [classes.debugIconActive]: active })} />
+    {customized && <span className={classes.debugCustomizedDot} />}
+  </>;
 
   return <>
-    <PostsListControlButton platform="desktop" tooltip={debugButtonTooltip} onClick={onClick}>
+    <PostsListControlButton platform="desktop" tooltip={tooltip} onClick={onClick}>
       {icon}
     </PostsListControlButton>
-    <PostsListControlButton platform="mobile" tooltip={debugButtonTooltip} onClick={onClick}>
+    <PostsListControlButton platform="mobile" tooltip={tooltip} onClick={onClick}>
       {icon}
     </PostsListControlButton>
   </>;
@@ -465,16 +479,21 @@ const LWHomePosts = ({ children, }: {
   const { settings: ultraFeedSettings, updateSettings: updateUltraFeedSettings, truncationMaps } = useUltraFeedSettings();
 
   const [postsListDebugVisible, setPostsListDebugVisible] = useState(false);
-  const [visitorScenario, setVisitorScenario] = useState<VisitorScenario>("actual");
+  const { options: postsListDebugOptions, setOptions: setPostsListDebugOptions } = usePostsListDebugOptions();
   const showPostsListDebugButton = (userIsAdmin(currentUser) || query.postsListDebug === '1')
     && postsListDebugTabs.includes(selectedTab);
   const postsListDebugActive = showPostsListDebugButton && postsListDebugVisible;
-  const algoActivityFactor = postsListDebugActive ? getVisitorScenarioActivityFactor(visitorScenario) : undefined;
+  const scoringOverrides = useMemo(
+    () => showPostsListDebugButton
+      ? getDebugScoringOverrides(postsListDebugOptions.scenario, postsListDebugOptions.paramOverrides)
+      : undefined,
+    [showPostsListDebugButton, postsListDebugOptions],
+  );
   const postsListDebugSettings = useMemo(
     () => postsListDebugActive
-      ? { filterSettings, scenario: visitorScenario, activityFactorOverride: algoActivityFactor }
+      ? { filterSettings, scenario: postsListDebugOptions.scenario, scoringOverrides }
       : null,
-    [postsListDebugActive, filterSettings, visitorScenario, algoActivityFactor],
+    [postsListDebugActive, filterSettings, postsListDebugOptions.scenario, scoringOverrides],
   );
 
   const changeShowTagFilterSettingsDesktop = () => {
@@ -585,7 +604,7 @@ const LWHomePosts = ({ children, }: {
   );
 
   const postsListDebugSettingsElement = postsListDebugActive && settingsPotentiallyVisible && <div className={settingsVisibleClassName}>
-    <PostsListDebugSettings scenario={visitorScenario} onScenarioChange={setVisitorScenario} />
+    <PostsListDebugSettings options={postsListDebugOptions} onChange={setPostsListDebugOptions} />
   </div>;
 
   let settings = null;
@@ -631,6 +650,7 @@ const LWHomePosts = ({ children, }: {
           <div className={classes.controlButtons}>
             {showPostsListDebugButton && <PostsListDebugButton
               active={postsListDebugVisible}
+              customized={hasCustomDebugOptions(postsListDebugOptions)}
               onClick={() => setPostsListDebugVisible(!postsListDebugVisible)}
             />}
             {showInlineTabSettingsButton && inlineTabSettingsButton}
@@ -645,7 +665,7 @@ const LWHomePosts = ({ children, }: {
               {/* LATEST POSTS (Hacker News Algorithm) */}
               {/* Frustratingly, the AnalyticsContext update doesn't update upon switching tab so it's necessary to have a wrapper around each section individually, could be investigated further */}
               {(selectedTab === 'forum-classic') && <AnalyticsContext feedType={selectedTab}>
-                <HomePostsList algorithm={'forum-classic'} settings={{ filterSettings, algoActivityFactor }}>
+                <HomePostsList algorithm={'forum-classic'} settings={{ filterSettings, scoringOverrides }}>
                   <Link to={"/allPosts"}>{advancedSortingText}</Link>
                 </HomePostsList>
               </AnalyticsContext>}
@@ -660,7 +680,7 @@ const LWHomePosts = ({ children, }: {
                       fixed: 'forum-classic', 
                       configurable: 'recombee-lesswrong-custom'
                     },
-                    algoActivityFactor,
+                    scoringOverrides,
                   }} 
                 />
               </AnalyticsContext>}

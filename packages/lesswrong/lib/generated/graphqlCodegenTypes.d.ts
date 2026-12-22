@@ -6660,7 +6660,6 @@ type PostsLegacyIdPostInput = {
 type PostsMagicInput = {
   af?: InputMaybe<Scalars['Boolean']['input']>;
   after?: InputMaybe<Scalars['String']['input']>;
-  algoActivityFactor?: InputMaybe<Scalars['Float']['input']>;
   authorIsUnreviewed?: InputMaybe<Scalars['Boolean']['input']>;
   before?: InputMaybe<Scalars['String']['input']>;
   curatedAfter?: InputMaybe<Scalars['String']['input']>;
@@ -8019,9 +8018,9 @@ type QueryEmailPreviewArgs = {
 
 
 type QueryFrontpagePostScoreBreakdownArgs = {
-  activityFactorOverride?: InputMaybe<Scalars['Float']['input']>;
   filterSettings: Scalars['JSON']['input'];
   postId: Scalars['String']['input'];
+  scoringOverrides?: InputMaybe<Scalars['JSON']['input']>;
 };
 
 
@@ -9944,6 +9943,11 @@ type Revision = {
 
 type RevisionhtmlHighlightStartingAtHashArgs = {
   hash?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+type RevisionplaintextMainTextArgs = {
+  maxLength?: InputMaybe<Scalars['Int']['input']>;
 };
 
 type RevisionOriginalContent = {
@@ -16832,8 +16836,10 @@ type LlmRunPageQueryQueryVariables = Exact<{
 
 type LlmRunPageQueryQuery = LlmRunPageQueryQuery_Query;
 
+type LlmRunPageCommentQueryQuery_comment_SingleCommentOutput_result_Comment_contents_Revision = { __typename?: 'Revision', triggerText: string };
+
 type LlmRunPageCommentQueryQuery_comment_SingleCommentOutput_result_Comment = (
-  { __typename?: 'Comment' }
+  { __typename?: 'Comment', contents: LlmRunPageCommentQueryQuery_comment_SingleCommentOutput_result_Comment_contents_Revision | null }
   & CommentsList
 );
 
@@ -18452,7 +18458,7 @@ type FrontpagePostScoreBreakdownQuery_Query = { __typename?: 'Query', FrontpageP
 type FrontpagePostScoreBreakdownQueryVariables = Exact<{
   postId: Scalars['String']['input'];
   filterSettings: Scalars['JSON']['input'];
-  activityFactorOverride: InputMaybe<Scalars['Float']['input']>;
+  scoringOverrides: InputMaybe<Scalars['JSON']['input']>;
 }>;
 
 
@@ -25179,12 +25185,14 @@ type ShortformComments = (
   & CommentsList
 );
 
+type FrontpageShortformComments_Comment_contents_Revision = { __typename?: 'Revision', multiLinePreview: string };
+
 type FrontpageShortformComments_Comment_latestChildren_Comment_user_User = { __typename?: 'User', _id: string, displayName: string };
 
 type FrontpageShortformComments_Comment_latestChildren_Comment = { __typename?: 'Comment', _id: string, postedAt: string, user: FrontpageShortformComments_Comment_latestChildren_Comment_user_User | null };
 
 type FrontpageShortformComments = (
-  { __typename?: 'Comment', latestChildren: Array<FrontpageShortformComments_Comment_latestChildren_Comment> }
+  { __typename?: 'Comment', contents: FrontpageShortformComments_Comment_contents_Revision | null, latestChildren: Array<FrontpageShortformComments_Comment_latestChildren_Comment> }
   & ShortformComments
 );
 
