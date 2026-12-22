@@ -2,6 +2,7 @@ import { useState, useRef, useCallback } from 'react';
 import { EventProps, useTracking } from "../../lib/analyticsEvents";
 import { isMobile } from '../../lib/utils/isMobile'
 import { useOnNavigateOrHide } from '../hooks/useOnNavigateOrHide';
+import { useOnPageHidden } from '../hooks/useOnPageHidden';
 
 function datesDifference(a: Date, b: Date): number {
   return a.getTime() - b.getTime();
@@ -141,6 +142,7 @@ export const useHover = (options?: {
   }, [onLeave]);
 
   useOnNavigateOrHide(forceUnHover);
+  useOnPageHidden(forceUnHover);
 
   const handleMouseLeave = useCallback(() => {
     const hoverStart = mouseOverStart.current;
