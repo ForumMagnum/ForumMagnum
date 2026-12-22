@@ -13,6 +13,7 @@ import { DefaultPreview, MetaculusPreview, ManifoldPreview, FatebookPreview, Neu
 import CrossSiteLinkPreview from '@/components/linkPreview/CrossSiteLinkPreview';
 import FootnotePreview from "./FootnotePreview";
 import { NoSideItems } from '../contents/SideItems';
+import { usePreloadNearViewport } from '../hooks/usePreloadNearViewport';
 
 import { routePreviewComponentMapping, type LinkPreviewComponent } from '@/lib/routeChecks/hoverPreviewRoutes';
 import { parseRouteWithErrors } from '../../lib/routeChecks/parseRouteWithErrors';
@@ -31,12 +32,10 @@ export const linkIsExcludedFromPreview = (url: string): boolean => {
 // ContentItemBody as a replacement for <a> tags in user-provided content.
 // Props
 //   href: The link destination, the href attribute on the original <a> tag.
-const HoverPreviewLink = ({ href, id, rel, noPrefetch, contentStyleType, className, children }: {
+const HoverPreviewLink = ({ href, id, rel, contentStyleType, className, children }: {
   href: string,
   id?: string,
   rel?: string,
-  // Only Implemented for Tag Hover Previews
-  noPrefetch?: boolean,
   contentStyleType?: ContentStyleType,
   className?: string,
   children: React.ReactNode,
@@ -44,6 +43,7 @@ const HoverPreviewLink = ({ href, id, rel, noPrefetch, contentStyleType, classNa
   const { forumType } = useForumType();
   const URLClass = getUrlClass()
   const location = useLocation();
+  const { ref: preloadRef, shouldPreload } = usePreloadNearViewport<HTMLSpanElement>();
   href = href ? href.trim() : href;
 
   // Invalid link with no href? Don't transform it.
@@ -88,9 +88,11 @@ const HoverPreviewLink = ({ href, id, rel, noPrefetch, contentStyleType, classNa
         if (PreviewComponent) {
           return <AnalyticsContext pageElementContext="linkPreview" href={destinationUrl} hoverPreviewType={previewComponentName} onsite>
             <NoSideItems>
-              <PreviewComponent href={destinationUrl} originalHref={href} targetLocation={parsedUrl} params={parsedUrl.params} id={id ?? ''} noPrefetch={noPrefetch} className={className}>
-                {children}
-              </PreviewComponent>
+              <span ref={preloadRef}>
+                <PreviewComponent href={destinationUrl} originalHref={href} targetLocation={parsedUrl} params={parsedUrl.params} id={id ?? ''} noPrefetch={!shouldPreload} className={className}>
+                  {children}
+                </PreviewComponent>
+              </span>
             </NoSideItems>
           </AnalyticsContext>
         } else {
@@ -132,9 +134,11 @@ const HoverPreviewLink = ({ href, id, rel, noPrefetch, contentStyleType, classNa
         </OWIDPreview>
       }
       if (linkTargetAbsolute.host === "arbital.com" || linkTargetAbsolute.host === "www.arbital.com") {
-        return <ArbitalPreview href={href} id={id} className={className}>
-          {children}
-        </ArbitalPreview>
+        return <span ref={preloadRef}>
+          <ArbitalPreview href={href} id={id} noPrefetch={!shouldPreload} className={className}>
+            {children}
+          </ArbitalPreview>
+        </span>
       }
       if (linkTargetAbsolute.host === "estimaker.app" || linkTargetAbsolute.host === "www.estimaker.app") {
         return <EstimakerPreview href={href} id={id} className={className}>

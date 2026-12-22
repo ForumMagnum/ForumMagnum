@@ -32,13 +32,6 @@ export interface ContentItemBodyProps {
   description?: string;
 
   /**
-   * Passed through to HoverPreviewLink with link substitution. Only implemented
-   * for hover-previews of tags in particular. (This was a solution to some
-   * index pages in the Library being very slow to load).
-   */
-  noHoverPreviewPrefetch?: boolean;
-
-  /**
    * If passed, all links in the content will have the nofollow attribute added.
    * Use for content that has risk of being spam (eg brand-new users).
    */

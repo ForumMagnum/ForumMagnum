@@ -13,7 +13,7 @@ const PostsPageMultiQuery = gql(`
   }
 `);
 
-export const usePostBySlug = ({slug, ssr=true}: {slug: string, ssr?: boolean}):
+export const usePostBySlug = ({slug, ssr=true, skip}: {slug: string, ssr?: boolean, skip?: boolean}):
   {
     post: PostsList,
     loading: false,
@@ -31,6 +31,7 @@ export const usePostBySlug = ({slug, ssr=true}: {slug: string, ssr?: boolean}):
     },
     notifyOnNetworkStatusChange: true,
     ssr,
+    skip,
   });
 
   const results = data?.posts?.results;
@@ -50,9 +51,10 @@ export const usePostBySlug = ({slug, ssr=true}: {slug: string, ssr?: boolean}):
   }
 }
 
-export const usePostByLegacyId = ({ legacyId, ssr=true }: {
+export const usePostByLegacyId = ({ legacyId, ssr=true, skip }: {
   legacyId: string
   ssr?: boolean
+  skip?: boolean
 }):
   {
     post: PostsList,
@@ -71,6 +73,7 @@ export const usePostByLegacyId = ({ legacyId, ssr=true }: {
     },
     notifyOnNetworkStatusChange: true,
     ssr,
+    skip,
   });
 
   const results = dataPostsPage?.posts?.results;

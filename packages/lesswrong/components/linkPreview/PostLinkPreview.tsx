@@ -77,12 +77,13 @@ function logMissingLinkPreview(message: string) {
   }
 }
 
-export const PostLinkPreview = ({href, originalHref, targetLocation, id, className, children}: {
+export const PostLinkPreview = ({href, originalHref, targetLocation, id, className, noPrefetch, children}: {
   href: string,
   originalHref: string,
   targetLocation: RouterLocation,
   id: string,
   className?: string,
+  noPrefetch?: boolean,
   children: ReactNode,
 }) => {
   const postID = targetLocation.params._id;
@@ -94,10 +95,11 @@ export const PostLinkPreview = ({href, originalHref, targetLocation, id, classNa
     },
     fetchPolicy: 'cache-first',
     ssr: false,
+    skip: noPrefetch,
   });
   const post = data?.post?.result;
   
-  if ((!loading && !post) || error) {
+  if (!noPrefetch && ((!loading && !post) || error)) {
     logMissingLinkPreview(`Link preview: No post found with ID ${postID}, error: ${error}`);
   }
 
@@ -107,18 +109,20 @@ export const PostLinkPreview = ({href, originalHref, targetLocation, id, classNa
     error={error}
     href={href} originalHref={originalHref}
     id={id} className={className}
+    noPrefetch={noPrefetch}
   >
     {children}
   </PostLinkPreviewVariantCheck>
 }
 
-export const PostLinkPreviewSequencePost: LinkPreviewComponent<'/s/[_id]/p/[postId]'> = ({href, originalHref, targetLocation, params, id, className, children}: {
+export const PostLinkPreviewSequencePost: LinkPreviewComponent<'/s/[_id]/p/[postId]'> = ({href, originalHref, targetLocation, params, id, className, noPrefetch, children}: {
   href: string,
   originalHref: string,
   targetLocation: RouterLocation,
   params: RoutePreviewParams<'/s/[_id]/p/[postId]'>,
   id: string,
   className?: string,
+  noPrefetch?: boolean,
   children: ReactNode,
 }) => {
   const postID = params.postId;
@@ -127,65 +131,69 @@ export const PostLinkPreviewSequencePost: LinkPreviewComponent<'/s/[_id]/p/[post
     variables: { documentId: postID, allowNull: true },
     fetchPolicy: 'cache-first',
     ssr: false,
+    skip: noPrefetch,
   });
   const post = data?.post?.result;
 
-  if ((!loading && !post) || error ) {
+  if (!noPrefetch && ((!loading && !post) || error)) {
     logMissingLinkPreview(`Link preview: No post found with ID ${postID}, error: ${error}`);
   }
 
-  return <PostLinkPreviewVariantCheck post={post||null} targetLocation={targetLocation} error={error} href={href} originalHref={originalHref} id={id} className={className}>
+  return <PostLinkPreviewVariantCheck post={post||null} targetLocation={targetLocation} error={error} href={href} originalHref={originalHref} id={id} className={className} noPrefetch={noPrefetch}>
     {children}
   </PostLinkPreviewVariantCheck>
 }
 
-export const PostLinkPreviewSlug: LinkPreviewComponent<'/highlights/[slug]' | '/hpmor/[slug]' | '/codex/[slug]' | '/rationality/[slug]' | '/posts/slug/[slug]'> = ({href, originalHref, targetLocation, params, id, className, children}: {
+export const PostLinkPreviewSlug: LinkPreviewComponent<'/highlights/[slug]' | '/hpmor/[slug]' | '/codex/[slug]' | '/rationality/[slug]' | '/posts/slug/[slug]'> = ({href, originalHref, targetLocation, params, id, className, noPrefetch, children}: {
   href: string,
   originalHref: string,
   targetLocation: RouterLocation,
   params: RoutePreviewParams<'/highlights/[slug]' | '/hpmor/[slug]' | '/codex/[slug]' | '/rationality/[slug]' | '/posts/slug/[slug]'>,
   id: string,
   className?: string,
+  noPrefetch?: boolean,
   children: ReactNode,
 }) => {
   const slug = params.slug;
-  const { post, error } = usePostBySlug({ slug, ssr: false });
+  const { post, error } = usePostBySlug({ slug, ssr: false, skip: noPrefetch });
 
-  return <PostLinkPreviewVariantCheck href={href} originalHref={originalHref} post={post} targetLocation={targetLocation} error={error} id={id} className={className}>
+  return <PostLinkPreviewVariantCheck href={href} originalHref={originalHref} post={post} targetLocation={targetLocation} error={error} id={id} className={className} noPrefetch={noPrefetch}>
     {children}
   </PostLinkPreviewVariantCheck>
 }
 
-export const PostLinkPreviewLegacy: LinkPreviewComponent<'/lw/[id]' | '/lw/[id]/[slug]'> = ({href, originalHref, targetLocation, params, id, className, children}: {
+export const PostLinkPreviewLegacy: LinkPreviewComponent<'/lw/[id]' | '/lw/[id]/[slug]'> = ({href, originalHref, targetLocation, params, id, className, noPrefetch, children}: {
   href: string,
   originalHref: string,
   targetLocation: RouterLocation,
   params: RoutePreviewParams<'/lw/[id]' | '/lw/[id]/[slug]'>,
   id: string,
   className?: string,
+  noPrefetch?: boolean,
   children: ReactNode,
 }) => {
   const legacyId = params.id;
-  const { post, error } = usePostByLegacyId({ legacyId, ssr: false });
+  const { post, error } = usePostByLegacyId({ legacyId, ssr: false, skip: noPrefetch });
 
-  return <PostLinkPreviewVariantCheck href={href} originalHref={originalHref} post={post} targetLocation={targetLocation} error={error} id={id} className={className}>
+  return <PostLinkPreviewVariantCheck href={href} originalHref={originalHref} post={post} targetLocation={targetLocation} error={error} id={id} className={className} noPrefetch={noPrefetch}>
     {children}
   </PostLinkPreviewVariantCheck>
 }
 
-export const CommentLinkPreviewLegacy: LinkPreviewComponent<'/lw/[id]/[slug]/[commentId]'> = ({href, targetLocation, params, id, className, children}: {
+export const CommentLinkPreviewLegacy: LinkPreviewComponent<'/lw/[id]/[slug]/[commentId]'> = ({href, targetLocation, params, id, className, noPrefetch, children}: {
   href: string,
   targetLocation: RouterLocation,
   params: RoutePreviewParams<'/lw/[id]/[slug]/[commentId]'>,
   id: string,
   className?: string,
+  noPrefetch?: boolean,
   children: ReactNode,
 }) => {
   const legacyPostId = params.id;
   const legacyCommentId = params.commentId;
 
-  const { post, error: postError } = usePostByLegacyId({ legacyId: legacyPostId, ssr: false });
-  const { comment, error: commentError } = useCommentByLegacyId({ legacyId: legacyCommentId, ssr: false });
+  const { post, error: postError } = usePostByLegacyId({ legacyId: legacyPostId, ssr: false, skip: noPrefetch });
+  const { comment, error: commentError } = useCommentByLegacyId({ legacyId: legacyCommentId, ssr: false, skip: noPrefetch });
   const error = postError || commentError;
 
   if (comment) {
@@ -198,12 +206,13 @@ export const CommentLinkPreviewLegacy: LinkPreviewComponent<'/lw/[id]/[slug]/[co
   </PostLinkPreviewWithPost>
 }
 
-export const PostCommentLinkPreviewGreaterWrong: LinkPreviewComponent<'/posts/[_id]/[slug]/comment' | '/posts/[_id]/[slug]/comment/[commentId]'> = ({href, targetLocation, params, id, className, children}: {
+export const PostCommentLinkPreviewGreaterWrong: LinkPreviewComponent<'/posts/[_id]/[slug]/comment' | '/posts/[_id]/[slug]/comment/[commentId]'> = ({href, targetLocation, params, id, className, noPrefetch, children}: {
   href: string,
   targetLocation: RouterLocation,
   params: RoutePreviewParams<'/posts/[_id]/[slug]/comment' | '/posts/[_id]/[slug]/comment/[commentId]'>,
   id: string,
   className?: string,
+  noPrefetch?: boolean,
   children: ReactNode
 }) => {
   const postId = params._id;
@@ -213,18 +222,19 @@ export const PostCommentLinkPreviewGreaterWrong: LinkPreviewComponent<'/posts/[_
     variables: { documentId: postId, allowNull: true },
     fetchPolicy: 'cache-first',
     ssr: false,
+    skip: noPrefetch,
   });
   const post = data?.post?.result;
 
-  if ((!loading && !post) || error) {
+  if (!noPrefetch && ((!loading && !post) || error)) {
     logMissingLinkPreview(`Link preview: No post found with ID ${postId}, error: ${error}`);
   }
-  return <PostLinkCommentPreview href={href} commentId={commentId} post={post||null} id={id} className={className}>
+  return <PostLinkCommentPreview href={href} commentId={commentId} post={post||null} id={id} className={className} noPrefetch={noPrefetch}>
     {children}
   </PostLinkCommentPreview>
 }
 
-const PostLinkPreviewVariantCheck = ({ href, originalHref, post, targetLocation, comment, commentId, error, id, className, children}: {
+const PostLinkPreviewVariantCheck = ({ href, originalHref, post, targetLocation, comment, commentId, error, id, className, noPrefetch, children}: {
   href: string,
   originalHref: string,
   post: PostsList|null,
@@ -234,6 +244,7 @@ const PostLinkPreviewVariantCheck = ({ href, originalHref, post, targetLocation,
   error: any,
   id: string,
   className?: string,
+  noPrefetch?: boolean,
   children: ReactNode,
 }) => {
   const { forumType } = useForumType();
@@ -253,21 +264,21 @@ const PostLinkPreviewVariantCheck = ({ href, originalHref, post, targetLocation,
   const commentIdQuery = originalUrlSiteRelative.searchParams.get('commentId');
 
   if (commentIdQuery) {
-    return <PostLinkCommentPreview commentId={targetLocation.query.commentId} href={href} post={post} id={id} className={className}>
+    return <PostLinkCommentPreview commentId={targetLocation.query.commentId} href={href} post={post} id={id} className={className} noPrefetch={noPrefetch}>
       {children}
     </PostLinkCommentPreview>
   }
   if (targetLocation.hash) {
     const commentId = targetLocation.hash.split("#")[1]
     if (looksLikeDbIdString(commentId)) {
-      return <PostLinkCommentPreview commentId={commentId} href={href} post={post} id={id} className={className}>
+      return <PostLinkCommentPreview commentId={commentId} href={href} post={post} id={id} className={className} noPrefetch={noPrefetch}>
         {children}
       </PostLinkCommentPreview>
     }
   }
 
   if (commentId) {
-    return <PostLinkCommentPreview commentId={commentId} post={post} href={href} id={id} className={className}>
+    return <PostLinkCommentPreview commentId={commentId} post={post} href={href} id={id} className={className} noPrefetch={noPrefetch}>
       {children}
     </PostLinkCommentPreview>
   }
@@ -278,12 +289,13 @@ const PostLinkPreviewVariantCheck = ({ href, originalHref, post, targetLocation,
 }
 
 
-const PostLinkCommentPreview = ({href, commentId, post, id, className, children}: {
+const PostLinkCommentPreview = ({href, commentId, post, id, className, noPrefetch, children}: {
   href: string,
   commentId: string,
   post: PostsList|null,
   id: string,
   className?: string,
+  noPrefetch?: boolean,
   children: ReactNode,
 }) => {
 
@@ -291,10 +303,11 @@ const PostLinkCommentPreview = ({href, commentId, post, id, className, children}
     variables: { documentId: commentId, allowNull: true },
     fetchPolicy: 'cache-first',
     ssr: false,
+    skip: noPrefetch,
   });
   const comment = data?.comment?.result;
 
-  if ((!loading && !comment) || error) {
+  if (!noPrefetch && ((!loading && !comment) || error)) {
     logMissingLinkPreview(`Link preview: No comment found with ID ${commentId}, error: ${error}`);
   }
   if (comment) {
@@ -371,10 +384,11 @@ const CommentLinkPreviewWithComment = ({href, comment, post, id, className, chil
   );
 }
 
-export const SequencePreview: LinkPreviewComponent<'/sequences/[_id]' | '/s/[_id]'> = ({params, href, className, children}: {
+export const SequencePreview: LinkPreviewComponent<'/sequences/[_id]' | '/s/[_id]'> = ({params, href, className, noPrefetch, children}: {
   params: RoutePreviewParams<'/sequences/[_id]' | '/s/[_id]'>,
   href: string,
   className?: string,
+  noPrefetch?: boolean,
   children: ReactNode,
 }) => {
   const classes = useStyles(linkStyles);
@@ -385,10 +399,11 @@ export const SequencePreview: LinkPreviewComponent<'/sequences/[_id]' | '/s/[_id
     variables: { documentId: sequenceId, allowNull: true },
     fetchPolicy: 'cache-first',
     ssr: false,
+    skip: noPrefetch,
   });
   const sequence = data?.sequence?.result;
 
-  if ((!sequence && !loading) || error) {
+  if (!noPrefetch && ((!sequence && !loading) || error)) {
     logMissingLinkPreview(`Link preview: No sequence  found with ID ${sequenceId}, error: ${error}`);
   }
 
@@ -747,10 +762,11 @@ const arbitalStyles = defineStyles('ArbitalPreview', (theme: ThemeType) => ({
   },
 }));
 
-export const ArbitalPreview = ({href, id, className, children}: {
+export const ArbitalPreview = ({href, id, className, noPrefetch, children}: {
   href: string,
   id?: string,
   className?: string,
+  noPrefetch?: boolean,
   children: ReactNode,
 }) => {
   const classes = useStyles(arbitalStyles);
@@ -768,13 +784,13 @@ export const ArbitalPreview = ({href, id, className, children}: {
     }
   `), {
     ssr: false,
-    skip: !arbitalSlug,
+    skip: !arbitalSlug || noPrefetch,
     variables: {
       arbitalSlug,
     },
   });
 
-  if (!arbitalSlug || loading) {
+  if (!arbitalSlug || loading || noPrefetch) {
     return <DefaultPreview href={href} id={id} className={className}>
       {children}
     </DefaultPreview>
