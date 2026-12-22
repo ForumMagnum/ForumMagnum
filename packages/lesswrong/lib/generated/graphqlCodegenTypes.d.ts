@@ -7911,6 +7911,14 @@ type Query = {
   reviewWinners?: Maybe<MultiReviewWinnerOutput>;
   revision?: Maybe<SingleRevisionOutput>;
   revisions?: Maybe<MultiRevisionOutput>;
+  /**
+   * Keyword search. Several authorSlugs or tagSlugs match documents with any of
+   * them. Posts and comments match the tags of the post, users the tags on their
+   * profile, and tags themselves; sequences have no tags, and tags have no author.
+   * Dates are when a post or comment was published, or when a tag, user or
+   * sequence was created: from after, up to but not including before.
+   */
+  search: SearchResults;
   sequence?: Maybe<SingleSequenceOutput>;
   sequences?: Maybe<MultiSequenceOutput>;
   splashArtCoordinate?: Maybe<SingleSplashArtCoordinateOutput>;
@@ -9093,6 +9101,18 @@ type QueryrevisionsArgs = {
 };
 
 
+type QuerysearchArgs = {
+  after?: InputMaybe<Scalars['Date']['input']>;
+  authorSlugs?: InputMaybe<Array<Scalars['String']['input']>>;
+  before?: InputMaybe<Scalars['Date']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  query: Scalars['String']['input'];
+  tagSlugs?: InputMaybe<Array<Scalars['String']['input']>>;
+  types?: InputMaybe<Array<SearchResultType>>;
+};
+
+
 type QuerysequenceArgs = {
   allowNull?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<SingleSequenceInput>;
@@ -10023,6 +10043,31 @@ type RssPostChangeInfo = {
 type SaveResearchEnvironmentOutput = {
   __typename?: 'SaveResearchEnvironmentOutput';
   data?: Maybe<ResearchEnvironment>;
+};
+
+type SearchResult = {
+  __typename?: 'SearchResult';
+  comment?: Maybe<Comment>;
+  post?: Maybe<Post>;
+  sequence?: Maybe<Sequence>;
+  /** Plain text from the part of the document that best matches the query */
+  snippet?: Maybe<Scalars['String']['output']>;
+  tag?: Maybe<Tag>;
+  type: SearchResultType;
+  user?: Maybe<User>;
+};
+
+type SearchResultType =
+  | 'comment'
+  | 'post'
+  | 'sequence'
+  | 'tag'
+  | 'user';
+
+type SearchResults = {
+  __typename?: 'SearchResults';
+  results: Array<SearchResult>;
+  totalCount: Scalars['Int']['output'];
 };
 
 type SelectorInput = {

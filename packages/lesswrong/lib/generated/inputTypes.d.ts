@@ -58,6 +58,7 @@ interface Query {
   RecentDiscussionFeed: RecentDiscussionFeedQueryResults;
   TagHistoryFeed: TagHistoryFeedQueryResults;
   UserContentFeed: UserContentFeedQueryResults;
+  search: SearchResults;
   researchConversationTranscript: Array<ResearchConversationEvent>;
   researchConversationSidebarStatuses: Array<ResearchConversationSidebarStatus>;
   researchSandboxDirectory: ResearchSandboxDirListing;
@@ -1145,6 +1146,21 @@ interface UserContentFeedEntry {
   shortformComment: Comment | null;
   userPost: Post | null;
   wikiEdit: Revision | null;
+}
+
+interface SearchResult {
+  type: SearchResultType;
+  snippet: string | null;
+  post: Post | null;
+  comment: Comment | null;
+  tag: Tag | null;
+  user: User | null;
+  sequence: Sequence | null;
+}
+
+interface SearchResults {
+  results: Array<SearchResult>;
+  totalCount: number;
 }
 
 interface FireResearchConversationInput {
@@ -9796,6 +9812,8 @@ interface GraphQLTypeMap {
   TagHistoryFeedEntry: TagHistoryFeedEntry;
   UserContentFeedQueryResults: UserContentFeedQueryResults;
   UserContentFeedEntry: UserContentFeedEntry;
+  SearchResult: SearchResult;
+  SearchResults: SearchResults;
   FireResearchConversationInput: FireResearchConversationInput;
   ResearchConversationOutput: ResearchConversationOutput;
   DevPreviewUrlOutput: DevPreviewUrlOutput;

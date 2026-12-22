@@ -7,6 +7,9 @@ export type SearchTagMatch = "any" | "all";
 
 export const maxSearchFilterIds = 50;
 
+/** The parameters of the /search page's own URLs */
+export const searchPageParameterNames = ["query", "search", "kinds", "contentType", "tags", "tagMatch", "events", "authors", "types", "past", "from", "to"];
+
 export const searchDatePeriods = new TupleSet(["day", "week", "month", "year"] as const);
 export type SearchDatePeriod = UnionOf<typeof searchDatePeriods>;
 

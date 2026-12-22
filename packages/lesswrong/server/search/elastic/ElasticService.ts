@@ -99,7 +99,7 @@ class ElasticService {
     return this.toSearchResult(indexName, params, result, start);
   }
 
-  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery): Promise<SearchResult> {
+  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery, options: {offset?: number} = {}): Promise<SearchResult> {
     const start = Date.now();
     const {query = "", hitsPerPage = 10, page = 0, highlightPreTag, highlightPostTag, ...filters} = params;
     const collectionNames = uniq(stripIndexPrefix(indexName).split(",").map(indexToCollectionName));
@@ -109,7 +109,7 @@ class ElasticService {
       : undefined;
     const request = compileSearchQuery({
       collectionNames, reading, filters, person,
-      offset: page * hitsPerPage,
+      offset: options.offset ?? (page * hitsPerPage),
       limit: hitsPerPage,
       preTag: highlightPreTag,
       postTag: highlightPostTag,
