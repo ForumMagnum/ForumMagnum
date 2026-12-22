@@ -18,14 +18,16 @@ agents than the HTML version. Routes starting with /api/ return Markdown or
 JSON. For other routes, request the Markdown version with an
 \`Accept: text/markdown\` header or a \`?format=markdown\` query parameter.
 
-The full API documentation, including how to help a user review or edit a
-post draft they have shared with you, is at ${urlPrefix}/api/SKILL.md (also
-available as ${urlPrefix}/llms-full.txt). To report bugs or gaps in the agent
-API, POST to ${urlPrefix}/api/agent/feedback as described there.
+There is also keyword search at ${urlPrefix}/api/search, and a public GraphQL
+API at ${urlPrefix}/graphql for lists such as everything an author has written.
+${urlPrefix}/api/SKILL.md documents all of these, with example queries. No
+account or key is needed. To report bugs or gaps in the agent API, POST to
+${urlPrefix}/api/agent/feedback as described there.
 
 ## Docs
 
-- [Markdown API documentation](${urlPrefix}/api/SKILL.md): Routes for reading posts, comments, tags, users and sequences, and the API for commenting on and editing shared drafts
+- [Reading, searching and querying](${urlPrefix}/api/SKILL.md): Markdown routes, search, and GraphQL examples
+- [Helping with a draft](${urlPrefix}/api/EDITOR_API_AND_GUIDELINES.md): The API for commenting on and editing a post draft that a user has shared with you
 - [About](${urlPrefix}/api/about): What this site is and what it's for
 - [FAQ](${urlPrefix}/api/faq): Frequently asked questions about the site
 - [Policy for LLM writing](${urlPrefix}/api/post/KXujJjnmP85u8eM6B): Rules for posting AI-generated or AI-assisted content
