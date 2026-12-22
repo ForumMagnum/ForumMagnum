@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { registerComponent } from '@/lib/vulcan-lib/components';
-import { unflattenComments, addGapIndicators } from '../../lib/utils/unflatten';
 import type { CommentTreeOptions } from './commentTree';
 import withErrorBoundary from '../common/withErrorBoundary';
-import CommentsNode, { CommentsNodeProps } from './CommentsNode';
+import CommentPool from './CommentPool/CommentPool';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
 const styles = defineStyles("CommentWithReplies", (theme: ThemeType) => ({
@@ -22,7 +21,9 @@ export interface CommentWithRepliesProps {
   post?: PostsBase;
   lastRead?: Date;
   initialMaxChildren?: number;
-  commentNodeProps?: Partial<CommentsNodeProps>;
+  treeOptions?: CommentTreeOptions;
+  forceUnTruncated?: boolean;
+  forceUnCollapsed?: boolean;
   startExpanded?: boolean;
   className?: string;
 }
@@ -32,7 +33,9 @@ const CommentWithReplies = ({
   post,
   lastRead,
   initialMaxChildren = 3,
-  commentNodeProps,
+  treeOptions,
+  forceUnTruncated,
+  forceUnCollapsed,
   startExpanded,
   className,
 }: CommentWithRepliesProps) => {
@@ -42,23 +45,8 @@ const CommentWithReplies = ({
   if (!comment) return null;
   
   const lastCommentId = comment.latestChildren[0]?._id;
-  
-  const treeOptions: CommentTreeOptions = {
-    lastCommentId,
-    highlightDate: lastRead,
-    condensed: true,
-    showPostTitle: true,
-    post: post ?? comment.post ?? undefined,
-    noDOMId: true,
-    ...(commentNodeProps?.treeOptions || {}),
-  };
   const renderedChildren = comment.latestChildren.slice(0, maxChildren);
   const extraChildrenCount = Math.max(0, comment.latestChildren.length - renderedChildren.length);
-
-  let nestedComments = unflattenComments(renderedChildren);
-  if (extraChildrenCount > 0) {
-    nestedComments = addGapIndicators(nestedComments);
-  }
 
   const showExtraChildrenButton =
     extraChildrenCount > 0 ? (
@@ -68,19 +56,25 @@ const CommentWithReplies = ({
     ) : null;
 
   return (
-    <CommentsNode
-      startThreadTruncated={true}
-      nestingLevel={1}
-      comment={comment}
-      childComments={nestedComments}
-      key={comment._id}
-      shortform
+    <CommentPool
+      comments={[comment, ...renderedChildren]}
+      threadRootId={comment._id}
+      hasGaps={extraChildrenCount > 0}
+      startTruncated
+      topLevelStartsOpen
+      expandAll={startExpanded}
+      forceUnTruncated={forceUnTruncated ?? startExpanded}
+      forceUnCollapsed={forceUnCollapsed ?? startExpanded}
+      treeOptions={{
+        lastCommentId,
+        highlightDate: lastRead,
+        condensed: true,
+        showPostTitle: true,
+        post: post ?? comment.post ?? undefined,
+        noDOMId: true,
+        ...treeOptions,
+      }}
       showExtraChildrenButton={showExtraChildrenButton}
-      expandAllThreads={startExpanded}
-      forceUnTruncated={startExpanded}
-      forceUnCollapsed={startExpanded}
-      {...commentNodeProps}
-      treeOptions={treeOptions}
       className={className}
     />
   );

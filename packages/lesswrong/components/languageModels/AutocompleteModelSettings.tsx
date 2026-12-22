@@ -10,7 +10,7 @@ import LinearProgress from "@/lib/vendor/@material-ui/core/src/LinearProgress";
 import { CommentTreeOptions } from "../comments/commentTree";
 import debounce from "lodash/debounce";
 import PostsItem from "../posts/PostsItem";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import ForumIcon from "../common/ForumIcon";
 import SingleColumnSection from "../common/SingleColumnSection";
 import LoadMore from "../common/LoadMore";
@@ -352,9 +352,9 @@ const AuthorSection = ({
             onToggle={onToggle}
             onSelectAll={onSelectAll}
             ItemComponent={({ item }) => (
-              <CommentsNode
+              <CommentPool
                 treeOptions={{ forceSingleLine: true } as CommentTreeOptions}
-                comment={item as CommentsList}
+                comments={[item as CommentsList]}
               />
             )}
           />
@@ -502,9 +502,9 @@ const AutocompleteModelSettingsInner = () => {
               onToggle={setSelectedItems}
               onSelectAll={handleSelectAll}
               ItemComponent={({ item }) => (
-                <CommentsNode
+                <CommentPool
                   treeOptions={{ forceSingleLine: true } as CommentTreeOptions}
-                  comment={item as CommentsList}
+                  comments={[item as CommentsList]}
                 />
               )}
             />

@@ -2,7 +2,7 @@ import React from 'react';
 import type { CommentTreeOptions } from './commentTree';
 import { useSuspenseQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import CommentsNode from "./CommentsNode";
+import CommentPool from "./CommentPool/CommentPool";
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import Loading from '../vulcan-core/Loading';
 
@@ -36,12 +36,12 @@ export const CommentByIdSuspense = ({commentId, nestingLevel=0, isChild=false, t
   const comment = data?.comment?.result;
   if (!comment) return null;
   
-  return <CommentsNode
-    comment={comment}
+  return <CommentPool
+    comments={[comment]}
     nestingLevel={nestingLevel}
     isChild={isChild}
     treeOptions={treeOptions}
-    loadChildrenSeparately={loadChildren}
+    loadReplies={loadChildren ? "all" : undefined}
   />
 }
 

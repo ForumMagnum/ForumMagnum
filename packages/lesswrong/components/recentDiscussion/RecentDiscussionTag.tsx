@@ -1,6 +1,6 @@
 import React, {useState, useCallback} from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
-import { unflattenComments, CommentTreeNode } from '../../lib/utils/unflatten';
+import { flattenCommentBranch, unflattenComments } from '../../lib/utils/unflatten';
 import withErrorBoundary from '../common/withErrorBoundary'
 import { tagGetDiscussionUrl } from '../../lib/collections/tags/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -9,7 +9,7 @@ import type { CommentTreeOptions } from '../comments/commentTree';
 import { TagCommentType } from '../../lib/collections/comments/types';
 import { useOrderPreservingArray } from '../hooks/useOrderPreservingArray';
 import { useRecentDiscussionViewTracking } from './useRecentDiscussionViewTracking';
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import ContentStyles from "../common/ContentStyles";
 import { maybeDate } from '@/lib/utils/dateUtils';
@@ -113,7 +113,6 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
   
   const commentTreeOptions: CommentTreeOptions = {
     refetch,
-    scrollOnExpand: false,
     lastCommentId: lastCommentId,
     highlightDate: maybeDate(tag.lastVisitedAt ?? undefined),
     tag: tag,
@@ -145,19 +144,12 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
       
       {nestedComments.length ? <div className={classes.content}>
         <div className={classes.commentsList}>
-          {nestedComments.map((comment: CommentTreeNode<CommentsList>) =>
-            <div key={comment.item._id}>
-              <CommentsNode
-                treeOptions={commentTreeOptions}
-                startThreadTruncated={true}
-                expandAllThreads={initialExpandAllThreads || expandAllThreads}
-                nestingLevel={1}
-                comment={comment.item}
-                childComments={comment.children}
-                key={comment.item._id}
-              />
-            </div>
-          )}
+          <CommentPool
+            comments={nestedComments.flatMap(flattenCommentBranch)}
+            treeOptions={commentTreeOptions}
+            startTruncated
+            expandAll={initialExpandAllThreads || expandAllThreads}
+          />
         </div>
       </div> : null}
     </div>

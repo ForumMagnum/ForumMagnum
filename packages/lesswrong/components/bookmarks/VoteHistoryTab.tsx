@@ -6,7 +6,7 @@ import { breakpoints } from '@/lib/breakpoints';
 import Loading from "../vulcan-core/Loading";
 import SectionTitle from "../common/SectionTitle";
 import PostsItem from "../posts/PostsItem";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -79,11 +79,11 @@ const VoteHistoryTab = () => {
       );
     } else if (vote.comment) {
       const item = vote.comment;
-      return <CommentsNode
+      return <CommentPool
         key={item._id}
-        comment={item}
+        comments={[item]}
         treeOptions={{showPostTitle: true, forceNotSingleLine: true, post: item.post || undefined}}
-        truncated
+        startTruncated
       />
     }
     return null

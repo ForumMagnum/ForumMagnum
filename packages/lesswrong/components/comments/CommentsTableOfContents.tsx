@@ -13,6 +13,8 @@ import TableOfContentsDivider from "../posts/TableOfContents/TableOfContentsDivi
 import UsersNameDisplay from "../users/UsersNameDisplay";
 import TableOfContentsRow from "../posts/TableOfContents/TableOfContentsRow";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { useCommentPoolComments } from './CommentPool/CommentPoolContext';
+
 const COMMENTS_TITLE_CLASS_NAME = 'CommentsTableOfContentsTitle';
 
 const styles = defineStyles("CommentsTableOfContents", (theme: ThemeType) => ({
@@ -57,7 +59,6 @@ const styles = defineStyles("CommentsTableOfContents", (theme: ThemeType) => ({
 }));
 
 interface CommentsTableOfContentsProps {
-  commentTree?: CommentTreeNode<CommentsList>[],
   answersTree?: CommentTreeNode<CommentsList>[],
   post: PostsWithNavigation | PostsWithNavigationAndRevision,
   highlightDate: Date|undefined,
@@ -68,11 +69,12 @@ const CommentsTableOfContents = (props: CommentsTableOfContentsProps) => {
   return showSidebar ? <CommentsTableOfContentsInner {...props}/> : null;
 }
 
-const CommentsTableOfContentsInner = ({commentTree, answersTree, post, highlightDate}: CommentsTableOfContentsProps) => {
+const CommentsTableOfContentsInner = ({answersTree, post, highlightDate}: CommentsTableOfContentsProps) => {
   const classes = useStyles(styles);
+  const { commentTree } = useCommentPoolComments();
   const flattenedComments = flattenCommentTree([
     ...(answersTree ?? []),
-    ...(commentTree ?? [])
+    ...commentTree
   ]);
   const { landmarkName: highlightedLandmarkName } = useScrollHighlight(
     flattenedComments.map(comment => commentIdToLandmark(comment._id))
@@ -85,16 +87,15 @@ const CommentsTableOfContentsInner = ({commentTree, answersTree, post, highlight
   return <div className={classes.root}>
     <CommentsTableOfContentsTitle post={post}/>
 
-    {answersTree && answersTree.map(answer => <>
+    {answersTree && answersTree.map(answer => <React.Fragment key={answer.item._id}>
       <ToCCommentBlock
-        key={answer.item._id}
         commentTree={answer} indentLevel={1}
         highlightedCommentId={highlightedLandmarkName}
         highlightDate={highlightDate}
       />
       <TableOfContentsDivider/>
-    </>)}
-    {commentTree && commentTree.map(comment => <ToCCommentBlock
+    </React.Fragment>)}
+    {commentTree.map(comment => <ToCCommentBlock
       key={comment.item._id}
       commentTree={comment}
       indentLevel={1}
@@ -150,6 +151,7 @@ const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highli
   const classes = useStyles(styles);
   const navigate = useNavigate();
   const { query, location } = useLocation();
+  const { entriesById, revealComment } = useCommentPoolComments();
   const comment = commentTree.item;
   
   const score = isAF
@@ -171,6 +173,8 @@ const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highli
           // highlights the wrong one.
           const y = commentTop + window.scrollY - getCurrentSectionMark() + 1;
           window.scrollTo({ top: y, behavior: "smooth" });
+        } else if (entriesById.has(comment._id)) {
+          revealComment(comment._id);
         }
 
         delete query.commentId;

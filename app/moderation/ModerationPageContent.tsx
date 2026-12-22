@@ -22,7 +22,7 @@ const userGetProfileUrl = (user: { slug: string } | null): string => {
   return userGetProfileUrlFromSlug(user.slug);
 };
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import CommentsNode from '@/components/comments/CommentsNode';
+import CommentPool from '@/components/comments/CommentPool/CommentPool';
 import Loading from '@/components/vulcan-core/Loading';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
@@ -892,14 +892,14 @@ export default function ModerationPageContent(props: Props) {
                 <Loading />
               ) : moderatorComments && moderatorComments.length > 0 ? (
                 moderatorComments.map((comment: any) => (
-                  <CommentsNode
+                  <CommentPool
                     key={comment._id}
                     treeOptions={{
                       post: comment.post || undefined,
                       forceSingleLine: true
                     }}
-                    comment={comment}
-                    loadChildrenSeparately
+                    comments={[comment]}
+                    loadReplies="all"
                   />
                 ))
               ) : (

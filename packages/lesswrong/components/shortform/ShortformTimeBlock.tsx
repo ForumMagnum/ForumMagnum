@@ -1,5 +1,5 @@
 import React, { FC, useEffect } from 'react';
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import LoadMore from "../common/LoadMore";
 import ContentType from "../posts/PostsPage/ContentType";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
@@ -49,14 +49,14 @@ const ShortformItem: FC<{comment: ShortformComments}> = ({comment}) => {
     return null;
   }
   return (
-    <CommentsNode
+    <CommentPool
       className={classes.shortformItem}
       treeOptions={{
         post: comment.post || undefined,
         forceSingleLine: true
       }}
-      comment={comment}
-      loadChildrenSeparately
+      comments={[comment]}
+      loadReplies="all"
     />
   );
 }

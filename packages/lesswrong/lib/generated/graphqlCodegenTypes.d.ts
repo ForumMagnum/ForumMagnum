@@ -7727,6 +7727,11 @@ type Query = {
   ClassicFrontpagePosts?: Maybe<ClassicFrontpagePostsResult>;
   CommentEmbeddingSearch: Array<Comment>;
   CommentEmbeddingSimilaritySearch: Array<Comment>;
+  /**
+   * The given comments and all of the comments above them in their threads,
+   * except for any that the current user can't see
+   */
+  CommentsWithAncestors: Array<Comment>;
   CommentsWithReacts?: Maybe<CommentsWithReactsResult>;
   ContinueReading?: Maybe<Array<RecommendResumeSequence>>;
   CrossedKarmaThreshold?: Maybe<CrossedKarmaThresholdResult>;
@@ -7988,6 +7993,11 @@ type QueryCommentEmbeddingSearchArgs = {
 type QueryCommentEmbeddingSimilaritySearchArgs = {
   commentId: Scalars['String']['input'];
   scoreBias?: InputMaybe<Scalars['Float']['input']>;
+};
+
+
+type QueryCommentsWithAncestorsArgs = {
+  commentIds: Array<Scalars['String']['input']>;
 };
 
 
@@ -14356,6 +14366,40 @@ type CommentPermalinkQueryVariables = Exact<{
 
 
 type CommentPermalinkQuery = CommentPermalinkQuery_Query;
+
+type CommentPoolCommentsWithAncestorsQuery_CommentsWithAncestors_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsList
+);
+
+type CommentPoolCommentsWithAncestorsQuery_Query = { __typename?: 'Query', CommentsWithAncestors: Array<CommentPoolCommentsWithAncestorsQuery_CommentsWithAncestors_Comment> };
+
+
+type CommentPoolCommentsWithAncestorsQueryVariables = Exact<{
+  commentIds: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+
+type CommentPoolCommentsWithAncestorsQuery = CommentPoolCommentsWithAncestorsQuery_Query;
+
+type CommentPoolRepliesQuery_comments_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsList
+);
+
+type CommentPoolRepliesQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<CommentPoolRepliesQuery_comments_MultiCommentOutput_results_Comment> };
+
+type CommentPoolRepliesQuery_Query = { __typename?: 'Query', comments: CommentPoolRepliesQuery_comments_MultiCommentOutput | null };
+
+
+type CommentPoolRepliesQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type CommentPoolRepliesQuery = CommentPoolRepliesQuery_Query;
 
 type LinkedDraftCommentQueryQuery_comment_SingleCommentOutput_result_Comment = (
   { __typename?: 'Comment' }
@@ -21122,25 +21166,6 @@ type ProfileShortformQueryVariables = Exact<{
 
 
 type ProfileShortformQuery = ProfileShortformQuery_Query;
-
-type multiCommentRepliesToCommentListQueryQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment' }
-  & CommentsList
-);
-
-type multiCommentRepliesToCommentListQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentRepliesToCommentListQueryQuery_comments_MultiCommentOutput_results_Comment> };
-
-type multiCommentRepliesToCommentListQueryQuery_Query = { __typename?: 'Query', comments: multiCommentRepliesToCommentListQueryQuery_comments_MultiCommentOutput | null };
-
-
-type multiCommentRepliesToCommentListQueryQueryVariables = Exact<{
-  selector: InputMaybe<CommentSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiCommentRepliesToCommentListQueryQuery = multiCommentRepliesToCommentListQueryQuery_Query;
 
 type multiCommentShortformThreadListQueryQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }

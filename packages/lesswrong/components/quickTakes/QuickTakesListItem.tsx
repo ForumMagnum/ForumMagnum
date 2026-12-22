@@ -3,7 +3,7 @@ import { useTracking } from "../../lib/analyticsEvents";
 import { isFriendlyUI } from "../../themes/forumTheme";
 import classNames from "classnames";
 import DeferRender from "../common/DeferRender";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import LWQuickTakesCollapsedListItem from "./LWQuickTakesCollapsedListItem";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -74,14 +74,14 @@ const QuickTakesListItem = ({quickTake, linesToDisplay=2}: {
   const expandedComment = (
     <DeferRender ssr={false}>
       <div className={classNames(classes.expandedRoot, { [classes.hidden]: !expanded })}>
-        <CommentsNode
+        <CommentPool
           treeOptions={{
             post: quickTake.post ?? undefined,
             showCollapseButtons: isFriendlyUI(),
             onToggleCollapsed: () => wrappedSetExpanded(!expanded),
           }}
-          comment={quickTake}
-          loadChildrenSeparately
+          comments={[quickTake]}
+          loadReplies="all"
           forceUnTruncated
           forceUnCollapsed
         />

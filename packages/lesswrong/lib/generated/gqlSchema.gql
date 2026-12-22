@@ -383,6 +383,11 @@ extend type Mutation {
 }
 
 extend type Query {
+  """
+  The given comments and all of the comments above them in their threads,
+  except for any that the current user can't see
+  """
+  CommentsWithAncestors(commentIds: [String!]!): [Comment!]!
   CommentEmbeddingSearch(query: String!, scoreBias: Float): [Comment!]!
   CommentEmbeddingSimilaritySearch(commentId: String!, scoreBias: Float): [Comment!]!
 }

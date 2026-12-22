@@ -2,7 +2,7 @@ import React from 'react';
 import { useCurrentUser } from '../common/withUser';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
 import SectionTitle from "../common/SectionTitle";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -50,9 +50,9 @@ const BookmarkedCommentsList = () => {
     <div className={classes.root}>
       <SectionTitle title="Bookmarked Comments"/>
       {bookmarkedComments.map(comment =>
-        <CommentsNode
+        <CommentPool
           key={comment._id}
-          comment={comment}
+          comments={[comment]}
           treeOptions={{
             condensed: true,
             forceSingleLine: true,

@@ -4,7 +4,7 @@ import { Link } from '../../lib/reactRouterWrapper';
 import { commentGetPageUrlFromIds } from '../../lib/collections/comments/helpers';
 import classNames from 'classnames';
 import LWPopper from "../common/LWPopper";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import FormatDate from "../common/FormatDate";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -71,7 +71,7 @@ const CommentKarmaWithPreview = ({comment, displayTitle, reviewedAt}: {
         placement={displayTitle ? "right-start" : "bottom-start"}
       >
       <div className={classes.commentPreview}>
-        <CommentsNode treeOptions={{showPostTitle: true}} comment={comment} forceUnTruncated forceUnCollapsed/>
+        <CommentPool treeOptions={{showPostTitle: true}} comments={[comment]} forceUnTruncated forceUnCollapsed/>
       </div>
     </LWPopper>
   </span>

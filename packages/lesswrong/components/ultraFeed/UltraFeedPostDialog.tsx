@@ -9,7 +9,7 @@ import { BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD } from "@/components/posts/PostsPag
 import LWDialog from "../common/LWDialog";
 import FeedContentBody from "./FeedContentBody";
 import Loading from "../vulcan-core/Loading";
-import CommentsListSection from "../comments/CommentsListSection";
+import CommentsListSection, { CommentsListSectionPoolProvider } from "../comments/CommentsListSection";
 import ForumIcon from '../common/ForumIcon';
 import { DialogContent } from "../widgets/DialogContent";
 import { useQuery } from "@/lib/crud/useQuery";
@@ -58,6 +58,7 @@ import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { ItemsReadContextWrapper } from '../hooks/useRecordPostView';
 import Divider from '../common/Divider';
 import CommentOnPostWithReplies from '../comments/CommentOnPostWithReplies';
+import SeeInContextLink from "../comments/SeeInContextLink";
 import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
@@ -356,12 +357,6 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
   modalWrapper: {
     zIndex: `${theme.zIndexes.ultrafeedModal} !important`,
   },
-  scrolledHighlight: {
-    backgroundColor: `${theme.palette.secondary.light}6c`,
-  },
-  scrolledHighlightFading: {
-    transition: 'background-color 3s ease-out',
-  },
   '& .PostsPagePostFooter-voteBottom': {
     '&.PostsPagePostFooter-lwVote': {
       marginTop: '0 !important',
@@ -413,6 +408,7 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
 
 
 const HIDE_TOC_WORDCOUNT_LIMIT = 300;
+const COMMENT_TREE_OPTIONS = { forceNotSingleLine: true };
 const MAX_ANSWERS_AND_REPLIES_QUERIED = 10000;
 
 const ModalContextWrapper = ({ children, postId, recommId }: { 
@@ -432,13 +428,11 @@ const ModalContextWrapper = ({ children, postId, recommId }: {
 const CommentPermalinkSection = ({ 
   targetComment, 
   displayPost, 
-  targetCommentId,
   onSeeInContext,
 }: {
   targetComment: CommentWithRepliesFragment | null | undefined;
   displayPost: UltraFeedPostFragment | PostsListWithVotes;
-  targetCommentId: string;
-  onSeeInContext: (e: React.MouseEvent) => void;
+  onSeeInContext: () => void;
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
@@ -464,20 +458,15 @@ const CommentPermalinkSection = ({
         key={targetComment._id}
         post={displayPost}
         comment={targetComment}
-        commentNodeProps={{
-          treeOptions: {
-            refetch: () => {},
-            showPostTitle: false,
-          },
-          forceUnTruncated: true,
-          forceUnCollapsed: true,
-          noAutoScroll: true
+        treeOptions={{
+          refetch: () => {},
+          showPostTitle: false,
         }}
+        forceUnTruncated
+        forceUnCollapsed
       />
       <div className={classes.seeInContext}>
-        <a href={`#${targetCommentId}`} onClick={onSeeInContext}>
-          See in context
-        </a>
+        <SeeInContextLink comment={targetComment} onClick={onSeeInContext} />
       </div>
     </>
   );
@@ -635,14 +624,13 @@ const UltraFeedPostDialog = ({
   
   const finalHtml = tocData?.html ?? fullPostForContent?.contents?.html ?? partialPost?.contentsExcerpt?.htmlHighlight ?? "";
   
-  const scrollToElement = useCallback((elementId: string, onSuccess?: () => void) => {
+  const scrollToElement = useCallback((elementId: string) => {
     const scrollTimer = setTimeout(() => {
       const element = document.getElementById(elementId);
       const container = scrollableContentRef.current;
 
       if (element && container) {
         scrollToElementInContainer(container, element, 0.2);
-        onSuccess?.();
       }
     }, 300);
 
@@ -696,39 +684,9 @@ const UltraFeedPostDialog = ({
     }
   };
   
-  const handleSeeInContext = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleSeeInContext = () => {
     captureEvent("ultraFeedPostDialogSeeInContext", { commentId: targetCommentId });
-    
-    if (!targetCommentId) return;
-    
-    const cleanup = scrollToElement(targetCommentId, () => {
-      const element = document.getElementById(targetCommentId);
-      if (element) {
-        // Add highlight instantly
-        element.classList.add(classes.scrolledHighlight);
-
-        // After a brief delay, add transition and remove highlight to trigger fade
-        const removeHighlightTimer = setTimeout(() => {
-          element.classList.add(classes.scrolledHighlightFading);
-          element.classList.remove(classes.scrolledHighlight);
-          
-          // Clean up transition class after animation completes
-          const cleanupTimer = setTimeout(() => {
-            element.classList.remove(classes.scrolledHighlightFading);
-          }, 3000);
-          
-          // Store cleanup timer
-          return () => clearTimeout(cleanupTimer);
-        }, 100);
-        
-        // Store removal timer
-        return () => clearTimeout(removeHighlightTimer);
-      }
-    });
-    
-    return cleanup;
-  }, [targetCommentId, scrollToElement, classes.scrolledHighlight, classes.scrolledHighlightFading, captureEvent]);
+  };
   
   // Scroll to comments section if requested
   useEffect(() => {
@@ -818,6 +776,16 @@ const UltraFeedPostDialog = ({
       className={classes.modalWrapper}
     >
       <ModalContextWrapper postId={postId} recommId={recommId}>
+        <CommentsListSectionPoolProvider
+          comments={comments}
+          loading={isCommentsLoading}
+          isPartialList={!loadMoreProps.hidden}
+          totalComments={totalComments}
+          post={fullPostForContent}
+          highlightDate={undefined}
+          treeOptions={COMMENT_TREE_OPTIONS}
+          isPrimary
+        >
         <DialogContent className={classes.dialogContent}>
             {/* Canonical URL changed to enable audio player to work */}
             {postUrl && (
@@ -893,7 +861,6 @@ const UltraFeedPostDialog = ({
                   {!loadingTargetComment && !targetCommentError && targetComment && <CommentPermalinkSection
                     targetComment={targetComment}
                     displayPost={displayPost}
-                    targetCommentId={targetCommentId}
                     onSeeInContext={handleSeeInContext}
                   />}
                   <div className={classes.dividerMargins}><Divider /></div>
@@ -1025,16 +992,15 @@ const UltraFeedPostDialog = ({
                     {comments && (
                       <CommentsListSection
                         post={fullPostForContent}
-                        comments={comments ?? []}
                         totalComments={totalComments}
-                        commentCount={(comments ?? []).length}
                         loadAllComments={loadMoreProps.loadAll}
                         loadingMoreComments={loadingMoreComments}
                         highlightDate={undefined}
                         setHighlightDate={() => {}}
                         hideDateHighlighting={true}
                         newForm={true}
-                        treeOptions={{ forceNotSingleLine: true }}
+                        ignoreUrl
+                        scrollContainerRef={scrollableContentRef}
                       />
                     )}
                   </div>
@@ -1077,6 +1043,7 @@ const UltraFeedPostDialog = ({
             footnoteHTML={footnoteDialogHTML}
           />
         )}
+        </CommentsListSectionPoolProvider>
       </ModalContextWrapper>
     </LWDialog>
   );

@@ -2,7 +2,7 @@
 import React from 'react';
 import { getUserFromResults } from '../users/UsersProfile';
 import { slugify } from '@/lib/utils/slugify';
-import CommentsNode from "./CommentsNode";
+import CommentPool from "./CommentPool/CommentPool";
 import LoadMore from "../common/LoadMore";
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
@@ -85,7 +85,7 @@ const UserCommentsReplies = ({slug}: {
       <div className={classes.root}>
         {results.map(comment =>
           <div key={comment._id}>
-            <CommentsNode
+            <CommentPool
               treeOptions={{
                 condensed: false,
                 post: comment.post || undefined,
@@ -93,10 +93,9 @@ const UserCommentsReplies = ({slug}: {
                 showPostTitle: true,
                 forceNotSingleLine: true
               }}
-              comment={comment}
-              startThreadTruncated={true}
-              loadChildrenSeparately
-              loadDirectReplies
+              comments={[comment]}
+              startTruncated
+              loadReplies="direct"
             />
           </div>
         )}

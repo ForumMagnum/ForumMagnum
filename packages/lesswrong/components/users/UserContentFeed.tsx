@@ -12,7 +12,7 @@ import { useUltraFeedSettings } from '../hooks/useUltraFeedSettings';
 import { useQueryWithLoadMore } from '../hooks/useQueryWithLoadMore';
 import { MixedTypeFeed } from '../common/MixedTypeFeed';
 import { UserContentFeedQuery as SharedUserContentFeedQuery } from '../common/feeds/feedQueries';
-import CommentsNode from '../comments/CommentsNode';
+import CommentPool from '../comments/CommentPool/CommentPool';
 import RecentDiscussionThread from '../recentDiscussion/RecentDiscussionThread';
 import SingleLineTagUpdates from '../tagging/SingleLineTagUpdates';
 
@@ -337,7 +337,7 @@ function RecentFeed({ userId, filter, feedSettings, removeSideMargins }: {
         },
         profileComment: {
           render: (comment, index) => (
-            <CommentsNode
+            <CommentPool
               key={comment._id}
               treeOptions={{
                 condensed: false,
@@ -346,14 +346,14 @@ function RecentFeed({ userId, filter, feedSettings, removeSideMargins }: {
                 showPostTitle: true,
                 forceNotSingleLine: true,
               }}
-              comment={comment}
-              startThreadTruncated={true}
+              comments={[comment]}
+              startTruncated
             />
           ),
         },
         shortformComment: {
           render: (comment, index) => (
-            <CommentsNode
+            <CommentPool
               key={comment._id}
               treeOptions={{
                 condensed: false,
@@ -362,8 +362,8 @@ function RecentFeed({ userId, filter, feedSettings, removeSideMargins }: {
                 showPostTitle: true,
                 forceNotSingleLine: true,
               }}
-              comment={comment}
-              startThreadTruncated={true}
+              comments={[comment]}
+              startTruncated
             />
           ),
         },

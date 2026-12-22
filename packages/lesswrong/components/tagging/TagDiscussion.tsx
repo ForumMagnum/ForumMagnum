@@ -1,9 +1,8 @@
 import React from 'react';
-import { unflattenComments } from "../../lib/utils/unflatten";
 import { Link } from '../../lib/reactRouterWrapper';
 import classNames from 'classnames';
 import { tagGetDiscussionUrl } from '../../lib/collections/tags/helpers';
-import CommentsList from "../comments/CommentsList";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import Loading from "../vulcan-core/Loading";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -62,18 +61,16 @@ const TagDiscussion = ({tag}: {
   if (loading) return <div  className={classNames(classes.root, classes.loading)} ><Loading /></div>
   if (results?.length === 0) return null
   
-  const nestedComments = results && unflattenComments(results);
-  
   return <div className={classes.root}>
-    {results && <CommentsList
+    {results && <CommentPool
       treeOptions={{
         tag: tag,
         postPage: true,
         showCollapseButtons: true
       }}
       totalComments={totalCount}
-      // Will be defined if results is defined, and we know results is truthy
-      comments={nestedComments!}
+      comments={results}
+      expandAllOnSearch
     />}
     <Link
       to={tagGetDiscussionUrl(tag)}

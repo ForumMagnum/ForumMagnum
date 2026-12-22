@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import CommentsListSection from "../comments/CommentsListSection";
+import CommentsListSection, { CommentsListSectionPoolProvider } from "../comments/CommentsListSection";
 import { NetworkStatus } from "@apollo/client";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -37,7 +37,7 @@ const TagDiscussionSection = ({tag}: {
   });
 
   const results = data?.comments?.results;
-  const { loadAll } = loadMoreProps;
+  const { loadAll, hidden: reachedEnd } = loadMoreProps;
   const totalCount = data?.comments?.totalCount;
   const loadingMore = networkStatus === NetworkStatus.fetchMore;
   
@@ -45,17 +45,25 @@ const TagDiscussionSection = ({tag}: {
     return null
   
   return (
-    <CommentsListSection
-      comments={results} tag={tag ? tag : undefined}
-      loadAllComments={loadAll}
+    <CommentsListSectionPoolProvider
+      comments={results}
+      isPartialList={!reachedEnd}
       totalComments={totalCount as number}
-      commentCount={(results?.length) || 0}
-      loadingMoreComments={loadingMore}
-      newForm={true}
-      newFormProps={{enableGuidelines: false}}
+      tag={tag}
       highlightDate={highlightDate}
-      setHighlightDate={setHighlightDate}
-    />
+      isPrimary
+    >
+      <CommentsListSection
+        tag={tag}
+        loadAllComments={loadAll}
+        totalComments={totalCount as number}
+        loadingMoreComments={loadingMore}
+        newForm={true}
+        newFormProps={{enableGuidelines: false}}
+        highlightDate={highlightDate}
+        setHighlightDate={setHighlightDate}
+      />
+    </CommentsListSectionPoolProvider>
   );
 }
 

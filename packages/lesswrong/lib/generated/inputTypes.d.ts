@@ -11,6 +11,7 @@ interface Query {
   AirtableLeaderboards: Array<AirtableLeaderboardResult>;
   SuggestedFeedSubscriptionUsers: SuggestedFeedSubscriptionUsersResult | null;
   SuggestedTopActiveUsers: SuggestedTopActiveUsersResult | null;
+  CommentsWithAncestors: Array<Comment>;
   CommentEmbeddingSearch: Array<Comment>;
   CommentEmbeddingSimilaritySearch: Array<Comment>;
   CommentsWithReacts: CommentsWithReactsResult | null;

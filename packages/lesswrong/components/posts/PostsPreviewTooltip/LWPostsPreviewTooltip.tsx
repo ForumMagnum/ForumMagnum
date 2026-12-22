@@ -13,7 +13,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import PostsUserAndCoauthors from "../PostsUserAndCoauthors";
 import PostsTitle from "../PostsTitle";
 import { ContentItemBody } from "../../contents/ContentItemBody";
-import CommentsNode from "../../comments/CommentsNode";
+import CommentPool from "../../comments/CommentPool/CommentPool";
 import BookmarkButton from "../BookmarkButton";
 import FormatDate from "../../common/FormatDate";
 import Loading from "../../vulcan-core/Loading";
@@ -291,17 +291,17 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
         </div>
         {renderedComment
           ? <div className={classes.comment}>
-              <CommentsNode
+              <CommentPool
                 treeOptions={{
                   post,
                   hideReply: true,
                   forceNotSingleLine: true,
                 }}
-                truncated
-                comment={renderedComment}
+                startTruncated
+                comments={[renderedComment]}
                 hoverPreview
                 forceUnCollapsed
-                noAutoScroll
+                ignoreUrl
               />
             </div>
           : loading

@@ -9,7 +9,7 @@ import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import SingleColumnSection from "@/components/common/SingleColumnSection";
 import Loading from "@/components/vulcan-core/Loading";
 import FormatDate from "@/components/common/FormatDate";
-import CommentsNode from "@/components/comments/CommentsNode";
+import CommentPool from "@/components/comments/CommentPool/CommentPool";
 import LlmTranscript from "@/components/languageModels/LlmTranscript";
 import ForumIcon from "@/components/common/ForumIcon";
 import LWTooltip from "@/components/common/LWTooltip";
@@ -352,13 +352,13 @@ export default function LlmRunPage({ runId }: { runId: string }) {
 
     <section className={classes.section}>
       <h2 className={classes.sectionLabel}>Output</h2>
-      {triggerComment && <CommentsNode
-        comment={triggerComment}
-        childComments={isCompleted && replyComment ? [{ item: replyComment, children: [] }] : []}
+      {triggerComment && <CommentPool
+        comments={[triggerComment, ...(isCompleted && replyComment ? [replyComment] : [])]}
+        threadRootId={triggerComment._id}
         treeOptions={{ showPostTitle: false, forceNotSingleLine: true }}
-        expandAllThreads
+        expandAll
         forceUnCollapsed
-        noAutoScroll
+        ignoreUrl
       />}
       {isRunning && <div className={classes.outputStatus}><Loading className={classes.inlineLoading} /></div>}
       {run.status === "failed" && <div className={classNames(classes.outputStatus, classes.failed)}>

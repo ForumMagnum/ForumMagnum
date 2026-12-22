@@ -3,7 +3,7 @@
 import React from 'react';
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import LoadMore from "../common/LoadMore";
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQueryWithLoadMore } from '../hooks/useQueryWithLoadMore';
@@ -43,7 +43,7 @@ export const AllReactedCommentsPage = () => {
       <div className={classes.root}>
         {results && results.map((comment: CommentsListWithParentMetadata) =>
           <div key={comment._id}>
-            <CommentsNode
+            <CommentPool
               treeOptions={{
                 condensed: false,
                 post: comment.post || undefined,
@@ -51,7 +51,7 @@ export const AllReactedCommentsPage = () => {
                 showPostTitle: true,
                 forceNotSingleLine: true
               }}
-              comment={comment}
+              comments={[comment]}
             />
           </div>
         )}

@@ -8,6 +8,9 @@ import gql from 'graphql-tag';
 import { updateComment } from '../collections/comments/mutations';
 import { getEmbeddingsFromApi } from '../voyage/client';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
+import { maxDocumentsPerRequestSetting } from '@/lib/instanceSettings';
+import { viewTermsToQuery } from '@/lib/utils/viewUtils';
+import { CommentsViews } from '@/lib/collections/comments/views';
 
 const { Query: commentsWithReactsQuery, typeDefs: commentsWithReactsTypeDefs } = createPaginatedResolver({
   name: "CommentsWithReacts",
@@ -75,6 +78,19 @@ export const graphqlMutations = {
 export const graphqlQueries = {
   ...commentsWithReactsQuery,
   ...popularCommentsQuery,
+  async CommentsWithAncestors(root: void, { commentIds }: { commentIds: string[] }, context: ResolverContext) {
+    const { Comments, repos, currentUser } = context;
+
+    const maxComments = maxDocumentsPerRequestSetting.get(context);
+    if (commentIds.length > maxComments) {
+      throw new Error(`Cannot load the ancestors of more than ${maxComments} comments`);
+    }
+
+    const commentAndAncestorIds = await repos.comments.getCommentIdsWithAncestors(commentIds);
+    const { selector, options } = await viewTermsToQuery(CommentsViews, { view: "default", commentIds: commentAndAncestorIds, limit: maxComments }, undefined, context);
+    const comments = await Comments.find(selector, options).fetch();
+    return await accessFilterMultiple(currentUser, 'Comments', comments, context);
+  },
   async CommentEmbeddingSearch(root: void, args: { query: string, scoreBias: number | null }, context: ResolverContext) {
     const { repos, currentUser } = context;
 
@@ -111,6 +127,11 @@ export const graphqlQueries = {
 
 export const graphqlTypeDefs = gql`
   extend type Query {
+    """
+    The given comments and all of the comments above them in their threads,
+    except for any that the current user can't see
+    """
+    CommentsWithAncestors(commentIds: [String!]!): [Comment!]!
     CommentEmbeddingSearch(query: String!, scoreBias: Float): [Comment!]!
     CommentEmbeddingSimilaritySearch(commentId: String!, scoreBias: Float): [Comment!]!
   }

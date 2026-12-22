@@ -60,13 +60,6 @@ export interface CommentTreeOptions {
   refetch?: () => void,
   
   /**
-   * If passed, expanding this comment (from single-line or truncated)
-   * will also scroll it into view. Seems to only be used in recent
-   * discussion.
-   */
-  scrollOnExpand?: boolean,
-  
-  /**
    * If a comment is collapsed to single-line mode, hide its date and
    * nomination/review/etc type.
    */
@@ -126,12 +119,6 @@ export interface CommentTreeOptions {
    */
   forceNotSingleLine?: boolean,
 
-  /**
-   * If passed, expand all comments in the tree whose IDs are in the set (and only those comments).
-   * This takes precedence over both `forceSingleLine` and `forceNotSingleLine`.
-   */
-  expandOnlyCommentIds?: Set<string>,
-  
   /**
    * By default, every comment has its comment ID added to the DOM as an
    * element ID, to enable within-page linking. If passed, skip those
@@ -209,3 +196,13 @@ export interface CommentTreeOptions {
    */
   redirectAfterEditSubmit?: boolean,
 }
+
+export const COMMENT_DRAFT_TREE_OPTIONS: CommentTreeOptions = {
+  condensed: true,
+  singleLineCollapse: true,
+  hideSingleLineMeta: true,
+  forceSingleLine: true,
+  showCollapseButtons: false,
+  initialShowEdit: true,
+  hideReply: true
+};

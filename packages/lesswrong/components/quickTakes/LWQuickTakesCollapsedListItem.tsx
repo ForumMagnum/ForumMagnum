@@ -7,7 +7,7 @@ import classNames from "classnames";
 import { commentBodyStyles } from "../../themes/stylePiping";
 import ForumIcon from "../common/ForumIcon";
 import LWPopper from "../common/LWPopper";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import CommentsItemMeta from "../comments/CommentsItem/CommentsItemMeta";
 import CommentBottomCaveats from "../comments/CommentsItem/CommentBottomCaveats";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
@@ -172,10 +172,9 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
       clickable={false}
     >
       <div className={classes.hoverOver}>
-        <CommentsNode
-          truncated
-          nestingLevel={1}
-          comment={quickTake}
+        <CommentPool
+          startTruncated
+          comments={[quickTake]}
           treeOptions={{
             post: quickTake.post || undefined,
             hideActionsMenu: true,

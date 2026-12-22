@@ -6,9 +6,9 @@ import moment from 'moment';
 import { userIsAllowedToComment } from '../../lib/collections/users/helpers';
 import { Menu } from '@/components/widgets/Menu';
 import { useCurrentUser } from '../common/withUser';
-import { unflattenComments } from '../../lib/utils/unflatten';
 import classNames from 'classnames';
 import { postGetCommentCountStr, userIsPostCoauthor } from '../../lib/collections/posts/helpers';
+import { commentIncludedInCounts } from '../../lib/collections/comments/helpers';
 import CommentsNewForm, { CommentsNewFormProps } from './CommentsNewForm';
 import { Link } from '../../lib/reactRouterWrapper';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
@@ -19,7 +19,9 @@ import CalendarDate from "../common/CalendarDate";
 import LastVisitList from "./LastVisitList";
 import CantCommentExplanation from "./CantCommentExplanation";
 import LWTooltip from "../common/LWTooltip";
-import CommentsList from "./CommentsList";
+import { CommentPoolProvider, type CommentPoolOptions } from "./CommentPool/CommentPoolProvider";
+import { CommentPoolThreads, type CommentPoolThreadsProps } from "./CommentPool/CommentPoolThreads";
+import { useCommentPoolComments } from "./CommentPool/CommentPoolContext";
 import PostsPageCrosspostComments from "../posts/PostsPage/PostsPageCrosspostComments";
 import MetaInfo from "../common/MetaInfo";
 import Row from "../common/Row";
@@ -89,44 +91,62 @@ const styles = defineStyles("CommentsListSection", (theme: ThemeType) => ({
   },
 }))
 
+const noComments: CommentsList[] = [];
+
+/**
+ * The pool for the comments in a `CommentsListSection`, which has to be
+ * somewhere inside of this. They're separate so that other parts of the page
+ * can be inside the pool too.
+ */
+export const CommentsListSectionPoolProvider = ({comments, post, tag, highlightDate, treeOptions: treeOptionsOverride, children, ...poolOptions}: {
+  comments: CommentsList[]|undefined,
+  post?: PostsMinimumInfo,
+  tag?: TagBasicInfo,
+  highlightDate: Date|undefined,
+  treeOptions?: Partial<CommentTreeOptions>,
+  children: React.ReactNode,
+} & Pick<CommentPoolOptions, "totalComments"|"loading"|"isPartialList"|"isPrimary">) => {
+  const treeOptions: CommentTreeOptions = useMemo(() => ({
+    highlightDate: highlightDate,
+    post: post,
+    postPage: true,
+    showCollapseButtons: true,
+    tag: tag,
+    ...treeOptionsOverride,
+  }), [highlightDate, post, tag, treeOptionsOverride]);
+
+  return <CommentPoolProvider comments={comments ?? noComments} treeOptions={treeOptions} expandAllOnSearch {...poolOptions}>
+    {children}
+  </CommentPoolProvider>
+}
+
 const CommentsListSection = ({
   post,
   tag,
-  commentCount,
   totalComments,
   loadAllComments,
   loadingMoreComments,
-  loading,
-  comments,
-  parentAnswerId,
-  startThreadTruncated,
   newForm=true,
   newFormProps={},
   highlightDate,
   hideDateHighlighting,
   setHighlightDate,
-  treeOptions: treeOptionsOverride,
+  ignoreUrl,
+  scrollContainerRef,
 }: {
   post?: PostsDetails,
   tag?: TagBasicInfo,
-  commentCount: number,
   totalComments: number,
   loadAllComments: () => void,
   loadingMoreComments: boolean,
-  loading?: boolean,
-  comments: CommentsList[],
-  parentAnswerId?: string,
-  startThreadTruncated?: boolean,
   newForm: boolean,
   newFormProps?: Partial<CommentsNewFormProps>,
   highlightDate: Date|undefined,
   hideDateHighlighting?: boolean,
   setHighlightDate: (newValue: Date|undefined) => void,
-  treeOptions?: Partial<CommentTreeOptions>,
-}) => {
+} & Pick<CommentPoolThreadsProps, "ignoreUrl"|"scrollContainerRef">) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
-  const commentTree = useMemo(() => unflattenComments(comments), [comments]);
   const [restoreScrollPos, setRestoreScrollPos] = useState(-1);
 
   useEffect(() => {
@@ -147,15 +167,6 @@ const CommentsListSection = ({
     && (currentUser._id === postAuthor?._id || userIsPostCoauthor(currentUser, post));
     
   const commentCountNode = !!totalComments && <span className={classes.commentCount}>{totalComments}</span>
-  
-  const treeOptions: CommentTreeOptions = useMemo(() => ({
-    highlightDate: highlightDate,
-    post: post,
-    postPage: true,
-    showCollapseButtons: true,
-    tag: tag,
-    ...treeOptionsOverride,
-  }), [highlightDate, post, tag, treeOptionsOverride]);
 
   return (
     <div className={classNames(classes.root, {[classes.maxWidthRoot]: !tag})}>
@@ -177,10 +188,7 @@ const CommentsListSection = ({
               <CommentsNewForm
                 post={post}
                 tag={tag}
-                prefilledProps={{
-                  parentAnswerId: parentAnswerId,
-                  ...(userIsDebateParticipant ? { debateResponse: true } : {})
-                }}
+                prefilledProps={userIsDebateParticipant ? { debateResponse: true } : {}}
                 interactionType="comment"
                 {...newFormProps}
                 {...(userIsDebateParticipant ? { formProps: { post } } : {})}
@@ -192,24 +200,15 @@ const CommentsListSection = ({
       {currentUser && post && <CommentsDraftList userId={currentUser._id} postId={post._id} initialLimit={1} showTotal silentIfEmpty />}
       {totalComments ? <CommentsListSectionTitle
         post={post}
-        commentCount={commentCount}
         totalComments={totalComments}
         loadAllComments={loadAllComments}
         loadingMoreComments={loadingMoreComments}
-        comments={comments}
         highlightDate={highlightDate}
         hideDateHighlighting={hideDateHighlighting}
         setHighlightDate={setHighlightDate}
         setRestoreScrollPos={setRestoreScrollPos}
       /> : null}
-      <CommentsList
-        treeOptions={treeOptions}
-        totalComments={totalComments}
-        comments={commentTree}
-        startThreadTruncated={startThreadTruncated}
-        parentAnswerId={parentAnswerId}
-        loading={loading}
-      />
+      <CommentPoolThreads ignoreUrl={ignoreUrl} scrollContainerRef={scrollContainerRef} />
       <PostsPageCrosspostComments />
       <Row justifyContent="flex-end">
         <LWTooltip title="View deleted comments and banned users">
@@ -224,22 +223,18 @@ const CommentsListSection = ({
 
 function CommentsListSectionTitle({
   post,
-  commentCount,
   totalComments,
   loadAllComments,
   loadingMoreComments,
-  comments,
   highlightDate,
   hideDateHighlighting,
   setHighlightDate,
   setRestoreScrollPos,
 }: {
   post?: PostsDetails,
-  commentCount: number,
   totalComments: number,
   loadAllComments: () => void,
   loadingMoreComments: boolean,
-  comments: CommentsList[],
   highlightDate: Date|undefined,
   hideDateHighlighting?: boolean,
   setHighlightDate: (newValue: Date|undefined) => void,
@@ -248,6 +243,9 @@ function CommentsListSectionTitle({
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
+  const { comments } = useCommentPoolComments();
+  // A post's comment count leaves out some of the comments that are displayed, eg deleted ones
+  const commentCount = post ? comments.filter(commentIncludedInCounts).length : comments.length;
   const newCommentsSinceDate = highlightDate
     ? comments.filter(comment => new Date(comment.postedAt).getTime() > new Date(highlightDate).getTime()).length
     : 0;

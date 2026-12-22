@@ -1,9 +1,8 @@
 import React from 'react';
-import { unflattenComments } from '../../lib/utils/unflatten';
 import { singleLineStyles } from '../comments/SingleLineComment';
 import { CONDENSED_MARGIN_BOTTOM } from '../comments/CommentFrame';
 import Loading from "../vulcan-core/Loading";
-import CommentsList from "../comments/CommentsList";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import SubSection from "../common/SubSection";
 import CommentOnPostWithReplies from "../comments/CommentOnPostWithReplies";
 import LoadMore from "../common/LoadMore";
@@ -69,7 +68,6 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
   const results = data?.comments?.results;
 
   const lastCommentId = results && results[0]?._id
-  const nestedComments = results ? unflattenComments(results) : [];
   const placeholderArray = new Array(placeholderCount).fill(1)
 
   if (!results?.length && !placeholderCount) return null
@@ -93,7 +91,7 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
             </ContentStyles>
           )}
         </div>}
-        {singleLine ? <CommentsList
+        {singleLine ? <CommentPool
           treeOptions={{
             lastCommentId: lastCommentId,
             highlightDate: maybeDate(post.lastVisitedAt ?? undefined),
@@ -104,8 +102,10 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
             post: post,
             forceSingleLine: true
           }}
-          comments={nestedComments}
-          startThreadTruncated={true}
+          comments={results ?? []}
+          startTruncated
+          topLevelStartsOpen={post.shortform}
+          expandAllOnSearch
         />
         : <div>
           {results && results.map((comment) => <CommentOnPostWithReplies key={comment._id} comment={comment} post={post}/>)}

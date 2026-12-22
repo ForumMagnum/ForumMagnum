@@ -2,7 +2,7 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { getResponseCounts, isDialogueParticipant, postGetNarrationRecording, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
-import { commentGetDefaultView, commentIncludedInCounts } from '../../../lib/collections/comments/helpers'
+import { commentGetDefaultView } from '../../../lib/collections/comments/helpers'
 import { useCurrentUser } from '../../common/withUser';
 import withErrorBoundary from '../../common/withErrorBoundary'
 import { useRecordPostView } from '../../hooks/useRecordPostView';
@@ -17,7 +17,7 @@ import { isValidCommentView } from '../../../lib/commentViewOptions';
 import isEmpty from 'lodash/isEmpty';
 import qs from 'qs';
 import { subscriptionTypes } from '../../../lib/collections/subscriptions/helpers';
-import { unflattenComments } from '../../../lib/utils/unflatten';
+import { unflattenComments, type CommentTreeNode } from '../../../lib/utils/unflatten';
 import { postHasAudioPlayer } from './PostsAudioPlayerWrapper';
 import { ImageProvider } from './ImageContext';
 import { getMarketInfo, highlightMarket } from '../../../lib/collections/posts/annualReviewMarkets';
@@ -53,7 +53,8 @@ import Row from "../../common/Row";
 import AnalyticsInViewTracker from "../../common/AnalyticsInViewTracker";
 import PostsPageQuestionContent from "../../questions/PostsPageQuestionContent";
 import AFUnreviewedCommentCount from "../../alignment-forum/AFUnreviewedCommentCount";
-import CommentsListSection from "../../comments/CommentsListSection";
+import CommentsListSection, { CommentsListSectionPoolProvider } from "../../comments/CommentsListSection";
+import { useCommentPoolComments } from "../../comments/CommentPool/CommentPoolContext";
 import { usePublishedNarrationComments } from "../../narration/narrationComments";
 import NarrationPlayer from "../../narration/NarrationPlayer";
 import { useNarrationPlayerPeek } from "../../narration/useNarrationPlayerPeek";
@@ -522,7 +523,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     skip: preview,
   });
 
-  const { loading, data: rawData, networkStatus, loadMoreProps: { loadAll } } = lazyResults;
+  const { loading, data: rawData, networkStatus, loadMoreProps: { loadAll, hidden: hasAllComments } } = lazyResults;
   const rawComments = rawData?.comments?.results;
   const loadingMore = networkStatus === NetworkStatus.fetchMore;
 
@@ -542,12 +543,8 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, rawComments, currentUser?._id]);
 
-  const displayedPublicCommentCount = comments?.filter(c => commentIncludedInCounts(c))?.length ?? 0;
   const { commentCount: totalComments } = getResponseCounts({ post, answers, forumType })
-  const commentTree = useMemo(() => unflattenComments(comments ?? []), [comments]);
   const answersTree = useMemo(() => unflattenComments(answersAndReplies ?? []), [answersAndReplies]);
-  const answersThenComments = useMemo(() => [...answersTree, ...commentTree], [answersTree, commentTree]);
-  usePublishedNarrationComments(answersThenComments);
   const answerCount = post.question ? answersTree.length : undefined;
 
   // Hide the table of contents on questions that are foreign crossposts
@@ -593,7 +590,9 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
 
   const header = <>
     {fullPost && !linkedCommentId && <>
-      <StructuredData generate={() => getStructuredData({post: fullPost, description, commentTree, answersTree, forumType})}/>
+      <StructuredData generate={() => getStructuredData({
+        post: fullPost, description, commentTree: unflattenComments(comments ?? []), answersTree, forumType
+      })}/>
     </>}
     {/* Header/Title */}
     <AnalyticsContext pageSectionContext="postHeader">
@@ -753,12 +752,9 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
           <AnalyticsContext pageSectionContext="commentsSection">
           <Suspense>
             {fullPost && <CommentsListSection
-              comments={comments ?? []}
               loadAllComments={loadAll}
               totalComments={totalComments}
-              commentCount={displayedPublicCommentCount}
               loadingMoreComments={loadingMore}
-              loading={loading}
               post={fullPost}
               newForm={!post.question && (!post.shortform || post.userId===currentUser?._id)}
               highlightDate={highlightDate ?? undefined}
@@ -773,7 +769,6 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
 
   const commentsToC = fullPost
     ? <CommentsTableOfContents
-        commentTree={commentTree}
         answersTree={answersTree}
         post={fullPost}
         highlightDate={highlightDate ?? undefined}
@@ -786,6 +781,16 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     <SideItemsContainer>
     <ImageProvider>
     <SideItemVisibilityContextProvider post={fullPost}>
+    <CommentsListSectionPoolProvider
+      comments={comments}
+      loading={loading}
+      isPartialList={!hasAllComments}
+      totalComments={totalComments}
+      post={post}
+      highlightDate={highlightDate ?? undefined}
+      isPrimary
+    >
+    <PublishedNarrationComments answersTree={answersTree}/>
     {splashHeaderImage}
     <MultiToCLayout
       segments={[
@@ -816,6 +821,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
       />}
       embedded={embedded}
     />
+    </CommentsListSectionPoolProvider>
     </SideItemVisibilityContextProvider>
     </ImageProvider>
     </SideItemsContainer>
@@ -823,6 +829,15 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     <PostsBottomBar />
     </PostsPageContext.Provider>
   </AnalyticsContext>
+}
+
+const PublishedNarrationComments = ({answersTree}: {
+  answersTree: Array<CommentTreeNode<CommentsList>>
+}) => {
+  const { commentTree } = useCommentPoolComments();
+  const answersThenComments = useMemo(() => [...answersTree, ...commentTree], [answersTree, commentTree]);
+  usePublishedNarrationComments(answersThenComments);
+  return null;
 }
 
 export default registerComponent('PostsPage', PostsPage, {

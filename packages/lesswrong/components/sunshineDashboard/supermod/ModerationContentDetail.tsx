@@ -1,6 +1,6 @@
 import React, { useCallback, useRef } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import CommentsNode from '@/components/comments/CommentsNode';
+import CommentPool from '@/components/comments/CommentPool/CommentPool';
 import { isMapPin, isPost, type ModerationContentItem } from './helpers';
 import ForumIcon from '@/components/common/ForumIcon';
 import { Link } from '@/lib/reactRouterWrapper';
@@ -170,7 +170,7 @@ const ModerationContentDetail = ({
           </div>
           : <div className={classes.commentsNode}>
             {inboxPane && item.postId && <ModerationCommentPostContext postId={item.postId} showOpeningText={!item.parentCommentId} />}
-            <CommentsNode treeOptions={{showPostTitle: !inboxPane || !item.postId}} comment={item} forceUnTruncated forceUnCollapsed showParentDefault={inboxPane}/>
+            <CommentPool treeOptions={{showPostTitle: !inboxPane || !item.postId}} comments={[item]} forceUnTruncated forceUnCollapsed showParentDefault={inboxPane}/>
             </div>
           }
       </div>

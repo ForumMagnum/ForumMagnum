@@ -1,8 +1,9 @@
 import React from 'react';
-import { unflattenComments } from '../../lib/utils/unflatten';
+import sortBy from 'lodash/sortBy';
+import { flattenCommentBranch, unflattenComments } from '../../lib/utils/unflatten';
 import { CommentTreeOptions } from '../comments/commentTree';
 import Loading from "../vulcan-core/Loading";
-import CommentsList from "../comments/CommentsList";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -32,23 +33,23 @@ const PostsItemNewCommentsListNode = ({commentsList, loadingState, title, revers
 }) => {
   const classes = useStyles(styles);
   const lastCommentId = commentsList && commentsList[0]?._id
-  const nestedComments = commentsList && unflattenComments(commentsList);
-
-  if (reverseOrder) {
-    nestedComments?.sort((a, b) => new Date(a.item.postedAt).getTime() - new Date(b.item.postedAt).getTime());
-  }
+  const orderedComments = (commentsList && reverseOrder)
+    ? sortBy(unflattenComments(commentsList), thread => new Date(thread.item.postedAt)).flatMap(flattenCommentBranch)
+    : commentsList;
 
   return (
     <div>
       {title && <div className={classes.title}>{title}</div>}
-      {nestedComments && <CommentsList
+      {orderedComments && <CommentPool
         treeOptions={{
           ...treeOptions,
           lastCommentId: lastCommentId,
           post: post,
         }}
-        comments={nestedComments}
-        startThreadTruncated={true}
+        comments={orderedComments}
+        startTruncated
+        topLevelStartsOpen={post.shortform}
+        expandAllOnSearch
       />}
       {loadingState && <Loading className={classes.loading}/>}
     </div>
