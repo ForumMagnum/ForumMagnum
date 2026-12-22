@@ -12,26 +12,28 @@ const storedOptionsSchema = z.object({
   paramOverrides: z.record(z.string(), z.unknown()).catch({}),
 }).catch({ scenario: defaultPostsListDebugOptions.scenario, paramOverrides: {} });
 
-const isStoredOverride = (name: keyof FrontpageScoringParams, value: unknown): value is number =>
-  isValidFrontpageScoringOverride(name, value) && value !== frontpageScoringParamSpecs[name].defaultValue;
+type ScoringDefaults = Partial<FrontpageScoringParams> | undefined;
+
+const isStoredOverride = (name: keyof FrontpageScoringParams, value: unknown, defaults: ScoringDefaults): value is number =>
+  isValidFrontpageScoringOverride(name, value) && value !== (defaults?.[name] ?? frontpageScoringParamSpecs[name].defaultValue);
 
 // The cookie outlives the code that wrote it. A parameter can since have been
 // removed, had its range narrowed or had its default changed, and the server
 // rejects a query that has an override it doesn't accept. So whatever isn't a
 // valid override anymore is dropped rather than passed on.
-function parseStoredOptions(stored: unknown): PostsListDebugOptions {
+function parseStoredOptions(stored: unknown, defaults: ScoringDefaults): PostsListDebugOptions {
   const { scenario, paramOverrides } = storedOptionsSchema.parse(stored);
   const validParamOverrides = objectKeys(frontpageScoringParamSpecs).flatMap<[keyof FrontpageScoringParams, number]>(name => {
     const value = paramOverrides[name];
-    return isStoredOverride(name, value) ? [[name, value]] : [];
+    return isStoredOverride(name, value, defaults) ? [[name, value]] : [];
   });
   return { scenario, paramOverrides: Object.fromEntries(validParamOverrides) };
 }
 
-export function usePostsListDebugOptions(): { options: PostsListDebugOptions, setOptions: (options: PostsListDebugOptions) => void } {
+export function usePostsListDebugOptions(defaults: ScoringDefaults): { options: PostsListDebugOptions, setOptions: (options: PostsListDebugOptions) => void } {
   const [cookies, setCookie, removeCookie] = useCookiesWithConsent([POSTS_LIST_DEBUG_OPTIONS_COOKIE]);
   const storedOptions = cookies[POSTS_LIST_DEBUG_OPTIONS_COOKIE];
-  const options = useMemo(() => parseStoredOptions(storedOptions), [storedOptions]);
+  const options = useMemo(() => parseStoredOptions(storedOptions, defaults), [storedOptions, defaults]);
 
   const setOptions = (newOptions: PostsListDebugOptions) => {
     if (hasCustomDebugOptions(newOptions)) {
