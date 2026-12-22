@@ -4,7 +4,7 @@ import isEqual from 'lodash/isEqual';
 import mapValues from 'lodash/mapValues';
 import Radio from '@/lib/vendor/@material-ui/core/src/Radio';
 import FormControlLabel from '@/lib/vendor/@material-ui/core/src/FormControlLabel';
-import { frontpageScoringParamSpecs, isValidFrontpageScoringOverride, MIN_ACTIVITY_FOR_RESERVED_RECENT_SLOTS, type FrontpageScoringParams } from '@/lib/scoring';
+import { frontpageScoringParamSpecs, isValidFrontpageScoringOverride, type FrontpageScoringParams } from '@/lib/scoring';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
 import { useCurrentUser } from '../common/withUser';
@@ -152,7 +152,7 @@ const scoringParamFields: ScoringParamField[] = [
   {
     name: "reservedRecentSlots",
     label: "Reserved recent slots",
-    description: `With an activity factor of ${MIN_ACTIVITY_FOR_RESERVED_RECENT_SLOTS} or higher, unread posts among the newest N get random positions on the first page. They must have positive karma and pass personal blog and tag filters without reductions.`,
+    description: "Of the newest N posts, randomly place unread posts with positive karma on the first page of Recent. Posts reduced or hidden by personal blog or tag filters don't get a reserved slot.",
     step: 1,
   },
   {

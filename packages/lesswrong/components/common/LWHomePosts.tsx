@@ -467,14 +467,13 @@ const LWHomePosts = ({ children, }: {
 
   const [postsListDebugVisible, setPostsListDebugVisible] = useState(false);
   const [visitorScenario, setVisitorScenario] = useState<VisitorScenario>("actual");
-  const [overridesByTab, setOverridesByTab] = useState<Record<string, Partial<FrontpageScoringParams>>>({});
-  const scoringParamOverrides = overridesByTab[selectedTab];
-  const scoringDefaults = getFrontpageScoringDefaults(selectedTab, !!currentUser);
+  const [scoringParamOverrides, setScoringParamOverrides] = useState<Partial<FrontpageScoringParams>>({});
+  const scoringDefaults = getFrontpageScoringDefaults(!!currentUser);
   const showPostsListDebugButton = (userIsAdmin(currentUser) || query.postsListDebug === '1')
     && postsListDebugTabs.includes(selectedTab);
   const postsListDebugActive = showPostsListDebugButton && postsListDebugVisible;
   const scoringOverrides = useMemo(
-    () => postsListDebugActive ? getDebugScoringOverrides(visitorScenario, scoringParamOverrides ?? {}) : undefined,
+    () => postsListDebugActive ? getDebugScoringOverrides(visitorScenario, scoringParamOverrides) : undefined,
     [postsListDebugActive, visitorScenario, scoringParamOverrides],
   );
   const postsListDebugSettings = useMemo(
@@ -593,12 +592,11 @@ const LWHomePosts = ({ children, }: {
 
   const postsListDebugSettingsElement = postsListDebugActive && settingsPotentiallyVisible && <div className={settingsVisibleClassName}>
     <PostsListDebugSettings
-      key={selectedTab}
       defaults={scoringDefaults}
       scenario={visitorScenario}
       onScenarioChange={setVisitorScenario}
-      paramOverrides={scoringParamOverrides ?? {}}
-      onParamOverridesChange={overrides => setOverridesByTab(previous => ({ ...previous, [selectedTab]: overrides }))}
+      paramOverrides={scoringParamOverrides}
+      onParamOverridesChange={setScoringParamOverrides}
     />
   </div>;
 
