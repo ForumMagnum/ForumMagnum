@@ -211,7 +211,7 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
 
   const { loading, data: dataHighlight } = useQuery(HighlightWithHashQuery, {
     variables: { documentId: post?.fmCrosspost?.foreignPostId ?? post?._id, hash },
-    skip: !post || (!hash && !!post.contents),
+    skip: !post || (!hash && !!post.contentsExcerpt),
     fetchPolicy: "cache-first",
   });
   const postWithHighlight = dataHighlight?.post?.result;
@@ -227,7 +227,7 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
 
   if (!post) return null
   
-  const { wordCount = 0, htmlHighlight = "" } = post.contents || {}
+  const { wordCount = 0, htmlHighlight = "" } = post.contentsExcerpt || {}
 
   const highlightContents = postWithHighlight?.contents?.htmlHighlightStartingAtHash || post.customHighlight?.html || htmlHighlight
 

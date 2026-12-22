@@ -6519,6 +6519,7 @@ interface Revision {
 interface RevisionExcerpt {
   _id: string;
   version: string;
+  editedAt: Date;
   wordCount: number;
   htmlHighlight: string;
   plaintextDescription: string;

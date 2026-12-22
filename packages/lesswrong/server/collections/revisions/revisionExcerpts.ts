@@ -1,7 +1,9 @@
 import keyBy from "lodash/keyBy";
 import uniq from "lodash/uniq";
+import { plaintextDescriptionFromHTML } from "@/lib/collections/revisions/newSchema";
 import { PLAINTEXT_HTML_TRUNCATION_LENGTH } from "@/lib/collections/revisions/revisionConstants";
-import { getTruncatedLength, highlightMaxChars, splitOutStyleElements } from "@/lib/editor/ellipsize";
+import { getTruncatedLength, highlightFromHTML, highlightMaxChars, splitOutStyleElements } from "@/lib/editor/ellipsize";
+import { getNormalizedEditableResolver } from "@/lib/editor/make_editable";
 import { getWithCustomLoader } from "@/lib/loaders";
 import { truncatise } from "@/lib/truncatise";
 import { userCanReadRevision } from "@/server/permissions/accessFilters";
@@ -81,10 +83,38 @@ export async function getLatestContentsWithHtmlHead(
   );
 }
 
-/** The source object for the fields of the `RevisionExcerpt` graphql type */
-export async function getPostContentsExcerpt(post: DbPost, context: ResolverContext): Promise<RevisionWithHtmlHead | null> {
+interface PostContentsExcerpt extends Pick<DbRevision, "_id" | "version" | "editedAt" | "wordCount"> {
+  readonly htmlHighlight: string
+  readonly plaintextDescription: string
+}
+
+// These are getters, rather than resolvers of the graphql type, because
+// `fetchFragment` doesn't run the resolvers of types that aren't collections
+function toContentsExcerpt(
+  { _id, version, editedAt, wordCount, html }: Pick<DbRevision, "_id" | "version" | "editedAt" | "wordCount" | "html">,
+): PostContentsExcerpt {
+  return {
+    _id, version, editedAt, wordCount,
+    get htmlHighlight() { return highlightFromHTML(html); },
+    get plaintextDescription() { return plaintextDescriptionFromHTML(html); },
+  };
+}
+
+/**
+ * Resolver for `Post.contentsExcerpt`. Heads are only stored for the latest
+ * version, so if a version is given, this loads the whole revision.
+ */
+export async function getPostContentsExcerpt(
+  post: DbPost,
+  args: { version?: string },
+  context: ResolverContext,
+): Promise<PostContentsExcerpt | null> {
+  if (args.version) {
+    const revision = await getNormalizedEditableResolver<"Posts">("contents")(post, args, context);
+    return revision && toContentsExcerpt(revision);
+  }
   const revision = await getLatestContentsWithHtmlHead(post, context);
   return revision && await userCanReadRevision(context.currentUser, revision, context)
-    ? revision
+    ? toContentsExcerpt(revision)
     : null;
 }

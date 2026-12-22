@@ -436,7 +436,7 @@ const CommentPermalinkSection = ({
   onSeeInContext,
 }: {
   targetComment: CommentWithRepliesFragment | null | undefined;
-  displayPost: PostsPage | UltraFeedPostFragment | PostsListWithVotes;
+  displayPost: UltraFeedPostFragment | PostsListWithVotes;
   targetCommentId: string;
   onSeeInContext: (e: React.MouseEvent) => void;
 }) => {
@@ -528,7 +528,7 @@ type UltraFeedPostDialogProps = {
   post?: never;
   partialPost: PostsListWithVotes;
 } & UltraFeedPostDialogBaseProps | {
-  post: (PostsPage & { podcastEpisode: PostPodcastEpisode['podcastEpisode'] }) | UltraFeedPostFragment;
+  post: UltraFeedPostFragment;
   partialPost?: never;
 } & UltraFeedPostDialogBaseProps
 
@@ -620,11 +620,11 @@ const UltraFeedPostDialog = ({
   const { commentCount: totalComments } = getResponseCounts({ post: displayPost, answers, forumType });
   const votingSystem = getVotingSystemByName(displayPost.votingSystem || 'default');
   const { isLinkpost, linkpostDomain } = detectLinkpost(displayPost);
-  const aboveLinkpostThreshold = displayPost.contents?.wordCount && 
-    displayPost.contents?.wordCount >= BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD;
+  const aboveLinkpostThreshold = displayPost.contentsExcerpt?.wordCount && 
+    displayPost.contentsExcerpt?.wordCount >= BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD;
   
   // Table of contents
-  const initialWordCount = partialPost?.contents?.wordCount ?? post?.contents?.wordCount ?? 0;
+  const initialWordCount = partialPost?.contentsExcerpt?.wordCount ?? post?.contentsExcerpt?.wordCount ?? 0;
   const shouldShowToc = initialWordCount > HIDE_TOC_WORDCOUNT_LIMIT;
   const tocData = useDynamicTableOfContents({
     html: fullPostForContent?.contents?.html ?? null,
@@ -633,7 +633,7 @@ const UltraFeedPostDialog = ({
   });
   const hasTocData = !!tocData && (tocData.sections ?? []).length > 0;
   
-  const finalHtml = tocData?.html ?? fullPostForContent?.contents?.html ?? partialPost?.contents?.htmlHighlight ?? "";
+  const finalHtml = tocData?.html ?? fullPostForContent?.contents?.html ?? partialPost?.contentsExcerpt?.htmlHighlight ?? "";
   
   const scrollToElement = useCallback((elementId: string, onSuccess?: () => void) => {
     const scrollTimer = setTimeout(() => {
@@ -759,10 +759,10 @@ const UltraFeedPostDialog = ({
       wordCount: fullPostForContent.contents.wordCount ?? 0,
       showLoading: false,
     };
-  } else if (partialPost?.contents?.htmlHighlight) {
+  } else if (partialPost?.contentsExcerpt?.htmlHighlight) {
     contentData = {
       html: finalHtml,
-      wordCount: partialPost.contents.wordCount ?? 0,
+      wordCount: partialPost.contentsExcerpt.wordCount ?? 0,
       showLoading: true,
     };
   }

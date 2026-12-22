@@ -545,9 +545,9 @@ const UltraFeedPostItem = ({
     ? `This is a special post for quick takes (aka "shortform"). Only the owner can create top-level comments.`
     : undefined
 
-  const displayHtml = fullPost?.contents?.html ?? post.contents?.htmlHighlight ?? shortformHtml;
+  const displayHtml = fullPost?.contents?.html ?? post.contentsExcerpt?.htmlHighlight ?? shortformHtml;
   
-  const displayWordCount = post.shortform ? 0 : post.contents?.wordCount;
+  const displayWordCount = post.shortform ? 0 : post.contentsExcerpt?.wordCount;
 
   const truncationParams = useMemo(() => {
     return {

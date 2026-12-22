@@ -194,7 +194,7 @@ export const SequencesSummary = ({sequence, showAuthor=true, maxPosts, header}: 
 
   const chapters = data?.chapters?.results;
   const posts = chapters?.flatMap(chapter => chapter.posts ?? []) ?? []
-  const totalWordcount = posts.reduce((prev, curr) => prev + (curr?.contents?.wordCount || 0), 0)
+  const totalWordcount = posts.reduce((prev, curr) => prev + (curr?.contentsExcerpt?.wordCount || 0), 0)
 
   const wordCountNode = (
     <LWTooltip title={<div> ({totalWordcount.toLocaleString("en-US")} words)</div>}>

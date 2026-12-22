@@ -207,13 +207,18 @@ type AuthorSectionProps = {
   onSelectAll: (items: any[], currentIndex: number) => void;
 };
 
+const getItemTokens = (item: PostsListWithVotes | CommentsList) => {
+  const contents = "contentsExcerpt" in item ? item.contentsExcerpt : item.contents;
+  return (contents?.wordCount ?? 0) * TOKENS_PER_WORD;
+};
+
 const calculateTokens = (
-  items: { _id: string; contents: { wordCount: number | null } | null }[],
+  items: (PostsListWithVotes | CommentsList)[],
   selectedItems: Record<string, boolean>,
 ) => {
   return items.reduce((total: number, item) => {
     if (selectedItems[item._id]) {
-      return total + ((item.contents?.wordCount ?? 0) * TOKENS_PER_WORD);
+      return total + getItemTokens(item);
     }
     return total;
   }, 0);
@@ -286,7 +291,7 @@ const AuthorSection = ({
 
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
-      const itemTokens = (item.contents?.wordCount ?? 0) * TOKENS_PER_WORD;
+      const itemTokens = getItemTokens(item);
       if (tokenCount + itemTokens > newValue) {
         newSelectedItems[item._id] = false;
       } else {
