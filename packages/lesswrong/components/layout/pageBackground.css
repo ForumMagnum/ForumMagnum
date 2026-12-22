@@ -6,20 +6,25 @@
  * The color is exposed as --page-background so that elements which need to
  * blend into whatever is behind them (eg the fade at the bottom of a truncated
  * sidenote) can match it.
+ *
+ * The light color schemes aren't "only", so that a browser's forced dark mode
+ * (eg Brave's Night Mode on Android) can darken the text along with the
+ * background. The background is painted by <html>, which gets darkened either
+ * way, so opting <body> out leaves dark text on a dark page.
 */
 body {
   background: var(--page-background);
 }
 body.whiteBackground.theme-default {
-  color-scheme: light only;
+  color-scheme: light;
   --page-background: white;
 }
 body.greyBackground.theme-default{
-  color-scheme: light only;
+  color-scheme: light;
   --page-background: #f8f4ee;
 }
 body.creamBackground.theme-default {
-  color-scheme: light only;
+  color-scheme: light;
   --page-background: #fcfbf8;
 }
 body.creamBackground.theme-default header {
@@ -39,7 +44,7 @@ body.creamBackground.theme-dark {
 }
 @media (prefers-color-scheme: light) {
   body.theme-auto {
-    color-scheme: light only;
+    color-scheme: light;
   }
   body.whiteBackground.theme-auto {
     --page-background: white;
