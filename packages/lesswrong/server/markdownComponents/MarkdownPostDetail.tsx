@@ -56,6 +56,7 @@ export interface MarkdownPostDetailData {
 
 export function MarkdownPostDetail({
   post,
+  topAnswers = [],
   topComments = [],
   compactMode = false,
   bodyMarkdown,
@@ -68,6 +69,7 @@ export function MarkdownPostDetail({
   purpose = "agent",
 }: {
   post: MarkdownPostDetailData
+  topAnswers?: CommentsMarkdownFragment[]
   topComments?: CommentsMarkdownFragment[]
   compactMode?: boolean
   bodyMarkdown?: string
@@ -169,6 +171,18 @@ export function MarkdownPostDetail({
         {compactMode ? <li>Mode: compact</li> : null}
       </ul>
       <MarkdownNode markdown={bodyMarkdown ?? post.contents?.agentMarkdown ?? ""} />
+      {topAnswers.length > 0 ? (
+        <>
+          <h2>Top Answers</h2>
+          <MarkdownCommentsList
+            comments={topAnswers}
+            includeBodies={!compactMode}
+            purpose={purpose}
+            markdownRouteBase={`/api/post/${post.slug}/comments`}
+            htmlRouteBase={`/posts/${post._id}/${post.slug}/comment`}
+          />
+        </>
+      ) : null}
       {topComments.length > 0 ? (
         <>
           <h2>Top Comments</h2>

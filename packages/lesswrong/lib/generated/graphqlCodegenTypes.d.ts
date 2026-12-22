@@ -13263,6 +13263,13 @@ type PostMarkdownCommentsPostQueryVariables = Exact<{
 
 type PostMarkdownCommentsPostQuery = PostMarkdownCommentsPostQuery_Query;
 
+type PostMarkdownCommentsTopQuery_answersAndReplies_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsMarkdownFragment
+);
+
+type PostMarkdownCommentsTopQuery_answersAndReplies_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<PostMarkdownCommentsTopQuery_answersAndReplies_MultiCommentOutput_results_Comment> };
+
 type PostMarkdownCommentsTopQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }
   & CommentsMarkdownFragment
@@ -13270,7 +13277,7 @@ type PostMarkdownCommentsTopQuery_comments_MultiCommentOutput_results_Comment = 
 
 type PostMarkdownCommentsTopQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<PostMarkdownCommentsTopQuery_comments_MultiCommentOutput_results_Comment> };
 
-type PostMarkdownCommentsTopQuery_Query = { __typename?: 'Query', comments: PostMarkdownCommentsTopQuery_comments_MultiCommentOutput | null };
+type PostMarkdownCommentsTopQuery_Query = { __typename?: 'Query', answersAndReplies: PostMarkdownCommentsTopQuery_answersAndReplies_MultiCommentOutput | null, comments: PostMarkdownCommentsTopQuery_comments_MultiCommentOutput | null };
 
 
 type PostMarkdownCommentsTopQueryVariables = Exact<{
@@ -13281,6 +13288,13 @@ type PostMarkdownCommentsTopQueryVariables = Exact<{
 
 type PostMarkdownCommentsTopQuery = PostMarkdownCommentsTopQuery_Query;
 
+type PostMarkdownCommentsNewQuery_answersAndReplies_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsMarkdownFragment
+);
+
+type PostMarkdownCommentsNewQuery_answersAndReplies_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<PostMarkdownCommentsNewQuery_answersAndReplies_MultiCommentOutput_results_Comment> };
+
 type PostMarkdownCommentsNewQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }
   & CommentsMarkdownFragment
@@ -13288,7 +13302,7 @@ type PostMarkdownCommentsNewQuery_comments_MultiCommentOutput_results_Comment = 
 
 type PostMarkdownCommentsNewQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<PostMarkdownCommentsNewQuery_comments_MultiCommentOutput_results_Comment> };
 
-type PostMarkdownCommentsNewQuery_Query = { __typename?: 'Query', comments: PostMarkdownCommentsNewQuery_comments_MultiCommentOutput | null };
+type PostMarkdownCommentsNewQuery_Query = { __typename?: 'Query', answersAndReplies: PostMarkdownCommentsNewQuery_answersAndReplies_MultiCommentOutput | null, comments: PostMarkdownCommentsNewQuery_comments_MultiCommentOutput | null };
 
 
 type PostMarkdownCommentsNewQueryVariables = Exact<{
@@ -13299,6 +13313,13 @@ type PostMarkdownCommentsNewQueryVariables = Exact<{
 
 type PostMarkdownCommentsNewQuery = PostMarkdownCommentsNewQuery_Query;
 
+type PostMarkdownCommentsOldQuery_answersAndReplies_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsMarkdownFragment
+);
+
+type PostMarkdownCommentsOldQuery_answersAndReplies_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<PostMarkdownCommentsOldQuery_answersAndReplies_MultiCommentOutput_results_Comment> };
+
 type PostMarkdownCommentsOldQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }
   & CommentsMarkdownFragment
@@ -13306,7 +13327,7 @@ type PostMarkdownCommentsOldQuery_comments_MultiCommentOutput_results_Comment = 
 
 type PostMarkdownCommentsOldQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<PostMarkdownCommentsOldQuery_comments_MultiCommentOutput_results_Comment> };
 
-type PostMarkdownCommentsOldQuery_Query = { __typename?: 'Query', comments: PostMarkdownCommentsOldQuery_comments_MultiCommentOutput | null };
+type PostMarkdownCommentsOldQuery_Query = { __typename?: 'Query', answersAndReplies: PostMarkdownCommentsOldQuery_answersAndReplies_MultiCommentOutput | null, comments: PostMarkdownCommentsOldQuery_comments_MultiCommentOutput | null };
 
 
 type PostMarkdownCommentsOldQueryVariables = Exact<{
@@ -13388,14 +13409,16 @@ type MarkdownTagPostsQuery_posts_MultiPostOutput_results_Post = (
   & MarkdownPostsList
 );
 
-type MarkdownTagPostsQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<MarkdownTagPostsQuery_posts_MultiPostOutput_results_Post> };
+type MarkdownTagPostsQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<MarkdownTagPostsQuery_posts_MultiPostOutput_results_Post> };
 
 type MarkdownTagPostsQuery_Query = { __typename?: 'Query', posts: MarkdownTagPostsQuery_posts_MultiPostOutput | null };
 
 
 type MarkdownTagPostsQueryVariables = Exact<{
   tagId: Scalars['String']['input'];
+  filterSettings: InputMaybe<Scalars['JSON']['input']>;
   limit: InputMaybe<Scalars['Int']['input']>;
+  offset: InputMaybe<Scalars['Int']['input']>;
 }>;
 
 

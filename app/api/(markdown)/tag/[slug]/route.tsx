@@ -36,14 +36,28 @@ const TAG_QUERY = gql(`
 `);
 
 const TAG_POSTS_QUERY = gql(`
-  query MarkdownTagPosts($tagId: String!, $limit: Int) {
-    posts(selector: { tagRelevance: { tagId: $tagId } }, limit: $limit) {
+  query MarkdownTagPosts($tagId: String!, $filterSettings: JSON, $limit: Int, $offset: Int) {
+    posts(
+      selector: { tagRelevance: { tagId: $tagId, filterSettings: $filterSettings } }
+      limit: $limit
+      offset: $offset
+      enableTotal: true
+    ) {
       results {
         ...MarkdownPostsList
       }
+      totalCount
     }
   }
 `);
+
+// The default resolvers refuse larger offsets
+const MAX_OFFSET = 2000;
+
+const parsePage = (pageParam: string | null): number => {
+  const parsed = Number.parseInt(pageParam ?? "", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+};
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -65,9 +79,20 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     });
   }
 
-  const limit = Math.min(getPostsListLimit(req), 12);
-  const { data: postData } = await runQuery(TAG_POSTS_QUERY, { tagId: tag._id, limit }, resolverContext);
+  const limit = getPostsListLimit(req);
+  const offset = parsePage(req.nextUrl.searchParams.get("page")) * limit;
+  if (offset > MAX_OFFSET) {
+    return new Response(`This page only lists the first ${MAX_OFFSET + limit} posts. To list more, query GraphQL by date range, as described in /api/SKILL.md.`, { status: 400 });
+  }
+  const { data: postData } = await runQuery(TAG_POSTS_QUERY, {
+    tagId: tag._id,
+    // The view only sorts by tag relevance. This is what excludes untagged posts.
+    filterSettings: { tags: [{ tagId: tag._id, tagName: tag.name, filterMode: "Required" }] },
+    limit,
+    offset,
+  }, resolverContext);
   const taggedPosts = postData?.posts?.results ?? [];
+  const totalCount = postData?.posts?.totalCount ?? taggedPosts.length;
 
   return await markdownResponse(
     <div>
@@ -104,6 +129,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
       {!tag.wikiOnly ? (
         <>
           <h2>Posts Tagged {tag.name}</h2>
+          <div>
+            {taggedPosts.length > 0
+              ? `Showing posts ${offset + 1} to ${offset + taggedPosts.length} of ${totalCount}, most relevant first.`
+              : "No posts to show."}
+          </div>
+          {totalCount > offset + taggedPosts.length ? (
+            <div>
+              For more, use <code>?limit=...</code> (max 100) and <code>?page=...</code> (starts at 0).
+            </div>
+          ) : null}
           <MarkdownPostsList posts={taggedPosts} includeExcerpt={false} />
         </>
       ) : null}
