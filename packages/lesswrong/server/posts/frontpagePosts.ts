@@ -6,7 +6,7 @@ import { classifyTagFilters, filterModeIsReduced, getDefaultFilterSettings, type
 import { aboutPostIdSetting, frontpageDaysAgoCutoffSetting, type ForumTypeString } from '@/lib/instanceSettings';
 import { loadByIds } from '@/lib/loaders';
 import type { NativeRecommendedPost } from '@/lib/recombee/types';
-import { resolveFrontpageScoring, usesReadStatusForScore, type FrontpageScoringOverrides, type FrontpageScoringParams } from '@/lib/scoring';
+import { getFrontpageScoringDefaults, resolveFrontpageScoring, usesReadStatusForScore, type FrontpageScoringOverrides, type FrontpageScoringParams } from '@/lib/scoring';
 import { accessFilterMultiple } from '@/lib/utils/schemaUtils';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import { viewTermsToQuery } from '@/lib/utils/viewUtils';
@@ -67,10 +67,12 @@ export async function getCommentedPostIdsForScore(scoring: FrontpageScoringParam
   return context.repos.comments.getCommentedPostIds(context.currentUser._id, filter);
 }
 
-export async function getFrontpageCandidates({ limit, firstPage, offset, excludedPostIds, filterSettings, scoringOverrides }: LatestFrontpagePostsArgs, context: ResolverContext): Promise<FrontpageCandidates> {
+export async function getFrontpageCandidates(args: LatestFrontpagePostsArgs, context: ResolverContext): Promise<FrontpageCandidates> {
+  const { limit, firstPage, offset, excludedPostIds, filterSettings } = args;
   const notPostIds = [...excludedPostIds, ...getUserHiddenPostIds(context)];
   const cutoffDate = new Date(Date.now() - (frontpageDaysAgoCutoffSetting.get(context) * DAY_IN_MS));
-  const scoring = resolveFrontpageScoring(scoringOverrides ?? {}, context.currentUser);
+  const scoringOverrides = { ...getFrontpageScoringDefaults(!!context.currentUser), ...args.scoringOverrides };
+  const scoring = resolveFrontpageScoring(scoringOverrides, context.currentUser);
   const { readPostsCap } = scoring;
   const reservedSlots = firstPage ? Math.min(scoring.reservedRecentSlots, limit) : 0;
   const needsReadStatus = usesReadStatusForScore(scoring) || readPostsCap < 1 || reservedSlots > 0;

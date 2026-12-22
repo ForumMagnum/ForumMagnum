@@ -65,7 +65,7 @@ const AddToCalendarIcon = ({className=''}) => {
 }
 
 interface AddToCalendarButtonProps {
-  post: PostsList|PostsWithNavigation|PostsWithNavigationAndRevision|(PostsEdit & { contents?: PostsWithNavigation['contents']}),
+  post: PostsList|PostsWithNavigation|PostsWithNavigationAndRevision|(PostsEdit & { contentsExcerpt?: PostsWithNavigation['contentsExcerpt']}),
   label?: string,
   hideTooltip?: boolean,
   hideIcon?: boolean,
@@ -109,14 +109,14 @@ const AddToCalendarButtonInner = ({post, label, hideTooltip, hideIcon, iconClass
   // (only PostsList should be missing the plaintextDescription, so we pull that in)
   const { data: rawData } = useQuery(PostsPlaintextDescriptionQuery, {
     variables: { documentId: post._id },
-    skip: !post.startTime || !post.contents || ('plaintextDescription' in post.contents),
+    skip: !post.startTime || !post.contentsExcerpt || ('plaintextDescription' in post.contentsExcerpt),
   });
   const data = rawData?.post?.result;
   
   if (data) {
-    eventDetails = data.contents?.plaintextDescription || eventDetails;
-  } else if (post.contents && 'plaintextDescription' in post.contents) {
-    eventDetails = post.contents.plaintextDescription || eventDetails;
+    eventDetails = data.contentsExcerpt?.plaintextDescription || eventDetails;
+  } else if (post.contentsExcerpt && 'plaintextDescription' in post.contentsExcerpt) {
+    eventDetails = post.contentsExcerpt.plaintextDescription || eventDetails;
   }
   
   const endTime = post.endTime ? moment(post.endTime) : moment(post.startTime).add(1, 'hour')

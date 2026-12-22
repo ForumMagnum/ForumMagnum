@@ -129,12 +129,12 @@ interface FragmentTypes {
   ReviewWinnerTopPostsPage: ReviewWinnerTopPostsPage
   RevisionDisplay: RevisionDisplay
   RevisionEdit: RevisionEdit
+  RevisionExcerptDisplay: RevisionExcerptDisplay
   RevisionHTML: RevisionHTML
   RevisionHistoryEntry: RevisionHistoryEntry
   RevisionHistorySummaryEdit: RevisionHistorySummaryEdit
   RevisionMetadata: RevisionMetadata
   RevisionMetadataWithChangeMetrics: RevisionMetadataWithChangeMetrics
-  RevisionPreview: RevisionPreview
   RevisionTagFragment: RevisionTagFragment
   SequenceContinueReadingFragment: SequenceContinueReadingFragment
   SequenceSummaryFragment: SequenceSummaryFragment
@@ -282,7 +282,8 @@ interface FragmentTypesByCollection {
   ReviewVotes: "reviewAdminDashboard"|"reviewVoteFragment"
   ReviewWinnerArts: "ReviewWinnerArtImages"
   ReviewWinners: "ReviewWinnerAll"|"ReviewWinnerAnnouncement"|"ReviewWinnerTopPostsPage"
-  Revisions: "RecentDiscussionRevisionTagFragment"|"RevisionDisplay"|"RevisionEdit"|"RevisionHTML"|"RevisionHistoryEntry"|"RevisionHistorySummaryEdit"|"RevisionMetadata"|"RevisionMetadataWithChangeMetrics"|"RevisionPreview"|"RevisionTagFragment"|"WithVoteRevision"
+  RevisionExcerpts: "RevisionExcerptDisplay"
+  Revisions: "RecentDiscussionRevisionTagFragment"|"RevisionDisplay"|"RevisionEdit"|"RevisionHTML"|"RevisionHistoryEntry"|"RevisionHistorySummaryEdit"|"RevisionMetadata"|"RevisionMetadataWithChangeMetrics"|"RevisionTagFragment"|"WithVoteRevision"
   Sequences: "SequenceContinueReadingFragment"|"SequenceSummaryFragment"|"SequencesEdit"|"SequencesPageFragment"|"SequencesPageTitleFragment"|"SequencesPageWithChaptersFragment"
   SplashArtCoordinates: "SplashArtCoordinates"|"SplashArtCoordinatesEdit"
   Spotlights: "SpotlightDisplay"|"SpotlightEditQueryFragment"|"SpotlightHeaderEventSubtitle"|"SpotlightMinimumInfo"
@@ -419,12 +420,12 @@ interface CollectionNamesByFragmentName {
   ReviewWinnerTopPostsPage: "ReviewWinners"
   RevisionDisplay: "Revisions"
   RevisionEdit: "Revisions"
+  RevisionExcerptDisplay: never
   RevisionHTML: "Revisions"
   RevisionHistoryEntry: "Revisions"
   RevisionHistorySummaryEdit: "Revisions"
   RevisionMetadata: "Revisions"
   RevisionMetadataWithChangeMetrics: "Revisions"
-  RevisionPreview: "Revisions"
   RevisionTagFragment: "Revisions"
   SequenceContinueReadingFragment: "Sequences"
   SequenceSummaryFragment: "Sequences"

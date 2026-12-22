@@ -80,7 +80,7 @@ const ModerationCommentPostContext = ({ postId, showOpeningText }: {
     return null;
   }
 
-  const highlight = post.contents?.htmlHighlight;
+  const highlight = post.contentsExcerpt?.htmlHighlight;
 
   return (
     <div className={classes.root}>

@@ -46,6 +46,7 @@ import LWTooltip from './LWTooltip';
 import PostsListDebugSettings from '../posts/PostsListDebugSettings';
 import { PostsListDebugContext, getDebugScoringOverrides, hasCustomDebugOptions } from '../posts/postsListDebugContext';
 import { usePostsListDebugOptions } from '../posts/usePostsListDebugOptions';
+import { getFrontpageScoringDefaults } from '@/lib/scoring';
 import { breakpoints } from '@/lib/breakpoints';
 
 
@@ -479,7 +480,8 @@ const LWHomePosts = ({ children, }: {
   const { settings: ultraFeedSettings, updateSettings: updateUltraFeedSettings, truncationMaps } = useUltraFeedSettings();
 
   const [postsListDebugVisible, setPostsListDebugVisible] = useState(false);
-  const { options: postsListDebugOptions, setOptions: setPostsListDebugOptions } = usePostsListDebugOptions();
+  const scoringDefaults = getFrontpageScoringDefaults(!!currentUser);
+  const { options: postsListDebugOptions, setOptions: setPostsListDebugOptions } = usePostsListDebugOptions(scoringDefaults);
   const showPostsListDebugButton = (userIsAdmin(currentUser) || query.postsListDebug === '1')
     && postsListDebugTabs.includes(selectedTab);
   const postsListDebugActive = showPostsListDebugButton && postsListDebugVisible;
@@ -491,9 +493,9 @@ const LWHomePosts = ({ children, }: {
   );
   const postsListDebugSettings = useMemo(
     () => postsListDebugActive
-      ? { filterSettings, scenario: postsListDebugOptions.scenario, scoringOverrides }
+      ? { filterSettings, scenario: postsListDebugOptions.scenario, scoringOverrides: { ...scoringDefaults, ...scoringOverrides } }
       : null,
-    [postsListDebugActive, filterSettings, postsListDebugOptions.scenario, scoringOverrides],
+    [postsListDebugActive, filterSettings, postsListDebugOptions.scenario, scoringDefaults, scoringOverrides],
   );
 
   const changeShowTagFilterSettingsDesktop = () => {
@@ -604,7 +606,7 @@ const LWHomePosts = ({ children, }: {
   );
 
   const postsListDebugSettingsElement = postsListDebugActive && settingsPotentiallyVisible && <div className={settingsVisibleClassName}>
-    <PostsListDebugSettings options={postsListDebugOptions} onChange={setPostsListDebugOptions} />
+    <PostsListDebugSettings defaults={scoringDefaults} options={postsListDebugOptions} onChange={setPostsListDebugOptions} />
   </div>;
 
   let settings = null;

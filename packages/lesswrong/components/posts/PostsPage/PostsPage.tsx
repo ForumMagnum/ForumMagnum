@@ -475,7 +475,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   }, [post._id]);
   
   const sequenceId = getSequenceId();
-  const previewHtml = fullPost ? null : postPreload.contents?.htmlHighlight;
+  const previewHtml = fullPost ? null : postPreload.contentsExcerpt?.htmlHighlight;
   const sectionData = useDynamicTableOfContents({
     html: previewHtml ?? null,
     post,
@@ -790,7 +790,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     <MultiToCLayout
       segments={[
         {
-          toc: (post.contents?.wordCount || 0) > HIDE_TOC_WORDCOUNT_LIMIT && tableOfContents,
+          toc: (post.contentsExcerpt?.wordCount || 0) > HIDE_TOC_WORDCOUNT_LIMIT && tableOfContents,
           centralColumn: postBodySection,
           rightColumn: rightColumnChildren
         },

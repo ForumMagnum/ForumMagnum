@@ -2,6 +2,6 @@ export function getLatestContentsWithHtmlHead(document: { contents_latest: strin
   throw new Error("getLatestContentsWithHtmlHead called on the client!");
 }
 
-export function getPostContentsExcerpt(post: DbPost, context: ResolverContext): Promise<DbRevision | null> {
+export function getPostContentsExcerpt(post: DbPost, args: { version?: string }, context: ResolverContext): Promise<DbRevision | null> {
   throw new Error("getPostContentsExcerpt called on the client!");
 }
