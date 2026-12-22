@@ -1513,6 +1513,15 @@ interface DbReviewWinner extends DbObject {
   reviewYear: number
 }
 
+type RevisionHtmlHeadsCollection = PgCollection<"RevisionHtmlHeads">;
+
+interface DbRevisionHtmlHead extends DbObject {
+  __collectionName?: "RevisionHtmlHeads"
+  createdAt: Date
+  html: string
+  revisionId: string
+}
+
 type RevisionOriginalContentsCollection = PgCollection<"RevisionOriginalContents">;
 
 interface DbRevisionOriginalContent extends DbObject {
@@ -2650,6 +2659,7 @@ interface CollectionsByName {
   ReviewVotes: ReviewVotesCollection
   ReviewWinnerArts: ReviewWinnerArtsCollection
   ReviewWinners: ReviewWinnersCollection
+  RevisionHtmlHeads: RevisionHtmlHeadsCollection
   RevisionOriginalContents: RevisionOriginalContentsCollection
   Revisions: RevisionsCollection
   SandboxBaselineSnapshots: SandboxBaselineSnapshotsCollection
@@ -2765,6 +2775,7 @@ interface ObjectsByCollectionName {
   ReviewVotes: DbReviewVote
   ReviewWinnerArts: DbReviewWinnerArt
   ReviewWinners: DbReviewWinner
+  RevisionHtmlHeads: DbRevisionHtmlHead
   RevisionOriginalContents: DbRevisionOriginalContent
   Revisions: DbRevision
   SandboxBaselineSnapshots: DbSandboxBaselineSnapshot
@@ -2880,6 +2891,7 @@ interface ObjectsByTypeName {
   ReviewVote: DbReviewVote
   ReviewWinnerArt: DbReviewWinnerArt
   ReviewWinner: DbReviewWinner
+  RevisionHtmlHead: DbRevisionHtmlHead
   RevisionOriginalContent: DbRevisionOriginalContent
   Revision: DbRevision
   SandboxBaselineSnapshot: DbSandboxBaselineSnapshot

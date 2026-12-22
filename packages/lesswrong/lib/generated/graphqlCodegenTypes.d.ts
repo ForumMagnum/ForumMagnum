@@ -5721,6 +5721,7 @@ type Post = {
   commentsLockedToAccountsCreatedAfter?: Maybe<Scalars['Date']['output']>;
   contactInfo?: Maybe<Scalars['String']['output']>;
   contents?: Maybe<Revision>;
+  contentsExcerpt?: Maybe<RevisionExcerpt>;
   contents_latest?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['Date']['output']>;
   curatedDate?: Maybe<Scalars['Date']['output']>;
@@ -9948,6 +9949,15 @@ type RevisionhtmlHighlightStartingAtHashArgs = {
 
 type RevisionplaintextMainTextArgs = {
   maxLength?: InputMaybe<Scalars['Int']['input']>;
+};
+
+type RevisionExcerpt = {
+  __typename?: 'RevisionExcerpt';
+  _id: Scalars['String']['output'];
+  htmlHighlight: Scalars['String']['output'];
+  plaintextDescription: Scalars['String']['output'];
+  version: Scalars['String']['output'];
+  wordCount: Scalars['Float']['output'];
 };
 
 type RevisionOriginalContent = {
