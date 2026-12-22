@@ -4623,6 +4623,7 @@ type Post {
   legacyData: JSON
   contents(version: String): Revision
   contents_latest: String
+  contentsExcerpt: RevisionExcerpt
   revisions(limit: Int = 5): [Revision!]
   version: String
   pingbacks: JSON
@@ -7057,6 +7058,14 @@ type Revision {
   afBaseScore: Float
   afExtendedScore: JSON
   afVoteCount: Float
+}
+
+type RevisionExcerpt {
+  _id: String!
+  version: String!
+  wordCount: Float!
+  htmlHighlight: String!
+  plaintextDescription: String!
 }
 
 input SingleRevisionInput {
