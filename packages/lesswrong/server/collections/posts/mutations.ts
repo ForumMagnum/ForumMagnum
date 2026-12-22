@@ -1,5 +1,5 @@
 import { getPingbackTargetPostIds, invalidatePostPageCache } from '@/server/postPageCache/invalidatePostPageCache';
-import { canUserEditPostMetadata, userIsPostGroupOrganizer } from "@/lib/collections/posts/helpers";
+import { canUserEditPostMetadata, removeLineBreaksFromPostTitle, userIsPostGroupOrganizer } from "@/lib/collections/posts/helpers";
 import { postStatuses } from "@/lib/collections/posts/constants";
 import schema from "@/lib/collections/posts/newSchema";
 import { userCanPost } from "@/lib/collections/users/helpers";
@@ -102,6 +102,10 @@ export async function createPost({ data }: { data: CreatePostDataInput & { _id?:
   // every write so a compromised mod account can't produce stored XSS.
   if (data.rejectedReason != null) {
     data.rejectedReason = sanitizeRejectionReason(data.rejectedReason);
+  }
+
+  if (data.title != null) {
+    data.title = removeLineBreaksFromPostTitle(data.title);
   }
 
   const callbackProps = await getLegacyCreateCallbackProps('Posts', {
@@ -221,6 +225,10 @@ async function updatePostWithCrosspostWarning({ selector, data }: UpdatePostArgs
   // every write so a compromised mod account can't produce stored XSS.
   if (data.rejectedReason != null) {
     data.rejectedReason = sanitizeRejectionReason(data.rejectedReason);
+  }
+
+  if (data.title != null) {
+    data.title = removeLineBreaksFromPostTitle(data.title);
   }
 
   // Save the original mutation (before callbacks add more changes to it) for
