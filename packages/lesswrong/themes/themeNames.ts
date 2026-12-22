@@ -31,7 +31,7 @@ export type ThemeMetadata = {
 export const getThemeMetadata = (): Array<ThemeMetadata> => [
   {
     name: "default",
-    label: "Default",
+    label: "Light Mode",
   },
   {
     name: "dark",
@@ -82,7 +82,8 @@ export function getForumType(themeOptions: AbstractThemeOptions, actualForumType
   return (themeOptions?.siteThemeOverride && themeOptions.siteThemeOverride[actualForumType]) || actualForumType;
 }
 
-export const defaultThemeOptions: AbstractThemeOptions = {name: "default"};
+// Used until the user picks a theme. (The theme named "default" is light mode.)
+export const defaultThemeOptions: AbstractThemeOptions = {name: "auto"};
 
 const deserializeThemeOptions = (themeOptions: object | string): AbstractThemeOptions => {
   if (typeof themeOptions === "string") {
@@ -103,8 +104,10 @@ const getSerializedThemeOptions = (
     return themeCookie;
   }
 
-  // Check if the user setting is a serialized ThemeOptions object
-  if (user?.theme && isValidSerializedThemeOptions(user.theme)) {
+  // Check if the user setting is a serialized ThemeOptions object. Ignore it if
+  // it's "default", since that's what the database has for every user who hasn't
+  // picked a theme.
+  if (user?.theme && user.theme.name !== "default" && isValidSerializedThemeOptions(user.theme)) {
     return user.theme;
   }
 

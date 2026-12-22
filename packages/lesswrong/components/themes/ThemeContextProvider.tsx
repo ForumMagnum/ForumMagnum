@@ -3,7 +3,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useState, useMemo, useEffect, useLayoutEffect, useContext } from 'react';
 import { getForumTheme } from '../../themes/forumTheme';
-import { abstractThemeToConcrete, getThemeOptions } from '../../themes/themeNames';
+import { abstractThemeToConcrete, defaultThemeOptions, getThemeOptions } from '../../themes/themeNames';
 import moment from 'moment';
 import { isEAForum } from '../../lib/instanceSettings';
 import { THEME_COOKIE } from '../../lib/cookies/cookies';
@@ -35,7 +35,10 @@ export const ThemeContextProvider = ({children}: {
     if (isEAForum()) {
       removeCookie(THEME_COOKIE, {path: "/"});
     } else {
-      if (stringify(themeOptions) !== themeCookie) {
+      // Don't save the default theme in a cookie if the user hasn't picked a
+      // theme, so that it can be told apart from having picked it.
+      const hasPickedTheme = !!themeCookie || stringify(themeOptions) !== stringify(defaultThemeOptions);
+      if (hasPickedTheme && stringify(themeOptions) !== themeCookie) {
         setCookie(THEME_COOKIE, stringify(themeOptions), {
           path: "/",
           expires: moment().add(2, 'years').toDate(),

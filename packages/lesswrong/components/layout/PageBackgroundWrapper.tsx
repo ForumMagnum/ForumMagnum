@@ -8,7 +8,7 @@ import "./pageBackground.css";
 
 const themeSelectorScript = `
 (function _addThemeClass() {
-  let themeName="default";
+  let themeName="auto";
   try {
     const getCookie = (name) => {
       const cookie = document.cookie.split(';').filter(c=>c.trim().startsWith(name+"="))[0];
@@ -17,14 +17,14 @@ const themeSelectorScript = `
       }
     }
     const themeOptions = getCookie("theme")
-    themeName = themeOptions ? JSON.parse(themeOptions).name : "default";
+    themeName = themeOptions ? JSON.parse(themeOptions).name : "auto";
   } catch {
   }
   document.body.classList.add("theme-"+themeName);
 })()`;
 
 function getThemeClassnameFromCookie() {
-  let themeName="default";
+  let themeName="auto";
   try {
     const getCookie = (name: string) => {
       const cookie = document.cookie.split(';').filter(c=>c.trim().startsWith(name+"="))[0];
@@ -33,7 +33,7 @@ function getThemeClassnameFromCookie() {
       }
     }
     const themeOptions = getCookie("theme")
-    themeName = themeOptions ? JSON.parse(themeOptions).name : "default";
+    themeName = themeOptions ? JSON.parse(themeOptions).name : "auto";
   } catch(e) {
     // eslint-disable-next-line no-console
     console.error(`Error seting theme from cookie: ${e}`);
