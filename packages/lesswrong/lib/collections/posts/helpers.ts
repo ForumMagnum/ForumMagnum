@@ -15,6 +15,12 @@ export type PostCategory = UnionOf<typeof postCategories>;
 export const postDefaultCategory = 'post';
 export const isPostCategory = (tab: string): tab is PostCategory => postCategories.has(tab)
 
+export const removeLineBreaksFromPostTitle = (title: string): string => title
+  .split(/[\r\n\u2028\u2029]/)
+  .map(line => line.trim())
+  .filter(line => line.length > 0)
+  .join(' ');
+
 //////////////////
 // Link Helpers //
 //////////////////
