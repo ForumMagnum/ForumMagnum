@@ -44,8 +44,9 @@ import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
 import ForumIcon from './ForumIcon';
 import LWTooltip from './LWTooltip';
 import PostsListDebugSettings from '../posts/PostsListDebugSettings';
-import { PostsListDebugContext, getDebugScoringOverrides, type VisitorScenario } from '../posts/postsListDebugContext';
-import { getFrontpageScoringDefaults, type FrontpageScoringParams } from '@/lib/scoring';
+import { PostsListDebugContext, getDebugScoringOverrides, hasCustomDebugOptions } from '../posts/postsListDebugContext';
+import { usePostsListDebugOptions } from '../posts/usePostsListDebugOptions';
+import { getFrontpageScoringDefaults } from '@/lib/scoring';
 import { breakpoints } from '@/lib/breakpoints';
 
 
@@ -120,6 +121,7 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
     gap: 8,
   },
   controlButton: {
+    position: "relative",
     display: "flex",
     opacity: 0.8,
     border: theme.palette.greyBorder("1px", 0.07),
@@ -146,6 +148,15 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
   },
   debugIconActive: {
     color: theme.palette.primary.main,
+  },
+  debugCustomizedDot: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    width: 9,
+    height: 9,
+    borderRadius: "50%",
+    background: theme.palette.primary.main,
   },
   subscribedAnnouncementPost: {
     marginBottom: 32,
@@ -411,20 +422,23 @@ const FrontpageSettingsButton = ({
   </>;
 }
 
-const debugButtonTooltip = "Scoring debug";
-
-const PostsListDebugButton = ({ active, onClick }: {
+const PostsListDebugButton = ({ active, customized, onClick }: {
   active: boolean,
+  customized: boolean,
   onClick: () => void,
 }) => {
   const classes = useStyles(styles);
-  const icon = <ForumIcon icon="Insights" className={classNames(classes.controlIcon, { [classes.debugIconActive]: active })} />;
+  const tooltip = customized ? "Scoring debug (ranking settings customized)" : "Scoring debug";
+  const icon = <>
+    <ForumIcon icon="Insights" className={classNames(classes.controlIcon, { [classes.debugIconActive]: active })} />
+    {customized && <span className={classes.debugCustomizedDot} />}
+  </>;
 
   return <>
-    <PostsListControlButton platform="desktop" tooltip={debugButtonTooltip} onClick={onClick}>
+    <PostsListControlButton platform="desktop" tooltip={tooltip} onClick={onClick}>
       {icon}
     </PostsListControlButton>
-    <PostsListControlButton platform="mobile" tooltip={debugButtonTooltip} onClick={onClick}>
+    <PostsListControlButton platform="mobile" tooltip={tooltip} onClick={onClick}>
       {icon}
     </PostsListControlButton>
   </>;
@@ -466,21 +480,22 @@ const LWHomePosts = ({ children, }: {
   const { settings: ultraFeedSettings, updateSettings: updateUltraFeedSettings, truncationMaps } = useUltraFeedSettings();
 
   const [postsListDebugVisible, setPostsListDebugVisible] = useState(false);
-  const [visitorScenario, setVisitorScenario] = useState<VisitorScenario>("actual");
-  const [scoringParamOverrides, setScoringParamOverrides] = useState<Partial<FrontpageScoringParams>>({});
   const scoringDefaults = getFrontpageScoringDefaults(!!currentUser);
+  const { options: postsListDebugOptions, setOptions: setPostsListDebugOptions } = usePostsListDebugOptions(scoringDefaults);
   const showPostsListDebugButton = (userIsAdmin(currentUser) || query.postsListDebug === '1')
     && postsListDebugTabs.includes(selectedTab);
   const postsListDebugActive = showPostsListDebugButton && postsListDebugVisible;
   const scoringOverrides = useMemo(
-    () => postsListDebugActive ? getDebugScoringOverrides(visitorScenario, scoringParamOverrides) : undefined,
-    [postsListDebugActive, visitorScenario, scoringParamOverrides],
+    () => showPostsListDebugButton
+      ? getDebugScoringOverrides(postsListDebugOptions.scenario, postsListDebugOptions.paramOverrides)
+      : undefined,
+    [showPostsListDebugButton, postsListDebugOptions],
   );
   const postsListDebugSettings = useMemo(
     () => postsListDebugActive
-      ? { filterSettings, scenario: visitorScenario, scoringOverrides: { ...scoringDefaults, ...scoringOverrides } }
+      ? { filterSettings, scenario: postsListDebugOptions.scenario, scoringOverrides: { ...scoringDefaults, ...scoringOverrides } }
       : null,
-    [postsListDebugActive, filterSettings, visitorScenario, scoringDefaults, scoringOverrides],
+    [postsListDebugActive, filterSettings, postsListDebugOptions.scenario, scoringDefaults, scoringOverrides],
   );
 
   const changeShowTagFilterSettingsDesktop = () => {
@@ -591,13 +606,7 @@ const LWHomePosts = ({ children, }: {
   );
 
   const postsListDebugSettingsElement = postsListDebugActive && settingsPotentiallyVisible && <div className={settingsVisibleClassName}>
-    <PostsListDebugSettings
-      defaults={scoringDefaults}
-      scenario={visitorScenario}
-      onScenarioChange={setVisitorScenario}
-      paramOverrides={scoringParamOverrides}
-      onParamOverridesChange={setScoringParamOverrides}
-    />
+    <PostsListDebugSettings defaults={scoringDefaults} options={postsListDebugOptions} onChange={setPostsListDebugOptions} />
   </div>;
 
   let settings = null;
@@ -643,6 +652,7 @@ const LWHomePosts = ({ children, }: {
           <div className={classes.controlButtons}>
             {showPostsListDebugButton && <PostsListDebugButton
               active={postsListDebugVisible}
+              customized={hasCustomDebugOptions(postsListDebugOptions)}
               onClick={() => setPostsListDebugVisible(!postsListDebugVisible)}
             />}
             {showInlineTabSettingsButton && inlineTabSettingsButton}

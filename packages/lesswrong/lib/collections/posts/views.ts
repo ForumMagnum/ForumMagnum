@@ -74,6 +74,7 @@ declare global {
     /** Overrides for the parameters of the filteredScore that the "magic" sorting uses */
     scoringOverrides?: FrontpageScoringOverrides,
     readPostIds?: string[],
+    commentedPostIds?: string[],
     requiredUnnominated?: boolean,
     requiredFrontpage?: boolean,
   }
@@ -316,7 +317,7 @@ export function getFilteredScoreFormula(filterSettings: FilterSettings, terms: P
   const { softFilter: frontpageSoftFilter } = getFrontpageFilter(filterSettings);
   const useSlowerFrontpage = visitorGetsDynamicFrontpage(context.currentUser, context.forumType);
   const scoring = resolveFrontpageScoring(terms.scoringOverrides ?? {}, context.currentUser);
-  const postTerms = getPostScoreTerms(scoring, terms.readPostIds ?? []);
+  const postTerms = getPostScoreTerms(scoring, terms);
 
   return {
     additiveTerms: [

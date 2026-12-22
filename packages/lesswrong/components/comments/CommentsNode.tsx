@@ -264,7 +264,9 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
   const passedThroughItemProps = { comment, collapsed, showPinnedOnProfile, enableGuidelines, showParentDefault }
 
   
-  const childrenSection = childComments && childComments.length > 0 && <div className={classes.children}>
+  const hasChildren = !!childComments?.length;
+  const showSeparateReplies = !isSingleLine && loadChildrenSeparately;
+  const childrenSection = hasChildren && <div className={classes.children}>
     <div className={classes.parentScroll} onClick={() => scrollIntoView("smooth")} />
     {showExtraChildrenButton}
     {childComments.map(child => <CommentsNode
@@ -338,7 +340,7 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
       onClick={onClickFrame}
       id={!noDOMId ? comment._id : undefined}
       nestingLevel={updatedNestingLevel}
-      hasChildren={childComments && childComments.length>0}
+      hasChildren={hasChildren}
       highlighted={highlighted}
       isSingleLine={isSingleLine}
       isChild={isChild}
@@ -382,10 +384,10 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
         }
       </div>}
 
-      <AnimatedCollapse expanded={!collapsed}>
+      {(hasChildren || showSeparateReplies) && <AnimatedCollapse expanded={!collapsed}>
         {childrenSection}
 
-        {!isSingleLine && loadChildrenSeparately &&
+        {showSeparateReplies &&
           <div className="comments-children">
             <div className={classes.parentScroll} onClick={() => scrollIntoView("smooth")}/>
             <RepliesToCommentList
@@ -395,7 +397,7 @@ const CommentsNodeInner = ({treeOptions, comment, startThreadTruncated, truncate
             />
           </div>
         }
-      </AnimatedCollapse>
+      </AnimatedCollapse>}
     </CommentFrame>
   );
   

@@ -1,15 +1,16 @@
 import difference from 'lodash/difference';
 import uniq from 'lodash/uniq';
 import uniqBy from 'lodash/uniqBy';
-import { PostsViews } from '@/lib/collections/posts/views';
+import { getRequestVisitorActivity, PostsViews } from '@/lib/collections/posts/views';
 import { classifyTagFilters, filterModeIsReduced, getDefaultFilterSettings, type FilterSettings } from '@/lib/filterSettings';
 import { aboutPostIdSetting, frontpageDaysAgoCutoffSetting, type ForumTypeString } from '@/lib/instanceSettings';
 import { loadByIds } from '@/lib/loaders';
 import type { NativeRecommendedPost } from '@/lib/recombee/types';
-import { getFrontpageScoringDefaults, resolveFrontpageScoring, usesReadStatusForScore, type FrontpageScoringOverrides } from '@/lib/scoring';
+import { getFrontpageScoringDefaults, resolveFrontpageScoring, usesReadStatusForScore, type FrontpageScoringOverrides, type FrontpageScoringParams } from '@/lib/scoring';
 import { accessFilterMultiple } from '@/lib/utils/schemaUtils';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import { viewTermsToQuery } from '@/lib/utils/viewUtils';
+import type { CommentedPostFilter } from '../repos/CommentsRepo';
 import { performQueryFromViewParameters } from '../resolvers/defaultResolvers';
 
 export interface ClassicFrontpagePostsSettings {
@@ -61,6 +62,11 @@ function getReservedRecentPosts(newest: DbPost[], readPostIds: string[], filterS
   );
 }
 
+export async function getCommentedPostIdsForScore(scoring: FrontpageScoringParams, filter: CommentedPostFilter, context: ResolverContext): Promise<string[]|undefined> {
+  if (!context.currentUser || scoring.commentedPostBonus === 0) return undefined;
+  return context.repos.comments.getCommentedPostIds(context.currentUser._id, filter);
+}
+
 export async function getFrontpageCandidates(args: LatestFrontpagePostsArgs, context: ResolverContext): Promise<FrontpageCandidates> {
   const { limit, firstPage, offset, excludedPostIds, filterSettings } = args;
   const notPostIds = [...excludedPostIds, ...getUserHiddenPostIds(context)];
@@ -70,9 +76,13 @@ export async function getFrontpageCandidates(args: LatestFrontpagePostsArgs, con
   const { readPostsCap } = scoring;
   const reservedSlots = firstPage ? Math.min(scoring.reservedRecentSlots, limit) : 0;
   const needsReadStatus = usesReadStatusForScore(scoring) || readPostsCap < 1 || reservedSlots > 0;
-  const readPostIds = context.currentUser && needsReadStatus
-    ? await context.repos.readStatuses.getReadPostIdsPostedSince(context.currentUser._id, cutoffDate)
-    : [];
+  const [readPostIds, commentedPostIds] = await Promise.all([
+    context.currentUser && needsReadStatus
+      ? context.repos.readStatuses.getReadPostIdsPostedSince(context.currentUser._id, cutoffDate)
+      : [],
+    getCommentedPostIdsForScore(scoring, { frontpagePostsSince: cutoffDate }, context),
+    getRequestVisitorActivity(context),
+  ]);
 
   const postsTerms: PostsViewTerms = {
     view: "magic",
@@ -82,6 +92,7 @@ export async function getFrontpageCandidates(args: LatestFrontpagePostsArgs, con
     after: cutoffDate.toISOString(),
     scoringOverrides,
     readPostIds,
+    commentedPostIds,
     ...(notPostIds.length ? { notPostIds } : {}),
     ...(offset ? { offset } : {}),
   };
