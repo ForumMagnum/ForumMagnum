@@ -65,7 +65,10 @@ const styles = defineStyles("NamesAttachedReactionsVoteOnComment", (theme: Theme
   },
   footerReaction: {
     height: 26,
-    display: "inline-block",
+    display: "inline-flex",
+    alignItems: "center",
+    verticalAlign: "top",
+    lineHeight: 0,
     borderRadius: 8,
     paddingLeft: 7,
     paddingRight: 7,
@@ -90,8 +93,7 @@ const styles = defineStyles("NamesAttachedReactionsVoteOnComment", (theme: Theme
     fontFamily: theme.typography.commentStyle.fontFamily,
     color: theme.palette.text.dim60,
     marginLeft: 3,
-    paddingBottom: 2,
-    verticalAlign: "middle",
+    paddingTop: 2,
   },
   addReactionButton: {
     verticalAlign: "bottom",
