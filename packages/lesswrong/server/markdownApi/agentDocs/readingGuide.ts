@@ -92,8 +92,8 @@ Markdown.
   highest-karma answers.
 - /api/post/[id]/comments?limit=2000 has all of a post's comments, answers and
   replies. The id is the part after /posts/ in the post's URL.
-- A wikitag's page has its wiki entry and 10 of its posts. Use ?limit= (maximum
-  100) and ?page= (starts at 0) for more.
+- A wikitag's page has its wiki entry and 10 of the posts tagged with it. Use
+  ?limit= (maximum 100) and ?page= (starts at 0) for more.
 
 Home, latest posts and other Markdown pages are listed in
 ${urlPrefix}/llms.txt.
