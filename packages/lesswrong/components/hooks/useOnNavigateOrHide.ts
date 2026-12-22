@@ -1,6 +1,22 @@
 import { useEffectEvent, useLayoutEffect } from 'react';
 import { useLocationStore } from '@/lib/routeUtil';
-import { useEventListener } from './useEventListener';
+
+// One window listener for all subscribers: a long comment thread has thousands
+// of hover targets, and adding N listeners for one event takes O(N^2).
+const pageHideResets = new Set<() => void>();
+
+function resetAllOnPageHide() {
+  for (const reset of [...pageHideResets]) reset();
+}
+
+function subscribeToPageHide(reset: () => void) {
+  if (pageHideResets.size === 0) window.addEventListener('pagehide', resetAllOnPageHide);
+  pageHideResets.add(reset);
+  return () => {
+    pageHideResets.delete(reset);
+    if (pageHideResets.size === 0) window.removeEventListener('pagehide', resetAllOnPageHide);
+  };
+}
 
 /**
  * Reset transient UI on URL changes, when Activity hides or restores a page,
@@ -29,5 +45,5 @@ export function useOnNavigateOrHide(reset: () => void) {
     };
   }, [locationStore]);
 
-  useEventListener('pagehide', reset);
+  useLayoutEffect(() => subscribeToPageHide(() => resetState()), []);
 }
