@@ -18,7 +18,7 @@ export interface OpenDialogContextType {
   registerOpenDialog: () => () => void,
 }
 export const OpenDialogContext = React.createContext<OpenDialogContextType|null>(null);
-const IsDialogOpenContext = React.createContext(false);
+const IsDialogOpenContext = React.createContext<boolean|null>(null);
 
 
 export const DialogManager = ({children}: {
@@ -82,7 +82,11 @@ export const useDialog = (): OpenDialogContextType => {
   return result;
 }
 
-export const useIsDialogOpen = (): boolean => React.useContext(IsDialogOpenContext);
+export const useIsDialogOpen = (): boolean => {
+  const result = React.useContext(IsDialogOpenContext);
+  if (result === null) throw new Error("useIsDialogOpen called but not a descendent of DialogManager");
+  return result;
+}
 
 export const useCountAsOpenDialog = (open: boolean) => {
   const { registerOpenDialog } = useDialog();

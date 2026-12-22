@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState } from 'react';
 import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
-import { SearchPageState, hasSearchPageParams, isSearchModalOpen, searchPageParamsKey, searchPageStateFromSearch, mergeSearchPageParams } from './searchPageUrl';
+import { SearchPageState, hasSearchPageParams, searchPageParamsKey, searchPageStateFromSearch, mergeSearchPageParams, withSearchModalOpen } from './searchPageUrl';
 
 const urlWriteDelayMs = 500;
 
@@ -39,7 +39,6 @@ export type SetSearchPageState = (update: (previous: SearchPageState) => SearchP
 export function useSearchPageState(presentation: 'page' | 'modal'): {state: SearchPageState, setState: SetSearchPageState} {
   const navigate = useNavigate();
   const {search, pathname} = useSubscribedLocation(({location}) => ({search: location.search, pathname: location.pathname}));
-  const urlOpen = isSearchModalOpen(search);
   const [openedPathname] = useState(pathname);
   const [{state}, dispatch] = useReducer(reduce, null, () => {
     const openedSearch = presentation === 'modal' ? window.location.search : search;
@@ -58,8 +57,8 @@ export function useSearchPageState(presentation: 'page' | 'modal'): {state: Sear
 
   const writeUrl = useDebouncedCallback<SearchPageState>((written) => {
     if (pathname !== openedPathname) return;
-    if (presentation === 'modal' && !isSearchModalOpen(window.location.search)) return;
-    const params = mergeSearchPageParams(window.location.search, written, presentation);
+    const merged = mergeSearchPageParams(window.location.search, written, presentation);
+    const params = presentation === 'modal' ? withSearchModalOpen(merged, true) : merged;
     const search = params ? `?${params}` : "";
     if (search === window.location.search) return;
     dispatch({t: "Written", params: searchPageParamsKey(search, presentation)});
@@ -68,8 +67,8 @@ export function useSearchPageState(presentation: 'page' | 'modal'): {state: Sear
 
   useEffect(() => {
     if (presentation === 'modal') lastModalState = state;
-    if (presentation === 'page' || urlOpen) writeUrl(state);
-  }, [state, writeUrl, presentation, urlOpen]);
+    writeUrl(state);
+  }, [state, writeUrl, presentation]);
 
   const setState: SetSearchPageState = (update) => dispatch({t: "Edit", update});
 
