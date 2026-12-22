@@ -171,10 +171,10 @@ export function MarkdownPostDetail({
       <MarkdownNode markdown={bodyMarkdown ?? post.contents?.agentMarkdown ?? ""} />
       {topComments.length > 0 ? (
         <>
-          <h2>Top Comments Index</h2>
+          <h2>Top Comments</h2>
           <MarkdownCommentsList
             comments={topComments}
-            includeBodies={false}
+            includeBodies={!compactMode}
             purpose={purpose}
             markdownRouteBase={`/api/post/${post.slug}/comments`}
             htmlRouteBase={`/posts/${post._id}/${post.slug}/comment`}

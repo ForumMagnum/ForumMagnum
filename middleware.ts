@@ -195,6 +195,17 @@ function getEffectiveQForMediaType(ranges: ParsedAcceptRange[], mediaTypeWithSub
   return matchingRanges[0].q;
 }
 
+/**
+ * Some AI agents' fetch tools, including Claude Code's, accept markdown and
+ * HTML with equal weight but list markdown first. Browsers never ask for
+ * text/markdown, so naming it first is a clear preference.
+ */
+function listsMarkdownBeforeHtml(ranges: ParsedAcceptRange[]): boolean {
+  const markdownIndex = ranges.findIndex((range) => range.mediaType === "text" && range.mediaSubtype === "markdown" && range.q > 0);
+  const htmlIndex = ranges.findIndex((range) => range.mediaType === "text" && range.mediaSubtype === "html");
+  return markdownIndex >= 0 && (htmlIndex < 0 || markdownIndex < htmlIndex);
+}
+
 function getMarkdownNegotiationMode(request: NextRequest): MarkdownNegotiationMode | null {
   const formatOverride = request.nextUrl.searchParams.get("format")?.toLowerCase();
   if (formatOverride === "markdown" || formatOverride === "md") {
@@ -224,7 +235,12 @@ function getMarkdownNegotiationMode(request: NextRequest): MarkdownNegotiationMo
 
   // For ambiguous or wildcard-only requests, default to HTML…
   if (markdownPreference > 0 && markdownPreference > htmlPreference) {
-    return "explicit";
+    // If the client also accepts HTML, it gets HTML on pages that have no
+    // markdown version, rather than a 406.
+    return htmlPreference > 0 ? "default" : "explicit";
+  }
+  if (listsMarkdownBeforeHtml(parsedRanges) && markdownPreference === htmlPreference) {
+    return "default";
   }
   // …unless this is a markdown-default route and the client hasn't shown an
   // explicit preference for HTML (e.g. curl's default `*/*`).
@@ -234,13 +250,23 @@ function getMarkdownNegotiationMode(request: NextRequest): MarkdownNegotiationMo
   return null;
 }
 
+/**
+ * Links to a comment are usually a post URL with ?commentId=…, and the markdown
+ * version of a post doesn't contain all of its comments. Serve the comment.
+ */
+function getMarkdownCommentPathname(markdownPathname: string, request: NextRequest): string | null {
+  const commentId = request.nextUrl.searchParams.get("commentId");
+  const postId = markdownPathname.match(/^\/api\/(?:sequence\/[^/]+\/)?post\/([^/]+)$/)?.[1];
+  return commentId && postId ? `/api/post/${postId}/comments/${encodeURIComponent(commentId)}` : null;
+}
+
 function getMarkdownRewriteResponse(request: NextRequest, addedClientId: string | null): NextResponse | null {
   const markdownPathname = getMarkdownPathname(request.nextUrl.pathname);
   if (!markdownPathname) {
     return null;
   }
 
-  const rewrittenUrl = new URL(markdownPathname, request.url);
+  const rewrittenUrl = new URL(getMarkdownCommentPathname(markdownPathname, request) ?? markdownPathname, request.url);
   rewrittenUrl.search = request.nextUrl.search;
   const response = NextResponse.rewrite(rewrittenUrl);
   addVaryHeader(response, "accept");

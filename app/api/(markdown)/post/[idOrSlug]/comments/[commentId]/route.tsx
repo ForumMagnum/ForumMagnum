@@ -4,11 +4,12 @@ import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/conte
 import { runQuery } from "@/server/vulcan-lib/query";
 import { NextRequest } from "next/server";
 import { gql } from "@/lib/generated/gql-codegen";
+import { markdownRouteRedirect } from "../../../../editorMarkdownUtils";
 import { MarkdownCommentsList } from "@/server/markdownComponents/MarkdownCommentsList";
 
 const COMMENT_QUERY = gql(`
   query PostMarkdownCommentById($commentId: String!, $webLinks: Boolean!) {
-    comment(selector: {_id: $commentId}) {
+    comment(selector: {_id: $commentId}, allowNull: true) {
       result {
         ...CommentsMarkdownFragment
         contents { markdown @include(if: $webLinks) }
@@ -37,6 +38,10 @@ export async function GET(req: NextRequest, {
   const { data } = await runQuery(COMMENT_QUERY, { commentId, webLinks }, resolverContext);
   const result = data?.comment?.result;
   if (!result || result.postId !== rawPost._id) {
+    // Someone following a post link with a stale ?commentId= wants the post
+    if (req.nextUrl.searchParams.has("commentId")) {
+      return markdownRouteRedirect(req, `/api/post/${rawPost._id}`);
+    }
     return new Response("Comment not found for this post: " + commentId, { status: 404 });
   }
   // With webLinks, render the body with its original (non-API) links
