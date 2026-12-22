@@ -15,7 +15,7 @@ function compactifyPostMarkdown(markdown: string): string {
 }
 
 const PostMarkdownQuery = `
-  query PostMarkdownApi($_id: String!, $commentsLimit: Int, $sequenceId: String, $webLinks: Boolean!, $includeTopComments: Boolean!) {
+  query PostMarkdownApi($_id: String!, $commentsLimit: Int, $answersLimit: Int, $sequenceId: String, $webLinks: Boolean!, $includeTopComments: Boolean!) {
     post(selector: {_id: $_id}) {
       result {
         _id
@@ -54,6 +54,19 @@ const PostMarkdownQuery = `
           slug
           title
         }
+      }
+    }
+    answers: comments(selector: { questionAnswers: { postId: $_id } }, limit: $answersLimit) @include(if: $includeTopComments) {
+      results {
+        _id
+        parentCommentId
+        postedAt
+        baseScore
+        voteCount
+        votingSystem
+        extendedScore
+        user { slug displayName }
+        contents { agentMarkdown plaintextMainText }
       }
     }
     comments(selector: { postCommentsTop: { postId: $_id } }, limit: $commentsLimit) @include(if: $includeTopComments) {
@@ -96,9 +109,11 @@ export async function renderPostMarkdownByIdOrSlug(
     return new Response("No post found with ID or slug: " + idOrSlug, { status: 404 });
   }
 
+  const topCommentsCount = compactMode ? 3 : 5;
   const { data } = await runQuery(PostMarkdownQuery, {
     _id: rawPost._id,
     commentsLimit: 50,
+    answersLimit: topCommentsCount,
     sequenceId: options?.sequenceId,
     webLinks,
     includeTopComments: purpose === "agent",
@@ -106,7 +121,7 @@ export async function renderPostMarkdownByIdOrSlug(
   const post = data?.post?.result;
   const topComments = (data?.comments?.results ?? [])
     .filter((comment: { parentCommentId?: string | null }) => !comment.parentCommentId)
-    .slice(0, compactMode ? 3 : 5);
+    .slice(0, topCommentsCount);
 
   if (!post) {
     return new Response("No post found with ID or slug: " + idOrSlug, { status: 404 });
@@ -120,6 +135,7 @@ export async function renderPostMarkdownByIdOrSlug(
   return await markdownResponse(
     <MarkdownPostDetail
       post={post}
+      topAnswers={data?.answers?.results ?? []}
       topComments={topComments}
       compactMode={compactMode}
       bodyMarkdown={bodyMarkdown}

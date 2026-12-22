@@ -42,6 +42,11 @@ const POST_QUERY = gql(`
 
 const TOP_COMMENTS_QUERY = gql(`
   query PostMarkdownCommentsTop($_id: String!, $limit: Int) {
+    answersAndReplies: comments(selector: { answersAndReplies: { postId: $_id, sortBy: "top" } }, limit: $limit) {
+      results {
+        ...CommentsMarkdownFragment
+      }
+    }
     comments(selector: { postCommentsTop: { postId: $_id } }, limit: $limit) {
       results {
         ...CommentsMarkdownFragment
@@ -52,6 +57,11 @@ const TOP_COMMENTS_QUERY = gql(`
 
 const NEW_COMMENTS_QUERY = gql(`
   query PostMarkdownCommentsNew($_id: String!, $limit: Int) {
+    answersAndReplies: comments(selector: { answersAndReplies: { postId: $_id, sortBy: "new" } }, limit: $limit) {
+      results {
+        ...CommentsMarkdownFragment
+      }
+    }
     comments(selector: { postCommentsNew: { postId: $_id } }, limit: $limit) {
       results {
         ...CommentsMarkdownFragment
@@ -62,6 +72,11 @@ const NEW_COMMENTS_QUERY = gql(`
 
 const OLD_COMMENTS_QUERY = gql(`
   query PostMarkdownCommentsOld($_id: String!, $limit: Int) {
+    answersAndReplies: comments(selector: { answersAndReplies: { postId: $_id, sortBy: "old" } }, limit: $limit) {
+      results {
+        ...CommentsMarkdownFragment
+      }
+    }
     comments(selector: { postCommentsOld: { postId: $_id } }, limit: $limit) {
       results {
         ...CommentsMarkdownFragment
@@ -99,8 +114,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ idOr
     limit,
   }, resolverContext);
   const comments = commentsData?.comments?.results ?? [];
-  const commentCount = post.commentCount ?? comments.length;
-  const isTruncated = commentCount > comments.length;
+  // Only question posts have these. The comment views above leave them out.
+  const answersAndReplies = commentsData?.answersAndReplies?.results ?? [];
+  const shownCount = answersAndReplies.length + comments.length;
+  const commentCount = post.commentCount ?? shownCount;
+  const isTruncated = commentCount > shownCount;
 
   return await markdownResponse(
     <div>
@@ -112,7 +130,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ idOr
         Post URL (HTML): <a href={`/posts/${post._id}/${post.slug}`}>{`/posts/${post._id}/${post.slug}`}</a>
       </div>
       <div>
-        Showing {comments.length} of {commentCount} comments (sort={sort}).
+        Showing {shownCount} of {commentCount} comments (sort={sort}).
       </div>
       {isTruncated ? (
         <div>
@@ -124,6 +142,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ idOr
           ? "Reaction user names: included."
           : <>For reaction user names, use <code>?includeReactionUsers=1</code>.</>}
       </div>
+      {answersAndReplies.length > 0 ? (
+        <>
+          <h2>Answers and Replies to Them</h2>
+          <MarkdownCommentsList
+            comments={answersAndReplies}
+            includeReactionUsers={includeReactionUsers}
+            markdownRouteBase={`/api/post/${post.slug}/comments`}
+            htmlRouteBase={`/posts/${post._id}/${post.slug}/comment`}
+          />
+          <h2>Other Comments</h2>
+        </>
+      ) : null}
       <MarkdownCommentsList
         comments={comments}
         includeReactionUsers={includeReactionUsers}
