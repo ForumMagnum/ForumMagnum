@@ -246,7 +246,7 @@ export const CommentsItem = ({
       refetch()
     }
     setShowEditState(false);
-    if (comment.draft) {
+    if (updatedComment.draft) {
       setSingleLine?.(true);
     }
   }

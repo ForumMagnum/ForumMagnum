@@ -10,6 +10,7 @@ import { TagCommentType } from '../../lib/collections/comments/types';
 import { useOrderPreservingArray } from '../hooks/useOrderPreservingArray';
 import { useRecentDiscussionViewTracking } from './useRecentDiscussionViewTracking';
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import ContentStyles from "../common/ContentStyles";
 import { maybeDate } from '@/lib/utils/dateUtils';
@@ -113,7 +114,6 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
   
   const commentTreeOptions: CommentTreeOptions = {
     refetch,
-    lastCommentId: lastCommentId,
     highlightDate: maybeDate(tag.lastVisitedAt ?? undefined),
     tag: tag,
     condensed: true,
@@ -147,7 +147,7 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
           <CommentPool
             comments={nestedComments.flatMap(flattenCommentBranch)}
             treeOptions={commentTreeOptions}
-            startTruncated
+            getInitialStates={standardInitialStates({ startTruncated: true, condensed: true, lastCommentId })}
             expandAll={initialExpandAllThreads || expandAllThreads}
           />
         </div>

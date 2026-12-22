@@ -4,6 +4,7 @@ import { isFriendlyUI } from "../../themes/forumTheme";
 import classNames from "classnames";
 import DeferRender from "../common/DeferRender";
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import LWQuickTakesCollapsedListItem from "./LWQuickTakesCollapsedListItem";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -82,8 +83,7 @@ const QuickTakesListItem = ({quickTake, linesToDisplay=2}: {
           }}
           comments={[quickTake]}
           loadReplies="all"
-          forceUnTruncated
-          forceUnCollapsed
+          getInitialStates={standardInitialStates({ forceUnCollapsed: true })}
         />
       </div>
     </DeferRender>

@@ -16,6 +16,7 @@ import PostsItemComments from "../posts/PostsItemComments";
 import ContentStyles from "../common/ContentStyles";
 import LWPopper from "../common/LWPopper";
 import CommentPool from "./CommentPool/CommentPool";
+import { standardInitialStates } from "./CommentPool/standardInitialStates";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
 export const SINGLE_LINE_PADDING_TOP = 5
@@ -216,18 +217,16 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
       >
           <div className={classes.preview}>
             <CommentPool
-              startTruncated
               comments={[comment]}
               treeOptions={{
                 ...treeOptions,
                 hideReply: true,
                 hideVoteBottom: true,
                 initialShowEdit: false,
-                forceSingleLine: false,
-                forceNotSingleLine: true,
                 switchAlternatingHighlights: false,
                 showEditInContext: false
               }}
+              getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true })}
               hoverPreview
               ignoreUrl
             />

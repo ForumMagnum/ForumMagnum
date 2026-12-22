@@ -408,7 +408,6 @@ const styles = defineStyles("UltraFeedPostDialog", (theme: ThemeType) => ({
 
 
 const HIDE_TOC_WORDCOUNT_LIMIT = 300;
-const COMMENT_TREE_OPTIONS = { forceNotSingleLine: true };
 const MAX_ANSWERS_AND_REPLIES_QUERIED = 10000;
 
 const ModalContextWrapper = ({ children, postId, recommId }: { 
@@ -783,7 +782,7 @@ const UltraFeedPostDialog = ({
           totalComments={totalComments}
           post={fullPostForContent}
           highlightDate={undefined}
-          treeOptions={COMMENT_TREE_OPTIONS}
+          forceNotSingleLine
           isPrimary
         >
         <DialogContent className={classes.dialogContent}>

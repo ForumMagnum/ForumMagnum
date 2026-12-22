@@ -3,6 +3,7 @@ import { singleLineStyles } from '../comments/SingleLineComment';
 import { CONDENSED_MARGIN_BOTTOM } from '../comments/CommentFrame';
 import Loading from "../vulcan-core/Loading";
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import SubSection from "../common/SubSection";
 import CommentOnPostWithReplies from "../comments/CommentOnPostWithReplies";
 import LoadMore from "../common/LoadMore";
@@ -67,7 +68,6 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
 
   const results = data?.comments?.results;
 
-  const lastCommentId = results && results[0]?._id
   const placeholderArray = new Array(placeholderCount).fill(1)
 
   if (!results?.length && !placeholderCount) return null
@@ -93,18 +93,15 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
         </div>}
         {singleLine ? <CommentPool
           treeOptions={{
-            lastCommentId: lastCommentId,
             highlightDate: maybeDate(post.lastVisitedAt ?? undefined),
             hideSingleLineMeta: true,
             hideReviewVoteButtons: hideReviewVoteButtons,
             singleLineCollapse: singleLineCollapse,
             enableHoverPreview: false,
             post: post,
-            forceSingleLine: true
           }}
+          getInitialStates={standardInitialStates({ startTruncated: true, forceSingleLine: true })}
           comments={results ?? []}
-          startTruncated
-          topLevelStartsOpen={post.shortform}
           expandAllOnSearch
         />
         : <div>

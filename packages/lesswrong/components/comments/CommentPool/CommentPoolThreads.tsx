@@ -10,7 +10,7 @@ import SettingsButton from '@/components/icons/SettingsButton';
 import LoginPopupButton from '@/components/users/LoginPopupButton';
 import CommentsNode, { type RootCommentDisplayProps } from '../CommentsNode';
 import { useCommentPoolDispatch, useCommentPoolDisplay } from './CommentPoolContext';
-import { POST_COMMENT_COUNT_TRUNCATE_THRESHOLD } from './CommentPoolProvider';
+import { POST_COMMENT_COUNT_TRUNCATE_THRESHOLD } from './standardInitialStates';
 import { useCommentPoolEffects } from './useCommentPoolEffects';
 
 const styles = defineStyles("CommentPoolThreads", (theme: ThemeType) => ({

@@ -7,10 +7,10 @@ import Checkbox from "@/lib/vendor/@material-ui/core/src/Checkbox";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import IconButton from "@/lib/vendor/@material-ui/core/src/IconButton";
 import LinearProgress from "@/lib/vendor/@material-ui/core/src/LinearProgress";
-import { CommentTreeOptions } from "../comments/commentTree";
 import debounce from "lodash/debounce";
 import PostsItem from "../posts/PostsItem";
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import ForumIcon from "../common/ForumIcon";
 import SingleColumnSection from "../common/SingleColumnSection";
 import LoadMore from "../common/LoadMore";
@@ -353,7 +353,8 @@ const AuthorSection = ({
             onSelectAll={onSelectAll}
             ItemComponent={({ item }) => (
               <CommentPool
-                treeOptions={{ forceSingleLine: true } as CommentTreeOptions}
+                treeOptions={{}}
+                getInitialStates={standardInitialStates({ forceSingleLine: true })}
                 comments={[item as CommentsList]}
               />
             )}
@@ -503,7 +504,8 @@ const AutocompleteModelSettingsInner = () => {
               onSelectAll={handleSelectAll}
               ItemComponent={({ item }) => (
                 <CommentPool
-                  treeOptions={{ forceSingleLine: true } as CommentTreeOptions}
+                  treeOptions={{}}
+                  getInitialStates={standardInitialStates({ forceSingleLine: true })}
                   comments={[item as CommentsList]}
                 />
               )}

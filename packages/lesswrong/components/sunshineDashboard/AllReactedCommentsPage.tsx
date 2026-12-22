@@ -49,7 +49,6 @@ export const AllReactedCommentsPage = () => {
                 post: comment.post || undefined,
                 tag: comment.tag || undefined,
                 showPostTitle: true,
-                forceNotSingleLine: true
               }}
               comments={[comment]}
             />

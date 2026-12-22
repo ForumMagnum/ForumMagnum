@@ -35,21 +35,13 @@ export interface CommentTreeOptions {
   onToggleCollapsed?: () => void,
 
   /**
-   * In certain special contexts, the ID of the most recent comment in
-   * the tree. Usually omitted; when present, this makes the most recent
-   * comment a special case for read-more/single-line truncation.
-   */
-  lastCommentId?: string,
-  
-  /**
    * If passed, comments are highlighted (with a bar on the left edge)
    * if they're newer than this date.
    */
   highlightDate?: Date,
   
   /**
-   * If passed, comments are more likely to start out collapsed into
-   * single-line mode.
+   * If passed, there's less space between threads.
    */
   condensed?: boolean,
   
@@ -107,18 +99,6 @@ export interface CommentTreeOptions {
    */
   hideReviewVoteButtons?: boolean,
   
-  /**
-   * If passed, all comments in the tree will start out as single-line
-   * comments. (This takes precedence over forceNotSingleLine). Used for
-   * shortform comments on the All Posts page, and in the yearly review.
-   */
-  forceSingleLine?: boolean,
-  
-  /**
-   * If passed, never start comments collapsed to single line.
-   */
-  forceNotSingleLine?: boolean,
-
   /**
    * By default, every comment has its comment ID added to the DOM as an
    * element ID, to enable within-page linking. If passed, skip those
@@ -201,7 +181,6 @@ export const COMMENT_DRAFT_TREE_OPTIONS: CommentTreeOptions = {
   condensed: true,
   singleLineCollapse: true,
   hideSingleLineMeta: true,
-  forceSingleLine: true,
   showCollapseButtons: false,
   initialShowEdit: true,
   hideReply: true

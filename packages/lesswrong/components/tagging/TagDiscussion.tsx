@@ -3,6 +3,7 @@ import { Link } from '../../lib/reactRouterWrapper';
 import classNames from 'classnames';
 import { tagGetDiscussionUrl } from '../../lib/collections/tags/helpers';
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import Loading from "../vulcan-core/Loading";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -68,6 +69,7 @@ const TagDiscussion = ({tag}: {
         postPage: true,
         showCollapseButtons: true
       }}
+      getInitialStates={standardInitialStates({ totalComments: totalCount, topLevelStartsOpen: true })}
       totalComments={totalCount}
       comments={results}
       expandAllOnSearch

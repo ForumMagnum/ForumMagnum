@@ -1,4 +1,4 @@
-import React, { useRef, useLayoutEffect } from 'react';
+import React, { useRef, useLayoutEffect, useState } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import withErrorBoundary from '../common/withErrorBoundary';
 import { AnalyticsContext } from "../../lib/analyticsEvents"
@@ -77,7 +77,8 @@ const CommentsNodeInner = ({ node, isLoadingReplies, showExtraChildrenButton, ho
     isCollapsed, isSingleLine, isBodyTruncated, isExpandable, isNew, isHighlighted, loadsReplies, children,
   } = node;
   const { post, noDOMId, onToggleCollapsed } = treeOptions;
-  const animateWholeThread = treeOptions.forceSingleLine && loadsReplies;
+  // The replies arrive some time after the comment is expanded, so they're animated along with it
+  const [animateWholeThread] = useState(loadsReplies && isSingleLine);
 
   useLayoutEffect(() => {
     const element = contentsRef.current;
@@ -102,7 +103,7 @@ const CommentsNodeInner = ({ node, isLoadingReplies, showExtraChildrenButton, ho
   }, [isExpandable]);
 
   const scrollIntoView = () => dispatch({ type: "focusComment", commentId: comment._id });
-  const setSingleLine = (singleLine: boolean) => dispatch({ type: "setDisplayState", commentId: comment._id, changes: { singleLine } });
+  const setSingleLine = (singleLine: boolean) => dispatch({ type: "setDisplayState", commentId: comment._id, changes: { singleLine: singleLine ? "untilExpanded" : "never" } });
   const toggleCollapse = () => {
     onToggleCollapsed?.();
     dispatch({ type: "setDisplayState", commentId: comment._id, changes: { collapsed: !isCollapsed } });

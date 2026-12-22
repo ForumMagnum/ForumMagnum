@@ -1,5 +1,6 @@
 import React from 'react';
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import { RejectedContentControls } from "./RejectedContentControls";
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles, useStyles } from '../hooks/useStyles';
@@ -43,8 +44,7 @@ export const SunshineNewUserCommentItem = ({comment}: {
         post: comment.post || undefined,
         showPostTitle: true,
       }}
-      forceUnTruncated
-      forceUnCollapsed
+      getInitialStates={standardInitialStates({ forceUnCollapsed: true })}
       comments={[comment]}
     />}
   </div>

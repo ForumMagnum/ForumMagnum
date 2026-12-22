@@ -4,6 +4,7 @@ import { flattenCommentBranch, unflattenComments } from '../../lib/utils/unflatt
 import { CommentTreeOptions } from '../comments/commentTree';
 import Loading from "../vulcan-core/Loading";
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -43,12 +44,15 @@ const PostsItemNewCommentsListNode = ({commentsList, loadingState, title, revers
       {orderedComments && <CommentPool
         treeOptions={{
           ...treeOptions,
-          lastCommentId: lastCommentId,
           post: post,
         }}
+        getInitialStates={standardInitialStates({
+          startTruncated: true,
+          condensed: treeOptions.condensed,
+          lastCommentId,
+          topLevelStartsOpen: post.shortform,
+        })}
         comments={orderedComments}
-        startTruncated
-        topLevelStartsOpen={post.shortform}
         expandAllOnSearch
       />}
       {loadingState && <Loading className={classes.loading}/>}

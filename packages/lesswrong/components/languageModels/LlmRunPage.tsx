@@ -10,6 +10,7 @@ import SingleColumnSection from "@/components/common/SingleColumnSection";
 import Loading from "@/components/vulcan-core/Loading";
 import FormatDate from "@/components/common/FormatDate";
 import CommentPool from "@/components/comments/CommentPool/CommentPool";
+import { standardInitialStates } from "@/components/comments/CommentPool/standardInitialStates";
 import LlmTranscript from "@/components/languageModels/LlmTranscript";
 import ForumIcon from "@/components/common/ForumIcon";
 import LWTooltip from "@/components/common/LWTooltip";
@@ -355,9 +356,8 @@ export default function LlmRunPage({ runId }: { runId: string }) {
       {triggerComment && <CommentPool
         comments={[triggerComment, ...(isCompleted && replyComment ? [replyComment] : [])]}
         threadRootId={triggerComment._id}
-        treeOptions={{ showPostTitle: false, forceNotSingleLine: true }}
-        expandAll
-        forceUnCollapsed
+        treeOptions={{ showPostTitle: false }}
+        getInitialStates={standardInitialStates({ startExpanded: true, forceUnCollapsed: true })}
         ignoreUrl
       />}
       {isRunning && <div className={classes.outputStatus}><Loading className={classes.inlineLoading} /></div>}

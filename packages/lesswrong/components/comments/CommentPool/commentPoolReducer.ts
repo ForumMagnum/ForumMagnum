@@ -41,7 +41,7 @@ export const initialCommentPoolState: CommentPoolState = {
 export function commentPoolReducer(state: CommentPoolState, action: CommentPoolAction): CommentPoolState {
   switch (action.type) {
     case "addDisplayStates":
-      return { ...state, displayStates: new Map([...state.displayStates, ...action.displayStates]) };
+      return { ...state, displayStates: new Map([...action.displayStates, ...state.displayStates]) };
     case "setDisplayState":
       return { ...state, displayStates: withDisplayState(state.displayStates, action.commentId, action.changes) };
     case "expandComment":

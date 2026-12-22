@@ -6,6 +6,7 @@ import CommentsNewForm, { CommentsNewFormProps } from './CommentsNewForm';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
 import CantCommentExplanation from "./CantCommentExplanation";
 import CommentPool from "./CommentPool/CommentPool";
+import { standardInitialStates } from "./CommentPool/standardInitialStates";
 import PostsPageCrosspostComments from "../posts/PostsPage/PostsPageCrosspostComments";
 import { userIsPostCoauthor } from '@/lib/collections/posts/helpers';
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -108,8 +109,8 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
             postPage: true,
             showCollapseButtons: true,
             hideParentCommentToggle: true,
-            forceSingleLine: true
           }}
+          getInitialStates={standardInitialStates({ totalComments, forceSingleLine: true })}
           totalComments={totalComments}
           comments={comments}
           expandAllOnSearch

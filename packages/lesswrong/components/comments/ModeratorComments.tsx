@@ -3,6 +3,7 @@
 import React from 'react';
 import { sectionTitleStyle } from '../common/SectionTitle';
 import CommentPool from "./CommentPool/CommentPool";
+import { standardInitialStates } from "./CommentPool/standardInitialStates";
 import Loading from "../vulcan-core/Loading";
 import LoadMore from "../common/LoadMore";
 import SingleColumnSection from "../common/SingleColumnSection";
@@ -75,10 +76,9 @@ const ModeratorComments = ({terms={view: "moderatorComments"}, truncated=true, n
                 post: comment.post || undefined,
                 tag: comment.tag || undefined,
                 showPostTitle: true,
-                forceNotSingleLine: true,
               }}
               comments={[comment]}
-              startTruncated={truncated}
+              getInitialStates={standardInitialStates({ startTruncated: truncated, forceNotSingleLine: true })}
             />
           </div>
         )}

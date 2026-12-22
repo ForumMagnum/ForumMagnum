@@ -14,6 +14,7 @@ import PostsUserAndCoauthors from "../PostsUserAndCoauthors";
 import PostsTitle from "../PostsTitle";
 import { ContentItemBody } from "../../contents/ContentItemBody";
 import CommentPool from "../../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../../comments/CommentPool/standardInitialStates";
 import BookmarkButton from "../BookmarkButton";
 import FormatDate from "../../common/FormatDate";
 import Loading from "../../vulcan-core/Loading";
@@ -295,12 +296,10 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
                 treeOptions={{
                   post,
                   hideReply: true,
-                  forceNotSingleLine: true,
                 }}
-                startTruncated
+                getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true, forceUnCollapsed: true })}
                 comments={[renderedComment]}
                 hoverPreview
-                forceUnCollapsed
                 ignoreUrl
               />
             </div>

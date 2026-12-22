@@ -59,8 +59,6 @@ export const useRecentDiscussionThread = ({
     [recordPostCommentsView, post]
   );
 
-  const lastCommentId = comments?.[0]?._id;
-
   const lastVisitedAt = markedAsVisitedAt || post.lastVisitedAt
 
   // For posts that have never been commented on, we do want to show them in the
@@ -79,7 +77,6 @@ export const useRecentDiscussionThread = ({
   const isSkippable = comments && !comments.length && !probablyNeverCommentedOn;
 
   const treeOptions: CommentTreeOptions = {
-    lastCommentId: lastCommentId,
     highlightDate: lastVisitedAt ? new Date(lastVisitedAt) : undefined,
     refetch: refetch,
     condensed: true,

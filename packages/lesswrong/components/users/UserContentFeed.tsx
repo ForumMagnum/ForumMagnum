@@ -13,6 +13,7 @@ import { useQueryWithLoadMore } from '../hooks/useQueryWithLoadMore';
 import { MixedTypeFeed } from '../common/MixedTypeFeed';
 import { UserContentFeedQuery as SharedUserContentFeedQuery } from '../common/feeds/feedQueries';
 import CommentPool from '../comments/CommentPool/CommentPool';
+import { standardInitialStates } from '../comments/CommentPool/standardInitialStates';
 import RecentDiscussionThread from '../recentDiscussion/RecentDiscussionThread';
 import SingleLineTagUpdates from '../tagging/SingleLineTagUpdates';
 
@@ -344,10 +345,9 @@ function RecentFeed({ userId, filter, feedSettings, removeSideMargins }: {
                 post: comment.post || undefined,
                 //tag: comment.tag || undefined,
                 showPostTitle: true,
-                forceNotSingleLine: true,
               }}
               comments={[comment]}
-              startTruncated
+              getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true })}
             />
           ),
         },
@@ -360,10 +360,9 @@ function RecentFeed({ userId, filter, feedSettings, removeSideMargins }: {
                 post: comment.post || undefined,
                 //tag: comment.tag || undefined,
                 showPostTitle: true,
-                forceNotSingleLine: true,
               }}
               comments={[comment]}
-              startTruncated
+              getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true })}
             />
           ),
         },

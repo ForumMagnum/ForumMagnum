@@ -5,6 +5,7 @@ import { commentGetPageUrlFromIds } from '../../lib/collections/comments/helpers
 import classNames from 'classnames';
 import LWPopper from "../common/LWPopper";
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import FormatDate from "../common/FormatDate";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -71,7 +72,7 @@ const CommentKarmaWithPreview = ({comment, displayTitle, reviewedAt}: {
         placement={displayTitle ? "right-start" : "bottom-start"}
       >
       <div className={classes.commentPreview}>
-        <CommentPool treeOptions={{showPostTitle: true}} comments={[comment]} forceUnTruncated forceUnCollapsed/>
+        <CommentPool treeOptions={{showPostTitle: true}} comments={[comment]} getInitialStates={standardInitialStates({ forceUnCollapsed: true })}/>
       </div>
     </LWPopper>
   </span>

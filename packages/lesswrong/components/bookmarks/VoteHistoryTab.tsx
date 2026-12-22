@@ -7,6 +7,7 @@ import Loading from "../vulcan-core/Loading";
 import SectionTitle from "../common/SectionTitle";
 import PostsItem from "../posts/PostsItem";
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -82,8 +83,8 @@ const VoteHistoryTab = () => {
       return <CommentPool
         key={item._id}
         comments={[item]}
-        treeOptions={{showPostTitle: true, forceNotSingleLine: true, post: item.post || undefined}}
-        startTruncated
+        treeOptions={{showPostTitle: true, post: item.post || undefined}}
+        getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true })}
       />
     }
     return null

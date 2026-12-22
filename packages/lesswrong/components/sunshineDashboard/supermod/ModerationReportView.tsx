@@ -7,6 +7,7 @@ import { Link } from '@/lib/reactRouterWrapper';
 import FormatDate from '@/components/common/FormatDate';
 import UsersName from '@/components/users/UsersName';
 import CommentPool from '@/components/comments/CommentPool/CommentPool';
+import { standardInitialStates } from '@/components/comments/CommentPool/standardInitialStates';
 import PostsPageWrapper from '@/components/posts/PostsPage/PostsPageWrapper';
 import KeystrokeDisplay from './KeystrokeDisplay';
 import ModerationCommentPostContext from './ModerationCommentPostContext';
@@ -118,8 +119,7 @@ const ReportedContent = ({ report }: { report: UnclaimedReportsList }) => {
           showPostTitle: !comment.postId,
         }}
         comments={[comment]}
-        forceUnTruncated
-        forceUnCollapsed
+        getInitialStates={standardInitialStates({ forceUnCollapsed: true })}
         showParentDefault
       />
     </div>;

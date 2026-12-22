@@ -22,6 +22,7 @@ import LWTooltip from "../common/LWTooltip";
 import { CommentPoolProvider, type CommentPoolOptions } from "./CommentPool/CommentPoolProvider";
 import { CommentPoolThreads, type CommentPoolThreadsProps } from "./CommentPool/CommentPoolThreads";
 import { useCommentPoolComments } from "./CommentPool/CommentPoolContext";
+import { standardInitialStates } from "./CommentPool/standardInitialStates";
 import PostsPageCrosspostComments from "../posts/PostsPage/PostsPageCrosspostComments";
 import MetaInfo from "../common/MetaInfo";
 import Row from "../common/Row";
@@ -98,24 +99,31 @@ const noComments: CommentsList[] = [];
  * somewhere inside of this. They're separate so that other parts of the page
  * can be inside the pool too.
  */
-export const CommentsListSectionPoolProvider = ({comments, post, tag, highlightDate, treeOptions: treeOptionsOverride, children, ...poolOptions}: {
+export const CommentsListSectionPoolProvider = ({comments, post, tag, highlightDate, totalComments, forceNotSingleLine, children, ...poolOptions}: {
   comments: CommentsList[]|undefined,
   post?: PostsMinimumInfo,
   tag?: TagBasicInfo,
   highlightDate: Date|undefined,
-  treeOptions?: Partial<CommentTreeOptions>,
+  totalComments: number,
+  forceNotSingleLine?: boolean,
   children: React.ReactNode,
-} & Pick<CommentPoolOptions, "totalComments"|"loading"|"isPartialList"|"isPrimary">) => {
+} & Pick<CommentPoolOptions, "loading"|"isPartialList"|"isPrimary">) => {
   const treeOptions: CommentTreeOptions = useMemo(() => ({
     highlightDate: highlightDate,
     post: post,
     postPage: true,
     showCollapseButtons: true,
     tag: tag,
-    ...treeOptionsOverride,
-  }), [highlightDate, post, tag, treeOptionsOverride]);
+  }), [highlightDate, post, tag]);
 
-  return <CommentPoolProvider comments={comments ?? noComments} treeOptions={treeOptions} expandAllOnSearch {...poolOptions}>
+  return <CommentPoolProvider
+    comments={comments ?? noComments}
+    treeOptions={treeOptions}
+    getInitialStates={standardInitialStates({ totalComments, topLevelStartsOpen: true, forceNotSingleLine })}
+    totalComments={totalComments}
+    expandAllOnSearch
+    {...poolOptions}
+  >
     {children}
   </CommentPoolProvider>
 }

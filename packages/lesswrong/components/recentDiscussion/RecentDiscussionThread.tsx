@@ -13,6 +13,7 @@ import { useRecentDiscussionViewTracking } from './useRecentDiscussionViewTracki
 import PostsGroupDetails from "../posts/PostsGroupDetails";
 import PostsItemMeta from "../posts/PostsItemMeta";
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import PostsHighlight from "../posts/PostsHighlight";
 import PostActionsButton from "../dropdowns/posts/PostActionsButton";
 import { defineStyles, useStyles } from '../hooks/useStyles';
@@ -229,9 +230,13 @@ const RecentDiscussionThread = ({
           <CommentPool
             comments={comments ?? []}
             treeOptions={treeOptions}
-            startTruncated
+            getInitialStates={standardInitialStates({
+              startTruncated: true,
+              condensed: true,
+              lastCommentId: comments?.[0]?._id,
+              expandNewComments: false,
+            })}
             expandAll={expandAllThreads}
-            expandNewComments={false}
             nestingLevel={cardStyle ? 2 : 1}
           />
         </div>

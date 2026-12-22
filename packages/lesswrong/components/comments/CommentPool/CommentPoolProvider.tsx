@@ -12,12 +12,11 @@ import {
   type CommentPoolComments,
   type CommentPoolDisplay,
 } from './CommentPoolContext';
-import { resolveCommentDisplay, type CommentDisplayRules, type CommentPoolPosition } from './commentPoolDisplay';
+import { resolveCommentDisplay, type CommentPoolPosition } from './commentPoolDisplay';
+import { withInitialStates, type GetInitialCommentStates } from './commentPoolInitialStates';
 import { commentPoolReducer, initialCommentPoolState } from './commentPoolReducer';
 import { buildCommentPoolTree, getCommentPoolEntries, getMissingParentIds } from './commentPoolTree';
-
-/** Posts with at least this many comments start with replies truncated */
-export const POST_COMMENT_COUNT_TRUNCATE_THRESHOLD = 70;
+import { standardInitialStates } from './standardInitialStates';
 
 const MAX_LOADED_REPLIES = 500;
 
@@ -40,11 +39,24 @@ const RepliesQuery = gql(`
 `);
 
 const noComments: CommentsList[] = [];
+const defaultInitialStates = standardInitialStates({});
 
-export interface CommentPoolOptions extends Omit<CommentDisplayRules, "noSingleLineComments">, CommentPoolPosition {
+export interface CommentPoolOptions extends CommentPoolPosition {
   /** The comments to display, in order. Threading is worked out by the pool. */
   comments: CommentsList[]
   treeOptions: CommentTreeOptions
+  /**
+   * Decides which comments start out collapsed, truncated or as a single line,
+   * both to begin with and when more are loaded. This is usually
+   * `standardInitialStates(options)`. It's only used for comments that weren't
+   * in the pool before, so if it changes, that doesn't affect the others.
+   */
+  getInitialStates?: GetInitialCommentStates
+  /**
+   * Show the whole body of every comment. For how they start out, use
+   * `getInitialStates`; this is for expanding them all later on.
+   */
+  expandAll?: boolean
   /** Whether `comments` is still being loaded */
   loading?: boolean
   /**
@@ -52,7 +64,7 @@ export interface CommentPoolOptions extends Omit<CommentDisplayRules, "noSingleL
    * in it to comments that aren't. If so, the pool loads those.
    */
   isPartialList?: boolean
-  /** How many comments there are, including ones that aren't loaded. If there are enough, they start truncated. */
+  /** How many comments there are, including ones that aren't loaded. If there are enough, there's a notice that they're truncated. */
   totalComments?: number
   /**
    * For a pool with a single thread, the ID of the comment that everything else
@@ -94,6 +106,8 @@ function getRepliesSelector(commentId: string, loadReplies: CommentPoolOptions["
 export const CommentPoolProvider = ({
   comments,
   treeOptions,
+  getInitialStates = defaultInitialStates,
+  expandAll = false,
   loading = false,
   isPartialList = false,
   totalComments = 0,
@@ -102,12 +116,6 @@ export const CommentPoolProvider = ({
   loadReplies,
   expandAllOnSearch = false,
   isPrimary = false,
-  startTruncated,
-  forceUnTruncated,
-  forceUnCollapsed,
-  topLevelStartsOpen,
-  expandNewComments,
-  expandAll,
   nestingLevel,
   isChild,
   parentCommentId,
@@ -127,22 +135,20 @@ export const CommentPoolProvider = ({
   const displayOptions = {
     treeOptions,
     position: { nestingLevel, isChild, parentCommentId, parentAnswerId },
-    states: displayStates,
-    rules: {
-      startTruncated: startTruncated || totalComments >= POST_COMMENT_COUNT_TRUNCATE_THRESHOLD,
-      forceUnTruncated,
-      forceUnCollapsed,
-      topLevelStartsOpen,
-      expandNewComments,
-      expandAll: expandAll || isExpandingAll,
-      noSingleLineComments,
-    },
+    expandAll: expandAll || isExpandingAll,
+    noSingleLineComments,
     loadsReplies: !!loadReplies,
     hasGaps,
     highlightedCommentId: focusedComment?.commentId ?? null,
   };
 
-  const needsReplies = !!loadReplies && !resolveCommentDisplay({ ...displayOptions, tree: unflattenComments(comments) }).nodes[0].isSingleLine;
+  // If the pool loads replies, then how the comment above them is displayed determines whether to
+  // load them, so it needs a state before they're in the tree.
+  const rootTree = loadReplies ? unflattenComments(comments) : [];
+  const rootStates = loadReplies
+    ? withInitialStates(displayStates, { tree: rootTree, comments, getInitialStates })
+    : displayStates;
+  const needsReplies = resolveCommentDisplay({ ...displayOptions, tree: rootTree, states: rootStates }).some(root => !root.isSingleLine);
   const { data: repliesData, loading: repliesLoading } = useQuery(RepliesQuery, {
     variables: {
       selector: getRepliesSelector(comments[0]?._id, loadReplies),
@@ -151,7 +157,7 @@ export const CommentPoolProvider = ({
     },
     skip: !needsReplies,
   });
-  const replies = repliesData?.comments?.results;
+  const replies = repliesData?.comments?.results ?? noComments;
 
   const missingCommentIds = useMemo(
     () => [...(isPartialList ? getMissingParentIds(comments) : []), ...requestedCommentIds],
@@ -161,21 +167,22 @@ export const CommentPoolProvider = ({
     variables: { commentIds: missingCommentIds },
     skip: !missingCommentIds.length,
   });
-  const missingComments = (missingCommentsData ?? previousMissingCommentsData)?.CommentsWithAncestors;
+  const missingComments = (missingCommentsData ?? previousMissingCommentsData)?.CommentsWithAncestors ?? noComments;
 
   const rootId = loadReplies ? comments[0]._id : threadRootId;
   const isAwaitingAncestors = isPartialList && isLoadingMissingComments;
   const commentTree = useMemo(() => buildCommentPoolTree({
     comments,
-    loadedComments: [...(replies ?? noComments), ...(missingComments ?? noComments)],
+    loadedComments: [...replies, ...missingComments],
     threadRootId: rootId,
     isAwaitingAncestors,
   }), [comments, replies, missingComments, rootId, isAwaitingAncestors]);
 
-  const { nodes, initialStates } = resolveCommentDisplay({ ...displayOptions, tree: commentTree });
-  if (initialStates.size > 0) {
-    dispatch({ type: "addDisplayStates", displayStates: initialStates });
+  const states = withInitialStates(rootStates, { tree: commentTree, comments, replies, contextComments: missingComments, getInitialStates });
+  if (states !== displayStates) {
+    dispatch({ type: "addDisplayStates", displayStates: states });
   }
+  const nodes = resolveCommentDisplay({ ...displayOptions, tree: commentTree, states });
 
   const revealComment = useCallback((commentId: string) => dispatch({ type: "reveal", commentId }), []);
   const poolComments: CommentPoolComments = useMemo(() => {
@@ -199,7 +206,7 @@ export const CommentPoolProvider = ({
     focusedComment,
     isLoadingList: loading,
     isLoadingMissingComments,
-    isLoadingReplies: repliesLoading && !replies,
+    isLoadingReplies: repliesLoading && !repliesData,
   };
 
   const pool = <CommentPoolDispatchContext.Provider value={dispatch}>

@@ -3,6 +3,7 @@ import { flattenCommentBranch, type CommentTreeNode } from "../../lib/utils/unfl
 import type { CommentTreeOptions } from '../comments/commentTree';
 import { useCurrentTime } from '../../lib/utils/timeUtil';
 import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -62,7 +63,7 @@ const AnswerCommentsList = ({post, parentAnswer, commentTree, treeOptions}: {
       comments={comments}
       parentCommentId={parentAnswer._id}
       parentAnswerId={parentAnswer._id}
-      startTruncated
+      getInitialStates={standardInitialStates({ startTruncated: true, topLevelStartsOpen: true })}
       expandAllOnSearch
     />
   </div>

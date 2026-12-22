@@ -2,6 +2,7 @@ import React from 'react';
 import { Typography } from "../common/Typography";
 import Loading from "../vulcan-core/Loading";
 import CommentPool from "./CommentPool/CommentPool";
+import { standardInitialStates } from "./CommentPool/standardInitialStates";
 import LoadMore from "../common/LoadMore";
 import { NetworkStatus } from "@apollo/client";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
@@ -62,10 +63,9 @@ const RecentComments = ({selector, limit, truncated=false, showPinnedOnProfile=f
             post: comment.post || undefined,
             tag: comment.tag || undefined,
             showPostTitle: true,
-            forceNotSingleLine: true
           }}
           comments={[comment]}
-          startTruncated={truncated}
+          getInitialStates={standardInitialStates({ startTruncated: truncated, forceNotSingleLine: true })}
           showPinnedOnProfile={showPinnedOnProfile}
           showParentDefault={showParentDefault}
         />
