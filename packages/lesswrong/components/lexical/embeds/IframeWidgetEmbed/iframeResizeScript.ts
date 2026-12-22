@@ -18,6 +18,9 @@ import { globalExternalStylesheets } from '@/themes/globalStyles/externalStyles'
  *    parent can't see key presses while the widget has focus.
  *  - Sets the color scheme that the parent sends as the `color-scheme` of the
  *    widget's root element.
+ *  - Makes links to other pages open in a new tab, rather than replacing the
+ *    widget or (for target="_top") being blocked by the sandbox, and makes
+ *    fragment links scroll to their destination.
  */
 
 const ROOT_DEFAULTS_MIN_API_VERSION = 2;
@@ -106,6 +109,33 @@ const getIframeWidgetScript = (reportFit: boolean) => `<script>
     }
     return min === Infinity ? null : min;
   }
+  function isWebUrl(href) {
+    try {
+      return /^https?:$/.test(new URL(href, document.baseURI).protocol);
+    } catch (e) {
+      return false;
+    }
+  }
+  function handleLinkClick(event) {
+    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    var link = event.target.closest('a, area');
+    if (!link) return;
+    var href = link.getAttribute('href') || link.getAttribute('xlink:href');
+    if (!href) return;
+    // A srcdoc document's base URL is that of the page it's in, so following a
+    // fragment link would load that page inside the widget.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      var destination = document.getElementById(href.slice(1));
+      if (destination) destination.scrollIntoView();
+      return;
+    }
+    if (!isWebUrl(href)) return;
+    var target = (link.getAttribute('target') || '').toLowerCase();
+    if (target === '' || target === '_top' || target === '_parent') {
+      link.setAttribute('target', '_blank');
+    }
+  }
   function postHeight() {
     var root = document.documentElement;
     var body = document.body;
@@ -164,6 +194,7 @@ const getIframeWidgetScript = (reportFit: boolean) => `<script>
     }
   });
   window.addEventListener('resize', postHeight);
+  window.addEventListener('click', handleLinkClick);
   window.addEventListener('keydown', function(event) {
     if (event.key === 'Escape' && !event.defaultPrevented) {
       parent.postMessage({ type: 'iframe-widget-theater-set', active: false }, '*');

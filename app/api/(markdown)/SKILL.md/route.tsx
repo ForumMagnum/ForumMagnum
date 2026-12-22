@@ -460,6 +460,11 @@ In practice every layout-driven height we've seen is expressible with body
 CSS, so this is a backstop rather than a default tool — reach for it only
 when the auto-measurement is genuinely wrong for your widget.
 
+Links in widgets. A link (\`<a href="https://...">\`) opens in a new tab when
+the reader clicks it, whether or not it has a \`target\`. Use absolute URLs.
+A widget can't navigate the page it's in. A link to a fragment (\`#id\`)
+scrolls within the widget; it can't point to a section of the post.
+
 Widget defaults. The page gives every widget these CSS variables:
     --lw-font-serif        the font of the post's text
     --lw-font-sans         the font of the site's interface and comments

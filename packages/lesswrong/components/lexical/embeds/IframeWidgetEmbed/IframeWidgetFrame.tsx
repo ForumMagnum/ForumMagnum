@@ -291,7 +291,7 @@ export function IframeWidgetFrame({ srcdoc, apiVersion, title, height, onResize,
       <iframe
         ref={iframeRef}
         srcDoc={srcdocWithScript}
-        sandbox="allow-scripts"
+        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
         title={title}
         data-lexical-iframe-widget="true"
         className={classNames(className, theaterActive && classes.theaterIframe)}
