@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
-import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
-import type { RouterLocation } from '@/lib/routeChecks/parseRoute';
+import { type NavigateFunction, useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 import IconButton from '@/lib/vendor/@material-ui/core/src/IconButton';
 import withErrorBoundary from './withErrorBoundary';
 import { isSearchEnabled } from '../../lib/search/searchUtil';
@@ -29,16 +28,17 @@ const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
   },
 }));
 
-function navigateWithSearchModalOpen(open: boolean) {
-  return ({location}: RouterLocation) => ({...location, search: withSearchModalOpen(location.search, open)});
+function writeSearchModalOpen(navigate: NavigateFunction, open: boolean) {
+  if (isSearchModalOpen(window.location.search) === open) return;
+  navigate(({location}) => ({...location, search: withSearchModalOpen(location.search, open)}), {replace: true, skipRouter: true});
 }
 
 function afterPaint(run: () => void): () => void {
-  let timer: ReturnType<typeof setTimeout>|undefined;
-  const frame = requestAnimationFrame(() => {timer = setTimeout(run);});
+  let timer: number|undefined;
+  const frame = requestAnimationFrame(() => {timer = window.setTimeout(run);});
   return () => {
     cancelAnimationFrame(frame);
-    clearTimeout(timer);
+    window.clearTimeout(timer);
   };
 }
 
@@ -55,36 +55,19 @@ const SearchBar = ({onSetIsActive}: {
   const pathname = useSubscribedLocation(({pathname}) => pathname);
   const urlOpen = useIsSearchModalOpen();
   const [inputOpen, setInputOpen] = useStateResetOn(urlOpen, pathname);
-  const pendingUrlWrite = useRef<(() => void)|null>(null);
-  const dropUrlWrite = () => {
-    pendingUrlWrite.current?.();
-    pendingUrlWrite.current = null;
-  };
-  const showSearchOpen = (open: boolean) => {
-    dropUrlWrite();
-    setInputOpen(open);
-  };
-  const setSearchOpen = (open: boolean) => {
-    showSearchOpen(open);
-    if (isSearchModalOpen(window.location.search) === open) return;
-    pendingUrlWrite.current = afterPaint(() => {
-      pendingUrlWrite.current = null;
-      navigate(navigateWithSearchModalOpen(open), {replace: true, skipRouter: true});
-    });
-  };
-  useEventListener('popstate', () => showSearchOpen(isSearchModalOpen(window.location.search)));
   useEffect(() => {
-    if (!pendingUrlWrite.current) setInputOpen(isSearchModalOpen(window.location.search));
-  }, [urlOpen, setInputOpen]);
-  useEffect(() => () => {
-    pendingUrlWrite.current?.();
-    pendingUrlWrite.current = null;
-  }, [pathname]);
+    if (!inputOpen) return;
+    return afterPaint(() => writeSearchModalOpen(navigate, true));
+  }, [inputOpen, pathname, navigate]);
+  useEventListener('popstate', () => setInputOpen(isSearchModalOpen(window.location.search)));
   const [mounted, setMounted] = useState(false);
   useEffect(() => {setMounted(true);}, []);
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
-  const closeSearch = () => setSearchOpen(false);
-  const handleSearchTap = () => setSearchOpen(true);
+  const closeSearch = () => {
+    setInputOpen(false);
+    writeSearchModalOpen(navigate, false);
+  };
+  const handleSearchTap = () => setInputOpen(true);
 
   useGlobalKeydown((event) => {
     if (event.defaultPrevented || !isSearchEnabled() || event.isComposing
@@ -115,7 +98,7 @@ const SearchBar = ({onSetIsActive}: {
       onClick={handleSearchTap} className={classes.searchIconButton}>
       <ForumIcon icon="Search" className={classes.searchIcon} />
     </IconButton>
-    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} onFollowLink={() => showSearchOpen(false)} />}
+    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} onFollowLink={() => setInputOpen(false)} />}
   </div>;
 };
 
