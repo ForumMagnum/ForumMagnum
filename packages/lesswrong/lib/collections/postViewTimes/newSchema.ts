@@ -35,8 +35,7 @@ const schema = {
     },
     // I am pretty confused by what this was supposed to be doing.
     // In the original schema, this was a foreignKeyField without a `canRead`,
-    // so the resolver couldn't actually be used except maybe internally via e.g. `fetchFragment`
-    // (and it wasn't, afaict).
+    // so the resolver couldn't actually be used.
     // Maybe it was just for the foreign key annotation?
     // So this is probably safe to get rid of.
     graphql: {

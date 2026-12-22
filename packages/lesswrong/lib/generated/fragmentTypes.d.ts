@@ -108,7 +108,6 @@ interface FragmentTypes {
   PostsModerationGuidelines: PostsModerationGuidelines
   PostsPage: PostsPage
   PostsPlaintextDescription: PostsPlaintextDescription
-  PostsRSSFeed: PostsRSSFeed
   PostsRecentDiscussion: PostsRecentDiscussion
   PostsReviewVotingList: PostsReviewVotingList
   PostsRevision: PostsRevision
@@ -235,69 +234,6 @@ interface FragmentTypes {
   reviewVoteFragment: reviewVoteFragment
 }
 
-interface FragmentTypesByCollection {
-  AiDigestIssues: "AiDigestIssuesContent"|"AiDigestIssuesList"
-  ArbitalLinkedPageses: "ArbitalLinkedPagesFragment"
-  AutomatedContentEvaluations: "AutomatedContentEvaluationsFragment"
-  Bookmarks: "BookmarksFeedItemFragment"|"BookmarksMinimumInfoFragment"|"BookmarksWithCommentFragment"|"BookmarksWithDocumentFragment"
-  Books: "BookEdit"|"BookPageFragment"
-  Chapters: "ChaptersEdit"|"ChaptersFragment"|"SlimChapter"
-  CkEditorUserSessions: "CkEditorUserSessionInfo"
-  ClientIds: "ModeratorClientIDInfo"
-  Collections: "CollectionContinueReadingFragment"|"CollectionsEditFragment"|"CollectionsPageFragment"
-  Comments: "AiDigestEmailComment"|"CommentEdit"|"CommentWithRepliesFragment"|"CommentsForAutocomplete"|"CommentsForAutocompleteWithParents"|"CommentsList"|"CommentsListWithParentMetadata"|"CommentsListWithTopLevelComment"|"CommentsMarkdownFragment"|"DeletedCommentsMetaData"|"DraftComments"|"FrontpageShortformComments"|"ShortformComments"|"SuggestAlignmentComment"|"SunshineCommentsList"|"UltraFeedComment"|"WithVoteComment"
-  Conversations: "ConversationsList"|"ConversationsListWithReadStatus"|"ConversationsMinimumInfo"|"DoneTeamInboxConversation"|"TeamInboxConversation"
-  CurationNotices: "CurationNoticesFragment"
-  ElicitQuestions: "ElicitQuestionFragment"
-  FeedCommentThreads: "FeedCommentThreadFragment"
-  FeedMarkers: "FeedMarkerFragment"
-  FeedPosts: "FeedPostFragment"
-  FeedSpotlightItems: "FeedSpotlightFragment"
-  FeedSubscriptionSuggestionses: "FeedSubscriptionSuggestionsFragment"
-  FieldChanges: "FieldChangeFragment"
-  GoogleServiceAccountSessions: "GoogleServiceAccountSessionAdminInfo"
-  JargonTerms: "JargonTerms"|"JargonTermsPost"
-  LWEvents: "emailHistoryFragment"|"lastEventFragment"|"newEventFragment"
-  LlmConversations: "LlmConversationsFragment"|"LlmConversationsViewingPageFragment"|"LlmConversationsWithMessagesFragment"
-  LlmMessages: "LlmMessagesFragment"
-  LlmRunTranscriptEntries: "LlmRunTranscriptEntryFragment"
-  LlmRuns: "LlmRunPageFragment"
-  Localgroups: "localGroupsBase"|"localGroupsEdit"|"localGroupsHomeFragment"|"localGroupsIsOnline"
-  Messages: "WithVoteMessage"|"messageListFragment"
-  ModerationTemplates: "ModerationTemplateFragment"
-  ModeratorActions: "ModeratorActionDisplay"
-  MultiDocuments: "MultiDocumentContentDisplay"|"MultiDocumentEdit"|"MultiDocumentMinimumInfo"|"MultiDocumentParentDocument"|"MultiDocumentRevision"|"MultiDocumentWithContributors"|"MultiDocumentWithContributorsRevision"|"WithVoteMultiDocument"
-  NarrationRecordingAlignments: "NarrationRecordingAlignmentFragment"
-  NarrationRecordings: "NarrationRecordingFragment"
-  NarrationScripts: "NarrationScriptFragment"
-  NarrationSegmentAudios: "NarrationSegmentAudioFragment"
-  Notifications: "NotificationsList"
-  PetrovDayActions: "PetrovDayActionInfo"
-  PodcastEpisodes: "PodcastEpisodeCreateFragment"|"PodcastEpisodeFull"
-  Podcasts: "PodcastSelect"
-  Posts: "AiDigestEmailPost"|"ChapterPostSlim"|"HighlightWithHash"|"MarkdownPostsList"|"PostNarrationRecording"|"PostPodcastEpisode"|"PostSequenceNavigation"|"PostWithDialogueMessage"|"PostsAuthors"|"PostsBase"|"PostsBestOfList"|"PostsDetails"|"PostsEdit"|"PostsEditMutationFragment"|"PostsEditQueryFragment"|"PostsExpandedHighlight"|"PostsForAutocomplete"|"PostsHTML"|"PostsList"|"PostsListBase"|"PostsListTag"|"PostsListTagWithVotes"|"PostsListWithVotes"|"PostsListWithVotesAndSequence"|"PostsMinimumInfo"|"PostsModerationGuidelines"|"PostsPage"|"PostsPlaintextDescription"|"PostsRSSFeed"|"PostsRecentDiscussion"|"PostsReviewVotingList"|"PostsRevision"|"PostsRevisionsList"|"PostsTopItemInfo"|"PostsWithNavigation"|"PostsWithNavigationAndRevision"|"PostsWithNavigationBase"|"PostsWithVotes"|"ProfileTopPost"|"ShortformRecentDiscussion"|"SuggestAlignmentPost"|"SunshineCurationPostsList"|"SunshineCurationPostsListItem"|"SunshinePostsList"|"UltraFeedPostFragment"|"UserProfilePost"|"UsersBannedFromPostsModerationLog"|"WithVotePost"
-  RSSFeeds: "RSSFeedMinimumInfo"|"newRSSFeedFragment"
-  RejectionAppeals: "RejectionAppealsModerationInfo"|"RejectionAppealsUserInfo"
-  Reports: "UnclaimedReportsList"
-  ReviewVotes: "reviewAdminDashboard"|"reviewVoteFragment"
-  ReviewWinnerArts: "ReviewWinnerArtImages"
-  ReviewWinners: "ReviewWinnerAll"|"ReviewWinnerAnnouncement"|"ReviewWinnerTopPostsPage"
-  RevisionExcerpts: "RevisionExcerptDisplay"
-  Revisions: "RecentDiscussionRevisionTagFragment"|"RevisionDisplay"|"RevisionEdit"|"RevisionHTML"|"RevisionHistoryEntry"|"RevisionHistorySummaryEdit"|"RevisionMetadata"|"RevisionMetadataWithChangeMetrics"|"RevisionTagFragment"|"WithVoteRevision"
-  Sequences: "SequenceContinueReadingFragment"|"SequenceSummaryFragment"|"SequencesEdit"|"SequencesPageFragment"|"SequencesPageTitleFragment"|"SequencesPageWithChaptersFragment"
-  SplashArtCoordinates: "SplashArtCoordinates"|"SplashArtCoordinatesEdit"
-  Spotlights: "SpotlightDisplay"|"SpotlightEditQueryFragment"|"SpotlightHeaderEventSubtitle"|"SpotlightMinimumInfo"
-  Subscriptions: "MembersOfGroupFragment"|"SubscriptionState"
-  TagFlags: "TagFlagEditFragment"|"TagFlagFragment"
-  TagRels: "TagRelBasicInfo"|"TagRelCreationFragment"|"TagRelFragment"|"TagRelHistoryFragment"|"TagRelMinimumFragment"|"WithVoteTagRel"
-  Tags: "AllTagsPageFragment"|"ConceptItemFragment"|"ExplorePageTagFragment"|"SunshineTagFragment"|"TagBasicInfo"|"TagCreationHistoryFragment"|"TagDetailsFragment"|"TagEditFragment"|"TagFragment"|"TagFullContributorsList"|"TagHistoryFragment"|"TagPageArbitalContentFragment"|"TagPageFragment"|"TagPageRevisionWithArbitalContentFragment"|"TagPageWithArbitalContentAndLensRevisionFragment"|"TagPageWithArbitalContentFragment"|"TagPageWithRevisionFragment"|"TagPreviewFragment"|"TagRecentDiscussion"|"TagRevisionFragment"|"TagSectionPreviewFragment"|"TagWithFlagsAndRevisionFragment"|"TagWithFlagsFragment"|"WithVoteTag"
-  TypoSuggestions: "TypoSuggestionsDefaultFragment"
-  UserMostValuablePosts: "UserMostValuablePostInfo"
-  UserRateLimits: "UserRateLimitDisplay"|"UserRateLimitMutationFragment"
-  Users: "SuggestAlignmentUser"|"SunshineUsersList"|"UserAltAccountsFragment"|"UserClientIdsInfo"|"UserKarmaChanges"|"UsersCrosspostInfo"|"UsersCurrent"|"UsersCurrentCommentRateLimit"|"UsersCurrentPostRateLimit"|"UsersEdit"|"UsersMapEntry"|"UsersMergeSearchResult"|"UsersMinimumInfo"|"UsersProfile"|"UsersProfileEdit"|"UsersWithReviewInfo"
-  Votes: "TagRelVotes"|"TagVotingActivity"|"UserVotes"|"UserVotesWithDocument"
-}
-
 interface CollectionNamesByFragmentName {
   AiDigestEmailComment: "Comments"
   AiDigestEmailPost: "Posts"
@@ -399,7 +335,6 @@ interface CollectionNamesByFragmentName {
   PostsModerationGuidelines: "Posts"
   PostsPage: "Posts"
   PostsPlaintextDescription: "Posts"
-  PostsRSSFeed: "Posts"
   PostsRecentDiscussion: "Posts"
   PostsReviewVotingList: "Posts"
   PostsRevision: "Posts"

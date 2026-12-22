@@ -827,7 +827,6 @@ type Documents = {
     "\n  fragment HighlightWithHash on Post {\n    _id\n    contents {\n      _id\n      htmlHighlightStartingAtHash(hash: $hash)\n    }\n  }\n": typeof types.HighlightWithHashDoc,
     "\n  fragment PostWithDialogueMessage on Post {\n    _id\n    dialogueMessageContents(dialogueMessageId: $dialogueMessageId)\n  }\n": typeof types.PostWithDialogueMessageDoc,
     "\n  fragment PostsBestOfList on Post {\n    ...PostsListWithVotes\n    podcastEpisode {\n      _id\n      title\n      podcast {\n        _id\n        title\n        applePodcastLink\n        spotifyPodcastLink\n      }\n      episodeLink\n      externalEpisodeId\n    }\n    socialPreviewData {\n      _id\n      text\n      imageUrl\n    }\n    firstVideoAttribsForPreview\n  }\n": typeof types.PostsBestOfListDoc,
-    "\n  fragment PostsRSSFeed on Post {\n    ...PostsDetails\n    contents {\n      ...RevisionDisplay\n    }\n    scoreExceeded2Date\n    scoreExceeded30Date\n    scoreExceeded45Date\n    scoreExceeded75Date\n    scoreExceeded125Date\n    scoreExceeded200Date\n    metaDate\n  }\n": typeof types.PostsRSSFeedDoc,
     "\n  fragment PostsHTML on Post {\n    _id\n    contents {\n      ...RevisionHTML\n    }\n  }\n": typeof types.PostsHTMLDoc,
     "\n  fragment PostsForAutocomplete on Post {\n    _id\n    title\n    userId\n    baseScore\n    extendedScore\n    user {\n      ...UsersMinimumInfo\n    }\n    contents {\n      markdown\n    }\n  }\n": typeof types.PostsForAutocompleteDoc,
     "\n  fragment SuggestAlignmentPost on Post {\n    ...PostsList\n    suggestForAlignmentUsers {\n      _id\n      displayName\n    }\n  }\n": typeof types.SuggestAlignmentPostDoc,
@@ -937,6 +936,7 @@ type Documents = {
     "\n  query multiPostsForAutocompleteQuery($input: MultiPostInput) {\n    posts(input: $input) {\n      results {\n        ...PostsForAutocomplete\n      }\n    }\n  }\n": typeof types.multiPostsForAutocompleteQueryDocument,
     "\n  query multiCommentsForAutocompleteQuery($input: MultiCommentInput) {\n    comments(input: $input) {\n      results {\n        ...CommentsForAutocomplete\n      }\n    }\n  }\n": typeof types.multiCommentsForAutocompleteQueryDocument,
     "\n  query multiCommentsForAutocompleteWithParentsQuery($input: MultiCommentInput) {\n    comments(input: $input) {\n      results {\n        ...CommentsForAutocompleteWithParents\n      }\n    }\n  }\n": typeof types.multiCommentsForAutocompleteWithParentsQueryDocument,
+    "\n  query WelcomePostQuery($postId: String!) {\n    post(selector: { _id: $postId }, allowNull: true) {\n      result {\n        ...PostsHTML\n        title\n      }\n    }\n  }\n": typeof types.WelcomePostQueryDocument,
     "\n  query AiDigestEmailPosts($postIds: [String!]) {\n    posts(\n      selector: { default: { exactPostIds: $postIds } }\n      limit: 20\n      enableTotal: false\n    ) {\n      results {\n        ...AiDigestEmailPost\n      }\n    }\n  }\n\n": typeof types.AiDigestEmailPostsDocument,
     "\n  query AiDigestEmailComments($commentIds: [String!]) {\n    comments(\n      selector: { default: { commentIds: $commentIds } }\n      limit: 20\n      enableTotal: false\n    ) {\n      results {\n        ...AiDigestEmailComment\n      }\n    }\n  }\n\n": typeof types.AiDigestEmailCommentsDocument,
     "\n  query EmailComment2($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsListWithParentMetadata\n      }\n    }\n  }\n": typeof types.EmailComment2Document,
@@ -957,7 +957,8 @@ type Documents = {
     "\n  query singleDraftPostForLLMQuery($input: SinglePostInput, $version: String) {\n    post(input: $input) {\n      result {\n        ...PostsEditQueryFragment\n      }\n    }\n  }\n": typeof types.singleDraftPostForLLMQueryDocument,
     "\n  query singlePublishedPostForLLMQuery($input: SinglePostInput) {\n    post(input: $input) {\n      result {\n        ...PostsPage\n      }\n    }\n  }\n": typeof types.singlePublishedPostForLLMQueryDocument,
     "\n  query multiPostsForLLMQuery($input: MultiPostInput) {\n    posts(input: $input) {\n      results {\n        ...PostsPage\n      }\n    }\n  }\n": typeof types.multiPostsForLLMQueryDocument,
-    "\n      query GetReviewWinners {\n        GetAllReviewWinners {\n          ...PostsTopItemInfo\n        }\n      }\n    ": typeof types.GetReviewWinnersDocument,
+    "\n  query JargonPostQuery($postId: String!) {\n    post(selector: { _id: $postId }, allowNull: true) {\n      result {\n        ...PostsHTML\n      }\n    }\n  }\n": typeof types.JargonPostQueryDocument,
+    "\n  query SpotlightPromptPostsQuery($postIds: [String!]!) {\n    posts(selector: { default: { exactPostIds: $postIds } }) {\n      results {\n        _id\n        title\n        slug\n        postedAt\n        user {\n          _id\n          displayName\n        }\n        contents {\n          _id\n          html\n        }\n        reviewWinner {\n          _id\n          category\n          reviewWinnerArt {\n            _id\n            splashArtImageUrl\n          }\n        }\n      }\n    }\n  }\n": typeof types.SpotlightPromptPostsQueryDocument,
     "\n  query postWithMarkdownForCoverImage($input: SinglePostInput) {\n    post(input: $input) {\n      result {\n        _id\n        title\n        contents {\n          markdown\n        }\n      }\n    }\n  }\n": typeof types.postWithMarkdownForCoverImageDocument,
     "\n  query postsWithMarkdownForCoverImage($input: MultiPostInput) {\n    posts(input: $input) {\n      results {\n        _id\n        title\n        contents {\n          markdown\n        }\n      }\n    }\n  }\n": typeof types.postsWithMarkdownForCoverImageDocument,
     "\n  query DisplaySpotlightQuery {\n    currentSpotlight {\n      ...SpotlightDisplay\n    }\n  }\n": typeof types.DisplaySpotlightQueryDocument,
@@ -1776,7 +1777,6 @@ const documents: Documents = {
     "\n  fragment HighlightWithHash on Post {\n    _id\n    contents {\n      _id\n      htmlHighlightStartingAtHash(hash: $hash)\n    }\n  }\n": types.HighlightWithHashDoc,
     "\n  fragment PostWithDialogueMessage on Post {\n    _id\n    dialogueMessageContents(dialogueMessageId: $dialogueMessageId)\n  }\n": types.PostWithDialogueMessageDoc,
     "\n  fragment PostsBestOfList on Post {\n    ...PostsListWithVotes\n    podcastEpisode {\n      _id\n      title\n      podcast {\n        _id\n        title\n        applePodcastLink\n        spotifyPodcastLink\n      }\n      episodeLink\n      externalEpisodeId\n    }\n    socialPreviewData {\n      _id\n      text\n      imageUrl\n    }\n    firstVideoAttribsForPreview\n  }\n": types.PostsBestOfListDoc,
-    "\n  fragment PostsRSSFeed on Post {\n    ...PostsDetails\n    contents {\n      ...RevisionDisplay\n    }\n    scoreExceeded2Date\n    scoreExceeded30Date\n    scoreExceeded45Date\n    scoreExceeded75Date\n    scoreExceeded125Date\n    scoreExceeded200Date\n    metaDate\n  }\n": types.PostsRSSFeedDoc,
     "\n  fragment PostsHTML on Post {\n    _id\n    contents {\n      ...RevisionHTML\n    }\n  }\n": types.PostsHTMLDoc,
     "\n  fragment PostsForAutocomplete on Post {\n    _id\n    title\n    userId\n    baseScore\n    extendedScore\n    user {\n      ...UsersMinimumInfo\n    }\n    contents {\n      markdown\n    }\n  }\n": types.PostsForAutocompleteDoc,
     "\n  fragment SuggestAlignmentPost on Post {\n    ...PostsList\n    suggestForAlignmentUsers {\n      _id\n      displayName\n    }\n  }\n": types.SuggestAlignmentPostDoc,
@@ -1886,6 +1886,7 @@ const documents: Documents = {
     "\n  query multiPostsForAutocompleteQuery($input: MultiPostInput) {\n    posts(input: $input) {\n      results {\n        ...PostsForAutocomplete\n      }\n    }\n  }\n": types.multiPostsForAutocompleteQueryDocument,
     "\n  query multiCommentsForAutocompleteQuery($input: MultiCommentInput) {\n    comments(input: $input) {\n      results {\n        ...CommentsForAutocomplete\n      }\n    }\n  }\n": types.multiCommentsForAutocompleteQueryDocument,
     "\n  query multiCommentsForAutocompleteWithParentsQuery($input: MultiCommentInput) {\n    comments(input: $input) {\n      results {\n        ...CommentsForAutocompleteWithParents\n      }\n    }\n  }\n": types.multiCommentsForAutocompleteWithParentsQueryDocument,
+    "\n  query WelcomePostQuery($postId: String!) {\n    post(selector: { _id: $postId }, allowNull: true) {\n      result {\n        ...PostsHTML\n        title\n      }\n    }\n  }\n": types.WelcomePostQueryDocument,
     "\n  query AiDigestEmailPosts($postIds: [String!]) {\n    posts(\n      selector: { default: { exactPostIds: $postIds } }\n      limit: 20\n      enableTotal: false\n    ) {\n      results {\n        ...AiDigestEmailPost\n      }\n    }\n  }\n\n": types.AiDigestEmailPostsDocument,
     "\n  query AiDigestEmailComments($commentIds: [String!]) {\n    comments(\n      selector: { default: { commentIds: $commentIds } }\n      limit: 20\n      enableTotal: false\n    ) {\n      results {\n        ...AiDigestEmailComment\n      }\n    }\n  }\n\n": types.AiDigestEmailCommentsDocument,
     "\n  query EmailComment2($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsListWithParentMetadata\n      }\n    }\n  }\n": types.EmailComment2Document,
@@ -1906,7 +1907,8 @@ const documents: Documents = {
     "\n  query singleDraftPostForLLMQuery($input: SinglePostInput, $version: String) {\n    post(input: $input) {\n      result {\n        ...PostsEditQueryFragment\n      }\n    }\n  }\n": types.singleDraftPostForLLMQueryDocument,
     "\n  query singlePublishedPostForLLMQuery($input: SinglePostInput) {\n    post(input: $input) {\n      result {\n        ...PostsPage\n      }\n    }\n  }\n": types.singlePublishedPostForLLMQueryDocument,
     "\n  query multiPostsForLLMQuery($input: MultiPostInput) {\n    posts(input: $input) {\n      results {\n        ...PostsPage\n      }\n    }\n  }\n": types.multiPostsForLLMQueryDocument,
-    "\n      query GetReviewWinners {\n        GetAllReviewWinners {\n          ...PostsTopItemInfo\n        }\n      }\n    ": types.GetReviewWinnersDocument,
+    "\n  query JargonPostQuery($postId: String!) {\n    post(selector: { _id: $postId }, allowNull: true) {\n      result {\n        ...PostsHTML\n      }\n    }\n  }\n": types.JargonPostQueryDocument,
+    "\n  query SpotlightPromptPostsQuery($postIds: [String!]!) {\n    posts(selector: { default: { exactPostIds: $postIds } }) {\n      results {\n        _id\n        title\n        slug\n        postedAt\n        user {\n          _id\n          displayName\n        }\n        contents {\n          _id\n          html\n        }\n        reviewWinner {\n          _id\n          category\n          reviewWinnerArt {\n            _id\n            splashArtImageUrl\n          }\n        }\n      }\n    }\n  }\n": types.SpotlightPromptPostsQueryDocument,
     "\n  query postWithMarkdownForCoverImage($input: SinglePostInput) {\n    post(input: $input) {\n      result {\n        _id\n        title\n        contents {\n          markdown\n        }\n      }\n    }\n  }\n": types.postWithMarkdownForCoverImageDocument,
     "\n  query postsWithMarkdownForCoverImage($input: MultiPostInput) {\n    posts(input: $input) {\n      results {\n        _id\n        title\n        contents {\n          markdown\n        }\n      }\n    }\n  }\n": types.postsWithMarkdownForCoverImageDocument,
     "\n  query DisplaySpotlightQuery {\n    currentSpotlight {\n      ...SpotlightDisplay\n    }\n  }\n": types.DisplaySpotlightQueryDocument,
@@ -5181,10 +5183,6 @@ export function gql(source: "\n  fragment PostsBestOfList on Post {\n    ...Post
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment PostsRSSFeed on Post {\n    ...PostsDetails\n    contents {\n      ...RevisionDisplay\n    }\n    scoreExceeded2Date\n    scoreExceeded30Date\n    scoreExceeded45Date\n    scoreExceeded75Date\n    scoreExceeded125Date\n    scoreExceeded200Date\n    metaDate\n  }\n"): (typeof documents)["\n  fragment PostsRSSFeed on Post {\n    ...PostsDetails\n    contents {\n      ...RevisionDisplay\n    }\n    scoreExceeded2Date\n    scoreExceeded30Date\n    scoreExceeded45Date\n    scoreExceeded75Date\n    scoreExceeded125Date\n    scoreExceeded200Date\n    metaDate\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
 export function gql(source: "\n  fragment PostsHTML on Post {\n    _id\n    contents {\n      ...RevisionHTML\n    }\n  }\n"): (typeof documents)["\n  fragment PostsHTML on Post {\n    _id\n    contents {\n      ...RevisionHTML\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -5621,6 +5619,10 @@ export function gql(source: "\n  query multiCommentsForAutocompleteWithParentsQu
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function gql(source: "\n  query WelcomePostQuery($postId: String!) {\n    post(selector: { _id: $postId }, allowNull: true) {\n      result {\n        ...PostsHTML\n        title\n      }\n    }\n  }\n"): (typeof documents)["\n  query WelcomePostQuery($postId: String!) {\n    post(selector: { _id: $postId }, allowNull: true) {\n      result {\n        ...PostsHTML\n        title\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function gql(source: "\n  query AiDigestEmailPosts($postIds: [String!]) {\n    posts(\n      selector: { default: { exactPostIds: $postIds } }\n      limit: 20\n      enableTotal: false\n    ) {\n      results {\n        ...AiDigestEmailPost\n      }\n    }\n  }\n\n"): (typeof documents)["\n  query AiDigestEmailPosts($postIds: [String!]) {\n    posts(\n      selector: { default: { exactPostIds: $postIds } }\n      limit: 20\n      enableTotal: false\n    ) {\n      results {\n        ...AiDigestEmailPost\n      }\n    }\n  }\n\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -5701,7 +5703,11 @@ export function gql(source: "\n  query multiPostsForLLMQuery($input: MultiPostIn
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n      query GetReviewWinners {\n        GetAllReviewWinners {\n          ...PostsTopItemInfo\n        }\n      }\n    "): (typeof documents)["\n      query GetReviewWinners {\n        GetAllReviewWinners {\n          ...PostsTopItemInfo\n        }\n      }\n    "];
+export function gql(source: "\n  query JargonPostQuery($postId: String!) {\n    post(selector: { _id: $postId }, allowNull: true) {\n      result {\n        ...PostsHTML\n      }\n    }\n  }\n"): (typeof documents)["\n  query JargonPostQuery($postId: String!) {\n    post(selector: { _id: $postId }, allowNull: true) {\n      result {\n        ...PostsHTML\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query SpotlightPromptPostsQuery($postIds: [String!]!) {\n    posts(selector: { default: { exactPostIds: $postIds } }) {\n      results {\n        _id\n        title\n        slug\n        postedAt\n        user {\n          _id\n          displayName\n        }\n        contents {\n          _id\n          html\n        }\n        reviewWinner {\n          _id\n          category\n          reviewWinnerArt {\n            _id\n            splashArtImageUrl\n          }\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query SpotlightPromptPostsQuery($postIds: [String!]!) {\n    posts(selector: { default: { exactPostIds: $postIds } }) {\n      results {\n        _id\n        title\n        slug\n        postedAt\n        user {\n          _id\n          displayName\n        }\n        contents {\n          _id\n          html\n        }\n        reviewWinner {\n          _id\n          category\n          reviewWinnerArt {\n            _id\n            splashArtImageUrl\n          }\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

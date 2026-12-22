@@ -837,22 +837,6 @@ export const PostsBestOfList = gql(`
   }
 `)
 
-export const PostsRSSFeed = gql(`
-  fragment PostsRSSFeed on Post {
-    ...PostsDetails
-    contents {
-      ...RevisionDisplay
-    }
-    scoreExceeded2Date
-    scoreExceeded30Date
-    scoreExceeded45Date
-    scoreExceeded75Date
-    scoreExceeded125Date
-    scoreExceeded200Date
-    metaDate
-  }
-`)
-
 export const PostsHTML = gql(`
   fragment PostsHTML on Post {
     _id

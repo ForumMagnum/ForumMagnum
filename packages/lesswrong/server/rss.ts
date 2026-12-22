@@ -8,15 +8,15 @@ import { commentGetAbsolutePageUrlFromDB } from '../lib/collections/comments/hel
 import { getPodcastEpisodeImage, postGetAbsolutePageUrl } from '../lib/collections/posts/helpers';
 import { forumTitleSetting, siteUrlSetting, taglineSetting } from '../lib/instanceSettings';
 import { rssTermsToUrl, RSSTerms } from '../lib/rss_urls';
-import { accessFilterMultiple } from '../lib/utils/schemaUtils';
+import { accessFilterMultiple, accessFilterSingle } from '../lib/utils/schemaUtils';
 import { getCommentParentTitle } from '@/lib/notificationDataHelpers';
-import { asyncMapSequential } from '../lib/utils/asyncUtils';
+import { asyncFilter, asyncMapSequential } from '../lib/utils/asyncUtils';
 import { viewTermsToQuery } from '../lib/utils/viewUtils';
-import { fetchFragment } from './fetchFragment';
+import { getCollectionAccessFilter } from './permissions/accessFilters';
+import { getPostContents } from './posts/utils';
 import { performQueryFromViewParameters } from './resolvers/defaultResolvers';
 import { PostsViews } from '@/lib/collections/posts/views';
 import { CommentsViews } from '@/lib/collections/comments/views';
-import { PostsRSSFeed } from '@/lib/collections/posts/fragments';
 import { camelCaseify, combineUrls } from '@/lib/vulcan-lib/utils';
 import { userGetDisplayName } from '@/lib/collections/users/helpers';
 import { escapeHtml } from '@/lib/utils/sanitize';
@@ -111,6 +111,11 @@ function getRssDescription(html: string | null | undefined, discussionUrl: strin
   return `${body}<br/><br/><a href="${escapeHtml(discussionUrl)}">Discuss</a>`;
 }
 
+async function getPostAuthorForRSS(post: DbPost, context: ResolverContext) {
+  if (!post.userId) return null;
+  return await accessFilterSingle(null, "Users", await context.loaders.Users.load(post.userId), context);
+}
+
 export const servePostRSS = async (terms: RSSTerms, req: NextRequest) => {
   // LESSWRONG - this was added to handle karmaThresholds
   let karmaThreshold = terms.karmaThreshold = roundKarmaThreshold(parseInt(terms.karmaThreshold, 10));
@@ -128,17 +133,16 @@ export const servePostRSS = async (terms: RSSTerms, req: NextRequest) => {
 
   parameters.options.limit = 10;
 
-  const postsCursor = await fetchFragment({
-    collectionName: "Posts",
-    fragmentDoc: PostsRSSFeed,
-    currentUser: null,
-    context,
-    selector: parameters.selector,
-    options: parameters.options,
-    syntheticFields: parameters.syntheticFields,
-  });
+  const posts = await performQueryFromViewParameters(context.Posts, {view: terms.view}, parameters);
+  const checkPostAccess = getCollectionAccessFilter("Posts");
+  const visiblePosts = await asyncFilter(posts, post => checkPostAccess(null, post, context));
 
-  const items = postsCursor.map((post: PostsRSSFeed) => {
+  const items = await Promise.all(visiblePosts.map(async (post) => {
+    const [contents, author] = await Promise.all([
+      getPostContents(post, {}, context),
+      getPostAuthorForRSS(post, context),
+    ]);
+
     // LESSWRONG - this was added to handle karmaThresholds
     let thresholdDate = (karmaThreshold === 2)  ? post.scoreExceeded2Date
                       : (karmaThreshold === 30) ? post.scoreExceeded30Date
@@ -159,13 +163,13 @@ export const servePostRSS = async (terms: RSSTerms, req: NextRequest) => {
     const url = postGetAbsolutePageUrl(post, context.forumType);
     return {
       title: post.title,
-      description: getRssDescription(post.contents?.html, `${url}#comments`, context),
-      author: post.user?.displayName ?? "[anonymous]",
+      description: getRssDescription(contents?.html, `${url}#comments`, context),
+      author: author?.displayName ?? "[anonymous]",
       date,
       guid: post._id,
       url,
     };
-  });
+  }));
 
   return renderRssXml(feed, items);
 };

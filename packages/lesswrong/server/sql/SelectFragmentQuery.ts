@@ -1,5 +1,5 @@
 import SelectQuery from "./SelectQuery";
-import type { CodeResolverMap, PrefixGenerator } from "./ProjectionContext";
+import type { PrefixGenerator } from "./ProjectionContext";
 import type { ParsedSqlFragment } from "./SqlFragment";
 
 /**
@@ -14,13 +14,13 @@ import type { ParsedSqlFragment } from "./SqlFragment";
  * A field with a SQL resolver that returns no value (for instance, if it uses
  * a LEFT JOIN and no matching object is found) can be distinguished from a
  * field with no SQL resolver as the former will be `null` and the latter will
- * be `undefined`.
+ * be `undefined`. Fields with no SQL resolver are filled in afterwards by GraphQL
+ * (see `getFields` in `initGraphQL.ts`).
  */
 class SelectFragmentQuery<
   N extends CollectionNameString = CollectionNameString
 > extends SelectQuery<ObjectsByCollectionName[N]> {
   private projectionArgs: unknown[];
-  private codeResolvers: CodeResolverMap = {};
 
   constructor(
     /** The SQL fragment to use */
@@ -28,7 +28,7 @@ class SelectFragmentQuery<
     /** The current user, of null if logged out */
     currentUser: DbUser | null,
     /** Dictionary of arguments to pass to custom resolvers */
-    private resolverArgs?: Record<string, unknown> | null,
+    resolverArgs?: Record<string, unknown> | null,
     /** An optional mongo-style selector to build a WHERE clause */
     selector?: string | MongoSelector<ObjectsByCollectionName[N]>,
     /**
@@ -80,7 +80,6 @@ class SelectFragmentQuery<
     this.projectionArgs = args;
 
     this.initSelector(selector, options);
-    this.codeResolvers = projection.getCodeResolvers();
   }
 
   private getCommentLine() {
@@ -97,59 +96,6 @@ class SelectFragmentQuery<
       sql: this.getCommentLine() + sql,
       args: [...this.projectionArgs, ...args],
     };
-  }
-
-  /**
-   * Defining a SQL resolver is _optional_ when defining a custom resolver.
-   * Custom resolver fields that only have a "code resolver" and no SQL
-   * resolver can be populated by calling this function on the result returned
-   * from the database.
-   *
-   * Note that it is not necessary to call this function if the result will be
-   * passed to the front-end via GraphQL as Apollo will fill in the missing
-   * fields for us automatically (see `getFields` in `initGraphQL.ts`).
-   */
-  async executeCodeResolvers<T extends DbObject>(
-    obj: T | null,
-    context: ResolverContext,
-    resolvers = this.codeResolvers,
-  ): Promise<T | null> {
-    if (!obj) {
-      return null;
-    }
-
-    const promises: Promise<unknown>[] = [];
-    const subresolvers: Record<string, CodeResolverMap> = {};
-
-    for (const resolverName in resolvers) {
-      const resolver = resolvers[resolverName];
-      if (typeof resolver === "function") {
-        const generator = async () => {
-          const result = await resolver(
-            obj as AnyBecauseTodo,
-            this.resolverArgs ?? {},
-            context,
-          );
-          obj[resolverName as keyof T] = result;
-        }
-        promises.push(generator());
-      } else {
-        subresolvers[resolverName] = resolver;
-      }
-    }
-
-    for (const subresolverName in subresolvers) {
-      obj[subresolverName as keyof T] ??= {} as T[keyof T];
-      promises.push(this.executeCodeResolvers(
-        obj[subresolverName as keyof T] as DbObject,
-        context,
-        subresolvers[subresolverName],
-      ));
-    }
-
-    await Promise.all(promises);
-
-    return obj;
   }
 }
 

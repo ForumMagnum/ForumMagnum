@@ -1,7 +1,7 @@
 const { extractFromHtml } = require('@extractus/article-extractor')
 import { ArxivExtractor } from '../extractors/arxivExtractor'
 import { getLatestContentsRevision } from '@/server/collections/revisions/helpers';
-import { fetchFragmentSingle } from '../fetchFragment'
+import { getCollectionAccessFilter } from '../permissions/accessFilters';
 import Users from '@/server/collections/users/collection'
 import { ExternalPostImportData } from '@/components/posts/ExternalPostImporter'
 import { eligibleToNominate, getReviewPeriodStart } from '@/lib/reviewUtils';
@@ -9,7 +9,6 @@ import { escapeHtml, sanitize } from "@/lib/utils/sanitize";
 import { getUserDefaultRichTextEditor } from "@/lib/editor/defaultRichTextEditor";
 import gql from 'graphql-tag';
 import { createPost } from "../collections/posts/mutations";
-import { PostsEditQueryFragment } from '@/lib/collections/posts/fragments';
 import { fetchPublicUrl, parsePublicHttpUrl } from '@/server/utils/fetchPublicUrl';
 
 const IMPORT_FETCH_TIMEOUT_MS = 15000
@@ -67,15 +66,10 @@ export async function importUrlAsDraftPost(url: string, context: ResolverContext
     throw new Error('Misconfiguration: Failed to find review user')
   }
 
-  const existingPost = await fetchFragmentSingle({
-    collectionName: 'Posts',
-    fragmentDoc: PostsEditQueryFragment,
-    currentUser: context.currentUser,
-    selector: {url, userId: reviewUser._id, draft: false},
-    context,
-  })
+  const existingPost = await context.Posts.findOne({url, userId: reviewUser._id, draft: false})
+  const checkPostAccess = getCollectionAccessFilter('Posts')
 
-  if (existingPost) {
+  if (existingPost && await checkPostAccess(context.currentUser, existingPost, context)) {
     const latestRevision = await getLatestContentsRevision(existingPost, context);
     const { _id, slug, title, url, postedAt, createdAt, userId, coauthorUserIds, draft, modifiedAt } = existingPost;
 
