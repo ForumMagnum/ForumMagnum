@@ -1,7 +1,7 @@
 import { queryRequestSchema } from "@/lib/search/NativeSearchClient";
 import { searchPageParameterNames } from "@/lib/search/searchFilters";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
-import { PublicSearchFilters, PublicSearchResult, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType } from "@/server/search/publicSearch";
+import { parseSearchDate, PublicSearchFilters, PublicSearchResult, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType } from "@/server/search/publicSearch";
 import { runSearchRequest } from "@/server/search/searchRequest";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
@@ -51,23 +51,13 @@ function parseTypes(params: URLSearchParams): SearchResultType[] {
   });
 }
 
-function parseDate(params: URLSearchParams, name: string): Date | null {
-  const value = params.get(name);
-  if (!value) return null;
-  const date = new Date(value);
-  if (!/^\d{4}-\d{2}-\d{2}(T.+)?$/.test(value) || Number.isNaN(date.getTime())) {
-    throw searchInputError(`Invalid ${name} date "${value}". Use YYYY-MM-DD or a full ISO 8601 time.`);
-  }
-  return date;
-}
-
 function parseFilters(params: URLSearchParams): PublicSearchFilters {
   return {
     types: parseTypes(params),
     authorSlugs: parseList(params, "author"),
     tagSlugs: parseList(params, "tag"),
-    after: parseDate(params, "after"),
-    before: parseDate(params, "before"),
+    after: parseSearchDate("after", params.get("after")),
+    before: parseSearchDate("before", params.get("before")),
   };
 }
 

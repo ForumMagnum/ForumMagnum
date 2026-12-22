@@ -63,6 +63,15 @@ export function searchInputError(message: string): GraphQLError {
   return new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT", noSentryCapture: true } });
 }
 
+export function parseSearchDate(name: string, value?: string | null): Date | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (!/^\d{4}-\d{2}-\d{2}(T.+)?$/.test(value) || Number.isNaN(date.getTime())) {
+    throw searchInputError(`Invalid ${name} date "${value}". Use YYYY-MM-DD or a full ISO 8601 time.`);
+  }
+  return date;
+}
+
 async function getAuthorId(slug: string, { Users }: ResolverContext): Promise<string> {
   const user = await Users.findOne({ slug }) ?? await Users.findOne({ oldSlugs: slug });
   if (!user) {

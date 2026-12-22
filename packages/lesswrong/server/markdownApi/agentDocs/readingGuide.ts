@@ -53,10 +53,24 @@ is /w/[slug].
 
     curl "${urlPrefix}/api/search?search=decision+theory&type=comments&limit=20"
 
-This is keyword search. \`type\` is one of posts, comments, tags, users or
-sequences; without it you get some of each. \`limit\` is per type, up to 20, and
-\`page\` starts at 0. Search can't filter by author or date. To look through one
-author's writing, list it with GraphQL and search the text yourself.
+This is keyword search. Parameters:
+
+| Parameter | Meaning |
+|---|---|
+| type | posts, comments, tags, users or sequences. Without it you get some of each |
+| author | An author's slug, from their profile URL |
+| tag | A wikitag's slug, from its URL |
+| after, before | Dates, such as 2023-01-01 |
+| limit | Results per type, up to 20 |
+| page | Starts at 0 |
+
+type, author and tag can be repeated, or given several values separated by
+commas. For example, a user's comments about a topic in 2023:
+
+    curl "${urlPrefix}/api/search?search=interpretability&type=comments&author=johnswentworth&after=2023-01-01&before=2024-01-01"
+
+Results are ranked by relevance. For a complete list of what someone wrote, use
+GraphQL.
 
 ## Querying with GraphQL
 
@@ -95,6 +109,17 @@ The highest-karma comments on the whole site in a date range:
         selector: { allRecentComments: { after: "2023-01-01", before: "2023-02-01", sortBy: "top" } }
         limit: 20
       ) { results { postedAt baseScore pageUrl user { displayName } contents { markdown } } } }
+
+The same search as /api/search, with the documents' own fields:
+
+    { search(
+        query: "interpretability", types: [post, comment], authorSlugs: ["johnswentworth"]
+        after: "2023-01-01", before: "2024-01-01", limit: 20
+      ) { totalCount results {
+        type snippet
+        post { title postedAt baseScore pageUrl }
+        comment { postedAt baseScore pageUrl contents { markdown } }
+    } } }
 
 A user's posts:
 

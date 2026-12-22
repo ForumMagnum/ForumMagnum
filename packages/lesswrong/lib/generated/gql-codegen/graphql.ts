@@ -10026,7 +10026,8 @@ export type Query = {
    * them. Posts and comments match the tags of the post, users the tags on their
    * profile, and tags themselves; sequences have no tags, and tags have no author.
    * Dates are when a post or comment was published, or when a tag, user or
-   * sequence was created: from after, up to but not including before.
+   * sequence was created: from after, up to but not including before. They can be
+   * YYYY-MM-DD or a full ISO 8601 time, in UTC.
    */
   search: SearchResults;
   sequence: Maybe<SingleSequenceOutput>;
@@ -11212,9 +11213,9 @@ export type QueryrevisionsArgs = {
 
 
 export type QuerysearchArgs = {
-  after?: InputMaybe<Scalars['Date']['input']>;
+  after?: InputMaybe<Scalars['String']['input']>;
   authorSlugs?: InputMaybe<Array<Scalars['String']['input']>>;
-  before?: InputMaybe<Scalars['Date']['input']>;
+  before?: InputMaybe<Scalars['String']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   query: Scalars['String']['input'];
