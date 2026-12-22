@@ -1,4 +1,4 @@
-import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { ReactNode, useCallback } from "react";
 import type { TooltipPlacement } from "@/components/common/TooltipGroup";
 import { DialogueMessageInfo, PostsPreviewTooltip } from "./PostsPreviewTooltip";
 import { PostsTooltipIsClickableContext } from "./helpers";
@@ -10,6 +10,7 @@ import {
 } from "./PostsPreviewTooltipSingle";
 import HoverOver from "../../common/HoverOver";
 import { usePostForTooltip } from "@/components/hooks/usePostForTooltip";
+import { usePreloadNearViewport } from "@/components/hooks/usePreloadNearViewport";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { PostIndicatorHighlightProvider } from "../postIndicators";
 
@@ -47,14 +48,14 @@ type PostsTooltipProps = PostsTooltipPropsBase & (
     post?: PostsList | SunshinePostsList | null,
     postId?: never,
     /**
-     * If set to 'on-screen', the post will be preloaded when the tooltip anchor element enters the screen
+     * If set to 'on-screen', the post will be preloaded when the tooltip anchor element gets close to the screen
      */
     preload?: never,
   } | {
     post?: never,
     postId: string,
     /**
-     * If set to 'on-screen', the post will be preloaded when the tooltip anchor element enters the screen
+     * If set to 'on-screen', the post will be preloaded when the tooltip anchor element gets close to the screen
      */
     preload?: 'on-screen'
   }
@@ -82,28 +83,13 @@ const PostsTooltip = ({
   className,
 }: PostsTooltipProps) => {
   const classes = useStyles(styles);
-  const [onScreen, setOnScreen] = useState(false);
-  const tooltipContainerRef = useRef(null);
-  
+  const { ref: preloadSentinelRef, shouldPreload } = usePreloadNearViewport<HTMLSpanElement>();
+
   // If we're getting a post id instead of a post and the relevant preload option is set,
-  // we want to prefetch the post when the tooltip anchor element enters the screen.
-  const prefetchPost = useMemo(() => onScreen && preload === 'on-screen', [onScreen, preload]);
+  // we want to prefetch the post when the tooltip anchor element gets close to the screen.
   usePostForTooltip(postId, {
-    skip: !postId || !prefetchPost,
+    skip: !postId || !shouldPreload,
   });
-
-  useEffect(() => {
-    const presenceObserver = new IntersectionObserver(([entry]) => {
-      setOnScreen(entry.isIntersecting);
-    }, { root: null, threshold: 0 });
-
-    const tooltipContainer = tooltipContainerRef.current;
-    if (!tooltipContainer) return;
-
-    presenceObserver.observe(tooltipContainer);
-
-    return () => presenceObserver.disconnect();
-  }, []);
 
   const renderTitle = useCallback(() => {
     if (tagRelId) {
@@ -170,7 +156,7 @@ const PostsTooltip = ({
           className={className}
         >
           {children}
-          {preload === 'on-screen' && <span ref={tooltipContainerRef} className={classes.sentinel} />}
+          {preload === 'on-screen' && <span ref={preloadSentinelRef} className={classes.sentinel} />}
         </HoverOver>
       </PostIndicatorHighlightProvider>
     </PostsTooltipIsClickableContext.Provider>

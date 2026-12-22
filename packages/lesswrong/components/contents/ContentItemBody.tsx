@@ -36,7 +36,7 @@ import type { LeafPart } from './justifiedText/paragraphLayout';
 
 const ContentCodeBlockWithMenu = dynamic(() => import('./ContentCodeBlockWithMenu'));
 
-type PassedThroughContentItemBodyProps = Pick<ContentItemBodyProps, "description"|"noHoverPreviewPrefetch"|"nofollow"|"contentStyleType"|"replacedSubstrings"|"idInsertions"> & {
+type PassedThroughContentItemBodyProps = Pick<ContentItemBodyProps, "description"|"nofollow"|"contentStyleType"|"replacedSubstrings"|"idInsertions"> & {
   themeName: UserThemeSetting,
   bodyRef: React.RefObject<HTMLDivElement|null>,
   justifiedText: JustifiedTextProps|null,
@@ -404,7 +404,7 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
   }, [html]);
 
   const passedThroughProps: PassedThroughContentItemBodyProps = {
-    ...pick(props, ["description", "noHoverPreviewPrefetch", "nofollow", "contentStyleType", "replacedSubstrings", "idInsertions"]),
+    ...pick(props, ["description", "nofollow", "contentStyleType", "replacedSubstrings", "idInsertions"]),
     themeName: abstractThemeOptions.name,
     bodyRef,
     justifiedText: justifiedBlocks && { ...justifiedBlocks, classes: justifiedTextClasses, layouts: justifiedLayouts },
