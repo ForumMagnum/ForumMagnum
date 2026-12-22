@@ -39,6 +39,7 @@ export type SetSearchPageState = (update: (previous: SearchPageState) => SearchP
 export function useSearchPageState(presentation: 'page' | 'modal'): {state: SearchPageState, setState: SetSearchPageState} {
   const navigate = useNavigate();
   const {search, pathname} = useSubscribedLocation(({location}) => ({search: location.search, pathname: location.pathname}));
+  const urlOpen = isSearchModalOpen(search);
   const [openedPathname] = useState(pathname);
   const [{state}, dispatch] = useReducer(reduce, null, () => {
     const openedSearch = presentation === 'modal' ? window.location.search : search;
@@ -67,8 +68,8 @@ export function useSearchPageState(presentation: 'page' | 'modal'): {state: Sear
 
   useEffect(() => {
     if (presentation === 'modal') lastModalState = state;
-    writeUrl(state);
-  }, [state, writeUrl, presentation]);
+    if (presentation === 'page' || urlOpen) writeUrl(state);
+  }, [state, writeUrl, presentation, urlOpen]);
 
   const setState: SetSearchPageState = (update) => dispatch({t: "Edit", update});
 

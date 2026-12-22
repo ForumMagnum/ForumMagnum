@@ -59,6 +59,9 @@ const SearchBar = ({onSetIsActive}: {
     if (!inputOpen) return;
     return afterPaint(() => writeSearchModalOpen(navigate, true));
   }, [inputOpen, pathname, navigate]);
+  useEffect(() => {
+    if (urlOpen && isSearchModalOpen(window.location.search)) setInputOpen(true);
+  }, [urlOpen, setInputOpen]);
   useEventListener('popstate', () => setInputOpen(isSearchModalOpen(window.location.search)));
   const [mounted, setMounted] = useState(false);
   useEffect(() => {setMounted(true);}, []);
