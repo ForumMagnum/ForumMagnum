@@ -41,6 +41,9 @@ const LlmRunCommentQuery = gql(`
     comment(selector: { _id: $documentId }) {
       result {
         ...CommentsList
+        contents {
+          triggerText: plaintextMainText
+        }
       }
     }
   }
@@ -288,7 +291,7 @@ export default function LlmRunPage({ runId }: { runId: string }) {
     setTimeout(() => setPromptCopied(false), COPIED_INDICATOR_MS);
   };
   const { post } = run;
-  const triggerCommentText = triggerComment?.contents?.plaintextMainText;
+  const triggerCommentText = triggerComment?.contents?.triggerText;
   const titleExcerpt = triggerCommentText && getTitleExcerpt(triggerCommentText, mention);
   const title = titleExcerpt ? highlightMention(titleExcerpt, mention, classes.mention) : `${modelFullName}'s reply`;
 

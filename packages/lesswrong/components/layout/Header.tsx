@@ -294,23 +294,6 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
       transform: "translateY(0%)",
     },
   },
-  headroomPinnedOpen: {
-    "body:has(& .headroom--unpinned)": {
-      [HEADER_PINNED_PROPERTY]: "1",
-    },
-    "& header": {
-      backdropFilter: "none",
-    },
-    "& .headroom": {
-      transform: "none !important",
-    },
-    "& .headroom--unpinned": {
-      transform: "none !important",
-    },
-    "& .headroom--unfixed": {
-      position: "fixed !important",
-    },
-  },
   reserveSpaceForLlmChatSidebar: {
     [breakpoints.up("lg")]: {
       "& .headroom": {
@@ -376,7 +359,6 @@ const Header = ({
   const [navigationOpen, setNavigationOpenState] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [notificationHasOpened, setNotificationHasOpened] = useState(false);
-  const [searchOpen, setSearchOpenState] = useState(false);
   const [unFixed, setUnFixed] = useState(true);
   const { showFundraiserBanner } = useContext(HeaderHeightContext);
   const getCurrentUser = useGetCurrentUser();
@@ -442,9 +424,8 @@ const Header = ({
     void handleSetNotificationDrawerOpen(!notificationOpen);
   }
 
-  const setSearchOpen = useCallback((isOpen: boolean) => {
+  const captureSearchToggle = useCallback((isOpen: boolean) => {
     if (isOpen) { captureEvent("searchToggle", {"open": isOpen}) }
-    setSearchOpenState(isOpen);
   }, [captureEvent]);
 
   const navigationMenuButton = (
@@ -510,7 +491,7 @@ const Header = ({
 
   // the items on the right-hand side (search, notifications, user menu, login/sign up buttons)
   const rightHeaderItemsNode = <div className={classNames(classes.rightHeaderItems)}>
-    <SearchBar onSetIsActive={setSearchOpen} />
+    <SearchBar onSetIsActive={captureSearchToggle} />
 
     {!isLoggedIn && <LWUsersAccountMenu />}
 
@@ -564,7 +545,6 @@ const Header = ({
           downTolerance={1} upTolerance={1}
           height={showFundraiserBanner ? getHeaderHeight() + FUNDRAISER_BANNER_HEIGHT : getHeaderHeight()}
           className={classNames(classes.headroom, {
-            [classes.headroomPinnedOpen]: searchOpen,
             [classes.reserveSpaceForLlmChatSidebar]: llmChatSidebarOpen && !unFixed,
           })}
           onUnfix={() => setUnFixed(true)}

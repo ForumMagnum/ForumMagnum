@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { createAnonymousContext } from "./vulcan-lib/createContexts";
 import { getForumTypeForRequest } from "./utils/requestUtil";
+import { replaceMathWithImages } from "./utils/mathImages";
 import RSS from 'rss';
 import { Comments } from '../server/collections/comments/collection';
 import { commentGetAbsolutePageUrlFromDB } from '../lib/collections/comments/helpers';
@@ -105,6 +106,11 @@ const roundKarmaThreshold = (threshold: number): KarmaThreshold =>
   : (threshold < 162) ? 125
   : 200;
 
+function getRssDescription(html: string | null | undefined, discussionUrl: string, context: ResolverContext): string {
+  const body = replaceMathWithImages(html ?? "", siteUrlSetting.get(context));
+  return `${body}<br/><br/><a href="${escapeHtml(discussionUrl)}">Discuss</a>`;
+}
+
 export const servePostRSS = async (terms: RSSTerms, req: NextRequest) => {
   // LESSWRONG - this was added to handle karmaThresholds
   let karmaThreshold = terms.karmaThreshold = roundKarmaThreshold(parseInt(terms.karmaThreshold, 10));
@@ -150,14 +156,14 @@ export const servePostRSS = async (terms: RSSTerms, req: NextRequest) => {
 
     const date = (viewDate > thresholdDate) ? viewDate : thresholdDate;
 
-    const postLink = `<a href="${postGetAbsolutePageUrl(post, context.forumType)}#comments">Discuss</a>`;
+    const url = postGetAbsolutePageUrl(post, context.forumType);
     return {
       title: post.title,
-      description: `${(post.contents && post.contents.html) || ""}<br/><br/>${postLink}`,
+      description: getRssDescription(post.contents?.html, `${url}#comments`, context),
       author: post.user?.displayName ?? "[anonymous]",
       date,
       guid: post._id,
-      url: postGetAbsolutePageUrl(post, context.forumType),
+      url,
     };
   });
 
@@ -179,7 +185,7 @@ export const serveCommentRSS = async (terms: RSSTerms, req: NextRequest) => {
     const parentTitle = await getCommentParentTitle(comment, context);
     return {
       title: 'Comment on ' + parentTitle,
-      description: `${comment.contents && comment.contents.html}</br></br><a href='${url}'>Discuss</a>`,
+      description: getRssDescription(comment.contents?.html, url, context),
       author: comment.author ?? undefined,
       date: comment.postedAt,
       url,
