@@ -3,7 +3,6 @@ import {htmlToPingbacks} from '../pingbacks'
 import { isEditableField } from './isEditableField'
 import {notifyUsersAboutMentions, PingbackDocumentPartial} from './mentions-notify'
 import {getLatestRev, getNextVersion, isBeingUndrafted, MaybeDrafteable} from './utils'
-import { fetchFragmentSingle } from '../fetchFragment'
 import { convertImagesInObject } from '../scripts/convertImagesToCloudinary'
 import type { AfterCreateCallbackProperties, CreateCallbackProperties, UpdateCallbackProperties } from '../mutationCallbacks'
 import type { MakeEditableOptions } from '@/lib/editor/makeEditableOptions'
@@ -11,7 +10,6 @@ import type { RevisionOriginalContentsData } from '@/lib/collections/revisions/r
 import { getStoredOriginalContentsForRevision, originalContentsAreEqual } from '@/lib/collections/revisions/helpers'
 import { buildAndCreateRevision } from '../collections/revisions/mutations'
 import { updateDenormalizedHtmlAttributionsDueToRev, upvoteOwnTagRevision } from '../callbacks/revisionCallbacks'
-import { RevisionMetadata } from '@/lib/collections/revisions/fragments'
 import { backgroundTask } from '../utils/backgroundTask'
 import { randomId } from '@/lib/random'
 
@@ -195,14 +193,7 @@ async function createUpdateRevision<N extends CollectionNameString>(
 
     const oldRevisionId = (document as AnyBecauseHard)?.[`${fieldName}_latest`];
     const oldRevision = oldRevisionId
-      ? await fetchFragmentSingle({
-        context,
-        collectionName: "Revisions",
-        fragmentDoc: RevisionMetadata,
-        selector: {_id: oldRevisionId},
-        currentUser: null,
-        skipFiltering: true,
-      })
+      ? await context.Revisions.findOne({_id: oldRevisionId}, undefined, {version: 1})
       : null;
 
     const originalContents = (newDocument as AnyBecauseHard)[fieldName].originalContents as RevisionOriginalContentsData;

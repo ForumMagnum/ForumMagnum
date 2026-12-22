@@ -4,7 +4,7 @@ import { annotateAuthors } from './attributeEdits';
 import { getDefaultViewSelector } from '../lib/utils/viewUtils';
 import { extractTableOfContents, getTocAnswers, getTocComments, ToCData } from '../lib/tableOfContents';
 import { parseDocumentFromString } from '../lib/domParser';
-import { getNormalizedEditableResolver } from '@/lib/editor/make_editable';
+import { getPostContents } from './posts/utils';
 import { captureException } from '@/lib/sentryWrapper';
 import { applyCustomArbitalScripts } from './utils/arbital/arbitalCustomScripts';
 import { isEditableField } from './editor/isEditableField';
@@ -100,8 +100,6 @@ async function getHtmlWithContributorAnnotations({
     }
   }
 }
-
-const getPostContents = getNormalizedEditableResolver<"Posts">("contents");
 
 export async function getPostHeadings(post: DbPost, args: {version?: string}, context: ResolverContext) {
   const revision = await getPostContents(post, args, context);

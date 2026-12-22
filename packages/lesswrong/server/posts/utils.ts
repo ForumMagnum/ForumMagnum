@@ -1,14 +1,15 @@
 import { cheerioParse } from "../utils/htmlUtil";
-import type { FetchedFragment } from '../fetchFragment';
 import { getLatestContentsRevision } from '../collections/revisions/helpers';
+import { getNormalizedEditableResolver } from '@/lib/editor/make_editable';
 
+/** Get a revision of a post's contents, or null if the context's user can't see it. */
+export const getPostContents = getNormalizedEditableResolver<"Posts">("contents");
+
+/** Get the HTML of a post's latest revision, without checking whether anyone is allowed to see it. */
 export const getPostHTML = async (
-  post: DbPost|FetchedFragment<PostsHTML, "Posts">,
+  post: DbPost,
   context: ResolverContext,
 ): Promise<string> => {
-  if ("contents" in post && post.contents) {
-    return post.contents?.html ?? "";
-  }
   const revision = await getLatestContentsRevision(post, context);
   return revision?.html ?? "";
 }

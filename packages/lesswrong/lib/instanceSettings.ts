@@ -174,7 +174,6 @@ export const reviewMarketCreationMinimumKarmaSetting = new PublicInstanceSetting
 /** Minimum market odds required to highlight this post (e.g. make its karma gold) as a potential review winner */
 export const highlightReviewWinnerThresholdSetting = new PublicInstanceSetting<number>('annualReviewMarket.highlightReviewWinnerThreshold', 0.25, "optional");
 
-export const myMidjourneyAPIKeySetting = new PublicInstanceSetting<string | null>('myMidjourney.apiKey', null, "optional");
 export const maxAllowedApiSkip = new PublicInstanceSetting<number | null>("maxAllowedApiSkip", 2000, "optional")
 
 export const recombeeDatabaseIdSetting = new PublicInstanceSetting<string | null>('recombee.databaseId', null, "optional");

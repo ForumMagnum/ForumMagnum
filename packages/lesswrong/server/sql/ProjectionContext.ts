@@ -25,11 +25,6 @@ export type CustomResolver<N extends CollectionNameString = CollectionNameString
   sqlPostProcess?: SqlPostProcess<N>,
 };
 
-export type CodeResolver<N extends CollectionNameString = CollectionNameString> =
-  CustomResolver<N>["resolver"];
-
-export interface CodeResolverMap extends Record<string, CodeResolver | CodeResolverMap> {}
-
 export type PrefixGenerator = () => string;
 
 /**
@@ -46,7 +41,6 @@ class ProjectionContext<N extends CollectionNameString = CollectionNameString> {
   private projections: string[] = [];
   private joins: SqlJoinSpec[] = [];
   private args: unknown[] = [];
-  private codeResolvers: CodeResolverMap = {};
   private primaryPrefix: string;
   private argOffset: number;
   private isAggregate: boolean;
@@ -124,7 +118,7 @@ class ProjectionContext<N extends CollectionNameString = CollectionNameString> {
    * `aggregate` constructor parameter.
    */
   aggregate(subcontext: ProjectionContext, name: string) {
-    const {primaryPrefix, projections, joins, args, codeResolvers} = subcontext;
+    const {primaryPrefix, projections, joins, args} = subcontext;
 
     // Postgres functions take a maximum of 100 arguments. Each projection item
     // requires passing 2 arguments to `JSONB_BUILD_OBJECT`, so we need to split
@@ -144,9 +138,6 @@ class ProjectionContext<N extends CollectionNameString = CollectionNameString> {
     this.projections.push(namedProj);
     this.joins = this.joins.concat(joins);
     this.args = this.args.concat(args);
-    if (Object.keys(codeResolvers).length) {
-      this.codeResolvers[name] = codeResolvers;
-    }
   }
 
   getCollection() {
@@ -179,10 +170,6 @@ class ProjectionContext<N extends CollectionNameString = CollectionNameString> {
 
   getPrimaryPrefix() {
     return this.primaryPrefix;
-  }
-
-  getCodeResolvers() {
-    return this.codeResolvers;
   }
 
   getPrefixGenerator() {
@@ -276,10 +263,6 @@ class ProjectionContext<N extends CollectionNameString = CollectionNameString> {
 
   addArg(value: unknown) {
     return `$${this.addArgInternal(value)}`;
-  }
-
-  addCodeResolver(name: string, resolver: CodeResolver) {
-    this.codeResolvers[name] = resolver;
   }
 
   getResolverArg(name: string): string {

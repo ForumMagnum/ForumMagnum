@@ -16,7 +16,7 @@ NOTES FOR REVIEW ENDING
 - Make sure you have a fal.ai account with money in it, and an apiKey in the credentials repo (Ray's will work, but requires Ray SSO)
 
 run this command a few times, it'll take a few minutes per time. Currently this function 
-- npm run repl -- prod packages/lesswrong/server/scripts/generativeModels/coverImages-2023Review.ts 'getReviewWinnerArts()' 
+- npm run repl -- prod packages/lesswrong/server/scripts/generativeModels/coverImageGeneration.ts 'getReviewWinnerArts()' 
 
 go to /bestoflesswrongadmin to review images and choose the best one.
 
