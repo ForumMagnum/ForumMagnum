@@ -24,6 +24,13 @@ describe("htmlToMarkdown text fidelity", () => {
     );
   });
 
+  it("leaves percent-encoded URLs inside data-markdown nodes unchanged", () => {
+    const markdown = "[Löb's theorem](http://en.wikipedia.org/wiki/L%C3%B6b's_theorem) and [query](https://example.com/?a=1&b=50%25)";
+    const attributeValue = markdown.replace(/&/g, "&amp;");
+    expect(htmlToMarkdown(`<div data-markdown="${attributeValue}"></div>`)).toBe(markdown);
+    expect(htmlToMarkdown(`<div data-markdown="${attributeValue}">placeholder</div>`)).toBe(markdown);
+  });
+
   it("unwraps bold whose delimiters CommonMark cannot reparse (punctuation-only)", () => {
     expect(htmlToMarkdown("<p>natural boundaries<b>.</b> We rely</p>"))
       .toBe("natural boundaries. We rely");

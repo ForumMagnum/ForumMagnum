@@ -412,7 +412,7 @@ function getTurndown(): TurndownService {
           const element = node as Element;
           const markdown = element.getAttribute('data-markdown') ?? '';
           const indentLevel = Number.parseInt(element.getAttribute('data-indent-level') ?? "0", 10) || 0;
-          const indentedMarkdown = indentMarkdown(unescape(markdown), indentLevel);
+          const indentedMarkdown = indentMarkdown(markdown, indentLevel);
           return `\n\n${indentedMarkdown}\n\n`
         }
         if (node?.nodeType === ServerSafeNode.ELEMENT_NODE && isBlockTag(node.nodeName)) {
@@ -511,7 +511,7 @@ function getTurndown(): TurndownService {
         const element = node as Element;
         const markdown = element.getAttribute('data-markdown') ?? '';
         const indentLevel = Number.parseInt(element.getAttribute('data-indent-level') ?? "0", 10) || 0;
-        const indentedMarkdown = indentMarkdown(unescape(markdown), indentLevel);
+        const indentedMarkdown = indentMarkdown(markdown, indentLevel);
         return `\n\n${indentedMarkdown}\n\n`
       }
     })
