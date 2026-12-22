@@ -1,4 +1,5 @@
 import { defaultSearchOptions, queryRequestSchema } from "@/lib/search/NativeSearchClient";
+import { parsePageParam } from "@/server/markdownApi/apiUtil";
 import { getSearchService, runSearchRequest } from "@/server/search/searchRequest";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import type { NextRequest } from "next/server";
@@ -14,13 +15,6 @@ function parseLimit(value: string | null): number {
   const parsed = Number.parseInt(value, 10);
   if (!Number.isFinite(parsed) || parsed <= 0) return DEFAULT_RESULTS_PER_TYPE;
   return Math.min(parsed, MAX_RESULTS_PER_TYPE);
-}
-
-function parsePage(value: string | null): number {
-  if (!value) return 0;
-  const parsed = Number.parseInt(value, 10);
-  if (!Number.isFinite(parsed) || parsed < 0) return 0;
-  return parsed;
 }
 
 function parseTypeFilter(value: string | null): SearchIndexName | null {
@@ -123,7 +117,7 @@ async function runMarkdownSearchQuery(
   const typeFilter = parseTypeFilter(req.nextUrl.searchParams.get("type"));
   const indexes = typeFilter ? [typeFilter] : [...SEARCH_INDEXES];
   const limitPerType = parseLimit(req.nextUrl.searchParams.get("limit"));
-  const page = parsePage(req.nextUrl.searchParams.get("page"));
+  const page = parsePageParam(req.nextUrl.searchParams.get("page"));
 
   const resultsByIndex = await Promise.all(indexes.map(async (indexName) => {
     const result = await getSearchService().runQuery({

@@ -38,7 +38,6 @@ export async function GET(req: NextRequest, {
   const { data } = await runQuery(COMMENT_QUERY, { commentId, webLinks }, resolverContext);
   const result = data?.comment?.result;
   if (!result || result.postId !== rawPost._id) {
-    // Someone following a post link with a stale ?commentId= wants the post
     if (req.nextUrl.searchParams.has("commentId")) {
       return markdownRouteRedirect(req, `/api/post/${rawPost._id}`);
     }

@@ -195,11 +195,7 @@ function getEffectiveQForMediaType(ranges: ParsedAcceptRange[], mediaTypeWithSub
   return matchingRanges[0].q;
 }
 
-/**
- * Some AI agents' fetch tools, including Claude Code's, accept markdown and
- * HTML with equal weight but list markdown first. Browsers never ask for
- * text/markdown, so naming it first is a clear preference.
- */
+/** Claude Code's fetch tool gives markdown and HTML equal weight, but lists markdown first. */
 function listsMarkdownBeforeHtml(ranges: ParsedAcceptRange[]): boolean {
   const markdownIndex = ranges.findIndex((range) => range.mediaType === "text" && range.mediaSubtype === "markdown" && range.q > 0);
   const htmlIndex = ranges.findIndex((range) => range.mediaType === "text" && range.mediaSubtype === "html");
@@ -235,8 +231,6 @@ function getMarkdownNegotiationMode(request: NextRequest): MarkdownNegotiationMo
 
   // For ambiguous or wildcard-only requests, default to HTML…
   if (markdownPreference > 0 && markdownPreference > htmlPreference) {
-    // If the client also accepts HTML, it gets HTML on pages that have no
-    // markdown version, rather than a 406.
     return htmlPreference > 0 ? "default" : "explicit";
   }
   if (listsMarkdownBeforeHtml(parsedRanges) && markdownPreference === htmlPreference) {
@@ -250,10 +244,6 @@ function getMarkdownNegotiationMode(request: NextRequest): MarkdownNegotiationMo
   return null;
 }
 
-/**
- * Links to a comment are usually a post URL with ?commentId=…, and the markdown
- * version of a post doesn't contain all of its comments. Serve the comment.
- */
 function getMarkdownCommentPathname(markdownPathname: string, request: NextRequest): string | null {
   const commentId = request.nextUrl.searchParams.get("commentId");
   const postId = markdownPathname.match(/^\/api\/(?:sequence\/[^/]+\/)?post\/([^/]+)$/)?.[1];

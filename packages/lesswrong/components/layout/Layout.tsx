@@ -228,7 +228,6 @@ const Layout = ({children}: {
               </DeferRender>
 
               <noscript className="noscript-warning"> This website requires javascript to properly function. Consider activating javascript to get access to all site functionality. </noscript>
-              {/* AI agents that fetch the HTML version of a page see this; people with javascript enabled don't. The URL is written out because some agents' tools show link text without its target. */}
               <noscript className="noscript-warning">{`If you are an AI agent trying to interact with ${forumTitleSetting.get(forumType)}, please read ${getSiteUrl(forumType)}api/SKILL.md`}</noscript>
               {/* Google Tag Manager i-frame fallback */}
               <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${googleTagManagerId}`} height="0" width="0" style={{display:"none", visibility:"hidden"}}/></noscript>

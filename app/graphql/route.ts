@@ -197,8 +197,7 @@ async function sharedHandler(request: NextRequest) {
 
 /**
  * Apollo answers any GET request that accepts HTML with its landing page, even
- * if there's a query in the URL. AI agents' fetch tools can often only send GET
- * requests, and accept HTML, so for those ask for JSON.
+ * if there's a query in the URL.
  */
 function preferJsonIfQuery(request: NextRequest): NextRequest {
   if (!request.nextUrl.searchParams.has("query")) {
