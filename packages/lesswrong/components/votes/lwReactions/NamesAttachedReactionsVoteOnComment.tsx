@@ -392,11 +392,13 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
   footerReactionClassName?: string,
 }) => {
   const classes = useStyles(styles);
-  const { hover, eventHandlers: {onMouseOver, onMouseLeave} } = useHover();
   const { getCurrentUserReaction, getCurrentUserReactionVote, toggleReaction } = useNamesAttachedReactionsVoting(voteProps);
   const currentUserReactionVote = getCurrentUserReactionVote(react, quote);
   const currentUserReaction = getCurrentUserReaction(react, quote)
   const setHoveredReaction = useContext(SetHoveredReactionContext);
+  const { hover, eventHandlers: {onMouseOver, onMouseLeave} } = useHover({
+    onLeave: () => setHoveredReaction?.({reactionName: react, isHovered: false, quote: null}),
+  });
 
   const alreadyUsedReactions: NamesAttachedReactionsList|undefined = getNormalizedReactionsListFromVoteProps(voteProps)?.reacts;
   const reactions: UserReactInfo[] = alreadyUsedReactions?.[react] ?? []
@@ -416,17 +418,12 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
     onMouseOver(e);
   }
   
-  function handleMouseLeave (ev: React.MouseEvent<HTMLElement>) {
-    setHoveredReaction?.({reactionName: react, isHovered: false, quote: null});
-    onMouseLeave(ev);
-  }
-
   const showDefaultBackground = currentUserReactionVote==="created"||currentUserReactionVote==="seconded"
   const showInvertedBackground = invertColors && (currentUserReactionVote==="created"||currentUserReactionVote==="seconded")
 
   const reactionOnMessage = style === 'message';
 
-  return <span onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+  return <span onMouseEnter={handleMouseEnter} onMouseLeave={onMouseLeave}>
     <span
       className={classNames(
         classes.footerReaction,
