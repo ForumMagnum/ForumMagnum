@@ -14,9 +14,11 @@ import {
 } from './CommentPoolContext';
 import { resolveCommentDisplay, type CommentPoolPosition } from './commentPoolDisplay';
 import { withInitialStates, type GetInitialCommentStates } from './commentPoolInitialStates';
+import { noShownParents } from './commentPoolParents';
 import { commentPoolReducer, initialCommentPoolState } from './commentPoolReducer';
 import { buildCommentPoolTree, getCommentPoolEntries, getMissingParentIds } from './commentPoolTree';
 import { standardInitialStates } from './standardInitialStates';
+import { useShownParents } from './useShownParents';
 
 const MAX_LOADED_REPLIES = 500;
 
@@ -80,6 +82,11 @@ export interface CommentPoolOptions extends CommentPoolPosition {
    * everything under it (which only works if it's a top-level comment).
    */
   loadReplies?: "direct"|"all"
+  /**
+   * Show the comments that ones in `comments` are replies to, without the user
+   * having to ask for them.
+   */
+  showParentDefault?: boolean
   /** Expand all of the comments when the user presses the browser's hotkey for searching in the page */
   expandAllOnSearch?: boolean
   /** Whether this is the page's main comments section, which links to a comment on the page should go to */
@@ -114,6 +121,7 @@ export const CommentPoolProvider = ({
   threadRootId,
   hasGaps = false,
   loadReplies,
+  showParentDefault = false,
   expandAllOnSearch = false,
   isPrimary = false,
   nestingLevel,
@@ -126,18 +134,21 @@ export const CommentPoolProvider = ({
 }) => {
   const noSingleLineComments = useFilteredCurrentUser(u => !!u?.noSingleLineComments);
   const [state, dispatch] = useReducer(commentPoolReducer, initialCommentPoolState);
-  const { displayStates, isExpandingAll, requestedCommentIds, revealTarget, focusedComment } = state;
+  const { displayStates, parentChoices, isExpandingAll, requestedCommentIds, revealTarget, focusedComment } = state;
 
   if (loadReplies && comments.length !== 1) {
     throw new Error("A comment pool can only load the replies to one comment");
   }
+
+  const rootId = loadReplies ? comments[0]._id : threadRootId;
+  const listEvent = displayStates.size > 0 ? "loadedMore" : "initial";
 
   const displayOptions = {
     treeOptions,
     position: { nestingLevel, isChild, parentCommentId, parentAnswerId },
     expandAll: expandAll || isExpandingAll,
     noSingleLineComments,
-    loadsReplies: !!loadReplies,
+    loadsRepliesTo: loadReplies ? comments[0]._id : null,
     hasGaps,
     highlightedCommentId: focusedComment?.commentId ?? null,
   };
@@ -146,9 +157,9 @@ export const CommentPoolProvider = ({
   // load them, so it needs a state before they're in the tree.
   const rootTree = loadReplies ? unflattenComments(comments) : [];
   const rootStates = loadReplies
-    ? withInitialStates(displayStates, { tree: rootTree, comments, getInitialStates })
+    ? withInitialStates(displayStates, { tree: rootTree, added: [{ event: listEvent, comments }], getInitialStates })
     : displayStates;
-  const needsReplies = resolveCommentDisplay({ ...displayOptions, tree: rootTree, states: rootStates }).some(root => !root.isSingleLine);
+  const needsReplies = resolveCommentDisplay({ ...displayOptions, tree: rootTree, states: rootStates, shownParents: noShownParents }).some(root => !root.isSingleLine);
   const { data: repliesData, loading: repliesLoading } = useQuery(RepliesQuery, {
     variables: {
       selector: getRepliesSelector(comments[0]?._id, loadReplies),
@@ -169,20 +180,48 @@ export const CommentPoolProvider = ({
   });
   const missingComments = (missingCommentsData ?? previousMissingCommentsData)?.CommentsWithAncestors ?? noComments;
 
-  const rootId = loadReplies ? comments[0]._id : threadRootId;
   const isAwaitingAncestors = isPartialList && isLoadingMissingComments;
-  const commentTree = useMemo(() => buildCommentPoolTree({
+  const treeWithoutParents = useMemo(() => buildCommentPoolTree({
     comments,
     loadedComments: [...replies, ...missingComments],
     threadRootId: rootId,
     isAwaitingAncestors,
   }), [comments, replies, missingComments, rootId, isAwaitingAncestors]);
+  const commentsWithoutParents = useMemo(
+    () => getCommentPoolEntries(treeWithoutParents).map(({ comment }) => comment),
+    [treeWithoutParents]
+  );
 
-  const states = withInitialStates(rootStates, { tree: commentTree, comments, replies, contextComments: missingComments, getInitialStates });
+  const shownParents = useShownParents({ comments: commentsWithoutParents, parentChoices, showParentDefault, dispatch });
+  const commentTree = useMemo(() => shownParents.parents.size > 0
+    ? buildCommentPoolTree({
+      comments,
+      loadedComments: [...replies, ...missingComments, ...[...shownParents.parents.values()].map(({ comment }) => comment)],
+      threadRootId: rootId,
+      isAwaitingAncestors,
+    })
+    : treeWithoutParents,
+  [comments, replies, missingComments, shownParents, treeWithoutParents, rootId, isAwaitingAncestors]);
+
+  // How a comment starts out doesn't depend on whether its parent had already been loaded
+  const statesWithoutParents = withInitialStates(rootStates, {
+    tree: treeWithoutParents,
+    added: [
+      { event: listEvent, comments },
+      { event: "loadedReplies", comments: replies },
+      { event: "loadedContext", comments: missingComments },
+    ],
+    getInitialStates,
+  });
+  const states = withInitialStates(statesWithoutParents, {
+    tree: commentTree,
+    added: [...shownParents.parents.values()].map(({ comment, event }) => ({ event, comments: [comment] })),
+    getInitialStates,
+  });
   if (states !== displayStates) {
     dispatch({ type: "addDisplayStates", displayStates: states });
   }
-  const nodes = resolveCommentDisplay({ ...displayOptions, tree: commentTree, states });
+  const nodes = resolveCommentDisplay({ ...displayOptions, tree: commentTree, states, shownParents });
 
   const revealComment = useCallback((commentId: string) => dispatch({ type: "reveal", commentId }), []);
   const poolComments: CommentPoolComments = useMemo(() => {

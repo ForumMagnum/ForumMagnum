@@ -5,8 +5,16 @@ interface TargetComment {
   commentId: string
 }
 
+/** That the user chose to show or hide the comment that another one is a reply to */
+export interface ParentChoice {
+  parentCommentId: string
+  isShown: boolean
+}
+
 export interface CommentPoolState {
   displayStates: CommentDisplayStates
+  /** By the ID of the reply */
+  parentChoices: ReadonlyMap<string, ParentChoice>
   isExpandingAll: boolean
   /** Comments that the pool should load even though they weren't in the list that it was given */
   requestedCommentIds: string[]
@@ -21,6 +29,7 @@ export type CommentPoolAction =
   | { type: "setDisplayState", commentId: string, changes: Partial<CommentDisplayState> }
   | { type: "expandComment", commentId: string }
   | { type: "expandAll" }
+  | { type: "chooseParent", commentId: string, choice: ParentChoice }
   | { type: "reveal", commentId: string }
   | { type: "requestComment", commentId: string }
   | { type: "cancelReveal" }
@@ -32,6 +41,7 @@ export type CommentPoolAction =
 
 export const initialCommentPoolState: CommentPoolState = {
   displayStates: new Map(),
+  parentChoices: new Map(),
   isExpandingAll: false,
   requestedCommentIds: [],
   revealTarget: null,
@@ -48,6 +58,8 @@ export function commentPoolReducer(state: CommentPoolState, action: CommentPoolA
       return { ...state, displayStates: withCommentExpanded(state.displayStates, action.commentId) };
     case "expandAll":
       return { ...state, isExpandingAll: true };
+    case "chooseParent":
+      return { ...state, parentChoices: new Map(state.parentChoices).set(action.commentId, action.choice) };
     case "reveal":
       return { ...state, revealTarget: { commentId: action.commentId } };
     case "requestComment":

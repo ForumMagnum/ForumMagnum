@@ -7,6 +7,7 @@ import { Link } from '../../../lib/reactRouterWrapper';
 import { tagGetCommentLink } from "../../../lib/collections/tags/helpers";
 import { AnalyticsContext } from "../../../lib/analyticsEvents";
 import type { CommentTreeOptions } from '../commentTree';
+import type { CommentDisplayNode } from '../CommentPool/commentPoolDisplay';
 import { commentAllowTitle as commentAllowTitle, commentGetPageUrlFromIds } from '../../../lib/collections/comments/helpers';
 import { eligibleToNominate, getReviewNameInSitu, shouldShowReviewVotePrompt } from '../../../lib/reviewUtils';
 import startCase from 'lodash/startCase';
@@ -22,8 +23,6 @@ import CommentsEditForm from "../CommentsEditForm";
 import CommentExcerpt from "../../common/excerpts/CommentExcerpt";
 import CommentBody from "./CommentBody";
 import CommentsNewForm from "../CommentsNewForm";
-import ParentCommentSingle from "../ParentCommentSingle";
-import AnimatedExpansion from "../../common/AnimatedExpansion";
 import AnimatedCollapse from "../../common/AnimatedCollapse";
 import ForumIcon from "../../common/ForumIcon";
 import CommentDiscussionIcon from "./CommentDiscussionIcon";
@@ -77,10 +76,6 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
     "@media print": {
       display: "none",
     },
-  },
-  firstParentComment: {
-    marginLeft: -12,
-    marginRight: -12
   },
   replyForm: {
     marginTop: 2,
@@ -163,15 +158,14 @@ export const CommentsItem = ({
   nestingLevel=1,
   isChild,
   collapsed,
-  isParentComment,
-  parentCommentId,
+  parentToggle,
+  toggleParent,
   scrollIntoView,
   toggleCollapse,
   setSingleLine,
   truncated,
   showPinnedOnProfile,
   parentAnswerId,
-  showParentDefault=false,
   excerptLines,
   className,
 }: {
@@ -180,15 +174,14 @@ export const CommentsItem = ({
   nestingLevel: number,
   isChild?: boolean,
   collapsed?: boolean,
-  isParentComment?: boolean,
-  parentCommentId?: string,
+  parentToggle: CommentDisplayNode["parentToggle"],
+  toggleParent: () => void,
   scrollIntoView?: () => void,
   toggleCollapse?: () => void,
   setSingleLine?: (singleLine: boolean) => void,
   truncated: boolean,
   showPinnedOnProfile?: boolean,
   parentAnswerId?: string,
-  showParentDefault?: boolean,
   excerptLines?: number,
   className?: string,
 }) => {
@@ -197,14 +190,12 @@ export const CommentsItem = ({
   const commentBodyRef = useRef<ContentItemBodyImperative|null>(null); // passed into CommentsItemBody for use in InlineReactSelectionWrapper
   const [replyFormIsOpen, setReplyFormIsOpen] = useState(false);
   const [showEditState, setShowEditState] = useState(treeOptions.initialShowEdit || false);
-  const [showParentState, setShowParentState] = useState(showParentDefault);
   const isMinimalist = treeOptions.formStyle === "minimalist"
   const currentUserId = useCurrentUserId();
   const currentUserEligibleToNominate = useFilteredCurrentUser(u => eligibleToNominate(u));
 
   const {
-    postPage, tag, post, refetch, hideReviewVoteButtons,
-    hideParentCommentToggleForTopLevel,
+    postPage, post, refetch, hideReviewVoteButtons,
   } = treeOptions;
 
   const showCommentTitle = !!(commentAllowTitle({tagCommentType: comment.tagCommentType as TagCommentType, parentCommentId: comment.parentCommentId}) && comment.title && !comment.deleted && !showEditState)
@@ -250,10 +241,6 @@ export const CommentsItem = ({
       setSingleLine?.(true);
     }
   }
-
-  const toggleShowParent = useCallback(() => {
-    setShowParentState(s => !s);
-  }, []);
 
   const renderBodyOrEditor = (voteProps: VotingProps<VoteableTypeClient>) => {
     if (showEditState) {
@@ -337,23 +324,6 @@ export const CommentsItem = ({
         treeOptions.isSideComment && classes.sideComment,
         comment.tagCommentType === "SUBFORUM" && !comment.topLevelCommentId && classes.subforumTop,
       )}>
-        { comment.parentCommentId && (
-          <div className={classes.firstParentComment}>
-            <AnimatedExpansion expanded={showParentState}>
-              {showParentState && <ParentCommentSingle
-                post={post} tag={tag}
-                documentId={comment.parentCommentId}
-                nestingLevel={nestingLevel - 1}
-                truncated={showParentDefault}
-                key={comment.parentCommentId}
-                treeOptions={{
-                  hideParentCommentToggleForTopLevel,
-                }}
-              />}
-            </AnimatedExpansion>
-          </div> 
-        )}
-        
         <CommentTitleRow comment={comment} treeOptions={treeOptions} isChild={isChild} showPinnedOnProfile={showPinnedOnProfile} />
         <div className={classNames(classes.body)}>
           {showCommentTitle && <div className={classes.title}>
@@ -365,12 +335,9 @@ export const CommentsItem = ({
               treeOptions,
               comment,
               showCommentTitle,
-              isParentComment,
-              parentCommentId,
-              showParentState,
-              toggleShowParent,
+              parentToggle,
+              toggleParent,
               scrollIntoView,
-              parentAnswerId,
               setSingleLine,
               collapsed,
               toggleCollapse,

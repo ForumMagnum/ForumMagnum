@@ -138,11 +138,12 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
   }
 }))
 
-const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId, hideKarma, showDescendentCount }: {
+const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, hideKarma, showDescendentCount }: {
   treeOptions: CommentTreeOptions,
   comment: CommentsList,
   nestingLevel: number,
-  parentCommentId?: string,
+  /** Whether this is a reply to a comment that isn't being shown above it */
+  isParentHidden: boolean,
   hideKarma?: boolean,
   showDescendentCount?: boolean,
 }) => {
@@ -152,7 +153,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
   
   if (!comment) return null
   
-  const { enableHoverPreview=true, hideSingleLineMeta, post, singleLinePostTitle, hideParentCommentToggle, deemphasizeCommentsExcludingUserIds } = treeOptions;
+  const { enableHoverPreview=true, hideSingleLineMeta, post, singleLinePostTitle, deemphasizeCommentsExcludingUserIds } = treeOptions;
 
   const contentToRender = comment.title || comment.contents?.plaintextMainText;
   const isModelText = !!comment.llmRunId && !!comment.contents?.html?.includes('class="llm-content-block"');
@@ -176,10 +177,8 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
       >
         {post && <CommentShortformIcon comment={comment} post={post} simple/>}
 
-        {/* We're often comparing null to undefined, so we need to explicitly use a double-eq-negation */}
-        {/* eslint-disable-next-line eqeqeq */}
-        {!hideParentCommentToggle && parentCommentId!=comment.parentCommentId && <span className={classes.parentComment}>
-          <ShowParentComment comment={comment} />
+        {isParentHidden && <span className={classes.parentComment}>
+          <ShowParentComment />
         </span>}
         {!hideKarma && !comment.draft && <span className={classes.leadingInfo}>
           {commentGetKarma(comment, forumType)}

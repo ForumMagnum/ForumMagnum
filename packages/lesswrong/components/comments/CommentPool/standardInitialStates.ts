@@ -109,6 +109,15 @@ function getThreadStates(
  * site, with options for the differences between the places that they're in.
  */
 export const standardInitialStates = (options: StandardInitialStatesOptions): GetInitialCommentStates => ({ tree, event, newCommentIds }) => {
+  if (event === "openedParent" || event === "defaultParent") {
+    const parentState: CommentDisplayState = {
+      collapsed: false,
+      singleLine: "never",
+      truncation: event === "openedParent" ? "expanded" : "truncated",
+    };
+    return new Map([...newCommentIds].map(commentId => [commentId, parentState]));
+  }
+
   // Replies that the pool loads are treated as separate threads, which the options for the comment above them don't apply to
   const threads = event === "loadedReplies" ? tree.flatMap(({ children }) => children) : tree;
   const threadOptions = event === "loadedReplies" ? { startTruncated: true } : options;

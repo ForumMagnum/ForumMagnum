@@ -41,6 +41,10 @@ export const graphqlCommentQueryTypeDefs = gql`
     minimumKarma: Int
   }
   
+  input CommentsByIdsInput {
+    commentIds: [String!]!
+  }
+
   input CommentsCommentRepliesInput {
     userId: String
     commentIds: [String!]
@@ -453,6 +457,7 @@ export const graphqlCommentQueryTypeDefs = gql`
   
   input CommentSelector  {
     default: CommentDefaultViewInput
+    byIds: CommentsByIdsInput
     commentReplies: CommentsCommentRepliesInput
     postCommentsDeleted: CommentsPostCommentsDeletedInput
     allCommentsDeleted: CommentsAllCommentsDeletedInput

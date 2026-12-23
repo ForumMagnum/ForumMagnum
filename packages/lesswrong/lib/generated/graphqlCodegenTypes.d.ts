@@ -683,6 +683,7 @@ type CommentSelector = {
   allCommentsDeleted?: InputMaybe<CommentsAllCommentsDeletedInput>;
   allRecentComments?: InputMaybe<CommentsAllRecentCommentsInput>;
   answersAndReplies?: InputMaybe<CommentsAnswersAndRepliesInput>;
+  byIds?: InputMaybe<CommentsByIdsInput>;
   commentReplies?: InputMaybe<CommentsCommentRepliesInput>;
   debateResponses?: InputMaybe<CommentsDebateResponsesInput>;
   default?: InputMaybe<CommentDefaultViewInput>;
@@ -797,6 +798,10 @@ type CommentsAnswersAndRepliesInput = {
   postId?: InputMaybe<Scalars['String']['input']>;
   sortBy?: InputMaybe<Scalars['String']['input']>;
   userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type CommentsByIdsInput = {
+  commentIds: Array<Scalars['String']['input']>;
 };
 
 type CommentsCommentRepliesInput = {
@@ -14401,6 +14406,25 @@ type CommentPoolRepliesQueryVariables = Exact<{
 
 type CommentPoolRepliesQuery = CommentPoolRepliesQuery_Query;
 
+type CommentPoolParentsQuery_comments_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsListWithParentMetadata
+);
+
+type CommentPoolParentsQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<CommentPoolParentsQuery_comments_MultiCommentOutput_results_Comment> };
+
+type CommentPoolParentsQuery_Query = { __typename?: 'Query', comments: CommentPoolParentsQuery_comments_MultiCommentOutput | null };
+
+
+type CommentPoolParentsQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type CommentPoolParentsQuery = CommentPoolParentsQuery_Query;
+
 type LinkedDraftCommentQueryQuery_comment_SingleCommentOutput_result_Comment = (
   { __typename?: 'Comment' }
   & DraftComments
@@ -14629,23 +14653,6 @@ type NewUserGuidelinesDialogQueryVariables = Exact<{
 
 
 type NewUserGuidelinesDialogQuery = NewUserGuidelinesDialogQuery_Query;
-
-type ParentCommentSingleQuery_comment_SingleCommentOutput_result_Comment = (
-  { __typename?: 'Comment' }
-  & CommentsListWithParentMetadata
-);
-
-type ParentCommentSingleQuery_comment_SingleCommentOutput = { __typename?: 'SingleCommentOutput', result: ParentCommentSingleQuery_comment_SingleCommentOutput_result_Comment | null };
-
-type ParentCommentSingleQuery_Query = { __typename?: 'Query', comment: ParentCommentSingleQuery_comment_SingleCommentOutput | null };
-
-
-type ParentCommentSingleQueryVariables = Exact<{
-  documentId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type ParentCommentSingleQuery = ParentCommentSingleQuery_Query;
 
 type PopularCommentsQuery_PopularComments_PopularCommentsResult_results_Comment = (
   { __typename?: 'Comment' }

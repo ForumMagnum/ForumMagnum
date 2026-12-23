@@ -44,12 +44,6 @@ export interface RootCommentDisplayProps {
   showExtraChildrenButton?: React.ReactNode,
   hoverPreview?: boolean,
   showPinnedOnProfile?: boolean,
-  /**
-   * Determines whether to expand this comment's parent comment (if it exists) by default.
-   * 
-   * Default: false.  Currently only used in the comment moderation tab.
-   */
-  showParentDefault?: boolean,
   className?: string,
 }
 
@@ -65,17 +59,22 @@ interface CommentsNodeProps extends RootCommentDisplayProps {
  *
  * Before adding more props to this, consider whether you should instead be adding a field to the CommentTreeOptions interface.
  */
-const CommentsNodeInner = ({ node, isLoadingReplies, showExtraChildrenButton, hoverPreview, showPinnedOnProfile=false, showParentDefault=false, className }: CommentsNodeProps) => {
+const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: CommentsNodeProps) => {
   const classes = useStyles(styles);
   const dispatch = useCommentPoolDispatch();
   const captureCommentExpanded = useCaptureCommentExpanded();
-  const contentsRef = useRef<HTMLDivElement|null>(null);
-  const heightBeforeExpansionRef = useRef<number|null>(null);
-
   const {
-    comment, treeOptions, nestingLevel, isChild, parentCommentId, parentAnswerId, isAfterGap,
-    isCollapsed, isSingleLine, isBodyTruncated, isExpandable, isNew, isHighlighted, loadsReplies, children,
+    comment, treeOptions, nestingLevel, isChild, parentAnswerId, isAfterGap, isCollapsed, isSingleLine, isBodyTruncated,
+    isExpandable, isNew, isHighlighted, loadsReplies, parentToggle, shownParentEvent, children,
   } = node;
+  const contentsRef = useRef<HTMLDivElement|null>(null);
+  const heightBeforeExpansionRef = useRef<number|null>(shownParentEvent === "openedParent" ? 0 : null);
+
+  // When a comment's parent is shown above it, these are still for that comment
+  const ownThreadProps: typeof threadProps = shownParentEvent ? {} : threadProps;
+  const childThreadProps: typeof threadProps = shownParentEvent ? threadProps : {};
+  const { isLoadingReplies, showExtraChildrenButton, showPinnedOnProfile } = ownThreadProps;
+
   const { post, noDOMId, onToggleCollapsed } = treeOptions;
   // The replies arrive some time after the comment is expanded, so they're animated along with it
   const [animateWholeThread] = useState(loadsReplies && isSingleLine);
@@ -107,6 +106,16 @@ const CommentsNodeInner = ({ node, isLoadingReplies, showExtraChildrenButton, ho
   const toggleCollapse = () => {
     onToggleCollapsed?.();
     dispatch({ type: "setDisplayState", commentId: comment._id, changes: { collapsed: !isCollapsed } });
+  };
+
+  const toggleParent = () => {
+    if (comment.parentCommentId) {
+      dispatch({
+        type: "chooseParent",
+        commentId: comment._id,
+        choice: { parentCommentId: comment.parentCommentId, isShown: parentToggle === "show" },
+      });
+    }
   };
 
   const onClickFrame = (event: React.MouseEvent) => {
@@ -153,7 +162,7 @@ const CommentsNodeInner = ({ node, isLoadingReplies, showExtraChildrenButton, ho
                   treeOptions={treeOptions}
                   comment={comment}
                   nestingLevel={nestingLevel}
-                  parentCommentId={parentCommentId}
+                  isParentHidden={parentToggle === "show"}
                   hideKarma={post?.hideCommentKarma}
                   showDescendentCount={loadsReplies}
                 />
@@ -166,14 +175,15 @@ const CommentsNodeInner = ({ node, isLoadingReplies, showExtraChildrenButton, ho
                 collapsed={isCollapsed}
                 truncated={isBodyTruncated}
                 nestingLevel={nestingLevel}
-                parentCommentId={parentCommentId}
+                isChild={isChild}
                 parentAnswerId={parentAnswerId || (comment.answer && comment._id) || undefined}
                 toggleCollapse={toggleCollapse}
                 key={comment._id}
                 scrollIntoView={scrollIntoView}
                 setSingleLine={setSingleLine}
                 showPinnedOnProfile={showPinnedOnProfile}
-                showParentDefault={showParentDefault}
+                parentToggle={parentToggle}
+                toggleParent={toggleParent}
               />
             </AnalyticsContext>
         }
@@ -184,7 +194,7 @@ const CommentsNodeInner = ({ node, isLoadingReplies, showExtraChildrenButton, ho
           <div className={classes.parentScroll} onClick={scrollIntoView} />
           {showExtraChildrenButton}
           {isLoadingReplies && <Loading/>}
-          {children.map(child => <CommentsNode key={child.comment._id} node={child} />)}
+          {children.map(child => <CommentsNode key={child.comment._id} node={child} {...childThreadProps} />)}
         </div>
       </AnimatedCollapse>}
     </CommentFrame>

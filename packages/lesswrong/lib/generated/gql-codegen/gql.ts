@@ -90,6 +90,7 @@ type Documents = {
     "\n  query CommentPermalink($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentWithRepliesFragment\n      }\n    }\n  }\n": typeof types.CommentPermalinkDocument,
     "\n  query CommentPoolCommentsWithAncestors($commentIds: [String!]!) {\n    CommentsWithAncestors(commentIds: $commentIds) {\n      ...CommentsList\n    }\n  }\n": typeof types.CommentPoolCommentsWithAncestorsDocument,
     "\n  query CommentPoolReplies($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsList\n      }\n    }\n  }\n": typeof types.CommentPoolRepliesDocument,
+    "\n  query CommentPoolParents($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsListWithParentMetadata\n      }\n    }\n  }\n": typeof types.CommentPoolParentsDocument,
     "\n  query LinkedDraftCommentQuery($documentId: String!) {\n    comment(selector: { _id: $documentId }) {\n      result {\n        ...DraftComments\n      }\n    }\n  }\n": typeof types.LinkedDraftCommentQueryDocument,
     "\n  query CommentEdit($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentEdit\n      }\n    }\n  }\n": typeof types.CommentEditDocument,
     "\n  query CommentDeletedMetadata($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...DeletedCommentsMetaData\n      }\n    }\n  }\n": typeof types.CommentDeletedMetadataDocument,
@@ -103,7 +104,6 @@ type Documents = {
     "\n  query TagEditQuery($documentId: String!) {\n    tag(selector: { documentId: $documentId }) {\n      result {\n        ...TagEditFragment\n      }\n    }\n  }\n": typeof types.TagEditQueryDocument,
     "\n  query multiCommentModeratorCommentsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsListWithParentMetadata\n      }\n      totalCount\n    }\n  }\n": typeof types.multiCommentModeratorCommentsQueryDocument,
     "\n  query NewUserGuidelinesDialog($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsList\n      }\n    }\n  }\n": typeof types.NewUserGuidelinesDialogDocument,
-    "\n  query ParentCommentSingle($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsListWithParentMetadata\n      }\n    }\n  }\n": typeof types.ParentCommentSingleDocument,
     "\n    query PopularComments($limit: Int) {\n      PopularComments(limit: $limit) {\n        results {\n          ...CommentsListWithParentMetadata\n        }\n      }\n    }\n  ": typeof types.PopularCommentsDocument,
     "\n  query SideCommentSingle($commentId: String!) {\n    comment(input: { selector: { _id: $commentId } }) {\n      result {\n        ...CommentWithRepliesFragment\n      }\n    }\n  }\n": typeof types.SideCommentSingleDocument,
     "\n  query multiCommentUserCommentsRepliesQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsListWithParentMetadata\n      }\n      totalCount\n    }\n  }\n": typeof types.multiCommentUserCommentsRepliesQueryDocument,
@@ -1040,6 +1040,7 @@ const documents: Documents = {
     "\n  query CommentPermalink($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentWithRepliesFragment\n      }\n    }\n  }\n": types.CommentPermalinkDocument,
     "\n  query CommentPoolCommentsWithAncestors($commentIds: [String!]!) {\n    CommentsWithAncestors(commentIds: $commentIds) {\n      ...CommentsList\n    }\n  }\n": types.CommentPoolCommentsWithAncestorsDocument,
     "\n  query CommentPoolReplies($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsList\n      }\n    }\n  }\n": types.CommentPoolRepliesDocument,
+    "\n  query CommentPoolParents($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsListWithParentMetadata\n      }\n    }\n  }\n": types.CommentPoolParentsDocument,
     "\n  query LinkedDraftCommentQuery($documentId: String!) {\n    comment(selector: { _id: $documentId }) {\n      result {\n        ...DraftComments\n      }\n    }\n  }\n": types.LinkedDraftCommentQueryDocument,
     "\n  query CommentEdit($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentEdit\n      }\n    }\n  }\n": types.CommentEditDocument,
     "\n  query CommentDeletedMetadata($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...DeletedCommentsMetaData\n      }\n    }\n  }\n": types.CommentDeletedMetadataDocument,
@@ -1053,7 +1054,6 @@ const documents: Documents = {
     "\n  query TagEditQuery($documentId: String!) {\n    tag(selector: { documentId: $documentId }) {\n      result {\n        ...TagEditFragment\n      }\n    }\n  }\n": types.TagEditQueryDocument,
     "\n  query multiCommentModeratorCommentsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsListWithParentMetadata\n      }\n      totalCount\n    }\n  }\n": types.multiCommentModeratorCommentsQueryDocument,
     "\n  query NewUserGuidelinesDialog($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsList\n      }\n    }\n  }\n": types.NewUserGuidelinesDialogDocument,
-    "\n  query ParentCommentSingle($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsListWithParentMetadata\n      }\n    }\n  }\n": types.ParentCommentSingleDocument,
     "\n    query PopularComments($limit: Int) {\n      PopularComments(limit: $limit) {\n        results {\n          ...CommentsListWithParentMetadata\n        }\n      }\n    }\n  ": types.PopularCommentsDocument,
     "\n  query SideCommentSingle($commentId: String!) {\n    comment(input: { selector: { _id: $commentId } }) {\n      result {\n        ...CommentWithRepliesFragment\n      }\n    }\n  }\n": types.SideCommentSingleDocument,
     "\n  query multiCommentUserCommentsRepliesQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsListWithParentMetadata\n      }\n      totalCount\n    }\n  }\n": types.multiCommentUserCommentsRepliesQueryDocument,
@@ -2235,6 +2235,10 @@ export function gql(source: "\n  query CommentPoolReplies($selector: CommentSele
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function gql(source: "\n  query CommentPoolParents($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsListWithParentMetadata\n      }\n    }\n  }\n"): (typeof documents)["\n  query CommentPoolParents($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {\n    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...CommentsListWithParentMetadata\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function gql(source: "\n  query LinkedDraftCommentQuery($documentId: String!) {\n    comment(selector: { _id: $documentId }) {\n      result {\n        ...DraftComments\n      }\n    }\n  }\n"): (typeof documents)["\n  query LinkedDraftCommentQuery($documentId: String!) {\n    comment(selector: { _id: $documentId }) {\n      result {\n        ...DraftComments\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -2284,10 +2288,6 @@ export function gql(source: "\n  query multiCommentModeratorCommentsQuery($selec
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  query NewUserGuidelinesDialog($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsList\n      }\n    }\n  }\n"): (typeof documents)["\n  query NewUserGuidelinesDialog($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsList\n      }\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n  query ParentCommentSingle($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsListWithParentMetadata\n      }\n    }\n  }\n"): (typeof documents)["\n  query ParentCommentSingle($documentId: String) {\n    comment(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...CommentsListWithParentMetadata\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

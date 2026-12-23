@@ -1,6 +1,7 @@
 import { shallowEqual, shallowEqualExcept } from "@/lib/utils/componentUtils";
 import type { CommentTreeNode } from "@/lib/utils/unflatten";
 import { COMMENT_DRAFT_TREE_OPTIONS, type CommentTreeOptions } from "../commentTree";
+import type { ShownParentEvent, ShownParents } from "./commentPoolParents";
 
 const LOADED_REPLIES_NESTING_LEVEL = 2;
 
@@ -47,7 +48,6 @@ export interface CommentDisplayNode {
   treeOptions: CommentTreeOptions
   nestingLevel: number
   isChild: boolean
-  parentCommentId: string|undefined
   parentAnswerId: string|undefined
   /** Whether there are comments between this and the one it's nested under, which aren't being shown */
   isAfterGap: boolean
@@ -60,6 +60,10 @@ export interface CommentDisplayNode {
   isHighlighted: boolean
   /** Whether the replies are ones that the pool loads when they're needed */
   loadsReplies: boolean
+  /** Whether there's a button to show or hide the comment that this is a reply to, and which of those it does */
+  parentToggle: "show"|"hide"|null
+  /** If this was only added to the pool in order to show what a comment is a reply to, which kind of event that was */
+  shownParentEvent: ShownParentEvent|null
   children: CommentDisplayNode[]
 }
 
@@ -69,15 +73,19 @@ interface ResolveContext {
   expandAll: boolean
   /** The user's setting to never show comments as a single line */
   noSingleLineComments: boolean
-  loadsReplies: boolean
+  /** The comment that the pool loads the replies to, if it does */
+  loadsRepliesTo: string|null
   loadedRepliesTreeOptions: CommentTreeOptions
+  shownParents: ShownParents
   hasGaps: boolean
   highlightedCommentId: string|null
 }
 
-interface NodePosition extends Pick<CommentDisplayNode, "treeOptions"|"nestingLevel"|"isChild"|"parentCommentId"|"parentAnswerId"> {
-  isTopLevel: boolean
+interface NodePosition extends Pick<CommentDisplayNode, "treeOptions"|"nestingLevel"|"isChild"|"parentAnswerId"> {
+  parentCommentId: string|undefined
   isParentTruncated: boolean
+  /** Whether this would still be under another comment in the pool if parents weren't being shown */
+  isReplyInPool: boolean
 }
 
 function getDisplayState(states: CommentDisplayStates, commentId: string): CommentDisplayState {
@@ -97,14 +105,25 @@ function isSingleLine({ singleLine }: CommentDisplayState, { truncated, isNew }:
   }
 }
 
+function getParentToggle(comment: CommentsList, position: NodePosition, shownParents: ShownParents): CommentDisplayNode["parentToggle"] {
+  if (!comment.parentCommentId || position.treeOptions.hideParentCommentToggle) {
+    return null;
+  }
+  if (shownParents.childIds.has(comment._id)) {
+    return "hide";
+  }
+  const isUnderParent = [position.parentCommentId, position.parentAnswerId].includes(comment.parentCommentId);
+  return isUnderParent ? null : "show";
+}
+
 function isNewerThan(comment: CommentsList, date: Date|undefined): boolean {
   return !!date && new Date(comment.postedAt).getTime() > new Date(date).getTime();
 }
 
 function resolveNode(node: CommentTreeNode<CommentsList>, position: NodePosition, context: ResolveContext): CommentDisplayNode {
   const { item: comment, children } = node;
-  const { treeOptions, isTopLevel, isParentTruncated } = position;
-  const { states, expandAll, noSingleLineComments, highlightedCommentId } = context;
+  const { treeOptions, isParentTruncated, isReplyInPool } = position;
+  const { states, expandAll, noSingleLineComments, highlightedCommentId, shownParents } = context;
 
   const state = getDisplayState(states, comment._id);
   const isTruncated = state.truncation === "inherited" ? isParentTruncated : state.truncation !== "expanded";
@@ -114,15 +133,19 @@ function resolveNode(node: CommentTreeNode<CommentsList>, position: NodePosition
 
   const isAfterGap = context.hasGaps && position.isChild && comment.parentCommentId !== position.parentCommentId;
   const nestingLevel = position.nestingLevel + (isAfterGap ? 1 : 0);
-  const loadsReplies = isTopLevel && context.loadsReplies;
+  const loadsReplies = context.loadsRepliesTo === comment._id;
   const childTreeOptions = loadsReplies ? context.loadedRepliesTreeOptions : treeOptions;
+  const shownParentEvent = shownParents.parents.get(comment._id)?.event ?? null;
+  // Showing the parent of a comment only moves the comment, so it still inherits what it did before
+  const inherited = shownParentEvent
+    ? { isParentTruncated, isReplyInPool }
+    : { isParentTruncated: truncated, isReplyInPool: true };
 
   return {
     comment,
-    treeOptions,
+    treeOptions: shownParentEvent ? { ...treeOptions, initialShowEdit: false } : treeOptions,
     nestingLevel,
     isChild: position.isChild,
-    parentCommentId: position.parentCommentId,
     parentAnswerId: position.parentAnswerId,
     isAfterGap,
     isCollapsed: state.collapsed,
@@ -132,16 +155,17 @@ function resolveNode(node: CommentTreeNode<CommentsList>, position: NodePosition
     isNew,
     isHighlighted: highlightedCommentId === comment._id,
     loadsReplies,
+    parentToggle: getParentToggle(comment, position, shownParents),
+    shownParentEvent,
     children: children.map(child => resolveNode(child, {
-      treeOptions: (child.item.draft && !loadsReplies)
+      treeOptions: (child.item.draft && !loadsReplies && inherited.isReplyInPool)
         ? { ...childTreeOptions, ...COMMENT_DRAFT_TREE_OPTIONS }
         : childTreeOptions,
-      nestingLevel: loadsReplies ? LOADED_REPLIES_NESTING_LEVEL : nestingLevel + 1,
+      nestingLevel: loadsReplies ? Math.max(LOADED_REPLIES_NESTING_LEVEL, nestingLevel + 1) : nestingLevel + 1,
       isChild: true,
       parentCommentId: comment._id,
       parentAnswerId: position.parentAnswerId ?? (comment.answer ? comment._id : undefined),
-      isTopLevel: false,
-      isParentTruncated: truncated,
+      ...inherited,
     }, context)),
   };
 }
@@ -160,8 +184,8 @@ export function resolveCommentDisplay({ tree, treeOptions, position, ...context 
     isChild: !!position.isChild,
     parentCommentId: position.parentCommentId,
     parentAnswerId: position.parentAnswerId,
-    isTopLevel: true,
     isParentTruncated: false,
+    isReplyInPool: false,
   }, { ...context, loadedRepliesTreeOptions }));
 }
 

@@ -271,7 +271,7 @@ function InnerEditorFormComponent<S, R>({
   const throttledSaveBackup = useDebouncedCallback(saveBackup, {
     rateLimitMs: autosaveInterval,
     callOnLeadingEdge: false,
-    onUnmount: "cancelPending",
+    onUnmount: "callIfScheduled",
     allowExplicitCallAfterUnmount: false,
   });
 
@@ -385,6 +385,8 @@ function InnerEditorFormComponent<S, R>({
         if (editorRef.current && shouldSubmitContents(editorRef.current)) {
           const updatedEditorData = await editorRef.current.submitData({ includeYjsState: true });
           if (!isCollabEditor) {
+            // Otherwise, it would be saved again after a successful submission had cleared it
+            throttledSaveBackup.cancelPending();
             saveBackup({
               type: updatedEditorData.originalContents.type,
               value: updatedEditorData.originalContents.data ?? '',

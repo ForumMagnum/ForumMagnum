@@ -2169,6 +2169,10 @@ interface CommentDefaultViewInput {
   minimumKarma?: number | null;
 }
 
+interface CommentsByIdsInput {
+  commentIds: Array<string>;
+}
+
 interface CommentsCommentRepliesInput {
   userId?: string | null;
   commentIds?: Array<string> | null;
@@ -2581,6 +2585,7 @@ interface CommentsDraftCommentsInput {
 
 interface CommentSelector {
   default: CommentDefaultViewInput | null;
+  byIds: CommentsByIdsInput | null;
   commentReplies: CommentsCommentRepliesInput | null;
   postCommentsDeleted: CommentsPostCommentsDeletedInput | null;
   allCommentsDeleted: CommentsAllCommentsDeletedInput | null;
@@ -9935,6 +9940,7 @@ interface GraphQLTypeMap {
   SingleCommentInput: SingleCommentInput;
   SingleCommentOutput: SingleCommentOutput;
   CommentDefaultViewInput: CommentDefaultViewInput;
+  CommentsByIdsInput: CommentsByIdsInput;
   CommentsCommentRepliesInput: CommentsCommentRepliesInput;
   CommentsPostCommentsDeletedInput: CommentsPostCommentsDeletedInput;
   CommentsAllCommentsDeletedInput: CommentsAllCommentsDeletedInput;

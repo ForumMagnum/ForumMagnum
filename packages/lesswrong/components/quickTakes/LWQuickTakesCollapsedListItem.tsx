@@ -1,5 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
-import React, { useCallback, useState } from "react";
+import React, { useCallback } from "react";
 import { useHover } from "../common/withHover";
 import { isMobile } from "../../lib/utils/isMobile";
 import { postGetPageUrl } from "../../lib/collections/posts/helpers";
@@ -103,12 +103,6 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
     setExpanded(true);
   }, [setExpanded]);
 
-  const [showParentState, setShowParentState] = useState(false);
-
-  const toggleShowParent = () => {
-    setShowParentState(!showParentState);
-  }
-
   const commentCount = quickTake.descendentCount ?? 0;
   const commentsAreClickable = commentCount > 0;
   const displayHoverOver = hover && (quickTake.baseScore ?? 0) > -5 && !isMobile();
@@ -202,14 +196,11 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
         {...{
           treeOptions: {
             post: quickTake.post ?? undefined,
-            hideParentCommentToggle: true,
             showCollapseButtons: false,
             onToggleCollapsed: () => setExpanded(true),
           },
           comment: quickTake,
           showCommentTitle: false,
-          showParentState,
-          toggleShowParent,
           collapsed: false,
           toggleCollapse: () => setExpanded(true),
           setShowEdit,

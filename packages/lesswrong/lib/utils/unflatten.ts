@@ -19,24 +19,30 @@ export interface CommentTreeNode<T extends ThreadableCommentType> {
 //
 // Comments whose parent isn't in the list are at the top level of the tree,
 // unless `orphanParentId` is given, in which case they're nested directly
-// under the comment with that ID.
+// under the comment with that ID (other than the ones that it's under itself).
 export function unflattenComments<T extends ThreadableCommentType>(comments: Array<T>, orphanParentId?: string): Array<CommentTreeNode<T>>
 {
   const commentTreeNodes: CommentTreeNode<T>[] = comments.map(comment => ({ item:comment, children:[] }))
   const commentTreeNodesById = keyBy(commentTreeNodes, c=>c.item._id);
   const orphanParentNode = orphanParentId ? commentTreeNodesById[orphanParentId] : undefined;
+  const orphanParentRoot = orphanParentNode && getRootNode(orphanParentNode, commentTreeNodesById);
   const roots: CommentTreeNode<T>[] = [];
   
   for (const commentNode of commentTreeNodes) {
     const parentId = commentNode.item.parentCommentId;
     const parentNode = (parentId && commentTreeNodesById[parentId]) || orphanParentNode;
-    if (parentNode && parentNode !== commentNode) {
+    if (parentNode && commentNode !== orphanParentRoot) {
       parentNode.children.push(commentNode);
     } else {
       roots.push(commentNode);
     }
   }
   return roots;
+}
+
+function getRootNode<T extends ThreadableCommentType>(node: CommentTreeNode<T>, nodesById: Record<string, CommentTreeNode<T>>): CommentTreeNode<T> {
+  const parentNode = node.item.parentCommentId ? nodesById[node.item.parentCommentId] : undefined;
+  return parentNode ? getRootNode(parentNode, nodesById) : node;
 }
 
 export function flattenCommentBranch<T extends ThreadableCommentType>(branch: CommentTreeNode<T>): T[] {

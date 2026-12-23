@@ -17,7 +17,6 @@ const CommentPool = ({
   showExtraChildrenButton,
   hoverPreview,
   showPinnedOnProfile,
-  showParentDefault,
   className,
   ...poolOptions
 }: CommentPoolProps) => {
@@ -28,7 +27,6 @@ const CommentPool = ({
       showExtraChildrenButton={showExtraChildrenButton}
       hoverPreview={hoverPreview}
       showPinnedOnProfile={showPinnedOnProfile}
-      showParentDefault={showParentDefault}
       className={className}
     />
   </CommentPoolProvider>

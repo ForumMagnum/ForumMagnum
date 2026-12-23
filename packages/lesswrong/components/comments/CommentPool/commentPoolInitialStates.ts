@@ -10,8 +10,11 @@ import { getCommentPoolEntries } from "./commentPoolTree";
  *  - "loadedReplies": they're the replies that it loads (see `loadReplies`)
  *  - "loadedContext": it loaded them because something in the list is a reply
  *    to them, or because a link went to them
+ *  - "openedParent": the user asked to see what a comment is a reply to
+ *  - "defaultParent": they're what a comment is a reply to, in a pool that
+ *    shows that without being asked (see `showParentDefault`)
  */
-export type CommentPoolEvent = "initial"|"loadedMore"|"loadedReplies"|"loadedContext";
+export type CommentPoolEvent = "initial"|"loadedMore"|"loadedReplies"|"loadedContext"|"openedParent"|"defaultParent";
 
 /**
  * Decides how comments are displayed when they're added to a pool. This has to
@@ -33,29 +36,27 @@ function getInitialState(initialStates: CommentDisplayStates, commentId: string)
   return state;
 }
 
+export interface AddedComments {
+  event: CommentPoolEvent
+  comments: CommentsList[]
+}
+
 /** Add states for the comments in the tree that don't have one yet, if there are any */
-export function withInitialStates(states: CommentDisplayStates, { tree, comments, replies = [], contextComments = [], getInitialStates }: {
+export function withInitialStates(states: CommentDisplayStates, { tree, added, getInitialStates }: {
   tree: Array<CommentTreeNode<CommentsList>>,
-  /** The list that the pool was given */
-  comments: CommentsList[],
-  replies?: CommentsList[],
-  contextComments?: CommentsList[],
+  /** Where the comments in the tree came from. If one is in here more than once, the first event is used. */
+  added: AddedComments[],
   getInitialStates: GetInitialCommentStates,
 }): CommentDisplayStates {
   const isNew = (comment: CommentsList) => !states.has(comment._id);
-  if (![comments, replies, contextComments].some(source => source.some(isNew))) {
+  if (!added.some(({ comments }) => comments.some(isNew))) {
     return states;
   }
 
   const idsInTree = new Set(getCommentPoolEntries(tree).map(({ comment }) => comment._id));
-  const sources: Array<{ event: CommentPoolEvent, addedComments: CommentsList[] }> = [
-    { event: states.size > 0 ? "loadedMore" : "initial", addedComments: comments },
-    { event: "loadedReplies", addedComments: replies },
-    { event: "loadedContext", addedComments: contextComments },
-  ];
 
-  return sources.reduce((currentStates, { event, addedComments }) => {
-    const newIds = addedComments.map(comment => comment._id).filter(id => idsInTree.has(id) && !currentStates.has(id));
+  return added.reduce((currentStates, { event, comments }) => {
+    const newIds = comments.map(comment => comment._id).filter(id => idsInTree.has(id) && !currentStates.has(id));
     if (!newIds.length) {
       return currentStates;
     }
