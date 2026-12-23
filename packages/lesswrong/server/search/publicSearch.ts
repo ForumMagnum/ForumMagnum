@@ -63,10 +63,17 @@ export function searchInputError(message: string): GraphQLError {
   return new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT", noSentryCapture: true } });
 }
 
+/** JavaScript reads dates like 2022-02-31 as a day in the next month */
+function isCalendarDate(day: string): boolean {
+  const date = new Date(day);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day);
+}
+
 export function parseSearchDate(name: string, value?: string | null): Date | null {
   if (!value) return null;
   const date = new Date(value);
-  if (!/^\d{4}-\d{2}-\d{2}(T.+)?$/.test(value) || Number.isNaN(date.getTime())) {
+  const hasValidFormat = /^\d{4}-\d{2}-\d{2}(T.+)?$/.test(value);
+  if (!hasValidFormat || Number.isNaN(date.getTime()) || !isCalendarDate(value.slice(0, 10))) {
     throw searchInputError(`Invalid ${name} date "${value}". Use YYYY-MM-DD or a full ISO 8601 time.`);
   }
   return date;
