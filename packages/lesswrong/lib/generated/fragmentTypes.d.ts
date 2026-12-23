@@ -33,6 +33,8 @@ interface FragmentTypes {
   CommentsForAutocomplete: CommentsForAutocomplete
   CommentsForAutocompleteWithParents: CommentsForAutocompleteWithParents
   CommentsList: CommentsList
+  CommentsListBase: CommentsListBase
+  CommentsListWithFeedExcerpt: CommentsListWithFeedExcerpt
   CommentsListWithParentMetadata: CommentsListWithParentMetadata
   CommentsListWithTopLevelComment: CommentsListWithTopLevelComment
   CommentsMarkdownFragment: CommentsMarkdownFragment
@@ -194,6 +196,7 @@ interface FragmentTypes {
   TeamInboxConversation: TeamInboxConversation
   TypoSuggestionsDefaultFragment: TypoSuggestionsDefaultFragment
   UltraFeedComment: UltraFeedComment
+  UltraFeedCommentContents: UltraFeedCommentContents
   UltraFeedPost: UltraFeedPost
   UltraFeedPostFragment: UltraFeedPostFragment
   UnclaimedReportsList: UnclaimedReportsList
@@ -248,7 +251,7 @@ interface FragmentTypesByCollection {
   CkEditorUserSessions: "CkEditorUserSessionInfo"
   ClientIds: "ModeratorClientIDInfo"
   Collections: "CollectionContinueReadingFragment"|"CollectionsEditFragment"|"CollectionsPageFragment"
-  Comments: "AiDigestEmailComment"|"CommentEdit"|"CommentWithRepliesFragment"|"CommentsForAutocomplete"|"CommentsForAutocompleteWithParents"|"CommentsList"|"CommentsListWithParentMetadata"|"CommentsListWithTopLevelComment"|"CommentsMarkdownFragment"|"DeletedCommentsMetaData"|"DraftComments"|"FrontpageShortformComments"|"ShortformComments"|"SuggestAlignmentComment"|"SunshineCommentsList"|"UltraFeedComment"|"WithVoteComment"
+  Comments: "AiDigestEmailComment"|"CommentEdit"|"CommentWithRepliesFragment"|"CommentsForAutocomplete"|"CommentsForAutocompleteWithParents"|"CommentsList"|"CommentsListBase"|"CommentsListWithFeedExcerpt"|"CommentsListWithParentMetadata"|"CommentsListWithTopLevelComment"|"CommentsMarkdownFragment"|"DeletedCommentsMetaData"|"DraftComments"|"FrontpageShortformComments"|"ShortformComments"|"SuggestAlignmentComment"|"SunshineCommentsList"|"UltraFeedComment"|"WithVoteComment"
   Conversations: "ConversationsList"|"ConversationsListWithReadStatus"|"ConversationsMinimumInfo"|"DoneTeamInboxConversation"|"TeamInboxConversation"
   CurationNotices: "CurationNoticesFragment"
   ElicitQuestions: "ElicitQuestionFragment"
@@ -286,7 +289,7 @@ interface FragmentTypesByCollection {
   ReviewWinnerArts: "ReviewWinnerArtImages"
   ReviewWinners: "ReviewWinnerAll"|"ReviewWinnerAnnouncement"|"ReviewWinnerTopPostsPage"
   RevisionExcerpts: "RevisionExcerptDisplay"
-  Revisions: "RecentDiscussionRevisionTagFragment"|"RevisionDisplay"|"RevisionEdit"|"RevisionHTML"|"RevisionHistoryEntry"|"RevisionHistorySummaryEdit"|"RevisionMetadata"|"RevisionMetadataWithChangeMetrics"|"RevisionTagFragment"|"WithVoteRevision"
+  Revisions: "RecentDiscussionRevisionTagFragment"|"RevisionDisplay"|"RevisionEdit"|"RevisionHTML"|"RevisionHistoryEntry"|"RevisionHistorySummaryEdit"|"RevisionMetadata"|"RevisionMetadataWithChangeMetrics"|"RevisionTagFragment"|"UltraFeedCommentContents"|"WithVoteRevision"
   Sequences: "SequenceContinueReadingFragment"|"SequenceSummaryFragment"|"SequencesEdit"|"SequencesPageFragment"|"SequencesPageTitleFragment"|"SequencesPageWithChaptersFragment"
   SplashArtCoordinates: "SplashArtCoordinates"|"SplashArtCoordinatesEdit"
   Spotlights: "SpotlightDisplay"|"SpotlightEditQueryFragment"|"SpotlightHeaderEventSubtitle"|"SpotlightMinimumInfo"
@@ -327,6 +330,8 @@ interface CollectionNamesByFragmentName {
   CommentsForAutocomplete: "Comments"
   CommentsForAutocompleteWithParents: "Comments"
   CommentsList: "Comments"
+  CommentsListBase: "Comments"
+  CommentsListWithFeedExcerpt: "Comments"
   CommentsListWithParentMetadata: "Comments"
   CommentsListWithTopLevelComment: "Comments"
   CommentsMarkdownFragment: "Comments"
@@ -488,6 +493,7 @@ interface CollectionNamesByFragmentName {
   TeamInboxConversation: "Conversations"
   TypoSuggestionsDefaultFragment: "TypoSuggestions"
   UltraFeedComment: "Comments"
+  UltraFeedCommentContents: "Revisions"
   UltraFeedPost: "Posts"
   UltraFeedPostFragment: "Posts"
   UnclaimedReportsList: "Reports"

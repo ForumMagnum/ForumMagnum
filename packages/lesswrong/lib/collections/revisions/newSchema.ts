@@ -2,7 +2,7 @@ import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD, DEFAULT_LEGACY_DATA_FIELD, 
 import { accessFilterSingle, generateIdResolverSingle } from "../../utils/schemaUtils";
 import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField } from "@/lib/make_voteable";
 import { parseDocumentFromString } from "@/lib/domParser";
-import { highlightFromHTML, truncate } from "@/lib/editor/ellipsize";
+import { feedExcerptFromHTML, highlightFromHTML, truncate } from "@/lib/editor/ellipsize";
 import { extractTableOfContents } from "@/lib/tableOfContents";
 import { dataToMarkdown } from "@/server/editor/conversionUtils";
 import { htmlStartingAtHash } from "@/server/extractHighlights";
@@ -320,6 +320,13 @@ const schema = {
       outputType: "String!",
       canRead: ["guests"],
       resolver: ({ html }) => highlightFromHTML(html),
+    },
+  },
+  htmlFeedExcerpt: {
+    graphql: {
+      outputType: "String!",
+      canRead: ["guests"],
+      resolver: ({ html, wordCount }) => feedExcerptFromHTML(html, wordCount),
     },
   },
   htmlHighlightStartingAtHash: {

@@ -18,7 +18,7 @@ const styles = defineStyles('CommentsMenu', (theme: ThemeType) => ({
 }))
 
 interface CommentsMenuComponentProps {
-  comment: CommentsList;
+  comment: CommentsListBase;
   post?: PostsMinimumInfo;
   tag?: TagBasicInfo | null;
   showEdit: () => void;
@@ -29,7 +29,7 @@ interface CommentsMenuComponentProps {
 
 const CommentsMenu = ({className, comment, post, tag, showEdit, onSeeLess, isSeeLessMode, icon, ActionsComponent, commentMetaInfo}: {
   className?: string,
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsMinimumInfo,
   tag?: TagBasicInfo,
   showEdit: () => void,

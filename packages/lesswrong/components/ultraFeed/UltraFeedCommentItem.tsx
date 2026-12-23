@@ -24,7 +24,23 @@ import LWTooltip from "../common/LWTooltip";
 import LWHelpIcon from "../common/LWHelpIcon";
 import ReviewVotingWidget from "../review/ReviewVotingWidget";
 import { breakpoints } from "@/lib/breakpoints";
+import { useQuery } from "@/lib/crud/useQuery";
+import { gql } from "@/lib/generated/gql-codegen";
+import { feedExcerptIsTruncated, feedExcerptShowableWords } from "@/lib/editor/ellipsize";
 
+const FullCommentQuery = gql(`
+  query UltraFeedFullComment($documentId: String!) {
+    comment(selector: { _id: $documentId }) {
+      result {
+        _id
+        contents {
+          _id
+          html
+        }
+      }
+    }
+  }
+`);
 
 const commentHeaderPaddingDesktop = 12;
 
@@ -297,7 +313,7 @@ export interface UltraFeedCommentItemProps {
   currentBranch?: 'new' | 'original';
   onBranchToggle?: () => void;
   cannotReplyReason?: string | null;
-  onEditSuccess: (editedComment: CommentsList) => void;
+  onEditSuccess: (editedComment: CommentsListWithFeedExcerpt) => void;
   threadIndex?: number;
   commentIndex?: number;
 }
@@ -362,7 +378,7 @@ export const UltraFeedCommentItem = ({
     setShowEditState(false);
   }, []);
 
-  const editSuccessCallback = useCallback((editedComment: CommentsList) => {
+  const editSuccessCallback = useCallback((editedComment: CommentsListWithFeedExcerpt) => {
     setShowEditState(false);
     onEditSuccess(editedComment);
   }, [onEditSuccess]);
@@ -455,6 +471,14 @@ export const UltraFeedCommentItem = ({
     initialWordCount = truncationParams.initialWordCount;
   }
 
+  const wordCount = comment.contents?.wordCount ?? 0;
+  const mayShowMoreThanExcerpt = Math.max(initialWordCount, truncationParams.maxWordCount) > feedExcerptShowableWords;
+  const { data: fullCommentData } = useQuery(FullCommentQuery, {
+    variables: { documentId: comment._id },
+    skip: !mayShowMoreThanExcerpt || !feedExcerptIsTruncated(wordCount),
+  });
+  const html = fullCommentData?.comment?.result?.contents?.html ?? comment.contents?.htmlFeedExcerpt ?? "";
+
   const continueReadingUrl = commentGetPageUrlFromIds({
     postId: comment.post?._id,
     postSlug: comment.post?.slug,
@@ -519,10 +543,10 @@ export const UltraFeedCommentItem = ({
                 />
               ) : (
                 <FeedContentBody
-                  html={comment.contents?.html ?? ""}
+                  html={html}
                   initialWordCount={initialWordCount}
                   maxWordCount={truncationParams.maxWordCount}
-                  wordCount={comment.contents?.wordCount ?? 0}
+                  wordCount={wordCount}
                   continueReadingUrl={continueReadingUrl}
                   nofollow={(comment.user?.karma ?? 0) < nofollowKarmaThreshold.get(forumType)}
                   clampOverride={displaySettings.lineClampNumberOfLines}

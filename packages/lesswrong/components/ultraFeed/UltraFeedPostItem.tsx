@@ -523,7 +523,7 @@ const UltraFeedPostItem = ({
     setIsReplying(false);
   }, []);
 
-  const handleCommentEdit = useCallback((editedComment: CommentsList) => {
+  const handleCommentEdit = useCallback((editedComment: CommentsListWithFeedExcerpt) => {
     if (newComment && editedComment._id === newComment._id) {
       setNewComment({
         ...editedComment,

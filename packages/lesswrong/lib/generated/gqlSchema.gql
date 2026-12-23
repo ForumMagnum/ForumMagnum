@@ -7046,6 +7046,7 @@ type Revision {
   ckEditorMarkup: String
   wordCount: Float!
   htmlHighlight: String!
+  htmlFeedExcerpt: String!
   htmlHighlightStartingAtHash(hash: String): String!
   plaintextDescription: String!
   plaintextMainText(maxLength: Int): String!

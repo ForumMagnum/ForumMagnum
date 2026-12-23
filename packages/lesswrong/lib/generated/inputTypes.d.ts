@@ -6496,6 +6496,7 @@ interface Revision {
   ckEditorMarkup: string | null;
   wordCount: number;
   htmlHighlight: string;
+  htmlFeedExcerpt: string;
   htmlHighlightStartingAtHash: string;
   plaintextDescription: string;
   plaintextMainText: string;

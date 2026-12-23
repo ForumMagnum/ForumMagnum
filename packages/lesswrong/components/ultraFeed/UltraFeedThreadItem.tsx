@@ -318,7 +318,7 @@ const UltraFeedThreadItem = ({thread, index, settings = DEFAULT_SETTINGS, startR
     }));
   };
 
-  const handleNewReplyEdit = useCallback((editedComment: CommentsList) => {
+  const handleNewReplyEdit = useCallback((editedComment: CommentsListWithFeedExcerpt) => {
     const parentId = Object.entries(newReplies).find(
       ([_, reply]) => reply._id === editedComment._id
     )?.[0];

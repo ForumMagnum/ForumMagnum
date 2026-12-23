@@ -9936,6 +9936,7 @@ type Revision = {
   googleDocMetadata?: Maybe<Scalars['JSON']['output']>;
   hasFootnotes?: Maybe<Scalars['Boolean']['output']>;
   html?: Maybe<Scalars['String']['output']>;
+  htmlFeedExcerpt: Scalars['String']['output'];
   htmlHighlight: Scalars['String']['output'];
   htmlHighlightStartingAtHash: Scalars['String']['output'];
   legacyData?: Maybe<Scalars['JSON']['output']>;
@@ -14346,7 +14347,7 @@ type CommentByIdQuery = CommentByIdQuery_Query;
 
 type updateCommentCommentFormMutation_updateComment_CommentOutput_data_Comment = (
   { __typename?: 'Comment' }
-  & CommentsList
+  & CommentsListWithFeedExcerpt
 );
 
 type updateCommentCommentFormMutation_updateComment_CommentOutput = { __typename?: 'CommentOutput', data: updateCommentCommentFormMutation_updateComment_CommentOutput_data_Comment | null };
@@ -14364,7 +14365,7 @@ type updateCommentCommentFormMutation = updateCommentCommentFormMutation_Mutatio
 
 type createCommentCommentFormMutation_createComment_CommentOutput_data_Comment = (
   { __typename?: 'Comment' }
-  & CommentsList
+  & CommentsListWithFeedExcerpt
 );
 
 type createCommentCommentFormMutation_createComment_CommentOutput = { __typename?: 'CommentOutput', data: createCommentCommentFormMutation_createComment_CommentOutput_data_Comment | null };
@@ -24085,6 +24086,22 @@ type multiUserUserPageTitleQueryQueryVariables = Exact<{
 
 type multiUserUserPageTitleQueryQuery = multiUserUserPageTitleQueryQuery_Query;
 
+type UltraFeedFullCommentQuery_comment_SingleCommentOutput_result_Comment_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
+
+type UltraFeedFullCommentQuery_comment_SingleCommentOutput_result_Comment = { __typename?: 'Comment', _id: string, contents: UltraFeedFullCommentQuery_comment_SingleCommentOutput_result_Comment_contents_Revision | null };
+
+type UltraFeedFullCommentQuery_comment_SingleCommentOutput = { __typename?: 'SingleCommentOutput', result: UltraFeedFullCommentQuery_comment_SingleCommentOutput_result_Comment | null };
+
+type UltraFeedFullCommentQuery_Query = { __typename?: 'Query', comment: UltraFeedFullCommentQuery_comment_SingleCommentOutput | null };
+
+
+type UltraFeedFullCommentQueryVariables = Exact<{
+  documentId: Scalars['String']['input'];
+}>;
+
+
+type UltraFeedFullCommentQuery = UltraFeedFullCommentQuery_Query;
+
 type SingleCommentForFeedbackQuery_comment_SingleCommentOutput_result_Comment = (
   { __typename?: 'Comment' }
   & UltraFeedComment
@@ -25129,26 +25146,31 @@ type CollectionsEditFragment = (
   & CollectionsPageFragment
 );
 
-type CommentsList_Comment_tag_Tag = { __typename?: 'Tag', _id: string, slug: string };
+type CommentsListBase_Comment_tag_Tag = { __typename?: 'Tag', _id: string, slug: string };
 
-type CommentsList_Comment_relevantTags_Tag = (
+type CommentsListBase_Comment_relevantTags_Tag = (
   { __typename?: 'Tag' }
   & TagBasicInfo
 );
 
+type CommentsListBase_Comment_user_User = (
+  { __typename?: 'User' }
+  & UsersMinimumInfo
+);
+
+type CommentsListBase_Comment_promotedByUser_User = (
+  { __typename?: 'User' }
+  & UsersMinimumInfo
+);
+
+type CommentsListBase = { __typename?: 'Comment', _id: string, postId: string | null, tagId: string | null, relevantTagIds: Array<string>, tagCommentType: TagCommentType, parentCommentId: string | null, topLevelCommentId: string | null, descendentCount: number, title: string | null, postedAt: string, lastEditedAt: string | null, repliesBlockedUntil: string | null, userId: string, draft: boolean, deleted: boolean, deletedPublic: boolean, deletedByUserId: string | null, deletedReason: string | null, hideAuthor: boolean, authorIsUnreviewed: boolean, llmRunId: string | null, currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, baseScore: number | null, extendedScore: any | null, score: number, voteCount: number, af: boolean, afDate: string | null, moveToAlignmentUserId: string | null, afBaseScore: number | null, afExtendedScore: any | null, suggestForAlignmentUserIds: Array<string>, reviewForAlignmentUserId: string | null, needsReview: boolean | null, answer: boolean, parentAnswerId: string | null, retracted: boolean, postVersion: string | null, reviewedByUserId: string | null, shortform: boolean | null, shortformFrontpage: boolean, lastSubthreadActivity: string | null, moderatorHat: boolean, hideModeratorHat: boolean | null, nominatedForReview: string | null, reviewingForReview: string | null, promoted: boolean | null, directChildrenCount: number, votingSystem: string, isPinnedOnProfile: boolean, debateResponse: boolean | null, rejected: boolean, rejectedReason: string | null, originalDialogueId: string | null, tag: CommentsListBase_Comment_tag_Tag | null, relevantTags: Array<CommentsListBase_Comment_relevantTags_Tag>, user: CommentsListBase_Comment_user_User | null, promotedByUser: CommentsListBase_Comment_promotedByUser_User | null };
+
 type CommentsList_Comment_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null, plaintextMainText: string, wordCount: number };
 
-type CommentsList_Comment_user_User = (
-  { __typename?: 'User' }
-  & UsersMinimumInfo
+type CommentsList = (
+  { __typename?: 'Comment', contents: CommentsList_Comment_contents_Revision | null }
+  & CommentsListBase
 );
-
-type CommentsList_Comment_promotedByUser_User = (
-  { __typename?: 'User' }
-  & UsersMinimumInfo
-);
-
-type CommentsList = { __typename?: 'Comment', _id: string, postId: string | null, tagId: string | null, relevantTagIds: Array<string>, tagCommentType: TagCommentType, parentCommentId: string | null, topLevelCommentId: string | null, descendentCount: number, title: string | null, postedAt: string, lastEditedAt: string | null, repliesBlockedUntil: string | null, userId: string, draft: boolean, deleted: boolean, deletedPublic: boolean, deletedByUserId: string | null, deletedReason: string | null, hideAuthor: boolean, authorIsUnreviewed: boolean, llmRunId: string | null, currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, baseScore: number | null, extendedScore: any | null, score: number, voteCount: number, af: boolean, afDate: string | null, moveToAlignmentUserId: string | null, afBaseScore: number | null, afExtendedScore: any | null, suggestForAlignmentUserIds: Array<string>, reviewForAlignmentUserId: string | null, needsReview: boolean | null, answer: boolean, parentAnswerId: string | null, retracted: boolean, postVersion: string | null, reviewedByUserId: string | null, shortform: boolean | null, shortformFrontpage: boolean, lastSubthreadActivity: string | null, moderatorHat: boolean, hideModeratorHat: boolean | null, nominatedForReview: string | null, reviewingForReview: string | null, promoted: boolean | null, directChildrenCount: number, votingSystem: string, isPinnedOnProfile: boolean, debateResponse: boolean | null, rejected: boolean, rejectedReason: string | null, originalDialogueId: string | null, tag: CommentsList_Comment_tag_Tag | null, relevantTags: Array<CommentsList_Comment_relevantTags_Tag>, contents: CommentsList_Comment_contents_Revision | null, user: CommentsList_Comment_user_User | null, promotedByUser: CommentsList_Comment_promotedByUser_User | null };
 
 type CommentsListWithTopLevelComment_Comment_topLevelComment_Comment = (
   { __typename?: 'Comment' }
@@ -25160,14 +25182,31 @@ type CommentsListWithTopLevelComment = (
   & CommentsList
 );
 
+type UltraFeedCommentContents = { __typename?: 'Revision', _id: string, htmlFeedExcerpt: string, plaintextMainText: string, wordCount: number };
+
+type CommentsListWithFeedExcerpt_Comment_contents_Revision = (
+  { __typename?: 'Revision' }
+  & UltraFeedCommentContents
+);
+
+type CommentsListWithFeedExcerpt = (
+  { __typename?: 'Comment', contents: CommentsListWithFeedExcerpt_Comment_contents_Revision | null }
+  & CommentsList
+);
+
+type UltraFeedComment_Comment_contents_Revision = (
+  { __typename?: 'Revision' }
+  & UltraFeedCommentContents
+);
+
 type UltraFeedComment_Comment_post_Post = (
   { __typename?: 'Post' }
   & UltraFeedPost
 );
 
 type UltraFeedComment = (
-  { __typename?: 'Comment', post: UltraFeedComment_Comment_post_Post | null }
-  & CommentsList
+  { __typename?: 'Comment', contents: UltraFeedComment_Comment_contents_Revision | null, post: UltraFeedComment_Comment_post_Post | null }
+  & CommentsListBase
 );
 
 type ShortformComments_Comment_post_Post = (

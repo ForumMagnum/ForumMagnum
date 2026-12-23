@@ -42,7 +42,7 @@ const styles = defineStyles("MoveToAlignmentCommentDropdownItem", (theme: ThemeT
 }));
 
 const MoveToAlignmentCommentDropdownItem = ({comment, post}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsBase,
 }) => {
   const classes = useStyles(styles);

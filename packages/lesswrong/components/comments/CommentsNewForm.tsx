@@ -90,7 +90,7 @@ const styles = defineStyles('CommentsNewForm', (theme: ThemeType) => ({
 }));
 
 export type CommentSuccessCallback = ((
-  comment: CommentsList,
+  comment: CommentsListWithFeedExcerpt,
 ) => void | Promise<void>) | (() => Promise<unknown>);
 
 export type CommentCancelCallback = (...args: unknown[]) => void | Promise<void>;
@@ -112,7 +112,7 @@ export type CommentsNewFormProps = {
   post?: PostsMinimumInfo & PermissionsPostMinimumInfo & { question?: boolean },
   tag?: TagBasicInfo,
   tagCommentType?: TagCommentType,
-  parentComment?: CommentsList,
+  parentComment?: CommentsListBase,
   successCallback?: CommentSuccessCallback,
   cancelCallback?: CommentCancelCallback,
   interactionType: CommentInteractionType,
@@ -203,7 +203,7 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   const afNonMemberSuccessHandling = useAfNonMemberSuccessHandling();
 
   const { pathname } = useLocation();
-  const wrappedSuccessCallback = (comment: CommentsList) => {
+  const wrappedSuccessCallback = (comment: CommentsListWithFeedExcerpt) => {
     afNonMemberSuccessHandling(comment);
     if (comment.deleted && comment.deletedReason) {
       flash(comment.deletedReason);

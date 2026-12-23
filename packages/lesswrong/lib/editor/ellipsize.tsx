@@ -112,6 +112,24 @@ export const truncateWithGrace = (html: string, maxLengthWords: number, graceWor
   };
 }
 
+/**
+ * The most words of a comment that the feed can show using only its excerpt.
+ * This is the feed's default limit. The excerpt itself is slightly longer, so
+ * that truncating it to this limit still leaves something out.
+ */
+export const feedExcerptShowableWords = 500;
+const feedExcerptMaxWords = feedExcerptShowableWords + 20;
+const feedExcerptGraceWords = 20;
+
+export const feedExcerptIsTruncated = (wordCount: number): boolean => {
+  return calculateTruncationStatus(wordCount, feedExcerptMaxWords, feedExcerptGraceWords).willTruncate;
+}
+
+export const feedExcerptFromHTML = (html: string | null, wordCount: number): string => {
+  if (!html) return "";
+  return truncateWithGrace(html, feedExcerptMaxWords, feedExcerptGraceWords, wordCount).truncatedHtml;
+}
+
 export function getTruncationCharCount (comment: CommentsList, postPage?: boolean) {
   const commentIsByGPT2 = !!(comment && comment.user && comment.user.displayName === "GPT2")
   if (commentIsByGPT2) return GTP2_TRUNCATION_CHAR_COUNT

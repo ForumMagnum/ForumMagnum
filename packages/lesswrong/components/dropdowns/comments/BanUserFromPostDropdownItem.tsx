@@ -18,7 +18,7 @@ const PostsPageUpdateMutation = gql(`
 `);
 
 const BanUserFromPostDropdownItem = ({comment, post}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsDetails,
 }) => {
   const currentUser = useCurrentUser();
