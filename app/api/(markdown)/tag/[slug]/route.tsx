@@ -1,5 +1,5 @@
 import { maxAllowedApiSkip } from "@/lib/instanceSettings";
-import { parsePageParam } from "@/server/markdownApi/apiUtil";
+import { createMarkdownResponse, parsePageParam } from "@/server/markdownApi/apiUtil";
 import { gql } from "@/lib/generated/gql-codegen";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { markdownClasses, markdownResponse, renderReactToMarkdown } from "@/server/markdownApi/markdownResponse";
@@ -67,10 +67,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
       </div>,
       resolverContext.forumType
     );
-    return new Response(markdown, {
-      status: 404,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    });
+    return createMarkdownResponse(markdown, 404);
   }
 
   const limit = getPostsListLimit(req);

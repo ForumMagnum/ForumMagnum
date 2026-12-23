@@ -13,14 +13,24 @@ export function parsePageParam(value: string | null): number {
 }
 
 /**
+ * ChatGPT's browsing tool can follow links in a text/markdown page, but not in
+ * a text/plain one, which is the default for a Response with a string body.
+ */
+export function createMarkdownResponse(markdown: string, status = 200): Response {
+  return new Response(markdown, {
+    status,
+    headers: { "content-type": "text/markdown; charset=utf-8" },
+  });
+}
+
+/**
  * What a markdown response is for.
  *  - "agent": an AI agent reading the markdown API (the default). Onsite links
  *    point at the markdown API, and the output includes markdown API
  *    navigation and details like the voting system.
  *  - "forCopying": a user who will paste it elsewhere (eg the "Copy Markdown"
  *    menu item, which requests it with `?webLinks=1`). Onsite links point at
- *    the regular HTML pages and are absolute, and the agent-oriented content
- *    is omitted.
+ *    the regular HTML pages, and the agent-oriented content is omitted.
  */
 export type MarkdownPurpose = "agent" | "forCopying";
 

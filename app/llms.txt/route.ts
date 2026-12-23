@@ -1,5 +1,6 @@
 import { getForumTypeForRequest } from "@/server/utils/requestUtil";
 import { forumTitleSetting, taglineSetting } from "@/lib/instanceSettings";
+import { createMarkdownResponse } from "@/server/markdownApi/apiUtil";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import type { NextRequest } from "next/server";
 
@@ -51,5 +52,5 @@ export function GET(req: NextRequest) {
     tagline: taglineSetting.get(forumType),
     urlPrefix: getSiteUrlFromReq(req),
   });
-  return new Response(markdown);
+  return createMarkdownResponse(markdown);
 }
