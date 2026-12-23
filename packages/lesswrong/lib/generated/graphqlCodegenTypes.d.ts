@@ -24400,13 +24400,8 @@ type UserContentFeedPostsQueryVariables = Exact<{
 
 type UserContentFeedPostsQuery = UserContentFeedPostsQuery_Query;
 
-type UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_topLevelComment_Comment = (
-  { __typename?: 'Comment' }
-  & CommentsListWithTopLevelComment
-);
-
 type UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment', topLevelComment: UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_topLevelComment_Comment | null }
+  { __typename?: 'Comment' }
   & UltraFeedComment
 );
 
@@ -24441,6 +24436,25 @@ type UserContentFeedWikiEditsQueryVariables = Exact<{
 
 
 type UserContentFeedWikiEditsQuery = UserContentFeedWikiEditsQuery_Query;
+
+type UserContentFeedShortformQuery_comments_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & UltraFeedComment
+);
+
+type UserContentFeedShortformQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<UserContentFeedShortformQuery_comments_MultiCommentOutput_results_Comment> };
+
+type UserContentFeedShortformQuery_Query = { __typename?: 'Query', comments: UserContentFeedShortformQuery_comments_MultiCommentOutput | null };
+
+
+type UserContentFeedShortformQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type UserContentFeedShortformQuery = UserContentFeedShortformQuery_Query;
 
 type UserContentFeedThreadQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }

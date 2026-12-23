@@ -34,9 +34,6 @@ const USER_COMMENTS_QUERY = gql(`
     comments(selector: { profileComments: { userId: $userId, sortBy: $sortBy } }, limit: $limit, enableTotal: true) {
       results {
         ...UltraFeedComment
-        topLevelComment {
-          ...CommentsListWithTopLevelComment
-        }
       }
       totalCount
     }
@@ -54,11 +51,11 @@ const USER_WIKI_EDITS_QUERY = gql(`
   }
 `);
 
-const COMMENTS_LIST_MULTI_QUERY = gql(`
-  query multiCommentuseCommentQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
+const USER_SHORTFORM_QUERY = gql(`
+  query UserContentFeedShortform($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
     comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
       results {
-        ...CommentsList
+        ...UltraFeedComment
       }
       totalCount
     }
@@ -437,7 +434,7 @@ function TopFeed({ userId, filter, feedSettings, removeSideMargins, initialLimit
     loading: shortformCommentsLoading,
     loadMoreProps: shortformCommentsLoadMoreProps
   } = useQueryWithLoadMore(
-    COMMENTS_LIST_MULTI_QUERY,
+    USER_SHORTFORM_QUERY,
     {
       variables: { selector: { topShortform: { userId } }, limit: initialLimit, enableTotal: true },
       skip: !userId || skipShortformComments,
@@ -464,10 +461,8 @@ function TopFeed({ userId, filter, feedSettings, removeSideMargins, initialLimit
     const items: FeedItem[] = [];
 
     const posts = skipPosts ? [] : (postsData?.posts?.results ?? []);
-    const profileComments = (skipProfileComments ? [] : (profileCommentsData?.comments?.results ?? [])) as CommentItem[];
-    const shortformComments = skipShortformComments
-      ? []
-      : (shortformCommentsData?.comments?.results ?? []).map((comment) => ({ ...comment, post: null })) as CommentItem[];
+    const profileComments = skipProfileComments ? [] : (profileCommentsData?.comments?.results ?? []);
+    const shortformComments = skipShortformComments ? [] : (shortformCommentsData?.comments?.results ?? []);
     const shortformCommentIds = new Set(shortformComments.map((comment) => comment._id));
     const wikiEdits = skipWikiEdits ? [] : (wikiEditsData?.revisions?.results ?? []);
     const comments: CommentItem[] = (() => {
