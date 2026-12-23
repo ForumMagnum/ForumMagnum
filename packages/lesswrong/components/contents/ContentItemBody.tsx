@@ -38,7 +38,7 @@ import type { LeafPart } from './justifiedText/paragraphLayout';
 
 const ContentCodeBlockWithMenu = dynamic(() => import('./ContentCodeBlockWithMenu'));
 
-type PassedThroughContentItemBodyProps = Pick<ContentItemBodyProps, "description"|"nofollow"|"contentStyleType"|"replacedSubstrings"|"idInsertions"> & {
+type PassedThroughContentItemBodyProps = Pick<ContentItemBodyProps, "description"|"nofollow"|"lazyLoadImages"|"contentStyleType"|"replacedSubstrings"|"idInsertions"> & {
   themeName: UserThemeSetting,
   bodyRef: React.RefObject<HTMLDivElement|null>,
   justifiedText: JustifiedTextProps|null,
@@ -406,7 +406,7 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
   }, [html]);
 
   const passedThroughProps: PassedThroughContentItemBodyProps = {
-    ...pick(props, ["description", "nofollow", "contentStyleType", "replacedSubstrings", "idInsertions"]),
+    ...pick(props, ["description", "nofollow", "lazyLoadImages", "contentStyleType", "replacedSubstrings", "idInsertions"]),
     themeName: abstractThemeOptions.name,
     bodyRef,
     justifiedText: justifiedBlocks && { ...justifiedBlocks, classes: justifiedTextClasses, layouts: justifiedLayouts },
@@ -713,6 +713,9 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
           {lineBreakFill !== undefined && renderLineFill(lineBreakFill)}
           <br {...attribs} {...{[justifiedLineBreakAttribute]: lineBreakIndex}}/>
         </>
+      } else if (TagName === 'img' && passedThroughProps.lazyLoadImages) {
+        // React sets attributes in order, and `loading` has no effect after `src`
+        return <img loading="lazy" {...attribs}/>
       } else {
         return <TagName {...attribs}/>
       }
