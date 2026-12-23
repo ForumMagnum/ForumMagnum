@@ -17,7 +17,3 @@ declare module "html-lexer" {
   const HtmlLexer: AnyBecauseTodo
   export default HtmlLexer
 }
-
-declare module "@extractus/article-extractor" {
-  export const extract: AnyBecauseTodo
-}
