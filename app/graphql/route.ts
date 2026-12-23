@@ -196,20 +196,24 @@ async function sharedHandler(request: NextRequest) {
 }
 
 /**
- * Apollo answers any GET request that accepts HTML with its landing page, even
- * if there's a query in the URL.
+ * Apollo answers GET requests that prefer HTML with its landing page, even if
+ * there's a query in the URL. We run the query instead, but logged out: a link
+ * on another site sends our login cookie, so running it as the user would allow
+ * CSRF and timing attacks.
  */
-function preferJsonIfQuery(request: NextRequest): NextRequest {
-  if (!request.nextUrl.searchParams.has("query")) {
+function runQueryInsteadOfLandingPage(request: NextRequest): NextRequest {
+  const acceptsHtml = request.headers.get("accept")?.toLowerCase().includes("text/html");
+  if (!acceptsHtml || !request.nextUrl.searchParams.has("query")) {
     return request;
   }
   const headers = new Headers(request.headers);
   headers.set("accept", "application/json");
+  headers.delete("cookie");
   return new NextRequest(request.url, { headers });
 }
 
 export function GET(request: NextRequest) {
-  return withIsolationScope(() => sharedHandler(preferJsonIfQuery(request)));
+  return withIsolationScope(() => sharedHandler(runQueryInsteadOfLandingPage(request)));
 }
 
 export async function POST(request: NextRequest) {
