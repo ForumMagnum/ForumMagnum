@@ -269,7 +269,7 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     '& .ck.ck-content.ck-editor__editable': {
       ...descriptionStyles(theme) 
     },
-    '& .EditorFormComponent-ckEditorStyles .ck.ck-content': {
+    '& .CKEditor-ckWrapper .ck.ck-content': {
       marginLeft: 0,
     },
     '& .ck.ck-editor__editable_inline': {
