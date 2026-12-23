@@ -26535,7 +26535,7 @@ type TagRelMinimumFragment = (
 
 type WithVoteTagRel = { __typename: 'TagRel', _id: string, score: number, baseScore: number, extendedScore: any | null, afBaseScore: number | null, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
 
-type TagBasicInfo = { __typename?: 'Tag', _id: string, userId: string | null, name: string, shortName: string | null, slug: string, core: boolean, postCount: number, adminOnly: boolean, canEditUserIds: Array<string> | null, suggestedAsFilter: boolean, needsReview: boolean, descriptionTruncationCount: number, createdAt: string, wikiOnly: boolean, deleted: boolean, isSubforum: boolean, noindex: boolean, isArbitalImport: boolean | null, isPlaceholderPage: boolean, baseScore: number, extendedScore: any | null, score: number, afBaseScore: number | null, afExtendedScore: any | null, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
+type TagBasicInfo = { __typename?: 'Tag', _id: string, userId: string | null, name: string, shortName: string | null, slug: string, core: boolean, postCount: number, adminOnly: boolean, canEditUserIds: Array<string> | null, suggestedAsFilter: boolean, needsReview: boolean, descriptionTruncationCount: number, createdAt: string, wikiOnly: boolean, deleted: boolean, isSubforum: boolean, noindex: boolean, isArbitalImport: boolean | null, isPlaceholderPage: boolean, baseScore: number, score: number, afBaseScore: number | null, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
 
 type TagDetailsFragment_Tag_subforumModerators_User = (
   { __typename?: 'User' }
@@ -26550,7 +26550,7 @@ type TagDetailsFragment_Tag_sequence_Sequence = (
 );
 
 type TagDetailsFragment = (
-  { __typename?: 'Tag', subtitle: string | null, oldSlugs: Array<string>, isRead: boolean | null, defaultOrder: number, reviewedByUserId: string | null, wikiGrade: number, subforumModeratorIds: Array<string>, bannerImageId: string | null, squareImageId: string | null, lesswrongWikiImportSlug: string | null, lesswrongWikiImportRevision: string | null, subforumModerators: Array<TagDetailsFragment_Tag_subforumModerators_User>, moderationGuidelines: TagDetailsFragment_Tag_moderationGuidelines_Revision | null, sequence: TagDetailsFragment_Tag_sequence_Sequence | null }
+  { __typename?: 'Tag', extendedScore: any | null, afExtendedScore: any | null, subtitle: string | null, oldSlugs: Array<string>, isRead: boolean | null, defaultOrder: number, reviewedByUserId: string | null, wikiGrade: number, subforumModeratorIds: Array<string>, bannerImageId: string | null, squareImageId: string | null, lesswrongWikiImportSlug: string | null, lesswrongWikiImportRevision: string | null, subforumModerators: Array<TagDetailsFragment_Tag_subforumModerators_User>, moderationGuidelines: TagDetailsFragment_Tag_moderationGuidelines_Revision | null, sequence: TagDetailsFragment_Tag_sequence_Sequence | null }
   & TagBasicInfo
 );
 
@@ -26855,7 +26855,7 @@ type TagPageWithArbitalContentAndLensRevisionFragment = (
 );
 
 type WithVoteTag = (
-  { __typename?: 'Tag' }
+  { __typename?: 'Tag', extendedScore: any | null, afExtendedScore: any | null }
   & TagBasicInfo
 );
 
