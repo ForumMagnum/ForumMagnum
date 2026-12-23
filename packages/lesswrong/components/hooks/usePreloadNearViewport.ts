@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 
 const TRIGGER_ZONE_MARGIN = "25%";
 const LOOKAHEAD_ZONE_MARGIN = "150%";
-const SMALLEST_VISIBLE_FRACTION = 0.0001;
 
 interface PreloadObservers {
   lookaheadZone: IntersectionObserver,
@@ -15,21 +14,7 @@ const elementsInLookaheadZone = new Set<Element>();
 let preloadObservers: PreloadObservers|null = null;
 
 function createZoneObserver(callback: IntersectionObserverCallback, verticalMargin: string) {
-  return new IntersectionObserver(callback, {
-    rootMargin: `${verticalMargin} 0px`,
-    threshold: [0, SMALLEST_VISIBLE_FRACTION],
-  });
-}
-
-/**
- * `isIntersecting` is also true for an element that only touches the edge of
- * what's visible, like the contents of a container that's collapsed to zero
- * height. In that case the ratio is 0, and the observer reports the element
- * again when the container is expanded, because of the second threshold.
- * (Elements that don't have an area have a ratio of 1 if they're intersecting.)
- */
-function isInZone(entry: IntersectionObserverEntry): boolean {
-  return entry.intersectionRatio > 0;
+  return new IntersectionObserver(callback, { rootMargin: `${verticalMargin} 0px` });
 }
 
 /**
@@ -69,9 +54,8 @@ function preload(element: Element) {
  * callback.
  */
 function onLookaheadZoneChange(entries: IntersectionObserverEntry[]) {
-  for (const entry of entries) {
-    const { target } = entry;
-    if (isInZone(entry) && preloadCallbacks.has(target)) {
+  for (const { target, isIntersecting } of entries) {
+    if (isIntersecting && preloadCallbacks.has(target)) {
       elementsInLookaheadZone.add(target);
     } else {
       elementsInLookaheadZone.delete(target);
@@ -88,12 +72,11 @@ function onLookaheadZoneChange(entries: IntersectionObserverEntry[]) {
 function onTriggerZoneChange(entries: IntersectionObserverEntry[]) {
   const scrollPosition = window.scrollY;
   let arrivedByScrolling = false;
-  for (const entry of entries) {
-    const { target } = entry;
+  for (const { target, isIntersecting } of entries) {
     if (!preloadCallbacks.has(target)) {
       continue;
     }
-    if (isInZone(entry)) {
+    if (isIntersecting) {
       const scrollPositionWhenOutside = scrollPositionWhenSeenOutsideTriggerZone.get(target);
       arrivedByScrolling ||= scrollPositionWhenOutside !== undefined && scrollPositionWhenOutside !== scrollPosition;
       preload(target);

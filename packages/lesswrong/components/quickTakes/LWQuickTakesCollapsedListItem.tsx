@@ -4,6 +4,7 @@ import { useHover } from "../common/withHover";
 import { isMobile } from "../../lib/utils/isMobile";
 import { postGetPageUrl } from "../../lib/collections/posts/helpers";
 import classNames from "classnames";
+import { commentBodyStyles } from "../../themes/stylePiping";
 import ForumIcon from "../common/ForumIcon";
 import LWPopper from "../common/LWPopper";
 import CommentPool from "../comments/CommentPool/CommentPool";
@@ -52,12 +53,7 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
     cursor: "pointer",
   },
   body: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    marginTop: ".5em",
-    marginBottom: ".25em",
-    wordBreak: "break-word",
-    pointerEvents: "none",
+    ...commentBodyStyles(theme),
     color: theme.palette.text.bannerAdOverlay,
     position: "relative",
     overflow: "hidden",

@@ -10,7 +10,6 @@
 
 // This list was sourced from Github (MIT License)
 // https://github.com/github/gemoji/blob/master/db/emoji.json
-// Reduced to the fields that are used, since this gets loaded with the editor.
 
 export default [
   {emoji: '😀', aliases: ['grinning'], tags: ['smile', 'happy']},

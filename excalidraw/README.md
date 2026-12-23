@@ -57,7 +57,7 @@ produces (both gitignored):
 - `dist/`: an ESM bundle (with lazily-loaded chunks) of the editor, with
   everything but React bundled in; its CSS; type declarations; and
   `readerFontFaces.json`, which lists the fonts used to display diagrams
-  outside the editor (see `packages/lesswrong/lib/lexical/excalidrawFontFaces.ts`).
+  outside the editor (see `packages/lesswrong/components/contents/ExcalidrawFontFaces.tsx`).
 - `../public/excalidraw-assets/fonts/`: the font files, which are served from
   `/excalidraw-assets/fonts/`.
 

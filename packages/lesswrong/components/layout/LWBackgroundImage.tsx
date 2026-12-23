@@ -35,8 +35,9 @@ function useIsLessOnline2026Active(): { active: boolean; earlyBirdEndDate: Date 
   };
 }
 
-// These match the width of the `backgroundImage` class
-const backgroundImageResponsive = { widths: [1000, 1600], sizes: "min(57vw, 1000px)" };
+const backgroundImageWidth = '57vw';
+const backgroundImageMaxWidth = '1000px';
+const backgroundImageResponsive = { widths: [1000, 1600], sizes: `min(${backgroundImageWidth}, ${backgroundImageMaxWidth})` };
 
 const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
   root: {
@@ -46,8 +47,8 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
   },
   backgroundImage: {
     position: 'absolute',
-    width: '57vw',
-    maxWidth: '1000px',
+    width: backgroundImageWidth,
+    maxWidth: backgroundImageMaxWidth,
     top: '-70px',
     right: '-334px',
     '-webkit-mask-image': `radial-gradient(ellipse at center top, ${theme.palette.text.alwaysBlack} 55%, transparent 70%)`,

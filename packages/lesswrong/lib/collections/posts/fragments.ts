@@ -159,6 +159,14 @@ export const PostsWithVotes = gql(`
   }
 `)
 
+export const PostWithReactions = gql(`
+  fragment PostWithReactions on Post {
+    ...PostsWithVotes
+    extendedScore
+    afExtendedScore
+  }
+`)
+
 export const PostPodcastEpisode = gql(`
   fragment PostPodcastEpisode on Post {
     podcastEpisode {
@@ -197,8 +205,7 @@ export const PostsListWithVotes = gql(`
 export const UltraFeedPost = gql(`
   fragment UltraFeedPost on Post {
     ...PostsListWithVotes
-    extendedScore
-    afExtendedScore
+    ...PostWithReactions
   }
 `);
 
@@ -311,10 +318,7 @@ export const PostsList = gql(`
     ...PostsListBase
     deletedDraft
     contentsExcerpt {
-      _id
-      version
-      wordCount
-      htmlHighlight
+      ...RevisionExcerptHighlight
     }
     isBookmarked
     fmCrosspost {
@@ -715,11 +719,8 @@ export const UsersBannedFromPostsModerationLog = gql(`
 export const SunshinePostsList = gql(`
   fragment SunshinePostsList on Post {
     ...PostsListBase
+    ...PostWithReactions
 
-    extendedScore
-    afExtendedScore
-    currentUserVote
-    currentUserExtendedVote
     isBookmarked
     fmCrosspost {
       isCrosspost
@@ -844,7 +845,6 @@ export const SmallPostLink = gql(`
     isEvent
     groupId
     af
-    score
     baseScore
     afBaseScore
     voteCount

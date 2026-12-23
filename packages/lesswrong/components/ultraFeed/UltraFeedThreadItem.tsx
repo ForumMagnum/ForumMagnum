@@ -13,7 +13,7 @@ import { userGetDisplayName } from "@/lib/collections/users/helpers";
 
 // Only used as a fallback when post is not preloaded
 const UltraFeedThreadPostQuery = gql(`
-  query UltraFeedThreadItem($documentId: String) {
+  query UltraFeedThreadPost($documentId: String) {
     post(selector: { _id: $documentId }) {
       result {
         ...UltraFeedPost

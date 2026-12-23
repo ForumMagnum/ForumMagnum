@@ -90,6 +90,7 @@ interface FragmentTypes {
   PostPodcastEpisode: PostPodcastEpisode
   PostSequenceNavigation: PostSequenceNavigation
   PostWithDialogueMessage: PostWithDialogueMessage
+  PostWithReactions: PostWithReactions
   PostsAuthors: PostsAuthors
   PostsBase: PostsBase
   PostsBestOfList: PostsBestOfList
@@ -132,6 +133,7 @@ interface FragmentTypes {
   RevisionDisplay: RevisionDisplay
   RevisionEdit: RevisionEdit
   RevisionExcerptDisplay: RevisionExcerptDisplay
+  RevisionExcerptHighlight: RevisionExcerptHighlight
   RevisionHTML: RevisionHTML
   RevisionHistoryEntry: RevisionHistoryEntry
   RevisionHistorySummaryEdit: RevisionHistorySummaryEdit
@@ -280,14 +282,14 @@ interface FragmentTypesByCollection {
   PetrovDayActions: "PetrovDayActionInfo"
   PodcastEpisodes: "PodcastEpisodeCreateFragment"|"PodcastEpisodeFull"
   Podcasts: "PodcastSelect"
-  Posts: "AiDigestEmailPost"|"ChapterPostSlim"|"HighlightWithHash"|"MarkdownPostsList"|"PostNarrationRecording"|"PostPodcastEpisode"|"PostSequenceNavigation"|"PostWithDialogueMessage"|"PostsAuthors"|"PostsBase"|"PostsBestOfList"|"PostsDetails"|"PostsEdit"|"PostsEditMutationFragment"|"PostsEditQueryFragment"|"PostsExpandedHighlight"|"PostsForAutocomplete"|"PostsHTML"|"PostsList"|"PostsListBase"|"PostsListTag"|"PostsListTagWithVotes"|"PostsListWithVotes"|"PostsListWithVotesAndSequence"|"PostsMinimumInfo"|"PostsModerationGuidelines"|"PostsPage"|"PostsPlaintextDescription"|"PostsRSSFeed"|"PostsRecentDiscussion"|"PostsReviewVotingList"|"PostsRevision"|"PostsRevisionsList"|"PostsTopItemInfo"|"PostsWithNavigation"|"PostsWithNavigationAndRevision"|"PostsWithNavigationBase"|"PostsWithVotes"|"ProfileTopPost"|"ShortformRecentDiscussion"|"SidebarEvent"|"SmallPostLink"|"SuggestAlignmentPost"|"SunshineCurationPostsList"|"SunshineCurationPostsListItem"|"SunshinePostsList"|"UltraFeedPost"|"UserProfilePost"|"UsersBannedFromPostsModerationLog"|"WithVotePost"
+  Posts: "AiDigestEmailPost"|"ChapterPostSlim"|"HighlightWithHash"|"MarkdownPostsList"|"PostNarrationRecording"|"PostPodcastEpisode"|"PostSequenceNavigation"|"PostWithDialogueMessage"|"PostWithReactions"|"PostsAuthors"|"PostsBase"|"PostsBestOfList"|"PostsDetails"|"PostsEdit"|"PostsEditMutationFragment"|"PostsEditQueryFragment"|"PostsExpandedHighlight"|"PostsForAutocomplete"|"PostsHTML"|"PostsList"|"PostsListBase"|"PostsListTag"|"PostsListTagWithVotes"|"PostsListWithVotes"|"PostsListWithVotesAndSequence"|"PostsMinimumInfo"|"PostsModerationGuidelines"|"PostsPage"|"PostsPlaintextDescription"|"PostsRSSFeed"|"PostsRecentDiscussion"|"PostsReviewVotingList"|"PostsRevision"|"PostsRevisionsList"|"PostsTopItemInfo"|"PostsWithNavigation"|"PostsWithNavigationAndRevision"|"PostsWithNavigationBase"|"PostsWithVotes"|"ProfileTopPost"|"ShortformRecentDiscussion"|"SidebarEvent"|"SmallPostLink"|"SuggestAlignmentPost"|"SunshineCurationPostsList"|"SunshineCurationPostsListItem"|"SunshinePostsList"|"UltraFeedPost"|"UserProfilePost"|"UsersBannedFromPostsModerationLog"|"WithVotePost"
   RSSFeeds: "RSSFeedMinimumInfo"|"newRSSFeedFragment"
   RejectionAppeals: "RejectionAppealsModerationInfo"|"RejectionAppealsUserInfo"
   Reports: "UnclaimedReportsList"
   ReviewVotes: "reviewAdminDashboard"|"reviewVoteFragment"
   ReviewWinnerArts: "ReviewWinnerArtImages"
   ReviewWinners: "ReviewWinnerAll"|"ReviewWinnerAnnouncement"|"ReviewWinnerTopPostsPage"
-  RevisionExcerpts: "RevisionExcerptDisplay"
+  RevisionExcerpts: "RevisionExcerptDisplay"|"RevisionExcerptHighlight"
   Revisions: "RecentDiscussionRevisionTagFragment"|"RevisionDisplay"|"RevisionEdit"|"RevisionHTML"|"RevisionHistoryEntry"|"RevisionHistorySummaryEdit"|"RevisionMetadata"|"RevisionMetadataWithChangeMetrics"|"RevisionTagFragment"|"UltraFeedCommentContents"|"WithVoteRevision"
   Sequences: "SequenceContinueReadingFragment"|"SequenceSummaryFragment"|"SequencesEdit"|"SequencesPageFragment"|"SequencesPageTitleFragment"|"SequencesPageWithChaptersFragment"
   SplashArtCoordinates: "SplashArtCoordinates"|"SplashArtCoordinatesEdit"
@@ -386,6 +388,7 @@ interface CollectionNamesByFragmentName {
   PostPodcastEpisode: "Posts"
   PostSequenceNavigation: "Posts"
   PostWithDialogueMessage: "Posts"
+  PostWithReactions: "Posts"
   PostsAuthors: "Posts"
   PostsBase: "Posts"
   PostsBestOfList: "Posts"
@@ -428,6 +431,7 @@ interface CollectionNamesByFragmentName {
   RevisionDisplay: "Revisions"
   RevisionEdit: "Revisions"
   RevisionExcerptDisplay: never
+  RevisionExcerptHighlight: never
   RevisionHTML: "Revisions"
   RevisionHistoryEntry: "Revisions"
   RevisionHistorySummaryEdit: "Revisions"

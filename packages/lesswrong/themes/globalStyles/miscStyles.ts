@@ -126,8 +126,7 @@ export const miscStyles = (theme: ThemeType) => ({
      * Copyright (c) 2015-present Algolia, Inc.
      * https://github.com/algolia/instantsearch/blob/master/LICENSE
      */
-    // (Only the parts for the InstantSearch widgets that we use)
-    ".ais-Hits-list,.ais-Pagination-list": {
+    ".ais-Hits-list": {
       margin:0,
       padding:0,
       listStyle:"none",
@@ -146,10 +145,6 @@ export const miscStyles = (theme: ThemeType) => ({
     },
     ".ais-SearchBox-reset[disabled],.ais-SearchBox-submit[disabled]": {
       cursor:"default"
-    },
-    ".ais-Pagination-list": {
-      display:"flex",
-      alignItems:"center",
     },
     ".ais-SearchBox-input::-webkit-search-cancel-button,.ais-SearchBox-input::-webkit-search-decoration,.ais-SearchBox-input::-webkit-search-results-button,.ais-SearchBox-input::-webkit-search-results-decoration": {
       display:"none"

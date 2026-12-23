@@ -5,26 +5,16 @@ import { userHasSubscribeTabFeed } from '@/lib/betas';
 import { useCurrentUser } from '../common/withUser';
 import { commentBodyStyles } from '@/themes/stylePiping';
 import ContentStyles from "../common/ContentStyles";
-import TagSmallPostLink from "../tagging/TagSmallPostLink";
+import SmallPostRow from "../posts/SmallPostRow";
 import FollowUserButton from "./FollowUserButton";
 import UserMetaInfo from "./UserMetaInfo";
+import { useRecentPostsByUser } from "./useRecentPostsByUser";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { userGetProfileUrl } from '@/lib/collections/users/helpers';
 import { Link } from '@/lib/reactRouterWrapper';
-
-const PostsListMultiQuery = gql(`
-  query multiPostLWUserTooltipContentQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
-    posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
-      results {
-        ...SmallPostLink
-      }
-      totalCount
-    }
-  }
-`);
 
 const UserTooltipProfileQuery = gql(`
   query userTooltipProfileQuery($documentId: String) {
@@ -123,7 +113,7 @@ const styles = defineStyles('LWUserTooltipContent', (theme: ThemeType) => ({
     overflow: "hidden",
   },
   postPlaceholder: {
-    // Match TagSmallPostLink's line height and its 2px top/bottom margins.
+    // Match SmallPostRow's line height and its 2px top/bottom margins.
     height: `calc(${theme.typography.body2.lineHeight} + 4px)`,
     display: "flex",
     alignItems: "center",
@@ -182,21 +172,12 @@ export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
     return () => observer.disconnect();
   }, [htmlBio]);
 
-  const { data, loading } = useQuery(PostsListMultiQuery, {
-    variables: {
-      selector: { userPosts: { userId: user._id, sortedBy: "new" } },
-      limit: 3,
-      enableTotal: false,
-    },
-    notifyOnNetworkStatusChange: true,
-  });
-
-  const results = data?.posts?.results;
+  const { posts, loading } = useRecentPostsByUser({ userId: user._id, limit: 3 });
   // postCount only counts owned, approved, non-draft, non-rejected posts.
   // userPosts includes coauthors and has different visibility filters, so this
   // is an estimate, particularly for users with fewer than three visible posts.
   const placeholderPostCount = Math.min(3, Math.max(0, user.postCount));
-  const showPosts = results ? results.some(post => !!post) : loading && placeholderPostCount > 0;
+  const showPosts = posts ? posts.some(post => !!post) : loading && placeholderPostCount > 0;
 
   return (
     <div className={classes.root}>
@@ -227,13 +208,7 @@ export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
         </button>}
       </div>}
       {showPosts && <div className={classes.posts}>
-        {results ? results.map((post) => post &&
-          <TagSmallPostLink
-            key={post._id}
-            post={post}
-            hideAuthor
-            disableHoverPreview
-          />
+        {posts ? posts.map((post) => post && <SmallPostRow key={post._id} post={post} />
         ) : Array.from({length: placeholderPostCount}, (_, index) =>
           <div key={index} className={classes.postPlaceholder} aria-hidden="true" />
         )}
