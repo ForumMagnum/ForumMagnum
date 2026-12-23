@@ -41,7 +41,11 @@ const localPostQuery = gql(`
   query LocalPostQuery($documentId: String!) {
     post(selector: { _id: $documentId }) {
       result {
-        ...UltraFeedPostFragment
+        _id
+        contents {
+          _id
+          html
+        }
       }
     }
   }

@@ -3,7 +3,7 @@ import React, { useCallback, useState, useMemo, useEffect, useRef } from "react"
 import classNames from "classnames";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { nofollowKarmaThreshold } from '@/lib/instanceSettings';
-import { UltraFeedSettingsType, DEFAULT_SETTINGS, readCommentsInitialWords } from "./ultraFeedSettingsTypes";
+import { UltraFeedSettingsType, DEFAULT_SETTINGS, feedCommentExcerptWords, readCommentsInitialWords } from "./ultraFeedSettingsTypes";
 import { useUltraFeedObserver } from "./UltraFeedObserver";
 import { AnalyticsContext, useTracking } from "@/lib/analyticsEvents";
 import { FeedCommentMetaInfo } from "./ultraFeedTypes";
@@ -26,7 +26,7 @@ import ReviewVotingWidget from "../review/ReviewVotingWidget";
 import { breakpoints } from "@/lib/breakpoints";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { feedExcerptIsTruncated, feedExcerptShowableWords } from "@/lib/editor/ellipsize";
+import Loading from "../vulcan-core/Loading";
 
 const FullCommentQuery = gql(`
   query UltraFeedFullComment($documentId: String!) {
@@ -356,6 +356,7 @@ export const UltraFeedCommentItem = ({
   const isRead = !!metaInfo.lastViewed || !!metaInfo.lastInteracted
 
   const [resetSig, setResetSig] = useState(0);
+  const [isContentExpanded, setIsContentExpanded] = useState(false);
   const [showEditState, setShowEditState] = useState(false);
   
   const {
@@ -404,6 +405,8 @@ export const UltraFeedCommentItem = ({
   }, [observe, unobserve, comment._id, comment.postId, metaInfo.servedEventId, threadIndex, commentIndex]);
 
   const handleContentExpand = useCallback((expanded: boolean, wordCount: number) => {
+    setIsContentExpanded(expanded);
+
     trackExpansion({
       documentId: comment._id,
       documentType: 'comment',
@@ -454,6 +457,7 @@ export const UltraFeedCommentItem = ({
 
   const collapseToFirst = () => {
     setResetSig((s)=>s+1);
+    setIsContentExpanded(false);
     onChangeDisplayStatus('collapsed');
   };
 
@@ -472,10 +476,10 @@ export const UltraFeedCommentItem = ({
   }
 
   const wordCount = comment.contents?.wordCount ?? 0;
-  const mayShowMoreThanExcerpt = Math.max(initialWordCount, truncationParams.maxWordCount) > feedExcerptShowableWords;
-  const { data: fullCommentData } = useQuery(FullCommentQuery, {
+  const wordLimit = isContentExpanded ? truncationParams.maxWordCount : initialWordCount;
+  const { data: fullCommentData, loading: loadingFullComment } = useQuery(FullCommentQuery, {
     variables: { documentId: comment._id },
-    skip: !mayShowMoreThanExcerpt || !feedExcerptIsTruncated(wordCount),
+    skip: wordLimit < feedCommentExcerptWords || wordCount < feedCommentExcerptWords,
   });
   const html = fullCommentData?.comment?.result?.contents?.html ?? comment.contents?.htmlFeedExcerpt ?? "";
 
@@ -542,19 +546,22 @@ export const UltraFeedCommentItem = ({
                   cancelCallback={editCancelCallback}
                 />
               ) : (
-                <FeedContentBody
-                  html={html}
-                  initialWordCount={initialWordCount}
-                  maxWordCount={truncationParams.maxWordCount}
-                  wordCount={wordCount}
-                  continueReadingUrl={continueReadingUrl}
-                  nofollow={(comment.user?.karma ?? 0) < nofollowKarmaThreshold.get(forumType)}
-                  clampOverride={displaySettings.lineClampNumberOfLines}
-                  onExpand={handleContentExpand}
-                  hideSuffix={false}
-                  resetSignal={resetSig}
-                  isRead={isRead}
-                />
+                <>
+                  <FeedContentBody
+                    html={html}
+                    initialWordCount={initialWordCount}
+                    maxWordCount={truncationParams.maxWordCount}
+                    wordCount={wordCount}
+                    continueReadingUrl={continueReadingUrl}
+                    nofollow={(comment.user?.karma ?? 0) < nofollowKarmaThreshold.get(forumType)}
+                    clampOverride={displaySettings.lineClampNumberOfLines}
+                    onExpand={handleContentExpand}
+                    hideSuffix={loadingFullComment}
+                    resetSignal={resetSig}
+                    isRead={isRead}
+                  />
+                  {loadingFullComment && <Loading />}
+                </>
               )}
             </div>
           )}

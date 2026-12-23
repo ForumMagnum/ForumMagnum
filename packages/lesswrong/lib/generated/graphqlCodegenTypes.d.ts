@@ -24124,10 +24124,9 @@ type SingleCommentForFeedbackQueryVariables = Exact<{
 
 type SingleCommentForFeedbackQuery = SingleCommentForFeedbackQuery_Query;
 
-type LocalPostQueryQuery_post_SinglePostOutput_result_Post = (
-  { __typename?: 'Post' }
-  & UltraFeedPostFragment
-);
+type LocalPostQueryQuery_post_SinglePostOutput_result_Post_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
+
+type LocalPostQueryQuery_post_SinglePostOutput_result_Post = { __typename?: 'Post', _id: string, contents: LocalPostQueryQuery_post_SinglePostOutput_result_Post_contents_Revision | null };
 
 type LocalPostQueryQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: LocalPostQueryQuery_post_SinglePostOutput_result_Post | null };
 
@@ -25762,14 +25761,6 @@ type PostsListWithVotesAndSequence_Post_canonicalSequence_Sequence = (
 
 type PostsListWithVotesAndSequence = (
   { __typename?: 'Post', canonicalSequence: PostsListWithVotesAndSequence_Post_canonicalSequence_Sequence | null }
-  & PostsListWithVotes
-);
-
-type UltraFeedPostFragment_Post_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null, wordCount: number };
-
-type UltraFeedPostFragment = (
-  { __typename?: 'Post', autoFrontpage: string | null, votingSystem: string | null, contents: UltraFeedPostFragment_Post_contents_Revision | null }
-  & PostsDetails
   & PostsListWithVotes
 );
 

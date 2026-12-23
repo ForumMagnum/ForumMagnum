@@ -211,20 +211,6 @@ export const PostsListWithVotesAndSequence = gql(`
   }
 `)
 
-export const UltraFeedPostFragment = gql(`
-  fragment UltraFeedPostFragment on Post {
-    ...PostsDetails
-    ...PostsListWithVotes
-    contents {
-      _id
-      html
-      wordCount
-    }
-    autoFrontpage
-    votingSystem
-  }
-`)
-
 export const PostsReviewVotingList = gql(`
   fragment PostsReviewVotingList on Post {
     ...PostsListWithVotes
@@ -883,7 +869,7 @@ export const SidebarEvent = gql(`
     }
     contentsExcerpt {
       _id
-      htmlExcerpt(maxLength: 600)
+      htmlExcerpt(maxLength: 450)
     }
   }
 `)

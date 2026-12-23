@@ -2,7 +2,7 @@ import keyBy from "lodash/keyBy";
 import uniq from "lodash/uniq";
 import { plaintextDescriptionFromHTML } from "@/lib/collections/revisions/newSchema";
 import { PLAINTEXT_HTML_TRUNCATION_LENGTH } from "@/lib/collections/revisions/revisionConstants";
-import { getTruncatedLength, highlightFromHTML, highlightMaxChars, splitOutStyleElements, truncate } from "@/lib/editor/ellipsize";
+import { getTruncatedLength, highlightFromHTML, highlightMaxChars, splitOutStyleElements, truncateToExactLength } from "@/lib/editor/ellipsize";
 import { getNormalizedEditableResolver } from "@/lib/editor/make_editable";
 import { getWithCustomLoader } from "@/lib/loaders";
 import { truncatise } from "@/lib/truncatise";
@@ -93,7 +93,7 @@ function getHtmlExcerpt(html: string | null, maxLength: number): string {
   if (maxLength > HTML_HEAD_LENGTH) {
     throw new Error(`Excerpts are limited to ${HTML_HEAD_LENGTH} characters`);
   }
-  return truncate(html, maxLength);
+  return truncateToExactLength(html, maxLength);
 }
 
 // These are getters, rather than resolvers of the graphql type, because

@@ -25,7 +25,7 @@ import { userThemeSettings } from "../../../themes/themeNames";
 import { randomId } from "../../random";
 import { getUserABTestKey } from "../../abTestImpl";
 import { getNestedProperty } from "../../vulcan-lib/utils";
-import { truncate } from "../../editor/ellipsize";
+import { truncateToExactLength } from "../../editor/ellipsize";
 import { getDenormalizedEditableResolver } from "@/lib/editor/make_editable";
 import { RevisionStorageType } from "../revisions/revisionSchemaTypes";
 import { markdownToHtml, dataToMarkdown } from "@/server/editor/conversionUtils";
@@ -3743,7 +3743,7 @@ const schema = {
       arguments: "maxLength: Int",
       resolver: (user, { maxLength }) => {
         const html = user.biography?.html || "";
-        return maxLength == null ? html : truncate(html, maxLength);
+        return maxLength == null ? html : truncateToExactLength(html, maxLength);
       },
     },
   },

@@ -18,7 +18,7 @@ export const UsersMinimumInfo = gql(`
     afKarma
     deleted
     isAdmin
-    htmlBioExcerpt: htmlBio(maxLength: 2000)
+    htmlBioExcerpt: htmlBio(maxLength: 1500)
     postCount
     commentCount
     sequenceCount
