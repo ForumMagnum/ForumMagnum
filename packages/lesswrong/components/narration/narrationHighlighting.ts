@@ -13,6 +13,7 @@ import {
   type NarrationTextBlock,
 } from "@/lib/narration/narrationBlocks";
 import type { NarrationBlockTiming, NarrationScript, NarrationSegmentTimings } from "@/lib/narration/narrationTypes";
+import { createNarrationSectionExpander, moveNarrationToSectionsAround, type NarrationSectionExpander } from "./narrationCollapsibleSections";
 import { setNarrationPositionRange } from "./narrationPosition";
 
 const WORD_HIGHLIGHT_NAME = "narration-word";
@@ -70,6 +71,7 @@ export interface NarrationHighlighter {
   currentBlockIndex: number|null
   currentWordIndex: number|null
   markedElements: Element[]
+  sectionExpander: NarrationSectionExpander
 }
 
 interface HighlightTargets {
@@ -163,9 +165,12 @@ function getWordTargets(pageBlock: NarrationDomBlock|null, blockTiming: Narratio
   return { ranges: [range], elements: pageBlock.type === "image" ? [pageBlock.element] : [] };
 }
 
+function getBlockElement(pageBlock: NarrationDomBlock): Element {
+  return pageBlock.type === "text" ? pageBlock.container : pageBlock.element;
+}
+
 function isFootnoteBlock(pageBlock: NarrationDomBlock): boolean {
-  const blockElement = pageBlock.type === "text" ? pageBlock.container : pageBlock.element;
-  return !!blockElement.closest(footnoteItemSelector);
+  return !!getBlockElement(pageBlock).closest(footnoteItemSelector);
 }
 
 function setMarkedElements(highlighter: NarrationHighlighter, elements: Element[]) {
@@ -192,6 +197,7 @@ export function createNarrationHighlighter(script: NarrationScript, getRoot: () 
     currentBlockIndex: null,
     currentWordIndex: null,
     markedElements: [],
+    sectionExpander: createNarrationSectionExpander(),
   };
   scanPage(highlighter);
   return highlighter;
@@ -208,7 +214,8 @@ export function findBlockTimingAt(timings: NarrationSegmentTimings, timeMs: numb
  *
  * Footnotes aren't followed: they're read right after the paragraph that
  * cites them, but they're at the end of the post, so following them would
- * take the reader away from their place and then back again.
+ * take the reader away from their place and then back again. For the same
+ * reason, a collapsible section stays open while a footnote cited in it is read.
  */
 export function updateNarrationHighlight(highlighter: NarrationHighlighter, timings: NarrationSegmentTimings, timeMs: number): DOMRect|null {
   const blockTiming = findBlockTimingAt(timings, timeMs);
@@ -223,6 +230,9 @@ export function updateNarrationHighlight(highlighter: NarrationHighlighter, timi
   highlighter.currentWordIndex = wordIndex;
 
   const pageBlock = getPageBlocks(highlighter)[blockTiming.blockIndex];
+  if (pageBlock && !isFootnoteBlock(pageBlock)) {
+    moveNarrationToSectionsAround(highlighter.sectionExpander, getBlockElement(pageBlock));
+  }
   const wordTargets = getWordTargets(pageBlock, blockTiming, wordIndex);
   setHighlightRanges(WORD_HIGHLIGHT_NAME, wordTargets.ranges);
   setMarkedElements(highlighter, wordTargets.elements);
@@ -237,11 +247,12 @@ export function updateNarrationHighlight(highlighter: NarrationHighlighter, timi
   return isLaidOut ? wordRect : null;
 }
 
-/** Removes the highlighter's highlights from the page, and stops it watching the page */
+/** Removes the highlighter's highlights from the page, closes the sections it opened, and stops it watching the page */
 export function disposeNarrationHighlighter(highlighter: NarrationHighlighter) {
   setHighlightRanges(WORD_HIGHLIGHT_NAME, []);
   setMarkedElements(highlighter, []);
   setNarrationPositionRange(null);
+  moveNarrationToSectionsAround(highlighter.sectionExpander, null);
   highlighter.scannedRootObserver.disconnect();
   highlighter.currentBlockIndex = null;
   highlighter.currentWordIndex = null;
