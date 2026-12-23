@@ -55,7 +55,6 @@ export const PostsBase = gql(`
     commentCount
     voteCount
     baseScore
-    extendedScore
     unlisted
     score
     lastVisitedAt
@@ -109,7 +108,6 @@ export const PostsBase = gql(`
     suggestForAlignmentUserIds
     reviewForAlignmentUserId
     afBaseScore
-    afExtendedScore
     afCommentCount
     afLastCommentedAt
     afSticky
@@ -156,6 +154,8 @@ export const PostsBase = gql(`
 export const PostsWithVotes = gql(`
   fragment PostsWithVotes on Post {
     ...PostsBase
+    extendedScore
+    afExtendedScore
     currentUserVote
     currentUserExtendedVote
   }
@@ -445,6 +445,8 @@ export const PostsDetails = gql(`
     moderationStyle
     
     # Voting
+    extendedScore
+    afExtendedScore
     currentUserVote
     currentUserExtendedVote
     isBookmarked
@@ -722,6 +724,8 @@ export const SunshinePostsList = gql(`
   fragment SunshinePostsList on Post {
     ...PostsListBase
 
+    extendedScore
+    afExtendedScore
     currentUserVote
     currentUserExtendedVote
     isBookmarked

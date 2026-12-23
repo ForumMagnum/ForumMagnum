@@ -6,6 +6,8 @@ export const FeedPostFragment = gql(`
     postMetaInfo
     post {
       ...PostsListWithVotes
+      extendedScore
+      afExtendedScore
     }
   }
 `)
@@ -18,6 +20,8 @@ export const FeedCommentThreadFragment = gql(`
     postMetaInfo
     post {
       ...PostsListWithVotes
+      extendedScore
+      afExtendedScore
     }
     comments {
       ...UltraFeedComment
@@ -33,6 +37,8 @@ export const FeedSpotlightFragment = gql(`
     }
     post {
       ...PostsListWithVotes
+      extendedScore
+      afExtendedScore
     }
     spotlightMetaInfo {
       sources
