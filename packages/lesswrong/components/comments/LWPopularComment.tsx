@@ -139,8 +139,6 @@ const useParentCommentLinkAndTooltip = ({ comment }: {
             post: comment.post ?? undefined,
             showCollapseButtons: true,
             hideReply: true,
-            forceSingleLine: false,
-            forceNotSingleLine: true,
           }}
           loadChildren={true}
         />

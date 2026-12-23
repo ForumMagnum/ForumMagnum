@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { sectionTitleStyle } from '../common/SectionTitle';
-import CommentsNode from "./CommentsNode";
+import CommentPool from "./CommentPool/CommentPool";
+import { standardInitialStates } from "./CommentPool/standardInitialStates";
 import Loading from "../vulcan-core/Loading";
 import LoadMore from "../common/LoadMore";
 import SingleColumnSection from "../common/SingleColumnSection";
@@ -69,16 +70,15 @@ const ModeratorComments = ({terms={view: "moderatorComments"}, truncated=true, n
       <div className={classes.root}>
         {results.map(comment =>
           <div key={comment._id}>
-            <CommentsNode
+            <CommentPool
               treeOptions={{
                 condensed: false,
                 post: comment.post || undefined,
                 tag: comment.tag || undefined,
                 showPostTitle: true,
-                forceNotSingleLine: true,
               }}
-              comment={comment}
-              startThreadTruncated={truncated}
+              comments={[comment]}
+              getInitialStates={standardInitialStates({ startTruncated: truncated, forceNotSingleLine: true })}
             />
           </div>
         )}

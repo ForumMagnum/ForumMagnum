@@ -13,6 +13,7 @@ import { BodyWithBackgroundColor } from "@/components/layout/PageBackgroundWrapp
 import PageBackgroundColorSwitcher from "@/components/layout/PageBackgroundColorSwitcher";
 import { getForumTypeForPage } from "@/server/utils/pageUtil";
 import { faviconUrlSetting } from "@/lib/instanceSettings";
+import { SpriteUse } from "@/components/icons/SpriteUse";
 
 export async function generateMetadata(): Promise<Metadata> {
   return getDefaultMetadata();
@@ -34,6 +35,10 @@ export default async function RootLayout({
         </Suspense>
       </head>
       <BodyWithBackgroundColor>
+        {/* Starts loading the icon sprites before any visible icon has streamed
+            in. This isn't a <link rel="preload"> because Safari doesn't reuse
+            those for <use>, and would download the file twice. */}
+        <svg className="hidden"><SpriteUse name="arrow"/></svg>
         <ClientIDAssigner/>
         <Suspense>
           <PageBackgroundColorSwitcher/>

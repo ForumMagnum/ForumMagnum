@@ -15,7 +15,7 @@ import PostsHighlight from "../posts/PostsHighlight";
 import SidebarActionMenu from "./SidebarActionMenu";
 import SidebarAction from "./SidebarAction";
 import FormatDate from "../common/FormatDate";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import { Typography } from "../common/Typography";
 import SunshineCommentsItemOverview from "./SunshineCommentsItemOverview";
 import SunshineNewUsersInfo from "./SunshineNewUsersInfo";
@@ -139,14 +139,14 @@ const SunshineReportedItem = ({report, currentUser, refetch}: {
       <SunshineListItem hover={hover}>
         <SidebarHoverOver hover={hover} anchorEl={anchorEl} >
           <Typography variant="body2">
-            {comment && <CommentsNode
+            {comment && <CommentPool
               treeOptions={{
                 condensed: false,
                 post: comment.post || undefined,
                 tag: comment.tag || undefined,
                 showPostTitle: true,
               }}
-              comment={comment}
+              comments={[comment]}
             />}
             {post && !comment && <div>
               <div className={classes.postTitle}>

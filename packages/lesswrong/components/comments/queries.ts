@@ -21,3 +21,14 @@ export const CommentsListWithParentMetadataMultiQuery = gql(`
     }
   }
 `);
+
+/** The replies in a `CommentPool` that was given `loadReplies` */
+export const CommentPoolRepliesQuery = gql(`
+  query CommentPoolReplies($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
+    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
+      results {
+        ...CommentsList
+      }
+    }
+  }
+`);

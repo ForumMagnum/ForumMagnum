@@ -23,7 +23,8 @@ import TagRevisionItem from "../TagRevisionItem";
 import LensRevisionItem from "./LensRevisionItem";
 import SummaryRevisionItem from "./SummaryRevisionItem";
 import FormatDate from "../../common/FormatDate";
-import CommentsNode from "../../comments/CommentsNode";
+import CommentPool from "../../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../../comments/CommentPool/standardInitialStates";
 import Loading from "../../vulcan-core/Loading";
 import LinkToPost from "../../linkPreview/LinkToPost";
 import SingleLineFeedEvent from "../../common/SingleLineFeedEvent";
@@ -195,10 +196,12 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
               return null;
             return <div>
               <SingleLineFeedEvent icon={<ForumIcon className={classNames(classes.feedIcon, classes.commentIcon)} icon="Comment"/>}>
-                <CommentsNode
-                  treeOptions={{ tag, forceSingleLine: collapseAll }}
-                  comment={comment}
-                  loadChildrenSeparately={true}
+                <CommentPool
+                  key={collapseAll ? "singleLine" : "full"}
+                  treeOptions={{ tag }}
+                  getInitialStates={standardInitialStates({ forceSingleLine: collapseAll })}
+                  comments={[comment]}
+                  loadReplies="all"
                 />
               </SingleLineFeedEvent>
             </div>

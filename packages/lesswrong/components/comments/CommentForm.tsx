@@ -33,7 +33,7 @@ import { useTracking } from "@/lib/analyticsEvents";
 import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
 import AutoEmailSubscribeCheckbox from "./AutoEmailSubscribeCheckbox";
 import { CommentsListMultiQuery, postCommentsThreadQuery } from "../posts/queries";
-import { CommentsListWithParentMetadataMultiQuery, DraftCommentsQuery } from "./queries";
+import { CommentPoolRepliesQuery, CommentsListWithParentMetadataMultiQuery, DraftCommentsQuery } from "./queries";
 import type { EditorTypeString } from "../editor/Editor";
 
 const CommentsListUpdateMutation = gql(`
@@ -286,7 +286,7 @@ export const CommentForm = ({
   } = useEditorFormCallbacks<CommentsList>();
 
   const [create] = useMutation(CommentsListMutation, {
-    refetchQueries: [postCommentsThreadQuery, CommentsListMultiQuery, DraftCommentsQuery, CommentsListWithParentMetadataMultiQuery],
+    refetchQueries: [postCommentsThreadQuery, CommentsListMultiQuery, DraftCommentsQuery, CommentsListWithParentMetadataMultiQuery, CommentPoolRepliesQuery],
   });
 
   const [mutate] = useMutation(CommentsListUpdateMutation);

@@ -6,7 +6,8 @@ import DeleteIcon from '@/lib/vendor/@material-ui/icons/src/Delete';
 import { Link } from '@/lib/reactRouterWrapper';
 import FormatDate from '@/components/common/FormatDate';
 import UsersName from '@/components/users/UsersName';
-import CommentsNode from '@/components/comments/CommentsNode';
+import CommentPool from '@/components/comments/CommentPool/CommentPool';
+import { standardInitialStates } from '@/components/comments/CommentPool/standardInitialStates';
 import PostsPageWrapper from '@/components/posts/PostsPage/PostsPageWrapper';
 import KeystrokeDisplay from './KeystrokeDisplay';
 import ModerationCommentPostContext from './ModerationCommentPostContext';
@@ -111,15 +112,14 @@ const ReportedContent = ({ report }: { report: UnclaimedReportsList }) => {
   if (comment) {
     return <div className={classes.commentsNode}>
       {comment.postId && <ModerationCommentPostContext postId={comment.postId} showOpeningText={!comment.parentCommentId} />}
-      <CommentsNode
+      <CommentPool
         treeOptions={{
           post: comment.post ?? undefined,
           tag: comment.tag ?? undefined,
           showPostTitle: !comment.postId,
         }}
-        comment={comment}
-        forceUnTruncated
-        forceUnCollapsed
+        comments={[comment]}
+        getInitialStates={standardInitialStates({ forceUnCollapsed: true })}
         showParentDefault
       />
     </div>;

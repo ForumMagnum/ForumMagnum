@@ -325,24 +325,14 @@ function registerLoginEvent(user: DbUser, headers: Headers|undefined, forumType:
 }
 
 const getCaptchaRating = async (token: string, context: ResolverContext): Promise<string|null> => {
-  const { default: request } = await import('request');
+  const secret = reCaptchaSecretSetting.get(context);
+  if (!secret) {
+    return null;
+  }
 
-  // Make an HTTP POST request to get reply text
-  return new Promise((resolve, reject) => {
-    if (reCaptchaSecretSetting.get(context)) {
-      request.post({url: 'https://www.google.com/recaptcha/api/siteverify',
-          form: {
-            secret: reCaptchaSecretSetting.get(context),
-            response: token
-          }
-        },
-        function(err, httpResponse, body) {
-          if (err) reject(err);
-          return resolve(body);
-        }
-      );
-    } else {
-      resolve(null);
-    }
+  const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+    method: 'POST',
+    body: new URLSearchParams({ secret, response: token }),
   });
+  return await response.text();
 }

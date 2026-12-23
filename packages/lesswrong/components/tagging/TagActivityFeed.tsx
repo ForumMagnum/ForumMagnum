@@ -3,7 +3,7 @@ import React from 'react';
 import SingleColumnSection from "../common/SingleColumnSection";
 import { MixedTypeFeed } from "../common/MixedTypeFeed";
 import TagRevisionItem from "./TagRevisionItem";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import NewTagItem from "./NewTagItem";
 import SectionTitle from "../common/SectionTitle";
 import { AllTagsActivityFeedQuery } from '../common/feeds/feedQueries';
@@ -34,13 +34,13 @@ const TagActivityFeed = ({pageSize = 50}: {
         },
         tagDiscussionComment: {
           render: (comment: CommentsListWithParentMetadata) => <div>
-            <CommentsNode
+            <CommentPool
               treeOptions={{
                 showPostTitle: true,
                 tag: comment.tag || undefined,
               }}
-              comment={comment}
-              loadChildrenSeparately={true}
+              comments={[comment]}
+              loadReplies="all"
             />
           </div>
         }

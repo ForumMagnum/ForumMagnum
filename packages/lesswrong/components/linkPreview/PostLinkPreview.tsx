@@ -604,30 +604,15 @@ export const FatebookPreview = ({href, id, className, children}: {
   );
 };
 
-export const ManifoldPreview = ({href, id, className, children}: {
+export const ManifoldPreview = ({href, embedUrl, id, className, children}: {
   href: string;
+  embedUrl: string;
   id?: string;
   className?: string;
   children: ReactNode,
 }) => {
   const classes = useStyles(linkStyles);
   const { anchorEl, hover, eventHandlers } = useHover();
-
-  // test if fits https://manifold.markets/embed/[...]
-  const isEmbed = /^https?:\/\/manifold\.markets\/embed\/.+$/.test(href);
-
-  // if it fits  https://manifold.markets/[username]/[market-slug] instead, get the (username and market slug)
-  const [, userAndSlug] = href.match(/^https?:\/\/manifold\.markets\/(\w+\/[\w-]+)/) || [];
-
-  if (!isEmbed && !userAndSlug) {
-    return (
-      <a href={href} className={className}>
-        {children}
-      </a>
-    );
-  }
-
-  const url = isEmbed ? href : `https://manifold.markets/embed/${userAndSlug}`;
 
   return (
     <AnalyticsTracker eventType="link" eventProps={{ to: href }}>
@@ -637,7 +622,7 @@ export const ManifoldPreview = ({href, id, className, children}: {
         </a>
 
         <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
-          <iframe className={classes.manifoldIframe} src={url} />
+          <iframe className={classes.manifoldIframe} src={embedUrl} />
         </LWPopper>
       </span>
     </AnalyticsTracker>
