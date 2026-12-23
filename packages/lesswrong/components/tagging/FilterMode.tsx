@@ -14,6 +14,7 @@ import { forumSelect } from '../../lib/forumTypeUtils';
 import VisibilityOff from '@/lib/vendor/@material-ui/icons/src/VisibilityOff';
 import { isFriendlyUI } from '../../themes/forumTheme';
 import { useQuery } from "@/lib/crud/useQuery";
+import { usePreloadNearViewport } from '../hooks/usePreloadNearViewport';
 import { gql } from "@/lib/generated/gql-codegen";
 import LWTooltip from "../common/LWTooltip";
 import PopperCard from "../common/PopperCard";
@@ -177,9 +178,10 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
   });
 
   const currentUser = useCurrentUser()
+  const { ref: preloadRef, shouldPreload } = usePreloadNearViewport<HTMLSpanElement>();
   const { data } = useQuery(TagPreviewFragmentQuery, {
     variables: { documentId: tagId },
-    skip: !tagId,
+    skip: !tagId || !shouldPreload,
     ssr: false,
   });
   const tag = data?.tag?.result;
@@ -253,7 +255,7 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
   // Show a `+` in front of the custom "other" input if there's a custom additive value (rather than multiplicative)
   const showPlusSign = typeof otherValue === 'number' && otherValue >= 1;
 
-  return <span {...eventHandlers} className={classes.tag}>
+  return <span {...eventHandlers} ref={preloadRef} className={classes.tag}>
     <AnalyticsContext pageElementContext="tagFilterMode" tagId={tagId} tagName={label}>
       {tag ? (
         <>
