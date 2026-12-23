@@ -292,7 +292,7 @@ const sourceIconMap: Array<{ source: FeedItemSourceType, icon: any, tooltip: str
 ];
 
 interface UltraFeedPostItemHeaderProps {
-  post: PostsListWithVotes;
+  post: UltraFeedPost;
   sources: FeedItemSourceType[];
   isSeeLessMode: boolean;
   handleSeeLess: () => void;
@@ -396,7 +396,7 @@ const UltraFeedPostItem = ({
   settings = DEFAULT_SETTINGS,
   isHighlightAnimating = false,
 }: {
-  post: PostsListWithVotes,
+  post: UltraFeedPost,
   postMetaInfo: FeedPostMetaInfo,
   index: number,
   showKarma?: boolean,

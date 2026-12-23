@@ -93,7 +93,7 @@ export const UltraFeedComment = gql(`
   fragment UltraFeedComment on Comment {
     ...CommentsList
     post {
-      ...PostsListWithVotes
+      ...UltraFeedPost
     }
   }
 `)

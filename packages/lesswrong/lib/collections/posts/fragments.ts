@@ -194,6 +194,14 @@ export const PostsListWithVotes = gql(`
   }
 `)
 
+export const UltraFeedPost = gql(`
+  fragment UltraFeedPost on Post {
+    ...PostsListWithVotes
+    extendedScore
+    afExtendedScore
+  }
+`);
+
 export const PostsListWithVotesAndSequence = gql(`
   fragment PostsListWithVotesAndSequence on Post {
     ...PostsListWithVotes

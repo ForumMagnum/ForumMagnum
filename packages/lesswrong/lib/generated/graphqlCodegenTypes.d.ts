@@ -24140,7 +24140,7 @@ type UserRecentPostsForCompactCardQuery = UserRecentPostsForCompactCardQuery_Que
 
 type UltraFeedThreadItemQuery_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & UltraFeedPost
 );
 
 type UltraFeedThreadItemQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: UltraFeedThreadItemQuery_post_SinglePostOutput_result_Post | null };
@@ -24364,7 +24364,7 @@ type multiSubscriptionSubscriptionsListQueryQuery = multiSubscriptionSubscriptio
 
 type UserContentFeedPostsQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & UltraFeedPost
 );
 
 type UserContentFeedPostsQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<UserContentFeedPostsQuery_posts_MultiPostOutput_results_Post> };
@@ -24381,19 +24381,14 @@ type UserContentFeedPostsQueryVariables = Exact<{
 
 type UserContentFeedPostsQuery = UserContentFeedPostsQuery_Query;
 
-type UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_post_Post = (
-  { __typename?: 'Post' }
-  & PostsListWithVotes
-);
-
 type UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_topLevelComment_Comment = (
   { __typename?: 'Comment' }
   & CommentsListWithTopLevelComment
 );
 
 type UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment', post: UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_post_Post | null, topLevelComment: UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_topLevelComment_Comment | null }
-  & CommentsList
+  { __typename?: 'Comment', topLevelComment: UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_topLevelComment_Comment | null }
+  & UltraFeedComment
 );
 
 type UserContentFeedCommentsQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment> };
@@ -25022,7 +25017,7 @@ type BookmarksWithCommentFragment = (
 
 type BookmarksFeedItemFragment_Bookmark_post_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & UltraFeedPost
 );
 
 type BookmarksFeedItemFragment_Bookmark_comment_Comment = (
@@ -25167,7 +25162,7 @@ type CommentsListWithTopLevelComment = (
 
 type UltraFeedComment_Comment_post_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & UltraFeedPost
 );
 
 type UltraFeedComment = (
@@ -25698,6 +25693,11 @@ type PostsListWithVotes = (
   { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
   & PostsList
   & PostPodcastEpisode
+);
+
+type UltraFeedPost = (
+  { __typename?: 'Post', extendedScore: any | null, afExtendedScore: any | null }
+  & PostsListWithVotes
 );
 
 type PostsListWithVotesAndSequence_Post_canonicalSequence_Sequence = (
@@ -27106,15 +27106,15 @@ type Lightcone2025FundraiserAirtableAmountsQueryVariables = Exact<{ [key: string
 type Lightcone2025FundraiserAirtableAmountsQuery = Lightcone2025FundraiserAirtableAmountsQuery_Query;
 
 type FeedPostFragment_FeedPost_post_Post = (
-  { __typename?: 'Post', extendedScore: any | null, afExtendedScore: any | null }
-  & PostsListWithVotes
+  { __typename?: 'Post' }
+  & UltraFeedPost
 );
 
 type FeedPostFragment = { __typename?: 'FeedPost', _id: string, postMetaInfo: any | null, post: FeedPostFragment_FeedPost_post_Post };
 
 type FeedCommentThreadFragment_FeedCommentThread_post_Post = (
-  { __typename?: 'Post', extendedScore: any | null, afExtendedScore: any | null }
-  & PostsListWithVotes
+  { __typename?: 'Post' }
+  & UltraFeedPost
 );
 
 type FeedCommentThreadFragment_FeedCommentThread_comments_Comment = (
@@ -27130,8 +27130,8 @@ type FeedSpotlightFragment_FeedSpotlightItem_spotlight_Spotlight = (
 );
 
 type FeedSpotlightFragment_FeedSpotlightItem_post_Post = (
-  { __typename?: 'Post', extendedScore: any | null, afExtendedScore: any | null }
-  & PostsListWithVotes
+  { __typename?: 'Post' }
+  & UltraFeedPost
 );
 
 type FeedSpotlightFragment_FeedSpotlightItem_spotlightMetaInfo_FeedSpotlightMetaInfo = { __typename?: 'FeedSpotlightMetaInfo', sources: Array<string>, servedEventId: string, rankingMetadata: any | null };

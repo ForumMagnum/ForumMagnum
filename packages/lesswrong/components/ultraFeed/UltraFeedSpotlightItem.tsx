@@ -402,7 +402,7 @@ const SpotlightTitle = ({ spotlight, url, className }: {
 const SpotlightMetaRow = ({ spotlight, spotlightDocument, post, showSubtitle, className }: {
   spotlight: SpotlightDisplay;
   spotlightDocument: { user?: UsersMinimumInfo | null } | null;
-  post?: PostsListWithVotes;
+  post?: UltraFeedPost;
   showSubtitle: boolean;
   className?: string;
 }) => {
@@ -491,7 +491,7 @@ const UltraFeedSpotlightItem = ({
   spotlightMetaInfo,
 }: {
   spotlight: SpotlightDisplay,
-  post?: PostsListWithVotes,
+  post?: UltraFeedPost,
   index: number,
   showSubtitle?: boolean,
   className?: string,

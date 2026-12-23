@@ -22,7 +22,7 @@ const USER_POSTS_QUERY = gql(`
   query UserContentFeedPosts($userId: String!, $limit: Int!, $sortedBy: String!) {
     posts(selector: { userPosts: { userId: $userId, sortedBy: $sortedBy, authorIsUnreviewed: null } }, limit: $limit, enableTotal: true) {
       results {
-        ...PostsListWithVotes
+        ...UltraFeedPost
       }
       totalCount
     }
@@ -33,10 +33,7 @@ const USER_COMMENTS_QUERY = gql(`
   query UserContentFeedComments($userId: String!, $limit: Int!, $sortBy: String!) {
     comments(selector: { profileComments: { userId: $userId, sortBy: $sortBy } }, limit: $limit, enableTotal: true) {
       results {
-        ...CommentsList
-        post {
-          ...PostsListWithVotes
-        }
+        ...UltraFeedComment
         topLevelComment {
           ...CommentsListWithTopLevelComment
         }
@@ -242,8 +239,8 @@ interface UserContentFeedProps {
   removeSideMargins?: boolean;
 }
 
-type PostItem = PostsListWithVotes;
-type CommentItem = CommentsList & { post: PostItem | null };
+type PostItem = UltraFeedPost;
+type CommentItem = UltraFeedComment;
 type WikiEditItem = RevisionTagFragment;
 
 type FeedItem =

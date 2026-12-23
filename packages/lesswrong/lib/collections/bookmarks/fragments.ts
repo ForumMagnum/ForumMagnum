@@ -31,7 +31,7 @@ export const BookmarksFeedItemFragment = gql(`
     collectionName
     lastUpdated
     post {
-      ...PostsListWithVotes
+      ...UltraFeedPost
     }
     comment {
       ...UltraFeedComment
