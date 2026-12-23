@@ -1,4 +1,4 @@
-import { findPostByIdOrSlug } from "@/server/markdownApi/apiUtil";
+import { findPostByIdOrSlug, getPostAccessDeniedResponse } from "@/server/markdownApi/apiUtil";
 import { markdownClasses, markdownResponse } from "@/server/markdownApi/markdownResponse";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { runQuery } from "@/server/vulcan-lib/query";
@@ -88,6 +88,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ idOr
   if (!rawPost) {
     return new Response("No post found with ID or slug: " + idOrSlug, { status: 404 });
   }
+  const accessDeniedResponse = await getPostAccessDeniedResponse(rawPost, resolverContext);
+  if (accessDeniedResponse) return accessDeniedResponse;
 
   const limit = parseLimit(req.nextUrl.searchParams.get("limit"));
   const sort = parseSort(req.nextUrl.searchParams.get("sort"));

@@ -141,8 +141,6 @@ type MarkdownNegotiationMode = "explicit" | "default";
  */
 const markdownDefaultPathnames = new Set(["/editPost"]);
 
-// claude.ai's page reader sends `Accept: */*`, so only its user agent shows that
-// it can read markdown.
 function isClaudeUser(request: NextRequest): boolean {
   return !!request.headers.get("user-agent")?.includes("Claude-User");
 }

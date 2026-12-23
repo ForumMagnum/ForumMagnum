@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { getCollectionAccessFilter } from "@/server/permissions/accessFilters";
 
 const truthyValues = new Set(["1", "true", "yes", "on"]);
 
@@ -44,4 +45,12 @@ export async function findPostByIdOrSlug(idOrSlug: string, resolverContext: Reso
     resolverContext.loaders.Posts.prime(idOrSlug, bySlug);
   }
   return byId ?? bySlug;
+}
+
+export async function getPostAccessDeniedResponse(post: DbPost, resolverContext: ResolverContext): Promise<Response | null> {
+  const checkAccess = getCollectionAccessFilter("Posts");
+  const denial: { reason?: string } = {};
+  const canAccess = await checkAccess(resolverContext.currentUser, post, resolverContext, denial);
+  if (canAccess) return null;
+  return new Response(denial.reason ?? "You don't have access to this post.", { status: 401 });
 }
