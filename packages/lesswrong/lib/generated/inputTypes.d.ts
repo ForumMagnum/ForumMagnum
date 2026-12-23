@@ -11,6 +11,7 @@ interface Query {
   AirtableLeaderboards: Array<AirtableLeaderboardResult>;
   SuggestedFeedSubscriptionUsers: SuggestedFeedSubscriptionUsersResult | null;
   SuggestedTopActiveUsers: SuggestedTopActiveUsersResult | null;
+  CommentsWithAncestors: Array<Comment>;
   CommentEmbeddingSearch: Array<Comment>;
   CommentEmbeddingSimilaritySearch: Array<Comment>;
   CommentsWithReacts: CommentsWithReactsResult | null;
@@ -58,6 +59,7 @@ interface Query {
   RecentDiscussionFeed: RecentDiscussionFeedQueryResults;
   TagHistoryFeed: TagHistoryFeedQueryResults;
   UserContentFeed: UserContentFeedQueryResults;
+  search: SearchResults;
   researchConversationTranscript: Array<ResearchConversationEvent>;
   researchConversationSidebarStatuses: Array<ResearchConversationSidebarStatus>;
   researchSandboxDirectory: ResearchSandboxDirListing;
@@ -1145,6 +1147,21 @@ interface UserContentFeedEntry {
   shortformComment: Comment | null;
   userPost: Post | null;
   wikiEdit: Revision | null;
+}
+
+interface SearchResult {
+  type: SearchResultType;
+  snippet: string | null;
+  post: Post | null;
+  comment: Comment | null;
+  tag: Tag | null;
+  user: User | null;
+  sequence: Sequence | null;
+}
+
+interface SearchResults {
+  results: Array<SearchResult>;
+  totalCount: number;
 }
 
 interface FireResearchConversationInput {
@@ -4139,6 +4156,7 @@ interface Post {
   legacyData: any;
   contents: Revision | null;
   contents_latest: string | null;
+  contentsExcerpt: RevisionExcerpt | null;
   revisions: Array<Revision> | null;
   version: string | null;
   pingbacks: any;
@@ -6511,6 +6529,15 @@ interface Revision {
   afBaseScore: number | null;
   afExtendedScore: any;
   afVoteCount: number | null;
+}
+
+interface RevisionExcerpt {
+  _id: string;
+  version: string;
+  editedAt: Date;
+  wordCount: number;
+  htmlHighlight: string;
+  plaintextDescription: string;
 }
 
 interface SingleRevisionInput {
@@ -9777,6 +9804,8 @@ interface GraphQLTypeMap {
   TagHistoryFeedEntry: TagHistoryFeedEntry;
   UserContentFeedQueryResults: UserContentFeedQueryResults;
   UserContentFeedEntry: UserContentFeedEntry;
+  SearchResult: SearchResult;
+  SearchResults: SearchResults;
   FireResearchConversationInput: FireResearchConversationInput;
   ResearchConversationOutput: ResearchConversationOutput;
   DevPreviewUrlOutput: DevPreviewUrlOutput;
@@ -10325,6 +10354,7 @@ interface GraphQLTypeMap {
   MultiReviewWinnerOutput: MultiReviewWinnerOutput;
   RevisionOriginalContent: RevisionOriginalContent;
   Revision: Revision;
+  RevisionExcerpt: RevisionExcerpt;
   SingleRevisionInput: SingleRevisionInput;
   SingleRevisionOutput: SingleRevisionOutput;
   RevisionsRevisionsByUserInput: RevisionsRevisionsByUserInput;
@@ -10748,6 +10778,7 @@ interface CreateInputsByCollectionName {
   ReviewVotes: never;
   ReviewWinnerArts: never;
   ReviewWinners: never;
+  RevisionHtmlHeads: never;
   RevisionOriginalContents: never;
   Revisions: never;
   SandboxBaselineSnapshots: never;
@@ -10861,6 +10892,7 @@ interface UpdateInputsByCollectionName {
   ReviewVotes: never;
   ReviewWinnerArts: never;
   ReviewWinners: never;
+  RevisionHtmlHeads: never;
   RevisionOriginalContents: never;
   SandboxBaselineSnapshots: never;
   Sessions: never;

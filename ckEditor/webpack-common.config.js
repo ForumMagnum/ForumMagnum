@@ -9,7 +9,6 @@
 /* eslint-env node */
 
 const path = require( 'path' );
-const UglifyJsWebpackPlugin = require( 'uglifyjs-webpack-plugin' );
 
 /**
  * Get a webpack config. We compile twice, once for browser clients and once for

@@ -106,6 +106,7 @@
   --font-sans: var(--lw-font-sans);
   --font-serif: var(--lw-font-serif);
   --font-header: var(--lw-font-header);
+  --font-mono: var(--lw-font-mono);
 }
 @source not inline("table table-cell container static size-full text-justify");
 @utility tw-table { display: table; }

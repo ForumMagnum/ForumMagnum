@@ -18,7 +18,7 @@ export const ReadTime = ({post, dialogueResponses}: {
   const classes = useStyles(styles);
   const wordCount = useMemo(() => {
     if (!post.debate || dialogueResponses.length === 0) {
-      return post.contents?.wordCount || 0;
+      return post.contentsExcerpt?.wordCount || 0;
     }
 
     return dialogueResponses.reduce((wordCount, response) => {

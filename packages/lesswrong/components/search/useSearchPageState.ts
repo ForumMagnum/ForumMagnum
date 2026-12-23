@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState } from 'react';
 import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
-import { SearchPageState, hasSearchPageParams, isSearchModalOpen, searchPageParamsKey, searchPageStateFromSearch, mergeSearchPageParams } from './searchPageUrl';
+import { SearchPageState, hasSearchPageParams, searchPageParamsKey, searchPageStateFromSearch, mergeSearchPageParams } from './searchPageUrl';
 
 const urlWriteDelayMs = 500;
 
@@ -40,19 +40,23 @@ export function useSearchPageState(presentation: 'page' | 'modal'): {state: Sear
   const navigate = useNavigate();
   const {search, pathname} = useSubscribedLocation(({location}) => ({search: location.search, pathname: location.pathname}));
   const [openedPathname] = useState(pathname);
-  const [{state}, dispatch] = useReducer(reduce, null, () => ({
-    state: initialState(search, presentation),
-    syncedParams: searchPageParamsKey(search, presentation),
-  }));
+  const [{state}, dispatch] = useReducer(reduce, null, () => {
+    const openedSearch = presentation === 'modal' ? window.location.search : search;
+    return {
+      state: initialState(openedSearch, presentation),
+      syncedParams: searchPageParamsKey(openedSearch, presentation),
+    };
+  });
 
   useEffect(() => {
     if (presentation === 'modal' && pathname !== openedPathname) return;
-    dispatch({t: "UrlChanged", params: searchPageParamsKey(search, presentation), state: searchPageStateFromSearch(search, presentation)});
+    const params = searchPageParamsKey(search, presentation);
+    if (presentation === 'modal' && params !== searchPageParamsKey(window.location.search, presentation)) return;
+    dispatch({t: "UrlChanged", params, state: searchPageStateFromSearch(search, presentation)});
   }, [search, pathname, openedPathname, presentation]);
 
   const writeUrl = useDebouncedCallback<SearchPageState>((written) => {
     if (pathname !== openedPathname) return;
-    if (presentation === 'modal' && !isSearchModalOpen(window.location.search)) return;
     const params = mergeSearchPageParams(window.location.search, written, presentation);
     const search = params ? `?${params}` : "";
     if (search === window.location.search) return;

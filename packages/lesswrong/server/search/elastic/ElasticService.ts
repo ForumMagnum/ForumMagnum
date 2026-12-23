@@ -9,14 +9,17 @@ import {
   getSearchOriginDate,
 } from "./ElasticQuery";
 import moment from "moment";
+import uniq from "lodash/uniq";
 import LRU from "lru-cache";
+import { unstable_cache } from "next/cache";
 import stringify from "json-stringify-deterministic";
 import { isEmptyUnifiedQuery, type SearchOptions, type SearchQuery, type UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
 import { cachedPromise, revalidatingPromise, RevalidatingEntry, RevalidationTimes } from "@/lib/utils/asyncUtils";
 import { backgroundTask } from "@/server/utils/backgroundTask";
-import { compileSearchQuery, personSearchApplies } from "./ElasticAdditiveRanking";
+import { compileSearchQuery, personSearchApplies, wantsUpcomingEvents } from "./ElasticAdditiveRanking";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
 import { readSearch } from "./ElasticSearchReading";
+import type { SearchFilterParams } from "@/lib/search/searchFilters";
 
 type SanitizedIndexName = {
   index: string,
@@ -41,6 +44,8 @@ const extractNamedHighlight = (
 
 const cachedRankingDepth = 1000;
 const emptySearchRankingTimes: RevalidationTimes = {refreshAfterMs: 10 * 60 * 1000, maxAgeMs: 60 * 60 * 1000};
+const sharedEmptySearchRankingRevalidateSeconds = 60 * 60;
+const emptySearchRankingShapeVersion = "1";
 
 interface EmptySearchRanking {
   total: HitsOnlySearchResponse["hits"]["total"];
@@ -52,6 +57,10 @@ const personLookupCache = new LRU<string, Promise<PersonSearch | undefined>>({ma
 
 const hitIndexName = (hit: ElasticSearchHit) => hit._index.split("_")[0];
 const hitKey = (hit: ElasticSearchHit) => `${hitIndexName(hit)}:${hit._id}`;
+function sharesEmptySearchRanking(filters: SearchFilterParams): boolean {
+  const {tagIds, authorIds, events, af, ...otherFilters} = filters;
+  return !tagIds?.length && !authorIds?.length && !wantsUpcomingEvents("", filters) && Object.values(otherFilters).every(value => value === undefined);
+}
 const stripIndexPrefix = (indexName: string) => algoliaIndexPrefix ? indexName.replace(new RegExp(algoliaIndexPrefix, "g"), "") : indexName;
 
 class ElasticService {
@@ -90,23 +99,26 @@ class ElasticService {
     return this.toSearchResult(indexName, params, result, start);
   }
 
-  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery): Promise<SearchResult> {
+  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery, options: {offset?: number} = {}): Promise<SearchResult> {
+    if (options.offset !== undefined && params.page !== undefined) {
+      throw new Error("Give either a page or an offset, not both");
+    }
     const start = Date.now();
     const {query = "", hitsPerPage = 10, page = 0, highlightPreTag, highlightPostTag, ...filters} = params;
-    const collectionNames = stripIndexPrefix(indexName).split(",").map(indexToCollectionName);
+    const collectionNames = uniq(stripIndexPrefix(indexName).split(",").map(indexToCollectionName));
     const reading = readSearch(query);
     const person = personSearchApplies(reading, collectionNames)
       ? await cachedPromise(personLookupCache, reading.search, () => this.lookupPerson(reading.search))
       : undefined;
     const request = compileSearchQuery({
       collectionNames, reading, filters, person,
-      offset: page * hitsPerPage,
+      offset: options.offset ?? (page * hitsPerPage),
       limit: hitsPerPage,
       preTag: highlightPreTag,
       postTag: highlightPostTag,
     });
     const result = isEmptyUnifiedQuery(params)
-      ? await this.searchWithCachedRanking(stringify({collectionNames: [...collectionNames].sort(), filters}), request)
+      ? await this.searchWithCachedRanking(collectionNames, filters, request)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);
   }
@@ -123,15 +135,19 @@ class ElasticService {
     return {total: response.hits.total, keys: response.hits.hits.map(hitKey)};
   }
 
-  private async searchWithCachedRanking(key: string, request: SearchRequest): Promise<HitsOnlySearchResponse> {
+  private cachedEmptySearchRanking(collectionNames: string[], filters: SearchFilterParams, request: SearchRequest): Promise<EmptySearchRanking> {
+    const key = stringify({collectionNames: [...collectionNames].sort(), filters});
+    const rank = () => this.fetchEmptySearchRanking(request);
+    if (sharesEmptySearchRanking(filters)) {
+      const sharedRank = unstable_cache(rank, ["emptySearchRanking", emptySearchRankingShapeVersion, key], {revalidate: sharedEmptySearchRankingRevalidateSeconds});
+      return sharedRank();
+    }
+    return revalidatingPromise(emptySearchRankings, key, rank, emptySearchRankingTimes, backgroundTask);
+  }
+
+  private async searchWithCachedRanking(collectionNames: string[], filters: SearchFilterParams, request: SearchRequest): Promise<HitsOnlySearchResponse> {
     const {from = 0, size = 10} = request;
-    const {total, keys} = await revalidatingPromise(
-      emptySearchRankings,
-      key,
-      () => this.fetchEmptySearchRanking(request),
-      emptySearchRankingTimes,
-      backgroundTask,
-    );
+    const {total, keys} = await this.cachedEmptySearchRanking(collectionNames, filters, request);
     if (from + size > keys.length && keys.length === cachedRankingDepth) {
       return this.client.completeSearch<ElasticDocument>(request);
     }

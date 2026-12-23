@@ -1,6 +1,15 @@
 import Revisions from "@/server/collections/revisions/collection";
 import AbstractRepo from "./AbstractRepo";
 import { recordPerfMetrics } from "./perfMetricWrapper";
+import { randomId } from "@/lib/random";
+
+export interface RevisionWithHtmlHead extends Pick<
+  DbRevision,
+  "_id" | "version" | "editedAt" | "wordCount" | "userId" | "collectionName" | "documentId" | "draft" | "html"
+> {
+  /** Whether `html` is from `RevisionHtmlHeads`, rather than being complete */
+  isHtmlHead: boolean;
+}
 
 class RevisionsRepo extends AbstractRepo<"Revisions"> {
   constructor() {
@@ -39,6 +48,40 @@ class RevisionsRepo extends AbstractRepo<"Revisions"> {
       AND COALESCE(t.deleted, t2.deleted) IS FALSE
       AND COALESCE(t."isPlaceholderPage", t2."isPlaceholderPage") IS FALSE
     `, [before, after]);
+  }
+
+  async getRevisionsWithHtmlHeads(revisionIds: string[]): Promise<RevisionWithHtmlHead[]> {
+    return this.getRawDb().any(`
+      -- RevisionsRepo.getRevisionsWithHtmlHeads
+      SELECT
+        r."_id",
+        r."version",
+        r."editedAt",
+        r."wordCount",
+        r."userId",
+        r."collectionName",
+        r."documentId",
+        r."draft",
+        COALESCE(h."html", r."html") AS "html",
+        h."_id" IS NOT NULL AS "isHtmlHead"
+      FROM "Revisions" r
+      LEFT JOIN "RevisionHtmlHeads" h ON h."revisionId" = r."_id"
+      WHERE r."_id" = ANY($(revisionIds))
+    `, { revisionIds });
+  }
+
+  async insertHtmlHeads(heads: Pick<DbRevisionHtmlHead, "revisionId" | "html">[]): Promise<void> {
+    await this.none(`
+      -- RevisionsRepo.insertHtmlHeads
+      INSERT INTO "RevisionHtmlHeads" ("_id", "createdAt", "revisionId", "html")
+      SELECT "_id", NOW(), "revisionId", "html"
+      FROM UNNEST($(ids)::TEXT[], $(revisionIds)::TEXT[], $(htmls)::TEXT[]) AS head("_id", "revisionId", "html")
+      ON CONFLICT ("revisionId") DO NOTHING
+    `, {
+      ids: heads.map(() => randomId()),
+      revisionIds: heads.map(({ revisionId }) => revisionId),
+      htmls: heads.map(({ html }) => html),
+    });
   }
 }
 

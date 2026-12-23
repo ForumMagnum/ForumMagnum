@@ -166,7 +166,7 @@ const KarmaChangePostBodiesQuery = gql(`
     posts(selector: $selector, limit: $limit, enableTotal: false) {
       results {
         _id
-        contents {
+        contentsExcerpt {
           _id
           htmlHighlight
         }
@@ -215,8 +215,8 @@ const KarmaChangesDisplay = ({ karmaChanges, handleClose }: {
 
   const postHighlightById = new Map<string, string>();
   for (const p of postBodiesData?.posts?.results ?? []) {
-    if (p.contents?.htmlHighlight) {
-      postHighlightById.set(p._id, p.contents.htmlHighlight);
+    if (p.contentsExcerpt?.htmlHighlight) {
+      postHighlightById.set(p._id, p.contentsExcerpt.htmlHighlight);
     }
   }
 

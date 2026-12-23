@@ -242,7 +242,7 @@ const EventSidebarTooltip = ({event}: {
   event: PostsList,
 }) => {
   const classes = useStyles(styles);
-  const { htmlHighlight = "" } = event.contents || {}
+  const { htmlHighlight = "" } = event.contentsExcerpt || {}
   const highlight = truncate(htmlHighlight, HIGHLIGHT_LENGTH)
   return <div>
     {event.group && <div className={classes.tooltipGroup}>{event.group.name}</div>}

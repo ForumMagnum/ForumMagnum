@@ -84,8 +84,8 @@ const PostBodyPrefix = ({post, revision}: {
         <Info className={classes.infoIcon}/>
       </LWTooltip>
     </div>}
-    {(isFriendlyUI() || ((post.contents?.wordCount ?? 0) < BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD)) && <LinkPostMessage post={post} negativeTopMargin={isFriendlyUI()} />}
-    {revision && post.contents && <PostsRevisionMessage post={post} />}
+    {(isFriendlyUI() || ((post.contentsExcerpt?.wordCount ?? 0) < BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD)) && <LinkPostMessage post={post} negativeTopMargin={isFriendlyUI()} />}
+    {revision && post.contentsExcerpt && <PostsRevisionMessage post={post} />}
   </>;
 }
 

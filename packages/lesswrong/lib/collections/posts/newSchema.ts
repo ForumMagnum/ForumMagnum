@@ -48,6 +48,7 @@ import { getDefaultViewSelector } from "../../utils/viewUtils";
 import { userCanViewJargonTerms } from "../../betas";
 import { stableSortTags } from "../tags/helpers";
 import { getLatestContentsRevision } from "../../../server/collections/revisions/helpers";
+import { getLatestContentsWithHtmlHead, getPostContentsExcerpt } from "@/server/collections/revisions/revisionExcerpts";
 import { marketInfoLoader } from "./annualReviewMarkets";
 import mapValues from "lodash/mapValues";
 import groupBy from "lodash/groupBy";
@@ -58,7 +59,7 @@ import {
   userOverNKarmaOrApproved,
   userOwns,
 } from "../../vulcan-users/permissions";
-import { getDenormalizedEditableResolver, getNormalizedEditableResolver, getNormalizedEditableSqlResolver, getRevisionsResolver, getNormalizedVersionResolver } from "@/lib/editor/make_editable";
+import { getDenormalizedEditableResolver, getNormalizedEditableResolver, getNormalizedEditableSqlResolver, getRevisionsResolver } from "@/lib/editor/make_editable";
 import { RevisionStorageType } from "../revisions/revisionSchemaTypes";
 import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField } from "@/lib/make_voteable";
 import { getLatestRev } from "@/server/editor/utils";
@@ -233,6 +234,16 @@ const schema = {
     },
   },
   contents_latest: DEFAULT_LATEST_REVISION_ID_FIELD,
+  // Prefer this to `contents` for anything that only needs an excerpt, since
+  // resolving `contents` loads the whole body from the database
+  contentsExcerpt: {
+    graphql: {
+      outputType: "RevisionExcerpt",
+      canRead: ["guests"],
+      arguments: "version: String",
+      resolver: getPostContentsExcerpt,
+    },
+  },
   revisions: {
     graphql: {
       outputType: "[Revision!]",
@@ -245,7 +256,10 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
-      resolver: getNormalizedVersionResolver("contents"),
+      resolver: async (post, _args, context) => {
+        const revision = await getLatestContentsWithHtmlHead(post, context);
+        return revision?.version ?? null;
+      },
     },
   },
   pingbacks: {
@@ -807,7 +821,7 @@ const schema = {
         if (typeof post.readTimeMinutesOverride === "number") {
           return normalizeValue(post.readTimeMinutesOverride);
         }
-        const revision = await getLatestContentsRevision(post, context);
+        const revision = await getLatestContentsWithHtmlHead(post, context);
         return revision?.wordCount ? normalizeValue(revision.wordCount / READ_WORDS_PER_MINUTE) : 1;
       },
       sqlResolver: ({ field, join }) =>
@@ -830,7 +844,7 @@ const schema = {
       outputType: "Int",
       canRead: ["guests"],
       resolver: async (post, _args, context) => {
-        const revision = await getLatestContentsRevision(post, context);
+        const revision = await getLatestContentsWithHtmlHead(post, context);
         return revision?.wordCount ?? 0;
       },
       sqlResolver: ({ field, join }) =>

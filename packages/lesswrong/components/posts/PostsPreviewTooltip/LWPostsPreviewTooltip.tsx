@@ -13,7 +13,8 @@ import { gql } from "@/lib/generated/gql-codegen";
 import PostsUserAndCoauthors from "../PostsUserAndCoauthors";
 import PostsTitle from "../PostsTitle";
 import { ContentItemBody } from "../../contents/ContentItemBody";
-import CommentsNode from "../../comments/CommentsNode";
+import CommentPool from "../../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../../comments/CommentPool/standardInitialStates";
 import BookmarkButton from "../BookmarkButton";
 import FormatDate from "../../common/FormatDate";
 import Loading from "../../vulcan-core/Loading";
@@ -211,7 +212,7 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
 
   const { loading, data: dataHighlight } = useQuery(HighlightWithHashQuery, {
     variables: { documentId: post?.fmCrosspost?.foreignPostId ?? post?._id, hash },
-    skip: !post || (!hash && !!post.contents),
+    skip: !post || (!hash && !!post.contentsExcerpt),
     fetchPolicy: "cache-first",
   });
   const postWithHighlight = dataHighlight?.post?.result;
@@ -227,7 +228,7 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
 
   if (!post) return null
   
-  const { wordCount = 0, htmlHighlight = "" } = post.contents || {}
+  const { wordCount = 0, htmlHighlight = "" } = post.contentsExcerpt || {}
 
   const highlightContents = postWithHighlight?.contents?.htmlHighlightStartingAtHash || post.customHighlight?.html || htmlHighlight
 
@@ -291,17 +292,15 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
         </div>
         {renderedComment
           ? <div className={classes.comment}>
-              <CommentsNode
+              <CommentPool
                 treeOptions={{
                   post,
                   hideReply: true,
-                  forceNotSingleLine: true,
                 }}
-                truncated
-                comment={renderedComment}
+                getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true, forceUnCollapsed: true })}
+                comments={[renderedComment]}
                 hoverPreview
-                forceUnCollapsed
-                noAutoScroll
+                ignoreUrl
               />
             </div>
           : loading

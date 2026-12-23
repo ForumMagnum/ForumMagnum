@@ -7,7 +7,6 @@ import withErrorBoundary from '../common/withErrorBoundary';
 import { commentGetKarma } from '../../lib/collections/comments/helpers'
 import { isMobile } from '../../lib/utils/isMobile'
 import { CommentTreeOptions } from './commentTree';
-import CoreTagIcon, { coreTagIconMap } from '../tagging/CoreTagIcon';
 import { metaNoticeStyles } from "./CommentsItem/metaNoticeStyles";
 import FormatDate from "../common/FormatDate";
 import ShowParentComment from "./ShowParentComment";
@@ -16,7 +15,8 @@ import CommentShortformIcon from "./CommentsItem/CommentShortformIcon";
 import PostsItemComments from "../posts/PostsItemComments";
 import ContentStyles from "../common/ContentStyles";
 import LWPopper from "../common/LWPopper";
-import CommentsNode from "./CommentsNode";
+import CommentPool from "./CommentPool/CommentPool";
+import { truncatedInitialStates } from "./CommentPool/standardInitialStates";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
 export const SINGLE_LINE_PADDING_TOP = 5
@@ -59,18 +59,6 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
   parentComment: {
     position: "relative",
     top: 5,
-  },
-  tagIcon: {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    marginLeft: -2,
-    marginRight: 8,
-    '& svg': {
-      width: 12,
-      height: 12,
-      fill: theme.palette.grey[600],
-    },
   },
   leadingInfo: {
     display:"inline-block",
@@ -150,13 +138,13 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
   }
 }))
 
-const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId, showDescendentCount, displayTagIcon=false }: {
+const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, showDescendentCount }: {
   treeOptions: CommentTreeOptions,
   comment: CommentsList,
   nestingLevel: number,
-  parentCommentId?: string,
+  /** Whether this is a reply to a comment that isn't being shown above it */
+  isParentHidden: boolean,
   showDescendentCount?: boolean,
-  displayTagIcon?: boolean,
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
@@ -164,16 +152,13 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
   
   if (!comment) return null
   
-  const { enableHoverPreview=true, hideSingleLineMeta, post, singleLinePostTitle, hideParentCommentToggle, deemphasizeCommentsExcludingUserIds } = treeOptions;
+  const { enableHoverPreview=true, hideSingleLineMeta, post, singleLinePostTitle, deemphasizeCommentsExcludingUserIds } = treeOptions;
 
   const contentToRender = comment.title || comment.contents?.plaintextMainText;
   const isModelText = !!comment.llmRunId && !!comment.contents?.html?.includes('class="llm-content-block"');
   const displayHoverOver = hover && ((comment.baseScore ?? 0) > -5) && !isMobile() && enableHoverPreview
   const renderHighlight = ((comment.baseScore ?? 0) > -5) && !comment.deleted
 
-  const parentTag = comment.tag;
-  const actuallyDisplayTagIcon = !!(displayTagIcon && parentTag && coreTagIconMap[parentTag.slug])
-  
   const effectiveNestingLevel = nestingLevel + (treeOptions.switchAlternatingHighlights ? 1 : 0);
   
   const deempphasizeComment = !!deemphasizeCommentsExcludingUserIds && !deemphasizeCommentsExcludingUserIds.has(comment.userId ?? '')
@@ -190,14 +175,9 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
         )}
       >
         {post && <CommentShortformIcon comment={comment} post={post} simple/>}
-        {actuallyDisplayTagIcon && <div className={classes.tagIcon}>
-          <CoreTagIcon tag={parentTag} />
-        </div>}
 
-        {/* We're often comparing null to undefined, so we need to explicitly use a double-eq-negation */}
-        {/* eslint-disable-next-line eqeqeq */}
-        {!hideParentCommentToggle && parentCommentId!=comment.parentCommentId && <span className={classes.parentComment}>
-          <ShowParentComment comment={comment} />
+        {isParentHidden && <span className={classes.parentComment}>
+          <ShowParentComment />
         </span>}
         {!comment.draft && <span className={classes.leadingInfo}>
           {commentGetKarma(comment, forumType)}
@@ -234,22 +214,19 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, parentCommentId,
         clickable={false}
       >
           <div className={classes.preview}>
-            <CommentsNode
-              truncated
-              nestingLevel={1}
-              comment={comment}
+            <CommentPool
+              comments={[comment]}
               treeOptions={{
                 ...treeOptions,
                 hideReply: true,
                 hideVoteBottom: true,
                 initialShowEdit: false,
-                forceSingleLine: false,
-                forceNotSingleLine: true,
                 switchAlternatingHighlights: false,
                 showEditInContext: false
               }}
+              getInitialStates={truncatedInitialStates}
               hoverPreview
-              noAutoScroll
+              ignoreUrl
             />
           </div>
       </LWPopper>

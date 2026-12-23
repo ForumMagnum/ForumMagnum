@@ -1,10 +1,9 @@
 import { useCallback, useState } from "react";
 import { useRecordPostView } from "../hooks/useRecordPostView";
-import { ThreadableCommentType, unflattenComments } from "../../lib/utils/unflatten";
 import type { CommentTreeOptions } from "../comments/commentTree";
 import { useTracking } from "../../lib/analyticsEvents";
 
-export const useRecentDiscussionThread = <T extends ThreadableCommentType>({
+export const useRecentDiscussionThread = ({
   post,
   comments,
   refetch,
@@ -12,7 +11,7 @@ export const useRecentDiscussionThread = <T extends ThreadableCommentType>({
   initialExpandAllThreads,
 }: {
   post: PostsList,
-  comments?: T[] | null,
+  comments?: Array<Pick<CommentsList, "_id">> | null,
   refetch: () => void,
   commentTreeOptions?: CommentTreeOptions,
   initialExpandAllThreads?: boolean,
@@ -39,12 +38,12 @@ export const useRecentDiscussionThread = <T extends ThreadableCommentType>({
       captureEvent("recentDiscussionPostHighlightToggled", {
         postId: post._id,
         expanded: newHighlightVisible,
-        wordCount: post.contents?.wordCount,
+        wordCount: post.contentsExcerpt?.wordCount,
       });
       
       markAsRead();
     },
-    [setHighlightVisible, highlightVisible, markAsRead, post._id, post.contents?.wordCount, captureEvent],
+    [setHighlightVisible, highlightVisible, markAsRead, post._id, post.contentsExcerpt?.wordCount, captureEvent],
   );
 
   const markCommentsAsRead = useCallback(
@@ -59,9 +58,6 @@ export const useRecentDiscussionThread = <T extends ThreadableCommentType>({
     },
     [recordPostCommentsView, post]
   );
-
-  const lastCommentId = comments?.[0]?._id;
-  const nestedComments = unflattenComments<T>(comments ?? []);
 
   const lastVisitedAt = markedAsVisitedAt || post.lastVisitedAt
 
@@ -81,8 +77,6 @@ export const useRecentDiscussionThread = <T extends ThreadableCommentType>({
   const isSkippable = comments && !comments.length && !probablyNeverCommentedOn;
 
   const treeOptions: CommentTreeOptions = {
-    scrollOnExpand: false,
-    lastCommentId: lastCommentId,
     highlightDate: lastVisitedAt ? new Date(lastVisitedAt) : undefined,
     refetch: refetch,
     condensed: true,
@@ -96,7 +90,6 @@ export const useRecentDiscussionThread = <T extends ThreadableCommentType>({
     markCommentsAsRead,
     expandAllThreads,
     lastVisitedAt,
-    nestedComments,
     treeOptions,
   };
 }

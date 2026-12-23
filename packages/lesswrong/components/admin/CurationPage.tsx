@@ -1,7 +1,6 @@
 "use client";
 
 import { filterWhereFieldsNotNull } from '@/lib/utils/typeGuardUtils';
-import { unflattenComments } from '@/lib/utils/unflatten';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions.ts';
 import React, { useState } from 'react';
 import { useCurrentUser } from '../common/withUser';
@@ -12,7 +11,7 @@ import BasicFormStyles from "../form-components/BasicFormStyles";
 import SectionTitle from "../common/SectionTitle";
 import ErrorAccessDenied from "../common/ErrorAccessDenied";
 import CurationNoticesItem from "./CurationNoticesItem";
-import CommentsList from "../comments/CommentsList";
+import CommentPool from "../comments/CommentPool/CommentPool";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '../hooks/defineStyles';
@@ -60,7 +59,6 @@ export const CurationPage = () => {
 
   const curationNoticesList = curationNotices.filter(notice => !notice.comment);
   const curationCommentsList = filterWhereFieldsNotNull(curationNotices, 'comment', 'post')
-  const curationCommentsAndPostsList = curationCommentsList.map(({comment, post}) => ({comment: unflattenComments([comment]), post}));
   
   if (!currentUser || !userIsAdminOrMod(currentUser)) {
     return <ErrorAccessDenied/>
@@ -82,10 +80,10 @@ export const CurationPage = () => {
             <h2>Draft Curation Notices</h2>
             {curationNoticesList?.map((curationNotice) => <CurationNoticesItem curationNotice={curationNotice} key={curationNotice._id}/>)}
             <h2>Published Curation Notices</h2>
-            {curationCommentsAndPostsList.map(({comment, post}) => (
-              <CommentsList
-                key={comment[0].item._id}
-                comments={comment}
+            {curationCommentsList.map(({comment, post}) => (
+              <CommentPool
+                key={comment._id}
+                comments={[comment]}
                 treeOptions={{
                   showCollapseButtons: true,
                   highlightDate: undefined,

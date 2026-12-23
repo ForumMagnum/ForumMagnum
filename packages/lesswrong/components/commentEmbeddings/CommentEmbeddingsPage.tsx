@@ -7,7 +7,8 @@ import { useQuery } from '@/lib/crud/useQuery';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import Loading from '../vulcan-core/Loading';
-import CommentsNode from '../comments/CommentsNode';
+import CommentPool from '../comments/CommentPool/CommentPool';
+import { truncatedInitialStates } from '../comments/CommentPool/standardInitialStates';
 import { Typography } from '../common/Typography';
 import { useCurrentUser } from '../common/withUser';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
@@ -229,16 +230,15 @@ const SearchResults = ({
           </Typography>
           {comments.map(comment => (
             <div key={comment._id} className={classes.commentWrapper}>
-              <CommentsNode
+              <CommentPool
                 treeOptions={{
                   condensed: false,
                   post: comment.post ?? undefined,
                   tag: comment.tag ?? undefined,
                   showPostTitle: true,
-                  forceNotSingleLine: true,
                 }}
-                comment={comment}
-                startThreadTruncated={true}
+                comments={[comment]}
+                getInitialStates={truncatedInitialStates}
               />
             </div>
           ))}

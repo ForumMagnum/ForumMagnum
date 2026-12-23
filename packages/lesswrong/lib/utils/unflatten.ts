@@ -16,21 +16,23 @@ export interface CommentTreeNode<T extends ThreadableCommentType> {
 // wrap the comments in an object with `item` and `children` fields. This
 // avoids cloning the comment object, which is good because the clone messes
 // with React's ability to detect whether updates are needed.
-export function unflattenComments<T extends ThreadableCommentType>(comments: Array<T>): Array<CommentTreeNode<T>>
+//
+// Comments whose parent isn't in the list are at the top level of the tree,
+// unless `orphanParentId` is given, in which case they're nested directly
+// under the comment with that ID (other than the ones that it's under itself).
+export function unflattenComments<T extends ThreadableCommentType>(comments: Array<T>, orphanParentId?: string): Array<CommentTreeNode<T>>
 {
   const commentTreeNodes: CommentTreeNode<T>[] = comments.map(comment => ({ item:comment, children:[] }))
   const commentTreeNodesById = keyBy(commentTreeNodes, c=>c.item._id);
+  const orphanParentNode = orphanParentId ? commentTreeNodesById[orphanParentId] : undefined;
+  const orphanParentRoot = orphanParentNode && getRootNode(orphanParentNode, commentTreeNodesById);
   const roots: CommentTreeNode<T>[] = [];
   
   for (const commentNode of commentTreeNodes) {
     const parentId = commentNode.item.parentCommentId;
-    if (parentId) {
-      const parentNode = commentTreeNodesById[parentId]
-      if (parentNode) {
-        parentNode.children.push(commentNode);
-      } else {
-        roots.push(commentNode);
-      }
+    const parentNode = (parentId && commentTreeNodesById[parentId]) || orphanParentNode;
+    if (parentNode && commentNode !== orphanParentRoot) {
+      parentNode.children.push(commentNode);
     } else {
       roots.push(commentNode);
     }
@@ -38,29 +40,9 @@ export function unflattenComments<T extends ThreadableCommentType>(comments: Arr
   return roots;
 }
 
-export function addGapIndicators<T extends ThreadableCommentType>(comments: Array<CommentTreeNode<T>>): Array<CommentTreeNode<T & {gapIndicator?: boolean}>> {
-  // Sometimes (such as /shortform page), a comment tree is rendered where some comments are not the direct descendant of the previous comment. 
-  // This function adds extra, empty comment nodes to make this UI more visually clear
-  return comments.map((node: CommentTreeNode<T>): CommentTreeNode<T & {gapIndicator?: boolean}> => {
-    if (node?.item?.parentCommentId !== node?.item?.topLevelCommentId) {
-      return {item: {...node.item, gapIndicator: true}, children: node.children}
-    }
-    return node
-  })
-}
-
-export function commentTreesEqual<Fragment extends ThreadableCommentType>(a: Array<CommentTreeNode<Fragment>>, b: Array<CommentTreeNode<Fragment>>) {
-  if (!!a !== !!b) return false;
-  if (!a && !b) return true;
-  if (a.length !== b.length) return false;
-  
-  for (let i=0; i<a.length; i++) {
-    if (a[i].item !== b[i].item)
-      return false;
-    if (!commentTreesEqual(a[i].children, b[i].children))
-      return false;
-  }
-  return true;
+function getRootNode<T extends ThreadableCommentType>(node: CommentTreeNode<T>, nodesById: Record<string, CommentTreeNode<T>>): CommentTreeNode<T> {
+  const parentNode = node.item.parentCommentId ? nodesById[node.item.parentCommentId] : undefined;
+  return parentNode ? getRootNode(parentNode, nodesById) : node;
 }
 
 export function flattenCommentBranch<T extends ThreadableCommentType>(branch: CommentTreeNode<T>): T[] {

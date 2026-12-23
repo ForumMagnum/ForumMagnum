@@ -2,11 +2,10 @@ import type { ForumTypeString } from "@/lib/instanceSettings";
 import React from "react";
 import { htmlToMarkdown } from "../editor/conversionUtils";
 import { renderToString } from "../emails/renderEmail";
-import { NextResponse } from "next/server";
 import { siteUrlSetting } from "@/lib/instanceSettings";
 import { combineUrls } from "@/lib/vulcan-lib/utils";
 import { makeMarkdownLinksAbsolute } from "./markdownLinks";
-import type { MarkdownPurpose } from "./apiUtil";
+import { createMarkdownResponse, type MarkdownPurpose } from "./apiUtil";
 
 export const markdownClasses: Record<string, string> = {
   title: "markdown-title",
@@ -21,7 +20,7 @@ export async function markdownResponse(reactTree: React.ReactNode, forumType: Fo
   purpose?: MarkdownPurpose
 }): Promise<Response> {
   const markdown = await renderReactToMarkdown(reactTree, forumType, options?.purpose);
-  return new NextResponse(markdown, { status: 200 });
+  return createMarkdownResponse(markdown);
 }
 
 export async function renderReactToMarkdown(

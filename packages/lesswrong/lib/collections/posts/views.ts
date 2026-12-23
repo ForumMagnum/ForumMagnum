@@ -490,7 +490,7 @@ function daily(terms: PostsViewTerms) {
 
 function tagRelevance({ sortedBy, tagId }: PostsViewTerms) {
   return {
-    // note: this relies on the selector filtering done in the default view
+    selector: { [`tagRelevance.${tagId}`]: {$gte: 1} },
     // sorts by the "sortedBy" parameter if it's been passed in, or otherwise sorts by tag relevance
     options: {
       sort: sortedBy && sortedBy !== "relevance"

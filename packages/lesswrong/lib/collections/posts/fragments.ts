@@ -211,10 +211,7 @@ export const UltraFeedPostFragment = gql(`
     contents {
       _id
       html
-      htmlHighlight
       wordCount
-      plaintextDescription
-      version
     }
     autoFrontpage
     votingSystem
@@ -320,8 +317,8 @@ export const PostsList = gql(`
   fragment PostsList on Post {
     ...PostsListBase
     deletedDraft
-    contents {
-      ...RevisionPreview
+    contentsExcerpt {
+      ...RevisionExcerptDisplay
     }
     isBookmarked
     fmCrosspost {
@@ -500,7 +497,7 @@ export const PostsExpandedHighlight = gql(`
 export const PostsPlaintextDescription = gql(`
   fragment PostsPlaintextDescription on Post {
     _id
-    contents {
+    contentsExcerpt {
       _id
       plaintextDescription
     }
@@ -545,8 +542,9 @@ export const PostsWithNavigationBase = gql(`
 export const PostsWithNavigationAndRevision = gql(`
   fragment PostsWithNavigationAndRevision on Post {
     ...PostsWithNavigationBase
-    contents(version: $version) {
-      ...RevisionPreview
+    contentsExcerpt(version: $version) {
+      ...RevisionExcerptDisplay
+      editedAt
     }
     pageContent(version: $version) {
       html
@@ -565,8 +563,8 @@ export const PostsWithNavigation = gql(`
   fragment PostsWithNavigation on Post {
     ...PostsWithNavigationBase
     myEditorAccess
-    contents {
-      ...RevisionPreview
+    contentsExcerpt {
+      ...RevisionExcerptDisplay
     }
     pageContent {
       html
@@ -671,6 +669,9 @@ export const PostsEditMutationFragment = gql(`
     contents {
       ...RevisionEdit
     }
+    contentsExcerpt {
+      ...RevisionExcerptDisplay
+    }
   }
 `)
 
@@ -731,9 +732,9 @@ export const SunshinePostsList = gql(`
     contents {
       _id
       html
-      htmlHighlight
-      wordCount
-      version
+    }
+    contentsExcerpt {
+      ...RevisionExcerptDisplay
     }
 
     automatedContentEvaluations {
@@ -912,7 +913,8 @@ fragment AiDigestEmailPost on Post {
   socialPreviewData {
     imageUrl
   }
-  contents {
+  contentsExcerpt {
+    _id
     plaintextDescription
     wordCount
   }

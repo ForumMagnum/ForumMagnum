@@ -104,6 +104,16 @@ const scoringOverrideRanges: Record<keyof FrontpageScoringOverrides, NumericRang
 
 const defaultFrontpageScoringParams: FrontpageScoringParams = mapValues(frontpageScoringParamSpecs, spec => spec.defaultValue);
 
+const loggedInFrontpageDefaults: Partial<FrontpageScoringParams> = {
+  karmaExponentUnread: 0.85,
+  karmaExponentRead: 0.85,
+  karmaExponentOffset: 40,
+  readPostsCap: 0.5,
+};
+
+export const getFrontpageScoringDefaults = (loggedIn: boolean): Partial<FrontpageScoringParams> | undefined =>
+  loggedIn ? loggedInFrontpageDefaults : undefined;
+
 export const isValidFrontpageScoringOverride = (name: keyof FrontpageScoringOverrides, value: unknown): value is number => {
   const { min, max, integer } = scoringOverrideRanges[name];
   return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max && (!integer || Number.isInteger(value));

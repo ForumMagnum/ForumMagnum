@@ -7,6 +7,18 @@ export function parseBooleanParam(value: string | null): boolean {
   return truthyValues.has(value.toLowerCase());
 }
 
+export function parsePageParam(value: string | null): number {
+  const parsed = Number.parseInt(value ?? "", 10);
+  return parsed > 0 ? parsed : 0;
+}
+
+export function createMarkdownResponse(markdown: string, status = 200): Response {
+  return new Response(markdown, {
+    status,
+    headers: { "content-type": "text/markdown; charset=utf-8" },
+  });
+}
+
 /**
  * What a markdown response is for.
  *  - "agent": an AI agent reading the markdown API (the default). Onsite links
