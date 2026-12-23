@@ -4,12 +4,7 @@ import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { LexicalCollaboration } from '@lexical/react/LexicalCollaborationContext';
 import {
   defineExtension,
-  type DOMExportOutput,
-  type DOMExportOutputMap,
-  type LexicalEditor as LexicalEditorType,
-  type LexicalNode,
   type LexicalNodeConfig,
-  TextNode,
 } from 'lexical';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import classNames from 'classnames';
@@ -28,9 +23,7 @@ import { TableContext } from '../lexical/plugins/TablePlugin';
 import PlaygroundNodes from '../lexical/nodes/PlaygroundNodes';
 import PlaygroundEditorTheme from '../lexical/themes/PlaygroundEditorTheme';
 import { ToolbarContext } from '../lexical/context/ToolbarContext';
-import { TableCellNode } from '@lexical/table';
-import { CodeHighlightNode, CodeNode } from '@lexical/code';
-import { exportTextNode } from './lexicalDomExport';
+import { buildEditorExportMap } from './lexicalDomExport';
 import { HorizontalRuleExtension } from '@lexical/extension';
 import ErrorBoundary from '../common/ErrorBoundary';
 import DeferRender from '../common/DeferRender';
@@ -284,69 +277,6 @@ interface LexicalEditorProps {
   children?: React.ReactNode;
 }
 
-const getCodeHighlightClassName = (highlightType: string | null | undefined) => {
-  if (!highlightType) {
-    return undefined;
-  }
-  return PlaygroundEditorTheme.codeHighlight?.[highlightType];
-};
-
-const exportCodeHighlightNode = (_editor: LexicalEditorType, target: LexicalNode): DOMExportOutput => {
-  if (!(target instanceof CodeHighlightNode)) {
-    return { element: null };
-  }
-  const text = target.getTextContent();
-  const highlightType = target.getHighlightType();
-  const className = getCodeHighlightClassName(highlightType);
-  if (!className) {
-    return { element: document.createTextNode(text) };
-  }
-  const span = document.createElement('span');
-  span.className = className;
-  span.textContent = text;
-  return { element: span };
-};
-
-const exportTableCellNode = (editor: LexicalEditorType, target: LexicalNode): DOMExportOutput => {
-  if (!(target instanceof TableCellNode)) {
-    return { element: null };
-  }
-  const output = target.exportDOM(editor);
-  if (output.element && 'style' in output.element) {
-    output.element.style = '';
-  }
-  return output;
-};
-
-const formatCodeGutter = (lineCount: number) => {
-  const lines = Array.from({ length: lineCount }, (_, index) => String(index + 1));
-  return lines.join('\n');
-};
-
-const exportCodeNode = (editor: LexicalEditorType, target: LexicalNode): DOMExportOutput => {
-  if (!(target instanceof CodeNode)) {
-    return { element: null };
-  }
-  const output = target.exportDOM(editor);
-  if (output.element instanceof HTMLElement) {
-    const textContent = target.getTextContent();
-    const lines = textContent.split('\n');
-    const lastLineIndex = lines.length - 1;
-    // Avoid an extra gutter line when the code ends with a single trailing newline, which is itself stripped from the exported html.
-    // Otherwise, we get the appearance of an empty newline at the end of the codeblock, but also a vertical scrollbar.
-    const trailingLineCountAdjustment = lines[lastLineIndex] === '' ? 1 : 0;
-    const adjustedLineCount = Math.max(1, lines.length - trailingLineCountAdjustment);
-    const lineCount = adjustedLineCount;
-    output.element.setAttribute('data-gutter', formatCodeGutter(lineCount));
-    // Set the digit count so CSS can compute gutter width dynamically.
-    const digitCount = String(lineCount).length;
-    if (digitCount > 1) {
-      output.element.style.setProperty('--gutter-chars', String(digitCount));
-    }
-  }
-  return output;
-};
-
 const LexicalEditor = ({
   data = '',
   placeholder = 'Start writing...',
@@ -457,16 +387,10 @@ const LexicalEditor = ({
 
   const app = useMemo(
     () => {
-      const domExportMap: DOMExportOutputMap = new Map();
-      domExportMap.set(TextNode, exportTextNode);
-      domExportMap.set(TableCellNode, exportTableCellNode);
-      domExportMap.set(CodeNode, exportCodeNode);
-      domExportMap.set(CodeHighlightNode, exportCodeHighlightNode);
-
       return defineExtension({
         $initialEditorState: null,
         html: {
-          export: domExportMap,
+          export: buildEditorExportMap(),
         },
         name: '@lexical/playground',
         namespace: 'Playground',
