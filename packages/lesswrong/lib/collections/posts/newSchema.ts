@@ -1,5 +1,6 @@
 import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD, DEFAULT_LATEST_REVISION_ID_FIELD, DEFAULT_LEGACY_DATA_FIELD, DEFAULT_SCHEMA_VERSION_FIELD } from "@/lib/collections/helpers/sharedFieldConstants";
 import { getDomain } from "../../vulcan-lib/utils";
+import { getCityName } from "../../geocoding";
 import moment from "moment";
 import {
   googleLocationToMongoLocation, accessFilterMultiple,
@@ -3235,6 +3236,13 @@ const schema = {
         optional: true,
         blackbox: true,
       },
+    },
+  },
+  cityName: {
+    graphql: {
+      outputType: "String",
+      canRead: [documentIsNotDeleted],
+      resolver: (post) => getCityName(post.googleLocation),
     },
   },
   location: {

@@ -4801,6 +4801,7 @@ type Post {
   globalEvent: Boolean!
   mongoLocation: JSON
   googleLocation: JSON
+  cityName: String
   location: String
   contactInfo: String
   facebookLink: String
@@ -7073,6 +7074,7 @@ type RevisionExcerpt {
   editedAt: Date!
   wordCount: Float!
   htmlHighlight: String!
+  htmlExcerpt(maxLength: Int!): String!
   plaintextDescription: String!
 }
 

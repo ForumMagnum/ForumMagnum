@@ -70,3 +70,17 @@ export function isInPoliticalEntity(googleLocation: AnyBecauseHard, politicalEnt
     entry.types.some((type: string) => type === 'political') && entry.long_name === politicalEntity
   ))
 }
+
+/**
+ * Given a Google Maps reverse geocoding result, find the name of the city it's
+ * in, or if it isn't in one, of the smallest larger region that has a name.
+ */
+export function getCityName(googleLocation: AnyBecauseHard): string|null {
+  const addressComponents: AnyBecauseHard[] = googleLocation?.address_components ?? [];
+  const locationTypePreferenceOrdering = ["locality", "political", "country"];
+  for (const locationType of locationTypePreferenceOrdering) {
+    const component = addressComponents.find(({ types }) => types.includes(locationType));
+    if (component) return component.long_name;
+  }
+  return null;
+}

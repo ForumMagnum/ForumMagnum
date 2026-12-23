@@ -4312,6 +4312,7 @@ interface Post {
   globalEvent: boolean;
   mongoLocation: any;
   googleLocation: any;
+  cityName: string | null;
   location: string | null;
   contactInfo: string | null;
   facebookLink: string | null;
@@ -6523,6 +6524,7 @@ interface RevisionExcerpt {
   editedAt: Date;
   wordCount: number;
   htmlHighlight: string;
+  htmlExcerpt: string;
   plaintextDescription: string;
 }
 

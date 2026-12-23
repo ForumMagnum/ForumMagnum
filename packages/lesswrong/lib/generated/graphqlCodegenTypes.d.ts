@@ -5709,6 +5709,7 @@ type Post = {
   canonicalSequence?: Maybe<Sequence>;
   canonicalSequenceId?: Maybe<Scalars['String']['output']>;
   canonicalSource?: Maybe<Scalars['String']['output']>;
+  cityName?: Maybe<Scalars['String']['output']>;
   clickCount?: Maybe<Scalars['Float']['output']>;
   coauthorStatuses?: Maybe<Array<CoauthorStatusOutput>>;
   coauthorUserIds: Array<Scalars['String']['output']>;
@@ -9972,10 +9973,16 @@ type RevisionExcerpt = {
   __typename?: 'RevisionExcerpt';
   _id: Scalars['String']['output'];
   editedAt: Scalars['Date']['output'];
+  htmlExcerpt: Scalars['String']['output'];
   htmlHighlight: Scalars['String']['output'];
   plaintextDescription: Scalars['String']['output'];
   version: Scalars['String']['output'];
   wordCount: Scalars['Float']['output'];
+};
+
+
+type RevisionExcerpthtmlExcerptArgs = {
+  maxLength: Scalars['Int']['input'];
 };
 
 type RevisionOriginalContent = {
@@ -17277,7 +17284,7 @@ type SetPersonalMapLocationDialogQuery = SetPersonalMapLocationDialogQuery_Query
 
 type multiPostTabNavigationEventsListQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
-  & PostsList
+  & SidebarEvent
 );
 
 type multiPostTabNavigationEventsListQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostTabNavigationEventsListQueryQuery_posts_MultiPostOutput_results_Post> };
@@ -26127,6 +26134,12 @@ type PostsBestOfList = (
   { __typename?: 'Post', firstVideoAttribsForPreview: any | null, podcastEpisode: PostsBestOfList_Post_podcastEpisode_PodcastEpisode | null, socialPreviewData: PostsBestOfList_Post_socialPreviewData_SocialPreviewType }
   & PostsListWithVotes
 );
+
+type SidebarEvent_Post_group_Localgroup = { __typename?: 'Localgroup', _id: string, name: string };
+
+type SidebarEvent_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, htmlExcerpt: string };
+
+type SidebarEvent = { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null, startTime: string | null, endTime: string | null, onlineEvent: boolean, location: string | null, cityName: string | null, group: SidebarEvent_Post_group_Localgroup | null, contentsExcerpt: SidebarEvent_Post_contentsExcerpt_RevisionExcerpt | null };
 
 type PostsRSSFeed_Post_contents_Revision = (
   { __typename?: 'Revision' }

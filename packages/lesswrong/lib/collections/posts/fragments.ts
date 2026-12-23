@@ -844,6 +844,29 @@ export const PostsBestOfList = gql(`
   }
 `)
 
+export const SidebarEvent = gql(`
+  fragment SidebarEvent on Post {
+    _id
+    slug
+    title
+    isEvent
+    groupId
+    startTime
+    endTime
+    onlineEvent
+    location
+    cityName
+    group {
+      _id
+      name
+    }
+    contentsExcerpt {
+      _id
+      htmlExcerpt(maxLength: 600)
+    }
+  }
+`)
+
 export const PostsRSSFeed = gql(`
   fragment PostsRSSFeed on Post {
     ...PostsDetails
