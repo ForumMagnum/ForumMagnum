@@ -151,7 +151,7 @@
     "bowser": "^1.9.4",
     "cheerio": "1.0.0-rc.9",
     "chokidar": "^3.5.0",
-    "ckeditor5": "49.0.0",
+    "ckeditor5": "49.3.2",
     "classnames": "^2.2.6",
     "cloudinary": "^2.11.0",
     "crypto-js": "^4.2.0",
