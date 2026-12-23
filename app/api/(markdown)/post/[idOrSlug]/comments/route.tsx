@@ -70,6 +70,16 @@ const OLD_COMMENTS_QUERY = gql(`
   }
 `);
 
+const ANSWERS_AND_REPLIES_QUERY = gql(`
+  query PostMarkdownAnswersAndReplies($_id: String!, $sortBy: String, $limit: Int) {
+    comments(selector: { answersAndReplies: { postId: $_id, sortBy: $sortBy } }, limit: $limit) {
+      results {
+        ...CommentsMarkdownFragment
+      }
+    }
+  }
+`);
+
 export async function GET(req: NextRequest, { params }: { params: Promise<{ idOrSlug: string }> }) {
   const { idOrSlug } = await params;
   if (!idOrSlug) return new Response("No ID or slug provided", { status: 400 });
@@ -94,13 +104,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ idOr
     : sort === "old"
       ? OLD_COMMENTS_QUERY
       : TOP_COMMENTS_QUERY;
-  const { data: commentsData } = await runQuery(queryBySort, {
-    _id: rawPost._id,
-    limit,
-  }, resolverContext);
-  const comments = commentsData?.comments?.results ?? [];
-  const commentCount = post.commentCount ?? comments.length;
-  const isTruncated = commentCount > comments.length;
+  const [{ data: answersData }, { data: commentsData }] = await Promise.all([
+    runQuery(ANSWERS_AND_REPLIES_QUERY, { _id: rawPost._id, sortBy: sort, limit }, resolverContext),
+    runQuery(queryBySort, { _id: rawPost._id, limit }, resolverContext),
+  ]);
+  const answersAndReplies = answersData?.comments?.results ?? [];
+  const comments = (commentsData?.comments?.results ?? []).slice(0, limit - answersAndReplies.length);
+  const shownCount = answersAndReplies.length + comments.length;
+  const commentCount = post.commentCount ?? shownCount;
+  const isTruncated = shownCount >= limit && commentCount > shownCount;
 
   return await markdownResponse(
     <div>
@@ -112,7 +124,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ idOr
         Post URL (HTML): <a href={`/posts/${post._id}/${post.slug}`}>{`/posts/${post._id}/${post.slug}`}</a>
       </div>
       <div>
-        Showing {comments.length} of {commentCount} comments (sort={sort}).
+        Showing {shownCount} of {commentCount} comments (sort={sort}).
       </div>
       {isTruncated ? (
         <div>
@@ -124,6 +136,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ idOr
           ? "Reaction user names: included."
           : <>For reaction user names, use <code>?includeReactionUsers=1</code>.</>}
       </div>
+      {answersAndReplies.length > 0 ? (
+        <>
+          <h2>Answers and Replies to Them</h2>
+          <MarkdownCommentsList
+            comments={answersAndReplies}
+            includeReactionUsers={includeReactionUsers}
+            markdownRouteBase={`/api/post/${post.slug}/comments`}
+            htmlRouteBase={`/posts/${post._id}/${post.slug}/comment`}
+          />
+          {comments.length > 0 ? <h2>Other Comments</h2> : null}
+        </>
+      ) : null}
       <MarkdownCommentsList
         comments={comments}
         includeReactionUsers={includeReactionUsers}

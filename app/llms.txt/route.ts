@@ -13,19 +13,17 @@ const llmsTxtMarkdown = ({ siteName, tagline, urlPrefix }: LlmsTxtParams) => `# 
 
 > ${tagline}
 
-Most pages on ${siteName} have a Markdown version that is more friendly to AI
-agents than the HTML version. Routes starting with /api/ return Markdown or
-JSON. For other routes, request the Markdown version with an
-\`Accept: text/markdown\` header or a \`?format=markdown\` query parameter.
+- Keyword search: ${urlPrefix}/api/search?search=...
+- GraphQL API, for lists such as all of a user's comments: ${urlPrefix}/graphql
+- Markdown version of a page: add \`?format=markdown\` to its URL
 
-The full API documentation, including how to help a user review or edit a
-post draft they have shared with you, is at ${urlPrefix}/api/SKILL.md (also
-available as ${urlPrefix}/llms-full.txt). To report bugs or gaps in the agent
-API, POST to ${urlPrefix}/api/agent/feedback as described there.
+${urlPrefix}/api/SKILL.md explains how to use these, with example queries. No
+account or API key is required.
 
 ## Docs
 
-- [Markdown API documentation](${urlPrefix}/api/SKILL.md): Routes for reading posts, comments, tags, users and sequences, and the API for commenting on and editing shared drafts
+- [Reading, searching and querying](${urlPrefix}/api/SKILL.md): How to use search, GraphQL and Markdown pages
+- [Helping with a draft](${urlPrefix}/api/EDITOR_API_AND_GUIDELINES.md): The API for commenting on and editing a post draft that a user has shared with you
 - [About](${urlPrefix}/api/about): What this site is and what it's for
 - [FAQ](${urlPrefix}/api/faq): Frequently asked questions about the site
 - [Policy for LLM writing](${urlPrefix}/api/post/KXujJjnmP85u8eM6B): Rules for posting AI-generated or AI-assisted content

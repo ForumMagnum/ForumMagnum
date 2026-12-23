@@ -1,3 +1,5 @@
+import { maxAllowedApiSkip } from "@/lib/instanceSettings";
+import { parsePageParam } from "@/server/markdownApi/apiUtil";
 import { gql } from "@/lib/generated/gql-codegen";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { markdownClasses, markdownResponse, renderReactToMarkdown } from "@/server/markdownApi/markdownResponse";
@@ -36,11 +38,17 @@ const TAG_QUERY = gql(`
 `);
 
 const TAG_POSTS_QUERY = gql(`
-  query MarkdownTagPosts($tagId: String!, $limit: Int) {
-    posts(selector: { tagRelevance: { tagId: $tagId } }, limit: $limit) {
+  query MarkdownTagPosts($tagId: String!, $limit: Int, $offset: Int) {
+    posts(
+      selector: { tagRelevance: { tagId: $tagId } }
+      limit: $limit
+      offset: $offset
+      enableTotal: true
+    ) {
       results {
         ...MarkdownPostsList
       }
+      totalCount
     }
   }
 `);
@@ -65,9 +73,19 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     });
   }
 
-  const limit = Math.min(getPostsListLimit(req), 12);
-  const { data: postData } = await runQuery(TAG_POSTS_QUERY, { tagId: tag._id, limit }, resolverContext);
+  const limit = getPostsListLimit(req);
+  const offset = parsePageParam(req.nextUrl.searchParams.get("page")) * limit;
+  const maxOffset = maxAllowedApiSkip.get(resolverContext);
+  if (maxOffset && offset > maxOffset) {
+    return new Response(`This page only lists the first ${maxOffset + limit} posts. To list more, query GraphQL by date range, as described in /api/SKILL.md.`, { status: 400 });
+  }
+  const { data: postData } = await runQuery(TAG_POSTS_QUERY, {
+    tagId: tag._id,
+    limit,
+    offset,
+  }, resolverContext);
   const taggedPosts = postData?.posts?.results ?? [];
+  const totalCount = postData?.posts?.totalCount ?? taggedPosts.length;
 
   return await markdownResponse(
     <div>
@@ -104,6 +122,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
       {!tag.wikiOnly ? (
         <>
           <h2>Posts Tagged {tag.name}</h2>
+          <div>
+            {taggedPosts.length > 0
+              ? `Showing posts ${offset + 1} to ${offset + taggedPosts.length} of ${totalCount}, most relevant first.`
+              : "No posts to show."}
+          </div>
+          {totalCount > offset + taggedPosts.length ? (
+            <div>
+              For more, use <code>?limit=...</code> (max 100) and <code>?page=...</code> (starts at 0).
+            </div>
+          ) : null}
           <MarkdownPostsList posts={taggedPosts} includeExcerpt={false} />
         </>
       ) : null}
