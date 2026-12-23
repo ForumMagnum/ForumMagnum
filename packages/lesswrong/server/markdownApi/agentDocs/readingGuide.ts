@@ -78,6 +78,31 @@ List the posts with a wikitag:
   results than this allows, query one date range at a time.
 - totalCount: number of matches, including those beyond the limit.
 
+To follow up on a list of posts or comments, such as search results, look them
+all up in one request:
+
+    { posts(
+        selector: { default: { exactPostIds: ["uMQ3cqWDPHhjtiesc", "AqsjZwxHNqH64C2b6"] } }
+        limit: 100
+      ) { results { _id title contents { markdown } } } }
+
+    { comments(
+        selector: { default: { commentIds: ["rHrS4oWGZa3cWcgqe", "ABcBNe2sAP4jAHykn"] } }
+        limit: 100
+      ) { results { _id pageUrl contents { markdown } } } }
+
+Results may come back in a different order, so include _id.
+
+One request can also combine several queries, if you give each one a name. This
+gets the top comments on two posts:
+
+    { first: comments(
+        selector: { postCommentsTop: { postId: "uMQ3cqWDPHhjtiesc" } }, limit: 20
+      ) { results { _id baseScore contents { markdown } } }
+      second: comments(
+        selector: { postCommentsTop: { postId: "AqsjZwxHNqH64C2b6" } }, limit: 20
+      ) { results { _id baseScore contents { markdown } } } }
+
 To see the other ways to list comments, and the filters each one takes:
 
     { __type(name: "CommentSelector") { inputFields { name type { name } } } }
