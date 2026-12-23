@@ -144,9 +144,9 @@ const UltraFeedSuggestedUserCard = ({
   const currentUserId = useCurrentUserId();
   const navigate = useNavigate();
   
-  const { htmlBio, displayName } = user;
+  const { htmlBioExcerpt, displayName } = user;
   const profileUrl = userGetProfileUrl(user);
-  const hasBio = !!(htmlBio && htmlBio.trim().length > 0);
+  const hasBio = !!(htmlBioExcerpt && htmlBioExcerpt.trim().length > 0);
   
   const { data: postsData, loading: postsLoading } = useQuery(UserRecentPostsQuery, {
     variables: {
@@ -211,7 +211,7 @@ const UltraFeedSuggestedUserCard = ({
           <ContentStyles className={classes.bio} contentType='postHighlight'>
             <div 
               className={classes.bioText} 
-              dangerouslySetInnerHTML={{__html: htmlBio}}
+              dangerouslySetInnerHTML={{__html: htmlBioExcerpt}}
             />
           </ContentStyles>
         )}

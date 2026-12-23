@@ -8287,7 +8287,7 @@ type User {
   careerStage: [String!]
   website: String
   bio: String
-  htmlBio: String!
+  htmlBio(maxLength: Int): String!
   fmCrosspostUserId: String
   linkedinProfileURL: String
   facebookProfileURL: String

@@ -168,7 +168,7 @@ const UltraFeedUserCard = ({ user, inModal = false, onNameVisibilityChange }: {
     return <div className={classes.root}>User not found</div>;
   }
 
-  const { htmlBio, displayName } = user;
+  const { htmlBioExcerpt, displayName } = user;
   const profileUrl = userGetProfileUrl(user);
 
   if (inModal) {
@@ -198,9 +198,9 @@ const UltraFeedUserCard = ({ user, inModal = false, onNameVisibilityChange }: {
             <div className={classes.metaRow}>
               <UserMetaInfo user={user} />
             </div>
-            {htmlBio && (
+            {htmlBioExcerpt && (
               <FeedContentBody
-                html={htmlBio}
+                html={htmlBioExcerpt}
                 initialWordCount={SHOW_ALL_BREAKPOINT_VALUE}
                 maxWordCount={SHOW_ALL_BREAKPOINT_VALUE}
                 className={classes.bio}
@@ -237,9 +237,9 @@ const UltraFeedUserCard = ({ user, inModal = false, onNameVisibilityChange }: {
         <div className={classes.metaRow}>
           <UserMetaInfo user={user} />
         </div>
-        {htmlBio && (
+        {htmlBioExcerpt && (
           <FeedContentBody
-            html={htmlBio}
+            html={htmlBioExcerpt}
             initialWordCount={250}
             maxWordCount={1000}
             continueReadingUrl={profileUrl}

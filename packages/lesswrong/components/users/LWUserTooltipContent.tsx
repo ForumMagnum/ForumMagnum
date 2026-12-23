@@ -30,7 +30,9 @@ const UserTooltipProfileQuery = gql(`
   query userTooltipProfileQuery($documentId: String) {
     user(input: { selector: { documentId: $documentId } }) {
       result {
-        ...UsersProfile
+        _id
+        voteReceivedCount
+        htmlBio
       }
     }
   }
@@ -151,7 +153,17 @@ export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
-  const { htmlBio, displayName } = user;
+  const { displayName } = user;
+
+  const { data: profileData } = useQuery(UserTooltipProfileQuery, {
+    variables: { documentId: user._id },
+  });
+  const profile = profileData?.user?.result;
+  const enrichedUser = profile
+    ? { ...user, voteReceivedCount: profile.voteReceivedCount }
+    : user;
+  const htmlBio = profile?.htmlBio ?? user.htmlBioExcerpt;
+
   const bioId = useId();
   const bioRef = useRef<HTMLDivElement>(null);
   const [bioExpanded, setBioExpanded] = useState(false);
@@ -178,14 +190,6 @@ export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
     },
     notifyOnNetworkStatusChange: true,
   });
-
-  const { data: profileData } = useQuery(UserTooltipProfileQuery, {
-    variables: { documentId: user._id },
-  });
-
-  const enrichedUser = profileData?.user?.result
-    ? { ...user, voteReceivedCount: profileData.user.result.voteReceivedCount }
-    : user;
 
   const results = data?.posts?.results;
   // postCount only counts owned, approved, non-draft, non-rejected posts.
