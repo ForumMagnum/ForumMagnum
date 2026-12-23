@@ -2,7 +2,8 @@ import React from 'react';
 import type { CommentTreeOptions } from './commentTree';
 import { useSuspenseQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import CommentsNode from "./CommentsNode";
+import CommentPool from "./CommentPool/CommentPool";
+import type { CommentPoolOptions } from "./CommentPool/CommentPoolProvider";
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import Loading from '../vulcan-core/Loading';
 
@@ -22,26 +23,27 @@ type CommentByIdProps = {
   isChild?: boolean,
   treeOptions: CommentTreeOptions,
   loadChildren: boolean,
-};
+} & Pick<CommentPoolOptions, "getInitialStates">;
 
 /**
  * Load and display a comment by ID. While loading, suspends; if you use this
  * version of the component you probably want to provide a suspense boundary
  * for it.
  */
-export const CommentByIdSuspense = ({commentId, nestingLevel=0, isChild=false, treeOptions, loadChildren}: CommentByIdProps) => {
+export const CommentByIdSuspense = ({commentId, nestingLevel=0, isChild=false, treeOptions, loadChildren, getInitialStates}: CommentByIdProps) => {
   const { data } = useSuspenseQuery(CommentsListQuery, {
     variables: { documentId: commentId },
   });
   const comment = data?.comment?.result;
   if (!comment) return null;
   
-  return <CommentsNode
-    comment={comment}
+  return <CommentPool
+    comments={[comment]}
     nestingLevel={nestingLevel}
     isChild={isChild}
     treeOptions={treeOptions}
-    loadChildrenSeparately={loadChildren}
+    loadReplies={loadChildren ? "all" : undefined}
+    getInitialStates={getInitialStates}
   />
 }
 

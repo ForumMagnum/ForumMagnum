@@ -120,7 +120,6 @@ const CommentFrame = ({
   isNewComment,
   isReplyToAnswer,
   hoverPreview,
-  shortform,
   showPinnedOnProfile,
   children,
   className,
@@ -138,14 +137,13 @@ const CommentFrame = ({
   isNewComment?: boolean,
   isReplyToAnswer?: boolean,
   hoverPreview?: boolean,
-  shortform?: boolean,
   showPinnedOnProfile?: boolean,
   
   children: React.ReactNode,
   className?: string,
 }) => {
   const classes = useStyles(styles);
-  const { condensed, postPage, switchAlternatingHighlights } = treeOptions;
+  const { condensed, post, postPage, switchAlternatingHighlights } = treeOptions;
   const effectiveNestingLevel = nestingLevel + (switchAlternatingHighlights ? 1 : 0);
   
   const nodeClass = classNames(
@@ -165,7 +163,7 @@ const CommentFrame = ({
     !hasChildren && classes.answerLeafComment,
     isSingleLine && classes.isSingleLine,
     condensed && classes.condensed,
-    postPage && shortform && (effectiveNestingLevel===1) && classes.shortformTop,
+    postPage && post?.shortform && (effectiveNestingLevel===1) && classes.shortformTop,
     hoverPreview && classes.hoverPreview,
     comment.hideModeratorHat ? false : comment.moderatorHat && classes.moderatorHat,
     comment.promoted && classes.promoted,

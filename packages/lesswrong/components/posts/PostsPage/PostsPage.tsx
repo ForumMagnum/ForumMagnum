@@ -2,7 +2,7 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { getResponseCounts, isDialogueParticipant, postGetNarrationRecording, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
-import { commentGetDefaultView, commentIncludedInCounts } from '../../../lib/collections/comments/helpers'
+import { commentGetDefaultView } from '../../../lib/collections/comments/helpers'
 import { useCurrentUser } from '../../common/withUser';
 import withErrorBoundary from '../../common/withErrorBoundary'
 import { useRecordPostView } from '../../hooks/useRecordPostView';
@@ -17,7 +17,7 @@ import { isValidCommentView } from '../../../lib/commentViewOptions';
 import isEmpty from 'lodash/isEmpty';
 import qs from 'qs';
 import { subscriptionTypes } from '../../../lib/collections/subscriptions/helpers';
-import { unflattenComments } from '../../../lib/utils/unflatten';
+import { unflattenComments, type CommentTreeNode } from '../../../lib/utils/unflatten';
 import { postHasAudioPlayer } from './PostsAudioPlayerWrapper';
 import { ImageProvider } from './ImageContext';
 import { getMarketInfo, highlightMarket } from '../../../lib/collections/posts/annualReviewMarkets';
@@ -53,7 +53,8 @@ import Row from "../../common/Row";
 import AnalyticsInViewTracker from "../../common/AnalyticsInViewTracker";
 import PostsPageQuestionContent from "../../questions/PostsPageQuestionContent";
 import AFUnreviewedCommentCount from "../../alignment-forum/AFUnreviewedCommentCount";
-import CommentsListSection from "../../comments/CommentsListSection";
+import CommentsListSection, { CommentsListSectionPoolProvider } from "../../comments/CommentsListSection";
+import { useCommentPoolComments } from "../../comments/CommentPool/CommentPoolContext";
 import { usePublishedNarrationComments } from "../../narration/narrationComments";
 import NarrationPlayer from "../../narration/NarrationPlayer";
 import { useNarrationPlayerPeek } from "../../narration/useNarrationPlayerPeek";
@@ -522,7 +523,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     skip: preview,
   });
 
-  const { loading, data: rawData, networkStatus, loadMoreProps: { loadAll } } = lazyResults;
+  const { loading, data: rawData, networkStatus, loadMoreProps: { loadAll, hidden: hasAllComments } } = lazyResults;
   const rawComments = rawData?.comments?.results;
   const loadingMore = networkStatus === NetworkStatus.fetchMore;
 
@@ -542,12 +543,8 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, rawComments, currentUser?._id]);
 
-  const displayedPublicCommentCount = comments?.filter(c => commentIncludedInCounts(c))?.length ?? 0;
   const { commentCount: totalComments } = getResponseCounts({ post, answers, forumType })
-  const commentTree = useMemo(() => unflattenComments(comments ?? []), [comments]);
   const answersTree = useMemo(() => unflattenComments(answersAndReplies ?? []), [answersAndReplies]);
-  const answersThenComments = useMemo(() => [...answersTree, ...commentTree], [answersTree, commentTree]);
-  usePublishedNarrationComments(answersThenComments);
   const answerCount = post.question ? answersTree.length : undefined;
 
   // Hide the table of contents on questions that are foreign crossposts
@@ -564,27 +561,6 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
       />
     : null;
 
-  const hashCommentId = urlState.hash.length >= 1 ? urlState.hash.slice(1) : null;
-  // If the comment reference in the hash doesn't appear in the page, try and load it separately as a permalinked comment
-  const showHashCommentFallback = useMemo(() => (
-    hashCommentId && !loading && ![...(comments ?? []), ...(answersAndReplies ?? [])].map(({ _id }) => _id).includes(hashCommentId)
-  ), [answersAndReplies, hashCommentId, loading, comments]);
-
-  const [permalinkedCommentId, setPermalinkedCommentId] = useState((fullPost && !isDebateResponseLink) ? (linkedCommentId ?? null) : null)
-  // Don't show loading state if we are are getting the id from the hash, because it might be a hash referencing a non-comment id in the page
-  const silentLoadingPermalink = permalinkedCommentId === hashCommentId;
-  useEffect(() => { // useEffect required because `location.hash` isn't sent to the server
-    if (!isDebateResponseLink) {
-      if (linkedCommentId) {
-        setPermalinkedCommentId(linkedCommentId)
-      } else if (showHashCommentFallback) {
-        setPermalinkedCommentId(hashCommentId)
-      } else {
-        setPermalinkedCommentId(null)
-      }
-    }
-  }, [fullPost, hashCommentId, isDebateResponseLink, linkedCommentId, showHashCommentFallback])
-
   const splashHeaderImage = fullPost && showSplashPageHeader && <div className={classes.splashHeaderImage}>
     <ImageProvider>
       <BestOfLWPostsPageSplashImage post={fullPost} />
@@ -593,20 +569,22 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
 
   const header = <>
     {fullPost && !linkedCommentId && <>
-      <StructuredData generate={() => getStructuredData({post: fullPost, description, commentTree, answersTree, forumType})}/>
+      <StructuredData generate={() => getStructuredData({
+        post: fullPost, description, commentTree: unflattenComments(comments ?? []), answersTree, forumType
+      })}/>
     </>}
     {/* Header/Title */}
     <AnalyticsContext pageSectionContext="postHeader">
       <div className={classNames(classes.title, {[classes.titleWithMarket] : highlightMarket(marketInfo, forumType)})}>
         <div className={classes.centralColumn}>
-          {permalinkedCommentId && <CommentPermalink documentId={permalinkedCommentId} post={postPreload ?? fullPost} silentLoading={silentLoadingPermalink} />}
-          {post.eventImageId && <div className={classNames(classes.headerImageContainer, {[classes.headerImageContainerWithComment]: permalinkedCommentId})}>
-            <CloudinaryImage2
-              publicId={post.eventImageId}
-              imgProps={{ar: '191:100', w: '682', q: '100'}}
-              className={classes.headerImage}
-            />
-          </div>}
+          <PermalinkedCommentAndEventImage
+            post={postPreload ?? fullPost}
+            isPreload={!fullPost}
+            answersAndReplies={answersAndReplies}
+            linkedCommentId={linkedCommentId}
+            hashCommentId={urlState.hash.slice(1)}
+            isDebateResponseLink={!!isDebateResponseLink}
+          />
           <LWPostsPageHeader
             karma={voteProps.baseScore}
             post={post}
@@ -753,15 +731,10 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
           <AnalyticsContext pageSectionContext="commentsSection">
           <Suspense>
             {fullPost && <CommentsListSection
-              comments={comments ?? []}
               loadAllComments={loadAll}
-              totalComments={totalComments}
-              commentCount={displayedPublicCommentCount}
               loadingMoreComments={loadingMore}
-              loading={loading}
               post={fullPost}
               newForm={!post.question && (!post.shortform || post.userId===currentUser?._id)}
-              highlightDate={highlightDate ?? undefined}
               setHighlightDate={setHighlightDate}
             />}
             {isAF && <AFUnreviewedCommentCount post={post}/>}
@@ -773,7 +746,6 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
 
   const commentsToC = fullPost
     ? <CommentsTableOfContents
-        commentTree={commentTree}
         answersTree={answersTree}
         post={fullPost}
         highlightDate={highlightDate ?? undefined}
@@ -786,6 +758,16 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     <SideItemsContainer>
     <ImageProvider>
     <SideItemVisibilityContextProvider post={fullPost}>
+    <CommentsListSectionPoolProvider
+      comments={comments}
+      loading={loading}
+      isPartialList={!hasAllComments}
+      totalComments={totalComments}
+      post={post}
+      highlightDate={highlightDate ?? undefined}
+      isPrimary
+    >
+    <PublishedNarrationComments answersTree={answersTree}/>
     {splashHeaderImage}
     <MultiToCLayout
       segments={[
@@ -816,6 +798,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
       />}
       embedded={embedded}
     />
+    </CommentsListSectionPoolProvider>
     </SideItemVisibilityContextProvider>
     </ImageProvider>
     </SideItemsContainer>
@@ -823,6 +806,61 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     <PostsBottomBar />
     </PostsPageContext.Provider>
   </AnalyticsContext>
+}
+
+/**
+ * The comment that the page's URL links to, above the post. If that's by the
+ * URL's hash, it's only shown here if it isn't elsewhere on the page, which
+ * depends on which comments the pool has, so this is inside the pool.
+ */
+const PermalinkedCommentAndEventImage = ({post, isPreload, answersAndReplies, linkedCommentId, hashCommentId, isDebateResponseLink}: {
+  post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
+  isPreload: boolean,
+  answersAndReplies: CommentsList[]|undefined,
+  linkedCommentId: string|undefined,
+  hashCommentId: string,
+  isDebateResponseLink: boolean,
+}) => {
+  const classes = useStyles(styles);
+  const { entriesById, isLoading } = useCommentPoolComments();
+  const [permalinkedCommentId, setPermalinkedCommentId] = useState((isPreload || isDebateResponseLink) ? null : (linkedCommentId ?? null));
+  const isHashCommentOnPage = entriesById.has(hashCommentId) || !!answersAndReplies?.some(({ _id }) => _id === hashCommentId);
+
+  useEffect(() => { // useEffect required because `location.hash` isn't sent to the server
+    if (isDebateResponseLink) {
+      return;
+    }
+    if (linkedCommentId) {
+      setPermalinkedCommentId(linkedCommentId);
+    } else if (!isLoading) {
+      setPermalinkedCommentId((hashCommentId && !isHashCommentOnPage) ? hashCommentId : null);
+    }
+  }, [hashCommentId, isDebateResponseLink, linkedCommentId, isLoading, isHashCommentOnPage]);
+
+  return <>
+    {permalinkedCommentId && <CommentPermalink
+      documentId={permalinkedCommentId}
+      post={post}
+      // Don't show a loading state if the ID is from the hash, because it might be the ID of something other than a comment
+      silentLoading={permalinkedCommentId === hashCommentId}
+    />}
+    {post.eventImageId && <div className={classNames(classes.headerImageContainer, {[classes.headerImageContainerWithComment]: permalinkedCommentId})}>
+      <CloudinaryImage2
+        publicId={post.eventImageId}
+        imgProps={{ar: '191:100', w: '682', q: '100'}}
+        className={classes.headerImage}
+      />
+    </div>}
+  </>
+}
+
+const PublishedNarrationComments = ({answersTree}: {
+  answersTree: Array<CommentTreeNode<CommentsList>>
+}) => {
+  const { commentTree } = useCommentPoolComments();
+  const answersThenComments = useMemo(() => [...answersTree, ...commentTree], [answersTree, commentTree]);
+  usePublishedNarrationComments(answersThenComments);
+  return null;
 }
 
 export default registerComponent('PostsPage', PostsPage, {

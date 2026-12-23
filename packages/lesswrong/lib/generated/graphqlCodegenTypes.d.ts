@@ -7727,6 +7727,13 @@ type Query = {
   ClassicFrontpagePosts?: Maybe<ClassicFrontpagePostsResult>;
   CommentEmbeddingSearch: Array<Comment>;
   CommentEmbeddingSimilaritySearch: Array<Comment>;
+  /**
+   * The given comments, as long as the current user can access them, and the
+   * comments above them in their threads. The ones above are only there for
+   * context, so any that lists of comments leave out (eg rejected ones, or on AF,
+   * ones that aren't on AF) are left out here too.
+   */
+  CommentsWithAncestors: Array<Comment>;
   CommentsWithReacts?: Maybe<CommentsWithReactsResult>;
   ContinueReading?: Maybe<Array<RecommendResumeSequence>>;
   CrossedKarmaThreshold?: Maybe<CrossedKarmaThresholdResult>;
@@ -7988,6 +7995,11 @@ type QueryCommentEmbeddingSearchArgs = {
 type QueryCommentEmbeddingSimilaritySearchArgs = {
   commentId: Scalars['String']['input'];
   scoreBias?: InputMaybe<Scalars['Float']['input']>;
+};
+
+
+type QueryCommentsWithAncestorsArgs = {
+  commentIds: Array<Scalars['String']['input']>;
 };
 
 
@@ -14377,6 +14389,21 @@ type CommentPermalinkQueryVariables = Exact<{
 
 type CommentPermalinkQuery = CommentPermalinkQuery_Query;
 
+type CommentPoolCommentsWithAncestorsQuery_CommentsWithAncestors_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsListWithParentMetadata
+);
+
+type CommentPoolCommentsWithAncestorsQuery_Query = { __typename?: 'Query', CommentsWithAncestors: Array<CommentPoolCommentsWithAncestorsQuery_CommentsWithAncestors_Comment> };
+
+
+type CommentPoolCommentsWithAncestorsQueryVariables = Exact<{
+  commentIds: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+
+type CommentPoolCommentsWithAncestorsQuery = CommentPoolCommentsWithAncestorsQuery_Query;
+
 type LinkedDraftCommentQueryQuery_comment_SingleCommentOutput_result_Comment = (
   { __typename?: 'Comment' }
   & DraftComments
@@ -14606,23 +14633,6 @@ type NewUserGuidelinesDialogQueryVariables = Exact<{
 
 type NewUserGuidelinesDialogQuery = NewUserGuidelinesDialogQuery_Query;
 
-type ParentCommentSingleQuery_comment_SingleCommentOutput_result_Comment = (
-  { __typename?: 'Comment' }
-  & CommentsListWithParentMetadata
-);
-
-type ParentCommentSingleQuery_comment_SingleCommentOutput = { __typename?: 'SingleCommentOutput', result: ParentCommentSingleQuery_comment_SingleCommentOutput_result_Comment | null };
-
-type ParentCommentSingleQuery_Query = { __typename?: 'Query', comment: ParentCommentSingleQuery_comment_SingleCommentOutput | null };
-
-
-type ParentCommentSingleQueryVariables = Exact<{
-  documentId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type ParentCommentSingleQuery = ParentCommentSingleQuery_Query;
-
 type PopularCommentsQuery_PopularComments_PopularCommentsResult_results_Comment = (
   { __typename?: 'Comment' }
   & CommentsListWithParentMetadata
@@ -14732,6 +14742,25 @@ type multiCommentRecentCommentsQueryQueryVariables = Exact<{
 
 
 type multiCommentRecentCommentsQueryQuery = multiCommentRecentCommentsQueryQuery_Query;
+
+type CommentPoolRepliesQuery_comments_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & CommentsList
+);
+
+type CommentPoolRepliesQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', results: Array<CommentPoolRepliesQuery_comments_MultiCommentOutput_results_Comment> };
+
+type CommentPoolRepliesQuery_Query = { __typename?: 'Query', comments: CommentPoolRepliesQuery_comments_MultiCommentOutput | null };
+
+
+type CommentPoolRepliesQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type CommentPoolRepliesQuery = CommentPoolRepliesQuery_Query;
 
 type multiCommentuseCommentQueryQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }
@@ -21143,25 +21172,6 @@ type ProfileShortformQueryVariables = Exact<{
 
 type ProfileShortformQuery = ProfileShortformQuery_Query;
 
-type multiCommentRepliesToCommentListQueryQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment' }
-  & CommentsList
-);
-
-type multiCommentRepliesToCommentListQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentRepliesToCommentListQueryQuery_comments_MultiCommentOutput_results_Comment> };
-
-type multiCommentRepliesToCommentListQueryQuery_Query = { __typename?: 'Query', comments: multiCommentRepliesToCommentListQueryQuery_comments_MultiCommentOutput | null };
-
-
-type multiCommentRepliesToCommentListQueryQueryVariables = Exact<{
-  selector: InputMaybe<CommentSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiCommentRepliesToCommentListQueryQuery = multiCommentRepliesToCommentListQueryQuery_Query;
-
 type multiCommentShortformThreadListQueryQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }
   & CommentWithRepliesFragment
@@ -24084,59 +24094,6 @@ type SingleCommentForFeedbackQueryVariables = Exact<{
 
 
 type SingleCommentForFeedbackQuery = SingleCommentForFeedbackQuery_Query;
-
-type multiCommentUltraFeedPostDialogQueryQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment' }
-  & CommentsList
-);
-
-type multiCommentUltraFeedPostDialogQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentUltraFeedPostDialogQueryQuery_comments_MultiCommentOutput_results_Comment> };
-
-type multiCommentUltraFeedPostDialogQueryQuery_Query = { __typename?: 'Query', comments: multiCommentUltraFeedPostDialogQueryQuery_comments_MultiCommentOutput | null };
-
-
-type multiCommentUltraFeedPostDialogQueryQueryVariables = Exact<{
-  selector: InputMaybe<CommentSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiCommentUltraFeedPostDialogQueryQuery = multiCommentUltraFeedPostDialogQueryQuery_Query;
-
-type UltraFeedPostDialogQuery_post_SinglePostOutput_result_Post = (
-  { __typename?: 'Post' }
-  & UltraFeedPostFragment
-);
-
-type UltraFeedPostDialogQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: UltraFeedPostDialogQuery_post_SinglePostOutput_result_Post | null };
-
-type UltraFeedPostDialogQuery_Query = { __typename?: 'Query', post: UltraFeedPostDialogQuery_post_SinglePostOutput | null };
-
-
-type UltraFeedPostDialogQueryVariables = Exact<{
-  documentId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type UltraFeedPostDialogQuery = UltraFeedPostDialogQuery_Query;
-
-type UltraFeedTargetCommentQuery_comment_SingleCommentOutput_result_Comment = (
-  { __typename?: 'Comment' }
-  & CommentWithRepliesFragment
-);
-
-type UltraFeedTargetCommentQuery_comment_SingleCommentOutput = { __typename?: 'SingleCommentOutput', result: UltraFeedTargetCommentQuery_comment_SingleCommentOutput_result_Comment | null };
-
-type UltraFeedTargetCommentQuery_Query = { __typename?: 'Query', comment: UltraFeedTargetCommentQuery_comment_SingleCommentOutput | null };
-
-
-type UltraFeedTargetCommentQueryVariables = Exact<{
-  documentId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type UltraFeedTargetCommentQuery = UltraFeedTargetCommentQuery_Query;
 
 type LocalPostQueryQuery_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }

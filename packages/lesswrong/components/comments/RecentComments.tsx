@@ -1,7 +1,8 @@
 import React from 'react';
 import { Typography } from "../common/Typography";
 import Loading from "../vulcan-core/Loading";
-import CommentsNode from "./CommentsNode";
+import CommentPool from "./CommentPool/CommentPool";
+import { standardInitialStates } from "./CommentPool/standardInitialStates";
 import LoadMore from "../common/LoadMore";
 import { NetworkStatus } from "@apollo/client";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
@@ -56,16 +57,15 @@ const RecentComments = ({selector, limit, truncated=false, showPinnedOnProfile=f
   return <div className={classes.root}>
     {validResults.map(comment =>
       <div key={comment._id}>
-        <CommentsNode
+        <CommentPool
           treeOptions={{
             condensed: false,
             post: comment.post || undefined,
             tag: comment.tag || undefined,
             showPostTitle: true,
-            forceNotSingleLine: true
           }}
-          comment={comment}
-          startThreadTruncated={truncated}
+          comments={[comment]}
+          getInitialStates={standardInitialStates({ startTruncated: truncated, forceNotSingleLine: true })}
           showPinnedOnProfile={showPinnedOnProfile}
           showParentDefault={showParentDefault}
         />

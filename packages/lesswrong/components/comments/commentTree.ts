@@ -35,21 +35,13 @@ export interface CommentTreeOptions {
   onToggleCollapsed?: () => void,
 
   /**
-   * In certain special contexts, the ID of the most recent comment in
-   * the tree. Usually omitted; when present, this makes the most recent
-   * comment a special case for read-more/single-line truncation.
-   */
-  lastCommentId?: string,
-  
-  /**
    * If passed, comments are highlighted (with a bar on the left edge)
    * if they're newer than this date.
    */
   highlightDate?: Date,
   
   /**
-   * If passed, comments are more likely to start out collapsed into
-   * single-line mode.
+   * If passed, there's less space between threads.
    */
   condensed?: boolean,
   
@@ -58,13 +50,6 @@ export interface CommentTreeOptions {
    * replying to or editing a comment..
    */
   refetch?: () => void,
-  
-  /**
-   * If passed, expanding this comment (from single-line or truncated)
-   * will also scroll it into view. Seems to only be used in recent
-   * discussion.
-   */
-  scrollOnExpand?: boolean,
   
   /**
    * If a comment is collapsed to single-line mode, hide its date and
@@ -115,24 +100,6 @@ export interface CommentTreeOptions {
   hideReviewVoteButtons?: boolean,
   
   /**
-   * If passed, all comments in the tree will start out as single-line
-   * comments. (This takes precedence over forceNotSingleLine). Used for
-   * shortform comments on the All Posts page, and in the yearly review.
-   */
-  forceSingleLine?: boolean,
-  
-  /**
-   * If passed, never start comments collapsed to single line.
-   */
-  forceNotSingleLine?: boolean,
-
-  /**
-   * If passed, expand all comments in the tree whose IDs are in the set (and only those comments).
-   * This takes precedence over both `forceSingleLine` and `forceNotSingleLine`.
-   */
-  expandOnlyCommentIds?: Set<string>,
-  
-  /**
    * By default, every comment has its comment ID added to the DOM as an
    * element ID, to enable within-page linking. If passed, skip those
    * IDs (eg because the same comment would appear in the page more than
@@ -175,11 +142,6 @@ export interface CommentTreeOptions {
    * Used for displaying inline replies to debate comments
    */
   hideParentCommentToggle?: boolean,
-  /**
-   * If set, hide the `ShowParentComment` toggle when we reach the top level comment
-   * Used to prevent us displaying quick takes multiple times
-   */
-  hideParentCommentToggleForTopLevel?: boolean,
   
   /**
    * Comments have backgrounds in alternating colors, depending whether their
@@ -209,3 +171,12 @@ export interface CommentTreeOptions {
    */
   redirectAfterEditSubmit?: boolean,
 }
+
+export const COMMENT_DRAFT_TREE_OPTIONS: CommentTreeOptions = {
+  condensed: true,
+  singleLineCollapse: true,
+  hideSingleLineMeta: true,
+  showCollapseButtons: false,
+  initialShowEdit: true,
+  hideReply: true
+};

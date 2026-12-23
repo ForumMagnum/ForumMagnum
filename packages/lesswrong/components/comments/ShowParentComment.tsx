@@ -46,15 +46,12 @@ const styles = defineStyles('ShowParentComment', (theme: ThemeType) => ({
   }
 }))
 
-const ShowParentComment = ({comment, active, onClick}: {
-  comment: CommentsList,
+const ShowParentComment = ({active, onClick}: {
   active?: boolean,
-  onClick?: any,
+  onClick?: () => void,
 }) => {
   const classes = useStyles(styles);
 
-  if (!comment) return null;
-  
   return (
     <LWTooltip title={`${active ? "Hide" : "Show"} previous comment`}>
       <span className={classNames(classes.root, {[classes.active]: active})} onClick={onClick}>

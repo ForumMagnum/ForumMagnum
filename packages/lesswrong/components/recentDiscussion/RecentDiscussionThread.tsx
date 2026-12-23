@@ -2,7 +2,6 @@ import React from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 
 import classNames from 'classnames';
-import { CommentTreeNode } from '../../lib/utils/unflatten';
 import withErrorBoundary from '../common/withErrorBoundary'
 
 import { Link } from '../../lib/reactRouterWrapper';
@@ -13,7 +12,8 @@ import { useRecentDiscussionThread } from './useRecentDiscussionThread';
 import { useRecentDiscussionViewTracking } from './useRecentDiscussionViewTracking';
 import PostsGroupDetails from "../posts/PostsGroupDetails";
 import PostsItemMeta from "../posts/PostsItemMeta";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import PostsHighlight from "../posts/PostsHighlight";
 import PostActionsButton from "../dropdowns/posts/PostActionsButton";
 import { defineStyles, useStyles } from '../hooks/useStyles';
@@ -180,7 +180,6 @@ const RecentDiscussionThread = ({
     showHighlight,
     expandAllThreads,
     lastVisitedAt,
-    nestedComments,
     treeOptions,
   } = useRecentDiscussionThread({
     post,
@@ -228,20 +227,17 @@ const RecentDiscussionThread = ({
       </div>
       <div className={classes.content}>
         <div className={classes.commentsList}>
-          {!!nestedComments.length && nestedComments.map((comment: CommentTreeNode<CommentsList>) =>
-            <div key={comment.item._id}>
-              <CommentsNode
-                treeOptions={treeOptions}
-                startThreadTruncated={true}
-                expandAllThreads={expandAllThreads}
-                expandNewComments={false}
-                nestingLevel={cardStyle ? 2 : 1}
-                comment={comment.item}
-                childComments={comment.children}
-                key={comment.item._id}
-              />
-            </div>
-          )}
+          <CommentPool
+            comments={comments ?? undefined}
+            treeOptions={treeOptions}
+            getInitialStates={standardInitialStates({
+              startTruncated: true,
+              condensed: true,
+              expandNewComments: false,
+            })}
+            expandAll={expandAllThreads}
+            nestingLevel={cardStyle ? 2 : 1}
+          />
         </div>
       </div>
     </div>
