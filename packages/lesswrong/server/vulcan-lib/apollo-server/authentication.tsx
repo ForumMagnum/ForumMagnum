@@ -18,6 +18,8 @@ import { createUser } from '@/server/collections/users/mutations';
 import { createDisplayName } from '@/lib/collections/users/newSchema';
 import { comparePasswords, createPasswordHash, validatePassword } from './passwordHelpers';
 import { isDevelopment } from '@/lib/executionEnvironment';
+import { LOGIN_TOKEN_COOKIE } from '@/lib/cookies/cookies';
+import type { ResponseCookie } from 'next/dist/compiled/@edge-runtime/cookies';
 
 const AGENT_TEST_USERNAME = 'agent-test';
 import { backgroundTask } from '@/server/utils/backgroundTask';
@@ -107,20 +109,22 @@ function isValidCharInUsername(ch: string): boolean {
   return !restrictedChars.includes(ch);
 }
 
+export const loginTokenCookieOptions: Omit<ResponseCookie, 'name' | 'value'> = {
+  maxAge: 315360000,
+  path: "/",
+  // Not readable by client-side JS, so an XSS can't exfiltrate it
+  httpOnly: true,
+  // Dev servers are served over plain HTTP
+  secure: !isDevelopment,
+  sameSite: "lax",
+};
+
 export async function createAndSetToken(headers: Headers|undefined, user: DbUser, forumType: ForumTypeString) {
   const { cookies } = await import('next/headers');
 
   const token = randomBytes(32).toString('hex');
   const cookieStore = await cookies();
-  cookieStore.set("loginToken", token, {
-    maxAge: 315360000,
-    path: "/",
-    // Not readable by client-side JS, so an XSS can't exfiltrate it
-    httpOnly: true,
-    // Dev servers are served over plain HTTP
-    secure: !isDevelopment,
-    sameSite: "lax",
-  });
+  cookieStore.set(LOGIN_TOKEN_COOKIE, token, loginTokenCookieOptions);
 
   const hashedToken = hashLoginToken(token)
   await insertHashedLoginToken(user._id, hashedToken)
