@@ -1,6 +1,7 @@
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useMemo } from "react";
+import partition from "lodash/partition";
 
 const SunshinePostsListMultiQuery = gql(`
   query multiPostusePublishedPostsQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -29,10 +30,15 @@ export function usePublishedPosts(userId: string, contentLimit = 20, ssr = true)
     ssr,
   });
 
-  const posts = useMemo(() => [...(data?.posts?.results ?? [])], [data]);
+  // Kept apart because review status, stats and rejection only concern the user's own posts
+  const [posts, coauthoredPosts] = useMemo(
+    () => partition(data?.posts?.results ?? [], post => post.userId === userId),
+    [data, userId],
+  );
 
   return {
     posts: loading && !data ? undefined : posts,
+    coauthoredPosts,
     loading
   };
 }

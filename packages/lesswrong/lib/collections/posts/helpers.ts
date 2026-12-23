@@ -435,6 +435,9 @@ export const userIsPostCoauthor = (user: UsersMinimumInfo|DbUser|null, post: Coa
   return post.coauthorUserIds?.includes(user._id) ?? false;
 }
 
+/** Selector terms for an `$or`: posts the user wrote or coauthored */
+export const authoredOrCoauthoredBy = (userId: string | undefined) => [{userId}, {coauthorUserIds: userId}];
+
 export const isNotHostedHere = (post: PostsEdit|PostsEditQueryFragment|PostsPage|DbPost) => {
   return post?.fmCrosspost?.isCrosspost && !post?.fmCrosspost?.hostedHere
 }

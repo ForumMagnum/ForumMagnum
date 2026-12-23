@@ -12,6 +12,7 @@ import { ContentItemBody } from '@/components/contents/ContentItemBody';
 import PostActionsButton from '@/components/dropdowns/posts/PostActionsButton';
 import { ModerationMapPinDetail } from './ModerationMapPin';
 import UsersName from '@/components/users/UsersName';
+import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import ModerationCommentPostContext from './ModerationCommentPostContext';
 
 const styles = defineStyles('ModerationContentDetail', (theme: ThemeType) => ({
@@ -157,9 +158,9 @@ const ModerationContentDetail = ({
               <PostActionsButton post={item} vertical flip className={classes.postActionsButton} />
             </div>
             {!!item.coauthors?.length && <div className={classes.coauthors}>
-              Co-authors: {item.coauthors.map((coauthor, i) => <span key={coauthor._id}>
+              {filterNonnull([item.user, ...item.coauthors]).map((author, i) => <span key={author._id}>
                 {i > 0 && ", "}
-                <UsersName user={coauthor} /> ({coauthor.karma} karma)
+                <UsersName user={author} /> ({author.karma} karma)
               </span>)}
             </div>}
             <PostBodyPrefix post={item} />
