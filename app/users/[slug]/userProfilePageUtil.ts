@@ -1,4 +1,4 @@
-import moment from "moment-timezone";
+import moment from "@/lib/moment-timezone";
 import { truncate } from "@/lib/editor/ellipsize";
 
 // ── Constants ──

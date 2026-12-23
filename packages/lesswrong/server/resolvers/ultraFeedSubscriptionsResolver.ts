@@ -1,5 +1,5 @@
 import gql from 'graphql-tag';
-import moment from 'moment-timezone';
+import moment from '@/lib/moment-timezone';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import { randomId } from '@/lib/random';
 import { buildDistinctLinearThreads, generateThreadHash } from '@/server/ultraFeed/ultraFeedThreadHelpers';
