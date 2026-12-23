@@ -4,6 +4,7 @@ import { registerComponent } from '../../lib/vulcan-lib/components';
 import { getSiteUrl } from '../../lib/vulcan-lib/utils';
 import { useLocation } from '../../lib/routeUtil';
 import { classifyLink } from '@/lib/classifyLink';
+import { getManifoldEmbedUrl } from '@/lib/manifoldUrls';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import withErrorBoundary from '../common/withErrorBoundary';
 import { locationHashIsFootnote, locationHashIsFootnoteBackreference } from '../contents/CollapsedFootnotes';
@@ -108,9 +109,12 @@ const HoverPreviewLink = ({ href, id, rel, contentStyleType, className, children
         </MetaculusPreview>
       }
       if (linkTargetAbsolute.host === "manifold.markets" || linkTargetAbsolute.host === "www.manifold.markets") {
-        return <ManifoldPreview href={href} id={id} className={className}>
-          {children}
-        </ManifoldPreview>
+        const manifoldEmbedUrl = getManifoldEmbedUrl(linkTargetAbsolute);
+        if (manifoldEmbedUrl) {
+          return <ManifoldPreview href={href} embedUrl={manifoldEmbedUrl} id={id} className={className}>
+            {children}
+          </ManifoldPreview>
+        }
       }
 
       if (linkTargetAbsolute.host === "fatebook.io" || linkTargetAbsolute.host === "www.fatebook.io") {
