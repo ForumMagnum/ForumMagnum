@@ -443,6 +443,9 @@ export const routeTrie = {
         "notificationEvents": {
           "hasRoute": true
         },
+        "refreshLoginCookie": {
+          "hasRoute": true
+        },
         "registerClientId": {
           "hasRoute": true
         },
@@ -684,6 +687,7 @@ export const routeTrie = {
         "mcp": "mcp",
         "notificationcount": "notificationCount",
         "notificationevents": "notificationEvents",
+        "refreshlogincookie": "refreshLoginCookie",
         "registerclientid": "registerClientId",
         "research": "research",
         "search": "search",

@@ -1,7 +1,7 @@
-import { NextRequest } from "next/server";
-import { markdownApiDocumentationMarkdown } from "./SKILL.md/route";
+import { readingGuideMarkdown } from "@/server/markdownApi/agentDocs/readingGuide";
+import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
+import type { NextRequest } from "next/server";
 
 export function GET(req: NextRequest) {
-  const hostname = req.nextUrl.hostname;
-  return new Response(markdownApiDocumentationMarkdown(hostname));
+  return new Response(readingGuideMarkdown(getSiteUrlFromReq(req)));
 }
