@@ -25768,10 +25768,7 @@ type PostsListBase = (
   & PostsAuthors
 );
 
-type PostsList_Post_contentsExcerpt_RevisionExcerpt = (
-  { __typename?: 'RevisionExcerpt' }
-  & RevisionExcerptDisplay
-);
+type PostsList_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, version: string, wordCount: number, htmlHighlight: string };
 
 type PostsList_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
 

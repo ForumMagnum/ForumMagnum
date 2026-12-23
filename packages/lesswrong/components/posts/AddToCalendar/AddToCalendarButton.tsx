@@ -109,7 +109,7 @@ const AddToCalendarButtonInner = ({post, label, hideTooltip, hideIcon, iconClass
   // (only PostsList should be missing the plaintextDescription, so we pull that in)
   const { data: rawData } = useQuery(PostsPlaintextDescriptionQuery, {
     variables: { documentId: post._id },
-    skip: !post.startTime || !post.contentsExcerpt || ('plaintextDescription' in post.contentsExcerpt),
+    skip: !open || !post.startTime || !post.contentsExcerpt || ('plaintextDescription' in post.contentsExcerpt),
   });
   const data = rawData?.post?.result;
   

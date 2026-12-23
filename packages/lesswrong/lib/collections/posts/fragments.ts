@@ -319,7 +319,10 @@ export const PostsList = gql(`
     ...PostsListBase
     deletedDraft
     contentsExcerpt {
-      ...RevisionExcerptDisplay
+      _id
+      version
+      wordCount
+      htmlHighlight
     }
     isBookmarked
     fmCrosspost {
