@@ -86,7 +86,7 @@ function yearDestination(year: number) {
     return { href: `/bestoflesswrong?year=${year}&category=all#year-category-section`, label: `Best of LessWrong ${year}` };
   }
   const allPostsQuery = {
-    after: `${year}-01-01`, before: `${year + 1}-01-01`, timeframe: 'allTime', filter: 'all', sortedBy: 'topAdjusted',
+    after: `${year}-01-01`, before: `${year + 1}-01-01`, timeframe: 'yearly', filter: 'all', sortedBy: 'topAdjusted',
   };
   return { href: `/allPosts?${qs.stringify(allPostsQuery)}`, label: `Top posts of ${year} by adjusted karma` };
 }

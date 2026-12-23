@@ -1,11 +1,11 @@
 import moment from '@/lib/moment-timezone';
 import isEqual from 'lodash/isEqual';
 import mapValues from 'lodash/mapValues';
-import omit from 'lodash/omit';
 import sortBy from 'lodash/sortBy';
 import { filters } from '@/lib/collections/posts/constants';
 import { DEFAULT_LOW_KARMA_THRESHOLD, MAX_LOW_KARMA_THRESHOLD, POST_SORTING_MODES } from '@/lib/collections/posts/views';
-import { timeframeSettings } from './timeframeUtils';
+import { TupleSet } from '@/lib/utils/typeGuardUtils';
+import { timeframes, timeframeSettings, timeframeToTimeBlock } from './timeframeUtils';
 
 interface AllPostsSavedSettings {
   allPostsTimeframe: string|null
@@ -75,15 +75,17 @@ function positiveIntegerParam(value: string): string|undefined {
 
 const canonicalDateFormat = "YYYY-MM-DD";
 const acceptedDateFormats = [canonicalDateFormat, "YYYY-M-D", "YYYY-MM-DDTHH:mm:ssZ", "YYYY-MM-DDTHH:mm:ss.SSSZ"];
+const calendarTimeframes = new TupleSet(timeframes);
 
-function dateParam(value: string): string|undefined {
+function dateParam(value: unknown): moment.Moment|undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
   const parsedDate = moment.utc(value, acceptedDateFormats, true);
-  return parsedDate.isValid() ? parsedDate.format(canonicalDateFormat) : undefined;
+  return parsedDate.isValid() ? parsedDate.startOf("day") : undefined;
 }
 
 const paramNormalizers: Record<string, ParamNormalizer> = {
-  after: dateParam,
-  before: dateParam,
   filter: oneOf(Object.keys(filters)),
   frontpage: booleanParam,
   includeEvents: booleanParam,
@@ -113,11 +115,10 @@ const siteDefaultParams: Record<string, string> = mapValues(siteDefaults, String
 
 /**
  * Converts the query parameters of /allPosts to their canonical form, so that
- * each view of the page has one URL: parameters the page doesn't use and
- * values it doesn't recognize are dropped, as are settings that have their
- * default value; dates are reformatted; and the rest are put in alphabetical
- * order. Takes values as they come from a parsed query string, or as passed
- * to QueryLink.
+ * each view of the page has one URL. Drops unused parameters, unrecognized
+ * values and redundant defaults. Dates select one calendar period, with
+ * an inclusive after and an exclusive before. Returns keys in alphabetical
+ * order for both parsed query strings and values passed to QueryLink.
  */
 export function normalizeAllPostsQuery(query: Record<string, unknown>, savedSettings: AllPostsSavedSettings|null): Record<string, string> {
   const viewerDefaultParams: Record<string, string> = mapValues(getAllPostsDefaults(savedSettings), String);
@@ -133,12 +134,32 @@ export function normalizeAllPostsQuery(query: Record<string, unknown>, savedSett
   });
   const normalizedQuery: Record<string, string> = Object.fromEntries(normalizedEntries);
 
-  // The timeframe lists can't render a date range that ends before it starts
-  const { after, before } = normalizedQuery;
-  if (after && before && moment.utc(after).isAfter(moment.utc(before))) {
-    return omit(normalizedQuery, ["after", "before"]);
+  const timeframe = normalizedQuery.timeframe ?? viewerDefaultParams.timeframe;
+  if (!calendarTimeframes.has(timeframe)) {
+    return normalizedQuery;
   }
-  return normalizedQuery;
+
+  const after = dateParam(query.after);
+  const before = dateParam(query.before);
+  if (after && before && after.isAfter(before)) {
+    return normalizedQuery;
+  }
+  const anchor = after ?? before?.subtract(1, "day");
+  if (!anchor) {
+    return normalizedQuery;
+  }
+
+  const timeBlock = timeframeToTimeBlock[timeframe];
+  const start = anchor.startOf(timeBlock);
+  const end = start.clone().add(1, timeBlock);
+  if (start.year() < 0 || end.year() > 9999) {
+    return normalizedQuery;
+  }
+  return {
+    after: start.format(canonicalDateFormat),
+    before: end.format(canonicalDateFormat),
+    ...normalizedQuery,
+  };
 }
 
 /**
