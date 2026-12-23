@@ -288,6 +288,8 @@ const getAuthorCommentBanReason = (user: UsersCurrent|DbUser, post: PermissionsP
   return null;
 }
 
+export const userCanOverrideCommentingRestrictions = (user: UsersCurrent|DbUser|null): boolean => userCanDo(user, 'posts.moderate.all');
+
 type CommentingPermission =
   | { canComment: true, reason: null }
   | { canComment: false, reason: string };

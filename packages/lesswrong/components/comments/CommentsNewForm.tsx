@@ -5,8 +5,7 @@ import { useCurrentUser } from '../common/withUser'
 import withErrorBoundary from '../common/withErrorBoundary'
 import { useDialog } from '../common/withDialog';
 import { hideUnreviewedAuthorCommentsSettings, type ForumTypeString } from '@/lib/instanceSettings';
-import { userCanDo } from '../../lib/vulcan-users/permissions';
-import { PermissionsPostMinimumInfo, requireNewUserGuidelinesAck, userIsAllowedToComment } from '../../lib/collections/users/helpers';
+import { PermissionsPostMinimumInfo, requireNewUserGuidelinesAck, userCanOverrideCommentingRestrictions, userIsAllowedToComment } from '../../lib/collections/users/helpers';
 import { useMessages } from '../common/withMessages';
 import { afNonMemberDisplayInitialPopup, useAfNonMemberSuccessHandling } from "../../lib/alignment-forum/displayAFNonMemberPopups";
 import { TagCommentType } from '../../lib/collections/comments/types';
@@ -27,6 +26,7 @@ import { useLocation } from '@/lib/routeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import CantCommentExplanation from './CantCommentExplanation';
+import Button from '@/lib/vendor/@material-ui/core/src/Button';
 
 const UsersCurrentCommentRateLimitQuery = gql(`
   query CommentsNewForm($documentId: String, $postId: String) {
@@ -83,6 +83,13 @@ const styles = defineStyles('CommentsNewForm', (theme: ThemeType) => ({
   modNote: {
     paddingTop: '4px',
     color: theme.palette.text.dim2,
+  },
+  overrideWarning: {
+    padding: getCommentsNewFormPadding(theme),
+  },
+  overrideButtonRow: {
+    display: 'flex',
+    justifyContent: 'flex-end',
   },
   moderationGuidelinesWrapper: {
     backgroundColor: theme.palette.greyAlpha(.07),
@@ -174,6 +181,7 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   const [loading, setLoading] = useState(false)
   const [commentFormInstance, setCommentFormInstance] = useState(0)
   const [_,setForceRefreshState] = useState(0);
+  const [overrideAcknowledged, setOverrideAcknowledged] = useState(false);
 
   const { openDialog } = useDialog();
   
@@ -299,8 +307,18 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   
   const permissionPost = post ?? prefilledProps;
   const commentingPermission = userIsAllowedToComment(currentUser, permissionPost, post?.user ?? null, !!parentComment);
-  if (currentUser && !userCanDo(currentUser, `posts.moderate.all`) && !commentingPermission.canComment) {
-    return <CantCommentExplanation reason={commentingPermission.reason} />
+  if (currentUser && !commentingPermission.canComment) {
+    if (!userCanOverrideCommentingRestrictions(currentUser)) {
+      return <CantCommentExplanation reason={commentingPermission.reason} />
+    }
+    if (!overrideAcknowledged) {
+      return <div className={classes.overrideWarning}>
+        {commentingPermission.reason} You can override this as a moderator.
+        <div className={classes.overrideButtonRow}>
+          <Button color="primary" onClick={() => setOverrideAcknowledged(true)}>Comment anyway</Button>
+        </div>
+      </div>
+    }
   }
   return (
     <div className={classNames(

@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { useCurrentTime } from '../../lib/utils/timeUtil';
 import moment from 'moment';
-import { userIsAllowedToComment } from '../../lib/collections/users/helpers';
+import { userCanOverrideCommentingRestrictions, userIsAllowedToComment } from '../../lib/collections/users/helpers';
 import { Menu } from '@/components/widgets/Menu';
 import { useCurrentUser } from '../common/withUser';
 import classNames from 'classnames';
@@ -151,6 +151,7 @@ const CommentsListSection = ({
   // TODO: Update "author has blocked you" message to include link to moderation guidelines (both author and LW)
 
   const postAuthor = post?.user || null;
+  const canOverrideRestrictions = userCanOverrideCommentingRestrictions(currentUser);
   const commentingPermission = userIsAllowedToComment(currentUser, post ?? null, postAuthor, false);
 
   const userIsDebateParticipant =
@@ -163,7 +164,7 @@ const CommentsListSection = ({
       <div id="comments"/>
 
       {newForm
-        && (!currentUser || !post || commentingPermission.canComment)
+        && (!currentUser || !post || commentingPermission.canComment || canOverrideRestrictions)
         && (!post?.draft || userIsDebateParticipant || userIsAdmin(currentUser))
         && <div
           id="posts-thread-new-comment"
@@ -184,7 +185,7 @@ const CommentsListSection = ({
                 {...(userIsDebateParticipant ? { formProps: { post } } : {})}
               />
         </div>}
-      {currentUser && post && !commentingPermission.canComment &&
+      {currentUser && post && !commentingPermission.canComment && !canOverrideRestrictions &&
         <CantCommentExplanation reason={commentingPermission.reason}/>
       }
       {currentUser && post && <CommentsDraftList userId={currentUser._id} postId={post._id} initialLimit={1} showTotal silentIfEmpty />}
