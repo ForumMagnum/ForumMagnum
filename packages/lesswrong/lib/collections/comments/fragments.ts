@@ -111,7 +111,7 @@ export const FrontpageShortformComments = gql(`
   fragment FrontpageShortformComments on Comment {
     ...ShortformComments
     contents {
-      multiLinePreview: plaintextMainText
+      multiLinePreview: plaintextMainText(maxLength: 500)
     }
     latestChildren {
       _id

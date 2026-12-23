@@ -727,7 +727,7 @@ type Documents = {
     "\n  fragment CommentsListWithTopLevelComment on Comment {\n    ...CommentsList\n    topLevelComment {\n      ...CommentsList\n    }\n  }\n": typeof types.CommentsListWithTopLevelCommentDoc,
     "\n  fragment UltraFeedComment on Comment {\n    ...CommentsList\n    post {\n      ...PostsListWithVotes\n    }\n  }\n": typeof types.UltraFeedCommentDoc,
     "\n  fragment ShortformComments on Comment {\n    ...CommentsList\n    post {\n      ...PostsMinimumInfo\n    }\n  }\n": typeof types.ShortformCommentsDoc,
-    "\n  fragment FrontpageShortformComments on Comment {\n    ...ShortformComments\n    contents {\n      multiLinePreview: plaintextMainText\n    }\n    latestChildren {\n      _id\n      postedAt\n      user {\n        _id\n        displayName\n      }\n    }\n  }\n": typeof types.FrontpageShortformCommentsDoc,
+    "\n  fragment FrontpageShortformComments on Comment {\n    ...ShortformComments\n    contents {\n      multiLinePreview: plaintextMainText(maxLength: 500)\n    }\n    latestChildren {\n      _id\n      postedAt\n      user {\n        _id\n        displayName\n      }\n    }\n  }\n": typeof types.FrontpageShortformCommentsDoc,
     "\n  fragment DraftComments on Comment {\n    ...CommentsList\n    post {\n      ...PostsMinimumInfo\n    }\n    parentComment {\n      _id\n      user {\n        ...UsersMinimumInfo\n      }\n    }\n  }\n": typeof types.DraftCommentsDoc,
     "\n  fragment CommentWithRepliesFragment on Comment {\n    ...CommentsList\n    lastSubthreadActivity\n    latestChildren {\n      ...CommentsList\n    }\n    tag {\n      ...TagBasicInfo\n    }\n    post {\n      ...PostsBase\n    }\n  }\n": typeof types.CommentWithRepliesFragmentDoc,
     "\n  fragment CommentEdit on Comment {\n    ...CommentsList\n    relevantTagIds\n    contents {\n      ...RevisionEdit\n    }\n  }\n": typeof types.CommentEditDoc,
@@ -1675,7 +1675,7 @@ const documents: Documents = {
     "\n  fragment CommentsListWithTopLevelComment on Comment {\n    ...CommentsList\n    topLevelComment {\n      ...CommentsList\n    }\n  }\n": types.CommentsListWithTopLevelCommentDoc,
     "\n  fragment UltraFeedComment on Comment {\n    ...CommentsList\n    post {\n      ...PostsListWithVotes\n    }\n  }\n": types.UltraFeedCommentDoc,
     "\n  fragment ShortformComments on Comment {\n    ...CommentsList\n    post {\n      ...PostsMinimumInfo\n    }\n  }\n": types.ShortformCommentsDoc,
-    "\n  fragment FrontpageShortformComments on Comment {\n    ...ShortformComments\n    contents {\n      multiLinePreview: plaintextMainText\n    }\n    latestChildren {\n      _id\n      postedAt\n      user {\n        _id\n        displayName\n      }\n    }\n  }\n": types.FrontpageShortformCommentsDoc,
+    "\n  fragment FrontpageShortformComments on Comment {\n    ...ShortformComments\n    contents {\n      multiLinePreview: plaintextMainText(maxLength: 500)\n    }\n    latestChildren {\n      _id\n      postedAt\n      user {\n        _id\n        displayName\n      }\n    }\n  }\n": types.FrontpageShortformCommentsDoc,
     "\n  fragment DraftComments on Comment {\n    ...CommentsList\n    post {\n      ...PostsMinimumInfo\n    }\n    parentComment {\n      _id\n      user {\n        ...UsersMinimumInfo\n      }\n    }\n  }\n": types.DraftCommentsDoc,
     "\n  fragment CommentWithRepliesFragment on Comment {\n    ...CommentsList\n    lastSubthreadActivity\n    latestChildren {\n      ...CommentsList\n    }\n    tag {\n      ...TagBasicInfo\n    }\n    post {\n      ...PostsBase\n    }\n  }\n": types.CommentWithRepliesFragmentDoc,
     "\n  fragment CommentEdit on Comment {\n    ...CommentsList\n    relevantTagIds\n    contents {\n      ...RevisionEdit\n    }\n  }\n": types.CommentEditDoc,
@@ -4779,7 +4779,7 @@ export function gql(source: "\n  fragment ShortformComments on Comment {\n    ..
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment FrontpageShortformComments on Comment {\n    ...ShortformComments\n    contents {\n      multiLinePreview: plaintextMainText\n    }\n    latestChildren {\n      _id\n      postedAt\n      user {\n        _id\n        displayName\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment FrontpageShortformComments on Comment {\n    ...ShortformComments\n    contents {\n      multiLinePreview: plaintextMainText\n    }\n    latestChildren {\n      _id\n      postedAt\n      user {\n        _id\n        displayName\n      }\n    }\n  }\n"];
+export function gql(source: "\n  fragment FrontpageShortformComments on Comment {\n    ...ShortformComments\n    contents {\n      multiLinePreview: plaintextMainText(maxLength: 500)\n    }\n    latestChildren {\n      _id\n      postedAt\n      user {\n        _id\n        displayName\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment FrontpageShortformComments on Comment {\n    ...ShortformComments\n    contents {\n      multiLinePreview: plaintextMainText(maxLength: 500)\n    }\n    latestChildren {\n      _id\n      postedAt\n      user {\n        _id\n        displayName\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
