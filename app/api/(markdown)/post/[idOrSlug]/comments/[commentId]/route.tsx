@@ -2,9 +2,8 @@ import { findPostByIdOrSlug, getMarkdownPurpose } from "@/server/markdownApi/api
 import { markdownClasses, markdownResponse } from "@/server/markdownApi/markdownResponse";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { runQuery } from "@/server/vulcan-lib/query";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { gql } from "@/lib/generated/gql-codegen";
-import { markdownRouteRedirect } from "../../../../editorMarkdownUtils";
 import { MarkdownCommentsList } from "@/server/markdownComponents/MarkdownCommentsList";
 
 const COMMENT_QUERY = gql(`
@@ -39,7 +38,9 @@ export async function GET(req: NextRequest, {
   const result = data?.comment?.result;
   if (!result || result.postId !== rawPost._id) {
     if (req.nextUrl.searchParams.has("commentId")) {
-      return markdownRouteRedirect(req, `/api/post/${rawPost._id}`);
+      const urlWithoutComment = new URL(req.url);
+      urlWithoutComment.searchParams.delete("commentId");
+      return NextResponse.redirect(urlWithoutComment, 302);
     }
     return new Response("Comment not found for this post: " + commentId, { status: 404 });
   }

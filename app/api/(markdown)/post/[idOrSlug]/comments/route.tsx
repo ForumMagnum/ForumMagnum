@@ -112,7 +112,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ idOr
   const comments = (commentsData?.comments?.results ?? []).slice(0, limit - answersAndReplies.length);
   const shownCount = answersAndReplies.length + comments.length;
   const commentCount = post.commentCount ?? shownCount;
-  const isTruncated = commentCount > shownCount;
+  const isTruncated = shownCount >= limit && commentCount > shownCount;
 
   return await markdownResponse(
     <div>
@@ -145,7 +145,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ idOr
             markdownRouteBase={`/api/post/${post.slug}/comments`}
             htmlRouteBase={`/posts/${post._id}/${post.slug}/comment`}
           />
-          <h2>Other Comments</h2>
+          {comments.length > 0 ? <h2>Other Comments</h2> : null}
         </>
       ) : null}
       <MarkdownCommentsList
