@@ -23,16 +23,29 @@ export function splitOutStyleElements(html: string): { styles: string[], htmlWit
   };
 }
 
+/**
+ * Get the <style> elements that an excerpt needs, out of the ones that were in
+ * the original. MathJax's is around 15KB, which is much larger than a typical
+ * excerpt, so leave it out if all of the math was cut off.
+ */
+function getStylesForExcerpt(styles: string[], excerptHtml: string): string {
+  const mathJaxPrefix = /mjx-/i;
+  const excerptHasMath = mathJaxPrefix.test(excerptHtml);
+  return uniq(styles)
+    .filter(style => excerptHasMath || !mathJaxPrefix.test(style))
+    .join("");
+}
+
 export const highlightFromHTML = (html: string | null): string => {
   if (!html) return ""
   const { styles, htmlWithoutStyles } = splitOutStyleElements(html);
-  const suffix = styles.length > 0 ? `... ${uniq(styles).join("")}` : '... ';
 
-  return truncatise(htmlWithoutStyles, {
+  const truncatedHtml = truncatise(htmlWithoutStyles, {
     TruncateLength: highlightMaxChars,
     TruncateBy: "characters",
-    Suffix: suffix,
+    Suffix: '... ',
   });
+  return truncatedHtml + getStylesForExcerpt(styles, truncatedHtml);
 };
 
 export const getTruncatedLength = (truncateLength: number) => Math.floor(truncateLength - (truncateLength/4)) || truncateLength;
@@ -56,7 +69,7 @@ export const truncate = (
     Suffix: `${newSuffix}`,
     Strict: allowTruncationMidWord,
   });
-  return uniq(styles).join("") + truncatedHtml;
+  return getStylesForExcerpt(styles, truncatedHtml) + truncatedHtml;
 }
 
 export const calculateTruncationStatus = (
