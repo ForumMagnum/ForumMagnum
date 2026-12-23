@@ -204,12 +204,12 @@
     "md5": "^2.3.0",
     "moment": "^2.31.0",
     "moment-timezone": "^0.5.46",
-    "mysql2": "^3.23.1",
+    "mysql2": "^3.26.2",
     "next": "^16.4.6",
     "node-abort-controller": "^3.1.1",
     "normalize-scroll-left": "^0.2.1",
     "openai": "6.21.0",
-    "papaparse": "^5.2.0",
+    "papaparse": "^5.7.1",
     "path-to-regexp": "^6.3.0",
     "pg-promise": "^12.0.0",
     "popper.js": "^1.16.1",
@@ -239,7 +239,7 @@
     "react-popper": "^2.3.0",
     "react-router": "^5.2.0",
     "react-transition-group": "^4.4.5",
-    "recharts": "^2.1.4",
+    "recharts": "^2.15.4",
     "recombee-api-client": "^4.1.5",
     "recombee-js-api-client": "^4.1.5",
     "rss": "^1.2.1",
@@ -265,7 +265,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@babel/core": "7.12.3",
+    "@babel/core": "^7.29.6",
     "@babel/plugin-proposal-class-properties": "^7.12.1",
     "@babel/plugin-proposal-optional-chaining": "^7.12.1",
     "@babel/plugin-transform-react-jsx": "^7.12.11",
@@ -279,7 +279,7 @@
     "@next/bundle-analyzer": "^16.3.4",
     "@next/env": "^16.4.6",
     "@next/eslint-plugin-next": "^16.3.4",
-    "@playwright/test": "^1.43.1",
+    "@playwright/test": "^1.65.2",
     "@stylistic/eslint-plugin-ts": "^4.2.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
@@ -324,6 +324,10 @@
     "typescript": "^5.9.3",
     "postgres-array": "^3.0.2",
     "immutable@3": "^3.8.4",
+    "isomorphic-fetch": "^3.0.0",
+    "voyageai": {
+      "qs": "$qs"
+    },
     "react": "^19.2.0",
     "@types/react": "^19.2.0"
   },
