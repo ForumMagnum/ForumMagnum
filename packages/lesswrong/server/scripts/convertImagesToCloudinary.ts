@@ -21,7 +21,7 @@ import { sleep } from '@/lib/utils/asyncUtils';
 import SideCommentCaches from '@/server/collections/sideCommentCaches/collection';
 import { createAnonymousContext } from '../vulcan-lib/createContexts';
 import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
-import { createOriginalContentsRow } from '../collections/revisions/mutations';
+import { createOriginalContentsRow, hardDeleteRevisions } from '../collections/revisions/mutations';
 
 export type CloudinaryCredentials = {
   cloud_name: string,
@@ -546,15 +546,20 @@ export async function convertImagesInObject<N extends CollectionNameString>(
       return {numUploaded: 0, failedUrls: []};
     }
     
-    const latestRev = await getLatestRev(_id, fieldName, context);
-    if (!latestRev) {
+    const latestFieldName = `${fieldName}_latest`;
+    const currentRevisionId = (obj as AnyBecauseHard)[latestFieldName] as string | null;
+    if (!currentRevisionId) {
       // If this field doesn't have a latest rev, it's empty (common eg for
       // moderation guidelines).
       return {numUploaded: 0, failedUrls: []};
     }
-    
-    const newVersion = getNextVersion(latestRev, "patch", false);
-    const now = new Date();
+    // This has to be the document's current revision, not the most recently
+    // edited one, which may be an autosave of unpublished changes.
+    const currentRev = await Revisions.findOne({_id: currentRevisionId});
+    if (!currentRev) {
+      throw new Error(`Revision ${currentRevisionId} of ${collectionName}.${_id} doesn't exist`);
+    }
+
     // We also manually downcast the document because it's otherwise a union type of all possible DbObjects, and we can't use a random string as an index accessor
     // This is because `collection` is itself a union of all possible collections
     // I tried to make a mutual constraint between `fieldName` and `collectionName` but it was a bit too finnicky to be worth it; this is mostly being (unsafely) called from Globals anyways
@@ -563,7 +568,7 @@ export async function convertImagesInObject<N extends CollectionNameString>(
     // NOTE: we use the post contents rather than the revision contents because we don't
     // create a revision for no-op edits (this is arguably a bug)
     // const oldHtml = (obj as AnyBecauseHard)?.[fieldName]?.html;
-    const oldHtml = latestRev.html;
+    const oldHtml = currentRev.html;
     if (!oldHtml) {
       return {numUploaded: 0, failedUrls: []};
     }
@@ -574,34 +579,45 @@ export async function convertImagesInObject<N extends CollectionNameString>(
       logger(`Converted ${uploadCount} images`)
 
       // Give the new revision its own copy of the original contents. If it shared
-      // latestRev's RevisionOriginalContents row, an in-place update of either
+      // currentRev's RevisionOriginalContents row, an in-place update of either
       // revision (eg a ckEditor autosave) would also change the other one.
-      const originalContents = await getStoredOriginalContentsForRevision(latestRev, context);
+      const originalContents = await getStoredOriginalContentsForRevision(currentRev, context);
       const originalContentsId = await createOriginalContentsRow(originalContents, context);
+      const newVersion = getNextVersion(await getLatestRev(_id, fieldName, context), "patch", false);
+      // Editors load the revision with the newest editedAt, so this is dated
+      // just after the revision it's a copy of, rather than now, to avoid
+      // superseding any autosaves made since then.
+      const editedAt = new Date(currentRev.editedAt.getTime() + 1);
       const newRevision = {
-        ...latestRev,
+        ...currentRev,
         _id: randomId(),
         originalContentsId,
         html: newHtml,
-        editedAt: now,
+        editedAt,
         updateType: "patch" as const,
         version: newVersion,
         commitMessage: "Move images to CDN",
         changeMetrics: htmlToChangeMetrics(oldHtml, newHtml),
       };
       const insertedRevisionId: string = await Revisions.rawInsert(newRevision);
-      await collection.rawUpdateOne({_id}, {
+      const updatedCount = await collection.rawUpdateOne({_id, [latestFieldName]: currentRevisionId}, {
         $set: {
-          [`${fieldName}_latest`]: insertedRevisionId,
+          [latestFieldName]: insertedRevisionId,
           [fieldName]: {
             ...(obj as AnyBecauseHard)[fieldName],
             html: newHtml,
             version: newVersion,
-            editedAt: now,
+            editedAt,
             updateType: "patch",
           },
         }
       });
+      if (updatedCount === 0) {
+        // The document was saved again while images were uploading. That save
+        // does its own image conversion.
+        await hardDeleteRevisions([insertedRevisionId], context);
+        return {numUploaded: uploadCount, failedUrls};
+      }
 
       // HACK: If this is a post's contents, delete any corresponding entry in SideCommentCaches. This is necessary because the cache determines if it's valid based on editedAt, rather than the ID of the latest revision, and we just created a revision without bumping editedAt.
       if (collectionName === "Posts" && fieldName === "contents") {
