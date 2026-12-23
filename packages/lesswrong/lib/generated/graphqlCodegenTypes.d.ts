@@ -25677,7 +25677,7 @@ type PostsBase = (
 );
 
 type PostsWithVotes = (
-  { __typename?: 'Post', extendedScore: any | null, afExtendedScore: any | null, currentUserVote: string | null, currentUserExtendedVote: any | null }
+  { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
   & PostsBase
 );
 

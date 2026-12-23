@@ -154,8 +154,6 @@ export const PostsBase = gql(`
 export const PostsWithVotes = gql(`
   fragment PostsWithVotes on Post {
     ...PostsBase
-    extendedScore
-    afExtendedScore
     currentUserVote
     currentUserExtendedVote
   }

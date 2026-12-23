@@ -5,7 +5,7 @@ import { commentVotingComponents } from '@/lib/voting/votingSystemComponents';
 import type { VotingSystemName } from '@/lib/voting/votingSystemNames';
 
 const SmallSideVote = ({document, hideKarma=false, collectionName}: {
-  document: CommentsList|PostsWithVotes|RevisionMetadataWithChangeMetrics,
+  document: CommentsList|SunshinePostsList|RevisionMetadataWithChangeMetrics,
   hideKarma?: boolean,
   collectionName: VoteableCollectionName,
 }) => {

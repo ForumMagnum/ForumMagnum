@@ -22861,7 +22861,7 @@ export type PostsBase = (
 );
 
 export type PostsWithVotes = (
-  { __typename?: 'Post', extendedScore: any | null, afExtendedScore: any | null, currentUserVote: string | null, currentUserExtendedVote: any | null }
+  { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
   & PostsBase
 );
 
@@ -24182,7 +24182,7 @@ export const SplashArtCoordinatesDoc = _o1(_1,[_589]) as unknown as DocumentNode
 export const SplashArtCoordinatesEditDoc = _o1(_1,[_592,_589]) as unknown as DocumentNode<SplashArtCoordinatesEdit, unknown>;
 export const ReviewWinnerTopPostsPageDoc = _o1(_1,[_602,_589,_592]) as unknown as DocumentNode<ReviewWinnerTopPostsPage, unknown>;
 export const PostsTopItemInfoDoc = _o1(_1,[_606,_589,_592,_23,_602]) as unknown as DocumentNode<PostsTopItemInfo, unknown>;
-export const PostsWithVotesDoc = _o1(_1,[_o2(_2,_o3(_3,"PostsWithVotes"),_6,_o5(_7,[_187,_180,_181,_152,_153])),_23,_135]) as unknown as DocumentNode<PostsWithVotes, unknown>;
+export const PostsWithVotesDoc = _o1(_1,[_o2(_2,_o3(_3,"PostsWithVotes"),_6,_o5(_7,[_187,_152,_153])),_23,_135]) as unknown as DocumentNode<PostsWithVotes, unknown>;
 export const PostsListWithVotesAndSequenceDoc = _o1(_1,[_610,_23,_135,_62,_144,_154,_185,_193,_199,_204,_239,_235,_208,_248]) as unknown as DocumentNode<PostsListWithVotesAndSequence, unknown>;
 export const RSSFeedMinimumInfoDoc = _o1(_1,[_617,_62]) as unknown as DocumentNode<RSSFeedMinimumInfo, unknown>;
 export const PostsDetailsDoc = _o1(_1,[_624,_23,_135,_62,_144,_154,_185,_193,_199,_204,_441,_617,_208]) as unknown as DocumentNode<PostsDetails, unknown>;
