@@ -87,13 +87,8 @@ function EmojiMenuItem({index, isSelected, onClick, onMouseEnter, option}: {
 
 type Emoji = {
   emoji: string;
-  description: string;
-  category: string;
   aliases: Array<string>;
   tags: Array<string>;
-  unicode_version: string;
-  ios_version: string;
-  skin_tones?: boolean;
 };
 
 const MAX_EMOJI_SUGGESTION_COUNT = 10;
