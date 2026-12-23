@@ -143,6 +143,7 @@ const AllPostsList = ({
             reverse={query.reverse === "true"}
             shortform={query.includeShortform === "false" ? "none" : shortform}
             includeTags={!hideTags}
+            linkLoadMore
           />
         </AllowHidingFrontPagePostsContext.Provider>
       </AnalyticsContext>

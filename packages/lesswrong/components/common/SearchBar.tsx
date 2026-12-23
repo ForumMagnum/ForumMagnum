@@ -11,7 +11,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useGlobalKeydown } from './withGlobalKeydown';
 import SearchModal from '../search/SearchModal';
-import { isSearchModalOpen, useIsSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
+import { isSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
 import { useStateResetOn } from '../hooks/useStateResetOn';
 import { useEventListener } from '../hooks/useEventListener';
 import { isCommandPaletteRoute } from '@/lib/routeChecks';
@@ -53,7 +53,7 @@ const SearchBar = ({onSetIsActive}: {
   const classes = useStyles(styles);
   const navigate = useNavigate();
   const pathname = useSubscribedLocation(({pathname}) => pathname);
-  const urlOpen = useIsSearchModalOpen();
+  const urlOpen = useSubscribedLocation(({location}) => isSearchModalOpen(location.search));
   const [inputOpen, setInputOpen] = useStateResetOn(urlOpen, pathname);
   useEffect(() => {
     if (!inputOpen) return;

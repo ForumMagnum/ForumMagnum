@@ -4,6 +4,7 @@ import moment from '../../lib/moment-timezone';
 import classNames from 'classnames';
 import { getDateRange, loadMoreTimeframeMessages, timeframeToRange, timeframeToTimeBlock, TimeframeType } from './timeframeUtils'
 import { useTimezone } from '../common/withTimezone';
+import { QueryLink } from '../../lib/reactRouterWrapper';
 
 import PostsTimeBlock, { PostsTimeBlockShortformOption } from './PostsTimeBlock';
 import { useOnPropsChanged } from '../hooks/useOnPropsChanged';
@@ -32,7 +33,25 @@ function useDeepMemo<T>(value: T): T {
   return ref.current;
 }
 
-const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListParameters, dimWhenLoading, reverse, shortform, includeTags=true}: {
+// Only a handful of posts are older than this. Without a limit, the links to
+// earlier dates would lead crawlers back in time forever.
+const EARLIEST_LINKED_DATE = '2006-01-01';
+
+/** The dates that "Load More" adds: earlier ones, or later ones if the list is reversed */
+function getLoadMoreRange({after, before, numTimeBlocks, timeBlock, reverse}: {
+  after: Date|string,
+  before: Date|string,
+  numTimeBlocks: number,
+  timeBlock: moment.unitOfTime.DurationAs,
+  reverse: boolean,
+}): {after: string, before: string} {
+  const start = moment(reverse ? before : after, 'YYYY-MM-DD');
+  const end = start.clone().add(reverse ? numTimeBlocks : -numTimeBlocks, timeBlock);
+  const [earlier, later] = reverse ? [start, end] : [end, start];
+  return {after: earlier.format('YYYY-MM-DD'), before: later.format('YYYY-MM-DD')};
+}
+
+const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListParameters, dimWhenLoading, reverse=false, shortform, includeTags=true, linkLoadMore=false}: {
   after: Date|string,
   before: Date|string,
   timeframe: TimeframeType,
@@ -42,6 +61,8 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
   reverse?: boolean,
   shortform: PostsTimeBlockShortformOption,
   includeTags: boolean,
+  /** Whether the page takes `after` and `before` query parameters, so that "Load More" can be a link */
+  linkLoadMore?: boolean,
 }) => {
   const classes = useStyles(styles);
   const { timezone } = useTimezone();
@@ -64,26 +85,17 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
     setDisplayedNumTimeBlocks(numTimeBlocks);
   }, [before, after, timeframe, stablePostListParameters]);
   
+  const timeBlock = timeframeToTimeBlock[timeframe]
+  const loadMoreRange = getLoadMoreRange({after: afterState, before: beforeState, numTimeBlocks, timeBlock, reverse});
+
   const loadMoreTimeBlocks = (e: React.MouseEvent) => {
     e.preventDefault();
-    const pageSize = numTimeBlocks ?? 10;
-    const timeBlock = timeframeToTimeBlock[timeframe]
-    const newDisplayedNumTimeBlocks = displayedNumTimeBlocks + pageSize;
     if (reverse) {
-      // If the list is reversed, down means going later in time
-      const loadMoreBefore = moment(beforeState, 'YYYY-MM-DD')
-        .add(numTimeBlocks, timeBlock)
-        .format('YYYY-MM-DD');
-      setBeforeState(loadMoreBefore);
-      setDisplayedNumTimeBlocks(newDisplayedNumTimeBlocks);
+      setBeforeState(loadMoreRange.before);
     } else {
-      // Otherwise, go back earlier in time
-      const loadMoreAfter = moment(afterState, 'YYYY-MM-DD')
-        .subtract(numTimeBlocks, timeBlock)
-        .format('YYYY-MM-DD');
-      setAfterState(loadMoreAfter);
-      setDisplayedNumTimeBlocks(newDisplayedNumTimeBlocks);
+      setAfterState(loadMoreRange.after);
     }
+    setDisplayedNumTimeBlocks(displayedNumTimeBlocks + (numTimeBlocks ?? 10));
   }
 
   // Calculating when all the components have loaded looks like a mess of
@@ -94,7 +106,6 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
       setDim(false);
     }
   }
-  const timeBlock = timeframeToTimeBlock[timeframe]
   const dates = getDateRange(afterState, beforeState, timeBlock)
   const orderedDates = reverse ? [...dates].reverse() : dates
 
@@ -126,9 +137,12 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
         <Typography
           variant="body1"
           className={classes.loadMore}
-          onClick={loadMoreTimeBlocks}
         >
-          <a>{loadMoreTimeframeMessages[timeframe]}</a>
+          {linkLoadMore && loadMoreRange.before > EARLIEST_LINKED_DATE
+            ? <QueryLink merge rel="nofollow" query={loadMoreRange} onClick={loadMoreTimeBlocks}>
+                {loadMoreTimeframeMessages[timeframe]}
+              </QueryLink>
+            : <a onClick={loadMoreTimeBlocks}>{loadMoreTimeframeMessages[timeframe]}</a>}
         </Typography>
       }
     </div>
