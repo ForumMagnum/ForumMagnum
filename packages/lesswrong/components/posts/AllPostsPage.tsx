@@ -10,8 +10,6 @@ import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
 import { getSortOrderOptions } from '../../lib/collections/posts/dropdownOptions';
 import { isFriendlyUI } from '../../themes/forumTheme';
 import DeferRender from '../common/DeferRender';
-import { SuspenseWrapper } from '../common/SuspenseWrapper';
-import Loading from '../vulcan-core/Loading';
 import { TooltipRef } from '../common/FMTooltip';
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
@@ -101,6 +99,7 @@ const AllPostsPage = () => {
     <>
       <AnalyticsContext pageContext="allPostsPage">
         <SingleColumnSection>
+        <DeferRender ssr={false}>
           <TooltipRef
             title={`${showSettings ? "Hide": "Show"} options for sorting and filtering`}
             placement="top-end"
@@ -120,33 +119,29 @@ const AllPostsPage = () => {
             inert={!showSettings}
           >
             <div className={classes.settingsContent}>
-              {/* Its links combine into a huge number of URLs, so keep them out of the HTML that crawlers see */}
-              <DeferRender ssr={false}>
-                <PostsListSettings
-                  hidden={false}
-                  currentTimeframe={currentTimeframe}
-                  currentSorting={currentSorting}
-                  currentFilter={currentFilter}
-                  currentShowLowKarma={currentShowLowKarma}
-                  currentIncludeEvents={currentIncludeEvents}
-                  persistentSettings
-                  showTimeframe
-                />
-              </DeferRender>
+              <PostsListSettings
+                hidden={false}
+                currentTimeframe={currentTimeframe}
+                currentSorting={currentSorting}
+                currentFilter={currentFilter}
+                currentShowLowKarma={currentShowLowKarma}
+                currentIncludeEvents={currentIncludeEvents}
+                persistentSettings
+                showTimeframe
+              />
             </div>
           </div>
-          <SuspenseWrapper name="AllPostsList" fallback={<Loading/>}>
-            <AllPostsList
-              {...{
-                currentTimeframe,
-                currentSorting,
-                currentFilter,
-                currentShowLowKarma,
-                currentIncludeEvents,
-                showSettings,
-              }}
-            />
-          </SuspenseWrapper>
+          <AllPostsList
+            {...{
+              currentTimeframe,
+              currentSorting,
+              currentFilter,
+              currentShowLowKarma,
+              currentIncludeEvents,
+              showSettings,
+            }}
+          />
+        </DeferRender>
         </SingleColumnSection>
       </AnalyticsContext>
     </>

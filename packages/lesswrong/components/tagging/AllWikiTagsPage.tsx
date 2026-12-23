@@ -307,7 +307,7 @@ const AllWikiTagsPage = () => {
 
     if (!priorityTags) return null;
 
-    if (currentQuery && isSearchStalled) {
+    if (isSearchStalled) {
       return <Loading />;
     }
 
