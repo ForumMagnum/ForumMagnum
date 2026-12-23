@@ -79,6 +79,10 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
   },
   gap1: {
     gridArea: "gap1",
+    // This and the ToC column are as tall as the page. If the browser picks one
+    // of them as its scroll anchor, it doesn't notice when the content moves, so
+    // readers lose their place when something above them changes height.
+    overflowAnchor: "none",
     "@media print": {
       display: "none",
     },
@@ -87,6 +91,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
     position: 'unset',
     width: 'unset',
     marginTop: -50,
+    overflowAnchor: "none",
     [breakpoints.down('sm')]:{
       display: "none",
       marginTop: 0,
