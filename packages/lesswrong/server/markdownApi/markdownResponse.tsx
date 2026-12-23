@@ -39,5 +39,6 @@ export async function renderReactToMarkdown(
       </ul>
     </>}
   </div>)
-  return makeMarkdownLinksAbsolute(htmlToMarkdown(html), forumType);
+  const markdown = htmlToMarkdown(html);
+  return purpose === "forCopying" ? makeMarkdownLinksAbsolute(markdown, forumType) : markdown;
 }

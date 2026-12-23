@@ -3,7 +3,7 @@ import { isSearchPageParameter } from "@/lib/search/searchFilters";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { parseSearchDate, PublicSearchFilters, PublicSearchResult, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType, searchResultTypes } from "@/server/search/publicSearch";
 import { runSearchRequest } from "@/server/search/searchRequest";
-import { parsePageParam } from "@/server/markdownApi/apiUtil";
+import { createMarkdownResponse, parsePageParam } from "@/server/markdownApi/apiUtil";
 import { formatMarkdownDate } from "@/server/markdownComponents/MarkdownDate";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
@@ -139,13 +139,6 @@ function getSectionTitle(type: SearchResultType): string {
   return "Sequences";
 }
 
-function textResponse(markdown: string, status = 200): Response {
-  return new Response(markdown, {
-    status,
-    headers: { "content-type": "text/plain; charset=utf-8" },
-  });
-}
-
 async function runMarkdownSearchQuery(
   req: NextRequest,
   searchQuery: string,
@@ -196,7 +189,7 @@ async function runMarkdownSearchQuery(
     return [...sectionHeader, ...formattedHits, ""];
   });
 
-  return textResponse([...headerLines, ...sections].join("\n"));
+  return createMarkdownResponse([...headerLines, ...sections].join("\n"));
 }
 
 function getSearchDocumentationResponse(req: NextRequest): Response {
@@ -243,7 +236,7 @@ Examples:
 If \`search\` is omitted, this documentation is returned.
 `.trim();
 
-  return textResponse(markdown);
+  return createMarkdownResponse(markdown);
 }
 
 export async function GET(req: NextRequest) {
@@ -257,7 +250,7 @@ export async function GET(req: NextRequest) {
     return await runMarkdownSearchQuery(req, searchQuery, ignoredParameters);
   } catch (e) {
     if (e instanceof GraphQLError) {
-      return textResponse(`${e.message}\n\nDocumentation: /api/search`, 400);
+      return createMarkdownResponse(`${e.message}\n\nDocumentation: /api/search`, 400);
     }
     throw e;
   }

@@ -115,9 +115,10 @@ export const rewritePostLinksForAgentMarkdown = async (
 };
 
 /**
- * Makes root-relative links absolute, without changing which page they point
- * at. Links copied out of the markdown then work elsewhere, and AI agents whose
- * browsing tools only open full URLs can follow them.
+ * Used for markdown that a user requested through the UI (eg the "Copy
+ * Markdown" menu item), rather than markdown for AI agents: onsite links stay
+ * pointed at the regular HTML pages, but root-relative links are made absolute
+ * so they still work after being pasted somewhere else.
  */
 export const makeMarkdownLinksAbsolute = (markdown: string, forumType: ForumTypeString): string => {
   const urls = Array.from(collectMarkdownUrls(markdown));
