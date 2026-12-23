@@ -87,8 +87,9 @@ export const CommentPoolProvider = ({
     comments,
     loadedComments: contextComments,
     threadRootId,
+    parentCommentId,
     isAwaitingAncestors,
-  }), [comments, contextComments, threadRootId, isAwaitingAncestors]);
+  }), [comments, contextComments, threadRootId, parentCommentId, isAwaitingAncestors]);
   const commentsWithoutParents = useMemo(
     () => getCommentPoolEntries(treeWithoutParents).map(({ comment }) => comment),
     [treeWithoutParents]
@@ -100,10 +101,11 @@ export const CommentPoolProvider = ({
       comments,
       loadedComments: [...contextComments, ...[...shownParents.parents.values()].map(({ comment }) => comment)],
       threadRootId,
+      parentCommentId,
       isAwaitingAncestors,
     })
     : treeWithoutParents,
-  [comments, contextComments, shownParents, treeWithoutParents, threadRootId, isAwaitingAncestors]);
+  [comments, contextComments, shownParents, treeWithoutParents, threadRootId, parentCommentId, isAwaitingAncestors]);
 
   // How a comment starts out doesn't depend on whether its parent had already been loaded
   const statesWithoutParents = withInitialStates(displayStates, {
