@@ -63,3 +63,27 @@ describe("syncDocumentWithLatestRevision", () => {
     expect((await getCurrentPostContents(post._id))?.data).toMatch(/version 2/);
   });
 });
+
+describe("editing a published post whose latest revision is 0.x", () => {
+  it("creates a revision that logged-out readers can see", async () => {
+    const user = await createDummyUser()
+    const post = await createDummyPost(user, {
+      contents: {
+        originalContents: {
+          type: 'ckEditorMarkup',
+          data: '<p>Post version 1</p>',
+          yjsState: null
+        }
+      }
+    })
+    await Revisions.rawUpdateMany({documentId: post._id, fieldName: "contents"}, {$set: {version: "0.14.0", draft: false}});
+
+    await updatePost(user, post._id, '<p>Post version 2</p>')
+
+    const result = await runQuery(`{
+      post(selector: {_id: "${post._id}"}) { result { contents { html version } } }
+    }`, {}, createAnonymousContext());
+    expect(result.data?.post.result.contents?.html).toMatch(/version 2/);
+    expect(result.data?.post.result.contents?.version).toBe("1.0.0");
+  });
+});
