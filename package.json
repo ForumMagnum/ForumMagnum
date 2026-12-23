@@ -325,6 +325,9 @@
     "postgres-array": "^3.0.2",
     "immutable@3": "^3.8.4",
     "isomorphic-fetch": "^3.0.0",
+    "turndown": {
+      "jsdom": "$jsdom"
+    },
     "voyageai": {
       "qs": "$qs"
     },
