@@ -561,27 +561,6 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
       />
     : null;
 
-  const hashCommentId = urlState.hash.length >= 1 ? urlState.hash.slice(1) : null;
-  // If the comment reference in the hash doesn't appear in the page, try and load it separately as a permalinked comment
-  const showHashCommentFallback = useMemo(() => (
-    hashCommentId && !loading && ![...(comments ?? []), ...(answersAndReplies ?? [])].map(({ _id }) => _id).includes(hashCommentId)
-  ), [answersAndReplies, hashCommentId, loading, comments]);
-
-  const [permalinkedCommentId, setPermalinkedCommentId] = useState((fullPost && !isDebateResponseLink) ? (linkedCommentId ?? null) : null)
-  // Don't show loading state if we are are getting the id from the hash, because it might be a hash referencing a non-comment id in the page
-  const silentLoadingPermalink = permalinkedCommentId === hashCommentId;
-  useEffect(() => { // useEffect required because `location.hash` isn't sent to the server
-    if (!isDebateResponseLink) {
-      if (linkedCommentId) {
-        setPermalinkedCommentId(linkedCommentId)
-      } else if (showHashCommentFallback) {
-        setPermalinkedCommentId(hashCommentId)
-      } else {
-        setPermalinkedCommentId(null)
-      }
-    }
-  }, [fullPost, hashCommentId, isDebateResponseLink, linkedCommentId, showHashCommentFallback])
-
   const splashHeaderImage = fullPost && showSplashPageHeader && <div className={classes.splashHeaderImage}>
     <ImageProvider>
       <BestOfLWPostsPageSplashImage post={fullPost} />
@@ -598,14 +577,14 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     <AnalyticsContext pageSectionContext="postHeader">
       <div className={classNames(classes.title, {[classes.titleWithMarket] : highlightMarket(marketInfo, forumType)})}>
         <div className={classes.centralColumn}>
-          {permalinkedCommentId && <CommentPermalink documentId={permalinkedCommentId} post={postPreload ?? fullPost} silentLoading={silentLoadingPermalink} />}
-          {post.eventImageId && <div className={classNames(classes.headerImageContainer, {[classes.headerImageContainerWithComment]: permalinkedCommentId})}>
-            <CloudinaryImage2
-              publicId={post.eventImageId}
-              imgProps={{ar: '191:100', w: '682', q: '100'}}
-              className={classes.headerImage}
-            />
-          </div>}
+          <PermalinkedCommentAndEventImage
+            post={postPreload ?? fullPost}
+            isPreload={!fullPost}
+            answersAndReplies={answersAndReplies}
+            linkedCommentId={linkedCommentId}
+            hashCommentId={urlState.hash.slice(1)}
+            isDebateResponseLink={!!isDebateResponseLink}
+          />
           <LWPostsPageHeader
             karma={voteProps.baseScore}
             post={post}
@@ -753,11 +732,9 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
           <Suspense>
             {fullPost && <CommentsListSection
               loadAllComments={loadAll}
-              totalComments={totalComments}
               loadingMoreComments={loadingMore}
               post={fullPost}
               newForm={!post.question && (!post.shortform || post.userId===currentUser?._id)}
-              highlightDate={highlightDate ?? undefined}
               setHighlightDate={setHighlightDate}
             />}
             {isAF && <AFUnreviewedCommentCount post={post}/>}
@@ -829,6 +806,52 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     <PostsBottomBar />
     </PostsPageContext.Provider>
   </AnalyticsContext>
+}
+
+/**
+ * The comment that the page's URL links to, above the post. If that's by the
+ * URL's hash, it's only shown here if it isn't elsewhere on the page, which
+ * depends on which comments the pool has, so this is inside the pool.
+ */
+const PermalinkedCommentAndEventImage = ({post, isPreload, answersAndReplies, linkedCommentId, hashCommentId, isDebateResponseLink}: {
+  post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
+  isPreload: boolean,
+  answersAndReplies: CommentsList[]|undefined,
+  linkedCommentId: string|undefined,
+  hashCommentId: string,
+  isDebateResponseLink: boolean,
+}) => {
+  const classes = useStyles(styles);
+  const { entriesById, isLoading } = useCommentPoolComments();
+  const [permalinkedCommentId, setPermalinkedCommentId] = useState((isPreload || isDebateResponseLink) ? null : (linkedCommentId ?? null));
+  const isHashCommentOnPage = entriesById.has(hashCommentId) || !!answersAndReplies?.some(({ _id }) => _id === hashCommentId);
+
+  useEffect(() => { // useEffect required because `location.hash` isn't sent to the server
+    if (isDebateResponseLink) {
+      return;
+    }
+    if (linkedCommentId) {
+      setPermalinkedCommentId(linkedCommentId);
+    } else if (!isLoading) {
+      setPermalinkedCommentId((hashCommentId && !isHashCommentOnPage) ? hashCommentId : null);
+    }
+  }, [hashCommentId, isDebateResponseLink, linkedCommentId, isLoading, isHashCommentOnPage]);
+
+  return <>
+    {permalinkedCommentId && <CommentPermalink
+      documentId={permalinkedCommentId}
+      post={post}
+      // Don't show a loading state if the ID is from the hash, because it might be the ID of something other than a comment
+      silentLoading={permalinkedCommentId === hashCommentId}
+    />}
+    {post.eventImageId && <div className={classNames(classes.headerImageContainer, {[classes.headerImageContainerWithComment]: permalinkedCommentId})}>
+      <CloudinaryImage2
+        publicId={post.eventImageId}
+        imgProps={{ar: '191:100', w: '682', q: '100'}}
+        className={classes.headerImage}
+      />
+    </div>}
+  </>
 }
 
 const PublishedNarrationComments = ({answersTree}: {

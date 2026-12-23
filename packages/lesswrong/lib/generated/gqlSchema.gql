@@ -384,8 +384,10 @@ extend type Mutation {
 
 extend type Query {
   """
-  The given comments and all of the comments above them in their threads,
-  except for any that the current user can't see
+  The given comments, as long as the current user can access them, and the
+  comments above them in their threads. The ones above are only there for
+  context, so any that lists of comments leave out (eg rejected ones, or on AF,
+  ones that aren't on AF) are left out here too.
   """
   CommentsWithAncestors(commentIds: [String!]!): [Comment!]!
   CommentEmbeddingSearch(query: String!, scoreBias: Float): [Comment!]!
@@ -2456,10 +2458,6 @@ input CommentDefaultViewInput {
   minimumKarma: Int
 }
 
-input CommentsByIdsInput {
-  commentIds: [String!]!
-}
-
 input CommentsCommentRepliesInput {
   userId: String
   commentIds: [String!]
@@ -2872,7 +2870,6 @@ input CommentsDraftCommentsInput {
 
 input CommentSelector {
   default: CommentDefaultViewInput
-  byIds: CommentsByIdsInput
   commentReplies: CommentsCommentRepliesInput
   postCommentsDeleted: CommentsPostCommentsDeletedInput
   allCommentsDeleted: CommentsAllCommentsDeletedInput

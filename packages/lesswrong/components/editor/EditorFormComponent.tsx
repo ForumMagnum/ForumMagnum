@@ -385,7 +385,6 @@ function InnerEditorFormComponent<S, R>({
         if (editorRef.current && shouldSubmitContents(editorRef.current)) {
           const updatedEditorData = await editorRef.current.submitData({ includeYjsState: true });
           if (!isCollabEditor) {
-            // Otherwise, it would be saved again after a successful submission had cleared it
             throttledSaveBackup.cancelPending();
             saveBackup({
               type: updatedEditorData.originalContents.type,
@@ -399,6 +398,10 @@ function InnerEditorFormComponent<S, R>({
         getLocalStorageHandlers(currentEditorType).reset();
         // If we're autosaving (noReload: true) or saving without leaving the form (skipRedirect: true), don't clear the editor!  Also no point in clearing it if we're getting redirected anyways
         const editorStaysOpen = submitOptions?.redirectToEditor || submitOptions?.skipRedirect || submitOptions?.noReload;
+        if (!editorStaysOpen) {
+          // Anything typed while submitting would otherwise be saved again when the editor unmounts
+          throttledSaveBackup.cancelPending();
+        }
         if (editorRef.current && !editorStaysOpen && !isCollabEditor) {
 
           // We have to adjust for a timing issue here that caused text to

@@ -228,12 +228,11 @@ const RecentDiscussionThread = ({
       <div className={classes.content}>
         <div className={classes.commentsList}>
           <CommentPool
-            comments={comments ?? []}
+            comments={comments ?? undefined}
             treeOptions={treeOptions}
             getInitialStates={standardInitialStates({
               startTruncated: true,
               condensed: true,
-              lastCommentId: comments?.[0]?._id,
               expandNewComments: false,
             })}
             expandAll={expandAllThreads}

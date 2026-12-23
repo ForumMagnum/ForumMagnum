@@ -8,7 +8,7 @@ import { commentBodyStyles } from "../../themes/stylePiping";
 import ForumIcon from "../common/ForumIcon";
 import LWPopper from "../common/LWPopper";
 import CommentPool from "../comments/CommentPool/CommentPool";
-import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
+import { truncatedInitialStates } from "../comments/CommentPool/standardInitialStates";
 import CommentsItemMeta from "../comments/CommentsItem/CommentsItemMeta";
 import CommentBottomCaveats from "../comments/CommentsItem/CommentBottomCaveats";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
@@ -174,7 +174,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
             hideActionsMenu: true,
             hideReply: true,
           }}
-          getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true })}
+          getInitialStates={truncatedInitialStates}
           hoverPreview />
       </div>
     </LWPopper>

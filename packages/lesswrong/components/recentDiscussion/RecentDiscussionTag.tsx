@@ -1,6 +1,5 @@
 import React, {useState, useCallback} from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
-import { flattenCommentBranch, unflattenComments } from '../../lib/utils/unflatten';
 import withErrorBoundary from '../common/withErrorBoundary'
 import { tagGetDiscussionUrl } from '../../lib/collections/tags/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -74,6 +73,8 @@ const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
   },
 }));
 
+const getCommentId = (comment: CommentsList) => comment._id;
+
 const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThreads: initialExpandAllThreads, tagCommentType = "DISCUSSION"}: {
   tag: TagRecentDiscussion,
   refetch?: any,
@@ -91,8 +92,7 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
     documentType: 'tag',
   });
   
-  const lastCommentId = comments && comments[0]?._id
-  const nestedComments = useOrderPreservingArray(unflattenComments(comments), (comment) => comment.item._id);
+  const orderedComments = useOrderPreservingArray(comments, getCommentId);
   
   const clickExpandDescription = useCallback(() => {
     setTruncated(false);
@@ -142,12 +142,12 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
         </div>
       </div>
       
-      {nestedComments.length ? <div className={classes.content}>
+      {orderedComments.length ? <div className={classes.content}>
         <div className={classes.commentsList}>
           <CommentPool
-            comments={nestedComments.flatMap(flattenCommentBranch)}
+            comments={orderedComments}
             treeOptions={commentTreeOptions}
-            getInitialStates={standardInitialStates({ startTruncated: true, condensed: true, lastCommentId })}
+            getInitialStates={standardInitialStates({ startTruncated: true, condensed: true })}
             expandAll={initialExpandAllThreads || expandAllThreads}
           />
         </div>

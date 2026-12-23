@@ -3,7 +3,7 @@ import { useCurrentUser } from '../common/withUser';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
 import SectionTitle from "../common/SectionTitle";
 import CommentPool from "../comments/CommentPool/CommentPool";
-import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
+import { singleLineInitialStates } from "../comments/CommentPool/standardInitialStates";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -62,7 +62,7 @@ const BookmarkedCommentsList = () => {
             post: comment.post ?? undefined,
             tag: comment.tag ?? undefined,
           }}
-          getInitialStates={standardInitialStates({ forceSingleLine: true })}
+          getInitialStates={singleLineInitialStates}
         />
       )}
       <LoadMore {...loadMoreProps} />

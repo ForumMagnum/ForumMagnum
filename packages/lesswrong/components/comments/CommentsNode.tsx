@@ -1,4 +1,4 @@
-import React, { useRef, useLayoutEffect, useState } from 'react';
+import React, { useCallback, useRef, useLayoutEffect, useState } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import withErrorBoundary from '../common/withErrorBoundary';
 import { AnalyticsContext } from "../../lib/analyticsEvents"
@@ -6,13 +6,13 @@ import CommentFrame from './CommentFrame';
 import SingleLineComment from "./SingleLineComment";
 import CommentsItem from "./CommentsItem/CommentsItem";
 import AnalyticsTracker from "../common/AnalyticsTracker";
-import Loading from '../vulcan-core/Loading';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import AnimatedExpansion from '../common/AnimatedExpansion';
 import AnimatedCollapse from '../common/AnimatedCollapse';
 import { useCommentPoolDispatch } from './CommentPool/CommentPoolContext';
-import { commentDisplayNodesEqual, type CommentDisplayNode } from './CommentPool/commentPoolDisplay';
+import { commentDisplayNodesEqual, expandedDisplayState, type CommentDisplayNode } from './CommentPool/commentPoolDisplay';
+import LoadedReplies from './CommentPool/LoadedReplies';
 import { useCaptureCommentExpanded } from './CommentPool/useCommentPoolEffects';
 
 const styles = defineStyles('CommentsNode', (theme: ThemeType) => ({
@@ -49,7 +49,6 @@ export interface RootCommentDisplayProps {
 
 interface CommentsNodeProps extends RootCommentDisplayProps {
   node: CommentDisplayNode,
-  isLoadingReplies?: boolean,
 }
 
 /**
@@ -65,7 +64,7 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
   const captureCommentExpanded = useCaptureCommentExpanded();
   const {
     comment, treeOptions, nestingLevel, isChild, parentAnswerId, isAfterGap, isCollapsed, isSingleLine, isBodyTruncated,
-    isExpandable, isNew, isHighlighted, loadsReplies, parentToggle, shownParentEvent, children,
+    isExpandable, isNew, isHighlighted, loadReplies, parentToggle, shownParentEvent, children,
   } = node;
   const contentsRef = useRef<HTMLDivElement|null>(null);
   const heightBeforeExpansionRef = useRef<number|null>(shownParentEvent === "openedParent" ? 0 : null);
@@ -73,11 +72,11 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
   // When a comment's parent is shown above it, these are still for that comment
   const ownThreadProps: typeof threadProps = shownParentEvent ? {} : threadProps;
   const childThreadProps: typeof threadProps = shownParentEvent ? threadProps : {};
-  const { isLoadingReplies, showExtraChildrenButton, showPinnedOnProfile } = ownThreadProps;
+  const { showExtraChildrenButton, showPinnedOnProfile } = ownThreadProps;
 
   const { post, noDOMId, onToggleCollapsed } = treeOptions;
   // The replies arrive some time after the comment is expanded, so they're animated along with it
-  const [animateWholeThread] = useState(loadsReplies && isSingleLine);
+  const [animateWholeThread] = useState(!!loadReplies && isSingleLine);
 
   useLayoutEffect(() => {
     const element = contentsRef.current;
@@ -101,22 +100,22 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
     return () => animation.cancel();
   }, [isExpandable]);
 
-  const scrollIntoView = () => dispatch({ type: "focusComment", commentId: comment._id });
-  const setSingleLine = (singleLine: boolean) => dispatch({ type: "setDisplayState", commentId: comment._id, changes: { singleLine: singleLine ? "untilExpanded" : "never" } });
-  const toggleCollapse = () => {
+  // This renders again when anything under it changes. CommentsItem is memoized so that it doesn't
+  // have to as well, which depends on the callbacks that are passed to it being stable.
+  const { _id: commentId, parentCommentId } = comment;
+  const scrollIntoView = useCallback(() => dispatch({ type: "focusComment", commentId }), [dispatch, commentId]);
+  const setSingleLine = useCallback((singleLine: boolean) => {
+    dispatch({ type: "setDisplayState", commentId, changes: { singleLine: singleLine ? "untilExpanded" : "never" } });
+  }, [dispatch, commentId]);
+  const toggleCollapse = useCallback(() => {
     onToggleCollapsed?.();
-    dispatch({ type: "setDisplayState", commentId: comment._id, changes: { collapsed: !isCollapsed } });
-  };
-
-  const toggleParent = () => {
-    if (comment.parentCommentId) {
-      dispatch({
-        type: "chooseParent",
-        commentId: comment._id,
-        choice: { parentCommentId: comment.parentCommentId, isShown: parentToggle === "show" },
-      });
+    dispatch({ type: "setDisplayState", commentId, changes: { collapsed: !isCollapsed } });
+  }, [dispatch, commentId, isCollapsed, onToggleCollapsed]);
+  const toggleParent = useCallback(() => {
+    if (parentCommentId) {
+      dispatch({ type: "chooseParent", commentId, choice: { parentCommentId, isShown: parentToggle === "show" } });
     }
-  };
+  }, [dispatch, commentId, parentCommentId, parentToggle]);
 
   const onClickFrame = (event: React.MouseEvent) => {
     // Don't stop propagation if the click is inside an active editor, since
@@ -129,13 +128,13 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
     if (isExpandable) {
       heightBeforeExpansionRef.current = animateWholeThread ? null : contentsRef.current?.getBoundingClientRect().height ?? null;
       captureCommentExpanded(node);
-      dispatch({ type: "expandComment", commentId: comment._id });
+      dispatch({ type: "setDisplayState", commentId, changes: expandedDisplayState });
     }
   };
 
   const hasChildren = children.length > 0;
-  const showLoadedReplies = loadsReplies && !isSingleLine;
-  const showChildren = loadsReplies ? showLoadedReplies : hasChildren;
+  const showChildren = loadReplies ? !isSingleLine : hasChildren;
+  const childrenParentAnswerId = parentAnswerId || (comment.answer && comment._id) || undefined;
 
   const result = (
     <CommentFrame
@@ -144,7 +143,7 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
       onClick={onClickFrame}
       id={!noDOMId ? comment._id : undefined}
       nestingLevel={nestingLevel}
-      hasChildren={hasChildren && !loadsReplies}
+      hasChildren={hasChildren && !loadReplies}
       highlighted={isHighlighted}
       isSingleLine={isSingleLine}
       isChild={isChild}
@@ -164,7 +163,7 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
                   nestingLevel={nestingLevel}
                   isParentHidden={parentToggle === "show"}
                   hideKarma={post?.hideCommentKarma}
-                  showDescendentCount={loadsReplies}
+                  showDescendentCount={!!loadReplies}
                 />
               </AnalyticsTracker>
             </AnalyticsContext>
@@ -176,7 +175,7 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
                 truncated={isBodyTruncated}
                 nestingLevel={nestingLevel}
                 isChild={isChild}
-                parentAnswerId={parentAnswerId || (comment.answer && comment._id) || undefined}
+                parentAnswerId={childrenParentAnswerId}
                 toggleCollapse={toggleCollapse}
                 key={comment._id}
                 scrollIntoView={scrollIntoView}
@@ -190,11 +189,18 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
       </div>
 
       {showChildren && <AnimatedCollapse expanded={!isCollapsed}>
-        <div className={loadsReplies ? "comments-children" : classes.children}>
+        <div className={loadReplies ? "comments-children" : classes.children}>
           <div className={classes.parentScroll} onClick={scrollIntoView} />
           {showExtraChildrenButton}
-          {isLoadingReplies && <Loading/>}
-          {children.map(child => <CommentsNode key={child.comment._id} node={child} {...childThreadProps} />)}
+          {loadReplies
+            ? <LoadedReplies
+                commentId={commentId}
+                mode={loadReplies}
+                post={post}
+                nestingLevel={nestingLevel + 1}
+                parentAnswerId={childrenParentAnswerId}
+              />
+            : children.map(child => <CommentsNode key={child.comment._id} node={child} {...childThreadProps} />)}
         </div>
       </AnimatedCollapse>}
     </CommentFrame>

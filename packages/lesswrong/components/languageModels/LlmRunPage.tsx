@@ -357,7 +357,8 @@ export default function LlmRunPage({ runId }: { runId: string }) {
         comments={[triggerComment, ...(isCompleted && replyComment ? [replyComment] : [])]}
         threadRootId={triggerComment._id}
         treeOptions={{ showPostTitle: false }}
-        getInitialStates={standardInitialStates({ startExpanded: true, forceUnCollapsed: true })}
+        getInitialStates={standardInitialStates({ forceNotSingleLine: true, forceUnCollapsed: true })}
+        expandAll
         ignoreUrl
       />}
       {isRunning && <div className={classes.outputStatus}><Loading className={classes.inlineLoading} /></div>}

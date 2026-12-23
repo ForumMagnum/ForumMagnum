@@ -1,6 +1,6 @@
 import React, { FC, useEffect } from 'react';
 import CommentPool from "../comments/CommentPool/CommentPool";
-import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
+import { singleLineInitialStates } from "../comments/CommentPool/standardInitialStates";
 import LoadMore from "../common/LoadMore";
 import ContentType from "../posts/PostsPage/ContentType";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
@@ -55,7 +55,7 @@ const ShortformItem: FC<{comment: ShortformComments}> = ({comment}) => {
       treeOptions={{
         post: comment.post || undefined,
       }}
-      getInitialStates={standardInitialStates({ forceSingleLine: true })}
+      getInitialStates={singleLineInitialStates}
       comments={[comment]}
       loadReplies="all"
     />

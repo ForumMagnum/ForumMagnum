@@ -20,23 +20,19 @@ const styles = defineStyles("CommentWithReplies", (theme: ThemeType) => ({
 export interface CommentWithRepliesProps {
   comment: CommentWithRepliesFragment;
   post?: PostsBase;
-  lastRead?: Date;
   initialMaxChildren?: number;
   treeOptions?: CommentTreeOptions;
   forceUnTruncated?: boolean;
   forceUnCollapsed?: boolean;
-  className?: string;
 }
 
 const CommentWithReplies = ({
   comment,
   post,
-  lastRead,
   initialMaxChildren = 3,
   treeOptions,
   forceUnTruncated,
   forceUnCollapsed,
-  className,
 }: CommentWithRepliesProps) => {
   const classes = useStyles(styles);
   const [maxChildren, setMaxChildren] = useState(initialMaxChildren);
@@ -57,9 +53,7 @@ const CommentWithReplies = ({
     <CommentPool
       comments={[comment, ...renderedChildren]}
       threadRootId={comment._id}
-      hasGaps={extraChildrenCount > 0}
       treeOptions={{
-        highlightDate: lastRead,
         condensed: true,
         showPostTitle: true,
         post: post ?? comment.post ?? undefined,
@@ -69,14 +63,12 @@ const CommentWithReplies = ({
       getInitialStates={standardInitialStates({
         startTruncated: true,
         condensed: true,
-        lastCommentId: comment.latestChildren[0]?._id,
         repliesStartSingleLine: treeOptions?.isSideComment,
         topLevelStartsOpen: true,
         forceUnTruncated,
         forceUnCollapsed,
       })}
       showExtraChildrenButton={showExtraChildrenButton}
-      className={className}
     />
   );
 };

@@ -1,7 +1,7 @@
 import React from 'react';
 import { REVIEW_YEAR } from '../../lib/reviewUtils';
 import CommentPool from "../comments/CommentPool/CommentPool";
-import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
+import { singleLineInitialStates } from "../comments/CommentPool/standardInitialStates";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 
@@ -39,7 +39,7 @@ const SingleLineReviewsList = () => {
               showPostTitle: true,
               post: comment.post || undefined,
             }}
-            getInitialStates={standardInitialStates({ forceSingleLine: true })}
+            getInitialStates={singleLineInitialStates}
             comments={[comment]}
           />
         </div>

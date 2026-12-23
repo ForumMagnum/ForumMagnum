@@ -23,7 +23,7 @@ const userGetProfileUrl = (user: { slug: string } | null): string => {
 };
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import CommentPool from '@/components/comments/CommentPool/CommentPool';
-import { standardInitialStates } from '@/components/comments/CommentPool/standardInitialStates';
+import { singleLineInitialStates } from '@/components/comments/CommentPool/standardInitialStates';
 import Loading from '@/components/vulcan-core/Loading';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
@@ -898,7 +898,7 @@ export default function ModerationPageContent(props: Props) {
                     treeOptions={{
                       post: comment.post || undefined,
                     }}
-                    getInitialStates={standardInitialStates({ forceSingleLine: true })}
+                    getInitialStates={singleLineInitialStates}
                     comments={[comment]}
                     loadReplies="all"
                   />

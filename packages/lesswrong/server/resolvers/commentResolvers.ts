@@ -11,6 +11,8 @@ import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import { maxDocumentsPerRequestSetting } from '@/lib/instanceSettings';
 import { viewTermsToQuery } from '@/lib/utils/viewUtils';
 import { CommentsViews } from '@/lib/collections/comments/views';
+import { loadByIds } from '@/lib/loaders';
+import difference from 'lodash/difference';
 
 const { Query: commentsWithReactsQuery, typeDefs: commentsWithReactsTypeDefs } = createPaginatedResolver({
   name: "CommentsWithReacts",
@@ -87,9 +89,13 @@ export const graphqlQueries = {
     }
 
     const commentAndAncestorIds = await repos.comments.getCommentIdsWithAncestors(commentIds);
-    const { selector, options } = await viewTermsToQuery(CommentsViews, { view: "default", commentIds: commentAndAncestorIds, limit: maxComments }, undefined, context);
-    const comments = await Comments.find(selector, options).fetch();
-    return await accessFilterMultiple(currentUser, 'Comments', comments, context);
+    const ancestorIds = difference(commentAndAncestorIds, commentIds);
+    const { selector, options } = await viewTermsToQuery(CommentsViews, { view: "default", commentIds: ancestorIds, limit: maxComments }, undefined, context);
+    const [comments, ancestors] = await Promise.all([
+      loadByIds(context, "Comments", commentIds),
+      Comments.find(selector, options).fetch(),
+    ]);
+    return await accessFilterMultiple(currentUser, 'Comments', [...filterNonnull(comments), ...ancestors], context);
   },
   async CommentEmbeddingSearch(root: void, args: { query: string, scoreBias: number | null }, context: ResolverContext) {
     const { repos, currentUser } = context;
@@ -128,8 +134,10 @@ export const graphqlQueries = {
 export const graphqlTypeDefs = gql`
   extend type Query {
     """
-    The given comments and all of the comments above them in their threads,
-    except for any that the current user can't see
+    The given comments, as long as the current user can access them, and the
+    comments above them in their threads. The ones above are only there for
+    context, so any that lists of comments leave out (eg rejected ones, or on AF,
+    ones that aren't on AF) are left out here too.
     """
     CommentsWithAncestors(commentIds: [String!]!): [Comment!]!
     CommentEmbeddingSearch(query: String!, scoreBias: Float): [Comment!]!

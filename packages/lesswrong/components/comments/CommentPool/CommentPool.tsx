@@ -6,14 +6,9 @@ import { CommentPoolThreads, type CommentPoolThreadsProps } from './CommentPoolT
 
 type CommentPoolProps = CommentPoolOptions & CommentPoolThreadsProps;
 
-/**
- * Some threads of comments, or a single comment. Anywhere that comments are
- * displayed, they're in one of these, or in a `CommentPoolProvider` if there
- * are other things on the page that use the same comments.
- */
+/** Some threads of comments, or a single comment */
 const CommentPool = ({
   ignoreUrl,
-  scrollContainerRef,
   showExtraChildrenButton,
   hoverPreview,
   showPinnedOnProfile,
@@ -23,7 +18,6 @@ const CommentPool = ({
   return <CommentPoolProvider {...poolOptions}>
     <CommentPoolThreads
       ignoreUrl={ignoreUrl}
-      scrollContainerRef={scrollContainerRef}
       showExtraChildrenButton={showExtraChildrenButton}
       hoverPreview={hoverPreview}
       showPinnedOnProfile={showPinnedOnProfile}

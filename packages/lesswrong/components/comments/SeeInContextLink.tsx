@@ -17,14 +17,7 @@ const SeeInContextLink = ({ comment, className, onClick }: {
       return;
     }
     onClick?.();
-    if (!commentPool) {
-      return;
-    }
-    if (!commentPool.entriesById.has(comment._id)) {
-      // If the URL had the hash of a comment that isn't loaded, the post page would show it as a permalink
-      event.preventDefault();
-    }
-    commentPool.revealComment(comment._id);
+    commentPool?.revealComment(comment._id);
   }
 
   return <a href={`#${comment._id}`} className={className} onClick={handleClick}>

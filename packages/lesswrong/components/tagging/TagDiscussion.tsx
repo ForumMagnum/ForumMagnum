@@ -69,7 +69,7 @@ const TagDiscussion = ({tag}: {
         postPage: true,
         showCollapseButtons: true
       }}
-      getInitialStates={standardInitialStates({ totalComments: totalCount, topLevelStartsOpen: true })}
+      getInitialStates={standardInitialStates({ topLevelStartsOpen: true })}
       totalComments={totalCount}
       comments={results}
       expandAllOnSearch

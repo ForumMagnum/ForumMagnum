@@ -33,7 +33,6 @@ const PostsItemNewCommentsListNode = ({commentsList, loadingState, title, revers
   treeOptions: CommentTreeOptions,
 }) => {
   const classes = useStyles(styles);
-  const lastCommentId = commentsList && commentsList[0]?._id
   const orderedComments = (commentsList && reverseOrder)
     ? sortBy(unflattenComments(commentsList), thread => new Date(thread.item.postedAt)).flatMap(flattenCommentBranch)
     : commentsList;
@@ -49,7 +48,6 @@ const PostsItemNewCommentsListNode = ({commentsList, loadingState, title, revers
         getInitialStates={standardInitialStates({
           startTruncated: true,
           condensed: treeOptions.condensed,
-          lastCommentId,
           topLevelStartsOpen: post.shortform,
         })}
         comments={orderedComments}

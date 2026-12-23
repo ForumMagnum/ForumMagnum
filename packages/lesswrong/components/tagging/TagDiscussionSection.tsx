@@ -56,11 +56,9 @@ const TagDiscussionSection = ({tag}: {
       <CommentsListSection
         tag={tag}
         loadAllComments={loadAll}
-        totalComments={totalCount as number}
         loadingMoreComments={loadingMore}
         newForm={true}
         newFormProps={{enableGuidelines: false}}
-        highlightDate={highlightDate}
         setHighlightDate={setHighlightDate}
       />
     </CommentsListSectionPoolProvider>

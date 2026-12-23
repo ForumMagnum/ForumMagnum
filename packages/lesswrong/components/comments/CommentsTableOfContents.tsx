@@ -1,7 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useRef, useState } from 'react';
 import { registerComponent } from "../../lib/vulcan-lib/components";
-import { CommentTreeNode } from '../../lib/utils/unflatten';
+import { flattenCommentBranch, type CommentTreeNode } from '../../lib/utils/unflatten';
 import { useScrollHighlight } from '../hooks/useScrollHighlight';
 import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
 import isEmpty from 'lodash/isEmpty';
@@ -71,11 +71,8 @@ const CommentsTableOfContents = (props: CommentsTableOfContentsProps) => {
 
 const CommentsTableOfContentsInner = ({answersTree, post, highlightDate}: CommentsTableOfContentsProps) => {
   const classes = useStyles(styles);
-  const { commentTree } = useCommentPoolComments();
-  const flattenedComments = flattenCommentTree([
-    ...(answersTree ?? []),
-    ...commentTree
-  ]);
+  const { comments, commentTree } = useCommentPoolComments();
+  const flattenedComments = [...(answersTree ?? []).flatMap(flattenCommentBranch), ...comments];
   const { landmarkName: highlightedLandmarkName } = useScrollHighlight(
     flattenedComments.map(comment => commentIdToLandmark(comment._id))
   );
@@ -223,24 +220,6 @@ function CommentToCUsername({comment}: {
   } else {
     return <UsersNameDisplay user={comment.user} simple/>
   }
-}
-
-function flattenCommentTree(commentTree: CommentTreeNode<CommentsList>[]): CommentsList[] {
-  let result: CommentsList[] = [];
-  
-  function visitComment(c: CommentTreeNode<CommentsList>) {
-    if (c.item) {
-      result.push(c.item);
-    }
-    for (const child of c.children) {
-      visitComment(child);
-    }
-  }
-  
-  for (let comment of commentTree)
-    visitComment(comment);
-  
-  return result;
 }
 
 export default registerComponent('CommentsTableOfContents', CommentsTableOfContents, {

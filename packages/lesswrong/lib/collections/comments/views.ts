@@ -191,24 +191,6 @@ function defaultView(terms: CommentsViewTerms, _: ApolloClient | undefined, cont
   });
 }
 
-/**
- * Specific comments, including ones that the default view leaves out of lists
- * (eg on AF, ones that aren't on AF), but not ones that the user can't access.
- */
-function byIds(terms: CommentsViewTerms) {
-  if (!terms.commentIds) {
-    throw new Error("The byIds view requires commentIds");
-  }
-  return {
-    selector: {
-      ...dontHideDeletedAndUnreviewed,
-      _id: { $in: terms.commentIds },
-      af: null,
-      debateResponse: null, // Not viewFieldAllowAny, which would get deep-merged with the default view's {$ne: true}
-    },
-  };
-}
-
 function commentReplies(terms: CommentsViewTerms) {
   return {
     selector: {
@@ -790,7 +772,6 @@ function alignmentSuggestedComments(terms: CommentsViewTerms) {
 
 // Create the CollectionViewSet instance
 export const CommentsViews = new CollectionViewSet('Comments', {
-  byIds,
   commentReplies,
   postCommentsDeleted,
   allCommentsDeleted,

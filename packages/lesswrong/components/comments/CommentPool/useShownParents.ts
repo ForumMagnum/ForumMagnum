@@ -1,23 +1,10 @@
 import { useEffect, useMemo, type Dispatch } from "react";
-import { useQuery } from "@/lib/crud/useQuery";
-import { gql } from "@/lib/generated/gql-codegen";
 import { useMessages } from "@/components/common/withMessages";
 import { getParentIdsToLoad, getShownParents, noShownParents, type ShownParents } from "./commentPoolParents";
 import type { CommentPoolAction, ParentChoice } from "./commentPoolReducer";
+import { useCommentsWithAncestors } from "./useCommentsWithAncestors";
 
-const ParentsQuery = gql(`
-  query CommentPoolParents($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
-    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
-      results {
-        ...CommentsListWithParentMetadata
-      }
-    }
-  }
-`);
-
-/** Load the comments that ones in a pool are replies to, where those should be shown */
 export function useShownParents({ comments, parentChoices, showParentDefault, dispatch }: {
-  /** The comments that are in the pool anyway */
   comments: CommentsList[],
   parentChoices: ReadonlyMap<string, ParentChoice>,
   showParentDefault: boolean,
@@ -28,16 +15,8 @@ export function useShownParents({ comments, parentChoices, showParentDefault, di
     () => getParentIdsToLoad({ comments, parentChoices, showParentDefault }),
     [comments, parentChoices, showParentDefault]
   );
-  const { data, previousData, loading } = useQuery(ParentsQuery, {
-    variables: {
-      selector: { byIds: { commentIds: parentIds } },
-      limit: parentIds.length,
-      enableTotal: false,
-    },
-    skip: !parentIds.length,
-  });
-  const results = (data ?? previousData)?.comments?.results;
-  const loadedParents = useMemo(() => new Map((results ?? []).map(comment => [comment._id, comment])), [results]);
+  const { comments: loadedComments, loading } = useCommentsWithAncestors(parentIds);
+  const loadedParents = useMemo(() => new Map(loadedComments.map(comment => [comment._id, comment])), [loadedComments]);
 
   useEffect(() => {
     if (loading) {

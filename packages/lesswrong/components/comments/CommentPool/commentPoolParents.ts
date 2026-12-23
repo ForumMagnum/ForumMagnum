@@ -17,7 +17,6 @@ export interface ShownParents {
 
 export const noShownParents: ShownParents = { parents: new Map(), childIds: new Set() };
 
-/** The IDs of the comments to load so that `getShownParents` can show them */
 export function getParentIdsToLoad({ comments, parentChoices, showParentDefault }: {
   comments: CommentsList[],
   parentChoices: ReadonlyMap<string, ParentChoice>,
@@ -30,41 +29,52 @@ export function getParentIdsToLoad({ comments, parentChoices, showParentDefault 
   return [...new Set([...defaultParentIds, ...chosenParentIds])].filter(id => id !== null).filter(id => !loadedIds.has(id));
 }
 
-/**
- * Work out which parents to show. A parent can have its own parent shown, and
- * so on, but only for as long as something under it still does.
- */
+interface ParentLink {
+  childId: string
+  /** Undefined if it hasn't been loaded */
+  parent: CommentsList|undefined
+  event: ShownParentEvent
+}
+
+interface ParentLinkContext {
+  idsInPool: ReadonlySet<string>
+  loadedParents: ReadonlyMap<string, CommentsList>
+  parentChoices: ReadonlyMap<string, ParentChoice>
+}
+
+/** The parent of a comment, the parent of that, and so on for as long as they should be shown */
+function getParentLinks(child: CommentsList, isShownByDefault: boolean, context: ParentLinkContext): ParentLink[] {
+  const parentId = child.parentCommentId;
+  const choice = context.parentChoices.get(child._id);
+  const isShown = choice?.isShown ?? isShownByDefault;
+  if (!parentId || !isShown || context.idsInPool.has(parentId)) {
+    return [];
+  }
+  const parent = context.loadedParents.get(parentId);
+  return [
+    { childId: child._id, parent, event: choice ? "openedParent" : "defaultParent" },
+    ...(parent ? getParentLinks(parent, false, context) : []),
+  ];
+}
+
 export function getShownParents({ comments, loadedParents, isLoading, parentChoices, showParentDefault }: {
-  /** The comments that are in the pool anyway */
   comments: CommentsList[],
   loadedParents: ReadonlyMap<string, CommentsList>,
   isLoading: boolean,
   parentChoices: ReadonlyMap<string, ParentChoice>,
   showParentDefault: boolean,
 }): ShownParents {
-  const idsInPool = new Set(comments.map(comment => comment._id));
-  const parents = new Map<string, ShownParent>();
-  const childIds = new Set<string>();
-
-  const addParentOf = (child: CommentsList, isShownByDefault: boolean) => {
-    const parentId = child.parentCommentId;
-    const choice = parentChoices.get(child._id);
-    if (!parentId || idsInPool.has(parentId) || !(choice?.isShown ?? isShownByDefault)) {
-      return;
-    }
-    const parent = loadedParents.get(parentId);
-    if (parent || isLoading) {
-      childIds.add(child._id);
-    }
-    if (parent) {
-      const wasOpened = !!choice || parents.get(parentId)?.event === "openedParent";
-      parents.set(parentId, { comment: parent, event: wasOpened ? "openedParent" : "defaultParent" });
-      addParentOf(parent, false);
-    }
+  const context = { idsInPool: new Set(comments.map(comment => comment._id)), loadedParents, parentChoices };
+  const links = comments.flatMap(comment => getParentLinks(comment, showParentDefault, context));
+  // If a comment is the parent of several others, it counts as opened if it was for any of them
+  const linksOpenedLast = [
+    ...links.filter(({ event }) => event === "defaultParent"),
+    ...links.filter(({ event }) => event === "openedParent"),
+  ];
+  return {
+    parents: new Map(linksOpenedLast.flatMap(({ parent, event }): Array<[string, ShownParent]> =>
+      parent ? [[parent._id, { comment: parent, event }]] : []
+    )),
+    childIds: new Set(links.filter(({ parent }) => parent || isLoading).map(({ childId }) => childId)),
   };
-
-  for (const comment of comments) {
-    addParentOf(comment, showParentDefault);
-  }
-  return { parents, childIds };
 }

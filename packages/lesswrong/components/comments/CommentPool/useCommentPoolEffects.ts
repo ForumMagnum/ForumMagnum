@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useTracking } from '@/lib/analyticsEvents';
 import { scrollFocusOnElement } from '@/lib/scrollUtils';
 import { useOnSearchHotkey } from '@/components/common/withGlobalKeydown';
 import { useMessages } from '@/components/common/withMessages';
-import { scrollToElementInContainer } from '@/components/hooks/useModalScroll';
 import { useNarratedComment } from '@/components/narration/narrationComments';
 import { HIGHLIGHT_DURATION } from '../CommentFrame';
 import { useCommentLinkState } from '../CommentsItem/useCommentLink';
@@ -24,14 +23,9 @@ function isInViewport(element: HTMLElement): boolean {
   return top >= 0 && top <= window.innerHeight;
 }
 
-function scrollToComment(commentId: string, scrollContainer: HTMLElement|null) {
+function scrollToComment(commentId: string) {
   const element = document.getElementById(commentId);
-  if (!element || isInViewport(element)) {
-    return;
-  }
-  if (scrollContainer) {
-    scrollToElementInContainer(scrollContainer, element);
-  } else {
+  if (element && !isInViewport(element)) {
     scrollFocusOnElement({ id: commentId, options: { behavior: "smooth" } });
   }
 }
@@ -47,20 +41,16 @@ export function useCaptureCommentExpanded(): (node: CommentDisplayNode) => void 
 }
 
 /**
- * Makes a pool's comments respond to things outside of the pool: links to
- * comments, narration, and searching in the page. This is part of
- * CommentPoolThreads rather than the provider so that it only happens while the
- * comments are on the page, since most of it involves scrolling to them.
+ * Makes a pool's comments respond to links, narration, and searching in the
+ * page. This is part of CommentPoolThreads rather than the provider because it
+ * scrolls to the comments, so they have to be on the page.
  */
-export function useCommentPoolEffects({ ignoreUrl, scrollContainerRef }: {
+export function useCommentPoolEffects({ ignoreUrl }: {
   ignoreUrl: boolean,
-  scrollContainerRef?: RefObject<HTMLElement|null>,
 }) {
   const dispatch = useCommentPoolDispatch();
-  const { entriesById, revealComment } = useCommentPoolComments();
-  const {
-    nodes, treeOptions, expandAllOnSearch, revealTarget, focusedComment, requestedCommentIds, isLoadingList, isLoadingMissingComments,
-  } = useCommentPoolDisplay();
+  const { entriesById, isLoading, revealComment } = useCommentPoolComments();
+  const { nodes, treeOptions, expandAllOnSearch, revealTarget, focusedComment } = useCommentPoolDisplay();
   const captureCommentExpanded = useCaptureCommentExpanded();
   const { flash } = useMessages();
   const { linkedCommentId, scrollToCommentId } = useCommentLinkState();
@@ -94,23 +84,19 @@ export function useCommentPoolEffects({ ignoreUrl, scrollContainerRef }: {
     if (entry) {
       showComment(entry);
       dispatch({ type: "focusComment", commentId });
-    } else if (isLoadingList || isLoadingMissingComments) {
-      return;
-    } else if (!requestedCommentIds.includes(commentId)) {
-      dispatch({ type: "requestComment", commentId });
-    } else {
+    } else if (!isLoading) {
       dispatch({ type: "cancelReveal" });
       flash("That comment isn't available");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [revealTarget, entriesById, requestedCommentIds, isLoadingList, isLoadingMissingComments]);
+  }, [revealTarget, entriesById, isLoading]);
 
   useEffect(() => {
     if (!focusedComment) {
       return;
     }
     if (isLinkTarget) {
-      scrollToComment(focusedComment.commentId, scrollContainerRef?.current ?? null);
+      scrollToComment(focusedComment.commentId);
     }
     const timeout = setTimeout(() => dispatch({ type: "endFocus" }), HIGHLIGHT_DURATION * 1000);
     return () => clearTimeout(timeout);

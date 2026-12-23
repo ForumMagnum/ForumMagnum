@@ -8,7 +8,7 @@ import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import Loading from '../vulcan-core/Loading';
 import CommentPool from '../comments/CommentPool/CommentPool';
-import { standardInitialStates } from '../comments/CommentPool/standardInitialStates';
+import { truncatedInitialStates } from '../comments/CommentPool/standardInitialStates';
 import { Typography } from '../common/Typography';
 import { useCurrentUser } from '../common/withUser';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
@@ -238,7 +238,7 @@ const SearchResults = ({
                   showPostTitle: true,
                 }}
                 comments={[comment]}
-                getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true })}
+                getInitialStates={truncatedInitialStates}
               />
             </div>
           ))}

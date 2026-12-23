@@ -16,7 +16,7 @@ import PostsItemComments from "../posts/PostsItemComments";
 import ContentStyles from "../common/ContentStyles";
 import LWPopper from "../common/LWPopper";
 import CommentPool from "./CommentPool/CommentPool";
-import { standardInitialStates } from "./CommentPool/standardInitialStates";
+import { truncatedInitialStates } from "./CommentPool/standardInitialStates";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
 export const SINGLE_LINE_PADDING_TOP = 5
@@ -225,7 +225,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
                 switchAlternatingHighlights: false,
                 showEditInContext: false
               }}
-              getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true })}
+              getInitialStates={truncatedInitialStates}
               hoverPreview
               ignoreUrl
             />

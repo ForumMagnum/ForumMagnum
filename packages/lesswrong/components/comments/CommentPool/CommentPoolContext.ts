@@ -10,35 +10,27 @@ export interface CommentPoolComments {
   comments: CommentsList[]
   commentTree: Array<CommentTreeNode<CommentsList>>
   entriesById: ReadonlyMap<string, CommentPoolEntry>
-  /**
-   * Scroll to a comment, after expanding it, uncollapsing whatever it's in, and
-   * loading it if it isn't in the pool yet.
-   */
+  /** Whether comments are being loaded, either by whatever gives the pool its list or by the pool itself */
+  isLoading: boolean
+  /** Scroll to a comment, after making it visible, and loading it if necessary */
   revealComment: (commentId: string) => void
 }
 
-/** How a pool's comments are displayed */
-export interface CommentPoolDisplay extends Pick<CommentPoolState, "isExpandingAll"|"requestedCommentIds"|"revealTarget"|"focusedComment"> {
+export interface CommentPoolDisplay extends Pick<CommentPoolState, "isExpandingAll"|"revealTarget"|"focusedComment"> {
   nodes: CommentDisplayNode[]
   treeOptions: CommentTreeOptions
   totalComments: number
+  /** This doesn't take `isExpandingAll` into account */
+  hasTruncatedComments: boolean
   expandAllOnSearch: boolean
-  /** Whether the list of comments that the pool was given is still loading */
   isLoadingList: boolean
-  /** Whether the pool is loading other comments that it was asked to show, or that the ones in the list are replies to */
-  isLoadingMissingComments: boolean
-  /** Whether the pool is loading the replies to its top-level comment for the first time */
-  isLoadingReplies: boolean
 }
 
 export const CommentPoolCommentsContext = createContext<CommentPoolComments|null>(null);
 export const CommentPoolDisplayContext = createContext<CommentPoolDisplay|null>(null);
 export const CommentPoolDispatchContext = createContext<Dispatch<CommentPoolAction>|null>(null);
 
-/**
- * The pool with the page's main comments section in it, for things elsewhere on
- * the page that link to comments in it.
- */
+/** The pool with the page's main comments section in it, for things elsewhere on the page that link to comments */
 export const PrimaryCommentPoolContext = createContext<CommentPoolComments|null>(null);
 
 function useRequiredContext<T>(context: React.Context<T|null>): T {

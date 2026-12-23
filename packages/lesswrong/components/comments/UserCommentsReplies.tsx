@@ -3,7 +3,7 @@ import React from 'react';
 import { getUserFromResults } from '../users/UsersProfile';
 import { slugify } from '@/lib/utils/slugify';
 import CommentPool from "./CommentPool/CommentPool";
-import { standardInitialStates } from "./CommentPool/standardInitialStates";
+import { truncatedInitialStates } from "./CommentPool/standardInitialStates";
 import LoadMore from "../common/LoadMore";
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
@@ -94,7 +94,7 @@ const UserCommentsReplies = ({slug}: {
                 showPostTitle: true,
               }}
               comments={[comment]}
-              getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true })}
+              getInitialStates={truncatedInitialStates}
               loadReplies="direct"
             />
           </div>

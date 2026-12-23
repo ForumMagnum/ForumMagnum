@@ -31,7 +31,7 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import range from 'lodash/range';
 import { CommentByIdSuspense } from '../comments/CommentById';
-import { standardInitialStates } from '../comments/CommentPool/standardInitialStates';
+import { singleLineInitialStates } from '../comments/CommentPool/standardInitialStates';
 import { SingleLineCommentPlaceholder } from '../comments/SingleLineComment';
 import { descriptionStyles } from './SpotlightDescriptionStyles';
 import { INKHAVEN_RESIDENCY_3_EARLY_BIRD_DESCRIPTION_HTML, INKHAVEN_RESIDENCY_3_EARLY_BIRD_LINE, INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID } from '../seasonal/Inkhaven2026Banner';
@@ -650,7 +650,7 @@ const SpotlightReviewComment = ({id}: {
         singleLineCollapse: true,
         hideSingleLineMeta: true,
       }}
-      getInitialStates={standardInitialStates({ forceSingleLine: true })}
+      getInitialStates={singleLineInitialStates}
       nestingLevel={1}
       loadChildren={false}
     />

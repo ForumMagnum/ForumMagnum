@@ -3,7 +3,7 @@ import { Typography } from '../common/Typography';
 import Loading from '../vulcan-core/Loading';
 import LoadMore from '../common/LoadMore';
 import CommentPool from './CommentPool/CommentPool';
-import { standardInitialStates } from './CommentPool/standardInitialStates';
+import { singleLineInitialStates } from './CommentPool/standardInitialStates';
 import { COMMENT_DRAFT_TREE_OPTIONS } from './commentTree';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { useCommentLinkState } from './CommentsItem/useCommentLink';
@@ -133,7 +133,7 @@ const CommentsDraftList = ({userId, postId, initialLimit, itemsPerPage, showTota
           // If this is a reply, it's probably also elsewhere on the page, where links to it should go to see it in context
           noDOMId: true,
         }}
-        getInitialStates={standardInitialStates({ forceSingleLine: true })}
+        getInitialStates={singleLineInitialStates}
       />
     ))}
     {loading && <Loading/>}

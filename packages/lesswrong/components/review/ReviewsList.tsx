@@ -5,7 +5,7 @@ import { TupleSet, UnionOf } from '../../lib/utils/typeGuardUtils';
 import sortBy from 'lodash/sortBy';
 import { Typography } from "../common/Typography";
 import CommentPool from "../comments/CommentPool/CommentPool";
-import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
+import { truncatedInitialStates } from "../comments/CommentPool/standardInitialStates";
 import SectionTitle from "../common/SectionTitle";
 import ReviewsLeaderboard from "./ReviewsLeaderboard";
 import Loading from "../vulcan-core/Loading";
@@ -87,7 +87,7 @@ export const ReviewsList = ({title, defaultSort, reviewYear}: {
               showPostTitle: true,
             }}
             comments={[comment]}
-            getInitialStates={standardInitialStates({ startTruncated: true, forceNotSingleLine: true })}
+            getInitialStates={truncatedInitialStates}
           />
         </div>
       )}

@@ -10,7 +10,7 @@ import LinearProgress from "@/lib/vendor/@material-ui/core/src/LinearProgress";
 import debounce from "lodash/debounce";
 import PostsItem from "../posts/PostsItem";
 import CommentPool from "../comments/CommentPool/CommentPool";
-import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
+import { singleLineInitialStates } from "../comments/CommentPool/standardInitialStates";
 import ForumIcon from "../common/ForumIcon";
 import SingleColumnSection from "../common/SingleColumnSection";
 import LoadMore from "../common/LoadMore";
@@ -354,7 +354,7 @@ const AuthorSection = ({
             ItemComponent={({ item }) => (
               <CommentPool
                 treeOptions={{}}
-                getInitialStates={standardInitialStates({ forceSingleLine: true })}
+                getInitialStates={singleLineInitialStates}
                 comments={[item as CommentsList]}
               />
             )}
@@ -505,7 +505,7 @@ const AutocompleteModelSettingsInner = () => {
               ItemComponent={({ item }) => (
                 <CommentPool
                   treeOptions={{}}
-                  getInitialStates={standardInitialStates({ forceSingleLine: true })}
+                  getInitialStates={singleLineInitialStates}
                   comments={[item as CommentsList]}
                 />
               )}

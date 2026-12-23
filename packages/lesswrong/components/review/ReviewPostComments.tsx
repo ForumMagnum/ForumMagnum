@@ -101,7 +101,7 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
             post: post,
           }}
           getInitialStates={standardInitialStates({ startTruncated: true, forceSingleLine: true })}
-          comments={results ?? []}
+          comments={results}
           expandAllOnSearch
         />
         : <div>

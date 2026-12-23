@@ -3,14 +3,10 @@ import type { CommentTreeNode } from "@/lib/utils/unflatten";
 import { COMMENT_DRAFT_TREE_OPTIONS, type CommentTreeOptions } from "../commentTree";
 import type { ShownParentEvent, ShownParents } from "./commentPoolParents";
 
-const LOADED_REPLIES_NESTING_LEVEL = 2;
+/** Which replies a pool loads: only the ones directly to a comment, or everything under it (if it's a top-level comment) */
+export type LoadRepliesMode = "direct"|"all";
 
-/**
- * The parts of how a comment is displayed that the user can change. What this
- * amounts to also depends on the comments that it's nested under, and on what
- * applies to the whole pool, eg whether the user expanded all of it (see
- * `CommentDisplayNode`).
- */
+/** The parts of how a comment is displayed that the user can change. See `CommentDisplayNode` for what they amount to. */
 export interface CommentDisplayState {
   /** Whether the comment's body and replies are hidden, with the toggle arrow closed */
   collapsed: boolean
@@ -42,7 +38,6 @@ export interface CommentPoolPosition {
   parentAnswerId?: string
 }
 
-/** A comment and the replies to it, with everything about how they're displayed worked out */
 export interface CommentDisplayNode {
   comment: CommentsList
   treeOptions: CommentTreeOptions
@@ -58,8 +53,8 @@ export interface CommentDisplayNode {
   isExpandable: boolean
   isNew: boolean
   isHighlighted: boolean
-  /** Whether the replies are ones that the pool loads when they're needed */
-  loadsReplies: boolean
+  /** If the replies aren't in `children`, but should be loaded when they're needed, which ones to load */
+  loadReplies: LoadRepliesMode|null
   /** Whether there's a button to show or hide the comment that this is a reply to, and which of those it does */
   parentToggle: "show"|"hide"|null
   /** If this was only added to the pool in order to show what a comment is a reply to, which kind of event that was */
@@ -69,13 +64,9 @@ export interface CommentDisplayNode {
 
 interface ResolveContext {
   states: CommentDisplayStates
-  /** Show the whole body of every comment, other than ones that are a single line until they're expanded */
   expandAll: boolean
-  /** The user's setting to never show comments as a single line */
   noSingleLineComments: boolean
-  /** The comment that the pool loads the replies to, if it does */
-  loadsRepliesTo: string|null
-  loadedRepliesTreeOptions: CommentTreeOptions
+  loadReplies: LoadRepliesMode|null
   shownParents: ShownParents
   hasGaps: boolean
   highlightedCommentId: string|null
@@ -88,7 +79,7 @@ interface NodePosition extends Pick<CommentDisplayNode, "treeOptions"|"nestingLe
   isReplyInPool: boolean
 }
 
-function getDisplayState(states: CommentDisplayStates, commentId: string): CommentDisplayState {
+export function getDisplayState(states: CommentDisplayStates, commentId: string): CommentDisplayState {
   const state = states.get(commentId);
   if (!state) {
     throw new Error(`Comment ${commentId} doesn't have a state in this comment pool`);
@@ -133,8 +124,6 @@ function resolveNode(node: CommentTreeNode<CommentsList>, position: NodePosition
 
   const isAfterGap = context.hasGaps && position.isChild && comment.parentCommentId !== position.parentCommentId;
   const nestingLevel = position.nestingLevel + (isAfterGap ? 1 : 0);
-  const loadsReplies = context.loadsRepliesTo === comment._id;
-  const childTreeOptions = loadsReplies ? context.loadedRepliesTreeOptions : treeOptions;
   const shownParentEvent = shownParents.parents.get(comment._id)?.event ?? null;
   // Showing the parent of a comment only moves the comment, so it still inherits what it did before
   const inherited = shownParentEvent
@@ -154,14 +143,14 @@ function resolveNode(node: CommentTreeNode<CommentsList>, position: NodePosition
     isExpandable: truncated || singleLine,
     isNew,
     isHighlighted: highlightedCommentId === comment._id,
-    loadsReplies,
+    loadReplies: shownParentEvent ? null : context.loadReplies,
     parentToggle: getParentToggle(comment, position, shownParents),
     shownParentEvent,
     children: children.map(child => resolveNode(child, {
-      treeOptions: (child.item.draft && !loadsReplies && inherited.isReplyInPool)
-        ? { ...childTreeOptions, ...COMMENT_DRAFT_TREE_OPTIONS }
-        : childTreeOptions,
-      nestingLevel: loadsReplies ? Math.max(LOADED_REPLIES_NESTING_LEVEL, nestingLevel + 1) : nestingLevel + 1,
+      treeOptions: (child.item.draft && inherited.isReplyInPool)
+        ? { ...treeOptions, ...COMMENT_DRAFT_TREE_OPTIONS }
+        : treeOptions,
+      nestingLevel: nestingLevel + 1,
       isChild: true,
       parentCommentId: comment._id,
       parentAnswerId: position.parentAnswerId ?? (comment.answer ? comment._id : undefined),
@@ -170,14 +159,11 @@ function resolveNode(node: CommentTreeNode<CommentsList>, position: NodePosition
   };
 }
 
-/** Work out how to display every comment in a pool, all of which have to have a state */
 export function resolveCommentDisplay({ tree, treeOptions, position, ...context }: {
   tree: Array<CommentTreeNode<CommentsList>>,
   treeOptions: CommentTreeOptions,
   position: CommentPoolPosition,
-} & Omit<ResolveContext, "loadedRepliesTreeOptions">): CommentDisplayNode[] {
-  const loadedRepliesTreeOptions = { post: treeOptions.post, showCollapseButtons: true };
-
+} & ResolveContext): CommentDisplayNode[] {
   return tree.map(node => resolveNode(node, {
     treeOptions,
     nestingLevel: position.nestingLevel ?? 1,
@@ -186,25 +172,22 @@ export function resolveCommentDisplay({ tree, treeOptions, position, ...context 
     parentAnswerId: position.parentAnswerId,
     isParentTruncated: false,
     isReplyInPool: false,
-  }, { ...context, loadedRepliesTreeOptions }));
+  }, context));
 }
 
 export function withDisplayState(states: CommentDisplayStates, commentId: string, changes: Partial<CommentDisplayState>): CommentDisplayStates {
   return new Map(states).set(commentId, { ...getDisplayState(states, commentId), ...changes });
 }
 
-/** Show the whole body of a comment, if it isn't inside something that's collapsed */
-export function withCommentExpanded(states: CommentDisplayStates, commentId: string): CommentDisplayStates {
-  return withDisplayState(states, commentId, { singleLine: "never", truncation: "expanded" });
-}
+/** Changes that show the whole body of a comment, if it isn't inside something that's collapsed */
+export const expandedDisplayState = { singleLine: "never", truncation: "expanded" } satisfies Partial<CommentDisplayState>;
 
-/** Show the whole body of a comment, wherever in the tree it is */
 export function withCommentVisible(states: CommentDisplayStates, commentId: string, ancestorIds: string[]): CommentDisplayStates {
   const uncollapsed = [...ancestorIds, commentId].reduce(
     (newStates, id) => withDisplayState(newStates, id, { collapsed: false }),
     states,
   );
-  return withCommentExpanded(uncollapsed, commentId);
+  return withDisplayState(uncollapsed, commentId, expandedDisplayState);
 }
 
 export function commentDisplayNodesEqual(a: CommentDisplayNode, b: CommentDisplayNode): boolean {

@@ -1,7 +1,6 @@
 import keyBy from "lodash/keyBy";
 import sortBy from "lodash/sortBy";
-import uniq from "lodash/uniq";
-import { filterNonnull } from "@/lib/utils/typeGuardUtils";
+import uniqBy from "lodash/uniqBy";
 import { unflattenComments, type CommentTreeNode } from "@/lib/utils/unflatten";
 
 export interface CommentPoolEntry {
@@ -10,19 +9,17 @@ export interface CommentPoolEntry {
   ancestorIds: string[]
 }
 
-/** The IDs of comments that have a reply in the list, but aren't in the list themselves */
-export function getMissingParentIds(comments: CommentsList[]): string[] {
+/** For each comment that's missing from the list but has a reply in it, the ID of one of those replies */
+export function getRepliesToMissingComments(comments: CommentsList[]): string[] {
   const loadedIds = new Set(comments.map(comment => comment._id));
-  const parentIds = filterNonnull(comments.map(comment => comment.parentCommentId));
-  return uniq(parentIds.filter(parentId => !loadedIds.has(parentId)));
+  const orphans = comments.filter(({ parentCommentId }) => parentCommentId && !loadedIds.has(parentCommentId));
+  return uniqBy(orphans, comment => comment.parentCommentId).map(comment => comment._id);
 }
 
 /**
- * Add comments that the pool loaded for itself to the ones it was given, which
- * stay in the order they were given in. A comment that was added because
- * there's a reply to it further down goes where the first of its replies was,
- * so that a thread is in the place that the sorting put it. Other added
- * comments go last.
+ * The given comments stay in order. An added comment that's above one of them
+ * in its thread goes where that one was, so that threads are where the sorting
+ * put them, and other added comments go last.
  */
 function mergeAddedComments(comments: CommentsList[], addedComments: CommentsList[]): CommentsList[] {
   const allComments = [...comments, ...addedComments];
@@ -43,14 +40,10 @@ function mergeAddedComments(comments: CommentsList[], addedComments: CommentsLis
 
 export function buildCommentPoolTree({ comments, loadedComments, threadRootId, isAwaitingAncestors }: {
   comments: CommentsList[],
-  /** Comments that the pool loaded for itself, which can include ones that are also in `comments` */
+  /** Can include ones that are also in `comments` */
   loadedComments: CommentsList[],
   threadRootId: string|undefined,
-  /**
-   * Whether more comments are on the way that the existing ones are replies to.
-   * Until they arrive, the replies are left out, rather than being put at the
-   * top level and then moved.
-   */
+  /** Until ancestors arrive, the replies to them are left out, rather than being put at the top level and then moved */
   isAwaitingAncestors: boolean,
 }): Array<CommentTreeNode<CommentsList>> {
   const givenIds = new Set(comments.map(comment => comment._id));
