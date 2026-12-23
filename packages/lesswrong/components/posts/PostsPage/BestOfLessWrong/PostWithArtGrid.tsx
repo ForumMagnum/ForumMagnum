@@ -1,6 +1,6 @@
-import { getCloudinaryThumbnail } from '@/components/common/cloudinaryHelpers';
 import React, { useEffect, useState } from "react";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
+import { getCloudinaryThumbnail } from '@/components/common/cloudinaryHelpers';
 import groupBy from "lodash/groupBy";
 import { useImageContext } from "../ImageContext";
 import GenerateImagesButton from "@/components/review/GenerateImagesButton";

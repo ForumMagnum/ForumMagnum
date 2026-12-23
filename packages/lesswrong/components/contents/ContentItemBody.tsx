@@ -714,7 +714,6 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
           <br {...attribs} {...{[justifiedLineBreakAttribute]: lineBreakIndex}}/>
         </>
       } else if (TagName === 'img' && passedThroughProps.lazyLoadImages) {
-        // React sets attributes in order, and `loading` has no effect after `src`
         return <img loading="lazy" {...attribs}/>
       } else {
         return <TagName {...attribs}/>
