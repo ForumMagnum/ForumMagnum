@@ -71,37 +71,21 @@ List the posts with a wikitag:
         limit: 50
       ) { results { title postedAt baseScore pageUrl } } }
 
-- sortBy (comments) or sortedBy (posts): "new", "old" or "top" (highest karma).
-- after and before work as in search, and are optional.
-- limit: maximum 5,000. Always set one.
-- offset: number of results to skip, next to limit. Maximum 2,000. To get more
-  results than this allows, query one date range at a time.
-- totalCount: number of matches, including those beyond the limit.
-
-To follow up on a list of posts or comments, such as search results, look them
-all up in one request:
+Look up several posts by ID. For comments, use commentIds in the same way:
 
     { posts(
         selector: { default: { exactPostIds: ["uMQ3cqWDPHhjtiesc", "AqsjZwxHNqH64C2b6"] } }
         limit: 100
       ) { results { _id title contents { markdown } } } }
 
-    { comments(
-        selector: { default: { commentIds: ["rHrS4oWGZa3cWcgqe", "ABcBNe2sAP4jAHykn"] } }
-        limit: 100
-      ) { results { _id pageUrl contents { markdown } } } }
-
-Results may come back in a different order, so include _id.
-
-One request can also combine several queries, if you give each one a name. This
-gets the top comments on two posts:
-
-    { first: comments(
-        selector: { postCommentsTop: { postId: "uMQ3cqWDPHhjtiesc" } }, limit: 20
-      ) { results { _id baseScore contents { markdown } } }
-      second: comments(
-        selector: { postCommentsTop: { postId: "AqsjZwxHNqH64C2b6" } }, limit: 20
-      ) { results { _id baseScore contents { markdown } } } }
+- sortBy (comments) or sortedBy (posts): "new", "old" or "top" (highest karma).
+- after and before work as in search, and are optional.
+- limit: maximum 5,000. Always set one.
+- offset: number of results to skip, next to limit. Maximum 2,000. To get more
+  results than this allows, query one date range at a time.
+- totalCount: number of matches, including those beyond the limit.
+- One request can hold several queries, if each has a name:
+  { a: comments(...) { ... } b: comments(...) { ... } }
 
 To see the other ways to list comments, and the filters each one takes:
 
