@@ -7,7 +7,7 @@
 
 import type { ITask } from "pg-promise";
 
-import { initGlobals } from "./scripts/scriptUtil";
+import { initGlobals, registerSvgImports } from "./scripts/scriptUtil";
 import { runQueuedMigrationTasksSequentially } from "./packages/lesswrong/server/migrations/meta/migrationTaskQueue";
 import { loadMigrateEnv } from "./scripts/runWithVercelEnv";
 import { initConsole } from "./packages/lesswrong/server/serverStartup";
@@ -20,6 +20,7 @@ import { initConsole } from "./packages/lesswrong/server/serverStartup";
   const postgresUrl = process.env.PG_URL;
 
   initGlobals(environment === "prod");
+  registerSvgImports();
   const { getSqlClientOrThrow, setSqlClient } = await import("./packages/lesswrong/server/sql/sqlClient");
   const { createSqlConnection } = await import("./packages/lesswrong/server/sqlConnection");
 
