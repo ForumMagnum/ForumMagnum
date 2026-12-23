@@ -1,28 +1,25 @@
 import { GraphQLError } from "graphql";
+import difference from "lodash/difference";
+import intersection from "lodash/intersection";
 import keyBy from "lodash/keyBy";
 import uniq from "lodash/uniq";
 import { loadByIds } from "@/lib/loaders";
 import { maxSearchFilterIds, type SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import { accessFilterMultiple } from "@/lib/utils/schemaUtils";
-import { filterNonnull, TupleSet, UnionOf } from "@/lib/utils/typeGuardUtils";
+import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { indexNameToConfig } from "@/server/search/elastic/ElasticConfig";
 import { getSearchService } from "@/server/search/searchRequest";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 
-export const searchResultTypes = new TupleSet(["post", "comment", "tag", "user", "sequence"] as const);
-export type SearchResultType = UnionOf<typeof searchResultTypes>;
+export type SearchResultType = Lowercase<SearchIndexCollectionName>;
+export const searchResultTypes: SearchResultType[] = ["posts", "comments", "tags", "users", "sequences"];
 
 const maxQueryLength = 1000;
 const maxElasticsearchDepth = 10_000;
 
-export const searchIndexNames: Record<SearchResultType, string> = {
-  post: "posts",
-  comment: "comments",
-  tag: "tags",
-  user: "users",
-  sequence: "sequences",
-};
+const typesWithoutAuthors: SearchResultType[] = ["tags"];
+const typesWithoutTags: SearchResultType[] = ["users", "sequences"];
 
 export interface PublicSearchFilters {
   types?: SearchResultType[] | null;
@@ -71,7 +68,8 @@ function isCalendarDate(day: string): boolean {
 
 export function parseSearchDate(name: string, value?: string | null): Date | null {
   if (!value) return null;
-  const date = new Date(value);
+  const hasTimeWithoutOffset = value.includes("T") && !/(Z|[+-]\d{2}:?\d{2})$/i.test(value);
+  const date = new Date(hasTimeWithoutOffset ? `${value}Z` : value);
   const hasValidFormat = /^\d{4}-\d{2}-\d{2}(T.+)?$/.test(value);
   if (!hasValidFormat || Number.isNaN(date.getTime()) || !isCalendarDate(value.slice(0, 10))) {
     throw searchInputError(`Invalid ${name} date "${value}". Use YYYY-MM-DD or a full ISO 8601 time.`);
@@ -96,19 +94,17 @@ async function getTagId(slug: string, { Tags }: ResolverContext): Promise<string
 }
 
 function getSearchableTypes({ types, authorSlugs, tagSlugs }: PublicSearchFilters): SearchResultType[] {
-  const hasAuthorFilter = !!authorSlugs?.length;
-  const hasTagFilter = !!tagSlugs?.length;
-  if (hasAuthorFilter && types?.includes("tag")) {
-    throw searchInputError("The author filter can't be used when searching for the tag type.");
+  const withoutAuthors = authorSlugs?.length ? typesWithoutAuthors : [];
+  const withoutTags = tagSlugs?.length ? typesWithoutTags : [];
+  const invalidForAuthors = intersection(types, withoutAuthors);
+  if (invalidForAuthors.length) {
+    throw searchInputError(`The author filter can't be used when searching for ${invalidForAuthors.join(" or ")}.`);
   }
-  if (hasTagFilter && types?.includes("sequence")) {
-    throw searchInputError("The tag filter can't be used when searching for the sequence type.");
+  const invalidForTags = intersection(types, withoutTags);
+  if (invalidForTags.length) {
+    throw searchInputError(`The tag filter can't be used when searching for ${invalidForTags.join(" or ")}.`);
   }
-  if (types?.length) {
-    return uniq(types);
-  }
-  return [...searchResultTypes].filter(type =>
-    !(hasAuthorFilter && type === "tag") && !(hasTagFilter && type === "sequence"));
+  return types?.length ? uniq(types) : difference(searchResultTypes, withoutAuthors, withoutTags);
 }
 
 export async function resolveSearchFilters(filters: PublicSearchFilters, context: ResolverContext): Promise<ResolvedSearchFilters> {
@@ -161,7 +157,7 @@ export async function runPublicSearch(
   }
 
   const { hits, nbHits } = await getSearchService().runUnifiedQuery({
-    indexName: types.map(type => searchIndexNames[type]).join(","),
+    indexName: types.join(","),
     params: { ...params, query: trimmedQuery, hitsPerPage: limit, highlightPreTag: "", highlightPostTag: "" },
   }, { offset });
 
@@ -176,11 +172,11 @@ export async function runPublicSearch(
     const id = hit._id;
     const shared = { hit, snippet: getSnippet(hit) };
     switch (hit._index) {
-      case "posts": return posts[id] ? { type: "post", post: posts[id], ...shared } : null;
-      case "comments": return comments[id] ? { type: "comment", comment: comments[id], ...shared } : null;
-      case "tags": return tags[id] ? { type: "tag", tag: tags[id], ...shared } : null;
-      case "users": return users[id] ? { type: "user", user: users[id], ...shared } : null;
-      case "sequences": return sequences[id] ? { type: "sequence", sequence: sequences[id], ...shared } : null;
+      case "posts": return posts[id] ? { type: "posts", post: posts[id], ...shared } : null;
+      case "comments": return comments[id] ? { type: "comments", comment: comments[id], ...shared } : null;
+      case "tags": return tags[id] ? { type: "tags", tag: tags[id], ...shared } : null;
+      case "users": return users[id] ? { type: "users", user: users[id], ...shared } : null;
+      case "sequences": return sequences[id] ? { type: "sequences", sequence: sequences[id], ...shared } : null;
       default: return null;
     }
   });

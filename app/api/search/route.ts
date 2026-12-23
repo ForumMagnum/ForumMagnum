@@ -1,7 +1,7 @@
 import { queryRequestSchema } from "@/lib/search/NativeSearchClient";
 import { isSearchPageParameter } from "@/lib/search/searchFilters";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
-import { parseSearchDate, PublicSearchFilters, PublicSearchResult, resolveSearchFilters, runPublicSearch, searchIndexNames, searchInputError, SearchResultType, searchResultTypes } from "@/server/search/publicSearch";
+import { parseSearchDate, PublicSearchFilters, PublicSearchResult, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType, searchResultTypes } from "@/server/search/publicSearch";
 import { runSearchRequest } from "@/server/search/searchRequest";
 import { parsePageParam } from "@/server/markdownApi/apiUtil";
 import { formatMarkdownDate } from "@/server/markdownComponents/MarkdownDate";
@@ -28,9 +28,9 @@ function parseList(params: URLSearchParams, name: string): string[] {
 
 function parseTypes(params: URLSearchParams): SearchResultType[] {
   return parseList(params, "type").map(value => {
-    const type = [...searchResultTypes].find(resultType => searchIndexNames[resultType] === value.toLowerCase());
+    const type = searchResultTypes.find(resultType => resultType === value.toLowerCase());
     if (!type) {
-      throw searchInputError(`Unknown type "${value}". Valid types: ${Object.values(searchIndexNames).join(", ")}.`);
+      throw searchInputError(`Unknown type "${value}". Valid types: ${searchResultTypes.join(", ")}.`);
     }
     return type;
   });
@@ -75,35 +75,39 @@ function escapeMarkdown(value: string): string {
   return value.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
 }
 
-function formatListItem(title: string, markdownUrl: string, details?: string[]): string {
+function formatListItem(title: string, markdownUrl: string | null, details?: string[]): string {
   const safeTitle = escapeMarkdown(title);
   const detailText = details && details.length > 0 ? ` - ${details.join(" | ")}` : "";
-  return `- [${safeTitle}](${markdownUrl})${detailText}`;
+  const linkedTitle = markdownUrl ? `[${safeTitle}](${markdownUrl})` : safeTitle;
+  return `- ${linkedTitle}${detailText}`;
 }
 
 function getResultTitle(hit: SearchDocument, type: SearchResultType): string {
-  if (type === "post") return hit.title ?? "Untitled post";
-  if (type === "comment") return `Comment on ${hit.postTitle ?? hit.tagName ?? "LessWrong"}`;
-  if (type === "tag") return hit.name ?? "Untitled tag";
-  if (type === "user") return hit.displayName ?? hit.username ?? hit.slug ?? "User";
-  if (type === "sequence") return hit.title ?? "Untitled sequence";
+  if (type === "posts") return hit.title ?? "Untitled post";
+  if (type === "comments") return `Comment on ${hit.postTitle ?? hit.tagName ?? "LessWrong"}`;
+  if (type === "tags") return hit.name ?? "Untitled tag";
+  if (type === "users") return hit.displayName ?? hit.username ?? hit.slug ?? "User";
+  if (type === "sequences") return hit.title ?? "Untitled sequence";
   return hit.title ?? hit.name ?? hit._id;
 }
 
-function getResultMarkdownUrl(hit: SearchDocument, type: SearchResultType): string {
-  if (type === "post") return `/api/post/${hit._id}`;
-  if (type === "comment") return hit.postId
-    ? `/api/post/${hit.postSlug ?? hit.postId}/comments/${hit._id}`
-    : `/w/${hit.tagSlug}/discussion#${hit._id}`;
-  if (type === "tag") return `/api/tag/${hit.slug}`;
-  if (type === "user") return `/api/user/${hit.slug}`;
-  if (type === "sequence") return `/api/sequence/${hit._id}`;
-  return "#";
+function getResultMarkdownUrl(hit: SearchDocument, type: SearchResultType): string | null {
+  if (type === "posts") return `/api/post/${hit._id}`;
+  if (type === "comments") {
+    const postExists = typeof hit.postSlug === "string";
+    if (postExists) return `/api/post/${hit.postSlug || hit.postId}/comments/${hit._id}`;
+    if (hit.tagSlug) return `/w/${hit.tagSlug}/discussion#${hit._id}`;
+    return null;
+  }
+  if (type === "tags") return `/api/tag/${hit.slug}`;
+  if (type === "users") return `/api/user/${hit.slug}`;
+  if (type === "sequences") return `/api/sequence/${hit._id}`;
+  return null;
 }
 
 function getResultDetails({ hit, type, snippet }: PublicSearchResult): string[] {
   const snippetDetail = snippet ? `snippet: ${truncate(snippet, 220)}` : null;
-  if (type === "post") {
+  if (type === "posts") {
     const details = [
       hit.authorDisplayName ? `author: ${hit.authorDisplayName}` : null,
       Number.isFinite(hit.baseScore) ? `karma: ${hit.baseScore}` : null,
@@ -111,7 +115,7 @@ function getResultDetails({ hit, type, snippet }: PublicSearchResult): string[] 
     ];
     return details.filter((value): value is string => !!value);
   }
-  if (type === "comment") {
+  if (type === "comments") {
     return filterNonnull([
       hit.authorDisplayName ? `author: ${hit.authorDisplayName}` : null,
       Number.isFinite(hit.baseScore) ? `karma: ${hit.baseScore}` : null,
@@ -119,7 +123,7 @@ function getResultDetails({ hit, type, snippet }: PublicSearchResult): string[] 
       snippetDetail,
     ]);
   }
-  if (type === "user") {
+  if (type === "users") {
     return filterNonnull([
       Number.isFinite(hit.karma) ? `karma: ${hit.karma}` : null,
       snippet ? `bio: ${truncate(snippet, 180)}` : null,
@@ -129,10 +133,10 @@ function getResultDetails({ hit, type, snippet }: PublicSearchResult): string[] 
 }
 
 function getSectionTitle(type: SearchResultType): string {
-  if (type === "post") return "Posts";
-  if (type === "comment") return "Comments";
-  if (type === "tag") return "Wikitags";
-  if (type === "user") return "Users";
+  if (type === "posts") return "Posts";
+  if (type === "comments") return "Comments";
+  if (type === "tags") return "Wikitags";
+  if (type === "users") return "Users";
   return "Sequences";
 }
 
@@ -234,7 +238,7 @@ Examples:
 | posts | author or coauthor | the post's tags | date posted |
 | comments | commenter | tags of the post, or the wikitag commented on | date posted |
 | tags | not searched | that wikitag itself | date created |
-| users | that user | tags on their profile | date joined |
+| users | that user | not searched | date joined |
 | sequences | creator, or author of a post in it | not searched | date created |
 
 If \`search\` is omitted, this documentation is returned.

@@ -13,11 +13,11 @@ interface SearchArgs extends Omit<PublicSearchFilters, "after" | "before"> {
 
 export const searchGraphQLTypeDefs = gql`
   enum SearchResultType {
-    post
-    comment
-    tag
-    user
-    sequence
+    posts
+    comments
+    tags
+    users
+    sequences
   }
 
   type SearchResult {
@@ -39,8 +39,8 @@ export const searchGraphQLTypeDefs = gql`
   extend type Query {
     """
     Keyword search. Several authorSlugs or tagSlugs match documents with any of
-    them. Posts and comments match the tags of the post, users the tags on their
-    profile, and tags themselves; sequences have no tags, and tags have no author.
+    them. Posts and comments match the tags of the post, and tags match themselves.
+    Users and sequences have no tags, and tags have no author.
     Dates are when a post or comment was published, or when a tag, user or
     sequence was created: from after, up to but not including before. They can be
     YYYY-MM-DD or a full ISO 8601 time, in UTC.
