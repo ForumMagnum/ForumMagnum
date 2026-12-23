@@ -10030,6 +10030,15 @@ export type Query = {
   reviewWinners: Maybe<MultiReviewWinnerOutput>;
   revision: Maybe<SingleRevisionOutput>;
   revisions: Maybe<MultiRevisionOutput>;
+  /**
+   * Keyword search. Several authorSlugs or tagSlugs match documents with any of
+   * them. Posts and comments match the tags of the post, and tags match themselves.
+   * Users and sequences have no tags, and tags have no author.
+   * Dates are when a post or comment was published, or when a tag, user or
+   * sequence was created: from after, up to but not including before. They can be
+   * YYYY-MM-DD or a full ISO 8601 time, in UTC.
+   */
+  search: SearchResults;
   sequence: Maybe<SingleSequenceOutput>;
   sequences: Maybe<MultiSequenceOutput>;
   splashArtCoordinate: Maybe<SingleSplashArtCoordinateOutput>;
@@ -11217,6 +11226,18 @@ export type QueryrevisionsArgs = {
 };
 
 
+export type QuerysearchArgs = {
+  after?: InputMaybe<Scalars['String']['input']>;
+  authorSlugs?: InputMaybe<Array<Scalars['String']['input']>>;
+  before?: InputMaybe<Scalars['String']['input']>;
+  limit: Scalars['Int']['input'];
+  offset: Scalars['Int']['input'];
+  query: Scalars['String']['input'];
+  tagSlugs?: InputMaybe<Array<Scalars['String']['input']>>;
+  types?: InputMaybe<Array<SearchResultType>>;
+};
+
+
 export type QuerysequenceArgs = {
   allowNull?: InputMaybe<Scalars['Boolean']['input']>;
   input?: InputMaybe<SingleSequenceInput>;
@@ -12147,6 +12168,31 @@ export type RssPostChangeInfo = {
 export type SaveResearchEnvironmentOutput = {
   __typename?: 'SaveResearchEnvironmentOutput';
   data: Maybe<ResearchEnvironment>;
+};
+
+export type SearchResult = {
+  __typename?: 'SearchResult';
+  comment: Maybe<Comment>;
+  post: Maybe<Post>;
+  sequence: Maybe<Sequence>;
+  /** Plain text from the part of the document that best matches the query */
+  snippet: Maybe<Scalars['String']['output']>;
+  tag: Maybe<Tag>;
+  type: SearchResultType;
+  user: Maybe<User>;
+};
+
+export type SearchResultType =
+  | 'comments'
+  | 'posts'
+  | 'sequences'
+  | 'tags'
+  | 'users';
+
+export type SearchResults = {
+  __typename?: 'SearchResults';
+  results: Array<SearchResult>;
+  totalCount: Scalars['Int']['output'];
 };
 
 export type SelectorInput = {
