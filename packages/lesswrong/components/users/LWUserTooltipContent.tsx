@@ -19,7 +19,7 @@ const PostsListMultiQuery = gql(`
   query multiPostLWUserTooltipContentQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
     posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
       results {
-        ...PostsList
+        ...SmallPostLink
       }
       totalCount
     }

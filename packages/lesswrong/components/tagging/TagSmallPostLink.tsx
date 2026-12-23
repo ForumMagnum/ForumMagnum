@@ -54,38 +54,54 @@ const styles = defineStyles("TagSmallPostLink", (theme: ThemeType) => ({
   }
 }));
 
-const TagSmallPostLink = ({post, hideMeta, hideAuthor, wrap, widerSpacing, disableHoverPreview}: {
-  post: PostsList,
+type TagSmallPostLinkProps = {
   hideMeta?: boolean,
-  hideAuthor?: boolean,
   wrap?: boolean,
   widerSpacing?: boolean
-  disableHoverPreview?: boolean
-}) => {
+} & (
+  {
+    post: PostsList,
+    hideAuthor?: boolean,
+    disableHoverPreview?: false,
+  } | {
+    post: SmallPostLink,
+    hideAuthor: true,
+    disableHoverPreview: true,
+  }
+);
+
+const TagSmallPostLink = ({post, hideMeta, hideAuthor, wrap, widerSpacing, disableHoverPreview}: TagSmallPostLinkProps) => {
   const classes = useStyles(styles);
 
-  return (
-    <PostsTooltip post={post} clickable={false} placement="bottom-start" disabled={disableHoverPreview}>
-      <div className={classNames(classes.root, {[classes.widerSpacing]: widerSpacing})}>
-        <div className={classes.post}>
-          {!hideMeta &&
-            <MetaInfo className={classes.karma}>
-              <KarmaDisplay document={post} placement="right" />
-            </MetaInfo>
-          }
-          <Link
-            to={postGetPageUrl(post)}
-            className={classNames(classes.title, {[classes.wrap]: wrap})}
-          >
-            {post.title}
-          </Link>
-          {!hideMeta && !hideAuthor && post.user &&
-            <MetaInfo className={classes.author}>
-              <UsersName user={post.user} nowrap={!wrap} />
-            </MetaInfo>
-          }
-        </div>
+  const link = (
+    <div className={classNames(classes.root, {[classes.widerSpacing]: widerSpacing})}>
+      <div className={classes.post}>
+        {!hideMeta &&
+          <MetaInfo className={classes.karma}>
+            <KarmaDisplay document={post} placement="right" />
+          </MetaInfo>
+        }
+        <Link
+          to={postGetPageUrl(post)}
+          className={classNames(classes.title, {[classes.wrap]: wrap})}
+        >
+          {post.title}
+        </Link>
+        {!hideMeta && !hideAuthor && post.user &&
+          <MetaInfo className={classes.author}>
+            <UsersName user={post.user} nowrap={!wrap} />
+          </MetaInfo>
+        }
       </div>
+    </div>
+  );
+
+  if (disableHoverPreview) {
+    return link;
+  }
+  return (
+    <PostsTooltip post={post} clickable={false} placement="bottom-start">
+      {link}
     </PostsTooltip>
   );
 }

@@ -24121,7 +24121,7 @@ type LocalPostQueryQuery = LocalPostQueryQuery_Query;
 
 type UserRecentPostsForCompactCardQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
-  & PostsList
+  & SmallPostLink
 );
 
 type UserRecentPostsForCompactCardQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<UserRecentPostsForCompactCardQuery_posts_MultiPostOutput_results_Post> };
@@ -24216,7 +24216,7 @@ type sendEventTriggeredDMMutation = sendEventTriggeredDMMutation_Mutation;
 
 type multiPostLWUserTooltipContentQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
-  & PostsList
+  & SmallPostLink
 );
 
 type multiPostLWUserTooltipContentQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostLWUserTooltipContentQueryQuery_posts_MultiPostOutput_results_Post> };
@@ -26134,6 +26134,8 @@ type PostsBestOfList = (
   { __typename?: 'Post', firstVideoAttribsForPreview: any | null, podcastEpisode: PostsBestOfList_Post_podcastEpisode_PodcastEpisode | null, socialPreviewData: PostsBestOfList_Post_socialPreviewData_SocialPreviewType }
   & PostsListWithVotes
 );
+
+type SmallPostLink = { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null, af: boolean, score: number, baseScore: number, afBaseScore: number | null, voteCount: number };
 
 type SidebarEvent_Post_group_Localgroup = { __typename?: 'Localgroup', _id: string, name: string };
 

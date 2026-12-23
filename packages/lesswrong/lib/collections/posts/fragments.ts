@@ -842,6 +842,21 @@ export const PostsBestOfList = gql(`
   }
 `)
 
+export const SmallPostLink = gql(`
+  fragment SmallPostLink on Post {
+    _id
+    slug
+    title
+    isEvent
+    groupId
+    af
+    score
+    baseScore
+    afBaseScore
+    voteCount
+  }
+`)
+
 export const SidebarEvent = gql(`
   fragment SidebarEvent on Post {
     _id
