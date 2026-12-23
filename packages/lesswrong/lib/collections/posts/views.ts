@@ -1295,7 +1295,10 @@ function frontpageReviewWidget(terms: PostsViewTerms) {
           $and: [
             {postedAt: {$gte: moment.utc(`${terms.reviewYear}-01-01`).toDate()}},
             {postedAt: {$lt: moment.utc(`${terms.reviewYear+1}-01-01`).toDate()}},
-            {positiveReviewVoteCount: { $gte: getPositiveVoteThreshold(terms.reviewPhase) }}
+            {$or: [
+              {positiveReviewVoteCount: { $gte: getPositiveVoteThreshold(terms.reviewPhase) }},
+              {reviewCount: { $gte: 1 }},
+            ]},
           ]
         }
       ],
