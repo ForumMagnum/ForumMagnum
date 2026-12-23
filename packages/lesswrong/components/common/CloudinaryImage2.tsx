@@ -13,6 +13,7 @@ const CloudinaryImage2 = ({
   publicId,
   imgProps,
   fullWidthHeader,
+  responsive,
   className,
   wrapperClassName,
   loading,
@@ -26,6 +27,11 @@ const CloudinaryImage2 = ({
   imgProps?: CloudinaryPropsType,
   /** Overrides width */
   fullWidthHeader?: boolean,
+  /**
+   * For images whose size is set with CSS: the widths (in pixels) to offer the
+   * browser, and the value for the `sizes` attribute it uses to choose one
+   */
+  responsive?: { widths: number[], sizes: string },
   className?: string,
   wrapperClassName?: string,
   loading?: "lazy"|"eager",
@@ -96,6 +102,13 @@ const CloudinaryImage2 = ({
     `
   }
 
+  const getResponsiveProps = (imgId: string) => responsive && {
+    srcSet: responsive.widths
+      .map(w => `${makeCloudinaryImageUrl(imgId, {...cloudinaryProps, w: w.toString()})} ${w}w`)
+      .join(", "),
+    sizes: responsive.sizes,
+  };
+
   return <picture className={wrapperClassName}>
     {srcSetFunc && (shouldUseDarkImage === 'maybe' ? <source
       // Cast is safe for similar reasons to above
@@ -108,11 +121,13 @@ const CloudinaryImage2 = ({
     {shouldUseDarkImage === 'maybe' && <source
       // Cast is safe for similar reasons to above
       srcSet={darkImageUrl!}
+      {...getResponsiveProps(darkPublicId!)}
       media="(prefers-color-scheme: dark)"
     />}
     <img
       loading={loading}
       src={basicImageUrl}
+      {...getResponsiveProps(shouldUseDarkImage === "yes" ? darkPublicId! : publicId)}
       style={imageStyle}
       className={className}
     />

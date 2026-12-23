@@ -35,6 +35,9 @@ function useIsLessOnline2026Active(): { active: boolean; earlyBirdEndDate: Date 
   };
 }
 
+// These match the width of the `backgroundImage` class
+const backgroundImageResponsive = { widths: [1000, 1600], sizes: "min(57vw, 1000px)" };
+
 const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
   root: {
     position: 'absolute',
@@ -163,6 +166,7 @@ export const LWBackgroundImage = () => {
     * breakpoint. */}
     <CloudinaryImage2
       loading="lazy"
+      responsive={backgroundImageResponsive}
       className={classes.backgroundImage}
       publicId="ohabryka_Topographic_aquarelle_book_cover_by_Thomas_W._Schaller_f9c9dbbe-4880-4f12-8ebb-b8f0b900abc1_m4k6dy_734413"
       darkPublicId={"ohabryka_Topographic_aquarelle_book_cover_by_Thomas_W._Schaller_f9c9dbbe-4880-4f12-8ebb-b8f0b900abc1_m4k6dy_734413_copy_lnopmw"}
@@ -200,6 +204,7 @@ export const LWBackgroundImage = () => {
     </Link>
     <CloudinaryImage2
       loading="lazy"
+      responsive={backgroundImageResponsive}
       className={classes.backgroundImage}
       publicId="happyWizard_mmmnjx"
       darkPublicId={"happyWizard_mmmnjx"}
