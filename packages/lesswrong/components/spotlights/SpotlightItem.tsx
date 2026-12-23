@@ -18,6 +18,7 @@ import FormatDate from "../common/FormatDate";
 import AnalyticsTracker from "../common/AnalyticsTracker";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
+import { getCloudinaryThumbnail } from '../common/cloudinaryHelpers';
 import SpotlightEditorStyles from "./SpotlightEditorStyles";
 import { SpotlightStartOrContinueReading } from "./SpotlightStartOrContinueReading";
 import { Typography } from "../common/Typography";
@@ -547,7 +548,7 @@ export const SpotlightItem = ({
               </SuspenseWrapper>}
             </div>
             {spotlight.spotlightSplashImageUrl && <div className={classes.splashImageContainer}>
-              <img src={spotlight.spotlightSplashImageUrl} className={classNames(classes.image, classes.imageFade, classes.splashImage, {
+              <img src={getCloudinaryThumbnail(spotlight.spotlightSplashImageUrl, 800)} className={classNames(classes.image, classes.imageFade, classes.splashImage, {
                 [classes.splashImageFlush]: spotlight._id === INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID,
               })}/>
             </div>}
