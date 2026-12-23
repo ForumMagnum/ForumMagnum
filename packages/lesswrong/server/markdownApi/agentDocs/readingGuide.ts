@@ -33,6 +33,9 @@ Keyword search, with the best matches first. Only \`search\` is required.
 - limit: results of each type. Default 5, maximum 20
 - page: starts at 0
 
+For giving several values at once, and what each filter applies to, see
+${urlPrefix}/api/search.
+
 ## GraphQL
 
 Use GraphQL to list everything that matches, such as all of a user's comments.
