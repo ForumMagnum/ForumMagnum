@@ -101,8 +101,7 @@ function getResultMarkdownUrl(hit: SearchDocument, type: SearchResultType): stri
   }
   if (type === "tags") return `/api/tag/${hit.slug}`;
   if (type === "users") return `/api/user/${hit.slug}`;
-  if (type === "sequences") return `/api/sequence/${hit._id}`;
-  return null;
+  return `/api/sequence/${hit._id}`;
 }
 
 function getResultDetails({ hit, type, snippet }: PublicSearchResult): string[] {

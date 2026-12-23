@@ -177,7 +177,7 @@ export async function runPublicSearch(
       case "tags": return tags[id] ? { type: "tags", tag: tags[id], ...shared } : null;
       case "users": return users[id] ? { type: "users", user: users[id], ...shared } : null;
       case "sequences": return sequences[id] ? { type: "sequences", sequence: sequences[id], ...shared } : null;
-      default: return null;
+      default: throw new Error(`Unexpected search index: ${hit._index}`);
     }
   });
   return { results: filterNonnull(results), totalCount: nbHits };
