@@ -1,4 +1,4 @@
-import { findPostByIdOrSlug, getMarkdownPurpose } from "@/server/markdownApi/apiUtil";
+import { findPostByIdOrSlug, getPostAccessDeniedResponse, getMarkdownPurpose } from "@/server/markdownApi/apiUtil";
 import { markdownClasses, markdownResponse } from "@/server/markdownApi/markdownResponse";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { runQuery } from "@/server/vulcan-lib/query";
@@ -33,6 +33,8 @@ export async function GET(req: NextRequest, {
   if (!rawPost) {
     return new Response("No post found with ID or slug: " + idOrSlug, { status: 404 });
   }
+  const accessDeniedResponse = await getPostAccessDeniedResponse(rawPost, resolverContext);
+  if (accessDeniedResponse) return accessDeniedResponse;
 
   const { data } = await runQuery(COMMENT_QUERY, { commentId, webLinks }, resolverContext);
   const result = data?.comment?.result;
