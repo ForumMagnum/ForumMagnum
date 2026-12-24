@@ -31,7 +31,6 @@ import GlobalHotkeys from "@/components/common/GlobalHotkeys";
 import LlmChatWrapper from "@/components/languageModels/LlmChatWrapper";
 import LWBackgroundImage from "./LWBackgroundImage";
 import IntercomWrapper from "@/components/layout/IntercomWrapper";
-import HailboxWrapper from "@/components/layout/HailboxWrapper";
 import CookieBanner from "@/components/common/CookieBanner/CookieBanner";
 import NavigationEventSender from '@/components/hooks/useOnNavigate';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -52,6 +51,7 @@ import { getHomeDesignActiveSnapshot, subscribeToHomeDesignActive } from '../com
 import { usePathname } from 'next/navigation';
 import { breakpoints } from '@/lib/breakpoints';
 
+const HailboxWrapper = dynamic(() => import("./HailboxWrapper"), { ssr: false });
 const LanguageModelLauncherButton = dynamic(() => import("../languageModels/LanguageModelLauncherButton"), { ssr: false });
 const SidebarLanguageModelChat = dynamic(() => import("../languageModels/SidebarLanguageModelChat"), { ssr: false });
 

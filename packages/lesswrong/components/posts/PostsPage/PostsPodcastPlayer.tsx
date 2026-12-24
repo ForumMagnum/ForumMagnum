@@ -1,10 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { applePodcastIcon } from '../../icons/ApplePodcastIcon';
-import { spotifyPodcastIcon } from '../../icons/SpotifyPodcastIcon';
+import dynamic from 'next/dynamic';
 import { useEventListener } from '../../hooks/useEventListener';
 import { useTracking } from '../../../lib/analyticsEvents';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+
+const ApplePodcastIcon = dynamic(() => import('../../icons/ApplePodcastIcon'), { loading: () => null });
+const SpotifyPodcastIcon = dynamic(() => import('../../icons/SpotifyPodcastIcon'), { loading: () => null });
 
 interface PostsPodcastPlayerProps {
   podcastEpisode: Exclude<PostPodcastEpisode['podcastEpisode'], null>
@@ -76,8 +78,8 @@ const PostsPodcastPlayer = ({podcastEpisode, postId, hideIconList = false, onLoa
       onMouseOut={() => setMouseOverDiv(false)}
     />
     {!hideIconList && <ul className={classes.podcastIconList}>
-      {podcastEpisode.podcast.applePodcastLink && <li className={classes.podcastIcon}><a href={podcastEpisode.podcast.applePodcastLink}>{applePodcastIcon}</a></li>}
-      {podcastEpisode.podcast.spotifyPodcastLink && <li className={classes.podcastIcon}><a href={podcastEpisode.podcast.spotifyPodcastLink}>{spotifyPodcastIcon}</a></li>}
+      {podcastEpisode.podcast.applePodcastLink && <li className={classes.podcastIcon}><a href={podcastEpisode.podcast.applePodcastLink}><ApplePodcastIcon/></a></li>}
+      {podcastEpisode.podcast.spotifyPodcastLink && <li className={classes.podcastIcon}><a href={podcastEpisode.podcast.spotifyPodcastLink}><SpotifyPodcastIcon/></a></li>}
     </ul>}
   </>;
 };
