@@ -77,6 +77,12 @@ const styles = defineStyles('TabButton', (theme: ThemeType) => ({
     height: 16,
     width: 16,
   },
+  dropdownIcon: {
+    marginLeft: 6,
+    alignSelf: 'center',
+    height: 12,
+    width: 12,
+  },
 }));
 
 export interface TabButtonProps {
@@ -89,11 +95,12 @@ export interface TabButtonProps {
   showPersonIcon?: boolean;
   className?: string;
   showTooltip?: boolean;
+  dropdownOpen?: boolean;
 }
 
 /**
  * A reusable tab button component with pill-style background
- * Used in TabPicker and other tab interfaces
+ * Used in HomePostsViewPicker and other tab interfaces
  */
 const TabButton = ({
   label,
@@ -105,9 +112,11 @@ const TabButton = ({
   showPersonIcon,
   className,
   showTooltip = true,
+  dropdownOpen,
 }: TabButtonProps) => {
   const classes = useStyles(styles);
   const [tooltipDismissed, setTooltipDismissed] = useState(false);
+  const isDropdown = dropdownOpen !== undefined;
 
   const handleClick = () => {
     setTooltipDismissed(true);
@@ -118,6 +127,8 @@ const TabButton = ({
     <button
       onClick={handleClick}
       onMouseLeave={() => setTooltipDismissed(false)}
+      aria-haspopup={isDropdown ? "menu" : undefined}
+      aria-expanded={dropdownOpen}
       className={classNames(
         classes.tab,
         isActive ? classes.activeTab : classes.inactiveTab,
@@ -128,6 +139,7 @@ const TabButton = ({
       {showLabsIcon && <ForumIcon icon="LabBeaker" className={classes.labsIcon} />}
       {showSparkleIcon && <ForumIcon icon="Sparkle" className={classes.sparkleIcon} />}
       {showPersonIcon && <ForumIcon icon="User" className={classes.personIcon} />}
+      {isDropdown && <ForumIcon icon="ThickChevronDown" className={classes.dropdownIcon} />}
     </button>
   );
 

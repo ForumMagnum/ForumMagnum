@@ -14,7 +14,7 @@ import {useUpdateCurrentUser} from "../hooks/useUpdateCurrentUser";
 import { PostFeedDetails, homepagePostFeedsSetting, frontpageDaysAgoCutoffSetting } from '@/lib/instanceSettings';
 import { useContinueReading } from '../recommendations/withContinueReading';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
-import TabPicker, { TabRecord } from './TabPicker';
+import HomePostsViewPicker, { TabRecord } from './HomePostsViewPicker';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { RECOMBEE_SETTINGS_COOKIE, SELECTED_FRONTPAGE_TAB_COOKIE } from '../../lib/cookies/cookies';
 import { RecombeeConfiguration } from '../../lib/collections/users/recommendationSettings';
@@ -570,7 +570,7 @@ const LWHomePosts = ({ children, }: {
             flexWrapEndGrow={false}
           />}
           {selectedTab === 'recombee-hybrid' && hasSetAnyFilters && <div className={classes.enrichedTagFilterNotice}>
-            In the Enriched tab, filters apply only to "Recent" posts, not "Recommended" posts.
+            In the Enriched view, filters apply only to "Recent" posts, not "Recommended" posts.
           </div>}
         </div>
       </div>
@@ -646,11 +646,10 @@ const LWHomePosts = ({ children, }: {
       <SingleColumnSection>
         <div className={classes.settingsVisibilityControls}>
           <div className={classes.tabPicker}>
-            <TabPicker 
-              sortedTabs={enabledTabs} 
-              defaultTab={selectedTab} 
-              onTabSelectionUpdate={setSelectedTab}
-              showDescriptionOnHover
+            <HomePostsViewPicker
+              tabs={enabledTabs}
+              selectedTab={selectedTab}
+              onSelectTab={setSelectedTab}
             />
           </div>
           <div className={classes.controlButtons}>
