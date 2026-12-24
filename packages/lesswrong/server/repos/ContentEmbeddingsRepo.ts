@@ -150,7 +150,7 @@ async function replaceCurrent(
 async function findNearest(input: EmbeddedDocumentSearchParams, model: string, vector: number[], limit: number, tx: ITask<{}>) {
   const {collectionNames, filters} = input;
   const {publishedAfter, publishedBefore, tagIds, authorIds, af} = filters;
-  const args = {...searchFilterParams(filters), collectionNames, model, vector: vectorValue(vector), limit};
+  const args = {...searchFilterParams(input), collectionNames, model, vector: vectorValue(vector), limit};
   const dateSpan = (publishedBefore ?? Date.now()) - (publishedAfter ?? 0);
   const onlyWikiPages = collectionNames.every(name => name === "Tags");
   const selective = onlyWikiPages || authorIds?.length || tagIds?.length || af || dateSpan <= 90 * 86400000;

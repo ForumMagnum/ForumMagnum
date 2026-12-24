@@ -20,7 +20,7 @@ import { backgroundTask } from "@/server/utils/backgroundTask";
 import { compileSearchQuery, personSearchApplies, wantsUpcomingEvents } from "./ElasticAdditiveRanking";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
 import { readSearch } from "./ElasticSearchReading";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchExclusions, SearchFilterParams } from "@/lib/search/searchFilters";
 
 type SanitizedIndexName = {
   index: string,
@@ -30,6 +30,7 @@ type SanitizedIndexName = {
 interface UnifiedQueryOptions {
   offset?: number;
   includeNegativeKarma?: IncludeNegativeKarma;
+  exclusions?: SearchExclusions;
 }
 
 type NamedHighlight = {
@@ -123,8 +124,10 @@ class ElasticService {
       preTag: highlightPreTag,
       postTag: highlightPostTag,
       includeNegativeKarma: options.includeNegativeKarma,
+      exclusions: options.exclusions,
     });
-    const result = isEmptyUnifiedQuery(params)
+    const canUseCachedRanking = isEmptyUnifiedQuery(params) && !options.exclusions && options.includeNegativeKarma === undefined;
+    const result = canUseCachedRanking
       ? await this.searchWithCachedRanking(collectionNames, filters, request)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);

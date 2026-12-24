@@ -57,6 +57,14 @@ export const searchFilterParamsSchema = z.object({
 
 export type SearchFilterParams = z.infer<typeof searchFilterParamsSchema>;
 
+/** What to leave out of a search. Users and sequences are never left out. */
+export interface SearchExclusions {
+  authorIds: string[];
+  tagIds: string[];
+  postIds: string[];
+  commentIds: string[];
+}
+
 function publishedBounds(dateRange: SearchDateRange, now: number): Pick<SearchFilterParams, "publishedAfter" | "publishedBefore"> {
   switch (dateRange.t) {
     case "All":

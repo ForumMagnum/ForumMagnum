@@ -14,7 +14,8 @@ import sumBy from "lodash/sumBy";
 import uniq from "lodash/uniq";
 import type { NextRequest } from "next/server";
 
-const searchParameters = ["search", "query", "type", "author", "tag", "after", "before", "includeNegativeKarma", "mode", "limit", "page"];
+const filterParameters = ["author", "tag", "after", "before", "includeNegativeKarma", "excludeAuthor", "excludeTag", "excludePost", "excludeComment"];
+const searchParameters = ["search", "query", "type", ...filterParameters, "mode", "limit", "page"];
 
 const resultLimits: Record<SearchResultType, SearchResultLimits> = {
   posts: mainResultLimits,
@@ -62,6 +63,10 @@ function parseFilters(params: URLSearchParams): PublicSearchFilters {
     after: parseSearchDate("after", params.get("after")),
     before: parseSearchDate("before", params.get("before")),
     includeNegativeKarma: parseBoolean(params, "includeNegativeKarma"),
+    excludeAuthorSlugs: parseList(params, "excludeAuthor"),
+    excludeTagSlugs: parseList(params, "excludeTag"),
+    excludePostIds: parseList(params, "excludePost"),
+    excludeCommentIds: parseList(params, "excludeComment"),
   };
 }
 
@@ -97,7 +102,7 @@ async function runMarkdownSearchQuery(
     return { type, limit, ...await runPublicSearch({ ...filters, types: [type] }, searchPage, context) };
   }));
 
-  const activeFilters = ["author", "tag", "after", "before", "includeNegativeKarma"]
+  const activeFilters = filterParameters
     .flatMap(name => searchParams.getAll(name).map(value => `${name}=${value}`));
   const summary = [
     `- Mode: ${filters.mode}`,
@@ -148,10 +153,14 @@ Examples:
 - \`tag\` (optional): wikitag slug, from the wikitag URL \`/w/{slug}\`
 - \`after\`, \`before\` (optional): dates as \`YYYY-MM-DD\` or a full ISO 8601 time, in UTC. \`after\` includes the date given, \`before\` does not.
 - \`includeNegativeKarma\` (optional): \`true\` to include posts with negative karma, which are left out by default
+- \`excludeAuthor\` (optional): author slug. Leaves out their posts, including ones they coauthored, and their comments.
+- \`excludeTag\` (optional): wikitag slug. Leaves out posts with the tag, comments on those posts, comments on the wikitag, and the wikitag itself.
+- \`excludePost\` (optional): post ID, from the post's URL \`/posts/{id}/{slug}\`. Leaves out the post and all comments on it.
+- \`excludeComment\` (optional): comment ID. Leaves out the comment and every reply under it.
 - \`limit\` (optional): results per type. Default ${mainResultLimits.default} for posts and comments (max ${mainResultLimits.max}), and ${otherResultLimits.default} for other types (max ${otherResultLimits.max})
 - \`page\` (optional): zero-based page (default 0)
 
-\`type\`, \`author\` and \`tag\` take several values, repeated or separated by commas. Results match any of the authors and any of the tags. An unknown parameter, author or tag is an error (status 400).
+\`type\`, \`author\`, \`tag\` and the \`exclude\` parameters take several values, repeated or separated by commas. Results match any of the authors and any of the tags, and nothing that is excluded. An unknown parameter, author, tag, post or comment is an error (status 400).
 
 ## What the filters apply to
 

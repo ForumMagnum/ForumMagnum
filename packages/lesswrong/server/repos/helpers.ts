@@ -114,8 +114,8 @@ const postHasTagExpression = (tagExpression: string, postsTableAlias: string) =>
 const postHasTagSql = (tagId: string, postsTableAlias: string) =>
   postHasTagExpression(sqlValue(tagId), postsTableAlias);
 
-export const postHasTagParameter = (index: number, postsTableAlias: string) =>
-  postHasTagExpression(`$(tag${index})`, postsTableAlias);
+export const postHasTagParameter = (parameterName: string, postsTableAlias: string) =>
+  postHasTagExpression(`$(${parameterName})`, postsTableAlias);
 
 /**
  * When changing this, also update filterSettingsToParams in the posts views.

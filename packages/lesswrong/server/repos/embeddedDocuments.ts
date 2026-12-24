@@ -1,4 +1,4 @@
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchExclusions, SearchFilterParams } from "@/lib/search/searchFilters";
 import {
   getAuthorShownSelector, getSemanticSearchPostsSelector, getUndeletedUserSelector, getViewableCommentsSelector,
   getViewableTagsSelector, postHasTagParameter,
@@ -9,6 +9,7 @@ export type EmbeddedCollectionName = "Posts" | "Comments" | "Tags";
 export interface EmbeddedDocumentSearchParams {
   collectionNames: EmbeddedCollectionName[]
   filters: SearchFilterParams
+  exclusions?: SearchExclusions
   /** Posts with negative karma are left out unless this is set */
   includeNegativeKarma?: boolean
 }
@@ -30,7 +31,8 @@ interface EmbeddedCollection {
   publishedAt: string
   onAlignmentForum: string
   byAuthors: (userIds: string) => string
-  withTags: (postHasTags: (postId: string) => string) => string
+  withTags: (postHasTags: (postId: string) => string, tagIds: string) => string
+  onPosts: (postIds: string) => string
 }
 
 const contentRetained = (alias: string) => `NOT EXISTS (
@@ -68,6 +70,7 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
     onAlignmentForum: "p.af",
     byAuthors: userIds => `${getAuthorShownSelector("p")} AND (p."userId" = ANY(${userIds}) OR p."coauthorUserIds" && ${userIds})`,
     withTags: postHasTags => postHasTags("p._id"),
+    onPosts: postIds => `p._id = ANY(${postIds})`,
   },
   Comments: {
     alias: "c",
@@ -89,7 +92,8 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
     publishedAt: 'c."postedAt"',
     onAlignmentForum: `c.af AND (c."postId" IS NULL OR p.af)`,
     byAuthors: userIds => `${getAuthorShownSelector("c")} AND c."userId" = ANY(${userIds})`,
-    withTags: postHasTags => `((c."tagId" IS NULL AND ${postHasTags('c."postId"')}) OR c."tagId" = ANY($(directTagIds)::text[]))`,
+    withTags: (postHasTags, tagIds) => `((c."tagId" IS NULL AND ${postHasTags('c."postId"')}) OR c."tagId" = ANY(${tagIds}))`,
+    onPosts: postIds => `c."postId" = ANY(${postIds})`,
   },
   Tags: {
     alias: "t",
@@ -113,30 +117,57 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
     publishedAt: 't."createdAt"',
     onAlignmentForum: "TRUE",
     byAuthors: () => "FALSE",
-    withTags: () => "t._id = ANY($(directTagIds)::text[])",
+    withTags: (_, tagIds) => `t._id = ANY(${tagIds})`,
+    onPosts: () => "FALSE",
   },
 };
 
-const requestedAuthorIds = `ARRAY(
+const idsParameter = (name: string) => `$(${name})::text[]`;
+
+const creditableAuthorIds = (parameterName: string) => `ARRAY(
   SELECT u._id::text FROM "Users" u
-  WHERE ${getUndeletedUserSelector("u")} AND u."deleteContent" IS NOT TRUE AND u._id = ANY($(authorIds)::text[])
+  WHERE ${getUndeletedUserSelector("u")} AND u."deleteContent" IS NOT TRUE AND u._id = ANY(${idsParameter(parameterName)})
 )`;
 
-export function searchFilterParams({publishedAfter, publishedBefore, tagIds, tagMatch, authorIds}: SearchFilterParams) {
+const numberedParameters = (prefix: string, ids: string[] = []) => Object.fromEntries(ids.map((id, i) => [`${prefix}${i}`, id]));
+
+const postHasTagParameters = (prefix: string, tagIds: string[], operator: "AND" | "OR") =>
+  tagIds.map((_, i) => postHasTagParameter(`${prefix}${i}`, "p")).join(` ${operator} `);
+
+export function searchFilterParams({filters, exclusions}: EmbeddedDocumentSearchParams) {
+  const {publishedAfter, publishedBefore, tagIds, tagMatch, authorIds} = filters;
   return {
     authorIds,
     directTagIds: tagMatch === "all" && new Set(tagIds).size > 1 ? [] : tagIds,
-    ...Object.fromEntries((tagIds ?? []).map((id, i) => [`tag${i}`, id])),
+    ...numberedParameters("tag", tagIds),
+    excludedAuthorIds: exclusions?.authorIds,
+    excludedTagIds: exclusions?.tagIds,
+    ...numberedParameters("excludedTag", exclusions?.tagIds),
+    excludedPostIds: exclusions?.postIds,
+    excludedCommentIds: exclusions?.commentIds,
     after: publishedAfter === undefined ? null : new Date(publishedAfter),
     before: publishedBefore === undefined ? null : new Date(publishedBefore),
   };
 }
 
+function excludedDocuments(
+  {alias, byAuthors, withTags, onPosts}: EmbeddedCollection,
+  {authorIds, tagIds, postIds, commentIds}: SearchExclusions,
+): string[] {
+  const postHasTags = () => `(${postHasTagParameters("excludedTag", tagIds, "OR")})`;
+  return [
+    ...(authorIds.length ? [byAuthors(creditableAuthorIds("excludedAuthorIds"))] : []),
+    ...(tagIds.length ? [withTags(postHasTags, idsParameter("excludedTagIds"))] : []),
+    ...(postIds.length ? [onPosts(idsParameter("excludedPostIds"))] : []),
+    ...(commentIds.length ? [`${alias}._id = ANY(${idsParameter("excludedCommentIds")})`] : []),
+  ];
+}
+
 /** Selects the documents that match the filters. With "neighbors", only looks at the document that x refers to. */
 export function embeddedDocumentsQuery(input: EmbeddedDocumentSearchParams, scope: "all" | "neighbors") {
-  const {collectionNames, filters, includeNegativeKarma} = input;
+  const {collectionNames, filters, exclusions, includeNegativeKarma} = input;
   const {af, authorIds, tagIds, tagMatch, publishedAfter, publishedBefore} = filters;
-  const tags = tagIds?.map((_, i) => postHasTagParameter(i, "p")).join(tagMatch === "all" ? " AND " : " OR ");
+  const tags = postHasTagParameters("tag", tagIds ?? [], tagMatch === "all" ? "AND" : "OR");
   // IN (SELECT ...) inside the OR caused a sequential scan of every comment.
   const postHasTags = (postId: string) => scope === "all" ? `${postId} = ANY(ARRAY(SELECT _id FROM tagged_posts))` : `(${tags})`;
 
@@ -149,8 +180,12 @@ export function embeddedDocumentsQuery(input: EmbeddedDocumentSearchParams, scop
     if (af) clauses.push(onAlignmentForum);
     if (publishedAfter !== undefined) clauses.push(`${publishedAt} >= $(after)`);
     if (publishedBefore !== undefined) clauses.push(`${publishedAt} <= $(before)`);
-    if (authorIds?.length) clauses.push(byAuthors(requestedAuthorIds));
-    if (tags) clauses.push(withTags(postHasTags));
+    if (authorIds?.length) clauses.push(byAuthors(creditableAuthorIds("authorIds")));
+    if (tags) clauses.push(withTags(postHasTags, idsParameter("directTagIds")));
+    if (exclusions) {
+      // NOT would also leave out documents where this is null, like comments on wikitags, which have no post
+      clauses.push(...excludedDocuments(embeddedCollections[collectionName], exclusions).map(matches => `(${matches}) IS NOT TRUE`));
+    }
     queries.push(`SELECT '${collectionName}' AS "collectionName", ${alias}._id AS "documentId" FROM ${tables} WHERE ${clauses.join(" AND ")}`);
   }
   const sql = queries.join(" UNION ALL ");

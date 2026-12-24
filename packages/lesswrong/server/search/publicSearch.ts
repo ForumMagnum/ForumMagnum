@@ -6,7 +6,7 @@ import keyBy from "lodash/keyBy";
 import truncate from "lodash/truncate";
 import uniq from "lodash/uniq";
 import { loadByIds } from "@/lib/loaders";
-import { maxSearchFilterIds, type SearchFilterParams } from "@/lib/search/searchFilters";
+import { maxSearchFilterIds, type SearchExclusions, type SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import { accessFilterMultiple } from "@/lib/utils/schemaUtils";
 import { filterNonnull, objectKeys } from "@/lib/utils/typeGuardUtils";
@@ -35,12 +35,17 @@ export interface PublicSearchFilters {
   after?: Date | null;
   before?: Date | null;
   includeNegativeKarma?: boolean | null;
+  excludeAuthorSlugs?: string[] | null;
+  excludeTagSlugs?: string[] | null;
+  excludePostIds?: string[] | null;
+  excludeCommentIds?: string[] | null;
 }
 
 export interface ResolvedSearchFilters {
   mode: SearchMode;
   types: SearchResultType[];
   params: SearchFilterParams;
+  exclusions?: SearchExclusions;
   includeNegativeKarma: IncludeNegativeKarma;
 }
 
@@ -107,12 +112,54 @@ async function getAuthorId(slug: string, { Users }: ResolverContext): Promise<st
   return user._id;
 }
 
+function getAuthorIds(slugs: string[], context: ResolverContext): Promise<string[]> {
+  return Promise.all(slugs.map(slug => getAuthorId(slug, context)));
+}
+
 async function getTagId(slug: string, { Tags }: ResolverContext): Promise<string> {
   const tag = await Tags.findOne({ slug, deleted: false }) ?? await Tags.findOne({ oldSlugs: slug, deleted: false });
   if (!tag) {
     throw searchInputError(`Unknown tag "${slug}". Use the slug from the wikitag's URL, /w/{slug}.`);
   }
   return tag._id;
+}
+
+function getTagIds(slugs: string[], context: ResolverContext): Promise<string[]> {
+  return Promise.all(slugs.map(slug => getTagId(slug, context)));
+}
+
+async function loadViewableDocuments<N extends SearchIndexCollectionName>(collectionName: N, ids: string[], context: ResolverContext) {
+  const documents = await loadByIds(context, collectionName, ids);
+  return await accessFilterMultiple(context.currentUser, collectionName, documents, context);
+}
+
+function rejectUnknownIds(type: "post" | "comment", ids: string[], viewableDocuments: { _id?: string }[]) {
+  const viewableIds = viewableDocuments.map(({ _id }) => _id);
+  const unknownId = ids.find(id => !viewableIds.includes(id));
+  if (unknownId !== undefined) {
+    throw searchInputError(`Unknown ${type} "${unknownId}". Use the ID from the ${type}'s URL.`);
+  }
+}
+
+async function checkPostIds(ids: string[], context: ResolverContext): Promise<string[]> {
+  rejectUnknownIds("post", ids, await loadViewableDocuments("Posts", ids, context));
+  return ids;
+}
+
+/** Comments don't have the access rules of the post or wikitag that they're on, so those are checked too */
+async function getThreadCommentIds(ids: string[], context: ResolverContext): Promise<string[]> {
+  if (!ids.length) return [];
+  const comments = await loadViewableDocuments("Comments", ids, context);
+  const [posts, tags] = await Promise.all([
+    loadViewableDocuments("Posts", filterNonnull(comments.map(({ postId }) => postId)), context),
+    loadViewableDocuments("Tags", filterNonnull(comments.map(({ tagId }) => tagId)), context),
+  ]);
+  const viewablePageIds = [...posts, ...tags].map(({ _id }) => _id);
+  const viewableComments = comments.filter(({ postId, tagId }) => (
+    filterNonnull([postId, tagId]).every(pageId => viewablePageIds.includes(pageId))
+  ));
+  rejectUnknownIds("comment", ids, viewableComments);
+  return await context.repos.comments.getCommentIdsWithReplies(ids);
 }
 
 function rejectTypes(types: SearchResultType[] | null | undefined, unsupportedTypes: SearchResultType[], feature: string) {
@@ -133,17 +180,23 @@ function getSearchableTypes({ mode, types, authorSlugs, tagSlugs }: PublicSearch
 }
 
 export async function resolveSearchFilters(filters: PublicSearchFilters, context: ResolverContext): Promise<ResolvedSearchFilters> {
-  const { authorSlugs, tagSlugs, after, before } = filters;
-  if (Math.max(authorSlugs?.length ?? 0, tagSlugs?.length ?? 0) > maxSearchFilterIds) {
-    throw searchInputError(`At most ${maxSearchFilterIds} authors and ${maxSearchFilterIds} tags can be given.`);
+  const { after, before } = filters;
+  const { authorSlugs, tagSlugs, excludeAuthorSlugs, excludeTagSlugs, excludePostIds, excludeCommentIds } = filters;
+  const valueLists = [authorSlugs, tagSlugs, excludeAuthorSlugs, excludeTagSlugs, excludePostIds, excludeCommentIds];
+  if (valueLists.some(values => (values?.length ?? 0) > maxSearchFilterIds)) {
+    throw searchInputError(`Each filter takes at most ${maxSearchFilterIds} values.`);
   }
   if (after && before && after >= before) {
     throw searchInputError("The after date must be earlier than the before date.");
   }
   const types = getSearchableTypes(filters);
-  const [authorIds, tagIds] = await Promise.all([
-    Promise.all((authorSlugs ?? []).map(slug => getAuthorId(slug, context))),
-    Promise.all((tagSlugs ?? []).map(slug => getTagId(slug, context))),
+  const [authorIds, tagIds, excludedAuthorIds, excludedTagIds, excludedPostIds, excludedCommentIds] = await Promise.all([
+    getAuthorIds(authorSlugs ?? [], context),
+    getTagIds(tagSlugs ?? [], context),
+    getAuthorIds(excludeAuthorSlugs ?? [], context),
+    getTagIds(excludeTagSlugs ?? [], context),
+    checkPostIds(excludePostIds ?? [], context),
+    getThreadCommentIds(excludeCommentIds ?? [], context),
   ]);
   return {
     mode: filters.mode,
@@ -155,14 +208,19 @@ export async function resolveSearchFilters(filters: PublicSearchFilters, context
       publishedBefore: before ? before.getTime() - 1 : undefined,
       af: context.forumType === "AlignmentForum" ? true : undefined,
     },
+    exclusions: {
+      authorIds: excludedAuthorIds,
+      tagIds: excludedTagIds,
+      postIds: excludedPostIds,
+      commentIds: excludedCommentIds,
+    },
     includeNegativeKarma: filters.includeNegativeKarma ?? false,
   };
 }
 
-async function loadVisibleDocuments<N extends SearchIndexCollectionName>(collectionName: N, matches: SearchMatch[], context: ResolverContext) {
+async function loadMatchedDocuments<N extends SearchIndexCollectionName>(collectionName: N, matches: SearchMatch[], context: ResolverContext) {
   const ids = matches.filter(match => match.collectionName === collectionName).map(({ id }) => id);
-  const documents = await loadByIds(context, collectionName, ids);
-  return keyBy(await accessFilterMultiple(context.currentUser, collectionName, documents, context), "_id");
+  return keyBy(await loadViewableDocuments(collectionName, ids, context), "_id");
 }
 
 function getSnippet(hit: SearchDocument, { collectionName, closestChunk }: SearchMatch): string | null {
@@ -179,11 +237,11 @@ function getSnippet(hit: SearchDocument, { collectionName, closestChunk }: Searc
 async function loadResults(matches: SearchMatch[], context: ResolverContext): Promise<PublicSearchResult[]> {
   const [searchDocuments, posts, comments, tags, users, sequences] = await Promise.all([
     loadSearchDocuments(matches, context),
-    loadVisibleDocuments("Posts", matches, context),
-    loadVisibleDocuments("Comments", matches, context),
-    loadVisibleDocuments("Tags", matches, context),
-    loadVisibleDocuments("Users", matches, context),
-    loadVisibleDocuments("Sequences", matches, context),
+    loadMatchedDocuments("Posts", matches, context),
+    loadMatchedDocuments("Comments", matches, context),
+    loadMatchedDocuments("Tags", matches, context),
+    loadMatchedDocuments("Users", matches, context),
+    loadMatchedDocuments("Sequences", matches, context),
   ]);
   const results = matches.map((match): PublicSearchResult | null => {
     const { collectionName, id } = match;

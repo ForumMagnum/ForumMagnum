@@ -47,6 +47,10 @@ export const searchGraphQLTypeDefs = gql`
     Several authorSlugs or tagSlugs match documents with any of them. Posts and
     comments match the tags of the post, and tags match themselves.
     Users and sequences have no tags, and tags have no author.
+    excludeAuthorSlugs leaves out posts, including coauthored ones, and comments
+    by the authors. excludeTagSlugs leaves out the tags, posts with them, and
+    comments on either. excludePostIds leaves out the posts and all comments on
+    them. excludeCommentIds leaves out the comments and every reply under them.
     Dates are when a post or comment was published, or when a tag, user or
     sequence was created: from after, up to but not including before. They can be
     YYYY-MM-DD or a full ISO 8601 time, in UTC.
@@ -60,6 +64,10 @@ export const searchGraphQLTypeDefs = gql`
       after: String
       before: String
       includeNegativeKarma: Boolean! = false
+      excludeAuthorSlugs: [String!]
+      excludeTagSlugs: [String!]
+      excludePostIds: [String!]
+      excludeCommentIds: [String!]
       limit: Int! = ${mainResultLimits.default}
       offset: Int! = 0
     ): SearchResults!

@@ -82,13 +82,13 @@ interface QueryEmbedding {
 const queryEmbeddings = new LRU<string, Promise<QueryEmbedding>>({ maxAge: 60 * 1000, max: 100 });
 
 async function rankByKeyword(
-  { types, params, includeNegativeKarma }: ResolvedSearchFilters,
+  { types, params, exclusions, includeNegativeKarma }: ResolvedSearchFilters,
   { query, limit, offset }: PublicSearchPage,
 ): Promise<SearchRanking> {
   const { hits, nbHits } = await getSearchService().runUnifiedQuery({
     indexName: types.join(","),
     params: { ...params, query, hitsPerPage: limit, highlightPreTag: "", highlightPostTag: "" },
-  }, { offset, includeNegativeKarma });
+  }, { offset, exclusions, includeNegativeKarma });
   const matches = hits.map(hit => ({ collectionName: indexToCollectionName(hit._index), id: hit._id, hit }));
   return { matches, totalCount: nbHits };
 }
@@ -106,7 +106,7 @@ async function loadKarma(documents: EmbeddedDocument[], context: ResolverContext
  * document has the same place however many are fetched.
  */
 async function findByMeaning(
-  { types, params, includeNegativeKarma }: ResolvedSearchFilters,
+  { types, params, exclusions, includeNegativeKarma }: ResolvedSearchFilters,
   { query, limit, offset }: PublicSearchPage,
   context: ResolverContext,
 ): Promise<SearchMatch[]> {
@@ -116,6 +116,7 @@ async function findByMeaning(
   const nearest = await context.repos.contentEmbeddings.nearest({
     collectionNames: embeddedCollectionNames.filter(name => searchedCollections.includes(name)),
     filters: params,
+    exclusions,
     includeNegativeKarma: includeNegativeKarma === true,
   }, model, embeddings, depth);
 
