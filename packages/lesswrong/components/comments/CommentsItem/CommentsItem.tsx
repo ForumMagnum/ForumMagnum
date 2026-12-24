@@ -61,6 +61,9 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
       marginTop: 'max(0px, calc(0.5em - 8px))',
     },
   },
+  deletedBody: {
+    paddingBottom: 8,
+  },
   sideComment: {
     "& blockquote": {
       paddingRight: 0,
@@ -325,7 +328,7 @@ export const CommentsItem = ({
         comment.tagCommentType === "SUBFORUM" && !comment.topLevelCommentId && classes.subforumTop,
       )}>
         <CommentTitleRow comment={comment} treeOptions={treeOptions} isChild={isChild} showPinnedOnProfile={showPinnedOnProfile} />
-        <div className={classNames(classes.body)}>
+        <div className={classNames(classes.body, comment.deleted && classes.deletedBody)}>
           {showCommentTitle && <div className={classes.title}>
             <CommentDiscussionIcon comment={comment} />
             {comment.title}

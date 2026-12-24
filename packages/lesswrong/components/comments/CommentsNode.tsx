@@ -1,6 +1,8 @@
 import React, { useCallback, useRef, useLayoutEffect, useState } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import withErrorBoundary from '../common/withErrorBoundary';
+import { useFilteredCurrentUser } from '../common/withUser';
+import { userCanSeeDeletedCommentContents } from '@/lib/collections/comments/helpers';
 import { AnalyticsContext } from "../../lib/analyticsEvents"
 import CommentFrame from './CommentFrame';
 import SingleLineComment from "./SingleLineComment";
@@ -62,6 +64,7 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
   const classes = useStyles(styles);
   const dispatch = useCommentPoolDispatch();
   const captureCommentExpanded = useCaptureCommentExpanded();
+  const canSeeDeletedContents = useFilteredCurrentUser(userCanSeeDeletedCommentContents);
   const {
     comment, treeOptions, nestingLevel, isChild, parentAnswerId, isAfterGap, isCollapsed, isSingleLine, isBodyTruncated,
     isExpandable, isNew, isHighlighted, loadReplies, parentToggle, shownParentEvent, children,
@@ -134,6 +137,7 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
 
   const hasChildren = children.length > 0;
   const showChildren = loadReplies ? !isSingleLine : hasChildren;
+  const hasCollapsibleContents = !comment.deleted || canSeeDeletedContents || showChildren;
   const childrenParentAnswerId = parentAnswerId || (comment.answer && comment._id) || undefined;
 
   const result = (
@@ -175,7 +179,7 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
                 nestingLevel={nestingLevel}
                 isChild={isChild}
                 parentAnswerId={childrenParentAnswerId}
-                toggleCollapse={toggleCollapse}
+                toggleCollapse={hasCollapsibleContents ? toggleCollapse : undefined}
                 key={comment._id}
                 scrollIntoView={scrollIntoView}
                 setSingleLine={setSingleLine}
