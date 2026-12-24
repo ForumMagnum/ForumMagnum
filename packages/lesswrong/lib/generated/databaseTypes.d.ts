@@ -312,8 +312,9 @@ type ContentEmbeddingChunksCollection = PgCollection<"ContentEmbeddingChunks">;
 interface DbContentEmbeddingChunk extends DbObject {
   __collectionName?: "ContentEmbeddingChunks"
   chunk: number
+  collectionName: CollectionNameString
   createdAt: Date
-  documentRef: string
+  documentId: string
   embedding: Array<number>
 }
 
@@ -321,11 +322,13 @@ type ContentEmbeddingDocumentsCollection = PgCollection<"ContentEmbeddingDocumen
 
 interface DbContentEmbeddingDocument extends DbObject {
   __collectionName?: "ContentEmbeddingDocuments"
+  collectionName: CollectionNameString
   createdAt: Date
-  documentRef: string
+  documentId: string
   inputHash: string
   model: string
   revisionId: string
+  title: string | null
 }
 
 type ConversationsCollection = PgCollection<"Conversations">;

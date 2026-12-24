@@ -4,11 +4,14 @@ import { VoyageAIError } from "voyageai";
 import { contentEmbeddingDimensions } from "@/lib/collections/contentEmbeddingChunks/newSchema";
 import { getVoyageClient } from "@/server/voyage/client";
 import ContentEmbeddingsRepo, {
-  checkedEmbedding, type EmbeddingReplacement, type PendingEmbeddingDocument, type EmbeddingDocumentType,
+  checkedEmbedding, type EmbeddingReplacement, type PendingEmbeddingDocument,
 } from "@/server/repos/ContentEmbeddingsRepo";
+import type { EmbeddedCollectionName } from "@/server/repos/postAndCommentSearch";
+import { captureException } from "@/lib/sentryWrapper";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 
 export const contentEmbeddingModel = "voyage-context-4";
+const maxMissingPostsPerRun = 200;
 
 export function embeddingChunks(html: string | null | undefined) {
   if (html && html.length > 16_777_216) throw new Error("Embedding document exceeds HTML conversion limit");
@@ -32,9 +35,10 @@ export function embeddingChunks(html: string | null | undefined) {
 }
 
 function prepareDocument(doc: PendingEmbeddingDocument) {
-  const parts = embeddingChunks(doc.html);
+  const {id, title, revisionId} = doc;
+  const parts = embeddingChunks(doc.html).map(text => title ? `${title}\n\n${text}` : text);
   const hash = createHash("sha256").update(JSON.stringify(parts)).digest("base64url");
-  return {id: doc.id, revisionId: doc.revisionId, hash, parts: hash === doc.previousHash ? null : parts};
+  return {id, title, revisionId, hash, parts: hash === doc.previousHash ? null : parts};
 }
 
 function inInputOrder<T extends {index?: number}>(items: T[] | undefined, count: number) {
@@ -64,7 +68,7 @@ async function contextualEmbeddings(inputs: string[][], inputType: "query" | "do
   const client = getVoyageClient();
   if (!client) throw new Error("Voyage client is not configured");
   try {
-    const result = await client.contextualizedEmbed({
+    const {rawResponse: result} = await client.contextualizedEmbed({
       inputs, inputType, model: contentEmbeddingModel,
       outputDimension: contentEmbeddingDimensions, outputDtype: "float",
     }, {
@@ -112,7 +116,7 @@ function* documentBatches(documents: string[][]) {
 }
 
 export async function processEmbeddingDocuments(
-  repo: ContentEmbeddingsRepo, kind: EmbeddingDocumentType, pendingDocuments: PendingEmbeddingDocument[], dryRun: boolean,
+  repo: ContentEmbeddingsRepo, collectionName: EmbeddedCollectionName, pendingDocuments: PendingEmbeddingDocument[], dryRun: boolean,
 ) {
   const documents = pendingDocuments.map(prepareDocument);
   const inputs = documents.flatMap(doc => doc.parts?.length ? [doc.parts] : []);
@@ -132,25 +136,45 @@ export async function processEmbeddingDocuments(
   }
   let offset = 0;
   const replacements: EmbeddingReplacement[] = [];
-  for (const {id, revisionId, hash, parts} of documents) {
+  for (const {id, title, revisionId, hash, parts} of documents) {
     if (parts === null) {
-      replacements.push({id, revisionId, hash, vectors: "reuse"});
+      replacements.push({id, title, revisionId, hash, vectors: "reuse"});
     } else {
-      replacements.push({id, revisionId, hash, vectors: parts.length ? vectors[offset++] : []});
+      replacements.push({id, title, revisionId, hash, vectors: parts.length ? vectors[offset++] : []});
     }
   }
-  totals.written = await repo.replace(kind, contentEmbeddingModel, replacements);
+  totals.written = await repo.replace(collectionName, contentEmbeddingModel, replacements);
   return totals;
 }
 
-async function embedDocuments(kind: EmbeddingDocumentType, ids: string[]) {
+async function embedDocuments(collectionName: EmbeddedCollectionName, ids: string[]) {
   const repo = new ContentEmbeddingsRepo();
-  const pendingDocuments = await repo.pending(kind, contentEmbeddingModel, {ids});
-  return processEmbeddingDocuments(repo, kind, pendingDocuments, false);
+  const pendingDocuments = await repo.pending(collectionName, contentEmbeddingModel, {ids});
+  return processEmbeddingDocuments(repo, collectionName, pendingDocuments, false);
 }
 
-export function scheduleContentEmbeddingUpdate(kind: EmbeddingDocumentType, docs: Array<Pick<DbPost | DbComment, "_id" | "draft">>) {
-  if (process.env.ENABLE_CONTENT_EMBEDDING_UPDATES !== "true") return;
+const contentEmbeddingUpdatesEnabled = () => process.env.ENABLE_CONTENT_EMBEDDING_UPDATES === "true";
+
+export function scheduleContentEmbeddingUpdate(
+  collectionName: EmbeddedCollectionName, docs: Array<Pick<DbPost | DbComment, "_id" | "draft">>,
+) {
+  if (!contentEmbeddingUpdatesEnabled()) return;
   const ids = docs.filter(doc => !doc.draft).map(doc => doc._id);
-  if (ids.length) backgroundTask(embedDocuments(kind, ids));
+  if (ids.length) backgroundTask(embedDocuments(collectionName, ids));
+}
+
+/** Embeds posts whose update failed or never ran, one at a time so that one bad post can't hold up the others */
+export async function updateMissingPostContentEmbeddings() {
+  if (!contentEmbeddingUpdatesEnabled()) return;
+  const repo = new ContentEmbeddingsRepo();
+  const pendingPosts = await repo.pending("Posts", contentEmbeddingModel, {after: "", limit: maxMissingPostsPerRun});
+  for (const post of pendingPosts) {
+    try {
+      await processEmbeddingDocuments(repo, "Posts", [post], false);
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error(`Failed to update the content embeddings of post ${post.id}`, error);
+      captureException(error);
+    }
+  }
 }

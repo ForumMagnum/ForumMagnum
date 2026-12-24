@@ -8,7 +8,7 @@ export const ContentEmbeddingDocuments: ContentEmbeddingDocumentsCollection = cr
   schema,
   getIndexes: () => {
     const indexes = new DatabaseIndexSet();
-    indexes.addIndex("ContentEmbeddingDocuments", {documentRef: 1}, {unique: true});
+    indexes.addIndex("ContentEmbeddingDocuments", {collectionName: 1, documentId: 1}, {unique: true});
     return indexes;
   },
 });

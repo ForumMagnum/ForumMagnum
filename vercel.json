@@ -30,6 +30,9 @@
     "path": "/api/cron/every-hour",
     "schedule": "0 * * * *"
   }, {
+    "path": "/api/cron/update-missing-content-embeddings",
+    "schedule": "30 * * * *"
+  }, {
     "path": "/api/cron/update-user-activities",
     "schedule": "0 */3 * * *"
   }, {

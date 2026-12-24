@@ -630,26 +630,29 @@ WHERE
 CREATE TABLE "ContentEmbeddingChunks" (
   _id VARCHAR(27) PRIMARY KEY,
   "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
-  "documentRef" TEXT NOT NULL,
+  "collectionName" TEXT NOT NULL,
+  "documentId" VARCHAR(27) NOT NULL,
   "chunk" INTEGER NOT NULL,
-  "embedding" VECTOR (1024) NOT NULL
+  "embedding" HALFVEC (1024) NOT NULL
 );
 
--- Index "idx_ContentEmbeddingChunks_documentRef_chunk"
-CREATE UNIQUE INDEX IF NOT EXISTS "idx_ContentEmbeddingChunks_documentRef_chunk" ON "ContentEmbeddingChunks" USING btree ("documentRef", "chunk");
+-- Index "idx_ContentEmbeddingChunks_collectionName_documentId_chunk"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_ContentEmbeddingChunks_collectionName_documentId_chunk" ON "ContentEmbeddingChunks" USING btree ("collectionName", "documentId", "chunk");
 
 -- Table "ContentEmbeddingDocuments"
 CREATE TABLE "ContentEmbeddingDocuments" (
   _id VARCHAR(27) PRIMARY KEY,
   "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
-  "documentRef" TEXT NOT NULL,
+  "collectionName" TEXT NOT NULL,
+  "documentId" VARCHAR(27) NOT NULL,
+  "title" TEXT,
   "inputHash" TEXT NOT NULL,
   "revisionId" VARCHAR(27) NOT NULL,
   "model" TEXT NOT NULL
 );
 
--- Index "idx_ContentEmbeddingDocuments_documentRef"
-CREATE UNIQUE INDEX IF NOT EXISTS "idx_ContentEmbeddingDocuments_documentRef" ON "ContentEmbeddingDocuments" USING btree ("documentRef");
+-- Index "idx_ContentEmbeddingDocuments_collectionName_documentId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_ContentEmbeddingDocuments_collectionName_documentId" ON "ContentEmbeddingDocuments" USING btree ("collectionName", "documentId");
 
 -- Table "Conversations"
 CREATE TABLE "Conversations" (
@@ -4030,7 +4033,7 @@ WHERE
 CREATE INDEX IF NOT EXISTS "idx_CommentEmbeddings_embedding_cosine_distance" ON "CommentEmbeddings" USING hnsw (embeddings vector_cosine_ops);
 
 -- CustomIndex "idx_ContentEmbeddingChunks_cosine"
-CREATE INDEX IF NOT EXISTS "idx_ContentEmbeddingChunks_cosine" ON "ContentEmbeddingChunks" USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS "idx_ContentEmbeddingChunks_cosine" ON "ContentEmbeddingChunks" USING hnsw (embedding halfvec_cosine_ops);
 
 -- CustomIndex "idx_DatabaseMetadata_name"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_DatabaseMetadata_name" ON public."DatabaseMetadata" USING btree (name);

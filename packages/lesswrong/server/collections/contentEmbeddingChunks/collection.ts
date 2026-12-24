@@ -4,7 +4,7 @@ import { DatabaseIndexSet } from "@/lib/utils/databaseIndexSet";
 
 export const contentEmbeddingIndex = `
   CREATE INDEX IF NOT EXISTS "idx_ContentEmbeddingChunks_cosine"
-  ON "ContentEmbeddingChunks" USING hnsw (embedding vector_cosine_ops);
+  ON "ContentEmbeddingChunks" USING hnsw (embedding halfvec_cosine_ops);
 `;
 
 export const ContentEmbeddingChunks: ContentEmbeddingChunksCollection = createCollection({
@@ -13,7 +13,7 @@ export const ContentEmbeddingChunks: ContentEmbeddingChunksCollection = createCo
   schema,
   getIndexes: () => {
     const indexes = new DatabaseIndexSet();
-    indexes.addIndex("ContentEmbeddingChunks", {documentRef: 1, chunk: 1}, {unique: true});
+    indexes.addIndex("ContentEmbeddingChunks", {collectionName: 1, documentId: 1, chunk: 1}, {unique: true});
     indexes.addCustomPgIndex(contentEmbeddingIndex);
     return indexes;
   },

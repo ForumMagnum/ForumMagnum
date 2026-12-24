@@ -367,6 +367,9 @@ export const routeTrie = {
             "update-analytics-collections": {
               "hasRoute": true
             },
+            "update-missing-content-embeddings": {
+              "hasRoute": true
+            },
             "update-missing-post-embeddings": {
               "hasRoute": true
             },
@@ -391,6 +394,7 @@ export const routeTrie = {
             "run-twitter-bot": "run-twitter-bot",
             "supermod-status-to-slack": "supermod-status-to-slack",
             "update-analytics-collections": "update-analytics-collections",
+            "update-missing-content-embeddings": "update-missing-content-embeddings",
             "update-missing-post-embeddings": "update-missing-post-embeddings",
             "update-promoted-spotlight-item": "update-promoted-spotlight-item",
             "update-review-vote-totals": "update-review-vote-totals",

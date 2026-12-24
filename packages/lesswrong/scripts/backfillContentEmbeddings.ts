@@ -1,21 +1,22 @@
 import chunk from "lodash/chunk";
 import { contentEmbeddingModel, processEmbeddingDocuments } from "@/server/contentEmbeddings";
-import ContentEmbeddingsRepo, { type EmbeddingDocumentType } from "@/server/repos/ContentEmbeddingsRepo";
+import ContentEmbeddingsRepo from "@/server/repos/ContentEmbeddingsRepo";
+import type { EmbeddedCollectionName } from "@/server/repos/postAndCommentSearch";
 
-export async function backfillContentEmbeddings(kind: EmbeddingDocumentType, {dryRun = true, limit = Infinity, concurrency = 1, afterId = ""} = {}) {
-  if (kind !== "post" && kind !== "comment") throw new Error("Choose post or comment");
+export async function backfillContentEmbeddings(collectionName: EmbeddedCollectionName, {dryRun = true, limit = Infinity, concurrency = 1, afterId = ""} = {}) {
+  if (collectionName !== "Posts" && collectionName !== "Comments") throw new Error("Choose Posts or Comments");
   if (typeof dryRun !== "boolean") throw new Error("Expected dryRun to be a boolean");
   if (limit !== Infinity && (!Number.isSafeInteger(limit) || limit < 1)) throw new Error("Expected a positive limit");
   if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error("Expected positive concurrency");
   const repo = new ContentEmbeddingsRepo();
-  const batchSize = kind === "post" ? 64 : 256;
+  const batchSize = collectionName === "Posts" ? 64 : 256;
   const total = {documents: 0, chunks: 0, characters: 0, reused: 0, written: 0, tokens: 0, lastId: afterId};
   while (total.documents < limit) {
     const size = Math.min(batchSize * concurrency, limit - total.documents);
-    const documents = await repo.pending(kind, contentEmbeddingModel, {after: total.lastId, limit: size});
+    const documents = await repo.pending(collectionName, contentEmbeddingModel, {after: total.lastId, limit: size});
     if (!documents.length) break;
     const pending = [];
-    for (const group of chunk(documents, batchSize)) pending.push(processEmbeddingDocuments(repo, kind, group, dryRun));
+    for (const group of chunk(documents, batchSize)) pending.push(processEmbeddingDocuments(repo, collectionName, group, dryRun));
     const batches = await Promise.all(pending);
     for (const batch of batches) {
       total.documents += batch.documents;
@@ -28,7 +29,7 @@ export async function backfillContentEmbeddings(kind: EmbeddingDocumentType, {dr
     total.lastId = documents[documents.length - 1].id;
     if (!dryRun && limit === Infinity) {
       // eslint-disable-next-line no-console
-      console.log("Content embeddings", kind, JSON.stringify(total));
+      console.log("Content embeddings", collectionName, JSON.stringify(total));
     }
     if (documents.length < size) break;
   }

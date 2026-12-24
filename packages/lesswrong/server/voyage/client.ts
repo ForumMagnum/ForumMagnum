@@ -2,8 +2,7 @@ import { htmlToTextDefault } from "@/lib/htmlToText";
 import { createAdminContext } from "@/server/vulcan-lib/createContexts";
 import { isAnyTest } from "@/lib/executionEnvironment";
 import mapValues from "lodash/mapValues";
-import { VoyageAIClient } from "voyageai";
-import { EmbedResponseDataItem } from "voyageai/api/types";
+import { type VoyageAI, VoyageAIClient } from "voyageai";
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -80,7 +79,7 @@ const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>
 
     if (isBatch) {
       const embeddings = result.data;
-      if (!embeddings?.length || !embeddings.every((data): data is EmbedResponseDataItem & { embedding: number[] } => !!data.embedding?.length)) {
+      if (!embeddings?.length || !embeddings.every((data): data is VoyageAI.EmbedResponseDataItem & { embedding: number[] } => !!data.embedding?.length)) {
         throw new Error(`Invalid Voyage API response for batch embeddings`);
       }
 

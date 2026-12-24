@@ -6,13 +6,14 @@ import ContentEmbeddingChunks from "@/server/collections/contentEmbeddingChunks/
 import AbstractRepo from "./AbstractRepo";
 import {
   documentTables, postAndCommentSearchQuery, searchEligibilityConditions, searchFilterParams,
-  type PostAndCommentSearchParams, type SearchDocumentMetadata,
+  type EmbeddedCollectionName, type PostAndCommentSearchParams, type SearchDocumentMetadata,
 } from "./postAndCommentSearch";
 
 const searchTimeoutMs = 3000;
 
 export interface EmbeddingReplacement {
   id: string
+  title: string | null
   revisionId: string
   hash: string
   vectors: number[][] | "reuse"
@@ -24,16 +25,17 @@ interface PostAndCommentIds {
 }
 
 interface VectorMatch {
-  documentRef: string
+  collectionName: EmbeddedCollectionName
+  documentId: string
+  /** The revision that was embedded, which can be older than the current one */
   revisionId: string
   chunk: number
   distance: number
 }
 
-export type EmbeddingDocumentType = "post" | "comment";
-
 export interface PendingEmbeddingDocument {
   id: string
+  title: string | null
   revisionId: string
   html: string | null
   previousHash: string | null
@@ -42,45 +44,47 @@ export interface PendingEmbeddingDocument {
 const indexTables = {
   // This is a primary-key lookup. LIMIT 1 keeps Postgres from estimating a
   // single match across all posts and checking every revision before paging.
-  post: `${documentTables.post} JOIN LATERAL (
+  Posts: `${documentTables.Posts} JOIN LATERAL (
     SELECT r.html FROM "Revisions" r
     WHERE r._id = p.contents_latest AND r."documentId" = p._id
       AND r."collectionName" = 'Posts' AND r."fieldName" = 'contents' AND r.draft IS NOT TRUE
     LIMIT 1
   ) r ON TRUE`,
-  comment: documentTables.comment,
+  Comments: documentTables.Comments,
 };
 
 function approximateVectorSearch(input: PostAndCommentSearchParams) {
   const candidateQuery = postAndCommentSearchQuery(input, "neighbors");
-  const kind = input.types[0] === "posts" ? "post" : "comment";
-  const restrictType = input.types.length === 1 ? `WHERE e."documentRef" LIKE '${kind}:%'` : "";
+  const restrictCollection = input.collectionNames.length === 1 ? `WHERE e."collectionName" = '${input.collectionNames[0]}'` : "";
   return `
     WITH chunks AS (
-      SELECT e."documentRef", e.chunk, e.embedding <=> $(vector)::vector AS distance
-      FROM "ContentEmbeddingChunks" e ${restrictType}
+      SELECT e."collectionName", e."documentId", e.chunk, e.embedding <=> $(vector)::halfvec AS distance
+      FROM "ContentEmbeddingChunks" e ${restrictCollection}
       ORDER BY distance LIMIT $(chunkLimit)
     ), best AS (
-      SELECT DISTINCT ON ("documentRef") * FROM chunks
-      ORDER BY "documentRef", distance, chunk
+      SELECT DISTINCT ON ("collectionName", "documentId") * FROM chunks
+      ORDER BY "collectionName", "documentId", distance, chunk
     )
-    SELECT x.*, s."revisionId" FROM (SELECT * FROM best ORDER BY distance, "documentRef") x
-    JOIN "ContentEmbeddingDocuments" s ON s."documentRef" = x."documentRef" AND s.model = $(model)
-    JOIN LATERAL (${candidateQuery} LIMIT 1) d ON d."documentRef" = x."documentRef" AND d."revisionId" = s."revisionId"
-    ORDER BY x.distance, x."documentRef" LIMIT $(limit)
+    SELECT x.*, s."revisionId" FROM (SELECT * FROM best ORDER BY distance, "documentId") x
+    JOIN "ContentEmbeddingDocuments" s
+      ON s."collectionName" = x."collectionName" AND s."documentId" = x."documentId" AND s.model = $(model)
+    JOIN LATERAL (${candidateQuery} LIMIT 1) d ON TRUE
+    ORDER BY x.distance, x."documentId" LIMIT $(limit)
   `;
 }
 
 function exactVectorSearch(input: PostAndCommentSearchParams) {
   return `
     WITH eligible AS (${postAndCommentSearchQuery(input, "all")}), best AS (
-      SELECT DISTINCT ON (d."documentRef") d."documentRef", d."revisionId", e.chunk, e.embedding <=> $(vector)::vector AS distance
+      SELECT DISTINCT ON (d."collectionName", d."documentId") d."collectionName", d."documentId", s."revisionId", e.chunk,
+        e.embedding <=> $(vector)::halfvec AS distance
       FROM eligible d
-      JOIN "ContentEmbeddingDocuments" s ON s."documentRef" = d."documentRef" AND s."revisionId" = d."revisionId" AND s.model = $(model)
-      JOIN "ContentEmbeddingChunks" e ON e."documentRef" = d."documentRef"
-      ORDER BY d."documentRef", distance, e.chunk
+      JOIN "ContentEmbeddingDocuments" s
+        ON s."collectionName" = d."collectionName" AND s."documentId" = d."documentId" AND s.model = $(model)
+      JOIN "ContentEmbeddingChunks" e ON e."collectionName" = d."collectionName" AND e."documentId" = d."documentId"
+      ORDER BY d."collectionName", d."documentId", distance, e.chunk
     )
-    SELECT * FROM best ORDER BY distance, "documentRef" LIMIT $(limit)
+    SELECT * FROM best ORDER BY distance, "documentId" LIMIT $(limit)
   `;
 }
 
@@ -95,63 +99,66 @@ function vectorValue(vector: number[]) {
   return JSON.stringify(checkedEmbedding(vector));
 }
 
-async function replaceCurrent(kind: EmbeddingDocumentType, model: string, documents: EmbeddingReplacement[], tx: ITask<{}>) {
-  const alias = kind === "post" ? "p" : "c";
+async function replaceCurrent(
+  collectionName: EmbeddedCollectionName, model: string, documents: EmbeddingReplacement[], tx: ITask<{}>,
+) {
+  const alias = collectionName === "Posts" ? "p" : "c";
   const current = await tx.any<{id: string}>(`
-    SELECT ${alias}._id AS id FROM ${indexTables[kind]}
+    SELECT ${alias}._id AS id FROM ${indexTables[collectionName]}
     JOIN unnest($(ids)::text[], $(revisionIds)::text[]) AS batch(id, "revisionId")
       ON ${alias}._id = batch.id AND ${alias}.contents_latest = batch."revisionId"
-    WHERE ${searchEligibilityConditions[kind]}
+    WHERE ${searchEligibilityConditions[collectionName]}
     ORDER BY ${alias}._id FOR UPDATE OF ${alias}
   `, {ids: documents.map(doc => doc.id), revisionIds: documents.map(doc => doc.revisionId)});
   const ids = new Set(current.map(row => row.id));
-  const metadata = [];
+  const metadata: EmbeddingReplacement[] = [];
   const chunks = [];
   let reused = 0;
   for (const doc of documents) {
     if (!ids.has(doc.id)) continue;
-    const documentRef = `${kind}:${doc.id}`;
     if (doc.vectors === "reuse") {
       const updated = await tx.result(`
-        UPDATE "ContentEmbeddingDocuments" SET "revisionId" = $(revisionId)
-        WHERE "documentRef" = $(documentRef) AND model = $(model) AND "inputHash" = $(hash)
-      `, {documentRef, model, revisionId: doc.revisionId, hash: doc.hash});
+        UPDATE "ContentEmbeddingDocuments" SET "revisionId" = $(revisionId), title = $(title)
+        WHERE "collectionName" = $(collectionName) AND "documentId" = $(id) AND model = $(model) AND "inputHash" = $(hash)
+      `, {collectionName, model, id: doc.id, title: doc.title, revisionId: doc.revisionId, hash: doc.hash});
       reused += updated.rowCount;
       continue;
     }
-    metadata.push({documentRef, hash: doc.hash, revisionId: doc.revisionId});
+    metadata.push(doc);
     // Identical neighbors can swamp an HNSW scan. Keep the first original chunk number for snippets.
     const seen = new Set<string>();
     for (const [chunk, vector] of doc.vectors.entries()) {
       const value = vectorValue(vector);
       if (seen.has(value)) continue;
       seen.add(value);
-      chunks.push({documentRef, chunk, value});
+      chunks.push({documentId: doc.id, chunk, value});
     }
   }
   if (metadata.length) {
-    const documentRefs = metadata.map(doc => doc.documentRef);
+    const documentIds = metadata.map(doc => doc.id);
     await tx.none(`
-      INSERT INTO "ContentEmbeddingDocuments" (_id, "documentRef", "revisionId", model, "inputHash")
-      SELECT id, "documentRef", "revisionId", $(model), hash
-      FROM unnest($(ids)::text[], $(documentRefs)::text[], $(revisionIds)::text[], $(hashes)::text[])
-        AS s(id, "documentRef", "revisionId", hash)
-      ON CONFLICT ("documentRef") DO UPDATE SET
-        "revisionId" = EXCLUDED."revisionId", model = EXCLUDED.model, "inputHash" = EXCLUDED."inputHash"
+      INSERT INTO "ContentEmbeddingDocuments" (_id, "collectionName", "documentId", title, "revisionId", model, "inputHash")
+      SELECT id, $(collectionName), "documentId", title, "revisionId", $(model), hash
+      FROM unnest($(ids)::text[], $(documentIds)::text[], $(titles)::text[], $(revisionIds)::text[], $(hashes)::text[])
+        AS s(id, "documentId", title, "revisionId", hash)
+      ON CONFLICT ("collectionName", "documentId") DO UPDATE SET
+        title = EXCLUDED.title, "revisionId" = EXCLUDED."revisionId", model = EXCLUDED.model, "inputHash" = EXCLUDED."inputHash"
     `, {
-      model, documentRefs, ids: metadata.map(() => randomId()),
+      collectionName, model, documentIds, ids: metadata.map(() => randomId()), titles: metadata.map(doc => doc.title),
       revisionIds: metadata.map(doc => doc.revisionId), hashes: metadata.map(doc => doc.hash),
     });
-    await tx.none('DELETE FROM "ContentEmbeddingChunks" WHERE "documentRef" = ANY($(documentRefs)::text[])', {documentRefs});
+    await tx.none(`
+      DELETE FROM "ContentEmbeddingChunks" WHERE "collectionName" = $(collectionName) AND "documentId" = ANY($(documentIds)::text[])
+    `, {collectionName, documentIds});
   }
   if (chunks.length) {
     await tx.none(`
-      INSERT INTO "ContentEmbeddingChunks" (_id, "documentRef", chunk, embedding)
-      SELECT id, "documentRef", chunk, value::vector
-      FROM unnest($(ids)::text[], $(documentRefs)::text[], $(chunks)::integer[], $(values)::text[])
-        AS v(id, "documentRef", chunk, value)
+      INSERT INTO "ContentEmbeddingChunks" (_id, "collectionName", "documentId", chunk, embedding)
+      SELECT id, $(collectionName), "documentId", chunk, value::halfvec
+      FROM unnest($(ids)::text[], $(documentIds)::text[], $(chunks)::integer[], $(values)::text[])
+        AS v(id, "documentId", chunk, value)
     `, {
-      ids: chunks.map(() => randomId()), documentRefs: chunks.map(row => row.documentRef),
+      collectionName, ids: chunks.map(() => randomId()), documentIds: chunks.map(row => row.documentId),
       chunks: chunks.map(row => row.chunk), values: chunks.map(row => row.value),
     });
   }
@@ -185,36 +192,38 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
     super(ContentEmbeddingChunks);
   }
 
-  async pending(kind: EmbeddingDocumentType, model: string, scope: {ids: string[]} | {after: string, limit: number}) {
-    const alias = kind === "post" ? "p" : "c";
-    const contents = kind === "post" ? 'r.html' : "c.contents->>'html'";
+  async pending(collectionName: EmbeddedCollectionName, model: string, scope: {ids: string[]} | {after: string, limit: number}) {
+    const isPost = collectionName === "Posts";
+    const alias = isPost ? "p" : "c";
+    const title = isPost ? "p.title" : "NULL";
+    const contents = isPost ? 'r.html' : "c.contents->>'html'";
     const filter = "ids" in scope ? `${alias}._id = ANY($(ids)::text[])` : `${alias}._id > $(after)`;
     return this.getRawDb().any<PendingEmbeddingDocument>(`
-      SELECT ${alias}._id AS id, ${alias}.contents_latest AS "revisionId", ${contents} AS html,
+      SELECT ${alias}._id AS id, ${title} AS title, ${alias}.contents_latest AS "revisionId", ${contents} AS html,
         CASE WHEN e.model = $(model) THEN e."inputHash" END AS "previousHash"
-      FROM ${indexTables[kind]}
-      LEFT JOIN "ContentEmbeddingDocuments" e ON e."documentRef" = '${kind}:' || ${alias}._id
-      WHERE ${searchEligibilityConditions[kind]} AND ${filter}
+      FROM ${indexTables[collectionName]}
+      LEFT JOIN "ContentEmbeddingDocuments" e ON e."collectionName" = '${collectionName}' AND e."documentId" = ${alias}._id
+      WHERE ${searchEligibilityConditions[collectionName]} AND ${filter}
         AND ${alias}.contents_latest IS NOT NULL
-        AND (e."revisionId" IS DISTINCT FROM ${alias}.contents_latest OR e.model IS DISTINCT FROM $(model))
+        AND (e."revisionId" IS DISTINCT FROM ${alias}.contents_latest OR e.model IS DISTINCT FROM $(model)
+          OR e.title IS DISTINCT FROM ${title})
       ORDER BY ${alias}._id
       LIMIT $(limit)
     `, {model, ...scope, limit: "ids" in scope ? scope.ids.length : scope.limit});
   }
 
-  async replace(kind: EmbeddingDocumentType, model: string, documents: EmbeddingReplacement[]) {
+  async replace(collectionName: EmbeddedCollectionName, model: string, documents: EmbeddingReplacement[]) {
     if (!documents.length) return 0;
-    return this.getRawDb().tx(replaceCurrent.bind(null, kind, model, documents));
+    return this.getRawDb().tx(replaceCurrent.bind(null, collectionName, model, documents));
   }
 
   async getSearchDocumentMetadata(ids: PostAndCommentIds, filters: SearchFilterParams) {
-    const types: PostAndCommentSearchParams["types"] = [];
-    if (ids.postIds.length) types.push("posts");
-    if (ids.commentIds.length) types.push("comments");
-    if (!types.length) return new Map<string, SearchDocumentMetadata>();
-    const sql = postAndCommentSearchQuery({types, filters}, "candidates");
-    const rows = await this.getRawDb().any<SearchDocumentMetadata>(sql, {...ids, ...searchFilterParams(filters)});
-    return new Map(rows.map(row => [row.documentRef, row]));
+    const collectionNames: EmbeddedCollectionName[] = [];
+    if (ids.postIds.length) collectionNames.push("Posts");
+    if (ids.commentIds.length) collectionNames.push("Comments");
+    if (!collectionNames.length) return [];
+    const sql = postAndCommentSearchQuery({collectionNames, filters, includeNegativeKarma: true}, "candidates");
+    return this.getRawDb().any<SearchDocumentMetadata>(sql, {...ids, ...searchFilterParams(filters)});
   }
 
   async nearest(input: PostAndCommentSearchParams, model: string, vector: number[], limit: number) {
