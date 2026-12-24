@@ -25,7 +25,8 @@
  * today's platform code after future deploys.
  */
 import { Sandbox, APIError } from "@vercel/sandbox";
-import { randomId, randomSecret } from "@/lib/random";
+import { randomId } from "@/lib/random";
+import { randomSecret } from "@/server/utils/randomSecret";
 import { sleep } from "@/lib/utils/asyncUtils";
 import { mintSupervisorCallbackToken } from "../../../../../app/api/research/agent/researchAgentAuth";
 import { decryptUserSecret } from "@/server/research/userSecretsCrypto";

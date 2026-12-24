@@ -382,6 +382,9 @@ module.exports = {
           ...restrictedImportsPaths,
           ...clientRestrictedImportPaths,
         ]}],
+        "@typescript-eslint/no-restricted-imports": ["error", {"patterns": [
+          { group: ["**/searchRequestSchemas"], allowTypeImports: true, message: "Only import types from this on the client; the schemas would add zod to the JS of every page" },
+        ]}],
       }
     },
     {

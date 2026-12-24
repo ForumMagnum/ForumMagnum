@@ -38,7 +38,7 @@ function bestModelOptions(options: readonly string[], query: string): readonly s
   return matches.slice(0, MAX_VISIBLE_SUGGESTIONS);
 }
 
-export function LLMContentBlockHeaderComponent({ modelName, containerNodeKey }: {
+export default function LLMContentBlockHeaderComponent({ modelName, containerNodeKey }: {
   modelName: string;
   containerNodeKey: string;
 }) {

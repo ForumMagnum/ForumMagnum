@@ -8,6 +8,7 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import TagPreviewDescription, { getTagDescriptionHtmlHighlight } from './TagPreviewDescription';
 import startCase from 'lodash/startCase';
 import TagSmallPostLink from "./TagSmallPostLink";
+import type { TagForPreview } from './useTag';
 import Loading from "../vulcan-core/Loading";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -147,7 +148,7 @@ function tagNameIsBoldedAnywhere(html: string, rawTagName: string): boolean {
 /* If summaries are present, we must check for the tag name in the first summary, otherwise we use the tag name 
 /* from the main description.
 */
-const tagShowTitle = (tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: SummaryPreviewFragment[] }) => {
+const tagShowTitle = (tag: TagForPreview) => {
   const tooltipText = tag.summaries?.[0]?.contents?.html ?? getTagDescriptionHtmlHighlight(tag);
   if (!tooltipText) {
     return true;
@@ -166,7 +167,7 @@ const TagPreview = ({
   autoApplied=false,
   setForceOpen,
 }: {
-  tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: SummaryPreviewFragment[] },
+  tag: TagForPreview,
   hash?: string,
   showCount?: boolean,
   hideRelatedTags?: boolean,
@@ -323,7 +324,7 @@ const TagPreview = ({
 }
 
 const TagPreviewTitle = ({tag}: {
-  tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: SummaryPreviewFragment[] },
+  tag: TagForPreview,
 }) => {
   const classes = useStyles(styles);
   

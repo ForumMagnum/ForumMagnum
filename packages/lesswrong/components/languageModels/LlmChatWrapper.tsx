@@ -98,7 +98,7 @@ export type NewLlmMessage = Pick<LlmMessagesFragment, 'userId' | 'content'> & {
   role: LlmMessagesFragment['role'] | 'error';
   conversationId?: string;
   /** While a message is being streamed, its content is markdown instead of HTML */
-  isStreaming?: boolean;
+  isStreaming?: true;
 };
 
 type PreSaveLlmMessage = Omit<NewLlmMessage, 'role'>;
@@ -277,7 +277,7 @@ const LlmChatWrapperInner = ({children}: {
       // This is the unparsed markdown, since parsing the in-progress message gives html which can't be appended-to in a sane way
       // `LLMChatMessage` parses all of it each time we get a new chunk
       // `handleLlmStreamContent` gets the final message when the whole thing is done, which might differ slightly since we also do some server-side LaTeX handling that we can't do on the client
-      const isContinuation = lastClientMessageIsAssistant && 'isStreaming' in lastMessageInConversation && lastMessageInConversation.isStreaming;
+      const isContinuation = lastClientMessageIsAssistant && 'isStreaming' in lastMessageInConversation;
       const previousContent = isContinuation ? lastMessageInConversation.content ?? '' : '';
 
       const newMessage: NewLlmMessage = { 

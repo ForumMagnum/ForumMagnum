@@ -19,9 +19,7 @@ import { lazyDecorator } from '@/components/lexical/nodes/lazyDecorator';
 // import defers the edge until the first render; headless editors never
 // render decorators, so they never load it at all. (Lexical wraps decorators
 // in <Suspense fallback={null}> itself.)
-const AgentBlockComponent = lazyDecorator(
-  typeof window === 'undefined' ? null : () => import('./AgentBlockComponent').then((m) => ({ default: m.AgentBlockComponent })),
-);
+const AgentBlockComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./AgentBlockComponent'));
 
 export interface AgentBlockProps {
   conversationId: string;

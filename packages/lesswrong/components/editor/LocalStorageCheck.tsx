@@ -161,7 +161,7 @@ const LocalStorageCheckVisible = (props: LocalStorageCheckProps & {
       }}>Restore Autosave</a>
     </div>
     <div className={classes.restoreBody}>
-      <LocalStorageCheckPreview restorableDocument={restorableDocument} newPostRestorableDocument={newPostRestorableDocument}/>
+      <LocalStorageCheckPreview contents={restorableDocument ?? newPostRestorableDocument}/>
     </div>
 
     <ForumIcon icon="Close" className={classes.closeIcon} onClick={() => clearRestorableState()}/>

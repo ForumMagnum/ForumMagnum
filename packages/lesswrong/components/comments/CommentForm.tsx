@@ -36,7 +36,7 @@ import { CommentPoolRepliesQuery, CommentsListWithParentMetadataMultiQuery, Draf
 import type { EditorTypeString } from "../editor/Editor";
 import dynamic from "next/dynamic";
 
-const FormComponentDatePicker = dynamic(() => import("../form-components/FormComponentDateTime").then(mod => ({ default: mod.FormComponentDatePicker })), { ssr: false });
+const FormComponentDatePicker = dynamic(() => import("../form-components/FormComponentDateTime").then(mod => mod.FormComponentDatePicker), { ssr: false });
 
 // This includes the feed's excerpt because otherwise, editing a comment in the
 // feed would leave it without one, and the whole feed would be refetched

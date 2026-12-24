@@ -20,9 +20,7 @@ import {
   type MentionProps,
 } from './mentionFormat';
 
-const MentionComponent = lazyDecorator(
-  typeof window === 'undefined' ? null : () => import('./MentionComponent').then((m) => ({ default: m.MentionComponent })),
-);
+const MentionComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./MentionComponent'));
 
 interface MentionConstructorProps {
   kind?: MentionKind;

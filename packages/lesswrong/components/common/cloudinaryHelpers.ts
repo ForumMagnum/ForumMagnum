@@ -27,19 +27,15 @@ export function makeCloudinaryFetchUrl(remoteUrl: string, cloudinaryProps: Cloud
   return `https://res.cloudinary.com/${cloudinaryCloudName}/image/fetch/${cloudinaryPropsToStr(cloudinaryProps)}/${encodeURIComponent(remoteUrl)}`;
 }
 
-export const getCloudinaryThumbnail = (url: string, width = 300): string => {
-  // Check if it's a Cloudinary URL
-  if (!url.includes('cloudinary.com')) return url;
-  
-  // Split the URL at 'upload'
-  const parts = url.split('/upload/');
-  if (parts.length !== 2) return url;
-
-  // Combine with width transformation
-  return `${parts[0]}/upload/w_${width}/${parts[1]}`;
+function addCloudinaryTransformation(url: string, transformation: string): string {
+  return url.replace('/upload/', `/upload/${transformation}/`);
 }
 
-const originalUploadPattern = new RegExp(`^(https://res\\.cloudinary\\.com/${cloudinaryCloudName}/image/upload/)(v\\d+/.+)$`);
+export const getCloudinaryThumbnail = (url: string, width = 300): string => {
+  return url.includes('cloudinary.com') ? addCloudinaryTransformation(url, `w_${width}`) : url;
+}
+
+const originalUploadPattern = new RegExp(`^https://res\\.cloudinary\\.com/${cloudinaryCloudName}/image/upload/v\\d+/`);
 
 /**
  * Images uploaded in the editor are linked to by the URL of the original file,
@@ -50,6 +46,8 @@ const originalUploadPattern = new RegExp(`^(https://res\\.cloudinary\\.com/${clo
  * taller than 16383. SVGs are left alone, because f_auto converts them to bitmaps.
  */
 export function getCompressedImageUrl(url: string): string {
-  if (/\.svg([?#]|$)/i.test(url)) return url;
-  return url.replace(originalUploadPattern, '$1c_limit,f_auto,h_16000,q_auto,w_4096/$2');
+  const isSvg = /\.svg([?#]|$)/i.test(url);
+  return originalUploadPattern.test(url) && !isSvg
+    ? addCloudinaryTransformation(url, 'c_limit,f_auto,h_16000,q_auto,w_4096')
+    : url;
 }

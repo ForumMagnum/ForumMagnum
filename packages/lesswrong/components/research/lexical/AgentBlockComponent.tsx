@@ -250,7 +250,7 @@ interface AgentBlockComponentProps {
   producedByConversationId: string | null;
 }
 
-export function AgentBlockComponent({ nodeKey: _nodeKey, conversationId, producedByConversationId }: AgentBlockComponentProps) {
+export default function AgentBlockComponent({ nodeKey: _nodeKey, conversationId, producedByConversationId }: AgentBlockComponentProps) {
   const classes = useStyles(styles);
   useResearchEditorEnvironment();
   const pending = usePendingConversation(conversationId);

@@ -58,6 +58,8 @@ export const useTagBySlug = <FragmentTypeName extends keyof typeof tagBySlugQuer
 
 type TagPreviewFragmentName = 'TagPreviewFragment' | 'TagSectionPreviewFragment';
 
+export type TagForPreview = (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: SummaryPreviewFragment[] };
+
 type CommonTagLensFields = Pick<TagPreviewFragment, Exclude<keyof LensPreviewFragment & keyof TagPreviewFragment, '__typename'>>;
 
 const tagOrLensPreviewQuery = gql(`
@@ -155,7 +157,7 @@ export const useTagPreview = (
       const lens: LensPreviewFragment | null = dataWithLenses.TagPreview.lens;
       const summaries: SummaryPreviewFragment[] = dataWithLenses.TagPreview.summaries;
 
-      let preview: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries: SummaryPreviewFragment[] };
+      let preview: TagForPreview;
 
       if (lens) {
         const tagKeys = Object.keys(originalTag);

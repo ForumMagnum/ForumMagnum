@@ -10,9 +10,7 @@ import React from 'react';
 import { IFRAME_WIDGET_CLEAR_CLASS } from '@/lib/lexical/iframeWidgetLayout';
 import { lazyDecorator } from '@/components/lexical/nodes/lazyDecorator';
 
-const IframeWidgetClearComponent = lazyDecorator(
-  typeof window === 'undefined' ? null : () => import('./IframeWidgetClearComponent').then((m) => ({ default: m.IframeWidgetClearComponent })),
-);
+const IframeWidgetClearComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./IframeWidgetClearComponent'));
 
 /**
  * An empty block that makes whatever follows it start below a floated widget,

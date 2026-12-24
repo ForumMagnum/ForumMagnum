@@ -1,5 +1,7 @@
 import { gql } from "@/lib/generated/gql-codegen";
 
+// This isn't in sharedMetadata.ts because `useQuery` imports it (through
+// anonymousQueryCache), and code for SSR can't import anything that uses next/headers
 export const PostMetadataQuery = gql(`
   query PostMetadata($postId: String) {
     post(selector: { _id: $postId }) {

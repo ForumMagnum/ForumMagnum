@@ -8,9 +8,7 @@ import React from 'react';
 import { $isQueryInputNode } from './QueryInputNode';
 import { lazyDecorator } from '@/components/lexical/nodes/lazyDecorator';
 
-const QueryInputHeaderComponent = lazyDecorator(
-  typeof window === 'undefined' ? null : () => import('./QueryInputHeaderComponent').then((m) => ({ default: m.QueryInputHeaderComponent })),
-);
+const QueryInputHeaderComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./QueryInputHeaderComponent'));
 
 export type SerializedQueryInputHeaderNode = SerializedLexicalNode;
 

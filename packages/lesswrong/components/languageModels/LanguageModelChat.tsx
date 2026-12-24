@@ -244,7 +244,7 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
 
 function getMessageHtml(message: LlmMessagesFragment | NewLlmMessage): string {
   const content = message.content ?? "";
-  return 'isStreaming' in message && message.isStreaming
+  return 'isStreaming' in message
     ? getMarkdownItNoMathjax().render(content, { docId: randomId() })
     : content;
 }

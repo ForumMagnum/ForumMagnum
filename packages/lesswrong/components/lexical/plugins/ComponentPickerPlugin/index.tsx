@@ -82,7 +82,7 @@ import {
 import omit from 'lodash/omit';
 import dynamic from 'next/dynamic';
 
-const PasteMarkdownDialog = dynamic(() => import('../PasteMarkdownPlugin/PasteMarkdownDialog').then(mod => ({ default: mod.PasteMarkdownDialog })), { ssr: false });
+const PasteMarkdownDialog = dynamic(() => import('../PasteMarkdownPlugin/PasteMarkdownDialog').then(mod => mod.PasteMarkdownDialog), { ssr: false });
 
 const styles = defineStyles('LexicalComponentPicker', (theme: ThemeType) => ({
   popover: {

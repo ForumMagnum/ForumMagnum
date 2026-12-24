@@ -55,10 +55,9 @@ const styles = defineStyles("PostBottomRecommendations", (theme: ThemeType) => (
   },
 }));
 
-const PostBottomRecommendations = ({post, hasTableOfContents, ssr = false}: {
+const PostBottomRecommendations = ({post, hasTableOfContents}: {
   post: PostsWithNavigation | PostsWithNavigationAndRevision | PostsList,
   hasTableOfContents?: boolean,
-  ssr?: boolean,
 }) => {
   const { isAF } = useForumType();
   const classes = useStyles(styles);
@@ -78,7 +77,7 @@ const PostBottomRecommendations = ({post, hasTableOfContents, ssr = false}: {
   const {
     recommendations: moreFromAuthorPosts,
     recommendationsLoading,
-  } = useRecommendations({ algorithm, ssr, skip: !shouldPreload });
+  } = useRecommendations({ algorithm, skip: !shouldPreload });
   const moreFromAuthorLoading = !shouldPreload || recommendationsLoading;
 
   const { data: curatedAndPopularData, loading } = useQuery(gql(`
@@ -93,7 +92,6 @@ const PostBottomRecommendations = ({post, hasTableOfContents, ssr = false}: {
     variables: { limit: 3, af: isAF },
     fetchPolicy: "cache-and-network",
     nextFetchPolicy: "cache-first",
-    ssr,
     skip: !shouldPreload,
   });
   const curatedAndPopularLoading = !shouldPreload || loading;

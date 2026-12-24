@@ -8,6 +8,7 @@ import { ContentItemBody } from "../contents/ContentItemBody";
 import ContentStyles from "../common/ContentStyles";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import type { TagForPreview } from './useTag';
 
 const styles = defineStyles("TagPreviewDescription", (theme: ThemeType) => ({
   root: {
@@ -46,7 +47,7 @@ const getTagParagraphTruncationCount = (tag: TagPreviewFragment | TagSectionPrev
 }
 
 const TagPreviewDescription = ({tag, hash, activeTab}: {
-  tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: SummaryPreviewFragment[] },
+  tag: TagForPreview,
   hash?: string,
   activeTab?: number,
 }) => {

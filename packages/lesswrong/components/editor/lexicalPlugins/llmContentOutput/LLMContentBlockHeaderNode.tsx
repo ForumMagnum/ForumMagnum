@@ -2,9 +2,7 @@ import { DecoratorNode, DOMExportOutput, LexicalNode, SerializedLexicalNode } fr
 import { $isLLMContentBlockNode, } from './LLMContentBlockNode';
 import { lazyDecorator } from '@/components/lexical/nodes/lazyDecorator';
 
-const LLMContentBlockHeaderComponent = lazyDecorator(
-  typeof window === 'undefined' ? null : () => import('./LLMContentBlockHeaderComponent').then((m) => ({ default: m.LLMContentBlockHeaderComponent })),
-);
+const LLMContentBlockHeaderComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./LLMContentBlockHeaderComponent'));
 
 export type SerializedLLMContentBlockHeaderNode = SerializedLexicalNode;
 

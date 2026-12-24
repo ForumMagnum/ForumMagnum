@@ -1,11 +1,8 @@
-import { getVotingSystemByName } from '@/lib/voting/getVotingSystem';
+import type { VotingSystemName } from '@/lib/voting/votingSystemNames';
 import { validateExtendedVote } from '@/server/validateExtendedVote';
 
-const validate = (votingSystemName: string, extendedVote: unknown) =>
-  validateExtendedVote(getVotingSystemByName(votingSystemName).name, extendedVote);
-
 describe('validateExtendedVote', () => {
-  it.each([
+  it.each<[VotingSystemName, unknown]>([
     ['twoAxis', { agreement: 'bogus' }],
     ['twoAxis', { agreement: 1 }],
     ['twoAxis', 'smallUpvote'],
@@ -20,26 +17,26 @@ describe('validateExtendedVote', () => {
     ['reactsBallot', { truth: 'bogus' }],
     ['reactsBallot', { skepticism: 'yes' }],
   ])('%s rejects %j', (votingSystemName, extendedVote) => {
-    expect(() => validate(votingSystemName, extendedVote)).toThrow('Invalid vote');
+    expect(() => validateExtendedVote(votingSystemName, extendedVote)).toThrow('Invalid vote');
   });
 
-  it.each([
+  it.each<[VotingSystemName, unknown]>([
     ['twoAxis', { agreement: 'smallUpvote' }],
     ['namesAttachedReactions', { agreement: 'neutral', reacts: [{ react: 'agree', vote: 'created', quotes: ['first', 'second'] }] }],
     ['namesAttachedReactions', { reacts: [] }],
     ['reactionsAndLikes', { reacts: [{ react: 'agree', vote: 'disagreed' }] }],
     ['reactsBallot', { truth: 'bigUpvote', skepticism: true }],
   ])('%s accepts %j', (votingSystemName, extendedVote) => {
-    expect(validate(votingSystemName, extendedVote)).toEqual(extendedVote);
+    expect(validateExtendedVote(votingSystemName, extendedVote)).toEqual(extendedVote);
   });
 
   it('removes fields the voting system does not use', () => {
-    expect(validate('twoAxis', { agreement: 'smallUpvote', reacts: 'left over', smile: true })).toEqual({ agreement: 'smallUpvote' });
-    expect(validate('default', { agreement: 'bogus' })).toBeNull();
+    expect(validateExtendedVote('twoAxis', { agreement: 'smallUpvote', reacts: 'left over', smile: true })).toEqual({ agreement: 'smallUpvote' });
+    expect(validateExtendedVote('default', { agreement: 'bogus' })).toBeNull();
   });
 
-  it.each(['default', 'twoAxis', 'namesAttachedReactions', 'reactionsAndLikes', 'reactsBallot'])('%s treats a missing extended vote as none', (votingSystemName) => {
-    expect(validate(votingSystemName, null)).toBeNull();
-    expect(validate(votingSystemName, undefined)).toBeNull();
+  it.each<VotingSystemName>(['default', 'twoAxis', 'namesAttachedReactions', 'reactionsAndLikes', 'reactsBallot'])('%s treats a missing extended vote as none', (votingSystemName) => {
+    expect(validateExtendedVote(votingSystemName, null)).toBeNull();
+    expect(validateExtendedVote(votingSystemName, undefined)).toBeNull();
   });
 });
