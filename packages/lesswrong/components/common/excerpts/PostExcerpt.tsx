@@ -28,7 +28,7 @@ const PostExcerpt = ({
 }) => {
   const { loading, data } = useQuery(HighlightWithHashQuery, {
     variables: { documentId: post?.fmCrosspost?.foreignPostId ?? post?._id, hash },
-    skip: !hash && !!post.contents,
+    skip: !hash && !!post.contentsExcerpt,
     fetchPolicy: "cache-first",
   });
   const postHighlight = data?.post?.result;
@@ -40,7 +40,7 @@ const PostExcerpt = ({
   }
 
   const customHighlight = post.customHighlight?.html;
-  const postDefaultHighlight: string | undefined = post.contents?.htmlHighlight || (post.contents as AnyBecauseHard)?.html;
+  const postDefaultHighlight = post.contentsExcerpt?.htmlHighlight;
 
   const contentHtml =
     postHighlight?.contents?.htmlHighlightStartingAtHash ||

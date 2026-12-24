@@ -518,7 +518,14 @@ const PostForm = ({
 
   const [create] = useMutation(PostsEditMutationFragmentMutation);
 
-  const [mutate] = useMutation(PostsEditMutationFragmentUpdateMutation);
+  const [mutate] = useMutation(PostsEditMutationFragmentUpdateMutation, {
+    update(cache, {data}) {
+      const post = data?.updatePost?.data;
+      if (post) {
+        cache.evict({id: cache.identify(post), fieldName: "pageContent"});
+      }
+    },
+  });
 
   const { setCaughtError, displayedErrorComponent } = useFormErrors();
   const { flash } = useMessages();

@@ -7,6 +7,16 @@ import { RevisionsViews } from "@/lib/collections/revisions/views";
 
 export const graphqlRevisionQueryTypeDefs = gql`
   type Revision ${ getAllGraphQLFields(schema) }
+
+  type RevisionExcerpt {
+    _id: String!
+    version: String!
+    editedAt: Date!
+    wordCount: Float!
+    htmlHighlight: String!
+    htmlExcerpt(maxLength: Int!): String!
+    plaintextDescription: String!
+  }
   
   input SingleRevisionInput {
     selector: SelectorInput

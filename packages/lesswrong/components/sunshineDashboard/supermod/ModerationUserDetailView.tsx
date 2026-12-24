@@ -17,8 +17,17 @@ import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
 import { getDisplayedReasonForGroupAssignment } from './groupings';
 import { breakpoints } from '@/lib/breakpoints';
-import ModerationPanelDivider, { getPanelWidthStyle, usePersistedPanelWidth } from './ModerationPanelDivider';
+import ModerationPanelDivider, { getPanelWidthStyle, MIN_PANEL_WIDTH, usePersistedPanelWidth } from './ModerationPanelDivider';
+import { getBrowserLocalStorage, safeStorageGetItem, safeStorageSetItem } from '@/components/editor/localStorageHandlers';
+import ForumIcon from '@/components/common/ForumIcon';
 import { getAppealStatusByContentId, type TeamInboxThread } from './teamInboxThreads';
+
+const USER_PANEL_KEY = 'supermod.panelOpen.userColumn';
+const contentColumns = [
+  `minmax(${MIN_PANEL_WIDTH}px, var(--supermod-content-list-column-width, 1fr))`,
+  `minmax(${MIN_PANEL_WIDTH}px, 1fr)`,
+  `minmax(${MIN_PANEL_WIDTH}px, var(--supermod-sidebar-column-width, 400px))`,
+].join(' 0 ');
 
 const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   root: {
@@ -27,45 +36,99 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     flexDirection: 'column',
     height: '100%',
     width: '100%',
+    minWidth: 0,
     [breakpoints.down('sm')]: {
       overflowY: 'auto',
     },
   },
   contentSection: {
     display: 'grid',
-    gridTemplateColumns: 'var(--supermod-user-column-width, 300px) 0 var(--supermod-content-list-column-width, minmax(0, 1fr)) 0 minmax(0, 1fr) 0 var(--supermod-sidebar-column-width, 400px)',
-    [breakpoints.down('sm')]: {
-      gridTemplateColumns: 'minmax(0, 1fr)',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    [breakpoints.up('md')]: {
+      flex: 1,
+      minHeight: 0,
+      gridTemplateRows: 'minmax(0, 1fr)',
+      gridTemplateColumns: `minmax(${MIN_PANEL_WIDTH}px, var(--supermod-user-column-width, 300px)) 0 ${contentColumns}`,
     },
   },
-  mobileUserHeader: {
+  userPanelClosed: {
+    [breakpoints.up('md')]: {
+      gridTemplateColumns: contentColumns,
+      '& $userColumn': {
+        display: 'none',
+      },
+    },
+  },
+  userHeader: {
+    ...theme.typography.commentStyle,
     display: 'none',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    padding: '10px 12px',
+    fontSize: 13,
+    color: theme.palette.grey[600],
+    backgroundColor: theme.palette.grey[50],
+    borderBottom: theme.palette.border.normal,
     [breakpoints.down('sm')]: {
-      ...theme.typography.commentStyle,
       display: 'flex',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      gap: 8,
-      padding: '10px 12px',
-      fontSize: 13,
-      color: theme.palette.grey[600],
-      backgroundColor: theme.palette.grey[50],
-      borderBottom: theme.palette.border.normal,
     },
   },
-  mobileUserName: {
+  userHeaderPanelClosed: {
+    [breakpoints.up('md')]: {
+      display: 'flex',
+      flexWrap: 'nowrap',
+      flexShrink: 0,
+      boxSizing: 'border-box',
+      height: 36,
+      padding: '0 12px',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+    },
+  },
+  userHeaderName: {
     fontSize: 16,
     fontWeight: 600,
     color: theme.palette.grey[900],
+  },
+  userPanelToggle: {
+    ...theme.typography.commentStyle,
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 4,
+    flexShrink: 0,
+    padding: '2px 8px',
+    border: theme.palette.border.normal,
+    borderRadius: 3,
+    background: 'none',
+    fontSize: 12,
+    color: theme.palette.grey[700],
+    cursor: 'pointer',
+    '&:hover': {
+      backgroundColor: theme.palette.greyAlpha(0.08),
+    },
+    [breakpoints.down('sm')]: {
+      display: 'none',
+    },
+  },
+  userPanelToggleIcon: {
+    fontSize: 11,
+  },
+  userColumnHeader: {
+    flexShrink: 0,
+    padding: '6px 14px',
+    backgroundColor: theme.palette.grey[50],
+    borderBottom: theme.palette.border.normal,
+    [breakpoints.down('sm')]: {
+      display: 'none',
+    },
   },
   userColumn: {
     borderRight: theme.palette.border.normal,
     display: 'flex',
     flexDirection: 'column',
-    height: 'calc(100vh - 64px)',
     [breakpoints.down('sm')]: {
       order: 1,
-      height: 'auto',
       borderRight: 'none',
       borderBottom: theme.palette.border.normal,
     },
@@ -73,16 +136,13 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   contentListColumn: {
     minWidth: 0,
     borderRight: theme.palette.border.normal,
-    height: 'calc(100vh - 64px)',
     ...prettyScrollbars(theme),
     [breakpoints.down('sm')]: {
-      height: 'auto',
       borderRight: 'none',
       borderBottom: theme.palette.border.normal,
     },
   },
   sidebarColumn: {
-    height: 'calc(100vh - 64px)',
     display: 'flex',
     flexDirection: 'column',
     [breakpoints.down('sm')]: {
@@ -97,7 +157,6 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
       bottom: 0,
       left: 0,
       right: 0,
-      height: 'auto',
       zIndex: 3,
       backgroundColor: theme.palette.background.paper,
     },
@@ -174,6 +233,12 @@ const ModerationUserDetailView = ({
   const mobileSidebarOpen = mobileSidebarUserId === user._id;
   const likelyReviewTrigger = getDisplayedReasonForGroupAssignment(user);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [userPanelOpen, setUserPanelOpen] = useState(() => safeStorageGetItem(getBrowserLocalStorage(), USER_PANEL_KEY) === 'true');
+  const toggleUserPanel = () => {
+    setUserPanelOpen(!userPanelOpen);
+    safeStorageSetItem(getBrowserLocalStorage(), USER_PANEL_KEY, String(!userPanelOpen));
+  };
+
   const userColumnWidth = usePersistedPanelWidth('userColumn');
   const contentListColumnWidth = usePersistedPanelWidth('contentListColumn');
   const sidebarColumnWidth = usePersistedPanelWidth('sidebarColumn');
@@ -225,14 +290,35 @@ const ModerationUserDetailView = ({
 
   return (
     <div className={classes.root} ref={rootRef}>
-      <div className={classes.mobileUserHeader}>
-        <span className={classes.mobileUserName}><UsersName user={user} /></span>
+      <div className={classNames(classes.userHeader, { [classes.userHeaderPanelClosed]: !userPanelOpen })}>
+        {!userPanelOpen && <button
+          type="button"
+          className={classes.userPanelToggle}
+          onClick={toggleUserPanel}
+          aria-expanded={false}
+          title="Show the user's notes, stats and bio"
+        >
+          <ForumIcon icon="ThickChevronRight" className={classes.userPanelToggleIcon} />
+          User details
+        </button>}
+        <span className={classes.userHeaderName}><UsersName user={user} /></span>
         {likelyReviewTrigger && <ReviewTriggerBadge badge={likelyReviewTrigger} />}
         <span>{user.karma} karma</span>
         <FormatDate date={user.createdAt} />
       </div>
-      <div className={classes.contentSection} style={columnWidthStyle}>
+      <div className={classNames(classes.contentSection, { [classes.userPanelClosed]: !userPanelOpen })} style={columnWidthStyle}>
         <div className={classes.userColumn}>
+          <div className={classes.userColumnHeader}>
+            <button
+              type="button"
+              className={classes.userPanelToggle}
+              onClick={toggleUserPanel}
+              aria-expanded={true}
+            >
+              <ForumIcon icon="ThickChevronLeft" className={classes.userPanelToggleIcon} />
+              Hide user details
+            </button>
+          </div>
           <ModerationUserInfoColumn
             user={user}
             posts={posts}
@@ -247,7 +333,7 @@ const ModerationUserDetailView = ({
             />
           </div>
         </div>
-        <ModerationPanelDivider panelWidth={userColumnWidth} resizes="previous" />
+        {userPanelOpen && <ModerationPanelDivider panelWidth={userColumnWidth} resizes="previous" />}
         <div className={classes.contentListColumn}>
           <ModerationContentList
             items={allContent}

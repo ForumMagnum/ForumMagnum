@@ -38,7 +38,7 @@ const PostsDetailsQuery = gql(`
 `);
 
 const CommentActions = ({comment, post, tag, showEdit}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsMinimumInfo,
   tag?: TagBasicInfo,
   showEdit: () => void,

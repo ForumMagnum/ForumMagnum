@@ -18,6 +18,8 @@ import SideItemLine from "../contents/SideItemLine";
 import LWPopper from "../common/LWPopper";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import CommentWithReplies from "./CommentWithReplies";
+import SeeInContextLink from "./SeeInContextLink";
+import { PrimaryCommentPoolContext, usePrimaryCommentPool } from "./CommentPool/CommentPoolContext";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -139,15 +141,19 @@ const SideCommentIconMobile = ({commentIds, post}: {
 }) => {
   const classes = useStyles(styles);
   const { openDialog } = useDialog();
+  const primaryCommentPool = usePrimaryCommentPool();
 
   const openModal = () => {
     openDialog({
       name: 'SideCommentDialog',
-      contents: ({onClose}) => <SideCommentDialog
-        onClose={onClose}
-        commentIds={commentIds}
-        post={post}
-      />
+      // Dialogs aren't rendered inside the page that opened them
+      contents: ({onClose}) => <PrimaryCommentPoolContext.Provider value={primaryCommentPool}>
+        <SideCommentDialog
+          onClose={onClose}
+          commentIds={commentIds}
+          post={post}
+        />
+      </PrimaryCommentPoolContext.Provider>
     });
   };
   
@@ -345,18 +351,15 @@ const SideCommentSingle = ({commentId, post, dontTruncateRoot=false, closeDialog
     </style>}
     <CommentWithReplies
       comment={optimisticComment} post={post}
-      commentNodeProps={{
-        treeOptions: {
-          showPostTitle: false,
-          showCollapseButtons: false,
-          replaceReplyButtonsWith: (comment) =>
-            <a href={"#"+comment._id} className={classes.seeInContext} onClick={closeDialog}>See in context</a>,
-          hideActionsMenu: true,
-          isSideComment: true,
-
-        },
-        ...(dontTruncateRoot ? {forceUnTruncated: true} : {}),
+      treeOptions={{
+        showPostTitle: false,
+        showCollapseButtons: false,
+        replaceReplyButtonsWith: (comment) =>
+          <SeeInContextLink comment={comment} className={classes.seeInContext} onClick={closeDialog} />,
+        hideActionsMenu: true,
+        isSideComment: true,
       }}
+      forceUnTruncated={dontTruncateRoot}
     />
   </div>
 }

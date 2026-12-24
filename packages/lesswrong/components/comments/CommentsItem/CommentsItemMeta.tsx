@@ -9,6 +9,7 @@ import { userIsAdmin } from "../../../lib/vulcan-users/permissions";
 import { useFilteredCurrentUser } from "../../common/withUser";
 import { AnalyticsContext } from "../../../lib/analyticsEvents";
 import type { CommentTreeOptions } from "../commentTree";
+import type { CommentDisplayNode } from "../CommentPool/commentPoolDisplay";
 import CommentShortformIcon from "./CommentShortformIcon";
 import CommentDiscussionIcon from "./CommentDiscussionIcon";
 import ShowParentComment from "../ShowParentComment";
@@ -135,12 +136,9 @@ export const CommentsItemMeta = ({
   treeOptions,
   comment,
   showCommentTitle,
-  isParentComment,
-  parentCommentId,
-  showParentState,
-  toggleShowParent,
+  parentToggle = null,
+  toggleParent,
   scrollIntoView,
-  parentAnswerId,
   setSingleLine,
   collapsed,
   toggleCollapse,
@@ -150,12 +148,9 @@ export const CommentsItemMeta = ({
   treeOptions: CommentTreeOptions,
   comment: CommentsList|CommentsListWithParentMetadata,
   showCommentTitle: boolean,
-  isParentComment?: boolean,
-  parentCommentId?: string,
-  showParentState: boolean,
-  toggleShowParent: () => void,
+  parentToggle?: CommentDisplayNode["parentToggle"],
+  toggleParent?: () => void,
   scrollIntoView?: () => void,
-  parentAnswerId?: string,
   setSingleLine?: (singleLine: boolean) => void,
   collapsed?: boolean,
   toggleCollapse?: () => void,
@@ -169,7 +164,7 @@ export const CommentsItemMeta = ({
 
   const {
     postPage, showCollapseButtons, post, tag, singleLineCollapse, isSideComment,
-    hideActionsMenu, hideParentCommentToggle, hideParentCommentToggleForTopLevel,
+    hideActionsMenu,
   } = treeOptions;
 
   const authorIsPostAuthor = post &&
@@ -181,7 +176,7 @@ export const CommentsItemMeta = ({
     post,
     tag,
     scrollIntoView,
-    scrollOnClick: postPage && !isParentComment,
+    scrollOnClick: postPage,
   };
 
   /**
@@ -203,34 +198,17 @@ export const CommentsItemMeta = ({
 
   // Note: This could be decoupled from `commentPermalinkStyleSetting` without any side effects
   const highlightLinkIcon = commentPermalinkStyleSetting.get(forumType) === 'in-context' && scrollToCommentId === comment._id
-  const menuVisible = (!isParentComment && !hideActionsMenu);
+  const menuVisible = !hideActionsMenu;
 
   return (
     <div className={classNames(
       classes.root,
       isSideComment && classes.sideCommentMeta,
     )}>
-      {!parentCommentId && !comment.parentCommentId && isParentComment &&
-        <div>○</div>
-      }
       {post && <CommentShortformIcon comment={comment} post={post} />}
       {!showCommentTitle && <CommentDiscussionIcon comment={comment} small />}
-      {!hideParentCommentToggle &&
-          !(hideParentCommentToggleForTopLevel &&
-            comment.parentCommentId === comment.topLevelCommentId
-          ) &&
-          /* We're often comparing null to undefined, so we need to explicitly use a double-eq-negation */
-          /* eslint-disable-next-line eqeqeq */
-          parentCommentId != comment.parentCommentId &&
-          /* eslint-disable-next-line eqeqeq */
-          parentAnswerId != comment.parentCommentId &&
-        <ShowParentComment
-          comment={comment}
-          active={showParentState}
-          onClick={toggleShowParent}
-        />
-      }
-      {(showCollapseButtons || collapsed) &&
+      {parentToggle && <ShowParentComment active={parentToggle === "hide"} onClick={toggleParent} />}
+      {toggleCollapse && (showCollapseButtons || collapsed) &&
         <a className={classes.collapse} onClick={toggleCollapse}>
           <>[<span className={classes.collapseCharacter}>{collapsed ? "+" : "-"}</span>]</>
         </a>
@@ -258,7 +236,6 @@ export const CommentsItemMeta = ({
       {!comment.debateResponse && !comment.rejected && !comment.draft && <SmallSideVote
         document={comment}
         collectionName="Comments"
-        hideKarma={post?.hideCommentKarma}
       />}
 
       {post && <CommentOutdatedWarning comment={comment} post={post}/>}

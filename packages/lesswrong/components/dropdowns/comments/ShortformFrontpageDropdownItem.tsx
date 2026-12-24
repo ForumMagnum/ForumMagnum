@@ -16,7 +16,7 @@ const CommentsListUpdateMutation = gql(`
   }
 `);
 
-const ShortformFrontpageDropdownItem = ({comment}: {comment: CommentsList}) => {
+const ShortformFrontpageDropdownItem = ({comment}: {comment: CommentsListBase}) => {
   const currentUser = useCurrentUser();
   const [updateComment] = useMutation(CommentsListUpdateMutation);
 

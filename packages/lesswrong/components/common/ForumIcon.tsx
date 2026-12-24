@@ -5,7 +5,6 @@ import React, { ComponentType, MouseEventHandler, CSSProperties } from "react";
 import { registerComponent } from "../../lib/vulcan-lib/components";
 import classNames from "classnames";
 import { SpeakerWaveIcon } from "../icons/speakerWaveIcon";
-import SparklesIcon from "@heroicons/react/24/solid/SparklesIcon";
 import PlayIcon from "@heroicons/react/24/solid/PlayIcon";
 import PauseIcon from "@heroicons/react/24/solid/PauseIcon";
 import StopIcon from "@heroicons/react/24/solid/StopIcon";
@@ -33,7 +32,6 @@ import CalendarDaysIcon from "@heroicons/react/24/solid/CalendarDaysIcon";
 import BriefcaseIcon from "@heroicons/react/24/solid/BriefcaseIcon";
 import AcademicCapIcon from "@heroicons/react/24/solid/AcademicCapIcon";
 import MapIcon from "@heroicons/react/24/outline/MapIcon";
-import CommentIcon from "@heroicons/react/24/outline/ChatBubbleLeftIcon";
 import CommentFilledIcon from "@heroicons/react/24/solid/ChatBubbleLeftIcon";
 import ChatBubbleLeftRightIcon from "@heroicons/react/24/outline/ChatBubbleLeftRightIcon";
 import ListBulletIcon from "@heroicons/react/24/outline/ListBulletIcon";
@@ -147,6 +145,8 @@ import { LightbulbChatIcon } from "../icons/lightbulbChatIcon";
 import { AddReactionIcon } from "../icons/AddReactionIcon";
 import { LabBeakerIcon } from "../icons/LabBeakerIcon";
 import { SparkleIcon } from "../icons/sparkleIcon";
+import { SparklesIcon } from "../icons/SparklesIcon";
+import { CommentOutlineIcon } from "../icons/CommentOutlineIcon";
 import { ListViewIcon } from "../icons/ListViewIcon";
 import { CardViewIcon } from "../icons/CardViewIcon";
 import { CheckSmallIcon } from "../icons/CheckSmallIcon";
@@ -362,7 +362,7 @@ const icons: Record<ForumIconName, IconComponent> = {
   Map: MapIcon,
   Pencil: PencilIcon,
   PencilSquare: PencilSquareIcon,
-  Comment: CommentIcon,
+  Comment: CommentOutlineIcon,
   CommentFilled: CommentFilledIcon,
   ChatBubbleLeftRight: ChatBubbleLeftRightIcon,
   ChatBubbleLeftRightFilled: MuiForumIcon,

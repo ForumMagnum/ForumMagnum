@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { createMarkdownResponse } from "@/server/markdownApi/apiUtil";
 
 export function GET(req: NextRequest) {
   const requestedPath =
@@ -17,8 +18,5 @@ export function GET(req: NextRequest) {
     "- `/api/home` for front page content",
   ].join("\n");
 
-  return new Response(markdown, {
-    status: 406,
-    headers: { "content-type": "text/plain; charset=utf-8" },
-  });
+  return createMarkdownResponse(markdown, 406);
 }

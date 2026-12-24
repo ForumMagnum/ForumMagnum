@@ -113,15 +113,18 @@ const autoClassifiedIconStyles = defineStyles('AutoClassifiedIcon', (theme: Them
     position: 'relative',
     top: 1,
   },
+  tooltipRobotIcon: {
+    marginRight: 6,
+    height: 12,
+    opacity: 0.7,
+    position: 'relative',
+    top: 1,
+  },
 }));
 
 const AutoClassifiedIcon = () => {
   const classes = useStyles(autoClassifiedIconStyles);
-  return (
-    <HoverOver title="This post was classified by our experimental auto-classifier (not an LLM). It will be reviewed by an admin within ~24 hours.">
-      <ForumIcon icon="Robot" className={classes.robotIcon} />
-    </HoverOver>
-  );
+  return <ForumIcon icon="Robot" className={classes.robotIcon} />;
 }
 
 const FooterTagList = ({
@@ -164,6 +167,7 @@ const FooterTagList = ({
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const autoClassifiedClasses = useStyles(autoClassifiedIconStyles);
   const [isAwaiting, setIsAwaiting] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
   const [showAll, setShowAll] = useState(!allowTruncate);
@@ -276,6 +280,10 @@ const FooterTagList = ({
           <Card className={classes.card}>
             <ContentStyles contentType="comment">
               {tooltipBody}
+              {showAutoClassifiedIcon && <p>
+                <ForumIcon icon="Robot" className={autoClassifiedClasses.tooltipRobotIcon} />
+                Classified as “{label}” by our experimental auto-classifier (not an LLM). It will be reviewed by an admin within ~24 hours.
+              </p>}
             </ContentStyles>
           </Card>
         }
@@ -291,7 +299,7 @@ const FooterTagList = ({
         </div>
       </HoverOver>
     );
-  }, [classes, smallText, noBackground]);
+  }, [classes, autoClassifiedClasses, smallText, noBackground]);
 
   // Post type is either Curated, Frontpage, Personal, or uncategorized (in which case
   // we don't show any indicator). It's uncategorized if it's not frontpaged and doesn't

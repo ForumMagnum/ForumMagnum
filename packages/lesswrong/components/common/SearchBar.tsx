@@ -2,8 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
-import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
-import type { RouterLocation } from '@/lib/routeChecks/parseRoute';
+import { type NavigateFunction, useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 import IconButton from '@/lib/vendor/@material-ui/core/src/IconButton';
 import withErrorBoundary from './withErrorBoundary';
 import { isSearchEnabled } from '../../lib/search/searchUtil';
@@ -12,7 +11,9 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useGlobalKeydown } from './withGlobalKeydown';
 import SearchModal from '../search/SearchModal';
-import { useIsSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
+import { isSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
+import { useStateResetOn } from '../hooks/useStateResetOn';
+import { useEventListener } from '../hooks/useEventListener';
 import { isCommandPaletteRoute } from '@/lib/routeChecks';
 import { headerIconButtonStyles } from '../layout/headerButtonStyles';
 import { env } from '@/lib/vendor/ckeditor5-util/env';
@@ -27,8 +28,18 @@ const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
   },
 }));
 
-function navigateWithSearchModalOpen(open: boolean) {
-  return ({location}: RouterLocation) => ({...location, search: withSearchModalOpen(location.search, open)});
+function writeSearchModalOpen(navigate: NavigateFunction, open: boolean) {
+  if (isSearchModalOpen(window.location.search) === open) return;
+  navigate(({location}) => ({...location, search: withSearchModalOpen(location.search, open)}), {replace: true, skipRouter: true});
+}
+
+function afterPaint(run: () => void): () => void {
+  let timer: number|undefined;
+  const frame = requestAnimationFrame(() => {timer = window.setTimeout(run);});
+  return () => {
+    cancelAnimationFrame(frame);
+    window.clearTimeout(timer);
+  };
 }
 
 // On Apple platforms Ctrl-K deletes to the end of the line in text fields.
@@ -42,12 +53,24 @@ const SearchBar = ({onSetIsActive}: {
   const classes = useStyles(styles);
   const navigate = useNavigate();
   const pathname = useSubscribedLocation(({pathname}) => pathname);
-  const inputOpen = useIsSearchModalOpen();
+  const urlOpen = useSubscribedLocation(({location}) => isSearchModalOpen(location.search));
+  const [inputOpen, setInputOpen] = useStateResetOn(urlOpen, pathname);
+  useEffect(() => {
+    if (!inputOpen) return;
+    return afterPaint(() => writeSearchModalOpen(navigate, true));
+  }, [inputOpen, pathname, navigate]);
+  useEffect(() => {
+    if (urlOpen && isSearchModalOpen(window.location.search)) setInputOpen(true);
+  }, [urlOpen, setInputOpen]);
+  useEventListener('popstate', () => setInputOpen(isSearchModalOpen(window.location.search)));
   const [mounted, setMounted] = useState(false);
   useEffect(() => {setMounted(true);}, []);
   useEffect(() => {onSetIsActive(inputOpen);}, [inputOpen, onSetIsActive]);
-  const closeSearch = () => navigate(navigateWithSearchModalOpen(false), {replace: true, skipRouter: true});
-  const handleSearchTap = () => navigate(navigateWithSearchModalOpen(true), {replace: true, skipRouter: true});
+  const closeSearch = () => {
+    setInputOpen(false);
+    writeSearchModalOpen(navigate, false);
+  };
+  const handleSearchTap = () => setInputOpen(true);
 
   useGlobalKeydown((event) => {
     if (event.defaultPrevented || !isSearchEnabled() || event.isComposing
@@ -78,7 +101,7 @@ const SearchBar = ({onSetIsActive}: {
       onClick={handleSearchTap} className={classes.searchIconButton}>
       <ForumIcon icon="Search" className={classes.searchIcon} />
     </IconButton>
-    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} />}
+    {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} onFollowLink={() => setInputOpen(false)} />}
   </div>;
 };
 

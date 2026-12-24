@@ -23,11 +23,12 @@ const UserLinkPreviewQuery = gql(`
 
 type UserProfileRoute = '/users/[slug]' | '/user/[slug]' | '/u/[slug]';
 
-export const UserLinkPreview: LinkPreviewComponent<UserProfileRoute> = ({href, params, id, className, children}: {
+export const UserLinkPreview: LinkPreviewComponent<UserProfileRoute> = ({href, params, id, className, noPrefetch, children}: {
   href: string,
   params: RoutePreviewParams<UserProfileRoute>,
   id: string,
   className?: string,
+  noPrefetch?: boolean,
   children: React.ReactNode,
 }) => {
   const classes = useStyles(linkStyles);
@@ -39,6 +40,7 @@ export const UserLinkPreview: LinkPreviewComponent<UserProfileRoute> = ({href, p
     variables: { slug: slugify(params.slug) },
     fetchPolicy: 'cache-first',
     ssr: false,
+    skip: noPrefetch,
   });
   const user = data?.users?.results?.[0];
   // The mention marker is only read from the stored HTML, when content is

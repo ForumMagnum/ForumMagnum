@@ -1,5 +1,4 @@
 import { SearchIndexCollectionName, collectionIsSearchIndexed } from "@/lib/search/searchUtil";
-import { useSubscribedLocation } from "@/lib/routeUtil";
 import {
   SearchDateRange,
   SearchFilterState,
@@ -9,6 +8,7 @@ import {
   defaultSearchFilters,
   maxSearchFilterIds,
   searchEventFilters,
+  isSearchPageParameter,
 } from "@/lib/search/searchFilters";
 import mapKeys from "lodash/mapKeys";
 import pickBy from "lodash/pickBy";
@@ -20,8 +20,6 @@ export interface SearchPageState {
 }
 
 const listParameterNames = new Set(["kinds", "contentType", "tags", "authors", "types"]);
-
-const searchParameterNames = ["query", "search", "kinds", "contentType", "tags", "tagMatch", "events", "authors", "types", "past", "from", "to"];
 
 const searchModalOpenParam = "searchOpen";
 
@@ -36,7 +34,7 @@ function searchParamPrefix(presentation: "page" | "modal"): string {
 function searchPageParamKeys(params: URLSearchParams, presentation: "page" | "modal"): string[] {
   const prefix = searchParamPrefix(presentation);
   return [...params.keys()].filter(key => key.startsWith(prefix)
-    && searchParameterNames.includes(key.slice(prefix.length).replace(/\[\d*\]$/, "")));
+    && isSearchPageParameter(key.slice(prefix.length)));
 }
 
 export function hasSearchPageParams(search: string, presentation: "page" | "modal"): boolean {
@@ -54,10 +52,6 @@ export function withSearchModalOpen(search: string, open: boolean): string {
   return params.toString();
 }
 
-export function useIsSearchModalOpen(): boolean {
-  return useSubscribedLocation(({location}) => isSearchModalOpen(location.search));
-}
-
 export function mergeSearchPageParams(search: string, state: SearchPageState, presentation: "page" | "modal" = "page"): string {
   const prefix = searchParamPrefix(presentation);
   const params = new URLSearchParams(search);
@@ -66,6 +60,7 @@ export function mergeSearchPageParams(search: string, state: SearchPageState, pr
     if (!(key in written)) params.delete(key);
   }
   for (const [key, value] of Object.entries(written)) params.set(key, value);
+  if (presentation === "modal") params.set(searchModalOpenParam, "1");
   return params.toString();
 }
 

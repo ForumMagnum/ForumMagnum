@@ -4,6 +4,7 @@
  */
 
 import { existsSync } from "node:fs";
+import { basename } from "node:path";
 
 // @ts-ignore This is a javascript file without a .d.ts
 import { getDatabaseConfig } from "./startup/buildUtil";
@@ -23,6 +24,16 @@ export const initGlobals = (isProd: boolean, globalOverrides?: Record<string, un
     enableVite: false,
     ...globalOverrides,
   });
+}
+
+/**
+ * Next's bundler turns an imported SVG into an object with its URL. Scripts run
+ * in plain Node, which would otherwise try to parse the SVG as Javascript.
+ */
+export const registerSvgImports = () => {
+  require.extensions['.svg'] = (module, filename) => {
+    module.exports = { src: `/${basename(filename)}` };
+  };
 }
 
 const forumTypes = ["lw", "ea", "af"] as const;

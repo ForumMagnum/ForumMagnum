@@ -32,17 +32,17 @@ export interface ContentItemBodyProps {
   description?: string;
 
   /**
-   * Passed through to HoverPreviewLink with link substitution. Only implemented
-   * for hover-previews of tags in particular. (This was a solution to some
-   * index pages in the Library being very slow to load).
-   */
-  noHoverPreviewPrefetch?: boolean;
-
-  /**
    * If passed, all links in the content will have the nofollow attribute added.
    * Use for content that has risk of being spam (eg brand-new users).
    */
   nofollow?: boolean;
+
+  /**
+   * If passed, images aren't loaded until they're near the viewport. Images
+   * that don't have a size will change the layout when they load, so this isn't
+   * suitable for content that people follow links into the middle of.
+   */
+  lazyLoadImages?: boolean;
 
   /**
    * Extra elements to insert into the document (used for side-comment

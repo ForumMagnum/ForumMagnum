@@ -137,7 +137,7 @@ const QuickTakesEntry = ({currentUser, defaultExpanded = false, defaultFocus = f
     });
   }, [currentUser, openDialog, expanded]);
 
-  const handleSuccess = useCallback(async (comment: CommentsList) => {
+  const handleSuccess = useCallback(async (comment: CommentsListWithFeedExcerpt) => {
     await successCallback?.(comment);
     navigate(comment.draft
       ? '/drafts#quick-take-drafts'

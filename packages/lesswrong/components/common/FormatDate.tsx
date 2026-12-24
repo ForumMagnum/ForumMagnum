@@ -1,5 +1,5 @@
 import React from 'react';
-import moment from 'moment-timezone';
+import moment from '@/lib/moment-timezone';
 import { useTimezone } from '../common/withTimezone';
 import { formatRelative } from '../../lib/utils/timeFormat';
 import LWTooltip from "./LWTooltip";

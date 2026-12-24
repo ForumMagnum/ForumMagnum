@@ -1,15 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
-import { useCurrentUserId } from '../common/withUser';
 import FollowUserButton from "../users/FollowUserButton";
 import UserMetaInfo from "../users/UserMetaInfo";
-import UserContentFeed from "../users/UserContentFeed";
 import { Link } from '../../lib/reactRouterWrapper';
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
-import UserActionsButton from "../dropdowns/users/UserActionsButton";
 import FeedContentBody from "./FeedContentBody";
-import { SHOW_ALL_BREAKPOINT_VALUE } from './ultraFeedSettingsTypes';
 
 const styles = defineStyles("UltraFeedUserCard", (theme: ThemeType) => ({
   root: {
@@ -24,31 +20,11 @@ const styles = defineStyles("UltraFeedUserCard", (theme: ThemeType) => ({
     borderRadius: 8,
     ...theme.typography.postStyle,
   },
-  rootInModal: {
-    height: '100%',
-    borderRadius: 0,
-    overflow: 'hidden',
-  },
   rootInHover: {
     width: 400,
     maxHeight: 600,
     overflow: 'hidden',
     boxShadow: theme.palette.boxShadow.lwTagHoverOver,
-  },
-  topSection: {
-    paddingLeft: 20,
-    paddingRight: 20,
-    paddingTop: 16,
-  },
-  scrollableContent: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'auto',
-    scrollbarWidth: 'none', // Firefox
-    '&::-webkit-scrollbar': {
-      display: 'none', // Chrome, Safari, Edge
-    },
   },
   nameRow: {
     display: "flex",
@@ -96,13 +72,6 @@ const styles = defineStyles("UltraFeedUserCard", (theme: ThemeType) => ({
   followButton: {
     flexShrink: 0,
   },
-  buttonsContainer: {
-    display: 'flex',
-    gap: 8,
-    alignItems: 'center',
-    flexShrink: 0,
-    marginLeft: 'auto',
-  },
   metaRow: {
     display: "flex",
     flexDirection: "row",
@@ -118,13 +87,6 @@ const styles = defineStyles("UltraFeedUserCard", (theme: ThemeType) => ({
     marginTop: 12,
     lineHeight: "1.3rem",
   },
-  contentSection: {
-    marginTop: 12,
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: theme.palette.grey[200],
-  },
   hoverCardContent: {
     paddingTop: 16,
     paddingLeft: 20,
@@ -133,93 +95,18 @@ const styles = defineStyles("UltraFeedUserCard", (theme: ThemeType) => ({
   },
 }));
 
-const UltraFeedUserCard = ({ user, inModal = false, onNameVisibilityChange }: {
+const UltraFeedUserCard = ({ user }: {
   user: UsersMinimumInfo;
-  inModal?: boolean;
-  onNameVisibilityChange?: (isHidden: boolean) => void;
 }) => {
   const classes = useStyles(styles);
-  const currentUserId = useCurrentUserId();
-  const nameRef = useRef<HTMLDivElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  
-
-  // Track visibility of the name row when in modal
-  useEffect(() => {
-    if (!inModal || !onNameVisibilityChange || !nameRef.current || !scrollContainerRef.current) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        onNameVisibilityChange(!entry.isIntersecting);
-      },
-      {
-        root: scrollContainerRef.current,
-        threshold: 1.0,
-        rootMargin: '150px 0px 0px 0px' // Delay showing header items until scrolled 150px
-      }
-    );
-
-    observer.observe(nameRef.current);
-
-    return () => observer.disconnect();
-  }, [inModal, onNameVisibilityChange]);
 
   if (!user?._id) {
     return <div className={classes.root}>User not found</div>;
   }
 
-  const { htmlBio, displayName } = user;
+  const { htmlBioExcerpt, displayName } = user;
   const profileUrl = userGetProfileUrl(user);
 
-  if (inModal) {
-    return (
-      <div className={classNames(classes.root, classes.rootInModal)}>
-        <div className={classes.scrollableContent} ref={scrollContainerRef}>
-          <div className={classes.topSection}>
-            <div className={classes.nameRow} ref={nameRef}>
-              <div className={classes.name}>
-                <Link to={profileUrl} className={classes.nameLink}>
-                  {displayName}
-                </Link>
-              </div>
-              <div className={classes.buttonsContainer}>
-                {currentUserId !== user._id && (
-                  <UserActionsButton 
-                    user={user} 
-                    from="ultraFeedModal"
-                    placement="bottom-end"
-                  />
-                )}
-                <div className={classes.followButton}>
-                  <FollowUserButton user={user} styleVariant="ultraFeed" />
-                </div>
-              </div>
-            </div>
-            <div className={classes.metaRow}>
-              <UserMetaInfo user={user} />
-            </div>
-            {htmlBio && (
-              <FeedContentBody
-                html={htmlBio}
-                initialWordCount={SHOW_ALL_BREAKPOINT_VALUE}
-                maxWordCount={SHOW_ALL_BREAKPOINT_VALUE}
-                className={classes.bio}
-              />
-            )}
-          </div>
-          <div className={classes.contentSection}>
-            <UserContentFeed 
-              userId={user._id} 
-              initialLimit={5}
-              scrollContainerRef={scrollContainerRef}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Non-modal layout (for hover card)
   return (
     <div className={classNames(classes.root, classes.rootInHover)}>
       <div className={classes.hoverCardContent}>
@@ -237,9 +124,9 @@ const UltraFeedUserCard = ({ user, inModal = false, onNameVisibilityChange }: {
         <div className={classes.metaRow}>
           <UserMetaInfo user={user} />
         </div>
-        {htmlBio && (
+        {htmlBioExcerpt && (
           <FeedContentBody
-            html={htmlBio}
+            html={htmlBioExcerpt}
             initialWordCount={250}
             maxWordCount={1000}
             continueReadingUrl={profileUrl}

@@ -15,7 +15,6 @@ import { viewTermsToQuery } from "../../utils/viewUtils";
 import { getDenormalizedEditableResolver } from "@/lib/editor/make_editable";
 import { RevisionStorageType } from "../revisions/revisionSchemaTypes";
 import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField, getAllVotes, getCurrentUserVotes } from "@/lib/make_voteable";
-import { customBaseScoreReadAccess } from "./voting";
 import { CommentsViews } from "./views";
 import { getWithLoader } from "../../loaders";
 import { getLlmFamilyBySlug } from "@/lib/languageModels/llmRegistry";
@@ -32,15 +31,6 @@ async function isParentPostShortform(comment: DbComment, context: ResolverContex
   if (!post) return false;
   return !!post.shortform;
 }
-
-async function isParentPostKarmaHidden(comment: DbComment, context: ResolverContext) {
-  if (!comment.postId) return false;
-  const post = await context.Posts.findOne({
-    _id: comment.postId,
-  });
-  if (!post) return false;
-  return !!post.hideCommentKarma;
-};
 
 async function getIsBookmarked(documentId: string, context: ResolverContext): Promise<boolean> {
   const { currentUser, Bookmarks } = context;
@@ -649,30 +639,10 @@ const schema = {
       },
     },
   },
-  // Comments store a duplicate of their post's hideCommentKarma data. The
-  // source of truth remains the hideCommentKarma field of the post. If this
-  // field is true, we do not report the baseScore to non-admins. We update it
-  // if (for some reason) this comment gets transferred to a new post. The
-  // trickier case is updating this on post change. For that we rely on the
-  // UpdateCommentHideKarma callback.
+  /** @deprecated Unused; the column is kept until a follow-up migration drops it. */
   hideKarma: {
     database: {
       type: "BOOL",
-      denormalized: true,
-      canAutoDenormalize: true,
-      needsUpdate: isCommentOnPost,
-      getValue: isParentPostKarmaHidden,
-    },
-    graphql: {
-      outputType: "Boolean",
-      canRead: ["guests"],
-      canUpdate: ["admins"],
-      canCreate: ["members", "admins"],
-      onCreate: getDenormalizedFieldOnCreate<"Comments">({ getValue: isParentPostKarmaHidden, needsUpdate: isCommentOnPost }),
-      onUpdate: getDenormalizedFieldOnUpdate<"Comments">({ getValue: isParentPostKarmaHidden, needsUpdate: isCommentOnPost }),
-      validation: {
-        optional: true,
-      },
     },
   },
   // DEPRECATED field for GreaterWrong backwards compatibility
@@ -1339,37 +1309,12 @@ const schema = {
     },
   },
   voteCount: defaultVoteCountField('Comments'),
-  baseScore: {
-    ...DEFAULT_BASE_SCORE_FIELD,
-    graphql: {
-      ...DEFAULT_BASE_SCORE_FIELD.graphql,
-      outputType: "Float",
-      canRead: [customBaseScoreReadAccess],
-    },
-  },
-  extendedScore: {
-    ...DEFAULT_EXTENDED_SCORE_FIELD,
-    graphql: {
-      ...DEFAULT_EXTENDED_SCORE_FIELD.graphql,
-      canRead: [customBaseScoreReadAccess],
-    },
-  },
+  baseScore: DEFAULT_BASE_SCORE_FIELD,
+  extendedScore: DEFAULT_EXTENDED_SCORE_FIELD,
   score: DEFAULT_SCORE_FIELD,
   inactive: DEFAULT_INACTIVE_FIELD,
-  afBaseScore: {
-    ...DEFAULT_AF_BASE_SCORE_FIELD,
-    graphql: {
-      ...DEFAULT_AF_BASE_SCORE_FIELD.graphql,
-      canRead: [customBaseScoreReadAccess],
-    },
-  },
-  afExtendedScore: {
-    ...DEFAULT_AF_EXTENDED_SCORE_FIELD,
-    graphql: {
-      ...DEFAULT_AF_EXTENDED_SCORE_FIELD.graphql,
-      canRead: [customBaseScoreReadAccess],
-    },
-  },
+  afBaseScore: DEFAULT_AF_BASE_SCORE_FIELD,
+  afExtendedScore: DEFAULT_AF_EXTENDED_SCORE_FIELD,
   afVoteCount: DEFAULT_AF_VOTE_COUNT_FIELD,
   automatedContentEvaluations: {
     graphql: {

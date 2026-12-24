@@ -139,8 +139,6 @@ const useParentCommentLinkAndTooltip = ({ comment }: {
             post: comment.post ?? undefined,
             showCollapseButtons: true,
             hideReply: true,
-            forceSingleLine: false,
-            forceNotSingleLine: true,
           }}
           loadChildren={true}
         />
@@ -217,7 +215,6 @@ const LWPopularComment = ({comment}: {
     <SmallSideVote
       document={comment}
       collectionName="Comments"
-      hideKarma={comment.post?.hideCommentKarma}
     />
   );
 

@@ -14,19 +14,17 @@ const styles = defineStyles('TwoAxisVoteOnComment', (theme: ThemeType) => ({
   },
 }));
 
-const TwoAxisVoteOnComment = ({document, hideKarma=false, collectionName, votingSystem}: CommentVotingComponentProps) => {
+const TwoAxisVoteOnComment = ({document, collectionName, votingSystem}: CommentVotingComponentProps) => {
   const classes = useStyles(styles);
   const voteProps = useVote(document, collectionName, votingSystem);
   return <span className={classes.root}>
     <OverallVoteAxis
       document={document}
-      hideKarma={hideKarma}
       voteProps={voteProps}
       showBox
     />
     <AgreementVoteAxis
       document={document}
-      hideKarma={hideKarma}
       voteProps={voteProps}
     />
   </span>

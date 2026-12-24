@@ -6,6 +6,7 @@ import { userGetDisplayName } from "../users/helpers";
 import { tagGetCommentLink } from '../tags/helpers';
 import { TagCommentType } from './types';
 import { forumSelect } from '../../forumTypeUtils';
+import partition from 'lodash/partition';
 
 // Get a comment author's name
 export async function commentGetAuthorName(comment: DbComment, context: ResolverContext): Promise<string> {
@@ -87,7 +88,7 @@ export const commentGetAbsoluteRSSUrl = function(comment: HasIdType, forumType: 
   return combineUrls(siteUrlSetting.get(forumType), commentGetRSSUrl(comment));
 };
 
-export const commentDefaultToAlignment = (currentUser: UsersCurrent|null, post: PostsMinimumInfo|undefined, forumType: ForumTypeString, comment?: CommentsList): boolean => {
+export const commentDefaultToAlignment = (currentUser: UsersCurrent|null, post: PostsMinimumInfo|undefined, forumType: ForumTypeString, comment?: CommentsListBase): boolean => {
   if (forumType === 'AlignmentForum') { return true }
   if (comment) {
     return !!(userCanDo(currentUser, "comments.alignment.new") && post?.af && comment.af)
@@ -111,6 +112,25 @@ export const commentGetDefaultView = (post: PostsDetails|PostsList|DbPost|null, 
 export const commentGetKarma = (comment: CommentsList|DbComment, forumType: ForumTypeString): number => {
   const baseScore = forumType === 'AlignmentForum' ? comment.afBaseScore : comment.baseScore
   return baseScore || 0
+}
+
+export const commentIsVisiblyFromModerator = ({ moderatorHat, hideModeratorHat }: Pick<CommentsList, "moderatorHat"|"hideModeratorHat">): boolean =>
+  moderatorHat && !hideModeratorHat;
+
+/**
+ * Only moves replies to `parentCommentId` or to comments in the list. Other
+ * comments with a parent are displayed as the start of a thread, eg in a list
+ * of recent comments, so they stay where the list's sorting put them.
+ */
+export function sortModeratorRepliesFirst(comments: CommentsList[], parentCommentId?: string): CommentsList[] {
+  const parentIds = new Set([parentCommentId, ...comments.map(comment => comment._id)]);
+  const [moderatorReplies, otherComments] = partition(comments, comment =>
+    !!comment.parentCommentId
+    && parentIds.has(comment.parentCommentId)
+    && !comment.deleted
+    && commentIsVisiblyFromModerator(comment)
+  );
+  return [...moderatorReplies, ...otherComments];
 }
 
 export const commentAllowTitle = (comment: {tagCommentType?: TagCommentType, parentCommentId?: string | null}): boolean => comment?.tagCommentType === 'SUBFORUM' && !comment?.parentCommentId
@@ -138,6 +158,8 @@ export const commentIsTopLevelQuickTake = (comment: Pick<DbComment, 'shortform' 
 
 export const userCanEditCommentRelevantTags = (user: PermissionableUser|DbUser|null, comment: HasUserIdType) =>
   userOwns(user, comment) || userIsAdminOrMod(user);
+
+export const userCanSeeDeletedCommentContents = (user: PermissionableUser|null) => userIsAdminOrMod(user);
 
 export const commentIncludedInCounts = (comment: Pick<DbComment, '_id' | 'deleted' | 'rejected' | 'debateResponse' | 'authorIsUnreviewed' | 'draft'>) => (
   !comment.deleted &&

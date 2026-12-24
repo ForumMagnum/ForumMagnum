@@ -14,6 +14,8 @@ import { getOriginalContents, getStoredOriginalContentsForRevision } from "./hel
 import { rewritePostLinksForAgentMarkdown } from "@/server/markdownApi/markdownLinks";
 import { truncateMarkdown } from "@/server/markdownApi/markdownTruncation";
 import { getPlaintextMainText } from "./mainTextFilter";
+import truncateText from "lodash/truncate";
+import { feedCommentExcerptWords } from "@/components/ultraFeed/ultraFeedSettingsTypes";
 
 // I _think_ this is a server-side only library, but it doesn't seem to be causing problems living at the top level (yet)
 // TODO: consider moving it to a server-side helper file with a stub, if so
@@ -30,6 +32,11 @@ const htmlToTextPlaintextDescription = compileHtmlToText({
   ]
 });
 
+export function plaintextDescriptionFromHTML(html: string | null): string {
+  if (!html) return "";
+  const truncatedHtml = truncate(html, PLAINTEXT_HTML_TRUNCATION_LENGTH);
+  return htmlToTextPlaintextDescription(truncatedHtml).substring(0, PLAINTEXT_DESCRIPTION_LENGTH);
+}
 
 const schema = {
   _id: DEFAULT_ID_FIELD,
@@ -316,6 +323,15 @@ const schema = {
       resolver: ({ html }) => highlightFromHTML(html),
     },
   },
+  htmlFeedExcerpt: {
+    graphql: {
+      outputType: "String!",
+      canRead: ["guests"],
+      resolver: ({ html, wordCount }) => wordCount >= feedCommentExcerptWords
+        ? truncate(html, feedCommentExcerptWords, "words")
+        : html ?? "",
+    },
+  },
   htmlHighlightStartingAtHash: {
     graphql: {
       outputType: "String!",
@@ -340,20 +356,18 @@ const schema = {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
-      resolver: ({ html }) => {
-        if (!html) return "";
-        const truncatedHtml = truncate(html, PLAINTEXT_HTML_TRUNCATION_LENGTH);
-        return htmlToTextPlaintextDescription(truncatedHtml).substring(0, PLAINTEXT_DESCRIPTION_LENGTH);
-      },
+      resolver: ({ html }) => plaintextDescriptionFromHTML(html),
     },
   },
   plaintextMainText: {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
-      resolver: ({ html }) => {
-        if (!html) return "";
-        return getPlaintextMainText(html);
+      arguments: "maxLength: Int",
+      resolver: ({ html }, { maxLength }) => {
+        if (!html || (maxLength != null && maxLength <= 0)) return "";
+        const text = getPlaintextMainText(html);
+        return maxLength == null ? text : truncateText(text, { length: maxLength, omission: "…" });
       },
     },
   },

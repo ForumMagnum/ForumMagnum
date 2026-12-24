@@ -23,10 +23,8 @@ export const TagBasicInfo = gql(`
     isPlaceholderPage
 
     baseScore
-    extendedScore
     score
     afBaseScore
-    afExtendedScore
     voteCount
     currentUserVote
     currentUserExtendedVote
@@ -36,6 +34,8 @@ export const TagBasicInfo = gql(`
 export const TagDetailsFragment = gql(`
   fragment TagDetailsFragment on Tag {
     ...TagBasicInfo
+    extendedScore
+    afExtendedScore
     subtitle
     oldSlugs
     isRead
@@ -454,5 +454,7 @@ export const TagPageWithArbitalContentAndLensRevisionFragment = gql(`
 export const WithVoteTag = gql(`
   fragment WithVoteTag on Tag {
     ...TagBasicInfo
+    extendedScore
+    afExtendedScore
   }
 `)

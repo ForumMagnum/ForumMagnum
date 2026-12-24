@@ -2,7 +2,7 @@ import {extractVersionsFromSemver} from '../../lib/editor/utils'
 import {htmlToPingbacks} from '../pingbacks'
 import { isEditableField } from './isEditableField'
 import {notifyUsersAboutMentions, PingbackDocumentPartial} from './mentions-notify'
-import {getLatestRev, getNextVersion, isBeingUndrafted, MaybeDrafteable} from './utils'
+import {getLatestRev, getNextVersion, MaybeDrafteable} from './utils'
 import { fetchFragmentSingle } from '../fetchFragment'
 import { convertImagesInObject } from '../scripts/convertImagesToCloudinary'
 import type { AfterCreateCallbackProperties, CreateCallbackProperties, UpdateCallbackProperties } from '../mutationCallbacks'
@@ -210,11 +210,13 @@ async function createUpdateRevision<N extends CollectionNameString>(
     const defaultUpdateType = editableField.updateType ||
       (!oldRevision && 'initial') ||
       'minor';
-    // When a document is undrafted for the first time, we ensure that this constitutes a major update
-    const { major } = extractVersionsFromSemver(oldRevision?.version ?? null);
-    const beingUndrafted = isBeingUndrafted(document as MaybeDrafteable, newDocument as MaybeDrafteable)
-    const updateType = (beingUndrafted && (major < 1)) ? 'major' : defaultUpdateType
     const previousRev = await getLatestRev(newDocument._id, fieldName, context);
+    // 0.x revisions are marked as drafts, which readers can't see. Some old
+    // published posts still have a 0.x version, so this can't only check for
+    // documents that are being undrafted right now.
+    const isPublished = !(newDocument as MaybeDrafteable).draft;
+    const previousVersionIsDraft = !!previousRev && versionIsDraft(previousRev.version, collectionName);
+    const updateType = (isPublished && previousVersionIsDraft) ? 'major' : defaultUpdateType;
     const version = getNextVersion(previousRev, updateType, (newDocument as DbPost).draft)
 
     const newRevisionDoc = await buildAndCreateRevision({

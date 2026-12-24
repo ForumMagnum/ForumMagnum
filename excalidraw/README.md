@@ -32,6 +32,9 @@ Changes to vendored source files are marked with `LessWrong patch` comments
 - `packages/excalidraw/locales/en.json`: the help dialog's "Read our blog"
   link is labelled "Excalidraw blog" instead (`helpDialog.blog`), since in
   our context "our" would read as referring to LessWrong.
+- `packages/excalidraw/package.json`: `nanoid` is bumped from 3.3.3 to 3.3.20 for
+  security fixes. (The copy that `@excalidraw/mermaid-to-excalidraw` pins is
+  bumped too, by `overrides` in our `package.json`.)
 - Test files and test helpers were removed, as were upstream's per-package
   `.eslintrc.json`, `.gitignore` and `.size-limit.json` files.
 - `assets.d.ts` (ours, not vendored) declares the types of the source's font
@@ -57,7 +60,7 @@ produces (both gitignored):
 - `dist/`: an ESM bundle (with lazily-loaded chunks) of the editor, with
   everything but React bundled in; its CSS; type declarations; and
   `readerFontFaces.json`, which lists the fonts used to display diagrams
-  outside the editor (see `packages/lesswrong/lib/lexical/excalidrawFontFaces.ts`).
+  outside the editor (see `packages/lesswrong/components/contents/ExcalidrawFontFaces.tsx`).
 - `../public/excalidraw-assets/fonts/`: the font files, which are served from
   `/excalidraw-assets/fonts/`.
 

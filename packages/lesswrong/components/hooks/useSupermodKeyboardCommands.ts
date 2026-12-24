@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
 import { parseKeystroke, getCode } from '@/lib/vendor/ckeditor5-util/keyboard';
 import type { CommandPaletteItem } from '@/components/common/CommandPalette';
-import { useDialog } from '../common/withDialog';
+import { useIsDialogOpen } from '../common/withDialog';
 import { useCommandPalette } from './useCommandPalette';
 import { isInTextInput } from '@/components/sunshineDashboard/supermod/helpers';
 
@@ -36,7 +36,7 @@ export function useSupermodKeyboardCommands({
   handleWhileInTextInputs = [],
   allowWithSpecialKeys = [],
 }: UseSupermodKeyboardCommandsOptions) {
-  const { isDialogOpen } = useDialog();
+  const isDialogOpen = useIsDialogOpen();
   const openCommandPalette = useCommandPalette({ large: true, hideDisabledCommands: true });
 
   useGlobalKeydown(

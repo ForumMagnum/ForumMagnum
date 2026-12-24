@@ -13,16 +13,7 @@ declare module "markdown-it-sup" {
   export default markdownItSup;
 }
 
-declare module "feedparser-promised" {
-  const feedparserPromised: AnyBecauseTodo
-  export default feedparserPromised;
-}
-
 declare module "html-lexer" {
   const HtmlLexer: AnyBecauseTodo
   export default HtmlLexer
-}
-
-declare module "@extractus/article-extractor" {
-  export const extract: AnyBecauseTodo
 }

@@ -2859,6 +2859,17 @@ CREATE UNIQUE INDEX IF NOT EXISTS "idx_ReviewWinners_curatedOrder_category" ON "
 -- Index "idx_ReviewWinners_reviewYear_reviewRanking"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_ReviewWinners_reviewYear_reviewRanking" ON "ReviewWinners" USING btree ("reviewYear", "reviewRanking");
 
+-- Table "RevisionHtmlHeads"
+CREATE TABLE "RevisionHtmlHeads" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "revisionId" VARCHAR(27) NOT NULL,
+  "html" TEXT NOT NULL
+);
+
+-- Index "idx_RevisionHtmlHeads_revisionId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_RevisionHtmlHeads_revisionId" ON "RevisionHtmlHeads" USING btree ("revisionId");
+
 -- Table "RevisionOriginalContents"
 CREATE TABLE "RevisionOriginalContents" (
   _id VARCHAR(27) PRIMARY KEY,

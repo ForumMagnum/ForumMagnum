@@ -67,7 +67,6 @@ import ComponentPickerPlugin from './plugins/ComponentPickerPlugin';
 import ContextMenuPlugin from './plugins/ContextMenuPlugin';
 import DateTimePlugin from './plugins/DateTimePlugin';
 import DragDropPaste from './plugins/DragDropPastePlugin';
-// import EmojiPickerPlugin from './plugins/EmojiPickerPlugin';
 import { MATH_EQUATION_EDIT_TAG, MathPlugin } from '../editor/lexicalPlugins/math/MathPlugin';
 import ExcalidrawPlugin from './plugins/ExcalidrawPlugin';
 import FigmaPlugin from './plugins/FigmaPlugin';
@@ -883,7 +882,6 @@ export default function Editor({
         {selectionAlwaysOnDisplay && <SelectionAlwaysOnDisplay />}
         <ClearEditorPlugin />
         {!disableComponentPicker && <ComponentPickerPlugin isSuggestionMode={isSuggestionMode} />}
-        {/* <EmojiPickerPlugin /> */}
         <AutoEmbedPlugin />
         <HashtagPlugin />
         {/* <KeywordsPlugin /> */}

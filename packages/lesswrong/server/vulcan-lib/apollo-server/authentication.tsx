@@ -18,6 +18,8 @@ import { createUser } from '@/server/collections/users/mutations';
 import { createDisplayName } from '@/lib/collections/users/newSchema';
 import { comparePasswords, createPasswordHash, validatePassword } from './passwordHelpers';
 import { isDevelopment } from '@/lib/executionEnvironment';
+import { LOGIN_TOKEN_COOKIE } from '@/lib/cookies/cookies';
+import type { ResponseCookie } from 'next/dist/compiled/@edge-runtime/cookies';
 
 const AGENT_TEST_USERNAME = 'agent-test';
 import { backgroundTask } from '@/server/utils/backgroundTask';
@@ -107,20 +109,22 @@ function isValidCharInUsername(ch: string): boolean {
   return !restrictedChars.includes(ch);
 }
 
+export const loginTokenCookieOptions: Omit<ResponseCookie, 'name' | 'value'> = {
+  maxAge: 315360000,
+  path: "/",
+  // Not readable by client-side JS, so an XSS can't exfiltrate it
+  httpOnly: true,
+  // Dev servers are served over plain HTTP
+  secure: !isDevelopment,
+  sameSite: "lax",
+};
+
 export async function createAndSetToken(headers: Headers|undefined, user: DbUser, forumType: ForumTypeString) {
   const { cookies } = await import('next/headers');
 
   const token = randomBytes(32).toString('hex');
   const cookieStore = await cookies();
-  cookieStore.set("loginToken", token, {
-    maxAge: 315360000,
-    path: "/",
-    // Not readable by client-side JS, so an XSS can't exfiltrate it
-    httpOnly: true,
-    // Dev servers are served over plain HTTP
-    secure: !isDevelopment,
-    sameSite: "lax",
-  });
+  cookieStore.set(LOGIN_TOKEN_COOKIE, token, loginTokenCookieOptions);
 
   const hashedToken = hashLoginToken(token)
   await insertHashedLoginToken(user._id, hashedToken)
@@ -321,24 +325,14 @@ function registerLoginEvent(user: DbUser, headers: Headers|undefined, forumType:
 }
 
 const getCaptchaRating = async (token: string, context: ResolverContext): Promise<string|null> => {
-  const { default: request } = await import('request');
+  const secret = reCaptchaSecretSetting.get(context);
+  if (!secret) {
+    return null;
+  }
 
-  // Make an HTTP POST request to get reply text
-  return new Promise((resolve, reject) => {
-    if (reCaptchaSecretSetting.get(context)) {
-      request.post({url: 'https://www.google.com/recaptcha/api/siteverify',
-          form: {
-            secret: reCaptchaSecretSetting.get(context),
-            response: token
-          }
-        },
-        function(err, httpResponse, body) {
-          if (err) reject(err);
-          return resolve(body);
-        }
-      );
-    } else {
-      resolve(null);
-    }
+  const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+    method: 'POST',
+    body: new URLSearchParams({ secret, response: token }),
   });
+  return await response.text();
 }

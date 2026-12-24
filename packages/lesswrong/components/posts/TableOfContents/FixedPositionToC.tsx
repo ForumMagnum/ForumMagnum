@@ -237,14 +237,13 @@ function getNewSearchParams(query: Record<string, string>) {
   return isEmpty(restQuery) ? '' : `?${qs.stringify(restQuery)}`;
 }
 
-const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayOptions, hover, scrollContainerRef}: {
+const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayOptions, hover}: {
   tocSections: ToCSection[],
   title: string|null,
   heading?: React.ReactNode,
   onClickSection?: () => void,
   displayOptions?: ToCDisplayOptions,
   hover?: boolean,
-  scrollContainerRef?: React.RefObject<HTMLDivElement | null>,
 }) => {
   const classes = useStyles(styles);
   const navigate = useNavigate();
@@ -262,7 +261,6 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
   useTocProgressLine({
     progressBarRef,
     rowsRef,
-    scrollContainerRef,
     disabled: disableProgressBar || !hasLoaded,
   });
 
@@ -272,31 +270,6 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
     const anchorElement = document.getElementById(anchor);
     if (!anchorElement) return;
 
-    const container = scrollContainerRef?.current;
-
-    // Prefer scrolling inside the provided scroll container if available
-    if (container) {
-      const containerRect = container.getBoundingClientRect();
-      const anchorRect = anchorElement.getBoundingClientRect();
-      const offsetInsideContainer = anchorRect.top - containerRect.top;
-
-      const targetScrollTop = container.scrollTop + offsetInsideContainer - (container.clientHeight * 0.2);
-
-      container.scrollTo({
-        top: targetScrollTop, // keep heading ~20% from top
-        behavior: 'smooth',
-      });
-
-      navigate({
-        search: getNewSearchParams(query),
-        hash: `#${anchor}`,
-      }, {
-        skipRouter: true,
-      });
-      return;
-    }
-
-    // Fallback to original window-scrolling behaviour
     const anchorY = getAnchorY(anchor);
     if (anchorY !== null) {
       navigate({
@@ -388,12 +361,7 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
                   }, {
                     skipRouter: true,
                   });
-                  const container = scrollContainerRef?.current;
-                  if (container) {
-                    container.scrollTo({ top: 0, behavior: 'smooth' });
-                  } else {
-                    jumpToY(0);
-                  }
+                  jumpToY(0);
                 });
               }
             }}

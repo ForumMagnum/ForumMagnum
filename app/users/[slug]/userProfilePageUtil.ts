@@ -1,4 +1,4 @@
-import moment from "moment";
+import moment from "@/lib/moment-timezone";
 import { truncate } from "@/lib/editor/ellipsize";
 
 // ── Constants ──
@@ -25,7 +25,7 @@ export interface PostWithPreview {
   shortform?: boolean | null;
   baseScore?: number | null;
   postedAt?: string | null;
-  contents?: { plaintextDescription?: string | null } | null;
+  contentsExcerpt?: { plaintextDescription?: string | null } | null;
   socialPreviewData?: { imageUrl?: string | null } | null;
 }
 
@@ -77,8 +77,8 @@ function collapsePreviewParagraphsForList(text: string): string {
   return text.replace(/\n+/g, "   ").replace(/ {4,}/g, "   ").trim();
 }
 
-export function getPostSummary(post: { contents?: { plaintextDescription?: string | null } | null }): string {
-  const fullSummary = cleanPostPreviewText(post?.contents?.plaintextDescription ?? "");
+export function getPostSummary(post: { contentsExcerpt?: { plaintextDescription?: string | null } | null }): string {
+  const fullSummary = cleanPostPreviewText(post?.contentsExcerpt?.plaintextDescription ?? "");
   const singleParagraphSummary = collapsePreviewParagraphsForList(fullSummary);
   return truncatePreviewTextByWords(singleParagraphSummary, POST_SUMMARY_WORD_LIMIT);
 }
@@ -109,9 +109,9 @@ export function getListPostImageUrl(post: PostWithPreview): string | null {
   return imageUrl;
 }
 
-export function formatReadableDate(date: Date | string): string {
-  const m = moment(new Date(date));
-  if (m.year() === moment().year()) {
+export function formatReadableDate(date: Date | string, timezone: string, now: Date): string {
+  const m = moment(new Date(date)).tz(timezone);
+  if (m.year() === moment(now).tz(timezone).year()) {
     return m.format("MMM D");
   }
   return m.format("MMM D, YYYY");

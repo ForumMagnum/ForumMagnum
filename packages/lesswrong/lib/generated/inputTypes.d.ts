@@ -11,6 +11,7 @@ interface Query {
   AirtableLeaderboards: Array<AirtableLeaderboardResult>;
   SuggestedFeedSubscriptionUsers: SuggestedFeedSubscriptionUsersResult | null;
   SuggestedTopActiveUsers: SuggestedTopActiveUsersResult | null;
+  CommentsWithAncestors: Array<Comment>;
   CommentEmbeddingSearch: Array<Comment>;
   CommentEmbeddingSimilaritySearch: Array<Comment>;
   CommentsWithReacts: CommentsWithReactsResult | null;
@@ -58,6 +59,7 @@ interface Query {
   RecentDiscussionFeed: RecentDiscussionFeedQueryResults;
   TagHistoryFeed: TagHistoryFeedQueryResults;
   UserContentFeed: UserContentFeedQueryResults;
+  search: SearchResults;
   researchConversationTranscript: Array<ResearchConversationEvent>;
   researchConversationSidebarStatuses: Array<ResearchConversationSidebarStatus>;
   researchSandboxDirectory: ResearchSandboxDirListing;
@@ -1147,6 +1149,21 @@ interface UserContentFeedEntry {
   wikiEdit: Revision | null;
 }
 
+interface SearchResult {
+  type: SearchResultType;
+  snippet: string | null;
+  post: Post | null;
+  comment: Comment | null;
+  tag: Tag | null;
+  user: User | null;
+  sequence: Sequence | null;
+}
+
+interface SearchResults {
+  results: Array<SearchResult>;
+  totalCount: number;
+}
+
 interface FireResearchConversationInput {
   conversationId: string;
   projectId: string;
@@ -2095,7 +2112,6 @@ interface Comment {
   promotedByUserId: string | null;
   promotedByUser: User | null;
   promotedAt: Date | null;
-  hideKarma: boolean | null;
   wordCount: number | null;
   htmlBody: string | null;
   votingSystem: string;
@@ -2143,7 +2159,7 @@ interface Comment {
   currentUserExtendedVote: any;
   allVotes: Array<Vote> | null;
   voteCount: number;
-  baseScore: number | null;
+  baseScore: number;
   extendedScore: any;
   score: number;
   afBaseScore: number | null;
@@ -4140,6 +4156,7 @@ interface Post {
   legacyData: any;
   contents: Revision | null;
   contents_latest: string | null;
+  contentsExcerpt: RevisionExcerpt | null;
   revisions: Array<Revision> | null;
   version: string | null;
   pingbacks: any;
@@ -4310,6 +4327,7 @@ interface Post {
   globalEvent: boolean;
   mongoLocation: any;
   googleLocation: any;
+  cityName: string | null;
   location: string | null;
   contactInfo: string | null;
   facebookLink: string | null;
@@ -4325,6 +4343,7 @@ interface Post {
   linkSharingKeyUsedBy: Array<string> | null;
   commentSortOrder: string | null;
   hideAuthor: boolean;
+  pageContent: PostPageContent | null;
   tableOfContents: any;
   tableOfContentsRevision: any;
   sideComments: any;
@@ -4333,7 +4352,6 @@ interface Post {
   disableSidenotes: boolean;
   moderationStyle: string | null;
   ignoreRateLimits: boolean | null;
-  hideCommentKarma: boolean;
   commentCount: number;
   topLevelCommentCount: number;
   recentComments: Array<Comment> | null;
@@ -4376,6 +4394,13 @@ interface Post {
   afExtendedScore: any;
   afVoteCount: number | null;
   frontpageClassification: FrontpageClassification | null;
+}
+
+interface PostPageContent {
+  html: string;
+  sections: any;
+  commentsByBlock: any;
+  highKarmaCommentsByBlock: any;
 }
 
 interface FrontpageClassification {
@@ -4469,7 +4494,6 @@ interface PostsMagicInput {
   meta?: boolean | null;
   forum?: boolean | null;
   limit?: number | null;
-  algoActivityFactor?: number | null;
 }
 
 interface PostsTopInput {
@@ -6486,6 +6510,7 @@ interface Revision {
   ckEditorMarkup: string | null;
   wordCount: number;
   htmlHighlight: string;
+  htmlFeedExcerpt: string;
   htmlHighlightStartingAtHash: string;
   plaintextDescription: string;
   plaintextMainText: string;
@@ -6506,6 +6531,16 @@ interface Revision {
   afBaseScore: number | null;
   afExtendedScore: any;
   afVoteCount: number | null;
+}
+
+interface RevisionExcerpt {
+  _id: string;
+  version: string;
+  editedAt: Date;
+  wordCount: number;
+  htmlHighlight: string;
+  htmlExcerpt: string;
+  plaintextDescription: string;
 }
 
 interface SingleRevisionInput {
@@ -7439,7 +7474,6 @@ interface User {
   sortDraftsBy: string | null;
   reactPaletteStyle: ReactPaletteStyle | null;
   noKibitz: boolean | null;
-  showHideKarmaOption: boolean | null;
   showPostAuthorCard: boolean | null;
   narrationVoiceId: string | null;
   narrationNamePronunciation: string | null;
@@ -7964,7 +7998,6 @@ interface CreateCommentDataInput {
   nominatedForReview?: string | null;
   reviewingForReview?: string | null;
   promotedByUserId?: string | null;
-  hideKarma?: boolean | null;
   legacy?: boolean | null;
   legacyId?: string | null;
   legacyPoll?: boolean | null;
@@ -8013,7 +8046,6 @@ interface UpdateCommentDataInput {
   reviewingForReview?: string | null;
   promoted?: boolean | null;
   promotedByUserId?: string | null;
-  hideKarma?: boolean | null;
   legacy?: boolean | null;
   legacyId?: string | null;
   legacyPoll?: boolean | null;
@@ -8541,7 +8573,6 @@ interface CreatePostDataInput {
   disableSidenotes?: boolean | null;
   moderationStyle?: string | null;
   ignoreRateLimits?: boolean | null;
-  hideCommentKarma?: boolean | null;
   collabEditorDialogue?: boolean | null;
   rejected?: boolean | null;
   rejectedReason?: string | null;
@@ -8656,7 +8687,6 @@ interface UpdatePostDataInput {
   disableSidenotes?: boolean | null;
   moderationStyle?: string | null;
   ignoreRateLimits?: boolean | null;
-  hideCommentKarma?: boolean | null;
   collabEditorDialogue?: boolean | null;
   rejected?: boolean | null;
   rejectedReason?: string | null;
@@ -9314,7 +9344,6 @@ interface CreateUserDataInput {
   legacy?: boolean | null;
   commentSorting?: string | null;
   noKibitz?: boolean | null;
-  showHideKarmaOption?: boolean | null;
   showPostAuthorCard?: boolean | null;
   hideIntercom?: boolean | null;
   hailboxOptIn?: boolean | null;
@@ -9479,7 +9508,6 @@ interface UpdateUserDataInput {
   sortDraftsBy?: string | null;
   reactPaletteStyle?: ReactPaletteStyle | null;
   noKibitz?: boolean | null;
-  showHideKarmaOption?: boolean | null;
   showPostAuthorCard?: boolean | null;
   narrationVoiceId?: string | null;
   narrationNamePronunciation?: string | null;
@@ -9779,6 +9807,8 @@ interface GraphQLTypeMap {
   TagHistoryFeedEntry: TagHistoryFeedEntry;
   UserContentFeedQueryResults: UserContentFeedQueryResults;
   UserContentFeedEntry: UserContentFeedEntry;
+  SearchResult: SearchResult;
+  SearchResults: SearchResults;
   FireResearchConversationInput: FireResearchConversationInput;
   ResearchConversationOutput: ResearchConversationOutput;
   DevPreviewUrlOutput: DevPreviewUrlOutput;
@@ -10179,6 +10209,7 @@ interface GraphQLTypeMap {
   MultiPostRelationInput: MultiPostRelationInput;
   MultiPostRelationOutput: MultiPostRelationOutput;
   Post: Post;
+  PostPageContent: PostPageContent;
   FrontpageClassification: FrontpageClassification;
   SinglePostInput: SinglePostInput;
   SinglePostOutput: SinglePostOutput;
@@ -10326,6 +10357,7 @@ interface GraphQLTypeMap {
   MultiReviewWinnerOutput: MultiReviewWinnerOutput;
   RevisionOriginalContent: RevisionOriginalContent;
   Revision: Revision;
+  RevisionExcerpt: RevisionExcerpt;
   SingleRevisionInput: SingleRevisionInput;
   SingleRevisionOutput: SingleRevisionOutput;
   RevisionsRevisionsByUserInput: RevisionsRevisionsByUserInput;
@@ -10751,6 +10783,7 @@ interface CreateInputsByCollectionName {
   ReviewVotes: never;
   ReviewWinnerArts: never;
   ReviewWinners: never;
+  RevisionHtmlHeads: never;
   RevisionOriginalContents: never;
   Revisions: never;
   SandboxBaselineSnapshots: never;
@@ -10866,6 +10899,7 @@ interface UpdateInputsByCollectionName {
   ReviewVotes: never;
   ReviewWinnerArts: never;
   ReviewWinners: never;
+  RevisionHtmlHeads: never;
   RevisionOriginalContents: never;
   SandboxBaselineSnapshots: never;
   Sessions: never;

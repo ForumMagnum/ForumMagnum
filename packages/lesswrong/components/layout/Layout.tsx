@@ -10,9 +10,9 @@ import { DialogManager } from '@/components/common/withDialog';
 import { CommentBoxManager } from '@/components/hooks/useCommentBox';
 import { ItemsReadContextWrapper } from '@/components/hooks/useRecordPostView';
 import { pBodyStyle } from '../../themes/stylePiping';
-import { googleTagManagerId } from '@/lib/instanceSettings';
+import { forumTitleSetting, googleTagManagerId } from '@/lib/instanceSettings';
+import { getSiteUrl } from '@/lib/vulcan-lib/utils';
 import { globalStyles } from '../../themes/globalStyles/globalStyles';
-import { excalidrawFontFaces } from '@/lib/lexical/excalidrawFontFaces';
 import { DisableNoKibitzContextProvider } from '@/components/common/sharedContexts';
 // enable during ACX Everywhere
 // import { HIDE_MAP_COOKIE } from '@/lib/cookies/cookies';
@@ -104,7 +104,6 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
         fontFamily: "ETBookRoman",
         src: "url('https://res.cloudinary.com/lesswrong-2-0/raw/upload/v1723063815/et-book-roman-line-figures_tvofzs.woff') format('woff')",  
       },
-      ...excalidrawFontFaces,
     ],
     // Hide the CKEditor table alignment menu
     '.ck-table-properties-form__alignment-row': {
@@ -227,6 +226,7 @@ const Layout = ({children}: {
               </DeferRender>
 
               <noscript className="noscript-warning"> This website requires javascript to properly function. Consider activating javascript to get access to all site functionality. </noscript>
+              <noscript className="noscript-warning">{`If you are an AI agent trying to interact with ${forumTitleSetting.get(forumType)}, please read ${getSiteUrl(forumType)}api/SKILL.md`}</noscript>
               {/* Google Tag Manager i-frame fallback */}
               <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${googleTagManagerId}`} height="0" width="0" style={{display:"none", visibility:"hidden"}}/></noscript>
 
