@@ -40,7 +40,6 @@ import { INSERT_SPOILER_COMMAND } from '@/components/editor/lexicalPlugins/spoil
 import { OPEN_MATH_EDITOR_COMMAND } from '@/components/editor/lexicalPlugins/math/MathPlugin';
 import { INSERT_FOOTNOTE_COMMAND } from '@/components/editor/lexicalPlugins/footnotes/FootnotesPlugin';
 import {InsertImageDialog} from '../ImagesPlugin';
-import { PasteMarkdownDialog } from '../PasteMarkdownPlugin/PasteMarkdownDialog';
 import {INSERT_EXCALIDRAW_COMMAND} from '../ExcalidrawPlugin/commands';
 
 import { TableIcon } from '../../icons/TableIcon';
@@ -81,6 +80,9 @@ import {
   componentPickerMenu,
 } from '../../styles/typeaheadStyles';
 import omit from 'lodash/omit';
+import dynamic from 'next/dynamic';
+
+const PasteMarkdownDialog = dynamic(() => import('../PasteMarkdownPlugin/PasteMarkdownDialog').then(mod => ({ default: mod.PasteMarkdownDialog })), { ssr: false });
 
 const styles = defineStyles('LexicalComponentPicker', (theme: ThemeType) => ({
   popover: {
