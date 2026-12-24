@@ -183,7 +183,7 @@ export async function createPost({ data }: { data: CreatePostDataInput & { _id?:
 
   // former newAsync callbacks
   await sendUsersSharedOnPostNotifications(documentWithId, context);
-  scheduleContentEmbeddingUpdate("Posts", [documentWithId]);
+  if (!documentWithId.draft) scheduleContentEmbeddingUpdate("Posts", documentWithId._id);
   if (hasEmbeddingsForRecommendations()) {
     await updatePostEmbeddingsOnChange(documentWithId, context);
 
@@ -291,7 +291,7 @@ async function updatePostWithCrosspostWarning({ selector, data }: UpdatePostArgs
   await notifyUsersAddedAsCoauthors(updateCallbackProperties);
   await updatePostEmbeddingsOnChange(updatedDocument, context, updateCallbackProperties.oldDocument);
   await updatedPostMaybeTriggerReview(updateCallbackProperties);
-  scheduleContentEmbeddingUpdate("Posts", [updatedDocument]);
+  if (!updatedDocument.draft) scheduleContentEmbeddingUpdate("Posts", updatedDocument._id);
   await maybeSendRejectionPM(updateCallbackProperties);
   await updateUserNotesOnPostDraft(updateCallbackProperties);
   await updateUserNotesOnPostRejection(updateCallbackProperties);

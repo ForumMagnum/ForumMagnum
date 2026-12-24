@@ -327,8 +327,7 @@ interface DbContentEmbeddingDocument extends DbObject {
   documentId: string
   inputHash: string
   model: string
-  revisionId: string
-  title: string | null
+  version: string
 }
 
 type ConversationsCollection = PgCollection<"Conversations">;

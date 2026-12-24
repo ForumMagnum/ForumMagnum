@@ -1,4 +1,4 @@
-import { updateMissingPostContentEmbeddings } from "@/server/contentEmbeddings";
+import { updateMissingContentEmbeddings } from "@/server/contentEmbeddings";
 import { checkCronRequestAuthorization } from "@/server/utils/cronAuth";
 import type { NextRequest } from "next/server";
 
@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
     return authError;
   }
 
-  await updateMissingPostContentEmbeddings();
+  await updateMissingContentEmbeddings();
 
   return new Response("OK", { status: 200 });
 }

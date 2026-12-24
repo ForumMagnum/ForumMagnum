@@ -645,9 +645,8 @@ CREATE TABLE "ContentEmbeddingDocuments" (
   "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
   "collectionName" TEXT NOT NULL,
   "documentId" VARCHAR(27) NOT NULL,
-  "title" TEXT,
   "inputHash" TEXT NOT NULL,
-  "revisionId" VARCHAR(27) NOT NULL,
+  "version" TEXT NOT NULL,
   "model" TEXT NOT NULL
 );
 
