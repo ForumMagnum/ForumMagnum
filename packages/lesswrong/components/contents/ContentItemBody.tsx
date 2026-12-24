@@ -5,6 +5,7 @@ import { type ChildNode as DomHandlerChildNode, Element as DomHandlerElement, Te
 import pick from 'lodash/pick';
 import { MaybeScrollableBlock } from './HorizScrollBlock';
 import HoverPreviewLink from '../linkPreview/HoverPreviewLink';
+import { getCompressedImageUrl } from '../common/cloudinaryHelpers';
 import uniq from 'lodash/uniq';
 import { ConditionalVisibilitySettings } from '../editor/conditionalVisibilityBlock/conditionalVisibility';
 import ConditionalVisibilityBlockDisplay from '../editor/conditionalVisibilityBlock/ConditionalVisibilityBlockDisplay';
@@ -487,6 +488,9 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
       const attribs = translateAttribs(parsedHtml.attribs);
       if (TagName === 'a' && passedThroughProps.nofollow) {
         attribs.rel = addNofollowToRel(attribs.rel);
+      }
+      if (TagName === 'img' && attribs.src) {
+        attribs.src = getCompressedImageUrl(attribs.src);
       }
       const id = attribs.id;
       const classNames = parsedHtml.attribs.class?.split(' ') ?? [];

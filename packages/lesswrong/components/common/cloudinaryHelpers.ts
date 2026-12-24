@@ -38,3 +38,16 @@ export const getCloudinaryThumbnail = (url: string, width = 300): string => {
   // Combine with width transformation
   return `${parts[0]}/upload/w_${width}/${parts[1]}`;
 }
+
+const originalUploadPattern = new RegExp(`^(https://res\\.cloudinary\\.com/${cloudinaryCloudName}/image/upload/)(v\\d+/.+)$`);
+
+/**
+ * Images uploaded in the editor are linked to by the URL of the original file,
+ * which for a screenshot is a large PNG. This returns the URL of a compressed
+ * version of the same size, in the best format that the browser supports. SVGs
+ * are left alone, because f_auto converts them to bitmaps.
+ */
+export function getCompressedImageUrl(url: string): string {
+  if (/\.svg([?#]|$)/i.test(url)) return url;
+  return url.replace(originalUploadPattern, '$1f_auto,q_auto/$2');
+}
