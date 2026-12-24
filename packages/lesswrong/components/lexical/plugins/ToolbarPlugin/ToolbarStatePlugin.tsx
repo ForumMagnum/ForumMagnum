@@ -39,7 +39,7 @@ import {
   $isCodeNode,
   normalizeCodeLanguage as normalizeCodeLanguagePrism,
 } from '@lexical/code';
-import { useSettings } from '../../context/SettingsContext';
+import { DEFAULT_SETTINGS } from '../../appSettings';
 import {
   blockTypeToBlockName,
   useToolbarState,
@@ -71,9 +71,7 @@ export default function ToolbarStatePlugin({
   setActiveEditor: Dispatch<LexicalEditor>;
 }): null {
   const { updateToolbarState } = useToolbarState();
-  const {
-    settings: { isCodeHighlighted },
-  } = useSettings();
+  const { isCodeHighlighted } = DEFAULT_SETTINGS;
 
   const $handleHeadingNode = useCallback(
     (selectedElement: LexicalNode) => {

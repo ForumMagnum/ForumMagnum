@@ -12,7 +12,6 @@ import { COLLAPSIBLE_MARKER_GUTTER } from '@/themes/stylePiping';
 import classNames from 'classnames';
 
 import {AutoFocusPlugin} from '@lexical/react/LexicalAutoFocusPlugin';
-import {CharacterLimitPlugin} from '@lexical/react/LexicalCharacterLimitPlugin';
 import {CheckListPlugin} from '@lexical/react/LexicalCheckListPlugin';
 import {ClearEditorPlugin} from '@lexical/react/LexicalClearEditorPlugin';
 import {ClickableLinkPlugin} from '@lexical/react/LexicalClickableLinkPlugin';
@@ -49,7 +48,7 @@ import {
   type CollaborationConfig,
   type CollaboratorIdentity,
 } from './collaboration';
-import {useSettings} from './context/SettingsContext';
+import {DEFAULT_SETTINGS} from './appSettings';
 import {useSharedHistoryContext} from './context/SharedHistoryContext';
 // import ActionsPlugin from './plugins/ActionsPlugin';
 import AutoEmbedPlugin from './plugins/AutoEmbedPlugin';
@@ -64,7 +63,6 @@ import ResearchCommentsMargin from '@/components/research/lexical/ResearchCommen
 import { CommentStoreProvider } from './commenting/CommentStoreContext';
 import { MarkNodesProvider } from '@/components/editor/lexicalPlugins/suggestions/MarkNodesContext';
 import ComponentPickerPlugin from './plugins/ComponentPickerPlugin';
-import ContextMenuPlugin from './plugins/ContextMenuPlugin';
 import DateTimePlugin from './plugins/DateTimePlugin';
 import DragDropPaste from './plugins/DragDropPastePlugin';
 import { MATH_EQUATION_EDIT_TAG, MathPlugin } from '../editor/lexicalPlugins/math/MathPlugin';
@@ -77,7 +75,6 @@ import ImagesPlugin from './plugins/ImagesPlugin';
 import {LayoutPlugin} from './plugins/LayoutPlugin/LayoutPlugin';
 import LinkPlugin from './plugins/LinkPlugin';
 import MarkdownShortcutPlugin from './plugins/MarkdownShortcutPlugin';
-import {MaxLengthPlugin} from './plugins/MaxLengthPlugin';
 import MentionsPlugin from './plugins/MentionsPlugin';
 import PageBreakPlugin from './plugins/PageBreakPlugin';
 import PollPlugin from './plugins/PollPlugin';
@@ -90,7 +87,6 @@ import TabFocusPlugin from './plugins/TabFocusPlugin';
 // import TableCellActionMenuPlugin from './plugins/TableActionMenuPlugin';
 import TableCellResizer from './plugins/TableCellResizer';
 import TableHoverActionsV2Plugin from './plugins/TableHoverActionsV2Plugin';
-import TableOfContentsPlugin from './plugins/TableOfContentsPlugin';
 import TableScrollShadowPlugin from './plugins/TableScrollShadowPlugin';
 import ToolbarStatePlugin from './plugins/ToolbarPlugin/ToolbarStatePlugin';
 // import TreeViewPlugin from './plugins/TreeViewPlugin';
@@ -712,32 +708,18 @@ export default function Editor({
   }, [collaborationConfig, handleCollaborationSync, setIsWsConnected]);
 
   const {
-    settings: {
-      isCodeHighlighted,
-      isCodeShiki,
-      isCollab: isCollabSetting,
-      useCollabV2,
-      isMaxLength,
-      isCharLimit,
-      hasLinkAttributes,
-      hasNestedTables,
-      isCharLimitUtf8,
-      isRichText,
-      showTreeView,
-      showTableOfContents,
-      shouldUseLexicalContextMenu,
-      shouldPreserveNewLinesInMarkdown,
-      tableCellMerge,
-      tableCellBackgroundColor,
-      tableHorizontalScroll,
-      shouldAllowHighlightingWithBrackets,
-      selectionAlwaysOnDisplay,
-      listStrictIndent,
-    },
-  } = useSettings();
+    useCollabV2,
+    hasLinkAttributes,
+    hasNestedTables,
+    isRichText,
+    tableCellMerge,
+    tableCellBackgroundColor,
+    tableHorizontalScroll,
+    selectionAlwaysOnDisplay,
+    listStrictIndent,
+  } = DEFAULT_SETTINGS;
 
-  // Enable collaboration if config is provided OR if the setting is enabled
-  const isCollab = isCollabSetting || !!collaborationConfig;
+  const isCollab = !!collaborationConfig;
   const isCommentEditor = commentEditor;
   const { isPostEditor, collectionName: editorCollectionName, supportsCollabComments } = useLexicalEditorContext();
   const isResearchEditor = editorCollectionName === 'ResearchDocuments';
@@ -879,7 +861,6 @@ export default function Editor({
           // showTreeView && classes.treeView,
           !isRichText && classes.plainText
         )}>
-        {isMaxLength && <MaxLengthPlugin maxLength={30} />}
         <DragDropPaste />
         {!isCommentEditor && <AutoFocusPlugin />}
         <CodeBlockPlugin editor={editor} />
@@ -1070,14 +1051,6 @@ export default function Editor({
             <HistoryPlugin externalHistoryState={historyState} />
           </>
         )}
-        {(isCharLimit || isCharLimitUtf8) && (
-          <CharacterLimitPlugin
-            charset={isCharLimit ? 'UTF-16' : 'UTF-8'}
-            maxLength={5}
-          />
-        )}
-        <div>{showTableOfContents && <TableOfContentsPlugin />}</div>
-        {shouldUseLexicalContextMenu && <ContextMenuPlugin isSuggestionMode={isSuggestionMode} />}
         {/* {shouldAllowHighlightingWithBrackets && <SpecialTextPlugin />} */}
         {/* <ActionsPlugin
           shouldPreserveNewLinesInMarkdown={shouldPreserveNewLinesInMarkdown}
