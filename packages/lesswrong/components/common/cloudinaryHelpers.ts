@@ -44,10 +44,12 @@ const originalUploadPattern = new RegExp(`^(https://res\\.cloudinary\\.com/${clo
 /**
  * Images uploaded in the editor are linked to by the URL of the original file,
  * which for a screenshot is a large PNG. This returns the URL of a compressed
- * version of the same size, in the best format that the browser supports. SVGs
- * are left alone, because f_auto converts them to bitmaps.
+ * version, in the best format that the browser supports. It has the same size,
+ * except that it's scaled down if it's larger than 4096x16000: Cloudinary returns
+ * an error instead of converting an image with too many pixels, and WebP can't be
+ * taller than 16383. SVGs are left alone, because f_auto converts them to bitmaps.
  */
 export function getCompressedImageUrl(url: string): string {
   if (/\.svg([?#]|$)/i.test(url)) return url;
-  return url.replace(originalUploadPattern, '$1f_auto,q_auto/$2');
+  return url.replace(originalUploadPattern, '$1c_limit,f_auto,h_16000,q_auto,w_4096/$2');
 }
