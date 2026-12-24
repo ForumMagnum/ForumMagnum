@@ -1,10 +1,12 @@
 import React from 'react';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import UsersSearchAutoComplete from './UsersSearchAutoComplete';
 import ErrorBoundary from '../common/ErrorBoundary';
 import { maxSearchFilterIds } from '@/lib/search/searchFilters';
 import { SearchAuthorPill, SearchFilterPills, searchPickerFieldStyles } from './SearchFilterPills';
+import dynamic from 'next/dynamic';
+
+const UsersSearchAutoComplete = dynamic(() => import('./UsersSearchAutoComplete'), { ssr: false });
 
 const styles = defineStyles("SearchAuthorsBar", (theme: ThemeType) => ({
   root: {display: "flex", flexDirection: "column", gap: 6, minWidth: 0},
