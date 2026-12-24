@@ -9,7 +9,6 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { maybeDate } from '@/lib/utils/dateUtils';
 import { userHasLlmChat } from '@/lib/betas';
-import { getMarkdownItNoMathjax } from '@/lib/utils/markdownItPlugins';
 import type { ClientMessage, PromptContextOptions, RagModeType } from './schema';
 import isEqual from 'lodash/isEqual';
 
@@ -98,7 +97,8 @@ export type LlmStreamMessage = LlmCreateConversationMessage | LlmStreamContentMe
 export type NewLlmMessage = Pick<LlmMessagesFragment, 'userId' | 'content'> & {
   role: LlmMessagesFragment['role'] | 'error';
   conversationId?: string;
-  buffer?: string;
+  /** While a message is being streamed, its content is markdown instead of HTML */
+  isStreaming?: boolean;
 };
 
 type PreSaveLlmMessage = Omit<NewLlmMessage, 'role'>;
@@ -274,25 +274,19 @@ const LlmChatWrapperInner = ({children}: {
       const lastMessageInConversation = updatedMessages.slice(-1)[0];
       const lastClientMessageIsAssistant = lastMessageInConversation?.role === 'assistant';
 
-      // We need to buffer the unparsed chunks, since every time we parse the in-progress message we get html which can't be appended-to in a sane way
-      // Then, each time we get a new chunk, we parse the full buffer
+      // This is the unparsed markdown, since parsing the in-progress message gives html which can't be appended-to in a sane way
+      // `LLMChatMessage` parses all of it each time we get a new chunk
       // `handleLlmStreamContent` gets the final message when the whole thing is done, which might differ slightly since we also do some server-side LaTeX handling that we can't do on the client
-      let newBuffer;
-      if (lastClientMessageIsAssistant && 'buffer' in lastMessageInConversation) {
-        newBuffer = (lastMessageInConversation.buffer ?? '') + chunk;
-      } else {
-        newBuffer = chunk;
-      }
+      const isContinuation = lastClientMessageIsAssistant && 'isStreaming' in lastMessageInConversation && lastMessageInConversation.isStreaming;
+      const previousContent = isContinuation ? lastMessageInConversation.content ?? '' : '';
 
-      const parsedContent = getMarkdownItNoMathjax().render(newBuffer, { docId: randomId() });
-  
       const newMessage: NewLlmMessage = { 
         conversationId,
         userId: currentUser._id,
         // TODO: pass back role through stream?
         role: "assistant", 
-        content: parsedContent,
-        buffer: newBuffer,
+        content: previousContent + chunk,
+        isStreaming: true,
       };
       
       // If the last message is an assistant message, then we're appending to it

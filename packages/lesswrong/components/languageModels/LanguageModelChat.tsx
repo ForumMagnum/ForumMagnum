@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import classNames from 'classnames';
 import DeferRender from '../common/DeferRender';
 import { useMessages } from '../common/withMessages';
 import { useLocation } from "../../lib/routeUtil";
 import { NewLlmMessage, useLlmChat } from './LlmChatWrapper';
+import { getMarkdownItNoMathjax } from '@/lib/utils/markdownItPlugins';
+import { randomId } from '@/lib/random';
 import type { Editor } from 'ckeditor5';
 import CKEditor from '@/lib/vendor/ckeditor5-react/ckeditor';
 import { getCkCommentEditor } from '@/lib/wrapCkEditor';
@@ -240,11 +242,19 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
   },
 }));
 
+function getMessageHtml(message: LlmMessagesFragment | NewLlmMessage): string {
+  const content = message.content ?? "";
+  return 'isStreaming' in message && message.isStreaming
+    ? getMarkdownItNoMathjax().render(content, { docId: randomId() })
+    : content;
+}
+
 export const LLMChatMessage = ({message}: {
   message: LlmMessagesFragment | NewLlmMessage,
 }) => {
   const classes = useStyles(styles);
-  const { role, content } = message;
+  const { role } = message;
+  const html = useMemo(() => getMessageHtml(message), [message]);
 
   return <ContentStyles contentType="llmChat" className={classes.chatMessageContent}>
     <ContentItemBody
@@ -252,7 +262,7 @@ export const LLMChatMessage = ({message}: {
         [classes.userMessage]: role === 'user',
         [classes.errorMessage]: role === 'error'
       })}
-      dangerouslySetInnerHTML={{__html: content ?? ""}}
+      dangerouslySetInnerHTML={{__html: html}}
     />
   </ContentStyles>
 }
