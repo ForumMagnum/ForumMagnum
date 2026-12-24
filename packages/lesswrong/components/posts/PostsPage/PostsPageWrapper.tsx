@@ -8,22 +8,13 @@ import Error404 from "../../common/Error404";
 import Loading from "../../vulcan-core/Loading";
 import { StatusCodeSetter } from '@/components/next/StatusCodeSetter';
 import { usePostPreload } from './usePostPreload';
+import { PostsWithNavigationQuery } from '../queries';
 
 const PostsWithNavigationAndRevisionQuery = gql(`
   query PostsPageWrapper1($documentId: String, $sequenceId: String, $version: String) {
     post(input: { selector: { documentId: $documentId } }, allowNull: true) {
       result {
         ...PostsWithNavigationAndRevision
-      }
-    }
-  }
-`);
-
-const PostsWithNavigationQuery = gql(`
-  query PostsPageWrapper($documentId: String, $sequenceId: String) {
-    post(input: { selector: { documentId: $documentId } }, allowNull: true) {
-      result {
-        ...PostsWithNavigation
       }
     }
   }

@@ -18243,25 +18243,6 @@ type createPostNewDialogueDialogMutationVariables = Exact<{
 
 type createPostNewDialogueDialogMutation = createPostNewDialogueDialogMutation_Mutation;
 
-type multiPostPingbacksListQueryQuery_posts_MultiPostOutput_results_Post = (
-  { __typename?: 'Post' }
-  & PostsList
-);
-
-type multiPostPingbacksListQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostPingbacksListQueryQuery_posts_MultiPostOutput_results_Post> };
-
-type multiPostPingbacksListQueryQuery_Query = { __typename?: 'Query', posts: multiPostPingbacksListQueryQuery_posts_MultiPostOutput | null };
-
-
-type multiPostPingbacksListQueryQueryVariables = Exact<{
-  selector: InputMaybe<PostSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiPostPingbacksListQueryQuery = multiPostPingbacksListQueryQuery_Query;
-
 type updatePostPostFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEditMutationFragment
@@ -18750,25 +18731,6 @@ type upscaleReviewWinnerArtPostWithArtGridMutationVariables = Exact<{
 
 type upscaleReviewWinnerArtPostWithArtGridMutation = upscaleReviewWinnerArtPostWithArtGridMutation_Mutation;
 
-type multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment' }
-  & CommentWithRepliesFragment
-);
-
-type multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput_results_Comment> };
-
-type multiCommentReviewPillContainerQueryQuery_Query = { __typename?: 'Query', comments: multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput | null };
-
-
-type multiCommentReviewPillContainerQueryQueryVariables = Exact<{
-  selector: InputMaybe<CommentSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiCommentReviewPillContainerQueryQuery = multiCommentReviewPillContainerQueryQuery_Query;
-
 type flipSplashArtImageMutation_Mutation = { __typename?: 'Mutation', flipSplashArtImage: boolean | null };
 
 
@@ -18816,24 +18778,6 @@ type PostsPageWrapper1QueryVariables = Exact<{
 
 
 type PostsPageWrapper1Query = PostsPageWrapper1Query_Query;
-
-type PostsPageWrapperQuery_post_SinglePostOutput_result_Post = (
-  { __typename?: 'Post' }
-  & PostsWithNavigation
-);
-
-type PostsPageWrapperQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostsPageWrapperQuery_post_SinglePostOutput_result_Post | null };
-
-type PostsPageWrapperQuery_Query = { __typename?: 'Query', post: PostsPageWrapperQuery_post_SinglePostOutput | null };
-
-
-type PostsPageWrapperQueryVariables = Exact<{
-  documentId: InputMaybe<Scalars['String']['input']>;
-  sequenceId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type PostsPageWrapperQuery = PostsPageWrapperQuery_Query;
 
 type PostsRevisionsListQuery_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
@@ -19082,6 +19026,62 @@ type postCommentsThreadQueryQueryVariables = Exact<{
 
 
 type postCommentsThreadQueryQuery = postCommentsThreadQueryQuery_Query;
+
+type PostsPageWrapperQuery_post_SinglePostOutput_result_Post = (
+  { __typename?: 'Post' }
+  & PostsWithNavigation
+);
+
+type PostsPageWrapperQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostsPageWrapperQuery_post_SinglePostOutput_result_Post | null };
+
+type PostsPageWrapperQuery_Query = { __typename?: 'Query', post: PostsPageWrapperQuery_post_SinglePostOutput | null };
+
+
+type PostsPageWrapperQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+  sequenceId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type PostsPageWrapperQuery = PostsPageWrapperQuery_Query;
+
+type multiPostPingbacksListQueryQuery_posts_MultiPostOutput_results_Post = (
+  { __typename?: 'Post' }
+  & PostsList
+);
+
+type multiPostPingbacksListQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostPingbacksListQueryQuery_posts_MultiPostOutput_results_Post> };
+
+type multiPostPingbacksListQueryQuery_Query = { __typename?: 'Query', posts: multiPostPingbacksListQueryQuery_posts_MultiPostOutput | null };
+
+
+type multiPostPingbacksListQueryQueryVariables = Exact<{
+  selector: InputMaybe<PostSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type multiPostPingbacksListQueryQuery = multiPostPingbacksListQueryQuery_Query;
+
+type multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & CommentWithRepliesFragment
+);
+
+type multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput_results_Comment> };
+
+type multiCommentReviewPillContainerQueryQuery_Query = { __typename?: 'Query', comments: multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput | null };
+
+
+type multiCommentReviewPillContainerQueryQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type multiCommentReviewPillContainerQueryQuery = multiCommentReviewPillContainerQueryQuery_Query;
 
 type multiPostusePostQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }

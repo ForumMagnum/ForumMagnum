@@ -1,4 +1,3 @@
-import { gql } from "@/lib/generated/gql-codegen";
 import type { Metadata } from "next";
 import merge from "lodash/merge";
 import { CommentPermalinkMetadataQuery, getCommentDescription, getDefaultMetadata, getMetadataDescriptionFields, getMetadataImagesFields, getPageTitleFields, getResolverContextForGenerateMetadata, handleMetadataError, noIndexMetadata } from "./sharedMetadata";
@@ -6,47 +5,7 @@ import { postGetAbsolutePageUrl } from "@/lib/collections/posts/helpers";
 import { getPostDescription } from "@/components/posts/PostsPage/structuredData";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { runQueryWithAnonymousCache } from "../postPageCache/anonymousQueryCache";
-
-const PostMetadataQuery = gql(`
-  query PostMetadata($postId: String) {
-    post(selector: { _id: $postId }) {
-      result {
-        _id
-        title
-        slug
-        isEvent
-        groupId
-        canonicalSource
-        socialPreviewData {
-          _id
-          imageUrl
-          text
-        }
-        customHighlight {
-          plaintextDescription
-        }
-        contentsExcerpt {
-          _id
-          plaintextDescription
-        }
-        user {
-          _id
-          displayName
-        }
-        coauthors {
-          _id
-          displayName
-        }
-        coauthorUserIds
-        shortform
-        noIndex
-        rejected
-        baseScore
-        createdAt
-      }
-    }
-  }
-`);
+import { PostMetadataQuery } from "./postMetadataQuery";
 
 function getCitationTags(post: PostMetadataQuery_post_SinglePostOutput_result_Post) {
   let formattedDate = post.createdAt;

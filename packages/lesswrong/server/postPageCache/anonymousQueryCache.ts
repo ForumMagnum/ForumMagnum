@@ -6,19 +6,14 @@ import stringify from 'json-stringify-deterministic';
 import { getOperationAST, print, type DocumentNode, type ExecutionResult } from 'graphql';
 import type { ResultOf, TypedDocumentNode, VariablesOf } from '@graphql-typed-document-node/core';
 import type { OperationVariables } from '@apollo/client';
-import {
-  PostMetadataDocument,
-  PostsPageWrapperDocument,
-  multiCommentReviewPillContainerQueryDocument,
-  multiPostPingbacksListQueryDocument,
-  postCommentsThreadQueryDocument,
-} from '@/lib/generated/gql-codegen/graphql';
+import { PostPingbacksQuery, PostsWithNavigationQuery, ReviewPillCommentsQuery, postCommentsThreadQuery } from '@/components/posts/queries';
 import { captureException } from '@/lib/sentryWrapper';
 import { FORUM_WIDE_CACHE_TAG, postCacheTag, postPageCacheConfig } from '@/lib/postPageCache/config';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import { getSharingKeyFromContext } from '@/lib/collections/posts/collabEditingPermissions';
 import { backgroundTask } from '../utils/backgroundTask';
 import { runQueryNonThrowing } from '../vulcan-lib/query';
+import { PostMetadataQuery } from '../pageMetadata/postMetadataQuery';
 
 const gzipAsync = promisify(gzip);
 const gunzipAsync = promisify(gunzip);
@@ -72,11 +67,11 @@ function postIdsFromSelector(variables: { selector?: object | null }): PostIds {
 // keys, revision previews) must not be listed. Each spec is typed against its
 // document when constructed; the map erases that.
 const cachedOperations = new Map<string, CachedOperationSpec<any>>([
-  cachedOperation(PostsPageWrapperDocument, { postIdsFromVariables: (variables) => [variables.documentId] }),
-  cachedOperation(postCommentsThreadQueryDocument, { postIdsFromVariables: postIdsFromSelector }),
-  cachedOperation(multiPostPingbacksListQueryDocument, { postIdsFromVariables: postIdsFromSelector }),
-  cachedOperation(multiCommentReviewPillContainerQueryDocument, { postIdsFromVariables: postIdsFromSelector }),
-  cachedOperation(PostMetadataDocument, { postIdsFromVariables: (variables) => [variables.postId] }),
+  cachedOperation(PostsWithNavigationQuery, { postIdsFromVariables: (variables) => [variables.documentId] }),
+  cachedOperation(postCommentsThreadQuery, { postIdsFromVariables: postIdsFromSelector }),
+  cachedOperation(PostPingbacksQuery, { postIdsFromVariables: postIdsFromSelector }),
+  cachedOperation(ReviewPillCommentsQuery, { postIdsFromVariables: postIdsFromSelector }),
+  cachedOperation(PostMetadataQuery, { postIdsFromVariables: (variables) => [variables.postId] }),
 ]);
 
 function isContextEligibleForSharedCache(context: Partial<ResolverContext>): boolean {
