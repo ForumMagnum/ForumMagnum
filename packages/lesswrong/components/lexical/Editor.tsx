@@ -45,6 +45,7 @@ import {
   createWebsocketProviderWithDoc,
   setCollaborationConfig,
   CollaboratorIdentityProvider,
+  getYjsStateBase64ForPost,
   type CollaborationConfig,
   type CollaboratorIdentity,
 } from './collaboration';
@@ -553,6 +554,14 @@ const COLLAB_DOC_ID = 'main';
 //   // @ts-expect-error
 //   window.parent != null && window.parent.frames.right === window;
 
+/** Functions to get what a form saves in addition to the HTML */
+export interface SubmitDataGetters {
+  /** HTML with all suggestions rejected */
+  getDataWithDiscardedSuggestions: () => string | undefined;
+  /** A snapshot of the document's Yjs state, or null if it isn't edited collaboratively */
+  getYjsState: () => string | null;
+}
+
 export interface EditorProps {
   /** Collaboration config - if provided, enables real-time collaboration */
   collaborationConfig?: CollaborationConfig;
@@ -562,12 +571,8 @@ export interface EditorProps {
   initialHtml?: string;
   /** Called on any editor change with the current HTML representation */
   onChangeHtml?: (html: string) => void;
-  /**
-   * Called once with a function that generates HTML with all suggestions
-   * rejected. Called with null on unmount. The form wrapper stores this and
-   * invokes it at submit time to populate `dataWithDiscardedSuggestions`.
-   */
-  onGetDataWithDiscardedSuggestions?: (fn: (() => string | undefined) | null) => void;
+  /** Called with null on unmount. The form wrapper stores this and uses it at submit time. */
+  onSubmitDataGetters?: (getters: SubmitDataGetters | null) => void;
   /** Placeholder override (otherwise uses built-in placeholder based on settings/collab mode) */
   placeholder?: string;
   /** Render editor in compact comment mode */
@@ -605,7 +610,7 @@ export default function Editor({
   accessLevel,
   initialHtml,
   onChangeHtml,
-  onGetDataWithDiscardedSuggestions,
+  onSubmitDataGetters,
   placeholder: placeholderOverride,
   commentEditor = false,
   disableComponentPicker = false,
@@ -618,14 +623,15 @@ export default function Editor({
   const internalIdsRef = useRef<InternalIdMap>(new Map());
   const [editor] = useLexicalComposerContext();
 
-  // Expose a function that generates HTML with all suggestions rejected.
-  // The form wrapper stores this and calls it at submit time.
   useEffect(() => {
-    onGetDataWithDiscardedSuggestions?.(() => getDataWithDiscardedSuggestions(editor));
+    onSubmitDataGetters?.({
+      getDataWithDiscardedSuggestions: () => getDataWithDiscardedSuggestions(editor),
+      getYjsState: () => collaborationConfig ? getYjsStateBase64ForPost(collaborationConfig.postId, collaborationConfig.fieldName) : null,
+    });
     return () => {
-      onGetDataWithDiscardedSuggestions?.(null);
+      onSubmitDataGetters?.(null);
     };
-  }, [editor, onGetDataWithDiscardedSuggestions]);
+  }, [editor, collaborationConfig, onSubmitDataGetters]);
   
   // Track when collaboration config is ready (set synchronously, not in useEffect)
   const [isCollabConfigReady, setIsCollabConfigReady] = useState(false);

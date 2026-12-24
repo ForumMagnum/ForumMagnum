@@ -17,6 +17,7 @@ import { MenuItem } from "../common/Menus";
 import Loading from "../vulcan-core/Loading";
 import LexicalCommentEditor from './LexicalCommentEditor';
 import LazyLexicalEditor from './LazyLexicalEditor';
+import type { SubmitDataGetters } from '../lexical/Editor';
 import dynamic from 'next/dynamic';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -305,17 +306,10 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
   debouncedValidateEditor: typeof this.validateCkEditor
 
   /**
-   * For the Lexical editor: a function that generates HTML with all suggested
-   * edits rejected. Set by the inner Lexical Editor component via a callback,
-   * and invoked in `submitData` to populate `dataWithDiscardedSuggestions`.
+   * For the Lexical editor: functions for getting what `submitData` returns in
+   * addition to the HTML. Set by the inner Lexical Editor component via a callback.
    */
-  private _lexicalGetDataWithDiscardedSuggestions: (() => string | undefined) | null = null;
-
-  /**
-   * For the Lexical editor: a function that gets a snapshot of the document's
-   * Yjs state. Set and used in the same way.
-   */
-  private _lexicalGetYjsState: (() => string | null) | null = null;
+  private _lexicalSubmitDataGetters: SubmitDataGetters | null = null;
 
   /**
    * The most recent HTML value received from the Lexical editor's onChange
@@ -383,11 +377,11 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
         break
       case "lexical":
         data = this._latestLexicalHtml ?? this.props.value.value;
-        dataWithDiscardedSuggestions = this._lexicalGetDataWithDiscardedSuggestions?.();
+        dataWithDiscardedSuggestions = this._lexicalSubmitDataGetters?.getDataWithDiscardedSuggestions();
         // For Lexical posts, capture the current Yjs state so
         // the revision created by updatePost has a restorable snapshot.
         if (includeYjsState) {
-          yjsState = this._lexicalGetYjsState?.() ?? null;
+          yjsState = this._lexicalSubmitDataGetters?.getYjsState() ?? null;
         }
         break
       case "ckEditorMarkup":
@@ -585,12 +579,8 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
     }
   }
 
-  setLexicalDataWithDiscardedSuggestionsGetter = (fn: (() => string | undefined) | null) => {
-    this._lexicalGetDataWithDiscardedSuggestions = fn;
-  }
-
-  setLexicalYjsStateGetter = (fn: (() => string | null) | null) => {
-    this._lexicalGetYjsState = fn;
+  setLexicalSubmitDataGetters = (getters: SubmitDataGetters | null) => {
+    this._lexicalSubmitDataGetters = getters;
   }
 
   renderLexicalEditor = (contents: EditorContents) => {
@@ -608,8 +598,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
         onReady={() => {
           // Lexical editor is ready
         }}
-        onGetDataWithDiscardedSuggestions={this.setLexicalDataWithDiscardedSuggestionsGetter}
-        onGetYjsState={this.setLexicalYjsStateGetter}
+        onSubmitDataGetters={this.setLexicalSubmitDataGetters}
         commentEditor={commentEditor}
         documentId={documentId}
         collectionName={collectionName}
