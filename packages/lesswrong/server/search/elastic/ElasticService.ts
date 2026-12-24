@@ -1,6 +1,6 @@
 import type { SearchRequest } from "@elastic/elasticsearch/lib/api/types";
 import ElasticClient, { ElasticDocument, ElasticSearchHit, HitsOnlySearchResponse } from "./ElasticClient";
-import type { SearchResult } from "./SearchResult";
+import type { SearchResult, SearchResultHit } from "./SearchResult";
 import { algoliaIndexPrefix } from '@/lib/instanceSettings';
 import { indexNameToConfig, indexToCollectionName } from "./ElasticConfig";
 import {
@@ -355,7 +355,7 @@ class ElasticService {
     };
   }
 
-  private getHits(hits: ElasticSearchHit[]): SearchDocument[] {
+  private getHits(hits: ElasticSearchHit[]): SearchResultHit[] {
     return hits.map((hit) => {
       const {_id, _source, _score, highlight} = hit;
       const hitIndex = hitIndexName(hit);

@@ -118,7 +118,7 @@ function followsInAppLink(event: React.MouseEvent<HTMLDivElement>): boolean {
 
 const SearchDialog = ({onClose, onFollowLink}: {onClose: () => void, onFollowLink: () => void}) => {
   const classes = useStyles(styles);
-  const search = useSearch('modal');
+  const search = useSearch('modal', null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [previousFocus] = useState(() => document.activeElement);
   const {inputRef} = search;

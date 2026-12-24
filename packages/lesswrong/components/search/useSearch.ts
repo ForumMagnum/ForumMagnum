@@ -5,18 +5,12 @@ import { SetSearchPageState, useSearchPageState } from './useSearchPageState';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { useSearchAnalytics, useCaptureSearchResultSelected } from './useSearchAnalytics';
 import { SearchPageNavigation, useSearchPageNavigation } from './useSearchPageNavigation';
-import { SearchBarHit, SearchResults, hitKey, useSearchResults } from './useSearchResults';
+import { SearchResults, hitKey, useSearchResults } from './useSearchResults';
+import { SearchBarHit, SearchResultsPageLoaded, searchResultsRequest } from './searchResultsRequest';
 import { SearchPageState, searchPageStateToQuery } from './searchPageUrl';
-import { searchKindOfHit, searchKinds } from './SearchKindBar';
+import { searchKindOfHit } from './SearchKindBar';
 
 const queryDebounceMs = 150;
-
-function indexNameForKinds(kinds: SearchIndexCollectionName[]): string {
-  return searchKinds
-    .filter(({type}) => !kinds.length || kinds.includes(type))
-    .map(({type}) => getSearchIndexName(type))
-    .join(",");
-}
 
 export interface SearchFilterPanelState {
   id: string;
@@ -45,7 +39,7 @@ function useFilterPanel(): SearchFilterPanelState {
   return {id, open, toggleOpen: () => setOpen(!open)};
 }
 
-export function useSearch(presentation: 'page' | 'modal'): Search {
+export function useSearch(presentation: 'page' | 'modal', firstResultsPage: SearchResultsPageLoaded | null): Search {
   const captureSearch = useSearchAnalytics();
   const captureResultSelected = useCaptureSearchResultSelected();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -62,12 +56,8 @@ export function useSearch(presentation: 'page' | 'modal'): Search {
     debounceQuery(state.query);
   }, [state.query, debounceQuery]);
 
-  const request = {
-    indexName: indexNameForKinds(state.kinds),
-    query: debouncedQuery,
-    filters: state.filters,
-  };
-  const results = useSearchResults(request);
+  const request = searchResultsRequest({...state, query: debouncedQuery});
+  const results = useSearchResults(request, firstResultsPage);
   const searchKey = JSON.stringify(request);
   const analyticsContext = presentation === 'modal' ? "searchBar" : "searchPage";
   const shownHits = results.state.t === 'Idle' ? [] : results.state.hits;

@@ -27,7 +27,7 @@ export const querySchema = z.object({
   }),
 });
 
-const unifiedQuerySchema = z.object({
+export const unifiedQuerySchema = z.object({
   indexName: z.string().max(200),
   params: searchFilterParamsSchema.extend({
     query: z.optional(z.string().max(maxSearchQueryLength)),
