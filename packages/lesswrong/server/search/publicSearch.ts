@@ -155,7 +155,7 @@ async function checkPostIds(ids: string[], context: ResolverContext): Promise<st
   return ids;
 }
 
-/** Comments don't have the access rules of the post or wikitag that they're on, so those are checked too */
+/** Also checks the post or wikitag that each comment is on */
 async function getThreadCommentIds(ids: string[], context: ResolverContext): Promise<string[]> {
   if (!ids.length) return [];
   const comments = await loadViewableDocuments("Comments", ids, context);
@@ -298,7 +298,7 @@ function getModeForQuery({ mode, types }: ResolvedSearchFilters, query: string):
   if (mode === "keyword") return { mode };
   if (mode === "semantic") {
     const hasOperators = readSearch(query).t === "Advanced";
-    return { mode, notice: hasOperators ? "Quotes and operators have no effect in semantic mode." : undefined };
+    return { mode, notice: hasOperators ? "Quotes and operators don't work in semantic mode." : undefined };
   }
   if (!types.some(canSearchByMeaning)) return { mode: "keyword" };
   const notice = getKeywordOnlyNotice(query);

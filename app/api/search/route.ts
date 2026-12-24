@@ -127,7 +127,7 @@ There are three modes:
 
 - \`hybrid\` (the default) finds posts, comments and wikitags by keyword and by meaning, merged into one ranking for each type. Posts whose title or author contains every word of the search come first, if there are only a few. Quoted phrases, \`-word\`, \`author:\`, \`tag:\` and pasted links use keywords only.
 - \`keyword\` finds everything by keyword only.
-- \`semantic\` finds posts, comments and wikitags by meaning only. Quotes and operators have no effect.
+- \`semantic\` finds posts, comments and wikitags by meaning only. Quotes and operators don't work in this mode.
 
 Users and sequences are always found by keyword, so semantic mode can't search for them.
 

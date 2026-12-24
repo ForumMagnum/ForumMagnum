@@ -35,7 +35,7 @@ turns off searching by meaning.
 
 - mode: hybrid, keyword or semantic. Default: hybrid, which works as described above.
   keyword searches by keyword only. semantic searches by meaning only, so it can't
-  find users or sequences, and quotes have no effect
+  find users or sequences, and quotes don't work
 - type: posts, comments, tags, users or sequences. Default: all of them
 - author: a user's slug
 - tag: a wikitag's slug
