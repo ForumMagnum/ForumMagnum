@@ -10,16 +10,37 @@ import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/conte
 import { GraphQLError } from "graphql";
 import type { NextRequest } from "next/server";
 
-const searchParameters = ["search", "query", "type", "author", "tag", "after", "before", "limit", "page"];
+const searchParameters = ["search", "query", "type", "author", "tag", "after", "before", "includeNegativeKarma", "limit", "page"];
 
-const DEFAULT_RESULTS_PER_TYPE = 5;
-const MAX_RESULTS_PER_TYPE = 20;
+interface ResultLimits {
+  default: number;
+  max: number;
+}
 
-function parseLimit(value: string | null): number {
-  if (!value) return DEFAULT_RESULTS_PER_TYPE;
+const combinedSearchLimits: ResultLimits = { default: 30, max: 100 };
+const keywordSearchLimits: ResultLimits = { default: 5, max: 20 };
+
+const resultLimits: Record<SearchResultType, ResultLimits> = {
+  posts: combinedSearchLimits,
+  comments: combinedSearchLimits,
+  tags: keywordSearchLimits,
+  users: keywordSearchLimits,
+  sequences: keywordSearchLimits,
+};
+
+function parseLimit(value: string | null, limits: ResultLimits): number {
+  if (!value) return limits.default;
   const parsed = Number.parseInt(value, 10);
-  if (!Number.isFinite(parsed) || parsed <= 0) return DEFAULT_RESULTS_PER_TYPE;
-  return Math.min(parsed, MAX_RESULTS_PER_TYPE);
+  if (!Number.isFinite(parsed) || parsed <= 0) return limits.default;
+  return Math.min(parsed, limits.max);
+}
+
+function parseBoolean(params: URLSearchParams, name: string): boolean {
+  const value = params.get(name);
+  if (value && !["true", "false"].includes(value)) {
+    throw searchInputError(`Invalid ${name} "${value}". Use true or false.`);
+  }
+  return value === "true";
 }
 
 function parseList(params: URLSearchParams, name: string): string[] {
@@ -43,6 +64,7 @@ function parseFilters(params: URLSearchParams): PublicSearchFilters {
     tagSlugs: parseList(params, "tag"),
     after: parseSearchDate("after", params.get("after")),
     before: parseSearchDate("before", params.get("before")),
+    includeNegativeKarma: parseBoolean(params, "includeNegativeKarma"),
   };
 }
 
@@ -145,22 +167,18 @@ async function runMarkdownSearchQuery(
   ignoredParameters: string[],
 ): Promise<Response> {
   const searchParams = req.nextUrl.searchParams;
-  const limitPerType = parseLimit(searchParams.get("limit"));
   const page = parsePageParam(searchParams.get("page"));
   const context = await getContextFromReqAndRes({ req, isSSR: false });
   const filters = await resolveSearchFilters(parseFilters(searchParams), context);
 
-  const sectionResults = await Promise.all(filters.types.map(async (type) => ({
-    type,
-    ...await runPublicSearch(
-      { ...filters, types: [type] },
-      { query: searchQuery, limit: limitPerType, offset: page * limitPerType },
-      context,
-    ),
-  })));
+  const sectionResults = await Promise.all(filters.types.map(async (type) => {
+    const limit = parseLimit(searchParams.get("limit"), resultLimits[type]);
+    const searchPage = { query: searchQuery, limit, offset: page * limit };
+    return { type, limit, ...await runPublicSearch({ ...filters, types: [type] }, searchPage, context) };
+  }));
 
   const totalHits = sectionResults.reduce((sum, { totalCount }) => sum + totalCount, 0);
-  const activeFilters = ["author", "tag", "after", "before"]
+  const activeFilters = ["author", "tag", "after", "before", "includeNegativeKarma"]
     .flatMap(name => searchParams.getAll(name).map(value => `${name}=${value}`));
   const headerLines = [
     `# Search Results: ${searchQuery}`,
@@ -168,8 +186,9 @@ async function runMarkdownSearchQuery(
     `- Query: \`${searchQuery}\``,
     ...(activeFilters.length ? [`- Filters: \`${activeFilters.join("&")}\``] : []),
     ...(ignoredParameters.length ? [`- Ignored parameters: ${ignoredParameters.join(", ")}. These only work on the HTML search page; to filter here, use type, author, tag, after and before.`] : []),
-    `- Results across all types: ${totalHits}`,
-    `- Per-type page size: ${limitPerType}`,
+    ...(sectionResults.some(({ semanticSearchFailed }) => semanticSearchFailed) ? ["- Search by meaning isn't working right now, so these are keyword results only."] : []),
+    `- Keyword matches across all types: ${totalHits}`,
+    `- Per-type page size: ${sectionResults.map(({ type, limit }) => `${type} ${limit}`).join(", ")}`,
     `- Page: ${page} (the first page is 0)`,
     `- HTML search page: [/search?search=${encodeURIComponent(searchQuery)}](/search?search=${encodeURIComponent(searchQuery)})`,
     `- Markdown docs/search endpoint: [/api/search](/api/search)`,
@@ -177,7 +196,7 @@ async function runMarkdownSearchQuery(
   ];
 
   const sections = sectionResults.flatMap(({ type, results, totalCount }) => {
-    const sectionHeader = [`## ${getSectionTitle(type)} (${totalCount} total)`, ""];
+    const sectionHeader = [`## ${getSectionTitle(type)} (${totalCount} keyword matches)`, ""];
     if (results.length === 0) {
       return [...sectionHeader, "_No results._", ""];
     }
@@ -199,6 +218,10 @@ function getSearchDocumentationResponse(req: NextRequest): Response {
 
 Use this endpoint to search posts, comments, wikitags, users, and sequences.
 
+Posts and comments are found by keyword and by meaning, merged into one ranking for each type. Posts whose title or author contains every word of the search come first, if there are only a few. Wikitags, users and sequences are found by keyword only.
+
+Describe what you're looking for in a few words or a sentence, and search again with different wording if needed. For posts and comments with an exact phrase, put it in double quotes, which turns off searching by meaning.
+
 ## Usage
 
 - Markdown endpoint: \`/api/search\`
@@ -218,7 +241,8 @@ Examples:
 - \`author\` (optional): author slug, from the profile URL \`/users/{slug}\`
 - \`tag\` (optional): wikitag slug, from the wikitag URL \`/w/{slug}\`
 - \`after\`, \`before\` (optional): dates as \`YYYY-MM-DD\` or a full ISO 8601 time, in UTC. \`after\` includes the date given, \`before\` does not.
-- \`limit\` (optional): results per type (default ${DEFAULT_RESULTS_PER_TYPE}, max ${MAX_RESULTS_PER_TYPE})
+- \`includeNegativeKarma\` (optional): \`true\` to include posts with negative karma, which are left out by default
+- \`limit\` (optional): results per type. Default ${combinedSearchLimits.default} for posts and comments (max ${combinedSearchLimits.max}), and ${keywordSearchLimits.default} for other types (max ${keywordSearchLimits.max})
 - \`page\` (optional): zero-based page (default 0)
 
 \`type\`, \`author\` and \`tag\` take several values, repeated or separated by commas. Results match any of the authors and any of the tags. An unknown parameter, author or tag is an error (status 400).

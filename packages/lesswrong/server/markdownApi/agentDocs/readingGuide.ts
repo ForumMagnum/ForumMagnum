@@ -23,14 +23,24 @@ Terms used below:
 
     curl "${urlPrefix}/api/search?search=corrigibility&type=comments&author=eliezer_yudkowsky&after=2022-01-01&before=2023-01-01"
 
-Keyword search, with the best matches first. Only \`search\` is required.
+Finds posts and comments by keyword and by meaning, with the best matches first.
+Wikitags, users and sequences are found by keyword only. Only \`search\` is
+required.
+
+Describe what you're looking for in a few words or a sentence, and try several
+searches with different wording. To find a post you know of, search for words from
+its title and its author's name. For an exact phrase, put it in double quotes, which
+turns off searching by meaning.
 
 - type: posts, comments, tags, users or sequences. Default: all of them
 - author: a user's slug
 - tag: a wikitag's slug
 - after, before: publication date as YYYY-MM-DD, in UTC. Includes the after date,
   but not the before date
-- limit: results of each type. Default 5, maximum 20
+- includeNegativeKarma: true to include posts with negative karma, which are left
+  out by default
+- limit: results of each type. Default 30 for posts and comments (maximum 100), and
+  5 for the others (maximum 20)
 - page: starts at 0
 
 For giving several values at once, and what each filter applies to, see

@@ -14,7 +14,7 @@ const llmsTxtMarkdown = ({ siteName, tagline, urlPrefix }: LlmsTxtParams) => `# 
 
 > ${tagline}
 
-- Keyword search: ${urlPrefix}/api/search?search=...
+- Search: ${urlPrefix}/api/search?search=...
 - GraphQL API, for lists such as all of a user's comments: ${urlPrefix}/graphql
 - Markdown version of a page: add \`?format=markdown\` to its URL
 

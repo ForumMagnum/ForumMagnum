@@ -10054,8 +10054,12 @@ export type Query = {
   revision: Maybe<SingleRevisionOutput>;
   revisions: Maybe<MultiRevisionOutput>;
   /**
-   * Keyword search. Several authorSlugs or tagSlugs match documents with any of
-   * them. Posts and comments match the tags of the post, and tags match themselves.
+   * Finds posts and comments by keyword and by meaning, and tags, users and
+   * sequences by keyword only. An exact phrase in double quotes turns off
+   * searching by meaning. Posts with negative karma are left out unless
+   * includeNegativeKarma is true.
+   * Several authorSlugs or tagSlugs match documents with any of them. Posts and
+   * comments match the tags of the post, and tags match themselves.
    * Users and sequences have no tags, and tags have no author.
    * Dates are when a post or comment was published, or when a tag, user or
    * sequence was created: from after, up to but not including before. They can be
@@ -11253,6 +11257,7 @@ export type QuerysearchArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
   authorSlugs?: InputMaybe<Array<Scalars['String']['input']>>;
   before?: InputMaybe<Scalars['String']['input']>;
+  includeNegativeKarma: Scalars['Boolean']['input'];
   limit: Scalars['Int']['input'];
   offset: Scalars['Int']['input'];
   query: Scalars['String']['input'];
@@ -12222,6 +12227,7 @@ export type SearchResultType =
 export type SearchResults = {
   __typename?: 'SearchResults';
   results: Array<SearchResult>;
+  /** Number of keyword matches */
   totalCount: Scalars['Int']['output'];
 };
 

@@ -315,6 +315,14 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
     `, [id]);
   }
 
+  getSearchDocumentsByIds(ids: string[]): Promise<SearchComment[]> {
+    return this.getRawDb().any(`
+      -- CommentsRepo.getSearchDocumentsByIds
+      ${this.getSearchDocumentQuery()}
+      WHERE c."_id" = ANY($(ids)::text[])
+    `, {ids});
+  }
+
   getSearchDocuments(limit: number, afterId: string | null): Promise<SearchComment[]> {
     return this.getRawDb().any(`
       -- CommentsRepo.getSearchDocuments

@@ -4,6 +4,7 @@ import type { SearchResult, SearchResultHit } from "./SearchResult";
 import { algoliaIndexPrefix } from '@/lib/instanceSettings';
 import { indexNameToConfig, indexToCollectionName } from "./ElasticConfig";
 import {
+  NegativeKarmaPosts,
   QueryFilter,
   QueryFilterOperator,
   getSearchOriginDate,
@@ -24,6 +25,11 @@ import type { SearchFilterParams } from "@/lib/search/searchFilters";
 type SanitizedIndexName = {
   index: string,
   sorting?: string,
+}
+
+interface UnifiedQueryOptions {
+  offset?: number;
+  negativeKarmaPosts?: NegativeKarmaPosts;
 }
 
 type NamedHighlight = {
@@ -99,7 +105,7 @@ class ElasticService {
     return this.toSearchResult(indexName, params, result, start);
   }
 
-  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery, options: {offset?: number} = {}): Promise<SearchResult> {
+  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery, options: UnifiedQueryOptions = {}): Promise<SearchResult> {
     if (options.offset !== undefined && params.page !== undefined) {
       throw new Error("Give either a page or an offset, not both");
     }
@@ -116,6 +122,7 @@ class ElasticService {
       limit: hitsPerPage,
       preTag: highlightPreTag,
       postTag: highlightPostTag,
+      negativeKarmaPosts: options.negativeKarmaPosts,
     });
     const result = isEmptyUnifiedQuery(params)
       ? await this.searchWithCachedRanking(collectionNames, filters, request)

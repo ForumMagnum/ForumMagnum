@@ -501,6 +501,14 @@ class PostsRepo extends AbstractRepo<"Posts"> {
     `, [id]);
   }
 
+  getSearchDocumentsByIds(ids: string[]): Promise<SearchPost[]> {
+    return this.getRawDb().any(`
+      -- PostsRepo.getSearchDocumentsByIds
+      ${this.getSearchDocumentQuery()}
+      WHERE p."_id" = ANY($(ids)::text[])
+    `, {ids});
+  }
+
   getSearchDocuments(limit: number, afterId: string | null): Promise<SearchPost[]> {
     return this.getRawDb().any(`
       -- PostsRepo.getSearchDocuments

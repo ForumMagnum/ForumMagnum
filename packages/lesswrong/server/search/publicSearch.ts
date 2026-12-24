@@ -2,13 +2,20 @@ import { GraphQLError } from "graphql";
 import difference from "lodash/difference";
 import intersection from "lodash/intersection";
 import keyBy from "lodash/keyBy";
+import truncate from "lodash/truncate";
 import uniq from "lodash/uniq";
 import { loadByIds } from "@/lib/loaders";
 import { maxSearchFilterIds, type SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import { accessFilterMultiple } from "@/lib/utils/schemaUtils";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
+import { captureException } from "@/lib/sentryWrapper";
+import { embeddingChunks } from "@/server/contentEmbeddings";
+import type { EmbeddedCollectionName } from "@/server/repos/postAndCommentSearch";
+import { findTitleOrAuthorMatches, mergeRankings, searchByMeaning, type SemanticMatch, titleOrAuthorMatchDepth } from "@/server/search/combinedRanking";
 import { indexNameToConfig } from "@/server/search/elastic/ElasticConfig";
+import { readSearch } from "@/server/search/elastic/ElasticSearchReading";
+import type { SearchResult } from "@/server/search/elastic/SearchResult";
 import { getSearchService } from "@/server/search/searchRequest";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 
@@ -17,6 +24,10 @@ export const searchResultTypes: SearchResultType[] = ["posts", "comments", "tags
 
 const maxQueryLength = 1000;
 const maxElasticsearchDepth = 10_000;
+const maxCombinedSearchDepth = 500;
+const semanticSnippetLength = 300;
+
+const embeddedCollections: EmbeddedCollectionName[] = ["Posts", "Comments"];
 
 const typesWithoutAuthors: SearchResultType[] = ["tags"];
 const typesWithoutTags: SearchResultType[] = ["users", "sequences"];
@@ -27,11 +38,13 @@ export interface PublicSearchFilters {
   tagSlugs?: string[] | null;
   after?: Date | null;
   before?: Date | null;
+  includeNegativeKarma?: boolean | null;
 }
 
 interface ResolvedSearchFilters {
   types: SearchResultType[];
   params: SearchFilterParams;
+  includeNegativeKarma: boolean;
 }
 
 interface PublicSearchPage {
@@ -53,7 +66,22 @@ export interface PublicSearchResult {
 
 interface PublicSearchResults {
   results: PublicSearchResult[];
+  /** The number of keyword matches */
   totalCount: number;
+  semanticSearchFailed: boolean;
+}
+
+interface RankedDocument {
+  type: SearchResultType;
+  id: string;
+  hit?: SearchDocument;
+  semanticMatch?: SemanticMatch;
+}
+
+interface RankedDocuments {
+  ranking: RankedDocument[];
+  totalCount: number;
+  semanticSearchFailed: boolean;
 }
 
 export function searchInputError(message: string): GraphQLError {
@@ -129,56 +157,141 @@ export async function resolveSearchFilters(filters: PublicSearchFilters, context
       publishedBefore: before ? before.getTime() - 1 : undefined,
       af: context.forumType === "AlignmentForum" ? true : undefined,
     },
+    includeNegativeKarma: filters.includeNegativeKarma ?? false,
   };
 }
 
-async function loadVisibleDocuments<N extends SearchIndexCollectionName>(collectionName: N, hits: SearchDocument[], context: ResolverContext) {
-  const ids = hits.filter(hit => hit._index === collectionName.toLowerCase()).map(hit => hit._id);
-  const documents = await loadByIds(context, collectionName, ids);
+async function searchByKeyword(
+  { types, params, includeNegativeKarma }: ResolvedSearchFilters,
+  { query, limit, offset }: PublicSearchPage,
+): Promise<SearchResult> {
+  return await getSearchService().runUnifiedQuery({
+    indexName: types.join(","),
+    params: { ...params, query, hitsPerPage: limit, highlightPreTag: "", highlightPostTag: "" },
+  }, { offset, negativeKarmaPosts: includeNegativeKarma ? "show" : "hide" });
+}
+
+function hitToRankedDocument(hit: SearchDocument): RankedDocument {
+  const type = searchResultTypes.find(resultType => resultType === hit._index);
+  if (!type) throw new Error(`Unexpected search index: ${hit._index}`);
+  return { type, id: hit._id, hit };
+}
+
+function semanticMatchToRankedDocument(semanticMatch: SemanticMatch): RankedDocument {
+  const type = semanticMatch.collectionName === "Posts" ? "posts" : "comments";
+  return { type, id: semanticMatch.documentId, semanticMatch };
+}
+
+const documentKey = ({ type, id }: RankedDocument) => `${type}:${id}`;
+
+async function rankByKeyword(filters: ResolvedSearchFilters, page: PublicSearchPage): Promise<RankedDocuments> {
+  const { hits, nbHits } = await searchByKeyword(filters, page);
+  return { ranking: hits.map(hitToRankedDocument), totalCount: nbHits, semanticSearchFailed: false };
+}
+
+function reportSemanticSearchFailure(error: unknown): null {
+  // eslint-disable-next-line no-console
+  console.error("Semantic search failed, so only keyword results are returned", error);
+  captureException(error);
+  return null;
+}
+
+async function rankByKeywordAndMeaning(
+  collectionNames: EmbeddedCollectionName[],
+  filters: ResolvedSearchFilters,
+  { query, limit, offset }: PublicSearchPage,
+  context: ResolverContext,
+): Promise<RankedDocuments> {
+  const { params, includeNegativeKarma } = filters;
+  const keywordLimit = Math.max(offset + limit, titleOrAuthorMatchDepth);
+  const [{ hits, nbHits }, semanticMatches] = await Promise.all([
+    searchByKeyword(filters, { query, limit: keywordLimit, offset: 0 }),
+    searchByMeaning(query, { collectionNames, filters: params, includeNegativeKarma }, context).catch(reportSemanticSearchFailure),
+  ]);
+
+  const keywordDocuments = keyBy(hits.map(hitToRankedDocument), documentKey);
+  const semanticDocuments = keyBy((semanticMatches ?? []).map(semanticMatchToRankedDocument), documentKey);
+  const titleOrAuthorMatches = findTitleOrAuthorMatches(query, hits).map(hitToRankedDocument).map(documentKey);
+  const merged = mergeRankings(Object.keys(semanticDocuments), Object.keys(keywordDocuments));
+  const ranking = uniq([...titleOrAuthorMatches, ...merged])
+    .slice(offset, offset + limit)
+    .map(key => ({ ...semanticDocuments[key], ...keywordDocuments[key] }));
+  return { ranking, totalCount: nbHits, semanticSearchFailed: !semanticMatches };
+}
+
+function idsOfType(type: SearchResultType, ranking: RankedDocument[]): string[] {
+  return ranking.filter(result => result.type === type).map(({ id }) => id);
+}
+
+async function loadVisibleDocuments<N extends SearchIndexCollectionName>(collectionName: N, type: Lowercase<N>, ranking: RankedDocument[], context: ResolverContext) {
+  const documents = await loadByIds(context, collectionName, idsOfType(type, ranking));
   return keyBy(await accessFilterMultiple(context.currentUser, collectionName, documents, context), "_id");
 }
 
-function getSnippet(hit: SearchDocument): string | null {
+/** Results found only by their meaning don't come with the document from the search index */
+async function loadMissingHits(ranking: RankedDocument[], { repos }: ResolverContext): Promise<Record<string, SearchDocument>> {
+  const withoutHits = ranking.filter(({ hit }) => !hit);
+  if (!withoutHits.length) return {};
+  const [posts, comments] = await Promise.all([
+    repos.posts.getSearchDocumentsByIds(idsOfType("posts", withoutHits)),
+    repos.comments.getSearchDocumentsByIds(idsOfType("comments", withoutHits)),
+  ]);
+  return keyBy([...posts, ...comments], "_id");
+}
+
+function getKeywordSnippet(hit: SearchDocument): string | null {
   const snippet: string | undefined = hit._snippetResult?.[indexNameToConfig(hit._index).snippet]?.value;
   return snippet ? htmlToTextDefault(snippet).replace(/\s+/g, " ").trim() : null;
 }
 
+function getSemanticSnippet(hit: SearchDocument, { chunk }: SemanticMatch): string | null {
+  const chunks = embeddingChunks(hit.body);
+  // An edited document can be found by the embeddings of its previous text
+  const text = chunks[chunk] ?? chunks[0];
+  return text ? truncate(text.replace(/\s+/g, " "), { length: semanticSnippetLength, separator: " " }) : null;
+}
+
 export async function runPublicSearch(
-  { types, params }: ResolvedSearchFilters,
+  filters: ResolvedSearchFilters,
   { query, limit, offset }: PublicSearchPage,
   context: ResolverContext,
 ): Promise<PublicSearchResults> {
-  const trimmedQuery = query.trim();
-  if (!trimmedQuery || trimmedQuery.length > maxQueryLength) {
+  const page = { query: query.trim(), limit, offset };
+  if (!page.query || page.query.length > maxQueryLength) {
     throw searchInputError(`The search text must be between 1 and ${maxQueryLength} characters.`);
   }
-  if (offset + limit > maxElasticsearchDepth) {
-    throw searchInputError(`Only the first ${maxElasticsearchDepth} results can be fetched. Narrow the search with filters instead.`);
+  const reading = readSearch(page.query);
+  const isPlainText = reading.t === "Text" && !reading.pastedId;
+  const collectionNames = isPlainText ? embeddedCollections.filter(name => filters.types.some(type => type === name.toLowerCase())) : [];
+  const maxDepth = collectionNames.length ? maxCombinedSearchDepth : maxElasticsearchDepth;
+  if (offset + limit > maxDepth) {
+    throw searchInputError(`Only the first ${maxDepth} results can be fetched. Narrow the search with filters instead.`);
   }
 
-  const { hits, nbHits } = await getSearchService().runUnifiedQuery({
-    indexName: types.join(","),
-    params: { ...params, query: trimmedQuery, hitsPerPage: limit, highlightPreTag: "", highlightPostTag: "" },
-  }, { offset });
+  const { ranking, totalCount, semanticSearchFailed } = collectionNames.length
+    ? await rankByKeywordAndMeaning(collectionNames, filters, page, context)
+    : await rankByKeyword(filters, page);
 
-  const [posts, comments, tags, users, sequences] = await Promise.all([
-    loadVisibleDocuments("Posts", hits, context),
-    loadVisibleDocuments("Comments", hits, context),
-    loadVisibleDocuments("Tags", hits, context),
-    loadVisibleDocuments("Users", hits, context),
-    loadVisibleDocuments("Sequences", hits, context),
+  const [posts, comments, tags, users, sequences, missingHits] = await Promise.all([
+    loadVisibleDocuments("Posts", "posts", ranking, context),
+    loadVisibleDocuments("Comments", "comments", ranking, context),
+    loadVisibleDocuments("Tags", "tags", ranking, context),
+    loadVisibleDocuments("Users", "users", ranking, context),
+    loadVisibleDocuments("Sequences", "sequences", ranking, context),
+    loadMissingHits(ranking, context),
   ]);
-  const results = hits.map((hit): PublicSearchResult | null => {
-    const id = hit._id;
-    const shared = { hit, snippet: getSnippet(hit) };
-    switch (hit._index) {
-      case "posts": return posts[id] ? { type: "posts", post: posts[id], ...shared } : null;
-      case "comments": return comments[id] ? { type: "comments", comment: comments[id], ...shared } : null;
-      case "tags": return tags[id] ? { type: "tags", tag: tags[id], ...shared } : null;
-      case "users": return users[id] ? { type: "users", user: users[id], ...shared } : null;
-      case "sequences": return sequences[id] ? { type: "sequences", sequence: sequences[id], ...shared } : null;
-      default: throw new Error(`Unexpected search index: ${hit._index}`);
+  const results = ranking.map(({ type, id, hit: keywordHit, semanticMatch }): PublicSearchResult | null => {
+    const hit = keywordHit ?? missingHits[id];
+    if (!hit) return null;
+    const snippet = !keywordHit && semanticMatch ? getSemanticSnippet(hit, semanticMatch) : getKeywordSnippet(hit);
+    const shared = { hit, snippet };
+    switch (type) {
+      case "posts": return posts[id] ? { type, post: posts[id], ...shared } : null;
+      case "comments": return comments[id] ? { type, comment: comments[id], ...shared } : null;
+      case "tags": return tags[id] ? { type, tag: tags[id], ...shared } : null;
+      case "users": return users[id] ? { type, user: users[id], ...shared } : null;
+      case "sequences": return sequences[id] ? { type, sequence: sequences[id], ...shared } : null;
     }
   });
-  return { results: filterNonnull(results), totalCount: nbHits };
+  return { results: filterNonnull(results), totalCount, semanticSearchFailed };
 }
