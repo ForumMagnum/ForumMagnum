@@ -1,6 +1,6 @@
 import gql from "graphql-tag";
 import { parseSearchDate, parseSearchMode, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError } from "@/server/search/publicSearch";
-import { longDiscussionSize, mainResultLimits, maxCommentsPerShortDiscussion } from "@/server/search/publicSearchLimits";
+import { mainResultLimits } from "@/server/search/publicSearchLimits";
 
 interface SearchArgs extends Omit<PublicSearchFilters, "mode" | "after" | "before"> {
   query: string;
@@ -43,8 +43,6 @@ export const searchGraphQLTypeDefs = gql`
     by keyword and by meaning, or only by keyword for an exact phrase in double
     quotes. Keyword uses only keywords, and semantic only meaning. Users and
     sequences are always found by keyword, so semantic can't search for them.
-    Discussions with fewer than ${longDiscussionSize} comments show at most ${maxCommentsPerShortDiscussion} comments each, except
-    in searches by keyword only or with authorSlugs.
     Posts with negative karma are left out unless includeNegativeKarma is true.
     Several authorSlugs or tagSlugs match documents with any of them. Posts and
     comments match the tags of the post, and tags match themselves.

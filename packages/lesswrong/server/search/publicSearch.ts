@@ -1,5 +1,6 @@
 import { GraphQLError } from "graphql";
 import difference from "lodash/difference";
+import groupBy from "lodash/groupBy";
 import intersection from "lodash/intersection";
 import keyBy from "lodash/keyBy";
 import truncate from "lodash/truncate";
@@ -200,6 +201,11 @@ async function loadResults(matches: SearchMatch[], context: ResolverContext): Pr
   return filterNonnull(results);
 }
 
+/** Moves comments up to the highest one from the same discussion, which is a top-level comment and all of its replies */
+function putDiscussionsTogether(results: PublicSearchResult[]): PublicSearchResult[] {
+  return Object.values(groupBy(results, ({ comment, hit }) => comment?.topLevelCommentId ?? hit._id)).flat();
+}
+
 /** Hybrid mode only searches by keyword for quoted phrases, operators, pasted links and IDs, and types without embeddings */
 function getModeForQuery({ mode, types }: ResolvedSearchFilters, query: string): SearchMode {
   if (mode !== "hybrid") return mode;
@@ -217,11 +223,13 @@ export async function runPublicSearch(
   if (!trimmedQuery || trimmedQuery.length > maxQueryLength) {
     throw searchInputError(`The search text must be between 1 and ${maxQueryLength} characters.`);
   }
-  const { rank, maxDepth } = searchModes[getModeForQuery(filters, trimmedQuery)];
+  const mode = getModeForQuery(filters, trimmedQuery);
+  const { rank, maxDepth } = searchModes[mode];
   if (offset + limit > maxDepth) {
     throw searchInputError(`Only the first ${maxDepth} results can be fetched. Narrow the search with filters instead.`);
   }
 
   const { matches, totalCount, notice } = await rank(filters, { query: trimmedQuery, limit, offset }, context);
-  return { results: await loadResults(matches, context), totalCount, notice };
+  const results = await loadResults(matches, context);
+  return { results: mode === "keyword" ? results : putDiscussionsTogether(results), totalCount, notice };
 }
