@@ -18,7 +18,6 @@ export const DEFAULT_SETTINGS = {
   emptyEditor: true,
   hasLinkAttributes: false,
   hasNestedTables: false,
-  isAutocomplete: false,
   isCharLimit: false,
   isCharLimitUtf8: false,
   isCodeHighlighted: true,

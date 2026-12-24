@@ -2,7 +2,7 @@
  * Headless companion to ToolbarPlugin. Mirrors the editor's current
  * selection/format state into ToolbarContext so consumers that *don't*
  * render the visible toolbar (FloatingTextFormatToolbarPlugin,
- * ShortcutsPlugin, AutocompletePlugin) still see correct values.
+ * ShortcutsPlugin) still see correct values.
  *
  * Render this whenever the editor is mounted, even when the visible
  * ToolbarPlugin is not in use. If both this and ToolbarPlugin are

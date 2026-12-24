@@ -28,7 +28,6 @@ export default function Settings(): JSX.Element {
       hasLinkAttributes,
       isCharLimit,
       isCharLimitUtf8,
-      isAutocomplete,
       showTreeView,
       showNestedEditorTreeView,
       // disableBeforeInput,
@@ -141,11 +140,6 @@ export default function Settings(): JSX.Element {
             onClick={() => setOption('isMaxLength', !isMaxLength)}
             checked={isMaxLength}
             text="Max Length"
-          />
-          <Switch
-            onClick={() => setOption('isAutocomplete', !isAutocomplete)}
-            checked={isAutocomplete}
-            text="Autocomplete"
           />
           {/* <Switch
             onClick={() => {
