@@ -25,9 +25,8 @@ Terms used below:
 
     curl "${urlPrefix}/api/search?search=corrigibility&type=comments&author=eliezer_yudkowsky&after=2022-01-01&before=2023-01-01"
 
-Finds posts and comments by keyword and by meaning, with the best matches first.
-Wikitags, users and sequences are found by keyword only. Only \`search\` is
-required.
+Finds posts, comments and wikitags by keyword and by meaning, with the best matches
+first. Users and sequences are found by keyword only. Only \`search\` is required.
 
 Describe what you're looking for in a few words or a sentence, and try several
 searches with different wording. To find a post you know of, search for words from
@@ -35,8 +34,8 @@ its title and its author's name. For an exact phrase, put it in double quotes, w
 turns off searching by meaning.
 
 - mode: hybrid, keyword or semantic. Default: hybrid, which works as described above.
-  keyword searches by keyword only. semantic searches by meaning only, so it finds
-  only posts and comments, and quotes have no effect
+  keyword searches by keyword only. semantic searches by meaning only, so it can't
+  find users or sequences, and quotes have no effect
 - type: posts, comments, tags, users or sequences. Default: all of them
 - author: a user's slug
 - tag: a wikitag's slug

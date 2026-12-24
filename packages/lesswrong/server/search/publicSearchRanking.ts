@@ -10,45 +10,47 @@ import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import { cachedPromise } from "@/lib/utils/asyncUtils";
 import { filterNonnull, objectKeys } from "@/lib/utils/typeGuardUtils";
 import { embedSearchQuery } from "@/server/contentEmbeddings";
-import type { EmbeddedCollectionName } from "@/server/repos/postAndCommentSearch";
+import { embeddedCollections, type EmbeddedCollectionName } from "@/server/repos/embeddedDocuments";
 import { indexToCollectionName } from "@/server/search/elastic/ElasticConfig";
 import { distinctContentWords } from "@/server/search/elastic/parseQuery";
 import type { PublicSearchPage, ResolvedSearchFilters, SearchResultType } from "@/server/search/publicSearch";
 import { getSearchService } from "@/server/search/searchRequest";
 
-const semanticScoreDepth = 60;
-const keywordScoreDepth = 10;
-const keywordWeight = 0.5;
+const topSemanticMatchCount = 60;
+const topKeywordMatchCount = 20;
+const keywordWeight = 0.35;
 const rankOffset = 10;
-
-const titleOrAuthorMatchDepth = 20;
 const maxTitleOrAuthorMatches = 3;
 
 const karmaGroupSize = 60;
 
 export const semanticSearchUnavailableCode = "SEMANTIC_SEARCH_UNAVAILABLE";
 
-interface SemanticCollection {
+interface SemanticSearchSettings {
   /** Multiplied by the log of a document's karma, and added to its cosine similarity to the query */
   karmaWeight: number;
   getSearchDocuments: (ids: string[], repos: Repos) => Promise<SearchDocument[]>;
 }
 
-const semanticCollections: Record<EmbeddedCollectionName, SemanticCollection> = {
+const semanticSearchSettings: Record<EmbeddedCollectionName, SemanticSearchSettings> = {
   Posts: {
-    karmaWeight: 0.02,
+    karmaWeight: 0.01,
     getSearchDocuments: (ids, { posts }) => posts.getSearchDocumentsByIds(ids),
   },
   Comments: {
-    karmaWeight: 0,
+    karmaWeight: 0.02,
     getSearchDocuments: (ids, { comments }) => comments.getSearchDocumentsByIds(ids),
+  },
+  Tags: {
+    karmaWeight: 0,
+    getSearchDocuments: (ids, { tags }) => tags.getSearchDocumentsByIds(ids),
   },
 };
 
-const semanticCollectionNames = objectKeys(semanticCollections);
+const embeddedCollectionNames = objectKeys(embeddedCollections);
 
 export function canSearchByMeaning(type: SearchResultType): boolean {
-  return indexToCollectionName(type) in semanticCollections;
+  return indexToCollectionName(type) in embeddedCollections;
 }
 
 export interface SearchMatch {
@@ -92,7 +94,7 @@ async function rankByKeyword(
 }
 
 async function loadKarma(documents: EmbeddedDocument[], context: ResolverContext): Promise<Map<string, number>> {
-  const loaded = await Promise.all(semanticCollectionNames.map(collectionName => {
+  const loaded = await Promise.all(embeddedCollectionNames.map(collectionName => {
     const ids = documents.filter(document => document.collectionName === collectionName).map(({ documentId }) => documentId);
     return loadByIds(context, collectionName, ids);
   }));
@@ -112,14 +114,14 @@ async function findByMeaning(
   const searchedCollections = types.map(indexToCollectionName);
   const depth = Math.ceil((offset + limit) / karmaGroupSize) * karmaGroupSize;
   const nearest = await context.repos.contentEmbeddings.nearest({
-    collectionNames: semanticCollectionNames.filter(name => searchedCollections.includes(name)),
+    collectionNames: embeddedCollectionNames.filter(name => searchedCollections.includes(name)),
     filters: params,
     includeNegativeKarma: includeNegativeKarma === true,
   }, model, embeddings, depth);
 
   const karma = await loadKarma(nearest, context);
   const ranked = chunk(nearest, karmaGroupSize).flatMap(group => orderBy(group, ({ collectionName, documentId, distance }) => {
-    const karmaBonus = semanticCollections[collectionName].karmaWeight * Math.log(1 + Math.max(0, karma.get(documentId) ?? 0));
+    const karmaBonus = semanticSearchSettings[collectionName].karmaWeight * Math.log(1 + Math.max(0, karma.get(documentId) ?? 0));
     return 1 - distance + karmaBonus;
   }, "desc"));
   return ranked.slice(offset, offset + limit).map(({ collectionName, documentId, chunk: closestChunk }) => (
@@ -147,7 +149,7 @@ async function rankByMeaning(filters: ResolvedSearchFilters, page: PublicSearchP
 function findTitleOrAuthorMatches(query: string, keywordMatches: SearchMatch[]): SearchMatch[] {
   const queryWords = distinctContentWords(query);
   if (!queryWords.length) return [];
-  const matches = keywordMatches.slice(0, titleOrAuthorMatchDepth).filter(({ hit }) => {
+  const matches = keywordMatches.filter(({ hit }) => {
     const words = hit?.title ? distinctContentWords(`${hit.title} ${hit.authorDisplayName ?? ""}`) : [];
     return queryWords.every(word => words.includes(word));
   });
@@ -158,17 +160,18 @@ function scoresByRank(matches: SearchMatch[], weight: number): Map<string, numbe
   return new Map(matches.map(({ id }, rank) => [id, weight / (rankOffset + rank)]));
 }
 
-/** Keyword matches beyond the scored ones come last, in their own order */
+/** Keyword matches beyond the top ones come last, in their own order */
 function mergeMatches(query: string, semanticMatches: SearchMatch[], keywordMatches: SearchMatch[]): SearchMatch[] {
+  const topKeywordMatches = keywordMatches.slice(0, topKeywordMatchCount);
   const semanticScores = scoresByRank(semanticMatches, 1);
-  const keywordScores = scoresByRank(keywordMatches.slice(0, keywordScoreDepth), keywordWeight);
+  const keywordScores = scoresByRank(topKeywordMatches, keywordWeight);
   const scoredIds = orderBy(
     uniq([...semanticScores.keys(), ...keywordScores.keys()]),
     id => (semanticScores.get(id) ?? 0) + (keywordScores.get(id) ?? 0),
     "desc",
   );
 
-  const titleOrAuthorIds = findTitleOrAuthorMatches(query, keywordMatches).map(({ id }) => id);
+  const titleOrAuthorIds = findTitleOrAuthorMatches(query, topKeywordMatches).map(({ id }) => id);
   const keywordIds = keywordMatches.map(({ id }) => id);
   const semanticMatchesById = keyBy(semanticMatches, "id");
   const keywordMatchesById = keyBy(keywordMatches, "id");
@@ -181,10 +184,10 @@ async function rankByKeywordAndMeaning(
   { query, limit, offset }: PublicSearchPage,
   context: ResolverContext,
 ): Promise<SearchRanking> {
-  const keywordDepth = Math.max(offset + limit, titleOrAuthorMatchDepth);
+  const keywordDepth = Math.max(offset + limit, topKeywordMatchCount);
   const [keywordRanking, semanticRanking] = await Promise.all([
     rankByKeyword(filters, { query, limit: keywordDepth, offset: 0 }),
-    rankByMeaning(filters, { query, limit: semanticScoreDepth, offset: 0 }, context).catch(() => null),
+    rankByMeaning(filters, { query, limit: topSemanticMatchCount, offset: 0 }, context).catch(() => null),
   ]);
   const matches = mergeMatches(query, semanticRanking?.matches ?? [], keywordRanking.matches);
   return {
@@ -209,9 +212,9 @@ export const searchModes: Record<SearchMode, SearchModeSpecification> = {
 
 /** Loads the documents of the matches that were only found by meaning, in the form they have in the search index */
 export async function loadSearchDocuments(matches: SearchMatch[], { repos }: ResolverContext): Promise<Record<string, SearchDocument>> {
-  const documents = await Promise.all(semanticCollectionNames.map(collectionName => {
+  const documents = await Promise.all(embeddedCollectionNames.map(collectionName => {
     const ids = matches.filter(match => match.collectionName === collectionName && !match.hit).map(({ id }) => id);
-    return ids.length ? semanticCollections[collectionName].getSearchDocuments(ids, repos) : [];
+    return ids.length ? semanticSearchSettings[collectionName].getSearchDocuments(ids, repos) : [];
   }));
   return keyBy(documents.flat(), "_id");
 }

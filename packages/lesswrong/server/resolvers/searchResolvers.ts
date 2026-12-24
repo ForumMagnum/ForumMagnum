@@ -39,9 +39,9 @@ export const searchGraphQLTypeDefs = gql`
 
   extend type Query {
     """
-    The mode is hybrid, keyword or semantic. Hybrid finds posts and comments by
-    keyword and by meaning, or only by keyword for an exact phrase in double
-    quotes. Keyword uses only keywords, and semantic only meaning. Tags, users and
+    The mode is hybrid, keyword or semantic. Hybrid finds posts, comments and tags
+    by keyword and by meaning, or only by keyword for an exact phrase in double
+    quotes. Keyword uses only keywords, and semantic only meaning. Users and
     sequences are always found by keyword, so semantic can't search for them.
     Posts with negative karma are left out unless includeNegativeKarma is true.
     Several authorSlugs or tagSlugs match documents with any of them. Posts and
