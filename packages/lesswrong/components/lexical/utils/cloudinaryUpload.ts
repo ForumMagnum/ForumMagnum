@@ -1,5 +1,6 @@
 import type { ForumTypeString } from "@/lib/instanceSettings";
 import { cloudinaryCloudName, cloudinaryUploadPresetEditorName } from '@/lib/instanceSettings';
+import { getCompressedImageUrl } from '@/components/common/cloudinaryHelpers';
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
@@ -84,5 +85,11 @@ export async function uploadToCloudinary(
     throw new ImageUploadError('Failed to upload image. Please try again.');
   }
 
-  return response.json();
+  const result: CloudinaryUploadResult = await response.json();
+
+  // Readers will see a compressed version of this. Request that now, because it's
+  // made when it's first requested, which can take a minute for a large GIF.
+  new Image().src = getCompressedImageUrl(result.secure_url);
+
+  return result;
 }
