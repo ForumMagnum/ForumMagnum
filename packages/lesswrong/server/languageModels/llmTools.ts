@@ -9,7 +9,7 @@ import { getEmbeddingsFromApi as getPostSearchEmbeddings } from "@/server/embedd
 import { getEmbeddingsFromApi as getCommentSearchEmbeddings } from "@/server/voyage/client";
 import { formatSearchResults, trimAndCollapseWhitespace } from "@/server/markdownApi/searchResultsMarkdown";
 import { commentIsPubliclyVisible, postIsPubliclyVisible } from "@/server/permissions/accessFilters";
-import { runKeywordSearch, searchResultTypes } from "@/server/search/publicSearch";
+import { runPublicSearch, searchResultTypes } from "@/server/search/publicSearch";
 import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
 import { fetchPublicMarkdown, getPublicMarkdownPath } from "./publicMarkdown";
 
@@ -59,12 +59,16 @@ async function searchLessWrong({ query, type }: z.infer<typeof searchLessWrongIn
   const publicContext = createAnonymousContext({ forumType: "LessWrong" });
   const sections = await Promise.all((type ? [type] : searchResultTypes).map(async (resultType) => ({
     type: resultType,
-    ...await runKeywordSearch(resultType, searchQuery, KEYWORD_SEARCH_RESULT_LIMIT, publicContext),
+    ...await runPublicSearch(
+      { mode: "keyword", types: [resultType], params: {}, negativeKarmaPosts: "ifTitleMatches" },
+      { query: searchQuery, limit: KEYWORD_SEARCH_RESULT_LIMIT, offset: 0 },
+      publicContext,
+    ),
   })));
   return formatSearchResults({
     query: searchQuery,
     summary: [
-      `- Results across all types: ${sumBy(sections, ({ totalCount }) => totalCount)}`,
+      `- Results across all types: ${sumBy(sections, ({ totalCount }) => totalCount ?? 0)}`,
       `- Per-type page size: ${KEYWORD_SEARCH_RESULT_LIMIT}`,
     ],
     page: 0,

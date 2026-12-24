@@ -5,7 +5,7 @@ import type { PublicSearchResult, SearchResultType } from "@/server/search/publi
 interface SearchResultsSection {
   type: SearchResultType;
   results: PublicSearchResult[];
-  totalCount: number;
+  totalCount: number | null;
 }
 
 interface SearchResultsMarkdownOptions {
@@ -94,7 +94,8 @@ function getSectionTitle(type: SearchResultType): string {
 }
 
 function formatSection({ type, results, totalCount }: SearchResultsSection, countLabel: string): string[] {
-  const sectionHeader = [`## ${getSectionTitle(type)} (${totalCount} ${countLabel})`, ""];
+  const count = totalCount === null ? "" : ` (${totalCount} ${countLabel})`;
+  const sectionHeader = [`## ${getSectionTitle(type)}${count}`, ""];
   if (results.length === 0) {
     return [...sectionHeader, "_No results._", ""];
   }

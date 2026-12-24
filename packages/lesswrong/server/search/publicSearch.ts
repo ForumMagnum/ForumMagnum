@@ -11,7 +11,7 @@ import { accessFilterMultiple } from "@/lib/utils/schemaUtils";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { captureException } from "@/lib/sentryWrapper";
 import { embeddingChunks } from "@/server/contentEmbeddings";
-import type { EmbeddedCollectionName } from "@/server/repos/postAndCommentSearch";
+import type { EmbeddedCollectionName, PostAndCommentSearchParams } from "@/server/repos/postAndCommentSearch";
 import { findTitleOrAuthorMatches, mergeRankings, searchByMeaning, type SemanticMatch, titleOrAuthorMatchDepth } from "@/server/search/combinedRanking";
 import { indexNameToConfig } from "@/server/search/elastic/ElasticConfig";
 import type { NegativeKarmaPosts } from "@/server/search/elastic/ElasticQuery";
@@ -20,20 +20,27 @@ import type { SearchResult } from "@/server/search/elastic/SearchResult";
 import { getSearchService } from "@/server/search/searchRequest";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 
+export type SearchMode = "hybrid" | "keyword" | "semantic";
+const searchModes: SearchMode[] = ["hybrid", "keyword", "semantic"];
+
 export type SearchResultType = Lowercase<SearchIndexCollectionName>;
 export const searchResultTypes: SearchResultType[] = ["posts", "comments", "tags", "users", "sequences"];
 
 const maxQueryLength = 1000;
 const maxElasticsearchDepth = 10_000;
-const maxCombinedSearchDepth = 500;
+const maxSemanticSearchDepth = 500;
 const semanticSnippetLength = 300;
 
 const embeddedCollections: EmbeddedCollectionName[] = ["Posts", "Comments"];
 
 const typesWithoutAuthors: SearchResultType[] = ["tags"];
 const typesWithoutTags: SearchResultType[] = ["users", "sequences"];
+const typesWithoutEmbeddings: SearchResultType[] = ["tags", "users", "sequences"];
+
+export const semanticSearchUnavailableCode = "SEMANTIC_SEARCH_UNAVAILABLE";
 
 export interface PublicSearchFilters {
+  mode?: SearchMode | null;
   types?: SearchResultType[] | null;
   authorSlugs?: string[] | null;
   tagSlugs?: string[] | null;
@@ -42,13 +49,10 @@ export interface PublicSearchFilters {
   includeNegativeKarma?: boolean | null;
 }
 
-interface KeywordSearchFilters {
+interface ResolvedSearchFilters {
+  mode: SearchMode;
   types: SearchResultType[];
   params: SearchFilterParams;
-  negativeKarmaPosts?: NegativeKarmaPosts;
-}
-
-interface ResolvedSearchFilters extends KeywordSearchFilters {
   negativeKarmaPosts: NegativeKarmaPosts;
 }
 
@@ -71,8 +75,8 @@ export interface PublicSearchResult {
 
 interface PublicSearchResults {
   results: PublicSearchResult[];
-  /** The number of keyword matches */
-  totalCount: number;
+  /** The number of keyword matches, or null if there was no keyword search */
+  totalCount: number | null;
   semanticSearchFailed: boolean;
 }
 
@@ -85,12 +89,21 @@ interface RankedDocument {
 
 interface RankedDocuments {
   ranking: RankedDocument[];
-  totalCount: number;
+  totalCount: number | null;
   semanticSearchFailed: boolean;
 }
 
 export function searchInputError(message: string): GraphQLError {
   return new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT", noSentryCapture: true } });
+}
+
+export function parseSearchMode(value?: string | null): SearchMode {
+  if (!value) return "hybrid";
+  const mode = searchModes.find(searchMode => searchMode === value.toLowerCase());
+  if (!mode) {
+    throw searchInputError(`Unknown mode "${value}". Valid modes: ${searchModes.join(", ")}.`);
+  }
+  return mode;
 }
 
 /** JavaScript reads dates like 2022-02-31 as a day in the next month */
@@ -126,9 +139,10 @@ async function getTagId(slug: string, { Tags }: ResolverContext): Promise<string
   return tag._id;
 }
 
-function getSearchableTypes({ types, authorSlugs, tagSlugs }: PublicSearchFilters): SearchResultType[] {
+function getSearchableTypes({ mode, types, authorSlugs, tagSlugs }: PublicSearchFilters): SearchResultType[] {
   const withoutAuthors = authorSlugs?.length ? typesWithoutAuthors : [];
   const withoutTags = tagSlugs?.length ? typesWithoutTags : [];
+  const withoutEmbeddings = mode === "semantic" ? typesWithoutEmbeddings : [];
   const invalidForAuthors = intersection(types, withoutAuthors);
   if (invalidForAuthors.length) {
     throw searchInputError(`The author filter can't be used when searching for ${invalidForAuthors.join(" or ")}.`);
@@ -137,7 +151,11 @@ function getSearchableTypes({ types, authorSlugs, tagSlugs }: PublicSearchFilter
   if (invalidForTags.length) {
     throw searchInputError(`The tag filter can't be used when searching for ${invalidForTags.join(" or ")}.`);
   }
-  return types?.length ? uniq(types) : difference(searchResultTypes, withoutAuthors, withoutTags);
+  const invalidForSemanticSearch = intersection(types, withoutEmbeddings);
+  if (invalidForSemanticSearch.length) {
+    throw searchInputError(`Semantic mode only finds posts and comments, so it can't be used when searching for ${invalidForSemanticSearch.join(" or ")}.`);
+  }
+  return types?.length ? uniq(types) : difference(searchResultTypes, withoutAuthors, withoutTags, withoutEmbeddings);
 }
 
 export async function resolveSearchFilters(filters: PublicSearchFilters, context: ResolverContext): Promise<ResolvedSearchFilters> {
@@ -154,6 +172,7 @@ export async function resolveSearchFilters(filters: PublicSearchFilters, context
     Promise.all((tagSlugs ?? []).map(slug => getTagId(slug, context))),
   ]);
   return {
+    mode: filters.mode ?? "hybrid",
     types,
     params: {
       authorIds,
@@ -167,7 +186,7 @@ export async function resolveSearchFilters(filters: PublicSearchFilters, context
 }
 
 async function searchByKeyword(
-  { types, params, negativeKarmaPosts }: KeywordSearchFilters,
+  { types, params, negativeKarmaPosts }: ResolvedSearchFilters,
   { query, limit, offset }: PublicSearchPage,
 ): Promise<SearchResult> {
   return await getSearchService().runUnifiedQuery({
@@ -189,30 +208,51 @@ function semanticMatchToRankedDocument(semanticMatch: SemanticMatch): RankedDocu
 
 const documentKey = ({ type, id }: RankedDocument) => `${type}:${id}`;
 
-async function rankByKeyword(filters: KeywordSearchFilters, page: PublicSearchPage): Promise<RankedDocuments> {
+async function rankByKeyword(filters: ResolvedSearchFilters, page: PublicSearchPage): Promise<RankedDocuments> {
   const { hits, nbHits } = await searchByKeyword(filters, page);
   return { ranking: hits.map(hitToRankedDocument), totalCount: nbHits, semanticSearchFailed: false };
 }
 
 function reportSemanticSearchFailure(error: unknown): null {
   // eslint-disable-next-line no-console
-  console.error("Semantic search failed, so only keyword results are returned", error);
+  console.error("Semantic search failed", error);
   captureException(error);
   return null;
 }
 
-async function rankByKeywordAndMeaning(
-  collectionNames: EmbeddedCollectionName[],
+function getSemanticSearchParams({ types, params, negativeKarmaPosts }: ResolvedSearchFilters): PostAndCommentSearchParams {
+  return {
+    collectionNames: embeddedCollections.filter(name => types.some(type => type === name.toLowerCase())),
+    filters: params,
+    includeNegativeKarma: negativeKarmaPosts === "show",
+  };
+}
+
+async function rankByMeaning(
   filters: ResolvedSearchFilters,
   { query, limit, offset }: PublicSearchPage,
   context: ResolverContext,
 ): Promise<RankedDocuments> {
-  const { params, negativeKarmaPosts } = filters;
-  const includeNegativeKarma = negativeKarmaPosts === "show";
+  const matches = await searchByMeaning(query, getSemanticSearchParams(filters), context, offset + limit)
+    .catch(reportSemanticSearchFailure);
+  if (!matches) {
+    throw new GraphQLError("Search by meaning isn't working right now. Use keyword mode, or try again later.", {
+      extensions: { code: semanticSearchUnavailableCode, noSentryCapture: true },
+    });
+  }
+  const ranking = matches.slice(offset, offset + limit).map(semanticMatchToRankedDocument);
+  return { ranking, totalCount: null, semanticSearchFailed: false };
+}
+
+async function rankByKeywordAndMeaning(
+  filters: ResolvedSearchFilters,
+  { query, limit, offset }: PublicSearchPage,
+  context: ResolverContext,
+): Promise<RankedDocuments> {
   const keywordLimit = Math.max(offset + limit, titleOrAuthorMatchDepth);
   const [{ hits, nbHits }, semanticMatches] = await Promise.all([
     searchByKeyword(filters, { query, limit: keywordLimit, offset: 0 }),
-    searchByMeaning(query, { collectionNames, filters: params, includeNegativeKarma }, context).catch(reportSemanticSearchFailure),
+    searchByMeaning(query, getSemanticSearchParams(filters), context).catch(reportSemanticSearchFailure),
   ]);
 
   const keywordDocuments = keyBy(hits.map(hitToRankedDocument), documentKey);
@@ -290,34 +330,39 @@ function trimQuery(query: string): string {
   return trimmedQuery;
 }
 
+/** Hybrid mode only uses keywords for quoted phrases, operators, pasted links and IDs, and types without embeddings */
+function getModeForQuery({ mode, types }: ResolvedSearchFilters, query: string): SearchMode {
+  if (mode !== "hybrid") return mode;
+  const reading = readSearch(query);
+  const isPlainText = reading.t === "Text" && !reading.pastedId;
+  return isPlainText && difference(types, typesWithoutEmbeddings).length ? "hybrid" : "keyword";
+}
+
+function rankDocuments(
+  mode: SearchMode,
+  filters: ResolvedSearchFilters,
+  page: PublicSearchPage,
+  context: ResolverContext,
+): Promise<RankedDocuments> {
+  switch (mode) {
+    case "hybrid": return rankByKeywordAndMeaning(filters, page, context);
+    case "keyword": return rankByKeyword(filters, page);
+    case "semantic": return rankByMeaning(filters, page, context);
+  }
+}
+
 export async function runPublicSearch(
   filters: ResolvedSearchFilters,
   { query, limit, offset }: PublicSearchPage,
   context: ResolverContext,
 ): Promise<PublicSearchResults> {
   const page = { query: trimQuery(query), limit, offset };
-  const reading = readSearch(page.query);
-  const isPlainText = reading.t === "Text" && !reading.pastedId;
-  const collectionNames = isPlainText ? embeddedCollections.filter(name => filters.types.some(type => type === name.toLowerCase())) : [];
-  const maxDepth = collectionNames.length ? maxCombinedSearchDepth : maxElasticsearchDepth;
+  const mode = getModeForQuery(filters, page.query);
+  const maxDepth = mode === "keyword" ? maxElasticsearchDepth : maxSemanticSearchDepth;
   if (offset + limit > maxDepth) {
     throw searchInputError(`Only the first ${maxDepth} results can be fetched. Narrow the search with filters instead.`);
   }
 
-  const { ranking, totalCount, semanticSearchFailed } = collectionNames.length
-    ? await rankByKeywordAndMeaning(collectionNames, filters, page, context)
-    : await rankByKeyword(filters, page);
-
+  const { ranking, totalCount, semanticSearchFailed } = await rankDocuments(mode, filters, page, context);
   return { results: await loadResults(ranking, context), totalCount, semanticSearchFailed };
-}
-
-/** For the on-site chat. Finds posts with negative karma by their titles, like the site's own search. */
-export async function runKeywordSearch(
-  type: SearchResultType,
-  query: string,
-  limit: number,
-  context: ResolverContext,
-): Promise<Omit<PublicSearchResults, "semanticSearchFailed">> {
-  const { ranking, totalCount } = await rankByKeyword({ types: [type], params: {} }, { query: trimQuery(query), limit, offset: 0 });
-  return { results: await loadResults(ranking, context), totalCount };
 }

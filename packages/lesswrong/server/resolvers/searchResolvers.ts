@@ -1,9 +1,10 @@
 import gql from "graphql-tag";
-import { parseSearchDate, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError } from "@/server/search/publicSearch";
+import { parseSearchDate, parseSearchMode, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError } from "@/server/search/publicSearch";
 import { combinedSearchLimits } from "@/server/search/publicSearchLimits";
 
-interface SearchArgs extends Omit<PublicSearchFilters, "after" | "before"> {
+interface SearchArgs extends Omit<PublicSearchFilters, "mode" | "after" | "before"> {
   query: string;
+  mode: string;
   after?: string | null;
   before?: string | null;
   limit: number;
@@ -32,16 +33,17 @@ export const searchGraphQLTypeDefs = gql`
 
   type SearchResults {
     results: [SearchResult!]!
-    "Number of keyword matches"
-    totalCount: Int!
+    "Number of keyword matches, or null in semantic mode"
+    totalCount: Int
   }
 
   extend type Query {
     """
-    Finds posts and comments by keyword and by meaning, and tags, users and
-    sequences by keyword only. An exact phrase in double quotes turns off
-    searching by meaning. Posts with negative karma are left out unless
-    includeNegativeKarma is true.
+    The mode can be hybrid, keyword or semantic. Hybrid finds posts and comments by
+    keyword and by meaning, except that an exact phrase in double quotes is only
+    found by keyword. Semantic finds posts and comments by meaning only. Tags,
+    users and sequences are always found by keyword.
+    Posts with negative karma are left out unless includeNegativeKarma is true.
     Several authorSlugs or tagSlugs match documents with any of them. Posts and
     comments match the tags of the post, and tags match themselves.
     Users and sequences have no tags, and tags have no author.
@@ -51,6 +53,7 @@ export const searchGraphQLTypeDefs = gql`
     """
     search(
       query: String!
+      mode: String! = "hybrid"
       types: [SearchResultType!]
       authorSlugs: [String!]
       tagSlugs: [String!]
@@ -64,7 +67,7 @@ export const searchGraphQLTypeDefs = gql`
 `;
 
 export const searchGraphQLQueries = {
-  async search(_root: void, { query, limit, offset, after, before, ...filters }: SearchArgs, context: ResolverContext) {
+  async search(_root: void, { query, mode, limit, offset, after, before, ...filters }: SearchArgs, context: ResolverContext) {
     if (limit < 1 || limit > combinedSearchLimits.max) {
       throw searchInputError(`limit must be between 1 and ${combinedSearchLimits.max}.`);
     }
@@ -73,6 +76,7 @@ export const searchGraphQLQueries = {
     }
     const resolvedFilters = await resolveSearchFilters({
       ...filters,
+      mode: parseSearchMode(mode),
       after: parseSearchDate("after", after),
       before: parseSearchDate("before", before),
     }, context);

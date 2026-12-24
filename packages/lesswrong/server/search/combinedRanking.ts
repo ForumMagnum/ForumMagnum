@@ -1,4 +1,5 @@
 import LRU from "lru-cache";
+import chunk from "lodash/chunk";
 import orderBy from "lodash/orderBy";
 import uniq from "lodash/uniq";
 import { loadByIds } from "@/lib/loaders";
@@ -8,7 +9,7 @@ import { embedSearchQuery } from "@/server/contentEmbeddings";
 import type { EmbeddedCollectionName, PostAndCommentSearchParams } from "@/server/repos/postAndCommentSearch";
 import { distinctContentWords } from "@/server/search/elastic/parseQuery";
 
-const semanticResultCount = 60;
+const semanticGroupSize = 60;
 const scoredKeywordResultCount = 10;
 const keywordWeight = 0.5;
 const rankOffset = 10;
@@ -51,19 +52,25 @@ async function loadKarma(matches: SemanticMatch[], context: ResolverContext): Pr
   return new Map(filterNonnull([...posts, ...comments]).map(({ _id, baseScore }) => [_id, baseScore]));
 }
 
+/**
+ * Karma only reorders the matches within each group of 60, so that a result has
+ * the same place however many are fetched.
+ */
 export async function searchByMeaning(
   query: string,
   params: PostAndCommentSearchParams,
   context: ResolverContext,
+  minimumCount = semanticGroupSize,
 ): Promise<SemanticMatch[]> {
   const { model, embeddings } = await cachedPromise(queryEmbeddings, query, () => embedSearchQuery(query));
-  const matches = await context.repos.contentEmbeddings.nearest(params, model, embeddings, semanticResultCount);
+  const count = Math.ceil(minimumCount / semanticGroupSize) * semanticGroupSize;
+  const matches = await context.repos.contentEmbeddings.nearest(params, model, embeddings, count);
   const karma = await loadKarma(matches, context);
-  return orderBy(
-    matches,
+  return chunk(matches, semanticGroupSize).flatMap(group => orderBy(
+    group,
     ({ collectionName, documentId, distance }) => 1 - distance + karmaBonus(collectionName, karma.get(documentId) ?? 0),
     "desc",
-  );
+  ));
 }
 
 /**

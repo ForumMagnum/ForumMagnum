@@ -54,8 +54,7 @@ export type QueryData = {
   negativeKarmaPosts?: NegativeKarmaPosts,
 }
 
-/** By default, posts with negative karma are only found by their titles */
-export type NegativeKarmaPosts = "hide" | "show";
+export type NegativeKarmaPosts = "hide" | "show" | "ifTitleMatches";
 
 export type Fuzziness = "AUTO" | number;
 
@@ -271,7 +270,7 @@ class ElasticQuery {
 
   private compileFiltersUnlessTitleMatches(): QueryDslQueryContainer[] {
     const {title, filtersUnlessTitleMatches = []} = this.config;
-    const {negativeKarmaPosts} = this.queryData;
+    const {negativeKarmaPosts = "ifTitleMatches"} = this.queryData;
     if (negativeKarmaPosts === "show") return [];
     const search = positiveText(this.queryData.search);
     if (negativeKarmaPosts === "hide" || !title || distinctContentWords(search).length < 2) {

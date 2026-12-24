@@ -1062,16 +1062,17 @@ type SearchResult {
 
 type SearchResults {
   results: [SearchResult!]!
-  "Number of keyword matches"
-  totalCount: Int!
+  "Number of keyword matches, or null in semantic mode"
+  totalCount: Int
 }
 
 extend type Query {
   """
-  Finds posts and comments by keyword and by meaning, and tags, users and
-  sequences by keyword only. An exact phrase in double quotes turns off
-  searching by meaning. Posts with negative karma are left out unless
-  includeNegativeKarma is true.
+  The mode can be hybrid, keyword or semantic. Hybrid finds posts and comments by
+  keyword and by meaning, except that an exact phrase in double quotes is only
+  found by keyword. Semantic finds posts and comments by meaning only. Tags,
+  users and sequences are always found by keyword.
+  Posts with negative karma are left out unless includeNegativeKarma is true.
   Several authorSlugs or tagSlugs match documents with any of them. Posts and
   comments match the tags of the post, and tags match themselves.
   Users and sequences have no tags, and tags have no author.
@@ -1079,7 +1080,7 @@ extend type Query {
   sequence was created: from after, up to but not including before. They can be
   YYYY-MM-DD or a full ISO 8601 time, in UTC.
   """
-  search(query: String!, types: [SearchResultType!], authorSlugs: [String!], tagSlugs: [String!], after: String, before: String, includeNegativeKarma: Boolean! = false, limit: Int! = 20, offset: Int! = 0): SearchResults!
+  search(query: String!, mode: String! = "hybrid", types: [SearchResultType!], authorSlugs: [String!], tagSlugs: [String!], after: String, before: String, includeNegativeKarma: Boolean! = false, limit: Int! = 20, offset: Int! = 0): SearchResults!
 }
 
 extend type Mutation {

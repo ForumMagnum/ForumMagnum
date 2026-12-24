@@ -1,6 +1,6 @@
 import { queryRequestSchema } from "@/lib/search/NativeSearchClient";
 import { isSearchPageParameter } from "@/lib/search/searchFilters";
-import { parseSearchDate, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType, searchResultTypes } from "@/server/search/publicSearch";
+import { parseSearchDate, parseSearchMode, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType, searchResultTypes, semanticSearchUnavailableCode } from "@/server/search/publicSearch";
 import { combinedSearchLimits, keywordSearchLimits, type SearchResultLimits } from "@/server/search/publicSearchLimits";
 import { runSearchRequest } from "@/server/search/searchRequest";
 import { createMarkdownResponse, parsePageParam } from "@/server/markdownApi/apiUtil";
@@ -11,7 +11,7 @@ import { GraphQLError } from "graphql";
 import sumBy from "lodash/sumBy";
 import type { NextRequest } from "next/server";
 
-const searchParameters = ["search", "query", "type", "author", "tag", "after", "before", "includeNegativeKarma", "limit", "page"];
+const searchParameters = ["search", "query", "type", "author", "tag", "after", "before", "includeNegativeKarma", "mode", "limit", "page"];
 
 const resultLimits: Record<SearchResultType, SearchResultLimits> = {
   posts: combinedSearchLimits,
@@ -52,6 +52,7 @@ function parseTypes(params: URLSearchParams): SearchResultType[] {
 
 function parseFilters(params: URLSearchParams): PublicSearchFilters {
   return {
+    mode: parseSearchMode(params.get("mode")),
     types: parseTypes(params),
     authorSlugs: parseList(params, "author"),
     tagSlugs: parseList(params, "tag"),
@@ -96,10 +97,11 @@ async function runMarkdownSearchQuery(
   const activeFilters = ["author", "tag", "after", "before", "includeNegativeKarma"]
     .flatMap(name => searchParams.getAll(name).map(value => `${name}=${value}`));
   const summary = [
+    `- Mode: ${filters.mode}`,
     ...(activeFilters.length ? [`- Filters: \`${activeFilters.join("&")}\``] : []),
     ...(ignoredParameters.length ? [`- Ignored parameters: ${ignoredParameters.join(", ")}. These only work on the HTML search page; to filter here, use type, author, tag, after and before.`] : []),
     ...(sections.some(({ semanticSearchFailed }) => semanticSearchFailed) ? ["- Search by meaning isn't working right now, so these are keyword results only."] : []),
-    `- Keyword matches across all types: ${sumBy(sections, ({ totalCount }) => totalCount)}`,
+    ...(filters.mode === "semantic" ? [] : [`- Keyword matches across all types: ${sumBy(sections, ({ totalCount }) => totalCount ?? 0)}`]),
     `- Per-type page size: ${sections.map(({ type, limit }) => `${type} ${limit}`).join(", ")}`,
   ];
   return createMarkdownResponse(formatSearchResults({ query: searchQuery, summary, page, sections, countLabel: "keyword matches" }));
@@ -112,9 +114,15 @@ function getSearchDocumentationResponse(req: NextRequest): Response {
 
 Use this endpoint to search posts, comments, wikitags, users, and sequences.
 
-Posts and comments are found by keyword and by meaning, merged into one ranking for each type. Posts whose title or author contains every word of the search come first, if there are only a few. Wikitags, users and sequences are found by keyword only.
+There are three modes:
 
-Describe what you're looking for in a few words or a sentence, and search again with different wording if needed. For posts and comments with an exact phrase, put it in double quotes, which turns off searching by meaning.
+- \`hybrid\` (the default) finds posts and comments by keyword and by meaning, merged into one ranking for each type. Posts whose title or author contains every word of the search come first, if there are only a few. Quoted phrases, \`-word\`, \`author:\`, \`tag:\` and pasted links use keywords only.
+- \`keyword\` finds everything by keyword only.
+- \`semantic\` finds posts and comments by meaning only. Quotes and operators have no effect.
+
+Wikitags, users and sequences are always found by keyword, so semantic mode can't search for them.
+
+Describe what you're looking for in a few words or a sentence, and search again with different wording if needed. For an exact phrase, use hybrid or keyword mode and put it in double quotes.
 
 ## Usage
 
@@ -131,6 +139,7 @@ Examples:
 ## Parameters
 
 - \`search\` (required for results): search text. \`query\` also works.
+- \`mode\` (optional): \`hybrid\`, \`keyword\` or \`semantic\`. Default: \`hybrid\`.
 - \`type\` (optional): any of \`posts\`, \`comments\`, \`tags\` (wikitags), \`users\`, \`sequences\`. Default: all.
 - \`author\` (optional): author slug, from the profile URL \`/users/{slug}\`
 - \`tag\` (optional): wikitag slug, from the wikitag URL \`/w/{slug}\`
@@ -168,7 +177,8 @@ export async function GET(req: NextRequest) {
     return await runMarkdownSearchQuery(req, searchQuery, ignoredParameters);
   } catch (e) {
     if (e instanceof GraphQLError) {
-      return createMarkdownResponse(`${e.message}\n\nDocumentation: /api/search`, 400);
+      const status = e.extensions.code === semanticSearchUnavailableCode ? 503 : 400;
+      return createMarkdownResponse(`${e.message}\n\nDocumentation: /api/search`, status);
     }
     throw e;
   }

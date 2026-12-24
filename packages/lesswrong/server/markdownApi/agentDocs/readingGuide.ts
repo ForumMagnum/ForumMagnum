@@ -34,6 +34,9 @@ searches with different wording. To find a post you know of, search for words fr
 its title and its author's name. For an exact phrase, put it in double quotes, which
 turns off searching by meaning.
 
+- mode: hybrid, keyword or semantic. Default: hybrid, which searches by keyword and
+  by meaning. keyword doesn't search by meaning. semantic searches only by meaning,
+  finds only posts and comments, and ignores quotes
 - type: posts, comments, tags, users or sequences. Default: all of them
 - author: a user's slug
 - tag: a wikitag's slug
