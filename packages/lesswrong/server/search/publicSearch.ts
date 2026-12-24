@@ -14,6 +14,7 @@ import { embeddingChunks } from "@/server/contentEmbeddings";
 import type { EmbeddedCollectionName } from "@/server/repos/postAndCommentSearch";
 import { findTitleOrAuthorMatches, mergeRankings, searchByMeaning, type SemanticMatch, titleOrAuthorMatchDepth } from "@/server/search/combinedRanking";
 import { indexNameToConfig } from "@/server/search/elastic/ElasticConfig";
+import type { NegativeKarmaPosts } from "@/server/search/elastic/ElasticQuery";
 import { readSearch } from "@/server/search/elastic/ElasticSearchReading";
 import type { SearchResult } from "@/server/search/elastic/SearchResult";
 import { getSearchService } from "@/server/search/searchRequest";
@@ -41,10 +42,14 @@ export interface PublicSearchFilters {
   includeNegativeKarma?: boolean | null;
 }
 
-interface ResolvedSearchFilters {
+interface KeywordSearchFilters {
   types: SearchResultType[];
   params: SearchFilterParams;
-  includeNegativeKarma: boolean;
+  negativeKarmaPosts?: NegativeKarmaPosts;
+}
+
+interface ResolvedSearchFilters extends KeywordSearchFilters {
+  negativeKarmaPosts: NegativeKarmaPosts;
 }
 
 interface PublicSearchPage {
@@ -157,18 +162,18 @@ export async function resolveSearchFilters(filters: PublicSearchFilters, context
       publishedBefore: before ? before.getTime() - 1 : undefined,
       af: context.forumType === "AlignmentForum" ? true : undefined,
     },
-    includeNegativeKarma: filters.includeNegativeKarma ?? false,
+    negativeKarmaPosts: filters.includeNegativeKarma ? "show" : "hide",
   };
 }
 
 async function searchByKeyword(
-  { types, params, includeNegativeKarma }: ResolvedSearchFilters,
+  { types, params, negativeKarmaPosts }: KeywordSearchFilters,
   { query, limit, offset }: PublicSearchPage,
 ): Promise<SearchResult> {
   return await getSearchService().runUnifiedQuery({
     indexName: types.join(","),
     params: { ...params, query, hitsPerPage: limit, highlightPreTag: "", highlightPostTag: "" },
-  }, { offset, negativeKarmaPosts: includeNegativeKarma ? "show" : "hide" });
+  }, { offset, negativeKarmaPosts });
 }
 
 function hitToRankedDocument(hit: SearchDocument): RankedDocument {
@@ -184,7 +189,7 @@ function semanticMatchToRankedDocument(semanticMatch: SemanticMatch): RankedDocu
 
 const documentKey = ({ type, id }: RankedDocument) => `${type}:${id}`;
 
-async function rankByKeyword(filters: ResolvedSearchFilters, page: PublicSearchPage): Promise<RankedDocuments> {
+async function rankByKeyword(filters: KeywordSearchFilters, page: PublicSearchPage): Promise<RankedDocuments> {
   const { hits, nbHits } = await searchByKeyword(filters, page);
   return { ranking: hits.map(hitToRankedDocument), totalCount: nbHits, semanticSearchFailed: false };
 }
@@ -202,7 +207,8 @@ async function rankByKeywordAndMeaning(
   { query, limit, offset }: PublicSearchPage,
   context: ResolverContext,
 ): Promise<RankedDocuments> {
-  const { params, includeNegativeKarma } = filters;
+  const { params, negativeKarmaPosts } = filters;
+  const includeNegativeKarma = negativeKarmaPosts === "show";
   const keywordLimit = Math.max(offset + limit, titleOrAuthorMatchDepth);
   const [{ hits, nbHits }, semanticMatches] = await Promise.all([
     searchByKeyword(filters, { query, limit: keywordLimit, offset: 0 }),
@@ -251,27 +257,7 @@ function getSemanticSnippet(hit: SearchDocument, { chunk }: SemanticMatch): stri
   return text ? truncate(text.replace(/\s+/g, " "), { length: semanticSnippetLength, separator: " " }) : null;
 }
 
-export async function runPublicSearch(
-  filters: ResolvedSearchFilters,
-  { query, limit, offset }: PublicSearchPage,
-  context: ResolverContext,
-): Promise<PublicSearchResults> {
-  const page = { query: query.trim(), limit, offset };
-  if (!page.query || page.query.length > maxQueryLength) {
-    throw searchInputError(`The search text must be between 1 and ${maxQueryLength} characters.`);
-  }
-  const reading = readSearch(page.query);
-  const isPlainText = reading.t === "Text" && !reading.pastedId;
-  const collectionNames = isPlainText ? embeddedCollections.filter(name => filters.types.some(type => type === name.toLowerCase())) : [];
-  const maxDepth = collectionNames.length ? maxCombinedSearchDepth : maxElasticsearchDepth;
-  if (offset + limit > maxDepth) {
-    throw searchInputError(`Only the first ${maxDepth} results can be fetched. Narrow the search with filters instead.`);
-  }
-
-  const { ranking, totalCount, semanticSearchFailed } = collectionNames.length
-    ? await rankByKeywordAndMeaning(collectionNames, filters, page, context)
-    : await rankByKeyword(filters, page);
-
+async function loadResults(ranking: RankedDocument[], context: ResolverContext): Promise<PublicSearchResult[]> {
   const [posts, comments, tags, users, sequences, missingHits] = await Promise.all([
     loadVisibleDocuments("Posts", "posts", ranking, context),
     loadVisibleDocuments("Comments", "comments", ranking, context),
@@ -293,5 +279,45 @@ export async function runPublicSearch(
       case "sequences": return sequences[id] ? { type, sequence: sequences[id], ...shared } : null;
     }
   });
-  return { results: filterNonnull(results), totalCount, semanticSearchFailed };
+  return filterNonnull(results);
+}
+
+function trimQuery(query: string): string {
+  const trimmedQuery = query.trim();
+  if (!trimmedQuery || trimmedQuery.length > maxQueryLength) {
+    throw searchInputError(`The search text must be between 1 and ${maxQueryLength} characters.`);
+  }
+  return trimmedQuery;
+}
+
+export async function runPublicSearch(
+  filters: ResolvedSearchFilters,
+  { query, limit, offset }: PublicSearchPage,
+  context: ResolverContext,
+): Promise<PublicSearchResults> {
+  const page = { query: trimQuery(query), limit, offset };
+  const reading = readSearch(page.query);
+  const isPlainText = reading.t === "Text" && !reading.pastedId;
+  const collectionNames = isPlainText ? embeddedCollections.filter(name => filters.types.some(type => type === name.toLowerCase())) : [];
+  const maxDepth = collectionNames.length ? maxCombinedSearchDepth : maxElasticsearchDepth;
+  if (offset + limit > maxDepth) {
+    throw searchInputError(`Only the first ${maxDepth} results can be fetched. Narrow the search with filters instead.`);
+  }
+
+  const { ranking, totalCount, semanticSearchFailed } = collectionNames.length
+    ? await rankByKeywordAndMeaning(collectionNames, filters, page, context)
+    : await rankByKeyword(filters, page);
+
+  return { results: await loadResults(ranking, context), totalCount, semanticSearchFailed };
+}
+
+/** For the on-site chat. Finds posts with negative karma by their titles, like the site's own search. */
+export async function runKeywordSearch(
+  type: SearchResultType,
+  query: string,
+  limit: number,
+  context: ResolverContext,
+): Promise<Omit<PublicSearchResults, "semanticSearchFailed">> {
+  const { ranking, totalCount } = await rankByKeyword({ types: [type], params: {} }, { query: trimQuery(query), limit, offset: 0 });
+  return { results: await loadResults(ranking, context), totalCount };
 }

@@ -1,3 +1,5 @@
+import { combinedSearchLimits, keywordSearchLimits } from "@/server/search/publicSearchLimits";
+
 export const readingGuideMarkdown = (urlPrefix: string) => `---
 name: lesswrong
 version: 3.0.0
@@ -39,8 +41,8 @@ turns off searching by meaning.
   but not the before date
 - includeNegativeKarma: true to include posts with negative karma, which are left
   out by default
-- limit: results of each type. Default 30 for posts and comments (maximum 100), and
-  5 for the others (maximum 20)
+- limit: results of each type. Default ${combinedSearchLimits.default} for posts and comments (maximum ${combinedSearchLimits.max}), and
+  ${keywordSearchLimits.default} for the others (maximum ${keywordSearchLimits.max})
 - page: starts at 0
 
 For giving several values at once, and what each filter applies to, see

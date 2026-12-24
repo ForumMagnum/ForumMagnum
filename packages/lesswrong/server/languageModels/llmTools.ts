@@ -1,4 +1,5 @@
 import { gateway, tool, type ToolSet } from "ai";
+import sumBy from "lodash/sumBy";
 import { z } from "zod";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 import { htmlToTextDefault } from "@/lib/htmlToText";
@@ -6,9 +7,13 @@ import { asyncFilter } from "@/lib/utils/asyncUtils";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { getEmbeddingsFromApi as getPostSearchEmbeddings } from "@/server/embeddings";
 import { getEmbeddingsFromApi as getCommentSearchEmbeddings } from "@/server/voyage/client";
+import { formatSearchResults, trimAndCollapseWhitespace } from "@/server/markdownApi/searchResultsMarkdown";
 import { commentIsPubliclyVisible, postIsPubliclyVisible } from "@/server/permissions/accessFilters";
+import { runKeywordSearch, searchResultTypes } from "@/server/search/publicSearch";
+import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
 import { fetchPublicMarkdown, getPublicMarkdownPath } from "./publicMarkdown";
 
+const KEYWORD_SEARCH_RESULT_LIMIT = 10;
 const SEMANTIC_SEARCH_RESULT_LIMIT = 10;
 const COMMENT_SNIPPET_CHARACTERS = 300;
 
@@ -50,12 +55,22 @@ export function getLlmTools(context: ResolverContext): ToolSet {
 }
 
 async function searchLessWrong({ query, type }: z.infer<typeof searchLessWrongInputSchema>): Promise<string> {
-  const params = new URLSearchParams({
-    search: query,
-    limit: "10",
-    ...(type ? { type } : {}),
+  const searchQuery = trimAndCollapseWhitespace(query);
+  const publicContext = createAnonymousContext({ forumType: "LessWrong" });
+  const sections = await Promise.all((type ? [type] : searchResultTypes).map(async (resultType) => ({
+    type: resultType,
+    ...await runKeywordSearch(resultType, searchQuery, KEYWORD_SEARCH_RESULT_LIMIT, publicContext),
+  })));
+  return formatSearchResults({
+    query: searchQuery,
+    summary: [
+      `- Results across all types: ${sumBy(sections, ({ totalCount }) => totalCount)}`,
+      `- Per-type page size: ${KEYWORD_SEARCH_RESULT_LIMIT}`,
+    ],
+    page: 0,
+    sections,
+    countLabel: "total",
   });
-  return await fetchPublicMarkdown(`/api/search?${params}`);
 }
 
 async function semanticSearchLessWrong({ query, type }: z.infer<typeof semanticSearchLessWrongInputSchema>, context: ResolverContext): Promise<string> {

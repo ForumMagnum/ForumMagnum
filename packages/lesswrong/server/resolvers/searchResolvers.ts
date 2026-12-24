@@ -1,7 +1,6 @@
 import gql from "graphql-tag";
 import { parseSearchDate, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError } from "@/server/search/publicSearch";
-
-const maxLimit = 100;
+import { combinedSearchLimits } from "@/server/search/publicSearchLimits";
 
 interface SearchArgs extends Omit<PublicSearchFilters, "after" | "before"> {
   query: string;
@@ -58,7 +57,7 @@ export const searchGraphQLTypeDefs = gql`
       after: String
       before: String
       includeNegativeKarma: Boolean! = false
-      limit: Int! = 30
+      limit: Int! = ${combinedSearchLimits.default}
       offset: Int! = 0
     ): SearchResults!
   }
@@ -66,8 +65,8 @@ export const searchGraphQLTypeDefs = gql`
 
 export const searchGraphQLQueries = {
   async search(_root: void, { query, limit, offset, after, before, ...filters }: SearchArgs, context: ResolverContext) {
-    if (limit < 1 || limit > maxLimit) {
-      throw searchInputError(`limit must be between 1 and ${maxLimit}.`);
+    if (limit < 1 || limit > combinedSearchLimits.max) {
+      throw searchInputError(`limit must be between 1 and ${combinedSearchLimits.max}.`);
     }
     if (offset < 0) {
       throw searchInputError("offset can't be negative.");

@@ -1,26 +1,19 @@
 import { queryRequestSchema } from "@/lib/search/NativeSearchClient";
 import { isSearchPageParameter } from "@/lib/search/searchFilters";
-import { filterNonnull } from "@/lib/utils/typeGuardUtils";
-import { parseSearchDate, PublicSearchFilters, PublicSearchResult, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType, searchResultTypes } from "@/server/search/publicSearch";
+import { parseSearchDate, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType, searchResultTypes } from "@/server/search/publicSearch";
+import { combinedSearchLimits, keywordSearchLimits, type SearchResultLimits } from "@/server/search/publicSearchLimits";
 import { runSearchRequest } from "@/server/search/searchRequest";
 import { createMarkdownResponse, parsePageParam } from "@/server/markdownApi/apiUtil";
-import { formatMarkdownDate } from "@/server/markdownComponents/MarkdownDate";
+import { formatSearchResults, trimAndCollapseWhitespace } from "@/server/markdownApi/searchResultsMarkdown";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { GraphQLError } from "graphql";
+import sumBy from "lodash/sumBy";
 import type { NextRequest } from "next/server";
 
 const searchParameters = ["search", "query", "type", "author", "tag", "after", "before", "includeNegativeKarma", "limit", "page"];
 
-interface ResultLimits {
-  default: number;
-  max: number;
-}
-
-const combinedSearchLimits: ResultLimits = { default: 30, max: 100 };
-const keywordSearchLimits: ResultLimits = { default: 5, max: 20 };
-
-const resultLimits: Record<SearchResultType, ResultLimits> = {
+const resultLimits: Record<SearchResultType, SearchResultLimits> = {
   posts: combinedSearchLimits,
   comments: combinedSearchLimits,
   tags: keywordSearchLimits,
@@ -28,7 +21,7 @@ const resultLimits: Record<SearchResultType, ResultLimits> = {
   sequences: keywordSearchLimits,
 };
 
-function parseLimit(value: string | null, limits: ResultLimits): number {
+function parseLimit(value: string | null, limits: SearchResultLimits): number {
   if (!value) return limits.default;
   const parsed = Number.parseInt(value, 10);
   if (!Number.isFinite(parsed) || parsed <= 0) return limits.default;
@@ -84,83 +77,6 @@ function getIgnoredParameters(params: URLSearchParams): string[] {
   return others.filter(isSearchPageParameter);
 }
 
-function trimAndCollapseWhitespace(value: string): string {
-  return value.replaceAll(/\s+/g, " ").trim();
-}
-
-function truncate(value: string, maxLength: number): string {
-  if (value.length <= maxLength) return value;
-  return `${value.slice(0, maxLength).trimEnd()}...`;
-}
-
-function escapeMarkdown(value: string): string {
-  return value.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
-}
-
-function formatListItem(title: string, markdownUrl: string | null, details?: string[]): string {
-  const safeTitle = escapeMarkdown(title);
-  const detailText = details && details.length > 0 ? ` - ${details.join(" | ")}` : "";
-  const linkedTitle = markdownUrl ? `[${safeTitle}](${markdownUrl})` : safeTitle;
-  return `- ${linkedTitle}${detailText}`;
-}
-
-function getResultTitle(hit: SearchDocument, type: SearchResultType): string {
-  if (type === "posts") return hit.title ?? "Untitled post";
-  if (type === "comments") return `Comment on ${hit.postTitle ?? hit.tagName ?? "LessWrong"}`;
-  if (type === "tags") return hit.name ?? "Untitled tag";
-  if (type === "users") return hit.displayName ?? hit.username ?? hit.slug ?? "User";
-  if (type === "sequences") return hit.title ?? "Untitled sequence";
-  return hit.title ?? hit.name ?? hit._id;
-}
-
-function getResultMarkdownUrl(hit: SearchDocument, type: SearchResultType): string | null {
-  if (type === "posts") return `/api/post/${hit._id}`;
-  if (type === "comments") {
-    const postExists = typeof hit.postSlug === "string";
-    if (postExists) return `/api/post/${hit.postSlug || hit.postId}/comments/${hit._id}`;
-    if (hit.tagSlug) return `/w/${hit.tagSlug}/discussion#${hit._id}`;
-    return null;
-  }
-  if (type === "tags") return `/api/tag/${hit.slug}`;
-  if (type === "users") return `/api/user/${hit.slug}`;
-  return `/api/sequence/${hit._id}`;
-}
-
-function getResultDetails({ hit, type, snippet }: PublicSearchResult): string[] {
-  const snippetDetail = snippet ? `snippet: ${truncate(snippet, 220)}` : null;
-  if (type === "posts") {
-    const details = [
-      hit.authorDisplayName ? `author: ${hit.authorDisplayName}` : null,
-      Number.isFinite(hit.baseScore) ? `karma: ${hit.baseScore}` : null,
-      hit.postedAt ? `date: ${formatMarkdownDate(hit.postedAt)}` : null,
-    ];
-    return details.filter((value): value is string => !!value);
-  }
-  if (type === "comments") {
-    return filterNonnull([
-      hit.authorDisplayName ? `author: ${hit.authorDisplayName}` : null,
-      Number.isFinite(hit.baseScore) ? `karma: ${hit.baseScore}` : null,
-      hit.postedAt ? `date: ${formatMarkdownDate(hit.postedAt)}` : null,
-      snippetDetail,
-    ]);
-  }
-  if (type === "users") {
-    return filterNonnull([
-      Number.isFinite(hit.karma) ? `karma: ${hit.karma}` : null,
-      snippet ? `bio: ${truncate(snippet, 180)}` : null,
-    ]);
-  }
-  return filterNonnull([snippetDetail]);
-}
-
-function getSectionTitle(type: SearchResultType): string {
-  if (type === "posts") return "Posts";
-  if (type === "comments") return "Comments";
-  if (type === "tags") return "Wikitags";
-  if (type === "users") return "Users";
-  return "Sequences";
-}
-
 async function runMarkdownSearchQuery(
   req: NextRequest,
   searchQuery: string,
@@ -171,44 +87,22 @@ async function runMarkdownSearchQuery(
   const context = await getContextFromReqAndRes({ req, isSSR: false });
   const filters = await resolveSearchFilters(parseFilters(searchParams), context);
 
-  const sectionResults = await Promise.all(filters.types.map(async (type) => {
+  const sections = await Promise.all(filters.types.map(async (type) => {
     const limit = parseLimit(searchParams.get("limit"), resultLimits[type]);
     const searchPage = { query: searchQuery, limit, offset: page * limit };
     return { type, limit, ...await runPublicSearch({ ...filters, types: [type] }, searchPage, context) };
   }));
 
-  const totalHits = sectionResults.reduce((sum, { totalCount }) => sum + totalCount, 0);
   const activeFilters = ["author", "tag", "after", "before", "includeNegativeKarma"]
     .flatMap(name => searchParams.getAll(name).map(value => `${name}=${value}`));
-  const headerLines = [
-    `# Search Results: ${searchQuery}`,
-    "",
-    `- Query: \`${searchQuery}\``,
+  const summary = [
     ...(activeFilters.length ? [`- Filters: \`${activeFilters.join("&")}\``] : []),
     ...(ignoredParameters.length ? [`- Ignored parameters: ${ignoredParameters.join(", ")}. These only work on the HTML search page; to filter here, use type, author, tag, after and before.`] : []),
-    ...(sectionResults.some(({ semanticSearchFailed }) => semanticSearchFailed) ? ["- Search by meaning isn't working right now, so these are keyword results only."] : []),
-    `- Keyword matches across all types: ${totalHits}`,
-    `- Per-type page size: ${sectionResults.map(({ type, limit }) => `${type} ${limit}`).join(", ")}`,
-    `- Page: ${page} (the first page is 0)`,
-    `- HTML search page: [/search?search=${encodeURIComponent(searchQuery)}](/search?search=${encodeURIComponent(searchQuery)})`,
-    `- Markdown docs/search endpoint: [/api/search](/api/search)`,
-    "",
+    ...(sections.some(({ semanticSearchFailed }) => semanticSearchFailed) ? ["- Search by meaning isn't working right now, so these are keyword results only."] : []),
+    `- Keyword matches across all types: ${sumBy(sections, ({ totalCount }) => totalCount)}`,
+    `- Per-type page size: ${sections.map(({ type, limit }) => `${type} ${limit}`).join(", ")}`,
   ];
-
-  const sections = sectionResults.flatMap(({ type, results, totalCount }) => {
-    const sectionHeader = [`## ${getSectionTitle(type)} (${totalCount} keyword matches)`, ""];
-    if (results.length === 0) {
-      return [...sectionHeader, "_No results._", ""];
-    }
-    const formattedHits = results.map((result) => formatListItem(
-      getResultTitle(result.hit, type),
-      getResultMarkdownUrl(result.hit, type),
-      getResultDetails(result),
-    ));
-    return [...sectionHeader, ...formattedHits, ""];
-  });
-
-  return createMarkdownResponse([...headerLines, ...sections].join("\n"));
+  return createMarkdownResponse(formatSearchResults({ query: searchQuery, summary, page, sections, countLabel: "keyword matches" }));
 }
 
 function getSearchDocumentationResponse(req: NextRequest): Response {
