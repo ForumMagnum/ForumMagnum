@@ -8,12 +8,13 @@ import { generateCollectionTypeNames } from './generateCollectionTypeNames';
 import { generateInputTypes } from './generateInputTypes';
 import { getTypeDefs } from '../vulcan-lib/apollo-server/initGraphQL';
 import { generate } from '@graphql-codegen/cli'
-import { Kind, parse, print } from 'graphql';
+import { print, stripIgnoredCharacters } from 'graphql';
 import { resetCaches as resetGraphqlTagCaches } from 'graphql-tag';
 import graphqlCodegenConfig from '@/../../codegen.ts';
 import { generateRouteManifest } from '../scripts/generateRouteManifest';
 import { writeIfChanged } from './typeGenerationUtils';
-import { getCompactGqlSource } from '@/lib/apollo/getGqlDocument';
+import { findFragmentsInSource, type FragmentsFromSource } from './findGraphql';
+import orderBy from 'lodash/orderBy';
 import { getTailwindBlockedUtilityAlias, getTailwindThemeCss, tailwindBlockedUtilities } from '@/themes/tailwindTheme';
 import { generateTailwindUtilityFirstWords } from './generateTailwindUtilityFirstWords';
 import { getForumTheme } from '@/themes/forumTheme';
@@ -44,7 +45,7 @@ export async function generateTypes(repoRoot?: string) {
     writeIfChanged(`/* Generated file - run 'npm run generate' to update. */\n${tailwindThemeCss}`, `${generatedFilesDir}/tailwindTheme.css`);
     writeIfChanged(await generateTailwindUtilityFirstWords(tailwindThemeCss), `${generatedFilesDir}/tailwindUtilityFirstWords.ts`);
     writeIfChanged(`${JSON.stringify(tailwindBlockedUtilityAliases, null, 2)}\n`, `${generatedFilesDir}/tailwindBlockedUtilityAliases.json`);
-    await generateGraphQLCodegenTypes();
+    await generateGraphQLCodegenTypes(findFragmentsInSource(collectionNameToTypeName));
   } catch(e) {
     // eslint-disable-next-line no-console
     console.error(e);
@@ -65,7 +66,7 @@ function generateGraphQLSchemaFile(): string {
   return sb.join("");
 }
 
-async function generateGraphQLCodegenTypes(): Promise<void> {
+async function generateGraphQLCodegenTypes(fragments: FragmentsFromSource): Promise<void> {
   // Generate types for graphql queries, fragments, etc using the library
   // @graphql-codegen/cli. We have it write to a temp directory
   // (tmp/gql-codegen), then do some transformations on its output, writing the
@@ -118,7 +119,7 @@ async function generateGraphQLCodegenTypes(): Promise<void> {
       outputContent = removeParseTrees(outputContent);
     }
     if (outputPath === "./packages/lesswrong/lib/generated/gql-codegen/gql.ts") {
-      outputContent = parseDocumentsAtRuntime(outputContent);
+      outputContent = parseDocumentsAtRuntime(outputContent, fragments);
     }
     outputContent = outputContent.replace("InputMaybe<T> = Maybe<T>", "InputMaybe<T> = T | null | undefined");
 
@@ -146,30 +147,41 @@ function replaceOrThrow(content: string, search: string, replacement: string): s
  * table would be in the JS of every page. Replace it with a table of only the
  * fragments, and parse everything at runtime.
  */
-function parseDocumentsAtRuntime(gqlFile: string): string {
+function parseDocumentsAtRuntime(gqlFile: string, fragments: FragmentsFromSource): string {
   const documentsTable = gqlFile.match(/^const documents: Documents = \{\n[\s\S]*?\n\};$/m)?.[0];
   if (!documentsTable) {
     throw new Error("The format of graphql-codegen's output has changed. Couldn't find the table of documents");
   }
-  const sources = [...documentsTable.matchAll(/^ {4}("(?:[^"\\]|\\.)*"): types\.\w+,$/gm)].map(([_, source]) => JSON.parse(source));
-  const definitions = sources.flatMap(source => parse(source).definitions);
-  const fragments = definitions.filter(definition => definition.kind === Kind.FRAGMENT_DEFINITION);
-  const fragmentSources = Object.fromEntries(fragments.map(fragment => [fragment.name.value, getCompactGqlSource(fragment)]));
+  const fragmentSources = Object.fromEntries(orderBy(Object.keys(fragments))
+    .map(name => [name, stripIgnoredCharacters(print(fragments[name].parsedFragment))]));
 
   const typesImport = "import * as types from './graphql';";
-  const newImports = "import type * as types from './graphql';\nimport { getGqlDocument } from '@/lib/apollo/getGqlDocument';";
+  const newImports = "import type * as types from './graphql';\nimport { createGqlParser } from '@/lib/apollo/gqlParser';";
+  const fragmentsTable = `const fragmentSources = ${JSON.stringify(fragmentSources, null, 2)};\nconst parseGql = createGqlParser(fragmentSources);`;
   const withImports = replaceOrThrow(gqlFile, typesImport, newImports);
-  const withFragmentsTable = replaceOrThrow(withImports, documentsTable, `const fragmentSources = ${JSON.stringify(fragmentSources, null, 2)};`);
-  return replaceOrThrow(withFragmentsTable, "return (documents as any)[source] ?? {};", "return getGqlDocument(source, fragmentSources);")
-    .replaceAll("(typeof documents)[", "Documents[");
+  const withFragmentsTable = replaceOrThrow(withImports, documentsTable, fragmentsTable);
+  return replaceOrThrow(withFragmentsTable, "  return (documents as any)[source] ?? {};\n}\n", `  return parseGql(source);\n}\n${getFragmentDocumentFunction}`)
+    .replaceAll("(typeof documents)[", "Documents[")
+    .replaceAll("typeof types.", "types.");
 }
 
+const getFragmentDocumentFunction = `
 /**
- * The parsed documents aren't used, because `gql` parses them at runtime. Only
- * keep their types. (Without this, graphql.ts is 10MB.)
+ * Get a fragment by its name, for functions like \`readFragment\`. Importing the
+ * fragment instead would add all of the other fragments in the same file to the
+ * JS of the page.
+ */
+export function getFragmentDocument<Name extends keyof FragmentTypes>(name: Name): DocumentNode<FragmentTypes[Name], unknown> {
+  return parseGql(fragmentSources[name]);
+}
+`;
+
+/**
+ * The parsed documents aren't used, because `gql` parses them at runtime. Replace
+ * them with their types. (Without this, graphql.ts is 10MB.)
  */
 function removeParseTrees(graphqlFile: string): string {
-  return graphqlFile.replace(/^export const (\w+) = .* as unknown as (DocumentNode<.*>);$/gm, "export declare const $1: $2;");
+  return graphqlFile.replace(/^export const (\w+) = .* as unknown as (DocumentNode<.*>);$/gm, "export type $1 = $2;");
 }
 
 function escapePathForGraphqlCodegenConfig(path: string) {

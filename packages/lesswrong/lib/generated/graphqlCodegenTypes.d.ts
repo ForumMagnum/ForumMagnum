@@ -18848,16 +18848,6 @@ type RestoreRSVPToEventMutationVariables = Exact<{
 
 type RestoreRSVPToEventMutation = RestoreRSVPToEventMutation_Mutation;
 
-type PostPreload = (
-  { __typename?: 'Post' }
-  & PostsListWithVotes
-);
-
-type SequencePreload = (
-  { __typename?: 'Sequence' }
-  & SequencesPageFragment
-);
-
 type LWPostsPreviewTooltip1Query_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
   & PostWithDialogueMessage

@@ -1,10 +1,9 @@
 'use client';
 import React from 'react';
 import { useApolloClient } from '@apollo/client/react';
-import { gql } from '@/lib/generated/gql-codegen';
+import { getFragmentDocument, gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useLocation } from '@/lib/routeUtil';
-import { PostsMinimumInfo } from '@/lib/collections/posts/fragments';
 import { postGetPageUrl } from '@/lib/collections/posts/helpers';
 import PermanentRedirect from '../common/PermanentRedirect';
 import Loading from '../vulcan-core/Loading';
@@ -25,8 +24,8 @@ const PostsSingleWithoutSlug = ({_id}: {_id: string}) => {
   const apolloClient = useApolloClient();
   // Use the copy of the post in the cache if there is one, so that following
   // a link that has no slug doesn't wait on a request before navigating.
-  const cachedPost = apolloClient.cache.readFragment<PostsMinimumInfo>({
-    fragment: PostsMinimumInfo,
+  const cachedPost = apolloClient.cache.readFragment({
+    fragment: getFragmentDocument("PostsMinimumInfo"),
     fragmentName: "PostsMinimumInfo",
     id: 'Post:'+_id,
   });
