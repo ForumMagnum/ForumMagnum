@@ -167,8 +167,17 @@ async function findNearest(input: EmbeddedDocumentSearchParams, model: string, v
   const matches = await tx.any<VectorMatch>(sql, {...args, chunkLimit: 400});
   if (matches.length === limit) return matches;
 
-  await tx.none("SET LOCAL statement_timeout = $(ms)", {ms: Math.max(1, Math.floor(deadline - performance.now()))});
-  return tx.any<VectorMatch>(sql, {...args, chunkLimit: 3200});
+  const remainingMs = Math.max(1, Math.floor(deadline - performance.now()));
+  try {
+    // In a savepoint, since a timeout would otherwise abort the transaction
+    return await tx.tx(async savepoint => {
+      await savepoint.none("SET LOCAL statement_timeout = $(remainingMs)", {remainingMs});
+      return await savepoint.any<VectorMatch>(sql, {...args, chunkLimit: 3200});
+    });
+  } catch (error) {
+    if (!matches.length) throw error;
+    return matches;
+  }
 }
 
 class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
@@ -199,6 +208,8 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
   }
 
   async nearest(input: EmbeddedDocumentSearchParams, model: string, vector: number[], limit: number) {
+    // Events have no embeddings
+    if (input.filters.events === "only") return [];
     return this.getRawDb().tx(findNearest.bind(null, input, model, vector, limit));
   }
 }
