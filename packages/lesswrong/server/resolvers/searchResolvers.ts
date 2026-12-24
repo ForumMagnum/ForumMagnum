@@ -35,7 +35,7 @@ export const searchGraphQLTypeDefs = gql`
     results: [SearchResult!]!
     "Number of keyword matches, or null in semantic mode"
     totalCount: Int
-    "Says why search by meaning wasn't used, if hybrid mode only used keywords for posts, comments and tags"
+    "Says if a hybrid search only used keywords, or a semantic search ignored quotes or operators, and why"
     notice: String
   }
 

@@ -79,7 +79,7 @@ interface PublicSearchResults {
   results: PublicSearchResult[];
   /** The number of keyword matches, or null if there was no keyword search */
   totalCount: number | null;
-  /** Says why the search didn't work the way its mode normally does */
+  /** Anything the reader should know about how the search was done */
   notice?: string;
 }
 
@@ -295,7 +295,11 @@ function getKeywordOnlyNotice(query: string): string | undefined {
 }
 
 function getModeForQuery({ mode, types }: ResolvedSearchFilters, query: string): { mode: SearchMode; notice?: string } {
-  if (mode !== "hybrid") return { mode };
+  if (mode === "keyword") return { mode };
+  if (mode === "semantic") {
+    const hasOperators = readSearch(query).t === "Advanced";
+    return { mode, notice: hasOperators ? "Quotes and operators have no effect in semantic mode." : undefined };
+  }
   if (!types.some(canSearchByMeaning)) return { mode: "keyword" };
   const notice = getKeywordOnlyNotice(query);
   return { mode: notice ? "keyword" : "hybrid", notice };
