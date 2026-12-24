@@ -103,10 +103,12 @@ interface FragmentTypes {
   PostsHTML: PostsHTML
   PostsList: PostsList
   PostsListBase: PostsListBase
+  PostsListForLinkPreview: PostsListForLinkPreview
   PostsListTag: PostsListTag
   PostsListTagWithVotes: PostsListTagWithVotes
   PostsListWithVotes: PostsListWithVotes
   PostsListWithVotesAndSequence: PostsListWithVotesAndSequence
+  PostsListWithoutExcerpt: PostsListWithoutExcerpt
   PostsMinimumInfo: PostsMinimumInfo
   PostsModerationGuidelines: PostsModerationGuidelines
   PostsPage: PostsPage
@@ -282,7 +284,7 @@ interface FragmentTypesByCollection {
   PetrovDayActions: "PetrovDayActionInfo"
   PodcastEpisodes: "PodcastEpisodeCreateFragment"|"PodcastEpisodeFull"
   Podcasts: "PodcastSelect"
-  Posts: "AiDigestEmailPost"|"ChapterPostSlim"|"HighlightWithHash"|"MarkdownPostsList"|"PostNarrationRecording"|"PostPodcastEpisode"|"PostSequenceNavigation"|"PostWithDialogueMessage"|"PostWithReactions"|"PostsAuthors"|"PostsBase"|"PostsBestOfList"|"PostsDetails"|"PostsEdit"|"PostsEditMutationFragment"|"PostsEditQueryFragment"|"PostsExpandedHighlight"|"PostsForAutocomplete"|"PostsHTML"|"PostsList"|"PostsListBase"|"PostsListTag"|"PostsListTagWithVotes"|"PostsListWithVotes"|"PostsListWithVotesAndSequence"|"PostsMinimumInfo"|"PostsModerationGuidelines"|"PostsPage"|"PostsPlaintextDescription"|"PostsRSSFeed"|"PostsRecentDiscussion"|"PostsReviewVotingList"|"PostsRevision"|"PostsRevisionsList"|"PostsTopItemInfo"|"PostsWithNavigation"|"PostsWithNavigationAndRevision"|"PostsWithNavigationBase"|"PostsWithVotes"|"ProfileTopPost"|"ShortformRecentDiscussion"|"SidebarEvent"|"SmallPostLink"|"SuggestAlignmentPost"|"SunshineCurationPostsList"|"SunshineCurationPostsListItem"|"SunshinePostsList"|"UltraFeedPost"|"UserProfilePost"|"UsersBannedFromPostsModerationLog"|"WithVotePost"
+  Posts: "AiDigestEmailPost"|"ChapterPostSlim"|"HighlightWithHash"|"MarkdownPostsList"|"PostNarrationRecording"|"PostPodcastEpisode"|"PostSequenceNavigation"|"PostWithDialogueMessage"|"PostWithReactions"|"PostsAuthors"|"PostsBase"|"PostsBestOfList"|"PostsDetails"|"PostsEdit"|"PostsEditMutationFragment"|"PostsEditQueryFragment"|"PostsExpandedHighlight"|"PostsForAutocomplete"|"PostsHTML"|"PostsList"|"PostsListBase"|"PostsListForLinkPreview"|"PostsListTag"|"PostsListTagWithVotes"|"PostsListWithVotes"|"PostsListWithVotesAndSequence"|"PostsListWithoutExcerpt"|"PostsMinimumInfo"|"PostsModerationGuidelines"|"PostsPage"|"PostsPlaintextDescription"|"PostsRSSFeed"|"PostsRecentDiscussion"|"PostsReviewVotingList"|"PostsRevision"|"PostsRevisionsList"|"PostsTopItemInfo"|"PostsWithNavigation"|"PostsWithNavigationAndRevision"|"PostsWithNavigationBase"|"PostsWithVotes"|"ProfileTopPost"|"ShortformRecentDiscussion"|"SidebarEvent"|"SmallPostLink"|"SuggestAlignmentPost"|"SunshineCurationPostsList"|"SunshineCurationPostsListItem"|"SunshinePostsList"|"UltraFeedPost"|"UserProfilePost"|"UsersBannedFromPostsModerationLog"|"WithVotePost"
   RSSFeeds: "RSSFeedMinimumInfo"|"newRSSFeedFragment"
   RejectionAppeals: "RejectionAppealsModerationInfo"|"RejectionAppealsUserInfo"
   Reports: "UnclaimedReportsList"
@@ -401,10 +403,12 @@ interface CollectionNamesByFragmentName {
   PostsHTML: "Posts"
   PostsList: "Posts"
   PostsListBase: "Posts"
+  PostsListForLinkPreview: "Posts"
   PostsListTag: "Posts"
   PostsListTagWithVotes: "Posts"
   PostsListWithVotes: "Posts"
   PostsListWithVotesAndSequence: "Posts"
+  PostsListWithoutExcerpt: "Posts"
   PostsMinimumInfo: "Posts"
   PostsModerationGuidelines: "Posts"
   PostsPage: "Posts"

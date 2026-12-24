@@ -17080,7 +17080,7 @@ type PostLinkPreviewCommentQuery = PostLinkPreviewCommentQuery_Query;
 
 type PostLinkPreviewPostQuery_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
-  & PostsList
+  & PostsListForLinkPreview
 );
 
 type PostLinkPreviewPostQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostLinkPreviewPostQuery_post_SinglePostOutput_result_Post | null };
@@ -25844,16 +25844,28 @@ type PostsListBase = (
   & PostsAuthors
 );
 
+type PostsListWithoutExcerpt_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
+
+type PostsListWithoutExcerpt = (
+  { __typename?: 'Post', deletedDraft: boolean, isBookmarked: boolean, bannedUserIds: Array<string> | null, fmCrosspost: PostsListWithoutExcerpt_Post_fmCrosspost_CrosspostOutput | null }
+  & PostsListBase
+);
+
 type PostsList_Post_contentsExcerpt_RevisionExcerpt = (
   { __typename?: 'RevisionExcerpt' }
   & RevisionExcerptHighlight
 );
 
-type PostsList_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
-
 type PostsList = (
-  { __typename?: 'Post', deletedDraft: boolean, isBookmarked: boolean, bannedUserIds: Array<string> | null, contentsExcerpt: PostsList_Post_contentsExcerpt_RevisionExcerpt | null, fmCrosspost: PostsList_Post_fmCrosspost_CrosspostOutput | null }
-  & PostsListBase
+  { __typename?: 'Post', contentsExcerpt: PostsList_Post_contentsExcerpt_RevisionExcerpt | null }
+  & PostsListWithoutExcerpt
+);
+
+type PostsListForLinkPreview_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, version: string, wordCount: number, htmlHighlight: string };
+
+type PostsListForLinkPreview = (
+  { __typename?: 'Post', contentsExcerpt: PostsListForLinkPreview_Post_contentsExcerpt_RevisionExcerpt | null }
+  & PostsListWithoutExcerpt
 );
 
 type MarkdownPostsList_Post_contents_Revision = { __typename?: 'Revision', _id: string, agentMarkdownExcerpt: string | null };

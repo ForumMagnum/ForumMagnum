@@ -312,13 +312,10 @@ export const PostsListBase = gql(`
   }
 `)
 
-export const PostsList = gql(`
-  fragment PostsList on Post {
+export const PostsListWithoutExcerpt = gql(`
+  fragment PostsListWithoutExcerpt on Post {
     ...PostsListBase
     deletedDraft
-    contentsExcerpt {
-      ...RevisionExcerptHighlight
-    }
     isBookmarked
     fmCrosspost {
       isCrosspost
@@ -326,6 +323,29 @@ export const PostsList = gql(`
       foreignPostId
     }
     bannedUserIds
+  }
+`)
+
+export const PostsList = gql(`
+  fragment PostsList on Post {
+    ...PostsListWithoutExcerpt
+    contentsExcerpt {
+      ...RevisionExcerptHighlight
+    }
+  }
+`)
+
+// The same as PostsList, except that the excerpt is only as long as is needed
+// for LWPostsPreviewTooltip, which shows up to 150 words of it
+export const PostsListForLinkPreview = gql(`
+  fragment PostsListForLinkPreview on Post {
+    ...PostsListWithoutExcerpt
+    contentsExcerpt {
+      _id
+      version
+      wordCount
+      htmlHighlight: htmlExcerpt(maxLength: 1200)
+    }
   }
 `)
 
