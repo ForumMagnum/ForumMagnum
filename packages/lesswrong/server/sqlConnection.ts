@@ -242,6 +242,23 @@ export const runInTransaction = <T>(fn: () => Promise<T>): Promise<T> => {
     : createSqlConnection().tx((transaction) => runInTransactionScope(transaction, fn));
 }
 
+const statementTimeouts = new AsyncLocalStorage<number>();
+
+/**
+ * Runs `fn` with Postgres cancelling any query it makes that takes longer than
+ * `timeoutMs`. The setting is sent in the same message as each query, which
+ * Postgres runs as one transaction, so it costs no round trip and doesn't
+ * outlast the query.
+ */
+export const runWithStatementTimeout = <T>(timeoutMs: number, fn: () => Promise<T>): Promise<T> => {
+  return statementTimeouts.run(timeoutMs, fn);
+}
+
+function withStatementTimeout(query: string) {
+  const timeoutMs = statementTimeouts.getStore();
+  return timeoutMs === undefined ? query : `SET LOCAL statement_timeout = ${timeoutMs}; ${query}`;
+}
+
 type QueryMethod<T> = (query: string, values?: SqlQueryArgs) => Promise<T>;
 
 const wrapQueryMethod = <T>(
@@ -262,7 +279,7 @@ const wrapQueryMethod = <T>(
     return logIfSlow(
       () => {
         const target = transactionScopes.getStore()?.transaction ?? db;
-        return getQueryMethod(target).call(target, query, values);
+        return getQueryMethod(target).call(target, withStatementTimeout(query), values);
       },
       description,
       query,

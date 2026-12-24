@@ -737,6 +737,23 @@ type CommentSortingMode =
   | 'recentDiscussion'
   | 'top';
 
+type CommentWhereInput = {
+  _id?: InputMaybe<StringFilterInput>;
+  af?: InputMaybe<Scalars['Boolean']['input']>;
+  baseScore?: InputMaybe<FloatFilterInput>;
+  parentComment?: InputMaybe<CommentWhereInput>;
+  parentCommentId?: InputMaybe<StringFilterInput>;
+  post?: InputMaybe<PostWhereInput>;
+  postId?: InputMaybe<StringFilterInput>;
+  postedAt?: InputMaybe<DateFilterInput>;
+  tag?: InputMaybe<TagWhereInput>;
+  tagId?: InputMaybe<StringFilterInput>;
+  topLevelComment?: InputMaybe<CommentWhereInput>;
+  topLevelCommentId?: InputMaybe<StringFilterInput>;
+  user?: InputMaybe<UserWhereInput>;
+  userId?: InputMaybe<StringFilterInput>;
+};
+
 type CommentsAfPostCommentsTopInput = {
   authorIsUnreviewed?: InputMaybe<Scalars['Boolean']['input']>;
   commentIds?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -2177,6 +2194,14 @@ type DatabaseMetadata = {
   schemaVersion: Scalars['Float']['output'];
 };
 
+type DateFilterInput = {
+  gt?: InputMaybe<Scalars['Date']['input']>;
+  gte?: InputMaybe<Scalars['Date']['input']>;
+  isNull?: InputMaybe<Scalars['Boolean']['input']>;
+  lt?: InputMaybe<Scalars['Date']['input']>;
+  lte?: InputMaybe<Scalars['Date']['input']>;
+};
+
 type DebouncerEvents = {
   __typename?: 'DebouncerEvents';
   _id: Scalars['String']['output'];
@@ -2481,6 +2506,15 @@ type FireResearchConversationInput = {
   runtime?: InputMaybe<Scalars['String']['input']>;
 };
 
+type FloatFilterInput = {
+  eq?: InputMaybe<Scalars['Float']['input']>;
+  gt?: InputMaybe<Scalars['Float']['input']>;
+  gte?: InputMaybe<Scalars['Float']['input']>;
+  isNull?: InputMaybe<Scalars['Boolean']['input']>;
+  lt?: InputMaybe<Scalars['Float']['input']>;
+  lte?: InputMaybe<Scalars['Float']['input']>;
+};
+
 type FrontpageClassification = {
   __typename?: 'FrontpageClassification';
   isFrontpage: Scalars['Boolean']['output'];
@@ -2601,6 +2635,15 @@ type Images = {
   createdAt: Scalars['Date']['output'];
   legacyData?: Maybe<Scalars['JSON']['output']>;
   schemaVersion: Scalars['Float']['output'];
+};
+
+type IntFilterInput = {
+  eq?: InputMaybe<Scalars['Int']['input']>;
+  gt?: InputMaybe<Scalars['Int']['input']>;
+  gte?: InputMaybe<Scalars['Int']['input']>;
+  isNull?: InputMaybe<Scalars['Boolean']['input']>;
+  lt?: InputMaybe<Scalars['Int']['input']>;
+  lte?: InputMaybe<Scalars['Int']['input']>;
 };
 
 type JargonTerm = {
@@ -6193,6 +6236,18 @@ type PostSelector = {
   voting2019?: InputMaybe<PostsVoting2019Input>;
 };
 
+type PostWhereInput = {
+  _id?: InputMaybe<StringFilterInput>;
+  af?: InputMaybe<Scalars['Boolean']['input']>;
+  baseScore?: InputMaybe<FloatFilterInput>;
+  coauthorUserIds?: InputMaybe<StringArrayFilterInput>;
+  postedAt?: InputMaybe<DateFilterInput>;
+  slug?: InputMaybe<StringFilterInput>;
+  tagRels?: InputMaybe<TagRelWhereInput>;
+  user?: InputMaybe<UserWhereInput>;
+  userId?: InputMaybe<StringFilterInput>;
+};
+
 type PostWithApprovedJargon = {
   __typename?: 'PostWithApprovedJargon';
   jargonTerms: Array<JargonTerm>;
@@ -8468,6 +8523,7 @@ type QuerycommentsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<CommentSelector>;
+  where?: InputMaybe<CommentWhereInput>;
 };
 
 
@@ -8893,6 +8949,7 @@ type QuerypostsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<PostSelector>;
+  where?: InputMaybe<PostWhereInput>;
 };
 
 
@@ -9229,6 +9286,7 @@ type QuerytagRelsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<TagRelSelector>;
+  where?: InputMaybe<TagRelWhereInput>;
 };
 
 
@@ -9238,6 +9296,7 @@ type QuerytagsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<TagSelector>;
+  where?: InputMaybe<TagWhereInput>;
 };
 
 
@@ -9343,6 +9402,7 @@ type QueryusersArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   selector?: InputMaybe<UserSelector>;
+  where?: InputMaybe<UserWhereInput>;
 };
 
 
@@ -10958,6 +11018,16 @@ type SpotlightsSpotlightsPageInput = {
   limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
+type StringArrayFilterInput = {
+  hasAny?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+type StringFilterInput = {
+  eq?: InputMaybe<Scalars['String']['input']>;
+  in?: InputMaybe<Array<Scalars['String']['input']>>;
+  isNull?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
 type SubforumPreferredLayout =
   | 'card'
   | 'list';
@@ -11307,6 +11377,14 @@ type TagRelVoteGroup =
   | 'userOwns'
   | 'userOwnsOnlyUpvote';
 
+type TagRelWhereInput = {
+  _id?: InputMaybe<StringFilterInput>;
+  baseScore?: InputMaybe<FloatFilterInput>;
+  postId?: InputMaybe<StringFilterInput>;
+  tag?: InputMaybe<TagWhereInput>;
+  tagId?: InputMaybe<StringFilterInput>;
+};
+
 type TagRelsPostsWithTagInput = {
   tagId?: InputMaybe<Scalars['String']['input']>;
 };
@@ -11351,6 +11429,16 @@ type TagUpdates = {
   revisionIds: Array<Scalars['String']['output']>;
   tag: Tag;
   users: Array<User>;
+};
+
+type TagWhereInput = {
+  _id?: InputMaybe<StringFilterInput>;
+  baseScore?: InputMaybe<FloatFilterInput>;
+  core?: InputMaybe<Scalars['Boolean']['input']>;
+  createdAt?: InputMaybe<DateFilterInput>;
+  name?: InputMaybe<StringFilterInput>;
+  postCount?: InputMaybe<FloatFilterInput>;
+  slug?: InputMaybe<StringFilterInput>;
 };
 
 type TagWithTotalCount = {
@@ -12999,6 +13087,14 @@ type UserTagRelSelector = {
 type UserTagRelsSingleInput = {
   tagId?: InputMaybe<Scalars['String']['input']>;
   userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+type UserWhereInput = {
+  _id?: InputMaybe<StringFilterInput>;
+  createdAt?: InputMaybe<DateFilterInput>;
+  displayName?: InputMaybe<StringFilterInput>;
+  karma?: InputMaybe<FloatFilterInput>;
+  slug?: InputMaybe<StringFilterInput>;
 };
 
 type UsersUsersByUserIdsInput = {

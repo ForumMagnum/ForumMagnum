@@ -104,6 +104,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["members"],
       validation: {
         optional: true,
@@ -114,6 +115,7 @@ const schema = {
     graphql: {
       outputType: "Comment",
       canRead: ["guests"],
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Comments", fieldName: "parentCommentId" }),
     },
   },
@@ -126,6 +128,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["members"],
       validation: {
         optional: true,
@@ -136,6 +139,7 @@ const schema = {
     graphql: {
       outputType: "Comment",
       canRead: ["guests"],
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Comments", fieldName: "topLevelCommentId" }),
     },
   },
@@ -147,6 +151,7 @@ const schema = {
     graphql: {
       outputType: "Date!",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["admins"],
       onCreate: () => new Date(),
       validation: {
@@ -205,6 +210,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["members"],
       canUpdate: ["admins"],
       validation: {
@@ -216,6 +222,7 @@ const schema = {
     graphql: {
       outputType: "Post",
       canRead: ["guests"],
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Posts", fieldName: "postId" }),
     },
   },
@@ -227,6 +234,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["members"],
       canUpdate: ["admins"],
       validation: {
@@ -238,6 +246,7 @@ const schema = {
     graphql: {
       outputType: "Tag",
       canRead: ["guests"],
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Tags", fieldName: "tagId" }),
     },
   },
@@ -269,6 +278,7 @@ const schema = {
       outputType: "String!",
       inputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["sunshineRegiment", "admins"],
       validation: {
         optional: true,
@@ -279,6 +289,7 @@ const schema = {
     graphql: {
       outputType: "User",
       canRead: ["guests"],
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Users", fieldName: "userId" }),
     },
   },
@@ -1166,6 +1177,7 @@ const schema = {
       outputType: "Boolean!",
       inputType: "Boolean",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["alignmentForum", "admins"],
       canCreate: ["alignmentForum", "admins"],
       validation: {

@@ -25,6 +25,42 @@ input EmptyViewInput {
   _: Boolean @deprecated(reason: "GraphQL doesn't support empty input types, so we need to provide a field.  Don't pass anything in, it doesn't do anything.")
 }
 
+input StringFilterInput {
+  eq: String
+  in: [String!]
+  isNull: Boolean
+}
+
+input StringArrayFilterInput {
+  hasAny: [String!]
+}
+
+input IntFilterInput {
+  eq: Int
+  gt: Int
+  gte: Int
+  lt: Int
+  lte: Int
+  isNull: Boolean
+}
+
+input FloatFilterInput {
+  eq: Float
+  gt: Float
+  gte: Float
+  lt: Float
+  lte: Float
+  isNull: Boolean
+}
+
+input DateFilterInput {
+  gt: Date
+  gte: Date
+  lt: Date
+  lte: Date
+  isNull: Boolean
+}
+
 type EmailPreview {
   to: String
   subject: String!
@@ -2955,6 +2991,23 @@ input CommentSelector {
   draftComments: CommentsDraftCommentsInput
 }
 
+input CommentWhereInput {
+  _id: StringFilterInput
+  parentCommentId: StringFilterInput
+  parentComment: CommentWhereInput
+  topLevelCommentId: StringFilterInput
+  topLevelComment: CommentWhereInput
+  postedAt: DateFilterInput
+  postId: StringFilterInput
+  post: PostWhereInput
+  tagId: StringFilterInput
+  tag: TagWhereInput
+  userId: StringFilterInput
+  user: UserWhereInput
+  af: Boolean
+  baseScore: FloatFilterInput
+}
+
 input MultiCommentInput {
   terms: JSON
   resolverArgs: JSON
@@ -2969,7 +3022,7 @@ type MultiCommentOutput {
 
 extend type Query {
   comment(input: SingleCommentInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput, allowNull: Boolean): SingleCommentOutput
-  comments(input: MultiCommentInput @deprecated(reason: "Use the selector field instead"), selector: CommentSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiCommentOutput
+  comments(input: MultiCommentInput @deprecated(reason: "Use the selector field instead"), selector: CommentSelector, where: CommentWhereInput, limit: Int, offset: Int, enableTotal: Boolean): MultiCommentOutput
 }
 
 type Conversation {
@@ -6480,6 +6533,18 @@ input PostSelector {
   currentOpenThread: PostsCurrentOpenThreadInput
 }
 
+input PostWhereInput {
+  _id: StringFilterInput
+  slug: StringFilterInput
+  postedAt: DateFilterInput
+  userId: StringFilterInput
+  user: UserWhereInput
+  tagRels: TagRelWhereInput
+  coauthorUserIds: StringArrayFilterInput
+  af: Boolean
+  baseScore: FloatFilterInput
+}
+
 input MultiPostInput {
   terms: JSON
   resolverArgs: JSON
@@ -6494,7 +6559,7 @@ type MultiPostOutput {
 
 extend type Query {
   post(input: SinglePostInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput, allowNull: Boolean): SinglePostOutput
-  posts(input: MultiPostInput @deprecated(reason: "Use the selector field instead"), selector: PostSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiPostOutput
+  posts(input: MultiPostInput @deprecated(reason: "Use the selector field instead"), selector: PostSelector, where: PostWhereInput, limit: Int, offset: Int, enableTotal: Boolean): MultiPostOutput
 }
 
 type RSSFeed {
@@ -7579,6 +7644,14 @@ input TagRelSelector {
   tagsOnPost: TagRelsTagsOnPostInput
 }
 
+input TagRelWhereInput {
+  _id: StringFilterInput
+  tagId: StringFilterInput
+  tag: TagWhereInput
+  postId: StringFilterInput
+  baseScore: FloatFilterInput
+}
+
 input MultiTagRelInput {
   terms: JSON
   resolverArgs: JSON
@@ -7593,7 +7666,7 @@ type MultiTagRelOutput {
 
 extend type Query {
   tagRel(input: SingleTagRelInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput): SingleTagRelOutput
-  tagRels(input: MultiTagRelInput @deprecated(reason: "Use the selector field instead"), selector: TagRelSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiTagRelOutput
+  tagRels(input: MultiTagRelInput @deprecated(reason: "Use the selector field instead"), selector: TagRelSelector, where: TagRelWhereInput, limit: Int, offset: Int, enableTotal: Boolean): MultiTagRelOutput
 }
 
 type Tag {
@@ -7812,6 +7885,16 @@ input TagSelector {
   pingbackWikiPages: TagsPingbackWikiPagesInput
 }
 
+input TagWhereInput {
+  _id: StringFilterInput
+  createdAt: DateFilterInput
+  slug: StringFilterInput
+  name: StringFilterInput
+  core: Boolean
+  postCount: FloatFilterInput
+  baseScore: FloatFilterInput
+}
+
 input MultiTagInput {
   terms: JSON
   resolverArgs: JSON
@@ -7826,7 +7909,7 @@ type MultiTagOutput {
 
 extend type Query {
   tag(input: SingleTagInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput): SingleTagOutput
-  tags(input: MultiTagInput @deprecated(reason: "Use the selector field instead"), selector: TagSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiTagOutput
+  tags(input: MultiTagInput @deprecated(reason: "Use the selector field instead"), selector: TagSelector, where: TagWhereInput, limit: Int, offset: Int, enableTotal: Boolean): MultiTagOutput
 }
 
 type Tweet {
@@ -8468,6 +8551,14 @@ input UserSelector {
   usersTopKarma: EmptyViewInput
 }
 
+input UserWhereInput {
+  _id: StringFilterInput
+  createdAt: DateFilterInput
+  slug: StringFilterInput
+  displayName: StringFilterInput
+  karma: FloatFilterInput
+}
+
 input MultiUserInput {
   terms: JSON
   resolverArgs: JSON
@@ -8482,7 +8573,7 @@ type MultiUserOutput {
 
 extend type Query {
   user(input: SingleUserInput @deprecated(reason: "Use the selector field instead"), selector: SelectorInput): SingleUserOutput
-  users(input: MultiUserInput @deprecated(reason: "Use the selector field instead"), selector: UserSelector, limit: Int, offset: Int, enableTotal: Boolean): MultiUserOutput
+  users(input: MultiUserInput @deprecated(reason: "Use the selector field instead"), selector: UserSelector, where: UserWhereInput, limit: Int, offset: Int, enableTotal: Boolean): MultiUserOutput
 }
 
 type Vote {

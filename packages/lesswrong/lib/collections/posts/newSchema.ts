@@ -326,6 +326,7 @@ const schema = {
       outputType: "String!",
       inputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canCreate: ["admins"],
       canUpdate: ["admins"],
       slugCallbackOptions: {
@@ -349,6 +350,7 @@ const schema = {
       outputType: "Date!",
       inputType: "Date",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["admins"],
       canCreate: ["admins"],
       onCreate: ({ document: post, currentUser }) => {
@@ -675,6 +677,7 @@ const schema = {
     graphql: {
       outputType: "String",
       canRead: [documentIsNotDeleted],
+      filterable: true,
       canUpdate: ["admins"],
       canCreate: ["admins"],
       validation: {
@@ -686,6 +689,7 @@ const schema = {
     graphql: {
       outputType: "User",
       canRead: [documentIsNotDeleted],
+      filterable: true,
       resolver: generateIdResolverSingle({ foreignCollectionName: "Users", fieldName: "userId" }),
     },
   },
@@ -1610,6 +1614,7 @@ const schema = {
     graphql: {
       outputType: "[TagRel!]!",
       canRead: ["guests"],
+      filterable: { foreignCollectionName: "TagRels", foreignFieldName: "postId" },
       resolver: async (post, args, context) => {
         const { currentUser, TagRels } = context;
         const tagRels = await getWithLoader(context, TagRels, "tagRelsByPost", { postId: post._id }, "postId", post._id);
@@ -2281,6 +2286,7 @@ const schema = {
       outputType: "[String!]!",
       inputType: "[String!]",
       canRead: ['guests'],
+      filterable: true,
       canUpdate: ["members", "sunshineRegiment", "admins"],
       canCreate: ["members"],
       validation: {
@@ -3965,6 +3971,7 @@ const schema = {
       outputType: "Boolean!",
       inputType: "Boolean",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["alignmentForum"],
       canCreate: ["alignmentForum"],
       validation: {

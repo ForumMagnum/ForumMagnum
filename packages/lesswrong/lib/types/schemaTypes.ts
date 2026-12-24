@@ -141,11 +141,17 @@ interface DatabaseFieldSpecification<N extends CollectionNameString> {
   nullable?: boolean,
 }
 
+interface FilterableReference {
+  foreignCollectionName: CollectionNameString,
+  foreignFieldName: string,
+}
+
 interface GraphQLWriteableFieldSpecification<N extends CollectionNameString> {
   inputType?: string,
   canRead: FieldPermissions,
   canUpdate?: FieldUpdatePermissions,
   canCreate?: FieldCreatePermissions,
+  filterable?: boolean,
   /** @deprecated Prefer to avoid using onCreate callbacks on fields for new collections. */
   onCreate?: (args: {
     currentUser: DbUser|null,
@@ -181,6 +187,7 @@ interface GraphQLResolverOnlyFieldSpecification<N extends CollectionNameString> 
   canRead: FieldPermissions,
   canUpdate?: undefined,
   canCreate?: undefined,
+  filterable?: boolean | FilterableReference,
   arguments?: string|null,
   resolver: (root: ObjectsByCollectionName[N], args: any, context: ResolverContext) => any,
   sqlResolver?: SqlResolver<N>,
