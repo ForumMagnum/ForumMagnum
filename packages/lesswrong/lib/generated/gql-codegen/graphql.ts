@@ -16549,6 +16549,16 @@ export type RestoreRSVPToEventMutation = { __typename?: 'Mutation', RestoreRSVPT
     & PostsDetails
   ) | null };
 
+export type PostPreload = (
+  { __typename?: 'Post' }
+  & PostsListWithVotes
+);
+
+export type SequencePreload = (
+  { __typename?: 'Sequence' }
+  & SequencesPageFragment
+);
+
 export type LWPostsPreviewTooltip1QueryVariables = Exact<{
   documentId?: InputMaybe<Scalars['String']['input']>;
   dialogueMessageId?: InputMaybe<Scalars['String']['input']>;
@@ -22047,12 +22057,8 @@ export type CommentsForEmbeddingsQuery = { __typename?: 'Query', comments: { __t
 export declare const PostsMinimumInfoDoc: DocumentNode<PostsMinimumInfo, unknown>;
 export declare const UserProfilePostDoc: DocumentNode<UserProfilePost, unknown>;
 export declare const ProfileTopPostDoc: DocumentNode<ProfileTopPost, unknown>;
-export declare const UsersMinimumInfoDoc: DocumentNode<UsersMinimumInfo, unknown>;
-export declare const SequenceSummaryFragmentDoc: DocumentNode<SequenceSummaryFragment, unknown>;
-export declare const AiDigestIssuesListDoc: DocumentNode<AiDigestIssuesList, unknown>;
-export declare const AiDigestIssuesContentDoc: DocumentNode<AiDigestIssuesContent, unknown>;
-export declare const BookmarksMinimumInfoFragmentDoc: DocumentNode<BookmarksMinimumInfoFragment, unknown>;
 export declare const PostsBaseDoc: DocumentNode<PostsBase, unknown>;
+export declare const UsersMinimumInfoDoc: DocumentNode<UsersMinimumInfo, unknown>;
 export declare const PostsAuthorsDoc: DocumentNode<PostsAuthors, unknown>;
 export declare const TagBasicInfoDoc: DocumentNode<TagBasicInfo, unknown>;
 export declare const CommentsListBaseDoc: DocumentNode<CommentsListBase, unknown>;
@@ -22063,6 +22069,15 @@ export declare const RevisionExcerptHighlightDoc: DocumentNode<RevisionExcerptHi
 export declare const PostsListDoc: DocumentNode<PostsList, unknown>;
 export declare const PostPodcastEpisodeDoc: DocumentNode<PostPodcastEpisode, unknown>;
 export declare const PostsListWithVotesDoc: DocumentNode<PostsListWithVotes, unknown>;
+export declare const PostPreloadDoc: DocumentNode<PostPreload, unknown>;
+export declare const SequencesPageTitleFragmentDoc: DocumentNode<SequencesPageTitleFragment, unknown>;
+export declare const RevisionDisplayDoc: DocumentNode<RevisionDisplay, unknown>;
+export declare const SequencesPageFragmentDoc: DocumentNode<SequencesPageFragment, unknown>;
+export declare const SequencePreloadDoc: DocumentNode<SequencePreload, unknown>;
+export declare const SequenceSummaryFragmentDoc: DocumentNode<SequenceSummaryFragment, unknown>;
+export declare const AiDigestIssuesListDoc: DocumentNode<AiDigestIssuesList, unknown>;
+export declare const AiDigestIssuesContentDoc: DocumentNode<AiDigestIssuesContent, unknown>;
+export declare const BookmarksMinimumInfoFragmentDoc: DocumentNode<BookmarksMinimumInfoFragment, unknown>;
 export declare const BookmarksWithDocumentFragmentDoc: DocumentNode<BookmarksWithDocumentFragment, unknown>;
 export declare const CommentsListWithParentMetadataDoc: DocumentNode<CommentsListWithParentMetadata, unknown>;
 export declare const BookmarksWithCommentFragmentDoc: DocumentNode<BookmarksWithCommentFragment, unknown>;
@@ -22072,9 +22087,6 @@ export declare const UltraFeedPostDoc: DocumentNode<UltraFeedPost, unknown>;
 export declare const UltraFeedCommentContentsDoc: DocumentNode<UltraFeedCommentContents, unknown>;
 export declare const UltraFeedCommentDoc: DocumentNode<UltraFeedComment, unknown>;
 export declare const BookmarksFeedItemFragmentDoc: DocumentNode<BookmarksFeedItemFragment, unknown>;
-export declare const RevisionDisplayDoc: DocumentNode<RevisionDisplay, unknown>;
-export declare const SequencesPageTitleFragmentDoc: DocumentNode<SequencesPageTitleFragment, unknown>;
-export declare const SequencesPageFragmentDoc: DocumentNode<SequencesPageFragment, unknown>;
 export declare const ChapterPostSlimDoc: DocumentNode<ChapterPostSlim, unknown>;
 export declare const SlimChapterDoc: DocumentNode<SlimChapter, unknown>;
 export declare const SequencesPageWithChaptersFragmentDoc: DocumentNode<SequencesPageWithChaptersFragment, unknown>;

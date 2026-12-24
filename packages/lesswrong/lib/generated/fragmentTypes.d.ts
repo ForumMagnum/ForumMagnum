@@ -88,6 +88,7 @@ interface FragmentTypes {
   PodcastSelect: PodcastSelect
   PostNarrationRecording: PostNarrationRecording
   PostPodcastEpisode: PostPodcastEpisode
+  PostPreload: PostPreload
   PostSequenceNavigation: PostSequenceNavigation
   PostWithDialogueMessage: PostWithDialogueMessage
   PostWithReactions: PostWithReactions
@@ -143,6 +144,7 @@ interface FragmentTypes {
   RevisionMetadataWithChangeMetrics: RevisionMetadataWithChangeMetrics
   RevisionTagFragment: RevisionTagFragment
   SequenceContinueReadingFragment: SequenceContinueReadingFragment
+  SequencePreload: SequencePreload
   SequenceSummaryFragment: SequenceSummaryFragment
   SequencesEdit: SequencesEdit
   SequencesPageFragment: SequencesPageFragment
@@ -284,7 +286,7 @@ interface FragmentTypesByCollection {
   PetrovDayActions: "PetrovDayActionInfo"
   PodcastEpisodes: "PodcastEpisodeCreateFragment"|"PodcastEpisodeFull"
   Podcasts: "PodcastSelect"
-  Posts: "AiDigestEmailPost"|"ChapterPostSlim"|"HighlightWithHash"|"MarkdownPostsList"|"PostNarrationRecording"|"PostPodcastEpisode"|"PostSequenceNavigation"|"PostWithDialogueMessage"|"PostWithReactions"|"PostsAuthors"|"PostsBase"|"PostsBestOfList"|"PostsDetails"|"PostsEdit"|"PostsEditMutationFragment"|"PostsEditQueryFragment"|"PostsExpandedHighlight"|"PostsForAutocomplete"|"PostsHTML"|"PostsList"|"PostsListBase"|"PostsListForLinkPreview"|"PostsListTag"|"PostsListTagWithVotes"|"PostsListWithVotes"|"PostsListWithVotesAndSequence"|"PostsListWithoutExcerpt"|"PostsMinimumInfo"|"PostsModerationGuidelines"|"PostsPage"|"PostsPlaintextDescription"|"PostsRSSFeed"|"PostsRecentDiscussion"|"PostsReviewVotingList"|"PostsRevision"|"PostsRevisionsList"|"PostsTopItemInfo"|"PostsWithNavigation"|"PostsWithNavigationAndRevision"|"PostsWithNavigationBase"|"PostsWithVotes"|"ProfileTopPost"|"ShortformRecentDiscussion"|"SidebarEvent"|"SmallPostLink"|"SuggestAlignmentPost"|"SunshineCurationPostsList"|"SunshineCurationPostsListItem"|"SunshinePostsList"|"UltraFeedPost"|"UserProfilePost"|"UsersBannedFromPostsModerationLog"|"WithVotePost"
+  Posts: "AiDigestEmailPost"|"ChapterPostSlim"|"HighlightWithHash"|"MarkdownPostsList"|"PostNarrationRecording"|"PostPodcastEpisode"|"PostPreload"|"PostSequenceNavigation"|"PostWithDialogueMessage"|"PostWithReactions"|"PostsAuthors"|"PostsBase"|"PostsBestOfList"|"PostsDetails"|"PostsEdit"|"PostsEditMutationFragment"|"PostsEditQueryFragment"|"PostsExpandedHighlight"|"PostsForAutocomplete"|"PostsHTML"|"PostsList"|"PostsListBase"|"PostsListForLinkPreview"|"PostsListTag"|"PostsListTagWithVotes"|"PostsListWithVotes"|"PostsListWithVotesAndSequence"|"PostsListWithoutExcerpt"|"PostsMinimumInfo"|"PostsModerationGuidelines"|"PostsPage"|"PostsPlaintextDescription"|"PostsRSSFeed"|"PostsRecentDiscussion"|"PostsReviewVotingList"|"PostsRevision"|"PostsRevisionsList"|"PostsTopItemInfo"|"PostsWithNavigation"|"PostsWithNavigationAndRevision"|"PostsWithNavigationBase"|"PostsWithVotes"|"ProfileTopPost"|"ShortformRecentDiscussion"|"SidebarEvent"|"SmallPostLink"|"SuggestAlignmentPost"|"SunshineCurationPostsList"|"SunshineCurationPostsListItem"|"SunshinePostsList"|"UltraFeedPost"|"UserProfilePost"|"UsersBannedFromPostsModerationLog"|"WithVotePost"
   RSSFeeds: "RSSFeedMinimumInfo"|"newRSSFeedFragment"
   RejectionAppeals: "RejectionAppealsModerationInfo"|"RejectionAppealsUserInfo"
   Reports: "UnclaimedReportsList"
@@ -293,7 +295,7 @@ interface FragmentTypesByCollection {
   ReviewWinners: "ReviewWinnerAll"|"ReviewWinnerAnnouncement"|"ReviewWinnerTopPostsPage"
   RevisionExcerpts: "RevisionExcerptDisplay"|"RevisionExcerptHighlight"
   Revisions: "RecentDiscussionRevisionTagFragment"|"RevisionDisplay"|"RevisionEdit"|"RevisionHTML"|"RevisionHistoryEntry"|"RevisionHistorySummaryEdit"|"RevisionMetadata"|"RevisionMetadataWithChangeMetrics"|"RevisionTagFragment"|"UltraFeedCommentContents"|"WithVoteRevision"
-  Sequences: "SequenceContinueReadingFragment"|"SequenceSummaryFragment"|"SequencesEdit"|"SequencesPageFragment"|"SequencesPageTitleFragment"|"SequencesPageWithChaptersFragment"
+  Sequences: "SequenceContinueReadingFragment"|"SequencePreload"|"SequenceSummaryFragment"|"SequencesEdit"|"SequencesPageFragment"|"SequencesPageTitleFragment"|"SequencesPageWithChaptersFragment"
   SplashArtCoordinates: "SplashArtCoordinates"|"SplashArtCoordinatesEdit"
   Spotlights: "SpotlightDisplay"|"SpotlightEditQueryFragment"|"SpotlightHeaderEventSubtitle"|"SpotlightMinimumInfo"
   Subscriptions: "MembersOfGroupFragment"|"SubscriptionState"
@@ -388,6 +390,7 @@ interface CollectionNamesByFragmentName {
   PodcastSelect: "Podcasts"
   PostNarrationRecording: "Posts"
   PostPodcastEpisode: "Posts"
+  PostPreload: "Posts"
   PostSequenceNavigation: "Posts"
   PostWithDialogueMessage: "Posts"
   PostWithReactions: "Posts"
@@ -443,6 +446,7 @@ interface CollectionNamesByFragmentName {
   RevisionMetadataWithChangeMetrics: "Revisions"
   RevisionTagFragment: "Revisions"
   SequenceContinueReadingFragment: "Sequences"
+  SequencePreload: "Sequences"
   SequenceSummaryFragment: "Sequences"
   SequencesEdit: "Sequences"
   SequencesPageFragment: "Sequences"

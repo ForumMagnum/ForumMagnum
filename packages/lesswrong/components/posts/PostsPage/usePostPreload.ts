@@ -1,6 +1,20 @@
 import { useApolloClient } from '@apollo/client/react';
-import { PostsListWithVotes } from '@/lib/collections/posts/fragments';
-import { SequencesPageFragment } from '@/lib/collections/sequences/fragments';
+import { gql } from '@/lib/generated/gql-codegen';
+
+// These use PostsListWithVotes and SequencesPageFragment by name rather than
+// importing them, because that would put the source of all of the other fragments
+// in the same files in the JS of post pages.
+const PostPreloadFragment = gql(`
+  fragment PostPreload on Post {
+    ...PostsListWithVotes
+  }
+`);
+
+const SequencePreloadFragment = gql(`
+  fragment SequencePreload on Sequence {
+    ...SequencesPageFragment
+  }
+`);
 
 /**
  * Check the cache for a copy of the post with the PostsListWithVotes fragment, so that when you click through
@@ -10,14 +24,14 @@ import { SequencesPageFragment } from '@/lib/collections/sequences/fragments';
 export function usePostPreload(documentId: string, sequenceId: string|null) {
   const apolloClient = useApolloClient();
   const postPreload = apolloClient.cache.readFragment<PostsListWithVotes>({
-    fragment: PostsListWithVotes,
-    fragmentName: "PostsListWithVotes",
+    fragment: PostPreloadFragment,
+    fragmentName: "PostPreload",
     id: 'Post:'+documentId,
   });
 
   const sequencePreload = apolloClient.cache.readFragment<SequencesPageFragment>({
-    fragment: SequencesPageFragment,
-    fragmentName: "SequencesPageFragment",
+    fragment: SequencePreloadFragment,
+    fragmentName: "SequencePreload",
     id: 'Sequence:'+sequenceId,
   });
 
