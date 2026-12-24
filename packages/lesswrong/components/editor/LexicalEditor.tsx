@@ -11,7 +11,7 @@ import classNames from 'classnames';
 import { useCurrentUser } from '../common/withUser';
 import WarningBanner from '../common/WarningBanner';
 import { useClientId } from '../hooks/useClientId';
-import { fetchHocuspocusToken, type CollaborationConfig } from '../lexical/collaboration';
+import { fetchHocuspocusToken, getYjsStateBase64ForPost, type CollaborationConfig } from '../lexical/collaboration';
 import { useApolloClient } from '@apollo/client/react';
 import { useLocation } from '@/lib/routeUtil';
 import Editor from '../lexical/Editor';
@@ -260,6 +260,11 @@ interface LexicalEditorProps {
    * or null on unmount. The parent stores this and invokes it at submit time.
    */
   onGetDataWithDiscardedSuggestions?: (fn: (() => string | undefined) | null) => void;
+  /**
+   * Called with a function that gets a snapshot of the document's Yjs state (or
+   * null, if it isn't edited collaboratively), or with null on unmount.
+   */
+  onGetYjsState?: (fn: (() => string | null) | null) => void;
   commentEditor?: boolean;
   /** Collection name to determine whether collaboration is supported. */
   collectionName?: CollectionNameString;
@@ -283,6 +288,7 @@ const LexicalEditor = ({
   onChange,
   onReady,
   onGetDataWithDiscardedSuggestions,
+  onGetYjsState,
   collectionName,
   documentId = null,
   fieldName = 'contents',
@@ -362,6 +368,14 @@ const LexicalEditor = ({
   useEffect(() => {
     onReady?.();
   }, [onReady]);
+
+  useEffect(() => {
+    if (!documentId) return;
+    onGetYjsState?.(() => getYjsStateBase64ForPost(documentId, fieldName));
+    return () => {
+      onGetYjsState?.(null);
+    };
+  }, [onGetYjsState, documentId, fieldName]);
 
   // Handle external data changes when not in collaborative mode (e.g., comments).
   // In collaborative mode, the Yjs document is the source of truth.

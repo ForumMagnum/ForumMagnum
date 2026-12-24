@@ -16,7 +16,6 @@ import { Typography } from "../common/Typography";
 import { MenuItem } from "../common/Menus";
 import Loading from "../vulcan-core/Loading";
 import dynamic from 'next/dynamic';
-import { getYjsStateBase64ForPost } from '../lexical/collaboration';
 import { breakpoints } from '@/lib/breakpoints';
 
 const CKCommentEditor = dynamic(() => import("./CKCommentEditor"));
@@ -312,6 +311,12 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
   private _lexicalGetDataWithDiscardedSuggestions: (() => string | undefined) | null = null;
 
   /**
+   * For the Lexical editor: a function that gets a snapshot of the document's
+   * Yjs state. Set and used in the same way.
+   */
+  private _lexicalGetYjsState: (() => string | null) | null = null;
+
+  /**
    * The most recent HTML value received from the Lexical editor's onChange
    * callback. Used by submitData as a fallback because this.props.value may
    * be stale (React hasn't re-rendered yet after the latest onChange).
@@ -380,8 +385,8 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
         dataWithDiscardedSuggestions = this._lexicalGetDataWithDiscardedSuggestions?.();
         // For Lexical posts, capture the current Yjs state so
         // the revision created by updatePost has a restorable snapshot.
-        if (includeYjsState && this.props.document?._id) {
-          yjsState = getYjsStateBase64ForPost(this.props.document._id, this.props.fieldName);
+        if (includeYjsState) {
+          yjsState = this._lexicalGetYjsState?.() ?? null;
         }
         break
       case "ckEditorMarkup":
@@ -583,6 +588,10 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
     this._lexicalGetDataWithDiscardedSuggestions = fn;
   }
 
+  setLexicalYjsStateGetter = (fn: (() => string | null) | null) => {
+    this._lexicalGetYjsState = fn;
+  }
+
   renderLexicalEditor = (contents: EditorContents) => {
     const { _classes: classes, placeholder, commentEditor, documentId, collectionName } = this.props;
     const value = (typeof contents?.value === 'string') ? contents.value : "";
@@ -598,6 +607,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
           // Lexical editor is ready
         }}
         onGetDataWithDiscardedSuggestions={this.setLexicalDataWithDiscardedSuggestionsGetter}
+        onGetYjsState={this.setLexicalYjsStateGetter}
         commentEditor={commentEditor}
         documentId={documentId}
         collectionName={collectionName}
