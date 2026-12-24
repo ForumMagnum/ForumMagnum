@@ -47,8 +47,9 @@ turns off searching by meaning.
   coauthored, and their comments
 - excludeTag: a wikitag's slug. Leaves out posts with the tag, comments on those posts,
   comments on the wikitag, and the wikitag itself
-- excludePost: a post's ID. Leaves out the post and all comments on it
-- excludeComment: a comment's ID. Leaves out the comment and every reply under it
+- excludePostAndComments: a post's ID. Leaves out the post and all comments on it
+- excludeCommentAndReplies: a comment's ID. Leaves out the comment and every reply
+  under it, at any depth
 - limit: results of each type. Default ${mainResultLimits.default} for posts and comments (maximum ${mainResultLimits.max}), and
   ${otherResultLimits.default} for the others (maximum ${otherResultLimits.max})
 - page: starts at 0

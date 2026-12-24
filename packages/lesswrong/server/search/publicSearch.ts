@@ -37,8 +37,8 @@ export interface PublicSearchFilters {
   includeNegativeKarma?: boolean | null;
   excludeAuthorSlugs?: string[] | null;
   excludeTagSlugs?: string[] | null;
-  excludePostIds?: string[] | null;
-  excludeCommentIds?: string[] | null;
+  excludePostsAndComments?: string[] | null;
+  excludeCommentsAndReplies?: string[] | null;
 }
 
 export interface ResolvedSearchFilters {
@@ -181,8 +181,8 @@ function getSearchableTypes({ mode, types, authorSlugs, tagSlugs }: PublicSearch
 
 export async function resolveSearchFilters(filters: PublicSearchFilters, context: ResolverContext): Promise<ResolvedSearchFilters> {
   const { after, before } = filters;
-  const { authorSlugs, tagSlugs, excludeAuthorSlugs, excludeTagSlugs, excludePostIds, excludeCommentIds } = filters;
-  const valueLists = [authorSlugs, tagSlugs, excludeAuthorSlugs, excludeTagSlugs, excludePostIds, excludeCommentIds];
+  const { authorSlugs, tagSlugs, excludeAuthorSlugs, excludeTagSlugs, excludePostsAndComments, excludeCommentsAndReplies } = filters;
+  const valueLists = [authorSlugs, tagSlugs, excludeAuthorSlugs, excludeTagSlugs, excludePostsAndComments, excludeCommentsAndReplies];
   if (valueLists.some(values => (values?.length ?? 0) > maxSearchFilterIds)) {
     throw searchInputError(`Each filter takes at most ${maxSearchFilterIds} values.`);
   }
@@ -195,8 +195,8 @@ export async function resolveSearchFilters(filters: PublicSearchFilters, context
     getTagIds(tagSlugs ?? [], context),
     getAuthorIds(excludeAuthorSlugs ?? [], context),
     getTagIds(excludeTagSlugs ?? [], context),
-    checkPostIds(excludePostIds ?? [], context),
-    getThreadCommentIds(excludeCommentIds ?? [], context),
+    checkPostIds(excludePostsAndComments ?? [], context),
+    getThreadCommentIds(excludeCommentsAndReplies ?? [], context),
   ]);
   return {
     mode: filters.mode,

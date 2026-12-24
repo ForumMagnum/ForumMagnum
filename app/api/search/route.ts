@@ -14,7 +14,7 @@ import sumBy from "lodash/sumBy";
 import uniq from "lodash/uniq";
 import type { NextRequest } from "next/server";
 
-const filterParameters = ["author", "tag", "after", "before", "includeNegativeKarma", "excludeAuthor", "excludeTag", "excludePost", "excludeComment"];
+const filterParameters = ["author", "tag", "after", "before", "includeNegativeKarma", "excludeAuthor", "excludeTag", "excludePostAndComments", "excludeCommentAndReplies"];
 const searchParameters = ["search", "query", "type", ...filterParameters, "mode", "limit", "page"];
 
 const resultLimits: Record<SearchResultType, SearchResultLimits> = {
@@ -65,8 +65,8 @@ function parseFilters(params: URLSearchParams): PublicSearchFilters {
     includeNegativeKarma: parseBoolean(params, "includeNegativeKarma"),
     excludeAuthorSlugs: parseList(params, "excludeAuthor"),
     excludeTagSlugs: parseList(params, "excludeTag"),
-    excludePostIds: parseList(params, "excludePost"),
-    excludeCommentIds: parseList(params, "excludeComment"),
+    excludePostsAndComments: parseList(params, "excludePostAndComments"),
+    excludeCommentsAndReplies: parseList(params, "excludeCommentAndReplies"),
   };
 }
 
@@ -155,8 +155,8 @@ Examples:
 - \`includeNegativeKarma\` (optional): \`true\` to include posts with negative karma, which are left out by default
 - \`excludeAuthor\` (optional): author slug. Leaves out their posts, including ones they coauthored, and their comments.
 - \`excludeTag\` (optional): wikitag slug. Leaves out posts with the tag, comments on those posts, comments on the wikitag, and the wikitag itself.
-- \`excludePost\` (optional): post ID, from the post's URL \`/posts/{id}/{slug}\`. Leaves out the post and all comments on it.
-- \`excludeComment\` (optional): comment ID. Leaves out the comment and every reply under it.
+- \`excludePostAndComments\` (optional): post ID, from the post's URL \`/posts/{id}/{slug}\`. Leaves out the post and all comments on it.
+- \`excludeCommentAndReplies\` (optional): comment ID. Leaves out the comment and every reply under it, at any depth.
 - \`limit\` (optional): results per type. Default ${mainResultLimits.default} for posts and comments (max ${mainResultLimits.max}), and ${otherResultLimits.default} for other types (max ${otherResultLimits.max})
 - \`page\` (optional): zero-based page (default 0)
 
