@@ -218,7 +218,7 @@ const FootnotePreview = ({href, id, rel, contentStyleType="postHighlight", child
   return (
     <span>
       {!sidenotesDisabledOnPost && footnoteHTML !== null &&
-        <SideItem options={{offsetTop: -6}}>
+        <SideItem options={{offsetTop: -6, hideWhenAnchorCollapsed: true}}>
           <div
             {...sidenoteEventHandlers}
             className={classNames(

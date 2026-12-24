@@ -143,7 +143,7 @@ const LexicalFootnoteSidenoteItem = memo(({
   };
 
   return (
-    <SideItem anchorEl={sidenote.anchorEl} options={{offsetTop: -6}}>
+    <SideItem anchorEl={sidenote.anchorEl} options={{offsetTop: -6, hideWhenAnchorCollapsed: true}}>
       <div
         className={classNames(
           classes.sidenote,

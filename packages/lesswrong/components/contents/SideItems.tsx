@@ -1,13 +1,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import orderBy from 'lodash/orderBy';
+import partition from 'lodash/partition';
 import { createPortal } from 'react-dom';
-import { getOffsetChainTop } from '@/lib/utils/domUtil';
+import { getOffsetChainTop, isInsideCollapsedContent } from '@/lib/utils/domUtil';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
 export type SideItemOptions = {
   format: "block"|"icon",
   offsetTop: number,
   measuredElement?: React.RefObject<HTMLElement|null>,
+  hideWhenAnchorCollapsed?: boolean,
 }
 const defaultSideItemOptions: SideItemOptions = {
   format: "block",
@@ -192,14 +194,26 @@ export const SideItemsSidebar = () => {
       }
       sideItemColumnRef.current.appendChild(sideItem.container);
     }
+
+    const [collapsedSideItems, visibleSideItems] = partition(displayContext.sideItems,
+      s => !!s.options.hideWhenAnchorCollapsed && isInsideCollapsedContent(s.anchorEl)
+    );
+    for (const sideItem of collapsedSideItems) {
+      sideItem.container.setAttribute("style", "display:none");
+      // Must match the zero height that the ResizeObserver reports for a hidden
+      // container; otherwise resizeItem would rerender in an infinite loop.
+      sideItem.sideItemHeight = 0;
+    }
+    for (const sideItem of visibleSideItems) {
+      sideItem.container.style.removeProperty("display");
+    }
     
     // Measure side-item anchor positions and element heights
     // (Note that it's important to do the measurement all at once, and not
     // alternate between measuring and editing the DOM, for performance
     // reasons, as each edit invalidates layout and each measurement triggers
     // reflow if layout is invalidated.)
-    for (let i=0; i<displayContext.sideItems.length; i++) {
-      const sideItem = displayContext.sideItems[i];
+    for (const sideItem of visibleSideItems) {
       let anchorEl = sideItem.anchorEl;
 
       // If the anchor is inside hidden content (e.g. a collapsed section with
@@ -223,7 +237,7 @@ export const SideItemsSidebar = () => {
     }
     
     // Sort side-items by their anchor position
-    const sortedSideItems = orderBy(displayContext.sideItems,
+    const sortedSideItems = orderBy(visibleSideItems,
       [s => s.anchorTop, s => s.anchorLeft]
     );
 
@@ -319,7 +333,7 @@ export const SideItem = ({options, children, anchorEl}: {
       }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placementContext, anchorEl, mergedOptions.format, mergedOptions.offsetTop, mergedOptions.measuredElement]);
+  }, [placementContext, anchorEl, mergedOptions.format, mergedOptions.offsetTop, mergedOptions.measuredElement, mergedOptions.hideWhenAnchorCollapsed]);
 
   if (!placementContext) {
     return null;
