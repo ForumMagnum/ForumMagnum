@@ -5,9 +5,11 @@ import { defaultAlgorithmSettings, RecommendationsAlgorithm } from "../../lib/co
 export const useRecommendations = ({
   algorithm,
   ssr = true,
+  skip,
 }: {
   algorithm: RecommendationsAlgorithm;
   ssr?: boolean;
+  skip?: boolean;
 }): {
   recommendationsLoading: boolean;
   recommendations: PostsListWithVotesAndSequence[] | undefined;
@@ -27,6 +29,7 @@ export const useRecommendations = ({
       },
       context: { batchKey: "recommendations" },
       ssr: ssr,
+      skip,
     }
   );
   return {

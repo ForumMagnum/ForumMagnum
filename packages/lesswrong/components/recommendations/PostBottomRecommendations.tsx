@@ -4,6 +4,7 @@ import { registerComponent } from "../../lib/vulcan-lib/components";
 import { Link } from "../../lib/reactRouterWrapper";
 import { userGetProfileUrl } from "../../lib/collections/users/helpers";
 import { AnalyticsContext } from "../../lib/analyticsEvents";
+import { usePreloadNearViewport } from "../hooks/usePreloadNearViewport";
 import { useRecommendations } from "./withRecommendations";
 import { MAX_CONTENT_WIDTH } from "../posts/TableOfContents/ToCColumn";
 import PostsLoading from "../posts/PostsLoading";
@@ -61,6 +62,7 @@ const PostBottomRecommendations = ({post, hasTableOfContents, ssr = false}: {
 }) => {
   const { isAF } = useForumType();
   const classes = useStyles(styles);
+  const { ref: preloadRef, shouldPreload } = usePreloadNearViewport<HTMLDivElement>();
   const postId = post._id;
   const algorithm: RecommendationsAlgorithm = useMemo(() => ({
     strategy: {
@@ -74,11 +76,12 @@ const PostBottomRecommendations = ({post, hasTableOfContents, ssr = false}: {
   }), [postId, isAF]);
 
   const {
-    recommendationsLoading: moreFromAuthorLoading,
     recommendations: moreFromAuthorPosts,
-  } = useRecommendations({ algorithm, ssr });
+    recommendationsLoading,
+  } = useRecommendations({ algorithm, ssr, skip: !shouldPreload });
+  const moreFromAuthorLoading = !shouldPreload || recommendationsLoading;
 
-  const { data: curatedAndPopularData, loading: curatedAndPopularLoading } = useQuery(gql(`
+  const { data: curatedAndPopularData, loading } = useQuery(gql(`
     query CuratedAndPopularThisWeek($limit: Int, $af: Boolean) {
       CuratedAndPopularThisWeek(limit: $limit, af: $af) {
         results {
@@ -90,8 +93,10 @@ const PostBottomRecommendations = ({post, hasTableOfContents, ssr = false}: {
     variables: { limit: 3, af: isAF },
     fetchPolicy: "cache-and-network",
     nextFetchPolicy: "cache-first",
-    ssr
+    ssr,
+    skip: !shouldPreload,
   });
+  const curatedAndPopularLoading = !shouldPreload || loading;
 
   const curatedAndPopularPosts = curatedAndPopularData?.CuratedAndPopularThisWeek?.results;
 
@@ -101,7 +106,7 @@ const PostBottomRecommendations = ({post, hasTableOfContents, ssr = false}: {
   const hasUserPosts = postAuthor && (moreFromAuthorLoading || !!moreFromAuthorPosts?.length);
   return (
     <AnalyticsContext pageSectionContext="postPageFooterRecommendations">
-      <div className={classes.root}>
+      <div className={classes.root} ref={preloadRef}>
           <div>
             {hasUserPosts &&
               <div className={classes.section}>
