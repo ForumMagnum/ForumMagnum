@@ -80,8 +80,6 @@ const styles = defineStyles("PostsPagePostFooter", (theme: ThemeType) => ({
   }
 }));
 
-export type PostsPagePostFooterStyles = typeof styles;
-
 const PostsPagePostFooter = ({post, sequenceId}: {
   post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
   sequenceId: string|null,
@@ -90,7 +88,7 @@ const PostsPagePostFooter = ({post, sequenceId}: {
   const classes = useStyles(styles);
   const votingSystemName = (post.votingSystem || "default") as VotingSystemName;
   const votingSystem = getVotingSystemByName(votingSystemName);
-  const wordCount = post.contents?.wordCount || 0
+  const wordCount = post.contentsExcerpt?.wordCount || 0
   const PostBottomSecondaryVotingComponent = postBottomSecondaryVotingComponents[votingSystemName]?.() ?? null;
 
   return <>

@@ -4,6 +4,7 @@ import { getWithLoader } from '../loaders';
 import type { MakeEditableOptions } from './makeEditableOptions';
 import { getCollectionAccessFilter } from '@/server/permissions/accessFilters';
 import { getDefaultEditorPlaceholder } from './defaultEditorPlaceholder';
+import type { RevisionOriginalContentsData } from '../collections/revisions/revisionSchemaTypes';
 
 const defaultOptions: MakeEditableOptions<CollectionNameString> = {
   // Determines whether to use the comment editor configuration (e.g. Toolbars)
@@ -99,6 +100,16 @@ export function getNormalizedEditableSqlResolver<N extends CollectionNameString>
   }
 }
 
+/**
+ * Denormalized editable fields written before `RevisionOriginalContents` also
+ * have a copy of the revision's original contents. The
+ * `dropOriginalContentsFromRevs` migration removes it, except from documents
+ * that have no stored revision to load the contents from instead.
+ */
+interface LegacyEditableFieldContents extends EditableFieldContents {
+  originalContents?: RevisionOriginalContentsData | null
+}
+
 export function getDenormalizedEditableResolver<N extends CollectionNameString>(collectionName: N, fieldName: string) {
   return async function denormalizedEditableResolver(
     doc: ObjectsByCollectionName[N],
@@ -133,16 +144,17 @@ export function getDenormalizedEditableResolver<N extends CollectionNameString>(
     }
 
     const typedFieldName = fieldName as keyof ObjectsByCollectionName[N];
-    const docField = doc[typedFieldName] as EditableFieldContents;
+    const docField = doc[typedFieldName] as LegacyEditableFieldContents;
     if (!docField) {
       return null;
     }
+    const { originalContents: legacyDenormalizedOriginalContents, ...docFieldContents } = docField;
 
     const latestRevFieldName = `${fieldName}_latest` as keyof ObjectsByCollectionName[N];
     const latestRevId = doc[latestRevFieldName] as string | null | undefined;
 
     const result = {
-      ...docField,
+      ...docFieldContents,
       // we're specifying these fields manually because docField doesn't have
       // them, or because we need to control the permissions on them.
       // The reason we need to return documentId and collectionName is because
@@ -155,6 +167,7 @@ export function getDenormalizedEditableResolver<N extends CollectionNameString>(
       // Lets revision field resolvers load the stored revision this is a copy
       // of (see `getStoredOriginalContentsForRevision`)
       denormalizedFromRevisionId: latestRevId ?? null,
+      legacyDenormalizedOriginalContents: legacyDenormalizedOriginalContents ?? null,
       documentId: doc._id,
       collectionName,
       editedAt: new Date(docField?.editedAt ?? Date.now()),
@@ -166,7 +179,7 @@ export function getDenormalizedEditableResolver<N extends CollectionNameString>(
       "baseScore"|"extendedScore"|"voteCount"|"afBaseScore"|"afExtendedScore"
       |"afVoteCount"|"autosaveTimeoutStart"|"skipAttributions"|"changeMetrics"
       |"score"|"createdAt"|"legacyData"|"schemaVersion"|"draft"|"updateType"
-      |"originalContents"|"originalContentsId"
+      |"originalContentsId"
     > as DbRevision;
   }
 }

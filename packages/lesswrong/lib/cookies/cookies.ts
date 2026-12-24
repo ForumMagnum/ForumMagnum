@@ -144,6 +144,12 @@ export const RECOMBEE_SETTINGS_COOKIE = registerCookie({
   description: "Stores recombee settings for admins experimenting with latest posts"
 });
 
+export const POSTS_LIST_DEBUG_OPTIONS_COOKIE = registerCookie({
+  name: "posts_list_debug_options",
+  type: "necessary",
+  description: "Stores the ranking settings chosen in the scoring debug panel of the frontpage posts list, if any differ from the defaults",
+});
+
 export const NEW_POSTS_LIST_VIEW_TOGGLE_COOKIE = registerCookie({
   name: "new_posts_list_view_toggle",
   type: "necessary",

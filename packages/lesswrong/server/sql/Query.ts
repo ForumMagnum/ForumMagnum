@@ -292,6 +292,9 @@ abstract class Query<T extends DbObject> {
     if (!aArg || !bArg || typeof aArg.value !== typeof bArg.value) {
       return undefined;
     }
+    if (typeof bArg.value === "number" && !Number.isInteger(bArg.value)) {
+      return this.getTypeHint(bArg.value);
+    }
     return this.getTypeHint(aArg.value);
   }
 

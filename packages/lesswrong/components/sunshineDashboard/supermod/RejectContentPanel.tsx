@@ -5,7 +5,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ContentStyles from '@/components/common/ContentStyles';
 import { focusLexicalEditorAtEnd } from '@/components/editor/focusLexicalEditor';
 import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
-import { useDialog } from '@/components/common/withDialog';
+import { useIsDialogOpen } from '@/components/common/withDialog';
 import { useRejectContent } from '@/components/hooks/useRejectContent';
 import { standardRejectionIntroHtml, standardRejectionIntroPlaintext } from '@/lib/collections/moderationTemplates/rejectionIntro';
 import { getDraftMessageHtml } from '@/lib/collections/messages/helpers';
@@ -364,7 +364,7 @@ const RejectContentPanel = ({ user, focusedContent, active, highlightedTemplateI
 
   const hasDraftReasons = addedTemplates.length > 0 || editorOpen;
 
-  const { isDialogOpen } = useDialog();
+  const isDialogOpen = useIsDialogOpen();
 
   // With no draft, Cmd+R stays the browser's reload
   useGlobalKeydown(useCallback((e: KeyboardEvent) => {

@@ -1,6 +1,6 @@
 import React, { Component, MutableRefObject } from 'react';
 import { userUseMarkdownPostEditor } from '../../lib/collections/users/helpers';
-import { editorStyles, ckEditorStyles, COLLAPSIBLE_MARKER_GUTTER } from '../../themes/stylePiping'
+import { editorStyles, COLLAPSIBLE_MARKER_GUTTER } from '../../themes/stylePiping'
 import classNames from 'classnames';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
@@ -85,9 +85,6 @@ export const styles = (theme: ThemeType) => ({
     lineHeight: '1em',
   },
   
-  ckEditorStyles: {
-    ...ckEditorStyles(theme),
-  },
   questionWidth: {
     width: 640,
     [breakpoints.down('sm')]: {
@@ -567,10 +564,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
       // TODO: figure out a better solution to this problem.
 
       return <div
-        className={classNames(
-          this.getHeightClass(),
-          classes.ckEditorStyles,
-        )}
+        className={this.getHeightClass()}
         onClick={this.interceptDetailsBlockClick.bind(this)}
       >
         {editorWarning && <WarningBanner message={editorWarning} />}
@@ -593,7 +587,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
     const { _classes: classes, placeholder, commentEditor, documentId, collectionName } = this.props;
     const value = (typeof contents?.value === 'string') ? contents.value : "";
 
-    return <div className={classNames(this.getHeightClass(), classes.ckEditorStyles)}>
+    return <div className={this.getHeightClass()}>
       <LexicalEditor
         data={value}
         placeholder={placeholder}

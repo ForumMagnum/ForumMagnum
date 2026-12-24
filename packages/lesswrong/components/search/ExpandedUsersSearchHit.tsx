@@ -1,7 +1,6 @@
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
 import React from 'react';
 import type { Hit } from 'react-instantsearch-core';
-import LocationIcon from '@/lib/vendor/@material-ui/icons/src/LocationOn'
 import FormatDate from "../common/FormatDate";
 import ForumIcon from "../common/ForumIcon";
 import SearchResultRow from "./SearchResultRow";
@@ -84,9 +83,6 @@ const ExpandedUsersSearchHit = ({hit, icon, compact}: {
           <span className={classes.metaInfo}>
             <ForumIcon icon="Star" className={classes.metaInfoIcon} /> {user.karma}
           </span>
-          {user.mapLocationAddress && <span className={classes.metaInfo}>
-            <LocationIcon className={classes.metaInfoIcon} /> {user.mapLocationAddress}
-          </span>}
         </div>
         {(user.jobTitle || user.organization) && <div className={classes.role}>
           {user.jobTitle} {user.organization ? `@ ${user.organization}` : ''}

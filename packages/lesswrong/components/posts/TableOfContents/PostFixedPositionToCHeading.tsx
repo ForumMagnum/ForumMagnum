@@ -18,7 +18,7 @@ const PostFixedPositionToCHeading = ({post}: {
   post: PostsListWithVotes,
 }) => {
   const classes = useStyles(styles);
-  const wordCount = post.contents?.wordCount;
+  const wordCount = post.contentsExcerpt?.wordCount;
 
   const readTime = <div className={classes.readTime}>{post.readTimeMinutes} min read</div>
 

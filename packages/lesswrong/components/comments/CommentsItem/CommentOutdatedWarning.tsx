@@ -24,17 +24,17 @@ const styles = defineStyles("CommentOutdatedWarning", (theme: ThemeType) => ({
 }))
 
 interface PostWithVersion {
-  contents: {
+  contentsExcerpt: {
     version: string
   }
 }
 
 function postHadMajorRevision(comment: CommentsList, post: PostsMinimumInfo|PostWithVersion) {
-  if (!comment?.postVersion || !(post as PostWithVersion)?.contents?.version) {
+  if (!comment?.postVersion || !(post as PostWithVersion)?.contentsExcerpt?.version) {
     return false
   }
   const { major: origMajorPostVer } = extractVersionsFromSemver(comment.postVersion)
-  const { major: currentMajorPostVer } = extractVersionsFromSemver((post as PostWithVersion).contents.version)
+  const { major: currentMajorPostVer } = extractVersionsFromSemver((post as PostWithVersion).contentsExcerpt.version)
 
   if (origMajorPostVer === 0) {
     return currentMajorPostVer > 1;

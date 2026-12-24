@@ -14,6 +14,13 @@ const styles = defineStyles("SearchPagination", (theme: ThemeType) => ({
       boxShadow: "none",
       border: "none",
     },
+    '& .ais-Pagination-list': {
+      display: "flex",
+      alignItems: "center",
+      margin: 0,
+      padding: 0,
+      listStyle: "none",
+    },
     '& .ais-Pagination-link:focus': {
       // Disable focused-link greying because it looks too much like a greyed
       // out link in this context

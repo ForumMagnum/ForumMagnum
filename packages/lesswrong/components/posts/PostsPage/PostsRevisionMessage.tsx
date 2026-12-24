@@ -12,7 +12,7 @@ const styles = defineStyles('PostsRevisionMessage', (theme: ThemeType) => ({
 }))
 
 interface PostsRevisionMessageFragment {
-  contents: { editedAt: Date } | null
+  contentsExcerpt: { editedAt: string } | null
 }
 
 const PostsRevisionMessage = ({post}: {
@@ -20,13 +20,13 @@ const PostsRevisionMessage = ({post}: {
 }) => {
   const classes = useStyles(styles);
 
-  if (!post.contents )
+  if (!post.contentsExcerpt)
     return null;
-  if (!("editedAt" in post.contents))
+  if (!("editedAt" in post.contentsExcerpt))
     return null;
   return (
     <div className={classes.root}>
-      You are viewing a version of this post published on the <FormatDate date={post.contents.editedAt} format="Do MMM YYYY"/>.
+      You are viewing a version of this post published on the <FormatDate date={post.contentsExcerpt.editedAt} format="Do MMM YYYY"/>.
       {" "}
       <QueryLink query={{revision: undefined}}>This link</QueryLink> will always display the most recent version of the post.
     </div>

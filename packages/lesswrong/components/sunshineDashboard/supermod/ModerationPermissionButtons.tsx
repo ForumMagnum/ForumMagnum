@@ -83,9 +83,9 @@ const ModerationPermissionButtons = ({
     { field: 'votingDisabled', label: 'Vote', keystroke: 'V', onClick: () => toggleDisableVoting() },
   ];
 
-  // Collapsed, show only suggested permissions
+  // Collapsed, show only suggested or currently-disabled permissions
   const visibleButtons = collapsed
-    ? permissionButtons.filter(({highlightKey}) => highlightKey && highlightedActions.has(highlightKey))
+    ? permissionButtons.filter(({field, highlightKey}) => !!user[field] || (highlightKey && highlightedActions.has(highlightKey)))
     : permissionButtons;
 
   const renderedButtons = visibleButtons.map(({field, label, keystroke, onClick, highlightKey}) => {

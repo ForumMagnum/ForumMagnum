@@ -2,7 +2,8 @@ import gql from "graphql-tag";
 import keyBy from "lodash/keyBy";
 import type { FilterSettings } from "@/lib/filterSettings";
 import { filteredScoreExpr, getFilteredScoreFormula, getRequestVisitorActivity, type FilteredScoreFormula } from "@/lib/collections/posts/views";
-import { postAgeInHoursExpr, timeDecayExpr } from "@/lib/scoring";
+import { postAgeInHoursExpr, resolveFrontpageScoring, timeDecayExpr, usesReadStatusForScore, type FrontpageScoringOverrides } from "@/lib/scoring";
+import { getCommentedPostIdsForScore, getReadPostIds } from "../posts/frontpagePosts";
 import { getWithCustomLoader } from "@/lib/loaders";
 import { accessFilterMultiple } from "@/lib/utils/schemaUtils";
 
@@ -22,7 +23,7 @@ export const frontpageScoreDebugGraphQLTypeDefs = gql`
     activityFactor: Float
   }
   extend type Query {
-    FrontpagePostScoreBreakdown(postId: String!, filterSettings: JSON!, activityFactorOverride: Float): FrontpagePostScoreBreakdown
+    FrontpagePostScoreBreakdown(postId: String!, filterSettings: JSON!, scoringOverrides: JSON): FrontpagePostScoreBreakdown
   }
 `;
 
@@ -67,10 +68,13 @@ function getNumericField(row: ScoreBreakdownRow, field: string): number {
   return value;
 }
 
-function rowToScoreBreakdown(row: ScoreBreakdownRow, formula: FilteredScoreFormula): FrontpagePostScoreBreakdown {
+function rowToScoreBreakdown(row: ScoreBreakdownRow, formula: FilteredScoreFormula, isRead: boolean): FrontpagePostScoreBreakdown {
   return {
     filteredScore: getNumericField(row, "filteredScore"),
-    additiveTerms: formula.additiveTerms.map(({ label }, i) => ({ label, value: getNumericField(row, additiveTermField(i)) })),
+    additiveTerms: formula.additiveTerms.map(({ label, readLabel }, i) => ({
+      label: isRead && readLabel ? readLabel : label,
+      value: getNumericField(row, additiveTermField(i)),
+    })),
     multiplicativeTerms: formula.multiplicativeTerms.map(({ label }, i) => ({ label, value: getNumericField(row, multiplicativeTermField(i)) })),
     ageHours: getNumericField(row, "scoreDebugAgeHours"),
     ageOffsetHours: formula.timeDecay.ageOffsetHours,
@@ -83,13 +87,18 @@ function rowToScoreBreakdown(row: ScoreBreakdownRow, formula: FilteredScoreFormu
 async function getScoreBreakdowns(
   postIds: readonly string[],
   filterSettings: FilterSettings,
-  activityFactorOverride: number|null,
+  scoringOverrides: FrontpageScoringOverrides|null,
   context: ResolverContext,
 ): Promise<(FrontpagePostScoreBreakdown|null)[]> {
-  const visitorActivity = await getRequestVisitorActivity(context);
+  const scoring = resolveFrontpageScoring(scoringOverrides ?? {}, context.currentUser);
+  const [visitorActivity, readPostIds, commentedPostIds] = await Promise.all([
+    getRequestVisitorActivity(context),
+    usesReadStatusForScore(scoring) ? getReadPostIds(postIds, context) : [],
+    getCommentedPostIdsForScore(scoring, { postIds }, context),
+  ]);
   const formula = getFilteredScoreFormula(
     filterSettings,
-    { view: "magic", algoActivityFactor: activityFactorOverride ?? undefined },
+    { view: "magic", scoringOverrides: scoringOverrides ?? undefined, readPostIds, commentedPostIds },
     visitorActivity,
     context,
   );
@@ -101,22 +110,23 @@ async function getScoreBreakdowns(
   const visiblePosts = await accessFilterMultiple(context.currentUser, "Posts", rows, context);
   const visiblePostIds = new Set(visiblePosts.map(post => post._id));
   const visibleRowsById = keyBy(rows.filter(row => visiblePostIds.has(row._id)), row => row._id);
+  const read = new Set(readPostIds);
 
   return postIds.map(postId => {
     const row = visibleRowsById[postId];
-    return row ? rowToScoreBreakdown(row, formula) : null;
+    return row ? rowToScoreBreakdown(row, formula, read.has(postId)) : null;
   });
 }
 
 export const frontpageScoreDebugGraphQLQueries = {
   async FrontpagePostScoreBreakdown(
     _root: void,
-    { postId, filterSettings, activityFactorOverride }: { postId: string, filterSettings: FilterSettings, activityFactorOverride: number|null },
+    { postId, filterSettings, scoringOverrides }: { postId: string, filterSettings: FilterSettings, scoringOverrides: FrontpageScoringOverrides|null },
     context: ResolverContext,
   ): Promise<FrontpagePostScoreBreakdown|null> {
-    const loaderName = `FrontpagePostScoreBreakdown:${JSON.stringify([filterSettings, activityFactorOverride])}`;
+    const loaderName = `FrontpagePostScoreBreakdown:${JSON.stringify([filterSettings, scoringOverrides])}`;
     return await getWithCustomLoader(context, loaderName, postId,
-      (postIds: readonly string[]) => getScoreBreakdowns(postIds, filterSettings, activityFactorOverride, context)
+      (postIds: readonly string[]) => getScoreBreakdowns(postIds, filterSettings, scoringOverrides, context)
     );
   },
 };

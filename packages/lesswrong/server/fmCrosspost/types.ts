@@ -293,7 +293,6 @@ export type GetCrosspostRequest = t.TypeOf<typeof GetCrosspostRequestValidator>;
 //     coauthors: t.array(t.string),
 //     title: t.string,
 //     draft: t.boolean,
-//     hideCommentKarma: t.boolean,
 //     af: t.boolean,
 //   })
 // ]);

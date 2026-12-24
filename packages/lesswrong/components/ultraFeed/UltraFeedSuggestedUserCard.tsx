@@ -6,24 +6,13 @@ import UserMetaInfo, { type UserMetaInfoStyles } from "../users/UserMetaInfo";
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
 import ContentStyles from "../common/ContentStyles";
 import { commentBodyStyles } from '@/themes/stylePiping';
-import { useQuery } from "@/lib/crud/useQuery";
-import { gql } from "@/lib/generated/gql-codegen";
+import { useRecentPostsByUser } from "../users/useRecentPostsByUser";
 import Loading from "../vulcan-core/Loading";
-import TagSmallPostLink from '../tagging/TagSmallPostLink';
+import SmallPostRow from '../posts/SmallPostRow';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
 import { useCurrentUserId } from '../common/withUser';
 import { useNavigate } from '../../lib/routeUtil';
 import { getClassName } from '@/lib/jssStyles';
-
-const UserRecentPostsQuery = gql(`
-  query UserRecentPostsForCompactCard($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
-    posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
-      results {
-        ...PostsList
-      }
-    }
-  }
-`);
 
 const styles = defineStyles("UltraFeedSuggestedUserCard", (theme: ThemeType) => ({
   root: {
@@ -145,21 +134,11 @@ const UltraFeedSuggestedUserCard = ({
   const currentUserId = useCurrentUserId();
   const navigate = useNavigate();
   
-  const { htmlBio, displayName } = user;
+  const { htmlBioExcerpt, displayName } = user;
   const profileUrl = userGetProfileUrl(user);
-  const hasBio = !!(htmlBio && htmlBio.trim().length > 0);
+  const hasBio = !!(htmlBioExcerpt && htmlBioExcerpt.trim().length > 0);
   
-  const { data: postsData, loading: postsLoading } = useQuery(UserRecentPostsQuery, {
-    variables: {
-      selector: { userPosts: { userId: user._id, sortedBy: "new" } },
-      limit: 2, // Fetch 2 posts for card
-      enableTotal: false,
-    },
-    skip: hasBio,
-    notifyOnNetworkStatusChange: true,
-  });
-  
-  const posts = postsData?.posts?.results;
+  const { posts, loading: postsLoading } = useRecentPostsByUser({ userId: user._id, limit: 2, skip: hasBio });
 
   const handleFollowClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
@@ -212,7 +191,7 @@ const UltraFeedSuggestedUserCard = ({
           <ContentStyles className={classes.bio} contentType='postHighlight'>
             <div 
               className={classes.bioText} 
-              dangerouslySetInnerHTML={{__html: htmlBio}}
+              dangerouslySetInnerHTML={{__html: htmlBioExcerpt}}
             />
           </ContentStyles>
         )}
@@ -225,13 +204,9 @@ const UltraFeedSuggestedUserCard = ({
         
         {!hasBio && posts && posts.length > 0 && (
           <div className={classes.recentPosts}>
-            {posts.slice(0, 2).map((post) => post && (
+            {posts.map((post) => post && (
               <div key={post._id} className={classes.postWrapper}>
-                <TagSmallPostLink
-                  post={post}
-                  hideAuthor
-                  disableHoverPreview
-                />
+                <SmallPostRow post={post} />
               </div>
             ))}
           </div>

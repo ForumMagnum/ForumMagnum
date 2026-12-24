@@ -6,7 +6,7 @@ import { truncate } from '@/lib/editor/ellipsize';
 
 const styles = defineStyles('ModerationUserBioColumn', (theme: ThemeType) => ({
   column: {
-    flex: 1,
+    flex: '0 1 auto',
     minWidth: 0,
     // Keep a few lines of bio visible when the sections above are tall
     minHeight: 140,

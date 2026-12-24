@@ -4,7 +4,7 @@ import { useCurrentUser } from '../../common/withUser';
 import DropdownItem from "../DropdownItem";
 
 const EditCommentDropdownItem = ({comment, showEdit}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   showEdit: () => void,
 }) => {
   const currentUser = useCurrentUser();

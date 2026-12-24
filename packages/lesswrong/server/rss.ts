@@ -1,5 +1,7 @@
+import { createHash } from "crypto";
 import { createAnonymousContext } from "./vulcan-lib/createContexts";
 import { getForumTypeForRequest } from "./utils/requestUtil";
+import { replaceMathWithImages } from "./utils/mathImages";
 import RSS from 'rss';
 import { Comments } from '../server/collections/comments/collection';
 import { commentGetAbsolutePageUrlFromDB } from '../lib/collections/comments/helpers';
@@ -8,7 +10,7 @@ import { forumTitleSetting, siteUrlSetting, taglineSetting } from '../lib/instan
 import { rssTermsToUrl, RSSTerms } from '../lib/rss_urls';
 import { accessFilterMultiple } from '../lib/utils/schemaUtils';
 import { getCommentParentTitle } from '@/lib/notificationDataHelpers';
-import { asyncForeachSequential } from '../lib/utils/asyncUtils';
+import { asyncMapSequential } from '../lib/utils/asyncUtils';
 import { viewTermsToQuery } from '../lib/utils/viewUtils';
 import { fetchFragment } from './fetchFragment';
 import { performQueryFromViewParameters } from './resolvers/defaultResolvers';
@@ -50,6 +52,37 @@ function removeXmlInvalidCharacters(xml: string): string {
   return xml.replace(xmlInvalidCharacterPattern, "");
 }
 
+type RssFeed = InstanceType<typeof RSS>;
+type RssItem = Parameters<RssFeed["item"]>[0];
+
+function renderRssXml(feed: RssFeed, items: RssItem[]): string {
+  let newestDate: Date | undefined;
+  for (const item of items) {
+    feed.item(item);
+    const date = new Date(item.date);
+    if (!newestDate || date > newestDate) {
+      newestDate = date;
+    }
+  }
+
+  // The rss package uses the render time, which would change the ETag on every rebuild.
+  const lastBuildDate = newestDate ? `<lastBuildDate>${newestDate.toUTCString()}</lastBuildDate>` : "";
+  return removeXmlInvalidCharacters(feed.xml()).replace(/<lastBuildDate>[^<]*<\/lastBuildDate>/, lastBuildDate);
+}
+
+// Vercel handles If-None-Match and 304s. Give it the full response to cache
+// and a weak ETag because it can compress the XML before sending it.
+export function createRssResponse(xml: string, additionalHeaders?: Record<string, string>): Response {
+  return new Response(xml, {
+    headers: {
+      "Content-Type": "application/rss+xml; charset=utf-8",
+      "Vercel-CDN-Cache-Control": "max-age=600",
+      "ETag": `W/"${createHash("sha1").update(xml).digest("base64url")}"`,
+      ...additionalHeaders,
+    },
+  });
+}
+
 export const getMeta = (url: string, context: ResolverContext) => {
   const siteUrl = siteUrlSetting.get(context);
 
@@ -72,6 +105,11 @@ const roundKarmaThreshold = (threshold: number): KarmaThreshold =>
   : (threshold < 100) ? 75
   : (threshold < 162) ? 125
   : 200;
+
+function getRssDescription(html: string | null | undefined, discussionUrl: string, context: ResolverContext): string {
+  const body = replaceMathWithImages(html ?? "", siteUrlSetting.get(context));
+  return `${body}<br/><br/><a href="${escapeHtml(discussionUrl)}">Discuss</a>`;
+}
 
 export const servePostRSS = async (terms: RSSTerms, req: NextRequest) => {
   // LESSWRONG - this was added to handle karmaThresholds
@@ -100,7 +138,7 @@ export const servePostRSS = async (terms: RSSTerms, req: NextRequest) => {
     syntheticFields: parameters.syntheticFields,
   });
 
-  await asyncForeachSequential(postsCursor, async (post: PostsRSSFeed) => {
+  const items = postsCursor.map((post: PostsRSSFeed) => {
     // LESSWRONG - this was added to handle karmaThresholds
     let thresholdDate = (karmaThreshold === 2)  ? post.scoreExceeded2Date
                       : (karmaThreshold === 30) ? post.scoreExceeded30Date
@@ -116,27 +154,20 @@ export const servePostRSS = async (terms: RSSTerms, req: NextRequest) => {
                  : null;
     viewDate = viewDate || post.postedAt;
 
-    let date = (viewDate > thresholdDate) ? viewDate : thresholdDate;
+    const date = (viewDate > thresholdDate) ? viewDate : thresholdDate;
 
-    const postLink = `<a href="${postGetAbsolutePageUrl(post, context.forumType)}#comments">Discuss</a>`;
-    const feedItem: any = {
+    const url = postGetAbsolutePageUrl(post, context.forumType);
+    return {
       title: post.title,
-      description: `${(post.contents && post.contents.html) || ""}<br/><br/>${postLink}`,
-      // LESSWRONG - changed how author is set for RSS because
-      // LessWrong posts don't reliably have post.author defined.
-      //author: post.author,
+      description: getRssDescription(post.contents?.html, `${url}#comments`, context),
       author: post.user?.displayName ?? "[anonymous]",
-      // LESSWRONG - this was added to handle karmaThresholds
-      // date: post.postedAt
-      date: date,
+      date,
       guid: post._id,
-      url: postGetAbsolutePageUrl(post, context.forumType)
+      url,
     };
-
-    feed.item(feedItem);
   });
 
-  return removeXmlInvalidCharacters(feed.xml());
+  return renderRssXml(feed, items);
 };
 
 export const serveCommentRSS = async (terms: RSSTerms, req: NextRequest) => {
@@ -149,20 +180,20 @@ export const serveCommentRSS = async (terms: RSSTerms, req: NextRequest) => {
   const comments = await performQueryFromViewParameters(Comments, {view: terms.view}, parameters);
   const restrictedComments = await accessFilterMultiple(null, 'Comments', comments, context) as DbComment[];
 
-  await asyncForeachSequential(restrictedComments, async (comment) => {
+  const items = await asyncMapSequential(restrictedComments, async (comment) => {
     const url = await commentGetAbsolutePageUrlFromDB(comment, context);
-    const parentTitle = await getCommentParentTitle(comment, context)
-    feed.item({
-     title: 'Comment on ' + parentTitle,
-     description: `${comment.contents && comment.contents.html}</br></br><a href='${url}'>Discuss</a>`,
-     author: comment.author ?? undefined,
-     date: comment.postedAt,
-     url: url,
-     guid: comment._id
-    });
+    const parentTitle = await getCommentParentTitle(comment, context);
+    return {
+      title: 'Comment on ' + parentTitle,
+      description: getRssDescription(comment.contents?.html, url, context),
+      author: comment.author ?? undefined,
+      date: comment.postedAt,
+      url,
+      guid: comment._id,
+    };
   });
 
-  return removeXmlInvalidCharacters(feed.xml());
+  return renderRssXml(feed, items);
 };
 
 /** The authors that an episode's title names: all of them, or if there are many, the first few and how many others there are */
@@ -257,17 +288,6 @@ async function getPodcastFeedContents(podcastFeed: PodcastFeed, maxEpisodes: num
 }
 
 /**
- * The rss package gives the time that a feed was rendered as when it was last
- * built. This gives the date of its newest episode instead, so that a feed
- * comes out the same every time until something in it changes. That's what
- * lets a podcast app that already has the feed be told so, by its ETag,
- * rather than sent it again.
- */
-function setLastBuildDate(xml: string, lastBuildDate: Date): string {
-  return xml.replace(/<lastBuildDate>[^<]*<\/lastBuildDate>/, `<lastBuildDate>${lastBuildDate.toUTCString()}</lastBuildDate>`);
-}
-
-/**
  * A podcast feed of narrated posts. Both sites serve the same feeds, which
  * are LessWrong's.
  *
@@ -302,7 +322,7 @@ export const servePodcastRSS = async (podcastFeed: PodcastFeed): Promise<string>
     ],
   });
 
-  items.forEach(({ title, showNotes, authorNames, postUrl, feedEpisode: { post, episode, joinedFeedAt, guid } }) => feed.item({
+  const rssItems = items.map(({ title, showNotes, authorNames, postUrl, feedEpisode: { post, episode, joinedFeedAt, guid } }) => ({
     title,
     description: showNotes,
     author: authorNames,
@@ -318,9 +338,7 @@ export const servePodcastRSS = async (podcastFeed: PodcastFeed): Promise<string>
     ],
   }));
 
-  const xml = removeXmlInvalidCharacters(feed.xml());
-  const newestItem = items.at(0);
-  return newestItem ? setLastBuildDate(xml, newestItem.feedEpisode.joinedFeedAt) : xml;
+  return renderRssXml(feed, rssItems);
 };
 
 function formatEpisodeDuration(durationMs: number): string {

@@ -17,7 +17,7 @@ const CommentEditQuery = gql(`
 `);
 
 const CommentsEditForm = ({ comment, successCallback, cancelCallback, className, formProps = {}, prefilledProps }: {
-  comment: CommentsList | CommentsListWithParentMetadata,
+  comment: CommentsListBase,
   successCallback?: CommentSuccessCallback,
   cancelCallback?: CommentCancelCallback,
   className?: string,
@@ -34,7 +34,7 @@ const CommentsEditForm = ({ comment, successCallback, cancelCallback, className,
   }
 
   const editableComment = data?.comment?.result ?? undefined;
-  const handleSuccess = (doc: CommentsList) => {
+  const handleSuccess = (doc: CommentsListWithFeedExcerpt) => {
     void successCallback?.(doc);
   };
   const handleCancel = () => {

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { CommentTreeOptions } from './commentTree';
 import classNames from 'classnames';
+import { commentIsVisiblyFromModerator } from '@/lib/collections/comments/helpers';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 
@@ -122,7 +123,6 @@ const CommentFrame = ({
   isNewComment,
   isReplyToAnswer,
   hoverPreview,
-  shortform,
   showPinnedOnProfile,
   children,
   className,
@@ -140,14 +140,13 @@ const CommentFrame = ({
   isNewComment?: boolean,
   isReplyToAnswer?: boolean,
   hoverPreview?: boolean,
-  shortform?: boolean,
   showPinnedOnProfile?: boolean,
   
   children: React.ReactNode,
   className?: string,
 }) => {
   const classes = useStyles(styles);
-  const { condensed, postPage, switchAlternatingHighlights } = treeOptions;
+  const { condensed, post, postPage, switchAlternatingHighlights } = treeOptions;
   const effectiveNestingLevel = nestingLevel + (switchAlternatingHighlights ? 1 : 0);
   
   const nodeClass = classNames(
@@ -167,13 +166,13 @@ const CommentFrame = ({
     !hasChildren && classes.answerLeafComment,
     isSingleLine && classes.isSingleLine,
     condensed && classes.condensed,
-    postPage && shortform && (effectiveNestingLevel===1) && classes.shortformTop,
+    postPage && post?.shortform && (effectiveNestingLevel===1) && classes.shortformTop,
     hoverPreview && classes.hoverPreview,
-    comment.hideModeratorHat ? false : comment.moderatorHat && classes.moderatorHat,
+    commentIsVisiblyFromModerator(comment) && classes.moderatorHat,
     comment.promoted && classes.promoted,
   )
   
-  return <div className={nodeClass} onClick={onClick} id={id} data-comment-id={comment._id}>
+  return <div className={nodeClass} onClick={onClick} id={id} data-comment-id={id ? undefined : comment._id}>
     {children}
   </div>
 }

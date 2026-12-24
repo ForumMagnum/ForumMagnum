@@ -9,7 +9,7 @@ import DeleteCommentDialog from "./DeleteCommentDialog";
 import DropdownItem from "../DropdownItem";
 
 const DeleteCommentDropdownItem = ({comment, post, tag}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsBase,
   tag?: TagBasicInfo,
 }) => {

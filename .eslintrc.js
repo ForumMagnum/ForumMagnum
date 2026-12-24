@@ -1,5 +1,6 @@
 
 const restrictedImportsPaths = [
+  { name: "moment-timezone", message: "Import from @/lib/moment-timezone, which has a smaller set of timezone data" },
   { name: "lodash", message: "Don't import all of lodash, import a specific lodash function, eg lodash/sumBy" },
   { name: "lodash/fp", message: "Don't import all of lodash/fp, import a specific lodash function, eg lodash/fp/capitalize" },
   { name: "@material-ui", message: "Don't import all of material-ui/icons" },

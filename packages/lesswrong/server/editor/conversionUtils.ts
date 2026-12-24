@@ -721,8 +721,7 @@ function getMathjax3() {
  *
  * Replaces inline (\(...\)) and display ($$...$$ / \[...\]) TeX delimiters
  * with pre-rendered CHTML elements. The required MathJax CSS is inlined
- * before the first rendered element so that it travels with the content
- * into RSS feeds, scrapers, etc.
+ * before the first rendered element so that it travels with the content.
  */
 export function renderMathInHtml(html: string): string {
   return renderMath(html, true);
@@ -747,6 +746,8 @@ function renderMath(html: string, sanitizeOutput: boolean): string {
       OutputJax: chtml,
     });
 
+    // The shared renderer otherwise includes CSS for equations from earlier documents.
+    chtml.clearCache();
     doc.render();
 
     for (const item of doc.math) {
@@ -791,10 +792,6 @@ function isEmptyMathContainer(adaptor: LiteAdaptor, container: LiteElement): boo
   return !hasRenderedChildren && adaptor.textContent(container).trim() === '';
 }
 
-/**
- * Inline the MathJax CSS before the first equation, so that it's included in
- * RSS feeds, external scrapers, etc.
- */
 function insertStylesheetBeforeFirstEquation(html: string, css: string): string {
   const firstEquationIndex = html.indexOf('<mjx-container');
   if (!css || firstEquationIndex < 0) {

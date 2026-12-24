@@ -25,6 +25,7 @@ import { userThemeSettings } from "../../../themes/themeNames";
 import { randomId } from "../../random";
 import { getUserABTestKey } from "../../abTestImpl";
 import { getNestedProperty } from "../../vulcan-lib/utils";
+import { truncateToExactLength } from "../../editor/ellipsize";
 import { getDenormalizedEditableResolver } from "@/lib/editor/make_editable";
 import { RevisionStorageType } from "../revisions/revisionSchemaTypes";
 import { markdownToHtml, dataToMarkdown } from "@/server/editor/conversionUtils";
@@ -764,18 +765,10 @@ const schema = {
       },
     },
   },
+  /** @deprecated Unused; the column is kept until a follow-up migration drops it. */
   showHideKarmaOption: {
     database: {
       type: "BOOL",
-    },
-    graphql: {
-      outputType: "Boolean",
-      canRead: [userOwns, "admins"],
-      canUpdate: [userOwnsAndInGroup("trustLevel1"), "sunshineRegiment", "admins"],
-      canCreate: ["members", "sunshineRegiment", "admins"],
-      validation: {
-        optional: true,
-      },
     },
   },
   // We tested this on the EA Forum and it didn't encourage more PMs, but it led to some profile views.
@@ -3739,9 +3732,10 @@ const schema = {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
-      resolver: (user, args, { Users }) => {
-        const bio = user.biography;
-        return bio?.html || "";
+      arguments: "maxLength: Int",
+      resolver: (user, { maxLength }) => {
+        const html = user.biography?.html || "";
+        return maxLength == null ? html : truncateToExactLength(html, maxLength);
       },
     },
   },

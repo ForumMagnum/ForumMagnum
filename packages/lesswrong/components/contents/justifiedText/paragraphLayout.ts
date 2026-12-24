@@ -13,9 +13,10 @@ import { breakLines, forbiddenBreakPenalty, forcedBreakPenalty, getLineWidth, ty
  * block is rendered with its spaces narrowed by `renderedShrinkEm`, which is
  * the most that a line is ever shrunk by.
  *
- * Lines which shouldn't be stretched (the last line, and lines that end at a
- * <br>) are rendered at their natural spacing, followed by an invisible
- * filler that takes up the rest of the line.
+ * Lines which shouldn't be stretched (the last line, lines that end at a
+ * <br>, and lines whose spaces would have to be stretched by more than
+ * `maxSpaceStretch`) are rendered at their natural spacing, followed by an
+ * invisible filler that takes up the rest of the line.
  */
 
 /** A text node of the block ("leaf"), with what's needed to measure it */
@@ -61,9 +62,10 @@ export type LeafPart =
   /**
    * The end of a line, and the whitespace between it and the next line,
    * which isn't displayed. If `hyphen`, it's in the middle of a word, and
-   * the line ends with a hyphen.
+   * the line ends with a hyphen. `fill` is the width of the filler that
+   * follows the line, if it needs one to keep the browser from stretching it.
    */
-  | { type: "lineBreak", start: number, end: number, hyphen: boolean }
+  | { type: "lineBreak", start: number, end: number, hyphen: boolean, fill: number|null }
 
 /** The filler at the end of a block's last line */
 export interface LastLineFill {
@@ -97,15 +99,33 @@ export const renderedShrinkEm = 0.08;
 const modeledShrinkEm = 0.065;
 /** How much spaces can stretch by before a line counts as loose, as a fraction of their width */
 const spaceStretch = 0.5;
+/**
+ * The most that spaces are ever stretched by, as a fraction of their width.
+ * A line that would need more than that to reach the full width is left at
+ * its natural spacing instead, and ends short. This is high enough to be
+ * rare in ordinary text even at phone width, where lines have few spaces.
+ */
+const maxSpaceStretch = 4;
 
 /** Limits on how badly spaced a line may be, first without hyphenating words and then with */
 const toleranceWithoutHyphenation = 100;
 const toleranceWithHyphenation = 200;
-/** If neither of those works, lines are treated as having this much extra stretch */
+/**
+ * If neither of those works, lines are treated as having this much extra
+ * stretch. If that doesn't work either, there's no limit on how badly spaced
+ * a line may be.
+ */
 const emergencyStretchEm = 3;
 
-const hyphenPenalty = 50;
+/**
+ * Four times TeX's default, so that a hyphen costs about as much as a line
+ * that's as loose as `toleranceWithHyphenation` allows. Raising it further
+ * changes little: words are then only hyphenated where nothing else fits.
+ */
+const hyphenPenalty = 200;
 const explicitHyphenPenalty = 50;
+/** For ending a line at punctuation inside a URL. More than at a hyphen that's in the text, less than for adding one. */
+const urlBreakPenalty = 100;
 
 /**
  * A line that isn't to be stretched is left at its natural spacing only if
@@ -151,23 +171,60 @@ function countDisplayedSpaces(whitespace: string, atCollapsedSpace: boolean): nu
   return pieces.filter((piece, i) => piece === "\u00a0" || (piece !== "\u200b" && !(i === 0 && atCollapsedSpace))).length;
 }
 
-/** Offsets within a word after which a line can end without adding a hyphen: after a hyphen between letters, or a dash */
-function getExplicitBreakOffsets(word: string): number[] {
-  const offsets: number[] = [];
-  for (let i = 1; i < word.length - 1; i++) {
-    const char = word[i];
-    const betweenLetters = /[a-zA-Z]/.test(word[i - 1]) && /[a-zA-Z]/.test(word[i + 1]);
-    if ((char === "-" && betweenLetters) || char === "\u2014") {
-      offsets.push(i + 1);
-    }
-  }
-  return offsets;
+/** A place inside a word at which a line can end */
+interface WordBreak {
+  /** How many of the word's characters come before it */
+  offset: number
+  penalty: number
+  /** Whether a line that ends there gets a hyphen which isn't in the text */
+  hyphen: boolean
 }
 
-function getHyphenationOffsets(word: string): number[] {
+/** Where a word starts being a URL: at the end of a scheme, or at "www." */
+const urlStartPattern = /:\/\/|\bwww\./i;
+const urlBreakCharacterPattern = /[/?&=#.:_+,;-]/;
+
+/**
+ * The penalty for ending a line after the character at `index` of a word,
+ * without adding a hyphen, or null if it can't end there. It can after a
+ * hyphen between letters or a dash. From `urlStart` on (if that isn't -1)
+ * the word is a URL, where an added hyphen would look like part of the
+ * address, and it can after punctuation that's followed by a letter or digit.
+ */
+function getUnhyphenatedBreakPenalty(word: string, index: number, urlStart: number): number|null {
+  const char = word[index];
+  const next = word[index + 1];
+  if (urlStart >= 0 && index >= urlStart) {
+    return (urlBreakCharacterPattern.test(char) && /[a-zA-Z0-9]/.test(next)) ? urlBreakPenalty : null;
+  }
+  const betweenLetters = /[a-zA-Z]/.test(word[index - 1]) && /[a-zA-Z]/.test(next);
+  return ((char === "-" && betweenLetters) || char === "\u2014") ? explicitHyphenPenalty : null;
+}
+
+function getUnhyphenatedBreaks(word: string, urlStart: number): WordBreak[] {
+  const breaks: WordBreak[] = [];
+  for (let i = 1; i < word.length - 1; i++) {
+    const penalty = getUnhyphenatedBreakPenalty(word, i, urlStart);
+    if (penalty !== null) {
+      breaks.push({ offset: i + 1, penalty, hyphen: false });
+    }
+  }
+  return breaks;
+}
+
+function getHyphenationBreaks(word: string): WordBreak[] {
   return Array.from(word.matchAll(lettersPattern)).flatMap(match => (
-    getHyphenationPoints(match[0]).map(point => match.index + point)
+    getHyphenationPoints(match[0]).map(point => ({ offset: match.index + point, penalty: hyphenPenalty, hyphen: true }))
   ));
+}
+
+/** The places inside a word at which a line can end, in order */
+function getWordBreaks(word: string, hyphenate: boolean): WordBreak[] {
+  const urlStart = word.search(urlStartPattern);
+  const unhyphenatedBreaks = getUnhyphenatedBreaks(word, urlStart);
+  // Like TeX, don't hyphenate the parts of a word that already has a hyphen in it
+  const canHyphenate = hyphenate && unhyphenatedBreaks.length === 0 && urlStart < 0;
+  return canHyphenate ? getHyphenationBreaks(word) : unhyphenatedBreaks;
 }
 
 function isDiscardedAtLineEnd(item: LineItem): boolean {
@@ -249,27 +306,23 @@ function addWhitespace(builder: ParagraphItemsBuilder, whitespace: string, place
 }
 
 function addWord(builder: ParagraphItemsBuilder, word: string, start: number, leaf: InlineText, block: BlockMeasurements, hyphenate: boolean) {
-  const explicitBreaks = getExplicitBreakOffsets(word);
-  // Like TeX, don't hyphenate the parts of a word that already has a hyphen in it
-  const hyphenBreaks = (hyphenate && explicitBreaks.length === 0) ? getHyphenationOffsets(word) : [];
-  const hyphen = hyphenBreaks.length > 0;
-  const hyphenWidth = hyphen ? measureLeafText(leaf, "-", block) : 0;
+  const breaks = getWordBreaks(word, hyphenate);
+  const hyphenWidth = breaks.some(({ hyphen }) => hyphen) ? measureLeafText(leaf, "-", block) : 0;
 
   // Measure the pieces as differences between prefixes of the word, so that
   // they add up to the width of the whole word
   let previousWidth = 0;
-  for (const offset of [...explicitBreaks, ...hyphenBreaks, word.length]) {
+  for (const { offset, penalty, hyphen } of breaks) {
     const width = measureLeafText(leaf, word.slice(0, offset), block);
     pushItem(builder, { type: "box", width: width - previousWidth });
+    pushItem(
+      builder,
+      { type: "penalty", width: hyphen ? hyphenWidth : 0, penalty, flagged: true },
+      { leafIndex: leaf.leafIndex, start: start + offset, end: start + offset, hyphen }
+    );
     previousWidth = width;
-    if (offset < word.length) {
-      pushItem(
-        builder,
-        { type: "penalty", width: hyphenWidth, penalty: hyphen ? hyphenPenalty : explicitHyphenPenalty, flagged: true },
-        { leafIndex: leaf.leafIndex, start: start + offset, end: start + offset, hyphen }
-      );
-    }
   }
+  pushItem(builder, { type: "box", width: measureLeafText(leaf, word, block) - previousWidth });
   builder.atCollapsedSpace = false;
 }
 
@@ -316,8 +369,10 @@ function breakParagraph(block: BlockMeasurements): BrokenParagraph|null {
   }
 
   const hyphenated = buildParagraphItems(block, true);
+  const emergencyStretch = emergencyStretchEm * fontSize;
   const hyphenatedLines = breakLines(hyphenated.items, { lineWidths, tolerance: toleranceWithHyphenation, emergencyStretch: 0 })
-    ?? breakLines(hyphenated.items, { lineWidths, tolerance: toleranceWithHyphenation, emergencyStretch: emergencyStretchEm * fontSize });
+    ?? breakLines(hyphenated.items, { lineWidths, tolerance: toleranceWithHyphenation, emergencyStretch })
+    ?? breakLines(hyphenated.items, { lineWidths, tolerance: Infinity, emergencyStretch });
   return hyphenatedLines && { ...hyphenated, lines: hyphenatedLines };
 }
 
@@ -351,18 +406,21 @@ function getRenderedLines(paragraph: BrokenParagraph, block: BlockMeasurements):
 
     const naturalWidth = lineItems.reduce((sum, item) => sum + (item.type === "penalty" ? 0 : item.width), 0)
       + (endItem.type === "penalty" ? endItem.width : 0);
-    const hasSpaces = lineItems.some(item => item.type === "glue" && item.width > 0);
+    const spaceWidth = lineItems.reduce((sum, item) => sum + (item.type === "glue" ? item.width : 0), 0);
+    const hasSpaces = spaceWidth > 0;
 
-    const available = getLineWidth(block.lineWidths, lineIndex);
+    const shortfall = getLineWidth(block.lineWidths, lineIndex) - naturalWidth;
     const endsParagraph = endItem.type === "penalty" && endItem.penalty <= forcedBreakPenalty;
-    const natural = endsParagraph && available - naturalWidth >= naturalSpacingMargin;
+    const natural = endsParagraph
+      ? shortfall >= naturalSpacingMargin
+      : (hasSpaces && shortfall > spaceWidth * maxSpaceStretch);
     return {
       endPlace: breakPlaces[line.endIndex],
       natural,
       hasSpaces,
       // A line with no spaces in it can't be stretched
       fill: (natural && hasSpaces)
-        ? Math.max(0, available - naturalWidth - (trailingSpaceWidths.get(line.endIndex) ?? 0) - fillMargin)
+        ? Math.max(0, shortfall - (trailingSpaceWidths.get(line.endIndex) ?? 0) - fillMargin)
         : null,
     };
   });
@@ -384,10 +442,11 @@ function getLeafParts(leaf: InlineText, lines: RenderedLine[], firstLineIndex: n
 
   return textStarts.flatMap((start, i): LeafPart[] => {
     const lineEnd = lineEnds.at(i);
+    const { natural, fill } = lines[firstLineIndex + i];
     const end = lineEnd ? lineEnd.start : leaf.text.length;
-    const textParts: LeafPart[] = end > start ? [{ type: "text", start, end, natural: lines[firstLineIndex + i].natural }] : [];
+    const textParts: LeafPart[] = end > start ? [{ type: "text", start, end, natural }] : [];
     return lineEnd
-      ? [...textParts, { type: "lineBreak", start: lineEnd.start, end: lineEnd.end, hyphen: lineEnd.hyphen }]
+      ? [...textParts, { type: "lineBreak", start: lineEnd.start, end: lineEnd.end, hyphen: lineEnd.hyphen, fill }]
       : textParts;
   });
 }
@@ -395,9 +454,9 @@ function getLeafParts(leaf: InlineText, lines: RenderedLine[], firstLineIndex: n
 /**
  * Work out how to render a block as justified lines. Returns null if it
  * should be left to the browser: if it's a single line that we wouldn't
- * render any differently, or if there's no acceptable way to break it (eg
- * because it contains a word that's longer than a line, which the browser
- * will break in the middle).
+ * render any differently, or if it contains something that's wider than a
+ * line (like a word with nowhere to break it, which the browser will break
+ * in the middle).
  */
 export function layOutBlock(measurements: BlockMeasurements): BlockLayout|null {
   const trailingLineBreak = findTrailingLineBreak(measurements.contents);

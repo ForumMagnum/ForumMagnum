@@ -2,7 +2,7 @@ import { compile } from "tailwindcss";
 import postcss, { type AtRule, type Node, type Root } from "postcss";
 import { colorToString, parseColor } from "@/themes/colorUtil";
 import { getTailwindPaletteVariables, getTailwindThemeCss } from "@/themes/tailwindTheme";
-import { replaceCssFunctionCalls, replaceLightDarkWithLightModeColor } from "@/lib/styleHelpers";
+import { replaceCssFunctionCalls, replaceLightDarkWithLightModeColor, resolveCssVariablesForEmail } from "@/lib/styleHelpers";
 import { tokenizeHtml } from "../utils/htmlUtil";
 
 const BREAKPOINT_MAX_WIDTH_STEP = 0.05;
@@ -40,16 +40,6 @@ function lowerSelector(selector: string): string {
     throw new Error(`Can't use selector ${selector} in an email`);
   }
   return unwrapped;
-}
-
-function resolveVariables(value: string, variables: Record<string, string>): string {
-  return replaceCssFunctionCalls(value, "var", (name, fallback) => {
-    const resolved = variables[name] ?? fallback;
-    if (resolved === null || resolved === undefined) {
-      throw new Error(`Can't use CSS variable ${name} in an email`);
-    }
-    return resolveVariables(resolved, variables);
-  });
 }
 
 function applyCalcOperator(left: number, operator: string, right: number): number {
@@ -93,7 +83,7 @@ function lowerColorMix(value: string): string {
 }
 
 function lowerDeclarationValue(value: string, variables: Record<string, string>): string {
-  const resolved = replaceLightDarkWithLightModeColor(resolveVariables(value, variables));
+  const resolved = replaceLightDarkWithLightModeColor(resolveCssVariablesForEmail(value, variables));
   return lowerColorMix(lowerCalc(resolved));
 }
 

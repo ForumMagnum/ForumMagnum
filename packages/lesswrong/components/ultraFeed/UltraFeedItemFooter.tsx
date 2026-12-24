@@ -272,7 +272,6 @@ interface UltraFeedItemFooterCoreSharedProps {
   commentsUrl?: string;
   showVoteButtons: boolean;
   voteProps: VotingProps<VoteableTypeClient> & { collectionName: UltraFeedEventCollectionName };
-  hideKarma?: boolean;
   bookmarkProps?: BookmarkProps;
   className?: string;
   replyConfig: ReplyConfig;
@@ -283,7 +282,7 @@ interface UltraFeedItemFooterCoreSharedProps {
 
 type UltraFeedItemFooterCorePostsProps = UltraFeedItemFooterCoreSharedProps & {
   collectionName: "Posts";
-  document: PostsListWithVotes;
+  document: UltraFeedPost;
   metaInfo?: FeedPostMetaInfo;
 };
 
@@ -302,7 +301,6 @@ const UltraFeedItemFooterCore = ({
   commentsUrl,
   showVoteButtons,
   voteProps,
-  hideKarma,
   bookmarkProps,
   collectionName,
   metaInfo,
@@ -425,7 +423,6 @@ const UltraFeedItemFooterCore = ({
             <div className={classes.overallVoteButtons}>
               <OverallVoteAxis
                 document={voteProps.document}
-                hideKarma={hideKarma}
                 voteProps={voteProps}
                 verticalArrows
                 largeArrows
@@ -437,7 +434,6 @@ const UltraFeedItemFooterCore = ({
             {collectionName === "Comments" && <div className={classes.agreementButtons}>
               <AgreementVoteAxis
                 document={voteProps.document}
-                hideKarma={hideKarma}
                 voteProps={voteProps}
                 agreementScoreClassName={classes.footerAgreementScoreOverride}
               />
@@ -495,7 +491,7 @@ const UltraFeedItemFooterCore = ({
 };
 
 
-const UltraFeedPostFooter = ({ post, metaInfo, className, replyConfig, hideReacts }: { post: PostsListWithVotes, metaInfo: FeedPostMetaInfo, className?: string, replyConfig: ReplyConfig, hideReacts?: boolean }) => {
+const UltraFeedPostFooter = ({ post, metaInfo, className, replyConfig, hideReacts }: { post: UltraFeedPost, metaInfo: FeedPostMetaInfo, className?: string, replyConfig: ReplyConfig, hideReacts?: boolean }) => {
   const votingSystem = getVotingSystemByName(post?.votingSystem || "default");
   const voteProps = useVote(post, "Posts", votingSystem);
   const showVoteButtons = votingSystem.name === "namesAttachedReactions";
@@ -513,7 +509,6 @@ const UltraFeedPostFooter = ({ post, metaInfo, className, replyConfig, hideReact
         commentsUrl={postCommentsUrl}
         showVoteButtons={showVoteButtons}
         voteProps={voteProps}
-        hideKarma={false}
         bookmarkProps={bookmarkProps}
         collectionName="Posts"
         metaInfo={metaInfo}
@@ -558,8 +553,7 @@ const UltraFeedCommentFooter = ({
   const parentPost = comment.post;
   const votingSystem = getVotingSystemByName(parentPost?.votingSystem || "default");
   const voteProps = useVote(comment, "Comments", votingSystem);
-  const hideKarma = !!parentPost?.hideCommentKarma;
-  const showVoteButtons = votingSystem.name === "namesAttachedReactions" && !hideKarma;
+  const showVoteButtons = votingSystem.name === "namesAttachedReactions";
   const commentCount = metaInfo.descendentCount;
   const bookmarkProps: BookmarkProps = {documentId: comment._id, highlighted: metaInfo.sources?.includes("bookmarks")};
   
@@ -580,7 +574,6 @@ const UltraFeedCommentFooter = ({
         commentsUrl={commentsUrl}
         showVoteButtons={showVoteButtons}
         voteProps={voteProps}
-        hideKarma={hideKarma}
         bookmarkProps={bookmarkProps}
         collectionName={"Comments"}
         metaInfo={metaInfo}
@@ -605,7 +598,7 @@ const UltraFeedCommentFooter = ({
 
 
 interface UltraFeedPostFooterProps {
-  document: PostsListWithVotes;
+  document: UltraFeedPost;
   collectionName: "Posts";
   metaInfo: FeedPostMetaInfo;
   className?: string;

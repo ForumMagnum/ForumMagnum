@@ -140,6 +140,13 @@ const serifStackBody = [
 const serifStack = serifStackBody.join(',')
 const headerStack = ["ETBookRoman", ...serifStackBody].join(',')
 
+const monoStack = [
+  '"Liberation Mono"',
+  'Menlo',
+  'Courier',
+  'monospace'
+].join(',')
+
 export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
   type: dark ? "dark" : "light",
   grey,
@@ -148,10 +155,22 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
   primaryAlpha,
   boxShadowColor,
   greyBorder,
+  // References to the CSS variables that getTailwindPaletteVariables defines from
+  // `fontStacks`. Styles should use these, so that the lists of fonts aren't
+  // repeated in every stylesheet.
   fonts: {
-    sansSerifStack: isAF ? afSansSerifStack : sansSerifStack,
-    serifStack: isAF ? afSansSerifStack : serifStack,
-    headerStack: isAF ? afSansSerifStack : headerStack,
+    sansSerifStack: "var(--lw-font-sans)",
+    serifStack: "var(--lw-font-serif)",
+    headerStack: "var(--lw-font-header)",
+    monoStack: "var(--lw-font-mono)",
+  },
+  // The lists of fonts themselves, for places that the page's CSS variables don't
+  // reach, like the inside of an iframe.
+  fontStacks: {
+    sans: isAF ? afSansSerifStack : sansSerifStack,
+    serif: isAF ? afSansSerifStack : serifStack,
+    header: isAF ? afSansSerifStack : headerStack,
+    mono: monoStack,
   },
   text: {
     primary: greyAlpha(.87),

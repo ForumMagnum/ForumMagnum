@@ -39,6 +39,9 @@ export const getDefaultFilterSettings = (forumType: ForumTypeString): FilterSett
 export const filterModeIsSubscribed = (filterMode: FilterMode) =>
   filterMode === "Subscribed" || (typeof filterMode==='number' && filterMode >= 25)
 
+export const filterModeIsReduced = (mode: FilterMode) =>
+  filterModeToAdditiveKarmaModifier(mode) < 0 || filterModeToMultiplicativeKarmaModifier(mode) < 1;
+
 export interface ClassifiedTagFilters {
   required: FilterTag[],
   hidden: FilterTag[],

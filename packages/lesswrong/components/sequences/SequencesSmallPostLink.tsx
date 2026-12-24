@@ -33,7 +33,7 @@ const styles = defineStyles("SequencesSmallPostLink", (theme: ThemeType) => ({
 }));
 
 const SequencesSmallPostLink = ({post, sequenceId, large, placement="left-start"}: {
-  post: ChapterPostSlim | PostsList,
+  post: ChapterPostSlim,
   sequenceId: string,
   large?: boolean,
   placement?: PopperPlacementType,
@@ -45,7 +45,8 @@ const SequencesSmallPostLink = ({post, sequenceId, large, placement="left-start"
       <PostReadCheckbox post={post} />
     </span>
     <PostsTooltip
-      {...('contents' in post ? { post } : { postId: post._id, preload: 'on-screen' })}
+      postId={post._id}
+      preload="on-screen"
       postsList={true}
       placement={placement}
       inlineBlock={false}

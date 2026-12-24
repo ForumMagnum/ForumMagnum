@@ -2,9 +2,6 @@ import { forumTypeSetting } from '@/lib/forumTypeUtils';
 import { getResponseCounts, postGetCommentCount, postGetCommentCountStr } from '@/lib/collections/posts/helpers';
 import { userGetDisplayName } from '@/lib/collections/users/helpers';
 import { getTocComments } from '@/lib/tableOfContents';
-import { createAdminContext } from '@/server/vulcan-lib/createContexts';
-import { userCanCreateField, userCanUpdateField } from '@/lib/vulcan-users/permissions';
-import postsSchema from '@/lib/collections/posts/newSchema';
 
 describe('forum-specific field helpers', () => {
   afterEach(() => {
@@ -45,22 +42,5 @@ describe('forum-specific field helpers', () => {
     expect(userGetDisplayName({ ...user, fullName: null }, 'AlignmentForum')).toBe('Display Name');
     expect(userGetDisplayName({ ...user, displayName: null }, 'LessWrong')).toBe('username');
     expect(userGetDisplayName(null, 'AlignmentForum')).toBe('');
-  });
-
-  it('passes the request forum through field-update permission checks', () => {
-    const context = createAdminContext({ forumType: 'AlignmentForum' });
-    const user = context.currentUser;
-    if (!user) throw new Error('Expected an admin context user');
-    user.isAdmin = false;
-    user.showHideKarmaOption = true;
-    const post = { commentCount: 10, afCommentCount: 0 };
-    const { canUpdate, canCreate } = postsSchema.hideCommentKarma.graphql;
-
-    expect(userCanUpdateField<'Posts'>(user, canUpdate, post, context)).toBe(true);
-    expect(userCanUpdateField<'Posts'>(user, canUpdate, post, { ...context, forumType: 'LessWrong' })).toBe(false);
-    expect(userCanCreateField(user, canCreate, context)).toBe(true);
-    user.showHideKarmaOption = false;
-    expect(userCanUpdateField<'Posts'>(user, canUpdate, post, context)).toBe(false);
-    expect(userCanCreateField(user, canCreate, context)).toBe(false);
   });
 });

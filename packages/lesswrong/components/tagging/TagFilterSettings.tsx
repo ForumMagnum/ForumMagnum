@@ -4,7 +4,6 @@ import { useCurrentUser } from '../common/withUser';
 import { usePersonalBlogpostInfo } from './usePersonalBlogpostInfo';
 import { userHasNewTagSubscriptions } from '../../lib/betas';
 import AddTagButton from "./AddTagButton";
-import LWTooltip from "../common/LWTooltip";
 import FilterMode, { filteringStyles } from './FilterMode';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { type QueryRef } from '@apollo/client/react';
@@ -101,16 +100,14 @@ const TagFilterSettingsInner = ({
           }}
         />}
   
-        {<LWTooltip title={`Add Wikitag Filter`}>
-            <AddTagButton hasTooltip={false} onTagSelected={({tagId,tagName}: {tagId: string, tagName: string}) => {
-              if (!filterSettings.tags.some(t=>t.tagId===tagId)) {
-                const defaultFilterMode = userHasNewTagSubscriptions(currentUser) ? 25 : "Default"
-                setTagFilter({tagId, tagName, filterMode: defaultFilterMode})
-              }
-            }}>
-              <span className={classes.addButton}>+</span>
-            </AddTagButton>
-        </LWTooltip>}
+        <AddTagButton tooltip="Add Wikitag Filter" onTagSelected={({tagId,tagName}: {tagId: string, tagName: string}) => {
+          if (!filterSettings.tags.some(t=>t.tagId===tagId)) {
+            const defaultFilterMode = userHasNewTagSubscriptions(currentUser) ? 25 : "Default"
+            setTagFilter({tagId, tagName, filterMode: defaultFilterMode})
+          }
+        }}>
+          <span className={classes.addButton}>+</span>
+        </AddTagButton>
       </div>
       {flexWrapEndGrow && <div className={classes.flexWrapEndGrow} />}
   </>

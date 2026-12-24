@@ -34,7 +34,7 @@ const styles = defineStyles('SuggestAlignmentCommentDropdownItem', (theme: Theme
 }))
 
 const SuggestAlignmentCommentDropdownItem = ({comment, post}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsDetails,
 }) => {
   const classes = useStyles(styles);

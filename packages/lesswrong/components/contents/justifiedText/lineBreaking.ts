@@ -54,7 +54,10 @@ export function getLineWidth(widths: LineWidths, lineIndex: number): number {
 
 export interface LineBreakOptions {
   lineWidths: LineWidths
-  /** The highest badness a line may have. A line stretched by all of its glue's stretch has badness 100. */
+  /**
+   * The highest badness a line may have. A line stretched by all of its
+   * glue's stretch has badness 100. If Infinity, any line that fits will do.
+   */
   tolerance: number
   /** Stretch that every line is taken to have in addition to its glue's, for a last-resort attempt */
   emergencyStretch: number

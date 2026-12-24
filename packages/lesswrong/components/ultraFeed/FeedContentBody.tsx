@@ -364,6 +364,7 @@ const FeedContentBody = ({
             <ContentItemBody
               dangerouslySetInnerHTML={{ __html: truncatedHtml }}
               nofollow={nofollow}
+              lazyLoadImages
               className={classNames({
                 [classes.maxHeight]: !applyLineClamp && !isExpanded && wasTruncated,
                 [classes.lineClamp]: applyLineClamp && wasTruncated,

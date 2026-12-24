@@ -5,10 +5,9 @@ import type { VotingProps } from '@/components/votes/votingProps';
 import type { TagLens } from '../arbital/useTagLenses';
 import type { VotingSystemName } from './votingSystemNames';
 
-export type VotingPropsDocument = CommentsList | PostsWithVotes | RevisionMetadataWithChangeMetrics | MultiDocumentMinimumInfo | messageListFragment; 
+export type VotingPropsDocument = CommentsList | PostWithReactions | RevisionMetadataWithChangeMetrics | MultiDocumentMinimumInfo | messageListFragment; 
 export type CommentVotingComponentProps<T extends VotingPropsDocument = VotingPropsDocument> = {
   document: T;
-  hideKarma?: boolean;
   collectionName: VoteableCollectionName;
   votingSystem: VotingSystem;
   commentBodyRef?: React.RefObject<ContentItemBodyImperative | null> | null;

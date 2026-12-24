@@ -10,7 +10,8 @@ const SubscribeDialog = dynamic(() => import('./SubscribeDialog'), { ssr: false 
 const styles = defineStyles('SubscribeWidget', (theme: ThemeType) => ({
   root: {
     "&:hover": {
-},
+      opacity: 1,
+    },
   },
 }));
 

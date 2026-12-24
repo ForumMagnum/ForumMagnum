@@ -14,7 +14,7 @@ const CommentsListUpdateMutation = gql(`
   }
 `);
 
-const RetractCommentDropdownItem = ({comment}: {comment: CommentsList}) => {
+const RetractCommentDropdownItem = ({comment}: {comment: CommentsListBase}) => {
   const currentUser = useCurrentUser();
   const [updateComment] = useMutation(CommentsListUpdateMutation);
 

@@ -8,7 +8,7 @@ import LockThreadDialog from "./LockThreadDialog";
 import DropdownItem from "../DropdownItem";
 
 
-const LockThreadDropdownItem = ({comment}: {comment: CommentsList}) => {
+const LockThreadDropdownItem = ({comment}: {comment: CommentsListBase}) => {
   const currentUser = useCurrentUser();
   const {openDialog} = useDialog();
 

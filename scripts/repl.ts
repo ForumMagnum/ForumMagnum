@@ -1,4 +1,4 @@
-import { initGlobals } from "./scriptUtil";
+import { initGlobals, registerSvgImports } from "./scriptUtil";
 import * as tsNode from 'ts-node';
 import omit from "lodash/omit";
 import { loadReplEnv } from "./runWithVercelEnv";
@@ -26,6 +26,7 @@ async function replMain() {
   }
 
   initGlobals(environment==="prod", { bundleIsCodegen: codegen });
+  registerSvgImports();
   initConsole();
   
   const shouldRunSingleCommand = !!projectEnvSettings.command;

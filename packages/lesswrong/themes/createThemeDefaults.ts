@@ -4,13 +4,6 @@ import { defaultZIndexes } from "./zIndexes";
 import type { ThemeOptions } from './themeNames';
 import type { ForumTypeString } from '@/lib/instanceSettings';
 
-const monoStack = [
-  '"Liberation Mono"',
-  'Menlo',
-  'Courier',
-  'monospace'
-].join(',')
-
 export const defaultBorderRadius = () => ({
   default: 0,
   small: 3,
@@ -196,7 +189,7 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
     margin: "1em 0",
   },
   code: {
-    fontFamily: monoStack,
+    fontFamily: palette.fonts.monoStack,
     fontSize: ".7em",
     fontWeight: 400,
     backgroundColor: palette.grey[100],

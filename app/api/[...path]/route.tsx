@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { createMarkdownResponse } from "@/server/markdownApi/apiUtil";
 import { markdownClasses, renderReactToMarkdown } from "@/server/markdownApi/markdownResponse";
 import { escapeHtml } from "@/lib/utils/sanitize";
 import type { ForumTypeString } from "@/lib/instanceSettings";
@@ -16,10 +17,7 @@ const renderMarkdownNotFound = async (path: string, forumType: ForumTypeString):
     forumType
   );
 
-  return new Response(markdown, {
-    status: 404,
-    headers: { "content-type": "text/plain; charset=utf-8" },
-  });
+  return createMarkdownResponse(markdown, 404);
 };
 
 const renderHtmlNotFound = (path: string): Response => {

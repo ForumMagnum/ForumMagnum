@@ -177,15 +177,15 @@ const getSecondaryColor = (theme: ThemeType) => theme.palette.text.error;
 
 /** The site's fonts and colors, which widgets are given as CSS variables. */
 function useIframeWidgetCssVariables(): Record<string, string> {
-  const { serifStack, sansSerifStack } = useTheme().palette.fonts;
+  const { serif, sans } = useTheme().palette.fontStacks;
   const primaryColor = useThemeColor(getPrimaryColor);
   const secondaryColor = useThemeColor(getSecondaryColor);
   return useMemo(() => ({
-    '--lw-font-serif': serifStack,
-    '--lw-font-sans': sansSerifStack,
+    '--lw-font-serif': serif,
+    '--lw-font-sans': sans,
     '--lw-primary-color': primaryColor,
     '--lw-secondary-color': secondaryColor,
-  }), [serifStack, sansSerifStack, primaryColor, secondaryColor]);
+  }), [serif, sans, primaryColor, secondaryColor]);
 }
 
 function parseFitMessage(data: unknown): IframeWidgetFit|null {

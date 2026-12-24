@@ -31,10 +31,9 @@ export const styles = defineStyles("SequencesGrid", (theme: ThemeType) => ({
   }
 }));
 
-const SequencesGrid = ({sequences, showAuthor, bookItemStyle }: {
+const SequencesGrid = ({sequences, showAuthor }: {
   sequences: Array<SequencesPageFragment>,
   showAuthor?: boolean,
-  bookItemStyle?: boolean
 }) => {
   const classes = useStyles(styles);
   return <div className={classes.grid}>
@@ -45,7 +44,6 @@ const SequencesGrid = ({sequences, showAuthor, bookItemStyle }: {
             sequence={sequence}
             key={sequence._id}
             showAuthor={showAuthor}
-            bookItemStyle={bookItemStyle}
           />
         );
       })}

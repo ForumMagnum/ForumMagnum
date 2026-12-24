@@ -1,9 +1,12 @@
 import { defineStyles } from "../hooks/useStyles"
 import { breakpoints } from "@/lib/breakpoints"
+import { ckEditorStyles } from "@/themes/stylePiping"
 
 // Shared between post- and comment editors
 export const ckEditorPluginStyles = defineStyles("CKEditor", (theme: ThemeType) => ({
   ckWrapper: {
+    ...ckEditorStyles(theme),
+
     // Theme values exported for use in CkEditor-specific stylesheets
     "--palette-panelBackground-default": theme.palette.panelBackground.default,
     "--palette-fonts-sansSerifStack": theme.palette.fonts.sansSerifStack,

@@ -37,6 +37,7 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import classNames from 'classnames';
 
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import ExcalidrawFontFaces from '@/components/contents/ExcalidrawFontFaces';
 import { EXCALIDRAW_DARK_MODE_FILTER } from '@/lib/lexical/excalidrawDiagrams';
 import ImageResizer from '../../ui/ImageResizer';
 import { ChatSquareQuoteIcon } from '../../icons/ChatSquareQuoteIcon';
@@ -242,6 +243,7 @@ export default function ExcalidrawComponent({
         classes.diagram,
         widthPercent !== null && classes.resizedDiagram,
       )}>
+      <ExcalidrawFontFaces />
       {/* type="button", so that clicking it doesn't submit a form that the
           editor is inside of */}
       <button

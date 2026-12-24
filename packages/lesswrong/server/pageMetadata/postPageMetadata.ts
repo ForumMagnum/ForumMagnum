@@ -25,7 +25,8 @@ const PostMetadataQuery = gql(`
         customHighlight {
           plaintextDescription
         }
-        contents {
+        contentsExcerpt {
+          _id
           plaintextDescription
         }
         user {

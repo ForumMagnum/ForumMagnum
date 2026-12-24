@@ -20,20 +20,26 @@ const getIconTransform = (forumType: ForumTypeString) => forumSelect({
 
 const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
   selected: {
-    '& $icon': {
-      opacity: 1,
-    },
     '& $navText': {
-      color: theme.palette.grey[900],
       fontWeight: 600,
     },
   },
   menuItem: {
     width: 190,
+    '&:hover': {
+      opacity: 1,
+    },
+    '&:hover, &$selected': {
+      '& $icon': {
+        opacity: 1,
+      },
+      '& $navText': {
+        color: theme.palette.grey[900],
+      },
+    },
   },
   navButton: {
     '&:hover': {
-      opacity: 0.6,
       backgroundColor: 'transparent'
     },
     color: theme.palette.grey[800],

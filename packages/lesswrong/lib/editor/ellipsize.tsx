@@ -1,4 +1,4 @@
-import { truncatise } from '../truncatise';
+import { truncatise, type TruncatiseOptions } from '../truncatise';
 import uniq from 'lodash/uniq';
 import { getElementSourceRanges, replaceSourceRanges } from '../utils/htmlSourceRanges';
 
@@ -23,41 +23,59 @@ export function splitOutStyleElements(html: string): { styles: string[], htmlWit
   };
 }
 
+/**
+ * Truncate HTML without its <style> elements, and get the ones that the result
+ * needs. MathJax's is around 15KB, which is much larger than a typical excerpt,
+ * so it's left out if all of the math was cut off.
+ */
+function truncateSeparatelyFromStyles(html: string, options: TruncatiseOptions): { truncatedHtml: string, styles: string } {
+  const { styles, htmlWithoutStyles } = splitOutStyleElements(html);
+  const truncatedHtml = truncatise(htmlWithoutStyles, options);
+  const mathJaxPrefix = /mjx-/i;
+  const hasMath = mathJaxPrefix.test(truncatedHtml);
+  const neededStyles = uniq(styles).filter(style => hasMath || !mathJaxPrefix.test(style));
+  return { truncatedHtml, styles: neededStyles.join("") };
+}
+
 export const highlightFromHTML = (html: string | null): string => {
   if (!html) return ""
-  const { styles, htmlWithoutStyles } = splitOutStyleElements(html);
-  const suffix = styles.length > 0 ? `... ${uniq(styles).join("")}` : '... ';
-
-  return truncatise(htmlWithoutStyles, {
+  const { truncatedHtml, styles } = truncateSeparatelyFromStyles(html, {
     TruncateLength: highlightMaxChars,
     TruncateBy: "characters",
-    Suffix: suffix,
+    Suffix: '... ',
   });
+  return truncatedHtml + styles;
 };
 
-const getTruncatedLength = (truncateLength: number) => Math.floor(truncateLength - (truncateLength/4)) || truncateLength;
+export const getTruncatedLength = (truncateLength: number) => Math.floor(truncateLength - (truncateLength/4)) || truncateLength;
 
+export const truncateToExactLength = (
+  html: string|null|undefined,
+  length: number,
+  truncateBy: "words" | "characters" | "paragraphs" = "characters",
+  suffix = "...",
+  allowTruncationMidWord = true,
+) => {
+  if (!html) return ""
+  const { truncatedHtml, styles } = truncateSeparatelyFromStyles(html, {
+    TruncateLength: length,
+    TruncateBy: truncateBy,
+    Suffix: suffix,
+    Strict: allowTruncationMidWord,
+  });
+  return styles + truncatedHtml;
+}
+
+/**
+ * Cuts to 3/4 of `truncateLength`; see `getTruncatedLength`
+ */
 export const truncate = (
   html: string|null|undefined,
   truncateLength: number,
   truncateBy?: "words" | "characters" | "paragraphs",
   suffix?: string,
-  allowTruncationMidWord = true,
-) => {
-  const newTruncateBy = truncateBy || "characters"
-  const newSuffix = (suffix !== undefined) ? suffix : "..."
-
-  if(!html) return ""
-  const { styles, htmlWithoutStyles } = splitOutStyleElements(html);
-
-  const truncatedHtml = truncatise(htmlWithoutStyles, {
-    TruncateLength: getTruncatedLength(truncateLength),
-    TruncateBy: newTruncateBy,
-    Suffix: `${newSuffix}`,
-    Strict: allowTruncationMidWord,
-  });
-  return uniq(styles).join("") + truncatedHtml;
-}
+  allowTruncationMidWord?: boolean,
+) => truncateToExactLength(html, getTruncatedLength(truncateLength), truncateBy, suffix, allowTruncationMidWord);
 
 export const calculateTruncationStatus = (
   totalWordCount: number, 
@@ -128,33 +146,28 @@ export function getTruncationCharCount (comment: CommentsList, postPage?: boolea
 
 export const answerTocExcerptFromHTML = (html: string): string => {
   if(!html) return ""
-  const { styles, htmlWithoutStyles } = splitOutStyleElements(html);
-
-  const firstParagraph = truncatise(htmlWithoutStyles, {
+  const firstParagraph = truncateSeparatelyFromStyles(html, {
     TruncateLength: 1,
     TruncateBy: "paragraphs",
     Suffix: '',
   });
-
-  return truncatise(firstParagraph, {
+  const excerpt = truncateSeparatelyFromStyles(firstParagraph.truncatedHtml + firstParagraph.styles, {
     TruncateLength: 70,
     TruncateBy: "characters",
-    Suffix: `...${styles.join("")}`,
+    Suffix: "...",
   });
+  return excerpt.truncatedHtml + excerpt.styles;
 };
 
 export function commentExcerptFromHTML (comment: CommentsList, postPage?: boolean) {
   const html = comment.contents?.html;
   if(!html) return ""
-  const { styles, htmlWithoutStyles } = splitOutStyleElements(html);
+  const { htmlWithoutStyles } = splitOutStyleElements(html);
 
   const truncationCharCount = getTruncationCharCount(comment, postPage)
 
   if (htmlWithoutStyles.length > truncationCharCount) {
-    // truncatise only appends the suffix if it actually truncates, which it
-    // may not, since it counts text characters rather than markup. So the
-    // styles can't go in the suffix.
-    const truncatedHtml = truncatise(htmlWithoutStyles, {
+    const { truncatedHtml, styles } = truncateSeparatelyFromStyles(html, {
       // We want the amount comments get truncated to to be less than the threshold at which they are truncated, so that users don't have the experience of expanding a comment only to see a couple more words (which just feels silly).
   
       // This varies by the size of the comment or truncation amount, and reducing it by 1/4th seems about right.
@@ -162,7 +175,7 @@ export function commentExcerptFromHTML (comment: CommentsList, postPage?: boolea
       TruncateBy: "characters",
       Suffix: `... <span class="read-more-button">(read more)</span>`,
     });
-    return truncatedHtml + uniq(styles).join("");
+    return truncatedHtml + styles;
   } else {
     return html
   }

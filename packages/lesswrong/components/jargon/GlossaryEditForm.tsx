@@ -333,7 +333,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
 
   const glossary = data?.jargonTerms?.results ?? [];
 
-  const { sortedTerms, getCount } = useJargonCounts(document, glossary);
+  const { sortedTerms, getCount } = useJargonCounts(document.contents?.html, glossary);
 
   const deletedTerms = sortedTerms.filter((item) => item.deleted);
   const nonDeletedTerms = sortedTerms.filter((item) => !item.deleted);

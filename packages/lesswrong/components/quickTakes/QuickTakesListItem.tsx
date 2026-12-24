@@ -2,12 +2,13 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useTracking } from "../../lib/analyticsEvents";
 import { isFriendlyUI } from "../../themes/forumTheme";
 import classNames from "classnames";
-import DeferRender from "../common/DeferRender";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import LWQuickTakesCollapsedListItem from "./LWQuickTakesCollapsedListItem";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { NoSideItems } from '../contents/SideItems';
+import { usePreloadNearViewport } from '../hooks/usePreloadNearViewport';
 
 const styles = defineStyles("QuickTakesListItem", (theme: ThemeType) => ({
   root: {
@@ -38,6 +39,7 @@ const QuickTakesListItem = ({quickTake, linesToDisplay=2}: {
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const heightBeforeExpansionRef = useRef<number|null>(null);
+  const { ref: preloadRef, shouldPreload } = usePreloadNearViewport<HTMLDivElement>();
 
   useLayoutEffect(() => {
     const element = rootRef.current;
@@ -68,29 +70,26 @@ const QuickTakesListItem = ({quickTake, linesToDisplay=2}: {
     captureEvent(value ? "shortformItemExpanded" : "shortformItemCollapsed");
   }, [captureEvent, expanded]);
 
-  // We're doing both a NoSSR + conditional `display: 'none'` to toggle between the collapsed & expanded quick take
+  // The expanded version is rendered (but hidden) once the quick take is near the viewport, rather than when it's expanded.
   // This is to eliminate a loading spinner (for the child comments) when someone expands a quick take,
-  // while avoiding the impact to the home page SSR speed for the large % of users who won't interact with quick takes at all
-  const expandedComment = (
-    <DeferRender ssr={false}>
-      <div className={classNames(classes.expandedRoot, { [classes.hidden]: !expanded })}>
-        <CommentsNode
-          treeOptions={{
-            post: quickTake.post ?? undefined,
-            showCollapseButtons: isFriendlyUI(),
-            onToggleCollapsed: () => wrappedSetExpanded(!expanded),
-          }}
-          comment={quickTake}
-          loadChildrenSeparately
-          forceUnTruncated
-          forceUnCollapsed
-        />
-      </div>
-    </DeferRender>
+  // while avoiding loading every quick take's replies for the large % of users who don't scroll down to them
+  const expandedComment = (shouldPreload || expanded) && (
+    <div className={classNames(classes.expandedRoot, { [classes.hidden]: !expanded })}>
+      <CommentPool
+        treeOptions={{
+          post: quickTake.post ?? undefined,
+          showCollapseButtons: isFriendlyUI(),
+          onToggleCollapsed: () => wrappedSetExpanded(!expanded),
+        }}
+        comments={[quickTake]}
+        loadReplies="all"
+        getInitialStates={standardInitialStates({ forceUnCollapsed: true })}
+      />
+    </div>
   );
 
   const collapsedComment = (
-    <div className={classNames({ [classes.hidden]: expanded })}>
+    <div ref={preloadRef} className={classNames({ [classes.hidden]: expanded })}>
       <LWQuickTakesCollapsedListItem quickTake={quickTake} setExpanded={wrappedSetExpanded} linesToDisplay={linesToDisplay} />
     </div>
   );

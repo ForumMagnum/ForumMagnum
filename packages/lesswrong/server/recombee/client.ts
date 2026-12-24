@@ -22,7 +22,7 @@ import { RevisionHTML } from '@/lib/collections/revisions/fragments';
 import type { RecommendedPost, RecombeeRecommendedPost, NativeRecommendedPost } from '@/lib/recombee/types';
 import { backgroundTask } from '../utils/backgroundTask';
 import { isRecombeeRecommendablePost } from '@/lib/collections/posts/helpers';
-import { getLatestFrontpagePosts } from '../posts/frontpagePosts';
+import { getFrontpageCandidates, selectFrontpagePosts, type FrontpageCandidates } from '../posts/frontpagePosts';
 
 export const getRecombeeClientOrThrow = (() => {
   const clients = new Map<ForumTypeString, ApiClient>();
@@ -166,7 +166,7 @@ const ALL_RECOMBEE_POST_FIELDS = [
 
 const helpers = {
   createRecommendationsForUserRequest(recombeeUser: RecombeeUser, count: number, lwAlgoSettings: RecombeeRecommendationArgs) {
-    const { userId: overrideUserId, rotationTime, lwRationalityOnly, onlyUnread, loadMore, algoActivityFactor, ...settings } = lwAlgoSettings;
+    const { userId: overrideUserId, rotationTime, lwRationalityOnly, onlyUnread, loadMore, scoringOverrides, ...settings } = lwAlgoSettings;
 
     if (loadMore?.prevRecommId) {
       return new requests.RecommendNextItems(loadMore.prevRecommId, count);
@@ -400,12 +400,13 @@ const helpers = {
 
   getNativeLatestPostsPromise(hybridArgs: HybridRecombeeConfiguration, limit: number, fixedArmCount: number, excludedPostIds: string[], context: ResolverContext) {
     const loadMoreCount = hybridArgs.loadMore?.loadMoreCount;
-    return getLatestFrontpagePosts({
+    return getFrontpageCandidates({
       limit,
+      firstPage: !helpers.isLoadMoreOperation(hybridArgs),
       offset: loadMoreCount ? loadMoreCount * fixedArmCount : undefined,
       excludedPostIds,
-      algoActivityFactor: hybridArgs.algoActivityFactor,
-      filterSettings: context.currentUser?.frontpageFilterSettings ?? getDefaultFilterSettings(context.forumType),
+      scoringOverrides: hybridArgs.scoringOverrides,
+      filterSettings: helpers.getFilterSettings(hybridArgs, context),
     }, context);
   },
 
@@ -690,7 +691,7 @@ const recombeeApi = {
 
     const initiateDeferredPostsPromise = () => helpers.getNativeLatestPostsPromise(lwAlgoSettings, modifiedCount, fixedArmCount, excludeFromLatestPostIds, context);
 
-    let deferredPostsPromise: Promise<DbPost[]> | undefined = undefined;
+    let deferredPostsPromise: Promise<FrontpageCandidates> | undefined = undefined;
     let recombeeResponsesWithScenario: RecResponse[];
     if (lwAlgoSettings.hybridScenarios.fixed === 'forum-classic') {
       // We shoot off the promise to get our own latest posts now but don't block on it
@@ -765,7 +766,7 @@ const recombeeApi = {
     // In those cases, fall back to filling in from the latest posts (since we're fetching enough for the entire request, if necessary)
     const intendedNonDeferredPostCount = configurableArmCount + topOfListPostCount;
     const missingPostCount = intendedNonDeferredPostCount - orderedPosts.length;
-    const topDeferredPosts = deferredPosts.slice(0, fixedArmCount + missingPostCount);
+    const topDeferredPosts = selectFrontpagePosts(deferredPosts, fixedArmCount + missingPostCount);
 
     const filteredPosts = await accessFilterMultiple(context.currentUser, 'Posts', [...orderedPosts, ...topDeferredPosts], context);
     const postsWithMetadata = filteredPosts.map(post => helpers.assignRecommendationResultMetadata({ post, recsWithMetadata, stickiedPostIds, curatedPostIds }));

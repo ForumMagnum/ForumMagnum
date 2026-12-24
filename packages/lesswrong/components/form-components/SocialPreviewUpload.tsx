@@ -168,7 +168,7 @@ const buildPreviewFromDocument = (
       ? socialText
       : getPostDescription({
           ...document,
-          contents: { plaintextDescription: originalContentProcessed.description },
+          contentsExcerpt: { plaintextDescription: originalContentProcessed.description },
           customHighlight: { plaintextDescription: highlightPlaintextDesc },
         }, forumType);
 

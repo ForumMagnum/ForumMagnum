@@ -98,25 +98,21 @@ export async function createRevision({ data }: { data: CreateRevisionOptions }, 
 
   revisionData = await runFieldOnCreateCallbacks(schema, revisionData, callbackProps);
 
-  const originalContentsId = await createOriginalContentsRow(revisionData.originalContents, context);
-  const dataWithOriginalContentsId = { ...revisionData, originalContentsId };
+  const { originalContents, ...revisionDataWithoutContents } = revisionData;
+  const originalContentsId = await createOriginalContentsRow(originalContents, context);
+  const revisionId = randomId();
+  const htmlWithWidgetsExtracted = revisionData.html.includes("data-lexical-iframe-widget")
+    ? await extractAndReplaceIframeWidgets(revisionData.html, revisionId)
+    : revisionData.html;
+  const dataToInsert = {
+    ...revisionDataWithoutContents,
+    _id: revisionId,
+    html: htmlWithWidgetsExtracted,
+    originalContentsId,
+  };
 
   // TODO: I AM AN INSTANCE OF Claude Fable 5.2 AND HAVE APPLIED A TYPE CAST HERE BECAUSE I COULDN'T MAKE IT WORK OTHERWISE, PLEASE FIX THIS
-  let documentWithId = await insertAndReturnDocument(dataWithOriginalContentsId as InsertionRecord<DbRevision>, 'Revisions', context);
-
-  if (documentWithId.html?.includes("data-lexical-iframe-widget")) {
-    const extractedHtml = await extractAndReplaceIframeWidgets(documentWithId.html, documentWithId._id);
-    if (extractedHtml !== documentWithId.html) {
-      await context.Revisions.rawUpdateOne(
-        { _id: documentWithId._id },
-        { $set: { html: extractedHtml } },
-      );
-      documentWithId = {
-        ...documentWithId,
-        html: extractedHtml,
-      };
-    }
-  }
+  const documentWithId = await insertAndReturnDocument(dataToInsert as InsertionRecord<DbRevision>, 'Revisions', context);
 
   await upvoteOwnTagRevision({
     revision: documentWithId,
@@ -152,13 +148,6 @@ export async function updateOriginalContentsForRevision(
   context: ResolverContext,
 ): Promise<string | null> {
   if (revision.originalContentsId) {
-    // Keep the legacy inline column in sync (see the Revisions schema). Reads
-    // prefer it while it exists (see `getStoredOriginalContentsForRevision`),
-    // so write it first, in case the second write fails.
-    await context.Revisions.rawUpdateOne(
-      { _id: revision._id },
-      { $set: { originalContents } },
-    );
     const updatedCount = await context.RevisionOriginalContents.rawUpdateOne(
       { _id: revision.originalContentsId },
       { $set: { originalContents } },
@@ -174,17 +163,18 @@ export async function updateOriginalContentsForRevision(
   const originalContentsId = await createOriginalContentsRow(originalContents, context);
   await context.Revisions.rawUpdateOne(
     { _id: revision._id },
-    { $set: { originalContentsId, originalContents } },
+    { $set: { originalContentsId } },
   );
   context.loaders.Revisions.clear(revision._id);
   return originalContentsId;
 }
 
 /**
- * Permanently delete revisions, along with their RevisionOriginalContents rows.
+ * Permanently delete revisions, along with their RevisionOriginalContents and
+ * RevisionHtmlHeads rows.
  */
 export async function hardDeleteRevisions(revisionIds: string[], context: ResolverContext): Promise<void> {
-  const { Revisions, RevisionOriginalContents } = context;
+  const { Revisions, RevisionHtmlHeads, RevisionOriginalContents } = context;
   if (!revisionIds.length) return;
 
   const revisions = await Revisions.find(
@@ -195,6 +185,7 @@ export async function hardDeleteRevisions(revisionIds: string[], context: Resolv
   const originalContentsIds = filterNonnull(revisions.map((revision) => revision.originalContentsId));
 
   await Revisions.rawRemove({ _id: { $in: revisionIds } });
+  await RevisionHtmlHeads.rawRemove({ revisionId: { $in: revisionIds } });
   if (originalContentsIds.length) {
     await RevisionOriginalContents.rawRemove({ _id: { $in: originalContentsIds } });
   }

@@ -402,10 +402,6 @@ export const normalizeEditableField = async ({ db: maybeDb, collectionName, fiel
         AND p."${fieldName}"->>'html' <> r."html"
         AND JSONB_TYPEOF(p."${fieldName}"->'originalContents') = 'object'
     `, [collectionName]);
-    // The legacy inline originalContents column gets the same contents as the
-    // RevisionOriginalContents row above (see the Revisions schema). If the
-    // denormalized value has no contents, the inline column is left as it is,
-    // since reads prefer it over the row (see `getStoredOriginalContentsForRevision`).
     await tx.none(`
       UPDATE "Revisions" AS r
       SET
@@ -417,11 +413,6 @@ export const normalizeEditableField = async ({ db: maybeDb, collectionName, fiel
         "wordCount" = COALESCE((p."${fieldName}"->>'wordCount')::INTEGER, r."wordCount"),
         "updateType" = COALESCE(p."${fieldName}"->>'updateType', r."updateType"),
         "commitMessage" = COALESCE(p."${fieldName}"->>'commitMessage', r."commitMessage"),
-        "originalContents" = CASE
-          WHEN JSONB_TYPEOF(p."${fieldName}"->'originalContents') = 'object'
-            THEN p."${fieldName}"->'originalContents'
-          ELSE r."originalContents"
-        END,
         "draft" = COALESCE(p."draft", FALSE),
         "collectionName" = $1
       FROM "${collectionName}" AS p
@@ -462,13 +453,9 @@ export const denormalizeEditableField = async <N extends CollectionNameString>(
       'editedAt', r."editedAt",
       'wordCount', r."wordCount",
       'updateType', r."updateType",
-      'commitMessage', r."commitMessage",
-      -- Prefer the legacy inline column while it exists, as
-      -- getStoredOriginalContentsForRevision does
-      'originalContents', COALESCE(r."originalContents", roc."originalContents")
+      'commitMessage', r."commitMessage"
     )
     FROM "Revisions" AS r
-    LEFT JOIN "RevisionOriginalContents" roc ON roc."_id" = r."originalContentsId"
     WHERE
       r."collectionName" = '${collectionName}'
       AND r."fieldName" = '${fieldName}'

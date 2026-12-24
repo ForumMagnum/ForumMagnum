@@ -21,6 +21,7 @@ import { $generateHtmlFromNodes } from '@lexical/html';
 import { createBinding } from '@lexical/yjs';
 import type { Provider, Binding } from '@lexical/yjs';
 import * as Y from 'yjs';
+import { buildEditorExportMap } from '@/components/editor/lexicalDomExport';
 import allLexicalNodes from '@/components/lexical/nodes/allLexicalNodes';
 import PlaygroundEditorTheme from '@/components/lexical/themes/PlaygroundEditorTheme';
 import { withDomGlobals } from '@/server/editor/withDomGlobals';
@@ -53,6 +54,9 @@ export function createHeadlessEditor(errorLabel: string) {
   return createEditor({
     nodes: allLexicalNodes,
     theme: PlaygroundEditorTheme,
+    html: {
+      export: buildEditorExportMap(),
+    },
     onError: (error) => {
       // eslint-disable-next-line no-console
       console.error(`[${errorLabel}] Lexical error:`, error);

@@ -41,7 +41,7 @@ export type NotifyMeDocument =
   UsersProfile |
   UsersMinimumInfo |
   SequencesPageTitleFragment |
-  CommentsList |
+  CommentsListBase |
   PostsBase |
   PostsMinimumInfo |
   PostsBase['group'] |

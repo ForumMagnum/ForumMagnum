@@ -1,12 +1,12 @@
 import React from 'react';
 import { userIsAllowedToComment } from '../../lib/collections/users/helpers';
 import { useCurrentUser } from '../common/withUser';
-import { unflattenComments } from '../../lib/utils/unflatten';
 import classNames from 'classnames';
 import CommentsNewForm, { CommentsNewFormProps } from './CommentsNewForm';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
 import CantCommentExplanation from "./CantCommentExplanation";
-import CommentsList from "./CommentsList";
+import CommentPool from "./CommentPool/CommentPool";
+import { singleLineInitialStates } from "./CommentPool/standardInitialStates";
 import PostsPageCrosspostComments from "../posts/PostsPage/PostsPageCrosspostComments";
 import { userIsPostCoauthor } from '@/lib/collections/posts/helpers';
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -71,7 +71,6 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
 }) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
-  const commentTree = unflattenComments(comments);
   const highlightDate = post?.lastVisitedAt ? new Date(post.lastVisitedAt) : undefined;
 
   const postAuthor = post.user;
@@ -103,17 +102,18 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
         <CantCommentExplanation reason={commentingPermission.reason}/>
       }
       <div className={classes.debateCommentsList}>
-        <CommentsList
+        <CommentPool
           treeOptions={{
             highlightDate: highlightDate ?? undefined,
             post: post,
             postPage: true,
             showCollapseButtons: true,
             hideParentCommentToggle: true,
-            forceSingleLine: true
           }}
+          getInitialStates={singleLineInitialStates}
           totalComments={totalComments}
-          comments={commentTree}
+          comments={comments}
+          expandAllOnSearch
         />
       </div>
       <PostsPageCrosspostComments />

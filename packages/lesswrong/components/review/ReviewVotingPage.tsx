@@ -212,7 +212,7 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
 
   const querySort = location.query.sort
   const [sortPosts, setSortPosts] = useState(querySort ?? defaultSort)
-  const [sortReversed, setSortReversed] = useState(false)
+  const [sortReversed, setSortReversed] = useState(location.query.reversed === "true")
 
   const dispatchQualitativeVote = useCallback(async ({_id, postId, score}: SyntheticQualitativeVote) => {
     

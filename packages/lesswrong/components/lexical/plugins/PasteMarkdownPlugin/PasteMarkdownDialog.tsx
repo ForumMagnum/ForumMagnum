@@ -90,9 +90,6 @@ export function PasteMarkdownDialog({ activeEditor, onClose }: {
         <div className={classes.instructions}>
           Paste markdown below. It will be converted and inserted into your document.
         </div>
-        {/* LWDialog only mounts its children after its first render, so this
-            has to be autoFocus rather than a focus() call in a mount effect,
-            which would run before the textarea exists. */}
         <textarea
           autoFocus
           className={classes.textarea}

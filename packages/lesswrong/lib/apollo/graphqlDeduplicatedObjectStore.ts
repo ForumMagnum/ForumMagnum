@@ -5,26 +5,11 @@ export interface JsonObject {
 }
 
 export interface Graphql2ObjectStore {
-  /**
-   * Canonical key -> stored object (may itself contain {$ref} values).
-   */
-  objects: Map<string, JsonObject>;
-  /**
-   * Canonical key -> canonical JSON string for equality comparisons.
-   */
-  canonicalJsonByKey: Map<string, string>;
-  /**
-   * Base _id -> next disambiguation counter to try.
-   */
-  disambiguationCounterById: Map<string, number>;
+  keyByCanonicalJson: Map<string, string>;
 }
 
 export function createGraphqlDeduplicatedObjectStore(): Graphql2ObjectStore {
-  return {
-    objects: new Map(),
-    canonicalJsonByKey: new Map(),
-    disambiguationCounterById: new Map(),
-  };
+  return { keyByCanonicalJson: new Map() };
 }
 
 export function isRefObject(value: unknown): value is { $ref: string } {
@@ -56,20 +41,6 @@ function canonicalJsonString(value: JsonValue): string {
   return JSON.stringify(canonicalizeJson(value));
 }
 
-function getDisambiguatedKey(store: Graphql2ObjectStore, baseId: string): string {
-  const current = store.disambiguationCounterById.get(baseId) ?? 0;
-  let n = current;
-  // eslint-disable-next-line no-constant-condition
-  while (true) {
-    const key = `${baseId}:{${n}}`;
-    if (!store.objects.has(key)) {
-      store.disambiguationCounterById.set(baseId, n + 1);
-      return key;
-    }
-    n += 1;
-  }
-}
-
 function extractInner(
   value: JsonValue,
   store: Graphql2ObjectStore,
@@ -92,26 +63,16 @@ function extractInner(
     return processed;
   }
 
-  const baseKey = idValue;
   const canonical = canonicalJsonString(processed);
-  const existingCanonical = store.canonicalJsonByKey.get(baseKey);
-
-  if (!existingCanonical) {
-    store.objects.set(baseKey, processed);
-    store.canonicalJsonByKey.set(baseKey, canonical);
-    delta[baseKey] = processed;
-    return { $ref: baseKey } as any;
+  const existingKey = store.keyByCanonicalJson.get(canonical);
+  if (existingKey !== undefined) {
+    return { $ref: existingKey };
   }
 
-  if (existingCanonical === canonical) {
-    return { $ref: baseKey } as any;
-  }
-
-  const disambiguatedKey = getDisambiguatedKey(store, baseKey);
-  store.objects.set(disambiguatedKey, processed);
-  store.canonicalJsonByKey.set(disambiguatedKey, canonical);
-  delta[disambiguatedKey] = processed;
-  return { $ref: disambiguatedKey } as any;
+  const key = `~${store.keyByCanonicalJson.size.toString(36)}`;
+  store.keyByCanonicalJson.set(canonical, key);
+  delta[key] = processed;
+  return { $ref: key };
 }
 
 /**

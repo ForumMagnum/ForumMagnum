@@ -19,6 +19,8 @@ import ContentStyles from "@/components/common/ContentStyles";
 import CrossSiteLinkPreviewDebug from "@/components/linkPreview/CrossSiteLinkPreviewDebug";
 import { useDialog } from "../common/withDialog";
 import { DefaultPreview } from "./PostLinkPreview";
+import XPostPreview from "./XPostPreview";
+import { getXStatusId } from "@/lib/classifyLink";
 import { Link } from "@/lib/reactRouterWrapper";
 
 const styles = defineStyles("CrossSiteLinkPreview", (theme: ThemeType) => ({
@@ -240,6 +242,8 @@ export const CrossSiteLinkPreview = ({
   const { data, loading, refetch } = queryResult;
 
   const previewData = data?.crossSiteLinkPreview;
+  const previewHtml = previewData?.html;
+  const isXPost = !!previewHtml && !!getXStatusId(new URL(href));
   const imageLayout = getPreviewImageLayout(previewData?.imageWidth, previewData?.imageHeight);
   const hasImage = !!previewData?.imageUrl;
   const useTopRightFloatImageLayout = hasImage && imageLayout === "banner" && shouldUseTopRightFloatImageLayout(href);
@@ -291,7 +295,7 @@ export const CrossSiteLinkPreview = ({
         }}
       />
     </span>
-  ) : <></>;
+  ) : null;
 
   return (
     <AnalyticsTracker eventType="link" eventProps={{ to: href }}>
@@ -300,8 +304,9 @@ export const CrossSiteLinkPreview = ({
           {children}
         </a>
 
-        <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
-          <Link to={href} id={id} rel={rel} className={classNames(className, classes.cardLink)}>
+        <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start" preventOverflowOnBothAxes={isXPost}>
+          {isXPost && <XPostPreview html={previewHtml} imageUrl={previewData.imageUrl} debugMenu={debugMenu} />}
+          {!isXPost && <Link to={href} id={id} rel={rel} className={classNames(className, classes.cardLink)}>
             {previewData && !hasImage && <NoImageStyleCardContent href={href} previewData={previewData} debugMenu={debugMenu} />}
             {previewData && hasImage && imageLayout === "banner" && !useTopRightFloatImageLayout && (
               <BannerStyleCardContent href={href} previewData={previewData} debugMenu={debugMenu} />
@@ -321,7 +326,7 @@ export const CrossSiteLinkPreview = ({
                 {previewData.error}
               </div>
             </Card>}
-          </Link>
+          </Link>}
         </LWPopper>
 
         {canDebug && <PopperCard

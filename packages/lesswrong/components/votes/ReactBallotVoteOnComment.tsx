@@ -209,7 +209,7 @@ const BallotStandaloneReaction = ({reaction, voteProps}: {
   </div>
 }
 
-const ReactBallotVoteOnComment = ({document, hideKarma=false, collectionName, votingSystem}: CommentVotingComponentProps) => {
+const ReactBallotVoteOnComment = ({document, collectionName, votingSystem}: CommentVotingComponentProps) => {
   const classes = useStyles(styles);
   const voteProps = useVote(document, collectionName, votingSystem);
   const { hover, anchorEl, eventHandlers } = useHover();
@@ -217,7 +217,6 @@ const ReactBallotVoteOnComment = ({document, hideKarma=false, collectionName, vo
   return <span className={classes.root} {...eventHandlers}>
     <OverallVoteAxis
       document={document}
-      hideKarma={hideKarma}
       voteProps={voteProps}
       showBox={false}
     />
@@ -245,7 +244,6 @@ const ReactBallotVoteOnComment = ({document, hideKarma=false, collectionName, vo
           <span>Overall</span>
           <OverallVoteAxis
             document={document}
-            hideKarma={hideKarma}
             voteProps={voteProps}
             showBox={false}
           />

@@ -4,7 +4,7 @@ import { getLSHandlers, getLSKeyPrefix } from '../editor/localStorageHandlers';
 import { userCanCreateCommitMessages } from '../../lib/betas';
 import { useCurrentUser } from '../common/withUser';
 import { Editor, EditorChangeEvent, getUserDefaultEditor, getInitialEditorContents, getBlankEditorContents, EditorContents, isBlank, EditorTypeString, styles, shouldSubmitContents, isValidEditorType, autosaveInterval, type LegacyEditorTypeString } from './Editor';
-import { isCollaborative, PostCategory } from '../../lib/collections/posts/helpers';
+import { editorTypeHasCollaboration, isCollaborative, PostCategory } from '../../lib/collections/posts/helpers';
 import { DynamicTableOfContentsContext } from '../common/sharedContexts';
 import { AppendToEditorContext } from './AppendToEditorContext';
 import { useDebouncedCallback, useStabilizedCallback } from '../hooks/useDebouncedCallback';
@@ -32,7 +32,12 @@ const definedStyles = defineStyles('EditorFormComponent', styles);
 export type EditorFormComponentStyles = typeof definedStyles;
 
 type EditorSubmitCallback = () => Promise<void>;
-type EditorSuccessCallback<R> = (result: R, submitOptions?: { redirectToEditor?: boolean; noReload?: boolean }) => void;
+interface EditorSuccessOptions {
+  redirectToEditor?: boolean;
+  skipRedirect?: boolean;
+  noReload?: boolean;
+}
+type EditorSuccessCallback<R> = (result: R, submitOptions?: EditorSuccessOptions) => void;
 
 interface EditorCurrentContents {
   type: EditorTypeString;
@@ -164,7 +169,6 @@ function InnerEditorFormComponent<S, R>({
   const currentUser = useCurrentUser();
   const editorRef = useRef<Editor|null>(null);
   const hasUnsavedDataRef = useRef({hasUnsavedData: false});
-  const isCollabEditor = collectionName === 'Posts' && isCollaborative(document, fieldName);
   const appendToEditorContext = useContext(AppendToEditorContext);
   const registerAppendToEditor = appendToEditorContext?.registerAppendToEditor;
   
@@ -203,6 +207,10 @@ function InnerEditorFormComponent<S, R>({
 
   const defaultEditorType = getUserDefaultEditor(currentUser);
   const currentEditorType = contents.type || defaultEditorType;
+  // A shared post only has its text saved by a collaboration channel if its
+  // editor type has one. Markdown and HTML don't, so they keep the local
+  // backup and the unsaved-changes warning even when the post is shared.
+  const isCollabEditor = collectionName === 'Posts' && isCollaborative(document, fieldName) && editorTypeHasCollaboration(currentEditorType);
   const isLexicalCollaborativeDocument = (
     collectionName === 'Posts'
     && fieldName === 'contents'
@@ -265,7 +273,7 @@ function InnerEditorFormComponent<S, R>({
   const throttledSaveBackup = useDebouncedCallback(saveBackup, {
     rateLimitMs: autosaveInterval,
     callOnLeadingEdge: false,
-    onUnmount: "cancelPending",
+    onUnmount: "callIfScheduled",
     allowExplicitCallAfterUnmount: false,
   });
 
@@ -379,6 +387,7 @@ function InnerEditorFormComponent<S, R>({
         if (editorRef.current && shouldSubmitContents(editorRef.current)) {
           const updatedEditorData = await editorRef.current.submitData({ includeYjsState: true });
           if (!isCollabEditor) {
+            throttledSaveBackup.cancelPending();
             saveBackup({
               type: updatedEditorData.originalContents.type,
               value: updatedEditorData.originalContents.data ?? '',
@@ -387,10 +396,15 @@ function InnerEditorFormComponent<S, R>({
           field.setValue(updatedEditorData);
         }
       });
-      const cleanupSuccessForm = addOnSuccessCallback((result: R, submitOptions?: { redirectToEditor?: boolean; noReload?: boolean }) => {
+      const cleanupSuccessForm = addOnSuccessCallback((result: R, submitOptions?: EditorSuccessOptions) => {
         getLocalStorageHandlers(currentEditorType).reset();
-        // If we're autosaving (noReload: true), don't clear the editor!  Also no point in clearing it if we're getting redirected anyways
-        if (editorRef.current && (!submitOptions?.redirectToEditor && !submitOptions?.noReload) && !isCollabEditor) {
+        // If we're autosaving (noReload: true) or saving without leaving the form (skipRedirect: true), don't clear the editor!  Also no point in clearing it if we're getting redirected anyways
+        const editorStaysOpen = submitOptions?.redirectToEditor || submitOptions?.skipRedirect || submitOptions?.noReload;
+        if (!editorStaysOpen) {
+          // Anything typed while submitting would otherwise be saved again when the editor unmounts
+          throttledSaveBackup.cancelPending();
+        }
+        if (editorRef.current && !editorStaysOpen && !isCollabEditor) {
 
           // We have to adjust for a timing issue here that caused text to
           // persist in the comment box if you submit the form too quickly.
