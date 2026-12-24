@@ -400,9 +400,6 @@ export const PostsDetails = gql(`
     canonicalSource
     noIndex
     viewCount
-    tags {
-      ...TagPreviewFragment
-    }
     socialPreviewData {
       _id
       text
