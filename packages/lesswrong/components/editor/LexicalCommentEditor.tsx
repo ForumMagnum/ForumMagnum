@@ -20,21 +20,36 @@ const styles = defineStyles('LexicalCommentEditor', () => ({
  * The Lexical editor for writing a comment. The editor's code is large, and most
  * people who read a post don't write a comment, so it's only loaded when it gets
  * close to the viewport. Until then this looks like an empty editor. If that
- * gets focused, the focus moves to the editor after it has loaded; it doesn't
- * count as focusing the comment form until then.
+ * still has the focus when the editor has loaded, the focus moves to the editor;
+ * it doesn't count as focusing the comment form until then.
  */
 const LexicalCommentEditor = (props: LexicalEditorProps) => {
   const classes = useStyles(styles);
   const editorClasses = useStyles(contentEditableStyles);
   const containerRef = useRef<HTMLDivElement>(null);
+  const isUnloadedEditorFocused = useRef(false);
   const { ref: preloadRef, shouldPreload } = usePreloadNearViewport<HTMLDivElement>();
+
+  const onReady = () => {
+    // React doesn't call onBlur for an element that was removed while it had the
+    // focus. The focus is then on the body, or on the dialog that this is in.
+    if (isUnloadedEditorFocused.current && document.activeElement?.contains(containerRef.current)) {
+      focusLexicalEditorWhenReady(containerRef.current);
+    }
+    isUnloadedEditorFocused.current = false;
+    props.onReady?.();
+  };
 
   const unloadedEditor = <div
     className={classes.unloadedEditor}
     tabIndex={0}
+    data-unloaded-editor
     onFocus={(ev) => {
       ev.stopPropagation();
-      focusLexicalEditorWhenReady(containerRef.current);
+      isUnloadedEditorFocused.current = true;
+    }}
+    onBlur={() => {
+      isUnloadedEditorFocused.current = false;
     }}
   >
     <div className={classNames(editorClasses.root, editorClasses.rootComment)}>
@@ -47,7 +62,7 @@ const LexicalCommentEditor = (props: LexicalEditorProps) => {
 
   return <div ref={containerRef}>
     {shouldPreload
-      ? <Suspense fallback={unloadedEditor}><LexicalEditor {...props} /></Suspense>
+      ? <Suspense fallback={unloadedEditor}><LexicalEditor {...props} onReady={onReady} /></Suspense>
       : <div ref={preloadRef}>{unloadedEditor}</div>
     }
   </div>

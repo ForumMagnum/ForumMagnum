@@ -39,7 +39,9 @@ export const focusLexicalEditorAtEnd = (container: HTMLDivElement | null) => {
 
 /**
  * Focus an editor that may not have mounted yet (dynamic import, template
- * fetch) by retrying briefly. Returns a cancel function.
+ * fetch) by retrying briefly. Returns a cancel function. If it's a comment
+ * editor that hasn't loaded yet, this focuses its placeholder, which passes the
+ * focus on to the editor however long that takes to load.
  */
 export const focusLexicalEditorWhenReady = (container: HTMLDivElement | null) => {
   if (!container) return () => {};
@@ -48,11 +50,11 @@ export const focusLexicalEditorWhenReady = (container: HTMLDivElement | null) =>
   let timeoutId: ReturnType<typeof setTimeout>;
 
   const attemptFocus = () => {
-    const editorElement = container.querySelector(
-      '[contenteditable="true"]'
-    ) as HTMLElement | null;
+    const editorElement = container.querySelector<HTMLElement>(
+      '[contenteditable="true"], [data-unloaded-editor]'
+    );
     if (editorElement) {
-      editorElement.focus?.();
+      editorElement.focus();
       return;
     }
     if (attemptsRemaining-- > 0) {
