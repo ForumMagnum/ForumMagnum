@@ -46,7 +46,7 @@ const getTagParagraphTruncationCount = (tag: TagPreviewFragment | TagSectionPrev
 }
 
 const TagPreviewDescription = ({tag, hash, activeTab}: {
-  tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: MultiDocumentContentDisplay[] },
+  tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: SummaryPreviewFragment[] },
   hash?: string,
   activeTab?: number,
 }) => {

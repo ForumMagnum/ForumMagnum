@@ -59,6 +59,7 @@ interface FragmentTypes {
   HighlightWithHash: HighlightWithHash
   JargonTerms: JargonTerms
   JargonTermsPost: JargonTermsPost
+  LensPreviewFragment: LensPreviewFragment
   LlmConversationsFragment: LlmConversationsFragment
   LlmConversationsViewingPageFragment: LlmConversationsViewingPageFragment
   LlmConversationsWithMessagesFragment: LlmConversationsWithMessagesFragment
@@ -165,6 +166,7 @@ interface FragmentTypes {
   SuggestAlignmentComment: SuggestAlignmentComment
   SuggestAlignmentPost: SuggestAlignmentPost
   SuggestAlignmentUser: SuggestAlignmentUser
+  SummaryPreviewFragment: SummaryPreviewFragment
   SunshineCommentsList: SunshineCommentsList
   SunshineCurationPostsList: SunshineCurationPostsList
   SunshineCurationPostsListItem: SunshineCurationPostsListItem
@@ -277,7 +279,7 @@ interface FragmentTypesByCollection {
   Messages: "WithVoteMessage"|"messageListFragment"
   ModerationTemplates: "ModerationTemplateFragment"
   ModeratorActions: "ModeratorActionDisplay"
-  MultiDocuments: "MultiDocumentContentDisplay"|"MultiDocumentEdit"|"MultiDocumentMinimumInfo"|"MultiDocumentParentDocument"|"MultiDocumentRevision"|"MultiDocumentWithContributors"|"MultiDocumentWithContributorsRevision"|"WithVoteMultiDocument"
+  MultiDocuments: "LensPreviewFragment"|"MultiDocumentContentDisplay"|"MultiDocumentEdit"|"MultiDocumentMinimumInfo"|"MultiDocumentParentDocument"|"MultiDocumentRevision"|"MultiDocumentWithContributors"|"MultiDocumentWithContributorsRevision"|"SummaryPreviewFragment"|"WithVoteMultiDocument"
   NarrationRecordingAlignments: "NarrationRecordingAlignmentFragment"
   NarrationRecordings: "NarrationRecordingFragment"
   NarrationScripts: "NarrationScriptFragment"
@@ -361,6 +363,7 @@ interface CollectionNamesByFragmentName {
   HighlightWithHash: "Posts"
   JargonTerms: "JargonTerms"
   JargonTermsPost: "JargonTerms"
+  LensPreviewFragment: "MultiDocuments"
   LlmConversationsFragment: "LlmConversations"
   LlmConversationsViewingPageFragment: "LlmConversations"
   LlmConversationsWithMessagesFragment: "LlmConversations"
@@ -467,6 +470,7 @@ interface CollectionNamesByFragmentName {
   SuggestAlignmentComment: "Comments"
   SuggestAlignmentPost: "Posts"
   SuggestAlignmentUser: "Users"
+  SummaryPreviewFragment: "MultiDocuments"
   SunshineCommentsList: "Comments"
   SunshineCurationPostsList: "Posts"
   SunshineCurationPostsListItem: "Posts"

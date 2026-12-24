@@ -24016,12 +24016,12 @@ type getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_tag_Tag = (
 
 type getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_lens_MultiDocument = (
   { __typename?: 'MultiDocument' }
-  & MultiDocumentContentDisplay
+  & LensPreviewFragment
 );
 
 type getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_summaries_MultiDocument = (
   { __typename?: 'MultiDocument' }
-  & MultiDocumentContentDisplay
+  & SummaryPreviewFragment
 );
 
 type getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries = { __typename?: 'TagPreviewWithSummaries', tag: getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_tag_Tag, lens: getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_lens_MultiDocument | null, summaries: Array<getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_summaries_MultiDocument> };
@@ -24044,12 +24044,12 @@ type getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_tag_Tag 
 
 type getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_lens_MultiDocument = (
   { __typename?: 'MultiDocument' }
-  & MultiDocumentContentDisplay
+  & LensPreviewFragment
 );
 
 type getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_summaries_MultiDocument = (
   { __typename?: 'MultiDocument' }
-  & MultiDocumentContentDisplay
+  & SummaryPreviewFragment
 );
 
 type getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries = { __typename?: 'TagPreviewWithSummaries', tag: getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_tag_Tag, lens: getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_lens_MultiDocument | null, summaries: Array<getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_summaries_MultiDocument> };
@@ -25637,6 +25637,17 @@ type MultiDocumentContentDisplay = (
   { __typename?: 'MultiDocument', tableOfContents: any | null, textLastUpdatedAt: string | null, contents: MultiDocumentContentDisplay_MultiDocument_contents_Revision | null }
   & MultiDocumentMinimumInfo
 );
+
+type LensPreviewFragment_MultiDocument_contents_Revision = { __typename?: 'Revision', _id: string, htmlHighlight: string };
+
+type LensPreviewFragment = (
+  { __typename?: 'MultiDocument', contents: LensPreviewFragment_MultiDocument_contents_Revision | null }
+  & MultiDocumentMinimumInfo
+);
+
+type SummaryPreviewFragment_MultiDocument_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
+
+type SummaryPreviewFragment = { __typename?: 'MultiDocument', _id: string, tabTitle: string, contents: SummaryPreviewFragment_MultiDocument_contents_Revision | null };
 
 type MultiDocumentEdit_MultiDocument_arbitalLinkedPages_ArbitalLinkedPages = (
   { __typename?: 'ArbitalLinkedPages' }

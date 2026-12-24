@@ -147,7 +147,7 @@ function tagNameIsBoldedAnywhere(html: string, rawTagName: string): boolean {
 /* If summaries are present, we must check for the tag name in the first summary, otherwise we use the tag name 
 /* from the main description.
 */
-const tagShowTitle = (tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: MultiDocumentContentDisplay[] }) => {
+const tagShowTitle = (tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: SummaryPreviewFragment[] }) => {
   const tooltipText = tag.summaries?.[0]?.contents?.html ?? getTagDescriptionHtmlHighlight(tag);
   if (!tooltipText) {
     return true;
@@ -166,7 +166,7 @@ const TagPreview = ({
   autoApplied=false,
   setForceOpen,
 }: {
-  tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: MultiDocumentContentDisplay[] },
+  tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: SummaryPreviewFragment[] },
   hash?: string,
   showCount?: boolean,
   hideRelatedTags?: boolean,
@@ -323,7 +323,7 @@ const TagPreview = ({
 }
 
 const TagPreviewTitle = ({tag}: {
-  tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: MultiDocumentContentDisplay[] },
+  tag: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: SummaryPreviewFragment[] },
 }) => {
   const classes = useStyles(styles);
   

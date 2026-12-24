@@ -19686,10 +19686,10 @@ export type getTagOrLensPreviewQuery = { __typename?: 'Query', TagPreview: { __t
       & TagPreviewFragment
     ), lens: (
       { __typename?: 'MultiDocument' }
-      & MultiDocumentContentDisplay
+      & LensPreviewFragment
     ) | null, summaries: Array<(
       { __typename?: 'MultiDocument' }
-      & MultiDocumentContentDisplay
+      & SummaryPreviewFragment
     )> } | null };
 
 export type getTagOrLensSectionPreviewQueryVariables = Exact<{
@@ -19703,10 +19703,10 @@ export type getTagOrLensSectionPreviewQuery = { __typename?: 'Query', TagPreview
       & TagSectionPreviewFragment
     ), lens: (
       { __typename?: 'MultiDocument' }
-      & MultiDocumentContentDisplay
+      & LensPreviewFragment
     ) | null, summaries: Array<(
       { __typename?: 'MultiDocument' }
-      & MultiDocumentContentDisplay
+      & SummaryPreviewFragment
     )> } | null };
 
 export type getTagPreviewQueryVariables = Exact<{
@@ -20725,6 +20725,13 @@ export type MultiDocumentContentDisplay = (
   ) | null }
   & MultiDocumentMinimumInfo
 );
+
+export type LensPreviewFragment = (
+  { __typename?: 'MultiDocument', contents: { __typename?: 'Revision', _id: string, htmlHighlight: string } | null }
+  & MultiDocumentMinimumInfo
+);
+
+export type SummaryPreviewFragment = { __typename?: 'MultiDocument', _id: string, tabTitle: string, contents: { __typename?: 'Revision', _id: string, html: string | null } | null };
 
 export type MultiDocumentEdit = (
   { __typename?: 'MultiDocument', textLastUpdatedAt: string | null, arbitalLinkedPages: (
@@ -22152,6 +22159,8 @@ export declare const emailHistoryFragmentDoc: DocumentNode<emailHistoryFragment,
 export declare const WithVoteMessageDoc: DocumentNode<WithVoteMessage, unknown>;
 export declare const ModerationTemplateFragmentDoc: DocumentNode<ModerationTemplateFragment, unknown>;
 export declare const MultiDocumentMinimumInfoDoc: DocumentNode<MultiDocumentMinimumInfo, unknown>;
+export declare const LensPreviewFragmentDoc: DocumentNode<LensPreviewFragment, unknown>;
+export declare const SummaryPreviewFragmentDoc: DocumentNode<SummaryPreviewFragment, unknown>;
 export declare const WithVoteMultiDocumentDoc: DocumentNode<WithVoteMultiDocument, unknown>;
 export declare const NarrationRecordingAlignmentFragmentDoc: DocumentNode<NarrationRecordingAlignmentFragment, unknown>;
 export declare const NarrationScriptFragmentDoc: DocumentNode<NarrationScriptFragment, unknown>;
