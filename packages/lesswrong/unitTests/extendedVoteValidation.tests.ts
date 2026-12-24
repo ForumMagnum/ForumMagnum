@@ -1,7 +1,8 @@
 import { getVotingSystemByName } from '@/lib/voting/getVotingSystem';
+import { validateExtendedVote } from '@/server/validateExtendedVote';
 
 const validate = (votingSystemName: string, extendedVote: unknown) =>
-  getVotingSystemByName(votingSystemName).validateExtendedVote(extendedVote);
+  validateExtendedVote(getVotingSystemByName(votingSystemName).name, extendedVote);
 
 describe('validateExtendedVote', () => {
   it.each([

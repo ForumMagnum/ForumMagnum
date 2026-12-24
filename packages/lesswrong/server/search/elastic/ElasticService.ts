@@ -13,13 +13,13 @@ import uniq from "lodash/uniq";
 import LRU from "lru-cache";
 import { unstable_cache } from "next/cache";
 import stringify from "json-stringify-deterministic";
-import { isEmptyUnifiedQuery, type SearchOptions, type SearchQuery, type UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
+import { isEmptyUnifiedQuery } from "@/lib/search/NativeSearchClient";
 import { cachedPromise, revalidatingPromise, RevalidatingEntry, RevalidationTimes } from "@/lib/utils/asyncUtils";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { compileSearchQuery, personSearchApplies, wantsUpcomingEvents } from "./ElasticAdditiveRanking";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
 import { readSearch } from "./ElasticSearchReading";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchFilterParams, SearchOptions, SearchQuery, UnifiedSearchQuery } from "@/lib/search/searchRequestSchemas";
 
 type SanitizedIndexName = {
   index: string,

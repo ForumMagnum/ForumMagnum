@@ -1,4 +1,5 @@
-import NativeSearchClient, { SearchClientOptions } from "./NativeSearchClient";
+import NativeSearchClient from "./NativeSearchClient";
+import type { SearchClientOptions } from "./searchRequestSchemas";
 import { TupleSet, UnionOf } from "../utils/typeGuardUtils";
 import { algoliaIndexPrefix, isElasticEnabled } from '../instanceSettings'
 import type { Client } from "algoliasearch/lite";

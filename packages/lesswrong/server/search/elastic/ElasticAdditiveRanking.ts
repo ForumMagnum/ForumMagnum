@@ -4,7 +4,7 @@ import type {
   SearchHighlightField,
   SearchRequest,
 } from "@elastic/elasticsearch/lib/api/types";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchFilterParams } from "@/lib/search/searchRequestSchemas";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import ElasticQuery from "./ElasticQuery";
 import { IndexConfig, collectionNameToConfig } from "./ElasticConfig";
