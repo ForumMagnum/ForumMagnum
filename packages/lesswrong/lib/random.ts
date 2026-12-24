@@ -67,7 +67,8 @@ export const randomSecret = () => {
   if (isServer) {
     const typedArray = new Uint8Array(15);
     crypto.getRandomValues(typedArray);
-    return Buffer.from(typedArray).toString("hex");
+    // This doesn't use Buffer, because that would put a polyfill for it in the JS of every page
+    return Array.from(typedArray, (byte) => byte.toString(16).padStart(2, "0")).join("");
   } else {
     throw new Error("No CSPRNG available on the client");
   }
