@@ -20,10 +20,7 @@ import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import { focusLexicalEditorWhenReady } from '../editor/focusLexicalEditor';
 import { getDraftMessageHtml } from '@/lib/collections/messages/helpers';
 import { standardRejectionIntroHtml } from '@/lib/collections/moderationTemplates/rejectionIntro';
-import dynamic from 'next/dynamic';
-
-// `loading` adds a Suspense boundary; without one, loading the editor blanks the page
-const LexicalEditor = dynamic(() => import('@/components/editor/LexicalEditor'), { loading: () => null });
+import LazyLexicalEditor from '@/components/editor/LazyLexicalEditor';
 
 const styles = defineStyles('RejectContentDialog', (theme: ThemeType) => ({
   dialogContent: {
@@ -640,7 +637,7 @@ const RejectContentDialog = ({rejectionTemplates, onClose, rejectContent, displa
       </div>
 
       <ContentStyles contentType='comment'>
-        <LexicalEditor
+        <LazyLexicalEditor
           key={lexicalEditorVersion}
           data={editorHtml}
           placeholder="Enter rejection reason..."

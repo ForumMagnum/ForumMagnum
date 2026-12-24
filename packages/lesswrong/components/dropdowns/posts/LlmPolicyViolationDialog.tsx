@@ -9,11 +9,9 @@ import Loading from '../../vulcan-core/Loading';
 import { focusLexicalEditorWhenReady } from '../../editor/focusLexicalEditor';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
-import dynamic from 'next/dynamic';
+import LazyLexicalEditor from '@/components/editor/LazyLexicalEditor';
 import { userGetDisplayName } from '@/lib/collections/users/helpers';
 import { escapeHtml } from '@/lib/utils/sanitize';
-
-const LexicalEditor = dynamic(() => import('@/components/editor/LexicalEditor'), { loading: () => null });
 
 const LLM_POLICY_VIOLATION_TEMPLATE_ID = "X2SzJuYxiF5GKBm3D";
 
@@ -127,7 +125,7 @@ const LlmPolicyViolationDialog = ({post, onClose, onSubmit}: {
           ) : (
             <div className={classes.editorContainer} ref={editorContainerRef}>
               <ContentStyles contentType='comment'>
-                <LexicalEditor
+                <LazyLexicalEditor
                   data={initialHtml}
                   placeholder="Enter mod comment..."
                   onChange={setModCommentHtml}

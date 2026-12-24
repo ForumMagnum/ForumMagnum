@@ -19,10 +19,7 @@ import classNames from 'classnames';
 import KeystrokeDisplay from './KeystrokeDisplay';
 import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
 import { focusLexicalEditorWhenReady } from '@/components/editor/focusLexicalEditor';
-import dynamic from 'next/dynamic';
-
-// `loading` adds a Suspense boundary; without one, loading the editor blanks the page
-const LexicalEditor = dynamic(() => import('@/components/editor/LexicalEditor'), { loading: () => null });
+import LazyLexicalEditor from '@/components/editor/LazyLexicalEditor';
 
 const ModerationTemplateFragmentMultiQuery = gql(`
   query multiModerationTemplateRestrictAndNotifyModalQuery($selector: ModerationTemplateSelector, $limit: Int, $enableTotal: Boolean) {
@@ -309,7 +306,7 @@ const RestrictAndNotifyModal = ({
 
         <div className={classes.editorContainer} ref={editorContainerRef}>
           <ContentStyles contentType='comment'>
-            <LexicalEditor
+            <LazyLexicalEditor
               key={lexicalEditorVersion}
               data={messageContent}
               placeholder="Edit message to user..."

@@ -16,12 +16,12 @@ import { Typography } from "../common/Typography";
 import { MenuItem } from "../common/Menus";
 import Loading from "../vulcan-core/Loading";
 import LexicalCommentEditor from './LexicalCommentEditor';
+import LazyLexicalEditor from './LazyLexicalEditor';
 import dynamic from 'next/dynamic';
 import { breakpoints } from '@/lib/breakpoints';
 
-const CKCommentEditor = dynamic(() => import("./CKCommentEditor"));
-const CKPostEditor = dynamic(() => import("./CKPostEditor"));
-const LexicalEditor = dynamic(() => import("./LexicalEditor"), { loading: () => null });
+const CKCommentEditor = dynamic(() => import("./CKCommentEditor"), { loading: () => null });
+const CKPostEditor = dynamic(() => import("./CKPostEditor"), { loading: () => null });
 
 const postEditorHeight = 400;
 const commentEditorHeight = 100;
@@ -596,7 +596,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
   renderLexicalEditor = (contents: EditorContents) => {
     const { _classes: classes, placeholder, commentEditor, documentId, collectionName } = this.props;
     const value = (typeof contents?.value === 'string') ? contents.value : "";
-    const PostOrCommentEditor = collectionName === "Comments" ? LexicalCommentEditor : LexicalEditor;
+    const PostOrCommentEditor = collectionName === "Comments" ? LexicalCommentEditor : LazyLexicalEditor;
 
     return <div className={this.getHeightClass()}>
       <PostOrCommentEditor
