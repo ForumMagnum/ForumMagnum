@@ -4,9 +4,10 @@ import { useMutation } from "@apollo/client/react";
 import { userIsAdminOrMod } from '../../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../../common/withUser';
 import { gql } from "@/lib/generated/gql-codegen";
-import LockThreadDialog from "./LockThreadDialog";
 import DropdownItem from "../DropdownItem";
+import dynamic from "next/dynamic";
 
+const LockThreadDialog = dynamic(() => import("./LockThreadDialog"), { ssr: false });
 
 const LockThreadDropdownItem = ({comment}: {comment: CommentsListBase}) => {
   const currentUser = useCurrentUser();

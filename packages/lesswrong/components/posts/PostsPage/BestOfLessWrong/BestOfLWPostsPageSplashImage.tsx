@@ -2,9 +2,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useImageContext } from '../ImageContext';
-import SplashImageEditing from './SplashImageEditing';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import dynamic from 'next/dynamic';
+
+const SplashImageEditing = dynamic(() => import('./SplashImageEditing'), { ssr: false });
 
 const styles = defineStyles("BestOfLWPostsPageSplashImage", (theme: ThemeType) => ({
   root: {
