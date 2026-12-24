@@ -314,27 +314,25 @@ export function reactionVoteIsMatch(react: UserVoteOnSingleReaction, name: Emoji
 }
 
 
-const NamesAttachedReactionsVoteOnCommentInner = ({document, hideKarma=false, collectionName, votingSystem}: CommentVotingComponentProps) => {
+const NamesAttachedReactionsVoteOnCommentInner = ({document, collectionName, votingSystem}: CommentVotingComponentProps) => {
   const classes = useStyles(styles);
   const voteProps = useVote(document, collectionName, votingSystem);
   return <span className={classes.root}>
     <OverallVoteAxis
       document={document}
-      hideKarma={hideKarma}
       voteProps={voteProps}
       verticalArrows
       largeArrows
     />
     <AgreementVoteAxis
       document={document}
-      hideKarma={hideKarma}
       voteProps={voteProps}
     />
   </span>
 }
 
 const NamesAttachedReactionsCommentBottomInner = ({
-  document, hideKarma=false, commentBodyRef, voteProps, post, invertColors=false
+  document, commentBodyRef, voteProps, post, invertColors=false
 }: NamesAttachedReactionsCommentBottomProps) => {
   const classes = useStyles(styles);
   const anchorEl = useRef<HTMLElement|null>(null);
@@ -370,7 +368,6 @@ const NamesAttachedReactionsCommentBottomInner = ({
           />
         </span>
       )}
-      {hideKarma && <AddReactionIcon />}
     </span>}
     {(hiddenReacts.length > 0 || alwaysShowReactionOverviewButton) && <ReactionOverviewButton voteProps={voteProps}/>}
     {showReactButton && <AddReactionButton voteProps={voteProps} />}

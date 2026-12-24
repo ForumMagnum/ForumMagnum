@@ -186,7 +186,6 @@ export const DebateResponse = ({comment, replies, idx, responseCount, orderedPar
           <div className={classes.bottomUI}>
             {VoteBottomComponent && <VoteBottomComponent
               document={comment}
-              hideKarma={post.hideCommentKarma}
               collectionName="Comments"
               votingSystem={votingSystem}
               commentBodyRef={commentBodyRef}

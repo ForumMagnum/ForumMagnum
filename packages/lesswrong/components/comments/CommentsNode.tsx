@@ -162,7 +162,6 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
                   comment={comment}
                   nestingLevel={nestingLevel}
                   isParentHidden={parentToggle === "show"}
-                  hideKarma={post?.hideCommentKarma}
                   showDescendentCount={!!loadReplies}
                 />
               </AnalyticsTracker>

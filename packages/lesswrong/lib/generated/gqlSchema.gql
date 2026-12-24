@@ -2404,7 +2404,6 @@ type Comment {
   promotedByUserId: String
   promotedByUser: User
   promotedAt: Date
-  hideKarma: Boolean
   wordCount: Int
   htmlBody: String
   votingSystem: String!
@@ -2452,7 +2451,7 @@ type Comment {
   currentUserExtendedVote: JSON
   allVotes: [Vote!]
   voteCount: Float!
-  baseScore: Float
+  baseScore: Float!
   extendedScore: JSON
   score: Float!
   afBaseScore: Float
@@ -4861,7 +4860,6 @@ type Post {
   disableSidenotes: Boolean!
   moderationStyle: String
   ignoreRateLimits: Boolean
-  hideCommentKarma: Boolean!
   commentCount: Float!
   topLevelCommentCount: Float!
   recentComments(commentsLimit: Int, maxAgeHours: Int, af: Boolean): [Comment!]
@@ -8126,7 +8124,6 @@ type User {
   sortDraftsBy: String
   reactPaletteStyle: ReactPaletteStyle
   noKibitz: Boolean
-  showHideKarmaOption: Boolean
   showPostAuthorCard: Boolean
   narrationVoiceId: String
   narrationNamePronunciation: String
@@ -8744,7 +8741,6 @@ input CreateCommentDataInput {
   nominatedForReview: String
   reviewingForReview: String
   promotedByUserId: String
-  hideKarma: Boolean
   legacy: Boolean
   legacyId: String
   legacyPoll: Boolean
@@ -8793,7 +8789,6 @@ input UpdateCommentDataInput {
   reviewingForReview: String
   promoted: Boolean
   promotedByUserId: String
-  hideKarma: Boolean
   legacy: Boolean
   legacyId: String
   legacyPoll: Boolean
@@ -9406,7 +9401,6 @@ input CreatePostDataInput {
   disableSidenotes: Boolean
   moderationStyle: String
   ignoreRateLimits: Boolean
-  hideCommentKarma: Boolean
   collabEditorDialogue: Boolean
   rejected: Boolean
   rejectedReason: String
@@ -9521,7 +9515,6 @@ input UpdatePostDataInput {
   disableSidenotes: Boolean
   moderationStyle: String
   ignoreRateLimits: Boolean
-  hideCommentKarma: Boolean
   collabEditorDialogue: Boolean
   rejected: Boolean
   rejectedReason: String
@@ -10287,7 +10280,6 @@ input CreateUserDataInput {
   legacy: Boolean
   commentSorting: String
   noKibitz: Boolean
-  showHideKarmaOption: Boolean
   showPostAuthorCard: Boolean
   hideIntercom: Boolean
   hailboxOptIn: Boolean
@@ -10452,7 +10444,6 @@ input UpdateUserDataInput {
   sortDraftsBy: String
   reactPaletteStyle: ReactPaletteStyle
   noKibitz: Boolean
-  showHideKarmaOption: Boolean
   showPostAuthorCard: Boolean
   narrationVoiceId: String
   narrationNamePronunciation: String

@@ -215,7 +215,6 @@ const LWPopularComment = ({comment}: {
     <SmallSideVote
       document={comment}
       collectionName="Comments"
-      hideKarma={comment.post?.hideCommentKarma}
     />
   );
 
