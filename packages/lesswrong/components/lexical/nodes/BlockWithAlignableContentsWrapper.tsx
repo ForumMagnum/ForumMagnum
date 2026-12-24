@@ -1,10 +1,7 @@
-"use client";
-import {BlockWithAlignableContents} from '@lexical/react/LexicalBlockWithAlignableContents';
+import { lazyDecorator } from './lazyDecorator';
 
-export const BlockWithAlignableContentsWrapper: typeof BlockWithAlignableContents = ({children, ...props}) => {
-  return (
-    <BlockWithAlignableContents {...props}>
-      {children}
-    </BlockWithAlignableContents>
-  );
-};
+export const BlockWithAlignableContentsWrapper = lazyDecorator(
+  typeof window === 'undefined'
+    ? null
+    : () => import('@lexical/react/LexicalBlockWithAlignableContents').then((m) => ({ default: m.BlockWithAlignableContents })),
+);

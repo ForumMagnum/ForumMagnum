@@ -14,7 +14,7 @@ import PostsTooltip from '../posts/PostsPreviewTooltip/PostsTooltip';
 import { MARKETPLACE_POST_ID } from '@/lib/collections/homePageDesigns/constants';
 import { useNavigate } from '@/lib/routeUtil';
 
-const LexicalEditor = dynamic(() => import('@/components/editor/LexicalEditor'));
+const LexicalEditor = dynamic(() => import('@/components/editor/LexicalEditor'), { loading: () => null });
 
 const publishHomePageDesignMutation = gql(`
   mutation PublishHomePageDesign($input: PublishHomePageDesignInput!) {

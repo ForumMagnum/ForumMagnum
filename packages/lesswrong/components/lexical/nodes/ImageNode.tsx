@@ -31,9 +31,10 @@ import {
   ElementNode,
 } from 'lexical';
 import { dataUriToBlob } from '../utils/cloudinaryUpload';
+import { lazyDecorator } from './lazyDecorator';
 
 
-const ImageComponent = React.lazy(() => import('./ImageComponent'));
+const ImageComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./ImageComponent'));
 
 export interface ImagePayload {
   altText: string;

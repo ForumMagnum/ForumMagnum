@@ -11,6 +11,7 @@ import {
   type Spread,
 } from 'lexical';
 import React from 'react';
+import { lazyDecorator } from '@/components/lexical/nodes/lazyDecorator';
 
 // Lazy like ImageNode et al: the component's import tree reaches the base
 // editor (via ChatComposer), which reaches this node's registry — a static
@@ -18,8 +19,8 @@ import React from 'react';
 // import defers the edge until the first render; headless editors never
 // render decorators, so they never load it at all. (Lexical wraps decorators
 // in <Suspense fallback={null}> itself.)
-const AgentBlockComponent = React.lazy(
-  () => import('./AgentBlockComponent').then((m) => ({ default: m.AgentBlockComponent })),
+const AgentBlockComponent = lazyDecorator(
+  typeof window === 'undefined' ? null : () => import('./AgentBlockComponent').then((m) => ({ default: m.AgentBlockComponent })),
 );
 
 export interface AgentBlockProps {

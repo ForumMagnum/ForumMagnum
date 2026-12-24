@@ -18,7 +18,7 @@ import { Card } from '@/components/widgets/Paper';
 import classNames from 'classnames';
 import KeystrokeDisplay from './KeystrokeDisplay';
 import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
-import { focusLexicalEditor } from '@/components/editor/focusLexicalEditor';
+import { focusLexicalEditorWhenReady } from '@/components/editor/focusLexicalEditor';
 import dynamic from 'next/dynamic';
 
 // `loading` adds a Suspense boundary; without one, loading the editor blanks the page
@@ -178,7 +178,7 @@ const RestrictAndNotifyModal = ({
       });
       setMessageContent(filledContent);
       setLexicalEditorVersion((prev) => prev + 1);
-      focusLexicalEditor(editorContainerRef.current);
+      focusLexicalEditorWhenReady(editorContainerRef.current);
     }
   }, [templates, user.displayName]);
 
@@ -230,7 +230,7 @@ const RestrictAndNotifyModal = ({
         setTimeout(() => {
           editorContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           setTimeout(() => {
-            focusLexicalEditor(editorContainerRef.current);
+            focusLexicalEditorWhenReady(editorContainerRef.current);
           }, 300);
         }, 0);
         break;

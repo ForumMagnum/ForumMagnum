@@ -8,7 +8,11 @@ import {
   SerializedLexicalNode,
   Spread,
 } from 'lexical';
-import { MathComponent } from './MathComponent';
+import { lazyDecorator } from '@/components/lexical/nodes/lazyDecorator';
+
+const MathComponent = lazyDecorator(
+  typeof window === 'undefined' ? null : () => import('./MathComponent').then((m) => ({ default: m.MathComponent })),
+);
 
 export type SerializedMathNode = Spread<
   {

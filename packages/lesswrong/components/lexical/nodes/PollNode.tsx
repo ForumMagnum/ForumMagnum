@@ -22,6 +22,7 @@ import {
   StateConfigValue,
   type StateValueOrUpdater,
 } from 'lexical';
+import { lazyDecorator } from './lazyDecorator';
 
 
 export type Options = ReadonlyArray<Option>;
@@ -32,7 +33,7 @@ export type Option = Readonly<{
   votes: Array<string>;
 }>;
 
-const PollComponent = React.lazy(() => import('./PollComponent'));
+const PollComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./PollComponent'));
 
 function createUID(): string {
   return Math.random()

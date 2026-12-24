@@ -3,16 +3,6 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 const FOCUS_RETRY_INTERVAL_MS = 50;
 const FOCUS_RETRY_ATTEMPTS = 20;
 
-export const focusLexicalEditor = (container: HTMLDivElement | null) => {
-  if (!container) return;
-  setTimeout(() => {
-    const editorElement = container.querySelector(
-      '[contenteditable="true"]'
-    ) as HTMLElement | null;
-    editorElement?.focus?.();
-  }, 0);
-};
-
 /**
  * Focus an editor with the caret at the end of its contents. A plain
  * `.focus()` leaves the caret wherever the browser puts it (usually the

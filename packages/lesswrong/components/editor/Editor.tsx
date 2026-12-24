@@ -21,7 +21,7 @@ import { breakpoints } from '@/lib/breakpoints';
 
 const CKCommentEditor = dynamic(() => import("./CKCommentEditor"));
 const CKPostEditor = dynamic(() => import("./CKPostEditor"));
-const LexicalEditor = dynamic(() => import("./LexicalEditor"));
+const LexicalEditor = dynamic(() => import("./LexicalEditor"), { loading: () => null });
 
 const postEditorHeight = 400;
 const commentEditorHeight = 100;

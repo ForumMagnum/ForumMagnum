@@ -6,14 +6,14 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { defineStyles, useStyles } from '../../hooks/useStyles';
 import ContentStyles from '../../common/ContentStyles';
 import Loading from '../../vulcan-core/Loading';
-import { focusLexicalEditor } from '../../editor/focusLexicalEditor';
+import { focusLexicalEditorWhenReady } from '../../editor/focusLexicalEditor';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import dynamic from 'next/dynamic';
 import { userGetDisplayName } from '@/lib/collections/users/helpers';
 import { escapeHtml } from '@/lib/utils/sanitize';
 
-const LexicalEditor = dynamic(() => import('@/components/editor/LexicalEditor'));
+const LexicalEditor = dynamic(() => import('@/components/editor/LexicalEditor'), { loading: () => null });
 
 const LLM_POLICY_VIOLATION_TEMPLATE_ID = "X2SzJuYxiF5GKBm3D";
 
@@ -132,7 +132,7 @@ const LlmPolicyViolationDialog = ({post, onClose, onSubmit}: {
                   placeholder="Enter mod comment..."
                   onChange={setModCommentHtml}
                   onReady={() => {
-                    focusLexicalEditor(editorContainerRef.current);
+                    focusLexicalEditorWhenReady(editorContainerRef.current);
                   }}
                   commentEditor
                 />
