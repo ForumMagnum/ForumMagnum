@@ -183,7 +183,7 @@ export async function createComment({ data }: CreateCommentInput, context: Resol
   });
 
   if (!documentWithId.draft) {
-    scheduleContentEmbeddingUpdate("Comments", [documentWithId]);
+    scheduleContentEmbeddingUpdate("Comments", documentWithId._id);
     backgroundTask(updateCommentEmbeddings(documentWithId._id, context.forumType));
     backgroundTask(applyQuickTakeAutoTags(documentWithId, context));
   }
@@ -271,7 +271,7 @@ export async function updateComment({ selector, data }: UpdateCommentInput, cont
   }
 
   if (!updatedDocument.draft) {
-    scheduleContentEmbeddingUpdate("Comments", [updatedDocument]);
+    scheduleContentEmbeddingUpdate("Comments", updatedDocument._id);
     backgroundTask(updateCommentEmbeddings(updatedDocument._id, context.forumType));
   }
 

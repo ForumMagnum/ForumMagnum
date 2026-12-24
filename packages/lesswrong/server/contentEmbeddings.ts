@@ -6,12 +6,13 @@ import { getVoyageClient } from "@/server/voyage/client";
 import ContentEmbeddingsRepo, {
   checkedEmbedding, type EmbeddingReplacement, type PendingEmbeddingDocument,
 } from "@/server/repos/ContentEmbeddingsRepo";
-import type { EmbeddedCollectionName } from "@/server/repos/postAndCommentSearch";
+import type { EmbeddedCollectionName } from "@/server/repos/embeddedDocuments";
 import { captureException } from "@/lib/sentryWrapper";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 
 export const contentEmbeddingModel = "voyage-context-4";
-const maxMissingPostsPerRun = 200;
+const maxMissingDocumentsPerRun = 200;
+const missingCommentsMaxAgeMs = 30 * 24 * 60 * 60 * 1000;
 
 export function embeddingChunks(html: string | null | undefined) {
   if (html && html.length > 16_777_216) throw new Error("Embedding document exceeds HTML conversion limit");
@@ -34,11 +35,15 @@ export function embeddingChunks(html: string | null | undefined) {
   return chunks;
 }
 
-function prepareDocument(doc: PendingEmbeddingDocument) {
-  const {id, title, revisionId} = doc;
-  const parts = embeddingChunks(doc.html).map(text => title ? `${title}\n\n${text}` : text);
-  const hash = createHash("sha256").update(JSON.stringify(parts)).digest("base64url");
-  return {id, title, revisionId, hash, parts: hash === doc.previousHash ? null : parts};
+const withTitle = (title: string, pieces: string[]) => pieces.length ? pieces.map(text => `${title}\n\n${text}`) : [title];
+
+function prepareDocument({id, version, title, html, contextTitle, contextHtml, previousHash}: PendingEmbeddingDocument) {
+  const pieces = embeddingChunks(html);
+  const parts = title ? withTitle(title, pieces) : pieces;
+  const contextText = [contextTitle, embeddingChunks(contextHtml)[0]].filter(Boolean).join("\n\n");
+  const context = contextText ? [contextText] : [];
+  const hash = createHash("sha256").update(JSON.stringify([context, parts])).digest("base64url");
+  return {id, version, hash, context, parts, unchanged: hash === previousHash};
 }
 
 function inInputOrder<T extends {index?: number}>(items: T[] | undefined, count: number) {
@@ -119,12 +124,13 @@ export async function processEmbeddingDocuments(
   repo: ContentEmbeddingsRepo, collectionName: EmbeddedCollectionName, pendingDocuments: PendingEmbeddingDocument[], dryRun: boolean,
 ) {
   const documents = pendingDocuments.map(prepareDocument);
-  const inputs = documents.flatMap(doc => doc.parts?.length ? [doc.parts] : []);
-  const parts = inputs.flat();
+  const changed = documents.filter(doc => !doc.unchanged && doc.parts.length);
+  const inputs = changed.map(({context, parts}) => [...context, ...parts]);
   const totals = {
-    documents: documents.length, chunks: parts.length,
-    characters: parts.reduce((n, text) => n + text.length, 0),
-    reused: documents.filter(doc => doc.parts === null).length, written: 0, tokens: 0,
+    documents: documents.length,
+    chunks: changed.reduce((n, doc) => n + doc.parts.length, 0),
+    characters: inputs.flat().reduce((n, text) => n + text.length, 0),
+    reused: documents.filter(doc => doc.unchanged).length, written: 0, tokens: 0,
   };
   if (dryRun) return totals;
 
@@ -134,47 +140,48 @@ export async function processEmbeddingDocuments(
     totals.tokens += result.tokens;
     vectors.push(...result.vectors);
   }
-  let offset = 0;
-  const replacements: EmbeddingReplacement[] = [];
-  for (const {id, title, revisionId, hash, parts} of documents) {
-    if (parts === null) {
-      replacements.push({id, title, revisionId, hash, vectors: "reuse"});
-    } else {
-      replacements.push({id, title, revisionId, hash, vectors: parts.length ? vectors[offset++] : []});
-    }
-  }
+  const vectorsById = new Map(changed.map(({id, context}, i) => [id, vectors[i].slice(context.length)]));
+  const replacements = documents.map(({id, version, hash, unchanged}): EmbeddingReplacement => (
+    {id, version, hash, vectors: unchanged ? "reuse" : vectorsById.get(id) ?? []}
+  ));
   totals.written = await repo.replace(collectionName, contentEmbeddingModel, replacements);
   return totals;
 }
 
-async function embedDocuments(collectionName: EmbeddedCollectionName, ids: string[]) {
-  const repo = new ContentEmbeddingsRepo();
-  const pendingDocuments = await repo.pending(collectionName, contentEmbeddingModel, {ids});
-  return processEmbeddingDocuments(repo, collectionName, pendingDocuments, false);
-}
-
 const contentEmbeddingUpdatesEnabled = () => process.env.ENABLE_CONTENT_EMBEDDING_UPDATES === "true";
 
-export function scheduleContentEmbeddingUpdate(
-  collectionName: EmbeddedCollectionName, docs: Array<Pick<DbPost | DbComment, "_id" | "draft">>,
-) {
-  if (!contentEmbeddingUpdatesEnabled()) return;
-  const ids = docs.filter(doc => !doc.draft).map(doc => doc._id);
-  if (ids.length) backgroundTask(embedDocuments(collectionName, ids));
+async function embedDocument(collectionName: EmbeddedCollectionName, id: string) {
+  const repo = new ContentEmbeddingsRepo();
+  const pendingDocuments = await repo.pending(collectionName, contentEmbeddingModel, {ids: [id]});
+  await processEmbeddingDocuments(repo, collectionName, pendingDocuments, false);
 }
 
-/** Embeds posts whose update failed or never ran, one at a time so that one bad post can't hold up the others */
-export async function updateMissingPostContentEmbeddings() {
-  if (!contentEmbeddingUpdatesEnabled()) return;
+export function scheduleContentEmbeddingUpdate(collectionName: EmbeddedCollectionName, id: string) {
+  if (contentEmbeddingUpdatesEnabled()) backgroundTask(embedDocument(collectionName, id));
+}
+
+/** Embeds documents one at a time, so that one bad document can't hold up the others */
+async function updateMissingInCollection(collectionName: EmbeddedCollectionName, publishedAfter?: Date) {
   const repo = new ContentEmbeddingsRepo();
-  const pendingPosts = await repo.pending("Posts", contentEmbeddingModel, {after: "", limit: maxMissingPostsPerRun});
-  for (const post of pendingPosts) {
+  const pendingDocuments = await repo.pending(collectionName, contentEmbeddingModel, {
+    after: "", limit: maxMissingDocumentsPerRun, publishedAfter,
+  });
+  for (const document of pendingDocuments) {
     try {
-      await processEmbeddingDocuments(repo, "Posts", [post], false);
+      await processEmbeddingDocuments(repo, collectionName, [document], false);
     } catch (error) {
       // eslint-disable-next-line no-console
-      console.error(`Failed to update the content embeddings of post ${post.id}`, error);
+      console.error(`Failed to update the content embeddings of ${collectionName} ${document.id}`, error);
       captureException(error);
     }
   }
+}
+
+/** Embeds documents whose update failed or never ran */
+export async function updateMissingContentEmbeddings() {
+  if (!contentEmbeddingUpdatesEnabled()) return;
+  await updateMissingInCollection("Posts");
+  await updateMissingInCollection("Tags");
+  // Checking every comment would read the whole table
+  await updateMissingInCollection("Comments", new Date(Date.now() - missingCommentsMaxAgeMs));
 }

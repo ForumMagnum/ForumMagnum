@@ -63,8 +63,11 @@ export const getSearchablePostsSelector = (postsTableAlias: string) => `
  * never marked as events, so they're recognized by their titles. Posts with
  * negative karma are included here and filtered out when searching.
  */
-export const getSemanticSearchPostsSelector = (alias: string) => `
-  ${getViewablePostsSelector(alias)} AND
+export const getSemanticSearchPostsSelector = (
+  alias: string,
+  options?: { includeShortform?: boolean },
+) => `
+  ${getViewablePostsSelector(alias, options)} AND
   ${alias}."rejected" IS NOT TRUE AND
   ${alias}."onlyVisibleToLoggedIn" IS NOT TRUE AND
   ${alias}."onlyVisibleToEstablishedAccounts" IS NOT TRUE AND
