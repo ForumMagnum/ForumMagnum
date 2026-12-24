@@ -3,11 +3,13 @@ import { Paper }from '@/components/widgets/Paper';
 import { useTracking } from "../../lib/analyticsEvents";
 import type { Placement as PopperPlacementType } from "popper.js"
 import LWPopper from "../common/LWPopper";
-import AddTagOrWikiPage from "./AddTagOrWikiPage";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import dynamic from 'next/dynamic';
+
+const AddTagOrWikiPage = dynamic(() => import("./AddTagOrWikiPage"), { ssr: false });
 
 const styles = defineStyles("AddTagButton", (theme: ThemeType) => ({
   addTagButton: {
