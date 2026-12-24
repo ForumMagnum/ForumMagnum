@@ -62,7 +62,7 @@ interface UltraFeedThreadCommentsListProps {
   onReplyCancel: () => void;
   getNavigationProps: (commentId: string, displayComments: UltraFeedComment[]) => NavigationProps;
   onBranchToggle: (parentCommentId: string) => void;
-  onNewReplyEdit: (editedComment: CommentsList) => void;
+  onNewReplyEdit: (editedComment: CommentsListWithFeedExcerpt) => void;
 }
 
 const UltraFeedThreadCommentsList = ({

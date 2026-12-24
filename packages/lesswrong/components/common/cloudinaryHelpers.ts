@@ -26,3 +26,15 @@ export function makeCloudinaryImageUrl(publicId: string, cloudinaryProps: Cloudi
 export function makeCloudinaryFetchUrl(remoteUrl: string, cloudinaryProps: CloudinaryPropsType) {
   return `https://res.cloudinary.com/${cloudinaryCloudName}/image/fetch/${cloudinaryPropsToStr(cloudinaryProps)}/${encodeURIComponent(remoteUrl)}`;
 }
+
+export const getCloudinaryThumbnail = (url: string, width = 300): string => {
+  // Check if it's a Cloudinary URL
+  if (!url.includes('cloudinary.com')) return url;
+  
+  // Split the URL at 'upload'
+  const parts = url.split('/upload/');
+  if (parts.length !== 2) return url;
+
+  // Combine with width transformation
+  return `${parts[0]}/upload/w_${width}/${parts[1]}`;
+}

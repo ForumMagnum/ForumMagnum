@@ -4327,6 +4327,7 @@ interface Post {
   globalEvent: boolean;
   mongoLocation: any;
   googleLocation: any;
+  cityName: string | null;
   location: string | null;
   contactInfo: string | null;
   facebookLink: string | null;
@@ -6509,6 +6510,7 @@ interface Revision {
   ckEditorMarkup: string | null;
   wordCount: number;
   htmlHighlight: string;
+  htmlFeedExcerpt: string;
   htmlHighlightStartingAtHash: string;
   plaintextDescription: string;
   plaintextMainText: string;
@@ -6537,6 +6539,7 @@ interface RevisionExcerpt {
   editedAt: Date;
   wordCount: number;
   htmlHighlight: string;
+  htmlExcerpt: string;
   plaintextDescription: string;
 }
 

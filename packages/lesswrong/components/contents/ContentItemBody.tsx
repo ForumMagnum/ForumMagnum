@@ -28,6 +28,8 @@ import dynamic from 'next/dynamic';
 import SpoilerBlock, { containsSpoilerClassName, removeSpoilerClassNames } from './SpoilerBlock';
 import { ContentItemBodyContext } from './ContentItemBodyContext';
 import { handleMathCopy } from './mathCopyHandler';
+import ExcalidrawFontFaces from './ExcalidrawFontFaces';
+import { EXCALIDRAW_DIAGRAM_CLASS } from '@/lib/lexical/excalidrawDiagrams';
 import classNames from 'classnames';
 import { cyrb53 } from '@/lib/utils/cyrb53';
 import { justifiedBlockAttribute, justifiedFillAttribute, justifiedLastLineFillProperty, justifiedLeafAttribute, justifiedLineBreakAttribute, justifiedLinesAttribute, justifiedTextAttribute, justifiedTextStyles } from './justifiedText/justifiedTextStyles';
@@ -36,7 +38,7 @@ import type { LeafPart } from './justifiedText/paragraphLayout';
 
 const ContentCodeBlockWithMenu = dynamic(() => import('./ContentCodeBlockWithMenu'));
 
-type PassedThroughContentItemBodyProps = Pick<ContentItemBodyProps, "description"|"nofollow"|"contentStyleType"|"replacedSubstrings"|"idInsertions"> & {
+type PassedThroughContentItemBodyProps = Pick<ContentItemBodyProps, "description"|"nofollow"|"lazyLoadImages"|"contentStyleType"|"replacedSubstrings"|"idInsertions"> & {
   themeName: UserThemeSetting,
   bodyRef: React.RefObject<HTMLDivElement|null>,
   justifiedText: JustifiedTextProps|null,
@@ -404,7 +406,7 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
   }, [html]);
 
   const passedThroughProps: PassedThroughContentItemBodyProps = {
-    ...pick(props, ["description", "nofollow", "contentStyleType", "replacedSubstrings", "idInsertions"]),
+    ...pick(props, ["description", "nofollow", "lazyLoadImages", "contentStyleType", "replacedSubstrings", "idInsertions"]),
     themeName: abstractThemeOptions.name,
     bodyRef,
     justifiedText: justifiedBlocks && { ...justifiedBlocks, classes: justifiedTextClasses, layouts: justifiedLayouts },
@@ -633,6 +635,12 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
           {result}
         </WrappedStrawPoll>
       }
+      if (classNames.includes(EXCALIDRAW_DIAGRAM_CLASS)) {
+        result = <>
+          <ExcalidrawFontFaces />
+          {result}
+        </>
+      }
       if (classNames.includes("iframe-widget")) {
         const widgetId = attribs['data-iframe-widget-id'];
         if (widgetId) {
@@ -705,6 +713,8 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
           {lineBreakFill !== undefined && renderLineFill(lineBreakFill)}
           <br {...attribs} {...{[justifiedLineBreakAttribute]: lineBreakIndex}}/>
         </>
+      } else if (TagName === 'img' && passedThroughProps.lazyLoadImages) {
+        return <img loading="lazy" {...attribs}/>
       } else {
         return <TagName {...attribs}/>
       }

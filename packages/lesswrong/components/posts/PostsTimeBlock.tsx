@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import moment from 'moment-timezone';
+import moment from '@/lib/moment-timezone';
 import { timeframeToTimeBlock, TimeframeType } from './timeframeUtils'
 import { QueryLink } from '../../lib/reactRouterWrapper';
 import ContentType, { ContentTypeString } from './PostsPage/ContentType';

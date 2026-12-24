@@ -54,7 +54,6 @@ export const PostsBase = gql(`
     commentCount
     voteCount
     baseScore
-    extendedScore
     unlisted
     score
     lastVisitedAt
@@ -108,7 +107,6 @@ export const PostsBase = gql(`
     suggestForAlignmentUserIds
     reviewForAlignmentUserId
     afBaseScore
-    afExtendedScore
     afCommentCount
     afLastCommentedAt
     afSticky
@@ -160,6 +158,14 @@ export const PostsWithVotes = gql(`
   }
 `)
 
+export const PostWithReactions = gql(`
+  fragment PostWithReactions on Post {
+    ...PostsWithVotes
+    extendedScore
+    afExtendedScore
+  }
+`)
+
 export const PostPodcastEpisode = gql(`
   fragment PostPodcastEpisode on Post {
     podcastEpisode {
@@ -195,26 +201,19 @@ export const PostsListWithVotes = gql(`
   }
 `)
 
+export const UltraFeedPost = gql(`
+  fragment UltraFeedPost on Post {
+    ...PostsListWithVotes
+    ...PostWithReactions
+  }
+`);
+
 export const PostsListWithVotesAndSequence = gql(`
   fragment PostsListWithVotesAndSequence on Post {
     ...PostsListWithVotes
     canonicalSequence {
       ...SequencesPageFragment
     }
-  }
-`)
-
-export const UltraFeedPostFragment = gql(`
-  fragment UltraFeedPostFragment on Post {
-    ...PostsDetails
-    ...PostsListWithVotes
-    contents {
-      _id
-      html
-      wordCount
-    }
-    autoFrontpage
-    votingSystem
   }
 `)
 
@@ -318,7 +317,7 @@ export const PostsList = gql(`
     ...PostsListBase
     deletedDraft
     contentsExcerpt {
-      ...RevisionExcerptDisplay
+      ...RevisionExcerptHighlight
     }
     isBookmarked
     fmCrosspost {
@@ -441,6 +440,8 @@ export const PostsDetails = gql(`
     moderationStyle
     
     # Voting
+    extendedScore
+    afExtendedScore
     currentUserVote
     currentUserExtendedVote
     isBookmarked
@@ -717,9 +718,8 @@ export const UsersBannedFromPostsModerationLog = gql(`
 export const SunshinePostsList = gql(`
   fragment SunshinePostsList on Post {
     ...PostsListBase
+    ...PostWithReactions
 
-    currentUserVote
-    currentUserExtendedVote
     isBookmarked
     fmCrosspost {
       isCrosspost
@@ -833,6 +833,43 @@ export const PostsBestOfList = gql(`
       imageUrl
     }
     firstVideoAttribsForPreview
+  }
+`)
+
+export const SmallPostLink = gql(`
+  fragment SmallPostLink on Post {
+    _id
+    slug
+    title
+    isEvent
+    groupId
+    af
+    baseScore
+    afBaseScore
+    voteCount
+  }
+`)
+
+export const SidebarEvent = gql(`
+  fragment SidebarEvent on Post {
+    _id
+    slug
+    title
+    isEvent
+    groupId
+    startTime
+    endTime
+    onlineEvent
+    location
+    cityName
+    group {
+      _id
+      name
+    }
+    contentsExcerpt {
+      _id
+      htmlExcerpt(maxLength: 450)
+    }
   }
 `)
 

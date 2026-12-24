@@ -3,7 +3,7 @@ import React, { useCallback, useState, useMemo, useEffect, useRef } from "react"
 import classNames from "classnames";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { nofollowKarmaThreshold } from '@/lib/instanceSettings';
-import { UltraFeedSettingsType, DEFAULT_SETTINGS, readCommentsInitialWords } from "./ultraFeedSettingsTypes";
+import { UltraFeedSettingsType, DEFAULT_SETTINGS, feedCommentExcerptWords, readCommentsInitialWords } from "./ultraFeedSettingsTypes";
 import { useUltraFeedObserver } from "./UltraFeedObserver";
 import { AnalyticsContext, useTracking } from "@/lib/analyticsEvents";
 import { FeedCommentMetaInfo } from "./ultraFeedTypes";
@@ -24,7 +24,23 @@ import LWTooltip from "../common/LWTooltip";
 import LWHelpIcon from "../common/LWHelpIcon";
 import ReviewVotingWidget from "../review/ReviewVotingWidget";
 import { breakpoints } from "@/lib/breakpoints";
+import { useQuery } from "@/lib/crud/useQuery";
+import { gql } from "@/lib/generated/gql-codegen";
+import Loading from "../vulcan-core/Loading";
 
+const FullCommentQuery = gql(`
+  query UltraFeedFullComment($documentId: String!) {
+    comment(selector: { _id: $documentId }) {
+      result {
+        _id
+        contents {
+          _id
+          html
+        }
+      }
+    }
+  }
+`);
 
 const commentHeaderPaddingDesktop = 12;
 
@@ -297,7 +313,7 @@ export interface UltraFeedCommentItemProps {
   currentBranch?: 'new' | 'original';
   onBranchToggle?: () => void;
   cannotReplyReason?: string | null;
-  onEditSuccess: (editedComment: CommentsList) => void;
+  onEditSuccess: (editedComment: CommentsListWithFeedExcerpt) => void;
   threadIndex?: number;
   commentIndex?: number;
 }
@@ -340,6 +356,7 @@ export const UltraFeedCommentItem = ({
   const isRead = !!metaInfo.lastViewed || !!metaInfo.lastInteracted
 
   const [resetSig, setResetSig] = useState(0);
+  const [isContentExpanded, setIsContentExpanded] = useState(false);
   const [showEditState, setShowEditState] = useState(false);
   
   const {
@@ -362,7 +379,7 @@ export const UltraFeedCommentItem = ({
     setShowEditState(false);
   }, []);
 
-  const editSuccessCallback = useCallback((editedComment: CommentsList) => {
+  const editSuccessCallback = useCallback((editedComment: CommentsListWithFeedExcerpt) => {
     setShowEditState(false);
     onEditSuccess(editedComment);
   }, [onEditSuccess]);
@@ -388,6 +405,8 @@ export const UltraFeedCommentItem = ({
   }, [observe, unobserve, comment._id, comment.postId, metaInfo.servedEventId, threadIndex, commentIndex]);
 
   const handleContentExpand = useCallback((expanded: boolean, wordCount: number) => {
+    setIsContentExpanded(expanded);
+
     trackExpansion({
       documentId: comment._id,
       documentType: 'comment',
@@ -438,6 +457,7 @@ export const UltraFeedCommentItem = ({
 
   const collapseToFirst = () => {
     setResetSig((s)=>s+1);
+    setIsContentExpanded(false);
     onChangeDisplayStatus('collapsed');
   };
 
@@ -454,6 +474,14 @@ export const UltraFeedCommentItem = ({
   } else {
     initialWordCount = truncationParams.initialWordCount;
   }
+
+  const wordCount = comment.contents?.wordCount ?? 0;
+  const wordLimit = isContentExpanded ? truncationParams.maxWordCount : initialWordCount;
+  const { data: fullCommentData, loading: loadingFullComment } = useQuery(FullCommentQuery, {
+    variables: { documentId: comment._id },
+    skip: wordLimit < feedCommentExcerptWords || wordCount < feedCommentExcerptWords,
+  });
+  const html = fullCommentData?.comment?.result?.contents?.html ?? comment.contents?.htmlFeedExcerpt ?? "";
 
   const continueReadingUrl = commentGetPageUrlFromIds({
     postId: comment.post?._id,
@@ -518,19 +546,22 @@ export const UltraFeedCommentItem = ({
                   cancelCallback={editCancelCallback}
                 />
               ) : (
-                <FeedContentBody
-                  html={comment.contents?.html ?? ""}
-                  initialWordCount={initialWordCount}
-                  maxWordCount={truncationParams.maxWordCount}
-                  wordCount={comment.contents?.wordCount ?? 0}
-                  continueReadingUrl={continueReadingUrl}
-                  nofollow={(comment.user?.karma ?? 0) < nofollowKarmaThreshold.get(forumType)}
-                  clampOverride={displaySettings.lineClampNumberOfLines}
-                  onExpand={handleContentExpand}
-                  hideSuffix={false}
-                  resetSignal={resetSig}
-                  isRead={isRead}
-                />
+                <>
+                  <FeedContentBody
+                    html={html}
+                    initialWordCount={initialWordCount}
+                    maxWordCount={truncationParams.maxWordCount}
+                    wordCount={wordCount}
+                    continueReadingUrl={continueReadingUrl}
+                    nofollow={(comment.user?.karma ?? 0) < nofollowKarmaThreshold.get(forumType)}
+                    clampOverride={displaySettings.lineClampNumberOfLines}
+                    onExpand={handleContentExpand}
+                    hideSuffix={loadingFullComment}
+                    resetSignal={resetSig}
+                    isRead={isRead}
+                  />
+                  {loadingFullComment && <Loading />}
+                </>
               )}
             </div>
           )}

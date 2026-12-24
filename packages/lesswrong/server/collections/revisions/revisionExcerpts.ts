@@ -2,7 +2,7 @@ import keyBy from "lodash/keyBy";
 import uniq from "lodash/uniq";
 import { plaintextDescriptionFromHTML } from "@/lib/collections/revisions/newSchema";
 import { PLAINTEXT_HTML_TRUNCATION_LENGTH } from "@/lib/collections/revisions/revisionConstants";
-import { getTruncatedLength, highlightFromHTML, highlightMaxChars, splitOutStyleElements } from "@/lib/editor/ellipsize";
+import { getTruncatedLength, highlightFromHTML, highlightMaxChars, splitOutStyleElements, truncateToExactLength } from "@/lib/editor/ellipsize";
 import { getNormalizedEditableResolver } from "@/lib/editor/make_editable";
 import { getWithCustomLoader } from "@/lib/loaders";
 import { truncatise } from "@/lib/truncatise";
@@ -86,10 +86,19 @@ export async function getLatestContentsWithHtmlHead(
 interface PostContentsExcerpt extends Pick<DbRevision, "_id" | "version" | "editedAt" | "wordCount"> {
   readonly htmlHighlight: string
   readonly plaintextDescription: string
+  htmlExcerpt: (args: { maxLength: number }) => string
+}
+
+function getHtmlExcerpt(html: string | null, maxLength: number): string {
+  if (maxLength > HTML_HEAD_LENGTH) {
+    throw new Error(`Excerpts are limited to ${HTML_HEAD_LENGTH} characters`);
+  }
+  return truncateToExactLength(html, maxLength);
 }
 
 // These are getters, rather than resolvers of the graphql type, because
-// `fetchFragment` doesn't run the resolvers of types that aren't collections
+// `fetchFragment` doesn't run the resolvers of types that aren't collections.
+// (`htmlExcerpt` takes an argument, so it can't be fetched that way.)
 function toContentsExcerpt(
   { _id, version, editedAt, wordCount, html }: Pick<DbRevision, "_id" | "version" | "editedAt" | "wordCount" | "html">,
 ): PostContentsExcerpt {
@@ -97,6 +106,7 @@ function toContentsExcerpt(
     _id, version, editedAt, wordCount,
     get htmlHighlight() { return highlightFromHTML(html); },
     get plaintextDescription() { return plaintextDescriptionFromHTML(html); },
+    htmlExcerpt: ({ maxLength }) => getHtmlExcerpt(html, maxLength),
   };
 }
 

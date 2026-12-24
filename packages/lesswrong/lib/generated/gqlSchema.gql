@@ -4836,6 +4836,7 @@ type Post {
   globalEvent: Boolean!
   mongoLocation: JSON
   googleLocation: JSON
+  cityName: String
   location: String
   contactInfo: String
   facebookLink: String
@@ -7079,6 +7080,7 @@ type Revision {
   ckEditorMarkup: String
   wordCount: Float!
   htmlHighlight: String!
+  htmlFeedExcerpt: String!
   htmlHighlightStartingAtHash(hash: String): String!
   plaintextDescription: String!
   plaintextMainText(maxLength: Int): String!
@@ -7107,6 +7109,7 @@ type RevisionExcerpt {
   editedAt: Date!
   wordCount: Float!
   htmlHighlight: String!
+  htmlExcerpt(maxLength: Int!): String!
   plaintextDescription: String!
 }
 
@@ -8317,7 +8320,7 @@ type User {
   careerStage: [String!]
   website: String
   bio: String
-  htmlBio: String!
+  htmlBio(maxLength: Int): String!
   fmCrosspostUserId: String
   linkedinProfileURL: String
   facebookProfileURL: String

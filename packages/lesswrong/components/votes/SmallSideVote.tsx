@@ -5,7 +5,7 @@ import { commentVotingComponents } from '@/lib/voting/votingSystemComponents';
 import type { VotingSystemName } from '@/lib/voting/votingSystemNames';
 
 const SmallSideVote = ({document, collectionName}: {
-  document: CommentsList|PostsWithVotes|RevisionMetadataWithChangeMetrics,
+  document: CommentsList|PostWithReactions|RevisionMetadataWithChangeMetrics,
   collectionName: VoteableCollectionName,
 }) => {
   const votingSystemName: VotingSystemName = (document as any)?.votingSystem || "default";

@@ -88,7 +88,7 @@ export const commentGetAbsoluteRSSUrl = function(comment: HasIdType, forumType: 
   return combineUrls(siteUrlSetting.get(forumType), commentGetRSSUrl(comment));
 };
 
-export const commentDefaultToAlignment = (currentUser: UsersCurrent|null, post: PostsMinimumInfo|undefined, forumType: ForumTypeString, comment?: CommentsList): boolean => {
+export const commentDefaultToAlignment = (currentUser: UsersCurrent|null, post: PostsMinimumInfo|undefined, forumType: ForumTypeString, comment?: CommentsListBase): boolean => {
   if (forumType === 'AlignmentForum') { return true }
   if (comment) {
     return !!(userCanDo(currentUser, "comments.alignment.new") && post?.af && comment.af)

@@ -38,6 +38,13 @@ export interface ContentItemBodyProps {
   nofollow?: boolean;
 
   /**
+   * If passed, images aren't loaded until they're near the viewport. Images
+   * that don't have a size will change the layout when they load, so this isn't
+   * suitable for content that people follow links into the middle of.
+   */
+  lazyLoadImages?: boolean;
+
+  /**
    * Extra elements to insert into the document (used for side-comment
    * indicators). This is a mapping from element IDs of block elements (in the
    * `id` attribute) to React elements to insert into those blocks.

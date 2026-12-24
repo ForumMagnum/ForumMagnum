@@ -33,26 +33,6 @@ export function pickBestReverseGeocodingResult(results: any[]) {
 }
 
 /**
- * Given a Google Maps reverse geocoding result, find the country code for that location.
- * See documentation for data structure:
- * https://developers.google.com/maps/documentation/geocoding/requests-reverse-geocoding#reverse-example
- *
- * @param googleLocation
- * @returns {string|null}
- */
-export function getCountryCode(googleLocation: AnyBecauseHard): string|null {
-  const addressComponents = googleLocation?.address_components
-  if (!addressComponents) return null
-
-  for (let entry of addressComponents) {
-    if (entry.types.some((type: string) => type === 'country')) {
-      return entry.short_name
-    }
-  }
-  return null
-}
-
-/**
  * Given a Google Maps reverse geocoding result and the name of a political entity (such as a city),
  * return whether or not the result is in that political entity.
  * See documentation for data structure:
@@ -69,4 +49,18 @@ export function isInPoliticalEntity(googleLocation: AnyBecauseHard, politicalEnt
   return addressComponents.some((entry: AnyBecauseHard) => (
     entry.types.some((type: string) => type === 'political') && entry.long_name === politicalEntity
   ))
+}
+
+/**
+ * Given a Google Maps reverse geocoding result, find the name of the city it's
+ * in, or if it isn't in one, of the smallest larger region that has a name.
+ */
+export function getCityName(googleLocation: AnyBecauseHard): string|null {
+  const addressComponents: AnyBecauseHard[] = googleLocation?.address_components ?? [];
+  const locationTypePreferenceOrdering = ["locality", "political", "country"];
+  for (const locationType of locationTypePreferenceOrdering) {
+    const component = addressComponents.find(({ types }) => types.includes(locationType));
+    if (component) return component.long_name;
+  }
+  return null;
 }

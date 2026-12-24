@@ -10,6 +10,7 @@ import { useUltraFeedObserver } from './UltraFeedObserver';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import FeedContentBody from "./FeedContentBody";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
+import { getCloudinaryThumbnail } from '../common/cloudinaryHelpers';
 import UltraFeedItemFooter from './UltraFeedItemFooter';
 import ForumIcon from '../common/ForumIcon';
 import LWTooltip from '../common/LWTooltip';
@@ -401,7 +402,7 @@ const SpotlightTitle = ({ spotlight, url, className }: {
 const SpotlightMetaRow = ({ spotlight, spotlightDocument, post, showSubtitle, className }: {
   spotlight: SpotlightDisplay;
   spotlightDocument: { user?: UsersMinimumInfo | null } | null;
-  post?: PostsListWithVotes;
+  post?: UltraFeedPost;
   showSubtitle: boolean;
   className?: string;
 }) => {
@@ -455,7 +456,8 @@ const SpotlightImage = ({ spotlight, spotlightDocument, className }: {
     )}>
       {spotlight.spotlightSplashImageUrl && 
         <img 
-          src={spotlight.spotlightSplashImageUrl} 
+          loading="lazy"
+          src={getCloudinaryThumbnail(spotlight.spotlightSplashImageUrl, 800)} 
           className={classNames(
             classes.image, 
             classes.imageVerticalFade, 
@@ -489,7 +491,7 @@ const UltraFeedSpotlightItem = ({
   spotlightMetaInfo,
 }: {
   spotlight: SpotlightDisplay,
-  post?: PostsListWithVotes,
+  post?: UltraFeedPost,
   index: number,
   showSubtitle?: boolean,
   className?: string,

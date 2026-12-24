@@ -36,11 +36,13 @@ import { CommentsListMultiQuery, postCommentsThreadQuery } from "../posts/querie
 import { CommentPoolRepliesQuery, CommentsListWithParentMetadataMultiQuery, DraftCommentsQuery } from "./queries";
 import type { EditorTypeString } from "../editor/Editor";
 
+// This includes the feed's excerpt because otherwise, editing a comment in the
+// feed would leave it without one, and the whole feed would be refetched
 const CommentsListUpdateMutation = gql(`
   mutation updateCommentCommentForm($selector: SelectorInput!, $data: UpdateCommentDataInput!) {
     updateComment(selector: $selector, data: $data) {
       data {
-        ...CommentsList
+        ...CommentsListWithFeedExcerpt
       }
     }
   }
@@ -50,7 +52,7 @@ const CommentsListMutation = gql(`
   mutation createCommentCommentForm($data: CreateCommentDataInput!) {
     createComment(data: $data) {
       data {
-        ...CommentsList
+        ...CommentsListWithFeedExcerpt
       }
     }
   }
@@ -261,7 +263,7 @@ export const CommentForm = ({
   interactionType?: CommentInteractionType;
   disableSubmitDropdown?: boolean;
   onSubmit?: () => void;
-  onSuccess: (doc: CommentsList) => void;
+  onSuccess: (doc: CommentsListWithFeedExcerpt) => void;
   onCancel: () => void;
   onError?: () => void;
 }) => {
@@ -283,7 +285,7 @@ export const CommentForm = ({
     onSuccessCallback,
     addOnSubmitCallback,
     addOnSuccessCallback
-  } = useEditorFormCallbacks<CommentsList>();
+  } = useEditorFormCallbacks<CommentsListWithFeedExcerpt>();
 
   const [create] = useMutation(CommentsListMutation, {
     refetchQueries: [postCommentsThreadQuery, CommentsListMultiQuery, DraftCommentsQuery, CommentsListWithParentMetadataMultiQuery, CommentPoolRepliesQuery],
@@ -316,7 +318,7 @@ export const CommentForm = ({
         }
         onSubmit?.();
 
-        let result: CommentsList;
+        let result: CommentsListWithFeedExcerpt;
 
         if (formType === 'new') {
           const { af, ...rest } = formApi.state.values;

@@ -1,7 +1,7 @@
 import { gql } from "@/lib/generated/gql-codegen";
 
-export const CommentsList = gql(`
-  fragment CommentsList on Comment {
+export const CommentsListBase = gql(`
+  fragment CommentsListBase on Comment {
     _id
     postId
     tagId
@@ -18,12 +18,6 @@ export const CommentsList = gql(`
     topLevelCommentId
     descendentCount
     title
-    contents {
-      _id
-      html
-      plaintextMainText(maxLength: 160)
-      wordCount
-    }
     postedAt
     lastEditedAt
     repliesBlockedUntil
@@ -80,6 +74,18 @@ export const CommentsList = gql(`
   }
 `)
 
+export const CommentsList = gql(`
+  fragment CommentsList on Comment {
+    ...CommentsListBase
+    contents {
+      _id
+      html
+      plaintextMainText(maxLength: 160)
+      wordCount
+    }
+  }
+`)
+
 export const CommentsListWithTopLevelComment = gql(`
   fragment CommentsListWithTopLevelComment on Comment {
     ...CommentsList
@@ -89,11 +95,32 @@ export const CommentsListWithTopLevelComment = gql(`
   }
 `)
 
+export const UltraFeedCommentContents = gql(`
+  fragment UltraFeedCommentContents on Revision {
+    _id
+    htmlFeedExcerpt
+    plaintextMainText(maxLength: 160)
+    wordCount
+  }
+`)
+
+export const CommentsListWithFeedExcerpt = gql(`
+  fragment CommentsListWithFeedExcerpt on Comment {
+    ...CommentsList
+    contents {
+      ...UltraFeedCommentContents
+    }
+  }
+`)
+
 export const UltraFeedComment = gql(`
   fragment UltraFeedComment on Comment {
-    ...CommentsList
+    ...CommentsListBase
+    contents {
+      ...UltraFeedCommentContents
+    }
     post {
-      ...PostsListWithVotes
+      ...UltraFeedPost
     }
   }
 `)
@@ -111,7 +138,7 @@ export const FrontpageShortformComments = gql(`
   fragment FrontpageShortformComments on Comment {
     ...ShortformComments
     contents {
-      multiLinePreview: plaintextMainText
+      multiLinePreview: plaintextMainText(maxLength: 500)
     }
     latestChildren {
       _id

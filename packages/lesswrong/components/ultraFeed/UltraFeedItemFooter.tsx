@@ -278,7 +278,7 @@ interface UltraFeedItemFooterCoreSharedProps {
 
 type UltraFeedItemFooterCorePostsProps = UltraFeedItemFooterCoreSharedProps & {
   collectionName: "Posts";
-  document: PostsListWithVotes;
+  document: UltraFeedPost;
   metaInfo?: FeedPostMetaInfo;
 };
 
@@ -487,7 +487,7 @@ const UltraFeedItemFooterCore = ({
 };
 
 
-const UltraFeedPostFooter = ({ post, metaInfo, className, replyConfig, hideReacts }: { post: PostsListWithVotes, metaInfo: FeedPostMetaInfo, className?: string, replyConfig: ReplyConfig, hideReacts?: boolean }) => {
+const UltraFeedPostFooter = ({ post, metaInfo, className, replyConfig, hideReacts }: { post: UltraFeedPost, metaInfo: FeedPostMetaInfo, className?: string, replyConfig: ReplyConfig, hideReacts?: boolean }) => {
   const votingSystem = getVotingSystemByName(post?.votingSystem || "default");
   const voteProps = useVote(post, "Posts", votingSystem);
   const showVoteButtons = votingSystem.name === "namesAttachedReactions";
@@ -594,7 +594,7 @@ const UltraFeedCommentFooter = ({
 
 
 interface UltraFeedPostFooterProps {
-  document: PostsListWithVotes;
+  document: UltraFeedPost;
   collectionName: "Posts";
   metaInfo: FeedPostMetaInfo;
   className?: string;

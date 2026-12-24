@@ -5705,6 +5705,7 @@ type Post = {
   canonicalSequence?: Maybe<Sequence>;
   canonicalSequenceId?: Maybe<Scalars['String']['output']>;
   canonicalSource?: Maybe<Scalars['String']['output']>;
+  cityName?: Maybe<Scalars['String']['output']>;
   clickCount?: Maybe<Scalars['Float']['output']>;
   coauthorStatuses?: Maybe<Array<CoauthorStatusOutput>>;
   coauthorUserIds: Array<Scalars['String']['output']>;
@@ -9951,6 +9952,7 @@ type Revision = {
   googleDocMetadata?: Maybe<Scalars['JSON']['output']>;
   hasFootnotes?: Maybe<Scalars['Boolean']['output']>;
   html?: Maybe<Scalars['String']['output']>;
+  htmlFeedExcerpt: Scalars['String']['output'];
   htmlHighlight: Scalars['String']['output'];
   htmlHighlightStartingAtHash: Scalars['String']['output'];
   legacyData?: Maybe<Scalars['JSON']['output']>;
@@ -9988,10 +9990,16 @@ type RevisionExcerpt = {
   __typename?: 'RevisionExcerpt';
   _id: Scalars['String']['output'];
   editedAt: Scalars['Date']['output'];
+  htmlExcerpt: Scalars['String']['output'];
   htmlHighlight: Scalars['String']['output'];
   plaintextDescription: Scalars['String']['output'];
   version: Scalars['String']['output'];
   wordCount: Scalars['Float']['output'];
+};
+
+
+type RevisionExcerpthtmlExcerptArgs = {
+  maxLength: Scalars['Int']['input'];
 };
 
 type RevisionOriginalContent = {
@@ -12763,6 +12771,11 @@ type UserhowOthersCanHelpMeArgs = {
 };
 
 
+type UserhtmlBioArgs = {
+  maxLength?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
 type UserkarmaChangesArgs = {
   endDate?: InputMaybe<Scalars['Date']['input']>;
   startDate?: InputMaybe<Scalars['Date']['input']>;
@@ -14376,7 +14389,7 @@ type CommentByIdQuery = CommentByIdQuery_Query;
 
 type updateCommentCommentFormMutation_updateComment_CommentOutput_data_Comment = (
   { __typename?: 'Comment' }
-  & CommentsList
+  & CommentsListWithFeedExcerpt
 );
 
 type updateCommentCommentFormMutation_updateComment_CommentOutput = { __typename?: 'CommentOutput', data: updateCommentCommentFormMutation_updateComment_CommentOutput_data_Comment | null };
@@ -14394,7 +14407,7 @@ type updateCommentCommentFormMutation = updateCommentCommentFormMutation_Mutatio
 
 type createCommentCommentFormMutation_createComment_CommentOutput_data_Comment = (
   { __typename?: 'Comment' }
-  & CommentsList
+  & CommentsListWithFeedExcerpt
 );
 
 type createCommentCommentFormMutation_createComment_CommentOutput = { __typename?: 'CommentOutput', data: createCommentCommentFormMutation_createComment_CommentOutput_data_Comment | null };
@@ -17314,7 +17327,7 @@ type SetPersonalMapLocationDialogQuery = SetPersonalMapLocationDialogQuery_Query
 
 type multiPostTabNavigationEventsListQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
-  & PostsList
+  & SidebarEvent
 );
 
 type multiPostTabNavigationEventsListQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostTabNavigationEventsListQueryQuery_posts_MultiPostOutput_results_Post> };
@@ -24115,6 +24128,22 @@ type multiUserUserPageTitleQueryQueryVariables = Exact<{
 
 type multiUserUserPageTitleQueryQuery = multiUserUserPageTitleQueryQuery_Query;
 
+type UltraFeedFullCommentQuery_comment_SingleCommentOutput_result_Comment_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
+
+type UltraFeedFullCommentQuery_comment_SingleCommentOutput_result_Comment = { __typename?: 'Comment', _id: string, contents: UltraFeedFullCommentQuery_comment_SingleCommentOutput_result_Comment_contents_Revision | null };
+
+type UltraFeedFullCommentQuery_comment_SingleCommentOutput = { __typename?: 'SingleCommentOutput', result: UltraFeedFullCommentQuery_comment_SingleCommentOutput_result_Comment | null };
+
+type UltraFeedFullCommentQuery_Query = { __typename?: 'Query', comment: UltraFeedFullCommentQuery_comment_SingleCommentOutput | null };
+
+
+type UltraFeedFullCommentQueryVariables = Exact<{
+  documentId: Scalars['String']['input'];
+}>;
+
+
+type UltraFeedFullCommentQuery = UltraFeedFullCommentQuery_Query;
+
 type SingleCommentForFeedbackQuery_comment_SingleCommentOutput_result_Comment = (
   { __typename?: 'Comment' }
   & UltraFeedComment
@@ -24132,10 +24161,9 @@ type SingleCommentForFeedbackQueryVariables = Exact<{
 
 type SingleCommentForFeedbackQuery = SingleCommentForFeedbackQuery_Query;
 
-type LocalPostQueryQuery_post_SinglePostOutput_result_Post = (
-  { __typename?: 'Post' }
-  & UltraFeedPostFragment
-);
+type LocalPostQueryQuery_post_SinglePostOutput_result_Post_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
+
+type LocalPostQueryQuery_post_SinglePostOutput_result_Post = { __typename?: 'Post', _id: string, contents: LocalPostQueryQuery_post_SinglePostOutput_result_Post_contents_Revision | null };
 
 type LocalPostQueryQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: LocalPostQueryQuery_post_SinglePostOutput_result_Post | null };
 
@@ -24149,41 +24177,22 @@ type LocalPostQueryQueryVariables = Exact<{
 
 type LocalPostQueryQuery = LocalPostQueryQuery_Query;
 
-type UserRecentPostsForCompactCardQuery_posts_MultiPostOutput_results_Post = (
+type UltraFeedThreadPostQuery_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
-  & PostsList
+  & UltraFeedPost
 );
 
-type UserRecentPostsForCompactCardQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<UserRecentPostsForCompactCardQuery_posts_MultiPostOutput_results_Post> };
+type UltraFeedThreadPostQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: UltraFeedThreadPostQuery_post_SinglePostOutput_result_Post | null };
 
-type UserRecentPostsForCompactCardQuery_Query = { __typename?: 'Query', posts: UserRecentPostsForCompactCardQuery_posts_MultiPostOutput | null };
-
-
-type UserRecentPostsForCompactCardQueryVariables = Exact<{
-  selector: InputMaybe<PostSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
+type UltraFeedThreadPostQuery_Query = { __typename?: 'Query', post: UltraFeedThreadPostQuery_post_SinglePostOutput | null };
 
 
-type UserRecentPostsForCompactCardQuery = UserRecentPostsForCompactCardQuery_Query;
-
-type UltraFeedThreadItemQuery_post_SinglePostOutput_result_Post = (
-  { __typename?: 'Post' }
-  & PostsListWithVotes
-);
-
-type UltraFeedThreadItemQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: UltraFeedThreadItemQuery_post_SinglePostOutput_result_Post | null };
-
-type UltraFeedThreadItemQuery_Query = { __typename?: 'Query', post: UltraFeedThreadItemQuery_post_SinglePostOutput | null };
-
-
-type UltraFeedThreadItemQueryVariables = Exact<{
+type UltraFeedThreadPostQueryVariables = Exact<{
   documentId: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-type UltraFeedThreadItemQuery = UltraFeedThreadItemQuery_Query;
+type UltraFeedThreadPostQuery = UltraFeedThreadPostQuery_Query;
 
 type createUltraFeedEventMutation_createUltraFeedEvent_UltraFeedEventOutput_data_UltraFeedEvent = { __typename?: 'UltraFeedEvent', _id: string };
 
@@ -24244,29 +24253,7 @@ type sendEventTriggeredDMMutationVariables = Exact<{
 
 type sendEventTriggeredDMMutation = sendEventTriggeredDMMutation_Mutation;
 
-type multiPostLWUserTooltipContentQueryQuery_posts_MultiPostOutput_results_Post = (
-  { __typename?: 'Post' }
-  & PostsList
-);
-
-type multiPostLWUserTooltipContentQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostLWUserTooltipContentQueryQuery_posts_MultiPostOutput_results_Post> };
-
-type multiPostLWUserTooltipContentQueryQuery_Query = { __typename?: 'Query', posts: multiPostLWUserTooltipContentQueryQuery_posts_MultiPostOutput | null };
-
-
-type multiPostLWUserTooltipContentQueryQueryVariables = Exact<{
-  selector: InputMaybe<PostSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiPostLWUserTooltipContentQueryQuery = multiPostLWUserTooltipContentQueryQuery_Query;
-
-type userTooltipProfileQueryQuery_user_SingleUserOutput_result_User = (
-  { __typename?: 'User' }
-  & UsersProfile
-);
+type userTooltipProfileQueryQuery_user_SingleUserOutput_result_User = { __typename?: 'User', _id: string, voteReceivedCount: number | null, htmlBio: string };
 
 type userTooltipProfileQueryQuery_user_SingleUserOutput = { __typename?: 'SingleUserOutput', result: userTooltipProfileQueryQuery_user_SingleUserOutput_result_User | null };
 
@@ -24394,7 +24381,7 @@ type multiSubscriptionSubscriptionsListQueryQuery = multiSubscriptionSubscriptio
 
 type UserContentFeedPostsQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & UltraFeedPost
 );
 
 type UserContentFeedPostsQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<UserContentFeedPostsQuery_posts_MultiPostOutput_results_Post> };
@@ -24411,19 +24398,9 @@ type UserContentFeedPostsQueryVariables = Exact<{
 
 type UserContentFeedPostsQuery = UserContentFeedPostsQuery_Query;
 
-type UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_post_Post = (
-  { __typename?: 'Post' }
-  & PostsListWithVotes
-);
-
-type UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_topLevelComment_Comment = (
-  { __typename?: 'Comment' }
-  & CommentsListWithTopLevelComment
-);
-
 type UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment', post: UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_post_Post | null, topLevelComment: UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment_topLevelComment_Comment | null }
-  & CommentsList
+  { __typename?: 'Comment' }
+  & UltraFeedComment
 );
 
 type UserContentFeedCommentsQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<UserContentFeedCommentsQuery_comments_MultiCommentOutput_results_Comment> };
@@ -24457,6 +24434,25 @@ type UserContentFeedWikiEditsQueryVariables = Exact<{
 
 
 type UserContentFeedWikiEditsQuery = UserContentFeedWikiEditsQuery_Query;
+
+type UserContentFeedShortformQuery_comments_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & UltraFeedComment
+);
+
+type UserContentFeedShortformQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<UserContentFeedShortformQuery_comments_MultiCommentOutput_results_Comment> };
+
+type UserContentFeedShortformQuery_Query = { __typename?: 'Query', comments: UserContentFeedShortformQuery_comments_MultiCommentOutput | null };
+
+
+type UserContentFeedShortformQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type UserContentFeedShortformQuery = UserContentFeedShortformQuery_Query;
 
 type UserContentFeedThreadQuery_comments_MultiCommentOutput_results_Comment = (
   { __typename?: 'Comment' }
@@ -24846,6 +24842,24 @@ type SubscribedSequenceQueryVariables = Exact<{
 
 type SubscribedSequenceQuery = SubscribedSequenceQuery_Query;
 
+type RecentPostsByUserQuery_posts_MultiPostOutput_results_Post = (
+  { __typename?: 'Post' }
+  & SmallPostLink
+);
+
+type RecentPostsByUserQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<RecentPostsByUserQuery_posts_MultiPostOutput_results_Post> };
+
+type RecentPostsByUserQuery_Query = { __typename?: 'Query', posts: RecentPostsByUserQuery_posts_MultiPostOutput | null };
+
+
+type RecentPostsByUserQueryVariables = Exact<{
+  userId: Scalars['String']['input'];
+  limit: Scalars['Int']['input'];
+}>;
+
+
+type RecentPostsByUserQuery = RecentPostsByUserQuery_Query;
+
 type updateUserReactionsPaletteMutation_updateUser_UserOutput_data_User = (
   { __typename?: 'User' }
   & UsersCurrent
@@ -25052,7 +25066,7 @@ type BookmarksWithCommentFragment = (
 
 type BookmarksFeedItemFragment_Bookmark_post_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & UltraFeedPost
 );
 
 type BookmarksFeedItemFragment_Bookmark_comment_Comment = (
@@ -25164,26 +25178,31 @@ type CollectionsEditFragment = (
   & CollectionsPageFragment
 );
 
-type CommentsList_Comment_tag_Tag = { __typename?: 'Tag', _id: string, slug: string };
+type CommentsListBase_Comment_tag_Tag = { __typename?: 'Tag', _id: string, slug: string };
 
-type CommentsList_Comment_relevantTags_Tag = (
+type CommentsListBase_Comment_relevantTags_Tag = (
   { __typename?: 'Tag' }
   & TagBasicInfo
 );
 
+type CommentsListBase_Comment_user_User = (
+  { __typename?: 'User' }
+  & UsersMinimumInfo
+);
+
+type CommentsListBase_Comment_promotedByUser_User = (
+  { __typename?: 'User' }
+  & UsersMinimumInfo
+);
+
+type CommentsListBase = { __typename?: 'Comment', _id: string, postId: string | null, tagId: string | null, relevantTagIds: Array<string>, tagCommentType: TagCommentType, parentCommentId: string | null, topLevelCommentId: string | null, descendentCount: number, title: string | null, postedAt: string, lastEditedAt: string | null, repliesBlockedUntil: string | null, userId: string, draft: boolean, deleted: boolean, deletedPublic: boolean, deletedByUserId: string | null, deletedReason: string | null, hideAuthor: boolean, authorIsUnreviewed: boolean, llmRunId: string | null, currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, baseScore: number, extendedScore: any | null, score: number, voteCount: number, af: boolean, afDate: string | null, moveToAlignmentUserId: string | null, afBaseScore: number | null, afExtendedScore: any | null, suggestForAlignmentUserIds: Array<string>, reviewForAlignmentUserId: string | null, needsReview: boolean | null, answer: boolean, parentAnswerId: string | null, retracted: boolean, postVersion: string | null, reviewedByUserId: string | null, shortform: boolean | null, shortformFrontpage: boolean, lastSubthreadActivity: string | null, moderatorHat: boolean, hideModeratorHat: boolean | null, nominatedForReview: string | null, reviewingForReview: string | null, promoted: boolean | null, directChildrenCount: number, votingSystem: string, isPinnedOnProfile: boolean, debateResponse: boolean | null, rejected: boolean, rejectedReason: string | null, originalDialogueId: string | null, tag: CommentsListBase_Comment_tag_Tag | null, relevantTags: Array<CommentsListBase_Comment_relevantTags_Tag>, user: CommentsListBase_Comment_user_User | null, promotedByUser: CommentsListBase_Comment_promotedByUser_User | null };
+
 type CommentsList_Comment_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null, plaintextMainText: string, wordCount: number };
 
-type CommentsList_Comment_user_User = (
-  { __typename?: 'User' }
-  & UsersMinimumInfo
+type CommentsList = (
+  { __typename?: 'Comment', contents: CommentsList_Comment_contents_Revision | null }
+  & CommentsListBase
 );
-
-type CommentsList_Comment_promotedByUser_User = (
-  { __typename?: 'User' }
-  & UsersMinimumInfo
-);
-
-type CommentsList = { __typename?: 'Comment', _id: string, postId: string | null, tagId: string | null, relevantTagIds: Array<string>, tagCommentType: TagCommentType, parentCommentId: string | null, topLevelCommentId: string | null, descendentCount: number, title: string | null, postedAt: string, lastEditedAt: string | null, repliesBlockedUntil: string | null, userId: string, draft: boolean, deleted: boolean, deletedPublic: boolean, deletedByUserId: string | null, deletedReason: string | null, hideAuthor: boolean, authorIsUnreviewed: boolean, llmRunId: string | null, currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, baseScore: number, extendedScore: any | null, score: number, voteCount: number, af: boolean, afDate: string | null, moveToAlignmentUserId: string | null, afBaseScore: number | null, afExtendedScore: any | null, suggestForAlignmentUserIds: Array<string>, reviewForAlignmentUserId: string | null, needsReview: boolean | null, answer: boolean, parentAnswerId: string | null, retracted: boolean, postVersion: string | null, reviewedByUserId: string | null, shortform: boolean | null, shortformFrontpage: boolean, lastSubthreadActivity: string | null, moderatorHat: boolean, hideModeratorHat: boolean | null, nominatedForReview: string | null, reviewingForReview: string | null, promoted: boolean | null, directChildrenCount: number, votingSystem: string, isPinnedOnProfile: boolean, debateResponse: boolean | null, rejected: boolean, rejectedReason: string | null, originalDialogueId: string | null, tag: CommentsList_Comment_tag_Tag | null, relevantTags: Array<CommentsList_Comment_relevantTags_Tag>, contents: CommentsList_Comment_contents_Revision | null, user: CommentsList_Comment_user_User | null, promotedByUser: CommentsList_Comment_promotedByUser_User | null };
 
 type CommentsListWithTopLevelComment_Comment_topLevelComment_Comment = (
   { __typename?: 'Comment' }
@@ -25195,14 +25214,31 @@ type CommentsListWithTopLevelComment = (
   & CommentsList
 );
 
+type UltraFeedCommentContents = { __typename?: 'Revision', _id: string, htmlFeedExcerpt: string, plaintextMainText: string, wordCount: number };
+
+type CommentsListWithFeedExcerpt_Comment_contents_Revision = (
+  { __typename?: 'Revision' }
+  & UltraFeedCommentContents
+);
+
+type CommentsListWithFeedExcerpt = (
+  { __typename?: 'Comment', contents: CommentsListWithFeedExcerpt_Comment_contents_Revision | null }
+  & CommentsList
+);
+
+type UltraFeedComment_Comment_contents_Revision = (
+  { __typename?: 'Revision' }
+  & UltraFeedCommentContents
+);
+
 type UltraFeedComment_Comment_post_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & UltraFeedPost
 );
 
 type UltraFeedComment = (
-  { __typename?: 'Comment', post: UltraFeedComment_Comment_post_Post | null }
-  & CommentsList
+  { __typename?: 'Comment', contents: UltraFeedComment_Comment_contents_Revision | null, post: UltraFeedComment_Comment_post_Post | null }
+  & CommentsListBase
 );
 
 type ShortformComments_Comment_post_Post = (
@@ -25702,13 +25738,18 @@ type PostsTopItemInfo = (
 type PostsBase_Post_group_Localgroup = { __typename?: 'Localgroup', _id: string, name: string, organizerIds: Array<string> };
 
 type PostsBase = (
-  { __typename?: 'Post', url: string | null, postedAt: string, sticky: boolean, metaSticky: boolean, stickyPriority: number, status: number, frontpageDate: string | null, meta: boolean, deletedDraft: boolean, postCategory: PostCategory, tagRelevance: any | null, shareWithUsers: Array<string> | null, sharingSettings: any | null, linkSharingKey: string | null, contents_latest: string | null, commentCount: number, voteCount: number, baseScore: number, extendedScore: any | null, unlisted: boolean, score: number, lastVisitedAt: string | null, isFuture: boolean, isRead: boolean | null, lastCommentedAt: string, lastCommentPromotedAt: string | null, canonicalCollectionSlug: string | null, curatedDate: string | null, commentsLocked: boolean | null, commentsLockedToAccountsCreatedAfter: string | null, debate: boolean, question: boolean, hiddenRelatedQuestion: boolean, originalPostRelationSourceId: string | null, userId: string | null, location: string | null, googleLocation: any | null, onlineEvent: boolean, globalEvent: boolean, startTime: string | null, endTime: string | null, localStartTime: string | null, localEndTime: string | null, eventRegistrationLink: string | null, joinEventLink: string | null, facebookLink: string | null, meetupLink: string | null, website: string | null, contactInfo: string | null, isEvent: boolean, eventImageId: string | null, eventType: string | null, types: Array<string> | null, groupId: string | null, reviewedByUserId: string | null, suggestForCuratedUserIds: Array<string> | null, suggestForCuratedUsernames: string | null, reviewForCuratedUserId: string | null, authorIsUnreviewed: boolean, afDate: string | null, suggestForAlignmentUserIds: Array<string>, reviewForAlignmentUserId: string | null, afBaseScore: number | null, afExtendedScore: any | null, afCommentCount: number, afLastCommentedAt: string | null, afSticky: boolean, hideAuthor: boolean, moderationStyle: string | null, ignoreRateLimits: boolean | null, submitToFrontpage: boolean, shortform: boolean, onlyVisibleToLoggedIn: boolean, onlyVisibleToEstablishedAccounts: boolean, reviewCount: number, reviewVoteCount: number, positiveReviewVoteCount: number, manifoldReviewMarketId: string | null, annualReviewMarketProbability: number | null, annualReviewMarketIsResolved: boolean | null, annualReviewMarketYear: number | null, annualReviewMarketUrl: string | null, rsvpCounts: any, podcastEpisodeId: string | null, forceAllowType3Audio: boolean, nominationCount2019: number, reviewCount2019: number, votingSystem: string | null, disableRecommendation: boolean, group: PostsBase_Post_group_Localgroup | null }
+  { __typename?: 'Post', url: string | null, postedAt: string, sticky: boolean, metaSticky: boolean, stickyPriority: number, status: number, frontpageDate: string | null, meta: boolean, deletedDraft: boolean, postCategory: PostCategory, tagRelevance: any | null, shareWithUsers: Array<string> | null, sharingSettings: any | null, linkSharingKey: string | null, contents_latest: string | null, commentCount: number, voteCount: number, baseScore: number, unlisted: boolean, score: number, lastVisitedAt: string | null, isFuture: boolean, isRead: boolean | null, lastCommentedAt: string, lastCommentPromotedAt: string | null, canonicalCollectionSlug: string | null, curatedDate: string | null, commentsLocked: boolean | null, commentsLockedToAccountsCreatedAfter: string | null, debate: boolean, question: boolean, hiddenRelatedQuestion: boolean, originalPostRelationSourceId: string | null, userId: string | null, location: string | null, googleLocation: any | null, onlineEvent: boolean, globalEvent: boolean, startTime: string | null, endTime: string | null, localStartTime: string | null, localEndTime: string | null, eventRegistrationLink: string | null, joinEventLink: string | null, facebookLink: string | null, meetupLink: string | null, website: string | null, contactInfo: string | null, isEvent: boolean, eventImageId: string | null, eventType: string | null, types: Array<string> | null, groupId: string | null, reviewedByUserId: string | null, suggestForCuratedUserIds: Array<string> | null, suggestForCuratedUsernames: string | null, reviewForCuratedUserId: string | null, authorIsUnreviewed: boolean, afDate: string | null, suggestForAlignmentUserIds: Array<string>, reviewForAlignmentUserId: string | null, afBaseScore: number | null, afCommentCount: number, afLastCommentedAt: string | null, afSticky: boolean, hideAuthor: boolean, moderationStyle: string | null, ignoreRateLimits: boolean | null, submitToFrontpage: boolean, shortform: boolean, onlyVisibleToLoggedIn: boolean, onlyVisibleToEstablishedAccounts: boolean, reviewCount: number, reviewVoteCount: number, positiveReviewVoteCount: number, manifoldReviewMarketId: string | null, annualReviewMarketProbability: number | null, annualReviewMarketIsResolved: boolean | null, annualReviewMarketYear: number | null, annualReviewMarketUrl: string | null, rsvpCounts: any, podcastEpisodeId: string | null, forceAllowType3Audio: boolean, nominationCount2019: number, reviewCount2019: number, votingSystem: string | null, disableRecommendation: boolean, group: PostsBase_Post_group_Localgroup | null }
   & PostsMinimumInfo
 );
 
 type PostsWithVotes = (
   { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
   & PostsBase
+);
+
+type PostWithReactions = (
+  { __typename?: 'Post', extendedScore: any | null, afExtendedScore: any | null }
+  & PostsWithVotes
 );
 
 type PostPodcastEpisode_Post_podcastEpisode_PodcastEpisode_podcast_Podcast = { __typename?: 'Podcast', _id: string, title: string, applePodcastLink: string | null, spotifyPodcastLink: string | null };
@@ -25730,6 +25771,12 @@ type PostsListWithVotes = (
   & PostPodcastEpisode
 );
 
+type UltraFeedPost = (
+  { __typename?: 'Post' }
+  & PostsListWithVotes
+  & PostWithReactions
+);
+
 type PostsListWithVotesAndSequence_Post_canonicalSequence_Sequence = (
   { __typename?: 'Sequence' }
   & SequencesPageFragment
@@ -25737,14 +25784,6 @@ type PostsListWithVotesAndSequence_Post_canonicalSequence_Sequence = (
 
 type PostsListWithVotesAndSequence = (
   { __typename?: 'Post', canonicalSequence: PostsListWithVotesAndSequence_Post_canonicalSequence_Sequence | null }
-  & PostsListWithVotes
-);
-
-type UltraFeedPostFragment_Post_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null, wordCount: number };
-
-type UltraFeedPostFragment = (
-  { __typename?: 'Post', autoFrontpage: string | null, votingSystem: string | null, contents: UltraFeedPostFragment_Post_contents_Revision | null }
-  & PostsDetails
   & PostsListWithVotes
 );
 
@@ -25807,7 +25846,7 @@ type PostsListBase = (
 
 type PostsList_Post_contentsExcerpt_RevisionExcerpt = (
   { __typename?: 'RevisionExcerpt' }
-  & RevisionExcerptDisplay
+  & RevisionExcerptHighlight
 );
 
 type PostsList_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
@@ -25899,7 +25938,7 @@ type PostsDetails_Post_targetPostRelations_PostRelation = { __typename?: 'PostRe
 type PostsDetails_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
 
 type PostsDetails = (
-  { __typename?: 'Post', canonicalSource: string | null, noIndex: boolean, viewCount: number | null, tagRelevance: any | null, commentSortOrder: string | null, sideCommentVisibility: string | null, collectionTitle: string | null, canonicalPrevPostSlug: string | null, canonicalNextPostSlug: string | null, canonicalSequenceId: string | null, canonicalBookId: string | null, bannedUserIds: Array<string> | null, moderationStyle: string | null, currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, feedLink: string | null, rsvps: Array<any> | null, activateRSVPs: boolean | null, tags: Array<PostsDetails_Post_tags_Tag>, socialPreviewData: PostsDetails_Post_socialPreviewData_SocialPreviewType, canonicalSequence: PostsDetails_Post_canonicalSequence_Sequence | null, canonicalBook: PostsDetails_Post_canonicalBook_Book | null, canonicalCollection: PostsDetails_Post_canonicalCollection_Collection | null, feed: PostsDetails_Post_feed_RSSFeed | null, sourcePostRelations: Array<PostsDetails_Post_sourcePostRelations_PostRelation>, targetPostRelations: Array<PostsDetails_Post_targetPostRelations_PostRelation>, fmCrosspost: PostsDetails_Post_fmCrosspost_CrosspostOutput | null }
+  { __typename?: 'Post', canonicalSource: string | null, noIndex: boolean, viewCount: number | null, tagRelevance: any | null, commentSortOrder: string | null, sideCommentVisibility: string | null, collectionTitle: string | null, canonicalPrevPostSlug: string | null, canonicalNextPostSlug: string | null, canonicalSequenceId: string | null, canonicalBookId: string | null, bannedUserIds: Array<string> | null, moderationStyle: string | null, extendedScore: any | null, afExtendedScore: any | null, currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, feedLink: string | null, rsvps: Array<any> | null, activateRSVPs: boolean | null, tags: Array<PostsDetails_Post_tags_Tag>, socialPreviewData: PostsDetails_Post_socialPreviewData_SocialPreviewType, canonicalSequence: PostsDetails_Post_canonicalSequence_Sequence | null, canonicalBook: PostsDetails_Post_canonicalBook_Book | null, canonicalCollection: PostsDetails_Post_canonicalCollection_Collection | null, feed: PostsDetails_Post_feed_RSSFeed | null, sourcePostRelations: Array<PostsDetails_Post_sourcePostRelations_PostRelation>, targetPostRelations: Array<PostsDetails_Post_targetPostRelations_PostRelation>, fmCrosspost: PostsDetails_Post_fmCrosspost_CrosspostOutput | null }
   & PostsListBase
 );
 
@@ -26145,8 +26184,9 @@ type SunshinePostsList_Post_tagRels_TagRel = (
 );
 
 type SunshinePostsList = (
-  { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, rejectedReason: string | null, autoFrontpage: string | null, fmCrosspost: SunshinePostsList_Post_fmCrosspost_CrosspostOutput | null, contents: SunshinePostsList_Post_contents_Revision | null, contentsExcerpt: SunshinePostsList_Post_contentsExcerpt_RevisionExcerpt | null, automatedContentEvaluations: SunshinePostsList_Post_automatedContentEvaluations_AutomatedContentEvaluation | null, moderationGuidelines: SunshinePostsList_Post_moderationGuidelines_Revision | null, user: SunshinePostsList_Post_user_User | null, frontpageClassification: SunshinePostsList_Post_frontpageClassification_FrontpageClassification | null, tagRels: Array<SunshinePostsList_Post_tagRels_TagRel> }
+  { __typename?: 'Post', isBookmarked: boolean, rejectedReason: string | null, autoFrontpage: string | null, fmCrosspost: SunshinePostsList_Post_fmCrosspost_CrosspostOutput | null, contents: SunshinePostsList_Post_contents_Revision | null, contentsExcerpt: SunshinePostsList_Post_contentsExcerpt_RevisionExcerpt | null, automatedContentEvaluations: SunshinePostsList_Post_automatedContentEvaluations_AutomatedContentEvaluation | null, moderationGuidelines: SunshinePostsList_Post_moderationGuidelines_Revision | null, user: SunshinePostsList_Post_user_User | null, frontpageClassification: SunshinePostsList_Post_frontpageClassification_FrontpageClassification | null, tagRels: Array<SunshinePostsList_Post_tagRels_TagRel> }
   & PostsListBase
+  & PostWithReactions
 );
 
 type WithVotePost = { __typename: 'Post', _id: string, currentUserVote: string | null, currentUserExtendedVote: any | null, baseScore: number, extendedScore: any | null, score: number, afBaseScore: number | null, afExtendedScore: any | null, voteCount: number };
@@ -26167,6 +26207,14 @@ type PostsBestOfList = (
   { __typename?: 'Post', firstVideoAttribsForPreview: any | null, podcastEpisode: PostsBestOfList_Post_podcastEpisode_PodcastEpisode | null, socialPreviewData: PostsBestOfList_Post_socialPreviewData_SocialPreviewType }
   & PostsListWithVotes
 );
+
+type SmallPostLink = { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null, af: boolean, baseScore: number, afBaseScore: number | null, voteCount: number };
+
+type SidebarEvent_Post_group_Localgroup = { __typename?: 'Localgroup', _id: string, name: string };
+
+type SidebarEvent_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, htmlExcerpt: string };
+
+type SidebarEvent = { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null, startTime: string | null, endTime: string | null, onlineEvent: boolean, location: string | null, cityName: string | null, group: SidebarEvent_Post_group_Localgroup | null, contentsExcerpt: SidebarEvent_Post_contentsExcerpt_RevisionExcerpt | null };
 
 type PostsRSSFeed_Post_contents_Revision = (
   { __typename?: 'Revision' }
@@ -26302,7 +26350,12 @@ type ReviewWinnerAnnouncement_ReviewWinner_post_Post = { __typename?: 'Post', _i
 
 type ReviewWinnerAnnouncement = { __typename?: 'ReviewWinner', _id: string, category: string, curatedOrder: number | null, reviewYear: number, reviewRanking: number, competitorCount: number | null, postId: string, post: ReviewWinnerAnnouncement_ReviewWinner_post_Post | null };
 
-type RevisionExcerptDisplay = { __typename?: 'RevisionExcerpt', _id: string, version: string, wordCount: number, htmlHighlight: string, plaintextDescription: string };
+type RevisionExcerptHighlight = { __typename?: 'RevisionExcerpt', _id: string, version: string, wordCount: number, htmlHighlight: string };
+
+type RevisionExcerptDisplay = (
+  { __typename?: 'RevisionExcerpt', plaintextDescription: string }
+  & RevisionExcerptHighlight
+);
 
 type RevisionDisplay = { __typename?: 'Revision', _id: string, version: string, html: string | null, wordCount: number, htmlHighlight: string, plaintextDescription: string };
 
@@ -26575,7 +26628,7 @@ type TagRelMinimumFragment = (
 
 type WithVoteTagRel = { __typename: 'TagRel', _id: string, score: number, baseScore: number, extendedScore: any | null, afBaseScore: number | null, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
 
-type TagBasicInfo = { __typename?: 'Tag', _id: string, userId: string | null, name: string, shortName: string | null, slug: string, core: boolean, postCount: number, adminOnly: boolean, canEditUserIds: Array<string> | null, suggestedAsFilter: boolean, needsReview: boolean, descriptionTruncationCount: number, createdAt: string, wikiOnly: boolean, deleted: boolean, isSubforum: boolean, noindex: boolean, isArbitalImport: boolean | null, isPlaceholderPage: boolean, baseScore: number, extendedScore: any | null, score: number, afBaseScore: number | null, afExtendedScore: any | null, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
+type TagBasicInfo = { __typename?: 'Tag', _id: string, userId: string | null, name: string, shortName: string | null, slug: string, core: boolean, postCount: number, adminOnly: boolean, canEditUserIds: Array<string> | null, suggestedAsFilter: boolean, needsReview: boolean, descriptionTruncationCount: number, createdAt: string, wikiOnly: boolean, deleted: boolean, isSubforum: boolean, noindex: boolean, isArbitalImport: boolean | null, isPlaceholderPage: boolean, baseScore: number, score: number, afBaseScore: number | null, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
 
 type TagDetailsFragment_Tag_subforumModerators_User = (
   { __typename?: 'User' }
@@ -26590,7 +26643,7 @@ type TagDetailsFragment_Tag_sequence_Sequence = (
 );
 
 type TagDetailsFragment = (
-  { __typename?: 'Tag', subtitle: string | null, oldSlugs: Array<string>, isRead: boolean | null, defaultOrder: number, reviewedByUserId: string | null, wikiGrade: number, subforumModeratorIds: Array<string>, bannerImageId: string | null, squareImageId: string | null, lesswrongWikiImportSlug: string | null, lesswrongWikiImportRevision: string | null, subforumModerators: Array<TagDetailsFragment_Tag_subforumModerators_User>, moderationGuidelines: TagDetailsFragment_Tag_moderationGuidelines_Revision | null, sequence: TagDetailsFragment_Tag_sequence_Sequence | null }
+  { __typename?: 'Tag', extendedScore: any | null, afExtendedScore: any | null, subtitle: string | null, oldSlugs: Array<string>, isRead: boolean | null, defaultOrder: number, reviewedByUserId: string | null, wikiGrade: number, subforumModeratorIds: Array<string>, bannerImageId: string | null, squareImageId: string | null, lesswrongWikiImportSlug: string | null, lesswrongWikiImportRevision: string | null, subforumModerators: Array<TagDetailsFragment_Tag_subforumModerators_User>, moderationGuidelines: TagDetailsFragment_Tag_moderationGuidelines_Revision | null, sequence: TagDetailsFragment_Tag_sequence_Sequence | null }
   & TagBasicInfo
 );
 
@@ -26895,7 +26948,7 @@ type TagPageWithArbitalContentAndLensRevisionFragment = (
 );
 
 type WithVoteTag = (
-  { __typename?: 'Tag' }
+  { __typename?: 'Tag', extendedScore: any | null, afExtendedScore: any | null }
   & TagBasicInfo
 );
 
@@ -26922,7 +26975,7 @@ type UserRateLimitDisplay_UserRateLimit_user_User = (
 
 type UserRateLimitDisplay = { __typename?: 'UserRateLimit', _id: string, userId: string, type: UserRateLimitType, actionsPerInterval: number, intervalUnit: UserRateLimitIntervalUnit, intervalLength: number, createdAt: string, endedAt: string | null, liftAtAverageKarma: number | null, liftAverageKarmaCount: number | null, user: UserRateLimitDisplay_UserRateLimit_user_User | null };
 
-type UsersMinimumInfo = { __typename?: 'User', _id: string, slug: string, createdAt: string, username: string | null, displayName: string, profileImageId: string | null, karma: number, afKarma: number, deleted: boolean, isAdmin: boolean, htmlBio: string, postCount: number, commentCount: number, sequenceCount: number, afPostCount: number, afCommentCount: number, tagRevisionCount: number, reviewedByUserId: string | null };
+type UsersMinimumInfo = { __typename?: 'User', _id: string, slug: string, createdAt: string, username: string | null, displayName: string, profileImageId: string | null, karma: number, afKarma: number, deleted: boolean, isAdmin: boolean, postCount: number, commentCount: number, sequenceCount: number, afPostCount: number, afCommentCount: number, tagRevisionCount: number, reviewedByUserId: string | null, htmlBioExcerpt: string };
 
 type UsersProfile_User_biography_Revision = (
   { __typename?: 'Revision' }
@@ -26935,7 +26988,7 @@ type UsersProfile_User_moderationGuidelines_Revision = (
 );
 
 type UsersProfile = (
-  { __typename?: 'User', coauthoredPostCount: number, fullName: string | null, previousDisplayName: string | null, oldSlugs: Array<string>, groups: Array<string> | null, organizerOfGroupIds: Array<string>, website: string | null, linkedinProfileURL: string | null, facebookProfileURL: string | null, blueskyProfileURL: string | null, twitterProfileURL: string | null, githubProfileURL: string | null, afSequenceCount: number, afSequenceDraftCount: number, sequenceDraftCount: number, moderationStyle: string | null, bannedUserIds: Array<string> | null, location: string | null, googleLocation: any | null, mapLocation: any | null, mapLocationSet: boolean | null, mapMarkerText: string | null, htmlMapMarkerText: string | null, mongoLocation: any | null, shortformFeedId: string | null, petrovPressedButtonDate: string | null, petrovOptOut: boolean, sortDraftsBy: string | null, email: string | null, emails: Array<any> | null, banned: string | null, deleteContent: boolean | null, noindex: boolean, paymentEmail: string | null, paymentInfo: string | null, postingDisabled: boolean | null, allCommentingDisabled: boolean | null, commentingOnOtherUsersDisabled: boolean | null, conversationsDisabled: boolean | null, pinnedPostIds: Array<string>, hideProfileTopPosts: boolean, voteReceivedCount: number | null, biography: UsersProfile_User_biography_Revision | null, moderationGuidelines: UsersProfile_User_moderationGuidelines_Revision | null }
+  { __typename?: 'User', htmlBio: string, coauthoredPostCount: number, fullName: string | null, previousDisplayName: string | null, oldSlugs: Array<string>, groups: Array<string> | null, organizerOfGroupIds: Array<string>, website: string | null, linkedinProfileURL: string | null, facebookProfileURL: string | null, blueskyProfileURL: string | null, twitterProfileURL: string | null, githubProfileURL: string | null, afSequenceCount: number, afSequenceDraftCount: number, sequenceDraftCount: number, moderationStyle: string | null, bannedUserIds: Array<string> | null, location: string | null, googleLocation: any | null, mapLocation: any | null, mapLocationSet: boolean | null, mapMarkerText: string | null, htmlMapMarkerText: string | null, mongoLocation: any | null, shortformFeedId: string | null, petrovPressedButtonDate: string | null, petrovOptOut: boolean, sortDraftsBy: string | null, email: string | null, emails: Array<any> | null, banned: string | null, deleteContent: boolean | null, noindex: boolean, paymentEmail: string | null, paymentInfo: string | null, postingDisabled: boolean | null, allCommentingDisabled: boolean | null, commentingOnOtherUsersDisabled: boolean | null, conversationsDisabled: boolean | null, pinnedPostIds: Array<string>, hideProfileTopPosts: boolean, voteReceivedCount: number | null, biography: UsersProfile_User_biography_Revision | null, moderationGuidelines: UsersProfile_User_moderationGuidelines_Revision | null }
   & UsersMinimumInfo
 );
 
@@ -27132,14 +27185,14 @@ type Lightcone2025FundraiserAirtableAmountsQuery = Lightcone2025FundraiserAirtab
 
 type FeedPostFragment_FeedPost_post_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & UltraFeedPost
 );
 
 type FeedPostFragment = { __typename?: 'FeedPost', _id: string, postMetaInfo: any | null, post: FeedPostFragment_FeedPost_post_Post };
 
 type FeedCommentThreadFragment_FeedCommentThread_post_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & UltraFeedPost
 );
 
 type FeedCommentThreadFragment_FeedCommentThread_comments_Comment = (
@@ -27156,7 +27209,7 @@ type FeedSpotlightFragment_FeedSpotlightItem_spotlight_Spotlight = (
 
 type FeedSpotlightFragment_FeedSpotlightItem_post_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & UltraFeedPost
 );
 
 type FeedSpotlightFragment_FeedSpotlightItem_spotlightMetaInfo_FeedSpotlightMetaInfo = { __typename?: 'FeedSpotlightMetaInfo', sources: Array<string>, servedEventId: string, rankingMetadata: any | null };

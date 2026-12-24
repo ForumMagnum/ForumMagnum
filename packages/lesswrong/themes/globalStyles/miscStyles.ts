@@ -126,12 +126,12 @@ export const miscStyles = (theme: ThemeType) => ({
      * Copyright (c) 2015-present Algolia, Inc.
      * https://github.com/algolia/instantsearch/blob/master/LICENSE
      */
-    ".ais-Breadcrumb-list,.ais-CurrentRefinements-list,.ais-HierarchicalMenu-list,.ais-Hits-list,.ais-InfiniteHits-list,.ais-InfiniteResults-list,.ais-Menu-list,.ais-NumericMenu-list,.ais-Pagination-list,.ais-RatingMenu-list,.ais-RefinementList-list,.ais-Results-list,.ais-ToggleRefinement-list": {
+    ".ais-Hits-list": {
       margin:0,
       padding:0,
       listStyle:"none",
     },
-    ".ais-ClearRefinements-button,.ais-CurrentRefinements-delete,.ais-CurrentRefinements-reset,.ais-HierarchicalMenu-showMore,.ais-InfiniteHits-loadMore,.ais-InfiniteResults-loadMore,.ais-Menu-showMore,.ais-RangeInput-submit,.ais-RefinementList-showMore,.ais-SearchBox-reset,.ais-SearchBox-submit": {
+    ".ais-SearchBox-reset,.ais-SearchBox-submit": {
       padding:0,
       overflow:"visible",
       font:"inherit",
@@ -141,99 +141,13 @@ export const miscStyles = (theme: ThemeType) => ({
       border:0,
       cursor:"pointer",
       "-webkit-user-select":"none",
-      "-moz-user-select":"none",
-      "-ms-user-select":"none",
       userSelect:"none",
     },
-    ".ais-ClearRefinements-button::-moz-focus-inner,.ais-CurrentRefinements-delete::-moz-focus-inner,.ais-CurrentRefinements-reset::-moz-focus-inner,.ais-HierarchicalMenu-showMore::-moz-focus-inner,.ais-InfiniteHits-loadMore::-moz-focus-inner,.ais-InfiniteResults-loadMore::-moz-focus-inner,.ais-Menu-showMore::-moz-focus-inner,.ais-RangeInput-submit::-moz-focus-inner,.ais-RefinementList-showMore::-moz-focus-inner,.ais-SearchBox-reset::-moz-focus-inner,.ais-SearchBox-submit::-moz-focus-inner": {
-      padding:0,
-      border:0,
-    },
-    ".ais-ClearRefinements-button[disabled],.ais-CurrentRefinements-delete[disabled],.ais-CurrentRefinements-reset[disabled],.ais-HierarchicalMenu-showMore[disabled],.ais-InfiniteHits-loadMore[disabled],.ais-InfiniteResults-loadMore[disabled],.ais-Menu-showMore[disabled],.ais-RangeInput-submit[disabled],.ais-RefinementList-showMore[disabled],.ais-SearchBox-reset[disabled],.ais-SearchBox-submit[disabled]": {
+    ".ais-SearchBox-reset[disabled],.ais-SearchBox-submit[disabled]": {
       cursor:"default"
-    },
-    ".ais-Breadcrumb-item,.ais-Breadcrumb-list,.ais-Pagination-list,.ais-PoweredBy,.ais-RangeInput-form,.ais-RatingMenu-link": {
-      display:"flex",
-      "-webkit-box-align":"center",
-      "-ms-flex-align":"center",
-      alignItems:"center",
-    },
-    ".ais-HierarchicalMenu-list .ais-HierarchicalMenu-list": {
-      marginLeft:"1em"
-    },
-    ".ais-PoweredBy-logo": {
-      display:"block",
-      width:70,
-      height:"auto"
-    },
-    ".ais-RatingMenu-starIcon": {
-      display:"block",
-      width:20,
-      height:20,
-    },
-    ".ais-SearchBox-input::-ms-clear,.ais-SearchBox-input::-ms-reveal": {
-      display:"none",
-      width:0,
-      height:0
     },
     ".ais-SearchBox-input::-webkit-search-cancel-button,.ais-SearchBox-input::-webkit-search-decoration,.ais-SearchBox-input::-webkit-search-results-button,.ais-SearchBox-input::-webkit-search-results-decoration": {
       display:"none"
-    },
-    ".ais-RangeSlider .rheostat": {
-      overflow:"visible",
-      marginTop:40,
-      marginBottom:40
-    },
-    ".ais-RangeSlider .rheostat-background": {
-      height: 6,
-      top: 0,
-      width: "100%",
-      position: "relative",
-      backgroundColor: theme.palette.panelBackground.default,
-      border: `1px solid ${theme.palette.grey.A200}`,
-    },
-    ".ais-RangeSlider .rheostat-handle": {
-      marginLeft:-12,
-      top:-7,
-    },
-    ".ais-RangeSlider .rheostat-progress": {
-      position: "absolute",
-      top:1,
-      height:4,
-      backgroundColor: theme.palette.grey.A400,
-    },
-    ".rheostat-handle": {
-      position: "relative",
-      zIndex:1,
-      width:20,
-      height:20,
-      backgroundColor: theme.palette.panelBackground.default,
-      border: `1px solid ${theme.palette.grey.A400}`,
-      borderRadius: "50%",
-      cursor: "grab",
-    },
-    ".rheostat-marker": {
-      marginLeft:-1,
-      position: "absolute",
-      width:1,
-      height:5,
-      backgroundColor: theme.palette.grey.A200,
-    },
-    ".rheostat-marker--large": {
-      height:9,
-    },
-    ".rheostat-value": {
-      paddingTop:15,
-    },
-    ".rheostat-tooltip,.rheostat-value": {
-      marginLeft: "50%",
-      position: "absolute",
-      textAlign: "center",
-      "-webkit-transform": "translateX(-50%)",
-      transform: "translateX(-50%)",
-    },
-    ".rheostat-tooltip": {
-      top:-22,
     },
 
     "@media print": {

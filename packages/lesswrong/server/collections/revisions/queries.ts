@@ -14,6 +14,7 @@ export const graphqlRevisionQueryTypeDefs = gql`
     editedAt: Date!
     wordCount: Float!
     htmlHighlight: String!
+    htmlExcerpt(maxLength: Int!): String!
     plaintextDescription: String!
   }
   
