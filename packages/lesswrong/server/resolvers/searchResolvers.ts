@@ -1,6 +1,6 @@
 import gql from "graphql-tag";
 import { parseSearchDate, parseSearchMode, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError } from "@/server/search/publicSearch";
-import { combinedSearchLimits } from "@/server/search/publicSearchLimits";
+import { mainResultLimits } from "@/server/search/publicSearchLimits";
 
 interface SearchArgs extends Omit<PublicSearchFilters, "mode" | "after" | "before"> {
   query: string;
@@ -39,10 +39,10 @@ export const searchGraphQLTypeDefs = gql`
 
   extend type Query {
     """
-    The mode can be hybrid, keyword or semantic. Hybrid finds posts and comments by
-    keyword and by meaning, except that an exact phrase in double quotes is only
-    found by keyword. Semantic finds posts and comments by meaning only. Tags,
-    users and sequences are always found by keyword.
+    The mode is hybrid, keyword or semantic. Hybrid finds posts and comments by
+    keyword and by meaning, or only by keyword for an exact phrase in double
+    quotes. Keyword uses only keywords, and semantic only meaning. Tags, users and
+    sequences are always found by keyword, so semantic can't search for them.
     Posts with negative karma are left out unless includeNegativeKarma is true.
     Several authorSlugs or tagSlugs match documents with any of them. Posts and
     comments match the tags of the post, and tags match themselves.
@@ -60,7 +60,7 @@ export const searchGraphQLTypeDefs = gql`
       after: String
       before: String
       includeNegativeKarma: Boolean! = false
-      limit: Int! = ${combinedSearchLimits.default}
+      limit: Int! = ${mainResultLimits.default}
       offset: Int! = 0
     ): SearchResults!
   }
@@ -68,8 +68,8 @@ export const searchGraphQLTypeDefs = gql`
 
 export const searchGraphQLQueries = {
   async search(_root: void, { query, mode, limit, offset, after, before, ...filters }: SearchArgs, context: ResolverContext) {
-    if (limit < 1 || limit > combinedSearchLimits.max) {
-      throw searchInputError(`limit must be between 1 and ${combinedSearchLimits.max}.`);
+    if (limit < 1 || limit > mainResultLimits.max) {
+      throw searchInputError(`limit must be between 1 and ${mainResultLimits.max}.`);
     }
     if (offset < 0) {
       throw searchInputError("offset can't be negative.");

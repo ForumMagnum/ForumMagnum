@@ -6,7 +6,7 @@ import type {
 } from "@elastic/elasticsearch/lib/api/types";
 import type { SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
-import ElasticQuery, { type NegativeKarmaPosts } from "./ElasticQuery";
+import ElasticQuery, { type IncludeNegativeKarma } from "./ElasticQuery";
 import { IndexConfig, collectionNameToConfig } from "./ElasticConfig";
 import { contentTokens } from "./parseQuery";
 import type { PersonConfidence, PersonSearch } from "./ElasticPersonSearch";
@@ -383,7 +383,7 @@ interface SearchQueryData {
   preTag?: string;
   postTag?: string;
   person?: PersonSearch;
-  negativeKarmaPosts?: NegativeKarmaPosts;
+  includeNegativeKarma?: IncludeNegativeKarma;
 }
 
 const highlightQuery = (field: string, search: string): Query => ({match: {[field]: {query: search}}});
@@ -401,11 +401,11 @@ interface CompiledCollection {
   excludes: string[];
 }
 
-function compileCollection(collectionName: SearchIndexCollectionName, {reading, filters, preTag, postTag, person, negativeKarmaPosts}: SearchQueryData, eventIntent: boolean): CompiledCollection {
+function compileCollection(collectionName: SearchIndexCollectionName, {reading, filters, preTag, postTag, person, includeNegativeKarma}: SearchQueryData, eventIntent: boolean): CompiledCollection {
   const {search} = reading;
   const tokens = reading.t === "Advanced" ? reading.tokens : [];
   const config = collectionNameToConfig(collectionName);
-  const elasticQuery = new ElasticQuery({index: searchIndexName(collectionName), search, filters: [], preTag, postTag, negativeKarmaPosts});
+  const elasticQuery = new ElasticQuery({index: searchIndexName(collectionName), search, filters: [], preTag, postTag, includeNegativeKarma});
   const advanced = reading.t === "Advanced" ? elasticQuery.compileAdvancedQuery(tokens, true) : undefined;
   const recall = advanced?.searchQuery ?? compileRecall(collectionName, config, search);
   const eligibility = [...elasticQuery.compileFilters(tokens) ?? [], ...filterClauses(collectionName, filters)];

@@ -1,4 +1,4 @@
-import { combinedSearchLimits, keywordSearchLimits } from "@/server/search/publicSearchLimits";
+import { mainResultLimits, otherResultLimits } from "@/server/search/publicSearchLimits";
 
 export const readingGuideMarkdown = (urlPrefix: string) => `---
 name: lesswrong
@@ -34,9 +34,9 @@ searches with different wording. To find a post you know of, search for words fr
 its title and its author's name. For an exact phrase, put it in double quotes, which
 turns off searching by meaning.
 
-- mode: hybrid, keyword or semantic. Default: hybrid, which searches by keyword and
-  by meaning. keyword doesn't search by meaning. semantic searches only by meaning,
-  finds only posts and comments, and ignores quotes
+- mode: hybrid, keyword or semantic. Default: hybrid, which works as described above.
+  keyword searches by keyword only. semantic searches by meaning only, so it finds
+  only posts and comments, and quotes have no effect
 - type: posts, comments, tags, users or sequences. Default: all of them
 - author: a user's slug
 - tag: a wikitag's slug
@@ -44,8 +44,8 @@ turns off searching by meaning.
   but not the before date
 - includeNegativeKarma: true to include posts with negative karma, which are left
   out by default
-- limit: results of each type. Default ${combinedSearchLimits.default} for posts and comments (maximum ${combinedSearchLimits.max}), and
-  ${keywordSearchLimits.default} for the others (maximum ${keywordSearchLimits.max})
+- limit: results of each type. Default ${mainResultLimits.default} for posts and comments (maximum ${mainResultLimits.max}), and
+  ${otherResultLimits.default} for the others (maximum ${otherResultLimits.max})
 - page: starts at 0
 
 For giving several values at once, and what each filter applies to, see

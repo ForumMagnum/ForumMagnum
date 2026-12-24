@@ -4,7 +4,7 @@ import type { SearchResult, SearchResultHit } from "./SearchResult";
 import { algoliaIndexPrefix } from '@/lib/instanceSettings';
 import { indexNameToConfig, indexToCollectionName } from "./ElasticConfig";
 import {
-  NegativeKarmaPosts,
+  IncludeNegativeKarma,
   QueryFilter,
   QueryFilterOperator,
   getSearchOriginDate,
@@ -29,7 +29,7 @@ type SanitizedIndexName = {
 
 interface UnifiedQueryOptions {
   offset?: number;
-  negativeKarmaPosts?: NegativeKarmaPosts;
+  includeNegativeKarma?: IncludeNegativeKarma;
 }
 
 type NamedHighlight = {
@@ -122,7 +122,7 @@ class ElasticService {
       limit: hitsPerPage,
       preTag: highlightPreTag,
       postTag: highlightPostTag,
-      negativeKarmaPosts: options.negativeKarmaPosts,
+      includeNegativeKarma: options.includeNegativeKarma,
     });
     const result = isEmptyUnifiedQuery(params)
       ? await this.searchWithCachedRanking(collectionNames, filters, request)

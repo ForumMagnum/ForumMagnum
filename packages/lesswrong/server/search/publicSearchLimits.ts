@@ -3,5 +3,6 @@ export interface SearchResultLimits {
   max: number;
 }
 
-export const combinedSearchLimits: SearchResultLimits = { default: 20, max: 100 };
-export const keywordSearchLimits: SearchResultLimits = { default: 5, max: 20 };
+/** For posts and comments, and for the GraphQL query, which returns every type in one list */
+export const mainResultLimits: SearchResultLimits = { default: 20, max: 100 };
+export const otherResultLimits: SearchResultLimits = { default: 5, max: 20 };

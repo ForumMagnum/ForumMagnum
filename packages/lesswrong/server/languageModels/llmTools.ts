@@ -60,7 +60,7 @@ async function searchLessWrong({ query, type }: z.infer<typeof searchLessWrongIn
   const sections = await Promise.all((type ? [type] : searchResultTypes).map(async (resultType) => ({
     type: resultType,
     ...await runPublicSearch(
-      { mode: "keyword", types: [resultType], params: {}, negativeKarmaPosts: "ifTitleMatches" },
+      { mode: "keyword", types: [resultType], params: {}, includeNegativeKarma: "ifTitleMatches" },
       { query: searchQuery, limit: KEYWORD_SEARCH_RESULT_LIMIT, offset: 0 },
       publicContext,
     ),

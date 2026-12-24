@@ -1,7 +1,9 @@
 import { queryRequestSchema } from "@/lib/search/NativeSearchClient";
 import { isSearchPageParameter } from "@/lib/search/searchFilters";
-import { parseSearchDate, parseSearchMode, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType, searchResultTypes, semanticSearchUnavailableCode } from "@/server/search/publicSearch";
-import { combinedSearchLimits, keywordSearchLimits, type SearchResultLimits } from "@/server/search/publicSearchLimits";
+import { filterNonnull } from "@/lib/utils/typeGuardUtils";
+import { parseSearchDate, parseSearchMode, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType, searchResultTypes } from "@/server/search/publicSearch";
+import { mainResultLimits, otherResultLimits, type SearchResultLimits } from "@/server/search/publicSearchLimits";
+import { semanticSearchUnavailableCode } from "@/server/search/publicSearchRanking";
 import { runSearchRequest } from "@/server/search/searchRequest";
 import { createMarkdownResponse, parsePageParam } from "@/server/markdownApi/apiUtil";
 import { formatSearchResults, trimAndCollapseWhitespace } from "@/server/markdownApi/searchResultsMarkdown";
@@ -9,16 +11,17 @@ import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { GraphQLError } from "graphql";
 import sumBy from "lodash/sumBy";
+import uniq from "lodash/uniq";
 import type { NextRequest } from "next/server";
 
 const searchParameters = ["search", "query", "type", "author", "tag", "after", "before", "includeNegativeKarma", "mode", "limit", "page"];
 
 const resultLimits: Record<SearchResultType, SearchResultLimits> = {
-  posts: combinedSearchLimits,
-  comments: combinedSearchLimits,
-  tags: keywordSearchLimits,
-  users: keywordSearchLimits,
-  sequences: keywordSearchLimits,
+  posts: mainResultLimits,
+  comments: mainResultLimits,
+  tags: otherResultLimits,
+  users: otherResultLimits,
+  sequences: otherResultLimits,
 };
 
 function parseLimit(value: string | null, limits: SearchResultLimits): number {
@@ -52,7 +55,7 @@ function parseTypes(params: URLSearchParams): SearchResultType[] {
 
 function parseFilters(params: URLSearchParams): PublicSearchFilters {
   return {
-    mode: parseSearchMode(params.get("mode")),
+    mode: parseSearchMode(params.get("mode") || "hybrid"),
     types: parseTypes(params),
     authorSlugs: parseList(params, "author"),
     tagSlugs: parseList(params, "tag"),
@@ -100,7 +103,7 @@ async function runMarkdownSearchQuery(
     `- Mode: ${filters.mode}`,
     ...(activeFilters.length ? [`- Filters: \`${activeFilters.join("&")}\``] : []),
     ...(ignoredParameters.length ? [`- Ignored parameters: ${ignoredParameters.join(", ")}. These only work on the HTML search page; to filter here, use type, author, tag, after and before.`] : []),
-    ...(sections.some(({ semanticSearchFailed }) => semanticSearchFailed) ? ["- Search by meaning isn't working right now, so these are keyword results only."] : []),
+    ...uniq(filterNonnull(sections.map(({ notice }) => notice))).map(notice => `- ${notice}`),
     ...(filters.mode === "semantic" ? [] : [`- Keyword matches across all types: ${sumBy(sections, ({ totalCount }) => totalCount ?? 0)}`]),
     `- Per-type page size: ${sections.map(({ type, limit }) => `${type} ${limit}`).join(", ")}`,
   ];
@@ -145,7 +148,7 @@ Examples:
 - \`tag\` (optional): wikitag slug, from the wikitag URL \`/w/{slug}\`
 - \`after\`, \`before\` (optional): dates as \`YYYY-MM-DD\` or a full ISO 8601 time, in UTC. \`after\` includes the date given, \`before\` does not.
 - \`includeNegativeKarma\` (optional): \`true\` to include posts with negative karma, which are left out by default
-- \`limit\` (optional): results per type. Default ${combinedSearchLimits.default} for posts and comments (max ${combinedSearchLimits.max}), and ${keywordSearchLimits.default} for other types (max ${keywordSearchLimits.max})
+- \`limit\` (optional): results per type. Default ${mainResultLimits.default} for posts and comments (max ${mainResultLimits.max}), and ${otherResultLimits.default} for other types (max ${otherResultLimits.max})
 - \`page\` (optional): zero-based page (default 0)
 
 \`type\`, \`author\` and \`tag\` take several values, repeated or separated by commas. Results match any of the authors and any of the tags. An unknown parameter, author or tag is an error (status 400).
