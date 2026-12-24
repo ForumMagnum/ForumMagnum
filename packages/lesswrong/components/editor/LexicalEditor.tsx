@@ -250,7 +250,7 @@ const lexicalStyles = defineStyles('LexicalPostEditor', (theme: ThemeType) => ({
   },
 }));
 
-interface LexicalEditorProps {
+export interface LexicalEditorProps {
   data?: string;
   placeholder?: string;
   onChange?: (html: string) => void;

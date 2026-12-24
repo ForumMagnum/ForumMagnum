@@ -15,6 +15,7 @@ import WarningBanner from "../common/WarningBanner";
 import { Typography } from "../common/Typography";
 import { MenuItem } from "../common/Menus";
 import Loading from "../vulcan-core/Loading";
+import LexicalCommentEditor from './LexicalCommentEditor';
 import dynamic from 'next/dynamic';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -595,9 +596,10 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
   renderLexicalEditor = (contents: EditorContents) => {
     const { _classes: classes, placeholder, commentEditor, documentId, collectionName } = this.props;
     const value = (typeof contents?.value === 'string') ? contents.value : "";
+    const PostOrCommentEditor = collectionName === "Comments" ? LexicalCommentEditor : LexicalEditor;
 
     return <div className={this.getHeightClass()}>
-      <LexicalEditor
+      <PostOrCommentEditor
         data={value}
         placeholder={placeholder}
         onChange={(newValue: string) => {
