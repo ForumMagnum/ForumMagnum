@@ -1072,6 +1072,8 @@ extend type Query {
   by keyword and by meaning, or only by keyword for an exact phrase in double
   quotes. Keyword uses only keywords, and semantic only meaning. Users and
   sequences are always found by keyword, so semantic can't search for them.
+  Discussions with fewer than 10 comments show at most 2 comments each, except
+  in searches by keyword only or with authorSlugs.
   Posts with negative karma are left out unless includeNegativeKarma is true.
   Several authorSlugs or tagSlugs match documents with any of them. Posts and
   comments match the tags of the post, and tags match themselves.

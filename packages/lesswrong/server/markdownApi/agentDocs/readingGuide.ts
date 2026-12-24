@@ -1,4 +1,4 @@
-import { mainResultLimits, otherResultLimits } from "@/server/search/publicSearchLimits";
+import { longDiscussionSize, mainResultLimits, maxCommentsPerShortDiscussion, otherResultLimits } from "@/server/search/publicSearchLimits";
 
 export const readingGuideMarkdown = (urlPrefix: string) => `---
 name: lesswrong
@@ -32,6 +32,10 @@ Describe what you're looking for in a few words or a sentence, and try several
 searches with different wording. To find a post you know of, search for words from
 its title and its author's name. For an exact phrase, put it in double quotes, which
 turns off searching by meaning.
+
+Short discussions, with fewer than ${longDiscussionSize} comments, show at most ${maxCommentsPerShortDiscussion} comments each, so
+open one to see the rest. This doesn't apply to searches by keyword only, or when you
+give an author.
 
 - mode: hybrid, keyword or semantic. Default: hybrid, which works as described above.
   keyword searches by keyword only. semantic searches by meaning only, so it can't

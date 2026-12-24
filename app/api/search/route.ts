@@ -2,7 +2,7 @@ import { queryRequestSchema } from "@/lib/search/NativeSearchClient";
 import { isSearchPageParameter } from "@/lib/search/searchFilters";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { parseSearchDate, parseSearchMode, PublicSearchFilters, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType, searchResultTypes } from "@/server/search/publicSearch";
-import { mainResultLimits, otherResultLimits, type SearchResultLimits } from "@/server/search/publicSearchLimits";
+import { longDiscussionSize, mainResultLimits, maxCommentsPerShortDiscussion, otherResultLimits, type SearchResultLimits } from "@/server/search/publicSearchLimits";
 import { semanticSearchUnavailableCode } from "@/server/search/publicSearchRanking";
 import { runSearchRequest } from "@/server/search/searchRequest";
 import { createMarkdownResponse, parsePageParam } from "@/server/markdownApi/apiUtil";
@@ -126,6 +126,8 @@ There are three modes:
 Users and sequences are always found by keyword, so semantic mode can't search for them.
 
 Describe what you're looking for in a few words or a sentence, and search again with different wording if needed. For an exact phrase, use hybrid or keyword mode and put it in double quotes.
+
+Short discussions, with fewer than ${longDiscussionSize} comments, show at most ${maxCommentsPerShortDiscussion} comments each, so open one to see the rest. This doesn't apply to searches by keyword only, or when you give an author.
 
 ## Usage
 
