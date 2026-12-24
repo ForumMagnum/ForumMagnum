@@ -9,6 +9,10 @@ import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
 
 const styles = defineStyles("ReviewsPage", (theme: ThemeType) => ({
+  root: {
+    width: "100%",
+    boxSizing: "border-box",
+  },
   yearLinks: {
     display: 'flex',
     flexWrap: 'wrap',
@@ -41,7 +45,7 @@ export const ReviewsPage = ({reviewYear}: {reviewYear?: ReviewYear}) => {
 
   const defaultSort = reviewYear === REVIEW_YEAR ? 'new' : 'top'
 
-  return <SingleColumnSection>
+  return <SingleColumnSection className={classes.root}>
     <div className={classes.yearLinks}>
       {[...reviewYears].map(year => <Link className={classNames(classes.yearLink, {[classes.selected]: year === reviewYear})} to={`/reviews/${year}`} key={year}>
         {year}
