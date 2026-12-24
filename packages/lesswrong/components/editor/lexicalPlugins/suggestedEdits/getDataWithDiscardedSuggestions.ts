@@ -3,6 +3,7 @@ import type { LexicalEditor } from 'lexical';
 import { $generateHtmlFromNodes } from '@lexical/html';
 import allLexicalNodes from '@/components/lexical/nodes/allLexicalNodes';
 import PlaygroundEditorTheme from '@/components/lexical/themes/PlaygroundEditorTheme';
+import { buildEditorExportMap } from '../../lexicalDomExport';
 import { ProtonNode, $isSuggestionNode } from './ProtonNode';
 import { $rejectAllSuggestions } from './rejectAllSuggestions';
 
@@ -33,6 +34,9 @@ export function getDataWithDiscardedSuggestions(editor: LexicalEditor): string |
     namespace: 'SuggestionRejection',
     nodes: allLexicalNodes,
     theme: PlaygroundEditorTheme,
+    html: {
+      export: buildEditorExportMap(),
+    },
     onError: (error) => {
       // eslint-disable-next-line no-console
       console.error('[getDataWithDiscardedSuggestions]', error);

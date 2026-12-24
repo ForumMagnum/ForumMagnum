@@ -7,7 +7,6 @@ export const PostsMinimumInfo = gql(`
     title
     draft
     shortform
-    hideCommentKarma
     af
     userId
     coauthorUserIds

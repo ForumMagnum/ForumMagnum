@@ -268,7 +268,6 @@ interface UltraFeedItemFooterCoreSharedProps {
   commentsUrl?: string;
   showVoteButtons: boolean;
   voteProps: VotingProps<VoteableTypeClient> & { collectionName: UltraFeedEventCollectionName };
-  hideKarma?: boolean;
   bookmarkProps?: BookmarkProps;
   className?: string;
   replyConfig: ReplyConfig;
@@ -298,7 +297,6 @@ const UltraFeedItemFooterCore = ({
   commentsUrl,
   showVoteButtons,
   voteProps,
-  hideKarma,
   bookmarkProps,
   collectionName,
   metaInfo,
@@ -421,7 +419,6 @@ const UltraFeedItemFooterCore = ({
             <div className={classes.overallVoteButtons}>
               <OverallVoteAxis
                 document={voteProps.document}
-                hideKarma={hideKarma}
                 voteProps={voteProps}
                 verticalArrows
                 largeArrows
@@ -433,7 +430,6 @@ const UltraFeedItemFooterCore = ({
             {collectionName === "Comments" && <div className={classes.agreementButtons}>
               <AgreementVoteAxis
                 document={voteProps.document}
-                hideKarma={hideKarma}
                 voteProps={voteProps}
                 agreementScoreClassName={classes.footerAgreementScoreOverride}
               />
@@ -509,7 +505,6 @@ const UltraFeedPostFooter = ({ post, metaInfo, className, replyConfig, hideReact
         commentsUrl={postCommentsUrl}
         showVoteButtons={showVoteButtons}
         voteProps={voteProps}
-        hideKarma={false}
         bookmarkProps={bookmarkProps}
         collectionName="Posts"
         metaInfo={metaInfo}
@@ -554,8 +549,7 @@ const UltraFeedCommentFooter = ({
   const parentPost = comment.post;
   const votingSystem = getVotingSystemByName(parentPost?.votingSystem || "default");
   const voteProps = useVote(comment, "Comments", votingSystem);
-  const hideKarma = !!parentPost?.hideCommentKarma;
-  const showVoteButtons = votingSystem.name === "namesAttachedReactions" && !hideKarma;
+  const showVoteButtons = votingSystem.name === "namesAttachedReactions";
   const commentCount = metaInfo.descendentCount;
   const bookmarkProps: BookmarkProps = {documentId: comment._id, highlighted: metaInfo.sources?.includes("bookmarks")};
   
@@ -576,7 +570,6 @@ const UltraFeedCommentFooter = ({
         commentsUrl={commentsUrl}
         showVoteButtons={showVoteButtons}
         voteProps={voteProps}
-        hideKarma={hideKarma}
         bookmarkProps={bookmarkProps}
         collectionName={"Comments"}
         metaInfo={metaInfo}

@@ -765,18 +765,10 @@ const schema = {
       },
     },
   },
+  /** @deprecated Unused; the column is kept until a follow-up migration drops it. */
   showHideKarmaOption: {
     database: {
       type: "BOOL",
-    },
-    graphql: {
-      outputType: "Boolean",
-      canRead: [userOwns, "admins"],
-      canUpdate: [userOwnsAndInGroup("trustLevel1"), "sunshineRegiment", "admins"],
-      canCreate: ["members", "sunshineRegiment", "admins"],
-      validation: {
-        optional: true,
-      },
     },
   },
   // We tested this on the EA Forum and it didn't encourage more PMs, but it led to some profile views.

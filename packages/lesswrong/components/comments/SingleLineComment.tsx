@@ -138,13 +138,12 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
   }
 }))
 
-const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, hideKarma, showDescendentCount }: {
+const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, showDescendentCount }: {
   treeOptions: CommentTreeOptions,
   comment: CommentsList,
   nestingLevel: number,
   /** Whether this is a reply to a comment that isn't being shown above it */
   isParentHidden: boolean,
-  hideKarma?: boolean,
   showDescendentCount?: boolean,
 }) => {
   const { forumType } = useForumType();
@@ -180,7 +179,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
         {isParentHidden && <span className={classes.parentComment}>
           <ShowParentComment />
         </span>}
-        {!hideKarma && !comment.draft && <span className={classes.leadingInfo}>
+        {!comment.draft && <span className={classes.leadingInfo}>
           {commentGetKarma(comment, forumType)}
         </span>}
         {comment.draft && <span className={classes.leadingInfo}>

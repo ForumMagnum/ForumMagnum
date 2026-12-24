@@ -3,6 +3,7 @@ import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/conte
 import { markdownClasses, markdownResponse, renderReactToMarkdown } from "@/server/markdownApi/markdownResponse";
 import { runQuery } from "@/server/vulcan-lib/query";
 import { NextRequest } from "next/server";
+import { createMarkdownResponse } from "@/server/markdownApi/apiUtil";
 import { MarkdownDate } from "@/server/markdownComponents/MarkdownDate";
 import { MarkdownNode } from "@/server/markdownComponents/MarkdownNode";
 import { MarkdownPostsList } from "@/server/markdownComponents/MarkdownPostsList";
@@ -72,10 +73,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       </div>,
       resolverContext.forumType
     );
-    return new Response(markdown, {
-      status: 404,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    });
+    return createMarkdownResponse(markdown, 404);
   }
 
   const sequence = data?.sequence?.result;
@@ -89,10 +87,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       </div>,
       resolverContext.forumType
     );
-    return new Response(markdown, {
-      status: 404,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    });
+    return createMarkdownResponse(markdown, 404);
   }
 
   return await markdownResponse(

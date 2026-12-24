@@ -14,7 +14,6 @@ import { waitForBackgroundTasks } from '@/server/utils/backgroundTask';
 // Work around an incompatibility between Jest and iconv-lite (which is used
 // by mathjax).
 require('iconv-lite').encodingExists('UTF-8')
-require('encoding/node_modules/iconv-lite').encodingExists('UTF-8')
 
 const preparePgTables = () => {
   for (let collection of getAllCollections()) {

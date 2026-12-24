@@ -21,13 +21,20 @@ Terms used below:
 
 ## Search
 
-    curl "${urlPrefix}/api/search?search=interpretability&type=comments"
+    curl "${urlPrefix}/api/search?search=corrigibility&type=comments&author=eliezer_yudkowsky&after=2022-01-01&before=2023-01-01"
 
 Keyword search, with the best matches first. Only \`search\` is required.
 
 - type: posts, comments, tags, users or sequences. Default: all of them
+- author: a user's slug
+- tag: a wikitag's slug
+- after, before: publication date as YYYY-MM-DD, in UTC. Includes the after date,
+  but not the before date
 - limit: results of each type. Default 5, maximum 20
 - page: starts at 0
+
+For giving several values at once, and what each filter applies to, see
+${urlPrefix}/api/search.
 
 ## GraphQL
 
@@ -64,13 +71,21 @@ List the posts with a wikitag:
         limit: 50
       ) { results { title postedAt baseScore pageUrl } } }
 
+Look up several posts by ID. For comments, use commentIds in the same way:
+
+    { posts(
+        selector: { default: { exactPostIds: ["uMQ3cqWDPHhjtiesc", "AqsjZwxHNqH64C2b6"] } }
+        limit: 100
+      ) { results { _id title contents { markdown } } } }
+
 - sortBy (comments) or sortedBy (posts): "new", "old" or "top" (highest karma).
-- after and before: optional dates, in UTC. The after date is included, and the
-  before date isn't.
+- after and before work as in search, and are optional.
 - limit: maximum 5,000. Always set one.
 - offset: number of results to skip, next to limit. Maximum 2,000. To get more
   results than this allows, query one date range at a time.
 - totalCount: number of matches, including those beyond the limit.
+- One request can hold several queries, if each has a name:
+  { a: comments(...) { ... } b: comments(...) { ... } }
 
 To see the other ways to list comments, and the filters each one takes:
 

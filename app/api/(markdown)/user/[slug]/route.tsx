@@ -7,6 +7,7 @@ import { MarkdownPostsList } from "@/server/markdownComponents/MarkdownPostsList
 import { MarkdownUserLink } from "@/server/markdownComponents/MarkdownUserLink";
 import { runQuery } from "@/server/vulcan-lib/query";
 import { NextRequest } from "next/server";
+import { createMarkdownResponse } from "@/server/markdownApi/apiUtil";
 import { getPostsListLimit } from "../../postsListUtils";
 
 const USER_PROFILE_QUERY = gql(`
@@ -110,10 +111,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
       </div>,
       resolverContext.forumType
     );
-    return new Response(markdown, {
-      status: 404,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    });
+    return createMarkdownResponse(markdown, 404);
   }
 
   const displayName = user.displayName || user.username || user.slug;

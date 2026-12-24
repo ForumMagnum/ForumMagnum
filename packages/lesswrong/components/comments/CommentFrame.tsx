@@ -1,6 +1,7 @@
 import React from 'react';
 import type { CommentTreeOptions } from './commentTree';
 import classNames from 'classnames';
+import { commentIsVisiblyFromModerator } from '@/lib/collections/comments/helpers';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 
@@ -165,7 +166,7 @@ const CommentFrame = ({
     condensed && classes.condensed,
     postPage && post?.shortform && (effectiveNestingLevel===1) && classes.shortformTop,
     hoverPreview && classes.hoverPreview,
-    comment.hideModeratorHat ? false : comment.moderatorHat && classes.moderatorHat,
+    commentIsVisiblyFromModerator(comment) && classes.moderatorHat,
     comment.promoted && classes.promoted,
   )
   

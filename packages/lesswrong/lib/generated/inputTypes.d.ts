@@ -59,6 +59,7 @@ interface Query {
   RecentDiscussionFeed: RecentDiscussionFeedQueryResults;
   TagHistoryFeed: TagHistoryFeedQueryResults;
   UserContentFeed: UserContentFeedQueryResults;
+  search: SearchResults;
   researchConversationTranscript: Array<ResearchConversationEvent>;
   researchConversationSidebarStatuses: Array<ResearchConversationSidebarStatus>;
   researchSandboxDirectory: ResearchSandboxDirListing;
@@ -1148,6 +1149,21 @@ interface UserContentFeedEntry {
   wikiEdit: Revision | null;
 }
 
+interface SearchResult {
+  type: SearchResultType;
+  snippet: string | null;
+  post: Post | null;
+  comment: Comment | null;
+  tag: Tag | null;
+  user: User | null;
+  sequence: Sequence | null;
+}
+
+interface SearchResults {
+  results: Array<SearchResult>;
+  totalCount: number;
+}
+
 interface FireResearchConversationInput {
   conversationId: string;
   projectId: string;
@@ -2096,7 +2112,6 @@ interface Comment {
   promotedByUserId: string | null;
   promotedByUser: User | null;
   promotedAt: Date | null;
-  hideKarma: boolean | null;
   wordCount: number | null;
   htmlBody: string | null;
   votingSystem: string;
@@ -2144,7 +2159,7 @@ interface Comment {
   currentUserExtendedVote: any;
   allVotes: Array<Vote> | null;
   voteCount: number;
-  baseScore: number | null;
+  baseScore: number;
   extendedScore: any;
   score: number;
   afBaseScore: number | null;
@@ -4337,7 +4352,6 @@ interface Post {
   disableSidenotes: boolean;
   moderationStyle: string | null;
   ignoreRateLimits: boolean | null;
-  hideCommentKarma: boolean;
   commentCount: number;
   topLevelCommentCount: number;
   recentComments: Array<Comment> | null;
@@ -7460,7 +7474,6 @@ interface User {
   sortDraftsBy: string | null;
   reactPaletteStyle: ReactPaletteStyle | null;
   noKibitz: boolean | null;
-  showHideKarmaOption: boolean | null;
   showPostAuthorCard: boolean | null;
   narrationVoiceId: string | null;
   narrationNamePronunciation: string | null;
@@ -7985,7 +7998,6 @@ interface CreateCommentDataInput {
   nominatedForReview?: string | null;
   reviewingForReview?: string | null;
   promotedByUserId?: string | null;
-  hideKarma?: boolean | null;
   legacy?: boolean | null;
   legacyId?: string | null;
   legacyPoll?: boolean | null;
@@ -8034,7 +8046,6 @@ interface UpdateCommentDataInput {
   reviewingForReview?: string | null;
   promoted?: boolean | null;
   promotedByUserId?: string | null;
-  hideKarma?: boolean | null;
   legacy?: boolean | null;
   legacyId?: string | null;
   legacyPoll?: boolean | null;
@@ -8562,7 +8573,6 @@ interface CreatePostDataInput {
   disableSidenotes?: boolean | null;
   moderationStyle?: string | null;
   ignoreRateLimits?: boolean | null;
-  hideCommentKarma?: boolean | null;
   collabEditorDialogue?: boolean | null;
   rejected?: boolean | null;
   rejectedReason?: string | null;
@@ -8677,7 +8687,6 @@ interface UpdatePostDataInput {
   disableSidenotes?: boolean | null;
   moderationStyle?: string | null;
   ignoreRateLimits?: boolean | null;
-  hideCommentKarma?: boolean | null;
   collabEditorDialogue?: boolean | null;
   rejected?: boolean | null;
   rejectedReason?: string | null;
@@ -9335,7 +9344,6 @@ interface CreateUserDataInput {
   legacy?: boolean | null;
   commentSorting?: string | null;
   noKibitz?: boolean | null;
-  showHideKarmaOption?: boolean | null;
   showPostAuthorCard?: boolean | null;
   hideIntercom?: boolean | null;
   hailboxOptIn?: boolean | null;
@@ -9500,7 +9508,6 @@ interface UpdateUserDataInput {
   sortDraftsBy?: string | null;
   reactPaletteStyle?: ReactPaletteStyle | null;
   noKibitz?: boolean | null;
-  showHideKarmaOption?: boolean | null;
   showPostAuthorCard?: boolean | null;
   narrationVoiceId?: string | null;
   narrationNamePronunciation?: string | null;
@@ -9800,6 +9807,8 @@ interface GraphQLTypeMap {
   TagHistoryFeedEntry: TagHistoryFeedEntry;
   UserContentFeedQueryResults: UserContentFeedQueryResults;
   UserContentFeedEntry: UserContentFeedEntry;
+  SearchResult: SearchResult;
+  SearchResults: SearchResults;
   FireResearchConversationInput: FireResearchConversationInput;
   ResearchConversationOutput: ResearchConversationOutput;
   DevPreviewUrlOutput: DevPreviewUrlOutput;

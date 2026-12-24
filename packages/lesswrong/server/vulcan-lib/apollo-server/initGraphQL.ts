@@ -36,6 +36,7 @@ import { ultraFeedGraphQLQueries, ultraFeedGraphQLTypeDefs } from '@/server/reso
 import { ultraFeedSubscriptionsQueries, ultraFeedSubscriptionsTypeDefs } from '@/server/resolvers/ultraFeedSubscriptionsResolver';
 import { tagHistoryFeedGraphQLQueries, tagHistoryFeedGraphQLTypeDefs } from '@/server/resolvers/tagHistoryFeed';
 import { userContentFeedGraphQLQueries, userContentFeedGraphQLTypeDefs } from '@/server/resolvers/userContentFeedResolver';
+import { searchGraphQLQueries, searchGraphQLTypeDefs } from '@/server/resolvers/searchResolvers';
 import { tagGraphQLTypeDefs, tagResolversGraphQLMutations, tagResolversGraphQLQueries } from '@/server/resolvers/tagResolvers';
 import { conversationGqlMutations, conversationGqlTypeDefs } from '@/server/resolvers/conversationResolvers'
 import { researchResolversTypeDefs, researchResolversMutations, researchResolversQueries } from '@/server/resolvers/researchResolvers'
@@ -294,6 +295,7 @@ export const getTypeDefs = () => gql`
   ${recentDiscussionFeedGraphQLTypeDefs}
   ${tagHistoryFeedGraphQLTypeDefs}
   ${userContentFeedGraphQLTypeDefs}
+  ${searchGraphQLTypeDefs}
   ${conversationGqlTypeDefs}
   ${researchResolversTypeDefs}
   ${tagGraphQLTypeDefs}
@@ -507,6 +509,7 @@ const getResolvers = () => ({
     ...recentDiscussionFeedGraphQLQueries,
     ...tagHistoryFeedGraphQLQueries,
     ...userContentFeedGraphQLQueries,
+    ...searchGraphQLQueries,
     ...siteGraphQLQueries,
     ...dialogueMessageGqlQueries,
     ...getLinkSharedPostGraphQLQueries,

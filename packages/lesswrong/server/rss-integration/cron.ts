@@ -2,7 +2,7 @@ import type { ForumTypeString } from "@/lib/instanceSettings";
 import RSSFeeds from '../../server/collections/rssfeeds/collection';
 import Users from '../../server/collections/users/collection';
 import { asyncForeachSequential } from '../../lib/utils/asyncUtils';
-import feedparser from 'feedparser-promised';
+import { fetchRssFeedItems } from './fetchRssFeedItems';
 import { userIsAdminOrMod } from '../../lib/vulcan-users/permissions';
 import { accessFilterSingle } from '../../lib/utils/schemaUtils';
 import { diffHtml } from '../resolvers/htmlDiff';
@@ -35,7 +35,7 @@ async function resyncFeed(feed: DbRSSFeed, forumType: ForumTypeString): Promise<
 
   // check the feed for new posts
   const url = feed.url;
-  const currentPosts = await feedparser.parse(url);
+  const currentPosts = await fetchRssFeedItems(url);
   
   let newPosts: Array<any> = currentPosts.filter(function (post: AnyBecauseTodo) {
     return !previousPosts.some((prevPost: AnyBecauseTodo) => {
@@ -130,13 +130,12 @@ export const cronGraphQLQueries = {
       await context.loaders.RSSFeeds.load(feedId),
       context
     );
-    if (!feed) {
+    if (!feed?.url) {
       throw new Error("Invalid RSS feed");
     }
     
     // Refresh the RSS feed
-    const feedUrl = feed.url
-    const feedPosts = await feedparser.parse(feedUrl);
+    const feedPosts = await fetchRssFeedItems(feed.url);
     
     // Find matching feed post
     let matchingPost = null;

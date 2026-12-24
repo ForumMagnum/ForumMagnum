@@ -2,7 +2,7 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { getResponseCounts, isDialogueParticipant, postGetNarrationRecording, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
-import { commentGetDefaultView } from '../../../lib/collections/comments/helpers'
+import { commentGetDefaultView, sortModeratorRepliesFirst } from '../../../lib/collections/comments/helpers'
 import { useCurrentUser } from '../../common/withUser';
 import withErrorBoundary from '../../common/withErrorBoundary'
 import { useRecordPostView } from '../../hooks/useRecordPostView';
@@ -544,7 +544,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   }, [view, rawComments, currentUser?._id]);
 
   const { commentCount: totalComments } = getResponseCounts({ post, answers, forumType })
-  const answersTree = useMemo(() => unflattenComments(answersAndReplies ?? []), [answersAndReplies]);
+  const answersTree = useMemo(() => unflattenComments(sortModeratorRepliesFirst(answersAndReplies ?? [])), [answersAndReplies]);
   const answerCount = post.question ? answersTree.length : undefined;
 
   // Hide the table of contents on questions that are foreign crossposts

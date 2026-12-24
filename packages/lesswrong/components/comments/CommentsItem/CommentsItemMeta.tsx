@@ -236,7 +236,6 @@ export const CommentsItemMeta = ({
       {!comment.debateResponse && !comment.rejected && !comment.draft && <SmallSideVote
         document={comment}
         collectionName="Comments"
-        hideKarma={post?.hideCommentKarma}
       />}
 
       {post && <CommentOutdatedWarning comment={comment} post={post}/>}

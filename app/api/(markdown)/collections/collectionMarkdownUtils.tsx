@@ -2,6 +2,7 @@ import { markdownClasses, markdownResponse, renderReactToMarkdown } from "@/serv
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { runQuery } from "@/server/vulcan-lib/query";
 import { NextRequest } from "next/server";
+import { createMarkdownResponse } from "@/server/markdownApi/apiUtil";
 import { MarkdownNode } from "@/server/markdownComponents/MarkdownNode";
 import { gql } from "@/lib/generated/gql-codegen";
 
@@ -83,10 +84,7 @@ export async function renderCollectionMarkdown(req: NextRequest, config: Markdow
       </div>,
       resolverContext.forumType
     );
-    return new Response(markdown, {
-      status: 404,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    });
+    return createMarkdownResponse(markdown, 404);
   }
   const collection = maybeCollection;
 

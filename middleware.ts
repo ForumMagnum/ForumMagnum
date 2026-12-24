@@ -141,6 +141,14 @@ type MarkdownNegotiationMode = "explicit" | "default";
  */
 const markdownDefaultPathnames = new Set(["/editPost"]);
 
+function isClaudeUser(request: NextRequest): boolean {
+  return !!request.headers.get("user-agent")?.includes("Claude-User");
+}
+
+function defaultsToMarkdown(request: NextRequest): boolean {
+  return markdownDefaultPathnames.has(request.nextUrl.pathname) || isClaudeUser(request);
+}
+
 interface ParsedAcceptRange {
   mediaType: string
   mediaSubtype: string
@@ -213,10 +221,7 @@ function getMarkdownNegotiationMode(request: NextRequest): MarkdownNegotiationMo
 
   const acceptHeader = request.headers.get("accept")?.toLowerCase() ?? "";
   if (!acceptHeader.trim()) {
-    if (markdownDefaultPathnames.has(request.nextUrl.pathname)) {
-      return "default";
-    }
-    return null;
+    return defaultsToMarkdown(request) ? "default" : null;
   }
 
   const parsedRanges = parseAcceptHeader(acceptHeader);
@@ -236,9 +241,9 @@ function getMarkdownNegotiationMode(request: NextRequest): MarkdownNegotiationMo
   if (listsMarkdownBeforeHtml(parsedRanges) && markdownPreference === htmlPreference) {
     return "default";
   }
-  // …unless this is a markdown-default route and the client hasn't shown an
-  // explicit preference for HTML (e.g. curl's default `*/*`).
-  if (markdownDefaultPathnames.has(request.nextUrl.pathname) && htmlPreference <= markdownPreference) {
+  // …unless this route or client defaults to markdown and the client hasn't
+  // shown an explicit preference for HTML (e.g. curl's default `*/*`).
+  if (defaultsToMarkdown(request) && htmlPreference <= markdownPreference) {
     return "default";
   }
   return null;
@@ -260,6 +265,9 @@ function getMarkdownRewriteResponse(request: NextRequest, addedClientId: string 
   rewrittenUrl.search = request.nextUrl.search;
   const response = NextResponse.rewrite(rewrittenUrl);
   addVaryHeader(response, "accept");
+  if (isClaudeUser(request)) {
+    addVaryHeader(response, "user-agent");
+  }
   if (addedClientId) {
     return addClientIdToResponseHeaders(response, addedClientId);
   }
