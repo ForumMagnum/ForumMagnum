@@ -82,7 +82,7 @@ function resolveDefaultSelection(projectId: string): QueryInputSelection {
   return { baseEnvironmentId: null, runtime: DEFAULT_BLANK_RUNTIME };
 }
 
-export function QueryInputHeaderComponent({
+export default function QueryInputHeaderComponent({
   containerNodeKey,
   selection,
 }: QueryInputHeaderComponentProps) {

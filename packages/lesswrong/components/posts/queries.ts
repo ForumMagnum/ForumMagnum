@@ -32,3 +32,34 @@ export const postCommentsThreadQuery = gql(`
   }
 `);
 
+export const PostsWithNavigationQuery = gql(`
+  query PostsPageWrapper($documentId: String, $sequenceId: String) {
+    post(input: { selector: { documentId: $documentId } }, allowNull: true) {
+      result {
+        ...PostsWithNavigation
+      }
+    }
+  }
+`);
+
+export const PostPingbacksQuery = gql(`
+  query multiPostPingbacksListQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
+    posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
+      results {
+        ...PostsList
+      }
+      totalCount
+    }
+  }
+`);
+
+export const ReviewPillCommentsQuery = gql(`
+  query multiCommentReviewPillContainerQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
+    comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
+      results {
+        ...CommentWithRepliesFragment
+      }
+      totalCount
+    }
+  }
+`);

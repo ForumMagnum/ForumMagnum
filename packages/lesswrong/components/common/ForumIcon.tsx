@@ -9,11 +9,6 @@ import PlayIcon from "@heroicons/react/24/solid/PlayIcon";
 import PauseIcon from "@heroicons/react/24/solid/PauseIcon";
 import StopIcon from "@heroicons/react/24/solid/StopIcon";
 import SlidersIcon from "@heroicons/react/24/outline/AdjustmentsHorizontalIcon";
-import UserOutlineIcon from "@heroicons/react/24/outline/UserIcon";
-import UserCircleIcon from "@heroicons/react/24/outline/UserCircleIcon";
-import UsersOutlineIcon from "@heroicons/react/24/outline/UsersIcon";
-import GiftIcon from "@heroicons/react/24/solid/GiftIcon";
-import BellAlertIcon from "@heroicons/react/24/solid/BellAlertIcon";
 import PlusIcon from "@heroicons/react/20/solid/PlusIcon";
 import PlusSmallIcon from "@heroicons/react/20/solid/PlusSmallIcon";
 import MinusSmallIcon from "@heroicons/react/20/solid/MinusSmallIcon";
@@ -28,42 +23,28 @@ import CloseIcon from "@heroicons/react/24/solid/XMarkIcon";
 import ClockIcon from "@heroicons/react/24/outline/ClockIcon";
 import NoSymbolIcon from "@heroicons/react/24/solid/NoSymbolIcon";
 import CalendarIcon from "@heroicons/react/24/solid/CalendarIcon";
-import CalendarDaysIcon from "@heroicons/react/24/solid/CalendarDaysIcon";
 import BriefcaseIcon from "@heroicons/react/24/solid/BriefcaseIcon";
 import AcademicCapIcon from "@heroicons/react/24/solid/AcademicCapIcon";
-import MapIcon from "@heroicons/react/24/outline/MapIcon";
-import CommentFilledIcon from "@heroicons/react/24/solid/ChatBubbleLeftIcon";
 import ChatBubbleLeftRightIcon from "@heroicons/react/24/outline/ChatBubbleLeftRightIcon";
 import ListBulletIcon from "@heroicons/react/24/outline/ListBulletIcon";
-import TagFilledIcon from "@heroicons/react/24/solid/TagIcon";
 import EyeSlashIcon from "@heroicons/react/24/solid/EyeSlashIcon";
 import PencilIcon from "@heroicons/react/24/solid/PencilIcon";
 import PencilSquareIcon from "@heroicons/react/24/outline/PencilSquareIcon";
 import EnvelopeIcon from "@heroicons/react/24/outline/EnvelopeIcon";
 import PhotoIcon from "@heroicons/react/24/outline/PhotoIcon";
 import DocumentTextIcon from "@heroicons/react/24/outline/DocumentTextIcon";
-import DocumentIcon from "@heroicons/react/24/solid/DocumentIcon";
-import ChartBarIcon from "@heroicons/react/24/solid/ChartBarIcon";
-import ClipboardDocumentListIcon from "@heroicons/react/24/outline/ClipboardDocumentListIcon";
 import ClipboardDocumentIcon from "@heroicons/react/24/outline/ClipboardDocumentIcon";
 import QuestionMarkCircleIcon from "@heroicons/react/24/outline/QuestionMarkCircleIcon";
-import QuestionMarkCircleFilledIcon from "@heroicons/react/24/solid/QuestionMarkCircleIcon";
 import ArrowLongDown from "@heroicons/react/20/solid/ArrowLongDownIcon";
 import ArrowLongUp from "@heroicons/react/20/solid/ArrowLongUpIcon";
 import BookOpenIcon from "@heroicons/react/24/outline/BookOpenIcon";
-import ComputerDesktopIcon from "@heroicons/react/24/outline/ComputerDesktopIcon";
 import ArrowRightIcon from "@heroicons/react/24/solid/ArrowRightIcon";
 import ArrowRightOutlineIcon from "@heroicons/react/24/outline/PaperAirplaneIcon";
 import { PublishSettingsIcon } from "../icons/publishSettingsIcon";
 import ArrowLeftIcon from "@heroicons/react/24/solid/ArrowLeftIcon";
-import ArrowCircleIcon from "@heroicons/react/20/solid/ArrowPathRoundedSquareIcon";
 import BarsArrowDown from "@heroicons/react/24/outline/BarsArrowDownIcon";
-import Bars3 from "@heroicons/react/24/outline/Bars3Icon";
-import ViewColumnsIcon from "@heroicons/react/24/outline/ViewColumnsIcon";
 import InformationCircleIcon from '@heroicons/react/24/solid/InformationCircleIcon';
 import ArrowDownOnSquareIcon from '@heroicons/react/24/outline/ArrowDownOnSquareIcon';
-import ChevronUpDownIcon from "@heroicons/react/24/outline/ChevronUpDownIcon";
-import ArrowsUpDownIcon from "@heroicons/react/20/solid/ArrowsUpDownIcon";
 import MuiBookmarkIcon from "@/lib/vendor/@material-ui/icons/src/Bookmark";
 import MuiBookmarkBorderIcon from "@/lib/vendor/@material-ui/icons/src/BookmarkBorder";
 import MuiBookmarksIcon from "@/lib/vendor/@material-ui/icons/src/Bookmarks";
@@ -93,7 +74,6 @@ import MuiEllipsisVerticalIcon from "@/lib/vendor/@material-ui/icons/src/MoreVer
 import MuiShareIcon from "@/lib/vendor/@material-ui/icons/src/Share";
 import MuiSearchIcon from '@/lib/vendor/@material-ui/icons/src/Search';
 import MuiMenuIcon from "@/lib/vendor/@material-ui/icons/src/Menu";
-import MuiForumIcon from '@/lib/vendor/@material-ui/icons/src/Forum';
 import MuiVoteIcon from '@/lib/vendor/@material-ui/icons/src/HowToVote'
 import MuiNotInterestedIcon from '@/lib/vendor/@material-ui/icons/src/NotInterested';
 import MuiExpandMoreIcon from "@/lib/vendor/@material-ui/icons/src/ExpandMore";
@@ -105,9 +85,7 @@ import UndoIcon from '@/lib/vendor/@material-ui/icons/src/Undo';
 import ClearIcon from '@/lib/vendor/@material-ui/icons/src/Clear';
 import FullscreenIcon from '@/lib/vendor/@material-ui/icons/src/Fullscreen';
 import FullscreenExitIcon from '@/lib/vendor/@material-ui/icons/src/FullscreenExit';
-import MuiArrowDownRightIcon from '@/lib/vendor/@material-ui/icons/src/SubdirectoryArrowRight';
 import MuiDragIndicatorIcon from '@/lib/vendor/@material-ui/icons/src/DragIndicator';
-import MuiNoteAddOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/NoteAddOutlined';
 import ThumbsUpIcon from '@/lib/vendor/@material-ui/icons/src/ThumbUp';
 import ThumbUpOutlineIcon from '@/lib/vendor/@material-ui/icons/src/ThumbUpOutlined';
 import CopyIcon from "@heroicons/react/24/outline/DocumentDuplicateIcon";
@@ -134,13 +112,9 @@ import { ThickChevronRightIcon } from "../icons/thickChevronRightIcon";
 import { ThickChevronDownIcon } from "../icons/thickChevronDownIcon";
 import { CardIcon } from "../icons/cardIcon";
 import { ListIcon } from "../icons/listIcon";
-import { AddEmojiIcon } from "../icons/addEmoji";
 import { SoftUpArrowIcon } from "../icons/softUpArrowIcon";
-import { CloseMenuIcon } from "../icons/closeMenuIcon";
 import { BoldLinkIcon } from "../icons/boldLink";
 import { QIcon } from "../icons/qIcon";
-import { FilterAlt } from "../icons/filteralt";
-import { VotedIcon } from "../icons/votedIcon";
 import { LightbulbChatIcon } from "../icons/lightbulbChatIcon";
 import { AddReactionIcon } from "../icons/AddReactionIcon";
 import { LabBeakerIcon } from "../icons/LabBeakerIcon";
@@ -150,17 +124,13 @@ import { CommentOutlineIcon } from "../icons/CommentOutlineIcon";
 import { ListViewIcon } from "../icons/ListViewIcon";
 import { CardViewIcon } from "../icons/CardViewIcon";
 import { CheckSmallIcon } from "../icons/CheckSmallIcon";
-import { FilterBarsIcon } from "../icons/FilterBarsIcon";
-import { EAEnvelopeIcon } from "../icons/EAEnvelopeIcon";
 import { RobotIcon } from '../icons/RobotIcon';
 import { TickReactionIcon } from "../icons/reactions/TickReactionIcon";
 import { CrossReactionIcon } from "../icons/reactions/CrossReactionIcon";
 import { CrossReactionCapIcon } from "../icons/CrossReactionCapIcon";
-import { GivingHandIcon } from "../icons/GivingHandIcon";
 import { DictionaryIcon } from "../icons/Dictionary";
 import { QuestionMarkIcon } from "../icons/QuestionMarkIcon";
 import MuiArrowForwardIcon from "@/lib/vendor/@material-ui/icons/src/ArrowForward";
-import MuiVolumeUpIcon from "@/lib/vendor/@material-ui/icons/src/VolumeUp";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 
 /**
@@ -171,8 +141,6 @@ import { defineStyles, useStyles } from "../hooks/useStyles";
  */
 export type ForumIconName =
   "VolumeUp" |
-  "VolumeUpBookUI" |
-  "GivingHand" |
   "BookOpen" |
   "Bookmark" |
   "BookmarkBorder" |
@@ -182,16 +150,10 @@ export type ForumIconName =
   "KarmaOutline" |
   "Star" |
   "User" |
-  "UserOutline" |
-  "UserCircle" |
   "Users" |
-  "UsersOutline" |
   "GroupAdd" |
-  "Gift" |
   "Bell" |
-  "BellAlert" |
   "BellBorder" |
-  "AddEmoji" |
   "Link" |
   "BoldLink" |
   "Pin" |
@@ -201,17 +163,13 @@ export type ForumIconName =
   "Clock" |
   "No" |
   "Calendar" |
-  "CalendarDays" |
   "Work" |
   "School" |
   "MapPin" |
-  "Map" |
   "Pencil" |
   "PencilSquare" |
   "Comment" |
-  "CommentFilled" |
   "ChatBubbleLeftRight" |
-  "ChatBubbleLeftRightFilled" |
   "Shortform" |
   "Warning" |
   "Report" |
@@ -220,7 +178,6 @@ export type ForumIconName =
   "EyeSlash" |
   "EyeOutline" |
   "Tag" |
-  "TagFilled" |
   "Edit" |
   "Analytics" |
   "ChevronLeft" |
@@ -230,8 +187,6 @@ export type ForumIconName =
   "ThickChevronLeft" |
   "ThickChevronRight" |
   "ThickChevronDown" |
-  "ChevronUpDown" |
-  "ArrowsUpDown" |
   "NarrowArrowDown" |
   "NarrowArrowUp" |
   "Plus" |
@@ -247,40 +202,27 @@ export type ForumIconName =
   "Settings" |
   "Email" |
   "Envelope" |
-  "EAEnvelope" |
   "Puzzle" |
   "Image" |
   "Document" |
-  "DocumentFilled" |
   "SoftUpArrow" |
   "ArrowLeft" |
   "ArrowForward" |
   "ArrowRight" |
   "ArrowRightOutline" |
   "PublishSettings" |
-  "ArrowCircle" |
   "Autorenew" |
   "EllipsisVertical" |
   "Share" |
-  "ClipboardDocumentList" |
   "ClipboardDocument" |
   "QuestionMarkCircle" |
-  "QuestionMarkCircleFilled" |
   "QuestionMark" |
   "Search" |
-  "ComputerDesktop" |
   "Menu" |
-  "CloseMenu" |
   "Q" |
-  "BarChart" |
   "Insights" |
-  "Funnel" |
-  "FilterBars" |
-  "Voted" |
   "InfoCircle" |
   "BarsArrowDown" |
-  "Bars3" |
-  "ViewColumns" |
   "ListView" |
   "CardView" |
   "LightbulbChat" |
@@ -310,9 +252,7 @@ export type ForumIconName =
   "Copy" |
   "Book" |
   "Dictionary" |
-  "ArrowDownRight" |
   "DragIndicator" |
-  "NoteAdd" |
   "ThumbUp" |
   "ThumbUpOutline" |
   "Post" |
@@ -325,8 +265,6 @@ export type ForumIconName =
 
 const icons: Record<ForumIconName, IconComponent> = {
   VolumeUp: SpeakerWaveIcon,
-  VolumeUpBookUI: MuiVolumeUpIcon,
-  GivingHand: GivingHandIcon,
   BookOpen: BookOpenIcon,
   Bookmark: MuiBookmarkIcon,
   BookmarkBorder: MuiBookmarkBorderIcon,
@@ -336,16 +274,10 @@ const icons: Record<ForumIconName, IconComponent> = {
   KarmaOutline: MuiStarBorderIcon,
   Star: MuiStarIcon,
   User: MuiPersonIcon,
-  UserOutline: UserOutlineIcon,
-  UserCircle: UserCircleIcon,
   Users: MuiPeopleIcon,
-  UsersOutline: UsersOutlineIcon,
   GroupAdd: MuiGroupAddIcon,
-  Gift: GiftIcon,
   Bell: MuiNotificationsIcon,
-  BellAlert: BellAlertIcon,
   BellBorder: MuiBellBorderIcon,
-  AddEmoji: AddEmojiIcon,
   Link: MuiLinkIcon,
   BoldLink: BoldLinkIcon,
   Pin: StickyIcon,
@@ -355,23 +287,18 @@ const icons: Record<ForumIconName, IconComponent> = {
   Clock: ClockIcon,
   No: NoSymbolIcon,
   Calendar: CalendarIcon,
-  CalendarDays: CalendarDaysIcon,
   Work: BriefcaseIcon,
   School: AcademicCapIcon,
   MapPin: MuiLocationIcon,
-  Map: MapIcon,
   Pencil: PencilIcon,
   PencilSquare: PencilSquareIcon,
   Comment: CommentOutlineIcon,
-  CommentFilled: CommentFilledIcon,
   ChatBubbleLeftRight: ChatBubbleLeftRightIcon,
-  ChatBubbleLeftRightFilled: MuiForumIcon,
   Shortform: MuiNotesIcon,
   Warning: MuiWarningIcon,
   ListBullet: ListBulletIcon,
   Report: MuiReportIcon,
   Tag: MuiTagIcon,
-  TagFilled: TagFilledIcon,
   Eye: MuiVisibility,
   EyeSlash: EyeSlashIcon,
   EyeOutline: MuiVisibilityOff,
@@ -384,8 +311,6 @@ const icons: Record<ForumIconName, IconComponent> = {
   ThickChevronLeft: ThickChevronLeftIcon,
   ThickChevronRight: ThickChevronRightIcon,
   ThickChevronDown: ThickChevronDownIcon,
-  ChevronUpDown: ChevronUpDownIcon,
-  ArrowsUpDown: ArrowsUpDownIcon,
   NarrowArrowDown: ArrowLongDown,
   NarrowArrowUp: ArrowLongUp,
   Plus: PlusIcon,
@@ -396,10 +321,8 @@ const icons: Record<ForumIconName, IconComponent> = {
   Settings: MuiSettingsIcon,
   Email: MuiEmailIcon,
   Envelope: EnvelopeIcon,
-  EAEnvelope: EAEnvelopeIcon,
   Image: PhotoIcon,
   Document: DocumentTextIcon,
-  DocumentFilled: DocumentIcon,
   Puzzle: MuiPuzzleIcon,
   Check: MuiCheckIcon,
   CheckCircle: CheckCircleIcon,
@@ -412,29 +335,18 @@ const icons: Record<ForumIconName, IconComponent> = {
   ArrowForward: MuiArrowForwardIcon,
   ArrowRightOutline: ArrowRightOutlineIcon,
   PublishSettings: PublishSettingsIcon,
-  ArrowCircle: ArrowCircleIcon,
   Autorenew: MuiReplayIcon,
   EllipsisVertical: MuiEllipsisVerticalIcon,
   Share: MuiShareIcon,
-  ClipboardDocumentList: ClipboardDocumentListIcon,
   ClipboardDocument: ClipboardDocumentIcon,
   QuestionMarkCircle: QuestionMarkCircleIcon,
-  QuestionMarkCircleFilled: QuestionMarkCircleFilledIcon,
   QuestionMark: QuestionMarkIcon,
   Search: MuiSearchIcon,
-  ComputerDesktop: ComputerDesktopIcon,
   Menu: MuiMenuIcon,
-  CloseMenu: CloseMenuIcon,
   Q: QIcon,
-  BarChart: ChartBarIcon,
   Insights: MuiInsightsIcon,
-  Funnel: FilterAlt,
-  FilterBars: FilterBarsIcon,
-  Voted: VotedIcon,
   InfoCircle: InformationCircleIcon,
   BarsArrowDown: BarsArrowDown,
-  Bars3: Bars3,
-  ViewColumns: ViewColumnsIcon,
   ListView: ListViewIcon,
   CardView: CardViewIcon,
   LightbulbChat: LightbulbChatIcon,
@@ -464,9 +376,7 @@ const icons: Record<ForumIconName, IconComponent> = {
   Copy: CopyIcon,
   Book: BookIcon,
   Dictionary: DictionaryIcon,
-  ArrowDownRight: MuiArrowDownRightIcon,
   DragIndicator: MuiDragIndicatorIcon,
-  NoteAdd: MuiNoteAddOutlinedIcon,
   ThumbUp: ThumbsUpIcon,
   ThumbUpOutline: ThumbUpOutlineIcon,
   Post: MuiPostIcon,

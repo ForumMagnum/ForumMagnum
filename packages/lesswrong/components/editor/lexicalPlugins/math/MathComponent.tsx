@@ -40,7 +40,7 @@ const styles = defineStyles('MathComponent', (theme: ThemeType) => ({
   },
 }));
 
-export function MathComponent({ equation, inline }: {
+export default function MathComponent({ equation, inline }: {
   equation: string;
   inline: boolean;
   nodeKey: string;

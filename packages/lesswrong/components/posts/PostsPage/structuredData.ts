@@ -80,11 +80,10 @@ export const getStructuredData = ({
     headline: post.title,
     ...(description && { description: description }),
     datePublished: new Date(post.postedAt).toISOString(),
-    about: post.tags.filter(tag => !!tag.description?.htmlHighlight).map(tag => ({
+    about: post.tags.map(tag => ({
       "@type": "Thing",
       name: tag.name,
       url: tagGetAbsoluteUrl(tag, forumType),
-      description: tag.description?.htmlHighlight,
     })),
     ...(hasUser && {
       author: [

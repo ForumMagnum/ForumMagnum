@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import classNames from 'classnames';
-import dynamic from 'next/dynamic';
+import LazyLexicalEditor from '@/components/editor/LazyLexicalEditor';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ContentStyles from '@/components/common/ContentStyles';
 import { focusLexicalEditorAtEnd } from '@/components/editor/focusLexicalEditor';
@@ -13,9 +13,6 @@ import GroupedModerationTemplateList from '../GroupedModerationTemplateList';
 import ComposerKeydownWrapper from './ComposerKeydownWrapper';
 import ComposerSubmitButton from './ComposerSubmitButton';
 import { getContentTitle, isPost, type ContentItem } from './helpers';
-
-// `loading` adds a Suspense boundary; without one, loading the editor blanks the page
-const LexicalEditor = dynamic(() => import('@/components/editor/LexicalEditor'), { loading: () => null });
 
 const styles = defineStyles('RejectContentPanel', (theme: ThemeType) => ({
   root: {
@@ -310,7 +307,7 @@ const RejectContentEditor = ({ user, focusedContent, active, editorContainerRef,
     {editorOpen && <>
       <ComposerKeydownWrapper className={classes.editorContainer} containerRef={editorContainerRef} onArrowDownPastEnd={onArrowDownPastEnd} onEscape={onEscape}>
         <ContentStyles contentType='comment'>
-          <LexicalEditor
+          <LazyLexicalEditor
             key={lexicalEditorVersion}
             data={editorHtml}
             placeholder={`Why is ${user.displayName}'s content being rejected?`}

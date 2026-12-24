@@ -6,7 +6,7 @@ import UserNameDeleted from "./UserNameDeleted";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
 
-const UsersMinimumInfoQuery = gql(`
+export const UsersMinimumInfoQuery = gql(`
   query UsersNameWrapper($documentId: String) {
     user(input: { selector: { documentId: $documentId } }) {
       result {

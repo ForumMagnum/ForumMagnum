@@ -1,4 +1,4 @@
-import { PostsListWithVotes } from "@/lib/collections/posts/fragments";
+import { getFragmentDocument } from "@/lib/generated/gql-codegen";
 import { useApolloClient } from "@apollo/client/react";
 import { useEffect } from "react";
 
@@ -7,18 +7,18 @@ export function useHydrateModerationPostCache(posts: SunshinePostsList[]) {
   useEffect(() => {
     for (const post of posts) {
       const cacheEntryIdentifiers = {
-        fragment: PostsListWithVotes,
+        fragment: getFragmentDocument("PostsListWithVotes"),
         fragmentName: "PostsListWithVotes",
         id: 'Post:'+post._id,
       };
       
-      const existingCacheEntry = apolloClient.cache.readFragment<PostsListWithVotes>(cacheEntryIdentifiers);
+      const existingCacheEntry = apolloClient.cache.readFragment(cacheEntryIdentifiers);
 
       if (existingCacheEntry) {
         continue;
       }
 
-      apolloClient.cache.writeFragment<PostsListWithVotes>({
+      apolloClient.cache.writeFragment({
         ...cacheEntryIdentifiers,
         data: {
           ...post,

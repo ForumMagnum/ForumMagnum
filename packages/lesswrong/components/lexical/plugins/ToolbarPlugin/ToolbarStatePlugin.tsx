@@ -2,7 +2,7 @@
  * Headless companion to ToolbarPlugin. Mirrors the editor's current
  * selection/format state into ToolbarContext so consumers that *don't*
  * render the visible toolbar (FloatingTextFormatToolbarPlugin,
- * ShortcutsPlugin, AutocompletePlugin) still see correct values.
+ * ShortcutsPlugin) still see correct values.
  *
  * Render this whenever the editor is mounted, even when the visible
  * ToolbarPlugin is not in use. If both this and ToolbarPlugin are
@@ -39,7 +39,7 @@ import {
   $isCodeNode,
   normalizeCodeLanguage as normalizeCodeLanguagePrism,
 } from '@lexical/code';
-import { useSettings } from '../../context/SettingsContext';
+import { DEFAULT_SETTINGS } from '../../appSettings';
 import {
   blockTypeToBlockName,
   useToolbarState,
@@ -71,9 +71,7 @@ export default function ToolbarStatePlugin({
   setActiveEditor: Dispatch<LexicalEditor>;
 }): null {
   const { updateToolbarState } = useToolbarState();
-  const {
-    settings: { isCodeHighlighted },
-  } = useSettings();
+  const { isCodeHighlighted } = DEFAULT_SETTINGS;
 
   const $handleHeadingNode = useCallback(
     (selectedElement: LexicalNode) => {

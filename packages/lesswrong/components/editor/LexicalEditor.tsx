@@ -14,7 +14,7 @@ import { useClientId } from '../hooks/useClientId';
 import { fetchHocuspocusToken, type CollaborationConfig } from '../lexical/collaboration';
 import { useApolloClient } from '@apollo/client/react';
 import { useLocation } from '@/lib/routeUtil';
-import Editor from '../lexical/Editor';
+import Editor, { type SubmitDataGetters } from '../lexical/Editor';
 import { LexicalEditorContext } from './LexicalEditorContext';
 import type { CollaborativeEditingAccessLevel } from '@/lib/collections/posts/collabEditingPermissions';
 import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
@@ -250,16 +250,13 @@ const lexicalStyles = defineStyles('LexicalPostEditor', (theme: ThemeType) => ({
   },
 }));
 
-interface LexicalEditorProps {
+export interface LexicalEditorProps {
   data?: string;
   placeholder?: string;
   onChange?: (html: string) => void;
   onReady?: () => void;
-  /**
-   * Called with a function that generates HTML with all suggestions rejected,
-   * or null on unmount. The parent stores this and invokes it at submit time.
-   */
-  onGetDataWithDiscardedSuggestions?: (fn: (() => string | undefined) | null) => void;
+  /** Called with null on unmount. The parent stores this and uses it at submit time. */
+  onSubmitDataGetters?: (getters: SubmitDataGetters | null) => void;
   commentEditor?: boolean;
   /** Collection name to determine whether collaboration is supported. */
   collectionName?: CollectionNameString;
@@ -282,7 +279,7 @@ const LexicalEditor = ({
   placeholder = 'Start writing...',
   onChange,
   onReady,
-  onGetDataWithDiscardedSuggestions,
+  onSubmitDataGetters,
   collectionName,
   documentId = null,
   fieldName = 'contents',
@@ -426,7 +423,7 @@ const LexicalEditor = ({
                   accessLevel={accessLevel}
                   initialHtml={initialHtmlRef.current ?? ''}
                   onChangeHtml={handleChange}
-                  onGetDataWithDiscardedSuggestions={onGetDataWithDiscardedSuggestions}
+                  onSubmitDataGetters={onSubmitDataGetters}
                   placeholder={placeholder}
                   commentEditor={commentEditor}
                   disableComponentPicker={disableComponentPicker}

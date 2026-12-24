@@ -1901,7 +1901,7 @@ const schema = {
       // This differs from the `defaultValue` because it varies by forum-type
       // and we don't have a setup for `accepted_schema.sql` to vary by forum type.
       onCreate: async ({ document, context }) => {
-        const votingSystem = ('votingSystem' in document && !!votingSystemNames.safeParse(document.votingSystem as string).success)
+        const votingSystem = ('votingSystem' in document && typeof document.votingSystem === 'string' && votingSystemNames.has(document.votingSystem))
           ? document.votingSystem
           : defaultVotingSystem;
 

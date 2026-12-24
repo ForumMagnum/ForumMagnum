@@ -16,10 +16,12 @@ import { useTracking } from '../../../lib/analyticsEvents';
 import { useCurrentTime } from '../../../lib/utils/timeUtil';
 import { Typography } from "../../common/Typography";
 import EventTime from "../../localGroups/EventTime";
-import SmallMapPreview from "../../localGroups/SmallMapPreview";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import dynamic from 'next/dynamic';
+
+const SmallMapPreview = dynamic(() => import("../../localGroups/SmallMapPreview"), { loading: () => null });
 
 const styles = defineStyles("PostsPageEventData", (theme: ThemeType) => ({
   metadata: {

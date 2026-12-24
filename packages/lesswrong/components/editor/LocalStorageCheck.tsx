@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { EditorContents, getEditorsForUser } from './Editor';
 import { useCurrentUser } from '../common/withUser';
-import { htmlToTextDefault } from '@/lib/htmlToText';
 import { isEmptyEditorMarkup } from '@/lib/editor/utils';
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useEffectOnce } from '../hooks/useEffectOnce';
+
+const LocalStorageCheckPreview = dynamic(() => import('./LocalStorageCheckPreview'), { ssr: false });
 
 const styles = defineStyles("LocalStorageCheck", (theme: ThemeType) => ({
   root: {
@@ -144,9 +146,6 @@ const LocalStorageCheckVisible = (props: LocalStorageCheckProps & {
   const {onRestore, onRestoreNewPostLegacy, restorableDocument, newPostRestorableDocument, clearRestorableState} = props;
   const classes = useStyles(styles);
 
-  const displayedRestore = restorableDocument ? htmlToTextDefault(restorableDocument.value ?? '') : null;
-  const legacyRestored = newPostRestorableDocument ? htmlToTextDefault(newPostRestorableDocument.value ?? '') : null;
-
   return <div className={classes.root}>
     <div>
       <a className={classes.restoreLink} onClick={() => {
@@ -161,7 +160,9 @@ const LocalStorageCheckVisible = (props: LocalStorageCheckProps & {
         }
       }}>Restore Autosave</a>
     </div>
-    <div className={classes.restoreBody}> {displayedRestore || legacyRestored} </div>
+    <div className={classes.restoreBody}>
+      <LocalStorageCheckPreview contents={restorableDocument ?? newPostRestorableDocument}/>
+    </div>
 
     <ForumIcon icon="Close" className={classes.closeIcon} onClick={() => clearRestorableState()}/>
   </div>
