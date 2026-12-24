@@ -106,9 +106,10 @@ async function runMarkdownSearchQuery(
     .flatMap(name => searchParams.getAll(name).map(value => `${name}=${value}`));
   const summary = [
     `- Mode: ${filters.mode}`,
+    ...uniq(filterNonnull(sections.map(({ notice }) => notice))).map(notice => `- ${notice}`),
     ...(activeFilters.length ? [`- Filters: \`${activeFilters.join("&")}\``] : []),
     ...(ignoredParameters.length ? [`- Ignored parameters: ${ignoredParameters.join(", ")}. These only work on the HTML search page; to filter here, use type, author, tag, after and before.`] : []),
-    ...uniq(filterNonnull(sections.map(({ notice }) => notice))).map(notice => `- ${notice}`),
+    ...(filters.types.includes("posts") && !filters.includeNegativeKarma ? ["- Posts with negative karma are left out. Add includeNegativeKarma=true to include them."] : []),
     ...(filters.mode === "semantic" ? [] : [`- Keyword matches across all types: ${sumBy(sections, ({ totalCount }) => totalCount ?? 0)}`]),
     `- Per-type page size: ${sections.map(({ type, limit }) => `${type} ${limit}`).join(", ")}`,
   ];

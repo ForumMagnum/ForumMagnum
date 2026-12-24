@@ -14,6 +14,7 @@ import { embeddingChunks } from "@/server/contentEmbeddings";
 import { collectionNameToConfig } from "@/server/search/elastic/ElasticConfig";
 import type { IncludeNegativeKarma } from "@/server/search/elastic/ElasticQuery";
 import { readSearch } from "@/server/search/elastic/ElasticSearchReading";
+import type { QueryToken } from "@/server/search/elastic/parseQuery";
 import { canSearchByMeaning, loadSearchDocuments, type SearchMatch, type SearchMode, searchModes } from "@/server/search/publicSearchRanking";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 
@@ -22,6 +23,14 @@ export const searchResultTypes: SearchResultType[] = ["posts", "comments", "tags
 
 const maxQueryLength = 1000;
 const semanticSnippetLength = 300;
+
+const operatorNames: Record<QueryToken["type"], string | null> = {
+  should: null,
+  must: "the quotes",
+  not: "the excluded word",
+  user: "the author operator",
+  tag: "the tag operator",
+};
 
 const typesWithoutAuthors: SearchResultType[] = ["tags"];
 const typesWithoutTags: SearchResultType[] = ["users", "sequences"];
@@ -70,7 +79,7 @@ interface PublicSearchResults {
   results: PublicSearchResult[];
   /** The number of keyword matches, or null if there was no keyword search */
   totalCount: number | null;
-  /** Tells the reader about something that went wrong */
+  /** Says why the search didn't work the way its mode normally does */
   notice?: string;
 }
 
@@ -264,12 +273,32 @@ function putDiscussionsTogether(results: PublicSearchResult[]): PublicSearchResu
   return Object.values(groupBy(results, ({ comment, hit }) => comment?.topLevelCommentId ?? hit._id)).flat();
 }
 
-/** Hybrid mode only searches by keyword for quoted phrases, operators, pasted links and IDs, and types without embeddings */
-function getModeForQuery({ mode, types }: ResolvedSearchFilters, query: string): SearchMode {
-  if (mode !== "hybrid") return mode;
+/** Words like "superintelligence" have as many letters as an ID */
+function isWord(text: string): boolean {
+  return /^([A-Z]?[a-z]+|[A-Z]+)$/.test(text);
+}
+
+/** Says why the text can only be searched for by keyword, if it can't also be by meaning */
+function getKeywordOnlyNotice(query: string): string | undefined {
   const reading = readSearch(query);
-  const isPlainText = reading.t === "Text" && !reading.pastedId;
-  return isPlainText && types.some(canSearchByMeaning) ? "hybrid" : "keyword";
+  if (reading.t === "Advanced") {
+    const operators = uniq(filterNonnull(reading.tokens.map(({ type }) => operatorNames[type]))).join(" and ");
+    return `Only keywords were used, because of ${operators}. Leave out ${operators} to also search by meaning.`;
+  }
+  if (reading.t === "Identifier") {
+    return "Only keywords were used, because the search is a link. Search for words instead to also search by meaning.";
+  }
+  if (reading.pastedId && !isWord(reading.pastedId)) {
+    return "Only keywords were used, because the search looks like an ID. Search for words instead to also search by meaning.";
+  }
+  return undefined;
+}
+
+function getModeForQuery({ mode, types }: ResolvedSearchFilters, query: string): { mode: SearchMode; notice?: string } {
+  if (mode !== "hybrid") return { mode };
+  if (!types.some(canSearchByMeaning)) return { mode: "keyword" };
+  const notice = getKeywordOnlyNotice(query);
+  return { mode: notice ? "keyword" : "hybrid", notice };
 }
 
 export async function runPublicSearch(
@@ -281,13 +310,13 @@ export async function runPublicSearch(
   if (!trimmedQuery || trimmedQuery.length > maxQueryLength) {
     throw searchInputError(`The search text must be between 1 and ${maxQueryLength} characters.`);
   }
-  const mode = getModeForQuery(filters, trimmedQuery);
+  const { mode, notice: modeNotice } = getModeForQuery(filters, trimmedQuery);
   const { rank, maxDepth } = searchModes[mode];
   if (offset + limit > maxDepth) {
     throw searchInputError(`Only the first ${maxDepth} results can be fetched. Narrow the search with filters instead.`);
   }
 
-  const { matches, totalCount, notice } = await rank(filters, { query: trimmedQuery, limit, offset }, context);
+  const { matches, totalCount, notice = modeNotice } = await rank(filters, { query: trimmedQuery, limit, offset }, context);
   const results = await loadResults(matches, context);
   return { results: mode === "keyword" ? results : putDiscussionsTogether(results), totalCount, notice };
 }
