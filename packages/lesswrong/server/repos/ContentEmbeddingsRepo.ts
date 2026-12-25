@@ -65,7 +65,7 @@ const taggedPosts = `
 function getChunkFilters({af, authorIds, tagIds, publishedAfter, publishedBefore}: SearchFilterParams): string[] {
   return [
     `e."collectionName" = ANY($(collectionNames)::text[])`,
-    ...(af ? ["e.af"] : []),
+    ...(af ? [`e.af AND (e."postId" IS NULL OR e."postId" IN (SELECT p._id FROM "Posts" p WHERE p.af))`] : []),
     ...(publishedAfter !== undefined ? [`e."postedAt" >= $(publishedAfter)`] : []),
     ...(publishedBefore !== undefined ? [`e."postedAt" <= $(publishedBefore)`] : []),
     ...(authorIds?.length ? [`(
@@ -97,9 +97,24 @@ function checkedEmbedding(vector: number[] | undefined) {
 
 const toBinary = (embedding: string) => `binary_quantize(${embedding})::bit(${contentEmbeddingDimensions})`;
 
+/** Leaves out documents that have changed since they were read, so that an older version can't replace a newer one */
+async function getCurrentDocuments(collectionName: EmbeddedCollectionName, documents: EmbeddingReplacement[], tx: ITask<{}>) {
+  const collection = embeddedCollections[collectionName];
+  const {alias, tables, textJoins} = collection;
+  const versions = await tx.any<{id: string, version: string}>(`
+    -- ContentEmbeddingsRepo.getCurrentDocuments
+    SELECT ${alias}._id AS id, ${getVersionSql(collection)} AS version
+    FROM ${tables} ${textJoins}
+    WHERE ${alias}._id = ANY($(ids)::text[])
+  `, {ids: documents.map(({id}) => id)});
+  const versionsById = new Map(versions.map(({id, version}) => [id, version]));
+  return documents.filter(({id, version}) => versionsById.get(id) === version);
+}
+
 async function replaceDocuments(
-  collectionName: EmbeddedCollectionName, model: string, documents: EmbeddingReplacement[], tx: ITask<{}>,
+  collectionName: EmbeddedCollectionName, model: string, replacements: EmbeddingReplacement[], tx: ITask<{}>,
 ) {
+  const documents = await getCurrentDocuments(collectionName, replacements, tx);
   const rows = documents.map(({vectors, ...document}) => ({...document, _id: randomId(), reuse: vectors === "reuse"}));
   const chunks = documents.flatMap(({vectors, ...document}) => vectors === "reuse" ? [] : vectors.map((vector, chunk) => (
     {...document, _id: randomId(), chunk, embedding: checkedEmbedding(vector)}

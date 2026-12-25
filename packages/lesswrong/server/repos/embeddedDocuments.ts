@@ -90,7 +90,7 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
       tagId: 'c."tagId"',
       userId: shownAuthor("c"),
       postedAt: 'c."postedAt"',
-      af: 'c.af AND (c."postId" IS NULL OR p.af)',
+      af: "c.af",
     },
   },
   Tags: {
