@@ -23,33 +23,22 @@ export const getViewableSequencesSelector = (sequencesTableAlias?: string) => {
 /**
  * When changing this, also update the default view.
  */
-function publishedPostConditions(p: string) {
-  return `
-    ${p}"status" = ${postStatuses.STATUS_APPROVED} AND
-    ${p}"draft" = FALSE AND
-    ${p}"isFuture" = FALSE AND
-    ${p}"unlisted" = FALSE AND
-    ${p}"authorIsUnreviewed" = FALSE AND
-    ${p}"hiddenRelatedQuestion" = FALSE AND
-    ${p}"postedAt" IS NOT NULL
-  `;
-}
-
 export const getViewablePostsSelector = (
   postsTableAlias?: string,
   { includeShortform = false }: { includeShortform?: boolean } = {},
 ) => {
-  const p = postsTableAlias ? `${postsTableAlias}.` : "";
+  const aliasPrefix = postsTableAlias ? `${postsTableAlias}.` : "";
   return `
-    ${publishedPostConditions(p)} AND
-    ${includeShortform ? "" : `${p}"shortform" = FALSE AND`}
-    ${p}"isEvent" = FALSE
+    ${aliasPrefix}"status" = ${postStatuses.STATUS_APPROVED} AND
+    ${aliasPrefix}"draft" = FALSE AND
+    ${aliasPrefix}"isFuture" = FALSE AND
+    ${aliasPrefix}"unlisted" = FALSE AND
+    ${includeShortform ? "" : `${aliasPrefix}"shortform" = FALSE AND`}
+    ${aliasPrefix}"authorIsUnreviewed" = FALSE AND
+    ${aliasPrefix}"hiddenRelatedQuestion" = FALSE AND
+    ${aliasPrefix}"isEvent" = FALSE AND
+    ${aliasPrefix}"postedAt" IS NOT NULL
   `;
-};
-
-export const getPublishedPostSelector = (alias?: string) => {
-  const p = alias ? `${alias}.` : "";
-  return `${publishedPostConditions(p)} AND ${p}"rejected" IS NOT TRUE`;
 };
 
 export const getSearchablePostsSelector = (postsTableAlias: string) => `
@@ -58,28 +47,19 @@ export const getSearchablePostsSelector = (postsTableAlias: string) => `
   ${postsTableAlias}."baseScore" >= 0
 `;
 
-/**
- * The posts with embeddings for semantic search. Old meetup announcements were
- * never marked as events, so they're recognized by their titles. Posts with
- * negative karma are included here and filtered out when searching.
- */
-export const getSemanticSearchPostsSelector = (
-  alias: string,
-  options?: { includeShortform?: boolean },
-) => `
-  ${getViewablePostsSelector(alias, options)} AND
-  ${alias}."rejected" IS NOT TRUE AND
-  ${alias}."onlyVisibleToLoggedIn" IS NOT TRUE AND
-  ${alias}."onlyVisibleToEstablishedAccounts" IS NOT TRUE AND
-  ${alias}."title" !~* '^\\s*meetup\\s*:'
-`;
-
-export const getViewableEventsSelector = (alias?: string) => {
-  const p = alias ? `${alias}.` : "";
+export const getViewableEventsSelector = (postsTableAlias?: string) => {
+  const aliasPrefix = postsTableAlias ? `${postsTableAlias}.` : "";
   return `
-    ${getPublishedPostSelector(alias)} AND
-    ${p}"isEvent" IS TRUE AND
-    ${p}"shortform" IS FALSE
+    ${aliasPrefix}"isEvent" IS TRUE AND
+    ${aliasPrefix}"status" = ${postStatuses.STATUS_APPROVED} AND
+    ${aliasPrefix}"draft" IS FALSE AND
+    ${aliasPrefix}"isFuture" IS FALSE AND
+    ${aliasPrefix}"unlisted" IS FALSE AND
+    ${aliasPrefix}"shortform" IS FALSE AND
+    ${aliasPrefix}"rejected" IS NOT TRUE AND
+    ${aliasPrefix}"authorIsUnreviewed" IS FALSE AND
+    ${aliasPrefix}"hiddenRelatedQuestion" IS FALSE AND
+    ${aliasPrefix}"postedAt" IS NOT NULL
   `;
 };
 
@@ -108,14 +88,11 @@ export const sqlValue = (value: string): string => {
   return `'${getPgPromiseLib().as.value(value)}'`;
 }
 
-const postHasTagExpression = (tagExpression: string, postsTableAlias: string) =>
+export const postHasTagExpression = (tagExpression: string, postsTableAlias: string) =>
   `COALESCE((${postsTableAlias}."tagRelevance"->${tagExpression})::INTEGER, 0) > 0`;
 
 const postHasTagSql = (tagId: string, postsTableAlias: string) =>
   postHasTagExpression(sqlValue(tagId), postsTableAlias);
-
-export const postHasTagParameter = (parameterName: string, postsTableAlias: string) =>
-  postHasTagExpression(`$(${parameterName})`, postsTableAlias);
 
 /**
  * When changing this, also update filterSettingsToParams in the posts views.

@@ -9,12 +9,12 @@ import { captureException } from "@/lib/sentryWrapper";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import { cachedPromise } from "@/lib/utils/asyncUtils";
 import { filterNonnull, objectKeys } from "@/lib/utils/typeGuardUtils";
-import { embedSearchQuery } from "@/server/contentEmbeddings";
 import { embeddedCollections, type EmbeddedCollectionName } from "@/server/repos/embeddedDocuments";
 import { indexToCollectionName } from "@/server/search/elastic/ElasticConfig";
 import { distinctContentWords } from "@/server/search/elastic/parseQuery";
 import type { PublicSearchPage, ResolvedSearchFilters, SearchResultType } from "@/server/search/publicSearch";
 import { getSearchService } from "@/server/search/searchRequest";
+import { embedSearchQuery } from "@/server/voyage/contextualEmbeddings";
 
 const topSemanticMatchCount = 60;
 const topKeywordMatchCount = 20;
@@ -74,12 +74,7 @@ interface EmbeddedDocument {
   documentId: string;
 }
 
-interface QueryEmbedding {
-  model: string;
-  embeddings: number[];
-}
-
-const queryEmbeddings = new LRU<string, Promise<QueryEmbedding>>({ maxAge: 60 * 1000, max: 100 });
+const queryEmbeddings = new LRU<string, Promise<number[]>>({ maxAge: 60 * 1000, max: 100 });
 
 async function rankByKeyword(
   { types, params, exclusions, includeNegativeKarma }: ResolvedSearchFilters,
@@ -110,7 +105,7 @@ async function findByMeaning(
   { query, limit, offset }: PublicSearchPage,
   context: ResolverContext,
 ): Promise<SearchMatch[]> {
-  const { model, embeddings } = await cachedPromise(queryEmbeddings, query, () => embedSearchQuery(query));
+  const queryEmbedding = await cachedPromise(queryEmbeddings, query, () => embedSearchQuery(query));
   const searchedCollections = types.map(indexToCollectionName);
   const depth = Math.ceil((offset + limit) / karmaGroupSize) * karmaGroupSize;
   const nearest = await context.repos.contentEmbeddings.nearest({
@@ -118,7 +113,7 @@ async function findByMeaning(
     filters: params,
     exclusions,
     includeNegativeKarma: includeNegativeKarma === true,
-  }, model, embeddings, depth);
+  }, queryEmbedding, depth);
 
   const karma = await loadKarma(nearest, context);
   const ranked = chunk(nearest, karmaGroupSize).flatMap(group => orderBy(group, ({ collectionName, documentId, distance }) => {

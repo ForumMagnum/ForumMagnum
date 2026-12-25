@@ -1,37 +1,52 @@
+/* eslint-disable no-console */
 import chunk from "lodash/chunk";
-import { contentEmbeddingModel, processEmbeddingDocuments } from "@/server/contentEmbeddings";
-import ContentEmbeddingsRepo from "@/server/repos/ContentEmbeddingsRepo";
-import { embeddedCollections, type EmbeddedCollectionName } from "@/server/repos/embeddedDocuments";
+import sumBy from "lodash/sumBy";
+import { processEmbeddingDocuments } from "@/server/contentEmbeddings";
+import ContentEmbeddingsRepo, { type PendingEmbeddingDocument } from "@/server/repos/ContentEmbeddingsRepo";
+import type { EmbeddedCollectionName } from "@/server/repos/embeddedDocuments";
+import { isVoyageUnavailable } from "@/server/voyage/contextualEmbeddings";
 
-export async function backfillContentEmbeddings(collectionName: EmbeddedCollectionName, {dryRun = true, limit = Infinity, concurrency = 1, afterId = ""} = {}) {
-  if (!(collectionName in embeddedCollections)) throw new Error("Choose Posts, Comments or Tags");
-  if (typeof dryRun !== "boolean") throw new Error("Expected dryRun to be a boolean");
-  if (limit !== Infinity && (!Number.isSafeInteger(limit) || limit < 1)) throw new Error("Expected a positive limit");
-  if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error("Expected positive concurrency");
-  const repo = new ContentEmbeddingsRepo();
-  const batchSize = collectionName === "Comments" ? 256 : 64;
-  const total = {documents: 0, chunks: 0, characters: 0, reused: 0, written: 0, tokens: 0, lastId: afterId};
-  while (total.documents < limit) {
-    const size = Math.min(batchSize * concurrency, limit - total.documents);
-    const documents = await repo.pending(collectionName, contentEmbeddingModel, {after: total.lastId, limit: size});
-    if (!documents.length) break;
-    const pending = [];
-    for (const group of chunk(documents, batchSize)) pending.push(processEmbeddingDocuments(repo, collectionName, group, dryRun));
-    const batches = await Promise.all(pending);
-    for (const batch of batches) {
-      total.documents += batch.documents;
-      total.chunks += batch.chunks;
-      total.characters += batch.characters;
-      total.reused += batch.reused;
-      total.written += batch.written;
-      total.tokens += batch.tokens;
+const groupSizes: Record<EmbeddedCollectionName, number> = {Posts: 16, Comments: 256, Tags: 16};
+
+const totalNames = ["documents", "chunks", "characters", "tokens", "failed"] as const;
+type BackfillTotals = Record<typeof totalNames[number], number>;
+
+function addTotals(totals: BackfillTotals[]): BackfillTotals {
+  const [documents, chunks, characters, tokens, failed] = totalNames.map(name => sumBy(totals, name));
+  return {documents, chunks, characters, tokens, failed};
+}
+
+async function backfillGroup(
+  repo: ContentEmbeddingsRepo, collectionName: EmbeddedCollectionName, group: PendingEmbeddingDocument[], dryRun: boolean,
+): Promise<BackfillTotals> {
+  try {
+    return {...await processEmbeddingDocuments(repo, collectionName, group, dryRun), failed: 0};
+  } catch (error) {
+    if (isVoyageUnavailable(error)) throw error;
+    if (group.length > 1) {
+      const results: BackfillTotals[] = [];
+      for (const document of group) results.push(await backfillGroup(repo, collectionName, [document], dryRun));
+      return addTotals(results);
     }
-    total.lastId = documents[documents.length - 1].id;
-    if (!dryRun && limit === Infinity) {
-      // eslint-disable-next-line no-console
-      console.log("Content embeddings", collectionName, JSON.stringify(total));
-    }
-    if (documents.length < size) break;
+    console.error(`Failed to embed ${collectionName} ${group[0].id}`, error);
+    return {...addTotals([]), documents: 1, failed: 1};
   }
-  return total;
+}
+
+export async function backfillContentEmbeddings(collectionName: EmbeddedCollectionName, {dryRun = true, limit = Infinity, concurrency = 1} = {}) {
+  const repo = new ContentEmbeddingsRepo();
+  const groupSize = groupSizes[collectionName];
+  let totals = addTotals([]);
+  let after = "";
+  while (totals.documents < limit) {
+    const documents = await repo.pending(collectionName, {
+      after, limit: Math.min(groupSize * concurrency, limit - totals.documents),
+    });
+    if (!documents.length) break;
+    const results = await Promise.all(chunk(documents, groupSize).map(group => backfillGroup(repo, collectionName, group, dryRun)));
+    totals = addTotals([totals, ...results]);
+    after = documents[documents.length - 1].id;
+    console.log(`${collectionName} up to ${after}`, JSON.stringify(totals));
+  }
+  return totals;
 }

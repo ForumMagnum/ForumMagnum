@@ -1,20 +1,40 @@
+import uniq from "lodash/uniq";
 import { randomId } from "@/lib/random";
 import type { ITask } from "pg-promise";
-import { contentEmbeddingDimensions } from "@/lib/collections/contentEmbeddingChunks/newSchema";
+import type { SearchExclusions, SearchFilterParams } from "@/lib/search/searchFilters";
+import { contentEmbeddingDimensions, contentEmbeddingModel } from "@/lib/collections/contentEmbeddingChunks/newSchema";
 import ContentEmbeddingChunks from "@/server/collections/contentEmbeddingChunks/collection";
 import AbstractRepo from "./AbstractRepo";
+import { recordPerfMetrics } from "./perfMetricWrapper";
 import {
-  embeddedCollections, embeddedDocumentsQuery, searchFilterParams,
-  type EmbeddedCollectionName, type EmbeddedDocumentSearchParams,
+  embeddedCollections, getVersionSql, type EmbeddedCollectionName, type EmbeddingFilterFields,
 } from "./embeddedDocuments";
+import { getAuthorShownSelector, getUndeletedUserSelector, postHasTagExpression } from "./helpers";
 
-const searchTimeoutMs = 3000;
+// On the whole site, this many finds 98-100% of the results that comparing every full embedding would
+const candidatesPerResult = 25;
+const searchTimeoutMs = 10_000;
 
-export interface EmbeddingReplacement {
+export interface EmbeddedDocumentSearchParams {
+  collectionNames: EmbeddedCollectionName[]
+  filters: SearchFilterParams
+  exclusions?: SearchExclusions
+  includeNegativeKarma?: boolean
+}
+
+export interface PendingEmbeddingDocument extends EmbeddingFilterFields {
+  id: string
+  title: string | null
+  html: string | null
+  contextTitle: string | null
+  contextHtml: string | null
+  version: string
+}
+
+interface EmbeddedDocument extends EmbeddingFilterFields {
   id: string
   version: string
-  hash: string
-  vectors: number[][] | "reuse"
+  vectors: number[][]
 }
 
 interface VectorMatch {
@@ -26,158 +46,137 @@ interface VectorMatch {
 
 type PendingDocumentsScope = {ids: string[]} | {after: string, limit: number, publishedAfter?: Date};
 
-export interface PendingEmbeddingDocument {
-  id: string
-  title: string | null
-  html: string | null
-  contextTitle: string | null
-  contextHtml: string | null
-  version: string
-  previousHash: string | null
+const creditableAuthors = (authorIds: string) => `
+  SELECT u._id FROM "Users" u
+  WHERE u._id = ANY(${authorIds}::text[]) AND ${getUndeletedUserSelector("u")} AND u."deleteContent" IS NOT TRUE
+`;
+
+const coauthoredPosts = (authorIds: string) => `
+  SELECT p._id FROM "Posts" p JOIN "Users" u ON u._id = ANY(p."coauthorUserIds")
+  WHERE u._id IN (${creditableAuthors(authorIds)})
+`;
+
+const documentsHidingAuthors = (authorIds: string) => `
+  SELECT p._id FROM "Posts" p WHERE NOT (${getAuthorShownSelector("p")})
+  UNION ALL
+  SELECT c._id FROM "Comments" c WHERE c."userId" = ANY(${authorIds}::text[]) AND NOT (${getAuthorShownSelector("c")})
+`;
+
+const taggedPosts = (tagIds: string, requiredTagCount: string) => `
+  SELECT p._id FROM "Posts" p CROSS JOIN unnest(${tagIds}::text[]) AS tag(id)
+  WHERE ${postHasTagExpression("tag.id", "p")}
+  GROUP BY p._id HAVING count(*) >= ${requiredTagCount}
+`;
+
+/** Includes documents that hide their author */
+const isByAuthors = (authorIds: string) => `(
+  e."userId" IN (${creditableAuthors(authorIds)})
+  OR (e."collectionName" = 'Posts' AND e."documentId" IN (${coauthoredPosts(authorIds)}))
+)`;
+
+const hasTags = (tagIds: string, requiredTagCount: string) => `(
+  e."postId" IN (${taggedPosts(tagIds, requiredTagCount)})
+  OR (${requiredTagCount} = 1 AND e."tagId" = ANY(${tagIds}::text[]))
+)`;
+
+function getChunkFilters({af, authorIds, tagIds, publishedAfter, publishedBefore}: SearchFilterParams): string[] {
+  return [
+    `e."collectionName" = ANY($(collectionNames)::text[])`,
+    ...(af ? [`e.af AND (e."postId" IS NULL OR e."postId" IN (SELECT p._id FROM "Posts" p WHERE p.af))`] : []),
+    ...(publishedAfter !== undefined ? [`e."postedAt" >= $(publishedAfter)`] : []),
+    ...(publishedBefore !== undefined ? [`e."postedAt" <= $(publishedBefore)`] : []),
+    ...(authorIds?.length ? [isByAuthors("$(authorIds)")] : []),
+    ...(tagIds?.length ? [hasTags("$(tagIds)", "$(requiredTagCount)")] : []),
+  ];
 }
 
-function approximateVectorSearch(input: EmbeddedDocumentSearchParams) {
-  const candidateQuery = embeddedDocumentsQuery(input, "neighbors");
-  return `
-    WITH chunks AS (
-      SELECT e."collectionName", e."documentId", e.chunk, e.embedding <=> $(vector)::halfvec AS distance
-      FROM "ContentEmbeddingChunks" e WHERE e."collectionName" = ANY($(collectionNames)::text[])
-      ORDER BY distance LIMIT $(chunkLimit)
-    ), best AS (
-      SELECT DISTINCT ON ("collectionName", "documentId") * FROM chunks
-      ORDER BY "collectionName", "documentId", distance, chunk
-    )
-    SELECT x.* FROM (SELECT * FROM best ORDER BY distance, "documentId") x
-    JOIN "ContentEmbeddingDocuments" s
-      ON s."collectionName" = x."collectionName" AND s."documentId" = x."documentId" AND s.model = $(model)
-    JOIN LATERAL (${candidateQuery} LIMIT 1) d ON TRUE
-    ORDER BY x.distance, x."documentId" LIMIT $(limit)
-  `;
+function getExclusionFilters({authorIds, tagIds, postIds, commentIds}: SearchExclusions): string[] {
+  const excluded = [
+    ...(authorIds.length ? [`${isByAuthors("$(excludedAuthorIds)")}
+      AND e."documentId" NOT IN (${documentsHidingAuthors("$(excludedAuthorIds)")})`] : []),
+    ...(tagIds.length ? [hasTags("$(excludedTagIds)", "1")] : []),
+    ...(postIds.length ? ['e."postId" = ANY($(excludedPostIds)::text[])'] : []),
+    ...(commentIds.length ? ['e."documentId" = ANY($(excludedCommentIds)::text[])'] : []),
+  ];
+  // NOT would also leave out chunks where this is null, like those of comments on wikitags, which have no post
+  return excluded.map(condition => `(${condition}) IS NOT TRUE`);
 }
 
-function exactVectorSearch(input: EmbeddedDocumentSearchParams) {
-  return `
-    WITH eligible AS (${embeddedDocumentsQuery(input, "all")}), best AS (
-      SELECT DISTINCT ON (d."collectionName", d."documentId") d."collectionName", d."documentId", e.chunk,
-        e.embedding <=> $(vector)::halfvec AS distance
-      FROM eligible d
-      JOIN "ContentEmbeddingDocuments" s
-        ON s."collectionName" = d."collectionName" AND s."documentId" = d."documentId" AND s.model = $(model)
-      JOIN "ContentEmbeddingChunks" e ON e."collectionName" = d."collectionName" AND e."documentId" = d."documentId"
-      ORDER BY d."collectionName", d."documentId", distance, e.chunk
-    )
-    SELECT * FROM best ORDER BY distance, "documentId" LIMIT $(limit)
-  `;
+function getEligibleDocumentQuery(
+  collectionName: EmbeddedCollectionName, {filters, includeNegativeKarma}: EmbeddedDocumentSearchParams,
+): string {
+  const {alias, tables, eligible, authorShown} = embeddedCollections[collectionName];
+  const conditions = [
+    `x."collectionName" = '${collectionName}'`,
+    `${alias}._id = x."documentId"`,
+    eligible,
+    ...(filters.authorIds?.length ? [authorShown] : []),
+    ...(collectionName === "Posts" && !includeNegativeKarma ? ['p."baseScore" >= 0'] : []),
+  ];
+  return `SELECT 1 FROM ${tables} WHERE ${conditions.join(" AND ")}`;
 }
 
-export function checkedEmbedding(vector: number[] | undefined) {
+function checkedEmbedding(vector: number[] | undefined) {
   if (!Array.isArray(vector) || vector.length !== contentEmbeddingDimensions || !vector.every(Number.isFinite) || !vector.some(Boolean)) {
     throw new Error("Invalid content embedding");
   }
   return vector;
 }
 
-function vectorValue(vector: number[]) {
-  return JSON.stringify(checkedEmbedding(vector));
-}
+const toBinary = (embedding: string) => `binary_quantize(${embedding})::bit(${contentEmbeddingDimensions})`;
 
-async function replaceCurrent(
-  collectionName: EmbeddedCollectionName, model: string, documents: EmbeddingReplacement[], tx: ITask<{}>,
-) {
-  const {alias, tables, textJoins, version, eligible} = embeddedCollections[collectionName];
+async function getCurrentIds(collectionName: EmbeddedCollectionName, documents: EmbeddedDocument[], tx: ITask<{}>) {
+  const collection = embeddedCollections[collectionName];
+  const {alias, tables, textJoins} = collection;
   const current = await tx.any<{id: string}>(`
+    -- ContentEmbeddingsRepo.getCurrentIds
     SELECT ${alias}._id AS id FROM ${tables} ${textJoins}
-    JOIN unnest($(ids)::text[], $(versions)::text[]) AS batch(id, version)
-      ON ${alias}._id = batch.id AND ${version} = batch.version
-    WHERE ${eligible}
-    ORDER BY ${alias}._id FOR UPDATE OF ${alias}
-  `, {ids: documents.map(doc => doc.id), versions: documents.map(doc => doc.version)});
-  const ids = new Set(current.map(row => row.id));
-  const metadata: EmbeddingReplacement[] = [];
-  const chunks = [];
-  let reused = 0;
-  for (const doc of documents) {
-    if (!ids.has(doc.id)) continue;
-    if (doc.vectors === "reuse") {
-      const updated = await tx.result(`
-        UPDATE "ContentEmbeddingDocuments" SET version = $(version)
-        WHERE "collectionName" = $(collectionName) AND "documentId" = $(id) AND model = $(model) AND "inputHash" = $(hash)
-      `, {collectionName, model, id: doc.id, version: doc.version, hash: doc.hash});
-      reused += updated.rowCount;
-      continue;
-    }
-    metadata.push(doc);
-    // Identical neighbors can swamp an HNSW scan. Keep the first original chunk number for snippets.
-    const seen = new Set<string>();
-    for (const [chunk, vector] of doc.vectors.entries()) {
-      const value = vectorValue(vector);
-      if (seen.has(value)) continue;
-      seen.add(value);
-      chunks.push({documentId: doc.id, chunk, value});
-    }
-  }
-  if (metadata.length) {
-    const documentIds = metadata.map(doc => doc.id);
-    await tx.none(`
-      INSERT INTO "ContentEmbeddingDocuments" (_id, "collectionName", "documentId", version, model, "inputHash")
-      SELECT id, $(collectionName), "documentId", version, $(model), hash
-      FROM unnest($(ids)::text[], $(documentIds)::text[], $(versions)::text[], $(hashes)::text[])
-        AS s(id, "documentId", version, hash)
-      ON CONFLICT ("collectionName", "documentId") DO UPDATE SET
-        version = EXCLUDED.version, model = EXCLUDED.model, "inputHash" = EXCLUDED."inputHash"
-    `, {
-      collectionName, model, documentIds, ids: metadata.map(() => randomId()),
-      versions: metadata.map(doc => doc.version), hashes: metadata.map(doc => doc.hash),
-    });
-    await tx.none(`
-      DELETE FROM "ContentEmbeddingChunks" WHERE "collectionName" = $(collectionName) AND "documentId" = ANY($(documentIds)::text[])
-    `, {collectionName, documentIds});
-  }
-  if (chunks.length) {
-    await tx.none(`
-      INSERT INTO "ContentEmbeddingChunks" (_id, "collectionName", "documentId", chunk, embedding)
-      SELECT id, $(collectionName), "documentId", chunk, value::halfvec
-      FROM unnest($(ids)::text[], $(documentIds)::text[], $(chunks)::integer[], $(values)::text[])
-        AS v(id, "documentId", chunk, value)
-    `, {
-      collectionName, ids: chunks.map(() => randomId()), documentIds: chunks.map(row => row.documentId),
-      chunks: chunks.map(row => row.chunk), values: chunks.map(row => row.value),
-    });
-  }
-  return metadata.length + reused;
+    JOIN json_to_recordset($(documents)::json) AS d(id text, version text) ON d.id = ${alias}._id
+    WHERE d.version = ${getVersionSql(collection)}
+  `, {documents: JSON.stringify(documents.map(({id, version}) => ({id, version})))});
+  return new Set(current.map(({id}) => id));
 }
 
-async function findNearest(input: EmbeddedDocumentSearchParams, model: string, vector: number[], limit: number, tx: ITask<{}>) {
-  const {collectionNames, filters} = input;
-  const {publishedAfter, publishedBefore, tagIds, authorIds, af} = filters;
-  const args = {...searchFilterParams(input), collectionNames, model, vector: vectorValue(vector), limit};
-  const dateSpan = (publishedBefore ?? Date.now()) - (publishedAfter ?? 0);
-  const onlyWikiPages = collectionNames.every(name => name === "Tags");
-  const selective = onlyWikiPages || authorIds?.length || tagIds?.length || af || dateSpan <= 90 * 86400000;
-  await tx.none("SET LOCAL statement_timeout = $(ms)", {ms: searchTimeoutMs});
-  if (selective) return tx.any<VectorMatch>(exactVectorSearch(input), args);
-
-  const deadline = performance.now() + searchTimeoutMs;
+async function saveVersions(collectionName: EmbeddedCollectionName, documents: EmbeddedDocument[], tx: ITask<{}>) {
   await tx.none(`
-    SET LOCAL enable_seqscan = off;
-    SET LOCAL hnsw.iterative_scan = strict_order;
-    SET LOCAL hnsw.ef_search = 100;
-  `);
-  const sql = approximateVectorSearch(input);
-  const matches = await tx.any<VectorMatch>(sql, {...args, chunkLimit: 400});
-  if (matches.length === limit) return matches;
+    -- ContentEmbeddingsRepo.saveVersions
+    INSERT INTO "ContentEmbeddingDocuments" (_id, "collectionName", "documentId", version, model)
+    SELECT d._id, $(collectionName), d.id, d.version, $(model)
+    FROM json_to_recordset($(documents)::json) AS d(_id text, id text, version text)
+    ON CONFLICT ("collectionName", "documentId") DO UPDATE SET version = EXCLUDED.version, model = EXCLUDED.model
+  `, {
+    collectionName, model: contentEmbeddingModel,
+    documents: JSON.stringify(documents.map(({id, version}) => ({_id: randomId(), id, version}))),
+  });
+}
 
-  const remainingMs = Math.max(1, Math.floor(deadline - performance.now()));
-  try {
-    // In a savepoint, since a timeout would otherwise abort the transaction
-    return await tx.tx(async savepoint => {
-      await savepoint.none("SET LOCAL statement_timeout = $(remainingMs)", {remainingMs});
-      return await savepoint.any<VectorMatch>(sql, {...args, chunkLimit: 3200});
-    });
-  } catch (error) {
-    if (!matches.length) throw error;
-    return matches;
-  }
+async function replaceChunks(collectionName: EmbeddedCollectionName, documents: EmbeddedDocument[], tx: ITask<{}>) {
+  await tx.none(`
+    -- ContentEmbeddingsRepo.replaceChunks
+    DELETE FROM "ContentEmbeddingChunks" WHERE "collectionName" = $(collectionName) AND "documentId" = ANY($(ids)::text[])
+  `, {collectionName, ids: documents.map(({id}) => id)});
+  const chunks = documents.flatMap(({vectors, ...document}) => vectors.map((vector, chunk) => (
+    {...document, _id: randomId(), chunk, embedding: checkedEmbedding(vector)}
+  )));
+  await tx.none(`
+    -- ContentEmbeddingsRepo.replaceChunks
+    INSERT INTO "ContentEmbeddingChunks" (
+      _id, "collectionName", "documentId", chunk, embedding, "binaryEmbedding", "postId", "tagId", "userId", "postedAt", af
+    )
+    SELECT c._id, $(collectionName), c.id, c.chunk, v.embedding, ${toBinary("v.embedding")},
+      c."postId", c."tagId", c."userId", c."postedAt", c.af
+    FROM json_to_recordset($(chunks)::json) AS c(
+      _id text, id text, chunk integer, embedding json,
+      "postId" text, "tagId" text, "userId" text, "postedAt" timestamptz, af bool
+    ) CROSS JOIN LATERAL (SELECT c.embedding::text::halfvec AS embedding) v
+  `, {collectionName, chunks: JSON.stringify(chunks)});
+}
+
+async function saveDocuments(collectionName: EmbeddedCollectionName, documents: EmbeddedDocument[], tx: ITask<{}>) {
+  const currentIds = await getCurrentIds(collectionName, documents, tx);
+  const currentDocuments = documents.filter(({id}) => currentIds.has(id));
+  await saveVersions(collectionName, currentDocuments, tx);
+  await replaceChunks(collectionName, currentDocuments, tx);
 }
 
 class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
@@ -185,33 +184,76 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
     super(ContentEmbeddingChunks);
   }
 
-  async pending(collectionName: EmbeddedCollectionName, model: string, scope: PendingDocumentsScope) {
-    const {alias, tables, textJoins, title, html, contextTitle, contextHtml, version, eligible, publishedAt} = embeddedCollections[collectionName];
+  async pending(collectionName: EmbeddedCollectionName, scope: PendingDocumentsScope) {
+    const collection = embeddedCollections[collectionName];
+    const {alias, tables, textJoins, title, html, contextTitle, contextHtml, eligible, filterFields} = collection;
+    const version = getVersionSql(collection);
     const filters = ["ids" in scope ? `${alias}._id = ANY($(ids)::text[])` : `${alias}._id > $(after)`];
-    if ("publishedAfter" in scope && scope.publishedAfter) filters.push(`${publishedAt} > $(publishedAfter)`);
+    if ("publishedAfter" in scope && scope.publishedAfter) filters.push(`${filterFields.postedAt} > $(publishedAfter)`);
     return this.getRawDb().any<PendingEmbeddingDocument>(`
+      -- ContentEmbeddingsRepo.pending
       SELECT ${alias}._id AS id, ${title} AS title, ${html} AS html, ${contextTitle} AS "contextTitle",
         ${contextHtml} AS "contextHtml", ${version} AS version,
-        CASE WHEN e.model = $(model) THEN e."inputHash" END AS "previousHash"
+        ${filterFields.postId} AS "postId", ${filterFields.tagId} AS "tagId", ${filterFields.userId} AS "userId",
+        ${filterFields.postedAt} AS "postedAt", ${filterFields.af} AS af
       FROM ${tables} ${textJoins}
       LEFT JOIN "ContentEmbeddingDocuments" e ON e."collectionName" = '${collectionName}' AND e."documentId" = ${alias}._id
-      WHERE ${eligible} AND ${filters.join(" AND ")} AND ${version} IS NOT NULL
+      WHERE ${eligible} AND ${filters.join(" AND ")}
         AND (e.version IS DISTINCT FROM ${version} OR e.model IS DISTINCT FROM $(model))
       ORDER BY ${alias}._id
       LIMIT $(limit)
-    `, {model, ...scope, limit: "ids" in scope ? scope.ids.length : scope.limit});
+    `, {model: contentEmbeddingModel, ...scope, limit: "ids" in scope ? scope.ids.length : scope.limit});
   }
 
-  async replace(collectionName: EmbeddedCollectionName, model: string, documents: EmbeddingReplacement[]) {
-    if (!documents.length) return 0;
-    return this.getRawDb().tx(replaceCurrent.bind(null, collectionName, model, documents));
+  async save(collectionName: EmbeddedCollectionName, documents: EmbeddedDocument[]) {
+    await this.getRawDb().tx(tx => saveDocuments(collectionName, documents, tx));
   }
 
-  async nearest(input: EmbeddedDocumentSearchParams, model: string, vector: number[], limit: number) {
-    // Events have no embeddings
-    if (input.filters.events === "only") return [];
-    return this.getRawDb().tx(findNearest.bind(null, input, model, vector, limit));
+  async nearest(search: EmbeddedDocumentSearchParams, vector: number[], limit: number): Promise<VectorMatch[]> {
+    const {collectionNames, filters, exclusions} = search;
+    if (filters.events === "only") return [];
+    const {authorIds, tagMatch, publishedAfter, publishedBefore} = filters;
+    const tagIds = uniq(filters.tagIds);
+    const chunkFilters = [...getChunkFilters(filters), ...(exclusions ? getExclusionFilters(exclusions) : [])];
+    const eligibleDocument = collectionNames.map(name => getEligibleDocumentQuery(name, search)).join(" UNION ALL ");
+    const query = `
+      -- ContentEmbeddingsRepo.nearest
+      WITH candidates AS MATERIALIZED (
+        SELECT e."collectionName", e."documentId", e.chunk, e.embedding
+        FROM "ContentEmbeddingChunks" e
+        WHERE ${chunkFilters.join(" AND ")}
+        ORDER BY e."binaryEmbedding" <~> ${toBinary("$(vector)::halfvec")}
+        LIMIT $(candidateCount)
+      ), documents AS (
+        SELECT DISTINCT ON ("collectionName", "documentId") "collectionName", "documentId", chunk,
+          embedding <=> $(vector)::halfvec AS distance
+        FROM candidates
+        ORDER BY "collectionName", "documentId", distance, chunk
+      )
+      -- Sorted before the joins, so that they stop once there are enough documents
+      SELECT x.* FROM (SELECT * FROM documents ORDER BY distance, "documentId") x
+      JOIN "ContentEmbeddingDocuments" s
+        ON s."collectionName" = x."collectionName" AND s."documentId" = x."documentId" AND s.model = $(model)
+      JOIN LATERAL (${eligibleDocument} LIMIT 1) d ON TRUE
+      ORDER BY x.distance, x."documentId"
+      LIMIT $(limit)
+    `;
+    const queryArgs = {
+      collectionNames, model: contentEmbeddingModel, limit, candidateCount: limit * candidatesPerResult,
+      vector: JSON.stringify(checkedEmbedding(vector)),
+      authorIds, tagIds, requiredTagCount: tagMatch === "all" ? tagIds.length : 1,
+      excludedAuthorIds: exclusions?.authorIds, excludedTagIds: exclusions?.tagIds,
+      excludedPostIds: exclusions?.postIds, excludedCommentIds: exclusions?.commentIds,
+      publishedAfter: publishedAfter === undefined ? null : new Date(publishedAfter),
+      publishedBefore: publishedBefore === undefined ? null : new Date(publishedBefore),
+    };
+    return this.getRawDb().tx(async tx => {
+      await tx.none("SET LOCAL statement_timeout = $(searchTimeoutMs)", {searchTimeoutMs});
+      return await tx.any<VectorMatch>(query, queryArgs);
+    });
   }
 }
+
+recordPerfMetrics(ContentEmbeddingsRepo);
 
 export default ContentEmbeddingsRepo;

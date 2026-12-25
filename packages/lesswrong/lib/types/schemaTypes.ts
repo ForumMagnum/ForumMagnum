@@ -125,7 +125,7 @@ interface SlugCallbackOptions<N extends CollectionNameString> {
   includesOldSlugs: boolean,
 }
 
-type DatabaseBaseType = `VARCHAR(${number})` | 'TEXT' | 'BOOL' | 'DOUBLE PRECISION' | 'INTEGER' | 'JSONB' | 'TIMESTAMPTZ' | 'VECTOR(1024)' | 'VECTOR(1536)' | 'HALFVEC(1024)' | 'BYTEA';
+type DatabaseBaseType = `VARCHAR(${number})` | 'TEXT' | 'BOOL' | 'DOUBLE PRECISION' | 'INTEGER' | 'JSONB' | 'TIMESTAMPTZ' | 'VECTOR(1024)' | 'VECTOR(1536)' | 'HALFVEC(1024)' | 'BIT(1024)' | 'BYTEA';
 
 interface DatabaseFieldSpecification<N extends CollectionNameString> {
   type: DatabaseBaseType | `${DatabaseBaseType}[]`,
