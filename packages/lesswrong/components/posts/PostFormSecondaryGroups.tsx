@@ -1,11 +1,11 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { useForumType } from '@/components/hooks/useForumType';
 import { MODERATION_GUIDELINES_OPTIONS, postStatusLabels } from "@/lib/collections/posts/constants";
-import { EditablePost, PostSubmitMeta, userPassesCrosspostingKarmaThreshold } from "@/lib/collections/posts/helpers";
+import { EditablePost, PostSubmitMeta, userCanEditCrosspostSettings } from "@/lib/collections/posts/helpers";
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import { fmCrosspostBaseUrlSetting, fmCrosspostSiteNameSetting } from "@/lib/instanceSettings";
 import { getVotingSystems } from "@/lib/voting/getVotingSystem";
-import { OwnableDocument, userIsAdmin, userIsAdminOrMod, userIsMemberOf, userOwns } from "@/lib/vulcan-users/permissions";
+import { userIsAdmin, userIsAdminOrMod, userIsMemberOf } from "@/lib/vulcan-users/permissions";
 import classNames from "classnames";
 import React, { useState } from "react";
 import { CoauthorsListEditor } from "../form-components/CoauthorsListEditor";
@@ -106,10 +106,6 @@ function getFooterTagListPostInfo(post: EditablePost) {
     postCategory,
     isEvent: isEvent ?? false,
   };
-}
-
-function userCanEditCrosspostSettings(user: UsersCurrent | null, document: OwnableDocument, forumType: ForumTypeString) {
-  return userIsAdmin(user) || (userOwns(user, document) && userPassesCrosspostingKarmaThreshold(user, forumType));
 }
 
 function getVotingSystemOptions(user: UsersCurrent | null, forumType: ForumTypeString) {

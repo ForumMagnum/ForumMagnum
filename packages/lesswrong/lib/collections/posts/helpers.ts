@@ -1,6 +1,6 @@
 import { aboutPostIdSetting, allowTypeIIIPlayerSetting, type ForumTypeString, siteUrlSetting, cloudinaryCloudName, crosspostKarmaThreshold, type3DateCutoffSetting, type3ExplicitlyAllowedPostIdsSetting, type3KarmaCutoffSetting } from '@/lib/instanceSettings';
 import { getSiteUrl } from '../../vulcan-lib/utils';
-import { userOwns, userCanDo, userOverNKarmaFunc, userIsAdmin, userIsMemberOf, type PermissionableUser } from '../../vulcan-users/permissions';
+import { userOwns, userCanDo, userOverNKarmaFunc, userIsAdmin, userIsMemberOf, type OwnableDocument, type PermissionableUser } from '../../vulcan-users/permissions';
 import { userGetDisplayName, userIsSharedOn, type SharableDocument } from '../users/helpers';
 import { postStatuses, postStatusLabels } from './constants';
 import maxBy from "lodash/maxBy";
@@ -626,6 +626,10 @@ export const userPassesCrosspostingKarmaThreshold = (user: DbUser | UsersMinimum
 
     // so just subtract one
     userOverNKarmaFunc(currentKarmaThreshold - 1)(user);
+};
+
+export const userCanEditCrosspostSettings = (user: UsersCurrent | null, post: OwnableDocument, forumType: ForumTypeString) => {
+  return userIsAdmin(user) || (userOwns(user, post) && userPassesCrosspostingKarmaThreshold(user, forumType));
 };
 
 /**

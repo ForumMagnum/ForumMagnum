@@ -2,10 +2,10 @@ import { useForumType } from '@/components/hooks/useForumType';
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import React, { useCallback, useEffect, useState } from "react";
 import classNames from "classnames";
-import { EditablePost, PostSubmitMeta, extractGoogleDocId, googleDocIdToUrl, postGetEditUrl, postGetAbsoluteEditUrl, userCanEditPostSharingSettings } from "@/lib/collections/posts/helpers";
+import { EditablePost, PostSubmitMeta, extractGoogleDocId, googleDocIdToUrl, postGetEditUrl, postGetAbsoluteEditUrl, userCanEditCrosspostSettings, userCanEditPostSharingSettings } from "@/lib/collections/posts/helpers";
 import { postStatusLabels, MODERATION_GUIDELINES_OPTIONS } from "@/lib/collections/posts/constants";
 import { getDefaultEditorPlaceholder } from "@/lib/editor/defaultEditorPlaceholder";
-import { hasGoogleDocImportSetting } from "@/lib/instanceSettings";
+import { fmCrosspostBaseUrlSetting, fmCrosspostSiteNameSetting, hasGoogleDocImportSetting } from "@/lib/instanceSettings";
 import { getVotingSystems } from "@/lib/voting/getVotingSystem";
 import { userIsAdmin, userIsAdminOrMod, userIsMemberOf } from "@/lib/vulcan-users/permissions";
 import { userCanUseSharing } from "@/lib/betas";
@@ -19,6 +19,7 @@ import { TypedReactFormApi, TypedFieldApi } from "../tanstack-form-components/Ba
 import { AddOnSubmitCallback, AddOnSuccessCallback, EditorFormComponent } from "../editor/EditorFormComponent";
 import { CoauthorsListEditor } from "../form-components/CoauthorsListEditor";
 import { SocialPreviewUpload } from "../form-components/SocialPreviewUpload";
+import { FMCrosspostControl } from "../form-components/FMCrosspostControl";
 import { FormComponentDatePicker } from "../form-components/FormComponentDateTime";
 import { FormComponentSelect } from "../form-components/FormComponentSelect";
 import { MuiTextField } from "../form-components/MuiTextField";
@@ -1357,6 +1358,12 @@ const EditorSettingsSidebar = ({
   const canSeeSocialPreview = !initialData.collabEditorDialogue;
   const canShare = userCanUseSharing(currentUser);
   const canEditSharingSettings = formType === "new" || userCanEditPostSharingSettings(currentUser, { userId: initialData.userId ?? null });
+  const canCrosspost = !!fmCrosspostSiteNameSetting.get(forumType)
+    && !isEvent
+    && userCanEditCrosspostSettings(currentUser, { userId: initialData.userId ?? null }, forumType);
+  const crosspostTooltip = fmCrosspostBaseUrlSetting.get(forumType)?.includes("forum.effectivealtruism.org")
+    ? "The EA Forum is for discussions that are relevant to doing good effectively. If you're not sure what this means, consider exploring the Forum's Frontpage before posting on it."
+    : undefined;
   const contentType = initialData.contents?.originalContents?.type;
   const postId = initialData._id;
   const canSeeMarkdownToggle = contentType === "markdown"
@@ -1489,6 +1496,16 @@ const EditorSettingsSidebar = ({
                 </div>
               )}
             </form.Field>
+          </div>
+        )}
+
+        {canCrosspost && (
+          <div className={classes.accordionSection}>
+            <LWTooltip title={crosspostTooltip} placement="left-start" inlineBlock={false}>
+              <form.Field name="fmCrosspost">
+                {(field) => <FMCrosspostControl field={field} />}
+              </form.Field>
+            </LWTooltip>
           </div>
         )}
 

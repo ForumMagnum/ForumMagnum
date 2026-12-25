@@ -110,6 +110,9 @@ export function useAutoSavePostFields(
       const changedKeys = Object.entries(fieldMeta)
         .filter(([key, meta]) => {
           if (!meta.isDirty || EXCLUDE_FIELDS.has(key)) return false;
+          // On a published post, saving this creates or removes the crosspost
+          // immediately, so it has to wait for an explicit "Publish Changes".
+          if (key === 'fmCrosspost' && !values.draft) return false;
           const typedKey = key as keyof PostFormValues;
           return !isEqual(values[typedKey], lastEnqueuedRef.current[typedKey]);
         })

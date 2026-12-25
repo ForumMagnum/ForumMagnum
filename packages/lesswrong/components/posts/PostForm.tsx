@@ -573,6 +573,9 @@ const PostForm = ({
           if (data.updatePost.crosspostUpdateWarning) {
             flash({ messageString: data.updatePost.crosspostUpdateWarning, type: "error" });
           }
+          // Publishing can create a crosspost. Without its foreignPostId in the
+          // form, saving again from this page would create a second one.
+          formApi.setFieldValue('fmCrosspost', result.fmCrosspost, { dontUpdateMeta: true });
           if (publishAsMajorUpdate) {
             setIsMajorUpdate(false);
           }

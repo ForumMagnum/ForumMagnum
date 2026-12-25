@@ -5,8 +5,6 @@ import {
   fmCrosspostBaseUrlSetting,
 } from "../../lib/instanceSettings";
 import { useForeignApolloClient } from "../hooks/useForeignApolloClient";
-import FormControlLabel from "@/lib/vendor/@material-ui/core/src/FormControlLabel";
-import Checkbox from "@/lib/vendor/@material-ui/core/src/Checkbox";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import LoginIcon from "@/lib/vendor/@material-ui/icons/src/LockOpen"
 import UnlinkIcon from "@/lib/vendor/@material-ui/icons/src/RemoveCircle";
@@ -20,6 +18,7 @@ import { generateTokenRoute } from "@/lib/fmCrosspost/routes";
 import { TypedFieldApi } from "@/components/tanstack-form-components/BaseAppForm";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import Loading from "../vulcan-core/Loading";
+import { ToggleSwitch } from "../common/ToggleSwitch";
 
 const UsersCrosspostInfoQuery = gql(`
   query FMCrosspostControl($documentId: String) {
@@ -35,9 +34,23 @@ const styles = defineStyles('FMCrosspostControl', (theme: ThemeType) => ({
   root: {
     display: "flex",
     flexDirection: "column",
-    "& .MuiTypography-root": {
-      color: theme.palette.text.normal,
+    ...theme.typography.commentStyle,
+    fontSize: 13,
+  },
+  toggleRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: "11px 0",
+    cursor: "pointer",
+    userSelect: "none",
+    color: theme.palette.greyAlpha(0.68),
+    "&:hover": {
+      color: theme.palette.greyAlpha(0.87),
     },
+  },
+  account: {
+    marginBottom: 12,
   },
   link: {
     color: theme.palette.primary.main,
@@ -51,6 +64,8 @@ const styles = defineStyles('FMCrosspostControl', (theme: ThemeType) => ({
       background: theme.palette.buttons.imageUpload.hoverBackground,
     },
     color: theme.palette.text.invertedBackgroundText,
+    fontSize: 13,
+    textTransform: "none",
   },
   buttonIcon: {
     fontSize: 18,
@@ -179,6 +194,14 @@ export const FMCrosspostControl = ({ field }: {
     }
   }
 
+  const onToggle = () => {
+    field.handleChange({
+      ...field.state.value,
+      isCrosspost: !isCrosspost,
+      hostedHere: true,
+    });
+  }
+
   const onClickUnlink = async () => {
     await unlink();
     await refetch();
@@ -186,29 +209,20 @@ export const FMCrosspostControl = ({ field }: {
 
   return (
     <div className={classes.root}>
-      <FormControlLabel
-        label={`Crosspost to ${fmCrosspostSiteNameSetting.get(forumType)}`}
-        control={
-          <Checkbox
-            checked={isCrosspost}
-            onChange={(_, checked) => {
-              field.handleChange({
-                isCrosspost: checked,
-                hostedHere: true,
-              })
-            }}
-            disableRipple
-          />
-        }
-      />
+      <div className={classes.toggleRow} onClick={onToggle}>
+        <span>Crosspost to {fmCrosspostSiteNameSetting.get(forumType)}</span>
+        <ToggleSwitch value={!!isCrosspost} smallVersion />
+      </div>
       {error && <div className={classes.error}>Error: {error}</div>}
       {!error && isCrosspost &&
-        <FMCrosspostAuth
-          fmCrosspostUserId={document?.fmCrosspostUserId ?? undefined}
-          loading={loading}
-          onClickLogin={onClickLogin}
-          onClickUnlink={onClickUnlink}
-        />
+        <div className={classes.account}>
+          <FMCrosspostAuth
+            fmCrosspostUserId={document?.fmCrosspostUserId ?? undefined}
+            loading={loading}
+            onClickLogin={onClickLogin}
+            onClickUnlink={onClickUnlink}
+          />
+        </div>
       }
     </div>
   );
