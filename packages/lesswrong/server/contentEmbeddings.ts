@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-import partition from "lodash/partition";
 import sumBy from "lodash/sumBy";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 import { captureException } from "@/lib/sentryWrapper";
@@ -40,33 +38,26 @@ function getTitledParts(title: string | null, chunks: string[]): string[] {
   return chunks.length ? chunks.map(chunk => `${title}\n\n${chunk}`) : [title];
 }
 
-function prepareDocument({title, html, contextTitle, contextHtml, previousHash, ...document}: PendingEmbeddingDocument) {
+function prepareDocument({title, html, contextTitle, contextHtml, ...document}: PendingEmbeddingDocument) {
   const parts = getTitledParts(title, embeddingChunks(html));
   const contextText = [contextTitle, embeddingChunks(contextHtml)[0]].filter(Boolean).join("\n\n");
-  const context = contextText ? [contextText] : [];
-  const hash = createHash("sha256").update(JSON.stringify([context, parts])).digest("base64url");
-  return {...document, hash, context, parts, isUnchanged: hash === previousHash};
+  return {...document, context: contextText ? [contextText] : [], parts};
 }
 
 export async function processEmbeddingDocuments(
   repo: ContentEmbeddingsRepo, collectionName: EmbeddedCollectionName, pendingDocuments: PendingEmbeddingDocument[], dryRun = false,
 ) {
   const documents = pendingDocuments.map(prepareDocument);
-  const [unchanged, changed] = partition(documents, ({isUnchanged}) => isUnchanged);
   const totals = {
     documents: documents.length,
-    unchanged: unchanged.length,
-    chunks: sumBy(changed, ({parts}) => parts.length),
-    characters: sumBy(changed, ({context, parts}) => sumBy([...context, ...parts], text => text.length)),
+    chunks: sumBy(documents, ({parts}) => parts.length),
+    characters: sumBy(documents, ({context, parts}) => sumBy([...context, ...parts], text => text.length)),
     tokens: 0,
   };
   if (dryRun) return totals;
 
-  const {vectors, tokens} = await embedDocuments(changed);
-  await repo.save(collectionName, {
-    unchanged,
-    changed: changed.map((document, i) => ({...document, vectors: vectors[i]})),
-  });
+  const {vectors, tokens} = await embedDocuments(documents);
+  await repo.save(collectionName, documents.map((document, i) => ({...document, vectors: vectors[i]})));
   return {...totals, tokens};
 }
 

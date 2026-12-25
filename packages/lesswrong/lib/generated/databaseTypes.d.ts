@@ -331,7 +331,6 @@ interface DbContentEmbeddingDocument extends DbObject {
   collectionName: CollectionNameString
   createdAt: Date
   documentId: string
-  inputHash: string
   model: string
   version: string
 }

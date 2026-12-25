@@ -28,22 +28,12 @@ export interface PendingEmbeddingDocument extends EmbeddingFilterFields {
   contextTitle: string | null
   contextHtml: string | null
   version: string
-  previousHash: string | null
 }
 
-export interface PreparedDocument extends EmbeddingFilterFields {
+interface EmbeddedDocument extends EmbeddingFilterFields {
   id: string
   version: string
-  hash: string
-}
-
-export interface EmbeddedDocument extends PreparedDocument {
   vectors: number[][]
-}
-
-interface PreparedDocuments {
-  unchanged: PreparedDocument[]
-  changed: EmbeddedDocument[]
 }
 
 interface VectorMatch {
@@ -106,7 +96,7 @@ function checkedEmbedding(vector: number[] | undefined) {
 
 const toBinary = (embedding: string) => `binary_quantize(${embedding})::bit(${contentEmbeddingDimensions})`;
 
-async function getCurrentIds(collectionName: EmbeddedCollectionName, documents: PreparedDocument[], tx: ITask<{}>) {
+async function getCurrentIds(collectionName: EmbeddedCollectionName, documents: EmbeddedDocument[], tx: ITask<{}>) {
   const collection = embeddedCollections[collectionName];
   const {alias, tables, textJoins} = collection;
   const current = await tx.any<{id: string}>(`
@@ -118,29 +108,17 @@ async function getCurrentIds(collectionName: EmbeddedCollectionName, documents: 
   return new Set(current.map(({id}) => id));
 }
 
-async function saveVersions(collectionName: EmbeddedCollectionName, documents: PreparedDocument[], tx: ITask<{}>) {
+async function saveVersions(collectionName: EmbeddedCollectionName, documents: EmbeddedDocument[], tx: ITask<{}>) {
   await tx.none(`
     -- ContentEmbeddingsRepo.saveVersions
-    INSERT INTO "ContentEmbeddingDocuments" (_id, "collectionName", "documentId", version, model, "inputHash")
-    SELECT d._id, $(collectionName), d.id, d.version, $(model), d.hash
-    FROM json_to_recordset($(documents)::json) AS d(_id text, id text, version text, hash text)
-    ON CONFLICT ("collectionName", "documentId") DO UPDATE SET
-      version = EXCLUDED.version, model = EXCLUDED.model, "inputHash" = EXCLUDED."inputHash"
+    INSERT INTO "ContentEmbeddingDocuments" (_id, "collectionName", "documentId", version, model)
+    SELECT d._id, $(collectionName), d.id, d.version, $(model)
+    FROM json_to_recordset($(documents)::json) AS d(_id text, id text, version text)
+    ON CONFLICT ("collectionName", "documentId") DO UPDATE SET version = EXCLUDED.version, model = EXCLUDED.model
   `, {
     collectionName, model: contentEmbeddingModel,
-    documents: JSON.stringify(documents.map(({id, version, hash}) => ({_id: randomId(), id, version, hash}))),
+    documents: JSON.stringify(documents.map(({id, version}) => ({_id: randomId(), id, version}))),
   });
-}
-
-async function updateFilterFields(collectionName: EmbeddedCollectionName, documents: PreparedDocument[], tx: ITask<{}>) {
-  await tx.none(`
-    -- ContentEmbeddingsRepo.updateFilterFields
-    UPDATE "ContentEmbeddingChunks" e
-    SET "postId" = d."postId", "tagId" = d."tagId", "userId" = d."userId", "postedAt" = d."postedAt", af = d.af
-    FROM json_to_recordset($(documents)::json)
-      AS d(id text, "postId" text, "tagId" text, "userId" text, "postedAt" timestamptz, af bool)
-    WHERE e."collectionName" = $(collectionName) AND e."documentId" = d.id
-  `, {collectionName, documents: JSON.stringify(documents)});
 }
 
 async function replaceChunks(collectionName: EmbeddedCollectionName, documents: EmbeddedDocument[], tx: ITask<{}>) {
@@ -165,13 +143,11 @@ async function replaceChunks(collectionName: EmbeddedCollectionName, documents: 
   `, {collectionName, chunks: JSON.stringify(chunks)});
 }
 
-async function saveDocuments(collectionName: EmbeddedCollectionName, {unchanged, changed}: PreparedDocuments, tx: ITask<{}>) {
-  const documents = [...unchanged, ...changed];
+async function saveDocuments(collectionName: EmbeddedCollectionName, documents: EmbeddedDocument[], tx: ITask<{}>) {
   const currentIds = await getCurrentIds(collectionName, documents, tx);
-  const isCurrent = ({id}: PreparedDocument) => currentIds.has(id);
-  await saveVersions(collectionName, documents.filter(isCurrent), tx);
-  await updateFilterFields(collectionName, unchanged.filter(isCurrent), tx);
-  await replaceChunks(collectionName, changed.filter(isCurrent), tx);
+  const currentDocuments = documents.filter(({id}) => currentIds.has(id));
+  await saveVersions(collectionName, currentDocuments, tx);
+  await replaceChunks(collectionName, currentDocuments, tx);
 }
 
 class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
@@ -189,7 +165,6 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
       -- ContentEmbeddingsRepo.pending
       SELECT ${alias}._id AS id, ${title} AS title, ${html} AS html, ${contextTitle} AS "contextTitle",
         ${contextHtml} AS "contextHtml", ${version} AS version,
-        CASE WHEN e.model = $(model) THEN e."inputHash" END AS "previousHash",
         ${filterFields.postId} AS "postId", ${filterFields.tagId} AS "tagId", ${filterFields.userId} AS "userId",
         ${filterFields.postedAt} AS "postedAt", ${filterFields.af} AS af
       FROM ${tables} ${textJoins}
@@ -201,7 +176,7 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
     `, {model: contentEmbeddingModel, ...scope, limit: "ids" in scope ? scope.ids.length : scope.limit});
   }
 
-  async save(collectionName: EmbeddedCollectionName, documents: PreparedDocuments) {
+  async save(collectionName: EmbeddedCollectionName, documents: EmbeddedDocument[]) {
     await this.getRawDb().tx(tx => saveDocuments(collectionName, documents, tx));
   }
 

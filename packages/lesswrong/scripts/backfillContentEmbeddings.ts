@@ -8,12 +8,12 @@ import { isVoyageUnavailable } from "@/server/voyage/contextualEmbeddings";
 
 const groupSizes: Record<EmbeddedCollectionName, number> = {Posts: 16, Comments: 256, Tags: 16};
 
-const totalNames = ["documents", "unchanged", "chunks", "characters", "tokens", "failed"] as const;
+const totalNames = ["documents", "chunks", "characters", "tokens", "failed"] as const;
 type BackfillTotals = Record<typeof totalNames[number], number>;
 
 function addTotals(totals: BackfillTotals[]): BackfillTotals {
-  const [documents, unchanged, chunks, characters, tokens, failed] = totalNames.map(name => sumBy(totals, name));
-  return {documents, unchanged, chunks, characters, tokens, failed};
+  const [documents, chunks, characters, tokens, failed] = totalNames.map(name => sumBy(totals, name));
+  return {documents, chunks, characters, tokens, failed};
 }
 
 async function backfillGroup(

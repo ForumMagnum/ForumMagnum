@@ -5,7 +5,6 @@ const schema = {
   createdAt: DEFAULT_CREATED_AT_FIELD,
   collectionName: {database: {type: "TEXT", typescriptType: "CollectionNameString", nullable: false}},
   documentId: {database: {type: "VARCHAR(27)", nullable: false}},
-  inputHash: {database: {type: "TEXT", nullable: false}},
   version: {database: {type: "TEXT", nullable: false}},
   model: {database: {type: "TEXT", nullable: false}},
 } satisfies Record<string, CollectionFieldSpecification<"ContentEmbeddingDocuments">>;
