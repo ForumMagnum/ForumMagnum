@@ -1,3 +1,5 @@
+import { mainResultLimits, otherResultLimits } from "@/server/search/publicSearchLimits";
+
 export const readingGuideMarkdown = (urlPrefix: string) => `---
 name: lesswrong
 version: 3.0.0
@@ -23,14 +25,33 @@ Terms used below:
 
     curl "${urlPrefix}/api/search?search=corrigibility&type=comments&author=eliezer_yudkowsky&after=2022-01-01&before=2023-01-01"
 
-Keyword search, with the best matches first. Only \`search\` is required.
+Finds posts, comments and wikitags by keyword and by meaning, with the best matches
+first. Users and sequences are found by keyword only. Only \`search\` is required.
 
+Describe what you're looking for in a few words or a sentence, and try several
+searches with different wording. To find a post you know of, search for words from
+its title and its author's name. For an exact phrase, put it in double quotes, which
+turns off searching by meaning.
+
+- mode: hybrid, keyword or semantic. Default: hybrid, which works as described above.
+  keyword searches by keyword only. semantic searches by meaning only, so it can't
+  find users or sequences, and quotes don't work
 - type: posts, comments, tags, users or sequences. Default: all of them
 - author: a user's slug
 - tag: a wikitag's slug
 - after, before: publication date as YYYY-MM-DD, in UTC. Includes the after date,
   but not the before date
-- limit: results of each type. Default 5, maximum 20
+- includeNegativeKarma: true to include posts with negative karma, which are left
+  out by default
+- excludeAuthor: a user's slug. Leaves out their posts, including ones they
+  coauthored, and their comments
+- excludeTag: a wikitag's slug. Leaves out posts with the tag, comments on those posts,
+  comments on the wikitag, and the wikitag itself
+- excludePostAndComments: a post's ID. Leaves out the post and all comments on it
+- excludeCommentAndReplies: a comment's ID. Leaves out the comment and every reply
+  under it, at any depth
+- limit: results of each type. Default ${mainResultLimits.default} for posts and comments (maximum ${mainResultLimits.max}), and
+  ${otherResultLimits.default} for the others (maximum ${otherResultLimits.max})
 - page: starts at 0
 
 For giving several values at once, and what each filter applies to, see

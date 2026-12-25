@@ -124,6 +124,27 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
     return rows.map(row => row._id);
   }
 
+  /**
+   * The IDs of the given comments and of every reply under them. This doesn't
+   * check whether the comments are visible.
+   */
+  async getCommentIdsWithReplies(commentIds: string[]): Promise<string[]> {
+    const rows = await this.getRawDb().any<{ _id: string }>(`
+      -- CommentsRepo.getCommentIdsWithReplies
+      WITH RECURSIVE threads AS (
+        SELECT c."_id"
+        FROM "Comments" c
+        WHERE c."_id" = ANY($(commentIds)::TEXT[]) OR c."topLevelCommentId" = ANY($(commentIds)::TEXT[])
+        UNION
+        SELECT reply."_id"
+        FROM "Comments" reply
+        INNER JOIN threads ON reply."parentCommentId" = threads."_id"
+      )
+      SELECT "_id" FROM threads
+    `, { commentIds });
+    return rows.map(row => row._id);
+  }
+
   async getPromotedCommentsOnPosts(postIds: string[]): Promise<(DbComment|null)[]> {
     const rawComments = await this.manyOrNone(`
       -- CommentsRepo.getPromotedCommentsOnPosts
@@ -313,6 +334,14 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
       ${this.getSearchDocumentQuery()}
       WHERE c."_id" = $1
     `, [id]);
+  }
+
+  getSearchDocumentsByIds(ids: string[]): Promise<SearchComment[]> {
+    return this.getRawDb().any(`
+      -- CommentsRepo.getSearchDocumentsByIds
+      ${this.getSearchDocumentQuery()}
+      WHERE c."_id" = ANY($(ids)::text[])
+    `, {ids});
   }
 
   getSearchDocuments(limit: number, afterId: string | null): Promise<SearchComment[]> {

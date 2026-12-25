@@ -51,7 +51,11 @@ export type QueryData = {
   filters: QueryFilter[],
   // Providing coordinates will trigger a special case, which sorts results by distance and ignores relevance
   coordinates?: number[],
+  includeNegativeKarma?: IncludeNegativeKarma,
 }
+
+/** Whether to find posts with negative karma. The default is only if the search matches their title. */
+export type IncludeNegativeKarma = boolean | "ifTitleMatches";
 
 export type Fuzziness = "AUTO" | number;
 
@@ -267,8 +271,10 @@ class ElasticQuery {
 
   private compileFiltersUnlessTitleMatches(): QueryDslQueryContainer[] {
     const {title, filtersUnlessTitleMatches = []} = this.config;
+    const {includeNegativeKarma = "ifTitleMatches"} = this.queryData;
+    if (includeNegativeKarma === true) return [];
     const search = positiveText(this.queryData.search);
-    if (!title || distinctContentWords(search).length < 2) {
+    if (!includeNegativeKarma || !title || distinctContentWords(search).length < 2) {
       return filtersUnlessTitleMatches;
     }
     const titleMatch: QueryDslQueryContainer = {match: {[title]: {query: search, operator: "and"}}};

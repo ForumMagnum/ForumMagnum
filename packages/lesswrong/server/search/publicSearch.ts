@@ -1,40 +1,64 @@
 import { GraphQLError } from "graphql";
 import difference from "lodash/difference";
+import groupBy from "lodash/groupBy";
 import intersection from "lodash/intersection";
 import keyBy from "lodash/keyBy";
+import truncate from "lodash/truncate";
 import uniq from "lodash/uniq";
 import { loadByIds } from "@/lib/loaders";
-import { maxSearchFilterIds, type SearchFilterParams } from "@/lib/search/searchFilters";
+import { maxSearchFilterIds, type SearchExclusions, type SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import { accessFilterMultiple } from "@/lib/utils/schemaUtils";
-import { filterNonnull } from "@/lib/utils/typeGuardUtils";
-import { indexNameToConfig } from "@/server/search/elastic/ElasticConfig";
-import { getSearchService } from "@/server/search/searchRequest";
+import { filterNonnull, objectKeys } from "@/lib/utils/typeGuardUtils";
+import { embeddingChunks } from "@/server/contentEmbeddings";
+import { collectionNameToConfig } from "@/server/search/elastic/ElasticConfig";
+import type { IncludeNegativeKarma } from "@/server/search/elastic/ElasticQuery";
+import { readSearch } from "@/server/search/elastic/ElasticSearchReading";
+import type { QueryToken } from "@/server/search/elastic/parseQuery";
+import { canSearchByMeaning, loadSearchDocuments, type SearchMatch, type SearchMode, searchModes } from "@/server/search/publicSearchRanking";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 
 export type SearchResultType = Lowercase<SearchIndexCollectionName>;
 export const searchResultTypes: SearchResultType[] = ["posts", "comments", "tags", "users", "sequences"];
 
 const maxQueryLength = 1000;
-const maxElasticsearchDepth = 10_000;
+const semanticSnippetLength = 300;
+
+const operatorNames: Record<QueryToken["type"], string | null> = {
+  should: null,
+  must: "the quotes",
+  not: "the excluded word",
+  user: "the author operator",
+  tag: "the tag operator",
+};
 
 const typesWithoutAuthors: SearchResultType[] = ["tags"];
 const typesWithoutTags: SearchResultType[] = ["users", "sequences"];
+const typesWithoutEmbeddings = searchResultTypes.filter(type => !canSearchByMeaning(type));
 
 export interface PublicSearchFilters {
+  mode: SearchMode;
   types?: SearchResultType[] | null;
   authorSlugs?: string[] | null;
   tagSlugs?: string[] | null;
   after?: Date | null;
   before?: Date | null;
+  includeNegativeKarma?: boolean | null;
+  excludeAuthorSlugs?: string[] | null;
+  excludeTagSlugs?: string[] | null;
+  excludePostsAndComments?: string[] | null;
+  excludeCommentsAndReplies?: string[] | null;
 }
 
-interface ResolvedSearchFilters {
+export interface ResolvedSearchFilters {
+  mode: SearchMode;
   types: SearchResultType[];
   params: SearchFilterParams;
+  exclusions?: SearchExclusions;
+  includeNegativeKarma: IncludeNegativeKarma;
 }
 
-interface PublicSearchPage {
+export interface PublicSearchPage {
   query: string;
   limit: number;
   offset: number;
@@ -53,11 +77,23 @@ export interface PublicSearchResult {
 
 interface PublicSearchResults {
   results: PublicSearchResult[];
-  totalCount: number;
+  /** The number of keyword matches, or null if there was no keyword search */
+  totalCount: number | null;
+  /** Anything the reader should know about how the search was done */
+  notice?: string;
 }
 
 export function searchInputError(message: string): GraphQLError {
   return new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT", noSentryCapture: true } });
+}
+
+export function parseSearchMode(value: string): SearchMode {
+  const validModes = objectKeys(searchModes);
+  const mode = validModes.find(validMode => validMode === value.toLowerCase());
+  if (!mode) {
+    throw searchInputError(`Unknown mode "${value}". Valid modes: ${validModes.join(", ")}.`);
+  }
+  return mode;
 }
 
 /** JavaScript reads dates like 2022-02-31 as a day in the next month */
@@ -85,6 +121,10 @@ async function getAuthorId(slug: string, { Users }: ResolverContext): Promise<st
   return user._id;
 }
 
+function getAuthorIds(slugs: string[], context: ResolverContext): Promise<string[]> {
+  return Promise.all(slugs.map(slug => getAuthorId(slug, context)));
+}
+
 async function getTagId(slug: string, { Tags }: ResolverContext): Promise<string> {
   const tag = await Tags.findOne({ slug, deleted: false }) ?? await Tags.findOne({ oldSlugs: slug, deleted: false });
   if (!tag) {
@@ -93,34 +133,82 @@ async function getTagId(slug: string, { Tags }: ResolverContext): Promise<string
   return tag._id;
 }
 
-function getSearchableTypes({ types, authorSlugs, tagSlugs }: PublicSearchFilters): SearchResultType[] {
+function getTagIds(slugs: string[], context: ResolverContext): Promise<string[]> {
+  return Promise.all(slugs.map(slug => getTagId(slug, context)));
+}
+
+async function loadViewableDocuments<N extends SearchIndexCollectionName>(collectionName: N, ids: string[], context: ResolverContext) {
+  const documents = await loadByIds(context, collectionName, ids);
+  return await accessFilterMultiple(context.currentUser, collectionName, documents, context);
+}
+
+function rejectUnknownIds(type: "post" | "comment", ids: string[], viewableDocuments: { _id?: string }[]) {
+  const viewableIds = viewableDocuments.map(({ _id }) => _id);
+  const unknownId = ids.find(id => !viewableIds.includes(id));
+  if (unknownId !== undefined) {
+    throw searchInputError(`Unknown ${type} "${unknownId}". Use the ID from the ${type}'s URL.`);
+  }
+}
+
+async function checkPostIds(ids: string[], context: ResolverContext): Promise<string[]> {
+  rejectUnknownIds("post", ids, await loadViewableDocuments("Posts", ids, context));
+  return ids;
+}
+
+/** Also checks the post or wikitag that each comment is on */
+async function getThreadCommentIds(ids: string[], context: ResolverContext): Promise<string[]> {
+  if (!ids.length) return [];
+  const comments = await loadViewableDocuments("Comments", ids, context);
+  const [posts, tags] = await Promise.all([
+    loadViewableDocuments("Posts", filterNonnull(comments.map(({ postId }) => postId)), context),
+    loadViewableDocuments("Tags", filterNonnull(comments.map(({ tagId }) => tagId)), context),
+  ]);
+  const viewablePageIds = [...posts, ...tags].map(({ _id }) => _id);
+  const viewableComments = comments.filter(({ postId, tagId }) => (
+    filterNonnull([postId, tagId]).every(pageId => viewablePageIds.includes(pageId))
+  ));
+  rejectUnknownIds("comment", ids, viewableComments);
+  return await context.repos.comments.getCommentIdsWithReplies(ids);
+}
+
+function rejectTypes(types: SearchResultType[] | null | undefined, unsupportedTypes: SearchResultType[], feature: string) {
+  const invalidTypes = intersection(types, unsupportedTypes);
+  if (invalidTypes.length) {
+    throw searchInputError(`${feature} can't be used when searching for ${invalidTypes.join(" or ")}.`);
+  }
+}
+
+function getSearchableTypes({ mode, types, authorSlugs, tagSlugs }: PublicSearchFilters): SearchResultType[] {
   const withoutAuthors = authorSlugs?.length ? typesWithoutAuthors : [];
   const withoutTags = tagSlugs?.length ? typesWithoutTags : [];
-  const invalidForAuthors = intersection(types, withoutAuthors);
-  if (invalidForAuthors.length) {
-    throw searchInputError(`The author filter can't be used when searching for ${invalidForAuthors.join(" or ")}.`);
-  }
-  const invalidForTags = intersection(types, withoutTags);
-  if (invalidForTags.length) {
-    throw searchInputError(`The tag filter can't be used when searching for ${invalidForTags.join(" or ")}.`);
-  }
-  return types?.length ? uniq(types) : difference(searchResultTypes, withoutAuthors, withoutTags);
+  const withoutEmbeddings = mode === "semantic" ? typesWithoutEmbeddings : [];
+  rejectTypes(types, withoutAuthors, "The author filter");
+  rejectTypes(types, withoutTags, "The tag filter");
+  rejectTypes(types, withoutEmbeddings, "Semantic mode");
+  return types?.length ? uniq(types) : difference(searchResultTypes, withoutAuthors, withoutTags, withoutEmbeddings);
 }
 
 export async function resolveSearchFilters(filters: PublicSearchFilters, context: ResolverContext): Promise<ResolvedSearchFilters> {
-  const { authorSlugs, tagSlugs, after, before } = filters;
-  if (Math.max(authorSlugs?.length ?? 0, tagSlugs?.length ?? 0) > maxSearchFilterIds) {
-    throw searchInputError(`At most ${maxSearchFilterIds} authors and ${maxSearchFilterIds} tags can be given.`);
+  const { after, before } = filters;
+  const { authorSlugs, tagSlugs, excludeAuthorSlugs, excludeTagSlugs, excludePostsAndComments, excludeCommentsAndReplies } = filters;
+  const valueLists = [authorSlugs, tagSlugs, excludeAuthorSlugs, excludeTagSlugs, excludePostsAndComments, excludeCommentsAndReplies];
+  if (valueLists.some(values => (values?.length ?? 0) > maxSearchFilterIds)) {
+    throw searchInputError(`Each filter takes at most ${maxSearchFilterIds} values.`);
   }
   if (after && before && after >= before) {
     throw searchInputError("The after date must be earlier than the before date.");
   }
   const types = getSearchableTypes(filters);
-  const [authorIds, tagIds] = await Promise.all([
-    Promise.all((authorSlugs ?? []).map(slug => getAuthorId(slug, context))),
-    Promise.all((tagSlugs ?? []).map(slug => getTagId(slug, context))),
+  const [authorIds, tagIds, excludedAuthorIds, excludedTagIds, excludedPostIds, excludedCommentIds] = await Promise.all([
+    getAuthorIds(authorSlugs ?? [], context),
+    getTagIds(tagSlugs ?? [], context),
+    getAuthorIds(excludeAuthorSlugs ?? [], context),
+    getTagIds(excludeTagSlugs ?? [], context),
+    checkPostIds(excludePostsAndComments ?? [], context),
+    getThreadCommentIds(excludeCommentsAndReplies ?? [], context),
   ]);
   return {
+    mode: filters.mode,
     types,
     params: {
       authorIds,
@@ -129,22 +217,96 @@ export async function resolveSearchFilters(filters: PublicSearchFilters, context
       publishedBefore: before ? before.getTime() - 1 : undefined,
       af: context.forumType === "AlignmentForum" ? true : undefined,
     },
+    exclusions: {
+      authorIds: excludedAuthorIds,
+      tagIds: excludedTagIds,
+      postIds: excludedPostIds,
+      commentIds: excludedCommentIds,
+    },
+    includeNegativeKarma: filters.includeNegativeKarma ?? false,
   };
 }
 
-async function loadVisibleDocuments<N extends SearchIndexCollectionName>(collectionName: N, hits: SearchDocument[], context: ResolverContext) {
-  const ids = hits.filter(hit => hit._index === collectionName.toLowerCase()).map(hit => hit._id);
-  const documents = await loadByIds(context, collectionName, ids);
-  return keyBy(await accessFilterMultiple(context.currentUser, collectionName, documents, context), "_id");
+async function loadMatchedDocuments<N extends SearchIndexCollectionName>(collectionName: N, matches: SearchMatch[], context: ResolverContext) {
+  const ids = matches.filter(match => match.collectionName === collectionName).map(({ id }) => id);
+  return keyBy(await loadViewableDocuments(collectionName, ids, context), "_id");
 }
 
-function getSnippet(hit: SearchDocument): string | null {
-  const snippet: string | undefined = hit._snippetResult?.[indexNameToConfig(hit._index).snippet]?.value;
-  return snippet ? htmlToTextDefault(snippet).replace(/\s+/g, " ").trim() : null;
+function getSnippet(hit: SearchDocument, { collectionName, closestChunk }: SearchMatch): string | null {
+  const field = collectionNameToConfig(collectionName).snippet;
+  const keywordSnippet: string | undefined = hit._snippetResult?.[field]?.value;
+  if (keywordSnippet) return htmlToTextDefault(keywordSnippet).replace(/\s+/g, " ").trim();
+  if (closestChunk === undefined) return null;
+  const chunks = embeddingChunks(hit[field]);
+  // An edited document can be found by the embeddings of its previous text
+  const text = chunks[closestChunk] ?? chunks[0];
+  return text ? truncate(text.replace(/\s+/g, " "), { length: semanticSnippetLength, separator: " " }) : null;
+}
+
+async function loadResults(matches: SearchMatch[], context: ResolverContext): Promise<PublicSearchResult[]> {
+  const [searchDocuments, posts, comments, tags, users, sequences] = await Promise.all([
+    loadSearchDocuments(matches, context),
+    loadMatchedDocuments("Posts", matches, context),
+    loadMatchedDocuments("Comments", matches, context),
+    loadMatchedDocuments("Tags", matches, context),
+    loadMatchedDocuments("Users", matches, context),
+    loadMatchedDocuments("Sequences", matches, context),
+  ]);
+  const results = matches.map((match): PublicSearchResult | null => {
+    const { collectionName, id } = match;
+    const hit = match.hit ?? searchDocuments[id];
+    if (!hit) return null;
+    const shared = { hit, snippet: getSnippet(hit, match) };
+    switch (collectionName) {
+      case "Posts": return posts[id] ? { type: "posts", post: posts[id], ...shared } : null;
+      case "Comments": return comments[id] ? { type: "comments", comment: comments[id], ...shared } : null;
+      case "Tags": return tags[id] ? { type: "tags", tag: tags[id], ...shared } : null;
+      case "Users": return users[id] ? { type: "users", user: users[id], ...shared } : null;
+      case "Sequences": return sequences[id] ? { type: "sequences", sequence: sequences[id], ...shared } : null;
+    }
+  });
+  return filterNonnull(results);
+}
+
+/** Moves comments up to the highest one from the same discussion, which is a top-level comment and all of its replies */
+function putDiscussionsTogether(results: PublicSearchResult[]): PublicSearchResult[] {
+  return Object.values(groupBy(results, ({ comment, hit }) => comment?.topLevelCommentId ?? hit._id)).flat();
+}
+
+/** Words like "superintelligence" have as many letters as an ID */
+function isWord(text: string): boolean {
+  return /^([A-Z]?[a-z]+|[A-Z]+)$/.test(text);
+}
+
+/** Says why the text can only be searched for by keyword, if it can't also be by meaning */
+function getKeywordOnlyNotice(query: string): string | undefined {
+  const reading = readSearch(query);
+  if (reading.t === "Advanced") {
+    const operators = uniq(filterNonnull(reading.tokens.map(({ type }) => operatorNames[type]))).join(" and ");
+    return `Only keywords were used, because of ${operators}. Leave out ${operators} to also search by meaning.`;
+  }
+  if (reading.t === "Identifier") {
+    return "Only keywords were used, because the search is a link. Search for words instead to also search by meaning.";
+  }
+  if (reading.pastedId && !isWord(reading.pastedId)) {
+    return "Only keywords were used, because the search looks like an ID. Search for words instead to also search by meaning.";
+  }
+  return undefined;
+}
+
+function getModeForQuery({ mode, types }: ResolvedSearchFilters, query: string): { mode: SearchMode; notice?: string } {
+  if (mode === "keyword") return { mode };
+  if (mode === "semantic") {
+    const hasOperators = readSearch(query).t === "Advanced";
+    return { mode, notice: hasOperators ? "Quotes and operators don't work in semantic mode." : undefined };
+  }
+  if (!types.some(canSearchByMeaning)) return { mode: "keyword" };
+  const notice = getKeywordOnlyNotice(query);
+  return { mode: notice ? "keyword" : "hybrid", notice };
 }
 
 export async function runPublicSearch(
-  { types, params }: ResolvedSearchFilters,
+  filters: ResolvedSearchFilters,
   { query, limit, offset }: PublicSearchPage,
   context: ResolverContext,
 ): Promise<PublicSearchResults> {
@@ -152,33 +314,13 @@ export async function runPublicSearch(
   if (!trimmedQuery || trimmedQuery.length > maxQueryLength) {
     throw searchInputError(`The search text must be between 1 and ${maxQueryLength} characters.`);
   }
-  if (offset + limit > maxElasticsearchDepth) {
-    throw searchInputError(`Only the first ${maxElasticsearchDepth} results can be fetched. Narrow the search with filters instead.`);
+  const { mode, notice: modeNotice } = getModeForQuery(filters, trimmedQuery);
+  const { rank, maxDepth } = searchModes[mode];
+  if (offset + limit > maxDepth) {
+    throw searchInputError(`Only the first ${maxDepth} results can be fetched. Narrow the search with filters instead.`);
   }
 
-  const { hits, nbHits } = await getSearchService().runUnifiedQuery({
-    indexName: types.join(","),
-    params: { ...params, query: trimmedQuery, hitsPerPage: limit, highlightPreTag: "", highlightPostTag: "" },
-  }, { offset });
-
-  const [posts, comments, tags, users, sequences] = await Promise.all([
-    loadVisibleDocuments("Posts", hits, context),
-    loadVisibleDocuments("Comments", hits, context),
-    loadVisibleDocuments("Tags", hits, context),
-    loadVisibleDocuments("Users", hits, context),
-    loadVisibleDocuments("Sequences", hits, context),
-  ]);
-  const results = hits.map((hit): PublicSearchResult | null => {
-    const id = hit._id;
-    const shared = { hit, snippet: getSnippet(hit) };
-    switch (hit._index) {
-      case "posts": return posts[id] ? { type: "posts", post: posts[id], ...shared } : null;
-      case "comments": return comments[id] ? { type: "comments", comment: comments[id], ...shared } : null;
-      case "tags": return tags[id] ? { type: "tags", tag: tags[id], ...shared } : null;
-      case "users": return users[id] ? { type: "users", user: users[id], ...shared } : null;
-      case "sequences": return sequences[id] ? { type: "sequences", sequence: sequences[id], ...shared } : null;
-      default: throw new Error(`Unexpected search index: ${hit._index}`);
-    }
-  });
-  return { results: filterNonnull(results), totalCount: nbHits };
+  const { matches, totalCount, notice = modeNotice } = await rank(filters, { query: trimmedQuery, limit, offset }, context);
+  const results = await loadResults(matches, context);
+  return { results: mode === "keyword" ? results : putDiscussionsTogether(results), totalCount, notice };
 }

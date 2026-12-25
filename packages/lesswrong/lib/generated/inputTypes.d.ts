@@ -1161,7 +1161,8 @@ interface SearchResult {
 
 interface SearchResults {
   results: Array<SearchResult>;
-  totalCount: number;
+  totalCount: number | null;
+  notice: string | null;
 }
 
 interface FireResearchConversationInput {

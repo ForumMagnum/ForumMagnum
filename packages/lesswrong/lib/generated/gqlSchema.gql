@@ -1062,19 +1062,32 @@ type SearchResult {
 
 type SearchResults {
   results: [SearchResult!]!
-  totalCount: Int!
+  "Number of keyword matches, or null in semantic mode"
+  totalCount: Int
+  "Says if a hybrid search only used keywords, or a semantic search ignored quotes or operators, and why"
+  notice: String
 }
 
 extend type Query {
   """
-  Keyword search. Several authorSlugs or tagSlugs match documents with any of
-  them. Posts and comments match the tags of the post, and tags match themselves.
+  The mode is hybrid, keyword or semantic. Hybrid finds posts, comments and tags
+  by keyword and by meaning, or only by keyword for an exact phrase in double
+  quotes. Keyword uses only keywords, and semantic only meaning. Users and
+  sequences are always found by keyword, so semantic can't search for them.
+  Posts with negative karma are left out unless includeNegativeKarma is true.
+  Several authorSlugs or tagSlugs match documents with any of them. Posts and
+  comments match the tags of the post, and tags match themselves.
   Users and sequences have no tags, and tags have no author.
+  excludeAuthorSlugs leaves out posts, including coauthored ones, and comments
+  by the authors. excludeTagSlugs leaves out the tags, posts with them, and
+  comments on either. excludePostsAndComments takes post IDs, and leaves out the
+  posts and all comments on them. excludeCommentsAndReplies takes comment IDs, and
+  leaves out the comments and every reply under them, at any depth.
   Dates are when a post or comment was published, or when a tag, user or
   sequence was created: from after, up to but not including before. They can be
   YYYY-MM-DD or a full ISO 8601 time, in UTC.
   """
-  search(query: String!, types: [SearchResultType!], authorSlugs: [String!], tagSlugs: [String!], after: String, before: String, limit: Int! = 10, offset: Int! = 0): SearchResults!
+  search(query: String!, mode: String! = "hybrid", types: [SearchResultType!], authorSlugs: [String!], tagSlugs: [String!], after: String, before: String, includeNegativeKarma: Boolean! = false, excludeAuthorSlugs: [String!], excludeTagSlugs: [String!], excludePostsAndComments: [String!], excludeCommentsAndReplies: [String!], limit: Int! = 20, offset: Int! = 0): SearchResults!
 }
 
 extend type Mutation {

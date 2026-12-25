@@ -4,6 +4,7 @@ import type { SearchResult, SearchResultHit } from "./SearchResult";
 import { algoliaIndexPrefix } from '@/lib/instanceSettings';
 import { indexNameToConfig, indexToCollectionName } from "./ElasticConfig";
 import {
+  IncludeNegativeKarma,
   QueryFilter,
   QueryFilterOperator,
   getSearchOriginDate,
@@ -19,11 +20,17 @@ import { backgroundTask } from "@/server/utils/backgroundTask";
 import { compileSearchQuery, personSearchApplies, wantsUpcomingEvents } from "./ElasticAdditiveRanking";
 import { compilePersonLookup, PersonCandidate, PersonSearch, resolvePersonSearch } from "./ElasticPersonSearch";
 import { readSearch } from "./ElasticSearchReading";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchExclusions, SearchFilterParams } from "@/lib/search/searchFilters";
 
 type SanitizedIndexName = {
   index: string,
   sorting?: string,
+}
+
+interface UnifiedQueryOptions {
+  offset?: number;
+  includeNegativeKarma?: IncludeNegativeKarma;
+  exclusions?: SearchExclusions;
 }
 
 type NamedHighlight = {
@@ -99,7 +106,7 @@ class ElasticService {
     return this.toSearchResult(indexName, params, result, start);
   }
 
-  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery, options: {offset?: number} = {}): Promise<SearchResult> {
+  async runUnifiedQuery({indexName, params}: UnifiedSearchQuery, options: UnifiedQueryOptions = {}): Promise<SearchResult> {
     if (options.offset !== undefined && params.page !== undefined) {
       throw new Error("Give either a page or an offset, not both");
     }
@@ -116,8 +123,11 @@ class ElasticService {
       limit: hitsPerPage,
       preTag: highlightPreTag,
       postTag: highlightPostTag,
+      includeNegativeKarma: options.includeNegativeKarma,
+      exclusions: options.exclusions,
     });
-    const result = isEmptyUnifiedQuery(params)
+    const canUseCachedRanking = isEmptyUnifiedQuery(params) && !options.exclusions && options.includeNegativeKarma === undefined;
+    const result = canUseCachedRanking
       ? await this.searchWithCachedRanking(collectionNames, filters, request)
       : await this.client.completeSearch<ElasticDocument>(request);
     return this.toSearchResult(indexName, params, result, start);

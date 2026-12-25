@@ -46,6 +46,16 @@ class TagsRepo extends AbstractRepo<"Tags"> {
     return result && this.addLensesToDescription(result);
   }
 
+  async getSearchDocumentsByIds(ids: string[]): Promise<SearchTag[]> {
+    const results = await this.getRawDb().any<SearchTag>(`
+      -- TagsRepo.getSearchDocumentsByIds
+      ${this.getSearchDocumentQuery()}
+      WHERE t."_id" = ANY($(ids)::text[])
+    `, {ids});
+
+    return Promise.all(results.map(result => this.addLensesToDescription(result)));
+  }
+
   async getSearchDocuments(limit: number, afterId: string | null): Promise<SearchTag[]> {
     const results = await this.getRawDb().any(`
       -- TagsRepo.getSearchDocuments

@@ -4,9 +4,9 @@ import type {
   SearchHighlightField,
   SearchRequest,
 } from "@elastic/elasticsearch/lib/api/types";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchExclusions, SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
-import ElasticQuery from "./ElasticQuery";
+import ElasticQuery, { type IncludeNegativeKarma } from "./ElasticQuery";
 import { IndexConfig, collectionNameToConfig } from "./ElasticConfig";
 import { contentTokens } from "./parseQuery";
 import type { PersonConfidence, PersonSearch } from "./ElasticPersonSearch";
@@ -74,6 +74,7 @@ const titleGateScript = `${popularityGate}
 const searchSort: SearchRequest["sort"] = [{_score: {order: "desc"}}, {publicDateMs: {order: "desc", missing: "_last", unmapped_type: "long"}}, {objectID: "asc"}, {_index: "asc"}];
 
 const tagFilterFields: Partial<Record<SearchIndexCollectionName, string>> = {Posts: "tags._id", Users: "tags._id", Comments: "tags", Tags: "objectID"};
+const postFilterFields: Partial<Record<SearchIndexCollectionName, string>> = {Posts: "objectID", Comments: "postId.keyword"};
 const creditedAuthorFields: Partial<Record<SearchIndexCollectionName, string>> = {Posts: "coauthorIds", Sequences: "collectedAuthorIds"};
 
 const anyOf = (should: Query[]): Query => ({bool: {should, minimum_should_match: 1}});
@@ -127,6 +128,18 @@ function filterClauses(collectionName: SearchIndexCollectionName, filters: Searc
     ...(published ? [{range: {publicDateMs: {gte: publishedAfter, lte: publishedBefore}}}] : []),
     ...(af && collectionName !== "Tags" ? [{term: {af: true}}] : []),
   ];
+}
+
+function exclusionClauses(collectionName: SearchIndexCollectionName, {authorIds, tagIds, postIds, commentIds}: SearchExclusions): Query[] {
+  if (collectionName === "Users" || collectionName === "Sequences") return [];
+  const postField = postFilterFields[collectionName];
+  const excluded = [
+    ...(authorIds.length ? [authorClause(collectionName, authorIds)] : []),
+    ...tagClauses(collectionName, {tagIds}),
+    ...(postIds.length && postField ? [{terms: {[postField]: postIds}}] : []),
+    ...(commentIds.length ? [{terms: {objectID: commentIds}}] : []),
+  ];
+  return excluded.length ? [{bool: {should: [], must_not: excluded}}] : [];
 }
 
 function identifierQuery(collectionName: SearchIndexCollectionName, identifier: SearchIdentifier): Query | undefined {
@@ -383,6 +396,8 @@ interface SearchQueryData {
   preTag?: string;
   postTag?: string;
   person?: PersonSearch;
+  includeNegativeKarma?: IncludeNegativeKarma;
+  exclusions?: SearchExclusions;
 }
 
 const highlightQuery = (field: string, search: string): Query => ({match: {[field]: {query: search}}});
@@ -400,14 +415,18 @@ interface CompiledCollection {
   excludes: string[];
 }
 
-function compileCollection(collectionName: SearchIndexCollectionName, {reading, filters, preTag, postTag, person}: SearchQueryData, eventIntent: boolean): CompiledCollection {
+function compileCollection(collectionName: SearchIndexCollectionName, {reading, filters, preTag, postTag, person, includeNegativeKarma, exclusions}: SearchQueryData, eventIntent: boolean): CompiledCollection {
   const {search} = reading;
   const tokens = reading.t === "Advanced" ? reading.tokens : [];
   const config = collectionNameToConfig(collectionName);
-  const elasticQuery = new ElasticQuery({index: searchIndexName(collectionName), search, filters: [], preTag, postTag});
+  const elasticQuery = new ElasticQuery({index: searchIndexName(collectionName), search, filters: [], preTag, postTag, includeNegativeKarma});
   const advanced = reading.t === "Advanced" ? elasticQuery.compileAdvancedQuery(tokens, true) : undefined;
   const recall = advanced?.searchQuery ?? compileRecall(collectionName, config, search);
-  const eligibility = [...elasticQuery.compileFilters(tokens) ?? [], ...filterClauses(collectionName, filters)];
+  const eligibility = [
+    ...elasticQuery.compileFilters(tokens) ?? [],
+    ...filterClauses(collectionName, filters),
+    ...(exclusions ? exclusionClauses(collectionName, exclusions) : []),
+  ];
   return {
     branch: compileIndexBranch({collectionName, config, reading, person, recall, eventIntent}, eligibility),
     highlightFields: elasticQuery.compileHighlightFields(advanced ?? {

@@ -1,7 +1,7 @@
 import uniq from "lodash/uniq";
 import { randomId } from "@/lib/random";
 import type { ITask } from "pg-promise";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import type { SearchExclusions, SearchFilterParams } from "@/lib/search/searchFilters";
 import { contentEmbeddingDimensions, contentEmbeddingModel } from "@/lib/collections/contentEmbeddingChunks/newSchema";
 import ContentEmbeddingChunks from "@/server/collections/contentEmbeddingChunks/collection";
 import AbstractRepo from "./AbstractRepo";
@@ -9,7 +9,7 @@ import { recordPerfMetrics } from "./perfMetricWrapper";
 import {
   embeddedCollections, getVersionSql, type EmbeddedCollectionName, type EmbeddingFilterFields,
 } from "./embeddedDocuments";
-import { getUndeletedUserSelector, postHasTagExpression } from "./helpers";
+import { getAuthorShownSelector, getUndeletedUserSelector, postHasTagExpression } from "./helpers";
 
 // On the whole site, this many finds 98-100% of the results that comparing every full embedding would
 const candidatesPerResult = 25;
@@ -18,6 +18,7 @@ const searchTimeoutMs = 10_000;
 export interface EmbeddedDocumentSearchParams {
   collectionNames: EmbeddedCollectionName[]
   filters: SearchFilterParams
+  exclusions?: SearchExclusions
   includeNegativeKarma?: boolean
 }
 
@@ -36,30 +37,49 @@ interface EmbeddedDocument extends EmbeddingFilterFields {
   vectors: number[][]
 }
 
-interface VectorMatch {
+export interface VectorMatch {
   collectionName: EmbeddedCollectionName
   documentId: string
   chunk: number
   distance: number
+  karma: number
 }
 
 type PendingDocumentsScope = {ids: string[]} | {after: string, limit: number, publishedAfter?: Date};
 
-const requestedAuthors = `
+const creditableAuthors = (authorIds: string) => `
   SELECT u._id FROM "Users" u
-  WHERE u._id = ANY($(authorIds)::text[]) AND ${getUndeletedUserSelector("u")} AND u."deleteContent" IS NOT TRUE
+  WHERE u._id = ANY(${authorIds}::text[]) AND ${getUndeletedUserSelector("u")} AND u."deleteContent" IS NOT TRUE
 `;
 
-const coauthoredPosts = `
+const coauthoredPosts = (authorIds: string) => `
   SELECT p._id FROM "Posts" p JOIN "Users" u ON u._id = ANY(p."coauthorUserIds")
-  WHERE u._id IN (${requestedAuthors})
+  WHERE u._id IN (${creditableAuthors(authorIds)})
 `;
 
-const taggedPosts = `
-  SELECT p._id FROM "Posts" p CROSS JOIN unnest($(tagIds)::text[]) AS tag(id)
-  WHERE ${postHasTagExpression("tag.id", "p")}
-  GROUP BY p._id HAVING count(*) >= $(requiredTagCount)
+const documentsHidingAuthors = (authorIds: string) => `
+  SELECT p._id FROM "Posts" p WHERE NOT (${getAuthorShownSelector("p")})
+  UNION ALL
+  SELECT c._id FROM "Comments" c WHERE c."userId" = ANY(${authorIds}::text[]) AND NOT (${getAuthorShownSelector("c")})
 `;
+
+const taggedPosts = (tagIds: string, requiredTagCount: string) => `
+  SELECT p._id FROM "Posts" p CROSS JOIN unnest(${tagIds}::text[]) AS tag(id)
+  WHERE ${postHasTagExpression("tag.id", "p")}
+  GROUP BY p._id HAVING count(*) >= ${requiredTagCount}
+`;
+
+const isByAuthors = (authorIds: string) => `(
+  (
+    e."userId" IN (${creditableAuthors(authorIds)})
+    OR (e."collectionName" = 'Posts' AND e."documentId" IN (${coauthoredPosts(authorIds)}))
+  ) AND e."documentId" NOT IN (${documentsHidingAuthors(authorIds)})
+)`;
+
+const hasTags = (tagIds: string, requiredTagCount: string) => `(
+  e."postId" IN (${taggedPosts(tagIds, requiredTagCount)})
+  OR (${requiredTagCount} = 1 AND e."tagId" = ANY(${tagIds}::text[]))
+)`;
 
 function getChunkFilters({af, authorIds, tagIds, publishedAfter, publishedBefore}: SearchFilterParams): string[] {
   return [
@@ -67,29 +87,31 @@ function getChunkFilters({af, authorIds, tagIds, publishedAfter, publishedBefore
     ...(af ? [`e.af AND (e."postId" IS NULL OR e."postId" IN (SELECT p._id FROM "Posts" p WHERE p.af))`] : []),
     ...(publishedAfter !== undefined ? [`e."postedAt" >= $(publishedAfter)`] : []),
     ...(publishedBefore !== undefined ? [`e."postedAt" <= $(publishedBefore)`] : []),
-    ...(authorIds?.length ? [`(
-      e."userId" IN (${requestedAuthors})
-      OR (e."collectionName" = 'Posts' AND e."documentId" IN (${coauthoredPosts}))
-    )`] : []),
-    ...(tagIds?.length ? [`(
-      e."postId" IN (${taggedPosts})
-      OR ($(requiredTagCount) = 1 AND e."tagId" = ANY($(tagIds)::text[]))
-    )`] : []),
+    ...(authorIds?.length ? [isByAuthors("$(authorIds)")] : []),
+    ...(tagIds?.length ? [hasTags("$(tagIds)", "$(requiredTagCount)")] : []),
   ];
 }
 
-function getEligibleDocumentQuery(
-  collectionName: EmbeddedCollectionName, {filters, includeNegativeKarma}: EmbeddedDocumentSearchParams,
-): string {
-  const {alias, tables, eligible, authorShown} = embeddedCollections[collectionName];
+function getExclusionFilters({authorIds, tagIds, postIds, commentIds}: SearchExclusions): string[] {
+  const excluded = [
+    ...(authorIds.length ? [isByAuthors("$(excludedAuthorIds)")] : []),
+    ...(tagIds.length ? [hasTags("$(excludedTagIds)", "1")] : []),
+    ...(postIds.length ? ['e."postId" = ANY($(excludedPostIds)::text[])'] : []),
+    ...(commentIds.length ? ['e."documentId" = ANY($(excludedCommentIds)::text[])'] : []),
+  ];
+  // NOT would also leave out chunks where this is null, like those of comments on wikitags, which have no post
+  return excluded.map(condition => `(${condition}) IS NOT TRUE`);
+}
+
+function getEligibleDocumentQuery(collectionName: EmbeddedCollectionName, {includeNegativeKarma}: EmbeddedDocumentSearchParams): string {
+  const {alias, tables, eligible} = embeddedCollections[collectionName];
   const conditions = [
     `x."collectionName" = '${collectionName}'`,
     `${alias}._id = x."documentId"`,
     eligible,
-    ...(filters.authorIds?.length ? [authorShown] : []),
     ...(collectionName === "Posts" && !includeNegativeKarma ? ['p."baseScore" >= 0'] : []),
   ];
-  return `SELECT 1 FROM ${tables} WHERE ${conditions.join(" AND ")}`;
+  return `SELECT ${alias}."baseScore" AS karma FROM ${tables} WHERE ${conditions.join(" AND ")}`;
 }
 
 function checkedEmbedding(vector: number[] | undefined) {
@@ -186,17 +208,18 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
   }
 
   async nearest(search: EmbeddedDocumentSearchParams, vector: number[], limit: number): Promise<VectorMatch[]> {
-    const {collectionNames, filters} = search;
+    const {collectionNames, filters, exclusions} = search;
     if (filters.events === "only") return [];
     const {authorIds, tagMatch, publishedAfter, publishedBefore} = filters;
     const tagIds = uniq(filters.tagIds);
+    const chunkFilters = [...getChunkFilters(filters), ...(exclusions ? getExclusionFilters(exclusions) : [])];
     const eligibleDocument = collectionNames.map(name => getEligibleDocumentQuery(name, search)).join(" UNION ALL ");
     const query = `
       -- ContentEmbeddingsRepo.nearest
       WITH candidates AS MATERIALIZED (
         SELECT e."collectionName", e."documentId", e.chunk, e.embedding
         FROM "ContentEmbeddingChunks" e
-        WHERE ${getChunkFilters(filters).join(" AND ")}
+        WHERE ${chunkFilters.join(" AND ")}
         ORDER BY e."binaryEmbedding" <~> ${toBinary("$(vector)::halfvec")}
         LIMIT $(candidateCount)
       ), documents AS (
@@ -206,7 +229,7 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
         ORDER BY "collectionName", "documentId", distance, chunk
       )
       -- Sorted before the joins, so that they stop once there are enough documents
-      SELECT x.* FROM (SELECT * FROM documents ORDER BY distance, "documentId") x
+      SELECT x.*, d.karma FROM (SELECT * FROM documents ORDER BY distance, "documentId") x
       JOIN "ContentEmbeddingDocuments" s
         ON s."collectionName" = x."collectionName" AND s."documentId" = x."documentId" AND s.model = $(model)
       JOIN LATERAL (${eligibleDocument} LIMIT 1) d ON TRUE
@@ -217,6 +240,8 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
       collectionNames, model: contentEmbeddingModel, limit, candidateCount: limit * candidatesPerResult,
       vector: JSON.stringify(checkedEmbedding(vector)),
       authorIds, tagIds, requiredTagCount: tagMatch === "all" ? tagIds.length : 1,
+      excludedAuthorIds: exclusions?.authorIds, excludedTagIds: exclusions?.tagIds,
+      excludedPostIds: exclusions?.postIds, excludedCommentIds: exclusions?.commentIds,
       publishedAfter: publishedAfter === undefined ? null : new Date(publishedAfter),
       publishedBefore: publishedBefore === undefined ? null : new Date(publishedBefore),
     };
