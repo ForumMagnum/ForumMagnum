@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import classNames from 'classnames';
 import { Menu } from '@/components/widgets/Menu';
+import { breakpoints } from '@/lib/breakpoints';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import ForumIcon from './ForumIcon';
 import LWTooltip from './LWTooltip';
@@ -12,6 +13,41 @@ const styles = defineStyles("HomePostsViewPicker", (theme: ThemeType) => ({
     display: 'flex',
     columnGap: 8,
     whiteSpace: 'nowrap',
+  },
+  dropdownButton: {
+    display: 'flex',
+    alignItems: 'center',
+    fontFamily: theme.typography.fontFamily,
+    fontSize: 14,
+    lineHeight: '23px',
+    fontWeight: 500,
+    padding: '3px 8px 3px 10px',
+    border: theme.palette.greyBorder('1px', 0.2),
+    borderRadius: 3,
+    background: theme.palette.panelBackground.bannerAdTranslucent,
+    color: theme.palette.grey[600],
+    cursor: 'pointer',
+    '&:hover': {
+      borderColor: theme.palette.greyAlpha(0.4),
+      color: theme.palette.grey[1000],
+    },
+    [breakpoints.down('xs')]: {
+      fontSize: 13,
+      padding: '2px 6px 2px 8px',
+    },
+  },
+  dropdownButtonActive: {
+    color: theme.palette.grey[900],
+  },
+  dropdownButtonIcon: {
+    marginLeft: 3,
+    height: 16,
+    width: 16,
+  },
+  dropdownChevron: {
+    marginLeft: 8,
+    height: 12,
+    width: 12,
   },
   menu: {
     marginTop: 35,
@@ -60,15 +96,20 @@ const ViewDropdown = ({ views, selectedView, isActive, onSelect }: {
 
   return <>
     <div ref={setAnchorEl}>
-      <TabButton
-        label={selectedView.label}
-        isActive={isActive}
-        onClick={() => setIsOpen(!isOpen)}
-        description={selectedView.description}
-        showLabsIcon={selectedView.showLabsIcon}
-        showSparkleIcon={selectedView.showSparkleIcon}
-        dropdownOpen={isOpen}
-      />
+      <LWTooltip title={selectedView.description} placement="top" disabled={isOpen} hideOnTouchScreens>
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-haspopup="menu"
+          aria-expanded={isOpen}
+          className={classNames(classes.dropdownButton, { [classes.dropdownButtonActive]: isActive })}
+        >
+          {selectedView.label}
+          {selectedView.showLabsIcon && <ForumIcon icon="LabBeaker" className={classes.dropdownButtonIcon} />}
+          {selectedView.showSparkleIcon && <ForumIcon icon="Sparkle" className={classes.dropdownButtonIcon} />}
+          <ForumIcon icon="ThickChevronDown" className={classes.dropdownChevron} />
+        </button>
+      </LWTooltip>
     </div>
     <Menu open={isOpen} anchorEl={anchorEl} onClose={() => setIsOpen(false)} className={classes.menu}>
       {views.map(view => {
