@@ -1,3 +1,4 @@
+import { VOTE_HISTORY_MINUTES, VOTE_HISTORY_SCOPE } from "./voteHistory";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { randomId } from "@/lib/random";
 import OAuthClients from "@/server/collections/oAuthClients/collection";
@@ -199,16 +200,19 @@ async function exchangeCodeForToken(args: {
 
   // Generate access token
   const accessToken = randomBytes(32).toString("hex");
-  const expiresInSeconds = Math.floor(ACCESS_TOKEN_LIFETIME_MS / 1000);
+  const createdAt = new Date();
+  const expiresAt = authCode.scope === VOTE_HISTORY_SCOPE
+    ? new Date(authCode.createdAt.getTime() + VOTE_HISTORY_MINUTES * 60 * 1000)
+    : new Date(createdAt.getTime() + ACCESS_TOKEN_LIFETIME_MS);
 
   await OAuthAccessTokens.rawInsert({
     _id: randomId(),
-    createdAt: new Date(),
+    createdAt,
     hashedToken: hashToken(accessToken),
     clientId,
     userId: authCode.userId,
     scope: authCode.scope,
-    expiresAt: new Date(Date.now() + ACCESS_TOKEN_LIFETIME_MS),
+    expiresAt,
     revokedAt: null,
     resource: tokenResource,
   });
@@ -216,7 +220,7 @@ async function exchangeCodeForToken(args: {
   return {
     access_token: accessToken,
     token_type: "Bearer",
-    expires_in: expiresInSeconds,
+    expires_in: Math.floor((expiresAt.getTime() - createdAt.getTime()) / 1000),
     scope: authCode.scope,
   };
 }

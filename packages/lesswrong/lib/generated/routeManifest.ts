@@ -651,6 +651,9 @@ export const routeTrie = {
           "lowerCase": {
             "crosspost": "crosspost"
           }
+        },
+        "voteHistory": {
+          "hasRoute": true
         }
       },
       "lowerCase": {
@@ -693,7 +696,8 @@ export const routeTrie = {
         "search": "search",
         "sendllmchat": "sendLlmChat",
         "streamgraphql": "streamGraphql",
-        "v2": "v2"
+        "v2": "v2",
+        "votehistory": "voteHistory"
       },
       "catchAll": {
         "paramName": "path",
