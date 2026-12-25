@@ -12,6 +12,7 @@ import { getAuthorShownSelector, getUndeletedUserSelector, postHasTagExpression 
 
 // On the whole site, this many finds 98-100% of the results that comparing every full embedding would
 const candidatesPerResult = 25;
+const searchTimeoutMs = 10_000;
 
 export interface EmbeddedDocumentSearchParams {
   collectionNames: EmbeddedCollectionName[]
@@ -197,7 +198,7 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
     const eligibleDocument = collectionNames
       .map(name => getEligibleDocumentQuery(name, includeNegativeKarma))
       .join(" UNION ALL ");
-    return this.getRawDb().any<VectorMatch>(`
+    const query = `
       -- ContentEmbeddingsRepo.nearest
       WITH candidates AS MATERIALIZED (
         SELECT e."collectionName", e."documentId", e.chunk, e.embedding
@@ -218,12 +219,17 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
       JOIN LATERAL (${eligibleDocument} LIMIT 1) d ON TRUE
       ORDER BY x.distance, x."documentId"
       LIMIT $(limit)
-    `, {
+    `;
+    const queryArgs = {
       collectionNames, model, limit, candidateCount: limit * candidatesPerResult,
       vector: JSON.stringify(checkedEmbedding(vector)),
       authorIds, tagIds, requiredTagCount: tagMatch === "all" ? tagIds.length : 1,
       publishedAfter: publishedAfter === undefined ? null : new Date(publishedAfter),
       publishedBefore: publishedBefore === undefined ? null : new Date(publishedBefore),
+    };
+    return this.getRawDb().tx(async tx => {
+      await tx.none("SET LOCAL statement_timeout = $(searchTimeoutMs)", {searchTimeoutMs});
+      return await tx.any<VectorMatch>(query, queryArgs);
     });
   }
 }
