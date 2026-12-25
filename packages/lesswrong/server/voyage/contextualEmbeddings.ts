@@ -17,13 +17,11 @@ const requestOptions: Record<InputType, {timeoutInSeconds: number, maxRetries: n
 };
 
 export interface EmbeddingInput {
-  /** Read by the model along with the parts, but not given vectors of its own */
   context: string[]
   parts: string[]
 }
 
 interface EmbeddingResult {
-  /** The vectors of each part of each input */
   vectors: number[][][]
   tokens: number
 }

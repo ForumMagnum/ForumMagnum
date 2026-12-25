@@ -27,7 +27,6 @@ async function backfillGroup(
   }
 }
 
-/** Skips documents that are up to date, so running it again retries only the ones that failed */
 export async function backfillContentEmbeddings(collectionName: EmbeddedCollectionName, {dryRun = true, limit = Infinity, concurrency = 1} = {}) {
   const repo = new ContentEmbeddingsRepo();
   const groupSize = groupSizes[collectionName];

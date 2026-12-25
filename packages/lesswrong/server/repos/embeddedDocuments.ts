@@ -4,13 +4,9 @@ import {
 
 export type EmbeddedCollectionName = "Posts" | "Comments" | "Tags";
 
-/** The fields that searches filter by, which are stored with each chunk */
 export interface EmbeddingFilterFields {
-  /** The post itself, or the post that a comment is on */
   postId: string | null
-  /** The wiki page itself, or the wiki page that a comment is on */
   tagId: string | null
-  /** Null if the author is hidden */
   userId: string | null
   postedAt: Date
   af: boolean
@@ -19,13 +15,11 @@ export interface EmbeddingFilterFields {
 interface EmbeddedCollection {
   alias: string
   tables: string
-  /** Only joined when reading the document's text */
   textJoins: string
   title: string
   html: string
   contextTitle: string
   contextHtml: string
-  /** Identifies the text and its context */
   textVersion: string[]
   eligible: string
   filterFields: Record<keyof EmbeddingFilterFields, string>
@@ -96,7 +90,6 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
   Tags: {
     alias: "t",
     tables: `"Tags" t`,
-    // The other versions of the page, in the same form as in the keyword search index
     textJoins: `LEFT JOIN LATERAL (
       SELECT string_agg(
         concat('<h2>', md."tabTitle", ': ' || NULLIF(md."tabSubtitle", ''), '</h2>', r.html), ' ' ORDER BY md.index
@@ -110,7 +103,6 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
     contextTitle: "NULL",
     contextHtml: "NULL",
     textVersion: ["t.name", "t.description->>'html'", "lenses.html"],
-    // A tag with no description can still be found by its name, and leads to its posts
     eligible: `${wikiPageVisible} AND (t."wikiOnly" IS NOT TRUE OR t.description->>'html' <> '')`,
     filterFields: {
       postId: "NULL",
@@ -122,7 +114,6 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
   },
 };
 
-/** Changes whenever the stored embeddings or filter fields could be out of date */
 export function getVersionSql({textVersion, filterFields}: EmbeddedCollection): string {
   const {postId, tagId, userId, postedAt, af} = filterFields;
   return `md5(ROW(${[...textVersion, postId, tagId, userId, `EXTRACT(EPOCH FROM ${postedAt})`, af].join(", ")})::text)`;

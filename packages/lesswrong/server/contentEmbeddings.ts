@@ -113,11 +113,9 @@ async function updateMissingInCollection(collectionName: EmbeddedCollectionName,
   }
 }
 
-/** Embeds documents whose update failed or never ran */
 export async function updateMissingContentEmbeddings() {
   if (!contentEmbeddingUpdatesEnabled()) return;
   await updateMissingInCollection("Posts");
   await updateMissingInCollection("Tags");
-  // Checking every comment would read the whole table
   await updateMissingInCollection("Comments", new Date(Date.now() - missingCommentsMaxAgeMs));
 }

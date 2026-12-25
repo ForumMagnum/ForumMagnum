@@ -17,7 +17,6 @@ const searchTimeoutMs = 10_000;
 export interface EmbeddedDocumentSearchParams {
   collectionNames: EmbeddedCollectionName[]
   filters: SearchFilterParams
-  /** Posts with negative karma are left out unless this is set */
   includeNegativeKarma?: boolean
 }
 
@@ -98,7 +97,6 @@ function checkedEmbedding(vector: number[] | undefined) {
 
 const toBinary = (embedding: string) => `binary_quantize(${embedding})::bit(${contentEmbeddingDimensions})`;
 
-/** Leaves out documents that have changed since they were read, so that an older version can't replace a newer one */
 async function getCurrentDocuments(collectionName: EmbeddedCollectionName, documents: EmbeddingReplacement[], tx: ITask<{}>) {
   const collection = embeddedCollections[collectionName];
   const {alias, tables, textJoins} = collection;
@@ -191,7 +189,6 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
 
   async nearest(search: EmbeddedDocumentSearchParams, model: string, vector: number[], limit: number): Promise<VectorMatch[]> {
     const {collectionNames, filters, includeNegativeKarma = false} = search;
-    // Events have no embeddings
     if (filters.events === "only") return [];
     const {authorIds, tagMatch, publishedAfter, publishedBefore} = filters;
     const tagIds = uniq(filters.tagIds);
