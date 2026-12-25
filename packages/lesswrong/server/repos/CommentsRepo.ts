@@ -7,7 +7,7 @@ import orderBy from 'lodash/orderBy';
 import { filterWhereFieldsNotNull } from "../../lib/utils/typeGuardUtils";
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import type { ForumTypeString } from "../../lib/instanceSettings";
-import { getCreditedAuthorSelector, getTagFilterMultiplierSql, getTagFilterSelector, getViewableCommentsSelector, getViewablePostsSelector } from "./helpers";
+import { getCreditedAuthorSelector, getTagFilterMultiplierSql, getTagFilterSelector, getViewableCommentsSelector, getViewableEventsSelector, getViewablePostsSelector } from "./helpers";
 import type { ClassifiedTagFilters } from "@/lib/filterSettings";
 import { joinReaderUpvote, readerFollowedAuthorIds, readerSeesLessOf } from "./aiDigestSqlHelpers";
 import { FeedCommentFromDb, ThreadEngagementStats } from "../../components/ultraFeed/ultraFeedTypes";
@@ -284,6 +284,11 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
         author."displayName" AS "authorDisplayName",
         author."username" AS "authorUserName",
         c."postId",
+        c."postId" IS NOT NULL AND (
+          (${getViewablePostsSelector("post", { includeShortform: true })} OR ${getViewableEventsSelector("post")})
+          AND post."rejected" IS NOT TRUE
+          AND post."onlyVisibleToLoggedIn" IS NOT TRUE
+        ) IS NOT TRUE AS "postIsHidden",
         post."title" AS "postTitle",
         post."slug" AS "postSlug",
         COALESCE(post."isEvent", FALSE) AS "postIsEvent",

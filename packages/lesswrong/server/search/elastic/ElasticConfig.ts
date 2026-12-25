@@ -204,6 +204,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       {term: {authorIsUnreviewed: false}},
       {term: {retracted: false}},
       {term: {spam: false}},
+      {bool: {should: [], must_not: [{term: {postIsHidden: true}}]}},
     ],
     mappings: {
       body: fullTextMapping,
@@ -224,6 +225,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "deleted",
       "draft",
       "legacy",
+      "postIsHidden",
       "rejected",
       "retracted",
       "spam",

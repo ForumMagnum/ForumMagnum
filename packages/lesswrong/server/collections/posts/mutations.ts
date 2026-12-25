@@ -17,7 +17,7 @@ import { maybeAutoFrontpagePost } from "@/server/frontpageClassifier/predictions
 import { logFieldChanges } from "@/server/fieldChanges";
 import { handleCrosspostUpdate } from "@/server/fmCrosspost/crosspost";
 import { rehostPostMetaImages } from "@/server/scripts/convertImagesToCloudinary";
-import { elasticSyncDocument, elasticSyncPostAndItsSequences } from "@/server/search/elastic/elasticCallbacks";
+import { elasticSyncDocument, elasticSyncPostAndItsSequences, elasticSyncPostComments } from "@/server/search/elastic/elasticCallbacks";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import { runSlugCreateBeforeCallback, runSlugUpdateBeforeCallback } from "@/server/utils/slugUtil";
 import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
@@ -320,6 +320,9 @@ async function updatePostWithCrosspostWarning({ selector, data }: UpdatePostArgs
 
   if (isElasticEnabled()) {
     backgroundTask(elasticSyncPostAndItsSequences(updatedDocument._id));
+    if (postVisibilityChanged(oldDocument, updatedDocument)) {
+      backgroundTask(elasticSyncPostComments(updatedDocument._id));
+    }
     if (!!oldDocument.hideAuthor !== !!updatedDocument.hideAuthor && updatedDocument.userId) {
       backgroundTask(elasticSyncDocument('Users', updatedDocument.userId));
     }
@@ -351,6 +354,8 @@ function postVisibilityChanged(oldPost: DbPost, newPost: DbPost): boolean {
     || oldPost.deletedDraft !== newPost.deletedDraft
     || oldPost.status !== newPost.status
     || oldPost.rejected !== newPost.rejected
+    || oldPost.unlisted !== newPost.unlisted
+    || oldPost.hiddenRelatedQuestion !== newPost.hiddenRelatedQuestion
     || oldPost.onlyVisibleToLoggedIn !== newPost.onlyVisibleToLoggedIn
     || oldPost.onlyVisibleToEstablishedAccounts !== newPost.onlyVisibleToEstablishedAccounts
     || oldPost.authorIsUnreviewed !== newPost.authorIsUnreviewed
