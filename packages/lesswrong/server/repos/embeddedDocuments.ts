@@ -1,6 +1,4 @@
-import {
-  getAuthorShownSelector, getViewableCommentsSelector, getViewablePostsSelector, getViewableTagsSelector,
-} from "./helpers";
+import { getViewableCommentsSelector, getViewablePostsSelector, getViewableTagsSelector } from "./helpers";
 
 export type EmbeddedCollectionName = "Posts" | "Comments" | "Tags";
 
@@ -22,7 +20,6 @@ interface EmbeddedCollection {
   contextHtml: string
   textVersion: string[]
   eligible: string
-  authorShown: string
   filterFields: Record<keyof EmbeddingFilterFields, string>
 }
 
@@ -59,7 +56,6 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
     contextHtml: "NULL",
     textVersion: ["p.contents_latest", "p.title"],
     eligible: postIsPublic(),
-    authorShown: getAuthorShownSelector("p"),
     filterFields: {
       postId: "p._id",
       tagId: "NULL",
@@ -82,7 +78,6 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
       AND (c."postId" IS NOT NULL OR c."tagId" IS NOT NULL)
       AND (c."postId" IS NULL OR (${postIsPublic({includeShortform: true})}))
       AND (c."tagId" IS NULL OR (${wikiPageVisible}))`,
-    authorShown: getAuthorShownSelector("c"),
     filterFields: {
       postId: 'c."postId"',
       tagId: 'c."tagId"',
@@ -108,7 +103,6 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
     contextHtml: "NULL",
     textVersion: ["t.name", "t.description->>'html'", "lenses.html"],
     eligible: `${wikiPageVisible} AND (t."wikiOnly" IS NOT TRUE OR t.description->>'html' <> '')`,
-    authorShown: "TRUE",
     filterFields: {
       postId: "NULL",
       tagId: "t._id",

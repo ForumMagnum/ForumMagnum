@@ -37,11 +37,12 @@ interface EmbeddedDocument extends EmbeddingFilterFields {
   vectors: number[][]
 }
 
-interface VectorMatch {
+export interface VectorMatch {
   collectionName: EmbeddedCollectionName
   documentId: string
   chunk: number
   distance: number
+  karma: number
 }
 
 type PendingDocumentsScope = {ids: string[]} | {after: string, limit: number, publishedAfter?: Date};
@@ -68,10 +69,11 @@ const taggedPosts = (tagIds: string, requiredTagCount: string) => `
   GROUP BY p._id HAVING count(*) >= ${requiredTagCount}
 `;
 
-/** Includes documents that hide their author */
 const isByAuthors = (authorIds: string) => `(
-  e."userId" IN (${creditableAuthors(authorIds)})
-  OR (e."collectionName" = 'Posts' AND e."documentId" IN (${coauthoredPosts(authorIds)}))
+  (
+    e."userId" IN (${creditableAuthors(authorIds)})
+    OR (e."collectionName" = 'Posts' AND e."documentId" IN (${coauthoredPosts(authorIds)}))
+  ) AND e."documentId" NOT IN (${documentsHidingAuthors(authorIds)})
 )`;
 
 const hasTags = (tagIds: string, requiredTagCount: string) => `(
@@ -92,8 +94,7 @@ function getChunkFilters({af, authorIds, tagIds, publishedAfter, publishedBefore
 
 function getExclusionFilters({authorIds, tagIds, postIds, commentIds}: SearchExclusions): string[] {
   const excluded = [
-    ...(authorIds.length ? [`${isByAuthors("$(excludedAuthorIds)")}
-      AND e."documentId" NOT IN (${documentsHidingAuthors("$(excludedAuthorIds)")})`] : []),
+    ...(authorIds.length ? [isByAuthors("$(excludedAuthorIds)")] : []),
     ...(tagIds.length ? [hasTags("$(excludedTagIds)", "1")] : []),
     ...(postIds.length ? ['e."postId" = ANY($(excludedPostIds)::text[])'] : []),
     ...(commentIds.length ? ['e."documentId" = ANY($(excludedCommentIds)::text[])'] : []),
@@ -102,18 +103,15 @@ function getExclusionFilters({authorIds, tagIds, postIds, commentIds}: SearchExc
   return excluded.map(condition => `(${condition}) IS NOT TRUE`);
 }
 
-function getEligibleDocumentQuery(
-  collectionName: EmbeddedCollectionName, {filters, includeNegativeKarma}: EmbeddedDocumentSearchParams,
-): string {
-  const {alias, tables, eligible, authorShown} = embeddedCollections[collectionName];
+function getEligibleDocumentQuery(collectionName: EmbeddedCollectionName, {includeNegativeKarma}: EmbeddedDocumentSearchParams): string {
+  const {alias, tables, eligible} = embeddedCollections[collectionName];
   const conditions = [
     `x."collectionName" = '${collectionName}'`,
     `${alias}._id = x."documentId"`,
     eligible,
-    ...(filters.authorIds?.length ? [authorShown] : []),
     ...(collectionName === "Posts" && !includeNegativeKarma ? ['p."baseScore" >= 0'] : []),
   ];
-  return `SELECT 1 FROM ${tables} WHERE ${conditions.join(" AND ")}`;
+  return `SELECT ${alias}."baseScore" AS karma FROM ${tables} WHERE ${conditions.join(" AND ")}`;
 }
 
 function checkedEmbedding(vector: number[] | undefined) {
@@ -231,7 +229,7 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
         ORDER BY "collectionName", "documentId", distance, chunk
       )
       -- Sorted before the joins, so that they stop once there are enough documents
-      SELECT x.* FROM (SELECT * FROM documents ORDER BY distance, "documentId") x
+      SELECT x.*, d.karma FROM (SELECT * FROM documents ORDER BY distance, "documentId") x
       JOIN "ContentEmbeddingDocuments" s
         ON s."collectionName" = x."collectionName" AND s."documentId" = x."documentId" AND s.model = $(model)
       JOIN LATERAL (${eligibleDocument} LIMIT 1) d ON TRUE
