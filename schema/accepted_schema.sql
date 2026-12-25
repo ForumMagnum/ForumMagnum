@@ -633,7 +633,13 @@ CREATE TABLE "ContentEmbeddingChunks" (
   "collectionName" TEXT NOT NULL,
   "documentId" VARCHAR(27) NOT NULL,
   "chunk" INTEGER NOT NULL,
-  "embedding" HALFVEC (1024) NOT NULL
+  "embedding" HALFVEC (1024) NOT NULL,
+  "binaryEmbedding" BIT(1024) NOT NULL,
+  "postId" VARCHAR(27),
+  "tagId" VARCHAR(27),
+  "userId" VARCHAR(27),
+  "postedAt" TIMESTAMPTZ NOT NULL,
+  "af" BOOL NOT NULL
 );
 
 -- Index "idx_ContentEmbeddingChunks_collectionName_documentId_chunk"
@@ -4030,9 +4036,6 @@ WHERE
 
 -- CustomIndex "idx_CommentEmbeddings_embedding_cosine_distance"
 CREATE INDEX IF NOT EXISTS "idx_CommentEmbeddings_embedding_cosine_distance" ON "CommentEmbeddings" USING hnsw (embeddings vector_cosine_ops);
-
--- CustomIndex "idx_ContentEmbeddingChunks_cosine"
-CREATE INDEX IF NOT EXISTS "idx_ContentEmbeddingChunks_cosine" ON "ContentEmbeddingChunks" USING hnsw (embedding halfvec_cosine_ops);
 
 -- CustomIndex "idx_DatabaseMetadata_name"
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_DatabaseMetadata_name" ON public."DatabaseMetadata" USING btree (name);

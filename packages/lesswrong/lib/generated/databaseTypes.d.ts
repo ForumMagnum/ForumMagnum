@@ -311,11 +311,17 @@ type ContentEmbeddingChunksCollection = PgCollection<"ContentEmbeddingChunks">;
 
 interface DbContentEmbeddingChunk extends DbObject {
   __collectionName?: "ContentEmbeddingChunks"
+  af: boolean
+  binaryEmbedding: string
   chunk: number
   collectionName: CollectionNameString
   createdAt: Date
   documentId: string
   embedding: Array<number>
+  postId: string | null
+  postedAt: Date
+  tagId: string | null
+  userId: string | null
 }
 
 type ContentEmbeddingDocumentsCollection = PgCollection<"ContentEmbeddingDocuments">;

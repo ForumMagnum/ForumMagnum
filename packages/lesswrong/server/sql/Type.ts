@@ -1,6 +1,5 @@
 import { ID_LENGTH } from "@/lib/random";
 
-/** HALFVEC stores 2 bytes per dimension, and VECTOR stores 4 */
 type VectorTypeName = "VECTOR" | "HALFVEC";
 
 export function isArrayTypeString<T extends DatabaseBaseType>(typeString: T | `${T}[]`): typeString is `${T}[]` {
@@ -15,6 +14,10 @@ export function isVectorTypeString<T extends DatabaseBaseType>(typeString: T): t
   return typeString.startsWith('VECTOR(') || typeString.startsWith('HALFVEC(');
 }
 
+export function isBitTypeString<T extends DatabaseBaseType>(typeString: T): typeString is T & `BIT(${number})` {
+  return typeString.startsWith('BIT(');
+}
+
 function getBaseTypeInstance(type: DatabaseBaseType, foreignKey?: DatabaseFieldSpecification<CollectionNameString>['foreignKey']) {
   if (isVarcharTypeString(type)) {
     if (type === 'VARCHAR(27)' || typeof foreignKey === 'string') {
@@ -27,6 +30,11 @@ function getBaseTypeInstance(type: DatabaseBaseType, foreignKey?: DatabaseFieldS
   if (isVectorTypeString(type)) {
     const size = parseInt(type.split('(')[1].split(')')[0]);
     return new VectorType(size, type.startsWith('HALFVEC(') ? "HALFVEC" : "VECTOR");
+  }
+
+  if (isBitTypeString(type)) {
+    const size = parseInt(type.split('(')[1].split(')')[0]);
+    return new BitType(size);
   }
 
   switch (type) {
@@ -210,6 +218,16 @@ export class VectorType extends Type {
 
   toString() {
     return `${this.typeName}(${this.size})`;
+  }
+}
+
+export class BitType extends Type {
+  constructor(private size: number) {
+    super();
+  }
+
+  toString() {
+    return `BIT(${this.size})`;
   }
 }
 
