@@ -82,20 +82,34 @@ export function scheduleContentEmbeddingUpdate(collectionName: EmbeddedCollectio
   if (contentEmbeddingUpdatesEnabled()) backgroundTask(embedDocument(collectionName, id));
 }
 
-/** Embeds documents one at a time, so that one bad document can't hold up the others */
+async function tryUpdateDocument(
+  repo: ContentEmbeddingsRepo, collectionName: EmbeddedCollectionName, document: PendingEmbeddingDocument,
+): Promise<boolean> {
+  try {
+    await processEmbeddingDocuments(repo, collectionName, [document]);
+    return true;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`Failed to update the content embeddings of ${collectionName} ${document.id}`, error);
+    captureException(error);
+    return false;
+  }
+}
+
+/** Goes past documents that fail, and only counts the ones that succeed, so that bad documents can't hold up the others */
 async function updateMissingInCollection(collectionName: EmbeddedCollectionName, publishedAfter?: Date) {
   const repo = new ContentEmbeddingsRepo();
-  const pendingDocuments = await repo.pending(collectionName, contentEmbeddingModel, {
-    after: "", limit: maxMissingDocumentsPerRun, publishedAfter,
-  });
-  for (const document of pendingDocuments) {
-    try {
-      await processEmbeddingDocuments(repo, collectionName, [document]);
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error(`Failed to update the content embeddings of ${collectionName} ${document.id}`, error);
-      captureException(error);
+  let after = "";
+  let updatedCount = 0;
+  while (updatedCount < maxMissingDocumentsPerRun) {
+    const pendingDocuments = await repo.pending(collectionName, contentEmbeddingModel, {
+      after, limit: maxMissingDocumentsPerRun, publishedAfter,
+    });
+    if (!pendingDocuments.length) return;
+    for (const document of pendingDocuments) {
+      if (await tryUpdateDocument(repo, collectionName, document)) updatedCount++;
     }
+    after = pendingDocuments[pendingDocuments.length - 1].id;
   }
 }
 
