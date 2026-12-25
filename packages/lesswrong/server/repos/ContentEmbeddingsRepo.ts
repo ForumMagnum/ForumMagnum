@@ -9,7 +9,7 @@ import { recordPerfMetrics } from "./perfMetricWrapper";
 import {
   embeddedCollections, getVersionSql, type EmbeddedCollectionName, type EmbeddingFilterFields,
 } from "./embeddedDocuments";
-import { getAuthorShownSelector, getUndeletedUserSelector, postHasTagExpression } from "./helpers";
+import { getUndeletedUserSelector, postHasTagExpression } from "./helpers";
 
 // On the whole site, this many finds 98-100% of the results that comparing every full embedding would
 const candidatesPerResult = 25;
@@ -52,7 +52,7 @@ const requestedAuthors = `
 
 const coauthoredPosts = `
   SELECT p._id FROM "Posts" p JOIN "Users" u ON u._id = ANY(p."coauthorUserIds")
-  WHERE u._id IN (${requestedAuthors}) AND ${getAuthorShownSelector("p")}
+  WHERE u._id IN (${requestedAuthors})
 `;
 
 const taggedPosts = `
@@ -78,13 +78,18 @@ function getChunkFilters({af, authorIds, tagIds, publishedAfter, publishedBefore
   ];
 }
 
-function getEligibleDocumentQuery(collectionName: EmbeddedCollectionName, includeNegativeKarma: boolean): string {
-  const {alias, tables, eligible} = embeddedCollections[collectionName];
-  const hasEnoughKarma = collectionName === "Posts" && !includeNegativeKarma ? `p."baseScore" >= 0` : "TRUE";
-  return `
-    SELECT 1 FROM ${tables}
-    WHERE x."collectionName" = '${collectionName}' AND ${alias}._id = x."documentId" AND ${eligible} AND ${hasEnoughKarma}
-  `;
+function getEligibleDocumentQuery(
+  collectionName: EmbeddedCollectionName, {filters, includeNegativeKarma}: EmbeddedDocumentSearchParams,
+): string {
+  const {alias, tables, eligible, authorShown} = embeddedCollections[collectionName];
+  const conditions = [
+    `x."collectionName" = '${collectionName}'`,
+    `${alias}._id = x."documentId"`,
+    eligible,
+    ...(filters.authorIds?.length ? [authorShown] : []),
+    ...(collectionName === "Posts" && !includeNegativeKarma ? ['p."baseScore" >= 0'] : []),
+  ];
+  return `SELECT 1 FROM ${tables} WHERE ${conditions.join(" AND ")}`;
 }
 
 function checkedEmbedding(vector: number[] | undefined) {
@@ -181,13 +186,11 @@ class ContentEmbeddingsRepo extends AbstractRepo<"ContentEmbeddingChunks"> {
   }
 
   async nearest(search: EmbeddedDocumentSearchParams, vector: number[], limit: number): Promise<VectorMatch[]> {
-    const {collectionNames, filters, includeNegativeKarma = false} = search;
+    const {collectionNames, filters} = search;
     if (filters.events === "only") return [];
     const {authorIds, tagMatch, publishedAfter, publishedBefore} = filters;
     const tagIds = uniq(filters.tagIds);
-    const eligibleDocument = collectionNames
-      .map(name => getEligibleDocumentQuery(name, includeNegativeKarma))
-      .join(" UNION ALL ");
+    const eligibleDocument = collectionNames.map(name => getEligibleDocumentQuery(name, search)).join(" UNION ALL ");
     const query = `
       -- ContentEmbeddingsRepo.nearest
       WITH candidates AS MATERIALIZED (

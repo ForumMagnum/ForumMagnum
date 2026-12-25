@@ -22,6 +22,7 @@ interface EmbeddedCollection {
   contextHtml: string
   textVersion: string[]
   eligible: string
+  authorShown: string
   filterFields: Record<keyof EmbeddingFilterFields, string>
 }
 
@@ -41,8 +42,6 @@ const commentIsPublic = (alias: string) => `${getViewableCommentsSelector(alias)
 
 const wikiPageVisible = `${getViewableTagsSelector("t")} AND t."isPlaceholderPage" IS NOT TRUE`;
 
-const shownAuthor = (alias: string) => `CASE WHEN ${getAuthorShownSelector(alias)} THEN ${alias}."userId" END`;
-
 export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollection> = {
   Posts: {
     alias: "p",
@@ -60,10 +59,11 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
     contextHtml: "NULL",
     textVersion: ["p.contents_latest", "p.title"],
     eligible: postIsPublic(),
+    authorShown: getAuthorShownSelector("p"),
     filterFields: {
       postId: "p._id",
       tagId: "NULL",
-      userId: shownAuthor("p"),
+      userId: 'p."userId"',
       postedAt: 'p."postedAt"',
       af: "p.af",
     },
@@ -82,10 +82,11 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
       AND (c."postId" IS NOT NULL OR c."tagId" IS NOT NULL)
       AND (c."postId" IS NULL OR (${postIsPublic({includeShortform: true})}))
       AND (c."tagId" IS NULL OR (${wikiPageVisible}))`,
+    authorShown: getAuthorShownSelector("c"),
     filterFields: {
       postId: 'c."postId"',
       tagId: 'c."tagId"',
-      userId: shownAuthor("c"),
+      userId: 'c."userId"',
       postedAt: 'c."postedAt"',
       af: "c.af",
     },
@@ -107,6 +108,7 @@ export const embeddedCollections: Record<EmbeddedCollectionName, EmbeddedCollect
     contextHtml: "NULL",
     textVersion: ["t.name", "t.description->>'html'", "lenses.html"],
     eligible: `${wikiPageVisible} AND (t."wikiOnly" IS NOT TRUE OR t.description->>'html' <> '')`,
+    authorShown: "TRUE",
     filterFields: {
       postId: "NULL",
       tagId: "t._id",
