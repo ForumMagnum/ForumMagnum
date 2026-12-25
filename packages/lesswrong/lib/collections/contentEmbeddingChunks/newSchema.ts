@@ -1,5 +1,6 @@
 import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD } from "@/lib/collections/helpers/sharedFieldConstants";
 
+export const contentEmbeddingModel = "voyage-context-4";
 export const contentEmbeddingDimensions = 1024;
 
 const schema = {

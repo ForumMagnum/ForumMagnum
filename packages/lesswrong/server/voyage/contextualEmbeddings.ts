@@ -1,9 +1,8 @@
 import sortBy from "lodash/sortBy";
 import sumBy from "lodash/sumBy";
-import { contentEmbeddingDimensions } from "@/lib/collections/contentEmbeddingChunks/newSchema";
+import { VoyageAIError, VoyageAITimeoutError } from "voyageai";
+import { contentEmbeddingDimensions, contentEmbeddingModel } from "@/lib/collections/contentEmbeddingChunks/newSchema";
 import { getVoyageClient } from "./client";
-
-export const contentEmbeddingModel = "voyage-context-4";
 
 // A token is at least one byte, so these can't go over Voyage's limits of 32,000 tokens per input and 120,000 per request
 const maxInputBytes = 32_000;
@@ -26,6 +25,12 @@ interface EmbeddingResult {
   tokens: number
 }
 
+/** Whether an error means that Voyage can't be used at all right now, rather than that it rejected this document */
+export function isVoyageUnavailable(error: unknown): boolean {
+  if (error instanceof VoyageAITimeoutError) return true;
+  return error instanceof VoyageAIError && error.statusCode !== 400 && error.statusCode !== 422;
+}
+
 function inInputOrder<T extends {index?: number}>(items: T[] | undefined, count: number): T[] {
   if (items?.length !== count) throw new Error("Unexpected Voyage result count");
   return sortBy(items, ({index}) => index);
@@ -33,7 +38,7 @@ function inInputOrder<T extends {index?: number}>(items: T[] | undefined, count:
 
 async function requestEmbeddings(inputs: string[][], inputType: InputType): Promise<EmbeddingResult> {
   const client = getVoyageClient();
-  if (!client) throw new Error("Voyage client is not configured");
+  if (!client) throw new VoyageAIError({message: "Voyage client is not configured"});
   const {rawResponse: result} = await client.contextualizedEmbed({
     inputs, inputType, model: contentEmbeddingModel, outputDimension: contentEmbeddingDimensions, outputDtype: "float",
   }, requestOptions[inputType]);
@@ -77,7 +82,7 @@ export async function embedDocuments(documents: EmbeddingInput[]): Promise<Embed
   return {vectors, tokens};
 }
 
-export async function embedSearchQuery(query: string) {
+export async function embedSearchQuery(query: string): Promise<number[]> {
   const {vectors} = await requestEmbeddings([[query]], "query");
-  return {model: contentEmbeddingModel, embeddings: vectors[0][0]};
+  return vectors[0][0];
 }

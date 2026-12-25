@@ -1,5 +1,5 @@
 import {
-  getAuthorShownSelector, getSemanticSearchPostsSelector, getViewableCommentsSelector, getViewableTagsSelector,
+  getAuthorShownSelector, getViewableCommentsSelector, getViewablePostsSelector, getViewableTagsSelector,
 } from "./helpers";
 
 export type EmbeddedCollectionName = "Posts" | "Comments" | "Tags";
@@ -29,8 +29,11 @@ const contentRetained = (alias: string) => `NOT EXISTS (
   SELECT 1 FROM "Users" u WHERE u._id = ${alias}."userId" AND u."deleteContent" IS TRUE
 )`;
 
-const postIsPublic = (options?: {includeShortform?: boolean}) => `${getSemanticSearchPostsSelector("p", options)}
-  AND p."deletedDraft" IS NOT TRUE AND p."postedAt" <= NOW() AND ${contentRetained("p")}`;
+// Old meetup announcements were never marked as events, so they're recognized by their titles
+const postIsPublic = (options?: {includeShortform?: boolean}) => `${getViewablePostsSelector("p", options)}
+  AND p.rejected IS NOT TRUE AND p."deletedDraft" IS NOT TRUE AND p."postedAt" <= NOW()
+  AND p."onlyVisibleToLoggedIn" IS NOT TRUE AND p."onlyVisibleToEstablishedAccounts" IS NOT TRUE
+  AND p.title !~* '^\\s*meetup\\s*:' AND ${contentRetained("p")}`;
 
 const commentIsPublic = (alias: string) => `${getViewableCommentsSelector(alias)} AND ${alias}.deleted IS NOT TRUE
   AND ${alias}."deletedPublic" IS NOT TRUE AND ${alias}.spam IS NOT TRUE AND ${alias}.retracted IS NOT TRUE

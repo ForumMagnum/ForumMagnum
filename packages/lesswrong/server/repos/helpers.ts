@@ -47,22 +47,6 @@ export const getSearchablePostsSelector = (postsTableAlias: string) => `
   ${postsTableAlias}."baseScore" >= 0
 `;
 
-/**
- * The posts with embeddings for semantic search. Old meetup announcements were
- * never marked as events, so they're recognized by their titles. Posts with
- * negative karma are included here and filtered out when searching.
- */
-export const getSemanticSearchPostsSelector = (
-  alias: string,
-  options?: { includeShortform?: boolean },
-) => `
-  ${getViewablePostsSelector(alias, options)} AND
-  ${alias}."rejected" IS NOT TRUE AND
-  ${alias}."onlyVisibleToLoggedIn" IS NOT TRUE AND
-  ${alias}."onlyVisibleToEstablishedAccounts" IS NOT TRUE AND
-  ${alias}."title" !~* '^\\s*meetup\\s*:'
-`;
-
 export const getViewableEventsSelector = (postsTableAlias?: string) => {
   const aliasPrefix = postsTableAlias ? `${postsTableAlias}.` : "";
   return `
