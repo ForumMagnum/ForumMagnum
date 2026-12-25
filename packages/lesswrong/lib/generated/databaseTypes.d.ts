@@ -307,6 +307,34 @@ interface DbComment extends DbObject {
   voteCount: number
 }
 
+type ContentEmbeddingChunksCollection = PgCollection<"ContentEmbeddingChunks">;
+
+interface DbContentEmbeddingChunk extends DbObject {
+  __collectionName?: "ContentEmbeddingChunks"
+  af: boolean
+  binaryEmbedding: string
+  chunk: number
+  collectionName: CollectionNameString
+  createdAt: Date
+  documentId: string
+  embedding: Array<number>
+  postId: string | null
+  postedAt: Date
+  tagId: string | null
+  userId: string | null
+}
+
+type ContentEmbeddingDocumentsCollection = PgCollection<"ContentEmbeddingDocuments">;
+
+interface DbContentEmbeddingDocument extends DbObject {
+  __collectionName?: "ContentEmbeddingDocuments"
+  collectionName: CollectionNameString
+  createdAt: Date
+  documentId: string
+  model: string
+  version: string
+}
+
 type ConversationsCollection = PgCollection<"Conversations">;
 
 interface DbConversation extends DbObject {
@@ -2587,6 +2615,8 @@ interface CollectionsByName {
   CommentEmbeddings: CommentEmbeddingsCollection
   CommentModeratorActions: CommentModeratorActionsCollection
   Comments: CommentsCollection
+  ContentEmbeddingChunks: ContentEmbeddingChunksCollection
+  ContentEmbeddingDocuments: ContentEmbeddingDocumentsCollection
   Conversations: ConversationsCollection
   CronHistories: CronHistoriesCollection
   CurationEmails: CurationEmailsCollection
@@ -2703,6 +2733,8 @@ interface ObjectsByCollectionName {
   CommentEmbeddings: DbCommentEmbedding
   CommentModeratorActions: DbCommentModeratorAction
   Comments: DbComment
+  ContentEmbeddingChunks: DbContentEmbeddingChunk
+  ContentEmbeddingDocuments: DbContentEmbeddingDocument
   Conversations: DbConversation
   CronHistories: DbCronHistory
   CurationEmails: DbCurationEmail
@@ -2819,6 +2851,8 @@ interface ObjectsByTypeName {
   CommentEmbedding: DbCommentEmbedding
   CommentModeratorAction: DbCommentModeratorAction
   Comment: DbComment
+  ContentEmbeddingChunk: DbContentEmbeddingChunk
+  ContentEmbeddingDocument: DbContentEmbeddingDocument
   Conversation: DbConversation
   CronHistory: DbCronHistory
   CurationEmail: DbCurationEmail

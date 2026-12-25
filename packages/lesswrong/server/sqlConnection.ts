@@ -14,18 +14,17 @@ const SLOW_QUERY_REPORT_CUTOFF_MS = parseInt(process.env.SLOW_QUERY_REPORT_CUTOF
   ? parseInt(process.env.SLOW_QUERY_REPORT_CUTOFF_MS ?? '')
   : isDevelopment ? 3000 : 2000;
 
-let vectorTypeOidPromise: Promise<number | null> | null = null;
+let vectorTypeOidsPromise: Promise<number[]> | null = null;
 
-const getVectorTypeOid = async (client: SqlClient): Promise<number | null> => {
+const getVectorTypeOids = async (client: SqlClient): Promise<number[]> => {
   const result = await client.any<{oid: number}>(
-    "SELECT oid FROM pg_type WHERE typname = 'vector'",
+    "SELECT oid FROM pg_type WHERE typname IN ('vector', 'halfvec')",
   );
   if (result.length < 1) {
     // eslint-disable-next-line no-console
-    console.warn("vector type not found in the database");
-    return null;
+    console.warn("vector types not found in the database");
   }
-  return result[0].oid;
+  return result.map(({oid}) => oid);
 }
 
 declare global {
@@ -304,16 +303,14 @@ function getWrappedClient(
     // This is unlikely to happen in practice because it only affects the first
     // query in the whole connection pool, which while ~always be a login-token
     // query not something involving the vector extension.
-    if (!vectorTypeOidPromise) {
-      vectorTypeOidPromise = getVectorTypeOid(client);
+    if (!vectorTypeOidsPromise) {
+      vectorTypeOidsPromise = getVectorTypeOids(client);
     }
-    const oid = await vectorTypeOidPromise;
-    if (!(typeof oid === "number")) {
-      return;
+    for (const oid of await vectorTypeOidsPromise) {
+      pgpInstance.pg.types.setTypeParser(oid, "text", (value: string) => {
+        return value.substring(1, value.length - 1).split(",").map((v) => parseFloat(v));
+      });
     }
-    pgpInstance.pg.types.setTypeParser(oid, "text", (value: string) => {
-      return value.substring(1, value.length - 1).split(",").map((v) => parseFloat(v));
-    });
   })());
 
   return client;
