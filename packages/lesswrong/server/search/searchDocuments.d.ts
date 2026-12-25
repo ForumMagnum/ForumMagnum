@@ -22,6 +22,7 @@ interface SearchComment extends SearchBase {
   authorUserName?: string | null,
   authorSlug?: string | null,
   postId?: string,
+  postIsHidden: boolean,
   postTitle?: string | null,
   postSlug?: string,
   postIsEvent?: boolean,
