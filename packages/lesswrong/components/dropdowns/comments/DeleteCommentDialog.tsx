@@ -34,33 +34,19 @@ const DeleteCommentDialog = ({comment, onClose}: {
   
   const isDeletingOwnComment = currentUser?._id === comment.userId;
 
-  const handleDelete = (event: React.MouseEvent) => {
-    event.preventDefault();
-    void moderateCommentMutation({
-      commentId: comment._id,
-      deleted: true,
-      deletedPublic: false,
-      deletedReason: deletedReason,
-    }).then(()=>{
-      flash({messageString: "Successfully deleted comment", type: "success"})
-      if (onClose)
-        onClose();
-    }).catch(/* error */);
-  }
-
-  const handleDeletePublic = (event: React.MouseEvent) => {
-
-    event.preventDefault();
-    void moderateCommentMutation({
-      commentId: comment._id,
-      deleted: true,
-      deletedPublic: true,
-      deletedReason: deletedReason,
-    }).then(()=>{
-      flash({messageString: "Successfully deleted comment", type: "success"})
-      if (onClose)
-        onClose();
-    }).catch(/* error */);
+  const deleteComment = async (deletedPublic: boolean) => {
+    try {
+      await moderateCommentMutation({
+        commentId: comment._id,
+        deleted: true,
+        deletedPublic,
+        deletedReason,
+      });
+      flash({messageString: "Successfully deleted comment", type: "success"});
+      onClose?.();
+    } catch(e) {
+      flash({messageString: e.message, type: "error"});
+    }
   }
 
   const render = () => {
@@ -89,13 +75,13 @@ const DeleteCommentDialog = ({comment, onClose}: {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleDelete} className={classes.deleteWithoutTrace}>
+          <Button onClick={() => deleteComment(false)} className={classes.deleteWithoutTrace}>
             Delete Without Trace
           </Button>
           <Button onClick={onClose}>
             Cancel
           </Button>
-          <Button color="primary" onClick={handleDeletePublic}>
+          <Button color="primary" onClick={() => deleteComment(true)}>
             Delete
           </Button>
         </DialogActions>

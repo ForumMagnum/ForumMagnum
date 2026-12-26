@@ -4,7 +4,7 @@ import { userCanModerateComment } from '../../../lib/collections/users/helpers';
 import { useDialog } from '../../common/withDialog'
 import { useModerateComment } from './withModerateComment';
 import { useCurrentUser } from '../../common/withUser';
-import { userIsAdminOrMod, userOwns } from '../../../lib/vulcan-users/permissions';
+import { userIsAdmin, userIsAdminOrMod, userOwns } from '../../../lib/vulcan-users/permissions';
 import DeleteCommentDialog from "./DeleteCommentDialog";
 import DropdownItem from "../DropdownItem";
 
@@ -63,6 +63,15 @@ const DeleteCommentDropdownItem = ({comment, post, tag}: {
     );
   }
   if (!comment.deleted) {
+    if (comment.directChildrenCount > 0 && !userIsAdmin(currentUser)) {
+      return (
+        <DropdownItem
+          title="Delete"
+          disabled
+          tooltip="You can't delete a comment that has replies."
+        />
+      );
+    }
     return (
       <DropdownItem
         title="Delete"
