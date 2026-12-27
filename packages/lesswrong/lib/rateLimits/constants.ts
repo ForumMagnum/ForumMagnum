@@ -7,6 +7,8 @@ import type { AutoRateLimit, CommentAutoRateLimit, PostAutoRateLimit, TimeframeU
 
 export const RECENT_CONTENT_COUNT = 20
 
+export const MIN_RECENT_KARMA_PER_DOCUMENT = -50
+
 type TimeframeStrType<A extends AutoRateLimit['actionType']> = `${number} ${A} per ${number} ${TimeframeUnitType}` 
 
 // It felt pretty important to Ray to easily skim all the rate limits, so Robert worked out this 

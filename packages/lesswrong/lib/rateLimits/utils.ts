@@ -1,9 +1,10 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import groupBy from "lodash/groupBy"
+import sumBy from "lodash/sumBy"
 import uniq from "lodash/uniq"
 import moment from "moment"
 import { forumSelect } from "../forumTypeUtils"
-import { autoCommentRateLimits, autoPostRateLimits } from "./constants"
+import { autoCommentRateLimits, autoPostRateLimits, MIN_RECENT_KARMA_PER_DOCUMENT } from "./constants"
 import { AutoRateLimit, RateLimitComparison, RateLimitFeatures, RateLimitInfo, RateLimitUser, RecentKarmaInfo, RecentVoteInfo, TimeframeUnitType, UserKarmaInfo, UserKarmaInfoWindow } from "./types"
 
 export function getModRateLimitInfo(documents: Array<DbPost|DbComment>, modRateLimitHours: number, itemsPerTimeframe: number): RateLimitInfo|null {
@@ -84,6 +85,12 @@ function getDownvoterCount (votes: RecentVoteInfo[]) {
   return uniq(downvoters).length
 }
 
+function getKarmaFlooredPerDocument(votes: RecentVoteInfo[]): number {
+  const votesByDocument = Object.values(groupBy(votes, vote => vote.documentId))
+  const karmaByDocument = votesByDocument.map(documentVotes => sumBy(documentVotes, vote => vote.power))
+  return sumBy(karmaByDocument, karma => Math.max(karma, MIN_RECENT_KARMA_PER_DOCUMENT))
+}
+
 export function calculateRecentKarmaInfo(userId: string, allVotes: RecentVoteInfo[]): RecentKarmaInfo  {
   const top20DocumentVotes = getVotesOnLatestDocuments(allVotes)
   
@@ -99,11 +106,11 @@ export function calculateRecentKarmaInfo(userId: string, allVotes: RecentVoteInf
 
   const oneMonthAgo = moment().subtract(30, 'days').toDate();
   const lastMonthVotes = nonUserIdTop20DocVotes.filter(vote => vote.postedAt > oneMonthAgo)
-  const lastMonthKarma = lastMonthVotes.reduce((sum: number, vote: RecentVoteInfo) => sum + vote.power, 0)
+  const lastMonthKarma = getKarmaFlooredPerDocument(lastMonthVotes)
 
-  const last20Karma = nonUserIdTop20DocVotes.reduce((sum: number, vote: RecentVoteInfo) => sum + vote.power, 0)
-  const last20PostKarma = postVotes.reduce((sum: number, vote: RecentVoteInfo) => sum + vote.power, 0)
-  const last20CommentKarma = commentVotes.reduce((sum: number, vote: RecentVoteInfo) => sum + vote.power, 0)
+  const last20Karma = getKarmaFlooredPerDocument(nonUserIdTop20DocVotes)
+  const last20PostKarma = getKarmaFlooredPerDocument(postVotes)
+  const last20CommentKarma = getKarmaFlooredPerDocument(commentVotes)
 
   const downvoterCount = getDownvoterCount(nonUserIdTop20DocVotes)
   const commentDownvoterCount = getDownvoterCount(commentVotes)

@@ -1,7 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { forumSelect } from '../../../lib/forumTypeUtils';
-import { autoCommentRateLimits, autoPostRateLimits } from '../../../lib/rateLimits/constants';
+import { autoCommentRateLimits, autoPostRateLimits, MIN_RECENT_KARMA_PER_DOCUMENT } from '../../../lib/rateLimits/constants';
 import { getDownvoteRatio, getStrictestActiveRateLimitNames as getStrictestActiveRateLimits } from '../../../lib/rateLimits/utils';
 import StarIcon from '@/lib/vendor/@material-ui/icons/src/Star';
 import StarBorderIcon from '@/lib/vendor/@material-ui/icons/src/StarBorder';
@@ -79,7 +79,7 @@ const styles = defineStyles('UserAutoRateLimitsDisplay', (theme: ThemeType) => (
 
 export const recentKarmaTooltip = (user: SunshineUsersList) => {
   return <div>
-      <div>Recent Karma</div>
+      <div>Recent Karma (min {MIN_RECENT_KARMA_PER_DOCUMENT} each)</div>
       <div><em>{user.recentKarmaInfo.last20Karma} karma from last 20 posts/comments</em></div>
       <div><em>{user.recentKarmaInfo.last20PostKarma} karma from last 20 posts</em></div>
       <div><em>{user.recentKarmaInfo.last20CommentKarma} karma from last 20 comments</em></div>
@@ -131,7 +131,7 @@ export const UserAutoRateLimitsDisplay = ({user, showKarmaMeta = false, absolute
       </LWTooltip>
       {totalReceivedVotes > 0 && <LWTooltip title={recentKarmaTooltip(user)} className={classes.karmaMetaItem}>
         <MetaInfo className={classes.info}>
-          <StarBorderIcon className={classes.icon}/>{user.recentKarmaInfo.last20karma}
+          <StarBorderIcon className={classes.icon}/>{user.recentKarmaInfo.last20Karma}
         </MetaInfo>
       </LWTooltip>}
       <LWTooltip title={downvoterTooltip(user)} className={classes.karmaMetaItem}>
