@@ -54,7 +54,7 @@ import { $selectionInsertClipboardNodes } from './selectionInsertClipboardNodes'
 import { LINK_CHANGE_COMMAND } from '@/components/editor/lexicalPlugins/suggestions/linkChangeSuggestionCommand'
 import { $handleLinkChangeSuggestion } from './handleLinkChangeSuggestion'
 import { generateSuggestionSummary } from './generateSuggestionSummary'
-import { INSERT_IMAGE_COMMAND, type InsertImagePayload } from '@/components/lexical/plugins/ImagesPlugin'
+import { INSERT_IMAGE_COMMAND, flashUploadError, type InsertImagePayload } from '@/components/lexical/plugins/ImagesPlugin'
 import {
   SET_IMAGE_CAPTION_VISIBILITY_COMMAND,
   SET_IMAGE_SIZE_COMMAND,
@@ -97,6 +97,7 @@ import { $createImageNode } from '@/components/lexical/nodes/ImageNode'
 import { isImageFile } from '@/components/lexical/plugins/ImagesPlugin/ImageUtils'
 import { ImageUploadError, uploadToCloudinary } from '@/components/lexical/utils/cloudinaryUpload'
 import { useMessages } from '@/components/common/withMessages'
+import type { WithMessagesMessage } from '@/components/layout/FlashMessages'
 
 function getImageAltText(payload: Blob): string {
   return payload instanceof File ? payload.name : ''
@@ -108,6 +109,7 @@ function insertImageFileAsSuggestion(
   forumType: ForumTypeString,
   onSuggestionCreation: (id: string) => void,
   logger: ConsoleLogger,
+  flash: (message: WithMessagesMessage) => void,
 ): boolean {
   if (!isImageFile(payload) || !(payload instanceof File)) {
     return false
@@ -126,11 +128,10 @@ function insertImageFileAsSuggestion(
       })
     })
     .catch((error) => {
-      if (error instanceof ImageUploadError) {
+      flashUploadError(flash, error)
+      if (!(error instanceof ImageUploadError)) {
         reportError(error)
-        return
       }
-      reportError(error)
     })
   return true
 }
@@ -982,7 +983,7 @@ export function SuggestionModePlugin({
       ),
       editor.registerCommand(
         INSERT_FILE_COMMAND,
-        (payload) => insertImageFileAsSuggestion(editor, payload, forumType, addCreatedIDtoSet, suggestionModeLogger),
+        (payload) => insertImageFileAsSuggestion(editor, payload, forumType, addCreatedIDtoSet, suggestionModeLogger, createNotification),
         COMMAND_PRIORITY_CRITICAL,
       ),
       editor.registerCommand(

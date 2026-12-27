@@ -437,7 +437,7 @@ export function InsertImageDialog({
   );
 }
 
-function flashUploadError(
+export function flashUploadError(
   flash: (message: WithMessagesMessage) => void,
   error: unknown,
 ): void {

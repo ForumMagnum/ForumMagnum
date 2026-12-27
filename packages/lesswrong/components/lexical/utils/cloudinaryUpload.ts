@@ -1,5 +1,6 @@
 import type { ForumTypeString } from "@/lib/instanceSettings";
 import { cloudinaryCloudName, cloudinaryUploadPresetEditorName } from '@/lib/instanceSettings';
+import { captureException } from '@/lib/sentryWrapper';
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
@@ -30,6 +31,40 @@ export function dataUriToBlob(dataUri: string): Blob {
     array[i] = binary.charCodeAt(i);
   }
   return new Blob([array], { type: mime });
+}
+
+function getCloudinaryErrorReason(responseText: string): string | null {
+  try {
+    const message: unknown = JSON.parse(responseText)?.error?.message;
+    return typeof message === 'string' && message ? message : null;
+  } catch {
+    return null;
+  }
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError';
+}
+
+function reportUploadFailure(file: Blob, details: Record<string, unknown>, cause?: unknown) {
+  const extra = { ...details, cause: String(cause ?? ''), fileType: file.type, fileSize: file.size };
+  // eslint-disable-next-line no-console
+  console.error('Cloudinary upload failed:', extra);
+  captureException(new Error('Cloudinary upload failed'), { extra });
+}
+
+async function postToCloudinary(url: string, file: Blob, body: FormData, signal?: AbortSignal): Promise<Response> {
+  try {
+    return await fetch(url, { method: 'POST', body, signal });
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw error;
+    }
+    reportUploadFailure(file, { online: navigator.onLine }, error);
+    throw new ImageUploadError(
+      "Failed to upload image: couldn't connect to the image host (api.cloudinary.com). Check your connection, and whether a browser extension or firewall is blocking it."
+    );
+  }
 }
 
 /**
@@ -68,20 +103,18 @@ export async function uploadToCloudinary(
   formData.append('upload_preset', uploadPreset);
   formData.append('file', file);
 
-  const response = await fetch(
+  const response = await postToCloudinary(
     `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
-    {
-      method: 'POST',
-      body: formData,
-      signal: options?.signal,
-    }
+    file,
+    formData,
+    options?.signal,
   );
 
   if (!response.ok) {
-    const errorText = await response.text().catch(() => 'Unknown error');
-    // eslint-disable-next-line no-console
-    console.error('Cloudinary upload failed:', response.status, errorText);
-    throw new ImageUploadError('Failed to upload image. Please try again.');
+    const errorText = await response.text().catch(() => '');
+    reportUploadFailure(file, { status: response.status, response: errorText });
+    const reason = getCloudinaryErrorReason(errorText) ?? `the image host returned an error (HTTP ${response.status})`;
+    throw new ImageUploadError(`Failed to upload image: ${reason}`);
   }
 
   return response.json();

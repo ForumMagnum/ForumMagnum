@@ -7,17 +7,15 @@
  */
 
 import { useForumType } from "@/components/hooks/useForumType";
+import { useMessages } from "@/components/common/withMessages";
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {DRAG_DROP_PASTE} from '@lexical/rich-text';
 import {isMimeType} from '@lexical/utils';
 import {COMMAND_PRIORITY_LOW} from 'lexical';
 import {useEffect, useRef} from 'react';
 
-import {INSERT_IMAGE_COMMAND} from '../ImagesPlugin';
-import {
-  uploadToCloudinary,
-  ImageUploadError,
-} from '../../utils/cloudinaryUpload';
+import {INSERT_IMAGE_COMMAND, flashUploadError} from '../ImagesPlugin';
+import { uploadToCloudinary } from '../../utils/cloudinaryUpload';
 
 const ACCEPTABLE_IMAGE_TYPES = [
   'image/',
@@ -27,13 +25,8 @@ const ACCEPTABLE_IMAGE_TYPES = [
   'image/webp',
 ];
 
-export interface DragDropPasteProps {
-  onUploadError?: (error: Error) => void;
-}
-
-export default function DragDropPaste({
-  onUploadError,
-}: DragDropPasteProps = {}): null {
+export default function DragDropPaste(): null {
+  const { flash } = useMessages();
   const { forumType } = useForumType();
   const [editor] = useLexicalComposerContext();
   const activeUploadsRef = useRef<Map<string, AbortController>>(new Map());
@@ -78,16 +71,7 @@ export default function DragDropPaste({
                 continue;
               }
 
-              const uploadError = error instanceof ImageUploadError
-                ? error
-                : new ImageUploadError('Failed to upload image. Please try again.');
-
-              if (onUploadError) {
-                onUploadError(uploadError);
-              } else {
-                // eslint-disable-next-line no-console
-                console.error('Image upload failed:', error);
-              }
+              flashUploadError(flash, error);
             } finally {
               activeUploadsRef.current.delete(uploadId);
             }
@@ -97,7 +81,7 @@ export default function DragDropPaste({
       },
       COMMAND_PRIORITY_LOW,
     );
-  }, [editor, onUploadError, forumType]);
+  }, [editor, flash, forumType]);
 
   return null;
 }
