@@ -69,7 +69,11 @@ export const profileStyles = defineStyles("ProfilePage", (theme: ThemeType) => (
   articleLink: {
     textDecoration: "none",
     color: "inherit",
-    display: "contents",
+    // Not "contents": a link without a box can't be focused with the keyboard
+    display: "block",
+    "&:hover": {
+      opacity: 1,
+    },
   },
   profileFeedTopMargin: {
     marginTop: 16,
