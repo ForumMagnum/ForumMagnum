@@ -422,7 +422,7 @@ export function scoreToColour(score: number): string {
  */
 export function highlightHtmlWithPangramWindowScores(
   html: string,
-  windowScores: { text: string; score: number; startIndex: number; endIndex: number }[]
+  windowScores: { text: string; score: number; startIndex: number; endIndex: number; label?: string | null; confidence?: string | null }[]
 ): string {
   if (!html || windowScores.length === 0) {
     return html;
@@ -505,7 +505,9 @@ export function highlightHtmlWithPangramWindowScores(
     for (const element of elementsToHighlight) {
       if (!element.classList.contains('pangram-highlight')) {
         element.style.backgroundColor = scoreToColour(window.score);
-        element.title = `Pangram Score: ${window.score.toFixed(2)}`;
+        const labelText = window.label ? `, ${window.label}` : '';
+        const confidenceText = window.confidence ? ` (${window.confidence} confidence)` : '';
+        element.title = `Pangram Score: ${window.score.toFixed(2)}${labelText}${confidenceText}`;
         element.classList.add('pangram-highlight');
       }
     }
