@@ -1,11 +1,13 @@
 "use client";
 import React, { useState, useCallback } from 'react';
+import { PANGRAM_AUTOREJECT_THRESHOLD } from '@/lib/collections/automatedContentEvaluations/constants';
 import LWDialog from '@/components/common/LWDialog';
 import { DialogContent } from '@/components/widgets/DialogContent';
 import { highlightHtmlWithPangramWindowScores } from './helpers';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { getPangramConfidenceBreakdown } from '@/lib/collections/automatedContentEvaluations/pangramConfidence';
 import { useMessages } from '@/components/common/withMessages';
 
 const styles = defineStyles('LLMScoreDialog', (theme: ThemeType) => ({
@@ -104,9 +106,10 @@ function LLMScoreDialog({
   const canRunCheck = !!documentId;
 
   const apiVersion = aceData?.pangramApiVersion;
-  const hasFractionScores = apiVersion === 'v3' || apiVersion === 'pangram-4';
+  const hasFractionScores = typeof aceData?.pangramFractionAi === 'number';
   const score = aceData?.pangramScore;
   const maxScore = aceData?.pangramMaxScore;
+  const confidenceBreakdown = getPangramConfidenceBreakdown(aceData?.pangramWindowScores);
   
   const highlightedHtml = aceData 
     ? highlightHtmlWithPangramWindowScores(contentHtml, aceData.pangramWindowScores ?? [])
@@ -128,6 +131,14 @@ function LLMScoreDialog({
               </p>
             ) : (
               <p>LLM Score Average: {score?.toFixed(2) ?? 'N/A'}, Max: {maxScore?.toFixed(2) ?? 'N/A'}</p>
+            )}
+            {confidenceBreakdown && (
+              <p>
+                AI-involved score by confidence: High {confidenceBreakdown.high.toFixed(2)},
+                {' '}Medium {confidenceBreakdown.medium.toFixed(2)},
+                {' '}Low {confidenceBreakdown.low.toFixed(2)}
+                {' '}(auto-rejects when High is above {PANGRAM_AUTOREJECT_THRESHOLD})
+              </p>
             )}
             {aceData.pangramPrediction && (
               <p>Prediction: <strong>{aceData.pangramPrediction}</strong></p>
