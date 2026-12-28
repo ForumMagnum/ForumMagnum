@@ -167,7 +167,6 @@ const styles = defineStyles("GlossarySidebar", (theme: ThemeType) => ({
   showAllTermsButton: {
     cursor: 'pointer',
     fontSize: '1rem',
-    ...theme.typography.commentStyle,
     paddingTop: 8,
     paddingBottom: 8,
     color: theme.palette.grey[400],

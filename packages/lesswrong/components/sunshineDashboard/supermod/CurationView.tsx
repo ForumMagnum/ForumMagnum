@@ -10,7 +10,6 @@ import Loading from '@/components/vulcan-core/Loading';
 
 const styles = defineStyles('CurationPostView', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     flexDirection: 'column',
     height: '100%',

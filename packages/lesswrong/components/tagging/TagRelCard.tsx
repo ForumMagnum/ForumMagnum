@@ -12,7 +12,7 @@ const styles = defineStyles("TagRelCard", (theme: ThemeType) => ({
   relevance: {
     marginTop: 2,
     marginLeft: 16,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
   relevanceLabel: {
     marginRight: 8,

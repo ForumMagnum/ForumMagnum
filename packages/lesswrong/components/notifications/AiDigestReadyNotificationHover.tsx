@@ -10,7 +10,6 @@ const AI_NOTE_PREVIEW_MAX_CHARS = 600;
 const styles = defineStyles('AiDigestReadyNotificationHover', (theme: ThemeType) => ({
   root: {
     padding: 16,
-    ...theme.typography.commentStyle,
     ...theme.typography.body2,
     maxWidth: 480,
   },

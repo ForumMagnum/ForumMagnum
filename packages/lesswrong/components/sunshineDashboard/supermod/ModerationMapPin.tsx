@@ -20,7 +20,6 @@ const listItemStyles = defineStyles('ModerationMapPinListItem', (theme: ThemeTyp
     '&:hover': {
       backgroundColor: theme.palette.grey[50],
     },
-    ...theme.typography.commentStyle,
     overflow: 'hidden',
     minWidth: 0,
   },
@@ -81,7 +80,6 @@ const listItemStyles = defineStyles('ModerationMapPinListItem', (theme: ThemeTyp
 const detailStyles = defineStyles('ModerationMapPinDetail', (theme: ThemeType) => ({
   root: {
     padding: 24,
-    ...theme.typography.commentStyle,
   },
   titleRow: {
     display: 'flex',

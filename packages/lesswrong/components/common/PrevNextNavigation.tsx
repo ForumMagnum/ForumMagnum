@@ -18,7 +18,6 @@ const styles = defineStyles("PrevNextNavigation", (theme: ThemeType) => ({
   },
   button: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     color: `light-dark(${theme.palette.lwTertiary.main},${theme.palette.text.bannerAdOverlay})`,
     ...(theme.isAF && {
       fontWeight: 500,
@@ -38,7 +37,6 @@ const styles = defineStyles("PrevNextNavigation", (theme: ThemeType) => ({
   },
   pageNumber: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[600],
     minWidth: "2ch",
     textAlign: "center",

@@ -69,7 +69,6 @@ const styles = defineStyles("SequenceAddPostBox", (theme: ThemeType) => ({
     overflowY: "auto",
   },
   sectionLabel: {
-    ...theme.typography.commentStyle,
     fontSize: 12,
     fontWeight: 600,
     textTransform: "uppercase",
@@ -108,7 +107,6 @@ const styles = defineStyles("SequenceAddPostBox", (theme: ThemeType) => ({
     whiteSpace: "nowrap",
   },
   empty: {
-    ...theme.typography.commentStyle,
     fontSize: 14,
     color: theme.palette.greyAlpha(0.5),
     padding: "12px",

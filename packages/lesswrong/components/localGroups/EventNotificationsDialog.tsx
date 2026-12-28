@@ -38,7 +38,6 @@ export const sharedStyles = (theme: ThemeType) => ({
     textTransform: 'uppercase'
   },
   actions: {
-    ...theme.typography.commentStyle,
     marginTop: 24
   },
   geoSuggest: {
@@ -47,9 +46,6 @@ export const sharedStyles = (theme: ThemeType) => ({
     width: 400,
     maxWidth: '100%',
     ...deepmerge(geoSuggestStyles(theme), {
-      "& .geosuggest__suggests": {
-        ...theme.typography.commentStyle,
-      },
       "& .geosuggest__input": {
         padding: ".5em 1em 0.5em 0em !important",
         width: '100%',

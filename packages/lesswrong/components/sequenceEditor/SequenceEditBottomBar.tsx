@@ -44,7 +44,6 @@ const styles = defineStyles("SequenceEditBottomBar", (theme: ThemeType) => ({
     minWidth: 0,
   },
   status: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     color: theme.palette.greyAlpha(0.55),
   },

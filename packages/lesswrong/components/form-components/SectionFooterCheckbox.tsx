@@ -10,7 +10,6 @@ import { breakpoints } from '@/lib/breakpoints';
 const styles = defineStyles("SectionFooterCheckbox", (theme: ThemeType) => ({
   root: {
     cursor: "pointer",
-    ...theme.typography.commentStyle,
     ...theme.typography.body2,
     display: "flex",
     alignItems: "center",
@@ -34,7 +33,6 @@ const styles = defineStyles("SectionFooterCheckbox", (theme: ThemeType) => ({
     }
   },
   label: {
-    ...theme.typography.commentStyle,
     color: theme.palette.lwTertiary.main
   },
   disabled: {

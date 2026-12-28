@@ -37,7 +37,6 @@ const styles = defineStyles('SnoozeChoiceModal', (theme: ThemeType) => ({
     padding: '16px 20px 20px',
   },
   header: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     alignItems: 'baseline',
     justifyContent: 'space-between',
@@ -72,7 +71,6 @@ const styles = defineStyles('SnoozeChoiceModal', (theme: ThemeType) => ({
     alignItems: 'center',
   },
   digitNote: {
-    ...theme.typography.commentStyle,
     fontSize: 12,
     color: theme.palette.grey[500],
     textAlign: 'center',

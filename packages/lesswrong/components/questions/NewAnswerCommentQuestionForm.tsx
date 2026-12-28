@@ -27,7 +27,6 @@ const styles = defineStyles('NewAnswerCommentQuestionForm', (theme: ThemeType) =
     padding: 8,
   },
   responseType: {
-    ...theme.typography.commentStyle,
     fontSize: 16,
     width: "calc(50% - 12px)",
     textAlign: "center",

@@ -93,7 +93,6 @@ const styles = defineStyles('ModerationContentDetail', (theme: ThemeType) => ({
     marginBottom: 4,
   },
   coauthors: {
-    ...theme.typography.commentStyle,
     fontSize: 14,
     color: theme.palette.grey[700],
     marginBottom: 12,

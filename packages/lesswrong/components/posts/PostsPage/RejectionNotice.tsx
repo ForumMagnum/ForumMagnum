@@ -22,7 +22,6 @@ const styles = defineStyles('RejectionNotice', (theme: ThemeType) => ({
     color: theme.palette.grey[900],
   },
   summaryContent: {
-    ...theme.typography.commentStyle,
     ...theme.typography.body2,
     '& li': {
       ...theme.typography.commentStyle,

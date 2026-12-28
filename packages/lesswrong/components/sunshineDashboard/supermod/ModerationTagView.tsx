@@ -32,7 +32,6 @@ const TAG_POSTS_LIMIT = 20;
 
 const styles = defineStyles('ModerationTagView', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     flexDirection: 'column',
     height: '100%',

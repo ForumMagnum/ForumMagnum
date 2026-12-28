@@ -15,7 +15,7 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("TagRevisionItemShortMetadata", (theme: ThemeType) => ({
   username: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontWeight: 600,
     fontSize: "1.16rem",
     color: theme.palette.text.normal,

@@ -133,7 +133,6 @@ const styles = defineStyles('Answer', (theme: ThemeType) => ({
   },
   metaNotice: {
     ...metaNoticeStyles(theme),
-    ...theme.typography.commentStyle,
     marginTop: -12,
     marginBottom: 10
   },

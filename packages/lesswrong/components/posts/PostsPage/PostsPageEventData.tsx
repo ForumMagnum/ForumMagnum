@@ -57,7 +57,6 @@ const styles = defineStyles("PostsPageEventData", (theme: ThemeType) => ({
     whiteSpace: 'nowrap'
   },
   eventType: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     alignItems: 'center',
     color: theme.palette.text.eventType,

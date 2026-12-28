@@ -38,7 +38,6 @@ const styles = defineStyles('SetSideItemVisibility', (theme: ThemeType) => ({
   },
   largerScreenNeededNotice: {
     padding: 8,
-    ...theme.typography.commentStyle,
   },
 }));
 

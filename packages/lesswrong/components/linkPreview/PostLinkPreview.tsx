@@ -454,7 +454,7 @@ const defaultPreviewStyles = defineStyles('DefaultPreview', (theme: ThemeType) =
     paddingRight: 12,
     ...theme.typography.body2,
     fontSize: "1.1rem",
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[600],
     maxWidth: 500,
     overflow: 'hidden',

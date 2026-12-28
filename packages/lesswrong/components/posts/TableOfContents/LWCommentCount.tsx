@@ -13,7 +13,7 @@ const styles = defineStyles("LWCommentCount", (theme: ThemeType) => ({
   },
   comments: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[500],
     display: "flex",
     alignItems: "center",

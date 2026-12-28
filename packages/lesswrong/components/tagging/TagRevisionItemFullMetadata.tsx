@@ -25,12 +25,12 @@ const styles = defineStyles("TagRevisionItemFullMetadata", (theme: ThemeType) =>
     color: theme.palette.grey[800],
     marginRight: 8,
     fontSize: "1.1rem",
-    ...theme.typography.commentStyle
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
   metadataText: {
   },
   username: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.text.normal,
   },
   changeMetrics: {

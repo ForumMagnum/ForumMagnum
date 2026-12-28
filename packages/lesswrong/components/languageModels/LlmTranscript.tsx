@@ -12,9 +12,6 @@ const MAX_SITE_MARKERS = 3;
 const LLM_FONT_FAMILY = '"cronos-pro", serif';
 
 const styles = defineStyles("LlmTranscript", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-  },
   step: {
     padding: "5px 0",
   },
@@ -173,7 +170,6 @@ const styles = defineStyles("LlmTranscript", (theme: ThemeType) => ({
   },
   showAll: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     marginTop: 4,
     marginLeft: 22,
     padding: 0,
@@ -224,7 +220,7 @@ const LlmTranscript = ({ entries, finalResponse, isRunning, initialVisibleSteps 
   const isCollapsed = !showAll && initialVisibleSteps !== undefined && steps.length > initialVisibleSteps;
   const visibleSteps = isCollapsed ? steps.slice(0, initialVisibleSteps) : steps;
 
-  return <div className={classes.root}>
+  return <div>
     {visibleSteps.map((step, index) => <TranscriptStepItem key={index} step={step} isRunning={isRunning} />)}
     {isRunning && steps.length === 0 && <div className={classNames(classes.step, classes.row)}>
       <span className={classes.shimmer}>Starting</span>

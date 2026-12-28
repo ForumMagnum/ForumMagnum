@@ -101,12 +101,10 @@ const styles = defineStyles("CurationNoticesItem", (theme: ThemeType) => ({
   },
   postTitle: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     color: theme.palette.link.dim2,
   },
   username: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     fontWeight: 600,
     marginLeft: 25,
   },

@@ -18,7 +18,7 @@ const styles = defineStyles("DebateCommentsListSection", (theme: ThemeType) => (
   root: {
     fontWeight: 400,
     margin: "10px auto 5px auto",
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     position: "relative"
   },
   maxWidthRoot: {
@@ -47,7 +47,6 @@ const styles = defineStyles("DebateCommentsListSection", (theme: ThemeType) => (
   },
   newCommentLabel: {
     paddingLeft: 12,
-    ...theme.typography.commentStyle,
     ...theme.typography.body2,
     fontWeight: 600,
     marginTop: 12

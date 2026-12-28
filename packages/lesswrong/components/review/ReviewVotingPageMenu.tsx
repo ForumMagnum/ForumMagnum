@@ -37,7 +37,7 @@ const styles = defineStyles('ReviewVotingPageMenu', (theme: ThemeType) => ({
     flexWrap: "wrap"
   },
   costTotal: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginLeft: 10,
     color: theme.palette.grey[600],
     marginRight: "auto",
@@ -60,7 +60,7 @@ const styles = defineStyles('ReviewVotingPageMenu', (theme: ThemeType) => ({
     padding: 16,
   },
   postCount: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginLeft: 10,
     color: theme.palette.grey[600],
     marginRight: "auto",

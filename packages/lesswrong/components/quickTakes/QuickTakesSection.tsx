@@ -57,7 +57,6 @@ const styles = defineStyles("QuickTakesSection", (theme: ThemeType) => ({
     marginBottom: 12,
   },
   filterSettingsDescription: {
-    ...theme.typography.commentStyle,
     color: theme.palette.text.dim,
     fontSize: '1.1rem',
     marginTop: 0,

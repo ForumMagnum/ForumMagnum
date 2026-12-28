@@ -11,7 +11,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 const styles = defineStyles('TagRelevanceButton', (theme: ThemeType) => ({
   root: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     ...theme.typography.smallText,
     marginRight: 16,
     color: theme.palette.grey[600]

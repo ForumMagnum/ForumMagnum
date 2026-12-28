@@ -62,7 +62,6 @@ const CreateRejectionAppealMutation = gql(`
 const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
   card: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     maxWidth: 680,
     background: theme.palette.panelBackground.default,
     border: theme.palette.border.faint,
@@ -204,7 +203,6 @@ const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
   },
   textarea: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     display: "block",
     width: "100%",
     boxSizing: "border-box",

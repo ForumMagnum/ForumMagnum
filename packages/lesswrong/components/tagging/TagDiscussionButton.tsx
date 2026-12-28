@@ -25,7 +25,7 @@ const CommentsListMultiQuery = gql(`
 
 const styles = defineStyles("TagDiscussionButton", (theme: ThemeType) => ({
   discussionButton: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     ...theme.typography.body2,
     color: theme.palette.grey[700],
     display: "flex",

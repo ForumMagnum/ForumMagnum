@@ -28,7 +28,6 @@ const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => (
     '&:hover': {
       backgroundColor: theme.palette.grey[50],
     },
-    ...theme.typography.commentStyle,
     overflow: 'hidden',
     minWidth: 0,
   },

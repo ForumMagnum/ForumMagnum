@@ -32,7 +32,7 @@ const styles = defineStyles("NewTagItem", (theme: ThemeType) => ({
   metadata: {
     color: theme.palette.grey[800],
     fontSize: "1.1rem",
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginBottom: 24,
   },
   discussionButtonPositioning: {

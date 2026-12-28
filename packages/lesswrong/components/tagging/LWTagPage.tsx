@@ -217,17 +217,14 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     alignItems: "center",
     paddingBottom: 8,
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
   postsTaggedTitle: {
     color: theme.palette.grey[600]
   },
   pastRevisionNotice: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontStyle: 'italic'
-  },
-  nextLink: {
-    ...theme.typography.commentStyle
   },
   description: {
     lineHeight: "21px",
@@ -886,7 +883,6 @@ const LWTagPage = ({slug}: {slug: string}) => {
           />
         </Link>
         {nextTag && <span onClick={() => setEditing(true)}><Link
-          className={classes.nextLink}
           to={tagGetUrl(nextTag, {flagId: query.flagId, edit: true})}>
             Next Tag ({nextTag.name})
         </Link></span>}

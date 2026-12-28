@@ -53,7 +53,7 @@ const styles = defineStyles('SequencesSummary', (theme: ThemeType) => ({
     color: theme.palette.text.dim
   },
   wordcount: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[500],
     marginTop: 12,
     fontSize: "1rem"

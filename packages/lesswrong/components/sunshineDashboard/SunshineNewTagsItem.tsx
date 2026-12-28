@@ -50,7 +50,6 @@ const styles = defineStyles('SunshineNewTagsItem', (theme: ThemeType) => ({
     marginBottom: 0
   },
   postCount: {
-    ...theme.typography.commentStyle,
     ...theme.typography.smallText,
     marginTop: 12,
     marginBottom: 8,

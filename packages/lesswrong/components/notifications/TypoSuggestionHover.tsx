@@ -39,7 +39,7 @@ const RejectTypoSuggestionMutation = gql(`
 const styles = defineStyles('TypoSuggestionHover', (theme: ThemeType) => ({
   root: {
     padding: 16,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     ...theme.typography.body2,
     maxWidth: 480,
   },

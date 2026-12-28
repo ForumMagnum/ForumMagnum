@@ -81,7 +81,6 @@ const styles = defineStyles('SocialPreviewUpload', (theme: ThemeType) => ({
     justifyContent: "flex-end",
   },
   revertButton: {
-    ...theme.typography.commentStyle,
     fontSize: 12,
     fontWeight: 600,
     fontStyle: "italic",

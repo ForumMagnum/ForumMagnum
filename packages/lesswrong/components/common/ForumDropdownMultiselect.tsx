@@ -14,7 +14,6 @@ import { useStyles } from '../hooks/useStyles';
 const styles = defineStyles("ForumDropdownMultiselect", (theme: ThemeType) => ({
   root: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[600],
     textAlign: "center",
     "& button:hover": {

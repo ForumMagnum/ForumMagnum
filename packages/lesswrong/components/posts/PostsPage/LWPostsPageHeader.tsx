@@ -63,7 +63,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'baseline',
     columnGap: 20,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 16,
     flexWrap: 'wrap',
     color: theme.palette.text.dim3,

@@ -7,7 +7,6 @@ import type { InboxAction, UndoHistoryItem } from './inboxReducer';
 
 const styles = defineStyles('ModerationMobileUserActionBar', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     position: 'sticky',
     bottom: 0,
     zIndex: 2,

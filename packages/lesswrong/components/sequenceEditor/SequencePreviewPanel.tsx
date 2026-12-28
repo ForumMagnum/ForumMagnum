@@ -16,13 +16,11 @@ const styles = defineStyles("SequencePreviewPanel", (theme: ThemeType) => ({
     marginBottom: 96,
   },
   heading: {
-    ...theme.typography.commentStyle,
     fontSize: 15,
     fontWeight: 600,
     color: theme.palette.greyAlpha(0.8),
   },
   hint: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     color: theme.palette.greyAlpha(0.55),
     marginTop: 4,

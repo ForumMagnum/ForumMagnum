@@ -99,7 +99,6 @@ const styles = defineStyles('LocationFormComponent', (theme: ThemeType) => ({
   },
   root: {
     ...geoSuggestStyles(theme),
-    ...theme.typography.commentStyle
   },
   sectionTitle: {
     fontSize: 12,

@@ -15,13 +15,11 @@ const styles = defineStyles("PingbacksList", (theme: ThemeType) => ({
     marginTop: 16
   },
   title: {
-    ...theme.typography.commentStyle,
     display: "inline-block",
     lineHeight: "1rem",
     marginBottom: -4
   },
   loadMore: {
-    ...theme.typography.commentStyle,
     display: "inline-block",
     lineHeight: "1rem",
     marginBottom: -4,

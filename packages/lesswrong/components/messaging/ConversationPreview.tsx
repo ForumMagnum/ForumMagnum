@@ -49,7 +49,7 @@ const styles = defineStyles("ConversationPreview", (theme: ThemeType) => ({
   },
   title: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginBottom: 8
   }
 }))

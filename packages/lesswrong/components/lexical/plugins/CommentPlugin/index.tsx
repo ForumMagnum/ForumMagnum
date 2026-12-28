@@ -262,7 +262,6 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
     zIndex: 25,
     overflow: 'hidden',
     transition: 'top 0.2s ease-in-out, height 0.2s ease-in-out',
-    ...theme.typography.commentStyle,
   },
   commentsPanelHeading: {
     padding: '12px 14px 10px',
@@ -322,7 +321,6 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
     position: 'relative',
     height: '100%',
     overflow: 'hidden',
-    ...theme.typography.commentStyle,
   },
   commentsPanelListDocked: {
     top: 0,

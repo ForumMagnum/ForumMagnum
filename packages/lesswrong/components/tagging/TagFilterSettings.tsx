@@ -14,7 +14,7 @@ import { useReadSuggestedTags, type TagBasicInfoMultiQuery } from '../hooks/useF
 const styles = defineStyles("TagFilterSettings", (theme: ThemeType) => ({
   root: {
     marginLeft: "auto",
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     display: "flex",
     flexWrap: "wrap",
     alignItems: "center",

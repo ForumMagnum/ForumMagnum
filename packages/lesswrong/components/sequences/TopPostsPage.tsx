@@ -300,7 +300,6 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     transform: 'scaleY(-1)',
   },
   showAllButton: {
-    ...theme.typography.commentStyle,
     height: 120,
     width: 120,
     position: 'absolute',

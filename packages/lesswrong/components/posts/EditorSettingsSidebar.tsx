@@ -164,7 +164,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     marginBottom: 2,
   },
   actionTitle: {
-    ...theme.typography.commentStyle,
     fontSize: 12,
     fontWeight: 700,
     letterSpacing: "0.07em",
@@ -195,8 +194,8 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     "& > $accordionSection:last-child": {
       borderBottom: "none",
     },
-    // Base font for all panel content
-    ...theme.typography.commentStyle,
+    // Base font size for all panel content
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 13,
     "& p": {
       ...theme.typography.commentStyle,
@@ -370,7 +369,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
   },
   toggleLabel: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     color: theme.palette.greyAlpha(0.68),
     lineHeight: "1.3",
@@ -404,7 +402,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
   },
   // Sharing panel styles
   sharingPanel: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 13,
     background: theme.palette.panelBackground.default,
     border: theme.palette.greyBorder("1px", 0.14),
@@ -615,7 +613,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     padding: "4px 0",
   },
   permissionLabel: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     color: theme.palette.greyAlpha(0.68),
   },
@@ -640,7 +637,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
   },
   disabledMessage: {
-    ...theme.typography.commentStyle,
     fontSize: 12,
     color: theme.palette.greyAlpha(0.45),
     fontStyle: "italic",
@@ -648,7 +644,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     padding: "6px 0",
   },
   sectionText: {
-    ...theme.typography.commentStyle,
     fontSize: 12,
     color: theme.palette.greyAlpha(0.68),
   },
@@ -660,7 +655,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     gap: 8,
   },
   moderationStyleLabel: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     color: theme.palette.greyAlpha(0.68),
     flexShrink: 0,
@@ -726,7 +720,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
   },
   socialPreviewCardTitle: {
-    ...theme.typography.commentStyle,
     fontSize: 12,
     fontWeight: 700,
     letterSpacing: "0.07em",
@@ -739,7 +732,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     alignItems: "center",
     gap: 6,
     padding: "14px 2px",
-    ...theme.typography.commentStyle,
     fontSize: 13,
     color: theme.palette.greyAlpha(0.45),
     transition: "color 0.15s ease",
@@ -751,7 +743,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     fontSize: 16,
   },
   importInfo: {
-    ...theme.typography.commentStyle,
     fontSize: 12,
     color: theme.palette.greyAlpha(0.6),
     lineHeight: "1.4",
@@ -795,13 +786,11 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
   },
   importError: {
-    ...theme.typography.commentStyle,
     fontSize: 12,
     color: theme.palette.error.main,
     marginTop: 4,
   },
   importFooter: {
-    ...theme.typography.commentStyle,
     fontSize: 11,
     color: theme.palette.greyAlpha(0.45),
     fontStyle: "italic",

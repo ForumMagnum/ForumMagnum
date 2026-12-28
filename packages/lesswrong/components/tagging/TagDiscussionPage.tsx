@@ -13,7 +13,7 @@ import { defineStyles } from '../hooks/defineStyles';
 const styles = defineStyles("TagDiscussionPage", (theme: ThemeType) => ({
   title: {
     ...theme.typography.display3,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginTop: 0,
     fontWeight: 600,
     ...theme.typography.smallCaps,

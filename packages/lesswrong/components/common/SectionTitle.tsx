@@ -29,7 +29,7 @@ const styles = defineStyles('SectionTitle', (theme: ThemeType) => ({
   },
   title: sectionTitleStyle(theme),
   children: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     [breakpoints.down('sm')]: {
       marginRight: 8,
       marginLeft: 16,

@@ -40,7 +40,7 @@ const styles = defineStyles('TagPreview', (theme: ThemeType) => ({
     overflowY: 'auto',
   },
   title: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: "1.2rem",
     color: theme.palette.grey[900],
     fontWeight: 600,
@@ -65,7 +65,7 @@ const styles = defineStyles('TagPreview', (theme: ThemeType) => ({
     borderTop: theme.palette.border.extraFaint,
     paddingTop: 6,
     display: "flex",
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.lwTertiary.main,
     marginTop: 6,
     marginBottom: 2

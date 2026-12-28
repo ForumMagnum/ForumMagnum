@@ -26,7 +26,6 @@ const commonActionButtonStyle = (theme: ThemeType) => ({
   paddingLeft: 10,
   paddingRight: 10,
   borderRadius: 3,
-  ...theme.typography.commentStyle,
   display: "inline-block",
   marginLeft: 10,
   [breakpoints.down('xs')]: {
@@ -70,7 +69,7 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     justifyContent: 'space-between'
   },
   reviewTimeline: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     display: 'flex',
     marginBottom: 6,
     marginTop: -8
@@ -150,7 +149,7 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     }
   },
   timeRemaining: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 14,
     color: theme.palette.grey[500],
     marginLeft: 12

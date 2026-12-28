@@ -173,7 +173,6 @@ const styles = defineStyles('LexicalExcalidrawModal', (theme: ThemeType) => ({
     borderRadius: 10,
     backgroundColor: theme.palette.panelBackground.default,
     boxShadow: `0 0 20px 0 ${theme.palette.greyAlpha(0.2)}`,
-    ...theme.typography.commentStyle,
   },
   discardActions: {
     display: 'flex',

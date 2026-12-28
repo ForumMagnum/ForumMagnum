@@ -19,11 +19,9 @@ const styles = defineStyles('ModerationCommentPostContext', (theme: ThemeType) =
   },
   title: {
     display: 'block',
-    ...theme.typography.commentStyle,
     color: theme.palette.link.dim2,
   },
   metadata: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     flexWrap: 'wrap',
     alignItems: 'center',

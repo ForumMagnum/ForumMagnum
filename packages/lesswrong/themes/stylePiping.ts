@@ -747,6 +747,7 @@ const baseBodyStyles = (theme: ThemeType) => ({
 export const postBodyStyles = (theme: ThemeType) => {
   return {
     ...baseBodyStyles(theme),
+    '--lw-bold-weight': 'bolder',
     ...spoilerStyles(theme),
     ...metaculusPreviewStyles(theme),
     ...manifoldPreviewStyles(theme),
@@ -821,6 +822,13 @@ export const commentBodyStyles = (theme: ThemeType, dontIncludePointerEvents?: b
     }),
     ...theme.typography.body2,
     ...theme.typography.commentStyle,
+    // Needed for bold text in headings, where the global style for headings
+    // overrides --lw-bold-weight
+    ...(theme.isLW && {
+      '& b, & strong': {
+        fontWeight: 600,
+      },
+    }),
 
     '& .footnotes': {
       marginTop: 0,

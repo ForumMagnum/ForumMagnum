@@ -489,6 +489,8 @@ If you for some reason need to use a color that does not come from the palette, 
 
 `theme.spacing.unit` is deprecated and has the value 8.
 
+The default font (`theme.typography.commentStyle`) is set on `<body>` and inherited, so most components shouldn't set a font. Set one only where it wouldn't be inherited: inside something with a different font (like a post body), or on a form control (`<button>`, `<input>`, etc). Numerals are the exception: AF's lining numerals aren't on `<body>`, so where AF should have them (as in comments), set `fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric`, which does nothing on LW.
+
 ### Tailwind
 
 Tailwind is being introduced alongside JSS, on a few components so far. Don't convert other components unless asked. Unlike `useStyles`, it needs no hook, so it works in server components and in emails as well as in client components.

@@ -34,7 +34,6 @@ const styles = defineStyles('EmailPreview', (theme: ThemeType) => ({
     minWidth: 0,
   },
   headers: {
-    ...theme.typography.commentStyle,
     display: "grid",
     gridTemplateColumns: "max-content minmax(0, 1fr)",
     gap: "2px 12px",
@@ -52,7 +51,6 @@ const styles = defineStyles('EmailPreview', (theme: ThemeType) => ({
     margin: 0,
   },
   toolbar: {
-    ...theme.typography.commentStyle,
     display: "flex",
     flexWrap: "wrap",
     justifyContent: "space-between",

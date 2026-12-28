@@ -141,7 +141,6 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
       marginBottom: 0,
     },
     '& h3': {
-      ...theme.typography.commentStyle,
       fontSize: '1.4rem',
       lineHeight: '1.2',
       marginTop: 16,

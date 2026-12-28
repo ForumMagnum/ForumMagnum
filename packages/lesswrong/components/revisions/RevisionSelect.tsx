@@ -13,7 +13,7 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('RevisionSelect', (theme: ThemeType) => ({
   revisionRow: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[600],
     marginBottom: 6
   },

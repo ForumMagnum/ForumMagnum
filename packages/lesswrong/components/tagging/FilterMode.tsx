@@ -42,7 +42,7 @@ export const filteringStyles = (theme: ThemeType) => ({
   paddingRight: 16,
   width: 500,
   marginBottom: 0,
-  ...theme.typography.commentStyle,
+  fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   [breakpoints.down('xs')]: {
     width: "calc(100% - 32px)",
   }
@@ -60,7 +60,7 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     }),
     border: `1px solid light-dark(${theme.palette.grey[200]},${theme.palette.greyAlpha(0.07)})`,
     borderRadius: 3,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     display: "inline-block",
     flexGrow: 1,
     textAlign: "center",

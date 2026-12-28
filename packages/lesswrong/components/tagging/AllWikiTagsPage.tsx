@@ -57,6 +57,7 @@ const styles = defineStyles("AllWikiTagsPage", (theme: ThemeType) => ({
     }
   },
   titleClass: {
+    ...theme.typography.headerStyle,
     fontSize: "4rem",
     fontWeight: 300,
     marginBottom: 0,
@@ -146,7 +147,6 @@ const styles = defineStyles("AllWikiTagsPage", (theme: ThemeType) => ({
     borderRadius: 12,
     backgroundColor: theme.palette.arbital.arbitalGreen,
     marginBottom: 24,
-    ...theme.typography.commentStyle,
     color: theme.palette.text.alwaysWhite,
     "& a": {
       color: theme.palette.text.alwaysWhite,

@@ -36,7 +36,6 @@ const styles = defineStyles("SunshineSidebar", (theme: ThemeType) => ({
     padding: 8,
     whiteSpace: "nowrap",
     fontSize: "1rem",
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[500],
     cursor: "pointer",
     

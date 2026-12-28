@@ -26,7 +26,7 @@ const styles = defineStyles('DebateResponse', (theme: ThemeType) => ({
     '&:hover $menu': {
       opacity: 0.5
     },
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     position: 'relative'
   },
   blockMargin: {

@@ -26,7 +26,6 @@ const SequenceEditChaptersQuery = gql(`
 const styles = defineStyles("SequenceEditChapters", (theme: ThemeType) => ({
   root: {},
   emptyList: {
-    ...theme.typography.commentStyle,
     fontSize: 14,
     color: theme.palette.greyAlpha(0.45),
     padding: "12px 4px",

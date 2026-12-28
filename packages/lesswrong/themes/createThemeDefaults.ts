@@ -22,19 +22,22 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
       fontVariantNumeric: "lining-nums",
     })
   },
+  // The site's default font. This is on <body>, so it's only needed on elements
+  // that wouldn't inherit it: ones inside something with a different font, and
+  // form controls like <button> and <input>.
+  //
+  // AF's font has old-style numerals unless asked for lining ones. Which of them
+  // it uses varies by component, so the lining numerals here aren't on <body>.
+  // To get them without the rest of this, set
+  // `fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric`.
   commentStyle: {
     fontFamily: palette.fonts.sansSerifStack,
     ...(!isAF && {
-      '& b, & strong': {
-        fontWeight: 600
-      }
+      '--lw-bold-weight': '600',
     }),
     ...(isAF && {
       fontVariantNumeric: "lining-nums",
     }),
-  },
-  ultraFeedMobileStyle: {
-    fontFamily: palette.fonts.sansSerifStack,
   },
   errorStyle: {
     color: palette.error.main,

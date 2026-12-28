@@ -40,7 +40,6 @@ const styles = defineStyles("AutoEmailSubscribeCheckbox", (theme) => ({
     },
   },
   label: {
-    ...theme.typography.commentStyle,
     color: theme.palette.lwTertiary.main,
   },
   disabled: {

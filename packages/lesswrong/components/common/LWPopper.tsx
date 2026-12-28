@@ -20,7 +20,7 @@ export const styles = defineStyles("LWPopper", (theme: ThemeType) => ({
   tooltip: {
     backgroundColor: theme.palette.panelBackground.tooltipBackground,
     borderRadius: 3,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     ...theme.typography.body2,
     fontSize: "1rem",
     padding: 8,

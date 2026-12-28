@@ -43,9 +43,6 @@ const PostsListWithVotesMultiQuery = gql(`
 `);
 
 const styles = defineStyles("AutocompleteModelSettings", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-  },
   section: {
     marginBottom: 32,
   },
@@ -457,7 +454,7 @@ const AutocompleteModelSettingsInner = () => {
   return (
     <AnalyticsContext pageContext="AutocompleteModelSettingsPage">
       <SingleColumnSection>
-        <div className={classes.root}>
+        <div>
           <h2>Select items for autocomplete model training</h2>
 
           <div className={classes.progressBarSection}>

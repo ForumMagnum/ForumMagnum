@@ -78,7 +78,6 @@ export const defaultExampleGlossary: { glossaryItems: ExampleJargonGlossaryEntry
 
 const styles = defineStyles("GlossaryEditForm", (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     marginTop: -8,
     marginBottom: -16,
     position: 'relative',

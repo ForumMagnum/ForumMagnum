@@ -141,7 +141,7 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
     }
   },
   wordcount: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[500],
     fontSize: "1rem"
   },

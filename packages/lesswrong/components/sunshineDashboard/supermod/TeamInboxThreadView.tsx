@@ -15,7 +15,6 @@ import { useTeamInboxThreadUpdates } from './useTeamInboxThreadUpdates';
 
 const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     flex: 1,
     minHeight: 0,
     display: 'flex',

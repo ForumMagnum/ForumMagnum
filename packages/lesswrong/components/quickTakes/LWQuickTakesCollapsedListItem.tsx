@@ -30,7 +30,7 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
     [`&:hover .${getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "menu")}`]: {
       opacity: 1
     },
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
   commentCount: {
     color: theme.palette.grey[600],

@@ -34,7 +34,7 @@ const styles = defineStyles("TagDiscussion", (theme: ThemeType) => ({
   },
   seeAll: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginLeft: 6,
     color: theme.palette.primary.main
   }

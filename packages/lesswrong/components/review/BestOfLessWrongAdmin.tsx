@@ -30,7 +30,6 @@ const styles = defineStyles("BestOfLessWrongAdmin", (theme: ThemeType) => ({
     paddingLeft: 24,
     paddingRight: 24,
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
   },
   header: {
     marginBottom: 16,

@@ -38,7 +38,7 @@ const styles = defineStyles("ReviewPillContainer", (theme: ThemeType) => ({
     minHeight: 0
   },
   reviewPreview: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     transition: 'opacity 0.2s ease-in-out',
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
     border: `1px solid ${theme.palette.panelBackground.reviewGold}`,

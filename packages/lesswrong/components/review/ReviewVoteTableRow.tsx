@@ -124,7 +124,7 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
   },
   voteResults: {
     width: 140,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 12,
     [breakpoints.down('xs')]: {
       order: 1,
@@ -161,7 +161,7 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     fontSize: "1rem"
   },
   author: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: "1rem",
     color: theme.palette.grey[500],
   },

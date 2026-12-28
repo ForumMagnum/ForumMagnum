@@ -94,7 +94,6 @@ const styles = defineStyles("SuggestedFeedSubscriptions", (theme: ThemeType) => 
     }
   },
   followUserSearchButton: {
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[600],
     display: "inline-block",
     textAlign: "center",
@@ -118,7 +117,6 @@ const styles = defineStyles("SuggestedFeedSubscriptions", (theme: ThemeType) => 
   },
   manageButton: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     color: theme.palette.lwTertiary.main,
     display: "inline-block",
     minHeight: 20,
@@ -128,7 +126,6 @@ const styles = defineStyles("SuggestedFeedSubscriptions", (theme: ThemeType) => 
   },
   refreshButton: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     color: theme.palette.lwTertiary.main,
     display: "inline-block",
     minHeight: 20,

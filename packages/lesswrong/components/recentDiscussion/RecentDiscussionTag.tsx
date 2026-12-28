@@ -29,7 +29,7 @@ const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
   },
   title: {
     ...theme.typography.display2,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     ...theme.typography.smallCaps,
     marginTop: 0,
     marginBottom: 8,
@@ -69,7 +69,7 @@ const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
   metadata: {
     fontSize: "1.1rem",
     color: theme.palette.text.dim3,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
 }));
 

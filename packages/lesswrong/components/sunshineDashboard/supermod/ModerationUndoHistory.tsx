@@ -11,7 +11,6 @@ import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndic
 
 const styles = defineStyles('ModerationUndoHistory', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     padding: 20,
     display: 'flex',
     flexDirection: 'column',

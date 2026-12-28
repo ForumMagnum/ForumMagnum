@@ -60,7 +60,6 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     },
   },
   userHeader: {
-    ...theme.typography.commentStyle,
     display: 'none',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -164,7 +163,6 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   mobileSidebarHeader: {
     display: 'none',
     [breakpoints.down('sm')]: {
-      ...theme.typography.commentStyle,
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',

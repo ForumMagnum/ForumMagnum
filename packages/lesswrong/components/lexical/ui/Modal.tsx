@@ -49,7 +49,6 @@ const styles = defineStyles('LexicalModal', (theme: ThemeType) => ({
     margin: 0,
     paddingBottom: 10,
     borderBottom: `1px solid ${theme.palette.grey[310]}`,
-    ...theme.typography.commentStyle,
   },
   closeButton: {
     border: 0,

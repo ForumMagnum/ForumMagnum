@@ -64,7 +64,7 @@ const styles = defineStyles("TagVoteActivity", (theme: ThemeType) => ({
     background: theme.palette.panelBackground.default,
     padding: 12,
     paddingTop: 2,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     boxShadow: theme.palette.boxShadow.default,
   }
 }))

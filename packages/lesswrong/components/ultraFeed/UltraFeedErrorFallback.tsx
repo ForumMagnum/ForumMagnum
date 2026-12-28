@@ -3,7 +3,6 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 
 const styles = defineStyles("UltraFeedErrorFallback", (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     padding: 16,
     margin: "16px 0",
     borderRadius: 3,

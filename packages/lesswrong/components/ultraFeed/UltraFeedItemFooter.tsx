@@ -54,7 +54,6 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     },
     [breakpoints.down('sm')]: {
       justifyContent: "space-between",
-      ...theme.typography.ultraFeedMobileStyle,
       "& > *:not(:last-child)": {
         marginRight: 'unset',
       },

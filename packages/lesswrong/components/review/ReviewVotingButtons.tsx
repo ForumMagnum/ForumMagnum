@@ -16,7 +16,6 @@ const styles = defineStyles("ReviewVotingButtons", (theme: ThemeType) => {
   return {
     root: { 
       whiteSpace: "pre",
-      ...theme.typography.commentStyle,
     },
     button: {
       paddingTop: 3,
@@ -28,7 +27,6 @@ const styles = defineStyles("ReviewVotingButtons", (theme: ThemeType) => {
       width: 26,
       textAlign: "center",
       ...theme.typography.smallText,
-      ...theme.typography.commentStyle,
       cursor: "pointer",
       background: theme.palette.panelBackground.default,
       '&:hover': {

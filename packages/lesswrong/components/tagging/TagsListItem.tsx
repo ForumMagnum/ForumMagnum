@@ -11,7 +11,7 @@ import { breakpoints } from '@/lib/breakpoints';
 const styles = defineStyles("TagsListItem", (theme: ThemeType) => ({
   tag: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     paddingTop: 3,
     paddingLeft: 6,
     paddingRight: 12,

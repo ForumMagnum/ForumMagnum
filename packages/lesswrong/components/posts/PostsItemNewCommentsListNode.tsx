@@ -11,7 +11,7 @@ import { useStyles } from '@/components/hooks/useStyles';
 const styles = defineStyles('PostsItemNewCommentsListNode', (theme: ThemeType) => ({
   title: {
     fontSize: 10,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.text.dim700,
     marginBottom: 4
   },

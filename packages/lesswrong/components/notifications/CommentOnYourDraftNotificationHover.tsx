@@ -24,7 +24,7 @@ const PostsMinimumInfoQuery = gql(`
 const styles = defineStyles('CommentOnYourDraftNotificationHover', (theme: ThemeType) => ({
   root: {
     padding: 16,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     ...theme.typography.body2,
     maxWidth: 600,
     maxHeight: "70vh",

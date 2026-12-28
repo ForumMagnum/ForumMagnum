@@ -18,6 +18,9 @@ const clearStyle = (theme: ThemeType) => ({
     boxSizing: "inherit",
   },
   body: {
+    ...theme.typography.commentStyle,
+    // Not AF's lining numerals; see the comment on commentStyle
+    fontVariantNumeric: "normal",
     margin: 0,
     color: theme.palette.text.maxIntensity,
     "@media print": {
@@ -25,6 +28,11 @@ const clearStyle = (theme: ThemeType) => ({
     },
   },
   
+  // Has to be before the rule for headings, which overrides it
+  "b, strong": {
+    fontWeight: "var(--lw-bold-weight, bolder)",
+  },
+
   "h1, h1 *, h2, h2 *, h3, h3 *, h4, h4 *": {
     fontWeight: 500,
   },

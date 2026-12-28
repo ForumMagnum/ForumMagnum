@@ -31,9 +31,6 @@ const PostsEditQueryFragmentMultiQuery = gql(`
 `);
 
 const styles = defineStyles("GlossaryEditorPage", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle
-  },
   glossary: {
     marginTop: 4,
     background: theme.palette.background.pageActiveAreaBackground,
@@ -76,7 +73,7 @@ export const GlossaryEditorPage = () => {
     </SingleColumnSection>;
   }
 
-  return <div className={classes.root}>
+  return <div>
     <SingleColumnSection>
       <SectionTitle title="Glossary Editor" />
       <ContentStyles contentType="post">

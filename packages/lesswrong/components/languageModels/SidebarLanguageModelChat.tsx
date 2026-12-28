@@ -23,7 +23,6 @@ const styles = defineStyles('SidebarLanguageModelChat', (theme: ThemeType) => ({
     }
   },
   title: {
-    ...theme.typography.commentStyle,
     ...theme.typography.body2,
     fontWeight: 600,
     marginTop: 4,
@@ -36,7 +35,6 @@ const styles = defineStyles('SidebarLanguageModelChat', (theme: ThemeType) => ({
     marginRight: 5
   },
   privacyWarning: {
-    ...theme.typography.commentStyle,
     color: theme.palette.error.main,
     fontStyle: "italic",
     fontWeight: 350,

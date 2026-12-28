@@ -77,7 +77,6 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     fontWeight: "inherit",
   },
   meta: {
-    ...theme.typography.commentStyle,
     marginTop: 8,
     fontSize: 14,
     lineHeight: "20px",
@@ -114,7 +113,6 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     },
   },
   sectionLabel: {
-    ...theme.typography.commentStyle,
     position: "absolute",
     top: 0,
     right: "calc(100% + 20px)",
@@ -129,7 +127,6 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     },
   },
   promptAnchors: {
-    ...theme.typography.commentStyle,
     position: "absolute",
     top: 30,
     right: "calc(100% + 20px)",
@@ -215,7 +212,6 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     },
   },
   outputStatus: {
-    ...theme.typography.commentStyle,
     margin: "4px 0 0 20px",
     fontSize: 14,
   },
@@ -227,7 +223,6 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     color: theme.palette.text.dim60,
   },
   seeInContext: {
-    ...theme.typography.commentStyle,
     textAlign: "right",
     marginRight: 10,
     fontSize: 14,

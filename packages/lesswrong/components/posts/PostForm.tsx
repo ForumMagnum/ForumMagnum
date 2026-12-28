@@ -226,7 +226,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     display: "flex",
     alignItems: "baseline",
     columnGap: 20,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 16,
     flexWrap: "wrap",
     color: theme.palette.text.dim3,
@@ -379,7 +379,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     marginTop: -28,
     marginBottom: 24,
     maxWidth: 300,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     [`& .${getClassName<UsersSearchInputStyles>("UsersSearchInput", "input")}`]: {
       ...theme.typography.commentStyle,
       fontSize: 13,

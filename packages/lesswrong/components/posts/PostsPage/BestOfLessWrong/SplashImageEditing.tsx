@@ -28,7 +28,6 @@ const styles = defineStyles("SplashImageEditing", (theme: ThemeType) => ({
     },
   },
   changeImageBox: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',

@@ -28,7 +28,7 @@ const CommentWithRepliesFragmentQuery = gql(`
 const styles = defineStyles("CommentPermalink", (theme: ThemeType) => ({
   root: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginTop: 64
   },
   dividerMargins: {

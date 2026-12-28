@@ -78,7 +78,6 @@ const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
     },
   },
   formGroupTitle: {
-    ...theme.typography.commentStyle,
     marginTop: 0,
     marginBottom: 24
   },

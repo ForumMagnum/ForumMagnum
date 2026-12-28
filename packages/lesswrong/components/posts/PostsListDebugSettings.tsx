@@ -13,7 +13,6 @@ import { defaultPostsListDebugOptions, hasCustomDebugOptions, visitorScenarioOpt
 
 const styles = defineStyles('PostsListDebugSettings', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     marginTop: 8,
     marginBottom: 12,
     padding: '8px 12px',

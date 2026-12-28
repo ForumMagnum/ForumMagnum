@@ -36,7 +36,6 @@ const styles = defineStyles("AddTagOrWikiPage", (theme: ThemeType) => ({
     padding: 8,
     cursor: "pointer",
     color: theme.palette.grey[600],
-    ...theme.typography.commentStyle
   },
 }));
 

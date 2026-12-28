@@ -21,7 +21,6 @@ const styles = defineStyles('Nominations2019', (theme: ThemeType) => ({
   },
   info: {
     ...theme.typography.body2,
-    ...theme.typography.commentStyle
   }
 }))
 

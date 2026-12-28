@@ -10,7 +10,6 @@ const styles = defineStyles('ReviewPostForm', (theme: ThemeType) => ({
   guidelines: {
     cursor: "default",
     marginTop: 8,
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[700],
     fontSize: "1rem",
     marginBottom: 8,

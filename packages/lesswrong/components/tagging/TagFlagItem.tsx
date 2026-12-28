@@ -35,7 +35,6 @@ const TagFlagFragmentQuery = gql(`
 
 const styles = defineStyles('TagFlagItem', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     padding: 4,
     margin: 4,
     borderRadius: 5,

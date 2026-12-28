@@ -18,7 +18,7 @@ const sharedStyles = (theme: ThemeType) => ({
   paddingLeft: 6,
   paddingRight: 6,
   fontWeight: theme.typography.body1.fontWeight,
-  ...theme.typography.commentStyle,
+  fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   cursor: "pointer"
 })
 

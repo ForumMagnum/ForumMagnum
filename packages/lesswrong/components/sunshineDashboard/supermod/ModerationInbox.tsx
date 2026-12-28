@@ -261,7 +261,6 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
   mobileBackBar: {
     display: 'none',
     [breakpoints.down('sm')]: {
-      ...theme.typography.commentStyle,
       display: 'flex',
       alignItems: 'center',
       gap: 8,

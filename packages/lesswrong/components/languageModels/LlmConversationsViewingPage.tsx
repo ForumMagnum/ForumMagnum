@@ -78,7 +78,6 @@ const styles = defineStyles('LlmConversationsViewingPage', (theme: ThemeType) =>
     margin: 0,
   },
   conversationViewerTitle: {
-    ...theme.typography.commentStyle,
     marginLeft: 20,
   },
   conversationRow: {
@@ -114,7 +113,6 @@ const styles = defineStyles('LlmConversationsViewingPage', (theme: ThemeType) =>
     whiteSpace: "nowrap",
   },
   conversationRowTitle: {
-    ...theme.typography.commentStyle,
     maxWidth: 375,
     fontWeight: 500,
     fontSize: "1.15rem",
@@ -123,14 +121,12 @@ const styles = defineStyles('LlmConversationsViewingPage', (theme: ThemeType) =>
     whiteSpace: "nowrap",
   },
   conversationRowNumLastUpdated: {
-    ...theme.typography.commentStyle,
     padding: 2,
     fontWeight: 400,
     fontSize: "0.9rem",
     opacity: 0.8
   },
   conversationRowWordCount: {
-    ...theme.typography.commentStyle,
     padding: 2,
     fontWeight: 400,
     fontSize: "0.9rem",

@@ -136,7 +136,6 @@ const styles = defineStyles('Book2019Landing', (theme: ThemeType) => ({
   },
 
   bookCheckout: {
-    ...theme.typography.commentStyle,
     gridArea: "bookCheckout",
     display: "flex",
     textAlign: "center",
@@ -239,13 +238,11 @@ const styles = defineStyles('Book2019Landing', (theme: ThemeType) => ({
     fontSize: "1.3rem",
   },
   availabilityNotice: {
-    ...theme.typography.commentStyle,
     fontSize: '1rem',
     marginTop: 8,
     color: theme.palette.text.dim60,
   },
   faqLink: {
-    ...theme.typography.commentStyle,
     fontWeight: "1rem",
     marginTop: 8,
     color: theme.palette.primary.main

@@ -42,11 +42,7 @@ const ModerationTemplateFragmentQuery = gql(`
 `);
 
 const styles = defineStyles('MessagesNewForm', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-  },
   rootMinimalist: {
-    ...theme.typography.commentStyle,
     padding: "0 2px 0 10px",
     border: theme.palette.border.extraFaint,
     borderRadius: theme.borderRadius.small,
@@ -319,7 +315,7 @@ export const MessagesNewForm = ({
     getDraftMessageHtml({ html: template.contents.html, displayName: templateQueries?.displayName });
 
   return (
-    <div className={isMinimalist ? classes.rootMinimalist : classes.root} key={formKey}>
+    <div className={isMinimalist ? classes.rootMinimalist : undefined} key={formKey}>
       <InnerMessagesNewForm
         isMinimalist={isMinimalist}
         submitLabel={submitLabel}

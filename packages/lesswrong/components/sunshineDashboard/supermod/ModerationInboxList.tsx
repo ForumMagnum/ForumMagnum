@@ -43,7 +43,6 @@ const styles = defineStyles('ModerationInboxList', (theme: ThemeType) => ({
     padding: '0 20px',
     flexShrink: 0,
     borderBottom: theme.palette.border.faint,
-    ...theme.typography.commentStyle,
     fontSize: 13,
     color: theme.palette.grey[700],
   },
@@ -60,7 +59,6 @@ const styles = defineStyles('ModerationInboxList', (theme: ThemeType) => ({
     padding: '24px 20px',
     color: theme.palette.grey[600],
     fontSize: 14,
-    ...theme.typography.commentStyle,
   },
   doneDivider: {
     padding: '16px 20px 6px',
@@ -70,7 +68,6 @@ const styles = defineStyles('ModerationInboxList', (theme: ThemeType) => ({
     letterSpacing: 0.5,
     color: theme.palette.grey[600],
     borderBottom: theme.palette.border.faint,
-    ...theme.typography.commentStyle,
   },
   loadMoreRow: {
     padding: 16,

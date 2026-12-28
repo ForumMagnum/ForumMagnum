@@ -60,9 +60,6 @@ const styles = defineStyles('SunshineNewPostsItem', (theme: ThemeType) => ({
     width: 14,
     marginLeft: 4,
   },
-  buttonRow: {
-    ...theme.typography.commentStyle
-  },
   title: {
     borderTop: theme.palette.border.faint,
     paddingTop: 12,
@@ -209,7 +206,7 @@ const SunshineNewPostsItem = ({post, refetch}: {
               </div>
             )}
 
-          <div className={classes.buttonRow}>
+          <div>
             <Button onClick={handlePersonal}>
               <PersonIcon className={classes.icon} /> Personal {autoFrontpage === "hide" && <span className={classes.robotIcon}><ForumIcon icon="Robot" /></span>}
             </Button>

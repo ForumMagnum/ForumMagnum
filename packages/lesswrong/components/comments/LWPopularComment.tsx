@@ -35,7 +35,7 @@ const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
   row: {
     display: "flex",
     alignItems: "center",
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
   wrap: {
     [breakpoints.down('xs')]: {

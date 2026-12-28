@@ -6,7 +6,6 @@ import { isUserListSort, USER_LIST_SORT_OPTIONS, type UserListSort } from './use
 
 const styles = defineStyles('ModerationUserSortSelect', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     alignItems: 'center',
     gap: 12,

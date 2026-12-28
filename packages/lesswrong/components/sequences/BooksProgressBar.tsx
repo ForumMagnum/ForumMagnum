@@ -44,7 +44,7 @@ const styles = defineStyles('BooksProgressBar', (theme: ThemeType) => ({
   },
   progressText: {
     marginTop: 12,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[500],
     fontSize: "1rem",
   },

@@ -39,7 +39,7 @@ const styles = defineStyles("CommentsListSection", (theme: ThemeType) => ({
   root: {
     fontWeight: theme.typography.body1.fontWeight ?? 400,
     margin: "0px auto 15px auto",
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     position: "relative"
   },
   maxWidthRoot: {
@@ -69,14 +69,12 @@ const styles = defineStyles("CommentsListSection", (theme: ThemeType) => ({
   },
   newCommentLabel: {
     paddingLeft: 12,
-    ...theme.typography.commentStyle,
     ...theme.typography.body2,
     fontWeight: 600,
     marginTop: 12
   },
   newCommentSublabel: {
     paddingLeft: 12,
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[600],
     marginTop: 4,
     fontStyle: "italic",

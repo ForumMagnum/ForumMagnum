@@ -177,7 +177,6 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
     textWrap: 'nowrap',
   },
   enrichedTagFilterNotice: {
-    ...theme.typography.commentStyle,
     color: theme.palette.text.slightlyDim2,
     marginBottom: 10,
     marginTop: 10,

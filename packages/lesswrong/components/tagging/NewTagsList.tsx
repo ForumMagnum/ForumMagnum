@@ -22,7 +22,7 @@ const SunshineTagFragmentMultiQuery = gql(`
 
 const styles = defineStyles("NewTagsList", (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginBottom: 24,
     background: theme.palette.panelBackground.default,
     padding: 12,

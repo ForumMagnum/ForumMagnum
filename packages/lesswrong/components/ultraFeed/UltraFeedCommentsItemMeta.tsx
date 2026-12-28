@@ -130,9 +130,6 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
   date: {
     marginRight: 12,
     fontSize: theme.typography.body2.fontSize,
-    [breakpoints.down('sm')]: {
-      ...theme.typography.ultraFeedMobileStyle,
-    },
   },
   sameRowPostTitle: {
     maxWidth: '70%',

@@ -12,7 +12,7 @@ const styles = defineStyles("TableOfContentsRow", (theme: ThemeType) => ({
   root: {
     position: "relative",
     ...theme.typography.body2,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
 
   highlighted: {

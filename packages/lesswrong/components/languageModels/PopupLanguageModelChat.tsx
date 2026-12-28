@@ -43,7 +43,6 @@ const styles = defineStyles("PopupLanguageModelChat", (theme: ThemeType) => ({
     marginRight: 5
   },
   privacyWarning: {
-    ...theme.typography.commentStyle,
     color: theme.palette.error.main,
     fontStyle: "italic",
     fontWeight: 350,

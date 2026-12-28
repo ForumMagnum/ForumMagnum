@@ -24,7 +24,6 @@ const styles = defineStyles('ModerationUserBioColumn', (theme: ThemeType) => ({
     fontSize: 13,
     lineHeight: 1.6,
     color: theme.palette.grey[700],
-    ...theme.typography.commentStyle,
     '& a': {
       color: theme.palette.primary.main,
     },

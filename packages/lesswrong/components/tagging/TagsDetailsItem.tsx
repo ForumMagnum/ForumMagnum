@@ -40,7 +40,7 @@ const TagEditFragmentQuery = gql(`
 const styles = defineStyles("TagsDetailsItem", (theme: ThemeType) => ({
   root: {
     background: theme.palette.panelBackground.default,
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     display: "flex",
     flexWrap: "wrap",
     justifyContent: "space-between",

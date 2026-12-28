@@ -12,7 +12,6 @@ import type { TeamInboxThread } from './teamInboxThreads';
 
 const styles = defineStyles('ModerationSidebar', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     flexDirection: 'column',
     height: '100%',

@@ -21,7 +21,6 @@ const styles = defineStyles("ClaudeOnboardingModal", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     gap: 8,
-    ...theme.typography.commentStyle,
     fontSize: 16,
     fontWeight: 600,
     marginBottom: 16,
@@ -31,7 +30,6 @@ const styles = defineStyles("ClaudeOnboardingModal", (theme: ThemeType) => ({
     height: 20,
   },
   instructions: {
-    ...theme.typography.commentStyle,
     fontSize: 15,
     lineHeight: "1.6",
     color: theme.palette.text.normal,
@@ -97,7 +95,6 @@ const styles = defineStyles("ClaudeOnboardingModal", (theme: ThemeType) => ({
     padding: "8px 0",
   },
   error: {
-    ...theme.typography.commentStyle,
     fontSize: 14,
     color: theme.palette.error.main,
     padding: "8px 0",

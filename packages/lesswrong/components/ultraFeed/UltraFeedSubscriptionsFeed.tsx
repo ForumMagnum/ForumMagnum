@@ -44,7 +44,6 @@ const styles = defineStyles('UltraFeedSubscriptionsFeed', (theme: ThemeType) => 
     marginTop: 16,
   },
   returnToTopLink: {
-    ...theme.typography.commentStyle,
     color: theme.palette.primary.main,
     fontSize: 14,
     cursor: 'pointer',

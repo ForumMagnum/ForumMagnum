@@ -17,7 +17,6 @@ import { useFilterSettings } from '../hooks/useFilterSettings';
 
 const styles = defineStyles("UltraFeedMainFeed", (theme: ThemeType) => ({
   emptyStateMessage: {
-    ...theme.typography.commentStyle,
     color: theme.palette.error.main,
     fontSize: 18,
     textAlign: 'center',

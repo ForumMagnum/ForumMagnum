@@ -28,7 +28,6 @@ const CommentWithRepliesFragmentMultiQuery = gql(`
 const styles = defineStyles('ReviewPostComments', (theme: ThemeType) => ({
   title: {
     fontSize: "1rem",
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[700],
     marginTop: 20,
     marginBottom: 12

@@ -21,7 +21,6 @@ const styles = defineStyles("CookieTable", (theme: ThemeType) => ({
     marginBottom: 8,
   },
   table: {
-    ...theme.typography.commentStyle,
     width: "100%",
     borderCollapse: "collapse",
     fontWeight: 400,

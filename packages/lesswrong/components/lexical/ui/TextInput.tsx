@@ -24,7 +24,6 @@ const styles = defineStyles('LexicalTextInput', (theme: ThemeType) => ({
     display: 'flex',
     flex: 1,
     color: theme.palette.grey[680],
-    ...theme.typography.commentStyle,
   },
   input: {
     display: 'flex',

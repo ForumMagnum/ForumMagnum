@@ -21,7 +21,6 @@ const styles = defineStyles('ModerationContentList', (theme: ThemeType) => ({
     zIndex: 1,
   },
   title: {
-    ...theme.typography.commentStyle,
     fontSize: 14,
     fontWeight: 600,
     textTransform: 'uppercase',

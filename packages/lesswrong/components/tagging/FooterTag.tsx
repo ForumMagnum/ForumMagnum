@@ -19,7 +19,7 @@ export const tagStyle = (theme: ThemeType) => ({
   border: theme.palette.tag.border,
   color: theme.palette.tag.text,
   borderRadius: 3,
-  ...theme.typography.commentStyle,
+  fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   cursor: "pointer"
 })
 
@@ -34,7 +34,6 @@ export const smallTagTextStyle = (theme: ThemeType) => ({
 const styles = defineStyles("FooterTag", (theme: ThemeType) => ({
   root: {
     display: "inline-block",
-    ...theme.typography.commentStyle,
     "&:hover": {
       opacity: 1,
     },

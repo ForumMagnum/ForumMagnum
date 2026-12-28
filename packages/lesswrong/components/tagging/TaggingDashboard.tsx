@@ -79,7 +79,6 @@ const styles = defineStyles("TaggingDashboard", (theme: ThemeType) => ({
     marginLeft: 8
   },
   loadMore: {
-    ...theme.typography.commentStyle,
     color: theme.palette.lwTertiary.main,
     display: "inline-block",
     lineHeight: "1.5rem",
@@ -97,7 +96,6 @@ const styles = defineStyles("TaggingDashboard", (theme: ThemeType) => ({
     marginTop: 0,
   },
   navigationLinks: {
-    ...theme.typography.commentStyle,
     display: "block",
     paddingBottom: 3,
     opacity: 1,

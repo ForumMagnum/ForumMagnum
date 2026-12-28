@@ -18,7 +18,6 @@ const styles = defineStyles("SequenceSettingsDialog", (theme: ThemeType) => ({
     marginBottom: 20,
   },
   sectionTitle: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     fontWeight: 600,
     textTransform: "uppercase",

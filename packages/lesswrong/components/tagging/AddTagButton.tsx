@@ -13,7 +13,6 @@ const AddTagOrWikiPage = dynamic(() => import("./AddTagOrWikiPage"), { ssr: fals
 
 const styles = defineStyles("AddTagButton", (theme: ThemeType) => ({
   addTagButton: {
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[600],
     display: "inline-block",
     textAlign: "center",

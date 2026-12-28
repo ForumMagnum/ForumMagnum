@@ -8,7 +8,6 @@ import { useCurrentTime } from '@/lib/utils/timeUtil';
 
 const styles = defineStyles('ModerationTabs', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     overflowX: 'auto',
     overflowY: 'hidden',

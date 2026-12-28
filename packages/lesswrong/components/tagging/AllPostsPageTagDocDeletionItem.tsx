@@ -18,7 +18,7 @@ const styles = defineStyles('AllPostsPageTagDocDeletionItem', (theme: ThemeType)
     marginBottom: 16,
   },
   username: {
-    ...theme.typography.commentStyle,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontWeight: 600,
     fontSize: "1.16rem",
     color: theme.palette.text.normal,

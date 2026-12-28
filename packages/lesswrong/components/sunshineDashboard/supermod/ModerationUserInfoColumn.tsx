@@ -22,7 +22,6 @@ const styles = defineStyles('ModerationUserInfoColumn', (theme: ThemeType) => ({
     // Let a long bio shrink; scroll the header if the rest overflows
     minHeight: 0,
     overflow: 'auto',
-    ...theme.typography.commentStyle,
   },
   rightSection: {
     display: 'flex',

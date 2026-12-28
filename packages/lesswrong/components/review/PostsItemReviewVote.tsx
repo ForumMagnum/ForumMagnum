@@ -16,7 +16,7 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 export const voteTextStyling = (theme: ThemeType) => ({
   ...theme.typography.smallText,
-  ...theme.typography.commentStyle,
+  fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   textAlign: "center",
   width: 40,
 })

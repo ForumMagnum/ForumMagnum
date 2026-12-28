@@ -121,7 +121,6 @@ const styles = defineStyles("PostsBottomBar", (theme: ThemeType) => ({
     transform: 'translate(50%, -50%)',
     color: theme.palette.text.alwaysWhite,
     fontVariantNumeric: 'lining-nums',
-    ...theme.typography.commentStyle,
     fontSize: 16,
   },
   actionsButton: {

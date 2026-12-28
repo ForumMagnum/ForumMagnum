@@ -21,7 +21,6 @@ const styles = defineStyles('PopupCommentEditor', (theme: ThemeType) => ({
     }
   },
   title: {
-    ...theme.typography.commentStyle,
     ...theme.typography.body2,
     fontWeight: 600,
     marginTop: 4,
