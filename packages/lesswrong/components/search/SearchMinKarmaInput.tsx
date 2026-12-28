@@ -21,9 +21,8 @@ export default function SearchMinKarmaInput({value, onChange}: {
       autoComplete="off"
       aria-label="Minimum karma"
       placeholder="Any"
-      maxLength={maxMinKarmaDigits}
       value={value ?? ""}
-      onChange={(event) => onChange(parseMinKarma(event.currentTarget.value.replace(/\D/g, "")))}
+      onChange={(event) => onChange(parseMinKarma(event.currentTarget.value.replace(/\D/g, "").slice(0, maxMinKarmaDigits)))}
     />
   </div>;
 }
