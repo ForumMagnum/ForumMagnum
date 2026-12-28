@@ -56,14 +56,12 @@ import AFUnreviewedCommentCount from "../../alignment-forum/AFUnreviewedCommentC
 import CommentsListSection, { CommentsListSectionPoolProvider } from "../../comments/CommentsListSection";
 import { useCommentPoolComments } from "../../comments/CommentPool/CommentPoolContext";
 import { usePublishedNarrationComments } from "../../narration/narrationComments";
-import NarrationPlayer from "../../narration/NarrationPlayer";
 import { useNarrationPlayerPeek } from "../../narration/useNarrationPlayerPeek";
 import CommentsTableOfContents from "../../comments/CommentsTableOfContents";
 import AttributionInViewTracker from "../../common/AttributionInViewTracker";
 import NotifyMeButton from "../../notifications/NotifyMeButton";
 import LWTooltip from "../../common/LWTooltip";
 import PostsPageDate from "./PostsPageDate";
-import FundraisingThermometer from "../../common/FundraisingThermometer";
 import PostPageReviewButton from "./PostPageReviewButton";
 import HoveredReactionContextProvider from "../../votes/lwReactions/HoveredReactionContextProvider";
 import FixedPositionToCHeading from '../TableOfContents/PostFixedPositionToCHeading';
@@ -78,6 +76,10 @@ import { returnIfValidNumber } from '@/lib/utils/typeGuardUtils';
 import { useQueryWithLoadMore } from '@/components/hooks/useQueryWithLoadMore';
 import { CommentsListMultiQuery, postCommentsThreadQuery } from '../queries';
 import { breakpoints } from '@/lib/breakpoints';
+import dynamic from 'next/dynamic';
+
+const NarrationPlayer = dynamic(() => import("../../narration/NarrationPlayer"), { loading: () => null });
+const FundraisingThermometer = dynamic(() => import("../../common/FundraisingThermometer"), { loading: () => null });
 
 const HIDE_TOC_WORDCOUNT_LIMIT = 300
 const MAX_ANSWERS_AND_REPLIES_QUERIED = 10000

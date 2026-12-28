@@ -1,4 +1,4 @@
-import type { UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
+import type { UnifiedSearchQuery } from "@/lib/search/searchRequestSchemas";
 import { SearchFilterState, searchFiltersToParams } from "@/lib/search/searchFilters";
 import { getSearchIndexName, searchIndexedCollectionNames } from "@/lib/search/searchUtil";
 import { searchHighlightTags } from "./SearchHighlight";

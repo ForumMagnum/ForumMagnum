@@ -3,7 +3,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import React, { useCallback } from 'react';
 import { eligibleToNominate, getReviewNameInSitu, REVIEW_YEAR, VoteIndex } from '../../lib/reviewUtils';
 import { Link } from '../../lib/reactRouterWrapper';
-import { ReviewOverviewTooltip } from './FrontpageReviewWidget';
+import ReviewOverviewTooltip from './ReviewOverviewTooltip';
 import { useCurrentUser } from '../common/withUser';
 import ReviewVotingButtons from "./ReviewVotingButtons";
 import ErrorBoundary from "../common/ErrorBoundary";

@@ -37,7 +37,7 @@ import { useNavigate } from '@/lib/routeUtil';
 import dynamic from 'next/dynamic';
 import { llmRunGetPageUrl } from '@/lib/collections/llmRuns/helpers';
 
-const RejectedReasonDisplay = dynamic(() => import("../../sunshineDashboard/RejectedReasonDisplay"));
+const RejectedReasonDisplay = dynamic(() => import("../../sunshineDashboard/RejectedReasonDisplay"), { loading: () => null });
 
 const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
   root: {

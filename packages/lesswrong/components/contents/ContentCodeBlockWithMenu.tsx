@@ -1,9 +1,7 @@
 import React, { useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 
-import { CodeActionMenu, type CodeActionMenuPosition } from '../lexical/plugins/CodeActionMenuPlugin/CodeActionMenu';
-import { CopyButton } from '../lexical/plugins/CodeActionMenuPlugin/components/CopyButton';
-
-const CODE_BLOCK_MENU_PADDING = 8;
+const CodeBlockMenu = dynamic(() => import('./codeBlockTools').then(mod => mod.CodeBlockMenu), { ssr: false });
 
 const getLanguageFromClassName = (className: string): string => {
   const match = className.match(/\blanguage-([a-z0-9_-]+)\b/i);
@@ -44,10 +42,6 @@ const ContentCodeBlockWithMenu = ({
   const [isShown, setShown] = useState(false);
   const codeBlockRef = useRef<HTMLSpanElement | null>(null);
   const language = getCodeBlockLanguage(attribs, classNames);
-  const position: CodeActionMenuPosition = {
-    top: '0',
-    right: `${CODE_BLOCK_MENU_PADDING}px`,
-  };
 
   const originalOnMouseEnter = attribs.onMouseEnter;
   const originalOnMouseLeave = attribs.onMouseLeave;
@@ -79,14 +73,7 @@ const ContentCodeBlockWithMenu = ({
       <span ref={codeBlockRef}>
         {children}
       </span>
-      <CodeActionMenu
-        isShown={isShown}
-        language={language}
-        position={position}
-        renderMenuItems={(menuItemClassName) => (
-          <CopyButton getCodeText={getCodeText} menuItemClassName={menuItemClassName} />
-        )}
-      />
+      <CodeBlockMenu isShown={isShown} language={language} getCodeText={getCodeText} />
     </pre>
   );
 };

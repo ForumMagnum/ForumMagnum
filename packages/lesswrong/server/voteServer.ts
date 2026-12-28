@@ -6,6 +6,7 @@ import { recalculateScore } from '../lib/scoring';
 import { isValidVoteType } from '../lib/voting/voteTypes';
 import { VoteDocTuple, getVotePower } from '../lib/voting/vote';
 import { type VotingSystem } from '@/lib/voting/votingSystemTypes';
+import { validateExtendedVote } from './validateExtendedVote';
 import { getVotingSystemForDocument } from '@/lib/voting/getVotingSystem';
 import { createAdminContext } from './vulcan-lib/createContexts';
 import { randomId } from '../lib/random';
@@ -348,7 +349,7 @@ export const performVoteServer = async ({ documentId, document, voteType, extend
   if (!user) throw new Error("Error casting vote: Not logged in.");
 
   const votingSystem = await getVotingSystemForDocument(document, collectionName, context);
-  const extendedVote = votingSystem.validateExtendedVote(unvalidatedExtendedVote);
+  const extendedVote = validateExtendedVote(votingSystem.name, unvalidatedExtendedVote);
   
   // Check whether the user is allowed to vote at all, in full generality
   const { fail: cannotVote, reason } = await votingDisabledForUser(user, context);

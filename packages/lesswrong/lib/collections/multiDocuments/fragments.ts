@@ -40,6 +40,27 @@ export const MultiDocumentContentDisplay = gql(`
   }
 `)
 
+export const LensPreviewFragment = gql(`
+  fragment LensPreviewFragment on MultiDocument {
+    ...MultiDocumentMinimumInfo
+    contents {
+      _id
+      htmlHighlight
+    }
+  }
+`)
+
+export const SummaryPreviewFragment = gql(`
+  fragment SummaryPreviewFragment on MultiDocument {
+    _id
+    tabTitle
+    contents {
+      _id
+      html
+    }
+  }
+`)
+
 export const MultiDocumentEdit = gql(`
   fragment MultiDocumentEdit on MultiDocument {
     ...MultiDocumentContentDisplay

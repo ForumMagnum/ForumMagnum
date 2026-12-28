@@ -17080,7 +17080,7 @@ type PostLinkPreviewCommentQuery = PostLinkPreviewCommentQuery_Query;
 
 type PostLinkPreviewPostQuery_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
-  & PostsList
+  & PostsListForLinkPreview
 );
 
 type PostLinkPreviewPostQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostLinkPreviewPostQuery_post_SinglePostOutput_result_Post | null };
@@ -18243,25 +18243,6 @@ type createPostNewDialogueDialogMutationVariables = Exact<{
 
 type createPostNewDialogueDialogMutation = createPostNewDialogueDialogMutation_Mutation;
 
-type multiPostPingbacksListQueryQuery_posts_MultiPostOutput_results_Post = (
-  { __typename?: 'Post' }
-  & PostsList
-);
-
-type multiPostPingbacksListQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostPingbacksListQueryQuery_posts_MultiPostOutput_results_Post> };
-
-type multiPostPingbacksListQueryQuery_Query = { __typename?: 'Query', posts: multiPostPingbacksListQueryQuery_posts_MultiPostOutput | null };
-
-
-type multiPostPingbacksListQueryQueryVariables = Exact<{
-  selector: InputMaybe<PostSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiPostPingbacksListQueryQuery = multiPostPingbacksListQueryQuery_Query;
-
 type updatePostPostFormMutation_updatePost_UpdatePostOutput_data_Post = (
   { __typename?: 'Post' }
   & PostsEditMutationFragment
@@ -18750,25 +18731,6 @@ type upscaleReviewWinnerArtPostWithArtGridMutationVariables = Exact<{
 
 type upscaleReviewWinnerArtPostWithArtGridMutation = upscaleReviewWinnerArtPostWithArtGridMutation_Mutation;
 
-type multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput_results_Comment = (
-  { __typename?: 'Comment' }
-  & CommentWithRepliesFragment
-);
-
-type multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput_results_Comment> };
-
-type multiCommentReviewPillContainerQueryQuery_Query = { __typename?: 'Query', comments: multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput | null };
-
-
-type multiCommentReviewPillContainerQueryQueryVariables = Exact<{
-  selector: InputMaybe<CommentSelector>;
-  limit: InputMaybe<Scalars['Int']['input']>;
-  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
-}>;
-
-
-type multiCommentReviewPillContainerQueryQuery = multiCommentReviewPillContainerQueryQuery_Query;
-
 type flipSplashArtImageMutation_Mutation = { __typename?: 'Mutation', flipSplashArtImage: boolean | null };
 
 
@@ -18816,24 +18778,6 @@ type PostsPageWrapper1QueryVariables = Exact<{
 
 
 type PostsPageWrapper1Query = PostsPageWrapper1Query_Query;
-
-type PostsPageWrapperQuery_post_SinglePostOutput_result_Post = (
-  { __typename?: 'Post' }
-  & PostsWithNavigation
-);
-
-type PostsPageWrapperQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostsPageWrapperQuery_post_SinglePostOutput_result_Post | null };
-
-type PostsPageWrapperQuery_Query = { __typename?: 'Query', post: PostsPageWrapperQuery_post_SinglePostOutput | null };
-
-
-type PostsPageWrapperQueryVariables = Exact<{
-  documentId: InputMaybe<Scalars['String']['input']>;
-  sequenceId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type PostsPageWrapperQuery = PostsPageWrapperQuery_Query;
 
 type PostsRevisionsListQuery_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
@@ -19082,6 +19026,62 @@ type postCommentsThreadQueryQueryVariables = Exact<{
 
 
 type postCommentsThreadQueryQuery = postCommentsThreadQueryQuery_Query;
+
+type PostsPageWrapperQuery_post_SinglePostOutput_result_Post = (
+  { __typename?: 'Post' }
+  & PostsWithNavigation
+);
+
+type PostsPageWrapperQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostsPageWrapperQuery_post_SinglePostOutput_result_Post | null };
+
+type PostsPageWrapperQuery_Query = { __typename?: 'Query', post: PostsPageWrapperQuery_post_SinglePostOutput | null };
+
+
+type PostsPageWrapperQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+  sequenceId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type PostsPageWrapperQuery = PostsPageWrapperQuery_Query;
+
+type multiPostPingbacksListQueryQuery_posts_MultiPostOutput_results_Post = (
+  { __typename?: 'Post' }
+  & PostsList
+);
+
+type multiPostPingbacksListQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostPingbacksListQueryQuery_posts_MultiPostOutput_results_Post> };
+
+type multiPostPingbacksListQueryQuery_Query = { __typename?: 'Query', posts: multiPostPingbacksListQueryQuery_posts_MultiPostOutput | null };
+
+
+type multiPostPingbacksListQueryQueryVariables = Exact<{
+  selector: InputMaybe<PostSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type multiPostPingbacksListQueryQuery = multiPostPingbacksListQueryQuery_Query;
+
+type multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput_results_Comment = (
+  { __typename?: 'Comment' }
+  & CommentWithRepliesFragment
+);
+
+type multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput = { __typename?: 'MultiCommentOutput', totalCount: number | null, results: Array<multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput_results_Comment> };
+
+type multiCommentReviewPillContainerQueryQuery_Query = { __typename?: 'Query', comments: multiCommentReviewPillContainerQueryQuery_comments_MultiCommentOutput | null };
+
+
+type multiCommentReviewPillContainerQueryQueryVariables = Exact<{
+  selector: InputMaybe<CommentSelector>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  enableTotal: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+type multiCommentReviewPillContainerQueryQuery = multiCommentReviewPillContainerQueryQuery_Query;
 
 type multiPostusePostQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
@@ -24006,12 +24006,12 @@ type getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_tag_Tag = (
 
 type getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_lens_MultiDocument = (
   { __typename?: 'MultiDocument' }
-  & MultiDocumentContentDisplay
+  & LensPreviewFragment
 );
 
 type getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_summaries_MultiDocument = (
   { __typename?: 'MultiDocument' }
-  & MultiDocumentContentDisplay
+  & SummaryPreviewFragment
 );
 
 type getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries = { __typename?: 'TagPreviewWithSummaries', tag: getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_tag_Tag, lens: getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_lens_MultiDocument | null, summaries: Array<getTagOrLensPreviewQuery_TagPreview_TagPreviewWithSummaries_summaries_MultiDocument> };
@@ -24034,12 +24034,12 @@ type getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_tag_Tag 
 
 type getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_lens_MultiDocument = (
   { __typename?: 'MultiDocument' }
-  & MultiDocumentContentDisplay
+  & LensPreviewFragment
 );
 
 type getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_summaries_MultiDocument = (
   { __typename?: 'MultiDocument' }
-  & MultiDocumentContentDisplay
+  & SummaryPreviewFragment
 );
 
 type getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries = { __typename?: 'TagPreviewWithSummaries', tag: getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_tag_Tag, lens: getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_lens_MultiDocument | null, summaries: Array<getTagOrLensSectionPreviewQuery_TagPreview_TagPreviewWithSummaries_summaries_MultiDocument> };
@@ -25628,6 +25628,17 @@ type MultiDocumentContentDisplay = (
   & MultiDocumentMinimumInfo
 );
 
+type LensPreviewFragment_MultiDocument_contents_Revision = { __typename?: 'Revision', _id: string, htmlHighlight: string };
+
+type LensPreviewFragment = (
+  { __typename?: 'MultiDocument', contents: LensPreviewFragment_MultiDocument_contents_Revision | null }
+  & MultiDocumentMinimumInfo
+);
+
+type SummaryPreviewFragment_MultiDocument_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
+
+type SummaryPreviewFragment = { __typename?: 'MultiDocument', _id: string, tabTitle: string, contents: SummaryPreviewFragment_MultiDocument_contents_Revision | null };
+
 type MultiDocumentEdit_MultiDocument_arbitalLinkedPages_ArbitalLinkedPages = (
   { __typename?: 'ArbitalLinkedPages' }
   & ArbitalLinkedPagesFragment
@@ -25844,16 +25855,28 @@ type PostsListBase = (
   & PostsAuthors
 );
 
+type PostsListWithoutExcerpt_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
+
+type PostsListWithoutExcerpt = (
+  { __typename?: 'Post', deletedDraft: boolean, isBookmarked: boolean, bannedUserIds: Array<string> | null, fmCrosspost: PostsListWithoutExcerpt_Post_fmCrosspost_CrosspostOutput | null }
+  & PostsListBase
+);
+
 type PostsList_Post_contentsExcerpt_RevisionExcerpt = (
   { __typename?: 'RevisionExcerpt' }
   & RevisionExcerptHighlight
 );
 
-type PostsList_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
-
 type PostsList = (
-  { __typename?: 'Post', deletedDraft: boolean, isBookmarked: boolean, bannedUserIds: Array<string> | null, contentsExcerpt: PostsList_Post_contentsExcerpt_RevisionExcerpt | null, fmCrosspost: PostsList_Post_fmCrosspost_CrosspostOutput | null }
-  & PostsListBase
+  { __typename?: 'Post', contentsExcerpt: PostsList_Post_contentsExcerpt_RevisionExcerpt | null }
+  & PostsListWithoutExcerpt
+);
+
+type PostsListForLinkPreview_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, version: string, wordCount: number, htmlHighlight: string };
+
+type PostsListForLinkPreview = (
+  { __typename?: 'Post', contentsExcerpt: PostsListForLinkPreview_Post_contentsExcerpt_RevisionExcerpt | null }
+  & PostsListWithoutExcerpt
 );
 
 type MarkdownPostsList_Post_contents_Revision = { __typename?: 'Revision', _id: string, agentMarkdownExcerpt: string | null };
@@ -25903,11 +25926,6 @@ type PostsListTagWithVotes = (
   & PostsListWithVotes
 );
 
-type PostsDetails_Post_tags_Tag = (
-  { __typename?: 'Tag' }
-  & TagPreviewFragment
-);
-
 type PostsDetails_Post_socialPreviewData_SocialPreviewType = { __typename?: 'SocialPreviewType', _id: string, text: string | null, imageUrl: string };
 
 type PostsDetails_Post_canonicalSequence_Sequence = { __typename?: 'Sequence', _id: string, title: string };
@@ -25938,7 +25956,7 @@ type PostsDetails_Post_targetPostRelations_PostRelation = { __typename?: 'PostRe
 type PostsDetails_Post_fmCrosspost_CrosspostOutput = { __typename?: 'CrosspostOutput', isCrosspost: boolean, hostedHere: boolean | null, foreignPostId: string | null };
 
 type PostsDetails = (
-  { __typename?: 'Post', canonicalSource: string | null, noIndex: boolean, viewCount: number | null, tagRelevance: any | null, commentSortOrder: string | null, sideCommentVisibility: string | null, collectionTitle: string | null, canonicalPrevPostSlug: string | null, canonicalNextPostSlug: string | null, canonicalSequenceId: string | null, canonicalBookId: string | null, bannedUserIds: Array<string> | null, moderationStyle: string | null, extendedScore: any | null, afExtendedScore: any | null, currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, feedLink: string | null, rsvps: Array<any> | null, activateRSVPs: boolean | null, tags: Array<PostsDetails_Post_tags_Tag>, socialPreviewData: PostsDetails_Post_socialPreviewData_SocialPreviewType, canonicalSequence: PostsDetails_Post_canonicalSequence_Sequence | null, canonicalBook: PostsDetails_Post_canonicalBook_Book | null, canonicalCollection: PostsDetails_Post_canonicalCollection_Collection | null, feed: PostsDetails_Post_feed_RSSFeed | null, sourcePostRelations: Array<PostsDetails_Post_sourcePostRelations_PostRelation>, targetPostRelations: Array<PostsDetails_Post_targetPostRelations_PostRelation>, fmCrosspost: PostsDetails_Post_fmCrosspost_CrosspostOutput | null }
+  { __typename?: 'Post', canonicalSource: string | null, noIndex: boolean, viewCount: number | null, tagRelevance: any | null, commentSortOrder: string | null, sideCommentVisibility: string | null, collectionTitle: string | null, canonicalPrevPostSlug: string | null, canonicalNextPostSlug: string | null, canonicalSequenceId: string | null, canonicalBookId: string | null, bannedUserIds: Array<string> | null, moderationStyle: string | null, extendedScore: any | null, afExtendedScore: any | null, currentUserVote: string | null, currentUserExtendedVote: any | null, isBookmarked: boolean, feedLink: string | null, rsvps: Array<any> | null, activateRSVPs: boolean | null, socialPreviewData: PostsDetails_Post_socialPreviewData_SocialPreviewType, canonicalSequence: PostsDetails_Post_canonicalSequence_Sequence | null, canonicalBook: PostsDetails_Post_canonicalBook_Book | null, canonicalCollection: PostsDetails_Post_canonicalCollection_Collection | null, feed: PostsDetails_Post_feed_RSSFeed | null, sourcePostRelations: Array<PostsDetails_Post_sourcePostRelations_PostRelation>, targetPostRelations: Array<PostsDetails_Post_targetPostRelations_PostRelation>, fmCrosspost: PostsDetails_Post_fmCrosspost_CrosspostOutput | null }
   & PostsListBase
 );
 

@@ -11,7 +11,7 @@ import {
   type Spread,
 } from 'lexical';
 import React from 'react';
-import { MentionComponent } from './MentionComponent';
+import { lazyDecorator } from '@/components/lexical/nodes/lazyDecorator';
 import {
   formatMentionToken,
   isMentionKind,
@@ -19,6 +19,8 @@ import {
   type MentionKind,
   type MentionProps,
 } from './mentionFormat';
+
+const MentionComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./MentionComponent'));
 
 interface MentionConstructorProps {
   kind?: MentionKind;

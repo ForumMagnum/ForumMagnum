@@ -8,13 +8,11 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import ContentStyles from './ContentStyles';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
-import dynamic from 'next/dynamic';
+import LazyLexicalEditor from '@/components/editor/LazyLexicalEditor';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
 import PostsTooltip from '../posts/PostsPreviewTooltip/PostsTooltip';
 import { MARKETPLACE_POST_ID } from '@/lib/collections/homePageDesigns/constants';
 import { useNavigate } from '@/lib/routeUtil';
-
-const LexicalEditor = dynamic(() => import('@/components/editor/LexicalEditor'));
 
 const publishHomePageDesignMutation = gql(`
   mutation PublishHomePageDesign($input: PublishHomePageDesignInput!) {
@@ -137,7 +135,7 @@ const PublishDesignDialog = ({ publicId, onClose }: {
           />
           <div className={classes.editorContainer}>
             <ContentStyles contentType='comment'>
-              <LexicalEditor
+              <LazyLexicalEditor
                 data=""
                 placeholder="Describe your design..."
                 onChange={setDescriptionHtml}

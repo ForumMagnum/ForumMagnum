@@ -1,4 +1,4 @@
-import { queryRequestSchema } from "@/lib/search/NativeSearchClient";
+import { queryRequestSchema } from "@/lib/search/searchRequestSchemas";
 import { isSearchPageParameter } from "@/lib/search/searchFilters";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { parseSearchDate, PublicSearchFilters, PublicSearchResult, resolveSearchFilters, runPublicSearch, searchInputError, SearchResultType, searchResultTypes } from "@/server/search/publicSearch";

@@ -2,13 +2,48 @@ import { CommentsViews, questionAnswersSortings } from '../lib/collections/comme
 import { updateDenormalizedHtmlAttributions, UpdateDenormalizedHtmlAttributionsOptions } from './tagging/updateDenormalizedHtmlAttributions';
 import { annotateAuthors } from './attributeEdits';
 import { getDefaultViewSelector } from '../lib/utils/viewUtils';
-import { extractTableOfContents, getTocAnswers, getTocComments, ToCData } from '../lib/tableOfContents';
+import { extractTableOfContents, getTocComments, ToCData, type ToCSection } from '../lib/tableOfContents';
 import { parseDocumentFromString } from '../lib/domParser';
 import { getNormalizedEditableResolver } from '@/lib/editor/make_editable';
 import { captureException } from '@/lib/sentryWrapper';
 import { applyCustomArbitalScripts } from './utils/arbital/arbitalCustomScripts';
 import { isEditableField } from './editor/isEditableField';
 import { getCollectionAccessFilter } from './permissions/accessFilters';
+import { answerTocExcerptFromHTML, truncate } from '@/lib/editor/ellipsize';
+import { htmlToTextDefault } from '@/lib/htmlToText';
+
+function getTocAnswers(answers: DbComment[]): ToCSection[] {
+  const answerSections: ToCSection[] = answers.map((answer): ToCSection => {
+    const { html } = answer.contents || {};
+    const highlight = truncate(html, 900);
+    const shortHighlight = htmlToTextDefault(answerTocExcerptFromHTML(html ?? ""));
+    const { author } = answer;
+
+    return {
+      title: `${answer.baseScore} ${author}`,
+      answer: {
+        baseScore: answer.baseScore ?? 0,
+        voteCount: answer.voteCount,
+        postedAt: answer.postedAt,
+        author: author,
+        highlight,
+        shortHighlight,
+      },
+      anchor: answer._id,
+      level: 2,
+    };
+  });
+
+  if (answerSections.length) {
+    return [
+      { anchor: "answers", level: 1, title: "Answers" },
+      ...answerSections,
+      { divider: true, level: 0, anchor: "postAnswersDivider" },
+    ];
+  } else {
+    return [];
+  }
+}
 
 async function getTocAnswersServer(document: DbPost, context: ResolverContext) {
   const { Comments } = context;
@@ -25,7 +60,7 @@ async function getTocAnswersServer(document: DbPost, context: ResolverContext) {
     answersTerms.af = true
   }
   const answers = await Comments.find(answersTerms, {sort:questionAnswersSortings.top}).fetch();
-  return getTocAnswers({post: document, answers})
+  return getTocAnswers(answers)
 }
 
 async function getTocCommentsServer(document: DbPost, context: ResolverContext) {

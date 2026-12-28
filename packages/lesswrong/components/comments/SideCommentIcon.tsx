@@ -10,8 +10,7 @@ import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
 import { useDialog } from '../common/withDialog';
 import { useApolloClient } from '@apollo/client/react';
 import { useQuery } from "@/lib/crud/useQuery";
-import { CommentWithRepliesFragment } from '@/lib/collections/comments/fragments';
-import { gql } from "@/lib/generated/gql-codegen";
+import { getFragmentDocument, gql } from "@/lib/generated/gql-codegen";
 import LWDialog from "../common/LWDialog";
 import { SideItem } from "../contents/SideItems";
 import SideItemLine from "../contents/SideItemLine";
@@ -284,9 +283,9 @@ const SideCommentSingle = ({commentId, post, dontTruncateRoot=false, closeDialog
   const apolloClient = useApolloClient();
 
   const cachedComment = apolloClient.cache.readFragment({
-    fragment: CommentWithRepliesFragment,
-    fragmentName: "CommentWithRepliesFragment",
-    id: `Comments:`+commentId,
+    fragment: getFragmentDocument("CommentsList"),
+    fragmentName: "CommentsList",
+    id: `Comment:`+commentId,
   });
 
   const { data: fetchedResult } = useQuery(SideCommentSingleQuery, {

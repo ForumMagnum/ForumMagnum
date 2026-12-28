@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useQuery } from '@/lib/crud/useQuery';
-import { UsersNameWrapperDocument } from '@/lib/generated/gql-codegen/graphql';
 import { userGetProfileUrlFromSlug } from '@/lib/collections/users/helpers';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import PostsTooltip from '../posts/PostsPreviewTooltip/PostsTooltip';
 import UserTooltip from '../users/UserTooltip';
+import { UsersMinimumInfoQuery } from '../users/UsersNameWrapper';
 
 // Above the row's own link, so they take the hover and the click.
 const styles = defineStyles('SearchHoverLinks', () => ({
@@ -28,7 +28,7 @@ export function SearchAuthorName({userId, slug, load, children}: {
   children: React.ReactNode,
 }) {
   const classes = useStyles(styles);
-  const {data} = useQuery(UsersNameWrapperDocument, {variables: {documentId: userId ?? undefined}, skip: !load || !userId});
+  const {data} = useQuery(UsersMinimumInfoQuery, {variables: {documentId: userId ?? undefined}, skip: !load || !userId});
   const user = data?.user?.result;
   const name = <Link to={userGetProfileUrlFromSlug(slug)} className={classes.link}>{children}</Link>;
   return user ? <UserTooltip user={user} inlineBlock>{name}</UserTooltip> : name;

@@ -1,5 +1,6 @@
 import { FORUM_WIDE_CACHE_TAG } from "@/lib/postPageCache/config";
-import { isEmptySearch, queryRequestSchema } from "@/lib/search/NativeSearchClient";
+import { isEmptySearch } from "@/lib/search/NativeSearchClient";
+import { queryRequestSchema } from "@/lib/search/searchRequestSchemas";
 import { runSearchRequest } from "@/server/search/searchRequest";
 import type { NextRequest } from "next/server";
 

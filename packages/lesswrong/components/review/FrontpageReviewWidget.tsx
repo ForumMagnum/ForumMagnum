@@ -1,11 +1,9 @@
-import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useCurrentUser } from '../common/withUser'
 import {AnalyticsContext} from "../../lib/analyticsEvents";
 import type { RecommendationsAlgorithm } from '../../lib/collections/users/recommendationSettings';
 import classNames from 'classnames';
-import { forumTitleSetting } from '../../lib/instanceSettings';
 import moment from 'moment';
 import { eligibleToNominate, getReviewPhase, getReviewTitle, ReviewYear, REVIEW_YEAR, getNominationPhaseEnd, getReviewPhaseEnd, getReviewStart, reviewPostPath, getVotingPhaseEnd, getNominationPhaseEndDisplay, getReviewPhaseEndDisplay, getVotingPhaseEndDisplay } from '../../lib/reviewUtils';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
@@ -16,6 +14,7 @@ import PostsList2 from "../posts/PostsList2";
 import ReviewProgressReviews from "./ReviewProgressReviews";
 import ReviewProgressVoting from "./ReviewProgressVoting";
 import ReviewProgressNominations from "./ReviewProgressNominations";
+import ReviewOverviewTooltip from "./ReviewOverviewTooltip";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -205,34 +204,6 @@ export function getReviewAlgorithm(): RecommendationsAlgorithm {
     onlyUnread: false,
     excludeDefaultRecommendations: true
   }
-}
-
-export function ReviewOverviewTooltip() {
-  const { forumType } = useForumType();
-  const forumTitle = forumTitleSetting.get(forumType)
-  
-  const nominationStartDate = getReviewStart(REVIEW_YEAR)
-  const nominationEndDate = getNominationPhaseEnd(REVIEW_YEAR)
-  const reviewEndDate = getReviewPhaseEnd(REVIEW_YEAR)
-
-  const nominationEndDateDisplay = getNominationPhaseEndDisplay(REVIEW_YEAR)
-  const reviewEndDateDisplay = getReviewPhaseEndDisplay(REVIEW_YEAR)
-  const voteEndDateDisplay = getVotingPhaseEndDisplay(REVIEW_YEAR)
-
-  const nominationPhaseDateRange = <span>{nominationStartDate.format('MMM Do')} - {nominationEndDateDisplay.format('MMM Do')}</span>
-  const reviewPhaseDateRange = <span>{nominationEndDate.format('MMM Do')} - {reviewEndDateDisplay.format('MMM Do')}</span>
-  const votingPhaseDateRange = <span>{reviewEndDate.format('MMM Do')} - {voteEndDateDisplay.format('MMM Do')}</span>
-  
-  return <div>
-    <div>The {forumTitle} community is reflecting on the best posts from {REVIEW_YEAR}, in three phases:</div>
-      <ul>
-        <li><em>Nomination Voting</em> ({nominationPhaseDateRange})</li>
-        <li><em>Review</em> ({reviewPhaseDateRange})</li>
-        <li><em>Final Voting</em> ({votingPhaseDateRange})</li>
-      </ul>
-      <div>The {forumTitle} moderation team will incorporate that information, along with their judgment, into a "Best of {REVIEW_YEAR}" sequence.</div>
-      <p>We're currently in the nomination voting phase. Nominate posts by casting a nomination vote, or vote on existing nominations to help us prioritize them during the Review Phase.</p>
-  </div>
 }
 
 const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}: {showFrontpageItems?: boolean, reviewYear: ReviewYear, className?: string}) => {
