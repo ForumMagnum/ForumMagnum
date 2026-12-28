@@ -2,7 +2,7 @@ import React, { RefObject, useLayoutEffect, useRef } from 'react';
 import UserGroupIcon from '@heroicons/react/24/outline/UserGroupIcon';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters } from '@/lib/search/searchFilters';
+import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters, karmaFilterApplies } from '@/lib/search/searchFilters';
 import { SearchPageState } from './searchPageUrl';
 import type { Search } from './useSearch';
 import SearchFilterRow from './SearchFilterRow';
@@ -10,6 +10,7 @@ import SearchAuthorsBar from './SearchAuthorsBar';
 import SearchWikitagsBar from './SearchWikitagsBar';
 import SearchSegmentedControl, { SearchSegment, foldSegmentsBelow } from './SearchSegmentedControl';
 import SearchDatePresetsBar from './SearchDatePresetsBar';
+import SearchMinKarmaInput from './SearchMinKarmaInput';
 import SearchTextButton from './SearchTextButton';
 import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 
@@ -38,9 +39,11 @@ function summarizeDateRange(dateRange: SearchDateRange): string | undefined {
 export function summarizeSearchFilters(state: SearchPageState) {
   const {dateRange} = state.filters;
   const hasDateFilter = dateRange.t !== "All";
-  const hasPanelFilters = hasDateFilter || state.filters.events !== defaultSearchFilters.events || !!state.filters.tagIds.length || !!state.filters.authorIds.length;
+  const showKarmaFilter = karmaFilterApplies(state.kinds);
+  const hasKarmaFilter = showKarmaFilter && state.filters.minKarma !== undefined;
+  const hasPanelFilters = hasDateFilter || hasKarmaFilter || state.filters.events !== defaultSearchFilters.events || !!state.filters.tagIds.length || !!state.filters.authorIds.length;
   const hasFilters = hasPanelFilters || !!state.kinds.length;
-  return {hasDateFilter, hasPanelFilters, hasFilters, dateSummary: summarizeDateRange(dateRange)};
+  return {hasDateFilter, showKarmaFilter, hasKarmaFilter, hasPanelFilters, hasFilters, dateSummary: summarizeDateRange(dateRange)};
 }
 
 export const searchFilterPanelDurationMs = 320;
@@ -66,7 +69,7 @@ function useFoldAnimation(ref: RefObject<HTMLElement | null>, open: boolean, ena
 export default function SearchPageFilters({search, className, onWheel}: {search: Search, className: string, onWheel?: React.WheelEventHandler<HTMLElement>}) {
   const classes = useStyles(styles);
   const {state, setFilters, clearFilters, filterPanel} = search;
-  const {hasDateFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
+  const {hasDateFilter, showKarmaFilter, hasKarmaFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
   const isDesktop = useIsAboveBreakpoint('md');
   const asideRef = useRef<HTMLElement>(null);
   useFoldAnimation(asideRef, filterPanel.open, !isDesktop);
@@ -82,6 +85,9 @@ export default function SearchPageFilters({search, className, onWheel}: {search:
         <SearchFilterRow label="Wikitags" active={!!state.filters.tagIds.length} onReset={() => setFilters({tagIds: [], tagMatch: "any"})}>
           <SearchWikitagsBar match={state.filters.tagMatch} onMatchChange={(tagMatch) => setFilters({tagMatch})} tagIds={state.filters.tagIds} onChange={(tagIds) => setFilters({tagIds})} />
         </SearchFilterRow>
+        {showKarmaFilter && <SearchFilterRow label="Minimum karma" active={hasKarmaFilter} onReset={() => setFilters({minKarma: undefined})}>
+          <SearchMinKarmaInput value={state.filters.minKarma} onChange={(minKarma) => setFilters({minKarma})} />
+        </SearchFilterRow>}
         <SearchFilterRow label="Events" active={state.filters.events !== defaultSearchFilters.events} onReset={() => setFilters({events: defaultSearchFilters.events})}>
           <SearchSegmentedControl label="Events" segments={eventSegments} value={state.filters.events} onChange={(events) => setFilters({events})} fullWidth
             folded={{Icon: UserGroupIcon, className: classes.events}} />

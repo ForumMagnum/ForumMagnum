@@ -4,7 +4,7 @@ import type {
   SearchHighlightField,
   SearchRequest,
 } from "@elastic/elasticsearch/lib/api/types";
-import type { SearchFilterParams } from "@/lib/search/searchFilters";
+import { searchKindHasKarma, type SearchFilterParams } from "@/lib/search/searchFilters";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import ElasticQuery from "./ElasticQuery";
 import { IndexConfig, collectionNameToConfig } from "./ElasticConfig";
@@ -110,6 +110,11 @@ function authorClause(collectionName: SearchIndexCollectionName, authorIds: stri
   return compileAuthorshipQuery(collectionName, authorIds) ?? {match_none: {}};
 }
 
+function karmaClause(collectionName: SearchIndexCollectionName, minKarma: number): Query {
+  if (!searchKindHasKarma(collectionName)) return {match_none: {}};
+  return {range: {[collectionNameToConfig(collectionName).karmaField ?? "baseScore"]: {gte: minKarma}}};
+}
+
 function eventClauses(events: SearchFilterParams["events"]): Query[] {
   const isEvent: Query = {term: {isEvent: true}};
   if (events === "only") return [isEvent];
@@ -118,11 +123,12 @@ function eventClauses(events: SearchFilterParams["events"]): Query[] {
 }
 
 function filterClauses(collectionName: SearchIndexCollectionName, filters: SearchFilterParams): Query[] {
-  const {authorIds, events, publishedAfter, publishedBefore, af} = filters;
+  const {authorIds, minKarma, events, publishedAfter, publishedBefore, af} = filters;
   const published = publishedAfter !== undefined || publishedBefore !== undefined;
   return [
     ...tagClauses(collectionName, filters),
     ...(authorIds?.length ? [authorClause(collectionName, authorIds)] : []),
+    ...(minKarma !== undefined ? [karmaClause(collectionName, minKarma)] : []),
     ...eventClauses(events),
     ...(published ? [{range: {publicDateMs: {gte: publishedAfter, lte: publishedBefore}}}] : []),
     ...(af && collectionName !== "Tags" ? [{term: {af: true}}] : []),

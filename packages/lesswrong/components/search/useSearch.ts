@@ -46,17 +46,19 @@ export function useSearch(presentation: 'page' | 'modal', firstResultsPage: Sear
   const resultsRef = useRef<HTMLDivElement>(null);
   const {state, setState} = useSearchPageState(presentation);
   const filterPanel = useFilterPanel();
-  const [debouncedQuery, setDebouncedQuery] = useState(state.query);
+  const {minKarma} = state.filters;
+  const [debouncedText, setDebouncedText] = useState({query: state.query, minKarma});
+  const debouncedQuery = debouncedText.query;
 
-  const debounceQuery = useDebouncedCallback<string>(setDebouncedQuery, {
+  const debounceText = useDebouncedCallback<{query: string, minKarma: number | undefined}>(setDebouncedText, {
     rateLimitMs: queryDebounceMs, callOnLeadingEdge: false, onUnmount: "cancelPending", allowExplicitCallAfterUnmount: false,
   });
 
   useEffect(() => {
-    debounceQuery(state.query);
-  }, [state.query, debounceQuery]);
+    debounceText({query: state.query, minKarma});
+  }, [state.query, minKarma, debounceText]);
 
-  const request = searchResultsRequest({...state, query: debouncedQuery});
+  const request = searchResultsRequest({...state, query: debouncedQuery, filters: {...state.filters, minKarma: debouncedText.minKarma}});
   const results = useSearchResults(request, firstResultsPage);
   const searchKey = JSON.stringify(request);
   const analyticsContext = presentation === 'modal' ? "searchBar" : "searchPage";

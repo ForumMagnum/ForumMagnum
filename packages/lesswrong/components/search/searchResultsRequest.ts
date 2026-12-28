@@ -1,5 +1,5 @@
 import type { UnifiedSearchQuery } from "@/lib/search/NativeSearchClient";
-import { SearchFilterState, searchFiltersToParams } from "@/lib/search/searchFilters";
+import { SearchFilterState, karmaFilterApplies, searchFiltersToParams } from "@/lib/search/searchFilters";
 import { getSearchIndexName, searchIndexedCollectionNames } from "@/lib/search/searchUtil";
 import { searchHighlightTags } from "./SearchHighlight";
 import type { SearchPageState } from "./searchPageUrl";
@@ -37,7 +37,8 @@ export function searchResultsRequest({kinds, query, filters}: SearchPageState): 
       .map(getSearchIndexName)
       .join(","),
     query,
-    filters,
+    // The filter panel hides the karma filter for these kinds, so it shouldn't silently empty the results.
+    filters: karmaFilterApplies(kinds) ? filters : {...filters, minKarma: undefined},
   };
 }
 

@@ -1,13 +1,27 @@
 import { z } from "zod";
 import { TupleSet, UnionOf } from "../utils/typeGuardUtils";
+import type { SearchIndexCollectionName } from "./searchUtil";
 
 export const searchEventFilters = new TupleSet(["include", "exclude", "only"] as const);
 export type SearchEventFilter = UnionOf<typeof searchEventFilters>;
 export type SearchTagMatch = "any" | "all";
 
 export const maxSearchFilterIds = 50;
+export const maxMinKarmaDigits = 7;
 
-const searchPageParameterNames = ["query", "search", "kinds", "contentType", "tags", "tagMatch", "events", "authors", "types", "past", "from", "to"];
+/** The kinds whose hits show a karma score. A sequence has none of its own. */
+const searchKindsWithKarma: SearchIndexCollectionName[] = ["Posts", "Comments", "Tags", "Users"];
+
+export function searchKindHasKarma(kind: SearchIndexCollectionName): boolean {
+  return searchKindsWithKarma.includes(kind);
+}
+
+/** Whether a karma filter means anything for the chosen kinds, where none chosen means all of them */
+export function karmaFilterApplies(kinds: SearchIndexCollectionName[]): boolean {
+  return !kinds.length || kinds.some(searchKindHasKarma);
+}
+
+const searchPageParameterNames = ["query", "search", "kinds", "contentType", "tags", "tagMatch", "events", "authors", "types", "minKarma", "past", "from", "to"];
 
 /** List parameters can have an index, as in "tags[0]" */
 export function isSearchPageParameter(name: string): boolean {
@@ -32,6 +46,7 @@ export interface SearchFilterState {
   tagMatch: SearchTagMatch;
   events: SearchEventFilter;
   authorIds: string[];
+  minKarma?: number;
   dateRange: SearchDateRange;
 }
 
@@ -50,6 +65,7 @@ export const searchFilterParamsSchema = z.object({
   tagMatch: z.optional(z.enum(["any", "all"])),
   authorIds: z.optional(z.array(documentIdSchema).max(maxSearchFilterIds)),
   events: z.optional(z.enum(["exclude", "only"])),
+  minKarma: z.optional(z.number().int().nonnegative()),
   publishedAfter: z.optional(z.number().int()),
   publishedBefore: z.optional(z.number().int()),
   af: z.optional(z.literal(true)),
@@ -69,12 +85,13 @@ function publishedBounds(dateRange: SearchDateRange, now: number): Pick<SearchFi
 }
 
 export function searchFiltersToParams(filters: SearchFilterState, now: number, af: boolean): SearchFilterParams {
-  const {tagIds, tagMatch, events, authorIds, dateRange} = filters;
+  const {tagIds, tagMatch, events, authorIds, minKarma, dateRange} = filters;
   return {
     tagIds: tagIds.length ? tagIds : undefined,
     tagMatch: tagIds.length ? tagMatch : undefined,
     authorIds: authorIds.length ? authorIds : undefined,
     events: events === "include" ? undefined : events,
+    minKarma,
     ...publishedBounds(dateRange, now),
     af: af ? true : undefined,
   };
