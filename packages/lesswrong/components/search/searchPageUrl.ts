@@ -6,7 +6,6 @@ import {
   searchDatePeriods,
   SearchEventFilter,
   defaultSearchFilters,
-  maxMinKarmaDigits,
   maxSearchFilterIds,
   searchEventFilters,
   isSearchPageParameter,
@@ -19,6 +18,8 @@ export interface SearchPageState {
   kinds: SearchIndexCollectionName[];
   filters: SearchFilterState;
 }
+
+const maxMinKarma = 9_999_999;
 
 const listParameterNames = new Set(["kinds", "contentType", "tags", "authors", "types"]);
 
@@ -120,7 +121,7 @@ function parseEventFilter(value: string | undefined): SearchEventFilter {
 }
 
 export function parseMinKarma(value: string | undefined): number | undefined {
-  return value && /^\d+$/.test(value) && value.length <= maxMinKarmaDigits ? parseInt(value, 10) : undefined;
+  return value && /^\d+$/.test(value) ? Math.min(parseInt(value, 10), maxMinKarma) : undefined;
 }
 
 function searchPageStateFromQuery(query: Record<string, string | undefined>): SearchPageState {

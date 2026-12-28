@@ -7,16 +7,13 @@ export type SearchEventFilter = UnionOf<typeof searchEventFilters>;
 export type SearchTagMatch = "any" | "all";
 
 export const maxSearchFilterIds = 50;
-export const maxMinKarmaDigits = 7;
 
-/** The kinds whose hits show a karma score. A sequence has none of its own. */
 const searchKindsWithKarma: SearchIndexCollectionName[] = ["Posts", "Comments", "Tags", "Users"];
 
 export function searchKindHasKarma(kind: SearchIndexCollectionName): boolean {
   return searchKindsWithKarma.includes(kind);
 }
 
-/** Whether a karma filter means anything for the chosen kinds, where none chosen means all of them */
 export function karmaFilterApplies(kinds: SearchIndexCollectionName[]): boolean {
   return !kinds.length || kinds.some(searchKindHasKarma);
 }
@@ -46,7 +43,7 @@ export interface SearchFilterState {
   tagMatch: SearchTagMatch;
   events: SearchEventFilter;
   authorIds: string[];
-  minKarma?: number;
+  minKarma: number | undefined;
   dateRange: SearchDateRange;
 }
 
@@ -55,6 +52,7 @@ export const defaultSearchFilters: SearchFilterState = {
   tagMatch: "any",
   events: "exclude",
   authorIds: [],
+  minKarma: undefined,
   dateRange: allTime,
 };
 

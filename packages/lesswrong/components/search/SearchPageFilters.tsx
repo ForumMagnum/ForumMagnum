@@ -39,11 +39,10 @@ function summarizeDateRange(dateRange: SearchDateRange): string | undefined {
 export function summarizeSearchFilters(state: SearchPageState) {
   const {dateRange} = state.filters;
   const hasDateFilter = dateRange.t !== "All";
-  const showKarmaFilter = karmaFilterApplies(state.kinds);
-  const hasKarmaFilter = showKarmaFilter && state.filters.minKarma !== undefined;
+  const hasKarmaFilter = karmaFilterApplies(state.kinds) && state.filters.minKarma !== undefined;
   const hasPanelFilters = hasDateFilter || hasKarmaFilter || state.filters.events !== defaultSearchFilters.events || !!state.filters.tagIds.length || !!state.filters.authorIds.length;
   const hasFilters = hasPanelFilters || !!state.kinds.length;
-  return {hasDateFilter, showKarmaFilter, hasKarmaFilter, hasPanelFilters, hasFilters, dateSummary: summarizeDateRange(dateRange)};
+  return {hasDateFilter, hasPanelFilters, hasFilters, dateSummary: summarizeDateRange(dateRange)};
 }
 
 export const searchFilterPanelDurationMs = 320;
@@ -69,7 +68,7 @@ function useFoldAnimation(ref: RefObject<HTMLElement | null>, open: boolean, ena
 export default function SearchPageFilters({search, className, onWheel}: {search: Search, className: string, onWheel?: React.WheelEventHandler<HTMLElement>}) {
   const classes = useStyles(styles);
   const {state, setFilters, clearFilters, filterPanel} = search;
-  const {hasDateFilter, showKarmaFilter, hasKarmaFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
+  const {hasDateFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
   const isDesktop = useIsAboveBreakpoint('md');
   const asideRef = useRef<HTMLElement>(null);
   useFoldAnimation(asideRef, filterPanel.open, !isDesktop);
@@ -85,7 +84,7 @@ export default function SearchPageFilters({search, className, onWheel}: {search:
         <SearchFilterRow label="Wikitags" active={!!state.filters.tagIds.length} onReset={() => setFilters({tagIds: [], tagMatch: "any"})}>
           <SearchWikitagsBar match={state.filters.tagMatch} onMatchChange={(tagMatch) => setFilters({tagMatch})} tagIds={state.filters.tagIds} onChange={(tagIds) => setFilters({tagIds})} />
         </SearchFilterRow>
-        {showKarmaFilter && <SearchFilterRow label="Minimum karma" active={hasKarmaFilter} onReset={() => setFilters({minKarma: undefined})}>
+        {karmaFilterApplies(state.kinds) && <SearchFilterRow label="Minimum karma" active={state.filters.minKarma !== undefined} onReset={() => setFilters({minKarma: undefined})}>
           <SearchMinKarmaInput value={state.filters.minKarma} onChange={(minKarma) => setFilters({minKarma})} />
         </SearchFilterRow>}
         <SearchFilterRow label="Events" active={state.filters.events !== defaultSearchFilters.events} onReset={() => setFilters({events: defaultSearchFilters.events})}>

@@ -512,7 +512,7 @@ class ElasticQuery {
     // Note that these are used in conjunction with the search _score
     switch (sorting) {
     case "karma":
-      const field = this.config.karmaField ?? "baseScore";
+      const field = this.config.karmaField;
       sort.unshift({[field]: {order: "desc"}});
       break;
     case "newest_first":

@@ -112,7 +112,7 @@ function authorClause(collectionName: SearchIndexCollectionName, authorIds: stri
 
 function karmaClause(collectionName: SearchIndexCollectionName, minKarma: number): Query {
   if (!searchKindHasKarma(collectionName)) return {match_none: {}};
-  return {range: {[collectionNameToConfig(collectionName).karmaField ?? "baseScore"]: {gte: minKarma}}};
+  return {range: {[collectionNameToConfig(collectionName).karmaField]: {gte: minKarma}}};
 }
 
 function eventClauses(events: SearchFilterParams["events"]): Query[] {
@@ -253,7 +253,7 @@ function popularityFunctions({collectionName, config, search, titleWord, profile
   const {popularity} = weights;
   const isUsers = collectionName === "Users";
   const params = {
-    karmaField: config.karmaField ?? "baseScore", pivot: weights.popularityPivots[collectionName],
+    karmaField: config.karmaField, pivot: weights.popularityPivots[collectionName],
     cap: isUsers ? popularity.userCap : popularity.cap, slope: isUsers ? popularity.userSlope : popularity.slope,
     gateFloor: popularity.gateFloor, matchMax: weights.topicalMax, titleGate: popularity.titleGate,
     baseline: weights.baseline, typeOffset: isUsers ? weights.usersOffset : 0,

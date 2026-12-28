@@ -84,10 +84,9 @@ export type IndexConfig = {
    */
   privateFields: string[],
   /**
-   * The name of the field to sort on when sorting by karma. Defaults to
-   * `baseScore` if not defined.
+   * The name of the field to sort on when sorting by karma.
    */
-  karmaField?: string,
+  karmaField: string,
   /**
    * Field used for location based geo-sorting
    */
@@ -228,6 +227,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "retracted",
       "spam",
     ],
+    karmaField: "baseScore",
   },
   Posts: {
     fields: [
@@ -291,6 +291,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "shortform",
       "onlyVisibleToLoggedIn",
     ],
+    karmaField: "baseScore",
   },
   Users: {
     fields: [
@@ -405,6 +406,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "isDeleted",
       "collectedAuthorIds",
     ],
+    karmaField: "baseScore",
   },
   Tags: {
     fields: [
@@ -451,6 +453,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
     privateFields: [
       "deleted",
     ],
+    karmaField: "baseScore",
   },
 });
 

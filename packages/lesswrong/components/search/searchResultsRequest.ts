@@ -37,7 +37,6 @@ export function searchResultsRequest({kinds, query, filters}: SearchPageState): 
       .map(getSearchIndexName)
       .join(","),
     query,
-    // The filter panel hides the karma filter for these kinds, so it shouldn't silently empty the results.
     filters: karmaFilterApplies(kinds) ? filters : {...filters, minKarma: undefined},
   };
 }
