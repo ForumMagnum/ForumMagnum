@@ -5380,6 +5380,7 @@ type NarrationScript = {
   revisionId: Scalars['String']['output'];
   scriptUrl?: Maybe<Scalars['String']['output']>;
   segments: Array<NarrationSegment>;
+  skippableBlocks: Array<NarrationSkippableBlock>;
 };
 
 type NarrationSegment = {
@@ -5410,6 +5411,13 @@ type NarrationSegmentAudio = {
   timingsUrl?: Maybe<Scalars['String']['output']>;
   userId?: Maybe<Scalars['String']['output']>;
   voiceId: Scalars['String']['output'];
+};
+
+type NarrationSkippableBlock = {
+  __typename?: 'NarrationSkippableBlock';
+  documentIndex: Scalars['Int']['output'];
+  isImage: Scalars['Boolean']['output'];
+  isInFootnote: Scalars['Boolean']['output'];
 };
 
 type NarrationVoice = {
@@ -25718,7 +25726,9 @@ type NarrationRecordingFragment = { __typename?: 'NarrationRecording', _id: stri
 
 type NarrationScriptFragment_NarrationScript_segments_NarrationSegment = { __typename?: 'NarrationSegment', _id: string, segmentIndex: number, startBlockIndex: number, endBlockIndex: number, characterCount: number };
 
-type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<NarrationScriptFragment_NarrationScript_segments_NarrationSegment> };
+type NarrationScriptFragment_NarrationScript_skippableBlocks_NarrationSkippableBlock = { __typename?: 'NarrationSkippableBlock', documentIndex: number, isImage: boolean, isInFootnote: boolean };
+
+type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<NarrationScriptFragment_NarrationScript_segments_NarrationSegment>, skippableBlocks: Array<NarrationScriptFragment_NarrationScript_skippableBlocks_NarrationSkippableBlock> };
 
 type NarrationSegmentAudioFragment = { __typename?: 'NarrationSegmentAudio', _id: string, narrationSegmentId: string, audioUrl: string | null, timingsUrl: string | null, durationMs: number | null };
 

@@ -647,6 +647,12 @@ type NarrationOptions {
   adminOptions: NarrationAdminOptions
 }
 
+type NarrationSkippableBlock {
+  documentIndex: Int!
+  isImage: Boolean!
+  isInFootnote: Boolean!
+}
+
 input NarrationVoiceChoiceInput {
   voiceId: String!
   modelId: String!
@@ -3520,6 +3526,7 @@ type NarrationScript {
   preprocessorVersion: Int!
   scriptUrl: String
   segments: [NarrationSegment!]!
+  skippableBlocks: [NarrationSkippableBlock!]!
 }
 
 type NarrationSegmentAudio {

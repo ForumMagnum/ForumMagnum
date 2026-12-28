@@ -230,6 +230,12 @@ export const narrationGraphQLTypeDefs = gql`
     adminOptions: NarrationAdminOptions
   }
 
+  type NarrationSkippableBlock {
+    documentIndex: Int!
+    isImage: Boolean!
+    isInFootnote: Boolean!
+  }
+
   input NarrationVoiceChoiceInput {
     voiceId: String!
     modelId: String!

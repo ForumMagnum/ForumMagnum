@@ -1,11 +1,10 @@
 import sortBy from "lodash/sortBy";
 import { parseDocumentFromString } from "@/lib/domParser";
-import { extractNarrationBlocks } from "@/lib/narration/narrationBlocks";
+import { extractNarrationBlocks, getBlockElement } from "@/lib/narration/narrationBlocks";
 import type { NarrationScript, NarrationSegmentTimings } from "@/lib/narration/narrationTypes";
 import { extractTableOfContents } from "@/lib/tableOfContents";
 import NarrationSegments from "@/server/collections/narrationSegments/collection";
 import { fetchNarrationFile, type FinishedNarrationScript, type FinishedNarrationSegmentAudio } from "./narrationGeneration";
-import { getBlockElement } from "./narrationScript";
 
 /** Where in a podcast episode a section of its post begins */
 export interface EpisodeChapter {
