@@ -1,16 +1,50 @@
-import { computeContextFromUser } from "@/server/vulcan-lib/apollo-server/context";
 import Spotlights from "../../../server/collections/spotlights/collection";
-import { fetchFragment } from "../../fetchFragment";
+import ReviewWinners from "@/server/collections/reviewWinners/collection";
+import { runQuery } from "@/server/vulcan-lib/query";
 import { getAnthropicClientOrThrow } from "@/server/languageModels/anthropicClient";
 import { createAdminContext } from "../../vulcan-lib/createContexts";
 import { createSpotlight as createSpotlightMutator } from "@/server/collections/spotlights/mutations";
-import { ReviewWinnerTopPostsPage } from "@/lib/collections/reviewWinners/fragments";
-import { PostsPage } from "@/lib/collections/posts/fragments";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 import type { MessageParam } from "@anthropic-ai/sdk/resources/messages.mjs";
-import { createClient } from "@/server/vulcan-lib/apollo-ssr/apolloClient";
 import { gql } from "@/lib/generated/gql-codegen";
 import { getRevisionOriginalContentsByRevisionId } from "@/lib/collections/revisions/helpers";
+
+const SpotlightPromptPostsQuery = gql(`
+  query SpotlightPromptPostsQuery($postIds: [String!]!) {
+    posts(selector: { default: { exactPostIds: $postIds } }) {
+      results {
+        _id
+        title
+        slug
+        postedAt
+        user {
+          _id
+          displayName
+        }
+        contents {
+          _id
+          html
+        }
+        reviewWinner {
+          _id
+          category
+          reviewWinnerArt {
+            _id
+            splashArtImageUrl
+          }
+        }
+      }
+    }
+  }
+`);
+
+interface SpotlightPromptPost extends PostsHTML {
+  title: string
+  slug: string
+  postedAt: string
+  user: { displayName: string } | null
+  reviewWinner: { category: string, reviewWinnerArt: { splashArtImageUrl: string } | null } | null
+}
 
 async function queryClaudeJailbreak(prompt: MessageParam[], maxTokens: number) {
   const client = getAnthropicClientOrThrow()
@@ -22,10 +56,10 @@ async function queryClaudeJailbreak(prompt: MessageParam[], maxTokens: number) {
   })
 }
 
-function createSpotlight (post: PostsPage, reviewWinner: PostsTopItemInfo|undefined, summary: string) {
+function createSpotlight (post: SpotlightPromptPost, summary: string) {
   const context = createAdminContext();
   const postYear = new Date(post.postedAt).getFullYear()
-  const cloudinaryImageUrl = reviewWinner?.reviewWinner?.reviewWinnerArt?.splashArtImageUrl
+  const cloudinaryImageUrl = post.reviewWinner?.reviewWinnerArt?.splashArtImageUrl
 
   backgroundTask(createSpotlightMutator({
     data: {
@@ -36,39 +70,26 @@ function createSpotlight (post: PostsPage, reviewWinner: PostsTopItemInfo|undefi
       draft: true,
       showAuthor: true,
       spotlightSplashImageUrl: cloudinaryImageUrl,
-      subtitleUrl: `/bestoflesswrong?year=${postYear}&category=${reviewWinner?.reviewWinner?.category}`,
+      subtitleUrl: `/bestoflesswrong?year=${postYear}&category=${post.reviewWinner?.category}`,
       description: { originalContents: { type: 'ckEditorMarkup', data: summary } },
       lastPromotedAt: new Date(0),
     }
   }, context));
 }
 
-async function getPromptInfo(): Promise<{posts: PostsPage[], spotlights: DbSpotlight[]}> {
-  const reviewWinners = await fetchFragment({
-    context: computeContextFromUser({ user: createAdminContext().currentUser, isSSR: false, forumType: "LessWrong" }),
-    collectionName: "ReviewWinners",
-    fragmentDoc: ReviewWinnerTopPostsPage,
-    currentUser: createAdminContext().currentUser,
-    selector: { },
-    skipFiltering: true,
-  });
+async function getPromptInfo(): Promise<{posts: SpotlightPromptPost[], spotlights: DbSpotlight[]}> {
+  const reviewWinners = await ReviewWinners.find({}, undefined, { postId: 1 }).fetch();
   const postIds = reviewWinners.map(winner => winner.postId);
 
-  const posts = await fetchFragment({
-    context: computeContextFromUser({ user: null, isSSR: false, forumType: "LessWrong" }),
-    collectionName: "Posts",
-    fragmentDoc: PostsPage,
-    currentUser: null,
-    selector: { _id: { $in: postIds } },
-    skipFiltering: true,
-  });
+  const { data } = await runQuery(SpotlightPromptPostsQuery, { postIds }, createAdminContext({ forumType: "LessWrong" }));
+  const posts = data?.posts?.results ?? [];
 
   const spotlights = await Spotlights.find({ documentId: { $in: postIds }, draft: false, deletedDraft: false }).fetch();
   return { posts, spotlights };
 }
 
 // get the posts that have spotlights, sorted by post length, and filter out the ones that are too short
-const getPostsForPrompt = ({posts, spotlights}: {posts: PostsPage[], spotlights: DbSpotlight[], log?: boolean}) => {
+const getPostsForPrompt = ({posts, spotlights}: {posts: SpotlightPromptPost[], spotlights: DbSpotlight[], log?: boolean}) => {
   const postsWithSpotlights = posts.filter(post => spotlights.find(spotlight => spotlight.documentId === post._id))
   const postsWithSpotlightsSortedByPostLength = postsWithSpotlights.sort((a, b) => {
     return (a?.contents?.html?.length ?? 0) - (b?.contents?.html?.length ?? 0)
@@ -76,7 +97,7 @@ const getPostsForPrompt = ({posts, spotlights}: {posts: PostsPage[], spotlights:
   return postsWithSpotlightsSortedByPostLength.filter((post) => (post?.contents?.html?.length ?? 0) > 2000).slice(0, 15)
 }
 
-const getJailbreakPromptBase = async ({posts, spotlights, summary_prompt_name}: {posts: PostsPage[], spotlights: DbSpotlight[], summary_prompt_name: string}) => {
+const getJailbreakPromptBase = async ({posts, spotlights, summary_prompt_name}: {posts: SpotlightPromptPost[], spotlights: DbSpotlight[], summary_prompt_name: string}) => {
   const prompt: MessageParam[] = []
   const context = createAdminContext();
   for (const [i, post] of posts.entries()) {
@@ -107,7 +128,7 @@ const getJailbreakPromptBase = async ({posts, spotlights, summary_prompt_name}: 
   return prompt
 }
 
-const getSpotlightPrompt = ({post, summary_prompt_name}: {post: PostsPage, summary_prompt_name: string}): MessageParam[] => {
+const getSpotlightPrompt = ({post, summary_prompt_name}: {post: SpotlightPromptPost, summary_prompt_name: string}): MessageParam[] => {
   return [{
     role: "user",
     content: [{
@@ -133,23 +154,10 @@ const getSpotlightPrompt = ({post, summary_prompt_name}: {post: PostsPage, summa
  This will create ~8 spotlights per post. You can check look over them
 */
 export async function createSpotlights() {
-  const context = createAdminContext();
-  const apolloClient = await createClient(context);
   // eslint-disable-next-line no-console
   console.log("Creating spotlights for review winners");
 
   const { posts, spotlights } = await getPromptInfo()
-  // const { reviewWinners } = await reviewWinnerPostsCache.get(context)
-  const { data } = await apolloClient.query({
-    query: gql(`
-      query GetReviewWinners {
-        GetAllReviewWinners {
-          ...PostsTopItemInfo
-        }
-      }
-    `),
-  })
-  const reviewWinners = data?.GetAllReviewWinners ?? []
   const postsForPrompt = getPostsForPrompt({posts, spotlights})
   const postsWithoutSpotlights = posts.filter(post => !spotlights.find(spotlight => spotlight.documentId === post._id))
 
@@ -162,8 +170,6 @@ export async function createSpotlights() {
 
   for (const summary_prompt of summary_prompts) {
     for (const post of postsWithoutSpotlights) {
-      const reviewWinner = reviewWinners.find(reviewWinner => reviewWinner._id === post._id)
-
       try {
         const jailbreakPromptBase = await getJailbreakPromptBase({posts: postsForPrompt, spotlights, summary_prompt_name: summary_prompt});
         const prompt = [...jailbreakPromptBase, ...getSpotlightPrompt({post, summary_prompt_name: summary_prompt})]
@@ -174,7 +180,7 @@ export async function createSpotlights() {
           const cleanedSummary1 = summary1.text.replace(/---|\n/g, "") + ` [${summary_prompt}]`
           // eslint-disable-next-line no-console
           console.log({title: post.title, cleanedSummary1})
-          createSpotlight(post, reviewWinner, cleanedSummary1)
+          createSpotlight(post, cleanedSummary1)
         }
 
         const jailbreakSummary2 = await queryClaudeJailbreak(prompt, 200)
@@ -183,7 +189,7 @@ export async function createSpotlights() {
           const cleanedSummary2 = summary2.text.replace(/---|\n/g, "") + ` [${summary_prompt}]`
           // eslint-disable-next-line no-console
           console.log({title: post.title, cleanedSummary2})
-          createSpotlight(post, reviewWinner, cleanedSummary2)
+          createSpotlight(post, cleanedSummary2)
         }
 
       } catch (e) {

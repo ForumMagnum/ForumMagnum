@@ -1,7 +1,6 @@
 import { generatedFileHeader, assert, simplSchemaTypeToTypescript, graphqlTypeToTypescript, generateAllowedValuesTypeString, autoUnindent } from './typeGenerationUtils';
 import { allSchemas, getSchema } from '@/lib/schema/allSchemas';
 import { getSimpleSchema } from '@/lib/schema/allSimpleSchemas';
-import groupBy from 'lodash/groupBy';
 import { graphqlTypeToCollectionName } from "../../lib/vulcan-lib/collections";
 import { getAllCollections, getCollection, isValidCollectionName } from "@/server/collections/allCollections";
 import orderBy from 'lodash/orderBy';
@@ -41,12 +40,6 @@ export function generateFragmentsGqlFile(collectionNameToTypeName: Record<string
   return sb.join("\n\n");
 }
 
-function fragmentNameToCollectionName(fragment: FragmentFromSource): CollectionNameString {
-  const typeName = fragment.graphqlType;
-  const collectionName = graphqlTypeToCollectionName(typeName);
-  return collectionName;
-}
-
 function generateFragmentTypeDefinition(fragment: FragmentFromSource, typeNameToCollectionName: Record<string, string>): string {
   const collectionName = typeNameToCollectionName[fragment.graphqlType] as CollectionNameString;
   const collection = isValidCollectionName(collectionName) ? getCollection(collectionName) : null;
@@ -63,16 +56,7 @@ function generateFragmentsIndexType(allFragments: FragmentsFromSource): string {
     sb.push(`  ${fragmentName}: ${fragmentName}\n`);
   }
   sb.push('}\n\n');
-  
-  const fragmentNamesByCollection = groupBy(fragmentNames, (f: FragmentName): CollectionNameString => fragmentNameToCollectionName(allFragments[f]));
-  sb.push(`interface FragmentTypesByCollection {\n`);
-  for (const collectionName of orderBy(Object.keys(fragmentNamesByCollection), c=>c)) {
-    sb.push(`  ${collectionName}: `);
-    sb.push(fragmentNamesByCollection[collectionName].map(f=>`"${f}"`).join("|"));
-    sb.push("\n");
-  }
-  sb.push('}\n\n');
-  
+
   return sb.join('');
 }
 

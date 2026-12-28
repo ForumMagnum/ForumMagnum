@@ -202,8 +202,6 @@ function compileFieldEntry(
     if (resolver.sqlResolver) {
       const result = resolver.sqlResolver(context.getSqlResolverArgs());
       context.addProjection(name, result);
-    } else {
-      context.addCodeResolver(resolver.fieldName ?? name, resolver.resolver);
     }
   } else if (context.getSchema()[name]) {
     // Do nothing - native DB field will be selected by default selector
@@ -237,8 +235,6 @@ function compilePickEntry(
       } else {
         context.addProjection(name, result);
       }
-    } else {
-      context.addCodeResolver(resolver.fieldName ?? name, resolver.resolver);
     }
   } else {
     // No resolver but with subfields: treat as field

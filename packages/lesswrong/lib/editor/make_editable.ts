@@ -193,7 +193,7 @@ export function getRevisionsResolver(fieldName: string) {
     context: ResolverContext,
   ) {
     // The GraphQL schema gives `limit` a default, but that default isn't applied
-    // when this resolver is run outside of GraphQL (eg by `fetchFragment`).
+    // when a query passes an explicit null.
     // Never fall back to loading every revision: they can be very large.
     const limit = args.limit ?? DEFAULT_REVISIONS_RESOLVER_LIMIT;
     const { currentUser, Revisions } = context;
