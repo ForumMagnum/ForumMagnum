@@ -61,6 +61,11 @@ import {
   $isSelectionInCollapsibleSection,
   WRAP_SELECTION_IN_COLLAPSIBLE_SECTION_COMMAND,
 } from '@/components/editor/lexicalPlugins/collapsibleSections/CollapsibleSectionsPlugin';
+import {
+  $isSelectionInLLMContentBlock,
+  WRAP_SELECTION_IN_LLM_CONTENT_BLOCK_COMMAND,
+} from '@/components/editor/lexicalPlugins/llmContentOutput/LLMContentBlockPlugin';
+import ForumIcon from '@/components/common/ForumIcon';
 import { SHORTCUTS } from '../ShortcutsPlugin/shortcuts';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -214,6 +219,7 @@ function TextFormatFloatingToolbar({
   setIsLinkEditMode,
   blockType,
   isInCollapsibleSection,
+  isInLLMContentBlock,
   variant,
   showInlineCommentButton,
   isSuggestionMode,
@@ -227,6 +233,7 @@ function TextFormatFloatingToolbar({
   setIsLinkEditMode: Dispatch<boolean>;
   blockType: string;
   isInCollapsibleSection: boolean;
+  isInLLMContentBlock: boolean;
   variant: FloatingToolbarVariant;
   showInlineCommentButton: boolean;
   isSuggestionMode: boolean;
@@ -564,6 +571,20 @@ function TextFormatFloatingToolbar({
     </button>
   );
 
+  const llmContentBlockButton = (
+    <button
+      key="llm-content"
+      type="button"
+      onClick={() => {
+        editor.dispatchCommand(WRAP_SELECTION_IN_LLM_CONTENT_BLOCK_COMMAND, undefined);
+      }}
+      className={classNames(classes.popupItem, classes.spaced, { [classes.active]: isInLLMContentBlock })}
+      title={isInLLMContentBlock ? 'Remove LLM content block' : 'Mark as written by AI (LLM content block)'}
+      aria-label="Mark selection as written by AI">
+      <ForumIcon icon="Robot" className={classes.format} />
+    </button>
+  );
+
   const groups: Array<JSX.Element[]> = [
     ...(showInlineCommentButton ? [[commentButton]] : []),
     [headingSelect],
@@ -571,7 +592,7 @@ function TextFormatFloatingToolbar({
     [linkButton],
     [quoteButton, bulletListButton, numberedListButton],
     ...(variant === 'post' ? [[codeButton]] : []),
-    [mathButton, footnoteButton, collapsibleSectionButton],
+    [mathButton, footnoteButton, collapsibleSectionButton, llmContentBlockButton],
   ];
 
   const visibleGroups = groups.filter((group) => group.length > 0);
@@ -602,6 +623,7 @@ function useFloatingTextFormatToolbar(
   const [isItalic, setIsItalic] = useState(false);
   const [isStrikethrough, setIsStrikethrough] = useState(false);
   const [isInCollapsibleSection, setIsInCollapsibleSection] = useState(false);
+  const [isInLLMContentBlock, setIsInLLMContentBlock] = useState(false);
   const { toolbarState } = useToolbarState();
 
   const updatePopup = useCallback(() => {
@@ -635,6 +657,7 @@ function useFloatingTextFormatToolbar(
       setIsItalic(selection.hasFormat('italic'));
       setIsStrikethrough(selection.hasFormat('strikethrough'));
       setIsInCollapsibleSection($isSelectionInCollapsibleSection());
+      setIsInLLMContentBlock($isSelectionInLLMContentBlock());
 
       // Update links
       const parent = node.getParent();
@@ -697,6 +720,7 @@ function useFloatingTextFormatToolbar(
       isStrikethrough={isStrikethrough}
       blockType={toolbarState.blockType}
       isInCollapsibleSection={isInCollapsibleSection}
+      isInLLMContentBlock={isInLLMContentBlock}
       setIsLinkEditMode={setIsLinkEditMode}
       variant={variant}
       showInlineCommentButton={showInlineCommentButton}

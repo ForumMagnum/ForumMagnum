@@ -235,7 +235,7 @@ export function $isSelectionInCollapsibleSection(): boolean {
  * siblings of the first are returned, so wrapping can't tear a block out of
  * its container.
  */
-function $getSelectedTopLevelBlocks(selection: RangeSelection): LexicalNode[] {
+export function $getSelectedTopLevelBlocks(selection: RangeSelection): LexicalNode[] {
   const blocks = new Set<LexicalNode>();
   for (const node of selection.getNodes()) {
     const topLevel = $findMatchingParent(node, (candidate) => {

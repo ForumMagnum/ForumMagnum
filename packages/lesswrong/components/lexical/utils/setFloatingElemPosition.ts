@@ -7,6 +7,29 @@
  */
 const VERTICAL_GAP = 10;
 const HORIZONTAL_OFFSET = 5;
+const SELECTION_HANDLE_CLEARANCE = 32;
+const NATIVE_SELECTION_MENU_CLEARANCE = 64;
+
+/**
+ * Touch browsers show their own cut/copy/paste menu directly above the
+ * selection and draw it over the page, so the toolbar goes below the selection
+ * instead, past the drag handles. If the on-screen keyboard leaves no room
+ * there, it goes above the native menu, or failing that at the bottom of the
+ * visible area.
+ */
+function getTouchToolbarTop(targetRect: DOMRect, toolbarHeight: number): number {
+  const viewport = window.visualViewport;
+  const visibleTop = viewport?.offsetTop ?? 0;
+  const visibleBottom = visibleTop + (viewport?.height ?? window.innerHeight);
+
+  const below = targetRect.bottom + SELECTION_HANDLE_CLEARANCE;
+  if (below + toolbarHeight <= visibleBottom) return below;
+
+  const above = targetRect.top - NATIVE_SELECTION_MENU_CLEARANCE - toolbarHeight;
+  if (above >= visibleTop) return above;
+
+  return visibleBottom - toolbarHeight;
+}
 
 export function setFloatingElemPosition(
   targetRect: DOMRect | null,
@@ -28,7 +51,10 @@ export function setFloatingElemPosition(
   const anchorElementRect = anchorElem.getBoundingClientRect();
   const editorScrollerRect = scrollerElem.getBoundingClientRect();
 
-  let top = targetRect.top - floatingElemRect.height - verticalGap;
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+  let top = isTouchDevice
+    ? getTouchToolbarTop(targetRect, floatingElemRect.height)
+    : targetRect.top - floatingElemRect.height - verticalGap;
   let left = targetRect.left - horizontalOffset;
 
   // Check if text is end-aligned
@@ -50,7 +76,7 @@ export function setFloatingElemPosition(
     }
   }
 
-  if (top < editorScrollerRect.top) {
+  if (!isTouchDevice && top < editorScrollerRect.top) {
     const below =
       top +
       floatingElemRect.height +

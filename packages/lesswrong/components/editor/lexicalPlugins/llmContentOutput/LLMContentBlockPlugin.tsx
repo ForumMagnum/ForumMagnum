@@ -30,6 +30,10 @@ import {
   $createLLMContentBlockContentNode,
   $isLLMContentBlockContentNode,
 } from './LLMContentBlockContentNode';
+import { $getSelectedTopLevelBlocks } from '../collapsibleSections/CollapsibleSectionsPlugin';
+import { $isCollapsibleSectionTitleNode } from '../collapsibleSections/CollapsibleSectionTitleNode';
+import { $isFootnoteSectionNode } from '../footnotes/FootnoteSectionNode';
+import { $isImageCaptionNode } from '@/components/lexical/nodes/ImageNode';
 import { useMessages } from '@/components/common/withMessages';
 
 /**
@@ -47,6 +51,10 @@ export function isEditorInSuggestionMode(editor: LexicalEditor): boolean {
 
 export const INSERT_LLM_CONTENT_BLOCK_COMMAND: LexicalCommand<void> = createCommand(
   'INSERT_LLM_CONTENT_BLOCK_COMMAND'
+);
+/** Also unwraps, when the selection is already inside a block. */
+export const WRAP_SELECTION_IN_LLM_CONTENT_BLOCK_COMMAND: LexicalCommand<void> = createCommand(
+  'WRAP_SELECTION_IN_LLM_CONTENT_BLOCK_COMMAND'
 );
 
 /**
@@ -130,6 +138,28 @@ function $ensureLLMContentBlockStructure(containerNode: LLMContentBlockNode): vo
   }
 }
 
+export function $isSelectionInLLMContentBlock(): boolean {
+  const selection = $getSelection();
+  return $isRangeSelection(selection)
+    && $findContentNodeAncestor(selection.anchor.getNode()) !== null;
+}
+
+function $canWrapInLLMContentBlock(blocks: LexicalNode[]): boolean {
+  if (blocks.length === 0) return false;
+  const parent = blocks[0].getParent();
+  return !$isCollapsibleSectionTitleNode(parent)
+    && !$isImageCaptionNode(parent)
+    && !blocks.some($isLLMContentBlockNode);
+}
+
+function $wrapBlocksInLLMContentBlock(blocks: LexicalNode[]): void {
+  const containerNode = $createLLMContentBlockNode();
+  const contentNode = $createLLMContentBlockContentNode();
+  containerNode.append($createLLMContentBlockHeaderNode(), contentNode);
+  blocks[0].insertBefore(containerNode);
+  contentNode.append(...blocks);
+}
+
 interface LLMContentBlockPluginProps {
   isSuggestionMode?: boolean;
 }
@@ -174,6 +204,41 @@ export default function LLMContentBlockPlugin({ isSuggestionMode }: LLMContentBl
             paragraph.selectStart();
           });
 
+          return true;
+        },
+        COMMAND_PRIORITY_LOW,
+      ),
+
+      editor.registerCommand(
+        WRAP_SELECTION_IN_LLM_CONTENT_BLOCK_COMMAND,
+        () => {
+          if (isSuggestionMode) {
+            flash({
+              messageString: 'LLM content blocks cannot be added or removed in suggestion mode',
+              type: 'error',
+            });
+            return true;
+          }
+
+          const selection = $getSelection();
+          if (!$isRangeSelection(selection)) return false;
+
+          const existingContent = $findContentNodeAncestor(selection.anchor.getNode());
+          if (existingContent) {
+            existingContent.collapseAtStart();
+            return true;
+          }
+
+          const blocks = $getSelectedTopLevelBlocks(selection)
+            .filter((block) => !$isFootnoteSectionNode(block));
+          if (!$canWrapInLLMContentBlock(blocks)) {
+            flash({
+              messageString: "This selection can't be put in an LLM content block",
+              type: 'error',
+            });
+            return true;
+          }
+          $wrapBlocksInLLMContentBlock(blocks);
           return true;
         },
         COMMAND_PRIORITY_LOW,
