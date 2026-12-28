@@ -10,7 +10,7 @@ import { SearchBarHit, SearchResultsPageLoaded, searchResultsRequest } from './s
 import { SearchPageState, searchPageStateToQuery } from './searchPageUrl';
 import { searchKindOfHit } from './SearchKindBar';
 
-const queryDebounceMs = 150;
+const searchDebounceMs = 150;
 
 export interface SearchFilterPanelState {
   id: string;
@@ -46,23 +46,23 @@ export function useSearch(presentation: 'page' | 'modal', firstResultsPage: Sear
   const resultsRef = useRef<HTMLDivElement>(null);
   const {state, setState} = useSearchPageState(presentation);
   const filterPanel = useFilterPanel();
-  const [debouncedQuery, setDebouncedQuery] = useState(state.query);
+  const [debouncedState, setDebouncedState] = useState(state);
 
-  const debounceQuery = useDebouncedCallback<string>(setDebouncedQuery, {
-    rateLimitMs: queryDebounceMs, callOnLeadingEdge: false, onUnmount: "cancelPending", allowExplicitCallAfterUnmount: false,
+  const debounceState = useDebouncedCallback<SearchPageState>(setDebouncedState, {
+    rateLimitMs: searchDebounceMs, callOnLeadingEdge: false, onUnmount: "cancelPending", allowExplicitCallAfterUnmount: false,
   });
 
   useEffect(() => {
-    debounceQuery(state.query);
-  }, [state.query, debounceQuery]);
+    debounceState(state);
+  }, [state, debounceState]);
 
-  const request = searchResultsRequest({...state, query: debouncedQuery});
+  const request = searchResultsRequest(debouncedState);
   const results = useSearchResults(request, firstResultsPage);
   const searchKey = JSON.stringify(request);
   const analyticsContext = presentation === 'modal' ? "searchBar" : "searchPage";
   const shownHits = results.state.t === 'Idle' ? [] : results.state.hits;
   const navigation = useSearchPageNavigation({
-    inputRef, resultsRef, searchKey, loadMore: results.loadMore, query: debouncedQuery, enterOpensResult: presentation === 'modal',
+    inputRef, resultsRef, searchKey, loadMore: results.loadMore, query: debouncedState.query, enterOpensResult: presentation === 'modal',
     hitKeys: shownHits.filter(hit => searchKindOfHit(hit)).map(hitKey),
   });
 

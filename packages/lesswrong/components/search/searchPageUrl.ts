@@ -19,6 +19,8 @@ export interface SearchPageState {
   filters: SearchFilterState;
 }
 
+const maxMinKarma = 9_999_999;
+
 const listParameterNames = new Set(["kinds", "contentType", "tags", "authors", "types"]);
 
 const searchModalOpenParam = "searchOpen";
@@ -118,6 +120,10 @@ function parseEventFilter(value: string | undefined): SearchEventFilter {
   return value !== undefined && searchEventFilters.has(value) ? value : defaultSearchFilters.events;
 }
 
+export function parseMinKarma(value: string | undefined): number | undefined {
+  return value && /^\d+$/.test(value) ? Math.min(parseInt(value, 10), maxMinKarma) : undefined;
+}
+
 function searchPageStateFromQuery(query: Record<string, string | undefined>): SearchPageState {
   const kinds = splitList(query.kinds ?? query.contentType).filter(collectionIsSearchIndexed);
   return {
@@ -128,6 +134,7 @@ function searchPageStateFromQuery(query: Record<string, string | undefined>): Se
       tagMatch: query.tagMatch === "all" ? "all" : "any",
       events: parseEventFilter(query.events),
       authorIds: readIdList(query, "authors"),
+      minKarma: parseMinKarma(query.minKarma),
       dateRange: parseDateRange(query.past, query.from, query.to),
     },
   };
@@ -142,6 +149,7 @@ export function searchPageStateToQuery(state: SearchPageState): Record<string, s
     tagMatch: filters.tagMatch === "all" ? "all" : undefined,
     events: filters.events === defaultSearchFilters.events ? undefined : filters.events,
     authors: filters.authorIds.join(","),
+    minKarma: filters.minKarma?.toString(),
     ...dateRangeToQuery(filters.dateRange),
   }, (value): value is string => !!value);
 }
