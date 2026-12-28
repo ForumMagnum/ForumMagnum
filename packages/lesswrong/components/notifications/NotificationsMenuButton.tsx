@@ -80,8 +80,7 @@ const hasKarmaChange = (
   ) {
     return false;
   }
-  const lastOpened = currentUser.karmaChangeLastOpened ?? new Date(0);
-  return lastOpened < (endDate ?? new Date(0)) || updateFrequency === "realtime";
+  return new Date(currentUser.karmaChangeLastOpened ?? 0) < new Date(endDate ?? 0);
 }
 
 const NotificationsMenuButton = ({ open, toggle, className }: NotificationsMenuButtonProps) => {

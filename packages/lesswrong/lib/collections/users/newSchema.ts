@@ -4372,6 +4372,16 @@ const schema = {
         if (!newCurrentUser) throw Error(`Cant find user with ID: ${currentUser._id}`);
         const settings = newCurrentUser.karmaChangeNotifierSettings;
         const now = new Date();
+        const nextBatchDate = getKarmaChangeNextBatchDate({
+          settings,
+          now,
+        });
+        const karmaChangesArgs = {
+          user: document,
+          nextBatchDate,
+          af: context.forumType === 'AlignmentForum',
+          context,
+        };
         // If date range isn't specified, infer it from user settings
         if (!startDate || !endDate) {
           // If the user has karmaChanges disabled, don't return anything
@@ -4385,22 +4395,22 @@ const schema = {
             now,
           });
           if (dateRange == null) return null;
-          const { start, end } = dateRange;
-          startDate = start;
-          endDate = end;
+          const karmaChanges = await getKarmaChanges({ ...karmaChangesArgs, startDate: dateRange.start, endDate: dateRange.end });
+
+          // In realtime mode, checking karma changes moves karmaChangeLastOpened
+          // forward, so reopening the menu would show an empty list. If nothing
+          // has happened since then, return the batch that was last viewed. Its
+          // endDate is karmaChangeLastOpened, so it isn't presented as new.
+          const hasNewChanges = karmaChanges.posts.length > 0
+            || karmaChanges.comments.length > 0
+            || karmaChanges.tagRevisions.length > 0;
+          const hasPreviousBatch = lastBatchStart && lastOpened && lastBatchStart < lastOpened && lastOpened <= now;
+          if (settings.updateFrequency === "realtime" && !hasNewChanges && hasPreviousBatch) {
+            return getKarmaChanges({ ...karmaChangesArgs, startDate: lastBatchStart, endDate: lastOpened });
+          }
+          return karmaChanges;
         }
-        const nextBatchDate = getKarmaChangeNextBatchDate({
-          settings,
-          now,
-        });
-        return getKarmaChanges({
-          user: document,
-          startDate,
-          endDate,
-          nextBatchDate,
-          af: context.forumType === 'AlignmentForum',
-          context,
-        });
+        return getKarmaChanges({ ...karmaChangesArgs, startDate, endDate });
       },
     },
   },
