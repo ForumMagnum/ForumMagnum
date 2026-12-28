@@ -15,7 +15,7 @@ import { useRerunLlmCheck } from './useRerunLlmCheck';
 import LLMScoreBadge from './LLMScoreBadge';
 import { extractRejectionReasonSummary } from '@/lib/rejectionReasonSummary';
 import { PANGRAM_AUTOREJECT_THRESHOLD } from '@/lib/collections/automatedContentEvaluations/constants';
-import { isAwaitingReview } from '@/lib/collections/users/reviewGroups';
+import { isAwaitingReview, isPost, type ContentItem } from './helpers';
 
 const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => ({
   root: {
@@ -195,15 +195,10 @@ const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => (
   },
 }));
 
-type ContentItem = SunshinePostsList | SunshineCommentsList;
-
-const isPost = (item: ContentItem): item is SunshinePostsList => {
-  return !('postId' in item);
-};
-
 const ModerationUserContentItem = ({
   item,
   isFocused,
+  isCoauthored,
   isRunningLlmCheck,
   onOpen,
   onReject,
@@ -212,6 +207,7 @@ const ModerationUserContentItem = ({
 }: {
   item: ContentItem;
   isFocused: boolean;
+  isCoauthored: boolean;
   isRunningLlmCheck: boolean;
   onOpen: () => void;
   /** Selects this item and opens the sidebar's reject composer for it. */
@@ -304,6 +300,12 @@ const ModerationUserContentItem = ({
         <div className={classes.text}>{truncatedText}</div>
       </div>
 
+      {isCoauthored && (
+        <div className={classNames(classes.status, "bg-grey-100 text-grey-600")}>
+          Coauthor
+        </div>
+      )}
+
       {appealStatus && (
         <div className={classNames(classes.status, classes.appealStatus)}>
           Appeal {appealStatus}
@@ -358,7 +360,7 @@ const ModerationUserContentItem = ({
         </button>
       )}
 
-      {isAwaitingReview(item, itemIsPost ? 'Posts' : 'Comments') && (
+      {!isCoauthored && isAwaitingReview(item) && (
         <div className={classes.rejectButtonContainer} onClick={(e) => e.stopPropagation()}>
           <RejectContentButton contentWrapper={contentWrapper} onReject={onReject} />
           <KeystrokeDisplay keystroke="R" />

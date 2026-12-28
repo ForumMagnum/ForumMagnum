@@ -315,7 +315,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     currentUser,
   }), [results, inboxViewConversationId, pendingMessageUpdates, pendingRejectionConversations, user, currentUser]);
 
-  const canReject = canRejectContent(focusedContent);
+  const canReject = canRejectContent(focusedContent, user._id);
   const conversationsLoaded = !conversationsLoading || !!data;
   const userMessagesEmpty = conversationsLoaded && displayedConversations.length === 0;
   const userMessagesActive = sidebarTab === 'userMessages'

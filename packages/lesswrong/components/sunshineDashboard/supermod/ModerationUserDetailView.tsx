@@ -11,7 +11,8 @@ import ModerationUndoHistory from './ModerationUndoHistory';
 import ModerationUserInfoColumn from './ModerationUserInfoColumn';
 import { prettyScrollbars } from '@/themes/styleUtils';
 import type { SelectedSidebarTab } from './sidebarTabs';
-import { getModerationContentItems, getNextUnapprovedContentIndex, isMapPin, type ContentItem } from './helpers';
+import { getNextUnapprovedContentIndex, isMapPin, type ContentItem } from './helpers';
+import { useModerationContentItems } from './useModerationContentItems';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
 import ModerationMobileUserActionBar from './ModerationMobileUserActionBar';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
@@ -203,9 +204,6 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
 
 const ModerationUserDetailView = ({ 
   user,
-  posts,
-  comments,
-  contentLoading,
   inboxThreads,
   focusedContentIndex,
   runningLlmCheckId,
@@ -216,9 +214,6 @@ const ModerationUserDetailView = ({
   currentUser,
 }: {
   user: SunshineUsersList;
-  posts: SunshinePostsList[];
-  comments: SunshineCommentsList[];
-  contentLoading: boolean;
   inboxThreads: TeamInboxThread[];
   focusedContentIndex: number;
   runningLlmCheckId: string | null;
@@ -257,10 +252,7 @@ const ModerationUserDetailView = ({
     [dispatch]
   );
 
-  const allContent = useMemo(
-    () => getModerationContentItems(user, posts, comments),
-    [user, posts, comments],
-  );
+  const { posts, comments, loading: contentLoading, contentItems: allContent } = useModerationContentItems(user);
 
   const appealStatusByContentId = useMemo(() => getAppealStatusByContentId(inboxThreads), [inboxThreads]);
 
@@ -282,11 +274,11 @@ const ModerationUserDetailView = ({
   const focusedContent = focusedItem && !isMapPin(focusedItem) ? focusedItem : null;
 
   const handleContentRejectStart = useCallback((content: ContentItem) => {
-    const nextContentIndex = getNextUnapprovedContentIndex(allContent, content._id);
+    const nextContentIndex = getNextUnapprovedContentIndex(allContent, content._id, user._id);
     if (nextContentIndex !== null) {
       dispatch({ type: 'OPEN_CONTENT', contentIndex: nextContentIndex });
     }
-  }, [allContent, dispatch]);
+  }, [allContent, user._id, dispatch]);
 
   return (
     <div className={classes.root} ref={rootRef}>
@@ -336,6 +328,7 @@ const ModerationUserDetailView = ({
         {userPanelOpen && <ModerationPanelDivider panelWidth={userColumnWidth} resizes="previous" />}
         <div className={classes.contentListColumn}>
           <ModerationContentList
+            userId={user._id}
             items={allContent}
             title="Content"
             focusedItemId={allContent[focusedContentIndex]?._id ?? null}

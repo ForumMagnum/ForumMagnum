@@ -2,7 +2,7 @@ import { PostAnalyticsResult } from "../../components/hooks/usePostAnalytics";
 import { isEAForum } from "../../lib/instanceSettings";
 import { getAnalyticsConnection } from "../analytics/postgresConnection";
 import  camelCase  from "lodash/camelCase";
-import { canUserEditPostMetadata } from "../../lib/collections/posts/helpers";
+import { authoredOrCoauthoredBy, canUserEditPostMetadata } from "../../lib/collections/posts/helpers";
 import { AnalyticsSeriesValue, MultiPostAnalyticsResult, PostAnalytics2Result } from "../../components/hooks/useAnalytics";
 import Posts from "../../server/collections/posts/collection";
 import { userIsAdminOrMod } from "../../lib/vulcan-users/permissions";
@@ -240,7 +240,7 @@ export const analyticsGraphQLQueries = {
     const directlySortable = DIRECTLY_SORTABLE_FIELDS.includes(sortBy);
 
     const postSelector = {
-      ...(userId && {$or: [{ userId: userId }, { coauthorUserIds: userId }]}),
+      ...(userId && {$or: authoredOrCoauthoredBy(userId)}),
       ...(postIdsInput && { _id: { $in: postIdsInput } }),
       rejected: { $ne: true },
       draft: false,
@@ -337,7 +337,7 @@ export const analyticsGraphQLQueries = {
     const adjustedEndDate = moment(new Date(endDate)).utc().add(1, "days").startOf("day");
 
     const postSelector = {
-      ...(userId && {$or: [{ userId: userId }, { coauthorUserIds: userId }]}),
+      ...(userId && {$or: authoredOrCoauthoredBy(userId)}),
       ...(postIds && { _id: { $in: postIds } }),
       rejected: { $ne: true },
       draft: false,

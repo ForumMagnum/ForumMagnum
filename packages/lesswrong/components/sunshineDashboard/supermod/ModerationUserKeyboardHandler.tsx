@@ -6,7 +6,8 @@ import type { InboxAction, UndoHistoryItem } from './inboxReducer';
 import { useUserContentPermissions } from './useUserContentPermissions';
 import { useRejectContent } from '@/components/hooks/useRejectContent';
 import { useModerationUserActions } from './useModerationUserActions';
-import { areAllContentPermissionsDisabled, canRejectContent, getModerationContentItems, isMapPin, isPost, type ContentItem } from './helpers';
+import { areAllContentPermissionsDisabled, isMapPin, isOwnContent, isPost, type ContentItem } from './helpers';
+import { useModerationContentItems } from './useModerationContentItems';
 import { useMessages } from '@/components/common/withMessages';
 import { useRerunLlmCheck } from './useRerunLlmCheck';
 
@@ -65,8 +66,6 @@ const ModerationUserKeyboardHandler = ({
     handlePurge,
     handleFlag,
     updateUserWithNote,
-    posts,
-    comments,
   } = useModerationUserActions({ selectedUser, currentUser, addToUndoQueue, dispatch });
 
   const {
@@ -77,10 +76,7 @@ const ModerationUserKeyboardHandler = ({
     toggleAllPermissions,
   } = useUserContentPermissions(selectedUser, dispatch);
   
-  const allContent = useMemo(
-    () => selectedUser ? getModerationContentItems(selectedUser, posts, comments) : [],
-    [selectedUser, posts, comments],
-  );
+  const { contentItems: allContent } = useModerationContentItems(selectedUser);
 
   const selectedContent = useMemo<ContentItem | undefined>(() => {
     const selectedItem = allContent[selectedContentIndex];
@@ -215,13 +211,7 @@ const ModerationUserKeyboardHandler = ({
   const rejectOrUnrejectCommand: CommandPaletteItem = useMemo(() => ({
     label: selectedContent?.rejected ? 'Unreject' : 'Reject',
     keystroke: 'R',
-    isDisabled: () => (
-      !isDetailView
-      || !selectedUser
-      || (selectedContent?.rejected
-          ? !selectedContent.rejected
-          : !canRejectContent(selectedContent))
-    ),
+    isDisabled: () => !isDetailView || !selectedUser || !selectedContent || !isOwnContent(selectedContent, selectedUser._id),
     execute: selectedContent?.rejected
       ? handleUnrejectCurrentContent
       : onFocusRejectTab,
