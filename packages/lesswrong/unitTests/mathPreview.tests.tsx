@@ -10,7 +10,7 @@ import { LexicalErrorBoundary } from '@lexical/react/LexicalErrorBoundary';
 import { $createParagraphNode, $createTextNode, $getRoot, $getSelection, $isRangeSelection, $isTextNode, UNDO_COMMAND, type LexicalEditor } from 'lexical';
 import { MathPlugin, OPEN_MATH_EDITOR_COMMAND } from '@/components/editor/lexicalPlugins/math/MathPlugin';
 import { MathNode, $createMathNode } from '@/components/editor/lexicalPlugins/math/MathNode';
-import { MathComponent } from '@/components/editor/lexicalPlugins/math/MathComponent';
+import MathComponent from '@/components/editor/lexicalPlugins/math/MathComponent';
 import * as mathJax from '@/components/editor/lexicalPlugins/math/loadMathJax';
 
 jest.mock('@/components/hooks/useStyles', () => ({

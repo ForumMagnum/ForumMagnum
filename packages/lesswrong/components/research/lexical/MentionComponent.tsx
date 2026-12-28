@@ -73,7 +73,7 @@ interface MentionComponentProps {
   title: string;
 }
 
-export function MentionComponent({ nodeKey, kind, id, title }: MentionComponentProps) {
+export default function MentionComponent({ nodeKey, kind, id, title }: MentionComponentProps) {
   const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const [isSelected, setSelected, clearSelection] = useLexicalNodeSelection(nodeKey);

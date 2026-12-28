@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { TupleSet, UnionOf } from "../utils/typeGuardUtils";
+import type { SearchFilterParams } from "./searchRequestSchemas";
 
 export const searchEventFilters = new TupleSet(["include", "exclude", "only"] as const);
 export type SearchEventFilter = UnionOf<typeof searchEventFilters>;
@@ -42,20 +42,6 @@ export const defaultSearchFilters: SearchFilterState = {
   authorIds: [],
   dateRange: allTime,
 };
-
-const documentIdSchema = z.string().max(64);
-
-export const searchFilterParamsSchema = z.object({
-  tagIds: z.optional(z.array(documentIdSchema).max(maxSearchFilterIds)),
-  tagMatch: z.optional(z.enum(["any", "all"])),
-  authorIds: z.optional(z.array(documentIdSchema).max(maxSearchFilterIds)),
-  events: z.optional(z.enum(["exclude", "only"])),
-  publishedAfter: z.optional(z.number().int()),
-  publishedBefore: z.optional(z.number().int()),
-  af: z.optional(z.literal(true)),
-});
-
-export type SearchFilterParams = z.infer<typeof searchFilterParamsSchema>;
 
 function publishedBounds(dateRange: SearchDateRange, now: number): Pick<SearchFilterParams, "publishedAfter" | "publishedBefore"> {
   switch (dateRange.t) {

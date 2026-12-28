@@ -1,4 +1,4 @@
-import type { QueryRequest } from "@/lib/search/NativeSearchClient";
+import type { QueryRequest } from "@/lib/search/searchRequestSchemas";
 import ElasticService from "@/server/search/elastic/ElasticService";
 import uniq from "lodash/uniq";
 

@@ -159,6 +159,8 @@ export const commentIsTopLevelQuickTake = (comment: Pick<DbComment, 'shortform' 
 export const userCanEditCommentRelevantTags = (user: PermissionableUser|DbUser|null, comment: HasUserIdType) =>
   userOwns(user, comment) || userIsAdminOrMod(user);
 
+export const userCanSeeDeletedCommentContents = (user: PermissionableUser|null) => userIsAdminOrMod(user);
+
 export const commentIncludedInCounts = (comment: Pick<DbComment, '_id' | 'deleted' | 'rejected' | 'debateResponse' | 'authorIsUnreviewed' | 'draft'>) => (
   !comment.deleted &&
   !comment.rejected &&

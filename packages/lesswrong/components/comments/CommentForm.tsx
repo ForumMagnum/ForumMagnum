@@ -8,7 +8,6 @@ import { getUpdatedFieldValues } from "@/components/tanstack-form-components/hel
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
 import { getCommentEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
-import { FormComponentDatePicker } from "../form-components/FormComponentDateTime";
 import { LegacyFormGroupLayout } from "@/components/tanstack-form-components/LegacyFormGroupLayout";
 import { EditCommentTitle } from "@/components/editor/EditCommentTitle";
 import { commentAllowTitle } from "@/lib/collections/comments/helpers";
@@ -35,6 +34,9 @@ import AutoEmailSubscribeCheckbox from "./AutoEmailSubscribeCheckbox";
 import { CommentsListMultiQuery, postCommentsThreadQuery } from "../posts/queries";
 import { CommentPoolRepliesQuery, CommentsListWithParentMetadataMultiQuery, DraftCommentsQuery } from "./queries";
 import type { EditorTypeString } from "../editor/Editor";
+import dynamic from "next/dynamic";
+
+const FormComponentDatePicker = dynamic(() => import("../form-components/FormComponentDateTime").then(mod => mod.FormComponentDatePicker), { ssr: false });
 
 // This includes the feed's excerpt because otherwise, editing a comment in the
 // feed would leave it without one, and the whole feed would be refetched

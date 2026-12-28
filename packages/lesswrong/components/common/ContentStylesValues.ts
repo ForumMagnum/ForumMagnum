@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import { researchAccentTint } from '../research/researchStyleUtils';
 import { breakpoints } from '@/lib/breakpoints';
 import { getClassName } from '@/lib/jssStyles';
-import type { LexicalContentEditableStyles } from '@/components/lexical/ui/ContentEditable';
+import type { LexicalContentEditableStyles } from '@/components/lexical/ui/contentEditableStyles';
 
 const lexicalCommentRootClass = getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "rootComment");
 const lexicalCommentPlaceholderClass = getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "placeholderComment");

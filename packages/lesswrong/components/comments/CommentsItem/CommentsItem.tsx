@@ -44,7 +44,7 @@ const commentBodyRootClass = getClassName<CommentBodyStyles>("CommentBody", "roo
 const animatedCollapseClass = getClassName<AnimatedCollapseStyles>("AnimatedCollapse", "root");
 const commentMetaClass = getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "root");
 
-const RejectedReasonDisplay = dynamic(() => import("../../sunshineDashboard/RejectedReasonDisplay"));
+const RejectedReasonDisplay = dynamic(() => import("../../sunshineDashboard/RejectedReasonDisplay"), { loading: () => null });
 
 const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
   root: {
@@ -67,6 +67,9 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
       // already supplies 8px, so retain only any excess from the body's .5em margin.
       marginTop: 'max(0px, calc(0.5em - 8px))',
     },
+  },
+  deletedBody: {
+    paddingBottom: 8,
   },
   sideComment: {
     "& blockquote": {
@@ -334,7 +337,7 @@ export const CommentsItem = ({
         comment.tagCommentType === "SUBFORUM" && !comment.topLevelCommentId && classes.subforumTop,
       )}>
         <CommentTitleRow comment={comment} treeOptions={treeOptions} isChild={isChild} showPinnedOnProfile={showPinnedOnProfile} />
-        <div className={classNames(classes.body)}>
+        <div className={classNames(classes.body, comment.deleted && classes.deletedBody)}>
           {showCommentTitle && <div className={classes.title}>
             <CommentDiscussionIcon comment={comment} />
             {comment.title}

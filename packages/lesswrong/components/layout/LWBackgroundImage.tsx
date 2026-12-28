@@ -13,9 +13,11 @@ import { getReviewPhase, reviewResultsPostPath } from '@/lib/reviewUtils';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
-import PetrovDayStory from '../seasonal/petrovDay/petrov-day-story/PetrovDayStory';
 import { useIsPetrovDayRitualActive } from '../seasonal/petrovDay/petrov-day-story/useIsPetrovDayRitualActive';
 import { breakpoints } from '@/lib/breakpoints';
+import dynamic from 'next/dynamic';
+
+const PetrovDayStory = dynamic(() => import('../seasonal/petrovDay/petrov-day-story/PetrovDayStory'), { loading: () => null });
 
 function useIsInkhaven2026Active(): boolean {
   const now = useCurrentTime();

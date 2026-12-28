@@ -1,5 +1,6 @@
 import { Sandbox } from "@vercel/sandbox";
-import { randomId, randomSecret } from "@/lib/random";
+import { randomId } from "@/lib/random";
+import { randomSecret } from "@/server/utils/randomSecret";
 import ResearchSandboxSessions from "@/server/collections/researchSandboxSessions/collection";
 import { sandboxNameForConversation } from "@/server/research/sandbox/sandboxManager";
 

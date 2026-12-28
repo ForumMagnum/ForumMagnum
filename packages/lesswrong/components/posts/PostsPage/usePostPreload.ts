@@ -1,6 +1,5 @@
 import { useApolloClient } from '@apollo/client/react';
-import { PostsListWithVotes } from '@/lib/collections/posts/fragments';
-import { SequencesPageFragment } from '@/lib/collections/sequences/fragments';
+import { getFragmentDocument } from '@/lib/generated/gql-codegen';
 
 /**
  * Check the cache for a copy of the post with the PostsListWithVotes fragment, so that when you click through
@@ -9,14 +8,14 @@ import { SequencesPageFragment } from '@/lib/collections/sequences/fragments';
  */
 export function usePostPreload(documentId: string, sequenceId: string|null) {
   const apolloClient = useApolloClient();
-  const postPreload = apolloClient.cache.readFragment<PostsListWithVotes>({
-    fragment: PostsListWithVotes,
+  const postPreload = apolloClient.cache.readFragment({
+    fragment: getFragmentDocument("PostsListWithVotes"),
     fragmentName: "PostsListWithVotes",
     id: 'Post:'+documentId,
   });
 
-  const sequencePreload = apolloClient.cache.readFragment<SequencesPageFragment>({
-    fragment: SequencesPageFragment,
+  const sequencePreload = apolloClient.cache.readFragment({
+    fragment: getFragmentDocument("SequencesPageFragment"),
     fragmentName: "SequencesPageFragment",
     id: 'Sequence:'+sequenceId,
   });

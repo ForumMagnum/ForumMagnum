@@ -1,11 +1,11 @@
-import { z } from "zod";
+import { TupleSet, UnionOf } from "../utils/typeGuardUtils";
 
-export const votingSystemNames = z.enum([
+export const votingSystemNames = new TupleSet([
   'default',
   'twoAxis',
   'namesAttachedReactions',
   'reactionsAndLikes',
   'reactsBallot',
-]);
+] as const);
 
-export type VotingSystemName = z.infer<typeof votingSystemNames>;
+export type VotingSystemName = UnionOf<typeof votingSystemNames>;

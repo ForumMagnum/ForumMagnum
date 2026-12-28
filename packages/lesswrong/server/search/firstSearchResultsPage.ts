@@ -1,6 +1,6 @@
 import { searchPageStateFromSearch } from "@/components/search/searchPageUrl";
 import { SearchResultsPageLoaded, searchResultsQuery, searchResultsRequest } from "@/components/search/searchResultsRequest";
-import { unifiedQuerySchema } from "@/lib/search/NativeSearchClient";
+import { unifiedQuerySchema } from "@/lib/search/searchRequestSchemas";
 import { isSearchEnabled } from "@/lib/search/searchUtil";
 import { captureException } from "@/lib/sentryWrapper";
 import { getSearchService } from "./searchRequest";

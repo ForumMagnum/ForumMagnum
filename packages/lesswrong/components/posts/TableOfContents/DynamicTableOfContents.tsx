@@ -9,7 +9,7 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { breakpoints } from '@/lib/breakpoints';
 import { getClassName } from '@/lib/jssStyles';
-import type { LexicalContentEditableStyles } from '@/components/lexical/ui/ContentEditable';
+import type { LexicalContentEditableStyles } from '@/components/lexical/ui/contentEditableStyles';
 import type { ToCColumnStyles } from '@/components/posts/TableOfContents/ToCColumn';
 
 const tocGapClass = getClassName<ToCColumnStyles>("ToCColumn", "gap1");

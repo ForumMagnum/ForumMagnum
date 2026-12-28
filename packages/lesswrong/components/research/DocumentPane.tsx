@@ -28,7 +28,7 @@ import {
   type ResearchCommentsMarginHost,
 } from './lexical/researchCommentsMarginContext';
 import { getClassName } from '@/lib/jssStyles';
-import type { LexicalContentEditableStyles } from '@/components/lexical/ui/ContentEditable';
+import type { LexicalContentEditableStyles } from '@/components/lexical/ui/contentEditableStyles';
 
 const lexicalCommentRootClass = getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "rootComment");
 

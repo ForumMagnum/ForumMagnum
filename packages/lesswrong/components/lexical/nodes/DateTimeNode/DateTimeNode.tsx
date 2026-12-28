@@ -22,9 +22,10 @@ import {
   StateConfigValue,
   StateValueOrUpdater,
 } from 'lexical';
+import { lazyDecorator } from '../lazyDecorator';
 
 
-const DateTimeComponent = React.lazy(() => import('./DateTimeComponent'));
+const DateTimeComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./DateTimeComponent'));
 
 const getDateTimeText = (dateTime: Date) => {
   if (dateTime === undefined) {

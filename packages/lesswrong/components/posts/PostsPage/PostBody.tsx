@@ -1,5 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback, useContext, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { nofollowKarmaThreshold } from '@/lib/instanceSettings';
 import mapValues from 'lodash/mapValues';
@@ -13,8 +14,8 @@ import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
 import { useTracking } from '@/lib/analyticsEvents';
 import { SideCommentIcon } from "../../comments/SideCommentIcon";
 import InlineReactSelectionWrapper from "../../votes/lwReactions/InlineReactSelectionWrapper";
-import GlossarySidebar from "../../jargon/GlossarySidebar";
 
+const GlossarySidebar = dynamic(() => import("../../jargon/GlossarySidebar"), { loading: () => null });
 
 function useDisplayGlossary(post: PostsWithNavigation | PostsWithNavigationAndRevision| PostsListWithVotes) {
   const { captureEvent } = useTracking();
@@ -78,7 +79,7 @@ const PostBody = ({post, html, voteProps}: {
     ? jargonTermsToTextReplacements(termsToHighlight)
     : [];
   const replacedSubstrings = [...highlights, ...glossaryItems];
-  const glossarySidebar = 'glossary' in post && <GlossarySidebar post={post} showAllTerms={showAllTerms} setShowAllTerms={setShowAllTerms} unapprovedTermsCount={unapprovedTermsCount} approvedTermsCount={approvedTermsCount} />
+  const glossarySidebar = 'glossary' in post && approvedTermsCount > 0 && <GlossarySidebar post={post} showAllTerms={showAllTerms} setShowAllTerms={setShowAllTerms} unapprovedTermsCount={unapprovedTermsCount} approvedTermsCount={approvedTermsCount} />
     
   let sideCommentsMap: Record<string, React.ReactNode> | undefined;
   if (sideCommentMode !== "hidden" && "pageContent" in post && post.pageContent && "commentsByBlock" in post.pageContent) {

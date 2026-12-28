@@ -5,20 +5,9 @@ import LWTooltip from "../common/LWTooltip";
 import LoadMore from "../common/LoadMore";
 import Loading from "../vulcan-core/Loading";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
-import { gql } from "@/lib/generated/gql-codegen";
+import { PostPingbacksQuery } from "./queries";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-
-const PostsListMultiQuery = gql(`
-  query multiPostPingbacksListQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
-    posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
-      results {
-        ...PostsList
-      }
-      totalCount
-    }
-  }
-`);
 
 const styles = defineStyles("PingbacksList", (theme: ThemeType) => ({
   root: {
@@ -48,7 +37,7 @@ const PingbacksList = ({postId, limit=5}: {
   limit?: number
 }) => {
   const classes = useStyles(styles);
-  const { data, loading, loadMoreProps } = useQueryWithLoadMore(PostsListMultiQuery, {
+  const { data, loading, loadMoreProps } = useQueryWithLoadMore(PostPingbacksQuery, {
     variables: {
       selector: { pingbackPosts: { postId: postId } },
       limit,

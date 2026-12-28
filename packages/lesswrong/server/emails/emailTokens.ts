@@ -2,7 +2,7 @@ import type { ForumTypeString } from '@/lib/instanceSettings';
 import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
 import { getSiteUrl } from '../../lib/vulcan-lib/utils';
 import { EmailTokens } from '../../server/collections/emailTokens/collection';
-import { randomSecret } from '../../lib/random';
+import { randomSecret } from '../utils/randomSecret';
 import Users from '../../server/collections/users/collection';
 import { siteNameWithArticleSetting } from '../../lib/instanceSettings';
 import gql from 'graphql-tag';

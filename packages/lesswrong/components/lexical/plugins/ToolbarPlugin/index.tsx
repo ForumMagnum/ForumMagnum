@@ -97,7 +97,7 @@ import {
 } from 'lexical';
 import {Dispatch, useCallback, useEffect, useState} from 'react';
 
-import {useSettings} from '../../context/SettingsContext';
+import {DEFAULT_SETTINGS} from '../../appSettings';
 import {
   blockTypeToBlockName,
   useToolbarState,
@@ -744,9 +744,7 @@ export default function ToolbarPlugin({
   const { openDialog } = useDialog();
   const [isEditable, setIsEditable] = useState(() => editor.isEditable());
   const {toolbarState} = useToolbarState();
-  const {
-    settings: {isCodeHighlighted, isCodeShiki},
-  } = useSettings();
+  const {isCodeHighlighted, isCodeShiki} = DEFAULT_SETTINGS;
 
   const dispatchToolbarCommand = <T extends LexicalCommand<unknown>>(
     command: T,

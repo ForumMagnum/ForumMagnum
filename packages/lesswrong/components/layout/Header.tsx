@@ -24,7 +24,6 @@ import HeaderSubtitle, { type HeaderSubtitleStyles } from "@/components/common/H
 import { Typography } from "@/components/common/Typography";
 import ForumIcon from "@/components/common/ForumIcon";
 import { isHomeRoute } from '@/lib/routeChecks';
-import NotificationsMenu from "../notifications/NotificationsMenu";
 import { IsLlmChatSidebarOpenContext } from './Layout';
 import { LLM_CHAT_SIDEBAR_WIDTH } from '../languageModels/llmChatSidebarWidth';
 import { useIsOnGrayBackground } from '../hooks/useIsOnGrayBackground';
@@ -42,6 +41,9 @@ import { getClassName } from '@/lib/jssStyles';
 import type { ColoredNumberStyles } from '@/components/users/karmaChanges/ColoredNumber';
 import type { EAButtonStyles } from '@/components/ea-forum/EAButton';
 import type { NotificationsMenuButtonStyles } from '@/components/notifications/notificationsMenuButtonStyles';
+import dynamic from 'next/dynamic';
+
+const NotificationsMenu = dynamic(() => import("../notifications/NotificationsMenu"), { ssr: false });
 
 const headerTitleLinkClass: string = getClassName<typeof styles>("Header", "titleLink");
 

@@ -51,7 +51,7 @@ import { breakpoints } from "@/lib/breakpoints";
 import { getClassName } from '@/lib/jssStyles';
 import type { ClearInputStyles } from '@/components/form-components/ClearInput';
 import type { ImageUpload2Styles } from '@/components/form-components/ImageUpload2';
-import type { LexicalContentEditableStyles } from '@/components/lexical/ui/ContentEditable';
+import type { LexicalContentEditableStyles } from '@/components/lexical/ui/contentEditableStyles';
 import type { styles as muiCheckboxStyles } from '@/lib/vendor/@material-ui/core/src/Checkbox/Checkbox';
 import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
 import type { styles as muiInputBaseStyles } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';

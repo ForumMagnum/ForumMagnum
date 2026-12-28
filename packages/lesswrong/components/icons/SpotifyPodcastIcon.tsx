@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const spotifyPodcastIcon = <svg xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" width="165px" height="40px" viewBox="0 0 165 40" version="1.1">
+const SpotifyPodcastIcon = () => <svg xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" width="165px" height="40px" viewBox="0 0 165 40" version="1.1">
   <g id="spotify-podcast-badge-wht-blk-165x40" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
     <g id="Rectangle-Solid" fill="#FFFFFF" stroke="#9AA0A6" strokeWidth="0.56">
       <rect id="Rectangle" x="0.28" y="0.28" width="164px" height="39px" rx="8.96"/>
@@ -12,3 +12,5 @@ export const spotifyPodcastIcon = <svg xmlns="http://www.w3.org/2000/svg" xmlnsX
     </g>
 </g>
 </svg>
+
+export default SpotifyPodcastIcon;

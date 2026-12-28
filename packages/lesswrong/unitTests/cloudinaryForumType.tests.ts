@@ -41,6 +41,7 @@ describe('Cloudinary forum configuration', () => {
     const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
       new Response(JSON.stringify(result), { status: 200 })
     );
+    Object.assign(globalThis, { Image: jest.fn() });
     const file = new Blob(['image contents'], { type: 'image/png' });
     const controller = new AbortController();
 

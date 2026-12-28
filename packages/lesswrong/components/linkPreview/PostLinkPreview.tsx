@@ -50,7 +50,7 @@ const PostsListQuery = gql(`
   query PostLinkPreviewPost($documentId: String, $allowNull: Boolean) {
     post(input: { selector: { documentId: $documentId }, allowNull: $allowNull }) {
       result {
-        ...PostsList
+        ...PostsListForLinkPreview
       }
     }
   }

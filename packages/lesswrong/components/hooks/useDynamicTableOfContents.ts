@@ -1,6 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import { useMemo } from "react";
-import { ToCData, extractTableOfContents, getTocAnswers, getTocComments } from "../../lib/tableOfContents";
+import { ToCData, extractTableOfContents, getTocComments } from "../../lib/tableOfContents";
 import { PostWithCommentCounts, getResponseCounts } from "../../lib/collections/posts/helpers";
 import { parseDocumentFromString } from "../../lib/domParser";
 
@@ -33,9 +33,6 @@ export const useDynamicTableOfContents = ({
         sections,
       };
     }
-
-    const answerSections = getTocAnswers({ post, answers });
-    sections.push(...answerSections);
 
     const { commentCount } = getResponseCounts({ post, answers, forumType });
     const commentsSection = getTocComments({ post, commentCount, forumType });

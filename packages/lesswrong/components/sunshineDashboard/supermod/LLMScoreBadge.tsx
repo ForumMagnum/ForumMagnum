@@ -4,9 +4,16 @@ import HoverOver from '@/components/common/HoverOver';
 import { useDialog } from '@/components/common/withDialog';
 import LLMScoreDialog from '../LLMScoreDialog';
 import classNames from 'classnames';
+import { getPangramConfidenceBreakdown } from '@/lib/collections/automatedContentEvaluations/pangramConfidence';
 
 const styles = defineStyles('LLMScoreBadge', (theme: ThemeType) => ({
   prefix: {},
+  confidence: {
+    marginLeft: 4,
+    paddingLeft: 4,
+    borderLeft: theme.palette.border.normal,
+    color: theme.palette.grey[600],
+  },
   badge: {
     fontSize: 11,
     padding: '2px 6px',
@@ -49,10 +56,10 @@ const LLMScoreBadge = ({
   const { openDialog } = useDialog();
 
   const apiVersion = automatedContentEvaluations?.pangramApiVersion;
-  const hasFractionScores = automatedContentEvaluations?.pangramApiVersion === 'v3'
-    || automatedContentEvaluations?.pangramApiVersion === 'pangram-4';
+  const hasFractionScores = typeof automatedContentEvaluations?.pangramFractionAi === 'number';
   const score = automatedContentEvaluations?.pangramScore;
   const maxScore = automatedContentEvaluations?.pangramMaxScore;
+  const confidenceBreakdown = getPangramConfidenceBreakdown(automatedContentEvaluations?.pangramWindowScores);
   const hasScore = typeof score === 'number';
 
   const handleClick = useCallback((e: React.MouseEvent) => {
@@ -85,6 +92,11 @@ const LLMScoreBadge = ({
               Model: {apiVersion}, AI-involved: {score.toFixed(2)}, AI-written: {automatedContentEvaluations.pangramFractionAi?.toFixed(2) ?? 'N/A'},
               {' '}AI-assisted: {automatedContentEvaluations.pangramFractionAiAssisted?.toFixed(2) ?? 'N/A'},
               {' '}Max window: {maxScore?.toFixed(2) ?? 'N/A'}
+              {confidenceBreakdown && <div>
+                AI-involved by confidence: High {confidenceBreakdown.high.toFixed(2)},
+                {' '}Medium {confidenceBreakdown.medium.toFixed(2)},
+                {' '}Low {confidenceBreakdown.low.toFixed(2)}
+              </div>}
             </div>
           )
           : <div>Average: {score.toFixed(2)}, Max: {maxScore?.toFixed(2) ?? 'N/A'}</div>
@@ -93,6 +105,9 @@ const LLMScoreBadge = ({
       <span className={classNames(classes.badge, className)} onClick={handleClick}>
         <span className={classes.prefix}>LLM: {leadingZero ? '0' : ''}</span>
         {leadingZero ? formattedScore.slice(1) : formattedScore}
+        {hasScore && score > 0 && confidenceBreakdown && <span className={classes.confidence}>
+          {confidenceBreakdown.high.toFixed(2)} high
+        </span>}
       </span>
     </HoverOver>
   );
