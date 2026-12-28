@@ -12,11 +12,11 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 
 // Only used as a fallback when post is not preloaded
-const PostsListWithVotesQuery = gql(`
-  query UltraFeedThreadItem($documentId: String) {
+const UltraFeedThreadPostQuery = gql(`
+  query UltraFeedThreadPost($documentId: String) {
     post(selector: { _id: $documentId }) {
       result {
-        ...PostsListWithVotes
+        ...UltraFeedPost
       }
     }
   }
@@ -159,7 +159,7 @@ const UltraFeedThreadItem = ({thread, index, settings = DEFAULT_SETTINGS, startR
   const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(startReplyingTo ?? null);
   
   const shouldLoadPost = !preloadedPost && postExpanded && comments[0].postId;
-  const { loading, data } = useQuery(PostsListWithVotesQuery, {
+  const { loading, data } = useQuery(UltraFeedThreadPostQuery, {
     variables: { documentId: comments[0].postId ?? undefined },
     skip: !shouldLoadPost,
   });
@@ -318,7 +318,7 @@ const UltraFeedThreadItem = ({thread, index, settings = DEFAULT_SETTINGS, startR
     }));
   };
 
-  const handleNewReplyEdit = useCallback((editedComment: CommentsList) => {
+  const handleNewReplyEdit = useCallback((editedComment: CommentsListWithFeedExcerpt) => {
     const parentId = Object.entries(newReplies).find(
       ([_, reply]) => reply._id === editedComment._id
     )?.[0];

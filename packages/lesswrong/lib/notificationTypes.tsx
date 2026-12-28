@@ -27,7 +27,7 @@ type NotificationDisplayUser = Pick<
   "profileImageId" |
   "karma" |
   "deleted" |
-  "htmlBio" |
+  "htmlBioExcerpt" |
   "postCount" |
   "commentCount"
 >;

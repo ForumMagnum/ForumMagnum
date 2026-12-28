@@ -4,7 +4,8 @@ import { ReviewYear } from '../../lib/reviewUtils';
 import { TupleSet, UnionOf } from '../../lib/utils/typeGuardUtils';
 import sortBy from 'lodash/sortBy';
 import { Typography } from "../common/Typography";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
+import { truncatedInitialStates } from "../comments/CommentPool/standardInitialStates";
 import SectionTitle from "../common/SectionTitle";
 import ReviewsLeaderboard from "./ReviewsLeaderboard";
 import Loading from "../vulcan-core/Loading";
@@ -78,16 +79,15 @@ export const ReviewsList = ({title, defaultSort, reviewYear}: {
       {(loading) && <Loading />}
       {sortedReviews.map(comment =>
         <div key={comment._id} id={comment._id}>
-          <CommentsNode
+          <CommentPool
             treeOptions={{
               condensed: false,
               post: comment.post ?? undefined,
               tag: comment.tag ?? undefined,
               showPostTitle: true,
-              forceNotSingleLine: true
             }}
-            comment={comment}
-            startThreadTruncated={true}
+            comments={[comment]}
+            getInitialStates={truncatedInitialStates}
           />
         </div>
       )}

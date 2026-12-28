@@ -21,7 +21,7 @@ const styles = defineStyles("PinToProfileDropdownItem", (theme: ThemeType) => ({
 }));
 
 const PinToProfileDropdownItem = ({comment, post}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsMinimumInfo,
 }) => {
   const classes = useStyles(styles);

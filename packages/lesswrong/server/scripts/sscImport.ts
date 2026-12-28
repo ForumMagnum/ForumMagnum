@@ -1,4 +1,4 @@
-import feedparser from 'feedparser-promised';
+import { fetchRssFeedItems } from '../rss-integration/fetchRssFeedItems';
 import Users from '../../server/collections/users/collection';
 import { Posts } from '../../server/collections/posts/collection';
 import RSSFeeds from '../../server/collections/rssfeeds/collection';
@@ -21,7 +21,7 @@ async function rssImport(userId: string, rssURL: string, pages = 100, overwrite 
     //eslint-disable-next-line no-console
     console.log(rssFeed);
     for (let i of Array.from({ length: pages - 1 }, (_, idx) => idx + 1)) {
-      const newPosts = await feedparser.parse(rssURL+i)
+      const newPosts = await fetchRssFeedItems(rssURL+i)
       //eslint-disable-next-line no-console
       console.log("Importing RSS posts page " + i);
       rssPageImports.push(i);

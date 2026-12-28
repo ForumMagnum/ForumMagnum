@@ -5,6 +5,7 @@ import { type ChildNode as DomHandlerChildNode, Element as DomHandlerElement, Te
 import pick from 'lodash/pick';
 import { MaybeScrollableBlock } from './HorizScrollBlock';
 import HoverPreviewLink from '../linkPreview/HoverPreviewLink';
+import { getCompressedImageUrl } from '../common/cloudinaryHelpers';
 import uniq from 'lodash/uniq';
 import { ConditionalVisibilitySettings } from '../editor/conditionalVisibilityBlock/conditionalVisibility';
 import ConditionalVisibilityBlockDisplay from '../editor/conditionalVisibilityBlock/ConditionalVisibilityBlockDisplay';
@@ -23,20 +24,22 @@ import { getColorReplacementsCache } from '@/themes/userThemes/darkMode';
 import { colorToString, invertColorPreservingHue, parseColor } from '@/themes/colorUtil';
 import { useAbstractThemeOptions } from '../themes/useTheme';
 import { useStyles } from '../hooks/useStyles';
-import { getHighlights, highlightCodeElement, updateHighlightContext, removeHighlightContext, codeHighlightStyles } from '@/lib/codeHighlighting';
 import dynamic from 'next/dynamic';
+import ContentCodeBlockWithMenu from './ContentCodeBlockWithMenu';
 import SpoilerBlock, { containsSpoilerClassName, removeSpoilerClassNames } from './SpoilerBlock';
 import { ContentItemBodyContext } from './ContentItemBodyContext';
 import { handleMathCopy } from './mathCopyHandler';
+import ExcalidrawFontFaces from './ExcalidrawFontFaces';
+import { EXCALIDRAW_DIAGRAM_CLASS } from '@/lib/lexical/excalidrawDiagrams';
 import classNames from 'classnames';
 import { cyrb53 } from '@/lib/utils/cyrb53';
 import { justifiedBlockAttribute, justifiedFillAttribute, justifiedLastLineFillProperty, justifiedLeafAttribute, justifiedLineBreakAttribute, justifiedLinesAttribute, justifiedTextAttribute, justifiedTextStyles } from './justifiedText/justifiedTextStyles';
 import { useJustifiedLayouts, type JustifiedLayouts } from './justifiedText/useJustifiedLayouts';
 import type { LeafPart } from './justifiedText/paragraphLayout';
 
-const ContentCodeBlockWithMenu = dynamic(() => import('./ContentCodeBlockWithMenu'));
+const CodeBlockHighlighting = dynamic(() => import('./codeBlockTools').then(mod => mod.CodeBlockHighlighting), { ssr: false });
 
-type PassedThroughContentItemBodyProps = Pick<ContentItemBodyProps, "description"|"noHoverPreviewPrefetch"|"nofollow"|"contentStyleType"|"replacedSubstrings"|"idInsertions"> & {
+type PassedThroughContentItemBodyProps = Pick<ContentItemBodyProps, "description"|"nofollow"|"lazyLoadImages"|"contentStyleType"|"replacedSubstrings"|"idInsertions"> & {
   themeName: UserThemeSetting,
   bodyRef: React.RefObject<HTMLDivElement|null>,
   justifiedText: JustifiedTextProps|null,
@@ -316,8 +319,6 @@ function renderLeafPart(text: string, part: LeafPart, key: number, classes: Just
  * we're walking a parsed HTML tree, this is a better place for the
  * functionality that's currently handled by `truncatize`.
  */
-let nextContentContextId = 0;
-
 export const ContentItemBody = (props: ContentItemBodyProps) => {
   const { onContentReady, dangerouslySetInnerHTML, replacedSubstrings, className, ref, invertSubstitutionColors } = props;
   // Logged-out users get the default for the setting
@@ -326,7 +327,6 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
   const bodyRef = useRef<HTMLDivElement|null>(null);
   const [iframeWidgetLinkedStateGroup] = useState(createIframeWidgetLinkedStateGroup);
   const abstractThemeOptions = useAbstractThemeOptions();
-  useStyles(codeHighlightStyles);
   const justifiedTextClasses = useStyles(justifiedTextStyles);
   const html = dangerouslySetInnerHTML.__html;
   const parsedHtml = useMemo(() => {
@@ -376,35 +376,8 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
     };
   }, []);
 
-  // Apply CSS Custom Highlights API syntax highlighting to code blocks
-  useEffect(() => {
-    const container = bodyRef.current;
-    if (!container || !getHighlights()) return;
-
-    const codeBlocks = container.querySelectorAll<HTMLElement>('pre.code-block, code.code-block');
-    if (codeBlocks.length === 0) {
-      return;
-    }
-
-    const contextId = `content-${nextContentContextId++}`;
-    const rangesByGroup = new Map<string, Range[]>();
-    codeBlocks.forEach((block) => {
-      const language =
-        block.getAttribute('data-language') ||
-        block.getAttribute('data-highlight-language') ||
-        block.className.match(/\blanguage-([a-z0-9_-]+)\b/i)?.[1] ||
-        undefined;
-      highlightCodeElement(block, language, rangesByGroup);
-    });
-    updateHighlightContext(contextId, rangesByGroup);
-
-    return () => {
-      removeHighlightContext(contextId);
-    };
-  }, [html]);
-
   const passedThroughProps: PassedThroughContentItemBodyProps = {
-    ...pick(props, ["description", "noHoverPreviewPrefetch", "nofollow", "contentStyleType", "replacedSubstrings", "idInsertions"]),
+    ...pick(props, ["description", "nofollow", "lazyLoadImages", "contentStyleType", "replacedSubstrings", "idInsertions"]),
     themeName: abstractThemeOptions.name,
     bodyRef,
     justifiedText: justifiedBlocks && { ...justifiedBlocks, classes: justifiedTextClasses, layouts: justifiedLayouts },
@@ -423,6 +396,7 @@ export const ContentItemBody = (props: ContentItemBodyProps) => {
             />
           ))}
         </div>
+        {html.includes("code-block") && <CodeBlockHighlighting bodyRef={bodyRef} html={html} />}
       </IframeWidgetLinkedStateContext.Provider>
     </ContentItemBodyContext.Provider>
   );
@@ -485,6 +459,9 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
       const attribs = translateAttribs(parsedHtml.attribs);
       if (TagName === 'a' && passedThroughProps.nofollow) {
         attribs.rel = addNofollowToRel(attribs.rel);
+      }
+      if (TagName === 'img' && attribs.src) {
+        attribs.src = getCompressedImageUrl(attribs.src);
       }
       const id = attribs.id;
       const classNames = parsedHtml.attribs.class?.split(' ') ?? [];
@@ -633,6 +610,12 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
           {result}
         </WrappedStrawPoll>
       }
+      if (classNames.includes(EXCALIDRAW_DIAGRAM_CLASS)) {
+        result = <>
+          <ExcalidrawFontFaces />
+          {result}
+        </>
+      }
       if (classNames.includes("iframe-widget")) {
         const widgetId = attribs['data-iframe-widget-id'];
         if (widgetId) {
@@ -705,6 +688,8 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
           {lineBreakFill !== undefined && renderLineFill(lineBreakFill)}
           <br {...attribs} {...{[justifiedLineBreakAttribute]: lineBreakIndex}}/>
         </>
+      } else if (TagName === 'img' && passedThroughProps.lazyLoadImages) {
+        return <img loading="lazy" {...attribs}/>
       } else {
         return <TagName {...attribs}/>
       }

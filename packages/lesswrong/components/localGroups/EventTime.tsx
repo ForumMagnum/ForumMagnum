@@ -21,7 +21,7 @@ function getDateFormat(dense: boolean, isThisYear: boolean): string {
 }
 
 const EventTime = ({post, dense=false}: {
-  post: PostsBase,
+  post: Pick<PostsBase, "startTime"|"endTime">,
   dense?: boolean,
 }) => {
   const now = moment(useCurrentTime())

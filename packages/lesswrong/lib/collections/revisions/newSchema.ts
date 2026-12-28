@@ -15,6 +15,7 @@ import { rewritePostLinksForAgentMarkdown } from "@/server/markdownApi/markdownL
 import { truncateMarkdown } from "@/server/markdownApi/markdownTruncation";
 import { getPlaintextMainText } from "./mainTextFilter";
 import truncateText from "lodash/truncate";
+import { feedCommentExcerptWords } from "@/components/ultraFeed/ultraFeedSettingsTypes";
 
 // I _think_ this is a server-side only library, but it doesn't seem to be causing problems living at the top level (yet)
 // TODO: consider moving it to a server-side helper file with a stub, if so
@@ -320,6 +321,15 @@ const schema = {
       outputType: "String!",
       canRead: ["guests"],
       resolver: ({ html }) => highlightFromHTML(html),
+    },
+  },
+  htmlFeedExcerpt: {
+    graphql: {
+      outputType: "String!",
+      canRead: ["guests"],
+      resolver: ({ html, wordCount }) => wordCount >= feedCommentExcerptWords
+        ? truncate(html, feedCommentExcerptWords, "words")
+        : html ?? "",
     },
   },
   htmlHighlightStartingAtHash: {

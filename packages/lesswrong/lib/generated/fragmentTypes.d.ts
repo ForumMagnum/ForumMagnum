@@ -33,6 +33,8 @@ interface FragmentTypes {
   CommentsForAutocomplete: CommentsForAutocomplete
   CommentsForAutocompleteWithParents: CommentsForAutocompleteWithParents
   CommentsList: CommentsList
+  CommentsListBase: CommentsListBase
+  CommentsListWithFeedExcerpt: CommentsListWithFeedExcerpt
   CommentsListWithParentMetadata: CommentsListWithParentMetadata
   CommentsListWithTopLevelComment: CommentsListWithTopLevelComment
   CommentsMarkdownFragment: CommentsMarkdownFragment
@@ -57,6 +59,7 @@ interface FragmentTypes {
   HighlightWithHash: HighlightWithHash
   JargonTerms: JargonTerms
   JargonTermsPost: JargonTermsPost
+  LensPreviewFragment: LensPreviewFragment
   LlmConversationsFragment: LlmConversationsFragment
   LlmConversationsViewingPageFragment: LlmConversationsViewingPageFragment
   LlmConversationsWithMessagesFragment: LlmConversationsWithMessagesFragment
@@ -88,6 +91,7 @@ interface FragmentTypes {
   PostPodcastEpisode: PostPodcastEpisode
   PostSequenceNavigation: PostSequenceNavigation
   PostWithDialogueMessage: PostWithDialogueMessage
+  PostWithReactions: PostWithReactions
   PostsAuthors: PostsAuthors
   PostsBase: PostsBase
   PostsBestOfList: PostsBestOfList
@@ -100,10 +104,12 @@ interface FragmentTypes {
   PostsHTML: PostsHTML
   PostsList: PostsList
   PostsListBase: PostsListBase
+  PostsListForLinkPreview: PostsListForLinkPreview
   PostsListTag: PostsListTag
   PostsListTagWithVotes: PostsListTagWithVotes
   PostsListWithVotes: PostsListWithVotes
   PostsListWithVotesAndSequence: PostsListWithVotesAndSequence
+  PostsListWithoutExcerpt: PostsListWithoutExcerpt
   PostsMinimumInfo: PostsMinimumInfo
   PostsModerationGuidelines: PostsModerationGuidelines
   PostsPage: PostsPage
@@ -129,6 +135,7 @@ interface FragmentTypes {
   RevisionDisplay: RevisionDisplay
   RevisionEdit: RevisionEdit
   RevisionExcerptDisplay: RevisionExcerptDisplay
+  RevisionExcerptHighlight: RevisionExcerptHighlight
   RevisionHTML: RevisionHTML
   RevisionHistoryEntry: RevisionHistoryEntry
   RevisionHistorySummaryEdit: RevisionHistorySummaryEdit
@@ -143,7 +150,9 @@ interface FragmentTypes {
   SequencesPageWithChaptersFragment: SequencesPageWithChaptersFragment
   ShortformComments: ShortformComments
   ShortformRecentDiscussion: ShortformRecentDiscussion
+  SidebarEvent: SidebarEvent
   SlimChapter: SlimChapter
+  SmallPostLink: SmallPostLink
   SplashArtCoordinates: SplashArtCoordinates
   SplashArtCoordinatesEdit: SplashArtCoordinatesEdit
   SpotlightDisplay: SpotlightDisplay
@@ -154,6 +163,7 @@ interface FragmentTypes {
   SuggestAlignmentComment: SuggestAlignmentComment
   SuggestAlignmentPost: SuggestAlignmentPost
   SuggestAlignmentUser: SuggestAlignmentUser
+  SummaryPreviewFragment: SummaryPreviewFragment
   SunshineCommentsList: SunshineCommentsList
   SunshineCurationPostsList: SunshineCurationPostsList
   SunshineCurationPostsListItem: SunshineCurationPostsListItem
@@ -191,7 +201,8 @@ interface FragmentTypes {
   TeamInboxConversation: TeamInboxConversation
   TypoSuggestionsDefaultFragment: TypoSuggestionsDefaultFragment
   UltraFeedComment: UltraFeedComment
-  UltraFeedPostFragment: UltraFeedPostFragment
+  UltraFeedCommentContents: UltraFeedCommentContents
+  UltraFeedPost: UltraFeedPost
   UnclaimedReportsList: UnclaimedReportsList
   UserAltAccountsFragment: UserAltAccountsFragment
   UserClientIdsInfo: UserClientIdsInfo
@@ -260,6 +271,8 @@ interface CollectionNamesByFragmentName {
   CommentsForAutocomplete: "Comments"
   CommentsForAutocompleteWithParents: "Comments"
   CommentsList: "Comments"
+  CommentsListBase: "Comments"
+  CommentsListWithFeedExcerpt: "Comments"
   CommentsListWithParentMetadata: "Comments"
   CommentsListWithTopLevelComment: "Comments"
   CommentsMarkdownFragment: "Comments"
@@ -284,6 +297,7 @@ interface CollectionNamesByFragmentName {
   HighlightWithHash: "Posts"
   JargonTerms: "JargonTerms"
   JargonTermsPost: "JargonTerms"
+  LensPreviewFragment: "MultiDocuments"
   LlmConversationsFragment: "LlmConversations"
   LlmConversationsViewingPageFragment: "LlmConversations"
   LlmConversationsWithMessagesFragment: "LlmConversations"
@@ -315,6 +329,7 @@ interface CollectionNamesByFragmentName {
   PostPodcastEpisode: "Posts"
   PostSequenceNavigation: "Posts"
   PostWithDialogueMessage: "Posts"
+  PostWithReactions: "Posts"
   PostsAuthors: "Posts"
   PostsBase: "Posts"
   PostsBestOfList: "Posts"
@@ -327,10 +342,12 @@ interface CollectionNamesByFragmentName {
   PostsHTML: "Posts"
   PostsList: "Posts"
   PostsListBase: "Posts"
+  PostsListForLinkPreview: "Posts"
   PostsListTag: "Posts"
   PostsListTagWithVotes: "Posts"
   PostsListWithVotes: "Posts"
   PostsListWithVotesAndSequence: "Posts"
+  PostsListWithoutExcerpt: "Posts"
   PostsMinimumInfo: "Posts"
   PostsModerationGuidelines: "Posts"
   PostsPage: "Posts"
@@ -356,6 +373,7 @@ interface CollectionNamesByFragmentName {
   RevisionDisplay: "Revisions"
   RevisionEdit: "Revisions"
   RevisionExcerptDisplay: never
+  RevisionExcerptHighlight: never
   RevisionHTML: "Revisions"
   RevisionHistoryEntry: "Revisions"
   RevisionHistorySummaryEdit: "Revisions"
@@ -370,7 +388,9 @@ interface CollectionNamesByFragmentName {
   SequencesPageWithChaptersFragment: "Sequences"
   ShortformComments: "Comments"
   ShortformRecentDiscussion: "Posts"
+  SidebarEvent: "Posts"
   SlimChapter: "Chapters"
+  SmallPostLink: "Posts"
   SplashArtCoordinates: "SplashArtCoordinates"
   SplashArtCoordinatesEdit: "SplashArtCoordinates"
   SpotlightDisplay: "Spotlights"
@@ -381,6 +401,7 @@ interface CollectionNamesByFragmentName {
   SuggestAlignmentComment: "Comments"
   SuggestAlignmentPost: "Posts"
   SuggestAlignmentUser: "Users"
+  SummaryPreviewFragment: "MultiDocuments"
   SunshineCommentsList: "Comments"
   SunshineCurationPostsList: "Posts"
   SunshineCurationPostsListItem: "Posts"
@@ -418,7 +439,8 @@ interface CollectionNamesByFragmentName {
   TeamInboxConversation: "Conversations"
   TypoSuggestionsDefaultFragment: "TypoSuggestions"
   UltraFeedComment: "Comments"
-  UltraFeedPostFragment: "Posts"
+  UltraFeedCommentContents: "Revisions"
+  UltraFeedPost: "Posts"
   UnclaimedReportsList: "Reports"
   UserAltAccountsFragment: "Users"
   UserClientIdsInfo: "Users"

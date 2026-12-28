@@ -34,10 +34,45 @@ export const useInjectHTML = (): ((html: string) => void) => {
   }
 }
 
-export function escapeInlineScriptJson(json: string): string {
-  // Prevent `</script>` from terminating the tag. Also escape JS line separators.
+/**
+ * Rewrite a JSON string literal as a template literal, if that's shorter. Quotes
+ * and line breaks don't need to be escaped in those, but backticks and `${` do.
+ */
+function jsonStringToShortestLiteral(jsonString: string): string {
+  const templateLiteralContents = jsonString.slice(1, -1).replace(/\\.|`|\$(?=\{)/g, (match) => {
+    switch (match) {
+      case '\\"': return '"';
+      case '\\n': return '\n';
+      case '`':   return '\\`';
+      case '$':   return '\\$';
+      default:    return match;
+    }
+  });
+  return templateLiteralContents.length + 2 < jsonString.length
+    ? `\`${templateLiteralContents}\``
+    : jsonString;
+}
+
+/**
+ * A "<", except at the start of the tags that are most common in posts and
+ * comments. Anything else has to be escaped, because it could be `</script>`, or
+ * something that the server looks for in pages while they're being streamed:
+ * Next looks for `</head>`, etc, and `findStatusCodeInStream` for the element that
+ * has the page's status code and redirect.
+ */
+const unsafeTagStart = /<(?!\/?(?:a|b|blockquote|br|em|figcaption|figure|h[1-6]|i|img|li|mjx-[a-z]+|ol|p|span|strong|sub|sup|table|tbody|td|th|tr|u|ul)[\s/>])/g;
+
+/**
+ * Convert JSON into a JS expression that can be put in an inline script. Query
+ * results have a lot of HTML in them, most of which is also in the page as
+ * rendered on the server. Escaping as little of it as possible makes it shorter,
+ * and makes it compress better, because there are longer matches between the two.
+ */
+export function jsonToInlineScript(json: string): string {
   return json
-    .replaceAll("<", "\\u003c")
+    // Matches object keys too, which can't be template literals
+    .replace(/"[^"\\]*(?:\\.[^"\\]*)*":?/g, (match) => match.endsWith(":") ? match : jsonStringToShortestLiteral(match))
+    .replace(unsafeTagStart, "\\u003c")
     .replaceAll("\u2028", "\\u2028")
     .replaceAll("\u2029", "\\u2029");
 }

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useLayoutEffect } from 'react';
 import { EventProps, useTracking } from "../../lib/analyticsEvents";
 import { isMobile } from '../../lib/utils/isMobile'
 import { useOnNavigateOrHide } from '../hooks/useOnNavigateOrHide';
@@ -141,6 +141,19 @@ export const useHover = (options?: {
   }, [onLeave]);
 
   useOnNavigateOrHide(forceUnHover);
+
+  // A link in or under an open hover can open another app or tab, or leave for
+  // another site and come back from the back-forward cache. Close on return
+  // rather than on leaving: Firefox drops React's scheduled render while the
+  // page is in that cache, and React then never renders again.
+  useLayoutEffect(() => {
+    if (!hover) return;
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') forceUnHover();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, [hover, forceUnHover]);
 
   const handleMouseLeave = useCallback(() => {
     const hoverStart = mouseOverStart.current;

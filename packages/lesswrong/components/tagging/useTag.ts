@@ -58,7 +58,9 @@ export const useTagBySlug = <FragmentTypeName extends keyof typeof tagBySlugQuer
 
 type TagPreviewFragmentName = 'TagPreviewFragment' | 'TagSectionPreviewFragment';
 
-type CommonTagLensFields = Pick<TagPreviewFragment, Exclude<keyof MultiDocumentContentDisplay & keyof TagPreviewFragment, '__typename'>>;
+export type TagForPreview = (TagPreviewFragment | TagSectionPreviewFragment) & { summaries?: SummaryPreviewFragment[] };
+
+type CommonTagLensFields = Pick<TagPreviewFragment, Exclude<keyof LensPreviewFragment & keyof TagPreviewFragment, '__typename'>>;
 
 const tagOrLensPreviewQuery = gql(`
   query getTagOrLensPreview($slug: String!, $hash: String) {
@@ -67,10 +69,10 @@ const tagOrLensPreviewQuery = gql(`
         ...TagPreviewFragment
       }
       lens {
-        ...MultiDocumentContentDisplay
+        ...LensPreviewFragment
       }
       summaries {
-        ...MultiDocumentContentDisplay
+        ...SummaryPreviewFragment
       }
     }
   }
@@ -83,10 +85,10 @@ const tagOrLensSectionPreviewQuery = gql(`
         ...TagSectionPreviewFragment
       }
       lens {
-        ...MultiDocumentContentDisplay
+        ...LensPreviewFragment
       }
       summaries {
-        ...MultiDocumentContentDisplay
+        ...SummaryPreviewFragment
       }
     }
   }
@@ -117,7 +119,7 @@ export const useTagPreview = (
   hash?: string,
   skip?: boolean,
 ): {
-  tag: (FragmentTypes[TagPreviewFragmentName] & { summaries?: MultiDocumentContentDisplay[] }) | null,
+  tag: (FragmentTypes[TagPreviewFragmentName] & { summaries?: SummaryPreviewFragment[] }) | null,
   loading: boolean,
   error: any
 } => {
@@ -152,10 +154,10 @@ export const useTagPreview = (
   if (hasWikiLenses()) {
     if (dataWithLenses?.TagPreview?.tag) {
       const originalTag = dataWithLenses.TagPreview.tag;
-      const lens: MultiDocumentContentDisplay | null = dataWithLenses.TagPreview.lens;
-      const summaries: MultiDocumentContentDisplay[] = dataWithLenses.TagPreview.summaries;
+      const lens: LensPreviewFragment | null = dataWithLenses.TagPreview.lens;
+      const summaries: SummaryPreviewFragment[] = dataWithLenses.TagPreview.summaries;
 
-      let preview: (TagPreviewFragment | TagSectionPreviewFragment) & { summaries: MultiDocumentContentDisplay[] };
+      let preview: TagForPreview;
 
       if (lens) {
         const tagKeys = Object.keys(originalTag);

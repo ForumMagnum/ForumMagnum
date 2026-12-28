@@ -4,7 +4,7 @@ import type { TooltipPlacement } from "@/components/common/TooltipGroup";
 import LWTooltip from "./LWTooltip";
 
 const KarmaDisplay = ({document, placement="left", linkItem}: {
-  document: VoteableType,
+  document: Pick<VoteableType, "baseScore"|"afBaseScore"|"af"|"voteCount">,
   placement?: TooltipPlacement,
   linkItem?: React.ReactNode,
 }) => {

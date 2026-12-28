@@ -38,7 +38,7 @@ const styles = defineStyles('EditQuickTakeTagsDialog', (theme: ThemeType) => ({
 }));
 
 const EditQuickTakeTagsDialog = ({comment, onClose}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   onClose: () => void,
 }) => {
   const classes = useStyles(styles);

@@ -1,6 +1,7 @@
 import React from 'react';
 import { REVIEW_YEAR } from '../../lib/reviewUtils';
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
+import { singleLineInitialStates } from "../comments/CommentPool/standardInitialStates";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 
@@ -29,7 +30,7 @@ const SingleLineReviewsList = () => {
   return <div>
     {results?.map(comment =>
         <div key={comment._id}>
-          <CommentsNode
+          <CommentPool
             treeOptions={{
               condensed: true,
               singleLineCollapse: true,
@@ -37,9 +38,9 @@ const SingleLineReviewsList = () => {
               singleLinePostTitle: true,
               showPostTitle: true,
               post: comment.post || undefined,
-              forceSingleLine: true
             }}
-            comment={comment}
+            getInitialStates={singleLineInitialStates}
+            comments={[comment]}
           />
         </div>
       )}

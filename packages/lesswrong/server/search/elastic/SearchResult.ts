@@ -1,4 +1,6 @@
-export type SearchResultHit = SearchDocument;
+export interface SearchResultHit extends SearchDocument {
+  _index: string;
+}
 
 /**
  * This is the schema of results that InstantSearch expects to receive from

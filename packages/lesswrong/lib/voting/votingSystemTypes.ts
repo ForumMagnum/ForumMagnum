@@ -5,10 +5,9 @@ import type { VotingProps } from '@/components/votes/votingProps';
 import type { TagLens } from '../arbital/useTagLenses';
 import type { VotingSystemName } from './votingSystemNames';
 
-export type VotingPropsDocument = CommentsList | PostsWithVotes | RevisionMetadataWithChangeMetrics | MultiDocumentMinimumInfo | messageListFragment; 
+export type VotingPropsDocument = CommentsList | PostWithReactions | RevisionMetadataWithChangeMetrics | MultiDocumentMinimumInfo | messageListFragment; 
 export type CommentVotingComponentProps<T extends VotingPropsDocument = VotingPropsDocument> = {
   document: T;
-  hideKarma?: boolean;
   collectionName: VoteableCollectionName;
   votingSystem: VotingSystem;
   commentBodyRef?: React.RefObject<ContentItemBodyImperative | null> | null;
@@ -60,12 +59,6 @@ export interface VotingSystem<ExtendedVoteType = any, ExtendedScoreType = any> {
     currentUser: UsersCurrent;
   }) => ExtendedScoreType;
   computeExtendedScore: (votes: DbVote[], context: ResolverContext) => Promise<ExtendedScoreType>;
-  /**
-   * Checks an extended vote as received from a client, which can be any JSON,
-   * before it is stored. Throws if it isn't a well-formed vote for this voting
-   * system. Otherwise returns it with unrecognized fields removed.
-   */
-  validateExtendedVote: (extendedVote: unknown) => ExtendedVoteType | null;
   isAllowedExtendedVote?: (args: { user: UsersCurrent | DbUser; document: DbVoteableType; oldExtendedScore: ExtendedScoreType; extendedVote: ExtendedVoteType; skipRateLimits?: boolean; }) => { allowed: true; } | { allowed: false; reason: string; };
   isNonblankExtendedVote: (vote: DbVote) => boolean;
   getCommentHighlights?: (props: {

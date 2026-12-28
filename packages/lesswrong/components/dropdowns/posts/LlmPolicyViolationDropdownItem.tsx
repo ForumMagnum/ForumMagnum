@@ -7,8 +7,10 @@ import { useDialog } from "../../common/withDialog";
 import { useRejectContent } from "../../hooks/useRejectContent";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
-import RejectContentDialog from "../../sunshineDashboard/RejectContentDialog";
-import LlmPolicyViolationDialog from "./LlmPolicyViolationDialog";
+import dynamic from "next/dynamic";
+
+const RejectContentDialog = dynamic(() => import("../../sunshineDashboard/RejectContentDialog"), { ssr: false });
+const LlmPolicyViolationDialog = dynamic(() => import("./LlmPolicyViolationDialog"), { ssr: false });
 
 const unlistLlmPostMutation = gql(`
   mutation unlistLlmPost($postId: String!, $modCommentHtml: String!) {

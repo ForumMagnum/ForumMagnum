@@ -1,4 +1,4 @@
-const { extractFromHtml } = require('@extractus/article-extractor')
+import { extractFromHtml } from '@extractus/article-extractor'
 import { ArxivExtractor } from '../extractors/arxivExtractor'
 import { getLatestContentsRevision } from '@/server/collections/revisions/helpers';
 import { getCollectionAccessFilter } from '../permissions/accessFilters';
@@ -110,9 +110,14 @@ export async function importUrlAsDraftPost(url: string, context: ResolverContext
     }
   } else {
     const html = await fetchArticleHtml(url)
-    extractedData = html ? await extractFromHtml(html, url) : null
-    if (!extractedData) {
+    const article = html ? await extractFromHtml(html, url) : null
+    if (!article?.title) {
       throw new Error('Failed to extract data from URL')
+    }
+    extractedData = {
+      title: article.title,
+      content: article.content,
+      published: article.published,
     }
   }
 

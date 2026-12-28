@@ -272,7 +272,11 @@ export default () => createJestConfig({
   const transpileNodeModules = [
     "react-instantsearch",
     "@extractus",
-    "bellajs",
+    "boolbase",
+    "css-select",
+    "css-what",
+    "cssomnom",
+    "nth-check",
     "react-error-boundary",
     "jsdom",
     "html-encoding-sniffer",

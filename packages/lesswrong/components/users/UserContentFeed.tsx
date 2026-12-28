@@ -12,7 +12,8 @@ import { useUltraFeedSettings } from '../hooks/useUltraFeedSettings';
 import { useQueryWithLoadMore } from '../hooks/useQueryWithLoadMore';
 import { MixedTypeFeed } from '../common/MixedTypeFeed';
 import { UserContentFeedQuery as SharedUserContentFeedQuery } from '../common/feeds/feedQueries';
-import CommentsNode from '../comments/CommentsNode';
+import CommentPool from '../comments/CommentPool/CommentPool';
+import { truncatedInitialStates } from '../comments/CommentPool/standardInitialStates';
 import RecentDiscussionThread from '../recentDiscussion/RecentDiscussionThread';
 import SingleLineTagUpdates from '../tagging/SingleLineTagUpdates';
 
@@ -21,7 +22,7 @@ const USER_POSTS_QUERY = gql(`
   query UserContentFeedPosts($userId: String!, $limit: Int!, $sortedBy: String!) {
     posts(selector: { userPosts: { userId: $userId, sortedBy: $sortedBy, authorIsUnreviewed: null } }, limit: $limit, enableTotal: true) {
       results {
-        ...PostsListWithVotes
+        ...UltraFeedPost
       }
       totalCount
     }
@@ -32,13 +33,7 @@ const USER_COMMENTS_QUERY = gql(`
   query UserContentFeedComments($userId: String!, $limit: Int!, $sortBy: String!) {
     comments(selector: { profileComments: { userId: $userId, sortBy: $sortBy } }, limit: $limit, enableTotal: true) {
       results {
-        ...CommentsList
-        post {
-          ...PostsListWithVotes
-        }
-        topLevelComment {
-          ...CommentsListWithTopLevelComment
-        }
+        ...UltraFeedComment
       }
       totalCount
     }
@@ -56,11 +51,11 @@ const USER_WIKI_EDITS_QUERY = gql(`
   }
 `);
 
-const COMMENTS_LIST_MULTI_QUERY = gql(`
-  query multiCommentuseCommentQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
+const USER_SHORTFORM_QUERY = gql(`
+  query UserContentFeedShortform($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
     comments(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
       results {
-        ...CommentsList
+        ...UltraFeedComment
       }
       totalCount
     }
@@ -241,8 +236,8 @@ interface UserContentFeedProps {
   removeSideMargins?: boolean;
 }
 
-type PostItem = PostsListWithVotes;
-type CommentItem = CommentsList & { post: PostItem | null };
+type PostItem = UltraFeedPost;
+type CommentItem = UltraFeedComment;
 type WikiEditItem = RevisionTagFragment;
 
 type FeedItem =
@@ -337,33 +332,31 @@ function RecentFeed({ userId, filter, feedSettings, removeSideMargins }: {
         },
         profileComment: {
           render: (comment, index) => (
-            <CommentsNode
+            <CommentPool
               key={comment._id}
               treeOptions={{
                 condensed: false,
                 post: comment.post || undefined,
                 //tag: comment.tag || undefined,
                 showPostTitle: true,
-                forceNotSingleLine: true,
               }}
-              comment={comment}
-              startThreadTruncated={true}
+              comments={[comment]}
+              getInitialStates={truncatedInitialStates}
             />
           ),
         },
         shortformComment: {
           render: (comment, index) => (
-            <CommentsNode
+            <CommentPool
               key={comment._id}
               treeOptions={{
                 condensed: false,
                 post: comment.post || undefined,
                 //tag: comment.tag || undefined,
                 showPostTitle: true,
-                forceNotSingleLine: true,
               }}
-              comment={comment}
-              startThreadTruncated={true}
+              comments={[comment]}
+              getInitialStates={truncatedInitialStates}
             />
           ),
         },
@@ -441,7 +434,7 @@ function TopFeed({ userId, filter, feedSettings, removeSideMargins, initialLimit
     loading: shortformCommentsLoading,
     loadMoreProps: shortformCommentsLoadMoreProps
   } = useQueryWithLoadMore(
-    COMMENTS_LIST_MULTI_QUERY,
+    USER_SHORTFORM_QUERY,
     {
       variables: { selector: { topShortform: { userId } }, limit: initialLimit, enableTotal: true },
       skip: !userId || skipShortformComments,
@@ -468,10 +461,8 @@ function TopFeed({ userId, filter, feedSettings, removeSideMargins, initialLimit
     const items: FeedItem[] = [];
 
     const posts = skipPosts ? [] : (postsData?.posts?.results ?? []);
-    const profileComments = (skipProfileComments ? [] : (profileCommentsData?.comments?.results ?? [])) as CommentItem[];
-    const shortformComments = skipShortformComments
-      ? []
-      : (shortformCommentsData?.comments?.results ?? []).map((comment) => ({ ...comment, post: null })) as CommentItem[];
+    const profileComments = skipProfileComments ? [] : (profileCommentsData?.comments?.results ?? []);
+    const shortformComments = skipShortformComments ? [] : (shortformCommentsData?.comments?.results ?? []);
     const shortformCommentIds = new Set(shortformComments.map((comment) => comment._id));
     const wikiEdits = skipWikiEdits ? [] : (wikiEditsData?.revisions?.results ?? []);
     const comments: CommentItem[] = (() => {

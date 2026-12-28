@@ -1,11 +1,17 @@
 import { gql } from "@/lib/generated/gql-codegen";
 
-export const RevisionExcerptDisplay = gql(`
-  fragment RevisionExcerptDisplay on RevisionExcerpt {
+export const RevisionExcerptHighlight = gql(`
+  fragment RevisionExcerptHighlight on RevisionExcerpt {
     _id
     version
     wordCount
     htmlHighlight
+  }
+`)
+
+export const RevisionExcerptDisplay = gql(`
+  fragment RevisionExcerptDisplay on RevisionExcerpt {
+    ...RevisionExcerptHighlight
     plaintextDescription
   }
 `)

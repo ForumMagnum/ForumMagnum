@@ -1,5 +1,6 @@
 
 const restrictedImportsPaths = [
+  { name: "moment-timezone", message: "Import from @/lib/moment-timezone, which has a smaller set of timezone data" },
   { name: "lodash", message: "Don't import all of lodash, import a specific lodash function, eg lodash/sumBy" },
   { name: "lodash/fp", message: "Don't import all of lodash/fp, import a specific lodash function, eg lodash/fp/capitalize" },
   { name: "@material-ui", message: "Don't import all of material-ui/icons" },
@@ -380,6 +381,9 @@ module.exports = {
         "no-restricted-imports": ["error", {"paths": [
           ...restrictedImportsPaths,
           ...clientRestrictedImportPaths,
+        ]}],
+        "@typescript-eslint/no-restricted-imports": ["error", {"patterns": [
+          { group: ["**/searchRequestSchemas"], allowTypeImports: true, message: "Only import types from this on the client; the schemas would add zod to the JS of every page" },
         ]}],
       }
     },

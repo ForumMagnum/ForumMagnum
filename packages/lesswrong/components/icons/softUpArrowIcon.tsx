@@ -1,4 +1,5 @@
 import React from "react";
+import { SpriteUse } from "./SpriteUse";
 
 export const SoftUpArrowIcon = ({width=9, height=6, ...props}: {
   width?: number,
@@ -9,7 +10,7 @@ export const SoftUpArrowIcon = ({width=9, height=6, ...props}: {
 }) => {
   return (
     <svg width={width} height={height} viewBox="0 0 9 6" fill="currentColor" {...props}>
-      <use href="/icons/votes.svg#arrow" />
+      <SpriteUse name="arrow" />
     </svg>
   );
 }

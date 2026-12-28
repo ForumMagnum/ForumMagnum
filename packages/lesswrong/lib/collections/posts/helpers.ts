@@ -15,6 +15,12 @@ export type PostCategory = UnionOf<typeof postCategories>;
 export const postDefaultCategory = 'post';
 export const isPostCategory = (tab: string): tab is PostCategory => postCategories.has(tab)
 
+export const removeLineBreaksFromPostTitle = (title: string): string => title
+  .split(/[\r\n\u2028\u2029]/)
+  .map(line => line.trim())
+  .filter(line => line.length > 0)
+  .join(' ');
+
 //////////////////
 // Link Helpers //
 //////////////////
@@ -408,16 +414,6 @@ export const postCanDelete = (currentUser: UsersCurrent|null, post: PostsBase): 
 export const postGetKarma = (post: PostsBase|DbPost, forumType: ForumTypeString): number => {
   const baseScore = forumType === 'AlignmentForum' ? post.afBaseScore : post.baseScore
   return baseScore || 0
-}
-
-// User can add/edit the hideCommentKarma setting if:
-//  1) The user is logged in and has the requisite setting enabled
-//  And
-//  2) The post does not exist yet
-//  Or if the post does exist
-//  3) The post doesn't have any comments yet
-export const postCanEditHideCommentKarma = (user: UsersCurrent|DbUser|null, forumType: ForumTypeString, post?: PostWithCommentCounts|null): boolean => {
-  return !!(user?.showHideKarmaOption && (!post || !postGetCommentCount(post, forumType)))
 }
 
 export type CoauthoredPost = NullablePartial<Pick<DbPost, "coauthorUserIds">>

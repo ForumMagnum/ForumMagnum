@@ -141,6 +141,14 @@ type MarkdownNegotiationMode = "explicit" | "default";
  */
 const markdownDefaultPathnames = new Set(["/editPost"]);
 
+function isClaudeUser(request: NextRequest): boolean {
+  return !!request.headers.get("user-agent")?.includes("Claude-User");
+}
+
+function defaultsToMarkdown(request: NextRequest): boolean {
+  return markdownDefaultPathnames.has(request.nextUrl.pathname) || isClaudeUser(request);
+}
+
 interface ParsedAcceptRange {
   mediaType: string
   mediaSubtype: string
@@ -195,6 +203,13 @@ function getEffectiveQForMediaType(ranges: ParsedAcceptRange[], mediaTypeWithSub
   return matchingRanges[0].q;
 }
 
+/** Claude Code's fetch tool gives markdown and HTML equal weight, but lists markdown first. */
+function listsMarkdownBeforeHtml(ranges: ParsedAcceptRange[]): boolean {
+  const markdownIndex = ranges.findIndex((range) => range.mediaType === "text" && range.mediaSubtype === "markdown" && range.q > 0);
+  const htmlIndex = ranges.findIndex((range) => range.mediaType === "text" && range.mediaSubtype === "html");
+  return markdownIndex >= 0 && (htmlIndex < 0 || markdownIndex < htmlIndex);
+}
+
 function getMarkdownNegotiationMode(request: NextRequest): MarkdownNegotiationMode | null {
   const formatOverride = request.nextUrl.searchParams.get("format")?.toLowerCase();
   if (formatOverride === "markdown" || formatOverride === "md") {
@@ -206,10 +221,7 @@ function getMarkdownNegotiationMode(request: NextRequest): MarkdownNegotiationMo
 
   const acceptHeader = request.headers.get("accept")?.toLowerCase() ?? "";
   if (!acceptHeader.trim()) {
-    if (markdownDefaultPathnames.has(request.nextUrl.pathname)) {
-      return "default";
-    }
-    return null;
+    return defaultsToMarkdown(request) ? "default" : null;
   }
 
   const parsedRanges = parseAcceptHeader(acceptHeader);
@@ -224,14 +236,23 @@ function getMarkdownNegotiationMode(request: NextRequest): MarkdownNegotiationMo
 
   // For ambiguous or wildcard-only requests, default to HTML…
   if (markdownPreference > 0 && markdownPreference > htmlPreference) {
-    return "explicit";
+    return htmlPreference > 0 ? "default" : "explicit";
   }
-  // …unless this is a markdown-default route and the client hasn't shown an
-  // explicit preference for HTML (e.g. curl's default `*/*`).
-  if (markdownDefaultPathnames.has(request.nextUrl.pathname) && htmlPreference <= markdownPreference) {
+  if (listsMarkdownBeforeHtml(parsedRanges) && markdownPreference === htmlPreference) {
+    return "default";
+  }
+  // …unless this route or client defaults to markdown and the client hasn't
+  // shown an explicit preference for HTML (e.g. curl's default `*/*`).
+  if (defaultsToMarkdown(request) && htmlPreference <= markdownPreference) {
     return "default";
   }
   return null;
+}
+
+function getMarkdownCommentPathname(markdownPathname: string, request: NextRequest): string | null {
+  const commentId = request.nextUrl.searchParams.get("commentId");
+  const postId = markdownPathname.match(/^\/api\/(?:sequence\/[^/]+\/)?post\/([^/]+)$/)?.[1];
+  return commentId && postId ? `/api/post/${postId}/comments/${encodeURIComponent(commentId)}` : null;
 }
 
 function getMarkdownRewriteResponse(request: NextRequest, addedClientId: string | null): NextResponse | null {
@@ -240,10 +261,13 @@ function getMarkdownRewriteResponse(request: NextRequest, addedClientId: string 
     return null;
   }
 
-  const rewrittenUrl = new URL(markdownPathname, request.url);
+  const rewrittenUrl = new URL(getMarkdownCommentPathname(markdownPathname, request) ?? markdownPathname, request.url);
   rewrittenUrl.search = request.nextUrl.search;
   const response = NextResponse.rewrite(rewrittenUrl);
   addVaryHeader(response, "accept");
+  if (isClaudeUser(request)) {
+    addVaryHeader(response, "user-agent");
+  }
   if (addedClientId) {
     return addClientIdToResponseHeaders(response, addedClientId);
   }

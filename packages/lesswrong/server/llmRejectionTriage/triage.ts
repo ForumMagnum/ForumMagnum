@@ -3,6 +3,7 @@ import isEqual from "lodash/isEqual";
 import { userIsAdminOrMod } from "@/lib/vulcan-users/permissions";
 import { appendToSunshineNotes } from "@/server/users/sunshineNotes";
 import { AUTO_PURGED_LLM_REJECTED_SPAM, AUTO_REMOVED_LLM_REJECTED_USER } from "@/lib/collections/moderatorActions/constants";
+import { AUTOMATED_REJECTION_MARKER } from "@/lib/collections/automatedContentEvaluations/constants";
 import { isActionActive } from "@/lib/collections/moderatorActions/helpers";
 import { isReviewTriggeredOnlyByContentOrBio } from "@/lib/collections/users/reviewGroups";
 import { llmRejectionTriageSetting } from "@/server/databaseSettings";
@@ -18,9 +19,6 @@ import {
   type LlmRejectionTriageItemStatus,
   type LlmRejectionTriageVerdict,
 } from "./classifier";
-
-// The "No LLM (autoreject)" moderation template's text, which `rejectContentForLLM` copies into rejectedReason.
-const AUTOMATED_REJECTION_MARKER = "This is an automated rejection";
 
 const MAX_ITEMS_PER_COLLECTION = 200;
 

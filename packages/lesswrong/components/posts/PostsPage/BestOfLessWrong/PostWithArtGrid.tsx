@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
+import { getCloudinaryThumbnail } from '@/components/common/cloudinaryHelpers';
 import groupBy from "lodash/groupBy";
 import { useImageContext } from "../ImageContext";
 import GenerateImagesButton from "@/components/review/GenerateImagesButton";
@@ -26,18 +27,6 @@ const UpscaleReviewWinnerArtMutation = gql(`
     }
   }
 `);
-
-export const getCloudinaryThumbnail = (url: string, width = 300): string => {
-  // Check if it's a Cloudinary URL
-  if (!url.includes('cloudinary.com')) return url;
-  
-  // Split the URL at 'upload'
-  const parts = url.split('/upload/');
-  if (parts.length !== 2) return url;
-
-  // Combine with width transformation
-  return `${parts[0]}/upload/w_${width}/${parts[1]}`;
-}
 
 const artRowStyles = defineStyles("PostWithArtGrid", (theme: ThemeType) => ({
   row: {

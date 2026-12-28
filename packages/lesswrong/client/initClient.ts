@@ -1,5 +1,6 @@
-import { CLIENT_ID_COOKIE } from "@/lib/cookies/cookies";
+import { CLIENT_ID_COOKIE, LOGIN_TOKEN_COOKIE } from "@/lib/cookies/cookies";
 import { randomId } from "@/lib/random";
+import { backgroundTask } from "@/server/utils/backgroundTask";
 import { googleTagManagerInit } from "./ga";
 
 import "@/components/momentjs";
@@ -22,6 +23,18 @@ function ensureIdentifiers() {
   }
 }
 
+/**
+ * Login cookies from before 2026-10-22 don't have the HttpOnly, Secure and
+ * SameSite flags, and don't expire for 10 years. The server can't see a
+ * cookie's flags, but if the login cookie is readable here then it isn't
+ * HttpOnly, so it's one of those.
+ */
+function refreshLegacyLoginCookie() {
+  if (document.cookie.split('; ').some(row => row.startsWith(`${LOGIN_TOKEN_COOKIE}=`))) {
+    backgroundTask(fetch("/api/refreshLoginCookie", { method: "POST" }));
+  }
+}
+
 let clientInitialized = false;
 
 export function initClientOnce() {
@@ -29,6 +42,7 @@ export function initClientOnce() {
   clientInitialized = true;
 
   ensureIdentifiers();
+  refreshLegacyLoginCookie();
   
   googleTagManagerInit();
 }

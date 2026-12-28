@@ -1,6 +1,6 @@
 import React, { Component, MutableRefObject } from 'react';
 import { userUseMarkdownPostEditor } from '../../lib/collections/users/helpers';
-import { editorStyles, ckEditorStyles, COLLAPSIBLE_MARKER_GUTTER } from '../../themes/stylePiping'
+import { editorStyles, COLLAPSIBLE_MARKER_GUTTER } from '../../themes/stylePiping'
 import classNames from 'classnames';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
@@ -15,13 +15,14 @@ import WarningBanner from "../common/WarningBanner";
 import { Typography } from "../common/Typography";
 import { MenuItem } from "../common/Menus";
 import Loading from "../vulcan-core/Loading";
+import LexicalCommentEditor from './LexicalCommentEditor';
+import LazyLexicalEditor from './LazyLexicalEditor';
+import type { SubmitDataGetters } from '../lexical/Editor';
 import dynamic from 'next/dynamic';
-import { getYjsStateBase64ForPost } from '../lexical/collaboration';
 import { breakpoints } from '@/lib/breakpoints';
 
-const CKCommentEditor = dynamic(() => import("./CKCommentEditor"));
-const CKPostEditor = dynamic(() => import("./CKPostEditor"));
-const LexicalEditor = dynamic(() => import("./LexicalEditor"));
+const CKCommentEditor = dynamic(() => import("./CKCommentEditor"), { loading: () => null });
+const CKPostEditor = dynamic(() => import("./CKPostEditor"), { loading: () => null });
 
 const postEditorHeight = 400;
 const commentEditorHeight = 100;
@@ -85,9 +86,6 @@ export const styles = (theme: ThemeType) => ({
     lineHeight: '1em',
   },
   
-  ckEditorStyles: {
-    ...ckEditorStyles(theme),
-  },
   questionWidth: {
     width: 640,
     [breakpoints.down('sm')]: {
@@ -308,11 +306,10 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
   debouncedValidateEditor: typeof this.validateCkEditor
 
   /**
-   * For the Lexical editor: a function that generates HTML with all suggested
-   * edits rejected. Set by the inner Lexical Editor component via a callback,
-   * and invoked in `submitData` to populate `dataWithDiscardedSuggestions`.
+   * For the Lexical editor: functions for getting what `submitData` returns in
+   * addition to the HTML. Set by the inner Lexical Editor component via a callback.
    */
-  private _lexicalGetDataWithDiscardedSuggestions: (() => string | undefined) | null = null;
+  private _lexicalSubmitDataGetters: SubmitDataGetters | null = null;
 
   /**
    * The most recent HTML value received from the Lexical editor's onChange
@@ -380,11 +377,11 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
         break
       case "lexical":
         data = this._latestLexicalHtml ?? this.props.value.value;
-        dataWithDiscardedSuggestions = this._lexicalGetDataWithDiscardedSuggestions?.();
+        dataWithDiscardedSuggestions = this._lexicalSubmitDataGetters?.getDataWithDiscardedSuggestions();
         // For Lexical posts, capture the current Yjs state so
         // the revision created by updatePost has a restorable snapshot.
-        if (includeYjsState && this.props.document?._id) {
-          yjsState = getYjsStateBase64ForPost(this.props.document._id, this.props.fieldName);
+        if (includeYjsState) {
+          yjsState = this._lexicalSubmitDataGetters?.getYjsState() ?? null;
         }
         break
       case "ckEditorMarkup":
@@ -567,10 +564,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
       // TODO: figure out a better solution to this problem.
 
       return <div
-        className={classNames(
-          this.getHeightClass(),
-          classes.ckEditorStyles,
-        )}
+        className={this.getHeightClass()}
         onClick={this.interceptDetailsBlockClick.bind(this)}
       >
         {editorWarning && <WarningBanner message={editorWarning} />}
@@ -585,16 +579,17 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
     }
   }
 
-  setLexicalDataWithDiscardedSuggestionsGetter = (fn: (() => string | undefined) | null) => {
-    this._lexicalGetDataWithDiscardedSuggestions = fn;
+  setLexicalSubmitDataGetters = (getters: SubmitDataGetters | null) => {
+    this._lexicalSubmitDataGetters = getters;
   }
 
   renderLexicalEditor = (contents: EditorContents) => {
     const { _classes: classes, placeholder, commentEditor, documentId, collectionName } = this.props;
     const value = (typeof contents?.value === 'string') ? contents.value : "";
+    const PostOrCommentEditor = collectionName === "Comments" ? LexicalCommentEditor : LazyLexicalEditor;
 
-    return <div className={classNames(this.getHeightClass(), classes.ckEditorStyles)}>
-      <LexicalEditor
+    return <div className={this.getHeightClass()}>
+      <PostOrCommentEditor
         data={value}
         placeholder={placeholder}
         onChange={(newValue: string) => {
@@ -603,7 +598,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
         onReady={() => {
           // Lexical editor is ready
         }}
-        onGetDataWithDiscardedSuggestions={this.setLexicalDataWithDiscardedSuggestionsGetter}
+        onSubmitDataGetters={this.setLexicalSubmitDataGetters}
         commentEditor={commentEditor}
         documentId={documentId}
         collectionName={collectionName}

@@ -1,6 +1,3 @@
-import { randomId } from "../random";
-import { getMarkdownItNoPlugins } from "../utils/markdownItPlugins";
-
 // This currently only supports our limited subset of semVer
 export function parseSemver(semver: string) {
   return semver.split(".").map((n) => parseInt(n, 10))
@@ -23,11 +20,6 @@ export function compareVersionNumbers(a: string, b: string): number {
   if (patchA>patchB) return 1;
   if (patchA<patchB) return -1;
   return 0;
-}
-
-export function markdownToHtmlSimple(markdown: string): string {
-  const id = randomId()
-  return getMarkdownItNoPlugins().render(markdown, {docId: id})
 }
 
 // An emptied Lexical editor reports `<p><br></p>` rather than an empty string.

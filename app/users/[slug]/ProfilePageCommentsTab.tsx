@@ -2,7 +2,8 @@
 import React from "react";
 import classNames from "classnames";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
-import CommentsNode from "@/components/comments/CommentsNode";
+import CommentPool from "@/components/comments/CommentPool/CommentPool";
+import { truncatedInitialStates } from "@/components/comments/CommentPool/standardInitialStates";
 import LoadMore from "@/components/common/LoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { profileStyles, TabPanel } from "./profileStyles";
@@ -98,19 +99,17 @@ export function ProfilePageCommentsTabContents({user, settings}: {
       </div>
     )}
     {comments.map((comment) => (
-      <CommentsNode
+      <CommentPool
         key={comment._id}
         treeOptions={{
           condensed: false,
           post: comment.post || undefined,
           tag: comment.tag || undefined,
           showPostTitle: true,
-          forceNotSingleLine: true,
         }}
-        comment={comment}
-        startThreadTruncated={true}
-        loadChildrenSeparately
-        loadDirectReplies
+        comments={[comment]}
+        getInitialStates={truncatedInitialStates}
+        loadReplies="direct"
       />
     ))}
     <LoadMore {...loadMoreProps} />

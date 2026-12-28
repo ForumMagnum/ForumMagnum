@@ -12,7 +12,7 @@ import { CombinedSubscriptionsDropdownItem } from "../CombinedSubscriptionsDropd
  * pulled out so that friendly sites can display them differently.
  */
 const getNotifyMeItems = ({comment, post, currentUser, enableSubscribeToCommentUser, forumType}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsMinimumInfo,
   currentUser: UsersCurrent | null,
   enableSubscribeToCommentUser: boolean,
@@ -61,7 +61,7 @@ const getNotifyMeItems = ({comment, post, currentUser, enableSubscribeToCommentU
  * On other sites, the subscription options are individual menu items.
  */
 export const CommentSubscriptionsDropdownItem = ({comment, post}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsMinimumInfo,
 }) => {
   const { forumType } = useForumType();

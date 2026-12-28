@@ -14,7 +14,7 @@ import type { InboxAction } from './inboxReducer';
 import { useRerunLlmCheck } from './useRerunLlmCheck';
 import LLMScoreBadge from './LLMScoreBadge';
 import { extractRejectionReasonSummary } from '@/lib/rejectionReasonSummary';
-import { PANGRAM_AUTOREJECT_THRESHOLD } from '@/lib/collections/automatedContentEvaluations/constants';
+import { AUTOMATED_REJECTION_MARKER } from '@/lib/collections/automatedContentEvaluations/constants';
 import { isAwaitingReview } from '@/lib/collections/users/reviewGroups';
 
 const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => ({
@@ -234,7 +234,6 @@ const ModerationUserContentItem = ({
     : { collectionName: 'Comments' as const, document: item };
 
   const automatedContentEvaluations = 'automatedContentEvaluations' in item ? item.automatedContentEvaluations : null;
-  const score = automatedContentEvaluations?.pangramScore;
 
   // Show the rerun button when there's no ACE or when ACE is missing the Pangram score
   const showRerunButton = !automatedContentEvaluations || automatedContentEvaluations.pangramScore === null;
@@ -267,7 +266,7 @@ const ModerationUserContentItem = ({
   );
 
   // Autorejections all share one boilerplate reason, so don't show it.
-  const isAutorejected = !!score && score > PANGRAM_AUTOREJECT_THRESHOLD;
+  const isAutorejected = !!item.rejectedReason?.includes(AUTOMATED_REJECTION_MARKER);
   const rejectionLabel = isAutorejected
     ? 'Autorejected'
     : (rejectedReasonSummary[0] ?? 'Rejected');

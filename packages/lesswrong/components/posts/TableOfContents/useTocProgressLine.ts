@@ -27,8 +27,6 @@ interface UseTocProgressLineProps {
   progressBarRef: React.RefObject<HTMLDivElement | null>,
   /** The element containing the ToC rows, whose dots are marked with `TOC_ANCHOR_DATA_ATTRIBUTE` */
   rowsRef: React.RefObject<HTMLDivElement | null>,
-  /** If the post scrolls inside an element other than the window (eg a modal), that element */
-  scrollContainerRef?: React.RefObject<HTMLElement | null>,
   disabled?: boolean,
 }
 
@@ -118,26 +116,18 @@ function interpolateTocY(keypoints: ProgressKeypoint[], contentY: number): numbe
   return keypoints[keypoints.length - 1].tocY;
 }
 
-function updateProgressLine(progressBar: HTMLElement, rows: HTMLElement, scrollContainer: HTMLElement | null) {
+function updateProgressLine(progressBar: HTMLElement, rows: HTMLElement) {
   const contentElement = getContentElement();
   if (!contentElement) return;
 
   const barRect = progressBar.getBoundingClientRect();
   const contentRect = contentElement.getBoundingClientRect();
 
-  // The visible region, and the top of the scrollable document, in viewport coordinates
-  const containerRect = scrollContainer?.getBoundingClientRect();
-  const viewportTop = containerRect?.top ?? 0;
-  const viewportBottom = containerRect?.bottom ?? window.innerHeight;
-  const documentTop = (scrollContainer && containerRect)
-    ? containerRect.top - scrollContainer.scrollTop
-    : -window.scrollY;
-
-  const keypoints = getProgressKeypoints({ barRect, rows, contentRect, documentTop });
+  const keypoints = getProgressKeypoints({ barRect, rows, contentRect, documentTop: -window.scrollY });
   if (keypoints.length < 2) return;
 
-  const lineTop = interpolateTocY(keypoints, viewportTop);
-  const lineBottom = interpolateTocY(keypoints, viewportBottom);
+  const lineTop = interpolateTocY(keypoints, 0);
+  const lineBottom = interpolateTocY(keypoints, window.innerHeight);
 
   // Enforce a minimum height, keeping the line inside the bar
   const lineHeight = Math.max(MIN_LINE_HEIGHT, lineBottom - lineTop);
@@ -169,18 +159,17 @@ function updateProgressLine(progressBar: HTMLElement, rows: HTMLElement, scrollC
  * If the post is being narrated, also positions a mark at the place being
  * read, using the same mapping.
  */
-export function useTocProgressLine({progressBarRef, rowsRef, scrollContainerRef, disabled = false}: UseTocProgressLineProps) {
+export function useTocProgressLine({progressBarRef, rowsRef, disabled = false}: UseTocProgressLineProps) {
   useEffect(() => {
     if (disabled) return;
     const progressBar = progressBarRef.current;
     const rows = rowsRef.current;
     if (!progressBar || !rows) return;
-    const scrollContainer = scrollContainerRef?.current ?? null;
 
     let pendingFrame: number | null = null;
     const update = () => {
       pendingFrame = null;
-      updateProgressLine(progressBar, rows, scrollContainer);
+      updateProgressLine(progressBar, rows);
     };
     const scheduleUpdate = () => {
       if (pendingFrame === null) {
@@ -189,8 +178,7 @@ export function useTocProgressLine({progressBarRef, rowsRef, scrollContainerRef,
     };
 
     update();
-    const scrollTarget: HTMLElement | Window = scrollContainer ?? window;
-    scrollTarget.addEventListener('scroll', scheduleUpdate);
+    window.addEventListener('scroll', scheduleUpdate);
     window.addEventListener('resize', scheduleUpdate);
 
     // Post content can change size after load (eg images loading, sections
@@ -205,14 +193,14 @@ export function useTocProgressLine({progressBarRef, rowsRef, scrollContainerRef,
 
     return () => {
       unsubscribeFromNarrationPosition();
-      scrollTarget.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleUpdate);
       resizeObserver.disconnect();
       if (pendingFrame !== null) {
         window.cancelAnimationFrame(pendingFrame);
       }
     };
-  }, [disabled, progressBarRef, rowsRef, scrollContainerRef]);
+  }, [disabled, progressBarRef, rowsRef]);
 
   // The ToC rows are re-laid-out when the sections change, so re-measure
   // after every render as well
@@ -221,6 +209,6 @@ export function useTocProgressLine({progressBarRef, rowsRef, scrollContainerRef,
     const progressBar = progressBarRef.current;
     const rows = rowsRef.current;
     if (!progressBar || !rows) return;
-    updateProgressLine(progressBar, rows, scrollContainerRef?.current ?? null);
+    updateProgressLine(progressBar, rows);
   });
 }

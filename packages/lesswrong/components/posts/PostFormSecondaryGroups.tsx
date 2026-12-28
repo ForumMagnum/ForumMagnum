@@ -1,9 +1,9 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { useForumType } from '@/components/hooks/useForumType';
 import { MODERATION_GUIDELINES_OPTIONS, postStatusLabels } from "@/lib/collections/posts/constants";
-import { EditablePost, postCanEditHideCommentKarma, PostSubmitMeta, userPassesCrosspostingKarmaThreshold } from "@/lib/collections/posts/helpers";
+import { EditablePost, PostSubmitMeta, userPassesCrosspostingKarmaThreshold } from "@/lib/collections/posts/helpers";
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
-import { fmCrosspostBaseUrlSetting, fmCrosspostSiteNameSetting, isEAForum } from "@/lib/instanceSettings";
+import { fmCrosspostBaseUrlSetting, fmCrosspostSiteNameSetting } from "@/lib/instanceSettings";
 import { getVotingSystems } from "@/lib/voting/getVotingSystem";
 import { OwnableDocument, userIsAdmin, userIsAdminOrMod, userIsMemberOf, userOwns } from "@/lib/vulcan-users/permissions";
 import classNames from "classnames";
@@ -745,18 +745,6 @@ const PostFormSecondaryGroups = ({
                 <FormComponentDatePicker
                   field={field}
                   label="Comments locked to accounts created after"
-                />
-              )}
-            </form.Field>
-          </div>}
-
-          {/* TODO: Consider porting comment-karma visibility controls together with the account preference. */}
-          {isEAForum() && (userIsAdmin(currentUser) || postCanEditHideCommentKarma(currentUser, forumType, form.state.values)) && <div className={classes.fieldWrapper}>
-            <form.Field name="hideCommentKarma">
-              {(field) => (
-                <FormComponentCheckbox
-                  field={field}
-                  label="Hide comment karma"
                 />
               )}
             </form.Field>

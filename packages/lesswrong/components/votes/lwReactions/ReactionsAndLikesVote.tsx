@@ -53,15 +53,14 @@ const styles = defineStyles("ReactionsAndLikesVote", (theme) => ({
   },
 }));
 
-export const ReactionsAndLikesVoteOnComment = ({document, hideKarma=false, collectionName, votingSystem, isSelected=false}: {
+export const ReactionsAndLikesVoteOnComment = ({document, collectionName, votingSystem, isSelected=false}: {
   document: VotingPropsDocument,
-  hideKarma?: boolean,
   collectionName: VoteableCollectionName,
   votingSystem: VotingSystem,
   isSelected?: boolean,
 }) => {
   return <ReactionsAndLikesVote
-    document={document} hideKarma={hideKarma}
+    document={document}
     collectionName={collectionName} votingSystem={votingSystem}
     isSelected={isSelected}
   />
@@ -69,7 +68,6 @@ export const ReactionsAndLikesVoteOnComment = ({document, hideKarma=false, colle
 
 export const ReactionsAndLikesVote = ({
   document,
-  hideKarma=false,
   collectionName,
   votingSystem,
   isSelected=false,
@@ -143,10 +141,10 @@ export const ReactionsAndLikesVote = ({
 }
 
 export const ReactionsAndLikesCommentBottom = ({
-  document, hideKarma=false, commentBodyRef, voteProps, post, collectionName, votingSystem
+  document, commentBodyRef, voteProps, post, collectionName, votingSystem
 }: NamesAttachedReactionsCommentBottomProps) => {
   return <NamesAttachedReactionsCommentBottom
-    document={document} hideKarma={hideKarma} commentBodyRef={commentBodyRef}
+    document={document} commentBodyRef={commentBodyRef}
     voteProps={voteProps} post={post}
     collectionName={collectionName} votingSystem={votingSystem}
   />

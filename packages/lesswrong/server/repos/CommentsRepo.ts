@@ -103,6 +103,27 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
     return rows.map(row => row.postId);
   }
 
+  /**
+   * The IDs of the given comments and of every comment above them in their
+   * threads. This doesn't check whether the comments are visible.
+   */
+  async getCommentIdsWithAncestors(commentIds: string[]): Promise<string[]> {
+    const rows = await this.getRawDb().any<{ _id: string }>(`
+      -- CommentsRepo.getCommentIdsWithAncestors
+      WITH RECURSIVE threads AS (
+        SELECT c."_id", c."parentCommentId"
+        FROM "Comments" c
+        WHERE c."_id" = ANY($(commentIds)::TEXT[])
+        UNION
+        SELECT parent."_id", parent."parentCommentId"
+        FROM "Comments" parent
+        INNER JOIN threads ON parent."_id" = threads."parentCommentId"
+      )
+      SELECT "_id" FROM threads
+    `, { commentIds });
+    return rows.map(row => row._id);
+  }
+
   async getPromotedCommentsOnPosts(postIds: string[]): Promise<(DbComment|null)[]> {
     const rawComments = await this.manyOrNone(`
       -- CommentsRepo.getPromotedCommentsOnPosts

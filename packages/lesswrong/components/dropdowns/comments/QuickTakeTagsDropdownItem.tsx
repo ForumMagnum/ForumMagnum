@@ -5,7 +5,7 @@ import { commentIsTopLevelQuickTake, userCanEditCommentRelevantTags } from '@/li
 import DropdownItem from "../DropdownItem";
 import EditQuickTakeTagsDialog from "./EditQuickTakeTagsDialog";
 
-const QuickTakeTagsDropdownItem = ({comment}: {comment: CommentsList}) => {
+const QuickTakeTagsDropdownItem = ({comment}: {comment: CommentsListBase}) => {
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
 

@@ -271,7 +271,7 @@ function InnerEditorFormComponent<S, R>({
   const throttledSaveBackup = useDebouncedCallback(saveBackup, {
     rateLimitMs: autosaveInterval,
     callOnLeadingEdge: false,
-    onUnmount: "cancelPending",
+    onUnmount: "callIfScheduled",
     allowExplicitCallAfterUnmount: false,
   });
 
@@ -385,6 +385,7 @@ function InnerEditorFormComponent<S, R>({
         if (editorRef.current && shouldSubmitContents(editorRef.current)) {
           const updatedEditorData = await editorRef.current.submitData({ includeYjsState: true });
           if (!isCollabEditor) {
+            throttledSaveBackup.cancelPending();
             saveBackup({
               type: updatedEditorData.originalContents.type,
               value: updatedEditorData.originalContents.data ?? '',
@@ -397,6 +398,10 @@ function InnerEditorFormComponent<S, R>({
         getLocalStorageHandlers(currentEditorType).reset();
         // If we're autosaving (noReload: true) or saving without leaving the form (skipRedirect: true), don't clear the editor!  Also no point in clearing it if we're getting redirected anyways
         const editorStaysOpen = submitOptions?.redirectToEditor || submitOptions?.skipRedirect || submitOptions?.noReload;
+        if (!editorStaysOpen) {
+          // Anything typed while submitting would otherwise be saved again when the editor unmounts
+          throttledSaveBackup.cancelPending();
+        }
         if (editorRef.current && !editorStaysOpen && !isCollabEditor) {
 
           // We have to adjust for a timing issue here that caused text to

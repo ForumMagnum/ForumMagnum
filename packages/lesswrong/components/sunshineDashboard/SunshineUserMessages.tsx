@@ -16,7 +16,7 @@ import ForumIcon from '../common/ForumIcon';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWTooltip from '../common/LWTooltip';
 import { useInitiateConversation } from '../hooks/useInitiateConversation';
-import { useDialog } from '../common/withDialog';
+import { useIsDialogOpen } from '../common/withDialog';
 import { useAppendToEditor, AppendToEditorProvider } from '../editor/AppendToEditorContext';
 import { getHighlightedMessageTemplateIds, getHighlightedRejectionTemplateIds } from './supermod/highlightRules';
 import FormatDate from '../common/FormatDate';
@@ -371,7 +371,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     handleStartConversation();
   }, [dmTabActive, setSidebarTab, handleStartConversation]);
 
-  const { isDialogOpen } = useDialog();
+  const isDialogOpen = useIsDialogOpen();
 
   useGlobalKeydown(useCallback((e: KeyboardEvent) => {
     if (isDialogOpen) return;

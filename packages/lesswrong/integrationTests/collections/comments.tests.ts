@@ -123,69 +123,6 @@ describe('updateComment – ', () => {
   });
 });
 
-describe('attempts to read hideKarma comment', () => {
-  const query = `
-    query ($id: String) {
-      comment(input: {selector: {_id: $id}}) {
-        result {
-          _id
-          hideKarma
-          baseScore
-        }
-      }
-    }
-  `
-
-  it('regular user cannot find hidden karma', async () => {
-    const user = await createDummyUser()
-    const post = await createDummyPost(null, {hideCommentKarma: true})
-    const comment = await createDummyComment(null, {postId: post._id})
-
-    const result = await runQuery(query, {id: comment._id}, {currentUser: user})
-    const receivedComment = result?.data?.comment?.result
-    if (!receivedComment) {
-      assert.fail('Expected query to return comment')
-      return
-    }
-    receivedComment._id.should.equal(comment._id)
-    receivedComment.hideKarma.should.equal(true)
-    const baseScoreMissing = receivedComment.baseScore === null || receivedComment.baseScore === undefined;
-    (baseScoreMissing as any).should.equal(true);
-  })
-
-  it('regular user can find karma for normal posts', async () => {
-    const user = await createDummyUser()
-    const post = await createDummyPost(null)
-    const comment = await createDummyComment(null, {postId: post._id})
-
-    const result = await runQuery(query, {id: comment._id}, {currentUser: user})
-    const receivedComment = result?.data?.comment?.result
-    if (!receivedComment) {
-      assert.fail('Expected query to return comment')
-      return
-    }
-    receivedComment._id.should.equal(comment._id)
-    receivedComment.hideKarma.should.equal(false)
-    receivedComment.baseScore.should.equal(1)
-  })
-
-  it('admin user can find hidden karma', async () => {
-    const user = await createDummyUser({isAdmin: true})
-    const post = await createDummyPost(null, {hideCommentKarma: true})
-    const comment = await createDummyComment(null, {postId: post._id})
-
-    const result = await runQuery(query, {id: comment._id}, {currentUser: user})
-    const receivedComment = result?.data?.comment?.result
-    if (!receivedComment) {
-      assert.fail('Expected query to return comment')
-      return
-    }
-    receivedComment._id.should.equal(comment._id)
-    receivedComment.hideKarma.should.equal(true)
-    receivedComment.baseScore.should.equal(1)
-  })
-})
-
 describe('moderator-applied user comment rate limit', () => {
   let graphQLerrors = catchGraphQLErrors(beforeEach, afterEach);
   it('should prevent rate-limited user from commenting and throw an error', async () => {

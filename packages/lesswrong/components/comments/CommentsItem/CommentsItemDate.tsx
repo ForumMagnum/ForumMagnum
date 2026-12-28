@@ -43,7 +43,7 @@ const styles = defineStyles("CommentsItemDate", (theme: ThemeType) => ({
 }));
 
 type CommentsItemDateProps = UseCommentLinkProps & {
-  comment: CommentsList,
+  comment: CommentsListBase,
   preventDateFormatting?: boolean,
   className?: string,
 };
@@ -88,14 +88,14 @@ const CommentsItemDate = ({comment, preventDateFormatting, className, ...rest}: 
   );
 }
 
-const markCommentAsEdited = (comment: CommentsList): boolean => {
+const markCommentAsEdited = (comment: CommentsListBase): boolean => {
   if (!comment.lastEditedAt) return false;
   const timeBetweenPostingAndEditingMs = new Date(comment.lastEditedAt).getTime() - new Date(comment.postedAt).getTime();
   return (timeBetweenPostingAndEditingMs > EDIT_GRACE_PERIOD);
 }
 
 const CommentDateTooltip = ({comment}: {
-  comment: CommentsList
+  comment: CommentsListBase
 }) => {
   if (markCommentAsEdited(comment) && comment.lastEditedAt) {
     return <>

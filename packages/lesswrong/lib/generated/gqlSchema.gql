@@ -383,6 +383,13 @@ extend type Mutation {
 }
 
 extend type Query {
+  """
+  The given comments, as long as the current user can access them, and the
+  comments above them in their threads. The ones above are only there for
+  context, so any that lists of comments leave out (eg rejected ones, or on AF,
+  ones that aren't on AF) are left out here too.
+  """
+  CommentsWithAncestors(commentIds: [String!]!): [Comment!]!
   CommentEmbeddingSearch(query: String!, scoreBias: Float): [Comment!]!
   CommentEmbeddingSimilaritySearch(commentId: String!, scoreBias: Float): [Comment!]!
 }
@@ -1032,6 +1039,42 @@ type UserContentFeedEntry {
 
 extend type Query {
   UserContentFeed(userId: String!, limit: Int, cutoff: Date, offset: Int, sortBy: String, filter: String): UserContentFeedQueryResults!
+}
+
+enum SearchResultType {
+  posts
+  comments
+  tags
+  users
+  sequences
+}
+
+type SearchResult {
+  type: SearchResultType!
+  "Plain text from the part of the document that best matches the query"
+  snippet: String
+  post: Post
+  comment: Comment
+  tag: Tag
+  user: User
+  sequence: Sequence
+}
+
+type SearchResults {
+  results: [SearchResult!]!
+  totalCount: Int!
+}
+
+extend type Query {
+  """
+  Keyword search. Several authorSlugs or tagSlugs match documents with any of
+  them. Posts and comments match the tags of the post, and tags match themselves.
+  Users and sequences have no tags, and tags have no author.
+  Dates are when a post or comment was published, or when a tag, user or
+  sequence was created: from after, up to but not including before. They can be
+  YYYY-MM-DD or a full ISO 8601 time, in UTC.
+  """
+  search(query: String!, types: [SearchResultType!], authorSlugs: [String!], tagSlugs: [String!], after: String, before: String, limit: Int! = 10, offset: Int! = 0): SearchResults!
 }
 
 extend type Mutation {
@@ -2361,7 +2404,6 @@ type Comment {
   promotedByUserId: String
   promotedByUser: User
   promotedAt: Date
-  hideKarma: Boolean
   wordCount: Int
   htmlBody: String
   votingSystem: String!
@@ -2409,7 +2451,7 @@ type Comment {
   currentUserExtendedVote: JSON
   allVotes: [Vote!]
   voteCount: Float!
-  baseScore: Float
+  baseScore: Float!
   extendedScore: JSON
   score: Float!
   afBaseScore: Float
@@ -4794,6 +4836,7 @@ type Post {
   globalEvent: Boolean!
   mongoLocation: JSON
   googleLocation: JSON
+  cityName: String
   location: String
   contactInfo: String
   facebookLink: String
@@ -4818,7 +4861,6 @@ type Post {
   disableSidenotes: Boolean!
   moderationStyle: String
   ignoreRateLimits: Boolean
-  hideCommentKarma: Boolean!
   commentCount: Float!
   topLevelCommentCount: Float!
   recentComments(commentsLimit: Int, maxAgeHours: Int, af: Boolean): [Comment!]
@@ -7038,6 +7080,7 @@ type Revision {
   ckEditorMarkup: String
   wordCount: Float!
   htmlHighlight: String!
+  htmlFeedExcerpt: String!
   htmlHighlightStartingAtHash(hash: String): String!
   plaintextDescription: String!
   plaintextMainText(maxLength: Int): String!
@@ -7066,6 +7109,7 @@ type RevisionExcerpt {
   editedAt: Date!
   wordCount: Float!
   htmlHighlight: String!
+  htmlExcerpt(maxLength: Int!): String!
   plaintextDescription: String!
 }
 
@@ -8083,7 +8127,6 @@ type User {
   sortDraftsBy: String
   reactPaletteStyle: ReactPaletteStyle
   noKibitz: Boolean
-  showHideKarmaOption: Boolean
   showPostAuthorCard: Boolean
   narrationVoiceId: String
   narrationNamePronunciation: String
@@ -8277,7 +8320,7 @@ type User {
   careerStage: [String!]
   website: String
   bio: String
-  htmlBio: String!
+  htmlBio(maxLength: Int): String!
   fmCrosspostUserId: String
   linkedinProfileURL: String
   facebookProfileURL: String
@@ -8701,7 +8744,6 @@ input CreateCommentDataInput {
   nominatedForReview: String
   reviewingForReview: String
   promotedByUserId: String
-  hideKarma: Boolean
   legacy: Boolean
   legacyId: String
   legacyPoll: Boolean
@@ -8750,7 +8792,6 @@ input UpdateCommentDataInput {
   reviewingForReview: String
   promoted: Boolean
   promotedByUserId: String
-  hideKarma: Boolean
   legacy: Boolean
   legacyId: String
   legacyPoll: Boolean
@@ -9363,7 +9404,6 @@ input CreatePostDataInput {
   disableSidenotes: Boolean
   moderationStyle: String
   ignoreRateLimits: Boolean
-  hideCommentKarma: Boolean
   collabEditorDialogue: Boolean
   rejected: Boolean
   rejectedReason: String
@@ -9478,7 +9518,6 @@ input UpdatePostDataInput {
   disableSidenotes: Boolean
   moderationStyle: String
   ignoreRateLimits: Boolean
-  hideCommentKarma: Boolean
   collabEditorDialogue: Boolean
   rejected: Boolean
   rejectedReason: String
@@ -10244,7 +10283,6 @@ input CreateUserDataInput {
   legacy: Boolean
   commentSorting: String
   noKibitz: Boolean
-  showHideKarmaOption: Boolean
   showPostAuthorCard: Boolean
   hideIntercom: Boolean
   hailboxOptIn: Boolean
@@ -10409,7 +10447,6 @@ input UpdateUserDataInput {
   sortDraftsBy: String
   reactPaletteStyle: ReactPaletteStyle
   noKibitz: Boolean
-  showHideKarmaOption: Boolean
   showPostAuthorCard: Boolean
   narrationVoiceId: String
   narrationNamePronunciation: String

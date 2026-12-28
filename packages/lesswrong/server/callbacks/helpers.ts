@@ -1,4 +1,4 @@
-import { randomSecret } from "@/lib/random";
+import { randomSecret } from "@/server/utils/randomSecret";
 
 export function getRejectionMessage(rejectedContentLink: string, rejectedReason: string|null) {
   // The supermod composer can send the entire message (with a possibly

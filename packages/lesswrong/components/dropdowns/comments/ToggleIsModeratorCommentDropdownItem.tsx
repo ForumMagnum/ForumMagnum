@@ -15,7 +15,7 @@ const CommentsListUpdateMutation = gql(`
   }
 `);
 
-const ToggleIsModeratorCommentDropdownItem = ({comment}: {comment: CommentsList}) => {
+const ToggleIsModeratorCommentDropdownItem = ({comment}: {comment: CommentsListBase}) => {
   const currentUser = useCurrentUser();
   const [updateComment] = useMutation(CommentsListUpdateMutation);
 

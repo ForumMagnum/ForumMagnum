@@ -7,7 +7,7 @@ import { useCurrentUser } from '../../common/withUser';
 import DropdownItem from "../DropdownItem";
 
 const BanUserFromAllPostsDropdownItem = ({comment, post}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsBase,
 }) => {
   const currentUser = useCurrentUser();

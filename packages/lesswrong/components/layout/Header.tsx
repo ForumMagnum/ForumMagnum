@@ -24,7 +24,6 @@ import HeaderSubtitle from "@/components/common/HeaderSubtitle";
 import { Typography } from "@/components/common/Typography";
 import ForumIcon from "@/components/common/ForumIcon";
 import { isHomeRoute } from '@/lib/routeChecks';
-import NotificationsMenu from "../notifications/NotificationsMenu";
 import { IsLlmChatSidebarOpenContext } from './Layout';
 import { LLM_CHAT_SIDEBAR_WIDTH } from '../languageModels/llmChatSidebarWidth';
 import { useIsOnGrayBackground } from '../hooks/useIsOnGrayBackground';
@@ -38,6 +37,9 @@ import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
 import { gql } from '@/lib/generated/gql-codegen';
 import { breakpoints } from '@/lib/breakpoints';
 import { headerIconButtonStyles } from './headerButtonStyles';
+import dynamic from 'next/dynamic';
+
+const NotificationsMenu = dynamic(() => import("../notifications/NotificationsMenu"), { ssr: false });
 
 /** Height of the fundraiser banner */
 export const FUNDRAISER_BANNER_HEIGHT = 34;

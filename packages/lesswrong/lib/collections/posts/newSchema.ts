@@ -1,5 +1,6 @@
 import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD, DEFAULT_LATEST_REVISION_ID_FIELD, DEFAULT_LEGACY_DATA_FIELD, DEFAULT_SCHEMA_VERSION_FIELD } from "@/lib/collections/helpers/sharedFieldConstants";
 import { getDomain } from "../../vulcan-lib/utils";
+import { getCityName } from "../../geocoding";
 import moment from "moment";
 import {
   googleLocationToMongoLocation, accessFilterMultiple,
@@ -15,7 +16,6 @@ import {
   optionalUrlRegex
 } from "../../utils/schemaUtils";
 import {
-  postCanEditHideCommentKarma,
   postGetPageUrl,
   postGetEmailShareUrl,
   postGetTwitterShareUrl,
@@ -1901,7 +1901,7 @@ const schema = {
       // This differs from the `defaultValue` because it varies by forum-type
       // and we don't have a setup for `accepted_schema.sql` to vary by forum type.
       onCreate: async ({ document, context }) => {
-        const votingSystem = ('votingSystem' in document && !!votingSystemNames.safeParse(document.votingSystem as string).success)
+        const votingSystem = ('votingSystem' in document && typeof document.votingSystem === 'string' && votingSystemNames.has(document.votingSystem))
           ? document.votingSystem
           : defaultVotingSystem;
 
@@ -3237,6 +3237,13 @@ const schema = {
       },
     },
   },
+  cityName: {
+    graphql: {
+      outputType: "String",
+      canRead: [documentIsNotDeleted],
+      resolver: (post) => getCityName(post.googleLocation),
+    },
+  },
   location: {
     database: {
       type: "TEXT",
@@ -3601,6 +3608,7 @@ const schema = {
       },
     },
   },
+  /** @deprecated Unused; the column is kept until a follow-up migration drops it. */
   hideCommentKarma: {
     database: {
       type: "BOOL",
@@ -3608,16 +3616,6 @@ const schema = {
       denormalized: true,
       canAutofillDefault: true,
       nullable: false,
-    },
-    graphql: {
-      outputType: "Boolean!",
-      inputType: "Boolean",
-      canRead: ["guests"],
-      canUpdate: ["admins", (user, post, context) => postCanEditHideCommentKarma(user, context.forumType, post)],
-      canCreate: ["admins", (user) => !!user?.showHideKarmaOption],
-      validation: {
-        optional: true,
-      },
     },
   },
   commentCount: {

@@ -40,7 +40,7 @@ const styles = defineStyles('IframeWidgetClearComponent', (theme: ThemeType) => 
   },
 }));
 
-export function IframeWidgetClearComponent({ nodeKey }: { nodeKey: NodeKey }) {
+export default function IframeWidgetClearComponent({ nodeKey }: { nodeKey: NodeKey }) {
   const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const isEditable = useLexicalEditable();

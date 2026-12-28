@@ -15,7 +15,7 @@ import ScoreBreakdownDropdownItem from "../dropdowns/ScoreBreakdownDropdownItem"
 import { FeedCommentMetaInfo } from "./ultraFeedTypes";
 
 const UltraFeedCommentActions = ({ comment, post, closeMenu, showEdit, onSeeLess, isSeeLessMode, commentMetaInfo }: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsMinimumInfo,
   closeMenu?: () => void,
   showEdit: () => void,

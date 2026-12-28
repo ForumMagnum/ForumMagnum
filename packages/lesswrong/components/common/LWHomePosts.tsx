@@ -541,6 +541,10 @@ const LWHomePosts = ({ children, }: {
   />;
 
   const settingsPotentiallyVisible = desktopSettingsVisible || mobileSettingsVisible;
+  const [settingsHaveBeenVisible, setSettingsHaveBeenVisible] = useState(settingsPotentiallyVisible);
+  if (settingsPotentiallyVisible && !settingsHaveBeenVisible) {
+    setSettingsHaveBeenVisible(true);
+  }
   const settingsVisibleClassName = classNames({
     [classes.hideOnDesktop]: !desktopSettingsVisible,
     [classes.hideOnMobile]: !mobileSettingsVisible,
@@ -557,14 +561,14 @@ const LWHomePosts = ({ children, }: {
         [classes.tagFilterSettingsExpandedMobile]: mobileSettingsVisible,
       })}>
         <div className={classes.tagFilterSettingsContent}>
-          <TagFilterSettings
+          {settingsHaveBeenVisible && <TagFilterSettings
             filterSettings={filterSettings}
             suggestedTagsQueryRef={suggestedTagsQueryRef}
             setPersonalBlogFilter={setPersonalBlogFilter}
             setTagFilter={setTagFilter}
             removeTagFilter={removeTagFilter}
             flexWrapEndGrow={false}
-          />
+          />}
           {selectedTab === 'recombee-hybrid' && hasSetAnyFilters && <div className={classes.enrichedTagFilterNotice}>
             In the Enriched tab, filters apply only to "Recent" posts, not "Recommended" posts.
           </div>}

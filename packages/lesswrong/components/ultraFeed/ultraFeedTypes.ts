@@ -239,14 +239,14 @@ export interface DisplayFeedCommentThread {
   comments: UltraFeedComment[];
   commentMetaInfos: {[commentId: string]: FeedCommentMetaInfo};
   postSources?: FeedItemSourceType[] | null;
-  post?: PostsListWithVotes | null;
+  post?: UltraFeedPost | null;
   postMetaInfo?: FeedPostMetaInfo;
 }
 
 export interface DisplayFeedPost {
   _id: string;
   postMetaInfo: FeedPostMetaInfo;
-  post: PostsListWithVotes;
+  post: UltraFeedPost;
 }
 
 

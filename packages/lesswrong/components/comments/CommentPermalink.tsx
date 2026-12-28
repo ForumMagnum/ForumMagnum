@@ -1,14 +1,13 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { commentIsHiddenPendingReview } from '../../lib/collections/comments/helpers';
-import { commentPermalinkStyleSetting } from '@/lib/instanceSettings';
-import { scrollFocusOnElement } from '@/lib/scrollUtils';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import Loading from "../vulcan-core/Loading";
 import Divider from "../common/Divider";
 import CommentOnPostWithReplies from "./CommentOnPostWithReplies";
 import CommentWithReplies from "./CommentWithReplies";
+import SeeInContextLink from "./SeeInContextLink";
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
 import { useCurrentUserId, useFilteredCurrentUser } from '../common/withUser';
@@ -64,7 +63,6 @@ const CommentPermalink = ({
   const classes = useStyles(styles);
   const currentUserId = useCurrentUserId();
   const currentUserIsAdminOrMod = useFilteredCurrentUser(userIsAdminOrMod);
-  const hasInContextComments = commentPermalinkStyleSetting.get(forumType) === 'in-context'
 
   const { data, loading, error, refetch } = useQuery(CommentWithRepliesFragmentQuery, {
     variables: { documentId: documentId },
@@ -96,14 +94,9 @@ const CommentPermalink = ({
     </div>
   </div>
 
-  const commentNodeProps = {
-    treeOptions: {
-      refetch,
-      showPostTitle: false,
-    },
-    forceUnTruncated: true,
-    forceUnCollapsed: true,
-    noAutoScroll: true
+  const treeOptions = {
+    refetch,
+    showPostTitle: false,
   };
   
   // If there's a `?commentId=...` in the URL for a comment but the comment is
@@ -126,24 +119,23 @@ const CommentPermalink = ({
               key={comment._id}
               post={post}
               comment={comment}
-              commentNodeProps={commentNodeProps}
+              treeOptions={treeOptions}
+              forceUnTruncated
+              forceUnCollapsed
             />
           ) : (
             <CommentWithReplies
               key={comment._id}
               comment={comment}
-              commentNodeProps={commentNodeProps}
+              treeOptions={treeOptions}
+              forceUnTruncated
+              forceUnCollapsed
               initialMaxChildren={5}
             />
           )}
         </NarrationCommentPlaceContext>
         <div className={classes.seeInContext}>
-          <a href={`#${documentId}`} onClick={(e) => {
-            if (!hasInContextComments) return;
-
-            scrollFocusOnElement({ id: comment._id, options: { behavior: "smooth" } });
-            e.preventDefault()
-          }}>See in context</a>
+          <SeeInContextLink comment={comment} />
         </div>
       </div>
       <div className={classes.dividerMargins}>

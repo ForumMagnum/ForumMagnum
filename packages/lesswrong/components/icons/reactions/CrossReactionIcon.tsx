@@ -1,4 +1,5 @@
 import React from "react";
+import { SpriteUse } from "../SpriteUse";
 
 export const CrossReactionIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -7,6 +8,6 @@ export const CrossReactionIcon = (props: React.SVGProps<SVGSVGElement>) => (
     viewBox="0 0 12 12"
     {...props}
   >
-    <use href="/icons/votes.svg#cross" />
+    <SpriteUse name="cross" />
   </svg>
 );
