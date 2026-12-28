@@ -784,7 +784,7 @@ type Documents = {
     "\n  fragment WithVoteMultiDocument on MultiDocument {\n    ...MultiDocumentMinimumInfo\n  }\n": types.WithVoteMultiDocumentDoc,
     "\n  fragment NarrationRecordingAlignmentFragment on NarrationRecordingAlignment {\n    _id\n    timingsUrl\n  }\n": types.NarrationRecordingAlignmentFragmentDoc,
     "\n  fragment NarrationRecordingFragment on NarrationRecording {\n    _id\n    audioUrl\n    durationMs\n  }\n": types.NarrationRecordingFragmentDoc,
-    "\n  fragment NarrationScriptFragment on NarrationScript {\n    _id\n    scriptUrl\n    segments {\n      _id\n      segmentIndex\n      startBlockIndex\n      endBlockIndex\n      characterCount\n    }\n  }\n": types.NarrationScriptFragmentDoc,
+    "\n  fragment NarrationScriptFragment on NarrationScript {\n    _id\n    scriptUrl\n    segments {\n      _id\n      segmentIndex\n      startBlockIndex\n      endBlockIndex\n      characterCount\n    }\n    skippableBlocks {\n      documentIndex\n      isImage\n      isInFootnote\n    }\n  }\n": types.NarrationScriptFragmentDoc,
     "\n  fragment NarrationSegmentAudioFragment on NarrationSegmentAudio {\n    _id\n    narrationSegmentId\n    audioUrl\n    timingsUrl\n    durationMs\n  }\n": types.NarrationSegmentAudioFragmentDoc,
     "\n  fragment NotificationsList on Notification {\n    _id\n    documentId\n    documentType\n    deleted\n    userId\n    createdAt\n    link\n    message\n    type\n    viewed\n    extraData\n  }\n": types.NotificationsListDoc,
     "\n  fragment PetrovDayActionInfo on PetrovDayAction {\n    _id\n    createdAt\n    userId\n    actionType\n    data\n  }\n": types.PetrovDayActionInfoDoc,
@@ -1047,7 +1047,7 @@ const fragmentSources = {
   "MultiDocumentWithContributorsRevision": "fragment MultiDocumentWithContributorsRevision on MultiDocument{...MultiDocumentRevision contributors(version:$version){totalCount contributors{user{...UsersMinimumInfo}currentAttributionCharCount contributionScore}}arbitalLinkedPages{...ArbitalLinkedPagesFragment}textLastUpdatedAt}",
   "NarrationRecordingAlignmentFragment": "fragment NarrationRecordingAlignmentFragment on NarrationRecordingAlignment{_id timingsUrl}",
   "NarrationRecordingFragment": "fragment NarrationRecordingFragment on NarrationRecording{_id audioUrl durationMs}",
-  "NarrationScriptFragment": "fragment NarrationScriptFragment on NarrationScript{_id scriptUrl segments{_id segmentIndex startBlockIndex endBlockIndex characterCount}}",
+  "NarrationScriptFragment": "fragment NarrationScriptFragment on NarrationScript{_id scriptUrl segments{_id segmentIndex startBlockIndex endBlockIndex characterCount}skippableBlocks{documentIndex isImage isInFootnote}}",
   "NarrationSegmentAudioFragment": "fragment NarrationSegmentAudioFragment on NarrationSegmentAudio{_id narrationSegmentId audioUrl timingsUrl durationMs}",
   "NotificationsList": "fragment NotificationsList on Notification{_id documentId documentType deleted userId createdAt link message type viewed extraData}",
   "PetrovDayActionInfo": "fragment PetrovDayActionInfo on PetrovDayAction{_id createdAt userId actionType data}",
@@ -4306,7 +4306,7 @@ export function gql(source: "\n  fragment NarrationRecordingFragment on Narratio
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment NarrationScriptFragment on NarrationScript {\n    _id\n    scriptUrl\n    segments {\n      _id\n      segmentIndex\n      startBlockIndex\n      endBlockIndex\n      characterCount\n    }\n  }\n"): Documents["\n  fragment NarrationScriptFragment on NarrationScript {\n    _id\n    scriptUrl\n    segments {\n      _id\n      segmentIndex\n      startBlockIndex\n      endBlockIndex\n      characterCount\n    }\n  }\n"];
+export function gql(source: "\n  fragment NarrationScriptFragment on NarrationScript {\n    _id\n    scriptUrl\n    segments {\n      _id\n      segmentIndex\n      startBlockIndex\n      endBlockIndex\n      characterCount\n    }\n    skippableBlocks {\n      documentIndex\n      isImage\n      isInFootnote\n    }\n  }\n"): Documents["\n  fragment NarrationScriptFragment on NarrationScript {\n    _id\n    scriptUrl\n    segments {\n      _id\n      segmentIndex\n      startBlockIndex\n      endBlockIndex\n      characterCount\n    }\n    skippableBlocks {\n      documentIndex\n      isImage\n      isInFootnote\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

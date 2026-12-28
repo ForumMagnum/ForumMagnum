@@ -1,4 +1,6 @@
 import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD } from "@/lib/collections/helpers/sharedFieldConstants";
+import { parseDocumentFromString } from "@/lib/domParser";
+import { findSkippableBlocks } from "@/lib/narration/narrationBlocks";
 import { accessFilterMultiple } from "@/lib/utils/schemaUtils";
 
 const schema = {
@@ -63,6 +65,24 @@ const schema = {
           { sort: { segmentIndex: 1 } },
         ).fetch();
         return await accessFilterMultiple(context.currentUser, "NarrationSegments", segments, context);
+      },
+    },
+  },
+  /**
+   * These are worked out from the revision, rather than being part of the
+   * script, because that would mean making every script again, and all of the
+   * audio that was generated from them.
+   */
+  skippableBlocks: {
+    graphql: {
+      outputType: "[NarrationSkippableBlock!]!",
+      canRead: ["guests"],
+      resolver: async (narrationScript, args, context) => {
+        const revision = await context.loaders.Revisions.load(narrationScript.revisionId);
+        if (!revision?.html) {
+          throw new Error(`Revision ${narrationScript.revisionId} has no html`);
+        }
+        return findSkippableBlocks(parseDocumentFromString(revision.html).document.body);
       },
     },
   },

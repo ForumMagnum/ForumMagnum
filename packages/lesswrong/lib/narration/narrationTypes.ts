@@ -83,6 +83,14 @@ export interface NarrationScript {
   blocks: NarrationScriptBlock[]
 }
 
+/** A block of a post that a listener can choose to skip */
+export interface NarrationSkippableBlock {
+  /** The same as in the NarrationScriptBlocks that are made from it */
+  documentIndex: number
+  isImage: boolean
+  isInFootnote: boolean
+}
+
 /** The text sent to the speech model for a segment is its blocks' speech, joined with this */
 export const NARRATION_BLOCK_SEPARATOR = "\n\n";
 

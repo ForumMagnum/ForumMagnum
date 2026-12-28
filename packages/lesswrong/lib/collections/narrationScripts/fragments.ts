@@ -11,5 +11,10 @@ export const NarrationScriptFragment = gql(`
       endBlockIndex
       characterCount
     }
+    skippableBlocks {
+      documentIndex
+      isImage
+      isInFootnote
+    }
   }
 `);

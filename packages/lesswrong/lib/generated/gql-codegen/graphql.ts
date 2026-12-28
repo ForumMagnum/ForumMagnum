@@ -5383,6 +5383,7 @@ export type NarrationScript = {
   revisionId: Scalars['String']['output'];
   scriptUrl: Maybe<Scalars['String']['output']>;
   segments: Array<NarrationSegment>;
+  skippableBlocks: Array<NarrationSkippableBlock>;
 };
 
 export type NarrationSegment = {
@@ -5413,6 +5414,13 @@ export type NarrationSegmentAudio = {
   timingsUrl: Maybe<Scalars['String']['output']>;
   userId: Maybe<Scalars['String']['output']>;
   voiceId: Scalars['String']['output'];
+};
+
+export type NarrationSkippableBlock = {
+  __typename?: 'NarrationSkippableBlock';
+  documentIndex: Scalars['Int']['output'];
+  isImage: Scalars['Boolean']['output'];
+  isInFootnote: Scalars['Boolean']['output'];
 };
 
 export type NarrationVoice = {
@@ -20778,7 +20786,7 @@ export type NarrationRecordingAlignmentFragment = { __typename?: 'NarrationRecor
 
 export type NarrationRecordingFragment = { __typename?: 'NarrationRecording', _id: string, audioUrl: string, durationMs: number };
 
-export type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<{ __typename?: 'NarrationSegment', _id: string, segmentIndex: number, startBlockIndex: number, endBlockIndex: number, characterCount: number }> };
+export type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<{ __typename?: 'NarrationSegment', _id: string, segmentIndex: number, startBlockIndex: number, endBlockIndex: number, characterCount: number }>, skippableBlocks: Array<{ __typename?: 'NarrationSkippableBlock', documentIndex: number, isImage: boolean, isInFootnote: boolean }> };
 
 export type NarrationSegmentAudioFragment = { __typename?: 'NarrationSegmentAudio', _id: string, narrationSegmentId: string, audioUrl: string | null, timingsUrl: string | null, durationMs: number | null };
 
