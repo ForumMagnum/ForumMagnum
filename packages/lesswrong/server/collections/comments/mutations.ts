@@ -56,12 +56,29 @@ async function applyParentCommentContext(
   data.tagId = parentComment.tagId ?? null;
 }
 
+async function getActiveParentThreadLock(parentCommentId: string | null | undefined, context: ResolverContext): Promise<Date | null> {
+  if (!parentCommentId) return null;
+  const parentComment = await context.loaders.Comments.load(parentCommentId);
+  const lockedUntil = parentComment?.repliesBlockedUntil ?? null;
+  return lockedUntil && lockedUntil > new Date() ? lockedUntil : null;
+}
+
+async function assertParentThreadNotLocked(user: DbUser, parentCommentId: string | null | undefined, context: ResolverContext) {
+  if (userCanDo(user, 'comments.replyOnBlocked.all')) return;
+  if (await getActiveParentThreadLock(parentCommentId, context)) {
+    throw new GraphQLError("A moderator has deactivated replies on this comment.", {
+      extensions: { code: "FORBIDDEN", noSentryCapture: true },
+    });
+  }
+}
+
 async function newCheck(user: DbUser | null, document: CreateCommentDataInput | null, context: ResolverContext) {
   if (!user || !document) return false;
 
   await applyParentCommentContext(document, context, user);
   
   newCommentsEmptyCheck(document);
+  await assertParentThreadNotLocked(user, document.parentCommentId, context);
   if (!document.draft) {
     await commentsRateLimit(document.postId ?? null, user, context);
   }
@@ -88,6 +105,7 @@ async function newCheck(user: DbUser | null, document: CreateCommentDataInput | 
 async function editCheck(user: DbUser | null, document: DbComment | null, context: ResolverContext, previewDocument: DbComment) {
   if (!user || !document) return false;
   if (document.draft && !previewDocument.draft) {
+    await assertParentThreadNotLocked(user, document.parentCommentId, context);
     await commentsRateLimit(document.postId, user, context);
   }
   return userOwns(user, document)
@@ -138,7 +156,8 @@ export async function createComment({ data }: CreateCommentInput, context: Resol
   data = await commentsNewOperations(data, currentUser, context);
   data = await commentsNewUserApprovedStatus(data, context);
 
-  const dataWithId = { ...data, _id: documentId };
+  const repliesBlockedUntil = await getActiveParentThreadLock(data.parentCommentId, context);
+  const dataWithId = { ...data, _id: documentId, repliesBlockedUntil };
   const afterCreateProperties = await insertAndReturnCreateAfterProps(dataWithId, 'Comments', callbackProps);
   let documentWithId = afterCreateProperties.document;
 

@@ -208,7 +208,7 @@ export const CommentsItemMeta = ({
       {post && <CommentShortformIcon comment={comment} post={post} />}
       {!showCommentTitle && <CommentDiscussionIcon comment={comment} small />}
       {parentToggle && <ShowParentComment active={parentToggle === "hide"} onClick={toggleParent} />}
-      {(showCollapseButtons || collapsed) &&
+      {toggleCollapse && (showCollapseButtons || collapsed) &&
         <a className={classes.collapse} onClick={toggleCollapse}>
           <>[<span className={classes.collapseCharacter}>{collapsed ? "+" : "-"}</span>]</>
         </a>

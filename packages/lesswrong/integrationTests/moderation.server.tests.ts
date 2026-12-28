@@ -20,6 +20,8 @@ import {
   userCanEditUsersBannedUserIds,
 } from '../lib/collections/users/helpers';
 import { randomId } from "../lib/random";
+import { Comments } from '../server/collections/comments/collection';
+import moment from 'moment';
 
 describe('userIsBannedFromPost --', () => {
   it('returns false if post.bannedUserIds does not contain exist', async () => {
@@ -692,5 +694,42 @@ describe('CommentLock permissions --', ()=> {
     });
     assertIsPermissionsFlavoredError(graphQLerrors.getErrors());
   });
-
+  it("CommentsNew should fail if the parent comment is in a locked thread", async () => {
+    const user = await createDummyUser()
+    const post = await createDummyPost()
+    const parentComment = await createDummyComment(user, {postId: post._id})
+    await Comments.rawUpdateOne({_id: parentComment._id}, {$set: {repliesBlockedUntil: moment().add(1, 'day').toDate()}})
+    const query = `
+      mutation CommentsNew {
+        createComment(data:{postId:"${post._id}", parentCommentId:"${parentComment._id}", contents: { originalContents: { type: "markdown", data: "test" } } }){
+          data {
+            postId
+          }
+        }
+      }
+    `;
+    await withNoLogs(async () => {
+      const response = runQuery(query, {}, {currentUser:user})
+      await (response as any).should.be.rejectedWith("A moderator has deactivated replies on this comment.");
+    });
+    graphQLerrors.getErrors();
+  });
+  it("Moderator replies in a locked thread should inherit the lock", async () => {
+    const moderator = await createDummyUser({groups:['sunshineRegiment']})
+    const post = await createDummyPost()
+    const parentComment = await createDummyComment(moderator, {postId: post._id})
+    const lockedUntil = moment().add(1, 'day').toDate();
+    await Comments.rawUpdateOne({_id: parentComment._id}, {$set: {repliesBlockedUntil: lockedUntil}})
+    const query = `
+      mutation CommentsNew {
+        createComment(data:{postId:"${post._id}", parentCommentId:"${parentComment._id}", contents: { originalContents: { type: "markdown", data: "test" } } }){
+          data {
+            repliesBlockedUntil
+          }
+        }
+      }
+    `;
+    const response = await runQuery(query, {}, {currentUser:moderator}) as any;
+    expect(new Date(response.data.createComment.data.repliesBlockedUntil).getTime()).to.equal(lockedUntil.getTime());
+  });
 })
