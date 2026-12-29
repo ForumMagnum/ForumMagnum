@@ -78,14 +78,34 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
   tabs: {
     marginTop: 12,
     width: '100%',
+    '& .MuiTabs-scroller': {
+      display: 'block',
+    },
     '& .MuiTabs-indicator': {
       height: "100%",
       backgroundColor: 'unset'
     }
   },
+  reviewsActive: {
+    position: 'relative',
+    overflow: 'visible',
+    '& .MuiTab-root.MuiTab-selected': {
+      borderRight: 'none',
+    },
+    // Extend the panel shadow up the right edge without casting a shadow over the year links.
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      pointerEvents: 'none',
+      inset: 0,
+      borderTopRightRadius: 8,
+      boxShadow: `0px 4px 4px ${theme.palette.greyAlpha(0.1)}`,
+      clipPath: 'inset(0 -8px -8px 100%)',
+    },
+  },
   tab: {
     fontSize: '1rem',
-    minWidth: 120,
+    minWidth: 0,
     padding: 8,
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
@@ -200,7 +220,7 @@ export const AnnualReviewPage = ({year}: {year: string}) => {
             value={activeTab}
             onChange={handleChangeTab}
             fullWidth
-            className={classes.tabs}
+            className={classNames(classes.tabs, activeTab === 'reviews' && classes.reviewsActive)}
           >
             {reviewPhase === 'REVIEWS' && <Tab
               label="Quick Review"
