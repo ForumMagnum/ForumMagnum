@@ -103,9 +103,6 @@ function getMissingResultError(operationName: string | undefined, uri: string, r
   );
 }
 
-/**
- * Operations that are waiting to be sent together in one request
- */
 interface PendingBatch {
   entries: Set<RequestEntry>;
   /** Infinity if none of the operations has a deadline */
@@ -278,9 +275,6 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
     }
   }
 
-  /**
-   * Get the parts of a request that has all of the given operations
-   */
   private getRequest(operations: Operation[]) {
     // The headers describe the page that the user is on. If they navigated while the first
     // operations were waiting, only the last one has those of the current page.

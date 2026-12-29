@@ -16,3 +16,12 @@ export const eventRecordingContext: StreamingGraphQLHttpLinkContextOptions = {
   batchWait: 10_000,
   useBeaconWhenPageHides: true,
 };
+
+/**
+ * For LWEvents. This only waits a little, because a post-view event is what
+ * marks a post as read, which other tabs should soon show.
+ */
+export const lwEventContext: StreamingGraphQLHttpLinkContextOptions = {
+  ...lowPriorityContext,
+  useBeaconWhenPageHides: true,
+};

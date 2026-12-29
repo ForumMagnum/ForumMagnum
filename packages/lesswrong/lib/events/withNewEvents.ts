@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { lowPriorityContext } from '@/lib/apollo/batchContexts';
+import { lwEventContext } from '@/lib/apollo/batchContexts';
 import { useMutationNoCache } from '../crud/useMutationNoCache';
 import { gql } from "@/lib/generated/gql-codegen";
 import { backgroundTask } from '@/server/utils/backgroundTask';
@@ -13,8 +13,6 @@ const newEventFragmentMutation = gql(`
     }
   }
 `);
-
-const newEventContext = { ...lowPriorityContext, useBeaconWhenPageHides: true };
 
 export const useNewEvents = () => {
   const [createLWEvent] = useMutationNoCache(newEventFragmentMutation);
@@ -32,7 +30,7 @@ export const useNewEvents = () => {
       intercom,
     };
     
-    backgroundTask(createLWEvent({ variables: { data: event }, context: newEventContext }));
+    backgroundTask(createLWEvent({ variables: { data: event }, context: lwEventContext }));
   }, [createLWEvent]);
   
   return {recordEvent};
