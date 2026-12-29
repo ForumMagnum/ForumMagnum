@@ -112,13 +112,6 @@ interface PendingBatch {
   timer: ReturnType<typeof setTimeout>;
 }
 
-/**
- * Browsers limit the total size of the requests that a page can leave behind
- * when it closes to 64KB, which analytics events count towards as well (see
- * maxPendingAnalyticsEventsSize).
- */
-const MAX_KEEPALIVE_BODY_BYTES = 30 * 1024;
-
 export interface StreamingGraphQLHttpLinkContextOptions extends BaseHttpLink.ContextOptions {
   /**
    * How long this operation can wait for other operations to share a request
@@ -126,6 +119,13 @@ export interface StreamingGraphQLHttpLinkContextOptions extends BaseHttpLink.Con
    * as any one of its operations has waited for as long as it can.
    */
   maxBatchWaitMs?: number;
+  /**
+   * For mutations whose result isn't used, that have a long maxBatchWaitMs. If
+   * the page is hidden or closed during the wait, this is sent with
+   * `navigator.sendBeacon`, which gets no response, and has a result of
+   * `{ data: null }`.
+   */
+  useBeaconWhenPageHides?: boolean;
 }
 
 interface StreamingGraphQLHttpLinkOptions extends BaseHttpLink.Shared.Options {
@@ -213,9 +213,11 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") {
-          this.sendPendingBatchesBeforePageCloses();
+          this.sendBeacons();
         }
       });
+      // Closing a tab that's already hidden doesn't fire visibilitychange
+      window.addEventListener("pagehide", () => this.sendBeacons());
     }
   }
 
@@ -244,13 +246,7 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
       return () => {
         entry.subscribers.delete(observer);
         if (entry.subscribers.size > 0) return;
-
-        const entries = this.pendingBatchesByKey.get(key)?.entries;
-        if (!entries) return;
-        entries.delete(entry);
-        if (entries.size < 1) {
-          this.consumeQueue(key);
-        }
+        this.removeFromPendingBatch(key, entry);
       };
     });
   }
@@ -273,22 +269,38 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
     }
   }
 
-  private sendPendingBatchesBeforePageCloses() {
-    for (const key of [...this.pendingBatchesByKey.keys()]) {
-      this.consumeQueue(key, { pageMayClose: true });
+  private removeFromPendingBatch(key: string, entry: RequestEntry) {
+    const entries = this.pendingBatchesByKey.get(key)?.entries;
+    if (!entries) return;
+    entries.delete(entry);
+    if (entries.size < 1) {
+      this.consumeQueue(key);
     }
   }
 
-  private consumeQueue(key: string, { pageMayClose = false } = {}) {
-    const batch = this.pendingBatchesByKey.get(key);
-    this.pendingBatchesByKey.delete(key);
-    clearTimeout(batch?.timer);
+  private sendBeacons() {
+    for (const [key, batch] of [...this.pendingBatchesByKey]) {
+      const entries = [...batch.entries].filter(({ operation }) => operation.getContext().useBeaconWhenPageHides);
+      if (!entries.length) continue;
 
-    if (!batch || !batch.entries.size) return;
+      const { uri, body } = this.getRequest(entries.map(({ operation }) => operation));
+      // The server only accepts this content type from logged-in users. Bots and very old
+      // browsers might not have sendBeacon.
+      const wasQueued = navigator.sendBeacon?.(uri, new Blob([body], { type: "application/json" }));
+      if (!wasQueued) continue;
 
-    const entries = Array.from(batch.entries);
-    const operations = entries.map((e) => e.operation);
-    const chosenURI = selectURI(operations[0], this.uri);
+      for (const entry of entries) {
+        this.removeFromPendingBatch(key, entry);
+        entry.next.forEach((fn) => fn({ data: null }));
+        entry.complete.forEach((fn) => fn());
+      }
+    }
+  }
+
+  /**
+   * Get the parts of a request that has all of the given operations
+   */
+  private getRequest(operations: Operation[]) {
     // The headers describe the page that the user is on. If they navigated while the first
     // operations were waiting, only the last one has those of the current page.
     const context = operations[operations.length - 1].getContext();
@@ -313,7 +325,24 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
       return result;
     });
 
-    const httpOptions: any = { ...optsAndBody[0].options };
+    return {
+      uri: selectURI(operations[0], this.uri),
+      options: optsAndBody[0].options,
+      body: JSON.stringify(optsAndBody.flatMap(({ body }) => body)),
+    };
+  }
+
+  private consumeQueue(key: string) {
+    const batch = this.pendingBatchesByKey.get(key);
+    this.pendingBatchesByKey.delete(key);
+    clearTimeout(batch?.timer);
+
+    if (!batch || !batch.entries.size) return;
+
+    const entries = Array.from(batch.entries);
+    const operations = entries.map((e) => e.operation);
+    const { uri: chosenURI, options, body } = this.getRequest(operations);
+    const httpOptions: any = { ...options };
     httpOptions.headers = { ...(httpOptions.headers ?? {}) };
     httpOptions.headers["content-type"] = "application/json; charset=utf-8";
 
@@ -323,10 +352,7 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
       return;
     }
 
-    httpOptions.body = JSON.stringify(optsAndBody.flatMap(({ body }) => body));
-    if (pageMayClose && new TextEncoder().encode(httpOptions.body).length <= MAX_KEEPALIVE_BODY_BYTES) {
-      httpOptions.keepalive = true;
-    }
+    httpOptions.body = body;
 
     let controller: AbortController | undefined;
     if (!httpOptions.signal && typeof AbortController !== "undefined") {

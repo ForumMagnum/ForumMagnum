@@ -14,6 +14,8 @@ const newEventFragmentMutation = gql(`
   }
 `);
 
+const newEventContext = { ...lowPriorityContext, useBeaconWhenPageHides: true };
+
 export const useNewEvents = () => {
   const [createLWEvent] = useMutationNoCache(newEventFragmentMutation);
   
@@ -30,7 +32,7 @@ export const useNewEvents = () => {
       intercom,
     };
     
-    backgroundTask(createLWEvent({ variables: { data: event }, context: lowPriorityContext }));
+    backgroundTask(createLWEvent({ variables: { data: event }, context: newEventContext }));
   }, [createLWEvent]);
   
   return {recordEvent};

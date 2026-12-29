@@ -19,4 +19,7 @@ export const lowPriorityContext: StreamingGraphQLHttpLinkContextOptions = { maxB
  * enough for it to be worth collecting several. Don't use this for queries:
  * apollo makes an identical query, which might be urgent, wait for this one.
  */
-export const eventRecordingContext: StreamingGraphQLHttpLinkContextOptions = { maxBatchWaitMs: 10_000 };
+export const eventRecordingContext: StreamingGraphQLHttpLinkContextOptions = {
+  maxBatchWaitMs: 10_000,
+  useBeaconWhenPageHides: true,
+};
