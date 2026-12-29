@@ -310,8 +310,11 @@ const previewGroups: PreviewGroup[] = [
         reacts: [
           { react: "virtue-void-a", option: "Empty frame (from the posters)", quote: "I followed every rule and still got it wrong so the rules must go" },
           { react: "virtue-void-g", option: "Sword, impact", quote: "The method failed so I dropped it and measured the thing directly" },
+          { react: "virtue-void-j", option: "Sword, sweeping slash", quote: "Every paragraph that does not move us toward the answer can go" },
+          { react: "virtue-void-k", option: "Sword, slash with impact", quote: "We can admire the theory after it has told us where the leak is" },
+          { react: "virtue-void-l", option: "Sword, rising slash", quote: "I threw out the framework and kept the prediction" },
+          { react: "virtue-void-m", option: "Sword, back slash", quote: "Whatever you call the approach it has to end in the right number" },
           { react: "virtue-void-h", option: "Sword, focus lines", quote: "There is one thing to find out here and the rest is decoration" },
-          { react: "virtue-void-i", option: "Sword, slash", quote: "Stop polishing the question and answer it" },
         ],
       },
     ],

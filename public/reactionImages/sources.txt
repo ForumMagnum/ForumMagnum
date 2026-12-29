@@ -133,10 +133,13 @@ virtue-precision-a.svg: From the 12 Virtues of Rationality posters by Oliver Hab
 virtue-scholarship-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-void-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-curiosity-d.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-void-i.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-void-h.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-void-g.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-curiosity-m.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-curiosity-l.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-curiosity-k.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-curiosity-j.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-void-m.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
+virtue-void-l.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
+virtue-void-k.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
+virtue-void-j.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
