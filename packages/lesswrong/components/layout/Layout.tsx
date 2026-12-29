@@ -25,7 +25,6 @@ import ErrorBoundary from "@/components/common/ErrorBoundary";
 import FlashMessages from "@/components/layout/FlashMessages";
 import AnalyticsClient from "@/components/common/AnalyticsClient";
 import AnalyticsPageInitializer from "@/components/common/AnalyticsPageInitializer";
-import { CommentOnSelectionPageWrapper } from "@/components/comments/CommentOnSelection";
 import SidebarsWrapper from "@/components/layout/SidebarsWrapper";
 import GlobalHotkeys from "@/components/common/GlobalHotkeys";
 import LlmChatWrapper from "@/components/languageModels/LlmChatWrapper";
@@ -211,7 +210,6 @@ const Layout = ({children}: {
       <EditorCommandsContextProvider>
       <LlmChatWrapper>
       <DisableNoKibitzContextProvider>
-      <CommentOnSelectionPageWrapper>
         <HeaderHeightProvider>
         <PageBackgroundWrapper>
           <DialogManager>
@@ -256,7 +254,6 @@ const Layout = ({children}: {
           <NavigationEventSender />
         </PageBackgroundWrapper>
         </HeaderHeightProvider>
-      </CommentOnSelectionPageWrapper>
       </DisableNoKibitzContextProvider>
       </LlmChatWrapper>
       </EditorCommandsContextProvider>
