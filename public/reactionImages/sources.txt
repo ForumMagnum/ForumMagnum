@@ -124,3 +124,4 @@ failing-to-parse-spiral-eyes.svg: Original drawing, made for LessWrong
 strawman-scarecrow.svg: Original drawing, made for LessWrong
 honorable.svg: Original drawing, made for LessWrong
 respect-full-face.svg: Original drawing, made for LessWrong
+galaxy-brained-bold.svg: Original drawing, made for LessWrong

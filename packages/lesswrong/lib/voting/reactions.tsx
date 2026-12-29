@@ -1080,6 +1080,14 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "This is very clever, and perhaps too clever.",
   },
   {
+    name: "galaxy-brained-bold",
+    label: "Galaxy-brained (galaxy in a head, bold)",
+    searchTerms: ["brain", "galaxy"],
+    svg: "/reactionImages/galaxy-brained-bold.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "This is very clever, and perhaps too clever.",
+  },
+  {
     name: "galaxy-brained-c",
     label: "Galaxy-brained (c)",
     searchTerms: ["brain", "galaxy brained"],
