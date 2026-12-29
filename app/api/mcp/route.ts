@@ -15,7 +15,11 @@ function unauthorized(req: NextRequest, description: string): Response {
   });
 }
 
-async function handleMcpRequest(req: NextRequest): Promise<Response> {
+// GET and DELETE are deliberately not exported, so that Next answers them with a
+// 405. The SDK transport would answer a GET with an event stream for messages
+// from the server; we never send any, so it would stay open until the function
+// times out, and clients would then reconnect.
+export async function POST(req: NextRequest): Promise<Response> {
   // Extract and validate bearer token
   const authHeader = req.headers.get("authorization");
   if (!authHeader?.startsWith("Bearer ")) {
@@ -62,16 +66,4 @@ async function handleMcpRequest(req: NextRequest): Promise<Response> {
   });
 
   return response;
-}
-
-export async function GET(req: NextRequest) {
-  return handleMcpRequest(req);
-}
-
-export async function POST(req: NextRequest) {
-  return handleMcpRequest(req);
-}
-
-export async function DELETE(req: NextRequest) {
-  return handleMcpRequest(req);
 }
