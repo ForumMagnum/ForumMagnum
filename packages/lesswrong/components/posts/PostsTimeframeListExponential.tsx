@@ -95,6 +95,7 @@ const PostsTimeframeListExponential = ({postListParameters}: {
         isMostRecent={i === 0}
         shortform="frontpage"
         includeTags={true}
+        linkTitle={false}
       />
     </div>)}
     <Typography

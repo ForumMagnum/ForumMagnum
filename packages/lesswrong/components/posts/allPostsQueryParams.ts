@@ -1,11 +1,11 @@
 import moment from '@/lib/moment-timezone';
 import isEqual from 'lodash/isEqual';
 import mapValues from 'lodash/mapValues';
-import omit from 'lodash/omit';
 import sortBy from 'lodash/sortBy';
 import { filters } from '@/lib/collections/posts/constants';
 import { DEFAULT_LOW_KARMA_THRESHOLD, MAX_LOW_KARMA_THRESHOLD, POST_SORTING_MODES } from '@/lib/collections/posts/views';
-import { timeframeSettings } from './timeframeUtils';
+import { TupleSet } from '@/lib/utils/typeGuardUtils';
+import { timeframes, timeframeSettings, timeframeToTimeBlock, TimeframeType } from './timeframeUtils';
 
 interface AllPostsSavedSettings {
   allPostsTimeframe: string|null
@@ -75,15 +75,17 @@ function positiveIntegerParam(value: string): string|undefined {
 
 const canonicalDateFormat = "YYYY-MM-DD";
 const acceptedDateFormats = [canonicalDateFormat, "YYYY-M-D", "YYYY-MM-DDTHH:mm:ssZ", "YYYY-MM-DDTHH:mm:ss.SSSZ"];
+const calendarTimeframes = new TupleSet(timeframes);
 
-function dateParam(value: string): string|undefined {
+function dateParam(value: unknown): moment.Moment|undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
   const parsedDate = moment.utc(value, acceptedDateFormats, true);
-  return parsedDate.isValid() ? parsedDate.format(canonicalDateFormat) : undefined;
+  return parsedDate.isValid() ? parsedDate.startOf("day") : undefined;
 }
 
 const paramNormalizers: Record<string, ParamNormalizer> = {
-  after: dateParam,
-  before: dateParam,
   filter: oneOf(Object.keys(filters)),
   frontpage: booleanParam,
   includeEvents: booleanParam,
@@ -95,8 +97,6 @@ const paramNormalizers: Record<string, ParamNormalizer> = {
   timeframe: oneOf(timeframeSettings),
   unnominated: booleanParam,
 };
-
-const paramNamesInCanonicalOrder = Object.keys(paramNormalizers).sort();
 
 // Repeated parameters (which arrive as arrays) have no single value
 function getSingleValue(value: unknown): string|undefined {
@@ -111,19 +111,67 @@ function getSingleValue(value: unknown): string|undefined {
 
 const siteDefaultParams: Record<string, string> = mapValues(siteDefaults, String);
 
+interface CalendarPeriod {
+  after: string
+  before: string
+  timeframe: TimeframeType
+}
+
+/**
+ * The calendar period that a query's dates select, with an inclusive after and
+ * an exclusive before: the first period that starts in the given range, or else
+ * the one that the range starts in. Null if the query has no usable dates, or if
+ * it explicitly asks for a timeframe that isn't divided into calendar periods.
+ * (Merely having saved such a timeframe doesn't override the dates in a URL.)
+ */
+function getCalendarPeriod(query: Record<string, unknown>, requestedTimeframe: string|undefined, savedTimeframe: string): CalendarPeriod|null {
+  const defaultTimeframe = calendarTimeframes.has(savedTimeframe) ? savedTimeframe : siteDefaults.timeframe;
+  const timeframe = requestedTimeframe ?? defaultTimeframe;
+  if (!calendarTimeframes.has(timeframe)) {
+    return null;
+  }
+
+  const after = dateParam(query.after);
+  const before = dateParam(query.before);
+  if (after && before && after.isAfter(before)) {
+    return null;
+  }
+  const anchor = after ?? before?.clone().subtract(1, "day");
+  if (!anchor) {
+    return null;
+  }
+
+  const timeBlock = timeframeToTimeBlock[timeframe];
+  const containingPeriodStart = anchor.clone().startOf(timeBlock);
+  const nextPeriodStart = containingPeriodStart.clone().add(1, timeBlock);
+  // The week containing the start of a month can start in the previous month,
+  // so switching to weekly and back would change which month is shown.
+  const nextPeriodStartsInRange = containingPeriodStart.isBefore(anchor) && !!before && nextPeriodStart.isBefore(before);
+  const start = nextPeriodStartsInRange ? nextPeriodStart : containingPeriodStart;
+  const end = start.clone().add(1, timeBlock);
+  if (start.year() < 0 || end.year() > 9999) {
+    return null;
+  }
+  return {
+    after: start.format(canonicalDateFormat),
+    before: end.format(canonicalDateFormat),
+    timeframe,
+  };
+}
+
 /**
  * Converts the query parameters of /allPosts to their canonical form, so that
- * each view of the page has one URL: parameters the page doesn't use and
- * values it doesn't recognize are dropped, as are settings that have their
- * default value; dates are reformatted; and the rest are put in alphabetical
- * order. Takes values as they come from a parsed query string, or as passed
- * to QueryLink.
+ * each view of the page has one URL. Drops unused parameters, unrecognized
+ * values and redundant defaults. Dates are expanded to one calendar period, and
+ * always come with the timeframe that they're a period of. Returns keys in
+ * alphabetical order for both parsed query strings and values passed to
+ * QueryLink.
  */
 export function normalizeAllPostsQuery(query: Record<string, unknown>, savedSettings: AllPostsSavedSettings|null): Record<string, string> {
   const viewerDefaultParams: Record<string, string> = mapValues(getAllPostsDefaults(savedSettings), String);
-  const normalizedEntries = paramNamesInCanonicalOrder.flatMap((name) => {
+  const normalizedEntries = Object.entries(paramNormalizers).flatMap(([name, normalizeParam]) => {
     const value = getSingleValue(query[name]);
-    const normalizedValue = value === undefined ? undefined : paramNormalizers[name](value);
+    const normalizedValue = value === undefined ? undefined : normalizeParam(value);
     // A setting is only left out of the URL when leaving it out can't change
     // what anyone sees: it has to match the site default (so that the URL
     // shows the same thing to whoever it's shared with) and the viewer's own
@@ -133,12 +181,9 @@ export function normalizeAllPostsQuery(query: Record<string, unknown>, savedSett
   });
   const normalizedQuery: Record<string, string> = Object.fromEntries(normalizedEntries);
 
-  // The timeframe lists can't render a date range that ends before it starts
-  const { after, before } = normalizedQuery;
-  if (after && before && moment.utc(after).isAfter(moment.utc(before))) {
-    return omit(normalizedQuery, ["after", "before"]);
-  }
-  return normalizedQuery;
+  const calendarPeriod = getCalendarPeriod(query, normalizedQuery.timeframe, viewerDefaultParams.timeframe);
+  const canonicalEntries = Object.entries({ ...normalizedQuery, ...calendarPeriod });
+  return Object.fromEntries(sortBy(canonicalEntries, ([name]) => name));
 }
 
 /**
