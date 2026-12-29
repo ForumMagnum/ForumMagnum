@@ -29,7 +29,7 @@ export const listViewSectionB = [
  
   'strawman-scarecrow',
   'misquote-a', 'misquote-no-entry', 'misquote-slash', 'misquote-strike', 'misquote-outline-strike', 'misquote-cross', 'misquote-corner-cross',
-  'respect',
+  'respect', 'respect-full-face',
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
   'shoggoth',
   'tldr',
@@ -90,7 +90,7 @@ export const gridSectionC = [
  
   'strawman-scarecrow',
   'misquote-a', 'misquote-no-entry', 'misquote-slash', 'misquote-strike', 'misquote-outline-strike', 'misquote-cross', 'misquote-corner-cross',
-  'respect',
+  'respect', 'respect-full-face',
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
   'shoggoth',
   'tldr',

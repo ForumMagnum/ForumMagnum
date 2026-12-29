@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path stroke="#000" stroke-width="135" stroke-linejoin="round" transform="translate(-3.45 1.13) scale(0.0215)" d="M395 300C470 282 540 255 632 230C680 222 688 272 655 288C600 316 545 336 492 366C470 388 455 398 438 422C405 474 360 500 315 500C268 500 226 478 226 432C226 380 290 336 395 300z"/></mask>
+  <g mask="url(#m)">
+    <circle fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" cx="14.3" cy="13" r="8.9"/>
+  </g>
+  <ellipse cx="11.4" cy="13.2" rx="1" ry="1.5"/>
+  <ellipse cx="17.2" cy="13.2" rx="1" ry="1.5"/>
+  <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M11.9 17.5H16.7"/>
+  <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="65" transform="translate(-3.45 1.13) scale(0.0215)" d="M395 300C470 282 540 255 632 230C680 222 688 272 655 288C600 316 545 336 492 366C470 388 455 398 438 422C405 474 360 500 315 500C268 500 226 478 226 432C226 380 290 336 395 300z"/>
+</svg>

@@ -976,6 +976,14 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "I respect this.",
   },
   {
+    name: "respect-full-face",
+    label: "Respect (full face)",
+    searchTerms: ["salute", "respect"],
+    svg: "/reactionImages/respect-full-face.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I respect this.",
+  },
+  {
     name: "positive-sum-trade-hands",
     label: "Positive-sum trade (hands)",
     searchTerms: ["trade", "positive sum trade"],

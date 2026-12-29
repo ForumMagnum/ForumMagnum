@@ -127,7 +127,8 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
   {
     heading: "Respect",
     reacts: [
-      { react: "respect", quote: "I walked back to pay for the pear I had eaten" },
+      { react: "respect", option: "Half face", quote: "I walked back to pay for the pear I had eaten" },
+      { react: "respect-full-face", option: "Full face", quote: "I carried the piano back up because she asked" },
     ],
   },
   {
