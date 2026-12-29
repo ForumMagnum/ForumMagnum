@@ -53,147 +53,170 @@ type PreviewReact = {
 
 type PreviewSection = { heading: string, reacts: PreviewReact[] };
 
-const settledSections: PreviewSection[] = [
-  {
-    heading: "Write a post!",
-    reacts: [
-      { react: "write-a-post", before: "I only learned last week that ", quote: "the history of the village clock is far stranger than the plaque suggests", after: ". It has stopped four times, and each time someone different claimed the credit." },
-    ],
-  },
-  {
-    heading: "What",
-    reacts: [
-      { react: "what", before: "We looked into it, and ", quote: "the lost parcel had been delivered to the same address in a different century" },
-    ],
-  },
-  {
-    heading: "Curiosity",
-    reacts: [
-      { react: "curiosity", before: "I would love to know ", quote: "who keeps repainting the old postbox every winter" },
-    ],
-  },
-  {
-    heading: "Yes",
-    reacts: [
-      { react: "yes", quote: "Should we hold the picnic even if it rains?", after: " We do have two large tents." },
-    ],
-  },
-  {
-    heading: "No",
-    reacts: [
-      { react: "no", quote: "Would anyone object if I replaced all the chairs with beanbags?", after: " The offer ends on Friday." },
-    ],
-  },
-  {
-    heading: "Good paraphrase!",
-    reacts: [
-      { react: "good-paraphrase", before: "So if I have understood correctly, ", quote: "you are not against the new bridge, you just want the ferry kept until it is finished" },
-    ],
-  },
-  {
-    heading: "Bad paraphrase",
-    reacts: [
-      { react: "bad-paraphrase", before: "So what you are really saying is that ", quote: "you want to replace the whole orchestra with one very loud drum" },
-    ],
-  },
-  {
-    heading: "Failing to parse",
-    reacts: [
-      { react: "failing-to-parse", quote: "The committee that the report that the board commissioned criticised resigned" },
-    ],
-  },
-  {
-    heading: "Strawman",
-    reacts: [
-      { react: "strawman-scarecrow", quote: "The gardeners would like all flowers to be grey" },
-    ],
-  },
-  {
-    heading: "Good steelman!",
-    reacts: [
-      { react: "steelman", quote: "I never use the bus lane yet the argument for it is better than mine" },
-    ],
-  },
-  {
-    heading: "Shoggoth",
-    reacts: [
-      { react: "shoggoth", quote: "It answered politely in a language nobody had taught it" },
-    ],
-  },
-  {
-    heading: "Honorable",
-    reacts: [
-      { react: "honorable", quote: "She told the judges about the extra point" },
-    ],
-  },
-  {
-    heading: "Dishonorable",
-    reacts: [
-      { react: "dishonorable", quote: "He blamed the flood on the new apprentice" },
-    ],
-  },
-  {
-    heading: "Not planning to respond, but feel free to bid",
-    reacts: [
-      { react: "not-responding-open-to-bids", quote: "Please explain your view of every kind of cheese" },
-    ],
-  },
-  {
-    heading: "Big if true",
-    reacts: [
-      { react: "big-if-true", quote: "The lake is apparently one metre deeper every morning" },
-    ],
-  },
-  {
-    heading: "That was helpful",
-    reacts: [
-      { react: "helpful", quote: "The form is on the second floor behind the plant" },
-    ],
-  },
-  {
-    heading: "Galaxy-brained",
-    reacts: [
-      { react: "galaxy-brained", quote: "If every seat is a window seat then nobody can complain" },
-    ],
-  },
-];
+type PreviewGroup = { title: string, sections: PreviewSection[] };
 
-/** Reacts that still have several candidate icons */
-const workInProgressSections: PreviewSection[] = [
+const previewGroups: PreviewGroup[] = [
   {
-    heading: "This is a misquote",
-    reacts: [
-      { react: "misquote-solid-strike", option: "Solid strike", quote: "The leaflet says the garden was moved here by barge" },
-      { react: "misquote-corner-cross", option: "Corner cross", quote: "The menu says the soup was invented on a dare" },
+    title: "Most confident",
+    sections: [
+      {
+        heading: "Write a post!",
+        reacts: [
+          { react: "write-a-post", before: "I only learned last week that ", quote: "the history of the village clock is far stranger than the plaque suggests", after: ". It has stopped four times, and each time someone different claimed the credit." },
+        ],
+      },
+      {
+        heading: "Big if true",
+        reacts: [
+          { react: "big-if-true", quote: "The lake is apparently one metre deeper every morning" },
+        ],
+      },
+      {
+        heading: "That was helpful",
+        reacts: [
+          { react: "helpful", quote: "The form is on the second floor behind the plant" },
+        ],
+      },
+      {
+        heading: "Galaxy-brained",
+        reacts: [
+          { react: "galaxy-brained", quote: "If every seat is a window seat then nobody can complain" },
+        ],
+      },
     ],
   },
   {
-    heading: "Respect",
-    reacts: [
-      { react: "respect", option: "Half face", quote: "I walked back to pay for the pear I had eaten" },
-      { react: "respect-full-face", option: "Full face", quote: "I carried the piano back up because she asked" },
-      { react: "respect-round-face", option: "Rounder face", quote: "I learned the whole song so that he would not sing alone" },
+    title: "Probably good ideas",
+    sections: [
+      {
+        heading: "Curiosity",
+        reacts: [
+          { react: "curiosity", before: "I would love to know ", quote: "who keeps repainting the old postbox every winter" },
+        ],
+      },
+      {
+        heading: "Failing to parse",
+        reacts: [
+          { react: "failing-to-parse", quote: "The committee that the report that the board commissioned criticised resigned" },
+        ],
+      },
+      {
+        heading: "Honorable",
+        reacts: [
+          { react: "honorable", quote: "She told the judges about the extra point" },
+        ],
+      },
+      {
+        heading: "Dishonorable",
+        reacts: [
+          { react: "dishonorable", quote: "He blamed the flood on the new apprentice" },
+        ],
+      },
     ],
   },
   {
-    heading: "Positive-sum trade",
-    reacts: [
-      { react: "positive-sum-trade-hands", option: "Hands", quote: "I fix your fence and you teach my son the cello" },
-      { react: "positive-sum-trade-arrows", option: "Arrows", quote: "Swap your spare apples for our spare jars" },
+    title: "Boring but probably useful",
+    sections: [
+      {
+        heading: "Yes",
+        reacts: [
+          { react: "yes", quote: "Should we hold the picnic even if it rains?", after: " We do have two large tents." },
+        ],
+      },
+      {
+        heading: "No",
+        reacts: [
+          { react: "no", quote: "Would anyone object if I replaced all the chairs with beanbags?", after: " The offer ends on Friday." },
+        ],
+      },
+      {
+        heading: "Good paraphrase!",
+        reacts: [
+          { react: "good-paraphrase", before: "So if I have understood correctly, ", quote: "you are not against the new bridge, you just want the ferry kept until it is finished" },
+        ],
+      },
+      {
+        heading: "Bad paraphrase",
+        reacts: [
+          { react: "bad-paraphrase", before: "So what you are really saying is that ", quote: "you want to replace the whole orchestra with one very loud drum" },
+        ],
+      },
+      {
+        heading: "Strawman",
+        reacts: [
+          { react: "strawman-scarecrow", quote: "The gardeners would like all flowers to be grey" },
+        ],
+      },
+      {
+        heading: "Good steelman!",
+        reacts: [
+          { react: "steelman", quote: "I never use the bus lane yet the argument for it is better than mine" },
+        ],
+      },
+      {
+        heading: "Not planning to respond, but feel free to bid",
+        reacts: [
+          { react: "not-responding-open-to-bids", quote: "Please explain your view of every kind of cheese" },
+        ],
+      },
     ],
   },
   {
-    heading: "That which can be destroyed by the truth should be",
-    reacts: [
-      { react: "destroyed-by-truth", option: "Torch and page", quote: "The old record turned out to be a typing error" },
-      { react: "destroyed-by-truth-torch", option: "Torch only", quote: "We measured the famous oak and it is a sycamore" },
+    title: "Not sold on these",
+    sections: [
+      {
+        heading: "Shoggoth",
+        reacts: [
+          { react: "shoggoth", quote: "It answered politely in a language nobody had taught it" },
+        ],
+      },
+      {
+        heading: "What",
+        reacts: [
+          { react: "what", before: "We looked into it, and ", quote: "the lost parcel had been delivered to the same address in a different century" },
+        ],
+      },
     ],
   },
   {
-    heading: "Misleading",
-    reacts: [
-      { react: "misleading-compass", option: "Compass and magnet", quote: "Nine out of ten people we chose agreed with us" },
-      { react: "misleading-graph", option: "Graph", quote: "The hotel is minutes from the beach by helicopter" },
+    title: "Work in progress",
+    sections: [
+      {
+        heading: "This is a misquote",
+        reacts: [
+          { react: "misquote-solid-strike", option: "Solid strike", quote: "The leaflet says the garden was moved here by barge" },
+          { react: "misquote-corner-cross", option: "Corner cross", quote: "The menu says the soup was invented on a dare" },
+        ],
+      },
+      {
+        heading: "Respect",
+        reacts: [
+          { react: "respect", option: "Half face", quote: "I walked back to pay for the pear I had eaten" },
+          { react: "respect-full-face", option: "Full face", quote: "I carried the piano back up because she asked" },
+          { react: "respect-round-face", option: "Rounder face", quote: "I learned the whole song so that he would not sing alone" },
+        ],
+      },
+      {
+        heading: "Positive-sum trade",
+        reacts: [
+          { react: "positive-sum-trade-hands", option: "Hands", quote: "I fix your fence and you teach my son the cello" },
+          { react: "positive-sum-trade-arrows", option: "Arrows", quote: "Swap your spare apples for our spare jars" },
+        ],
+      },
+      {
+        heading: "That which can be destroyed by the truth should be",
+        reacts: [
+          { react: "destroyed-by-truth", option: "Torch and page", quote: "The old record turned out to be a typing error" },
+          { react: "destroyed-by-truth-torch", option: "Torch only", quote: "We measured the famous oak and it is a sycamore" },
+        ],
+      },
+      {
+        heading: "Misleading",
+        reacts: [
+          { react: "misleading-compass", option: "Compass and magnet", quote: "Nine out of ten people we chose agreed with us" },
+          { react: "misleading-graph", option: "Graph", quote: "The hotel is minutes from the beach by helicopter" },
+        ],
+      },
     ],
   },
 ];
@@ -210,14 +233,13 @@ function getSectionsHtml(sections: PreviewSection[]): string {
 }
 
 function getPreviewHtml(): string {
-  return introHtml
-    + getSectionsHtml(settledSections)
-    + "<hr/><h1>Work in progress</h1>"
-    + getSectionsHtml(workInProgressSections);
+  return introHtml + previewGroups.map(({title, sections}) =>
+    `<h1>${title}</h1>${getSectionsHtml(sections)}`
+  ).join("");
 }
 
 function getPreviewReactions(): NamesAttachedReactionsList {
-  const allReacts = [...settledSections, ...workInProgressSections].flatMap(section => section.reacts);
+  const allReacts = previewGroups.flatMap(group => group.sections).flatMap(section => section.reacts);
   return Object.fromEntries(allReacts.map(({react, quote}, i) => [react, [{
     userId: `previewReader${i+1}`,
     displayName: `Example Reader ${i+1}`,
