@@ -40,7 +40,7 @@ export const listViewSectionB = [
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading-compass', 'misleading-graph',
+  'misleading-compass', 'misleading-graph', 'good-work-star', 'good-work-rosette', 'good-work-trophy', 'good-work-clap', 'good-work-arm',
 ];
 
 export const listViewSectionC = [
@@ -101,7 +101,7 @@ export const gridSectionC = [
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading-compass', 'misleading-graph',
+  'misleading-compass', 'misleading-graph', 'good-work-star', 'good-work-rosette', 'good-work-trophy', 'good-work-clap', 'good-work-arm',
 ];
 
 export const likelihoods = [

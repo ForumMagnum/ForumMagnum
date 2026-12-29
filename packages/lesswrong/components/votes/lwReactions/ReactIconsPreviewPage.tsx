@@ -182,6 +182,16 @@ const previewGroups: PreviewGroup[] = [
     title: "Work in progress",
     sections: [
       {
+        heading: "Good work!",
+        reacts: [
+          { react: "good-work-star", option: "Star", quote: "The new index covers every volume back to the first" },
+          { react: "good-work-rosette", option: "Rosette", quote: "I translated the whole tide manual into plain English" },
+          { react: "good-work-trophy", option: "Trophy", quote: "She counted every heron on the river for ten years" },
+          { react: "good-work-clap", option: "Clapping", quote: "We rebuilt the greenhouse before the frost came" },
+          { react: "good-work-arm", option: "Flexed arm", quote: "I checked all four hundred footnotes by hand" },
+        ],
+      },
+      {
         heading: "This is a misquote",
         reacts: [
           { react: "misquote-solid-strike", option: "Solid strike", quote: "The leaflet says the garden was moved here by barge" },
