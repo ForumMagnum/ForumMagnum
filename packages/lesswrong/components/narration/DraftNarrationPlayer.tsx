@@ -2,7 +2,7 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
-import NarrationPlayer from "./NarrationPlayer";
+import NarrationPlayer, { type NarratedDraft } from "./NarrationPlayer";
 import { getNarrationPlayerMediaQueries } from "./narrationPlayerLayout";
 import { NARRATION_PLAYER_FLOATING_MARGIN } from "./narrationPlayerStyles";
 
@@ -25,14 +25,15 @@ const styles = defineStyles("DraftNarrationPlayer", (theme: ThemeType) => ({
  * The narration player for the post edit page. It's rendered outside of the
  * page's <form>, which pressing Enter in one of its settings would submit.
  */
-const DraftNarrationPlayer = ({ postId, onClose }: {
+const DraftNarrationPlayer = ({ postId, draft, onClose }: {
   postId: string
+  draft: NarratedDraft
   onClose: () => void
 }) => {
   const classes = useStyles(styles);
   return createPortal(
     <div className={classes.root}>
-      <NarrationPlayer postId={postId} isInEditor postHasBody recording={null} isPinned onClose={onClose} />
+      <NarrationPlayer postId={postId} draft={draft} postHasBody recording={null} isPinned onClose={onClose} />
     </div>,
     document.body,
   );

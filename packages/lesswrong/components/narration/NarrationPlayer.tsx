@@ -121,10 +121,21 @@ function resolveSettings(storedSettings: NarrationListenerSettings|null, options
   };
 }
 
-const NarrationPlayer = ({ postId, isInEditor = false, postHasBody, recording, isPinned, onPin, onClose, peekHandlers }: {
+/** A draft that's being narrated while it's open in the editor */
+export interface NarratedDraft {
+  /** Changes each time the draft is saved to have its new text narrated */
+  version: number
+  /** Whether it has been edited since the version that's being narrated */
+  hasChanged: boolean
+  isUpdating: boolean
+  /** Saves the draft, and has the player go on in the new version */
+  onUpdate: () => void
+}
+
+const NarrationPlayer = ({ postId, draft = null, postHasBody, recording, isPinned, onPin, onClose, peekHandlers }: {
   postId: string
-  /** Whether the post is open in the editor, rather than on its own page */
-  isInEditor?: boolean
+  /** Given if the post is open in the editor, rather than on its own page */
+  draft?: NarratedDraft|null
   /** Whether the post has any text of its own. A shortform container usually doesn't, and then narration is of its comments only. */
   postHasBody: boolean
   /** The recording of someone reading the post aloud, if there is one. It's what the post is heard from unless the listener chooses generated speech. */
@@ -177,7 +188,7 @@ const NarrationPlayer = ({ postId, isInEditor = false, postHasBody, recording, i
 
   const playback = useNarrationPlayback({
     postId,
-    isInEditor,
+    draftVersion: draft?.version ?? null,
     postHasBody,
     settings,
     recording: hearsRecording ? recording : null,
@@ -342,6 +353,12 @@ const NarrationPlayer = ({ postId, isInEditor = false, postHasBody, recording, i
       </div>
     </div>
 
+    {draft && (draft.hasChanged || draft.isUpdating) && <div className={classes.draftChanged}>
+      <span>The draft has changed</span>
+      <button type="button" className={classes.updateButton} onClick={draft.onUpdate} disabled={draft.isUpdating}>
+        {draft.isUpdating ? "Updating…" : "Update narration"}
+      </button>
+    </div>}
     <div className={classes.status} role="status">{statusMessage}</div>
     {errorMessage && <div className={classes.error} role="alert">{errorMessage}</div>}
   </div>;

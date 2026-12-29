@@ -195,13 +195,14 @@ function isPast(deadline: Date|null): boolean {
  */
 async function generateEpisodeSegmentAudios(
   narrationScript: FinishedNarrationScript,
+  context: ResolverContext,
   deadline: Date|null,
 ): Promise<FinishedNarrationSegmentAudio[]|null> {
   const segments = await NarrationSegments.find({ narrationScriptId: narrationScript._id }, { sort: { segmentIndex: 1 } }).fetch();
   const voiceSettings = getEpisodeVoiceSettings();
   const segmentAudios = await executePromiseQueue(
     segments.map(segment => async () =>
-      isPast(deadline) ? null : await getOrCreateNarrationSegmentAudio(segment, narrationScript, voiceSettings, null)
+      isPast(deadline) ? null : await getOrCreateNarrationSegmentAudio(segment, narrationScript, voiceSettings, context, null)
     ),
     SEGMENT_GENERATION_CONCURRENCY,
   );
@@ -344,7 +345,7 @@ export async function getOrCreateNarrationEpisode(
     return existingEpisode;
   }
   const narrationScript = await getOrCreatePostNarrationScript(post, context);
-  const segmentAudios = await generateEpisodeSegmentAudios(narrationScript, deadline);
+  const segmentAudios = await generateEpisodeSegmentAudios(narrationScript, context, deadline);
   if (!segmentAudios) {
     return null;
   }

@@ -167,7 +167,7 @@ async function generateNarrationSegmentAudioResolver(
   }
   const narrated = await requireNarratableDocument(narrationScript, context);
   const voiceSettings = await getVoiceSettings(narrated, voice, context);
-  const audio = await getOrCreateNarrationSegmentAudio(segment, narrationScript, voiceSettings, context.currentUser);
+  const audio = await getOrCreateNarrationSegmentAudio(segment, narrationScript, voiceSettings, context, context.currentUser);
   return await accessFilterSingle(context.currentUser, "NarrationSegmentAudios", audio, context);
 }
 

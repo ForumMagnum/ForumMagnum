@@ -4,7 +4,7 @@ import { Link } from "@/lib/reactRouterWrapper";
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import { useForm } from "@tanstack/react-form";
 import classNames from "classnames";
-import React, { useMemo, useEffect, useRef, useState } from "react";
+import React, { useMemo, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { createPortal } from "react-dom";
 import { useCurrentUser } from "../common/withUser";
@@ -465,7 +465,7 @@ const PostForm = ({
   const [isMajorUpdate, setIsMajorUpdate] = useState(false);
   const { forumType } = useForumType();
   const [showNarration, setShowNarration] = useState(false);
-  const lastNarratedTextRef = useRef<string|null>(null);
+  const [narratedDraft, setNarratedDraft] = useState<{ version: number, text: string|null }>({ version: 0, text: null });
 
   const accessLevel = (initialData.myEditorAccess ?? "edit") as CollaborativeEditingAccessLevel;
   const canEdit = accessLevelCan(accessLevel, "edit") || !!currentUser?.isAdmin;
@@ -605,19 +605,19 @@ const PostForm = ({
   const { isSaving, awaitPendingSaves } = useAutoSavePostFields(form, canEditMetadata ? initialData?._id : undefined, mutate);
 
   // Narration reads the post as it's saved, so what's in the editor is saved
-  // first. It isn't if it was already narrated: every save makes a new
-  // revision, which would need all of its audio generated again.
+  // first, unless that's what was last narrated. A player that's already open
+  // goes on in the new version.
   const openNarration = async () => {
     await onSubmitCallback.current?.();
     const text = form.state.values.contents?.originalContents?.data ?? null;
-    if (text !== null && text === lastNarratedTextRef.current) {
+    if (text !== null && text === narratedDraft.text) {
       setShowNarration(true);
       return;
     }
     await form.handleSubmit({
       skipRedirect: true,
       successCallback: () => {
-        lastNarratedTextRef.current = text;
+        setNarratedDraft(({ version }) => ({ version: version + 1, text }));
         setShowNarration(true);
       },
     });
@@ -1204,7 +1204,20 @@ const PostForm = ({
         </div>
       </LegacyFormGroupLayout>}
 
-      {showNarration && initialData._id && <DraftNarrationPlayer postId={initialData._id} onClose={() => setShowNarration(false)} />}
+      {showNarration && initialData._id && <form.Subscribe
+        selector={(s) => ({ text: s.values.contents?.originalContents?.data ?? null, isSubmitting: s.isSubmitting })}
+      >
+        {({ text, isSubmitting }) => <DraftNarrationPlayer
+          postId={initialData._id}
+          draft={{
+            version: narratedDraft.version,
+            hasChanged: text !== narratedDraft.text,
+            isUpdating: isSubmitting,
+            onUpdate: () => void openNarration(),
+          }}
+          onClose={() => setShowNarration(false)}
+        />}
+      </form.Subscribe>}
 
       {canEditMetadata && sidebarPortalTarget && sidebarPanel && createPortal(
         <EditorSettingsSidebar
