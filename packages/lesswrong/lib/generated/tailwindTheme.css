@@ -115,6 +115,27 @@
 @utility tw-static { position: static; }
 @utility tw-size-full { width: 100%; height: 100%; }
 @utility tw-text-justify { text-align: justify; }
+@utility type-body1 { font-size: 18.2px; line-height: 26px; font-weight: 400; font-family: var(--lw-font-sans); color: var(--lw-text-color-primary); }
+@utility type-body2 { font-weight: 400; font-size: 15.08px; line-height: 19.8px; font-family: var(--lw-font-sans); color: var(--lw-text-color-primary); }
+@utility type-small-text { font-family: var(--lw-font-sans); font-weight: 400; font-size: 13px; line-height: 18.2px; }
+@utility type-tiny-text { font-weight: 400; font-size: 9.75px; line-height: 18.2px; }
+@utility type-comment { font-family: var(--lw-font-sans); font-variant-numeric: var(--lw-content-numerals); --lw-bold-weight: var(--lw-comment-bold-weight); }
+@utility type-post { font-family: var(--lw-font-serif); font-variant-numeric: var(--lw-content-numerals); }
+@utility type-content-numerals { font-variant-numeric: var(--lw-content-numerals); }
+@utility type-content-notice { font-style: italic; color: var(--lw-color-grey-600); font-size: .9em; margin-bottom: 20px; word-break: break-word; }
+@utility type-display0 { color: var(--lw-color-grey-700); font-size: 20.8px; margin-top: 1em; font-weight: 400; line-height: 1.20588em; }
+@utility type-display1 { color: var(--lw-color-grey-800); font-size: 26px; margin-top: 1em; font-weight: 400; font-family: var(--lw-font-sans); line-height: 1.20588em; }
+@utility type-display2 { color: var(--lw-color-grey-800); font-size: 36.4px; margin-top: 1em; font-weight: var(--lw-display-weight); font-family: var(--lw-font-sans); line-height: 1.13333em; margin-left: -.02em; }
+@utility type-display3 { color: var(--lw-color-grey-800); margin-top: 1.2em; font-size: 39px; font-weight: var(--lw-display-weight); font-family: var(--lw-font-sans); letter-spacing: -.02em; line-height: 1.30357em; margin-left: -.02em; }
+@utility type-display4 { color: var(--lw-color-grey-800); font-size: 7rem; font-weight: 300; font-family: var(--lw-font-sans); letter-spacing: -.04em; line-height: 1.14286em; margin-left: -.04em; }
+@utility type-headline { font-size: 1.5rem; font-weight: 400; font-family: var(--lw-font-serif); line-height: 1.35417em; color: var(--lw-text-color-primary); }
+@utility type-title { font-size: 18px; font-weight: 500; margin-bottom: 3px; font-family: var(--lw-font-header); line-height: 1.16667em; color: var(--lw-text-color-primary); }
+@utility type-subheading { font-size: 15px; color: var(--lw-color-grey-600); font-weight: 400; font-family: var(--lw-font-serif); line-height: 1.5em; }
+@utility type-subtitle { font-size: 16px; font-weight: 600; margin-bottom: 6.5px; }
+@utility type-chapter-title { font-size: 1.2em; text-transform: uppercase; color: var(--lw-color-grey-600); }
+@utility type-large-chapter-title { font-size: 18.2px; margin: 1.5em 0 .5em 0; color: var(--lw-color-grey-800); }
+@utility type-code { font-family: var(--lw-font-mono); font-size: .7em; font-weight: 400; background-color: var(--lw-color-grey-100); border-radius: 2px; padding-top: 3px; padding-bottom: 3px; line-height: 1.42; }
+@utility type-small-caps { font-variant-caps: small-caps; }
 @custom-variant hover (&:hover);
 @custom-variant dark {
   &:where(.theme-dark, .theme-dark *) { @slot; }

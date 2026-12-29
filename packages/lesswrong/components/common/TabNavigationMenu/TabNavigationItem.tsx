@@ -108,7 +108,6 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
 },
   },
   navText: {
-    ...theme.typography.body2,
     color: "inherit",
     ...(theme.dark && {
       color: theme.palette.text.bannerAdOverlay,
@@ -208,7 +207,7 @@ const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tool
       </span>}
       {showAsSubItem
         ? <TabNavigationSubItem>{navTitle}</TabNavigationSubItem>
-        : <span className={classNames(classes.navText, {
+        : <span className={classNames("type-body2", classes.navText, {
           [classes.iconOnlyNavText]: iconOnlyMode,
         })}>
           {navTitle}

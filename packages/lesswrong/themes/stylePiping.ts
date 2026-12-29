@@ -801,86 +801,80 @@ export const postBodyStyles = (theme: ThemeType) => {
   }
 }
 
-export const commentBodyStyles = (theme: ThemeType, dontIncludePointerEvents?: boolean) => {
-  // DoubleHack Fixme: this awkward phrasing is to make it so existing commentBodyStyles don't change functionality, but we're able to use commentBodyStyles without overwriting the pointer-events of child objects.
+// Part of how spoilers work in comments; see the hover rules in commentBodyStyles.
+// Separate because some things that are styled like comments break with this.
+// HACK FIXME: Playing with pointer events is a horrible idea in general, and probably also in this context
+// but it's the only way I was able to make this weird stuff work.
+export const commentPointerEventsStyles = {
+  pointerEvents: 'none',
+  '& > *': {
+    pointerEvents: 'auto',
+  },
+};
 
-  const pointerEvents = dontIncludePointerEvents ?
-    {} :
-    {
-      pointerEvents: 'none',
-      '& > *': {
-        pointerEvents: 'auto',
-      },
-    }
+export const commentBodyStyles = (theme: ThemeType) => ({
+  marginTop: ".5em",
+  marginBottom: ".25em",
+  wordBreak: "break-word",
+  ...isIfAnyoneBuildsItFrontPage({
+    color: theme.palette.text.bannerAdOverlay,
+  }),
+  ...theme.typography.body2,
+  ...theme.typography.commentStyle,
+  // Needed for bold text in headings, where the global style for headings
+  // overrides --lw-bold-weight
+  ...(theme.isLW && {
+    '& b, & strong': {
+      fontWeight: 600,
+    },
+  }),
 
-  const commentBodyStyles = {
-    marginTop: ".5em",
-    marginBottom: ".25em",
-    wordBreak: "break-word",
+  '& .footnotes': {
+    marginTop: 0,
+    paddingTop: 8,
+    paddingLeft: 16,
+    marginBottom: 0
+  },
+
+  '& blockquote': {
+    ...theme.typography.commentBlockquote,
+    ...theme.typography.body2,
+    ...theme.typography.commentStyle,
     ...isIfAnyoneBuildsItFrontPage({
       color: theme.palette.text.bannerAdOverlay,
     }),
+  },
+  '& li': {
     ...theme.typography.body2,
     ...theme.typography.commentStyle,
-    // Needed for bold text in headings, where the global style for headings
-    // overrides --lw-bold-weight
-    ...(theme.isLW && {
-      '& b, & strong': {
-        fontWeight: 600,
-      },
+    ...isIfAnyoneBuildsItFrontPage({
+      color: theme.palette.text.bannerAdOverlay,
     }),
-
-    '& .footnotes': {
-      marginTop: 0,
-      paddingTop: 8,
-      paddingLeft: 16,
-      marginBottom: 0
-    },
-
-    '& blockquote': {
-      ...theme.typography.commentBlockquote,
-      ...theme.typography.body2,
-      ...theme.typography.commentStyle,
-      ...isIfAnyoneBuildsItFrontPage({
-        color: theme.palette.text.bannerAdOverlay,
-      }),
-    },
-    '& li': {
-      ...theme.typography.body2,
-      ...theme.typography.commentStyle,
-      ...isIfAnyoneBuildsItFrontPage({
-        color: theme.palette.text.bannerAdOverlay,
-      }),
-    },
-    '& h1, & h2, & h3': {
-      ...theme.typography.commentHeader,
-      ...theme.typography.commentStyle
-    },
-    // spoiler styles
-    // HACK FIXME: Playing with pointer events is a horrible idea in general, and probably also in this context
-    // but it's the only way I was able to make this weird stuff work.
-    ...pointerEvents,
-    '& > *:hover ~ .spoiler, & > *:hover ~ .spoiler *': {
-      color: theme.palette.panelBackground.spoilerBlock,
-    },
-    '& > *:hover ~ .spoiler:before': {
-      content: '"spoiler (hover/select to reveal)"',
-      color: theme.palette.text.spoilerBlockNotice,
-    },
-    '& hr': {
-      marginTop: 12,
-      marginBottom: 12
-    },
-    // LLM blocks use a slightly larger font in posts, but in comment-style
-    // content they should match the surrounding text. Otherwise the floated
-    // model label is taller than a comment line and displaces two lines.
-    '&& .llm-content-block': {
-      fontSize: 'inherit',
-      margin: 0,
-    },
-  }
-  return commentBodyStyles;
-}
+  },
+  '& h1, & h2, & h3': {
+    ...theme.typography.commentHeader,
+    ...theme.typography.commentStyle
+  },
+  // spoiler styles
+  '& > *:hover ~ .spoiler, & > *:hover ~ .spoiler *': {
+    color: theme.palette.panelBackground.spoilerBlock,
+  },
+  '& > *:hover ~ .spoiler:before': {
+    content: '"spoiler (hover/select to reveal)"',
+    color: theme.palette.text.spoilerBlockNotice,
+  },
+  '& hr': {
+    marginTop: 12,
+    marginBottom: 12
+  },
+  // LLM blocks use a slightly larger font in posts, but in comment-style
+  // content they should match the surrounding text. Otherwise the floated
+  // model label is taller than a comment line and displaces two lines.
+  '&& .llm-content-block': {
+    fontSize: 'inherit',
+    margin: 0,
+  },
+});
 
 // FIXME: Emails currently don't use this, because the expectations around font size and
 // typography are very different in an email. But some subset of these styles should

@@ -80,7 +80,6 @@ const styles = defineStyles('NotificationsPageItem', (theme: ThemeType) => ({
     gap: 12,
   },
   notificationLabel: {
-    ...theme.typography.body2,
     fontSize: 14,
     lineHeight: "20px",
     color: theme.palette.text.normal,
@@ -100,7 +99,6 @@ const styles = defineStyles('NotificationsPageItem', (theme: ThemeType) => ({
   notificationLabelRead: {
   },
   timestamp: {
-    ...theme.typography.body2,
     fontSize: 12,
     lineHeight: "20px",
     color: theme.palette.text.dim55,
@@ -337,13 +335,13 @@ const NotificationsPageItem = ({notification, lastNotificationsCheck}: {
             {notification.type ? getPageNotificationIcon(notification.type) : null}
           </span>
           <div className={classes.content}>
-            <div className={classNames(classes.notificationLabel, {
+            <div className={classNames("type-body2", classes.notificationLabel, {
               [classes.notificationLabelRead]: isRead,
             })}>
               {renderMessage()}
             </div>
             {notification.createdAt && (
-              <span className={classes.timestamp}>
+              <span className={classNames("type-body2", classes.timestamp)}>
                 <FormatDate date={notification.createdAt} tooltip={true} />
               </span>
             )}

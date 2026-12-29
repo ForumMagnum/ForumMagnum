@@ -1,11 +1,11 @@
 import React from 'react';
+import classNames from 'classnames';
 import { WrappedReactMapGL } from '@/components/community/WrappedReactMapGL';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('PetrovWorldmapWrapper', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     zIndex: theme.zIndexes.petrovDayButton,
     position:"relative",
     height: 520,
@@ -40,7 +40,7 @@ export const PetrovWorldmapWrapper = ({children}: {
 }) => {
   const classes = useStyles(styles);
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-comment", classes.root)}>
       <WrappedReactMapGL
         zoom={2}
         width="100%"

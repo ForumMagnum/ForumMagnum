@@ -1,5 +1,6 @@
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import React from 'react';
+import classNames from 'classnames';
 import withErrorBoundary from '../common/withErrorBoundary';
 import PostsItem from "../posts/PostsItem";
 import SectionTitle from "../common/SectionTitle";
@@ -18,7 +19,6 @@ const styles = defineStyles('RelatedQuestionsList', (theme: ThemeType) => ({
     }
   },
   header: {
-    ...theme.typography.body2,
     marginTop: 16,
     marginBottom: 4,
     color: theme.palette.grey[700]
@@ -65,7 +65,7 @@ const RelatedQuestionsList = ({post}: {
 
       {(totalRelatedQuestionCount > 0) && <SectionTitle title={`${totalRelatedQuestionCount} Related Questions`} />}
       
-      {showParentLabel && <div className={classes.header}>Parent Question{(sourcePostRelations.length > 1) && "s"}</div>}
+      {showParentLabel && <div className={classNames("type-body2", classes.header)}>Parent Question{(sourcePostRelations.length > 1) && "s"}</div>}
       {sourcePostRelations.map((rel, i) => rel.sourcePost && 
         <PostsItem
           key={rel._id}
@@ -73,7 +73,7 @@ const RelatedQuestionsList = ({post}: {
           index={i}
         />
       )}
-      {showSubQuestionLabel && <div className={classes.header}>Sub-Questions</div>}
+      {showSubQuestionLabel && <div className={classNames("type-body2", classes.header)}>Sub-Questions</div>}
       {targetPostRelations.map((rel, i) => {
         const parentQuestionId = rel.targetPostId;
         const subQuestionTargetPostRelations = post.targetPostRelations.filter(rel => rel.sourcePostId === parentQuestionId);

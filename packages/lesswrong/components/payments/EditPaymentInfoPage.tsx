@@ -13,7 +13,7 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
 import { LegacyFormGroupLayout } from '@/components/tanstack-form-components/LegacyFormGroupLayout';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
 import LWTooltip from "../common/LWTooltip";
 import Error404 from "../common/Error404";
 import SectionTitle from "../common/SectionTitle";
@@ -44,7 +44,6 @@ const styles = defineStyles('EditPaymentInfoPage', (theme: ThemeType) => ({
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
 }));
 
 const UserPaymentInfoForm = ({
@@ -55,6 +54,7 @@ const UserPaymentInfoForm = ({
   onSuccess: (doc: UsersEdit) => void;
 }) => {
   const classes = useStyles(styles);
+  const formButtonClasses = useStyles(formButtonStyles);
   const formType = initialData ? 'edit' : 'new';
 
   const [mutate] = useMutation(UsersEditUpdateMutation);
@@ -127,7 +127,7 @@ const UserPaymentInfoForm = ({
               variant="outlined"
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
             >
               Save
             </Button>

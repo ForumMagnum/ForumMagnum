@@ -2,7 +2,6 @@ import { postGetPageUrl } from '@/lib/collections/posts/helpers';
 import { Link } from '@/lib/reactRouterWrapper';
 import classNames from 'classnames';
 import React, { useState } from 'react';
-import { commentBodyStyles } from '../../themes/stylePiping';
 import { useCurrentUser } from '../common/withUser';
 import { CurationNoticesForm } from './CurationNoticesForm';
 import { ContentItemBody } from "../contents/ContentItemBody";
@@ -12,6 +11,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 import CurationEmailPreview from './CurationEmailPreview';
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const PostsListUpdateMutation = gql(`
   mutation updatePostCurationNoticesItem1($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -55,7 +55,6 @@ const styles = defineStyles("CurationNoticesItem", (theme: ThemeType) => ({
     paddingBottom: 24,
   },
   editButton: {
-    ...theme.typography.body2,
     color: theme.palette.primary.main,
     padding: "0px 16px",
     fontSize: "16px",
@@ -68,7 +67,6 @@ const styles = defineStyles("CurationNoticesItem", (theme: ThemeType) => ({
     },
   },
   publishButton: {
-    ...theme.typography.body2,
     color: theme.palette.primary.main,
     padding: "0px 16px",
     fontSize: "16px",
@@ -100,19 +98,13 @@ const styles = defineStyles("CurationNoticesItem", (theme: ThemeType) => ({
     },
   },
   postTitle: {
-    ...theme.typography.body2,
     color: theme.palette.link.dim2,
   },
   username: {
-    ...theme.typography.body2,
     fontWeight: 600,
     marginLeft: 25,
   },
-  commentBody: {
-    ...commentBodyStyles(theme)
-  },
   previewEmailButton: {
-    ...theme.typography.body2,
     color: theme.palette.primary.main,
     fontSize: "16px",
     position: "absolute",
@@ -137,6 +129,7 @@ export const CurationNoticesItem = ({curationNotice}: {
   curationNotice: CurationNoticesFragment,
 }) => {
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser();
 
   const [edit, setEdit] = useState<boolean>(false)
@@ -210,29 +203,29 @@ export const CurationNoticesItem = ({curationNotice}: {
       : <>
         <div className={classes.meta}>
           <div>
-            <Link to={postGetPageUrl(curationNotice.post)} className={classes.postTitle}>{curationNotice.post?.title}</Link>
-            <span className={classes.username}>Curation by {curationNotice.user?.displayName}</span>
+            <Link to={postGetPageUrl(curationNotice.post)} className={classNames("type-body2", classes.postTitle)}>{curationNotice.post?.title}</Link>
+            <span className={classNames("type-body2", classes.username)}>Curation by {curationNotice.user?.displayName}</span>
           </div>
         </div>
         {!curationNotice.commentId && <div
           onClick={() => setEdit(true)}
-          className={classes.editButton}
+          className={classNames("type-body2", classes.editButton)}
         >
           Edit
         </div>}
-        <ContentItemBody dangerouslySetInnerHTML={{__html: curationNotice.contents?.html ?? ''}} className={classes.commentBody}/>
+        <ContentItemBody dangerouslySetInnerHTML={{__html: curationNotice.contents?.html ?? ''}} className={commentBodyClassName}/>
         {!curationNotice.commentId && showEmailPreview && <div className={classes.emailPreview}>
           <CurationEmailPreview postId={curationNotice.postId}/>
         </div>}
         {!curationNotice.commentId && <div
           onClick={() => setShowEmailPreview(!showEmailPreview)}
-          className={classes.previewEmailButton}
+          className={classNames("type-body2", classes.previewEmailButton)}
         >
           {showEmailPreview ? "Hide Email Preview" : "Preview Email"}
         </div>}
         {!curationNotice.commentId && <div
           onClick={() => publishCommentAndCurate(curationNotice)}
-          className={classNames(classes.publishButton, {
+          className={classNames("type-body2", classes.publishButton, {
             [classes.publishButtonDisabled]: clickedPushing,
           })}
         >

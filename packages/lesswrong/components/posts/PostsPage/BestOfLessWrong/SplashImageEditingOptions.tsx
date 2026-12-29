@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { PostWithArtGrid } from './PostWithArtGrid';
 import GenerateImagesButton from '@/components/review/GenerateImagesButton';
@@ -23,10 +24,8 @@ const styles = defineStyles("SplashImageEditingOptions", (theme: ThemeType) => (
     flexWrap: 'wrap',
     backgroundColor: theme.palette.background.paper,
     padding: 20,
-    ...theme.typography.body2,
   },
   postWithArtGridContainer: {
-    ...theme.typography.body2,
     backgroundColor: theme.palette.background.paper,
   },
   imageContainer: {
@@ -58,9 +57,9 @@ export const SplashImageEditingOptions = ({ post }: {
   const images = data?.reviewWinnerArts?.results;
 
   return (
-    <div className={classes.root}>
+    <div className={classNames("type-body2", classes.root)}>
       <GenerateImagesButton postId={post._id} allowCustomPrompt={true} />
-      {images && <div className={classes.postWithArtGridContainer}><PostWithArtGrid post={post} images={images} defaultExpanded={true} /></div>}
+      {images && <div className={classNames("type-body2", classes.postWithArtGridContainer)}><PostWithArtGrid post={post} images={images} defaultExpanded={true} /></div>}
       {loading && <Loading />}
     </div>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import type { SyntheticQuadraticVote } from './ReviewVotingPage';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -9,17 +10,11 @@ const styles = defineStyles("QuadraticVotingButtons", (theme: ThemeType) => ({
     alignItems: "center"
   },
   vote: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     fontWeight: 600,
     paddingLeft: 10,
     paddingRight: 10,
     cursor: "pointer"
   },
-  score: {
-    ...theme.typography.body1,
-    ...theme.typography.commentStyle
-  }
 }))
 
 
@@ -33,9 +28,9 @@ const QuadraticVotingButtons = ({postId, vote, voteForCurrentPost}: {postId: str
     })
   }
   return <div className={classes.root}>
-    <span className={classes.vote} onClick={() => clickHandler('sell')}>–</span>
-    <span className={classes.score}>{voteForCurrentPost?.score || 0}</span>
-    <span className={classes.vote} onClick={() => clickHandler('buy')}>+</span>
+    <span className={classNames("type-body2 type-comment", classes.vote)} onClick={() => clickHandler('sell')}>–</span>
+    <span className="type-body1 type-comment">{voteForCurrentPost?.score || 0}</span>
+    <span className={classNames("type-body2 type-comment", classes.vote)} onClick={() => clickHandler('buy')}>+</span>
   </div>
 }
 

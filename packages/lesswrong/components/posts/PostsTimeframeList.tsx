@@ -16,7 +16,6 @@ const styles = defineStyles('PostsTimeframeList', (theme: ThemeType) => ({
     opacity: .4,
   },
   loadMore: {
-    ...theme.typography.postStyle,
     color: theme.palette.primary.main
   }
 }))
@@ -125,7 +124,7 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
       {renderLoadMoreTimeBlocks &&
         <Typography
           variant="body1"
-          className={classes.loadMore}
+          className={classNames("type-post", classes.loadMore)}
           onClick={loadMoreTimeBlocks}
         >
           <a>{loadMoreTimeframeMessages[timeframe]}</a>

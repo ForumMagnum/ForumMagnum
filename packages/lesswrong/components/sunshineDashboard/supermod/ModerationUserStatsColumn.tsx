@@ -7,12 +7,6 @@ import ForumIcon from '@/components/common/ForumIcon';
 import ContentSummary from './ContentSummary';
 import Row from '@/components/common/Row';
 
-const sharedVoteStyles = {
-  marginLeft: 4,
-  marginRight: 4,
-  borderRadius: "50%",
-};
-
 const styles = defineStyles('ModerationUserStatsColumn', (theme: ThemeType) => ({
   column: {
     display: 'flex',
@@ -55,24 +49,25 @@ const styles = defineStyles('ModerationUserStatsColumn', (theme: ThemeType) => (
   votesLabel: {
     marginLeft: 4,
   },
+  votes: {
+    marginLeft: 4,
+    marginRight: 4,
+    borderRadius: "50%",
+  },
   bigDownvotes: {
     color: theme.palette.error.dark,
-    ...sharedVoteStyles,
     fontWeight: 600,
   },
   downvotes: {
     color: theme.palette.error.dark,
     opacity: .75,
-    ...sharedVoteStyles,
   },
   upvotes: {
     color: theme.palette.primary.dark,
     opacity: .75,
-    ...sharedVoteStyles,
   },
   bigUpvotes: {
     color: theme.palette.primary.dark,
-    ...sharedVoteStyles,
     fontWeight: 600,
   },
 }));
@@ -103,16 +98,16 @@ const ModerationUserStatsColumn = ({
         </div>
         <div className={classNames(classes.votesRow, !user.bigUpvoteCount && !user.smallUpvoteCount && !user.smallDownvoteCount && !user.bigDownvoteCount && classes.deemphasizedVotesRow)}>
           <span className={classes.votesLabel}>Votes:</span>
-          <span className={classes.bigUpvotes}>
+          <span className={classNames(classes.votes, classes.bigUpvotes)}>
             {user.bigUpvoteCount ?? 0}
           </span>
-          <span className={classes.upvotes}>
+          <span className={classNames(classes.votes, classes.upvotes)}>
             {user.smallUpvoteCount ?? 0}
           </span>
-          <span className={classes.downvotes}>
+          <span className={classNames(classes.votes, classes.downvotes)}>
             {user.smallDownvoteCount ?? 0}
           </span>
-          <span className={classes.bigDownvotes}>
+          <span className={classNames(classes.votes, classes.bigDownvotes)}>
             {user.bigDownvoteCount ?? 0}
           </span>
         </div>

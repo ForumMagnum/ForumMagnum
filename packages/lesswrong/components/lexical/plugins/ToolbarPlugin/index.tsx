@@ -143,8 +143,7 @@ import { $isFootnoteItemNode } from '@/components/editor/lexicalPlugins/footnote
 import { $isFootnoteSectionNode } from '@/components/editor/lexicalPlugins/footnotes/FootnoteSectionNode';
 
 import {
-  toolbarItem,
-  formatIcon,
+  lexicalToolbarStyles,
 } from '../../styles/toolbarStyles';
 
 const styles = defineStyles('LexicalToolbarPlugin', (theme: ThemeType) => ({
@@ -167,9 +166,7 @@ const styles = defineStyles('LexicalToolbarPlugin', (theme: ThemeType) => ({
   toolbarHidden: {
     display: 'none',
   },
-  toolbarItem: toolbarItem(theme),
   toolbarItemSpaced: {
-    ...toolbarItem(theme),
     marginRight: 2,
   },
   toolbarItemActive: {
@@ -199,18 +196,15 @@ const styles = defineStyles('LexicalToolbarPlugin', (theme: ThemeType) => ({
     lineHeight: '16px',
     backgroundSize: 'contain',
   },
-  formatIcon: formatIcon(),
   toolbarDivider: {
     width: 1,
     backgroundColor: theme.palette.grey[200],
     margin: '0 4px',
   },
   codeLanguage: {
-    ...toolbarItem(theme),
     width: 150,
   },
   blockControls: {
-    ...toolbarItem(theme),
     display: 'flex',
     alignItems: 'center',
   },
@@ -395,6 +389,7 @@ function BlockFormatDropDown({
   disabled?: boolean;
 }): JSX.Element {
   const classes = useStyles(styles);
+  const toolbarClasses = useStyles(lexicalToolbarStyles);
   
   // Map block types to their icons
   const blockTypeIcons: Record<string, JSX.Element> = {
@@ -415,7 +410,7 @@ function BlockFormatDropDown({
   return (
     <DropDown
       disabled={disabled}
-      buttonClassName={classes.blockControls}
+      buttonClassName={classNames(toolbarClasses.item, classes.blockControls)}
       buttonIcon={blockTypeIcons[blockType]}
       buttonLabel={blockTypeToBlockName[blockType]}
       buttonAriaLabel="Formatting options for text style">
@@ -530,6 +525,7 @@ function FontDropDown({
   disabled?: boolean;
 }): JSX.Element {
   const classes = useStyles(styles);
+  const toolbarClasses = useStyles(lexicalToolbarStyles);
   const handleClick = useCallback(
     (option: string) => {
       editor.update(() => {
@@ -553,7 +549,7 @@ function FontDropDown({
   return (
     <DropDown
       disabled={disabled}
-      buttonClassName={classNames(classes.toolbarItem, style)}
+      buttonClassName={classNames(toolbarClasses.item, style)}
       buttonLabel={value}
       buttonIcon={style === 'font-family' ? <FontFamilyIcon className={classes.blockTypeIcon} /> : undefined}
       buttonAriaLabel={buttonAriaLabel}>
@@ -583,6 +579,7 @@ function ElementFormatDropdown({
   disabled: boolean;
 }) {
   const classes = useStyles(styles);
+  const toolbarClasses = useStyles(lexicalToolbarStyles);
   const formatOption = ELEMENT_FORMAT_OPTIONS[value || 'left'];
 
   // Map alignment names to icons
@@ -600,7 +597,7 @@ function ElementFormatDropdown({
       disabled={disabled}
       buttonLabel={formatOption.name}
       buttonIcon={currentIcon}
-      buttonClassName={classNames(classes.toolbarItemSpaced, 'alignment')}
+      buttonClassName={classNames(toolbarClasses.item, classes.toolbarItemSpaced, 'alignment')}
       buttonAriaLabel="Formatting options for text alignment">
       <DropDownItem
         onClick={() => {
@@ -734,6 +731,7 @@ export default function ToolbarPlugin({
   isVisible?: boolean;
 }): JSX.Element {
   const classes = useStyles(styles);
+  const toolbarClasses = useStyles(lexicalToolbarStyles);
   const [selectedElementKey, setSelectedElementKey] = useState<NodeKey | null>(
     null,
   );
@@ -962,7 +960,7 @@ export default function ToolbarPlugin({
           {!isCodeShiki && (
             <DropDown
               disabled={!isEditable}
-              buttonClassName={classes.codeLanguage}
+              buttonClassName={classNames(toolbarClasses.item, classes.codeLanguage)}
               buttonLabel={
                 (CODE_LANGUAGE_OPTIONS_PRISM.find(
                   (opt) =>
@@ -1056,22 +1054,22 @@ export default function ToolbarPlugin({
             onClick={(e) =>
               dispatchFormatTextCommand('bold', isKeyboardInput(e))
             }
-            className={classNames(classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isBold })}
+            className={classNames(toolbarClasses.item, classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isBold })}
             title={`Bold (${SHORTCUTS.BOLD})`}
             type="button"
             aria-label={`Format text as bold. Shortcut: ${SHORTCUTS.BOLD}`}>
-            <TypeBoldIcon className={classNames(classes.formatIcon, { [classes.activeIcon]: toolbarState.isBold })} />
+            <TypeBoldIcon className={classNames(toolbarClasses.formatIcon, { [classes.activeIcon]: toolbarState.isBold })} />
           </button>
           <button
             disabled={!isEditable}
             onClick={(e) =>
               dispatchFormatTextCommand('italic', isKeyboardInput(e))
             }
-            className={classNames(classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isItalic })}
+            className={classNames(toolbarClasses.item, classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isItalic })}
             title={`Italic (${SHORTCUTS.ITALIC})`}
             type="button"
             aria-label={`Format text as italics. Shortcut: ${SHORTCUTS.ITALIC}`}>
-            <TypeItalicIcon className={classNames(classes.formatIcon, { [classes.activeIcon]: toolbarState.isItalic })} />
+            <TypeItalicIcon className={classNames(toolbarClasses.formatIcon, { [classes.activeIcon]: toolbarState.isItalic })} />
           </button>
           {canViewerSeeInsertCodeButton && (
             <button
@@ -1079,21 +1077,21 @@ export default function ToolbarPlugin({
               onClick={() =>
                 activeEditor.dispatchCommand(INSERT_CODE_BLOCK_COMMAND, undefined)
               }
-              className={classNames(classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isCode })}
+              className={classNames(toolbarClasses.item, classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isCode })}
               title={`Insert code block (${SHORTCUTS.INSERT_CODE_BLOCK})`}
               type="button"
               aria-label="Insert code block">
-              <CodeIcon className={classNames(classes.formatIcon, { [classes.activeIcon]: toolbarState.isCode })} />
+              <CodeIcon className={classNames(toolbarClasses.formatIcon, { [classes.activeIcon]: toolbarState.isCode })} />
             </button>
           )}
           <button
             disabled={!isEditable}
             onClick={insertLink}
-            className={classNames(classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isLink })}
+            className={classNames(toolbarClasses.item, classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isLink })}
             aria-label="Insert link"
             title={`Insert link (${SHORTCUTS.INSERT_LINK})`}
             type="button">
-            <LinkIcon className={classNames(classes.formatIcon, { [classes.activeIcon]: toolbarState.isLink })} />
+            <LinkIcon className={classNames(toolbarClasses.formatIcon, { [classes.activeIcon]: toolbarState.isLink })} />
           </button>
           {/* <DropdownColorPicker
             disabled={!isEditable}
@@ -1115,7 +1113,7 @@ export default function ToolbarPlugin({
           /> */}
           <DropDown
             disabled={!isEditable}
-            buttonClassName={classes.toolbarItemSpaced}
+            buttonClassName={classNames(toolbarClasses.item, classes.toolbarItemSpaced)}
             buttonLabel=""
             buttonAriaLabel="Formatting options for additional text styles"
             buttonIcon={<DropdownMoreIcon className={classes.blockTypeIcon} />}
@@ -1221,7 +1219,7 @@ export default function ToolbarPlugin({
               <Divider />
               <DropDown
                 disabled={!isEditable}
-                buttonClassName={classes.toolbarItemSpaced}
+                buttonClassName={classNames(toolbarClasses.item, classes.toolbarItemSpaced)}
                 buttonLabel="Insert"
                 buttonAriaLabel="Insert specialized editor node"
                 buttonIcon={<PlusIcon className={classes.blockTypeIcon} />}>

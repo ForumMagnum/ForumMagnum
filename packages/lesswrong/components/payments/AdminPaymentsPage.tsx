@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { Table } from '@/components/widgets/Table';
 import { TableRow } from '@/components/widgets/TableRow';
 import { TableCell } from '@/components/widgets/TableCell';
@@ -36,7 +37,11 @@ const styles = defineStyles('AdminPaymentsPage', (theme: ThemeType) => ({
     display: "flex"
   },
   search: {
-    ...theme.typography.body1,
+    fontSize: theme.typography.body1.fontSize,
+    lineHeight: theme.typography.body1.lineHeight,
+    fontWeight: theme.typography.body1.fontWeight,
+    fontFamily: theme.typography.body1.fontFamily,
+    color: theme.typography.body1.color,
     border: theme.palette.border.faint,
     borderRadius: 3,
     paddingLeft: 16,
@@ -47,7 +52,6 @@ const styles = defineStyles('AdminPaymentsPage', (theme: ThemeType) => ({
     marginTop: 16
   },
   myAccountLink: {
-    ...theme.typography.body2,
     marginBottom: 24,
     display: "block"
   },
@@ -108,7 +112,7 @@ export const AdminPaymentsPage = () => {
           disableUnderline
         />
       </div>
-      <Link to={"/payments/account"} className={classes.myAccountLink}>
+      <Link to={"/payments/account"} className={classNames("type-body2", classes.myAccountLink)}>
         My Account Payments
       </Link>
       {loading && <Loading/>}

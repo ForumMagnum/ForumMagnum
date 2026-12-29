@@ -5,7 +5,7 @@ import { useForm } from '@tanstack/react-form';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
 import { FormUserMultiselect } from '@/components/form-components/UserMultiselect';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
@@ -32,7 +32,6 @@ const formStyles = defineStyles('ConversationTitleEditForm', (theme: ThemeType) 
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
 }));
 
 /**
@@ -44,6 +43,7 @@ const ConversationTitleEditForm = ({ onClose, conversation }: {
   conversation: UpdateConversationDataInput & { _id: string },
 }) => {
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
   const currentUser = useCurrentUser();
 
   const [mutate] = useMutation(ConversationsListUpdateMutation);
@@ -154,7 +154,7 @@ const ConversationTitleEditForm = ({ onClose, conversation }: {
               <Button
                 type="submit"
                 disabled={!canSubmit || isSubmitting}
-                className={classNames("primary-form-submit-button", classes.submitButton)}
+                className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
               >
                 Submit
               </Button>

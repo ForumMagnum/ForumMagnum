@@ -42,7 +42,6 @@ const styles = defineStyles("CommentBottom", (theme: ThemeType) => ({
     alignItems: "baseline",
   },
   editInContext: {
-    ...theme.typography.body2,
     fontWeight: 450,
     color: theme.palette.lwTertiary.main,
     marginLeft: 8,
@@ -112,7 +111,7 @@ const CommentBottom = ({comment, treeOptions, votingSystem, voteProps, commentBo
           {showEditInContext && <Link
             to={commentGetPageUrlFromIds({commentId: comment._id, postId: comment.postId})}
             target="_blank" rel="noopener noreferrer"
-            className={classes.editInContext}>
+            className={classNames("type-body2", classes.editInContext)}>
               Edit in context
           </Link>}
         </div>

@@ -1,7 +1,6 @@
 import classNames from 'classnames';
 import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
-import { commentBodyStyles } from '../../themes/stylePiping';
 import { CoreReadingCollection } from './LWCoreReading';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import CloseIcon from '@/lib/vendor/@material-ui/icons/src/Close';
@@ -11,7 +10,7 @@ import { HIDE_COLLECTION_ITEM_PREFIX } from '../../lib/cookies/cookies';
 import { TooltipSpan } from '../common/FMTooltip';
 import { Typography } from "../common/Typography";
 import LinkCard from "../common/LinkCard";
-import ContentStyles from "../common/ContentStyles";
+import ContentStyles, { useCommentBodyClassName } from "../common/ContentStyles";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import PostsTooltip from "../posts/PostsPreviewTooltip/PostsTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -55,9 +54,8 @@ const styles = defineStyles('CollectionsItem', (theme: ThemeType) => ({
     justifyContent: "space-between"
   },
   description: {
+    fontSize: theme.typography.body2.fontSize,
     marginTop: 14,
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     lineHeight: "1.65rem",
     '& p': {
       marginTop: '0.5em',
@@ -65,13 +63,9 @@ const styles = defineStyles('CollectionsItem', (theme: ThemeType) => ({
     },
   },
   title: {
-    ...theme.typography.headerStyle,
     fontSize: 20,
-    ...theme.typography.smallCaps,
   },
   subtitle: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     display: "inline-block",
     opacity: .6
   },
@@ -93,9 +87,6 @@ const styles = defineStyles('CollectionsItem', (theme: ThemeType) => ({
     }
   },
   firstPost: {
-    ...theme.typography.body2,
-    fontSize: "1rem",
-    ...commentBodyStyles(theme),
     color: theme.palette.grey[500],
     '& a': {
       color: theme.palette.primary.main
@@ -108,6 +99,7 @@ export const CollectionsItem = ({showCloseIcon, collection}: {
   showCloseIcon?: boolean,
 }) => {
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const { firstPost } = collection;
 
   const cookieName = `${HIDE_COLLECTION_ITEM_PREFIX}${collection.id}`; //hiding in one place, hides everywhere
@@ -132,10 +124,10 @@ export const CollectionsItem = ({showCloseIcon, collection}: {
   return <div className={classNames(classes.root, {[classes.small]:collection.small})}>
     <LinkCard to={collection.url} className={classes.linkCard}>
       <div className={classes.content}>
-        <Typography variant="title" className={classes.title}>
+        <Typography variant="title" className={classNames("font-header type-small-caps", classes.title)}>
           <Link to={collection.url}>{collection.title}</Link>
         </Typography>
-        {collection.subtitle && <div  className={classes.subtitle}>
+        {collection.subtitle && <div  className={classNames("type-body2 type-post", classes.subtitle)}>
           {collection.subtitle}
         </div>}
         <ContentStyles contentType="postHighlight" className={classes.description}>
@@ -143,7 +135,7 @@ export const CollectionsItem = ({showCloseIcon, collection}: {
             {description}
           </div> : description}
         </ContentStyles>
-        {firstPost && <div className={classes.firstPost}>
+        {firstPost && <div className={classNames(commentBodyClassName, classes.firstPost)}>
           First Post: <PostsTooltip inlineBlock postId={firstPost.postId}>
             <Link to={firstPost.postUrl}>{firstPost.postTitle}</Link>
           </PostsTooltip>

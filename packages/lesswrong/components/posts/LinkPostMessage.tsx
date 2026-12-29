@@ -6,10 +6,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 import HoverPreviewLink from '../linkPreview/HoverPreviewLink';
 
 const styles = defineStyles('LinkPostMessage', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.contentNotice,
-    ...theme.typography.postStyle,
-  },
   link: {
     color: theme.palette.primary.main,
   },
@@ -28,7 +24,7 @@ const LinkPostMessage = ({post, negativeTopMargin}: {
     return null;
 
   return (
-    <div className={classNames(classes.root, {[classes.negativeTopMargin]: negativeTopMargin})}>
+    <div className={classNames("type-content-notice type-post", {[classes.negativeTopMargin]: negativeTopMargin})}>
       This is a linkpost for <HoverPreviewLink
         href={postGetLink(post)}
         className={classes.link}

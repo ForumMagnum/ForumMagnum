@@ -10,6 +10,7 @@ import { userCanCreateField } from '@/lib/vulcan-users/permissions';
 import { createAdminContext } from '@/server/vulcan-lib/createContexts';
 import llmConversationsSchema from '@/lib/collections/llmConversations/newSchema';
 import tagsSchema from '@/lib/collections/tags/newSchema';
+import { getThemeVariables } from '@/themes/tailwindTheme';
 
 const styles = defineStyles('RemainingForumTypeTest', (theme: ThemeType) => ({
   root: { fontWeight: theme.isAF ? 500 : 400 },
@@ -30,8 +31,8 @@ describe('remaining forum-specific behavior', () => {
     expect(lw.isLW).toBe(true);
     expect(af.isAF).toBe(true);
     expect(lw.palette.fontStacks.serif).not.toBe(af.palette.fontStacks.serif);
-    expect(af.typography.postStyle.fontVariantNumeric).toBe('lining-nums');
-    expect(lw.typography.postStyle.fontVariantNumeric).toBeUndefined();
+    expect(getThemeVariables(af)['--lw-content-numerals']).toBe('lining-nums');
+    expect(getThemeVariables(lw)['--lw-content-numerals']).toBe('normal');
     expect(af.palette.fontStacks.header).toBe(af.palette.fontStacks.sans);
     expect(getForumTheme({ name: 'default' }, 'LessWrong')).toBe(lw);
 

@@ -19,7 +19,6 @@ const styles = defineStyles("UltraFeedUserCard", (theme: ThemeType) => ({
     color: theme.palette.text.primary,
     backgroundColor: theme.palette.panelBackground.default,
     borderRadius: 8,
-    ...theme.typography.postStyle,
   },
   rootInHover: {
     width: 400,
@@ -102,14 +101,14 @@ const UltraFeedUserCard = ({ user }: {
   const classes = useStyles(styles);
 
   if (!user?._id) {
-    return <div className={classes.root}>User not found</div>;
+    return <div className={classNames("type-post", classes.root)}>User not found</div>;
   }
 
   const { htmlBioExcerpt, displayName } = user;
   const profileUrl = userGetProfileUrl(user);
 
   return (
-    <div className={classNames(classes.root, classes.rootInHover)}>
+    <div className={classNames("type-post", classes.root, classes.rootInHover)}>
       <div className={classes.hoverCardContent}>
         <div className={classNames(classes.nameRow, classes.nameRowHover)}>
           <Link

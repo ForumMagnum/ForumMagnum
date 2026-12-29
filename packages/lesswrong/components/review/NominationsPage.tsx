@@ -22,15 +22,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("NominationsPage", (theme: ThemeType) => ({
-  headline: {
-    color: theme.palette.grey[1000],
-    marginBottom: 40,
-    ...theme.typography.headerStyle,
-    [breakpoints.down('sm')]: {
-      marginTop: 20,
-      marginBottom: 10,
-    }
-  },
   root: {
     backgroundColor: theme.palette.background.translucentBackground,
   },

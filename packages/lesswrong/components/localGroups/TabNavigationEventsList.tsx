@@ -64,15 +64,10 @@ const styles = defineStyles("TabNavigationEventsList", (theme: ThemeType) => ({
   yesterday: {
     color: "unset"
   },
-  tooltipGroup: {
-    ...theme.typography.tinyText
-  },
   tooltipTitle: {
     fontWeight: 600,
   },
   tooltipLogisticsTitle: {
-    ...theme.typography.tinyText,
-    ...theme.typography.italic,
     marginTop: 8
   },
   highlight: {
@@ -224,13 +219,13 @@ const EventSidebarTooltip = ({event}: {
   const classes = useStyles(styles);
   const highlight = event.contentsExcerpt?.htmlExcerpt;
   return <div>
-    {event.group && <div className={classes.tooltipGroup}>{event.group.name}</div>}
+    {event.group && <div className="type-tiny-text">{event.group.name}</div>}
     <div className={classes.tooltipTitle}>{event.title}</div>
-    <div className={classes.tooltipLogisticsTitle}>
+    <div className={classNames("type-tiny-text italic", classes.tooltipLogisticsTitle)}>
       {event.onlineEvent ? "Online Event" : "Location"}
     </div>
     {!event.onlineEvent && <div>{event.location}</div>}
-    <div className={classes.tooltipLogisticsTitle}>Time</div>
+    <div className={classNames("type-tiny-text italic", classes.tooltipLogisticsTitle)}>Time</div>
     <div>
       {event.startTime
         ? <EventTime post={event} />
@@ -238,7 +233,7 @@ const EventSidebarTooltip = ({event}: {
     </div>
     {highlight && <React.Fragment>
         <div className={classes.tooltipDivider} />
-        <div className={classes.tooltipLogisticsTitle}>Description</div>
+        <div className={classNames("type-tiny-text italic", classes.tooltipLogisticsTitle)}>Description</div>
         <div dangerouslySetInnerHTML={{__html: highlight}} className={classes.highlight} />
       </React.Fragment>}
   </div>

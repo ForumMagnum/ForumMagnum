@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { ReviewYear } from '../../lib/reviewUtils';
 import { getVotePower } from '@/lib/voting/vote';
 import { useCurrentUser } from '../common/withUser';
@@ -49,7 +50,6 @@ const styles = defineStyles('QuickReviewPage', (theme: ThemeType) => ({
     opacity: .5
   },  
   loadMore: {
-    ...theme.typography.body2,
     color: theme.palette.primary.main,
     marginRight: "auto"
   }
@@ -127,7 +127,7 @@ export const QuickReviewPage = ({reviewYear}: {
         })}
       </div>
       <SectionFooter>
-        <div className={classes.loadMore}>
+        <div className={classNames("type-body2", classes.loadMore)}>
           {loading && <Loading/>}
           <a onClick={() => handleLoadMore()}>Load More ({truncatedPostsResults.length}/{totalCount})</a>
         </div>

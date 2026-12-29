@@ -7,7 +7,6 @@ import LWTooltip from "./LWTooltip";
 const styles = defineStyles("SingleLineFeedEvent", (theme: ThemeType) => ({
   root: {
     display: "flex",
-    ...theme.typography.body2,
     marginTop: 8,
     marginBottom: 8,
     width: "100%",
@@ -75,7 +74,7 @@ const SingleLineFeedEvent = ({expands=false, expanded=false, setExpanded, frame,
     }
   }
 
-  const contents = <div className={classNames(classes.root, expands && !expanded && classes.expandable)} onClick={handleClick}>
+  const contents = <div className={classNames("type-body2", classes.root, expands && !expanded && classes.expandable)} onClick={handleClick}>
     {icon && <div className={classNames(classes.icon, frame && classes.iconNextToFrame)}>{icon}</div>}
     <div className={classNames(classes.contents, frame && classes.frame)}>
       {children}

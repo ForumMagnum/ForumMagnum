@@ -11,7 +11,6 @@ import moment from 'moment';
 
 const styles = defineStyles('CommentThreadCard', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     '&:hover $resolveButton, &:hover $threadActions': {
       opacity: 1,
     },
@@ -141,7 +140,7 @@ export const CommentThreadCard = ({
   const suggestionStatus = thread.status ?? 'open';
 
   return (
-    <div className={classNames(classes.root, alwaysShowActions && classes.alwaysShowActions)}>
+    <div className={classNames("type-comment", classes.root, alwaysShowActions && classes.alwaysShowActions)}>
       <div className={commentsListClassName}>
         {isSuggestion && summaryComment && (
           <div className={classes.comment}>

@@ -24,7 +24,6 @@ const styles = defineStyles('HomepageMapFilter', (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     padding: '8px 16px',
-    ...theme.typography.body2,
     [breakpoints.down('sm')]: {
       display: 'inline-block',
       flexGrow: 1,
@@ -100,7 +99,7 @@ const HomepageMapFilter = () => {
   }
   return <Paper>
     <LWTooltip title="September is Meetups Month, celebrating Astral Codex Everywhere. Find a meetup near you." placement="left">
-      <div className={classNames(classes.section, classes.title)}>
+      <div className={classNames("type-body2", classes.section, classes.title)}>
         <Link to="/posts/ynpC7oXhXxGPNuCgH/acx-meetups-everywhere-2023-times-and-places">
           Meetups Month
         </Link>
@@ -109,7 +108,7 @@ const HomepageMapFilter = () => {
     <SimpleDivider />
     <LWTooltip title="Get notified when events are in your area" placement="left">
       <div
-          className={classNames(classes.section, classes.subscribeSection)}
+          className={classNames("type-body2", classes.section, classes.subscribeSection)}
           onClick={createFallBackDialogHandler(
             openDialog, "EventNotificationsDialog",
             ({onClose}) => <EventNotificationsDialog onClose={onClose} />,
@@ -121,7 +120,7 @@ const HomepageMapFilter = () => {
       </div>
     </LWTooltip>
     <LWTooltip title="Hide the map from the frontpage" placement="left" inlineBlock={false}>
-      <div className={classNames(classes.section, classes.hideSection)} onClick={handleHideMap}>
+      <div className={classNames("type-body2", classes.section, classes.hideSection)} onClick={handleHideMap}>
         <div className={classes.hideText}> 
           Hide Map 
         </div>

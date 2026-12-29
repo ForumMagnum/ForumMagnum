@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
@@ -48,7 +49,6 @@ const styles = defineStyles("Inkhaven2026Banner", (theme: ThemeType) => ({
     },
   },
   inkhavenBannerText: {
-    ...theme.typography.postStyle,
     position: 'absolute',
     right: 16,
     bottom: 88,
@@ -82,7 +82,7 @@ const styles = defineStyles("Inkhaven2026Banner", (theme: ThemeType) => ({
       marginBottom: 8,
     },
     '& button': {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       backgroundColor: theme.palette.primary.main,
       opacity: 0.9,
       border: 'none',
@@ -103,7 +103,6 @@ const styles = defineStyles("Inkhaven2026Banner", (theme: ThemeType) => ({
     }
   },
   inkhavenBannerDateAndLocation: {
-    ...theme.typography.commentStyle,
     fontSize: '16px !important',
     fontStyle: 'normal',
     marginBottom: '16px !important',
@@ -136,10 +135,10 @@ export const Inkhaven2026Banner = () => {
             className={classes.image}
           />
         </div>
-        <div className={classes.inkhavenBannerText}>
+        <div className={classNames("type-post", classes.inkhavenBannerText)}>
           <h2><a href="https://www.inkhaven.blog">Inkhaven<br /><span className={classes.noWidow}>Residency #3</span></a></h2>
           <h3>Final Application Deadline is Oct 10</h3>
-          <div className={classes.inkhavenBannerDateAndLocation}>
+          <div className={classNames("type-comment", classes.inkhavenBannerDateAndLocation)}>
             A month-long writing residency. Publish a blogpost every day for 30 days. Nov 10–Dec 11, 2026 in Berkeley, CA. <span className={classes.noWidow}>Scholarships available.</span>
           </div>
           <div style={{display: 'inline-block', alignItems: 'center'}}>

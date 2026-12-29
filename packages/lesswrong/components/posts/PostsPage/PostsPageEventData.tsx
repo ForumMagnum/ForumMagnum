@@ -12,6 +12,7 @@ import MailIcon from '@/lib/vendor/@material-ui/icons/src/MailOutline'
 import LocalActivityIcon from '@/lib/vendor/@material-ui/icons/src/LocalActivity';
 import moment from '../../../lib/moment-timezone';
 import React from 'react'
+import classNames from 'classnames';
 import { useTracking } from '../../../lib/analyticsEvents';
 import { useCurrentTime } from '../../../lib/utils/timeUtil';
 import { Typography } from "../../common/Typography";
@@ -26,7 +27,6 @@ const SmallMapPreview = dynamic(() => import("../../localGroups/SmallMapPreview"
 const styles = defineStyles("PostsPageEventData", (theme: ThemeType) => ({
   metadata: {
     display: 'flex',
-    ...theme.typography.postStyle,
     justifyContent: 'space-between',
     marginTop: 16,
     color: theme.palette.text.dim,
@@ -211,7 +211,7 @@ const PostsPageEventData = ({post}: {
     </Button>
   }
   
-  return <Typography variant="body2" className={classes.metadata}>
+  return <Typography variant="body2" className={classNames("type-post", classes.metadata)}>
       <div>
         <div className={classes.iconRow}>
           <div className={classes.iconWrapper}><ClockIcon className={classes.icon} /></div>

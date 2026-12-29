@@ -169,7 +169,6 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       },
     },
     footer: {
-      ...theme.typography.postStyle,
       position: 'relative', zIndex: 5, padding: '8px 5% 32px', textAlign: 'center',
       fontSize: 12, lineHeight: 1.5, fontStyle: 'italic',
       color: theme.palette.text.secondary,
@@ -345,14 +344,14 @@ export default function ReviewLibraryPainting({revealed, retained, participation
     <div className={classNames(classes.library, revealed && classes.revealed)} style={style}>
       <LibraryPanel panel={revealed ? fullCourts : restingCourts} participation={participation} />
     </div>
-    <footer className={classNames(classes.footer, classes.lowerFloors)} hidden={!retained} inert={!revealed}>
+    <footer className={classNames("type-post", classes.footer, classes.lowerFloors)} hidden={!retained} inert={!revealed}>
       {footerContents}
     </footer>
     {retained && showFoundations && <>
       <div className={classNames(classes.library, classes.revealed, classes.foundations, classes.lowerFloors)} inert={!revealed}>
         <LibraryPanel panel={foundations} participation={participation} />
       </div>
-      <footer className={classNames(classes.footer, classes.lowerFloors)} inert={!revealed}>
+      <footer className={classNames("type-post", classes.footer, classes.lowerFloors)} inert={!revealed}>
         {footerContents}
       </footer>
     </>}

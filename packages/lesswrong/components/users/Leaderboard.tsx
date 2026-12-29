@@ -46,7 +46,6 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
     textAlign: "left",
   },
   subTitle: {
-    ...theme.typography.body1,
     color: theme.palette.grey[600],
     marginBottom: 16,
     marginTop: -16,
@@ -103,7 +102,11 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
       borderBottom: `1px solid ${theme.palette.grey[300]}`,
     },
     "& td": {
-      ...theme.typography.body2,
+      fontWeight: theme.typography.body2.fontWeight,
+      fontSize: theme.typography.body2.fontSize,
+      lineHeight: theme.typography.body2.lineHeight,
+      fontFamily: theme.typography.body2.fontFamily,
+      color: theme.typography.body2.color,
       padding: 12,
       borderBottom: `1px solid ${theme.palette.grey[300]}`,
     },
@@ -224,7 +227,7 @@ const Leaderboard = () => {
     <ErrorBoundary>
       <div className={classes.pageContainer}>
         <h1 className={classes.header}>Leaderboard</h1>
-        <p className={classes.subTitle}>
+        <p className={classNames("type-body1", classes.subTitle)}>
           Here are our top users and donors to <a href="https://lightconeinfrastructure.com">Lightcone Infrastructure</a>, the organization maintaining LessWrong. Contribute to the site, or <a href="https://lightconeinfrastructure.com/donate">donate</a> to show up here! 
         </p>
 

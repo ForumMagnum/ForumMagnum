@@ -75,13 +75,6 @@ const styles = defineStyles("UltraFeed", (theme: ThemeType) => ({
     paddingTop: 12,
     paddingBottom: 24,
   },
-  returnToTopLink: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    color: theme.palette.lwTertiary.main,
-    cursor: 'pointer',
-    textAlign: 'center',
-  },
   tabsBar: {
     display: 'flex',
     alignItems: 'center',
@@ -192,7 +185,6 @@ const styles = defineStyles("UltraFeed", (theme: ThemeType) => ({
   disabledMessage: {
     textAlign: 'center',
     padding: 40,
-    ...theme.typography.body1,
     color: theme.palette.text.dim,
   },
   titleLink: {
@@ -455,7 +447,7 @@ const UltraFeed = ({
   if (!ultraFeedEnabledSetting.get(forumType)) {
     return (
       <SingleColumnSection>
-        <div className={classes.disabledMessage}>
+        <div className={classNames("type-body1", classes.disabledMessage)}>
           The New Feed is currently disabled.
         </div>
       </SingleColumnSection>

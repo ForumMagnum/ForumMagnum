@@ -60,7 +60,6 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
   // Exactly the filter column wider, so the results keep their width while it opens.
   frameWide: {maxWidth: 600 + searchFilterPanelWidth},
   closeButton: {
-    ...theme.typography.body2,
     border: 'none',
     background: 'transparent',
     color: theme.palette.text.normal,
@@ -166,7 +165,7 @@ const SearchDialog = ({onClose, onFollowLink}: {onClose: () => void, onFollowLin
       <div className={classes.dialogFrame}>
         <div className={classes.dialog}>
           <SearchLayout search={search} presentation="modal" autoFocus={false}
-            searchBoxEnd={<button type="button" className={classes.closeButton} aria-label="Close search" onClick={onClose}>Close</button>} />
+            searchBoxEnd={<button type="button" className={classNames("type-body2", classes.closeButton)} aria-label="Close search" onClick={onClose}>Close</button>} />
         </div>
       </div>
     </div>

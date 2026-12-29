@@ -80,7 +80,7 @@ const highlightStyles = (theme: ThemeType) => ({
 
 const tooltipInfoStyles = (theme: ThemeType) => ({
   marginLeft: 2,
-  ...theme.typography.italic,
+  fontStyle: "italic",
   fontSize: "1.1rem",
   color: theme.palette.grey[600],
 })

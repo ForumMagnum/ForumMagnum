@@ -7,7 +7,7 @@ import { gql } from '@/lib/generated/gql-codegen';
 import { useCurrentUserId } from '../common/withUser';
 import { useTracking } from "../../lib/analyticsEvents";
 import { getContentTypes } from '../posts/PostsPage/ContentType';
-import FooterTag, { tagStyle, smallTagTextStyle } from './FooterTag';
+import FooterTag from './FooterTag';
 import classNames from 'classnames';
 import { Card } from "@/components/widgets/Paper";
 import { Link } from '../../lib/reactRouterWrapper';
@@ -27,6 +27,7 @@ import ForumIcon from '../common/ForumIcon';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
+import { tagChipStyles } from '@/components/tagging/tagChipStyles';
 
 const styles = defineStyles('FooterTagList', (theme: ThemeType) => ({
   root: {
@@ -54,12 +55,15 @@ const styles = defineStyles('FooterTagList', (theme: ThemeType) => ({
     "&:hover": {},
   },
   frontpageOrPersonal: {
-    ...tagStyle(theme),
     backgroundColor: theme.palette.tag.hollowTagBackground,
     paddingTop: 4.5,
     paddingBottom: 4.5,
     border: theme.palette.tag.hollowTagBorder,
     color: theme.palette.text.dim3,
+  },
+  smallText: {
+    paddingTop: 1,
+    paddingBottom: 2,
   },
   neverCoreStyling: {
     color: theme.palette.tag.text,
@@ -74,9 +78,6 @@ const styles = defineStyles('FooterTagList', (theme: ThemeType) => ({
     padding: 16,
     width: 450,
     paddingTop: 8,
-  },
-  smallText: {
-    ...smallTagTextStyle(theme),
   },
   showAll: {
     fontFamily: theme.palette.fonts.sansSerifStack,
@@ -167,6 +168,7 @@ const FooterTagList = ({
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const tagChipClasses = useStyles(tagChipStyles);
   const autoClassifiedClasses = useStyles(autoClassifiedIconStyles);
   const [isAwaiting, setIsAwaiting] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
@@ -289,8 +291,8 @@ const FooterTagList = ({
         }
         tooltip={false}
       >
-        <div className={classNames(classes.frontpageOrPersonal, {
-          [classes.smallText]: smallText,
+        <div className={classNames(tagChipClasses.tag, classes.frontpageOrPersonal, {
+          [classNames(tagChipClasses.smallText, classes.smallText)]: smallText,
           [classes.noBackground]: noBackground,
           [classes.neverCoreStyling]: neverCoreStyling,
         })}>
@@ -299,7 +301,7 @@ const FooterTagList = ({
         </div>
       </HoverOver>
     );
-  }, [classes, autoClassifiedClasses, smallText, noBackground]);
+  }, [classes, tagChipClasses, autoClassifiedClasses, smallText, noBackground]);
 
   // Post type is either Curated, Frontpage, Personal, or uncategorized (in which case
   // we don't show any indicator). It's uncategorized if it's not frontpaged and doesn't

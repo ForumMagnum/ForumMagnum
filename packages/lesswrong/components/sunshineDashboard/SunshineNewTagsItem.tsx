@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
@@ -50,14 +51,11 @@ const styles = defineStyles('SunshineNewTagsItem', (theme: ThemeType) => ({
     marginBottom: 0
   },
   postCount: {
-    ...theme.typography.smallText,
     marginTop: 12,
     marginBottom: 8,
     color: theme.palette.grey[600]
   },
   post: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     marginBottom: 4,
     color: theme.palette.grey[700]
   }
@@ -120,10 +118,10 @@ const SunshineNewTagsItem = ({tag}: {
             </Link>
             <ContentItemBody dangerouslySetInnerHTML={{__html: tag.description?.html || ""}} description={`tag ${tag._id}`}/>
           </ContentStyles>
-          <div className={classes.postCount}>
+          <div className={classNames("type-small-text", classes.postCount)}>
             {tag.postCount} posts
           </div>
-          {results && results.map(tagRel=><div key={tagRel._id} className={classes.post}>
+          {results && results.map(tagRel=><div key={tagRel._id} className={classNames("type-body2 type-post", classes.post)}>
             {tagRel.post && <TagSmallPostLink post={tagRel.post}/>}
           </div>)}
           {!results && loading && <Loading/>}

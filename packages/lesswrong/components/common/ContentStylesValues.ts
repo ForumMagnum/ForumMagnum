@@ -1,5 +1,5 @@
 import { defineStyles } from '../hooks/defineStyles';
-import { postBodyStyles, smallPostStyles, commentBodyStyles } from '../../themes/stylePiping'
+import { postBodyStyles, smallPostStyles, commentBodyStyles, commentPointerEventsStyles } from '../../themes/stylePiping'
 import classNames from 'classnames';
 import { researchAccentTint } from '../research/researchStyleUtils';
 import { breakpoints } from '@/lib/breakpoints';
@@ -137,14 +137,11 @@ export const styles = defineStyles("ContentStyles", (theme: ThemeType) => ({
       marginBlockStart: "0 !important",
     },
   },
-  commentBody: {
-    ...commentBodyStyles(theme),
-  },
-  commentBodyExceptPointerEvents: {
-    ...commentBodyStyles(theme, true)
-  },
+  // This class is in the stored HTML of dialogues, without any of the others, so
+  // it can't rely on them.
   debateResponseBody: {
     ...commentBodyStyles(theme),
+    ...commentPointerEventsStyles,
     fontSize: '1.35rem',
     '& .dialogue-message-header + p': {
       marginTop: 0,
@@ -155,69 +152,6 @@ export const styles = defineStyles("ContentStyles", (theme: ThemeType) => ({
   },
   answerBody: {
     ...smallPostStyles(theme)
-  },
-  tagBody: {
-    ...commentBodyStyles(theme),
-    marginBottom: 18,
-    '&& h1': {
-      fontSize: '2rem',
-      marginTop: '3rem',
-      fontWeight:600,
-      ...theme.typography.commentStyle
-    },
-    '&& h2': {
-      fontSize: '1.7rem',
-      marginTop: '1.5rem',
-      fontWeight:500,
-      ...theme.typography.commentStyle
-    },
-    '&& h3': {
-      fontSize: '1.3rem',
-      marginTop: '1.5rem',
-      fontWeight:500,
-      ...theme.typography.commentStyle
-    },
-    '&& h1:first-child, h2:first-child, h3:first-child': {
-      marginTop: 0,
-    },
-  },
-  llmChat: {
-    ...commentBodyStyles(theme),
-    fontSize: '1.0rem',
-    '& blockquote, & li': {
-      fontSize: '1.0rem'
-    }
-  },
-  ultraFeed: {
-    ...commentBodyStyles(theme),
-    marginTop: 0,
-    marginBottom: 0,
-    '& p:first-child': {
-      marginTop: '0 !important',
-    },
-    '& p:last-child': {
-      marginBottom: '0 !important',
-    },
-    // Hide a single leading br in first paragraph, unless it's a br pair
-    '& p:first-child:not(:has(> br:first-child + br)) > br:first-child': {
-      display: 'none !important',
-    },
-    // Hide a single trailing br in last paragraph, unless it's a br pair
-    '& p:last-child:not(:has(> br + br:last-child)) > br:last-child': {
-      display: 'none !important',
-    },
-    [breakpoints.down('sm')]: {
-      '& h1, & h2, & h3, & h4': {
-        marginBlockStart: "0 !important",
-        fontFamily: theme.palette.fonts.sansSerifStack,
-      },
-      '& img, & iframe': {
-        maxWidth: '100%',
-        height: 'auto',
-      },
-      '& blockquote, & li': {
-      }
-    },
   },
   ultraFeedPost: {
     marginTop: 0,
@@ -252,6 +186,80 @@ export const styles = defineStyles("ContentStyles", (theme: ThemeType) => ({
 
 export type ContentStylesDefinition = typeof styles;
 
+// Styles for comments, and for things that are styled like comments. The name
+// sorts directly after "ContentStyles" at the same priority, so these override it.
+export const commentContentStyles = defineStyles("ContentStylesComment", (theme: ThemeType) => ({
+  commentBody: {
+    ...commentBodyStyles(theme),
+    ...commentPointerEventsStyles,
+  },
+  commentBodyExceptPointerEvents: commentBodyStyles(theme),
+
+  // Used with commentBody
+  tagBody: {
+    marginBottom: 18,
+    '&& h1': {
+      fontSize: '2rem',
+      marginTop: '3rem',
+      fontWeight: 600,
+      fontFamily: theme.typography.commentStyle.fontFamily,
+    },
+    '&& h2': {
+      fontSize: '1.7rem',
+      marginTop: '1.5rem',
+      fontWeight: 500,
+      fontFamily: theme.typography.commentStyle.fontFamily,
+    },
+    '&& h3': {
+      fontSize: '1.3rem',
+      marginTop: '1.5rem',
+      fontWeight: 500,
+      fontFamily: theme.typography.commentStyle.fontFamily,
+    },
+    '&& h1:first-child, h2:first-child, h3:first-child': {
+      marginTop: 0,
+    },
+  },
+  llmChat: {
+    fontSize: '1.0rem',
+    '& blockquote, & li': {
+      fontSize: '1.0rem'
+    }
+  },
+  ultraFeed: {
+    marginTop: 0,
+    marginBottom: 0,
+    '& p:first-child': {
+      marginTop: '0 !important',
+    },
+    '& p:last-child': {
+      marginBottom: '0 !important',
+    },
+    // Hide a single leading br in first paragraph, unless it's a br pair
+    '& p:first-child:not(:has(> br:first-child + br)) > br:first-child': {
+      display: 'none !important',
+    },
+    // Hide a single trailing br in last paragraph, unless it's a br pair
+    '& p:last-child:not(:has(> br + br:last-child)) > br:last-child': {
+      display: 'none !important',
+    },
+    [breakpoints.down('sm')]: {
+      '& h1, & h2, & h3, & h4': {
+        marginBlockStart: "0 !important",
+        fontFamily: theme.palette.fonts.sansSerifStack,
+      },
+      '& img, & iframe': {
+        maxWidth: '100%',
+        height: 'auto',
+      },
+      '& blockquote, & li': {
+      }
+    },
+  },
+}), { stylePriority: -1 });
+
+export type CommentContentStylesDefinition = typeof commentContentStyles;
+
 // The research-document editor's styles, in their own sheet so that pages
 // without the editor don't ship them (about 27 KB). The name sorts directly
 // after "ContentStyles" at the same priority, so the rules keep their source
@@ -269,18 +277,24 @@ export const researchDocumentStyles = defineStyles("ContentStylesResearchDocumen
 
 export type ContentStyleType = "post"|"postHighlight"|"comment"|"commentExceptPointerEvents"|"answer"|"tag"|"debateResponse"|"llmChat"|"ultraFeed"|"ultraFeedPost";
 
-export function contentStylesClassnames(classes: ReturnType<typeof styles.styles>, contentType: ContentStyleType) {
+const commentBodyContentTypes: ContentStyleType[] = ["comment", "tag", "llmChat", "ultraFeed"];
+
+export function contentStylesClassnames(
+  classes: NonNullable<typeof styles["nameProxy"]>,
+  commentClasses: NonNullable<typeof commentContentStyles["nameProxy"]>,
+  contentType: ContentStyleType,
+) {
   return classNames(
     classes.base, "content",
     contentType==="post" && classes.postBody,
     contentType==="postHighlight" && classes.postHighlight,
-    contentType==="comment" && classes.commentBody,
-    contentType==="commentExceptPointerEvents" && classes.commentBodyExceptPointerEvents,
     contentType==="answer" && classes.answerBody,
-    contentType==="tag" && classes.tagBody,
     contentType==="debateResponse" && classes.debateResponseBody,
-    contentType==="llmChat" && classes.llmChat,
-    contentType==="ultraFeed" && classes.ultraFeed,
     contentType==="ultraFeedPost" && classes.ultraFeedPost,
+    commentBodyContentTypes.includes(contentType) && commentClasses.commentBody,
+    contentType==="commentExceptPointerEvents" && commentClasses.commentBodyExceptPointerEvents,
+    contentType==="tag" && commentClasses.tagBody,
+    contentType==="llmChat" && commentClasses.llmChat,
+    contentType==="ultraFeed" && commentClasses.ultraFeed,
   );
 }

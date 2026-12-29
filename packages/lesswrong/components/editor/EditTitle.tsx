@@ -21,8 +21,11 @@ const PostsMinimumInfoUpdateMutation = gql(`
 
 const styles = defineStyles('EditTitle', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.display3,
-    ...theme.typography.headerStyle,
+    color: theme.typography.display3.color,
+    fontWeight: theme.typography.display3.fontWeight,
+    fontFamily: theme.typography.headerStyle.fontFamily,
+    letterSpacing: theme.typography.display3.letterSpacing,
+    marginLeft: theme.typography.display3.marginLeft,
     fontSize: LW_POST_TITLE_FONT_SIZE,
     lineHeight: '1.1',
     textWrap: 'balance' as const,

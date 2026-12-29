@@ -2,21 +2,11 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { Link } from "../../lib/reactRouterWrapper";
 import { useCurrentUser } from "../common/withUser";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("AlignmentPendingApprovalMessage", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.contentNotice,
-    ...theme.typography.postStyle
-  },
-}))
 
 const AlignmentPendingApprovalMessage = ({post}: {
   post: PostsBase,
 }) => {
   const { isAF } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   if (!currentUser) return null
   
@@ -24,7 +14,7 @@ const AlignmentPendingApprovalMessage = ({post}: {
   
   if (!post.af && userSubmittedPost && isAF) {
     return (
-      <div className={classes.root}>
+      <div className="type-content-notice type-post">
         <p>
           This post is pending approval to the Alignment Forum and is currently only visible to you.
           However, it is already visible (and commentable) to everyone on LessWrong.

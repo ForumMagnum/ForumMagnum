@@ -64,9 +64,6 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
     width: '0.7em',
     height: '0.7em'
   },
-  checkboxLabel: {
-    ...theme.typography.body2,
-  },
   checkedLabel: {
     color: theme.palette.text.tooltipText,
   },
@@ -92,7 +89,6 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
   },
   buttonText: {
     marginLeft: 10,
-    ...theme.typography.body2,
     [breakpoints.down('sm')]: {
       display: 'none'
     }
@@ -268,7 +264,7 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
               onClick={() => handleCheck(value)}
             >
               <span
-                className={classNames(classes.checkboxLabel, {
+                className={classNames("type-body2", {
                   [classes.checkedLabel]: checked,
                 })}
               >
@@ -289,7 +285,7 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
           <span className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showGroups})} onClick={toggleGroups}>
             {groupIcon}
           </span>
-          <span className={classes.buttonText}>Groups</span>
+          <span className={classNames("type-body2", classes.buttonText)}>Groups</span>
           <span className={classes.actionContainer}>
             <TooltipSpan title="Create New Group">
               <AddIcon
@@ -317,7 +313,7 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
           <span className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showEvents})} onClick={toggleEvents}>
             {eventIcon}
           </span>
-          <span className={classes.buttonText}> Events </span>
+          <span className={classNames("type-body2", classes.buttonText)}> Events </span>
           <span className={classes.actionContainer}>
             {currentUser && <TooltipSpan title="Create New Event">
               <AddIcon
@@ -342,7 +338,7 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
           <span className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showIndividuals})} onClick={toggleIndividuals}>
             {personIcon}
           </span>
-          <span className={classes.buttonText}> Individuals </span>
+          <span className={classNames("type-body2", classes.buttonText)}> Individuals </span>
           <span className={classes.actionContainer}>
             <TooltipSpan title="Add your location to the map">
               <AddIcon className={classNames(classes.actionIcon, classes.addIcon)} onClick={
@@ -372,14 +368,14 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
         )}
       >
         <EmailIcon className={classNames(classes.actionIcon, classes.subscribeIcon)} />
-        <span className={classes.buttonText}> Subscribe to events</span>
+        <span className={classNames("type-body2", classes.buttonText)}> Subscribe to events</span>
       </div>
       {showHideMap && <span>
         <TooltipSpan title="Hide the map from the frontpage">
           <div className={classNames(classes.filterSection, classes.hideSection)}>
             {/* <CloseIcon className={classes.buttonIcon} />  */}
             <span
-              className={classNames(classes.buttonText, classes.hideText)}
+              className={classNames("type-body2", classes.buttonText, classes.hideText)}
               onClick={handleHideMap}
             >
               Hide Map

@@ -12,7 +12,7 @@ import { getUpdatedFieldValues } from "@/components/tanstack-form-components/hel
 import { EditorFormComponent, useEditorFormCallbacks } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
 import { FormComponentSelect } from "@/components/form-components/FormComponentSelect";
-import { cancelButtonStyles, submitButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { formButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
 import { TagSelect } from "@/components/form-components/TagSelect";
 import { FormUserMultiselect } from "@/components/form-components/UserMultiselect";
 import SummariesEditForm from "./SummariesEditForm";
@@ -50,8 +50,6 @@ const formStyles = defineStyles('TagForm', (theme: ThemeType) => ({
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
-  cancelButton: cancelButtonStyles(theme),
 }));
 
 function showWikiOnlyField(currentUser: UsersCurrent | null, formType: 'new' | 'edit', isLW: boolean) {
@@ -95,6 +93,7 @@ export const TagForm = ({
 }) => {
   const { isLW } = useForumType();
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
   const currentUser = useCurrentUser();
   
   const formType = initialData ? 'edit' : 'new';
@@ -534,7 +533,7 @@ export const TagForm = ({
 
       <div className="form-submit">
         {formType === 'edit' && <Button
-          className={classNames("form-cancel", classes.cancelButton)}
+          className={classNames("form-cancel", formButtonClasses.cancelButton)}
           onClick={(e) => {
             e.preventDefault();
             onCancel?.();
@@ -548,7 +547,7 @@ export const TagForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
             >
               Submit
             </Button>

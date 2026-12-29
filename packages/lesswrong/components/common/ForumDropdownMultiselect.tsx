@@ -13,7 +13,6 @@ import { useStyles } from '../hooks/useStyles';
 
 const styles = defineStyles("ForumDropdownMultiselect", (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
     color: theme.palette.grey[600],
     textAlign: "center",
     "& button:hover": {
@@ -107,7 +106,7 @@ const ForumDropdownMultiselect = ({
 
   const dropdownIcon = <ArrowDropDownIcon className={classes.dropdownIcon}/>
   return (
-    <div className={classNames(classes.root, className)}>
+    <div className={classNames("type-body2", classes.root, className)}>
       <Button
         variant="contained"
         onClick={(e) => {

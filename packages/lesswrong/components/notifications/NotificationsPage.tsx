@@ -87,7 +87,6 @@ const styles = defineStyles('NotificationsPage', (theme: ThemeType) => ({
     },
   },
   tab: {
-    ...theme.typography.body2,
     appearance: 'none',
     background: 'transparent',
     border: 0,
@@ -170,7 +169,7 @@ const NotificationsPage = () => {
               type="button"
               role="tab"
               aria-selected={activeTab === tab}
-              className={classNames(classes.tab, {
+              className={classNames("type-body2", classes.tab, {
                 [classes.tabActive]: activeTab === tab,
               })}
               onClick={() => handleChangeTab(tab)}

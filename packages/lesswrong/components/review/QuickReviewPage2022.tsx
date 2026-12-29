@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { getReviewPhase, REVIEW_YEAR } from '../../lib/reviewUtils';
 import sortBy from 'lodash/sortBy';
 import PostsItem from "../posts/PostsItem";
@@ -71,7 +72,6 @@ const styles = defineStyles('QuickReviewPage2022', (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    ...theme.typography.body2,
     backgroundColor: theme.palette.panelBackground.default,
     zIndex: theme.zIndexes.reviewVotingMenu,
     padding: 10,
@@ -101,7 +101,6 @@ const styles = defineStyles('QuickReviewPage2022', (theme: ThemeType) => ({
     opacity: .5
   },  
   loadMore: {
-    ...theme.typography.body2,
     color: theme.palette.primary.main,
     marginRight: "auto"
   }
@@ -157,7 +156,7 @@ export const QuickReviewPage2022 = () => {
       />}
     </div>
     <div className={classes.rightColumn}>
-      <div className={classes.menu}>
+      <div className={classNames("type-body2", classes.menu)}>
         Top Unreviewed Posts
       </div>
       <div className={loading ? classes.loading : undefined}>
@@ -173,7 +172,7 @@ export const QuickReviewPage2022 = () => {
         })}
       </div>
       <SectionFooter>
-        <div className={classes.loadMore}>
+        <div className={classNames("type-body2", classes.loadMore)}>
           {loading && <Loading/>}
           <a onClick={() => handleLoadMore()}>Load More ({truncatedPostsResults.length}/{totalCount})</a>
         </div>

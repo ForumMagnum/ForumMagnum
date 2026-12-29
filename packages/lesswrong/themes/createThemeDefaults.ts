@@ -10,7 +10,16 @@ export const defaultBorderRadius = () => ({
   quickTakesEntry: 3,
 });
 
-export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
+/**
+ * Text styles. Most of these are also available as shared classes, like
+ * `type-body2` for `body2` (see `getTypographyUtilities`), which is how
+ * components should use them. In JSS, they're for styling elements that we can't
+ * put a class on, like the contents of posts.
+ *
+ * These are the same for every theme. What varies between themes is in CSS
+ * variables, which `getThemeVariables` defines.
+ */
+export const defaultTypography = (palette: ThemePalette) => ({
   fontFamily: palette.fonts.sansSerifStack,
   cloudinaryFont: {
     stack: "'Merriweather', serif",
@@ -18,34 +27,25 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
   },
   postStyle: {
     fontFamily: palette.fonts.serifStack,
-    ...(isAF && {
-      fontVariantNumeric: "lining-nums",
-    })
+    fontVariantNumeric: "var(--lw-content-numerals)",
   },
   // The site's default font. This is on <body>, so it's only needed on elements
   // that wouldn't inherit it: ones inside something with a different font, and
   // form controls like <button> and <input>.
-  //
-  // AF's font has old-style numerals unless asked for lining ones. Which of them
-  // it uses varies by component, so the lining numerals here aren't on <body>.
-  // To get them without the rest of this, set
-  // `fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric`.
   commentStyle: {
     fontFamily: palette.fonts.sansSerifStack,
-    ...(!isAF && {
-      '--lw-bold-weight': '600',
-    }),
-    ...(isAF && {
-      fontVariantNumeric: "lining-nums",
-    }),
+    fontVariantNumeric: "var(--lw-content-numerals)",
+    '--lw-bold-weight': "var(--lw-comment-bold-weight)",
   },
-  errorStyle: {
-    color: palette.error.main,
-    fontFamily: palette.fonts.sansSerifStack
+  // AF's font has old-style numerals unless asked for lining ones, and which it
+  // uses varies by component. This is for text that inherits its font, and should
+  // have the same numerals as commentStyle and postStyle.
+  contentNumerals: {
+    fontVariantNumeric: "var(--lw-content-numerals)",
   },
   contentNotice: {
     fontStyle: "italic",
-    color: palette.grey[600],
+    color: "var(--lw-color-grey-600)",
     fontSize:".9em",
     marginBottom: 20,
     wordBreak: "break-word"
@@ -55,21 +55,21 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
     lineHeight: "26px",
     fontWeight: 400,
     fontFamily: palette.fonts.sansSerifStack,
-    color: palette.text.primary,
+    color: "var(--lw-text-color-primary)",
   },
   body2: {
     fontWeight: 400,
     fontSize: 15.08,
     lineHeight: "19.8px",
     fontFamily: palette.fonts.sansSerifStack,
-    color: palette.text.primary,
+    color: "var(--lw-text-color-primary)",
   },
   headline: {
     fontSize: "1.5rem",
     fontWeight: 400,
     fontFamily: palette.fonts.serifStack,
     lineHeight: `1.35417em`,
-    color: palette.text.primary,
+    color: "var(--lw-text-color-primary)",
   },
   postsItemTitle: {
     fontSize: 16.9
@@ -77,12 +77,12 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
   chapterTitle: {
     fontSize: "1.2em",
     textTransform: "uppercase",
-    color: palette.grey[600]
+    color: "var(--lw-color-grey-600)"
   },
   largeChapterTitle: {
     fontSize: 18.2,
     margin: "1.5em 0 .5em 0",
-    color: palette.grey[800]
+    color: "var(--lw-color-grey-800)"
   },
   smallText: {
     fontFamily: palette.fonts.sansSerifStack,
@@ -96,14 +96,14 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
     lineHeight: "18.2px"
   },
   display0: {
-    color: palette.grey[700],
+    color: "var(--lw-color-grey-700)",
     fontSize: 20.8,
     marginTop: '1em',
     fontWeight: 400,
     lineHeight: "1.20588em",
   },
   display1: {
-    color: palette.grey[800],
+    color: "var(--lw-color-grey-800)",
     fontSize: 26,
     marginTop: '1em',
     fontWeight: 400,
@@ -111,26 +111,26 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
     lineHeight: `1.20588em`,
   },
   display2: {
-    color: palette.grey[800],
+    color: "var(--lw-color-grey-800)",
     fontSize: 36.4,
     marginTop: '1em',
-    fontWeight: isAF ? 500 : 400,
+    fontWeight: "var(--lw-display-weight)",
     fontFamily: palette.fonts.sansSerifStack,
     lineHeight: `1.13333em`,
     marginLeft: '-.02em',
   },
   display3: {
-    color: palette.grey[800],
+    color: "var(--lw-color-grey-800)",
     marginTop: '1.2em',
     fontSize: 39,
-    fontWeight: isAF ? 500 : 400,
+    fontWeight: "var(--lw-display-weight)",
     fontFamily: palette.fonts.sansSerifStack,
     letterSpacing: '-.02em',
     lineHeight: `1.30357em`,
     marginLeft: '-.02em',
   },
   display4: {
-    color: palette.grey[800],
+    color: "var(--lw-color-grey-800)",
     fontSize: "7rem",
     fontWeight: 300,
     fontFamily: palette.fonts.sansSerifStack,
@@ -144,7 +144,7 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
     marginBottom: 3,
     fontFamily: palette.fonts.headerStack,
     lineHeight: `1.16667em`,
-    color: palette.text.primary,
+    color: "var(--lw-text-color-primary)",
   },
   uiSecondary: {
     fontFamily: palette.fonts.serifStack,
@@ -155,14 +155,14 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
     fontFamily: "unset",
     fontWeight: 400,
     lineHeight: `1.375em`,
-    color: palette.text.secondary,
+    color: "var(--lw-text-color-secondary)",
   },
   button: {
     fontSize: "0.875rem",
     textTransform: 'uppercase',
     fontWeight: 500,
     fontFamily: palette.fonts.sansSerifStack,
-    color: palette.text.primary,
+    color: "var(--lw-text-color-primary)",
   },
   blockquote: {
     fontWeight: 400,
@@ -170,7 +170,7 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
     paddingRight: 0,
     paddingBottom: 16,
     paddingLeft: 16,
-    borderLeft: `solid 3px ${palette.grey[300]}`,
+    borderLeft: "solid 3px var(--lw-color-grey-300)",
     margin: 0,
   },
   commentBlockquote: {
@@ -179,14 +179,14 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
     paddingRight: 0,
     paddingBottom: 8,
     paddingLeft: 16,
-    borderLeft: `solid 3px ${palette.grey[300]}`,
+    borderLeft: "solid 3px var(--lw-color-grey-300)",
     margin: 0,
     marginLeft: 12,
   },
   codeblock: {
-    backgroundColor: palette.grey[100],
+    backgroundColor: "var(--lw-color-grey-100)",
     borderRadius: "5px",
-    border: `solid 1px ${palette.grey[300]}`,
+    border: "solid 1px var(--lw-color-grey-300)",
     padding: 13,
     whiteSpace: 'pre-wrap',
     margin: "1em 0",
@@ -195,7 +195,7 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
     fontFamily: palette.fonts.monoStack,
     fontSize: ".7em",
     fontWeight: 400,
-    backgroundColor: palette.grey[100],
+    backgroundColor: "var(--lw-color-grey-100)",
     borderRadius: 2,
     paddingTop: 3,
     paddingBottom: 3,
@@ -211,7 +211,7 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
   },
   subheading: {
     fontSize: 15,
-    color: palette.grey[600],
+    color: "var(--lw-color-grey-600)",
     fontWeight: 400,
     fontFamily: palette.fonts.serifStack,
     lineHeight: `1.5em`,
@@ -224,11 +224,8 @@ export const defaultTypography = (palette: ThemePalette, isAF: boolean) => ({
     fontWeight: 600,
     marginBottom: "6.5px"
   },
-  italic: {
-    fontStyle: "italic",
-  },
   smallCaps: {
-    fontVariant: "small-caps",
+    fontVariantCaps: "small-caps",
   },
   pxToRem: (px: number) => `${px * .0625}rem`
 });
@@ -249,7 +246,7 @@ export const buildTheme = (forumType: ForumTypeString, themeOptions: ThemeOption
       mainLayoutPaddingTop: 50
     },
     borderRadius: defaultBorderRadius(),
-    typography: defaultTypography(palette, isAF),
+    typography: defaultTypography(palette),
     zIndexes: {
       ...defaultZIndexes
     },

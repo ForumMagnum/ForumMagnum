@@ -64,7 +64,6 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     },
   },
   modInboxLink: {
-    ...theme.typography.body2,
     color: theme.palette.lwTertiary.main,
     width: 'fit-content',
     padding: "12px 12px 8px 16px",
@@ -365,7 +364,7 @@ const FriendlyInbox = ({currentUserId, conversationId, view = "userConversations
     <div className={classes.root}>
       <StatusCodeSetter status={200} />
       {showModeratorLink && isFriendlyUI() && (
-        <Link to={"/inbox" + modInboxQueryParam} className={classes.modInboxLink}>
+        <Link to={"/inbox" + modInboxQueryParam} className={classNames("type-body2", classes.modInboxLink)}>
           Mod Inbox
         </Link>
       )}

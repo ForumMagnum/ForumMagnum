@@ -41,7 +41,6 @@ const styles = defineStyles("SequenceEditHeader", (theme: ThemeType) => ({
     zIndex: theme.zIndexes.sequencesPageContent,
   },
   bannerButton: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     fontWeight: 500,
     padding: "6px 12px",
@@ -188,10 +187,10 @@ export const SequenceBannerControls = () => {
   });
 
   return <div className={classes.bannerControls}>
-    <button className={classes.bannerButton} onClick={uploadImage}>
+    <button className={classNames("type-comment", classes.bannerButton)} onClick={uploadImage}>
       {sequence.bannerImageId ? "Change banner" : "Add banner"}
     </button>
-    {sequence.bannerImageId && <button className={classes.bannerButton} onClick={() => updateSequence({ bannerImageId: null })}>
+    {sequence.bannerImageId && <button className={classNames("type-comment", classes.bannerButton)} onClick={() => updateSequence({ bannerImageId: null })}>
       Remove banner
     </button>}
   </div>;

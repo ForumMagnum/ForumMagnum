@@ -1,4 +1,5 @@
 import React, { useCallback, useRef } from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import CommentPool from '@/components/comments/CommentPool/CommentPool';
 import { standardInitialStates } from '@/components/comments/CommentPool/standardInitialStates';
@@ -77,7 +78,6 @@ const styles = defineStyles('ModerationContentDetail', (theme: ThemeType) => ({
   },
   postTitle: {
     display: 'block',
-    ...theme.typography.headerStyle,
     fontSize: 38,
     flexGrow: 1,
     minWidth: 0,
@@ -150,7 +150,7 @@ const ModerationContentDetail = ({
           ? <div className={classes.postContent}>
             {item.draft && <div className={classes.draftNotice}>[Draft]</div>}
             <div className={classes.postTitleRow}>
-              <Link to={postGetPageUrl(item)} className={classes.postTitle}>
+              <Link to={postGetPageUrl(item)} className={classNames("font-header", classes.postTitle)}>
                 {item.title}
               </Link>
               <PostActionsButton post={item} vertical flip className={classes.postActionsButton} />

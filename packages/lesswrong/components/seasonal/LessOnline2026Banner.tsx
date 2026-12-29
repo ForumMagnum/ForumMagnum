@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
@@ -47,7 +48,6 @@ const styles = defineStyles("LessOnline2026Banner", (theme: ThemeType) => {
       background: leftFadeGradient,
     },
     bannerText: {
-      ...theme.typography.postStyle,
       position: 'absolute',
       right: 16,
       bottom: 80,
@@ -85,7 +85,7 @@ const styles = defineStyles("LessOnline2026Banner", (theme: ThemeType) => {
         marginBottom: 8
       },
       '& button': {
-        ...theme.typography.commentStyle,
+        fontFamily: theme.typography.commentStyle.fontFamily,
         backgroundColor: '#5f6d42',
         opacity: 0.8,
         border: 0,
@@ -103,7 +103,6 @@ const styles = defineStyles("LessOnline2026Banner", (theme: ThemeType) => {
       }
     },
     dateAndLocation: {
-      ...theme.typography.commentStyle,
       fontSize: '16px !important',
       fontStyle: 'normal',
       marginBottom: '16px !important',
@@ -139,10 +138,10 @@ export const LessOnline2026Banner = ({earlyBirdEndDate}: {earlyBirdEndDate: Date
           />
           <div className={classes.leftFade} />
         </div>
-        <div className={classes.bannerText}>
+        <div className={classNames("type-post", classes.bannerText)}>
           <h2><a href="http://less.online?ref=lwb">LessOnline 2026</a></h2>
           {countdownText && <h3>Early bird prices end {countdownText}</h3>}
-          <div className={classes.dateAndLocation}>Join our Festival of Blogging and Truthseeking from Jun 5 - Jun 7, Berkeley, CA</div>
+          <div className={classNames("type-comment", classes.dateAndLocation)}>Join our Festival of Blogging and Truthseeking from Jun 5 - Jun 7, Berkeley, CA</div>
           <a href="http://less.online?ref=lwb" target="_blank" rel="noopener noreferrer"><button>Buy Tickets — {buttonPrice}</button></a>
         </div>
       </div>

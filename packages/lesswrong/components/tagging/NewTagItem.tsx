@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { tagPostTerms } from './TagPageUtils';
@@ -22,8 +23,6 @@ const styles = defineStyles("NewTagItem", (theme: ThemeType) => ({
     marginBottom: 16,
   },
   title: {
-    ...theme.typography.display2,
-    ...theme.typography.postStyle,
     marginTop: 0,
     marginBottom: 8,
     display: "block",
@@ -32,7 +31,6 @@ const styles = defineStyles("NewTagItem", (theme: ThemeType) => ({
   metadata: {
     color: theme.palette.grey[800],
     fontSize: "1.1rem",
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginBottom: 24,
   },
   discussionButtonPositioning: {
@@ -64,11 +62,11 @@ const NewTagItem = ({tag}: {
     : tag.description?.html;
 
   return <div className={classes.root}>
-    <Link to={tagUrl} className={classes.title}>
+    <Link to={tagUrl} className={classNames("type-display2 type-post", classes.title)}>
       {tag.name}
     </Link>
     
-    <div className={classes.metadata}>
+    <div className={classNames("type-content-numerals", classes.metadata)}>
       New {tag.wikiOnly ? "wiki page" : "tag"} created by <UsersName user={tag.user}/>
       {" "}at <FormatDate date={tag.createdAt}/>
     </div>

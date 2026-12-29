@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles, useStyles } from "../hooks/useStyles";
@@ -37,7 +38,6 @@ const styles = defineStyles("SequenceEditChapters", (theme: ThemeType) => ({
     marginTop: 12,
   },
   addButton: {
-    ...theme.typography.commentStyle,
     display: "flex",
     alignItems: "center",
     gap: 4,
@@ -151,18 +151,18 @@ const SequenceEditChaptersInner = ({ sequenceId, initialChapters, refetchChapter
       />
     : null;
 
-  const addPostButton = (chapterId: string) => <button className={classes.addButton} onClick={() => setAddingPostToChapterId(chapterId)}>
+  const addPostButton = (chapterId: string) => <button className={classNames("type-comment", classes.addButton)} onClick={() => setAddingPostToChapterId(chapterId)}>
     <ForumIcon icon="Plus" className={classes.addIcon} /> Add post
   </button>;
 
-  const addChapterButton = <button className={classes.addButton} onClick={addChapter}>
+  const addChapterButton = <button className={classNames("type-comment", classes.addButton)} onClick={addChapter}>
     <ForumIcon icon="Plus" className={classes.addIcon} /> Add chapter
   </button>;
 
   if (!chapters.length) {
     return <div className={classes.root}>
       <div className={classes.buttonRow}>
-        <button className={classes.addButton} onClick={() => setFocusTitleOfChapterId(editing.addChapter())}>
+        <button className={classNames("type-comment", classes.addButton)} onClick={() => setFocusTitleOfChapterId(editing.addChapter())}>
           <ForumIcon icon="Plus" className={classes.addIcon} /> Add chapter
         </button>
       </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { userCanDo } from '../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../common/withUser';
 import UsersName from "../users/UsersName";
@@ -8,7 +9,6 @@ import { EditablePost } from '@/lib/collections/posts/helpers';
 
 const styles = defineStyles('CollabEditorPermissionsNotices', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
     marginTop: 4,
     marginBottom: 12
   }
@@ -20,7 +20,7 @@ const CollabEditorPermissionsNotices = ({post}: {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const canEditAsAdmin = userCanDo(currentUser, 'posts.edit.all');
-  return <div className={classes.root}>
+  return <div className={classNames("type-body2", classes.root)}>
     {post.myEditorAccess === "none" && <div>
       {canEditAsAdmin && <span>
         You have not been shared on this post, but you can edit because you are a site moderator. Please use this power sparingly.

@@ -31,8 +31,9 @@ const styles = defineStyles("SequenceEditChapter", (theme: ThemeType) => ({
       background: theme.palette.greyAlpha(0.06),
     },
     "& input": {
-      ...theme.typography.chapterTitle,
-      ...theme.typography.largeChapterTitle,
+      textTransform: "uppercase",
+      fontSize: theme.typography.largeChapterTitle.fontSize,
+      color: theme.typography.largeChapterTitle.color,
       fontFamily: "inherit",
       margin: 0,
     },

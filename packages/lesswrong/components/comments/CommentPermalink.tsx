@@ -1,5 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
+import classNames from 'classnames';
 import { commentIsHiddenPendingReview } from '../../lib/collections/comments/helpers';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -27,8 +28,6 @@ const CommentWithRepliesFragmentQuery = gql(`
 
 const styles = defineStyles("CommentPermalink", (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginTop: 64
   },
   dividerMargins: {
@@ -86,7 +85,7 @@ const CommentPermalink = ({
   const isOwnUnreviewedComment = hiddenPendingReview && currentUserId === comment.userId;
 
   // if the site is currently hiding comments by unreviewed authors, check if we need to hide this comment
-  if (hiddenPendingReview && !isOwnUnreviewedComment && !currentUserIsAdminOrMod) return <div className={classes.root}>
+  if (hiddenPendingReview && !isOwnUnreviewedComment && !currentUserIsAdminOrMod) return <div className={classNames("type-body2 type-content-numerals", classes.root)}>
     <div className={classes.permalinkLabel}>
       Comment Permalink 
       <p>Error: Sorry, this comment is hidden</p>
@@ -112,7 +111,7 @@ const CommentPermalink = ({
 
   // NB: classes.root is not in the above styles, but is used by eaTheme
   return (
-    <div className={classes.root}>
+    <div className={classNames("type-body2 type-content-numerals", classes.root)}>
       <div className={classes.permalinkLabel}>Comment Permalink</div>
       <div>
         <NarrationCommentPlaceContext value="permalinkWidget">

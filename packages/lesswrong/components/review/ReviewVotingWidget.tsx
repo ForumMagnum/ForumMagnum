@@ -1,6 +1,7 @@
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import React, { useCallback } from 'react';
+import classNames from 'classnames';
 import { eligibleToNominate, getReviewNameInSitu, REVIEW_YEAR, VoteIndex } from '../../lib/reviewUtils';
 import { Link } from '../../lib/reactRouterWrapper';
 import ReviewOverviewTooltip from './ReviewOverviewTooltip';
@@ -15,8 +16,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('ReviewVotingWidget', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     textAlign: "center",
     color: theme.palette.grey[800],
     padding: 8,
@@ -68,7 +67,7 @@ const ReviewVotingWidget = ({post, showTitle=true}: {
   } : null
 
   return <ErrorBoundary>
-      <div className={classes.root}>
+      <div className={classNames("type-body2 type-comment", classes.root)}>
         {showTitle && <p>
           Vote on this post for the <LWTooltip title={<ReviewOverviewTooltip/>}><Link to={"/reviewVoting"}>{getReviewNameInSitu()}</Link></LWTooltip>
         </p>}

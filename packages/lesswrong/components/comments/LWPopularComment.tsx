@@ -5,7 +5,6 @@ import { htmlToTextDefault } from "../../lib/htmlToText";
 import { useRecordPostView } from "../hooks/useRecordPostView";
 import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
 import classNames from "classnames";
-import { commentBodyStyles } from "../../themes/stylePiping";
 import { useHover } from "../common/withHover";
 import { isMobile } from "../../lib/utils/isMobile";
 import SubdirectoryArrowLeft from "@/lib/vendor/@material-ui/icons/src/SubdirectoryArrowLeft";
@@ -20,6 +19,7 @@ import CommentBody from "./CommentsItem/CommentBody";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
   root: {
@@ -35,7 +35,6 @@ const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
   row: {
     display: "flex",
     alignItems: "center",
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
   wrap: {
     [breakpoints.down('xs')]: {
@@ -82,7 +81,6 @@ const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
     color: theme.palette.text.bannerAdOverlay,
   },
   body: {
-    ...commentBodyStyles(theme),
     color: theme.palette.text.bannerAdOverlay,
   },
   bodyCollapsed: {
@@ -187,6 +185,7 @@ const LWPopularComment = ({comment}: {
   comment: CommentsListWithParentMetadata,
 }) => {
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const { captureEvent } = useTracking();
 
   const [expanded, setExpanded] = useState(false);
@@ -226,7 +225,7 @@ const LWPopularComment = ({comment}: {
     <div onClick={onClickCommentBody} className={classNames(classes.bodyWrapper, { [classes.bodyCursor]: !expanded })}>
       {expanded
         ? <CommentBody comment={comment} className={classes.body} />
-        : <div className={classNames(classes.body, classes.bodyCollapsed)}>
+        : <div className={classNames(commentBodyClassName, classes.body, classes.bodyCollapsed)}>
             {htmlToTextDefault(comment.contents?.html ?? undefined)}
           </div>}
     </div>
@@ -239,7 +238,7 @@ const LWPopularComment = ({comment}: {
       postId={comment.post?._id}
     >
       <div className={classes.root}>
-        <div className={classNames(classes.row, classes.wrap)}>
+        <div className={classNames("type-content-numerals", classes.row, classes.wrap)}>
           {parentCommentLink}
           {username}
           {commentDate}

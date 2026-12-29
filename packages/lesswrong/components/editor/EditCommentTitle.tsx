@@ -6,8 +6,12 @@ import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAp
 
 const styles = defineStyles('EditCommentTitle', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.display3,
-    ...theme.typography.headerStyle,
+    color: theme.typography.display3.color,
+    fontWeight: theme.typography.display3.fontWeight,
+    fontFamily: theme.typography.headerStyle.fontFamily,
+    letterSpacing: theme.typography.display3.letterSpacing,
+    lineHeight: theme.typography.display3.lineHeight,
+    marginLeft: theme.typography.display3.marginLeft,
     width: "100%",
     resize: "none",
     textAlign: "left",

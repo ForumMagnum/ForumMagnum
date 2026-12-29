@@ -73,12 +73,6 @@ const styles = defineStyles("PostsVoteDefault", (theme: ThemeType) => ({
     fontSize: 18,
     fontWeight: 500,
   },
-  voteScoreGoodHeart: {
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[700],
-    fontSize: '45%',
-    textAlign: "center",
-  },
   secondaryVoteScore: {
     fontSize: '35%',
     marginBottom: 2,

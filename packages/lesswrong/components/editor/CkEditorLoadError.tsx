@@ -1,9 +1,9 @@
 import React from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
 const styles = defineStyles('CkEditorLoadError', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     padding: 12,
     borderRadius: 4,
@@ -24,7 +24,7 @@ const styles = defineStyles('CkEditorLoadError', (theme: ThemeType) => ({
  */
 export const CkEditorLoadError = ({error}: {error: Error}) => {
   const classes = useStyles(styles);
-  return <div className={classes.root}>
+  return <div className={classNames("type-comment", classes.root)}>
     The editor failed to load. Try reloading the page.
     <div className={classes.details}>{error.message}</div>
   </div>

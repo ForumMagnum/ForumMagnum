@@ -8,7 +8,8 @@ import { breakpoints } from '@/lib/breakpoints';
 
 export const postsItemLikeStyles = (theme: ThemeType) => ({
   root: {
-    ...theme.typography.postStyle,
+    fontFamily: theme.typography.postStyle.fontFamily,
+    fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
     position: "relative",
     display: "flex",
     padding: 12,

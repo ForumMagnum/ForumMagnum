@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import NotificationsPageItem from "./NotificationsPageItem";
 import Loading from "../vulcan-core/Loading";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
@@ -15,7 +16,6 @@ const styles = defineStyles('NotificationsPageList', (theme: ThemeType) => ({
   },
 
   empty: {
-    ...theme.typography.body2,
     padding: '32px 16px',
     textAlign: 'center',
     color: theme.palette.text.dim55,
@@ -39,7 +39,6 @@ const styles = defineStyles('NotificationsPageList', (theme: ThemeType) => ({
     },
   },
   loadMoreLabel: {
-    ...theme.typography.body2,
     fontSize: 13,
     fontWeight: 500,
     color: theme.palette.primary.main,
@@ -83,7 +82,7 @@ const NotificationsPageList = ({terms}: {
             className={classes.loadMore}
             onClick={() => loadMore()}
           >
-            <span className={classes.loadMoreLabel}>
+            <span className={classNames("type-body2", classes.loadMoreLabel)}>
               Load more
             </span>
           </li>}
@@ -102,7 +101,7 @@ const NotificationsPageList = ({terms}: {
       : (terms.type === 'newComment') ? (<b>comment</b>)
       : (terms.type === 'newMessage') ? (<b>message</b>)
       : "of these";
-    return <div className={classes.empty}>No {modifier} notifications yet</div>;
+    return <div className={classNames("type-body2", classes.empty)}>No {modifier} notifications yet</div>;
   }
 };
 

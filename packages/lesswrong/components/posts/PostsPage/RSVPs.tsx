@@ -50,8 +50,6 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
     paddingBottom: 4,
     padding: 8,
     verticalAlign: "top",
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     [breakpoints.down('sm')]: {
       width: "33.3%"
     },
@@ -62,10 +60,6 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
   rsvpItemCancelling: {
     opacity: 0.5,
   },
-  response: {
-    marginTop: -4,
-    ...theme.typography.smallText
-  },
   rsvpBlock: {
     marginTop: 10,
     marginBottom: 10
@@ -73,8 +67,6 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
   rsvpCounts: {
     marginTop: 10,
     marginBottom: 10,
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
   },
   rsvpCount: {
     marginLeft: 10,
@@ -99,7 +91,6 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
     color: theme.palette.grey[800]
   },
   email: {
-    ...theme.typography.smallText,
     color: theme.palette.text.dim3,
     marginLeft: 24
   },
@@ -193,7 +184,7 @@ const RSVPs = ({post}: {
       </span>
     </div>
     {post.isEvent && !!post.rsvps?.length && <>
-      <div className={classes.rsvpCounts}>
+      <div className={classNames("type-body2 type-comment", classes.rsvpCounts)}>
         {Object.keys(responseToText).map((response: RsvpResponse) => <span key={response} className={classes.rsvpCount}>
           <ResponseIcon response={response} />
           {rsvpCounts[response]??0} {responseToText[response]}
@@ -202,7 +193,7 @@ const RSVPs = ({post}: {
       <div className={classes.rsvpBlock}>
         {post.rsvps.map((rsvp: RSVPType) => {
           const canCancel = userCanCancelRsvp(currentUser, post, rsvp) && !cancellingRsvp
-          return <span className={classNames(classes.rsvpItem, rsvp === cancellingRsvp && classes.rsvpItemCancelling)} key={`${rsvp.name}-${rsvp.response}`}>
+          return <span className={classNames("type-body2 type-comment", classes.rsvpItem, rsvp === cancellingRsvp && classes.rsvpItemCancelling)} key={`${rsvp.name}-${rsvp.response}`}>
             <div>
               <ResponseIcon response={rsvp.response}/>
               <span className={classes.rsvpName}>{rsvp.name}</span>
@@ -210,7 +201,7 @@ const RSVPs = ({post}: {
                 {"x"}
               </span>}
             </div>
-            {currentUser?._id === post.userId && <div className={classes.email}>
+            {currentUser?._id === post.userId && <div className={classNames("type-small-text", classes.email)}>
               {rsvp.email}
             </div>}
         </span>

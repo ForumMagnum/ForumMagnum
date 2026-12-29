@@ -9,6 +9,7 @@ import ForumIcon from "../common/ForumIcon";
 import { useStyles } from '../hooks/useStyles';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { styles } from './notificationsMenuButtonStyles';
+import { headerButtonStyles } from '../layout/headerButtonStyles';
 import ErrorBoundary from '../common/ErrorBoundary';
 
 import dynamic from 'next/dynamic';
@@ -36,9 +37,14 @@ const BookNotificationsMenuButtonInner = ({
   className,
 }: NotificationsMenuButtonProps) => {
   const classes = useStyles(styles);
+  const headerButtonClasses = useStyles(headerButtonStyles);
   const {latestUnreadCount} = useUnreadNotifications();
   const unreadNotifications = latestUnreadCount ?? 0;
-  const buttonClass = open ? classes.buttonOpen : classes.buttonClosed;
+  const buttonClass = classNames(
+    headerButtonClasses.button,
+    headerButtonClasses.iconPadding,
+    open ? classes.buttonOpen : classes.buttonClosed,
+  );
   return (
     <Badge
       className={classNames(classes.badgeContainer, className)}
@@ -59,7 +65,9 @@ const BookNotificationsMenuButtonPlaceholder = ({toggle}: {
   toggle: () => void,
 }) => {
   const classes = useStyles(styles);
-  return <IconButton classes={{ root: classes.buttonClosed }} onClick={toggle}>
+  const headerButtonClasses = useStyles(headerButtonStyles);
+  const buttonClass = classNames(headerButtonClasses.button, headerButtonClasses.iconPadding, classes.buttonClosed);
+  return <IconButton classes={{ root: buttonClass }} onClick={toggle}>
     <ForumIcon icon="BellBorder"/>
   </IconButton>
 }

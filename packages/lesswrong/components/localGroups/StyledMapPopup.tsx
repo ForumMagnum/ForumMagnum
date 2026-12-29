@@ -1,4 +1,5 @@
 import React, { ReactNode } from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { Popup as BadlyTypedPopup } from 'react-map-gl';
 import { componentWithChildren } from '../../lib/utils/componentsWithChildren';
@@ -9,7 +10,6 @@ const Popup = componentWithChildren(BadlyTypedPopup);
 
 const styles = defineStyles("StyledMapPopup", (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
     width: 250,
     userSelect: 'text',
     cursor: 'auto'
@@ -76,7 +76,7 @@ export const StyledMapPopupContent = ({
 }) => {
   const classes = useStyles(styles);
   return (
-    <div className={classes.root}>
+    <div className={classNames("type-body2", classes.root)}>
       <Link to={link}><h5 className={classes.groupMarkerName}> {title} </h5></Link>
       <ContentStyles contentType={"comment"} className={classes.root}>
         <div className={classes.markerBody}>{children}</div>

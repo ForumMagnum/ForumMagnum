@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useMemo } from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
 import { useLocation } from '../../lib/routeUtil';
 import { defineStyles, useStyles } from '../hooks/useStyles';
@@ -57,7 +58,6 @@ const styles = defineStyles("AllWikiTagsPage", (theme: ThemeType) => ({
     }
   },
   titleClass: {
-    ...theme.typography.headerStyle,
     fontSize: "4rem",
     fontWeight: 300,
     marginBottom: 0,
@@ -342,7 +342,7 @@ const AllWikiTagsPage = () => {
         <div className={classes.root}>
           <div className={classes.topSection}>
             <div className={classes.titleSection}>
-              <div className={classes.titleClass}>Concepts</div>
+              <div className={classNames("font-header", classes.titleClass)}>Concepts</div>
             </div>
 
             <div className={classes.searchContainer}>

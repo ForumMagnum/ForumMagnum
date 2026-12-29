@@ -12,8 +12,6 @@ const styles = defineStyles("SequencesSmallPostLink", (theme: ThemeType) => ({
   title: {
     position: "relative",
     flexGrow: 1,
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     color: theme.palette.grey[900],
     display: "flex",
     alignItems: "center",
@@ -21,7 +19,7 @@ const styles = defineStyles("SequencesSmallPostLink", (theme: ThemeType) => ({
     marginTop: 6
   },
   large: {
-    ...theme.typography.postsItemTitle,
+    fontSize: theme.typography.postsItemTitle.fontSize,
     marginBottom: 10,
     marginTop: 10
   },
@@ -40,7 +38,7 @@ const SequencesSmallPostLink = ({post, sequenceId, large, placement="left-start"
 }) => {
   const classes = useStyles(styles);
 
-  return <div className={classNames(classes.title, {[classes.large]: large})}>
+  return <div className={classNames("type-body2 type-post", classes.title, {[classes.large]: large})}>
     <span className={classes.checkbox}>
       <PostReadCheckbox post={post} />
     </span>

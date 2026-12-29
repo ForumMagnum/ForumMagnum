@@ -18,7 +18,6 @@ import { LocationFormComponent } from "@/components/form-components/LocationForm
 import { MuiTextField } from "@/components/form-components/MuiTextField";
 import { MultiSelectButtons } from "@/components/form-components/MultiSelectButtons";
 import { FormComponentDatePicker } from "../form-components/FormComponentDateTime";
-import { submitButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
 import { useFormErrors } from "@/components/tanstack-form-components/BaseAppForm";
 import LWTooltip from "../common/LWTooltip";
 import Error404 from "../common/Error404";
@@ -86,7 +85,6 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     flexWrap: "wrap",
     marginTop: 20,
   },
-  submitButton: submitButtonStyles(theme),
   topRightControls: {
     position: "fixed",
     top: "var(--editor-right-rail-top)",
@@ -226,7 +224,6 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     display: "flex",
     alignItems: "baseline",
     columnGap: 20,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 16,
     flexWrap: "wrap",
     color: theme.palette.text.dim3,
@@ -251,7 +248,6 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     },
   },
   addCoauthorButton: {
-    ...theme.typography.commentStyle,
     display: "inline",
     background: "none",
     border: "none",
@@ -281,7 +277,6 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
   },
   // Linkpost toggle styled as inline text link, matching metadata row aesthetic
   linkpostToggle: {
-    ...theme.typography.commentStyle,
     display: "inline",
     background: "none",
     border: "none",
@@ -310,7 +305,6 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     gap: 4,
   },
   linkpostInput: {
-    ...theme.typography.commentStyle,
     fontSize: "inherit",
     width: 200,
     border: "none",
@@ -359,7 +353,6 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     },
   },
   linkpostEditIcon: {
-    ...theme.typography.commentStyle,
     display: "inline",
     background: "none",
     border: "none",
@@ -376,12 +369,15 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     },
   },
   coauthorSearchRow: {
+    // Form controls don't inherit this by default
+    '& input, & textarea': {
+      fontVariantNumeric: 'inherit',
+    },
     marginTop: -28,
     marginBottom: 24,
     maxWidth: 300,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     [`& .${getClassName<UsersSearchInputStyles>("UsersSearchInput", "input")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       [`& .${getClassName<MuiSvgIconStyles>("MuiSvgIcon", "root")}`]: {
         fontSize: 18,
@@ -389,7 +385,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
       },
     },
     [`& .${getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
     },
   },
@@ -403,8 +399,6 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     },
   },
   readOnlyTitle: {
-    ...theme.typography.display3,
-    ...theme.typography.headerStyle,
     fontSize: LW_POST_TITLE_FONT_SIZE,
     lineHeight: '1.1',
     textWrap: 'balance',
@@ -747,7 +741,7 @@ const PostForm = ({
             </form.Field>
           </div>
         ) : (
-          <div className={classes.readOnlyTitle}>
+          <div className={classNames("type-display3 font-header", classes.readOnlyTitle)}>
             {initialData.title}
           </div>
         )}
@@ -756,7 +750,7 @@ const PostForm = ({
 
       {showMetadataRow && (
         <LegacyFormGroupLayout groupStyling={false} paddingStyling={false}>
-          <div className={classes.metadataRow}>
+          <div className={classNames("type-content-numerals", classes.metadataRow)}>
             <span className={classes.metaAuthorInfo}>
               by{" "}
               <Link to={userGetProfileUrl(initialData.user ?? currentUser)} className={classes.metaAuthorName}>
@@ -776,7 +770,7 @@ const PostForm = ({
                     <LWTooltip title="Add co-author">
                       <button
                         type="button"
-                        className={classes.addCoauthorButton}
+                        className={classNames("type-comment", classes.addCoauthorButton)}
                         aria-label="Add co-author"
                         onClick={() => setShowCoauthorSearch((v) => !v)}
                       >
@@ -811,7 +805,7 @@ const PostForm = ({
                       </LWTooltip>
                       <button
                         type="button"
-                        className={classes.linkpostEditIcon}
+                        className={classNames("type-comment", classes.linkpostEditIcon)}
                         title="Edit linkpost URL"
                         onClick={() => {
                           setLinkpostUrlBeforeEdit(url);
@@ -830,7 +824,7 @@ const PostForm = ({
                     <span className={classes.linkpostInputWrapper}>
                       <button
                         type="button"
-                        className={classNames(classes.linkpostToggle, classes.linkpostToggleActive)}
+                        className={classNames("type-comment", classes.linkpostToggle, classes.linkpostToggleActive)}
                         title="Remove linkpost"
                         onClick={() => {
                           form.setFieldValue("postCategory", "post");
@@ -842,7 +836,7 @@ const PostForm = ({
                       </button>
                       <input
                         type="url"
-                        className={classes.linkpostInput}
+                        className={classNames("type-comment", classes.linkpostInput)}
                         placeholder="url"
                         value={url ?? ""}
                         onFocus={() => {
@@ -902,7 +896,7 @@ const PostForm = ({
                   <LWTooltip title="Make this a linkpost">
                     <button
                       type="button"
-                      className={classes.linkpostToggle}
+                      className={classNames("type-comment", classes.linkpostToggle)}
                       aria-label="Make this a linkpost"
                       onClick={() => {
                         form.setFieldValue("postCategory", "linkpost");
@@ -926,7 +920,7 @@ const PostForm = ({
           </div>
 
           {canEditMetadata && showCoauthorSearch && (
-            <div className={classes.coauthorSearchRow}>
+            <div className={classNames("type-content-numerals", classes.coauthorSearchRow)}>
               <ErrorBoundary>
                 <form.Field name="coauthorUserIds">
                   {(field) => (

@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { conversationGetTitle } from '../../lib/collections/conversations/helpers';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -48,8 +49,6 @@ const styles = defineStyles("ConversationPreview", (theme: ThemeType) => ({
     },
   },
   title: {
-    ...theme.typography.body2,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginBottom: 8
   }
 }))
@@ -106,7 +105,7 @@ const ConversationPreview = ({conversationId, messageId, showTitle=true, count=1
   const loading = (conversationLoading && !conversation) || (messageId && singleMessageLoading && !singleMessage);
 
   return <div className={classes.root}>
-    { conversation && showTitle && <div className={classes.title}>{ conversationGetTitle(conversation, currentUser) }</div>}
+    { conversation && showTitle && <div className={classNames("type-body2 type-content-numerals", classes.title)}>{ conversationGetTitle(conversation, currentUser) }</div>}
     { loading && <Loading />}
     
     { !loading && (

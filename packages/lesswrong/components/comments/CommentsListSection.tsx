@@ -39,7 +39,6 @@ const styles = defineStyles("CommentsListSection", (theme: ThemeType) => ({
   root: {
     fontWeight: theme.typography.body1.fontWeight ?? 400,
     margin: "0px auto 15px auto",
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     position: "relative"
   },
   maxWidthRoot: {
@@ -69,7 +68,6 @@ const styles = defineStyles("CommentsListSection", (theme: ThemeType) => ({
   },
   newCommentLabel: {
     paddingLeft: 12,
-    ...theme.typography.body2,
     fontWeight: 600,
     marginTop: 12
   },
@@ -157,7 +155,7 @@ const CommentsListSection = ({
     && (currentUser._id === postAuthor?._id || userIsPostCoauthor(currentUser, post));
     
   return (
-    <div className={classNames(classes.root, {[classes.maxWidthRoot]: !tag})}>
+    <div className={classNames("type-content-numerals", classes.root, {[classes.maxWidthRoot]: !tag})}>
       <div id="comments"/>
 
       {newForm
@@ -167,7 +165,7 @@ const CommentsListSection = ({
           id="posts-thread-new-comment"
           className={classes.newComment}
         >
-          <div className={classes.newCommentLabel}>New Comment</div>
+          <div className={classNames("type-body2", classes.newCommentLabel)}>New Comment</div>
           {post?.isEvent && !!post.rsvps?.length && (
             <div className={classes.newCommentSublabel}>
               Everyone who RSVP'd to this event will be notified.

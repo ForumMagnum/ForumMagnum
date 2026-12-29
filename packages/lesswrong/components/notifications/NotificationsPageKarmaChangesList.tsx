@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useCurrentUser } from '../common/withUser';
 import Loading from '../vulcan-core/Loading';
@@ -40,7 +41,6 @@ const styles = defineStyles('NotificationsPageKarmaChangesList', (theme: ThemeTy
     justifyContent: 'center',
     flexShrink: 0,
     width: 48,
-    ...theme.typography.body2,
     fontSize: 14,
     fontWeight: 600,
   },
@@ -52,7 +52,6 @@ const styles = defineStyles('NotificationsPageKarmaChangesList', (theme: ThemeTy
     gap: 6,
   },
   description: {
-    ...theme.typography.body2,
     fontSize: 14,
     lineHeight: '20px',
     color: theme.palette.text.normal,
@@ -66,7 +65,6 @@ const styles = defineStyles('NotificationsPageKarmaChangesList', (theme: ThemeTy
     flexShrink: 0,
   },
   sectionHeader: {
-    ...theme.typography.body2,
     fontSize: 12,
     fontWeight: 600,
     textTransform: 'uppercase' as const,
@@ -76,7 +74,6 @@ const styles = defineStyles('NotificationsPageKarmaChangesList', (theme: ThemeTy
     borderBottom: theme.palette.border.faint,
   },
   empty: {
-    ...theme.typography.body2,
     padding: '32px 16px',
     textAlign: 'center',
     color: theme.palette.text.dim55,
@@ -112,11 +109,11 @@ function KarmaChangeItemRow({link, scoreChange, addedReacts, description}: {
           navigate(link);
         }}
       >
-        <span className={classes.scoreWrapper}>
+        <span className={classNames("type-body2", classes.scoreWrapper)}>
           {showScoreChange && <ColoredNumber n={scoreChange} />}
         </span>
         <div className={classes.content}>
-          <span className={classes.description}>{description}</span>
+          <span className={classNames("type-body2", classes.description)}>{description}</span>
           <span className={classes.reactions}>
             <NewReactions reactionChanges={addedReacts as Array<{reactionType: string; userId: string | null}>} />
           </span>
@@ -146,21 +143,21 @@ const NotificationsPageKarmaChangesList = () => {
   }
 
   if (!karmaChanges) {
-    return <div className={classes.empty}>No karma changes to show</div>;
+    return <div className={classNames("type-body2", classes.empty)}>No karma changes to show</div>;
   }
 
   const { posts, comments, tagRevisions } = karmaChanges;
   const hasAny = (posts?.length ?? 0) > 0 || (comments?.length ?? 0) > 0 || (tagRevisions?.length ?? 0) > 0;
 
   if (!hasAny) {
-    return <div className={classes.empty}>No karma changes in the current period</div>;
+    return <div className={classNames("type-body2", classes.empty)}>No karma changes in the current period</div>;
   }
 
   return (
     <ul className={classes.root}>
       {posts && posts.length > 0 && (
         <>
-          <li className={classes.sectionHeader}>Posts</li>
+          <li className={classNames("type-body2", classes.sectionHeader)}>Posts</li>
           {posts.map((postChange) => (
             <KarmaChangeItemRow
               key={postChange._id}
@@ -174,7 +171,7 @@ const NotificationsPageKarmaChangesList = () => {
       )}
       {comments && comments.length > 0 && (
         <>
-          <li className={classes.sectionHeader}>Comments</li>
+          <li className={classNames("type-body2", classes.sectionHeader)}>Comments</li>
           {comments.map((commentChange) => (
             <KarmaChangeItemRow
               key={commentChange._id}
@@ -193,7 +190,7 @@ const NotificationsPageKarmaChangesList = () => {
       )}
       {tagRevisions && tagRevisions.length > 0 && (
         <>
-          <li className={classes.sectionHeader}>Tag Revisions</li>
+          <li className={classNames("type-body2", classes.sectionHeader)}>Tag Revisions</li>
           {tagRevisions.map((tagChange) => (
             <KarmaChangeItemRow
               key={tagChange._id}

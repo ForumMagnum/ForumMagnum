@@ -38,7 +38,6 @@ const styles = defineStyles('ModerationTemplatesPage', (theme: ThemeType) => ({
     background: theme.palette.panelBackground.default,
   },
   filter: {
-    ...theme.typography.body2,
     padding: 8,
     border: theme.palette.border.commentBorder,
     borderRadius: 2,
@@ -114,7 +113,7 @@ export const ModerationTemplatesPage = () => {
           <div 
             key={type} 
             onClick={() => handleFilter(type)} 
-            className={classNames(classes.filter, {[classes.filterSelected]: type === filter})}
+            className={classNames("type-body2", classes.filter, {[classes.filterSelected]: type === filter})}
           >
             {type}
           </div>)}

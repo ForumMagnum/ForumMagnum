@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
 import PostsList2 from "../posts/PostsList2";
@@ -10,7 +11,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('Nominations2018', (theme: ThemeType) => ({
   setting: {
-    ...theme.typography.body2,
     color: theme.palette.grey[600]
   }
 }))
@@ -22,7 +22,7 @@ const Nominations2018 = () => {
     <div>
       <SingleColumnSection>
         <SectionTitle title="Nominated Posts for the 2018 Review">
-          <a className={classes.setting} onClick={() => setSortBy(!sortByMost)}>
+          <a className={classNames("type-body2", classes.setting)} onClick={() => setSortBy(!sortByMost)}>
             Sort by: {sortByMost ? "most" : "fewest"} nominations
           </a>
         </SectionTitle>

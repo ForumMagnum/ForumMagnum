@@ -18,7 +18,7 @@ import { FeedCommentMetaInfo } from "./ultraFeedTypes";
 import UltraFeedMetaInfoPill from "./UltraFeedMetaInfoPill";
 import { useUltraFeedContext } from "./UltraFeedContextProvider";
 import { Link } from "@/lib/reactRouterWrapper";
-import { metaNoticeStyles } from "../comments/CommentsItem/metaNoticeStyles";
+import { metaNoticeClassName } from "../comments/CommentsItem/metaNoticeStyles";
 import { getReviewLink } from "@/lib/reviewUtils";
 import { useCurrentTime } from "@/lib/utils/timeUtil";
 import { breakpoints } from "@/lib/breakpoints";
@@ -116,9 +116,6 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
   moderatorHat: {
     marginRight: 12,
     whiteSpace: "nowrap",
-  },
-  metaNotice: {
-    ...metaNoticeStyles(theme),
   },
   reviewForNotice: {
     marginRight: 8,
@@ -436,7 +433,7 @@ const UltraFeedCommentsItemMeta = ({
         {comment.reviewingForReview &&
           <Link
             to={getReviewLink(comment.reviewingForReview)}
-            className={classNames(classes.metaNotice, classes.reviewForNotice)}
+            className={classNames(metaNoticeClassName, classes.reviewForNotice)}
           >
             {`Review for ${comment.reviewingForReview} Review`}
           </Link>

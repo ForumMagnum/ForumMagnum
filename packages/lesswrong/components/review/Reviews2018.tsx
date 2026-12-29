@@ -14,10 +14,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('Reviews2018', (theme: ThemeType) => ({
-  setting: {
-    ...theme.typography.body2,
-    color: theme.palette.grey[600]
-  },
   settings: {
     marginLeft: 16,
     marginRight: 16,

@@ -1,4 +1,5 @@
 import React, {useState, useCallback} from 'react';
+import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import withErrorBoundary from '../common/withErrorBoundary'
 import { tagGetDiscussionUrl } from '../../lib/collections/tags/helpers';
@@ -28,9 +29,6 @@ const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
     backgroundColor: theme.palette.panelBackground.recentDiscussionThread,
   },
   title: {
-    ...theme.typography.display2,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-    ...theme.typography.smallCaps,
     marginTop: 0,
     marginBottom: 8,
     display: "block",
@@ -69,7 +67,6 @@ const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
   metadata: {
     fontSize: "1.1rem",
     color: theme.palette.text.dim3,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
 }));
 
@@ -124,11 +121,11 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
   return (
     <div ref={viewTrackingRef} className={classes.root}>
       <div className={classes.tag}>
-        <Link to={tagGetDiscussionUrl(tag)} className={classes.title}>
+        <Link to={tagGetDiscussionUrl(tag)} className={classNames("type-display2 type-content-numerals type-small-caps", classes.title)}>
           {tag.name}
         </Link>
         
-        <div className={classes.metadata}>
+        <div className={classNames("type-content-numerals", classes.metadata)}>
           <span>{metadataWording}</span>
         </div>
         

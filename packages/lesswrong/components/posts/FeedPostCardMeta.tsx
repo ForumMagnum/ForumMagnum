@@ -60,7 +60,6 @@ const styles = defineStyles("FeedPostCardMeta", (theme: ThemeType) => ({
     marginRight: 4,
     fontSize: "1.1rem",
     textWrap: "nowrap",
-    ...theme.typography.commentStyle,
   },
   dot: {
     opacity: 0.8,
@@ -97,18 +96,18 @@ const FeedPostCardMeta = ({post, className}: {
     >{post.url}</a>
   </div>
 
-  const linkPostIcon =  post.url && <span className={classNames(classes.linkPost, classes.info)}>
+  const linkPostIcon =  post.url && <span className={classNames(classes.linkPost, "type-comment", classes.info)}>
     <LWTooltip title={linkPostMessage} placement="left">
       <a href={postGetLink(post)}><ForumIcon icon="Link" className={classes.linkIcon}/></a>
     </LWTooltip>
   </span>
 
-  const dateElement = post.postedAt && !post.isEvent && <div className={classes.info}>
+  const dateElement = post.postedAt && !post.isEvent && <div className={classNames("type-comment", classes.info)}>
         <FormatDate date={post.postedAt}/>
         {(post.url || (post.commentCount > 0)) && separatorElement}
       </div>
   
-  const baseScoreElement = !post.shortform && !post.isEvent && <span className={classes.info}>
+  const baseScoreElement = !post.shortform && !post.isEvent && <span className={classNames("type-comment", classes.info)}>
     <LWTooltip title={<div>
       This post has { baseScore } karma<br/>
       ({ post.voteCount} votes)
@@ -120,7 +119,7 @@ const FeedPostCardMeta = ({post, className}: {
     {separatorElement}
   </span>
 
-  const afScoreElement = showAfScore && <span className={classes.info}>
+  const afScoreElement = showAfScore && <span className={classNames("type-comment", classes.info)}>
     <LWTooltip title={<div>
       { afBaseScore } karma on alignmentforum.org
     </div>}>
@@ -138,7 +137,7 @@ const FeedPostCardMeta = ({post, className}: {
     {separatorElement}
   </InteractionWrapper>
 
-  const commentCountElement = (post.commentCount > 0) && <span className={classNames(classes.info, classes.hideOnSmallScreens)}>
+  const commentCountElement = (post.commentCount > 0) && <span className={classNames("type-comment", classes.info, classes.hideOnSmallScreens)}>
     <Link to={`${postGetPageUrl(post)}#comments`}>
       {postGetCommentCountStr(post, forumType)}
     </Link>

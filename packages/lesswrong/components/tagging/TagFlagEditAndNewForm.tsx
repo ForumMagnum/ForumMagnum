@@ -9,7 +9,7 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
 import { EditorFormComponent, useEditorFormCallbacks } from '../editor/EditorFormComponent';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import Error404 from "../common/Error404";
 import LWDialog from "../common/LWDialog";
@@ -42,7 +42,6 @@ const formStyles = defineStyles('TagFlagsForm', (theme: ThemeType) => ({
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
 }));
 
 const TagFlagEditAndNewForm = ({ initialData, onClose }: {
@@ -50,6 +49,7 @@ const TagFlagEditAndNewForm = ({ initialData, onClose }: {
   onClose?: () => void,
 }) => {
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
 
   const formType = initialData ? 'edit' : 'new';
 
@@ -211,7 +211,7 @@ const TagFlagEditAndNewForm = ({ initialData, onClose }: {
                 <Button
                   type="submit"
                   disabled={!canSubmit || isSubmitting}
-                  className={classNames("primary-form-submit-button", classes.submitButton)}
+                  className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
                 >
                   Submit
                 </Button>

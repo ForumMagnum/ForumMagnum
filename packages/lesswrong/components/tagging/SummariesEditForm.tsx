@@ -14,7 +14,7 @@ import ForumIcon from "../common/ForumIcon";
 import Loading from "../vulcan-core/Loading";
 import { withDateFields } from "@/lib/utils/dateUtils";
 import { getClassName } from '@/lib/jssStyles';
-import type { ContentStylesDefinition } from '@/components/common/ContentStylesValues';
+import type { CommentContentStylesDefinition } from '@/components/common/ContentStylesValues';
 import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
 import type { styles as muiInputBaseStyles } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
 import type { styles as muiInputLabelStyles } from '@/lib/vendor/@material-ui/core/src/InputLabel/InputLabel';
@@ -42,7 +42,6 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
     gap: '28px',
   },
   topRowText: {
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[500],
   },
   summaryRowFormStyles: {
@@ -50,7 +49,7 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
       display: "flex",
       flexWrap: "wrap",
     },
-    [`& .${getClassName<ContentStylesDefinition>("ContentStyles", "commentBody")}`]: {
+    [`& .${getClassName<CommentContentStylesDefinition>("ContentStylesComment", "commentBody")}`]: {
       fontSize: 14.3,
     },
     '& .form-component-EditorFormComponent': {
@@ -72,7 +71,11 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
       marginTop: -16,
     },
     [`& label + .${getClassName<typeof muiInputStyles>("MuiInput", "formControl")}`]: {
-      ...theme.typography.body2,
+      fontWeight: theme.typography.body2.fontWeight,
+      fontSize: theme.typography.body2.fontSize,
+      lineHeight: theme.typography.body2.lineHeight,
+      fontFamily: theme.typography.body2.fontFamily,
+      color: theme.typography.body2.color,
       marginTop: 0,
     },
     [`& .${getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input")}`]: {
@@ -125,7 +128,6 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
     maxWidth: '100%',
   },
   summaryTitle: {
-    ...theme.typography.body2,
     minWidth: 65,
     display: 'flex',
     alignItems: 'center',
@@ -204,7 +206,7 @@ const SummaryEditorRow = ({ summary, refetch }: {
   return (<span className={classNames(classes.summaryEditorRow, edit && classes.editing)}>
     <div className={classNames(edit && classes.hide)} onClick={() => setEdit(true)}>
       <LWTooltip title={tooltipContent} placement="bottom-end" className={classes.summaryTooltipWrapperElement}>
-        <div className={classNames(classes.summaryTitle, summary.deleted && classes.deletedSummary)}>
+        <div className={classNames("type-body2", classes.summaryTitle, summary.deleted && classes.deletedSummary)}>
           {summary.tabTitle}
           <ForumIcon icon="Edit" className={classes.editIcon} />
         </div>
@@ -344,7 +346,7 @@ const SummariesEditForm = ({ parentDocumentId, collectionName }: SummariesEditFo
   }
 
   const topRow = <div className={classes.topRow}>
-    <span className={classes.topRowText}>
+    <span className={classNames("type-comment", classes.topRowText)}>
       {getSummariesHelpText(results)}
     </span>
     {newSummaryButton}

@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import { getReviewPhase, REVIEW_YEAR } from '../../lib/reviewUtils';
 import { postPageTitleStyles } from '../posts/PostsPage/PostsPageTitle';
@@ -59,7 +60,6 @@ const styles = defineStyles('ReviewVotingExpandedPost', (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     marginBottom: 30,
-    ...theme.typography.body2,
     color: theme.palette.grey[400],
     cursor: "pointer",
     '&:hover': {
@@ -94,7 +94,7 @@ const ReviewVotingExpandedPost = ({post, setExpandedPost}: {
   if (!newPost) return null
 
   return <div className={classes.root}>
-    <div className={classes.backButton} onClick={() => setExpandedPost(null)}>
+    <div className={classNames("type-body2", classes.backButton)} onClick={() => setExpandedPost(null)}>
       Back <KeyboardBackspaceIcon className={classes.backIcon}/> 
     </div>
     <Link to={postGetPageUrl(newPost)}  className={classes.postTitle}>

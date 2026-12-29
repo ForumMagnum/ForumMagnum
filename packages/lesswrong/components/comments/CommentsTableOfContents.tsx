@@ -37,9 +37,6 @@ const styles = defineStyles("CommentsTableOfContents", (theme: ThemeType) => ({
   postTitle: {
     minHeight: 76,
     paddingTop: 16,
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
-    ...theme.typography.smallCaps,
     cursor: "pointer",
     fontSize: "1.3rem",
     paddingBottom: 16,
@@ -126,7 +123,7 @@ const CommentsTableOfContentsTitle = ({post}: {
   }, []);
 
   return <a id="comments-table-of-contents" href="#" className={classNames(
-    classes.postTitle,
+    "type-body2 type-post type-small-caps", classes.postTitle,
     {[COMMENTS_TITLE_CLASS_NAME]: hideTitleContainer}
   )}
     onClick={ev => {

@@ -4,8 +4,7 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import FollowUserButton from "../users/FollowUserButton";
 import UserMetaInfo, { type UserMetaInfoStyles } from "../users/UserMetaInfo";
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
-import ContentStyles from "../common/ContentStyles";
-import { commentBodyStyles } from '@/themes/stylePiping';
+import ContentStyles, { useCommentBodyClassName } from "../common/ContentStyles";
 import { useRecentPostsByUser } from "../users/useRecentPostsByUser";
 import Loading from "../vulcan-core/Loading";
 import SmallPostRow from '../posts/SmallPostRow';
@@ -33,7 +32,6 @@ const styles = defineStyles("UltraFeedSuggestedUserCard", (theme: ThemeType) => 
     overflow: 'hidden',
     transition: 'box-shadow 0.2s ease',
     cursor: 'pointer',
-    ...theme.typography.postStyle,
     '&:hover': {
       boxShadow: theme.palette.boxShadow.default,
     },
@@ -81,7 +79,6 @@ const styles = defineStyles("UltraFeedSuggestedUserCard", (theme: ThemeType) => 
     fontSize: "0.9rem",
   },
   bioText: {
-    ...commentBodyStyles(theme),
     marginTop: 0,
     display: '-webkit-box',
     WebkitLineClamp: 2,
@@ -130,6 +127,7 @@ const UltraFeedSuggestedUserCard = ({
   onFollowToggle?: (user: UsersMinimumInfo) => void;
 }) => {
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const followButtonRef = useRef<HTMLDivElement>(null);
   const currentUserId = useCurrentUserId();
   const navigate = useNavigate();
@@ -158,13 +156,13 @@ const UltraFeedSuggestedUserCard = ({
   }, [navigate, profileUrl]);
 
   if (!user?._id) {
-    return <div className={classes.root}>User not found</div>;
+    return <div className={classNames("type-post", classes.root)}>User not found</div>;
   }
 
   
   return (
     <AnalyticsContext pageElementContext="suggestedUserCard" userIdDisplayed={user._id}>
-      <div className={classes.root} onClick={handleCardClick}>
+      <div className={classNames("type-post", classes.root)} onClick={handleCardClick}>
         <div className={classes.nameRow}>
           <div className={classNames(classes.name, classes.nameLink)}>
             {displayName}
@@ -190,7 +188,7 @@ const UltraFeedSuggestedUserCard = ({
         {hasBio && (
           <ContentStyles className={classes.bio} contentType='postHighlight'>
             <div 
-              className={classes.bioText} 
+              className={classNames(commentBodyClassName, classes.bioText)} 
               dangerouslySetInnerHTML={{__html: htmlBioExcerpt}}
             />
           </ContentStyles>

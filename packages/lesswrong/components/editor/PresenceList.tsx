@@ -21,7 +21,6 @@ const UsersMinimumInfoQuery = gql(`
 
 const styles = defineStyles('PresenceList', (theme: ThemeType) => ({
   user: {
-    ...theme.typography.body2,
     marginRight: 8,
   },
   connected: {
@@ -97,7 +96,7 @@ const PresenceListUser = ({userId, isLoggedOutUser, connected}: {
   if (loading) {
     return <span/>
   }
-  return <span className={classNames(classes.user, {
+  return <span className={classNames("type-body2", classes.user, {
     [classes.connected]: connected,
     [classes.disconnected]: !connected,
   })}>

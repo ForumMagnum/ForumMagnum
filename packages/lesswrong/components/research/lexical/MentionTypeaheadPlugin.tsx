@@ -23,13 +23,7 @@ import { EditorUserMode } from '@/components/editor/lexicalPlugins/suggestions/E
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import {
-  typeaheadPopover,
-  typeaheadList,
-  typeaheadListItem,
-  typeaheadItem,
-  componentPickerMenu,
-} from '@/components/lexical/styles/typeaheadStyles';
+import { typeaheadStyles } from '@/components/lexical/styles/typeaheadStyles';
 import ForumIcon, { type ForumIconName } from '@/components/common/ForumIcon';
 import { $createMentionNode } from './MentionNode';
 import { type MentionKind } from './mentionFormat';
@@ -57,18 +51,14 @@ const KIND_UNTITLED_LABEL: Record<MentionKind, string> = {
 
 const styles = defineStyles('MentionTypeahead', (theme: ThemeType) => ({
   popover: {
-    ...typeaheadPopover(theme),
-    ...componentPickerMenu(),
+    width: 200,
     minWidth: 280,
     maxWidth: 380,
   },
   list: {
-    ...typeaheadList(theme),
     maxHeight: 320,
   },
-  listItem: typeaheadListItem(theme),
   item: {
-    ...typeaheadItem(theme),
     display: 'flex',
     alignItems: 'flex-start',
     gap: 10,
@@ -126,6 +116,7 @@ interface MentionTypeaheadPluginProps {
 export function MentionTypeaheadPlugin({ projectId }: MentionTypeaheadPluginProps) {
   const [editor] = useLexicalComposerContext();
   const classes = useStyles(styles);
+  const typeaheadClasses = useStyles(typeaheadStyles);
   const [queryString, setQueryString] = useState<string | null>(null);
   const { flash } = useMessages();
   const externalModeContext = useContext(EditorUserModeContext);
@@ -220,8 +211,8 @@ export function MentionTypeaheadPlugin({ projectId }: MentionTypeaheadPluginProp
       ) => (
         anchorElementRef.current && options.length
           ? ReactDOM.createPortal(
-              <div className={classes.popover}>
-                <ul className={classes.list}>
+              <div className={classNames(typeaheadClasses.popover, classes.popover)}>
+                <ul className={classNames(typeaheadClasses.list, classes.list)}>
                   {options.map((option, i) => (
                     <MentionMenuRow
                       key={option.key}
@@ -263,12 +254,13 @@ function MentionMenuRow({
   option,
   index,
 }: MentionMenuRowProps) {
+  const typeaheadClasses = useStyles(typeaheadStyles);
   const data = option.data;
   return (
     <li
       key={option.key}
       tabIndex={-1}
-      className={classNames(classes.item, classes.listItem, { selected: isSelected })}
+      className={classNames(typeaheadClasses.item, typeaheadClasses.listItem, classes.item, { selected: isSelected })}
       ref={option.setRefElement}
       role="option"
       aria-selected={isSelected}

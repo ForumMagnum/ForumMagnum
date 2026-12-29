@@ -29,7 +29,6 @@ const styles = defineStyles("SequenceEditPostRow", (theme: ThemeType) => ({
     padding: "0 4px",
     borderBottom: theme.palette.border.itemSeparatorBottom,
     background: theme.palette.panelBackground.default,
-    ...theme.typography.body2,
     fontFamily: theme.palette.fonts.sansSerifStack,
   },
   dragging: {
@@ -119,7 +118,7 @@ const SequenceEditPostRow = ({ postId, loadedPost, dragHandleProps, isDragging, 
   const classes = useStyles(styles);
   const { post, loading } = useRowPost(postId, loadedPost);
 
-  return <div className={classNames(classes.root, isDragging && classes.dragging)}>
+  return <div className={classNames("type-body2", classes.root, isDragging && classes.dragging)}>
     <button
       className={classes.handle}
       ref={dragHandleProps?.ref}

@@ -39,9 +39,6 @@ const styles = defineStyles('ConversationItem', (theme: ThemeType) => ({
   archivedItem: {
     opacity: 0.5
   },
-  commentFont: {
-    ...theme.typography.commentStyle
-  },
   expanded: {
     background: theme.palette.background.pageActiveAreaBackground,
     marginBottom: 20,
@@ -79,7 +76,7 @@ const ConversationItem = ({conversation, currentUser, expanded}: {
   return (
     <div className={expanded ? classes.boxShadow : undefined}>
       <div className={classNames(classes.root, classes.wrap, {[classes.archivedItem]: isArchived})}>
-        <Link to={`/inbox?conversation=${conversation._id}`} className={classNames(classes.title, classes.titleLineHeight, classes.commentFont)}>{conversationGetTitle(conversation, currentUser)}</Link>
+        <Link to={`/inbox?conversation=${conversation._id}`} className={classNames(classes.title, classes.titleLineHeight, "type-comment")}>{conversationGetTitle(conversation, currentUser)}</Link>
         { conversation.participants
           ?.filter(user => user._id !== currentUser._id)
           .map(user => <span key={user._id} className={classes.leftMargin}>

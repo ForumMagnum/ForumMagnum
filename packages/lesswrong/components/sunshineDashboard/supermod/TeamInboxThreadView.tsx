@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import ConversationContents from '@/components/messaging/ConversationContents';
@@ -37,7 +38,6 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     overflowWrap: 'anywhere',
   },
   selector: {
-    ...theme.typography.commentStyle,
     display: 'block',
     width: '100%',
     margin: '6px 0 12px',
@@ -248,7 +248,7 @@ const TeamInboxThreadView = ({ threads, thread, onSelectThread, currentUser, dis
         <ModerationSectionTitle>Moderator Inbox</ModerationSectionTitle>
         {threads.length > 1
           ? <select
-            className={classes.selector}
+            className={classNames("type-comment", classes.selector)}
             aria-label="Select conversation"
             value={thread.conversation._id}
             onChange={event => onSelectThread(event.target.value)}

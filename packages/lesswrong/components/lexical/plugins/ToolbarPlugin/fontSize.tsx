@@ -25,12 +25,11 @@ import {
 import React from 'react';
 import { AddSignIcon } from '../../icons/AddSignIcon';
 import { MinusSignIcon } from '../../icons/MinusSignIcon';
-import { toolbarItem, formatIcon } from '../../styles/toolbarStyles';
+import { lexicalToolbarStyles } from '../../styles/toolbarStyles';
+import classNames from 'classnames';
 
 const styles = defineStyles('LexicalFontSize', (theme: ThemeType) => ({
-  toolbarItem: toolbarItem(theme),
   fontSizeInput: {
-    ...toolbarItem(theme),
     fontWeight: 'bold',
     fontSize: 14,
     color: theme.palette.grey[600],
@@ -52,14 +51,11 @@ const styles = defineStyles('LexicalFontSize', (theme: ThemeType) => ({
     },
     MozAppearance: 'textfield',
   },
-  formatIcon: formatIcon(),
   fontDecrement: {
-    ...toolbarItem(theme),
     padding: 0,
     marginRight: 3,
   },
   fontIncrement: {
-    ...toolbarItem(theme),
     padding: 0,
     marginLeft: 3,
   },
@@ -112,6 +108,7 @@ export default function FontSize({
   editor: LexicalEditor;
 }) {
   const classes = useStyles(styles);
+  const toolbarClasses = useStyles(lexicalToolbarStyles);
   const [inputValue, setInputValue] = React.useState<string>(selectionFontSize);
   const [inputChangeFlag, setInputChangeFlag] = React.useState<boolean>(false);
   const [isMouseMode, setIsMouseMode] = React.useState(false);
@@ -190,10 +187,10 @@ export default function FontSize({
             isKeyboardInput(e),
           );
         }}
-        className={classes.fontDecrement}
+        className={classNames(toolbarClasses.item, classes.fontDecrement)}
         aria-label="Decrease font size"
         title={`Decrease font size (${SHORTCUTS.DECREASE_FONT_SIZE})`}>
-        <MinusSignIcon className={classes.formatIcon} />
+        <MinusSignIcon className={toolbarClasses.formatIcon} />
       </button>
 
       <input
@@ -201,7 +198,7 @@ export default function FontSize({
         title="Font size"
         value={inputValue}
         disabled={disabled}
-        className={classes.fontSizeInput}
+        className={classNames(toolbarClasses.item, classes.fontSizeInput)}
         min={MIN_ALLOWED_FONT_SIZE}
         max={MAX_ALLOWED_FONT_SIZE}
         onChange={(e) => setInputValue(e.target.value)}
@@ -225,10 +222,10 @@ export default function FontSize({
             isKeyboardInput(e),
           );
         }}
-        className={classes.fontIncrement}
+        className={classNames(toolbarClasses.item, classes.fontIncrement)}
         aria-label="Increase font size"
         title={`Increase font size (${SHORTCUTS.INCREASE_FONT_SIZE})`}>
-        <AddSignIcon className={classes.formatIcon} />
+        <AddSignIcon className={toolbarClasses.formatIcon} />
       </button>
     </>
   );

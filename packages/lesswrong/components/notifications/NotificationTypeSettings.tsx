@@ -51,7 +51,6 @@ const styles = defineStyles('NotificationTypeSettingsWidget', (theme: ThemeType)
     flexWrap: "wrap",
     alignItems: "center",
     gap: "4px",
-    ...theme.typography.body2,
     fontSize: 13,
     "&>*": {
       whiteSpace: "nowrap"
@@ -112,7 +111,7 @@ const NotificationTypeSettingsWidget = ({field, label}: NotificationTypeSettings
 
         return (
           <div key={channel} className={classes.channelSettings}>
-            <div className={classNames(classes.channelSettingsDetails, { [classes.channelSettingsDisabled]: !channelSettings.enabled })}>
+            <div className={classNames("type-body2", classes.channelSettingsDetails, { [classes.channelSettingsDisabled]: !channelSettings.enabled })}>
               Notify me {getChannelLabel(channel)}
               <Select
                 value={channelSettings.batchingFrequency}

@@ -1,5 +1,4 @@
 import React from 'react';
-import { tagStyle } from './FooterTag';
 import TagsChecklist from "./TagsChecklist";
 import Loading from "../vulcan-core/Loading";
 import { useCoreTags } from './useCoreTags';
@@ -19,16 +18,6 @@ const styles = defineStyles("CoreTagsChecklist", (theme: ThemeType) => ({
       width: 14
     }
   },
-  tag: {
-    ...tagStyle(theme),
-    backgroundColor: "unset",
-    color: theme.palette.grey[500],
-    border: theme.palette.border.extraFaint,
-    '&:hover': {
-      border: theme.palette.border.grey300,
-      color: theme.palette.grey[800]
-    }
-  }
 })); 
 
 const CoreTagsChecklist = ({onTagSelected, existingTagIds=[]}: {

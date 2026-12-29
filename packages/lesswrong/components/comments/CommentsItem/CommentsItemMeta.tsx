@@ -19,7 +19,7 @@ import SmallSideVote from "../../votes/SmallSideVote";
 import CommentOutdatedWarning from "./CommentOutdatedWarning";
 import CommentsMenu from "../../dropdowns/comments/CommentsMenu";
 import UserCommentMarkers from "../../users/UserCommentMarkers";
-import { metaNoticeStyles } from "./metaNoticeStyles";
+import { metaNoticeClassName } from "./metaNoticeStyles";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { getReviewLink } from "@/lib/reviewUtils";
 
@@ -47,9 +47,6 @@ const styles = defineStyles("CommentsItemMeta", (theme: ThemeType) => ({
   sideCommentMeta: {
     display: "flex",
     alignItems: "baseline",
-  },
-  metaNotice: {
-    ...metaNoticeStyles(theme),
   },
   collapse: {
     marginRight: 5,
@@ -245,7 +242,7 @@ export const CommentsItemMeta = ({
       {comment.nominatedForReview &&
         <Link
           to={`/nominations/${comment.nominatedForReview}`}
-          className={classes.metaNotice}
+          className={metaNoticeClassName}
         >
           {`Nomination for ${comment.nominatedForReview} Review`}
         </Link>
@@ -254,7 +251,7 @@ export const CommentsItemMeta = ({
       {comment.reviewingForReview &&
         <Link
           to={getReviewLink(comment.reviewingForReview)}
-          className={classes.metaNotice}
+          className={metaNoticeClassName}
         >
           {`Review for ${reviewingForReview} Review`}
         </Link>

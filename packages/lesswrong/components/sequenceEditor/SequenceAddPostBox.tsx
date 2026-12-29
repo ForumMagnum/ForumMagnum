@@ -1,4 +1,5 @@
 import React from "react";
+import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { getSearchIndexName } from "@/lib/search/searchUtil";
@@ -86,7 +87,6 @@ const styles = defineStyles("SequenceAddPostBox", (theme: ThemeType) => ({
     border: "none",
     background: "none",
     cursor: "pointer",
-    ...theme.typography.body2,
     fontFamily: theme.palette.fonts.sansSerifStack,
     "&:hover:enabled": {
       background: theme.palette.greyAlpha(0.04),
@@ -125,7 +125,7 @@ const RecentPostRow = ({ post, chapterName, onAdd }: {
 }) => {
   const classes = useStyles(styles);
   return <button
-    className={classes.result}
+    className={classNames("type-body2", classes.result)}
     disabled={chapterName !== null}
     onClick={() => onAdd(post._id)}
   >

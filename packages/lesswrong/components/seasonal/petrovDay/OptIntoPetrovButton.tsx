@@ -1,6 +1,7 @@
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { useCurrentUser } from '../../common/withUser';
 import { useUpdateCurrentUser } from '../../hooks/useUpdateCurrentUser';
 import LWTooltip from "../../common/LWTooltip";
@@ -36,7 +37,6 @@ const PetrovDayActionInfoMutation = gql(`
 
 const styles = defineStyles('OptIntoPetrovButton', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     width: "100%",
     display: "flex",
     alignItems: "center",
@@ -234,7 +234,7 @@ const OptIntoPetrovButton = () => {
   </div>
 
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-comment", classes.root)}>
           {currentUser ? 
               <div className={classes.button}>
                 {renderButtonAsPressed ? 

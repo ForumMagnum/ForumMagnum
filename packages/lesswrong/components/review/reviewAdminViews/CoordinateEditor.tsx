@@ -89,13 +89,11 @@ const cropStyles = defineStyles("CropPositionEditor", (theme: ThemeType) => ({
     maxWidth: EDITOR_MAX_WIDTH,
   },
   positionLabel: {
-    ...theme.typography.body2,
     fontSize: 12,
     fontWeight: 600,
     textTransform: 'capitalize',
   },
   defaultBadge: {
-    ...theme.typography.body2,
     fontSize: 10,
     padding: '1px 6px',
     borderRadius: 3,
@@ -103,7 +101,6 @@ const cropStyles = defineStyles("CropPositionEditor", (theme: ThemeType) => ({
     color: theme.palette.text.alwaysWhite,
   },
   flipLabel: {
-    ...theme.typography.body2,
     fontSize: 11,
     color: theme.palette.grey[600],
     display: 'flex',
@@ -360,9 +357,9 @@ function CropPositionEditor({ position, isDefault, imageUrl, coords, onChange }:
   return (
     <div className={classes.root}>
       <div className={classes.header}>
-        <span className={classes.positionLabel}>{position}</span>
-        {isDefault && <span className={classes.defaultBadge}>default</span>}
-        <label className={classes.flipLabel}>
+        <span className={classNames("type-body2", classes.positionLabel)}>{position}</span>
+        {isDefault && <span className={classNames("type-body2", classes.defaultBadge)}>default</span>}
+        <label className={classNames("type-body2", classes.flipLabel)}>
           <input
             type="checkbox"
             checked={coords.flipped}
@@ -438,7 +435,6 @@ const viewStyles = defineStyles("CoordinateEditingView", (theme: ThemeType) => (
     marginBottom: 8,
   },
   saveButton: {
-    ...theme.typography.body2,
     fontSize: 11,
     padding: '4px 12px',
     border: 'none',
@@ -455,7 +451,6 @@ const viewStyles = defineStyles("CoordinateEditingView", (theme: ThemeType) => (
     },
   },
   saveStatus: {
-    ...theme.typography.body2,
     fontSize: 11,
     alignSelf: 'center',
   },
@@ -543,11 +538,11 @@ export function CoordinateEditingView({ image, post, onSaved }: CoordinateEditin
   return (
     <div className={classes.root}>
       <div className={classes.actions}>
-        <button className={classes.saveButton} onClick={handleSave} disabled={saving}>
+        <button className={classNames("type-body2", classes.saveButton)} onClick={handleSave} disabled={saving}>
           {saving ? 'Saving...' : 'Save Coordinates'}
         </button>
-        {saveStatus === 'saved' && <span className={classNames(classes.saveStatus, classes.saveStatusSuccess)}>Saved</span>}
-        {saveStatus === 'error' && <span className={classNames(classes.saveStatus, classes.saveStatusError)}>Error saving</span>}
+        {saveStatus === 'saved' && <span className={classNames("type-body2", classes.saveStatus, classes.saveStatusSuccess)}>Saved</span>}
+        {saveStatus === 'error' && <span className={classNames("type-body2", classes.saveStatus, classes.saveStatusError)}>Error saving</span>}
       </div>
       {positionOrder.map(pos => (
         <CropPositionEditor
@@ -560,11 +555,11 @@ export function CoordinateEditingView({ image, post, onSaved }: CoordinateEditin
         />
       ))}
       <div className={classes.actions}>
-        <button className={classes.saveButton} onClick={handleSave} disabled={saving}>
+        <button className={classNames("type-body2", classes.saveButton)} onClick={handleSave} disabled={saving}>
           {saving ? 'Saving...' : 'Save Coordinates'}
         </button>
-        {saveStatus === 'saved' && <span className={classNames(classes.saveStatus, classes.saveStatusSuccess)}>Saved</span>}
-        {saveStatus === 'error' && <span className={classNames(classes.saveStatus, classes.saveStatusError)}>Error saving</span>}
+        {saveStatus === 'saved' && <span className={classNames("type-body2", classes.saveStatus, classes.saveStatusSuccess)}>Saved</span>}
+        {saveStatus === 'error' && <span className={classNames("type-body2", classes.saveStatus, classes.saveStatusError)}>Error saving</span>}
       </div>
     </div>
   );

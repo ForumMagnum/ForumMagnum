@@ -14,7 +14,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('ReviewsLeaderboard', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
     color: theme.palette.grey[600],
     background: theme.palette.background.pageActiveAreaBackground,
     padding: 16,
@@ -121,7 +120,7 @@ export const ReviewsLeaderboard = ({reviews, reviewYear}: {
   const currentUserInfo = sortedUserRows.find(userRow => userRow.user?._id === currentUser?._id)
   const currentUserRow = currentUserInfo && truncated && !truncatedRows.find(row => row.user?._id === currentUser?._id) && reviewLeaderboardRow(currentUserInfo)
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-body2", classes.root)}>
     <Row>
       <h3>Leaderboard</h3>
       {reviews && <div>

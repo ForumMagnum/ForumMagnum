@@ -1,4 +1,5 @@
 import React, {useState, useRef} from 'react';
+import classNames from 'classnames';
 import { useMessages } from '../common/withMessages';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import withErrorBoundary from '../common/withErrorBoundary'
@@ -21,7 +22,6 @@ const styles = defineStyles('RecentDiscussionMeetupsPoke', (theme: ThemeType) =>
     backgroundColor: theme.palette.panelBackground.recentDiscussionThread,
     
     padding: 16,
-    ...theme.typography.body2,
     
     border: `1px solid ${theme.palette.grey["A200"]}`,
     borderRadius: 10,
@@ -165,7 +165,7 @@ const RecentDiscussionMeetupsPoke = () => {
   if (hidden)
     return null;
   
-  return <div className={classes.root}>
+  return <div className={classNames("type-body2", classes.root)}>
     <div>Did you know that there are LessWrong meetups? To get email notification
     of meetups near you, enter your location:</div>
     

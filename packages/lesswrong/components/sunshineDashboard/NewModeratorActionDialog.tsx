@@ -7,7 +7,7 @@ import React from 'react';
 import { FormComponentDatePicker } from '../form-components/FormComponentDateTime';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { FormComponentSelect } from '@/components/form-components/FormComponentSelect';
-import { cancelButtonStyles, submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
 import { FormUserSelect } from '@/components/form-components/UserSelect';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import LWDialog from "../common/LWDialog";
@@ -33,8 +33,6 @@ const styles = defineStyles('NewModeratorActionDialog', (theme: ThemeType) => ({
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
-  cancelButton: cancelButtonStyles(theme),
 }));
 
 const NewModeratorActionDialog = ({ onClose, userId }: {
@@ -42,6 +40,7 @@ const NewModeratorActionDialog = ({ onClose, userId }: {
   userId: string
 }) => {
   const classes = useStyles(styles);
+  const formButtonClasses = useStyles(formButtonStyles);
 
   const [create, { error }] = useMutation(ModeratorActionDisplayMutation);
 
@@ -122,7 +121,7 @@ const NewModeratorActionDialog = ({ onClose, userId }: {
 
           <div className="form-submit">
             <Button
-              className={classNames("form-cancel", classes.cancelButton)}
+              className={classNames("form-cancel", formButtonClasses.cancelButton)}
               onClick={(e) => {
                 e.preventDefault();
                 onClose();
@@ -136,7 +135,7 @@ const NewModeratorActionDialog = ({ onClose, userId }: {
                 <Button
                   type="submit"
                   disabled={!canSubmit || isSubmitting}
-                  className={classNames("primary-form-submit-button", classes.submitButton)}
+                  className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
                 >
                   Submit
                 </Button>

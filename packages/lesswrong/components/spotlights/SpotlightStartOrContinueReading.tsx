@@ -20,9 +20,7 @@ const styles = defineStyles("SpotlightStartOrContinueReading", (theme: ThemeType
   boxesRoot: {
   },
   firstPost: {
-    ...theme.typography.body2,
     fontSize: "1.1rem",
-    ...theme.typography.commentStyle,
     position: "relative",
     zIndex: theme.zIndexes.spotlightItemCloseButton,
     color: theme.palette.grey[500],
@@ -102,7 +100,7 @@ const SpotlightStartOrContinueReadingFirstPost = ({spotlight, firstPost}: {
   const classes = useStyles(styles);
   const firstPostSequenceId = spotlight.documentId;
 
-  return <div className={classNames(classes.firstPost, classes.root)}>
+  return <div className={classNames("type-body2 type-comment", classes.firstPost, classes.root)}>
     First Post: <PostsTooltip post={firstPost}>
       <Link to={postGetPageUrl(firstPost, firstPostSequenceId)}>{firstPost.title}</Link>
     </PostsTooltip>

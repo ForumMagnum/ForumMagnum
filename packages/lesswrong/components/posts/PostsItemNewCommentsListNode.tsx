@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import sortBy from 'lodash/sortBy';
 import { flattenCommentBranch, unflattenComments } from '../../lib/utils/unflatten';
 import { CommentTreeOptions } from '../comments/commentTree';
@@ -11,7 +12,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 const styles = defineStyles('PostsItemNewCommentsListNode', (theme: ThemeType) => ({
   title: {
     fontSize: 10,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.text.dim700,
     marginBottom: 4
   },
@@ -39,7 +39,7 @@ const PostsItemNewCommentsListNode = ({commentsList, loadingState, title, revers
 
   return (
     <div>
-      {title && <div className={classes.title}>{title}</div>}
+      {title && <div className={classNames("type-content-numerals", classes.title)}>{title}</div>}
       {orderedComments && <CommentPool
         treeOptions={{
           ...treeOptions,

@@ -189,8 +189,6 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       flexWrap: 'nowrap',
     },
     subtitle: {
-      ...theme.typography.postStyle,
-      ...theme.typography.italic,
       color: 'inherit',
       fontSize: 'inherit',
       fontFamily: 'inherit',
@@ -429,7 +427,7 @@ const SpotlightMetaRow = ({ spotlight, spotlightDocument, post, showSubtitle, cl
       
       {spotlight.customSubtitle && showSubtitle && (
         <span className={classes.subtitleGroup}>
-          <span className={classes.subtitle}>
+          <span className={classNames("type-post italic", classes.subtitle)}>
             {subtitleComponent}
           </span>
           <LWTooltip title="This is a featured item">

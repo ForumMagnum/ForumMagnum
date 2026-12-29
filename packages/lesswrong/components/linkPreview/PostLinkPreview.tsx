@@ -452,9 +452,7 @@ const defaultPreviewStyles = defineStyles('DefaultPreview', (theme: ThemeType) =
     padding: 8,
     paddingLeft: 12,
     paddingRight: 12,
-    ...theme.typography.body2,
     fontSize: "1.1rem",
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[600],
     maxWidth: 500,
     overflow: 'hidden',
@@ -485,7 +483,7 @@ export const DefaultPreview = ({href, onsite=false, id, rel, className, children
     <span {...eventHandlers}>
       <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start" clickable={false}>
         <Card>
-          <div className={classes.hovercard}>
+          <div className={classNames("type-body2 type-content-numerals", classes.hovercard)}>
             {href}
           </div>
         </Card>

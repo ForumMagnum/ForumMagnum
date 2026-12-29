@@ -34,7 +34,7 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
     alignItems: "center",
-    ...theme.typography.postsItemTitle,
+    fontSize: theme.typography.postsItemTitle.fontSize,
     [breakpoints.down('xs')]: {
       whiteSpace: "unset",
       lineHeight: "1.8rem",

@@ -194,7 +194,6 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
   },
   headlineTitle: {
     margin: aiDigestPresentation.headline.titleMargin,
-    ...theme.typography.headerStyle,
     fontSize: aiDigestPresentation.headline.titleFontSize,
     fontWeight: aiDigestPresentation.headline.titleFontWeight,
     letterSpacing: aiDigestPresentation.headline.titleLetterSpacing,
@@ -223,7 +222,6 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
   },
   compactTitle: {
     margin: aiDigestPresentation.compact.titleMargin,
-    ...theme.typography.headerStyle,
     fontSize: aiDigestPresentation.compact.titleFontSize,
     fontWeight: aiDigestPresentation.compact.titleFontWeight,
     lineHeight: aiDigestPresentation.compact.titleLineHeight,
@@ -289,13 +287,11 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
   },
   excerpt: {
     margin: aiDigestPresentation.headline.excerptMargin,
-    ...theme.typography.postStyle,
     fontSize: aiDigestPresentation.headline.excerptFontSize,
     lineHeight: aiDigestPresentation.headline.excerptLineHeight,
   },
   compactExcerpt: {
     margin: aiDigestPresentation.compact.excerptMargin,
-    ...theme.typography.postStyle,
     fontSize: aiDigestPresentation.compact.excerptFontSize,
     lineHeight: aiDigestPresentation.compact.excerptLineHeight,
   },
@@ -381,7 +377,6 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
   },
   discussionThreadTitle: {
     margin: aiDigestPresentation.discussion.threadTitleMargin,
-    ...theme.typography.postStyle,
     fontSize: aiDigestPresentation.discussion.threadTitleFontSize,
     fontStyle: "italic",
     fontWeight: aiDigestPresentation.discussion.threadTitleFontWeight,
@@ -436,7 +431,6 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
     lineHeight: aiDigestPresentation.curated.itemLineHeight,
   },
   quietTitle: {
-    ...theme.typography.headerStyle,
     color: theme.palette.text.normal,
     fontSize: aiDigestPresentation.curated.titleFontSize,
     fontWeight: aiDigestPresentation.curated.titleFontWeight,
@@ -525,7 +519,7 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
       <div className={classes.quietItem}>
         <a
           href={postUrl}
-          className={classNames(classes.quietTitle, item.isRead && classes.quietTitleRead)}
+          className={classNames("font-header", classes.quietTitle, item.isRead && classes.quietTitleRead)}
         >
           {post.title}
         </a>
@@ -556,7 +550,7 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
         )}
       >
         <div className={classes.compactBody}>
-          <h3 className={classes.compactTitle}>
+          <h3 className={classNames("font-header", classes.compactTitle)}>
             <a href={postUrl} className={classes.titleLink}>{post.title}</a>
           </h3>
           <ItemMetadata
@@ -575,7 +569,7 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
             </ContentStyles>
           ) : excerpt && (
             <a href={postUrl} className={classes.textLink}>
-              <p className={classes.compactExcerpt}>{excerpt}</p>
+              <p className={classNames("type-post", classes.compactExcerpt)}>{excerpt}</p>
             </a>
           )}
         </div>
@@ -615,7 +609,7 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
         </a>
       )}
       <div className={classes.headlineBody}>
-        <h2 className={classes.headlineTitle}>
+        <h2 className={classNames("font-header", classes.headlineTitle)}>
           <a href={postUrl} className={classes.titleLink}>{post.title}</a>
         </h2>
         <ItemMetadata
@@ -634,7 +628,7 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
           </ContentStyles>
         ) : excerpt && (
           <a href={postUrl} className={classes.textLink}>
-            <p className={classes.excerpt}>{excerpt}</p>
+            <p className={classNames("type-post", classes.excerpt)}>{excerpt}</p>
           </a>
         )}
         <ItemFooter
@@ -759,7 +753,7 @@ function DiscussionItem({
   return (
     <article className={classes.card}>
       <div className={classes.discussionBody}>
-        <h3 className={classes.discussionThreadTitle}>
+        <h3 className={classNames("type-post", classes.discussionThreadTitle)}>
           <a href={commentUrl} className={classes.discussionThreadTitleLink}>
             {prefix ? `${prefix} ` : ""}
             <span className={classes.discussionThreadTitleSubject}>{subject}</span>

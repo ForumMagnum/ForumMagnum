@@ -143,7 +143,6 @@ export const styles = (theme: ThemeType) => ({
   changeDescriptionLabel: {
     marginLeft: 8,
     marginRight: 8,
-    ...theme.typography.commentStyle,
     color: theme.palette.text.normal,
   },
   changeDescriptionInput: {
@@ -475,7 +474,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
     if (hideControls) return null
     
     return <div className={classes.changeDescriptionRow}>
-      <span className={classes.changeDescriptionLabel}>
+      <span className={classNames("type-comment", classes.changeDescriptionLabel)}>
         Edit summary (Briefly describe your changes):{" "}
       </span>
       <Input

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
@@ -13,7 +14,6 @@ import { useStyles } from '../hooks/useStyles';
 
 const styles = defineStyles("AFLibraryPage", (theme: ThemeType) => ({
   pageTitle: {
-    ...theme.typography.headerStyle,
     fontWeight: "bold",
     textTransform: "uppercase",
     borderTopStyle: "solid",
@@ -29,7 +29,7 @@ export const AFLibraryPage = () => {
   return <div>
     <AnalyticsContext pageContext="sequencesHome">
       <SingleColumnSection>
-        <Typography variant="display3" className={classes.pageTitle}>The Library</Typography>
+        <Typography variant="display3" className={classNames("font-header", classes.pageTitle)}>The Library</Typography>
       </SingleColumnSection>
       <SingleColumnSection>
         <SectionTitle title="Curated Sequences" />

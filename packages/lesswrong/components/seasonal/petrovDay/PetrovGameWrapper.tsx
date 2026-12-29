@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import classNames from 'classnames';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from '@/lib/generated/gql-codegen';
@@ -44,7 +45,6 @@ const styles = defineStyles('PetrovGameWrapper', (theme: ThemeType) => ({
     padding: 24
   },
   citizenTitle: {
-    ...theme.typography.headerStyle,
     fontSize: '2.5rem',
     textShadow: `0px 0px 3px ${theme.palette.background.pageActiveAreaBackground}, 0px 0px 3px ${theme.palette.background.pageActiveAreaBackground}`,
   }
@@ -113,7 +113,7 @@ export const PetrovGameWrapper = () => {
   if (currentUserOptedIn) {
     return <PetrovWorldmapWrapper>
       <div className={currentUserSide === 'east' ? classes.citizenEast : classes.citizenWest}>
-        <div className={classes.citizenTitle}>{currentUserSide === 'east' ? 'Citizen of East Wrong' : 'Citizen of West Wrong'}</div>
+        <div className={classNames("font-header", classes.citizenTitle)}>{currentUserSide === 'east' ? 'Citizen of East Wrong' : 'Citizen of West Wrong'}</div>
       </div>
     </PetrovWorldmapWrapper>
   }

@@ -91,16 +91,15 @@ const TagEditFragmentQuery = gql(`
 
 const AUDIO_PLAYER_WIDTH = 325;
 
-const sidePaddingStyle = () => ({
-  paddingLeft: 42,
-  paddingRight: 42,
-  [breakpoints.down('xs')]: {
-    paddingLeft: '8px',
-    paddingRight: '8px',
-  },
-})
-
 const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
+  sidePadding: {
+    paddingLeft: 42,
+    paddingRight: 42,
+    [breakpoints.down('xs')]: {
+      paddingLeft: '8px',
+      paddingRight: '8px',
+    },
+  },
   rootGivenImage: {
     marginTop: 185,
     [breakpoints.down('sm')]: {
@@ -137,7 +136,6 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
   },
   header: {
     paddingBottom: 5,
-    ...sidePaddingStyle(),
     background: theme.palette.panelBackground.default,
     borderTopLeftRadius: theme.borderRadius.default,
     borderTopRightRadius: theme.borderRadius.default,
@@ -149,8 +147,6 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     }
   },
   title: {
-    ...theme.typography["display3"],
-    ...theme.typography["commentStyle"],
     marginTop: 4,
     marginBottom: 12,
     fontWeight: 600,
@@ -183,18 +179,14 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
   editMenu: {},
   wikiSection: {
     paddingTop: 5,
-    ...sidePaddingStyle(),
     marginBottom: 24,
     background: theme.palette.panelBackground.default,
     borderBottomLeftRadius: theme.borderRadius.default,
     borderBottomRightRadius: theme.borderRadius.default,
   },
   subHeading: {
-    ...sidePaddingStyle(),
     marginTop: -2,
     background: theme.palette.panelBackground.default,
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
   },
   subHeadingInner: {
     paddingTop: 2,
@@ -216,14 +208,11 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     justifyContent: "space-between",
     alignItems: "center",
     paddingBottom: 8,
-    ...theme.typography.body2,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
   postsTaggedTitle: {
     color: theme.palette.grey[600]
   },
   pastRevisionNotice: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontStyle: 'italic'
   },
   description: {
@@ -256,7 +245,6 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     },
   },
   contributorRow: {
-    ...theme.typography.body1,
     color: theme.palette.grey[600],
     display: 'block',
     fontSize: '17px',
@@ -284,7 +272,6 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
   contributorRatio: {},
   ...tagPageHeaderStyles(theme),
   revisionNotice: {
-    ...theme.typography.body2,
     display: 'flex',
     alignItems: 'center',
     color: theme.palette.error.dark,
@@ -346,7 +333,7 @@ const PostsListHeading: FC<{
 }> = ({tag, query}) => {
   const classes = useStyles(styles);
   return (
-    <div className={classes.tagHeader}>
+    <div className={classNames("type-body2 type-content-numerals", classes.tagHeader)}>
       <div className={classes.postsTaggedTitle}>Posts tagged <em>{tag.name}</em></div>
       <PostsListSortDropdown value={query.sortedBy || "relevance"}/>
     </div>
@@ -744,7 +731,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
 
   const parentAndSubTags = (tag.parentTag || tag.subTags.length)
     ? (
-      <div className={classNames(classes.subHeading,classes.centralColumn)}>
+      <div className={classNames("type-body2 type-post", classes.sidePadding, classes.subHeading, classes.centralColumn)}>
         <div className={classes.subHeadingInner}>
           {tag.parentTag && <div className={classes.relatedTag}>Parent Wikitag: <Link className={classes.relatedTagLink} to={tagGetUrl(tag.parentTag)}>{tag.parentTag.name}</Link></div>}
           {/* For subtags it would be better to:
@@ -798,12 +785,12 @@ const LWTagPage = ({slug}: {slug: string}) => {
   }
 
   const tagBodySection = (
-    <div id="tagContent" className={classNames(classes.wikiSection,classes.centralColumn)}>
+    <div id="tagContent" className={classNames(classes.sidePadding, classes.wikiSection, classes.centralColumn)}>
       <AnalyticsContext pageSectionContext="wikiSection">
         <SideItem>
           <ArbitalLinkedPagesRightSidebar tag={tag} selectedLens={selectedLens} arbitalLinkedPages={selectedLens?.arbitalLinkedPages ?? undefined} />
         </SideItem>
-        { revision && tag.description && 'user' in tag.description && <div className={classes.pastRevisionNotice}>
+        { revision && tag.description && 'user' in tag.description && <div className={classNames("type-content-numerals", classes.pastRevisionNotice)}>
           You are viewing revision {tag.description.version}, last edited by <UsersNameDisplay user={tag.description.user}/>
         </div>}
         {/* <TagEditorProvider> */}
@@ -868,7 +855,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
   );
 
   const tagHeader = (
-    <div className={classNames(classes.header,classes.centralColumn)}>
+    <div className={classNames(classes.sidePadding, classes.header, classes.centralColumn)}>
       {tag && showEmbeddedPlayer && <>
         <span className={classNames(classes.nonMobileAudioPlayer)}>
           <TagAudioPlayerWrapper tag={tag} showEmbeddedPlayer={showEmbeddedPlayer} />
@@ -887,7 +874,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
             Next Tag ({nextTag.name})
         </Link></span>}
       </span>}
-      {revision && <Link to={tagGetUrl(tag, {lens: selectedLens?.slug})} className={classes.revisionNotice}>
+      {revision && <Link to={tagGetUrl(tag, {lens: selectedLens?.slug})} className={classNames("type-body2", classes.revisionNotice)}>
         <HistoryIcon className={classes.historyIcon} />
         You are viewing version {revision} of this page.
         Click here to view the latest version.
@@ -899,7 +886,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
         getSelectedLensUrlPath={getSelectedLensUrlPath}
       />}
       <div className={classes.titleRow}>
-        <Typography variant="display3" className={classes.title}>
+        <Typography variant="display3" className={classNames("type-comment", classes.title)}>
           {selectedLens?.deleted ? "[Deleted] " : ""}{displayedTagTitle}
         </Typography>
         <TagPageButtonRow
@@ -930,7 +917,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
             showEmbeddedPlayer={showEmbeddedPlayer}
           />
         </span>}
-      {(topContributors.length > 0 || smallContributors.length > 0) && <div className={classes.contributorRow}>
+      {(topContributors.length > 0 || smallContributors.length > 0) && <div className={classNames("type-body1", classes.contributorRow)}>
         <span className={classes.contributorRowContent}>
           <HeadingContributorsList topContributors={topContributors} smallContributors={smallContributors} onHoverContributor={onHoverContributor} />
           {selectedLens?.textLastUpdatedAt && <>

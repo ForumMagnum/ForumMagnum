@@ -36,7 +36,7 @@ import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProv
 import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
 import { gql } from '@/lib/generated/gql-codegen';
 import { breakpoints } from '@/lib/breakpoints';
-import { headerIconButtonStyles } from './headerButtonStyles';
+import { headerButtonStyles } from './headerButtonStyles';
 import { getClassName } from '@/lib/jssStyles';
 import type { ColoredNumberStyles } from '@/components/users/karmaChanges/ColoredNumber';
 import type { EAButtonStyles } from '@/components/ea-forum/EAButton';
@@ -225,7 +225,6 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     }),
   },
   menuButton: {
-    ...headerIconButtonStyles(theme),
     marginLeft: -8,
     marginRight: 8,
   },
@@ -366,6 +365,7 @@ const Header = ({
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const headerButtonClasses = useStyles(headerButtonStyles);
   const [navigationOpen, setNavigationOpenState] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [notificationHasOpened, setNotificationHasOpened] = useState(false);
@@ -449,7 +449,7 @@ const Header = ({
             <div className={classes.hideSmDown}>
               <IconButton
                 className={classNames(
-                  classes.menuButton,
+                  headerButtonClasses.button, headerButtonClasses.iconPadding, classes.menuButton,
                   {[classes.hideLgUp]: standaloneNavigationPresent && unFixed}
                 )}
                 color="inherit"
@@ -462,7 +462,7 @@ const Header = ({
             <div className={classes.hideMdUp}>
               <IconButton
                 className={classNames(
-                  classes.menuButton,
+                  headerButtonClasses.button, headerButtonClasses.iconPadding, classes.menuButton,
                   {[classes.hideLgUp]: standaloneNavigationPresent && unFixed}
                 )}
                 color="inherit"
@@ -475,7 +475,7 @@ const Header = ({
           </>
         : <IconButton
             className={classNames(
-              classes.menuButton,
+              headerButtonClasses.button, headerButtonClasses.iconPadding, classes.menuButton,
               {[classes.hideLgUp]: standaloneNavigationPresent && unFixed}
             )}
             color="inherit"
@@ -487,7 +487,7 @@ const Header = ({
       }
       {standaloneNavigationPresent && unFixed && <IconButton
         className={classNames(
-          classes.menuButton,
+          headerButtonClasses.button, headerButtonClasses.iconPadding, classes.menuButton,
           classes.hideMdDown
         )}
         color="inherit"

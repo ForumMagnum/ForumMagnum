@@ -107,7 +107,6 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
   title: {
     fontFamily: theme.typography.uiSecondary.fontFamily,
     marginTop: 0,
-    ...theme.typography.smallCaps,
   },
   description: {
     marginTop: 16,
@@ -134,7 +133,6 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     backgroundColor: theme.palette.panelBackground.sequencesBanner,
   },
   meta: {
-    ...theme.typography.body2,
     ...sectionFooterLeftStyles
   },
   metaItem: {
@@ -284,13 +282,13 @@ const SequencesPage = ({documentId}: {
           <section className={classes.topSection}>
             <div className={classes.titleCol}>
               <div className={classes.titleWrapper}>
-                <Typography variant='display2' className={classNames(classes.title, editing && classes.titleEditing)}>
+                <Typography variant='display2' className={classNames("type-small-caps", classes.title, editing && classes.titleEditing)}>
                   {document.draft && <span className={classes.draftLabel}>[Draft] </span>}
                   {editing ? <SequenceTitleInput className={classes.titleInput} /> : document.title}
                 </Typography>
               </div>
               <SectionFooter>
-                <div className={classes.meta}>
+                <div className={classNames("type-body2", classes.meta)}>
                   <span className={classes.metaItem}><FormatDate date={document.createdAt} format="MMM DD, YYYY"/></span>
                   {document.user && <span className={classes.metaItem}> by <UsersName user={document.user} /></span>}
                 </div>

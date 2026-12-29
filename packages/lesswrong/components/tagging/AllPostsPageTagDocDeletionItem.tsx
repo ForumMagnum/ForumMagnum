@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { tagGetUrl } from '@/lib/collections/tags/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -18,7 +19,6 @@ const styles = defineStyles('AllPostsPageTagDocDeletionItem', (theme: ThemeType)
     marginBottom: 16,
   },
   username: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontWeight: 600,
     fontSize: "1.16rem",
     color: theme.palette.text.normal,
@@ -69,7 +69,7 @@ export const AllPostsPageTagDocDeletionItem = ({tag, documentDeletion}: {
   const actionText = documentDeletion.netChange;
 
   return <div className={classes.root}>
-    <span className={classes.username}>
+    <span className={classNames("type-content-numerals", classes.username)}>
       <UsersName documentId={documentDeletion.userId ?? undefined} />
     </span>
     {" "}

@@ -1,6 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import { useUpdateCurrentUser } from '../hooks/useUpdateCurrentUser';
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -28,7 +29,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('PetrovDayButton', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     zIndex: theme.zIndexes.petrovDayButton,
     position:"relative",
     height: 520,
@@ -199,7 +199,7 @@ const PetrovDayButton = ({alreadyLaunched}: {
   const afterPressMessage = disableLaunchButton ? <p>You are not authorized to initiate a missile strike at this time. Try again later.</p> : <p>enter launch code to initiate missile strike</p>
 
   return (
-    <div className={classes.root}>
+    <div className={classNames("type-comment", classes.root)}>
       <WrappedReactMapGL
         zoom={2}
         width="100%"

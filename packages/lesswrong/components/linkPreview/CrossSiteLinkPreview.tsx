@@ -63,7 +63,6 @@ const styles = defineStyles("CrossSiteLinkPreview", (theme: ThemeType) => ({
     gap: 8,
   },
   title: {
-    ...theme.typography.body1,
     fontWeight: 700,
     margin: 0,
     lineHeight: 1.3,
@@ -111,7 +110,6 @@ const styles = defineStyles("CrossSiteLinkPreview", (theme: ThemeType) => ({
     },
   },
   loadingOrError: {
-    ...theme.typography.body2,
     color: theme.palette.text.dim45,
   },
   // The popper card content is wrapped in a `<Link>` (an `<a>` tag) so the
@@ -317,12 +315,12 @@ export const CrossSiteLinkPreview = ({
             {previewData && hasImage && imageLayout === "side" && <SideImageStyleCardContent href={href} previewData={previewData} debugMenu={debugMenu} />}
 
             {loading && <Card className={classes.noImageCard}>
-              <div className={classes.loadingOrError}>
+              <div className={classNames("type-body2", classes.loadingOrError)}>
                 Loading preview...
               </div>
             </Card>}
             {showInlineError && <Card className={classes.noImageCard}>
-              <div className={classes.loadingOrError}>
+              <div className={classNames("type-body2", classes.loadingOrError)}>
                 {previewData.error}
               </div>
             </Card>}
@@ -360,7 +358,7 @@ function NoImageStyleCardContent({previewData, href, debugMenu}: {
   const classes = useStyles(styles);
   return <Card className={classes.noImageCard}>
     <div className={classes.titleRow}>
-      <h3 className={classes.title}>
+      <h3 className={classNames("type-body1", classes.title)}>
         {getDisplayTitle(previewData?.title, href)}
       </h3>
       {debugMenu}
@@ -386,7 +384,7 @@ function BannerStyleCardContent({previewData, href, debugMenu}: {
 
     <div className={classes.bannerCardContent}>
       <div className={classes.titleRow}>
-        <h3 className={classes.title}>
+        <h3 className={classNames("type-body1", classes.title)}>
           {getDisplayTitle(previewData?.title, href)}
         </h3>
         {debugMenu}
@@ -415,7 +413,7 @@ function SideImageStyleCardContent({previewData, href, debugMenu}: {
   return <Card className={classes.sideBySideCard} style={cardStyle}>
     <div className={classes.sideBySideCardContent}>
       <div className={classes.titleRow}>
-        <h3 className={classes.title}>
+        <h3 className={classNames("type-body1", classes.title)}>
           {getDisplayTitle(previewData?.title, href)}
         </h3>
         {debugMenu}
@@ -447,7 +445,7 @@ function TopRightFloatImageStyleCardContent({previewData, href, debugMenu}: {
       <img src={previewData.imageUrl!} alt="" className={classes.topRightFloatImage} />
 
       <div className={classes.titleRow}>
-        <h3 className={classes.title}>
+        <h3 className={classNames("type-body1", classes.title)}>
           {getDisplayTitle(previewData?.title, href)}
         </h3>
         {debugMenu}

@@ -78,11 +78,10 @@ export const styles = defineStyles("KarmaChangesDisplay", (theme: ThemeType) => 
     color: theme.palette.text.normal,
     lineHeight: "1.7rem",
     fontFamily: theme.typography.postStyle.fontFamily,
-    ...theme.typography.postsItemTitle,
+    fontSize: theme.typography.postsItemTitle.fontSize,
   },
   tooltipSubtitle: {
     marginLeft: 2,
-    ...theme.typography.body2,
     fontSize: "1.1rem",
     color: theme.palette.grey[600],
   },
@@ -333,7 +332,7 @@ function RowTooltipContent({ title, subtitle, bodyHtml, bodyContentType, addedRe
   return <Card className={classes.tooltipCard}>
     {hasHeader && <div className={classes.tooltipHeader}>
       {title && <div className={classes.tooltipTitle}>{title}</div>}
-      {subtitle && <div className={classes.tooltipSubtitle}>{subtitle}</div>}
+      {subtitle && <div className={classNames("type-body2", classes.tooltipSubtitle)}>{subtitle}</div>}
     </div>}
     {truncatedBodyHtml && bodyContentType && <div className={classes.tooltipBody}>
       <ContentStyles

@@ -2,6 +2,7 @@
 
 import { AI_DIGEST_CLEAR_HISTORY_MAX_DAYS, AI_DIGEST_PERSONAL_INSTRUCTIONS_MAX_LENGTH } from "@/lib/aiDigest/constants";
 import React, { useState } from "react";
+import classNames from 'classnames';
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
@@ -102,7 +103,6 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
   },
   pageTitle: {
     margin: "18px 0 8px",
-    ...theme.typography.headerStyle,
     fontSize: 30,
     fontWeight: 500,
     lineHeight: 1.2,
@@ -520,7 +520,7 @@ export function ContentForYouPage() {
 
   return (
     <SingleColumnSection className={classes.page}>
-      <h1 className={classes.pageTitle}>Content for You</h1>
+      <h1 className={classNames("font-header", classes.pageTitle)}>Content for You</h1>
       <p className={classes.intro}>
         Personalized reading for you based on your read and upvote history.{" "}
         <button

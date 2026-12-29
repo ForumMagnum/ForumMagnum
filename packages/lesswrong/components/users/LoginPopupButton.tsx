@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { useCurrentUser } from '../common/withUser';
 import { useDialog } from '../common/withDialog';
 import LoginPopup from "./LoginPopup";
@@ -8,7 +9,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('LoginPopupButton', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
     color: theme.palette.primary.main,
   },
 }));
@@ -28,7 +28,7 @@ const LoginPopupButton = ({children, title, className}: {
 
   return (
     <LWTooltip title={title}>
-      <a className={className ? className : classes.root} onClick={(ev) => {
+      <a className={className ? className : classNames("type-body2", classes.root)} onClick={(ev) => {
           if (!currentUser) {
             openDialog({
               name: "LoginPopup",

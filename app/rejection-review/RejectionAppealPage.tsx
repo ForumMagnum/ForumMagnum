@@ -61,7 +61,6 @@ const CreateRejectionAppealMutation = gql(`
 
 const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
   card: {
-    ...theme.typography.body2,
     maxWidth: 680,
     background: theme.palette.panelBackground.default,
     border: theme.palette.border.faint,
@@ -202,7 +201,6 @@ const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
     marginRight: 4,
   },
   textarea: {
-    ...theme.typography.body2,
     display: "block",
     width: "100%",
     boxSizing: "border-box",
@@ -221,7 +219,6 @@ const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
     },
   },
   button: {
-    ...theme.typography.commentStyle,
     display: "inline-block",
     fontSize: 14,
     fontWeight: 500,
@@ -429,7 +426,7 @@ const ClarificationNote = () => {
 const ViewConversationButton = ({ conversationId }: { conversationId: string }) => {
   const classes = useStyles(styles);
   return <Link
-    className={classNames(classes.button, classes.primaryButton)}
+    className={classNames("type-comment", classes.button, classes.primaryButton)}
     to={conversationGetPageUrl({ _id: conversationId })}
   >
     View conversation
@@ -580,7 +577,7 @@ const RejectionAppealPage = () => {
         </label>
         <textarea
           id="rejection-review-explanation"
-          className={classes.textarea}
+          className={classNames("type-body2", classes.textarea)}
           value={explanation}
           onChange={e => setExplanation(e.target.value)}
         />
@@ -591,7 +588,7 @@ const RejectionAppealPage = () => {
             notify you.
           </span>
           <button
-            className={classNames(classes.button, classes.primaryButton)}
+            className={classNames("type-comment", classes.button, classes.primaryButton)}
             onClick={() => void submit()}
             disabled={!canSubmit}
           >
@@ -605,7 +602,7 @@ const RejectionAppealPage = () => {
 
   return <SingleColumnSection>
     <SectionTitle title="Request a review" />
-    <div className={classes.card}>
+    <div className={classNames("type-body2", classes.card)}>
       {renderCardContents()}
     </div>
   </SingleColumnSection>;

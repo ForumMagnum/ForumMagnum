@@ -1,11 +1,11 @@
 import classNames from 'classnames';
 import React from 'react';
-import { postBodyStyles } from '../../themes/stylePiping';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_2021_BOOK_BANNER_COOKIE } from '../../lib/cookies/cookies';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import ContentStyles from '../common/ContentStyles';
 
 const collapsedStyles = (theme: ThemeType) => ({
   '& .book-container': {
@@ -35,7 +35,6 @@ const styles = defineStyles('Books2021SaleAnimation', (theme: ThemeType) => ({
   },
 
   amazonButton: {
-    ...theme.typography.commentStyle,
     height: '36px',
     background: theme.palette.buttons.bookCheckoutButton,
     paddingLeft: 16,
@@ -288,7 +287,6 @@ const styles = defineStyles('Books2021SaleAnimation', (theme: ThemeType) => ({
     },
   },
   revealedContent: {
-    ...postBodyStyles(theme),
     position: 'absolute',
     right: 0,
     opacity: 1,
@@ -406,7 +404,7 @@ const Books2021SaleAnimation = ({successContent}: {
           </a>
         </div>
       </div>
-      <div className={classes.revealedContent}>
+      <ContentStyles contentType="post" className={classes.revealedContent}>
           <h2>LessWrong Books Holiday Sale</h2>
           <p>
             Until Christmas buy the "Best of LessWrong" books for 10% off, or buy all three for 20% off.
@@ -415,14 +413,14 @@ const Books2021SaleAnimation = ({successContent}: {
             134 essays in 13 books written by 64 authors. Curated by the LessWrong community. 
           </p>
           <div className={classes.buyButton}>
-            <a className={classes.amazonButton} href="https://www.amazon.com/Map-that-Reflects-Territory-LessWrong/dp/1736128507/">
+            <a className={classNames("type-comment", classes.amazonButton)} href="https://www.amazon.com/Map-that-Reflects-Territory-LessWrong/dp/1736128507/">
               Buy on Amazon
             </a>
             <a className={classes.hide} onClick={() => setCookie(HIDE_2021_BOOK_BANNER_COOKIE,"true")}> 
               Hide this banner
             </a>
           </div>
-      </div>
+      </ContentStyles>
     </div>
   )
 }

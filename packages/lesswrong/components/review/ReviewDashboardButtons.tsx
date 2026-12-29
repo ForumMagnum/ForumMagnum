@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { ReviewPhase, ReviewYear } from '../../lib/reviewUtils';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
@@ -10,18 +11,6 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('ReviewDashboardButtons', (theme: ThemeType) => ({
-  actionButton: {
-    border: `solid 1px ${theme.palette.grey[400]}`,
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingLeft: 10,
-    paddingRight: 10,
-    borderRadius: 3,
-    color: theme.palette.grey[600],
-    ...theme.typography.commentStyle,
-    display: "inline-block",
-    marginLeft: 10
-  },
   actionButtonCTA: {
     backgroundColor: theme.palette.primary.main,
     border: `solid 1px ${theme.palette.primary.main}`,
@@ -31,7 +20,6 @@ const styles = defineStyles('ReviewDashboardButtons', (theme: ThemeType) => ({
     paddingRight: 10,
     borderRadius: 3,
     color: theme.palette.text.invertedBackgroundText,
-    ...theme.typography.commentStyle,
     marginLeft: 10,
     display: "flex",
     alignItems: "center"
@@ -86,7 +74,7 @@ export const ReviewDashboardButtons = ({reviewYear, reviewPhase, showAdvancedDas
             <li>Any other meta-reflection on LessWrong, or how your thought processes have evolved since {reviewYear}.</li>
           </ul>
         </div>}>
-          <Link to={"/newLongformReview"} className={classes.actionButtonCTA}>
+          <Link to={"/newLongformReview"} className={classNames("type-comment", classes.actionButtonCTA)}>
             Write a Longform Review
           </Link>
         </LWTooltip>

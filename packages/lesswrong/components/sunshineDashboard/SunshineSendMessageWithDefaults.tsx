@@ -4,7 +4,6 @@ import { Link } from "../../lib/reactRouterWrapper";
 import EditIcon from "@/lib/vendor/@material-ui/icons/src/Edit";
 import { useCurrentUser } from '../common/withUser';
 import NewConversationButton, { TemplateQueryStrings } from '../messaging/NewConversationButton'
-import { commentBodyStyles } from '../../themes/stylePiping';
 import { ContentItemBody } from "../contents/ContentItemBody";
 import LWTooltip from "../common/LWTooltip";
 import { MenuItem } from "../common/Menus";
@@ -12,6 +11,8 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
+import classNames from 'classnames';
 
 const ModerationTemplateFragmentMultiQuery = gql(`
   query multiModerationTemplateSunshineSendMessageWithDefaultsQuery($selector: ModerationTemplateSelector, $limit: Int, $enableTotal: Boolean) {
@@ -43,7 +44,6 @@ const styles = defineStyles('SunshineSendMessageWithDefaults', (theme: ThemeType
   },
   defaultMessage: {
     maxWidth: 500,
-    ...commentBodyStyles(theme),
     backgroundColor: theme.palette.panelBackground.default,
     padding:12,
     boxShadow: theme.palette.boxShadow.sunshineSendMessage,
@@ -69,6 +69,7 @@ const SunshineSendMessageWithDefaults = ({user, embedConversation}: {
   embedConversation?: (conversationId: string, templateQueries: TemplateQueryStrings) => void,
 }) => {
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser()
   const [anchorEl, setAnchorEl] = useState<any>(null);
 
@@ -111,7 +112,7 @@ const SunshineSendMessageWithDefaults = ({user, embedConversation}: {
         {defaultResponses && defaultResponses.map((template, i) =>
           <div key={`template-${template._id}`}>
             <LWTooltip tooltip={false} placement="left" title={
-              <div className={classes.defaultMessage}>
+              <div className={classNames(commentBodyClassName, classes.defaultMessage)}>
                 <ContentItemBody dangerouslySetInnerHTML={{__html:template.contents?.html || ""}}/>
               </div>}
             >

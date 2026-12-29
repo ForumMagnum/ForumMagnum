@@ -125,7 +125,9 @@ const styles = defineStyles('EmailPreview', (theme: ThemeType) => ({
     fontSize: 13,
   },
   htmlUnavailable: {
-    ...theme.typography.commentStyle,
+    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+    '--lw-bold-weight': theme.typography.commentStyle['--lw-bold-weight'],
     whiteSpace: "normal",
     fontSize: 14,
   },

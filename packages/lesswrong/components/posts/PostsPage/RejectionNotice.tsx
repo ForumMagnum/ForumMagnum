@@ -7,8 +7,6 @@ import { extractRejectionReasonSummary } from '@/lib/rejectionReasonSummary';
 
 const styles = defineStyles('RejectionNotice', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.contentNotice,
-    ...theme.typography.commentStyle,
     padding: 12,
     paddingBottom: 4,
     paddingRight: 24,
@@ -22,10 +20,12 @@ const styles = defineStyles('RejectionNotice', (theme: ThemeType) => ({
     color: theme.palette.grey[900],
   },
   summaryContent: {
-    ...theme.typography.body2,
     '& li': {
-      ...theme.typography.commentStyle,
-      ...theme.typography.body2,
+      fontFamily: theme.typography.body2.fontFamily,
+      fontWeight: theme.typography.body2.fontWeight,
+      fontSize: theme.typography.body2.fontSize,
+      lineHeight: theme.typography.body2.lineHeight,
+      color: theme.typography.body2.color,
       marginBottom: 0,
     },
   },
@@ -50,20 +50,20 @@ const RejectionNotice = ({rejectedReason}: {rejectedReason?: string | null}) => 
   const [expanded, setExpanded] = useState(false);
   const summarySentences = useMemo(() => rejectedReason ? extractRejectionReasonSummary(rejectedReason) : [], [rejectedReason]);
 
-  if (!rejectedReason) return <div className={classes.root}>This post was rejected.</div>;
+  if (!rejectedReason) return <div className={classNames("type-content-notice type-comment", classes.root)}>This post was rejected.</div>;
     
   if (!expanded && !summarySentences.length) return null;
 
   return (
-    <div className={classes.root} onClick={() => setExpanded(true)}>
+    <div className={classNames("type-content-notice type-comment", classes.root)} onClick={() => setExpanded(true)}>
       <p className={classes.headerText}>Rejected for the following reason(s):</p>
       {!expanded && (
         summarySentences.length > 1 ? (
-          <ul className={classes.summaryContent}>
+          <ul className={classNames("type-body2 type-content-numerals", classes.summaryContent)}>
             {summarySentences.map((sentence, i) => <li key={i}><strong>{sentence}</strong></li>)}
           </ul>
         ) : (
-          <div className={classNames(classes.summaryContent, classes.singleSummary)}><strong>{summarySentences[0]}</strong></div>
+          <div className={classNames("type-body2", classes.summaryContent, classes.singleSummary)}><strong>{summarySentences[0]}</strong></div>
         )
       )}
       {expanded && (

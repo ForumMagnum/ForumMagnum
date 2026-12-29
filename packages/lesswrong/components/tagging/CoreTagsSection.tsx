@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
 import CoreTagCard from "./CoreTagCard";
 import { useQuery } from "@/lib/crud/useQuery";
@@ -28,7 +29,6 @@ const styles = defineStyles("CoreTagsSection", (theme: ThemeType) => ({
     gridGap: "8px",
   },
   showMore: {
-    ...theme.typography.body2,
     color: theme.palette.primary.main,
     fontSize: 14,
     fontWeight: 600,
@@ -61,7 +61,7 @@ const CoreTagsSection = () => {
             <CoreTagCard key={tag._id} tag={tag} />
           ))}
         </div>
-        <div className={classes.showMore}>
+        <div className={classNames("type-body2", classes.showMore)}>
           {!!results?.length && results?.length > INITIAL_LIMIT && (
             <a onClick={() => setShowAll(!showAll)}>Show {showAll ? "less" : `${results.length - INITIAL_LIMIT} more`}</a>
           )}

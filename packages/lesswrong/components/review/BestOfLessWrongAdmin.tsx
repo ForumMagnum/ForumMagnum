@@ -1,5 +1,6 @@
 "use client";
 import React, { useMemo } from 'react';
+import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from '@/lib/generated/gql-codegen';
 import groupBy from 'lodash/groupBy';
@@ -29,7 +30,6 @@ const styles = defineStyles("BestOfLessWrongAdmin", (theme: ThemeType) => ({
   root: {
     paddingLeft: 24,
     paddingRight: 24,
-    ...theme.typography.body2,
   },
   header: {
     marginBottom: 16,
@@ -111,7 +111,7 @@ export const BestOfLessWrongAdmin = ({year}: {year: string}) => {
 
   const loading = reviewWinnersLoading || imagesLoading;
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-body2", classes.root)}>
     <div className={classes.header}>
       <h1 className={classes.title}>Best of LessWrong Admin — {year}</h1>
     </div>

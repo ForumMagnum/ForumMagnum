@@ -70,18 +70,63 @@ function getPaletteTokens(palette: ThemePalette): Record<string, string> {
 }
 
 /**
- * Values for the theme-dependent Tailwind tokens, as CSS variables. These are
- * in the JSS global styles rather than in Tailwind's static stylesheet because
- * they vary by forum type and by user theme, which JSS already handles. It also
+ * CSS variables for everything in `theme.typography` and the Tailwind theme that
+ * depends on the forum type or the user's theme. These are in the JSS global
+ * styles rather than in Tailwind's static stylesheet because they vary by forum
+ * type and by user theme, which JSS already handles. It also
  * keeps `light-dark()` out of the static stylesheet: browserslist makes the
  * bundler rewrite it into variables that are set on <body>, so if it were
  * declared on :root (which is where Tailwind puts theme variables) it would
  * resolve to an invalid color.
  */
-export function getTailwindPaletteVariables(theme: ThemeType): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(getPaletteTokens(theme.palette)).map(([token, value]) => [`--lw-${token}`, value])
-  );
+export function getThemeVariables(theme: ThemeType): Record<string, string> {
+  const paletteVariables = Object.entries(getPaletteTokens(theme.palette))
+    .map(([token, value]) => [`--lw-${token}`, value]);
+  return {
+    ...Object.fromEntries(paletteVariables),
+    "--lw-content-numerals": theme.isAF ? "lining-nums" : "normal",
+    "--lw-comment-bold-weight": theme.isAF ? "bolder" : "600",
+    "--lw-display-weight": theme.isAF ? "500" : "400",
+  };
+}
+
+const typographyUtilityStyles = [
+  "body1", "body2", "smallText", "tinyText", "commentStyle", "postStyle", "contentNumerals", "contentNotice",
+  "display0", "display1", "display2", "display3", "display4", "headline", "title", "subheading", "subtitle",
+  "chapterTitle", "largeChapterTitle", "code", "smallCaps",
+] as const;
+
+const getTypographyUtilityName = (key: string) => `type-${camelToKebab(key.replace(/Style$/, ""))}`;
+
+function styleToCssDeclarations(style: Record<string, string|number>): string {
+  const isUnitless = (property: string) => property === "fontWeight" || property === "lineHeight";
+  return Object.entries(style)
+    .map(([property, value]) => [camelToKebab(property), typeof value === "number" && !isUnitless(property) ? `${value}px` : value])
+    .map(([property, value]) => `${property}: ${value};`)
+    .join(" ");
+}
+
+function assertVariablesAreDefined(css: string, variables: Record<string, string>) {
+  for (const [, name] of css.matchAll(/var\((--[\w-]+)/g)) {
+    if (!(name in variables)) {
+      throw new Error(`theme.typography uses ${name}, which isn't in getThemeVariables`);
+    }
+  }
+}
+
+/**
+ * Shared classes for the text styles in `theme.typography`: `type-body2` for
+ * `body2`, `type-comment` for `commentStyle`, and so on. Anything set in a
+ * component's JSS, or by a utility for a single property (`text-dim`), takes
+ * precedence over them.
+ */
+function getTypographyUtilities(theme: ThemeType): string[] {
+  const themeVariables = getThemeVariables(theme);
+  return typographyUtilityStyles.map(key => {
+    const declarations = styleToCssDeclarations(theme.typography[key]);
+    assertVariablesAreDefined(declarations, themeVariables);
+    return `@utility ${getTypographyUtilityName(key)} { ${declarations} }`;
+  });
 }
 
 // Named after their keys in `theme.typography`. Not `text-small` or
@@ -133,6 +178,7 @@ export function getTailwindThemeCss(theme: ThemeType): string {
     ...tailwindBlockedUtilities.map(utility =>
       `@utility ${getTailwindBlockedUtilityAlias(utility)} { ${blockedUtilityDeclarations[utility]} }`
     ),
+    ...getTypographyUtilities(theme),
     "@custom-variant hover (&:hover);",
     "@custom-variant dark {",
     "  &:where(.theme-dark, .theme-dark *) { @slot; }",

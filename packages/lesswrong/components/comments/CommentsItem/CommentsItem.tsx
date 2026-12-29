@@ -13,7 +13,7 @@ import { eligibleToNominate, getReviewNameInSitu, shouldShowReviewVotePrompt } f
 import startCase from 'lodash/startCase';
 import FlagIcon from '@/lib/vendor/@material-ui/icons/src/Flag';
 import CommentsItemMeta, { type CommentsItemMetaStyles } from './CommentsItemMeta';
-import { metaNoticeStyles } from "./metaNoticeStyles";
+import { metaNoticeClassName } from "./metaNoticeStyles";
 import { getVotingSystemByName } from '../../../lib/voting/getVotingSystem';
 import { useVote } from '../../votes/withVote';
 import { VotingProps } from '../../votes/votingProps';
@@ -37,9 +37,9 @@ import { useNavigate } from '@/lib/routeUtil';
 import dynamic from 'next/dynamic';
 import { llmRunGetPageUrl } from '@/lib/collections/llmRuns/helpers';
 import { getClassName } from '@/lib/jssStyles';
-import type { ContentStylesDefinition } from '@/components/common/ContentStylesValues';
+import type { CommentContentStylesDefinition } from '@/components/common/ContentStylesValues';
 
-const commentBodyContentClass = getClassName<ContentStylesDefinition>("ContentStyles", "commentBody");
+const commentBodyContentClass = getClassName<CommentContentStylesDefinition>("ContentStylesComment", "commentBody");
 const commentBodyRootClass = getClassName<CommentBodyStyles>("CommentBody", "root");
 const animatedCollapseClass = getClassName<AnimatedCollapseStyles>("AnimatedCollapse", "root");
 const commentMetaClass = getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "root");
@@ -61,7 +61,6 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
   body: {
     borderStyle: "none",
     padding: 0,
-    ...theme.typography.commentStyle,
     [`& > .${commentMetaClass} + .${animatedCollapseClass} .${commentBodyRootClass}.${commentBodyContentClass}`]: {
       // The animation wrapper prevents these margins from collapsing. The metadata
       // already supplies 8px, so retain only any excess from the body's .5em margin.
@@ -99,9 +98,6 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
   deleted: {
     backgroundColor: theme.palette.panelBackground.deletedComment,
   },
-  metaNotice: {
-    ...metaNoticeStyles(theme),
-  },
   pinnedIconWrapper: {
     color: theme.palette.grey[400],
     paddingTop: 10,
@@ -111,8 +107,6 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
     "--icon-size": "12px",
   },
   title: {
-    ...theme.typography.display2,
-    ...theme.typography.postStyle,
     flexGrow: 1,
     marginTop: 8,
     marginBottom: 0,
@@ -123,7 +117,6 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
   },
   postTitle: {
     paddingTop: 8,
-    ...theme.typography.commentStyle,
     display: "block",
     color: theme.palette.link.dim2,
   },
@@ -135,8 +128,6 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
     paddingLeft: 6,
   },
   updateVoteMessage: {
-    ...theme.typography.body2,
-    ...theme.typography.smallText,
     color: theme.palette.grey[600]
   },
   postTitleRow: {
@@ -337,8 +328,8 @@ export const CommentsItem = ({
         comment.tagCommentType === "SUBFORUM" && !comment.topLevelCommentId && classes.subforumTop,
       )}>
         <CommentTitleRow comment={comment} treeOptions={treeOptions} isChild={isChild} showPinnedOnProfile={showPinnedOnProfile} />
-        <div className={classNames(classes.body, comment.deleted && classes.deletedBody)}>
-          {showCommentTitle && <div className={classes.title}>
+        <div className={classNames("type-comment", classes.body, comment.deleted && classes.deletedBody)}>
+          {showCommentTitle && <div className={classNames("type-display2 type-post", classes.title)}>
             <CommentDiscussionIcon comment={comment} />
             {comment.title}
           </div>}
@@ -356,12 +347,12 @@ export const CommentsItem = ({
               setShowEdit,
             }}
           />
-          {comment.promoted && comment.promotedByUser && <div className={classes.metaNotice}>
+          {comment.promoted && comment.promotedByUser && <div className={metaNoticeClassName}>
             Pinned by {comment.promotedByUser.displayName}
           </div>}
           {comment.rejected && <p>
             <RejectedReasonDisplay reason={comment.rejectedReason ?? null}/>
-            {comment.userId === currentUserId && <span className={classes.metaNotice}>
+            {comment.userId === currentUserId && <span className={metaNoticeClassName}>
               Hidden from other readers of this thread.
             </span>}
           </p>}
@@ -380,7 +371,7 @@ export const CommentsItem = ({
         </div>
         {(displayReviewVoting || replyFormIsOpen) && <AnimatedCollapse expanded={!collapsed}>
           {displayReviewVoting && <div className={classes.reviewVotingButtons}>
-            <div className={classes.updateVoteMessage}>
+            <div className={classNames("type-body2 type-small-text", classes.updateVoteMessage)}>
               <LWTooltip title={`If this review changed your mind, update your ${getReviewNameInSitu()} vote for the original post `}>
                 Update your {getReviewNameInSitu()} vote for this post.
                 <LWHelpIcon/>
@@ -420,12 +411,12 @@ const CommentTitleRow = ({comment, treeOptions, isChild, showPinnedOnProfile}: {
     </div>}
     {moderatedCommentId === comment._id && <FlagIcon className={classes.flagIcon} />}
     {showPostTitle && !isChild && hasPostField(comment) && comment.postId && comment.post && <PostsTooltip inlineBlock postId={comment.postId}>
-        <Link className={classes.postTitle} to={commentGetPageUrlFromIds({postId: comment.postId, commentId: comment._id, postSlug: comment.post.slug})}>
+        <Link className={classNames("type-comment", classes.postTitle)} to={commentGetPageUrlFromIds({postId: comment.postId, commentId: comment._id, postSlug: comment.post.slug})}>
           {comment.post.draft && "[Draft] "}
           {comment.post.title}
         </Link>
       </PostsTooltip>}
-    {showPostTitle && !isChild && hasTagField(comment) && comment.tag && <Link className={classes.postTitle} to={tagGetCommentLink({tagSlug: comment.tag.slug, tagCommentType: comment.tagCommentType})}>
+    {showPostTitle && !isChild && hasTagField(comment) && comment.tag && <Link className={classNames("type-comment", classes.postTitle)} to={tagGetCommentLink({tagSlug: comment.tag.slug, tagCommentType: comment.tagCommentType})}>
       {startCase(comment.tag.name)}
     </Link>}
   </div>

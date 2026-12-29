@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Card } from "@/components/widgets/Paper";
-import { commentBodyStyles } from '@/themes/stylePiping';
 import { ContentItemBody } from '../contents/ContentItemBody';
 import { ContentReplacedSubstringComponentInfo } from '../contents/contentBodyUtil';
 import type { Placement as PopperPlacementType } from "popper.js"
@@ -12,6 +11,7 @@ import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import { useOnNavigateOrHide } from '../hooks/useOnNavigateOrHide';
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const styles = defineStyles('JargonTooltip', (theme: ThemeType) => ({
   card: {
@@ -19,7 +19,6 @@ const styles = defineStyles('JargonTooltip', (theme: ThemeType) => ({
     paddingBottom: 10,
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
     maxWidth: 350,
-    ...commentBodyStyles(theme),
     color: theme.palette.grey[700],
     marginTop: 0,
     marginBottom: 0,
@@ -139,6 +138,7 @@ export const JargonTooltip = ({term, definitionHTML, approved, deleted, humansAn
   replacedSubstrings?: ContentReplacedSubstringComponentInfo[],
 }) => {
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
 
   const { captureEvent } = useTracking();
   const [open, setOpen] = useState(false);
@@ -164,7 +164,7 @@ export const JargonTooltip = ({term, definitionHTML, approved, deleted, humansAn
     </>;
   }
 
-  const tooltip = <Card className={classNames(classes.card, open && classes.open)}>
+  const tooltip = <Card className={classNames(commentBodyClassName, classes.card, open && classes.open)}>
     {!approved && <div className={classes.warning}>Unapproved by author. Believe at your own peril</div>}
     <ContentItemBody
       dangerouslySetInnerHTML={{ __html: definitionHTML }}

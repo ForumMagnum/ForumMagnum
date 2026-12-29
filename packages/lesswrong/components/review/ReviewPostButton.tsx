@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
 import { useCommentBox } from '../hooks/useCommentBox';
 import { useDialog } from '../common/withDialog';
@@ -10,8 +11,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('ReviewPostButton', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     fontSize: "1rem",
     color: theme.palette.lwTertiary.main,
     marginLeft: 8,
@@ -51,7 +50,7 @@ const ReviewPostButton = ({post, reviewMessage="Review", year}: {
 
   return (
     <AnalyticsContext pageElementContext="reviewPostButton">
-      <span onClick={handleClick} className={classes.root}>
+      <span onClick={handleClick} className={classNames("type-body2 type-comment", classes.root)}>
         {reviewMessage}
       </span>
     </AnalyticsContext>

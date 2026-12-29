@@ -26,12 +26,6 @@ const styles = defineStyles('ReviewProgressReviews', (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
   },
-  text: {
-    ...theme.typography.body2,
-    marginLeft: 10,
-    color: theme.palette.grey[600],
-    fontSize: "1rem"
-  },
   icon: {
     width: 20,
     color: theme.palette.grey[500]

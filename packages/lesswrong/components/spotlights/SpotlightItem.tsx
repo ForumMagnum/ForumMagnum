@@ -43,6 +43,7 @@ import { getClassName } from '@/lib/jssStyles';
 import type { CommentFrameStyles } from '@/components/comments/CommentFrame';
 import type { CommentsItemStyles } from '@/components/comments/CommentsItem/CommentsItem';
 import type { ckEditorPluginStyles } from '@/components/editor/ckEditorStyles';
+import ContentStyles from '../common/ContentStyles';
 const SpotlightForm = dynamic(() => import('./SpotlightForm').then(mod => ({ default: mod.SpotlightForm })), { ssr: false });
 
 const SpotlightDisplayUpdateMutation = gql(`
@@ -170,7 +171,6 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     },
   },
   title: {
-    ...theme.typography.postStyle,
     fontSize: 20,
     fontVariant: "small-caps",
     lineHeight: "1.2em",
@@ -178,8 +178,6 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     alignItems: "center"
   },
   subtitle: {
-    ...theme.typography.postStyle,
-    ...theme.typography.italic,
     minHeight: 25,
     color: theme.palette.grey[700],
     fontSize: 15,
@@ -517,7 +515,7 @@ export const SpotlightItem = ({
         })}>
           <div className={classes.contentContainer}>
             <div className={classNames(classes.content, {[classes.postPadding]: spotlight.documentType === "Post"})}>
-              <div className={classes.title}>
+              <div className={classNames("type-post", classes.title)}>
                 <Link to={url}>
                   {getSpotlightDisplayTitle(spotlight)}
                 </Link>
@@ -527,10 +525,10 @@ export const SpotlightItem = ({
                   </LWTooltip>}
                 </span>
               </div>
-              {displaySubtitle && showSubtitle && <div className={classes.subtitle}>
+              {displaySubtitle && showSubtitle && <div className={classNames("type-post italic", classes.subtitle)}>
                 {subtitleComponent}
               </div>}
-              <div className={classes.description}>
+              <ContentStyles contentType="post" className={classes.description}>
                 {(editDescription && editableSpotlight) ? 
                   <div className={classes.editDescription}>
                     <SpotlightForm
@@ -545,7 +543,7 @@ export const SpotlightItem = ({
                     description={`${spotlight.documentType} ${spotlightDocument?._id}`}
                   />
                 }
-              </div>
+              </ContentStyles>
               {spotlight.showAuthor && spotlightDocument?.user && <Typography variant='body2' className={classes.author}>
                 by <Link className={classes.authorName} to={userGetProfileUrlFromSlug(spotlightDocument?.user.slug)}>{spotlightDocument?.user.displayName}</Link>
               </Typography>}

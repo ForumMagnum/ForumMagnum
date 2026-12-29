@@ -21,7 +21,7 @@ import { canonicalizePath } from '@/lib/generated/routeManifest';
 import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
 import { isIfAnyoneBuildsItFrontPage } from '@/components/seasonal/styles';
 import { usePageVisibility } from '@/components/hooks/usePageVisibility';
-import { headerIconButtonStyles } from '../../layout/headerButtonStyles';
+import { headerButtonStyles } from '../../layout/headerButtonStyles';
 
 const styles = defineStyles("KarmaChangeNotifier", (theme: ThemeType) => ({
   root: {
@@ -29,7 +29,6 @@ const styles = defineStyles("KarmaChangeNotifier", (theme: ThemeType) => ({
     alignItems: 'center',
   },
   placeholder: {},
-  karmaNotifierButton: headerIconButtonStyles(theme),
   karmaNotifierPaper: {},
   karmaNotifierPopper: {
     zIndex: theme.zIndexes.karmaChangeNotifier,
@@ -78,6 +77,7 @@ const KarmaChangeNotifierLoaded = ({className, onOpen, notificationOpen}: {
   notificationOpen?: boolean,
 }) => {
   const classes = useStyles(styles);
+  const headerButtonClasses = useStyles(headerButtonStyles);
   const currentUser = useCurrentUser()!;
   const [karmaChangesChecked] = useMutationNoCache(KarmaChangesCheckedMutation);
   const [cleared,setCleared] = useState(false);
@@ -171,7 +171,7 @@ const KarmaChangeNotifierLoaded = ({className, onOpen, notificationOpen}: {
   return <AnalyticsContext pageSection="karmaChangeNotifer">
     <div className={classNames(classes.root, className)}>
       <div ref={anchorEl}>
-        <IconButton onClick={handleToggle} className={classes.karmaNotifierButton}>
+        <IconButton onClick={handleToggle} className={classNames(headerButtonClasses.button, headerButtonClasses.iconPadding)}>
           {starIsHollow
             ? <ForumIcon icon="KarmaOutline" className={classes.starIcon}/>
             : <Badge badgeContent={
@@ -204,8 +204,9 @@ const KarmaChangeNotifierPlaceholder = ({className}: {
   className?: string
 }) => {
   const classes = useStyles(styles);
+  const headerButtonClasses = useStyles(headerButtonStyles);
   return <div className={classNames(classes.root, classes.placeholder, className)}>
-    <IconButton className={classes.karmaNotifierButton}>
+    <IconButton className={classNames(headerButtonClasses.button, headerButtonClasses.iconPadding)}>
       <ForumIcon icon="KarmaOutline" className={classes.starIcon}/>
     </IconButton>
   </div>

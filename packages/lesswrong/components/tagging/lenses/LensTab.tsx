@@ -159,7 +159,6 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     },
   },
   lensTitle: {
-    ...theme.typography.subtitle,
     fontFamily: theme.palette.fonts.sansSerifStack,
     textTransform: 'none',
     textAlign: 'left',
@@ -167,7 +166,6 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     marginBottom: 0,
   },
   lensSubtitle: {
-    ...theme.typography.subtitle,
     fontFamily: theme.palette.fonts.sansSerifStack,
     textTransform: 'none',
     textAlign: 'left',
@@ -236,8 +234,8 @@ const LensTab = ({ lens, isSelected, getSelectedLensUrlPath, switchLens }: {
 
   const label = <div key={lens._id} className={classNames(classes.lensLabel, !lens.tabSubtitle && classes.lensLabelWithoutSubtitle)}>
     <div className={classes.lensTitleContainer}>
-      <span className={classNames(classes.lensTitle, lens.deleted && classes.deletedLens)}>{lens.tabTitle}</span>
-      {lens.tabSubtitle && <span className={classNames(classes.lensSubtitle, lens.deleted && classes.deletedLens)}>{lens.tabSubtitle}</span>}
+      <span className={classNames("type-subtitle", classes.lensTitle, lens.deleted && classes.deletedLens)}>{lens.tabTitle}</span>
+      {lens.tabSubtitle && <span className={classNames("type-subtitle", classes.lensSubtitle, lens.deleted && classes.deletedLens)}>{lens.tabSubtitle}</span>}
     </div>
     <TagOrLensLikeButton lens={lens} isSelected={isSelected} className={classes.likeButton}/>
   </div>;

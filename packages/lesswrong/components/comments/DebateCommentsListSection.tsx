@@ -18,7 +18,6 @@ const styles = defineStyles("DebateCommentsListSection", (theme: ThemeType) => (
   root: {
     fontWeight: 400,
     margin: "10px auto 5px auto",
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     position: "relative"
   },
   maxWidthRoot: {
@@ -47,16 +46,8 @@ const styles = defineStyles("DebateCommentsListSection", (theme: ThemeType) => (
   },
   newCommentLabel: {
     paddingLeft: 12,
-    ...theme.typography.body2,
     fontWeight: 600,
     marginTop: 12
-  },
-  newCommentSublabel: {
-    paddingLeft: 12,
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[600],
-    fontStyle: 'italic',
-    marginTop: 4,
   },
   debateCommentsList: {}
 }))
@@ -81,7 +72,7 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
     && (currentUser._id === postAuthor?._id || userIsPostCoauthor(currentUser, post));
 
   return (
-    <div className={classNames(classes.root, classes.maxWidthRoot)}>
+    <div className={classNames("type-content-numerals", classes.root, classes.maxWidthRoot)}>
       <div id="comments"/>
 
       {newForm
@@ -89,7 +80,7 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
         && (!post?.draft || userIsDebateParticipant || userIsAdmin(currentUser))
         && (
         <div id={`posts-debate-thread-new-comment`} className={classes.newComment}>
-          <div className={classes.newCommentLabel}>New Comment</div>
+          <div className={classNames("type-body2", classes.newCommentLabel)}>New Comment</div>
           <CommentsNewForm
             post={post}
             interactionType="comment"

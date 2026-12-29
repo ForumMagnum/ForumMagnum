@@ -4,7 +4,7 @@ import { useForm } from '@tanstack/react-form';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import Loading from "../vulcan-core/Loading";
 import FormComponentCheckbox from "../form-components/FormComponentCheckbox";
@@ -41,7 +41,6 @@ const formStyles = defineStyles('RSSFeedsForm', (theme: ThemeType) => ({
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
 }));
 
 const RSSFeedsForm = ({
@@ -52,6 +51,7 @@ const RSSFeedsForm = ({
   onSuccess: (doc: newRSSFeedFragment) => void;
 }) => {
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
 
   const [create] = useMutation(newRSSFeedFragmentMutation);
 
@@ -167,7 +167,7 @@ const RSSFeedsForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
             >
               Submit
             </Button>
@@ -182,9 +182,6 @@ const styles = defineStyles("NewFeedDialog", (theme: ThemeType) => ({
   root: {
     padding: 16
   },
-  feed: {
-    ...theme.typography.body2,
-  }
 }))
 
 //
@@ -209,7 +206,7 @@ const NewFeedDialog = ({user, onClose}: {
     <LWDialog open onClose={onClose} className={classes.root}>
       <div className={classes.root}>
         {loading && <Loading/>}
-        {feeds?.map(feed => <div key={feed._id} className={classes.feed}>
+        {feeds?.map(feed => <div key={feed._id} className="type-body2">
           <MetaInfo>Existing Feed:</MetaInfo>
           <div><a href={feed.url}>{feed.nickname}</a></div>
         </div>)}

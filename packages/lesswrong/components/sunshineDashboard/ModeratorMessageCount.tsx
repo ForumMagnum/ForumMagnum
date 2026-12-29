@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import EmailIcon from '@/lib/vendor/@material-ui/icons/src/Email';
 import LWTooltip from "../common/LWTooltip";
@@ -20,7 +21,6 @@ const ConversationsMinimumInfoMultiQuery = gql(`
 
 const styles = defineStyles('ModeratorMessageCount', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
     color: theme.palette.grey[600],
     cursor: "pointer",
     position: "relative",
@@ -51,7 +51,7 @@ export const ModeratorMessageCount = ({userId}: {
   if (totalCount === 0 || loading) return null
 
   return <LWTooltip title={`Moderator Conversation Count`}>
-    <Link className={classes.root} to={`/inbox?isModInbox=true&userId=${userId}`}>
+    <Link className={classNames("type-body2", classes.root)} to={`/inbox?isModInbox=true&userId=${userId}`}>
       {totalCount} <EmailIcon className={classes.icon}/>
     </Link>
   </LWTooltip>

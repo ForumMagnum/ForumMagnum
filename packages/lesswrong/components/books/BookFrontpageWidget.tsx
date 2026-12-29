@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useDialog } from '../common/withDialog';
 import { useCurrentUser } from '../common/withUser';
@@ -69,7 +70,6 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
     }
   },
   learnMore: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     alignItems: 'center',
     height: 36,
@@ -95,7 +95,6 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
     },
   },
   closeButton: {
-    ...theme.typography.commentStyle,
     position: 'absolute',
     right: '182px',
     top: '-20px',
@@ -110,7 +109,6 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
     }
   },
   mobileCloseButton: {
-    ...theme.typography.commentStyle,
     fontSize: '1.1rem',
     color: theme.palette.icon.slightlyDim4,
     marginLeft: 'auto',
@@ -125,13 +123,6 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
     [breakpoints.down('xs')]: {
       display: "none",
     },
-  },
-  disclaimerRow: {
-    ...theme.typography.commentStyle,
-    fontSize: '0.65em',
-    color: theme.palette.text.dim40,
-    marginTop: 4,
-    lineHeight: '1.3'
   },
 }))
 
@@ -171,8 +162,8 @@ const BookFrontpageWidget = () => {
             <Link to="/posts/QB6BkkpwiecfF6Ekq/thanksgiving-prayer">Dear Global Economy</Link>, we thank thee for thy economies of scale, thy professional specialization, and thy international networks of trade under Ricardo's Law of Comparative Advantage, without which we would all starve to death while trying to assemble the ingredients for such a [book] as this.  Amen. 
           </>}
           buttons={<>
-            <div className={classes.mobileCloseButton} onClick={hideClickHandler}>Hide</div>
-            <Link className={classes.learnMore} to="/books">
+            <div className={classNames("type-comment", classes.mobileCloseButton)} onClick={hideClickHandler}>Hide</div>
+            <Link className={classNames("type-comment", classes.learnMore)} to="/books">
               Learn More
             </Link>
             <BookCheckout ignoreMessages text={"Buy Another"} link="https://www.amazon.com/Map-that-Reflects-Territory-LessWrong/dp/1736128507"/>
@@ -185,8 +176,8 @@ const BookFrontpageWidget = () => {
           subtitle={"The best LessWrong essays from 2018, in a set of physical books"}
           description={"A beautifully designed collection of books, each small enough to fit in your pocket. The book set contains over forty chapters by more than twenty authors including Eliezer Yudkowsky and Scott Alexander. This is a collection of opinionated essays exploring argument, aesthetics, game theory, artificial intelligence, introspection, markets, and more, as part of LessWrong's mission to understand the laws that govern reasoning and decision-making, and build a map that reflects the territory."}
           buttons={<>
-            <div className={classes.mobileCloseButton} onClick={hideClickHandler}>Hide</div>
-            <Link className={classes.learnMore} to="/books">
+            <div className={classNames("type-comment", classes.mobileCloseButton)} onClick={hideClickHandler}>Hide</div>
+            <Link className={classNames("type-comment", classes.learnMore)} to="/books">
               Learn More
             </Link>
             <BookCheckout link="https://www.amazon.com/Map-that-Reflects-Territory-LessWrong/dp/1736128507"/>
@@ -207,7 +198,7 @@ const BookMarketingText = ({title, subtitle, description, buttons, hideClickHand
 }) => {
   const classes = useStyles(styles);
   return <ContentStyles contentType="post" className={classes.bookExplanation}>
-    <div className={classes.closeButton} onClick={hideClickHandler}>X</div>
+    <div className={classNames("type-comment", classes.closeButton)} onClick={hideClickHandler}>X</div>
     <h1 className={classes.mainHeading}>
       {title}
     </h1>

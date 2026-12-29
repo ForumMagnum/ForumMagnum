@@ -9,7 +9,6 @@ import type { InboxAction, InboxState } from './inboxReducer';
 import ModerationSidebar from './ModerationSidebar';
 import ModerationUndoHistory from './ModerationUndoHistory';
 import ModerationUserInfoColumn from './ModerationUserInfoColumn';
-import { prettyScrollbars } from '@/themes/styleUtils';
 import type { SelectedSidebarTab } from './sidebarTabs';
 import { getModerationContentItems, getNextUnapprovedContentIndex, isMapPin, type ContentItem } from './helpers';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
@@ -21,6 +20,7 @@ import ModerationPanelDivider, { getPanelWidthStyle, MIN_PANEL_WIDTH, usePersist
 import { getBrowserLocalStorage, safeStorageGetItem, safeStorageSetItem } from '@/components/editor/localStorageHandlers';
 import ForumIcon from '@/components/common/ForumIcon';
 import { getAppealStatusByContentId, type TeamInboxThread } from './teamInboxThreads';
+import { scrollbarStyles } from '@/components/common/scrollbarStyles';
 
 const USER_PANEL_KEY = 'supermod.panelOpen.userColumn';
 const contentColumns = [
@@ -91,7 +91,6 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
     color: theme.palette.grey[900],
   },
   userPanelToggle: {
-    ...theme.typography.commentStyle,
     display: 'inline-flex',
     alignItems: 'center',
     gap: 4,
@@ -135,7 +134,6 @@ const styles = defineStyles('ModerationUserDetailView', (theme: ThemeType) => ({
   contentListColumn: {
     minWidth: 0,
     borderRight: theme.palette.border.normal,
-    ...prettyScrollbars(theme),
     [breakpoints.down('sm')]: {
       borderRight: 'none',
       borderBottom: theme.palette.border.normal,
@@ -227,6 +225,7 @@ const ModerationUserDetailView = ({
   currentUser: UsersCurrent;
 }) => {
   const classes = useStyles(styles);
+  const scrollbarClasses = useStyles(scrollbarStyles);
   const [mobileSidebarUserId, setMobileSidebarUserId] = useState<string | null>(null);
   const mobileSidebarOpen = mobileSidebarUserId === user._id;
   const likelyReviewTrigger = getDisplayedReasonForGroupAssignment(user);
@@ -291,7 +290,7 @@ const ModerationUserDetailView = ({
       <div className={classNames(classes.userHeader, { [classes.userHeaderPanelClosed]: !userPanelOpen })}>
         {!userPanelOpen && <button
           type="button"
-          className={classes.userPanelToggle}
+          className={classNames("type-comment", classes.userPanelToggle)}
           onClick={toggleUserPanel}
           aria-expanded={false}
           title="Show the user's notes, stats and bio"
@@ -309,7 +308,7 @@ const ModerationUserDetailView = ({
           <div className={classes.userColumnHeader}>
             <button
               type="button"
-              className={classes.userPanelToggle}
+              className={classNames("type-comment", classes.userPanelToggle)}
               onClick={toggleUserPanel}
               aria-expanded={true}
             >
@@ -332,7 +331,7 @@ const ModerationUserDetailView = ({
           </div>
         </div>
         {userPanelOpen && <ModerationPanelDivider panelWidth={userColumnWidth} resizes="previous" />}
-        <div className={classes.contentListColumn}>
+        <div className={classNames(scrollbarClasses.pretty, classes.contentListColumn)}>
           <ModerationContentList
             items={allContent}
             title="Content"
@@ -343,7 +342,7 @@ const ModerationUserDetailView = ({
           />
         </div>
         <ModerationPanelDivider panelWidth={contentListColumnWidth} resizes="previous" />
-        <div className={classes.contentListColumn}>
+        <div className={classNames(scrollbarClasses.pretty, classes.contentListColumn)}>
           <ModerationContentDetail item={focusedItem} />
         </div>
         <ModerationPanelDivider panelWidth={sidebarColumnWidth} resizes="next" />

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import classNames from 'classnames';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { truncateAiDigestText } from '@/lib/aiDigest/aiDigestDisplay';
@@ -10,7 +11,6 @@ const AI_NOTE_PREVIEW_MAX_CHARS = 600;
 const styles = defineStyles('AiDigestReadyNotificationHover', (theme: ThemeType) => ({
   root: {
     padding: 16,
-    ...theme.typography.body2,
     maxWidth: 480,
   },
   subject: {
@@ -52,7 +52,7 @@ const AiDigestReadyNotificationHover = ({notification}: {
   const classes = useStyles(styles);
   const subject: unknown = notification.extraData?.subject;
   const paragraphs = previewParagraphs(aiNoteParagraphs(notification.extraData), AI_NOTE_PREVIEW_MAX_CHARS);
-  return <div className={classes.root}>
+  return <div className={classNames("type-body2", classes.root)}>
     <div className={classes.subject}>
       {typeof subject === "string" && subject ? subject : "Your tailored recommendations are ready"}
     </div>

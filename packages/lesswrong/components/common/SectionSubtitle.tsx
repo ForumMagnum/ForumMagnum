@@ -6,8 +6,6 @@ import { useStyles } from '../hooks/useStyles';
 
 const styles = defineStyles("SectionSubtitle", (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     fontSize: "1rem",
     color: theme.palette.lwTertiary.main,
     display: "inline-block",
@@ -21,7 +19,7 @@ const SectionSubtitle = ({children, className}: {
   className?: string,
 }) => {
   const classes = useStyles(styles);
-  return <Typography component='span' variant='subheading' className={classNames(classes.root, className)}>
+  return <Typography component='span' variant='subheading' className={classNames("type-body2 type-comment", classes.root, className)}>
     {children}
   </Typography>
 }

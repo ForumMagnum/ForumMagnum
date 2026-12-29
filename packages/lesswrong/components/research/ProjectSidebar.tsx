@@ -32,15 +32,9 @@ import { ResearchItemIcon } from './researchIconSet';
 import { ProjectSidebarQuery } from './projectSidebarQuery';
 import { ResearchEnvironmentsByProjectQuery } from './researchEnvironmentsQuery';
 import {
-  researchInputBackground,
-  researchCompactRow,
-  researchCompactRowActive,
-  researchEyebrow,
-  researchScrollbars,
-  researchWarmAlpha,
-  researchRadius,
-  researchTransition,
+  researchInputBackground, researchCompactRow, researchCompactRowActive, researchWarmAlpha, researchRadius, researchTransition,
 } from './researchStyleUtils';
+import { researchSharedStyles } from '@/components/research/researchSharedStyles';
 
 interface ProjectSidebarProps {
   projectId: string;
@@ -223,7 +217,6 @@ const styles = defineStyles('ProjectSidebar', (theme: ThemeType) => ({
     flex: 1,
     overflowY: 'auto',
     padding: '0 6px 24px',
-    ...researchScrollbars(theme),
   },
   section: {
     paddingTop: 14,
@@ -233,7 +226,6 @@ const styles = defineStyles('ProjectSidebar', (theme: ThemeType) => ({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '0 8px 3px',
-    ...researchEyebrow(theme),
   },
   iconButton: {
     border: 'none',
@@ -438,7 +430,6 @@ const styles = defineStyles('ProjectSidebar', (theme: ThemeType) => ({
     background: 'transparent',
     cursor: 'pointer',
     padding: '8px 10px',
-    ...researchEyebrow(theme),
     '&:hover': {
       color: theme.palette.text.primary,
     },
@@ -459,14 +450,12 @@ const styles = defineStyles('ProjectSidebar', (theme: ThemeType) => ({
     maxHeight: 260,
     overflowY: 'auto',
     padding: '0 6px 8px',
-    ...researchScrollbars(theme),
   },
   archivedGroup: {
     paddingTop: 6,
   },
   archivedGroupLabel: {
     padding: '0 8px 2px',
-    ...researchEyebrow(theme),
   },
 }));
 
@@ -480,6 +469,7 @@ const ProjectSidebar = ({
   onCollapse,
 }: ProjectSidebarProps) => {
   const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
   const navigate = useNavigate();
   const { flash } = useMessages();
   const [creatingDoc, setCreatingDoc] = useState(false);
@@ -695,9 +685,9 @@ const ProjectSidebar = ({
           <ForumIcon icon="ChevronDoubleLeft" className={classes.icon} />
         </button>
       </div>
-      <div className={classes.body}>
+      <div className={classNames(researchClasses.scrollbars, classes.body)}>
         <div className={classes.section}>
-          <div className={classes.sectionHeader}>
+          <div className={classNames(researchClasses.eyebrow, classes.sectionHeader)}>
             <span>Documents</span>
             <button
               className={classes.iconButton}
@@ -735,7 +725,7 @@ const ProjectSidebar = ({
           </DndContext>
         </div>
         <div className={classes.section}>
-          <div className={classes.sectionHeader}>
+          <div className={classNames(researchClasses.eyebrow, classes.sectionHeader)}>
             <span>Conversations</span>
             <button
               className={classes.iconButton}
@@ -808,7 +798,7 @@ const ProjectSidebar = ({
         </div>
         {snapshots.length > 0 ? (
           <div className={classes.section}>
-            <div className={classes.sectionHeader}>
+            <div className={classNames(researchClasses.eyebrow, classes.sectionHeader)}>
               <span>Snapshots</span>
             </div>
             <ul className={classes.list}>
@@ -838,7 +828,7 @@ const ProjectSidebar = ({
         <div className={classNames(classes.archivedSection, archivedOpen && classes.archivedSectionOpen)}>
           <button
             type="button"
-            className={classes.archivedToggle}
+            className={classNames(researchClasses.eyebrow, classes.archivedToggle)}
             onClick={() => setArchivedOpen((v) => !v)}
             aria-expanded={archivedOpen}
           >
@@ -850,10 +840,10 @@ const ProjectSidebar = ({
             <span className={classes.archivedCount}>{archivedCount}</span>
           </button>
           {archivedOpen ? (
-            <div className={classes.archivedBody}>
+            <div className={classNames(researchClasses.scrollbars, classes.archivedBody)}>
               {archivedDocuments.length > 0 ? (
                 <div className={classes.archivedGroup}>
-                  <div className={classes.archivedGroupLabel}>Documents</div>
+                  <div className={classNames(researchClasses.eyebrow, classes.archivedGroupLabel)}>Documents</div>
                   <ul className={classes.list}>
                     {archivedDocuments.map((doc) => (
                       <ArchivedRow
@@ -871,7 +861,7 @@ const ProjectSidebar = ({
               ) : null}
               {archivedConversations.length > 0 ? (
                 <div className={classes.archivedGroup}>
-                  <div className={classes.archivedGroupLabel}>Conversations</div>
+                  <div className={classNames(researchClasses.eyebrow, classes.archivedGroupLabel)}>Conversations</div>
                   <ul className={classes.list}>
                     {archivedConversations.map((conv) => (
                       <ArchivedRow
@@ -889,7 +879,7 @@ const ProjectSidebar = ({
               ) : null}
               {archivedSnapshots.length > 0 ? (
                 <div className={classes.archivedGroup}>
-                  <div className={classes.archivedGroupLabel}>Snapshots</div>
+                  <div className={classNames(researchClasses.eyebrow, classes.archivedGroupLabel)}>Snapshots</div>
                   <ul className={classes.list}>
                     {archivedSnapshots.map((snapshot) => (
                       <ArchivedRow

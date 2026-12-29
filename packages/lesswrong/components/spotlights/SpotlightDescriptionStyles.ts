@@ -1,8 +1,9 @@
-import { postBodyStyles } from '../../themes/stylePiping';
-
+// Differences from the content styles that the description is otherwise shown with
 export const descriptionStyles = (theme: ThemeType) => ({
-  ...postBodyStyles(theme),
-  ...theme.typography.body2,
+  fontWeight: theme.typography.body2.fontWeight,
+  fontSize: theme.typography.body2.fontSize,
+  fontFamily: theme.typography.body2.fontFamily,
+  color: theme.typography.body2.color,
   lineHeight: '1.65rem',
   '& p': {
     marginTop: '.5em',

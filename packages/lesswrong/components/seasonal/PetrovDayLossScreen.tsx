@@ -1,5 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { petrovPostIdSetting } from '@/lib/instanceSettings';
 import { Typography } from "../common/Typography";
@@ -23,7 +24,6 @@ const styles = defineStyles('PetrovDayLossScreen', (theme: ThemeType) => ({
     justifyContent: "center",
     alignItems: "center",
     background: "black url('../mushroomCloud.jpg') no-repeat fixed center",
-    ...theme.typography.commentStyle
   },
   link: {
     textShadow: "0 0 15 rgba(0,0,0,.2)",
@@ -40,7 +40,7 @@ const PetrovDayLossScreen = () => {
   const classes = useStyles(styles);
 
   return (
-    <div className={classes.root}>
+    <div className={classNames("type-comment", classes.root)}>
       <Typography variant="display3" className={classes.title}>
         <Link to={"/posts/QtyKq4BDyuJ3tysoK/9-26-is-petrov-day"}>Petrov Day</Link>
       </Typography>

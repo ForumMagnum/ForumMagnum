@@ -226,7 +226,6 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
     cursor: "wait !important",
   },
   callToAction: {
-    ...theme.typography.headerStyle,
     fontWeight: 700,
     textAlign: 'center',
     fontSize: 30,
@@ -498,7 +497,7 @@ const ReviewVotingCanvas = () => {
       <div className={classes.imageContainer}>
         <CloudinaryImage2 className={classes.backgroundImage} publicId="uncleOli_inoyl6" darkPublicId="wizardman_otvnpj"/>
       </div>
-      <h3 className={classes.callToAction}>LESSWRONG needs YOU to VOTE</h3>
+      <h3 className={classNames("font-header", classes.callToAction)}>LESSWRONG needs YOU to VOTE</h3>
 
       <AnalyticsContext pageSectionContext="header" siteEvent={reviewElectionName}>
         <div

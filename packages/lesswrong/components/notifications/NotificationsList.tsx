@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import NotificationsItem, { CommentNotificationFilterSuggestionItem } from "./NotificationsItem";
 import Loading from "../vulcan-core/Loading";
@@ -18,7 +19,6 @@ const styles = defineStyles('NotificationsList', (theme: ThemeType) => ({
   },
 
   empty: {
-    ...theme.typography.body2,
     padding: 10
   },
 
@@ -107,7 +107,7 @@ const NotificationsList = ({terms, closeMenu}: {
       : (terms.type === 'newComment') ? (<b>new comment</b>)
       : (terms.type === 'newMessage') ? (<b>new message</b>)
       : "of these";
-    return <div className={classes.empty}> You don't have any {modifier} notifications yet</div>
+    return <div className={classNames("type-body2", classes.empty)}> You don't have any {modifier} notifications yet</div>
   }
 }
 

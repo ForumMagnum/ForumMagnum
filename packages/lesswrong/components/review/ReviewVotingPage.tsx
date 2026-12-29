@@ -13,7 +13,6 @@ import ReviewVoteTableRow, { voteTooltipType } from './ReviewVoteTableRow';
 import filter from 'lodash/filter';
 import { fieldIn } from '../../lib/utils/typeGuardUtils';
 import { getVotePower } from '../../lib/voting/vote';
-import {tagStyle} from '@/components/tagging/FooterTag.tsx'
 import { SECTION_WIDTH } from '../common/SingleColumnSection';
 import { Link } from '@/lib/reactRouterWrapper';
 import ReviewVotingPageMenu, { sortingInfo } from './ReviewVotingPageMenu';
@@ -25,6 +24,7 @@ import LWTooltip from "../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { tagChipStyles } from '@/components/tagging/tagChipStyles';
 
 const PostsReviewVotingListMultiQuery = gql(`
   query multiPostReviewVotingPageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -61,7 +61,6 @@ const styles = defineStyles('ReviewVotingPage', (theme: ThemeType) => ({
     }
   },
   statusFilter: {
-    ...tagStyle(theme),
     paddingRight: 10,
     paddingLeft: 8,
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
@@ -85,7 +84,6 @@ const styles = defineStyles('ReviewVotingPage', (theme: ThemeType) => ({
     paddingLeft: 16,
     paddingRight: 16,
     paddingBottom: 8,
-    ...theme.typography.body2,
     '& a': {
       color: theme.palette.primary.main,
     }
@@ -116,6 +114,7 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
   setExpandedPost: (post: PostsReviewVotingList|null) => void
 }) => {
   const classes = useStyles(styles);
+  const tagChipClasses = useStyles(tagChipStyles);
   const currentUser = useCurrentUser()
   const { captureEvent } = useTracking({eventType: "reviewVotingEvent"})
   const { query } = useLocation()
@@ -384,7 +383,7 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
     <AnalyticsContext pageContext="ReviewVotingPage">
     <div className={classes.root}>
       <div className={classes.votingPageContainer}>
-      <div className={classes.votingPageHeader}>
+      <div className={classNames("type-body2", classes.votingPageHeader)}>
         {/* <p>This page shows all posts that passed the nomination round. <br/>Use it to help prioritize your reviewing and update your votes.</p> */}
         <p>Currently sorted by: <b>{sortingInfo[sortPosts].title}</b><em>.<br/>{sortingInfo[sortPosts].description}</em></p> 
         {reviewPhase !== 'NOMINATIONS' && <p>If this page is intimidating, just go to the <Link to={`/quickReview/${reviewYear}`}>Quick Review</Link> page.</p>}
@@ -397,7 +396,7 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
             defaultMax={5}
             afterChildren={<>
               <LWTooltip title="Only show the post you've read">
-                <div className={classNames(classes.statusFilter, {[classes.filterSelected]: statusFilter === 'read'})}
+                <div className={classNames(tagChipClasses.tag, classes.statusFilter, {[classes.filterSelected]: statusFilter === 'read'})}
                     onClick={() => handleStatusFilter('read')}>
                 Read
               </div>
@@ -441,7 +440,7 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
               defaultMax={5}
               afterChildren={<>
                 <LWTooltip title="Only show the post you've read">
-                  <div className={classNames(classes.statusFilter, {[classes.filterSelected]: statusFilter === 'read'})}
+                  <div className={classNames(tagChipClasses.tag, classes.statusFilter, {[classes.filterSelected]: statusFilter === 'read'})}
                       onClick={() => handleStatusFilter('read')}>
                   Read
                 </div>

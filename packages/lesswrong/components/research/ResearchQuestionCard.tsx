@@ -12,7 +12,6 @@ import {
   researchInputBackground,
   researchMono,
   researchRadius,
-  researchSquircle,
   researchTransition,
   researchWarmAlpha,
 } from './researchStyleUtils';
@@ -36,7 +35,7 @@ const styles = defineStyles('ResearchQuestionCard', (theme: ThemeType) => ({
     background: researchChatSurface(theme),
     border: `1px solid ${researchWarmAlpha(0.14)}`,
     borderRadius: researchRadius.lg,
-    ...researchSquircle,
+    cornerShape: 'squircle',
     fontFamily: researchChatSans,
   },
   headerRow: {
@@ -82,7 +81,7 @@ const styles = defineStyles('ResearchQuestionCard', (theme: ThemeType) => ({
     padding: '7px 10px',
     border: `1px solid ${researchWarmAlpha(0.14)}`,
     borderRadius: researchRadius.sm,
-    ...researchSquircle,
+    cornerShape: 'squircle',
     background: researchInputBackground(theme),
     color: theme.palette.text.primary,
     cursor: 'pointer',
@@ -151,7 +150,7 @@ const styles = defineStyles('ResearchQuestionCard', (theme: ThemeType) => ({
   submit: {
     border: 'none',
     borderRadius: researchRadius.sm,
-    ...researchSquircle,
+    cornerShape: 'squircle',
     background: theme.palette.primary.main,
     color: theme.palette.text.alwaysWhite ?? '#fff',
     fontFamily: researchChatSans,

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { cloudinaryCloudName } from '@/lib/instanceSettings';
 import { Link } from '../../lib/reactRouterWrapper';
 import UsersName from "../users/UsersName";
@@ -48,11 +49,8 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
     marginBottom: 12
   },
   title: {
-    ...theme.typography.display0,
-    ...theme.typography.postStyle,
     marginTop: 0,
     marginBottom: 2,
-    ...theme.typography.smallCaps,
     color: theme.palette.grey[900],
     display: "block",
     textShadow: `0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}`,
@@ -62,13 +60,11 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
     }
   },
   description: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
+    fontSize: theme.typography.body2.fontSize,
+    lineHeight: theme.typography.body2.lineHeight,
     marginBottom: 12
   },
   author: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     color: theme.palette.text.dim,
     fontStyle: "italic"
   },
@@ -109,10 +105,6 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
     marginRight: 4,
     color: theme.palette.grey[500]
   },
-  postTitle: {
-    ...theme.typography.commentStyle,
-    display: "block"
-  },
   columns: {
     display: "flex",
     [breakpoints.down('xs')]: {
@@ -141,7 +133,6 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
     }
   },
   wordcount: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[500],
     fontSize: "1rem"
   },
@@ -187,12 +178,12 @@ export const LargeSequencesItem = ({sequence, showAuthor=false, showChapters=fal
           <div className={classes.titleAndAuthor}>
             <Link
               to={`/s/${sequence._id}`}
-              className={classes.title}
+              className={classNames("type-display0 type-post type-small-caps", classes.title)}
             >
               {sequence.title}
             </Link>
           { showAuthor && sequence.user &&
-            <div className={classes.author}>
+            <div className={classNames("type-body2 type-post", classes.author)}>
               by <UsersName user={sequence.user} />
             </div>}
           </div>
@@ -211,7 +202,7 @@ export const LargeSequencesItem = ({sequence, showAuthor=false, showChapters=fal
             />
           </ContentStyles>}
           {statsLoading ? <Loading/> : <LWTooltip title={<div> ({totalWordCount.toLocaleString("en-US")} words)</div>}>
-            <div className={classes.wordcount}>{totalReadTime} min read</div>
+            <div className={classNames("type-content-numerals", classes.wordcount)}>{totalReadTime} min read</div>
           </LWTooltip>}
         </div>
       </div>

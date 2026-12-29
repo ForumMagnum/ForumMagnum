@@ -13,7 +13,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('RevisionSelect', (theme: ThemeType) => ({
   revisionRow: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[600],
     marginBottom: 6
   },
@@ -79,7 +78,7 @@ const RevisionSelect = ({revisions, getRevisionUrl, onPairSelected, loadMoreProp
         const afterDisabled = i>=beforeRevisionIndex;
         
         return (
-          <tr key={rev.version} className={classes.revisionRow}>
+          <tr key={rev.version} className={classNames("type-content-numerals", classes.revisionRow)}>
             <td>
               <LWTooltip title={<div>Select as the <em>first</em> revision to compare</div>}>
                 <Radio

@@ -10,8 +10,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('TagRelevanceButton', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
-    ...theme.typography.smallText,
     marginRight: 16,
     color: theme.palette.grey[600]
   },
@@ -55,7 +53,7 @@ const TagRelevanceButton = ({document, voteType, vote, label, cancelVote}: {
 
   const voted = (document.currentUserVote === voteType)
 
-  return <a className={classNames(classes.root, {[classes.voted]: cancelVote ? !voted : voted})} onClick={handleClick}>
+  return <a className={classNames("type-body2 type-small-text", classes.root, {[classes.voted]: cancelVote ? !voted : voted})} onClick={handleClick}>
     {label}
   </a>
 }

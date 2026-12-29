@@ -21,7 +21,6 @@ const styles = defineStyles('SettingsButton', (theme: ThemeType) => ({
     marginLeft: 4,
   },
   label: {
-    ...theme.typography.body2,
     fontSize: 14,
     color: theme.palette.grey[600]
   },
@@ -57,7 +56,7 @@ const SettingsButton = ({className, onClick, showIcon=true, label="", useArrow, 
   if (label) {
     return <span className={classNames(classes.iconWithLabelGroup, className)} onClick={onClick}>
       {showIcon && <ForumIcon icon={iconType} className={classNames(classes.icon, classes.iconWithLabel, {[classes.rotate180]: useArrow==='up'})}/>}
-      <span className={classNames(classes.label, {[classes.textShadow]: textShadow}, labelClassName)}>{ label }</span>
+      <span className={classNames("type-body2", classes.label, {[classes.textShadow]: textShadow}, labelClassName)}>{ label }</span>
     </span>
   }
   return <ForumIcon icon={iconType} className={classNames(classes.icon, className, {[classes.rotate180]: useArrow==='up'})} onClick={onClick}/>

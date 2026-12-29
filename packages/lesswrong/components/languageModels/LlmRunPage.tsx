@@ -61,7 +61,6 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     margin: 0,
     paddingLeft: 14,
     borderLeft: theme.typography.blockquote.borderLeft,
-    ...theme.typography.headerStyle,
     fontSize: 22,
     lineHeight: 1.35,
     fontWeight: 600,
@@ -199,7 +198,6 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     },
   },
   readMore: {
-    ...theme.typography.commentStyle,
     marginTop: 4,
     padding: 0,
     border: "none",
@@ -293,7 +291,7 @@ export default function LlmRunPage({ runId }: { runId: string }) {
 
   return <SingleColumnSection>
     <div className={classes.header}>
-      <h1 className={classes.title}>{title}</h1>
+      <h1 className={classNames("font-header", classes.title)}>{title}</h1>
       <div className={classes.meta}>
         {triggerComment?.user && post && <span>
           <span className={classes.person}>{triggerComment.user.displayName}</span> asked <span className={classes.person}>{modelFullName}</span> on <Link to={postGetPageUrl(post)}>{post.title}</Link> ·
@@ -330,7 +328,7 @@ export default function LlmRunPage({ runId }: { runId: string }) {
             </div>)}
           </div>}
         </div>
-        {!promptExpanded && <button className={classes.readMore} onClick={() => setPromptExpanded(true)}>
+        {!promptExpanded && <button className={classNames("type-comment", classes.readMore)} onClick={() => setPromptExpanded(true)}>
           (read more)
         </button>}
       </div>

@@ -33,7 +33,6 @@ const PODCAST_ICON_PADDING = 3;
 
 const styles = defineStyles("TagPageButtonRow", (theme: ThemeType) => ({
   buttonsRow: {
-    ...theme.typography.body2,
     color: theme.palette.grey[700],
     display: "flex",
     flexWrap: "wrap",
@@ -99,7 +98,6 @@ const styles = defineStyles("TagPageButtonRow", (theme: ThemeType) => ({
     },
     marginLeft: 'auto',
     color: theme.palette.grey[700],
-    ...theme.typography.italic,
   },
   newLensIcon: {},
   togglePodcastContainer: {
@@ -242,7 +240,7 @@ const TagPageButtonRow = ({tag, selectedLens, editing, setEditing, hideLabels = 
   );
 
   return <AnalyticsContext pageSectionContext="tagPageButtonRow">
-    <div className={classNames(classes.buttonsRow, className)}>
+    <div className={classNames("type-body2", classes.buttonsRow, className)}>
       {audioToggle}
       {!editing && <LWTooltip
         className={classes.buttonTooltip}
@@ -284,7 +282,7 @@ const TagPageButtonRow = ({tag, selectedLens, editing, setEditing, hideLabels = 
         <TagOrLensLikeButton lens={selectedLens} isSelected={true} stylingVariant="buttonRow" />
       </div>}
       {!userHasNewTagSubscriptions(currentUser) && !hideLabels && <LWTooltip
-        className={classes.helpImprove}
+        className={classNames("italic", classes.helpImprove)}
         title={editTooltip}
       >
         <a onClick={handleEditClick}>

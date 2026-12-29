@@ -1,4 +1,5 @@
 import React from "react"
+import classNames from 'classnames';
 import FormatDate from "../common/FormatDate";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import MetaInfo from "../common/MetaInfo";
@@ -14,7 +15,6 @@ const styles = defineStyles("UserMentionHit", (theme: ThemeType) => ({
     transform: "translateY(4px)",
   },
   userHitLabel: {
-    ...theme.typography.body2,
     display: "inline",
     color: theme.palette.grey[600],
     marginRight: 8,
@@ -35,10 +35,10 @@ const UserMentionHit = ({hit}: {
   const icon = "👤";
   return <span className={classes.root}>
     {icon} <span>{hit.displayName}</span>
-    <MetaInfo className={classes.userHitLabel}>
+    <MetaInfo className={classNames("type-body2", classes.userHitLabel)}>
       <FormatDate date={hit.createdAt} tooltip={false}/>
     </MetaInfo>
-    <MetaInfo className={classes.userHitLabel}>
+    <MetaInfo className={classNames("type-body2", classes.userHitLabel)}>
       {hit.karma || 0} karma
     </MetaInfo>
   </span>

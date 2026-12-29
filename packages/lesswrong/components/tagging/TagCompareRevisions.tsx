@@ -1,5 +1,6 @@
 "use client";
 import React from 'react';
+import classNames from 'classnames';
 import { useTagBySlug } from './useTag';
 import { useLocation } from '../../lib/routeUtil';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
@@ -25,11 +26,8 @@ const RevisionHistoryEntryMultiQuery = gql(`
 
 const styles = defineStyles('TagCompareRevisions', (theme) => ({
   title: {
-    ...theme.typography["display3"],
-    ...theme.typography["commentStyle"],
     marginTop: 0,
     fontWeight: 600,
-    ...theme.typography.smallCaps,
   },
   description: {},
 }));
@@ -65,7 +63,7 @@ const TagCompareRevisions = ({slug}: {slug: string}) => {
   
   return <SingleColumnSection>
     <Link to={tagGetUrl(tag)}>
-      <div className={classes.title}>
+      <div className={classNames("type-display3 type-comment type-small-caps", classes.title)}>
         {tag.name}
       </div>
     </Link>

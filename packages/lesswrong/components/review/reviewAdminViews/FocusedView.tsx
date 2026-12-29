@@ -40,7 +40,6 @@ const styles = defineStyles("FocusedView", (theme: ThemeType) => ({
     marginBottom: 4,
   },
   filterSelect: {
-    ...theme.typography.body2,
     fontSize: 12,
     padding: '2px 4px',
     border: theme.palette.border.faint,
@@ -64,7 +63,6 @@ const styles = defineStyles("FocusedView", (theme: ThemeType) => ({
     fontWeight: 600,
   },
   sidebarTitle: {
-    ...theme.typography.body2,
     fontSize: 12,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -78,7 +76,6 @@ const styles = defineStyles("FocusedView", (theme: ThemeType) => ({
     objectFit: 'cover',
   },
   sidebarCount: {
-    ...theme.typography.body2,
     fontSize: 10,
     color: theme.palette.grey[500],
     minWidth: 16,
@@ -103,7 +100,6 @@ const styles = defineStyles("FocusedView", (theme: ThemeType) => ({
     gap: 8,
   },
   postTitle: {
-    ...theme.typography.body2,
     fontSize: 18,
     fontWeight: 600,
     margin: 0,
@@ -113,7 +109,6 @@ const styles = defineStyles("FocusedView", (theme: ThemeType) => ({
     gap: 4,
   },
   navButton: {
-    ...theme.typography.body2,
     fontSize: 12,
     padding: '4px 12px',
     border: theme.palette.border.faint,
@@ -129,7 +124,6 @@ const styles = defineStyles("FocusedView", (theme: ThemeType) => ({
     },
   },
   statusBadge: {
-    ...theme.typography.body2,
     fontSize: 11,
     padding: '2px 8px',
     borderRadius: 10,
@@ -137,7 +131,6 @@ const styles = defineStyles("FocusedView", (theme: ThemeType) => ({
     fontWeight: 500,
   },
   modeToggle: {
-    ...theme.typography.body2,
     fontSize: 11,
     padding: '3px 10px',
     border: theme.palette.border.faint,
@@ -153,7 +146,6 @@ const styles = defineStyles("FocusedView", (theme: ThemeType) => ({
     fontWeight: 600,
   },
   emptyState: {
-    ...theme.typography.body2,
     color: theme.palette.grey[500],
     textAlign: 'center',
     padding: 40,
@@ -253,7 +245,7 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
     <div className={classes.sidebar}>
       <div className={classes.sidebarFilters}>
         <select
-          className={classes.filterSelect}
+          className={classNames("type-body2", classes.filterSelect)}
           value={statusFilter}
           onChange={e => {
             const newFilter = e.target.value as PostProcessingStatus | 'all';
@@ -281,8 +273,8 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
           onClick={() => setSelectedPostId(item.post._id)}
         >
           <span className={classes.statusDot} style={{backgroundColor: STATUS_COLORS[item.status]}} />
-          <span className={classes.sidebarTitle}>{item.post.title}</span>
-          <span className={classes.sidebarCount}>{item.images.length}</span>
+          <span className={classNames("type-body2", classes.sidebarTitle)}>{item.post.title}</span>
+          <span className={classNames("type-body2", classes.sidebarCount)}>{item.images.length}</span>
           {thumbUrl && <img className={classes.sidebarThumb} src={thumbUrl} />}
         </div>;
       })}
@@ -291,13 +283,13 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
       {selectedPost ? <>
         <div className={classes.postHeader}>
           <div>
-            <h2 className={classes.postTitle}>
+            <h2 className={classNames("type-body2", classes.postTitle)}>
               <Link to={postGetPageUrl(selectedPost.post)} target="_blank">
                 {selectedPost.post.title}
               </Link>
             </h2>
             <span
-              className={classes.statusBadge}
+              className={classNames("type-body2", classes.statusBadge)}
               style={{backgroundColor: STATUS_COLORS[selectedPost.status]}}
             >
               {STATUS_LABELS[selectedPost.status]}
@@ -308,25 +300,25 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
           <div className={classes.navButtons}>
             {selectedPost.activeImage && <>
               <button
-                className={classNames(classes.modeToggle, editMode === 'images' && classes.modeToggleActive)}
+                className={classNames("type-body2", classes.modeToggle, editMode === 'images' && classes.modeToggleActive)}
                 onClick={() => setEditMode('images')}
               >
                 Images
               </button>
               <button
-                className={classNames(classes.modeToggle, editMode === 'coordinates' && classes.modeToggleActive)}
+                className={classNames("type-body2", classes.modeToggle, editMode === 'coordinates' && classes.modeToggleActive)}
                 onClick={() => setEditMode('coordinates')}
               >
                 Coordinates
               </button>
             </>}
-            <button className={classes.navButton} onClick={goPrev} disabled={currentIndex <= 0}>
+            <button className={classNames("type-body2", classes.navButton)} onClick={goPrev} disabled={currentIndex <= 0}>
               Prev (k)
             </button>
             <span style={{fontSize: 12, alignSelf: 'center'}}>
               {currentIndex + 1}/{filteredPosts.length}
             </span>
-            <button className={classes.navButton} onClick={goNext} disabled={currentIndex >= filteredPosts.length - 1}>
+            <button className={classNames("type-body2", classes.navButton)} onClick={goNext} disabled={currentIndex >= filteredPosts.length - 1}>
               Next (j)
             </button>
           </div>
@@ -355,7 +347,7 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
             onSaved={refetchImages}
           />
         ) : null}
-      </> : <div className={classes.emptyState}>
+      </> : <div className={classNames("type-body2", classes.emptyState)}>
         No posts match the current filter.
       </div>}
     </div>

@@ -15,7 +15,10 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 export const voteTextStyling = (theme: ThemeType) => ({
-  ...theme.typography.smallText,
+  fontFamily: theme.typography.smallText.fontFamily,
+  fontWeight: theme.typography.smallText.fontWeight,
+  fontSize: theme.typography.smallText.fontSize,
+  lineHeight: theme.typography.smallText.lineHeight,
   fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   textAlign: "center",
   width: 40,
@@ -74,7 +77,6 @@ const styles = defineStyles('PostsItemReviewVote', (theme: ThemeType) => ({
   reviewButton: {
     paddingTop: 4,
     paddingBottom: 4,
-    ...theme.typography.body2,
     color: theme.palette.primary.main
   },
   marginRight: {
@@ -124,7 +126,7 @@ const PostsItemReviewVote = ({post, marginRight=true}: {
       <Card className={classes.card}>
         <ReviewVotingWidget post={post} />
         <ReviewPostButton post={post} year={REVIEW_YEAR+""} reviewMessage={<LWTooltip title={`Write up your thoughts on what was good about a post, how it could be improved, and how you think stands the tests of time as part of the broader ${forumTitleSetting.get(forumType)} conversation`} placement="bottom">
-        <div className={classes.reviewButton}>Write a Review</div>
+        <div className={classNames("type-body2", classes.reviewButton)}>Write a Review</div>
       </LWTooltip>}/>
       </Card>
     </LWPopper>

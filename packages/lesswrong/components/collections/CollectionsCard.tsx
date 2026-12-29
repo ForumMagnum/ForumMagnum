@@ -45,11 +45,7 @@ const styles = defineStyles("CollectionsCard", (theme: ThemeType) => ({
     display: "inline",
     marginRight: 10,
   },
-  text: {
-    ...theme.typography.postStyle,
-  },
   author: {
-    ...theme.typography.postStyle,
     marginBottom:8,
     display: "inline-block"
   },
@@ -104,10 +100,10 @@ const CollectionsCard = ({ collection, url, mergeTitle=false }: {
         <Typography variant="title" className={classNames(classes.title, {[classes.mergeTitle]: mergeTitle})}>
           <Link to={url}>{collection.title}</Link>
         </Typography>
-        <Typography variant="subheading" className={classes.author}>
+        <Typography variant="subheading" className={classNames("type-post", classes.author)}>
           by <UsersName documentId={collection.userId}/>
         </Typography>
-        <Typography variant="body2" className={classes.text}>
+        <Typography variant="body2" className="type-post">
           {collection.summary}
         </Typography>
       </div>

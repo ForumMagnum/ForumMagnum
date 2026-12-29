@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { tagStyle, smallTagTextStyle } from './FooterTag';
 import classNames from 'classnames';
 import LWTooltip from "../common/LWTooltip";
 import LoadMore from "../common/LoadMore";
@@ -8,6 +7,7 @@ import KeystrokeDisplay from "@/components/sunshineDashboard/supermod/KeystrokeD
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { getClassName } from '@/lib/jssStyles';
+import { tagChipStyles } from '@/components/tagging/tagChipStyles';
 
 const removeTagClass: string = getClassName<typeof styles>("TagsChecklist", "removeTag");
 
@@ -25,7 +25,6 @@ const styles = defineStyles("TagsChecklist", (theme: ThemeType) => ({
     }
   },
   tag: {
-    ...tagStyle(theme),
     backgroundColor: "unset",
     color: theme.palette.grey[500],
     border: theme.palette.border.extraFaint,
@@ -44,11 +43,9 @@ const styles = defineStyles("TagsChecklist", (theme: ThemeType) => ({
     alignItems: 'baseline',
     position: 'relative',
     columnGap: 4,
-    ...tagStyle(theme),
     cursor: 'default'
   },
   smallTag: {
-    ...smallTagTextStyle(theme),
     [`& .${removeTagClass} svg`]: {
       top: 2
     },
@@ -119,6 +116,7 @@ const TagsChecklist = ({onTagSelected = () => {}, onTagRemoved = () => {}, selec
   keyboardShortcuts?: Record<string, string>,
 }) => {
   const classes = useStyles(styles);
+  const tagChipClasses = useStyles(tagChipStyles);
   const [loadMoreClicked, setLoadMoreClicked] = useState(false);
 
   const getTagsToDisplay = (): TagsChecklistItem[] => {
@@ -164,8 +162,8 @@ const TagsChecklist = ({onTagSelected = () => {}, onTagRemoved = () => {}, selec
         return tagChecklistItem.selected ? (
           <div
             key={tagChecklistItem.tag._id}
-            className={classNames(classes.selectedTag, {
-              [classes.smallTag]: smallText,
+            className={classNames(tagChipClasses.tag, classes.selectedTag, {
+              [classNames(tagChipClasses.smallText, classes.smallTag)]: smallText,
               [classes.finalTag]: i === tagsToDisplay.length - 1,
             })}
           >
@@ -193,8 +191,8 @@ const TagsChecklist = ({onTagSelected = () => {}, onTagRemoved = () => {}, selec
             hideOnTouchScreens
           >
             <div
-              className={classNames(classes.tag, {
-                [classes.smallTag]: smallText,
+              className={classNames(tagChipClasses.tag, classes.tag, {
+                [classNames(tagChipClasses.smallText, classes.smallTag)]: smallText,
                 [classes.finalTag]: i === tagsToDisplay.length - 1,
                 [classes.tagWithShortcut]: shortcut,
               })}

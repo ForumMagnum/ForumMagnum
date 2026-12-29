@@ -9,27 +9,9 @@ import { isFriendlyUI } from '../../themes/forumTheme';
 import TagsTooltip, { TagsTooltipPreviewWrapper } from './TagsTooltip';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import ForumIcon from "../common/ForumIcon";
+import { tagChipStyles } from '@/components/tagging/tagChipStyles';
 
-export const tagStyle = (theme: ThemeType) => ({
-  padding: 5,
-  paddingLeft: 6,
-  paddingRight: 6,
-  fontWeight: theme.typography.body1.fontWeight,
-  backgroundColor: theme.palette.tag.background,
-  border: theme.palette.tag.border,
-  color: theme.palette.tag.text,
-  borderRadius: 3,
-  fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-  cursor: "pointer"
-})
 
-export const smallTagTextStyle = (theme: ThemeType) => ({
-  fontSize: 12,
-  paddingTop: 1,
-  paddingBottom: 2,
-  fontWeight: theme.typography.body1.fontWeight,
-  marginBottom: 0
-});
 
 const styles = defineStyles("FooterTag", (theme: ThemeType) => ({
   root: {
@@ -38,7 +20,6 @@ const styles = defineStyles("FooterTag", (theme: ThemeType) => ({
       opacity: 1,
     },
     "& a:hover": {},
-    ...tagStyle(theme)
   },
   tooltip: {
   },
@@ -66,9 +47,6 @@ const styles = defineStyles("FooterTag", (theme: ThemeType) => ({
   },
   name: {
     display: 'inline-block',
-  },
-  smallText: {
-    ...smallTagTextStyle(theme),
   },
   robotIcon: {
     "& svg": {
@@ -128,6 +106,7 @@ const FooterTag = ({
   | { hoverable: "ifDescriptionPresent", tag: TagBasicInfo|TagPreviewFragment }
 )) => {
   const classes = useStyles(styles);
+  const tagChipClasses = useStyles(tagChipStyles);
   const currentUser = useCurrentUser();
 
   if (tag.adminOnly && !currentUser?.isAdmin) { return null }
@@ -143,9 +122,9 @@ const FooterTag = ({
     {!hideScore && tagRel && <span className={classes.score}>{tagRel.baseScore}</span>}
   </>
   
-  const visibleElement = <span className={classNames(classes.root, className, {
+  const visibleElement = <span className={classNames(tagChipClasses.tag, classes.root, className, {
     [classes.core]: !neverCoreStyling && tag.core,
-    [classes.smallText]: smallText,
+    [tagChipClasses.smallText]: smallText,
     [classes.noBackground]: noBackground,
   })}>
     {link ? <Link to={tagGetUrl(tag)}>

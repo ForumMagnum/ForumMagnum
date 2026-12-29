@@ -29,7 +29,8 @@ import { sanitize } from '@/lib/utils/sanitize';
 import { randomId } from '@/lib/random';
 import { useMessages } from '@/components/common/withMessages';
 import { isSandboxWarmingError } from '../sandboxWarming';
-import { researchAccentTint, researchChatProse, researchChatSans, researchChatSurface, researchMono, researchEasing, researchWarmAlpha, researchRadius, researchSquircle } from '../researchStyleUtils';
+import { researchAccentTint, researchChatSans, researchChatSurface, researchMono, researchEasing, researchWarmAlpha, researchRadius } from '../researchStyleUtils';
+import { researchSharedStyles } from '@/components/research/researchSharedStyles';
 
 const FOCUSED_MAX_HEIGHT = '72vh';
 const BLURRED_MAX_CONTENT_HEIGHT = 200;
@@ -82,7 +83,7 @@ const styles = defineStyles('AgentBlockComponent', (theme: ThemeType) => ({
     border: `1px solid ${researchWarmAlpha(0.07)}`,
     borderLeft: `2px solid ${researchWarmAlpha(0.14)}`,
     borderRadius: researchRadius.lg,
-    ...researchSquircle,
+    cornerShape: 'squircle',
     padding: '8px 14px 10px',
     // The block renders inside the document's contenteditable, which sets
     // `white-space: pre-wrap` (Lexical's default). Without this reset every
@@ -206,7 +207,6 @@ const styles = defineStyles('AgentBlockComponent', (theme: ThemeType) => ({
     maskImage: `linear-gradient(to bottom, ${theme.palette.text.alwaysBlack} calc(100% - 32px), transparent 100%)`,
   },
   presentationProse: {
-    ...researchChatProse(theme),
     fontSize: 14.5,
     lineHeight: 1.6,
     fontFamily: researchChatSans,
@@ -576,6 +576,7 @@ interface BlurredPresentationProps {
 
 function BlurredPresentation({ events, turnInFlight, status, presentationHtml }: BlurredPresentationProps) {
   const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const [overflowing, setOverflowing] = useState(false);
 
@@ -599,7 +600,7 @@ function BlurredPresentation({ events, turnInFlight, status, presentationHtml }:
           ref={bodyRef}
           className={classNames(classes.blurredBody, overflowing && classes.blurredBodyOverflowing)}
         >
-          <ContentStyles contentType="llmChat" className={classes.presentationProse}>
+          <ContentStyles contentType="llmChat" className={classNames(researchClasses.chatProse, classes.presentationProse)}>
             <ContentItemBody dangerouslySetInnerHTML={{ __html: html }} />
           </ContentStyles>
         </div>

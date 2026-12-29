@@ -24,7 +24,6 @@ const styles = defineStyles('PostsGroupDetails', (theme: ThemeType) => ({
     lineHeight: '24px',
     color: theme.palette.text.dim,
     marginTop: -10,
-    ...theme.typography.smallCaps,
   },
   notRecentDiscussionTitle: {
     fontFamily: theme.typography.body1.fontFamily,
@@ -60,7 +59,7 @@ const PostsGroupDetails = ({documentId, post, inRecentDiscussion}: {
   }
 
   return <div className={inRecentDiscussion ? '' : classes.root}>
-    <div className={classNames(classes.title, {
+    <div className={classNames("type-small-caps", classes.title, {
       [classes.recentDiscussionTitle]: inRecentDiscussion,
       [classes.notRecentDiscussionTitle]: !inRecentDiscussion,
     })}>

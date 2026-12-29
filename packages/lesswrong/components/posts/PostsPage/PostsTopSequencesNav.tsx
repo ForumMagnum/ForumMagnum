@@ -22,7 +22,7 @@ export const titleStyles = (theme: ThemeType) => ({
   fontFamily: theme.typography.uiSecondary.fontFamily,
   lineHeight: '24px',
   color: theme.palette.text.dim,
-  ...theme.typography.smallCaps,
+  fontVariantCaps: "small-caps",
 })
 
 const styles = defineStyles('PostsTopSequencesNav', (theme: ThemeType) => ({

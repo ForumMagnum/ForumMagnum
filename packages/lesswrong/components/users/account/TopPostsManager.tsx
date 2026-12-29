@@ -26,7 +26,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import PopperCard from "@/components/common/PopperCard";
 import type { Placement as PopperPlacementType } from "popper.js";
-import { prettyScrollbars } from "@/themes/styleUtils";
+import { scrollbarStyles } from '@/components/common/scrollbarStyles';
 
 
 const UserTopPostsQuery = gql(`
@@ -249,7 +249,6 @@ const styles = defineStyles("TopPostsManager", (theme: ThemeType) => ({
     },
   },
   dialogPostList: {
-    ...prettyScrollbars(theme),
     scrollbarColor: `${theme.palette.greyAlpha(0.1)} transparent`,
     "&::-webkit-scrollbar-thumb": {
       background: theme.palette.greyAlpha(0.1),
@@ -437,6 +436,7 @@ export const TopPostsManager = ({
   updatePinnedPosts: (fields: { pinnedPostIds?: string[]; hideProfileTopPosts?: boolean }) => void;
 }) => {
   const classes = useStyles(styles);
+  const scrollbarClasses = useStyles(scrollbarStyles);
   const orderedPostIds = useMemo(() => pinnedPostIds ?? [], [pinnedPostIds]);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [swapSlotIndex, setSwapSlotIndex] = useState<number | null>(null);
@@ -612,7 +612,7 @@ export const TopPostsManager = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <ul className={classes.dialogPostList}>
+          <ul className={classNames(scrollbarClasses.pretty, classes.dialogPostList)}>
             {filteredPosts.length === 0 && (
               <li className={classes.noResults}>No posts found</li>
             )}

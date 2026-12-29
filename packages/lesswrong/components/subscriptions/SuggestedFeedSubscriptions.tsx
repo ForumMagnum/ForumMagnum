@@ -1,5 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useRef, useState } from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
 import { UserDisplayNameInfo } from '../../lib/collections/users/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -60,19 +61,9 @@ const styles = defineStyles("SuggestedFeedSubscriptions", (theme: ThemeType) => 
     flexGrow: 1
   },
   sectionTitle: {
-    ...theme.typography.postStyle,
     display: "block",
     fontSize: "1.8rem",
     flexGrow: 1,
-  },
-  manageSubscriptionsLink: {
-    padding: 8,
-    ...theme.typography.commentStyle,
-    fontSize: "1rem",
-    opacity: 0.7,
-    '&:hover': {
-      opacity: 0.5,
-    }
   },
   userSubscribeCards: {
     display: "grid",
@@ -116,7 +107,6 @@ const styles = defineStyles("SuggestedFeedSubscriptions", (theme: ThemeType) => 
     marginTop: 6,
   },
   manageButton: {
-    ...theme.typography.body2,
     color: theme.palette.lwTertiary.main,
     display: "inline-block",
     minHeight: 20,
@@ -125,7 +115,6 @@ const styles = defineStyles("SuggestedFeedSubscriptions", (theme: ThemeType) => 
     fontWeight: 600,
   },
   refreshButton: {
-    ...theme.typography.body2,
     color: theme.palette.lwTertiary.main,
     display: "inline-block",
     minHeight: 20,
@@ -322,7 +311,7 @@ export const SuggestedFeedSubscriptions = ({ suggestedUsers, settingsButton, ena
       <div className={classes.root}>
         <div className={classes.titleRow}>
           <div className={classes.titleAndManageLink}>
-            <div className={classes.sectionTitle}>
+            <div className={classNames("type-post", classes.sectionTitle)}>
               {currentUser ? "Suggested Users for You" : "Suggested Users"}
             </div>
             <FollowUserSearchButton onUserSelected={subscribeToUser} />
@@ -346,11 +335,11 @@ export const SuggestedFeedSubscriptions = ({ suggestedUsers, settingsButton, ena
             ))}
           </div>
           <div className={classes.bottomButtonsContainer}>
-            <Link to="/account?tab=subscriptions" className={classes.manageButton}>
+            <Link to="/account?tab=subscriptions" className={classNames("type-body2", classes.manageButton)}>
               <span className={classes.followingCount}>{followingCount}</span> following
             </Link>
             {availableUsers.length > usersToShow && (
-              <a className={classes.refreshButton} onClick={refreshSuggestions}>
+              <a className={classNames("type-body2", classes.refreshButton)} onClick={refreshSuggestions}>
                 Refresh
               </a>
             )}

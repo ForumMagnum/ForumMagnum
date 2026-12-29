@@ -165,7 +165,6 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
     '& [data-search-key]': {scrollMarginTop: 8},
   },
   filtersButton: {
-    ...theme.typography.body2,
     display: "inline-flex",
     alignItems: "center",
     gap: 6,
@@ -341,7 +340,6 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
   },
   input: {
     minWidth: 0,
-    ...theme.typography.body2,
     flex: "1 1 120px",
     height: 38,
     padding: 0,
@@ -406,7 +404,7 @@ function forwardWheelToResults(event: React.WheelEvent<HTMLElement>, results: HT
 function SearchFiltersButton({panel, active}: {panel: SearchFilterPanelState, active: boolean}) {
   const classes = useStyles(styles);
   return (
-    <button type="button" className={classes.filtersButton} aria-expanded={panel.open} aria-controls={panel.id}
+    <button type="button" className={classNames("type-body2", classes.filtersButton)} aria-expanded={panel.open} aria-controls={panel.id}
       aria-label={active ? "Filters, some set" : undefined} onClick={panel.toggleOpen}>
       <span className={classes.filtersButtonIconWrap}>
         <AdjustmentsHorizontalIcon aria-hidden="true" className={classes.filtersButtonIcon} />
@@ -454,7 +452,7 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
         <SearchQueryInput
           ref={inputRef}
           type="search"
-          className={classes.input}
+          className={classNames("type-body2", classes.input)}
           aria-label="Search"
           placeholder="Search"
           autoComplete="off"

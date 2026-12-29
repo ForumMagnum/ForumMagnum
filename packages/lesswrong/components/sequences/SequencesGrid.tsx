@@ -27,7 +27,6 @@ export const styles = defineStyles("SequencesGrid", (theme: ThemeType) => ({
   noResults: {
     marginLeft: 8,
     color: theme.palette.text.dim4,
-    ...theme.typography.italic,
   }
 }));
 

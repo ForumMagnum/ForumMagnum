@@ -8,8 +8,10 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import Loading from '../vulcan-core/Loading';
 import { useResearchWorkspaceApiOptional } from './researchWorkspaceContext';
-import { researchMono, researchWarmAlpha, researchScrollbars, researchUiSans } from './researchStyleUtils';
+import { researchMono, researchWarmAlpha, researchUiSans } from './researchStyleUtils';
 import { formatBytes } from './formatBytes';
+import { researchSharedStyles } from '@/components/research/researchSharedStyles';
+import classNames from 'classnames';
 
 const SandboxDirectoryQuery = gql(`
   query ResearchSandboxDirectory($conversationId: String!, $path: String) {
@@ -73,7 +75,6 @@ const styles = defineStyles('SandboxFileBrowser', (theme: ThemeType) => ({
   treeWrap: {
     flex: 1,
     minHeight: 0,
-    ...researchScrollbars(theme),
   },
   row: {
     display: 'flex',
@@ -132,6 +133,7 @@ interface SandboxFileBrowserProps {
 
 export const SandboxFileBrowser = ({ conversationId }: SandboxFileBrowserProps) => {
   const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
   const workspace = useResearchWorkspaceApiOptional();
   const [loadDirectory] = useLazyQuery(SandboxDirectoryQuery, { fetchPolicy: 'network-only' });
   const [treeData, setTreeData] = useState<FileNode[] | null>(null);
@@ -253,7 +255,7 @@ export const SandboxFileBrowser = ({ conversationId }: SandboxFileBrowserProps) 
 
   return (
     <div className={classes.root}>
-      <div className={classes.treeWrap} ref={wrapRef}>
+      <div className={classNames(researchClasses.scrollbars, classes.treeWrap)} ref={wrapRef}>
         {body}
       </div>
     </div>

@@ -25,8 +25,6 @@ const CommentsListMultiQuery = gql(`
 
 const styles = defineStyles("TagDiscussionButton", (theme: ThemeType) => ({
   discussionButton: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-    ...theme.typography.body2,
     color: theme.palette.grey[700],
     display: "flex",
     alignItems: "center",
@@ -93,7 +91,7 @@ const TagDiscussionButton = ({tag, text = "Discussion", hideLabel = false, hideP
   const showDiscussionPopper = hover && (loading || (totalCount ?? 0) > 0);
   
   return <Link
-    className={classes.discussionButton}
+    className={classNames("type-content-numerals type-body2", classes.discussionButton)}
     to={tagGetDiscussionUrl(tag)}
     {...eventHandlers}
   >

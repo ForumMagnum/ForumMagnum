@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
 import { LanguageModelChat } from './LanguageModelChat';
@@ -23,7 +24,6 @@ const styles = defineStyles('SidebarLanguageModelChat', (theme: ThemeType) => ({
     }
   },
   title: {
-    ...theme.typography.body2,
     fontWeight: 600,
     marginTop: 4,
     display: "flex",
@@ -90,7 +90,7 @@ const SidebarLanguageModelChat = ({onClose}: {
 
   return <div className={classes.root}>
     <div className={classes.header}>
-      <div className={classes.title}>
+      <div className={classNames("type-body2", classes.title)}>
         {title}
         <LWTooltip title="LLM chat is under development. Reviewing user conversations helps with product decisions.">
           <div className={classes.privacyWarning}>

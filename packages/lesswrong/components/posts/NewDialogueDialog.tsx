@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { DialogActions, type MuiDialogActionsStyles } from '../widgets/DialogActions';
 import { useMessages } from '../common/withMessages';
@@ -37,13 +38,12 @@ const styles = defineStyles('NewDialogueDialog', (theme: ThemeType) => ({
   inputRow: {
     marginBottom: 12,
   },
-  label: {
-    ...theme.typography.body2,
-    display: "inline-block",
-  },
   titleInput: {
-    ...theme.typography.body1,
-    ...theme.typography.headerStyle,
+    fontSize: theme.typography.body1.fontSize,
+    lineHeight: theme.typography.body1.lineHeight,
+    fontWeight: theme.typography.body1.fontWeight,
+    fontFamily: theme.typography.headerStyle.fontFamily,
+    color: theme.typography.body1.color,
     marginTop: 12,
     width: 400,
   },
@@ -52,11 +52,9 @@ const styles = defineStyles('NewDialogueDialog', (theme: ThemeType) => ({
     display: "inline-block",
   },
   header: {
-    ...theme.typography.headerStyle,
     marginTop: 0
   },
   info: {
-    ...theme.typography.body2,
     marginRight: 12
   }
 }))
@@ -122,11 +120,11 @@ const NewDialogueDialog = ({initialParticipantIds, onClose}: {
     maxWidth={"sm"}
   >
     <div className={classes.dialog}>
-      <h2 className={classes.header}>Start Dialogue</h2>
-      <p className={classes.info}>
+      <h2 className={classNames("font-header", classes.header)}>Start Dialogue</h2>
+      <p className={classNames("type-body2", classes.info)}>
         Invite users to a conversation where you can explore ideas, interview each other, or debate a topic. You can edit the transcript, and when you're ready, publish it as a post.
       </p>
-      <p className={classes.info}>
+      <p className={classNames("type-body2", classes.info)}>
         You'll be able to see each other's comments as you're writing.
       </p>
       <Input

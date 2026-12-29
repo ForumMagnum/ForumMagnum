@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { singleLineStyles } from '../comments/SingleLineComment';
 import { CONDENSED_MARGIN_BOTTOM } from '../comments/CommentFrame';
 import Loading from "../vulcan-core/Loading";
@@ -40,7 +41,6 @@ const styles = defineStyles('ReviewPostComments', (theme: ThemeType) => ({
     backgroundColor: theme.palette.panelBackground.default,
     border: theme.palette.border.commentBorder,
     marginBottom: CONDENSED_MARGIN_BOTTOM,
-    ...theme.typography.italic,
     paddingTop: 4,
   }
 }))
@@ -83,7 +83,7 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
         {loading && !results && <div>
           {placeholderArray.map((pl,i) =>
             <ContentStyles contentType="comment"
-              className={classes.singleLinePlaceholder}
+              className={classNames("italic", classes.singleLinePlaceholder)}
               key={`placeholder${post._id}${new Date()}${i}`}
             >
               Loading...

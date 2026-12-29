@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import classNames from 'classnames';
 import moment from '@/lib/moment-timezone';
 import { timeframeToTimeBlock, TimeframeType } from './timeframeUtils'
 import { QueryLink } from '../../lib/reactRouterWrapper';
@@ -38,7 +39,6 @@ const styles = defineStyles('PostsTimeBlock', (theme: ThemeType) => ({
   timeBlockTitle: {
     whiteSpace: "pre",
     textOverflow: "ellipsis",
-    ...theme.typography.postStyle,
     position: "sticky",
     zIndex: 1,
     paddingTop: 4,
@@ -180,7 +180,7 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
 
   const postGroups = getPostGroups(filteredPosts ?? [], groupByPostType);
 
-  const title = <Typography variant="headline" className={classes.timeBlockTitle}>
+  const title = <Typography variant="headline" className={classNames("type-post", classes.timeBlockTitle)}>
     {['yearly', 'monthly'].includes(timeframe) && <div>
       {getTitle(null)}
     </div>}

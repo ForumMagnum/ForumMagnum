@@ -11,8 +11,6 @@ const getSectionOffsetStyling = () => ({
 const styles = defineStyles("TableOfContentsRow", (theme: ThemeType) => ({
   root: {
     position: "relative",
-    ...theme.typography.body2,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
 
   highlighted: {
@@ -130,7 +128,7 @@ const TableOfContentsRow = ({
 
   return <div
     className={classNames(
-      classes.root,
+      "type-body2 type-content-numerals", classes.root,
       levelToClassName(indentLevel),
       { [classes.titleContainer]: fullHeightTitle },
       { [classes.highlighted]: highlighted },

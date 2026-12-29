@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import EmailIcon from '@/lib/vendor/@material-ui/icons/src/Email';
 import LWTooltip from "../../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -6,7 +7,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('NewUserDMSummary', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
     color: theme.palette.grey[600],
   },
   icon: {
@@ -24,7 +24,7 @@ export const NewUserDMSummary = ({user}: {
 
   if (!user.usersContactedBeforeReview?.length) return null
   
-  return <div className={classes.root}>
+  return <div className={classNames("type-body2", classes.root)}>
     <LWTooltip title={'Number of users DMed'}>
       {user.usersContactedBeforeReview.length} <EmailIcon className={classes.icon}/>
     </LWTooltip>

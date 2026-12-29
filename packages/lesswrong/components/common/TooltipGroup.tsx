@@ -170,7 +170,7 @@ export const TooltipSlotContent = ({slot, open, tooltip, hideOnTouchScreens, cla
 
   return createPortal(
     <div className={classNames(
-      tooltip ? popperClasses.tooltip : popperClasses.default,
+      tooltip ? classNames("type-content-numerals type-body2", popperClasses.tooltip) : popperClasses.default,
       hideOnTouchScreens && popperClasses.hideOnTouchScreens,
       className,
     )}>

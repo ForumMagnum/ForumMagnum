@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import DragIcon from '@/lib/vendor/@material-ui/icons/src/DragHandle';
 import RemoveIcon from '@/lib/vendor/@material-ui/icons/src/Close';
 import { useQuery } from "@/lib/crud/useQuery";
@@ -30,7 +31,6 @@ const styles = defineStyles('SequencesListEditorItem', (theme: ThemeType) => ({
     marginRight: 10,
     fontSize: 20,
     lineHeight: 1.25,
-    ...theme.typography.smallCaps,
   },
   meta: {
     display: "inline-block",
@@ -75,7 +75,7 @@ const SequencesListEditorItem = ({documentId, removeItem}: {
     return <div>
       <DragIcon className={classes.dragHandle}/>
       <div className={classes.box}>
-        <div className={classes.title}>
+        <div className={classNames("type-small-caps", classes.title)}>
           {document.title || "Undefined Title"}
         </div>
         <div className={classes.meta}>

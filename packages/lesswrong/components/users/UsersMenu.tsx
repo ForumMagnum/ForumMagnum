@@ -32,6 +32,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE } from '@/lib/cookies/cookies';
+import classNames from 'classnames';
 
 const NewDialogueDialog = dynamic(() => import("../posts/NewDialogueDialog"), { ssr: false });
 const AFApplicationForm = dynamic(() => import("../alignment-forum/AFApplicationForm"), { ssr: false });
@@ -45,7 +46,6 @@ const styles = defineStyles('UsersMenu', (theme: ThemeType) => ({
     "&:hover": {opacity: 1},
   },
   userButtonRoot: {
-    ...headerButtonStyles(theme),
     // Mui default is 16px, so we're halving it to bring it into line with the
     // rest of the header components
     paddingLeft: 8,
@@ -109,6 +109,7 @@ export type UsersMenuStyles = typeof styles;
 const UsersMenu = () => {
   const { isAF, forumType } = useForumType();
   const classes = useStyles(styles);
+  const headerButtonClasses = useStyles(headerButtonStyles);
   const currentUser = useCurrentUser();
   const {eventHandlers, hover, forceUnHover, anchorEl} = useHover();
   const {openDialog} = useDialog();
@@ -119,7 +120,7 @@ const UsersMenu = () => {
   if (!currentUser) return null;
   if (currentUser.usernameUnset) {
     return <div className={classes.root}>
-      <Button href='/logout' classes={{root: classes.userButtonRoot}}>
+      <Button href='/logout' classes={{root: classNames(headerButtonClasses.button, classes.userButtonRoot)}}>
         <span className={classes.userButtonContents}>
           {"LOG OUT"}
         </span>
@@ -162,7 +163,7 @@ const UsersMenu = () => {
     <div className={classes.root} {...eventHandlers}>
       <Link to="/account" className={classes.userButtonLink}>
         <Button
-          classes={{root: classes.userButtonRoot}}
+          classes={{root: classNames(headerButtonClasses.button, classes.userButtonRoot)}}
           onClick={menuButtonOnClick}
           data-testid="users-menu"
         >

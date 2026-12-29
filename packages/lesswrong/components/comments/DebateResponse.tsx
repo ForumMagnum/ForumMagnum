@@ -26,7 +26,6 @@ const styles = defineStyles('DebateResponse', (theme: ThemeType) => ({
     '&:hover $menu': {
       opacity: 0.5
     },
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     position: 'relative'
   },
   blockMargin: {
@@ -39,7 +38,6 @@ const styles = defineStyles('DebateResponse', (theme: ThemeType) => ({
   },
   username: {
     marginRight: 6,
-    fontSize: '1.35rem'
   },
   replyLink: {
     color: theme.palette.link.dim,
@@ -175,7 +173,7 @@ export const DebateResponse = ({comment, replies, idx, responseCount, orderedPar
         <div
           key={`debate-comment-${comment._id}`}
           id={`debate-comment-${comment._id}`}
-          className={classNames(classes.innerDebateComment, borderStyle, { [classes.blockMargin]: addBottomMargin })}
+          className={classNames("type-content-numerals", classes.innerDebateComment, borderStyle, { [classes.blockMargin]: addBottomMargin })}
         >
           {header}
           {menu}

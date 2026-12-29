@@ -7,8 +7,10 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import Loading from '../vulcan-core/Loading';
 import { highlightFile } from './sandboxFileSyntax';
-import { researchMono, researchWarmAlpha, researchCanvas, researchScrollbars, researchUiSans } from './researchStyleUtils';
+import { researchMono, researchWarmAlpha, researchCanvas, researchUiSans } from './researchStyleUtils';
 import { formatBytes } from './formatBytes';
+import { researchSharedStyles } from '@/components/research/researchSharedStyles';
+import classNames from 'classnames';
 
 const SandboxFileQuery = gql(`
   query ResearchSandboxFile($conversationId: String!, $path: String!) {
@@ -101,7 +103,6 @@ const styles = defineStyles('SandboxFileViewer', (theme: ThemeType) => ({
     flex: 1,
     minHeight: 0,
     overflow: 'auto',
-    ...researchScrollbars(theme),
   },
   pre: {
     margin: 0,
@@ -155,6 +156,7 @@ interface SandboxFileViewerProps {
 
 export const SandboxFileViewer = ({ conversationId, path, onClose }: SandboxFileViewerProps) => {
   const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
   const [loadFile] = useLazyQuery(SandboxFileQuery, { fetchPolicy: 'network-only' });
   const [state, setState] = useState<
     | { status: 'loading' }
@@ -234,7 +236,7 @@ export const SandboxFileViewer = ({ conversationId, path, onClose }: SandboxFile
       {showTruncated ? (
         <div className={classes.truncatedBanner}>Showing the first 512 KB of a larger file.</div>
       ) : null}
-      <div className={classes.body}>{body}</div>
+      <div className={classNames(researchClasses.scrollbars, classes.body)}>{body}</div>
     </div>
   );
 };

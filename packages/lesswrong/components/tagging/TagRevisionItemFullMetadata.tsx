@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { isFriendlyUI } from '../../themes/forumTheme';
@@ -14,8 +15,6 @@ const styles = defineStyles("TagRevisionItemFullMetadata", (theme: ThemeType) =>
 },
   tagName: {
     // same as RecentDiscussionThread-title
-    ...theme.typography.display2,
-    ...theme.typography.postStyle,
     marginTop: 0,
     marginBottom: 8,
     display: "block",
@@ -25,12 +24,10 @@ const styles = defineStyles("TagRevisionItemFullMetadata", (theme: ThemeType) =>
     color: theme.palette.grey[800],
     marginRight: 8,
     fontSize: "1.1rem",
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
   metadataText: {
   },
   username: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.text.normal,
   },
   changeMetrics: {
@@ -45,16 +42,16 @@ const TagRevisionItemFullMetadata = ({tag, revision}: {
   const tagUrl = tagGetUrl(tag);
 
   return <div className={classes.root}>
-    <div className={classes.tagName}>
+    <div className={classNames("type-display2 type-post", classes.tagName)}>
       <Link to={tagUrl}>
         {tag.name}
       </Link>
     </div>
-    <div className={classes.metadata}>
+    <div className={classNames("type-content-numerals", classes.metadata)}>
       <span className={classes.metadataText}>
         Edited by
         {" "}
-        <span className={classes.username}>
+        <span className={classNames("type-content-numerals", classes.username)}>
           <UsersName documentId={revision.userId ?? undefined}/>
         </span>
         {" "}

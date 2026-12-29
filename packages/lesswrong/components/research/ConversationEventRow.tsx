@@ -7,8 +7,9 @@ import { useTimezone } from '@/components/common/withTimezone';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getConversationEventChunks, type ConversationEventChunk } from './conversationEventFormat';
 import { ChunkContent } from './ChunkContent';
-import { researchChatProse, researchChatSans, researchMono, researchTransition, researchWarmAlpha, researchRadius } from './researchStyleUtils';
+import { researchChatSans, researchMono, researchTransition, researchWarmAlpha, researchRadius } from './researchStyleUtils';
 import type { ConversationEvent } from './hooks/useConversationStream';
+import { researchSharedStyles } from '@/components/research/researchSharedStyles';
 
 const META_BODY_MAX_HEIGHT = 240;
 const SUMMARY_MAX_CHARS = 200;
@@ -46,7 +47,6 @@ const styles = defineStyles('ConversationEventRow', (theme: ThemeType) => ({
     color: theme.palette.text.primary,
   },
   userContent: {
-    ...researchChatProse(theme),
     fontSize: 13.5,
     fontFamily: researchChatSans,
   },
@@ -57,7 +57,6 @@ const styles = defineStyles('ConversationEventRow', (theme: ThemeType) => ({
     userSelect: 'none',
   },
   assistantText: {
-    ...researchChatProse(theme),
     fontSize: 14.5,
     lineHeight: 1.6,
     fontFamily: researchChatSans,
@@ -140,7 +139,6 @@ const styles = defineStyles('ConversationEventRow', (theme: ThemeType) => ({
     color: researchWarmAlpha(0.6),
     whiteSpace: 'normal',
   },
-  metaBodyProse: researchChatProse(theme),
 }));
 
 interface ConversationEventRowProps {
@@ -151,6 +149,7 @@ export const ConversationEventRow = React.memo(function ConversationEventRow({
   event,
 }: ConversationEventRowProps) {
   const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
   const { timezone } = useTimezone();
   const chunks = getConversationEventChunks(event);
   if (chunks.length === 0) return null;
@@ -164,7 +163,7 @@ export const ConversationEventRow = React.memo(function ConversationEventRow({
           chunk.kind === 'text' ? (
             <div key={i} className={classes.userRow}>
               <span className={classes.userMarker}>❯</span>
-              <ChunkContent chunk={chunk} className={classes.userContent} />
+              <ChunkContent chunk={chunk} className={classNames(researchClasses.chatProse, classes.userContent)} />
             </div>
           ) : (
             <MetaLine key={i} eventKind={event.kind} chunk={chunk} />
@@ -179,7 +178,7 @@ export const ConversationEventRow = React.memo(function ConversationEventRow({
     <div className={classNames(classes.row, rowKindClass)} title={timestampTitle}>
       {chunks.map((chunk, i) =>
         event.kind === 'assistant' && chunk.kind === 'text' ? (
-          <ChunkContent key={i} chunk={chunk} className={classes.assistantText} />
+          <ChunkContent key={i} chunk={chunk} className={classNames(researchClasses.chatProse, classes.assistantText)} />
         ) : (
           <MetaLine key={i} eventKind={event.kind} chunk={chunk} />
         ),
@@ -223,6 +222,7 @@ export function MetaLine({
   chunk: ConversationEventChunk;
 }) {
   const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
   const [expanded, setExpanded] = useState(false);
   const meta = useMemo(() => getMetaLineMeta(eventKind, chunk), [eventKind, chunk]);
 
@@ -261,7 +261,7 @@ export function MetaLine({
       {expanded ? (
         <div className={classNames(classes.metaBody, chunk.kind === 'thinking' && classes.metaBodyThinking)}>
           {chunk.kind === 'thinking' ? (
-            <ChunkContent chunk={chunk} className={classes.metaBodyProse} />
+            <ChunkContent chunk={chunk} className={researchClasses.chatProse} />
           ) : (
             chunk.text
           )}

@@ -39,7 +39,6 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     },
   },
   draftButton: {
-    ...theme.typography.commentStyle,
     fontSize: 14,
     fontWeight: 500,
     background: "none",
@@ -87,7 +86,6 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     background: theme.palette.greyAlpha(0.06),
   },
   publishButton: {
-    ...theme.typography.commentStyle,
     fontSize: 14,
     fontWeight: 500,
     background: theme.palette.buttons.alwaysPrimary,
@@ -113,7 +111,6 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     position: 'relative',
   },
   modeSelectorButton: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     fontWeight: 500,
     display: 'flex',
@@ -152,7 +149,6 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     minWidth: 150,
   },
   modeSelectorMenuItem: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     fontWeight: 500,
     display: 'flex',
@@ -222,7 +218,6 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     padding: "0 16px",
   },
   sheetTab: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     fontWeight: 500,
     padding: "10px 16px",
@@ -404,7 +399,7 @@ const MobileEditorBottomBar = ({
             <div className={classes.bottomBar}>
               <button
                 type="submit"
-                className={classes.draftButton}
+                className={classNames("type-comment", classes.draftButton)}
                 disabled={disabled}
                 onClick={() => form.setFieldValue("draft", true)}
               >
@@ -416,7 +411,7 @@ const MobileEditorBottomBar = ({
                     <button
                       type="button"
                       className={classNames(
-                        classes.modeSelectorButton,
+                        "type-comment", classes.modeSelectorButton,
                         !editorModeContext.isConnected && classes.modeSelectorButtonDisconnected,
                       )}
                       onClick={() => setModeExpanded(v => !v)}
@@ -437,7 +432,7 @@ const MobileEditorBottomBar = ({
                             key={mode}
                             type="button"
                             className={classNames(
-                              classes.modeSelectorMenuItem,
+                              "type-comment", classes.modeSelectorMenuItem,
                               mode === editorModeContext.userMode && classes.modeSelectorMenuItemActive,
                             )}
                             onClick={() => {
@@ -482,13 +477,13 @@ const MobileEditorBottomBar = ({
                 </button>
                 {isRejected ? <button
                   type="button"
-                  className={classes.publishButton}
+                  className={classNames("type-comment", classes.publishButton)}
                   onClick={() => navigate(postGetRejectionReviewUrl(form.state.values._id))}
                 >
                   Request Review
                 </button> : <button
                   type="submit"
-                  className={classes.publishButton}
+                  className={classNames("type-comment", classes.publishButton)}
                   disabled={disabled}
                   onClick={async (e) => {
                     e.preventDefault();
@@ -532,7 +527,7 @@ const MobileEditorBottomBar = ({
               key={tab.key}
               type="button"
               className={classNames(
-                classes.sheetTab,
+                "type-comment", classes.sheetTab,
                 activeTab === tab.key && classes.sheetTabActive,
               )}
               onClick={() => handleTabChange(tab.key)}

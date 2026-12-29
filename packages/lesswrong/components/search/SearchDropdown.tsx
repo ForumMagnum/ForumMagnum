@@ -14,7 +14,6 @@ const styles = defineStyles("SearchDropdown", (theme: ThemeType) => ({
     minWidth: 0,
   },
   button: {
-    ...theme.typography.body2,
     display: "inline-flex",
     alignItems: "center",
     gap: 6,
@@ -56,7 +55,6 @@ const styles = defineStyles("SearchDropdown", (theme: ThemeType) => ({
     boxShadow: `0 4px 16px ${theme.palette.boxShadowColor(0.2)}`,
   },
   item: {
-    ...theme.typography.body2,
     display: "flex",
     alignItems: "center",
     gap: 8,
@@ -142,7 +140,7 @@ const SearchDropdown = ({label, buttonLabel, ButtonIcon, options, multiple, clas
   };
 
   return <div ref={rootRef} className={classNames(classes.root, className)} onKeyDown={onKeyDown}>
-    <button ref={buttonRef} type="button" className={classes.button}
+    <button ref={buttonRef} type="button" className={classNames("type-body2", classes.button)}
       aria-expanded={open} aria-controls={menuId}
       aria-label={`${label}: ${buttonLabel}`}
       onClick={() => setOpen(!open)}>
@@ -152,7 +150,7 @@ const SearchDropdown = ({label, buttonLabel, ButtonIcon, options, multiple, clas
     </button>
     {open && <div id={menuId} className={classes.menu} role={multiple ? "group" : "radiogroup"} aria-label={label}>
       {options.map(({key, label, Icon, checked, onSelect}) => <button key={key} type="button"
-        role={multiple ? "checkbox" : "radio"} aria-checked={checked} className={classes.item}
+        role={multiple ? "checkbox" : "radio"} aria-checked={checked} className={classNames("type-body2", classes.item)}
         onClick={() => {
           onSelect();
           if (!multiple) close();

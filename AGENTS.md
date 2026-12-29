@@ -489,7 +489,14 @@ If you for some reason need to use a color that does not come from the palette, 
 
 `theme.spacing.unit` is deprecated and has the value 8.
 
-The default font (`theme.typography.commentStyle`) is set on `<body>` and inherited, so most components shouldn't set a font. Set one only where it wouldn't be inherited: inside something with a different font (like a post body), or on a form control (`<button>`, `<input>`, etc). Numerals are the exception: AF's lining numerals aren't on `<body>`, so where AF should have them (as in comments), set `fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric`, which does nothing on LW.
+The default font (`theme.typography.commentStyle`) is set on `<body>` and inherited, so most components shouldn't set a font. Set one only where it wouldn't be inherited: inside something with a different font (like a post body), or on a form control (`<button>`, `<input>`, etc). Numerals are the exception: AF's lining numerals aren't on `<body>`, so where AF should have them (as in comments), add the class `type-content-numerals`, which does nothing on LW.
+
+Don't spread groups of properties into a component's styles (`...theme.typography.body2`, `...someSharedStyles(theme)`), which puts another copy of them in the stylesheet for each component. Put a shared class on the element instead, next to the component's own class:
+- For typography, use the `type-*` classes, which are generated from `theme.typography`: `classNames("type-body2 type-post", classes.root)`. They're Tailwind utilities, so anything in the component's own class overrides them. Where two set the same property, `type-comment` and `type-post` win over the ones that set a size (like `type-body2`), whatever order they're written in.
+- For things styled like a post or comment, use `ContentStyles`, or the hooks in the same file if the element is rendered by something else.
+- For anything else that several components share, export a sheet from `defineStyles` with `stylePriority: -1`, so that each component's own styles override it, and call `useStyles` on it in each component. `tagChipStyles` and `formButtonStyles` are examples. If a component that uses it also has a negative `stylePriority`, the shared sheet's has to be lower.
+
+Spreading is still the way to share styles between selectors that match HTML we don't put classes on, as in `stylePiping.ts`.
 
 ### Tailwind
 

@@ -26,7 +26,6 @@ const styles = defineStyles("ReviewVotingButtons", (theme: ThemeType) => {
       borderRadius: 3,
       width: 26,
       textAlign: "center",
-      ...theme.typography.smallText,
       cursor: "pointer",
       background: theme.palette.panelBackground.default,
       '&:hover': {
@@ -91,7 +90,7 @@ const ReviewVotingButtons = ({post, dispatch, currentUserVote, costTotal}: {post
           return <LWTooltip title={getCostData({costTotal})[i].tooltip} 
           key={`${getCostData({costTotal})[i]}-${i}`}>
             <span
-                className={classNames(classes.button, classes[i], {
+                className={classNames("type-small-text", classes.button, classes[i], {
                   [classes.selectionHighlight]:selection === i && !isDefaultVote,
                   [classes.defaultHighlight]: selection === i && isDefaultVote
                 })}

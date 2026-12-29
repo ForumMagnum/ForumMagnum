@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import classNames from 'classnames';
 import { getUserABTestKey, getABTestsMetadata } from '../../lib/abTestImpl';
 import { useClientId } from '../hooks/useClientId';
 import { useAllABTests } from '../hooks/useAbTests';
@@ -14,11 +15,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("UsersViewABTests", (theme: ThemeType) => ({
-  explanatoryText: {
-    ...theme.typography.body1
-  },
   abTestsTable: {
-    ...theme.typography.body1,
     marginTop: 24,
     "& th": {
       textAlign: "left",
@@ -40,7 +37,7 @@ const UsersViewABTests = () => {
   return <SingleColumnSection>
     <SectionTitle title="A/B Tests"/>
     
-    <div className={classes.explanatoryText}>
+    <div className="type-body1">
       <p>
         Your A/B test key is {getUserABTestKey(currentUser ? {user:currentUser} : {clientId})}. This is used to randomize your test group in future A/B tests. You can see which A/B tests are active and which group you are in below, and override your group allocation. (This may cause data you generate to not be counted in certain experiments.)
       </p>
@@ -51,10 +48,10 @@ const UsersViewABTests = () => {
     </div>
     
     {Object.keys(allABtests).length===0
-      ? <p className={classes.explanatoryText}>
+      ? <p className="type-body1">
           There aren't any A/B tests active right now
         </p>
-      : <table className={classes.abTestsTable}>
+      : <table className={classNames("type-body1", classes.abTestsTable)}>
           <thead><tr>
             <th>A/B Test</th>
             <th>Your Group</th>

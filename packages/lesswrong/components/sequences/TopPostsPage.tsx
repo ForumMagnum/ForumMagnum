@@ -233,7 +233,6 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     margin: 0,
     fontSize: 32,
     transition: 'opacity 0.5s ease-in 0.5s',
-    ...theme.typography.headerStyle
   },
   toggleIcon: {
     fontSize: 24,
@@ -326,7 +325,6 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     pointerEvents: 'none'
   },
   imageGridPost: {
-    ...theme.typography.commentStyle,
     color: theme.palette.text.alwaysWhite,
     display: "flex",
     textWrap: "balance",
@@ -466,18 +464,21 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     flexDirection: 'column',
     alignItems: 'center',
     '& h1': {
-      ...theme.typography.display3,
+      color: theme.typography.display3.color,
+      fontSize: theme.typography.display3.fontSize,
+      fontWeight: theme.typography.display3.fontWeight,
+      letterSpacing: theme.typography.display3.letterSpacing,
+      lineHeight: theme.typography.display3.lineHeight,
+      marginLeft: theme.typography.display3.marginLeft,
       marginTop: 0,
-      ...theme.typography.headerStyle
+      fontFamily: theme.typography.headerStyle.fontFamily,
     }
   },
   categoryTitle: {
     textTransform: 'capitalize',
   },
   year: {
-    ...theme.typography.display1,
-    ...theme.typography.headerStyle,
-    margin: 12,
+    margin: "1em 12px 12px",
     color: theme.palette.grey[600],
     [breakpoints.down('sm')]: {
       marginLeft: 6,
@@ -495,10 +496,8 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     fontWeight: 600,
   },
   category: {
-    ...theme.typography.display1,
     fontSize: '1.6rem',
-    margin: 12,
-    ...theme.typography.headerStyle,
+    margin: "1em 12px 12px",
     fontVariantCaps: 'all-small-caps',
     color: theme.palette.grey[600],
     whiteSpace: 'nowrap',
@@ -516,12 +515,6 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
   postsByYearCategory: {
     display: 'flex',
     marginBottom: 12
-  },
-  yearCategorySectionTitle: {
-    ...theme.typography.display2,
-    ...theme.typography.headerStyle,
-    marginBottom: 12,
-
   },
   yearSelector: {
     textWrap: 'balance',
@@ -558,8 +551,6 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     marginRight: 16,
     width: 28,
     textAlign: 'right',
-    ...theme.typography.body2,
-    ...theme.typography.headerStyle,
     color: theme.palette.grey[500],
     [breakpoints.down('sm')]: {
       display: 'none'
@@ -930,7 +921,7 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
             <a
               onClick={(ev) => handleSetYear(ev, y)}
               href={getYearLink(y)}
-              className={classNames(classes.year, y === year && classes.yearIsSelected)}
+              className={classNames("type-display1 font-header", classes.year, y === year && classes.yearIsSelected)}
             >
               {y}
             </a>
@@ -941,7 +932,7 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
             <a
               onClick={(ev) => handleSetYear(ev, y)}
               href={getYearLink(y)}
-              className={classNames(classes.year, y === year && classes.yearIsSelected, classes.predictedYear)}
+              className={classNames("type-display1 font-header", classes.year, y === year && classes.yearIsSelected, classes.predictedYear)}
             >
               {y}
             </a>
@@ -951,7 +942,7 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
           <a
             onClick={(ev) => handleSetYear(ev, 'all')}
             href={getYearLink("all")}
-            className={classNames(classes.year, year === 'all' && classes.yearIsSelected, classes.yearAll)}
+            className={classNames("type-display1 font-header", classes.year, year === 'all' && classes.yearIsSelected, classes.yearAll)}
           >
             All
           </a>
@@ -964,7 +955,7 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
             <a
               onClick={(ev) => handleSetCategory(ev, t)}
               href={getCategoryLink(t)}
-              className={classNames(classes.category, !postsCount && classes.disabledCategory, t === category && classes.categoryIsSelected)}
+              className={classNames("type-display1 font-header", classes.category, !postsCount && classes.disabledCategory, t === category && classes.categoryIsSelected)}
             >
               {sectionsInfo[t].title}
             </a>
@@ -977,7 +968,7 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
           <a
             onClick={(ev) => handleSetCategory(ev, 'all')}
             href={getCategoryLink('all')}
-            className={classNames(classes.category, category === 'all' && classes.categoryIsSelected)}
+            className={classNames("type-display1 font-header", classes.category, category === 'all' && classes.categoryIsSelected)}
           >
             All
           </a>
@@ -1019,7 +1010,7 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
             className={classNames(classes.spotlightItem, unreadIsGray && !isRead && classes.spotlightIsNotRead )}
           >
             <LWTooltip title={`Ranked #${rank} in ${post.reviewWinner?.reviewYear}`}>
-              <div className={classes.spotlightRanking}>#{rank}</div>
+              <div className={classNames("type-body2 font-header", classes.spotlightRanking)}>#{rank}</div>
             </LWTooltip>
             <SpotlightItem spotlight={post.spotlight} showSubtitle={false} />
           </div>
@@ -1237,7 +1228,7 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
       <span className={classes.toggleIcon}>
         <span className={classes.expandIcon}>+</span>
       </span>
-      <h2 className={classes.imageGridHeaderTitle}>{header}</h2>
+      <h2 className={classNames("font-header", classes.imageGridHeaderTitle)}>{header}</h2>
     </div>
     <div className={classes.imageGridContainer} style={{ height: gridContainerHeight }}>
       <div className={gridClassName} style={gridTemplateDimensions}>
@@ -1291,7 +1282,7 @@ const ImageGridPost = ({ post, imgSrc, imageGridId, handleToggleFullyOpen, image
   const itemsRead = useItemsRead();
   const isRead = (post._id in itemsRead.postsRead) ? itemsRead.postsRead[post._id] : post.isRead;
 
-  return <Link className={classes.imageGridPost} key={post._id} to={isShowAll && showAllVisible ? (location.pathname + location.search)  : postGetPageUrl(post)}>
+  return <Link className={classNames("type-comment", classes.imageGridPost)} key={post._id} to={isShowAll && showAllVisible ? (location.pathname + location.search)  : postGetPageUrl(post)}>
     <div className={classNames(classes.imageGridPostBody, {
       [classes.imageGridPostUnread]: currentUser && !isRead,
       [classes.imageGridPostRead]: currentUser && isRead

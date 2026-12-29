@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { DialogActions } from '@/components/widgets/DialogActions';
@@ -25,7 +26,6 @@ const CommentsListUpdateMutation = gql(`
 
 const styles = defineStyles('EditQuickTakeTagsDialog', (theme: ThemeType) => ({
   description: {
-    ...theme.typography.body2,
     color: theme.palette.text.dim,
     marginTop: 0,
   },
@@ -78,7 +78,7 @@ const EditQuickTakeTagsDialog = ({comment, onClose}: {
     <LWDialog open={true} onClose={onClose}>
       <DialogTitle>Quick take tags</DialogTitle>
       <DialogContent>
-        <p className={classes.description}>
+        <p className={classNames("type-body2", classes.description)}>
           Readers use tags to filter the quick takes on the frontpage. Quick takes are tagged automatically when they're posted.
         </p>
         {loading

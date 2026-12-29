@@ -10,10 +10,6 @@ const styles = defineStyles("LWCoreReading", (theme: ThemeType) => ({
     flexWrap: "wrap",
     justifyContent: "space-between"
   },
-  text: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle
-  }
 }));
 
 export interface CoreReadingCollection {

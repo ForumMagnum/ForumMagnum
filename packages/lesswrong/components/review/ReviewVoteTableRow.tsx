@@ -8,7 +8,6 @@ import { postGetCommentCount } from "../../lib/collections/posts/helpers";
 import { eligibleToNominate, getCostData, ReviewPhase, ReviewYear } from '../../lib/reviewUtils';
 import PostsItemReviewVote, { voteTextStyling } from './PostsItemReviewVote';
 import { useRecordPostView } from '../hooks/useRecordPostView';
-import { commentBodyStyles } from '../../themes/stylePiping';
 import { usePostsItem } from '../posts/usePostsItem';
 import PostsTitle from "../posts/PostsTitle";
 import LWTooltip from "../common/LWTooltip";
@@ -26,6 +25,7 @@ import { maybeDate } from '@/lib/utils/dateUtils';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
   root: {
@@ -124,7 +124,6 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
   },
   voteResults: {
     width: 140,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 12,
     [breakpoints.down('xs')]: {
       order: 1,
@@ -157,11 +156,9 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     width: 30,
     display: "inline-block",
     textAlign: "center",
-    ...commentBodyStyles(theme),
     fontSize: "1rem"
   },
   author: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: "1rem",
     color: theme.palette.grey[500],
   },
@@ -169,7 +166,6 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     width: 30,
     textAlign: "center",
     paddingLeft: 6,
-    ...theme.typography.body2,
     color: theme.palette.grey[500],
     fontSize: 12,
     flexShrink: 0,
@@ -235,6 +231,7 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser()
 
   const [markedVisitedAt, setMarkedVisitedAt] = useState<Date|null>(null);
@@ -291,14 +288,14 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
             className={classNames(classes.expandPostButton, { [classes.expanded]: expanded })}
           />
         </div>
-        <div className={classNames(classes.postIndex, {[classes.top50]: index < 50})} onClick={() => handleSetExpandedPost(post, true)}>
+        <div className={classNames("type-body2", classes.postIndex, {[classes.top50]: index < 50})} onClick={() => handleSetExpandedPost(post, true)}>
           {index + 1}
         </div>
         <div className={classNames(classes.post, {[classes.postVotingPhase]: reviewPhase === "VOTING"})}>
           <PostsTooltip post={post} flip={false}>
             <PostsTitle post={post} showIcons={false} wrap curatedIconLeft={false} />
           </PostsTooltip>
-          <span className={classes.author}>
+          <span className={classNames("type-content-numerals", classes.author)}>
             <UsersNameDisplay user={post.user}/>
           </span>
         </div>
@@ -340,7 +337,7 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
         </PostsItem2MetaInfo>}
         {(reviewPhase === "REVIEWS" || reviewPhase === "COMPLETE") && <div className={classes.votes}>
           <LWTooltip title={voteTooltip} placement="top-end">
-            <div className={classes.voteResults}>
+            <div className={classNames("type-content-numerals", classes.voteResults)}>
               { allVotes.map((v, i)=>
                 <span className={classes.reviewVote} key={`${post._id}${i}H`}>
                   {v}
@@ -357,7 +354,7 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
           
           {/* if you're looking at an old review, just show your vote (without the ability to change it) */}
           {reviewPhase === "COMPLETE" && !currentUserIsAuthor && <LWTooltip title={"Your review vote for this post"}>
-            <span className={classes.oldVote}>{userReviewVote}</span>
+            <span className={classNames(commentBodyClassName, classes.oldVote)}>{userReviewVote}</span>
           </LWTooltip>}
         </div>}
         {(reviewPhase === "NOMINATIONS" || reviewPhase === "VOTING") && eligibleToNominate(currentUser) && <div className={classNames(classes.votes, {[classes.votesVotingPhase]: reviewPhase === "VOTING"})}>

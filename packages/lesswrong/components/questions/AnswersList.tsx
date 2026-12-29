@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { useLocation } from '../../lib/routeUtil';
 import { CommentTreeNode } from '../../lib/utils/unflatten';
 import Answer from "./Answer";
@@ -21,7 +22,6 @@ const styles = defineStyles('AnswersList', (theme: ThemeType) => ({
     paddingBottom: 16,
   },
   answersSorting:{
-    ...theme.typography.body1,
     color: theme.palette.text.secondary
   },
   loading: {
@@ -40,7 +40,7 @@ const AnswersList = ({post, answersTree}: {
     return <div className={classes.root}>
       <SectionTitle title={
         <div><span>{ answersTree.length } Answers </span>
-        <span className={classes.answersSorting}>sorted by <AnswersSorting post={post}/></span>
+        <span className={classNames("type-body1", classes.answersSorting)}>sorted by <AnswersSorting post={post}/></span>
       </div>}/>
 
       <div className={classes.answersList}>

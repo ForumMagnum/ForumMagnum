@@ -6,7 +6,7 @@ import React from "react";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { EditorFormComponent, useEditorFormCallbacks } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
-import { submitButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { formButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
 import { ALLOWABLE_COLLECTIONS, TemplateType } from "@/lib/collections/moderationTemplates/constants";
 import { FormComponentSelect } from "@/components/form-components/FormComponentSelect";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
@@ -41,7 +41,6 @@ const formStyles = defineStyles('ModerationTemplatesForm', (theme: ThemeType) =>
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
 }));
 
 export const ModerationTemplatesForm = ({
@@ -62,6 +61,7 @@ export const ModerationTemplatesForm = ({
   refetchQueries?: MutationHookOptions['refetchQueries'];
 }) => {
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
 
   const formType = initialData ? 'edit' : 'new';
 
@@ -240,7 +240,7 @@ export const ModerationTemplatesForm = ({
               <Button
                 type="submit"
                 disabled={!canSubmit || isSubmitting}
-                className={classNames("primary-form-submit-button", classes.submitButton)}
+                className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
               >
                 Submit
               </Button>

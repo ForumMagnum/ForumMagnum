@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { useUpdateCurrentUser } from '../hooks/useUpdateCurrentUser';
 import { userEmailAddressIsVerified } from '../../lib/collections/users/helpers';
@@ -9,7 +10,6 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 
 const styles = defineStyles('UsersEmailVerification', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
     marginLeft: 8
   },
   verifyEmailButton: {
@@ -34,19 +34,19 @@ const UsersEmailVerification = ({ resend = false }: { resend?: boolean }) => {
   
   if (userEmailAddressIsVerified(currentUser)) {
     return (
-      <div className={classes.root}>
+      <div className={classNames("type-body2", classes.root)}>
         Your email address is verified.
       </div>
     );
   } else if (emailSent) {
     return (
-      <div className={classes.root}>
+      <div className={classNames("type-body2", classes.root)}>
         Check your email for a confirmation link.
       </div>
     );
   } else {
     return (
-      <div className={classes.root}>
+      <div className={classNames("type-body2", classes.root)}>
         <div>You need to verify your email address to enable email notifications.</div>
         <Button color="secondary" variant="outlined"
           className={classes.verifyEmailButton}

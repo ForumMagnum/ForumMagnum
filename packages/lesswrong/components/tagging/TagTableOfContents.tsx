@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import type { ToCDisplayOptions } from '../posts/TableOfContents/TableOfContentsList';
 import TableOfContents from "../posts/TableOfContents/TableOfContents";
@@ -13,7 +14,6 @@ export const styles = defineStyles("TagTableOfContents", (theme: ThemeType) => (
     top: 12,
   },
   randomTagLink: {
-    ...theme.typography.commentStyle,
     fontSize: "1.16rem",
     color: theme.palette.grey[600],
     display: "inline-block",
@@ -45,7 +45,7 @@ const TagTableOfContents = ({tag, expandAll, showContributors, onHoverContributo
         onClickSection={expandAll}
         displayOptions={displayOptions}
       />
-      <Link to={`/w/random`} className={classes.randomTagLink}>
+      <Link to={`/w/random`} className={classNames("type-comment", classes.randomTagLink)}>
         Random Wikitag
       </Link>
       {"contributors" in tag && (

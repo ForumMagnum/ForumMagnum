@@ -19,9 +19,6 @@ import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 
 const styles = defineStyles("PostsWithApprovedJargonPage", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.body2
-  },
   post: {
     marginBottom: 32,
   },
@@ -114,7 +111,7 @@ export const PostsWithApprovedJargonPage = () => {
   const yesterdaysPosts = postsWithJargon.filter(({ post }) => moment(post.postedAt).isSame(moment().subtract(1, 'day'), 'day'));
   const olderPosts = postsWithJargon.filter(({ post }) => moment(post.postedAt).isBefore(moment().subtract(1, 'day'), 'day'));
 
-  return <div className={classes.root}>
+  return <div className="type-body2">
     <SingleColumnSection>
       <SectionTitle title="Posts with Approved Jargon" />
       <ContentStyles contentType="post">

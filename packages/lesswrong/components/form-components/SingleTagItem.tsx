@@ -1,5 +1,4 @@
 import React from 'react';
-import { tagStyle } from '../tagging/FooterTag';
 import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -7,6 +6,7 @@ import Loading from "../vulcan-core/Loading";
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { tagChipStyles } from '@/components/tagging/tagChipStyles';
 
 export const TagBasicInfoQuery = gql(`
   query SingleTagItem($documentId: String) {
@@ -23,7 +23,6 @@ const styles = defineStyles('SingleTagItem', (theme: ThemeType) => ({
     display: 'inline-flex',
     alignItems: 'baseline',
     columnGap: 4,
-    ...tagStyle(theme),
     cursor: 'default'
   },
   removeTag: {
@@ -50,6 +49,7 @@ const SingleTagItem = ({documentId, onDelete, className}: {
   className?: string,
 }) => {
   const classes = useStyles(styles);
+  const tagChipClasses = useStyles(tagChipStyles);
   const { loading, data } = useQuery(TagBasicInfoQuery, {
     variables: { documentId: documentId },
   });
@@ -60,7 +60,7 @@ const SingleTagItem = ({documentId, onDelete, className}: {
   }
 
   if (document) {
-    return <div className={classNames(classes.tag, className)}>
+    return <div className={classNames(tagChipClasses.tag, classes.tag, className)}>
       {document.name}
       <button className={classes.removeTag} onClick={() => onDelete(document._id)}>
         <ForumIcon icon="Close" />

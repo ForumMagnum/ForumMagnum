@@ -28,10 +28,11 @@ export const footnotePreviewStyles = defineStyles("FootnotePreview", (theme: The
     width: "max-content",
   },
   hovercard: {
+    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+    lineHeight: theme.typography.body2.lineHeight,
     padding: 16,
-    ...theme.typography.body2,
     fontSize: "1.1rem",
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[800],
     maxWidth: 500,
     '& a': {

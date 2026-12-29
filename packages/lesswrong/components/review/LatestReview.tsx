@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { REVIEW_YEAR } from "../../lib/reviewUtils";
 import { Link } from '../../lib/reactRouterWrapper';
 import { commentGetPageUrlFromIds } from '../../lib/collections/comments/helpers';
@@ -36,7 +37,6 @@ const styles = defineStyles('LatestReview', (theme: ThemeType) => ({
     }
   },
   lastReview: {
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[600],
     position: "relative",
     top: -2
@@ -81,7 +81,7 @@ const LatestReview = () => {
           pageElementSubContext="latestReviews"
         >
           <div className={classes.root}>
-            <Link to={href} className={classes.lastReview}>
+            <Link to={href} className={classNames("type-comment", classes.lastReview)}>
               Latest Review: <span className={classes.title}>
                 {comment.post.title}
               </span>

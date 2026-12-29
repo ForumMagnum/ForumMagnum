@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { useStyles, defineStyles } from '@/components/hooks/useStyles';
 import groupBy from 'lodash/groupBy';
@@ -28,7 +29,6 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     alignItems: 'center',
   },
   title: {
-    ...theme.typography.title,
     color: theme.palette.grey[800],
     textWrap: 'balance',
     fontSize: 40,
@@ -45,9 +45,7 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     },
   },
   viewAllLink: {
-    ...theme.typography.body1,
     fontSize: '1.1rem',
-    ...theme.typography.commentStyle,
     textTransform: 'uppercase',
     color: "#616161",
     position: 'relative',
@@ -134,9 +132,7 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     opacity: 0,
   },
   categoryTitle: {
-    ...theme.typography.body1,
     fontSize: 18,
-    ...theme.typography.headerStyle,
     lineHeight: '1.2',
     textAlign: 'center',
     fontWeight: 600,
@@ -205,7 +201,6 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     opacity: 1
   },
   winnerTitle: {
-    ...theme.typography.body2,
     transition: "opacity 0.2s ease-in-out",
     fontSize: 13,
     color: "#e0e0e0",
@@ -218,7 +213,6 @@ const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) =>
     opacity: 0,
   },
   winnerCategoryRank: {
-    ...theme.typography.body2,
     transition: "opacity 0.1s ease-in-out",
     fontSize: '.9rem',
     color: "#9e9e9e",
@@ -301,10 +295,10 @@ const BestOfLessWrongAnnouncement = () => {
     <AnalyticsContext pageSectionContext="bestOfLessWrongAnnouncement">
       <SingleColumnSection>
         <div className={classes.titleContainer}>
-          <Link to={`/posts/sHvByGZRCsFuxtTKr/voting-results-for-the-2023-review`} className={classes.title}>
+          <Link to={`/posts/sHvByGZRCsFuxtTKr/voting-results-for-the-2023-review`} className={classNames("type-title", classes.title)}>
             Best of LessWrong {REVIEW_YEAR}
           </Link>
-          <Link to={`/bestoflesswrong`} className={classes.viewAllLink}> 
+          <Link to={`/bestoflesswrong`} className={classNames("type-body1 type-comment", classes.viewAllLink)}> 
             View All 
           </Link>
         </div>
@@ -320,15 +314,15 @@ const BestOfLessWrongAnnouncement = () => {
                     if (!post) return null;
                     return <Link key={_id} to={postGetPageUrl(post)} className={classes.winnerItem}>
                       <div className={classes.winnerImageBackground} />
-                      <div className={classes.winnerTitle}>
+                      <div className={classNames("type-body2", classes.winnerTitle)}>
                         {post?.title}
                       </div>
-                      <div className={classes.winnerCategoryRank}>#{index + 1} in {category}</div>
+                      <div className={classNames("type-body2", classes.winnerCategoryRank)}>#{index + 1} in {category}</div>
                     </Link>
                   })}
                 </div>
               </div>
-              <div className={classes.categoryTitle}>
+              <div className={classNames("type-body1 font-header", classes.categoryTitle)}>
                 {category}
               </div>
             </div>

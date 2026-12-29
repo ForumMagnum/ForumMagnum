@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { ReviewPhase, reviewPostPath, ReviewYear } from '../../lib/reviewUtils';
-import { commentBodyStyles } from '../../themes/stylePiping';
 import { Card } from "@/components/widgets/Paper";
 import ReviewProgressNominations from "./ReviewProgressNominations";
 import ReviewProgressReviews from "./ReviewProgressReviews";
@@ -16,7 +15,6 @@ const styles = defineStyles('ReviewPhaseInformation', (theme: ThemeType) => ({
     padding: 16,
     paddingTop: 6,
     paddingBottom: 6,
-    ...commentBodyStyles(theme),
     background: theme.palette.panelBackground.default,
     boxShadow: theme.palette.boxShadow.default,
     [breakpoints.down('sm')]: {

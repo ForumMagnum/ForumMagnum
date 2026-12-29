@@ -12,8 +12,6 @@ const styles = defineStyles("LWCommentCount", (theme: ThemeType) => ({
     color: theme.palette.text.dim3,
   },
   comments: {
-    ...theme.typography.body2,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[500],
     display: "flex",
     alignItems: "center",
@@ -56,11 +54,11 @@ export const LWCommentCount = ({answerCount, commentCount, label=true}: {
 }) => {
   const classes = useStyles(styles);
   return <div className={classes.root}>
-    {typeof answerCount === 'number' && <CommentsLink anchor="#answers" className={classes.comments}>
+    {typeof answerCount === 'number' && <CommentsLink anchor="#answers" className={classNames("type-body2 type-content-numerals", classes.comments)}>
       <div className={classes.answerIcon}>A</div>
       {answerCount}
     </CommentsLink>}
-    <CommentsLink anchor="#comments" className={classNames(classes.comments, classes.wideClickTarget)}>
+    <CommentsLink anchor="#comments" className={classNames("type-body2 type-content-numerals", classes.comments, classes.wideClickTarget)}>
       <ForumIcon icon="Comment" className={classes.commentsIcon} />
       {commentCount}
       {typeof answerCount !== 'number' && label && <span className={classNames(classes.commentsLabel, HOVER_CLASSNAME, classes.rowOpacity)}>{commentCount === 1 ? 'Comment' : 'Comments'}</span>}

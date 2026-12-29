@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import type { CoreReadingCollection } from '../sequences/LWCoreReading';
 import CloudinaryImage from "../common/CloudinaryImage";
@@ -43,11 +44,7 @@ const styles = defineStyles("BigCollectionsCard", (theme: ThemeType) => ({
       marginLeft: 0,
     }
   },
-  text: {
-    ...theme.typography.postStyle
-  },
   author: {
-    ...theme.typography.postStyle,
     marginBottom:8
   },
   media: {
@@ -86,10 +83,10 @@ const BigCollectionsCard = ({ collection, url }: {
         <Typography variant="title">
           <Link to={url}>{collection.title}</Link>
         </Typography>
-        <Typography variant="subheading" className={classes.author}>
+        <Typography variant="subheading" className={classNames("type-post", classes.author)}>
           by <UsersName documentId={collection.userId}/>
         </Typography>
-        <Typography variant="body2" className={classes.text}>
+        <Typography variant="body2" className="type-post">
           {collection.summary}
         </Typography>
       </div>

@@ -1,6 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import React from 'react';
+import classNames from 'classnames';
 import { useNewEvents } from '../../lib/events/withNewEvents';
 import { useUpdateCurrentUser } from '../hooks/useUpdateCurrentUser';
 import { firstCommentAcknowledgeMessageCommentIdSetting } from '@/lib/instanceSettings';
@@ -27,7 +28,8 @@ const CommentsListQuery = gql(`
 
 const styles = defineStyles('NewUserGuidelinesDialog', (theme: ThemeType) => ({
   moderationGuidelines: {
-    ...theme.typography.body2,
+    fontSize: theme.typography.body2.fontSize,
+    lineHeight: theme.typography.body2.lineHeight,
     padding: 30,
     fontFamily: theme.typography.postStyle.fontFamily,
     '& a': {
@@ -77,7 +79,7 @@ const NewUserGuidelinesDialog = ({onClose, post}: {
         <ContentStyles contentType="post" className={classes.moderationGuidelines}>
           {loading && <Loading/>}
           {html &&  <ContentItemBody dangerouslySetInnerHTML={{__html: html }} />}
-          {!html && !loading && <div className={classes.moderationGuidelines}><em>A moderator will need to review your account before your posts will appear publicly.</em></div>}
+          {!html && !loading && <div className={classNames("type-body2", classes.moderationGuidelines)}><em>A moderator will need to review your account before your posts will appear publicly.</em></div>}
         </ContentStyles>
         <DialogActions>
           {isLW && <Button>

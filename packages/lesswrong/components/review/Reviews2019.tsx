@@ -25,10 +25,6 @@ const UsersCurrentUpdateMutation = gql(`
 `);
 
 const styles = defineStyles('Reviews2019', (theme: ThemeType) => ({
-  setting: {
-    ...theme.typography.body2,
-    color: theme.palette.grey[600]
-  },
   settings: {
     marginLeft: 16,
     marginRight: 16,

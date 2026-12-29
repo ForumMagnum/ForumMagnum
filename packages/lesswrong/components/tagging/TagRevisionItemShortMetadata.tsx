@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useDialog } from '../common/withDialog';
 import { ArbitalLogo } from '../icons/ArbitalLogo';
@@ -15,7 +16,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("TagRevisionItemShortMetadata", (theme: ThemeType) => ({
   username: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontWeight: 600,
     fontSize: "1.16rem",
     color: theme.palette.text.normal,
@@ -58,7 +58,7 @@ const TagRevisionItemShortMetadata = ({tag, url, itemDescription, revision}: {
   
   return <>
     {itemDescription}
-    <span className={classes.username}>
+    <span className={classNames("type-content-numerals", classes.username)}>
       <UsersNameDisplay user={revision.user}/>
     </span>
     {" "}

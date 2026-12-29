@@ -4,7 +4,7 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { useCurrentUser } from '../common/withUser';
 import CKEditor from '@/lib/vendor/ckeditor5-react/ckeditor';
 import { getCkPostEditor, getCkCommentEditor } from '@/lib/wrapCkEditor';
-import { ckEditorStyles } from '@/themes/stylePiping';
+import { ckEditorPluginStyles } from '../editor/ckEditorStyles';
 import classNames from 'classnames';
 import { useMessages } from '../common/withMessages';
 import ContentStyles from "../common/ContentStyles";
@@ -101,7 +101,6 @@ const styles = defineStyles('ExternalPostImporter', (theme: ThemeType) => ({
     '& .ck.ck-editor__editable': {
       minHeight: 100,
     },
-    ...ckEditorStyles(theme),
     padding: 10,
     backgroundColor: theme.palette.grey[120],
   },
@@ -110,7 +109,6 @@ const styles = defineStyles('ExternalPostImporter', (theme: ThemeType) => ({
     '& .ck.ck-editor__editable': {
       minHeight: 100,
     },
-    ...ckEditorStyles(theme),
     padding: 10,
     backgroundColor: theme.palette.grey[120],
   },
@@ -152,6 +150,7 @@ const ImportedPostEditor = ({post, onContentChange, useLexical}: {
   useLexical: boolean;
 }) => {
   const classes = useStyles(styles);
+  const ckEditorClasses = useStyles(ckEditorPluginStyles);
   const [editorValue, setEditorValue] = useState<string>(post.content || '');
   const ckEditorRef = useRef<CKEditor<any> | null>(null);
   const editorRef = useRef<any>(null);
@@ -161,7 +160,7 @@ const ImportedPostEditor = ({post, onContentChange, useLexical}: {
   }, [editorValue, onContentChange]);
 
   return (
-    <div className={classes.editorContainer}>
+    <div className={classNames(ckEditorClasses.ckWrapper, classes.editorContainer)}>
       <ContentStyles contentType="post">
         {useLexical ? (
           <LexicalEditor
@@ -199,6 +198,7 @@ const CommentEditor = ({onPublish, onCancel, useLexical}: {
   useLexical: boolean;
 }) => {
   const classes = useStyles(styles);
+  const ckEditorClasses = useStyles(ckEditorPluginStyles);
   const [commentValue, setCommentValue] = useState<string>('');
   const ckEditorRef = useRef<CKEditor<any> | null>(null);
   const editorRef = useRef<any>(null);
@@ -206,7 +206,7 @@ const CommentEditor = ({onPublish, onCancel, useLexical}: {
   const isButtonDisabled = commentValue.trim() === '';
 
   return (
-    <div className={classes.commentEditorContainer}>
+    <div className={classNames(ckEditorClasses.ckWrapper, classes.commentEditorContainer)}>
       <ContentStyles contentType="comment">
         {useLexical ? (
           <LexicalEditor

@@ -5,7 +5,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("SearchChip", (theme: ThemeType) => ({
   chip: {
-    ...theme.typography.body2,
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
@@ -61,7 +60,7 @@ const SearchChip = ({selected, onToggle, Icon, children, className}: {
     type="button"
     role="checkbox"
     aria-checked={selected}
-    className={classNames(classes.chip, {[classes.selected]: selected}, className)}
+    className={classNames("type-body2", classes.chip, {[classes.selected]: selected}, className)}
     onClick={onToggle}
   >
     {Icon && <Icon className={classes.icon} />}

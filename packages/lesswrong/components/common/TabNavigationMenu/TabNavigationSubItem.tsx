@@ -9,7 +9,6 @@ const iconPadding = (theme: ThemeType) => iconWidth + 16;
 
 const styles = defineStyles("TabNavigationSubItem", (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
     display: "block",
     paddingBottom: 8,
     // padding reflects how large an icon+padding is
@@ -34,7 +33,7 @@ const TabNavigationSubItem = ({children, className}: {
   className?: string,
 }) => {
   const classes = useStyles(styles);
-  return <div className={classNames(classes.root, className)}>
+  return <div className={classNames("type-body2", classes.root, className)}>
     {children}
   </div>
 }

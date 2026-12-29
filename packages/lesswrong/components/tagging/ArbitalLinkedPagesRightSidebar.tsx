@@ -52,7 +52,6 @@ const styles = defineStyles("ArbitalLinkedPages", (theme: ThemeType) => ({
     marginBottom: 20,
   },
   linkedTagsSectionTitle: {
-    ...theme.typography.subtitle,
     fontWeight: 400,
     fontSize: '1.0rem',
     fontVariant: 'all-petite-caps',
@@ -78,7 +77,6 @@ const styles = defineStyles("ArbitalLinkedPages", (theme: ThemeType) => ({
     flexWrap: 'wrap',
     columnGap: '8px',
     rowGap: 0,
-    ...theme.typography.body2,
     '& > div > span:first-child': {
       color: theme.palette.grey[600],
     },
@@ -106,7 +104,6 @@ const styles = defineStyles("ArbitalLinkedPages", (theme: ThemeType) => ({
     },
   },
   parentChildRelationships: {
-    ...theme.typography.body2,
     color: theme.palette.grey[600],
     display: 'flex',
     flexDirection: 'column',
@@ -231,7 +228,7 @@ const LinkedPageListSection = ({ title, linkedPages, children, limit }: {
   }
 
   return <div className={classes.linkedTagsSection}>
-    <div className={classes.linkedTagsSectionTitle}>{title}</div>
+    <div className={classNames("type-subtitle", classes.linkedTagsSectionTitle)}>{title}</div>
     {linkedPages.slice(0, limit).map((linkedPage) => <LinkedPageDisplay key={linkedPage.slug} linkedPage={linkedPage} />)}
     {children}
   </div>
@@ -262,7 +259,7 @@ export const ArbitalRelationshipsSmallScreen = ({arbitalLinkedPages, selectedLen
   return (
     <AnalyticsContext pageSectionContext="wikitagRelationshipsSmallScreen">
       <ContentStyles contentType="tag">
-        <div className={classes.mobileRelationships}>
+        <div className={classNames("type-body2", classes.mobileRelationships)}>
           {requirements.length > 0 && (
             <div className={classes.relationshipRow}>
               <span className={classes.spaceAfterWord}>{'Requires: '}</span>
@@ -305,7 +302,7 @@ export const ParentsAndChildrenSmallScreen: FC<{ arbitalLinkedPages?: ArbitalLin
   return (
     <AnalyticsContext pageSectionContext="wikitagParentsAndChildrenSmallScreens">
       <ContentStyles contentType="tag" className={classes.parentsAndChildrenSmallScreensRoot}>
-        <div className={classes.parentChildRelationships}>
+        <div className={classNames("type-body2", classes.parentChildRelationships)}>
           {parents.length > 0 && <div className={classes.parentsOrChildrensSection}>
             <div className={classes.parentsOrChildrensSectionTitle}>Parents:</div>
             {parents.map((parent: ArbitalLinkedPage) => (

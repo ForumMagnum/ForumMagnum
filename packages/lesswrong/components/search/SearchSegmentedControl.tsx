@@ -16,7 +16,6 @@ const styles = defineStyles("SearchSegmentedControl", (theme: ThemeType) => ({
     width: "100%",
   },
   segment: {
-    ...theme.typography.body2,
     flex: "1 1 auto",
     minWidth: 0,
     minHeight: 26,
@@ -114,7 +113,7 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
       aria-checked={index === checkedIndex}
       aria-label={segment.ariaLabel}
       tabIndex={index === tabStop ? 0 : -1}
-      className={classNames(classes.segment, {[classes.checked]: index === checkedIndex})}
+      className={classNames("type-body2", classes.segment, {[classes.checked]: index === checkedIndex})}
       onClick={() => select(index)}
       onKeyDown={(event) => onKeyDown(event, index)}
     >

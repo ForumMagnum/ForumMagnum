@@ -34,7 +34,7 @@ function getCarouselSections(classes: JssStyles) {
       minorTitle: "If Anyone Builds It",
       subtitle: <div>
         <div><Link to="/posts/mve2bunf6YfTeiAvd/meetup-month-1#If_Anyone_Builds_It_reading_groups">If Anyone Builds It, Everyone Dies</Link> is launching September 16th. You can <Link to="https://airtable.com/appgM36VHCg9MDEU3/shr4mK6ihTss27kzI">sign up here</Link> to get help facilitating a reading group.</div>
-        <Link to={`/newPost?eventForm=true&IFANYONE=true`} target="_blank" rel="noopener noreferrer" className={classes.createEventButton}>
+        <Link to={`/newPost?eventForm=true&IFANYONE=true`} target="_blank" rel="noopener noreferrer" className={classNames("type-comment", classes.createEventButton)}>
           <span className={classes.createEventButtonIcon}>+</span> CREATE READING GROUP
         </Link>
       </div>,
@@ -45,7 +45,7 @@ function getCarouselSections(classes: JssStyles) {
       title: "Petrov Day",
       subtitle: <div>
         <div>September 26th is the day Stanislav Petrov didn't destroy the world. Host a <Link to="/posts/mve2bunf6YfTeiAvd/meetup-month-1#Petrov_Day">ceremony</Link> observing the day's significance.</div>
-        <Link to={`/newPost?eventForm=true&PETROV=true`} target="_blank" rel="noopener noreferrer" className={classes.createEventButton}>
+        <Link to={`/newPost?eventForm=true&PETROV=true`} target="_blank" rel="noopener noreferrer" className={classNames("type-comment", classes.createEventButton)}>
           <span className={classes.createEventButtonIcon}>+</span> CREATE PETROV EVENT</Link>
       </div>,
       linkText: "Petrov Day",
@@ -346,7 +346,6 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     transform: 'translateX(0)',
   },
   createEventButton: {
-    ...theme.typography.commentStyle,
     color: `light-dark(${theme.palette.primary.main},${theme.palette.primary.light})`,
     paddingTop: 10,
     fontSize: 15,

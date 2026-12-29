@@ -10,7 +10,6 @@ import { breakpoints } from '@/lib/breakpoints';
 const styles = defineStyles("SectionFooterCheckbox", (theme: ThemeType) => ({
   root: {
     cursor: "pointer",
-    ...theme.typography.body2,
     display: "flex",
     alignItems: "center",
     [breakpoints.down('xs')]: {
@@ -53,7 +52,7 @@ const SectionFooterCheckbox = ({label, onClick, value, disabled, tooltip, toolti
   labelClassName?: string
 }) => {
   const classes = useStyles(styles);
-  const checkbox = <span className={classNames(classes.root, {[classes.disabled]: disabled })} onClick={!disabled ? onClick : undefined}>
+  const checkbox = <span className={classNames("type-body2", classes.root, {[classes.disabled]: disabled })} onClick={!disabled ? onClick : undefined}>
     <Checkbox disableRipple classes={{root: classes.checkbox, checked: classes.checked}} checked={value} />
     <span className={classNames(classes.label, labelClassName)}>{ label }</span>
   </span>

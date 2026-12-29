@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { usePostForTooltip } from '@/components/hooks/usePostForTooltip';
 import { useForumType } from '@/components/hooks/useForumType';
@@ -54,7 +55,6 @@ const styles = defineStyles('ModerationCommentPostContext', (theme: ThemeType) =
     ...highlightSimplifiedStyles,
   },
   continueReading: {
-    ...theme.typography.commentStyle,
     display: 'block',
     marginTop: 8,
     fontSize: 13,
@@ -96,7 +96,7 @@ const ModerationCommentPostContext = ({ postId, showOpeningText }: {
             dangerouslySetInnerHTML={{ __html: highlight }}
             description={`post ${post._id}`}
           />
-          <Link to={postGetPageUrl(post)} className={classes.continueReading}>
+          <Link to={postGetPageUrl(post)} className={classNames("type-comment", classes.continueReading)}>
             Continue reading
           </Link>
         </ContentStyles>

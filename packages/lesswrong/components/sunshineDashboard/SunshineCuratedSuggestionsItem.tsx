@@ -50,8 +50,6 @@ const styles = defineStyles('SunshineCuratedSuggestionsItem', (theme: ThemeType)
     top: 2
   },
   postTitle: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     fontSize: "1rem",
     fontWeight: 500,
   },
@@ -116,7 +114,7 @@ const SunshineCuratedSuggestionsItem = ({post, setCurationPost}: {
           <PostsHighlight post={post} maxLengthWords={600}/>
         </SidebarHoverOver>
         <Link to={postGetPageUrl(post)}
-          className={classNames(classes.postTitle, {
+          className={classNames("type-body2 type-post", classes.postTitle, {
             [classes.titleWithCurationNotice]: !!(!!post.curationNotices?.length),
           })}
         >

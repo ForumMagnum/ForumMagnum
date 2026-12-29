@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { registerComponent } from '@/lib/vulcan-lib/components';
 import type { CommentTreeOptions } from './commentTree';
 import withErrorBoundary from '../common/withErrorBoundary';
@@ -10,7 +11,6 @@ const styles = defineStyles("CommentWithReplies", (theme: ThemeType) => ({
   showChildren: {
     padding: 4,
     paddingLeft: 12,
-    ...theme.typography.body2,
     color: theme.palette.lwTertiary.main,
     display: "block",
     fontSize: 14,
@@ -44,7 +44,7 @@ const CommentWithReplies = ({
 
   const showExtraChildrenButton =
     extraChildrenCount > 0 ? (
-      <a className={classes.showChildren} onClick={() => setMaxChildren(maxChildren + 500)}>
+      <a className={classNames("type-body2", classes.showChildren)} onClick={() => setMaxChildren(maxChildren + 500)}>
         Showing {maxChildren} of {comment.latestChildren.length} replies (Click to show all)
       </a>
     ) : null;

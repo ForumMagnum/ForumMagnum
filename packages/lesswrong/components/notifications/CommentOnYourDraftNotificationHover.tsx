@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import classNames from 'classnames';
 import {useCurrentUser} from "../common/withUser";
 import { NotifPopoverLink } from './useNotificationsPopoverContext';
 import { useQuery } from "@/lib/crud/useQuery";
@@ -24,8 +25,6 @@ const PostsMinimumInfoQuery = gql(`
 const styles = defineStyles('CommentOnYourDraftNotificationHover', (theme: ThemeType) => ({
   root: {
     padding: 16,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-    ...theme.typography.body2,
     maxWidth: 600,
     maxHeight: "70vh",
     overflowY: "auto",
@@ -64,7 +63,7 @@ const CommentOnYourDraftNotificationHover = ({notification}: {
   const comments: DraftCommentNotificationData[] = notification.extraData?.batchedExtraData ?? [notification.extraData ?? {}];
   const commentActionText = getCommentActionText(currentUser, post);
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-content-numerals type-body2", classes.root)}>
     {comments.map((comment, i) => <div key={i}>
       <div>
         {comment.senderUserID

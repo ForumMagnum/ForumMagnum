@@ -70,15 +70,7 @@ import { INSERT_QUERY_INPUT_COMMAND } from '@/components/research/lexical/QueryI
 import { InsertReviewResultsDialog } from '../../embeds/ReviewResultsEmbed/InsertReviewResultsDialog';
 import { INSERT_IFRAME_WIDGET_CLEAR_COMMAND, INSERT_IFRAME_WIDGET_COMMAND } from '../../embeds/IframeWidgetEmbed/IframeWidgetPlugin';
 import { INSERT_LLM_CONTENT_BLOCK_COMMAND } from '@/components/editor/lexicalPlugins/llmContentOutput/LLMContentBlockPlugin';
-import {
-  typeaheadPopover,
-  typeaheadList,
-  typeaheadListItem,
-  typeaheadItem,
-  typeaheadItemText,
-  typeaheadItemIcon,
-  componentPickerMenu,
-} from '../../styles/typeaheadStyles';
+import { typeaheadStyles } from '../../styles/typeaheadStyles';
 import omit from 'lodash/omit';
 import dynamic from 'next/dynamic';
 
@@ -86,18 +78,12 @@ const PasteMarkdownDialog = dynamic(() => import('../PasteMarkdownPlugin/PasteMa
 
 const styles = defineStyles('LexicalComponentPicker', (theme: ThemeType) => ({
   popover: {
-    ...typeaheadPopover(theme),
-    ...componentPickerMenu(),
+    width: 200,
   },
   list: {
-    ...typeaheadList(theme),
     maxHeight: 36 * 10.5,
   },
-  listItem: typeaheadListItem(theme),
-  item: typeaheadItem(theme),
-  text: typeaheadItemText(),
   icon: {
-    ...typeaheadItemIcon(),
     opacity: 0.6,
   },
 }));
@@ -141,13 +127,13 @@ function ComponentPickerMenuItem({index, isSelected, onClick, onMouseEnter, opti
   onMouseEnter: () => void;
   option: ComponentPickerOption;
 }) {
-  const classes = useStyles(styles);
+  const typeaheadClasses = useStyles(typeaheadStyles);
 
   return (
     <li
       key={option.key}
       tabIndex={-1}
-      className={classNames(classes.item, classes.listItem, { selected: isSelected })}
+      className={classNames(typeaheadClasses.item, typeaheadClasses.listItem, { selected: isSelected })}
       ref={option.setRefElement}
       role="option"
       aria-selected={isSelected}
@@ -155,7 +141,7 @@ function ComponentPickerMenuItem({index, isSelected, onClick, onMouseEnter, opti
       onMouseEnter={onMouseEnter}
       onClick={onClick}>
       {option.icon}
-      <span className={classes.text}>{option.title}</span>
+      <span className={typeaheadClasses.itemText}>{option.title}</span>
     </li>
   );
 }
@@ -206,6 +192,7 @@ function useBaseOptions(
   isSuggestionMode: boolean,
 ) {
   const classes = useStyles(styles);
+  const typeaheadClasses = useStyles(typeaheadStyles);
   const { flash } = useMessages();
   const isAdminUser = userIsAdmin(currentUser);
   return [
@@ -247,7 +234,7 @@ function useBaseOptions(
       }
     }),
     new ComponentPickerOption('Footnote', {
-      icon: <CkFootnoteIcon className={classes.icon} />,
+      icon: <CkFootnoteIcon className={classNames(typeaheadClasses.itemIcon, classes.icon)} />,
       keywords: ['footnote', 'note', 'reference'],
       onSelect: () =>
         editor.dispatchCommand(INSERT_FOOTNOTE_COMMAND, {}),
@@ -464,6 +451,7 @@ export default function ComponentPickerMenuPlugin({ isSuggestionMode = false }: 
   );
 
   const classes = useStyles(styles);
+  const typeaheadClasses = useStyles(typeaheadStyles);
 
   return (
     <>
@@ -478,8 +466,8 @@ export default function ComponentPickerMenuPlugin({ isSuggestionMode = false }: 
         ) =>
           anchorElementRef.current && options.length
             ? ReactDOM.createPortal(
-                <div className={classes.popover}>
-                  <ul className={classes.list}>
+                <div className={classNames(typeaheadClasses.popover, classes.popover)}>
+                  <ul className={classNames(typeaheadClasses.list, classes.list)}>
                     {options.map((option, i: number) => (
                       <ComponentPickerMenuItem
                         index={i}

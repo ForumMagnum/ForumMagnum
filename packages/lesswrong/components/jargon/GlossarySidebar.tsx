@@ -39,8 +39,6 @@ const styles = defineStyles("GlossarySidebar", (theme: ThemeType) => ({
   },
   jargonTerm: {
     paddingTop: 2,
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     fontSize: "1.1rem",
     color: theme.palette.grey[800],
     cursor: 'pointer',
@@ -59,7 +57,7 @@ const styles = defineStyles("GlossarySidebar", (theme: ThemeType) => ({
     "&:hover": {
       maxHeight: 'unset',
       // Show the pin icon when hovering over the glossary container
-      "& $pinIcon, & $pinnedPinIcon, & $unapprovedTermsCount, & $showAllTermsButton": {
+      "& $pinIcon, & $pinnedPinIcon, & $showAllTermsButton": {
         opacity: hoverOpacity
       },
       "& $pinIcon": {
@@ -106,9 +104,6 @@ const styles = defineStyles("GlossarySidebar", (theme: ThemeType) => ({
     '& $pinnedPinIcon': {
       opacity: highOpacity, 
     },
-    '& $unapprovedTermsCount': {
-      opacity: highOpacity,
-    },
   },
   titleRow: {
     display: 'flex',
@@ -119,8 +114,6 @@ const styles = defineStyles("GlossarySidebar", (theme: ThemeType) => ({
     marginBottom: 12,
   },
   title: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     fontWeight: 600,
     marginRight: 6,
     marginBottom: 0,
@@ -174,13 +167,6 @@ const styles = defineStyles("GlossarySidebar", (theme: ThemeType) => ({
   showAllTermsTooltipPopper: {
     maxWidth: 200,
   },
-  unapprovedTermsCount: {
-    margin: 0,
-    marginTop: -3,
-    ...theme.typography.body2,
-    fontSize: '1rem',
-    opacity: pinnedOpacity,
-  }
 }))
 
 const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCount, unapprovedTermsCount}: {
@@ -238,7 +224,7 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
         // The terms in the glossary should always have tooltips
         isFirstOccurrence
       >
-        <div className={classNames(classes.jargonTerm, !jargonTerm.approved && classes.unapproved)}>{jargonTerm.term}</div>
+        <div className={classNames("type-body2 type-post", classes.jargonTerm, !jargonTerm.approved && classes.unapproved)}>{jargonTerm.term}</div>
       </JargonTooltip>
     </div>);
   });
@@ -258,7 +244,7 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
         isFirstOccurrence
         replacedSubstrings={replacedSubstrings}
       >
-        <div className={classNames(classes.jargonTerm, !jargonTerm.approved && classes.unapproved)}>{jargonTerm.term}</div>
+        <div className={classNames("type-body2 type-post", classes.jargonTerm, !jargonTerm.approved && classes.unapproved)}>{jargonTerm.term}</div>
       </JargonTooltip>
     </div>);
   }) : null;
@@ -286,7 +272,7 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
       popperClassName={classes.titleRowTooltipPopper}
     >
       <div className={classes.titleRow} onClick={() => togglePin('clickGlossaryContainer')}>
-        <h3 className={classes.title}>
+        <h3 className={classNames("type-body2 type-post", classes.title)}>
           Glossary
         </h3> 
         <ForumIcon icon="Dictionary" className={classNames(classes.pinIcon, displayAsPinned && classes.pinnedPinIcon)} />
@@ -298,7 +284,7 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
     <LWTooltip title={<div>Pin to {displayAsPinned ? 'hide' : 'show'} a hacky AI generated glossary<br/> that the author doesn't endorse<div><em>(Opt/Alt + Shift + G)</em></div></div>} inlineBlock={false} placement='top-end' popperClassName={classes.titleRowTooltipPopper}>
       <div className={classes.titleRow} onClick={(e) => setShowAllTerms(e, !showAllTerms, 'unapprovedGlossaryClick')}  {...unapprovedHoverHandlers}>
         <ForumIcon icon="Dictionary" className={classNames(classes.pinIcon, classes.unapprovedPinIcon, displayAsPinned && classes.pinnedPinIcon)} /> 
-        {displayAsPinned && <p className={classes.title}>Glossary (Auto)</p>}
+        {displayAsPinned && <p className={classNames("type-body2 type-post", classes.title)}>Glossary (Auto)</p>}
       </div>
     </LWTooltip>
   )

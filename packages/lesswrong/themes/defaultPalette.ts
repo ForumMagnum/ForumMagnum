@@ -155,7 +155,7 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
   primaryAlpha,
   boxShadowColor,
   greyBorder,
-  // References to the CSS variables that getTailwindPaletteVariables defines from
+  // References to the CSS variables that getThemeVariables defines from
   // `fontStacks`. Styles should use these, so that the lists of fonts aren't
   // repeated in every stylesheet.
   fonts: {

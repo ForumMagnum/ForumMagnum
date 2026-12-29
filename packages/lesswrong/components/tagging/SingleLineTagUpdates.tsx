@@ -45,7 +45,6 @@ const styles = defineStyles('SingleLineTagUpdates', (theme: ThemeType) => ({
     padding: 4,
     fontFamily: theme.typography.fontFamily,
     fontSize: 17,
-    ...theme.typography.smallCaps
   },
   expandedBody: {
     marginTop: 8,
@@ -119,7 +118,7 @@ const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users
   const content = <div className={classNames(classes.root, !expanded && collapsedClassName)}>
     <div className={classes.metadata} onClick={_ev => setExpanded(!expanded)}>
 
-      <div className={classes.title} >
+      <div className={classNames("type-small-caps", classes.title)} >
         <Link to={tagGetUrl(tag)}>{tag.name}</Link>
       </div>
 

@@ -1,5 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
+import classNames from 'classnames';
 import Info from '@/lib/vendor/@material-ui/icons/src/Info';
 import { siteNameWithArticleSetting } from '../../../lib/instanceSettings';
 import { useCurrentUser } from '../../common/withUser';
@@ -26,14 +27,7 @@ const styles = defineStyles('PostBodyPrefix', (theme: ThemeType) => ({
     textAlign: "center",
     marginBottom: 32
   },
-  reviewLabel: {
-    ...theme.typography.postStyle,
-    ...theme.typography.contentNotice,
-    marginBottom: 8,
-  },
   contentNotice: {
-    ...theme.typography.contentNotice,
-    ...theme.typography.postStyle,
     maxWidth: 600
   },
   infoIcon: {
@@ -60,17 +54,17 @@ const PostBodyPrefix = ({post, revision}: {
 
     <AlignmentPendingApprovalMessage post={post} />
 
-    {post.shortform && post.draft && <div className={classes.contentNotice}>
+    {post.shortform && post.draft && <div className={classNames("type-content-notice type-post", classes.contentNotice)}>
       {getShortformDraftMessage()}
     </div>}
-    {post.shortform && !post.draft && <div className={classes.contentNotice}>
+    {post.shortform && !post.draft && <div className={classNames("type-content-notice type-post", classes.contentNotice)}>
       <>
         This is a special post for quick takes by <UsersNameDisplay user={post.user}/>. Only they can create top-level comments. Comments here also appear on the <Link to="/quicktakes">Quick Takes page</Link> and <Link to="/allPosts">All Posts page</Link>.
       </>
     </div>}
 
     {post.rejected && <RejectionNotice rejectedReason={post.rejectedReason}/>}
-    {!post.rejected && post.authorIsUnreviewed && !post.draft && <div className={classes.contentNotice}>
+    {!post.rejected && post.authorIsUnreviewed && !post.draft && <div className={classNames("type-content-notice type-post", classes.contentNotice)}>
       {currentUser?._id === post.userId
         ? "Because this is your first post, this post is awaiting moderator approval."
         : "This post is unlisted and is still awaiting moderation.\nUsers' first posts need to be approved by a moderator."

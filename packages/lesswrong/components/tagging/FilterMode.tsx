@@ -60,7 +60,6 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     }),
     border: `1px solid light-dark(${theme.palette.grey[200]},${theme.palette.greyAlpha(0.07)})`,
     borderRadius: 3,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     display: "inline-block",
     flexGrow: 1,
     textAlign: "center",
@@ -124,7 +123,6 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
   filterButton: {
     marginRight: 16,
     color: theme.palette.grey[500],
-    ...theme.typography.smallText,
     display: "inline-block",
     cursor: "pointer",
     userSelect: "none",
@@ -253,7 +251,7 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
   // Show a `+` in front of the custom "other" input if there's a custom additive value (rather than multiplicative)
   const showPlusSign = typeof otherValue === 'number' && otherValue >= 1;
 
-  return <span {...eventHandlers} className={classes.tag}>
+  return <span {...eventHandlers} className={classNames("type-content-numerals", classes.tag)}>
     <AnalyticsContext pageElementContext="tagFilterMode" tagId={tagId} tagName={label}>
       {tag ? (
         <>
@@ -269,13 +267,13 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
         <div className={classes.filtering}>
           <div className={classes.filterRow}>
             <LWTooltip title={filterModeToTooltip("Hidden")}>
-              <span className={classNames(classes.filterButton, {[classes.selected]: mode==="Hidden"})} onClick={_ev => setMode("Hidden")}>
+              <span className={classNames("type-small-text", classes.filterButton, {[classes.selected]: mode==="Hidden"})} onClick={_ev => setMode("Hidden")}>
                 Hidden
               </span>
             </LWTooltip>
             <LWTooltip title={filterModeToTooltip(reducedVal)}>
               <span
-                className={classNames(classes.filterButton, {[classes.selected]: [0.5, "Reduced"].includes(mode)})}
+                className={classNames("type-small-text", classes.filterButton, {[classes.selected]: [0.5, "Reduced"].includes(mode)})}
                 onClick={_ev => setMode(reducedVal)}
               >
                 {reducedName}
@@ -283,19 +281,19 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
             </LWTooltip>
             <div className={classes.defaultLabel}>
               <LWTooltip title={filterModeToTooltip("Default")}>
-                <span className={classNames(classes.filterButton, {[classes.selected]: mode===0 || mode==="Default"})} onClick={_ev => setMode("Default")}>
+                <span className={classNames("type-small-text", classes.filterButton, {[classes.selected]: mode===0 || mode==="Default"})} onClick={_ev => setMode("Default")}>
                   Default
                 </span>
               </LWTooltip>
             </div>
             <LWTooltip title={filterModeToTooltip(25)}>
-              <span className={classNames(classes.filterButton, {[classes.selected]: [25, "Subscribed"].includes(mode)})} onClick={_ev => setMode(25)}>
+              <span className={classNames("type-small-text", classes.filterButton, {[classes.selected]: [25, "Subscribed"].includes(mode)})} onClick={_ev => setMode(25)}>
               {userHasNewTagSubscriptions(currentUser) ? "Subscribed" : "Promoted"}
               </span>
             </LWTooltip>
             <LWTooltip title={"Enter a custom karma filter. Values between 0 and 1 are multiplicative, other values are absolute changes to the karma of the post."}>
               {showPlusSign && <span>+</span>}
-              <span className={classes.filterButton}>
+              <span className={classNames("type-small-text", classes.filterButton)}>
                 <Input
                   placeholder="Other"
                   type="number"

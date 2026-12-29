@@ -40,7 +40,6 @@ const styles = defineStyles('TagPreview', (theme: ThemeType) => ({
     overflowY: 'auto',
   },
   title: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: "1.2rem",
     color: theme.palette.grey[900],
     fontWeight: 600,
@@ -49,8 +48,6 @@ const styles = defineStyles('TagPreview', (theme: ThemeType) => ({
     paddingTop: 12,
   },
   relatedTagWrapper: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     fontSize: "1.1rem",
     color: theme.palette.grey[900],
     display: '-webkit-box',
@@ -65,7 +62,6 @@ const styles = defineStyles('TagPreview', (theme: ThemeType) => ({
     borderTop: theme.palette.border.extraFaint,
     paddingTop: 6,
     display: "flex",
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.lwTertiary.main,
     marginTop: 6,
     marginBottom: 2
@@ -252,7 +248,7 @@ const TagPreview = ({
         {showRelatedTags &&
           <div className={classes.relatedTags}>
             {tag.parentTag &&
-              <div className={classes.relatedTagWrapper}>
+              <div className={classNames("type-body2 type-post", classes.relatedTagWrapper)}>
                 Parent topic:{" "}
                 <Link
                   className={classes.relatedTagLink}
@@ -264,7 +260,7 @@ const TagPreview = ({
             }
             {tag.subTags.length
               ? (
-                <div className={classes.relatedTagWrapper}>
+                <div className={classNames("type-body2 type-post", classes.relatedTagWrapper)}>
                   <span>
                     {subTagName}:&nbsp;{tag.subTags.map((subTag, idx) => (
                       <Fragment key={idx}>
@@ -301,7 +297,7 @@ const TagPreview = ({
             : <Loading />
           }
           {hasFooter &&
-            <div className={classes.footer}>
+            <div className={classNames("type-content-numerals", classes.footer)}>
               {autoApplied &&
                 <span className={classes.autoApplied}>
                   Tag was auto-applied
@@ -333,7 +329,7 @@ const TagPreviewTitle = ({tag}: {
   }
 
   // TODO Add comment count and like count
-  return <div className={classNames(classes.title)}>
+  return <div className={classNames("type-content-numerals", classes.title)}>
     {tag.name}
   </div>
 }

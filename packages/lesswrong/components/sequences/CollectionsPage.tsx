@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
+import classNames from 'classnames';
 import { userCanDo, userOwns } from '../../lib/vulcan-users/permissions';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -75,7 +76,6 @@ const styles = defineStyles('CollectionsPage', (theme: ThemeType) => ({
     fontFamily: theme.typography.commentStyle.fontFamily
   },
   title: {
-    ...theme.typography.headerStyle,
     fontWeight: "bold",
     textTransform: "uppercase",
     borderTopStyle: "solid",
@@ -164,7 +164,7 @@ const CollectionsPage = ({documentId}: {
         </div>}
       >
         <div className={classes.section}>
-          {collection.title && <Typography variant="display3" className={classes.title}>{collection.title}</Typography>}
+          {collection.title && <Typography variant="display3" className={classNames("font-header", classes.title)}>{collection.title}</Typography>}
 
           {canEdit && <SectionButton><a onClick={showEdit}>Edit</a></SectionButton>}
 

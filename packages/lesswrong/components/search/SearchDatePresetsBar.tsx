@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import classNames from 'classnames';
 import CalendarDaysIcon from '@heroicons/react/24/outline/CalendarDaysIcon';
 import { SearchDatePeriod, SearchDateRange, allTime, searchDatePeriods } from '@/lib/search/searchFilters';
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -28,7 +29,6 @@ const styles = defineStyles("SearchDatePresetsBar", (theme: ThemeType) => ({
     boxShadow: `0 4px 16px ${theme.palette.boxShadowColor(0.2)}`,
   },
   field: {
-    ...theme.typography.body2,
     display: "flex",
     alignItems: "center",
     gap: 8,
@@ -37,7 +37,6 @@ const styles = defineStyles("SearchDatePresetsBar", (theme: ThemeType) => ({
   },
   fieldLabel: {minWidth: 40},
   dateInput: {
-    ...theme.typography.body2,
     flex: 1,
     minWidth: 0,
     height: 32,
@@ -118,14 +117,14 @@ function SearchDateRangePopup({value, onApply, onClose}: {
         apply();
       }
     }}>
-    <label className={classes.field}>
+    <label className={classNames("type-body2", classes.field)}>
       <span className={classes.fieldLabel}>From</span>
-      <input ref={fromRef} type="date" className={classes.dateInput} value={from} max={to || undefined}
+      <input ref={fromRef} type="date" className={classNames("type-body2", classes.dateInput)} value={from} max={to || undefined}
         onChange={(event) => setFrom(event.currentTarget.value)} />
     </label>
-    <label className={classes.field}>
+    <label className={classNames("type-body2", classes.field)}>
       <span className={classes.fieldLabel}>To</span>
-      <input type="date" className={classes.dateInput} value={to} min={from || undefined}
+      <input type="date" className={classNames("type-body2", classes.dateInput)} value={to} min={from || undefined}
         onChange={(event) => setTo(event.currentTarget.value)} />
     </label>
     <div className={classes.actions}>

@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { useDialog } from '../common/withDialog';
 import { useCurrentUser } from '../common/withUser';
 import { useMessages } from '../common/withMessages';
@@ -13,8 +14,6 @@ const styles = defineStyles("ReportUserButton", (theme: ThemeType) => ({
     textAlign: "right",
   },
   reportUserBtn: {
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
     background: 'none',
     color: theme.palette.primary.main,
     padding: 0,
@@ -50,7 +49,7 @@ const ReportUserButton = ({user}: {
   }
   if (currentUser && (currentUser._id !== user._id)) {
     return <SingleColumnSection className={classes.reportUserSection}>
-      <button className={classes.reportUserBtn} onClick={reportUser}>Report user</button>
+      <button className={classNames("type-comment type-body2", classes.reportUserBtn)} onClick={reportUser}>Report user</button>
     </SingleColumnSection>
   } else {
     return null;

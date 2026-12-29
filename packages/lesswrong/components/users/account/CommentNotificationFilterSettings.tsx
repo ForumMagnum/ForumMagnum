@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useObserver } from '@/components/hooks/useObserver';
 import { useQuery } from '@/lib/crud/useQuery';
@@ -104,7 +105,6 @@ const styles = defineStyles('CommentNotificationFilterSettings', (theme: ThemeTy
     marginTop: 2,
   },
   expression: {
-    ...theme.typography.code,
     display: 'block',
     fontSize: 11.5,
     color: theme.palette.grey[600],
@@ -158,9 +158,8 @@ const styles = defineStyles('CommentNotificationFilterSettings', (theme: ThemeTy
     paddingLeft: 18,
   },
   helpName: {
-    ...theme.typography.code,
     fontSize: 11.5,
-    padding: '1px 3px',
+    padding: 3,
   },
 }));
 
@@ -194,7 +193,7 @@ const CommentNotificationFilterOption = ({ name, description, expression, count,
           {count !== null && <span className={classes.count}>{count} in the past week</span>}
         </div>
         {description && <div className={classes.description}>{description}</div>}
-        {expression && <code className={classes.expression}>{expression}</code>}
+        {expression && <code className={classNames("type-code", classes.expression)}>{expression}</code>}
         {children}
       </div>
     </label>
@@ -291,10 +290,10 @@ const CommentNotificationFilterSettings = ({ settings, updateSettings }: {
             <SettingsSaveButton saving={saving} onClick={() => void saveDraft()} />
           </div>}
           <div className={classes.help}>
-            Combine these with <code className={classes.helpName}>and</code>, <code className={classes.helpName}>or</code>, <code className={classes.helpName}>not</code> and parentheses. Compare numbers with <code className={classes.helpName}>{'>= <= > < == !='}</code>.
+            Combine these with <code className={classNames("type-code", classes.helpName)}>and</code>, <code className={classNames("type-code", classes.helpName)}>or</code>, <code className={classNames("type-code", classes.helpName)}>not</code> and parentheses. Compare numbers with <code className={classNames("type-code", classes.helpName)}>{'>= <= > < == !='}</code>.
             <ul className={classes.helpList}>
               {FILTER_VARIABLES.map(variable => <li key={variable.name}>
-                <code className={classes.helpName}>{variable.name}</code>: {variable.description}
+                <code className={classNames("type-code", classes.helpName)}>{variable.name}</code>: {variable.description}
               </li>)}
             </ul>
           </div>

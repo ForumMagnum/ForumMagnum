@@ -39,23 +39,9 @@ import {INSERT_CALENDLY_COMMAND} from '../../embeds/CalendlyEmbed/CalendlyPlugin
 import {INSERT_LWARTIFACTS_COMMAND} from '../../embeds/LWArtifactsEmbed/LWArtifactsPlugin';
 import { YoutubeIcon } from '../../icons/YoutubeIcon';
 // import { XIcon } from '../../icons/XIcon';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
-import {
-  typeaheadPopover,
-  typeaheadList,
-  typeaheadListItem,
-  typeaheadItem,
-  typeaheadItemText,
-} from '../../styles/typeaheadStyles';
-
-const styles = defineStyles('LexicalAutoEmbed', (theme: ThemeType) => ({
-  popover: typeaheadPopover(theme),
-  list: typeaheadList(theme),
-  listItem: typeaheadListItem(theme),
-  item: typeaheadItem(theme),
-  text: typeaheadItemText(),
-}));
+import { typeaheadStyles } from '../../styles/typeaheadStyles';
 
 interface PlaygroundEmbedConfig extends EmbedConfig {
   // Human readable name of the embedded content e.g. Tweet or Google Map.
@@ -517,20 +503,20 @@ function AutoEmbedMenuItem({index, isSelected, onClick, onMouseEnter, option}: {
   onMouseEnter: () => void;
   option: AutoEmbedOption;
 }) {
-  const classes = useStyles(styles);
+  const typeaheadClasses = useStyles(typeaheadStyles);
 
   return (
     <li
       key={option.key}
       tabIndex={-1}
-      className={classNames(classes.item, classes.listItem, { selected: isSelected })}
+      className={classNames(typeaheadClasses.item, typeaheadClasses.listItem, { selected: isSelected })}
       ref={option.setRefElement}
       role="option"
       aria-selected={isSelected}
       id={'typeahead-item-' + index}
       onMouseEnter={onMouseEnter}
       onClick={onClick}>
-      <span className={classes.text}>{option.title}</span>
+      <span className={typeaheadClasses.itemText}>{option.title}</span>
     </li>
   );
 }
@@ -541,11 +527,11 @@ function AutoEmbedMenu({options, selectedItemIndex, onOptionClick, onOptionMouse
   onOptionMouseEnter: (index: number) => void;
   options: Array<AutoEmbedOption>;
 }) {
-  const classes = useStyles(styles);
+  const typeaheadClasses = useStyles(typeaheadStyles);
 
   return (
-    <div className={classes.popover}>
-      <ul className={classes.list}>
+    <div className={typeaheadClasses.popover}>
+      <ul className={typeaheadClasses.list}>
         {options.map((option: AutoEmbedOption, i: number) => (
           <AutoEmbedMenuItem
             index={i}
@@ -658,7 +644,7 @@ export default function AutoEmbedPlugin(): JSX.Element {
     ];
   };
 
-  const classes = useStyles(styles);
+  const typeaheadClasses = useStyles(typeaheadStyles);
 
   return (
     <>
@@ -674,7 +660,7 @@ export default function AutoEmbedPlugin(): JSX.Element {
           anchorElementRef.current
             ? ReactDOM.createPortal(
                 <div
-                  className={classes.popover}
+                  className={typeaheadClasses.popover}
                   style={{
                     marginLeft: `${Math.max(
                       parseFloat(anchorElementRef.current.style.width) - 200,

@@ -59,7 +59,6 @@ const styles = defineStyles("ClaudeOnboardingModal", (theme: ThemeType) => ({
     border: "none",
     background: theme.palette.buttons.shareWithClaude,
     cursor: "pointer",
-    ...theme.typography.commentStyle,
     fontSize: 13,
     fontWeight: 600,
     color: theme.palette.text.alwaysWhite,
@@ -87,12 +86,6 @@ const styles = defineStyles("ClaudeOnboardingModal", (theme: ThemeType) => ({
     margin: "12px auto 4px",
     marginLeft: -20,
     borderRadius: 6,
-  },
-  loading: {
-    ...theme.typography.commentStyle,
-    fontSize: 14,
-    color: theme.palette.grey[600],
-    padding: "8px 0",
   },
   error: {
     fontSize: 14,
@@ -191,7 +184,7 @@ const ClaudeOnboardingModal = ({
                   After that, click the following button and send the message to
                   finalize the connection: <button
                     type="button"
-                    className={classNames(classes.claudeButton, classes.confirmButton, !claudeConfirmLink && classes.claudeButtonDisabled)}
+                    className={classNames("type-comment", classes.claudeButton, classes.confirmButton, !claudeConfirmLink && classes.claudeButtonDisabled)}
                     disabled={!claudeConfirmLink}
                     onClick={() => {
                       if (!claudeConfirmLink) return;
@@ -209,7 +202,7 @@ const ClaudeOnboardingModal = ({
         </div>
 
         <div className={classes.footer}>
-          <button type="button" className={classNames(classes.claudeButton, classes.doneButton)} onClick={handleClose}>
+          <button type="button" className={classNames("type-comment", classes.claudeButton, classes.doneButton)} onClick={handleClose}>
             Done
           </button>
         </div>

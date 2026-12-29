@@ -17,7 +17,6 @@ const styles = defineStyles("PrevNextNavigation", (theme: ThemeType) => ({
     },
   },
   button: {
-    ...theme.typography.body2,
     color: `light-dark(${theme.palette.lwTertiary.main},${theme.palette.text.bannerAdOverlay})`,
     ...(theme.isAF && {
       fontWeight: 500,
@@ -36,7 +35,6 @@ const styles = defineStyles("PrevNextNavigation", (theme: ThemeType) => ({
     },
   },
   pageNumber: {
-    ...theme.typography.body2,
     color: theme.palette.grey[600],
     minWidth: "2ch",
     textAlign: "center",
@@ -61,15 +59,15 @@ const PrevNextNavigation = ({ onPrevious, onNext, onNextHoverChange, pageIndex =
   const classes = useStyles(styles);
   const onFirstPage = pageIndex === 0;
   return <div className={classNames(classes.root, className)}>
-    <button type="button" className={classes.button} onClick={onPrevious} disabled={onFirstPage}>
+    <button type="button" className={classNames("type-body2", classes.button)} onClick={onPrevious} disabled={onFirstPage}>
       Prev
     </button>
-    <span className={classNames(classes.pageNumber, onFirstPage && classes.placeholder)}>
+    <span className={classNames("type-body2", classes.pageNumber, onFirstPage && classes.placeholder)}>
       {onFirstPage ? "•" : pageIndex + 1}
     </span>
     <button
       type="button"
-      className={classes.button}
+      className={classNames("type-body2", classes.button)}
       onClick={onNext}
       onPointerEnter={() => onNextHoverChange?.(true)}
       onPointerLeave={() => onNextHoverChange?.(false)}

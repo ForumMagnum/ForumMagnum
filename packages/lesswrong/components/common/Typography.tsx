@@ -1,31 +1,19 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("Typography", (theme: ThemeType) => ({
-  root: {
-    display: "block",
-    margin: 0,
-  },
-  
-  display4: theme.typography.display4,
-  display3: theme.typography.display3,
-  display2: theme.typography.display2,
-  display1: theme.typography.display1,
-  headline: theme.typography.headline,
-  title: theme.typography.title,
-  subheading: theme.typography.subheading,
-  body2: theme.typography.body2,
-  body1: theme.typography.body1,
-  
-  gutterBottom: {
-    marginBottom: "0.35em",
-  },
-}), {stylePriority: -2});
-
-export type TypographyStyles = typeof styles;
 
 type VariantString = "display4"|"display3"|"display2"|"display1"|"headline"|"title"|"subheading"|"body2"|"body1"
+
+const variantClassNames: Record<VariantString, string> = {
+  display4: "type-display4",
+  display3: "type-display3",
+  display2: "type-display2",
+  display1: "type-display1",
+  headline: "type-headline",
+  title: "type-title",
+  subheading: "type-subheading",
+  body2: "type-body2",
+  body1: "type-body1",
+};
 
 const variantToDefaultComponent: Record<VariantString, string> = {
   display4: 'h1',
@@ -49,7 +37,6 @@ export const Typography = ({children, variant, component, className, onClick, gu
   id?: string,
   htmlFor?: string,
 }) => {
-  const classes = useStyles(styles);
   const Component: any = component || variantToDefaultComponent[variant] || "span";
 
   return (
@@ -57,10 +44,10 @@ export const Typography = ({children, variant, component, className, onClick, gu
       id={id}
       htmlFor={htmlFor}
       className={classNames(
-        classes.root,
-        classes[variant],
+        "m-0 block",
+        variantClassNames[variant],
         className,
-        gutterBottom && classes.gutterBottom,
+        gutterBottom && "mb-[0.35em]",
       )}
       onClick={onClick}
     >

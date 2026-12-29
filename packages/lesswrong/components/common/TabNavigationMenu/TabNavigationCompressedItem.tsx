@@ -19,11 +19,6 @@ const styles = defineStyles("TabNavigationCompressedItem", (theme: ThemeType) =>
       height: compressedIconSize,
     }
   },
-  navText: {
-    ...theme.typography.body2,
-    color: theme.palette.grey[700],
-    fontSize: '.8rem',
-  },
   homeIcon: {
     '& svg': {
       position: "relative",

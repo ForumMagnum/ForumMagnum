@@ -13,7 +13,6 @@ import { useStyles } from '../hooks/useStyles';
 const styles = defineStyles("ModerationTemplateItem", (theme: ThemeType) => ({
   root: {
     border: theme.palette.border.commentBorder,
-    ...theme.typography.body2,
     padding: 16,
     background: theme.palette.panelBackground.default,
     marginBottom: 16,
@@ -35,7 +34,7 @@ export const ModerationTemplateItem = ({template}: {
 
   const {hash} = useLocation()
   
-  return <DeferRender ssr={false}><div className={classNames(classes.root, {[classes.deleted]: template.deleted, [classes.highlighted]: hash === `#${template._id}`})}>
+  return <DeferRender ssr={false}><div className={classNames("type-body2", classes.root, {[classes.deleted]: template.deleted, [classes.highlighted]: hash === `#${template._id}`})}>
     <Row>
       <h3>{template.name}{template.deleted && <> [Deleted]</>}</h3>
       <a onClick={() => setEdit(!edit)}><MetaInfo>Edit</MetaInfo></a>

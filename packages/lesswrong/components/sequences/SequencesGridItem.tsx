@@ -18,7 +18,6 @@ const META_PADDING_RIGHT = 8;
 
 const styles = defineStyles('SequencesGridItem', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.postStyle,
 
     boxShadow: theme.palette.boxShadow.default,
     paddingBottom: 0,
@@ -43,7 +42,6 @@ const styles = defineStyles('SequencesGridItem', (theme: ThemeType) => ({
     lineHeight: 1.0,
     paddingTop: 2,
     overflow: "hidden",
-    ...theme.typography.smallCaps,
     marginBottom: 0,
     "&:hover": {
       color: "inherit",
@@ -93,7 +91,6 @@ const styles = defineStyles('SequencesGridItem', (theme: ThemeType) => ({
     top: META_PADDING_TOP - SEQUENCES_SUMMARY_PADDING,
   },
   hoverHeader: {
-    ...theme.typography.postStyle,
     color: theme.palette.text.normal,
     width: `calc(100cqw - ${META_PADDING_LEFT + META_PADDING_RIGHT}px)`,
   },
@@ -129,7 +126,7 @@ const SequenceTitleAndAuthor = ({sequence, showAuthor, clampTitle}: {
   const classes = useStyles(styles);
 
   return <>
-    <div className={classNames(classes.title, clampTitle && classes.titleClamped)}>
+    <div className={classNames("type-small-caps", classes.title, clampTitle && classes.titleClamped)}>
       {sequence.draft && <span className={classes.draft}>[Draft] </span>}
       {sequence.title}
     </div>
@@ -176,7 +173,7 @@ const SequencesGridItem = ({sequence, showAuthor=false, linked=true, image}: {
     </div>
   </>;
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-post", classes.root)}>
     {linked
       ? <div {...eventHandlers}>
           <LinkCard to={getCollectionOrSequenceUrl(sequence)}>
@@ -194,7 +191,7 @@ const SequencesGridItem = ({sequence, showAuthor=false, linked=true, image}: {
             <div className={classes.hover}>
               <SequencesSummary
                 sequence={sequence}
-                header={<div className={classes.hoverHeader}>
+                header={<div className={classNames("type-post", classes.hoverHeader)}>
                   <SequenceTitleAndAuthor sequence={sequence} showAuthor={showAuthor} clampTitle={false} />
                 </div>}
               />

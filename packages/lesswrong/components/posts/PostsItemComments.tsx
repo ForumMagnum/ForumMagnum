@@ -40,7 +40,6 @@ const styles = defineStyles('PostsItemComments', (theme: ThemeType) => ({
     transform:"translate(50%, -50%)",
     color: theme.palette.icon.commentsBubble.commentCount,
     fontVariantNumeric:"lining-nums",
-    ...theme.typography.commentStyle,
     "@media print": {
       color: theme.palette.text.normal,
     },
@@ -79,7 +78,7 @@ const PostsItemComments = ({commentCount, small, onClick, unreadComments, newPro
   return (
     <div className={small ? classes.commentsIconSmall : classes.commentsIconLarge} onClick={onClick}>
       <CommentIcon className={classNames(classes.commentCountIcon, unreadCommentsClass)}/>
-      <div className={classes.commentCount}>
+      <div className={classNames("type-comment", classes.commentCount)}>
         { commentCount }
       </div>
     </div>

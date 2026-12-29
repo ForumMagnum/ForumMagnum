@@ -53,7 +53,6 @@ const styles = defineStyles("SearchPageResults", (theme: ThemeType) => ({
   },
   resultIconCompact: {left: 8, top: 8},
   status: {
-    ...theme.typography.body2,
     padding: 12,
     textAlign: "center",
   },
@@ -138,11 +137,11 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
           />)}
         </div>
         <div ref={sentinel} />
-        {state.t === 'Loading' && !state.quiet && <div className={classes.status} role="status">Loading results…</div>}
-        {state.t === 'Failed' && <div className={classes.status} role="status">
+        {state.t === 'Loading' && !state.quiet && <div className={classNames("type-body2", classes.status)} role="status">Loading results…</div>}
+        {state.t === 'Failed' && <div className={classNames("type-body2", classes.status)} role="status">
           Could not load results. <button type="button" onClick={loadMore}>Try again</button>
         </div>}
-        {state.t === 'Loaded' && !hits.length && <div className={classes.status}>
+        {state.t === 'Loaded' && !hits.length && <div className={classNames("type-body2", classes.status)}>
           <div>No results found. Try a broader query or remove a filter.</div>
           {hasDateFilter && <SearchTextButton onClick={() => setFilters({dateRange: allTime})}>Remove timeframe</SearchTextButton>}
           {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}

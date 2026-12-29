@@ -21,12 +21,13 @@ export const progressBarRoot = (theme: ThemeType) => ({
   paddingRight: 12,
   fontSize: "1.3rem",
   boxShadow: theme.palette.boxShadow.default,
-  ...theme.typography.postStyle
+  fontFamily: theme.typography.postStyle.fontFamily,
+  fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
 })
 
 export const secondaryInfo = (theme: ThemeType) => ({
   display: 'flex',
-  ...theme.typography.commentStyle,
+  fontFamily: theme.typography.commentStyle.fontFamily,
   justifyContent: 'space-between',
   fontSize: '1rem',
   color: theme.palette.text.dim55,

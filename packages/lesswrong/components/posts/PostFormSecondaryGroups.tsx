@@ -19,11 +19,11 @@ import { MuiTextField } from "@/components/form-components/MuiTextField";
 import { FormComponentSelect } from "@/components/form-components/FormComponentSelect";
 import FooterTagList from "../tagging/FooterTagList";
 import FormComponentCheckbox from "../form-components/FormComponentCheckbox";
-import { commentBodyStyles } from "@/themes/stylePiping";
 import LWTooltip from "../common/LWTooltip";
 import { userCanCommentLock } from "@/lib/collections/users/helpers";
 import { TypedReactFormApi } from "../tanstack-form-components/BaseAppForm";
 import { breakpoints } from "@/lib/breakpoints";
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
   root: {
@@ -40,7 +40,6 @@ const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
     },
   },
   secondaryOptionLabel: {
-    ...theme.typography.commentStyle,
     cursor: "pointer",
     padding: 8,
     paddingRight: 8,
@@ -71,7 +70,6 @@ const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
     padding: 24,
     paddingTop: 12,
     width: "100%",
-    ...commentBodyStyles(theme),
     marginTop: 4,
     [breakpoints.down('xs')]: {
       marginTop: 4,
@@ -152,6 +150,7 @@ const PostFormSecondaryGroups = ({
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
 
   const isEvent = !!initialData.isEvent;
   const isDialogue = !!initialData.collabEditorDialogue;
@@ -212,13 +211,13 @@ const PostFormSecondaryGroups = ({
     <div className={classes.root}>
       <div className={classes.secondaryOptions}>
         {secondaryFormGroups.map((group) => (
-          <div key={group.label} className={classNames(classes.secondaryOptionLabel, { [classes.secondaryOptionLabelActive]: expandedFormGroup === group.label })} onClick={() => setExpandedFormGroup(group.label)}>
+          <div key={group.label} className={classNames("type-comment", classes.secondaryOptionLabel, { [classes.secondaryOptionLabelActive]: expandedFormGroup === group.label })} onClick={() => setExpandedFormGroup(group.label)}>
             {group.label}
           </div>
         ))}
       </div>
       <div>
-        {expandedFormGroup === 'Tags' &&  <div className={classes.formGroup}>  
+        {expandedFormGroup === 'Tags' &&  <div className={classNames(commentBodyClassName, classes.formGroup)}>  
           <h3 className={classes.formGroupTitle}>Apply Wikitags</h3>
           <form.Field name="tagRelevance">
             {() => (<FooterTagList
@@ -231,7 +230,7 @@ const PostFormSecondaryGroups = ({
           </form.Field>
       </div>}
 
-        {expandedFormGroup === 'Coauthors' && <div className={classes.formGroup}>
+        {expandedFormGroup === 'Coauthors' && <div className={classNames(commentBodyClassName, classes.formGroup)}>
           <h3 className={classes.formGroupTitle}>Co-Authors</h3>
             <form.Field name="coauthorUserIds">
               {(field) => (
@@ -244,7 +243,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
         </div>}
 
-        {expandedFormGroup === 'Link Preview' && !hideSocialPreviewGroup && <div className={classes.formGroup}>
+        {expandedFormGroup === 'Link Preview' && !hideSocialPreviewGroup && <div className={classNames(commentBodyClassName, classes.formGroup)}>
           <h3 className={classes.formGroupTitle}>Link Preview</h3>
           <div className={classes.fieldWrapper}>
             <form.Field name="socialPreview">
@@ -284,7 +283,7 @@ const PostFormSecondaryGroups = ({
           </div>}
         </div>}
 
-        {expandedFormGroup === 'Admin' && userIsAdminOrMod(currentUser) && <div className={classes.formGroup}>
+        {expandedFormGroup === 'Admin' && userIsAdminOrMod(currentUser) && <div className={classNames(commentBodyClassName, classes.formGroup)}>
           <h3 className={classes.formGroupTitle}>Admin</h3>
           <div className={classes.fieldWrapper}>
             <form.Field name="sticky">
@@ -616,7 +615,7 @@ const PostFormSecondaryGroups = ({
           </div>}
         </div>}
 
-        {expandedFormGroup === 'Options' && <div className={classes.formGroup}>
+        {expandedFormGroup === 'Options' && <div className={classNames(commentBodyClassName, classes.formGroup)}>
           <h3 className={classes.formGroupTitle}>Options</h3>
             {!hideCrosspostControl && form.state.values.userId && userCanEditCrosspostSettings(currentUser, { userId: form.state.values.userId }, forumType) && <div className={classes.fieldWrapper}>
               <form.Field name="fmCrosspost">
@@ -653,7 +652,7 @@ const PostFormSecondaryGroups = ({
             </div>
         </div>}
 
-        {expandedFormGroup === 'Audio' && (userIsAdmin(currentUser) || userIsMemberOf(currentUser, 'podcasters')) && <div className={classes.formGroup}>
+        {expandedFormGroup === 'Audio' && (userIsAdmin(currentUser) || userIsMemberOf(currentUser, 'podcasters')) && <div className={classNames(commentBodyClassName, classes.formGroup)}>
             <h3 className={classes.formGroupTitle}>Audio</h3>
             <div className={classes.fieldWrapper}>
               <form.Field name="podcastEpisodeId">
@@ -668,7 +667,7 @@ const PostFormSecondaryGroups = ({
           </div>
         }
 
-        {expandedFormGroup === 'Moderation' && <div className={classes.formGroup}>
+        {expandedFormGroup === 'Moderation' && <div className={classNames(commentBodyClassName, classes.formGroup)}>
           <h3 className={classes.formGroupTitle}>Moderation</h3>
           <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper)}>
             <form.Field name="moderationGuidelines">
@@ -750,7 +749,7 @@ const PostFormSecondaryGroups = ({
           </div>}
         </div>}
 
-        {/* {expandedFormGroup === 'Glossary' && userCanCreateAndEditJargonTerms(currentUser) && <div className={classes.formGroup}>
+        {/* {expandedFormGroup === 'Glossary' && userCanCreateAndEditJargonTerms(currentUser) && <div className={classNames(commentBodyClassName, classes.formGroup)}>
             <GlossaryEditFormWrapper
               document={form.state.values}
             />

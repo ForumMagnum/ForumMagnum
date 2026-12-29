@@ -89,8 +89,6 @@ const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
     }
   },
   usernameTitle: {
-    ...theme.typography.display3,
-    ...theme.typography.headerStyle,
     marginTop: 0,
   },
   deletedUserName: {
@@ -323,7 +321,7 @@ const UsersProfileFn = ({terms, slug}: {
         <AnalyticsContext pageContext={"userPage"}>
           {/* Bio Section */}
           <SingleColumnSection>
-            <div className={classNames(classes.usernameTitle, {
+            <div className={classNames("type-display3 font-header", classes.usernameTitle, {
               [classes.deletedUserName]: user.deleted
             })}>
               {username}

@@ -44,7 +44,6 @@ const styles = defineStyles('BooksProgressBar', (theme: ThemeType) => ({
   },
   progressText: {
     marginTop: 12,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[500],
     fontSize: "1rem",
   },
@@ -104,7 +103,7 @@ const BooksProgressBar = ({book}: {
         </PostsTooltip>
       ))}
     </div>
-    <div className={classes.progressText}>
+    <div className={classNames("type-content-numerals", classes.progressText)}>
       <LWTooltip title={postsReadTooltip}>{postsReadText}</LWTooltip>
       <LoginToTrack className={classes.loginText}>
         log in to track progress

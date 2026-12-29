@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { reviewIsActive, REVIEW_YEAR } from '../../lib/reviewUtils';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import PostsNewForm from "../posts/PostsNewForm";
@@ -11,7 +12,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('NewLongformReviewForm', (theme: ThemeType) => ({
   text: {
-    ...theme.typography.body2,
     width: 680,
     margin: "auto",
     marginBottom: 60,
@@ -34,7 +34,7 @@ export const NewLongformReviewForm = () => {
   }
 
   return <div>
-    {showText && <div className={classes.text}>
+    {showText && <div className={classNames("type-body2", classes.text)}>
       <h2>Write a longform review</h2>
       <p>Write a broader review, as a top-level post. This can cover a wide variety of "review shaped" thoughts, like:</p>
       <ul>

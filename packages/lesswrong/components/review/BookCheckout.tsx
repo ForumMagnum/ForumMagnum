@@ -11,14 +11,12 @@ import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('BookCheckout', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     
     [breakpoints.down('xs')]: {
       maxWidth: 200,
     },
   },
   checkoutButton: {
-    ...theme.typography.commentStyle,
     height: '36px',
     background: theme.palette.buttons.bookCheckoutButton,
     paddingLeft: 16,
@@ -71,7 +69,7 @@ const ProductDisplay = ({handleClickAmazon, text="Amazon"}: {
   const classes = useStyles(styles);
 
   return <>
-    <button className={classNames(classes.checkoutButton, classes.buyUsButton)} id="checkout-button-amazon-us" role="link" onClick={handleClickAmazon}>
+    <button className={classNames("type-comment", classes.checkoutButton, classes.buyUsButton)} id="checkout-button-amazon-us" role="link" onClick={handleClickAmazon}>
       {`${text} (US) - $30`}
     </button>
     {/* <button className={classNames(classes.checkoutButton, classes.intlButton)} id="checkout-button" role="link" onClick={handleClickStripe}>
@@ -104,7 +102,7 @@ function BookCheckout({ignoreMessages = false, text, link}: {ignoreMessages?: bo
     window.open(link, '_blank');
   }
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-comment", classes.root)}>
     { (message && !ignoreMessages) ? (
       <Message message={message} />
     ) : (

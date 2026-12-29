@@ -4,7 +4,6 @@ import { useDialog } from '../common/withDialog';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import classNames from 'classnames';
 import { CENTRAL_COLUMN_WIDTH } from '../posts/PostsPage/constants';
-import {commentBodyStyles, postBodyStyles} from "../../themes/stylePiping";
 import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
 import { useQuery } from "@/lib/crud/useQuery"
 import { useTracking } from '../../lib/analyticsEvents';
@@ -20,6 +19,7 @@ import ChangeMetricsDisplay from "../tagging/ChangeMetricsDisplay";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import ContentStyles, { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const RevisionMetadataWithChangeMetricsMultiQuery = gql(`
   query multiRevisionTagVersionHistoryQuery($selector: RevisionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -51,9 +51,6 @@ const styles = defineStyles("TagVersionHistoryButton", (theme: ThemeType) => ({
     padding: 24,
     justifyContent: 'space-between'
   },
-  leftColumn: {
-    ...commentBodyStyles(theme),
-  },
   revisionRow: {
     padding: 12,
     cursor: "pointer",
@@ -71,7 +68,6 @@ const styles = defineStyles("TagVersionHistoryButton", (theme: ThemeType) => ({
   },
   selectedRevisionDisplay: {
     width: CENTRAL_COLUMN_WIDTH,
-    ...postBodyStyles(theme)
   },
   restoreButton: {
     textAlign: "center",
@@ -113,6 +109,7 @@ const TagVersionHistory = ({tagId, onClose}: {
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser();
   const [selectedRevisionId,setSelectedRevisionId] = useState<string|null>(null);
   const [revertInProgress,setRevertInProgress] = useState(false);
@@ -153,7 +150,7 @@ const TagVersionHistory = ({tagId, onClose}: {
   
   return <LWDialog open={true} maxWidth={false} onClose={onClose}>
     <div className={classes.root}>
-      <div className={classes.leftColumn}>
+      <div className={commentBodyClassName}>
         {loadingRevisions && <Loading/>}
         {revisions && revisions.map(rev =>
           <div key={rev._id}
@@ -171,7 +168,7 @@ const TagVersionHistory = ({tagId, onClose}: {
           <LoadMore {...loadMoreProps}/>
         </div>
       </div>
-      <div className={classes.selectedRevisionDisplay}>
+      <ContentStyles contentType="post" className={classes.selectedRevisionDisplay}>
         {revision && canRevert && selectedRevisionId && <div className={classes.restoreButton}>
           {revertLoading
             ? <Loading/>
@@ -197,7 +194,7 @@ const TagVersionHistory = ({tagId, onClose}: {
           dangerouslySetInnerHTML={{__html: revision.html ?? ''}}
           description="TagVersionHistory revision"
         />}
-      </div>
+      </ContentStyles>
     </div>
   </LWDialog>
 }

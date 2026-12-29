@@ -40,7 +40,6 @@ const artRowStyles = defineStyles("PostWithArtGrid", (theme: ThemeType) => ({
     flexWrap: 'wrap',
     gap: '10px',
     width: '100%',
-    ...theme.typography.body2,
   },
   image: {
     width: '100%',
@@ -73,7 +72,6 @@ const artRowStyles = defineStyles("PostWithArtGrid", (theme: ThemeType) => ({
     opacity: 0.25,
   },
   imageId: {
-    ...theme.typography.body2,
     color: theme.palette.grey[400],
     fontSize: 10,
   },
@@ -91,7 +89,6 @@ const artRowStyles = defineStyles("PostWithArtGrid", (theme: ThemeType) => ({
     justifyContent: 'space-between',
   },
   upscaleBadge: {
-    ...theme.typography.body2,
     fontSize: 11,
     fontWeight: 600,
     backgroundColor: theme.palette.primary.main,
@@ -100,7 +97,6 @@ const artRowStyles = defineStyles("PostWithArtGrid", (theme: ThemeType) => ({
     borderRadius: 3,
   },
   upscaleButton: {
-    ...theme.typography.body2,
     fontSize: 11,
     cursor: 'pointer',
     color: theme.palette.primary.main,
@@ -192,7 +188,7 @@ export const PostWithArtGrid = ({post, images, defaultExpanded = false, fadeNonU
             allowCustomPrompt={false}
             buttonText="Generate More With This Prompt"
           />
-          <div className={classes.postWrapper} >
+          <div className={classNames("type-body2", classes.postWrapper)} >
             {promptImages.map((image) => {
               const smallUrl = getCloudinaryThumbnail(image.splashArtImageUrl, 400);
               const tooltipImageUrl = image.upscaledImageUrl
@@ -208,14 +204,14 @@ export const PostWithArtGrid = ({post, images, defaultExpanded = false, fadeNonU
                 <div className={classNames(classes.imageWrapper, fadeNonUpscaled && !image.upscaledImageUrl && classes.imageWrapperFaded)}>
                   <img className={classNames(classes.image, selectedImageInfo?._id === image._id && classes.selectedImage)} src={smallUrl} onClick={() => handleSaveCoordinates(image)} />
                   <div className={classes.imageActions}>
-                    <span className={classes.imageId}>{image._id}</span>
+                    <span className={classNames("type-body2", classes.imageId)}>{image._id}</span>
                     <span>
                       {image.upscaledImageUrl && (
-                        <span className={classes.upscaleBadge}>2x</span>
+                        <span className={classNames("type-body2", classes.upscaleBadge)}>2x</span>
                       )}
                       {canUpscale && (
                         <button
-                          className={classes.upscaleButton}
+                          className={classNames("type-body2", classes.upscaleButton)}
                           onClick={(e) => handleUpscale(e, image)}
                         >
                           {isUpscaling ? 'Upscaling...' : 'Upscale'}

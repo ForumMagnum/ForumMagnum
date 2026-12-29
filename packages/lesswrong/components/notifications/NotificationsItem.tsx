@@ -52,7 +52,6 @@ const styles = defineStyles('NotificationsItem', (theme: ThemeType) => ({
     }
   },
   notificationLabel: {
-    ...theme.typography.body2,
     fontSize: "14px",
     lineHeight: "18px",
     paddingRight: 16,
@@ -251,7 +250,7 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
         }}
       >
         {notification.type ? getNotificationIconByNotificationName(notification.type) : null}
-        <div className={classes.notificationLabel}>
+        <div className={classNames("type-body2", classes.notificationLabel)}>
           {renderMessage()}
         </div>
       </a>
@@ -270,7 +269,7 @@ export const CommentNotificationFilterSuggestionItem = ({onClick}: {
       onClick={onClick}
     >
       {getCommentNotificationFilterSuggestionIcon()}
-      <div className={classes.notificationLabel}>
+      <div className={classNames("type-body2", classes.notificationLabel)}>
         Lots of notifications? Set up a reply filter.
       </div>
     </Link>

@@ -12,7 +12,6 @@ const PROFILE_IMAGE_SIZE = 20;
 
 const styles = defineStyles("CommentUserName", (theme: ThemeType) => ({
   author: {
-    ...theme.typography.body2,
     fontWeight: 600,
   },
   llmAuthor: {
@@ -27,7 +26,6 @@ const styles = defineStyles("CommentUserName", (theme: ThemeType) => ({
     flexShrink: 0,
   },
   authorAnswer: {
-    ...theme.typography.body2,
     fontFamily: theme.typography.postStyle.fontFamily,
     fontWeight: 600,
     '& a, & a:hover': {
@@ -65,7 +63,7 @@ const CommentUserName = ({
     </span>
   } else if (comment.answer) {
     return (
-      <span className={classNames(className, classes.authorAnswer)}>
+      <span className={classNames(className, "type-body2", classes.authorAnswer)}>
         Answer by <UserNameComponent 
           user={author} 
           simple={simple}
@@ -77,7 +75,7 @@ const CommentUserName = ({
 
   if (comment.llmRunId) {
     return (
-      <span className={classNames(className, classes.author, classes.llmAuthor)}>
+      <span className={classNames(className, "type-body2", classes.author, classes.llmAuthor)}>
         <ForumIcon icon="Sparkles" className={classes.llmIcon} />
         <UserNameComponent
           user={author}
@@ -92,7 +90,7 @@ const CommentUserName = ({
     <UserNameComponent
       user={author}
       simple={simple}
-      className={classNames(className, classes.author)}
+      className={classNames(className, "type-body2", classes.author)}
       tooltipPlacement={tooltipPlacement ?? "bottom-start"}
     />
   );

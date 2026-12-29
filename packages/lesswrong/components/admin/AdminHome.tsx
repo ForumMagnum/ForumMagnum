@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../common/withUser';
@@ -14,20 +15,10 @@ import { defineStyles } from '../hooks/defineStyles';
 const styles = defineStyles("AdminHome", (theme: ThemeType) => ({
   adminHomeOrModerationLogPage: {
     fontFamily: theme.typography.fontFamily,
-  
-    "& h1": {
-      ...theme.typography.display3,
-    },
-  
-    "& h2": {
-      ...theme.typography.display2,
-    },
-  
-    "& h3": {
-      ...theme.typography.display1,
-      marginTop: 0,
-      marginBottom: "0.5em",
-    },
+  },
+  sectionTitle: {
+    marginTop: 0,
+    marginBottom: "0.5em",
   },
   link: {
     color: theme.palette.primary.main,
@@ -51,9 +42,9 @@ const AdminHome = () => {
   
   return <SingleColumnSection>
     <div className={classes.adminHomeOrModerationLogPage}>
-      <h1>Admin Console</h1>
+      <h1 className="type-display3">Admin Console</h1>
       
-      <h3>Moderation</h3>
+      <h3 className={classNames("type-display1", classes.sectionTitle)}>Moderation</h3>
       <ul>
         <li><Link className={classes.link} to="/admin/supermod">Supermod</Link></li>
         <li><Link className={classes.link} to="/moderation/altAccounts">Alt-Accounts Investigator</Link></li>
@@ -66,7 +57,7 @@ const AdminHome = () => {
         <li><Link className={classes.link} to={`/w/dashboard`}>Wikitags Dashboard</Link></li>
       </ul>
 
-      <h3>Site Admin</h3>
+      <h3 className={classNames("type-display1", classes.sectionTitle)}>Site Admin</h3>
       <ul>
         <li><Link className={classes.link} to="/spotlights">Spotlights</Link></li>
         <li><Link className={classes.link} to="/admin/emailSender">Email Sender</Link></li>
@@ -79,7 +70,7 @@ const AdminHome = () => {
         {isRefreshingDbSettings && <Loading />}
       </ul>
       
-      <h3>Debug Tools</h3>
+      <h3 className={classNames("type-display1", classes.sectionTitle)}>Debug Tools</h3>
       <ul>
         <li><Link className={classes.link} to="/debug/linkPreview">Link Preview Tester</Link></li>
         <li><Link className={classes.link} to="/debug/emailHistory">Email History</Link></li>
@@ -91,7 +82,7 @@ const AdminHome = () => {
         <li><Link className={classes.link} to="/admin/debugDatabaseDifferences">Debug database differences</Link></li>
       </ul>
 
-      <h3>Server Information</h3>
+      <h3 className={classNames("type-display1", classes.sectionTitle)}>Server Information</h3>
       <AdminMetadata/>
     </div>
   </SingleColumnSection>

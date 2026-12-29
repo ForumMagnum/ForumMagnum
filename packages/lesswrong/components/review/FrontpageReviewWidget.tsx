@@ -69,7 +69,6 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     justifyContent: 'space-between'
   },
   reviewTimeline: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     display: 'flex',
     marginBottom: 6,
     marginTop: -8
@@ -149,7 +148,6 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     }
   },
   timeRemaining: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 14,
     color: theme.palette.grey[500],
     marginLeft: 12
@@ -260,7 +258,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
     console.error("No review announcement post path set")
   }
 
-  const reviewTimeline = <div className={classes.reviewTimeline}>
+  const reviewTimeline = <div className={classNames("type-content-numerals", classes.reviewTimeline)}>
     <div className={classes.nominationBlock}>
       <LWTooltip placement="bottom-start" title={nominationsTooltip} className={classNames(classes.progress, {[classes.activeProgress]: activeRange === "NOMINATIONS"})}>
         <div className={classNames(classes.blockText, classes.blockLabel)}>Nomination Voting</div>
@@ -293,7 +291,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
     {currentUser && currentUser.karma >= 1000 && <span className={classes.reviewProgressBar}>
       <ReviewProgressNominations reviewYear={REVIEW_YEAR}/>
     </span>}
-    {showFrontpageItems && isLastDay(now, nominationEndDate) && <span className={classNames(classes.nominationTimeRemaining, classes.timeRemaining)}>
+    {showFrontpageItems && isLastDay(now, nominationEndDate) && <span className={classNames(classes.nominationTimeRemaining, "type-content-numerals", classes.timeRemaining)}>
       <div>{nominationEndDate.fromNow()} remaining to cast nomination votes</div>
       <div>(posts need two votes to proceed)</div>
     </span>}
@@ -332,7 +330,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
       </Link>
     </LWTooltip>
     {/* If there's less than 24 hours remaining, show the remaining time */}
-    {isLastDay(now, reviewEndDate) && <span className={classes.timeRemaining}>
+    {isLastDay(now, reviewEndDate) && <span className={classNames("type-content-numerals", classes.timeRemaining)}>
       {reviewEndDate.fromNow()} remaining
     </span>}
   </div>
@@ -350,7 +348,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
       Cast Final Votes
     </Link>
     {/* If there's less than 24 hours remaining, show the remaining time */}
-    {isLastDay(now, voteEndDate) && <span className={classes.timeRemaining}>
+    {isLastDay(now, voteEndDate) && <span className={classNames("type-content-numerals", classes.timeRemaining)}>
       {voteEndDate.fromNow()} remaining
     </span>}  
   </div>

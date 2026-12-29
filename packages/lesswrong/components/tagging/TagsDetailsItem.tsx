@@ -40,7 +40,6 @@ const TagEditFragmentQuery = gql(`
 const styles = defineStyles("TagsDetailsItem", (theme: ThemeType) => ({
   root: {
     background: theme.palette.panelBackground.default,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     display: "flex",
     flexWrap: "wrap",
     justifyContent: "space-between",
@@ -155,7 +154,7 @@ const TagsDetailsItem = ({tag, showFlags = false, flagId, collapse = false}: {
     </LinkCard>
   );
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-content-numerals", classes.root)}>
     <div className={classNames(classes.description, { [classes.collapsedDescription]: collapse })}>
       {editing ? editTagForm : linkCard}
       {currentUser && !collapse &&

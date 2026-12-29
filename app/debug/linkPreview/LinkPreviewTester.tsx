@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import classNames from 'classnames';
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import HoverPreviewLink from "@/components/linkPreview/HoverPreviewLink";
 import { routePreviewComponentMapping } from "@/lib/routeChecks/hoverPreviewRoutes";
@@ -63,15 +64,10 @@ const styles = defineStyles("LinkPreviewTester", (theme: ThemeType) => ({
     padding: "8px 10px",
     borderRadius: theme.borderRadius.default,
     border: theme.palette.greyBorder("1px", 0.3),
-    ...theme.typography.body1,
   },
   addButton: {
     marginLeft: 8,
     height: 32,
-  },
-  linkRow: {
-    marginTop: 16,
-    ...theme.typography.body1,
   },
   hoverLink: {
   },
@@ -87,11 +83,6 @@ const styles = defineStyles("LinkPreviewTester", (theme: ThemeType) => ({
       paddingLeft: 0,
       paddingTop: 16,
     },
-  },
-  sidebarSectionTitle: {
-    ...theme.typography.body2,
-    fontWeight: 700,
-    marginBottom: 8,
   },
   list: {
     margin: 0,
@@ -169,7 +160,7 @@ const LinkPreviewTester = () => {
       <div className={classes.section}>
         <h2>Add URLs</h2>
         <input
-          className={classes.input}
+          className={classNames("type-body1", classes.input)}
           value={inputUrl}
           onChange={(event) => setInputUrl(event.target.value)}
           placeholder="https://example.com/article"

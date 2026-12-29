@@ -10,8 +10,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 const styles = defineStyles("SmallPostRow", (theme: ThemeType) => ({
   root: {
     display: "flex",
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     fontSize: "1.1rem",
     color: theme.palette.grey[900],
   },
@@ -56,7 +54,7 @@ const SmallPostRow = ({post, hideKarma, wrap, widerSpacing, children}: {
   children?: React.ReactNode,
 }) => {
   const classes = useStyles(styles);
-  return <div className={classNames(classes.root, {[classes.widerSpacing]: widerSpacing})}>
+  return <div className={classNames("type-body2 type-post", classes.root, {[classes.widerSpacing]: widerSpacing})}>
     <div className={classes.post}>
       {!hideKarma &&
         <MetaInfo className={classes.karma}>

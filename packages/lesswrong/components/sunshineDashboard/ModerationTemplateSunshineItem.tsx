@@ -92,7 +92,6 @@ const styles = defineStyles('ModerationTemplateSunshineItem', (theme: ThemeType)
   },
   editContainer: {
     border: theme.palette.border.commentBorder,
-    ...theme.typography.body2,
     padding: 16,
     background: theme.palette.panelBackground.default,
     marginBottom: 16,
@@ -116,8 +115,6 @@ const styles = defineStyles('ModerationTemplateSunshineItem', (theme: ThemeType)
     border: theme.palette.border.slightlyIntense3,
     borderRadius: theme.borderRadius.small,
     background: theme.palette.panelBackground.default,
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
     // Large soft halo so the preview is readable over the busy page behind it
     boxShadow: `0 0 200px 200px ${theme.palette.boxShadowColor(0.03)}`,
     // Crop the halo at the card's right edge so it doesn't dim the sidebar
@@ -163,7 +160,7 @@ export const ModerationTemplateSunshineItem = ({template, onTemplateClick, highl
 
   if (edit) {
     return (
-        <div className={classNames(classes.editContainer, {[classes.deleted]: template.deleted, [classes.highlighted]: hash === `#${template._id}`})}>
+        <div className={classNames("type-body2", classes.editContainer, {[classes.deleted]: template.deleted, [classes.highlighted]: hash === `#${template._id}`})}>
           <BasicFormStyles>
             <ModerationTemplatesForm
               initialData={template}

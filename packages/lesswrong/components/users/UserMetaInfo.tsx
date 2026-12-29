@@ -41,7 +41,6 @@ const styles = defineStyles('UserMetaInfo', (theme: ThemeType) => ({
     marginRight: 8,
     fontSize: "1.1rem",
     textWrap: "nowrap",
-    ...theme.typography.commentStyle,
   },
   hideOnSmallScreen: {
     ['@media (max-width: 500px)']: {
@@ -67,7 +66,7 @@ export const UserMetaInfo = ({user, hideAfKarma, hideWikiContribution, hidePostC
   const { createdAt, karma, afKarma, postCount, commentCount, tagRevisionCount: wikiContributionCount } = user;
   const voteReceivedCount = user.voteReceivedCount;
 
-  const infoClasses = classNames(infoClassName, classes.info);
+  const infoClasses = classNames(infoClassName, "type-comment", classes.info);
 
   const karmaTooltip = voteReceivedCount != null
     ? `${karma} karma (${Math.round(voteReceivedCount)} votes)`

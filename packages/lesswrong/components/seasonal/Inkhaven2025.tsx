@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
@@ -67,7 +68,6 @@ const styles = defineStyles("Inkhaven2025Banner", (theme: ThemeType) => ({
     },
   },
   inkhavenBannerText: {
-    ...theme.typography.postStyle,
     position: 'absolute',
     right: 16,
     bottom: 80,
@@ -99,7 +99,7 @@ const styles = defineStyles("Inkhaven2025Banner", (theme: ThemeType) => ({
       marginBottom: 32
     },
     '& button': {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       backgroundColor: theme.palette.primary.main,
       opacity: 0.8,
       border: 'none',
@@ -117,7 +117,6 @@ const styles = defineStyles("Inkhaven2025Banner", (theme: ThemeType) => ({
     }
   },
   inkhavenBannerDateAndLocation: {
-    ...theme.typography.commentStyle,
     fontSize: '16px !important',
     fontStyle: 'normal',
     marginBottom: '16px !important',
@@ -143,10 +142,10 @@ export const Inkhaven2025Banner = () => {
           <div className={classes.gradientOverlayDown} />
           <div className={classes.gradientOverlayLeft} />
         </div>
-        <div className={classes.inkhavenBannerText}>
+        <div className={classNames("type-post", classes.inkhavenBannerText)}>
           <h2><a href="https://www.lesswrong.com/posts/CA6XfmzYoGFWNhH8e/whence-the-inkhaven-residency">Inkhaven</a></h2>
           <h3>Apply by Sept 30th</h3>
-          <div className={classes.inkhavenBannerDateAndLocation}>Want to become a great internet writer? Join us for an intense month of daily blogging.          </div>
+          <div className={classNames("type-comment", classes.inkhavenBannerDateAndLocation)}>Want to become a great internet writer? Join us for an intense month of daily blogging.          </div>
           <div style={{display: 'inline-block', alignItems: 'center'}}>
             <a href="https://www.inkhaven.blog" target="_blank" rel="noopener noreferrer"><button>Apply Now</button></a>
           </div>

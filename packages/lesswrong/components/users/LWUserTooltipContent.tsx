@@ -3,8 +3,7 @@ import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { userHasSubscribeTabFeed } from '@/lib/betas';
 import { useCurrentUser } from '../common/withUser';
-import { commentBodyStyles } from '@/themes/stylePiping';
-import ContentStyles from "../common/ContentStyles";
+import ContentStyles, { useCommentBodyClassName } from "../common/ContentStyles";
 import SmallPostRow from "../posts/SmallPostRow";
 import FollowUserButton from "./FollowUserButton";
 import UserMetaInfo from "./UserMetaInfo";
@@ -50,7 +49,6 @@ const styles = defineStyles('LWUserTooltipContent', (theme: ThemeType) => ({
     color: theme.palette.text.primary,
     background: theme.palette.panelBackground.default,
     boxShadow: theme.palette.boxShadow.lwTagHoverOver,
-    ...theme.typography.postStyle
   },
   header: {
     display: "flex",
@@ -84,7 +82,6 @@ const styles = defineStyles('LWUserTooltipContent', (theme: ThemeType) => ({
     lineHeight: "1.3rem",
   },
   bioText: {
-    ...commentBodyStyles(theme),
     marginTop: 0,
     display: "flow-root",
   },
@@ -93,7 +90,6 @@ const styles = defineStyles('LWUserTooltipContent', (theme: ThemeType) => ({
     overflow: "hidden",
   },
   bioExpand: {
-    ...theme.typography.commentStyle,
     display: "block",
     marginTop: 4,
     padding: 0,
@@ -143,6 +139,7 @@ export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser();
 
   const { displayName } = user;
@@ -182,7 +179,7 @@ export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
   const showPosts = posts ? posts.some(post => !!post) : loading && placeholderPostCount > 0;
 
   return (
-    <div className={classes.root}>
+    <div className={classNames("type-post", classes.root)}>
       <div className={classes.header}>
         <div className={classes.name}>
           <Link to={userGetProfileUrl(user)}>{displayName}</Link>
@@ -196,12 +193,12 @@ export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
       {htmlBio && <div className={classes.bio}>
         <div id={bioId} className={classNames({[classes.bioCollapsed]: !bioExpanded})}>
           <ContentStyles contentType='postHighlight'>
-            <div ref={bioRef} className={classes.bioText} dangerouslySetInnerHTML={{__html: htmlBio}} />
+            <div ref={bioRef} className={classNames(commentBodyClassName, classes.bioText)} dangerouslySetInnerHTML={{__html: htmlBio}} />
           </ContentStyles>
         </div>
         {bioNeedsExpansion && <button
           type="button"
-          className={classes.bioExpand}
+          className={classNames("type-comment", classes.bioExpand)}
           aria-expanded={bioExpanded}
           aria-controls={bioId}
           onClick={() => setBioExpanded(!bioExpanded)}

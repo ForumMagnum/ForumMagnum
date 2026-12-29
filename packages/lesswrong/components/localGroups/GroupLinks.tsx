@@ -68,7 +68,6 @@ const styles = defineStyles("GroupLinks", (theme: ThemeType) => ({
   },
 
   groupType: {
-    ...theme.typography.headerStyle,
     display: 'inline-block',
     width: 'initial',
     height: '20px',
@@ -161,7 +160,7 @@ const GroupLinks = ({ document, noMargin }: {
               title={tooltips[type]}
               placement="top-end"
               key={type}
-              className={classes.groupType}
+              className={classNames("font-header", classes.groupType)}
             >
               {type}
             </TooltipSpan>

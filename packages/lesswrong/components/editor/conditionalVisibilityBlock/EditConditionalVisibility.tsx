@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { ConditionalVisibilityMode, conditionalVisibilityModes, ConditionalVisibilitySettings, EditConditionalVisibilityProps } from './conditionalVisibility';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
@@ -15,7 +16,6 @@ const styles = defineStyles("EditConditionalVisibility", (theme: ThemeType) => (
     marginLeft: 8,
   },
   checkboxLabel: {
-    ...theme.typography.commentStyle,
     fontSize: 14,
   },
   inputPageId: {
@@ -55,7 +55,7 @@ export const EditConditionalVisibility = ({initialState, setDocumentState}: Edit
         checked={state.inverted}
         onChange={ev => changeValue({...state, inverted: !state.inverted})}
       />
-      <span className={classes.checkboxLabel}>{" Not"}</span>
+      <span className={classNames("type-comment", classes.checkboxLabel)}>{" Not"}</span>
     </>}
     {state.type==="ifPathBeforeOrAfter" && <>
       <Select

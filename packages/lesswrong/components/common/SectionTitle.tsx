@@ -9,7 +9,7 @@ import { breakpoints } from '@/lib/breakpoints';
 
 export const sectionTitleStyle = (theme: ThemeType) => ({
   margin: 0,
-  ...theme.typography.headerStyle,
+  fontFamily: theme.typography.headerStyle.fontFamily,
   fontSize: "2.3rem",
 });
 
@@ -29,7 +29,6 @@ const styles = defineStyles('SectionTitle', (theme: ThemeType) => ({
   },
   title: sectionTitleStyle(theme),
   children: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     [breakpoints.down('sm')]: {
       marginRight: 8,
       marginLeft: 16,
@@ -78,7 +77,7 @@ const SectionTitle = ({title, noTopMargin, noBottomPadding, centered, anchor, hr
           : title
         }
       </Typography>
-      {!centered && <div className={classes.children}>{ children }</div>}
+      {!centered && <div className={classNames("type-content-numerals", classes.children)}>{ children }</div>}
     </div>
   )
 }

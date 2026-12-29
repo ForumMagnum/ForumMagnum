@@ -36,14 +36,10 @@ import { TagHistoryFeedQuery } from '@/components/common/feeds/feedQueries';
 export const tagHistoryStyles = defineStyles("TagHistoryPage", (theme: ThemeType) => ({
   title: {
 },
-  feed: {
-    ...theme.typography.body2,
-  },
   settings: {
     background: theme.palette.panelBackground.default,
     padding: 16,
     marginBottom: 32,
-    ...theme.typography.body2,
   },
   dropdownSetting: {
     marginBottom: 8,
@@ -115,7 +111,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
       lenses={lenses}
     />
 
-    <div className={classes.feed}>
+    <div className="type-body2">
     <RevealHiddenBlocks>
     <MixedTypeFeed
       query={TagHistoryFeedQuery}
@@ -247,7 +243,7 @@ const TagHistoryFeedSettings = ({expanded, settings, setSettings, lenses}: {
   const classes = useStyles(tagHistoryStyles);
   if (!expanded) return null;
 
-  return <div className={classes.settings}>
+  return <div className={classNames("type-body2", classes.settings)}>
     <div className={classes.dropdownSetting}>
       Format
       <Select

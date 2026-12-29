@@ -7,7 +7,7 @@ import { getUpdatedFieldValues } from "@/components/tanstack-form-components/hel
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { ImageUpload } from "@/components/form-components/ImageUpload";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
-import { submitButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { formButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { FormComponentDatePicker } from "../form-components/FormComponentDateTime";
 import { FormComponentSelect } from "@/components/form-components/FormComponentSelect";
@@ -51,7 +51,6 @@ const formStyles = defineStyles('SpotlightForm', (theme: ThemeType) => ({
   descriptionField: {
     width: '100%',
   },
-  submitButton: submitButtonStyles(theme),
 }));
 
 export const SpotlightForm = ({
@@ -64,6 +63,7 @@ export const SpotlightForm = ({
   onSuccess: (doc: SpotlightEditQueryFragment) => void;
 }) => {
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
 
   const formType = initialData ? 'edit' : 'new';
 
@@ -413,7 +413,7 @@ export const SpotlightForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
             >
               Submit
             </Button>

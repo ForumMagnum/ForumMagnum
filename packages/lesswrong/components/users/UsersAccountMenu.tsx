@@ -10,7 +10,6 @@ import { isBlackBarTitle } from '../seasonal/petrovDay/petrov-day-story/petrovCo
 import { headerButtonStyles } from '../layout/headerButtonStyles';
 
 const styles = defineStyles('UsersAccountMenu', (theme: ThemeType) => ({
-  loginButton: headerButtonStyles(theme),
   userButton: {
     fontSize: '14px',
     fontWeight: 400,
@@ -23,6 +22,7 @@ export type UsersAccountMenuStyles = typeof styles;
 
 export const LWUsersAccountMenu = () => {
   const classes = useStyles(styles);
+  const headerButtonClasses = useStyles(headerButtonStyles);
   const {captureEvent} = useTracking();
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -40,7 +40,7 @@ export const LWUsersAccountMenu = () => {
   }, [captureEvent]);
   return (
     <div>
-      <Button data-testid="user-signup-button" onClick={handleClick} className={classes.loginButton}>
+      <Button data-testid="user-signup-button" onClick={handleClick} className={headerButtonClasses.button}>
         <span className={classes.userButton}>
           Login
         </span>

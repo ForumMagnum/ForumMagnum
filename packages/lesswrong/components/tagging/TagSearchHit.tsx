@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { useHover } from '../common/withHover';
 import { useCurrentUser } from '../common/withUser';
 import { shouldHideTagForVoting } from '../../lib/collections/tags/permissions';
@@ -27,7 +28,6 @@ const styles = defineStyles("TagSearchHit", (theme: ThemeType) => ({
     display: "block",
     padding: 8,
     cursor: "pointer",
-    ...theme.typography.commentStyle,
     color: theme.palette.grey[900],
     '&:hover': {
       color: theme.palette.lwTertiary.main
@@ -79,7 +79,7 @@ const TagSearchHit = ({hit, onClick, hidePostCount=false, isVotingContext}: {
           {tag && <TagPreview tag={tag} postCount={3}/>}
         </div>
       </PopperCard>
-      <span className={classes.root} onClick={(e) => onClick?.(e)} >
+      <span className={classNames("type-comment", classes.root)} onClick={(e) => onClick?.(e)} >
         {hit.name} {!hidePostCount && <span className={classes.postCount}>({hit.postCount || 0})</span>}
       </span>
     </span>

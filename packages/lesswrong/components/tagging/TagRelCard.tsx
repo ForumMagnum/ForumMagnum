@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { useVoteButtonsDisabled } from '../votes/useVoteButtonsDisabled';
 import { useVote } from '../votes/withVote';
 import TagPreview from "./TagPreview";
@@ -12,7 +13,6 @@ const styles = defineStyles("TagRelCard", (theme: ThemeType) => ({
   relevance: {
     marginTop: 2,
     marginLeft: 16,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
   relevanceLabel: {
     marginRight: 8,
@@ -61,7 +61,7 @@ const TagRelCard = ({tagRel}: {
     </LWTooltip>
   )
   return <div>
-    <div className={classes.relevance}>
+    <div className={classNames("type-content-numerals", classes.relevance)}>
       <LWTooltip title="How relevant is this tag to this post?" placement="top">
         <span className={classes.relevanceLabel}>
           Relevance

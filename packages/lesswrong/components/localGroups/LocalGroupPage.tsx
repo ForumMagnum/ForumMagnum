@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { userCanPost } from '@/lib/collections/users/helpers';
 import { useCurrentUser } from '../common/withUser';
@@ -119,7 +120,6 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
   groupOrganizers: {
     display: "flex",
     alignItems: 'center',
-    ...theme.typography.body2,
     color: theme.palette.text.slightlyDim2,
     marginBottom: 5,
   },
@@ -127,7 +127,6 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
     marginLeft: 5,
   },
   groupLocation: {
-    ...theme.typography.body2,
     display: "flex",
     columnGap: 5,
     alignItems: 'center',
@@ -362,7 +361,7 @@ const LocalGroupPage = ({ documentId: groupId }: {
           <div>
             <SectionTitle title={groupNameHeading} noTopMargin />
 
-            <div className={classes.groupOrganizers}>
+            <div className={classNames("type-body2", classes.groupOrganizers)}>
               <Person className={classes.organizersIcon}/>
               <div className={classes.organizedBy}>
                 Organized by: {group.organizers.map((user, i) => <React.Fragment key={user._id}>
@@ -372,7 +371,7 @@ const LocalGroupPage = ({ documentId: groupId }: {
               </div>
             </div>
 
-            <div className={classes.groupLocation}>
+            <div className={classNames("type-body2", classes.groupLocation)}>
               <LocationIcon className={classes.groupLocationIcon} />
               {group.isOnline ? 'Online Group' : group.location}
             </div>

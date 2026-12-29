@@ -10,7 +10,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("ReactionsButton", (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     padding: '5px  8px',
     borderRadius: 3,
     backgroundColor: theme.palette.panelBackground.default,
@@ -75,7 +74,7 @@ const ReactionsButton = ({postId, vote, votes, reaction, freeEntry}: {postId: st
   }
 
   return <span 
-    className={classNames(classes.root, {[classes.active]: currentReactions.includes(reaction), [classes.textEntryOpen]: textFieldOpen })}
+    className={classNames("type-comment", classes.root, {[classes.active]: currentReactions.includes(reaction), [classes.textEntryOpen]: textFieldOpen })}
     onClick={createClickHandler(
       postId,
       currentReactions.includes(reaction)

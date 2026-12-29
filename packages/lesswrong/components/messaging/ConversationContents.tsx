@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import classNames from 'classnames';
 import { registerComponent } from "../../lib/vulcan-lib/components";
 import withErrorBoundary from "../common/withErrorBoundary";
 import { useLocation } from "../../lib/routeUtil";
@@ -48,7 +49,6 @@ const styles = defineStyles("ConversationContents", (theme: ThemeType) => ({
     },
   },
   backButton: {
-    ...theme.typography.body2,
     color: theme.palette.lwTertiary.main,
     width: 'fit-content',
     padding: "12px 0 0 0",
@@ -216,7 +216,7 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
   return (
     <div className={classes.root}>
       <div className={classes.scrollArea} ref={scrollRef}>
-        <Link to="/inbox" className={classes.backButton}>
+        <Link to="/inbox" className={classNames("type-body2", classes.backButton)}>
           Go back to Inbox
         </Link>
         <ConversationDetails conversation={conversation} hideOptions />

@@ -7,7 +7,7 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { cancelButtonStyles, submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { FormComponentDatePicker, type DatePickerStyles } from '../form-components/FormComponentDateTime';
 import { FormComponentSelect } from '@/components/form-components/FormComponentSelect';
@@ -223,8 +223,6 @@ const formStyles = defineStyles('SurveySchedulesForm', (theme: ThemeType) => ({
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
-  cancelButton: cancelButtonStyles(theme),
 }));
 
 
@@ -259,6 +257,7 @@ export const UserRateLimitsForm = ({
   onCancel,
 }: EditableUserRateLimitFormData) => {
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
   const formType = initialData ? 'edit' : 'new';
 
   const [create] = useMutation(UserRateLimitDisplayMutation);
@@ -378,7 +377,7 @@ export const UserRateLimitsForm = ({
 
       <div className="form-submit">
         <Button
-          className={classNames("form-cancel", classes.cancelButton)}
+          className={classNames("form-cancel", formButtonClasses.cancelButton)}
           onClick={(e) => {
             e.preventDefault();
             onCancel();
@@ -392,7 +391,7 @@ export const UserRateLimitsForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
             >
               Submit
             </Button>

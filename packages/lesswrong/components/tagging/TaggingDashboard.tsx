@@ -90,11 +90,6 @@ const styles = defineStyles("TaggingDashboard", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "left"
   },
-  header: {
-    ...theme.typography.display3,
-    ...theme.typography.commentStyle,
-    marginTop: 0,
-  },
   navigationLinks: {
     display: "block",
     paddingBottom: 3,

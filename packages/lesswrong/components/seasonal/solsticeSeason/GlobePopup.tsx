@@ -3,15 +3,15 @@ import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";;
 import { useFloating, autoUpdate, offset, flip, shift } from '@floating-ui/react-dom';
 import FormatDate from "@/components/common/FormatDate";
-import { commentBodyStyles } from "@/themes/stylePiping";
 import Link from "next/link";
 import { Row } from "@/components/common/Row";
 import { useTheme } from "@/components/themes/useTheme";
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
+import classNames from 'classnames';
 
 
 const styles = defineStyles("GlobePopup", (theme: ThemeType) => ({
   popupContainer: {
-    ...commentBodyStyles(theme),
     background: theme.palette.grey[200],
     borderRadius: '5px !important',
     boxShadow: theme.shadows[10],
@@ -49,6 +49,7 @@ export const GlobePopup = ({document, screenCoords, onClose}: {
   onClose: () => void;
 }) => {
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const popupRef = useRef<HTMLDivElement>(null);
   const [triangleStyle, setTriangleStyle] = useState<React.CSSProperties>({});
   const theme = useTheme();
@@ -120,7 +121,7 @@ export const GlobePopup = ({document, screenCoords, onClose}: {
         popupRef.current = node;
       }}
       style={floatingStyles}
-      className={classes.popupContainer}
+      className={classNames(commentBodyClassName, classes.popupContainer)}
     >
       <div className={classes.triangle} style={triangleStyle} />
       <Link href={postGetPageUrl(document)} className={classes.link} target="_blank" rel="noopener noreferrer">

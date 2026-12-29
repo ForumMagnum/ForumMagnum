@@ -1,6 +1,6 @@
 import type { JssStyles } from "@/lib/jssStyles";
 import { miscStyles } from "./miscStyles";
-import { getTailwindPaletteVariables } from "../tailwindTheme";
+import { getThemeVariables } from "../tailwindTheme";
 import { breakpoints } from "@/lib/breakpoints";
 
 export const commentsNodeRootMarginBottom = 17
@@ -18,9 +18,8 @@ const clearStyle = (theme: ThemeType) => ({
     boxSizing: "inherit",
   },
   body: {
-    ...theme.typography.commentStyle,
-    // Not AF's lining numerals; see the comment on commentStyle
-    fontVariantNumeric: "normal",
+    fontFamily: theme.palette.fonts.sansSerifStack,
+    "--lw-bold-weight": "var(--lw-comment-bold-weight)",
     margin: 0,
     color: theme.palette.text.maxIntensity,
     "@media print": {
@@ -385,7 +384,7 @@ const audioPlayerStyles = (theme: ThemeType) => ({
 })
 
 export const globalStyles = (theme: ThemeType) => ({
-  ":root": getTailwindPaletteVariables(theme),
+  ":root": getThemeVariables(theme),
   ...clearStyle(theme),
   ...globalStyle(theme),
   ...commentsStyle(theme),

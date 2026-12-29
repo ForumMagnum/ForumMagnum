@@ -60,7 +60,7 @@ const SequencesGridWrapper = ({
   } else {
     return (<div className={classNames(className, classes.grid)}>
       <div className={classes.gridContent}>
-        <Typography variant="body2" className={classes.noResults}>
+        <Typography variant="body2" className={classNames("italic", classes.noResults)}>
           No sequences to display.
         </Typography>
       </div>

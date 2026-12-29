@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import React from 'react';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import LWDialog from "../common/LWDialog";
 import { useMutation } from "@apollo/client/react";
@@ -26,7 +26,6 @@ const formStyles = defineStyles('ReportsForm', (theme: ThemeType) => ({
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
 }));
 
 const ReportForm = ({ postId, commentId, reportedUserId, onClose, onSubmit, title, link }: {
@@ -39,6 +38,7 @@ const ReportForm = ({ postId, commentId, reportedUserId, onClose, onSubmit, titl
   link: string,
 }) => {
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
 
   const handleSubmit = () => {
     onSubmit?.();
@@ -107,7 +107,7 @@ const ReportForm = ({ postId, commentId, reportedUserId, onClose, onSubmit, titl
                 <Button
                   type="submit"
                   disabled={!canSubmit || isSubmitting}
-                  className={classNames("primary-form-submit-button", classes.submitButton)}
+                  className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
                 >
                   Submit
                 </Button>

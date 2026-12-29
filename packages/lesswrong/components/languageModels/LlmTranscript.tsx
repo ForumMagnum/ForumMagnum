@@ -169,7 +169,6 @@ const styles = defineStyles("LlmTranscript", (theme: ThemeType) => ({
     to: { backgroundPosition: "-100% 0" },
   },
   showAll: {
-    ...theme.typography.body2,
     marginTop: 4,
     marginLeft: 22,
     padding: 0,
@@ -225,7 +224,7 @@ const LlmTranscript = ({ entries, finalResponse, isRunning, initialVisibleSteps 
     {isRunning && steps.length === 0 && <div className={classNames(classes.step, classes.row)}>
       <span className={classes.shimmer}>Starting</span>
     </div>}
-    {isCollapsed && <button className={classes.showAll} onClick={() => setShowAll(true)}>
+    {isCollapsed && <button className={classNames("type-body2", classes.showAll)} onClick={() => setShowAll(true)}>
       Show all {steps.length} steps
     </button>}
   </div>;

@@ -10,7 +10,7 @@ import type { Editor } from 'ckeditor5';
 import CKEditor from '@/lib/vendor/ckeditor5-react/ckeditor';
 import { getCkCommentEditor } from '@/lib/wrapCkEditor';
 import { mentionPluginConfiguration } from '@/lib/editor/mentionsConfig';
-import { ckEditorStyles } from '@/themes/stylePiping';
+import { ckEditorPluginStyles } from '../editor/ckEditorStyles';
 import { HIDE_LLM_CHAT_GUIDE_COOKIE } from '@/lib/cookies/cookies';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
@@ -44,17 +44,11 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
     paddingLeft: 8,
     paddingRight: 8,
   },
-  submission: {
-    display: "flex",
-    padding: 20,
-    ...theme.typography.commentStyle,
-  },
   editor: {
     minHeight: 60,
     '& .ck.ck-content': {
       minHeight: 60,
     },
-    ...ckEditorStyles(theme),
     overflowY: 'scroll',
     paddingLeft: 20,
     paddingTop: 20,
@@ -171,14 +165,17 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
   userFeedbackPromptInput: {
     borderRadius: 4,
     width: "100%",
-    ...theme.typography.body2,
+    fontWeight: theme.typography.body2.fontWeight,
+    fontSize: theme.typography.body2.fontSize,
+    lineHeight: theme.typography.body2.lineHeight,
+    fontFamily: theme.typography.body2.fontFamily,
+    color: theme.typography.body2.color,
   },
   postSuggestionsButton: {
     border: theme.palette.border.commentBorder,
     cursor: 'pointer',
     opacity: 0.8,
     alignSelf: 'flex-start',
-    ...theme.typography.body2,
     width: "100%",
     fontSize: "1.1rem",
     marginBottom: 4,
@@ -195,17 +192,6 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
       opacity: .5,
     },
   },
-  postSuggestionsList: {
-    display: "flex",
-    flex: 1,
-    gap: "8px",
-    maxHeight: 32,
-    flexWrap: "wrap",
-    overflow: "hidden",
-    ...theme.typography.body2,
-    color: theme.palette.grey[600],
-    fontSize: "1.1rem",
-  },
   suggestionIcon: {
     width: 16,
     height: 16,
@@ -217,7 +203,6 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
   customPromptContainer: {
     border: theme.palette.border.commentBorder,
     alignSelf: 'flex-start',
-    ...theme.typography.body2,
     width: "100%",
     fontSize: "1.1rem",
     marginBottom: 4,
@@ -230,7 +215,11 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
   customPromptInput: {
     borderRadius: 4,
     width: "100%",
-    ...theme.typography.body2,
+    fontWeight: theme.typography.body2.fontWeight,
+    fontSize: theme.typography.body2.fontSize,
+    lineHeight: theme.typography.body2.lineHeight,
+    fontFamily: theme.typography.body2.fontFamily,
+    color: theme.typography.body2.color,
     marginTop: 8,
   },
   customPromptHeader: {
@@ -271,6 +260,7 @@ const LLMInputTextbox = ({onSubmit}: {
   onSubmit: (message: string) => void,
 }) => {
   const classes = useStyles(styles);
+  const ckEditorClasses = useStyles(ckEditorPluginStyles);
   const currentUser = useCurrentUser();
   const isAdmin = userIsAdmin(currentUser);
   const [currentMessage, setCurrentMessage] = useState('');
@@ -334,7 +324,7 @@ const LLMInputTextbox = ({onSubmit}: {
   // TODO: styling and debouncing
   return <ContentStyles className={classes.inputTextbox} contentType='comment'>
     <div
-      className={classes.editor}
+      className={classNames(ckEditorClasses.ckWrapper, classes.editor)}
       onKeyDown={(event) => {
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
           event.stopPropagation();
@@ -443,7 +433,7 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
   }, [cancelLlmFeedbackCommand]);
 
   if (!getLlmFeedbackCommand) {
-    return <div className={classNames(classes.postSuggestionsButton, classes.disabledButton)}>
+    return <div className={classNames("type-body2", classes.postSuggestionsButton, classes.disabledButton)}>
       <Row alignItems="center" gap={4}>
         <LWTooltip title="Enable collaborative editing to get AI suggestions" placement="left">
           {prompt.title}
@@ -453,7 +443,7 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
   }
 
   if (prompt.title === llmFeedbackCommandLoadingSourceId) {
-    return <div className={classes.postSuggestionsButton} onClick={handleCancel}>
+    return <div className={classNames("type-body2", classes.postSuggestionsButton)} onClick={handleCancel}>
       <Row alignItems="center" gap={4}>
         <LWTooltip title="Generating suggestions, click to cancel" placement="left">
           <Loading />
@@ -462,7 +452,7 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
     </div>
   }
 
-  return <div onClick={handleSubmit} className={classes.postSuggestionsButton}>
+  return <div onClick={handleSubmit} className={classNames("type-body2", classes.postSuggestionsButton)}>
     <Row alignItems="center" gap={4}>
       <LWTooltip title={prompt.description} placement="left">
         <div>{prompt.title}</div>
@@ -509,7 +499,7 @@ const CustomPromptInput = () => {
   }, [cancelLlmFeedbackCommand]);
 
   if (!getLlmFeedbackCommand) {
-    return <div className={classNames(classes.customPromptContainer, classes.disabledButton)}>
+    return <div className={classNames("type-body2", classes.customPromptContainer, classes.disabledButton)}>
       <div className={classes.customPromptHeader}>
         <LWTooltip title="Enable collaborative editing to get AI suggestions" placement="left">
           Custom Prompt
@@ -519,7 +509,7 @@ const CustomPromptInput = () => {
   }
 
   if (llmFeedbackCommandLoadingSourceId === 'Custom Prompt') {
-    return <div className={classes.customPromptContainer}>
+    return <div className={classNames("type-body2", classes.customPromptContainer)}>
       <div className={classes.customPromptHeader} onClick={handleCancel}>
         <LWTooltip title="Generating suggestions, click to cancel" placement="left">
           <Row alignItems="center" gap={4}>
@@ -530,7 +520,7 @@ const CustomPromptInput = () => {
     </div>
   }
 
-  return <div className={classes.customPromptContainer}>
+  return <div className={classNames("type-body2", classes.customPromptContainer)}>
     <div className={classes.customPromptHeader} onClick={() => setExpanded(!expanded)}>
       <Row alignItems="center" gap={4}>
         <div>Custom Prompt</div>

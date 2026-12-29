@@ -63,7 +63,6 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'baseline',
     columnGap: 20,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 16,
     flexWrap: 'wrap',
     color: theme.palette.text.dim3,
@@ -95,7 +94,6 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
   },
   mobileLinkpost: {
     marginTop: 32,
-    ...theme.typography.postStyle,
     fontSize: 16,
     fontStyle: 'italic',
     color: theme.palette.text.dim3,
@@ -338,7 +336,7 @@ const LWPostsPageHeader = ({post, karma, showEmbeddedPlayer, toggleEmbeddedPlaye
     <div className={classNames(classes.titleSection, {[classes.titleSectionWithSplashPageHeader]: showSplashPageHeader})}>
       <div className={classes.title}>
         <PostsPageTitle post={post} className={showSplashPageHeader ? splashPageTitleClass : undefined}/>
-        <div className={classes.authorAndSecondaryInfo}>
+        <div className={classNames("type-content-numerals", classes.authorAndSecondaryInfo)}>
           <div className={classes.authorInfo}>
             <PostsAuthors post={post} />
           </div>
@@ -380,7 +378,7 @@ const LWPostsPageHeader = ({post, karma, showEmbeddedPlayer, toggleEmbeddedPlaye
     <SuspenseWrapper name="ReviewPillContainer">
       <ReviewPillContainer postId={post._id} />
     </SuspenseWrapper>
-    {shouldShowLinkpostText && <div className={classes.mobileLinkpost}>
+    {shouldShowLinkpostText && <div className={classNames("type-post", classes.mobileLinkpost)}>
       {linkpostLink}
     </div>}
   </div>

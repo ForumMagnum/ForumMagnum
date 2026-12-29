@@ -6,7 +6,7 @@ import { useFormErrors } from "@/components/tanstack-form-components/BaseAppForm
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
 import { EditorFormComponent, useEditorFormCallbacks } from "@/components/editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
-import { cancelButtonStyles, submitButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { formButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
 import { userCanDeleteMultiDocument } from "@/lib/collections/multiDocuments/helpers";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
@@ -45,8 +45,6 @@ const formStyles = defineStyles('MultiDocumentsForm', (theme: ThemeType) => ({
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
-  cancelButton: cancelButtonStyles(theme),
 }));
 
 export const LensForm = ({
@@ -63,6 +61,7 @@ export const LensForm = ({
   onChange?: () => void;
 }) => {
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
   const currentUser = useCurrentUser();
 
   const formType = initialData ? 'edit' : 'new';
@@ -248,7 +247,7 @@ export const LensForm = ({
 
       <div className="form-submit">
         <Button
-          className={classNames("form-cancel", classes.cancelButton)}
+          className={classNames("form-cancel", formButtonClasses.cancelButton)}
           onClick={(e) => {
             e.preventDefault();
             onCancel();
@@ -262,7 +261,7 @@ export const LensForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
             >
               Submit
             </Button>

@@ -6,7 +6,11 @@ import ButtonBase from '@/lib/vendor/@material-ui/core/src/ButtonBase';
 
 export const styles = defineStyles("MenuItem", theme => ({
   root: {
-    ...theme.typography.subheading,
+    fontFamily: theme.isLW ? theme.palette.fonts.sansSerifStack : theme.typography.subheading.fontFamily,
+    fontSize: theme.isLW ? 14.3 : theme.typography.subheading.fontSize,
+    fontWeight: theme.typography.subheading.fontWeight,
+    lineHeight: theme.isLW ? "1.1em" : theme.typography.subheading.lineHeight,
+    color: theme.isLW ? theme.palette.grey[800] : theme.typography.subheading.color,
     height: 24,
     boxSizing: 'content-box',
     width: 'auto',
@@ -15,13 +19,6 @@ export const styles = defineStyles("MenuItem", theme => ({
     whiteSpace: 'nowrap',
     paddingLeft: 16,
     paddingRight: 16,
-    
-    ...(theme.isLW && {
-      fontFamily: theme.palette.fonts.sansSerifStack,
-      color: theme.palette.grey[800],
-      fontSize: 14.3,
-      lineHeight: "1.1em",
-    })
   },
   /* Styles applied to the (normally root) `component` element. May be wrapped by a `container`. */
   listRoot: {
@@ -31,8 +28,8 @@ export const styles = defineStyles("MenuItem", theme => ({
     position: 'relative',
     textDecoration: 'none',
     textAlign: 'left',
-    paddingTop: 12,
-    paddingBottom: 12,
+    paddingTop: theme.isLW ? 8 : 12,
+    paddingBottom: theme.isLW ? 8 : 12,
     transition: 'background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
     '&:hover': {
       textDecoration: 'none',
@@ -42,10 +39,6 @@ export const styles = defineStyles("MenuItem", theme => ({
         backgroundColor: 'transparent',
       },
     },
-    ...(theme.isLW && {
-      paddingTop: 8,
-      paddingBottom: 8
-    }),
   },
   listDense: {
     paddingTop: 8,

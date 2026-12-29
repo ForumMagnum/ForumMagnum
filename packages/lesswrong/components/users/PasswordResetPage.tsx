@@ -10,9 +10,6 @@ import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
 
 const styles = defineStyles("PasswordResetPage", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle
-  },
   input: {
     font: 'inherit',
     color: 'inherit',
@@ -51,7 +48,7 @@ const PasswordResetPage = ({token}: {token: string}) => {
   }
   const ResultComponent = useTokenResult?.componentName && emailTokenResultComponents[useTokenResult.componentName];
   
-  return <SingleColumnSection className={classes.root}>
+  return <SingleColumnSection className="type-comment">
     {!useTokenResult && <> 
       <input value={password} type="password" name="password" placeholder="new password" className={classes.input} onChange={event => setPassword(event.target.value)}/>
       <Button onClick={submitFunction} className={classes.submit}>Set New Password</Button>

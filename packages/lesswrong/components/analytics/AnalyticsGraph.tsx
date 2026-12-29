@@ -166,7 +166,6 @@ export const styles = defineStyles("AnalyticsGraph", (theme: ThemeType) => ({
     padding: "6px 10px",
     textAlign: "center",
     fontSize: 12,
-    fontWeight: 500,
   },
 }));
 

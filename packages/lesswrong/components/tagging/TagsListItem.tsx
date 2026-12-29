@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { useHover } from '../common/withHover';
 import { Link } from '../../lib/reactRouterWrapper';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
@@ -10,8 +11,6 @@ import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("TagsListItem", (theme: ThemeType) => ({
   tag: {
-    ...theme.typography.body2,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     paddingTop: 3,
     paddingLeft: 6,
     paddingRight: 12,
@@ -41,7 +40,7 @@ const TagsListItem = ({tag, postCount=3}: {
   const classes = useStyles(styles);
   const { hover, anchorEl, eventHandlers } = useHover();
 
-  return <div {...eventHandlers} className={classes.tag}>
+  return <div {...eventHandlers} className={classNames("type-body2 type-content-numerals", classes.tag)}>
     <PopperCard 
       open={hover} 
       anchorEl={anchorEl} 

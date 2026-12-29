@@ -16,7 +16,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('FollowUserButton', (theme: ThemeType) => ({
   root: {
-    ...theme.typography.commentStyle,
     color: theme.palette.primary.main,
     cursor: "pointer",
   },
@@ -24,7 +23,6 @@ const styles = defineStyles('FollowUserButton', (theme: ThemeType) => ({
     color: "unset",
   },
   ultraFeedRoot: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -105,7 +103,7 @@ export const FollowUserButton = ({user, styleVariant = "default"}: {
     return null;
   }
 
-  const rootStyle = styleVariant === "ultraFeed" ? classes.ultraFeedRoot : classes.root;
+  const rootStyle = styleVariant === "ultraFeed" ? classNames("type-comment", classes.ultraFeedRoot) : classNames("type-comment", classes.root);
   const subscribedStyle = styleVariant === "ultraFeed" ? classes.ultraFeedSubscribed : classes.subscribed;
 
   return <div 

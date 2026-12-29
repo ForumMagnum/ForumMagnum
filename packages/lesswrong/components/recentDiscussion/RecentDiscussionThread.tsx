@@ -38,7 +38,6 @@ const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
     // position: "absolute",
     // right: "100%",
     paddingBottom:10,
-    ...theme.typography.postStyle,
     // width: 300,
     // marginTop: -2,
     // textAlign: "right",
@@ -116,8 +115,6 @@ const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
     display: "flex",
   },
   title: {
-    ...theme.typography.display2,
-    ...theme.typography.postStyle,
     flexGrow: 1,
     marginTop: 0,
     marginBottom: 8,
@@ -208,10 +205,10 @@ const RecentDiscussionThread = ({
       [classes.cardStyle]: cardStyle,
     })}>
       <div className={classes.post}>
-        <div className={classes.postItem}>
+        <div className={classNames("type-post", classes.postItem)}>
           {post.group && <PostsGroupDetails post={post} documentId={post.group._id} inRecentDiscussion={true} />}
           <div className={classes.titleAndActions}>
-            <Link to={postGetPageUrl(post)} className={classNames(classes.title, {[classes.smallerTitle]: smallerFonts})} eventProps={{intent: 'expandPost'}}>
+            <Link to={postGetPageUrl(post)} className={classNames("type-display2 type-post", classes.title, {[classes.smallerTitle]: smallerFonts})} eventProps={{intent: 'expandPost'}}>
               {post.title}
             </Link>
             <div className={classes.actions}>

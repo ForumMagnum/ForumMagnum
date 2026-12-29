@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { useMutation } from '@apollo/client/react';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
@@ -39,8 +40,6 @@ const RejectTypoSuggestionMutation = gql(`
 const styles = defineStyles('TypoSuggestionHover', (theme: ThemeType) => ({
   root: {
     padding: 16,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-    ...theme.typography.body2,
     maxWidth: 480,
   },
   flaggedBy: {
@@ -131,9 +130,9 @@ const TypoSuggestionHover = ({notification}: {
   const [reject] = useMutation(RejectTypoSuggestionMutation);
   const [pending, setPending] = useState(false);
 
-  if (loading) return <div className={classes.root}><Loading /></div>;
+  if (loading) return <div className={classNames("type-content-numerals type-body2", classes.root)}><Loading /></div>;
   const suggestion = data?.typoSuggestion?.result;
-  if (!suggestion) return <div className={classes.root}>This typo suggestion is no longer available.</div>;
+  if (!suggestion) return <div className={classNames("type-content-numerals type-body2", classes.root)}>This typo suggestion is no longer available.</div>;
 
   const isPosts = suggestion.collectionName === 'Posts';
   const isResolved = suggestion.status !== 'pending';
@@ -202,7 +201,7 @@ const TypoSuggestionHover = ({notification}: {
   const buttonsDisabled = isResolved || pending;
 
   return (
-    <div className={classes.root}>
+    <div className={classNames("type-content-numerals type-body2", classes.root)}>
       <div className={classes.flaggedBy}>
         Flagged by <strong>{reactorName}</strong>
       </div>

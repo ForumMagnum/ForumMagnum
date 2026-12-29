@@ -7,7 +7,7 @@ import withErrorBoundary from '../common/withErrorBoundary';
 import { commentGetKarma } from '../../lib/collections/comments/helpers'
 import { isMobile } from '../../lib/utils/isMobile'
 import { CommentTreeOptions } from './commentTree';
-import { metaNoticeStyles } from "./CommentsItem/metaNoticeStyles";
+import { metaNoticeClassName } from "./CommentsItem/metaNoticeStyles";
 import FormatDate from "../common/FormatDate";
 import ShowParentComment from "./ShowParentComment";
 import CommentUserName from "./CommentsItem/CommentUserName";
@@ -122,11 +122,9 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
     }
   },
   metaNotice: {
-    ...metaNoticeStyles(theme),
     marginRight: 8
   },
   postTitle: {
-    ...metaNoticeStyles(theme),
     marginRight: 20
   },
   preview: {
@@ -196,10 +194,10 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
           <FormatDate date={comment.postedAt} tooltip={false}/>
         </span>}
         {renderHighlight && <ContentStyles contentType="comment" className={classNames(classes.truncatedHighlight, isModelText && classes.llmText)}> 
-          {singleLinePostTitle && <span className={classes.postTitle}>{post?.title}</span>}
-          { comment.nominatedForReview && !hideSingleLineMeta && <span className={classes.metaNotice}>Nomination</span>}
-          { comment.reviewingForReview && !hideSingleLineMeta && <span className={classes.metaNotice}>Review</span>}
-          { comment.promoted && !hideSingleLineMeta && <span className={classes.metaNotice}>Pinned</span>}
+          {singleLinePostTitle && <span className={classNames(metaNoticeClassName, classes.postTitle)}>{post?.title}</span>}
+          { comment.nominatedForReview && !hideSingleLineMeta && <span className={classNames(metaNoticeClassName, classes.metaNotice)}>Nomination</span>}
+          { comment.reviewingForReview && !hideSingleLineMeta && <span className={classNames(metaNoticeClassName, classes.metaNotice)}>Review</span>}
+          { comment.promoted && !hideSingleLineMeta && <span className={classNames(metaNoticeClassName, classes.metaNotice)}>Pinned</span>}
           {contentToRender}
         </ContentStyles>}
         {showDescendentCount && comment.descendentCount>0 && <PostsItemComments

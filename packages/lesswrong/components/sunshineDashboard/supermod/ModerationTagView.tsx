@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import DoneIcon from '@/lib/vendor/@material-ui/icons/src/Done';
@@ -67,7 +68,6 @@ const styles = defineStyles('ModerationTagView', (theme: ThemeType) => ({
     backgroundColor: theme.palette.background.paper,
   },
   tagName: {
-    ...theme.typography.headerStyle,
     display: 'block',
     fontSize: 32,
     marginBottom: 8,
@@ -91,8 +91,6 @@ const styles = defineStyles('ModerationTagView', (theme: ThemeType) => ({
     color: theme.palette.grey[600],
   },
   post: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     marginBottom: 4,
     color: theme.palette.grey[700],
   },
@@ -123,7 +121,7 @@ const styles = defineStyles('ModerationTagView', (theme: ThemeType) => ({
 const TagPostsList = ({ tagRels }: { tagRels: TagRelFragment[] }) => {
   const classes = useStyles(styles);
   return <>
-    {tagRels.map(tagRel => tagRel.post && <div key={tagRel._id} className={classes.post}>
+    {tagRels.map(tagRel => tagRel.post && <div key={tagRel._id} className={classNames("type-body2 type-post", classes.post)}>
       <TagSmallPostLink post={tagRel.post} />
     </div>)}
   </>;
@@ -197,7 +195,7 @@ const ModerationTagView = ({
         </div>
       </div>
       <div className={classes.contentSection} key={tag._id}>
-        <Link to={tagGetUrl(tag)} className={classes.tagName}>
+        <Link to={tagGetUrl(tag)} className={classNames("font-header", classes.tagName)}>
           {tag.name}
         </Link>
         <div className={classes.meta}>

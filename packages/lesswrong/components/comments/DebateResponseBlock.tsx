@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import DebateResponse from "./DebateResponse";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -18,7 +19,6 @@ const styles = defineStyles('DebateResponseBlock', (theme: ThemeType) => ({
     paddingLeft: 6,
     paddingRight: 6,
     background: theme.palette.background.pageActiveAreaBackground,
-    ...theme.typography.subheading
   },
 }), { stylePriority: 200 });
 
@@ -37,7 +37,7 @@ export const DebateResponseBlock = ({responses, post, orderedParticipantList, da
 
   return <div>
     {daySeparator && <div className={classes.divider}>
-      <span className={classes.dividerLabel}>{daySeparator}</span>
+      <span className={classNames("type-subheading", classes.dividerLabel)}>{daySeparator}</span>
     </div>}
     {responses.map(({ comment, replies }, idx) => <DebateResponse 
       key={`debateBlock${comment._id}`}

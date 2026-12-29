@@ -1,4 +1,5 @@
 import React, { useContext } from "react";
+import classNames from 'classnames';
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { InlineCommentsPanelContext } from "../common/sharedContexts";
 
@@ -6,7 +7,6 @@ const BADGE_SIZE = 16;
 
 const styles = defineStyles("UnanchoredCommentsBadge", (theme: ThemeType) => ({
   badge: {
-    ...theme.typography.commentStyle,
     position: "absolute",
     top: -5,
     right: -5,
@@ -36,7 +36,7 @@ const UnanchoredCommentsBadge = () => {
   if (unanchoredCommentCount <= 0) {
     return null;
   }
-  return <span className={classes.badge}>
+  return <span className={classNames("type-comment", classes.badge)}>
     {unanchoredCommentCount}
   </span>;
 }

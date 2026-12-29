@@ -15,18 +15,9 @@ import ErrorAccessDenied from '../common/ErrorAccessDenied';
 import Loading from '../vulcan-core/Loading';
 import { useMessages } from '../common/withMessages';
 import {
-  researchEyebrow,
-  researchGhostButton,
-  researchMono,
-  researchPrimaryButton,
-  researchScrollbars,
-  researchTextInput,
-  researchCard,
-  researchWarmAlpha,
-  researchCanvas,
-  researchUiSans,
-  researchRadius,
+  researchMono, researchCard, researchWarmAlpha, researchCanvas, researchUiSans, researchRadius,
 } from './researchStyleUtils';
+import { researchSharedStyles } from '@/components/research/researchSharedStyles';
 
 interface ResearchProjectSummary {
   _id: string;
@@ -93,7 +84,6 @@ const styles = defineStyles('ResearchProjectList', (theme: ThemeType) => ({
     flex: 1,
     minHeight: 0,
     overflowY: 'auto',
-    ...researchScrollbars(theme),
   },
   column: {
     maxWidth: 640,
@@ -123,7 +113,6 @@ const styles = defineStyles('ResearchProjectList', (theme: ThemeType) => ({
     flexDirection: 'column',
     gap: 6,
   },
-  eyebrow: researchEyebrow(theme),
   title: {
     fontSize: 32,
     fontWeight: 400,
@@ -136,15 +125,12 @@ const styles = defineStyles('ResearchProjectList', (theme: ThemeType) => ({
     gap: 8,
     alignItems: 'flex-start',
   },
-  textInput: researchTextInput(theme),
   newProjectTitle: {
     flex: 2,
   },
   newProjectDescription: {
     flex: 3,
   },
-  primaryButton: researchPrimaryButton(theme),
-  ghostButton: researchGhostButton(theme),
   list: {
     listStyle: 'none',
     padding: 0,
@@ -261,9 +247,6 @@ const claudeCodeTokenStyles = defineStyles('ClaudeCodeToken', (theme: ThemeType)
     gap: 8,
     alignItems: 'flex-start',
   },
-  textInput: researchTextInput(theme),
-  primaryButton: researchPrimaryButton(theme),
-  ghostButton: researchGhostButton(theme),
   inlineError: {
     fontSize: 12,
     color: theme.palette.error.main,
@@ -283,6 +266,7 @@ function getTokenSaveErrorMessage(error: unknown) {
 
 const ResearchProjectList = () => {
   const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
   const currentUser = useCurrentUser();
   const navigate = useNavigate();
   const [newTitle, setNewTitle] = useState('');
@@ -352,10 +336,10 @@ const ResearchProjectList = () => {
   return (
     <div className={classes.outer}>
       <a className={classes.escapeHatch} href="/">← LessWrong</a>
-      <div className={classes.scroll}>
+      <div className={classNames(researchClasses.scrollbars, classes.scroll)}>
         <div className={classes.column}>
           <div className={classes.heading}>
-            <span className={classes.eyebrow}>Research workspace</span>
+            <span className={researchClasses.eyebrow}>Research workspace</span>
             <h1 className={classes.title}>Projects</h1>
           </div>
 
@@ -369,7 +353,7 @@ const ResearchProjectList = () => {
 
           <div className={classes.newProjectRow}>
             <input
-              className={classNames(classes.textInput, classes.newProjectTitle)}
+              className={classNames(researchClasses.textInput, classes.newProjectTitle)}
               name="research-project-title"
               placeholder="Project title"
               value={newTitle}
@@ -378,7 +362,7 @@ const ResearchProjectList = () => {
               autoComplete="off"
             />
             <input
-              className={classNames(classes.textInput, classes.newProjectDescription)}
+              className={classNames(researchClasses.textInput, classes.newProjectDescription)}
               name="research-project-description"
               placeholder="Description (optional)"
               value={newDescription}
@@ -388,7 +372,7 @@ const ResearchProjectList = () => {
             />
             <button
               type="button"
-              className={classes.primaryButton}
+              className={researchClasses.primaryButton}
               onClick={handleCreate}
               disabled={creating || !newTitle.trim()}
             >
@@ -460,6 +444,7 @@ function ClaudeCodeTokenSetup({
   onSaved: () => Promise<void>;
 }) {
   const classes = useStyles(claudeCodeTokenStyles);
+  const researchClasses = useStyles(researchSharedStyles);
   const { flash } = useMessages();
   const [tokenDraft, setTokenDraft] = useState('');
   const [tokenError, setTokenError] = useState<string | null>(null);
@@ -500,7 +485,7 @@ function ClaudeCodeTokenSetup({
       <div className={classes.setupCardDescription}>{TOKEN_HINT}</div>
       <div className={classes.setupCardRow}>
         <input
-          className={classes.textInput}
+          className={researchClasses.textInput}
           type="password"
           name="research-claude-token"
           placeholder="Paste OAuth token"
@@ -516,7 +501,7 @@ function ClaudeCodeTokenSetup({
         {tokenIsSet && (
           <button
             type="button"
-            className={classes.ghostButton}
+            className={researchClasses.ghostButton}
             onClick={() => { onCancel(); setTokenDraft(''); setTokenError(null); }}
             disabled={saving}
           >
@@ -525,7 +510,7 @@ function ClaudeCodeTokenSetup({
         )}
         <button
           type="button"
-          className={classes.primaryButton}
+          className={researchClasses.primaryButton}
           onClick={handleSave}
           disabled={saving || !tokenDraft.trim()}
         >

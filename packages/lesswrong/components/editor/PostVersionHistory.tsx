@@ -1,7 +1,6 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import classNames from 'classnames';
 import { CENTRAL_COLUMN_WIDTH } from '../posts/PostsPage/constants';
-import {commentBodyStyles, postBodyStyles} from "../../themes/stylePiping";
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { useTracking } from '../../lib/analyticsEvents';
@@ -22,6 +21,7 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { disconnectCollaborationForPost } from "../lexical/collaboration";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import ContentStyles, { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const RevisionMetadataWithChangeMetricsMultiQuery = gql(`
   query multiRevisionPostVersionHistoryQuery($selector: RevisionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -56,9 +56,6 @@ const styles = defineStyles('PostVersionHistory', (theme: ThemeType) => ({
     justifyContent: 'space-between',
     gap: "32px"
   },
-  leftColumn: {
-    ...commentBodyStyles(theme),
-  },
   revisionRow: {
     padding: 12,
     cursor: "pointer",
@@ -80,7 +77,6 @@ const styles = defineStyles('PostVersionHistory', (theme: ThemeType) => ({
   },
   selectedRevisionDisplay: {
     width: CENTRAL_COLUMN_WIDTH,
-    ...postBodyStyles(theme)
   },
   header: {
     borderBottom: `1px solid ${theme.palette.grey[200]}`,
@@ -127,6 +123,7 @@ export const PostVersionHistoryDialog = ({post, postId, onClose}: {
   onClose: () => void,
 }) => {
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser();
   const { captureEvent } = useTracking()
   const location = useLocation();
@@ -230,7 +227,7 @@ export const PostVersionHistoryDialog = ({post, postId, onClose}: {
   return (
     <LWDialog open={true} maxWidth={false} onClose={onClose}>
       <div className={classes.root}>
-        <div className={classes.leftColumn}>
+        <div className={commentBodyClassName}>
           {revisions &&
             revisions.map((rev) => (
               <div
@@ -259,7 +256,7 @@ export const PostVersionHistoryDialog = ({post, postId, onClose}: {
             <LoadMore {...loadMoreProps} />
           </div>
         </div>
-        <div className={classes.selectedRevisionDisplay}>
+        <ContentStyles contentType="post" className={classes.selectedRevisionDisplay}>
           {revisionLoading && <Loading />}
           {revision && (
             <>
@@ -294,7 +291,7 @@ export const PostVersionHistoryDialog = ({post, postId, onClose}: {
               />
             </>
           )}
-        </div>
+        </ContentStyles>
       </div>
     </LWDialog>
   );

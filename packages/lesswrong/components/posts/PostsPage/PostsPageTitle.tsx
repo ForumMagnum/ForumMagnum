@@ -12,9 +12,10 @@ import { breakpoints } from "@/lib/breakpoints";
 export const LW_POST_TITLE_FONT_SIZE = "3.75rem";
 
 export const postPageTitleStyles = (theme: ThemeType) => ({
-  ...theme.typography.display3,
-  ...theme.typography.postStyle,
-  ...theme.typography.headerStyle,
+  fontWeight: theme.typography.display3.fontWeight,
+  letterSpacing: theme.typography.display3.letterSpacing,
+  fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
+  fontFamily: theme.typography.headerStyle.fontFamily,
   marginTop: 0,
   marginLeft: 0,
   marginBottom: 0,

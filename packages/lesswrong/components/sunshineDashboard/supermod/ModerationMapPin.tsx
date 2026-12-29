@@ -93,7 +93,6 @@ const detailStyles = defineStyles('ModerationMapPinDetail', (theme: ThemeType) =
     color: theme.palette.grey[600],
   },
   title: {
-    ...theme.typography.headerStyle,
     fontSize: 28,
   },
   metadata: {
@@ -165,7 +164,7 @@ export const ModerationMapPinDetail = ({ item }: { item: ModerationMapPinItem })
   return <div className={classes.root}>
     <div className={classes.titleRow}>
       <ForumIcon icon="MapPin" className={classes.titleIcon} />
-      <div className={classes.title}>Unreviewed map pin</div>
+      <div className={classNames("font-header", classes.title)}>Unreviewed map pin</div>
     </div>
     <div className={classes.metadata}>
       <div>

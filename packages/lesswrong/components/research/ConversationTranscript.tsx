@@ -8,9 +8,10 @@ import { TranscriptItemsList } from './ConversationTranscriptItems';
 import { buildTranscriptItems } from './transcriptItems';
 import { ResearchQuestionCard } from './ResearchQuestionCard';
 import { collectAskUserQuestionAnswers, extractAskUserQuestion, toolResultToolUseId } from './researchAskUserQuestion';
-import { researchMono, researchScrollbars } from './researchStyleUtils';
+import { researchMono } from './researchStyleUtils';
 import { useTranscriptScroll } from './hooks/useTranscriptScroll';
 import type { ConversationEvent, StreamStatus } from './hooks/useConversationStream';
+import { researchSharedStyles } from '@/components/research/researchSharedStyles';
 
 function toolResultAnswersAsked(event: ConversationEvent, askedToolUseIds: Set<string>): boolean {
   const id = toolResultToolUseId(event);
@@ -24,7 +25,6 @@ const styles = defineStyles('ConversationTranscript', (theme: ThemeType) => ({
     overflowY: 'auto',
     overflowAnchor: 'none',
     padding: '10px 2px 12px 0',
-    ...researchScrollbars(theme),
   },
   content: {
     display: 'flex',
@@ -82,6 +82,7 @@ export const ConversationTranscript = ({
   maxContentWidth,
 }: ConversationTranscriptProps) => {
   const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
 
   const { scrollRef, contentRef, onScroll } = useTranscriptScroll({
     events,
@@ -132,7 +133,7 @@ export const ConversationTranscript = ({
   );
 
   return (
-    <div className={classes.root} ref={scrollRef} onScroll={onScroll}>
+    <div className={classNames(researchClasses.scrollbars, classes.root)} ref={scrollRef} onScroll={onScroll}>
       <div
         className={classes.content}
         ref={contentRef}

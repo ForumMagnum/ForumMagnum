@@ -24,7 +24,7 @@ import * as ReactDOM from 'react-dom';
 
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
-import { typeaheadPopover, typeaheadList } from '../../styles/typeaheadStyles';
+import { typeaheadStyles } from '../../styles/typeaheadStyles';
 import {
   getLexicalMentionFeeds,
   type MentionFeed,
@@ -35,7 +35,6 @@ import { useSearchAnalytics, useCaptureSearchResultSelected } from '@/components
 
 const styles = defineStyles('LexicalMentions', (theme: ThemeType) => ({
   popover: {
-    ...typeaheadPopover(theme),
     width: 320,
     maxWidth: 'calc(100vw - 32px)',
     background: theme.palette.panelBackground.default,
@@ -44,7 +43,6 @@ const styles = defineStyles('LexicalMentions', (theme: ThemeType) => ({
     overflow: 'hidden',
   },
   list: {
-    ...typeaheadList(theme),
     borderRadius: 0,
     // Items are 32px tall (6px padding top and bottom, 20px line height)
     maxHeight: 32 * 10.5,
@@ -372,6 +370,7 @@ export default function MentionsPlugin(): JSX.Element | null {
   );
 
   const classes = useStyles(styles);
+  const typeaheadClasses = useStyles(typeaheadStyles);
 
   return (
     <LexicalTypeaheadMenuPlugin<MentionTypeaheadOption>
@@ -385,8 +384,8 @@ export default function MentionsPlugin(): JSX.Element | null {
       ) =>
         anchorElementRef.current && options.length
           ? ReactDOM.createPortal(
-              <div className={classes.popover}>
-                <ul className={classes.list}>
+              <div className={classNames(typeaheadClasses.popover, classes.popover)}>
+                <ul className={classNames(typeaheadClasses.list, classes.list)}>
                   {options.map((option, i: number) => {
                     const item = option.item;
                     const customRenderer = activeFeed?.itemRenderer;

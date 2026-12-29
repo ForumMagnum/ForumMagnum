@@ -3,7 +3,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
-import { hideScrollBars, prettyScrollbars } from '@/themes/styleUtils';
+import { hideScrollBars } from '@/themes/styleUtils';
 import { parseModeratorNotes } from './parseModeratorNotes';
 import { blurEditorOnEscape } from '@/components/editor/focusLexicalEditor';
 import { useCurrentTime } from '@/lib/utils/TimeProvider';
@@ -12,6 +12,8 @@ import ModerationSectionTitle from './ModerationSectionTitle';
 import ComposerSubmitButton from './ComposerSubmitButton';
 import type { InboxAction } from './inboxReducer';
 import { getOptimisticNotes, useAddModeratorNote } from '../useAddModeratorNote';
+import { scrollbarStyles } from '@/components/common/scrollbarStyles';
+import classNames from 'classnames';
 
 const styles = defineStyles('ModeratorNotes', (theme: ThemeType) => ({
   root: {
@@ -54,7 +56,6 @@ const styles = defineStyles('ModeratorNotes', (theme: ThemeType) => ({
     rowGap: 8,
     alignContent: 'start',
     overflowY: 'auto',
-    ...prettyScrollbars(theme),
   },
   entryDate: {
     fontSize: 10,
@@ -87,6 +88,7 @@ const ModeratorNotes = ({
   dispatch: React.ActionDispatch<[action: InboxAction]>;
 }) => {
   const classes = useStyles(styles);
+  const scrollbarClasses = useStyles(scrollbarStyles);
   const now = useCurrentTime();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const draft = drafts[user._id] ?? '';
@@ -137,7 +139,7 @@ const ModeratorNotes = ({
         <ComposerSubmitButton label="Add note" disabled={!draft.trim()} onClick={addNote} />
       </div>
       {entries.length > 0 && <div className={classes.entriesContainer}>
-        <div className={classes.entries}>
+        <div className={classNames(scrollbarClasses.pretty, classes.entries)}>
           {entries.map((entry, index) => (
             <React.Fragment key={index}>
               <div className={classes.entryBody}>{entry.body}</div>

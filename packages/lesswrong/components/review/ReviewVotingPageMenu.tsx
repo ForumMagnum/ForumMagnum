@@ -37,7 +37,6 @@ const styles = defineStyles('ReviewVotingPageMenu', (theme: ThemeType) => ({
     flexWrap: "wrap"
   },
   costTotal: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginLeft: 10,
     color: theme.palette.grey[600],
     marginRight: "auto",
@@ -46,13 +45,6 @@ const styles = defineStyles('ReviewVotingPageMenu', (theme: ThemeType) => ({
   excessVotes: {
     color: theme.palette.error.main,
   },
-  message: {
-    width: "100%",
-    textAlign: "center",
-    paddingTop: 50,
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-  },
   warning: {
     color: theme.palette.error.main
   },
@@ -60,7 +52,6 @@ const styles = defineStyles('ReviewVotingPageMenu', (theme: ThemeType) => ({
     padding: 16,
   },
   postCount: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginLeft: 10,
     color: theme.palette.grey[600],
     marginRight: "auto",
@@ -94,13 +85,6 @@ const styles = defineStyles('ReviewVotingPageMenu', (theme: ThemeType) => ({
       background: theme.palette.panelBackground.darken20,
     }
   },
-  votingTitle: {
-    ...theme.typography.display2,
-    ...theme.typography.postStyle,
-    [breakpoints.up('md')]: {
-      display: "none"
-    }
-  }
 }));
 
 export const sortingInfo: Record<string, {title: string, description: string}> = {  
@@ -199,17 +183,17 @@ export const ReviewVotingPageMenu = ({reviewPhase, loading, sortedPosts, costTot
         <div className={classes.menu}>
 
           {/* TODO: Remove this if we haven't seen the error in awhile. I think I've fixed it but... model uncertainty */}
-          {!postsResults && !postsLoading && <div className={classes.postCount}>ERROR: Please Refresh</div>} 
+          {!postsResults && !postsLoading && <div className={classNames("type-content-numerals", classes.postCount)}>ERROR: Please Refresh</div>} 
 
           {sortedPosts && 
-            <div className={classes.postCount}>
+            <div className={classNames("type-content-numerals", classes.postCount)}>
               {reviewPhase === "NOMINATIONS" && <><span className={classes.highlightedPostCount}>{nominatedPostCount}</span> ({reviewedPostCount})</>}
               {reviewPhase !== "NOMINATIONS" && <><span className={classes.highlightedPostCount}>{reviewedPostCount}</span> ({nominatedPostCount})</>}
             </div>
           }
           {(postsLoading || loading) && <Loading/>}
 
-          {eligibleToNominate(currentUser) && (costTotal !== null) && <div className={classNames(classes.costTotal, {[classes.excessVotes]: costTotal > 500})}>
+          {eligibleToNominate(currentUser) && (costTotal !== null) && <div className={classNames("type-content-numerals", classes.costTotal, {[classes.excessVotes]: costTotal > 500})}>
             <LWTooltip title={costTotalTooltip}>
               {costTotal}/500
             </LWTooltip>

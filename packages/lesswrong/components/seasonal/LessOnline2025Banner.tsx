@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
@@ -45,7 +46,6 @@ const styles = defineStyles("LessOnline2025Banner", (theme: ThemeType) => ({
     },
   },
   lessOnlineBannerText: {
-    ...theme.typography.postStyle,
     position: 'fixed',
     right: 16,
     bottom: 80,
@@ -76,7 +76,7 @@ const styles = defineStyles("LessOnline2025Banner", (theme: ThemeType) => ({
       marginBottom: 8
     },
     '& button': {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       backgroundColor: theme.palette.primary.main,
       opacity: 0.8,
       border: 'none',
@@ -94,7 +94,6 @@ const styles = defineStyles("LessOnline2025Banner", (theme: ThemeType) => ({
     }
   },
   lessOnlineBannerDateAndLocation: {
-    ...theme.typography.commentStyle,
     fontSize: '16px !important',
     fontStyle: 'normal',
     marginBottom: '16px !important',
@@ -125,10 +124,10 @@ export const LessOnline2025Banner = ({priceIncreaseDate}: {priceIncreaseDate: Da
             />
             <div className={classes.gradientOverlay} />
         </div>
-        <div className={classes.lessOnlineBannerText}>
+        <div className={classNames("type-post", classes.lessOnlineBannerText)}>
           <h2><a href="http://less.online">LessOnline 2025</a></h2>
           <h3>Ticket prices increase {countdownText}</h3>
-          <div className={classes.lessOnlineBannerDateAndLocation}>Join our Festival of Blogging and Truthseeking from May 30 - Jun 1, Berkeley, CA</div>
+          <div className={classNames("type-comment", classes.lessOnlineBannerDateAndLocation)}>Join our Festival of Blogging and Truthseeking from May 30 - Jun 1, Berkeley, CA</div>
           <a href="http://less.online/" target="_blank" rel="noopener noreferrer"><button>Buy Tickets</button></a>
         </div>
       </div>

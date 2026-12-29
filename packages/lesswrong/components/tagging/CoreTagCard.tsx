@@ -1,5 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { siteImageSetting } from '@/lib/instanceSettings';
@@ -39,7 +40,6 @@ const styles = defineStyles("CoreTagCard", (theme: ThemeType) => ({
     minWidth: 0, // required for text-overflow to work
   },
   title: {
-    ...theme.typography["headline"],
     fontSize: 16,
     lineHeight: "20px",
     fontWeight: 700,
@@ -47,7 +47,6 @@ const styles = defineStyles("CoreTagCard", (theme: ThemeType) => ({
     overflow: "hidden",
   },
   postCount: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     lineHeight: "16px",
     marginTop: 4,
@@ -75,10 +74,10 @@ const CoreTagCard = ({tag}: {
         )}
       </div>
       <div className={classes.tagInfo}>
-        <Link to={tagGetUrl(tag)} className={classes.title}>
+        <Link to={tagGetUrl(tag)} className={classNames("type-headline", classes.title)}>
           {tag.shortName || tag.name}
         </Link>
-        <div className={classes.postCount}>{tag.postCount} posts</div>
+        <div className={classNames("type-comment", classes.postCount)}>{tag.postCount} posts</div>
         <div className={classes.subscribeButton}>
           <SubscribeButton
             subscribeMessage={"Subscribe"}

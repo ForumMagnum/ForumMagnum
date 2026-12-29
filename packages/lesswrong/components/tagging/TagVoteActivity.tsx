@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import classNames from 'classnames';
 import { useVote } from '../votes/withVote';
 import { useVoteButtonsDisabled } from '../votes/useVoteButtonsDisabled';
 import FormatDate from "../common/FormatDate";
@@ -29,12 +30,7 @@ const TagVotingActivityMultiQuery = gql(`
 
 const styles = defineStyles("TagVoteActivity", (theme: ThemeType) => ({
   voteRow: {
-    ...theme.typography.body2,
-    ...theme.typography.smallText,
     color: theme.palette.grey[600]
-  },
-  headerCell: {
-    ...theme.typography.body2,
   },
   votingCell: {
     textAlign: "center",
@@ -64,7 +60,6 @@ const styles = defineStyles("TagVoteActivity", (theme: ThemeType) => ({
     background: theme.palette.panelBackground.default,
     padding: 12,
     paddingTop: 2,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     boxShadow: theme.palette.boxShadow.default,
   }
 }))
@@ -81,7 +76,7 @@ const TagVoteActivityRow = ({vote}: {
   const canVote = !fail;
   
   return (
-    <tr key={vote._id} className={classes.voteRow}>
+    <tr key={vote._id} className={classNames("type-body2 type-small-text", classes.voteRow)}>
       <td><UsersName documentId={vote.userId ?? undefined}/></td>
       <td className={classes.postCell}> <TagSmallPostLink hideMeta post={vote.tagRel?.post}/> </td>
       <td className={classes.tagCell}>
@@ -134,17 +129,17 @@ const TagVoteActivity = ({showHeaders = true, showNewTags = true, limit = 200, i
 
   return <SingleColumnSection>
     {showNewTags && <NewTagsList />}
-    <div className={classes.tagVotingTable}>
+    <div className={classNames("type-content-numerals", classes.tagVotingTable)}>
       {showHeaders && <h2>Wikitag Voting</h2>}
       <table>
         <tbody>
           <tr>
-            <td className={classes.headerCell}> User </td>
-            <td className={classes.headerCell}> Post Title </td>
-            <td className={classes.headerCell}> Wikitag </td>
-            <td className={classes.headerCell}> Pow </td>
-            <td className={classes.headerCell}> When </td>
-            <td className={classes.headerCell}> Vote </td>
+            <td className="type-body2"> User </td>
+            <td className="type-body2"> Post Title </td>
+            <td className="type-body2"> Wikitag </td>
+            <td className="type-body2"> Pow </td>
+            <td className="type-body2"> When </td>
+            <td className="type-body2"> Vote </td>
           </tr>
           {votes?.map(vote => <TagVoteActivityRow key={vote._id} vote={vote}/>)}
         </tbody>

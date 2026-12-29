@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import LoadMore from "../common/LoadMore";
 import TagsListItem from "./TagsListItem";
 import FormatDate from "../common/FormatDate";
@@ -22,7 +23,6 @@ const SunshineTagFragmentMultiQuery = gql(`
 
 const styles = defineStyles("NewTagsList", (theme: ThemeType) => ({
   root: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginBottom: 24,
     background: theme.palette.panelBackground.default,
     padding: 12,
@@ -60,7 +60,7 @@ const NewTagsList = ({showHeaders = true}: {
 
   const results = data?.tags?.results;
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-content-numerals", classes.root)}>
     {showHeaders && <h2>New Wikitags</h2>}
     <table>
       <tbody>

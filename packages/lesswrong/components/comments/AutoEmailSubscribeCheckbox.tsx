@@ -1,4 +1,5 @@
 import React, { useCallback, useRef } from "react";
+import classNames from 'classnames';
 import { useCurrentUser } from "../common/withUser";
 import { useUpdateCurrentUser } from "../hooks/useUpdateCurrentUser";
 import { useDialog } from "../common/withDialog";
@@ -17,8 +18,6 @@ const styles = defineStyles("AutoEmailSubscribeCheckbox", (theme) => ({
   },
   switchWrapper: {
     cursor: "pointer",
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
     lineHeight: `18px`,
     display: "flex",
     alignItems: "center",
@@ -100,7 +99,7 @@ const AutoEmailSubscribeCheckbox = () => {
 
   const label = <span>Email me replies <span className={classes.hideOnMobile}>to all my comments</span></span>
 
-  const switchElement = <span className={classes.switchWrapper} onClick={handleToggle}>
+  const switchElement = <span className={classNames("type-comment type-body2", classes.switchWrapper)} onClick={handleToggle}>
     <ToggleSwitch className={classes.switch} value={checked} />
     <span className={classes.label}>{label}</span>
   </span>

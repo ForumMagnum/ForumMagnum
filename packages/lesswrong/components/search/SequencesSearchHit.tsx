@@ -1,5 +1,6 @@
 import SearchHighlight from "./SearchHighlight";
 import React from 'react';
+import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import LocalLibraryIcon from '@/lib/vendor/@material-ui/icons/src/LocalLibrary';
 import { Snippet } from 'react-instantsearch-dom';
@@ -20,9 +21,7 @@ const styles = defineStyles("SequencesSearchHit", (theme: ThemeType) => ({
   },
   title: {
     display: "inline",
-    ...theme.typography.postStyle,
     fontSize: "1.25rem",
-    ...theme.typography.smallCaps,
     marginRight: 8,
     textDecoration: "none",
     "& a:hover": {
@@ -44,7 +43,6 @@ const styles = defineStyles("SequencesSearchHit", (theme: ThemeType) => ({
     }
   },
   snippet: {
-    ...theme.typography.postStyle,
     lineHeight: "1.3rem",
     marginTop: 4,
     wordBreak: "break-word"
@@ -62,7 +60,7 @@ const SequencesSearchHit = ({hit, clickAction, showIcon=false}: SearchHitCompone
       </LWTooltip>}
       <Link to={"/sequences/" + sequence._id} onClick={() => clickAction(sequence._id)}>
         <div className="sequences-item-body ">
-          <div className={classes.title}>
+          <div className={classNames("type-post type-small-caps", classes.title)}>
             <SearchHighlight hit={hit} attribute="title">{sequence.title}</SearchHighlight>
           </div>
           <div className={classes.meta}>
@@ -72,7 +70,7 @@ const SequencesSearchHit = ({hit, clickAction, showIcon=false}: SearchHitCompone
             </MetaInfo>
           </div>
         </div>
-        {showSnippet && <div className={classes.snippet}>
+        {showSnippet && <div className={classNames("type-post", classes.snippet)}>
           <Snippet attribute="plaintextDescription" hit={sequence} tagName="mark" />
         </div>}
       </Link>

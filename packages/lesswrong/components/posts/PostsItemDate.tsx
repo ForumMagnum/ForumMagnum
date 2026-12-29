@@ -51,8 +51,6 @@ const styles = defineStyles("PostsItemDate", (theme: ThemeType) => ({
     }
   },
   tooltipSmallText: {
-    ...theme.typography.tinyText,
-    ...theme.typography.italic,
   },
   xsHide: {
     [breakpoints.down('xs')]: {
@@ -86,7 +84,7 @@ const PostsItemDate = ({post, noStyles, includeAgo, useCuratedDate, emphasizeIfN
     return <LWTooltip
       placement={tooltipPlacement}
       title={<span>
-        <div className={classes.tooltipSmallText}>Event starts at</div>
+        <div className={classNames("type-tiny-text italic", classes.tooltipSmallText)}>Event starts at</div>
         <EventTime post={post} />
       </span>}
     >

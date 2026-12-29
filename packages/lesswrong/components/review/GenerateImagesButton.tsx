@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { useMutation } from "@apollo/client/react";
 import { gql } from '@/lib/generated/gql-codegen';
 import { defineStyles, useStyles } from "../hooks/useStyles";
@@ -11,7 +12,6 @@ const styles = defineStyles("GenerateImagesButton", (theme: ThemeType) => ({
   generateButton: {
     padding: '10px 0',
     display: 'block',
-    ...theme.typography.body2,
     color: theme.palette.primary.dark,
     backgroundColor: 'transparent',
     border: 'none',
@@ -29,7 +29,6 @@ const styles = defineStyles("GenerateImagesButton", (theme: ThemeType) => ({
   },
   promptInput: {
     backgroundColor: 'transparent',
-    ...theme.typography.body2,
     marginLeft: 10,
     padding: 4,
   },
@@ -85,7 +84,7 @@ const GenerateImagesButton = ({
   return (
     <div className={classes.root}>
       <button 
-        className={classes.generateButton}
+        className={classNames("type-body2", classes.generateButton)}
         onClick={handleGenerate}
         disabled={isGenerating}
       >
@@ -93,7 +92,7 @@ const GenerateImagesButton = ({
       </button>
       {allowCustomPrompt && <input
         type="text"
-        className={classes.promptInput}
+        className={classNames("type-body2", classes.promptInput)}
         value={customPrompt}
         onChange={(e) => setCustomPrompt(e.target.value)}
         placeholder="Enter custom prompt..."

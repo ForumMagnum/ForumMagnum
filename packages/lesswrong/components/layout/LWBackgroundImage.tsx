@@ -70,28 +70,6 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
     },
     overflowX: 'clip',
   },
-  showSolsticeButton: {
-    position: 'fixed',
-    bottom: 12,
-    right: '12vw',
-    zIndex: 10,
-    ...theme.typography.commentStyle,
-    background: "transparent",
-    border: 'none',
-    borderRadius: 3,
-    fontSize: 14,
-    fontWeight: 400,
-    cursor: 'pointer',
-    padding: '8px 16px',
-    opacity: 0.5,
-    transition: 'opacity 0.2s ease-out',
-    '&:hover': {
-      opacity: 1,
-    },
-    [breakpoints.down(1425)]: {
-      display: 'none',
-    },
-  },
   reviewVotingCanvas: {
     position: 'absolute',
     width: '57vw',
@@ -133,7 +111,7 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
       top: 650
     },
     '& h1': {
-      ...theme.typography.headerStyle,
+      fontFamily: theme.typography.headerStyle.fontFamily,
       fontSize: '2.8rem',
       lineHeight: '2.6rem',
       fontWeight: 600,

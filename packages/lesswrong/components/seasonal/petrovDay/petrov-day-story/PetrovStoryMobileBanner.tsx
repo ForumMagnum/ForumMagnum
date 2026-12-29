@@ -1,4 +1,5 @@
 import React from "react";
+import classNames from 'classnames';
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import CloudinaryImage2 from "@/components/common/CloudinaryImage2";
 import SingleColumnSection from "@/components/common/SingleColumnSection";
@@ -27,7 +28,6 @@ const styles = defineStyles("PetrovStoryMobileBanner", (theme: ThemeType) => ({
     },
   },
   title: {
-    ...theme.typography.headerStyle,
     textTransform: "uppercase",
     fontSize: 52,
     marginBottom: -20,
@@ -37,7 +37,6 @@ const styles = defineStyles("PetrovStoryMobileBanner", (theme: ThemeType) => ({
     },
   },
   subtitle: {
-    ...theme.typography.headerStyle,
     fontSize: 24,
     marginBottom: -10,
     [breakpoints.down('sm')]: {
@@ -80,8 +79,8 @@ export default function PetrovStoryMobileBanner() {
   return <div className={classes.root} style={{ opacity }}>
     <SingleColumnSection> 
       <Link to="/petrov/ceremony" className={classes.link}>
-        <h1 className={classes.title}>Petrov Day</h1>
-        <h1 className={classes.subtitle}>The Day the World Nearly Ended</h1>
+        <h1 className={classNames("font-header", classes.title)}>Petrov Day</h1>
+        <h1 className={classNames("font-header", classes.subtitle)}>The Day the World Nearly Ended</h1>
       </Link>
     </SingleColumnSection>
     <div className={classes.imageColumn}>

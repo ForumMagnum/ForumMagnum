@@ -202,7 +202,6 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     },
   },
   updateVoteMessage: {
-    ...theme.typography.body2,
     color: theme.palette.grey[600],
     fontSize: 13,
     flex: "1 1 auto",
@@ -567,7 +566,7 @@ export const UltraFeedCommentItem = ({
           )}
           {displayReviewVoting && comment.post && (
             <div className={classes.reviewVotingButtons}>
-              <div className={classes.updateVoteMessage}>
+              <div className={classNames("type-body2", classes.updateVoteMessage)}>
                 <LWTooltip title={`If this review changed your mind, update your ${getReviewNameInSitu()} vote for the original post `}>
                   Update your {getReviewNameInSitu()} vote for this post.
                   <LWHelpIcon/>

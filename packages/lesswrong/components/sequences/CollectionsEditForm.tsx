@@ -6,7 +6,7 @@ import React from 'react';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { EditorFormComponent, useEditorFormCallbacks } from '../editor/EditorFormComponent';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { cancelButtonStyles, submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import FormComponentCheckbox from "../form-components/FormComponentCheckbox";
@@ -59,8 +59,6 @@ export const styles = defineStyles('CollectionsEditForm', (theme: ThemeType) => 
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
-  cancelButton: cancelButtonStyles(theme),
 }));
 
 const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
@@ -69,6 +67,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
   cancelCallback: () => void,
 }) => {
   const classes = useStyles(styles);
+  const formButtonClasses = useStyles(formButtonStyles);
 
   const {
     onSubmitCallback,
@@ -209,7 +208,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
 
         <div className="form-submit">
           <Button
-            className={classNames("form-cancel", classes.cancelButton)}
+            className={classNames("form-cancel", formButtonClasses.cancelButton)}
             onClick={(e) => {
               e.preventDefault();
               cancelCallback()
@@ -223,7 +222,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
               <Button
                 type="submit"
                 disabled={!canSubmit || isSubmitting}
-                className={classNames("primary-form-submit-button", classes.submitButton)}
+                className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
               >
                 Submit
               </Button>

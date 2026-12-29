@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { useLocation } from '../../lib/routeUtil';
 import isEmpty from 'lodash/isEmpty';
 import { defineStyles, useStyles } from '../hooks/useStyles';
@@ -17,7 +18,6 @@ const styles = defineStyles('AllComments', theme => ({
     background: theme.palette.panelBackground.default,
     padding: 16,
     marginBottom: 32,
-    ...theme.typography.body2,
   },
 }));
 
@@ -39,7 +39,7 @@ const AllCommentsSettings = ({ expanded, settings, setSettings }: {
 }) => {
   const classes = useStyles(styles);
   if (!expanded) return null;
-  return <div className={classes.settings}>
+  return <div className={classNames("type-body2", classes.settings)}>
     {<div>
       Sort By: {' '}
       <Select

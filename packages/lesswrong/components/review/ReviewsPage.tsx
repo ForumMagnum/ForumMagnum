@@ -17,7 +17,6 @@ const styles = defineStyles("ReviewsPage", (theme: ThemeType) => ({
     backgroundColor: theme.palette.background.translucentBackground
   },
   yearLink: {
-    ...theme.typography.body2,
     fontSize: theme.typography.body1.fontSize,
     color: theme.palette.grey[500],
     marginRight: 14,
@@ -43,7 +42,7 @@ export const ReviewsPage = ({reviewYear}: {reviewYear?: ReviewYear}) => {
 
   return <SingleColumnSection>
     <div className={classes.yearLinks}>
-      {[...reviewYears].map(year => <Link className={classNames(classes.yearLink, {[classes.selected]: year === reviewYear})} to={`/reviews/${year}`} key={year}>
+      {[...reviewYears].map(year => <Link className={classNames("type-body2", classes.yearLink, {[classes.selected]: year === reviewYear})} to={`/reviews/${year}`} key={year}>
         {year}
       </Link>)}
     </div>

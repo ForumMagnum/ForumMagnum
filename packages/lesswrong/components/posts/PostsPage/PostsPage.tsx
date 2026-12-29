@@ -219,7 +219,6 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   },
   subscribeToGroup: {
     padding: '8px 16px',
-    ...theme.typography.body2,
   },
   dateAtBottom: {
     color: theme.palette.text.dim3,
@@ -694,7 +693,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
                     document={post.group}
                     subscribeMessage="Subscribe to group"
                     unsubscribeMessage="Unsubscribe from group"
-                    className={classes.subscribeToGroup}
+                    className={classNames("type-body2", classes.subscribeToGroup)}
                 />
               </LWTooltip>
             </div>

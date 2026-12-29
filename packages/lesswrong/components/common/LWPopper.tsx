@@ -20,8 +20,6 @@ export const styles = defineStyles("LWPopper", (theme: ThemeType) => ({
   tooltip: {
     backgroundColor: theme.palette.panelBackground.tooltipBackground,
     borderRadius: 3,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-    ...theme.typography.body2,
     fontSize: "1rem",
     padding: 8,
     color: theme.palette.text.tooltipText,
@@ -179,12 +177,11 @@ const LWPopper = ({
     createPortal(
       <div
         ref={setPopperElement}
-        className={classNames({
-          [classes.tooltip]: tooltip,
-          [classes.default]: !tooltip,
-          [classes.noMouseEvents]: !clickable,
-          [classes.hideOnTouchScreens]: hideOnTouchScreens},
-          className
+        className={classNames(
+          tooltip ? classNames("type-content-numerals type-body2", classes.tooltip) : classes.default,
+          !clickable && classes.noMouseEvents,
+          hideOnTouchScreens && classes.hideOnTouchScreens,
+          className,
         )}
         style={popperStyles.popper}
         {...attributes.popper}

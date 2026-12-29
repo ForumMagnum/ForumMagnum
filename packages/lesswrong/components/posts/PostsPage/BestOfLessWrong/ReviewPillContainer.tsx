@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { useStyles, defineStyles } from '@/components/hooks/useStyles';
 import { HashLink } from '@/components/common/HashLink';
@@ -16,7 +17,6 @@ const styles = defineStyles("ReviewPillContainer", (theme: ThemeType) => ({
     paddingTop: 24,
     display: 'flex',
     gap: '8px',
-    ...theme.typography.body2,
     fontSize: '1.1rem',
     flexWrap: 'wrap',
   },
@@ -38,7 +38,6 @@ const styles = defineStyles("ReviewPillContainer", (theme: ThemeType) => ({
     minHeight: 0
   },
   reviewPreview: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     transition: 'opacity 0.2s ease-in-out',
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
     border: `1px solid ${theme.palette.panelBackground.reviewGold}`,
@@ -56,7 +55,6 @@ const styles = defineStyles("ReviewPillContainer", (theme: ThemeType) => ({
   },
   reviewMeta: {
     display: 'flex',
-    ...theme.typography.body2,
     gap: '8px',
     alignItems: 'center',
   },
@@ -73,8 +71,8 @@ const styles = defineStyles("ReviewPillContainer", (theme: ThemeType) => ({
 const ReviewPreview = ({review}: {review: CommentsList}) => {
   const classes = useStyles(styles);
   return <div className={classes.reviewPreviewContainer}>
-    <div className={classes.reviewPreview}>
-      <div className={classes.reviewMeta}>
+    <div className={classNames("type-content-numerals", classes.reviewPreview)}>
+      <div className={classNames("type-body2", classes.reviewMeta)}>
         <div className={classes.reviewerName}><UsersName user={review.user} /></div>
         <SmallSideVote document={review} collectionName="Comments" />
         <span className={classes.reviewPreviewYear}>Review for {review.reviewingForReview} Review</span>
@@ -106,7 +104,7 @@ const ReviewPillContainer = ({postId}: {postId: string}) => {
   }
   
   return <AnalyticsContext pageElementContext="reviewPillContainer">
-    <div className={classes.root}>
+    <div className={classNames("type-body2", classes.root)}>
       {reviews?.map((review) => (
         <LWTooltip key={review._id} title={<ReviewPreview review={review} />} tooltip={false} placement="bottom-start" flip={false} clickable={true}>
           <HashLink key={review._id} to={`#${review._id}`}>

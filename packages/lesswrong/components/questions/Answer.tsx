@@ -5,7 +5,7 @@ import withErrorBoundary from '../common/withErrorBoundary'
 import MoreHorizIcon from '@/lib/vendor/@material-ui/icons/src/MoreHoriz';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import classNames from 'classnames';
-import { metaNoticeStyles } from "../comments/CommentsItem/metaNoticeStyles";
+import { metaNoticeClassName } from "../comments/CommentsItem/metaNoticeStyles";
 import { CommentLinkWrapper, useCommentLinkState } from '../comments/CommentsItem/useCommentLink';
 import { isFriendlyUI } from '../../themes/forumTheme';
 import { CommentTreeNode } from '../../lib/utils/unflatten';
@@ -54,7 +54,6 @@ const styles = defineStyles('Answer', (theme: ThemeType) => ({
   author: {
     display: 'inline-block',
     fontWeight: 600,
-    ...theme.typography.postStyle
   },
   date: {
     display: 'inline-block',
@@ -132,7 +131,6 @@ const styles = defineStyles('Answer', (theme: ThemeType) => ({
     border: `solid 2px ${theme.palette.lwTertiary.main}`,
   },
   metaNotice: {
-    ...metaNoticeStyles(theme),
     marginTop: -12,
     marginBottom: 10
   },
@@ -212,7 +210,7 @@ const Answer = ({comment, post, childComments}: {
           <HoveredReactionContextProvider voteProps={voteProps}>
             <div className={classes.answer} id={comment._id}>
               <div className={classes.answerHeader}>
-                {comment.user && <Typography variant="body1" className={classes.author}>
+                {comment.user && <Typography variant="body1" className={classNames("type-post", classes.author)}>
                   { <UsersName user={comment.user} />}
                 </Typography >}
                 <Typography variant="subheading" className={classes.date}>
@@ -234,7 +232,7 @@ const Answer = ({comment, post, childComments}: {
                   icon={menuIcon}
                 />
               </div>
-              { comment.promotedByUser && <div className={classes.metaNotice}>
+              { comment.promotedByUser && <div className={classNames(metaNoticeClassName, classes.metaNotice)}>
                 Pinned by {comment.promotedByUser.displayName}
               </div>}
               { showEdit

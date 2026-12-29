@@ -33,7 +33,6 @@ const styles = defineStyles('PostsItemMeta', (theme: ThemeType) => ({
     color: theme.palette.text.dim3,
     marginRight: 8,
     fontSize: "1.1rem",
-    ...theme.typography.commentStyle
   },
   calendarIcon: {
     marginRight: 8
@@ -59,7 +58,7 @@ const PostsItemMeta = ({post, read, hideTags}: {
   const isOnGrayBackground = useIsOnGrayBackground();
 
   return <span className={classNames(read && classes.read, isOnGrayBackground && classes.onGrayBackground)}>
-      {!post.shortform && !post.isEvent && <span className={classes.info}>
+      {!post.shortform && !post.isEvent && <span className={classNames("type-comment", classes.info)}>
         <LWTooltip title={<div>
           This post has { baseScore || 0 } karma<br/>
           ({ post.voteCount} votes)
@@ -70,7 +69,7 @@ const PostsItemMeta = ({post, read, hideTags}: {
         </LWTooltip>
       </span>}
 
-      { post.isEvent && <span className={classes.info}>
+      { post.isEvent && <span className={classNames("type-comment", classes.info)}>
         {post.startTime && (
           <span className={classes.calendarIcon}>
             <AddToCalendarButton post={post} />
@@ -85,15 +84,15 @@ const PostsItemMeta = ({post, read, hideTags}: {
             </LWTooltip>}
       </span>}
 
-      { post.isEvent && !post.onlineEvent && <span className={classes.info}>
+      { post.isEvent && !post.onlineEvent && <span className={classNames("type-comment", classes.info)}>
         <EventVicinity post={post} />
       </span>}
 
-      <span className={classes.info}>
+      <span className={classNames("type-comment", classes.info)}>
         <PostsUserAndCoauthors post={post} showMarkers />
       </span>
 
-      { showAfScore && <span className={classes.info}>
+      { showAfScore && <span className={classNames("type-comment", classes.info)}>
         <LWTooltip title={<div>
           { afBaseScore } karma on alignmentforum.org
         </div>}>
@@ -101,13 +100,13 @@ const PostsItemMeta = ({post, read, hideTags}: {
         </LWTooltip>
       </span>}
 
-      {!post.isEvent && !hideTags && <span className={classes.info}>
+      {!post.isEvent && !hideTags && <span className={classNames("type-comment", classes.info)}>
         <AnalyticsContext pageElementContext="tagsList">
           <FooterTagList post={post} hideScore hideAddTag smallText/>
         </AnalyticsContext>
       </span>}
 
-      {post.postedAt && !post.isEvent && <span className={classes.info}>
+      {post.postedAt && !post.isEvent && <span className={classNames("type-comment", classes.info)}>
         <FormatDate date={post.postedAt}/>
       </span>}
     </span>

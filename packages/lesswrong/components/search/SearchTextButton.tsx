@@ -5,7 +5,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("SearchTextButton", (theme: ThemeType) => ({
   root: {
-    ...theme.typography.body2,
     minHeight: 40, border: "none", background: "transparent",
     color: theme.palette.primary.main, cursor: "pointer", padding: "0 8px",
     "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`},
@@ -22,5 +21,5 @@ export default function SearchTextButton({emphasized = false, onClick, children}
   children: React.ReactNode,
 }) {
   const classes = useStyles(styles);
-  return <button type="button" className={classNames(classes.root, {[classes.emphasized]: emphasized})} onClick={onClick}>{children}</button>;
+  return <button type="button" className={classNames("type-body2", classes.root, {[classes.emphasized]: emphasized})} onClick={onClick}>{children}</button>;
 }

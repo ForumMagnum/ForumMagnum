@@ -5,7 +5,7 @@ import React from "react";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
-import { cancelButtonStyles, submitButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { formButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { PostsListEditor } from "@/components/form-components/PostsListEditor";
 import { SequencesListEditor } from "@/components/form-components/SequencesListEditor";
@@ -41,8 +41,6 @@ const formStyles = defineStyles('BooksForm', (theme: ThemeType) => ({
     marginTop: 16,
     marginBottom: 16,
   },
-  submitButton: submitButtonStyles(theme),
-  cancelButton: cancelButtonStyles(theme),
 }));
 
 export const BooksForm = ({
@@ -57,6 +55,7 @@ export const BooksForm = ({
   onCancel: () => void;
 }) => {
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
 
   const formType = initialData ? 'edit' : 'new';
 
@@ -268,7 +267,7 @@ export const BooksForm = ({
 
       <div className="form-submit">
         <Button
-          className={classNames("form-cancel", classes.cancelButton)}
+          className={classNames("form-cancel", formButtonClasses.cancelButton)}
           onClick={(e) => {
             e.preventDefault();
             onCancel?.();
@@ -282,7 +281,7 @@ export const BooksForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
             >
               Submit
             </Button>

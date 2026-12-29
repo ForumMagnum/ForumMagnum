@@ -38,14 +38,9 @@ const styles = defineStyles('SequencesSummary', (theme: ThemeType) => ({
     padding: SEQUENCES_SUMMARY_PADDING,
     width: 450,
   },
-  title: {
-    ...theme.typography.body1,
-    ...theme.typography.postStyle,
-    ...theme.typography.smallCaps
-  },
   description: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
+    fontSize: theme.typography.body2.fontSize,
+    lineHeight: theme.typography.body2.lineHeight,
     paddingTop: 8,
     paddingBottom: 8,
   },
@@ -53,7 +48,6 @@ const styles = defineStyles('SequencesSummary', (theme: ThemeType) => ({
     color: theme.palette.text.dim
   },
   wordcount: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     color: theme.palette.grey[500],
     marginTop: 12,
     fontSize: "1rem"
@@ -72,8 +66,6 @@ const styles = defineStyles('SequencesSummary', (theme: ThemeType) => ({
   post: {
     display: "flex",
     alignItems: "baseline",
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
     color: theme.palette.grey[900],
     marginTop: 2,
     marginBottom: 2,
@@ -96,7 +88,7 @@ const SequencePostLink = ({post, sequenceId}: {
   const classes = useStyles(styles);
   const { isRead } = useRecordPostView(post);
 
-  return <div className={classNames(classes.post, isRead && classes.postRead)}>
+  return <div className={classNames("type-body2 type-post", classes.post, isRead && classes.postRead)}>
     <MetaInfo className={classes.postKarma}>
       <KarmaDisplay document={post} placement="left" />
     </MetaInfo>
@@ -198,7 +190,7 @@ export const SequencesSummary = ({sequence, showAuthor=true, maxPosts, header}: 
 
   const wordCountNode = (
     <LWTooltip title={<div> ({totalWordcount.toLocaleString("en-US")} words)</div>}>
-      <div className={classes.wordcount}>{Math.round(totalWordcount / 300)} min read</div>
+      <div className={classNames("type-content-numerals", classes.wordcount)}>{Math.round(totalWordcount / 300)} min read</div>
     </LWTooltip>
   );
 
@@ -209,7 +201,7 @@ export const SequencesSummary = ({sequence, showAuthor=true, maxPosts, header}: 
   return <Card className={classes.root}>
     {header ?? <>
       {sequence && <Link to={getCollectionOrSequenceUrl(sequence)}>
-        <div className={classes.title}>{sequence.title}</div>
+        <div className="type-body1 type-post type-small-caps">{sequence.title}</div>
       </Link>}
       {showAuthor && sequence?.user &&
         <SequenceMeta

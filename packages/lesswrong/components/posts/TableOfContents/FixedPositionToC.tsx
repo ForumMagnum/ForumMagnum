@@ -183,8 +183,6 @@ const styles = defineStyles("FixedPositionToC", (theme: ThemeType) => ({
   },
   //Use our PostTitle styling with small caps
   tocTitle: {
-    ...theme.typography.postStyle,
-    ...theme.typography.smallCaps,
     fontSize: "1.3rem",
   },
   wrapper: {
@@ -367,7 +365,7 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
               }
             }}
           >
-            <div className={classes.tocTitle}>
+            <div className={classNames("type-post type-small-caps", classes.tocTitle)}>
               {title?.trim()}
             </div>
           </TableOfContentsRow>

@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import classNames from 'classnames';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -39,7 +40,6 @@ const styles = defineStyles('PredictedTopPostsList', (theme: ThemeType) => ({
       paddingLeft: 0,
     },
     ...gridTemplateColumns,
-    ...theme.typography.body2,
   },
   intro: {
     [breakpoints.up('md')]: {
@@ -124,7 +124,7 @@ export default function PredictedTopPostsList({ year }: { year: number }) {
   return (
     <div className={classes.root}>
       <PredictedTop50Intro />
-      <div className={classes.predictedPostList}>
+      <div className={classNames("type-body2", classes.predictedPostList)}>
         {postsLoading ? <div className={classes.loading}><Loading /></div> : <PostsList posts={posts} />}
       </div>
     </div>

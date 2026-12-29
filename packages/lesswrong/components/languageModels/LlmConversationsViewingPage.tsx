@@ -102,7 +102,6 @@ const styles = defineStyles('LlmConversationsViewingPage', (theme: ThemeType) =>
     alignItems: "center",
   },
   conversationRowUsername: {
-    ...theme.typography.commentStyle,
     width: 90,
     fontWeight: 400,
     fontSize: "0.95rem",
@@ -150,7 +149,7 @@ const LlmConversationRow = ({conversation, currentConversationId, setCurrentConv
 
   return <div className={classNames(classes.conversationRow, {[classes.conversationRowSelected]: isCurrentlySelected})}>
     <span className={classes.conversationRowGroup}>
-      <UsersNameDisplay user={user} className={classes.conversationRowUsername} hideFollowButton />
+      <UsersNameDisplay user={user} className={classNames("type-comment", classes.conversationRowUsername)} hideFollowButton />
       <span className={classes.conversationRowTitle} onClick={()=>setCurrentConversationId(conversation._id)}>
         <Link to={`/admin/llmConversations?conversationId=${conversation._id}`}>{title}</Link>
       </span>

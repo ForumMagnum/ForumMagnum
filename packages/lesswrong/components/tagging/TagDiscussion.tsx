@@ -33,8 +33,6 @@ const styles = defineStyles("TagDiscussion", (theme: ThemeType) => ({
     height: 100,
   },
   seeAll: {
-    ...theme.typography.body2,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     marginLeft: 6,
     color: theme.palette.primary.main
   }
@@ -76,7 +74,7 @@ const TagDiscussion = ({tag}: {
     />}
     <Link
       to={tagGetDiscussionUrl(tag)}
-      className={classes.seeAll}
+      className={classNames("type-body2 type-content-numerals", classes.seeAll)}
     >
       See all
     </Link>

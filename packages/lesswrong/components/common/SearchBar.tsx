@@ -15,14 +15,14 @@ import { isSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl'
 import { useStateResetOn } from '../hooks/useStateResetOn';
 import { useEventListener } from '../hooks/useEventListener';
 import { isCommandPaletteRoute } from '@/lib/routeChecks';
-import { headerIconButtonStyles } from '../layout/headerButtonStyles';
+import { headerButtonStyles } from '../layout/headerButtonStyles';
 import { env } from '@/lib/vendor/ckeditor5-util/env';
+import classNames from 'classnames';
 
 const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
   root: {display: 'flex', alignItems: 'center', minWidth: 48, flexShrink: 0},
   searchIcon: {'--icon-size': '24px'},
   searchIconButton: {
-    ...headerIconButtonStyles(theme),
     color: theme.palette.header.text,
     flexShrink: 0,
   },
@@ -53,6 +53,7 @@ const SearchBar = ({onSetIsActive}: {
   onSetIsActive: (active: boolean) => void,
 }) => {
   const classes = useStyles(styles);
+  const headerButtonClasses = useStyles(headerButtonStyles);
   const navigate = useNavigate();
   const pathname = useSubscribedLocation(({pathname}) => pathname);
   const urlOpen = useSubscribedLocation(({location}) => isSearchModalOpen(location.search));
@@ -100,7 +101,7 @@ const SearchBar = ({onSetIsActive}: {
   return <div className={classes.root}>
     <IconButton aria-label="Search" aria-haspopup="dialog" aria-expanded={inputOpen}
       aria-keyshortcuts="Meta+k Control+k"
-      onClick={handleSearchTap} className={classes.searchIconButton}>
+      onClick={handleSearchTap} className={classNames(headerButtonClasses.button, headerButtonClasses.iconPadding, classes.searchIconButton)}>
       <ForumIcon icon="Search" className={classes.searchIcon} />
     </IconButton>
     {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} onFollowLink={() => setInputOpen(false)} />}

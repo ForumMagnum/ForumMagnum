@@ -4,7 +4,6 @@ import { useHover } from "../common/withHover";
 import { isMobile } from "../../lib/utils/isMobile";
 import { postGetPageUrl } from "../../lib/collections/posts/helpers";
 import classNames from "classnames";
-import { commentBodyStyles } from "../../themes/stylePiping";
 import ForumIcon from "../common/ForumIcon";
 import LWPopper from "../common/LWPopper";
 import CommentPool from "../comments/CommentPool/CommentPool";
@@ -16,6 +15,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 import { getClassName } from '@/lib/jssStyles';
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) => ({
   root: {
@@ -30,7 +30,6 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
     [`&:hover .${getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "menu")}`]: {
       opacity: 1
     },
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
   },
   commentCount: {
     color: theme.palette.grey[600],
@@ -54,7 +53,6 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
     cursor: "pointer",
   },
   body: {
-    ...commentBodyStyles(theme),
     color: theme.palette.text.bannerAdOverlay,
     position: "relative",
     overflow: "hidden",
@@ -93,6 +91,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const {eventHandlers, hover, anchorEl} = useHover({
     eventProps: {
       pageElementContext: "shortformItemTooltip",
@@ -183,7 +182,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
 
   const body = (
     <div className={classes.bodyWrapper} onClick={expand} {...eventHandlers}>
-      <div className={classes.body} style={{WebkitLineClamp: linesToDisplay}}>
+      <div className={classNames(commentBodyClassName, classes.body)} style={{WebkitLineClamp: linesToDisplay}}>
         {quickTake.contents?.multiLinePreview}
       </div>
     </div>
@@ -191,7 +190,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
 
   return (
     <div
-      className={classes.root}
+      className={classNames("type-content-numerals", classes.root)}
     >
       <CommentsItemMeta
         {...{

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import LWDialog from "@/components/common/LWDialog";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
@@ -18,12 +19,10 @@ const styles = defineStyles("CrossSiteLinkPreviewDebug", (theme: ThemeType) => (
     padding: 16,
   },
   heading: {
-    ...theme.typography.display1,
     marginTop: 0,
     marginBottom: 8,
   },
   metaLine: {
-    ...theme.typography.body2,
     color: theme.palette.text.dim45,
     marginBottom: 12,
   },
@@ -102,12 +101,12 @@ const CrossSiteLinkPreviewDebugContent = ({ url }: { url: string }) => {
 
   return (
     <div className={classes.root}>
-      <h2 className={classes.heading}>Link Preview Debug</h2>
-      <div className={classes.metaLine}>
+      <h2 className={classNames("type-display1", classes.heading)}>Link Preview Debug</h2>
+      <div className={classNames("type-body2", classes.metaLine)}>
         {loading ? "Loading debug data..." : `Title: ${title}`}
       </div>
       {!loading && (
-        <div className={classes.metaLine}>
+        <div className={classNames("type-body2", classes.metaLine)}>
           Status: {previewData?.status || "unknown"}
           {previewData?.error ? ` | Error: ${previewData.error}` : ""}
         </div>

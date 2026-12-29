@@ -44,8 +44,6 @@ const styles = defineStyles("ReactionsAndLikesVote", (theme) => ({
     marginLeft: 1,
   },
   likeCountButtonRow: {
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
     color: theme.palette.grey[700],
     verticalAlign: "middle",
     paddingBottom: 2,
@@ -123,7 +121,7 @@ export const ReactionsAndLikesVote = ({
   </div>
   
   const likeCountElement = stylingVariant === "buttonRow"
-    ? <span className={classes.likeCountButtonRow}>{`${likeCount}`}</span>
+    ? <span className={classNames("type-comment type-body2", classes.likeCountButtonRow)}>{`${likeCount}`}</span>
     : <span className={classes.likeCount}>{likeCount}</span>;
   
 

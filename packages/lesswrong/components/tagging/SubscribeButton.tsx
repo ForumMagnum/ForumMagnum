@@ -14,7 +14,7 @@ import { userIsDefaultSubscribed } from '../../lib/subscriptionUtil';
 import LoginPopup from "../users/LoginPopup";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import LWPopper from "../common/LWPopper";
-import { Typography, type TypographyStyles } from "../common/Typography";
+import { Typography } from "../common/Typography";
 import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
 import { useMutation } from "@apollo/client/react";
@@ -96,9 +96,6 @@ const styles = defineStyles('SubscribeButton', (theme: ThemeType) => ({
     marginRight: 24,
     [`& .${getClassName<typeof muiButtonBaseStyles>("MuiButtonBase", "root")}`]: {
       padding: 6,
-    },
-    [`& .${getClassName<TypographyStyles>("Typography", "root")}`]: {
-      cursor: "default",
     },
   },
   accountLink: {
@@ -244,7 +241,7 @@ const SubscribeButton = ({tag, subscribeMessage, unsubscribeMessage, isSubscribe
           <Paper className={classes.popout}>
             <span className={classes.checkbox}>
               <Checkbox checked={isSubscribedToPostNotifs} onChange={togglePostNotifsSubscribed} disableRipple />
-              <Typography variant="body2">Notify me of new posts</Typography>
+              <Typography variant="body2" className="cursor-default">Notify me of new posts</Typography>
             </span>
             <Typography variant="body2" className={classes.accountLink}>
               <Link to={"/account?highlightField=notificationSubscribedTagPost"}>

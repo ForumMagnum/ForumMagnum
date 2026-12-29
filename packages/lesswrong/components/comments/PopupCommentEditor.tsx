@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Card } from "@/components/widgets/Paper";
 import CloseIcon from '@/lib/vendor/@material-ui/icons/src/Close';
 import CommentsNewForm, { CommentsNewFormProps } from './CommentsNewForm';
@@ -21,7 +22,6 @@ const styles = defineStyles('PopupCommentEditor', (theme: ThemeType) => ({
     }
   },
   title: {
-    ...theme.typography.body2,
     fontWeight: 600,
     marginTop: 4,
   },
@@ -73,7 +73,7 @@ const PopupCommentEditor = ({title, guidelines, commentFormProps, onClose}: {
 
   return <Card className={classes.root}>
     <div className={classes.header}>
-      <div className={classes.title}>
+      <div className={classNames("type-body2", classes.title)}>
         {title}
       </div>
       <CloseIcon className={classes.close} onClick={onClose}/>

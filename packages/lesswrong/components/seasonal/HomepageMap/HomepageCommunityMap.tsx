@@ -60,7 +60,6 @@ const styles = defineStyles("HomepageCommunityMap", (theme: ThemeType) => ({
     [breakpoints.down('md')]: {
       top: 24
     },
-    ...theme.typography.body2
   },
 }))
 
@@ -212,7 +211,7 @@ export const HomepageCommunityMap = ({dontAskUserLocation = false}: {
   const renderedMarkers = useMemo(() => {
     return <>
       <LocalEventMapMarkerWrappers localEvents={localEvents} />
-      <div className={classes.mapButtons}>
+      <div className={classNames("type-body2", classes.mapButtons)}>
         <HomepageMapFilter />
       </div>
     </>

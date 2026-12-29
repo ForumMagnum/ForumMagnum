@@ -1,5 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, {useState, useEffect, useRef} from 'react';
+import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { useCurrentUser } from '../common/withUser';
 import { useUpdateCurrentUser } from '../hooks/useUpdateCurrentUser';
@@ -29,7 +30,6 @@ const styles = defineStyles("RecentDiscussionSubscribeReminder", (theme: ThemeTy
     backgroundColor: theme.palette.panelBackground.recentDiscussionThread,
 
     padding: 16,
-    ...theme.typography.body2,
     boxShadow: theme.palette.boxShadow.default,
     borderRadius: theme.borderRadius.default,
 
@@ -196,7 +196,7 @@ const RecentDiscussionSubscribeReminder = () => {
   
   
   if (loading) {
-    return <div className={classes.root}>
+    return <div className={classNames("type-body2", classes.root)}>
       <Loading/>
     </div>
   } else if (subscriptionConfirmed) {
@@ -369,7 +369,7 @@ const AnalyticsWrapper = ({children, branch}: {children: React.ReactNode, branch
   const classes = useStyles(styles);
   return <AnalyticsContext pageElementContext="subscribeReminder" branch={branch}>
     <AnalyticsInViewTracker eventProps={{inViewType: "subscribeReminder"}}>
-      <div className={classes.root}>
+      <div className={classNames("type-body2", classes.root)}>
         {children}
       </div>
     </AnalyticsInViewTracker>

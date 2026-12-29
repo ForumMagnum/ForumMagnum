@@ -111,7 +111,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       width: "100%",
     },
     [`& .${getClassName<PostSubmitStyles>("PostSubmit", "formButton")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       fontWeight: 500,
       marginLeft: "0 !important",
@@ -146,7 +146,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       },
     },
     [`& .${getClassName<SubmitToFrontpageCheckboxStyles>("SubmitToFrontpageCheckbox", "checkboxLabel")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       color: theme.palette.greyAlpha(0.68),
     },
@@ -170,11 +170,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     textTransform: "uppercase",
     color: theme.palette.greyAlpha(0.58),
   },
-  actionSubtitle: {
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.72),
-  },
   submitButtons: {
     width: "100%",
   },
@@ -187,6 +182,10 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     borderBottom: theme.palette.greyBorder("1px", 0.08),
   },
   panel: {
+    // Form controls don't inherit this by default
+    '& input, & textarea': {
+      fontVariantNumeric: 'inherit',
+    },
     border: theme.palette.greyBorder("1px", 0.08),
     borderRadius: 12,
     padding: "0 12px",
@@ -195,10 +194,9 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       borderBottom: "none",
     },
     // Base font size for all panel content
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     fontSize: 13,
     "& p": {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       margin: "4px 0",
     },
@@ -208,7 +206,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       width: "100%",
     },
     [`& .${muiInputBaseInputClass}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
     },
     [`& .${muiInputUnderlineClass}:before`]: {
@@ -218,13 +216,13 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       borderBottomColor: theme.palette.primary.main,
     },
     [`& .${getClassName<typeof muiInputLabelStyles>("MuiInputLabel", "root")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       color: theme.palette.greyAlpha(0.5),
     },
     // Select dropdowns
     [`& .${muiSelectClass}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
     },
     // ClearInput (the × button next to selects)
@@ -235,7 +233,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
         position: "static",
         top: "auto",
         padding: "2px 6px",
-        ...theme.typography.commentStyle,
+        fontFamily: theme.typography.commentStyle.fontFamily,
         fontSize: 11,
         color: theme.palette.greyAlpha(0.3),
         cursor: "pointer",
@@ -246,16 +244,16 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
     // Date picker labels
     [`& .${getClassName<DatePickerStyles>("DatePicker", "label")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       color: theme.palette.greyAlpha(0.5),
     },
     [`& .${getClassName<DatePickerStyles>("DatePicker", "input")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
     },
     [`& .${getClassName<DatePickerStyles>("DatePicker", "timezone")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 11,
       color: theme.palette.greyAlpha(0.4),
     },
@@ -275,7 +273,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
     // User search inputs (coauthors, sharing)
     [`& .${usersSearchInputClass}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       [`& .${muiSvgIconRootClass}`]: {
         fontSize: 18,
@@ -286,7 +284,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     [`& .${singleUsersItemChipClass}`]: {
       minHeight: 24,
       height: "auto",
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 12,
     },
     // Sortable user lists
@@ -305,7 +303,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     padding: "11px 0",
     cursor: "pointer",
     userSelect: "none",
-    ...theme.typography.commentStyle,
     fontSize: 13,
     fontWeight: 500,
     letterSpacing: "0.02em",
@@ -402,7 +399,9 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
   },
   // Sharing panel styles
   sharingPanel: {
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+    '& input, & textarea': {
+      fontVariantNumeric: 'inherit',
+    },
     fontSize: 13,
     background: theme.palette.panelBackground.default,
     border: theme.palette.greyBorder("1px", 0.14),
@@ -415,7 +414,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
     // User search inputs
     [`& .${usersSearchInputClass}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       [`& .${muiSvgIconRootClass}`]: {
         fontSize: 18,
@@ -424,7 +423,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       padding: 0,
     },
     [`& .${muiInputBaseInputClass}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       padding: 0,
     },
@@ -438,7 +437,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     [`& .${singleUsersItemChipClass}`]: {
       minHeight: 24,
       height: "auto",
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 12,
     },
   },
@@ -456,13 +455,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     height: 1,
     background: theme.palette.greyAlpha(0.1),
     margin: "14px 0",
-  },
-  sectionLabel: {
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    fontWeight: 600,
-    color: theme.palette.greyAlpha(0.5),
-    marginBottom: 8,
   },
   shareLinkButtonContainer: {
     display: "flex",
@@ -483,7 +475,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     border: "none",
     background: theme.palette.primary.main,
     cursor: "pointer",
-    ...theme.typography.commentStyle,
     fontSize: 13,
     fontWeight: 600,
     color: theme.palette.text.alwaysWhite,
@@ -505,7 +496,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     border: "none",
     background: theme.palette.buttons.shareWithClaude,
     cursor: "pointer",
-    ...theme.typography.commentStyle,
     fontSize: 13,
     fontWeight: 600,
     color: theme.palette.text.alwaysWhite,
@@ -551,7 +541,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     gap: 5,
-    ...theme.typography.commentStyle,
     fontSize: 12,
     color: theme.palette.greyAlpha(0.6),
     marginTop: 4,
@@ -572,15 +561,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
     cursor: "pointer",
   },
-  linkSharingStatus: {
-    display: "flex",
-    alignItems: "center",
-    gap: 6,
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.5),
-    marginTop: 8,
-  },
   linkSharingDot: {
     width: 6,
     height: 6,
@@ -593,19 +573,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
   linkSharingDotOff: {
     background: theme.palette.greyAlpha(0.25),
   },
-  textButton: {
-    ...theme.typography.commentStyle,
-    display: "inline",
-    background: "none",
-    border: "none",
-    padding: 0,
-    cursor: "pointer",
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.45),
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.7),
-    },
-  },
   permissionRow: {
     display: "flex",
     alignItems: "center",
@@ -617,11 +584,13 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     color: theme.palette.greyAlpha(0.68),
   },
   permissionSelect: {
-    ...theme.typography.commentStyle,
+    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+    '--lw-bold-weight': theme.typography.commentStyle['--lw-bold-weight'],
     fontSize: 13,
     minWidth: 90,
     [`& .${muiSelectClass}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       padding: "2px 24px 2px 6px",
     },
@@ -660,12 +629,14 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     flexShrink: 0,
   },
   moderationStyleSelect: {
-    ...theme.typography.commentStyle,
+    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+    '--lw-bold-weight': theme.typography.commentStyle['--lw-bold-weight'],
     fontSize: 13,
     flex: 1,
     minWidth: 0,
     [`& .${muiSelectClass}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 12,
       padding: "4px 24px 4px 6px",
       whiteSpace: "nowrap",
@@ -683,17 +654,11 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       borderBottomColor: theme.palette.primary.main,
     },
   },
-  moderationGuidelinesLabel: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    color: theme.palette.greyAlpha(0.68),
-    marginBottom: 4,
-  },
   socialPreviewCard: {
     marginBottom: 10,
     // Card title text
     [`& .${getClassName<SocialPreviewUploadStyles>("SocialPreviewUpload", "cardTitle")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 13,
       fontWeight: 700,
     },
@@ -702,18 +667,18 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       minHeight: 40,
     },
     [`& .${getClassName<SocialPreviewUploadStyles>("SocialPreviewUpload", "description")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 12,
       maxHeight: 56,
     },
     // Revert button
     [`& .${getClassName<SocialPreviewUploadStyles>("SocialPreviewUpload", "revertButton")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 11,
     },
     // Image upload button
     [`& .${getClassName<ImageUpload2Styles>("ImageUpload2", "button")}`]: {
-      ...theme.typography.commentStyle,
+      fontFamily: theme.typography.commentStyle.fontFamily,
       fontSize: 12,
       padding: "4px 10px",
       margin: "2px 0",
@@ -749,7 +714,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     marginBottom: 8,
   },
   importInput: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     width: "100%",
     backgroundColor: theme.palette.greyAlpha(0.04),
@@ -762,7 +726,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
   },
   importButton: {
-    ...theme.typography.commentStyle,
     fontSize: 13,
     fontWeight: 600,
     width: "100%",
@@ -861,7 +824,7 @@ function AccordionSection({ title, defaultOpen = false, children, className, con
 
   return (
     <div className={classNames(classes.accordionSection, className)}>
-      <div className={classes.accordionHeader} onClick={() => setOpen(!open)}>
+      <div className={classNames("type-comment", classes.accordionHeader)} onClick={() => setOpen(!open)}>
         {title}
         <ForumIcon
           icon="ChevronRight"
@@ -942,7 +905,7 @@ function ShareWithClaudeButton({ form, postId, currentUser, canEditSharingSettin
 
   if (!isConnected) {
     return (
-      <span className={classNames(classes.openInClaudeButton, classes.openInClaudeButtonDisabled, className)}>
+      <span className={classNames("type-comment", classes.openInClaudeButton, classes.openInClaudeButtonDisabled, className)}>
         {inner}
       </span>
     );
@@ -953,7 +916,7 @@ function ShareWithClaudeButton({ form, postId, currentUser, canEditSharingSettin
       href={claudeUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className={classNames(classes.openInClaudeButton, className)}
+      className={classNames("type-comment", classes.openInClaudeButton, className)}
       onClick={() => {
         captureEvent("shareWithClaudeClicked", { postId, panel });
         const settings = form.state.values.sharingSettings ?? defaultSharingSettings;
@@ -978,7 +941,7 @@ function ClaudeConnectionStatus({ currentUser, postId }: { currentUser: UsersCur
 
   if (isConnected) {
     return (
-      <span className={classes.claudeOnboardingLink}>
+      <span className={classNames("type-comment", classes.claudeOnboardingLink)}>
         <ClaudeSparkIcon className={classes.claudeOnboardingIcon} />
         Claude connected
       </span>
@@ -988,7 +951,7 @@ function ClaudeConnectionStatus({ currentUser, postId }: { currentUser: UsersCur
   return (
     <button
       type="button"
-      className={classes.claudeOnboardingLink}
+      className={classNames("type-comment", classes.claudeOnboardingLink)}
       onClick={() => {
         captureEvent("claudeOnboardingStarted", { postId });
         openDialog({
@@ -1017,7 +980,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
   const linkSharingKey = form.state.values.linkSharingKey ?? undefined;
 
   return (
-    <div className={classes.sharingPanel}>
+    <div className={classNames("type-content-numerals", classes.sharingPanel)}>
       <div className={classes.actionHeader}>
         <div className={classes.actionTitle}>Sharing</div>
       </div>
@@ -1045,7 +1008,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
               const shareLinkButton = (
                 <button
                   type="button"
-                  className={classes.shareLinkButton}
+                  className={classNames("type-comment", classes.shareLinkButton)}
                   onClick={() => {
                     field.handleChange({
                       ...settings,
@@ -1079,7 +1042,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
                   text={postGetAbsoluteEditUrl(postId, forumType, linkSharingKey)}
                   onCopy={() => flash("Link copied")}
                 >
-                  <button type="button" className={classes.shareLinkButton}>
+                  <button type="button" className={classNames("type-comment", classes.shareLinkButton)}>
                     <ForumIcon icon="Link" className={classes.copyLinkIcon} />
                     Copy link
                   </button>
@@ -1247,7 +1210,7 @@ function GoogleDocImportSection({ postId }: { postId: string }) {
       </div>
       <form onSubmit={handleImportClick}>
         <input
-          className={classes.importInput}
+          className={classNames("type-comment", classes.importInput)}
           type="url"
           placeholder="https://docs.google.com/document/d/..."
           value={googleDocUrl}
@@ -1256,7 +1219,7 @@ function GoogleDocImportSection({ postId }: { postId: string }) {
         {errorMessage && <div className={classes.importError}>{errorMessage}</div>}
         <button
           type="button"
-          className={classes.importButton}
+          className={classNames("type-comment", classes.importButton)}
           disabled={!canImport || mutationLoading}
           onClick={handleImportClick}
         >
@@ -1470,7 +1433,7 @@ const EditorSettingsSidebar = ({
         />
       )}
 
-      {mode === "settings" && <div className={classes.panel}>
+      {mode === "settings" && <div className={classNames("type-content-numerals", classes.panel)}>
         {canSeeTags && (
           <AccordionSection title="Wikitags" defaultOpen contentClassName={classes.tagSection}>
             <form.Field name="tagRelevance">
@@ -1537,7 +1500,7 @@ const EditorSettingsSidebar = ({
         <div className={classes.accordionSection}>
           <button
             type="button"
-            className={classNames(classes.accordionHeader, classes.sectionActionButton)}
+            className={classNames("type-comment", classes.accordionHeader, classes.sectionActionButton)}
             onClick={openVersionHistory}
           >
             Version History

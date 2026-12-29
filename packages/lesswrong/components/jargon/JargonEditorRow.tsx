@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { commentBodyStyles } from '@/themes/stylePiping';
 import classNames from 'classnames';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import { JargonTermForm } from './JargonTermForm';
@@ -11,7 +10,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
 import { getClassName } from '@/lib/jssStyles';
-import type { ContentStylesDefinition } from '@/components/common/ContentStylesValues';
+import { commentContentStyles, type CommentContentStylesDefinition } from '@/components/common/ContentStylesValues';
 import type { MuiTextFieldStyles } from '@/components/form-components/MuiTextField';
 
 const JargonTermsUpdateMutation = gql(`
@@ -29,7 +28,7 @@ export const formStyles = {
     display: "flex",
     flexWrap: "wrap",
   },
-  [`& .${getClassName<ContentStylesDefinition>("ContentStyles", "commentBody")}`]: {
+  [`& .${getClassName<CommentContentStylesDefinition>("ContentStylesComment", "commentBody")}`]: {
     fontSize: '1.1rem',
   },
   '& .form-component-EditorFormComponent': {
@@ -48,7 +47,6 @@ export const formStyles = {
 const styles = defineStyles("JargonEditorRow", (theme: ThemeType) => ({
   root: {
     width: '100%',
-    ...commentBodyStyles(theme, true),
     marginTop: 0,
     padding: '0 6px',
     display: 'flex',
@@ -177,6 +175,7 @@ export const JargonEditorRow = ({jargonTerm, instancesOfJargonCount, setShowMore
   setShowMoreTerms: (expanded: boolean) => void,
 }) => {
   const classes = useStyles(styles);
+  const commentClasses = useStyles(commentContentStyles);
   const [edit, setEdit] = useState(false);
 
   const [updateJargonTerm] = useMutation(JargonTermsUpdateMutation);
@@ -232,7 +231,7 @@ export const JargonEditorRow = ({jargonTerm, instancesOfJargonCount, setShowMore
   }
   const jargonDefinition = jargonTerm?.contents?.html ?? '';
 
-  return <div className={classes.root}>
+  return <div className={classNames(commentClasses.commentBodyExceptPointerEvents, classes.root)}>
       <div onClick={handleActiveChange}>
         <Checkbox checked={jargonTerm.approved} className={classes.checkbox} />
       </div>

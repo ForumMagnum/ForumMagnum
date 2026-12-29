@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { FilterSettings, FilterMode as FilterModeType, isCustomFilterMode, FilterTag } from '../../lib/filterSettings';
 import { useCurrentUser } from '../common/withUser';
 import { usePersonalBlogpostInfo } from './usePersonalBlogpostInfo';
@@ -14,7 +15,6 @@ import { useReadSuggestedTags, type TagBasicInfoMultiQuery } from '../hooks/useF
 const styles = defineStyles("TagFilterSettings", (theme: ThemeType) => ({
   root: {
     marginLeft: "auto",
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
     display: "flex",
     flexWrap: "wrap",
     alignItems: "center",
@@ -174,7 +174,7 @@ const TagFilterSettings = ({
   flexWrapEndGrow?: boolean,
 }) => {
   const classes = useStyles(styles);
-  return <span className={classes.root}>
+  return <span className={classNames("type-content-numerals", classes.root)}>
     <SuspenseWrapper name="TagFilterSettings">
       <TagFilterSettingsInner
         filterSettings={filterSettings}

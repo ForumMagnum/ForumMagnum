@@ -13,7 +13,6 @@ const styles = defineStyles('SunshineListItem', (theme: ThemeType) => ({
     paddingBottom: 8,
   },
   content: {
-    ...theme.typography.postStyle,
     overflow: "hidden",
     lineHeight: "1.2rem"
   },
@@ -29,7 +28,7 @@ const SunshineListItem = ({children, hover=false}: {
   const classes = useStyles(styles);
 
   return <div className={classNames(classes.root, {[classes.hover]:hover})}>
-    <div className={classes.content}>
+    <div className={classNames("type-post", classes.content)}>
       { children }
     </div>
   </div>

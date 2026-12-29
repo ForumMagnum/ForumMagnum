@@ -19,7 +19,7 @@ import HoveredReactionContextProvider from '../votes/lwReactions/HoveredReaction
 import { useHover } from '../common/withHover';
 import type { MessageVotingBottomComponent } from '@/lib/voting/votingSystemTypes';
 import { SideItemsSidebar } from '../contents/SideItems';
-import { commentBodyStyles, postBodyStyles } from '@/themes/stylePiping';
+import { useContentStylesClassName } from '@/components/common/ContentStyles';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { invertHexColor } from '@/themes/colorUtil';
@@ -99,8 +99,6 @@ const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
     color: theme.palette.greyAlpha(.93),
   },
   messageBody: {
-    ...postBodyStyles(theme),
-    ...commentBodyStyles(theme),
     '& a': {
       wordWrap: "break-word",
       overflowWrap: "break-word",
@@ -143,6 +141,7 @@ const MessageItem = ({message, highlight=false, showFullWidth=false}: {
   showFullWidth?: boolean,
 }) => {
   const classes = useStyles(styles);
+  const contentClassName = useContentStylesClassName("comment");
   const currentUser = useCurrentUser();
   const [selection, setSelection] = useState<{ text: string, disabled: boolean }>();
   const { html = "" } = message?.contents || {}
@@ -175,7 +174,7 @@ const MessageItem = ({message, highlight=false, showFullWidth=false}: {
   const bodyElement = <ContentItemBody
     ref={messageBodyRef}
     dangerouslySetInnerHTML={{__html: html}}
-    className={classes.messageBody}
+    className={classNames(contentClassName, classes.messageBody)}
     description={`message ${message._id}`}
     replacedSubstrings={highlights}
     invertSubstitutionColors={!!isCurrentUser}

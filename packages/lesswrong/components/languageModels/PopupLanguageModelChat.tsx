@@ -30,8 +30,6 @@ const styles = defineStyles("PopupLanguageModelChat", (theme: ThemeType) => ({
     width: 650,
   },
   title: {
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
     fontWeight: 600,
     marginTop: 4,
     display: "flex",
@@ -105,7 +103,7 @@ const PopupLanguageModelChat = ({onClose}: {
   return <Card className={classNames(classes.root, {[classes.expanded]: expanded})}>
     <AnalyticsContext pageSectionContext='llmChatPopup'>
       <div className={classes.header}>
-        <div className={classes.title}>
+        <div className={classNames("type-comment type-body2", classes.title)}>
           {title}
           <LWTooltip title="LLM chat is under development. Reviewing user conversations helps with product decisions.">
             <div className={classes.privacyWarning}>

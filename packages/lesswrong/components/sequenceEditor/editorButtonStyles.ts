@@ -3,7 +3,7 @@
 
 function baseButtonStyles(theme: ThemeType) {
   return {
-    ...theme.typography.commentStyle,
+    fontFamily: theme.typography.commentStyle.fontFamily,
     fontSize: 14,
     fontWeight: 500,
     borderRadius: 8,

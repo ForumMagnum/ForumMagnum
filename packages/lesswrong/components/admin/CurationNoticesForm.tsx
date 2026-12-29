@@ -5,7 +5,7 @@ import classNames from "classnames";
 import React, { useState } from "react";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import { EditorFormComponent, useEditorFormCallbacks } from "../editor/EditorFormComponent";
-import { submitButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { formButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
 import { useFormErrors } from "@/components/tanstack-form-components/BaseAppForm";
 import Error404 from "../common/Error404";
@@ -37,7 +37,6 @@ const formStyles = defineStyles('CurationNoticesForm', (theme: ThemeType) => ({
   fieldWrapper: {
     marginTop: 16,
   },
-  submitButton: submitButtonStyles(theme),
 }));
 interface CurationNoticesFormProps {
   initialData?: UpdateCurationNoticeDataInput & { _id: string; userId: string };
@@ -48,6 +47,7 @@ interface CurationNoticesFormProps {
 
 export const CurationNoticesFormInner = ({initialData, currentUser, postId, onSuccess}: CurationNoticesFormProps) => {
   const classes = useStyles(formStyles);
+  const formButtonClasses = useStyles(formButtonStyles);
   const formType = initialData ? 'edit' : 'new';
 
   const {
@@ -154,7 +154,7 @@ export const CurationNoticesFormInner = ({initialData, currentUser, postId, onSu
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
             >
               Submit
             </Button>

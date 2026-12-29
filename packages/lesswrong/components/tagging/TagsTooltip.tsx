@@ -19,9 +19,9 @@ import LWClickAwayListener from "../common/LWClickAwayListener";
 import { useOnNavigateOrHide } from '../hooks/useOnNavigateOrHide';
 import { breakpoints } from '@/lib/breakpoints';
 import { getClassName } from '@/lib/jssStyles';
-import type { ContentStylesDefinition } from '@/components/common/ContentStylesValues';
+import type { CommentContentStylesDefinition, ContentStylesDefinition } from '@/components/common/ContentStylesValues';
 
-const contentStylesTagBodyClass = getClassName<ContentStylesDefinition>("ContentStyles", "tagBody");
+const contentStylesTagBodyClass = getClassName<CommentContentStylesDefinition>("ContentStylesComment", "tagBody");
 const contentStylesBaseClass = getClassName<ContentStylesDefinition>("ContentStyles", "base");
 
 const styles = defineStyles("TagsTooltip", theme => ({
