@@ -121,37 +121,19 @@ destroyed-by-truth-tower.svg: Grok-generated drawing, traced to SVG for LessWron
 virtue-curiosity-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-curiosity-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-relinquishment-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-relinquishment-b.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-relinquishment-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-lightness-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-lightness-b.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-lightness-c.svg: Original drawing, made for LessWrong
 virtue-evenness-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-evenness-b.svg: Original drawing, made for LessWrong
-virtue-evenness-c.svg: Original drawing, made for LessWrong
 virtue-argument-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-argument-b.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-argument-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-empiricism-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-empiricism-b.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-empiricism-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-simplicity-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-simplicity-b.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-simplicity-c.svg: Original drawing, made for LessWrong
 virtue-humility-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-humility-b.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-humility-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-perfectionism-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-perfectionism-b.svg: Original drawing, made for LessWrong
-virtue-perfectionism-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-precision-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-precision-b.svg: Original drawing, made for LessWrong
-virtue-precision-c.svg: Original drawing, made for LessWrong
 virtue-scholarship-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-scholarship-b.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-scholarship-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-void-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-void-b.svg: Original drawing, made for LessWrong
-virtue-void-c.svg: Original drawing, made for LessWrong
 virtue-curiosity-e.svg: Grok-generated drawing, traced to SVG and edited for LessWrong
 virtue-curiosity-d.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-void-f.svg: Original drawing, made for LessWrong
+virtue-void-e.svg: Original drawing, made for LessWrong
+virtue-void-d.svg: Grok-generated drawing, traced to SVG for LessWrong
