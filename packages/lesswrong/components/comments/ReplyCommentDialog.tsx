@@ -5,7 +5,7 @@ import { getUserDefaultRichTextEditor } from "@/lib/editor/defaultRichTextEditor
 
 /**
  * ReplyCommentDialog: A floating comment editor created by clicking the comment
- * button on a selected-text toolbar (see CommentOnSelectionPageWrapper).
+ * button on a selected-text toolbar (see PostSelectionToolbar).
  *
  * post: The post that's being commented on.
  * initialHtml: Text to prefill the comment editor. In practice, a blockquote of
