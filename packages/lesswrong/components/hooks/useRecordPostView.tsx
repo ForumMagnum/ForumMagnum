@@ -71,7 +71,7 @@ export const useRecordPostView = (post: ViewablePost) => {
           postTitle: post.title,
         };
 
-        recordEvent('post-view', true, eventProperties);
+        recordEvent('post-view', eventProperties);
       }
 
       const attributedUserId = currentUser?._id ?? clientId;
@@ -150,7 +150,7 @@ export const useRecordTagView = (tag: TagFragment): {recordTagView: any, isRead:
           tagName: tag.name,
         };
 
-        recordEvent('tag-view', true, eventProperties);
+        recordEvent('tag-view', eventProperties);
       }
     } catch(error) {
       console.log("recordTagView error:", error); // eslint-disable-line
