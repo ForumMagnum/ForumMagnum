@@ -184,11 +184,11 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Good work!",
         reacts: [
-          { react: "good-work-star", option: "Star", quote: "The new index covers every volume back to the first" },
-          { react: "good-work-rosette", option: "Rosette", quote: "I translated the whole tide manual into plain English" },
-          { react: "good-work-trophy", option: "Trophy", quote: "She counted every heron on the river for ten years" },
-          { react: "good-work-clap", option: "Clapping", quote: "We rebuilt the greenhouse before the frost came" },
-          { react: "good-work-arm", option: "Flexed arm", quote: "I checked all four hundred footnotes by hand" },
+          { react: "good-work-crossed-tools", option: "Crossed tools", quote: "The search now takes a second where it used to take a minute" },
+          { react: "good-work-hammer", option: "Hammer and nail", quote: "We mended every bench in the park before lunch" },
+          { react: "good-work-toolbox", option: "Toolbox", quote: "I sorted ten years of receipts into a single table" },
+          { react: "good-work-wrench", option: "Wrench", quote: "The lift has not stuck once since you looked at it" },
+          { react: "good-work-trowel", option: "Trowel", quote: "The new wall is straight to within a hair" },
         ],
       },
       {
@@ -218,10 +218,7 @@ const previewGroups: PreviewGroup[] = [
         reacts: [
           { react: "destroyed-by-truth", option: "Torch and page", quote: "The old record turned out to be a typing error" },
           { react: "destroyed-by-truth-torch", option: "Torch only", quote: "We measured the famous oak and it is a sycamore" },
-          { react: "destroyed-by-truth-burning", option: "Burning away", quote: "I tested my favourite theory and it failed on the first day" },
           { react: "destroyed-by-truth-engulfed", option: "Page in flames", quote: "Our founding legend was written by the gift shop" },
-          { react: "destroyed-by-truth-mask", option: "Cracked mask", quote: "The count was never a count and the castle was rented" },
-          { react: "destroyed-by-truth-balloon", option: "Popped balloon", quote: "The haunted attic was a loose shutter all along" },
         ],
       },
       {

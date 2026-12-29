@@ -33,14 +33,14 @@ export const listViewSectionB = [
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
   'shoggoth',
  
-  'destroyed-by-truth', 'destroyed-by-truth-torch', 'destroyed-by-truth-burning', 'destroyed-by-truth-engulfed', 'destroyed-by-truth-mask', 'destroyed-by-truth-balloon',
+  'destroyed-by-truth', 'destroyed-by-truth-torch', 'destroyed-by-truth-engulfed',
   'honorable',
   'dishonorable',
   'not-responding-open-to-bids',
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading-compass', 'misleading-graph', 'good-work-star', 'good-work-rosette', 'good-work-trophy', 'good-work-clap', 'good-work-arm',
+  'misleading-compass', 'misleading-graph', 'good-work-crossed-tools', 'good-work-hammer', 'good-work-toolbox', 'good-work-wrench', 'good-work-trowel',
 ];
 
 export const listViewSectionC = [
@@ -94,14 +94,14 @@ export const gridSectionC = [
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
   'shoggoth',
  
-  'destroyed-by-truth', 'destroyed-by-truth-torch', 'destroyed-by-truth-burning', 'destroyed-by-truth-engulfed', 'destroyed-by-truth-mask', 'destroyed-by-truth-balloon',
+  'destroyed-by-truth', 'destroyed-by-truth-torch', 'destroyed-by-truth-engulfed',
   'honorable',
   'dishonorable',
   'not-responding-open-to-bids',
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading-compass', 'misleading-graph', 'good-work-star', 'good-work-rosette', 'good-work-trophy', 'good-work-clap', 'good-work-arm',
+  'misleading-compass', 'misleading-graph', 'good-work-crossed-tools', 'good-work-hammer', 'good-work-toolbox', 'good-work-wrench', 'good-work-trowel',
 ];
 
 export const likelihoods = [
