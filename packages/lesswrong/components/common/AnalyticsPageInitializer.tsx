@@ -69,6 +69,12 @@ const AnalyticsPageInitializer = () => {
     pageIsVisibleRef.current = isVisible;
     maybeUpdateLastActivity();
     captureEvent("pageVisibilityChange", {isVisible, visibilityState});
+    // This is in addition to the flush in useBeforeUnloadTracking: mobile
+    // browsers can kill a hidden page without firing beforeunload, and closing a
+    // tab that's already hidden doesn't fire visibilitychange.
+    if (!isVisible) {
+      flushClientEvents(true);
+    }
   })
 
   const timerIsActiveRef = useRef(true);

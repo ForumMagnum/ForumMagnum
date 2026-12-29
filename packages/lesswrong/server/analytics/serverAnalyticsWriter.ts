@@ -49,7 +49,7 @@ export const analyticsEventGraphQLMutations = {
   res.end("ok");
 });*/
 
-export async function handleAnalyticsEventWriteRequest(events: AnyBecauseTodo, clientTime: AnyBecauseTodo, forumType: ForumTypeString) {
+export async function handleAnalyticsEventWriteRequest(events: AnyBecauseTodo, clientTime: Date, forumType: ForumTypeString) {
   // Adjust timestamps to account for server-client clock skew
   // The mutation comes with a timestamp on each event from the client
   // clock, and a timestamp representing when events were flushed, also
