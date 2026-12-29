@@ -1,6 +1,5 @@
 import { isMobile } from "@/lib/utils/isMobile";
 import React, { ReactNode, useEffect, useState, useSyncExternalStore, useTransition } from "react";
-import { usePreloadNearViewport } from "../hooks/usePreloadNearViewport";
 
 const DeferRender = ({
   ssr,
@@ -23,10 +22,8 @@ const DeferRender = ({
    * cases because:
    *   1. Using async for down-screen elements is more likely to cause layout shift on desktop
    *   2. Resources are more limited on mobile so "async-non-blocking" helps more with interactivity
-   * - near-viewport: Render the fallback until it gets close to the viewport (see `usePreloadNearViewport`).
-   * For down-screen elements that load a lot of data, which many visitors never scroll to
    */
-  clientTiming?: "sync" | "async-blocking" | "async-non-blocking" | "mobile-aware" | "near-viewport";
+  clientTiming?: "sync" | "async-blocking" | "async-non-blocking" | "mobile-aware";
   fallback?: ReactNode;
   children: ReactNode;
 }) => {
@@ -38,10 +35,9 @@ const DeferRender = ({
   const [_isPending, startTransition] = useTransition();
   const matchSSR = useMatchSSR();
   const [canRender, setClientCanRender] = useState(matchSSR ? ssr : mobileAwareTiming === "sync");
-  const { ref: nearViewportRef, shouldPreload: isNearViewport } = usePreloadNearViewport<HTMLDivElement>();
 
   useEffect(() => {
-    if (canRender || mobileAwareTiming === "near-viewport") return;
+    if (canRender) return;
 
     if (mobileAwareTiming === "async-non-blocking") {
       startTransition(() => {
@@ -52,11 +48,9 @@ const DeferRender = ({
     }
   }, [canRender, mobileAwareTiming]);
 
-  if (canRender || isNearViewport) return <>{children}</>;
+  if (!canRender) return <>{fallback}</>;
 
-  if (mobileAwareTiming === "near-viewport") return <div ref={nearViewportRef}>{fallback}</div>;
-
-  return <>{fallback}</>;
+  return <>{children}</>;
 };
 
 export function useMatchSSR() {

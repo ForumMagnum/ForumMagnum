@@ -16,7 +16,7 @@ import LWHomePosts from "./LWHomePosts";
 import UltraFeed from "../ultraFeed/UltraFeed";
 import { StructuredData } from './StructuredData';
 import { SuspenseWrapper } from './SuspenseWrapper';
-import DeferRender from './DeferRender';
+import RenderNearViewport from './RenderNearViewport';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import ErrorBoundary from './ErrorBoundary';
 import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
@@ -135,13 +135,13 @@ const UltraFeedOrRecentDiscussion = () => {
   
   return ultraFeedEnabled
     ? <UltraFeed />
-    : <DeferRender ssr={false} clientTiming="near-viewport">
+    : <RenderNearViewport>
         <RecentDiscussionFeed
           af={false}
           commentsLimit={4}
           maxAgeHours={18}
         />
-      </DeferRender>
+      </RenderNearViewport>
 }
 
 export default registerComponent('LWHome', LWHome, {
