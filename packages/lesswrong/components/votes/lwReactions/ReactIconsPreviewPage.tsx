@@ -51,7 +51,9 @@ type PreviewReact = {
   after?: string,
 };
 
-const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
+type PreviewSection = { heading: string, reacts: PreviewReact[] };
+
+const settledSections: PreviewSection[] = [
   {
     heading: "Write a post!",
     reacts: [
@@ -113,38 +115,9 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
     ],
   },
   {
-    heading: "This is a misquote",
-    reacts: [
-      { react: "misquote-solid-strike", option: "Solid strike", quote: "The leaflet says the garden was moved here by barge" },
-      { react: "misquote-corner-cross", option: "Corner cross", quote: "The menu says the soup was invented on a dare" },
-    ],
-  },
-  {
-    heading: "Respect",
-    reacts: [
-      { react: "respect", option: "Half face", quote: "I walked back to pay for the pear I had eaten" },
-      { react: "respect-full-face", option: "Full face", quote: "I carried the piano back up because she asked" },
-      { react: "respect-round-face", option: "Rounder face", quote: "I learned the whole song so that he would not sing alone" },
-    ],
-  },
-  {
-    heading: "Positive-sum trade",
-    reacts: [
-      { react: "positive-sum-trade-hands", option: "Hands", quote: "I fix your fence and you teach my son the cello" },
-      { react: "positive-sum-trade-arrows", option: "Arrows", quote: "Swap your spare apples for our spare jars" },
-    ],
-  },
-  {
     heading: "Shoggoth",
     reacts: [
       { react: "shoggoth", quote: "It answered politely in a language nobody had taught it" },
-    ],
-  },
-  {
-    heading: "That which can be destroyed by the truth should be",
-    reacts: [
-      { react: "destroyed-by-truth", option: "Torch and page", quote: "The old record turned out to be a typing error" },
-      { react: "destroyed-by-truth-torch", option: "Torch only", quote: "We measured the famous oak and it is a sycamore" },
     ],
   },
   {
@@ -183,6 +156,39 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
       { react: "galaxy-brained", quote: "If every seat is a window seat then nobody can complain" },
     ],
   },
+];
+
+/** Reacts that still have several candidate icons */
+const workInProgressSections: PreviewSection[] = [
+  {
+    heading: "This is a misquote",
+    reacts: [
+      { react: "misquote-solid-strike", option: "Solid strike", quote: "The leaflet says the garden was moved here by barge" },
+      { react: "misquote-corner-cross", option: "Corner cross", quote: "The menu says the soup was invented on a dare" },
+    ],
+  },
+  {
+    heading: "Respect",
+    reacts: [
+      { react: "respect", option: "Half face", quote: "I walked back to pay for the pear I had eaten" },
+      { react: "respect-full-face", option: "Full face", quote: "I carried the piano back up because she asked" },
+      { react: "respect-round-face", option: "Rounder face", quote: "I learned the whole song so that he would not sing alone" },
+    ],
+  },
+  {
+    heading: "Positive-sum trade",
+    reacts: [
+      { react: "positive-sum-trade-hands", option: "Hands", quote: "I fix your fence and you teach my son the cello" },
+      { react: "positive-sum-trade-arrows", option: "Arrows", quote: "Swap your spare apples for our spare jars" },
+    ],
+  },
+  {
+    heading: "That which can be destroyed by the truth should be",
+    reacts: [
+      { react: "destroyed-by-truth", option: "Torch and page", quote: "The old record turned out to be a typing error" },
+      { react: "destroyed-by-truth-torch", option: "Torch only", quote: "We measured the famous oak and it is a sycamore" },
+    ],
+  },
   {
     heading: "Misleading",
     reacts: [
@@ -192,10 +198,10 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
   },
 ];
 
-const introHtml = "<p>New react icons, shown as inline reacts. Hover over an icon in the right-hand margin to see its name and description. Where a react has several options, we haven't picked one yet. The text and readers are made up, and voting is disabled on this page.</p>";
+const introHtml = "<p>New react icons, shown as inline reacts. Hover over an icon in the right-hand margin to see its name and description. Reacts that still have several options are at the bottom, under Work in progress. The text and readers are made up, and voting is disabled on this page.</p>";
 
-function getPreviewHtml(): string {
-  return introHtml + previewSections.map(({heading, reacts}) => {
+function getSectionsHtml(sections: PreviewSection[]): string {
+  return sections.map(({heading, reacts}) => {
     const paragraphs = reacts.map(({option, before="", quote, after="."}) =>
       `<p>${option ? `<strong>${option}:</strong> ` : ""}${before}${quote}${after}</p>`
     );
@@ -203,8 +209,15 @@ function getPreviewHtml(): string {
   }).join("");
 }
 
+function getPreviewHtml(): string {
+  return introHtml
+    + getSectionsHtml(settledSections)
+    + "<hr/><h1>Work in progress</h1>"
+    + getSectionsHtml(workInProgressSections);
+}
+
 function getPreviewReactions(): NamesAttachedReactionsList {
-  const allReacts = previewSections.flatMap(section => section.reacts);
+  const allReacts = [...settledSections, ...workInProgressSections].flatMap(section => section.reacts);
   return Object.fromEntries(allReacts.map(({react, quote}, i) => [react, [{
     userId: `previewReader${i+1}`,
     displayName: `Example Reader ${i+1}`,
