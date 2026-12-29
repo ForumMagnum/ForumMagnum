@@ -118,3 +118,7 @@ good-work-clap.svg: Grok-generated drawing, traced to SVG for LessWrong
 good-work-trophy.svg: Original drawing, made for LessWrong
 good-work-rosette.svg: Original drawing, made for LessWrong
 good-work-star.svg: Original drawing, made for LessWrong
+destroyed-by-truth-balloon.svg: Grok-generated drawing, traced to SVG for LessWrong
+destroyed-by-truth-mask.svg: Grok-generated drawing, traced to SVG for LessWrong
+destroyed-by-truth-engulfed.svg: Grok-generated drawing, traced to SVG for LessWrong
+destroyed-by-truth-burning.svg: Grok-generated drawing, traced to SVG for LessWrong

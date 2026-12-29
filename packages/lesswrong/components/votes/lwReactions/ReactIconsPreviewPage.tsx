@@ -171,7 +171,7 @@ const previewGroups: PreviewGroup[] = [
         ],
       },
       {
-        heading: "What",
+        heading: "What.",
         reacts: [
           { react: "what", before: "We looked into it, and ", quote: "the lost parcel had been delivered to the same address in a different century" },
         ],
@@ -218,6 +218,10 @@ const previewGroups: PreviewGroup[] = [
         reacts: [
           { react: "destroyed-by-truth", option: "Torch and page", quote: "The old record turned out to be a typing error" },
           { react: "destroyed-by-truth-torch", option: "Torch only", quote: "We measured the famous oak and it is a sycamore" },
+          { react: "destroyed-by-truth-burning", option: "Burning away", quote: "I tested my favourite theory and it failed on the first day" },
+          { react: "destroyed-by-truth-engulfed", option: "Page in flames", quote: "Our founding legend was written by the gift shop" },
+          { react: "destroyed-by-truth-mask", option: "Cracked mask", quote: "The count was never a count and the castle was rented" },
+          { react: "destroyed-by-truth-balloon", option: "Popped balloon", quote: "The haunted attic was a loose shutter all along" },
         ],
       },
       {
