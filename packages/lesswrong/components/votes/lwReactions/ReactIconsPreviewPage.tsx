@@ -185,10 +185,10 @@ const previewGroups: PreviewGroup[] = [
         heading: "Good work!",
         reacts: [
           { react: "good-work-crossed-tools", option: "Crossed tools", quote: "The search now takes a second where it used to take a minute" },
-          { react: "good-work-hammer", option: "Hammer and nail", quote: "We mended every bench in the park before lunch" },
           { react: "good-work-toolbox", option: "Toolbox", quote: "I sorted ten years of receipts into a single table" },
-          { react: "good-work-wrench", option: "Wrench", quote: "The lift has not stuck once since you looked at it" },
-          { react: "good-work-trowel", option: "Trowel", quote: "The new wall is straight to within a hair" },
+          { react: "good-work-anvil", option: "Anvil", quote: "We rewrote the slow half of the engine from scratch" },
+          { react: "good-work-boot", option: "Work boot", quote: "I walked every footpath in the parish to fix the map" },
+          { react: "good-work-saw", option: "Saw", quote: "The shelves fit the alcove without a single gap" },
         ],
       },
       {
