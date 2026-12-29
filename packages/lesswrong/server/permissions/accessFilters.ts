@@ -3,7 +3,7 @@ import { accessLevelCan, getCollaborativeEditorAccess, getSharingKeyFromContext 
 import { postStatusLabels } from "@/lib/collections/posts/constants";
 import { postIsPublic, userIsPostGroupOrganizer } from "@/lib/collections/posts/helpers";
 import { subscriptionTypes } from "@/lib/collections/subscriptions/helpers";
-import { userIsSharedOn } from "@/lib/collections/users/helpers";
+import { isNewUser, userIsSharedOn } from "@/lib/collections/users/helpers";
 import { extractVersionsFromSemver } from "@/lib/editor/utils";
 import { constantTimeCompare } from "@/lib/helpers";
 import { userCanDo, userIsAdmin, userIsAdminOrMod, userOwns } from "@/lib/vulcan-users/permissions";
@@ -265,7 +265,7 @@ const postCheckAccess: CheckAccessFunction<'Posts'> = async (currentUser, post, 
   const canonicalLinkSharingKey = post.linkSharingKey;
   const unvalidatedLinkSharingKey = getSharingKeyFromContext(context);
 
-  if (post.onlyVisibleToLoggedIn && !currentUser) {
+  if ((post.onlyVisibleToLoggedIn || post.onlyVisibleToEstablishedAccounts) && !currentUser) {
     if (outReasonDenied)
       outReasonDenied.reason = "This post is only visible to logged-in users.";
     return false;
@@ -274,6 +274,10 @@ const postCheckAccess: CheckAccessFunction<'Posts'> = async (currentUser, post, 
     return true
   } else if (userOwns(currentUser, post) || userIsSharedOn(currentUser, post) || await userIsPostGroupOrganizer(currentUser, post, context)) {
     return true;
+  } else if (post.onlyVisibleToEstablishedAccounts && currentUser && isNewUser(currentUser, context.forumType)) {
+    if (outReasonDenied)
+      outReasonDenied.reason = "This post is not visible to new accounts.";
+    return false;
   } else if (!currentUser && !!canonicalLinkSharingKey && constantTimeCompare({ correctValue: canonicalLinkSharingKey, unknownValue: unvalidatedLinkSharingKey })) {
     return true;
   } else if (post.isFuture || post.draft) {

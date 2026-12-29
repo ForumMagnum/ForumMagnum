@@ -257,6 +257,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       {term: {status: postStatuses.STATUS_APPROVED}},
       {bool: {should: [], must_not: [{term: {shortform: true}}]}},
       {bool: {should: [], must_not: [{term: {onlyVisibleToLoggedIn: true}}]}},
+      {bool: {should: [], must_not: [{term: {onlyVisibleToEstablishedAccounts: true}}]}},
     ],
     filtersUnlessTitleMatches: [
       {range: {baseScore: {gte: 0}}},
@@ -290,6 +291,7 @@ const elasticSearchConfig: () => Record<SearchIndexCollectionName, IndexConfig> 
       "coauthorIds",
       "shortform",
       "onlyVisibleToLoggedIn",
+      "onlyVisibleToEstablishedAccounts",
     ],
   },
   Users: {
