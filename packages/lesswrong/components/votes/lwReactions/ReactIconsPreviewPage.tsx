@@ -43,7 +43,7 @@ const styles = defineStyles("ReactIconsPreviewPage", (theme: ThemeType) => ({
 type PreviewReact = {
   /** Key of the react in `namesAttachedReactions` */
   react: string,
-  /** Shown before the text, when a section has several candidate icons */
+  /** Shown before the text, when a section has several icons (candidates, or a pair of reacts) */
   option?: string,
   before?: string,
   /** The text the inline react is attached to. Must be unique on the page. */
@@ -95,39 +95,24 @@ const previewGroups: PreviewGroup[] = [
     title: "Worth trying",
     sections: [
       {
-        heading: "Yes",
+        heading: "Yes / No",
         reacts: [
-          { react: "yes", quote: "Should we hold the picnic even if it rains?", after: " We do have two large tents." },
+          { react: "yes", option: "Yes", quote: "Should we hold the picnic even if it rains?", after: " We do have two large tents." },
+          { react: "no", option: "No", quote: "Would anyone object if I replaced all the chairs with beanbags?", after: " The offer ends on Friday." },
         ],
       },
       {
-        heading: "No",
+        heading: "Good paraphrase! / Bad paraphrase",
         reacts: [
-          { react: "no", quote: "Would anyone object if I replaced all the chairs with beanbags?", after: " The offer ends on Friday." },
+          { react: "good-paraphrase", option: "Good paraphrase!", before: "So if I have understood correctly, ", quote: "you are not against the new bridge, you just want the ferry kept until it is finished" },
+          { react: "bad-paraphrase", option: "Bad paraphrase", before: "So what you are really saying is that ", quote: "you want to replace the whole orchestra with one very loud drum" },
         ],
       },
       {
-        heading: "Good paraphrase!",
+        heading: "Strawman / Good steelman!",
         reacts: [
-          { react: "good-paraphrase", before: "So if I have understood correctly, ", quote: "you are not against the new bridge, you just want the ferry kept until it is finished" },
-        ],
-      },
-      {
-        heading: "Bad paraphrase",
-        reacts: [
-          { react: "bad-paraphrase", before: "So what you are really saying is that ", quote: "you want to replace the whole orchestra with one very loud drum" },
-        ],
-      },
-      {
-        heading: "Strawman",
-        reacts: [
-          { react: "strawman-scarecrow", quote: "The gardeners would like all flowers to be grey" },
-        ],
-      },
-      {
-        heading: "Good steelman!",
-        reacts: [
-          { react: "steelman", quote: "I never use the bus lane yet the argument for it is better than mine" },
+          { react: "strawman-scarecrow", option: "Strawman", quote: "The gardeners would like all flowers to be grey" },
+          { react: "steelman", option: "Good steelman!", quote: "I never use the bus lane yet the argument for it is better than mine" },
         ],
       },
       {
@@ -137,15 +122,10 @@ const previewGroups: PreviewGroup[] = [
         ],
       },
       {
-        heading: "Honorable",
+        heading: "Honorable / Dishonorable",
         reacts: [
-          { react: "honorable", quote: "She told the judges about the extra point" },
-        ],
-      },
-      {
-        heading: "Dishonorable",
-        reacts: [
-          { react: "dishonorable", quote: "He blamed the flood on the new apprentice" },
+          { react: "honorable", option: "Honorable", quote: "She told the judges about the extra point" },
+          { react: "dishonorable", option: "Dishonorable", quote: "He blamed the flood on the new apprentice" },
         ],
       },
     ],
