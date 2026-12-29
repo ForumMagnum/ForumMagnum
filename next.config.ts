@@ -23,6 +23,9 @@ const serverExternalPackages = [
   // module instance in each server layer (app-rsc, app-ssr, app-route), so it
   // needs to be external so that they all share a single copy.
   'yjs',
+  // Has imports of optional packages for running models locally, which we don't
+  // install, so bundling it fails.
+  'voyageai',
 ];
 
 const webpackExternalPackages = [

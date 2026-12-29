@@ -1,8 +1,23 @@
-import { compile } from "html-to-text";
+import { compile, type FormatCallback } from "html-to-text";
 import { parseDocumentFromString } from "@/lib/domParser";
 
+const formatTableRow: FormatCallback = (element, walk, builder) => {
+  builder.openBlock({leadingLineBreaks: 1});
+  walk(element.children, builder);
+  builder.closeBlock({trailingLineBreaks: 1});
+};
+
+const formatTableCell: FormatCallback = (element, walk, builder) => {
+  walk(element.children, builder);
+  builder.addInline(" ", {});
+};
+
 const defaultConverter = compile({
+  formatters: {tableRow: formatTableRow, tableCell: formatTableCell},
   selectors: [
+    {selector: "tr", format: "tableRow"},
+    {selector: "th", format: "tableCell"},
+    {selector: "td", format: "tableCell"},
     {selector: "a", options: {ignoreHref: true}},
     {selector: "img", format: "skip"},
     {selector: "h1", options: {uppercase: false}},

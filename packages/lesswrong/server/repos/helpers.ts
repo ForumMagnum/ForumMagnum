@@ -4,8 +4,10 @@ import { getPgPromiseLib } from "@/server/sqlConnection";
 
 export const getUndeletedUserSelector = (usersTableAlias: string) => `${usersTableAlias}."deleted" IS NOT TRUE`;
 
+export const getAuthorShownSelector = (alias: string) => `${alias}."hideAuthor" IS NOT TRUE`;
+
 export const getCreditedAuthorSelector = (usersTableAlias: string, documentTableAlias: string) => `
-  ${getUndeletedUserSelector(usersTableAlias)} AND ${documentTableAlias}."hideAuthor" IS NOT TRUE
+  ${getUndeletedUserSelector(usersTableAlias)} AND ${getAuthorShownSelector(documentTableAlias)}
 `;
 
 /**
@@ -86,8 +88,11 @@ export const sqlValue = (value: string): string => {
   return `'${getPgPromiseLib().as.value(value)}'`;
 }
 
+export const postHasTagExpression = (tagExpression: string, postsTableAlias: string) =>
+  `COALESCE((${postsTableAlias}."tagRelevance"->${tagExpression})::INTEGER, 0) > 0`;
+
 const postHasTagSql = (tagId: string, postsTableAlias: string) =>
-  `COALESCE((${postsTableAlias}."tagRelevance"->${sqlValue(tagId)})::INTEGER, 0) > 0`;
+  postHasTagExpression(sqlValue(tagId), postsTableAlias);
 
 /**
  * When changing this, also update filterSettingsToParams in the posts views.

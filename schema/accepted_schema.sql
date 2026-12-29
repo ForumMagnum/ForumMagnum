@@ -626,6 +626,38 @@ CREATE INDEX IF NOT EXISTS "idx_comments_llmRunId" ON "Comments" USING btree ("l
 WHERE
   "llmRunId" IS NOT NULL;
 
+-- Table "ContentEmbeddingChunks"
+CREATE TABLE "ContentEmbeddingChunks" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "collectionName" TEXT NOT NULL,
+  "documentId" VARCHAR(27) NOT NULL,
+  "chunk" INTEGER NOT NULL,
+  "embedding" HALFVEC (1024) NOT NULL,
+  "binaryEmbedding" BIT(1024) NOT NULL,
+  "postId" VARCHAR(27),
+  "tagId" VARCHAR(27),
+  "userId" VARCHAR(27),
+  "postedAt" TIMESTAMPTZ NOT NULL,
+  "af" BOOL NOT NULL
+);
+
+-- Index "idx_ContentEmbeddingChunks_collectionName_documentId_chunk"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_ContentEmbeddingChunks_collectionName_documentId_chunk" ON "ContentEmbeddingChunks" USING btree ("collectionName", "documentId", "chunk");
+
+-- Table "ContentEmbeddingDocuments"
+CREATE TABLE "ContentEmbeddingDocuments" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "collectionName" TEXT NOT NULL,
+  "documentId" VARCHAR(27) NOT NULL,
+  "version" TEXT NOT NULL,
+  "model" TEXT NOT NULL
+);
+
+-- Index "idx_ContentEmbeddingDocuments_collectionName_documentId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_ContentEmbeddingDocuments_collectionName_documentId" ON "ContentEmbeddingDocuments" USING btree ("collectionName", "documentId");
+
 -- Table "Conversations"
 CREATE TABLE "Conversations" (
   _id VARCHAR(27) PRIMARY KEY,

@@ -4,7 +4,7 @@ import { isUniversalField } from '../../lib/utils/schemaUtils';
 import { getSchema } from '@/lib/schema/allSchemas';
 import { getSimpleSchema } from '@/lib/schema/allSimpleSchemas';
 import orderBy from 'lodash/orderBy';
-import { isArrayTypeString, isVarcharTypeString, isVectorTypeString } from '../sql/Type';
+import { isArrayTypeString, isBitTypeString, isVarcharTypeString, isVectorTypeString } from '../sql/Type';
 import SimpleSchema from '@/lib/utils/simpleSchema';
 
 const dbTypesFileHeader = generatedFileHeader+`//
@@ -23,7 +23,7 @@ function databaseTypeToTypescriptType(databaseType: DatabaseBaseType | `${Databa
     return `Array<${convertedBaseType}>` as GeneratedArrayTypescriptType;
   }
 
-  if (isVarcharTypeString(databaseType)) {
+  if (isVarcharTypeString(databaseType) || isBitTypeString(databaseType)) {
     return 'string';
   }
 

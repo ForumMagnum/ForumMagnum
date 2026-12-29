@@ -5,6 +5,7 @@ import { updateCountOfReferencesOnOtherCollectionsAfterCreate, updateCountOfRefe
 import { cascadeSoftDeleteToTagRels, reexportProfileTagUsersToElastic, updateParentTagSubTagIds, validateTagCreate, validateTagUpdate } from "@/server/callbacks/tagCallbackFunctions";
 import { getIdForNewDocument, createInitialRevisionsForEditableFields, reuploadImagesIfEditableFieldsChanged, uploadImagesInEditableFields, notifyUsersOfNewPingbackMentions, createRevisionsForEditableFields, runInitialRevisionCallbacks, notifyUsersOfPingbackMentions } from "@/server/editor/make_editable_callbacks";
 import { logFieldChanges } from "@/server/fieldChanges";
+import { scheduleContentEmbeddingUpdate } from "@/server/contentEmbeddings";
 import { elasticSyncDocument } from "@/server/search/elastic/elasticCallbacks";
 import { runSlugCreateBeforeCallback, runSlugUpdateBeforeCallback } from "@/server/utils/slugUtil";
 import { getCreatableGraphQLFields, getUpdatableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
@@ -64,6 +65,7 @@ export async function createTag({ data }: CreateTagInput, context: ResolverConte
   if (isElasticEnabled()) {
     backgroundTask(elasticSyncDocument('Tags', documentWithId._id));
   }
+  scheduleContentEmbeddingUpdate("Tags", documentWithId._id);
 
   uploadImagesInEditableFields({
     newDoc: documentWithId,
@@ -117,6 +119,7 @@ export async function updateTag({ selector, data }: UpdateTagInput, context: Res
   if (isElasticEnabled()) {
     backgroundTask(elasticSyncDocument('Tags', updatedDocument._id));
   }
+  scheduleContentEmbeddingUpdate("Tags", updatedDocument._id);
 
   backgroundTask(logFieldChanges({ currentUser, collection: Tags, oldDocument, data: origData }));
 
