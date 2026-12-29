@@ -236,13 +236,12 @@ const previewGroups: PreviewGroup[] = [
         heading: "Curiosity",
         reacts: [
           { react: "virtue-curiosity-a", option: "Question mark (from the posters)", quote: "I stayed up until three to find out why the well hums" },
+          { react: "virtue-curiosity-j", option: "Cat sniffing", quote: "I followed the smell of oranges and found a door behind the shelves" },
+          { react: "virtue-curiosity-k", option: "Cat setting out", quote: "I had no reason to walk down that lane except that I never had" },
+          { react: "virtue-curiosity-l", option: "Cat, nose to a dot", quote: "There was one odd number in the table and I had to know why" },
+          { react: "virtue-curiosity-m", option: "Cat peering down", quote: "I leaned over the wall to see what was making that sound" },
           { react: "virtue-curiosity-c", option: "Cat over a ledge", quote: "I took the radio apart just to see where the voices were" },
           { react: "virtue-curiosity-d", option: "Cat in a box", quote: "Nobody told me what was in the crate so I opened it" },
-          { react: "virtue-curiosity-e", option: "Cat with a question-mark tail", quote: "I followed the odd noise all the way to the boiler room" },
-          { react: "virtue-curiosity-f", option: "Question-mark cat, slender", quote: "I stopped the car to see what the sheep were all looking at" },
-          { react: "virtue-curiosity-g", option: "Question-mark cat, Egyptian", quote: "There is a date carved under the stairs and I need to know what happened then" },
-          { react: "virtue-curiosity-h", option: "Question-mark cat, brush strokes", quote: "I wrote to the clockmaker to ask why it runs backwards" },
-          { react: "virtue-curiosity-i", option: "Question-mark cat, sleek", quote: "The lift has a button with no label and I have pressed it twice" },
         ],
       },
       {

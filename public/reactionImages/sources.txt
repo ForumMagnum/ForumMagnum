@@ -132,12 +132,11 @@ virtue-perfectionism-a.svg: From the 12 Virtues of Rationality posters by Oliver
 virtue-precision-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-scholarship-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-void-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-curiosity-e.svg: Grok-generated drawing, traced to SVG and edited for LessWrong
 virtue-curiosity-d.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-curiosity-i.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-curiosity-h.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-curiosity-g.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-curiosity-f.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-void-i.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-void-h.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-void-g.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-curiosity-m.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-curiosity-l.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-curiosity-k.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-curiosity-j.svg: Grok-generated drawing, traced to SVG for LessWrong
