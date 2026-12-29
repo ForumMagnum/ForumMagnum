@@ -137,10 +137,7 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
   {
     heading: "Shoggoth",
     reacts: [
-      { react: "shoggoth", option: "Smiley face", quote: "It answered politely in a language nobody had taught it" },
-      { react: "shoggoth-one-eye", option: "One eye", quote: "It finished my sentence before I had thought of it" },
-      { react: "shoggoth-two-eyes", option: "Two eyes", quote: "It said good morning to someone standing behind me" },
-      { react: "shoggoth-eldritch-eye", option: "Eldritch eye", quote: "It drew a map of the building including the rooms we have not built" },
+      { react: "shoggoth", quote: "It answered politely in a language nobody had taught it" },
     ],
   },
   {

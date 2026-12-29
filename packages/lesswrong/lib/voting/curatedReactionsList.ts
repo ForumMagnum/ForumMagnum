@@ -31,7 +31,7 @@ export const listViewSectionB = [
   'misquote-solid-strike', 'misquote-corner-cross',
   'respect', 'respect-full-face',
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
-  'shoggoth', 'shoggoth-one-eye', 'shoggoth-two-eyes', 'shoggoth-eldritch-eye',
+  'shoggoth',
  
   'destroyed-by-truth', 'destroyed-by-truth-torch',
   'honorable',
@@ -92,7 +92,7 @@ export const gridSectionC = [
   'misquote-solid-strike', 'misquote-corner-cross',
   'respect', 'respect-full-face',
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
-  'shoggoth', 'shoggoth-one-eye', 'shoggoth-two-eyes', 'shoggoth-eldritch-eye',
+  'shoggoth',
  
   'destroyed-by-truth', 'destroyed-by-truth-torch',
   'honorable',
