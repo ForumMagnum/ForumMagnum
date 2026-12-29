@@ -76,7 +76,7 @@ export const styles = defineStyles("KarmaChangesDisplay", (theme: ThemeType) => 
     marginBottom: -6,
     color: theme.palette.text.normal,
     lineHeight: "1.7rem",
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     fontSize: theme.typography.postsItemTitle.fontSize,
   },
   tooltipSubtitle: {
@@ -123,7 +123,6 @@ export const styles = defineStyles("KarmaChangesDisplay", (theme: ThemeType) => 
   },
   tooltipReacts: {
     padding: 12,
-    fontFamily: theme.typography.commentStyle.fontFamily,
   },
   tooltipReactsAfterBody: {
     paddingTop: 0,

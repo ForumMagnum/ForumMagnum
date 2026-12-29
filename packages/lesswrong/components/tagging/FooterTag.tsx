@@ -24,9 +24,9 @@ const styles = defineStyles("FooterTag", (theme: ThemeType) => ({
   tooltip: {
   },
   core: {
-    backgroundColor: theme.palette.tag.coreTagBackground,
-    border: theme.palette.tag.coreTagBorder,
-    color: theme.palette.tag.coreTagText,
+    backgroundColor: theme.palette.panelBackground.default,
+    border: theme.palette.border.slightlyFaint,
+    color: theme.palette.grey[600],
   },
   coreIcon: {
     position: "relative",
@@ -38,7 +38,7 @@ const styles = defineStyles("FooterTag", (theme: ThemeType) => ({
       left: -4,
       width: 20,
       height: 18,
-      fill: theme.palette.tag.coreTagText,
+      fill: theme.palette.grey[600],
     },
   },
   score:  {

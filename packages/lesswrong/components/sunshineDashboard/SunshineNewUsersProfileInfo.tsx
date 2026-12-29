@@ -24,7 +24,6 @@ const styles = defineStyles("SunshineNewUsersProfileInfo", (theme: ThemeType) =>
     backgroundColor: theme.palette.grey[50],
     padding: 12,
     border: theme.palette.border.faint,
-    borderRadius: theme.borderRadius.default,
   }
 }))
 

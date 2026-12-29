@@ -8,9 +8,9 @@ import PermanentRedirect from './PermanentRedirect';
 import { useLocation } from '@/lib/routeUtil';
 import qs from 'qs';
 
-const styles = defineStyles('Error404', (theme: ThemeType) => ({
+const styles = defineStyles('Error404', () => ({
   root: {
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
   },
 }));
 

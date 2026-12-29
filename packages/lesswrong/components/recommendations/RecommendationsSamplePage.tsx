@@ -43,7 +43,7 @@ const PostsListWithVotesMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("RecommendationsSamplePage", (theme: ThemeType) => ({
+const styles = defineStyles("RecommendationsSamplePage", () => ({
   root: {
     [breakpoints.down("sm")]: {
       paddingTop: 30
@@ -54,7 +54,7 @@ const styles = defineStyles("RecommendationsSamplePage", (theme: ThemeType) => (
     alignItems: "center",
     gap: "2em",
     marginBottom: 20,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
   },
   result: {
     display: "flex",

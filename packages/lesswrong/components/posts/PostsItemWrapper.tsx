@@ -55,17 +55,17 @@ const styles = defineStyles('PostsItemWrapper', (theme: ThemeType) => ({
   },
   dragHandle: {
     pointerEvents: "none",
-    color: theme.palette.icon.dim,
+    color: theme.palette.greyAlpha(0.5),
     marginRight: 8,
     cursor: "pointer",
   },
   addIcon: {
     opacity: 0,
-    color: theme.palette.icon.dim5
+    color: theme.palette.greyAlpha(0.3)
   },
   removeIcon: {
     opacity: 0,
-    color: theme.palette.icon.dim5
+    color: theme.palette.greyAlpha(0.3)
   },
   disabled: {
     opacity: 0.3,

@@ -30,7 +30,7 @@ const styles = defineStyles("PathInfo", (theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: theme.palette.panelBackground.darken15,
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     padding: '4px 8px 5px 8px',
     color: `${theme.palette.greyAlpha(.7)} !important`,
   },

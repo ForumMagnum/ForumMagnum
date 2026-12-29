@@ -42,7 +42,6 @@ const styles = defineStyles("QuickTakesSection", (theme: ThemeType) => ({
     display: "flex",
     flexDirection: "column",
     gap: "4px",  
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: '1.16rem',
   },
   loading: {

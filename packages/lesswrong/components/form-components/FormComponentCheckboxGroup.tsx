@@ -11,7 +11,6 @@ const styles = defineStyles("FormComponentCheckboxGroup", (theme: ThemeType) => 
   label: {
     fontSize: 14,
     fontWeight: 500,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[800],
     lineHeight: 1.4,
     marginBottom: 8,
@@ -70,7 +69,6 @@ const styles = defineStyles("FormComponentCheckboxGroup", (theme: ThemeType) => 
   },
   optionLabel: {
     fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[700],
   },
 }))

@@ -255,7 +255,7 @@ function replacePaletteWithStubs(theme: ThemeType): ThemeType {
   return {
     ...theme,
     typography: objReplaceColors(theme.typography, "fakecolor"),
-    shadows: theme.shadows.map(() => "fakecolor"),
+    shadows: objReplaceColors(theme.shadows, "fakecolor"),
     palette: {
       ...objReplaceColors(theme.palette, "fakecolor"),
       greyAlpha: ()=>"fakecolor",

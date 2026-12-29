@@ -31,7 +31,7 @@ const styles = defineStyles('AddInlineReactionButton', (theme: ThemeType) => ({
     opacity: .25
   },
   palette: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
     boxShadow: theme.shadows[2],
     paddingTop: 12,

@@ -50,7 +50,7 @@ const styles = defineStyles("EmailComment", (theme: ThemeType) => ({
     color: theme.palette.text.maxIntensity,
     textDecoration: "none",
     fontWeight: "normal",
-    fontFamily: theme.typography.headerStyle.fontFamily
+    fontFamily: "var(--lw-font-header)"
   },
   commentHr: {
     marginLeft: 5,

@@ -24,7 +24,6 @@ const styles = defineStyles('PredictedTopPostsList', (theme: ThemeType) => ({
     marginRight: 16,
     width: 28,
     textAlign: 'right',
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[500],
   },
   predictedPostList: {

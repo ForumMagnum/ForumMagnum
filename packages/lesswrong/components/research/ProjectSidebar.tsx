@@ -32,7 +32,7 @@ import { ResearchItemIcon } from './researchIconSet';
 import { ProjectSidebarQuery } from './projectSidebarQuery';
 import { ResearchEnvironmentsByProjectQuery } from './researchEnvironmentsQuery';
 import {
-  researchInputBackground, researchCompactRowActive, researchWarmAlpha, researchRadius, researchTransition,
+  researchInputBackground, researchWarmAlpha, researchRadius, researchTransition,
   researchUiSans,
 } from './researchStyleUtils';
 import { researchSharedStyles } from '@/components/research/researchSharedStyles';
@@ -205,7 +205,7 @@ const styles = defineStyles('ProjectSidebar', (theme: ThemeType) => ({
   projectTitle: {
     fontSize: 15,
     fontWeight: 600,
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
     color: theme.palette.text.primary,
     margin: 0,
     flex: 1,
@@ -284,7 +284,12 @@ const styles = defineStyles('ProjectSidebar', (theme: ThemeType) => ({
       display: 'flex',
     },
   },
-  itemActive: researchCompactRowActive(theme),
+  itemActive: {
+    background: researchWarmAlpha(0.07),
+    '&:hover': {
+      background: researchWarmAlpha(0.09),
+    },
+  },
   itemStatic: {
     cursor: 'default',
     '&:hover': {

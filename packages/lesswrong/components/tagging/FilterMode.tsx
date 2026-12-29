@@ -48,7 +48,7 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     display: "inline-block",
     flexGrow: 1,
     textAlign: "center",
-    fontWeight: theme.typography.body1.fontWeight,
+    fontWeight: 400,
     color: theme.palette.primary.main,
     boxShadow: theme.palette.boxShadow.default,
     maxWidth: 180,
@@ -60,7 +60,7 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    fontWeight: theme.typography.body1.fontWeight,
+    fontWeight: 400,
   },
   tagName: {
     overflow: 'hidden',
@@ -83,7 +83,7 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     paddingRight: 16,
     width: 500,
     marginBottom: 4,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+    fontVariantNumeric: "var(--lw-content-numerals)",
     [breakpoints.down('xs')]: {
       width: "calc(100% - 32px)",
     },

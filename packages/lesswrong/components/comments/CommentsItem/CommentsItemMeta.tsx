@@ -41,7 +41,7 @@ const styles = defineStyles("CommentsItemMeta", (theme: ThemeType) => ({
 
     "& a:hover, & a:active": {
       textDecoration: "none",
-      color: `${theme.palette.linkHover.dim} !important`,
+      color: `${theme.palette.greyAlpha(0.3)} !important`,
     },
   },
   sideCommentMeta: {
@@ -111,7 +111,7 @@ const styles = defineStyles("CommentsItemMeta", (theme: ThemeType) => ({
   linkIcon: {
     "--icon-size": "15.6px",
     verticalAlign: "top",
-    color: theme.palette.icon.dim,
+    color: theme.palette.greyAlpha(0.5),
     margin: "0 4px",
     position: "relative",
     top: 1,

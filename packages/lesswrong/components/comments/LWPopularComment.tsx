@@ -28,7 +28,7 @@ const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
     color: theme.palette.greyAlpha(0.5),
     background: theme.palette.panelBackground.bannerAdTranslucentMedium,
     backdropFilter: theme.palette.filters.bannerAdBlurHeavy,
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     border: "none",
     padding: "10px 14px",
   },
@@ -74,14 +74,14 @@ const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
     marginRight: 10,
   },
   bodyWrapper: {
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
   },
   bodyCursor: {
     cursor: "pointer",
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
   },
   body: {
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
   },
   bodyCollapsed: {
     position: "relative",
@@ -89,7 +89,7 @@ const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
     display: "-webkit-box",
     "-webkit-box-orient": "vertical",
     "-webkit-line-clamp": 2,
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
   },
   hoverOver: {
     width: 600,
@@ -97,7 +97,7 @@ const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
   showParentComment: {
     paddingRight: 8,
     cursor: "pointer",
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
   },
   icon: {
     fontSize: 12,

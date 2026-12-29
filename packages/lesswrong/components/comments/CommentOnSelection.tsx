@@ -24,7 +24,7 @@ const selectedTextToolbarStyles = defineStyles("CommentOnSelectionContentWrapper
   toolbar: {
     display: "flex",
     borderRadius: 8,
-    color: theme.palette.icon.dim,
+    color: theme.palette.greyAlpha(0.5),
     zIndex: theme.zIndexes.lwPopper,
     padding: 8,
     paddingBottom: 6,

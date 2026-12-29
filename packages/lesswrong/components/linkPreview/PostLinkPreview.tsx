@@ -740,7 +740,7 @@ const arbitalStyles = defineStyles('ArbitalPreview', (theme: ThemeType) => ({
   },
   logo: {
     height: 24,
-    fill: theme.palette.icon.dim2,
+    fill: theme.palette.greyAlpha(0.4),
     marginTop: -5
   },
 }));

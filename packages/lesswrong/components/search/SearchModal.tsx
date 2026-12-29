@@ -74,7 +74,7 @@ const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
     flex: 1,
     minHeight: 0,
     overflow: 'hidden',
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     backgroundColor: theme.palette.background.paper,
     color: theme.palette.text.normal,
     boxShadow: `0 8px 40px ${theme.palette.boxShadowColor(0.3)}`,

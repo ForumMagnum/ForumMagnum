@@ -16,7 +16,7 @@ const styles = defineStyles("MaintenanceBanner", (theme: ThemeType) => ({
   root: {
     padding: 20,
     width: "100%",
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     fontSize: "1.5rem",
     marginTop: "0.5em",
     border: theme.palette.border.commentBorder,

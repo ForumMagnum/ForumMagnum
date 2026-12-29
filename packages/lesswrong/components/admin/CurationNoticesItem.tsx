@@ -94,11 +94,11 @@ const styles = defineStyles("CurationNoticesItem", (theme: ThemeType) => ({
     marginRight: 20,
     "& a:hover, & a:active": {
       textDecoration: "none",
-      color: `${theme.palette.linkHover.dim} !important`,
+      color: `${theme.palette.greyAlpha(0.3)} !important`,
     },
   },
   postTitle: {
-    color: theme.palette.link.dim2,
+    color: theme.palette.grey[600],
   },
   username: {
     fontWeight: 600,

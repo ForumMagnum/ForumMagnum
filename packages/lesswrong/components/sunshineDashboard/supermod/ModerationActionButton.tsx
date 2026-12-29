@@ -1,3 +1,4 @@
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import React from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import LWTooltip from '@/components/common/LWTooltip';
@@ -43,7 +44,7 @@ export const moderatorActionHighlightStyles = defineStyles('ModeratorActionHighl
     },
   },
   green: outlineStyle(theme.palette.primary.main),
-  gold: outlineStyle(theme.palette.bookPromotion.starGold),
+  gold: outlineStyle(safeForDarkMode("rgba(204, 153, 0, 1)")),
   black: outlineStyle(theme.palette.grey[900]),
   red: outlineStyle(theme.palette.error.main),
 }), { stylePriority: 1 });

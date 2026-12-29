@@ -46,7 +46,6 @@ const styles = defineStyles("AddToCalendarButton", (theme: ThemeType) => ({
   dropdown: {
     background: theme.palette.panelBackground.default,
     color: theme.palette.grey[700],
-    fontFamily: theme.typography.fontFamily,
     padding: '4px 0',
     borderRadius: 4,
     boxShadow: `0 1px 3px ${theme.palette.boxShadowColor(0.2)}`,

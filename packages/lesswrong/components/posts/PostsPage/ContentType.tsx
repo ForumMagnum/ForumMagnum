@@ -23,13 +23,13 @@ const styles = defineStyles('ContentType', (theme: ThemeType) => ({
   root: {
     textAlign: 'left',
     display: 'inline-block',
-    color: theme.palette.text.dim2,
+    color: theme.palette.grey[800],
     whiteSpace: "no-wrap",
     fontSize: theme.typography.body2.fontSize
   },
   icon: {
     fontSize: "1.3rem",
-    color: theme.palette.icon.dim600,
+    color: theme.palette.grey[600],
     position: "relative",
     top: 3,
     marginRight: 4

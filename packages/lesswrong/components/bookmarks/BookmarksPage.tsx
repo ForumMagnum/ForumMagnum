@@ -23,7 +23,7 @@ type TabType = 'bookmarks' | 'readhistory' | 'votehistory';
 const styles = defineStyles("BookmarksPage", (theme: ThemeType) => ({
   headline: {
     color: theme.palette.grey[1000],
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
     marginTop: 0,
     marginBottom: 20,
     [breakpoints.down('sm')]: {

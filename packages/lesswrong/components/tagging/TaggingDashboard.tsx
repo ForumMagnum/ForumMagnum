@@ -94,7 +94,7 @@ const styles = defineStyles("TaggingDashboard", (theme: ThemeType) => ({
     display: "block",
     paddingBottom: 3,
     opacity: 1,
-    color: theme.palette.icon.maxIntensity,
+    color: theme.palette.text.maxIntensity,
     lineHeight: "0.9em",
     fontWeight: 300,
     fontSize: "1.5rem"

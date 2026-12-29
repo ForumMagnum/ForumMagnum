@@ -7,14 +7,14 @@ import { useStyles } from '@/components/hooks/useStyles';
 const styles = defineStyles('SidebarHoverOver', (theme: ThemeType) => ({
   root: {
     position:"relative",
-    zIndex: theme.zIndexes.sidebarHoverOver,
+    zIndex: 3,
   },
   hoverInfo: {
     position: "relative",
     backgroundColor: theme.palette.grey[50],
     padding: 16,
     border: theme.palette.border.faint,
-    boxShadow: theme.palette.boxShadow.sunshineSidebarHoverInfo,
+    boxShadow: `-3px 0 5px 0px ${theme.palette.boxShadowColor(.1)}`,
     overflow: "hidden",
   }
 }))

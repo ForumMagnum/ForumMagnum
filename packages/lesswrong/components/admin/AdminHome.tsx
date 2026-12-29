@@ -13,9 +13,6 @@ import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
 
 const styles = defineStyles("AdminHome", (theme: ThemeType) => ({
-  adminHomeOrModerationLogPage: {
-    fontFamily: theme.typography.fontFamily,
-  },
   sectionTitle: {
     marginTop: 0,
     marginBottom: "0.5em",
@@ -41,7 +38,7 @@ const AdminHome = () => {
   }
   
   return <SingleColumnSection>
-    <div className={classes.adminHomeOrModerationLogPage}>
+    <div>
       <h1 className="type-display3">Admin Console</h1>
       
       <h3 className={classNames("type-display1", classes.sectionTitle)}>Moderation</h3>

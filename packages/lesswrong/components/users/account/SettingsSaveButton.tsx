@@ -9,7 +9,7 @@ const styles = defineStyles('SettingsSaveButton', (theme: ThemeType) => ({
     padding: '8px 16px',
     fontSize: 13,
     fontWeight: 500,
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.primary.main,
     background: 'none',
     cursor: 'pointer',

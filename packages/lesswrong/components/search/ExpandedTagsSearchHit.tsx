@@ -31,7 +31,7 @@ const styles = defineStyles("ExpandedTagsSearchHit", (theme: ThemeType) => ({
     rowGap: '3px',
     color: theme.palette.grey[600],
     fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
   },
   metaInfo: {
     display: "flex",
@@ -41,13 +41,13 @@ const styles = defineStyles("ExpandedTagsSearchHit", (theme: ThemeType) => ({
   title: {
     fontSize: theme.typography.postsItemTitle.fontSize,
     lineHeight: '24px',
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     color: theme.palette.text.normal,
     fontWeight: 400,
   },
   snippet: {
     overflowWrap: "break-word",
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     wordBreak: "break-word",
     fontSize: 14,
     lineHeight: '21px',

@@ -12,10 +12,10 @@ const styles = defineStyles('ShowParentComment', (theme: ThemeType) => ({
     paddingTop: 8,
     paddingBottom: 8,
     cursor: "pointer",
-    color: theme.palette.icon.slightlyDim2,
+    color: theme.palette.greyAlpha(0.75),
   },
   active: {
-    color: theme.palette.icon.dim5,
+    color: theme.palette.greyAlpha(0.3),
   },
   icon: {
     fontSize: 12,
@@ -32,11 +32,11 @@ const styles = defineStyles('ShowParentComment', (theme: ThemeType) => ({
     maxWidth: 650,
     bottom: "100%",
     left: 0,
-    boxShadow: theme.palette.boxShadow.comment,
+    boxShadow: theme.palette.boxShadow.lwCard,
   },
   usernameSpacing: { // UNUSED
     paddingRight: 1,
-    color: theme.palette.icon.dim5,
+    color: theme.palette.greyAlpha(0.3),
     [breakpoints.down('smallish')]: {
       padding: "0 10px",
     }

@@ -24,7 +24,7 @@ const ANIMATION_DURATION = 300;
 const styles = defineStyles("SharePostPopup", (theme: ThemeType) => ({
   popper: {
     zIndex: theme.zIndexes.loginDialog,
-    borderRadius: theme.borderRadius.default,
+    borderRadius: 0,
     // The popper has its own translation applied, which
     // means we can't apply the animation to it. Remove the box
     // shadow so it isn't visible during the animation.
@@ -38,9 +38,7 @@ const styles = defineStyles("SharePostPopup", (theme: ThemeType) => ({
   },
   root: {
     padding: "11px 16px 28px 20px",
-    fontFamily: theme.palette.fonts.sansSerifStack,
     boxShadow: theme.palette.boxShadow.eaCard,
-    borderRadius: theme.borderRadius.default,
     maxWidth: 380,
     animation: `animateIn ${ANIMATION_DURATION}ms ease-out`,
   },
@@ -113,7 +111,7 @@ const styles = defineStyles("SharePostPopup", (theme: ThemeType) => ({
     height: 78,
     marginRight: 12,
     objectFit: "cover",
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
   },
   postPreviewTextWrapper: {
     display: "flex",
@@ -149,7 +147,6 @@ const styles = defineStyles("SharePostPopup", (theme: ThemeType) => ({
   contentContainer: {
     display: "flex",
     border: `1px solid ${theme.palette.grey[200]}`,
-    borderRadius: theme.borderRadius.default,
     padding: 12,
   },
   shareButtonIcon: {

@@ -18,7 +18,7 @@ const styles = defineStyles('IframeWidgetBlankLinesHint', (theme: ThemeType) => 
     gap: 8,
     pointerEvents: 'none',
     color: theme.palette.grey[600],
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 12,
     lineHeight: '16px',
   },

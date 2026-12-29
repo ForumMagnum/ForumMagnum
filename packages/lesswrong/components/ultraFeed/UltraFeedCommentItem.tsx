@@ -131,7 +131,6 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     },
   },
   numComments: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: theme.typography.body2.fontSize,
     display: "flex",
     alignItems: "center",
@@ -139,7 +138,7 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     padding: 8,
     opacity: 0.5,
     cursor: "pointer",
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
     '&:hover': {
       opacity: 1,
     },
@@ -176,7 +175,6 @@ const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
     cursor: 'pointer',
     color: theme.palette.primary.main,
     fontSize: 14,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     '&:hover': {
       opacity: 0.8,
     },

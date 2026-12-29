@@ -3,7 +3,7 @@ import SunshineNewCommentsItem from "./SunshineNewCommentsItem";
 import SunshineListTitle from "./SunshineListTitle";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
@@ -16,9 +16,9 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineNewCommentsList', (theme: ThemeType) => ({
+const styles = defineStyles('SunshineNewCommentsList', () => ({
   root: {
-    backgroundColor: theme.palette.panelBackground.sunshineNewComments,
+    backgroundColor: safeForDarkMode("rgba(120,120,0,.08)"),
   }
 }))
 

@@ -66,7 +66,7 @@ const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
   },
   metadata: {
     fontSize: "1.1rem",
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
   },
 }));
 

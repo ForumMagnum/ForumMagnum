@@ -130,7 +130,6 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
     flexBasis: "auto",
     display: "flex",
     alignItems: "center",
-    fontFamily: theme.palette.fonts.sansSerifStack,
     marginLeft: 10
   },
   checkbox: {
@@ -165,11 +164,11 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
   userFeedbackPromptInput: {
     borderRadius: 4,
     width: "100%",
-    fontWeight: theme.typography.body2.fontWeight,
+    fontWeight: 400,
     fontSize: theme.typography.body2.fontSize,
     lineHeight: theme.typography.body2.lineHeight,
-    fontFamily: theme.typography.body2.fontFamily,
-    color: theme.typography.body2.color,
+    fontFamily: "var(--lw-font-sans)",
+    color: theme.palette.text.primary,
   },
   postSuggestionsButton: {
     border: theme.palette.border.commentBorder,
@@ -215,11 +214,11 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
   customPromptInput: {
     borderRadius: 4,
     width: "100%",
-    fontWeight: theme.typography.body2.fontWeight,
+    fontWeight: 400,
     fontSize: theme.typography.body2.fontSize,
     lineHeight: theme.typography.body2.lineHeight,
-    fontFamily: theme.typography.body2.fontFamily,
-    color: theme.typography.body2.color,
+    fontFamily: "var(--lw-font-sans)",
+    color: theme.palette.text.primary,
     marginTop: 8,
   },
   customPromptHeader: {

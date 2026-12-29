@@ -11,7 +11,7 @@ const styles = defineStyles('TabButton', (theme: ThemeType) => ({
     justifyContent: 'center',
     alignItems: 'center',
     minWidth: '120px',
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     lineHeight: '23px',
     fontWeight: '500',
@@ -31,7 +31,7 @@ const styles = defineStyles('TabButton', (theme: ThemeType) => ({
   inactiveTab: {
     backgroundColor: theme.dark ? theme.palette.tab.inactive.bannerAdBackground : theme.palette.panelBackground.default,
     backdropFilter: theme.palette.filters.bannerAdBlurMedium,
-    color: theme.dark ? theme.palette.text.bannerAdOverlay : theme.palette.tab.inactive.text,
+    color: theme.dark ? theme.palette.grey[1000] : theme.palette.tab.inactive.text,
     '&:hover': {
       color: theme.palette.tab.inactive.hover.text
     },

@@ -7,7 +7,7 @@ import SunshineNewPostsItem from "./SunshineNewPostsItem";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const SunshinePostsListMultiQuery = gql(`
@@ -21,9 +21,9 @@ const SunshinePostsListMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineNewPostsList', (theme: ThemeType) => ({
+const styles = defineStyles('SunshineNewPostsList', () => ({
   root: {
-    backgroundColor: theme.palette.panelBackground.sunshineNewPosts,
+    backgroundColor: safeForDarkMode("rgba(0,80,0,.08)"),
   },
   loadMorePadding: {
     paddingLeft: 16

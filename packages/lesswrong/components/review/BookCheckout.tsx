@@ -21,7 +21,7 @@ const styles = defineStyles('BookCheckout', (theme: ThemeType) => ({
     background: theme.palette.buttons.bookCheckoutButton,
     paddingLeft: 16,
     paddingRight: 16,
-    color: theme.palette.buttons.primaryDarkText,
+    color: theme.palette.text.alwaysWhite,
     fontSize: '14px',
     border: 0,
     fontWeight: '500',

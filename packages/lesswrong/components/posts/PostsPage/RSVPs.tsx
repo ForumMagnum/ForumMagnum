@@ -91,7 +91,7 @@ const styles = defineStyles("RSVPs", (theme: ThemeType) => ({
     color: theme.palette.grey[800]
   },
   email: {
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     marginLeft: 24
   },
   remove: {

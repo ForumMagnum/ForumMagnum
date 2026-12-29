@@ -27,9 +27,6 @@ const publishHomePageDesignMutation = gql(`
 `);
 
 const styles = defineStyles("PublishDesignDialog", (theme: ThemeType) => ({
-  dialogContent: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
-  },
   title: {
     fontSize: 18,
     fontWeight: 600,
@@ -46,7 +43,7 @@ const styles = defineStyles("PublishDesignDialog", (theme: ThemeType) => ({
   },
   titleInput: {
     width: '100%',
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     padding: '8px 12px',
     border: theme.palette.border.normal,
@@ -114,7 +111,7 @@ const PublishDesignDialog = ({ publicId, onClose }: {
   return (
     <LWDialog open={true} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogContent>
-        <div className={classes.dialogContent}>
+        <div>
           <div className={classes.title}>Publish to Marketplace</div>
           <div className={classes.description}>
             This will post a comment with a link to your design in

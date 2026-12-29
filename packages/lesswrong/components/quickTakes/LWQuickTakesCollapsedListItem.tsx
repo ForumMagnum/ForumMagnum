@@ -19,10 +19,10 @@ import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) => ({
   root: {
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
     background: theme.palette.panelBackground.bannerAdTranslucentMedium,
     backdropFilter: theme.palette.filters.bannerAdBlurHeavy,
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     border: "none",
     paddingLeft: 12,
     paddingRight: 12,
@@ -53,7 +53,7 @@ const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) 
     cursor: "pointer",
   },
   body: {
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
     position: "relative",
     overflow: "hidden",
     display: "-webkit-box",

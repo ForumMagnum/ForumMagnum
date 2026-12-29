@@ -24,9 +24,9 @@ export const SINGLE_LINE_PADDING_TOP = 5
 export const singleLineCommentBoxStyles = defineStyles("SingleLineCommentBox", (theme: ThemeType) => ({
   box: {
     borderRadius: 3,
-    backgroundColor: theme.palette.panelBackground.singleLineComment,
+    backgroundColor: theme.dark ? "unset" : theme.palette.grey[140],
     '&:hover': {
-      backgroundColor: theme.palette.panelBackground.singleLineCommentHovered,
+      backgroundColor: theme.palette.grey[300],
     },
     marginTop: 0,
     marginBottom: 0,
@@ -52,7 +52,7 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
     display:"inline-block",
     padding: SINGLE_LINE_PADDING_TOP,
     '& a, & a:hover': {
-      color: theme.palette.link.unmarked,
+      color: theme.palette.text.normal,
     },
     fontWeight: 600,
     marginRight: 10,
@@ -104,7 +104,7 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
       marginRight: 6
     },
     '& strong': {
-      fontWeight: theme.typography.body2.fontWeight
+      fontWeight: 400
     }
   },
   isAnswer: {
@@ -112,14 +112,14 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
     lineHeight: theme.typography.body2.lineHeight,
     '& a, & a:hover': {
       textShadow:"none",
-      color: theme.typography.body1.color,
+      color: theme.palette.text.primary,
       backgroundImage: "none"
     }
   },
   odd: {
     backgroundColor: theme.palette.panelBackground.default,
     '&:hover': {
-      backgroundColor: theme.palette.panelBackground.singleLineCommentOddHovered,
+      backgroundColor: theme.palette.grey[110],
     }
   },
   metaNotice: {

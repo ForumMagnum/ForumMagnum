@@ -5,7 +5,7 @@ export const typeaheadStyles = defineStyles("LexicalTypeahead", (theme: ThemeTyp
   popover: {
     // Popovers are portaled outside the page's styled content, so they don't
     // inherit the site font
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     background: theme.palette.grey[0],
     boxShadow: `0px 5px 10px ${theme.palette.greyAlpha(0.3)}`,
     borderRadius: 8,

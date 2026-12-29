@@ -9,7 +9,7 @@ import LinkCard from "../common/LinkCard";
 import LWPopper from "../common/LWPopper";
 import { useHover } from "../common/withHover";
 import SequencesSummary, { SEQUENCES_SUMMARY_PADDING } from "./SequencesSummary";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const META_PADDING_TOP = 10;
@@ -25,7 +25,7 @@ const styles = defineStyles('SequencesGridItem', (theme: ThemeType) => ({
     flexDirection: "column",
 
     "&:hover": {
-      boxShadow: theme.palette.boxShadow.sequencesGridItemHover,
+      boxShadow: theme.palette.boxShadow.moreFocused,
       color: theme.palette.text.normal,
     },
 
@@ -58,7 +58,7 @@ const styles = defineStyles('SequencesGridItem', (theme: ThemeType) => ({
 
   draft: {
     textTransform: "uppercase",
-    color: theme.palette.text.sequenceIsDraft,
+    color: safeForDarkMode("rgba(100, 169, 105, 0.9)"),
   },
 
   author: {

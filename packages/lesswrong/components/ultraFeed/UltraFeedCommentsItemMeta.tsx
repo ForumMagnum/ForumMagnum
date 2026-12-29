@@ -33,13 +33,12 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
     alignItems: "baseline",
     justifyContent: 'space-between',
     color: `${theme.palette.ultraFeed.dim} !important`,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: theme.typography.body2.fontSize,
     "& > *": {
     },
     "& a:hover, & a:active": {
       textDecoration: "none",
-      color: `${theme.palette.linkHover.dim} !important`,
+      color: `${theme.palette.greyAlpha(0.3)} !important`,
     },
   },
   metaRow: {
@@ -154,10 +153,9 @@ const styles = defineStyles("UltraFeedCommentsItemMeta", (theme: ThemeType) => (
   abovePostTitle: {
     marginBottom: 8,
     marginRight: 16,
-    color: theme.palette.link.dim,
+    color: theme.palette.text.dim,
     fontSize: '1.3rem',
     lineHeight: theme.typography.body2.lineHeight,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontStyle: 'italic',
     cursor: 'pointer',
     overflow: "hidden",

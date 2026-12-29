@@ -7,7 +7,7 @@ import SunshineNewTagsItem from "./SunshineNewTagsItem";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const SunshineTagFragmentMultiQuery = gql(`
@@ -21,9 +21,9 @@ const SunshineTagFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineNewTagsList', (theme: ThemeType) => ({
+const styles = defineStyles('SunshineNewTagsList', () => ({
   root: {
-    backgroundColor: theme.palette.panelBackground.sunshineNewTags,
+    backgroundColor: safeForDarkMode("rgba(80,80,0,.08)"),
   }
 }))
 

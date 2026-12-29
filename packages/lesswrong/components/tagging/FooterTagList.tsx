@@ -55,18 +55,18 @@ const styles = defineStyles('FooterTagList', (theme: ThemeType) => ({
     "&:hover": {},
   },
   frontpageOrPersonal: {
-    backgroundColor: theme.palette.tag.hollowTagBackground,
+    backgroundColor: theme.palette.panelBackground.default,
     paddingTop: 4.5,
     paddingBottom: 4.5,
-    border: theme.palette.tag.hollowTagBorder,
-    color: theme.palette.text.dim3,
+    border: theme.palette.border.slightlyFaint,
+    color: theme.palette.grey[600],
   },
   smallText: {
     paddingTop: 1,
     paddingBottom: 2,
   },
   neverCoreStyling: {
-    color: theme.palette.tag.text,
+    color: theme.palette.text.slightlyIntense2,
   },
   noBackground: {
     '&&&': {
@@ -80,7 +80,7 @@ const styles = defineStyles('FooterTagList', (theme: ThemeType) => ({
     paddingTop: 8,
   },
   showAll: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     fontWeight: 600,
     color: theme.palette.grey[500],
@@ -98,7 +98,7 @@ const styles = defineStyles('FooterTagList', (theme: ThemeType) => ({
     fontWeight: 700,
     gap: 4,
     cursor: "pointer",
-    border: theme.palette.tag.border
+    border: theme.palette.border.grey200
   },
 }));
 
@@ -106,7 +106,7 @@ type FooterTagListPost = Pick<PostsList, '_id'|'tags'|'curatedDate'|'frontpageDa
   postedAt?: string
 }
 
-const autoClassifiedIconStyles = defineStyles('AutoClassifiedIcon', (theme: ThemeType) => ({
+const autoClassifiedIconStyles = defineStyles('AutoClassifiedIcon', () => ({
   robotIcon: {
     marginLeft: 4,
     height: 12,

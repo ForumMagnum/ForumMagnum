@@ -30,7 +30,6 @@ const profilePageUnsharedStyles = defineStyles("ProfilePageUnshared", (theme: Th
     marginTop: -theme.spacing.mainLayoutPaddingTop,
     background: "transparent",
     color: theme.palette.text.normal,
-    fontFamily: theme.typography.fontFamily,
     position: "relative" as const,
     overflow: "hidden",
     boxSizing: "border-box" as const,
@@ -68,7 +67,7 @@ const profilePageUnsharedStyles = defineStyles("ProfilePageUnshared", (theme: Th
   profileHeader: {
     marginBottom: 15,
     paddingBottom: 10,
-    borderBottom: theme.palette.type === "dark"
+    borderBottom: theme.dark
       ? theme.palette.greyBorder("1px", 0.28)
       : "1px solid rgba(140,110,70,.14)",
     display: "grid",
@@ -78,7 +77,7 @@ const profilePageUnsharedStyles = defineStyles("ProfilePageUnshared", (theme: Th
   profileName: {
     gridColumn: 2,
     textAlign: "center",
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     fontSize: "2.3rem",
     fontWeight: 400,
     margin: "0 0 2px 0",

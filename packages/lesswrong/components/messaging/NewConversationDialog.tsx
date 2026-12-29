@@ -34,7 +34,6 @@ const styles = defineStyles("NewConversationDialog", (theme: ThemeType) => ({
     flexDirection: "column",
   },
   titleRow: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     color: theme.palette.grey[1000],
     fontSize: 18,
     fontWeight: 500,
@@ -77,7 +76,6 @@ const styles = defineStyles("NewConversationDialog", (theme: ThemeType) => ({
     minHeight: 48,
     padding: 4,
     backgroundColor: theme.palette.grey[120],
-    borderRadius: theme.borderRadius.default,
   },
   searchInputContents: {
     flex: 1,
@@ -111,11 +109,11 @@ const styles = defineStyles("NewConversationDialog", (theme: ThemeType) => ({
       backgroundColor: "transparent",
       "-webkit-appearance": "none",
       cursor: "text",
-      fontWeight: theme.typography.body2.fontWeight,
+      fontWeight: 400,
       fontSize: theme.typography.body2.fontSize,
       lineHeight: theme.typography.body2.lineHeight,
-      fontFamily: theme.typography.body2.fontFamily,
-      color: theme.typography.body2.color,
+      fontFamily: "var(--lw-font-sans)",
+      color: theme.palette.text.primary,
     },
   },
   searchHelp: {
@@ -145,8 +143,8 @@ const styles = defineStyles("NewConversationDialog", (theme: ThemeType) => ({
   chip: {
     margin: 2,
     height: 28,
-    borderRadius: theme.borderRadius.default,
-    backgroundColor: theme.palette.background.primarySlightlyDim,
+    borderRadius: 0,
+    backgroundColor: "light-dark(#d1ecf1,#00494e)",
     fontWeight: 500,
     color: theme.palette.grey[900],
     fontSize: 13,

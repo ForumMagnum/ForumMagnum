@@ -35,7 +35,7 @@ const styles = defineStyles('PostBodyPrefix', (theme: ThemeType) => ({
     height: 16,
     marginLeft: 8,
     verticalAlign: "top",
-    color: theme.palette.icon.dim2,
+    color: theme.palette.greyAlpha(0.4),
   },
 }));
 

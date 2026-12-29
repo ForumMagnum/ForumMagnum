@@ -39,9 +39,9 @@ const styles = defineStyles('AdminPaymentsPage', (theme: ThemeType) => ({
   search: {
     fontSize: theme.typography.body1.fontSize,
     lineHeight: theme.typography.body1.lineHeight,
-    fontWeight: theme.typography.body1.fontWeight,
-    fontFamily: theme.typography.body1.fontFamily,
-    color: theme.typography.body1.color,
+    fontWeight: 400,
+    fontFamily: "var(--lw-font-sans)",
+    color: theme.palette.text.primary,
     border: theme.palette.border.faint,
     borderRadius: 3,
     paddingLeft: 16,

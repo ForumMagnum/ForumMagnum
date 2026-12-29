@@ -45,7 +45,7 @@ const styles = defineStyles("SectionFooter", (theme: ThemeType) => ({
     marginLeft: 4,
     color: theme.palette.lwTertiary.main,
     ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.text.bannerAdOverlay,
+      color: theme.palette.grey[1000],
     }),
     flexWrap: "wrap",
   }

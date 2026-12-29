@@ -23,7 +23,7 @@ const styles = defineStyles('EditTitle', (theme: ThemeType) => ({
   root: {
     color: theme.typography.display3.color,
     fontWeight: theme.typography.display3.fontWeight,
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     letterSpacing: theme.typography.display3.letterSpacing,
     marginLeft: theme.typography.display3.marginLeft,
     fontSize: LW_POST_TITLE_FONT_SIZE,

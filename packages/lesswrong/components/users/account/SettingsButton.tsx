@@ -12,7 +12,7 @@ const styles = defineStyles('SettingsButton', (theme: ThemeType) => ({
     padding: '8px 16px',
     fontSize: 13,
     fontWeight: 500,
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.grey[700],
     background: 'none',
     cursor: 'pointer',

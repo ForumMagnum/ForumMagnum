@@ -26,14 +26,13 @@ const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
     position: "relative",
     minHeight: 58,
     boxShadow: theme.palette.boxShadow.default,
-    borderRadius: theme.borderRadius["small"],
+    borderRadius: 3,
     backgroundColor: theme.palette.panelBackground.recentDiscussionThread,
     backdropFilter: theme.palette.filters.bannerAdBlur,
   },
   cardStyle: {
     border: theme.palette.border.commentBorder,
   },
-  postStyle: theme.typography.postStyle,
   postItem: {
     // position: "absolute",
     // right: "100%",
@@ -97,7 +96,7 @@ const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
     paddingTop: 18,
     paddingLeft: 16,
     paddingRight: 16,
-    borderRadius: theme.borderRadius["small"],
+    borderRadius: 3,
     marginBottom: 4,
     
     "$cardStyle &": {
@@ -147,7 +146,7 @@ const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
   closeIcon: {
     width: '1em',
     height: '1em',
-    color: theme.palette.icon.dim6,
+    color: theme.palette.greyAlpha(0.2),
   },
 }))
 

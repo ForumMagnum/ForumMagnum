@@ -56,7 +56,7 @@ const styles = defineStyles("FeedPostCardMeta", (theme: ThemeType) => ({
   },
   info: {
     display: "flex",
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     marginRight: 4,
     fontSize: "1.1rem",
     textWrap: "nowrap",

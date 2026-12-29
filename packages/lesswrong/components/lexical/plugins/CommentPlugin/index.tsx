@@ -6,6 +6,7 @@
  *
  */
 
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import type {
   LexicalCommand,
   LexicalEditor,
@@ -186,11 +187,11 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
     flex: 1,
   },
   commentInputBoxButtonPrimary: {
-    backgroundColor: theme.palette.lexicalEditor.commentInputBoxButtonBackground,
+    backgroundColor: safeForDarkMode("rgb(66, 135, 245)"),
     fontWeight: 'bold',
     color: theme.palette.grey[0],
     '&:hover': {
-      backgroundColor: theme.palette.lexicalEditor.commentInputBoxButtonHoverBackground,
+      backgroundColor: safeForDarkMode("rgb(53, 114, 211)"),
     },
     '&:disabled': {
       backgroundColor: theme.palette.grey[200],
@@ -215,7 +216,7 @@ const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
     padding: '9px 10px 10px 9px',
     minHeight: 80,
     '&:focus': {
-      outline: `1px solid ${theme.palette.lexicalEditor.commentInputBoxButtonBackground}`,
+      outline: safeForDarkMode("1px solid rgb(66, 135, 245)"),
     },
   },
   showCommentsButton: {

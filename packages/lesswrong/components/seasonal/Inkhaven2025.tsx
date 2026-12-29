@@ -99,7 +99,7 @@ const styles = defineStyles("Inkhaven2025Banner", (theme: ThemeType) => ({
       marginBottom: 32
     },
     '& button': {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       backgroundColor: theme.palette.primary.main,
       opacity: 0.8,
       border: 'none',

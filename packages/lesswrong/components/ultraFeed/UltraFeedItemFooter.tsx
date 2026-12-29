@@ -38,7 +38,6 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     alignItems: "center",
     minHeight: 28, // Ensures consistent height whether reactions are present or not
     opacity: `1 !important`,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: theme.typography.body2.fontSize,
     lineHeight: 1,
     // every child except last has margin right applied
@@ -50,7 +49,7 @@ const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
     },
     "& a:hover, & a:active": {
       textDecoration: "none",
-      color: `${theme.palette.linkHover.dim} !important`,
+      color: `${theme.palette.greyAlpha(0.3)} !important`,
     },
     [breakpoints.down('sm')]: {
       justifyContent: "space-between",

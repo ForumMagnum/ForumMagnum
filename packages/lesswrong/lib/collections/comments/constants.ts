@@ -3,4 +3,4 @@
  */
 export const noDeletionPmReason = 'Requested account deletion';
 
-export const getCommentsNewFormPadding = (theme: ThemeType) => 10;
+export const COMMENTS_NEW_FORM_PADDING = 10;

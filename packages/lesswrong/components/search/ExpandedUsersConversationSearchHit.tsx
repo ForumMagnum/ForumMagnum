@@ -36,7 +36,6 @@ const styles = defineStyles("ExpandedUsersConversationSearchHit", (theme: ThemeT
     rowGap: '3px',
     color: theme.palette.grey[600],
     fontSize: 12,
-    fontFamily: theme.typography.fontFamily,
   },
   metaInfo: {
     display: "flex",
@@ -49,19 +48,17 @@ const styles = defineStyles("ExpandedUsersConversationSearchHit", (theme: ThemeT
   },
   displayName: {
     fontSize: 18,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[800],
     fontWeight: 600,
   },
   role: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 12,
     color: theme.palette.grey[600],
     marginTop: 3
   },
   snippet: {
     overflowWrap: "break-word",
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     wordBreak: "break-word",
     fontSize: 14,
     lineHeight: '21px',

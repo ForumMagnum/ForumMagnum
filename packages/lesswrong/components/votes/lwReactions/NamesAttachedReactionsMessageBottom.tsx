@@ -63,7 +63,7 @@ const styles = defineStyles("NamesAttachedReactionsMessageBottom", (theme: Theme
   },
   reactionCount: {
     fontSize: 11,
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.text.dim60,
     marginLeft: 2,
     verticalAlign: "middle",

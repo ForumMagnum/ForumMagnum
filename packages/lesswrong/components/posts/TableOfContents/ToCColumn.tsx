@@ -113,7 +113,6 @@ export const styles = defineStyles("ToCColumn", (theme: ThemeType) => ({
     left: 0,
     fontSize: 14,
     fontWeight: 500,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     color: theme.palette.grey[600],
     margin: 18,
     display: "flex",

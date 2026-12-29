@@ -20,7 +20,6 @@ const styles = defineStyles("MultiSelect", (theme: ThemeType) => ({
   greyDropdownRoot: {
     width: "100%",
     minHeight: 45,
-    borderRadius: theme.borderRadius.default,
     background: theme.palette.panelBackground.loginInput,
     border: "none",
     display: "flex",

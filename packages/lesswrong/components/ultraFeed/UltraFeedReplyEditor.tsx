@@ -11,7 +11,7 @@ const styles = defineStyles("UltraFeedReplyEditor", (theme: ThemeType) => ({
     marginBottom: 12,
     paddingRight: 16,
     background: theme.palette.grey[100],
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     [breakpoints.down('sm')]: {
       paddingRight: 0,
     },
@@ -21,16 +21,14 @@ const styles = defineStyles("UltraFeedReplyEditor", (theme: ThemeType) => ({
     marginTop: 8,
     marginBottom: 8,
     background: theme.palette.grey[100],
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     color: theme.palette.text.dim,
     fontSize: 14,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontStyle: 'italic',
   },
   viewAllCommentsButton: {
     cursor: 'pointer',
     color: theme.palette.primary.main,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 14,
     marginBottom: 8,
     '&:hover': {

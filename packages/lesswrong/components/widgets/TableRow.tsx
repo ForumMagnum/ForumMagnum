@@ -15,15 +15,15 @@ export const styles = defineStyles("TableRow", theme => ({
     outline: 'none',
     '&$selected': {
       backgroundColor:
-        theme.palette.type === 'light'
-          ? theme.palette.greyAlpha(0.04)
-          : theme.palette.greyAlpha(0.08),
+        theme.dark
+          ? theme.palette.greyAlpha(0.08)
+          : theme.palette.greyAlpha(0.04),
     },
     '&$hover:hover': {
       backgroundColor:
-        theme.palette.type === 'light'
-          ? theme.palette.greyAlpha(0.07)
-          : theme.palette.greyAlpha(0.14),
+        theme.dark
+          ? theme.palette.greyAlpha(0.14)
+          : theme.palette.greyAlpha(0.07),
     },
   },
   /* Styles applied to the root element if `selected={true}`. */

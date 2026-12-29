@@ -51,15 +51,13 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       width: SECTION_WIDTH,
       marginBottom: 12,
       boxShadow: theme.palette.boxShadow.default,
-      borderRadius: theme.borderRadius.default,
       '&:hover': {
-        boxShadow: theme.palette.boxShadow.sequencesGridItemHover,
+        boxShadow: theme.palette.boxShadow.moreFocused,
       },
       [breakpoints.down('sm')]: {
         width: 'auto',
         marginBottom: 0,
         boxShadow: 'none',
-        borderRadius: 0,
         paddingTop: 12,
         paddingBottom: 16,
         paddingLeft: 16,
@@ -77,11 +75,9 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
     },
     spotlightItem: {
       position: "relative",
-      borderRadius: theme.borderRadius.default,
       overflow: "hidden",
       [breakpoints.down('sm')]: {
         overflow: "visible",
-        borderRadius: 0,
       },
     },
     contentContainer: {
@@ -142,7 +138,6 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       alignItems: 'baseline',
     },
     title: {
-      fontFamily: theme.palette.fonts.sansSerifStack,
       fontWeight: 600,
       opacity: 0.8,
       lineHeight: 1.15,
@@ -160,7 +155,6 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
     metaRow: {
       display: "flex",
       color: theme.palette.text.dim,
-      fontFamily: theme.palette.fonts.sansSerifStack,
       fontSize: theme.typography.body2.fontSize,
       alignItems: 'baseline',
       columnGap: '16px',
@@ -231,8 +225,6 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       position: "absolute",
       top: 0,
       right: 0,
-      borderTopRightRadius: theme.borderRadius.default,
-      borderBottomRightRadius: theme.borderRadius.default,
       [breakpoints.down('sm')]: {
         position: 'relative',
         width: "100%",
@@ -243,7 +235,6 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
         objectPosition: "center center",
         maxHeight: 200,
         minHeight: 150,
-        borderRadius: 0,
       },
     },
     imageVerticalFade: {

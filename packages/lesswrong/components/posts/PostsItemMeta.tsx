@@ -28,7 +28,7 @@ const styles = defineStyles('PostsItemMeta', (theme: ThemeType) => ({
   },
   info: {
     display: "inline",
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     marginRight: 8,
     fontSize: "1.1rem",
   },

@@ -77,7 +77,7 @@ export type InputBaseClassKey =
   | 'underline';
 
 export const styles = defineStyles("MuiInputBase", theme => {
-  const light = theme.palette.type === 'light';
+  const light = !theme.dark;
   const placeholder = {
     color: 'currentColor',
     opacity: light ? 0.42 : 0.5,
@@ -96,9 +96,9 @@ export const styles = defineStyles("MuiInputBase", theme => {
     /* Styles applied to the root element. */
     root: {
       // Mimics the default input display property used by browsers for an input.
-      fontFamily: theme.typography.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       color: theme.palette.text.primary,
-      fontSize: theme.typography.pxToRem(16),
+      fontSize: "1rem",
       lineHeight: '1.1875em', // Reset (19px), match the native input line-height
       cursor: 'text',
       display: 'inline-flex',

@@ -21,7 +21,6 @@ const styles = defineStyles('IframeWidgetLayoutMenu', (theme: ThemeType) => ({
   sectionLabel: {
     margin: '8px 16px 2px',
     color: theme.palette.grey[600],
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 12,
     lineHeight: '16px',
     '&:not(:first-child)': {
@@ -34,7 +33,6 @@ const styles = defineStyles('IframeWidgetLayoutMenu', (theme: ThemeType) => ({
     margin: '8px 16px',
     maxWidth: 220,
     color: theme.palette.grey[600],
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 12,
     lineHeight: '16px',
   },

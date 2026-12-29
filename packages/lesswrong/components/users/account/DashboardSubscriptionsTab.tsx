@@ -27,7 +27,6 @@ const styles = defineStyles('DashboardSubscriptionsTab', (theme: ThemeType) => (
   noSubscriptions: {
     marginTop: 24,
     fontSize: 14,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[500],
     '& a': {
       fontWeight: 500,

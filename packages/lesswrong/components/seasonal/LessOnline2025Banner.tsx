@@ -76,7 +76,7 @@ const styles = defineStyles("LessOnline2025Banner", (theme: ThemeType) => ({
       marginBottom: 8
     },
     '& button': {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       backgroundColor: theme.palette.primary.main,
       opacity: 0.8,
       border: 'none',

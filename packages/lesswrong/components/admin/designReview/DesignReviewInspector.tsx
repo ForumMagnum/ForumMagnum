@@ -42,7 +42,6 @@ const styles = defineStyles('DesignReviewInspector', (theme: ThemeType) => ({
   root: {
     display: 'flex',
     height: 'calc(100vh - 64px)',
-    fontFamily: theme.palette.fonts.sansSerifStack,
   },
   sidebar: {
     width: 320,
@@ -70,7 +69,7 @@ const styles = defineStyles('DesignReviewInspector', (theme: ThemeType) => ({
   tab: {
     padding: '4px 10px',
     fontSize: 11,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     border: 'none',
     background: 'none',
     cursor: 'pointer',
@@ -169,7 +168,7 @@ const styles = defineStyles('DesignReviewInspector', (theme: ThemeType) => ({
     fontWeight: 600,
     padding: '2px 8px',
     borderRadius: 10,
-    color: theme.palette.contrastText,
+    color: theme.palette.grey[0],
   },
   pillPending: {
     background: theme.palette.greyAlpha(0.4),
@@ -181,7 +180,7 @@ const styles = defineStyles('DesignReviewInspector', (theme: ThemeType) => ({
     background: theme.palette.error.main,
   },
   pillVerified: {
-    background: theme.palette.link.primaryDim,
+    background: "light-dark(#5caab7,#3a7883)",
   },
   reviewMessage: {
     fontSize: 12,
@@ -209,7 +208,7 @@ const styles = defineStyles('DesignReviewInspector', (theme: ThemeType) => ({
     padding: '8px 16px',
     fontSize: 12,
     fontWeight: 500,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     border: 'none',
     background: 'none',
     cursor: 'pointer',
@@ -303,8 +302,8 @@ const styles = defineStyles('DesignReviewInspector', (theme: ThemeType) => ({
     borderRadius: 4,
     border: 'none',
     cursor: 'pointer',
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    color: theme.palette.contrastText,
+    fontFamily: "var(--lw-font-sans)",
+    color: theme.palette.grey[0],
   },
   verifyButton: {
     background: theme.palette.primary.main,

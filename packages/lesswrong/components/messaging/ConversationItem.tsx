@@ -44,7 +44,7 @@ const styles = defineStyles('ConversationItem', (theme: ThemeType) => ({
     padding: 16
   },
   boxShadow: {
-    boxShadow: theme.palette.boxShadow.faint,
+    boxShadow: `0 1px 5px ${theme.palette.boxShadowColor(.1)}`,
   },
 }));
 

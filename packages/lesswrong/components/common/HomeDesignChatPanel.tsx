@@ -465,7 +465,7 @@ const styles = defineStyles('HomeDesignChatPanel', (theme: ThemeType) => ({
     padding: 4,
     display: 'flex',
     alignItems: 'center',
-    color: theme.palette.icon.dim3,
+    color: theme.palette.grey[400],
     '&:hover': {
       color: theme.palette.text.normal,
     },
@@ -508,7 +508,6 @@ const styles = defineStyles('HomeDesignChatPanel', (theme: ThemeType) => ({
     background: theme.palette.panelBackground.hoverHighlightGrey,
   },
   itemTitle: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     fontWeight: 500,
     color: theme.palette.text.normal,
@@ -517,9 +516,8 @@ const styles = defineStyles('HomeDesignChatPanel', (theme: ThemeType) => ({
     whiteSpace: 'nowrap',
   },
   historyItemDate: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 11,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
   },
   newConversationItem: {
     display: 'flex',
@@ -528,7 +526,6 @@ const styles = defineStyles('HomeDesignChatPanel', (theme: ThemeType) => ({
     padding: '10px 14px',
     cursor: 'pointer',
     borderBottom: theme.palette.border.normal,
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     fontWeight: 500,
     color: theme.palette.primary.main,
@@ -538,9 +535,8 @@ const styles = defineStyles('HomeDesignChatPanel', (theme: ThemeType) => ({
   },
   historyEmpty: {
     padding: '16px 14px',
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     textAlign: 'center',
   },
   marketplaceLoading: {
@@ -621,9 +617,8 @@ const styles = defineStyles('HomeDesignChatPanel', (theme: ThemeType) => ({
     },
   },
   karmaScore: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 12,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     flexShrink: 0,
     marginLeft: 8,
   },
@@ -633,10 +628,9 @@ const styles = defineStyles('HomeDesignChatPanel', (theme: ThemeType) => ({
     gap: 4,
     padding: '8px 16px',
     cursor: 'pointer',
-    fontFamily: theme.typography.fontFamily,
     fontSize: 12,
     fontWeight: 500,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     borderTop: theme.palette.border.faint,
     '&:hover': {
       color: theme.palette.text.normal,
@@ -647,9 +641,8 @@ const styles = defineStyles('HomeDesignChatPanel', (theme: ThemeType) => ({
   },
   marketplaceEmpty: {
     padding: '32px 16px',
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     textAlign: 'center',
   },
 }), { allowNonThemeColors: true });

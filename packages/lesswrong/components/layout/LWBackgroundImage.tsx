@@ -111,7 +111,7 @@ const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
       top: 650
     },
     '& h1': {
-      fontFamily: theme.typography.headerStyle.fontFamily,
+      fontFamily: "var(--lw-font-header)",
       fontSize: '2.8rem',
       lineHeight: '2.6rem',
       fontWeight: 600,

@@ -12,7 +12,6 @@ export const styles = defineStyles("DialogContent", (theme) => ({
     '&:first-child': {
       paddingTop: 24,
     },
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: theme.isLW ? 15.08 : "inherit",
     lineHeight: theme.isLW ? "1.5em" : "inherit",
   },

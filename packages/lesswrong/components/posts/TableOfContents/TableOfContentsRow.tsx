@@ -12,7 +12,7 @@ const styles = defineStyles("TableOfContentsRow", (theme: ThemeType) => ({
 
   highlighted: {
     '& $link, & $link:hover': {
-      color: theme.palette.link.tocLinkHighlighted,
+      color: theme.palette.grey[1000],
     },
     '& $highlightDot:after': {
       marginLeft: 3,
@@ -29,7 +29,7 @@ const styles = defineStyles("TableOfContentsRow", (theme: ThemeType) => ({
     display: "block",
     paddingTop: 6,
     paddingBottom: 6,
-    color: theme.palette.link.tocLink,
+    color: theme.palette.grey[600],
     lineHeight: "1em",
     '&:hover': {
       color: theme.palette.text.normal,
@@ -64,12 +64,12 @@ const styles = defineStyles("TableOfContentsRow", (theme: ThemeType) => ({
   },
   level3: {
     fontSize:"1.1rem",
-    color: theme.palette.text.dim700,
+    color: theme.palette.grey[700],
     paddingLeft: 24,
   },
   level4: {
     fontSize:"1.1rem",
-    color: theme.palette.text.dim700,
+    color: theme.palette.grey[700],
     paddingLeft: 36,
   },
   titleContainer: {

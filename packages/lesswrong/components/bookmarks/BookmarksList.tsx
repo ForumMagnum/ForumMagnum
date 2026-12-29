@@ -26,7 +26,6 @@ const BookmarksWithDocumentFragmentMultiQuery = gql(`
 const styles = defineStyles("BookmarksList", (theme: ThemeType) => ({
   empty: {
     color: theme.palette.grey[600],
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontWeight: 500,
     fontSize: 14,
     lineHeight: "1.6em",

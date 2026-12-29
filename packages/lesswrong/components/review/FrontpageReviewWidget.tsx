@@ -16,7 +16,7 @@ import ReviewProgressVoting from "./ReviewProgressVoting";
 import ReviewProgressNominations from "./ReviewProgressNominations";
 import ReviewOverviewTooltip from "./ReviewOverviewTooltip";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -28,7 +28,7 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
   reviewtitle: {
     fontSize: "1.5rem",
     fontVariant: "small-caps",
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     fontVariantNumeric: "normal",
     color: theme.palette.grey[600],
     marginBottom: 0,
@@ -82,14 +82,14 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     }
   },
   activeProgress: {
-    backgroundColor: theme.palette.review.activeProgress,
+    backgroundColor: safeForDarkMode(theme.isAF ? "rgba(63,81,181, .5)" : "rgba(127, 175, 131, 0.5)"),
   },
   coloredProgress: {
     position: 'absolute',
     top: 0,
     left: 0,
     height: '100%',
-    backgroundColor: theme.palette.review.progressBar,
+    backgroundColor: safeForDarkMode(theme.isAF ? "rgba(63,81,181, 1)" : "rgba(127, 175, 131, 0.7)"),
   },
   nominationDate: {},
   actionButtonRow: {
@@ -126,8 +126,8 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
   },
   adminButton: {
-    border: `solid 1px ${theme.palette.review.adminButton}`,
-    color: theme.palette.review.adminButton,
+    border: safeForDarkMode("solid 1px rgba(200,150,100)"),
+    color: safeForDarkMode("rgba(200,150,100)"),
   },
   buttonWrapper: {
     flexGrow: 0,

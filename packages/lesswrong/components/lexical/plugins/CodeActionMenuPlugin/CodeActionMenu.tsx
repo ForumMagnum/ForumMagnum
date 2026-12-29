@@ -1,3 +1,4 @@
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import React, { type JSX } from 'react';
 
 import { getLanguageFriendlyName, normalizeCodeLang } from '@lexical/code';
@@ -43,7 +44,7 @@ const styles = defineStyles('LexicalCodeActionMenu', (theme: ThemeType) => ({
       opacity: 0.9,
     },
     '&:active': {
-      backgroundColor: theme.palette.lexicalEditor.codeActionMenuBackground,
+      backgroundColor: safeForDarkMode("rgb(223, 232, 250)"),
       border: `1px solid ${theme.palette.greyAlpha(0.45)}`,
     },
   },

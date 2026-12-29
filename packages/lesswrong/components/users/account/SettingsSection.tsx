@@ -11,7 +11,6 @@ const styles = defineStyles('SettingsSection', (theme: ThemeType) => ({
   heading: {
     fontSize: 12,
     fontWeight: 600,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[500],
     textTransform: 'uppercase' as const,
     letterSpacing: '0.08em',
@@ -20,7 +19,6 @@ const styles = defineStyles('SettingsSection', (theme: ThemeType) => ({
   },
   description: {
     fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[500],
     marginBottom: 10,
     lineHeight: '1.5',

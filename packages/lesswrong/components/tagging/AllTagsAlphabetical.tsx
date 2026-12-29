@@ -37,7 +37,6 @@ const styles = defineStyles("AllTagsAlphabetical", (theme: ThemeType) => ({
     background: theme.palette.panelBackground.default,
     padding: 20,
     marginBottom: 24,
-    borderRadius: theme.borderRadius.default,
   }
 }))
 

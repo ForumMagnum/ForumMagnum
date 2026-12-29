@@ -76,13 +76,13 @@ const styles = defineStyles("AddPostsToTag", (theme: ThemeType) => ({
     },
     "& input": {
       background: theme.palette.grey[55],
-      borderRadius: theme.borderRadius.small,
+      borderRadius: 3,
       padding: 6,
     },
   },
   closeIcon: {
     fontSize: '16px',
-    color: theme.palette.icon.maxIntensity,
+    color: theme.palette.text.maxIntensity,
     cursor: 'pointer'
   },
   addButton: {

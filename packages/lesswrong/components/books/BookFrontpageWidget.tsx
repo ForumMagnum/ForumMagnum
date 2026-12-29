@@ -27,7 +27,7 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
     width: 1120,
     marginLeft: 'auto',
     marginRight: 'auto',
-    zIndex: theme.zIndexes.frontpageBooks,
+    zIndex: 0,
     position: "relative",
     '--book-animation-left-offset': '87.5px',
     '@media(max-width: 1375px)': {
@@ -99,7 +99,7 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
     right: '182px',
     top: '-20px',
     fontSize: '1rem',
-    color: theme.palette.icon.dim2,
+    color: theme.palette.greyAlpha(0.4),
     cursor: 'pointer',
     [breakpoints.down('md')]: {
       right: 0
@@ -110,7 +110,7 @@ const styles = defineStyles('BookFrontpageWidget', (theme: ThemeType) => ({
   },
   mobileCloseButton: {
     fontSize: '1.1rem',
-    color: theme.palette.icon.slightlyDim4,
+    color: theme.palette.greyAlpha(0.6),
     marginLeft: 'auto',
     display: 'none',
     whiteSpace: "nowrap",

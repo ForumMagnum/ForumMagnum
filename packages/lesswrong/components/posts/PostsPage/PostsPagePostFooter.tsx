@@ -57,7 +57,7 @@ const styles = defineStyles("PostsPagePostFooter", (theme: ThemeType) => ({
     flex: 'none',
     display: 'flex',
     columnGap: 20,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
   },
   bottomNavigation: {
     width: 640,

@@ -5,7 +5,7 @@ import { siteNameWithArticleSetting } from "../../lib/instanceSettings";
 import { isFriendlyUI } from "../../themes/forumTheme";
 import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("UserCommentMarkers", (theme: ThemeType) => ({
@@ -20,7 +20,7 @@ const styles = defineStyles("UserCommentMarkers", (theme: ThemeType) => ({
   sproutIcon: {
     position: "relative",
     bottom: -2,
-    color: theme.palette.icon.sprout,
+    color: safeForDarkMode("#69886e"),
     fontSize: 16,
   },
 }));

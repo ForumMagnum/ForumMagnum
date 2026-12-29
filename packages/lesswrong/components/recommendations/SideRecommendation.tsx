@@ -13,12 +13,11 @@ const styles = defineStyles("SideRecommendation", (theme: ThemeType) => ({
   root: {
     display: "flex",
     alignItems: "center",
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     fontWeight: 500,
     lineHeight: "160%",
     background: "transparent",
-    borderRadius: theme.borderRadius.default,
     padding: "8px 8px 8px 0",
     marginBottom: 4,
     cursor: "pointer",

@@ -16,8 +16,8 @@ const styles = defineStyles("UltraFeedThreadCommentsList", (theme: ThemeType) =>
   },
   readItem: {
     [breakpoints.down('sm')]: {
-      borderLeft: theme.palette.border.readUltraFeedBorder,
-      borderRight: theme.palette.border.readUltraFeedBorder,
+      borderLeft: `2px solid ${theme.palette.grey[200]}`,
+      borderRight: `2px solid ${theme.palette.grey[200]}`,
     },
   },
   readWithReadNext: {
@@ -26,7 +26,7 @@ const styles = defineStyles("UltraFeedThreadCommentsList", (theme: ThemeType) =>
   firstItemRead: {
     [breakpoints.down('sm')]: {
       '&:first-child': {
-        borderTop: theme.palette.border.readUltraFeedBorder
+        borderTop: `2px solid ${theme.palette.grey[200]}`
       },
     },
   },

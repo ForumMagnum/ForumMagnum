@@ -22,7 +22,7 @@ const styles = defineStyles('CommandPalette', (theme: ThemeType) => ({
   },
   container: {
     backgroundColor: theme.palette.background.paper,
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     boxShadow: theme.shadows[3],
     width: '500px',
     maxHeight: '700px',
@@ -83,7 +83,6 @@ const styles = defineStyles('CommandPalette', (theme: ThemeType) => ({
     height: 22,
     fontSize: '12px',
     color: theme.palette.grey[600],
-    fontFamily: theme.typography.fontFamily,
     backgroundColor: theme.palette.grey[100],
     borderRadius: '4px',
     border: `1px solid ${theme.palette.grey[300]}`,

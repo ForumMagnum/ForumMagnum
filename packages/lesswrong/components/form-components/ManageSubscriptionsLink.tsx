@@ -10,7 +10,6 @@ const styles = defineStyles('ManageSubscriptionsLink', (theme: ThemeType) => ({
     display: 'inline-block',
     fontSize: 13,
     fontWeight: 500,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.primary.main,
     textDecoration: 'none',
     padding: '6px 14px',

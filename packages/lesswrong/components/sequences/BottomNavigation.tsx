@@ -50,7 +50,7 @@ const styles = defineStyles('BottomNavigation', (theme: ThemeType) => ({
     width: "0px",
     borderLeftStyle: "solid",
     borderLeftWidth: "1px",
-    color: theme.palette.icon.dim5,
+    color: theme.palette.greyAlpha(0.3),
     left: 0,
     right: 0,
     top: 0,

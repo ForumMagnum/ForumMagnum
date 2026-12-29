@@ -13,9 +13,9 @@ export const styles = defineStyles("TableCell", theme => ({
     // Removes the alpha (sets it to 1), and lightens or darkens the theme color.
     borderBottom: `1px solid
     ${
-      theme.palette.type === 'light'
-        ? lighten(fade(theme.palette.greyAlpha(0.12), 1), 0.88)
-        : darken(fade(theme.palette.greyAlpha(0.12), 1), 0.8)
+      theme.dark
+        ? darken(fade(theme.palette.greyAlpha(0.12), 1), 0.8)
+        : lighten(fade(theme.palette.greyAlpha(0.12), 1), 0.88)
     }`,
     textAlign: 'left',
     padding: '4px 56px 4px 24px',

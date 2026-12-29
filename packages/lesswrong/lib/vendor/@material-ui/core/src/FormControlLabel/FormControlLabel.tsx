@@ -50,7 +50,7 @@ export const styles = defineStyles("MuiFormControlLabel", theme => ({
     '&$disabled': {
       color: theme.palette.text.disabled,
     },
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14.3,
     fontWeight: 400,
     lineHeight: "19.5px",

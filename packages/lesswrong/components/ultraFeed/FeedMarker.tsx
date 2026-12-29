@@ -13,7 +13,6 @@ const styles = defineStyles('FeedMarker', (theme: ThemeType) => ({
     paddingBottom: 12,
   },
   label: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 14,
     fontWeight: 500,
     color: theme.palette.grey[600],

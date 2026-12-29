@@ -89,7 +89,7 @@ const imageDialogStyles = defineStyles('InsertImageDialog', (theme: ThemeType) =
     width: 480,
     maxWidth: 'calc(100vw - 32px)',
     borderRadius: 12,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
   },
   title: {
     margin: 0,

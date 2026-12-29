@@ -61,9 +61,9 @@ export const searchPickerFieldStyles = defineStyles("SearchPickerField", (theme:
     [`& .${getClassName<typeof muiInputStyles>("MuiInput", "root")}`]: {width: "100%", minHeight: 40, padding: 0, border: "none", background: "transparent", fontSize: 14},
     // Beats SearchAutoComplete's own input style, which comes later.
     "& input, & .react-autosuggest__input": {
-      fontWeight: theme.typography.body2.fontWeight,
+      fontWeight: 400,
       lineHeight: theme.typography.body2.lineHeight,
-      fontFamily: theme.typography.body2.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       width: "100%",
       minWidth: 0,
       height: 40,

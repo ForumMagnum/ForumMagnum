@@ -8,13 +8,13 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 export const styles = defineStyles("Chip", theme => {
   const height = 32;
   const backgroundColor =
-    theme.palette.type === 'light' ? theme.palette.grey[300] : theme.palette.grey[700];
+    theme.dark ? theme.palette.grey[700] : theme.palette.grey[300];
   const deleteIconColor = fade(theme.palette.text.primary, 0.26);
 
   return {
     /* Styles applied to the root element. */
     root: {
-      fontFamily: theme.typography.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: '0.8125rem',
       display: 'inline-flex',
       alignItems: 'center',
@@ -90,7 +90,7 @@ export const styles = defineStyles("Chip", theme => {
     },
     /* Styles applied to the `icon` element. */
     icon: {
-      color: theme.palette.type === 'light' ? theme.palette.grey[700] : theme.palette.grey[300],
+      color: theme.dark ? theme.palette.grey[300] : theme.palette.grey[700],
       marginLeft: 4,
       marginRight: -8,
     },

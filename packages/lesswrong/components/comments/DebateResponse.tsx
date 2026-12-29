@@ -40,7 +40,7 @@ const styles = defineStyles('DebateResponse', (theme: ThemeType) => ({
     marginRight: 6,
   },
   replyLink: {
-    color: theme.palette.link.dim,
+    color: theme.palette.text.dim,
     "@media print": {
       display: "none",
     },

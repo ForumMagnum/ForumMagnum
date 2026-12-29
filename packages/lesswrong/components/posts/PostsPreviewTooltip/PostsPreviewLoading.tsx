@@ -10,7 +10,6 @@ const styles = defineStyles('PostsPreviewLoading', (theme: ThemeType) => ({
     paddingTop: 8,
     paddingBottom: 8,
     background: theme.palette.grey[0],
-    borderRadius: theme.borderRadius.default,
     border: `1px solid ${theme.palette.grey[120]}`,
     boxShadow: theme.palette.boxShadow.eaCard,
   },

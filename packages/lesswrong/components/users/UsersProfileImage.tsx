@@ -33,7 +33,7 @@ const styles = defineStyles("UsersProfileImage", (theme: ThemeType) => ({
     color: theme.palette.text.alwaysWhite, // For both light and dark mode
     fill: theme.palette.text.alwaysWhite,
     lineHeight: 1,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
   },
 }), {
   stylePriority: -1,

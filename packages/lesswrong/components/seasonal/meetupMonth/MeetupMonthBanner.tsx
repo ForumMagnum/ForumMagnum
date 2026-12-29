@@ -107,7 +107,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
   title: {
     fontSize: 45,
     fontWeight: 500,
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     fontVariant: 'small-caps',
     color: theme.palette.text.primary,
     zIndex: 2,
@@ -121,7 +121,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     [breakpoints.down(smallBreakpoint)]: {
       fontSize: 34,
     },
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     fontVariant: 'small-caps',
     color: theme.palette.text.primary,
     zIndex: 2,
@@ -166,7 +166,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     flexDirection: 'column',
     justifyContent: 'center',
     textShadow: `0 0 5px light-dark(${theme.palette.background.default}, transparent), 0 0 10px light-dark(${theme.palette.background.default}, transparent), 0 0 15px light-dark(${theme.palette.background.default}, transparent)`,
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     color: theme.palette.text.primary,
     transition: 'opacity 0.3s ease-out',
     '& li': {
@@ -205,7 +205,7 @@ const styles = defineStyles("MeetupMonthBanner", (theme: ThemeType) => ({
     '&:hover': {
       opacity: 0.5
     },
-    fontFamily: theme.typography.body2.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     // color: theme.palette.text.alwaysWhite,
     transition: 'opacity 0.1s ease-out',
     marginBottom: 10,

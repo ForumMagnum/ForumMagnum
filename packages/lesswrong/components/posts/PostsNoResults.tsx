@@ -7,7 +7,7 @@ import { useStyles } from '@/components/hooks/useStyles';
 const styles = defineStyles('PostsNoResults', (theme: ThemeType) => ({
   root: {
     marginLeft: 8,
-    color: theme.palette.text.dim4,
+    color: theme.palette.grey[500],
   }
 }));
 

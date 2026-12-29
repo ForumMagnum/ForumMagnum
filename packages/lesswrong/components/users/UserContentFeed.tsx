@@ -89,7 +89,6 @@ export const userContentFeedStyles = defineStyles("UserContentFeed", (theme: The
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    fontFamily: theme.typography.fontFamily,
     fontSize: 14,
     lineHeight: '20px',
     fontWeight: 600,

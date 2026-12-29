@@ -19,8 +19,8 @@ const styles = defineStyles('PostsAnnualReviewMarketTag', (theme: ThemeType) => 
     boxSizing: 'border-box',
     paddingLeft: 6,
     paddingRight: 6,
-    fontWeight: theme.typography.body1.fontWeight,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+    fontWeight: 400,
+    fontVariantNumeric: "var(--lw-content-numerals)",
     cursor: "pointer",
   },
   expectedWinner: {
@@ -30,7 +30,7 @@ const styles = defineStyles('PostsAnnualReviewMarketTag', (theme: ThemeType) => 
     borderRadius: '4px',
   },
   expectedLoser: {
-    color: theme.palette.tag.text,
+    color: theme.palette.text.slightlyIntense2,
   },
   preview: {
     maxWidth: 400,

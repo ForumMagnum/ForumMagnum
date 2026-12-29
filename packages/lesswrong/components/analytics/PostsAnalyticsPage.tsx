@@ -48,7 +48,7 @@ function readableReadingTime (seconds?: number) {
 
 const styles = defineStyles("PostsAnalyticsPage", (theme: ThemeType) => ({
   root: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     [breakpoints.down("sm")]: {
       paddingTop: 24,
     },
@@ -65,7 +65,6 @@ const styles = defineStyles("PostsAnalyticsPage", (theme: ThemeType) => ({
     marginLeft: GRAPH_LEFT_MARGIN,
     fontSize: 32,
     fontWeight: "700",
-    fontFamily: theme.palette.fonts.sansSerifStack,
     color: theme.palette.grey[1000],
     [breakpoints.down("sm")]: {
       marginTop: 8,

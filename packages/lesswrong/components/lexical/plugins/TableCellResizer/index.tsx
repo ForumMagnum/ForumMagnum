@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  *
  */
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import type {TableCellNode, TableDOMCell, TableMapType} from '@lexical/table';
 import type {LexicalEditor, NodeKey} from 'lexical';
 import React, { type JSX } from 'react';
@@ -41,13 +42,13 @@ import {
 } from 'react';
 import {createPortal} from 'react-dom';
 
-const styles = defineStyles('LexicalTableCellResizer', (theme: ThemeType) => ({
+const styles = defineStyles('LexicalTableCellResizer', () => ({
   resizer: {
     position: 'absolute',
     zIndex: 10,
     touchAction: 'none',
     '@media (pointer: coarse)': {
-      backgroundColor: theme.palette.lexicalEditor.tableCellResizerHover,
+      backgroundColor: safeForDarkMode("#adf"),
       mixBlendMode: 'color',
     },
   },

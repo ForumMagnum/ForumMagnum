@@ -36,7 +36,6 @@ const styles = defineStyles('PostsListDebugRow', (theme: ThemeType) => ({
     alignItems: 'center',
   },
   score: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 13,
     fontWeight: 600,
     color: theme.palette.primary.main,
@@ -54,7 +53,6 @@ const styles = defineStyles('PostsListDebugRow', (theme: ThemeType) => ({
     boxShadow: theme.palette.boxShadow.lwCard,
   },
   tooltipContent: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     padding: '12px 16px',
     minWidth: 260,
     maxWidth: 400,

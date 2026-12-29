@@ -35,7 +35,7 @@ const styles = defineStyles('SpotlightsPage', (theme: ThemeType) => ({
   form: {
     padding: 16,
     background: theme.palette.background.pageActiveAreaBackground,
-    boxShadow: theme.palette.boxShadow.featuredResourcesCard,
+    boxShadow: `0 4px 4px ${theme.palette.boxShadowColor(.07)}`,
     marginBottom: 16
   },
   sortByToggle: {

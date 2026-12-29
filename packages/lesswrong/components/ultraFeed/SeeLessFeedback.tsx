@@ -22,7 +22,6 @@ const styles = defineStyles("SeeLessFeedback", (theme: ThemeType) => ({
     justifyContent: 'center',
   },
   message: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 14,
     textAlign: 'center',
     color: theme.palette.text.normal,
@@ -68,7 +67,6 @@ const styles = defineStyles("SeeLessFeedback", (theme: ThemeType) => ({
     color: theme.palette.text.alwaysWhite
   },
   checkboxLabel: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 12,
     color: theme.palette.text.normal,
   },
@@ -80,7 +78,7 @@ const styles = defineStyles("SeeLessFeedback", (theme: ThemeType) => ({
     padding: '4px 6px',
     backgroundColor: 'transparent',
     cursor: 'pointer',
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     color: theme.palette.text.normal,
     opacity: 0.7,
@@ -99,7 +97,7 @@ const styles = defineStyles("SeeLessFeedback", (theme: ThemeType) => ({
     border: `1px solid ${theme.palette.text.dim}`,
     backgroundColor: theme.palette.panelBackground.default,
     color: theme.palette.text.normal,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 12,
     resize: 'vertical',
     '&:focus': {
@@ -107,12 +105,11 @@ const styles = defineStyles("SeeLessFeedback", (theme: ThemeType) => ({
       borderColor: theme.palette.primary.main,
     },
     '&::placeholder': {
-      color: theme.palette.text.dim3,
+      color: theme.palette.grey[600],
     },
   },
   betaDisclaimer: {
     width: 250,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 12,
     fontStyle: 'italic',
     color: theme.palette.text.dim,

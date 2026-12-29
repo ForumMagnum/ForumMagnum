@@ -53,7 +53,7 @@ import { breakpoints } from '@/lib/breakpoints';
 const styles = defineStyles('UltraFeedSettings', (theme: ThemeType) => ({
   root: {
     width: '100%',
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     marginBottom: 16,
   },
   viewModeToggle: {
@@ -76,7 +76,6 @@ const styles = defineStyles('UltraFeedSettings', (theme: ThemeType) => ({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    fontFamily: theme.typography.fontFamily,
     fontSize: 14,
     lineHeight: '23px',
     fontWeight: 500,
@@ -115,7 +114,6 @@ const styles = defineStyles('UltraFeedSettings', (theme: ThemeType) => ({
     fontStyle: 'italic',
     padding: '4px 8px',
     borderRadius: 4,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     '&:hover': {
       color: theme.palette.ultraFeed.dim,
       backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,

@@ -39,7 +39,6 @@ const styles = defineStyles("CrossSiteLinkPreviewDebug", (theme: ThemeType) => (
       maxHeight: 220,
       overflowY: "auto",
       background: theme.palette.greyAlpha(0.05),
-      borderRadius: theme.borderRadius.default,
       padding: 8,
       fontSize: "0.82rem",
     },

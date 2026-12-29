@@ -26,13 +26,11 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
   label: {
     fontSize: 14,
     fontWeight: 500,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[800],
     lineHeight: 1.4,
   },
   description: {
     fontSize: 12.5,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[500],
     lineHeight: 1.45,
     marginTop: 2,
@@ -53,7 +51,7 @@ const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
     background: `${theme.palette.panelBackground.default} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E") no-repeat right 10px center`,
     cursor: 'pointer',
     transition: 'border-color 0.15s ease',
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     maxWidth: '100%',
     '&:hover': {
       borderColor: theme.palette.greyAlpha(0.3),

@@ -27,7 +27,7 @@ const styles = defineStyles('PasteMarkdownDialog', (theme: ThemeType) => ({
     minHeight: 160,
     boxSizing: 'border-box',
     padding: 8,
-    fontFamily: theme.typography.code.fontFamily,
+    fontFamily: "var(--lw-font-mono)",
     fontSize: 13,
     color: theme.palette.text.normal,
     background: theme.palette.panelBackground.default,

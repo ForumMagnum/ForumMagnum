@@ -14,7 +14,6 @@ export const dashboardTabStyles = defineStyles('DashboardTabShared', (theme: The
   sectionLabel: {
     fontSize: 13,
     fontWeight: 600,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[600],
     textTransform: 'uppercase',
     letterSpacing: '0.05em',

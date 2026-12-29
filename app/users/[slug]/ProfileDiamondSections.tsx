@@ -23,12 +23,11 @@ const profileDiamondSectionsUnsharedStyles = defineStyles("ProfileDiamondSection
     height: 20,
     marginBottom: 8,
     paddingBottom: 6,
-    borderBottom: theme.palette.type === "dark"
+    borderBottom: theme.dark
       ? theme.palette.greyBorder("1px", 0.28)
       : "1px solid rgba(140,110,70,.14)",
   },
   diamondsSectionTitle: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     fontWeight: 600,
     color: theme.palette.text.dim,

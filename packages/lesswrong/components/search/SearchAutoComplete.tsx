@@ -11,11 +11,11 @@ import { useCaptureSearchStateChange, useCaptureSearchResultSelected } from './u
 const styles = defineStyles("SearchAutoComplete", (theme: ThemeType) => ({
   autoComplete: {
     '& input': {
-      fontWeight: theme.typography.body2.fontWeight,
+      fontWeight: 400,
       fontSize: theme.typography.body2.fontSize,
       lineHeight: theme.typography.body2.lineHeight,
-      fontFamily: theme.typography.body2.fontFamily,
-      color: theme.typography.body2.color,
+      fontFamily: "var(--lw-font-sans)",
+      color: theme.palette.text.primary,
       backgroundColor: "transparent"
     },
     "& li": {

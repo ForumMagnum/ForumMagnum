@@ -92,7 +92,7 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
     width: "calc(100vw - 32px)",
     maxWidth: 760,
     paddingBottom: 80,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     // Form controls don't inherit fonts by default
     "& button, & input, & select, & textarea": {
       fontFamily: "inherit",
@@ -109,7 +109,7 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
   },
   intro: {
     margin: "0 0 30px",
-    color: theme.palette.text.dim2,
+    color: theme.palette.grey[800],
     fontSize: 15,
     lineHeight: 1.55,
   },
@@ -174,7 +174,7 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
     },
   },
   characterCount: {
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     fontSize: 11,
     lineHeight: 1.45,
     whiteSpace: "nowrap",
@@ -189,7 +189,7 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     gap: 7,
-    color: theme.palette.text.dim2,
+    color: theme.palette.grey[800],
     cursor: "pointer",
     fontSize: 12,
     lineHeight: 1.4,
@@ -228,7 +228,7 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
     fontWeight: 600,
   },
   waiting: {
-    color: theme.palette.text.dim2,
+    color: theme.palette.grey[800],
   },
   error: {
     color: theme.palette.error.main,
@@ -245,7 +245,7 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
   },
   adminTools: {
     marginTop: 44,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     fontSize: 12,
     "& summary": {
       cursor: "pointer",
@@ -290,7 +290,7 @@ const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
   emptyState: {
     padding: "50px 24px",
     borderTop: theme.palette.border.normal,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     textAlign: "center",
   },
 }));

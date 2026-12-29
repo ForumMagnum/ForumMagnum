@@ -137,8 +137,6 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
   header: {
     paddingBottom: 5,
     background: theme.palette.panelBackground.default,
-    borderTopLeftRadius: theme.borderRadius.default,
-    borderTopRightRadius: theme.borderRadius.default,
   },
   titleRow: {
     [breakpoints.up('md')]: {
@@ -181,8 +179,6 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     paddingTop: 5,
     marginBottom: 24,
     background: theme.palette.panelBackground.default,
-    borderBottomLeftRadius: theme.borderRadius.default,
-    borderBottomRightRadius: theme.borderRadius.default,
   },
   subHeading: {
     marginTop: -2,
@@ -241,7 +237,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
       backgroundColor: theme.palette.grey[140],
       padding: 20,
       marginTop: 20,
-      borderRadius: theme.borderRadius.small * 1.5,
+      borderRadius: 3 * 1.5,
     },
   },
   contributorRow: {

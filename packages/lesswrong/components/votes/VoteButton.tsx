@@ -21,9 +21,7 @@ export const voteButtonSharedStyles = defineStyles("VoteButton", theme => ({
     flex: '0 0 auto',
     borderRadius: '50%',
     overflow: 'visible', // Explicitly set the default value to solve a bug on IE11.
-    transition: theme.transitions.create('background-color', {
-      duration: theme.transitions.duration.shortest,
-    }),
+    transition: 'background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
     
     // Refactored from ButtonBase-root
     display: 'inline-flex',

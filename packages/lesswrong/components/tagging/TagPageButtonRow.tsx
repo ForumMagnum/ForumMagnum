@@ -102,7 +102,7 @@ const styles = defineStyles("TagPageButtonRow", (theme: ThemeType) => ({
   newLensIcon: {},
   togglePodcastContainer: {
     alignSelf: 'center',
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     height: PODCAST_ICON_SIZE,
   },
   audioIcon: {
@@ -113,8 +113,8 @@ const styles = defineStyles("TagPageButtonRow", (theme: ThemeType) => ({
     marginRight: -3
   },
   audioIconOn: {
-    background: theme.palette.icon.dim05,
-    borderRadius: theme.borderRadius.small,
+    background: theme.palette.greyAlpha(0.08),
+    borderRadius: 3,
   },
 }));
 

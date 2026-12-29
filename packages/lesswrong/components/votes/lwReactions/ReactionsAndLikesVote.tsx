@@ -39,7 +39,7 @@ const styles = defineStyles("ReactionsAndLikesVote", (theme) => ({
     fontSize: "0.9rem",
     verticalAlign: "middle",
     paddingBottom: 2,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontWeight: 500,
     marginLeft: 1,
   },

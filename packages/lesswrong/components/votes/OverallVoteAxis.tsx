@@ -40,7 +40,7 @@ const styles = defineStyles('OverallVoteAxis', theme => ({
     verticalAlign: 'baseline',
   },
   secondarySymbol: {
-    fontFamily: theme.typography.body1.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
   },
   secondaryScore: {
     marginLeft: 2,

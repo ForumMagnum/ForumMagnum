@@ -87,9 +87,8 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
   },
   spotlightItem: {
     position: "relative",
-    borderRadius: theme.borderRadius.default,
     '&:hover': {
-      boxShadow: theme.palette.boxShadow.sequencesGridItemHover,
+      boxShadow: theme.palette.boxShadow.moreFocused,
     },
     '&:hover $adminButtonIcon': {
       opacity: .2
@@ -97,8 +96,8 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     '&:hover $closeButton': {
       // This button is on top of an image that doesn't invert in dark mode, so
       // we can't use palette-colors that invert
-      color: theme.palette.type==="dark" ? "rgba(0,0,0,.7)" : theme.palette.grey[400],
-      background: theme.palette.type==="dark" ? "white" : theme.palette.panelBackground.default,
+      color: theme.dark ? "rgba(0,0,0,.7)" : theme.palette.grey[400],
+      background: theme.dark ? "white" : theme.palette.panelBackground.default,
     }
   },
   contentContainer: {
@@ -187,8 +186,6 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     position: "absolute",
     top: 0,
     right: 0,
-    borderTopRightRadius: theme.borderRadius.default,
-    borderBottomRightRadius: theme.borderRadius.default,
   },
   imageFade: buildFadeMask([
     "transparent 0",
@@ -346,7 +343,7 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     },
     [`& .${getClassName<SingleLineCommentStyles>("SingleLineComment", "commentInfo")}`]: {
       paddingLeft: 13,
-      backgroundColor: theme.palette.background.translucentBackgroundHeavy,
+      backgroundColor: theme.palette.panelBackground.translucent3,
       borderRadius: 0
     },
     [`& .${getClassName<CommentsItemStyles>("CommentsItem", "root")}`]: {

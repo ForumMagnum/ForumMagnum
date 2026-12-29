@@ -14,14 +14,12 @@ const styles = defineStyles('ExplicitSaveTextSetting', (theme: ThemeType) => ({
   label: {
     fontSize: 14,
     fontWeight: 500,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[800],
     lineHeight: 1.4,
     marginBottom: 2,
   },
   description: {
     fontSize: 12.5,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[500],
     lineHeight: 1.45,
     marginBottom: 8,
@@ -44,7 +42,7 @@ const styles = defineStyles('ExplicitSaveTextSetting', (theme: ThemeType) => ({
     color: theme.palette.grey[900],
     background: theme.palette.panelBackground.default,
     transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     '&:hover': {
       borderColor: theme.palette.greyAlpha(0.25),
     },
@@ -59,13 +57,11 @@ const styles = defineStyles('ExplicitSaveTextSetting', (theme: ThemeType) => ({
   },
   error: {
     fontSize: 12.5,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.error.main,
     marginTop: 6,
   },
   note: {
     fontSize: 12.5,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[600],
     marginTop: 6,
   },

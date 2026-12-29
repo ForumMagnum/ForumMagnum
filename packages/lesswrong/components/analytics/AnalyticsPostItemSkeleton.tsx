@@ -10,7 +10,6 @@ const styles = defineStyles("AnalyticsPostItemSkeleton", (theme: ThemeType) => (
     justifyContent: "center",
     padding: "12px 4px 12px 12px",
     border: `1px solid ${theme.palette.grey[200]}`,
-    borderRadius: theme.borderRadius.default,
     height: 65,
   },
   placeholder: {

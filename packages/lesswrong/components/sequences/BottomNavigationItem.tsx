@@ -18,9 +18,9 @@ const styles = defineStyles('BottomNavigationItem', (theme: ThemeType) => ({
     },
     
     "&:hover, &:visited, &:focus": {
-      color: theme.palette.link.dim,
+      color: theme.palette.text.dim,
     },
-    fontFamily: theme.typography.uiSecondary.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
   },
   
   direction: {

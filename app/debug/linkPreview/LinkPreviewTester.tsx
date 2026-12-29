@@ -62,7 +62,7 @@ const styles = defineStyles("LinkPreviewTester", (theme: ThemeType) => ({
     marginLeft: 30,
     width: 500,
     padding: "8px 10px",
-    borderRadius: theme.borderRadius.default,
+    borderRadius: 0,
     border: theme.palette.greyBorder("1px", 0.3),
   },
   addButton: {

@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useHover } from "../common/withHover";
-import { useTheme, useThemeColor } from '../themes/useTheme';
+import { useThemeColor } from '../themes/useTheme';
 import type { ClickAwayEvent } from '../../lib/vendor/react-click-away-listener';
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import classNames from 'classnames';
@@ -24,7 +24,7 @@ import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("SideCommentIcon", (theme: ThemeType) => ({
   sideCommentIconWrapper: {
-    color: theme.palette.icon.dim6,
+    color: theme.palette.greyAlpha(0.2),
     paddingLeft: 8,
     
     "@media print": {
@@ -39,7 +39,7 @@ const styles = defineStyles("SideCommentIcon", (theme: ThemeType) => ({
       height: 17,
     },
     '&:hover': {
-      color: theme.palette.icon.dim5,
+      color: theme.palette.greyAlpha(0.3),
     }
   },
   clickToPinMessage: {
@@ -48,7 +48,7 @@ const styles = defineStyles("SideCommentIcon", (theme: ThemeType) => ({
     top: -2, left: 36,
     fontSize: 13,
     color: theme.palette.text.dim45,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
   },
   extendHoverTarget: {
     position: "absolute",
@@ -58,7 +58,7 @@ const styles = defineStyles("SideCommentIcon", (theme: ThemeType) => ({
     display: "inline-block",
   },
   pinned: {
-    color: theme.palette.icon.dim,
+    color: theme.palette.greyAlpha(0.5),
   },
   popper: {
     width: 350,
@@ -67,7 +67,7 @@ const styles = defineStyles("SideCommentIcon", (theme: ThemeType) => ({
   sideCommentHover: {
   },
   seeInContext: {
-    color: theme.palette.link.dim,
+    color: theme.palette.text.dim,
     paddingBottom:8,
     paddingTop: 4,
   },
@@ -82,7 +82,7 @@ const styles = defineStyles("SideCommentIcon", (theme: ThemeType) => ({
     },
   },
   lineColor: {
-    background: theme.palette.sideItemIndicator.sideComment,
+    background: theme.palette.buttons.alwaysPrimary,
   },
 }));
 
@@ -114,7 +114,7 @@ export const SideCommentIcon = ({commentIds, post}: {
   }
 }
 
-const sideCommentDialogStyles = defineStyles('SideCommentDialog', (theme) => ({
+const sideCommentDialogStyles = defineStyles('SideCommentDialog', () => ({
   dialogPaper: {
     marginTop: 48,
     marginBottom: 48,
@@ -277,7 +277,6 @@ const SideCommentSingle = ({commentId, post, dontTruncateRoot=false, closeDialog
   closeDialog?: () => void,
 }) => {
   const classes = useStyles(styles);
-  const theme = useTheme();
   const hoverColor = useThemeColor((theme) => theme.palette.blockquoteHighlight.commentHovered);
 
   const apolloClient = useApolloClient();
@@ -345,7 +344,6 @@ const SideCommentSingle = ({commentId, post, dontTruncateRoot=false, closeDialog
     {hoverColor && <style>
       {`.blockquote_${commentId}_1 {
           background: ${hoverColor};
-          ${theme.palette.blockquoteHighlight.addedBlockquoteHighlightStyles}
       }`}
     </style>}
     <CommentWithReplies

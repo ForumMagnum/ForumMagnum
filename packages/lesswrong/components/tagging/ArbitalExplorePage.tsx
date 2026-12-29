@@ -38,7 +38,7 @@ const styles = defineStyles("ArbitalExplorePage", (theme: ThemeType) => ({
   },
   selectorContainer: {
     color: theme.palette.primary.main,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     display: 'flex',
     justifyContent: 'flex-end',
     marginBottom: 8,

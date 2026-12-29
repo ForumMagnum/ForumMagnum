@@ -20,7 +20,7 @@ const styles = defineStyles("PostsItemIcons", (theme: ThemeType) => ({
   },
   icon: {
     "--icon-size": "15.6px",
-    color: theme.palette.icon.dim4,
+    color: theme.palette.grey[500],
     position: "relative",
     top: 3,
   },

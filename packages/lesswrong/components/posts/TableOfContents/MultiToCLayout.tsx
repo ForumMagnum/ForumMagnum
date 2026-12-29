@@ -156,7 +156,7 @@ const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
     left: 0,
     fontSize: 14,
     fontWeight: 500,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.grey[600],
     margin: 18,
     display: "flex",

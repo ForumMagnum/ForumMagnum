@@ -36,13 +36,3 @@ export const researchTransition = `120ms ${researchEasing}`;
 export function researchAccentTint(alpha: number) {
   return safeForDarkMode(`rgba(95, 155, 101, ${alpha})`);
 }
-
-export function researchCompactRowActive(theme: ThemeType) {
-  return {
-    background: researchWarmAlpha(0.07),
-    '&:hover': {
-      background: researchWarmAlpha(0.09),
-    },
-  };
-}
-

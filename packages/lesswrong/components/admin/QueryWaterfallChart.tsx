@@ -22,7 +22,6 @@ const styles = defineStyles('QueryWaterfallChart', (theme) => ({
   container: {
     padding: 20,
     backgroundColor: theme.palette.background.default,
-    fontFamily: theme.typography.fontFamily,
   },
   header: {
     marginBottom: 20,

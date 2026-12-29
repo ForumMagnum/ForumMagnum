@@ -21,7 +21,6 @@ const COUNT = 3;
 const styles = defineStyles("PostsPageRecommendationsList", (theme: ThemeType) => ({
   root: {
     background: theme.palette.grey[55],
-    borderRadius: theme.borderRadius.default,
     padding: `0 ${PADDING}px 16px ${PADDING}px`,
     maxWidth: "100%",
   },

@@ -6,7 +6,7 @@ import type { UnionOf } from '../lib/utils/typeGuardUtils';
 import type { ZIndexMap } from './zIndexes';
 import { userThemeNames, userThemeSettings, ThemeOptions } from './themeNames';
 import type { defaultComponentPalette } from './defaultPalette';
-import type { defaultBorderRadius, defaultTypography } from './createThemeDefaults';
+import type { defaultTypography } from './createThemeDefaults';
 
 type WidenLiteral<T> =
   T extends string ? string :
@@ -20,8 +20,7 @@ type DeepWiden<T> =
   T extends object ? { [K in keyof T]: DeepWiden<WidenLiteral<T[K]>> } :
   WidenLiteral<T>;
 
-type ThemeBorderRadius = DeepWiden<ReturnType<typeof defaultBorderRadius>>;
-type ThemeTypography = DeepWiden<ReturnType<typeof defaultTypography>>;
+type ThemeTypography = DeepWiden<typeof defaultTypography>;
 
 declare global {
   type ColorString = string;
@@ -89,15 +88,13 @@ declare global {
     spacing: {
       mainLayoutPaddingTop: number,
     },
-    borderRadius: ThemeBorderRadius,
     palette: ThemePalette,
     typography: ThemeTypography,
     zIndexes: ZIndexMap,
     
-    // Used by material-UI. Not used by us directly (for our styles use
-    // `theme.palette.boxShadow` which defines shadows semantically rather than
-    // with an arbitrary darkness number)
-    shadows: string[],
+    // Material-UI's shadows, by elevation. For our own styles, prefer
+    // `theme.palette.boxShadow`.
+    shadows: Record<0|1|2|3|6|8|10|12|16|24, string>,
     
     transitions: MuiTransitions,
   } & ForumTypeFlags;

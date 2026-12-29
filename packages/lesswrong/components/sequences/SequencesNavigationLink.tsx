@@ -18,12 +18,12 @@ export const styles = defineStyles("SequencesNavigationLink", (theme: ThemeType)
   },
   normal: {
     "& svg": {
-      color: `${theme.palette.icon.dim} !important`,
+      color: `${theme.palette.greyAlpha(0.5)} !important`,
     }
   },
   disabled: {
     "& svg": {
-      color: `${theme.palette.icon.dim6} !important`,
+      color: `${theme.palette.greyAlpha(0.2)} !important`,
     }
   },
 }));

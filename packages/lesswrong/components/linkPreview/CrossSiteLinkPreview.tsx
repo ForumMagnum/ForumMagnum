@@ -76,7 +76,6 @@ const styles = defineStyles("CrossSiteLinkPreview", (theme: ThemeType) => ({
     width: "100%",
     maxHeight: 215,
     objectFit: "cover",
-    borderRadius: theme.borderRadius.default,
   },
   contentRow: {
     display: "flex",
@@ -89,7 +88,6 @@ const styles = defineStyles("CrossSiteLinkPreview", (theme: ThemeType) => ({
     minWidth: 0,
   },
   sideImage: {
-    borderRadius: theme.borderRadius.default,
     objectFit: "cover",
     flexShrink: 0,
   },

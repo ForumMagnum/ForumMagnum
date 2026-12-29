@@ -72,7 +72,6 @@ const styles = defineStyles('LlmConversationsViewingPage', (theme: ThemeType) =>
     display: "flex",
     alignItems: "center",
     gap: 10,
-    fontFamily: theme.palette.fonts.sansSerifStack
   },
   checkbox: {
     margin: 0,

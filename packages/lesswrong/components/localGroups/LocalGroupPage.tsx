@@ -145,7 +145,6 @@ const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
   },
   groupCategory: {
     backgroundColor: theme.palette.panelBackground.default,
-    fontFamily: theme.typography.fontFamily,
     fontSize: 12,
     color: theme.palette.grey[600],
     padding: '6px 12px',

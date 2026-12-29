@@ -76,7 +76,6 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     flex: 1,
     overflow: "hidden", // to simplify border radius
     border: theme.palette.border.grey200,
-    borderRadius: `${theme.borderRadius.default}px ${theme.borderRadius.default}px 0px 0px`,
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
     [breakpoints.down('xs')]: {
       border: "none",
@@ -128,7 +127,6 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    fontFamily: theme.palette.fonts.sansSerifStack,
     color: theme.palette.grey[1000],
     fontSize: "1.4rem",
     fontWeight: 600,
@@ -150,7 +148,7 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     width: 32,
     height: 32,
     padding: 4,
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     cursor: "pointer",
     '&:hover': {
       backgroundColor: theme.palette.panelBackground.darken08
@@ -160,7 +158,6 @@ const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
     height: 32,
   },
   emptyState: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     display: "flex",
     flexDirection: "column",
     gap: "25px",

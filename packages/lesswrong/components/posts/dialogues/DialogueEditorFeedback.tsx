@@ -14,7 +14,7 @@ const styles = defineStyles('DialogueEditorFeedback', (theme: ThemeType) => ({
   button: {
     fontSize: 16,
     textTransform: 'none',
-    backgroundColor: theme.palette.buttons.startReadingButtonBackground,
+    backgroundColor: theme.palette.panelBackground.darken05,
   },
   feedbackRow: {
     display: 'flex',

@@ -18,7 +18,7 @@ export const headerSubtitleStyles = defineStyles("HeaderSubtitle", (theme: Theme
     paddingLeft: '1em',
     textTransform: 'uppercase',
     color: isBlackBarTitle ? theme.palette.text.alwaysWhite : theme.palette.header.text,
-    borderLeft: theme.palette.border.appBarSubtitleDivider,
+    borderLeft: theme.palette.border.grey400,
   },
 }));
 

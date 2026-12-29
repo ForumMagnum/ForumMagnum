@@ -1,3 +1,4 @@
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import React from 'react';
 import { useLocation } from '../../lib/routeUtil';
 import { useCurrentUser } from '@/components/common/withUser';
@@ -13,7 +14,7 @@ const styles = defineStyles("WrappedStrawPoll", (theme: ThemeType) => ({
     position: "relative"
   },
   yellowBar: {
-    backgroundColor: theme.palette.panelBackground.strawpoll,
+    backgroundColor: safeForDarkMode("rgba(251, 191, 36, 1)"),
     height: "4px",
     position: "absolute",
     top: 0,

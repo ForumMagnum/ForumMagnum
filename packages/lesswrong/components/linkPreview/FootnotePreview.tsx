@@ -28,8 +28,8 @@ export const footnotePreviewStyles = defineStyles("FootnotePreview", (theme: The
     width: "max-content",
   },
   hovercard: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+    fontFamily: "var(--lw-font-sans)",
+    fontVariantNumeric: "var(--lw-content-numerals)",
     lineHeight: theme.typography.body2.lineHeight,
     padding: 16,
     fontSize: "1.1rem",
@@ -79,7 +79,7 @@ export const footnotePreviewStyles = defineStyles("FootnotePreview", (theme: The
   },
   
   lineColor: {
-    background: theme.palette.sideItemIndicator.footnote,
+    background: theme.palette.greyAlpha(0.4),
   },
 
   sidenoteWithIndex: {
@@ -129,7 +129,7 @@ export const footnotePreviewStyles = defineStyles("FootnotePreview", (theme: The
   },
   
   sidenoteHover: {
-    background: theme.palette.background.sidenoteBackground,
+    background: "light-dark(rgba(190,120,80,.05),rgba(180,160,160,.1))",
     borderRadius: 3,
     
     "& $sidenoteContent": {

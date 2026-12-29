@@ -5,7 +5,7 @@ import ErrorBoundary from "../common/ErrorBoundary";
 import UsersSearchAutoComplete from "../search/UsersSearchAutoComplete";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('EditableUsersList', theme => ({
+const styles = defineStyles('EditableUsersList', () => ({
   listEditor: {
     display: "flex"
   },
@@ -15,7 +15,7 @@ const styles = defineStyles('EditableUsersList', theme => ({
   },
   item: {
     listStyle: "none",
-    fontFamily: theme.typography.fontFamily
+    fontFamily: "var(--lw-font-sans)"
   },
 }));
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import classNames from 'classnames'
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { getClassName } from '@/lib/jssStyles';
 import type { MuiSvgIconStyles } from '@/components/icons/SvgIcon';
@@ -38,20 +38,20 @@ const styles = defineStyles('PostsItemComments', (theme: ThemeType) => ({
     right:"50%",
     top:"50%",
     transform:"translate(50%, -50%)",
-    color: theme.palette.icon.commentsBubble.commentCount,
+    color: theme.palette.text.alwaysWhite,
     fontVariantNumeric:"lining-nums",
     "@media print": {
       color: theme.palette.text.normal,
     },
   },
   noUnreadComments: {
-    color: theme.palette.icon.commentsBubble.noUnread,
+    color: theme.palette.greyAlpha(0.22),
   },
   unreadComments: {
     color: theme.palette.secondary.light,
   },
   newPromotedComments: {
-    color: theme.palette.icon.commentsBubble.newPromoted,
+    color: safeForDarkMode("rgb(160, 225, 165)"),
   },
   commentCountIcon: {
     position:"absolute",

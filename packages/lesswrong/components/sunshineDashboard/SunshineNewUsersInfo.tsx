@@ -19,7 +19,7 @@ import ModeratorActions from "./ModeratorActions";
 import NewUserDMSummary from "./ModeratorUserInfo/NewUserDMSummary";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const CONTENT_LIMIT = 20
@@ -137,7 +137,7 @@ const styles = defineStyles('SunshineNewUsersInfo', (theme: ThemeType) => ({
   hr: {
     height: 0,
     borderTop: "none",
-    borderBottom: theme.palette.border.sunshineNewUsersInfoHR,
+    borderBottom: safeForDarkMode("1px solid #ccc"),
   },
   bio: {
     wordBreak: "break-word",

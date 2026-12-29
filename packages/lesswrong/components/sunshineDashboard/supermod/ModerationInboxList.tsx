@@ -14,6 +14,9 @@ import Loading from '@/components/vulcan-core/Loading';
 import type { TabId } from './groupings';
 import classNames from 'classnames';
 
+const groupHeaderGradient = (rgb: string) =>
+  `linear-gradient(135deg, light-dark(rgba(${rgb},.20),rgba(${rgb},.50)) 0%, transparent 100%)`;
+
 const styles = defineStyles('ModerationInboxList', (theme: ThemeType) => ({
   root: {
     backgroundColor: theme.palette.background.paper,
@@ -75,22 +78,22 @@ const styles = defineStyles('ModerationInboxList', (theme: ThemeType) => ({
   },
   group: {},
   newContent: {
-    background: theme.palette.panelBackground.sunshineNewContentGroup,
+    background: groupHeaderGradient('0,80,0'),
   },
   highContext: {
-    background: theme.palette.panelBackground.sunshineHighContextGroup,
+    background: groupHeaderGradient('120,120,0'),
   },
   maybeSpam: {
-    background: theme.palette.panelBackground.sunshineMaybeSpamGroup,
+    background: groupHeaderGradient('120,0,120'),
   },
   automod: {
-    background: theme.palette.panelBackground.sunshineAutomodGroup,
+    background: groupHeaderGradient('120,120,0'),
   },
   snoozeExpired: {
-    background: theme.palette.panelBackground.sunshineSnoozeExpiredGroup,
+    background: groupHeaderGradient('120,120,0'),
   },
   unknown: {
-    background: theme.palette.panelBackground.sunshineUnknownGroup,
+    background: groupHeaderGradient('120,120,120'),
   },
 }));
 

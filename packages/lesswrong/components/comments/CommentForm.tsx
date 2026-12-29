@@ -11,7 +11,7 @@ import { getCommentEditorPlaceholder } from '@/lib/editor/defaultEditorPlacehold
 import { LegacyFormGroupLayout } from "@/components/tanstack-form-components/LegacyFormGroupLayout";
 import { EditCommentTitle } from "@/components/editor/EditCommentTitle";
 import { commentAllowTitle } from "@/lib/collections/comments/helpers";
-import { getCommentsNewFormPadding } from "@/lib/collections/comments/constants";
+import { COMMENTS_NEW_FORM_PADDING } from "@/lib/collections/comments/constants";
 import { userIsAdmin, userIsAdminOrMod, userIsMemberOf } from "@/lib/vulcan-users/permissions";
 import type { ReviewYear } from "@/lib/reviewUtils";
 import { useCurrentUser } from "../common/withUser";
@@ -65,8 +65,8 @@ const formStyles = defineStyles('CommentForm', (theme: ThemeType) => ({
     marginTop: 16,
     marginBottom: 16,
     ...isIfAnyoneBuildsItFrontPage( {
-      background: theme.palette.editor.bannerAdBackground,
-      color: theme.palette.text.bannerAdOverlay,
+      background: theme.dark ? "rgba(0,0,0,0.5)" : "transparent",
+      color: theme.palette.grey[1000],
     }),
   },
 }));
@@ -79,8 +79,8 @@ const customSubmitButtonStyles = defineStyles('CommentSubmit', (theme: ThemeType
   },
   submitQuickTakesNewForm: {
     background: theme.palette.grey[100],
-    paddingLeft: getCommentsNewFormPadding(theme),
-    paddingRight: getCommentsNewFormPadding(theme),
+    paddingLeft: COMMENTS_NEW_FORM_PADDING,
+    paddingRight: COMMENTS_NEW_FORM_PADDING,
   },
   submitQuickTakesButtonAtBottom: {},
   formButton: {

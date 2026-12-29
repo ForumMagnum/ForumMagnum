@@ -13,7 +13,7 @@ const styles = defineStyles("CrosspostHeaderIcon", (theme: ThemeType) => ({
     display: "inline-block",
   },
   icon: {
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     display: "inline-block",
     width: 20,
     marginLeft: -6,

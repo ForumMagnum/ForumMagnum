@@ -19,7 +19,7 @@ const styles = defineStyles('ModerationCommentPostContext', (theme: ThemeType) =
   },
   title: {
     display: 'block',
-    color: theme.palette.link.dim2,
+    color: theme.palette.grey[600],
   },
   metadata: {
     display: 'flex',
@@ -42,7 +42,7 @@ const styles = defineStyles('ModerationCommentPostContext', (theme: ThemeType) =
       lineHeight: '20px',
     },
     '&&, && p, && li, && blockquote, && h1, && h2, && h3, && h4': {
-      fontFamily: theme.palette.fonts.sansSerifStack,
+      fontFamily: "var(--lw-font-sans)",
     },
     '&& li': {
       fontSize: 14,

@@ -18,7 +18,7 @@ const styles = defineStyles("CookieBanner", (theme: ThemeType) => ({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: theme.palette.panelBackground.cookieBanner,
+    backgroundColor: theme.dark ? theme.palette.grey[900] : theme.palette.grey[800],
     zIndex: 1001, // Appear above sunshine sidebar
     flexDirection: "row",
     justifyContent: "center",

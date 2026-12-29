@@ -21,12 +21,12 @@ export const styles = defineStyles("SequencesGrid", (theme: ThemeType) => ({
 
     "& a:hover, & a:active": {
       textDecoration: "none",
-      color: theme.palette.link.unmarked,
+      color: theme.palette.text.normal,
     }
   },
   noResults: {
     marginLeft: 8,
-    color: theme.palette.text.dim4,
+    color: theme.palette.grey[500],
   }
 }));
 

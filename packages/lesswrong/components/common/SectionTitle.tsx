@@ -7,7 +7,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('SectionTitle', (theme: ThemeType) => ({
+const styles = defineStyles('SectionTitle', () => ({
   root: {
     display: "flex",
     justifyContent: "space-between",
@@ -23,7 +23,7 @@ const styles = defineStyles('SectionTitle', (theme: ThemeType) => ({
   },
   title: {
     margin: 0,
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     fontSize: "2.3rem",
   },
   children: {

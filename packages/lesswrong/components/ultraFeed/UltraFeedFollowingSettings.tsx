@@ -2,11 +2,11 @@ import React from 'react';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { UltraFeedSettingsType } from './ultraFeedSettingsTypes';
 
-const styles = defineStyles('UltraFeedFollowingSettings', (theme: ThemeType) => ({
+const styles = defineStyles('UltraFeedFollowingSettings', () => ({
   root: {
     width: '100%',
     maxWidth: 800,
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
   },
 }));
 

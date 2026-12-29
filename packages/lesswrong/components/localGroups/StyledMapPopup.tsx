@@ -52,7 +52,7 @@ const styles = defineStyles("StyledMapPopup", (theme: ThemeType) => ({
   },
   markerPageLink: {
     fontWeight: 400,
-    color: theme.palette.link.dim3,
+    color: theme.palette.text.dim40,
     flex: 'none'
   },
   linksWrapper: {

@@ -113,7 +113,7 @@ const styles = defineStyles('ModerationTemplateSunshineItem', (theme: ThemeType)
     padding: 16,
     maxWidth: 400,
     border: theme.palette.border.slightlyIntense3,
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     background: theme.palette.panelBackground.default,
     // Large soft halo so the preview is readable over the busy page behind it
     boxShadow: `0 0 200px 200px ${theme.palette.boxShadowColor(0.03)}`,

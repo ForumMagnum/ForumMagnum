@@ -37,7 +37,7 @@ import { CommentTreeOptions } from './commentTree';
 
 const styles = defineStyles("CommentsListSection", (theme: ThemeType) => ({
   root: {
-    fontWeight: theme.typography.body1.fontWeight ?? 400,
+    fontWeight: 400,
     margin: "0px auto 15px auto",
     position: "relative"
   },
@@ -60,7 +60,7 @@ const styles = defineStyles("CommentsListSection", (theme: ThemeType) => ({
   newComment: {
     border: theme.palette.border.commentBorder,
     position: 'relative',
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     marginBottom: NEW_COMMENT_MARGIN_BOTTOM,
     "@media print": {
       display: "none"

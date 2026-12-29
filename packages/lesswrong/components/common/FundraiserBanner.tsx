@@ -88,7 +88,6 @@ const styles = defineStyles("FundraiserBanner", (theme: ThemeType) => ({
   },
   title: {
     color: theme.palette.text.alwaysWhite,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 13,
     fontWeight: 500,
     textShadow: `0 1px 3px color-mix(in srgb, ${theme.palette.text.alwaysBlack} 60%, transparent)`,
@@ -98,7 +97,6 @@ const styles = defineStyles("FundraiserBanner", (theme: ThemeType) => ({
   },
   goalText: {
     color: `color-mix(in srgb, ${theme.palette.text.alwaysWhite} 92%, transparent)`,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 12,
     fontWeight: 400,
     textShadow: `0 1px 3px color-mix(in srgb, ${theme.palette.text.alwaysBlack} 60%, transparent)`,
@@ -112,7 +110,6 @@ const styles = defineStyles("FundraiserBanner", (theme: ThemeType) => ({
     borderRadius: 3,
     fontSize: 12,
     fontWeight: 500,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     textDecoration: "none",
     textShadow: `0 1px 2px color-mix(in srgb, ${theme.palette.text.alwaysBlack} 40%, transparent)`,
     background: theme.palette.inverseGreyAlpha(0.15),

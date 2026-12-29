@@ -43,7 +43,7 @@ const researchDocumentBodyStyles = (theme: ThemeType) => ({
     boxSizing: 'border-box',
     fontSize: 18,
     lineHeight: 1.65,
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
     color: theme.palette.text.primary,
     maxWidth: RESEARCH_DOC_EDITOR_MAX_WIDTH,
     margin: '0 auto',
@@ -58,21 +58,21 @@ const researchDocumentBodyStyles = (theme: ThemeType) => ({
     lineHeight: 1.2,
     margin: '0.9em 0 0.45em',
     fontWeight: 400,
-    fontFamily: theme.palette.fonts.headerStack,
+    fontFamily: "var(--lw-font-header)",
   },
   '& [contenteditable="true"] h2:not(.research-agent-block *)': {
     fontSize: 24,
     lineHeight: 1.25,
     margin: '1em 0 0.45em',
     fontWeight: 600,
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
   },
   '& [contenteditable="true"] h3:not(.research-agent-block *)': {
     fontSize: 20,
     lineHeight: 1.3,
     margin: '1em 0 0.45em',
     fontWeight: 600,
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
   },
   '& [contenteditable="true"] h4:not(.research-agent-block *)': {
     fontSize: 18,
@@ -80,18 +80,18 @@ const researchDocumentBodyStyles = (theme: ThemeType) => ({
     margin: '1em 0 0.45em',
     fontWeight: 600,
     fontStyle: 'italic',
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
   },
   '& [contenteditable="true"] li:not(.research-agent-block *)': {
     fontSize: 18,
     lineHeight: 1.65,
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
     color: theme.palette.text.primary,
   },
   '& [contenteditable="true"] blockquote:not(.research-agent-block *)': {
     fontSize: 18,
     lineHeight: 1.65,
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
     margin: '0.5em 0',
     padding: '0.25em 0.75em',
     borderLeft: `3px solid ${theme.palette.greyAlpha(0.15)}`,
@@ -119,7 +119,7 @@ const researchDocumentBodyStyles = (theme: ThemeType) => ({
     fontSize: 18,
     lineHeight: 1.65,
     fontStyle: 'italic',
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
   },
 });
 
@@ -199,19 +199,19 @@ export const commentContentStyles = defineStyles("ContentStylesComment", (theme:
       fontSize: '2rem',
       marginTop: '3rem',
       fontWeight: 600,
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
     },
     '&& h2': {
       fontSize: '1.7rem',
       marginTop: '1.5rem',
       fontWeight: 500,
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
     },
     '&& h3': {
       fontSize: '1.3rem',
       marginTop: '1.5rem',
       fontWeight: 500,
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
     },
     '&& h1:first-child, h2:first-child, h3:first-child': {
       marginTop: 0,
@@ -243,7 +243,7 @@ export const commentContentStyles = defineStyles("ContentStylesComment", (theme:
     [breakpoints.down('sm')]: {
       '& h1, & h2, & h3, & h4': {
         marginBlockStart: "0 !important",
-        fontFamily: theme.palette.fonts.sansSerifStack,
+        fontFamily: "var(--lw-font-sans)",
       },
       '& img, & iframe': {
         maxWidth: '100%',

@@ -19,9 +19,9 @@ const GetUserBySlugQuery = gql(`
   }
 `);
 
-const styles = defineStyles("MessageUser", (theme: ThemeType) => ({
+const styles = defineStyles("MessageUser", () => ({
   error: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 16,
     fontWeight: 450,
     marginTop: 16,

@@ -22,7 +22,6 @@ const styles = defineStyles("ContributorsList", (theme: ThemeType) => ({
   },
   tocContributor: {
     cursor: "pointer",
-    fontFamily: theme.palette.fonts.sansSerifStack,
     color: theme.palette.greyAlpha(0.5),
     fontWeight: 550,
   },

@@ -35,14 +35,12 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
     [breakpoints.down("xs")]: {
       padding: 16,
     },
-    fontFamily: theme.palette.fonts.sansSerifStack,
     "& a": {
       color: theme.palette.primary.main,
     }
   },
   // Combined typography styles for headers
   header: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     textAlign: "left",
   },
   subTitle: {
@@ -94,7 +92,7 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
     borderCollapse: "collapse",
     border: `1px solid ${theme.palette.grey[300]}`,
     "& th": {
-      fontFamily: theme.palette.fonts.sansSerifStack,
+      fontFamily: "var(--lw-font-sans)",
       padding: "12px",
       textAlign: "left",
       height: 44,
@@ -102,11 +100,11 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
       borderBottom: `1px solid ${theme.palette.grey[300]}`,
     },
     "& td": {
-      fontWeight: theme.typography.body2.fontWeight,
+      fontWeight: 400,
       fontSize: theme.typography.body2.fontSize,
       lineHeight: theme.typography.body2.lineHeight,
-      fontFamily: theme.typography.body2.fontFamily,
-      color: theme.typography.body2.color,
+      fontFamily: "var(--lw-font-sans)",
+      color: theme.palette.text.primary,
       padding: 12,
       borderBottom: `1px solid ${theme.palette.grey[300]}`,
     },

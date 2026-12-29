@@ -33,7 +33,7 @@ const styles = defineStyles('ProfilePhoto', (theme: ThemeType) => ({
     alignItems: 'center',
     background: theme.palette.grey[400],
     color: theme.palette.grey[0],
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: PROFILE_IMG_DIAMETER/2,
     textTransform: 'uppercase',
     overflow: 'hidden',

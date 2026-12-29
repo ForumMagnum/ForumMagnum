@@ -13,7 +13,7 @@ const styles = defineStyles("CantCommentExplanation", (theme: ThemeType) => ({
     textDecoration: "underline !important",
   
     "&:hover": {
-      color: theme.palette.link.dim,
+      color: theme.palette.text.dim,
     }
   },
 }));

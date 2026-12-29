@@ -103,7 +103,7 @@ const styles = defineStyles('PostVersionHistory', (theme: ThemeType) => ({
     paddingLeft: 12
   },
   versionTitle: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     marginRight: "auto",
     fontWeight: 600,
     fontSize: 20,

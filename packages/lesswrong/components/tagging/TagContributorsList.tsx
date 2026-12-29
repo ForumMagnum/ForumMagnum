@@ -23,7 +23,7 @@ const TagFullContributorsListQuery = gql(`
 const styles = defineStyles("TagContributorsList", (theme: ThemeType) => ({
   root: {
     fontSize: "1.16rem",
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
   },
   contributorsHeading: {
     paddingBottom: 12,

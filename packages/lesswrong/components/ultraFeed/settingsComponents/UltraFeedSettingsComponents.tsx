@@ -1204,7 +1204,7 @@ const settingsButtonStyles = defineStyles('SettingsButtonGroup', (theme: ThemeTy
     marginTop: 12,
   },
   unsavedChangesIndicator: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.warning.main,
     fontSize: 16,
     fontStyle: 'italic',
@@ -1216,7 +1216,7 @@ const settingsButtonStyles = defineStyles('SettingsButtonGroup', (theme: ThemeTy
   button: {
     padding: '8px 16px',
     fontSize: '1.1rem',
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     borderRadius: 4,
     cursor: 'pointer',
     border: 'none',

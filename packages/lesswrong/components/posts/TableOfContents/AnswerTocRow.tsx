@@ -5,7 +5,7 @@ import FormatDate from "../../common/FormatDate";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('AnswerTocRow', (theme: ThemeType) => ({
+const styles = defineStyles('AnswerTocRow', () => ({
   root: {
     marginLeft: -8,
     display: "flex"
@@ -16,7 +16,6 @@ const styles = defineStyles('AnswerTocRow', (theme: ThemeType) => ({
     textAlign: "center",
     marginRight: 8,
     marginTop: 1,
-    fontFamily: theme.typography.commentStyle.fontFamily,
   },
   tooltip: {
     wordBreak: "break-word"
@@ -29,12 +28,10 @@ const styles = defineStyles('AnswerTocRow', (theme: ThemeType) => ({
   },
   firstLine: {
     width: "calc(100% - 20px)",
-    fontFamily: theme.typography.commentStyle.fontFamily,
     marginTop: 0,
     marginBottom: 0,
   },
   author: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
     marginBottom: 4
   }
 }))

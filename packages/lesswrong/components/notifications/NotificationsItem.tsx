@@ -55,7 +55,7 @@ const styles = defineStyles('NotificationsItem', (theme: ThemeType) => ({
     fontSize: "14px",
     lineHeight: "18px",
     paddingRight: 16,
-    color: theme.palette.text.notificationLabel,
+    color: theme.palette.greyAlpha(0.66),
     
     // Two-line ellipsis hack. Webkit-specific (doesn't work in Firefox),
     // inherited from old-Material-UI (where it also doesn't work in Firefox,

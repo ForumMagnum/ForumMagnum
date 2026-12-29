@@ -94,7 +94,7 @@ export const scoreBreakdownStyles = defineStyles('ScoreBreakdownContent', (theme
     marginTop: 12,
     padding: '6px 12px',
     fontSize: 12,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontWeight: 500,
     backgroundColor: theme.palette.primary.main,
     color: theme.palette.background.paper,

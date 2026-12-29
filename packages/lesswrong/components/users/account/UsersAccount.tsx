@@ -58,14 +58,13 @@ const styles = defineStyles('UsersAccount', (theme: ThemeType) => ({
   title: {
     fontSize: 28,
     fontWeight: 400,
-    fontFamily: theme.typography.headerStyle?.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     color: theme.palette.grey[900],
     margin: 0,
     letterSpacing: '-0.01em',
   },
   subtitle: {
     fontSize: 14,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[500],
     marginTop: 6,
   },

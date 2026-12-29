@@ -147,7 +147,6 @@ const styles = defineStyles("ModerationPageContent", (theme: ThemeType) => ({
     maxWidth: '1400px',
     margin: '0 auto',
     padding: '16px',
-    fontFamily: theme.palette.fonts.sansSerifStack,
     '@media (max-width: 768px)': {
       padding: '8px'
     }
@@ -428,7 +427,7 @@ const styles = defineStyles("ModerationPageContent", (theme: ThemeType) => ({
   pageButtonDisabled: {
     padding: '4px 8px',
     background: theme.palette.grey[200],
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     border: `1px solid ${theme.palette.border.grey300}`,
     borderRadius: '3px',
     fontSize: '12px',
@@ -443,7 +442,7 @@ const styles = defineStyles("ModerationPageContent", (theme: ThemeType) => ({
   empty: {
     padding: '20px',
     textAlign: 'center',
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     fontSize: '13px'
   },
   reason: {

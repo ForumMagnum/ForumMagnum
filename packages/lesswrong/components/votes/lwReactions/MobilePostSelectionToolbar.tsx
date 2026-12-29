@@ -20,7 +20,7 @@ const styles = defineStyles('MobilePostSelectionToolbar', (theme: ThemeType) => 
     borderRadius: 8,
     background: theme.palette.background.pageActiveAreaBackground,
     boxShadow: theme.shadows[2],
-    color: theme.palette.icon.dim,
+    color: theme.palette.greyAlpha(0.5),
     userSelect: 'none',
   },
   button: {
@@ -50,7 +50,6 @@ const styles = defineStyles('MobilePostSelectionToolbar', (theme: ThemeType) => 
     paddingTop: 12,
     background: theme.palette.background.pageActiveAreaBackground,
     boxShadow: theme.shadows[2],
-    fontFamily: theme.typography.commentStyle.fontFamily,
     [`& .${getClassName<ReactionsPaletteStyles>("ReactionsPalette", "reactionPaletteScrollRegion")}`]: {
       maxWidth: '100%',
     },

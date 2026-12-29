@@ -7,9 +7,9 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("PostsItem2MetaInfo", (theme: ThemeType) => ({
   metaInfo: {
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.text.bannerAdOverlay,
+      color: theme.palette.grey[1000],
     }),
     fontSize: "1.1rem",
     textAlign: "center",

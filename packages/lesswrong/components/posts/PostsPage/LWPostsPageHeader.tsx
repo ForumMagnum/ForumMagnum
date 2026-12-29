@@ -65,7 +65,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     columnGap: 20,
     fontSize: 16,
     flexWrap: 'wrap',
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     marginTop: 12
   },
   authorInfo: {
@@ -96,7 +96,7 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     marginTop: 32,
     fontSize: 16,
     fontStyle: 'italic',
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     [breakpoints.up('sm')]: {
       display: 'none',
     },

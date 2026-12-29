@@ -211,8 +211,8 @@ export const useImageUpload = ({
         },
         fonts: {
           default: null,
-          [theme.typography.cloudinaryFont.stack]: {
-            url: theme.typography.cloudinaryFont.url,
+          "'Merriweather', serif": {
+            url: "https://fonts.googleapis.com/css?family=Merriweather",
             active: true,
           },
         },
@@ -248,8 +248,6 @@ export const useImageUpload = ({
     imageType,
     onUploadSuccess,
     onUploadError,
-    theme.typography.cloudinaryFont.stack,
-    theme.typography.cloudinaryFont.url,
     primaryMainColor,
   ]);
 

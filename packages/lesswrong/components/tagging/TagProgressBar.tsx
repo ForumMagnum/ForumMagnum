@@ -22,12 +22,12 @@ const styles = defineStyles("TagProgressBar", (theme: ThemeType) => ({
     paddingRight: 12,
     fontSize: "1.3rem",
     boxShadow: theme.palette.boxShadow.default,
-    fontFamily: theme.typography.postStyle.fontFamily,
-    fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
+    fontFamily: "var(--lw-font-serif)",
+    fontVariantNumeric: "var(--lw-content-numerals)",
   },
   secondaryInfo: {
     display: 'flex',
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     justifyContent: 'space-between',
     fontSize: '1rem',
     color: theme.palette.text.dim55,
@@ -52,7 +52,7 @@ const styles = defineStyles("TagProgressBar", (theme: ThemeType) => ({
     color: theme.palette.primary.main
   },
   personalLink: {
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
   },
   text: {
     display: "flex",
@@ -64,7 +64,7 @@ const styles = defineStyles("TagProgressBar", (theme: ThemeType) => ({
     marginBottom: 5,
   },
   bar2: {
-    backgroundColor: theme.palette.text.dim3,
+    backgroundColor: theme.palette.grey[600],
   },
   bar2Background: {
     backgroundColor: theme.palette.greyAlpha(.1),

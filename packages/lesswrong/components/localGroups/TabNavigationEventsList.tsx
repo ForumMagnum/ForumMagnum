@@ -15,7 +15,7 @@ import EventTime from "./EventTime";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import withErrorBoundary from '../common/withErrorBoundary';
-import { defineStyles } from '../hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -94,7 +94,7 @@ const styles = defineStyles("TabNavigationEventsList", (theme: ThemeType) => ({
     },
   },
   tooltipDivider: {
-    borderTop: theme.palette.border.tooltipHR,
+    borderTop: safeForDarkMode("solid 1px rgba(255,255,255,.2)"),
     width: 25,
     marginTop: 16,
     marginBottom: 16

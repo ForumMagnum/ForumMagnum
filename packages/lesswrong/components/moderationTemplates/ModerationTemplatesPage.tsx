@@ -43,7 +43,7 @@ const styles = defineStyles('ModerationTemplatesPage', (theme: ThemeType) => ({
     borderRadius: 2,
     cursor: "pointer",
     marginRight: 8,
-    background: theme.palette.panelBackground
+    background: theme.palette.panelBackground.default,
   },
   filterSelected: {
     backgroundColor: theme.palette.grey[200]

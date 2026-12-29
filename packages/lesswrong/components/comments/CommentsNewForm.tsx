@@ -15,7 +15,7 @@ import { isInFuture, useCurrentTime } from '../../lib/utils/timeUtil';
 import moment from 'moment';
 import { useTracking } from "../../lib/analyticsEvents";
 import { registerComponent } from "../../lib/vulcan-lib/components";
-import { getCommentsNewFormPadding } from '@/lib/collections/comments/constants';
+import { COMMENTS_NEW_FORM_PADDING } from '@/lib/collections/comments/constants';
 import { CommentForm, type CommentInteractionType } from './CommentForm';
 import NewUserGuidelinesDialog from "./NewUserGuidelinesDialog";
 import ModerationGuidelinesBox from "./ModerationGuidelines/ModerationGuidelinesBox";
@@ -57,9 +57,9 @@ const styles = defineStyles('CommentsNewForm', (theme: ThemeType) => ({
   rootQuickTakes: {
     "& .form-component-EditorFormComponent": {
       background: theme.palette.grey[100],
-      padding: getCommentsNewFormPadding(theme),
-      borderTopLeftRadius: theme.borderRadius.quickTakesEntry,
-      borderTopRightRadius: theme.borderRadius.quickTakesEntry,
+      padding: COMMENTS_NEW_FORM_PADDING,
+      borderTopLeftRadius: 3,
+      borderTopRightRadius: 3,
     },
   },
   quickTakesSubmitButtonAtBottom: {},
@@ -67,7 +67,7 @@ const styles = defineStyles('CommentsNewForm', (theme: ThemeType) => ({
     opacity: 0.5
   },
   form: {
-    padding: getCommentsNewFormPadding(theme),
+    padding: COMMENTS_NEW_FORM_PADDING,
   },
   formMinimalist: {
     padding: '12px 10px 8px 10px',
@@ -78,11 +78,11 @@ const styles = defineStyles('CommentsNewForm', (theme: ThemeType) => ({
   },
   rateLimitNote: {
     paddingTop: '4px',
-    color: theme.palette.text.dim2,
+    color: theme.palette.grey[800],
   },
   modNote: {
     paddingTop: '4px',
-    color: theme.palette.text.dim2,
+    color: theme.palette.grey[800],
   },
   moderationGuidelinesWrapper: {
     backgroundColor: theme.palette.greyAlpha(.07),

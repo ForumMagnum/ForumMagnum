@@ -2,7 +2,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 
 export const formButtonStyles = defineStyles("FormButtons", (theme: ThemeType) => ({
   submitButton: {
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     marginLeft: "5px",
     paddingBottom: 2,
     fontSize: 16,
@@ -13,7 +13,7 @@ export const formButtonStyles = defineStyles("FormButtons", (theme: ThemeType) =
   },
   cancelButton: {
     color: theme.palette.text.dim40,
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     marginLeft: "5px",
     "&:hover": {
       background: theme.palette.panelBackground.darken05,

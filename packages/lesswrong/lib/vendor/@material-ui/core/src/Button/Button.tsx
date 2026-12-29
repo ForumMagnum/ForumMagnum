@@ -52,10 +52,10 @@ export type ButtonClassKey =
 export const styles = defineStyles("MuiButton", theme => ({
   /* Styles applied to the root element. */
   root: {
-    fontSize: theme.typography.button.fontSize,
+    fontSize: "0.875rem",
     textTransform: 'uppercase',
-    fontWeight: theme.typography.button.fontWeight,
-    fontFamily: theme.typography.button.fontFamily,
+    fontWeight: 500,
+    fontFamily: "var(--lw-font-sans)",
     lineHeight: '1.4em', // Improve readability for multiline button.
     boxSizing: 'border-box',
     minWidth: 64,
@@ -121,7 +121,7 @@ export const styles = defineStyles("MuiButton", theme => ({
   /* Styles applied to the root element if `variant="outlined"`. */
   outlined: {
     border: `1px solid ${
-      theme.palette.type === 'light' ? 'rgba(0, 0, 0, 0.23)' : 'rgba(255, 255, 255, 0.23)'
+      theme.dark ? 'rgba(255, 255, 255, 0.23)' : 'rgba(0, 0, 0, 0.23)'
     }`,
   },
   /* Styles applied to the root element if `variant="outlined"` and `color="primary"`. */
@@ -158,7 +158,7 @@ export const styles = defineStyles("MuiButton", theme => ({
     '&$disabled': {
       color: theme.palette.action.disabled,
       boxShadow: theme.shadows[0],
-      backgroundColor: theme.palette.action.disabledBackground,
+      backgroundColor: theme.dark ? theme.palette.greyAlpha(0.12) : "rgba(0, 0, 0, 0.12)",
     },
     '&:hover': {
       backgroundColor: theme.palette.grey.A100,
@@ -167,7 +167,7 @@ export const styles = defineStyles("MuiButton", theme => ({
         backgroundColor: theme.palette.grey[300],
       },
       '&$disabled': {
-        backgroundColor: theme.palette.action.disabledBackground,
+        backgroundColor: theme.dark ? theme.palette.greyAlpha(0.12) : "rgba(0, 0, 0, 0.12)",
       },
     },
   },
@@ -239,14 +239,14 @@ export const styles = defineStyles("MuiButton", theme => ({
     padding: '7px 8px',
     minWidth: 64,
     minHeight: 32,
-    fontSize: theme.typography.pxToRem(13),
+    fontSize: "0.8125rem",
   },
   /* Styles applied to the root element if `size="large"`. */
   sizeLarge: {
     padding: '8px 24px',
     minWidth: 112,
     minHeight: 40,
-    fontSize: theme.typography.pxToRem(15),
+    fontSize: "0.9375rem",
   },
   /* Styles applied to the root element if `fullWidth={true}`. */
   fullWidth: {

@@ -6,12 +6,12 @@ import { useCurrentUser } from '../common/withUser';
 import { eligibleToNominate, getCostData, reviewIsActive } from '../../lib/reviewUtils';
 import { SyntheticQualitativeVote } from './ReviewVotingPage';
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("ReviewVotingButtons", (theme: ThemeType) => {
-  const downvoteColor = theme.palette.text.reviewDownvote;
-  const upvoteColor = theme.palette.text.reviewUpvote;
+  const downvoteColor = safeForDarkMode("rgba(125,70,70, .87)");
+  const upvoteColor = safeForDarkMode("rgba(70,125,70, .87)");
   
   return {
     root: { 

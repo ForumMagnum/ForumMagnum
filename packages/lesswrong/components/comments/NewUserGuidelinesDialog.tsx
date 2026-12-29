@@ -31,7 +31,7 @@ const styles = defineStyles('NewUserGuidelinesDialog', (theme: ThemeType) => ({
     fontSize: theme.typography.body2.fontSize,
     lineHeight: theme.typography.body2.lineHeight,
     padding: 30,
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     '& a': {
       color: theme.palette.primary.main,
     }

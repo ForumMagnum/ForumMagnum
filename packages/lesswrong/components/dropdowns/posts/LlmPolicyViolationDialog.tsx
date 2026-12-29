@@ -28,7 +28,6 @@ const llmPolicyViolationTemplateQuery = gql(`
 const styles = defineStyles("LlmPolicyViolationDialog", (theme: ThemeType) => ({
   dialogContent: {
     padding: '16px 24px',
-    fontFamily: theme.palette.fonts.sansSerifStack,
   },
   title: {
     fontSize: 18,

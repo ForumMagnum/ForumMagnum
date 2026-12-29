@@ -8,11 +8,11 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('SignupSubscribeToCurated', (theme: ThemeType) => ({
   checkboxLabel: {
-    fontWeight: theme.typography.body2.fontWeight,
+    fontWeight: 400,
     fontSize: theme.typography.body2.fontSize,
     lineHeight: theme.typography.body2.lineHeight,
-    fontFamily: theme.typography.body2.fontFamily,
-    color: theme.typography.body2.color,
+    fontFamily: "var(--lw-font-sans)",
+    color: theme.palette.text.primary,
     marginBottom: 10,
     whiteSpace: 'nowrap',
     display: 'flex',
@@ -30,7 +30,7 @@ const styles = defineStyles('SignupSubscribeToCurated', (theme: ThemeType) => ({
     width: 16,
     height: 16,
     verticalAlign: "middle",
-    color: theme.palette.icon.dim2,
+    color: theme.palette.greyAlpha(0.4),
     marginLeft: 6,
   },
 }));

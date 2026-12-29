@@ -6,7 +6,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("SearchPagination", (theme: ThemeType) => ({
   root: {
-    fontFamily: theme.typography.fontFamily,
     '& .ais-Pagination': {
       width: 'auto',
       display: 'inline-block',

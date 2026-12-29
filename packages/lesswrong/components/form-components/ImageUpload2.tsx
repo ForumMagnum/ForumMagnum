@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import { makeCloudinaryImageUrl } from '../common/cloudinaryHelpers';
 import { ImageType, useImageUpload } from '../hooks/useImageUpload';
 import { formPreviewSizeByImageType } from './ImageUpload';
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("ImageUpload2", (theme: ThemeType) => ({
@@ -18,9 +18,9 @@ const styles = defineStyles("ImageUpload2", (theme: ThemeType) => ({
     margin: 'auto',
   },
   button: {
-    background: theme.palette.buttons.imageUpload2.background,
+    background: safeForDarkMode("rgba(0,0,0,0.6)"),
     "&:hover": {
-      background: theme.palette.buttons.imageUpload2.hoverBackground,
+      background: safeForDarkMode("rgba(0,0,0,0.8)"),
     },
     color: theme.palette.text.alwaysWhite, // text is always against a dark background, even in dark mode
     textTransform: 'none',

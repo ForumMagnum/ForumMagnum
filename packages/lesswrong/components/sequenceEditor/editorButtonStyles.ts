@@ -5,7 +5,7 @@ import { defineStyles } from "../hooks/useStyles";
 export const sequenceEditorButtonStyles = defineStyles("SequenceEditorButton", (theme: ThemeType) => ({
   // Used with one of the others
   button: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     fontWeight: 500,
     borderRadius: 8,

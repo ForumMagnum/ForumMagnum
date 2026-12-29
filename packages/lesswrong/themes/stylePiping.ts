@@ -9,7 +9,7 @@ export const hideSpoilers = (theme: ThemeType) => ({
   backgroundColor: theme.palette.panelBackground.spoilerBlock,
   color: theme.palette.panelBackground.spoilerBlock,
   // Keep the insertion cursor visible while the spoiler text is hidden.
-  caretColor: theme.palette.text.spoilerBlockNotice,
+  caretColor: theme.palette.text.alwaysWhite,
   // Headings, blockquotes, links, etc. set their own text color rather than
   // inheriting it, so the color has to be forced on every descendant, not just
   // the container. (In light mode those colors happened to be near-black on the
@@ -178,7 +178,7 @@ const lwartifactsPreviewStyles = (_theme: ThemeType) => ({
 const tableStyles = (theme: ThemeType) => ({
   borderCollapse: "collapse",
   borderSpacing: 0,
-  border: theme.palette.border.table,
+  border: `1px double ${theme.palette.grey[410]}`,
   margin: "auto",
   height: "100%",
   textAlign: "left",
@@ -216,7 +216,7 @@ const hrStyles = (theme: ThemeType) => ({
   textAlign: "center",
   '&:after': {
     marginLeft: 12,
-    color: theme.palette.icon.horizRuleDots,
+    color: theme.palette.greyAlpha(0.26),
     fontSize: 13,
     letterSpacing: "12px", /* increase space between dots */
     content: '"•••"',
@@ -462,7 +462,7 @@ const conditionallyVisibleBlockStyles = (theme: ThemeType) => ({
 const ctaButtonStyles = (theme: ThemeType) => ({
   '& .ck-cta-button': {
     display: 'block',
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     minWidth: 30,
     width: 'fit-content',
     cursor: 'pointer',
@@ -471,7 +471,7 @@ const ctaButtonStyles = (theme: ThemeType) => ({
     lineHeight: '20px',
     textTransform: 'none',
     padding: '12px 16px',
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     boxShadow: 'none',
     backgroundColor: theme.palette.buttons.alwaysPrimary,
     color: theme.palette.text.alwaysWhite,
@@ -515,18 +515,37 @@ const excalidrawDiagramStyles = (theme: ThemeType) => ({
   },
 });
 
+const blockquoteBorder = (theme: ThemeType) => `solid 3px ${theme.palette.grey[300]}`;
+
+const postBlockquoteStyles = (theme: ThemeType) => ({
+  fontWeight: 400,
+  paddingTop: 16,
+  paddingRight: 0,
+  paddingBottom: 16,
+  paddingLeft: 16,
+  borderLeft: blockquoteBorder(theme),
+  margin: 0,
+});
+
 const baseBodyStyles = (theme: ThemeType) => ({
   fontSize: theme.typography.body1.fontSize,
   lineHeight: theme.typography.body1.lineHeight,
-  fontWeight: theme.typography.body1.fontWeight,
-  color: theme.typography.body1.color,
-  fontFamily: theme.typography.postStyle.fontFamily,
-  fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
+  fontWeight: 400,
+  color: theme.palette.text.primary,
+  fontFamily: "var(--lw-font-serif)",
+  fontVariantNumeric: "var(--lw-content-numerals)",
   wordBreak: "break-word",
-  '& pre': theme.typography.codeblock,
+  '& pre': {
+    backgroundColor: theme.palette.grey[100],
+    borderRadius: "5px",
+    border: theme.palette.border.grey300,
+    padding: 13,
+    whiteSpace: 'pre-wrap',
+    margin: "1em 0",
+  },
   '& pre.code-block, & pre[data-highlight-language]': {
     backgroundColor: theme.palette.grey[100],
-    fontFamily: theme.typography.code.fontFamily,
+    fontFamily: "var(--lw-font-mono)",
     display: 'block',
     padding: '8px 8px 8px 36px',
     lineHeight: 1.53,
@@ -594,20 +613,22 @@ const baseBodyStyles = (theme: ThemeType) => ({
   '& .code-token-function': {
     color: theme.palette.lexicalEditor.codeHighlight.tokenFunction,
   },
-  '& blockquote': theme.typography.blockquote,
-  '& li': theme.typography.li,
+  '& blockquote': postBlockquoteStyles(theme),
+  '& li': {
+    marginBottom: '6.5px',
+  },
   '& blockquote, & li, & h4': {
     fontSize: theme.typography.body1.fontSize,
     lineHeight: theme.typography.body1.lineHeight,
-    fontWeight: theme.typography.body1.fontWeight,
-    color: theme.typography.body1.color,
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontWeight: 400,
+    color: theme.palette.text.primary,
+    fontFamily: "var(--lw-font-serif)",
   },
   '& h1': theme.typography.display2,
   '& h2': theme.typography.display1,
   '& h3': theme.typography.display0,
   '& h1, & h2, & h3': {
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
   },
   // If a post starts with a header, it should still be flush with the top of
   // the container
@@ -676,11 +697,11 @@ const baseBodyStyles = (theme: ThemeType) => ({
     textAlign: "center"
   },
   '& figcaption': {
-    fontSize: theme.typography.caption.fontSize,
-    fontWeight: theme.typography.caption.fontWeight,
-    lineHeight: theme.typography.caption.lineHeight,
-    color: theme.typography.caption.color,
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontSize: ".85em",
+    fontWeight: 400,
+    lineHeight: "1.375em",
+    color: theme.palette.text.secondary,
+    fontFamily: "var(--lw-font-serif)",
   },
   ...excalidrawDiagramStyles(theme),
   '& ol > li > ol': {
@@ -772,15 +793,15 @@ export const commentBodyStyles = (theme: ThemeType) => ({
   marginBottom: ".25em",
   wordBreak: "break-word",
   ...isIfAnyoneBuildsItFrontPage({
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
   }),
   fontSize: theme.typography.body2.fontSize,
   lineHeight: theme.typography.body2.lineHeight,
-  fontWeight: theme.typography.body2.fontWeight,
-  color: theme.typography.body2.color,
-  fontFamily: theme.typography.commentStyle.fontFamily,
-  fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-  '--lw-bold-weight': theme.typography.commentStyle['--lw-bold-weight'],
+  fontWeight: 400,
+  color: theme.palette.text.primary,
+  fontFamily: "var(--lw-font-sans)",
+  fontVariantNumeric: "var(--lw-content-numerals)",
+  '--lw-bold-weight': "var(--lw-comment-bold-weight)",
   // Needed for bold text in headings, where the global style for headings
   // overrides --lw-bold-weight
   ...(theme.isLW && {
@@ -796,25 +817,39 @@ export const commentBodyStyles = (theme: ThemeType) => ({
     marginBottom: 0
   },
 
-  '& blockquote': theme.typography.commentBlockquote,
+  '& blockquote': {
+    fontWeight: 400,
+    paddingTop: 8,
+    paddingRight: 0,
+    paddingBottom: 8,
+    paddingLeft: 16,
+    borderLeft: blockquoteBorder(theme),
+    margin: 0,
+    marginLeft: 12,
+  },
   '& blockquote, & li': {
     fontSize: theme.typography.body2.fontSize,
     lineHeight: theme.typography.body2.lineHeight,
-    fontWeight: theme.typography.body2.fontWeight,
-    fontFamily: theme.typography.body2.fontFamily,
-    color: theme.typography.body2.color,
+    fontWeight: 400,
+    fontFamily: "var(--lw-font-sans)",
+    color: theme.palette.text.primary,
     ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.text.bannerAdOverlay,
+      color: theme.palette.grey[1000],
     }),
   },
-  '& h1, & h2, & h3': theme.typography.commentHeader,
+  '& h1, & h2, & h3': {
+    fontFamily: "var(--lw-font-sans)",
+    fontSize: 19.5,
+    marginTop: '.5em',
+    fontWeight: 500,
+  },
   // spoiler styles
   '& > *:hover ~ .spoiler, & > *:hover ~ .spoiler *': {
     color: theme.palette.panelBackground.spoilerBlock,
   },
   '& > *:hover ~ .spoiler:before': {
     content: '"spoiler (hover/select to reveal)"',
-    color: theme.palette.text.spoilerBlockNotice,
+    color: theme.palette.text.alwaysWhite,
   },
   '& hr': {
     marginTop: 12,
@@ -839,16 +874,16 @@ export const smallPostStyles = (theme: ThemeType) => {
   return {
     fontSize: 16.64,
     lineHeight: "22.75px",
-    fontWeight: theme.typography.body2.fontWeight,
-    color: theme.typography.body2.color,
-    fontFamily: theme.typography.postStyle.fontFamily,
-    fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
+    fontWeight: 400,
+    color: theme.palette.text.primary,
+    fontFamily: "var(--lw-font-serif)",
+    fontVariantNumeric: "var(--lw-content-numerals)",
     '& blockquote': {
       fontSize: theme.typography.body2.fontSize,
       lineHeight: theme.typography.body2.lineHeight,
-      fontWeight: theme.typography.body2.fontWeight,
-      color: theme.typography.body2.color,
-      fontFamily: theme.typography.postStyle.fontFamily,
+      fontWeight: 400,
+      color: theme.palette.text.primary,
+      fontFamily: "var(--lw-font-serif)",
     },
     '& ul': {
       paddingInlineStart: 30
@@ -856,9 +891,9 @@ export const smallPostStyles = (theme: ThemeType) => {
     '& li': {
       fontSize: 16.64,
       lineHeight: "23.4px",
-      fontWeight: theme.typography.body2.fontWeight,
-      color: theme.typography.body2.color,
-      fontFamily: theme.typography.postStyle.fontFamily,
+      fontWeight: 400,
+      color: theme.palette.text.primary,
+      fontFamily: "var(--lw-font-serif)",
     }
   };
 }
@@ -879,14 +914,8 @@ export const pBodyStyle = (_theme: ThemeType) => ({
 
 export const ckEditorStyles = (theme: ThemeType) => ({
   '& blockquote': {
+    ...postBlockquoteStyles(theme),
     fontStyle: "unset",
-    fontWeight: theme.typography.blockquote.fontWeight,
-    paddingTop: theme.typography.blockquote.paddingTop,
-    paddingRight: theme.typography.blockquote.paddingRight,
-    paddingBottom: theme.typography.blockquote.paddingBottom,
-    paddingLeft: theme.typography.blockquote.paddingLeft,
-    borderLeft: theme.typography.blockquote.borderLeft,
-    margin: theme.typography.blockquote.margin,
     '& p': pBodyStyle(theme),
   },
   '--ck-spacing-standard': `8px`,
@@ -906,7 +935,7 @@ export const ckEditorStyles = (theme: ThemeType) => ({
     '--ck-editor-editable-padding': '0 8px',
     marginLeft: -8,
     '--ck-focus-outer-shadow-geometry': "none",
-    '--ck-focus-ring': theme.palette.border.transparent,
+    '--ck-focus-ring': "1px solid transparent",
     '--ck-editor-editable-focus-border-color': 'transparent',
     '--ck-focus-outer-shadow': "none",
     '--ck-inner-shadow': "none",
@@ -924,11 +953,11 @@ export const ckEditorStyles = (theme: ThemeType) => ({
       outline: "none"
     },
     '& .image>figcaption': {
-      fontSize: theme.typography.caption.fontSize,
-      fontFamily: theme.typography.caption.fontFamily,
-      fontWeight: theme.typography.caption.fontWeight,
-      lineHeight: theme.typography.caption.lineHeight,
-      color: theme.typography.caption.color,
+      fontSize: ".85em",
+      fontFamily: "unset",
+      fontWeight: 400,
+      lineHeight: "1.375em",
+      color: theme.palette.text.secondary,
       backgroundColor: "unset",
     },
     '& hr': hrStyles(theme),
@@ -954,10 +983,10 @@ export const ckEditorStyles = (theme: ThemeType) => ({
     '& .ck-annotation__info-name, & .ck-annotation__info-time, & .ck-comment__input, & .ck-thread__comment-count, & .ck-annotation__main p, & .ck-annotation__info-name, & .ck-annotation__info-time, & .ck-presence-list__counter, &.ck-presence-list': {
       fontSize: theme.typography.body2.fontSize,
       lineHeight: theme.typography.body2.lineHeight,
-      fontWeight: theme.typography.body2.fontWeight,
-      color: theme.typography.body2.color,
-      fontFamily: theme.typography.commentStyle.fontFamily,
-      fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+      fontWeight: 400,
+      color: theme.palette.text.primary,
+      fontFamily: "var(--lw-font-sans)",
+      fontVariantNumeric: "var(--lw-content-numerals)",
       marginTop: 0,
       alignItems: "flex-start",
       marginBottom: 12
@@ -997,11 +1026,15 @@ export const ckEditorStyles = (theme: ThemeType) => ({
     '--ck-color-comment-count': theme.palette.primary.main,
   },
   
-  "--ck-color-base-background": theme.palette.editor.commentPanelBackground,
-  "--ck-color-annotation-wrapper-background": theme.palette.editor.commentPanelBackground,
-  "--ck-color-comment-background": theme.palette.editor.sideCommentEditorBackground,
-  "--ck-color-comment-marker": theme.palette.editor.commentMarker,
-  "--ck-color-comment-marker-active": theme.palette.editor.commentMarkerActive,
+  "--ck-color-base-background": theme.dark ? theme.palette.grey[200] : "#ffffff",
+  "--ck-color-annotation-wrapper-background": theme.dark ? theme.palette.grey[200] : "#ffffff",
+  "--ck-color-comment-background": theme.dark ? theme.palette.grey[100] : "#f3f7fb",
+  // The background of text with a side-comment. In some contexts with short line
+  // height (in particular, dialogues), this bleeds over adjacent lines and covers
+  // up descenders. Partially mitigate this by making it a high-intensity color at
+  // 50% transparency rather than a low-intensity color at full opacity.
+  "--ck-color-comment-marker": "light-dark(rgba(255,241,82,.5),#80792e)",
+  "--ck-color-comment-marker-active": "light-dark(#fdf05d,#cbc14f)",
   '--ck-color-widget-editable-focus-background': theme.palette.panelBackground.default,
   "--ck-comment-content-font-color": theme.palette.text.maxIntensity,
 })

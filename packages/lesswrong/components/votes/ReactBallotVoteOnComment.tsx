@@ -35,7 +35,6 @@ const styles = defineStyles('ReactBallotVoteOnComment', (theme: ThemeType) => ({
   },
   hoverBallot: {
     padding: 16,
-    fontFamily: theme.typography.commentStyle.fontFamily,
     display: "inline-block",
   },
   voteButton: {
@@ -81,7 +80,7 @@ const styles = defineStyles('ReactBallotVoteOnComment', (theme: ThemeType) => ({
   
   axisScores: {
     paddingLeft: 16,
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 12,
     lineHeight: 0.6,
   },

@@ -6,7 +6,7 @@ import SingleUsersItem from "./SingleUsersItem";
 import ErrorBoundary from "../common/ErrorBoundary";
 import UsersSearchAutoComplete from "../search/UsersSearchAutoComplete";
 
-const styles = defineStyles('UserMultiselect', (theme: ThemeType) => ({
+const styles = defineStyles('UserMultiselect', () => ({
   root: {
     display: "flex",
     alignItems: "center"
@@ -17,7 +17,7 @@ const styles = defineStyles('UserMultiselect', (theme: ThemeType) => ({
   },
   item: {
     listStyle: "none",
-    fontFamily: theme.typography.fontFamily
+    fontFamily: "var(--lw-font-sans)"
   },
 }));
 

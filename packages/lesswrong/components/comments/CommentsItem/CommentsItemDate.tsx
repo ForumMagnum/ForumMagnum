@@ -30,7 +30,7 @@ const styles = defineStyles("CommentsItemDate", (theme: ThemeType) => ({
     // from their containers — 13px in some places, 15.08px in others).
     fontSize: 15.08,
 
-    zIndex: theme.zIndexes.commentPermalinkIcon,
+    zIndex: 3,
     color: theme.palette.text.dim,
   },
   answerDate: {

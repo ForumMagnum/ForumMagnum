@@ -17,7 +17,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 const styles = defineStyles('DislikeRecommendationDropdownItem', (theme: ThemeType) => ({
   icon: {
     cursor: "pointer",
-    color: theme.palette.icon.dim3,
+    color: theme.palette.grey[400],
   },
 }));
 

@@ -29,7 +29,6 @@ const styles = defineStyles("SequenceEditPostRow", (theme: ThemeType) => ({
     padding: "0 4px",
     borderBottom: theme.palette.border.itemSeparatorBottom,
     background: theme.palette.panelBackground.default,
-    fontFamily: theme.palette.fonts.sansSerifStack,
   },
   dragging: {
     opacity: 0.6,

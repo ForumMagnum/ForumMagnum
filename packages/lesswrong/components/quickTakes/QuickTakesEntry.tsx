@@ -4,7 +4,7 @@ import CommentsNewForm, {
   CommentSuccessCallback } from "../comments/CommentsNewForm";
 import classNames from "classnames";
 import { useDialog } from "../common/withDialog";
-import { getCommentsNewFormPadding } from "@/lib/collections/comments/constants";
+import { COMMENTS_NEW_FORM_PADDING } from "@/lib/collections/comments/constants";
 import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { useNavigate } from "@/lib/routeUtil";
 import LoginPopup from "../users/LoginPopup";
@@ -25,20 +25,19 @@ const styles = defineStyles("QuickTakesEntry", (theme: ThemeType) => ({
   root: {
     background: theme.palette.panelBackground.bannerAdTranslucentStrong,
     border: "none",
-    borderRadius: theme.borderRadius.quickTakesEntry,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    borderRadius: 3,
   },
   commentEditor: {
     "& .ck-placeholder": {
       "&::before": {
-        fontFamily: theme.palette.fonts.sansSerifStack,
+        fontFamily: "var(--lw-font-sans)",
         fontSize: 14,
         fontWeight: 500,
       },
     },
   },
   collapsed: {
-    height: COLLAPSED_HEIGHT + (2 * getCommentsNewFormPadding(theme)),
+    height: COLLAPSED_HEIGHT + (2 * COMMENTS_NEW_FORM_PADDING),
     overflow: "hidden",
   },
   commentForm: {
@@ -61,7 +60,7 @@ const styles = defineStyles("QuickTakesEntry", (theme: ThemeType) => ({
     '& .form-input': {
       height: COLLAPSED_HEIGHT,
       overflow: 'hidden',
-      borderRadius: theme.borderRadius.quickTakesEntry,
+      borderRadius: 3,
     },
     [`& .${commentEditorHeightClass}`]: {
       minHeight: 'unset'

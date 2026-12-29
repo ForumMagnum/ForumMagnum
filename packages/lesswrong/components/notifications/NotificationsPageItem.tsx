@@ -57,7 +57,7 @@ const styles = defineStyles('NotificationsPageItem', (theme: ThemeType) => ({
     justifyContent: "center",
     flexShrink: 0,
     width: 48,
-    color: theme.palette.icon.dim4,
+    color: theme.palette.grey[500],
   },
   unreadDot: {
     position: "absolute",

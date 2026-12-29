@@ -134,7 +134,7 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
     marginTop: 60,
     color: theme.palette.grey[600],
     textAlign: "center",
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontWeight: 500,
     fontSize: 14,
     lineHeight: "1.6em",
@@ -221,7 +221,7 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
     padding: '8px 16px',
   },
   dateAtBottom: {
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     fontSize: theme.typography.body2.fontSize,
     cursor: 'default'
   },

@@ -22,7 +22,6 @@ const styles = defineStyles('DialoguesSectionFrontpageSettings', (theme: ThemeTy
     marginBottom: 8,
     flexWrap: "wrap",
     background: theme.palette.panelBackground.default,
-    borderRadius: theme.borderRadius.default,
     [breakpoints.down('xs')]: {
       display: "flex",
       alignItems: "flex-start",

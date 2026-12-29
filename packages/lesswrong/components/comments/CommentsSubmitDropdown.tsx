@@ -15,8 +15,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('CommentsSubmitDropdown', (theme: ThemeType) => ({
   buttonWrapper: {
-    borderTopRightRadius: theme.borderRadius.default,
-    borderBottomRightRadius: theme.borderRadius.default,
     display: 'flex',
   },
   divider: {
@@ -27,7 +25,7 @@ const styles = defineStyles('CommentsSubmitDropdown', (theme: ThemeType) => ({
     height: "calc(100% - 12px)"
   },
   button: {
-    borderRadius: theme.borderRadius.default,
+    borderRadius: 0,
     borderTopLeftRadius: 0,
     borderBottomLeftRadius: 0,
     padding: '6px 2px',
@@ -45,8 +43,8 @@ const styles = defineStyles('CommentsSubmitDropdown', (theme: ThemeType) => ({
     marginTop: 6
   },
   dropdownMenu: {
-    backgroundColor: theme.palette.dropdown.background,
-    borderRadius: theme.borderRadius.small,
+    backgroundColor: theme.dark ? theme.palette.grey[100] : theme.palette.grey[0],
+    borderRadius: 3,
   },
   dropdownItem: {
     padding: '4px 8px'

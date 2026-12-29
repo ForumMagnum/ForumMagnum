@@ -37,7 +37,7 @@ const styles = defineStyles("InlineReactHoverableHighlight", (theme: ThemeType) 
     },
   },
   inlineReactSidebarLine: {
-    background: theme.palette.sideItemIndicator.inlineReaction,
+    background: theme.palette.panelBackground.reviewGold,
   },
 }));
 

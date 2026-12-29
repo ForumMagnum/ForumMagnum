@@ -16,7 +16,7 @@ const styles = defineStyles("Loading", (theme: ThemeType) => ({
     "& div": {
       width: 10,
       height: 10,
-      backgroundColor: theme.palette.icon.loadingDots,
+      backgroundColor: theme.palette.greyAlpha(0.55),
   
       borderRadius: "100%",
       display: "inline-block",
@@ -26,7 +26,7 @@ const styles = defineStyles("Loading", (theme: ThemeType) => ({
   },
   whiteSpinner: {
     "& div": {
-      backgroundColor: theme.palette.icon.loadingDotsAlternate,
+      backgroundColor: theme.palette.grey[0],
     }
   },
   bounce1: {

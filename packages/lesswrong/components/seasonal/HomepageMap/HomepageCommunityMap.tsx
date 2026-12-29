@@ -71,7 +71,6 @@ const localEventWrapperPopUpStyles = defineStyles("localEventWrapperPopUpStyles"
     width: 250,
     height: 250,
     background: theme.palette.panelBackground.default,
-    borderRadius: theme.borderRadius.default,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

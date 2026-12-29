@@ -78,8 +78,8 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
       paddingTop: 2,
       paddingBottom: 2,
     },
-    borderTopLeftRadius: theme.borderRadius.small * 2,
-    borderTopRightRadius: theme.borderRadius.small * 2,
+    borderTopLeftRadius: 3 * 2,
+    borderTopRightRadius: 3 * 2,
   },
   tabWrapper: {
     width: '100%',
@@ -104,8 +104,8 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
   },
   selectedLens: {
     position: 'relative',
-    borderTopLeftRadius: theme.borderRadius.small * 2,
-    borderTopRightRadius: theme.borderRadius.small * 2,
+    borderTopLeftRadius: 3 * 2,
+    borderTopRightRadius: 3 * 2,
     overflow: 'hidden',
     [breakpoints.up('md')]: {
       // This entire block is to get us a rounded border with a gradient fade to the bottom, while keeping the lens the same height as the non-selected ones
@@ -120,8 +120,8 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
         right: 0,
         pointerEvents: 'none',
         border: `1px solid ${theme.palette.grey[400]}`,
-        borderTopLeftRadius: theme.borderRadius.small * 2,
-        borderTopRightRadius: theme.borderRadius.small * 2,
+        borderTopLeftRadius: 3 * 2,
+        borderTopRightRadius: 3 * 2,
         borderBottom: 'none',
         maskImage: `linear-gradient(to bottom,
           ${theme.palette.greyAlpha(1)} 0%,
@@ -135,7 +135,7 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     },
   },
   nonSelectedLens: {
-    background: theme.palette.panelBackground.tagLensTab,
+    background: theme.palette.greyAlpha(theme.dark ? .15 : .1),
     opacity: 0.7,
     // Needed to avoid annoying shifting of other tabs when one is selected
     [breakpoints.up('md')]: {
@@ -159,14 +159,12 @@ const styles = defineStyles("LensTab", (theme: ThemeType) => ({
     },
   },
   lensTitle: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     textTransform: 'none',
     textAlign: 'left',
     lineHeight: '1.2em',
     marginBottom: 0,
   },
   lensSubtitle: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     textTransform: 'none',
     textAlign: 'left',
     fontSize: '1em',

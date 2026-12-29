@@ -54,7 +54,7 @@ const styles = defineStyles('ResearchCommentsMargin', (theme: ThemeType) => ({
     boxShadow: `0 2px 10px ${researchWarmAlpha(0.08)}`,
   },
   quote: {
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
     fontStyle: 'italic',
     fontSize: 12,
     color: theme.palette.text.dim,

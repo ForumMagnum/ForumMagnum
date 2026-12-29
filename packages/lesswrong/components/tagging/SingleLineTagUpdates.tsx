@@ -43,7 +43,6 @@ const styles = defineStyles('SingleLineTagUpdates', (theme: ThemeType) => ({
     flexGrow: 1,
     cursor: "pointer",
     padding: 4,
-    fontFamily: theme.typography.fontFamily,
     fontSize: 17,
   },
   expandedBody: {
@@ -51,8 +50,7 @@ const styles = defineStyles('SingleLineTagUpdates', (theme: ThemeType) => ({
   },
   subheading: {
     fontSize: "1.17rem",
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.link.grey800,
+    color: theme.palette.grey[800],
     display: "inline-block",
     marginLeft: 8,
     marginBottom: 8,
@@ -82,8 +80,7 @@ const styles = defineStyles('SingleLineTagUpdates', (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     fontSize: "1rem",
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.link.dim3,
+    color: theme.palette.text.dim40,
     margin: `${-8}px 0 8px 8px`,
   },
   usernames: {

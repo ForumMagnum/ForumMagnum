@@ -40,7 +40,7 @@ const styles = defineStyles("UltraFeedPostFooter", (theme: ThemeType) => ({
     textAlign: 'center',
     display: 'inline-block',
     [`& .${getClassName<PostsVoteDefaultStyles>("PostsVoteDefault", "voteScore")}`]: {
-      fontFamily: theme.palette.fonts.sansSerifStack,
+      fontFamily: "var(--lw-font-sans)",
     },
     [`& .${getClassName<PostsVoteDefaultStyles>("PostsVoteDefault", "voteBlock")}`]: {
       display: 'flex',
@@ -51,7 +51,7 @@ const styles = defineStyles("UltraFeedPostFooter", (theme: ThemeType) => ({
     flex: 'none',
     display: 'flex',
     columnGap: 20,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
   },
   footerTagList: {
     marginTop: 16,

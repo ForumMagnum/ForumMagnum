@@ -16,7 +16,7 @@ export interface NotchedOutlineProps extends StandardProps<React.FieldsetHTMLAtt
 export type NotchedOutlineClassKey = 'root' | 'legend' | 'focused' | 'error' | 'disabled';
 
 export const styles = defineStyles("MuiNotchedOutline", theme => {
-  const light = theme.palette.type === 'light';
+  const light = !theme.dark;
   const align = 'left';
 
   return {

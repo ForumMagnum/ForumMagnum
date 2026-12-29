@@ -98,7 +98,7 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     [breakpoints.down(smallBreakpoint)]: {
       fontSize: 33,
     },
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     color: theme.palette.text.alwaysWhite,
     zIndex: 2,
     transition: 'color 0.8s ease-in-out, opacity 0.3s ease-out',
@@ -149,7 +149,7 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     color: theme.palette.text.alwaysWhite,
     transition: 'color 0.8s ease-in-out, opacity 0.3s ease-out',
     '& li': {

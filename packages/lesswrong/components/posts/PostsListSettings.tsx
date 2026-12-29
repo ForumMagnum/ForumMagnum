@@ -109,7 +109,6 @@ const styles = defineStyles('PostsListSettings', (theme: ThemeType) => ({
     flexWrap: "wrap",
     background: theme.palette.panelBackground.default,
     padding: "12px 24px 8px 12px",
-    borderRadius: theme.borderRadius.default,
     [breakpoints.down('xs')]: {
       flexDirection: "column",
       flexWrap: "nowrap",

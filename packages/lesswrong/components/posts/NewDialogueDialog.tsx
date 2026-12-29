@@ -30,7 +30,6 @@ const styles = defineStyles('NewDialogueDialog', (theme: ThemeType) => ({
   dialog: {
     padding: 24,
     paddingBottom: 12,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.text.normal,
     [`& .${getClassName<MuiDialogActionsStyles>("MuiDialogActions", "root")}`]: {
     },
@@ -41,9 +40,9 @@ const styles = defineStyles('NewDialogueDialog', (theme: ThemeType) => ({
   titleInput: {
     fontSize: theme.typography.body1.fontSize,
     lineHeight: theme.typography.body1.lineHeight,
-    fontWeight: theme.typography.body1.fontWeight,
-    fontFamily: theme.typography.headerStyle.fontFamily,
-    color: theme.typography.body1.color,
+    fontWeight: 400,
+    fontFamily: "var(--lw-font-header)",
+    color: theme.palette.text.primary,
     marginTop: 12,
     width: 400,
   },

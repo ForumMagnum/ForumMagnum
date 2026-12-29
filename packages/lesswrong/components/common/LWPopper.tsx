@@ -22,7 +22,7 @@ export const styles = defineStyles("LWPopper", (theme: ThemeType) => ({
     borderRadius: 3,
     fontSize: "1rem",
     padding: 8,
-    color: theme.palette.text.tooltipText,
+    color: theme.palette.text.alwaysWhite,
     position: "relative",
     zIndex: theme.zIndexes.lwPopperTooltip,
   },

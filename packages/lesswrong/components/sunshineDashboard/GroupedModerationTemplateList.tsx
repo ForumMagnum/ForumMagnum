@@ -177,7 +177,6 @@ const styles = defineStyles('GroupedModerationTemplateList', (theme: ThemeType) 
   },
   collapsedSearchPlaceholder: {
     fontSize: 13,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     color: theme.palette.grey[500],
   },
   searchIcon: {
@@ -195,7 +194,7 @@ const styles = defineStyles('GroupedModerationTemplateList', (theme: ThemeType) 
     border: `1px solid ${theme.palette.grey[300]}`,
     borderRadius: 4,
     fontSize: 13,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     backgroundColor: theme.palette.background.paper,
     color: theme.palette.text.normal,
     outline: 'none',
@@ -253,7 +252,7 @@ const styles = defineStyles('GroupedModerationTemplateList', (theme: ThemeType) 
     fontWeight: 600,
     lineHeight: '16px',
     letterSpacing: '0.5px',
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.text.normal,
     backgroundColor: theme.palette.background.paper,
     border: `1px solid ${theme.palette.grey[300]}`,

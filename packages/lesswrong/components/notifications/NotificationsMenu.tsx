@@ -26,7 +26,7 @@ const styles = defineStyles("NotificationsMenu", (theme: ThemeType) => ({
   },
   drawerPaper: {
     width: 270,
-    boxShadow: theme.palette.boxShadow.notificationsDrawer,
+    boxShadow: `${theme.palette.boxShadowColor(.16)} 0px 3px 10px, ${theme.palette.boxShadowColor(.23)} 0px 3px 10px`,
     zIndex: theme.zIndexes.notificationsMenu,
   },
   badgeContainer: {
@@ -35,7 +35,7 @@ const styles = defineStyles("NotificationsMenu", (theme: ThemeType) => ({
   },
   badge: {
     backgroundColor: 'inherit',
-    color: theme.palette.text.notificationCount,
+    color: theme.palette.text.dim60,
     fontSize: "12px",
     fontWeight: 500,
     right: "-15px",
@@ -43,7 +43,7 @@ const styles = defineStyles("NotificationsMenu", (theme: ThemeType) => ({
     pointerEvents: "none",
   },
   icon: {
-    color: theme.palette.icon.slightlyDim,
+    color: theme.palette.greyAlpha(0.8),
     "$tabLabel:hover &": {
       color: theme.palette.greyAlpha(1.0),
     },
@@ -58,9 +58,9 @@ const styles = defineStyles("NotificationsMenu", (theme: ThemeType) => ({
     display: "block",
     height: 48,
     padding: "12px 6px",
-    color: theme.palette.icon.dim5,
+    color: theme.palette.greyAlpha(0.3),
     "&:hover": {
-      color: theme.palette.icon.normal,
+      color: theme.palette.text.normal,
     },
   },
   settingsIcon: {
@@ -77,13 +77,13 @@ const styles = defineStyles("NotificationsMenu", (theme: ThemeType) => ({
   cancel: {
     margin: "10px",
 
-    color: theme.palette.icon.dim5,
+    color: theme.palette.greyAlpha(0.3),
     "$cancelWrapper:hover &": {
-      color: theme.palette.icon.normal,
+      color: theme.palette.text.normal,
     },
   },
   tabBar: {
-    background: theme.palette.panelBackground.notificationMenuTabBar,
+    background: theme.palette.grey[100],
   },
   tabLabel: {
     color: theme.palette.text.slightlyDim,

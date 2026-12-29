@@ -27,7 +27,7 @@ const styles = defineStyles("ExpandedCommentsSearchHit", (theme: ThemeType) => (
     rowGap: '3px',
     color: theme.palette.grey[600],
     fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     marginTop: 2
   },
   metaInfo: {
@@ -41,7 +41,7 @@ const styles = defineStyles("ExpandedCommentsSearchHit", (theme: ThemeType) => (
     columnGap: 6,
     fontSize: theme.typography.postsItemTitle.fontSize,
     lineHeight: '24px',
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     color: theme.palette.text.normal,
     fontWeight: 400,
   },
@@ -51,7 +51,7 @@ const styles = defineStyles("ExpandedCommentsSearchHit", (theme: ThemeType) => (
   },
   snippet: {
     overflowWrap: "break-word",
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     wordBreak: "break-word",
     fontSize: 14,
     lineHeight: '21px',

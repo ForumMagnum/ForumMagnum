@@ -14,7 +14,7 @@ const styles = defineStyles("EAButton", (theme: ThemeType) => ({
     lineHeight: '20px',
     textTransform: 'none',
     padding: '8px 12px',
-    borderRadius: theme.borderRadius.default,
+    borderRadius: 0,
     boxShadow: 'none',
     '&:hover': {
       opacity: 1

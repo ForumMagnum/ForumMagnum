@@ -46,7 +46,7 @@ const profilePageSequencesTabUnsharedStyles = defineStyles("ProfilePageSequences
     background: "transparent",
   },
   sequenceCardTitle: {
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     fontSize: 15,
     fontWeight: 400,
     lineHeight: 1.3,

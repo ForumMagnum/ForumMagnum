@@ -26,7 +26,6 @@ export const profileStyles = defineStyles("ProfilePage", (theme: ThemeType) => (
     },
   },
   emptyStateDescription: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 15,
     fontWeight: 400,
     color: theme.palette.text.dim,
@@ -40,7 +39,6 @@ export const profileStyles = defineStyles("ProfilePage", (theme: ThemeType) => (
     gap: 2,
   },
   sortPanelHeader: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     fontWeight: 600,
     fontStyle: "italic",
@@ -54,7 +52,7 @@ export const profileStyles = defineStyles("ProfilePage", (theme: ThemeType) => (
     textAlign: "left",
     background: "none",
     border: "none",
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     color: theme.palette.text.dim40,
     cursor: "pointer",
@@ -82,7 +80,7 @@ export const profileStyles = defineStyles("ProfilePage", (theme: ThemeType) => (
     marginTop: 12,
   },
   readMoreLink: {
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     color: theme.palette.primary.main,
     textDecoration: "none",
@@ -93,7 +91,7 @@ export const profileStyles = defineStyles("ProfilePage", (theme: ThemeType) => (
   },
 }));
 
-const tabPanelStyles = defineStyles("TabPanel", (theme: ThemeType) => ({
+const tabPanelStyles = defineStyles("TabPanel", () => ({
   tabPanel: {
     display: "flex",
     flexDirection: "column",

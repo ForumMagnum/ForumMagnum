@@ -22,13 +22,11 @@ const styles = defineStyles('SettingsToggleRow', (theme: ThemeType) => ({
   label: {
     fontSize: 14,
     fontWeight: 500,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[800],
     lineHeight: 1.4,
   },
   description: {
     fontSize: 12.5,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[500],
     lineHeight: 1.45,
     marginTop: 2,

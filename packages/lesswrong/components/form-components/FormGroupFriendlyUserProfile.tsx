@@ -32,7 +32,7 @@ const styles = defineStyles("FormGroupFriendlyUserProfile", (theme: ThemeType) =
   },
   label: {
     color: theme.palette.grey[1000],
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 18,
     fontWeight: 600,
   },

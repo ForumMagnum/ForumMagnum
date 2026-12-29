@@ -31,7 +31,7 @@ const TagFragmentQuery = gql(`
 
 const styles = defineStyles("TagMergePage", (theme: ThemeType) => ({
   root: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
   },
   title: {
@@ -40,7 +40,6 @@ const styles = defineStyles("TagMergePage", (theme: ThemeType) => ({
   section: {
     background: theme.palette.background.pageActiveAreaBackground,
     padding: 12,
-    borderRadius: theme.borderRadius.default,
   },
   selectTagRow: {
     display: "flex",

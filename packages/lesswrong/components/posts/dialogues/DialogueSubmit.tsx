@@ -25,13 +25,13 @@ const CommentEditMutation = gql(`
 
 export const styles = defineStyles('DialogueSubmit', (theme: ThemeType) => ({
   formButton: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 16,
     marginLeft: 5,
     paddingBottom: 4,
     fontWeight: 500,
     "&:hover": {
-      background: theme.palette.buttons.hoverGrayHighlight,
+      background: theme.palette.panelBackground.darken05,
     }
   },
   secondaryButton: {

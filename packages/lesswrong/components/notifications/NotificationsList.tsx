@@ -35,7 +35,6 @@ const styles = defineStyles('NotificationsList', (theme: ThemeType) => ({
     padding: 16,
     textAlign: "center",
     width: "100%",
-    fontFamily: theme.palette.fonts.sansSerifStack,
   },
 }));
 

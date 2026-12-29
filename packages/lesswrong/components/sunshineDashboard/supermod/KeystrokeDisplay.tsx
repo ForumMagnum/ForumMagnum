@@ -16,7 +16,7 @@ const styles = defineStyles('KeystrokeDisplay', (theme: ThemeType) => ({
     whiteSpace: 'nowrap',
     fontSize: 10,
     color: theme.palette.grey[600],
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     backgroundColor: theme.palette.grey[100],
     borderRadius: 3,
     border: `1px solid ${theme.palette.grey[300]}`,

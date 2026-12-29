@@ -36,7 +36,7 @@ import { Typography } from "../common/Typography";
 import ContentStyles from "../common/ContentStyles";
 import NotifyMeButton from "../notifications/NotifyMeButton";
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -95,7 +95,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     paddingLeft: 4
   },
   title: {
-    fontFamily: theme.typography.uiSecondary.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     marginTop: 0,
   },
   description: {
@@ -109,7 +109,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     top: "var(--header-height)",
     width: "100vw",
     height: 380,
-    zIndex: theme.zIndexes.sequenceBanner,
+    zIndex: 0,
     [breakpoints.down('sm')]: {
       top: "var(--header-height)",
     },
@@ -120,7 +120,7 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
   bannerWrapper: {
     position: "relative",
     height: 380,
-    backgroundColor: theme.palette.panelBackground.sequencesBanner,
+    backgroundColor: theme.palette.greyAlpha(0.5),
   },
   metaItem: {
     marginRight: 8
@@ -129,7 +129,6 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     padding: 32,
     position: 'relative',
     backgroundColor: theme.palette.panelBackground.default,
-    borderRadius: theme.borderRadius.default,
     marginTop: -127,
     zIndex: theme.zIndexes.sequencesPageContent,
     [breakpoints.down('sm')]: {
@@ -153,8 +152,8 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     bottom: 0,
     height: 150,
     width: '100%',
-    zIndex: theme.zIndexes.sequencesImageScrim,
-    background: theme.palette.panelBackground.sequenceImageGradient,
+    zIndex: 2,
+    background: safeForDarkMode("linear-gradient(to top, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.2) 42%, rgba(255, 255, 255, 0) 100%)"),
   },
   editToggle: {
     cursor: "pointer",

@@ -104,7 +104,7 @@ const styles = defineStyles('LexicalExcalidrawComponent', (theme: ThemeType) => 
     cursor: 'pointer',
     userSelect: 'none',
     '&:hover': {
-      backgroundColor: theme.palette.lexicalEditor.editButtonHover,
+      backgroundColor: "light-dark(rgba(60, 132, 244, 0.1),rgba(60, 132, 244, 0.2))",
     },
   },
 }));

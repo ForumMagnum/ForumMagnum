@@ -94,7 +94,7 @@ const styles = defineStyles("GroupLinks", (theme: ThemeType) => ({
     width: 14,
     height: 14,
     display: "inline-block",
-    color: theme.palette.icon.slightlyDim3,
+    color: theme.palette.greyAlpha(0.7),
     paddingTop: "0px",
   },
 
@@ -102,7 +102,7 @@ const styles = defineStyles("GroupLinks", (theme: ThemeType) => ({
     width: 16,
     height: 16,
     display: "inline-block",
-    color: theme.palette.icon.slightlyDim3,
+    color: theme.palette.greyAlpha(0.7),
     paddingTop: "0px",
     transform: "translateY(2px)",
   },
@@ -111,7 +111,7 @@ const styles = defineStyles("GroupLinks", (theme: ThemeType) => ({
     height: 18,
     width: 18,
     paddingTop: "0px",
-    color: theme.palette.icon.slightlyDim3,
+    color: theme.palette.greyAlpha(0.7),
   },
 
   iconButton: {

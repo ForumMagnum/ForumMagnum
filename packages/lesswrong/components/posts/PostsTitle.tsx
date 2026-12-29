@@ -25,8 +25,8 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
     color: theme.palette.text.normal,
     position: "relative",
     lineHeight: "1.7rem",
-    fontFamily: theme.typography.postStyle.fontFamily,
-    zIndex: theme.zIndexes.postItemTitle,
+    fontFamily: "var(--lw-font-serif)",
+    zIndex: 3,
     [breakpoints.down('xs')]: {
       paddingLeft: 2,
     },
@@ -51,13 +51,13 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
     paddingRight: 10,
     position: "relative",
     top: 2,
-    color: theme.palette.icon["dim4"],
+    color: theme.palette.grey[500],
   },
   stickyIcon: {
     "--icon-size": "1.2rem",
   },
   primaryIcon: {
-    color: theme.palette.icon.dim55,
+    color: theme.palette.greyAlpha(0.55),
     paddingRight: 8,
     top: -2,
     width: "auto",

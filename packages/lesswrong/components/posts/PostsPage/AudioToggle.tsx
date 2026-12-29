@@ -6,25 +6,25 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import type { NarrationPlayerPeekButtonHandlers } from '@/components/narration/useNarrationPlayerPeek';
 
-const podcastIconSize = (theme: ThemeType) => 24;
+const podcastIconSize = 24;
 // some padding around the icon to make it look like a stateful toggle button
-const podcastIconPadding = (theme: ThemeType) => 2
+const podcastIconPadding = 2;
 
 const styles = defineStyles("AudioToggle", (theme: ThemeType) => ({
   togglePodcastContainer: {
     alignSelf: 'center',
-    color: theme.palette.text.dim3,
-    height: podcastIconSize(theme),
+    color: theme.palette.grey[600],
+    height: podcastIconSize,
   },
   audioIcon: {
-    width: podcastIconSize(theme) + (podcastIconPadding(theme) * 2),
-    height: podcastIconSize(theme) + (podcastIconPadding(theme) * 2),
-    padding: podcastIconPadding(theme),
-    transform: `translateY(-${podcastIconPadding(theme)}px)`,
+    width: podcastIconSize + (podcastIconPadding * 2),
+    height: podcastIconSize + (podcastIconPadding * 2),
+    padding: podcastIconPadding,
+    transform: `translateY(-${podcastIconPadding}px)`,
   },
   audioIconOn: {
-    background: theme.palette.icon.dim05,
-    borderRadius: theme.borderRadius.small
+    background: theme.palette.greyAlpha(0.08),
+    borderRadius: 3
   },
   audioIconDisabled: {
     opacity: 0.5,

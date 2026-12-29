@@ -14,7 +14,6 @@ import UsersWhoReacted from './UsersWhoReacted';
 
 const styles = defineStyles("DetailedReactionOverview", (theme: ThemeType) => ({
   root: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
     maxWidth: 450, 
     maxHeight: 400,
     overflowY: 'auto',

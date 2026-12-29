@@ -33,7 +33,7 @@ const styles = defineStyles('AlterBonusesDialog', (theme: ThemeType) => ({
   button: {
     padding: '8px 16px',
     fontSize: '1.1rem',
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     borderRadius: 4,
     cursor: 'pointer',
     border: 'none',
@@ -67,7 +67,7 @@ const styles = defineStyles('AlterBonusesDialog', (theme: ThemeType) => ({
     alignItems: 'center',
   },
   unsavedChangesIndicator: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.warning.main,
     fontSize: 16,
     fontStyle: 'italic',

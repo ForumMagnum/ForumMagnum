@@ -21,7 +21,7 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
   root: {
     position: 'relative',
     '& .read-more-suffix': {
-      fontFamily: theme.palette.fonts.sansSerifStack,
+      fontFamily: "var(--lw-font-sans)",
       color: theme.palette.ultraFeed.dim,
       cursor: 'pointer',
       display: 'inline',
@@ -51,7 +51,7 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
       paddingRight: 4,
       zIndex: 2,
       fontSize: 'inherit',
-      fontFamily: theme.palette.fonts.sansSerifStack,
+      fontFamily: "var(--lw-font-sans)",
       color: theme.palette.ultraFeed.dim,
       cursor: 'pointer',
     },

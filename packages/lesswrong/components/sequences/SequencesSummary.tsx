@@ -54,7 +54,7 @@ const styles = defineStyles('SequencesSummary', (theme: ThemeType) => ({
   },
   morePosts: {
     color: theme.palette.grey[600],
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontWeight: 500,
     size: 14,
   },

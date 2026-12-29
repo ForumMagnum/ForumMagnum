@@ -9,7 +9,7 @@ const styles = defineStyles("LWCommentCount", (theme: ThemeType) => ({
   root: {
     display: "flex",
     alignItems: "center",
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
   },
   comments: {
     color: theme.palette.grey[500],
@@ -33,7 +33,7 @@ const styles = defineStyles("LWCommentCount", (theme: ThemeType) => ({
     fontFamily: "ETBookBold",
     fontWeight: 900,
     marginRight: 7,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
   },
   commentsLabel: {
     marginLeft: 6

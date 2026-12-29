@@ -34,7 +34,6 @@ const styles = defineStyles('UltraFeedSubscriptionsFeed', (theme: ThemeType) => 
   checkboxLabel: {
     cursor: 'pointer',
     fontSize: '1.15rem',
-    fontFamily: theme.typography.fontFamily,
     textWrap: 'nowrap',
   },
   returnToTopBar: {

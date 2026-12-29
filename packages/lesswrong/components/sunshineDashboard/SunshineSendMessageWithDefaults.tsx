@@ -46,7 +46,7 @@ const styles = defineStyles('SunshineSendMessageWithDefaults', (theme: ThemeType
     maxWidth: 500,
     backgroundColor: theme.palette.panelBackground.default,
     padding:12,
-    boxShadow: theme.palette.boxShadow.sunshineSendMessage,
+    boxShadow: `0 0 10px ${theme.palette.boxShadowColor(.5)}`,
   },
   sendMessageButton: {
     marginTop: 8,

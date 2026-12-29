@@ -36,7 +36,7 @@ const styles = defineStyles("KarmaChangeNotifier", (theme: ThemeType) => ({
   starIcon: {
     color: theme.palette.header.text,
     ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.text.bannerAdOverlay,
+      color: theme.palette.grey[1000],
     }),
   },
   pointBadge: {

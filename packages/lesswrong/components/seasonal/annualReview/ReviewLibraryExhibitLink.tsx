@@ -56,20 +56,20 @@ const styles = defineStyles('ReviewLibraryExhibitLink', (theme: ThemeType) => {
       width: 'max-content', maxWidth: 'min(240px, 66cqw)', padding: '10px 14px 11px',
       color: theme.palette.text.primary, background: theme.palette.panelBackground.default, border: theme.palette.border.faint, borderRadius: 2,
       boxShadow: `0 1px 2px ${theme.palette.boxShadowColor(.1)}, 0 8px 22px ${theme.palette.boxShadowColor(.16)}`,
-      font: `normal 15px/1.28 ${theme.palette.fonts.headerStack}`, textAlign: 'left', pointerEvents: 'none',
+      font: "normal 15px/1.28 var(--lw-font-header)", textAlign: 'left', pointerEvents: 'none',
       opacity: 0, visibility: 'hidden', transition: 'opacity 80ms, visibility 80ms',
     },
     alignLeft: { left: 0, transform: 'none' },
     alignRight: { left: 'auto', right: 0, transform: 'none' },
     kicker: {
       display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12,
-      font: `600 8.5px/1.2 ${theme.palette.fonts.sansSerifStack}`, letterSpacing: '.13em', textTransform: 'uppercase', color: theme.palette.text.dim3,
+      font: "600 8.5px/1.2 var(--lw-font-sans)", letterSpacing: '.13em', textTransform: 'uppercase', color: theme.palette.grey[600],
     },
     kickerCategory: { fontWeight: 500, opacity: .78, textAlign: 'right' },
     title: { textWrap: 'balance' },
     byline: {
       display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 14,
-      font: `400 12.5px/1.3 ${theme.palette.fonts.sansSerifStack}`, color: theme.palette.greyAlpha(.66),
+      font: "400 12.5px/1.3 var(--lw-font-sans)", color: theme.palette.greyAlpha(.66),
     },
     laureate: {
       padding: '13px 17px 13px', maxWidth: 'min(260px, 70cqw)', gap: 6,

@@ -85,7 +85,7 @@ const profilePageTabbedSectionUnsharedStyles = defineStyles("ProfilePageTabbedSe
     margin: 0,
   },
   profileTab: {
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 13,
     fontWeight: 400,
     background: "none",
@@ -108,7 +108,6 @@ const profilePageTabbedSectionUnsharedStyles = defineStyles("ProfilePageTabbedSe
     display: "flex",
     alignItems: "start",
     gap: 8,
-    fontFamily: theme.typography.fontFamily,
     fontSize: 14,
     color: theme.palette.text.dim60,
     position: "relative",

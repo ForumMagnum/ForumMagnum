@@ -9,7 +9,7 @@ import UsersSearchAutoComplete from "../search/UsersSearchAutoComplete";
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import uniq from 'lodash/uniq';
 
-const coauthorsListEditorStyles = defineStyles('CoauthorsListEditor', (theme: ThemeType) => ({
+const coauthorsListEditorStyles = defineStyles('CoauthorsListEditor', () => ({
   root: {
     display: 'flex',
   },
@@ -19,7 +19,7 @@ const coauthorsListEditorStyles = defineStyles('CoauthorsListEditor', (theme: Th
   },
   item: {
     listStyle: "none",
-    fontFamily: theme.typography.fontFamily
+    fontFamily: "var(--lw-font-sans)"
   },
 }));
 

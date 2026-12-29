@@ -1,13 +1,9 @@
 import React from 'react';
 import type { ChangeMetrics } from '../../server/collections/revisions/collection';
-import classNames from 'classnames';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 
 const styles = defineStyles("ChangeMetricsDisplay", (theme: ThemeType) => ({
-  root: {
-    fontFamily: theme.typography.fontFamily,
-  },
   charsAdded: {
     color: theme.palette.text.charsAdded,
   },
@@ -27,7 +23,7 @@ const ChangeMetricsDisplay = ({changeMetrics, showCharacters, className}: {
   const characters = showCharacters ? " characters" : "";
   const classes = useStyles(styles);
 
-  return <span className={classNames(classes.root, className)}>
+  return <span className={className}>
     {(added>0 && removed>0)
       && <>(<span className={classes.charsAdded}>+{added}</span>/<span className={classes.charsRemoved}>-{removed}</span>{characters})</>}
     {(added>0 && removed===0)

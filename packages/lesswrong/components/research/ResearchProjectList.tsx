@@ -116,7 +116,7 @@ const styles = defineStyles('ResearchProjectList', (theme: ThemeType) => ({
   title: {
     fontSize: 32,
     fontWeight: 400,
-    fontFamily: theme.palette.fonts.headerStack,
+    fontFamily: "var(--lw-font-header)",
     color: theme.palette.text.primary,
     margin: 0,
   },
@@ -153,7 +153,7 @@ const styles = defineStyles('ResearchProjectList', (theme: ThemeType) => ({
     flex: 'none',
     fontSize: 17,
     fontWeight: 600,
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
     color: theme.palette.text.primary,
     whiteSpace: 'nowrap',
     overflow: 'hidden',

@@ -97,7 +97,7 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     p: pBodyStyle(theme),
     '.mapboxgl-popup': {
       willChange: 'auto !important',
-      zIndex: theme.zIndexes.styledMapPopup
+      zIndex: 6
     },
     // Font fallback to ensure that all greek letters just directly render as Arial
     '@font-face': [{

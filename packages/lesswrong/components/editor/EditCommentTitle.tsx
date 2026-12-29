@@ -8,7 +8,7 @@ const styles = defineStyles('EditCommentTitle', (theme: ThemeType) => ({
   root: {
     color: theme.typography.display3.color,
     fontWeight: theme.typography.display3.fontWeight,
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     letterSpacing: theme.typography.display3.letterSpacing,
     lineHeight: theme.typography.display3.lineHeight,
     marginLeft: theme.typography.display3.marginLeft,

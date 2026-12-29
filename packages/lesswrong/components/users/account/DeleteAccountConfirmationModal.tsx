@@ -30,7 +30,6 @@ const styles = defineStyles("DeleteAccountConfirmationModal", (theme: ThemeType)
     fontSize: 24
   },
   text: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 14,
     lineHeight: '20px',
     fontWeight: 500,

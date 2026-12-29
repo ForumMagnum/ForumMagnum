@@ -36,7 +36,7 @@ const styles = defineStyles("FeedPostsHighlight", (theme: ThemeType) => ({
   },
   highlightContinue: {
     marginTop: 16,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     '&& a, && a:hover': {
       color: theme.palette.primary.main,
     },

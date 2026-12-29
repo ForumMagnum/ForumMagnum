@@ -67,7 +67,7 @@ const styles = defineStyles('ModerationGuidelinesEditForm', (theme: ThemeType) =
     fontSize: "16px",
     marginLeft: "5px",
     "&:hover": {
-      background: theme.palette.buttons.hoverGrayHighlight,
+      background: theme.palette.panelBackground.darken05,
     }
   },
   submitButton: {

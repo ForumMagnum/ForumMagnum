@@ -45,7 +45,7 @@ const styles = defineStyles('MessagesNewForm', (theme: ThemeType) => ({
   rootMinimalist: {
     padding: "0 2px 0 10px",
     border: theme.palette.border.extraFaint,
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     backgroundColor: theme.palette.grey[100],
     width: "100%",
     '& form': {
@@ -74,7 +74,7 @@ const styles = defineStyles('MessagesNewForm', (theme: ThemeType) => ({
     alignSelf: "end",
   },
   formButton: {
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     marginLeft: "5px",
     paddingBottom: 2,
     fontSize: 16,
@@ -96,7 +96,7 @@ const styles = defineStyles('MessagesNewForm', (theme: ThemeType) => ({
     background: "transparent",
     fontWeight: 500,
     '&:hover': {
-      backgroundColor: theme.palette.background.primaryDim,
+      backgroundColor: "light-dark(#e2f1f4,#28383e)",
     },
   },
   messageInputForm: {

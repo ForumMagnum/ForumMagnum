@@ -49,7 +49,6 @@ const styles = defineStyles('UltraFeedAddReactionButton', (theme: ThemeType) => 
     },
   },
   hoverBallot: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
     paddingTop: 12,
     width: 300,
   },

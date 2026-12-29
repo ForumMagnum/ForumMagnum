@@ -12,12 +12,12 @@ import SunshineNewUsersInfo from "./SunshineNewUsersInfo";
 import MetaInfo from "../common/MetaInfo";
 import FormatDate from "../common/FormatDate";
 import FirstContentIcons from "./FirstContentIcons";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('SunshineNewUsersItem', (theme: ThemeType) => ({
   negativeKarma: {
-     color: theme.palette.text.negativeKarmaRed,
+     color: safeForDarkMode("#ff8a80"),
   },
   info: {
     // Wrap between MetaInfo elements. Non-standard CSS which may not work in Firefox.

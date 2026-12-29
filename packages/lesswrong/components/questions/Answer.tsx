@@ -64,7 +64,6 @@ const styles = defineStyles('Answer', (theme: ThemeType) => ({
   vote: {
     display: "flex",
     marginLeft: 10,
-    fontFamily: theme.typography.commentStyle.fontFamily,
     color: theme.palette.grey[500],
     flexShrink: 0,
     flexGrow: 1,
@@ -85,7 +84,7 @@ const styles = defineStyles('Answer', (theme: ThemeType) => ({
   },
   linkIcon: {
     fontSize: "1.2rem",
-    color: theme.palette.icon.dim,
+    color: theme.palette.greyAlpha(0.5),
     margin: "0 4px",
     position: "relative",
   },

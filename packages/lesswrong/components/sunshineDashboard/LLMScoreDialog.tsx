@@ -32,7 +32,7 @@ const styles = defineStyles('LLMScoreDialog', (theme: ThemeType) => ({
     backgroundColor: theme.palette.primary.main,
     color: theme.palette.primary.contrastText,
     border: 'none',
-    borderRadius: theme.borderRadius.default,
+    borderRadius: 0,
     cursor: 'pointer',
     transition: 'background-color 0.2s ease',
     '&:hover': {

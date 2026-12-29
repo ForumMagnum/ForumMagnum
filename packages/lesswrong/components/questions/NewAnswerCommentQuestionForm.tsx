@@ -45,7 +45,7 @@ const styles = defineStyles('NewAnswerCommentQuestionForm', (theme: ThemeType) =
   },
   form: {
     position: "relative",
-    zIndex: theme.zIndexes.textbox,
+    zIndex: 5,
   },
   disabled: {
     cursor: "default",
@@ -60,7 +60,7 @@ const styles = defineStyles('NewAnswerCommentQuestionForm', (theme: ThemeType) =
     position: "fixed",
     inset: 0,
     backgroundColor: theme.palette.panelBackground.default,
-    zIndex: theme.zIndexes.questionPageWhitescreen,
+    zIndex: 4,
   },
   displayWhitescreen: {
     display: "block"

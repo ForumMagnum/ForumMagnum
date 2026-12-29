@@ -1,11 +1,11 @@
 import React from 'react';
 import MetaInfo from "../common/MetaInfo";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('SunshineListCount', (theme: ThemeType) => ({
+const styles = defineStyles('SunshineListCount', () => ({
   overflow: {
-    color: theme.palette.text.red,
+    color: safeForDarkMode("#ff0000"),
   }
 }))
 

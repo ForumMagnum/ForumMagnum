@@ -87,7 +87,7 @@ const styles = defineStyles('TagPreview', (theme: ThemeType) => ({
     borderTop: theme.palette.border.extraFaint,
   },
   footerCount: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.primary.main,
     fontSize: 14,
     fontWeight: 600,

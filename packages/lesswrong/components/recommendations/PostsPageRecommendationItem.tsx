@@ -22,12 +22,11 @@ const styles = defineStyles("PostsPageRecommendationItem", (theme: ThemeType) =>
     gap: "10px",
     alignItems: "baseline",
     color: theme.palette.grey[600],
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 13,
     fontWeight: 500,
     padding: "10px 0",
     cursor: "pointer",
-    borderRadius: theme.borderRadius.default,
     "&:hover": {
       background: theme.palette.grey[100],
     },

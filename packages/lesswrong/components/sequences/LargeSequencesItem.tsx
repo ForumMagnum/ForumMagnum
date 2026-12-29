@@ -29,7 +29,6 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
     marginTop: 40,
     marginBottom: 40,
     background: theme.palette.panelBackground.default,
-    borderRadius: theme.borderRadius.default,
     width: "100%",
     overflow: "hidden",
     position: "relative"

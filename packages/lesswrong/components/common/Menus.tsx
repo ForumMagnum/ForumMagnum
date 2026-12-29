@@ -6,11 +6,11 @@ import ButtonBase from '@/lib/vendor/@material-ui/core/src/ButtonBase';
 
 export const styles = defineStyles("MenuItem", theme => ({
   root: {
-    fontFamily: theme.isLW ? theme.palette.fonts.sansSerifStack : theme.typography.subheading.fontFamily,
-    fontSize: theme.isLW ? 14.3 : theme.typography.subheading.fontSize,
-    fontWeight: theme.typography.subheading.fontWeight,
-    lineHeight: theme.isLW ? "1.1em" : theme.typography.subheading.lineHeight,
-    color: theme.isLW ? theme.palette.grey[800] : theme.typography.subheading.color,
+    fontFamily: theme.isLW ? "var(--lw-font-sans)" : "var(--lw-font-serif)",
+    fontSize: theme.isLW ? 14.3 : 15,
+    fontWeight: 400,
+    lineHeight: theme.isLW ? "1.1em" : "1.5em",
+    color: theme.isLW ? theme.palette.grey[800] : theme.palette.grey[600],
     height: 24,
     boxSizing: 'content-box',
     width: 'auto',

@@ -173,7 +173,7 @@ const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
   checkboxLabel: {
     cursor: 'pointer',
     fontSize: '1.15rem',
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     textWrap: 'nowrap',
   },
   enrichedTagFilterNotice: {

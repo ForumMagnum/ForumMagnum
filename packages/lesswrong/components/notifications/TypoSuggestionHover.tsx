@@ -52,7 +52,7 @@ const styles = defineStyles('TypoSuggestionHover', (theme: ThemeType) => ({
     padding: 8,
     background: theme.palette.panelBackground.darken02,
     borderRadius: 4,
-    fontFamily: theme.typography.code.fontFamily,
+    fontFamily: "var(--lw-font-mono)",
     fontSize: 13,
     lineHeight: '20px',
     whiteSpace: 'pre-wrap',

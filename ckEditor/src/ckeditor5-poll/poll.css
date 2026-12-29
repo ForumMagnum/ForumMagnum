@@ -121,7 +121,6 @@
   font-family: var(--palette-fonts-sansSerifStack);
   text-align: center;
   background: var(--forum-event-background);
-  border-radius: calc(var(--borderRadius-default) * 1px);
   margin: 10px 0;
   padding: 20px;
 }

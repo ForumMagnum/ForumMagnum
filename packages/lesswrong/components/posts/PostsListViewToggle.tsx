@@ -23,8 +23,8 @@ const styles = defineStyles("PostsListViewToggle", (theme: ThemeType) => ({
     padding: "2px 4px",
     background: theme.palette.primary.main,
     color: theme.palette.text.alwaysWhite,
-    borderRadius: theme.borderRadius.small,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    borderRadius: 3,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 11,
     fontWeight: 600,
     [breakpoints.down("sm")]: {

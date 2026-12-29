@@ -21,12 +21,11 @@ import { MenuItem } from "../common/Menus";
 
 const styles = defineStyles('PostSharingSettings', (theme: ThemeType) => ({
   linkSharingPreview: {
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
   },
   sharingSettingsDialog: {
     width: 500,
     padding: 16,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.text.normal,
   },
   sharingPermissionsRow: {

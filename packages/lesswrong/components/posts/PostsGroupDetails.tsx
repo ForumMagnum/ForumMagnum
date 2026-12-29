@@ -26,11 +26,11 @@ const styles = defineStyles('PostsGroupDetails', (theme: ThemeType) => ({
     marginTop: -10,
   },
   notRecentDiscussionTitle: {
-    fontFamily: theme.typography.body1.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
   },
   recentDiscussionTitle: {
     fontSize: 16,
-    fontFamily: theme.typography.fontFamily
+    fontFamily: "var(--lw-font-sans)"
   },
   root: {
     marginBottom: 12, 

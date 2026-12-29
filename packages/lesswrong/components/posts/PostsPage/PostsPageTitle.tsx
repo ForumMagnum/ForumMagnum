@@ -15,8 +15,8 @@ export const postsPageTitleStyles = defineStyles("PostsPageTitle", (theme: Theme
   root: {
     fontWeight: theme.typography.display3.fontWeight,
     letterSpacing: theme.typography.display3.letterSpacing,
-    fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontVariantNumeric: "var(--lw-content-numerals)",
+    fontFamily: "var(--lw-font-header)",
     marginTop: 0,
     marginLeft: 0,
     marginBottom: 0,
@@ -32,10 +32,10 @@ export const postsPageTitleStyles = defineStyles("PostsPageTitle", (theme: Theme
     },
   },
   draft: {
-    color: theme.palette.text.dim4
+    color: theme.palette.grey[500]
   },
   question: {
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     display: "block",
   },
   link: {

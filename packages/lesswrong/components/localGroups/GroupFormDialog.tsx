@@ -58,10 +58,10 @@ const localGroupsEditQuery = gql(`
   }
 `);
 
-const styles = defineStyles('GroupFormDialog', (theme: ThemeType) => ({
+const styles = defineStyles('GroupFormDialog', () => ({
   localGroupForm: {
     "& div": {
-      fontFamily: theme.typography.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
     },
     "& .editor": {
       minHeight: 50,

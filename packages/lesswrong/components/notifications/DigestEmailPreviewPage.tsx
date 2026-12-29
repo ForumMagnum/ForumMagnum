@@ -339,7 +339,7 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
     whiteSpace: "nowrap",
   },
   scratchLabel: {
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     fontSize: 10,
     fontWeight: 500,
     textTransform: "uppercase",

@@ -14,10 +14,10 @@ import { useStyles } from '@/components/hooks/useStyles';
 const styles = defineStyles('BookmarkButton', (theme: ThemeType) => ({
   container: {
     cursor: "pointer",
-    color: theme.palette.icon.dim3,
+    color: theme.palette.grey[400],
   },
   iconWithText: {
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     display: "inline-block",
     marginRight: 20,
     "@media print": { display: "none" },

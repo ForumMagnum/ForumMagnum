@@ -12,7 +12,7 @@ const styles = defineStyles('SidebarActionMenu', (theme: ThemeType) => ({
     alignItems: "center",
     backgroundColor: theme.palette.grey[50],
     paddingLeft: 16,
-    zIndex: theme.zIndexes.sidebarActionMenu,
+    zIndex: 3,
   },
 }))
 

@@ -146,7 +146,7 @@ const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
     marginBottom: 2,
   },
   contentTitle: {
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
     fontSize: 22,
     lineHeight: 1.3,
     color: theme.palette.text.normal,
@@ -230,11 +230,11 @@ const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
   },
   primaryButton: {
     background: theme.palette.primary.main,
-    color: theme.palette.buttons.primaryDarkText,
+    color: theme.palette.text.alwaysWhite,
     marginLeft: "auto",
     "&:hover": {
       opacity: 0.9,
-      color: theme.palette.buttons.primaryDarkText,
+      color: theme.palette.text.alwaysWhite,
     },
     "&:disabled": {
       cursor: "default",

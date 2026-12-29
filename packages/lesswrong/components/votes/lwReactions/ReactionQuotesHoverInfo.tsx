@@ -11,9 +11,6 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("ReactionQuotesHoverInfo", (theme: ThemeType) => ({
-  root: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
-  },
   quote: {
     borderTop: theme.palette.border.faint,
     paddingTop: 8,
@@ -90,7 +87,7 @@ const ReactionQuotesHoverInfo = ({react, quote, voteProps, commentBodyRef}: {
   const netQuoteReactionCount = sumBy(reactionsToQuote, (reaction) => reaction.reactType==="disagreed"?-1:1)
   const setCurrentUserQuoteReaction = (reactionName: EmojiReactName, reaction: VoteOnReactionType) => setCurrentUserReaction(reactionName, reaction, quote);
 
-  return <div className={classes.root}>
+  return <div>
     <div key={quote} className={classes.quote}>
       <div className={classes.tinyQuoteRow} onMouseEnter={() => handleHoverQuote(quote)} onMouseLeave={() => handleLeaveQuote()}>
         <div className={classes.tinyQuoteWrapper}>

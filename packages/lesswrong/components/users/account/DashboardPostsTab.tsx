@@ -33,7 +33,7 @@ const styles = defineStyles('DashboardPostsTab', (theme: ThemeType) => ({
     alignItems: 'center',
     cursor: 'pointer',
     fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.grey[500],
     transition: 'color 0.12s ease',
     '&:hover': {

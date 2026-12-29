@@ -24,7 +24,6 @@ const GoogleServiceAccountSessionAdminInfoMultiQuery = gql(`
 const styles = defineStyles('SunshineGoogleServiceAccount', (theme: ThemeType) => ({
   root: {
     padding: 12,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontWeight: 500,
     color: theme.palette.warning.main
   }

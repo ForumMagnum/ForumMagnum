@@ -38,7 +38,7 @@ const styles = defineStyles("LWPostsPageTopHeaderVote", (theme: ThemeType) => ({
   },
   voteScore: {
     color: theme.palette.grey[600],
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     position: 'relative',
     zIndex: theme.zIndexes.postsVote,
     fontSize: '1rem',

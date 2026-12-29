@@ -141,7 +141,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     }),
   },
   commentsBackground: {
-    backgroundColor: theme.palette.panelBackground.postsItemExpandedComments,
+    backgroundColor: theme.palette.grey[50],
     [breakpoints.down('xs')]: {
       paddingLeft: 4,
       paddingRight: 4
@@ -202,7 +202,7 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     flex: 1000,
     maxWidth: "fit-content",
     ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.text.bannerAdDim,
+      color: theme.palette.text.dim60,
     }),
     [breakpoints.down('xs')]: {
       justifyContent: "flex-end",
@@ -301,7 +301,6 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   },
   subtitle: {
     color: theme.palette.grey[700],
-    fontFamily: theme.typography.commentStyle.fontFamily,
 
     [breakpoints.up('sm')]: {
       position: "absolute",

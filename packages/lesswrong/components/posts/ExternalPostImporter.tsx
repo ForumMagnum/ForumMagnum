@@ -60,7 +60,7 @@ const styles = defineStyles('ExternalPostImporter', (theme: ThemeType) => ({
     flexDirection: 'column',
     width: "100%",
     padding: '12px 16px',
-    borderRadius: theme.borderRadius.quickTakesEntry
+    borderRadius: 3
   },
   loadingDots: {
     marginTop: -8,
@@ -68,7 +68,7 @@ const styles = defineStyles('ExternalPostImporter', (theme: ThemeType) => ({
   input: {
     fontWeight: 500,
     backgroundColor: theme.palette.grey[100],
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     boxShadow: `0px 0px 10px ${theme.palette.inverseGreyAlpha(1)}, 0 0 0 10px ${theme.palette.inverseGreyAlpha(1)}`,
     padding: '12px 8px',
     '&:hover, &:focus': {
@@ -133,7 +133,7 @@ const styles = defineStyles('ExternalPostImporter', (theme: ThemeType) => ({
     marginTop: 20,
     fontSize: '2.5em',
     fontWeight: 500,
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
   },
   importButton: {
     width: 120

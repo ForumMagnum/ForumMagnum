@@ -14,7 +14,6 @@ const styles = defineStyles('SubscribedItem', (theme: ThemeType) => ({
     marginLeft: -8,
     borderRadius: 4,
     fontSize: 14,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[800],
     '&:hover': {
       background: theme.palette.greyAlpha(0.04),

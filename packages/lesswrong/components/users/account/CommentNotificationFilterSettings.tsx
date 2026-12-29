@@ -79,7 +79,6 @@ const styles = defineStyles('CommentNotificationFilterSettings', (theme: ThemeTy
   optionBody: {
     flex: 1,
     minWidth: 0,
-    fontFamily: theme.typography.fontFamily,
   },
   optionHeader: {
     display: 'flex',
@@ -117,7 +116,7 @@ const styles = defineStyles('CommentNotificationFilterSettings', (theme: ThemeTy
     cursor: 'auto',
   },
   input: {
-    fontFamily: theme.typography.code.fontFamily,
+    fontFamily: "var(--lw-font-mono)",
     lineHeight: 1.42,
     display: 'block',
     width: '100%',

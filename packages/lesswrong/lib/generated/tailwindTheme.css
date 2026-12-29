@@ -22,9 +22,6 @@
   --text-color-primary: var(--lw-text-color-primary);
   --text-color-secondary: var(--lw-text-color-secondary);
   --text-color-dim: var(--lw-text-color-dim);
-  --text-color-dim2: var(--lw-text-color-dim2);
-  --text-color-dim3: var(--lw-text-color-dim3);
-  --text-color-dim4: var(--lw-text-color-dim4);
   --text-color-dim40: var(--lw-text-color-dim40);
   --text-color-dim55: var(--lw-text-color-dim55);
   --text-color-dim60: var(--lw-text-color-dim60);
@@ -34,7 +31,6 @@
   --text-color-always-black: var(--lw-text-color-always-black);
   --text-color-inverted-background-text: var(--lw-text-color-inverted-background-text);
   --text-color-warning: var(--lw-text-color-warning);
-  --text-color-banner-ad-overlay: var(--lw-text-color-banner-ad-overlay);
   --background-color-default: var(--lw-background-color-default);
   --background-color-paper: var(--lw-background-color-paper);
   --background-color-page-active-area-background: var(--lw-background-color-page-active-area-background);
@@ -62,7 +58,6 @@
   --color-lw-tertiary-dark: var(--lw-color-lw-tertiary-dark);
   --color-link-color: var(--lw-color-link-color);
   --color-link-visited: var(--lw-color-link-visited);
-  --color-link-dim: var(--lw-color-link-dim);
   --color-grey-0: var(--lw-color-grey-0);
   --color-grey-10: var(--lw-color-grey-10);
   --color-grey-20: var(--lw-color-grey-20);

@@ -26,7 +26,7 @@ const styles = defineStyles('CommentsNode', (theme: ThemeType) => ({
     height:"100%",
     cursor:"pointer",
     '&:hover': {
-      backgroundColor: theme.palette.commentParentScrollerHover,
+      backgroundColor: theme.palette.greyAlpha(0.075),
     }
   },
   children: {

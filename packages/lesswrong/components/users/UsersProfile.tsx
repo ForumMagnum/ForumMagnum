@@ -104,7 +104,7 @@ const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
   icon: {
     '&$specificalz': {
       fontSize: 18,
-      color: theme.palette.icon.dim,
+      color: theme.palette.greyAlpha(0.5),
       marginRight: 4
     }
   },

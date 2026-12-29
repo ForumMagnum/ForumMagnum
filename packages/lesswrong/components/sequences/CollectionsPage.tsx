@@ -51,7 +51,6 @@ const styles = defineStyles('CollectionsPage', (theme: ThemeType) => ({
   section: {
     marginBottom: 50,
     background: theme.palette.background.pageActiveAreaBackground,
-    borderRadius: theme.borderRadius.default,
     padding: PADDING,
     maxWidth: COLLECTION_WIDTH,
     marginLeft: "auto",
@@ -70,10 +69,10 @@ const styles = defineStyles('CollectionsPage', (theme: ThemeType) => ({
     }
   },
   startReadingButton: {
-    background: theme.palette.buttons.startReadingButtonBackground,
+    background: theme.palette.panelBackground.darken05,
     fontWeight: 500,
     fontSize: "14px",
-    fontFamily: theme.typography.commentStyle.fontFamily
+    fontFamily: "var(--lw-font-sans)"
   },
   title: {
     fontWeight: "bold",

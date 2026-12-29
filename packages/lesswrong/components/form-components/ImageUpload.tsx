@@ -77,7 +77,7 @@ const styles = defineStyles('ImageUpload', (theme: ThemeType) => ({
     marginRight: 8,
   },
   removeButton: {
-    color: theme.palette.icon.dim,
+    color: theme.palette.greyAlpha(0.5),
   },
   removeProfileImageButton: {
     textTransform: "none",

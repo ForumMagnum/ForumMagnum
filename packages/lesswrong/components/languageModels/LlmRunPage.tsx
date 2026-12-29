@@ -60,7 +60,7 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
   title: {
     margin: 0,
     paddingLeft: 14,
-    borderLeft: theme.typography.blockquote.borderLeft,
+    borderLeft: `solid 3px ${theme.palette.grey[300]}`,
     fontSize: 22,
     lineHeight: 1.35,
     fontWeight: 600,
@@ -150,7 +150,7 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     position: "relative",
     padding: "12px 40px 12px 14px",
     background: theme.palette.panelBackground.darken04,
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
   },
   copyButtonPosition: {
     position: "absolute",
@@ -172,7 +172,7 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
     "--icon-size": "16px",
   },
   promptText: {
-    fontFamily: theme.typography.code.fontFamily,
+    fontFamily: "var(--lw-font-mono)",
     fontSize: 12.5,
     lineHeight: 1.5,
     whiteSpace: "pre-wrap",
@@ -216,7 +216,7 @@ const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
   errorDetail: {
     display: "block",
     marginTop: 2,
-    fontFamily: theme.typography.code.fontFamily,
+    fontFamily: "var(--lw-font-mono)",
     fontSize: 12.5,
     color: theme.palette.text.dim60,
   },

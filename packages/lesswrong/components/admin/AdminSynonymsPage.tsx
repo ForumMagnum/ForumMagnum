@@ -16,9 +16,9 @@ import { useStyles } from "@/components/hooks/useStyles";
 import { getClassName } from '@/lib/jssStyles';
 import type { styles as muiButtonStyles } from '@/lib/vendor/@material-ui/core/src/Button/Button';
 
-const styles = defineStyles("AdminSynonymsPage", (theme: ThemeType) => ({
+const styles = defineStyles("AdminSynonymsPage", () => ({
   root: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     display: "flex",
     flexDirection: "column",
     gap: "6px",

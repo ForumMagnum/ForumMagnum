@@ -61,8 +61,8 @@ const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
     columnGap: SECONDARY_SPACING,
     flexWrap: 'wrap',
     fontSize: '1.4rem',
-    fontFamily: theme.typography.uiSecondary.fontFamily,
-    color: theme.palette.text.dim3
+    fontFamily: "var(--lw-font-serif)",
+    color: theme.palette.grey[600]
   },
   secondaryInfo: {
     flexGrow: 1,

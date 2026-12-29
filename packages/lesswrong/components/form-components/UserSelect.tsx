@@ -5,14 +5,14 @@ import ErrorBoundary from "../common/ErrorBoundary";
 import UsersSearchAutoComplete from "../search/UsersSearchAutoComplete";
 import SingleUsersItem from "./SingleUsersItem";
 
-const styles = defineStyles('FormUserSelect', (theme: ThemeType) => ({
+const styles = defineStyles('FormUserSelect', () => ({
   root: {
     display: "flex",
     alignItems: "center"
   },
   item: {
     listStyle: "none",
-    fontFamily: theme.typography.fontFamily
+    fontFamily: "var(--lw-font-sans)"
   },
 }));
 

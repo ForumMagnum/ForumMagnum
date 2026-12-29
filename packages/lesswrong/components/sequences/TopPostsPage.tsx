@@ -20,7 +20,7 @@ import ContentStyles from "../common/ContentStyles";
 import Loading from "../vulcan-core/Loading";
 import { SpotlightItem, type SpotlightItemStyles } from "../spotlights/SpotlightItem";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '../hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import PredictedTopPostsList from "../review/PredictedTopPostsList";
@@ -131,7 +131,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     marginRight: "auto",
     marginLeft: "auto",
     '&:hover $imageGridHeader': {
-      background: theme.palette.leastwrong.imageGridHeader
+      background: safeForDarkMode("rgba(241, 209, 150, .4)")
     },
     '&:hover $toggleIcon': {
       opacity: 1
@@ -197,7 +197,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     cursor: 'pointer',
     transition: 'background 0.2s ease-in, width 0.5s ease-in-out',
     '&&&:hover': {
-      background: theme.palette.leastwrong.imageGridHeaderHighlighted
+      background: safeForDarkMode("rgba(241, 209, 150, .75)")
     },
     [breakpoints.up(800)]: {
       width: IMAGE_GRID_HEADER_WIDTH,
@@ -271,7 +271,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     zIndex: -1,
     transition: "opacity 0.2s ease-in",
     objectPosition: "right",
-    background: theme.palette.leastwrong.imageGridBackground,
+    background: safeForDarkMode("#f8f4ee"),
     display: 'flex',
     flexDirection: 'column',
   },
@@ -363,7 +363,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
   imageGridPostBody: {
     borderRight: `1px solid ${theme.palette.text.alwaysWhite}`,
     borderBottom: `1px solid ${theme.palette.text.alwaysWhite}`,
-    background: `linear-gradient(0deg, ${theme.palette.leastwrong.postBodyScrim}, transparent 60%)`,
+    background: safeForDarkMode("linear-gradient(0deg, rgba(0,0,0,var(--top-posts-page-scrim-opacity)), transparent 60%)"),
     display: "flex",
     flexDirection: "column",
     justifyContent: "space-between",
@@ -372,7 +372,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     zIndex: 4,
     transition: 'backdrop-filter 0.5s ease-in-out, --top-posts-page-scrim-opacity 0.5s ease-in-out',
     '&&&:hover': {
-      background: theme.palette.leastwrong.highlightedPost,
+      background: safeForDarkMode("rgba(0,0,0,0.27)"),
       backdropFilter: "none",
     },
     // The `:not(:has()) is to avoid forcing the author name to display when the cell is in the "Show All" state
@@ -396,7 +396,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     transition: "opacity 0.2s ease-in",
     transitionDelay: '0.2s',
     objectPosition: "right",
-    background: theme.palette.leastwrong.imageGridBackground,
+    background: safeForDarkMode("#f8f4ee"),
     display: 'flex',
     flexDirection: 'column',
   },
@@ -458,7 +458,7 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
       lineHeight: theme.typography.display3.lineHeight,
       marginLeft: theme.typography.display3.marginLeft,
       marginTop: 0,
-      fontFamily: theme.typography.headerStyle.fontFamily,
+      fontFamily: "var(--lw-font-header)",
     }
   },
   categoryTitle: {

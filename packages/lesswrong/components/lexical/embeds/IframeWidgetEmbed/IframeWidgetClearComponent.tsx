@@ -13,7 +13,7 @@ const styles = defineStyles('IframeWidgetClearComponent', (theme: ThemeType) => 
     gap: 8,
     margin: '4px 0',
     color: theme.palette.grey[500],
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 12,
     lineHeight: '16px',
     userSelect: 'none',

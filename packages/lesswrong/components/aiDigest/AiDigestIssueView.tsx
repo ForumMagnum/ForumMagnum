@@ -97,7 +97,6 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
   aiNoteLabel: {
     marginBottom: aiDigestPresentation.aiNote.labelMarginBottom,
     color: "light-dark(#596650, #aab7a0)",
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: aiDigestPresentation.aiNote.labelFontSize,
     fontWeight: aiDigestPresentation.aiNote.labelFontWeight,
     letterSpacing: aiDigestPresentation.aiNote.labelLetterSpacing,
@@ -118,14 +117,13 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
     padding: "15px 20px 16px",
     borderRadius: 6,
     background: theme.palette.panelBackground.darken05,
-    color: theme.palette.text.dim2,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    color: theme.palette.grey[800],
     fontSize: 13,
     lineHeight: 1.55,
   },
   customPromptLabel: {
     marginBottom: 6,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     fontSize: aiDigestPresentation.aiNote.labelFontSize,
     fontWeight: aiDigestPresentation.aiNote.labelFontWeight,
     letterSpacing: aiDigestPresentation.aiNote.labelLetterSpacing,
@@ -241,8 +239,7 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
     display: "flex",
     alignItems: "center",
     flexWrap: "wrap",
-    color: theme.palette.text.dim3,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    color: theme.palette.grey[600],
   },
   headlineMetadata: {
     marginBottom: aiDigestPresentation.headline.metadataMarginBottom,
@@ -256,7 +253,7 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
   },
   metadataSeparator: {
     margin: "0 6px",
-    color: theme.palette.text.dim4,
+    color: theme.palette.grey[500],
   },
   emphasizedMetadataAuthor: {
     color: theme.palette.text.normal,
@@ -267,7 +264,7 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
     display: "inline-flex",
     alignItems: "center",
     marginLeft: 7,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     opacity: 0.72,
     textDecoration: "none",
     "&:hover": {
@@ -330,7 +327,7 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
   reason: {
     minWidth: 0,
     flex: `1 1 ${aiDigestPresentation.footer.reasonFlexBasis}px`,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     fontSize: aiDigestPresentation.footer.reasonFontSize,
     fontStyle: "italic",
     lineHeight: aiDigestPresentation.footer.reasonLineHeight,
@@ -444,12 +441,12 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
   },
   quietAuthor: {
     marginLeft: aiDigestPresentation.curated.bylineMarginLeft,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     fontSize: aiDigestPresentation.curated.bylineFontSize,
   },
   missingItem: {
     padding: aiDigestPresentation.missingItem.padding,
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     fontSize: aiDigestPresentation.missingItem.fontSize,
     fontStyle: "italic",
   },

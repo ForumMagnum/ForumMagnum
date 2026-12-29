@@ -48,7 +48,6 @@ const styles = defineStyles("CookieDialog", (theme: ThemeType) => ({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: theme.palette.grey[100],
-    borderRadius: theme.borderRadius.default,
   },
   categoryLabel: {
     paddingLeft: 6,

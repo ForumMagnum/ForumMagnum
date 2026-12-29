@@ -19,7 +19,7 @@ const styles = defineStyles("CommentFrame", (theme: ThemeType) => ({
     }
   },
   commentsNodeRoot: {
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
   },
   child: {
     marginLeft: 8,

@@ -4,7 +4,7 @@ import type { TypedFieldApi } from "@/components/tanstack-form-components/BaseAp
 
 const styles = defineStyles('FormComponentColorPicker', (theme: ThemeType) => ({
   root: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
   },
   label: {
     color: theme.palette.greyAlpha(0.54),

@@ -28,7 +28,7 @@ const styles = defineStyles("SequenceEditHeader", (theme: ThemeType) => ({
       background: theme.palette.greyAlpha(0.06),
     },
     "& textarea::placeholder": {
-      color: theme.palette.text.sequenceTitlePlaceholder,
+      color: theme.palette.inverseGreyAlpha(0.5),
       opacity: 1,
     },
   },

@@ -22,7 +22,6 @@ const styles = defineStyles('TagMultiselect', (theme: ThemeType) => ({
   },
   greyContainer: {
     width: "100%",
-    borderRadius: theme.borderRadius.default,
     background: theme.palette.panelBackground.loginInput,
     color: `${theme.palette.grey[1000]} !important`,
     fontSize: 14,

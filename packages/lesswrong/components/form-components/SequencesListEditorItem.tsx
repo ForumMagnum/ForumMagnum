@@ -47,13 +47,13 @@ const styles = defineStyles('SequencesListEditorItem', (theme: ThemeType) => ({
     cursor: "pointer",
   },
   removeIcon: {
-    color: `${theme.palette.icon.dim5} !important`
+    color: `${theme.palette.greyAlpha(0.3)} !important`
   },
   dragHandle: {
     pointerEvents: "none",
     position: "absolute",
     display: "block !important",
-    color: theme.palette.icon.dim,
+    color: theme.palette.greyAlpha(0.5),
     margin: "auto",
     top: "0px",
     bottom: "0px",

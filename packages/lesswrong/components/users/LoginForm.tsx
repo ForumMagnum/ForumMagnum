@@ -78,7 +78,7 @@ const styles = defineStyles('LoginForm', (theme: ThemeType) => ({
   },
   primaryBtn: {
     background: theme.palette.primary.main,
-    color: `${theme.palette.buttons.primaryDarkText} !important`,
+    color: `${theme.palette.text.alwaysWhite} !important`,
     fontSize: '0.9em',
     padding: '6px 12px',
     textTransform: 'uppercase',
@@ -87,7 +87,7 @@ const styles = defineStyles('LoginForm', (theme: ThemeType) => ({
   toggle: {
     cursor: 'pointer',
     '&:hover': {
-      color: theme.palette.link.dim,
+      color: theme.palette.text.dim,
     }
   }
 }))

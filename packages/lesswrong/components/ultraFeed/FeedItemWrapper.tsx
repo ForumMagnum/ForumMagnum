@@ -8,7 +8,7 @@ const styles = defineStyles('FeedItemWrapper', (theme: ThemeType) => ({
       marginBottom: 16,
       [breakpoints.down('sm')]: {
         marginBottom: 0,
-        borderBottom: theme.palette.ultraFeed.cardSeparator,
+        borderBottom: `12px solid ${theme.palette.greyAlpha(theme.dark ? 0.15 : 0.005)}`,
       }
     },
   },

@@ -38,7 +38,7 @@ const styles = defineStyles("CookiePolicy", (theme: ThemeType) => ({
     textAlign: "center",
     margin: 30 - PADDING,
     padding: PADDING,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
   },
   heading: {
     paddingTop: 20,

@@ -66,7 +66,7 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
     display: "inline",
     "& svg": {
       fill: "currentColor",
-      color: theme.palette.icon.navigationSidebarIcon,
+      color: theme.palette.text.maxIntensity,
       transform: getIconTransform(theme.forumType),
     }
   },
@@ -99,7 +99,7 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
 },
   },
   navText: {
-    color: theme.dark ? theme.palette.text.bannerAdOverlay : "inherit",
+    color: theme.dark ? theme.palette.grey[1000] : "inherit",
     textTransform: "none !important",
   },
   iconOnlyNavText: {

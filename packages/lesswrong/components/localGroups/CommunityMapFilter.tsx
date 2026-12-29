@@ -65,7 +65,7 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
     height: '0.7em'
   },
   checkedLabel: {
-    color: theme.palette.text.tooltipText,
+    color: theme.palette.text.alwaysWhite,
   },
   filterSection: {
     display: "flex",
@@ -114,7 +114,7 @@ const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
     cursor: "pointer"
   },
   visibilityIcon: {
-    color: theme.palette.icon.dim2,
+    color: theme.palette.greyAlpha(0.4),
     cursor: "pointer",
   },
   addIcon: {

@@ -32,7 +32,7 @@ const styles = defineStyles('ReviewPhaseInformation', (theme: ThemeType) => ({
   faqQuestion: {
     textDecorationLine: 'underline',
     textDecorationStyle: 'dashed',
-    textDecorationColor: theme.palette.text.dim4,
+    textDecorationColor: theme.palette.grey[500],
     textUnderlineOffset: '3px'
   },
 }));

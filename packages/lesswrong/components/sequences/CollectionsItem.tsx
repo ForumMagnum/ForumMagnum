@@ -31,7 +31,7 @@ const styles = defineStyles('CollectionsItem', (theme: ThemeType) => ({
     justifyContent: "space-between",
     width: "100%",
     '&:hover': {
-      boxShadow: theme.palette.boxShadow.sequencesGridItemHover,
+      boxShadow: theme.palette.boxShadow.moreFocused,
     }
   },
   closeButtonWrapper: {

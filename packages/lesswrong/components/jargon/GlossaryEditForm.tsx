@@ -92,10 +92,10 @@ const styles = defineStyles("GlossaryEditForm", (theme: ThemeType) => ({
     maxHeight: 'unset',
   },
   generateButton: {
-    background: theme.palette.buttons.startReadingButtonBackground,
+    background: theme.palette.panelBackground.darken05,
     fontWeight: 500,
     fontSize: 14,
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
   },
   term: {
     padding: 4,
@@ -209,7 +209,7 @@ const styles = defineStyles("GlossaryEditForm", (theme: ThemeType) => ({
   },
   newTermButton: {
     cursor: 'pointer',
-    background: theme.palette.buttons.startReadingButtonBackground,
+    background: theme.palette.panelBackground.darken05,
     borderRadius: 4,
     fontSize: 25,
     fontWeight: 900,

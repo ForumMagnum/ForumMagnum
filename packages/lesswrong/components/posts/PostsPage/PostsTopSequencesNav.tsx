@@ -25,7 +25,7 @@ export const postsTopSequencesNavStyles = defineStyles('PostsTopSequencesNav', (
     display: 'inline-block',
     fontSize: 22,
     verticalAlign: '-webkit-baseline-middle',
-    fontFamily: theme.typography.uiSecondary.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     lineHeight: '24px',
     color: theme.palette.text.dim,
     fontVariantCaps: "small-caps",

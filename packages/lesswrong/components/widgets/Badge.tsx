@@ -23,7 +23,7 @@ const styles = defineStyles("Badge", theme => ({
     position: 'absolute',
     top: -RADIUS,
     right: -RADIUS,
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 12,
     width: RADIUS * 2,
     height: RADIUS * 2,

@@ -111,7 +111,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       width: "100%",
     },
     [`& .${getClassName<PostSubmitStyles>("PostSubmit", "formButton")}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       fontWeight: 500,
       marginLeft: "0 !important",
@@ -146,7 +146,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       },
     },
     [`& .${getClassName<SubmitToFrontpageCheckboxStyles>("SubmitToFrontpageCheckbox", "checkboxLabel")}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       color: theme.palette.greyAlpha(0.68),
     },
@@ -196,7 +196,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     // Base font size for all panel content
     fontSize: 13,
     "& p": {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       margin: "4px 0",
     },
@@ -206,7 +206,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       width: "100%",
     },
     [`& .${muiInputBaseInputClass}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
     },
     [`& .${muiInputUnderlineClass}:before`]: {
@@ -216,13 +216,13 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       borderBottomColor: theme.palette.primary.main,
     },
     [`& .${getClassName<typeof muiInputLabelStyles>("MuiInputLabel", "root")}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       color: theme.palette.greyAlpha(0.5),
     },
     // Select dropdowns
     [`& .${muiSelectClass}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
     },
     // ClearInput (the × button next to selects)
@@ -233,7 +233,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
         position: "static",
         top: "auto",
         padding: "2px 6px",
-        fontFamily: theme.typography.commentStyle.fontFamily,
+        fontFamily: "var(--lw-font-sans)",
         fontSize: 11,
         color: theme.palette.greyAlpha(0.3),
         cursor: "pointer",
@@ -244,16 +244,16 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
     // Date picker labels
     [`& .${getClassName<DatePickerStyles>("DatePicker", "label")}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       color: theme.palette.greyAlpha(0.5),
     },
     [`& .${getClassName<DatePickerStyles>("DatePicker", "input")}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
     },
     [`& .${getClassName<DatePickerStyles>("DatePicker", "timezone")}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 11,
       color: theme.palette.greyAlpha(0.4),
     },
@@ -273,7 +273,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
     // User search inputs (coauthors, sharing)
     [`& .${usersSearchInputClass}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       [`& .${muiSvgIconRootClass}`]: {
         fontSize: 18,
@@ -284,7 +284,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     [`& .${singleUsersItemChipClass}`]: {
       minHeight: 24,
       height: "auto",
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
     },
     // Sortable user lists
@@ -414,7 +414,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
     // User search inputs
     [`& .${usersSearchInputClass}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       [`& .${muiSvgIconRootClass}`]: {
         fontSize: 18,
@@ -423,7 +423,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       padding: 0,
     },
     [`& .${muiInputBaseInputClass}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       padding: 0,
     },
@@ -437,7 +437,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     [`& .${singleUsersItemChipClass}`]: {
       minHeight: 24,
       height: "auto",
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
     },
   },
@@ -584,13 +584,13 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     color: theme.palette.greyAlpha(0.68),
   },
   permissionSelect: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-    '--lw-bold-weight': theme.typography.commentStyle['--lw-bold-weight'],
+    fontFamily: "var(--lw-font-sans)",
+    fontVariantNumeric: "var(--lw-content-numerals)",
+    '--lw-bold-weight': "var(--lw-comment-bold-weight)",
     fontSize: 13,
     minWidth: 90,
     [`& .${muiSelectClass}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       padding: "2px 24px 2px 6px",
     },
@@ -629,14 +629,14 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     flexShrink: 0,
   },
   moderationStyleSelect: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-    '--lw-bold-weight': theme.typography.commentStyle['--lw-bold-weight'],
+    fontFamily: "var(--lw-font-sans)",
+    fontVariantNumeric: "var(--lw-content-numerals)",
+    '--lw-bold-weight': "var(--lw-comment-bold-weight)",
     fontSize: 13,
     flex: 1,
     minWidth: 0,
     [`& .${muiSelectClass}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
       padding: "4px 24px 4px 6px",
       whiteSpace: "nowrap",
@@ -658,7 +658,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     marginBottom: 10,
     // Card title text
     [`& .${getClassName<SocialPreviewUploadStyles>("SocialPreviewUpload", "cardTitle")}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       fontWeight: 700,
     },
@@ -667,18 +667,18 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       minHeight: 40,
     },
     [`& .${getClassName<SocialPreviewUploadStyles>("SocialPreviewUpload", "description")}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
       maxHeight: 56,
     },
     // Revert button
     [`& .${getClassName<SocialPreviewUploadStyles>("SocialPreviewUpload", "revertButton")}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 11,
     },
     // Image upload button
     [`& .${getClassName<ImageUpload2Styles>("ImageUpload2", "button")}`]: {
-      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
       padding: "4px 10px",
       margin: "2px 0",

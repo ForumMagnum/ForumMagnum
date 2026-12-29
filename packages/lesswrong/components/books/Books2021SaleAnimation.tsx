@@ -29,7 +29,7 @@ const styles = defineStyles('Books2021SaleAnimation', (theme: ThemeType) => ({
   },
 
   hide: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 15,
     marginLeft: 16
   },
@@ -39,7 +39,7 @@ const styles = defineStyles('Books2021SaleAnimation', (theme: ThemeType) => ({
     background: theme.palette.buttons.bookCheckoutButton,
     paddingLeft: 16,
     paddingRight: 16,
-    color: `${theme.palette.buttons.primaryDarkText} !important`,
+    color: `${theme.palette.text.alwaysWhite} !important`,
     fontSize: '14px',
     border: 0,
     fontWeight: '500',

@@ -24,7 +24,7 @@ const styles = defineStyles('SubmitToFrontpageCheckbox', (theme: ThemeType) => (
     }
   },
   checkboxLabel: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     color: theme.palette.grey[680],
     verticalAlign: 'middle',

@@ -28,13 +28,11 @@ const styles = defineStyles('SubscriptionsList', (theme: ThemeType) => ({
   title: {
     fontSize: 14,
     fontWeight: 600,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[800],
     margin: 0,
   },
   subscriptionTypeDescription: {
     fontSize: 12,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[500],
     marginTop: 2,
   },

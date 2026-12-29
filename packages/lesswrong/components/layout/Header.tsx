@@ -1,3 +1,4 @@
+import { isBlackBarTitle } from '@/components/seasonal/petrovDay/petrov-day-story/petrovConsts';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { use, createContext, useContext, useState, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
@@ -81,6 +82,14 @@ const contrastTextSelector = [
   `.${getClassName<UsersAccountMenuStyles>("UsersAccountMenu", "userButton")}`,
 ].map(selector => `& ${selector}`).join(", ");
 
+const appBarShadow = (theme: ThemeType) =>
+  `0 1px 1px ${theme.palette.boxShadowColor(.05)}, 0 1px 1px ${theme.palette.boxShadowColor(.05)}`;
+
+const lightModeAppBarBackground = (theme: ThemeType) => {
+  if (theme.isAF) return "#ffffff";
+  return theme.palette.inverseGreyAlpha(isBlackBarTitle ? .1 : .65);
+}
+
 type HeaderHeightContextValue = {
   showFundraiserBanner: boolean;
 };
@@ -88,14 +97,14 @@ const HeaderHeightContext = createContext<HeaderHeightContextValue>({showFundrai
 
 export const styles = defineStyles("Header", (theme: ThemeType) => ({
   appBar: {
-    boxShadow: theme.palette.boxShadow.appBar,
-    color: theme.palette.text.bannerAdOverlay,
+    boxShadow: theme.dark ? "none" : appBarShadow(theme),
+    color: theme.palette.grey[1000],
 
-    background: theme.dark ? theme.palette.panelBackground.bannerAdTranslucent : theme.palette.header.background,
+    background: theme.dark ? theme.palette.panelBackground.bannerAdTranslucent : lightModeAppBarBackground(theme),
     backdropFilter: theme.dark ? 'blur(4px) brightness(1.1)' : 'blur(4px)',
     "&$blackBackgroundAppBar": {
-      boxShadow: theme.dark ? theme.palette.boxShadow.appBarDarkBackground : theme.palette.boxShadow.appBar,
-      background: theme.dark ? theme.palette.panelBackground.appBarDarkBackground : theme.palette.header.background,
+      boxShadow: appBarShadow(theme),
+      background: theme.dark ? 'rgba(255,255,255,0.1)' : lightModeAppBarBackground(theme),
     },
     position: "static",
     width: "100%",
@@ -163,7 +172,7 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     },
   },
   titleLink: {
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
     fontSize: 19,
     '&:hover, &:active': {
       textDecoration: 'none',

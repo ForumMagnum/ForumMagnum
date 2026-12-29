@@ -74,7 +74,6 @@ const styles = defineStyles("ContentExcerpt", (theme: ThemeType) => ({
     display: "block",
     marginTop: 12,
     color: theme.palette.primary.main,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 14,
     fontWeight: 500,
     "&:hover": {

@@ -11,6 +11,7 @@ import type { InputBaseComponentProps } from '@/lib/vendor/@material-ui/core/src
 import classNames from 'classnames';
 import type { FieldValueBinding } from '@/components/tanstack-form-components/BaseAppForm';
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import { styles as muiTextFieldStyles } from './MuiTextField';
 import Loading from "../vulcan-core/Loading";
 import SectionTitle from "../common/SectionTitle";
@@ -35,8 +36,8 @@ export const geoSuggestStyles = defineStyles('GeoSuggest', (theme: ThemeType) =>
       maxHeight: "25em",
       padding: 0,
       marginTop: -1,
-      color: theme.palette.geosuggest.dropdownText,
-      background: theme.palette.geosuggest.dropdownBackground,
+      color: theme.palette.text.alwaysBlack,
+      background: safeForDarkMode("#fff"),
       borderTopWidth: 0,
       overflowX: "hidden",
       overflowY: "auto",
@@ -56,14 +57,14 @@ export const geoSuggestStyles = defineStyles('GeoSuggest', (theme: ThemeType) =>
       cursor: "pointer",
     },
     "& .geosuggest__item:hover, & .geosuggest__item:focus": {
-      background: theme.palette.geosuggest.dropdownHoveredBackground,
+      background: safeForDarkMode("#f5f5f5"),
     },
     "& .geosuggest__item--active": {
-      background: theme.palette.geosuggest.dropdownActiveBackground,
-      color: theme.palette.geosuggest.dropdownActiveText,
+      background: safeForDarkMode("#267dc0"),
+      color: theme.palette.text.alwaysWhite,
     },
     "& .geosuggest__item--active:hover, & .geosuggest__item--active:focus": {
-      background: theme.palette.geosuggest.dropdownActiveHoveredBackground,
+      background: safeForDarkMode("#ccc"),
     },
     "& .geosuggest__item__matched-text": {
       fontWeight: "bold",
@@ -85,7 +86,7 @@ export const geoSuggestStyles = defineStyles('GeoSuggest', (theme: ThemeType) =>
     "& .geosuggest__input:focus": {
       outline: "none",
       borderBottom: `2px solid ${theme.palette.text.normal}`,
-      borderBottomColor: theme.palette.geosuggest.dropdownActiveBackground,
+      borderBottomColor: safeForDarkMode("#267dc0"),
       boxShadow: "0 0 0 transparent",
     },
   },

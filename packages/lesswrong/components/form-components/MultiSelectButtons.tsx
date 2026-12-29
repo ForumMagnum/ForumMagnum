@@ -1,3 +1,4 @@
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import React from 'react';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import classnames from 'classnames';
@@ -10,7 +11,7 @@ const styles = defineStyles('MultiSelectButtons', (theme: ThemeType) => ({
     // Material UI v0 happened to use.)
     fontWeight: 500,
     fontSize: "16px",
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
 
     borderRadius: 0,
     textTransform: "none",
@@ -21,13 +22,13 @@ const styles = defineStyles('MultiSelectButtons', (theme: ThemeType) => ({
   },
 
   selected: {
-    color: theme.palette.buttons.primaryDarkText,
+    color: theme.palette.text.alwaysWhite,
     textTransform: "none",
     // TODO: This green is hardcoded, but it's k because it's only used for events
-    backgroundColor: theme.palette.buttons.groupTypesMultiselect.background,
+    backgroundColor: safeForDarkMode("rgba(100,169,105, 0.9)"),
 
     "&:hover": {
-      backgroundColor: theme.palette.buttons.groupTypesMultiselect.hoverBackground,
+      backgroundColor: safeForDarkMode("rgba(100,169,105, 0.5)"),
     },
   },
 

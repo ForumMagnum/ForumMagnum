@@ -25,7 +25,6 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
     paddingLeft: 0,
   },
   topPostsLabel: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     color: theme.palette.text.dim,
     fontWeight: 400,
@@ -53,7 +52,7 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
     gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
     gap: 25,
     paddingBottom: 30,
-    borderBottom: theme.palette.type === "dark"
+    borderBottom: theme.dark
       ? theme.palette.greyBorder("1px", 0.28)
       : "1px solid rgba(140,110,70,.14)",
     overflow: "visible",
@@ -114,7 +113,7 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
     },
   },
   postTitle: {
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     fontSize: "2rem",
     fontWeight: 400,
     margin: "0 0 18px 0",
@@ -141,7 +140,7 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
     flex: "1 1 0",
     minHeight: 0,
     marginBottom: 10,
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     fontSize: 15,
     lineHeight: 1.6,
     color: theme.palette.text.slightlyDim2,
@@ -152,7 +151,7 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
     },
   },
   postSummary: {
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     fontSize: 16.8,
     fontWeight: 400,
     lineHeight: 1.6,
@@ -170,10 +169,10 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
       width: "6em",
       height: "1lh",
       backgroundColor: theme.palette.background.profilePageBackground,
-      WebkitMaskImage: theme.palette.type === "dark"
+      WebkitMaskImage: theme.dark
         ? "linear-gradient(to right, transparent, white)"
         : "linear-gradient(to right, transparent, black)",
-      maskImage: theme.palette.type === "dark"
+      maskImage: theme.dark
         ? "linear-gradient(to right, transparent, white)"
         : "linear-gradient(to right, transparent, black)",
       pointerEvents: "none",
@@ -221,7 +220,7 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
   smallArticlesGrid: {
     marginTop: 30,
     paddingBottom: 30,
-    borderBottom: theme.palette.type === "dark"
+    borderBottom: theme.dark
       ? theme.palette.greyBorder("1px", 0.28)
       : "1px solid rgba(140,110,70,.14)",
     display: "grid",
@@ -247,7 +246,7 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    color: theme.palette.type === "dark" ? "rgba(0,0,0,.92)" : "rgba(255,255,255,.87)",
+    color: theme.dark ? "rgba(0,0,0,.92)" : "rgba(255,255,255,.87)",
     fontSize: 12,
     borderRadius: 4,
     overflow: "hidden",
@@ -262,7 +261,7 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
     transition: "opacity 0.15s ease",
   },
   smallArticleTitle: {
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     fontSize: 16,
     fontWeight: 400,
     margin: 0,
@@ -289,14 +288,12 @@ const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPos
     gap: 10,
   },
   smallKarma: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     color: theme.palette.text.slightlyDim2,
     fontWeight: 600,
     letterSpacing: "-0.01em",
   },
   smallDate: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     color: theme.palette.text.dim,
     fontWeight: 400,

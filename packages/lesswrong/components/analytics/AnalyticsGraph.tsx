@@ -38,7 +38,6 @@ export const styles = defineStyles("AnalyticsGraph", (theme: ThemeType) => ({
     flexDirection: "column",
     alignItems: "flex-start",
     gap: "12px",
-    fontFamily: theme.palette.fonts.sansSerifStack,
   },
   graphContainer: {
     marginTop: 12,
@@ -59,24 +58,21 @@ export const styles = defineStyles("AnalyticsGraph", (theme: ThemeType) => ({
   },
   tooltip: {
     backgroundColor: theme.palette.background.paper,
-    border: `1px solid ${theme.palette.dropdown.border}`,
-    boxShadow: theme.palette.boxShadow.graphTooltip,
+    border: theme.dark ? `1px solid ${theme.palette.grey[250]}` : "1px solid transparent",
+    boxShadow: theme.dark ? "none" : `0 4px 8px ${theme.palette.boxShadowColor(0.12)}`,
     padding: 10,
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
   },
   date: {
-    fontStyle: theme.palette.fonts.sansSerifStack,
     fontSize: 12,
     fontWeight: 600,
   },
   tooltipLabel: {
-    fontStyle: theme.palette.fonts.sansSerifStack,
     fontSize: 12,
     fontWeight: 500,
   },
   notEnoughDataMessage: {
     color: theme.palette.grey[500],
-    fontFamily: theme.palette.fonts.sansSerifStack,
   },
   controls: {
     display: "flex",
@@ -161,8 +157,7 @@ export const styles = defineStyles("AnalyticsGraph", (theme: ThemeType) => ({
     maxWidth: 150,
     color: theme.palette.grey[0],
     background: theme.palette.grey[1000],
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    borderRadius: theme.borderRadius.default,
+    borderRadius: 0,
     padding: "6px 10px",
     textAlign: "center",
     fontSize: 12,
@@ -255,7 +250,7 @@ export const AnalyticsGraph = ({
 }) => {
   const classes = useStyles(styles);
   const LINE_COLORS: Record<AnalyticsField, string> = {
-    reads: useThemeColor(theme => theme.palette.graph.analyticsReads),
+    reads: "#008800",
     views: useThemeColor(theme => theme.palette.primary.main),
     karma: useThemeColor(theme => theme.palette.primary.light),
     comments: useThemeColor(theme => theme.palette.grey[800]),

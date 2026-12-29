@@ -63,7 +63,7 @@ const styles = defineStyles('NotificationsPage', (theme: ThemeType) => ({
     fontSize: 28,
     lineHeight: 1.2,
     fontWeight: 600,
-    fontFamily: theme.typography.headerStyle?.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     color: theme.palette.text.normal,
     letterSpacing: '-0.01em',
     [breakpoints.down('xs')]: {
@@ -73,7 +73,7 @@ const styles = defineStyles('NotificationsPage', (theme: ThemeType) => ({
   panel: {
     background: theme.palette.panelBackground.default,
     border: theme.palette.border.normal,
-    borderRadius: theme.borderRadius.default,
+    borderRadius: 0,
     overflow: 'hidden',
     boxShadow: 'none',
   },

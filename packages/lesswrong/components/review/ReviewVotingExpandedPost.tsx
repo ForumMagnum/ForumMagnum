@@ -39,7 +39,7 @@ const styles = defineStyles('ReviewVotingExpandedPost', (theme: ThemeType) => ({
     paddingLeft: 12,
     paddingRight: 12,
     paddingBottom: 8,
-    border: theme.palette.border.slightlyIntense2,
+    border: theme.palette.greyBorder("1px", .3),
     marginBottom: 8,
   },
   reviewPrompt: {

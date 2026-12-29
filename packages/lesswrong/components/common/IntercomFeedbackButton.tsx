@@ -9,7 +9,7 @@ import { useOpenSupportChat } from '@/components/hooks/useSupportChat';
 
 const styles = defineStyles("IntercomFeedbackButton", (theme: ThemeType) => ({
   root: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 13,
     fontWeight: 600,
     color: `${theme.palette.grey[600]} !important`,

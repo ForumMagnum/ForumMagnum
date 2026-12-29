@@ -31,8 +31,8 @@ export const styles = defineStyles("MuiFormHelperText", theme => ({
   /* Styles applied to the root element. */
   root: {
     color: theme.palette.text.secondary,
-    fontFamily: theme.typography.fontFamily,
-    fontSize: theme.typography.pxToRem(12),
+    fontFamily: "var(--lw-font-sans)",
+    fontSize: "0.75rem",
     textAlign: 'left',
     marginTop: 8,
     lineHeight: '1em',

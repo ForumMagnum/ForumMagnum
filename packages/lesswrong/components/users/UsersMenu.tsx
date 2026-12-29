@@ -57,7 +57,7 @@ const styles = defineStyles('UsersMenu', (theme: ThemeType) => ({
     fontWeight: 400,
     color: isBlackBarTitle ? theme.palette.text.alwaysWhite : theme.palette.header.text,
     ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.text.bannerAdOverlay,
+      color: theme.palette.grey[1000],
     }),
     wordBreak: 'break-word'
   },

@@ -70,7 +70,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
   essaysBy: {
     alignItems: "flex-end",
     fontSize: "20px",
-    color: theme.palette.text.grey,
+    color: theme.palette.grey[650],
     marginBottom: "18px"
   },
 
@@ -80,7 +80,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
 
   authorList: {
     gridArea: "authorList",
-    color: theme.palette.text.grey,
+    color: theme.palette.grey[650],
   },
 
   mainQuoteContainer: {
@@ -101,7 +101,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
     gridArea: "mainQuoteAuthor",
     fontSize: "22px",
     lineHeight: "1.4em",
-    color: theme.palette.text.grey,
+    color: theme.palette.grey[650],
   },
 
   buyButton: {
@@ -113,7 +113,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
     background: theme.palette.buttons.bookCheckoutButton,
     paddingLeft: 16,
     paddingRight: 16,
-    color: theme.palette.buttons.primaryDarkText,
+    color: theme.palette.text.alwaysWhite,
     fontSize: '14px',
     border: 0,
     fontWeight: '500',

@@ -57,7 +57,6 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     paddingTop: 12,
     paddingLeft: 20,
     paddingRight: 16,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     background: theme.palette.panelBackground.bannerAdTranslucentHeavy,
     backdropFilter: theme.palette.filters.bannerAdBlurHeavy,
     borderRadius: 4,
@@ -143,12 +142,12 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
     },
   },
   title: {
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
     fontWeight: 500,
     opacity: 0.8,
     lineHeight: 1.15,
     textWrap: 'balance',
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
     '&:hover': {
       opacity: 0.9,
       textDecoration: 'none',
@@ -167,7 +166,6 @@ const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
   metaRow: {
     display: "flex",
     color: theme.palette.text.dim,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: theme.typography.body2.fontSize,
     alignItems: 'baseline',
     flexShrink: 0,

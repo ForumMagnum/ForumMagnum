@@ -31,7 +31,6 @@ const styles = defineStyles("RecentDiscussionSubscribeReminder", (theme: ThemeTy
 
     padding: 16,
     boxShadow: theme.palette.boxShadow.default,
-    borderRadius: theme.borderRadius.default,
 
     marginLeft: "auto",
     marginRight: "auto",
@@ -84,7 +83,7 @@ const styles = defineStyles("RecentDiscussionSubscribeReminder", (theme: ThemeTy
     margin: "18px auto 0",
     display: "block",
     background: theme.palette.primary.main,
-    color: theme.palette.buttons.recentDiscussionSubscribeButtonText,
+    color: theme.palette.text.alwaysWhite,
     fontSize: 15
   },
   buttons: {

@@ -87,7 +87,7 @@ const styles = defineStyles("NamesAttachedReactionsVoteOnComment", (theme: Theme
   },
   reactionCount: {
     fontSize: 13,
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.text.dim60,
     marginLeft: 3,
     paddingBottom: 2,
@@ -111,13 +111,11 @@ const styles = defineStyles("NamesAttachedReactionsVoteOnComment", (theme: Theme
     },
   },
   hoverBallot: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
     paddingTop: 12,
     maxWidth: 350,
   },
   reactOverview: {
     background: theme.palette.background.pageActiveAreaBackground,
-    fontFamily: theme.typography.commentStyle.fontFamily,
     paddingTop: 12,
     maxWidth: 350,
     borderRadius: 2,
@@ -153,7 +151,7 @@ const styles = defineStyles("NamesAttachedReactionsVoteOnComment", (theme: Theme
     paddingLeft: 12,
     paddingRight: 8,
     borderTop: theme.palette.border.faint,
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
   },
   hasQuotes: {
     border: `dashed 1px ${theme.palette.grey[500]}`,

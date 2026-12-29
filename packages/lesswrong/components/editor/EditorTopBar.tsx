@@ -27,7 +27,7 @@ const styles = defineStyles("EditorTopBar", (theme: ThemeType) => ({
     alignItems: "center",
     //create stacking context
     position: "relative",
-    zIndex: theme.zIndexes.editorPresenceList,
+    zIndex: 1,
   },
   collabModeSelect: {
   },

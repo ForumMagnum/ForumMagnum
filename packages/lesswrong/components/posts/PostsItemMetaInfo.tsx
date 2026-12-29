@@ -6,7 +6,7 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('PostsItemMetaInfo', (theme: ThemeType) => ({
   root: {
-    color: theme.palette.text.dim3,
+    color: theme.palette.grey[600],
     fontSize: "1.1rem",
     display: "flex",
     alignItems: "center",

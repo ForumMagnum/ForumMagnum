@@ -4,7 +4,7 @@ import classNames from 'classnames';
 
 const styles = defineStyles('AboutQuestionIcon', (theme: ThemeType) => ({
   root: {
-    filter: theme.palette.type === 'dark' ? 'brightness(10)' : 'none',
+    filter: theme.dark ? 'brightness(10)' : 'none',
   },
 }));
 

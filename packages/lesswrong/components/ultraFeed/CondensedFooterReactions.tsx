@@ -100,7 +100,7 @@ const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
   },
   overviewPopperCard: {
     padding: 0,
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     borderRadius: 2,
     width: 374,
     [breakpoints.down('sm')]: {

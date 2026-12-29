@@ -36,7 +36,7 @@ const styles = defineStyles("SearchPageResults", (theme: ThemeType) => ({
     },
     "& a:hover": {opacity: 1},
     "& mark": {
-      backgroundColor: theme.palette.border.secondaryHighlight2,
+      backgroundColor: "light-dark(#d8edd3,#3e503a)",
       color: "inherit",
       borderRadius: 2,
     },

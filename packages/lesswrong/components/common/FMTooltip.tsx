@@ -11,7 +11,7 @@ const styles = defineStyles("TooltipRef", (theme: ThemeType) => ({
     maxWidth: 300,
     
     backgroundColor: theme.palette.panelBackground.tooltipBackground,
-    color: theme.palette.text.tooltipText,
+    color: theme.palette.text.alwaysWhite,
     fontSize: 13,
     padding: "9.1px",
     zIndex: 10000000,

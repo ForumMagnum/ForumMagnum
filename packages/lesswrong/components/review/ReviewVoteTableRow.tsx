@@ -190,7 +190,7 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     cursor: "pointer",
     alignItems: "center",
     justifyContent: "center",
-    zIndex: theme.zIndexes.reviewExpandButton,
+    zIndex: 1,
     [breakpoints.down('sm')]: {
       display: "none",
     },

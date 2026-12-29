@@ -30,7 +30,7 @@ const profilePageAllPostsTabUnsharedStyles = defineStyles("ProfilePageAllPostsTa
   },
   listArticle: {
     padding: "14px 0 15px",
-    borderBottom: theme.palette.type === "dark"
+    borderBottom: theme.dark
       ? theme.palette.greyBorder("1px", 0.28)
       : "1px solid rgba(140,110,70,.14)",
     display: "block",
@@ -89,7 +89,7 @@ const profilePageAllPostsTabUnsharedStyles = defineStyles("ProfilePageAllPostsTa
     overflow: "visible",
   },
   listArticleTitle: {
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     fontSize: 20,
     fontWeight: 400,
     margin: 0,
@@ -124,7 +124,6 @@ const profilePageAllPostsTabUnsharedStyles = defineStyles("ProfilePageAllPostsTa
     },
   },
   listArticleAuthors: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     lineHeight: 1.35,
     color: theme.palette.text.dim,
@@ -134,7 +133,7 @@ const profilePageAllPostsTabUnsharedStyles = defineStyles("ProfilePageAllPostsTa
     flex: "1 1 0",
     minHeight: 0,
     marginTop: 1,
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     fontSize: 14,
     lineHeight: 1.48,
     color: theme.palette.text.slightlyDim2,
@@ -148,7 +147,7 @@ const profilePageAllPostsTabUnsharedStyles = defineStyles("ProfilePageAllPostsTa
     minHeight: "auto",
   },
   listArticleSummary: {
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     fontSize: 14,
     fontWeight: 400,
     lineHeight: 1.48,
@@ -203,14 +202,12 @@ const profilePageAllPostsTabUnsharedStyles = defineStyles("ProfilePageAllPostsTa
     minHeight: 20,
   },
   listMetaDivider: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 12,
     color: theme.palette.text.dim,
     fontWeight: 500,
     lineHeight: 1,
   },
   listKarma: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 12,
     color: theme.palette.text.slightlyDim2,
     fontWeight: 600,
@@ -219,7 +216,6 @@ const profilePageAllPostsTabUnsharedStyles = defineStyles("ProfilePageAllPostsTa
     whiteSpace: "nowrap",
   },
   listDate: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 12,
     color: theme.palette.text.dim,
     fontWeight: 500,

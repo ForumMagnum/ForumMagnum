@@ -50,7 +50,7 @@ const styles = defineStyles('RestrictAndNotifyModal', (theme: ThemeType) => ({
     border: `1px solid ${theme.palette.grey[300]}`,
     borderRadius: 4,
     fontSize: 14,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     backgroundColor: theme.palette.background.paper,
     outline: 'none',
     '&:focus': {

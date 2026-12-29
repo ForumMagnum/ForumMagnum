@@ -4,11 +4,10 @@ import { Link } from '../../lib/reactRouterWrapper';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("LinkCard", (theme: ThemeType) => ({
+const styles = defineStyles("LinkCard", () => ({
   root: {
     cursor: "pointer",
     position: "relative",
-    borderRadius: theme.borderRadius.default,
     "& a": {
       position: "relative",
     },
@@ -19,7 +18,7 @@ const styles = defineStyles("LinkCard", (theme: ThemeType) => ({
     position: "absolute",
     left: 0,
     top: 0,
-    zIndex: theme.zIndexes.linkCard,
+    zIndex: 2,
     "& a": {
       position: "absolute",
       width: "100%",

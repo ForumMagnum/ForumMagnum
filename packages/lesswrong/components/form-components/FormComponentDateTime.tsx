@@ -160,8 +160,8 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
       
         '&[data-placement^="top"]': {
           "& .react-datepicker__triangle": {
-            fill: theme.palette.icon.maxIntensity,
-            color: theme.palette.icon.maxIntensity,
+            fill: theme.palette.text.maxIntensity,
+            color: theme.palette.text.maxIntensity,
           }
         }
       },

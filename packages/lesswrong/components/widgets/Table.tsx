@@ -2,11 +2,10 @@ import React from 'react';
 import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
-export const styles = defineStyles("Table", theme => ({
+export const styles = defineStyles("Table", () => ({
   /* Styles applied to the root element. */
   root: {
     display: 'table',
-    fontFamily: theme.typography.fontFamily,
     width: '100%',
     borderCollapse: 'collapse',
     borderSpacing: 0,

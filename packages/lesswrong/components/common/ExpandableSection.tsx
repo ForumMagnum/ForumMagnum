@@ -14,7 +14,7 @@ const styles = defineStyles("ExpandableSection", (theme: ThemeType) => ({
   title: {
     display: "flex",
     columnGap: 10,
-    color: theme.palette.text.bannerAdOverlay,
+    color: theme.palette.grey[1000],
   },
   afterContainer: {
     display: "flex",

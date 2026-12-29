@@ -29,12 +29,11 @@ const profilePageSidebarUnsharedStyles = defineStyles("ProfilePageSidebarUnshare
     alignItems: "baseline",
     justifyContent: "space-between",
     paddingBottom: 6,
-    borderBottom: theme.palette.type === "dark"
+    borderBottom: theme.dark
       ? theme.palette.greyBorder("1px", 0.28)
       : "1px solid rgba(140,110,70,.14)",
   },
   sidebarAuthorName: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 12,
     fontWeight: 400,
     margin: 0,
@@ -70,7 +69,6 @@ const profilePageSidebarUnsharedStyles = defineStyles("ProfilePageSidebarUnshare
     display: "flex",
     alignItems: "baseline",
     gap: 8,
-    fontFamily: theme.typography.fontFamily,
     fontSize: 12,
     color: theme.palette.text.dim,
     fontWeight: 400,
@@ -87,7 +85,7 @@ const profilePageSidebarUnsharedStyles = defineStyles("ProfilePageSidebarUnshare
     transition: "max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1)",
   },
   sidebarAuthorBio: {
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     lineHeight: 1.6,
     color: theme.palette.text.dim55,
@@ -97,7 +95,7 @@ const profilePageSidebarUnsharedStyles = defineStyles("ProfilePageSidebarUnshare
   sidebarAuthorBioContent: {
     // Normalize typography across all rendered block types in bio HTML.
     "& p, & ul, & ol, & li, & blockquote, & pre, & h1, & h2, & h3, & h4, & h5, & h6, & table, & th, & td": {
-      fontFamily: theme.typography.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 14,
       lineHeight: 1.6,
       color: theme.palette.text.dim55,
@@ -129,7 +127,7 @@ const profilePageSidebarUnsharedStyles = defineStyles("ProfilePageSidebarUnshare
     display: "none",
     margin: "0 0 30px",
     padding: "30px 0 30px",
-    borderBottom: theme.palette.type === "dark"
+    borderBottom: theme.dark
       ? theme.palette.greyBorder("1px", 0.28)
       : "1px solid rgba(140,110,70,.14)",
     "@media (max-width: 630px)": {
@@ -137,7 +135,6 @@ const profilePageSidebarUnsharedStyles = defineStyles("ProfilePageSidebarUnshare
     },
   },
   mobileProfileName: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     fontWeight: 400,
     margin: 0,
@@ -177,7 +174,6 @@ const profilePageSidebarUnsharedStyles = defineStyles("ProfilePageSidebarUnshare
     },
   },
   sidebarSubscribe: {
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.primary.main,
     fontSize: 14,
     cursor: "pointer",
@@ -188,7 +184,6 @@ const profilePageSidebarUnsharedStyles = defineStyles("ProfilePageSidebarUnshare
     },
   },
   sidebarMore: {
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.primary.main,
     fontSize: 14,
     cursor: "pointer",

@@ -18,7 +18,7 @@ const clearStyle = (theme: ThemeType) => ({
     boxSizing: "inherit",
   },
   body: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     "--lw-bold-weight": "var(--lw-comment-bold-weight)",
     margin: 0,
     color: theme.palette.text.maxIntensity,
@@ -105,11 +105,11 @@ const globalStyle = (theme: ThemeType) => ({
   ".ck-mentions-balloon": {
     "--ck-color-list-background": theme.palette.panelBackground.default,
     "--ck-color-panel-background": theme.palette.panelBackground.default,
-    "--ck-color-panel-border": theme.palette.border.mentionsBaloon,
+    "--ck-color-panel-border": "light-dark(#c4c4c4,#f5f5f5)",
     "--ck-color-text": theme.palette.text.maxIntensity,
-    "--ck-color-list-button-hover-background": theme.palette.buttons.mentions.hover,
-    "--ck-color-list-button-on-background": theme.palette.buttons.mentions.selected,
-    "--ck-color-list-button-on-background-focus": theme.palette.buttons.mentions.selectedHover,
+    "--ck-color-list-button-hover-background": theme.dark ? theme.palette.grey[100] : "#e6e6e6",
+    "--ck-color-list-button-on-background": "light-dark(#198cf0,#0c70c7)",
+    "--ck-color-list-button-on-background-focus": "light-dark(#0e7fe1,#0b62ae)",
   },
   
   // CkEditor's inline comments have a yellow background highlight. In some

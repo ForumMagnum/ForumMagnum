@@ -8,8 +8,8 @@ import { breakpoints } from '@/lib/breakpoints';
 
 export const postsItemLikeStyles = defineStyles("PostsItemLike", (theme: ThemeType) => ({
   root: {
-    fontFamily: theme.typography.postStyle.fontFamily,
-    fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
+    fontFamily: "var(--lw-font-serif)",
+    fontVariantNumeric: "var(--lw-content-numerals)",
     position: "relative",
     display: "flex",
     padding: 12,
@@ -26,7 +26,7 @@ export const postsItemLikeStyles = defineStyles("PostsItemLike", (theme: ThemeTy
     },
     "& a:hover": {
       textDecoration: "none",
-      color: theme.palette.link.dim3,
+      color: theme.palette.text.dim40,
     },
     '&:hover $actions': {
       opacity: .2,

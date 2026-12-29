@@ -10,7 +10,7 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const PROFILE_IMAGE_SIZE = 20;
 
-const styles = defineStyles("CommentUserName", (theme: ThemeType) => ({
+const styles = defineStyles("CommentUserName", () => ({
   author: {
     fontWeight: 600,
   },
@@ -26,7 +26,7 @@ const styles = defineStyles("CommentUserName", (theme: ThemeType) => ({
     flexShrink: 0,
   },
   authorAnswer: {
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     fontWeight: 600,
     '& a, & a:hover': {
       textShadow:"none",

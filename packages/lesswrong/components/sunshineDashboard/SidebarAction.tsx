@@ -1,8 +1,9 @@
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import React from 'react';
 import LWTooltip from "../common/LWTooltip";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
-const styles = defineStyles("SidebarAction", (theme: ThemeType) => ({
+const styles = defineStyles("SidebarAction", () => ({
   root: {
     marginRight: 16,
     cursor:"pointer",
@@ -16,7 +17,7 @@ const styles = defineStyles("SidebarAction", (theme: ThemeType) => ({
   },
   warningHighlight: {
     display:"none",
-    background: theme.palette.panelBackground.sunshineWarningHighlight,
+    background: safeForDarkMode("rgba(255,50,0,.2)"),
     position:"absolute",
     top:0,
     right:0,

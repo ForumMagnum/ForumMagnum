@@ -49,7 +49,6 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       },
     },
     root: {
-      fontFamily: theme.palette.fonts.sansSerifStack,
       fontSize: 13,
       color: theme.palette.text.normal,
 
@@ -208,7 +207,7 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       height: 32,
       padding: 0,
       fontFamily: "inherit",
-      color: theme.palette.icon.dim,
+      color: theme.palette.greyAlpha(0.5),
       background: "transparent",
       border: "none",
       borderRadius: "50%",

@@ -25,7 +25,6 @@ const styles = defineStyles('MathEditorPanel', (theme: ThemeType) => ({
     alignItems: 'center',
     padding: '8px 12px 0',
     color: theme.palette.text.alwaysWhite,
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     lineHeight: '20px',
   },

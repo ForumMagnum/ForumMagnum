@@ -17,7 +17,7 @@ import DropdownDivider from "../dropdowns/DropdownDivider";
 
 const styles = defineStyles("NewWikiTagButton", (theme: ThemeType) => ({
   addTagButton: {
-    zIndex: theme.zIndexes.newWikiTagButton,
+    zIndex: 3,
     cursor: "pointer",
     color: theme.palette.primary.dark,
     marginBottom: -10,

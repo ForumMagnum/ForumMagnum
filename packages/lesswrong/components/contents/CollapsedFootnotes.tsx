@@ -16,7 +16,7 @@ const styles = defineStyles("CollapsedFootnotes", (theme: ThemeType) => ({
     marginTop: "1em",
   },
   button: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 14,
     fontWeight: 600,
     color: theme.palette.primary.main,

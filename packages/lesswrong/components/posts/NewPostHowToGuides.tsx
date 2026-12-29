@@ -18,9 +18,8 @@ export const styles = defineStyles("NewPostHowToGuides", (theme: ThemeType) => (
     position: "relative",
     background: theme.palette.background.primaryTranslucent,
     color: theme.palette.text.primaryAlert,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     padding: 20,
-    borderRadius: theme.borderRadius.default,
     [breakpoints.down("md")]: {
       display: "none",
     },

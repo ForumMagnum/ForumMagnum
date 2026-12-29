@@ -28,7 +28,7 @@ const styles = defineStyles("UltraFeedQuickTakeDialog", (theme: ThemeType) => ({
     justifyContent: 'flex-start',
     position: 'relative',
     flexShrink: 0,
-    backgroundColor: theme.palette.ultrafeedModalHeader.background,
+    backgroundColor: theme.dark ? "rgba(50,50,50,.98)" : "rgba(255,255,255,.95)",
     borderBottom: theme.palette.border.faint,
     zIndex: 1,
     padding: '12px 20px',
@@ -38,7 +38,6 @@ const styles = defineStyles("UltraFeedQuickTakeDialog", (theme: ThemeType) => ({
     }
   },
   headerTitle: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: '1.4rem',
     fontWeight: 600,
     margin: '0 auto',

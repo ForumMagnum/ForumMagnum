@@ -87,7 +87,6 @@ const styles = defineStyles("SequenceAddPostBox", (theme: ThemeType) => ({
     border: "none",
     background: "none",
     cursor: "pointer",
-    fontFamily: theme.palette.fonts.sansSerifStack,
     "&:hover:enabled": {
       background: theme.palette.greyAlpha(0.04),
     },

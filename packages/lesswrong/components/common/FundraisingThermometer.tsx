@@ -149,7 +149,6 @@ const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
     display: 'flex',
     justifyContent: 'space-between',
     width: '100%',
-    fontFamily: theme.typography.body2.fontFamily,
     fontSize: '1.2rem',
     paddingBottom: 6,
     alignItems: 'flex-end',
@@ -163,7 +162,7 @@ const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
     fontSize: '1.6rem',
     marginTop: 0,
     marginBottom: 0,
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     transition: 'color 0.2s ease-in-out',
   },
   headerLinkIcon: {
@@ -187,7 +186,7 @@ const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
   },
   goalTextBold: {
     fontWeight: 'bold',
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     marginRight: 6,
   },
   raisedGoalNumber: {
@@ -219,7 +218,7 @@ const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
     marginRight: '3px',
     fontSize: '1.6rem',
     fontWeight: 'bold',
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     color: theme.palette.text.alwaysWhite,
     textShadow: `1px 1px 15px ${theme.palette.text.alwaysBlack}`,
     transition: 'background 0.2s ease-in-out, color 0.2s ease-in-out',
@@ -235,7 +234,7 @@ const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
 
   fundraiserHeaderRemainingDays: {
     fontSize: '0.8rem',
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.text.alwaysWhite,
   },
 
@@ -308,7 +307,7 @@ const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
   },
 
   countdownText: {
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     fontSize: '4rem',
     textAlign: 'center',
     '& > div:first-child': {

@@ -111,7 +111,6 @@ const styles = defineStyles("ArbitalLinkedPages", (theme: ThemeType) => ({
     marginTop: 32,
     paddingTop: 20,
     gap: '4px',
-    fontFamily: theme.palette.fonts.sansSerifStack,
   },
   parentsOrChildrensSection: {
     display: 'flex',

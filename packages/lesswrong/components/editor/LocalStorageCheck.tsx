@@ -15,7 +15,7 @@ const styles = defineStyles("LocalStorageCheck", (theme: ThemeType) => ({
     justifyContent: 'space-between',
     alignItems: 'center',
     columnGap: 10,
-    fontFamily: theme.typography.commentStyle.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.text.primaryAlert,
     fontSize: 14,
     lineHeight: '18px',

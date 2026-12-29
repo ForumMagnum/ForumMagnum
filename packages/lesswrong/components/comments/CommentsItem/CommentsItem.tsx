@@ -80,8 +80,8 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
   replyLink: {
     marginRight: 8,
     display: "inline",
-    fontWeight: theme.typography.body1.fontWeight,
-    color: theme.palette.link.dim,
+    fontWeight: 400,
+    color: theme.palette.text.dim,
     "@media print": {
       display: "none",
     },
@@ -93,10 +93,10 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
     borderRadius: 0,
   },
   replyFormMinimalist: {
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
   },
   deleted: {
-    backgroundColor: theme.palette.panelBackground.deletedComment,
+    backgroundColor: "light-dark(#ffefef,#3a0505)",
   },
   pinnedIconWrapper: {
     color: theme.palette.grey[400],
@@ -118,7 +118,7 @@ const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
   postTitle: {
     paddingTop: 8,
     display: "block",
-    color: theme.palette.link.dim2,
+    color: theme.palette.grey[600],
   },
   reviewVotingButtons: {
     borderTop: theme.palette.border.normal,

@@ -5,7 +5,7 @@ import SunshineListCount from "./SunshineListCount";
 import LoadMore from "../common/LoadMore";
 import { gql } from "@/lib/generated/gql-codegen/gql";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const UnclaimedReportsListMultiQuery = gql(`
@@ -20,9 +20,9 @@ const UnclaimedReportsListMultiQuery = gql(`
 `);
 
 
-const styles = defineStyles('SunshineReportedContentList', (theme: ThemeType) => ({
+const styles = defineStyles('SunshineReportedContentList', () => ({
   root: {
-    backgroundColor: theme.palette.panelBackground.sunshineReportedContent,
+    backgroundColor: safeForDarkMode("rgba(60,0,0,.08)"),
   }
 }))
 

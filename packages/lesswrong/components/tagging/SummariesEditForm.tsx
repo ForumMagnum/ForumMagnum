@@ -71,11 +71,11 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
       marginTop: -16,
     },
     [`& label + .${getClassName<typeof muiInputStyles>("MuiInput", "formControl")}`]: {
-      fontWeight: theme.typography.body2.fontWeight,
+      fontWeight: 400,
       fontSize: theme.typography.body2.fontSize,
       lineHeight: theme.typography.body2.lineHeight,
-      fontFamily: theme.typography.body2.fontFamily,
-      color: theme.typography.body2.color,
+      fontFamily: "var(--lw-font-sans)",
+      color: theme.palette.text.primary,
       marginTop: 0,
     },
     [`& .${getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input")}`]: {
@@ -144,7 +144,7 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
   },
   newSummaryButton: {
     cursor: 'pointer',
-    background: theme.palette.buttons.startReadingButtonBackground,
+    background: theme.palette.panelBackground.darken05,
     borderRadius: 4,
     fontSize: 25,
     fontWeight: 900,

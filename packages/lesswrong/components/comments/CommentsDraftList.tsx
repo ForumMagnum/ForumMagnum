@@ -31,7 +31,7 @@ const styles = defineStyles('CommentsDraftList', (theme: ThemeType) => ({
     marginBottom: 8,
     fontSize: 16,
     fontWeight: 600,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
   },
   sectionTitle: {
     fontSize: 20,
@@ -39,7 +39,7 @@ const styles = defineStyles('CommentsDraftList', (theme: ThemeType) => ({
   },
   noResults: {
     marginLeft: 8,
-    color: theme.palette.text.dim4,
+    color: theme.palette.grey[500],
   }
 }), { stylePriority: 1 });
 

@@ -5,7 +5,7 @@ import { type EmailContextType, emailUseStyles } from "./emailContext";
 
 const styles = defineStyles("EmailCuratedAuthors", (theme: ThemeType) => ({
   root: {
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 15,
     lineHeight: "22px",
   },

@@ -25,7 +25,7 @@ const styles = defineStyles('RecentDiscussionMeetupsPoke', (theme: ThemeType) =>
     
     border: `1px solid ${theme.palette.grey["A200"]}`,
     borderRadius: 10,
-    boxShadow: theme.palette.boxShadow.recentDiscussionMeetupsPoke,
+    boxShadow: `5px 5px 5px ${theme.palette.boxShadowColor(.2)}`,
     
     marginLeft: "auto",
     marginRight: "auto",

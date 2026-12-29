@@ -17,17 +17,12 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { MenuItem } from "../common/Menus";
 
 const styles = defineStyles('KarmaChangeNotifierSettings', (theme: ThemeType) => ({
-  root: {
-    fontFamily: theme.typography.fontFamily,
-  },
   heading: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 14,
     fontWeight: 500,
     color: theme.palette.grey[800],
   },
   description: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 13,
     color: theme.palette.grey[600],
     lineHeight: 1.5,
@@ -44,7 +39,7 @@ const styles = defineStyles('KarmaChangeNotifierSettings', (theme: ThemeType) =>
     padding: 4,
   },
   radioLabel: {
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 13,
     color: theme.palette.grey[700],
   },
@@ -58,7 +53,6 @@ const styles = defineStyles('KarmaChangeNotifierSettings', (theme: ThemeType) =>
     marginTop: 4,
   },
   warningText: {
-    fontFamily: theme.typography.fontFamily,
     fontSize: 12,
     color: theme.palette.grey[500],
     fontStyle: 'italic',
@@ -193,7 +187,7 @@ const KarmaChangeNotifierSettings = ({
     }
   </span>
   
-  return <div className={classes.root}>
+  return <div>
     <div className={classes.heading}>
       Vote and Reaction Notifications
     </div>

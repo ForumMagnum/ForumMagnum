@@ -14,10 +14,10 @@ const styles = defineStyles('ReactionIcon', (theme: ThemeType) => ({
     marginTop: 1
   },
   invertIfDarkMode: {
-    filter: (theme.palette.type==="dark") ? invertedFilter : baseFilter,
+    filter: theme.dark ? invertedFilter : baseFilter,
   },
   invertUnlessDarkMode: {
-    filter: (theme.palette.type==="dark") ? baseFilter : invertedFilter,
+    filter: theme.dark ? baseFilter : invertedFilter,
   }
 }))
 

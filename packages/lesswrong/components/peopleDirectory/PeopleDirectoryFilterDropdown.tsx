@@ -12,8 +12,7 @@ export const styles = defineStyles("PeopleDirectoryFilterDropdown", (theme: Them
   },
   container: {
     cursor: "pointer",
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    borderRadius: theme.borderRadius.small,
+    borderRadius: 3,
     padding: "4px 8px",
   },
   dropdown: {
@@ -69,12 +68,10 @@ export const styles = defineStyles("PeopleDirectoryFilterDropdown", (theme: Them
     transform: "rotateX(180deg)",
   },
   popper: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     paddingTop: 4,
   },
   card: {
     background: theme.palette.grey[0],
-    borderRadius: theme.borderRadius.default,
     border: `1px solid ${theme.palette.grey[120]}`,
     boxShadow: theme.palette.boxShadow.eaCard,
   },

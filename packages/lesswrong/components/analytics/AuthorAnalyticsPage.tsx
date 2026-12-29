@@ -47,7 +47,7 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
   root: {
     width: 800,
     maxWidth: "100%",
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     [breakpoints.down("sm")]: {
       // Add the top padding back in for mobile
       paddingTop: theme.spacing.mainLayoutPaddingTop,
@@ -57,8 +57,7 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
     background: theme.palette.grey[0],
     padding: 24,
     marginBottom: 24,
-    borderRadius: theme.borderRadius.default,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     [breakpoints.down("xs")]: {
       padding: "16px 8px",
     },
@@ -77,7 +76,7 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
   pageHeaderText: {
     fontSize: 32,
     fontWeight: "700",
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.grey[1000],
   },
   postsListHeader: {
@@ -96,7 +95,6 @@ const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
   allYourPosts: {
     fontSize: 18,
     fontWeight: 600,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     color: theme.palette.grey[1000],
     marginLeft: GRAPH_LEFT_MARGIN,
   },

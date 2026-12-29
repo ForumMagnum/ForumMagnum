@@ -148,7 +148,6 @@ const styles = defineStyles('UsersEditForm', (theme: ThemeType) => ({
     padding: '6px 14px',
     borderRadius: 16,
     fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[700],
     background: theme.palette.panelBackground.default,
     border: `1px solid ${theme.palette.greyAlpha(0.15)}`,

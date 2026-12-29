@@ -15,8 +15,8 @@ const styles = defineStyles("NewLensDialog", (theme: ThemeType) => ({
       marginTop: 10,
       padding: '0px 10px',
       background: theme.palette.grey[100],
-      borderTopLeftRadius: theme.borderRadius.small,
-      borderTopRightRadius: theme.borderRadius.small,
+      borderTopLeftRadius: 3,
+      borderTopRightRadius: 3,
     },
     '& .form-input': {
       marginTop: 8,

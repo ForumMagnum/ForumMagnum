@@ -13,7 +13,7 @@ const CONCEPT_ITEM_WIDTH = 280;
 const styles = defineStyles("ConceptItem", (theme: ThemeType) => ({
   root: {
     maxWidth: CONCEPT_ITEM_WIDTH,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -23,7 +23,6 @@ const styles = defineStyles("ConceptItem", (theme: ThemeType) => ({
     minHeight: 16,
     width: CONCEPT_ITEM_WIDTH,
     maxWidth: CONCEPT_ITEM_WIDTH,
-    borderRadius: theme.borderRadius.default,
     padding: "2px 0px",
     paddingLeft: '2px',
     display: "flex",
@@ -37,7 +36,6 @@ const styles = defineStyles("ConceptItem", (theme: ThemeType) => ({
     flexGrow: 1,
     flexShrink: 1,
     fontSize: 13,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     minWidth: 0,
     opacity: 0.95,
     marginBottom: 1,
@@ -85,7 +83,7 @@ const styles = defineStyles("ConceptItem", (theme: ThemeType) => ({
   titleItemTitle: {
     fontWeight: 600,
     fontSize: 24,
-    fontFamily: theme.palette.fonts.serifStack,
+    fontFamily: "var(--lw-font-serif)",
     fontVariant: "small-caps",
     whiteSpace: "nowrap",
     marginRight: 12,
@@ -118,7 +116,7 @@ const styles = defineStyles("ConceptItem", (theme: ThemeType) => ({
     textAlign: "left",
     cursor: "pointer",
     fontSize: 12,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontVariant: "normal",
     color: theme.palette.grey[600],
     fontWeight: 500,

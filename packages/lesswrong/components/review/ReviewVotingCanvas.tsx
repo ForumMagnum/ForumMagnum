@@ -16,7 +16,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import type { CloudinaryPropsType } from "../common/cloudinaryHelpers";
 import { ICON_ONLY_NAVIGATION_BREAKPOINT } from '../common/TabNavigationMenu/NavigationStandalone';
 import { TAB_NAVIGATION_MENU_WIDTH, TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH } from '../common/TabNavigationMenu/TabNavigationMenu';
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 import { getClassName } from '@/lib/jssStyles';
@@ -135,7 +135,7 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
   },
   gsContent: {
     marginTop: -20,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: 30,
     fontWeight: 700,
     lineHeight: "120%",
@@ -195,7 +195,7 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
   gsHeart: {
     position: "absolute",
     zIndex: 3,
-    color: theme.palette.text.reviewBallotIcon,
+    color: safeForDarkMode("rgb(47 108 152 / 50%)"),
     marginLeft: -12,
     marginTop: -12,
   },
@@ -207,13 +207,13 @@ const styles = defineStyles("ReviewVotingCanvas", (theme: ThemeType) => ({
   },
   gsHeartCursor: {
     pointerEvents: 'none',
-    color: theme.palette.text.reviewBallotIcon,
+    color: safeForDarkMode("rgb(47 108 152 / 50%)"),
   },
   gsDisabledHeart: {
     color: theme.palette.greyAlpha(0.25)
   },
   gsDisabledHeartTooltip: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     position: 'absolute',
     width: '150px',
     textAlign: 'center',

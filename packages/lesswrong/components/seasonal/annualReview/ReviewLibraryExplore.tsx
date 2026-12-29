@@ -24,7 +24,7 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
       '&:hover': { animation: '$reviewLibrarySwingLantern 1.2s steps(1, end) infinite' },
     },
     '& span': { opacity: 0, position: 'absolute', left: '5%', top: '45%', padding: '6px 12px', borderRadius: 2,
-      font: `15px ${theme.palette.fonts.serifStack}`, color: theme.palette.text.primary, background: theme.palette.background.paper },
+      font: "15px var(--lw-font-serif)", color: theme.palette.text.primary, background: theme.palette.background.paper },
     '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: -2 },
     '&:focus-visible span': { opacity: 1 },
   },
@@ -42,12 +42,12 @@ const styles = defineStyles('ReviewLibraryExplore', theme => ({
   hidden: { opacity: 0 },
   back: {
     position: 'absolute', top: 12, left: 16, zIndex: 1,
-    padding: '6px 10px', font: `15px ${theme.palette.fonts.serifStack}`, cursor: 'pointer', color: 'inherit',
+    padding: '6px 10px', font: "15px var(--lw-font-serif)", cursor: 'pointer', color: 'inherit',
     background: theme.palette.background.paper, border: 0, borderRadius: 3, boxShadow: theme.palette.boxShadow.moreFocused,
   },
   state: {
     position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18,
-    font: `italic 18px ${theme.palette.fonts.serifStack}`, pointerEvents: 'none',
+    font: "italic 18px var(--lw-font-serif)", pointerEvents: 'none',
   },
   marks: { display: 'flex', gap: 14 },
   mark: {

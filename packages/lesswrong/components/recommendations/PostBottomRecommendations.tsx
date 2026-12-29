@@ -34,7 +34,6 @@ const styles = defineStyles("PostBottomRecommendations", (theme: ThemeType) => (
     margin: "0 auto 60px",
   },
   sectionHeading: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 20,
     fontWeight: 600,
     color: theme.palette.grey[1000],
@@ -45,7 +44,6 @@ const styles = defineStyles("PostBottomRecommendations", (theme: ThemeType) => (
   },
   viewMore: {
     marginTop: 12,
-    fontFamily: theme.palette.fonts.sansSerifStack,
     fontSize: 14,
     fontWeight: 600,
     color: theme.palette.grey[600],

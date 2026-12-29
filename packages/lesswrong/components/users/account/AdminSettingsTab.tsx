@@ -27,7 +27,7 @@ const styles = defineStyles('AdminSettingsTab', (theme: ThemeType) => ({
     borderRadius: 6,
     padding: '7px 16px',
     fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontWeight: 500,
     color: theme.palette.error.main,
     textTransform: 'none',
@@ -41,7 +41,6 @@ const styles = defineStyles('AdminSettingsTab', (theme: ThemeType) => ({
   dangerDone: {
     marginBottom: 8,
     fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
     color: theme.palette.grey[600],
   },
 }));

@@ -47,7 +47,6 @@ const MAX_MERGE_PASSES = 60;
 const styles = defineStyles('MergeAccountsSection', (theme: ThemeType) => ({
   root: {
     padding: '12px 0',
-    fontFamily: theme.palette.fonts.sansSerifStack,
   },
   description: {
     fontSize: 13,
@@ -63,12 +62,12 @@ const styles = defineStyles('MergeAccountsSection', (theme: ThemeType) => ({
     fontSize: 14,
     borderRadius: 6,
     border: theme.palette.greyBorder('1px', 0.25),
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     transition: 'border-color 0.15s, box-shadow 0.15s',
     '&:focus': {
       outline: 'none',
       borderColor: theme.palette.primary.main,
-      boxShadow: `0 0 0 3px ${theme.palette.primaryAlpha(0.12)}`,
+      boxShadow: `0 0 0 3px ${theme.palette.greyAlpha(0.12)}`,
     },
     '&::placeholder': {
       color: theme.palette.grey[500],
@@ -95,9 +94,9 @@ const styles = defineStyles('MergeAccountsSection', (theme: ThemeType) => ({
     },
   },
   resultRowSelected: {
-    background: theme.palette.primaryAlpha(0.08),
+    background: theme.palette.greyAlpha(0.08),
     '&:hover': {
-      background: theme.palette.primaryAlpha(0.08),
+      background: theme.palette.greyAlpha(0.08),
     },
   },
   resultName: {
@@ -135,8 +134,8 @@ const styles = defineStyles('MergeAccountsSection', (theme: ThemeType) => ({
     boxShadow: `0 1px 4px ${theme.palette.greyAlpha(0.05)}`,
   },
   cardTarget: {
-    borderColor: theme.palette.primaryAlpha(0.4),
-    background: theme.palette.primaryAlpha(0.04),
+    borderColor: theme.palette.greyAlpha(0.4),
+    background: theme.palette.greyAlpha(0.04),
   },
   cardSource: {
     borderColor: theme.palette.greyAlpha(0.18),
@@ -197,8 +196,8 @@ const styles = defineStyles('MergeAccountsSection', (theme: ThemeType) => ({
     fontSize: 11,
     fontWeight: 600,
     color: theme.palette.primary.main,
-    background: theme.palette.primaryAlpha(0.12),
-    border: `1px solid ${theme.palette.primaryAlpha(0.25)}`,
+    background: theme.palette.greyAlpha(0.12),
+    border: `1px solid ${theme.palette.greyAlpha(0.25)}`,
   },
 
   warning: {

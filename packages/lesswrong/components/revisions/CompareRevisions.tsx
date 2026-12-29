@@ -46,7 +46,7 @@ const styles = defineStyles("CompareRevisions", (theme: ThemeType) => ({
   },
   menuIcon: {
     "--icon-size": "15.6px",
-    color: theme.palette.icon.dim,
+    color: theme.palette.greyAlpha(0.5),
   },
 }));
 

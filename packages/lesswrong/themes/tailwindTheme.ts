@@ -44,9 +44,8 @@ function paletteTokens<K extends string>(tokenPrefix: string, paletteSection: Re
 function getPaletteTokens(palette: ThemePalette): Record<string, string> {
   return {
     ...paletteTokens("text-color-", palette.text, [
-      "normal", "primary", "secondary", "dim", "dim2", "dim3", "dim4", "dim40", "dim55", "dim60",
+      "normal", "primary", "secondary", "dim", "dim40", "dim55", "dim60",
       "slightlyDim2", "maxIntensity", "alwaysWhite", "alwaysBlack", "invertedBackgroundText", "warning",
-      "bannerAdOverlay",
     ]),
     ...paletteTokens("background-color-", palette.background, [
       "default", "paper", "pageActiveAreaBackground", "translucentBackground", "primaryTranslucent",
@@ -58,7 +57,7 @@ function getPaletteTokens(palette: ThemePalette): Record<string, string> {
     ...paletteTokens("color-primary-", palette.primary, ["main", "dark", "light"]),
     ...paletteTokens("color-error-", palette.error, ["main", "dark", "light"]),
     ...paletteTokens("color-lw-tertiary-", palette.lwTertiary, ["main", "dark"]),
-    ...paletteTokens("color-link-", palette.link, ["color", "visited", "dim"]),
+    ...paletteTokens("color-link-", palette.link, ["color", "visited"]),
     ...Object.fromEntries(Object.entries(palette.grey).map(([shade, color]) => [`color-grey-${shade}`, color])),
     "color-grey-alpha": palette.greyAlpha(1),
     "color-inverse-grey-alpha": palette.inverseGreyAlpha(1),
@@ -134,7 +133,7 @@ function getTypographyUtilities(theme: ThemeType): string[] {
 const typographyTextSizes = ["body1", "body2", "smallText", "tinyText"] as const;
 
 function getStaticTokens(theme: ThemeType): Record<string, string> {
-  const { typography, borderRadius } = theme;
+  const { typography } = theme;
   const textSizeTokens = typographyTextSizes.flatMap(key => [
     [`text-${camelToKebab(key)}`, `${typography[key].fontSize}px`],
     [`text-${camelToKebab(key)}--line-height`, String(typography[key].lineHeight)],
@@ -152,7 +151,7 @@ function getStaticTokens(theme: ThemeType): Record<string, string> {
     "font-weight-medium": "500",
     "font-weight-semibold": "600",
     "font-weight-bold": "700",
-    "radius-sm": `${borderRadius.small}px`,
+    "radius-sm": "3px",
   };
 }
 

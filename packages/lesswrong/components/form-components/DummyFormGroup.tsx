@@ -6,7 +6,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('DummyFormGroup', (theme: ThemeType) => ({
   formSection: {
-    fontFamily: theme.typography.fontFamily,
     border: theme.palette.border.grey300,
     marginBottom: 8,
     background: theme.palette.background.pageActiveAreaBackground

@@ -21,7 +21,6 @@ const styles = defineStyles("RandomUserPage", (theme: ThemeType) => ({
     backgroundColor: theme.palette.background.paper,
   },
   body: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
     marginTop: 4,
     marginBottom: 20,
   },

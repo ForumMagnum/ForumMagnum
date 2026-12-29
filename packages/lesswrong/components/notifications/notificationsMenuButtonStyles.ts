@@ -1,3 +1,4 @@
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import { defineStyles } from '../hooks/useStyles';
 
 export const styles = defineStyles("NotificationsMenuButton", (theme: ThemeType) => ({
@@ -35,7 +36,7 @@ export const styles = defineStyles("NotificationsMenuButton", (theme: ThemeType)
     backgroundColor: theme.palette.greyAlpha(0.1),
   },
   karmaStar: {
-    color: theme.palette.icon.headerKarma,
+    color: safeForDarkMode("#ffad08"),
     transform: "rotate(-15deg)",
     position: "absolute",
     width: 16,

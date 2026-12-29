@@ -33,7 +33,6 @@ const styles = defineStyles('ShortformPage', (theme: ThemeType) => ({
   },
   settings: {
     background: theme.palette.panelBackground.default,
-    borderRadius: theme.borderRadius.default,
     padding: '12px 24px 8px 12px',
     marginBottom: 16,
   },

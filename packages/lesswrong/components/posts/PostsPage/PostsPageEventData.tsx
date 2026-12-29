@@ -17,7 +17,7 @@ import { useTracking } from '../../../lib/analyticsEvents';
 import { useCurrentTime } from '../../../lib/utils/timeUtil';
 import { Typography } from "../../common/Typography";
 import EventTime from "../../localGroups/EventTime";
-import { defineStyles } from '@/components/hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 import dynamic from 'next/dynamic';
@@ -30,7 +30,7 @@ const styles = defineStyles("PostsPageEventData", (theme: ThemeType) => ({
     justifyContent: 'space-between',
     marginTop: 16,
     color: theme.palette.text.dim,
-    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontFamily: "var(--lw-font-sans)",
     [breakpoints.down('xs')]: {
       display: 'block',
     },
@@ -59,7 +59,7 @@ const styles = defineStyles("PostsPageEventData", (theme: ThemeType) => ({
   eventType: {
     display: 'flex',
     alignItems: 'center',
-    color: theme.palette.text.eventType,
+    color: safeForDarkMode("#c0a688"),
     fontSize: 12,
     letterSpacing: 0.2,
     marginTop: 12

@@ -26,7 +26,7 @@ interface SideCommentData {
 
 const styles = defineStyles('SideCommentsPlugin', (theme: ThemeType) => ({
   sideComment: {
-    backgroundColor: theme.palette.type === 'light' ? theme.palette.panelBackground.darken05 : theme.palette.panelBackground.darken08,
+    backgroundColor: theme.dark ? theme.palette.panelBackground.darken08 : theme.palette.panelBackground.darken05,
     borderRadius: 5,
     overflow: 'hidden',
     cursor: 'pointer',
@@ -36,7 +36,7 @@ const styles = defineStyles('SideCommentsPlugin', (theme: ThemeType) => ({
       cursor: 'auto',
     },
     '&:hover': {
-      backgroundColor: theme.palette.type === 'light' ? theme.palette.panelBackground.darken08 : theme.palette.panelBackground.darken15,
+      backgroundColor: theme.dark ? theme.palette.panelBackground.darken15 : theme.palette.panelBackground.darken08,
     },
   },
   sideCommentActive: {

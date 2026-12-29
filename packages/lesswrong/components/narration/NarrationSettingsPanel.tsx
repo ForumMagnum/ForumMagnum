@@ -48,7 +48,7 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     width: 28,
     height: 28,
     padding: 0,
-    color: theme.palette.icon.dim,
+    color: theme.palette.greyAlpha(0.5),
     background: "transparent",
     border: "none",
     borderRadius: "50%",

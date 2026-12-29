@@ -2,10 +2,10 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 
 // Differences from the content styles that the description is otherwise shown with
 export const spotlightDescriptionRules = (theme: ThemeType) => ({
-  fontWeight: theme.typography.body2.fontWeight,
+  fontWeight: 400,
   fontSize: theme.typography.body2.fontSize,
-  fontFamily: theme.typography.body2.fontFamily,
-  color: theme.typography.body2.color,
+  fontFamily: "var(--lw-font-sans)",
+  color: theme.palette.text.primary,
   lineHeight: '1.65rem',
   '& p': {
     marginTop: '.5em',

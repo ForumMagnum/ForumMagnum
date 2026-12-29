@@ -21,11 +21,11 @@ const styles = defineStyles('RejectionNotice', (theme: ThemeType) => ({
   },
   summaryContent: {
     '& li': {
-      fontFamily: theme.typography.body2.fontFamily,
-      fontWeight: theme.typography.body2.fontWeight,
+      fontFamily: "var(--lw-font-sans)",
+      fontWeight: 400,
       fontSize: theme.typography.body2.fontSize,
       lineHeight: theme.typography.body2.lineHeight,
-      color: theme.typography.body2.color,
+      color: theme.palette.text.primary,
       marginBottom: 0,
     },
   },
