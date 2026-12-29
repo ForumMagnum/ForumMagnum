@@ -396,7 +396,9 @@ export const useQuery: typeof useQueryApollo = ((query: any, options?: UseQueryO
     }
     const injectedError = injectedErrorRef.current?.key === injectedKey ? injectedErrorRef.current.error : undefined;
 
-    const shouldUseInjected = !!injected && !injectedErrors?.length && firstRender.current;
+    // If the server skipped this query, it rendered this component without the
+    // result, even if another component put the same query's result in the page.
+    const shouldUseInjected = !isSkipped && !!injected && !injectedErrors?.length && firstRender.current;
     firstRender.current = false;
 
     const hydratedInjectedData = shouldUseInjected
