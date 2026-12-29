@@ -39,7 +39,7 @@ export const listViewSectionB = [
   'not-responding-open-to-bids',
   'big-if-true',
   'helpful',
-  'galaxy-brained-a', 'galaxy-brained-b', 'galaxy-brained-medium', 'galaxy-brained-bold', 'galaxy-brained-c',
+  'galaxy-brained',
   'misleading-compass', 'misleading-graph',
 ];
 
@@ -100,7 +100,7 @@ export const gridSectionC = [
   'not-responding-open-to-bids',
   'big-if-true',
   'helpful',
-  'galaxy-brained-a', 'galaxy-brained-b', 'galaxy-brained-medium', 'galaxy-brained-bold', 'galaxy-brained-c',
+  'galaxy-brained',
   'misleading-compass', 'misleading-graph',
 ];
 

@@ -182,11 +182,7 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
   {
     heading: "Galaxy-brained",
     reacts: [
-      { react: "galaxy-brained-a", option: "Spiral brain", quote: "If we never open the shop then it can never close" },
-      { react: "galaxy-brained-b", option: "Galaxy in a head", quote: "The best way to win at chess is to own the board" },
-      { react: "galaxy-brained-medium", option: "Galaxy in a head, medium", quote: "If every seat is a window seat then nobody can complain" },
-      { react: "galaxy-brained-bold", option: "Galaxy in a head, bold", quote: "The ship cannot sink if we agree to call it a submarine" },
-      { react: "galaxy-brained-c", option: "Brain with a ring", quote: "We can save time by abolishing Thursdays" },
+      { react: "galaxy-brained", quote: "If every seat is a window seat then nobody can complain" },
     ],
   },
   {

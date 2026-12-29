@@ -97,9 +97,6 @@ destroyed-by-truth.svg: Grok-generated drawing, traced to SVG for LessWrong
 not-responding-open-to-bids.svg: Grok-generated drawing, traced to SVG for LessWrong
 big-if-true.svg: Grok-generated drawing, traced to SVG for LessWrong
 helpful.svg: Grok-generated drawing, traced to SVG for LessWrong
-galaxy-brained-a.svg: Grok-generated drawing, traced to SVG for LessWrong
-galaxy-brained-b.svg: Grok-generated drawing, traced to SVG for LessWrong
-galaxy-brained-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 misleading-compass.svg: Grok-generated drawing, traced to SVG for LessWrong
 misleading-graph.svg: Grok-generated drawing, traced to SVG for LessWrong
 what.svg: Original drawing, made for LessWrong
@@ -111,11 +108,10 @@ misquote-corner-cross.svg: Original drawing, made for LessWrong
 strawman-scarecrow.svg: Original drawing, made for LessWrong
 honorable.svg: Original drawing, made for LessWrong
 respect-full-face.svg: Original drawing, made for LessWrong
-galaxy-brained-bold.svg: Grok-generated drawing, traced to SVG for LessWrong
 destroyed-by-truth-torch.svg: Original drawing, made for LessWrong
 misquote-solid-strike.svg: Original drawing, made for LessWrong
 steelman-sword-shield.svg: Grok-generated drawing, traced to SVG for LessWrong
 steelman-bust.svg: Grok-generated drawing, traced to SVG for LessWrong
 steelman-scarecrow-pose.svg: Grok-generated drawing, traced to SVG for LessWrong
 respect-round-face.svg: Original drawing, made for LessWrong
-galaxy-brained-medium.svg: Grok-generated drawing, traced to SVG for LessWrong
+galaxy-brained.svg: Grok-generated drawing, traced to SVG for LessWrong
