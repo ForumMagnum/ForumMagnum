@@ -93,6 +93,17 @@ describe('normalizeAllPostsQuery', () => {
       .toEqual({ timeframe: "exponential" });
   });
 
+  it('returns to the same month or year after switching to weekly and back', () => {
+    const march = { after: "2024-03-01", before: "2024-04-01", timeframe: "monthly" };
+    const weekInMarch = normalizeAllPostsQuery({ ...march, timeframe: "weekly" }, null);
+    expect(weekInMarch).toEqual({ after: "2024-03-03", before: "2024-03-10", timeframe: "weekly" });
+    expect(normalizeAllPostsQuery({ ...weekInMarch, timeframe: "monthly" }, null)).toEqual(march);
+
+    const year = { after: "2026-01-01", before: "2027-01-01", timeframe: "yearly" };
+    const weekInYear = normalizeAllPostsQuery({ ...year, timeframe: "weekly" }, null);
+    expect(normalizeAllPostsQuery({ ...weekInYear, timeframe: "yearly" }, null)).toEqual(year);
+  });
+
   it('uses the saved timeframe only when the URL omits it, treating before as exclusive', () => {
     const savedSettings = { ...noSavedSettings, allPostsTimeframe: "yearly" };
     expect(normalizeAllPostsQuery({ before: "2025-01-01" }, savedSettings))

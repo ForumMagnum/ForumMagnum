@@ -119,9 +119,10 @@ interface CalendarPeriod {
 
 /**
  * The calendar period that a query's dates select, with an inclusive after and
- * an exclusive before. Null if it has no usable dates, or if it explicitly asks
- * for a timeframe that isn't divided into calendar periods. (Merely having
- * saved such a timeframe doesn't override the dates in a URL.)
+ * an exclusive before: the first period that starts in the given range, or else
+ * the one that the range starts in. Null if the query has no usable dates, or if
+ * it explicitly asks for a timeframe that isn't divided into calendar periods.
+ * (Merely having saved such a timeframe doesn't override the dates in a URL.)
  */
 function getCalendarPeriod(query: Record<string, unknown>, requestedTimeframe: string|undefined, savedTimeframe: string): CalendarPeriod|null {
   const defaultTimeframe = calendarTimeframes.has(savedTimeframe) ? savedTimeframe : siteDefaults.timeframe;
@@ -135,13 +136,18 @@ function getCalendarPeriod(query: Record<string, unknown>, requestedTimeframe: s
   if (after && before && after.isAfter(before)) {
     return null;
   }
-  const anchor = after ?? before?.subtract(1, "day");
+  const anchor = after ?? before?.clone().subtract(1, "day");
   if (!anchor) {
     return null;
   }
 
   const timeBlock = timeframeToTimeBlock[timeframe];
-  const start = anchor.startOf(timeBlock);
+  const containingPeriodStart = anchor.clone().startOf(timeBlock);
+  const nextPeriodStart = containingPeriodStart.clone().add(1, timeBlock);
+  // The week containing the start of a month can start in the previous month,
+  // so switching to weekly and back would change which month is shown.
+  const nextPeriodStartsInRange = containingPeriodStart.isBefore(anchor) && !!before && nextPeriodStart.isBefore(before);
+  const start = nextPeriodStartsInRange ? nextPeriodStart : containingPeriodStart;
   const end = start.clone().add(1, timeBlock);
   if (start.year() < 0 || end.year() > 9999) {
     return null;
