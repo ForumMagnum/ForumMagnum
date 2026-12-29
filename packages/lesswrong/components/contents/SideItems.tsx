@@ -359,10 +359,9 @@ export const SideItemsScope = ({children, enabled}: SideItemsScopeProps) => {
   </SideItemsPlacementContext.Provider>
 }
 
-export const NoSideItems = ({children, when = true}: {
+export const NoSideItems = ({children}: {
   children: React.ReactNode
-  when?: boolean
 }) => {
-  return <SideItemsScope enabled={!when}>{children}</SideItemsScope>
+  return <SideItemsScope enabled={false}>{children}</SideItemsScope>
 }
 
