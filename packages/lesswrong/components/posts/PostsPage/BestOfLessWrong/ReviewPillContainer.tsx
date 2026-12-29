@@ -9,6 +9,7 @@ import SmallSideVote from "../../../votes/SmallSideVote";
 import LWTooltip from "../../../common/LWTooltip";
 import UsersNameDisplay from "../../../users/UsersNameDisplay";
 import { useQuery } from "@/lib/crud/useQuery";
+import { lowPriorityContext } from "@/lib/apollo/batchContexts";
 import { ReviewPillCommentsQuery } from "../../queries";
 
 const styles = defineStyles("ReviewPillContainer", (theme: ThemeType) => ({ 
@@ -96,6 +97,7 @@ const ReviewPillContainer = ({postId}: {postId: string}) => {
       enableTotal: false,
     },
     fetchPolicy: 'cache-and-network',
+    context: lowPriorityContext,
     notifyOnNetworkStatusChange: true,
   });
 

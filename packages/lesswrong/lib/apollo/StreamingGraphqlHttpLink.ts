@@ -103,12 +103,34 @@ function getMissingResultError(operationName: string | undefined, uri: string, r
   );
 }
 
-interface StreamingGraphQLHttpLinkContextOptions extends BaseHttpLink.ContextOptions {}
+/**
+ * Operations that are waiting to be sent together in one request
+ */
+interface PendingBatch {
+  entries: Set<RequestEntry>;
+  sendAt: number;
+  timer: ReturnType<typeof setTimeout>;
+}
+
+/**
+ * Browsers limit the total size of the requests that a page can leave behind
+ * when it closes to 64KB, which analytics events count towards as well (see
+ * maxPendingAnalyticsEventsSize).
+ */
+const MAX_KEEPALIVE_BODY_BYTES = 30 * 1024;
+
+export interface StreamingGraphQLHttpLinkContextOptions extends BaseHttpLink.ContextOptions {
+  /**
+   * How long this operation can wait for other operations to share a request
+   * with, if that's longer than the default. The whole batch is sent as soon
+   * as any one of its operations has waited for as long as it can.
+   */
+  maxBatchWaitMs?: number;
+}
 
 interface StreamingGraphQLHttpLinkOptions extends BaseHttpLink.Shared.Options {
   uri?: string;
   batchInterval?: number;
-  batchDebounce?: boolean;
   batchMax?: number;
   batchKey?: (operation: Operation) => string;
   fetch?: typeof fetch;
@@ -134,13 +156,11 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
     headers?: Record<string, string>;
   };
 
-  private readonly batchDebounce?: boolean;
   private readonly batchInterval: number;
   private readonly batchMax: number;
   private readonly batchKey: (operation: Operation) => string;
 
-  private batchesByKey = new Map<string, Set<RequestEntry>>();
-  private scheduledBatchTimerByKey = new Map<string, ReturnType<typeof setTimeout>>();
+  private pendingBatchesByKey = new Map<string, PendingBatch>();
 
   constructor(options: StreamingGraphQLHttpLinkOptions = {}) {
     super();
@@ -152,7 +172,6 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
       includeExtensions,
       preserveHeaderCase,
       batchInterval,
-      batchDebounce,
       batchMax,
       batchKey,
       includeUnusedVariables = false,
@@ -175,7 +194,6 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
       headers: requestOptions.headers as any,
     };
 
-    this.batchDebounce = batchDebounce;
     this.batchInterval = batchInterval || 10;
     this.batchMax = batchMax || 10;
 
@@ -191,6 +209,14 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
         };
         return selectURI(operation, uri) + JSON.stringify(contextConfig);
       });
+
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          this.sendPendingBatchesBeforePageCloses();
+        }
+      });
+    }
   }
 
   request(operation: Operation, _forward?: ApolloLink.ForwardFunction) {
@@ -212,61 +238,60 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
       if (observer.complete) entry.complete.push(observer.complete.bind(observer));
 
       if (isFirstSubscriber) {
-        let batch = this.batchesByKey.get(key);
-        if (!batch) {
-          batch = new Set();
-          this.batchesByKey.set(key, batch);
-        }
-
-        const isFirstEnqueuedRequest = batch.size === 0;
-        batch.add(entry);
-
-        if (isFirstEnqueuedRequest || this.batchDebounce) {
-          this.scheduleQueueConsumption(key);
-        }
-
-        if (batch.size === this.batchMax) {
-          this.consumeQueue(key);
-        }
+        this.addToPendingBatch(key, entry);
       }
 
       return () => {
         entry.subscribers.delete(observer);
         if (entry.subscribers.size > 0) return;
 
-        const batch = this.batchesByKey.get(key);
-        if (!batch) return;
-        batch.delete(entry);
-        if (batch.size < 1) {
+        const entries = this.pendingBatchesByKey.get(key)?.entries;
+        if (!entries) return;
+        entries.delete(entry);
+        if (entries.size < 1) {
           this.consumeQueue(key);
         }
       };
     });
   }
 
-  private scheduleQueueConsumption(key: string) {
-    clearTimeout(this.scheduledBatchTimerByKey.get(key));
-    this.scheduledBatchTimerByKey.set(
-      key,
-      setTimeout(() => {
-        this.consumeQueue(key);
-        this.scheduledBatchTimerByKey.delete(key);
-      }, this.batchInterval),
-    );
+  private addToPendingBatch(key: string, entry: RequestEntry) {
+    const maxBatchWaitMs: number = entry.operation.getContext().maxBatchWaitMs ?? this.batchInterval;
+    const sendAt = Date.now() + maxBatchWaitMs;
+    const pendingBatch = this.pendingBatchesByKey.get(key);
+    const entries = pendingBatch?.entries ?? new Set<RequestEntry>();
+    entries.add(entry);
+
+    if (!pendingBatch || sendAt < pendingBatch.sendAt) {
+      clearTimeout(pendingBatch?.timer);
+      const timer = setTimeout(() => this.consumeQueue(key), maxBatchWaitMs);
+      this.pendingBatchesByKey.set(key, { entries, sendAt, timer });
+    }
+
+    if (entries.size === this.batchMax) {
+      this.consumeQueue(key);
+    }
   }
 
-  private consumeQueue(key: string) {
-    const batch = this.batchesByKey.get(key);
-    this.batchesByKey.delete(key);
-    clearTimeout(this.scheduledBatchTimerByKey.get(key));
-    this.scheduledBatchTimerByKey.delete(key);
+  private sendPendingBatchesBeforePageCloses() {
+    for (const key of [...this.pendingBatchesByKey.keys()]) {
+      this.consumeQueue(key, { pageMayClose: true });
+    }
+  }
 
-    if (!batch || !batch.size) return;
+  private consumeQueue(key: string, { pageMayClose = false } = {}) {
+    const batch = this.pendingBatchesByKey.get(key);
+    this.pendingBatchesByKey.delete(key);
+    clearTimeout(batch?.timer);
 
-    const entries = Array.from(batch);
+    if (!batch || !batch.entries.size) return;
+
+    const entries = Array.from(batch.entries);
     const operations = entries.map((e) => e.operation);
     const chosenURI = selectURI(operations[0], this.uri);
-    const context = operations[0].getContext();
+    // The headers describe the page that the user is on. If they navigated while the first
+    // operations were waiting, only the last one has those of the current page.
+    const context = operations[operations.length - 1].getContext();
     const contextConfig = {
       http: context.http,
       options: context.fetchOptions,
@@ -299,6 +324,9 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
     }
 
     httpOptions.body = JSON.stringify(optsAndBody.flatMap(({ body }) => body));
+    if (pageMayClose && new TextEncoder().encode(httpOptions.body).length <= MAX_KEEPALIVE_BODY_BYTES) {
+      httpOptions.keepalive = true;
+    }
 
     let controller: AbortController | undefined;
     if (!httpOptions.signal && typeof AbortController !== "undefined") {

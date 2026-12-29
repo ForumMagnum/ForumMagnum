@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { isMissingDocumentError, isOperationNotAllowedError } from '../../../lib/utils/errorUtil';
 import { useQuery } from "@/lib/crud/useQuery"
+import { highPriorityContext } from "@/lib/apollo/batchContexts";
 import { gql } from "@/lib/generated/gql-codegen";
 import PostsPage from './PostsPage';
 import ErrorAccessDenied from "../../common/ErrorAccessDenied";
@@ -32,12 +33,14 @@ const PostsPageWrapper = ({ sequenceId, version, documentId, embedded, recordVie
   const { loading: postWithoutRevisionLoading, error: postWithoutRevisionError, refetch: refetchPostWithoutRevision, data: postWithoutRevisionData } = useQuery(PostsWithNavigationQuery, {
     variables: { documentId: documentId, sequenceId },
     skip: !!version,
+    context: highPriorityContext,
   });
   const postWithoutRevision = postWithoutRevisionData?.post?.result ?? undefined;
 
   const { loading: postWithRevisionLoading, error: postWithRevisionError, refetch: refetchPostWithRevision, data: postWithRevisionData } = useQuery(PostsWithNavigationAndRevisionQuery, {
     variables: { documentId: documentId, sequenceId, version },
     skip: !version,
+    context: highPriorityContext,
   });
   const postWithRevision = postWithRevisionData?.post?.result ?? undefined;
 

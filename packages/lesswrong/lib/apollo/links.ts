@@ -26,13 +26,15 @@ export const createHttpLink = (baseUrl: string, forumType: ForumTypeString) => {
 
   const batchKey = (operation: Operation) => {
     // This is copied from https://github.com/apollographql/apollo-client/blob/main/src/link/batch-http/batchHttpLink.ts#L192-L206
-    // but without the headers, because headerLink's are different for every operation
+    // but without most of the headers, because headerLink's are different for every operation
     const context = operation.getContext();
 
     const contextConfig = {
       http: context.http,
       options: context.fetchOptions,
       credentials: context.credentials,
+      // A request has the headers of one of its operations, and the others need the same permissions
+      linkSharingKey: context.headers?.['link-sharing-key'],
     };
 
     return selectURI(operation, uri) + JSON.stringify(contextConfig);

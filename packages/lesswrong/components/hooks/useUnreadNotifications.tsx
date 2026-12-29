@@ -17,6 +17,7 @@ import { useBackgroundQuery, useReadQuery } from '@/lib/crud/useQuery';
 import { getBrowserLocalStorage, safeStorageSetItem } from '../editor/localStorageHandlers';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import { isDirectMessagesRoute } from '@/lib/routeChecks';
+import { lowPriorityContext } from '@/lib/apollo/batchContexts';
 
 export type NotificationCountsResult = {
   checkedAt: Date,
@@ -88,6 +89,7 @@ export const UnreadNotificationsContextProvider: FC<{
   
   const [unreadNotificationCountsQueryRef, {refetch: refetchCounts}] = useBackgroundQuery(UnreadNotificationCountsQuery, {
     skip: !currentUserId,
+    context: lowPriorityContext,
     //onCompleted: (data) => updateFavicon(withDateFields(data.unreadNotificationCounts, ['checkedAt'])),
   });
 
@@ -102,6 +104,7 @@ export const UnreadNotificationsContextProvider: FC<{
       enableTotal: false,
     },
     skip: !currentUserId,
+    context: lowPriorityContext,
   });
   
   const refetchBoth = useCallback(async () => {

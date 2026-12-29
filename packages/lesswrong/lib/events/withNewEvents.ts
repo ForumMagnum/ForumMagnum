@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { v4 as uuid } from 'uuid';
 import omit from 'lodash/omit';
+import { lowPriorityContext } from '@/lib/apollo/batchContexts';
 import { useMutationNoCache } from '../crud/useMutationNoCache';
 import { gql } from "@/lib/generated/gql-codegen";
 import { backgroundTask } from '@/server/utils/backgroundTask';
@@ -37,7 +38,7 @@ export const useNewEvents = () => {
       setEvents({ ...events, eventId: event });
     }
     
-    backgroundTask(createLWEvent({ variables: { data: event } }));
+    backgroundTask(createLWEvent({ variables: { data: event }, context: lowPriorityContext }));
     return eventId;
   }, [events, createLWEvent]);
   
@@ -56,7 +57,8 @@ export const useNewEvents = () => {
             ...properties,
           },
         }
-      }
+      },
+      context: lowPriorityContext,
     }));
 
     setEvents(omit(events, eventId));
