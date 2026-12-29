@@ -26,8 +26,9 @@ import PostsAnnualReviewMarketTag from "../posts/PostsAnnualReviewMarketTag";
 import ForumIcon from '../common/ForumIcon';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
-import { usePreloadNearViewport } from '../hooks/usePreloadNearViewport';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
+import { lowPriorityContext } from '@/lib/apollo/batchContexts';
+import { SuspenseWrapper } from '../common/SuspenseWrapper';
 
 const styles = defineStyles('FooterTagList', (theme: ThemeType) => ({
   root: {
@@ -140,6 +141,36 @@ const FooterTagListQuery = gql(`
   }
 `);
 
+function getFooterTagListVariables(postId: string) {
+  return {
+    selector: { tagsOnPost: { postId } },
+    limit: 100,
+    enableTotal: false,
+  };
+}
+
+/**
+ * We already have the tags as a resolver on the post, this additional query
+ * serves two purposes:
+ * - It fetches more info that is only required on hover (the tagRel score,
+ * the truncated description).
+ * - (somewhat speculative) It allows the mutation to be handled more seamlessly
+ * (incrementing the score and reordering the tags) by updating the result of
+ * this query
+ *
+ * It's in a component without any output, which has its own Suspense boundary,
+ * so that the query can be part of the SSR without delaying the list of tags
+ * and what's around it.
+ */
+const FooterTagListLoader = ({ postId }: { postId: string }) => {
+  useQuery(FooterTagListQuery, {
+    variables: getFooterTagListVariables(postId),
+    fetchPolicy: 'cache-and-network',
+    context: lowPriorityContext,
+  });
+  return null;
+}
+
 const FooterTagList = ({
   post,
   hideScore,
@@ -182,7 +213,7 @@ const FooterTagList = ({
   const classes = useStyles(styles);
   const autoClassifiedClasses = useStyles(autoClassifiedIconStyles);
   const [isAwaiting, setIsAwaiting] = useState(false);
-  const rootRef = useRef<HTMLSpanElement|null>(null);
+  const rootRef = useRef<HTMLSpanElement>(null);
   const [showAll, setShowAll] = useState(!allowTruncate);
   const [displayShowAllButton, setDisplayShowAllButton] = useState(false);
 
@@ -190,45 +221,17 @@ const FooterTagList = ({
   const { captureEvent } = useTracking()
   const { flash } = useMessages();
 
-  const { ref: preloadRef, shouldPreload: isNearViewport } = usePreloadNearViewport<HTMLSpanElement>();
-  const [hasInteracted, setHasInteracted] = useState(false);
-  const showsTagRelInfo = !hideScore || highlightAutoApplied;
-  const shouldLoadTagRels = hasInteracted || (showsTagRelInfo && isNearViewport);
-
-  // We already have the tags as a resolver on the post, this additional query
-  // serves two purposes:
-  // - It fetches more info that is only required on hover (the tagRel score,
-  // the truncated description), or for lists that show the scores.
-  // - (somewhat speculative) It allows the mutation to be handled more seamlessly
-  // (incrementing the score and reordering the tags) by updating the result of
-  // this query
-  const tagRelsQueryVariables = {
-    selector: { tagsOnPost: { postId: post._id } },
-    limit: 100,
-    enableTotal: false,
-  };
-  const { refetch, networkStatus, error } = useQuery(FooterTagListQuery, {
-    variables: tagRelsQueryVariables,
-    fetchPolicy: 'cache-and-network',
-    skip: !shouldLoadTagRels,
-    ssr: false,
-    notifyOnNetworkStatusChange: true,
-  });
-  // A page can have several of these lists for the same post. Reading the results separately from
-  // loading them means that a tag added in one list also shows up in those that haven't loaded.
-  const { data } = useQuery(FooterTagListQuery, {
-    variables: tagRelsQueryVariables,
+  // This is loaded by FooterTagListLoader. Until it is, the list shows the tags
+  // from the resolver on the post.
+  const { data, refetch, networkStatus } = useQuery(FooterTagListQuery, {
+    variables: getFooterTagListVariables(post._id),
     fetchPolicy: 'cache-only',
     ssr: false,
+    notifyOnNetworkStatusChange: true,
   });
 
   const results = data?.tagRels?.results;
   const loadingInitial = networkStatus === NetworkStatus.loading;
-
-  const setRootRef = useCallback((element: HTMLSpanElement) => {
-    rootRef.current = element;
-    return preloadRef(element);
-  }, [preloadRef]);
 
   const checkShouldDisplayShowAll = useCallback(() => {
     if (!showAll && rootRef.current) {
@@ -379,7 +382,7 @@ const FooterTagList = ({
               key={tag._id}
               tagRel={tagRel}
               tag={tag}
-              hoverable={(tagRel || error) ? "ifDescriptionPresent" : "loading"}
+              hoverable="ifDescriptionPresent"
               hideScore={hideScore}
               smallText={smallText}
               highlightAsAutoApplied={highlightAutoApplied && tagRel?.autoApplied}
@@ -398,10 +401,11 @@ const FooterTagList = ({
   );
 
   return <>
+    <SuspenseWrapper name="FooterTagListLoader">
+      <FooterTagListLoader postId={post._id} />
+    </SuspenseWrapper>
     <span
-      ref={setRootRef}
-      onMouseEnter={() => setHasInteracted(true)}
-      onFocus={() => setHasInteracted(true)}
+      ref={rootRef}
       className={classNames(classes.root, {[classes.allowTruncate]: !showAll}, {[classes.overrideMargins] : overrideMargins, [classes.alignRight]: align === "right"})}
     >
       {innerContent}

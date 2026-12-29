@@ -95,8 +95,7 @@ const styles = defineStyles("FooterTag", (theme: ThemeType) => ({
  * used TagPreviewFragment, but make it hoverable if you did). This last option
  * exists because FooterTagList and TruncatedTagsList appear inside
  * hover-previews of posts, and they will initially open into a loading state
- * where we have tags' names but don't have their descriptions. With "loading",
- * the preview shows a loading state until you have the TagPreviewFragment.
+ * where we have tags' names but don't have their descriptions.
  */
 const FooterTag = ({
   tagRel,
@@ -128,7 +127,6 @@ const FooterTag = ({
     { hoverable: false, tag: TagBasicInfo }
   | { hoverable: true, tag: TagPreviewFragment }
   | { hoverable: "ifDescriptionPresent", tag: TagBasicInfo|TagPreviewFragment }
-  | { hoverable: "loading", tag: TagBasicInfo }
 )) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
@@ -159,9 +157,9 @@ const FooterTag = ({
   
   const hasTooltip = (hoverable === true) || (hoverable === "ifDescriptionPresent" && tag && 'description' in tag);
 
-  const withTooltip = (hasTooltip || hoverable === "loading")
+  const withTooltip = hasTooltip
     ? <TagsTooltip
-        {...(hasTooltip ? { tag: tag as TagPreviewFragment } : { isLoading: true })}
+        tag={tag as TagPreviewFragment}
         tagRel={tagRel}
         PreviewWrapper={PreviewWrapper}
         hideRelatedTags={hideRelatedTags}
