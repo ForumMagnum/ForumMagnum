@@ -25,7 +25,8 @@ export const createHttpLink = (baseUrl: string, forumType: ForumTypeString) => {
   const uri = baseUrl + "api/streamGraphql";
 
   const batchKey = (operation: Operation) => {
-    // The default part is copied from https://github.com/apollographql/apollo-client/blob/main/src/link/batch-http/batchHttpLink.ts#L192-L206
+    // This is copied from https://github.com/apollographql/apollo-client/blob/main/src/link/batch-http/batchHttpLink.ts#L192-L206
+    // but without the headers, because headerLink's are different for every operation
     const context = operation.getContext();
 
     const contextConfig = {
@@ -34,13 +35,7 @@ export const createHttpLink = (baseUrl: string, forumType: ForumTypeString) => {
       credentials: context.credentials,
     };
 
-    const defaultBatchKey = selectURI(operation, uri) + JSON.stringify(contextConfig);
-
-    // If the operation has a batchKey variable, add that to the batch key.
-    // This is to manually separate out very slow queries
-    const explicitBatchKey = context.batchKey;
-
-    return explicitBatchKey && typeof explicitBatchKey === "string" ? defaultBatchKey : defaultBatchKey + explicitBatchKey;
+    return selectURI(operation, uri) + JSON.stringify(contextConfig);
   };
 
   const isSameSiteRequest = baseUrl === '/' || baseUrl === getSiteUrl(forumType);
