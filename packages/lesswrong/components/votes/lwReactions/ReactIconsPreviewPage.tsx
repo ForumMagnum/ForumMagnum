@@ -219,6 +219,11 @@ const previewGroups: PreviewGroup[] = [
           { react: "destroyed-by-truth", option: "Torch and page", quote: "The old record turned out to be a typing error" },
           { react: "destroyed-by-truth-torch", option: "Torch only", quote: "We measured the famous oak and it is a sycamore" },
           { react: "destroyed-by-truth-engulfed", option: "Page in flames", quote: "Our founding legend was written by the gift shop" },
+          { react: "destroyed-by-truth-mask", option: "Mask in flames", quote: "The famous hermit has a very busy social calendar" },
+          { react: "destroyed-by-truth-bubble", option: "Speech bubble in flames", quote: "Everyone repeats that saying and nobody ever said it first" },
+          { react: "destroyed-by-truth-glasses", option: "Glasses in flames", quote: "I went back to my old school and it was perfectly ordinary" },
+          { react: "destroyed-by-truth-castle", option: "Castle in flames", quote: "The whole plan rested on a bridge that was never built" },
+          { react: "destroyed-by-truth-crown", option: "Crown in flames", quote: "The royal line turns out to begin with a clerical error" },
         ],
       },
       {
